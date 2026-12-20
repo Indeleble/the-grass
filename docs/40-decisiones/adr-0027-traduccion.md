@@ -125,7 +125,7 @@ Metadatos (`language.po`): `language.name`, `language.fallback` (opcional), `lan
 
 - Código de idioma: el de la carpeta (`en`, `es`, `pt_BR`).
 - **Respaldo por clave:** idioma activo → su `language.fallback` (sin ciclos) → `en`. `en` debe estar completo. El respaldo lo resuelve `Presentation`, no Godot (que solo admite un nivel).
-- Clave que falta también en `en`: se muestra `⟦clave⟧` y se anota un diagnóstico; nunca texto vacío ni excepción.
+- Clave que falta también en `en`: se muestra `[[clave]]` y se anota un diagnóstico; nunca texto vacío ni excepción.
 - El idioma es un ajuste del jugador (TR-opciones-001). Por defecto el del sistema si existe; si no, `en`.
 - [decisión del usuario, T7: cambio sin reiniciar] Todos los idiomas se cargan y validan al arrancar. Al cambiar, `Presentation` cambia de catálogo y recompone sus modelos de vista; `Game` cambia el idioma del motor y refresca los controles. El historial de avisos se recompone (D10).
 
@@ -191,7 +191,7 @@ Comprobado en `capas.md`: `Presentation` referencia solo `Simulation` y `ModApi`
 - `<key>.gender` se funde como cualquier clave: un mod que cambia un nombre sin redeclarar su género **hereda el anterior**, que puede no concordar; se anota un diagnóstico. [decisión del usuario, N7: hereda y diagnostica]
 - El manifiesto lleva `name` y `description` literales y el mod puede traducirlos con `mods.<id>.name` y `mods.<id>.description`.
 - [decisión del usuario, T10: sin API de texto para mods de código en el MVP] Publican avisos con tipo y parámetros y traen sus textos como PO.
-- Contenido de un mod sin nombre en `en`: no bloquea el mod; se ve `⟦…⟧` y queda en el diagnóstico.
+- Contenido de un mod sin nombre en `en`: no bloquea el mod; se ve `[[…]]` y queda en el diagnóstico.
 - **Guardado:** un mod de solo textos es un mod: se registra en el guardado y sus `.po` están en `data/**`, así que entran en su huella (ADR-0021 D9). Actualizar una traducción sin cambiar de versión hará avisar «el contenido del mod ha cambiado», y quitar el mod se trata como cualquier mod ausente. [decisión del usuario, N9: los `.po` cuentan en la huella; ADR-0021 no cambia]
 
 ### D9. Validación al arrancar
@@ -207,7 +207,7 @@ Errores en inglés, con archivo, línea y clave.
 5. **Géneros y sexo:** cada `.gender` es un valor de su idioma; las ramas de un `select` sobre `X_gender` son valores declarados u `other`; las de un `select` sobre `X_sex` son `female`, `male` u `other`. Los sufijos `_gender` y `_sex` quedan reservados: ningún otro parámetro puede terminar así.
 6. **`en`:** toda entrada de contenido tiene `name`.
 
-**Qué pasa con un error:** en el juego base bloquea el arranque, como un dato inválido. En un mod, un error de forma (`Content`) marca el mod con error, como cualquier archivo suyo; un error de significado descarta solo esa entrada (se usa el respaldo) y queda en el diagnóstico. [decisión del usuario, N8: según el fallo] Una traducción que falta nunca es error al arrancar: la exigen los tests. En ejecución, un parámetro que falta muestra `⟦clave⟧` y anota un diagnóstico.
+**Qué pasa con un error:** en el juego base bloquea el arranque, como un dato inválido. En un mod, un error de forma (`Content`) marca el mod con error, como cualquier archivo suyo; un error de significado descarta solo esa entrada (se usa el respaldo) y queda en el diagnóstico. [decisión del usuario, N8: según el fallo] Una traducción que falta nunca es error al arrancar: la exigen los tests. En ejecución, un parámetro que falta muestra `[[clave]]` y anota un diagnóstico.
 
 Los PO no tienen JSON Schema: este validador hace ese papel. Es una excepción a «todo en `data/` con esquema validado» (CLAUDE.md). [decisión del usuario, N10: se valida por código y la excepción se anota] La anotación va en `CLAUDE.md` o en `.claude/rules/data.md`; la escribe la principal, con aprobación, al aprobar este ADR.
 
@@ -407,7 +407,7 @@ Cerradas el 2026-12-05 («Cuarta ronda», decisiones del usuario):
 
   Hechos nuevos, sin cambiar ninguna decisión:
   1. Entre dos `Translation` del mismo idioma gana el primero añadido. Por eso, al recomponer un idioma (mods, recarga), `Game` llama a `RemoveTranslation` antes de `AddTranslation`; añadir otro encima no cambia lo que se ve. Sigue siendo un `Translation` por idioma (D6).
-  2. Si una clave no existe en ningún idioma, Godot devuelve la propia clave, sin error (comprobación 2); con la clave en el idioma de respaldo del proyecto devuelve ese texto. La marca `⟦clave⟧` (D3) la pone `Presentation` al volcar, no el motor.
+  2. Si una clave no existe en ningún idioma, Godot devuelve la propia clave, sin error (comprobación 2); con la clave en el idioma de respaldo del proyecto devuelve ese texto. La marca `[[clave]]` (D3) la pone `Presentation` al volcar, no el motor.
   3. `CultureInfo.GetCultureInfo("pt_BR")` no lanza excepción pero devuelve en silencio otra cultura. El código de carpeta (`pt_BR`) se normaliza a BCP 47 (`pt-BR`) antes de crear el `CultureInfo`; un test debe cubrirlo. Godot sí usa `pt_BR`.
 
   Siguen sin medir: la librería ICU (MessageFormat 8.0.0) en el exportado, que se mide en un spike aparte (`spike-icu-messageformat`, en curso), y `TranslationServer.RemoveTranslation` con el refresco de los controles al recomponer.
@@ -422,7 +422,7 @@ Cerradas el 2026-12-05 («Cuarta ronda», decisiones del usuario):
      - Una instancia de `MessageFormatter(useCache: true)` y cultura explícita en cada llamada (`FormatMessage(pattern, args, culture)`); nunca el estático `MessageFormatter.Format` (bloqueo global) ni cultura `null`. La cultura se construye con `new CultureInfo(<bcp47>, useUserOverride: false)` y un `NumberFormat` clonado de la invariante con los separadores de `language.po`; `pt_BR` se convierte a `pt-BR` antes.
      - La caché guarda por texto de patrón (también cada rama) sin límite: los patrones vienen siempre del catálogo; nunca se construye un patrón con valores dentro.
      - Diseño probado del validador: `new PatternParser().Parse(new StringBuilder(msgstr))` en cada nivel; las ramas de `plural`/`select` con una clase que herede de `BaseFormatter` y llame a `ParseArguments` (`protected internal`); comprobación propia de `#` (llaves a profundidad 0 y apóstrofos como en `ReplaceNumberLiterals`), de nombres (`[a-z0-9_]+`), de claves de plural (categoría CLDR o `=` + entero) y de `other`. Los errores de la librería en ramas anidadas traen línea y columna 0: el validador añade archivo, línea y clave.
-     - Al componer, capturar `VariableNotFoundException`, `MessageFormatterException`, `FormatterNotFoundException`, `UnsupportedFormatStyleException` **y** `FormatException` (valor de tipo equivocado en `plural`) para pintar `⟦clave⟧` y anotar el diagnóstico (D9). La jerarquía de excepciones no se comprobó: un test debe fijarla.
+     - Al componer, capturar `VariableNotFoundException`, `MessageFormatterException`, `FormatterNotFoundException`, `UnsupportedFormatStyleException` **y** `FormatException` (valor de tipo equivocado en `plural`) para pintar `[[clave]]` y anotar el diagnóstico (D9). La jerarquía de excepciones no se comprobó: un test debe fijarla.
      - Tests que deja el spike: las categorías por idioma (incluido `es` `many`), la salida idéntica con `CurrentCulture`/`CurrentUICulture` cambiadas y los patrones inválidos.
   6. En «Librería ICU para .NET», «Sin verificar» pasa a «Comprobado por ejecución» salvo la jerarquía de excepciones. Siguen sin medir: el uso desde varios hilos (D6 compone en el hilo de presentación) y el coste de `PropagateNotification` con una interfaz grande.
 
@@ -430,7 +430,7 @@ Cerradas el 2026-12-05 («Cuarta ronda», decisiones del usuario):
   1. **Aprobado el 2026-12-06.** Las menciones a «sigue en borrador» del cuerpo («Fecha de la decisión», «Dependencias» sobre ADR-0026) quedan sin efecto: ADR-0026 también está aprobado.
   2. **N12 cerrada.** La entrada «N12, abierta» de «Especificación que falta» y el encabezado «Abierta» de «Preguntas abiertas» quedan sin efecto: N12 se cerró el 2026-12-06 (S10) con «concuerda por su sexo». La especificación `interfaz/idioma-y-textos` ya no tiene esa pregunta pendiente.
   3. **Excepción de PO.** Los PO de `data/locale/` no se validan con JSON Schema sino por código (D9, N10); la excepción queda anotada en `.claude/rules/data.md` y en el manifiesto de control.
-  4. **Roce con ADR-0026 (M-6).** La marca `⟦clave⟧` (D3) será un literal no ASCII en `src/Presentation`, y el test de restos de ADR-0026 falla con literales no ASCII en `src/`. La historia que la introduzca debe escribirla con escapes (`⟦`, `⟧`) o añadir una excepción justificada al test. [PREGUNTA: ¿escapes o excepción en el test? Sin decidir.]
+  4. **Roce con ADR-0026 (M-6).** La marca `[[clave]]` (D3) se planteó como un literal no ASCII en `src/Presentation`, que el test de restos de ADR-0026 rechazaría. **Cerrada (2026-12-20, admin):** la marca implementada es `[[clave]]`, solo ASCII; no hace falta escape ni excepción en el test (la marca `⟦clave⟧` de la redacción original se sustituyó por `[[clave]]` el 2026-12-11).
 
 - **2026-12-08 (admin, cuarta nota; decisiones del usuario al cerrar textos-traducibles 023 y 024; precisa D9, sin tocar el texto ni las notas anteriores).**
   1. **Inglés de un mod que pierde un hueco.** La reescritura `en` de un mod que pierde un hueco del inglés del juego base (p. ej. `{resource}`) se descarta: el inglés del juego base manda como referencia, no el ya fundido con los mods. Las traducciones sí pueden omitir huecos (D9, punto 3). `LocaleMerger` conserva las entradas sustituidas para poder usar el «texto anterior» (textos-traducibles 023; TD-135 y TD-200).

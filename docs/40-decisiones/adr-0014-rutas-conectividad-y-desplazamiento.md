@@ -537,7 +537,6 @@ Lo que sigue sin resolver tras la aprobación, cada cosa con su disparador. Los 
 - `[PREGUNTA]` **Criterio 4 con R1 aplicado y reparto de los 4 ms** (8; provisional por R11). Disparador: primera historia de rutas; si el criterio 4 falla, se reabre el reparto.
 - `[PREGUNTA]` **Franjas de servicio de comida sin cubrir por R1:** todos salen a comer en el mismo paso. Disparador: la medida del criterio 4.
 - `[PREGUNTA]` **Modelo de arista estimado con dilatación 2** (2b; asumido al aprobar, con margen corto: 23,2 % frente a 25 % y casi el doble de coste por búsqueda larga). Disparador: primera historia de rutas (criterios 4 y 5).
-- `[PREGUNTA]` **Forma del campo local de la casa** (9c). Disparador: la historia del paseo sobre el campo local, con medida.
 - `[PREGUNTA]` **Cierre del día con barro** (25): hasta 65 ms medidos frente al tope de 50 ms de ADR-0002. Disparador: historia de `roads.daily` (medir antes de repartir el barro o subir el tope).
 - `[PREGUNTA]` **Equipo de referencia definitivo** (23; ADR-0002 P9). Disparador: cuando haya un segundo equipo en el que medir.
 
@@ -555,7 +554,7 @@ Decididas por el usuario o asumidas al aprobar (2026-12-07); se conservan con su
 8. **Objetivo de rutas (D8).** El p99 ≤ 2 ms de U3 (2026-12-06) no se cumple (SP-6b). **Decidido por el usuario, 2026-12-07 (R11):** reparto provisional 3 + 0,5 + 0,5 que propone SP-6b, válido solo con R1, a medir con la primera historia de rutas. `[asumida por el usuario al aprobar (2026-12-07)]` Espera máxima en la cola: ≤ 10 pasos / otro valor (medido sin tope: ≤ 7).
 9. **Pico del ocio (D8). Decidido por el usuario, 2026-12-07 (R1):** desfase por colono en turno y ocio + paseo sobre un campo local de la casa. Propagado a colonos/trabajo y colonos/ocio el 2026-12-07.
    - 9b. `[asumida por el usuario al aprobar (2026-12-07)]` **Forma del desfase.** Fijo por colono (id módulo la ventana) con la ventana en `data/` / sorteado con semilla y propósito propio.
-   - 9c. **Forma del campo local de la casa.** Por casa o por grupo de casas, cuándo se construye y su memoria. Sigue abierta (ver «Preguntas abiertas»).
+   - 9c. **Forma del campo local de la casa.** Por casa o por grupo de casas, cuándo se construye y su memoria. **Cerrada (2026-12-20, admin) por R25** (`production/informes/decisiones-2026-12-07.md`): se quitan los campos de casa y el colono elige su ocio entre los sitios cercanos a su puesto.
 10. `[asumida por el usuario al aprobar (2026-12-07)]` **Ruta con terreno cambiante (D9).** Filtro por sectores sobre las rutas en curso, defensa al andar / índice inverso sector → colonos / replanificar a todos.
 11. `[asumida por el usuario al aprobar (2026-12-07)]` **Desempate determinista (D12).** (f, id de nodo) con orden fijo de vecinos / (f, h, id) / ruta canónica declarativa.
 12. `[asumida por el usuario al aprobar (2026-12-07)]` **Reservas de camino (D12).** Ninguna (sin congestión en el MVP) / capacidad por paso o tramo (invalida caché y campos).
