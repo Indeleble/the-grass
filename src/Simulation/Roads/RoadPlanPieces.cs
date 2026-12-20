@@ -288,9 +288,15 @@ internal sealed class PiecePartition
 
     // A built road split off an arc keeps its chords as the points of its stroke (BuildRoadHandler): a point no
     // further off the line of its neighbours than the arc they would sample to two chords is a vertex of an arc,
-    // as it is in the plan, and not a bend.
+    // as it is in the plan, and not a bend. A stroke that turns back onto the point before turns there: its
+    // neighbours are the same point and there is no line to be off.
     private static bool Turns(Mm2 before, Mm2 at, Mm2 after)
     {
+        if (before == after)
+        {
+            return true;
+        }
+
         var (x, z) = ((double)after.X - before.X, (double)after.Z - before.Z);
         var chord = DetMath.Sqrt((x * x) + (z * z));
         var off = Math.Abs((x * ((double)at.Z - before.Z)) - (z * ((double)at.X - before.X))) / chord;
