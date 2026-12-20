@@ -1,6 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Tests.World.Terraforming;
 
@@ -33,4 +36,12 @@ internal static class TerraformingSamples
 
     public static WallMaterialParameters Wall(string id) =>
         Parameters.WallMaterials.Single(wall => wall.ResourceId == id);
+}
+
+/// <summary>The grid as stockpiles see it on a load: it only notes which cells they close again.</summary>
+internal sealed class RecordedClosures : ILoadedWalkingClosures
+{
+    public List<CellIndex> Closed { get; } = [];
+
+    public void CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells) => Closed.AddRange(cells);
 }

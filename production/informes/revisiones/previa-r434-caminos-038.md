@@ -1,6 +1,6 @@
 # Revisión previa: sesion/r434-caminos-038 (historia 038, piezas de un plano de caminos)
 
-> **Estado**: borrador · **Fecha**: 2026-12-20 · **Revisor**: r447-previa-r434 (Opus, solo lectura)
+> **Estado**: borrador · **Fecha**: 2026-12-20 · **Revisor**: r447-previa-r434 (Opus, solo lectura); repaso r452-repaso-r434 (abajo)
 > **Alcance**: `git diff main...sesion/r434-caminos-038` (18 commits, `0a9cc310..0eb74cc2`), historia `production/stories/herramientas-de-trazado/historia-038-piezas-de-un-plano-de-caminos.md` entera.
 
 ## Filtro sin modelo
@@ -41,5 +41,32 @@ Escenario: el plano de `CrossingOfARoadOfTheNetwork_MarksItsPartsAsChangingIt` (
 ## I10 a 17° (2 × tolerancia)
 Es correcto y no esconde un defecto. Fuera de los ángulos rectos, girar la entrada la redondea a la rejilla (≤ 0,5 mm por eje). Ese error se amplifica por 1/sen α donde se cortan las paralelas de las dos ramas (α ≥ 30°, es decir, ×2), y luego se suman dos redondeos más, el de salida y el de deshacer el giro (≤ 0,5 cada uno): el máximo es de unos 2 mm por eje, que es lo medido. Propuesta para `pruebas.md` I10 (aprobado: lo cambia la principal con `/propagate-design-change`): «± `tolerancia_geometrica_m` en giros de 90° y traslaciones; fuera de ellos, ± 2 × `tolerancia_geometrica_m`, por el redondeo de la entrada a la rejilla».
 
+## Repaso tras los arreglos (r452, 2026-12-20, Opus, solo lectura)
+Alcance: `git diff 0cba02ac~1 a3d6dea1` (8 commits). No he compilado. Doy por bueno el verde de la ficha (en `7589ee04`: Simulation 8793 y Presentation 1881). `validar-docs.ps1` en el worktree r434: 0 errores y 0 avisos. Árbol r434 limpio.
+- **Orden y tamaño:** los tests (`0cba02ac`, `14b9ea72`, `7b896155`, `671c63d3`) van antes de sus `fix` (`b19a2c96`, `0ce0bb1a`, `7589ee04`). Cada `fix` toca un solo archivo, y `7589ee04` solo toca tests (m2 es de tests). Siguen 4 archivos de producción en `main...rama`. **Percance:** `RoadPlanJunctions.cs` no cambia después de `b19a2c96` (`git diff b19a2c96 a3d6dea1` vacío). El estado final es, por tanto, el que mide el verde de `7589ee04`. `14b9ea72` (corrige la aserción de la tupla) sigue estando antes del arreglo, así que el fallo inicial de M1 («esperado 2, real 3») es real.
+- **M1: cerrado.** `RoadPlanJunctions.cs:59-66` repite añadir vecinos, `Merge` y `FusedNeighbours` hasta que no queda ninguno.
+  - Termina siempre: cada vuelta añade al menos un nodo que antes no estaba (filtros `!known` y `!_nodes.Contains`), y la red es finita.
+  - Es determinista: `_nodes` y `_edges` se recorren por orden de inserción, las secciones van en un `SortedDictionary` y los conjuntos solo se consultan.
+  - El cierre es el mismo que da `Merge` sobre la red entera, porque solo se abre desde las uniones con un nodo del plano.
+  - El test pide los tres conjuntos (oeste, este y centro), compara id y contorno con la red entera y exige el mismo hash.
+  - Efecto lateral aceptado: el evaluador ve ahora la compuesta entera. La ficha lo declara.
+- **M2: cerrado.** `Turns` (`RoadPlanPieces.cs:292-305`) es correcto para vértices de arco. Tres muestras seguidas forman un subarco de 2 cuerdas que el muestreo dejó en 2 (con 1 no bastaba y con 2 sí). Al medir con puntos redondeados, la flecha sale como mucho √2 mm por encima de la real, y se le restan 2 mm con `Floor`, así que `ChordCount` no sube de 2. Con radio mínimo la cuerda mide más de 1 m y el redondeo pesa menos de un 0,3 %.
+  - Corte a mitad de cuerda: el vértice vecino al nodo de corte tiene una razón flecha/cuerda ≤ la del subarco entero (4t/(1+t)² ≤ 1). También se cumple, aunque el test solo corta en una muestra.
+  - «Más de dos cuerdas» no se da: los vecinos del eje son siempre muestras consecutivas.
+  - Un giro del jugador desaparece como `Bend` solo si se aparta menos de ~42 mm de la cuerda de sus vecinos: menos de 0,2° con brazos de 20 m, ~5° con brazos de 1 m. Se dibuja como tira con inglete, el mismo camino que ya siguen los vértices de arco. No rompe CA-H038-3 (30° a 135°) ni el evaluador, que no usa los quiebros. Un quiebro de 90° a menos de ~44 mm de un nodo tampoco sería `Bend`, pero ese caso lo rechaza CA-H039-8. Aceptable.
+- **M3: cerrado.** `PartId` (`RoadPlanJunctions.cs:177-178`) usa un rango propio por encima de `ProvisionalId(int.MaxValue)`: no choca con las aristas del plano y `RoadPlanRamps` lo salta (índice ≥ `plan.Count`). La suma va con `checked`, pero `sectionId << 16` no está protegido. Solo importa con ids de 2⁴⁷ o más, que no se dan, y el comentario lo justifica. El test añade un tramo lejano al final y compara id, índice y contorno de las partes existentes.
+- **M4: cerrado en la rama, con pendiente para la principal.** El caso nuevo tiene 57 nodos y 18 uniones, una de ellas fundida. Solo informa: no hay aserción de tiempo, y es lo que pide CA-H038-10 («se anota; no bloquea esta»). La ficha da **p95 4,47-4,61 ms, más del doble de los 2 ms de D6** sin esconderlo, y la medida antigua queda re-medida en 2,22-2,30 ms. La línea de Evidencias de `9d18bf97` («en el límite») convive con la cifra nueva; no es un defecto. **La principal abre la historia de cálculo incremental con esta cifra** y la apunta en `hallazgos-abiertos.md`.
+- **m1: fuera de esta rama.** Está decidido como CA-H039-8. El (2) `SideBySideRoads` tiene destino propuesto en la ficha (fila pendiente de la épica, con archivo y disparador); la escribe la principal.
+- **m2: cerrado.**
+  - `AssertNearTheRoads` es una aserción real: cada vértice debe quedar a ≤ media anchura + tangente máxima + radio de esquina de algún segmento. El test con un vértice movido a (60; 80) falla con el mensaje.
+  - `AssertBorder` ya no es tautológico: comprueba que el borde está contenido en las aristas de las piezas, que no está vacío y que cada vértice tiene tantas aristas de entrada como de salida. No comprueba que el borde esté completo; lo cubre en parte `BorderLoops` (componentes por unión-búsqueda: T = 1, anillo = 2).
+- **m3: cerrado.** Las tiras salen marcadas cuando llegan a cualquier nodo de una unión que contiene un nodo del plano (`changed`). El test (T nueva a 8 m de una T de la red) da 3 tiras marcadas y pasa I9.
+
+**n1 (menor, nuevo): `Turns` divide por una cuerda nula si el trazo vuelve exactamente sobre su punto anterior.** `RoadPlanPieces.cs:296` y `:302`. `Stroke` solo rechaza puntos consecutivos iguales, y la topología no corta un trazo consigo mismo. Un trazo C→A→B→A→D, con A pegado a la rejilla o al imán, llega a `Of` con B como punto del trazo y `before == after`.
+- Lo que pasa: `chord = 0`, `off = NaN`, y `2*off > chord` da falso. `(int)Math.Max(0, NaN)` depende del runtime. En .NET 8 x64 sale `int.MinValue`, y `ChordCount` lanza `ArgumentOutOfRangeException` (4·2⁶² > 0). En .NET 9 o posterior sale 0: no hay quiebro y queda una tira con un inglete de 180°.
+- Antes del arreglo no lanzaba: ese vértice era `Bend` y `JunctionBuilder` devolvía null.
+- Por qué importa: la 040 llamará a `Of` mientras se dibuja, y el resultado no puede depender del runtime (ADR-0021).
+- Arreglo: `if (chord == 0) return true;` (una vuelta atrás es un quiebro), y un test con ese trazo que no lance.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 7
+Hallazgos abiertos: 1

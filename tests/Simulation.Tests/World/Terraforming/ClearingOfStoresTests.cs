@@ -193,7 +193,7 @@ public class ClearingOfStoresTests
         public Game()
         {
             Terrain = Flat();
-            Stockpiles = new Stockpiles(_resources.Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+            Stockpiles = new Stockpiles(_resources.Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
             Storage = new StorageSites(_resources);
             Editor = new TerrainEditor(Terrain);
             var placement = new StockpilePlacement(Terrain, Obstacles, new WorkOrders(), Stockpiles);

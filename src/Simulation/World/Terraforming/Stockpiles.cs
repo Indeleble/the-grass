@@ -43,15 +43,19 @@ public sealed partial class Stockpiles : IHashableState
     private readonly Column<bool> _wet;
     private readonly Column<bool> _automatic;
     private readonly ResourceSites _contents;
+    private readonly ILoadedWalkingClosures _closures;
     private readonly Duration _preparation;
     private readonly int _leavesWaterBelowMm;
     private readonly int _entersWaterAtMm;
 
-    public Stockpiles(ResourceSites sites, TerraformingParameters parameters, double visibleMinDepthM)
+    /// <param name="closures">The grid, for the cells a load closes again.</param>
+    public Stockpiles(
+        ResourceSites sites, ILoadedWalkingClosures closures, TerraformingParameters parameters, double visibleMinDepthM)
     {
         ArgumentNullException.ThrowIfNull(sites);
+        ArgumentNullException.ThrowIfNull(closures);
         ArgumentNullException.ThrowIfNull(parameters);
-        _contents = sites;
+        (_contents, _closures) = (sites, closures);
         _preparation = parameters.StockpilePreparation;
         _leavesWaterBelowMm = Millimetres(visibleMinDepthM);
         _entersWaterAtMm = _leavesWaterBelowMm + Millimetres(parameters.UnderwaterHysteresisM);

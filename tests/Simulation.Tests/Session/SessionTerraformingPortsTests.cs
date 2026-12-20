@@ -238,6 +238,7 @@ public sealed class SessionTerraformingPortsTests
 
     private static Stockpiles NewStockpiles(ResourceState resources) => new(
         resources.Sites,
+        new Tests.World.Terraforming.RecordedClosures(),
         SessionBase.TableOf<TerraformingParameters>(SessionFixture.Content).Get(0),
         SessionBase.TableOf<HydrologyParameters>(SessionFixture.Content).Get(0).Surface.VisibleMinDepthM);
 

@@ -385,7 +385,7 @@ public class StockpileTests
 
         public Game()
         {
-            Stockpiles = new Stockpiles(Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+            Stockpiles = new Stockpiles(Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
             _queue = new CommandQueue(Types(), new EmitterTable(["haulage", "works"], []));
             var handler = new StockpileHandler(
                 Stockpiles,

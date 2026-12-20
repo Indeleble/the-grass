@@ -5,9 +5,19 @@ using TheGrass.Simulation.Saving;
 
 namespace TheGrass.Simulation.World.Terrain;
 
+/// <summary>
+/// What an owner of entities that close cells to walking may do to the grid while a load rebuilds what is derived:
+/// close them again, without noting a change. Narrower than the grid, which can also be dug and filled; outside a
+/// load, cells are closed by commands, through the editor.
+/// </summary>
+public interface ILoadedWalkingClosures
+{
+    void CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells);
+}
+
 // A save holds the edited chunks, the sparse layers and the versions of the chunks; the rest comes back with the regenerated valley, which
 // is the grid they are loaded onto (ADR-0008 D10, ADR-0012 D5).
-public sealed partial class TerrainGrid : ISavableState
+public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
 {
     // The content table the substrate IDs belong to.
     private const string SubstrateTable = "substrates";
@@ -62,6 +72,16 @@ public sealed partial class TerrainGrid : ISavableState
             var (owner, neighbour) = _channels.CellsOf(channel.Face);
             SetChannelBit(owner);
             SetChannelBit(neighbour);
+        }
+    }
+
+    // The bit is derived from what its owner saved (ADR-0008 D10), and a load changes nothing: no change is noted.
+    void ILoadedWalkingClosures.CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells)
+    {
+        foreach (var cell in cells)
+        {
+            NextKey(cell.Value, 0, Shape.CellCount, "cell closed to walking");
+            _occupancy[cell.Value] = (byte)(Occupancy(cell) | CellOccupancy.NoWalking);
         }
     }
 

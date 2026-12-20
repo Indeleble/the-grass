@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Immutable;
 using System.IO;
+using System.Linq;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 
@@ -33,8 +35,16 @@ public sealed partial class Stockpiles : ISavableState
         Restore(rows);
     }
 
+    // What a stockpile holds closes its cells (OccupancyOf); the bit is not saved, being derived (ADR-0008 D10).
     public void RebuildDerived(ILoadContext context)
     {
+        // The sites are saved by resources, which have been imported by now.
+        if (_sites.Rows.ToArray().Any(site => !_contents.Exists(new SiteId(site))))
+        {
+            throw new InvalidDataException("The saved stockpiles cannot be loaded: one has a site resources lack.");
+        }
+
+        _closures.CloseToWalkingOnLoad([.. ClosedCells()]);
     }
 
     private SavedRows CopyRows()

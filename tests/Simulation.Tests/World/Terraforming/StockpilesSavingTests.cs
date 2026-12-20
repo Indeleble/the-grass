@@ -45,6 +45,37 @@ public sealed class StockpilesSavingTests
         Assert.Equal(Hash(stockpiles), Hash(loaded));
     }
 
+    // CA-H013-1 and CA-H013-3: the section keeps its version 1; only the stockpiles that hold something close cells.
+    [Fact]
+    public void A_load_closes_again_the_cells_of_the_stockpiles_that_hold_something_and_no_others()
+    {
+        var catalogue = ResourceFixtures.Catalogue();
+        var resources = new ResourceState(catalogue);
+        var storage = new StorageSites(resources);
+        var stockpiles = New(resources, new RecordedClosures());
+        var full = storage.Create();
+        stockpiles.Add([new CellIndex(12), new CellIndex(11)], full);
+        stockpiles.Add([new CellIndex(40)], storage.Create());
+        storage.Enter(full, Lot.Create(catalogue, "stone", 10));
+        var closures = new RecordedClosures();
+
+        var loaded = New(resources, closures);
+        Import(loaded, Export(stockpiles));
+
+        Assert.Equal(1, loaded.StateVersion);
+        Assert.Equal([new CellIndex(11), new CellIndex(12)], closures.Closed);
+    }
+
+    // Revision of CA-H013-1: a stockpile whose site the save of resources lacks is a damaged save.
+    [Fact]
+    public void A_load_of_a_stockpile_whose_site_is_not_there_is_rejected_as_damaged()
+    {
+        var stockpiles = New();
+        stockpiles.Add([new CellIndex(12)], new SiteId(99));
+
+        Assert.Throws<InvalidDataException>(() => Import(New(), Export(stockpiles)));
+    }
+
     [Fact]
     public void The_next_stockpile_gets_the_id_it_would_have_got()
     {
@@ -243,8 +274,26 @@ public sealed class StockpilesSavingTests
             () => outcrops.ImportState(new CanonicalReader(saved), version, new Context()));
     }
 
-    private static Stockpiles New() => new(
-        new ResourceState(ResourceFixtures.Catalogue()).Sites,
+    // Those of the saved stockpiles and of the loaded ones, as in a game, where resources load their sites.
+    private readonly ResourceState _resources = WithSites(7);
+
+    // Ids from 1: OneOfEachKind uses 5 to 7, those the hash of CA-T022b-6 was taken with.
+    private static ResourceState WithSites(int count)
+    {
+        var resources = new ResourceState(ResourceFixtures.Catalogue());
+        for (var i = 0; i < count; i++)
+        {
+            new StorageSites(resources).Create();
+        }
+
+        return resources;
+    }
+
+    private Stockpiles New() => New(_resources, new RecordedClosures());
+
+    private static Stockpiles New(ResourceState resources, RecordedClosures closures) => new(
+        resources.Sites,
+        closures,
         TerraformingSamples.Parameters,
         visibleMinDepthM: 0.05);
 
@@ -309,7 +358,7 @@ public sealed class StockpilesSavingTests
         state.RebuildDerived(context);
     }
 
-    private static Stockpiles Reload(Stockpiles stockpiles)
+    private Stockpiles Reload(Stockpiles stockpiles)
     {
         var loaded = New();
         Import(loaded, Export(stockpiles));

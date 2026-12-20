@@ -280,7 +280,7 @@ public class UnderwaterTests
         {
             var resources = new ResourceState(SurplusDoubles.Catalogue);
             _storage = new StorageSites(resources);
-            Stockpiles = new Stockpiles(resources.Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+            Stockpiles = new Stockpiles(resources.Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
             var types = new CommandTypeRegistry();
             StockpileCommands.Register(types, new LotVariantCodec(SurplusDoubles.Catalogue));
             ReleaseEndedOrder.Register(types);

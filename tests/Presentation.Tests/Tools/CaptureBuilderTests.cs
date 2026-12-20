@@ -564,7 +564,7 @@ public class CaptureBuilderTests
         return counts;
     }
 
-    private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), Parameters, 0);
+    private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), new NoClosures(), Parameters, 0);
 
     private static TerraformingParameters Parameters => new()
     {
@@ -605,6 +605,14 @@ public class CaptureBuilderTests
     private static LayerId FillAt0 => TerrainViewLayers.ColumnFillAt(0);
 
     private sealed record PublishedObjects(PublishedRoadNetwork Roads, PublishedEarthworks Earthworks);
+
+    // Nothing here is loaded.
+    private sealed class NoClosures : ILoadedWalkingClosures
+    {
+        public void CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells)
+        {
+        }
+    }
 
     private sealed class NoAudit : IResourceAudit
     {
