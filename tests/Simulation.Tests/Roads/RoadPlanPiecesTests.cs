@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 using static TheGrass.Simulation.Tests.Roads.RoadPieceChecks;
 
@@ -344,6 +347,27 @@ public sealed class RoadPlanPiecesTests
 
     private static int OffBy(Mm2 expected, Mm2 actual) => Math.Max(Math.Abs(expected.X - actual.X), Math.Abs(expected.Z - actual.Z));
 
+    // CA-H038-6 (ADR-0016 D8): the evaluator lays its platform over the very junction of the pieces.
+    [Theory]
+    [InlineData("t90")]
+    [InlineData("x_obl")]
+    [InlineData("lateral")]
+    public void PlatformOfTheEvaluator_CoversTheCellsOfTheJunctionPiece(string name)
+    {
+        var plan = PrototypeCase(name);
+        var world = new PieceTestWorld(new PieceTestNetwork());
+
+        var surface = new RoadPlanEvaluator(Rules).SurfacesOf(plan, world)[0];
+
+        var pieces = Of(plan);
+        var junction = Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+        var shape = world.Terrain.Shape;
+        var runs = PathFootprint.Cells([PositionsOf(pieces, junction)], [], shape.WidthCells, shape.HeightCells);
+        Assert.Equal(
+            RoadPlanSurface.CellsOf(runs, shape).Select(cell => cell.Index),
+            Assert.Single(surface.Platforms).Cells);
+    }
+
     // A zigzag 4 m wide by (80; 100) to (164.64; 97.32), whose sections run at 0°, 30°, -30°, 60° and -90°, and a
     // path 1.5 m wide across the middle of its first one at 60° (CA-H038-2).
     internal static RoadPlan Caminomal2() => Plan(
@@ -441,4 +465,14 @@ internal sealed class PieceTestNetwork : IRoadNetworkReader
 
         return id;
     }
+}
+
+/// <summary>The readers a plan is evaluated with: the network and flat ground.</summary>
+internal sealed class PieceTestWorld(IRoadNetworkReader roads) : IWorldReaders
+{
+    public IRoadNetworkReader Roads => roads;
+
+    public ITerrainReader Terrain => TestTerrain.Flat;
+
+    public IRoadEarthworksReader Earthworks { get; } = new TestEarthworks();
 }
