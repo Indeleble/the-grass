@@ -136,7 +136,12 @@ public sealed class RoadToolFeed : ISimulationView
         }
 
         (_shownOpen, _shownVersion, _shownResult) = (_open, Plan.Version, result);
-        if (result is not null)
+        // An empty plan has no previous answer: the next plan starts without the summary of the one discarded.
+        if (!Plan.HasContent)
+        {
+            Summary = null;
+        }
+        else if (result is not null)
         {
             Summary = PlanSummary.Of(result);
         }
