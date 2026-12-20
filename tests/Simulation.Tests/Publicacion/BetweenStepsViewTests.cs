@@ -159,7 +159,8 @@ public sealed class BetweenStepsViewTests : IDisposable
 
         Assert.Null(failure);
         var publication = Assert.Single(taken);
-        Assert.Equal((2L, [3]), (publication.Step, publication.ToolRegionChunks.ToArray()));
+        Assert.Equal(2, publication.Step);
+        Assert.Equal([3], publication.ToolRegionChunks);
     }
 
     // Review m2 of the preview: its contract is of the simulation thread alone, so the view cannot call it.
