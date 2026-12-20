@@ -111,8 +111,9 @@ public class RoadToolFeedTests
         StartTheValley();
         Draw();
         _feed.Frame(toolOpen: true);
+        TheQueryWaitsForTheRegion();
         PublishAndTake();
-        AnswerTheQueryBeforeTheRegion();
+        _feed.Frame(toolOpen: true);
         _executor.Finish();
 
         Assert.True(_feed.Frame(toolOpen: true));
@@ -135,6 +136,24 @@ public class RoadToolFeedTests
         Assert.Null(_feed.Result);
         Assert.True(_feed.IsCalculating);
         Assert.Same(previous, _feed.Summary);
+    }
+
+    // CA-H018b-1: a plan that enters chunks not declared yet calculates until they arrive, and is never a failure.
+    [Fact]
+    public void APlanThatEntersChunksNotDeclaredYet_StaysCalculating_UntilItsRegionArrives()
+    {
+        AnsweredPlan();
+
+        _plan.PlacePoint(InsideChunkFive + 64, InsideChunkFive);
+        _feed.Frame(toolOpen: true);
+        TheQueryWaitsForTheRegion();
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+
+        Assert.Contains(7, _view.Interests[^1].ToolRegionChunks);
+        Assert.Equal((_plan.Version, true), (_feed.Result!.Version, _feed.Result.Succeeded));
     }
 
     // CA-H018b1-3
@@ -259,19 +278,21 @@ public class RoadToolFeedTests
         StartTheValley();
         Draw();
         _feed.Frame(toolOpen: true);
+        TheQueryWaitsForTheRegion();
         PublishAndTake();
-        AnswerTheQueryBeforeTheRegion();
+        _feed.Frame(toolOpen: true);
         _executor.Finish();
         _feed.Frame(toolOpen: true);
         Assert.True(_feed.Result!.Succeeded);
     }
 
-    // The plan was asked about before its region arrived, so that answer fails; the frame that takes it asks again.
-    private void AnswerTheQueryBeforeTheRegion()
+    // Before its region arrives the plan is not asked about: it stays calculating, never a failed answer.
+    private void TheQueryWaitsForTheRegion()
     {
         _executor.Finish();
         _feed.Frame(toolOpen: true);
-        Assert.False(_feed.Result!.Succeeded);
+        Assert.Null(_feed.Result);
+        Assert.True(_feed.IsCalculating);
     }
 
     private void Draw()
