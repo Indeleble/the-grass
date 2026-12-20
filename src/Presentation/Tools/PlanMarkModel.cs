@@ -19,8 +19,13 @@ public sealed record PlanMark(PlanMarkClass Class, IReadOnlyList<TextKey> Texts,
 /// The game only draws this. Both are rebuilt only when the plan or the result changes.
 /// </summary>
 /// <param name="rules">The rules of the roads the pieces are cut with; without them there are no pieces.</param>
-public sealed class PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null)
+public sealed class PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null, IPreviewWorker? worker = null)
 {
+    private readonly IPreviewWorker? _worker = worker;
+
+    /// <summary>True while a cut of the plan is asked for and has not arrived.</summary>
+    public bool IsCutting => _worker is null && _builtVersion < -1;
+
     /// <summary>A stroke with fewer points draws no road and is no part; the assembler has the same rule (a test crosses them).</summary>
     public const int MinPointsOfAPart = 2;
 

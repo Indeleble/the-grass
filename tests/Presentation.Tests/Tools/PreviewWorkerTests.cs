@@ -178,7 +178,11 @@ internal sealed class ManualWorker : IPreviewWorker
 
     public void Post(Action job) => _jobs.Enqueue(job);
 
-    public void RunNext() => _jobs.Dequeue()();
+    public void RunNext()
+    {
+        Assert.True(_jobs.Count > 0, "No job waits in the worker");
+        _jobs.Dequeue()();
+    }
 
     public void RunAll()
     {

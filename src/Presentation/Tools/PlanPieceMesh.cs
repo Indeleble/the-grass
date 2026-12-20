@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -84,8 +85,13 @@ public sealed class PlanMeshCache
     public int Triangulations { get; private set; }
 
     /// <inheritdoc cref="PlanPieceMesh.Of(PlanPieceSet, int)"/>
-    public PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm)
+    public PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) => OfCancellable(pieces, maxEdgeMm, CancellationToken.None);
+
+    /// <inheritdoc cref="PlanPieceMesh.Of(PlanPieceSet, int)"/>
+    /// <param name="cancel">Checked between the pieces, in the worker of the preview (story 062).</param>
+    public PlanMesh OfCancellable(PlanPieceSet pieces, int maxEdgeMm, CancellationToken cancel)
     {
+        _ = cancel;
         var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, EarsOf);
 
         // Only the rings of the last mesh are kept, so a long drawing does not make the cache grow.

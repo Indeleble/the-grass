@@ -236,7 +236,7 @@ public class PlanMarkModelTests
     public void ThePiecesOfAPart_TakeItsClass()
     {
         var plan = PlanOfMetres([(80, 100), (120, 100)], [(80, 130), (120, 130)]);
-        var model = new PlanMarkModel(plan, new PieceRules());
+        var model = new PlanMarkModel(plan, new PieceRules(), InlinePreviewWorker.Instance);
         var evaluation = new PlanEvaluation();
         evaluation.AddPart(PlanPartClass.Buildable);
         evaluation.AddPart(PlanPartClass.Adjusted);
@@ -255,7 +255,7 @@ public class PlanMarkModelTests
     public void AJunction_TakesTheGravestClassOfItsParts(PlanPartClass first, PlanPartClass second, PlanMarkClass expected)
     {
         var plan = PlanOfMetres([(80, 100), (120, 100)], [(100, 80), (100, 120)]);
-        var model = new PlanMarkModel(plan, new PieceRules());
+        var model = new PlanMarkModel(plan, new PieceRules(), InlinePreviewWorker.Instance);
         var evaluation = new PlanEvaluation();
         evaluation.AddPart(first);
         evaluation.AddPart(second);
@@ -277,7 +277,7 @@ public class PlanMarkModelTests
     public void ThePieces_KeepTheVerticesAndTheBorderOfTheSimulation()
     {
         var plan = PlanOfMetres([(80, 100), (120, 100)], [(100, 80), (100, 120)]);
-        var model = new PlanMarkModel(plan, new PieceRules());
+        var model = new PlanMarkModel(plan, new PieceRules(), InlinePreviewWorker.Instance);
 
         model.Show(null);
 
@@ -304,7 +304,7 @@ public class PlanMarkModelTests
     public void ReadingThePiecesAgain_GivesTheSameSet_UntilThePlanChanges()
     {
         var plan = PlanOfMetres([(80, 100), (120, 100)]);
-        var model = new PlanMarkModel(plan, new PieceRules());
+        var model = new PlanMarkModel(plan, new PieceRules(), InlinePreviewWorker.Instance);
         model.Show(null);
         var first = model.Pieces;
 
@@ -323,7 +323,7 @@ public class PlanMarkModelTests
     {
         var plan = PlanOfMetres([(80, 100), (120, 100)]);
         var rules = new FailingPieceRules();
-        var model = new PlanMarkModel(plan, rules);
+        var model = new PlanMarkModel(plan, rules, InlinePreviewWorker.Instance);
         model.Show(null);
 
         var thrown = Record.Exception(() => model.Pieces);
@@ -351,7 +351,7 @@ public class PlanMarkModelTests
     public void AGoodCut_HasNoFailure()
     {
         var plan = PlanOfMetres([(80, 100), (120, 100)]);
-        var model = new PlanMarkModel(plan, new PieceRules());
+        var model = new PlanMarkModel(plan, new PieceRules(), InlinePreviewWorker.Instance);
         model.Show(null);
 
         Assert.NotEmpty(model.Pieces.Pieces);
@@ -364,7 +364,7 @@ public class PlanMarkModelTests
     public void ABranchWithNoPart_DoesNotLowerTheJunction()
     {
         var plan = PlanOfMetres([(80, 100), (120, 100)], [(100, 80), (100, 120)]);
-        var model = new PlanMarkModel(plan, new PieceRules());
+        var model = new PlanMarkModel(plan, new PieceRules(), InlinePreviewWorker.Instance);
         var evaluation = new PlanEvaluation();
         evaluation.AddPart(PlanPartClass.Adjusted);
 
