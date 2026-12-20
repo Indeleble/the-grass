@@ -228,6 +228,24 @@ public class TerrainSavingTests
         Assert.Empty(loaded.ChangeRecorder.Changes.TouchedChunks.ToArray());
     }
 
+    // CA-H013-3: a cell closed to walking on a load is neither saved nor hashed by the grid, nor noted as a change.
+    [Fact]
+    public void ACellClosedOnALoad_LeavesTheFormatTheHashAndTheChangesAsTheyWere()
+    {
+        var grid = Worked();
+        Close(grid, 1);
+        var (exported, state) = (ExportOf(grid), StateOf(grid));
+
+        ((ILoadedWalkingClosures)grid).CloseToWalkingOnLoad([new CellIndex(5), new CellIndex(6)]);
+
+        Assert.True(grid.Occupancy(new CellIndex(5)).HasFlag(CellOccupancy.NoWalking));
+        Assert.Equal(2, grid.StateVersion);
+        Assert.Equal(exported, ExportOf(grid));
+        Assert.Equal(state, StateOf(grid));
+        Close(grid, 2);
+        Assert.Empty(grid.ChangeRecorder.Changes.TouchedChunks.ToArray());
+    }
+
     [Fact]
     public void Export_OfUneditedTerrain_HasNoChunks()
     {
