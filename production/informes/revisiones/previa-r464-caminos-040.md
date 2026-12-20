@@ -76,5 +76,12 @@ Veredicto (previa): CON DEFECTOS · 8 abiertos
 - **m6 descarte creíble.** Añadir puntos interiores sin dejar vértices colgados exige otro algoritmo (Steiner conforme). El caso queda en «Qué debe mirar» (un cruce en ladera) para la captura.
 - **M2 descarte aceptado.** Pasa a la historia 058 (TD-527), ya en `main` (`08f206f6`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto (repaso): CON DEFECTOS · 1 abierto (r1)
+
+## Cierre del repaso
+> **Revisor**: r477-cierre-r464 (solo lectura, Opus) · **Fecha**: 2026-12-20 · Commit `4445950e` y la nota de la ficha. Sin compilar: lo he comprobado leyendo la ruta del código.
+- **r1 cerrado.** `Show(null)` pone `_stale` y `Pieces` llega a `Refresh`, que llama a `PieceCutter.Classed`. Con la misma versión no se llama a `CutOf`, así que `FailingPieceRules.Calls` (sube en `MinNodeSpacingMm`, que solo se lee al cortar, en `RoadPlanPieces.Of`) no cambia. Con dos puntos nuevos cambia `plan.Version`, se vuelve a cortar y `Calls` sube.
+- **Las mutaciones fallan de verdad.** Con `if (true)` se corta otra vez con la misma versión: `Calls` pasa de 1 a 2 y falla `Assert.Equal` en `PlanMarkModelTests.cs:340`. Con `if (_cutVersion == -1)`, tras el primer corte `_cutVersion` ya no vale -1, la versión nueva no se corta y falla `Assert.True` en `:347`. La ficha anota el fallo inicial por mutación y el verde final.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
