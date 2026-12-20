@@ -1,7 +1,7 @@
 # Historia 038: Las piezas de un plano de caminos (tramos, quiebros y uniones)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (historia de núcleo: falta la revisión de criterios de `qa-tester` antes de `Lista`, regla «Revisión independiente y agentes especialistas» 2 de `sesiones.md`; la pide la principal)
+> **Estado**: Lista (criterios de núcleo revisados como `qa-tester` en el repaso r427 y cerrados en r431 y r433, APROBADA)
 > **Capa**: Núcleo (geometría de caminos, sin Godot)
 > **Tipo**: Lógica
 > **Estimación**: M-L (Opus, como las de caminos 004-005)
