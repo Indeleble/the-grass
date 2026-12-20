@@ -44,9 +44,16 @@ Test antes del arreglo: las muestras fallan con la expresión actual.
 
 **Arreglo**: cambiar la ruta de TD-368 a `tests/Simulation.Tests/Architecture/ArchitectureTests.cs`. De paso, marcar TD-369 y TD-527 como pagadas por la 058. Si el registro no está entre las rutas reclamadas de la rama, lo hace la principal al integrar, en el mismo turno.
 
+## Repaso de los arreglos (2026-12-20)
+Solo lo cambiado desde la revisión: `c8f68624` (test), `80fb3939` (arreglo), `f3bc6f1a` (ficha). Sin compilar, por encargo; verde de la ficha: Simulation 8871, Presentation 1947.
+- **M1: corregido.** `ConstructionOf(type)` reconoce `new X(` o una declaración `X nombre` con parámetros opcionales y `{ get; }` / `{ get; init; }` opcional, seguida de `=>`, `=`, `{ return` o `{ get =>` y de `new(`. He aplicado la expresión a mano sobre las tres formas del hallazgo y sale bien: la propiedad `=> new(` y la autopropiedad `{ get; } = new(` las ve la guardia de `StraightStrokeLimits`; el `new(...)` como argumento lo ve la de `CurveLimits` (`new CurveLimits(`). Las siete muestras positivas cubren las cuatro formas de `tests/` y las tres del hallazgo. Las tres negativas (un parámetro seguido de un `new(` en el cuerpo y las dos declaraciones `record struct`) no coinciden: tras el nombre del parámetro viene `)`. Las dos guardias comparan con `[RoadPlan.cs]` y no con una lista vacía, así que fallan también si la expresión deja de ver el único sitio (`RoadPlan.cs:68`). TDD correcto: el fallo inicial anota las aserciones (6 de 7 muestras sin detectar y «Collections differ»).
+- **El límite que admite la ficha es aceptable.** Los únicos casos que ninguna de las dos guardias ve son poco probables y a contracorriente del código actual: un `new(new(a, b), j)` sin ningún tipo escrito, una asignación a un campo en el constructor con `CurveLimits` también sin tipo, y una expresión `with` sobre unos límites ya hechos. Para cerrarlos haría falta Roslyn, y como guardia de regresión no compensa. No es un hallazgo.
+- **m2: corregido por la principal.** En `main`, TD-368 apunta ya a `tests/Simulation.Tests/Architecture/ArchitectureTests.cs` (`deuda-tecnica.md:374`).
+- **m1:** sigue descartado con el motivo de arriba.
+
 ## Para la principal
 - `hallazgos-abiertos.md:244` (M2 de r464) se cierra cuando se integre esta rama con M1 arreglado.
 - TD-529 sigue en «Espera» con razón: su disparador es la 051 o un cambio en `StraightStroke.cs`, y no se ha cumplido.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
