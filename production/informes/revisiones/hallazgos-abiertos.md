@@ -249,3 +249,11 @@ Informe: `previa-r464-caminos-040.md` (rama `sesion/r464-caminos-040`, sin integ
 | m5 | Cada clic reconstruye la malla dos veces enteras | menor | arreglo o descarte con motivo | Historia 059 (Lista) | Abierto |
 | m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Abierto |
 | r1 (repaso de r464) | El test del corte que falla (`PlanMarkModelTests.cs:322-336`) no comprueba el «una vez por versión» ni el reintento: la segunda lectura sale de la caché del modelo | menor | arreglo solo de test en r464 | Cerrado (4445950e, APROBADA) |
+
+## Previa de caminos 059 (r479, 2026-12-20)
+Informe: `previa-r478-caminos-059.md` (rama `sesion/r478-caminos-059`, sin integrar; se arregla en la rama).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| M1 | El test de CA-3 mide un clic favorable (20 m colineales al final); un clic que crea un tramo recto de 600 m vuelve a cortar ~1200 vértices sin caché: unos 2 ms, en o por encima del presupuesto | medio | arreglo en r478: añadir ese peor clic al test y anotar la medida; si pasa de 2 ms, CA-3 queda parcial y lo decide el usuario | Abierto |
+| m1 | El test de equivalencia deja fuera las piezas con vértices repetidos | menor | arreglo en r478 | Abierto |
+| d1 | Dónde vive el presupuesto de 2 ms | decisión | Decidido por la principal: constante del test citando ADR-0016 D6; texto de CA-H059-3 corregido | Cerrado |
