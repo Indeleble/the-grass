@@ -32,5 +32,18 @@
 - **Pendiente de repetir**: la batería rápida entera (`dotnet test TheGrass.sln --filter "Category!=Slow"`) tras `9dfaee8d`: solo se repasó `StraightStrokeTests`. Con los arreglos de M1 y m2 se pasa una vez al final.
 - CA-H067-6 (captura de `complex_figure_eight`, `complex_loop_chords`, `complex_grid`): pendiente del usuario; la 067 sigue `Implementada`.
 
+## Repaso de los arreglos (r512-previa-r505, 2026-12-21)
+Commits `974987a1..06430b0a` (7, tras el merge `a159ee76`); producción: solo `RoadPlanPieces.cs` (`SplitsOf`). No se compila (verde declarado en `30b93b83`: Presentation 2025, Simulation 8886, lentas 27, hash 12:00/24:00 igual que `main`).
+- **M1: cerrado.** Los dos generadores pasan los trazos que se cruzan por `Of` y el evaluador (`AssertDrawsAndEvaluates`, `RoadPlanPiecesTests.cs:637-645`) y acotan el número (`InRange` 60-160, medidos 123 y 121: 277 y 279 se siguen comparando con la red). Ninguna aserción previa cambia. La exigencia de contorno simple que añadía `974987a1` se quitó en `d0f0fa8b`: no es debilitar (antes no existía) y el motivo está medido (clase (b), 14 de 277 y 7 de 279 trazos **sin** cruce propio, defecto anterior de la 038). Los contornos simples de los anillos los exigen dos tests concretos con `AssertNoEdgesMeet(pieces, (_, _) => true)`, en commits antes de `defce73b` y con fallo por aserción anotado (aristas que se cortan en X y a 2,8 m).
+- **Defecto real `defce73b`: correcto.** `SplitsOf` (`RoadPlanPieces.cs:276-290`) solo actúa con `isOfARing` (solo lo pasa la llamada de anillos, `:178-180`), sin quiebros y con vértice intermedio; corta en `axis.Length / 2`, puro y determinista; el `null` de quiebro da extremo en escuadra (`BranchOf`, `:371`). Las piezas sin anillo, `Edges` y el evaluador no cambian: ningún plan construible cambia, y el hash tampoco. Riesgo residual anotado en la ficha (lazo que se pisa dentro de una mitad): plano inconstruible, sin consecuencia; queda vigilado cuando la historia de (b) exija contorno simple a los generadores.
+- **m2: cerrado** (`30b93b83`, `InlineData(1_000, true)`/`(600, false)` y `Assert.Equal(expectedPlatform, hasPlatform)`; fallo con valores invertidos anotado).
+- **m3: cerrado** (CA-H067-2, CA-H067-4 reescritos; CA-H067-4b nuevo; autorrevisión al día).
+
+**m4 (menor, nuevo) — las fichas 066 y 067 citan la 065, que ya está partida.** La rama trae `main` con la 065 partida en 065a/065b (r507), pero las fichas siguen con «065» y «CA-H065-4»: `historia-066-…md:4, 21, 29, 33, 61` (el solape de TD-468 y la U que pasa a 3 m son de la 065a) y `historia-067-…md:4, 15, 20, 21, 40, 44` (`:21` «CA-H065-4» → CA-H065a-4; `:15` el hueco con borde sin relleno → 065a, y su aviso 065b; `:4`/`:44` comparte `RoadPlanPieces.cs` con la 065a). `/story-done` y `/repartir` seguirían una historia que ya no existe. **Arreglo**: solo texto de las dos fichas.
+
+## Para la principal
+- Clase (b) (quiebros muy cerrados en tramo corto: tira invertida, `(100000,100000)→(120000,100000)→(106000,110000)→(126000,110000)`), anterior a la rama: entra en `hallazgos-abiertos.md` con historia `Lista` (regla 2b); al cerrarla, los generadores pueden volver a exigir contorno simple a todos.
+- Siguen pendientes de usuario: CA-H067-6 (captura) y la decisión del cruce por vértice/«P».
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 1
