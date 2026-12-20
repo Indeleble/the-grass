@@ -133,7 +133,7 @@ public sealed class BetweenStepsViewTests : IDisposable
         _runner.FailsNext = true;
         _view.SetInterest(RegionOf(3));
         TakeAll();
-        Assert.True(((IAsyncResult)_view.Publishing).AsyncWaitHandle.WaitOne(Patience));
+        Assert.True(Finishes(_view.Publishing));
 
         Assert.Throws<InvalidOperationException>(() => _view.TryTakeNext(out _));
         var again = Record.Exception(() => TakeAll());
@@ -149,7 +149,7 @@ public sealed class BetweenStepsViewTests : IDisposable
         _runner.FailsNext = true;
         _view.SetInterest(RegionOf(3));
         TakeAll();
-        Assert.True(((IAsyncResult)_view.Publishing).AsyncWaitHandle.WaitOne(Patience));
+        Assert.True(Finishes(_view.Publishing));
         Assert.Throws<InvalidOperationException>(() => _view.TryTakeNext(out _));
 
         _isTimeStopped = false;
@@ -182,6 +182,19 @@ public sealed class BetweenStepsViewTests : IDisposable
     private static int[] ChunksOf(StepPublication publication, LayerId layer) =>
         publication.Chunks.Headers.ToArray().Where(header => header.Layer == layer)
             .Select(header => header.ChunkIndex).ToArray();
+
+    // Waits as the other tests do, so that a starved thread pool runs the request inline; its failure is the view's.
+    private static bool Finishes(System.Threading.Tasks.Task request)
+    {
+        try
+        {
+            return request.Wait(Patience);
+        }
+        catch (AggregateException)
+        {
+            return true;
+        }
+    }
 
     private List<Taken> TakeAfterPublishing() => TakeAfterPublishing(_view);
 
