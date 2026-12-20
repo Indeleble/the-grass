@@ -9,11 +9,11 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Xunit;
 
-namespace TheGrass.Simulation.Tests;
+namespace TheGrass.Simulation.Tests.Architecture;
 
 /// <summary>
 /// What the view side may take from the simulation (ADR-0011): publications, commands and ids, never working state.
-/// The forbidden assembly references are in <c>Architecture/ForbiddenReferencesTests.cs</c>.
+/// The forbidden assembly references are in <c>ForbiddenReferencesTests.cs</c>, in this same folder.
 /// </summary>
 public partial class ArchitectureTests
 {
