@@ -100,9 +100,9 @@ public sealed class RoadPlanRingPiecesTests
     // CA-H067-3: three crossings 3, 4 and 5 m apart fuse into one compound junction, which has pieces. Scaled to
     // 1.8, 2.4 and 3 m it has none (Pieces is null), and its inner strips are drawn.
     [Theory]
-    [InlineData(1_000)]
-    [InlineData(600)]
-    public void ThreeCrossingsCloseTogether_LeaveNoHole(int scalePerMille)
+    [InlineData(1_000, true)]
+    [InlineData(600, false)]
+    public void ThreeCrossingsCloseTogether_LeaveNoHole(int scalePerMille, bool expectedPlatform)
     {
         Mm2 Scaled(int x, int z) => new(18_000 + ((x - 18_000) * scalePerMille / 1_000), z * scalePerMille / 1_000);
         var plan = RoadPlanPiecesTests.Plan(
@@ -113,7 +113,9 @@ public sealed class RoadPlanRingPiecesTests
         var pieces = RoadPlanPiecesTests.Of(plan);
 
         var strips = pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip);
+        // Previa r506 m2: which branch each case tries is fixed, not read from the result.
         var hasPlatform = pieces.Pieces.Any(piece => piece.Kind == RoadPieceKind.Junction);
+        Assert.Equal(expectedPlatform, hasPlatform);
         Assert.Equal(hasPlatform ? 6 : 9, strips);
         Mm2[] triangle = [Scaled(19_500, 0), Scaled(18_000, -2_000), Scaled(19_500, -2_000), Scaled(19_000, -1_333)];
         Assert.All(triangle, point => Assert.True(IsCovered(pieces, point), $"{point} is in no piece"));
