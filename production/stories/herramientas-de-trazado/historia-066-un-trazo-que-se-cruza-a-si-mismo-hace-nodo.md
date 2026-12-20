@@ -1,7 +1,7 @@
 # Historia 066: Un trazo que se cruza a sí mismo hace nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 058 y antes de la 065)
+> **Estado**: Lista (primera de la cadena 066 → 067, en una sola sesión; después la 065)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -9,24 +9,28 @@
 > **Última actualización**: 2026-12-20
 
 ## Contexto
-**Origen**: la validación visual automática (064) reprodujo `complex_figure_eight`, y el diagnóstico `production/informes/diagnosticos/diagnostico-trazados-complejos-2026-12-20.md` (sesión r501, solo lectura, causa probable) dice que `PlanCrossings` solo compara cada trazo con los ejes de los OTROS (`src/Simulation/Roads/RoadPlanTopology.cs:131` y `:264-281`), así que el cruce de un trazo consigo mismo no da nodo; y el `DistinctBy` de `:146` borraría la segunda pasada por ese nodo aunque se encontrara. Un trazo abierto en forma de α hoy sale construible sin nodo en su cruce. Es un caso no cubierto de CA-H038-4 (solo habla de dos trazos que se cruzan) y de CA-H040-1/CA-H038-2 (I9).
-**Qué hace**: busca los cruces de un trazo con sus propios tramos no contiguos (a más de un ancho, sin contar los vecinos del mismo quiebro ni el redondeo) y pone un nodo en cada uno, igual que entre trazos distintos, sin que el `DistinctBy` borre la segunda pasada.
-**Especificación**: `interfaz/herramientas-de-trazado` (aprobada); ADR-0016 D4. Orden de ejecución: **058 → 066 → 065 → 067**; la 066 va antes que la 065, porque si no la 065 trataría la α como «se solapa consigo mismo» en vez de hacer nodo.
+**Origen**: la validación visual automática (064) reprodujo `complex_figure_eight`, y el diagnóstico `production/informes/diagnosticos/diagnostico-trazados-complejos-2026-12-20.md` (sesión r501, solo lectura, causa probable) dice que `PlanCrossings` solo compara cada trazo con los ejes de los OTROS (`src/Simulation/Roads/RoadPlanTopology.cs:131` y `:264-281`), así que el cruce de un trazo consigo mismo no da nodo; y el `DistinctBy` global de `:146` borraría la segunda pasada por ese nodo aunque se encontrara. Un trazo abierto en forma de α hoy sale construible sin nodo en su cruce. Es un caso no cubierto de CA-H038-4 (solo habla de dos trazos que se cruzan) y de CA-H040-1/CA-H038-2 (I9).
+**Qué hace**: en `PlanCrossings`, cruza también el eje propio, solo entre **tramos no contiguos**: las cuerdas `i` y `j` con `j > i + 1` (nunca una cuerda con la siguiente, que comparten vértice) y, si el trazo es cerrado (`axis[0] == axis[^1]`), sin la pareja de la primera y la última cuerda (`i == 0`, `j == axis.Length - 2`), que comparten ese punto. El cruce da una parada en las dos cuerdas. El `DistinctBy` global se cambia por quitar solo **paradas consecutivas** con la misma identidad (las que salen dos veces de un cruce justo en un vértice, una por cada cuerda que lo toca).
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada); ADR-0016 D4.
+**Regresión temporal aceptada dentro de la cadena**: con la 066 sola, la α abierta pasa de una pieza dibujada a `[S, X, X, E]`, y su lazo X→X (`min_ring` 1) sale de `Edges` y **desaparece del dibujo** hasta la 067 (hallazgo M2 de `previa-r501-diagnostico-complex.md`). Por eso la 066 y la 067 van encadenadas en la misma sesión y rama, y la rama no se integra entre las dos; CA-H067-2 lo comprueba.
 
 ## Criterios de aceptación
-- [ ] CA-H066-1: la pajarita `(0,0)→(40000,20000)→(40000,0)→(0,20000)→(0,0)` mm (cerrada) y su variante abierta en α (sin el último punto) dan un nodo en su cruce, con las dos pasadas del trazo por él (test sin Godot en `RoadPlanTopologyTests`; fallo inicial: 0 nodos de cruce).
-- [ ] CA-H066-2: un trazo que solo se acerca a sí mismo sin cortarse NO da nodo (queda para la 065); un quiebro y su redondeo no se toman por cruce.
-- [ ] CA-H066-3: con dos trazos que se cruzan y uno que además se cruza consigo mismo, cada cruce da un nodo y el `DistinctBy` no pierde ninguna pasada.
-- [ ] CA-H066-4: los tests de 038/040/057 siguen en verde; hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
+Todas las entradas en mm, sección de 4000 de ancho, sin red. Tests sin Godot en `RoadPlanTopologyTests`.
+- [ ] CA-H066-1: la α abierta `(0,0)→(40000,20000)→(40000,0)→(0,20000)` da 4 paradas `[S, X, X, E]` con `X = (20000,10000)` (las dos con la misma identidad `NewNode`), y la pajarita cerrada `(0,0)→(40000,20000)→(40000,0)→(0,20000)→(0,0)` da `[S, X, X, S]`. El evaluador rechaza las dos con `min_ring`. Fallo inicial (aserción): 2 paradas en vez de 4.
+- [ ] CA-H066-2: dos trazos que se cruzan **justo en un vértice** del primero, `(0,0)→(20000,0)→(20000,20000)` y `(10000,-10000)→(30000,10000)` (cruce en `(20000,0)`), dan **una sola** parada en ese vértice en el primer trazo (no dos, aunque el cruce sale de sus dos cuerdas) y una en el segundo. Fallo inicial: al quitar el `DistinctBy` global sin la guarda de consecutivas, salen dos; si se escribe antes del cambio y ya pasa, el fallo inicial de la historia es CA-H066-1 y este queda como guarda de la deduplicación (se anota en Evidencias).
+- [ ] CA-H066-3 (no regresión; no necesita fallo inicial, porque hoy ningún trazo se compara consigo mismo y ya pasa: el fallo inicial lo da CA-H066-1): el trazo en U `(0,0)→(20000,0)→(20000,3000)→(0,3000)`, que pasa a 3000 mm de sí mismo sin cortarse, **no** da nodo propio (queda para la 065); el quiebro de 90° `(0,0)→(20000,0)→(20000,20000)` no da nodo en `(20000,0)` (cuerdas contiguas); y el cuadrado cerrado `(0,0)→(30000,0)→(30000,30000)→(0,30000)→(0,0)` no da nodo en `(0,0)` (primera y última cuerda).
+- [ ] CA-H066-4: la α abierta de CA-H066-1 más la recta `(10000,-10000)→(10000,30000)`, que corta la primera cuerda de la α en `(10000,5000)` y la tercera en `(10000,15000)`: la α da 6 paradas `[S, (10000,5000), X, X, (10000,15000), E]` con `X = (20000,10000)`, y la recta 4 `[S', (10000,5000), (10000,15000), E']`; cada cruce entre trazos es un nodo compartido por los dos, y ninguna pasada se pierde por el filtro de consecutivas. Fallo inicial (aserción): la α da 4 paradas, sin las dos de X.
+- [ ] CA-H066-5: los tests de 038/040/057 siguen en verde; hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
 
 ## Archivos
-Producción (1, a recontar contra `main`): `src/Simulation/Roads/RoadPlanTopology.cs`.
+Producción (1): `src/Simulation/Roads/RoadPlanTopology.cs` (`SectionResolver`: `_otherAxes`/`PlanCrossings` y el filtro de `:146`).
 
 ## Fuera de alcance
-Dibujar los anillos mínimos que hoy no salen (067); la tira que pasa cerca de sí misma sin cortarse (065); el imán al propio plano (043).
+Dibujar las piezas con anillo que salen de `Edges` (067); la tira que pasa cerca de sí misma sin cortarse (065); el imán al propio plano (043).
 
 ## Dependencias
-- Depende de: 058 integrada. Va en cadena con la 065 en una sola sesión (mismo módulo).
+- Depende de: 058 integrada (hecho).
+- Cadena: **066 → 067** en una sola sesión y rama (comparten `RoadPlanTopology.cs`, y la 066 sola rompe el dibujo de la α); la rama se integra con las dos. La 065 va después, en otra sesión.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
