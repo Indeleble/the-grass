@@ -77,8 +77,9 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 037-1 | Planificador sin recorrer todos los sucios y topes de mipmaps en datos | Lógica | Implementada | 0017, 0007 | P-V, P-S |
 | 037-2 | Mipmaps de color repartidos entre fotogramas | Integración | Implementada | 0017, 0007 | P-T, P-S |
 | 038 | [La cámara recibe la cota del agua (medio 1 de la revisión r363; CA-1 y CA-4)](../stories/render-del-terreno-y-camara/historia-038-la-camara-recibe-la-cota-del-agua.md) | Integración | Implementada (captura pendiente) | 0017 | P-C |
-| 038b | [La cámara separa el techo del agua de la superficie bajo el cursor (medio 2 de r363; CA-2 y CA-3 de la 038)](../stories/render-del-terreno-y-camara/historia-038b-techo-y-superficie-separados.md) | Lógica | Lista | 0017 | P-C |
-| 039 | [Limpieza de la cámara: foco del ratón, línea de visión y «no_tool» (menores 3, 4 y 8 de r363)](../stories/render-del-terreno-y-camara/historia-039-limpieza-de-la-camara.md) | Lógica | Lista | 0017 | P-C |
+| 038b | [La cámara separa el techo del agua de la superficie bajo el cursor (medio 2 de r363; CA-2 y CA-3 de la 038)](../stories/render-del-terreno-y-camara/historia-038b-techo-y-superficie-separados.md) | Lógica | Implementada (captura pendiente) | 0017 | P-C |
+| 039 | [Limpieza de la cámara: foco del ratón, línea de visión y «no_tool» (menores 3 y 8 de r363; el 4 pasa a la 039b)](../stories/render-del-terreno-y-camara/historia-039-limpieza-de-la-camara.md) | Lógica | Lista | 0017 | P-C |
+| 039b | [La línea de visión corta en el borde del mapa y deriva su paso de la celda (CA-H039-2 de la 039)](../stories/render-del-terreno-y-camara/historia-039b-linea-de-vision-en-el-borde-del-mapa.md) | Lógica | Bloqueada (039) | 0017 | P-C |
 | 037-3 | [Cola de regiones obsoletas en Presentation, con sus tests](../stories/render-del-terreno-y-camara/historia-037-3-cola-de-regiones-obsoletas-con-tests.md) | Lógica | Implementada | 037-2 | P-T, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |

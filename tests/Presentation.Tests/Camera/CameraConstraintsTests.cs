@@ -9,12 +9,18 @@ namespace TheGrass.Presentation.Tests.Camera;
 
 internal sealed class DryGround : IWaterSurfaceView
 {
-    public float? SurfaceHeightAt(WorldPoint point) => null;
+    public float? CeilingAt(WorldPoint point) => null;
+
+    public float? SurfaceAt(WorldPoint point) => null;
 }
 
-internal sealed class FakeWater(Func<WorldPoint, float?> surface) : IWaterSurfaceView
+/// <summary>Water whose surface under a point is the ceiling too, unless a surface is given apart.</summary>
+internal sealed class FakeWater(Func<WorldPoint, float?> ceiling, Func<WorldPoint, float?>? surface = null)
+    : IWaterSurfaceView
 {
-    public float? SurfaceHeightAt(WorldPoint point) => surface(point);
+    public float? CeilingAt(WorldPoint point) => ceiling(point);
+
+    public float? SurfaceAt(WorldPoint point) => (surface ?? ceiling)(point);
 }
 
 /// <summary>The hard height limits over ground and water (camara-y-controles, rules 1 and 5; F5).</summary>
@@ -228,7 +234,7 @@ public class CameraConstraintsTests
         var position = new CameraProjection(
             effective, rig.PivotHeightM, new CameraViewport(50, 1920, 1080), new ClipPlanes(0.1, 20_000)).Position;
         var below = new WorldPoint(position.X, position.Z);
-        var levelM = Math.Max(ground.HeightAt(below), water.SurfaceHeightAt(below) ?? float.MinValue);
+        var levelM = Math.Max(ground.HeightAt(below), water.CeilingAt(below) ?? float.MinValue);
 
         Assert.True(position.Y - levelM >= 1.49, $"{effective} at {position}: {position.Y - levelM} m over {levelM}");
         Assert.True(effective.DistanceM >= 5 - 1e-9);

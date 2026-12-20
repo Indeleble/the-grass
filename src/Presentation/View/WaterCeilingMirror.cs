@@ -35,7 +35,10 @@ public sealed class WaterCeilingMirror : IWaterSurfaceView
         }
     }
 
-    public float? SurfaceHeightAt(WorldPoint point)
+    /// <summary>Null always: a ceiling per chunk says nothing of the surface under a point, until there is water per cell.</summary>
+    public float? SurfaceAt(WorldPoint point) => null;
+
+    public float? CeilingAt(WorldPoint point)
     {
         var x = ChunkAt(point.X, _chunksX);
         var z = ChunkAt(point.Z, _chunksZ);
