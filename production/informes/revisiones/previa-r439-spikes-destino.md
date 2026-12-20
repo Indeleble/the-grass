@@ -45,10 +45,15 @@ Repaso: r444-repaso-r439 (Opus, solo lectura) · 2026-12-20 · Alcance: `git dif
 - **Defecto:** la celda Destino dice «La carpeta no tiene README ni INFORME» y la columna Informe dice «—». La propia rama creó `prototypes/spike-mapa-visto-desde-arriba/README.md` (commit 42e82fda) y editó este índice en 76eb3f07 sin corregir la fila.
 - **Escenario:** quien lea el índice, o `/repartir`, cree que la carpeta no tiene documentación y pide un README que ya existe.
 - **Arreglo:** quitar esa frase y poner `[README](spike-mapa-visto-desde-arriba/README.md)` en la columna Informe.
+- **Cerrado (repaso r446-repaso3-r439, 2026-12-20, rama a b146afcc):**
+  - `b146afcc` solo cambia la l. 55 de `prototypes/indice.md` (1+/1−).
+  - La fila dice «Carpeta con README» y enlaza `[README](spike-mapa-visto-desde-arriba/README.md)`; el archivo existe en la rama.
+  - Grep en `prototypes/indice.md`: ninguna otra línea dice «sin README» o «no tiene README» de esa carpeta.
+  - Filtro sin modelo en el worktree de r439 (árbol limpio): `validar-docs.ps1` da 1061 archivos, 0 errores y 0 avisos; `comprobar-spikes.ps1` da 0 hallazgos.
 
 ## Para la principal (fuera de la rama)
 - Al integrar, comprobar que ninguna otra rama ha tocado `prototypes/indice.md`: esta lo reescribe en 9 filas.
 - S-7 y S-7e siguen sin `## Destino`. Hay que hacerlo antes de reactivar `obras-hidraulicas`, como dice el disparador de la épica.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
