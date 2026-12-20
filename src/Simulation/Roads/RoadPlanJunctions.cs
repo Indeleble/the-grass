@@ -9,6 +9,39 @@ using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Roads;
 
+/// <summary>
+/// Where things are along an axis. Its vertices are placed by walking it, by their index, never by the closest
+/// point of the axis to them: a stroke that comes back onto itself passes twice by the same place, and would lose
+/// the vertices of its way back to where it first passed. Pure.
+/// </summary>
+internal static class AxisWalk
+{
+    /// <summary>The length along of a point given by its position alone: where the axis first passes closest.</summary>
+    public static long AlongOf(ReadOnlyMemory<Mm2> axis, Mm2 point) => RoadPlanTopology.ClosestOn(axis, point).LengthAlongMm;
+
+    /// <summary>
+    /// The vertices of an axis strictly between two lengths along it, never its first or last one, with the two
+    /// points at the ends. Lengths are summed and rounded as <see cref="AxisQueries"/> does, so a vertex where the
+    /// axis passes only once is where <see cref="AlongOf"/> puts it.
+    /// </summary>
+    public static Mm2[] Between(ReadOnlySpan<Mm2> axis, Mm2 from, long fromMm, Mm2 to, long toMm)
+    {
+        var inner = new List<Mm2>();
+        double travelled = 0;
+        for (var i = 1; i < axis.Length - 1; i++)
+        {
+            travelled += DetMath.Sqrt(Predicates.Dot(axis[i - 1], axis[i], axis[i]));
+            var along = GeoRound.ToInt32(travelled);
+            if (along > fromMm && along < toMm)
+            {
+                inner.Add(axis[i]);
+            }
+        }
+
+        return [from, .. inner, to];
+    }
+}
+
 /// <summary>A piece of a plan section between two of its nodes, which are normalised stops.</summary>
 internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm);
 
@@ -165,11 +198,12 @@ internal sealed class PlanJunctionSet
 
         // The ends of the section are those of its axis, even where it passes by them again.
         var lengths = along.Select((stop, i) => i == 0 ? 0L : i == along.Count - 1 ? long.MaxValue
-            : RoadPlanTopology.ClosestOn(near.Axis, PositionOf(stop)).LengthAlongMm).ToArray();
+            : AxisWalk.AlongOf(near.Axis, PositionOf(stop))).ToArray();
         for (var i = 0; i + 1 < along.Count; i++)
         {
             var id = whole ? near.Section.Id.Value : PartId(near.Section.Id.Value, i);
-            var axis = SubAxis(near.Axis, PositionOf(along[i]), lengths[i], PositionOf(along[i + 1]), lengths[i + 1]);
+            var axis = AxisWalk.Between(
+                near.Axis.Span, PositionOf(along[i]), lengths[i], PositionOf(along[i + 1]), lengths[i + 1]);
             _edges.Add(new(id, along[i], along[i + 1], axis, near.Section.WidthMm, -1, near.Section.Id.Value));
         }
     }
@@ -180,27 +214,6 @@ internal sealed class PlanJunctionSet
     // every one the plan's own pieces take: adding to the plan does not renumber it (ADR-0016 D4).
     private static long PartId(long sectionId, int part) =>
         checked(CompoundJunction.ProvisionalId(int.MaxValue) + 1 + (sectionId << PartBits) + part);
-
-    // The vertices of an axis strictly between two points along it, with those points at its ends. Each vertex
-    // is placed by walking the axis, not by the closest point to it: a stroke that comes back onto itself would
-    // put a vertex where it first passed.
-    private static Mm2[] SubAxis(ReadOnlyMemory<Mm2> axis, Mm2 from, long fromMm, Mm2 to, long toMm)
-    {
-        var vertices = axis.ToArray();
-        var inner = new List<Mm2>();
-        double travelled = 0;
-        for (var i = 1; i < vertices.Length; i++)
-        {
-            travelled += DetMath.Sqrt(Predicates.Dot(vertices[i - 1], vertices[i], vertices[i]));
-            var along = GeoRound.ToInt32(travelled);
-            if (i < vertices.Length - 1 && along > fromMm && along < toMm)
-            {
-                inner.Add(vertices[i]);
-            }
-        }
-
-        return [from, .. inner, to];
-    }
 
     private JunctionBranch[] BranchesAt(RoadStop node)
     {
@@ -275,7 +288,7 @@ internal sealed class RoadPlanJunctions
         var added = planStops.Where(stop => stop.Kind == RoadStopKind.OnSection && stop.EntityId == near.Section.Id.Value)
             .Select(Normal)
             .Distinct()
-            .OrderBy(stop => RoadPlanTopology.ClosestOn(near.Axis, stop.Position).LengthAlongMm)
+            .OrderBy(stop => AxisWalk.AlongOf(near.Axis, stop.Position))
             .ThenBy(stop => stop.Position.X)
             .ThenBy(stop => stop.Position.Z);
 
