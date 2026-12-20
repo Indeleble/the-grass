@@ -275,3 +275,11 @@ Informe: `previa-r485-caminos-062.md` (rama `sesion/r485-caminos-062`, sin integ
 | M1 | Dos tests lentos de la 059 (`PlanTriangulationSpeedTests.cs:85` y `:120`) exigen 2 ms del fotograma a un trabajo que ya corre en el trabajador; con carga dan 2,1-2,3 ms y dejan roja la batería completa | medio | arreglo en r485: que midan el trabajador contra D7 (p95 < 100 ms) e impriman la cifra | Cerrado en r485 (db63e13d) |
 | m2 | `PreviewWorker.Run` y `ThreadPreviewExecutor.Start` (`:102`, `:221`) no protegen el trabajo: una excepción mata el hilo y cierra el juego (hoy los clientes capturan todo) | menor | arreglo en r485 con test | Cerrado en r485 (d11f45e0) |
 | m3 | Nadie apaga el hilo con la partida; `Join` sin tiempo máximo; carril «calculando» tras `Dispose`; fuga de `CancellationTokenSource` | menor | historia 063 (Bloqueada hasta integrar la 062); ficha 062 deja CA-H062-4 `[x]` solo para herramienta y ejecutor | Historia 063 (Lista) |
+
+## Previa de caminos 018b-1b (r490, 2026-12-20)
+Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin integrar; rama `sesion/r489-caminos-018b-1b`, sin integrar).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| M1 | Con el juego en pausa la región de la herramienta nunca llega: nadie vuelve a publicar entre pasos al cambiar el interés (TD-359); todo plano sale «No se pudo comprobar» hasta poner el tiempo en marcha | medio | historia 018 de publicacion-a-la-vista (Lista); la ficha 018b-1b anota la dependencia y la captura se toma con el tiempo en marcha | Historia 018 |
+| M2 | Falso «No se pudo comprobar el plano» cada vez que el plano entra en trozos aún no declarados (`RoadToolFeed.cs:81-89`, test que lo da por bueno `RoadToolFeedTests.cs:270-275`) | medio | arreglo en r489 con `RoadPlanController.cs` | Abierto |
+| m3 | Con Terreno activo el panel muestra los recuentos del plano de caminos | menor | arreglo en r489 | Abierto |
