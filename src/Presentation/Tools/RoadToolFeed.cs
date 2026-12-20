@@ -22,6 +22,7 @@ public sealed class RoadToolFeed : ISimulationView
     private bool _shownOpen;
     private int _shownVersion = -1;
     private PreviewResult? _shownResult;
+    private PlanSummary? _summary;
 
     public RoadToolFeed(ISimulationView view, CaptureBuilder capture, RoadPlanController controller)
     {
@@ -36,8 +37,9 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>The answer to the plan as it is now, for the drawing; null while it calculates.</summary>
     public PreviewResult? Result => _controller.View;
 
-    /// <summary>The last answer the panel shows; while calculating, the previous one stays.</summary>
-    public PlanSummary? Summary { get; private set; }
+    /// <summary>The last answer the panel shows; while calculating, the previous one stays. None with the tool closed:
+    /// the panel of another tool does not show the counts of this plan.</summary>
+    public PlanSummary? Summary => _open ? _summary : null;
 
     public bool IsCalculating => HasPlan && Result is null;
 
@@ -140,11 +142,11 @@ public sealed class RoadToolFeed : ISimulationView
         // An empty plan has no previous answer: the next plan starts without the summary of the one discarded.
         if (!Plan.HasContent)
         {
-            Summary = null;
+            _summary = null;
         }
         else if (result is not null)
         {
-            Summary = PlanSummary.Of(result);
+            _summary = PlanSummary.Of(result);
         }
 
         return true;
