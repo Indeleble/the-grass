@@ -181,3 +181,17 @@ Informe: `auditoria-spikes-2026-12-19.md`. Dos prototipos con PROCEED (`geometri
 | Conversión `PreviewResult → PlanSummary` y 4 capturas del panel | 018b-1 (nota) | Abierto |
 | Lista de subherramientas duplicada entre panel y `ToolSelector` | sin historia (limpieza, sugerencia de la 017b) | Abierto |
 | `Publishers` con 6 parámetros (agrupar en un solo parámetro de montaje) | sin historia (deuda con disparador: la próxima historia que añada un publicador) | Abierto |
+
+## Retro de interfaz (r436, 2026-12-20)
+Informe: `retro-interfaz-2026-12-20.md` (comandos, entidades, textos-traducibles y herramientas 013-018a: 0 serios, 1 medio, 1 menor).
+| # | Hallazgo | Gravedad | Historia o destino | Estado |
+|---|---|---|---|---|
+| M1 | Enter no termina el trazo si un botón tiene el foco (`GodotInputAdapter.cs:112-135`) | medio | herramientas 055 (`Lista`); la 018a-1 no pasa a `Hecha` hasta integrarla | Abierto |
+| m1 | La marca de texto ausente es `[[clave]]` en el código pero `⟦clave⟧` en ADR-0027 D3, la especificación, `pruebas.md`, el manifiesto y la ficha 006 | menor | `/propagate-design-change` de la principal (ADR aprobado; no toca código) | Abierto |
+
+## Retro de núcleo (r435, 2026-12-20)
+Informe: `retro-nucleo-2026-12-20.md` (numeros-exactos, rejilla-del-terreno, geometria-compartida y bucle-y-hash: 1 serio, 0 medios, 1 menor). No leído: `CompoundJunction`, `JunctionLimits`, `ChannelWalker`/`ChannelResolve`, `SharedVertexList`; solo partes de `JunctionBuilder`, `JunctionElevation` y `StrokeFitting`.
+| # | Hallazgo | Gravedad | Historia o destino | Estado |
+|---|---|---|---|---|
+| S1 | El bit `NoWalking` no entra en el hash ni en el guardado de la rejilla; tras cargar, las celdas de un montón lleno quedan abiertas (rejilla 010 y 011, terraformación 010a) | serio | rejilla-del-terreno 013 (`Lista`, cierra TD-390) | Abierto |
+| m1 | `StepGeometry.cs:33-34` copia a mano el lado de la celda (2000 mm) en vez de `GridResolve.CellSizeMm` (TD-142) | menor | agrupado con la próxima historia de geometría que toque `StepGeometry` (TD-142, disparador cumplido) | Abierto |

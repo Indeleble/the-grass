@@ -124,3 +124,10 @@ Para la principal:
 - Memoria: <qué conviene recordar>
 - Pendiente: <lo que queda para otra tarea>
 ```
+
+## Deuda técnica: nada se escapa (decisión del usuario, 2026-12-20, tras la retro de núcleo r435)
+La revisión retroactiva encontró un defecto serio (TD-390, el bit `NoWalking` fuera del hash y del guardado) que llevaba una semana con su aviso cumplido y en «Espera»: nadie compara lo que toca cada historia con lo que espera en el registro. Desde ahora:
+1. **Se comprueba al empezar y al integrar, sin modelo.** `tools/comprobar-deuda.ps1 -Rama sesion/<nombre>` (o `-Archivos a,b`) lista las deudas abiertas cuyo archivo (EXACTA) o carpeta (CARPETA) toca la rama. La sesión lo pasa en la fase 2 de `/dev-story` con los archivos de la ficha, y de nuevo antes de su informe; `integrar.ps1` lo pasa al integrar y avisa. `-Vencidas` barre el registro entero (Alta y Media por defecto).
+2. **Se arregla al detectarla.** Una deuda EXACTA de esfuerzo S que cabe en el presupuesto de archivos de la historia se paga en la propia rama, en un commit `refactor(...)` aparte con su test si cambia comportamiento. Si no cabe (más de 5 archivos) o es M o mayor, se convierte en historia `Lista` en el mismo turno en que se detecta, no se deja en «Espera». Una CARPETA no obliga: la sesión lee su disparador y dice en el informe si se cumplió.
+3. **Disparador cumplido = deja de ser «Espera».** Quien detecte que el disparador de una deuda se ha cumplido (la sesión en su informe, el revisor o la principal) la pasa a `Lista (historia X)` y escribe la historia en ese turno. La principal revisa el aviso de `integrar.ps1` en cada integración y no la da por cerrada con una deuda EXACTA sin destino.
+4. **Anotar sigue exigiendo consecuencia, disparador y archivos concretos** (sin carpetas ni `tests/`): una deuda sin archivos exactos no se puede vigilar y se rechaza al anotarla o se escribe con el archivo donde se manifestará. En el cierre de cada épica, la principal pasa `-Vencidas` y resuelve lo que salga.
