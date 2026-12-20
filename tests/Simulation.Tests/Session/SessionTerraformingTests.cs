@@ -144,6 +144,37 @@ public sealed class SessionTerraformingTests
         Assert.All(closed, cell => Assert.True(loaded.Terrain.Occupancy(cell).HasFlag(CellOccupancy.NoWalking)));
     }
 
+    // CA-H013-2: the closing is not hashed itself; what closes the cells, the content of the stockpile, is.
+    [Fact]
+    public void EmptyingAFullStockpile_ChangesTheHash()
+    {
+        var session = WithAFullStockpile();
+        var before = session.World.ComputeHash().Total;
+        var resources = session.World.SavableStates().OfType<ResourceState>().Single();
+        var storage = new StorageSites(resources);
+        var elsewhere = storage.Create();
+        var full = session.Terraforming.Stockpiles.Ids.First(id => session.Terraforming.Stockpiles.ContentOf(id) > 0);
+        foreach (var lot in session.Terraforming.Stockpiles.LotsOf(full).ToArray())
+        {
+            storage.Move(Pile(session.Terraforming, full).Site, elsewhere, lot.Variant, lot.Quantity);
+        }
+
+        Assert.Equal(0, session.Terraforming.Stockpiles.ContentOf(full));
+        Assert.NotEqual(before, session.World.ComputeHash().Total);
+    }
+
+    // CA-H013-2, ADR-0008 (tests): the occupancy rebuilt on a load is the one the commands left, cell by cell.
+    [Fact]
+    public void TheOccupancyOfALoadedGame_IsThatOfThePlayedOne()
+    {
+        var played = WithAFullStockpile();
+
+        var loaded = Loaded(played, SessionFixture.Request());
+
+        Assert.Equal(OccupancyOf(played), OccupancyOf(loaded));
+        Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+    }
+
     // CA-MON020b-4: every section of terraforming is in the hash.
     [Theory]
     [InlineData("world.terraforming.work_orders")]
@@ -400,6 +431,9 @@ public sealed class SessionTerraformingTests
         Assert.True(session.Terraforming.Stockpiles.Ids.Sum(session.Terraforming.Stockpiles.ContentOf) > 0);
         return session;
     }
+
+    private static CellOccupancy[] OccupancyOf(GameSession session) =>
+        [.. Enumerable.Range(0, session.Terrain.Shape.CellCount).Select(cell => session.Terrain.Occupancy(new(cell)))];
 
     private static CellIndex[] PileCells(GameSession session) =>
         [.. session.Terraforming.Stockpiles.Ids.SelectMany(id => Pile(session.Terraforming, id).Cells)];
