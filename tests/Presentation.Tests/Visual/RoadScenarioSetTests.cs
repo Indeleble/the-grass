@@ -146,6 +146,66 @@ public class RoadScenarioSetTests
         Assert.Throws<FormatException>(() => RoadScenarioSet.Read("{ \"seed\": "));
     }
 
+    // Finding 5 of the independent review: tools/captura-caminos.ps1 asks for one scenario with --road-scenario=<id>.
+    [Fact]
+    public void TheArguments_GiveTheOneScenarioTheFolderAndTheApproval()
+    {
+        var options = RoadScenarioOptions.Parse(["--seed", "development", "--road-scenarios", "--road-scenario=bend_90", "--road-scenarios-out", "out", "--road-scenarios-approve"]);
+
+        Assert.Equal(new RoadScenarioOptions(Requested: true, Only: "bend_90", Out: "out", Approve: true), options);
+    }
+
+    [Fact]
+    public void WithoutTheirArguments_NothingIsAsked()
+    {
+        Assert.Equal(new RoadScenarioOptions(Requested: false, Only: null, Out: null, Approve: false), RoadScenarioOptions.Parse(["--seed", "development"]));
+    }
+
+    [Fact]
+    public void OnlyOneScenario_KeepsThatOne()
+    {
+        var two = Valid.Replace("\"scenarios\": [", "\"scenarios\": [ { \"id\": \"other\", \"camera\": \"top\", \"pivot\": [0, 0], \"steps\": [ { \"do\": \"finish\" } ] },", StringComparison.Ordinal);
+
+        var only = RoadScenarioSet.Read(two).Only("bend_90");
+
+        Assert.Equal("bend_90", Assert.Single(only.Scenarios).Id);
+    }
+
+    [Fact]
+    public void OnlyAnUnknownScenario_IsAFormatErrorThatNamesIt()
+    {
+        var error = Assert.Throws<FormatException>(() => RoadScenarioSet.Read(Valid).Only("bend_91"));
+
+        Assert.Contains("unknown scenario 'bend_91'", error.Message, StringComparison.Ordinal);
+    }
+
+    // Request 8 of the user: the same drawing is captured again under the tilted camera of the game.
+    [Fact]
+    public void ASecondCamera_IsTakenFromTheNamedOne()
+    {
+        var withSecond = Valid.Replace("\"camera\": \"top\",", "\"camera\": \"top\", \"second_camera\": \"perspective\",", StringComparison.Ordinal);
+
+        var scenario = Assert.Single(RoadScenarioSet.Read(withSecond).Scenarios);
+
+        Assert.Equal(new ScenarioCamera("perspective", 400, 30, 45), scenario.SecondCamera);
+    }
+
+    [Fact]
+    public void WithoutASecondCamera_ThereIsNone()
+    {
+        Assert.Null(Assert.Single(RoadScenarioSet.Read(Valid).Scenarios).SecondCamera);
+    }
+
+    [Fact]
+    public void AnUnknownSecondCamera_IsRejected()
+    {
+        var withSecond = Valid.Replace("\"camera\": \"top\",", "\"camera\": \"top\", \"second_camera\": \"aerial\",", StringComparison.Ordinal);
+
+        var error = Assert.Throws<FormatException>(() => RoadScenarioSet.Read(withSecond));
+
+        Assert.Contains("unknown second_camera 'aerial'", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AMissingSection_IsNamed()
     {

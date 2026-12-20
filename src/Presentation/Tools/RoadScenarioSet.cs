@@ -37,7 +37,25 @@ public sealed record ScenarioStep(ScenarioStepKind Kind, double X = 0, double Y 
 public sealed record ScenarioCamera(string Id, double DistanceM, double YawDeg, double PitchDeg);
 
 /// <summary>One scenario: a camera over a pivot of the world (metres) and the steps made under it.</summary>
-public sealed record RoadScenario(string Id, ScenarioCamera Camera, double PivotX, double PivotZ, IReadOnlyList<ScenarioStep> Steps);
+/// <param name="SecondCamera">If any, the drawing is captured again under it once played (<c>&lt;id&gt;.&lt;camera&gt;.png</c>).</param>
+public sealed record RoadScenario(string Id, ScenarioCamera Camera, double PivotX, double PivotZ, IReadOnlyList<ScenarioStep> Steps)
+{
+    public ScenarioCamera? SecondCamera { get; init; }
+}
+
+/// <summary>What the command line asks of the visual check of the roads (see <c>tests/visual/README.md</c>).</summary>
+/// <param name="Requested"><c>--road-scenarios</c>: the check runs.</param>
+/// <param name="Only"><c>--road-scenario=&lt;id&gt;</c>: only that scenario is played.</param>
+/// <param name="Out"><c>--road-scenarios-out &lt;folder&gt;</c>: where the captures and the summary go.</param>
+/// <param name="Approve"><c>--road-scenarios-approve</c>: a capture without reference becomes its reference.</param>
+public sealed record RoadScenarioOptions(bool Requested, string? Only, string? Out, bool Approve)
+{
+    public static RoadScenarioOptions Parse(IReadOnlyList<string> arguments)
+    {
+        ArgumentNullException.ThrowIfNull(arguments);
+        return new RoadScenarioOptions(false, null, null, false);
+    }
+}
 
 /// <summary>When a capture still matches its reference (CA-H064-4).</summary>
 /// <param name="ChannelThreshold">A channel that moves by this much or less is the same (0 to 255).</param>
@@ -71,6 +89,10 @@ public sealed record RoadScenarioSet(
             throw new FormatException($"The scenarios are not valid JSONC: {error.Message}", error);
         }
     }
+
+    /// <summary>The same set with only the scenario <paramref name="id"/>.</summary>
+    /// <exception cref="FormatException">No scenario has that id.</exception>
+    public RoadScenarioSet Only(string id) => this;
 
     private static readonly JsonDocumentOptions JsoncOptions = new()
     {
