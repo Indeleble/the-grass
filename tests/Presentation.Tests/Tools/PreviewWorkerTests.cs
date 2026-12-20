@@ -149,6 +149,40 @@ public class PreviewWorkerTests
         Assert.Equal("two", result);
     }
 
+    // Review of story 062, m2: the job of an executor that throws reaches its client as a failure, and the next runs.
+    [Fact]
+    public void AnExecutorJobThatThrows_GivesAFailure_AndTheNextRuns()
+    {
+        var worker = new ManualWorker();
+        var executor = new ThreadPreviewExecutor(worker);
+
+        executor.Start(() => throw new InvalidOperationException("broken"));
+        var thrown = Record.Exception(worker.RunNext);
+
+        Assert.Null(thrown);
+        Assert.True(executor.TryTake(out var failure));
+        Assert.False(failure.Succeeded);
+        Assert.Equal("broken", failure.Error);
+        executor.Start(() => PreviewResult.Failure("road", 2, 0, "next"));
+        worker.RunNext();
+        Assert.True(executor.TryTake(out var next));
+        Assert.Equal(2, next.Version);
+    }
+
+    // Review of story 062, m2: a job posted straight to the worker that throws does not end its thread.
+    [Fact]
+    public void AJobPostedToTheWorkerThatThrows_DoesNotEndItsThread()
+    {
+        using var worker = new PreviewWorker();
+        using var ran = new ManualResetEventSlim();
+
+        worker.Post(() => throw new InvalidOperationException("broken"));
+        worker.Post(ran.Set);
+
+        Assert.True(ran.Wait(Deadline, TestContext.Current.CancellationToken));
+        Assert.True(worker.IsAlive);
+    }
+
     // Closing the drawing drops what waits and cancels what runs; nothing arrives afterwards.
     [Fact]
     public void Cancelling_DropsTheWaitingRequest_AndGivesNothing()
