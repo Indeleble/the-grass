@@ -142,29 +142,23 @@ public sealed class BuildRoadHandler(
     }
 
     // [PREGUNTA: aplicada la recomendada] The parts keep the chords of the axis, not its arcs, so that the
-    // road stays exactly where it was.
+    // road stays exactly where it was. Its vertices go to the parts by walking it, as the plan read them
+    // (AxisWalk); its ends are those of the axis, even where it passes by them again.
     private void Split(RoadSectionId id, IEnumerable<RoadNodeId> added)
     {
         var section = network.Section(id);
         var axis = network.Axis(id);
-        long AlongOf(RoadNodeId node) =>
-            RoadPlanTopology.ClosestOn(axis, network.Node(node).Position).LengthAlongMm;
+        long AlongOf(RoadNodeId node) => AxisWalk.AlongOf(axis, network.Node(node).Position);
         RoadNodeId[] along = [section.Start, .. added.OrderBy(AlongOf).ThenBy(node => node), section.End];
+        long[] lengths = [0, .. along[1..^1].Select(AlongOf), long.MaxValue];
 
         var parts = new RoadSectionDraft[along.Length - 1];
         for (var i = 0; i < parts.Length; i++)
         {
             var (from, to) = (network.Node(along[i]).Position, network.Node(along[i + 1]).Position);
-            var (fromMm, toMm) = (AlongOf(along[i]), AlongOf(along[i + 1]));
-            var inner = axis.ToArray().Where(vertex =>
-            {
-                var at = RoadPlanTopology.ClosestOn(axis, vertex).LengthAlongMm;
-
-                return at > fromMm && at < toMm && vertex != from && vertex != to;
-            });
             parts[i] = new(
                 section.Road, along[i], along[i + 1], section.TypeId, section.WidthMm, section.PlanMode,
-                section.ProfileMode, Chords([from, .. inner, to]));
+                section.ProfileMode, Chords(AxisWalk.Between(axis.Span, from, lengths[i], to, lengths[i + 1])));
         }
 
         network.Split(id, parts);
