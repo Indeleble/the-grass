@@ -39,7 +39,7 @@ Hilos: si hace falta mover la triangulación fuera del hilo principal, es otra h
 - **Caché (`PlanMeshCache`):** clave = los puntos del anillo ya partido (`PlanRing`, igualdad por secuencia); valor = sus triángulos por posición. Solo se guardan los anillos del último dibujo, así que no crece con la sesión. El `GetHashCode` es solo de la caché en memoria, nunca se guarda ni se compara entre ejecuciones.
 
 ## Evidencias
-### Fallo inicial
+**Fallo inicial**
 `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMeshCacheTests|FullyQualifiedName~PlanTriangulationSpeedTests" -m:1`, con la firma `PlanMeshCache` sin caché (cuenta todas las piezas y llama a `PlanPieceMesh.Of`) y el corte de la 040 sin tocar (commit `4c66ecb5`):
 - `TheSamePieces_WithOtherClasses_AreNotTriangulatedAgain` (CA-2): `Assert.Equal()` línea 26: esperado 5, real 10.
 - `OneChangedPiece_IsTheOnlyOneTriangulatedAgain` (CA-2): `Assert.Equal()` línea 50: esperado 6, real 10.
@@ -51,7 +51,7 @@ Hilos: si hace falta mover la triangulación fuera del hilo principal, es otra h
 
 **Línea base:** 160 ms por triangulación, dos por clic (sesión r464, plano de 600 m, 6 piezas, 1858 vértices, prueba temporal descartada). El plano del test es una reconstrucción (zigzag de 4 lados de 150 m con giros de 30° y un cruce en el primero, aristas a 1 m): 5 piezas, 1340 vértices, 87 ms por triangulación.
 
-### Verde final
+**Verde final**
 - `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Tools" -m:1`: 256/256 (antes del paso a `Slow`).
 - Lentas de la carpeta: `dotnet test tests/Presentation.Tests --filter "Category=Slow&FullyQualifiedName~Tools" -m:1`: 2/2. Plano de 600 m entero sin caché: 2,20 ms (antes 84-87 ms); plano de 1200 m: 3,93 ms (antes 366 ms); **un clic** (un punto más al final, el tramo largo cambia y se vuelve a cortar): **0,99 ms** con la máquina libre, 1,87 ms con carga (presupuesto 2 ms); la segunda reconstrucción del clic no corta ninguna oreja (CA-2).
 - Batería rápida, `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Simulation **8846/8846**; Presentation **1918/1919**. El único fallo es `CameraProjectionTests.VisibleGround_AllocatesNothing` (cámara, sin código común con esta historia). Pasa al repetirlo aislado (`CameraProjectionTests`, 37/37): es intermitente (mide las reservas del hilo con `GC.GetAllocatedBytesForCurrentThread`). En la primera pasada de la batería pasó; entonces el único fallo fue el clic medido con carga (1920/1921), y por eso las dos medidas de tiempo pasaron a `Slow`.
