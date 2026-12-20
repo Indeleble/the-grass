@@ -95,19 +95,40 @@ public class PlanPieceMeshTests
         Assert.DoesNotContain(drawn, segment => InnerEdges(pieces).Contains(segment));
     }
 
-    // CA-H040-2: a split edge is split the same way in the two pieces that share it, so they share their vertices.
-    [Fact]
-    public void ASplitEdge_IsSharedByItsTwoPieces()
+    // CA-H040-2: a split edge is split the same way in the two pieces that share it, so no vertex hangs in the middle
+    // of the side of a triangle (no crack once the relief lifts it): each side of a triangle is that of another
+    // triangle as well, but those of the border.
+    [Theory]
+    [InlineData("crossing")]
+    [InlineData("caminomal2")]
+    public void ASplitEdge_IsSharedByItsTwoPieces(string name)
     {
-        var pieces = PiecesOf(WideMm, Scenario("crossing"));
+        var pieces = PiecesOf(WideMm, Scenario(name));
 
         var mesh = PlanPieceMesh.Of(pieces, CellMm);
 
+        Assert.NotEmpty(mesh.Parts);
         Assert.Equal(mesh.VerticesMm.Length, mesh.VerticesMm.Distinct().Count());
-        var used = mesh.Parts.SelectMany(part => part.Triangles).ToHashSet();
-        Assert.Equal(mesh.VerticesMm.Length, used.Count);
-        Assert.All(Segments(mesh, mesh.Parts.SelectMany(part => part.Triangles).ToImmutableArray(), triangles: true),
-            segment => Assert.True(Distance(segment) <= CellMm + 1, $"Edge {segment} is longer than a cell"));
+        var sides = Segments(mesh, [.. mesh.Parts.SelectMany(part => part.Triangles)], triangles: true)
+            .GroupBy(side => side)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var border = mesh.Parts.SelectMany(part => Segments(mesh, part.BorderLines)).ToHashSet();
+        Assert.All(sides, side => Assert.Equal(border.Contains(side.Key) ? 1 : 2, side.Value));
+        Assert.All(border, segment => Assert.True(Distance(segment) <= CellMm + 1, $"Border {segment} is longer than a cell"));
+    }
+
+    // Long triangles would cut through the relief: along a road they are as short as its cells.
+    [Fact]
+    public void AlongAStrip_TheTrianglesAreAsShortAsItsCells()
+    {
+        var pieces = PiecesOf(WideMm, [[new(80_000, 100_000), new(120_000, 100_000)]]);
+
+        var mesh = PlanPieceMesh.Of(pieces, CellMm);
+
+        Assert.NotEmpty(mesh.Parts);
+        var across = Math.Sqrt(((double)WideMm * WideMm) + ((double)CellMm * CellMm));
+        Assert.All(Segments(mesh, [.. mesh.Parts.SelectMany(part => part.Triangles)], triangles: true),
+            side => Assert.True(Distance(side) <= across + 2, $"Side {side} is longer than across a cell"));
     }
 
     // Decision D-1 of the user: a free end ends straight across the road, with no point beyond the node.
@@ -132,6 +153,7 @@ public class PlanPieceMeshTests
 
         var mesh = PlanPieceMesh.Of(pieces, CellMm);
 
+        Assert.NotEmpty(mesh.Metres);
         Assert.Equal(mesh.VerticesMm.Length, mesh.Metres.Length);
         for (var index = 0; index < mesh.Metres.Length; index++)
         {
@@ -140,18 +162,36 @@ public class PlanPieceMeshTests
         }
     }
 
-    // Property (fixed seed): the strokes of the property test of story 039 partition exactly and do not overlap.
+    // Property (fixed seed): over the strokes of the property test of story 039, the triangles of each simple piece
+    // cover it exactly and do not overlap. Piece by piece: a stroke of the grid may go back over itself, and then its
+    // pieces overlap each other, or a bend of 180° is not a simple polygon (CA-H038-3 holds up to 135°); the
+    // simulation rejects such a plan (junction_angle), and the drawing only must not hang on it.
     [Fact]
     public void GridStrokes_ArePartitionedExactly_WithoutOverlaps()
     {
         var random = new Random(39);
+        var (checkedPieces, skipped) = (0, 0);
         for (var trial = 0; trial < 400; trial++)
         {
             var points = GridStroke(random);
             var pieces = PiecesOf(WideMm, [points]);
 
-            AssertPartition(pieces, PlanPieceMesh.Of(pieces, Unsplit), exact: true, string.Join(" → ", points));
+            foreach (var piece in pieces.Pieces)
+            {
+                var alone = pieces with { Pieces = [piece] };
+                var mesh = PlanPieceMesh.Of(alone, Unsplit);
+                if (!IsSimple([.. piece.Contour.Select(index => pieces.Vertices[index])]))
+                {
+                    skipped++;
+                    continue;
+                }
+
+                checkedPieces++;
+                AssertPartition(alone, mesh, exact: true, string.Join(" → ", points));
+            }
         }
+
+        Assert.True(skipped * 10 < checkedPieces, $"{skipped} pieces skipped of {checkedPieces + skipped}");
     }
 
     internal static Mm2[][] Scenario(string name) => name switch
@@ -190,7 +230,7 @@ public class PlanPieceMeshTests
         var triangles = TrianglesOf(mesh);
         Assert.All(triangles, triangle => Assert.True(DoubleArea(triangle) > 0, $"Flat or turned triangle {label}"));
 
-        var expected = pieces.Pieces.Sum(piece => DoubleArea([.. piece.Contour.Select(index => pieces.Vertices[index])]));
+        var expected = pieces.Pieces.Sum(piece => Math.Abs(DoubleArea([.. piece.Contour.Select(index => pieces.Vertices[index])])));
         var covered = triangles.Sum(DoubleArea);
         if (exact)
         {
@@ -236,6 +276,51 @@ public class PlanPieceMeshTests
 
     private static bool Separates(PlanPointMm[] triangle, PlanPointMm[] other) =>
         Enumerable.Range(0, 3).Any(edge => other.All(point => Cross(triangle[edge], triangle[(edge + 1) % 3], point) <= 0));
+
+    // No two sides that are not neighbours touch, and no two neighbours fold back over each other.
+    private static bool IsSimple(PlanPointMm[] polygon)
+    {
+        var count = polygon.Length;
+        for (var first = 0; first < count; first++)
+        {
+            for (var second = first + 1; second < count; second++)
+            {
+                var neighbours = second == first + 1 || (first == 0 && second == count - 1);
+                var (a, b) = (polygon[first], polygon[(first + 1) % count]);
+                var (c, d) = (polygon[second], polygon[(second + 1) % count]);
+                if (neighbours ? FoldsBack(a, b, c, d) : Touch(a, b, c, d))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    // Two sides in line that share a corner and point back over each other.
+    private static bool FoldsBack(PlanPointMm a, PlanPointMm b, PlanPointMm c, PlanPointMm d)
+    {
+        var (shared, one, other) = b == c ? (b, a, d) : (a, b, c);
+        return Cross(shared, one, other) == 0
+            && (((long)(one.X - shared.X) * (other.X - shared.X)) + ((long)(one.Z - shared.Z) * (other.Z - shared.Z))) > 0;
+    }
+
+    private static bool Touch(PlanPointMm a, PlanPointMm b, PlanPointMm c, PlanPointMm d)
+    {
+        var (abc, abd, cda, cdb) = (Cross(a, b, c), Cross(a, b, d), Cross(c, d, a), Cross(c, d, b));
+        if (Math.Sign(abc) * Math.Sign(abd) < 0 && Math.Sign(cda) * Math.Sign(cdb) < 0)
+        {
+            return true;
+        }
+
+        return (abc == 0 && Within(a, b, c)) || (abd == 0 && Within(a, b, d))
+            || (cda == 0 && Within(c, d, a)) || (cdb == 0 && Within(c, d, b));
+    }
+
+    private static bool Within(PlanPointMm a, PlanPointMm b, PlanPointMm point) =>
+        Math.Min(a.X, b.X) <= point.X && point.X <= Math.Max(a.X, b.X)
+        && Math.Min(a.Z, b.Z) <= point.Z && point.Z <= Math.Max(a.Z, b.Z);
 
     private static long Perimeter(PlanPieceSet pieces) =>
         pieces.Pieces.Sum(piece => (long)Enumerable.Range(0, piece.Contour.Length).Sum(index => Distance(
