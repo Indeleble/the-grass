@@ -1,0 +1,45 @@
+# Revisión previa: sesion/r434-caminos-038 (historia 038, piezas de un plano de caminos)
+
+> **Estado**: borrador · **Fecha**: 2026-12-20 · **Revisor**: r447-previa-r434 (Opus, solo lectura)
+> **Alcance**: `git diff main...sesion/r434-caminos-038` (18 commits, `0a9cc310..0eb74cc2`), historia `production/stories/herramientas-de-trazado/historia-038-piezas-de-un-plano-de-caminos.md` entera.
+
+## Filtro sin modelo
+- `comprobar-premisas.ps1 -Ruta src/Simulation/Roads` y `-Ruta src/Simulation/Geometry` (`-Raiz` del worktree r434): sin hallazgos.
+- No he compilado ni pasado tests. Doy por bueno el verde de la ficha (Simulation 8787, Presentation 1881, lentas de `Roads` 3).
+
+## Lo que está bien
+- TDD: cada `feat` va después de su `test`, y los refactors (`43c25ffa`, `a4d4b0bf`) van aparte y solo mueven código. Hay 4 archivos de producción. `SharedVertexList` y `Geometry/` no cambian.
+- Determinismo: los `Dictionary` y `HashSet` solo se consultan. Las piezas se ordenan por (tipo, id, índice) y el hash por (tipo, posiciones cuantizadas desde el vértice canónico) con `CanonicalWriter`, sin ids. El test I8 A,B = B,A es real desde `ddc9cfbb` (hash ≠ 0, `RoadPlanPiecesTests.cs:179-186`).
+- Degenerados: `Stroke` ya rechaza menos de 2 puntos y puntos seguidos iguales (`Stroke.cs:24-40`). `Ring()` quita los tramos cerrados sobre sí mismos. `JunctionBuilder` devuelve null, sin lanzar, en ramas colineales u horquillas. Un único `Platform` por unión (`JunctionBuilder.cs:332`): la deduplicación del hash por (tipo, id, índice) es segura.
+- Los criterios 2, 4, 6 y 9 se escribieron cuando ya pasaban, pero sus aserciones pueden fallar (`AssertPartition`, `Assert.Single`, celdas del evaluador frente a celdas de la pieza): no son vacuos. Que el 9 se cumpla solo sin red es el hallazgo M3.
+
+## Hallazgos
+
+**M1 (medio): `OfNetwork` no da la unión compuesta entera cuando la fusión pasa del primer vecino.** `RoadPlanJunctions.cs:86-114` (`AddExistingRoads`) añade como nodos solo los extremos pedidos y sus vecinos directos. `CompoundJunction.Merge` fusiona de forma transitiva (`CompoundJunction.cs:255-265`) y sin esos nodos no la ve entera. Viola CA-H038-12 («con su unión compuesta entera, U2»).
+Escenario: una red con tres T de 4 m en A (100; 100), B (108; 100) y C (116; 100), con un ramal hacia el norte en cada una y la calle este-oeste de (80; 100) a (136; 100). A-B y B-C miden 8 m, menos de los 10 m de distancia mínima, así que la red completa da una sola compuesta {A, B, C} con 5 ramas (`union_ramas_max`, construible). `OfNetwork(red, [ramal de A])` da {A, B} con B-C como rama exterior, y `OfNetwork([ramal de C])` da {B, C}, con otros ids y otros contornos. `Hash(set1, set2) ≠ Hash(todo)`. El evaluador ya arrastraba el mismo límite de un salto, pero `OfNetwork` y la 052 son nuevos. Arreglo: cerrar los vecinos de forma transitiva mientras sigan dentro de la distancia de fusión. Test: este caso pedido en dos conjuntos.
+
+**M2 (medio): los quiebros se detectan como «puntos del trazo» y eso falla con la red construida a partir de un plano con arcos.** `RoadPlanPieces.cs:271-279` busca los quiebros entre los puntos del trazo. Al confirmar un plano, cada tramo partido se guarda con `Chords(axis)` (`BuildRoadHandler.cs:79-81`), así que cada vértice muestreado de un arco pasa a ser punto del trazo.
+Escenario: un tramo de (80; 100) a (120; 100) con `SagittaMm` = 2 000, cruzado en su mitad por un sendero, y luego confirmado. `Of(plano)` da 0 quiebros en el arco. `OfNetwork(red)` da un `Bend` en cada vértice muestreado de las dos mitades, y además cortes rectos con huecos o solapes donde `JunctionBuilder` devuelve null. Se rompe la igualdad de hash de CA-H038-12 (la base de CA-H052-6). El test actual solo usa rectas (`Primitive` por defecto). Arreglo: que un quiebro sea una discontinuidad de tangente del eje (o un punto del trazo original, no el reescrito); también vale para las calles existentes partidas. Test: el escenario de arriba.
+
+**M3 (medio): los ids provisionales de las partes de un tramo existente partido cambian al añadir un trazo al final del plano.** `RoadPlanJunctions.cs:122` usa `ProvisionalId(_edges.Count)`, que cuenta las aristas del plano. CA-H038-9 no exceptúa los planos con red, y ADR-0016 D4 pide un id estable.
+Escenario: el plano de `CrossingOfARoadOfTheNetwork_MarksItsPartsAsChangingIt` (`RoadPlanPiecesTests.cs:149`) tiene las aristas del plano 0 y 1 y las partes existentes 2 y 3. Al añadir al final `Road(Wide, M(300,300), M(340,300))`, las partes pasan a 3 y 4. Mientras se dibuja, cada trazo nuevo renumera las tiras «existente que cambia» que lee la 040 o la 046. La sesión lo declara como límite, pero incumple un criterio. Arreglo: un rango de provisionales para las partes que no dependa de cuántas aristas tiene el plano. Test: CA-9 con red.
+
+**M4 (medio): CA-H038-10 mide la lectura más barata de «40 nodos».** El plano de `RoadPlanPiecesCostTests.cs:23-27` es un único trazo con 38 quiebros. Solo tiene 2 nodos de unión, y los quiebros no pasan por `Merge`. Los costes que crecen con las uniones, `CompoundJunction.Groups` (O(n²) con `CoreRadius`) y `AddJunction` (`RoadPlanPieces.cs:217-219`, que recorre todas las aristas y asigna `ToArray`/`ToHashSet`/`ToList` por unión, O(J·E)), no se miden. Con un p95 medido de 1,91-2,08 ms frente a los 2 ms de D6, el caso real (por ejemplo, una calle de 1 km cruzada por 19 sendas: unos 40 nodos, 19 de ellos X) seguramente supera el presupuesto. El test no necesita `Category=Slow` (unos 0,2 s). Arreglo: añadir ese caso, anotar su p95 en la ficha y, si pasa de 2 ms, proponer la historia de incremental con esa cifra.
+
+**m1 (menor): los límites que se declaran conocidos no tienen destino.** Ficha, «Revisión de código», punto (1) y (2). El (1) es real y más amplio de lo que se dice. `Road(Wide, (80;100), (100;100), (100;101), (120;101))`, con 1 m entre dos quiebros de 90°, hace que `JunctionBuilder` devuelva null (`JunctionBuilder.cs:312-315`): las tiras se cortan rectas en el vértice y se solapan por dentro y dejan hueco por fuera, en un plano que el evaluador acepta. Rompe I9. Arreglarlo exige que el usuario decida (rechazarlo en el evaluador o absorber el quiebro en la unión), así que según la regla 3 no bloquea el código. Sí hay que escribir su destino antes de integrar: una fila pendiente en la épica, o una deuda con consecuencia, disparador y archivo exacto (`RoadPlanPieces.cs`, `AddBend`/`StripRing`). Lo mismo con el (2), `SideBySideRoads`.
+
+**m2 (menor): `AssertPartition` no comprueba lo que dice su resumen.** `RoadPieceChecks.cs:14-16` promete que las piezas no cubren «nada lejos» de las bandas, pero solo se comprueba que las cubren (muestras de `AssertBandCovered`). Una pieza con un vértice desbocado que no cruce a nadie pasaría. Además, `AssertBorder` (`:84-90`) recalcula el borde con el mismo algoritmo que producción, así que es tautológico. Arreglo: comprobar que cada vértice queda a ≤ media anchura + `junction_max_tangent_m` + radio de algún eje dibujado, y el número de lazos del borde (1 en la T, 2 en el anillo).
+
+**m3 (menor): no se prueban las calles existentes del vecino fusionado.** En el plano, `Partition` (`RoadPlanPieces.cs:162-163`) solo añade las tiras existentes que llegan a un nodo del plano. Si el plano crea A a 8 m de una T existente B y se funden en {A, B}, el corte de las otras ramas de B lo pone ahora la plataforma compuesta, pero esas tiras ni salen ni se marcan «existente que cambia» (ADR-0017 D9), y la 040 dibujaría la tira vieja contra la plataforma nueva. No he podido comprobar sin ejecutar si el corte cambia de verdad. Arreglo: un test con `lateral`, donde B ya es una T de la red. Si el corte no cambia, se descarta con el motivo; si cambia, esas tiras se añaden marcadas.
+
+## Pendientes declarados: cómo los juzgo
+- Quiebro pegado a una unión (1): ver m1. Es un defecto real que espera una decisión del usuario; debe vivir en la épica de herramientas de trazado (fila pendiente) o en una historia junto a la 039.
+- Calzadas casi paralelas (2): aceptable como pendiente, ningún caso aprobado lo da. Necesita su destino escrito (m1).
+- Ids de un tramo partido (3): no es aceptable, es M3.
+- Borde como pares de índices: aceptable. Cumple «pares de índices que solo tiene una pieza» y `SharedVertexList.Border` no sirve con varios lazos. La principal ajusta la redacción de CA-H038-1.
+
+## I10 a 17° (2 × tolerancia)
+Es correcto y no esconde un defecto. Fuera de los ángulos rectos, girar la entrada la redondea a la rejilla (≤ 0,5 mm por eje). Ese error se amplifica por 1/sen α donde se cortan las paralelas de las dos ramas (α ≥ 30°, es decir, ×2), y luego se suman dos redondeos más, el de salida y el de deshacer el giro (≤ 0,5 cada uno): el máximo es de unos 2 mm por eje, que es lo medido. Propuesta para `pruebas.md` I10 (aprobado: lo cambia la principal con `/propagate-design-change`): «± `tolerancia_geometrica_m` en giros de 90° y traslaciones; fuera de ellos, ± 2 × `tolerancia_geometrica_m`, por el redondeo de la entrada a la rejilla».
+
+Veredicto: CON DEFECTOS
+Hallazgos abiertos: 7
