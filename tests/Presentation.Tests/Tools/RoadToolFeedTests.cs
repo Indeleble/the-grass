@@ -202,6 +202,18 @@ public class RoadToolFeedTests
         Assert.Equal((PlanState.Empty, false, false), (_plan.State, _feed.HasPlan, _feed.CanUndo));
     }
 
+    // CA-H018b1-6: the summary of a discarded plan is not shown as the previous answer of the next one.
+    [Fact]
+    public void AfterDiscard_TheSummaryOfTheDiscardedPlanIsGone()
+    {
+        AnsweredPlan();
+
+        _feed.Discard();
+        _feed.Frame(toolOpen: true);
+
+        Assert.Null(_feed.Summary);
+    }
+
     // CA-H018b1-6: with the tool closed the panel acts on no plan, and shows none.
     [Fact]
     public void WithTheToolClosed_ThePanelShowsNoPlan_AndUndoDoesNothing()
