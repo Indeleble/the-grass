@@ -62,3 +62,26 @@ Libres en Trazar y sin choque (comprobado contra la tabla de la regla 19 de `cam
 
 ## Veredicto: PROCEED definitivo
 Con guías, precisión exacta con 3–5 gestos; sin ellas falla. La prueba del usuario (2026-11-29) confirma la hipótesis de los 20 s y de la comprensión sin texto, y el ruido visual es aceptable. Para la especificación quedan por resolver 2 (libre sin bloquear), 3 (referencia del ángulo) y 7 (líneas infinitas).
+
+## Destino
+Escrita el 2026-12-19 (sesión r413, `.claude/rules/spikes.md`; hallazgo 8 de `production/informes/revisiones/previa-r413-historias-caminos.md` y H1 y H8 de `auditoria-spikes-2026-12-19.md`). Los hallazgos 2, 3 y 7 se cerraron el 2026-11-29 (A1 a A4) y están en `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md`, regla 11 «Guías de alineación» (líneas 232-237). Historias de `production/stories/herramientas-de-trazado/`.
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| L1 | Guías de alineación como parte de Trazar: paralela, perpendicular, ángulo por pasos, valor escrito y bloqueo (cambio propuesto 1) | `herramientas-de-trazado` regla 11 «Guías de alineación»; ADR-0016 D10 | herramientas-de-trazado | 049 (lógica), 053 (en el valle), 054 (J) | A |
+| L2 | Orden del punto resuelto: cursor → guía activa → imán (nodo > cruce guía–tramo > pie en el tramo) (cambio 2, hallazgo 5, C8) | regla 11 «Punto resuelto» e «Imán» | herramientas-de-trazado | 043, 049 (CA-H049-3) | A |
+| L3 | Una sola guía gana: bloqueada o escrita > Mayús mantenida > Z, Y alternadas > automática; la suprimida, tenue (hallazgo 4). La intersección de dos guías no se adopta `[PREGUNTA: aplicada la recomendada: la regla 11 aprobada dice «una sola guía gana»; pendiente de preguntar al usuario, auditoría 3.4]` | regla 11 «Guías de alineación» | herramientas-de-trazado | 049 (CA-H049-2), 053 (CA-H053-2) | A |
+| L4 | Parámetros (cambio 3): `paso_angulo_grados` 15, `paso_distancia_guia_m` 1, `captura_angulo_automatica_grados` 4, `longitud_visible_guia_m` 40, `activacion_automatica_perpendicular`; y los del imán | `herramientas-de-trazado` Parámetros; glosario (`angle_step_deg`, `guide_distance_step_m`, `auto_angle_snap_deg`, `guide_visible_length_m`, `auto_perpendicular_enabled`, `snap_distance_px`, `max_snap_distance_m`, `max_layout_m_per_px`) | herramientas-de-trazado | 042 | A |
+| L5 | Líneas cortas con desvanecimiento, una forma, un color y un trazo por guía, icono con el valor y candado (A3; cambio 4, hallazgo 7) | regla 11, A3 (línea 236) | herramientas-de-trazado | 053 | A |
+| L6 | Referencia del ángulo: el tramo donde empieza el trazo; libre, el norte; la referencia se resalta (A1; hallazgo 3) | regla 11, A1 (línea 234) | herramientas-de-trazado | 049 (CA-H049-1), 053 (CA-H053-2) | A |
+| L7 | Distancia de la paralela por pasos y bloqueo con K (A2) | regla 11, A2 (línea 235) | herramientas-de-trazado | 049 (CA-H049-1 y CA-H049-5), 053 (K) | A |
+| L8 | En trazo libre, la paralela sin bloquear no sirve: se bloquea o se escribe antes (A2; hallazgo 2, C7) | regla 11, A2 (línea 235) | herramientas-de-trazado | 049 (CA-H049-5 aplazado: el modo libre no tiene historia todavía) | B (epica aplazada: herramientas-de-trazado, fila pendiente «Modo libre en la herramienta de caminos» de «Para desbloquear») |
+| L9 | Perpendicular automática desde un tramo con el primer punto enganchado, captura de 4°, desactivable (hallazgo 6) | regla 11, A2 | herramientas-de-trazado | 049 (CA-H049-4) | A |
+| L10 | Valor escrito con J en un campo de texto propio y exclusivo (las cifras no cambian la velocidad); Intro aplica, Esc revierte (A4) | regla 11, A4 (línea 237); `camara-y-controles` regla 15 | herramientas-de-trazado | 049 (aplica el valor), 054 (el campo) | A |
+| L11 | «Volver» suelta primero la guía y el bloqueo; Alt no suspende las guías | regla 11; `camara-y-controles` regla 19, Trazar (4) | herramientas-de-trazado | 049 (CA-H049-6), 053 (CA-H053-1) | A |
+| L12 | Teclas en Trazar: Z, Y, K, J y Mayús mantenida, con alternativa de alternar (cambios 5 y 6); Mayús+rueda sigue siendo el límite de pendiente | `camara-y-controles` regla 19, fila Trazar (4) (línea 178); regla 2c | herramientas-de-trazado | 053 (Z, Y, K, Mayús), 054 (J) | A |
+| L13 | Y y Z por letra o por posición en QWERTZ `[PREGUNTA: aplicada la recomendada: por letra]` | `camara-y-controles` reglas 19 y 20 (línea 199) | herramientas-de-trazado | 053 (CA-H053-1) | A |
+| L14 | Nodo a menos de `distancia_iman_px` saca el punto de la guía; la línea se marca «torcida» (hallazgo 5) | regla 11 (línea 232) | herramientas-de-trazado | 049 (CA-H049-3), 053 (CA-H053-2) | A |
+| L15a | Guías en Pasarela («propuesta sin probar»; H8 de la auditoría) | regla 11 (línea 239) | pasarelas | ninguna todavía | B (epica aplazada: pasarelas) |
+| L15b | Guías al mover un nodo (Editar; «propuesta sin probar»; H8 de la auditoría) | regla 11 (línea 239) | herramientas-de-trazado | ninguna todavía | B (epica aplazada: herramientas-de-trazado, fila pendiente «Guías al mover un nodo», en la sección “Para desbloquear” de la épica herramientas-de-trazado) |
+| L16 | C1, C9 y C10: tiempo, comprensión sin texto y ruido visual (prueba del usuario, 2026-11-29) | Datos de medida, ya aplicados en la regla 11 | — | — | N/A |
