@@ -91,5 +91,12 @@ Solo `32389877` (tests), `b2032ad3` (m5) y `f92f412c` (ficha). Sin compilar ni t
 
 **m6 (menor) — Un clic suave justo en el inicio del arco vecino se acepta sin sitio.** `StraightStroke.cs:185` salta el vértice si `built.After == built.At`, y `RoadPlanLimits.cs:75` salta los vértices recta-arco. Escenario: un quiebro de 90° cuyo `Fillet` sale con alcance r\* con tramos largos, y un clic suave (1° a R = 3 m) puesto a exactamente r\* del quiebro. `room` solo pone el tope, así que sale el mismo arco, que empieza en el clic. El giro de 1° queda concentrado en la unión recta-arco y el trazo es Construible. A 1 mm más (d = 1) se rechaza con `min_radius`: la regla no es monótona. Con la herramienta es improbable, porque hace falta acertar al milímetro; con una orden de un mod es trivial. Opciones: (a) en `Round`, si el inicio o el fin de un arco cae en un clic no `Aligned`, quitar ese arco: el quiebro queda como se dibujó y se rechaza. (b) Descartarlo con el motivo escrito; es el hueco recta-arco del evaluador, ya anotado arriba como previo.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto (segundo repaso): CON DEFECTOS, 1 abierto (m6).
+
+## Cierre del repaso (r466-cierre-r457, 2026-12-20)
+- **m6, descartado por la principal.** Motivo: el hueco entre recta y arco del evaluador (`StraightStroke.cs:185`, `RoadPlanLimits.cs:75`) es anterior a la rama 039 (ya anotado como previo en las observaciones de la primera revisión). Solo se alcanza acertando al milímetro con la herramienta, o con órdenes de mod, que ya podían llegar a él antes.
+- Queda como **TD-529** en `production/informes/deuda-tecnica.md` de `main`, con esos dos archivos exactos y su disparador: la 051, o cualquier historia que toque `StraightStroke.cs`, o la primera orden de mod que trace rectas con arcos. Lo he comprobado con Grep.
+- Es coherente con lo revisado: la 039 no ensancha el camino de los mods. Por la herramienta solo añade el caso d = 0, que exige acertar al milímetro. Sin compilar.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
