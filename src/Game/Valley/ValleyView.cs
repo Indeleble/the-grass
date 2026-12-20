@@ -33,6 +33,9 @@ public partial class ValleyView : Node3D
     private ToolSelectorBar _toolBar = null!;
     private RoadToolNode _roadTool = null!;
     private RoadToolSession? _roadSession;
+#if TOOLS
+    private RoadScenarioRunner? _scenarios;
+#endif
 
     public override void _Ready()
     {
@@ -56,6 +59,15 @@ public partial class ValleyView : Node3D
         {
             _probe = new ValleyFrameProbe(() => _camera.GlobalPosition.Y, _camera.ProbeKey);
         }
+#if TOOLS
+
+        // Only the command line runs the visual check of the roads (story 064), and only in editor and Debug builds.
+        if (RoadScenarioRunner.IsRequested())
+        {
+            _scenarios = new RoadScenarioRunner();
+            AddChild(_scenarios);
+        }
+#endif
     }
 
     public override void _Process(double delta)
@@ -117,9 +129,15 @@ public partial class ValleyView : Node3D
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         var selector = ToolSelectorOf(game, roadsPlan);
         _toolBar.Attach(selector, _texts.Catalogue);
-        _roadTool.Attach(RoadToolSetupOf(game, new TerrainHeightSampler(relief, layout), layout, selector, roadsPlan));
+        var ground = new TerrainHeightSampler(relief, layout);
+        var roadTool = RoadToolSetupOf(game, ground, layout, selector, roadsPlan);
+        _roadTool.Attach(roadTool);
         _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _toolBar.Panel);
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
+#if TOOLS
+        var feed = _feed;
+        _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsFeed, roadTool.Marks, () => feed.Built));
+#endif
     }
 
     // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/).

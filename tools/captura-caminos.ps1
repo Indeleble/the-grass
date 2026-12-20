@@ -63,7 +63,7 @@ elseif ($compilar) { Write-Host "AVISO: la compilacion de Godot es anterior al u
 # --- Ejecucion ---
 $salida = Join-Path $autoDir (Get-Date -Format "yyyy-MM-dd-HHmmss")
 New-Item -ItemType Directory -Force $salida | Out-Null
-$args = @("--path", $proyecto, "--resolution", $Resolucion, "--", "--road-scenarios", "--seed", $Semilla, "--road-scenarios-out", $salida)
+$args = @("--path", "`"$proyecto`"", "--resolution", $Resolucion, "--", "--road-scenarios", "--seed", $Semilla, "--road-scenarios-out", "`"$salida`"")
 if ($Escenario -ne "") { $args += "--road-scenario=$Escenario" }
 $p = Start-Process -FilePath $godot -ArgumentList $args -PassThru `
     -RedirectStandardOutput (Join-Path $salida "godot-salida.txt") -RedirectStandardError (Join-Path $salida "godot-error.txt")
