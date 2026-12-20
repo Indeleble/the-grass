@@ -65,3 +65,8 @@
 - Se mantiene el orden 066 → 067 → 065 → 061, con la 063 después de la 065.
 
 Veredicto: las cinco fichas quedan `Lista`. Para la principal: TD-478, y TD-468 (al cerrar la 065 y la 061); en la tabla de la épica, el orden 065 → 061 y la 065 antes que la 063.
+
+## Arreglo de la previa r509 (M3)
+- **M3 (065)**: comprobado en el código. `ReasonKeys` (`PlanMarkModel.cs:41-59`, usado en `:227`) convierte cada razón en texto y da `tools.reason.unknown` si falta; `RoadToolInputReasonTextsTests` solo mira los `.po`. La 065 se parte: **065a** (`git mv` de la 065: `RoadPlanPieces.cs`, `RoadPlanEvaluator.cs`, `RoadPlanReasons.cs` y `PlanMarkModel.cs`, 4 archivos, con el criterio nuevo CA-H065a-3) y **065b** (`PlanPieceMesh.cs` y `PlanDrawing.cs`, 2 archivos). Los criterios conservan su texto, renumerados con su número anterior entre paréntesis.
+- Orden sin ciclos: 066 → 067 → 065a → {065b, 061}; 065b → 063. En la tabla de la épica, la 067 dependía de la 065 (ciclo): ahora depende solo de la 066.
+- Para la principal: la 067 (reclamada por r505) aún cita «CA-H065-4» (ahora CA-H065a-4) y «la 065»; la 066 dice «la 065». Conviene actualizarlo al integrar r505. TD-468 se cierra con la 065a y la 061.

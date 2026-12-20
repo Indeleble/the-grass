@@ -1,19 +1,19 @@
 # Historia 061: Detalles del plano que dejó la 057
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (criterios revisados por r507, 2026-12-20; espera a la 066 integrada y va en serie con la 065)
+> **Estado**: Lista (criterios revisados por r507, 2026-12-20; espera a la 066 integrada y va en serie con la 065a)
 > **Capa**: Simulación
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-20 (r507: CA-H061-3 pasa a no regresión por premisa falsa; entradas concretas. Tras la previa r508: CA-H061-1 con una unión real en E; TD-468 se cierra con la 065)
+> **Última actualización**: 2026-12-20 (r507: CA-H061-3 pasa a no regresión por premisa falsa; entradas concretas. Tras la previa r508: CA-H061-1 con una unión real en E; TD-468 se cierra con la 065; tras la r509 la 065 se parte y TD-468 se cierra con la 065a)
 
 ## Contexto
 **Origen**: previa de la 057 (`production/informes/revisiones/previa-r459-caminos-057.md`, «Fuera de la rama», líneas 51-54), deuda TD-478 (`production/informes/deuda-tecnica.md:484`) y TD-468 (`:474`).
 1. **Rampa (latente)**: `RoadPlanRamps.Over` (`RoadPlanRamps.cs:50-56`) sitúa cada pieza con `ClosestOn`, que se queda con la primera pasada. Una pieza que acaba donde su tramo ya pasó recibe un `To` ≤ `From` y se queda sin rampa.
 2. **Separación**: `NodeSpacing` (`RoadPlanEvaluator.cs:291-305`) compara con `_newStops` (`:162`, `:299`), que incluye paradas en las que la construcción no pone nodo (`BuiltStops`, `RoadPlanJunctions.cs:145-151`). El plano puede rechazar lo que la construcción aceptaría.
 3. **Rama en arco (TD-478)**: **premisa falsa, comprobada por r507.** TD-478 decía que el ángulo «puede decidirse distinto que en la malla». Desde la 040, la malla de la unión sale de las mismas `JunctionBranch` que el límite: `BranchesAt` (`RoadPlanJunctions.cs:243-258`) pasa la primera cuerda muestreada, sin flecha (`SagittaMm = 0`, `JunctionPieces.cs:7`), y `JunctionBuilder.HeadingOf` (`JunctionBuilder.cs:733-750`) usa esa misma dirección. Límite y malla ya coinciden. Lo que queda es otra pregunta: si la rama debería salir por la tangente del arco (pasando la flecha a `JunctionBranch`, que `HeadingOf` ya admite). Eso cambia a la vez el límite, la plataforma y su borde con la tira, que sigue las cuerdas, así que no es un arreglo S. `[PREGUNTA: aplicada la recomendada: no se cambia aquí; CA-H061-3 fija que límite y malla usan la misma dirección (no regresión) y TD-478 se cierra como «no se da». Si el usuario quiere salida por tangente, es otra historia (M)]`
-4. **Cruces y solapes en el mismo plano (TD-468)**: según el código, ya está cubierto entre tramos. `PlanCrossings` (`RoadPlanTopology.cs:264-280`, de la 057) pone nodo donde se cruzan dos tramos del plano, y `PlanOverlaps` (`RoadPlanEvaluator.cs:333-344`) rechaza dos piezas del plano que se tocan. CA-H061-5 pasa a no regresión. La parte de un trazo consigo mismo es de la 065, así que TD-468 se cierra con las dos.
+4. **Cruces y solapes en el mismo plano (TD-468)**: según el código, ya está cubierto entre tramos. `PlanCrossings` (`RoadPlanTopology.cs:264-280`, de la 057) pone nodo donde se cruzan dos tramos del plano, y `PlanOverlaps` (`RoadPlanEvaluator.cs:333-344`) rechaza dos piezas del plano que se tocan. CA-H061-5 pasa a no regresión. La parte de un trazo consigo mismo es de la 065a, así que TD-468 se cierra con las dos.
 
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada) y `logistica/caminos`. **Ensamblado**: Simulation.
 
@@ -32,7 +32,7 @@ Unidades en metros; `min_node_spacing_m` = 2 (`data/logistics/roads/limits.jsonc
   - Además, la construcción del mismo plano (`BuildRoadHandler`) pone un solo nodo nuevo, en Q.
 - [ ] CA-H061-3 (no regresión, ver Contexto 3): para una rama en arco (flecha de 2 m sobre una cuerda de 10 m) que llega a una T, la dirección con la que `CompoundJunction.Merge` comprueba el ángulo es la misma con la que se dibuja la plataforma: el mismo `JunctionBranch.End`. Hoy pasa. Se escribe para que un cambio futuro no los separe.
 - [ ] CA-H061-5 (TD-468, no regresión): dos tramos del mismo plano, (0;10)→(20;10) y (10;0)→(10;20), se cruzan sin unión. El plano pone un nodo en (10;10) y es confirmable, y la construcción hace lo mismo. Dos tramos solapados en línea, (0;10)→(20;10) y (5;10)→(30;10), dan `overlap`.
-  - Si pasa, `RoadPlanTopology.cs` no se toca. TD-468 se cierra solo con la 065 integrada y este criterio en verde: la 066 deja para la 065 los solapes de un trazo consigo mismo (previa r508, m4).
+  - Si pasa, `RoadPlanTopology.cs` no se toca. TD-468 se cierra solo con la 065a integrada y este criterio en verde: la 066 deja para la 065a los solapes de un trazo consigo mismo (previa r508, m4).
   - Si falla, se arregla en `RoadPlanTopology.cs` y el informe dice cuál de los dos casos fue.
 - [ ] CA-H061-4 (no regresión: el evaluador no entra en el hash): el punto del día 1 12:00 no cambia en la partida base (`b8dd4e089ab7259d` el 2026-12-20). El test de propiedad de la 057 (`BuildRoadTests`, `Random(457)`) sigue en verde.
 
@@ -51,7 +51,7 @@ El largo en rasante fija y la partición por índice (057); el encargo al partir
 
 ## Dependencias
 - Depende de: 057 (Implementada, en `main`) y **066 integrada**: la 066 cambia `PlanCrossings` y el filtro de `RoadPlanTopology.cs:146`, que es lo que comprueba CA-H061-5.
-- **En serie con la 065**, porque las dos tocan `RoadPlanEvaluator.cs`. `[PREGUNTA: aplicada la recomendada: la 065 primero, porque es el defecto que ve el usuario (caminosmal4); la 061 después, sobre main con la 065 integrada]`
+- **En serie con la 065a**, porque las dos tocan `RoadPlanEvaluator.cs`. `[PREGUNTA: aplicada la recomendada: la 065 primero, porque es el defecto que ve el usuario (caminosmal4); la 061 después, sobre main con la 065 integrada]`. Tras partir la 065 (previa r509, M3), «la 065» es la 065a: la 061 sale de `main` con la 065a integrada y puede ir en paralelo con la 065b, que no comparte archivos con ella. Orden completo: 066 → 067 → 065a → {065b, 061}; 065b → 063.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

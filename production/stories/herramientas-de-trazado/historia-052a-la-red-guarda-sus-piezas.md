@@ -61,7 +61,7 @@ Publicarlas por trozo (052b); usarlas en el campo de distancias (023c); la cota;
 
 ## Dependencias
 - Depende de: 038 (Implementada, en `main`); 013a y 013b (Hechas). No espera a ninguna otra historia (la 060 está descartada). Criterios de núcleo revisados como `qa-tester` (r507).
-- Sin choque por archivo con la cadena 066 → 067 → 065 (tocan `RoadPlanPieces.cs`, `RoadPlanTopology.cs`, que esta no toca). Sí cambian lo que da `OfNetwork` en trazos con anillo o que pasan junto a sí mismos; los casos de esta ficha son rectos y no les afectan.
+- Sin choque por archivo con la cadena 066 → 067 → 065a → 065b (la 065b solo toca presentación; las otras tocan `RoadPlanPieces.cs`, `RoadPlanTopology.cs`, que esta no toca). Sí cambian lo que da `OfNetwork` en trazos con anillo o que pasan junto a sí mismos; los casos de esta ficha son rectos y no les afectan.
 - Desbloquea: 052b.
 
 ## Definición de hecho (copiada de CLAUDE.md)

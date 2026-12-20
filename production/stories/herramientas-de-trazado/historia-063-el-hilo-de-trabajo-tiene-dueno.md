@@ -56,7 +56,7 @@ Cancelar la validación de la vista previa (los evaluadores no reciben token).
 ## Dependencias
 - Depende de: 062 integrada.
 - En serie por `ValleyView.cs` con render 020, 023b, 023c y 026.
-- **En serie con la 065** (previa r508, S1): las dos tocan `PlanDrawing.cs`. La triangulación corre en la lane de `PlanDrawing` (`:49-50`, `:128-133`), no en `PlanMarkModel.CutOf`, y la 065 lleva allí el aviso del corte incompleto. No van en paralelo: la que empiece segunda sale de `main` con la otra integrada. `[PREGUNTA: aplicada la recomendada: la 065 primero, dentro de la cadena 066 → 067 → 065 → 061; la 063 después]`
+- **En serie con la 065a y la 065b** (previa r508, S1; partida tras la previa r509, M3): la 065b toca `PlanDrawing.cs` y la 065a toca `PlanMarkModel.cs` (`ReasonKeys`), los dos también de esta. La triangulación corre en la lane de `PlanDrawing` (`:49-50`, `:128-133`), no en `PlanMarkModel.CutOf`, y la 065b lleva allí el aviso del corte incompleto. No van en paralelo: la que empiece segunda sale de `main` con la otra integrada. `[PREGUNTA: aplicada la recomendada: la 065 primero, dentro de la cadena 066 → 067 → 065 → 061; la 063 después]`. Tras el partido, el orden es 066 → 067 → 065a → 065b → 063 (la 061 tras la 065a, en paralelo con la 065b).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
