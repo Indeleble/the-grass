@@ -71,7 +71,7 @@ public sealed class SimulationStep
     public IClockAndClimatePhase? Climate { get; init; }
 
     /// <summary>Phase 7 again, between two steps: it changes no state. False with no publisher.</summary>
-    internal bool PublishBetweenSteps() => _completedSteps < 0;
+    internal bool PublishBetweenSteps() => _publisher?.PublishBetweenSteps() == true;
 
     /// <summary>Runs the next step.</summary>
     public void Run()

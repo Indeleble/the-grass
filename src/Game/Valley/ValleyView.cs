@@ -6,6 +6,7 @@ using TheGrass.Game.Tools;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
+using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
 
@@ -146,7 +147,10 @@ public partial class ValleyView : Node3D
         var region = BaseGameContent.ToolRegion(game.Content);
         var capture = new CaptureBuilder(game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
         var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), game.RoadWorld);
-        return new RoadToolFeed(game.Session.View, capture, controller);
+
+        // In a pause, a region the tool declares is published between steps, without waiting for a step (story 018).
+        var view = new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused);
+        return new RoadToolFeed(view, capture, controller);
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).

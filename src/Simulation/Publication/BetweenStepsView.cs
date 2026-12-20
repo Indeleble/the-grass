@@ -8,11 +8,21 @@ namespace TheGrass.Simulation.Publication;
 /// <summary>
 /// The view of a hosted game: when its interest changes while time is stopped, the last step is published again
 /// between steps, so that a paused game answers what the view asks for (ADR-0024 D5, publicación 018). It belongs to
-/// the view thread.
+/// the view thread, which never waits for the simulation: the request is waited for on the thread pool, because a step
+/// still in progress in a pause may be waiting for the render thread, which is the view's (TD-484). With the inline
+/// runner the caller waits for <see cref="Publishing"/> before it runs a step.
 /// </summary>
 public sealed class BetweenStepsView : ISimulationView
 {
     private readonly ISimulationView _view;
+    private readonly ISimulationRunner _runner;
+    private readonly SimulationWorld _world;
+    private readonly Func<bool> _isTimeStopped;
+
+    // The interest last declared, and whether it may not have been published yet. With time running the next step
+    // publishes it; the flag stays, and the world tells, once paused, whether that step did.
+    private ViewInterest? _declared;
+    private bool _isUnpublished;
 
     /// <param name="view">The view of the game, which this hands every call over to.</param>
     /// <param name="runner">Who runs the publication on the simulation thread (ADR-0002 D7).</param>
@@ -25,7 +35,7 @@ public sealed class BetweenStepsView : ISimulationView
         ArgumentNullException.ThrowIfNull(runner);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(isTimeStopped);
-        _view = view;
+        (_view, _runner, _world, _isTimeStopped) = (view, runner, world, isTimeStopped);
     }
 
     public GameStatePublication GameState => _view.GameState;
@@ -33,9 +43,41 @@ public sealed class BetweenStepsView : ISimulationView
     /// <summary>The publication asked for and not answered yet; completed when there is none.</summary>
     internal Task Publishing { get; private set; } = Task.CompletedTask;
 
-    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) => _view.TryTakeNext(out publication);
+    /// <summary>
+    /// Asks first for the publication of an interest that changed in a pause, if none is on its way: interests declared
+    /// meanwhile go in one publication, of the last of them. What the last request threw is thrown here.
+    /// </summary>
+    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
+    {
+        AskForTheUnpublishedInterest();
+        return _view.TryTakeNext(out publication);
+    }
 
     public void Release(StepPublication publication) => _view.Release(publication);
 
-    public void SetInterest(ViewInterest interest) => _view.SetInterest(interest);
+    /// <summary>The same interest again, by reference, asks for nothing.</summary>
+    public void SetInterest(ViewInterest interest)
+    {
+        ArgumentNullException.ThrowIfNull(interest);
+        _isUnpublished |= !ReferenceEquals(interest, _declared);
+        _declared = interest;
+        _view.SetInterest(interest);
+    }
+
+    private void AskForTheUnpublishedInterest()
+    {
+        if (!Publishing.IsCompleted)
+        {
+            return;
+        }
+
+        Publishing.GetAwaiter().GetResult();
+        if (!_isUnpublished || !_isTimeStopped())
+        {
+            return;
+        }
+
+        _isUnpublished = false;
+        Publishing = Task.Run(() => _runner.RunBetweenSteps(_world.PublishBetweenSteps));
+    }
 }
