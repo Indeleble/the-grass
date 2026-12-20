@@ -319,7 +319,8 @@ public sealed class RoadPlanPiecesTests
         foreach (var part in new[] { west, east, middle })
         {
             var same = Assert.Single(part.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
-            Assert.Equal((junction.Id, PositionsOf(whole, junction)), (same.Id, PositionsOf(part, same)));
+            Assert.Equal(junction.Id, same.Id);
+            Assert.Equal(PositionsOf(whole, junction), PositionsOf(part, same));
         }
 
         Assert.Equal(Hash(whole), Hash(west, east, middle));
