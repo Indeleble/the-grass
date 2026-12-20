@@ -81,8 +81,13 @@ public partial class PlanDrawing : MeshInstance3D
         }
     }
 
-    // Closing the tool or the game: what is asked is dropped, and what runs is cancelled between its pieces.
-    public override void _ExitTree() => _meshes.Cancel();
+    // Closing the tool or the game: what is asked is dropped, and what runs is cancelled between its pieces; back in
+    // the tree, the pieces are asked for again.
+    public override void _ExitTree()
+    {
+        _meshes.Cancel();
+        _drawnPieces = null;
+    }
 
     /// <param name="ground">The relief the plan rests on.</param>
     /// <param name="stepM">The longest edge of a triangle, so the plan follows the slope.</param>
