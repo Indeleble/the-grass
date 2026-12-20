@@ -1,7 +1,7 @@
 # Historia 062: El corte y la triangulación del plano se calculan fuera del hilo principal
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (a recontar los archivos antes de lanzar)
+> **Estado**: Implementada
 > **Capa**: Presentación (con una API pura en la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -16,11 +16,11 @@
 **Ensamblado**: Presentation y Game; Simulation (funciones puras, sin estado compartido).
 
 ## Criterios de aceptación (borrador, se afinan al resolver la pregunta)
-- [ ] CA-H062-1: el resultado del corte y de la triangulación es idéntico con y sin trabajador (misma malla, mismos triángulos, mismo orden) para los trazos del test de propiedad de la 040 (semilla fija); el trabajador no escribe estado compartido.
-- [ ] CA-H062-2: un clic nunca bloquea el hilo principal más de lo que fija `data/` (el presupuesto de ADR-0016 D6); un plano nuevo cancela o descarta el trabajo del plano anterior, y nunca se pinta un resultado de una versión superada.
-- [ ] CA-H062-3: un fallo en el trabajador no repite el error cada fotograma ni deja de dibujar las etiquetas (como CA-H040-M1); se avisa una vez por versión.
-- [ ] CA-H062-4: sin reservar memoria por fotograma; el trabajador es un hilo propio (no `Task.Run` del grupo compartido), con cancelación cooperativa entre piezas cuando hay una petición pendiente, y termina limpio al cerrar la herramienta o la partida (test del ejecutor).
-- [ ] CA-H062-5 (captura, la revisa el usuario): trazar a mano un camino largo, sin tirones y sin parpadeo al llegar el resultado nuevo.
+- [x] CA-H062-1: el resultado del corte y de la triangulación es idéntico con y sin trabajador (misma malla, mismos triángulos, mismo orden) para los trazos del test de propiedad de la 040 (semilla fija); el trabajador no escribe estado compartido. — `PlanMarkModelWorkerTests.GridStrokes_AreCutAndTriangulatedTheSame_InLineAndOnTheWorker` (400 trazos, semilla 39, ~870 piezas: vértices, borde, clases, contornos, y malla por clase con triángulos y bordes en orden).
+- [x] CA-H062-2: un clic nunca bloquea el hilo principal más de lo que fija el presupuesto de ADR-0016 D6 (2 ms, constante del test por decisión de la principal en la 059); un plano nuevo cancela o descarta el trabajo del plano anterior, y nunca se pinta un resultado de una versión superada. — `AClick_DoesNotCutThePlanInTheFrame`, `WhileTheNewCutComes_TheLastIsDrawn_AndASupersededOneNever`, `PreviewWorkerTests.TheResultOfASupersededVersion_IsNeverGiven`, `OneJobRuns_AndOnlyTheNewestWaits` y la medida `AClickOnThePlanOf600M_CostsTheFrameLessThanTheBudget` (`Slow`).
+- [x] CA-H062-3: un fallo en el trabajador no repite el error cada fotograma ni deja de dibujar las etiquetas (como CA-H040-M1); se avisa una vez por versión. — `ACutThatFailsInTheWorker_IsToldOncePerVersion_AndTheMarksStay`, `AJobThatThrows_GivesNothing_AndTheNextRuns`; siguen en verde los de la 040 (`AFailingCut_…`).
+- [x] CA-H062-4: sin reservar memoria por fotograma; el trabajador es un hilo propio (no `Task.Run` del grupo compartido), con cancelación cooperativa entre piezas cuando hay una petición pendiente, y termina limpio al cerrar la herramienta o la partida (test del ejecutor). — `TheThreadExecutor_RunsOnTheWorkersOwnThread_NotOnThePool`, `Disposing_CancelsTheRunningJob_AndEndsTheThread`, `ANewRequest_CancelsTheJobThatRuns`, `Cancelling_DropsTheWaitingRequest_AndGivesNothing`, `ACancelledTriangulation_Stops_AndTheNextMeshIsWhole`. Ver Decisiones propias (dueño del hilo compartido).
+- [ ] CA-H062-5 (captura, la revisa el usuario): **PENDIENTE** (no se puede tomar desde un worktree). Qué debe mirar el usuario: trazar a mano un camino largo (≥ 600 m, varios clics seguidos rápidos): (a) sin tirones al hacer clic; (b) al llegar la malla nueva no hay fotograma vacío ni parpadeo (se sigue viendo la anterior hasta que llega la nueva); (c) las etiquetas aparecen en el clic, aunque la malla llegue un poco después; (d) con un plano que el corte no acepta, el aviso sale una sola vez en la consola y las etiquetas siguen.
 
 ## Archivos
 Producción (a recontar contra `main`; máximo 5, si salen más, partir): `src/Presentation/Tools/ThreadPreviewExecutor.cs` (hilo propio y cancelación), `src/Presentation/Tools/PlanMarkModel.cs` (petición y casilla), `src/Presentation/Tools/PlanPieceMesh.cs` (caché por versión), `src/Game/Tools/PlanDrawing.cs` (recoger en `OnFrame`) y, si hace falta, `src/Presentation/Tools/PreviewQuery.cs`.
@@ -30,6 +30,37 @@ Hilos para el cálculo de la simulación (otro ADR); el presupuesto en `data/` (
 
 ## Dependencias
 - Depende de: 059 y 040 integradas (hecho), nota de ADR-0016 D6 aplicada (hecho). En serie con la 058 por `PlanMarkModel.cs`.
+
+## Notas de implementación
+- `ThreadPreviewExecutor.cs`: `IPreviewWorker` (en línea / con hilo), `PreviewWorker` (hilo propio de fondo, cola con `Monitor`, `Dispose` cancela lo que corre, vacía la cola y hace `Join`; `Shared`, perezoso, el de las herramientas de la partida) y `PreviewLane<T>` (una en vuelo y una pendiente, la nueva sustituye a la pendiente y cancela la que corre, descarte por versión, casilla recogida en el fotograma). `ThreadPreviewExecutor` corre en el trabajador compartido: la validación (`RoadToolWorld.NewExecutor`) y el plano comparten hilo y cola sin tocar `RoadPlanController`.
+- `PlanMarkModel.cs`: el corte se pide una vez por versión con una copia de los trazos; `PieceCutter` ya no guarda estado entre cortes; se recoge al leer `Marks`/`Pieces`/`PiecesFailure` (lo hace `RoadToolNode._Process`). Mientras llega se sigue dando el último; una respuesta de otra versión que la del corte deja las piezas como están (sin parpadeo).
+- `PlanPieceMesh.cs`: `PlanMeshCache.OfCancellable` mira el token antes de cada anillo (uno por pieza).
+- `PlanDrawing.cs`: la malla se pide al carril al cambiar las piezas y se recoge en su `_Process`; `_ExitTree` cancela. Muestrear la cota del relieve y subir la `ImmediateMesh` sigue en el hilo principal (API de Godot).
+
+## Evidencias
+**Fallo inicial**
+- Ciclo 1 (`6d43f7dd`, firmas con `Task.Run` y sin cancelar ni versión): 6 de 8 fallan por aserción: `TheThreadExecutor_RunsOnTheWorkersOwnThread_NotOnThePool` → `Assert.False() Failure` (`IsThreadPoolThread` verdadero); `Disposing_…` → `Assert.True() Failure` (no se cancela); `ANewRequest_CancelsTheJobThatRuns` → `Assert.True() Failure`; `TheResultOfASupersededVersion_IsNeverGiven` → `Assert.False() Failure` (da el de la versión 1); `OneJobRuns_AndOnlyTheNewestWaits` → `Assert.Equal() Failure: Values differ`; `Cancelling_…` → `Assert.False() Failure`. Pasan ya con el stub `TheInlineWorker_GivesTheResultAtOnce` y `AJobThatThrows_…`.
+- Ciclo 2 (`94d57970`, firmas: el modelo ignora el trabajador y corta en línea): 4 fallan por aserción: `AClick_DoesNotCutThePlanInTheFrame` → `Assert.Equal() Failure: Expected: 0, Actual: 7` (el clic corta en el fotograma); `WhileTheNewCutComes_…` y `ACutThatFailsInTheWorker_…` → `No job waits in the worker` (`Assert.True` del trabajador manual: nada va al trabajador); `ACancelledTriangulation_…` → `Assert.Throws() Failure: No exception was thrown`. La propiedad CA-1 pasa ya con el stub (en línea las dos), como debe.
+
+**Verde final**
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation.Tests 1933/1933, Simulation.Tests 8857/8857, 0 fallos.
+- Lentas de `Tools` (`--filter "Category=Slow&FullyQualifiedName~Tools"`): 3 de 4 en verde. `AClickOnThePlanOf600M_CostsTheFrameLessThanTheBudget` (nueva): el clic cuesta al fotograma **0,003-0,005 ms** pedir y **0,005-0,011 ms** recoger. **En rojo con carga: `AClickOnThePlanOf600M_IsTriangulatedWithinTheBudget` (de la 059)**: 2,11-2,30 ms (mínimo de 7), y lo mismo con el código de `main` medido A/B en la misma sesión (1,85-2,25 ms): es la carga de la máquina (el «peor clic» da 1,74-2,75 ms frente a 0,93 ms libre en la 059), no esta rama. Desde esta historia ese coste es del trabajador, no del fotograma.
+- `dotnet format --verify-no-changes` de los archivos tocados: sin cambios. `comprobar-premisas.ps1` de los 4 archivos de producción: sin hallazgos.
+
+### Decisiones propias
+- [PREGUNTA: aplicada la recomendada] **Dueño del hilo compartido.** `PreviewWorker.Shared` es perezoso y de fondo; nadie lo desecha en la partida, porque el dueño natural (la raíz de composición, `ValleyView`/`RoadToolNode`) no está reclamado. Al cerrar, `PlanDrawing._ExitTree` cancela su carril; el corte del modelo en vuelo no se cancela (termina y se descarta) y el hilo muere con el proceso. Propuesta: una historia pequeña (2 archivos) para que `ValleyView` cree el `PreviewWorker`, lo pase a `PlanMarkModel`, a `RoadToolWorld.NewExecutor` y al dibujo, y lo deseche en `_ExitTree`.
+- [PREGUNTA: aplicada la recomendada] **Medida de la 059 con el mínimo** de las pasadas (propuesta 2 de `previa-r478-caminos-059.md`, «para la historia que resuelva CA-3»). Sigue en rojo con carga; la principal decide si esa prueba pasa a medir el trabajador con otro listón o se retira, ya que el presupuesto de D6 lo cubre ahora la medida del fotograma.
+- `IPreviewExecutor` no cambia: la consulta de validación no se cancela entre tramos (los evaluadores no reciben token); su coalescencia ya existía. Cancelar la evaluación sería tocar `IPlanEvaluator` (otra historia).
+- `PlanMarkModel.cs` queda en ~370 líneas (umbral orientativo 300): ~50 son las tablas de claves de texto; partirlo pediría un archivo nuevo, fuera del presupuesto.
+
+## Revisión de código
+Autorrevisión (sin subagentes, por las reglas de la sesión; la revisión independiente la reparte la principal), tras el filtro sin modelo (premisas y batería rápida):
+- **Arquitectura:** Presentation sin Godot; Game solo recoge y sube la malla. La simulación no cambia (hash sin tocar): no hace falta soak.
+- **Hilos:** el trabajo lee solo sus argumentos (copia de los trazos, conjunto de piezas inmutable, reglas inmutables `RoadPlanRules`) y escribe solo su casilla (`Volatile.Write`/`Interlocked.Exchange`). `RoadPlanAssembler` y `PlanMeshCache` los usa un solo trabajo a la vez (una en vuelo por carril). Sin estado estático mutable en `Simulation/Roads`.
+- **Cancelación:** linked con `Stopping` del trabajador; `OperationCanceledException` no cuenta como fallo del corte (`when`), el carril no da nada por él.
+- **Memoria por fotograma:** recoger es un `Interlocked.Exchange`; las reservas (copia de trazos, cierre, `CancellationTokenSource`) son por clic.
+- **Arreglado en la revisión:** `PlanDrawing` vuelve a pedir la malla si sale del árbol con una en vuelo (`4468da51`); la caché sin cierre por malla (`44fe62d0`).
+- Sin hallazgos abiertos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
