@@ -267,3 +267,11 @@ Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integ
 | m2 | `RoadPlanRamps.cs:54-55`: una pieza que acaba donde su tramo ya pasó se queda sin rampa (latente) | menor | historia 061 | Historia 061 (Bloqueada hasta integrar la 057) | Abierto |
 | m3 | `RoadPlanEvaluator.cs`: el control de separación cuenta paradas en las que la construcción ya no pone nodo (anterior a la rama) | menor | historia 061 | Historia 061 | Abierto |
 | d2 (previa r478) | CA-H059-3 queda PARCIAL: el peor clic de 600 m cuesta 0,93 ms con la máquina libre, 1,8-2,1 ms en uso normal, 2,5 ms con 12 de 24 hilos ocupados | decisión | **Decidido por el usuario (2026-12-20): hacer ya una historia de hilos** → historia 062 (Bloqueada: `[PREGUNTA]` de arquitectura sobre el ADR de hilos). Los tests `Slow` del clic pueden fallar con la máquina cargada hasta entonces | Historia 062 |
+
+## Previa de caminos 062 (r486, 2026-12-20)
+Informe: `previa-r485-caminos-062.md` (rama `sesion/r485-caminos-062`, sin integrar).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| M1 | Dos tests lentos de la 059 (`PlanTriangulationSpeedTests.cs:85` y `:120`) exigen 2 ms del fotograma a un trabajo que ya corre en el trabajador; con carga dan 2,1-2,3 ms y dejan roja la batería completa | medio | arreglo en r485: que midan el trabajador contra D7 (p95 < 100 ms) e impriman la cifra | Abierto |
+| m2 | `PreviewWorker.Run` y `ThreadPreviewExecutor.Start` (`:102`, `:221`) no protegen el trabajo: una excepción mata el hilo y cierra el juego (hoy los clientes capturan todo) | menor | arreglo en r485 con test | Abierto |
+| m3 | Nadie apaga el hilo con la partida; `Join` sin tiempo máximo; carril «calculando» tras `Dispose`; fuga de `CancellationTokenSource` | menor | historia 063 (Bloqueada hasta integrar la 062); ficha 062 deja CA-H062-4 `[x]` solo para herramienta y ejecutor | Historia 063 |
