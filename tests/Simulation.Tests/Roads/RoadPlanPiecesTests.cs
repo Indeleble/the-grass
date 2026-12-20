@@ -252,7 +252,10 @@ public sealed class RoadPlanPiecesTests
         var footbridge = Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Footbridge);
         Assert.Equal(1, footbridge.Section);
         Assert.DoesNotContain(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
-        AssertPartition(pieces, Drawn(plan));
+
+        // A change of width narrows the wide road over the cut of its node, up to junction_max_tangent_m.
+        AssertPartition(
+            pieces, new([M(60, 100), M(77, 100)], Wide), new([M(80, 100), M(100, 100)], Path), new([M(103, 100), M(120, 100)], Wide));
     }
 
     private static ulong Hash(params RoadPieces[] parts) => RoadPieces.CanonicalHash(Rules.JunctionShape.ToleranceMm, parts);
