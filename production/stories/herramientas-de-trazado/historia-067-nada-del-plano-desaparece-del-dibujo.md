@@ -1,7 +1,7 @@
 # Historia 067: Nada del plano desaparece del dibujo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (segunda de la cadena 066 → 067, en la misma sesión y rama; antes de la 065, con la que comparte `RoadPlanPieces.cs`)
+> **Estado**: Implementada (segunda de la cadena 066 → 067, sesión r505; antes de la 065, con la que comparte `RoadPlanPieces.cs`). Pendiente: la captura CA-H067-6, que revisa el usuario.
 > **Capa**: Simulación (piezas del plano)
 > **Tipo**: Lógica + Visual
 > **Estimación**: S-M
@@ -47,3 +47,27 @@ El imán al propio plano (043: `ToolOptions.Magnet` no se lee en ningún sitio);
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+**Exigido**: test xUnit antes que la implementación para CA-H067-1 a 4 (`RoadPlanRingPiecesTests`, nuevo); CA-H067-5 por los tests existentes y el hash del día 1; CA-H067-6 por captura (**pendiente: la revisa el usuario**; esta sesión no tiene ventana).
+
+**Fallo inicial** (`0a688a10`, con la 066 ya en la rama; 3 de 4 con error):
+- CA-H067-1: `ClosedSquare_IsDrawnWhole_WithSquareEndsWhereItCloses` en `Assert.Equal()`: esperado 4 tiras, real **0**.
+- CA-H067-2: `OpenAlpha_DrawsItsLoopBesideThePiecesThatReachTheCrossing` en `Assert.Equal()`: esperado 5 tiras, real **2** (S→X y X→E; el lazo X→X falta, y con él la pieza en `(40000,10000)`).
+- CA-H067-4: `ClosedBowTie_IsDrawnWhole_WithSquareEnds` en `Assert.Equal()`: esperado 6 tiras, real **0**.
+- CA-H067-3 con las cotas de la ficha **sale verde al empezar**: la compuesta del triángulo 3-4-5 **tiene piezas** (plataforma y 6 tiras exteriores). Para probar el cambio 3 se añade el mismo triángulo escalado a 0,6 (lados 1,8, 2,4 y 3 m), donde la compuesta queda con `Pieces == null` (`c75d982d`, ejecutado sin el cambio 3 en `IsUnderOnePlatform`): `ThreeCrossingsCloseTogether_LeaveNoHole(scalePerMille: 600)` en `Assert.Equal()`: esperado 9 tiras, real **6** (las tres interiores, quitadas «bajo una plataforma» que no existe).
+
+**Implementación**: `d9b2a40b`. `RoadPlanGraph.RingEdges` (las piezas de `min_ring` 1 y 2 con eje de 2 puntos o más, como `PlanEdge`; `Edges` igual que antes); `RoadPlanPieces.Of` las pasa al `Of` interno (parámetro nuevo, vacío por defecto) y `Partition` las dibuja con `AddStrip(…, isOfARing: true)` y `SegmentId` `ProvisionalId(set.Edges.Count + k)`, sin pasar por `PlanJunctionSet` (extremos en escuadra, nunca «bajo una plataforma»); `IsUnderOnePlatform` exige `Pieces is not null`.
+
+**Verde final** (en `9dfaee8d`): batería rápida y lentas como en la 066 (misma rama): Presentation **2025 correctas**; Simulation 8883 + el generador de la 039 arreglado en `9dfaee8d`; `Roads` 753 correctas; lentas `Roads|Geometry` 27 y `Tools` 4 correctas. Hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00): el juego no construye caminos en el día 1 y `Edges` no cambia.
+
+## Revisión de código
+Autorrevisión tras el filtro sin modelo (premisas sin hallazgos; batería rápida arriba). La independiente previa a integrar la reparte la principal.
+- **Archivos de producción: 2** (`RoadPlanTopology.cs`, `RoadPlanPieces.cs`). No hizo falta `PlanMarkModel.cs` ni `PlanJunctionSet`.
+- **Dos criterios no se pueden comprobar tal como están escritos** (no se han cambiado, se comprueba lo equivalente):
+  - CA-H067-4 dice «el evaluador da `min_ring` 2 en S→X y X→S»: el evaluador da **una parte por tramo** y quita los motivos repetidos (`RoadPlanEvaluator.cs:200`, `DistinctBy(IdentityOf)`), así que la pajarita (un solo tramo) da `min_ring` 1 y 2 **una vez**. Por pieza se comprueba en el grafo: `RoadPlanGraph.Ring` da `[2, 1, 2]` para S→X, X→X, X→S. Igual en la α: evaluador `[1]`, grafo `[0, 1, 0]`.
+  - CA-H067-2 dice «2 quiebros»: se cuentan los quiebros **del lazo** (índice ≥ 1 con su `SegmentId`), que son 2; el nodo X, de dos ramas (S→X y X→E), puede dar además su propia pieza `Bend` de índice 0, que el criterio no cuenta.
+- **CA-H067-3**: con las cotas de la ficha la compuesta tiene plataforma, así que no hay hallazgo para la geometría de uniones; el `complex_grid` del juego (≈4-6 m con redondeo) puede caer en cualquiera de las dos ramas y las dos quedan cubiertas.
+- **Solape aceptado** solo en los dos casos de «Decisión»: el test exime las parejas con una pieza de anillo (identificada por su `SegmentId` provisional y su tipo, para no confundirla con una unión del mismo número) y, en la compuesta sin piezas, todas; en la compuesta con piezas y entre S→X y X→E no se exime nada.
+- **Ids**: los de las piezas con anillo siguen a los de `set.Edges` (los del plano son `ProvisionalId(0…n-1)`; los de la red, por encima de `ProvisionalId(int.MaxValue)`), así que no chocan. `RoadPlanRamps` solo resta `ProvisionalId(0)` para cortes de uniones, que estas piezas no tienen.
+- **Deuda**: las mismas que la 066; ninguna nueva.

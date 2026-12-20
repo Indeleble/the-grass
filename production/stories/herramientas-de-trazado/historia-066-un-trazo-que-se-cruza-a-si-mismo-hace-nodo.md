@@ -1,7 +1,7 @@
 # Historia 066: Un trazo que se cruza a sí mismo hace nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (primera de la cadena 066 → 067, en una sola sesión; después la 065)
+> **Estado**: Implementada (primera de la cadena 066 → 067, sesión r505; después la 065)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -37,3 +37,25 @@ Dibujar las piezas con anillo que salen de `Edges` (067); la tira que pasa cerca
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+**Exigido**: test xUnit antes que la implementación para CA-H066-1 y 4; CA-H066-2 y 3 como guardas; CA-H066-5 por los tests existentes y el hash del día 1.
+
+**Fallo inicial** (`0ad3f968`, `RoadPlanTopologyTests`, 3 de 27 con error):
+- CA-H066-1: `Stroke_CrossingItself_PassesTwiceThroughANodeThere(isClosed: False)` en `Assert.Equal()`: «Collections differ», esperado `[(0,0), (20000,10000), (20000,10000), (0,20000)]`, real `[(0,0), (0,20000)]` (2 paradas en vez de 4); `(isClosed: True)` igual, real `[(0,0), (0,0)]`.
+- CA-H066-4: `Stroke_CrossingItselfAndAnother_KeepsEveryPass` en `Assert.Equal()`: real `[(0,0), (10000,5000), (10000,15000), (0,20000)]`, la α con 4 paradas sin las dos de X.
+- CA-H066-2 y CA-H066-3 (U, quiebro, cuadrado y la guarda N4 `[S, N, E]`) pasan ya antes del cambio, como prevé la ficha: quedan de guarda de la deduplicación.
+
+**Implementación**: `5f9abfa4`. `SelfCrossings` cruza cada cuerda con las no contiguas (`j ≥ i + 2`) y da la parada en las dos; `WithoutRepeats` sustituye al `DistinctBy` global: `ExistingNode` y `OnSection` siguen una sola vez por identidad; un `NewNode` solo se quita si la parada anterior tiene su identidad y no hay eje entre ellas (misma cuerda, o la siguiente con el punto en su vértice común).
+
+**Ajuste de dos tests de generador** (`700a1fdf`, antes de la implementación; `9dfaee8d`, visto en la batería rápida tras ella): `RoadPlanPiecesTests.StrokesWithNeighboursInLineOrTurningBack_NeverThrowAndBuildAsPlanned` (038) y `StraightStrokeTests.GridStrokes_RoundWithoutThrowingWithinTheRadius_AndBuildAsPlanned` (039) generan trazos al azar y suponían «un tramo de dos nodos»; el que se cruza a sí mismo (p. ej. `(100;110)→(110;110)→(80;80)→(110;120)`) ahora tiene nodo y anillo, no se construye como un tramo y se descarta del ensayo. No se toca ninguna aserción.
+
+**Verde final** (en `9dfaee8d`): `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation **2025 correctas, 0 con error**; Simulation 8883 correctas y 1 con error (el generador de la 039, arreglado en `9dfaee8d` y repasado: `StraightStrokeTests` 18 correctas). `Roads` completo 753 correctas; lentas de `Roads|Geometry` 27 correctas y de `Presentation.Tests` `Tools` 4 correctas. `comprobar-premisas.ps1 -Rama` sin hallazgos. Hash: SimCli `--seed 1 --days 1` → `day=1 time=12:00 step=360 total=b8dd4e089ab7259d`, igual que `main` (24:00 en el informe de la sesión).
+
+## Revisión de código
+Autorrevisión tras el filtro sin modelo (premisas sin hallazgos; batería rápida arriba). La independiente previa a integrar la reparte la principal.
+- **Archivos de producción: 1** (`RoadPlanTopology.cs`), el de la ficha.
+- **Desvío del texto de la ficha** `[PREGUNTA: aplicada la recomendada]`: el cruce propio cuenta solo si el punto es **interior a las dos cuerdas** (`IsWithinBoth`). Con «cuerdas no contiguas» a secas, los trazos que vuelven sobre su línea de la 038 (r434 n1 y n2: `C→A→B→A→D`, `C→A→B→E→F`) tocaban su propio vértice y daban nodo, y rompían cuatro tests de 038 (CA-H066-5). Consecuencia: un trazo que se cruce **justo por uno de sus vértices** no hace nodo (caso de un clic exacto, improbable sin imán al propio plano, 043). La guarda de «vértice común» de `IsTheSamePass` sigue haciendo falta para los cruces entre trazos (CA-H066-2). La exclusión de la primera y última cuerda de un trazo cerrado queda cubierta por la misma regla (comparten `axis[0]`).
+- **Determinismo**: el `HashSet` de `WithoutRepeats` solo se consulta (`Add`), el orden lo da el `OrderBy` previo. `SameFromEitherSide` redondea igual el punto visto desde las dos cuerdas.
+- **Coste**: `SelfCrossings` es O(n²) en cuerdas del eje muestreado, como `PlanCrossings` con los otros trazos.
+- **Deuda** (`comprobar-deuda.ps1 -Archivos`): EXACTA **TD-468** («no se buscan solapes ni cruces entre tramos del mismo plano»): la parte de **cruces** queda cerrada por esta historia; la de **solapes** (pasar cerca de sí mismo sin cortarse) es la 065. EXACTA **TD-467** (reutilización por trozo entero) no se toca. Las CARPETA no se ven afectadas.
