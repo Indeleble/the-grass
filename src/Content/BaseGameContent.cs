@@ -6,6 +6,7 @@ using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
 using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Content;
 
@@ -88,7 +89,8 @@ public static class BaseGameContent
     public static ToolRegionData ToolRegion(LoadedContent loaded)
     {
         ArgumentNullException.ThrowIfNull(loaded);
-        return new ToolRegionData(0, 0);
+        var terraforming = Only<TerraformingParameters>(loaded.Content, TerraformingBinding.Name);
+        return new ToolRegionData(terraforming.ToolRegionMarginChunks, terraforming.ColumnFillsDepthMax);
     }
 
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>

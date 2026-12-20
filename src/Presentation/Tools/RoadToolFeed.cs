@@ -8,56 +8,139 @@ namespace TheGrass.Presentation.Tools;
 /// The roads tool between the valley and the publication (story 018b-1b): every publication the valley takes reaches
 /// the replica of the tool first, the region of the open tool is added to the interest of the valley, and the plan, its
 /// answer and what the panel shows are worked out once per frame. No engine types: the session of the valley only
-/// hands its results to the nodes.
+/// hands its results to the nodes. It belongs to the view thread.
 /// </summary>
 public sealed class RoadToolFeed : ISimulationView
 {
     private readonly ISimulationView _view;
+    private readonly CaptureBuilder _capture;
+    private readonly RoadPlanController _controller;
+
+    // The interest last given to the simulation; null until the valley states its own, which is never replaced.
+    private ViewInterest? _declared;
     private bool _open;
+    private bool _shownOpen;
+    private int _shownVersion = -1;
+    private PreviewResult? _shownResult;
 
     public RoadToolFeed(ISimulationView view, CaptureBuilder capture, RoadPlanController controller)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(controller);
-        _view = view;
+        (_view, _capture, _controller) = (view, capture, controller);
     }
 
     public GameStatePublication GameState => _view.GameState;
 
     /// <summary>The answer to the plan as it is now, for the drawing; null while it calculates.</summary>
-    public PreviewResult? Result => _open ? null : null;
+    public PreviewResult? Result => _controller.View;
 
     /// <summary>The last answer the panel shows; while calculating, the previous one stays.</summary>
-    public PlanSummary? Summary => _open ? null : null;
+    public PlanSummary? Summary { get; private set; }
 
-    public bool IsCalculating => _open && false;
+    public bool IsCalculating => HasPlan && Result is null;
 
     /// <summary>Whether the open tool has a plan; false with the tool closed, as are undo and redo.</summary>
-    public bool HasPlan => _open && false;
+    public bool HasPlan => _open && Plan.HasContent;
 
-    public bool CanUndo => _open && false;
+    public bool CanUndo => _open && Plan.CanUndo;
 
-    public bool CanRedo => _open && false;
+    public bool CanRedo => _open && Plan.CanRedo;
 
-    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) => _view.TryTakeNext(out publication);
+    private ToolPlan Plan => _controller.Plan;
+
+    /// <summary>The replica of the tool takes every publication, also with the tool closed: the relief comes once, in
+    /// the full snapshot, and a replica that missed it could never mount a capture (CA-H018b1-5).</summary>
+    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
+    {
+        if (!_view.TryTakeNext(out publication))
+        {
+            return false;
+        }
+
+        _capture.Apply(publication);
+        _controller.PublicationApplied();
+        return true;
+    }
 
     public void Release(StepPublication publication) => _view.Release(publication);
 
-    public void SetInterest(ViewInterest interest) => _view.SetInterest(interest);
+    /// <summary>The interest of the valley, to which the region of the open tool is added.</summary>
+    public void SetInterest(ViewInterest interest)
+    {
+        ArgumentNullException.ThrowIfNull(interest);
+        Declare(interest);
+    }
 
     /// <summary>Called every frame, after the valley took the publications.</summary>
     /// <returns>True if what the drawing and the panel show changed since the last frame.</returns>
     public bool Frame(bool toolOpen)
     {
-        _open = toolOpen && false;
-        return _open;
+        _open = toolOpen;
+        if (toolOpen)
+        {
+            _controller.Frame();
+        }
+
+        if (_declared is { } declared)
+        {
+            Declare(declared);
+        }
+
+        return TakeWhatIsShown();
     }
 
-    public void Undo() => _open = _open && false;
+    public void Undo()
+    {
+        if (_open)
+        {
+            Plan.Undo();
+        }
+    }
 
-    public void Redo() => _open = _open && false;
+    public void Redo()
+    {
+        if (_open)
+        {
+            Plan.Redo();
+        }
+    }
 
     /// <summary>The player accepted the dialog of the panel: the plan is emptied.</summary>
-    public void Discard() => _open = _open && false;
+    public void Discard()
+    {
+        if (_open)
+        {
+            Plan.TryDiscard(confirmed: true);
+        }
+    }
+
+    // The builder gives back the same interest while the region does not change, so nothing is sent or reserved then.
+    private void Declare(ViewInterest current)
+    {
+        var wanted = _open ? _controller.Declare(current) : _capture.Close(current);
+        if (!ReferenceEquals(wanted, _declared))
+        {
+            _declared = wanted;
+            _view.SetInterest(wanted);
+        }
+    }
+
+    private bool TakeWhatIsShown()
+    {
+        var result = Result;
+        if (_shownOpen == _open && _shownVersion == Plan.Version && ReferenceEquals(_shownResult, result))
+        {
+            return false;
+        }
+
+        (_shownOpen, _shownVersion, _shownResult) = (_open, Plan.Version, result);
+        if (result is not null)
+        {
+            Summary = PlanSummary.Of(result);
+        }
+
+        return true;
+    }
 }
