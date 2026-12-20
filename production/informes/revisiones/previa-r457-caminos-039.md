@@ -58,5 +58,26 @@
 - `[PREGUNTA]` **Quiebro sobre un nodo existente:** un vértice interior que cae justo en un nodo de la red (por ejemplo, en una orden de un mod) se redondea y sale del nodo, o se rechaza con `min_radius` si no cabe; en `main` era una unión. La herramienta no tiene imán, así que hoy solo pasa en las órdenes. Coincide con la decisión de CA-8 (quiebro a distancia 0 de una unión), pero conviene confirmarlo.
 - Fuera de alcance, ya existía antes de la rama: el evaluador no mira los quiebros entre una recta y un arco, ni entre dos arcos, que no son tangentes. Solo pueden llegar en las órdenes de mods.
 
+## Repaso (r461-repaso-r457, 2026-12-20)
+Solo los arreglos: `e685e108`, `f0db76a8` (tests), `dcff9f9e` (S1), `b0bdcbf7` (m3) y `2b8d2f79` (ficha). No he compilado ni pasado tests: vale el verde de la ficha (Simulation 8843, Presentation 1884). Fallo inicial anotado con su aserción.
+- **S1, cerrado.** `IsGentle` (`StraightStroke.cs:101-122`): flecha `R(1 − cos θ/2) < t` ⇔ `cos θ > k/R²`, con `k = 2(R − t)² − R²`. Comparado al cuadrado en `UInt256` y sin desbordar (coordenadas `int`, `R` de `data/`); `k ≤ 0` da Gentle si el giro es menor de 90°. La fórmula es correcta. El esquema exige `t ≥ 1 mm` (`junctions.schema.json:21`), así que todo Kink tiene una flecha real ≥ 1 mm y su arco ya no sale con flecha 0. La entrada `(0;0)→(20000;0)→(39993;524)` está probada, y el barrido de 1,0° a 3,0° pasa por la frontera de 3 m (2,96°): 2,9° es Gentle y 3,0° se redondea. No hay un test que fije la frontera al milímetro (`<` frente a `≤`), pero no hace falta: en la igualdad la flecha es justo t, y cualquiera de las dos respuestas está dentro de la tolerancia. El evaluador usa el mismo `Classify` (`RoadPlanLimits.cs:80`), así que la herramienta y el evaluador no pueden discrepar sobre un vértice.
+- **`RoundWhatTheArcsBend`, correcto.** Solo rellena vértices que estaban sin arco, así que el bucle termina. Cada arco nuevo se calcula contra el fin y el principio de los arcos vecinos, de modo que no puede pisarlos y no hace falta repetir `DropOverlapping`. Si no cabe, el clic se queda y el evaluador lo rechaza. No deja huecos.
+- **m2, m3 y el descarte de m1: cerrados.** El test de CA-8 exige `overlap`; `Classify(StraightCorner, …)` tiene 3 parámetros; el motivo de descartar m1 está escrito y se apoya en la decisión del usuario sobre CA-H039-8. **Quiebro sobre un nodo:** el test lo rechaza con arco y sin arco. No fija el motivo, pero para una decisión de regresión basta.
+- **M1, en parte.** La propiedad `Random(457)` sí genera la franja: la mitad de los giros caen en ±5° al centésimo, con radios de 3 a 15 m (la frontera Gentle va de 1,3° a 3°). Además falló antes del arreglo (R 15000). Pero queda m4.
+
+**m4 (menor) — La aserción de la propiedad no es «si y solo si» por vértice.** `RoadPlanLimitsTests.cs:220-226`:
+- Compara dos booleanos de todo el trazo (`unrounded > 0 == blocking > 0`). Un rechazo de más en un vértice queda tapado si otro vértice del mismo trazo rechaza con razón.
+- `unrounded` clasifica cada vértice contra sus clics vecinos, y el evaluador lo hace contra los extremos de los arcos (lo que corrige `RoundWhatTheArcsBend`).
+- Arreglo: comparar cuentas (`unrounded == blocking`: cada vértice sin arco da un único motivo) y clasificar contra los vecinos construidos, es decir, contra los puntos del trazo redondeado.
+
+**m5 (menor) — Gentle mira solo el ángulo y no el sitio, así que los desvíos se acumulan.** `StraightStroke.cs:101`:
+- Un vértice es Gentle aunque sus tramos sean más cortos que el alcance `R·tan(θ/2)` de su arco, y entonces ya no está a menos de t de una curva de radio R.
+- Herramienta: un punto Gentle a `d` menos del alcance del fin de un arco vecino. Por ejemplo, un quiebro de 90° con 3,05 m de tramo deja `d` = 50 mm y un 2,9° detrás. Se construye un giro de 2,9° concentrado en 50 mm. Calculo a mano (sin sondear) que el desvío frente a la curva de radio R es del orden de `R·θ²`, unos pocos milímetros, por encima de t.
+- Orden de un mod: una cadena de tramos de 100 mm que giran 2,9° cada uno da una curva de unos 2 m de radio con R = 3 m. Cada vértice sale Gentle (está a 2,5 mm de la cuerda, así que no es Aligned) y el trazo se construye. Antes del arreglo salía `min_radius`.
+- Con Aligned ya pasaba lo mismo con tramos más cortos (unos 63 mm para ese radio), y eso existía antes de la rama. Gentle lo extiende.
+- Opciones: (a) que Gentle exija tramos ≥ el alcance, con enteros, como hace `Fillet`; si no cabe, es Kink y se rechaza como en CA-8. (b) Descartarlo con el motivo escrito («≤ unos mm; los mods ya pueden por Aligned») y anotar una deuda EXACTA en `StraightStroke.cs`.
+
+Observación (no es hallazgo): la ficha dice que la regla es «coherente con la 038, `Turns` tampoco ve un quiebro». No es exacto. Con tramos de 20 m, `RoadPlanPieces.Turns` (`RoadPlanPieces.cs:293-310`) sí ve un vértice Gentle como codo (`off` ≈ 262 mm), y le pone su pieza de codo. Ese comportamiento es el correcto, porque rellena la esquina de la polilínea; lo que conviene corregir es la frase de la ficha.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Hallazgos abiertos: 2
