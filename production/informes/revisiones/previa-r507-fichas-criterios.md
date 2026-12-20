@@ -63,5 +63,11 @@
   - Arreglo: aplicar ya el partido que prevé la ficha. La 065a (simulación y su razón) lleva `RoadPlanPieces.cs`, `RoadPlanEvaluator.cs`, `RoadPlanReasons.cs` y `PlanMarkModel.cs` (`ReasonKeys`), más los `.po`. La 065b (presentación) lleva `PlanPieceMesh.cs` y `PlanDrawing.cs`.
   - Hay que recolocar el orden con la 063. Las dos tocan `PlanMarkModel.cs` y `PlanDrawing.cs`, así que siguen en serie.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso de M3 (r510, 2026-12-20, solo `813485c4`, sin compilar)
+- **M3 cerrado.** `ReasonKeys` está en `PlanMarkModel.cs:41-59` y se usa en `:227` con `UnknownReasonKey` (`:32`). `RoadToolInputReasonTextsTests.cs:52-54` recoge las constantes de `RoadPlanReasons` por reflexión. **065a**: 4 archivos de producción (`RoadPlanPieces`, `RoadPlanEvaluator`, `RoadPlanReasons`, `PlanMarkModel`). `PlanMarkSamples.cs` usa dos razones fijas y no necesita la nueva. **065b**: 2 archivos (`PlanPieceMesh`, `PlanDrawing`).
+- **Sin ciclos.** El orden es 066 → 067 → 065a → {065b, 061} y 065b → 063. La 067 ya no depende de la 065 en la tabla. Las fichas 061, 063, 065a y 065b y la tabla de la épica dicen lo mismo, y `comprobar-epicas.ps1` da «sin desfases». La 063 toca `PlanMarkModel.cs` y `PlanDrawing.cs` (está en su «Archivos»), así que va bien en serie después de las dos. La 061 y la 065b no comparten archivos.
+- **Criterios.** Los seis de la 065 quedan una sola vez: 1, 3, 4 y 5 en la 065a; 2 y 6 en la 065b. CA-H065a-3 es nuevo y tiene su aserción que falla. Ninguno se pierde ni se repite.
+- **Fuera de la rama (no es hallazgo):** la 066 (`:4`, `:21`, `:29`, `:33`) y la 067 (`:4`, `:15`, `:21`, `:39`, `:43`) siguen citando «la 065» y «CA-H065-4». Están reclamadas por r505, y el informe de r507 ya lo deja para la principal. La mención de la 064 (`:73`) es histórica.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
