@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -60,8 +61,45 @@ public sealed record RoadPieces(
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(toleranceMm);
         ArgumentNullException.ThrowIfNull(parts);
 
-        return 0;
+        // Only looked up, never walked.
+        var listed = new HashSet<(RoadPieceKind, long, int)>();
+        var canonical = new List<(RoadPieceKind Kind, long[] Positions)>();
+        foreach (var part in parts)
+        {
+            foreach (var piece in part.Pieces.Where(piece => listed.Add((piece.Kind, piece.Id, piece.Index))))
+            {
+                var positions = piece.Contour.SelectMany(index => new[] { part.Vertices[index].X, part.Vertices[index].Z });
+                canonical.Add((piece.Kind, [.. positions.Select(coordinate => Quantised(coordinate, toleranceMm))]));
+            }
+        }
+
+        canonical.Sort(static (first, second) => first.Kind != second.Kind
+            ? first.Kind.CompareTo(second.Kind)
+            : first.Positions.AsSpan().SequenceCompareTo(second.Positions));
+
+        return Hash(canonical);
     }
+
+    private static ulong Hash(List<(RoadPieceKind Kind, long[] Positions)> canonical)
+    {
+        var writer = new CanonicalWriter();
+        writer.WriteCount(canonical.Count);
+        foreach (var (kind, positions) in canonical)
+        {
+            writer.Write((byte)kind);
+            writer.WriteCount(positions.Length);
+            foreach (var coordinate in positions)
+            {
+                writer.Write(coordinate);
+            }
+        }
+
+        return writer.ComputeHash();
+    }
+
+    // To the nearest multiple of the tolerance, half way up.
+    private static long Quantised(int coordinate, int toleranceMm) =>
+        (long)Math.Floor((coordinate + (toleranceMm / 2.0)) / toleranceMm);
 }
 
 /// <summary>
