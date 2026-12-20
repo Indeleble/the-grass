@@ -231,6 +231,174 @@ public class PlanMarkModelTests
         Assert.Empty(model.Marks[1].Texts);
     }
 
+    // CA-H040-1: each piece of the simulation takes the class of its part, in the order the simulation gives them.
+    [Fact]
+    public void ThePiecesOfAPart_TakeItsClass()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)], [(80, 130), (120, 130)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.Buildable);
+        evaluation.AddPart(PlanPartClass.Adjusted);
+
+        model.Show(Success(plan, evaluation));
+
+        var expected = SimulationPieces(plan).Pieces
+            .Select(piece => piece.Section == 0 ? PlanMarkClass.Buildable : PlanMarkClass.Adjusted);
+        Assert.Equal(expected, model.Pieces.Pieces.Select(piece => piece.Class));
+    }
+
+    // CA-H040-1: a junction takes the gravest class of the parts that reach it.
+    [Theory]
+    [InlineData(PlanPartClass.Buildable, PlanPartClass.NotBuildable, PlanMarkClass.NotBuildable)]
+    [InlineData(PlanPartClass.Adjusted, PlanPartClass.Buildable, PlanMarkClass.Adjusted)]
+    public void AJunction_TakesTheGravestClassOfItsParts(PlanPartClass first, PlanPartClass second, PlanMarkClass expected)
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)], [(100, 80), (100, 120)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(first);
+        evaluation.AddPart(second);
+
+        model.Show(Success(plan, evaluation));
+
+        var simulation = SimulationPieces(plan).Pieces;
+        Assert.Equal(simulation.Length, model.Pieces.Pieces.Length);
+        var junctions = simulation
+            .Select((piece, index) => (piece.Kind, model.Pieces.Pieces[index].Class))
+            .Where(piece => piece.Kind == RoadPieceKind.Junction)
+            .ToList();
+        Assert.Single(junctions);
+        Assert.Equal(expected, junctions[0].Class);
+    }
+
+    // CA-H040-3: the vertices and the border are those of the simulation, in millimetres of the map.
+    [Fact]
+    public void ThePieces_KeepTheVerticesAndTheBorderOfTheSimulation()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)], [(100, 80), (100, 120)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+
+        model.Show(null);
+
+        var simulation = SimulationPieces(plan);
+        Assert.Equal(simulation.Vertices.Select(vertex => new PlanPointMm(vertex.X, vertex.Z)), model.Pieces.Vertices);
+        Assert.Equal(simulation.Border.Select(edge => new PlanEdge(edge.From, edge.To)), model.Pieces.Border);
+        Assert.Equal(simulation.Pieces.Select(piece => piece.Contour), model.Pieces.Pieces.Select(piece => piece.Contour));
+        Assert.All(model.Pieces.Pieces, piece => Assert.Equal(PlanMarkClass.Unknown, piece.Class));
+    }
+
+    [Fact]
+    public void WithoutRules_ThereAreNoPieces()
+    {
+        var plan = PlanOfStrokes(1);
+        var model = new PlanMarkModel(plan);
+
+        model.Show(null);
+
+        Assert.Empty(model.Pieces.Pieces);
+    }
+
+    // CA-H040-4: rebuilt only when the plan or the result changes.
+    [Fact]
+    public void ReadingThePiecesAgain_GivesTheSameSet_UntilThePlanChanges()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+        model.Show(null);
+        var first = model.Pieces;
+
+        Assert.Same(first, model.Pieces);
+
+        plan.PlacePoint(80, 130);
+        plan.PlacePoint(120, 130);
+
+        Assert.NotSame(first, model.Pieces);
+    }
+
+    // Review M1: the cut runs on the main thread, as the preview runs its evaluator: a failure is a state of the
+    // drawing, never an exception every frame. It is cut once per version, and the marks are still drawn.
+    [Fact]
+    public void AFailingCut_GivesNoPiecesAndItsFailure_OncePerVersion_AndTheMarksStay()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)]);
+        var rules = new FailingPieceRules();
+        var model = new PlanMarkModel(plan, rules);
+        model.Show(null);
+
+        var thrown = Record.Exception(() => model.Pieces);
+        Assert.Null(thrown);
+        var calls = rules.Calls;
+
+        Assert.Empty(model.Pieces.Pieces);
+        Assert.NotNull(model.PiecesFailure);
+        Assert.Single(model.Marks);
+
+        // Showing again marks the model stale, so the read reaches the cutter: the same version is not cut again.
+        model.Show(null);
+        _ = model.Pieces;
+        Assert.Equal(calls, rules.Calls);
+
+        // A new version of the plan is cut again: the failure is not kept for ever.
+        plan.PlacePoint(80, 130);
+        plan.PlacePoint(120, 130);
+        model.Show(null);
+        _ = model.Pieces;
+        Assert.True(rules.Calls > calls);
+    }
+
+    [Fact]
+    public void AGoodCut_HasNoFailure()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+        model.Show(null);
+
+        Assert.NotEmpty(model.Pieces.Pieces);
+        Assert.Null(model.PiecesFailure);
+    }
+
+    // Review m1 (regression of the decision of the card): a branch with no part does not lower the junction, so the
+    // roads built of story 046 (section -1) will not make every junction unknown.
+    [Fact]
+    public void ABranchWithNoPart_DoesNotLowerTheJunction()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)], [(100, 80), (100, 120)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.Adjusted);
+
+        model.Show(Success(plan, evaluation));
+
+        var junction = SimulationPieces(plan).Pieces
+            .Select((piece, index) => (piece.Kind, model.Pieces.Pieces[index].Class))
+            .Single(piece => piece.Kind == RoadPieceKind.Junction);
+        Assert.Equal(PlanMarkClass.Adjusted, junction.Class);
+    }
+
+    private static RoadPieces SimulationPieces(ToolPlan plan)
+    {
+        var assembled = new RoadPlanAssembler(new PieceRules().Types[0].MinWidthMm, 0, TestStrokeLimits.Dirt)
+            .Assemble(PlanConfirmation.StrokesSeen(plan));
+        return RoadPlanPieces.Of(assembled.Plan, new NoNetwork(), new PieceRules());
+    }
+
+    private static ToolPlan PlanOfMetres(params (double X, double Z)[][] strokes)
+    {
+        var plan = new ToolPlan(NodeSpacingMm);
+        foreach (var stroke in strokes)
+        {
+            foreach (var (x, z) in stroke)
+            {
+                plan.PlacePoint(x, z);
+            }
+
+            plan.FinishStroke();
+        }
+
+        return plan;
+    }
+
     private static ToolPlan PlanOfStrokes(int strokes)
     {
         var plan = new ToolPlan(NodeSpacingMm);

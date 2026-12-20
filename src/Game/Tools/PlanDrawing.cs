@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using Godot;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
@@ -8,14 +9,15 @@ using TheGrass.Presentation.View;
 namespace TheGrass.Game.Tools;
 
 /// <summary>
-/// The plan of a road on the ground (stories 018a-1 and 018a-2): a greybox strip of the width of the road along each
-/// stroke, resting on the relief. Each part has the pattern and the colour of its class and a text over it with its
-/// class and its reasons, so validity is never only a colour. It is rebuilt only when the plan or what it shows
-/// changes, never every frame.
+/// The plan of a road on the ground (stories 018a-1, 018a-2 and 040): the pieces the simulation partitions the plan
+/// into, as triangles that do not overlap, so the transparency is constant, with one border per edge outside, resting
+/// on the relief. Each piece has the pattern and the colour of the class of its part, and each part a text over it
+/// with its class and its reasons, so validity is never only a colour. It is rebuilt only when the plan or what it
+/// shows changes, never every frame.
 /// </summary>
 public partial class PlanDrawing : MeshInstance3D
 {
-    // Technical values of the greybox: the strip floats a little over the ground so it does not flicker against it,
+    // Technical values of the greybox: the plan floats a little over the ground so it does not flicker against it,
     // it is a flat colour with no light, and its pattern repeats every PatternTileM metres.
     private const float LiftOverGroundM = 0.08f;
     private const float PatternTileM = 1f;
@@ -23,28 +25,30 @@ public partial class PlanDrawing : MeshInstance3D
     private const int PatternLinePx = 2;
     private const int PatternBlockPx = 4;
     private const float PatternShade = 0.55f;
+    private const float BorderShade = 0.45f;
     private const float LabelLiftM = 3f;
     private const float LabelPixelSizeM = 0.02f;
     private const int LabelFontSizePx = 48;
     private const int LabelOutlinePx = 12;
+    private const float MillimetresPerMetre = 1000f;
 
     // The colours differ in hue and in lightness, and each class has its own pattern as well (rule 3 of the tools):
-    // dots for unknown, plain for buildable, stripes along the road for adjusted and crossed diagonals for not buildable.
+    // dots for unknown, plain for buildable, stripes for adjusted and crossed diagonals for not buildable.
     private static readonly Color UnknownColour = new(0.8f, 0.8f, 0.8f, 0.85f);
     private static readonly Color BuildableColour = new(0.35f, 0.65f, 0.95f, 0.85f);
     private static readonly Color AdjustedColour = new(0.98f, 0.75f, 0.2f, 0.85f);
     private static readonly Color NotBuildableColour = new(0.9f, 0.25f, 0.3f, 0.85f);
 
     private readonly ImmediateMesh _mesh = new();
-    private readonly List<Vector2> _samples = [];
     private readonly List<string> _lines = [];
     private readonly List<Label3D> _labels = [];
     private readonly StandardMaterial3D[] _materials = new StandardMaterial3D[4];
+    private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
     private ITextCatalogue _catalogue = null!;
     private TerrainHeightSampler _ground = null!;
-    private float _widthM;
-    private float _stepM;
+    private int _maxEdgeMm;
     private int _labelsUsed;
+    private Vector2 _originM;
 
     public override void _Ready()
     {
@@ -55,25 +59,44 @@ public partial class PlanDrawing : MeshInstance3D
         _materials[3] = MaterialOf(
             NotBuildableColour,
             PatternOf((x, y) => (x + y) % PatternSizePx < PatternLinePx || (x - y + PatternSizePx) % PatternSizePx < PatternLinePx));
+        for (var index = 0; index < _borders.Length; index++)
+        {
+            _borders[index] = MaterialOf(BorderOf(ColourOf((PlanMarkClass)index)), null);
+        }
+
         CastShadow = ShadowCastingSetting.Off;
     }
 
-    /// <param name="ground">The relief the strip rests on.</param>
-    /// <param name="widthM">The width of the road.</param>
-    /// <param name="stepM">How far apart the strip is sampled along a stroke, so it follows the slope.</param>
+    /// <param name="ground">The relief the plan rests on.</param>
+    /// <param name="stepM">The longest edge of a triangle, so the plan follows the slope.</param>
     /// <param name="catalogue">Gives the text of each key of a mark.</param>
-    public void Attach(TerrainHeightSampler ground, float widthM, float stepM, ITextCatalogue catalogue)
+    public void Attach(TerrainHeightSampler ground, float stepM, ITextCatalogue catalogue)
     {
         _catalogue = catalogue;
         _ground = ground;
-        _widthM = widthM;
-        _stepM = stepM;
+        _maxEdgeMm = Math.Max(1, (int)Math.Round(stepM * MillimetresPerMetre));
     }
 
-    /// <summary>Draws again each mark of the model: its strip, with its pattern and colour, and its text.</summary>
-    public void Redraw(IReadOnlyList<PlanMark> marks)
+    /// <summary>
+    /// Draws again the pieces of the model, each class with its pattern and colour and its one border, and the text
+    /// of each mark.
+    /// </summary>
+    public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces)
     {
+        var mesh = PlanPieceMesh.Of(pieces, _maxEdgeMm);
+
+        // The metres of the mesh are relative to its origin, so the node stands there and float keeps its precision.
+        // The origin is a point of the map, so it is the global position: the height and the pattern are read at
+        // world points wherever the parents of the node stand (review m4); the parents are never turned.
+        _originM = new Vector2(mesh.Origin.X / MillimetresPerMetre, mesh.Origin.Z / MillimetresPerMetre);
+        GlobalPosition = new Vector3(_originM.X, 0, _originM.Y);
         _mesh.ClearSurfaces();
+        foreach (var part in mesh.Parts)
+        {
+            DrawSurface(mesh, part.Triangles, Mesh.PrimitiveType.Triangles, _materials[MaterialIndexOf(part.Class)]);
+            DrawSurface(mesh, part.BorderLines, Mesh.PrimitiveType.Lines, _borders[MaterialIndexOf(part.Class)]);
+        }
+
         foreach (var label in _labels)
         {
             label.Visible = false;
@@ -82,26 +105,33 @@ public partial class PlanDrawing : MeshInstance3D
         _labelsUsed = 0;
         foreach (var mark in marks)
         {
-            Sample(mark.Metres);
-            DrawStrip(MaterialIndexOf(mark.Class));
             ShowLabel(mark);
         }
     }
 
-    private void DrawStrip(int material)
+    private void DrawSurface(PlanMesh mesh, ImmutableArray<int> indices, Mesh.PrimitiveType primitive, Material material)
     {
-        _mesh.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip);
-        var alongM = 0f;
-        for (var index = 0; index < _samples.Count; index++)
+        if (indices.IsEmpty)
         {
-            alongM += index == 0 ? 0 : _samples[index].DistanceTo(_samples[index - 1]);
-            var side = SideOf(index) * (_widthM / 2);
-            AddVertex(_samples[index] - side, new Vector2(alongM / PatternTileM, 0));
-            AddVertex(_samples[index] + side, new Vector2(alongM / PatternTileM, _widthM / PatternTileM));
+            return;
+        }
+
+        _mesh.SurfaceBegin(primitive);
+        foreach (var index in indices)
+        {
+            AddVertex(mesh.Metres[index]);
         }
 
         _mesh.SurfaceEnd();
-        _mesh.SurfaceSetMaterial(_mesh.GetSurfaceCount() - 1, _materials[material]);
+        _mesh.SurfaceSetMaterial(_mesh.GetSurfaceCount() - 1, material);
+    }
+
+    // The pattern is laid in metres of the map, so neighbouring pieces continue it without a seam.
+    private void AddVertex(System.Numerics.Vector2 metres)
+    {
+        var (x, z) = (_originM.X + metres.X, _originM.Y + metres.Y);
+        _mesh.SurfaceSetUV(new Vector2(x / PatternTileM, z / PatternTileM));
+        _mesh.SurfaceAddVertex(new Vector3(metres.X, _ground.HeightAt(new WorldPoint(x, z)) + LiftOverGroundM, metres.Y));
     }
 
     private void ShowLabel(PlanMark mark)
@@ -117,10 +147,10 @@ public partial class PlanDrawing : MeshInstance3D
         }
 
         var label = _labels[_labelsUsed++];
-        var middle = _samples[_samples.Count / 2];
+        var middle = MiddleOf(mark.Metres);
         label.Text = TextOf(mark);
         label.Modulate = ColourOf(mark.Class);
-        label.Position = new Vector3(middle.X, _ground.HeightAt(new WorldPoint(middle.X, middle.Y)) + LabelLiftM, middle.Y);
+        label.GlobalPosition = new Vector3(middle.X, _ground.HeightAt(new WorldPoint(middle.X, middle.Y)) + LabelLiftM, middle.Y);
         label.Visible = true;
     }
 
@@ -150,34 +180,11 @@ public partial class PlanDrawing : MeshInstance3D
         return label;
     }
 
-    // The points of the stroke with more in between, in metres.
-    private void Sample(IReadOnlyList<System.Numerics.Vector2> points)
+    // The middle point of a stroke, or the middle of its middle line.
+    private static Vector2 MiddleOf(IReadOnlyList<System.Numerics.Vector2> points)
     {
-        _samples.Clear();
-        _samples.Add(ToGodot(points[0]));
-        for (var index = 1; index < points.Count; index++)
-        {
-            var (from, to) = (ToGodot(points[index - 1]), ToGodot(points[index]));
-            var parts = Math.Max(1, (int)Math.Ceiling(from.DistanceTo(to) / _stepM));
-            for (var part = 1; part <= parts; part++)
-            {
-                _samples.Add(from.Lerp(to, (float)part / parts));
-            }
-        }
-    }
-
-    // The unit vector across the stroke at a sample, from the direction between its neighbours.
-    private Vector2 SideOf(int index)
-    {
-        var along = _samples[Math.Min(index + 1, _samples.Count - 1)] - _samples[Math.Max(index - 1, 0)];
-        var direction = along.Normalized();
-        return new Vector2(-direction.Y, direction.X);
-    }
-
-    private void AddVertex(Vector2 point, Vector2 uv)
-    {
-        _mesh.SurfaceSetUV(uv);
-        _mesh.SurfaceAddVertex(new Vector3(point.X, _ground.HeightAt(new WorldPoint(point.X, point.Y)) + LiftOverGroundM, point.Y));
+        var (before, after) = (ToGodot(points[(points.Count - 1) / 2]), ToGodot(points[points.Count / 2]));
+        return before.Lerp(after, 0.5f);
     }
 
     private static int MaterialIndexOf(PlanMarkClass markClass) => (int)markClass;
@@ -189,6 +196,9 @@ public partial class PlanDrawing : MeshInstance3D
         PlanMarkClass.NotBuildable => NotBuildableColour,
         _ => UnknownColour,
     };
+
+    private static Color BorderOf(Color colour) =>
+        new(colour.R * BorderShade, colour.G * BorderShade, colour.B * BorderShade);
 
     private static StandardMaterial3D MaterialOf(Color colour, Texture2D? pattern) => new()
     {
