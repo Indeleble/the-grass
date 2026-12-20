@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: S-M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-20 (repaso r427: C10)
 
 ## Contexto
 **Origen**: primera parte de la [047](historia-047-modo-curva-tangente-y-de-tres-puntos.md) (recuento real: 6 archivos; revisión previa `previa-r413-historias-caminos.md`, hallazgos 1 y 2). Es la base común del modo curva (051) y del imán (043): hoy `PlanStroke` y `PlanContent` solo guardan `Mm2` (`src/Presentation/Tools/PlanStroke.cs:8-19`), `ToolPlan.PlacePoint(double, double)` (`ToolPlan.cs:52`) no recibe ni arco ni ancla, `PlanHistory` deshace un `PointPlaced` (`PlanHistory.cs:16-18,35-38`) y `RoadPlanAssembler` manda rectas sin ancla (`RoadPlanAssembler.cs:30,36-38`).
@@ -20,7 +20,7 @@
 - [ ] CA-H050-3 (CA-H047-6): deshacer quita el arco entero en un paso y rehacer lo devuelve; `UndoLastPoint` también quita el arco entero (un paso por clic, regla 6).
 - [ ] CA-H050-4: `PlanConfirmation.StrokesSeen` arma el trazo en curso con sus arcos y sus anclas: la consulta y la confirmación ven lo mismo que el plano.
 - [ ] CA-H050-5 (CA-H047-5): `RoadPlanAssembler` manda cada primitiva guardada en el `Stroke` (recta o arco con su flecha), el ancla de cada punto en su `StrokePoint` y `RoadPlanMode.Curve` en los trazos con algún arco (`Straight` en los demás); la consulta y la confirmación llevan exactamente esos trazos. Con un plano armado en el test con un arco de radio 10 m y otro de 5,5 m que acaban en un tramo, la evaluación da la unión limpia de CU-03.
-- [ ] CA-H050-6 (regla 11 «Clic sobre lo propio»: «un clic enganchado al extremo de un trazo lo prolonga (vuelve a Dibujando)»): `ToolPlan.Reopen(trazo, extremo)` vuelve a abrir un trazo terminado por su extremo final o inicial (invertido) como trazo en curso, con sus primitivas y anclas, en un solo paso que deshacer devuelve tal cual. Lo llama el imán (CA-H043-6).
+- [ ] CA-H050-6 (regla 11 «Clic sobre lo propio»: «un clic enganchado al extremo de un trazo lo prolonga (vuelve a Dibujando)»): `ToolPlan.Reopen(trazo, extremo)` vuelve a abrir un trazo terminado por su extremo final o inicial (invertido) como trazo en curso, con sus primitivas y anclas, en un solo paso que deshacer devuelve tal cual. Lo llama el imán (CA-H043-6). Por el extremo inicial el trazo se invierte: los puntos y las anclas en orden contrario y la flecha de cada arco con el signo cambiado (el mismo arco recorrido al revés), de modo que la huella que manda `RoadPlanAssembler` es la misma (± `tolerancia_geometrica_m`). Tests: `Reopen` por el inicio de un trazo recta–arco–recta da el trazo invertido con esas flechas y anclas, y deshacer justo después devuelve el trazo terminado original (mismo orden, mismas flechas).
 
 ## Archivos
 Producción: 5, recontados contra `0f66c30e`.

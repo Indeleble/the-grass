@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: M (Opus: núcleo de caminos)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-20 (repaso r427: C6-C9)
 
 ## Contexto
 **Origen**: propuesta P-1 del análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md` y hallazgo H2 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: la red no guarda ni publica las piezas de las uniones (`PublishedRoadSection`, `src/Simulation/Publication/PublishedRoadNetwork.cs:44-55`, solo lleva eje y ancho), así que render 022 calcula el campo sobre eje + ancho y los caminos construidos no tendrán la forma del plano (sin plataforma ni esquinas redondeadas). La 013a lo dejó escrito (`historia-013a-…md`, `[PREGUNTA: aplicada la recomendada]`: «los polígonos entran con la historia de caminos que los calcule»).
@@ -17,12 +17,12 @@
 **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] CA-H052-1: `RoadNetwork` guarda, como dato **derivado** (no entra en el hash ni en el guardado), las piezas de su red con la función de la 038: una tira por tramo y una plataforma por unión (o unión compuesta), con su lista de vértices `Mm2` compartida y sus identificadores definitivos (ADR-0016 D4: id del nodo, id del tramo, el menor id de los nodos en una compuesta).
-- [ ] CA-H052-2 (reconstruido = incremental): tras una secuencia de ediciones (añadir un tramo que parte otro, añadir una T, una X, cambiar el estado de un tramo, sustituir un tramo), las piezas mantenidas por edición son idénticas (mismos ids, contornos y orden de vértices) a las reconstruidas desde cero sobre la red resultante; y tras guardar y cargar, las reconstruidas al cargar son las mismas. Test antes que la implementación (aserción que falla hoy: la red no tiene piezas).
-- [ ] CA-H052-3: una edición solo rehace las piezas de los tramos y uniones que toca (test con un contador de piezas rehechas): añadir un tramo lejano no cambia las demás.
-- [ ] CA-H052-4: `PublishedRoadNetwork` expone las piezas de un trozo (las que lo tocan, en forma canónica) y sus aristas del borde, con los mismos resultados que pedirlas a la red del estado en ese paso; sin cambios en la red se reutiliza la misma referencia (como CA-H013a-4).
+- [ ] CA-H052-1: `RoadNetwork` guarda, como dato **derivado** (no entra en el hash ni en el guardado), las piezas de su red con la entrada sin plano de la 038 (`RoadPlanPieces.OfNetwork`, CA-H038-12: piezas de un conjunto de tramos y de las uniones de sus extremos, completas): una tira por tramo y una plataforma por unión (o unión compuesta), con su lista de vértices `Mm2` compartida y sus identificadores definitivos (ADR-0016 D4: id del nodo, id del tramo, el menor id de los nodos en una compuesta). **Estados con pieza**: los no finales (`ConfirmedNotStarted`, `UnderConstruction`, `Blocked`, `Built`, `Cut`, `BeingReplaced`, `Dismantling`); los finales de `RoadSectionTransitions.IsFinal` (`Cancelled`, `Split`, `Dismantled`, `Replaced`) no tienen pieza, y una unión que se queda con menos de 2 ramas con pieza desaparece (o pasa a extremo libre). `[PREGUNTA: aplicada la recomendada: un tramo cancelado tras empezar no conserva pieza; lo que deja es obra o material, no camino]`
+- [ ] CA-H052-2 (reconstruido = incremental): tras una secuencia de ediciones (añadir un tramo que parte otro, añadir una T, una X, añadir una T a menos de `union_distancia_min_m` de una unión ya existente, de modo que las dos se fusionan en una unión compuesta (U2) y la vecina se rehace, sustituir un tramo, y llevar un tramo a cada estado final: `Cancelled` desde `ConfirmedNotStarted`, `Dismantled` desde `Built`, `Split` y `Replaced`), las piezas mantenidas por edición son idénticas (mismos ids, contornos y orden de vértices) a las reconstruidas desde cero sobre la red resultante; y tras guardar y cargar, las reconstruidas al cargar son las mismas. Test antes que la implementación (aserción que falla hoy: la red no tiene piezas).
+- [ ] CA-H052-3: una edición solo rehace las piezas que toca, definidas así: los tramos que añade, quita o cambia de estado; las uniones de sus extremos (antes y después de la edición); y, de cada una de esas uniones, su unión compuesta entera (U2) con las tiras de todas sus ramas. Test con un contador de piezas rehechas: añadir un tramo lejano rehace solo el suyo y sus extremos; la T cercana de CA-H052-2 rehace también la unión vecina y sus tiras, y nada más.
+- [ ] CA-H052-4: `PublishedRoadNetwork` expone las piezas de un trozo (las que lo tocan, en forma canónica; una pieza que cruza el borde entre dos trozos sale entera en los dos, con el mismo identificador) y sus aristas del borde, con los mismos resultados que pedirlas a la red del estado en ese paso; sin cambios en la red se reutiliza la misma referencia (como CA-H013a-4).
 - [ ] CA-H052-5: el hash del estado es el mismo con y sin piezas (son derivadas) y el punto del día 1 12:00 (`f0111ffd7b28c296`) no cambia.
-- [ ] CA-H052-6: las piezas de un camino ya construido coinciden con las que la 038 da para el mismo plano antes de confirmarlo (salvo los identificadores provisionales): lo que se ve en el plano es lo que se construye.
+- [ ] CA-H052-6: las piezas de un camino ya construido coinciden con las que la 038 da para el mismo plano antes de confirmarlo: se comparan por el hash de I7 (topología y geometría canónicas sin identificadores, CA-H038-7), así que los provisionales no cuentan. Lo que se ve en el plano es lo que se construye. Las piezas no llevan altura (CA-H038-1, fila pendiente «Cota en las piezas»).
 
 ## Archivos
 Producción: 4 (5 si la carga no pasa ya por un punto común de reconstrucción), recontados contra `0f66c30e`.
@@ -33,7 +33,7 @@ Producción: 4 (5 si la carga no pasa ya por un punto común de reconstrucción)
 - src/Simulation/Roads/RoadNetwork.Saving.cs (solo si la carga no reconstruye ya los derivados en un punto que la 052 pueda reutilizar)
 
 ## Fuera de alcance
-Usar las piezas en el campo de distancias (render 023c, criterio que añade la principal: «CA-H023c-7» del análisis); el fantasma con lo construido (046, que lee la red de la captura); el remate redondo del extremo libre (D-1: recto).
+Usar las piezas en el campo de distancias (render 023c, CA-H023c-7); la cota de los vértices (fila pendiente «Cota en las piezas»); el fantasma con lo construido (046, que lee la red de la captura); el remate redondo del extremo libre (D-1: recto).
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla (práctica 7) y **Verde final**.
