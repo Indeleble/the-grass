@@ -80,6 +80,7 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
     {
         foreach (var cell in cells)
         {
+            NextKey(cell.Value, 0, Shape.CellCount, "cell closed to walking");
             _occupancy[cell.Value] = (byte)(Occupancy(cell) | CellOccupancy.NoWalking);
         }
     }
