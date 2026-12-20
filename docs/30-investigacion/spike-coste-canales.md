@@ -196,8 +196,9 @@ Escala como a 4 km (N es 4,0 veces el de 4 km: lineal con las celdas). A 8 km el
 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada — criterios de K1 con acequias (N = 200 ≤ 5 %, N = 2.000 ≤ 10 %).]
-- [PREGUNTA] ¿Hace falta que la carga de estrés (2.000 acequias, 400 km en 4 km²) cumpla ≤ 10 %, o basta con dato? Ninguna opción lo cumple (TF +10,7 %).
-- [PREGUNTA] TF o PF: TF es más rápido y casi no usa memoria; PF es más simple de editar. Sin medir el coste de los `ChannelEdits` en TF.
+- ¿Hace falta que la carga de estrés (2.000 acequias, 400 km en 4 km²) cumpla ≤ 10 %, o basta con dato? (antes `[PREGUNTA]`) **Decidido por el usuario el 2026-12-03: criterio ≤ 10 %** (ADR-0020, pregunta 1; lo cumplió TFx en S-7d). Fila K2.
+- TF o PF (antes `[PREGUNTA]`): **decidido por el usuario el 2026-12-03: TF**, con PF de recambio si editar sale caro (ADR-0020 D3, pregunta 2). Fila K1.
+- [PREGUNTA: aplicada la recomendada — el coste de un `ChannelEdit` con TF y el coste con activación dispersa y render (Pendientes 1 y 2) entran como criterio de OH3, sin fila OH propia.] Fila K4.
 
 ## Pendiente (fuera de la lista cerrada)
 1. Coste de un `ChannelEdit` con TF (reescritura del bloque del trozo o hueco reservado) frente a PF.
@@ -216,4 +217,6 @@ Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el
 | K2 | Carga de estrés (2.000 acequias) con criterio ≤ 10 % (la recomendada era «dato») | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D3 (pregunta 1) y nota «S-7d» | obras-hidraulicas | ninguna todavía (OH3) | B (epica aplazada: obras-hidraulicas, fila OH3) |
 | K3 | Planificador SCp global: `maxChannelDepth` en el resumen y N = máx(N₁, N₂) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D4 | obras-hidraulicas | ninguna todavía (OH4) | B (epica aplazada: obras-hidraulicas, fila OH4) |
 | K4 | Coste de un `ChannelEdit` con TF y coste con activación dispersa y render (Pendientes 1 y 2) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` «Compatibilidad con el motor», «Qué probar», y «Riesgos» (criterio 5) | obras-hidraulicas | ninguna todavía; sin fila OH propia `[PREGUNTA: aplicada la recomendada: entra como criterio de OH3]` | B (epica aplazada: obras-hidraulicas, fila OH3) |
+| K6 | Arranque en seco con R = 8 y w = 1 m: llegada +20 % en la carga aislada (Pendiente 4); aceptada como dato para el MVP y se revalida en la primera historia de acequias con el núcleo real | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` «Riesgos» (arranque en seco) | obras-hidraulicas | ninguna todavía (OH12) | B (epica aplazada: obras-hidraulicas, fila OH12) |
+| K7 | Pendientes 3 (resumen `maxChannelDepth` por trozo en la GPU), 5 (bajar el coste con N = 2.000) y 6 (promover piezas a la base de spikes) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D4 y nota «S-7d, núcleo TFx» | — | ninguna | D (motivo: la 3 la cierra K3, que adopta el resumen global; la 5 la superó S-7d con TFx, +2,9 % con 2.000; la 6 es una propuesta de herramienta de spikes para la principal, no una decisión del juego) |
 | K5 | Opciones S7 sin marca, P sin marca, denso y planificador SC* | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` «Alternativas consideradas», D3 y D4 | — | ninguna | D (motivo: descartadas por medida: +7 a +61 % o +26–41 % de subpasos) |
