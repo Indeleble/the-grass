@@ -147,20 +147,22 @@ public static class RoadPlanPieces
         Partition(new PiecePartition(set, planSections, marksExisting: true), edge => edge.Section >= 0);
 
     // The junctions with a node of the plan, the roads it asks for and the roads of the network that reach a node
-    // of the plan.
+    // of the plan or of a junction fused with one, whose cut changes with it (ADR-0017 D9).
     private static RoadPieces Partition(PiecePartition partition, Func<JunctionEdge, bool> isAsked)
     {
         var set = partition.Set;
 
         // Only looked up, never walked.
         var planNodes = set.Nodes.Take(set.PlanNodeCount).ToHashSet();
+        var changed = new HashSet<RoadStop>(planNodes);
         foreach (var junction in set.Junctions.Where(junction => junction.NodeIds.ToArray().Any(id => planNodes.Contains(set.NodeOf(id)))))
         {
             partition.AddJunction(junction);
+            changed.UnionWith(junction.NodeIds.ToArray().Select(set.NodeOf));
         }
 
         foreach (var edge in set.Edges.Where(edge => isAsked(edge) || (edge.Section < 0 && partition.MarksExisting
-            && (planNodes.Contains(edge.From) || planNodes.Contains(edge.To)))))
+            && (changed.Contains(edge.From) || changed.Contains(edge.To)))))
         {
             partition.AddStrip(edge);
         }
@@ -178,6 +180,11 @@ internal sealed class PiecePartition
     // Technical values: the two branches of a bend, towards the start of its road and towards its end.
     private const long BehindABend = 0;
     private const long AheadOfABend = 1;
+
+    // Technical values: a vertex of an arc lies between two of its chords; the three of them are rounded to the
+    // millimetre, which moves it off their line by up to √2 mm.
+    private const int ChordsOfAnArcVertex = 2;
+    private const int RoundingOfThreePointsMm = 2;
 
     private readonly PlanJunctionSet _set;
     private readonly IReadOnlyList<RoadPlanSection> _planSections;
@@ -267,7 +274,7 @@ internal sealed class PiecePartition
         return isDeck ? RoadPieceKind.Footbridge : RoadPieceKind.Strip;
     }
 
-    // The vertices of the axis that are points of the stroke between two of its lines or arcs.
+    // The vertices of the axis that are points of the stroke between two of its lines or arcs, and turn there.
     private List<int> BendsOf(JunctionEdge edge, Mm2[] axis)
     {
         var stroke = edge.Section >= 0 ? _planSections[edge.Section].Stroke : _set.Roads.Section(new(edge.ExistingId)).Stroke;
@@ -275,7 +282,26 @@ internal sealed class PiecePartition
         // Only looked up, never walked.
         var points = stroke.Points[1..^1].ToArray().Select(point => point.Position).ToHashSet();
 
-        return [.. Enumerable.Range(1, Math.Max(0, axis.Length - 2)).Where(vertex => points.Contains(axis[vertex]))];
+        return [.. Enumerable.Range(1, Math.Max(0, axis.Length - 2))
+            .Where(vertex => points.Contains(axis[vertex]) && Turns(axis[vertex - 1], axis[vertex], axis[vertex + 1]))];
+    }
+
+    // A built road split off an arc keeps its chords as the points of its stroke (BuildRoadHandler): a point no
+    // further off the line of its neighbours than the arc they would sample to two chords is a vertex of an arc,
+    // as it is in the plan, and not a bend.
+    private static bool Turns(Mm2 before, Mm2 at, Mm2 after)
+    {
+        var (x, z) = ((double)after.X - before.X, (double)after.Z - before.Z);
+        var chord = DetMath.Sqrt((x * x) + (z * z));
+        var off = Math.Abs((x * ((double)at.Z - before.Z)) - (z * ((double)at.X - before.X))) / chord;
+        if (2 * off > chord)
+        {
+            return true;
+        }
+
+        var sagitta = (int)Math.Max(0, Math.Floor(off) - RoundingOfThreePointsMm);
+
+        return ArcSampling.ChordCount(before, after, sagitta) > ChordsOfAnArcVertex;
     }
 
     // Bends are numbered from one along their road, so that none takes the place of a node of two branches.
