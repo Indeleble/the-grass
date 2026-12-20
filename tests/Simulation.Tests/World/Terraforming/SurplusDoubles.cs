@@ -49,7 +49,7 @@ internal static class SurplusDoubles
             new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()));
 
     public static Stockpiles Empty(ResourceState resources) =>
-        new(resources.Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+        new(resources.Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
 
     public static StockpileSurplus Surplus(
         ITerrainReader terrain, WorkOrders orders, Stockpiles stockpiles, IReadOnlyList<string> substrateIds,
