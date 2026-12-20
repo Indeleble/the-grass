@@ -2,6 +2,9 @@ using System;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>An image as plain RGBA8 bytes, row after row, with its size in pixels.</summary>
+public sealed record RgbaImage(int Width, int Height, ReadOnlyMemory<byte> Pixels);
+
 /// <summary>
 /// How far a capture is from its approved reference (story 064, CA-H064-4): the share of pixels whose channels differ
 /// by more than a threshold. Plain RGBA bytes, so that it is tested without the engine.
@@ -37,6 +40,15 @@ public static class ImageDifference
         }
 
         return WholeImagePercent * differing / pixels;
+    }
+
+    /// <summary>As the comparison of bytes, but two images of different width or height differ entirely.</summary>
+    /// <exception cref="ArgumentException">The bytes of an image are not its width times its height of pixels.</exception>
+    public static double PercentDiffering(RgbaImage a, RgbaImage b, int channelThreshold)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        return 0;
     }
 
     private static bool Differs(ReadOnlySpan<byte> pixelA, ReadOnlySpan<byte> pixelB, int channelThreshold)

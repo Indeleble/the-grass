@@ -51,6 +51,28 @@ public class ImageDifferenceTests
         Assert.Equal(100, ImageDifference.PercentDiffering(new byte[8], new byte[4], Threshold));
     }
 
+    // Finding 4 of the independent review: 2x1 and 1x2 have the same bytes but nothing to line up.
+    [Fact]
+    public void ImagesOfTheSameAreaButAnotherShape_DifferEntirely()
+    {
+        Assert.Equal(100, ImageDifference.PercentDiffering(new RgbaImage(2, 1, new byte[8]), new RgbaImage(1, 2, new byte[8]), Threshold));
+    }
+
+    [Fact]
+    public void ImagesOfTheSameShape_AreComparedPixelByPixel()
+    {
+        var capture = new byte[16];
+        capture[5] = Threshold + 1;
+
+        Assert.Equal(25, ImageDifference.PercentDiffering(new RgbaImage(2, 2, new byte[16]), new RgbaImage(2, 2, capture), Threshold));
+    }
+
+    [Fact]
+    public void PixelsThatDoNotFillTheShape_AreRejected()
+    {
+        Assert.Throws<ArgumentException>(() => ImageDifference.PercentDiffering(new RgbaImage(2, 2, new byte[8]), new RgbaImage(2, 2, new byte[8]), Threshold));
+    }
+
     [Fact]
     public void TwoEmptyImages_DifferInNoPixel()
     {
