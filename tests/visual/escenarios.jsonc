@@ -1,0 +1,198 @@
+// Scenarios of the visual check of the roads (story 064, CA-H064-2). Read by RoadScenarioSet; played by the game with
+// '--road-scenarios' (see README.md). Points in metres of the world (X east, Z south; the map is 4000 m a side),
+// except 'click_screen', in pixels. Between scenarios the plan is discarded.
+// Bends: the angle is the interior one between the two arms (180 would be straight).
+// [PREGUNTA: aplicada la recomendada — "quiebros de 30° a 150°" read as interior angles; the sharp one is 15°, below
+// junction_min_angle_deg (30)]
+{
+  "seed": "development",
+  // Two runs of the same build must stay inside this (CA-H064-1); the values are proposed until the first run.
+  "image_tolerance": { "channel_threshold": 8, "max_differing_percent": 0.5 },
+  // Frames held before the steps and before the capture, besides waiting for the preview and the cut.
+  "settle_frames": 30,
+  "cameras": {
+    "top": { "distance_m": 120, "yaw_deg": 0, "pitch_deg": 90 },
+    "perspective": { "distance_m": 160, "yaw_deg": 30, "pitch_deg": 40 },
+    "overview": { "distance_m": 1500, "yaw_deg": 0, "pitch_deg": 90 },
+  },
+  "scenarios": [
+    {
+      "id": "bend_030",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [965.359, 980] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "bend_060",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [980, 965.359] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "bend_090",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [1000, 960] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "bend_120",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [1020, 965.359] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "bend_150",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [1034.641, 980] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "bend_sharp_015",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [961.363, 989.647] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "crossing",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1040, 1000] },
+        { "do": "finish" },
+        { "do": "click", "at": [1000, 960] },
+        { "do": "click", "at": [1000, 1040] },
+        { "do": "finish" },
+      ],
+    },
+    // [PREGUNTA: aplicada la recomendada — a hillside is assumed near the corner opposite the start; to be moved
+    // after the first run if the ground there is flat]
+    {
+      "id": "crossing_on_slope",
+      "camera": "perspective",
+      "pivot": [3200, 800],
+      "steps": [
+        { "do": "click", "at": [3160, 800] },
+        { "do": "click", "at": [3240, 800] },
+        { "do": "finish" },
+        { "do": "click", "at": [3200, 760] },
+        { "do": "click", "at": [3200, 840] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "end_on_node",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [1000, 960] },
+        { "do": "finish" },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [1040, 1040] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "parallel_close",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1040, 1000] },
+        { "do": "finish" },
+        { "do": "click", "at": [960, 1003] },
+        { "do": "click", "at": [1040, 1003] },
+        { "do": "finish" },
+      ],
+    },
+    // The second point is closer than min_node_spacing_m (2 m): it is not placed, and one point makes no road.
+    {
+      "id": "too_short",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [1001, 1000] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "long_road",
+      "camera": "overview",
+      "pivot": [1000, 1300],
+      "steps": [
+        { "do": "click", "at": [600, 1000] },
+        { "do": "click", "at": [1400, 1000] },
+        { "do": "click", "at": [1400, 1600] },
+        { "do": "finish" },
+      ],
+    },
+    // [PREGUNTA: aplicada la recomendada — the river runs within 400 m of the centre; the pivot is to be moved onto
+    // its bank after the first run]
+    {
+      "id": "near_river",
+      "camera": "perspective",
+      "pivot": [2000, 2000],
+      "steps": [
+        { "do": "click", "at": [1950, 2000] },
+        { "do": "click", "at": [2050, 2000] },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "undo",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1000, 1000] },
+        { "do": "click", "at": [1000, 960] },
+        { "do": "undo" },
+        { "do": "finish" },
+      ],
+    },
+    {
+      "id": "discard",
+      "camera": "top",
+      "pivot": [1000, 1000],
+      "steps": [
+        { "do": "click", "at": [960, 1000] },
+        { "do": "click", "at": [1040, 1000] },
+        { "do": "finish" },
+        { "do": "discard" },
+      ],
+    },
+  ],
+}
