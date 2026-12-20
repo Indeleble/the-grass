@@ -119,6 +119,12 @@ internal sealed class PlanMeshBuilder
 
     public PlanMesh ToMesh()
     {
+        // Pieces with no vertex (empty contours) have no corner to measure from, and nothing to draw.
+        if (_vertices.Count == 0)
+        {
+            return PlanMesh.Empty;
+        }
+
         var origin = new PlanPointMm(_vertices.Min(vertex => vertex.X), _vertices.Min(vertex => vertex.Z));
         var metres = _vertices.Select(vertex => new Vector2(
             (vertex.X - origin.X) / MillimetresPerMetre, (vertex.Z - origin.Z) / MillimetresPerMetre));
