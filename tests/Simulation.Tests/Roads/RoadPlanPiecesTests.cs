@@ -137,6 +137,75 @@ public sealed class RoadPlanPiecesTests
     private static RoadPlan TurningBack() =>
         Plan(Road(Wide, M(80, 100), M(100, 100), M(110, 100), M(100, 100), M(100, 120)));
 
+    // Previa r434 n2: a stroke that turns back along its own line to another point, C→A→B→E with E between A and
+    // B, turns at B: its way reverses there.
+    [Fact]
+    public void StrokeTurningBackAlongItsLineToAnotherPoint_BendsWhereItTurns()
+    {
+        var pieces = Of(TurningBackShort());
+
+        Assert.Equal(3, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip));
+    }
+
+    // CA-H038-12 with previa r434 n2: built, the stroke that turns back short gives the pieces of its plan.
+    [Fact]
+    public void NetworkOfAStrokeTurningBackShort_GivesThePiecesOfThePlan()
+    {
+        var network = new PieceTestNetwork();
+        network.Add(Wide, [.. TurningBackShort().Sections[0].Stroke.Points.ToArray().Select(point => point.Position)]);
+
+        var built = RoadPlanPieces.OfNetwork(network, network.All, Rules);
+
+        Assert.Equal(Hash(Of(TurningBackShort())), Hash(built));
+    }
+
+    private static RoadPlan TurningBackShort() =>
+        Plan(Road(Wide, M(80, 100), M(100, 100), M(110, 100), M(105, 100), M(105, 120)));
+
+    // Previa r434 n2, the class of defect: strokes of 3 to 6 points on a small grid, with lines that go on ahead,
+    // turn back exactly or short or long, and points a few millimetres apart, never throw, and the network they
+    // leave gives the pieces of their plan (I7).
+    [Fact]
+    public void StrokesWithNeighboursInLineOrTurningBack_NeverThrowAndBuildAsPlanned()
+    {
+        var random = new Random(434);
+        for (var trial = 0; trial < 400; trial++)
+        {
+            var points = GridStroke(random);
+            var plan = Plan(Road(Wide, points));
+            var network = new PieceTestNetwork();
+            network.Add(Wide, points);
+
+            var planned = Hash(Of(plan));
+            var built = Hash(RoadPlanPieces.OfNetwork(network, network.All, Rules));
+
+            Assert.True(planned == built, $"Plan and network differ for {string.Join(" → ", points)}");
+        }
+    }
+
+    // Points of a 5 × 5 grid of 10 m, one in four nudged by up to 3 mm, none equal to the one before and the
+    // ends apart, so the stroke is a section with two nodes.
+    private static Mm2[] GridStroke(Random random)
+    {
+        var points = new List<Mm2>();
+        var count = random.Next(3, 7);
+        while (points.Count < count)
+        {
+            var point = M(80 + (10 * random.Next(5)), 80 + (10 * random.Next(5)));
+            if (random.Next(4) == 0)
+            {
+                point = new(point.X + random.Next(-3, 4), point.Z + random.Next(-3, 4));
+            }
+
+            if ((points.Count == 0 || points[^1] != point) && (points.Count < count - 1 || points[0] != point))
+            {
+                points.Add(point);
+            }
+        }
+
+        return [.. points];
+    }
+
     // CA-H038-2 (I9): the zigzag of caminomal2.png with a path across its first section.
     [Fact]
     public void ZigzagOfCaminomal2_IsAPartition()
