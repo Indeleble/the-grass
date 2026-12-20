@@ -6,29 +6,33 @@
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-20 (r507: CA-H061-3 pasa a no regresión por premisa falsa; entradas concretas)
+> **Última actualización**: 2026-12-20 (r507: CA-H061-3 pasa a no regresión por premisa falsa; entradas concretas. Tras la previa r508: CA-H061-1 con una unión real en E; TD-468 se cierra con la 065)
 
 ## Contexto
 **Origen**: previa de la 057 (`production/informes/revisiones/previa-r459-caminos-057.md`, «Fuera de la rama», líneas 51-54), deuda TD-478 (`production/informes/deuda-tecnica.md:484`) y TD-468 (`:474`).
 1. **Rampa (latente)**: `RoadPlanRamps.Over` (`RoadPlanRamps.cs:50-56`) sitúa cada pieza con `ClosestOn`, que se queda con la primera pasada. Una pieza que acaba donde su tramo ya pasó recibe un `To` ≤ `From` y se queda sin rampa.
 2. **Separación**: `NodeSpacing` (`RoadPlanEvaluator.cs:291-305`) compara con `_newStops` (`:162`, `:299`), que incluye paradas en las que la construcción no pone nodo (`BuiltStops`, `RoadPlanJunctions.cs:145-151`). El plano puede rechazar lo que la construcción aceptaría.
 3. **Rama en arco (TD-478)**: **premisa falsa, comprobada por r507.** TD-478 decía que el ángulo «puede decidirse distinto que en la malla». Desde la 040, la malla de la unión sale de las mismas `JunctionBranch` que el límite: `BranchesAt` (`RoadPlanJunctions.cs:243-258`) pasa la primera cuerda muestreada, sin flecha (`SagittaMm = 0`, `JunctionPieces.cs:7`), y `JunctionBuilder.HeadingOf` (`JunctionBuilder.cs:733-750`) usa esa misma dirección. Límite y malla ya coinciden. Lo que queda es otra pregunta: si la rama debería salir por la tangente del arco (pasando la flecha a `JunctionBranch`, que `HeadingOf` ya admite). Eso cambia a la vez el límite, la plataforma y su borde con la tira, que sigue las cuerdas, así que no es un arreglo S. `[PREGUNTA: aplicada la recomendada: no se cambia aquí; CA-H061-3 fija que límite y malla usan la misma dirección (no regresión) y TD-478 se cierra como «no se da». Si el usuario quiere salida por tangente, es otra historia (M)]`
-4. **Cruces y solapes en el mismo plano (TD-468)**: según el código, ya está cubierto. `PlanCrossings` (`RoadPlanTopology.cs:264-280`, de la 057) pone nodo donde se cruzan dos tramos del plano, y `PlanOverlaps` (`RoadPlanEvaluator.cs:333-344`) rechaza dos piezas del plano que se tocan. CA-H061-5 pasa a no regresión: si su test pasa, TD-468 se cierra.
+4. **Cruces y solapes en el mismo plano (TD-468)**: según el código, ya está cubierto entre tramos. `PlanCrossings` (`RoadPlanTopology.cs:264-280`, de la 057) pone nodo donde se cruzan dos tramos del plano, y `PlanOverlaps` (`RoadPlanEvaluator.cs:333-344`) rechaza dos piezas del plano que se tocan. CA-H061-5 pasa a no regresión. La parte de un trazo consigo mismo es de la 065, así que TD-468 se cierra con las dos.
 
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada) y `logistica/caminos`. **Ensamblado**: Simulation.
 
 ## Criterios de aceptación
 Unidades en metros; `min_node_spacing_m` = 2 (`data/logistics/roads/limits.jsonc:7`).
-- [ ] CA-H061-1: tramo del plano C(80;100)→A(120;100)→B(120;120)→E(100;100), en rasante fija y con un desnivel entre sus extremos. E cae sobre su propio cuerpo, a 20 m de C sobre C→A, y el eje mide 88,28 m (40 + 20 + 28,28). La pieza que acaba en E recibe su rampa por la misma regla que el resto, situada por el largo recorrido (`AxisWalk`) y no por `ClosestOn`.
-  - Aserción: el nivel de `LevelAt` a `junction_ramp_m`/2 (4 m) antes del final de la pieza es igual al de la pieza equivalente de una sola pasada. Esa referencia es el mismo tramo con el último vértice desplazado 3 m fuera del cuerpo, de modo que no pase junto a sí mismo.
-  - Hoy falla: el `To` de esa pieza sale a 20 m (la primera pasada por E) en vez de a 88,28 m, y en su tramo final no hay rampa. Con la 066 integrada, E es además un nodo del propio trazo, y la pieza E→E tiene `From` = `To` = 20 m.
-  - Si el evaluador no deja confirmar este plano (la previa no lo comprobó), el criterio se prueba sobre `RoadPlanRamps.Over` directamente, con las piezas y los largos de este caso.
+- [ ] CA-H061-1: la plataforma de una unión en un punto que el tramo ya recorrió se pone al final de la pieza, no en su primera pasada. Trazo del plano C(80;100)→A(120;100)→B(120;120)→E(100;100), en rasante fija con desnivel; eje de 88,28 m (40 + 20 + 28,28). E está sobre C→A, a 20 m de C.
+  - **Corregido tras la previa r508 (M1)**: la versión anterior no tenía plataforma en E. E era un extremo nuevo (`ResolveEnd` devuelve `NewNode`, `RoadPlanTopology.cs:181`), la 066 no pone nodo donde el trazo se toca en un vértice suyo, y `RoadPlanRamps` solo da rampa hacia una `JunctionCut` (`RoadPlanRamps.cs:28-44`). La aserción pasaba hoy y no probaba nada. Ahora la unión la da un camino existente.
+  - Red: un camino existente X (100;80)→(100;120), que C→A cruza en E. El trazo acaba exactamente sobre el eje de X, así que E se une a X sin imán (`ResolveEnd`, `:172-178`). La unión en E tiene plataforma.
+  - Test (a), obligatorio, sobre `RoadPlanRamps.Over` (`:50-77`): el eje del tramo y una `RampedPiece` con su eje entero y `To` = `PlatformEnd` en E, con un `CutMm` y un `PlatformPlane` que no coincida con el perfil cerca del final.
+    - Aserción: un punto a `CutMm`/2 antes del final (largo 88,28 m − `CutMm`/2) tiene la altura del plano (`PlatformPlane.HeightAt`), y uno a `CutMm` + `junction_ramp_m`/2 antes queda estrictamente entre el plano y el perfil.
+    - Hoy falla: `ClosestOn` da `To` = 20 m (la primera pasada por E, `:55`), así que a 88 m `along > to` y sale el perfil (`:63`).
+    - Guarda en el test: el plano y el perfil difieren al menos un paso de la rejilla en esos puntos. Si no, el test no prueba nada: se cambian el plano o el desnivel.
+  - Test (b), de punta a punta, con la red X: el evaluador da una `JunctionCut` para la pieza del plano en E, y el nivel de la pieza en sus últimos `CutMm` es el del plano. Primero el test comprueba que hay esa `JunctionCut`. Si no la hay (por ejemplo, porque el filtro `IsTheEnd`, `:147`, quita el cruce de la primera pasada y el evaluador rechaza el plano), se anota en la ficha y basta el test (a).
 - [ ] CA-H061-2: red con un camino S (0;0)→(100;0). Plano que empieza con imán en P (40;0) sobre S, sigue S hasta Q (41,5;0) y sale por (41,5;20). P solo lo alcanza la pieza que reutiliza S, así que la construcción no pone nodo en P (`BuiltStops`).
   - Aserción: el evaluador no da `node_spacing` para Q. Hoy lo da con 1500 mm (P está en `_newStops` a 1,5 m < 2 m).
   - Además, la construcción del mismo plano (`BuildRoadHandler`) pone un solo nodo nuevo, en Q.
 - [ ] CA-H061-3 (no regresión, ver Contexto 3): para una rama en arco (flecha de 2 m sobre una cuerda de 10 m) que llega a una T, la dirección con la que `CompoundJunction.Merge` comprueba el ángulo es la misma con la que se dibuja la plataforma: el mismo `JunctionBranch.End`. Hoy pasa. Se escribe para que un cambio futuro no los separe.
 - [ ] CA-H061-5 (TD-468, no regresión): dos tramos del mismo plano, (0;10)→(20;10) y (10;0)→(10;20), se cruzan sin unión. El plano pone un nodo en (10;10) y es confirmable, y la construcción hace lo mismo. Dos tramos solapados en línea, (0;10)→(20;10) y (5;10)→(30;10), dan `overlap`.
-  - Si pasa, TD-468 se cierra y `RoadPlanTopology.cs` no se toca.
+  - Si pasa, `RoadPlanTopology.cs` no se toca. TD-468 se cierra solo con la 065 integrada y este criterio en verde: la 066 deja para la 065 los solapes de un trazo consigo mismo (previa r508, m4).
   - Si falla, se arregla en `RoadPlanTopology.cs` y el informe dice cuál de los dos casos fue.
 - [ ] CA-H061-4 (no regresión: el evaluador no entra en el hash): el punto del día 1 12:00 no cambia en la partida base (`b8dd4e089ab7259d` el 2026-12-20). El test de propiedad de la 057 (`BuildRoadTests`, `Random(457)`) sigue en verde.
 

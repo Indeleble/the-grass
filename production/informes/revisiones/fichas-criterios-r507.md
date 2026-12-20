@@ -8,7 +8,7 @@
 - Sin ciclos: 052a → 052b; 062 → 063; 066 → 067 → 065 → 061.
 
 ## 052a (4 archivos, sin cambios)
-- Criterios con entradas en metros y cifras a mano: secuencia de 7 ediciones, contador = 10 piezas en la T cercana y 1 en la lejana, tres planos para el hash de I7.
+- Criterios con entradas en metros y cifras a mano: secuencia de 7 ediciones, contador = 9 piezas en la U2 (corregido tras la previa r508: la tira A 30–36 queda bajo la plataforma) y 1 en la lejana, tres planos para el hash de I7.
 - El modelo de pieza real es `Strip`/`Junction`/`Bend`/`Footbridge` con `Index`: un nodo de 2 ramas da `Bend` y un extremo libre no da pieza. El texto anterior hablaba de «plataforma o extremo libre».
 - «Iguales» se compara en `Mm2`, no por índice de vértice.
 - **CA-H052a-7 nuevo**: piezas por trozo y borde sin recalcular. Lo exigía la 052b («los mismos resultados que la red del estado») y la 052a no lo daba.
@@ -38,7 +38,7 @@
 - CA-5: test xUnit con `IsAlive`. El recuento de hilos en el juego queda pendiente del usuario.
 - CA-1 sin test (Godot): se comprueba con un Grep en la revisión.
 
-## 065 (4 archivos + 2 de idioma)
+## 065 (5 archivos + 2 de idioma tras la previa r508; antes 4)
 - **Premisa falsa 1**: la U no sirve. Tras la 039 (arcos de 3 m), las patas a 3 m no caben y, a 6 m o más, no se solapan (2R > ancho). Se sustituye por el triángulo de `caminosmal4` y un lazo casi cerrado, con cifras a mano.
   - Que el triángulo sea una sola tira (sin `Bend`) es justo lo que confirma el diagnóstico. El test lo comprueba primero.
 - **Premisa falsa 2**: `RoadPlanLimits` no ve piezas y el evaluador no llama a `RoadPlanPieces`. `[PREGUNTA aplicada]`: la detección va en `PlanOverlaps` (`RoadPlanEvaluator.cs`), con un test que cruza las dos detecciones.
@@ -53,4 +53,15 @@
 - La 061 CA-5 (dos tramos del plano) y la 066 (un trazo consigo mismo) no se pisan.
 - No quedan contradicciones abiertas.
 
-Veredicto: las cinco fichas quedan `Lista`. Para la principal: TD-478 y TD-468 (según el resultado de la 061), y la tabla de la épica con el orden 065 → 061.
+## Arreglos tras la previa r508 (`previa-r507-fichas-criterios.md`), comprobados en el código
+- **S1 (065)**: la triangulación corre en la lane de `PlanDrawing` (`PlanDrawing.cs:49-50`, `:128-133`) y `PreviewLane.Run` se traga la excepción (`ThreadPreviewExecutor.cs:202-214`). CA-H065-2 ya no lanza: `PlanMesh` lleva `Failure` y `PlanDrawing.DrawMesh` avisa una vez. Entra `PlanDrawing.cs`: **5 archivos**, el tope (`RoadToolNode.cs` fuera; si hiciera falta, se parte en 065a/065b).
+  - La 065 y la 063 van **en serie** (las dos tocan `PlanDrawing.cs`). `[PREGUNTA aplicada]`: la 065 primero.
+- **M1 (061 CA-1)**: reescrito con una unión real en E, un camino existente X (100;80)→(100;120) donde acaba el trazo. El test (a) sobre `RoadPlanRamps.Over` falla hoy (`To` = 20 m por `ClosestOn`, `:55`). El (b), de punta a punta, va con guarda.
+- **M2 (052a CA-3 b)**: son 9 piezas (7 tiras y 2 plataformas). A 30–36 queda bajo la U2 (`RoadPlanPieces.cs:252`, `:263-264`).
+- **m1 (065)**: se usa `AssertNoEdgesMeet(pieces, mayOverlap)` de la 067 (r505, `RoadPieceChecks.cs:44`).
+- **m2 (065)**: añadida la guarda de no regresión de los desvíos de 30, 45, 90 y 135°.
+- **m3 (063)**: CA-5 marcado como no regresión. En CA-1, `game.RoadWorld with { NewExecutor = … }` (`RoadPlanController.cs:16-20`, `HostedGame.cs:39`).
+- **m4 (061)**: TD-468 se cierra con la 065 integrada y CA-H061-5 en verde.
+- Se mantiene el orden 066 → 067 → 065 → 061, con la 063 después de la 065.
+
+Veredicto: las cinco fichas quedan `Lista`. Para la principal: TD-478, y TD-468 (al cerrar la 065 y la 061); en la tabla de la épica, el orden 065 → 061 y la 065 antes que la 063.

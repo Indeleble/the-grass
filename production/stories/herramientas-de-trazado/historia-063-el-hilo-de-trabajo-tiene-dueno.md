@@ -11,14 +11,14 @@
 ## Contexto
 **Origen**: hallazgo m3 de la previa de la 062 (`production/informes/revisiones/previa-r485-caminos-062.md`). La 062 lleva el corte y la triangulación del plano a un hilo propio (`PreviewWorker`), pero nadie lo crea ni lo desecha con la partida: `PreviewWorker.Shared` es estático, de fondo, y muere con el proceso. La parada limpia está probada en el ejecutor, no en el juego.
 **Quién usa hoy `PreviewWorker.Shared`** (recontado por r507 contra `main`):
-- `ThreadPreviewExecutor()`, `ThreadPreviewExecutor.cs:234-237`: lo usa `RoadPlanController.NewExecutor`, `RoadPlanController.cs:20`, que se crea en `ValleyView.cs:148`;
+- `ThreadPreviewExecutor()`, `ThreadPreviewExecutor.cs:234-237`: lo usa `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:16-20`), que llega a `RoadPlanController` en `ValleyView.cs:148` como `game.RoadWorld` (`HostedGame.cs:39`);
 - `PlanMarkModel`, `PlanMarkModel.cs:74-81`, si no recibe trabajador: se crea en `ValleyView.cs:166`;
 - `PlanDrawing`, `PlanDrawing.cs:50`, en la inicialización de un campo: la crea `RoadToolNode.cs:53`.
 
 **ADR**: ADR-0016 D7 y su nota del 2026-12-20. **Ensamblado**: Game y Presentation.
 
 ## Criterios de aceptación
-- [ ] CA-H063-1: `ValleyView` crea un `PreviewWorker`, se lo da a `RoadPlanController` (`NewExecutor`), a `PlanMarkModel` y, a través de `RoadToolNode`, a `PlanDrawing`, y lo desecha en `_ExitTree` (`ValleyView.cs:97-101`). `PreviewWorker.Shared` deja de usarse en `src/Game`.
+- [ ] CA-H063-1: `ValleyView` crea un `PreviewWorker`, se lo da a `RoadPlanController` (con `game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(worker) }` en `ValleyView.cs:148`, sin archivo más), a `PlanMarkModel` y, a través de `RoadToolNode`, a `PlanDrawing`, y lo desecha en `_ExitTree` (`ValleyView.cs:97-101`). `PreviewWorker.Shared` deja de usarse en `src/Game`.
   - Se comprueba en la revisión, con un Grep de `PreviewWorker.Shared` sobre `src/Game` que no da nada (hoy da `PlanDrawing.cs:50`).
   - No lleva test xUnit, porque es presentación con Godot.
   - `[PREGUNTA: aplicada la recomendada: Shared se queda para los constructores por defecto de Presentation que usan los tests y SimCli]`
@@ -34,7 +34,8 @@
   - Test: un trabajo guarda su token y se bloquea; se cierra la lane (`PreviewLane.Dispose`, nombre provisional) y se suelta el trabajo.
   - Aserción: el token está cancelado y `token.WaitHandle` lanza `ObjectDisposedException` (la fuente está desechada).
   - `PlanMarkModel` y `PlanDrawing` cierran sus lanes al cerrarse ellos.
-- [ ] CA-H063-5: crear y desechar 10 `PreviewWorker` seguidos deja todos con `IsAlive` falso (`ThreadPreviewExecutor.cs:64`). Test xUnit, que sustituye al recuento manual de hilos.
+- [ ] CA-H063-5 (no regresión): crear y desechar 10 `PreviewWorker` seguidos deja todos con `IsAlive` falso (`ThreadPreviewExecutor.cs:64`). Test xUnit, que sustituye al recuento manual de hilos.
+  - Pasa ya hoy: `Dispose` espera al hilo (`_thread.Join()`, `:94`). Sirve de guarda para que el tiempo máximo de CA-H063-2 no deje hilos vivos en el caso normal.
   - **Pendiente del usuario (no es hallazgo)**: en el juego, abrir y cerrar la partida 3 veces con la herramienta de caminos en uso y comprobar en el depurador que no queda ningún hilo «Preview worker» (`ThreadName`, `:40`) de partidas cerradas. Una sesión sin ventana lo anota en la ficha como pendiente.
 
 ## Archivos
@@ -50,12 +51,12 @@ Producción: 5, recontados contra `main` (r507). Es el tope: si sale uno más, s
 Cancelar la validación de la vista previa (los evaluadores no reciben token).
 
 ## Evidencias
-**Exigido**: test xUnit antes que la implementación en CA-H063-2 a 5, con **Fallo inicial** (la aserción que falla) y **Verde final**. CA-H063-1 se comprueba con el Grep de la revisión. El recuento de hilos en el juego queda pendiente del usuario.
+**Exigido**: test xUnit antes que la implementación en CA-H063-2 a 4, con **Fallo inicial** (la aserción que falla) y **Verde final**. CA-H063-5 se anota como no regresión (verde desde el principio). CA-H063-1 se comprueba con el Grep de la revisión. El recuento de hilos en el juego queda pendiente del usuario.
 
 ## Dependencias
 - Depende de: 062 integrada.
 - En serie por `ValleyView.cs` con render 020, 023b, 023c y 026.
-- En serie con la 065 solo si esta acaba tocando `PlanMarkModel.cs`. Tras la revisión r507 no lo necesita: el fallo del corte ya llega a `PiecesFailure` por `PlanMarkModel.cs:257-269`.
+- **En serie con la 065** (previa r508, S1): las dos tocan `PlanDrawing.cs`. La triangulación corre en la lane de `PlanDrawing` (`:49-50`, `:128-133`), no en `PlanMarkModel.CutOf`, y la 065 lleva allí el aviso del corte incompleto. No van en paralelo: la que empiece segunda sale de `main` con la otra integrada. `[PREGUNTA: aplicada la recomendada: la 065 primero, dentro de la cadena 066 → 067 → 065 → 061; la 063 después]`
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
