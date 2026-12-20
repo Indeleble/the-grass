@@ -54,5 +54,23 @@ Lo que ve el evaluador cambia y no hay ningún test dirigido a ese cambio. Solo 
 - **menor · `RoadPlanEvaluator.cs:~296-304` (separación entre nodos).** Sigue contando las paradas que `BuiltStops` ya no construye, así que puede rechazar por separación un nodo que nunca existirá. Esto ya pasaba antes de la rama.
 - **No son defectos:** `RoadPlanSurface.cs:56` y `TerrainFollowingProfile.cs:457`. Donde dos pasadas coinciden, el sitio es el mismo; usar la primera es coherente con la decisión aplicada y con `AlongOf`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto (previa): CON DEFECTOS (2 abiertos)
+
+## Repaso
+> Revisor: r484-repaso-r459 (Opus, solo lectura) · 2026-12-20 · Solo `9a5f76c1`, `a5a7aa8a`, `a6e40f57` y `20e24ba1`. Sin compilar: vale el verde de la ficha (Simulation 8857, Presentation 1914, lentas de Roads 3/3).
+
+- **M1: cerrado.** `SectionResolver.HeightAt` (`RoadPlanTopology.cs:201-208`) usa ahora `AxisWalk.LengthOf` y la misma fórmula que la partición (`EditRoadHandlers.cs:277-278, 294`).
+  - Todas las paradas `OnSection` del plano pasan por ahí: extremo con imán (`:169`), extremo exacto sin imán (`:177`) y cruce (`:256`).
+  - En el eje que pasa dos veces, el largo recorrido coincide con el de la partición. Así, (105;100) sobre C→A→B→F, por donde pasa a los 25 m y a los 35 m, queda a 5000 · 25/50 = 2500 en los dos casos.
+  - En las dos, el punto se sitúa por la primera pasada. Donde dos pasadas coinciden, la distancia empata y `ClosestOn` se queda con la primera tanto para `command.At` como para su proyección. No hay discrepancia.
+  - El test falla por aserción (12500 frente a 2500), como anota la ficha.
+- **Otros usos en `RoadPlanTopology.cs`:** `:175`, `:285` y `:528` solo miden distancias; `:334-341` interpola dentro de una cuerda. Ninguno mide el largo recorrido por el punto más cercano.
+- **Resto de la rama:** quedan `RoadPlanRamps.cs:54-55`, `RoadPlanSurface.cs:56` y `TerrainFollowingProfile.cs:457`. Ya están clasificados arriba, en «Fuera de la rama» y «No son defectos». No hay usos nuevos.
+- **m1: cerrado.** `BuildRoadTests.Build_OfAPlanThatFollowsARoadFromItsMagnetAndLeavesIt_SplitsItOnlyWhereItLeaves` aísla el cambio.
+  - Exige un plano confirmable, 2 partes construidas y que la lectura sea igual a la red.
+  - Con la línea 102 en la forma anterior, falla en el índice 0 por el corte en P. Eso es lo que pedía la previa.
+  - No cubre un plano que se separa y vuelve. No lo cuento como hallazgo: `BuiltStops` no distingue los dos casos (se queda con los extremos de los trozos que no reutilizan), y la propiedad `Random(457)` genera trazos así y compara lectura y red.
+- **Ficha:** 4 archivos de producción, igual que `git diff --stat main...` en `src` (`RoadPlanTopology.cs` reclamado por la principal). Evidencias con fallo inicial por aserción de M1 y m1, implementación después de cada test y verde tras la previa.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
