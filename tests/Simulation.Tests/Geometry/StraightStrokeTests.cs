@@ -205,6 +205,12 @@ public sealed class StraightStrokeTests
 
             var plan = RoadPlanPiecesTests.Plan(new RoadPlanSection(stroke, Wide));
             var network = new PieceTestNetwork();
+            if (RoadPlanTopology.Resolve(plan, network, Rules).Single().Stops.Length > 2)
+            {
+                // A stroke that crosses itself has a node there (066): it is no section with two nodes.
+                continue;
+            }
+
             network.Add(Wide, RoadPlanTopology.SampleAxis(stroke));
             var planned = RoadPieces.CanonicalHash(ToleranceMm, [RoadPlanPiecesTests.Of(plan)]);
             var built = RoadPieces.CanonicalHash(ToleranceMm, [RoadPlanPieces.OfNetwork(network, network.All, Rules)]);
