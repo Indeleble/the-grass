@@ -110,7 +110,8 @@ public sealed class RoadPlanController
     {
         // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table (the dirt road), at its
         // minimum width, until the tools offer the types]
-        var assembler = new RoadPlanAssembler(rules.Types[0].MinWidthMm, typeId: 0);
+        var assembler = new RoadPlanAssembler(
+            rules.Types[0].MinWidthMm, typeId: 0, RoadPlanLimits.StrokeLimitsOf(rules, typeId: 0));
         var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
         var revalidation = new PreviewQuery<RoadPlan>(
             new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());

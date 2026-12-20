@@ -35,7 +35,7 @@ public class PlanConfirmationTests
         _revalidation = new PreviewQuery<RoadPlan>(_evaluator, new InlinePreviewExecutor());
         _orders = new OrderTracker(_inbox);
         var ports = new ConfirmationPorts(_seen, _revalidation, () => new PreviewCapture(new NoReaders(), 7));
-        _confirmation = new PlanConfirmation(_plan, new RoadPlanAssembler(WidthMm, DirtType), ports, _orders);
+        _confirmation = new PlanConfirmation(_plan, new RoadPlanAssembler(WidthMm, DirtType, TestStrokeLimits.Dirt), ports, _orders);
     }
 
     // CA-H016-1
@@ -49,7 +49,7 @@ public class PlanConfirmationTests
             new PlanStroke([new Mm2(0, 0), new Mm2(0, 4000), new Mm2(3000, 4000)]),
         };
 
-        var assembled = new RoadPlanAssembler(WidthMm, DirtType).Assemble(strokes);
+        var assembled = new RoadPlanAssembler(WidthMm, DirtType, TestStrokeLimits.Dirt).Assemble(strokes);
 
         Assert.Equal(2, assembled.Plan.Sections.Length);
         var first = assembled.Plan.Sections[0];
@@ -61,6 +61,46 @@ public class PlanConfirmationTests
         Assert.Equal([new Mm2(1235, 2001), new Mm2(0, 0)], assembled.SectionStarts);
     }
 
+    // Story 039, CA-H039-5: each kink with room is rounded with the radius of the type, and the plan says which of
+    // its parts were opened to it.
+    [Fact]
+    public void AKinkWithRoom_IsRoundedAndMarkedAsAdjusted_AndALineIsNot()
+    {
+        var strokes = new[]
+        {
+            new PlanStroke([new Mm2(0, 0), new Mm2(10_000, 0), new Mm2(10_000, 10_000)]),
+            new PlanStroke([new Mm2(0, 20_000), new Mm2(10_000, 20_000)]),
+        };
+
+        var assembled = new RoadPlanAssembler(WidthMm, DirtType, TestStrokeLimits.Dirt).Assemble(strokes);
+
+        var kink = assembled.Plan.Sections[0].Stroke;
+        Assert.Equal([0, 1, 0], kink.Primitives.ToArray().Select(primitive => primitive.SagittaMm != 0 ? 1 : 0));
+        Assert.Equal([false, true, false], assembled.AdjustedParts[0]);
+        Assert.Equal([false], assembled.AdjustedParts[1]);
+        Assert.Equal([new Mm2(0, 0), new Mm2(0, 20_000)], assembled.SectionStarts);
+    }
+
+    // CA-H039-5: what is confirmed carries the same arcs as what was seen.
+    [Fact]
+    public void TheOrderOfARoundedKink_CarriesTheArcsThatWereSeen()
+    {
+        _plan.PlacePoint(0, 0);
+        _plan.PlacePoint(10, 0);
+        _plan.PlacePoint(10, 10);
+        _plan.FinishStroke();
+        var seen = Assemble().Sections[0].Stroke;
+        Seen();
+
+        _confirmation.Confirm();
+        _confirmation.Poll();
+
+        var command = Assert.IsType<BuildRoadCommand>(Assert.Single(_inbox.Submitted));
+        Assert.Equal(seen.Primitives.ToArray(), command.Sections[0].Primitives);
+        Assert.Equal(seen.Points.ToArray(), command.Sections[0].Points);
+        Assert.Contains(command.Sections[0].Primitives, primitive => primitive.SagittaMm != 0);
+    }
+
     [Fact]
     public void ThePointsOfThePlan_ArriveInMillimetresWithoutRoundingAgain()
     {
@@ -68,7 +108,7 @@ public class PlanConfirmationTests
         _plan.PlacePoint(6.0, 2.0005);
         _plan.FinishStroke();
 
-        var assembled = new RoadPlanAssembler(WidthMm, DirtType).Assemble(_plan.Strokes);
+        var assembled = new RoadPlanAssembler(WidthMm, DirtType, TestStrokeLimits.Dirt).Assemble(_plan.Strokes);
 
         Assert.Equal(new Mm2(1235, 2001), assembled.Plan.Sections[0].Stroke.Points[0].Position);
     }
@@ -461,7 +501,7 @@ public class PlanConfirmationTests
         _seen.Collect();
     }
 
-    private RoadPlan Assemble() => new RoadPlanAssembler(WidthMm, DirtType).Assemble(_plan.Strokes).Plan;
+    private RoadPlan Assemble() => new RoadPlanAssembler(WidthMm, DirtType, TestStrokeLimits.Dirt).Assemble(_plan.Strokes).Plan;
 
     private static Action<RoadPlan, PlanEvaluation> Parts(
         string? partReason = null, int cost = 5, int reasonParameter = 0) => (_, result) =>
