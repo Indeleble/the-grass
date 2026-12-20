@@ -31,10 +31,6 @@ public sealed record RoadScenarioSetup(
 /// </summary>
 public partial class RoadScenarioRunner : Node
 {
-    private const string Flag = "--road-scenarios";
-    private const string OutOption = "--road-scenarios-out";
-    private const string ApproveFlag = "--road-scenarios-approve";
-
     // Technical values: where the check lives in the repository.
     private const string ScenariosFile = "tests/visual/escenarios.jsonc";
     private const string ReferencesFolder = "tests/visual/referencias";
@@ -56,18 +52,19 @@ public partial class RoadScenarioRunner : Node
     private IEnumerator<bool>? _frames;
     private bool _finished;
 
-    public static bool IsRequested() =>
-        Array.IndexOf(OS.GetCmdlineArgs(), Flag) >= 0 || Array.IndexOf(OS.GetCmdlineUserArgs(), Flag) >= 0;
+    public static bool IsRequested() => RoadScenarioOptions.Parse(Arguments()).Requested;
 
     public override void _Ready()
     {
         ProcessPriority = AfterEveryNode;
         _root = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", ".."));
-        _out = Path.Combine(_root, OptionAfter(OutOption) ?? Path.Combine(DefaultOutFolder, Time.GetDateStringFromSystem()));
-        _approve = Arguments().Contains(ApproveFlag);
+        var options = RoadScenarioOptions.Parse(Arguments());
+        _out = Path.Combine(_root, options.Out ?? Path.Combine(DefaultOutFolder, Time.GetDateStringFromSystem()));
+        _approve = options.Approve;
         try
         {
-            _set = RoadScenarioSet.Read(File.ReadAllText(Path.Combine(_root, ScenariosFile)));
+            var set = RoadScenarioSet.Read(File.ReadAllText(Path.Combine(_root, ScenariosFile)));
+            _set = options.Only is { } only ? set.Only(only) : set;
         }
         catch (Exception error) when (error is FormatException or IOException)
         {
@@ -157,7 +154,22 @@ public partial class RoadScenarioRunner : Node
             yield return frame;
         }
 
-        Record(set, world, scenario, timedOut: IsWorking(world));
+        var timedOut = IsWorking(world);
+        var first = Capture(set.Tolerance, scenario.Id);
+        var second = (Verdict: ScenarioVerdict.Matches, Text: string.Empty);
+        if (scenario.SecondCamera is { } camera)
+        {
+            for (var frame = 0; frame < set.SettleFrames; frame++)
+            {
+                Hold(world, scenario, camera);
+                yield return true;
+            }
+
+            second = Capture(set.Tolerance, $"{scenario.Id}.{camera.Id}");
+            second.Text = $"{camera.Id}: {second.Text}";
+        }
+
+        Record(set, world, scenario, timedOut, [first, second]);
     }
 
     // The camera is held still for the frames that settle a scenario, and while the preview and the cut work, up to a
@@ -220,11 +232,13 @@ public partial class RoadScenarioRunner : Node
     }
 
     // The pose is the one the game's camera would have in that state (the same projection), set after it moved itself.
-    private static void Hold(RoadScenarioSetup world, RoadScenario scenario)
+    private static void Hold(RoadScenarioSetup world, RoadScenario scenario) => Hold(world, scenario, scenario.Camera);
+
+    private static void Hold(RoadScenarioSetup world, RoadScenario scenario, ScenarioCamera pose)
     {
         var camera = world.Camera;
         var size = camera.GetViewport().GetVisibleRect().Size;
-        var state = new CameraState(scenario.PivotX, scenario.PivotZ, scenario.Camera.DistanceM, scenario.Camera.YawDeg, scenario.Camera.PitchDeg);
+        var state = new CameraState(scenario.PivotX, scenario.PivotZ, pose.DistanceM, pose.YawDeg, pose.PitchDeg);
         var pivotHeight = world.Ground.HeightAt(new WorldPoint((float)scenario.PivotX, (float)scenario.PivotZ));
         var viewport = new CameraViewport(camera.Fov, (int)size.X, (int)size.Y);
         var projection = new CameraProjection(state, pivotHeight, viewport, new ClipPlanes(camera.Near, camera.Far));
@@ -239,17 +253,18 @@ public partial class RoadScenarioRunner : Node
     private static Vector3 GroundPoint(RoadScenarioSetup world, double x, double z) =>
         new((float)x, world.Ground.HeightAt(new WorldPoint((float)x, (float)z)), (float)z);
 
-    private void Record(RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario, bool timedOut)
+    private void Record(
+        RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario, bool timedOut, (ScenarioVerdict Verdict, string Text)[] images)
     {
         var state = PlanStateDump.Of(world.Marks.Marks, world.Marks.Pieces, world.Marks.PiecesFailure);
         File.WriteAllText(Path.Combine(_out, scenario.Id + ".json"), PlanStateDump.ToJson(state));
-        var image = Capture(set.Tolerance, scenario.Id);
         var numbers = NumberMismatches(scenario, state);
         var verdict = RoadScenarioReport.Worst(
-            image.Verdict,
+            [.. images.Select(image => image.Verdict),
             numbers.Count > 0 ? ScenarioVerdict.Differs : ScenarioVerdict.Matches,
-            timedOut ? ScenarioVerdict.TimedOut : ScenarioVerdict.Matches);
-        var detail = string.Join("; ", [image.Text, .. numbers, .. timedOut ? [$"still working after {set.MaxWaitFrames} frames"] : Array.Empty<string>()]);
+            timedOut ? ScenarioVerdict.TimedOut : ScenarioVerdict.Matches]);
+        string[] wait = timedOut ? [$"still working after {set.MaxWaitFrames} frames"] : [];
+        var detail = string.Join("; ", [.. images.Select(image => image.Text).Where(text => text.Length > 0), .. numbers, .. wait]);
         _report!.Add(scenario.Id, verdict, detail);
         GD.Print($"road scenarios: {scenario.Id} {verdict}: {detail}");
     }
@@ -332,12 +347,5 @@ public partial class RoadScenarioRunner : Node
     }
 
     private static List<string> Arguments() => [.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()];
-
-    private static string? OptionAfter(string option)
-    {
-        var arguments = Arguments();
-        var at = arguments.IndexOf(option);
-        return at >= 0 && at + 1 < arguments.Count ? arguments[at + 1] : null;
-    }
 }
 #endif

@@ -50,10 +50,22 @@ public sealed record RoadScenario(string Id, ScenarioCamera Camera, double Pivot
 /// <param name="Approve"><c>--road-scenarios-approve</c>: a capture without reference becomes its reference.</param>
 public sealed record RoadScenarioOptions(bool Requested, string? Only, string? Out, bool Approve)
 {
+    private const string RunFlag = "--road-scenarios";
+    private const string OnlyPrefix = "--road-scenario=";
+    private const string OutOption = "--road-scenarios-out";
+    private const string ApproveFlag = "--road-scenarios-approve";
+
     public static RoadScenarioOptions Parse(IReadOnlyList<string> arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
-        return new RoadScenarioOptions(false, null, null, false);
+        var list = arguments.ToList();
+        var outAt = list.IndexOf(OutOption);
+        var only = list.Find(argument => argument.StartsWith(OnlyPrefix, StringComparison.Ordinal));
+        return new RoadScenarioOptions(
+            list.Contains(RunFlag),
+            only?[OnlyPrefix.Length..],
+            outAt >= 0 && outAt + 1 < list.Count ? list[outAt + 1] : null,
+            list.Contains(ApproveFlag));
     }
 }
 
@@ -92,7 +104,11 @@ public sealed record RoadScenarioSet(
 
     /// <summary>The same set with only the scenario <paramref name="id"/>.</summary>
     /// <exception cref="FormatException">No scenario has that id.</exception>
-    public RoadScenarioSet Only(string id) => this;
+    public RoadScenarioSet Only(string id)
+    {
+        var kept = Scenarios.Where(scenario => scenario.Id == id).ToList();
+        return kept.Count > 0 ? this with { Scenarios = kept } : throw new FormatException($"unknown scenario '{id}'");
+    }
 
     private static readonly JsonDocumentOptions JsoncOptions = new()
     {
@@ -293,9 +309,23 @@ internal sealed class RoadScenarioReader
         var cameraId = Text(element, "camera", place) ?? string.Empty;
         var known = cameras.TryGetValue(cameraId, out var camera);
         Check(known, $"{place}: unknown camera '{cameraId}'");
+        var second = SecondCamera(element, place, cameras);
         var pivot = Pair(element, "pivot", place);
         var steps = Steps(element, place);
-        return known && pivot is { } at ? new RoadScenario(id, camera!, at.A, at.B, steps) : null;
+        return known && pivot is { } at ? new RoadScenario(id, camera!, at.A, at.B, steps) { SecondCamera = second } : null;
+    }
+
+    // Optional, unlike every other member: most scenarios are captured under one camera only.
+    private ScenarioCamera? SecondCamera(JsonElement element, string place, Dictionary<string, ScenarioCamera> cameras)
+    {
+        if (!element.TryGetProperty("second_camera", out _))
+        {
+            return null;
+        }
+
+        var id = Text(element, "second_camera", place) ?? string.Empty;
+        Check(cameras.ContainsKey(id), $"{place}: unknown second_camera '{id}'");
+        return cameras.GetValueOrDefault(id);
     }
 
     private List<ScenarioStep> Steps(JsonElement element, string place)
