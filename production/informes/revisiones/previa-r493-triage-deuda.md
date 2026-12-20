@@ -59,5 +59,8 @@ Diff repasado: `bc451fd8` (solo líneas de H-GEO y H-HASH en `triage-2026-12-20.
 
 Sin hallazgos nuevos.
 
+## Repaso final (r497-repaso-docs2, Opus, 2026-12-20)
+Diff repasado: `d3c79f1d` (solo `triage-2026-12-20.md`). Filtro: `tools/validar-docs.ps1` en el worktree de la rama: 1072 archivos, 0 errores, 0 avisos. H-RED solo tiene que ir después de la 052a, y la 060/TD-496 queda retirada como inalcanzable (D78). Se añade el aviso de comprobar el escenario antes de convertir una deuda en historia. TD-341 y TD-366 bajan de (a) a (a?): los totales cuadran (9 + 26 + 5 + 0 + 69 = 109). Grep de «060» en el triage: solo queda la nota de retirada, ya sin dependencia. Sin hallazgos nuevos.
+
 Veredicto: APROBADA
 Hallazgos abiertos: 0
