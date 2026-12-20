@@ -28,6 +28,18 @@ public sealed class ToolRegionDataTests : IDisposable
     public void BaseData_ToolRegionMarginChunks_HasTheProvisionalValue() =>
         Assert.Equal(1, ParametersOf(DataFolderTests.LoadBaseGame()).ToolRegionMarginChunks);
 
+    // Story 018b-1b: the replica of the tool in the game reads the same two values the publisher reads.
+    [Fact]
+    public void ToolRegion_OfTheBaseGame_GivesTheMarginAndTheFillDepthsOfTheTerraformingData()
+    {
+        var parameters = ParametersOf(DataFolderTests.LoadBaseGame());
+
+        var region = BaseGameContent.ToolRegion(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        Assert.Equal(
+            new ToolRegionData(parameters.ToolRegionMarginChunks, parameters.ColumnFillsDepthMax), region);
+    }
+
     [Theory]
     [InlineData(nameof(TerraformingParameters.ColumnFillsDepthMax))]
     [InlineData(nameof(TerraformingParameters.ToolRegionMarginChunks))]

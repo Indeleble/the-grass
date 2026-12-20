@@ -1,0 +1,413 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Presentation.Tests.View;
+using TheGrass.Presentation.Tools;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+using static TheGrass.Presentation.Tests.View.ViewFakes;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>Story tools 018b-1b: the roads tool between the valley and the publication, frame by frame.</summary>
+public class RoadToolFeedTests
+{
+    private const int ChunkSide = 16;
+    private const int Cells = ChunkSide * ChunkSide;
+    private const int Margin = 1;
+    private const int FillDepths = 2;
+    private const int AllChunks = 16;
+    private const double InsideChunkFive = 40;
+
+    // The relief was last edited before the first publication the tool sees: only the full snapshot carries it.
+    private const long ReliefEditedAt = 1;
+
+    private static readonly GridShape Shape = new(4 * ChunkSide, 4 * ChunkSide, ChunkSide);
+
+    private readonly PublisherRegistry _registry = new();
+    private readonly RecordingView _view;
+    private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
+    private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
+    private readonly HeldExecutor _executor = new();
+    private readonly RoadToolFeed _feed;
+    private long _step = ReliefEditedAt;
+
+    public RoadToolFeedTests()
+    {
+        _registry.Register(new FakePublisher(PublishTheWorld));
+        _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
+        _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
+        _view = new RecordingView(_registry.View);
+        var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape)
+        {
+            NewExecutor = () => _executor,
+            EvaluatorFor = _ => new OneProblem(),
+        };
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(new NoInbox()), world);
+        _feed = new RoadToolFeed(_view, _capture, controller);
+
+        // As the valley does when it is built: it asks for the whole replica once.
+        _feed.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
+    }
+
+    // CA-H018b1-5
+    [Fact]
+    public void TheFullSnapshotTheValleyTakesBeforeTheToolOpens_ReachesTheReplicaOfTheTool()
+    {
+        StartTheValley();
+        Draw();
+        _feed.Frame(toolOpen: true);
+
+        PublishAndTake();
+
+        var outcome = _capture.Build([5]);
+        Assert.Null(outcome.Error);
+    }
+
+    // CA-H018b1-5: the region is added to the interest of the valley, which keeps asking for its snapshot.
+    [Fact]
+    public void TheDeclaredRegion_KeepsTheInterestOfTheValley()
+    {
+        StartTheValley();
+        Draw();
+
+        _feed.Frame(toolOpen: true);
+
+        var declared = _view.Interests[^1];
+        Assert.True(declared.NeedsFullSnapshot);
+        Assert.Equal([0, 1, 2, 4, 5, 6, 8, 9, 10], declared.ToolRegionChunks);
+    }
+
+    // CA-H018b1-2
+    [Fact]
+    public void WithTheToolClosed_TheDeclaredRegionIsEmpty()
+    {
+        StartTheValley();
+        Draw();
+        _feed.Frame(toolOpen: true);
+        Assert.NotEmpty(_view.Interests[^1].ToolRegionChunks);
+
+        _feed.Frame(toolOpen: false);
+
+        var declared = _view.Interests[^1];
+        Assert.Empty(declared.ToolRegionChunks);
+        Assert.True(declared.NeedsFullSnapshot);
+    }
+
+    // CA-H018b-1
+    [Fact]
+    public void AChangeOfThePlan_IsAsked_AndItsAnswerIsTheResultAndTheSummary()
+    {
+        StartTheValley();
+        Draw();
+        _feed.Frame(toolOpen: true);
+        PublishAndTake();
+        _executor.Finish();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+
+        Assert.Equal((_plan.Version, true), (_feed.Result!.Version, _feed.Result.Succeeded));
+        Assert.Equal(1, _feed.Summary!.Problems);
+        Assert.False(_feed.IsCalculating);
+    }
+
+    // CA-H018b-1: while the new version calculates the drawing has no answer and the panel keeps the previous one.
+    [Fact]
+    public void WhileThePlanIsAskedAgain_TheResultIsNone_AndThePanelKeepsThePreviousSummary()
+    {
+        AnsweredPlan();
+        var previous = _feed.Summary;
+
+        _plan.PlacePoint(InsideChunkFive + 20, InsideChunkFive);
+        _feed.Frame(toolOpen: true);
+
+        Assert.Null(_feed.Result);
+        Assert.True(_feed.IsCalculating);
+        Assert.Same(previous, _feed.Summary);
+    }
+
+    // CA-H018b1-3
+    [Fact]
+    public void AFrameWithNothingNew_ChangesNothing_AndAllocatesNothing()
+    {
+        AnsweredPlan();
+        _feed.Frame(toolOpen: true);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var changed = false;
+        for (var frame = 0; frame < 100; frame++)
+        {
+            changed |= _feed.Frame(toolOpen: true);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.False(changed);
+    }
+
+    // CA-H018b1-6
+    [Fact]
+    public void ThePanelFacts_AreThoseOfThePlan_AndChangeWithItsVersion()
+    {
+        StartTheValley();
+        _feed.Frame(toolOpen: true);
+        Assert.Equal((false, false, false), (_feed.HasPlan, _feed.CanUndo, _feed.CanRedo));
+
+        Draw();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Equal((true, true, false), (_feed.HasPlan, _feed.CanUndo, _feed.CanRedo));
+    }
+
+    // CA-H018b1-6
+    [Fact]
+    public void UndoAndRedo_ActOnThePlan()
+    {
+        StartTheValley();
+        Draw();
+        _feed.Frame(toolOpen: true);
+        var drawn = _plan.Strokes.Count;
+
+        _feed.Undo();
+        _feed.Frame(toolOpen: true);
+        var undone = (_plan.Strokes.Count, _feed.CanRedo);
+        _feed.Redo();
+        _feed.Frame(toolOpen: true);
+
+        Assert.Equal((drawn - 1, true), undone);
+        Assert.Equal((drawn, false), (_plan.Strokes.Count, _feed.CanRedo));
+    }
+
+    // CA-H018b1-6: the dialog of the panel already asked, so the plan is emptied.
+    [Fact]
+    public void Discard_EmptiesThePlan()
+    {
+        StartTheValley();
+        Draw();
+        _feed.Frame(toolOpen: true);
+
+        _feed.Discard();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Equal((PlanState.Empty, false, false), (_plan.State, _feed.HasPlan, _feed.CanUndo));
+    }
+
+    // CA-H018b1-6: with the tool closed the panel acts on no plan, and shows none.
+    [Fact]
+    public void WithTheToolClosed_ThePanelShowsNoPlan_AndUndoDoesNothing()
+    {
+        StartTheValley();
+        Draw();
+        _feed.Frame(toolOpen: true);
+
+        Assert.True(_feed.Frame(toolOpen: false));
+        _feed.Undo();
+        _feed.Discard();
+
+        Assert.Equal((false, false), (_feed.HasPlan, _feed.CanUndo));
+        Assert.Equal(PlanState.Planned, _plan.State);
+    }
+
+    // The valley takes every publication through the feed and gives each one back, as ValleyTerrainFeed does.
+    private void TakeAll()
+    {
+        while (_feed.TryTakeNext(out var publication))
+        {
+            _feed.Release(publication);
+        }
+    }
+
+    // The game publishes its first step and, paused, the full snapshot the valley asked for.
+    private void StartTheValley()
+    {
+        _step = ReliefEditedAt + 1;
+        _registry.Publish(ContextOf(_step));
+        Assert.True(_registry.PublishBetweenSteps());
+        TakeAll();
+    }
+
+    private void PublishAndTake()
+    {
+        _registry.Publish(ContextOf(++_step));
+        TakeAll();
+    }
+
+    private void AnsweredPlan()
+    {
+        StartTheValley();
+        Draw();
+        _feed.Frame(toolOpen: true);
+        PublishAndTake();
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+        Assert.NotNull(_feed.Result);
+    }
+
+    private void Draw()
+    {
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+        _plan.FinishStroke();
+    }
+
+    // The relief goes only in the full snapshot; the column of the region goes in every publication that declares it.
+    private void PublishTheWorld(in PublishContext context, PublicationWriter writer)
+    {
+        if (context.WholeLayers)
+        {
+            for (var chunk = 0; chunk < AllChunks; chunk++)
+            {
+                writer.AddChunk<int>(TerrainViewLayers.Relief, chunk, ReliefEditedAt, Filled(100));
+            }
+
+            return;
+        }
+
+        foreach (var chunk in context.ToolRegionChunks.IsDefault ? [] : context.ToolRegionChunks)
+        {
+            writer.AddRegionChunk<byte>(TerrainViewLayers.Occupancy, chunk, _step, Filled<byte>(2));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnLock, chunk, _step, Filled<byte>(0));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnTopSubstrate, chunk, _step, Filled<byte>(1));
+            writer.AddRegionChunk<int>(TerrainViewLayers.ColumnTopThickness, chunk, _step, Filled(7));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnBottomSubstrate, chunk, _step, Filled<byte>(2));
+            writer.AddRegionChunk<int>(TerrainViewLayers.ColumnBottomTop, chunk, _step, Filled(50));
+            writer.AddRegionChunk<ushort>(TerrainViewLayers.ColumnFillCount, chunk, _step, Filled<ushort>(0));
+        }
+    }
+
+    private static T[] Filled<T>(T value) => Enumerable.Repeat(value, Cells).ToArray();
+
+    private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), new NoClosures(), Parameters, 0);
+
+    private static TerraformingParameters Parameters => new()
+    {
+        SegmentSizeM = 4,
+        TopLayerThicknessM = 1,
+        ExcavationWorkPerM3H = new Ratio(2, 1),
+        FillWorkPerM3H = new Ratio(1, 1),
+        OutcropRockWorkFactor = new Ratio(6, 1),
+        MassiveRockWorkFactor = new Ratio(12, 1),
+        RockWorkIncreasePerM = new Ratio(1, 10),
+        WallMaterials = [],
+        MaxBatterWidthM = 50,
+        StockpileCapacity = new Volume(2_000_000_000),
+        StockpilePreparation = new Duration(28_800_000),
+        UnderwaterHysteresisM = 0.02,
+        PlantRemoval = new Duration(3_600_000),
+        ColumnFillsDepthMax = 8,
+        ToolRegionMarginChunks = 1,
+    };
+
+    // The view of the simulation, which also notes every interest declared to it.
+    private sealed class RecordingView(ISimulationView inner) : ISimulationView
+    {
+        public List<ViewInterest> Interests { get; } = [];
+
+        public GameStatePublication GameState => inner.GameState;
+
+        public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) => inner.TryTakeNext(out publication);
+
+        public void Release(StepPublication publication) => inner.Release(publication);
+
+        public void SetInterest(ViewInterest interest)
+        {
+            Interests.Add(interest);
+            inner.SetInterest(interest);
+        }
+    }
+
+    // Runs the last job asked for only when the test says so, to see a plan that is being calculated.
+    private sealed class HeldExecutor : IPreviewExecutor
+    {
+        private readonly InlinePreviewExecutor _inline = new();
+        private Func<PreviewResult>? _held;
+
+        public void Start(Func<PreviewResult> job) => _held = job;
+
+        public bool TryTake([NotNullWhen(true)] out PreviewResult? result) => _inline.TryTake(out result);
+
+        public void Finish()
+        {
+            if (_held is { } job)
+            {
+                _held = null;
+                _inline.Start(job);
+            }
+        }
+    }
+
+    private sealed class OneProblem : IPlanEvaluator<RoadPlan>
+    {
+        public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result) =>
+            result.AddPart(PlanPartClass.NotBuildable);
+    }
+
+    private sealed class NoReaders : IWorldReaders
+    {
+        public IRoadNetworkReader Roads => throw new NotSupportedException();
+
+        public ITerrainReader Terrain => throw new NotSupportedException();
+    }
+
+    private sealed class TestRules : IRoadRulesReader
+    {
+        public int MinNodeSpacingMm => 1000;
+
+        public int MaxRoadWidthMm => 4000;
+
+        public JunctionShape JunctionShape => new(1_000, 4_000, TestStrokeLimits.ToleranceMm);
+
+        public JunctionLimits JunctionLimits => TestStrokeLimits.Junctions;
+
+        public RoadElevationRules Elevation => throw new NotSupportedException();
+
+        public ImmutableArray<RoadTypeLimits> Types { get; } = [new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, 1500, 4000)];
+
+        public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
+    }
+
+    private sealed class NoInbox : IPlayerCommandInbox
+    {
+        public int QueuedCount => 0;
+
+        public CommandTicket Submit<TCommand>(in TCommand command)
+            where TCommand : struct => throw new NotSupportedException();
+
+        public IPlayerCommandBatch BeginBatch() => throw new NotSupportedException();
+
+        public bool TryWithdraw(CommandTicket ticket) => false;
+    }
+
+    private sealed class NoClosures : ILoadedWalkingClosures
+    {
+        public void CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells)
+        {
+        }
+    }
+
+    private sealed class NoAudit : IResourceAudit
+    {
+        public void Entered(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Left(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Restart(IEnumerable<Lot> held)
+        {
+        }
+
+        public IReadOnlyList<ConservationViolation> Check(ResourceSites sites) => [];
+    }
+}
