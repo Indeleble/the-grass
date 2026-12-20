@@ -4,9 +4,15 @@
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-20 (sesión r437, permiso del usuario del 2026-12-20) por el hueco H7 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: ADR-0014 y ADR-0028 dejan preguntas con el disparador «primera historia de rutas» y esa historia no tenía épica.
 
 ## Visión general
-Rutas a escala para los colonos (500 vivos, margen ×2): búsqueda en pasillo de sectores con campos de destino compartido, conectividad incremental, salidas al pico, elección del ocio cerca de donde está el colono, asignación con coste de ruta y viajes de logística. Es correcto que no tenga historias todavía: el primer hito visible y el MVP van sin colonos (D129, `production/informes/decisiones-2026-12-12.md`, 2026-12-17); por eso se aplaza.
+Rutas a escala para los colonos (500 vivos, margen ×2): búsqueda en pasillo de sectores con campos de destino compartido (que usan la conectividad ya hecha), salidas al pico, elección del ocio cerca de donde está el colono, asignación con coste de ruta y viajes de logística. Es correcto que no tenga historias todavía: el primer hito visible y el MVP van sin colonos (D129, `production/informes/decisiones-2026-12-12.md`, 2026-12-17); por eso se aplaza.
 
-Lo que ya existe no se repite: las primitivas de paso (vecindad de 8, diagonal de 2828 mm, muro como cara; ADR-0016 D10, confirmadas por SP-6) y el coste del paso están en geometría compartida 016 y caminos 019 (auditoría, §1).
+Lo que ya existe no se repite (auditoría, §1):
+
+| Qué | Dónde | Estado |
+|---|---|---|
+| Primitivas del paso (vecindad de 8, diagonal de 2828 mm, muro como cara; ADR-0016 D10, confirmadas por SP-6) y su coste en ms (`Routing/StepCost.cs`) | [geometría compartida 016](../stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md) | Hecha |
+| Factor de velocidad F1 y rejilla de rutas derivada | [caminos 012](../stories/caminos/historia-012-factor-de-velocidad.md), [caminos 016](../stories/caminos/historia-016-rejilla-de-rutas.md) | Hechas (2026-12-16) |
+| Conectividad incremental por sectores y zonas; «no hay ruta» sin buscar (ADR-0014 D5) | [caminos 019](../stories/caminos/historia-019-conectividad-por-sectores.md) | Hecha (2026-12-16) |
 
 ## Decisiones que la gobiernan
 - **ADR-0014** (aprobado el 2026-12-07), con R1, R2, R3, R8, R9, R11 y R12 (ronda 11, `production/informes/decisiones-2026-12-07.md`) y sus notas posteriores: SP-6c con R25, R26 y R27, y SP-6d con R28 a R34.
