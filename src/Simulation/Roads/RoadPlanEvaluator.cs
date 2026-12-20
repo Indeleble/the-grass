@@ -164,7 +164,8 @@ internal sealed partial class RoadPlanChecks
         _pieces = _graph.Pieces;
         _shape = world.Terrain.Shape;
         _elevation = new RoadPlanElevation(_plan, _topology, roads, rules, new GroundSurface(world.Terrain));
-        _junctions = new RoadPlanJunctions(roads, rules, _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
+        _junctions = new RoadPlanJunctions(
+            new PlanJunctionSet(roads, rules, _graph.Stops, _graph.Edges), _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
     }
 
     /// <summary>The width a section is built with, within the range of its type.</summary>
