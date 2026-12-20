@@ -15,7 +15,7 @@ if ([string]::IsNullOrEmpty($Raiz)) { $Raiz = Split-Path $PSScriptRoot -Parent }
 function Get-Estado {
     param([string]$Texto)
     $t = ($Texto -replace '[*:]', '').Trim()
-    if ($t -match '^(Hecha|Implementada|Lista|Bloqueada|Partida)') { return $Matches[1] }
+    if ($t -match '^(Hecha|Implementada|Lista|Bloqueada|Partida|Descartada)') { return $Matches[1] }
     if ($t -match '^En ') { return 'En curso' }
     return 'Otro'
 }
@@ -45,7 +45,7 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
         $cab = Select-String -Path $ficha.FullName -Pattern '^> \*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
         if (-not $cab) { continue }
         $estadoFicha = Get-Estado $cab.Matches[0].Groups[1].Value
-        if ($estadoFila -eq 'Partida' -or $estadoFicha -eq 'Partida') { continue }
+        if ($estadoFila -in @('Partida','Descartada') -or $estadoFicha -in @('Partida','Descartada')) { continue }
         if ($estadoFila -ne $estadoFicha) {
             Write-Host "$nombre $id : la fila dice $estadoFila y la ficha $estadoFicha"; $hallazgos++
         }
