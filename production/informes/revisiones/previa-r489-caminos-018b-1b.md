@@ -41,9 +41,25 @@ Diff `main...sesion/r489-caminos-018b-1b` (7 commits, `e7154ae0..5fd90d99`), con
 
 **Aceptado, no queda abierto:** con un trazo de un solo punto o sin reglas, `IsCalculating` sigue verdadero. Está anotado en la ficha como `[PREGUNTA: aplicada la recomendada]` y coincide con lo que hace el dibujo.
 
-## Para la principal
-- TD-359: el disparador se ha cumplido (M1). Pasarla a `Lista` con su historia (Simulation/Session y Loop, fuera de esta rama).
-- Antes del repaso hacen falta: el arreglo de M2 y m3 con sus tests, y la nota de M1 en la ficha.
+## Repaso (2026-12-20, `5fd90d99..325526bb`, 6 commits)
+Filtro: `comprobar-premisas.ps1 -Ruta src/Presentation/Tools`, sin hallazgos. `validar-docs.ps1`: 1069 archivos, 0 errores. No he compilado. Tomo el verde de la ficha (Presentation 1947, Simulation 8858).
+- **M2: corregido** (`36ce1094` test, `a8330609` fix).
+  - `RoadToolFeed.Frame` ya declara antes de `controller.Frame` (`RoadToolFeed.cs:84-92`).
+  - `RoadPlanController.Frame` solo pregunta si `RegionArrived()` (`RoadPlanController.cs:83`). Esa función mira si `_capture.Region` está contenida en `ToolRegionChunks` de la última publicación aplicada (`:136-153`). Las dos listas salen ordenadas (`SortedSet`) y el recorrido no reserva memoria.
+  - **¿Puede quedarse calculando para siempre?** No. La publicación se construye con `_pool.Interest`, leído una vez (`PublisherRegistry.cs:106-109`). Así que una publicación que llega antes de la declaración trae la región vieja y solo prolonga la espera hasta la siguiente. El publicador sirve exactamente la región declarada, sin recortes ni tope (`TerrainPublisher.cs:57-68`). `WithMargin` y `ChunkOf` recortan al mapa (`CaptureBuilder.cs:150-152`, `RoadPlanController.cs:224-225`), así que en el borde la región declarada y la servida son la misma. Al fusionar pasos en un búfer retenido se guarda la región del último paso, y los trozos de los dos van juntos (`StepPublication.Merge`).
+  - Una publicación sin trozos nuevos también trae `ToolRegionChunks`, así que desbloquea. Lo prueba `APublicationThatChangesNothingThePlanReads_AsksNothing`, y la forma la cubre el test de alimentador de la región que llega.
+  - **Consultas perdidas:** ninguna. La versión se vuelve a comparar en cada fotograma, y al llegar la región se pregunta por la versión de ese momento. Borrar `_stale` durante la espera no pierde nada: la publicación que trae la región lo vuelve a poner.
+  - **Llamadores:** en producción, solo `RoadToolFeed.cs:65`. En los tests, cuatro llamadas en `RoadPlanControllerTests`, con `AllChunksRegion`, igual que el interés del doble. Los tests del controlador que no declaran tienen `Region` vacía y pasan sin esperar, que es lo correcto.
+- **m3: corregido** (`76e60280` test, `bdad8aa9` fix). `Summary => _open ? _summary : null` (`RoadToolFeed.cs:42`). `_summary` se conserva, así que el resumen vuelve al reabrir sin que haga falta otra respuesta.
+- **Tests:** `TheQueryWaitsForTheRegion` no es tautológico. Antes del arreglo, la consulta se hacía sin la región y daba un `PreviewResult` fallido: el fallo inicial anotado es `Assert.Null … Succeeded = False`, en 5 tests. Sin consulta, `Result` es null; con cualquier consulta, aunque falle, no lo es. `APlanThatEntersChunksNotDeclaredYet_…` afirma además que el trozo 7 se declara y que al final la respuesta es la de la versión actual y sale bien.
+- **Ficha:** cita la historia 018 de `publicacion-a-la-vista` (su archivo existe en `main`) y ya no la «066». Deja la captura para cuando el tiempo esté en marcha o tras esa historia. Hay 5 archivos de producción.
+- **M1:** aceptado como historia 018 de `publicacion-a-la-vista`. No cuenta.
+- **Nuevos:** ninguno en la rama.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Para la principal
+- **Nota para la historia 018 de `publicacion-a-la-vista`** (no es un defecto de esta rama). Desde el arreglo de M2, `RegionArrived` se fía de `ToolRegionChunks`. Pero `PublishBetweenSteps` escribe con `StateOnly`, que descarta los trozos (`PublicationWriter.cs:109`), y `TerrainPublisher.PublishColumn` marca `_columnSent` igualmente (`TerrainPublisher.cs:118`).
+  - Si la 018 vuelve a publicar así, la región se daría por servida sin trozos, y esas columnas no se mandarían nunca. El resultado sería un «No se pudo comprobar» permanente.
+  - CA-H018pv-6 lo detectaría. Conviene añadir a la ficha que la publicación entre pasos tiene que llevar los trozos de la región nueva.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
