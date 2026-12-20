@@ -23,9 +23,10 @@
 - [ ] CA-H061-4: el hash del día 1 (SimCli) no cambia en la partida base; el test de propiedad de la 057 sigue en verde.
 
 ## Archivos
-Producción: 4 (a recontar contra `main`; si salen más de 5, partir).
-- src/Simulation/Roads/RoadPlanRamps.cs
-- src/Simulation/Roads/RoadPlanEvaluator.cs (con la deuda TD-493 EXACTA de esfuerzo M: leer su disparador y decir en el informe si se cumple; no pagarla aquí)
+Producción: 4, recontados contra `main` (r494, 2026-12-20): no se parte. Sin choque por archivo con 058 (`RoadPlanLimits.cs`, `Presentation/Tools/*`) ni con 018b-1b (`RoadToolFeed`, `ValleyView`): puede ir en paralelo a ellas.
+**Aviso para quien la ejecute**: `RoadPlanTopology.cs` ya tiene `PlanCrossings` (línea 264, de la 057), que cruza dos tramos del plano con el mismo criterio que la construcción. El primer paso de CA-H061-5 es escribir su test: si ya pasa, el criterio queda cumplido por la 057, TD-468 se cierra y la ficha baja a 3 archivos; si falla (solapes, no cruces), se arregla ahí. En el informe se dice cuál de los dos casos fue.
+- src/Simulation/Roads/RoadPlanRamps.cs (líneas 54-55: `Over` situa la pieza con `ClosestOn`, que no distingue un tramo que pasa dos veces; CA-H061-1 lo pasa a `AxisWalk`)
+- src/Simulation/Roads/RoadPlanEvaluator.cs (`NodeSpacing`, línea 291: compara con `_newStops`, que incluye paradas sin nodo; con la deuda TD-493 EXACTA de esfuerzo M: leer su disparador y decir en el informe si se cumple; no pagarla aquí)
 - src/Simulation/Roads/RoadPlanJunctions.cs
 - src/Simulation/Roads/RoadPlanTopology.cs (TD-468)
 

@@ -1,12 +1,12 @@
 # Historia 052: La red de caminos publicada lleva las piezas de sus uniones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Partida el 2026-12-20 en [052a](historia-052a-la-red-guarda-sus-piezas.md) (la red guarda sus piezas: CA-1, 2, 3, 5, 6) y [052b](historia-052b-publicar-las-piezas-por-trozo.md) (publicarlas por trozo: CA-4) tras el recuento de la sesión r494 contra `main` (6-7 archivos, más de 5). Esta ficha queda como índice y como fuente del recuento.
 > **Capa**: Base (publicación de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus: núcleo de caminos)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-20 (repaso r427: C6-C9)
+> **Última actualización**: 2026-12-20 (partida por r494; antes, repaso r427: C6-C9)
 
 ## Contexto
 **Origen**: propuesta P-1 del análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md` y hallazgo H2 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: la red no guarda ni publica las piezas de las uniones (`PublishedRoadSection`, `src/Simulation/Publication/PublishedRoadNetwork.cs:44-55`, solo lleva eje y ancho), así que render 022 calcula el campo sobre eje + ancho y los caminos construidos no tendrán la forma del plano (sin plataforma ni esquinas redondeadas). La 013a lo dejó escrito (`historia-013a-…md`, `[PREGUNTA: aplicada la recomendada]`: «los polígonos entran con la historia de caminos que los calcule»).
@@ -24,7 +24,15 @@
 - [ ] CA-H052-5: el hash del estado es el mismo con y sin piezas (son derivadas) y el punto del día 1 12:00 (`f0111ffd7b28c296`) no cambia.
 - [ ] CA-H052-6: las piezas de un camino ya construido coinciden con las que la 038 da para el mismo plano antes de confirmarlo: se comparan por el hash de I7 (topología y geometría canónicas sin identificadores, CA-H038-7), así que los provisionales no cuentan. Lo que se ve en el plano es lo que se construye. Las piezas no llevan altura (CA-H038-1, fila pendiente «Cota en las piezas»).
 
-## Archivos
+## Recuento r494 (2026-12-20, contra `main`)
+El recuento anterior (4-5, contra `0f66c30e`) olvidaba tres cosas que el código actual exige:
+- `RoadNetwork` **no tiene `IRoadRulesReader`**, y `RoadPlanPieces.OfNetwork` lo necesita (`RoadPlanPieces.cs:126`): hay que inyectarlo en `RoadNetwork.Create` (`SessionRoads.cs:40`) y en la carga (`RoadNetwork.Saving.cs:33`). Eso añade `SessionRoads.cs`.
+- La carga **sí** pasa por un punto común (`RebuildDerived`, `RoadNetwork.Saving.cs:75`), pero está en `Saving.cs`: una línea allí, así que `Saving.cs` cuenta siempre.
+- `PublishedRoadNetwork` (`Publication/`) ya referencia `Roads`, pero las piezas por trozo con su canónico y las aristas del borde piden un tipo publicado y un índice por trozo: un archivo nuevo (`PublishedRoadPieces.cs`).
+Total: `RoadNetworkPieces.cs` (nuevo), `RoadNetwork.cs`, `RoadNetwork.Saving.cs`, `SessionRoads.cs`, `RoadNetworkPublisher.cs`, `PublishedRoadNetwork.cs`, `PublishedRoadPieces.cs` (nuevo) = **7**. Se parte: 052a (4) + 052b (3). Los CA conservan su numeración `CA-H052-n`.
+Choques: la 060 está descartada y ya no hay orden con la 052a. Ninguna rama abierta (018b-1b, 058) toca `Simulation/Roads/RoadNetwork*` ni `Publication/`.
+
+## Archivos (recuento anterior, superado por el de arriba)
 Producción: 4 (5 si la carga no pasa ya por un punto común de reconstrucción), recontados contra `0f66c30e`.
 - src/Simulation/Roads/RoadNetworkPieces.cs (nuevo: piezas derivadas de la red, reconstrucción y actualización por edición)
 - src/Simulation/Roads/RoadNetwork.cs (las mantiene al añadir, transicionar y sustituir tramos)
