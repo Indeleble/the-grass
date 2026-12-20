@@ -22,15 +22,15 @@ Depende de: 011, 012, 013, 018 (hechas). Después de la 038 si comparten `Camera
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación; refactors aparte.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (pendiente del usuario: ver **Capturas** en Evidencias)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 ## Evidencias
 - **Fallo inicial** (commits `d9c054fe` y `18f2ec31`, firmas que compilan: `PointerLeft` vacío y `ToolSelector.NoToolProfileId` público): `LoseFocus_WithTheCursorAtTheEdge_StopsTheEdgeScroll` y `PointerLeft_WithTheCursorAtTheEdge_StopsTheEdgeScroll` fallan con `Assert.Equal() Failure: Values differ · Expected: 2000 · Actual: 1925`; `TheNoToolProfileId_IsDeclaredOnlyOnce` con `Collections differ at index 0 · Expected: "ToolSelector.NoToolProfileId" · Actual: "CameraController.ProfileId"`.
-- **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"` en verde (Simulation.Tests 8752/8752); `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos.
-- **Capturas**: PENDIENTES de revisión del usuario (con `edge_scroll` activado: sacar el ratón de la ventana y cambiar de ventana con el cursor en el borde; la cámara no debe seguir desplazándose).
+- **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"` tras el arreglo de revisión (`9bda09f7`): Simulation.Tests 8752/8752 y Presentation.Tests 1880/1881. El único fallo es `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames(stepsPerFrame: 5)` (asignaciones medidas, ajeno a esta historia: tiempo, no cámara), que pasa en solitario (13/13) y se trata como intermitente bajo carga; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos.
+- **Capturas**: PENDIENTES de revisión del usuario (con `edge_scroll` activado: sacar el ratón de la ventana y cambiar de ventana con el cursor en el borde; la cámara no debe seguir desplazándose). Caso añadido: con la ventana sin foco, pasar el ratón por su borde (Windows entrega movimiento a ventanas sin foco; `PointerMoved` volvería a activar el borde, comportamiento que el CA no fija): anotar qué ocurre.
 - Limitación: `CameraNode` no se compila en `Presentation.Tests` (usa Godot), así que su ausencia de literal se comprobó con `grep` sobre `src`; el test cubre `CameraController`, `ToolSelector` y los dobles.
-- Arreglo en el commit funcional del CA-3: el test contaba su propia constante y `ValleyFixtures.Profile` como literales; pasaron a `static readonly`.
+- Arreglo en el commit funcional del CA-3: el test contaba su propia constante y `ValleyFixtures.Profile` como literales; pasaron a `static readonly`. Corregido tras la revisión previa (`9bda09f7`): el barrido ignora los tipos de `TheGrass.Presentation.Tests` y ambas constantes vuelven a `const`; mutación comprobada (un `const "no_tool"` en `CameraController` hace caer el test).
 
 ## Revisión de código
 Autorrevisión (sin subagentes): 4 archivos de producción, sin números de diseño, sin asignaciones nuevas por fotograma; `LoseFocus` reutiliza `PointerLeft`. Hallazgos: ninguno. Falta la revisión independiente previa a la integración.
