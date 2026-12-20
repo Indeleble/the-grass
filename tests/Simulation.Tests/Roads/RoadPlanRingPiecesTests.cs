@@ -23,6 +23,9 @@ public sealed class RoadPlanRingPiecesTests
 
     private static RoadPlanRules Rules => RoadRulesOfData.Rules;
 
+    private static StraightStrokeLimits Limits => new(
+        new CurveLimits(Rules.Types[0].MinCurveRadiusMm, Rules.JunctionShape.ToleranceMm), Rules.JunctionLimits);
+
     // CA-H067-1: a ring of one node, min_ring 1.
     [Fact]
     public void ClosedSquare_IsDrawnWhole_WithSquareEndsWhereItCloses()
@@ -68,14 +71,28 @@ public sealed class RoadPlanRingPiecesTests
     [Fact]
     public void RoundedAlpha_DrawsItsLoopWithSimpleContours()
     {
-        var limits = new StraightStrokeLimits(
-            new CurveLimits(Rules.Types[0].MinCurveRadiusMm, Rules.JunctionShape.ToleranceMm), Rules.JunctionLimits);
-        var stroke = StraightStroke.Round([new(0, 0), new(40_000, 20_000), new(40_000, 0), new(0, 20_000)], Width, limits)!.Stroke;
+        var stroke = StraightStroke.Round([new(0, 0), new(40_000, 20_000), new(40_000, 0), new(0, 20_000)], Width, Limits)!.Stroke;
         var plan = RoadPlanPiecesTests.Plan(new RoadPlanSection(stroke, Width));
 
         var pieces = RoadPlanPiecesTests.Of(plan);
 
         Assert.Equal([1], MinRings(plan));
+        AssertAxisCovered(plan, pieces);
+        AssertNoEdgesMeet(pieces, (_, _) => true);
+    }
+
+    // Previa r506 M1: rounded, this stroke of the grid of story 039 crosses itself twice 2.8 m apart, and the
+    // piece of min_ring 2 that goes round from one crossing to the other has no bend: square at both ends, so close
+    // together, its contour would cross itself. Every contour is simple.
+    [Fact]
+    public void RoundedStrokeCrossingItselfTwiceCloseTogether_DrawsItsRingWithSimpleContours()
+    {
+        Mm2[] points = [new(110_000, 80_000), new(100_000, 80_000), new(80_000, 99_997), new(100_000, 120_000), new(90_000, 80_000), new(90_000, 90_000)];
+        var plan = RoadPlanPiecesTests.Plan(new RoadPlanSection(StraightStroke.Round(points, Width, Limits)!.Stroke, Width));
+
+        var pieces = RoadPlanPiecesTests.Of(plan);
+
+        Assert.Contains(2, PieceRings(plan));
         AssertAxisCovered(plan, pieces);
         AssertNoEdgesMeet(pieces, (_, _) => true);
     }
