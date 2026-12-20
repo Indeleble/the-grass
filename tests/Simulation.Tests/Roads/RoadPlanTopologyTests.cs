@@ -15,6 +15,7 @@ public sealed class RoadPlanTopologyTests
 {
     private const int Path = 1_500;
     private const int Wide = 3_000;
+    private const int Width = 4_000;
 
     private static readonly RoadPlanRules Rules = RoadRulesOfData.Rules;
 
@@ -272,6 +273,89 @@ public sealed class RoadPlanTopologyTests
         Assert.True(first.Matches(second));
     }
 
+    // CA-H066-1: a stroke that crosses itself makes a node there, passed twice, and its loop is a ring.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Stroke_CrossingItself_PassesTwiceThroughANodeThere(bool isClosed)
+    {
+        Mm2[] alpha = [new(0, 0), new(40_000, 20_000), new(40_000, 0), new(0, 20_000)];
+        var plan = Plan(Polyline(Width, isClosed ? [.. alpha, new(0, 0)] : alpha));
+        var crossing = new Mm2(20_000, 10_000);
+
+        var stops = Resolve(new TestNetwork(), plan).Single().Stops;
+        var parts = Evaluate(new TestNetwork(), plan).Parts;
+
+        Assert.Equal([new(0, 0), crossing, crossing, isClosed ? new(0, 0) : new(0, 20_000)], stops.Select(stop => stop.Position));
+        Assert.All(stops, stop => Assert.Equal(RoadStopKind.NewNode, stop.Kind));
+        Assert.Equal(stops[1].Identity, stops[2].Identity);
+        Assert.Contains(parts, part => part.Class == PlanPartClass.NotBuildable && HasReason(part, RoadPlanReasons.MinRing));
+    }
+
+    // CA-H066-2: a crossing just on a vertex comes from both of its chords and is still one node.
+    [Fact]
+    public void Crossing_JustOnAVertex_IsASingleNode()
+    {
+        var vertex = new Mm2(20_000, 0);
+        var plan = Plan(
+            Polyline(Width, new(0, 0), vertex, new(20_000, 20_000)),
+            Polyline(Width, new(10_000, -10_000), new(30_000, 10_000)));
+
+        var topology = Resolve(new TestNetwork(), plan);
+
+        Assert.Equal([new(0, 0), vertex, new(20_000, 20_000)], topology[0].Stops.Select(stop => stop.Position));
+        Assert.Equal([new(10_000, -10_000), vertex, new(30_000, 10_000)], topology[1].Stops.Select(stop => stop.Position));
+    }
+
+    // CA-H066-3: a stroke near itself, a bend and a closed square make no node of their own.
+    [Theory]
+    [InlineData("U")]
+    [InlineData("bend")]
+    [InlineData("closed square")]
+    public void Stroke_NotCrossingItself_MakesNoNodeOfItsOwn(string shape)
+    {
+        Mm2[] points = shape switch
+        {
+            "U" => [new(0, 0), new(20_000, 0), new(20_000, 3_000), new(0, 3_000)],
+            "bend" => [new(0, 0), new(20_000, 0), new(20_000, 20_000)],
+            _ => [new(0, 0), new(30_000, 0), new(30_000, 30_000), new(0, 30_000), new(0, 0)],
+        };
+
+        var stops = Resolve(new TestNetwork(), Plan(Polyline(Width, points))).Single().Stops;
+
+        Assert.Equal([points[0], points[^1]], stops.Select(stop => stop.Position));
+    }
+
+    // CA-H066-3, guard of N4: the same existing node from its crossing and from the foot of its projection is one stop.
+    [Fact]
+    public void ExistingNode_FoundAtTwoDistancesOfOneChord_IsASingleStop()
+    {
+        Assert.Equal(2_000, Rules.MinNodeSpacingMm);
+        var network = new TestNetwork();
+        network.AddSection(new(0, 0), 0, new(20_000, 0), 0, Width);
+
+        var stops = Resolve(network, Plan(Polyline(Width, new(-9_000, -10_000), new(11_000, 10_000)))).Single().Stops;
+
+        Assert.Equal([RoadStopKind.NewNode, RoadStopKind.ExistingNode, RoadStopKind.NewNode], stops.Select(stop => stop.Kind));
+        Assert.Equal(network.FirstNode.Value, stops[1].EntityId);
+    }
+
+    // CA-H066-4: the crossings of a stroke with another one and with itself are all kept.
+    [Fact]
+    public void Stroke_CrossingItselfAndAnother_KeepsEveryPass()
+    {
+        var (below, crossing, above) = (new Mm2(10_000, 5_000), new Mm2(20_000, 10_000), new Mm2(10_000, 15_000));
+        var plan = Plan(
+            Polyline(Width, new(0, 0), new(40_000, 20_000), new(40_000, 0), new(0, 20_000)),
+            Polyline(Width, new(10_000, -10_000), new(10_000, 30_000)));
+
+        var topology = Resolve(new TestNetwork(), plan);
+
+        Assert.Equal(
+            [new(0, 0), below, crossing, crossing, above, new(0, 20_000)], topology[0].Stops.Select(stop => stop.Position));
+        Assert.Equal([new(10_000, -10_000), below, above, new(10_000, 30_000)], topology[1].Stops.Select(stop => stop.Position));
+    }
+
     private static ImmutableArray<RoadSectionTopology> Resolve(TestNetwork network, RoadPlan plan) =>
         RoadPlanTopology.Resolve(plan, network, Rules);
 
@@ -297,6 +381,9 @@ public sealed class RoadPlanTopologyTests
 
     private static RoadPlanSection Section(int widthMm, Mm2 start, Mm2 end, int sagittaMm) =>
         new(new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]), widthMm);
+
+    private static RoadPlanSection Polyline(int widthMm, params Mm2[] points) =>
+        new(new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]), widthMm);
 
     private sealed class TestWorld(IRoadNetworkReader roads) : IWorldReaders
     {
