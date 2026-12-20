@@ -174,6 +174,12 @@ public sealed class RoadPlanPiecesTests
             var points = GridStroke(random);
             var plan = Plan(Road(Wide, points));
             var network = new PieceTestNetwork();
+            if (RoadPlanTopology.Resolve(plan, network, Rules).Single().Stops.Length > 2)
+            {
+                // A stroke that crosses itself has a node there (066): it is no section with two nodes.
+                continue;
+            }
+
             network.Add(Wide, points);
 
             var planned = Hash(Of(plan));
