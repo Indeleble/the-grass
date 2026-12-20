@@ -201,7 +201,8 @@ internal sealed class SectionResolver
     private static int HeightAt(NearSection near, Mm2 at, RoadNode start, RoadNode end)
     {
         var along = RoadPlanTopology.ClosestOn(near.Axis, at).LengthAlongMm;
-        var length = RoadPlanTopology.ClosestOn(near.Axis, near.Axis.Span[^1]).LengthAlongMm;
+        // Walked, as the split measures it (SplitSectionHandler): its end may lie where it passed before.
+        var length = AxisWalk.LengthOf(near.Axis.Span);
         var rise = Exact.Rounded((Int128)((long)end.HeightTenthMm - start.HeightTenthMm) * along, length);
 
         return Exact.ToGrid(start.HeightTenthMm + rise);
