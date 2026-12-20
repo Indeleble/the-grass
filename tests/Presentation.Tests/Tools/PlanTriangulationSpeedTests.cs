@@ -18,8 +18,8 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     private const int CellMm = 1_000;
     private const int WideMm = 4_000;
 
-    // [PREGUNTA: aplicada la recomendada — data/ has no budget for the plan yet: the one of ADR-0016 D6 (≤ 2 ms of CPU
-    // per frame for the geometry of the plan), here in the test only, until it moves to data/]
+    // The budget of ADR-0016 D6, ≤ 2 ms of CPU per frame for the geometry of the plan. Decided by the main session
+    // (2026-12-20): it lives here, in the test only, while data/ has no budget for the plan.
     private const double BudgetMs = 2;
 
     // Medians of several runs, after a warm one, so one slow run does not decide. The measures of time go with the
@@ -30,8 +30,9 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     // not double, aside); one that walks the ring for each ear doubles with it.
     private const double GrowthPerVertex = 1.5;
 
-    // CA-H059-1: over the strokes of the property test of story 040 (fixed seed), every piece is cut into the very
-    // triangles, in the very order, that the cut of story 040 gave; the tie between two ears as short is explicit.
+    // CA-H059-1: over the strokes of the property test of story 040 (fixed seed), the ring of every piece, unsplit and
+    // split, is cut into the very triangles, in the very order, that the cut of story 040 gave; the tie between two
+    // ears as short is explicit.
     [Fact]
     public void GridStrokes_AreCutIntoTheSameEars_AsStory040()
     {
@@ -41,15 +42,62 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         {
             var points = PlanPieceMeshTests.GridStroke(random);
             var pieces = PlanPieceMeshTests.PiecesOf(WideMm, [points]);
-            foreach (var piece in pieces.Pieces.Where(piece => piece.Contour.Distinct().Count() == piece.Contour.Length))
+            foreach (var piece in pieces.Pieces)
             {
-                var alone = pieces with { Pieces = [piece] };
-                compared += AssertSameEars(PlanPieceMesh.Of(alone, Unsplit), string.Join(" → ", points));
-                compared += AssertSameEars(PlanPieceMesh.Of(alone, CellMm), string.Join(" → ", points));
+                compared += AssertSameEarsUnsplitAndSplit(RingOf(piece, pieces), string.Join(" → ", points));
             }
         }
 
-        Assert.True(compared > 1_000, $"Only {compared} pieces compared");
+        Assert.True(compared > 1_000, $"Only {compared} rings compared");
+    }
+
+    // CA-H059-1, rings with a point twice (a piece pinched at a corner, or a spike out and back): the strokes above
+    // give none, and a point repeated at another position must still keep a corner from being an ear, as in story 040.
+    [Fact]
+    public void RingsWithAPointTwice_AreCutIntoTheSameEars_AsStory040()
+    {
+        PlanPointMm[] pinched = [new(0, 0), new(4_000, 0), new(4_000, 4_000), new(8_000, 4_000), new(8_000, 8_000), new(4_000, 8_000), new(4_000, 4_000), new(0, 4_000)];
+        PlanPointMm[] notched = [new(0, 0), new(8_000, 0), new(8_000, 8_000), new(4_000, 8_000), new(4_000, 3_000), new(4_000, 8_000), new(0, 8_000)];
+        var compared = AssertSameEarsUnsplitAndSplit(RingOf(pinched), "pinched") + AssertSameEarsUnsplitAndSplit(RingOf(notched), "notched");
+
+        var random = new Random(39);
+        for (var trial = 0; trial < 400; trial++)
+        {
+            var points = PlanPieceMeshTests.GridStroke(random);
+            var pieces = PlanPieceMeshTests.PiecesOf(WideMm, [points]);
+            foreach (var piece in pieces.Pieces)
+            {
+                var ring = piece.Contour.Select(vertex => pieces.Vertices[vertex]).ToList();
+                var at = random.Next(ring.Count);
+                var spike = new PlanPointMm(ring[at].X + random.Next(-3_000, 3_001), ring[at].Z + random.Next(1, 3_001));
+                ring.InsertRange(at + 1, [spike, ring[at]]);
+                compared += AssertSameEarsUnsplitAndSplit(RingOf([.. ring]), string.Join(" → ", points));
+            }
+        }
+
+        Assert.True(compared > 1_000, $"Only {compared} rings compared");
+    }
+
+    // CA-H059-3, the worst click: with nothing drawn yet, a straight stroke of 600 m makes a new band of some 1200
+    // vertices split at 1 m that no ring of the cache holds, so the whole of it is cut into ears.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void AClickThatDrawsAStraightStrokeOf600M_IsTriangulatedWithinTheBudget()
+    {
+        var after = PlanPieceMeshTests.PiecesOf(WideMm, [[new(100_000, 100_000), new(700_000, 100_000)]]);
+
+        var median = MedianMs(() =>
+        {
+            var cache = new PlanMeshCache();
+            cache.Of(PlanPieceSet.Empty, CellMm);
+            var start = Stopwatch.GetTimestamp();
+            cache.Of(after, CellMm);
+            return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        });
+
+        var vertices = PlanPieceMesh.Of(after, CellMm).VerticesMm.Length;
+        output.WriteLine($"The worst click, a straight stroke of 600 m ({vertices} vertices): {median:F2} ms");
+        Assert.True(median < BudgetMs, $"{median:F2} ms for the worst click, over {BudgetMs} ms");
     }
 
     // CA-H059-1: the plan of 600 m the session of story 040 measured (160 ms per triangulation, twice per click), cut
@@ -115,6 +163,25 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         return median / vertices;
     }
 
+    // The piece alone, with one vertex per position of its contour: the mesh keeps a point that is twice in the contour
+    // twice, so its vertices are the ring the piece is cut on, in order, and its triangles are positions of that ring.
+    private static PlanPieceSet RingOf(PlanPiece piece, PlanPieceSet pieces) =>
+        RingOf([.. piece.Contour.Select(vertex => pieces.Vertices[vertex])], piece.Class);
+
+    private static PlanPieceSet RingOf(PlanPointMm[] ring, PlanMarkClass markClass = default) =>
+        new([.. ring], [new PlanPiece(markClass, [.. Enumerable.Range(0, ring.Length)])], []);
+
+    private static int AssertSameEarsUnsplitAndSplit(PlanPieceSet ring, string label) =>
+        AssertSameEars(PlanPieceMesh.Of(ring, Unsplit), label) + AssertSameEars(PlanPieceMesh.Of(ring, CellMm), label);
+
+    private static int AssertSameEars(PlanMesh mesh, string label)
+    {
+        var expected = Story040EarCutting.Cut(mesh.VerticesMm);
+        var actual = mesh.Parts.SelectMany(part => part.Triangles).ToList();
+        Assert.True(expected.SequenceEqual(actual), $"Other ears than story 040 for {label}");
+        return 1;
+    }
+
     private static double MedianMs(Action run) => MedianMs(() =>
     {
         var start = Stopwatch.GetTimestamp();
@@ -127,15 +194,6 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         run();
         var times = Enumerable.Range(0, Runs).Select(_ => run()).Order().ToList();
         return times[Runs / 2];
-    }
-
-    // The mesh of one piece has its vertices in the order of its ring: the ring the cut of story 040 is run on.
-    private static int AssertSameEars(PlanMesh mesh, string label)
-    {
-        var expected = Story040EarCutting.Cut(mesh.VerticesMm);
-        var actual = mesh.Parts.SelectMany(part => part.Triangles).ToList();
-        Assert.True(expected.SequenceEqual(actual), $"Other ears than story 040 for {label}");
-        return 1;
     }
 
     /// <summary>The cut of story 040 as it was (`PlanPieceMesh.cs` at 516c23ec), the reference of the new one.</summary>
