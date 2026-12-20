@@ -370,6 +370,32 @@ public sealed class EditRoadTests
         Assert.Equal(untouched, game.HashOf(other));
     }
 
+    // CA-H057-2: a stroke that comes back onto itself, C→A→B→A→D or C→A→B→E→D with E between A and B, split
+    // where it passes twice keeps every vertex in its two parts, where the stroke walks.
+    [Theory]
+    [MemberData(nameof(TurningBackCuts))]
+    public void SplitSection_WhereAStrokeTurnsBackOntoItself_KeepsEveryVertexInItsParts(Mm2[] stroke, Mm2 cut)
+    {
+        var game = new Game();
+        var divided = game.Laid(stroke);
+
+        var outcome = game.Send(new SplitSectionCommand(divided, cut));
+
+        Assert.True(outcome.Applied);
+        var parts = game.Network.SectionIds.Where(id => id.Value > divided.Value).Select(game.Network.Axis).ToList();
+        Assert.Equal(2, parts.Count);
+        Assert.Equal([.. stroke[..2], cut, .. stroke[2..]], [.. parts[0].ToArray(), .. parts[1].ToArray()[1..]]);
+    }
+
+    public static TheoryData<Mm2[], Mm2> TurningBackCuts => new()
+    {
+        { [new(80_000, 100_000), Centre, new(110_000, 100_000), Centre, new(100_000, 120_000)], new(105_000, 100_000) },
+        {
+            [new(80_000, 100_000), Centre, new(110_000, 100_000), new(104_000, 100_000), new(104_000, 120_000)],
+            new(107_000, 100_000)
+        },
+    };
+
     // CA-H031-2: on a fixed grade the height of the section there is the linear one.
     [Fact]
     public void SplitSection_OnAFixedGrade_TheNodeTakesTheLinearHeight()
@@ -381,6 +407,21 @@ public sealed class EditRoadTests
         var outcome = game.Send(new SplitSectionCommand(divided, new(70_000, 100_000)));
 
         Assert.Equal(Ground + 1_000, game.Network.Node(new RoadNodeId(outcome.ResultValue)).HeightTenthMm);
+    }
+
+    // CA-H057-3: on a fixed grade that ends where it first passed, C→A→B→F with F between C and A, the length of
+    // the section is the one walked, 50 m, not the 10 m to where its end is first passed.
+    [Fact]
+    public void SplitSection_OnAFixedGradeThatEndsWhereItFirstPassed_TheNodeTakesTheHeightOfTheWalkedLength()
+    {
+        var game = new Game();
+        Mm2[] stroke = [new(80_000, 100_000), Centre, new(110_000, 100_000), new(90_000, 100_000)];
+        var divided = game.Laid(stroke, RoadProfileMode.FixedGrade, endHeight: Ground + 5_000);
+
+        var outcome = game.Send(new SplitSectionCommand(divided, new(105_000, 100_000)));
+
+        Assert.True(outcome.Applied);
+        Assert.Equal(Ground + 2_500, game.Network.Node(new RoadNodeId(outcome.ResultValue)).HeightTenthMm);
     }
 
     // The ridge of 3 m the review found: a section of 40 m with both ends on the same height crosses it.
@@ -860,6 +901,23 @@ public sealed class EditRoadTests
             RoadNodeId start, RoadNodeId end, RoadProfileMode profile = RoadProfileMode.FollowTerrain, int typeId = 0)
         {
             var id = Network.AddSection(Draft(this, Network.AddRoad(), start, end, profile, typeId));
+            Network.Transition(id, RoadSectionState.UnderConstruction);
+            Network.Transition(id, RoadSectionState.Built);
+            return id;
+        }
+
+        // A built section straight between each two points, on a road of its own.
+        public RoadSectionId Laid(
+            Mm2[] points, RoadProfileMode profile = RoadProfileMode.FollowTerrain, int endHeight = Ground)
+        {
+            int? HeightOf(int i) =>
+                profile != RoadProfileMode.FixedGrade ? null : i == 0 ? Ground : i == points.Length - 1 ? endHeight : null;
+            var stroke = new Stroke(
+                [.. points.Select((point, i) => new StrokePoint(point, default, HeightOf(i)))],
+                new Primitive[points.Length - 1]);
+            var id = Network.AddSection(new(
+                Network.AddRoad(), Node(points[0]), Node(points[^1], endHeight), 0, Width, RoadPlanMode.Straight,
+                profile, stroke));
             Network.Transition(id, RoadSectionState.UnderConstruction);
             Network.Transition(id, RoadSectionState.Built);
             return id;

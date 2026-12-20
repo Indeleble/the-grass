@@ -272,6 +272,130 @@ public sealed class BuildRoadTests
         Assert.Equal(new Mm2(60_000, 100_000), game.Network.Node(shared.Key).Position);
     }
 
+    // CA-H057-1: a built stroke that comes back onto itself, C→A→B→A→D or C→A→B→E→D with E between A and B, cut
+    // where it passes twice, keeps every vertex in its parts: they go where the stroke walks, not where it first
+    // passed.
+    [Theory]
+    [MemberData(nameof(TurningBackCuts))]
+    public void Build_AcrossAStrokeThatTurnsBackOntoItself_KeepsEveryVertexInItsParts(Mm2[] stroke, Mm2 cut)
+    {
+        var game = new Game();
+        var existing = game.Lay(stroke);
+
+        game.Apply(Plan(Along(cut with { Z = cut.Z - 10_000 }, cut with { Z = cut.Z + 10_000 })));
+
+        Assert.Equal(RoadSectionState.Split, game.Network.Section(existing).Condition.State);
+        Assert.Equal([.. stroke[..2], cut, .. stroke[2..]], Joined(game.PartsOf(existing, stroke[0])));
+    }
+
+    // CA-H057-2 and CA-H057-3: what the plan reads of the road it splits (NodesAlong and the parts of the
+    // junctions) is what the network keeps once it is built.
+    [Theory]
+    [MemberData(nameof(TurningBackCuts))]
+    public void Build_AcrossAStrokeThatTurnsBackOntoItself_KeepsThePartsThePlanRead(Mm2[] stroke, Mm2 cut)
+    {
+        var game = new Game();
+        var existing = game.Lay(stroke);
+        var plan = Plan(Along(cut with { Z = cut.Z - 10_000 }, cut with { Z = cut.Z + 10_000 }));
+        var read = game.PartsRead(plan, existing);
+
+        game.Apply(plan);
+
+        Assert.Equal(read, game.PartsOf(existing, stroke[0]).Select(axis => string.Join(" ", axis)));
+    }
+
+    // CA-H057-3 with the review of 057 (m1): a plan that starts with the magnet on a road at P, follows it to Q
+    // and leaves it there reuses the road from P to Q, so the build splits it only at Q; the junctions of the plan
+    // read the same two parts, and no junction at P. Before 7a605da7 they read a cut at P the network never got.
+    [Fact]
+    public void Build_OfAPlanThatFollowsARoadFromItsMagnetAndLeavesIt_SplitsItOnlyWhereItLeaves()
+    {
+        var game = new Game();
+        var road = game.Lay(new(40_000, 100_000), new(160_000, 100_000));
+        var onRoad = new Anchor(AnchorKind.Segment, road.Value);
+        var leaving = new StrokePoint(new(110_000, 100_000), onRoad);
+        var plan = Plan(
+            new(new Stroke([new(new(80_000, 100_000), onRoad), leaving], [default(Primitive)]), Width),
+            new(new Stroke([leaving, new(new(110_000, 130_000))], [default(Primitive)]), Width));
+        var read = game.PartsRead(plan, road).ToList();
+        Assert.True(RoadPlanLimits.IsConfirmable(game.Preview(plan)));
+
+        game.Apply(plan);
+
+        var built = game.PartsOf(road, new(40_000, 100_000)).Select(axis => string.Join(" ", axis)).ToList();
+        Assert.Equal(2, built.Count);
+        Assert.Equal(built, read);
+    }
+
+    // CA-H057-3, the class of defect: strokes of 3 to 6 points of a 5 × 5 grid of 10 m, with lines that go on
+    // ahead or turn back, each one laid as it is drawn and reversed, cut by a plan between two columns of the grid
+    // so that no cut falls on a vertex. Built, without their cuts the parts are the stroke, vertex by vertex, in
+    // integers; and where the plan can be confirmed they are what it read before.
+    [Fact]
+    public void Build_AcrossStrokesInLineOrTurningBack_KeepsTheStrokeAsThePlanReadIt()
+    {
+        var random = new Random(457);
+        var compared = 0;
+        for (var trial = 0; trial < 150; trial++)
+        {
+            var points = GridStroke(random);
+            var x = 85_000 + (10_000 * random.Next(4));
+            foreach (var stroke in new[] { points, [.. points.Reverse()] })
+            {
+                var game = new Game();
+                var existing = game.Lay(stroke);
+                var plan = Plan(Along(new(x, 60_000), new(x, 140_000)));
+                var read = game.PartsRead(plan, existing).ToList();
+                var isConfirmable = RoadPlanLimits.IsConfirmable(game.Preview(plan));
+
+                game.Apply(plan);
+
+                var parts = game.PartsOf(existing, stroke[0]).ToList();
+                var cuts = parts.Skip(1).Select(axis => axis[0]).ToHashSet();
+                var built = parts.Select(axis => string.Join(" ", axis)).ToList();
+                var case_ = $"{string.Join(" → ", stroke)} cut at x = {x}: built {string.Join(" | ", built)}";
+                Assert.True(stroke.SequenceEqual(Joined(parts).Where(point => !cuts.Contains(point))), case_);
+                if (isConfirmable && parts.Count > 1)
+                {
+                    Assert.True(read.SequenceEqual(built), $"{case_}; read {string.Join(" | ", read)}");
+                    compared++;
+                }
+            }
+        }
+
+        // Not an empty check: a good share of the strokes are cut by a plan that can be confirmed.
+        Assert.InRange(compared, 30, 300);
+    }
+
+    // None equal to the one before and the ends apart, so that the stroke is a section with two nodes.
+    private static Mm2[] GridStroke(Random random)
+    {
+        var points = new List<Mm2>();
+        var count = random.Next(3, 7);
+        while (points.Count < count)
+        {
+            var point = M(80 + (10 * random.Next(5)), 80 + (10 * random.Next(5)));
+            if ((points.Count == 0 || points[^1] != point) && (points.Count < count - 1 || points[0] != point))
+            {
+                points.Add(point);
+            }
+        }
+
+        return [.. points];
+    }
+
+    public static TheoryData<Mm2[], Mm2> TurningBackCuts => new()
+    {
+        { [M(80, 100), M(100, 100), M(110, 100), M(100, 100), M(100, 120)], M(105, 100) },
+        { [M(80, 100), M(100, 100), M(110, 100), M(104, 100), M(104, 120)], M(107, 100) },
+    };
+
+    private static Mm2 M(double x, double z) => new((int)Math.Round(x * 1000), (int)Math.Round(z * 1000));
+
+    // The axes of consecutive parts, each one from where the one before ends.
+    private static Mm2[] Joined(IEnumerable<Mm2[]> parts) =>
+        [.. parts.SelectMany((axis, i) => i == 0 ? axis : axis[1..])];
+
     [Fact]
     public void Build_AdjustingTheGround_AsksOneOrderOfTheRoadForEachSection()
     {
@@ -444,6 +568,7 @@ public sealed class BuildRoadTests
 
         private readonly TerrainGrid _terrain;
         private readonly CommandQueue _queue;
+        private readonly BuildRoadHandler _handler;
         private long _sent;
 
         public Game(Func<int, int, int>? heightAt = null)
@@ -460,7 +585,8 @@ public sealed class BuildRoadTests
             var types = new CommandTypeRegistry();
             BuildRoads.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([], []));
-            _queue.RegisterHandler(new BuildRoadHandler(Network, Port, _terrain, RoadRulesOfData.Rules));
+            _handler = new BuildRoadHandler(Network, Port, _terrain, RoadRulesOfData.Rules);
+            _queue.RegisterHandler(_handler);
         }
 
         public RoadNetwork Network { get; } = new(4, 4, 64_000);
@@ -489,6 +615,55 @@ public sealed class BuildRoadTests
 
             Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
             return outcome;
+        }
+
+        // What the handler does once the plan is valid, without the checks a stroke that turns back fails.
+        public void Apply(RoadPlan plan)
+        {
+            var modes = plan.Sections.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
+            var command = BuildRoads.CommandOf(plan, modes, Preview(plan).Fingerprint());
+            _handler.Apply(command, default);
+        }
+
+        // A built section straight between each two points, on a road of its own.
+        public RoadSectionId Lay(params Mm2[] points)
+        {
+            var stroke = new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]);
+            var id = Network.AddSection(new(
+                Network.AddRoad(), Network.AddNode(points[0], Ground), Network.AddNode(points[^1], Ground), 0, Width,
+                RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
+            MoveTo(id, RoadSectionState.Built);
+
+            return id;
+        }
+
+        // The axes of the live sections of the road of a split one, from its start node on.
+        public IEnumerable<Mm2[]> PartsOf(RoadSectionId split, Mm2 start)
+        {
+            var road = Network.Section(split).Road;
+            var parts = Network.SectionIds.Select(Network.Section)
+                .Where(section => section.Road == road && section.Condition.State != RoadSectionState.Split)
+                .ToList();
+            var at = Network.Section(split).Start;
+            Assert.Equal(start, Network.Node(at).Position);
+            while (parts.FirstOrDefault(part => part.Start == at) is { Id.Value: > 0 } next)
+            {
+                yield return Network.Axis(next.Id).ToArray();
+                parts.Remove(next);
+                at = next.End;
+            }
+
+            Assert.Empty(parts);
+        }
+
+        // The parts of a section of the network that the junctions of a plan read before it is built.
+        public IEnumerable<string> PartsRead(RoadPlan plan, RoadSectionId existing)
+        {
+            var graph = new RoadPlanGraph(plan, Network, RoadRulesOfData.Rules);
+            var set = new PlanJunctionSet(Network, RoadRulesOfData.Rules, graph.Stops, graph.Edges);
+
+            return [.. set.Edges.Where(edge => edge.ExistingId == existing.Value)
+                .Select(edge => string.Join(" ", edge.Axis.ToArray()))];
         }
 
         public void MoveTo(RoadSectionId id, RoadSectionState state)

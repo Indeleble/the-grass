@@ -222,6 +222,24 @@ public sealed class RoadPlanTopologyTests
         AssertParts(network, plan, PlanPartClass.Buildable);
     }
 
+    // CA-H057-3 with the review of 057 (M1): on a fixed grade C→A→B→F that ends where it first passed, a plan
+    // joining it at (105;100) takes the height the split gives there, by the walked length of 50 m, not the 10 m
+    // to where its end is first passed.
+    [Fact]
+    public void Plan_EndingOnAFixedGradeThatEndsWhereItFirstPassed_TakesTheHeightOfTheWalkedLength()
+    {
+        var network = new TestNetwork();
+        Mm2[] axis = [new(80_000, 100_000), new(100_000, 100_000), new(110_000, 100_000), new(90_000, 100_000)];
+        var joined = network.AddSection(axis, 0, 5_000, Path);
+        var end = new StrokePoint(new(105_000, 100_000), new(AnchorKind.Segment, joined.Value));
+        var plan = Plan(new RoadPlanSection(
+            new Stroke([new StrokePoint(new(105_000, 80_000)), end], [default(Primitive)]), Path));
+
+        var stop = Resolve(network, plan).Single().Stops[^1];
+
+        Assert.Equal(new RoadStop(RoadStopKind.OnSection, new(105_000, 100_000), joined.Value, 2_500, false), stop);
+    }
+
     // CA-05d, three nodes
     [Fact]
     public void Ring_OfThreeNodes_IsBuildable()
@@ -306,9 +324,15 @@ public sealed class RoadPlanTopologyTests
         public RoadSectionId AddSection(Mm2 start, int startHeight, Mm2 end, int endHeight, int widthMm)
         {
             _added.Add((start, startHeight, end, endHeight, widthMm));
-            var startNode = _network.AddNode(start, startHeight);
-            var endNode = _network.AddNode(end, endHeight);
-            var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
+            return AddSection([start, end], startHeight, endHeight, widthMm);
+        }
+
+        // A section straight between each two points; not copied by Copy.
+        public RoadSectionId AddSection(Mm2[] points, int startHeight, int endHeight, int widthMm)
+        {
+            var startNode = _network.AddNode(points[0], startHeight);
+            var endNode = _network.AddNode(points[^1], endHeight);
+            var stroke = new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]);
             var id = _network.AddSection(new(_road, startNode, endNode, 0, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade, stroke));
 
             // A plan may only cut a road whose works are over (D78).

@@ -262,21 +262,17 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
         var node = network.AddNode(
             cut.Position, HeightAt(command.Section, section, axis, cut.Position, cut.LengthAlongMm));
 
-        // [PREGUNTA: aplicada la recomendada] As when a plan cuts a road, the parts keep the chords of the axis.
-        var vertices = axis.ToArray();
-        var before = vertices.Where(vertex => AlongOf(axis, vertex) < cut.LengthAlongMm && vertex != cut.Position);
-        var after = vertices.Where(vertex => AlongOf(axis, vertex) > cut.LengthAlongMm && vertex != cut.Position);
+        // [PREGUNTA: aplicada la recomendada] As when a plan cuts a road, the parts keep the chords of the axis,
+        // and its vertices go to them by walking it.
+        var span = axis.Span;
         network.Split(command.Section,
         [
-            PartOf(section, section.Start, node, [.. before, cut.Position]),
-            PartOf(section, node, section.End, [cut.Position, .. after]),
+            PartOf(section, section.Start, node, AxisWalk.Between(span, span[0], 0, cut.Position, cut.LengthAlongMm)),
+            PartOf(section, node, section.End, AxisWalk.Between(span, cut.Position, cut.LengthAlongMm, span[^1], long.MaxValue)),
         ]);
 
         return node.Value;
     }
-
-    private static long AlongOf(ReadOnlyMemory<Mm2> axis, Mm2 point) =>
-        RoadPlanTopology.ClosestOn(axis, point).LengthAlongMm;
 
     private static int HeightAt(RoadSection section, int startHeight, int endHeight, long along, long length) =>
         Exact.ToGrid(startHeight + Exact.Rounded((Int128)((long)endHeight - startHeight) * along, length));
@@ -295,7 +291,7 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
         RoadPlanElevation.HeightOnSection(network, rules, new GroundSurface(terrain), id, at)
         ?? HeightAt(
             section, network.Node(section.Start).HeightTenthMm, network.Node(section.End).HeightTenthMm,
-            along, AlongOf(axis, axis.Span[^1]));
+            along, AxisWalk.LengthOf(axis.Span));
 
     // On the surface of the road, and leaving both parts as long as two nodes must be apart.
     private bool CanCutAt(RoadSectionId id, Mm2 at)
