@@ -48,5 +48,16 @@ Sin compilar. Leído `RoadPlanTopology.cs` de la rama (`:139-148`, `:185-197`, `
 Hallazgo nuevo:
 **N4 · medio · historia-066 «Qué hace» (regla del filtro).** La regla ya no se limita a los `NewNode`. Se aplica a toda identidad, y hoy el `DistinctBy` global (`:146`) también junta dos paradas del **mismo nodo existente a distancias distintas**. Ocurre así: `PassedNodes` (`:216-228`) da el nodo N en el **pie** de su proyección sobre el eje, y `Crossings` (`:247-258`), por `OnSectionOrNode` (`:191-194`), da ese mismo N en el **punto de cruce** cuando el trazo corta un tramo N→M a menos de `MinNodeSpacingMm` de N. Escenario: un trazo corta N→M a 2 m de N. Salen dos paradas N en la misma cuerda con `FromChordStart` distinto, y queda eje entre ellas. La regla de la ficha conserva las dos, el resultado es `[…, N, N, …]` y la pieza N→N da `min_ring` 1. Es una regresión de la regla 1 de la 038, que une el trazo a N; dos tramos que acaban en N y se cortan cerca de N dan el mismo efecto. CA-H066-5 solo lo detecta si un test de la 038 cubre ese caso. Arreglo: que la ficha limite la excepción a `RoadStopKind.NewNode`, que es la única parada que sale de `PlanCrossings`. Para `ExistingNode` y `OnSection` se mantiene la deduplicación global de hoy. Conviene añadir a CA-H066-3 un caso de guarda: un trazo que corta un tramo existente a menos del espaciado de su nodo da una sola parada en ese nodo.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso tras `0c39fe7f` (2026-12-20, solo lo cambiado)
+Sin compilar. Leído `RoadPlanTopology.cs` (`:141-148`, `:185-197`, `:215-228`, `:246-281`).
+- **N4 cerrado.** La ficha limita la regla a `NewNode`, que es la única clase que sale de `PlanCrossings` (`:275`). `ExistingNode` y `OnSection` siguen con el `DistinctBy` global (`:146`). La identidad de `ExistingNode` no depende de la posición (`:31`), así que junta las dos N.
+  - **Guarda de CA-H066-3, comprobada en mm.** Datos: N`(0,0)`→M`(20000,0)`, trazo `(-9000,-10000)→(11000,10000)` y espaciado de 2000 mm.
+    - `Crossings` da N en `(1000,0)`: `1000² < 2000²` en `:191`.
+    - `PassedNodes` da N con pie en `(500,-500)`: `500000 < 4·10⁶` en `:223`.
+    - Las dos paradas caen en la cuerda 0, a `2·10⁸` y `1,805·10⁸`. El resultado es una sola N, `[S, N, E]`.
+  - **α y pajarita, sin cambios.** Las X son `NewNode` en las cuerdas 0 y 2, con eje entre ellas, y se conservan.
+  - **Vértice de CA-H066-2, sin cambios.** El `NewNode` del final de la cuerda 0 y el del inicio de la cuerda 1 se reducen a una sola parada.
+  - **Caso extra, cubierto por la misma regla.** Si una cuerda `j` pasa por el vértice `_axis[i+1]`, salen dos X en `j` a la misma distancia, que se reducen a una, y una X en `i`/`i+1`. Quedan dos X con eje entre ellas, que es lo correcto.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
