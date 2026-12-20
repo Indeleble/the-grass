@@ -112,7 +112,9 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         Assert.True(longer < shorter * GrowthPerVertex, $"Per vertex {longer:F5} ms against {shorter:F5} ms: it grows with the plan");
     }
 
-    // CA-H059-3: a click that adds a point to the end of the plan of 600 m triangulates it within the budget.
+    // CA-H059-3: a click that adds a point to the end of the plan of 600 m triangulates it within the budget. Since
+    // story 062 this runs in the worker, not in the frame; the minimum of the runs, as the load of the machine only
+    // adds time (proposal 2 of the review of story 059): with the median it failed under load (2.4-2.7 ms).
     [Fact]
     [Trait("Category", "Slow")]
     public void AClickOnThePlanOf600M_IsTriangulatedWithinTheBudget()
@@ -122,7 +124,7 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         strokes[0] = [.. strokes[0], new Mm2(strokes[0][^1].X + 20_000, strokes[0][^1].Z)];
         var after = PlanPieceMeshTests.PiecesOf(WideMm, strokes);
 
-        var median = MedianMs(() =>
+        var minimum = MinimumMs(() =>
         {
             var cache = new PlanMeshCache();
             cache.Of(before, CellMm);
@@ -131,8 +133,8 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
             return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         });
 
-        output.WriteLine($"A click on the plan of 600 m: {median:F2} ms");
-        Assert.True(median < BudgetMs, $"{median:F2} ms per click, over {BudgetMs} ms");
+        output.WriteLine($"A click on the plan of 600 m: {minimum:F2} ms (minimum of {Runs})");
+        Assert.True(minimum < BudgetMs, $"{minimum:F2} ms per click, over {BudgetMs} ms");
     }
 
     // A zigzag of four sides of 150 m with turns of 30°, and a road that crosses its first side.
@@ -188,6 +190,12 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         run();
         return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     });
+
+    private static double MinimumMs(Func<double> run)
+    {
+        run();
+        return Enumerable.Range(0, Runs).Min(_ => run());
+    }
 
     private static double MedianMs(Func<double> run)
     {
