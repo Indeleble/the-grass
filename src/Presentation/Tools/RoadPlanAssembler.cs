@@ -28,23 +28,29 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // A stroke of a single point is a start that was never continued: it draws no road.
     private const int MinPointsOfASection = 2;
 
-    /// <summary>One section per stroke with a road in it, a polyline that follows the terrain.</summary>
+    /// <summary>
+    /// One section per stroke with a road in it, a polyline that follows the terrain with each kink rounded with
+    /// the minimum radius (CA-H039-5).
+    /// </summary>
     public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
     {
         ArgumentNullException.ThrowIfNull(strokes);
-        _ = limits;
-        var drawn = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection).ToList();
-        var sections = drawn.Select(SectionOf).ToImmutableArray();
+        var drawn = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection)
+            .Select(stroke => (Start: stroke.Points[0], Fitted: Rounded(stroke)))
+            .Where(stroke => stroke.Fitted is not null)
+            .ToList();
+        var sections = drawn.Select(stroke => SectionOf(stroke.Fitted!.Stroke)).ToImmutableArray();
         var modes = drawn.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
+
         return new(
-            new RoadPlan(sections), modes, [.. drawn.Select(stroke => stroke.Points[0])],
-            [.. sections.Select(section => ImmutableArray.Create(new bool[section.Stroke.Primitives.Length]))]);
+            new RoadPlan(sections), modes, [.. drawn.Select(stroke => stroke.Start)], [.. drawn.Select(stroke => AdjustedOf(stroke.Fitted!))]);
     }
 
-    private RoadPlanSection SectionOf(PlanStroke stroke)
-    {
-        var points = stroke.Points.Select(point => new StrokePoint(point)).ToArray();
-        var lines = new Primitive[points.Length - 1];
-        return new RoadPlanSection(new Stroke(points, lines), widthMm, typeId, RoadProfileMode.FollowTerrain);
-    }
+    private FittedStroke? Rounded(PlanStroke stroke) => StraightStroke.Round([.. stroke.Points], widthMm, limits);
+
+    private static ImmutableArray<bool> AdjustedOf(FittedStroke fitted) =>
+        [.. Enumerable.Range(0, fitted.Stroke.Primitives.Length).Select(fitted.IsAdjusted)];
+
+    private RoadPlanSection SectionOf(Stroke stroke) =>
+        new(stroke, widthMm, typeId, RoadProfileMode.FollowTerrain);
 }
