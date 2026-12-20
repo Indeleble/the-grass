@@ -130,20 +130,37 @@ public static class RoadPlanPieces
         ArgumentNullException.ThrowIfNull(sections);
         ArgumentNullException.ThrowIfNull(rules);
 
-        return RoadPieces.Empty;
+        // Their ends are joined as a plan joins existing nodes: every road at them, and at the nodes a junction
+        // there may fuse with, comes in whole. Only looked up, never walked.
+        var asked = sections.Select(id => id.Value).ToHashSet();
+        var ends = sections.Select(roads.Section)
+            .SelectMany(section => new[] { section.Start, section.End })
+            .Select(node => new RoadStop(RoadStopKind.ExistingNode, default, node.Value, null, false))
+            .ToList();
+        var set = new PlanJunctionSet(roads, rules, ends, []);
+
+        return Partition(new PiecePartition(set, [], marksExisting: false), edge => asked.Contains(edge.ExistingId));
     }
 
     /// <summary>The pieces of the junctions a plan makes or changes and of the roads that reach them.</summary>
-    internal static RoadPieces Of(PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections)
+    internal static RoadPieces Of(PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections) =>
+        Partition(new PiecePartition(set, planSections, marksExisting: true), edge => edge.Section >= 0);
+
+    // The junctions with a node of the plan, the roads it asks for and the roads of the network that reach a node
+    // of the plan.
+    private static RoadPieces Partition(PiecePartition partition, Func<JunctionEdge, bool> isAsked)
     {
-        var partition = new PiecePartition(set, planSections);
+        var set = partition.Set;
+
+        // Only looked up, never walked.
         var planNodes = set.Nodes.Take(set.PlanNodeCount).ToHashSet();
         foreach (var junction in set.Junctions.Where(junction => junction.NodeIds.ToArray().Any(id => planNodes.Contains(set.NodeOf(id)))))
         {
             partition.AddJunction(junction);
         }
 
-        foreach (var edge in set.Edges.Where(edge => edge.Section >= 0 || planNodes.Contains(edge.From) || planNodes.Contains(edge.To)))
+        foreach (var edge in set.Edges.Where(edge => isAsked(edge) || (edge.Section < 0 && partition.MarksExisting
+            && (planNodes.Contains(edge.From) || planNodes.Contains(edge.To)))))
         {
             partition.AddStrip(edge);
         }
@@ -171,10 +188,12 @@ internal sealed class PiecePartition
     private readonly Dictionary<RoadStop, CompoundJunction> _junctionOf = [];
 
     /// <param name="planSections">The sections of the plan, whose strokes say where they bend.</param>
-    public PiecePartition(PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections)
+    /// <param name="marksExisting">For a plan: what it takes of the network is marked as a change to it.</param>
+    public PiecePartition(PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections, bool marksExisting)
     {
         _set = set;
         _planSections = planSections;
+        MarksExisting = marksExisting;
         foreach (var junction in set.Junctions)
         {
             foreach (var id in junction.NodeIds)
@@ -183,6 +202,10 @@ internal sealed class PiecePartition
             }
         }
     }
+
+    public PlanJunctionSet Set => _set;
+
+    public bool MarksExisting { get; }
 
     public void AddJunction(CompoundJunction junction)
     {
@@ -200,7 +223,7 @@ internal sealed class PiecePartition
             var ring = platform.Contour.ToArray().Select(index => pieces.Vertices[index]).ToList();
             _pieces.Add(new(
                 kind, junction.Id, 0, [.. _vertices.Contour(ring)], planSections.Count > 0 ? planSections.Min() : -1,
-                reaching.Any(edge => edge.Section < 0)));
+                MarksExisting && reaching.Any(edge => edge.Section < 0)));
         }
     }
 
@@ -222,7 +245,7 @@ internal sealed class PiecePartition
             if (bends.Count > 0 || !IsUnderOnePlatform(edge))
             {
                 var ring = StripRing(axis.AsSpan(from, to - from + 1), edge.WidthMm, start, end);
-                _pieces.Add(new(KindOf(edge), edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
+                _pieces.Add(new(KindOf(edge), edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
             }
 
             from = to;
@@ -269,7 +292,7 @@ internal sealed class PiecePartition
         {
             var ring = platform.Contour.ToArray().Select(index => bend!.Vertices[index]).ToList();
             _pieces.Add(new(
-                RoadPieceKind.Bend, edge.SegmentId, ordinal + 1, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
+                RoadPieceKind.Bend, edge.SegmentId, ordinal + 1, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
         }
 
         return bend;
