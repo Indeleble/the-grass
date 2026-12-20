@@ -41,8 +41,9 @@ public sealed class StraightStrokeTests
         Assert.Equal(3, stroke.Primitives.Length);
         Assert.Equal([0, 1, 0], stroke.Primitives.ToArray().Select(primitive => primitive.SagittaMm != 0 ? 1 : 0));
         Assert.Equal([false, true, false], Enumerable.Range(0, 3).Select(rounded.IsAdjusted));
-        var radius = RadiusOf(stroke.Points[1].Position, stroke.Points[2].Position, stroke.Primitives[1].SagittaMm);
-        Assert.InRange(radius, MinRadiusMm - ToleranceMm, MinRadiusMm + ToleranceMm);
+        var (start, end, sagitta) = (stroke.Points[1].Position, stroke.Points[2].Position, stroke.Primitives[1].SagittaMm);
+        Assert.True(ArcRadius.IsAtLeast(start, end, sagitta, MinRadiusMm));
+        Assert.InRange(Math.Abs(sagitta) - SagittaOfTheMinimumRadius(start, end), -ToleranceMm, ToleranceMm);
     }
 
     // CA-H039-6: the point of the click leaves the axis; the arc starts and ends on the two legs.
@@ -201,12 +202,15 @@ public sealed class StraightStrokeTests
         ];
     }
 
-    private static double RadiusOf(Mm2 start, Mm2 end, int sagittaMm)
+    // The radius ± the tolerance of I6, measured as the tolerance is, a distance: how far the arc is from that of
+    // the minimum radius over the same chord. A sagitta to the millimetre cannot keep the radius itself within a
+    // millimetre (at 45°, half a millimetre of sagitta is about 6 mm of radius).
+    private static double SagittaOfTheMinimumRadius(Mm2 start, Mm2 end)
     {
         var (x, z) = ((double)end.X - start.X, (double)end.Z - start.Z);
         var halfChordSquared = ((x * x) + (z * z)) / 4;
 
-        return (halfChordSquared + ((double)sagittaMm * sagittaMm)) / (2.0 * Math.Abs(sagittaMm));
+        return MinRadiusMm - Math.Sqrt(((double)MinRadiusMm * MinRadiusMm) - halfChordSquared);
     }
 
     // Points of a 5 × 5 grid of 10 m, one in four nudged by up to 3 mm, none equal to the one before and the ends
