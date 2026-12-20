@@ -193,7 +193,7 @@ Informe: `retro-interfaz-2026-12-20.md` (comandos, entidades, textos-traducibles
 Informe: `retro-nucleo-2026-12-20.md` (numeros-exactos, rejilla-del-terreno, geometria-compartida y bucle-y-hash: 1 serio, 0 medios, 1 menor). No leído: `CompoundJunction`, `JunctionLimits`, `ChannelWalker`/`ChannelResolve`, `SharedVertexList`; solo partes de `JunctionBuilder`, `JunctionElevation` y `StrokeFitting`.
 | # | Hallazgo | Gravedad | Historia o destino | Estado |
 |---|---|---|---|---|
-| S1 | El bit `NoWalking` no entra en el hash ni en el guardado de la rejilla; tras cargar, las celdas de un montón lleno quedan abiertas (rejilla 010 y 011, terraformación 010a) | serio | rejilla-del-terreno 013 (`Lista`, cierra TD-390) | Abierto |
+| S1 | El bit `NoWalking` no entra en el hash ni en el guardado de la rejilla; tras cargar, las celdas de un montón lleno quedan abiertas (rejilla 010 y 011, terraformación 010a) | serio | rejilla-del-terreno 013 (`Lista`, cierra TD-390) | Cerrado (rejilla 013, r448, previa r450 APROBADA) |
 | m1 | `StepGeometry.cs:33-34` copia a mano el lado de la celda (2000 mm) en vez de `GridResolve.CellSizeMm` (TD-142) | menor | agrupado con la próxima historia de geometría que toque `StepGeometry` (TD-142, disparador cumplido) | Abierto |
 
 ## Previa de caminos 038 (r447, 2026-12-20)

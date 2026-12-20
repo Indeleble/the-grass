@@ -1,5 +1,5 @@
 # Épica: Rejilla del terreno
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 13 (11 hechas, 1 implementada sin cerrar, 1 lista; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 13 (11 hechas, 2 implementadas sin cerrar; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: no tiene propia; la gobiernan `docs/40-decisiones/adr-0008-rejilla-del-terreno.md` y `docs/20-arquitectura/rejilla-del-terreno.md` · **Módulo**: Terreno (`TerrainGrid`, en `src/Simulation`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 
@@ -40,7 +40,7 @@ La rejilla única de 2 m que leen y escriben el terreno, el agua y casi todos lo
 | 010 | Hash de la rejilla | Lógica | Hecha | ADR-0008, ADR-0002 |
 | 011 | Guardado por trozos editados | Integración | Hecha | ADR-0012, ADR-0008 |
 | 012 | [Las versiones por trozo se guardan](../stories/rejilla-del-terreno/historia-012-versiones-por-trozo-en-el-guardado.md) | Integración | Hecha | ADR-0008, ADR-0012 |
-| 013 | [La ocupación que no se deriva entra en el hash y en el guardado (S1 de la retro de núcleo; cierra TD-390)](../stories/rejilla-del-terreno/historia-013-la-ocupacion-no-derivada-entra-en-hash-y-guardado.md) | Lógica | Lista | ADR-0008, ADR-0012 |
+| 013 | [El cierre al paso de los montones se restaura al cargar (S1 de la retro de núcleo; opción B; cierra TD-390)](../stories/rejilla-del-terreno/historia-013-la-ocupacion-no-derivada-entra-en-hash-y-guardado.md) | Lógica | Implementada | ADR-0008, ADR-0012 |
 
 ## Dependencias
 - Bucle de pasos, comandos, registro de contenido, guardado y entidades (Base). Desbloquea geometria-compartida 015, recursos 013, generación del mapa y render del terreno.
