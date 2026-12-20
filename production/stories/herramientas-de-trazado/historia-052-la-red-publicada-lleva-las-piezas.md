@@ -1,7 +1,7 @@
 # Historia 052: La red de caminos publicada lleva las piezas de sus uniones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 038, la función de las piezas)
+> **Estado**: Lista
 > **Capa**: Base (publicación de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus: núcleo de caminos)
