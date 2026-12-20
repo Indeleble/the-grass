@@ -63,6 +63,23 @@ public sealed class RoadPlanRingPiecesTests
         Assert.Equal([0, 1, 0], PieceRings(plan));
     }
 
+    // Previa r506 M1: rounded, the loop X→X of the α has no bend between its ends, and as one strip square at
+    // both ends on the same node its contour would cross itself there. Every contour is simple.
+    [Fact]
+    public void RoundedAlpha_DrawsItsLoopWithSimpleContours()
+    {
+        var limits = new StraightStrokeLimits(
+            new CurveLimits(Rules.Types[0].MinCurveRadiusMm, Rules.JunctionShape.ToleranceMm), Rules.JunctionLimits);
+        var stroke = StraightStroke.Round([new(0, 0), new(40_000, 20_000), new(40_000, 0), new(0, 20_000)], Width, limits)!.Stroke;
+        var plan = RoadPlanPiecesTests.Plan(new RoadPlanSection(stroke, Width));
+
+        var pieces = RoadPlanPiecesTests.Of(plan);
+
+        Assert.Equal([1], MinRings(plan));
+        AssertAxisCovered(plan, pieces);
+        AssertNoEdgesMeet(pieces, (_, _) => true);
+    }
+
     // CA-H067-3: three crossings 3, 4 and 5 m apart fuse into one compound junction, which has pieces. Scaled to
     // 1.8, 2.4 and 3 m it has none (Pieces is null), and its inner strips are drawn.
     [Theory]
