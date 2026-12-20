@@ -20,6 +20,7 @@
 - [ ] CA-H053-2: la guía activa se dibuja como una línea de `guide_visible_length_m` desde su punto de referencia, con desvanecimiento, y con su forma, color y trazo propios; junto al punto, su icono con el valor (texto de `tools.guide.*` de la 049) y un candado si está bloqueada; la suprimida, tenue; el tramo de referencia del ángulo, resaltado, con el 0° visible; una guía «torcida» se dibuja distinta (regla 11).
 - [ ] CA-H053-3: las líneas se rehacen solo cuando cambia la guía o su punto, sin reservar memoria por fotograma.
 - [ ] CA-H053-4 (captura, la revisa el usuario): paralela a 4 m de un camino, bloqueada; perpendicular automática desde un tramo; ángulo por pasos con Mayús; una guía torcida por un nodo cercano; semilla anotada.
+- [ ] CA-H053-5 (decisión del usuario, 2026-12-20): las guías Z y Y tienen además un botón en la interfaz del jugador, con el mismo efecto que la tecla, que muestra si la guía está activa y que se maneja con el ratón sin teclado. Texto del botón en `data/locale/`. [PREGUNTA: aplicada la recomendada — la 053 ya toca `controls.jsonc` y la entrada de la herramienta; el botón suma al menos un archivo de interfaz. Antes de pasarla a `Lista`, `/story-readiness` recuenta los archivos y, si pasan de 5, se parte en 053b «botones de las guías».]
 
 **Qué debe mirar el usuario en la captura**: que cada guía se distingue sin color (forma, trazo e icono), que las líneas no cruzan el mapa, que el candado y el valor se leen junto al punto y que se ve contra qué tramo se mide el ángulo.
 
