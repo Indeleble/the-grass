@@ -288,11 +288,11 @@ internal sealed class PiecePartition
 
     // A built road split off an arc keeps its chords as the points of its stroke (BuildRoadHandler): a point no
     // further off the line of its neighbours than the arc they would sample to two chords is a vertex of an arc,
-    // as it is in the plan, and not a bend. A stroke that turns back onto the point before turns there: its
-    // neighbours are the same point and there is no line to be off.
+    // as it is in the plan, and not a bend. A stroke whose way reverses there, onto the point before or along its
+    // own line to another one, turns there: a vertex of an arc of two chords turns 90° at most (a half circle).
     private static bool Turns(Mm2 before, Mm2 at, Mm2 after)
     {
-        if (before == after)
+        if (Reverses(before, at, after))
         {
             return true;
         }
@@ -309,6 +309,11 @@ internal sealed class PiecePartition
 
         return ArcSampling.ChordCount(before, after, sagitta) > ChordsOfAnArcVertex;
     }
+
+    // In exact integers, so that it does not hang on the rounding of the runtime: the way in and the way out
+    // point more than a right angle apart.
+    private static bool Reverses(Mm2 before, Mm2 at, Mm2 after) =>
+        (((long)at.X - before.X) * ((long)after.X - at.X)) + (((long)at.Z - before.Z) * ((long)after.Z - at.Z)) < 0;
 
     // Bends are numbered from one along their road, so that none takes the place of a node of two branches.
     private JunctionPieces? AddBend(JunctionEdge edge, Mm2[] axis, int vertex, int ordinal)
