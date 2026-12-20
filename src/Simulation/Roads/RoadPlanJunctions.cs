@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
@@ -15,32 +16,247 @@ internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To
 /// <param name="Sections">The sections of the plan.</param>
 internal sealed record PlatformCheck(RoadPlanElevation Elevation, IReadOnlyList<RoadPlanSection> Sections);
 
+/// <summary>A road that ends on two nodes of the junctions of a plan, of the plan or of the network.</summary>
+/// <param name="Section">The plan section it is a piece of, or -1 for a road of the network.</param>
+/// <param name="ExistingId">The existing section it is or is a part of, or zero.</param>
+internal readonly record struct JunctionEdge(
+    long SegmentId, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, int Section, long ExistingId);
+
 /// <summary>
-/// The junctions a plan makes or changes and the limits they break (roads rule 1; ADR-0016 D4): its nodes, the
-/// existing nodes at the other end of the roads it splits or joins, and every road at them, fused by
-/// <see cref="CompoundJunction.Merge"/>. Pure.
+/// The junctions a plan makes or changes (roads rule 1; ADR-0016 D4): its nodes, the existing nodes at the other
+/// end of the roads it splits or joins, and every road at them, fused by <see cref="CompoundJunction.Merge"/>.
+/// The evaluator and the pieces of the plan take them from here (ADR-0016 D8). Pure.
+/// </summary>
+internal sealed class PlanJunctionSet
+{
+    // Technical value: room for the parts of one split section, far above the nodes a plan can add on it.
+    private const int PartBits = 16;
+
+    private readonly IRoadNetworkReader _roads;
+    private readonly IRoadRulesReader _rules;
+    private readonly List<JunctionEdge> _edges = [];
+    private readonly List<RoadStop> _nodes;
+
+    // Only looked up, never walked.
+    private readonly Dictionary<RoadStop, long> _newIds;
+    private readonly Dictionary<long, RoadStop> _byId = [];
+
+    public PlanJunctionSet(
+        IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
+    {
+        _roads = roads;
+        _rules = rules;
+        _edges.AddRange(plan.Select((edge, i) => new JunctionEdge(
+            CompoundJunction.ProvisionalId(i), edge.From, edge.To, edge.Axis, edge.WidthMm, edge.Section, 0)));
+        _nodes = planStops.Select(RoadPlanJunctions.Normal).Distinct().ToList();
+        PlanNodeCount = _nodes.Count;
+        var sections = new SortedDictionary<long, NearSection>();
+        var neighbours = AddExistingRoads(planStops, sections);
+        _newIds = _nodes.Where(node => node.Kind != RoadStopKind.ExistingNode)
+            .Select((node, i) => (node, CompoundJunction.ProvisionalId(i)))
+            .ToDictionary(pair => pair.node, pair => pair.Item2);
+
+        // A fusion runs on through the neighbours it takes in (U2): their own neighbours come in too, until no
+        // junction of the plan reaches a node whose roads are not all in.
+        do
+        {
+            AddNeighbours(neighbours, sections);
+            Junctions = MergeNodes();
+            neighbours = FusedNeighbours();
+        }
+        while (neighbours.Count > 0);
+    }
+
+    public IRoadNetworkReader Roads => _roads;
+
+    public IRoadRulesReader Rules => _rules;
+
+    /// <summary>The roads of the plan, in its order, and then those of the network at its junctions.</summary>
+    public IReadOnlyList<JunctionEdge> Edges => _edges;
+
+    /// <summary>The nodes of the plan, and then the neighbours a junction of it may fuse with.</summary>
+    public IReadOnlyList<RoadStop> Nodes => _nodes;
+
+    /// <summary>How many of <see cref="Nodes"/>, from the first, are nodes of the plan.</summary>
+    public int PlanNodeCount { get; }
+
+    /// <summary>By identifier.</summary>
+    public CompoundJunction[] Junctions { get; private set; } = [];
+
+    /// <summary>The node of a junction by its identifier.</summary>
+    public RoadStop NodeOf(long id) => _byId[id];
+
+    public long IdOf(RoadStop node) => node.Kind == RoadStopKind.ExistingNode ? node.EntityId : _newIds[node];
+
+    // A normalised existing node keeps only its id.
+    public Mm2 PositionOf(RoadStop stop) =>
+        stop.Kind == RoadStopKind.ExistingNode ? _roads.Node(new RoadNodeId(stop.EntityId)).Position : stop.Position;
+
+    // The roads of the network at the nodes of the plan, split where the plan adds a node on them. Returns the
+    // nodes at their other end, which a new junction may fuse with.
+    private List<RoadStop> AddExistingRoads(IReadOnlyList<RoadStop> planStops, SortedDictionary<long, NearSection> sections)
+    {
+        var split = new SortedSet<long>(_nodes.Where(node => node.Kind == RoadStopKind.OnSection).Select(node => node.EntityId));
+        var joined = _nodes.Where(node => node.Kind == RoadStopKind.ExistingNode).ToList();
+        foreach (var near in joined.SelectMany(SectionsAt).Concat(split.Select(Near)))
+        {
+            sections[near.Section.Id.Value] = near;
+        }
+
+        var neighbours = new List<RoadStop>();
+        foreach (var near in sections.Values)
+        {
+            var along = RoadPlanJunctions.NodesAlong(near, planStops);
+            AddSplitRoad(near, along);
+            neighbours.AddRange(new[] { along[0], along[^1] }.Where(stop => !_nodes.Contains(stop)));
+        }
+
+        return neighbours;
+    }
+
+    // The neighbours as nodes, with every road at them that is not in yet, whole.
+    private void AddNeighbours(List<RoadStop> neighbours, SortedDictionary<long, NearSection> sections)
+    {
+        foreach (var neighbour in neighbours.Distinct().Where(neighbour => !_nodes.Contains(neighbour)).ToList())
+        {
+            _nodes.Add(neighbour);
+            foreach (var near in SectionsAt(neighbour).Where(near => !sections.ContainsKey(near.Section.Id.Value)))
+            {
+                sections[near.Section.Id.Value] = near;
+                AddSplitRoad(near, [ExistingStop(near.Section.Start), ExistingStop(near.Section.End)]);
+            }
+        }
+    }
+
+    private CompoundJunction[] MergeNodes()
+    {
+        _byId.Clear();
+        foreach (var node in _nodes)
+        {
+            _byId[IdOf(node)] = node;
+        }
+
+        var junctionNodes = _nodes.Select(node => new JunctionNode(IdOf(node), PositionOf(node), BranchesAt(node)))
+            .Where(node => node.Branches.Length > 0)
+            .ToArray();
+
+        return CompoundJunction.Merge(junctionNodes, _rules.JunctionShape, _rules.JunctionLimits);
+    }
+
+    // The ends of the roads that are not nodes yet, of the junctions that fuse a node of the plan with others.
+    private List<RoadStop> FusedNeighbours()
+    {
+        // Only looked up, never walked.
+        var planNodes = _nodes.Take(PlanNodeCount).ToHashSet();
+        var known = _nodes.ToHashSet();
+
+        return [.. Junctions
+            .Where(junction => junction.NodeIds.Length > 1 && junction.NodeIds.ToArray().Any(id => planNodes.Contains(_byId[id])))
+            .SelectMany(junction => junction.NodeIds.ToArray())
+            .SelectMany(id => _edges.Where(edge => edge.From == _byId[id] || edge.To == _byId[id]))
+            .SelectMany(edge => new[] { edge.From, edge.To })
+            .Where(stop => !known.Contains(stop))
+            .Distinct()];
+    }
+
+    private void AddSplitRoad(NearSection near, List<RoadStop> along)
+    {
+        var whole = along.Count == 2;
+
+        // The ends of the section are those of its axis, even where it passes by them again.
+        var lengths = along.Select((stop, i) => i == 0 ? 0L : i == along.Count - 1 ? long.MaxValue
+            : RoadPlanTopology.ClosestOn(near.Axis, PositionOf(stop)).LengthAlongMm).ToArray();
+        for (var i = 0; i + 1 < along.Count; i++)
+        {
+            var id = whole ? near.Section.Id.Value : PartId(near.Section.Id.Value, i);
+            var axis = SubAxis(near.Axis, PositionOf(along[i]), lengths[i], PositionOf(along[i + 1]), lengths[i + 1]);
+            _edges.Add(new(id, along[i], along[i + 1], axis, near.Section.WidthMm, -1, near.Section.Id.Value));
+        }
+    }
+
+    private static RoadStop ExistingStop(RoadNodeId id) => new(RoadStopKind.ExistingNode, default, id.Value, null, false);
+
+    // The provisional identifier of a part of a split existing section, by the section and the part along it, past
+    // every one the plan's own pieces take: adding to the plan does not renumber it (ADR-0016 D4).
+    private static long PartId(long sectionId, int part) =>
+        checked(CompoundJunction.ProvisionalId(int.MaxValue) + 1 + (sectionId << PartBits) + part);
+
+    // The vertices of an axis strictly between two points along it, with those points at its ends. Each vertex
+    // is placed by walking the axis, not by the closest point to it: a stroke that comes back onto itself would
+    // put a vertex where it first passed.
+    private static Mm2[] SubAxis(ReadOnlyMemory<Mm2> axis, Mm2 from, long fromMm, Mm2 to, long toMm)
+    {
+        var vertices = axis.ToArray();
+        var inner = new List<Mm2>();
+        double travelled = 0;
+        for (var i = 1; i < vertices.Length; i++)
+        {
+            travelled += DetMath.Sqrt(Predicates.Dot(vertices[i - 1], vertices[i], vertices[i]));
+            var along = GeoRound.ToInt32(travelled);
+            if (i < vertices.Length - 1 && along > fromMm && along < toMm)
+            {
+                inner.Add(vertices[i]);
+            }
+        }
+
+        return [from, .. inner, to];
+    }
+
+    private JunctionBranch[] BranchesAt(RoadStop node)
+    {
+        var position = PositionOf(node);
+        var branches = new List<JunctionBranch>();
+        foreach (var edge in _edges.Where(edge => edge.From != edge.To))
+        {
+            var span = edge.Axis.Span;
+            var next = edge.From == node ? span[1] : edge.To == node ? span[^2] : position;
+            if (next != position)
+            {
+                // [PREGUNTA: aplicada la recomendada] An arc leaves the node along its first chord, as sampled.
+                branches.Add(new(edge.SegmentId, next, edge.WidthMm));
+            }
+        }
+
+        return [.. branches];
+    }
+
+    private IEnumerable<NearSection> SectionsAt(RoadStop node)
+    {
+        var id = new RoadNodeId(node.EntityId);
+
+        return RoadPlanTopology.Near(_roads, _rules, [PositionOf(node)], 0)
+            .Where(near => near.Section.Start == id || near.Section.End == id);
+    }
+
+    private NearSection Near(long sectionId)
+    {
+        var id = new RoadSectionId(sectionId);
+
+        return new(_roads.Section(id), _roads.Axis(id));
+    }
+}
+
+/// <summary>
+/// The limits the junctions of a plan break and the platforms they lay (roads rule 1; ADR-0016 D4), over the
+/// junctions of <see cref="PlanJunctionSet"/>. Pure.
 /// </summary>
 internal sealed class RoadPlanJunctions
 {
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
-    private readonly List<Edge> _edges = [];
+    private readonly PlanJunctionSet _set;
     private readonly Dictionary<int, List<ClassedReason>> _reasons = [];
     private readonly Dictionary<int, List<JunctionPlatform>> _platforms = [];
     private readonly RoadPlanRamps _ramps;
 
     public RoadPlanJunctions(
-        IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan,
-        PlatformCheck platforms)
+        PlanJunctionSet set, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan, PlatformCheck platforms)
     {
-        _roads = roads;
-        _rules = rules;
+        _roads = set.Roads;
+        _rules = set.Rules;
+        _set = set;
         _ramps = new(plan);
-        _edges.AddRange(plan.Select((edge, i) => new Edge(
-            CompoundJunction.ProvisionalId(i), edge.From, edge.To, edge.Axis, edge.WidthMm, edge.Section, 0)));
-        var nodes = planStops.Select(Normal).Distinct().ToList();
-        AddExistingRoads(nodes, planStops);
-        FindCauses(nodes, planStops, platforms);
+        FindCauses(planStops, platforms);
     }
 
     /// <summary>The limits broken by the junctions this section of the plan is a branch of.</summary>
@@ -72,76 +288,11 @@ internal sealed class RoadPlanJunctions
 
     private static RoadStop ExistingStop(RoadNodeId id) => new(RoadStopKind.ExistingNode, default, id.Value, null, false);
 
-    // The roads of the network at the nodes of the plan, split where the plan adds a node on them, and those at
-    // the nodes at their other end, which a new junction may fuse with.
-    private void AddExistingRoads(List<RoadStop> nodes, IReadOnlyList<RoadStop> planStops)
+    private void FindCauses(IReadOnlyList<RoadStop> planStops, PlatformCheck platforms)
     {
-        var split = new SortedSet<long>(nodes.Where(node => node.Kind == RoadStopKind.OnSection).Select(node => node.EntityId));
-        var joined = nodes.Where(node => node.Kind == RoadStopKind.ExistingNode).ToList();
-        var sections = new SortedDictionary<long, NearSection>();
-        foreach (var near in joined.SelectMany(SectionsAt).Concat(split.Select(Near)))
+        foreach (var junction in _set.Junctions)
         {
-            sections[near.Section.Id.Value] = near;
-        }
-
-        var neighbours = new List<RoadStop>();
-        foreach (var near in sections.Values)
-        {
-            var along = NodesAlong(near, planStops);
-            AddSplitRoad(near, along);
-            neighbours.AddRange(new[] { along[0], along[^1] }.Where(stop => !nodes.Contains(stop)));
-        }
-
-        foreach (var neighbour in neighbours.Distinct().ToList())
-        {
-            nodes.Add(neighbour);
-            foreach (var near in SectionsAt(neighbour).Where(near => !sections.ContainsKey(near.Section.Id.Value)))
-            {
-                sections[near.Section.Id.Value] = near;
-                AddSplitRoad(near, [ExistingStop(near.Section.Start), ExistingStop(near.Section.End)]);
-            }
-        }
-    }
-
-    private void AddSplitRoad(NearSection near, List<RoadStop> along)
-    {
-        var whole = along.Count == 2;
-        var lengths = along.Select(stop => RoadPlanTopology.ClosestOn(near.Axis, PositionOf(stop)).LengthAlongMm).ToArray();
-        for (var i = 0; i + 1 < along.Count; i++)
-        {
-            var id = whole ? near.Section.Id.Value : CompoundJunction.ProvisionalId(_edges.Count);
-            var axis = SubAxis(near.Axis, PositionOf(along[i]), lengths[i], PositionOf(along[i + 1]), lengths[i + 1]);
-            _edges.Add(new(id, along[i], along[i + 1], axis, near.Section.WidthMm, -1, near.Section.Id.Value));
-        }
-    }
-
-    // The vertices of an axis strictly between two points along it, with those points at its ends.
-    private static Mm2[] SubAxis(ReadOnlyMemory<Mm2> axis, Mm2 from, long fromMm, Mm2 to, long toMm)
-    {
-        var inner = axis.ToArray().Where(vertex =>
-        {
-            var along = RoadPlanTopology.ClosestOn(axis, vertex).LengthAlongMm;
-
-            return along > fromMm && along < toMm;
-        });
-
-        return [from, .. inner, to];
-    }
-
-    private void FindCauses(List<RoadStop> nodes, IReadOnlyList<RoadStop> planStops, PlatformCheck platforms)
-    {
-        var newIds = nodes.Where(node => node.Kind != RoadStopKind.ExistingNode)
-            .Select((node, i) => (node, CompoundJunction.ProvisionalId(i)))
-            .ToDictionary(pair => pair.node, pair => pair.Item2);
-        long IdOf(RoadStop node) => node.Kind == RoadStopKind.ExistingNode ? node.EntityId : newIds[node];
-
-        var junctionNodes = nodes.Select(node => new JunctionNode(IdOf(node), PositionOf(node), BranchesAt(node)))
-            .Where(node => node.Branches.Length > 0)
-            .ToArray();
-        var byId = nodes.ToDictionary(IdOf);
-        foreach (var junction in CompoundJunction.Merge(junctionNodes, _rules.JunctionShape, _rules.JunctionLimits))
-        {
-            var stops = junction.NodeIds.ToArray().Select(id => byId[id]).ToList();
+            var stops = junction.NodeIds.ToArray().Select(_set.NodeOf).ToList();
             var sections = SectionsOf([.. stops]).ToList();
             if (junction.Cause is { } cause)
             {
@@ -166,9 +317,9 @@ internal sealed class RoadPlanJunctions
 
         var node = stops.OrderBy(stop => stop.Kind == RoadStopKind.ExistingNode ? 0 : 1).First();
         var site = node.Kind == RoadStopKind.ExistingNode
-            ? node with { Position = PositionOf(node), HeightTenthMm = _roads.Node(new(node.EntityId)).HeightTenthMm }
+            ? node with { Position = _set.PositionOf(node), HeightTenthMm = _roads.Node(new(node.EntityId)).HeightTenthMm }
             : planStops.Where(stop => Normal(stop) == node).OrderBy(stop => stop.HeightTenthMm is null).First();
-        var reaching = _edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To)).ToList();
+        var reaching = _set.Edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To)).ToList();
         var maxRise = reaching.Min(edge => _rules.Elevation.MaxRisePpmByType[TypeOf(edge, platforms)]);
         if (platforms.Elevation.PlatformOf(junction, site, maxRise) is not { } platform)
         {
@@ -204,33 +355,15 @@ internal sealed class RoadPlanJunctions
         }
     }
 
-    private int TypeOf(Edge edge, PlatformCheck platforms) => edge.Section >= 0
+    private int TypeOf(JunctionEdge edge, PlatformCheck platforms) => edge.Section >= 0
         ? platforms.Sections[edge.Section].TypeId
         : _roads.Section(new(edge.ExistingId)).TypeId;
 
-    private RoadProfileMode ProfileOf(Edge edge, PlatformCheck platforms) => edge.Section >= 0
+    private RoadProfileMode ProfileOf(JunctionEdge edge, PlatformCheck platforms) => edge.Section >= 0
         ? platforms.Sections[edge.Section].ProfileMode
         : _roads.Section(new(edge.ExistingId)).ProfileMode;
 
-    private JunctionBranch[] BranchesAt(RoadStop node)
-    {
-        var position = PositionOf(node);
-        var branches = new List<JunctionBranch>();
-        foreach (var edge in _edges.Where(edge => edge.From != edge.To))
-        {
-            var span = edge.Axis.Span;
-            var next = edge.From == node ? span[1] : edge.To == node ? span[^2] : position;
-            if (next != position)
-            {
-                // [PREGUNTA: aplicada la recomendada] An arc leaves the node along its first chord, as sampled.
-                branches.Add(new(edge.SegmentId, next, edge.WidthMm));
-            }
-        }
-
-        return [.. branches];
-    }
-
-    private IEnumerable<int> SectionsOf(HashSet<RoadStop> stops) => _edges
+    private IEnumerable<int> SectionsOf(HashSet<RoadStop> stops) => _set.Edges
         .Where(edge => edge.Section >= 0 && (stops.Contains(edge.From) || stops.Contains(edge.To)))
         .Select(edge => edge.Section)
         .Distinct();
@@ -238,12 +371,12 @@ internal sealed class RoadPlanJunctions
     // The sections of the plan that reach the nodes of the roads split in two that also end at these stops.
     private IEnumerable<int> SectionsSplittingRoadsAt(HashSet<RoadStop> stops)
     {
-        var split = _edges
+        var split = _set.Edges
             .Where(edge => edge.ExistingId != 0 && edge.SegmentId != edge.ExistingId)
             .Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To))
             .Select(edge => edge.ExistingId)
             .ToHashSet();
-        var ends = _edges.Where(edge => split.Contains(edge.ExistingId))
+        var ends = _set.Edges.Where(edge => split.Contains(edge.ExistingId))
             .SelectMany(edge => new[] { edge.From, edge.To })
             .ToHashSet();
 
@@ -263,7 +396,7 @@ internal sealed class RoadPlanJunctions
         new(PlanPartClass.NotBuildable, new(code, checked((int)first), checked((int)second)));
 
     // The existing section a segment belongs to, or zero for a section of the plan.
-    private long SectionIdOf(long segmentId) => _edges.First(edge => edge.SegmentId == segmentId).ExistingId;
+    private long SectionIdOf(long segmentId) => _set.Edges.First(edge => edge.SegmentId == segmentId).ExistingId;
 
     private void AddReason(IEnumerable<int> sections, ClassedReason reason)
     {
@@ -277,28 +410,4 @@ internal sealed class RoadPlanJunctions
             reasons.Add(reason);
         }
     }
-
-    private IEnumerable<NearSection> SectionsAt(RoadStop node)
-    {
-        var id = new RoadNodeId(node.EntityId);
-
-        return RoadPlanTopology.Near(_roads, _rules, [PositionOf(node)], 0)
-            .Where(near => near.Section.Start == id || near.Section.End == id);
-    }
-
-    private NearSection Near(long sectionId)
-    {
-        var id = new RoadSectionId(sectionId);
-
-        return new(_roads.Section(id), _roads.Axis(id));
-    }
-
-    // A normalised existing node keeps only its id.
-    private Mm2 PositionOf(RoadStop stop) =>
-        stop.Kind == RoadStopKind.ExistingNode ? _roads.Node(new RoadNodeId(stop.EntityId)).Position : stop.Position;
-
-    /// <param name="Section">The plan section it is a piece of, or -1 for a road of the network.</param>
-    /// <param name="ExistingId">The existing section it is or is a part of, or zero.</param>
-    private readonly record struct Edge(
-        long SegmentId, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, int Section, long ExistingId);
 }
