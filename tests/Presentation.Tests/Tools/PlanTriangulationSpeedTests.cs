@@ -20,7 +20,7 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
 
     // The budget of ADR-0016 D6, ≤ 2 ms of CPU per frame for the geometry of the plan. Decided by the main session
     // (2026-12-20): it lives here, in the test only, while data/ has no budget for the plan.
-    private const double BudgetMs = 2;
+    internal const double BudgetMs = 2;
 
     // Medians of several runs, after a warm one, so one slow run does not decide. The measures of time go with the
     // slow tests, which run alone: under the whole fast suite in parallel a click of 1 ms was measured over 2 ms.

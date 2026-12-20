@@ -15,7 +15,7 @@ namespace TheGrass.Presentation.Tests.Tools;
 /// Story 062: the cut and the triangles of the plan are worked out in the worker of the preview, not in the frame;
 /// the same result as in line, the last result drawn while the new one comes, and never one of a superseded version.
 /// </summary>
-public class PlanMarkModelWorkerTests
+public class PlanMarkModelWorkerTests(ITestOutputHelper output)
 {
     private const int NodeSpacingMm = 100;
     private const int CellMm = 1_000;
@@ -141,6 +141,54 @@ public class PlanMarkModelWorkerTests
         Assert.Throws<OperationCanceledException>(() => cache.OfCancellable(pieces, CellMm, cancelled.Token));
 
         AssertSameMesh(PlanPieceMesh.Of(pieces, CellMm), cache.Of(pieces, CellMm), 0);
+    }
+
+    // CA-H062-2: on the plan of 600 m of story 059, what a click costs the frame (asking for the cut, and taking it
+    // with its classes when it arrives) is within the budget of ADR-0016 D6; the cut itself runs in the worker. The
+    // minimum of several clicks: the load of the machine only adds time.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void AClickOnThePlanOf600M_CostsTheFrameLessThanTheBudget()
+    {
+        var worker = new ManualWorker();
+        var plan = PlanOfMetres((175, 80), (175, 120));
+        foreach (var (x, z) in new[] { (100.0, 100.0), (250, 100), (379.904, 175), (509.808, 100), (659.808, 100) })
+        {
+            plan.PlacePoint(x, z);
+        }
+
+        var model = new PlanMarkModel(plan, new PieceRules(), worker);
+        _ = model.Pieces;
+        worker.RunAll();
+        var (asking, taking) = (double.MaxValue, double.MaxValue);
+        for (var click = 1; click <= 7; click++)
+        {
+            plan.PlacePoint(659.808 + (20 * click), 100);
+            asking = Math.Min(asking, FrameMs(model));
+            worker.RunAll();
+            model.Show(PreviewResult.Success("plan", plan.Version, 0, TwoParts()));
+            taking = Math.Min(taking, FrameMs(model));
+        }
+
+        output.WriteLine($"A click on the plan of 600 m costs the frame {asking:F3} ms to ask and {taking:F3} ms to take");
+        Assert.NotEmpty(model.Pieces.Pieces);
+        Assert.True(asking < PlanTriangulationSpeedTests.BudgetMs, $"{asking:F3} ms to ask for the cut");
+        Assert.True(taking < PlanTriangulationSpeedTests.BudgetMs, $"{taking:F3} ms to take the cut");
+    }
+
+    private static double FrameMs(PlanMarkModel model)
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        _ = model.Pieces;
+        return System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    }
+
+    private static PlanEvaluation TwoParts()
+    {
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.Buildable);
+        evaluation.AddPart(PlanPartClass.Adjusted);
+        return evaluation;
     }
 
     private static PlanMarkModel ModelOf(ToolPlan plan, IPreviewWorker worker)
