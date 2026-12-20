@@ -13,6 +13,7 @@ public class RoadScenarioSetTests
           "seed": "development",
           "image_tolerance": { "channel_threshold": 8, "max_differing_percent": 0.5 },
           "settle_frames": 30,
+          "max_wait_frames": 600,
           "cameras": {
             "top": { "distance_m": 300, "yaw_deg": 0, "pitch_deg": 90 },
             "perspective": { "distance_m": 400, "yaw_deg": 30, "pitch_deg": 45 },
@@ -45,6 +46,7 @@ public class RoadScenarioSetTests
         Assert.Equal("development", set.Seed);
         Assert.Equal(new ImageTolerance(8, 0.5), set.Tolerance);
         Assert.Equal(30, set.SettleFrames);
+        Assert.Equal(600, set.MaxWaitFrames);
     }
 
     [Fact]
@@ -96,6 +98,7 @@ public class RoadScenarioSetTests
     [InlineData("\"pitch_deg\": 90", "\"pitch_deg\": 91", "pitch_deg must be above 0 and at most 90")]
     [InlineData("\"distance_m\": 300", "\"distance_m\": 0", "distance_m must be positive")]
     [InlineData("\"settle_frames\": 30", "\"settle_frames\": -1", "settle_frames must not be negative")]
+    [InlineData("\"max_wait_frames\": 600", "\"max_wait_frames\": 0", "max_wait_frames must be positive")]
     [InlineData("\"seed\": \"development\"", "\"seed\": \" \"", "seed must not be empty")]
     public void ABrokenRule_IsToldWithWhereItIs(string original, string broken, string expected)
     {

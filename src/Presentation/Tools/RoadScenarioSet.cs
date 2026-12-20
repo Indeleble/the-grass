@@ -49,10 +49,12 @@ public sealed record ImageTolerance(int ChannelThreshold, double MaxDifferingPer
 /// <summary>
 /// The scenarios of the visual check of the roads (story 064, CA-H064-2), read from <c>tests/visual/escenarios.jsonc</c>:
 /// the seed of the game, the tolerance of the images, how many frames settle a scenario, the cameras and the scenarios.
+/// <see cref="MaxWaitFrames"/> bounds the wait for the preview and the cut, so that a preview that never answers is
+/// recorded as it is (its parts <c>Unknown</c>) instead of hanging the run.
 /// Every problem of the file is told at once, with where it is.
 /// </summary>
 public sealed record RoadScenarioSet(
-    string Seed, ImageTolerance Tolerance, int SettleFrames, IReadOnlyList<RoadScenario> Scenarios)
+    string Seed, ImageTolerance Tolerance, int SettleFrames, int MaxWaitFrames, IReadOnlyList<RoadScenario> Scenarios)
 {
     /// <exception cref="FormatException">The text is not valid JSON or breaks a rule; the message lists every problem.</exception>
     public static RoadScenarioSet Read(string jsonc)
@@ -112,7 +114,7 @@ internal sealed class RoadScenarioReader
             throw new FormatException(string.Join(Environment.NewLine, _problems));
         }
 
-        return new RoadScenarioSet(seed, tolerance, settleFrames, scenarios);
+        return new RoadScenarioSet(seed, tolerance, settleFrames, 0, scenarios);
     }
 
     private ImageTolerance Tolerance(JsonElement root)
