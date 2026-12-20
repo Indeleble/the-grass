@@ -14,10 +14,11 @@
 **Ensamblado**: Simulation.
 
 ## Criterios de aceptación
-- [ ] CA-H060-1: partir (por `BuildRoadHandler.SplitRoads`, con el tramo en `ConfirmedNotStarted` o `UnderConstruction`) un tramo con encargo vivo deja a **las dos partes con `WorkOrderOf` igual al del tramo partido**; `CancelRoadCommand` sobre el camino cancela el encargo una sola vez y deja ambas partes `Cancelled`. Test que falla hoy por la aserción `WorkOrderOf(parte) == encargo` (hoy `null`).
+- [ ] CA-H060-1: partir (por `BuildRoadHandler.SplitRoads`, con el tramo en `ConfirmedNotStarted` o `UnderConstruction`) un tramo con encargo vivo deja a **todas las partes (pueden ser más de dos) con `WorkOrderOf` igual al del tramo partido**; `CancelRoadCommand` sobre el camino cancela el encargo una sola vez y deja todas las partes `Cancelled`. Test que falla hoy por la aserción `WorkOrderOf(parte) == encargo` (hoy `null`).
 - [ ] CA-H060-2: tras partir, la huella del encargo (`RoadFootprints`) y la obra pendiente se cuentan una vez, no una por parte; el total es el de antes de partir y la conservación de recursos queda intacta. Test con la huella antes y después de partir.
 - [ ] CA-H060-3: guardar y cargar tras partir un tramo con encargo da el mismo estado y el mismo hash que sin recargar. Un guardado anterior carga igual (test de compatibilidad).
 - [ ] CA-H060-4: el hash del día 1 (SimCli) no cambia en la partida base.
+- [ ] CA-H060-5 (partir por edición): `RoadNetwork.Split` también lo llama `SplitSectionCommand` (`EditRoadHandlers.cs:268`, solo con tramos construidos o cortados, que no tienen encargo vivo). Decisión: la copia del encargo en `Split` es la misma para ambos caminos de llamada y es inocua ahí, porque el encargo de un tramo construido o cortado es `default` y se copia `default`. Tests: (a) partir por `SplitSectionCommand` un tramo construido deja las partes con `WorkOrderOf == default`, igual que antes; (b) el hash y el guardado de una red editada (con `SplitSectionCommand`) son idénticos a los de antes del cambio (valor fijado del hash previo). Si un tramo con encargo vivo llegara a `SplitSectionCommand` (hoy lo rechaza `CanCutAt`/`NotBuildable`), el test (c) comprueba que sigue rechazado y no hay encargo huérfano. El hash del día 1 no cambia (CA-H060-4).
 
 ## Archivos
 Producción: 2, recontados contra `main` (r494, 2026-12-20; la 057 ya está integrada).

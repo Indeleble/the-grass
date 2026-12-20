@@ -1,7 +1,7 @@
 # Historia 052a: La red de caminos guarda las piezas de sus uniones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Lista (primer paso de quien la coja: pasar la revisión de criterios de `qa-tester`, ver Dependencias, antes de escribir el primer test)
 > **Capa**: Base (estado derivado de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus: núcleo de caminos)
