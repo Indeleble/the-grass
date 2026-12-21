@@ -86,11 +86,19 @@ internal sealed class SectionContext
 internal sealed class SectionEnds
 {
     private readonly SectionContext _section;
-
+    private readonly bool _withThePlan;
 
     public SectionEnds(SectionContext section)
+        : this(section, withThePlan: true)
+    {
+    }
+
+    // Without the plan, an end is resolved only by the rules that do not depend on the other sections: anchor,
+    // axis of the network and contact with it. They are the same whatever the order of the sections.
+    private SectionEnds(SectionContext section, bool withThePlan)
     {
         _section = section;
+        _withThePlan = withThePlan;
         var points = section.Section.Stroke.Points;
         var start = Resolve(points[0], startTouch: null);
         var end = Resolve(points[^1], start.Touch);
@@ -140,7 +148,7 @@ internal sealed class SectionEnds
         }
 
         var axes = _section.PlanAxes;
-        if (RoadPlanEndJoins.OnThePlan(_section.Plan, axes, _section.Index, _section.Rules, point.Position) is { } other
+        if (_withThePlan && RoadPlanEndJoins.OnThePlan(_section.Plan, axes, _section.Index, _section.Rules, point.Position) is { } other
             && !IsAlongTheStart(new(true, other.Section, other.Foot, axes[other.Section]), startTouch))
         {
             return OnThePlan(other.Section, other.Foot, point);
@@ -167,17 +175,21 @@ internal sealed class SectionEnds
         var touch = new Touch(true, other, foot, _section.PlanAxes[other]);
         if (Math.Min(toStart, toEnd) < _section.SpacingSquared)
         {
-            return new(EndOf(toEnd < toStart ? points[^1] : points[0]), Touch: touch);
+            return new(EndOf(other, isItsEnd: toEnd < toStart), Touch: touch);
         }
 
         return new(NewNode(foot, point), new PlanEndJoin(_section.Index, other, foot), touch);
     }
 
-    // [PREGUNTA: aplicada la recomendada] An end of another section of the plan anchored to a node is that node;
-    // any other is a new node where it was drawn.
-    private RoadStop EndOf(StrokePoint end) => end.Anchor.Kind == AnchorKind.Node
-        ? SectionContext.Existing(_section.Roads.Node(new RoadNodeId(end.Anchor.EntityId)), isJoinedNearby: false)
-        : NewNode(end.Position, end);
+    // [PREGUNTA: aplicada la recomendada] An end of another section of the plan is where that section puts it on
+    // the network (anchor, axis or contact: previa r567 m4); any other is a new node where it was drawn.
+    private RoadStop EndOf(int other, bool isItsEnd)
+    {
+        var context = new SectionContext(_section.Roads, _section.Rules, _section.Plan, _section.PlanAxes, other);
+        var ends = new SectionEnds(context, withThePlan: false);
+
+        return isItsEnd ? ends.End : ends.Start;
+    }
 
     // [PREGUNTA: aplicada la recomendada] A single chord whose two feet lie on one straight chord of the same road
     // runs along it: moving both onto its axis would lay the stroke on the road, reused, instead of rejecting it.
