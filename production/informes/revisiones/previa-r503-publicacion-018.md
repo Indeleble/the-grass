@@ -45,5 +45,8 @@ Solo lo cambiado desde `aa9e6dea`: `dac59a27` y `a8b1d031` (test) → `a60998bb`
 `d511882d` es un `fix` sin `test` delante. La ficha dice que «la saturación del grupo no se reproduce de forma determinista», pero lo que hay que proteger es la opción, no la saturación, y la opción sí se comprueba. Escenario: alguien vuelve a poner `Task.Run` y los nueve tests siguen en verde con la máquina libre. Con carga vuelven los agotamientos de 30 s que la sesión ya vio, y nada señala la causa.
 Arreglo: un test que, tras declarar un interés en pausa y llamar a `TryTakeNext`, compruebe `Assert.Equal(TaskCreationOptions.LongRunning, _view.Publishing.CreationOptions & TaskCreationOptions.LongRunning)`. Falla con `Task.Run`. Se anota en la ficha como fallo inicial: se ve volviendo a `Task.Run` o escribiéndolo en un commit `test` que siga al fix y explicando el orden. El comentario de `Finishes` («a starved thread pool runs the request inline») ya no describe el caso y conviene ajustarlo de paso.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso de m4 (r514-previa-018, 2026-12-21)
+Solo `7f4aacce`, `3fe74dfa`, `cdad8f99`; leído el diff, sin compilar. **m4 cerrado.** `TheRequest_RunsOnItsOwnThread_NotOnThePool` exige `LongRunning` en `Publishing.CreationOptions` (`BetweenStepsView.cs:45`, opción en `:86`): con `Task.Run` (sin `LongRunning`) o con `Task.CompletedTask` fallaría. Toma `Publishing` justo tras el primer `TryTakeNext`, antes de que se descarte, así que no lee estado descartado. El diff de `src/` desde `d511882d` está vacío; solo cambian el test, el comentario de `Finishes` (ya describe el hilo propio) y la ficha.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
