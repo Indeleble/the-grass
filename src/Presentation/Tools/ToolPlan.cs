@@ -49,8 +49,9 @@ public sealed class ToolPlan : IToolPlanSlot
 
     /// <summary>Adds the resolved point of the cursor, which is rounded to millimetres here and never again.</summary>
     /// <returns>Null, or the id of the reason why the point was not placed.</returns>
-    public string? PlacePoint(double xMetres, double zMetres)
+    public string? PlacePoint(double xMetres, double zMetres, Anchor anchor = default)
     {
+        _ = anchor;
         var point = new Mm2(ToMillimetres(xMetres), ToMillimetres(zMetres));
         if (_content.Current.Count > 0 && IsTooClose(_content.Current[^1], point))
         {
@@ -60,6 +61,26 @@ public sealed class ToolPlan : IToolPlanSlot
         Do(new PointPlaced(point));
         return null;
     }
+
+    /// <summary>
+    /// Adds an arc from the last point to the resolved end, which is rounded to millimetres here and never again.
+    /// </summary>
+    /// <param name="span">The arc, with its sagitta in millimetres and whether it was opened to the minimum radius.</param>
+    /// <returns>Null, or the id of the reason why the arc was not placed.</returns>
+    /// <exception cref="InvalidOperationException">There is no stroke in progress for the arc to start from.</exception>
+    public string? PlaceArc(double endXMetres, double endZMetres, PlanSpan span, Anchor anchor = default) =>
+        throw new NotImplementedException();
+
+    /// <summary>The stroke in progress, with its anchors and spans; null when there is none.</summary>
+    public PlanStroke? CurrentPlanStroke => throw new NotImplementedException();
+
+    /// <summary>
+    /// Opens a finished stroke again as the stroke in progress, to be continued from one of its ends (rule 11): from
+    /// its start it is reversed. One step.
+    /// </summary>
+    /// <exception cref="ArgumentException">The stroke is not of the plan.</exception>
+    /// <exception cref="InvalidOperationException">A stroke is already in progress.</exception>
+    public void Reopen(PlanStroke stroke, StrokeEnd end) => throw new NotImplementedException();
 
     public void FinishStroke()
     {

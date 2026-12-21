@@ -1,7 +1,8 @@
 # Historia 050: El plano de la herramienta guarda arcos y anclas, y deshace por clic
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (en serie con 039 por `RoadPlanAssembler.cs`)
+> **Estado**: En curso
+> **Rama**: sesion/r549-050 (sobre 039 integrada)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -37,6 +38,22 @@ Qué arco se pide y el gesto (051); el imán que busca el ancla (043); redondear
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla (práctica 7) y **Verde final** (los rellena /dev-story).
+
+**Fallo inicial** (firmas que compilan: `PlanSpan`, `StrokeEnd`, `PlanStroke(points, anchors, spans)`, `PlacePoint(…, anchor)`, `PlaceArc`, `CurrentPlanStroke`, `Reopen`, con `NotImplementedException`):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanArcsAndAnchorsTests" -m:1` → `Con error: 23, Superado: 0, Total: 23`.
+```
+Con error ...AStrokeOfPointsAlone_HasALineBetweenEachTwoAndNoAnchors
+   Assert.Equal() Failure: Collections differ
+Expected: [Anchor { Kind = None, EntityId = 0 }, Anchor { Kind = None, EntityId = 0 }, Anchor { Kind = None, EntityId = 0 }]
+Actual:   Anchor[] []
+Con error ...ARoundedStraightStroke_KeepsTheAnchorsOfItsEnds
+   Assert.Equal() Failure: Values differ
+Expected: Anchor { Kind = Node, EntityId = 7 }
+Actual:   Anchor { Kind = None, EntityId = 0 }
+Con error ...AnArcOverHalfATurn_IsNotPlaced
+   Expected: typeof(System.ArgumentOutOfRangeException)  Actual: typeof(System.NotImplementedException)
+(los otros 20: System.NotImplementedException de PlaceArc, CurrentPlanStroke, Reopen y HasArcs)
+```
 
 ## Dependencias
 - Depende de: geometría 003, 004 y 005 (Hechas). En serie por `RoadPlanAssembler.cs` con 039 (cualquiera de las dos primero; la segunda se escribe sobre la primera ya integrada, regla 6 de «Revisión independiente antes de integrar»).
