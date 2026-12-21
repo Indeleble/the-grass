@@ -346,8 +346,7 @@ internal sealed class RoadPlanElevation
         }
 
         var stops = StopDistancesOf(topology);
-        var maxRise = _rules.Elevation.MaxRisePpmByType[section.TypeId];
-        maxRise = Math.Min(maxRise, section.SlopeLimitPpm ?? maxRise);
+        var maxRise = MaxRiseOf(section);
         IEnumerable<ProfileFault> faults;
         if (section.ProfileMode == RoadProfileMode.FixedGrade)
         {
@@ -363,6 +362,14 @@ internal sealed class RoadPlanElevation
 
         return faults.Where(fault => !Enumerable.Range(0, reused.Count)
             .Any(i => reused[i] && fault.FromMm >= stops[i] && fault.ToMm <= stops[i + 1]));
+    }
+
+    /// <summary>The steepest rise of a section: that of its type, or the one the player set if lower.</summary>
+    public int MaxRiseOf(RoadPlanSection section)
+    {
+        var maxRise = _rules.Elevation.MaxRisePpmByType[section.TypeId];
+
+        return Math.Min(maxRise, section.SlopeLimitPpm ?? maxRise);
     }
 
     /// <summary>The height of the surface of a section at each distance along its axis.</summary>

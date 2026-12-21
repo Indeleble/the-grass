@@ -117,6 +117,9 @@ msgstr "The junction has too many branches"
 msgid "tools.reason.slope_too_steep"
 msgstr "Too steep for this road"
 
+msgid "tools.reason.ramp_too_steep"
+msgstr "The ramp to the junction is too steep for this road"
+
 msgid "tools.reason.terrain_adjustment"
 msgstr "Too far from the ground"
 

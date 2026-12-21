@@ -47,6 +47,7 @@ public sealed class PlanMarkModel
         [RoadPlanReasons.JunctionAngle] = new("tools.reason.junction_angle"),
         [RoadPlanReasons.JunctionBranches] = new("tools.reason.junction_branches"),
         [RoadPlanReasons.SlopeTooSteep] = new("tools.reason.slope_too_steep"),
+        [RoadPlanReasons.RampTooSteep] = new("tools.reason.ramp_too_steep"),
         [RoadPlanReasons.TerrainAdjustment] = new("tools.reason.terrain_adjustment"),
         [RoadPlanReasons.MinRadius] = new("tools.reason.min_radius"),
         [RoadPlanReasons.EarthworksRejected] = new("tools.reason.earthworks_rejected"),

@@ -16,6 +16,15 @@ internal readonly record struct PlatformEnd(long CutMm, PlatformPlane Plane);
 /// <param name="Axis">A slice of the axis of its section.</param>
 internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEnd? From, PlatformEnd? To);
 
+/// <summary>What the ramps of a section are checked with.</summary>
+/// <param name="RampMm">`junction_ramp_m`.</param>
+/// <param name="MaxRisePpm">The steepest rise of the section, from `max_slope_deg` of its type, in millionths.</param>
+internal readonly record struct RampLimits(int RampMm, int MaxRisePpm);
+
+/// <summary>A ramp beside a platform, from and to along the axis of its section.</summary>
+/// <param name="PieceAxis">The axis of the piece it lies on, which starts at <paramref name="PieceFromMm"/>.</param>
+internal readonly record struct Ramp(ReadOnlyMemory<Mm2> PieceAxis, long PieceFromMm, long FromMm, long ToMm);
+
 /// <summary>
 /// The ramps between the platforms of the junctions of a plan and the profiles of its sections (ADR-0016 D4):
 /// up to where the platform ends the surface lies on its plane, and it takes `junction_ramp_m` to reach the
@@ -23,6 +32,13 @@ internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEn
 /// </summary>
 internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
 {
+    // A level is a whole number of tenths of a millimetre, so two of them can differ by one more than the ramp
+    // drawn between them (as in SlopeCheck).
+    private const int RoundingUnits = 1;
+
+    // A unit conversion: rises are given in millionths of the run.
+    private const int PartsPerMillion = 1_000_000;
+
     private readonly SortedDictionary<int, RampedPiece> _pieces = [];
 
     /// <summary>Takes note of a platform on the pieces of the plan among its branches.</summary>
@@ -68,8 +84,7 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
                     continue;
                 }
 
-                var between = to - from - (piece.From?.CutMm ?? 0) - (piece.To?.CutMm ?? 0);
-                var ramp = Math.Clamp(between, 0, rampMm);
+                var ramp = RampLength(from, to, piece, rampMm);
                 height = Towards(height, piece.From, along - from, ramp, point);
 
                 return Towards(height, piece.To, to - along, ramp, point);
@@ -77,6 +92,94 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
 
             return height;
         };
+    }
+
+    /// <summary>The ramps of a section steeper than its limit: from and to along its axis, in mm.</summary>
+    public static IEnumerable<(long FromMm, long ToMm)> TooSteep(
+        ReadOnlyMemory<Mm2> sectionAxis, IReadOnlyList<RampedPiece> pieces, RampLimits limits, Func<long, int> profile)
+    {
+        var level = Over(sectionAxis, pieces, limits.RampMm, profile);
+
+        return pieces.SelectMany(piece => RampsOf(sectionAxis.Span, piece, limits.RampMm))
+            .Where(ramp => IsSteeper(ramp, level, limits.MaxRisePpm))
+            .Select(ramp => (ramp.FromMm, ramp.ToMm))
+            .ToList();
+    }
+
+    // The ramps of a piece, one beside each of its platforms, along the axis of its section.
+    private static List<Ramp> RampsOf(ReadOnlySpan<Mm2> sectionAxis, RampedPiece piece, int rampMm)
+    {
+        var (from, to) = SpanOf(sectionAxis, piece.Axis.Span);
+        var ramp = RampLength(from, to, piece, rampMm);
+        if (ramp == 0)
+        {
+            return [];
+        }
+
+        var ramps = new List<Ramp>();
+        if (piece.From is { } start)
+        {
+            ramps.Add(new(piece.Axis, from, from + start.CutMm, from + start.CutMm + ramp));
+        }
+
+        if (piece.To is { } end)
+        {
+            ramps.Add(new(piece.Axis, from, to - end.CutMm - ramp, to - end.CutMm));
+        }
+
+        return ramps;
+    }
+
+    // Two platforms closer than two ramps share what there is between them.
+    private static long RampLength(long from, long to, RampedPiece piece, int rampMm) =>
+        Math.Clamp(to - from - (piece.From?.CutMm ?? 0) - (piece.To?.CutMm ?? 0), 0, rampMm);
+
+    private static bool IsSteeper(Ramp ramp, Func<Mm2, long, int> level, int maxRisePpm)
+    {
+        var lengths = TerrainFollowingProfile.LengthsOf(ramp.PieceAxis.Span);
+        var samples = SamplesOf(ramp)
+            .Select(at => (At: at, Height: level(PointAt(ramp, lengths, at), at)))
+            .ToList();
+
+        return samples.Zip(samples.Skip(1)).Any(pair =>
+            (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits) * PartsPerMillion
+            > (Int128)maxRisePpm * (pair.Second.At - pair.First.At) * GroundSurface.TenthMmPerMm);
+    }
+
+    // The levels are laid cell by cell, so the ramp is read at that step and at its two ends.
+    private static IEnumerable<long> SamplesOf(Ramp ramp)
+    {
+        for (var at = ramp.FromMm; at < ramp.ToMm; at += GridResolve.CellSizeMm)
+        {
+            yield return at;
+        }
+
+        yield return ramp.ToMm;
+    }
+
+    // The point of the axis of the piece of a ramp at a distance along its section.
+    private static Mm2 PointAt(Ramp ramp, long[] lengths, long alongSectionMm)
+    {
+        var axis = ramp.PieceAxis.Span;
+        var distance = alongSectionMm - ramp.PieceFromMm;
+        var chord = 1;
+        while (chord < axis.Length - 1 && lengths[chord] < distance)
+        {
+            chord++;
+        }
+
+        var (from, to) = (axis[chord - 1], axis[chord]);
+        var run = lengths[chord] - lengths[chord - 1];
+        if (run == 0)
+        {
+            return from;
+        }
+
+        var along = Math.Clamp(distance - lengths[chord - 1], 0, run);
+
+        return new(
+            (int)(from.X + Exact.Rounded((Int128)((long)to.X - from.X) * along, run)),
+            (int)(from.Z + Exact.Rounded((Int128)((long)to.Z - from.Z) * along, run)));
     }
 
     // A piece is a slice of the axis of its section: where it lies in it is how far along it starts and ends, also

@@ -194,6 +194,7 @@ internal sealed partial class RoadPlanChecks
         var reused = _reused[section].Select(road => road is not null).ToList();
         reasons.AddRange(_elevation.FaultsOf(section, _plan.Sections[section], topology, reused)
             .Select(fault => ClassedReason.NotBuildable(fault.Code, fault.FromMm, fault.ToMm)));
+        reasons.AddRange(RampFaultsOf(section));
         reasons.AddRange(_elevation.AdjustmentsOf(section).Select(height => ClassedReason.Adjusted(
             RoadPlanReasons.AdjustedHeight, height.OriginalTenthMm, height.AdjustedTenthMm)));
 
@@ -217,6 +218,17 @@ internal sealed partial class RoadPlanChecks
         _junctions.RampsOf(section),
         _rules.Elevation.JunctionRampMm,
         _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]));
+
+    // The profile keeps to the slope of its type (rule 3), and so must the ramps that join it to the platforms;
+    // a footbridge lays no ramps.
+    private IEnumerable<ClassedReason> RampFaultsOf(int section) => IsFootbridge(section)
+        ? []
+        : RoadPlanRamps.TooSteep(
+                _topology[section].Axis.AsMemory(),
+                _junctions.RampsOf(section),
+                new(_rules.Elevation.JunctionRampMm, _elevation.MaxRiseOf(_plan.Sections[section])),
+                _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]))
+            .Select(ramp => ClassedReason.NotBuildable(RoadPlanReasons.RampTooSteep, ramp.FromMm, ramp.ToMm));
 
     private bool IsOffTheMap(Mm2 point) =>
         point.X < 0 || point.Z < 0
