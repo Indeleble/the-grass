@@ -627,6 +627,43 @@ public sealed class BuildRoadTests
         Assert.Equal((areaM2 * 1_800_000) + OrderedWork(game), shown);
     }
 
+    // Review m2 of 071: two sections chained at a right angle share the cell at their corner, which both widths
+    // cover, and it is priced once: 316 m², the union, not 320.
+    [Fact]
+    public void Preview_OfAnLInTwoSections_PricesTheCellAtTheCornerOnce()
+    {
+        var corner = new Mm2(100_000, 100_000);
+        var plan = Plan(Along(new(60_000, 100_000), corner), Along(corner, new(100_000, 140_000)));
+
+        Assert.Equal(316L, ShownAreaM2(plan));
+    }
+
+    // Review m3 of 071: the shared area is counted in whole cells under both widths. A 1.5 m path crossing a 4 m road
+    // overlaps it by 6 m²: with its axis on the centres of a row it covers 2 cells of the road (8 m² off); with its
+    // axis on the border between rows it covers the centre of none (nothing off). 120 m² and 160 m² before that.
+    [Theory]
+    [InlineData(101_000, 272L)]
+    [InlineData(100_000, 280L)]
+    public void Preview_OfANarrowPathCrossingARoad_DiscountsTheWholeCellsUnderBothWidths(int pathZ, long areaM2)
+    {
+        var plan = Plan(
+            new RoadPlanSection(new Stroke([new(new(60_000, pathZ)), new(new(140_000, pathZ))], [default]), 1_500),
+            Along(new(100_000, 80_000), new(100_000, 120_000)));
+
+        Assert.Equal(areaM2, ShownAreaM2(plan));
+    }
+
+    // The surface the preview of a plan on flat ground prices, in m² at 0.5 h/m², less the work of its orders.
+    private static long ShownAreaM2(RoadPlan plan)
+    {
+        var game = new Game();
+        var shown = game.Preview(plan).Costs.Single(cost => cost.ItemId == RoadPlanCosts.Work).Amount;
+
+        Assert.True(game.Build(plan).Applied);
+
+        return (shown - OrderedWork(game)) / 1_800_000;
+    }
+
     // CA-H071-3: a plan whose pieces share no cell shows the same as before.
     [Fact]
     public void Preview_OfASectionOnASlope_ShowsItsAreaAndTheWorkOfItsOrder()
