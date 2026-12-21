@@ -179,9 +179,11 @@ public sealed class BetweenStepsViewTests : IDisposable
     public void TheRequest_RunsOnItsOwnThread_NotOnThePool()
     {
         _view.SetInterest(RegionOf(3));
-        TakeAfterPublishing();
+        _view.TryTakeNext(out _);
+        var request = _view.Publishing;
 
-        Assert.True(_view.Publishing.CreationOptions.HasFlag(System.Threading.Tasks.TaskCreationOptions.LongRunning));
+        // Taken before a later take drops it as answered.
+        Assert.True(request.CreationOptions.HasFlag(System.Threading.Tasks.TaskCreationOptions.LongRunning));
     }
 
     private static ViewInterest RegionOf(int chunk) => new([], NeedsFullSnapshot: false)
