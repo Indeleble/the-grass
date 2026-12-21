@@ -1,7 +1,8 @@
 # Historia 072: La rampa de unión respeta la pendiente máxima del tipo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (comprobar el caso mínimo primero)
+> **Estado**: En curso
+> **Rama**: sesion/r543-072
 > **Capa**: Simulación + Presentación (razón nueva y su texto)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -33,3 +34,29 @@ Cambiar el máximo de pendiente de cada tipo (es de `data/`, otra decisión).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Premisa (comprobada en `main`, 0bfb6477)
+Sonda con el evaluador real (`RoadPlanRampSlopeTests`, antes del cambio): cruce de dos tramos de 24 m que siguen el terreno, en un valle `h = k·d²` a lo largo de x, con el cruce en el fondo (plataforma llana). El máximo es el de `max_slope_deg` = 15 del camino de tierra (`data/logistics/roads/types.jsonc:11`, 267 950 ppm; `SessionRoadRules.cs:74` lo convierte).
+- k = 11 ‰/m: el plano sale **Buildable** sin razones y la franja publicada sube 7 407 décimas de mm en la última celda (370 350 ppm). k = 10: 336 650 ppm. k = 8: 269 300 ppm. k = 6: 202 000 ppm (dentro).
+- El suelo bajo los brazos no pasa de 26,4 % y los perfiles cumplen `slope_too_steep` (`TerrainFollowingProfile.cs:180-188`), que mide solo el perfil, sin la rampa. La rampa (`RoadPlanRamps.Over`) mezcla el plano de la plataforma con el perfil en `junction_ramp_m` y su pendiente es la del perfil más la diferencia entre ambos repartida en la rampa: puede pasar del máximo.
+- **No se comprueba en otro sitio**: `SlopeCheck.TooSteep` (`World/Terraforming/SlopeCheck.cs:9-21`) mide si el suelo aguanta la superficie nueva (ángulo del sustrato), no el máximo del tipo de camino; `JunctionPlatform.IsTooSteep` (`JunctionPlatform.cs:15-18`) solo mira el plano de la plataforma.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanRampSlopeTests" -m:1`), con la razón y `RoadPlanRamps.TooSteep` solo como firmas (devuelve vacío):
+```
+Evaluate_ARampSteeperThanTheType_IsNotBuildable [FAIL]
+  Expected: NotBuildable
+  Actual:   Buildable   (2 de 2 partes)
+TooSteep_AStraightRamp_IsSteepOnlyOverTheLimit(profileTenthMm: 21444, steep: True) [FAIL]
+  Expected: [(3000, 11000)]  Actual: []
+TooSteep_TheRampAtTheEndOfAPiece_IsAlongTheSection [FAIL]
+  Expected: [(9000, 17000)]  Actual: []
+Con error: 3, Superado: 2
+```
+Los dos que ya pasan protegen lo que no debe cambiar (CA-H072-2: rampa dentro del máximo y la frontera exacta). CA-H072-3 (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMarkModelTests|FullyQualifiedName~RoadToolInputReasonTextsTests" -m:1`):
+```
+PlanMarkModelTests.EveryReasonCodeOfTheEvaluator_HasItsOwnKey(code: "ramp_too_steep") [FAIL]
+  Expected: "tools.reason.ramp_too_steep"  Actual: "tools.reason.unknown"
+RoadToolInputReasonTextsTests.EveryReasonCodeOfTheEvaluator_HasATextInEachLanguage(code: "ramp_too_steep") [FAIL]
+  'tools.reason.ramp_too_steep' has no text
+```

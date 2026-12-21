@@ -16,6 +16,11 @@ internal readonly record struct PlatformEnd(long CutMm, PlatformPlane Plane);
 /// <param name="Axis">A slice of the axis of its section.</param>
 internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEnd? From, PlatformEnd? To);
 
+/// <summary>What the ramps of a section are checked with.</summary>
+/// <param name="RampMm">`junction_ramp_m`.</param>
+/// <param name="MaxRisePpm">The steepest rise of the section, from `max_slope_deg` of its type, in millionths.</param>
+internal readonly record struct RampLimits(int RampMm, int MaxRisePpm);
+
 /// <summary>
 /// The ramps between the platforms of the junctions of a plan and the profiles of its sections (ADR-0016 D4):
 /// up to where the platform ends the surface lies on its plane, and it takes `junction_ramp_m` to reach the
@@ -78,6 +83,11 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
             return height;
         };
     }
+
+    /// <summary>The ramps of a section steeper than its limit: from and to along its axis, in mm.</summary>
+    public static IEnumerable<(long FromMm, long ToMm)> TooSteep(
+        ReadOnlyMemory<Mm2> sectionAxis, IReadOnlyList<RampedPiece> pieces, RampLimits limits, Func<long, int> profile) =>
+        [];
 
     // A piece is a slice of the axis of its section: where it lies in it is how far along it starts and ends, also
     // where the axis passed by one of its ends before (CA-H061-1).
