@@ -608,6 +608,39 @@ public sealed class BuildRoadTests
         });
     }
 
+    // Story herramientas-de-trazado 071 (TD-493), CA-H071-1: the work the plan shows is the area its pieces cover,
+    // each cell once, at the rate of the type, and the work of the orders it confirms. 80 m and 40 m by 4 m
+    // crossing at a right angle cover 464 m², not 480; a 20 m branch off the 80 m, 392 m², not 400. At 0.5 h/m².
+    [Theory]
+    [InlineData(80_000, 464L)]
+    [InlineData(100_000, 392L)]
+    public void Preview_OfAJunction_ShowsTheAreaItsPiecesShareOnce(int branchStartZ, long areaM2)
+    {
+        var game = new Game();
+        var plan = Plan(
+            Along(new(60_000, 100_000), new(140_000, 100_000)),
+            Along(new(100_000, branchStartZ), new(100_000, 120_000)));
+        var shown = game.Preview(plan).Costs.Single(cost => cost.ItemId == RoadPlanCosts.Work).Amount;
+
+        Assert.True(game.Build(plan).Applied);
+
+        Assert.Equal((areaM2 * 1_800_000) + OrderedWork(game), shown);
+    }
+
+    // CA-H071-3: a plan whose pieces share no cell shows the same as before.
+    [Fact]
+    public void Preview_OfASectionOnASlope_ShowsItsAreaAndTheWorkOfItsOrder()
+    {
+        var game = new Game((x, _) => (int)Math.Round(x * TenDegreeRise));
+        var plan = Plan(Along(new(60_000, 100_000), new(100_000, 100_000)));
+        var shown = game.Preview(plan).Costs.Single(cost => cost.ItemId == RoadPlanCosts.Work).Amount;
+
+        Assert.True(game.Build(plan).Applied);
+
+        Assert.Equal(1, game.Orders.Count);
+        Assert.Equal((160L * 1_800_000) + OrderedWork(game), shown);
+    }
+
     // CA-64 and CA-70: fill and cut in the river bed, and a road along it, are buildable without a warning.
     [Theory]
     [InlineData(76_000, 100_000, 124_000, 100_000, 0)]
@@ -652,6 +685,10 @@ public sealed class BuildRoadTests
     }
 
     private static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
+
+    private static long OrderedWork(Game game) => game.Network.SectionIds.Select(game.Network.WorkOrderOf)
+        .OfType<WorkOrderId>()
+        .Sum(order => game.Orders.WorkOf(order).Milliseconds);
 
     private static RoadPlanSection Along(Mm2 start, Mm2 end) =>
         new(new Stroke([new(start), new(end)], [default(Primitive)]), Width);
