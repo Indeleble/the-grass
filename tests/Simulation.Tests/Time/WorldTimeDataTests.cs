@@ -6,8 +6,6 @@ using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Tests.Content;
-using TheGrass.Simulation.Tests.Settlers.Lifecycle;
-using TheGrass.Simulation.Tests.Settlers.Needs;
 using TheGrass.Simulation.Time;
 using Xunit;
 
@@ -68,11 +66,13 @@ public sealed class WorldTimeDataTests : IDisposable
         Assert.Equal("time", WorldTimeBinding.Name);
         Assert.Equal("game/time/time.jsonc", WorldTimeBinding.DataPath);
 
-        // The id of the step rules is only seen by a validator that must run after them.
+        // The id of the step rules is only seen by a validator that must run after them. The lists are the
+        // base game's own, so a new table does not have to be added here too.
         var content = new ContentLoader(
-            DataFolderTests.Find(), [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table, RoadSurfaceBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms, DayBandsBinding.Table, TimePresentationBinding.Table, TerrainViewBinding.Table, WaterViewBinding.Table, CameraBinding.Table, ControlsBinding.Table, KeyboardLayoutBinding.Table, DrawingToolBinding.Table],
-            [new RunsAfterStepRules(), DayBandsBinding.Validator, TerrainViewBinding.Validator, ControlsBinding.Validator, DrawingToolBinding.Validator],
-            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, RoadMovementBinding.Parameters, TerraformingBinding.Parameters, HydrologyBinding.Parameters]).Load();
+            DataFolderTests.Find(),
+            BaseGameContent.Tables(),
+            [new RunsAfterStepRules(), .. BaseGameContent.Validators()],
+            parameters: BaseGameContent.Parameters()).Load();
 
         Assert.NotNull(content);
     }

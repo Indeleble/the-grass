@@ -121,7 +121,8 @@ public static class BaseGameContent
         return records.Get(records.IdOf(table));
     }
 
-    private static IReadOnlyList<TableBinding> Tables() =>
+    /// <returns>The tables of the base game, so that whoever loads it with a check of its own lists none by hand.</returns>
+    public static IReadOnlyList<TableBinding> Tables() =>
     [
         SubstrateBinding.Table,
         SpeciesBinding.Table,
@@ -139,7 +140,8 @@ public static class BaseGameContent
         DrawingToolBinding.Table,
     ];
 
-    private static IReadOnlyList<ParameterBinding> Parameters() =>
+    /// <returns>The parameter files of the base game, as in <see cref="Tables"/>.</returns>
+    public static IReadOnlyList<ParameterBinding> Parameters() =>
     [
         WorldTimeBinding.Parameters,
         LifecycleBinding.Parameters(),
@@ -157,7 +159,8 @@ public static class BaseGameContent
     ];
 
     // Those the parameter files bring along are not listed: the loader takes them from their bindings.
-    private static IReadOnlyList<ICrossValidator> Validators() =>
+    /// <returns>The cross validators of the base game, as in <see cref="Tables"/>.</returns>
+    public static IReadOnlyList<ICrossValidator> Validators() =>
     [
         new ResourceCrossValidator(),
         new RoadTypeValidator(),
