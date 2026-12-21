@@ -1,7 +1,8 @@
 # Historia 043: El imán: punto resuelto y anclas a nodos y tramos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (042 y 050 integradas el 2026-12-21; la decisión de curvas, tomada; recontar archivos al empezar: con CA-H043-5b salen 3)
+> **Estado**: En curso
+> **Rama**: sesion/r562-043
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -38,6 +39,18 @@ El anuncio y su texto (044); el anillo, la tecla Alt, el cursor y la conexión e
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción y **Verde final**.
+
+**Fallo inicial** (firmas que compilan: `RoadMagnet.Resolve` lanza `NotImplementedException` y `RoadToolInput` con resolvedor también; el ensamblador, sin cambios):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadMagnetTests|FullyQualifiedName~RoadToolInputMagnetTests|FullyQualifiedName~RoadPlanAssemblerAnchorTests" -m:1`
+```
+RoadPlanAssemblerAnchorTests.RightAngleEngagedToANode_TheNodeIsTheCornerOfBothSides [FAIL]
+   Assert.Equal() Failure: Values differ  Expected: 2  Actual: 1        (secciones: el redondeo se come el nodo)
+RoadPlanAssemblerAnchorTests.KinksOnBothSidesOfTheNode_AreRoundedEachOnItsSide [FAIL]  Expected: 2  Actual: 1
+RoadPlanAssemblerAnchorTests.RightAngleEngagedToANode_BothSidesJoinTheNode [FAIL]  (línea 84: Assert.Equal(2, topology.Length))
+RoadMagnetTests.* (23) y RoadToolInputMagnetTests.* (7) [FAIL]  System.NotImplementedException
+Con error! - Con error: 33, Superado: 1, Total: 34
+```
+El que pasa es el contraste `RightAngleWithoutAnchor_IsOneRoundedSection` (comportamiento de la 039, que se conserva).
 
 ## Dependencias
 - Depende de: 042 y 050; geometría 009 y 017 (Hechas); 013a (Hecha). En serie por `RoadToolInput.cs` con 049 y 051.
