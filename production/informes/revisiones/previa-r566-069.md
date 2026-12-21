@@ -54,5 +54,23 @@ Las dos son reglas de decisión discreta y no tienen ningún test que las fije.
 - Arreglo propuesto: `EndOf` resuelve el extremo del otro tramo con las reglas que no dependen del plano (ancla, eje de la red, contacto con la red), que son deterministas y sin orden entre tramos. Solo si no hay ninguna queda `NewNode` en la posición dibujada. Hace falta antes un test del escenario (a) con fallo por aserción (identidades distintas o `node_spacing`), y otro de (c).
 - Si el usuario prefiere no arreglarlo ahora, se puede descartar con motivo escrito en la ficha 069 («rechazo seguro, sin regresión») y una deuda EXACTA en `SectionEnds.cs`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Segundo repaso (2026-12-21, `6edc7ac4..74a8d32f`, 2 commits + el test `6edc7ac4`; sin `dotnet`)
+- **m4, cerrado.** `EndOf` (`SectionEnds.cs:186-192`) resuelve el extremo del otro tramo con un `SectionEnds` sin plano (`_withThePlan`, `:151`). Sin plano no se llega a `OnThePlan` y, por tanto, tampoco a `EndOf`. No puede haber recursión: la profundidad es 1. El resultado depende solo de la red, las reglas, el plano y el índice del otro tramo. No depende del orden de resolución ni de ningún estado mutable, y todo se calcula en enteros.
+- **Coincide con la resolución propia del otro tramo cuando este acaba en la red.** El ancla y el eje no miran el plano. En `Touched`, la red va antes que el plano. `IsAlongTheStart` da `false` en las dos resoluciones, aunque el inicio completo se una al plano (`OnThePlan` distinto) o el inicio sin plano no tenga contacto. Por tanto, la parada en la red es idéntica.
+- **Test.** `End_TouchingWithItsFootNearAnEndOfThePlanOnTheNetwork_SharesThatEnd` tiene 5 casos: (a) y (c) en los dos órdenes, y (b). Compara la tupla de las dos paradas con el mismo `OnSection` esperado y además excluye `overlap` y `node_spacing`. He comprobado las cotas: B queda a 1,8 m del eje de S (no toca: umbral 1,5 m), a 0,5 m del de A (toca) y a 1,8 m o 1,3 m de su inicio (< 2 m). El fallo inicial anotado es de aserción en los 5 casos (`Expected/Actual`). (b) solo se prueba en un orden, pero sigue el mismo camino que (a): menor aceptable, sin hallazgo.
+- Coste: cada `EndOf` rehace `Near` del otro tramo, una vez por extremo como mucho. Es despreciable frente a la evaluación.
+
+### Riesgo residual (el extremo del otro tramo se une a un tercer tramo del plano): alcanzable, se propone como deuda
+- **Alcanzable con el imán activo.** C es un tramo oblicuo del plano. A termina sobre C (el imán da el pie en el tramo propio, sin ancla: CA-H043-6) y B termina en el extremo de A (el imán da el punto exacto). Así se dibuja un cruce en X con dos trazos sobre una calle nueva oblicua.
+- La 043 anota que el pie sobre un tramo propio oblicuo puede no caer al milímetro en el eje. A se resuelve entonces como `NewNode` en el pie F, y B como `NewNode` en el punto dibujado P, con |PF| ≈ 1 mm. Resultado: `separacion_nodos` a 0 m.
+- **Sin imán.** Dos extremos del plano a menos de 1,5 m entre sí y cada uno cerca del extremo del otro se intercambian las posiciones dibujadas: rechazo por `separacion_nodos` a unos 1 m.
+- **Por qué no bloquea la integración.** Es un rechazo seguro: no hay red corrupta ni comando aplicado. No es una regresión, porque antes de la 069 los mismos casos daban `overlap` o `separacion_nodos`. Además, el arreglo cambia la topología del plano entero y sale del alcance de m4.
+- **Arreglo determinista y sin orden entre tramos.**
+  1. Se resuelve cada extremo sin plano, como ya hace `EndOf`.
+  2. Los extremos unidos entre sí se agrupan con unión de conjuntos: X se une a Y cuando el pie de X cae a menos de la separación del extremo Y.
+  3. A cada grupo se le asigna una sola parada, con prioridad fija: (1) la de la red, si algún miembro la tiene; (2) el nodo nuevo en el pie sobre un tramo del plano; (3) el punto dibujado. En el empate gana el menor (sección, extremo), como en la decisión 2.
+  
+  Al ser una clausura, no hay ciclos ni dependencia del orden de resolución.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
