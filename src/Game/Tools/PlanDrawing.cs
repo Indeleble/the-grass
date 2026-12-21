@@ -50,6 +50,7 @@ public partial class PlanDrawing : MeshInstance3D
     private readonly PreviewLane<PlanMesh> _meshes = new(PreviewWorker.Shared);
     private PlanPieceSet? _drawnPieces;
     private long _meshAsked;
+    private string? _reportedFailure;
     private ITextCatalogue _catalogue = null!;
     private TerrainHeightSampler _ground = null!;
     private int _maxEdgeMm;
@@ -134,6 +135,7 @@ public partial class PlanDrawing : MeshInstance3D
 
     private void DrawMesh(PlanMesh mesh)
     {
+        ReportCutFailure(mesh.Failure);
 
         // The metres of the mesh are relative to its origin, so the node stands there and float keeps its precision.
         // The origin is a point of the map, so it is the global position: the height and the pattern are read at
@@ -146,6 +148,18 @@ public partial class PlanDrawing : MeshInstance3D
             DrawSurface(mesh, part.Triangles, Mesh.PrimitiveType.Triangles, _materials[MaterialIndexOf(part.Class)]);
             DrawSurface(mesh, part.BorderLines, Mesh.PrimitiveType.Lines, _borders[MaterialIndexOf(part.Class)]);
         }
+    }
+
+    // Story 065b: the triangles that were cut are still drawn, and the cut that stopped short is told once, with the
+    // text of the cut into pieces (RoadToolNode), until a mesh comes whole again.
+    private void ReportCutFailure(string? failure)
+    {
+        if (failure is not null && failure != _reportedFailure)
+        {
+            GD.PushWarning($"The plan could not be cut into pieces: {failure}");
+        }
+
+        _reportedFailure = failure;
     }
 
     private void DrawSurface(PlanMesh mesh, ImmutableArray<int> indices, Mesh.PrimitiveType primitive, Material material)
