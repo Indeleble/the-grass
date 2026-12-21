@@ -77,6 +77,10 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Roads.RoadPieceEdge",
         "TheGrass.Simulation.Roads.RoadPieceKind",
 
+        // The branch a road gives a junction, read as the evaluator reads it, so that the announcement before the
+        // click measures the same angle (herramientas 044, previa r572 M1). A pure function of an axis.
+        "TheGrass.Simulation.Roads.AxisBranch",
+
         // They only appear in the signature of IRoadNetworkReader, which the empty reader of the plan implements
         // until story 046 gives it the real one; they are values, with no working state.
         "TheGrass.Simulation.Roads.RoadNode",
