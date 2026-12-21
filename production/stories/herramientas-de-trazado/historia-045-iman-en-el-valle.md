@@ -1,7 +1,7 @@
 # Historia 045: El imán en el valle: anillo del radio real, anuncio y Alt
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r579-045
 > **Capa**: Presentación
 > **Tipo**: UI
@@ -16,15 +16,16 @@
 **Ensamblado**: Game · **APIs de Godot**: `MeshInstance3D`/`ImmediateMesh`, `Label3D`
 
 ## Criterios de aceptación
-- [ ] CA-H045-1: `RoadToolNode` crea el `RoadMagnet` de la 043 con la red publicada y los parámetros de la 042 (copiados de `DrawingToolParameters`, de `Content`, al registro de parámetros de `Presentation`) y se lo pasa a `RoadToolInput` (`RoadToolNode.cs:64`); con Trazar activo, cada fotograma en que el cursor o la cámara se mueven pide el punto resuelto (sin reservar memoria por fotograma); sin punto bajo el cursor no hay anillo ni anuncio.
-- [ ] CA-H045-2: con ancla, un anillo marca el punto de enganche con el radio real del imán en el suelo (el menor de `snap_distance_px` convertido a metros en ese punto y `max_snap_distance_m`, y nunca menos de `min_node_spacing_m`, que engancha siempre: CA-H043-2); y junto a él, el icono y el texto del anuncio de la 044. Sin ancla, ni anillo ni anuncio.
-- [ ] CA-H045-3: mientras se mantiene Alt («suspender imán») no hay enganche; la acción «alternar imán» lo apaga y lo enciende (alternativa a mantener, regla 2c), y al cerrar y abrir la herramienta vuelve activado. `controls.jsonc` añade a `inputs` las teclas Alt, el contexto de Trazar (nivel 4) en el perfil `roads_draw` y las dos acciones con la asignación de `interfaz/camara-y-controles`, regla 19 (I: alternar imán; Alt mantenida: suspender; Alt es un estado, no un modificador, regla 16 de esa especificación, línea 161).
-- [ ] CA-H045-4 (captura, la revisa el usuario): con un camino del plano ya puesto, el cursor cerca de su extremo (prolongar), de un nodo intermedio (unión a nodo), a mitad de tramo (T) y enganchado a un punto cuyo tramo nuevo cruza otro camino (X); y con Alt pulsado (sin anillo). Semilla anotada. Decisión del usuario (2026-12-21): el aviso solo sale con el cursor enganchado; los cruces que crea el trazo sin enganche los muestra el fantasma (046).
+- [x] CA-H045-1 (`RoadMagnetCursorTests`: `Frame_NothingMoved_DoesNotAskAgain`, `Frame_CursorCameraOrPlanMoved_AsksAgain`, `Frame_NothingMoved_ReservesNoMemory`, `Frame_NoGroundUnderTheCursor_ShowsNothing`, `Frame_CursorOffTheValley_…`, `Frame_NoToolOpen_ShowsNothing`, `ResolveAt_NearTheEnd_…`; `RoadMagnetNetworkTapTests`; cableado en `RoadToolNode`/`ValleyView`, sin test: Game): `RoadToolNode` crea el `RoadMagnet` de la 043 con la red publicada y los parámetros de la 042 (copiados de `DrawingToolParameters`, de `Content`, al registro de parámetros de `Presentation`) y se lo pasa a `RoadToolInput` (`RoadToolNode.cs:64`); con Trazar activo, cada fotograma en que el cursor o la cámara se mueven pide el punto resuelto (sin reservar memoria por fotograma); sin punto bajo el cursor no hay anillo ni anuncio.
+- [x] CA-H045-2 (`RoadMagnetCursorTests`: `Frame_CursorNearTheEndOfAStroke_…`, `RingRadius_IsTheReachOfTheMagnetAtThePoint` ×4, `Frame_RingRadius_UsesTheScaleAtTheJoinedPoint`, `Frame_NothingInReach_ShowsNothing`, `Frame_TooFarToJoin_…`; `ProjectedMagnetScreenTests`; el dibujo, pendiente de captura): con ancla, un anillo marca el punto de enganche con el radio real del imán en el suelo (el menor de `snap_distance_px` convertido a metros en ese punto y `max_snap_distance_m`, y nunca menos de `min_node_spacing_m`, que engancha siempre: CA-H043-2); y junto a él, el icono y el texto del anuncio de la 044. Sin ancla, ni anillo ni anuncio.
+- [x] CA-H045-3 (`RoadMagnetCursorTests`: `SuspendHeld_…`, `ReleaseAll_EndsTheSuspension`, `Toggle_TurnsTheMagnetOffAndOn`, `Toggle_ThenCloseAndOpenTheTool_…`, `Toggle_WithNoToolOpen_DoesNothing`; `RoadMagnetControlsDataTests` ×5; `ControlsDataTests.BaseData_Controls_PassTheBindingValidator` sigue verde): mientras se mantiene Alt («suspender imán») no hay enganche; la acción «alternar imán» lo apaga y lo enciende (alternativa a mantener, regla 2c), y al cerrar y abrir la herramienta vuelve activado. `controls.jsonc` añade a `inputs` las teclas Alt, el contexto de Trazar (nivel 4) en el perfil `roads_draw` y las dos acciones con la asignación de `interfaz/camara-y-controles`, regla 19 (I: alternar imán; Alt mantenida: suspender; Alt es un estado, no un modificador, regla 16 de esa especificación, línea 161).
+- [ ] CA-H045-4 (**pendiente de captura**: sesión sin ventana; ver «Captura pendiente» en Evidencias) (captura, la revisa el usuario): con un camino del plano ya puesto, el cursor cerca de su extremo (prolongar), de un nodo intermedio (unión a nodo), a mitad de tramo (T) y enganchado a un punto cuyo tramo nuevo cruza otro camino (X); y con Alt pulsado (sin anillo). Semilla anotada. Decisión del usuario (2026-12-21): el aviso solo sale con el cursor enganchado; los cruces que crea el trazo sin enganche los muestra el fantasma (046).
 
 **Qué debe mirar el usuario en la captura**: que el anillo se ve sin tapar el camino, del tamaño en que de verdad engancha; que el icono y el texto dicen qué pasará antes de hacer clic; que con Alt el cursor deja de pegarse; y que se distingue sin color (forma del icono y texto).
 
 ## Archivos
-Producción: 4, recontados contra `a79dbf7d`.
+Producción: 5 (la ficha preveía 4; se añade la lógica sin Godot en Presentation, como pedía el prompt), recontados contra `main` (`git diff --stat main...HEAD`).
+- src/Presentation/Tools/RoadMagnetCursor.cs (nuevo: `RoadMagnetCursor` decide cuándo pedir el punto, el estado del imán y el anillo; `RoadMagnetNetworkTap`, la red de la última publicación; `ProjectedMagnetScreen`, la pantalla del imán en metros)
 - src/Game/Tools/MagnetMarker.cs (nuevo: anillo e icono con texto)
 - src/Game/Tools/RoadToolNode.cs (crea el imán y se lo pasa a `RoadToolInput`; cursor por fotograma, Alt y la acción de alternar)
 - data/game/controls/controls.jsonc (teclas, contexto de Trazar y acciones)
@@ -35,7 +36,7 @@ Producción: 4, recontados contra `a79dbf7d`.
 - Desbloquea: 046.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura; la lógica es de la 043 y la 044.)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura; la lógica es de la 043 y la 044.)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
@@ -69,3 +70,35 @@ Con error ProjectedMagnetScreenTests.PixelsFromCursor_WithAHeight_ProjectsThePoi
 Con error ProjectedMagnetScreenTests.PixelsFromCursor_WithoutAHeight_ProjectsThePointOnTheTerrain: Expected: <13. 7. 14> Actual: <0. 0. 0>
 Con error ProjectedMagnetScreenTests.MetresPerPixel_AtTheCursorAndAtAPoint_AreMeasuredWhereTheyAre: Expected: 27 Actual: 0
 ```
+
+**Captura pendiente** (CA-H045-4; sesión sin ventana: no se ha tomado ninguna, no se da por hecha). Para reproducirla:
+1. Lanzar el juego desde `src/Game` con `-- --seed development` (la semilla por defecto, `HostedGame.DevelopmentSeed`) y esperar a que el valle esté generado.
+2. C (herramienta de caminos; abre Trazar). Colocar un trazo del plano de tres puntos en llano (clic, clic, clic, Intro) y un segundo trazo que pase a unos 20 m del primero.
+3. Con la vista media, capturar con el cursor: (a) a menos de 1 m del extremo del primer trazo (anuncio «prolongar camino», icono flecha); (b) sobre su punto intermedio (unión a nodo «2 → 3 ramas», icono estrella); (c) a mitad de un tramo (unión en T, icono T); (d) con un trazo en curso empezado en el otro lado del segundo trazo y el cursor enganchado al primero, de modo que el tramo nuevo cruce el segundo (cruce en X, icono X); (e) como (a) con Alt mantenido (sin anillo ni anuncio); (f) como (a) tras pulsar I (sin anillo), y otra vez I (vuelve).
+4. Repetir (a) acercando y alejando la vista: el anillo crece en metros con la distancia hasta 5 m y no baja de 2 m.
+
+**Qué debe mirar el usuario**: lo de arriba de la ficha; además, que el texto y el icono no se pisan y se leen a la distancia normal, y que el anillo se dibuja por encima del plano sin taparlo (es una banda, no un disco).
+
+**Decisiones propias** (`[PREGUNTA: aplicada la recomendada]` cada una; `/story-done` pregunta si se quedan):
+- La lógica sin Godot va en un archivo nuevo de Presentation, `src/Presentation/Tools/RoadMagnetCursor.cs` (5 archivos de producción, no 4): `RoadMagnetCursor` (cuándo pedir el punto, estado del imán, anillo), `RoadMagnetNetworkTap` (la red de la última publicación: `CaptureBuilder` no la expone y no estaba reclamado) y `ProjectedMagnetScreen` (milímetros y décimas a metros, para que `Game` no nombre `TheGrass.Simulation.Geometry`: lo prohíbe `Game_NamesNoWorkingStateOfTheSimulation`).
+- Se vuelve a pedir el punto cuando cambian el cursor, la posición o la dirección de la cámara, la versión del plano, la red publicada (por referencia), el estado del imán o si Trazar está activo. Sin cambios no se pide nada y no se reserva memoria (test).
+- Con «acércate para unir» (044, `MustComeCloser`) se muestra el anuncio sin anillo: no hay punto de enganche, y el anuncio es lo que dice qué pasa.
+- Con el cursor sobre un control de la interfaz o fuera de la ventana no hay punto bajo el cursor (regla 11): ni anillo ni anuncio.
+- Alt izquierda y derecha suspenden; el contexto se llama `draw` (nivel 4, como en `BindingValidatorTests`); las acciones, `magnet_toggle` y `magnet_suspend`. Un campo de texto con el teclado se queda las pulsaciones (regla 15); las sueltas pasan siempre; perder el foco suelta Alt.
+- Anillo: banda del 8 % de su radio, 48 lados, 0,12 m sobre el suelo (por encima del plano, 0,08 m) y prioridad de dibujo sobre él; sin sombreado ni niebla (ADR-0017 D9). Icono: líneas de 1,6 m mirando a la cámara, una forma por tipo de unión (T, X, estrella, flecha, círculo, círculo tachado, lupa); texto con el mismo `Label3D` que el plano. Valores técnicos del greybox, como los de `PlanDrawing`.
+- El anuncio usa el ancho del camino de tierra (`Types[0].MinWidthMm`), el mismo con el que la 040 dibuja el plano.
+
+**Verde final** (2026-12-21, tras el último commit de código `efe0dc2e`):
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2182 superadas, Simulation 9015 superadas, 0 con error.
+- Lentas de lo tocado (cambió `data/`): `dotnet test tests/Simulation.Tests --filter "Category=Slow&(FullyQualifiedName~Content|FullyQualifiedName~Session|FullyQualifiedName~SimCli)" -m:1`: 438 superadas, 0 con error.
+- `dotnet build src/Game/TheGrass.Game.csproj`: 0 advertencias; `dotnet format --verify-no-changes` de Game y Presentation sin cambios; `tools/comprobar-premisas.ps1` sin hallazgos.
+- SimCli Release `--seed 1 --days 1`: `hash day=1 time=12:00 step=360 total=b8dd4e089ab7259d` (sin cambios; `controls.jsonc` es dato de presentación, fuera del hash).
+
+## Revisión de código
+Autorrevisión de la propia sesión (`/revisar-codigo` en dos pasos: filtro sin modelo arriba, luego lectura del diff `main...sesion/r579-045`). La revisión independiente previa a integrar la reparte la principal.
+- Arquitectura: la lógica (cuándo pedir el punto, estado del imán, anillo, conversión a metros, red publicada) está en `Presentation` con tests; `Game` solo proyecta con la cámara y pinta. `Game` no nombra `TheGrass.Simulation.Geometry` (test de arquitectura en verde). Sin valores de diseño en el código: los del imán salen de `drawing.jsonc` y `limits.jsonc` por `ValleyView`; los del dibujo son técnicos del greybox, comentados.
+- Textos: solo claves `tools.snap.*` y `tools.reason.*` de la 044; `NoLiteralsInCodeTests` en verde.
+- Entrada: las dos acciones se resuelven con el perfil activo y `ActionResolver`; Alt es una entrada, no un modificador (regla 16); el validador de asignaciones de la base sigue limpio.
+- **menor m1 (pendiente, fuera del alcance)**: `RoadMagnet.Resolve` (043) y `MagnetAnnouncement.Of` (044) reservan memoria (LINQ, listas) en cada llamada. La 045 solo los llama en los fotogramas en que algo cambió (con todo quieto no reserva nada, test), pero mientras el cursor o la cámara se mueven se reserva en cada fotograma. Propuesta: historia de la 043/044 sin reservas (`src/Presentation/Tools/RoadMagnet.cs`, `src/Presentation/Tools/MagnetAnnouncement.cs`), con un test de memoria como `Frame_NothingMoved_ReservesNoMemory`.
+- **menor m2 (pendiente)**: la pose de la cámara que compara `Frame` es posición y dirección; un cambio de tamaño de la ventana o del campo de visión sin mover la cámara no vuelve a pedir el punto hasta que se mueve el cursor (el anillo queda con el radio anterior un instante). Arreglo propuesto: añadir el alto de la vista y el campo de visión a `MagnetCameraPose`.
+- Sin defectos serios ni medios encontrados. Veredicto propio: APROBADA con dos menores anotados.
