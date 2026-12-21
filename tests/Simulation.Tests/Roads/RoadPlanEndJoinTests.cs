@@ -218,7 +218,9 @@ public sealed class RoadPlanEndJoinTests
 
         Assert.NotEqual(first, stops[0].Position);
         Assert.NotEqual(last, stops[^1].Position);
-        AssertNoneOf(Evaluate(network, plan), RoadPlanReasons.Overlap);
+        var evaluation = Evaluate(network, plan);
+        AssertNoneOf(evaluation, RoadPlanReasons.Overlap);
+        Assert.Contains(evaluation.Parts, part => part.Reasons.Any(reason => reason.Code == RoadPlanReasons.MinRing));
     }
 
     private static Mm2 VertexClosestTo(Mm2[] axis, int x) => axis.MinBy(vertex => System.Math.Abs(vertex.X - x));
