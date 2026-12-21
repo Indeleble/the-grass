@@ -145,29 +145,38 @@ public sealed class RoadMagnet
     {
         var sections = network.SectionsNear(
             new(ground.X - _reachMm, ground.Z - _reachMm), new(ground.X + _reachMm, ground.Z + _reachMm));
+        var lastNode = LastNodeOfTheStroke();
         var nodes = new SortedSet<long>(sections.SelectMany(id => new[] { network.Section(id).Start, network.Section(id).End }));
-        foreach (var node in nodes.Select(network.Node))
+        foreach (var node in nodes.Where(id => id != lastNode).Select(network.Node))
         {
             yield return Reach.Itself(NodeCandidate(node));
         }
 
         foreach (var id in sections)
         {
-            if (AxisQueries.ClosestPointOnAxis(ground, [new AxisCandidate(id, network.Axis(id))], _reachMm) is { } foot)
+            if (AxisQueries.ClosestPointOnAxis(ground, [new AxisCandidate(id, network.Axis(id))], _reachMm) is { } foot
+                && OnSectionOrNode(network, network.Section(id), foot.Position, lastNode) is { } sticks)
             {
-                yield return new(foot.Position, null, OnSectionOrNode(network, network.Section(id), foot.Position));
+                yield return new(foot.Position, null, sticks);
             }
         }
     }
 
+    // The node of the network the stroke in progress ends on is its last node: no candidate either (rule 11).
+    private long? LastNodeOfTheStroke() =>
+        _plan.CurrentPlanStroke is { } current && current.Anchors[^1] is { Kind: AnchorKind.Node } anchor
+            ? anchor.EntityId
+            : null;
+
     // A foot on a section closer than the spacing to one of its nodes is that node, as the evaluator joins it.
-    private Candidate OnSectionOrNode(PublishedRoadNetwork network, PublishedRoadSection section, Mm2 foot)
+    private Candidate? OnSectionOrNode(PublishedRoadNetwork network, PublishedRoadSection section, Mm2 foot, long? lastNode)
     {
         var (start, end) = (network.Node(section.Start), network.Node(section.End));
         var (toStart, toEnd) = (SquaredDistance(foot, start.Position), SquaredDistance(foot, end.Position));
         if (Math.Min(toStart, toEnd) < _spacingSquared)
         {
-            return NodeCandidate(toEnd < toStart ? end : start);
+            var node = toEnd < toStart ? end : start;
+            return node.Id == lastNode ? null : NodeCandidate(node);
         }
 
         var result = new MagnetResult(foot, new Anchor(AnchorKind.Segment, section.Id), MagnetTarget.Section)
