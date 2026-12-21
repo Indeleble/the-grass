@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using TheGrass.Presentation.Input;
 using TheGrass.Simulation.Geometry;
@@ -23,6 +24,24 @@ public readonly record struct MagnetCameraPose(Vector3 Position, Vector3 Forward
 /// <summary>What the marker of the magnet shows: the point it joins, its ring and the announcement (story 045).</summary>
 /// <param name="RingRadiusM">The real radius of the magnet at <paramref name="Point"/>; null when nothing engages.</param>
 public sealed record MagnetMark(Mm2 Point, double? RingRadiusM, MagnetAnnouncement? Announcement);
+
+/// <summary>
+/// Remembers the network of the last publication the valley takes through it, for the magnet (story 045); the network
+/// is a shared snapshot, so it stays readable after its publication is given back.
+/// </summary>
+public sealed class RoadMagnetNetworkTap(ISimulationView view) : ISimulationView
+{
+    /// <summary>Null before the first publication with a network.</summary>
+    public PublishedRoadNetwork? Network { get; private set; }
+
+    public GameStatePublication GameState => view.GameState;
+
+    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) => view.TryTakeNext(out publication);
+
+    public void Release(StepPublication publication) => view.Release(publication);
+
+    public void SetInterest(ViewInterest interest) => view.SetInterest(interest);
+}
 
 /// <summary>What the cursor of the magnet needs of the valley.</summary>
 /// <param name="Network">The network of the last publication the view took; null before the first.</param>

@@ -55,3 +55,9 @@ Con error RoadMagnetControlsDataTests.BaseData_KeyI_TogglesTheMagnetInTrazar: As
 Con error! - Con error: 17, Superado: 8, Total: 25
 ```
 Los 8 que pasan con las firmas inertes son los de guarda (sin punto, sin herramienta, sin nada al alcance, liberar teclas, sin reservar memoria): fallarán si la implementación muestra o reserva de más.
+
+Segundo rojo (la red publicada para el imán, `RoadMagnetNetworkTap`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadMagnetNetworkTapTests" -m:1`
+```
+Con error RoadMagnetNetworkTapTests.TakenPublication_GivesItsNetwork_AlsoAfterItIsReleased: Assert.Same() Failure: Values are not the same instance Expected: PublishedRoadNetwork { ... } Actual: null
+Con error! - Con error: 1, Superado: 2, Total: 3
+```
