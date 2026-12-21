@@ -54,8 +54,11 @@ public static class RoadPlanTopology
         ArgumentNullException.ThrowIfNull(rules);
 
         var axes = plan.Sections.Select(section => SampleAxis(section.Stroke)).ToArray();
+        var resolvers = plan.Sections.Select((_, i) => new SectionResolver(roads, rules, plan, axes, i)).ToArray();
+        // Every end first: a section passes through the ends of the others that join it.
+        var joins = resolvers.SelectMany(resolver => resolver.PlanJoins).ToList();
 
-        return [.. plan.Sections.Select((section, i) => new SectionResolver(roads, rules, section, axes, i).Resolve())];
+        return [.. resolvers.Select(resolver => resolver.Resolve(joins))];
     }
 
     /// <summary>The axis of a stroke as the network samples it (ADR-0016 D3).</summary>
@@ -111,34 +114,54 @@ public static class RoadPlanTopology
 internal sealed class SectionResolver
 {
     private readonly IRoadNetworkReader _roads;
+    private readonly IRoadRulesReader _rules;
     private readonly long _spacingSquared;
+    private readonly RoadPlan _plan;
+    private readonly int _index;
     private readonly Stroke _stroke;
+    private readonly int _widthMm;
     private readonly Mm2[] _axis;
+    private readonly Mm2[][] _planAxes;
     private readonly List<NearSection> _near;
-    private readonly IEnumerable<Mm2[]> _otherAxes;
     private readonly List<NearSection> _onItsLevel;
     private readonly List<NearSection> _withNodesToJoin;
+    private readonly List<PlanEndJoin> _planJoins = [];
+    private readonly RoadStop _start;
+    private readonly RoadStop _end;
+    private readonly (bool OnThePlan, long Id)? _roadOfTheStart;
 
     /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
-    public SectionResolver(
-        IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlanSection section, Mm2[][] planAxes, int index)
+    public SectionResolver(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, Mm2[][] planAxes, int index)
     {
+        var section = plan.Sections[index];
         _roads = roads;
+        _rules = rules;
         _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
+        _plan = plan;
+        _index = index;
         _stroke = section.Stroke;
+        _widthMm = section.WidthMm;
         _axis = planAxes[index];
+        _planAxes = planAxes;
         _near = RoadPlanTopology.Near(roads, rules, _axis, section.WidthMm);
-        _otherAxes = planAxes.Where((_, other) => other != index);
         _onItsLevel = [.. _near.Where(near => !FootbridgePlan.AreOnTwoLevels(rules, section.TypeId, near.Section.TypeId))];
         // A road joins the end of a footbridge it passes by; a footbridge passes over the nodes of a road.
         _withNodesToJoin = section.TypeId == rules.Footbridge?.TypeId ? _onItsLevel : _near;
+        _start = ResolveEnd(_stroke.Points[0]);
+        _roadOfTheStart = _start.Kind == RoadStopKind.OnSection ? (false, _start.EntityId)
+            : _planJoins.Count > 0 ? (true, _planJoins[0].Touched) : null;
+        _end = ResolveEnd(_stroke.Points[^1]);
     }
 
-    public RoadSectionTopology Resolve()
+    /// <summary>The ends of this section moved onto other sections of the plan, which pass through them.</summary>
+    public IReadOnlyList<PlanEndJoin> PlanJoins => _planJoins;
+
+    /// <param name="joins">The ends of every section of the plan joined onto another one.</param>
+    public RoadSectionTopology Resolve(IReadOnlyList<PlanEndJoin> joins)
     {
-        var start = ResolveEnd(_stroke.Points[0]);
-        var end = ResolveEnd(_stroke.Points[^1]);
-        var ordered = PassedNodes(start, end).Concat(Crossings()).Concat(PlanCrossings()).Concat(SelfCrossings())
+        var (start, end) = (_start, _end);
+        var ordered = PassedNodes(start, end).Concat(Crossings()).Concat(PlanCrossings(joins)).Concat(SelfCrossings())
+            .Concat(JoinedEnds(joins))
             .OrderBy(stop => stop.Chord)
             .ThenBy(stop => stop.FromChordStart)
             .ThenBy(stop => stop.Stop.Kind)
@@ -202,8 +225,50 @@ internal sealed class SectionResolver
             }
         }
 
-        return new(RoadStopKind.NewNode, point.Position, 0, point.HeightTenthMm, false);
+        return TouchedEnd(point);
     }
+
+    // An end whose surface touches another road joins it at its foot (rule 11, «Unión de extremos»; ADR-0016 D10,
+    // note of 2026-12-21). [PREGUNTA: aplicada la recomendada] The network before the plan, as the magnet.
+    // A foot closer than the spacing to a node of that road is left there unjoined, where the spacing rejects it
+    // (CU-21: the rule of the node).
+    private RoadStop TouchedEnd(StrokePoint point)
+    {
+        if (RoadPlanEndJoins.OnTheNetwork(_onItsLevel, point.Position, _widthMm) is { } road
+            && IsNotTheRoadOfTheStart((false, road.Road.Section.Id.Value)))
+        {
+            var (start, end) = (_roads.Node(road.Road.Section.Start), _roads.Node(road.Road.Section.End));
+            return IsCloseToAny(road.Foot, [start.Position, end.Position])
+                ? NewNode(road.Foot, point)
+                : new(RoadStopKind.OnSection, road.Foot, road.Road.Section.Id.Value, HeightAt(road.Road, road.Foot, start, end), false);
+        }
+
+        if (RoadPlanEndJoins.OnThePlan(_plan, _planAxes, _index, _rules, point.Position) is { } other
+            && IsNotTheRoadOfTheStart((true, other.Section)))
+        {
+            var ends = new[] { _planAxes[other.Section][0], _planAxes[other.Section][^1] };
+            if (!IsCloseToAny(other.Foot, ends))
+            {
+                _planJoins.Add(new(_index, other.Section, other.Foot));
+            }
+
+            return NewNode(other.Foot, point);
+        }
+
+        return NewNode(point.Position, point);
+    }
+
+    // [PREGUNTA: aplicada la recomendada] A single chord whose two ends touch the same road runs along it: moving
+    // both onto its axis would lay the stroke on the road, reused, instead of rejecting it. Only its start joins,
+    // and the junction angle rejects the grazing arrival (CU-21).
+    private bool IsNotTheRoadOfTheStart((bool OnThePlan, long Id) road) =>
+        _axis.Length > 2 || _roadOfTheStart != road;
+
+    private bool IsCloseToAny(Mm2 point, Mm2[] nodes) =>
+        nodes.Any(node => RoadPlanTopology.SquaredDistance(point, node) < _spacingSquared);
+
+    private static RoadStop NewNode(Mm2 at, StrokePoint point) =>
+        new(RoadStopKind.NewNode, at, 0, point.HeightTenthMm, false);
 
     // A junction on a section closer than the spacing to one of its nodes is made at that node (rule 1).
     private RoadStop OnSectionOrNode(NearSection near, Mm2 at)
@@ -285,24 +350,42 @@ internal sealed class SectionResolver
     }
 
     // Two sections of the plan that cross share a new node there, worked out the same from either of them.
-    private IEnumerable<InteriorStop> PlanCrossings()
+    private IEnumerable<InteriorStop> PlanCrossings(IReadOnlyList<PlanEndJoin> joins) =>
+        Enumerable.Range(0, _planAxes.Length).Where(other => other != _index)
+            .SelectMany(other => PlanCrossingsWith(other, joins));
+
+    private IEnumerable<InteriorStop> PlanCrossingsWith(int otherIndex, IReadOnlyList<PlanEndJoin> joins)
     {
-        foreach (var other in _otherAxes)
+        var other = _planAxes[otherIndex];
+        for (var i = 0; i + 1 < _axis.Length; i++)
         {
-            for (var i = 0; i + 1 < _axis.Length; i++)
+            for (var j = 0; j + 1 < other.Length; j++)
             {
-                for (var j = 0; j + 1 < other.Length; j++)
+                var point = SameFromEitherSide(_axis[i], _axis[i + 1], other[j], other[j + 1]);
+                if (point is { } at && at != _axis[0] && at != _axis[^1] && !IsOnTheNetwork(at)
+                    && !IsAJoinedEnd(at, otherIndex, joins))
                 {
-                    var point = SameFromEitherSide(_axis[i], _axis[i + 1], other[j], other[j + 1]);
-                    if (point is { } at && at != _axis[0] && at != _axis[^1] && !IsOnTheNetwork(at))
-                    {
-                        var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
-                        yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
-                    }
+                    var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
+                    yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
                 }
             }
         }
     }
+
+    // An end joined onto another section is their only junction there: a crossing of the two closer than the
+    // spacing, as a stroke that crosses and ends just past, is that same end (as IsTheEnd on the network).
+    private bool IsAJoinedEnd(Mm2 crossing, int other, IReadOnlyList<PlanEndJoin> joins) =>
+        joins.Any(join => join.IsBetween(_index, other)
+            && RoadPlanTopology.SquaredDistance(crossing, join.Foot) < _spacingSquared);
+
+    // The ends of other sections joined onto this one are new nodes it passes through (rule 11, «Unión de extremos»).
+    private IEnumerable<InteriorStop> JoinedEnds(IReadOnlyList<PlanEndJoin> joins) =>
+        joins.Where(join => join.Touched == _index).Select(join =>
+        {
+            var (chord, _) = ClosestChord(join.Foot);
+            var stop = new RoadStop(RoadStopKind.NewNode, join.Foot, 0, null, false);
+            return new InteriorStop(chord, RoadPlanTopology.SquaredDistance(_axis[chord], join.Foot), stop);
+        });
 
     // A section that crosses itself passes twice through a new node there, once on each chord. Two chords in a
     // row share a vertex, and so do the first and the last of a closed section: they do not cross. Nor does a
