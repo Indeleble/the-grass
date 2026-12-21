@@ -182,7 +182,9 @@ public sealed class RoadMagnetCursor
             return;
         }
 
-        _held[press.PhysicalKey] = press;
+        // Alt is a state, not a modifier (camera and controls, rule 15): a held key counts whatever else is held,
+        // as AltGr of some keyboards arrives with Ctrl.
+        _held[press.PhysicalKey] = press with { Modifiers = KeyModifiers.None };
         if (Resolves(press, InputGesture.Press, ToggleAction))
         {
             Options.Magnet = !Options.Magnet;
