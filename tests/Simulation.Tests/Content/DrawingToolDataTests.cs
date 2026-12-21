@@ -1,0 +1,201 @@
+using System;
+using System.IO;
+using TheGrass.Content;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Content;
+
+/// <summary>The parameters of the snap and of the guides, written as data (herramientas-de-trazado 042).</summary>
+public sealed class DrawingToolDataTests : IDisposable
+{
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-drawing-tool-");
+
+    public void Dispose() => _folder.Delete(recursive: true);
+
+    // CA-H042-1, CA-H042-3
+    [Fact]
+    public void BaseData_DrawingTool_HasTheValuesOfTheSpecification()
+    {
+        var drawing = BaseGameContent.DrawingTool(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        Assert.Equal(
+            new DrawingToolParameters(
+                SnapDistancePx: 12,
+                MaxSnapDistanceM: 5,
+                MaxLayoutMPerPx: 1,
+                AngleStepDeg: 15,
+                GuideDistanceStepM: 1,
+                AutoAngleSnapDeg: 4,
+                GuideVisibleLengthM: 40,
+                AutoPerpendicularEnabled: true),
+            drawing);
+    }
+
+    // CA-H042-3: presentation data, like the camera's.
+    [Fact]
+    public void BaseData_DrawingTool_StaysOutOfTheHashOfTheContent()
+    {
+        var loaded = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
+
+        Assert.DoesNotContain(DrawingToolBinding.Name, loaded.Content.Tables.Keys);
+        Assert.Contains(DrawingToolBinding.Name, loaded.Presentation.Tables.Keys);
+    }
+
+    // CA-H042-2: the ranges of the specification, at both ends.
+    [Theory]
+    [InlineData("snap_distance_px", "3")]
+    [InlineData("snap_distance_px", "41")]
+    [InlineData("max_snap_distance_m", "1.9")]
+    [InlineData("max_snap_distance_m", "20.1")]
+    [InlineData("max_layout_m_per_px", "0.1")]
+    [InlineData("max_layout_m_per_px", "5.1")]
+    [InlineData("angle_step_deg", "0.9")]
+    [InlineData("angle_step_deg", "46")]
+    [InlineData("guide_distance_step_m", "0.09")]
+    [InlineData("guide_distance_step_m", "10.1")]
+    [InlineData("auto_angle_snap_deg", "-1")]
+    [InlineData("auto_angle_snap_deg", "11")]
+    [InlineData("guide_visible_length_m", "9")]
+    [InlineData("guide_visible_length_m", "101")]
+    public void Load_ValueOutOfItsRange_IsRejectedNamingIt(string name, string value)
+    {
+        Write(overridden: (name, value));
+
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(Load).Errors);
+
+        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H042-2: the ends themselves load; 0 turns the automatic angle snap off.
+    [Theory]
+    [InlineData("snap_distance_px", "4")]
+    [InlineData("snap_distance_px", "40")]
+    [InlineData("max_snap_distance_m", "20")]
+    [InlineData("max_layout_m_per_px", "0.2")]
+    [InlineData("max_layout_m_per_px", "5")]
+    [InlineData("angle_step_deg", "1")]
+    [InlineData("angle_step_deg", "45")]
+    [InlineData("guide_distance_step_m", "0.1")]
+    [InlineData("guide_distance_step_m", "10")]
+    [InlineData("auto_angle_snap_deg", "0")]
+    [InlineData("auto_angle_snap_deg", "10")]
+    [InlineData("guide_visible_length_m", "10")]
+    [InlineData("guide_visible_length_m", "100")]
+    public void Load_ValueAtTheEndOfItsRange_Loads(string name, string value)
+    {
+        Write(overridden: (name, value));
+
+        var loaded = Load();
+
+        Assert.Contains(DrawingToolBinding.Name, loaded.Presentation.Tables.Keys);
+    }
+
+    // CA-H042-2
+    [Theory]
+    [InlineData("auto_perpendicular_enabled")]
+    [InlineData("snap_distance_px")]
+    [InlineData("guide_visible_length_m")]
+    public void Load_ValueThatIsMissing_IsRejectedNamingIt(string name)
+    {
+        Write(missing: name);
+
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(Load).Errors);
+
+        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H042-2: the snap may not reach less far than two nodes may stand apart.
+    [Fact]
+    public void Load_MaxSnapDistanceBelowTheMinNodeSpacing_IsRejectedNamingBoth()
+    {
+        Write(overridden: ("max_snap_distance_m", "5"), minNodeSpacingM: "6");
+
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(Load).Errors);
+
+        Assert.Contains("max_snap_distance_m", error.Key + error.Reason, StringComparison.Ordinal);
+        Assert.Contains("min_node_spacing_m", error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H042-2: equal is enough (≥ in the specification).
+    [Fact]
+    public void Load_MaxSnapDistanceEqualToTheMinNodeSpacing_Loads()
+    {
+        Write(overridden: ("max_snap_distance_m", "6"), minNodeSpacingM: "6");
+
+        var loaded = Load();
+
+        Assert.Contains(DrawingToolBinding.Name, loaded.Presentation.Tables.Keys);
+    }
+
+    // CA-H042-3: a value changed in the data is what the presentation reads.
+    [Fact]
+    public void Load_ValueChangedInData_IsWhatTheParametersCarry()
+    {
+        Write(overridden: ("snap_distance_px", "20"));
+
+        var loaded = Load();
+
+        var table = (TheGrass.Simulation.Content.IContentTable<DrawingToolParameters>)
+            loaded.Presentation.Tables[DrawingToolBinding.Name];
+        Assert.Equal(20, table.Get(table.IdOf(DrawingToolBinding.EntryId)).SnapDistancePx);
+    }
+
+    private LoadedContent Load() =>
+        new ContentLoader(
+            _folder.FullName,
+            [DrawingToolBinding.Table],
+            [DrawingToolBinding.Validator],
+            parameters: [RoadLimitsBinding.Parameters]).LoadWithMods();
+
+    private void Write((string Name, string Value)? overridden = null, string? missing = null, string minNodeSpacingM = "2")
+    {
+        string Field(string name, string value) =>
+            name == missing ? string.Empty
+            : $"\"{name}\": {(overridden is { } set && set.Name == name ? set.Value : value)},";
+
+        Copy(DrawingSchema);
+        Copy(LimitsSchema);
+        File.WriteAllText(
+            Path.Combine(_folder.FullName, RoadLimitsBinding.DataPath),
+            $$"""
+            {
+              "$schema": "limits.schema.json",
+              "schema_version": 1,
+              "max_walkable_slope_deg": 30,
+              "min_node_spacing_m": {{minNodeSpacingM}}
+            }
+            """);
+        File.WriteAllText(
+            Path.Combine(_folder.FullName, DrawingToolBinding.DataPath),
+            $$"""
+            {
+              "$schema": "drawing.schema.json",
+              "schema_version": 1,
+              "drawing": [
+                {
+                  {{Field("snap_distance_px", "12")}}
+                  {{Field("max_snap_distance_m", "5")}}
+                  {{Field("max_layout_m_per_px", "1")}}
+                  {{Field("angle_step_deg", "15")}}
+                  {{Field("guide_distance_step_m", "1")}}
+                  {{Field("auto_angle_snap_deg", "4")}}
+                  {{Field("guide_visible_length_m", "40")}}
+                  {{Field("auto_perpendicular_enabled", "true")}}
+                  "id": "default"
+                }
+              ]
+            }
+            """);
+    }
+
+    private const string DrawingSchema = "game/tools/drawing.schema.json";
+
+    private const string LimitsSchema = "logistics/roads/limits.schema.json";
+
+    private void Copy(string relative)
+    {
+        var target = Path.Combine(_folder.FullName, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(Path.Combine(DataFolderTests.Find(), relative), target, overwrite: true);
+    }
+}

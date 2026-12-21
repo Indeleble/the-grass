@@ -1,12 +1,13 @@
 # Historia 042: Los parámetros del imán y de las guías, en datos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base (datos de presentación)
 > **Tipo**: Datos
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19 (permiso de carpeta concedido, D-2; nombres del glosario, revisión previa hallazgo 5)
+> **Rama**: sesion/r545-042
+> **Última actualización**: 2026-12-21 (en curso en sesion/r545-042)
 
 ## Contexto
 **Origen**: análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md`. Ningún parámetro de la regla 11 está en `data/` (búsqueda en `a79dbf7d`: ni imán ni guías). Van todos juntos para que el imán (043) y las guías (049) no abran cada una su archivo.
@@ -33,6 +34,13 @@ Producción: 4, recontados contra `0f66c30e`.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción y **Verde final**.
+
+**Fallo inicial** (firmas que compilan: `DrawingToolBinding.Typed` y `BaseGameContent.DrawingTool` lanzan `NotImplementedException`, el validador cruzado no devuelve nada, el esquema solo tiene la forma sin rangos y no hay `drawing.jsonc` ni registro):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DrawingToolDataTests" -m:1` → 35 en total, 32 con error, 3 superados.
+- `Load_ValueOutOfItsRange_IsRejectedNamingIt` (14 casos), `Load_MaxSnapDistanceBelowTheMinNodeSpacing_IsRejectedNamingBoth`: `Assert.Throws() Failure: Exception type was not an exact match · Expected: typeof(TheGrass.Content.ContentLoadException) · Actual: typeof(System.NotImplementedException)`: el esquema no tiene rangos, el valor fuera de rango llega a la conversión.
+- `Load_ValueAtTheEndOfItsRange_Loads` (13), `Load_MaxSnapDistanceEqualToTheMinNodeSpacing_Loads`, `Load_ValueChangedInData_IsWhatTheParametersCarry`, `BaseData_DrawingTool_HasTheValuesOfTheSpecification`: `System.NotImplementedException` en `DrawingToolBinding.Typed` y `BaseGameContent.DrawingTool`.
+- `BaseData_DrawingTool_StaysOutOfTheHashOfTheContent`: `Assert.Contains() Failure`, la tabla `drawing` no está entre las de presentación (sin registrar).
+- Superados ya en rojo: `Load_ValueThatIsMissing_IsRejectedNamingIt` (3 casos), porque la forma del esquema ya los exige.
 
 ## Dependencias
 - Depende de: nada pendiente (permiso concedido). En serie por `BaseGameContent.cs` con 018b-1b.

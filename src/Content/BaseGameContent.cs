@@ -69,6 +69,9 @@ public static class BaseGameContent
         return camera.Get(camera.IdOf(CameraBinding.EntryId));
     }
 
+    /// <returns>The parameters of the snap and of the guides, which the drawing tools read.</returns>
+    public static DrawingToolParameters DrawingTool(LoadedContent loaded) => throw new NotImplementedException();
+
     /// <returns>The default controls, which the presentation converts and validates.</returns>
     public static ControlsData Controls(LoadedContent loaded)
     {
