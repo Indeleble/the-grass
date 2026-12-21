@@ -28,8 +28,17 @@
 1. Sustituir la nota por el escenario y la cota de arriba (pendiente leída por estaciones del eje; en curvas de radio R el borde interior puede ir hasta `R/(R − w)` más empinado de lo medido; cerca de vértices cerrados, ± `rampa × w·sin θ`).
 2. En «Para la principal», proponer la deuda EXACTA `RoadPlanRamps.cs` (`IsSteeper`, `AxisStation.Beside`). Consecuencia: rampa de unión en curva cerrada aceptada o rechazada en falso por el borde interior. Disparador: cuando se juegue o se pruebe un cruce con curva automática a menos de `junction_ramp_m` + corte, o cuando se pida medir la pendiente sobre la longitud del borde.
 
-## Resumen
-Código correcto y bien probado en recta, que es el caso de la decisión del usuario. El único defecto es de documentación: m1.
+### Repaso de m1 (2026-12-21, commit `af0f2419`, solo la ficha 073): cerrado
+- La nota «Menor, aceptado» pasa a «Límite conocido de la medición en curvas». Ya no dice «debería ser pequeña» sin medir. Deja claro que no es un defecto de la historia, que cumple la decisión del usuario en recta, y que sigue la misma convención de pendiente por estaciones del eje que el perfil.
+- Las cifras coinciden con el código y con `data/` en `af0f2419`:
+  - `min_curve_radius_m: 3` (`types.jsonc:12`), `max_slope_deg: 15` (`:11`) y `junction_ramp_m: 8` (`junctions.jsonc:19`).
+  - Con R = 3 y w = 2, `R/(R − w)` da ×3.
+  - En el vértice, `w·sin 30°` = 1 000 mm, y `1 000 × tan 15°` = 267,95 mm, es decir ≈ 2 680 décimas, frente al límite de 5 360 por celda de 2 m.
+  - Los nombres citados existen: `IsSteeper` (`RoadPlanRamps.cs:139`), `Beside` (`:200`) y `Over` (`:68`).
+- La deuda queda propuesta a la principal: EXACTA en `RoadPlanRamps.cs`, esfuerzo M. La escribe la principal.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Resumen
+Código correcto y bien probado en recta, que es el caso de la decisión del usuario. El único defecto era de documentación (m1) y quedó corregido en `af0f2419`.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
