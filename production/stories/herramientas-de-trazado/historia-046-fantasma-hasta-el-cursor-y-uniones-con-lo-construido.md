@@ -21,6 +21,7 @@
 - [ ] CA-H046-4: coste medido en el plano de CA-83 (1 km, 40 nodos) con el cursor en movimiento: geometría ≤ 2 ms p95 y malla ≤ 1 ms por fotograma; se anotan los números. Si se pasan, se anota y se abre historia; no se baja el límite.
 - [ ] CA-H046-5: la parte fantasma se dibuja con el mismo material de su clase y un borde más tenue, y su clase es «calculando» hasta que llegue la consulta (regla 11: sin motivos pegados a la geometría nueva).
 - [ ] CA-H046-6 (captura, la revisa el usuario): con un camino construido (muestra de render 023c o partida real), el cursor cruzándolo, acabando en él y pasando cerca de un nodo; semilla anotada.
+- [ ] CA-H046-7 (previa r570-044, P3): el anuncio (`JoinSite`) en una T o en un punto del propio plano lee la rama sobre el trazo ajustado que usa el fantasma (el de `RoadPlanAssembler`, con `AxisBranch.StopsOf`), y también la rama nueva con la primitiva real hasta el cursor. Test: un plano con un quiebro redondeado (R mínimo) y una rama a ±0,5° de `union_angulo_min_grados`, medida desde la recta junto a la curva; el anuncio coincide con `CheckAngles` del evaluador por los dos lados.
 
 **Qué debe mirar el usuario en la captura**: que antes del clic se ve la unión que se hará (la plaza redondeada en el cruce y en la T), que el camino existente se ve partido donde se unirá, que el tramo fantasma se distingue de lo ya puesto y que al hacer clic la forma no salta.
 
