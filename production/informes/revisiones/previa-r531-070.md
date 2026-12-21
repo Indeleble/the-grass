@@ -31,8 +31,16 @@
 ### m1 (menor): el comentario de la clase dice «del eje solo»
 `AxisBranch.cs:10`: «It is read off the sampled axis alone», pero `Of` recibe además los puntos del trazo (`strokePoints`), que deciden dónde para. Escenario: quien lea el comentario puede creer que una rama no depende del trazo y quitar `InnerPointsOf`; ya pasó con TD-495, cuyos dos tests rompió la primera versión. Arreglo: «read off the sampled axis, stopped at the points of its stroke».
 
-## Veredicto
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso de los arreglos (2026-12-21, r532, solo lo cambiado: `943bf9d4..2571886f`)
+- **M1, cerrado.** Test `a35ed6c7` antes del arreglo `398cee2d`. El fallo inicial anota la aserción (`Expected 95000 … Actual 99311`). El test cruza el arco de 2 m sobre 10 m entre dos vértices, comprueba que cada rama llega al extremo de su trozo y que las dos partes son construibles y no tienen `overlap`: es el escenario de M1. En el arreglo (`AxisBranch.cs:41-65`), con más de tres vértices el arco se ajusta desde `vertices[1]`, solo el nodo (`i == 0`) se admite a `ArcSampling.ToleranceMm` y los vértices de muestreo siguen a 3 mm. La flecha que devuelve vuelve a ser la de nodo, medio y final, así que la tangente sale del nodo.
+- **Uniones existentes:** con dos vértices no se entra en el bucle. Con tres, el ajuste sigue siendo desde el nodo (`fitFrom = 0`) y el vértice del medio queda exacto. Con un nodo que es vértice, admitir más tolerancia solo puede aceptar más, nunca menos. El quiebro real de un trazo no se puede tragar con los 10 mm: `Of` para antes de pasar un punto del trazo (`strokePoints`). Si la flecha nodo-medio-final pasara de media vuelta (`null`), la rama se queda más corta: es lo que ya pasaba antes. Ninguna regresión.
+- **`ArcSampling.cs`:** solo cambian la visibilidad (`private` → `internal`, mismo ensamblado) y el comentario. El valor no se copia.
+- **Archivos de producción de la rama:** 5 (`ArcSampling`, `AxisBranch`, `RoadPlanJunctions`, `RoadPlanPieces`, `RoadPlanTopology`). Cumple el límite de 5 de la práctica 1 y el de 6 de `CLAUDE.md`. `ArcSampling.cs` estaba reclamado.
+- **Limitación del extremo lejano, cierta y descartada como hallazgo.** Una rama que acaba en otro cruce usa como punto de ajuste un final que puede estar a 10 mm del arco. Con cuatro vértices o más, los interiores pueden pasar de los 3 mm cerca del final, y la rama se queda a un vértice del cruce. La tangente en el nodo apenas cambia: se calcula desde el nodo por el vértice del medio. Con tres vértices el ajuste pasa por los tres y la rama llega al final. Así que la rama tiene siempre todo el trozo menos una cuerda como mucho, y no vuelve el `overlap` de TD-478, que venía de una rama de una sola cuerda. Motivo del descarte: solo cambia el largo en una cuerda y no da un caso construible que se marque mal.
+- **m1, cerrado** (`10e4e79a`): el comentario dice ahora «read off the sampled axis, stopped at the points of its stroke».
+- **Ficha** (`2571886f`): pone el fallo inicial y el verde (`Roads|Geometry` 1582, batería rápida Simulation 8930 y Presentation 2039) y el hash del día 1 `b8dd4e089ab7259d` sin cambios. No los he verificado con `dotnet` (sesión de solo lectura).
+- Sin hallazgos nuevos.
 
-Orden de arreglo: M1 con su test antes (TDD); m1 en un commit aparte. Después, repaso solo de lo cambiado.
+## Veredicto
+Veredicto: APROBADA
+Hallazgos abiertos: 0
