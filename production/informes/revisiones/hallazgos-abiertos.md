@@ -263,8 +263,8 @@ Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previ
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
 | D1 | Un extremo de trazo solo se une a otro camino si cae en su eje al milímetro; el redondeo de la 039 lo saca del eje y salen `overlap`/`node_spacing` (`end_on_node`, `complex_grid`, `complex_branch`) | medio | historia 069 (Lista, condicionada a ampliar ADR-0016 D10 y regla 11; umbral decidido por el usuario el 2026-12-21: superficies que se tocan) | Abierto |
-| D2 | Una diagonal que cruza dos veces un lazo forma un anillo de dos nodos: se rechaza con `min_ring`, pero sus uniones de cuatro ramas no dibujan plataforma (CA-H065a-4) | menor | decidir con el usuario si esas uniones dibujan su plataforma (sería otra historia) | Abierto (espera decisión) |
-| D3 | Las marcas del fantasma dibujan los clics crudos, no el eje redondeado: se separan del camino en cada arco | menor | otra historia si el usuario quiere que sigan el eje | Abierto (espera decisión) |
+| D2 | Una diagonal que cruza dos veces un lazo forma un anillo de dos nodos: se rechaza con `min_ring`, pero sus uniones de cuatro ramas no dibujan plataforma (CA-H065a-4) | menor | Descartado con motivo (decisión del usuario, 2026-12-21): el plano sale rojo y no se puede construir, así que la plataforma que falta no se ve en ningún caso válido | Cerrado |
+| D3 | Las marcas del fantasma dibujan los clics crudos, no el eje redondeado: se separan del camino en cada arco | menor | Se deja por ahora (decisión del usuario, 2026-12-21): las marcas muestran lo que se clicó; se revisa al cerrar el diseño de curvas (nodos al inicio y fin de cada curva) | Aplazado (revisar con las curvas) |
 | F-1 | `tools/comprobar-epicas.ps1` da por aplazada cualquier ficha cuyo número aparece en `pasarelas.md` y no avisa de que falta la fila de `guardado-y-carga` 018 en su tabla (previa r537, 2026-12-21) | menor | arreglo del script (principal; `tools/`) | Abierto |
 
 ## Previa de caminos 057 (r481, 2026-12-20)
