@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.Tools;
@@ -9,6 +10,9 @@ namespace TheGrass.Presentation.Tools;
 public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = false)
 {
     public bool IsArc => Primitive.SagittaMm != 0;
+
+    /// <summary>The same part walked the other way: an arc bends to the other side of the way.</summary>
+    public PlanSpan Reversed() => this with { Primitive = new Primitive(-Primitive.SagittaMm) };
 }
 
 /// <summary>Which end of a stroke a click is on.</summary>
@@ -26,8 +30,8 @@ public sealed class PlanStroke
     public PlanStroke(IEnumerable<Mm2> points)
     {
         Points = [.. points];
-        Anchors = [];
-        Spans = [];
+        Anchors = [.. Points.Select(_ => default(Anchor))];
+        Spans = [.. Points.Skip(1).Select(_ => default(PlanSpan))];
     }
 
     /// <param name="anchors">One per point.</param>
@@ -38,6 +42,10 @@ public sealed class PlanStroke
         Points = [.. points];
         Anchors = [.. anchors];
         Spans = [.. spans];
+        if (Anchors.Count != Points.Count || Spans.Count != Math.Max(Points.Count - 1, 0))
+        {
+            throw new ArgumentException("A stroke has an anchor per point and a span between each two points.");
+        }
     }
 
     public IReadOnlyList<Mm2> Points { get; }
@@ -48,16 +56,58 @@ public sealed class PlanStroke
     /// <summary>One fewer than <see cref="Points"/> (none for a single point).</summary>
     public IReadOnlyList<PlanSpan> Spans { get; }
 
-    public bool HasArcs => throw new NotImplementedException();
+    public bool HasArcs => Spans.Any(span => span.IsArc);
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
-    public PlanStroke Reversed() => throw new NotImplementedException();
+    public PlanStroke Reversed() =>
+        new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed()));
 }
 
-/// <summary>What the steps of a plan change.</summary>
+/// <summary>What the steps of a plan change: the finished strokes, and the one in progress with its anchors and spans.</summary>
 internal sealed class PlanContent
 {
+    private readonly List<Anchor> _anchors = [];
+    private readonly List<PlanSpan> _spans = [];
+
     public List<PlanStroke> Strokes { get; } = [];
 
     public List<Mm2> Current { get; } = [];
+
+    /// <param name="span">The part from the last point; ignored for the first point of a stroke.</param>
+    public void Add(Mm2 point, Anchor anchor, PlanSpan span)
+    {
+        if (Current.Count > 0)
+        {
+            _spans.Add(span);
+        }
+
+        Current.Add(point);
+        _anchors.Add(anchor);
+    }
+
+    public void RemoveLast()
+    {
+        Current.RemoveAt(Current.Count - 1);
+        _anchors.RemoveAt(_anchors.Count - 1);
+        if (_spans.Count > 0 && _spans.Count == Current.Count)
+        {
+            _spans.RemoveAt(_spans.Count - 1);
+        }
+    }
+
+    public void Load(PlanStroke stroke)
+    {
+        Current.AddRange(stroke.Points);
+        _anchors.AddRange(stroke.Anchors);
+        _spans.AddRange(stroke.Spans);
+    }
+
+    public void ClearCurrent()
+    {
+        Current.Clear();
+        _anchors.Clear();
+        _spans.Clear();
+    }
+
+    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans);
 }
