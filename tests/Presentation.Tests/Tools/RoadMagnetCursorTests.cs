@@ -302,12 +302,13 @@ public class RoadMagnetCursorTests
         [new(RoadMagnetCursor.ToggleAction), new(RoadMagnetCursor.SuspendAction)],
         [new("global", 1), new("draw", 4)],
         Profiles(),
-        new HashSet<string> { "KeyI", "AltLeft" });
+        new HashSet<string> { "KeyI", "AltLeft", "AltRight" });
 
     private static InputBinding[] Bindings() =>
     [
         new(RoadMagnetCursor.ToggleAction, "draw", "KeyI"),
         new(RoadMagnetCursor.SuspendAction, "draw", "AltLeft", Gesture: InputGesture.Hold),
+        new(RoadMagnetCursor.SuspendAction, "draw", "AltRight", Gesture: InputGesture.Hold),
     ];
 
     // A screen seen from straight above: the pixels are the metres on the ground over the metres a pixel covers.
