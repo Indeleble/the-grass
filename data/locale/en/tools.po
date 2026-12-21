@@ -105,6 +105,9 @@ msgstr "A ring needs at least three nodes"
 msgid "tools.reason.overlap"
 msgstr "It touches another road without a shared node"
 
+msgid "tools.reason.self_overlap"
+msgstr "The road overlaps itself"
+
 msgid "tools.reason.junction_angle"
 msgstr "Two branches of the junction are too close in angle"
 

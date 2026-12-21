@@ -284,8 +284,19 @@ internal sealed partial class RoadPlanChecks
                 : [ClassedReason.Adjusted(RoadPlanReasons.ReusedRoad, reused.Value)];
         }
 
-        return Ring(section, stop).Concat(Overlaps(section, stop)).Concat(CutsOfUnfinishedRoads(section, stop));
+        var ring = Ring(section, stop).ToList();
+
+        return ring.Concat(ring.Count > 0 ? [] : SelfOverlap(section, stop))
+            .Concat(Overlaps(section, stop)).Concat(CutsOfUnfinishedRoads(section, stop));
     }
+
+    // A piece that comes back within its width of itself without a node there overlaps itself, where
+    // RoadPlanPieces cuts its strip (CA-H065a-2). A piece with a ring comes back to its own node or to one close by,
+    // which min_ring already says.
+    private IEnumerable<ClassedReason> SelfOverlap(int section, int stop) =>
+        AxisSelfOverlap.Find(Piece(section, stop).Span, _plan.Sections[section].WidthMm) is null
+            ? []
+            : [ClassedReason.NotBuildable(RoadPlanReasons.SelfOverlap, 0)];
 
     // Two nodes may be exactly the spacing apart, never less (rule 1).
     private IEnumerable<ClassedReason> NodeSpacing(RoadStop stop)

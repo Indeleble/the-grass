@@ -43,6 +43,7 @@ public sealed class PlanMarkModel
         [RoadPlanReasons.NodeSpacing] = new("tools.reason.node_spacing"),
         [RoadPlanReasons.MinRing] = new("tools.reason.min_ring"),
         [RoadPlanReasons.Overlap] = new("tools.reason.overlap"),
+        [RoadPlanReasons.SelfOverlap] = new("tools.reason.self_overlap"),
         [RoadPlanReasons.JunctionAngle] = new("tools.reason.junction_angle"),
         [RoadPlanReasons.JunctionBranches] = new("tools.reason.junction_branches"),
         [RoadPlanReasons.SlopeTooSteep] = new("tools.reason.slope_too_steep"),

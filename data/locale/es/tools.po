@@ -105,6 +105,9 @@ msgstr "Un anillo necesita al menos tres nodos"
 msgid "tools.reason.overlap"
 msgstr "Toca otro camino sin compartir un nodo"
 
+msgid "tools.reason.self_overlap"
+msgstr "El camino se solapa consigo mismo"
+
 msgid "tools.reason.junction_angle"
 msgstr "Dos ramales del cruce forman un ángulo demasiado cerrado"
 
