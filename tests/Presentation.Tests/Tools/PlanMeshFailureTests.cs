@@ -9,10 +9,14 @@ public class PlanMeshFailureTests
 {
     private const int CellMm = 1_000;
 
-    // An eight: the left loop turns anticlockwise and the right one clockwise, crossing at (6 000, 2 000) with no
-    // vertex there, so the corners of the right loop are never ears.
+    // An eight crossing at (10 000, 10 000) with no vertex there: the big left loop of two vertices turns
+    // anticlockwise and the small right loop of four clockwise. The cut takes the left loop and one corner more, and
+    // then the four corners left all turn clockwise: none is an ear. (An eight whose clockwise loop has fewer
+    // vertices is cut to the end, with triangles that overlap: the ears look at the corners, not at the crossings.)
     private static readonly PlanPointMm[] Eight =
-        [new(0, 0), new(4_000, 0), new(8_000, 4_000), new(8_000, 0), new(4_000, 4_000), new(0, 4_000)];
+    [
+        new(0, 20_000), new(0, 0), new(12_000, 12_000), new(14_000, 11_000), new(14_000, 9_000), new(12_000, 8_000),
+    ];
 
     private static readonly PlanPointMm[] L =
         [new(0, 0), new(6_000, 0), new(6_000, 2_000), new(2_000, 2_000), new(2_000, 6_000), new(0, 6_000)];

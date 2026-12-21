@@ -51,6 +51,7 @@ Con error ...PlanMeshFailureTests.ARingThatIsNotSimple_GivesAFailure
    Assert.NotNull() Failure: Value is null
 Pruebas totales: 4  (ASimpleRing_GivesAllItsTriangles_AndNoFailure pasa: es la de no regresión)
 ```
+Corrección del test (commit aparte, antes de la implementación): el primer ocho (lóbulo horario de 2 vértices) no atasca `EarCutter`, que mira convexidad y vértices dentro, no cruces: lo terminaba con 4 triángulos solapados y la implementación lo daba por completo. Se cambia por un ocho con el lóbulo horario de 4 vértices, que deja 4 esquinas horarias sin oreja. Repetido contra el código anterior (implementación apartada): los mismos 3 fallos `Assert.NotNull() Failure: Value is null` (líneas 29, 43 y 49) y 1 correcta.
 
 ## Dependencias
 - Depende de: **065a integrada** (la captura de CA-H065b-2 solo sale con relleno con la tira ya partida; y así no hay dos ramas a la vez sobre el plano). La 065a depende a su vez de la cadena 066 → 067.
