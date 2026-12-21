@@ -44,5 +44,22 @@
 - **P1, CA-H045-4 «cruzándolo (X)»**: con la decisión (a), el cursor más allá de un camino, sin ancla, no anuncia nada. La 045 no tiene fantasma. Para que la captura se cumpla, el cursor tiene que estar en un ancla cuyo tramo nuevo cruce el camino (como hace `TheNewSpanCrossesASection_IsACrossingInX`). Si no, hay que reescribir CA-H045-4.
 - **P2, decisión (d)**: en el modo curva, la tangente real del tramo nuevo en el punto enganchado puede apartarse decenas de grados de la recta, así que el anuncio de ángulo será poco fiable en ese modo. Es aceptable mientras el evaluador decida con la consulta. Conviene que la 046 (fantasma con la forma real) dé al anuncio la primitiva del tramo hasta el cursor.
 
+## Repaso del arreglo (`ed87c31a..3f58fc35`, 2026-12-21)
+- **Lo comprobado**:
+  - **TDD**: el test va antes y falla por aserción (`Expected: CannotJoin  Actual: NodeJoin/TJunction` a 29°). Los casos a −31° quedan de guarda. **Cuenta.**
+  - **Lista de `ArchitectureTests`**: es legítimo. `AxisBranch` es una función pura de un eje, sin estado de trabajo (ADR-0011), como `RoadPlanPieces` o `RoadPlanEvaluator`, que ya están en esa lista. Se añade con nombre y motivo, sin abrir el espacio de nombres. No debilita la regla.
+  - **Tamaño**: 4 archivos de producción (`MagnetAnnouncement.cs`, `AxisBranch.cs` y los dos `tools.po`). La ficha los lista.
+  - **TD-478** (tramo de la red partido de un arco): conserva las cuerdas como líneas (TD-495) y el evaluador no encuentra paradas en ellas (`PiecePartition.Turns` las lee como vértices de arco). Con las paradas vacías, el anuncio y el evaluador coinciden. **M1 queda cerrado para los tramos de una sola primitiva y los partidos.**
+- **M2 (medio, nuevo, lo introduce el arreglo)**: si un tramo de la red tiene puntos interiores en su trazo, las paradas vacías no son las del evaluador.
+  - **Dónde**: `MagnetAnnouncement.cs` (`Leaving`/`NoStops`). Frente a ellas, `RoadPlanJunctions.cs` `InnerPointsOf` lee las paradas del trazo del tramo existente (`_roads.Section(id).Stroke`).
+  - **Por qué se dan**: `BuildRoadHandler.StrokeOf` conserva el trazo dibujado cuando la pieza es todo el tramo. La herramienta recta redondea cada quiebro con el radio mínimo (`StraightStroke`), así que el caso más común es un tramo línea → arco → línea, con el punto de unión J1 en sus paradas.
+  - **Escenario**: un camino recto con un quiebro redondeado (R = 20 m) y un nodo N al final de un tramo recto de 10 m. El evaluador corta la rama en J1, que es la recta exacta. `AxisBranch.Of` sin paradas ajusta un arco por los tres puntos [N, J1, a1], porque tres puntos siempre caben en un arco. Su tangente en N se aparta de la recta unos 1,8° · L/(L+c), es decir, unos 1,6° (c ≈ 1,26 m, la cuerda de muestreo). Una rama nueva a 30,5° de la recta, del lado del giro, se anuncia «no se puede unir» y el evaluador la acepta (o al revés, del otro lado). Antes del arreglo (`axis[1]`) este caso era exacto. Pasa lo mismo en la T (`Along`) con el pie en el tramo recto junto a la curva, y con los quiebros leves que se construyen tal cual se dibujan (línea → línea).
+  - **Arreglo propuesto**:
+    1. Sacar `InnerPointsOf` a una función pública y pura, `AxisBranch.StopsOf(Stroke)`, y usarla en el evaluador.
+    2. Publicar en `PublishedRoadNetwork` las paradas de cada tramo (o los puntos y las primitivas del trazo).
+    3. Pasárselas a `Leaving`.
+    4. Test antes del arreglo: tramo línea → arco de la red y rama nueva a ±1° del mínimo, medida desde la recta.
+  - **Archivos**: `AxisBranch.cs`, `RoadPlanJunctions.cs`, `PublishedRoadNetwork.cs` (y su constructor, si va aparte) y `MagnetAnnouncement.cs`. La rama tendría 6 o 7 archivos de producción y pasa del tope de 5 de una historia Lista. **Lo decide la principal**: admitirlo en esta rama (CLAUDE.md para en «más de 6») o partirlo en una historia de arreglo antes de la 045, que es integrar con el defecto abierto y exige el permiso del usuario.
+
 Veredicto: CON DEFECTOS
 Hallazgos abiertos: 1
