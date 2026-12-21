@@ -7,7 +7,7 @@
 > **Tipo**: UI (lógica en Presentation con test; dibujo con captura)
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-21
+> **Última actualización**: 2026-12-22
 
 ## Contexto
 **Origen**: análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md`: el usuario pide que la vista previa muestre la unión que se construirá. Con la 040 se dibujan las piezas de lo ya clicado sin la red construida (lector vacío); falta el tramo desde el último nodo hasta el punto resuelto y las uniones con los caminos del mundo, que la simulación ya admite (caminos 004 y 005, Hechas; evaluador de cruces, T y uniones compuestas).
@@ -19,7 +19,7 @@
 La ficha decía 4 archivos de producción; recontados salen **7**: los 4 de la lista, `RoadMagnetCursor.cs` (hoy solo guarda la marca, que es nula cuando el imán no engancha, y el fantasma necesita el punto resuelto siempre), `MagnetAnnouncement.cs` (CA-H046-7) y un constructor de `CaptureRoadReader` sobre una `PublishedRoadNetwork` (el actual pide una `WorldCapture` entera). Como pasa de 5, se parte:
 - **046a (esta ficha, implementada): lógica del fantasma en Presentation.** CA-H046-1, CA-H046-2 (lógica), CA-H046-3 (primera mitad), CA-H046-4 (geometría y malla en CPU, medidas) y CA-H046-5 (lógica). Archivos: `PlanMarkModel.cs`, `PlanGhost.cs` (nuevo), `PlanPieceMesh.cs`, `CaptureRoadReader.cs` (4).
 - **046b (propuesta, `Lista` cuando la principal la escriba): el fantasma en el valle.** Depende de la 046a integrada.
-  - CA-H046b-1: `RoadMagnetCursor` da en cada fotograma el punto resuelto (con su ancla) aunque el imán no enganche, y `RoadToolNode` llama a `PlanMarkModel.Follow(resuelto, red)` antes de leer el modelo; con el cursor quieto no se reserva memoria (test en Presentation del cursor; el nodo, con captura).
+  - CA-H046b-1: `RoadMagnetCursor` da en cada fotograma el punto resuelto (con su ancla) aunque el imán no enganche, y `RoadToolNode` llama a `PlanMarkModel.Follow(resuelto, red)` antes de leer el modelo; con el cursor quieto no se reserva memoria (test en Presentation del cursor; el nodo, con captura). Fuera de `Roads`/`Draw` (la única subherramienta en que el clic coloca, `RoadToolInput`) se llama `Follow(null, red)`, para que no haya fantasma de un clic que no pone camino (regla 11); con su test en Presentation (previa r584, m4).
   - CA-H046b-2 (= CA-H046-5, dibujo): `PlanDrawing` dibuja `Ghost.Pieces` en lugar de `Pieces` mientras hay fantasma, con el material de su clase y un borde más tenue; las piezas con `ChangesExisting` con la clase «existente que cambia» (ADR-0017 D9) y su propio patrón; `GhostFailure` se avisa una vez.
   - CA-H046b-3 (= CA-H046-4, malla): la malla del fantasma se mide en el valle (≤ 1 ms por fotograma, ADR-0017 D9); se anotan los números.
   - CA-H046b-4 (= CA-H046-6): la captura que revisa el usuario.
@@ -31,7 +31,7 @@ La ficha decía 4 archivos de producción; recontados salen **7**: los 4 de la l
 - [x] CA-H046-1: mientras hay un trazo en curso, `PlanMarkModel` añade una parte fantasma desde el último punto hasta el punto resuelto (con su ancla de la 043) y calcula las piezas de la 038 con el lector de la red publicada (`CaptureRoadReader` sobre la última `PublishedRoadNetwork`), no con uno vacío; también el corte del plano colocado. — `TheGhost_GoesFromTheLastPointToTheResolvedPoint`, `TheGhostPieces_AreThoseOfThePlanWithTheClick_OverTheBuiltNetwork`, `ThePiecesOfThePlacedPlan_ReadTheBuiltNetwork`.
 - [x] CA-H046-2 (lógica): un trazo que cruza un camino construido da la plataforma X y las tiras del camino partido con `ChangesExisting`; uno que acaba en un tramo construido, la plataforma de 3 ramas (CU-01, CU-02). Mismas piezas que la función sobre la red del estado (ADR-0016 D8). — `CrossingABuiltSection_…`, `EndingOnABuiltSection_…`, `TheGhostPieces_AreThoseOfThePlanWithTheClick_…`. El dibujo, en la 046b.
 - [~] CA-H046-3: si el punto resuelto, la red y el plano no cambian, no se recalcula (contador `GhostCuts`) — `TheSameResolvedPoint_IsNotCutAgain`, `AnotherPoint_AnotherNetworkOrAnotherPlan_IsCutAgain`. **Pendiente:** «solo se rehacen el tramo fantasma y las uniones que toca»: se corta el plano entero con el clic (decisión abajo); va a la historia de coste.
-- [~] CA-H046-4: medido (números en Evidencias); **se pasa de los dos límites** (geometría p95 6,1-8,3 ms frente a 2 ms; malla en CPU p95 2,7-3,7 ms frente a 1 ms). Anotado y propuesta la historia de coste; no se baja el límite. La malla subida a Godot falta: es de la 046b.
+- [~] CA-H046-4: medido en Debug y en Release (números en Evidencias); **se pasa de los dos límites también en Release** (geometría p95 4,1-4,2 ms frente a 2 ms; malla en CPU p95 2,8-2,9 ms frente a 1 ms). Anotado y propuesta la historia de coste; no se baja el límite. La malla subida a Godot falta: es de la 046b.
 - [x] CA-H046-5 (lógica): la parte fantasma es «calculando» (`tools.status.calculating`, sin motivos) y sus piezas, y las uniones que toca, quedan sin clase aunque haya respuesta; lo que el clic no cambia guarda la suya. — `TheGhost_IsCalculating_AndWhatItDoesNotChangeKeepsItsClass`. El material y el borde tenue, en la 046b.
 - [ ] CA-H046-6 → 046b (captura).
 - [ ] CA-H046-7 → 046b.
@@ -86,13 +86,15 @@ Con error: 9, Superado: 1 (WhereTheClickPlacesNoRoad_ThereIsNoGhost: guarda, pas
 - `dotnet build src/Game/TheGrass.Game.csproj`: 0 advertencias, 0 errores. `dotnet format --verify-no-changes` sobre lo tocado: limpio. `tools/comprobar-premisas.ps1`: sin hallazgos.
 - SimCli Release `--seed 1 --days 1`: día 1 12:00 `b8dd4e089ab7259d` (sin cambios; nada montado en la raíz).
 
-**CA-H046-4, medida** (`TheGhostOfThePlanOfCA83_IsMeasured`, semilla 42, 200 movimientos tras 5 de calentamiento; trazo en curso = zigzag de la 038, 39 puntos de 25,6 m a ±10°, cursor a ±3 m del 40.º; sin red; máquina sin otra sesión compilando; dos ejecuciones):
-| Medida | p50 | p95 | Límite |
-|---|---|---|---|
-| Geometría (`Follow` + `Ghost`: ensamblado + piezas + clases) | 5,1-7,3 ms | 6,1-8,3 ms | 2 ms (ADR-0016 D6) |
-| de ella, ensamblado (`RoadPlanAssembler`) | 0,7 ms | 1,5 ms | — |
-| Malla en CPU (`PlanMeshCache.Of`, lado 2 m) | 2,0-2,8 ms | 2,7-3,7 ms | 1 ms (ADR-0017 D9) |
-El fantasma es 1 pieza de 380 vértices: los quiebros se redondean dentro de un único tramo, así que cada movimiento rehace la tira entera. **Se pasa de los dos límites**: historia de coste propuesta (Partición). La subida de la malla a Godot no se mide aquí (046b).
+**CA-H046-4, medida** (`TheGhostOfThePlanOfCA83_IsMeasured`, semilla 42, 200 movimientos tras 5 de calentamiento; trazo en curso = zigzag de la 038, 39 puntos de 25,6 m a ±10°, cursor a ±3 m del 40.º; sin red; máquina sin otra sesión compilando; dos ejecuciones por configuración). Debug: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TheGhostOfThePlanOfCA83_IsMeasured" -m:1` (2026-12-21); Release: lo mismo con `-c Release` (2026-12-22, previa r584, M1):
+| Medida | Debug p50 | Debug p95 | Release p50 | Release p95 | Límite |
+|---|---|---|---|---|---|
+| Geometría (`Follow` + `Ghost`: ensamblado + piezas + clases) | 5,1-7,3 ms | 6,1-8,3 ms | 3,2-3,3 ms | 4,1-4,2 ms | 2 ms (ADR-0016 D6) |
+| de ella, ensamblado (`RoadPlanAssembler`) | 0,7 ms | 1,5 ms | 0,5-0,7 ms | 1,4 ms | — |
+| Malla en CPU (`PlanMeshCache.Of`, lado 2 m) | 2,0-2,8 ms | 2,7-3,7 ms | 2,2 ms | 2,8-2,9 ms | 1 ms (ADR-0017 D9) |
+El fantasma es 1 pieza de 380 vértices: los quiebros se redondean dentro de un único tramo, así que cada movimiento rehace la tira entera. **Se pasa de los dos límites también en Release** (geometría ×2, malla ×2,8): **la historia de coste sigue haciendo falta** (Partición); no se baja el límite. La 046b no se cablea en el valle sin ella o sin que el usuario acepte el exceso.
+
+**Sin reservas con el cursor quieto** (previa r584, m3): `TheSameResolvedPoint_AllocatesNothing` (`GC.GetAllocatedBytesForCurrentThread` igual tras `Follow` + `Ghost` + `Pieces` repetidos) pasa a la primera en Debug y en Release: la afirmación de la revisión era cierta y no hubo que arreglar nada; queda como guarda de regresión. La subida de la malla a Godot no se mide aquí (046b).
 
 ## Revisión de código
 Autorrevisión de la sesión (2026-12-21), tras el filtro sin modelo (`comprobar-premisas.ps1` sin hallazgos y batería rápida); falta la revisión independiente previa a integrar.
@@ -101,6 +103,12 @@ Autorrevisión de la sesión (2026-12-21), tras el filtro sin modelo (`comprobar
 - Datos: sin números de diseño nuevos; las constantes son de unidades (mm por m).
 - Menores aceptados: (m1) `PlanGhost.cs` guarda también `PlanCut` y `NoRoadsAround`, salidos de `PlanMarkModel`; (m2) `PlanMarkModel` queda en 323 líneas, algo sobre las 300 orientativas (antes 376); (m3) el coste de CA-H046-4, que va a su historia.
 - Sugerencias pendientes: ninguna más.
+
+Revisión independiente previa (r584, `previa-r583-046.md`, CON DEFECTOS, 3 abiertos) y arreglos en la rama (2026-12-22):
+- M1: medida repetida en Release (Evidencias); sigue por encima de los dos límites, la historia de coste se mantiene.
+- m2: descartado por el revisor (separarlo exige rebase).
+- m3: test `TheSameResolvedPoint_AllocatesNothing`; verde sin cambios de código.
+- m4: añadido a CA-H046b-1 (`Follow(null, red)` fuera de `Roads`/`Draw`, con test en la 046b).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
