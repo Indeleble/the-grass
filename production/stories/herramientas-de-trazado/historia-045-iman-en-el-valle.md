@@ -1,12 +1,13 @@
 # Historia 045: El imán en el valle: anillo del radio real, anuncio y Alt
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (040, 043 y 044 integradas; recontar los archivos al empezar)
+> **Estado**: En curso
+> **Rama**: sesion/r579-045
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-21
 
 ## Contexto
 **Origen**: análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md`: «no hay imán ni feedback de snap». `RoadToolNode` (`src/Game/Tools/RoadToolNode.cs:97-115`) solo atiende el clic y la tecla Intro: no sigue el cursor ni lee Alt. `controls.jsonc` no tiene contexto de nivel 4 para Trazar ni las teclas Alt y Mayús en `inputs` (`data/game/controls/controls.jsonc:19-37`).
@@ -38,3 +39,19 @@ Producción: 4, recontados contra `a79dbf7d`.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+**Fallo inicial** (commit `test(herramientas-de-trazado-045)`, firmas que compilan y devuelven valores inertes):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadMagnetCursorTests|FullyQualifiedName~RoadMagnetControlsDataTests" -m:1`
+```
+Con error RoadMagnetCursorTests.Frame_CursorNearTheEndOfAStroke_ShowsTheRingAtTheEndAndAnnouncesExtend: Assert.True() Failure Expected: True Actual: False
+Con error RoadMagnetCursorTests.Frame_NothingMoved_DoesNotAskAgain: Assert.Equal() Failure Expected: 1 Actual: 0
+Con error RoadMagnetCursorTests.RingRadius_IsTheReachOfTheMagnetAtThePoint(0,25, 3): Assert.Equal() Failure Expected: 3 Actual: 0
+Con error RoadMagnetCursorTests.SuspendHeld_NothingEngages_AndReleasedItEngagesAgain: Assert.True() Failure
+Con error RoadMagnetCursorTests.Toggle_TurnsTheMagnetOffAndOn: Assert.False() Failure Expected: False Actual: True
+Con error RoadMagnetCursorTests.Frame_TooFarToJoin_AnnouncesComeCloserWithoutARing: Assert.IsType() Failure: Value is null
+Con error RoadMagnetControlsDataTests.BaseData_AltHeld_SuspendsTheMagnetInTrazar(AltLeft): Assert.Contains() Failure: Item not found in set
+Con error RoadMagnetControlsDataTests.BaseData_KeyI_TogglesTheMagnetInTrazar: Assert.True() Failure
+Con error! - Con error: 17, Superado: 8, Total: 25
+```
+Los 8 que pasan con las firmas inertes son los de guarda (sin punto, sin herramienta, sin nada al alcance, liberar teclas, sin reservar memoria): fallarán si la implementación muestra o reserva de más.
