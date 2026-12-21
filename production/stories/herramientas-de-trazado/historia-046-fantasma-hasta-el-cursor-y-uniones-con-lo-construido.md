@@ -85,6 +85,7 @@ Con error: 9, Superado: 1 (WhereTheClickPlacesNoRoad_ThereIsNoGhost: guarda, pas
 - Lentas de lo tocado: `tests/Presentation.Tests --filter "Category=Slow&FullyQualifiedName~Tools"` 4/4; `Preview` de Simulation no tiene lentas.
 - `dotnet build src/Game/TheGrass.Game.csproj`: 0 advertencias, 0 errores. `dotnet format --verify-no-changes` sobre lo tocado: limpio. `tools/comprobar-premisas.ps1`: sin hallazgos.
 - SimCli Release `--seed 1 --days 1`: día 1 12:00 `b8dd4e089ab7259d` (sin cambios; nada montado en la raíz).
+- Tras los arreglos de la previa (2026-12-22, `c7b2a292`): `PlanGhostTests` 11/11 en Debug y en Release; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Simulation 9015/9015; Presentation 2196/2197: falló `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames(stepsPerFrame: 5)` (8024 bytes; reloj, no tocado) y **pasa sola** (13/13 de su clase): intermitente, aviso a la principal. SimCli Release: día 1 12:00 `b8dd4e089ab7259d`.
 
 **CA-H046-4, medida** (`TheGhostOfThePlanOfCA83_IsMeasured`, semilla 42, 200 movimientos tras 5 de calentamiento; trazo en curso = zigzag de la 038, 39 puntos de 25,6 m a ±10°, cursor a ±3 m del 40.º; sin red; máquina sin otra sesión compilando; dos ejecuciones por configuración). Debug: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TheGhostOfThePlanOfCA83_IsMeasured" -m:1` (2026-12-21); Release: lo mismo con `-c Release` (2026-12-22, previa r584, M1):
 | Medida | Debug p50 | Debug p95 | Release p50 | Release p95 | Límite |
