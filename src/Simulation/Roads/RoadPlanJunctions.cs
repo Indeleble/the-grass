@@ -140,9 +140,11 @@ internal sealed class PlanJunctionSet
     public Mm2 PositionOf(RoadStop stop) =>
         stop.Kind == RoadStopKind.ExistingNode ? _roads.Node(new RoadNodeId(stop.EntityId)).Position : stop.Position;
 
-    // A stop that only pieces reusing a road reach splits nothing: the build makes its nodes at the ends of the
-    // pieces it lays (BuildRoadHandler).
-    private static List<RoadStop> BuiltStops(IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
+    /// <summary>
+    /// The stops the build makes a node at. A stop that only pieces reusing a road reach splits nothing: the build
+    /// makes its nodes at the ends of the pieces it lays (BuildRoadHandler).
+    /// </summary>
+    public static List<RoadStop> BuiltStops(IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
     {
         // Only looked up, never walked.
         var ends = plan.SelectMany(edge => new[] { edge.From, edge.To }).ToHashSet();
