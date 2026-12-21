@@ -14,6 +14,10 @@ public static class RoadPlanReasons
     /// <summary>Not buildable: surfaces that touch without a common node. Parameter: the other section id.</summary>
     public const string Overlap = "overlap";
 
+    /// <summary>Not buildable: a piece whose axis comes back within its width of itself without a node there.
+    /// Parameter: zero.</summary>
+    public const string SelfOverlap = "self_overlap";
+
     /// <summary>Not buildable: two branches of a junction closer than their minimum angle. Parameters: their sections.</summary>
     public const string JunctionAngle = JunctionLimits.AngleReason;
 

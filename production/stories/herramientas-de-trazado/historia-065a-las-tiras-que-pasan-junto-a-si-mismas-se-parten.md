@@ -72,6 +72,19 @@ Informar del corte incompleto de la triangulación y la captura con relleno ([06
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación en CA-H065a-1 a 3, con **Fallo inicial** (la aserción que falla) y **Verde final**. CA-H065a-4 y CA-H065a-5 se anotan como comprobación o no regresión.
 
+**Premisa** (CA-H065a-1, comprobada en el test antes de los contornos): el triángulo y el lazo, redondeados, dan hoy una sola `Strip` de una sección y ninguna `Bend` (las dos primeras aserciones de `StripPassingBesideItself_HasSimpleContours` pasan en rojo). Las entradas se desplazan 100 m en X y Z para que `off_map` no aparezca; la geometría es la de la ficha.
+
+**Fallo inicial** (con la constante `SelfOverlap` ya creada como firma):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanSelfOverlapTests" -m:1` → 4 fallan, 13 pasan:
+  - `StripPassingBesideItself_HasSimpleContours(loop)`: `edges Mm2 { X = 100000, Z = 98000 }-Mm2 { X = 100000, Z = 102000 } and Mm2 { X = 102000, Z = 101500 }-Mm2 { X = 98000, Z = 101500 } meet` (dos aristas de la misma tira se cruzan).
+  - `StripPassingBesideItself_HasSimpleContours(triangle)`: `edges Mm2 { X = 101664, Z = 101109 }-Mm2 { X = 107601, Z = 92202 } and Mm2 { X = 110081, Z = 95183 }-Mm2 { X = 101095, Z = 97041 } meet`.
+  - `StripPassingBesideItself_IsRejectedAsOverlappingItself(triangle|loop)`: `Assert.Contains() Failure: Item not found in set`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMarkModelTests|FullyQualifiedName~RoadToolInputReasonTextsTests" -m:1` → 3 fallan:
+  - `ALoopPassingBesideItself_IsMarkedWithTheTextOfSelfOverlap`: `Assert.Contains() Failure: Item not found in collection — Collection: ["tools.class.not_buildable", "tools.reason.unknown"]`.
+  - `EveryReasonCodeOfTheEvaluator_HasItsOwnKey(self_overlap)`: `Actual: "tools.reason.unknown"`.
+  - `RoadToolInputReasonTextsTests.EveryReasonCodeOfTheEvaluator_HasATextInEachLanguage(self_overlap)`.
+- Pasan desde el principio, como guardas: los cinco casos sin solape (lazo abierto y desvíos redondeados de 30, 45, 90 y 135°), el cruce de detecciones y CA-H065a-4.
+
 ## Dependencias
 - Depende de:
   - 058 (en `main`; mismo `RoadPlanLimits.cs`, que esta no toca, y mismo `PlanMarkModel.cs`, del que solo toca `ReasonKeys`);
