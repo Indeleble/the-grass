@@ -35,20 +35,24 @@ internal static class AxisBranch
     }
 
     // The sagitta of the arc from the first vertex to the last that the others keep to, in order; null if none.
+    // The node may be where two chords cut, as much as a chord strays from its arc, so the arc is fitted from the
+    // next vertex on when there is one past the middle, and the node is held to the arc only that loosely.
     private static int? ArcThrough(ReadOnlySpan<Mm2> vertices)
     {
-        var (start, end) = (vertices[0], vertices[^1]);
-        if (SagittaThrough(start, vertices[vertices.Length / 2], end) is not { } sagitta)
+        var (middle, end) = (vertices[vertices.Length / 2], vertices[^1]);
+        var fitFrom = vertices.Length > 3 ? 1 : 0;
+        if (SagittaThrough(vertices[fitFrom], middle, end) is not { } fitted)
         {
             return null;
         }
 
-        var arc = Arc.Of(start, end, sagitta);
-        double along = 0;
-        for (var i = 1; i < vertices.Length - 1; i++)
+        var arc = Arc.Of(vertices[fitFrom], end, fitted);
+        var along = double.NegativeInfinity;
+        for (var i = 0; i < vertices.Length - 1; i++)
         {
             var next = arc.Along(vertices[i]);
-            if (next <= along || !arc.Holds(vertices[i]))
+            var toleranceMm = i == 0 ? ArcSampling.ToleranceMm : RoundingMm;
+            if (next <= along || !arc.Holds(vertices[i], toleranceMm))
             {
                 return null;
             }
@@ -56,7 +60,7 @@ internal static class AxisBranch
             along = next;
         }
 
-        return sagitta;
+        return fitFrom == 0 ? fitted : SagittaThrough(vertices[0], middle, end);
     }
 
     // The signed sagitta of the arc through three points, no more than a half circle; null if it would be more.
@@ -112,18 +116,18 @@ internal static class AxisBranch
 
         public double Along(Mm2 point) => (((double)point.X - Start.X) * WayX) + (((double)point.Z - Start.Z) * WayZ);
 
-        public bool Holds(Mm2 point)
+        public bool Holds(Mm2 point, double toleranceMm)
         {
             if (Radius == 0)
             {
                 var off = (((double)point.Z - Start.Z) * WayX) - (((double)point.X - Start.X) * WayZ);
 
-                return Math.Abs(off) <= RoundingMm;
+                return Math.Abs(off) <= toleranceMm;
             }
 
             var (x, z) = (point.X - CentreX, point.Z - CentreZ);
 
-            return Math.Abs(DetMath.Sqrt((x * x) + (z * z)) - Radius) <= RoundingMm;
+            return Math.Abs(DetMath.Sqrt((x * x) + (z * z)) - Radius) <= toleranceMm;
         }
     }
 }
