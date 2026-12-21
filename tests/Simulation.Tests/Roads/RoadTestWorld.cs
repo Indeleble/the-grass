@@ -40,7 +40,7 @@ internal sealed class TestEarthworks(params long[] workMs) : IRoadEarthworksRead
     }
 }
 
-/// <summary>A network of straight sections, whose axis is the line between their nodes.</summary>
+/// <summary>A network of sections of one chord or arc, whose axis is sampled as the network does.</summary>
 internal sealed class RoadTestNetwork : IRoadNetworkReader
 {
     private readonly RoadNetwork _network = new(4, 4, 64_000);
@@ -49,9 +49,10 @@ internal sealed class RoadTestNetwork : IRoadNetworkReader
 
     public RoadTestNetwork() => _road = _network.AddRoad();
 
-    public void AddSection(Mm2 start, int startHeight, Mm2 end, int endHeight, int widthMm, RoadProfileMode profile)
+    public void AddSection(
+        Mm2 start, int startHeight, Mm2 end, int endHeight, int widthMm, RoadProfileMode profile, int sagittaMm = 0)
     {
-        var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
+        var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]);
         var from = NodeAt(start, startHeight);
         var to = NodeAt(end, endHeight);
         var id = _network.AddSection(new(_road, from, to, 0, widthMm, RoadPlanMode.Straight, profile, stroke));
@@ -70,12 +71,7 @@ internal sealed class RoadTestNetwork : IRoadNetworkReader
 
     public RoadSection Section(RoadSectionId id) => _network.Section(id);
 
-    public ReadOnlyMemory<Mm2> Axis(RoadSectionId id)
-    {
-        var points = _network.Section(id).Stroke.Points;
-
-        return new[] { points[0].Position, points[^1].Position };
-    }
+    public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => RoadPlanTopology.SampleAxis(_network.Section(id).Stroke);
 
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) => _network.SectionIds;
 }
