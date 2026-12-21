@@ -1,7 +1,7 @@
 # Revisión previa: sesion/r545-042 (herramientas-de-trazado 042)
 
 > **Revisor**: sesión r548-previa-042 (solo lectura, Opus) · **Fecha**: 2026-12-21
-> **Diff**: `main...sesion/r545-042` (4 commits, `5a6d2d07..efb04b46`)
+> **Diff**: `main...sesion/r545-042` (4 commits, `5a6d2d07..efb04b46`; repaso de `f3d47cc4..1671768b`)
 
 ## Filtro sin modelo
 - `tools/comprobar-premisas.ps1 -Rama sesion/r545-042`: sin hallazgos.
@@ -24,10 +24,22 @@
 
 | # | Gravedad | Archivo:línea | Hallazgo y escenario | Estado |
 |---|----------|---------------|----------------------|--------|
-| 1 | menor | `tests/Simulation.Tests/Content/DrawingToolDataTests.cs:69-83` | En `Load_ValueAtTheEndOfItsRange_Loads` falta el extremo inferior de `max_snap_distance_m` (`"2"`). Se pedía probar ambos lados de cada frontera y es el único extremo de los catorce sin su caso de carga. Escenario: si el esquema dijera `"exclusiveMinimum": 2`, o `"minimum": 2.5`, todos los tests seguirían en verde, y un `limits` con `min_node_spacing_m` = 2 (el valor base) dejaría de poder emparejarse con un imán de 2 m. Arreglo: añadir `[InlineData("max_snap_distance_m", "2")]`. Con el `minNodeSpacingM` = 2 por defecto de `Write`, carga. | Abierto |
+| 1 | menor | `tests/Simulation.Tests/Content/DrawingToolDataTests.cs:69-83` | En `Load_ValueAtTheEndOfItsRange_Loads` falta el extremo inferior de `max_snap_distance_m` (`"2"`). Se pedía probar ambos lados de cada frontera y es el único extremo de los catorce sin su caso de carga. Escenario: si el esquema dijera `"exclusiveMinimum": 2`, o `"minimum": 2.5`, todos los tests seguirían en verde, y un `limits` con `min_node_spacing_m` = 2 (el valor base) dejaría de poder emparejarse con un imán de 2 m. Arreglo: añadir `[InlineData("max_snap_distance_m", "2")]`. Con el `minNodeSpacingM` = 2 por defecto de `Write`, carga. | Cerrado (`f3d47cc4`) |
 
 ## Deuda propuesta por la sesión (`WorldTimeDataTests.cs:73-75`)
 **Es real y ya se está desviando.** La lista de tablas copia a mano la de `BaseGameContent.cs:116-131`, y la de validadores (`:74`) ya no coincide con `BaseGameContent.cs:151-160`: le faltan `ResourceCrossValidator`, `RoadTypeValidator`, `RoadSurfaceValidator` y `SubstrateHydraulicsBinding.Validator`. Ha roto un test rápido en al menos cinco historias (015, 025, 042, hidrología 011, rejilla 002…) y obliga a reclamar un archivo fuera de la ficha. No está en `deuda-tecnica.md`. La regla 4 de deuda no admite `tests/` como archivo vigilado. Propuesta para la principal: anotarla como EXACTA en `src/Content/BaseGameContent.cs`, donde se arreglaría exponiendo las listas, `internal` o con un `Load` que acepte el validador extra del test. Otra opción es escribirla directamente como historia S de 1 archivo de producción.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso de los arreglos (`f3d47cc4..1671768b`, 2026-12-21)
+Solo lo cambiado. No he ejecutado dotnet: cuento con lo que anota la sesión.
+- **Hallazgo 1, cerrado** (`f3d47cc4`, solo test): `[InlineData("max_snap_distance_m", "2")]` entra en la teoría de extremos que cargan. Con eso están los catorce extremos. El commit anota que el caso falla con `minimum` 2,5. Que vaya sin implementación es correcto: el esquema ya admitía 2.
+- **Deuda de la lista copiada, pagada** (`1671768b`, `refactor`, aparte del test). `WorldTimeDataTests.cs:70-75` ya no tiene lista propia: usa `BaseGameContent.Tables()`, `Parameters()` y `[new RunsAfterStepRules(), .. Validators()]`. Desaparecen los `using` de Lifecycle y Needs y vuelven los cuatro validadores que faltaban. `RunsAfterStepRules` sigue el primero, como antes. No hace falta anotarla en `deuda-tecnica.md`.
+- **Cambio de visibilidad: aceptable.**
+  - La API pública de `TheGrass.Content` crece en tres métodos estáticos. Cada llamada construye una lista nueva de bindings que ya eran públicos (`SubstrateBinding.Table`, `RoadTypeValidator`…), así que no da ninguna capacidad nueva. Quien llame no puede alterar la carga del juego.
+  - Mods: no les afecta. Solo referencian `TheGrass.ModApi` (CLAUDE.md) y `Content` no es ModApi.
+  - Test de arquitectura: no le afecta. `ArchitectureTests.cs` vigila las referencias de Godot y Simulation, las esperas de Game y los espacios del estado de trabajo, no la superficie de `Content`. `Game` ya llamaba a `BaseGameContent`.
+  - Analizadores: no veo CA1024, porque los métodos no empiezan por `Get`. La sesión anota que el build sale sin warnings.
+  - `internal` con `InternalsVisibleTo` sería más estrecho, pero `Content` no tiene ninguno hoy. Abrirlo para un solo test añade una puerta de ensamblado completo, y la deuda TD-010 y la historia de hidrología 044 muestran que esas puertas ya se dispersan. Hacerlo público cuesta poco y no introduce riesgo, así que me parece razonable que la sesión lo descartara.
+- **Otras listas copiadas (Grep `SpeciesBinding.Table,` y `DrawingToolBinding.Table` en `tests/`)**: no queda ninguna de la `data/` real. `MapGenerationDataTests.cs:443`, `MapGenerationRulesTests.cs:272` y `SpeciesDataTests.cs:256` cargan subconjuntos mínimos a propósito sobre una carpeta temporal. `DrawingToolDataTests.cs:147` carga solo su tabla. No son copias.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
