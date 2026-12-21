@@ -158,6 +158,17 @@ public class RoadMagnetTests
         Assert.Equal(MagnetTarget.None, result.Target);
     }
 
+    // CA-H043-3: nor is the node of the network the stroke in progress last engaged, also through a foot near it.
+    [Fact]
+    public void NodeTheStrokeInProgressEndsOn_IsNoCandidate()
+    {
+        _plan.PlacePoint(10, 10, new Anchor(AnchorKind.Node, _westNode));
+
+        var result = Resolve(11, 11, new FakeScreen(new Mm2(11_000, 11_000), NearMPerPx));
+
+        Assert.Equal(MagnetTarget.None, result.Target);
+    }
+
     // CA-H043-6: a point of the stroke in progress before the last one: the exact point, with no anchor.
     [Fact]
     public void EarlierPointOfTheStrokeInProgress_GivesTheExactPointWithoutAnchor()
