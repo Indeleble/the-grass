@@ -1,7 +1,7 @@
 # Revisión previa: sesión r527 (historia 061)
 
 > **Revisor**: r528-previa-061 (solo lectura) · **Fecha**: 2026-12-21
-> **Diff**: `main...sesion/r527-061` (4 commits, `b89c4faa..794448ea`) · **Historia**: `production/stories/herramientas-de-trazado/historia-061-detalles-del-plano-tras-la-057.md`
+> **Diff**: `main...sesion/r527-061` (4 commits, `b89c4faa..794448ea`; repaso de `50482ab9..bb0287f7`) · **Historia**: `production/stories/herramientas-de-trazado/historia-061-detalles-del-plano-tras-la-057.md`
 
 ## Filtro sin modelo
 - `tools/comprobar-premisas.ps1 -Rama sesion/r527-061`: sin hallazgos.
@@ -44,10 +44,18 @@
 - El motivo de no pagarla aquí sí es válido: pide un código de motivo nuevo, `data/locale/` en/es y una marca en Presentation, más de lo que cabe.
 - Arreglo: reescribir el `[PREGUNTA]` para que diga el choque y deje la decisión a la principal: historia `Lista` o seguir en Espera, porque el disparador no se ha cumplido.
 
+## Repaso tras los arreglos (2026-12-21, `50482ab9..bb0287f7`)
+Solo tests y ficha; la producción sigue siendo la de `34bae59d`. Este revisor no ha ejecutado `dotnet`: cuenta el verde de la ficha (Simulation `Superado: 8926`, 2 más que antes).
+- **M1, cerrado.** `ArcBranchAtATee_IsCheckedAndDrawnAlongItsFirstChord` usa ahora una T construible (flecha de 0,1 m sobre 40 m desde `Centre` (100;100)), con las guardas `junction.Pieces` y `towardsTheEnd.Pieces` no nulos y plataformas distintas para la primera cuerda y el final del arco. Si `BranchesAt` pasara el final del arco, `junction` daría la plataforma de `towardsTheEnd`, que es distinta, y el test fallaría. `ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_Overlaps` fija aparte el caso de 2 m sobre 10 m: `OverlapReason` sin `Pieces`, y recta es construible.
+- **m1, cerrado.** `Preview_OfAGradeCrossingItselfAtANewNode_…` es construible y lo dice (`IsConfirmable`). Geometría comprobada: semicírculo de r = 20 m sobre la cuerda de 40 m y cuarto de círculo con flecha de 5 858 mm sobre 28,28 m (20·(1 − cos 45°)). R1 y R2 cortan el lazo en (120;100) y (120;140), y el último tramo (80;120)→(80;60) cruza el primero en E (80;100) en perpendicular, así que no hay solape. `secondPassMm` = eje sin su último punto + 20 m, que es E en la segunda pasada. El filtro de celdas usa `ClosestOn`, que para las celdas de la bajada hacia E elige la segunda pasada. El fallo contra `main` (`2026667` frente a `2025566`, por `ClosestOn` en la primera pasada) es creíble. Se comprobó poniendo el archivo de `main` en su sitio un momento, y la ficha lo anota con honestidad como un test añadido tras el arreglo. Las Premisas dicen ya que el plano del test (b) lo rechaza `self_overlap`.
+- **m2, cerrado.** CA-H061-4, el Verde final y la Definición de hecho dan el motivo correcto: la partida base no da órdenes de camino. El evaluador sí decide las órdenes y las alturas.
+- **m3, cerrado (descartado con motivo).** TD-494 no cabe en el presupuesto de la rama (motivo nuevo, `data/locale/` en/es y marca en Presentation). La ficha cita la regla 2 y deja a la principal la tarea de convertirla en historia `Lista` al integrar.
+- Sin hallazgos nuevos.
+
 ## Para la principal (fuera de la rama)
 - TD-478: pasarla de «Lista (historia 061)» a la consecuencia nueva: la T con una rama en arco cuya primera cuerda es menor que el núcleo se rechaza por `overlap`, y recta es construible. Historia M (salida por la tangente) en el mismo turno de integrar.
 - TD-493: pasar a `Lista` con su historia (M); su disparador se ha cumplido.
-- TD-494: decidirla según m3.
+- TD-494: convertirla en historia `Lista` (m3).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
