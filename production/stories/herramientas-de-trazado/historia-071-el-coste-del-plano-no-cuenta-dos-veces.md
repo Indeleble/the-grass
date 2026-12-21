@@ -1,7 +1,7 @@
 # Historia 071: El coste del plano no cuenta dos veces el área de los cruces
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada (CA-H071-2 trasladado a la 071b propuesta)
 > **Rama**: sesion/r536-071
 > **Capa**: Simulación (superficie y evaluador del plano)
 > **Tipo**: Lógica
@@ -15,13 +15,14 @@
 **Premisa a verificar (lección de la 060)**: un test con dos partes que se cruzan debe mostrar en `main` un trabajo mayor que el de los encargos. Si ya coinciden, se descarta con el motivo escrito.
 
 ## Criterios de aceptación
-- [ ] CA-H071-1: dos partes que se cruzan dan un `road_work` igual a la suma de los encargos sin doble conteo (fallo inicial: el área del cruce sale dos veces).
-- [ ] CA-H071-2: celdas compartidas entre partes contadas una vez.
-- [ ] CA-H071-3: un plano sin cruces no cambia.
-- [ ] CA-H071-4: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
+- [x] CA-H071-1: dos partes que se cruzan dan un `road_work` igual a la suma de los encargos sin doble conteo (fallo inicial: el área del cruce sale dos veces). — `BuildRoadTests.Preview_OfAJunction_ShowsTheAreaItsPiecesShareOnce` (X y T)
+- [ ] CA-H071-2: celdas compartidas entre partes contadas una vez. — **Trasladado** [PREGUNTA: aplicada la recomendada: pasa a una historia propia (071b, propuesta en el informe)]. El área de superficie ya cuenta cada celda una vez (CA-H071-1). Lo que queda es la terraformación: el plano pide cada parte sin las anteriores y cobra dos veces su talud y su plataforma compartidos (26 s en la X de 10° de la premisa). Igualarlo exige que el puerto de terraformación evalúe una parte con las anteriores del plano ya encargadas (`WorkOrderValidation.OwnCells`): `IWorldReaders.cs`, `RoadWorkOrders.cs`, `WorkOrderValidation.cs` y `CaptureEarthworksReader.cs`, más `RoadTerraformingRequest.cs`. Es otro módulo y no está reclamado.
+- [x] CA-H071-3: un plano sin cruces no cambia. — `BuildRoadTests.Preview_OfASectionOnASlope_ShowsItsAreaAndTheWorkOfItsOrder` y los 790 de `Roads` sin tocar
+- [x] CA-H071-4: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00). — SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d`, 24:00 `85298827815ebb70`
 
 ## Archivos
-Producción (a recontar contra `main`, ≤ 5): `src/Simulation/Roads/RoadPlanSurface.cs`, `src/Simulation/Roads/RoadPlanEvaluator.cs`.
+Producción (2, contados contra `main`): `src/Simulation/Roads/RoadTerraformingRequest.cs` (el trabajo de cada parte; reclamado en la sesión) y `src/Simulation/Roads/RoadPlanSurface.cs` (`CellsUnder`). `RoadPlanEvaluator.cs` no cambia.
+Tests: `tests/Simulation.Tests/Roads/BuildRoadTests.cs`.
 
 ## Fuera de alcance
 La pantalla que muestra el coste (017b, ya hecha).
@@ -30,8 +31,8 @@ La pantalla que muestra el coste (017b, ya hecha).
 - Depende de: 061 integrada (mismo `RoadPlanEvaluator.cs`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1). Solo cambia la vista previa; el hash del día 1 es el mismo.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
@@ -51,3 +52,25 @@ Expected: 705600000
 Actual:   720000000
 ```
 La X cobra 480 m² en vez de 464 y la T, 400 en vez de 392. `Preview_OfASectionOnASlope_ShowsItsAreaAndTheWorkOfItsOrder` (CA-H071-3) ya pasa: protege el plano sin cruces.
+
+**Primer intento descartado**: descontar las celdas de la franja (`Strip`) quitaba 12 celdas en la X y 8 en la T (salían 432 y 368 m²). La franja suma las celdas que cruza el eje (`PathFootprint`, para que un camino estrecho no tenga huecos), y un eje sobre la frontera entre celdas las pone en las dos partes: es un efecto de la rejilla, no área repetida. Se cuentan solo las celdas cuyo centro queda bajo el ancho (`RoadPlanSurface.CellsUnder`).
+
+**Verde final** (sobre `4541ee91`): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Roads" -m:1` → 792 pasan. `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Simulation 8933 y Presentation 2039 pasan, 0 fallan. Lentas de `Roads` (`Category=Slow&FullyQualifiedName~Roads`) → 3 pasan. Build sin warnings; `dotnet format --verify-no-changes` OK. `data/` no cambia. SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d`.
+
+## Decisiones propias
+- El área repetida se mide en celdas de 2 m (centro bajo el ancho), no con la intersección exacta de los rectángulos. En cruces en ángulo recto alineados con la rejilla coincide con la geometría; en oblicuo difiere en alguna celda. (`RoadTerraformingRequest.cs`, `UnpricedAreaOf`)
+- La celda la cobra la primera parte construible en el orden del plano (secciones y, dentro, partes): el mismo orden en que `BuildRoadHandler` crea los encargos. Una sección que terraformación rechaza no cobra y deja sus celdas a la siguiente.
+- El área de una parte no baja de 0 (`Math.Max`): valor técnico, para partes más cortas que las celdas que comparten.
+
+## Revisión de código
+Autorrevisión de la sesión, tras el filtro sin modelo. Falta la revisión independiente previa, que reparte la principal.
+- **Filtro**: `tools/comprobar-premisas.ps1 -Rama sesion/r536-071`, sin hallazgos. Batería rápida y lentas de `Roads`, en verde (Verde final).
+- **Arquitectura y determinismo**: solo `Simulation/Roads`, sin Godot. `_priced` es un `HashSet` del que solo se pregunta si contiene una celda; nunca se recorre, así que el orden no afecta. Solo lo usa la vista previa: `BuildRoadHandler` usa `PiecesOf`, no `WorkOf`, y los encargos y el estado no cambian.
+- **Datos**: la tarifa sigue en `data/` (`SurfaceWorkPerM2`). `CellAreaMm2` sale de `GridResolve.CellSizeMm` (técnico).
+- **Menor, aceptado**: `RoadPlanChecks.WorkOf` tiene estado (`_priced`). Hay que llamarlo una vez por sección y en el orden del plano. Su único llamador, `RoadPlanEvaluator.Evaluate`, lo hace así, y el `<summary>` lo dice. Pasar el conjunto por parámetro llevaría `EarthworksCostOf` a 5 parámetros, por encima del umbral.
+- **Menor, aceptado**: `CellsUnder` vuelve a trazar los rectángulos que `Strip` ya trazó para la misma parte, un `ShapeCells` más por parte en cada evaluación. Es poco frente a la consulta de terraformación de esa parte.
+- Veredicto de la autorrevisión: sin defectos abiertos.
+
+## Deuda (comprobar-deuda -Rama)
+- EXACTA TD-493: CA-H071-1 la paga en lo que toca al área. Propuesta: cerrar TD-493 cuando la 071 pase a Hecha y abrir la 071b para las celdas de terraformación compartidas (CA-H071-2).
+- CARPETA (TD-467, 481, 494, 495, 498, 499, 501, 502, 526 y 529): ninguna ve cumplido su disparador con este cambio; no tocan el coste del plano.
