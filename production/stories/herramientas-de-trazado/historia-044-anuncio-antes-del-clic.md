@@ -26,7 +26,12 @@ Producción: 3, recontados contra `0955466f` al empezar (los mismos). Test: `tes
 - src/Presentation/Tools/MagnetAnnouncement.cs (nuevo)
 - data/locale/en/tools.po
 - data/locale/es/tools.po
-- src/Simulation/Roads/AxisBranch.cs (arreglo de la previa r572 M1: pasa a público)
+- src/Simulation/Roads/AxisBranch.cs (arreglo de la previa r572 M1: pasa a público; M2: `StopsOf`)
+- src/Simulation/Roads/RoadPlanJunctions.cs (M2: usa `AxisBranch.StopsOf`)
+- src/Simulation/Publication/PublishedRoadNetwork.cs (M2: publica las paradas de cada tramo)
+- src/Simulation/Roads/RoadNetworkPublisher.cs (M2: las calcula al publicar)
+
+**Recuento tras M2** (contra `main...HEAD`, 2026-12-21): 7 archivos de producción. Pasa del tope de 6 de CLAUDE.md por el arreglo M2 de la previa r572: el usuario lo admitió el 2026-12-21 en esta rama (hasta 7) en lugar de partirlo en otra historia, porque el anuncio y el evaluador tienen que leer la rama con las mismas paradas y la red publicada no las tenía. Tests (no cuentan): `MagnetAnnouncementTests.cs`, `ArchitectureTests.cs`, `CaptureReadersTests.cs` (el constructor de la publicación recibe las paradas).
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción y **Verde final**.
@@ -58,19 +63,34 @@ TheTextOfAJoinToANode_HasTheBranchesBeforeAndAfter(language: "es"): la clave no 
 - Arreglo (`e683ba1b`): `AxisBranch` pasa a público y `JoinSite.AtANode`/`Along` leen cada rama con `AxisBranch.Of` (eje del nodo hacia fuera; en la T, cada mitad desde el pie), con un conjunto de paradas vacío, porque la red publicada no publica el trazo. `e5457888` añade `AxisBranch` a la lista de lo que Presentation puede nombrar (`ArchitectureTests`).
 - Verde final: Magnet* de Presentation 63/63; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2142 y Simulation 9015 pasan, 0 fallan; SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d`.
 
+**Arreglo de la previa r572 M2** (2026-12-21):
+- Fallo inicial (`33c15879`, tramo de la red línea de 10 m → arco de 60° y R = 20 m desde el nodo, y la T con el pie en la recta a 5 m de la curva; rama nueva a ±0,5° del mínimo de 30°, medida desde la recta): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~MagnetAnnouncementTests" -m:1`
+  ```
+  Con error! - Con error: 4, Superado: 32, Total: 36
+  OnANodeOfALineIntoACurve_TheAngleIsToTheLine(fromTheLine: 29,5, expected: CannotJoin): Expected: CannotJoin  Actual: NodeJoin
+  OnANodeOfALineIntoACurve_TheAngleIsToTheLine(fromTheLine: -30,5, expected: NodeJoin): Expected: NodeJoin  Actual: CannotJoin
+  OnTheLineOfASectionNextToItsCurve_TheAngleIsToTheLine(fromTheLine: 29,5, expected: CannotJoin): Expected: CannotJoin  Actual: TJunction
+  OnTheLineOfASectionNextToItsCurve_TheAngleIsToTheLine(fromTheLine: -30,5, expected: TJunction): Expected: TJunction  Actual: CannotJoin
+  ```
+  A ±1° (lo que proponía la previa) el test no fallaba: el eje real muestrea el arco con cuerdas de unos 0,65 m, no de 1,26 m, y el arco ajustado sin paradas se aparta de la recta unos 0,97° en el nodo (sagita −45 mm sobre 10,65 m), no 1,6°. El defecto es el mismo, con un margen menor; los casos a ±0,5° lo cubren por los dos lados.
+- Refactor (`82cb41cc`): `InnerPointsOf` del evaluador sale a `AxisBranch.StopsOf(Stroke)`, pública y pura; el evaluador la usa. Sin cambio de comportamiento (Roads rápidos 835/835).
+- Arreglo (`60bd1aa6`): `RoadNetworkPublisher` publica `AxisBranch.StopsOf` del trazo de cada tramo y `PublishedRoadNetwork.Stops(id)` las da; `JoinSite.AtANode` y la T sobre la red las pasan a `AxisBranch.Of`. La publicación es derivada del trazo: no entra en el hash ni en el guardado.
+- Verde final: `MagnetAnnouncementTests` 36/36; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2150 y Simulation 9015 pasan, 0 fallan; lentas de Roads 3/3 y de Preview/Publication 1/1; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos; `comprobar-deuda.ps1`: solo TD-368 EXACTA (por `ArchitectureTests.cs` del arreglo M1), cuyo disparador (una clase de `Game` que lea una publicación) no se cumple; SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d` (sin cambios).
+
 ## Decisiones propias
 - `[PREGUNTA: aplicada la recomendada: X solo con ancla]` CA-H044-3 manda (sin ancla no hay anuncio): «cruce en X» sale cuando hay ancla y el tramo nuevo, recto desde el último punto del trazo en curso, cruza un tramo de la red o del plano lejos de sus extremos; el cruce sin ancla lo marca el fantasma (046). Si la captura de la 045 (CA-H045-4, «cruzándolo») pide el X sin ancla, es un cambio de esta función.
 - `[PREGUNTA: aplicada la recomendada: X por delante de la clase del ancla]` Si el tramo nuevo cruza algo, el anuncio es X aunque el ancla sea un nodo o un tramo; «no se puede unir» va por delante de todo salvo «acércate».
 - `[PREGUNTA: aplicada la recomendada: el icono es la clase]` `MagnetJoin` hace de icono; la 045 le da a cada valor su icono.
 - `[PREGUNTA: aplicada la recomendada: tramo nuevo recto]` En los modos curva y libre la rama nueva se toma recta hasta el último punto; el evaluador decide la clase con la forma real (llega con la consulta).
-- La rama de un camino de la red en un nodo o en una T se lee con `AxisBranch.Of`, igual que en el evaluador (arreglo de la previa r572 M1). Sin las paradas del trazo, que no se publican, la rama acaba donde los vértices dejan el arco.
+- La rama de un camino de la red en un nodo o en una T se lee con `AxisBranch.Of` y las paradas de su trazo (`AxisBranch.StopsOf`, publicadas con la red), igual que en el evaluador (arreglos de la previa r572 M1 y M2).
+- La T sobre un tramo del propio plano (`PlanSpan`) sigue con paradas vacías: el evaluador lee el trazo ya ajustado por `RoadPlanAssembler` (quiebros redondeados), que el anuncio no tiene. Queda para la 046, que da al anuncio la forma real del tramo (pendiente P2 de la previa r572).
 - El texto de «no se puede unir» no lleva números; el motivo es la clave `tools.reason.<código>` del evaluador (la misma convención que `PlanMarkModel`), y `BranchesBefore`/`BranchesAfter` llevan el 5→6 de CU-04 para la 045. Un anillo de 2 nodos se detecta como «cerrar volvería por el primer tramo» (`points[^1] == points[1]`), sin el número 3 en el código.
 
 ## Revisión de código
 Autorrevisión (filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos; batería rápida en verde). Pendiente la revisión independiente previa a integrar.
 - Arquitectura: `Presentation` puro, sin Godot; solo lee la red publicada y el plano; sin valores de diseño (límites de `JunctionLimits`, ancho del llamador). Textos en `data/locale`.
 - Reutiliza: `JunctionLimits.CheckBranchCount`/`CheckAngles` (mismas causas que el evaluador), `RoadPlanReasons.MinRing`, `AxisQueries.ClosestPointOnAxis`, `ArcSampling`, `Predicates.Orientation`.
-- ~~Menor: rama de un camino curvo por la primera cuerda~~. La previa r572 lo subió a medio (M1). Está arreglado en `ed87c31a`→`e683ba1b`→`e5457888` y pendiente del repaso del revisor.
+- ~~Menor: rama de un camino curvo por la primera cuerda~~. La previa r572 lo subió a medio (M1). Está arreglado en `ed87c31a`→`e683ba1b`→`e5457888`. El repaso abrió M2 (paradas del trazo), arreglado en `33c15879`→`82cb41cc`→`60bd1aa6` y pendiente del repaso del revisor.
 - Coste: por fotograma recorre los trazos del plano y los tramos cercanos al tramo nuevo; `SpanCrosses.AxisOf` reserva un arreglo por trazo. Aceptable para la 045; si la medida de la 046 (CA-H046-4) lo pide, cachear los ejes por versión del plano.
 - Veredicto de la autorrevisión: APROBADA CON SUGERENCIAS (el menor de arriba).
 
