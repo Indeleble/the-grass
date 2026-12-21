@@ -267,6 +267,14 @@ Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previ
 | D3 | Las marcas del fantasma dibujan los clics crudos, no el eje redondeado: se separan del camino en cada arco | menor | Se deja por ahora (decisión del usuario, 2026-12-21): las marcas muestran lo que se clicó; se revisa al cerrar el diseño de curvas (nodos al inicio y fin de cada curva) | Aplazado (revisar con las curvas) |
 | F-1 | `tools/comprobar-epicas.ps1` da por aplazada cualquier ficha cuyo número aparece en `pasarelas.md` y no avisa de que falta la fila de `guardado-y-carga` 018 en su tabla (previa r537, 2026-12-21) | menor | arreglo del script (principal; `tools/`) | Abierto |
 
+## Previas de la 063, 072, 073 y del imán (2026-12-21)
+Informes: `previa-r556-063.md`, `previa-r543-072.md`, `previa-r553-073.md`, `previa-r545-042.md`, `previa-r549-050.md` (todos APROBADA, 0 abiertos; arreglos hechos en rama).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| P63-1 | `PreviewWorker.Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:20`, vía `HostedGame.RoadWorld`) y en `PlanMarkModel(worker = null)` (`PlanMarkModel.cs:83`): alguien podría volver a dejar un hilo sin dueño sin que un Grep del nombre lo vea | menor | historia S futura que haga obligatorio el trabajador en los dos sitios y que los tests pasen el suyo (2-3 archivos, entre ellos `HostedGame.cs`); sin ficha todavía | Abierto (menor, sin disparador: se escribe al tocar `HostedGame.cs` o `PlanMarkModel.cs`) |
+| P72-1 | La rampa de unión en curva cerrada se mide en los bordes por la distancia del eje (límite conocido de la 073) | menor | TD-530 | Anotado como deuda |
+| P50-1 | Un clic intermedio enganchado a un nodo pierde su ancla al redondearse; el quiebro en modo curva debe redondearse (I6) | medio | CA-H043-5b (043) y CA-H051-7 (051) | Escrito en las fichas |
+
 ## Previa de caminos 057 (r481, 2026-12-20)
 Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integrar).
 | # | Hallazgo | Gravedad | Cierre | Estado |
