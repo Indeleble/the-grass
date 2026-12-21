@@ -134,27 +134,27 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     private static long RampLength(long from, long to, RampedPiece piece, int rampMm) =>
         Math.Clamp(to - from - (piece.From?.CutMm ?? 0) - (piece.To?.CutMm ?? 0), 0, rampMm);
 
-    // The levels are laid cell by cell, so the ramp is read at that step and at its two ends.
     private static bool IsSteeper(Ramp ramp, Func<Mm2, long, int> level, int maxRisePpm)
     {
         var lengths = TerrainFollowingProfile.LengthsOf(ramp.PieceAxis.Span);
-        var previous = (At: ramp.FromMm, Height: level(PointAt(ramp, lengths, ramp.FromMm), ramp.FromMm));
-        for (var at = Math.Min(ramp.FromMm + GridResolve.CellSizeMm, ramp.ToMm); ; at = Math.Min(at + GridResolve.CellSizeMm, ramp.ToMm))
+        var samples = SamplesOf(ramp)
+            .Select(at => (At: at, Height: level(PointAt(ramp, lengths, at), at)))
+            .ToList();
+
+        return samples.Zip(samples.Skip(1)).Any(pair =>
+            (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits) * PartsPerMillion
+            > (Int128)maxRisePpm * (pair.Second.At - pair.First.At) * GroundSurface.TenthMmPerMm);
+    }
+
+    // The levels are laid cell by cell, so the ramp is read at that step and at its two ends.
+    private static IEnumerable<long> SamplesOf(Ramp ramp)
+    {
+        for (var at = ramp.FromMm; at < ramp.ToMm; at += GridResolve.CellSizeMm)
         {
-            var height = level(PointAt(ramp, lengths, at), at);
-            var rise = Math.Abs((long)height - previous.Height) - RoundingUnits;
-            if ((Int128)rise * PartsPerMillion > (Int128)maxRisePpm * (at - previous.At) * GroundSurface.TenthMmPerMm)
-            {
-                return true;
-            }
-
-            if (at == ramp.ToMm)
-            {
-                return false;
-            }
-
-            previous = (at, height);
+            yield return at;
         }
+
+        yield return ramp.ToMm;
     }
 
     // The point of the axis of the piece of a ramp at a distance along its section.
