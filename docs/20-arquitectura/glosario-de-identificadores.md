@@ -226,6 +226,7 @@ En la columna «Dónde se cita»: C = `logistica/caminos`; T = `interfaz/herrami
 | `bordes_se_cortan` | `edges_intersect` | T |
 | `separacion_bordes` | `edge_spacing` | T |
 | `talud` | `slope_too_steep` | T |
+| `rampa_empinada` | `ramp_too_steep` (la rampa de unión supera la pendiente máxima del tipo; parámetros: desde y hasta a lo largo del tramo, en mm; clave `tools.reason.ramp_too_steep`; historia 072) | T |
 | `talud_no_cabe` | `batter_does_not_fit` [PREGUNTA: aplicada la recomendada `batter` para «talud»; alternativa: `side_slope`] | T |
 | `altura_muro` | `wall_height` | T |
 | `sin_desnivel` | `no_height_difference` | T |
