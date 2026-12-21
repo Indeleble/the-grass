@@ -1,12 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Godot;
+using TheGrass.Game.Input;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
+using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Tools;
 
@@ -20,6 +23,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Marks">What the drawing shows of <paramref name="Plan"/>, with the rules of the roads its pieces are cut with.</param>
 /// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
 /// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley (story 063).</param>
+/// <param name="Magnet">What the magnet of Trazar reads (story 045).</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -29,16 +33,30 @@ public sealed record RoadToolSetup(
     TerrainHeightSampler Ground,
     PlanMarkModel Marks,
     float SampleStepM,
-    IPreviewWorker Worker);
+    IPreviewWorker Worker,
+    RoadMagnetSetup Magnet);
+
+/// <summary>What the magnet of the roads tool reads of the valley (story 045).</summary>
+/// <param name="Parameters">Those of the drawing tools data (story 042), with the node spacing of the roads.</param>
+/// <param name="Network">The network of the last publication the valley took; null before the first.</param>
+/// <param name="Rules">The limits of a junction and the width of the road drawn, for the announcement (story 044).</param>
+/// <param name="Resolver">Resolves the keys of the magnet with the profile of the active sub-tool.</param>
+public sealed record RoadMagnetSetup(
+    RoadMagnetParameters Parameters, Func<PublishedRoadNetwork?> Network, MagnetJoinRules Rules, ActionResolver Resolver);
 
 /// <summary>
 /// The roads tool in the valley (story 018a-1): forwards the click and the Enter key to <see cref="RoadToolInput"/> and
 /// draws the plan it builds. The point under the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
-/// the relief. No rules here.
+/// the relief, and the magnet sticks it to what is near (story 045): <see cref="RoadMagnetCursor"/> decides, the
+/// <see cref="MagnetMarker"/> draws. No rules here.
 /// </summary>
 public partial class RoadToolNode : Node3D
 {
     private PlanDrawing _drawing = null!;
+    private MagnetMarker _marker = null!;
+    private GodotInputAdapter _keys = null!;
+    private RoadMagnetCursor? _magnet;
+    private bool _pointerOutside;
     private Camera3D _camera = null!;
     private TerrainPicker _picker = null!;
     private double _reachM;
@@ -54,6 +72,9 @@ public partial class RoadToolNode : Node3D
     {
         _drawing = new PlanDrawing();
         AddChild(_drawing);
+        _marker = new MagnetMarker();
+        AddChild(_marker);
+        _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
@@ -64,8 +85,16 @@ public partial class RoadToolNode : Node3D
         _catalogue.LanguageChanged += () => _languageChanged = true;
         _marks = world.Marks;
         _drawing.Attach(world.Ground, world.SampleStepM, _catalogue, world.Worker);
-        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder);
+        _marker.Attach(world.Ground, _catalogue);
+        var magnet = world.Magnet;
+        _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
+            magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
+            new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground))));
+        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt);
+        Subscribe();
     }
+
+    public override void _ExitTree() => Unsubscribe();
 
     /// <summary>
     /// What the preview answered for the plan; null while it calculates. An answer for another version of the plan
@@ -82,16 +111,80 @@ public partial class RoadToolNode : Node3D
             return;
         }
 
+        var language = _languageChanged;
+        _languageChanged = false;
+        ShowMagnet(language);
         var marks = _marks.Marks;
-        if (ReferenceEquals(marks, _drawnMarks) && !_languageChanged)
+        if (ReferenceEquals(marks, _drawnMarks) && !language)
         {
             return;
         }
 
-        (_drawnMarks, _languageChanged) = (marks, false);
+        _drawnMarks = marks;
         _drawing.Redraw(marks, _marks.Pieces);
         ReportCutFailure(_marks.PiecesFailure);
     }
+
+    // The cursor over the interface or out of the window is over no ground (rule 11).
+    private void ShowMagnet(bool languageChanged)
+    {
+        var viewport = GetViewport();
+        var mouse = viewport.GetMousePosition();
+        ScreenPoint? cursor = _pointerOutside || viewport.GuiGetHoveredControl() is not null
+            ? null
+            : new ScreenPoint(mouse.X, mouse.Y);
+        var transform = _camera.GlobalTransform;
+        var pose = new MagnetCameraPose(
+            ToNumerics(transform.Origin), ToNumerics(-transform.Basis.Z), viewport.GetVisibleRect().Size.Y, _camera.Fov);
+        if (_magnet!.Frame(cursor, pose))
+        {
+            _marker.Show(_magnet.Shown);
+        }
+        else if (languageChanged)
+        {
+            _marker.Retext();
+        }
+    }
+
+    private void Subscribe()
+    {
+        _keys.KeyPressed += OnKeyPressed;
+        _keys.KeyReleased += OnKeyReleased;
+        _keys.FocusLost += OnFocusLost;
+        _keys.PointerLeft += OnPointerLeft;
+        _keys.PointerMoved += OnPointerMoved;
+    }
+
+    private void Unsubscribe()
+    {
+        if (_magnet is null)
+        {
+            return;
+        }
+
+        _keys.KeyPressed -= OnKeyPressed;
+        _keys.KeyReleased -= OnKeyReleased;
+        _keys.FocusLost -= OnFocusLost;
+        _keys.PointerLeft -= OnPointerLeft;
+        _keys.PointerMoved -= OnPointerMoved;
+    }
+
+    // A text field with the keyboard keeps its keys (camera and controls, rule 15); releases always pass.
+    private void OnKeyPressed(KeyPress press)
+    {
+        if (!_keys.TextFieldHasFocus)
+        {
+            _magnet!.KeyChanged(press, down: true);
+        }
+    }
+
+    private void OnKeyReleased(string physicalKey) => _magnet!.KeyChanged(new KeyPress(physicalKey, string.Empty), down: false);
+
+    private void OnFocusLost() => _magnet!.ReleaseAll();
+
+    private void OnPointerLeft() => _pointerOutside = true;
+
+    private void OnPointerMoved(ScreenPoint point) => _pointerOutside = false;
 
     // Told when it changes, not every redraw: the marks are still drawn without their pieces.
     private void ReportCutFailure(string? failure)
@@ -139,5 +232,33 @@ public partial class RoadToolNode : Node3D
             new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
             new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
         return _picker.PointUnder(ray, _reachM);
+    }
+
+    private static System.Numerics.Vector3 ToNumerics(Godot.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
+
+    private static Func<float, float, float> HeightOf(TerrainHeightSampler ground) =>
+        (x, z) => ground.HeightAt(new WorldPoint(x, z));
+
+    // How the camera of the frame projects the world, for the magnet (camera and controls, rules 10 and F3).
+    private sealed class CameraMagnetProjection(Camera3D camera) : IMagnetProjection
+    {
+        public System.Numerics.Vector2? ToScreen(System.Numerics.Vector3 world)
+        {
+            var point = new Godot.Vector3(world.X, world.Y, world.Z);
+            if (camera.IsPositionBehind(point))
+            {
+                return null;
+            }
+
+            var screen = camera.UnprojectPosition(point);
+            return new System.Numerics.Vector2(screen.X, screen.Y);
+        }
+
+        public double MetresPerPixelAt(System.Numerics.Vector3 world)
+        {
+            var transform = camera.GlobalTransform;
+            var depth = (new Godot.Vector3(world.X, world.Y, world.Z) - transform.Origin).Dot(-transform.Basis.Z);
+            return CameraProjection.MetresPerPixel(depth, camera.Fov, (int)camera.GetViewport().GetVisibleRect().Size.Y);
+        }
     }
 }
