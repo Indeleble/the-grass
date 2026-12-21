@@ -82,6 +82,25 @@ public class PlanMarkModelWorkerTests(ITestOutputHelper output)
         Assert.Empty(model.Pieces.Pieces);
     }
 
+    // Revisión previa r558, m1: closing the tool while a version is cut does not leave that version uncut; when the
+    // tool is opened again without touching the plan, its cut is asked again and arrives.
+    [Fact]
+    public void AfterClosing_TheCutOfTheSameVersion_IsAskedAgain()
+    {
+        var worker = new ManualWorker();
+        var plan = PlanOfMetres((80, 100), (120, 100));
+        var model = new PlanMarkModel(plan, new CountingPieceRules(), worker);
+        _ = model.Pieces;
+        model.Close();
+        worker.RunAll();
+
+        _ = model.Pieces;
+
+        Assert.True(model.IsCutting);
+        worker.RunNext();
+        Assert.NotEmpty(model.Pieces.Pieces);
+    }
+
     // CA-H062-2: while the new cut comes the last one is drawn; a cut that a newer click superseded is cancelled
     // before it reads anything and is never drawn.
     [Fact]
