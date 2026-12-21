@@ -33,8 +33,13 @@ Revisor: r544-previa-072 (Opus, solo lectura). Diff: 4 commits, `59a2f437..32c55
 ### m2 (menor). `ramp_too_steep` no tiene propuesta de glosario
 `docs/20-arquitectura/glosario-de-identificadores.md:201-210` («Motivos, avisos y notas») lista los códigos del evaluador de planos (`junction_branches`, `terrain_adjustment`, `min_radius`…), y el ADR-0026 pide que los documentos citen los identificadores con su entrada. La ficha justifica el nombre nuevo, pero no deja a la principal la fila que debe añadir (el glosario es suyo). **Arreglo**: en la ficha, una línea «Para la principal» con la fila propuesta (`rampa_union` o «del código» | `ramp_too_steep` | T) y si la especificación de herramientas de trazado necesita citarla (`/propagate-design-change`).
 
-## Resultado
-Ningún serio ni medio. Dos menores que, por la norma del 2026-12-19, se arreglan o se descartan con motivo en la rama antes de integrar.
+## Repaso de los arreglos (`262fa036..bc9ab6f9`, sin producción)
+- **m1, cerrado como decisión propia** `[PREGUNTA: aplicada la recomendada]`, que el usuario decide en `/story-done`. `RoadPlanRampSlopeTests.TooSteep_APlatformTiltedAcross_IsReadOnTheAxisOnly`: el plano `(0, 0, 0, 267 950)` sube hacia +z y el eje va por z = 0, así que en el eje la altura del plano es 0. Con un perfil de 16 800 décimas sobre 8 m (21 %, 4 200 por celda, por debajo de 5 360) sale `Assert.Empty`. En el borde bajo (z = −2 000) el plano queda en −5 359 y la rampa sube 22 159 en 8 m (27,7 %, unas 5 540 por celda): si se midieran los bordes, el test fallaría. El test separa los dos comportamientos y fija el actual con las cifras de mi caso. En «Decisiones propias», la ficha da la cota (`inclinación × media anchura / rampa`, +6,7 puntos), el caso, lo que puede fallar y cómo invertir el test. Coincide con `IsSteeper`/`PointAt` (`RoadPlanRamps.cs`), que solo leen el eje.
+- **m2, cerrado**: la ficha tiene un «Para la principal» con la fila del glosario (`rampa_union` | `ramp_too_steep` | T, parámetros y textos en/es) y explica por qué no hace falta `/propagate-design-change`: la especificación no lista los códigos de motivo.
+- Sin hallazgos nuevos.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Resultado
+Ningún serio ni medio. Los dos menores quedan cerrados en la rama: m1 como decisión documentada y fijada por un test, m2 como propuesta para la principal.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
