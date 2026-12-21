@@ -1,0 +1,33 @@
+// Parameters of the snap and of the guides of the drawing tools
+// (docs/10-sistemas/interfaz/herramientas-de-trazado, «Parámetros», rule 11).
+// Presentation data: out of the content set and of its hash. The safe range of each value is in the schema;
+// that max_snap_distance_m is at least min_node_spacing_m (logistics/roads/limits.jsonc) is checked at start-up
+// by the drawing validator.
+{
+  "$schema": "drawing.schema.json",
+  "schema_version": 1,
+  "drawing": [
+    {
+      "id": "default",
+
+      // The snap: in screen pixels so that it feels the same at any zoom, capped in metres so that it does not
+      // reach far roads from far away.
+      "snap_distance_px": 12,
+      "max_snap_distance_m": 5,
+
+      // Provisional (F3 of camara-y-controles): beyond this many metres per pixel the snap does not join.
+      "max_layout_m_per_px": 1,
+
+      // The guides: steps of the angle and of the distance of a parallel.
+      "angle_step_deg": 15,
+      "guide_distance_step_m": 1,
+
+      // Automatic snap of the angle to the perpendicular from a section; 0 turns it off.
+      "auto_angle_snap_deg": 4,
+      "auto_perpendicular_enabled": true,
+
+      // Provisional: how long a guide is drawn from its reference point.
+      "guide_visible_length_m": 40,
+    },
+  ],
+}

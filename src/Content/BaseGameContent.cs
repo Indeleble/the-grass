@@ -69,6 +69,14 @@ public static class BaseGameContent
         return camera.Get(camera.IdOf(CameraBinding.EntryId));
     }
 
+    /// <returns>The parameters of the snap and of the guides, which the drawing tools read.</returns>
+    public static DrawingToolParameters DrawingTool(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var drawing = Presentation<DrawingToolParameters>(loaded, DrawingToolBinding.Name);
+        return drawing.Get(drawing.IdOf(DrawingToolBinding.EntryId));
+    }
+
     /// <returns>The default controls, which the presentation converts and validates.</returns>
     public static ControlsData Controls(LoadedContent loaded)
     {
@@ -113,7 +121,8 @@ public static class BaseGameContent
         return records.Get(records.IdOf(table));
     }
 
-    private static IReadOnlyList<TableBinding> Tables() =>
+    /// <returns>The tables of the base game, so that whoever loads it with a check of its own lists none by hand.</returns>
+    public static IReadOnlyList<TableBinding> Tables() =>
     [
         SubstrateBinding.Table,
         SpeciesBinding.Table,
@@ -128,9 +137,11 @@ public static class BaseGameContent
         CameraBinding.Table,
         ControlsBinding.Table,
         KeyboardLayoutBinding.Table,
+        DrawingToolBinding.Table,
     ];
 
-    private static IReadOnlyList<ParameterBinding> Parameters() =>
+    /// <returns>The parameter files of the base game, as in <see cref="Tables"/>.</returns>
+    public static IReadOnlyList<ParameterBinding> Parameters() =>
     [
         WorldTimeBinding.Parameters,
         LifecycleBinding.Parameters(),
@@ -148,7 +159,8 @@ public static class BaseGameContent
     ];
 
     // Those the parameter files bring along are not listed: the loader takes them from their bindings.
-    private static IReadOnlyList<ICrossValidator> Validators() =>
+    /// <returns>The cross validators of the base game, as in <see cref="Tables"/>.</returns>
+    public static IReadOnlyList<ICrossValidator> Validators() =>
     [
         new ResourceCrossValidator(),
         new RoadTypeValidator(),
@@ -157,5 +169,6 @@ public static class BaseGameContent
         SubstrateHydraulicsBinding.Validator,
         TerrainViewBinding.Validator,
         ControlsBinding.Validator,
+        DrawingToolBinding.Validator,
     ];
 }
