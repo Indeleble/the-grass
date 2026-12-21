@@ -233,6 +233,38 @@ public sealed class RoadPlanJunctionsTests
         });
     }
 
+    // CA-H070-1 (previa r532, M1): a line that crosses an arc halfway along one of its chords puts the node where
+    // the two chords cut, up to the sampling tolerance off the arc; the branches still run the whole of each part of
+    // the arc, so the crossing is buildable.
+    [Fact]
+    public void LineCrossingAnArcBetweenItsVertices_GivesBranchesAlongTheWholeArc()
+    {
+        var (start, end) = (new Mm2(95_000, 100_000), new Mm2(105_000, 100_000));
+        var arc = new RoadPlanSection(
+            new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(2_000)]), Path);
+        var plan = Plan(arc, Section(Path, new(100_380, 90_000), new(100_380, 110_000)));
+        var graph = new RoadPlanGraph(plan, new TestNetwork(), Rules);
+
+        var parts = graph.Edges.Where(edge => edge.Section == 0).ToArray();
+        Assert.Equal(2, parts.Length);
+        Assert.All(parts, part =>
+        {
+            var fromTheCrossing = part.Axis.ToArray();
+            if (fromTheCrossing[0] == start || fromTheCrossing[0] == end)
+            {
+                Array.Reverse(fromTheCrossing);
+            }
+
+            var branch = AxisBranch.Of(0, fromTheCrossing, Path, new HashSet<Mm2>());
+            Assert.Equal(fromTheCrossing[^1], branch.End);
+        });
+        Assert.All(Evaluate(new TestNetwork(), plan).Parts, part =>
+        {
+            Assert.Equal(PlanPartClass.Buildable, part.Class);
+            Assert.False(HasReason(part, RoadPlanReasons.Overlap));
+        });
+    }
+
     // CA-H070-1: the strip of the branch starts where the platform cuts it: none of its corners lies under it.
     [Fact]
     public void ArcBranchAtATee_HasAStripThatStartsWhereThePlatformEnds()
