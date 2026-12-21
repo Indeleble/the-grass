@@ -140,6 +140,24 @@ public sealed class PlanGhostTests
         Assert.Equal(1, _model.GhostCuts);
     }
 
+    // CA-H046-3: with the cursor still, a frame asks the model again and reserves no memory (review r584, m3).
+    [Fact]
+    public void TheSameResolvedPoint_AllocatesNothing()
+    {
+        _plan.PlacePoint(20, 30);
+        var network = Publish();
+        var still = OnTheSection(new Mm2(20_000, 10_000));
+        FollowAndRead(still, network);
+        FollowAndRead(still, network);
+        Assert.NotNull(_model.Ghost);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        FollowAndRead(still, network);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(0, allocated);
+    }
+
     // CA-H046-3
     [Fact]
     public void AnotherPoint_AnotherNetworkOrAnotherPlan_IsCutAgain()
@@ -249,6 +267,13 @@ public sealed class PlanGhostTests
     {
         times.Sort();
         return $"p50 {times[times.Count / 2]:F3} ms, p95 {times[(int)(times.Count * Percentile)]:F3} ms";
+    }
+
+    private void FollowAndRead(MagnetResult resolved, PublishedRoadNetwork network)
+    {
+        _model.Follow(resolved, network);
+        _ = _model.Ghost;
+        _ = _model.Pieces;
     }
 
     private PlanGhost TheGhost() => Assert.IsType<PlanGhost>(_model.Ghost);
