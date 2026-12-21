@@ -1,13 +1,13 @@
 # Historia 061: Detalles del plano que dejó la 057
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r527-061
 > **Capa**: Simulación
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-20 (r507: CA-H061-3 pasa a no regresión por premisa falsa; entradas concretas. Tras la previa r508: CA-H061-1 con una unión real en E; TD-468 se cierra con la 065; tras la r509 la 065 se parte y TD-468 se cierra con la 065a)
+> **Última actualización**: 2026-12-21 (r527: implementada; antes, 2026-12-20, r507: CA-H061-3 pasa a no regresión por premisa falsa; entradas concretas. Tras la previa r508: CA-H061-1 con una unión real en E; TD-468 se cierra con la 065; tras la r509 la 065 se parte y TD-468 se cierra con la 065a)
 
 ## Contexto
 **Origen**: previa de la 057 (`production/informes/revisiones/previa-r459-caminos-057.md`, «Fuera de la rama», líneas 51-54), deuda TD-478 (`production/informes/deuda-tecnica.md:484`) y TD-468 (`:474`).
@@ -20,7 +20,7 @@
 
 ## Criterios de aceptación
 Unidades en metros; `min_node_spacing_m` = 2 (`data/logistics/roads/limits.jsonc:7`).
-- [ ] CA-H061-1: la plataforma de una unión en un punto que el tramo ya recorrió se pone al final de la pieza, no en su primera pasada. Trazo del plano C(80;100)→A(120;100)→B(120;120)→E(100;100), en rasante fija con desnivel; eje de 88,28 m (40 + 20 + 28,28). E está sobre C→A, a 20 m de C.
+- [x] CA-H061-1 (`RoadPlanRampsTests.Over_APieceEndingWhereItsSectionPassedBefore_LaysThePlatformAtItsEnd` y `BuildRoadTests.Preview_OfAGradeEndingOnARoadWhereItPassedBefore_LaysItsEndOnThePlatform`): la plataforma de una unión en un punto que el tramo ya recorrió se pone al final de la pieza, no en su primera pasada. Trazo del plano C(80;100)→A(120;100)→B(120;120)→E(100;100), en rasante fija con desnivel; eje de 88,28 m (40 + 20 + 28,28). E está sobre C→A, a 20 m de C.
   - **Corregido tras la previa r508 (M1)**: la versión anterior no tenía plataforma en E. E era un extremo nuevo (`ResolveEnd` devuelve `NewNode`, `RoadPlanTopology.cs:181`), la 066 no pone nodo donde el trazo se toca en un vértice suyo, y `RoadPlanRamps` solo da rampa hacia una `JunctionCut` (`RoadPlanRamps.cs:28-44`). La aserción pasaba hoy y no probaba nada. Ahora la unión la da un camino existente.
   - Red: un camino existente X (100;80)→(100;120), que C→A cruza en E. El trazo acaba exactamente sobre el eje de X, así que E se une a X sin imán (`ResolveEnd`, `:172-178`). La unión en E tiene plataforma.
   - Test (a), obligatorio, sobre `RoadPlanRamps.Over` (`:50-77`): el eje del tramo y una `RampedPiece` con su eje entero y `To` = `PlatformEnd` en E, con un `CutMm` y un `PlatformPlane` que no coincida con el perfil cerca del final.
@@ -28,21 +28,21 @@ Unidades en metros; `min_node_spacing_m` = 2 (`data/logistics/roads/limits.jsonc
     - Hoy falla: `ClosestOn` da `To` = 20 m (la primera pasada por E, `:55`), así que a 88 m `along > to` y sale el perfil (`:63`).
     - Guarda en el test: el plano y el perfil difieren al menos un paso de la rejilla en esos puntos. Si no, el test no prueba nada: se cambian el plano o el desnivel.
   - Test (b), de punta a punta, con la red X: el evaluador da una `JunctionCut` para la pieza del plano en E, y el nivel de la pieza en sus últimos `CutMm` es el del plano. Primero el test comprueba que hay esa `JunctionCut`. Si no la hay (por ejemplo, porque el filtro `IsTheEnd`, `:147`, quita el cruce de la primera pasada y el evaluador rechaza el plano), se anota en la ficha y basta el test (a).
-- [ ] CA-H061-2: red con un camino S (0;0)→(100;0). Plano que empieza con imán en P (40;0) sobre S, sigue S hasta Q (41,5;0) y sale por (41,5;20). P solo lo alcanza la pieza que reutiliza S, así que la construcción no pone nodo en P (`BuiltStops`).
+- [x] CA-H061-2 (`BuildRoadTests.Preview_OfAPlanReusingARoadFromItsMagnet_KeepsTheSpacingOnlyFromTheNodesItBuilds` y `Build_OfAPlanReusingARoadFromItsMagnet_SplitsItOnlyAtTheNodeWhereItLeaves`; P→Q en un tramo propio, ver Evidencias): red con un camino S (0;0)→(100;0). Plano que empieza con imán en P (40;0) sobre S, sigue S hasta Q (41,5;0) y sale por (41,5;20). P solo lo alcanza la pieza que reutiliza S, así que la construcción no pone nodo en P (`BuiltStops`).
   - Aserción: el evaluador no da `node_spacing` para Q. Hoy lo da con 1500 mm (P está en `_newStops` a 1,5 m < 2 m).
   - Además, la construcción del mismo plano (`BuildRoadHandler`) pone un solo nodo nuevo, en Q.
-- [ ] CA-H061-3 (no regresión, ver Contexto 3): para una rama en arco (flecha de 2 m sobre una cuerda de 10 m) que llega a una T, la dirección con la que `CompoundJunction.Merge` comprueba el ángulo es la misma con la que se dibuja la plataforma: el mismo `JunctionBranch.End`. Hoy pasa. Se escribe para que un cambio futuro no los separe.
-- [ ] CA-H061-5 (TD-468, no regresión): dos tramos del mismo plano, (0;10)→(20;10) y (10;0)→(10;20), se cruzan sin unión. El plano pone un nodo en (10;10) y es confirmable, y la construcción hace lo mismo. Dos tramos solapados en línea, (0;10)→(20;10) y (5;10)→(30;10), dan `overlap`.
+- [x] CA-H061-3 (`RoadPlanJunctionsTests.ArcBranchAtATee_IsCheckedAndDrawnAlongItsFirstChord`; no regresión, ver Contexto 3): para una rama en arco (flecha de 2 m sobre una cuerda de 10 m) que llega a una T, la dirección con la que `CompoundJunction.Merge` comprueba el ángulo es la misma con la que se dibuja la plataforma: el mismo `JunctionBranch.End`. Hoy pasa. Se escribe para que un cambio futuro no los separe.
+- [x] CA-H061-5 (`BuildRoadTests.Build_OfTwoSectionsOfAPlanThatCross_SharesANodeWhereTheyCross` y `Preview_OfTwoSectionsOfAPlanInLine_GivesAnOverlap`; TD-468, no regresión): dos tramos del mismo plano, (0;10)→(20;10) y (10;0)→(10;20), se cruzan sin unión. El plano pone un nodo en (10;10) y es confirmable, y la construcción hace lo mismo. Dos tramos solapados en línea, (0;10)→(20;10) y (5;10)→(30;10), dan `overlap`.
   - Si pasa, `RoadPlanTopology.cs` no se toca. TD-468 se cierra solo con la 065a integrada y este criterio en verde: la 066 deja para la 065a los solapes de un trazo consigo mismo (previa r508, m4).
   - Si falla, se arregla en `RoadPlanTopology.cs` y el informe dice cuál de los dos casos fue.
-- [ ] CA-H061-4 (no regresión: el evaluador no entra en el hash): el punto del día 1 12:00 no cambia en la partida base (`b8dd4e089ab7259d` el 2026-12-20). El test de propiedad de la 057 (`BuildRoadTests`, `Random(457)`) sigue en verde.
+- [x] CA-H061-4 (SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d`; `Build_AcrossStrokesInLineOrTurningBack_KeepsTheStrokeAsThePlanReadIt` en verde; no regresión: el evaluador no entra en el hash): el punto del día 1 12:00 no cambia en la partida base (`b8dd4e089ab7259d` el 2026-12-20). El test de propiedad de la 057 (`BuildRoadTests`, `Random(457)`) sigue en verde.
 
 ## Archivos
-Producción: 2 seguros y hasta 4, recontados contra `main` (r507).
-- src/Simulation/Roads/RoadPlanRamps.cs (`Over`, `:50-56`: recibe los largos de cada pieza en vez de buscarlos con `ClosestOn`; la previa avisa de que no basta con cambiar la función)
-- src/Simulation/Roads/RoadPlanEvaluator.cs (`NodeSpacing`, `:291-305`: compara con las paradas que se construyen. Con la deuda TD-493, EXACTA de esfuerzo M: leer su disparador y decir en el informe si se cumple; no se paga aquí)
-- src/Simulation/Roads/RoadPlanJunctions.cs (solo si `RampsOf` tiene que dar los largos de cada pieza a `Over`; `RampedPiece` hoy solo lleva el eje)
-- src/Simulation/Roads/RoadPlanTopology.cs (solo si CA-H061-5 falla)
+Producción: 3 de 4 previstos (r527). `RoadPlanTopology.cs` no se toca: CA-H061-5 pasa.
+- src/Simulation/Roads/RoadPlanRamps.cs (`Over` y `SpanOf`: cada pieza es un trozo del eje de su tramo, y su sitio en él da sus largos)
+- src/Simulation/Roads/RoadPlanEvaluator.cs (`NodeSpacing` e `IsBuiltNew`: solo las paradas que se construyen)
+- src/Simulation/Roads/RoadPlanJunctions.cs (`BuiltStops` pasa a pública, para que evaluador y uniones usen la misma regla)
+Tests: `tests/Simulation.Tests/Roads/RoadPlanRampsTests.cs` (nuevo), `BuildRoadTests.cs`, `RoadPlanJunctionsTests.cs`.
 
 ## Fuera de alcance
 El largo en rasante fija y la partición por índice (057); el encargo al partir (060, descartada); el área contada dos veces (TD-493); la salida de una rama en arco por la tangente (ver Contexto 3).
@@ -64,12 +64,40 @@ El largo en rasante fija y la partición por índice (057); el encargo al partir
 - Pasan desde el primer momento: `Build_OfAPlanReusingARoadFromItsMagnet_SplitsItOnlyAtTheNodeWhereItLeaves` (CA-H061-2, construcción), `ArcBranchAtATee_IsCheckedAndDrawnAlongItsFirstChord` (CA-H061-3), `Build_OfTwoSectionsOfAPlanThatCross_SharesANodeWhereTheyCross` y `Preview_OfTwoSectionsOfAPlanInLine_GivesAnOverlap` (CA-H061-5).
 - Resumen: `Con error: 3, Superado: 66, Total: 69`.
 
+**Verde final** (commit `feat(herramientas-de-trazado-061)` `34bae59d`):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Roads" -m:1`: `Con error: 0, Superado: 721`.
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation `Superado: 2039`, Simulation `Superado: 8924`, 0 con error.
+- `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Roads" -m:1`: `Superado: 3`, 0 con error. `data/` no cambia.
+- Build sin warnings; `dotnet format --verify-no-changes` sobre lo tocado: limpio. `tools/comprobar-premisas.ps1 -Rama`: sin hallazgos.
+- SimCli Release `--seed 1 --days 1`: `hash day=1 time=12:00 step=360 total=b8dd4e089ab7259d` (sin cambios; el plano no entra en el hash, no hace falta soak).
+- Sin refactor aparte: el cambio es mínimo y no deja duplicación.
+
+**Decisiones propias**
+- `Over` no recibe los largos de fuera: los saca de dónde está la pieza dentro del eje del tramo (`ReadOnlySpan.Overlaps`, `RoadPlanRamps.cs` `SpanOf`), porque `RampedPiece.Axis` ya es un trozo de ese eje (`RoadPlanGraph.Piece`). Así no cambian `PlanEdge` ni `RoadPlanTopology.cs`. Una pieza que no sea un trozo del eje lanza `ArgumentException` (contrato interno, documentado en `RampedPiece`).
+- Los largos se miden con `AxisWalk.LengthOf`, la misma suma en doble y redondeo que `ClosestOn`, así que donde el eje no vuelve sobre sí mismo `From` y `To` no cambian (los 721 tests de `Roads` siguen en verde).
+- Las paradas que se construyen son las de `PlanJunctionSet.BuiltStops` sobre `_graph.Edges` (la misma regla que las uniones). Una parada que solo alcanza una pieza de anillo no se mira: ese plano ya es `min_ring`.
+
+**Deuda (comprobar-deuda)**
+- TD-493 (EXACTA, M, `RoadPlanEvaluator.cs`): **el disparador se cumple.** «La primera pantalla que muestre el coste del camino» existe desde la 017b (`9100b2af`, 2026-12-19): `ToolPanel.cs:70` muestra `road_work`. No se paga aquí (M); va al informe para que la principal la pase a `Lista`.
+- TD-494 (EXACTA, S, `RoadPlanRamps.cs`, «Espera», disparador «la primera vez que se vea en la partida»): no se ha visto; sigue en espera.
+- TD-478: premisa original falsa (r507), pero sale otra consecuencia (ver Premisas, CA-H061-3): no se cierra como «no se da»; propuesta en el informe.
+- TD-467 (EXACTA de `RoadPlanTopology.cs`, que no se toca) y las CARPETA (TD-481, 495, 498, 499, 501, 502, 526, 529): ninguna toca lo cambiado ni ha cumplido su disparador con esta historia.
+
+## Revisión de código
+Autorrevisión de la sesión r527 (2026-12-21), tras el filtro sin modelo (`comprobar-premisas.ps1`: sin hallazgos; batería rápida en verde). Falta la revisión independiente previa a la integración.
+- Arquitectura y determinismo: todo en `src/Simulation`, sin Godot; aritmética entera o la misma suma en doble y redondeo que ya usaba `ClosestOn`; sin colecciones sin orden que afecten al resultado. Sin valores de diseño nuevos.
+- `RoadPlanRamps.SpanOf`: correcto para piezas que son trozos del eje (siempre, por `RoadPlanGraph.Piece`). Las piezas son trozos contiguos y disjuntos salvo en sus extremos, así que el primer `span` que contiene `along` sigue siendo el suyo.
+- `RoadPlanChecks.IsBuiltNew`: `Any` lineal sobre las paradas del plano; el plano tiene pocas, no es un bucle caliente.
+- **Menor, previo y fuera de alcance:** `RoadPlanSurface.Strip` (`RoadPlanSurface.cs:56`) sigue midiendo el `along` de cada celda por la primera pasada. Las celdas de la primera pasada por E reciben 20 m y no la rampa hacia E; quedan bajo la plataforma, y la previa r459 ya lo dio por no defecto. Se anota; no se cambia.
+- **Hallazgo nuevo (fuera de alcance, para la principal):** una rama en arco en una T se rechaza por `overlap` (ver Premisas, CA-H061-3).
+- Veredicto de la autorrevisión: sin defectos abiertos en lo cambiado.
+
 ## Dependencias
 - Depende de: 057 (Implementada, en `main`) y **066 integrada**: la 066 cambia `PlanCrossings` y el filtro de `RoadPlanTopology.cs:146`, que es lo que comprueba CA-H061-5.
 - **En serie con la 065a**, porque las dos tocan `RoadPlanEvaluator.cs`. `[PREGUNTA: aplicada la recomendada: la 065 primero, porque es el defecto que ve el usuario (caminosmal4); la 061 después, sobre main con la 065 integrada]`. Tras partir la 065 (previa r509, M3), «la 065» es la 065a: la 061 sale de `main` con la 065a integrada y puede ir en paralelo con la 065b, que no comparte archivos con ella. Orden completo: 066 → 067 → 065a → {065b, 061}; 065b → 063.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Basta el punto del día 1 12:00: el plano no entra en el hash.)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Basta el punto del día 1 12:00: el plano no entra en el hash.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
