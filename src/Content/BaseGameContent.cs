@@ -70,7 +70,12 @@ public static class BaseGameContent
     }
 
     /// <returns>The parameters of the snap and of the guides, which the drawing tools read.</returns>
-    public static DrawingToolParameters DrawingTool(LoadedContent loaded) => throw new NotImplementedException();
+    public static DrawingToolParameters DrawingTool(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var drawing = Presentation<DrawingToolParameters>(loaded, DrawingToolBinding.Name);
+        return drawing.Get(drawing.IdOf(DrawingToolBinding.EntryId));
+    }
 
     /// <returns>The default controls, which the presentation converts and validates.</returns>
     public static ControlsData Controls(LoadedContent loaded)
@@ -131,6 +136,7 @@ public static class BaseGameContent
         CameraBinding.Table,
         ControlsBinding.Table,
         KeyboardLayoutBinding.Table,
+        DrawingToolBinding.Table,
     ];
 
     private static IReadOnlyList<ParameterBinding> Parameters() =>
@@ -160,5 +166,6 @@ public static class BaseGameContent
         SubstrateHydraulicsBinding.Validator,
         TerrainViewBinding.Validator,
         ControlsBinding.Validator,
+        DrawingToolBinding.Validator,
     ];
 }

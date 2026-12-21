@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "x-owner": "drawing",
-  "description": "Only the shape of herramientas-de-trazado (rule 11); the ranges come with the implementation.",
+  "description": "Only the shape and the safe ranges of herramientas-de-trazado (rule 11); that the snap reaches at least min_node_spacing_m is checked at start-up by the drawing validator.",
   "type": "object",
   "additionalProperties": false,
   "required": ["drawing"],
@@ -21,13 +21,13 @@
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-          "snap_distance_px": { "type": "number", "x-class": "natural" },
-          "max_snap_distance_m": { "type": "number", "x-class": "natural" },
-          "max_layout_m_per_px": { "type": "number", "x-class": "natural" },
-          "angle_step_deg": { "type": "number", "x-class": "natural" },
-          "guide_distance_step_m": { "type": "number", "x-class": "natural" },
-          "auto_angle_snap_deg": { "type": "number", "x-class": "natural" },
-          "guide_visible_length_m": { "type": "number", "x-class": "natural" },
+          "snap_distance_px": { "type": "number", "minimum": 4, "maximum": 40, "x-class": "natural" },
+          "max_snap_distance_m": { "type": "number", "minimum": 2, "maximum": 20, "x-class": "natural" },
+          "max_layout_m_per_px": { "type": "number", "minimum": 0.2, "maximum": 5, "x-class": "natural" },
+          "angle_step_deg": { "type": "number", "minimum": 1, "maximum": 45, "x-class": "natural" },
+          "guide_distance_step_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
+          "auto_angle_snap_deg": { "type": "number", "minimum": 0, "maximum": 10, "x-class": "natural" },
+          "guide_visible_length_m": { "type": "number", "minimum": 10, "maximum": 100, "x-class": "natural" },
           "auto_perpendicular_enabled": { "type": "boolean" }
         }
       }
