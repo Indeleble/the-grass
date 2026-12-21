@@ -9,9 +9,10 @@ namespace TheGrass.Simulation.Roads;
 /// The branch a road gives a junction at the first vertex of its axis: the longest line or arc from there that its
 /// vertices keep to, so that it leaves along its tangent however short its first chord is (TD-478, story 070).
 /// It is read off the sampled axis, stopped at the points of its stroke, so that a road of the plan and one of the
-/// network are read alike. Pure.
+/// network are read alike. Public so that the announcement before the click reads a branch as the evaluator does
+/// (story 044). Pure.
 /// </summary>
-internal static class AxisBranch
+public static class AxisBranch
 {
     // Technical value: every vertex of a sampled arc is rounded to the millimetre, and so is the sagitta read off
     // three of them; a vertex further than this from the arc is not one of its own.

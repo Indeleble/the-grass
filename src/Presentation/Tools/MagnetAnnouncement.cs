@@ -129,15 +129,15 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
         var branches = new List<JunctionBranch>();
         foreach (var section in network.SectionsNear(at, at).Select(network.Section))
         {
-            var axis = network.Axis(section.Id).Span;
+            var axis = network.Axis(section.Id).ToArray();
             if (section.Start == node)
             {
-                branches.Add(new(branches.Count, axis[1], section.WidthMm));
+                branches.Add(Leaving(branches.Count, axis, section.WidthMm));
             }
 
             if (section.End == node)
             {
-                branches.Add(new(branches.Count, axis[^2], section.WidthMm));
+                branches.Add(Leaving(branches.Count, [.. axis.Reverse()], section.WidthMm));
             }
         }
 
@@ -171,15 +171,21 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
         return new(branches.Count == 1 ? MagnetJoin.Extend : MagnetJoin.NodeJoin, [.. branches]);
     }
 
-    // The two halves of the axis at the foot: towards the vertices before and after it that are not the foot itself.
+    // The two halves of the axis at the foot, each from the foot on: towards the start and towards the end.
     private static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm)
     {
         var segment = ClosestSegment(polyline, foot);
-        var axis = polyline.Span;
-        var behind = axis[segment] != foot || segment == 0 ? axis[segment] : axis[segment - 1];
-        var ahead = axis[segment + 1] != foot || segment + 2 >= axis.Length ? axis[segment + 1] : axis[segment + 2];
-        return [new(0, behind, widthMm), new(1, ahead, widthMm)];
+        Mm2[][] halves = [FromThe(foot, polyline[..(segment + 1)].ToArray().Reverse()), FromThe(foot, polyline[(segment + 1)..].ToArray())];
+        return [.. halves.Where(half => half.Length > 1).Select((half, i) => Leaving(i, half, widthMm))];
     }
+
+    private static Mm2[] FromThe(Mm2 foot, IEnumerable<Mm2> onwards) => [foot, .. onwards.SkipWhile(vertex => vertex == foot)];
+
+    // A road of the network leaves a point along its tangent, as the evaluator reads it (previa r572 M1). The points
+    // of its stroke are not published, so the branch ends only where the vertices leave its arc.
+    private static JunctionBranch Leaving(int id, Mm2[] axis, int widthMm) => AxisBranch.Of(id, axis, widthMm, NoStops);
+
+    private static readonly HashSet<Mm2> NoStops = [];
 
     // Each chord on its own, sliced without a copy, so the one that holds the foot is known.
     private static int ClosestSegment(ReadOnlyMemory<Mm2> axis, Mm2 foot)
