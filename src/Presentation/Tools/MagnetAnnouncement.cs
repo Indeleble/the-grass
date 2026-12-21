@@ -116,10 +116,10 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
         {
             MagnetTarget.Node when network is not null => AtANode(network, result.Anchor.EntityId),
             MagnetTarget.Section when network is not null => new(
-                MagnetJoin.TJunction, Along(network.Axis(result.Anchor.EntityId), result.Point, network.Section(result.Anchor.EntityId).WidthMm)),
+                MagnetJoin.TJunction, AlongTheNetwork(network, result.Anchor.EntityId, result.Point)),
             MagnetTarget.PlanPoint => AtAPointOfThePlan(result, plan, widthMm),
             MagnetTarget.PlanSpan when (result.Stroke ?? plan.CurrentPlanStroke) is { } stroke => new(
-                MagnetJoin.TJunction, Along(SpanCrosses.AxisOf(stroke), result.Point, widthMm)),
+                MagnetJoin.TJunction, Along(SpanCrosses.AxisOf(stroke), result.Point, widthMm, NoStops)),
             _ => null,
         };
 
@@ -129,15 +129,15 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
         var branches = new List<JunctionBranch>();
         foreach (var section in network.SectionsNear(at, at).Select(network.Section))
         {
-            var axis = network.Axis(section.Id).ToArray();
+            var (axis, stops) = (network.Axis(section.Id).ToArray(), network.Stops(section.Id));
             if (section.Start == node)
             {
-                branches.Add(Leaving(branches.Count, axis, section.WidthMm));
+                branches.Add(AxisBranch.Of(branches.Count, axis, section.WidthMm, stops));
             }
 
             if (section.End == node)
             {
-                branches.Add(Leaving(branches.Count, [.. axis.Reverse()], section.WidthMm));
+                branches.Add(AxisBranch.Of(branches.Count, [.. axis.Reverse()], section.WidthMm, stops));
             }
         }
 
@@ -171,20 +171,23 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
         return new(branches.Count == 1 ? MagnetJoin.Extend : MagnetJoin.NodeJoin, [.. branches]);
     }
 
-    // The two halves of the axis at the foot, each from the foot on: towards the start and towards the end.
-    private static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm)
+    private static JunctionBranch[] AlongTheNetwork(PublishedRoadNetwork network, long section, Mm2 foot) =>
+        Along(network.Axis(section), foot, network.Section(section).WidthMm, network.Stops(section));
+
+    // The two halves of the axis at the foot, each from the foot on: towards the start and towards the end. Each
+    // leaves the foot along its tangent and stops at the points of the stroke, as the evaluator reads a branch
+    // (AxisBranch, previa r572 M1 and M2).
+    private static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm, IReadOnlySet<Mm2> stops)
     {
         var segment = ClosestSegment(polyline, foot);
         Mm2[][] halves = [FromThe(foot, polyline[..(segment + 1)].ToArray().Reverse()), FromThe(foot, polyline[(segment + 1)..].ToArray())];
-        return [.. halves.Where(half => half.Length > 1).Select((half, i) => Leaving(i, half, widthMm))];
+        return [.. halves.Where(half => half.Length > 1).Select((half, i) => AxisBranch.Of(i, half, widthMm, stops))];
     }
 
     private static Mm2[] FromThe(Mm2 foot, IEnumerable<Mm2> onwards) => [foot, .. onwards.SkipWhile(vertex => vertex == foot)];
 
-    // A road of the network leaves a point along its tangent, as the evaluator reads it (previa r572 M1). The points
-    // of its stroke are not published, so the branch ends only where the vertices leave its arc.
-    private static JunctionBranch Leaving(int id, Mm2[] axis, int widthMm) => AxisBranch.Of(id, axis, widthMm, NoStops);
-
+    // The stroke of the plan before it is fitted has no points of its own to stop at: its branch ends only where
+    // the vertices leave its arc, until the ghost gives the announcement the fitted stroke (story 046).
     private static readonly HashSet<Mm2> NoStops = [];
 
     // Each chord on its own, sliced without a copy, so the one that holds the foot is known.
