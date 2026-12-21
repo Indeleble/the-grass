@@ -21,6 +21,9 @@ public class MagnetAnnouncementTests
     private const int ArcChordMm = 20_000;
     private const int ArcSagittaMm = 2_679;
 
+    // The line before such an arc, as the straight tool leaves it ahead of a rounded bend.
+    private const int LineIntoCurveMm = 10_000;
+
     // A straight section from (10 m, 10 m) to (30 m, 10 m).
     private static readonly Mm2 West = new(10_000, 10_000);
     private static readonly Mm2 East = new(30_000, 10_000);
@@ -249,6 +252,43 @@ public class MagnetAnnouncementTests
         Assert.Equal(expected, Announce(onIt)?.Join);
     }
 
+    // Previa r572 M2: a road whose stroke runs a line into an arc leaves the node along the line, where the
+    // evaluator stops the branch (AxisBranch.StopsOf), not along an arc fitted through the line and the first chord
+    // of the curve, which strays from it by about 1° with chords of 0.65 m. Branches half a degree either side of
+    // union_angulo_min_grados from the line, on both sides.
+    [Theory]
+    [InlineData(29.5, MagnetJoin.CannotJoin)]
+    [InlineData(30.5, MagnetJoin.NodeJoin)]
+    [InlineData(-29.5, MagnetJoin.CannotJoin)]
+    [InlineData(-30.5, MagnetJoin.NodeJoin)]
+    public void OnANodeOfALineIntoACurve_TheAngleIsToTheLine(double fromTheLine, MagnetJoin expected)
+    {
+        var node = _network.AddNode(Centre, 0);
+        var westAt = new Mm2(Centre.X - 20_000, Centre.Z);
+        AddSection(_network.AddNode(westAt, 0), westAt, node, Centre);
+        AddLineIntoACurve(node, Centre);
+        PlaceAt(Centre, fromTheLine, metres: 10);
+
+        Assert.Equal(expected, Announce(OnTheNode(node.Value, Centre))?.Join);
+    }
+
+    // Previa r572 M2: the half of the section from a foot on its line towards its curve leaves along the line.
+    [Theory]
+    [InlineData(29.5, MagnetJoin.CannotJoin)]
+    [InlineData(30.5, MagnetJoin.TJunction)]
+    [InlineData(-29.5, MagnetJoin.CannotJoin)]
+    [InlineData(-30.5, MagnetJoin.TJunction)]
+    public void OnTheLineOfASectionNextToItsCurve_TheAngleIsToTheLine(double fromTheLine, MagnetJoin expected)
+    {
+        var section = AddLineIntoACurve(_network.AddNode(Centre, 0), Centre);
+        var foot = new Mm2(Centre.X + LineIntoCurveMm - 5_000, Centre.Z);
+        PlaceAt(foot, fromTheLine, metres: 10);
+
+        var onIt = new MagnetResult(foot, new Anchor(AnchorKind.Segment, section.Value), MagnetTarget.Section) { PointIndex = -1 };
+
+        Assert.Equal(expected, Announce(onIt)?.Join);
+    }
+
     // CA-H044-4
     [Theory]
     [InlineData("tools.snap.t_junction")]
@@ -358,10 +398,24 @@ public class MagnetAnnouncementTests
     private static double TangentDegrees(Mm2 at, (double X, double Z) centre) =>
         (Math.Atan2(-(at.Z - centre.Z), at.X - centre.X) * 180 / Math.PI) - 90;
 
+    // A line east of LineIntoCurveMm from the point, then the arc of ArcChordMm that turns 60° to the left from it,
+    // as the straight tool rounds a bend: its stroke has the point where they meet.
+    private RoadSectionId AddLineIntoACurve(RoadNodeId start, Mm2 startAt)
+    {
+        var joint = new Mm2(startAt.X + LineIntoCurveMm, startAt.Z);
+        var endAt = new Mm2(joint.X + (int)Math.Round(ArcChordMm * Math.Cos(Math.PI / 6)), joint.Z - (ArcChordMm / 2));
+        var stroke = new Stroke(
+            [new StrokePoint(startAt), new StrokePoint(joint), new StrokePoint(endAt)],
+            [default, new Primitive(-ArcSagittaMm)]);
+        return AddSection(start, _network.AddNode(endAt, 0), stroke);
+    }
+
     private RoadSectionId AddSection(RoadNodeId start, Mm2 startAt, RoadNodeId end, Mm2 endAt, int sagittaMm = 0) =>
+        AddSection(start, end, new Stroke([new StrokePoint(startAt), new StrokePoint(endAt)], [new Primitive(sagittaMm)]));
+
+    private RoadSectionId AddSection(RoadNodeId start, RoadNodeId end, Stroke stroke) =>
         _network.AddSection(new RoadSectionDraft(
-            _road, start, end, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
-            new Stroke([new StrokePoint(startAt), new StrokePoint(endAt)], [new Primitive(sagittaMm)])));
+            _road, start, end, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
 
     private PublishedRoadNetwork Publish()
     {
