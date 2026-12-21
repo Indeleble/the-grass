@@ -73,7 +73,7 @@ Cancelar la validación de la vista previa (los evaluadores no reciben token).
 - SimCli Release `--seed 1 --days 1`: día 1 12:00 `b8dd4e089ab7259d` (igual; la simulación no cambia).
 - Commits: test `83794bbd` → feat `888b7626` (Presentation) → feat `1a4b5e6a` (Game).
 
-**Pendiente del usuario (no es hallazgo)**: el recuento de hilos «Preview worker» en el juego tras abrir y cerrar la partida 3 veces (CA-H063-5). La sesión no tiene ventana. Lo visible no cambia.
+**Recuento en el juego, hecho por la principal (2026-12-21)**: tres arranques y paradas seguidos del juego desde `main` (sin ventana, con el MCP de Godot). Con la partida creada y en pausa, el proceso tiene exactamente **1** hilo «Preview worker» (y 1 «simulation») en las tres ejecuciones, leído con `GetThreadDescription` sobre los hilos del proceso; al parar, el proceso desaparece cada vez sin quedarse colgado y sin errores en la salida de Godot. Limitación: el juego aún no cierra y reabre la partida dentro de un mismo proceso (no hay menú), así que no se ha podido medir un reinicio interno; lo cubre `TenWorkersCreatedAndDisposed_LeaveNoThreadAlive`. Incidencia aparte: el binario del juego estaba desactualizado (compilado antes de la 042) y la partida no arrancaba con «game/tools/drawing.jsonc no loader reads this file»; se recompiló `src/Game` y arrancó. Lo visible no cambia.
 
 **Decisiones propias** (r556):
 - Tiempo máximo de `Dispose`: 2 s (`ThreadPreviewExecutor.cs`, `DefaultJoinTimeout`, valor técnico con comentario). Si el hilo no acaba, la fuente `_stop` no se desecha, porque un trabajo abandonado aún puede leer su token.
