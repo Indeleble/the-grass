@@ -116,7 +116,7 @@ public static class RoadPlanPieces
         ArgumentNullException.ThrowIfNull(rules);
         var graph = new RoadPlanGraph(plan, roads, rules);
 
-        return Of(new PlanJunctionSet(roads, rules, graph.Stops, graph.Edges), graph.Plan.Sections);
+        return Of(new PlanJunctionSet(roads, rules, graph.Stops, graph.Edges), graph.Plan.Sections, graph.RingEdges);
     }
 
     /// <summary>
@@ -139,16 +139,19 @@ public static class RoadPlanPieces
             .ToList();
         var set = new PlanJunctionSet(roads, rules, ends, []);
 
-        return Partition(new PiecePartition(set, [], marksExisting: false), edge => asked.Contains(edge.ExistingId));
+        return Partition(new PiecePartition(set, [], marksExisting: false), edge => asked.Contains(edge.ExistingId), []);
     }
 
     /// <summary>The pieces of the junctions a plan makes or changes and of the roads that reach them.</summary>
-    internal static RoadPieces Of(PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections) =>
-        Partition(new PiecePartition(set, planSections, marksExisting: true), edge => edge.Section >= 0);
+    /// <param name="rings">The pieces of the plan with a ring of fewer than three nodes, drawn outside every junction.</param>
+    internal static RoadPieces Of(
+        PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections, IReadOnlyList<PlanEdge>? rings = null) =>
+        Partition(new PiecePartition(set, planSections, marksExisting: true), edge => edge.Section >= 0, rings ?? []);
 
     // The junctions with a node of the plan, the roads it asks for and the roads of the network that reach a node
     // of the plan or of a junction fused with one, whose cut changes with it (ADR-0017 D9).
-    private static RoadPieces Partition(PiecePartition partition, Func<JunctionEdge, bool> isAsked)
+    private static RoadPieces Partition(
+        PiecePartition partition, Func<JunctionEdge, bool> isAsked, IReadOnlyList<PlanEdge> rings)
     {
         var set = partition.Set;
 
@@ -165,6 +168,16 @@ public static class RoadPlanPieces
             && (changed.Contains(edge.From) || changed.Contains(edge.To)))))
         {
             partition.AddStrip(edge);
+        }
+
+        // No junction has them as a branch, so both their ends are square (as a TooSharp one), and their ids
+        // follow those of the roads of the set.
+        for (var k = 0; k < rings.Count; k++)
+        {
+            var ring = rings[k];
+            partition.AddStrip(
+                new(CompoundJunction.ProvisionalId(set.Edges.Count + k), ring.From, ring.To, ring.Axis, ring.WidthMm, ring.Section, 0),
+                isOfARing: true);
         }
 
         return partition.ToPieces();
@@ -238,18 +251,18 @@ internal sealed class PiecePartition
     /// The strips of a road and the bends of its stroke between them: a point of the stroke where two of its
     /// lines or arcs meet is a node of two branches (CA-H038-3).
     /// </summary>
-    public void AddStrip(JunctionEdge edge)
+    /// <param name="isOfARing">A piece with a ring of fewer than three nodes is never under a platform.</param>
+    public void AddStrip(JunctionEdge edge, bool isOfARing = false)
     {
         var axis = edge.Axis.ToArray();
-        var bends = BendsOf(edge, axis);
-        var drawn = bends.Select((vertex, i) => AddBend(edge, axis, vertex, i)).ToList();
+        var (bends, drawn) = SplitsOf(edge, axis, isOfARing);
         var from = 0;
         for (var part = 0; part <= bends.Count; part++)
         {
             var to = part < bends.Count ? bends[part] : axis.Length - 1;
             var start = part == 0 ? CutAt(edge.From, edge.SegmentId) : BranchOf(drawn[part - 1], AheadOfABend);
             var end = part == bends.Count ? CutAt(edge.To, edge.SegmentId) : BranchOf(drawn[part], BehindABend);
-            if (bends.Count > 0 || !IsUnderOnePlatform(edge))
+            if (bends.Count > 0 || isOfARing || !IsUnderOnePlatform(edge))
             {
                 var ring = StripRing(axis.AsSpan(from, to - from + 1), edge.WidthMm, start, end);
                 _pieces.Add(new(KindOf(edge), edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
@@ -259,9 +272,27 @@ internal sealed class PiecePartition
         }
     }
 
-    // A road between two nodes of one fused junction lies under its platform.
+    // The vertices of the axis where its strip is cut, with the bend drawn at each one.
+    private (List<int> At, List<JunctionPieces?> Bends) SplitsOf(JunctionEdge edge, Mm2[] axis, bool isOfARing)
+    {
+        var at = BendsOf(edge, axis);
+        var bends = at.Select((vertex, i) => AddBend(edge, axis, vertex, i)).ToList();
+        if (isOfARing && at.Count == 0 && axis.Length > 2)
+        {
+            // A ring comes back to where it starts: as one strip square at both ends, on one node or on two close
+            // together, it would cross itself there. It is cut square in two at its middle vertex, with no bend
+            // between the halves.
+            at.Add(axis.Length / 2);
+            bends.Add(null);
+        }
+
+        return (at, bends);
+    }
+
+    // A road between two nodes of one fused junction lies under its platform, if it has one.
     private bool IsUnderOnePlatform(JunctionEdge edge) =>
-        _junctionOf.TryGetValue(edge.From, out var start) && _junctionOf.TryGetValue(edge.To, out var end) && start == end;
+        _junctionOf.TryGetValue(edge.From, out var start) && _junctionOf.TryGetValue(edge.To, out var end) && start == end
+        && start.Pieces is not null;
 
     // [PREGUNTA: aplicada la recomendada] A footbridge is a strip with no platform of its own, so that the
     // partition has no hole; its deck and pillars are those of ADR-0018 (CA-H038-11).

@@ -138,17 +138,41 @@ internal sealed class SectionResolver
     {
         var start = ResolveEnd(_stroke.Points[0]);
         var end = ResolveEnd(_stroke.Points[^1]);
-        var interior = PassedNodes(start, end).Concat(Crossings()).Concat(PlanCrossings())
+        var ordered = PassedNodes(start, end).Concat(Crossings()).Concat(PlanCrossings()).Concat(SelfCrossings())
             .OrderBy(stop => stop.Chord)
             .ThenBy(stop => stop.FromChordStart)
             .ThenBy(stop => stop.Stop.Kind)
-            .ThenBy(stop => stop.Stop.EntityId)
-            .DistinctBy(stop => stop.Stop.Identity)
+            .ThenBy(stop => stop.Stop.EntityId);
+        var interior = WithoutRepeats(ordered)
             .Where(stop => !IsTheEnd(stop.Stop, start) && !IsTheEnd(stop.Stop, end))
             .ToList();
 
         return Build(start, interior, end);
     }
+
+    // A node of the network is joined once. A new node is passed as many times as the axis goes through it,
+    // but one found twice with no axis between, from a crossing just on a vertex, is one pass.
+    private List<InteriorStop> WithoutRepeats(IEnumerable<InteriorStop> ordered)
+    {
+        var kept = new List<InteriorStop>();
+        var joined = new HashSet<(RoadStopKind, long, Mm2)>();
+        foreach (var stop in ordered)
+        {
+            var isRepeat = stop.Stop.Kind == RoadStopKind.NewNode
+                ? kept.Count > 0 && IsTheSamePass(kept[^1], stop)
+                : !joined.Add(stop.Stop.Identity);
+            if (!isRepeat)
+            {
+                kept.Add(stop);
+            }
+        }
+
+        return kept;
+    }
+
+    private bool IsTheSamePass(InteriorStop previous, InteriorStop next) =>
+        previous.Stop.Identity == next.Stop.Identity
+        && (previous.Chord == next.Chord || (next.Chord == previous.Chord + 1 && next.Stop.Position == _axis[next.Chord]));
 
     // An end on a section is its only junction there: a crossing with that section closer than the spacing,
     // from rounding the axis to millimetres, is that same end (rule 1).
@@ -279,6 +303,31 @@ internal sealed class SectionResolver
             }
         }
     }
+
+    // A section that crosses itself passes twice through a new node there, once on each chord. Two chords in a
+    // row share a vertex, and so do the first and the last of a closed section: they do not cross. Nor does a
+    // stroke that only touches itself at a vertex, as one turning back onto its line: it bends there (r434 n1, n2).
+    // [PREGUNTA: aplicada la recomendada] So a stroke crossing itself exactly through one of its vertices makes
+    // no node there either.
+    private IEnumerable<InteriorStop> SelfCrossings()
+    {
+        for (var i = 0; i + 1 < _axis.Length; i++)
+        {
+            for (var j = i + 2; j + 1 < _axis.Length; j++)
+            {
+                var point = SameFromEitherSide(_axis[i], _axis[i + 1], _axis[j], _axis[j + 1]);
+                if (point is { } at && IsWithinBoth(at, i, j) && !IsOnTheNetwork(at))
+                {
+                    var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
+                    yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
+                    yield return new(j, RoadPlanTopology.SquaredDistance(_axis[j], at), stop);
+                }
+            }
+        }
+    }
+
+    private bool IsWithinBoth(Mm2 point, int first, int second) =>
+        point != _axis[first] && point != _axis[first + 1] && point != _axis[second] && point != _axis[second + 1];
 
     // There the node is the one on the existing section, which both sections share.
     private bool IsOnTheNetwork(Mm2 point) =>
@@ -415,11 +464,10 @@ internal sealed class RoadPlanGraph
 
         Stops = [.. Topology.SelectMany(section => section.Stops)];
 
-        // A ring of fewer than three nodes is no junction: min_ring already rejects it.
-        Edges = [.. Pieces.Where(piece => Piece(piece.Section, piece.Stop).Length >= 2 && !Ring(piece.Section, piece.Stop).Any())
-            .Select(piece => new PlanEdge(
-                piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })),
-                Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm))];
+        // A ring of fewer than three nodes is no junction: min_ring already rejects it, but it is still drawn.
+        var drawn = Pieces.Where(piece => Piece(piece.Section, piece.Stop).Length >= 2).ToList();
+        Edges = [.. drawn.Where(piece => !Ring(piece.Section, piece.Stop).Any()).Select(EdgeOf)];
+        RingEdges = [.. drawn.Where(piece => Ring(piece.Section, piece.Stop).Any()).Select(EdgeOf)];
     }
 
     /// <summary>The plan as it was asked for.</summary>
@@ -444,6 +492,9 @@ internal sealed class RoadPlanGraph
 
     /// <summary>The pieces a junction is made of, between normalised stops.</summary>
     public IReadOnlyList<PlanEdge> Edges { get; }
+
+    /// <summary>The pieces with a ring of fewer than three nodes, which no junction is made of, to be drawn.</summary>
+    public IReadOnlyList<PlanEdge> RingEdges { get; }
 
     public ReadOnlyMemory<Mm2> Piece(int section, int stop)
     {
@@ -478,6 +529,10 @@ internal sealed class RoadPlanGraph
     private static bool IsNew(RoadStop stop) => stop.Kind != RoadStopKind.ExistingNode;
 
     private static RoadStop Normal(RoadStop stop) => RoadPlanJunctions.Normal(stop);
+
+    private PlanEdge EdgeOf((int Section, int Stop) piece) => new(
+        piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })),
+        Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm);
 
     private IEnumerable<(int Section, int Stop)> NonReusedPieces()
     {

@@ -37,6 +37,27 @@ internal static class RoadPieceChecks
         }
     }
 
+    /// <summary>
+    /// Every contour simple and anticlockwise, and no edge of one piece meets one of another, but for the pairs
+    /// whose overlap is accepted.
+    /// </summary>
+    public static void AssertNoEdgesMeet(RoadPieces pieces, Func<RoadPiece, RoadPiece, bool> mayOverlap)
+    {
+        AssertSimpleAndAnticlockwise(pieces);
+        var all = pieces.Pieces;
+        for (var i = 0; i < all.Length; i++)
+        {
+            AssertNoEdgesMeet(pieces, EdgesOf(all[i]));
+            for (var j = i + 1; j < all.Length; j++)
+            {
+                if (!mayOverlap(all[i], all[j]))
+                {
+                    AssertNoEdgesMeet(pieces, EdgesOf(all[i]), EdgesOf(all[j]));
+                }
+            }
+        }
+    }
+
     /// <summary>How many closed loops the edges of the border make, joined at the vertices they share.</summary>
     public static int BorderLoops(RoadPieces pieces)
     {
@@ -63,6 +84,22 @@ internal static class RoadPieceChecks
     public static List<RoadPieceEdge> EdgesOf(RoadPieces pieces) =>
         [.. pieces.Pieces.SelectMany(piece => piece.Contour.Select((from, i) =>
             new RoadPieceEdge(from, piece.Contour[(i + 1) % piece.Contour.Length])))];
+
+    private static List<RoadPieceEdge> EdgesOf(RoadPiece piece) =>
+        [.. piece.Contour.Select((from, i) => new RoadPieceEdge(from, piece.Contour[(i + 1) % piece.Contour.Length]))];
+
+    private static void AssertNoEdgesMeet(RoadPieces pieces, List<RoadPieceEdge> first, List<RoadPieceEdge> second)
+    {
+        var v = pieces.Vertices;
+        foreach (var one in first)
+        {
+            foreach (var other in second)
+            {
+                var (a, b, c, d) = (v[one.From], v[one.To], v[other.From], v[other.To]);
+                Assert.False(Meet(a, b, c, d), $"edges {a}-{b} and {c}-{d} meet");
+            }
+        }
+    }
 
     private static void AssertSimpleAndAnticlockwise(RoadPieces pieces)
     {

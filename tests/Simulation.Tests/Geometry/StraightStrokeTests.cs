@@ -189,6 +189,7 @@ public sealed class StraightStrokeTests
     public void GridStrokes_RoundWithoutThrowingWithinTheRadius_AndBuildAsPlanned()
     {
         var random = new Random(39);
+        var crossingThemselves = 0;
         for (var trial = 0; trial < 400; trial++)
         {
             var points = GridStroke(random);
@@ -205,11 +206,21 @@ public sealed class StraightStrokeTests
 
             var plan = RoadPlanPiecesTests.Plan(new RoadPlanSection(stroke, Wide));
             var network = new PieceTestNetwork();
+            if (RoadPlanTopology.Resolve(plan, network, Rules).Single().Stops.Length > 2)
+            {
+                // A stroke that crosses itself has a node there (066): it is no section with two nodes.
+                RoadPlanPiecesTests.AssertDrawsAndEvaluates(plan, label);
+                crossingThemselves++;
+                continue;
+            }
+
             network.Add(Wide, RoadPlanTopology.SampleAxis(stroke));
             var planned = RoadPieces.CanonicalHash(ToleranceMm, [RoadPlanPiecesTests.Of(plan)]);
             var built = RoadPieces.CanonicalHash(ToleranceMm, [RoadPlanPieces.OfNetwork(network, network.All, Rules)]);
             Assert.True(planned == built, $"Plan and network differ for {label}");
         }
+
+        Assert.InRange(crossingThemselves, RoadPlanPiecesTests.MinCrossingThemselves, RoadPlanPiecesTests.MaxCrossingThemselves);
     }
 
     internal static int ReachOfARightTurn()
