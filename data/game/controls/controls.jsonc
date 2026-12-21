@@ -25,6 +25,8 @@
         "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
         "Space", "Enter", "Escape", "Tab", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown",
         "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+        // Alt is an input of its own, never a modifier: holding it is a state (rule 16).
+        "AltLeft", "AltRight",
         "Backquote", "Minus", "Equal", "BracketLeft", "BracketRight", "Backslash", "Semicolon", "Quote", "Comma",
         "Period", "Slash", "IntlBackslash",
         "mouse_left", "mouse_right", "mouse_middle", "mouse_wheel",
@@ -34,6 +36,8 @@
       "contexts": [
         { "id": "global", "level": 1 },
         { "id": "camera", "level": 2 },
+        // The sub-tool Trazar of the roads tool (herramientas-de-trazado, rule 2).
+        { "id": "draw", "level": 4 },
       ],
 
       // Contexts that act together. Selection joins 'no_tool' when its system adds it. Each sub-tool has its
@@ -41,7 +45,7 @@
       // tool, and the contexts of the tools join them when their actions exist.
       "profiles": [
         { "id": "no_tool", "contexts": ["global", "camera"] },
-        { "id": "roads_draw", "contexts": ["global", "camera"] },
+        { "id": "roads_draw", "contexts": ["global", "camera", "draw"] },
         { "id": "roads_edit", "contexts": ["global", "camera"] },
         { "id": "roads_path", "contexts": ["global", "camera"] },
         { "id": "roads_footbridge", "contexts": ["global", "camera"] },
@@ -88,6 +92,9 @@
         { "id": "zoom_wheel" },
         { "id": "stop_following" },
         { "id": "toggle_adaptive_rate" },
+        // The magnet of Trazar (rule 11): toggling it is the alternative to holding "suspend" (rule 18).
+        { "id": "magnet_toggle" },
+        { "id": "magnet_suspend" },
       ],
 
       "bindings": [
@@ -134,6 +141,11 @@
         { "action": "zoom_wheel", "context": "camera", "input": "mouse_wheel", "gesture": "wheel" },
         { "action": "stop_following", "context": "camera", "input": "KeyG" },
         { "action": "toggle_adaptive_rate", "context": "camera", "input": "KeyG", "modifiers": ["shift"] },
+
+        // Trazar (rule 19): I toggles the magnet, either Alt held suspends it
+        { "action": "magnet_toggle", "context": "draw", "input": "KeyI" },
+        { "action": "magnet_suspend", "context": "draw", "input": "AltLeft", "gesture": "hold" },
+        { "action": "magnet_suspend", "context": "draw", "input": "AltRight", "gesture": "hold" },
       ],
     },
   ],

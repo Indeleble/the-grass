@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using TheGrass.Presentation.Input;
 using TheGrass.Simulation.Geometry;
@@ -48,29 +49,128 @@ public sealed class RoadMagnetCursor
 
     public const string SuspendAction = "magnet_suspend";
 
-    private readonly RoadMagnetCursorSetup _setup;
+    // Universal: the plan and the magnet are in the millimetres of ADR-0016 D2.
+    private const double MillimetresPerMetre = 1000;
 
-    public RoadMagnetCursor(RoadMagnetCursorSetup setup) => _setup = setup ?? throw new ArgumentNullException(nameof(setup));
+    private readonly RoadMagnetCursorSetup _setup;
+    private readonly RoadMagnet _magnet;
+    private readonly Dictionary<string, KeyPress> _held = new(StringComparer.Ordinal);
+    private FrameInputs? _asked;
+
+    public RoadMagnetCursor(RoadMagnetCursorSetup setup)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+        _setup = setup;
+        _magnet = new RoadMagnet(setup.Parameters, setup.Plan, setup.Network);
+    }
 
     /// <summary>The option is on and "suspend magnet" is not held.</summary>
-    public bool IsOn => _setup is not null;
+    public bool IsOn => Options.Magnet && !IsSuspended;
 
     /// <summary>What the marker shows; null for nothing.</summary>
-    public MagnetMark? Shown => _setup is null ? null : null;
+    public MagnetMark? Shown { get; private set; }
+
+    private ToolOptions Options => _setup.Selector.Options(ToolKind.Roads);
+
+    private bool IsDrawing => _setup.Selector is { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw };
+
+    // Held keys are read with the profile of this moment, so a key held before the tool opened counts too.
+    private bool IsSuspended
+    {
+        get
+        {
+            foreach (var press in _held.Values)
+            {
+                if (Resolves(press, InputGesture.Hold, SuspendAction))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
 
     /// <summary>The ring of the magnet at a point: as far as it engages, in metres (rule 11, CA-H043-2).</summary>
-    public static double RingRadiusM(RoadMagnetParameters parameters, double metresPerPixel) => 0;
+    public static double RingRadiusM(RoadMagnetParameters parameters, double metresPerPixel)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        var reach = Math.Min(parameters.SnapDistancePx * metresPerPixel, parameters.MaxSnapDistanceM);
+        return Math.Max(reach, parameters.MinNodeSpacingMm / MillimetresPerMetre);
+    }
 
-    public void KeyChanged(KeyPress press, bool down) => _ = _setup;
+    public void KeyChanged(KeyPress press, bool down)
+    {
+        if (!down)
+        {
+            _held.Remove(press.PhysicalKey);
+            return;
+        }
+
+        _held[press.PhysicalKey] = press;
+        if (Resolves(press, InputGesture.Press, ToggleAction))
+        {
+            Options.Magnet = !Options.Magnet;
+        }
+    }
 
     /// <summary>Every key is up: the window lost the focus.</summary>
-    public void ReleaseAll() => _ = _setup;
+    public void ReleaseAll() => _held.Clear();
 
     /// <summary>The resolved point of that instant, for the click.</summary>
-    public MagnetResult ResolveAt(ScreenPoint cursor, Vector3 ground) => _setup is null ? default : default;
+    public MagnetResult ResolveAt(ScreenPoint cursor, Vector3 ground)
+    {
+        _setup.Screen.Aim(cursor, ground);
+        return _magnet.Resolve(ground.X, ground.Z, _setup.Screen, IsOn);
+    }
 
     /// <summary>Called every frame; it asks for the point only when something it depends on changed.</summary>
     /// <param name="cursor">The cursor over the valley, or null when it is not over it.</param>
     /// <returns>True when <see cref="Shown"/> changed.</returns>
-    public bool Frame(ScreenPoint? cursor, MagnetCameraPose camera) => _setup is null;
+    public bool Frame(ScreenPoint? cursor, MagnetCameraPose camera)
+    {
+        var inputs = new FrameInputs(IsDrawing ? cursor : null, camera, _setup.Plan.Version, _setup.Network(), IsOn);
+        if (_asked == inputs)
+        {
+            return false;
+        }
+
+        _asked = inputs;
+        var shown = inputs.Cursor is { } point && _setup.GroundUnder(point) is { } ground ? MarkAt(point, ground) : null;
+        var changed = shown != Shown;
+        Shown = shown;
+        return changed;
+    }
+
+    // With an anchor, the ring and the announcement; too far to join, the announcement alone (story 044).
+    private MagnetMark? MarkAt(ScreenPoint cursor, Vector3 ground)
+    {
+        var result = ResolveAt(cursor, ground);
+        if (result.Target == MagnetTarget.None && !result.MustComeCloser)
+        {
+            return null;
+        }
+
+        var announcement = MagnetAnnouncement.Of(result, _setup.Plan, _setup.Network(), _setup.Rules);
+        double? ring = result.MustComeCloser
+            ? null
+            : RingRadiusM(_setup.Parameters, _setup.Screen.MetresPerPixelAt(result.Point));
+        return new MagnetMark(result.Point, ring, announcement);
+    }
+
+    private bool Resolves(KeyPress press, InputGesture gesture, string action) =>
+        _setup.Resolver.TryResolve(_setup.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out var resolved)
+        && resolved == action;
+
+    // What the resolved point depends on; the network by reference, as each publication brings a new one.
+    private readonly record struct FrameInputs(
+        ScreenPoint? Cursor, MagnetCameraPose Camera, int PlanVersion, PublishedRoadNetwork? Network, bool IsOn);
+
+    // The two actions of the magnet have no condition (rule 2).
+    private sealed class Unconditioned : IActionConditions
+    {
+        public static readonly Unconditioned Instance = new();
+
+        public bool IsMet(string action) => true;
+    }
 }
