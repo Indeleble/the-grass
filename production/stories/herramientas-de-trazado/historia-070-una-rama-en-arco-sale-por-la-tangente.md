@@ -1,7 +1,7 @@
 # Historia 070: Una rama en arco sale de su nodo por la tangente
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r531-070
 > **Capa**: Simulación (uniones del plano)
 > **Tipo**: Lógica
@@ -15,14 +15,19 @@
 **Premisa a verificar (lección de la 060)**: antes de escribir nada, un test con el caso mínimo (T con rama en arco, 2 m de flecha sobre 10 m) debe reproducir `overlap` en `main`. Si ya no falla, la ficha se descarta con el motivo escrito.
 
 ## Criterios de aceptación
-- [ ] CA-H070-1: la T con rama en arco (2 m sobre 10 m y 2,5 m sobre 40 m) sale construible, con `Pieces` y sin `overlap` (fallo inicial: `overlap`).
-- [ ] CA-H070-2: la misma T con la rama recta no cambia.
-- [ ] CA-H070-3: el test de la 061 que fija el `overlap` de 2 m sobre 10 m (`ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_Overlaps`) se actualiza al comportamiento nuevo, y el de la T en arco construible sigue en verde.
-- [ ] CA-H070-4: el ángulo de la rama con las otras se decide igual en el evaluador y en la malla de la unión (la parte válida de TD-478).
-- [ ] CA-H070-5: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00). El evaluador decide qué órdenes `BuildRoad` se aceptan; la partida base no emite esas órdenes.
+- [x] CA-H070-1 (`RoadPlanJunctionsTests.ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_IsBuildable(10000, 2000)` y `(40000, 2500)`; `ArcBranchAtATee_HasAStripThatStartsWhereThePlatformEnds`): la T con rama en arco (2 m sobre 10 m y 2,5 m sobre 40 m) sale construible, con `Pieces` y sin `overlap` (fallo inicial: `overlap`), y la tira de la rama empieza donde acaba la plataforma.
+- [x] CA-H070-2 (`StraightBranchAtATee_IsCheckedAndDrawnTowardsItsEnd`; no regresión): la misma T con la rama recta no cambia.
+- [x] CA-H070-3 (`ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_IsBuildable` sustituye al `…_Overlaps` de la 061; `ArcBranchAtATee_IsCheckedAndDrawnAlongItsArc` sustituye a `…AlongItsFirstChord`, la T de 100 mm sobre 40 m sigue construible): el test de la 061 que fija el `overlap` de 2 m sobre 10 m (`ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_Overlaps`) se actualiza al comportamiento nuevo, y el de la T en arco construible sigue en verde.
+- [x] CA-H070-4 (`ArcBranchAtATee_IsCheckedAndDrawnAlongItsArc`): el ángulo de la rama con las otras se decide igual en el evaluador y en la malla de la unión (la parte válida de TD-478). Los dos leen la misma rama de `PlanJunctionSet.BranchesAt` (`CompoundJunction.Merge` comprueba el ángulo y dibuja la plataforma con ella), y es la del arco hecho a mano (±3 mm de redondeo).
+- [x] CA-H070-5 (SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d`): hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00). El evaluador decide qué órdenes `BuildRoad` se aceptan; la partida base no emite esas órdenes.
 
 ## Archivos
-Producción (a recontar contra `main`, ≤ 5): lo más probable `src/Simulation/Roads/RoadPlanJunctions.cs` y los archivos donde se calcula la dirección de salida de la rama. Si sale más de 5, se parte antes de empezar.
+Producción: 4 de 5 (r531, contados contra `main`).
+- src/Simulation/Roads/AxisBranch.cs (nuevo: la rama que da un eje a su unión, la línea o el arco más largo desde el nodo que siguen sus vértices, sin pasar de donde se encuentran dos líneas o arcos del trazo)
+- src/Simulation/Roads/RoadPlanJunctions.cs (`BranchesAt` usa `AxisBranch`; `InnerPointsOf`; `PlanEdge.Stroke`)
+- src/Simulation/Roads/RoadPlanTopology.cs (`EdgeOf` pasa el trazo del tramo)
+- src/Simulation/Roads/RoadPlanPieces.cs (`StripRing` salta los vértices bajo el corte: `VerticesBetweenCuts`; `Turns` pasa a `internal`)
+Tests: `tests/Simulation.Tests/Roads/RoadPlanJunctionsTests.cs`.
 
 ## Fuera de alcance
 El imán y la unión de extremos (069); fusionar el solape como unión (otra épica).
@@ -40,6 +45,31 @@ El imán y la unión de extremos (069); fusionar el solape como unión (otra ép
 - CA-H070-3/4 `ArcBranchAtATee_IsCheckedAndDrawnAlongItsArc` (sustituye a `…AlongItsFirstChord` de la 061): `Assert.Equal() Failure … Expected: 34 Actual: 28` (la plataforma es la de la primera cuerda, no la del arco).
 - Pasa desde el primer momento: `StraightBranchAtATee_IsCheckedAndDrawnTowardsItsEnd` (CA-H070-2, no regresión).
 - Resumen: `Con error: 4, Superado: 24, Total: 28`.
+
+**Verde final** (commit `feat(herramientas-de-trazado-070)` `70978ed4`):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Roads|FullyQualifiedName~TheGrass.Simulation.Tests.Geometry" -m:1`: `Con error: 0, Superado: 1532`.
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation `Superado: 2039`, Simulation `Superado: 8929`, 0 con error.
+- `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Roads" -m:1`: `Superado: 3`, 0 con error. `data/` no cambia.
+- Build sin warnings; `dotnet format --verify-no-changes` sobre lo tocado: limpio. `tools/comprobar-premisas.ps1 -Rama`: sin hallazgos.
+- SimCli Release `--seed 1 --days 1`: `hash day=1 time=12:00 … total=b8dd4e089ab7259d` (sin cambios).
+- En el camino, la primera versión (el arco de tres puntos sin límite) rompió `RoadPlanLimitsTests.KinkCloserToAJunctionThanTheirCuts_IsRejected` (4 casos: la rama cruzaba la unión de la línea con su arco) y `RoadPlanPiecesTests.NetworkOfASplitArc_GivesThePiecesOfThePlan` (un camino construido partido de un arco guarda sus cuerdas como puntos, TD-495). De ahí la regla de `InnerPointsOf`; los dos en verde sin tocarlos.
+
+**Decisiones propias** (`/story-done` preguntará si se quedan):
+1. [PREGUNTA: aplicada la recomendada] La rama es la línea o el arco más largo desde el nodo que siguen los vértices del eje (tolerancia técnica de 3 mm, `AxisBranch.RoundingMm`), leída del eje y no del trazo, para que un camino del plano y uno de la red se lean igual. `AxisBranch.cs`.
+2. [PREGUNTA: aplicada la recomendada] La rama no pasa de un punto del trazo donde un arco se encuentra con una línea u otro arco, ni de uno donde dos líneas giran (`PiecePartition.Turns`, el mismo criterio que pone las curvas de la tira). Sí pasa por un punto entre dos líneas que no giran: las cuerdas de un arco construido y partido (TD-495). `RoadPlanJunctions.InnerPointsOf`.
+3. La tira de una rama ya no repite los vértices del eje que quedan antes del corte de la plataforma (antes el corte caía siempre en la primera cuerda). `RoadPlanPieces.VerticesBetweenCuts`.
+4. Lo visible cambia: las uniones con una rama en arco, en el plano y en la red construida, se dibujan con el arco y no con su primera cuerda. **Captura pendiente**: esta sesión no la ha hecho; la debe revisar el usuario (una T con rama en arco, en el plano y construida).
+
+**Encaje con la decisión de curvas automáticas** (`project_curvas_automaticas_decision`, sin implementar aquí): con nodos al inicio y al final de cada curva, cada arco va de nodo a nodo dentro de un solo trazo, y la rama sale con el arco entero. No la contradice. Las esquinas con borde interior recto no se tocan.
+
+## Revisión de código
+Autorrevisión de la sesión r531 (2026-12-21), tras el filtro sin modelo (premisas sin hallazgos y batería rápida en verde). Hace falta la revisión independiente previa a integrar.
+- Arquitectura y determinismo: todo en `src/Simulation`, sin Godot; aritmética en `double` con `DetMath.Sqrt` y redondeo con `GeoRound`, como `ArcSampling`; los `HashSet` solo se consultan, nunca se recorren.
+- Datos: `RoundingMm` (3 mm) es un valor técnico de redondeo, con comentario; ningún valor de diseño nuevo.
+- Coste: `AxisBranch.Of` es cuadrático en las cuerdas de un tramo de línea o arco (se para en el primer punto del trazo); un arco tiene como mucho unas decenas de cuerdas. Sin medición: no es un bucle de tick.
+- `RoadPlanJunctions.cs` y `RoadPlanPieces.cs` pasaban ya de 300 líneas; la lógica nueva va en `AxisBranch.cs` para no engordarlos.
+- Riesgo que mirar en la revisión independiente: el ajuste por tres vértices (el primero, el del medio y el último) de un arco que empieza a mitad de su trazo (un cruce), y los cortes que caen a menos de un milímetro de un vértice del eje (`VerticesBetweenCuts` compara longitudes del eje con la del eje de la rama, que se vuelve a muestrear).
+- Sugerencias pendientes: ninguna.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
