@@ -14,9 +14,16 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
     private readonly PublishedRoadNetwork _roads;
 
     public CaptureRoadReader(WorldCapture capture)
+        : this(RoadsOf(capture))
     {
-        ArgumentNullException.ThrowIfNull(capture);
-        _roads = capture.Roads;
+    }
+
+    /// <summary>The network of a publication itself, as the ghost of the tools reads it near the cursor in the frame
+    /// (ADR-0016 D6), with no capture of the chunks.</summary>
+    public CaptureRoadReader(PublishedRoadNetwork roads)
+    {
+        ArgumentNullException.ThrowIfNull(roads);
+        _roads = roads;
     }
 
     public RoadNode Node(RoadNodeId id)
@@ -51,6 +58,12 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
     // query and no stroke to read, so the query leaves it out instead of handing consumers a section they cannot read.
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
         [.. _roads.SectionsNear(min, max).Where(id => !HasNoLength(id)).Select(id => new RoadSectionId(id))];
+
+    private static PublishedRoadNetwork RoadsOf(WorldCapture capture)
+    {
+        ArgumentNullException.ThrowIfNull(capture);
+        return capture.Roads;
+    }
 
     private bool HasNoLength(long id)
     {

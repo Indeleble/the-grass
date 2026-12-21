@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
@@ -16,17 +15,16 @@ namespace TheGrass.Presentation.Tools;
 public sealed record PlanMark(PlanMarkClass Class, IReadOnlyList<TextKey> Texts, IReadOnlyList<Vector2> Metres);
 
 /// <summary>
-/// What the drawing of the plan shows (stories 018a-2a, 040 and 062): one mark per stroke that makes a road, with its
-/// class and the keys of its texts, and the pieces the simulation partitions the plan into, each with the class of its
-/// part. The game only draws this. The pieces are cut in the worker of the preview, once per version of the plan, and
-/// taken when the frame reads them; while a new cut comes the last one is drawn.
+/// What the drawing of the plan shows (stories 018a-2a, 040, 062 and 046): one mark per stroke that makes a road, with
+/// its class and the keys of its texts, the pieces the simulation partitions the plan into, each with the class of its
+/// part, and the ghost up to the resolved point. The game only draws this. The pieces of the plan as placed are cut in
+/// the worker of the preview, once per version of the plan and network, and taken when the frame reads them; while a
+/// new cut comes the last one is drawn. The ghost is cut in the frame (ADR-0016 D6).
 /// </summary>
 public sealed class PlanMarkModel
 {
     /// <summary>A stroke with fewer points draws no road and is no part; the assembler has the same rule (a test crosses them).</summary>
     public const int MinPointsOfAPart = 2;
-
-    private const double MillimetresPerMetre = 1000;
 
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
@@ -63,16 +61,18 @@ public sealed class PlanMarkModel
 
     private readonly ToolPlan _plan;
     private readonly PieceCutter? _cutter;
-    private readonly PreviewLane<Cut>? _cuts;
+    private readonly PreviewLane<PlanCut>? _cuts;
+    private readonly PlanGhostCutter? _ghostCutter;
     private PreviewResult? _result;
     private IReadOnlyList<PlanMark> _marks = [];
     private PlanPieceSet _pieces = PlanPieceSet.Empty;
-    private Cut _cut = Cut.Empty;
+    private PlanCut _cut = PlanCut.Empty;
+    private PublishedRoadNetwork? _network;
+    private (int Version, PublishedRoadNetwork? Network)? _cutAsked;
     private int _builtVersion = -1;
-    private int _cutAsked = -1;
     private bool _stale = true;
     private PlanGhost? _ghost;
-    private int _ghostCuts;
+    private bool _ghostStale = true;
 
     /// <param name="rules">The rules of the roads the pieces are cut with; without them there are no pieces.</param>
     /// <param name="worker">Where the pieces are cut; the one the tools of the game share if none.</param>
@@ -83,7 +83,8 @@ public sealed class PlanMarkModel
         if (rules is { Types.IsDefaultOrEmpty: false })
         {
             _cutter = new PieceCutter(rules);
-            _cuts = new PreviewLane<Cut>(worker ?? PreviewWorker.Shared);
+            _cuts = new PreviewLane<PlanCut>(worker ?? PreviewWorker.Shared);
+            _ghostCutter = new PlanGhostCutter(rules);
         }
     }
 
@@ -94,20 +95,50 @@ public sealed class PlanMarkModel
     public void Close()
     {
         _cuts?.Cancel();
-        _cutAsked = -1;
+        _cutAsked = null;
     }
 
     /// <summary>
     /// Every frame (story 046): the point the click would place, with its anchor, and the network of the last
-    /// publication the view took; null when the cursor resolves nothing or before the first publication.
+    /// publication the view took; null when the cursor resolves nothing or before the first publication. The ghost
+    /// is cut again only when the plan, the point or the network change (CA-H046-3).
     /// </summary>
-    public void Follow(MagnetResult? resolved, PublishedRoadNetwork? network) => (_ghost, _ghostCuts) = (null, 0);
+    public void Follow(MagnetResult? resolved, PublishedRoadNetwork? network)
+    {
+        _network = network;
+        if (_ghostCutter?.Follow(_plan, resolved, network) == true)
+        {
+            _ghostStale = true;
+        }
+    }
 
-    /// <summary>The ghost up to the resolved point; null without a stroke in progress or a point the click places.</summary>
-    public PlanGhost? Ghost => _ghost;
+    /// <summary>
+    /// The ghost up to the point of the last <see cref="Follow"/>; null without a stroke in progress or a point the
+    /// click places. The same ghost while nothing changes.
+    /// </summary>
+    public PlanGhost? Ghost
+    {
+        get
+        {
+            if (_ghostCutter?.Cut is not { } cut || cut.Cut.Version != _plan.Version)
+            {
+                return null;
+            }
+
+            if (_ghostStale)
+            {
+                (_ghost, _ghostStale) = (cut.Classed(CurrentEvaluation()), false);
+            }
+
+            return _ghost;
+        }
+    }
 
     /// <summary>How many times the ghost has been cut into pieces (CA-H046-3).</summary>
-    public int GhostCuts => _ghostCuts;
+    public int GhostCuts => _ghostCutter?.Cuts ?? 0;
+
+    /// <summary>Why the last ghost could not be cut, or null; the same text until another ghost is cut.</summary>
+    public string? GhostFailure => _ghostCutter?.Failure;
 
     /// <summary>True while the cut of a version of the plan is asked for and has not been taken.</summary>
     public bool IsCutting => _cuts?.IsCalculating ?? false;
@@ -116,7 +147,7 @@ public sealed class PlanMarkModel
     public void Show(PreviewResult? result)
     {
         _result = result;
-        _stale = true;
+        (_stale, _ghostStale) = (true, true);
     }
 
     /// <summary>In the order of the plan; the same list while nothing changes, a new one when a cut arrives.</summary>
@@ -174,7 +205,8 @@ public sealed class PlanMarkModel
         (_builtVersion, _stale) = (_plan.Version, false);
     }
 
-    // Asked once per version; the strokes go as a copy, as the plan is changed by the view while the worker cuts.
+    // Asked once per version and network; the strokes go as a copy, as the plan is changed by the view while the
+    // worker cuts. The published network is immutable, so the worker reads it as it is.
     private bool AskAndTakeTheCut()
     {
         if (_cuts is null)
@@ -182,11 +214,12 @@ public sealed class PlanMarkModel
             return false;
         }
 
-        if (_cutAsked != _plan.Version)
+        if (_cutAsked != (_plan.Version, _network))
         {
-            var (cutter, version, strokes) = (_cutter!, _plan.Version, PlanConfirmation.StrokesSeen(_plan).ToArray());
-            _cutAsked = version;
-            _cuts.Request(version, cancel => cutter.CutOf(version, strokes, cancel));
+            var (cutter, version, strokes, network) =
+                (_cutter!, _plan.Version, PlanConfirmation.StrokesSeen(_plan).ToArray(), _network);
+            _cutAsked = (version, network);
+            _cuts.Request(version, cancel => cutter.CutOf(version, strokes, network, cancel));
         }
 
         if (!_cuts.TryCollect(out var cut))
@@ -229,7 +262,7 @@ public sealed class PlanMarkModel
         var metres = new List<Vector2>(points.Count);
         foreach (var point in points)
         {
-            metres.Add(new Vector2((float)(point.X / MillimetresPerMetre), (float)(point.Z / MillimetresPerMetre)));
+            metres.Add(PlanCut.MetresOf(point));
         }
 
         marks.Add(MarkOf(marks.Count, metres, evaluation, status));
@@ -254,138 +287,37 @@ public sealed class PlanMarkModel
             texts.Add(ReasonKeys.GetValueOrDefault(reason.Code, UnknownReasonKey));
         }
 
-        return new PlanMark(ClassOf(planPart.Class), texts, metres);
+        return new PlanMark(PlanCut.ClassOf(planPart.Class), texts, metres);
     }
 
-    private static PlanMarkClass ClassOf(PlanPartClass partClass) => partClass switch
-    {
-        PlanPartClass.Buildable => PlanMarkClass.Buildable,
-        PlanPartClass.Adjusted => PlanMarkClass.Adjusted,
-        _ => PlanMarkClass.NotBuildable,
-    };
-
-    // The part a piece belongs to gives its class; a piece of no part of the plan, or of one with no answer, has none.
-    private static PlanMarkClass ClassOfSection(int section, PlanEvaluation? evaluation) =>
-        evaluation is not null && section >= 0 && section < evaluation.Parts.Count
-            ? ClassOf(evaluation.Parts[section].Class)
-            : PlanMarkClass.Unknown;
-
     /// <summary>
-    /// Cuts the plan into the pieces of the simulation (038) over the strokes rounded as the tool rounds them (039), in
-    /// the worker of the preview (062): it reads only its arguments and the rules, and writes nothing the view reads.
+    /// Cuts the plan into the pieces of the simulation (038) over the strokes rounded as the tool rounds them (039)
+    /// and the published network (046), in the worker of the preview (062): it reads only its arguments and the
+    /// rules, and writes nothing the view reads.
     /// </summary>
     private sealed class PieceCutter(IRoadRulesReader rules)
     {
-        // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table, as the controller does]
-        private readonly RoadPlanAssembler _assembler = new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
+        private readonly RoadPlanAssembler _assembler = PlanCut.AssemblerOf(rules);
 
         // A failure is a state of the drawing (no pieces, the marks still drawn), told once per version, never a crash
         // of the worker nor an error every frame. A cancellation is no failure: the lane gives nothing for it.
-        public Cut CutOf(int version, IReadOnlyList<PlanStroke> strokes, CancellationToken cancel)
+        public PlanCut CutOf(
+            int version, IReadOnlyList<PlanStroke> strokes, PublishedRoadNetwork? network, CancellationToken cancel)
         {
             try
             {
-                return CutOrThrow(version, strokes, cancel);
+                var assembled = _assembler.Assemble(strokes);
+                cancel.ThrowIfCancellationRequested();
+                var pieces = RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules);
+                cancel.ThrowIfCancellationRequested();
+                return PlanCut.Of(version, pieces);
             }
 #pragma warning disable CA1031 // Any failure of the cut is a state of the drawing, as a failure of an evaluator is one of the preview.
             catch (Exception exception) when (exception is not OperationCanceledException)
 #pragma warning restore CA1031
             {
-                var failure = string.IsNullOrEmpty(exception.Message) ? exception.GetType().Name : exception.Message;
-                return Cut.Empty with { Version = version, Failure = failure };
+                return PlanCut.Empty with { Version = version, Failure = PlanCut.FailureOf(exception) };
             }
         }
-
-        private Cut CutOrThrow(int version, IReadOnlyList<PlanStroke> strokes, CancellationToken cancel)
-        {
-            var assembled = _assembler.Assemble(strokes);
-            cancel.ThrowIfCancellationRequested();
-            var pieces = RoadPlanPieces.Of(assembled.Plan, EmptyNetwork.Instance, rules);
-            cancel.ThrowIfCancellationRequested();
-            var set = new PlanPieceSet(
-                [.. pieces.Vertices.Select(vertex => new PlanPointMm(vertex.X, vertex.Z))],
-                [.. pieces.Pieces.Select(piece => new PlanPiece(PlanMarkClass.Unknown, piece.Contour))],
-                [.. pieces.Border.Select(edge => new PlanEdge(edge.From, edge.To))]);
-            return new Cut(version, set, [.. pieces.Pieces.Select(piece => piece.Kind)], PartsOf(pieces));
-        }
-
-        // A junction takes the gravest class of the parts that reach it: those of the pieces that share a vertex with
-        // it. [PREGUNTA: aplicada la recomendada — rule 3 gives the junction a state of its own, but the evaluator
-        // still gives classes by section; until it gives parts of junctions, the gravest of its branches]
-        private static ImmutableArray<ImmutableArray<int>> PartsOf(RoadPieces pieces)
-        {
-            var sectionsAt = new Dictionary<int, List<int>>();
-            foreach (var piece in pieces.Pieces.Where(piece => piece.Kind != RoadPieceKind.Junction))
-            {
-                foreach (var vertex in piece.Contour)
-                {
-                    if (!sectionsAt.TryGetValue(vertex, out var sections))
-                    {
-                        sectionsAt[vertex] = sections = [];
-                    }
-
-                    sections.Add(piece.Section);
-                }
-            }
-
-            return [.. pieces.Pieces.Select(piece => PartsOf(piece, sectionsAt))];
-        }
-
-        private static ImmutableArray<int> PartsOf(RoadPiece piece, Dictionary<int, List<int>> sectionsAt)
-        {
-            if (piece.Kind != RoadPieceKind.Junction)
-            {
-                return [piece.Section];
-            }
-
-            var branches = piece.Contour.SelectMany(vertex => sectionsAt.GetValueOrDefault(vertex) ?? []);
-            return [.. branches.Append(piece.Section).Distinct().Order()];
-        }
-    }
-
-    /// <summary>The pieces of one version of the plan, as the worker cut them.</summary>
-    /// <param name="Parts">For each piece, the sections of the plan whose class it takes.</param>
-    /// <param name="Failure">Why the cut failed, or null.</param>
-    private sealed record Cut(
-        int Version, PlanPieceSet Set, ImmutableArray<RoadPieceKind> Kinds, ImmutableArray<ImmutableArray<int>> Parts)
-    {
-        public static Cut Empty { get; } = new(-1, PlanPieceSet.Empty, [], []);
-
-        public string? Failure { get; init; }
-
-        /// <summary>The pieces with the classes of an answer to their version, or unknown without one.</summary>
-        public PlanPieceSet Classed(PlanEvaluation? evaluation)
-        {
-            if (Kinds.IsEmpty)
-            {
-                return PlanPieceSet.Empty;
-            }
-
-            var pieces = ImmutableArray.CreateBuilder<PlanPiece>(Kinds.Length);
-            for (var piece = 0; piece < Kinds.Length; piece++)
-            {
-                var pieceClass = Parts[piece].Max(section => ClassOfSection(section, evaluation));
-                pieces.Add(Set.Pieces[piece] with { Class = pieceClass });
-            }
-
-            return Set with { Pieces = pieces.MoveToImmutable() };
-        }
-    }
-
-    // The plan of this story joins nothing built: story 046 gives the pieces the reader of the network.
-    // [PREGUNTA: aplicada la recomendada — an empty reader here, which 046 replaces with the real one]
-    private sealed class EmptyNetwork : IRoadNetworkReader
-    {
-        public static EmptyNetwork Instance { get; } = new();
-
-        public RoadNode Node(RoadNodeId id) => throw new InvalidOperationException(NoRoads);
-
-        public RoadSection Section(RoadSectionId id) => throw new InvalidOperationException(NoRoads);
-
-        public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => throw new InvalidOperationException(NoRoads);
-
-        public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) => [];
-
-        private const string NoRoads = "The plan is drawn with no roads of the network around it.";
     }
 }
