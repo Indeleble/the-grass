@@ -65,13 +65,7 @@ public sealed class ProjectedMagnetScreen(IMagnetProjection projection, Func<flo
 /// </summary>
 /// <param name="ViewHeightPx">The height of the view, in pixels.</param>
 /// <param name="FieldOfViewDeg">The vertical field of view of the camera, in degrees.</param>
-public readonly record struct MagnetCameraPose(Vector3 Position, Vector3 Forward, float ViewHeightPx, float FieldOfViewDeg)
-{
-    // Stub for the failing test: still compares only where the camera stands and looks.
-    public bool Equals(MagnetCameraPose other) => Position == other.Position && Forward == other.Forward;
-
-    public override int GetHashCode() => HashCode.Combine(Position, Forward);
-}
+public readonly record struct MagnetCameraPose(Vector3 Position, Vector3 Forward, float ViewHeightPx, float FieldOfViewDeg);
 
 /// <summary>What the marker of the magnet shows: the point it joins, its ring and the announcement (story 045).</summary>
 /// <param name="RingRadiusM">The real radius of the magnet at <paramref name="Point"/>; null when nothing engages.</param>
