@@ -28,28 +28,64 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // A stroke of a single point is a start that was never continued: it draws no road.
     private const int MinPointsOfASection = 2;
 
+    // A stroke as it goes in the plan: where it begins, its canonical form, how it was drawn and what was opened.
+    private sealed record AssembledStroke(Mm2 Start, Stroke Stroke, RoadPlanMode Mode, ImmutableArray<bool> Adjusted);
+
     /// <summary>
-    /// One section per stroke with a road in it, a polyline that follows the terrain with each kink rounded with
-    /// the minimum radius (CA-H039-5).
+    /// One section per stroke with a road in it, following the terrain: a stroke with arcs as they were placed, in
+    /// curve mode (CA-H050-5), and a straight one as a polyline with each kink rounded with the minimum radius
+    /// (CA-H039-5). Each point keeps its anchor.
     /// </summary>
     public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
     {
         ArgumentNullException.ThrowIfNull(strokes);
         var drawn = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection)
-            .Select(stroke => (Start: stroke.Points[0], Fitted: Rounded(stroke)))
-            .Where(stroke => stroke.Fitted is not null)
+            .Select(stroke => stroke.HasArcs ? AsPlaced(stroke) : Rounded(stroke))
+            .OfType<AssembledStroke>()
             .ToList();
-        var sections = drawn.Select(stroke => SectionOf(stroke.Fitted!.Stroke)).ToImmutableArray();
-        var modes = drawn.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
 
         return new(
-            new RoadPlan(sections), modes, [.. drawn.Select(stroke => stroke.Start)], [.. drawn.Select(stroke => AdjustedOf(stroke.Fitted!))]);
+            new RoadPlan([.. drawn.Select(stroke => SectionOf(stroke.Stroke))]),
+            [.. drawn.Select(stroke => stroke.Mode)],
+            [.. drawn.Select(stroke => stroke.Start)],
+            [.. drawn.Select(stroke => stroke.Adjusted)]);
     }
 
-    private FittedStroke? Rounded(PlanStroke stroke) => StraightStroke.Round([.. stroke.Points], widthMm, limits);
+    // [PREGUNTA: aplicada la recomendada] The lines between the arcs of a stroke are sent as they are, kinks and all:
+    // the arcs were resolved by the tool (051), and rounding the kinks of that stroke would move them.
+    private static AssembledStroke AsPlaced(PlanStroke stroke)
+    {
+        var points = stroke.Points.Select((point, i) => new StrokePoint(point, stroke.Anchors[i])).ToArray();
+        var primitives = stroke.Spans.Select(span => span.Primitive).ToArray();
 
-    private static ImmutableArray<bool> AdjustedOf(FittedStroke fitted) =>
-        [.. Enumerable.Range(0, fitted.Stroke.Primitives.Length).Select(fitted.IsAdjusted)];
+        return new(
+            stroke.Points[0], new Stroke(points, primitives), RoadPlanMode.Curve,
+            [.. stroke.Spans.Select(span => span.IsAdjusted)]);
+    }
+
+    // Rounding never moves a point it keeps, so each anchor goes back to the point at its position. A rounded kink is
+    // no longer a point of the stroke and its anchor goes with it.
+    private AssembledStroke? Rounded(PlanStroke stroke)
+    {
+        if (StraightStroke.Round([.. stroke.Points], widthMm, limits) is not { } fitted)
+        {
+            return null;
+        }
+
+        var anchors = new Dictionary<Mm2, Anchor>();
+        for (var i = 0; i < stroke.Points.Count; i++)
+        {
+            anchors.TryAdd(stroke.Points[i], stroke.Anchors[i]);
+        }
+
+        var points = fitted.Stroke.Points.ToArray()
+            .Select(point => point with { Anchor = anchors.GetValueOrDefault(point.Position) })
+            .ToArray();
+        var adjusted = Enumerable.Range(0, fitted.Stroke.Primitives.Length).Select(fitted.IsAdjusted);
+
+        return new(
+            stroke.Points[0], new Stroke(points, fitted.Stroke.Primitives), RoadPlanMode.Straight, [.. adjusted]);
+    }
 
     private RoadPlanSection SectionOf(Stroke stroke) =>
         new(stroke, widthMm, typeId, RoadProfileMode.FollowTerrain);

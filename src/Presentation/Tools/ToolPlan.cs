@@ -49,23 +49,69 @@ public sealed class ToolPlan : IToolPlanSlot
 
     /// <summary>Adds the resolved point of the cursor, which is rounded to millimetres here and never again.</summary>
     /// <returns>Null, or the id of the reason why the point was not placed.</returns>
-    public string? PlacePoint(double xMetres, double zMetres)
+    public string? PlacePoint(double xMetres, double zMetres, Anchor anchor = default) =>
+        Place(ToMillimetres(xMetres, zMetres), anchor, default);
+
+    /// <summary>
+    /// Adds an arc from the last point to the resolved end, which is rounded to millimetres here and never again: one
+    /// click, and one step.
+    /// </summary>
+    /// <param name="span">The arc, with its sagitta in millimetres and whether it was opened to the minimum radius.</param>
+    /// <returns>Null, or the id of the reason why the arc was not placed.</returns>
+    /// <exception cref="InvalidOperationException">There is no stroke in progress for the arc to start from.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// An arc over half a turn, which has to be split before it is placed (ADR-0016 D3).
+    /// </exception>
+    public string? PlaceArc(double endXMetres, double endZMetres, PlanSpan span, Anchor anchor = default)
     {
-        var point = new Mm2(ToMillimetres(xMetres), ToMillimetres(zMetres));
-        if (_content.Current.Count > 0 && IsTooClose(_content.Current[^1], point))
+        if (_content.Current.Count == 0)
+        {
+            throw new InvalidOperationException("An arc starts at the last point of the stroke in progress.");
+        }
+
+        var end = ToMillimetres(endXMetres, endZMetres);
+        if (IsTooClose(_content.Current[^1], end))
         {
             return JunctionLimits.NodeSpacingReason;
         }
 
-        Do(new PointPlaced(point));
-        return null;
+        // Called for its check alone: the limit of half the chord is written only there.
+        _ = ArcSampling.ChordCount(_content.Current[^1], end, span.Primitive.SagittaMm);
+
+        return Place(end, anchor, span);
+    }
+
+    /// <summary>The stroke in progress, with its anchors and spans; null when there is none.</summary>
+    public PlanStroke? CurrentPlanStroke => _content.Current.Count > 0 ? _content.CurrentStroke() : null;
+
+    /// <summary>
+    /// Opens a finished stroke again as the stroke in progress, to be continued from one of its ends (rule 11): from
+    /// its start it is reversed. One step, which undoing turns back into the stroke as it was, in its place.
+    /// </summary>
+    /// <exception cref="ArgumentException">The stroke is not of the plan.</exception>
+    /// <exception cref="InvalidOperationException">A stroke is already in progress.</exception>
+    public void Reopen(PlanStroke stroke, StrokeEnd end)
+    {
+        ArgumentNullException.ThrowIfNull(stroke);
+        var index = _content.Strokes.IndexOf(stroke);
+        if (index < 0)
+        {
+            throw new ArgumentException("Only a finished stroke of this plan can be reopened.", nameof(stroke));
+        }
+
+        if (_content.Current.Count > 0)
+        {
+            throw new InvalidOperationException("A stroke is in progress: it has to be finished first.");
+        }
+
+        Do(new StrokeReopened(stroke, end == StrokeEnd.Start ? stroke.Reversed() : stroke, index));
     }
 
     public void FinishStroke()
     {
         if (_content.Current.Count > 0)
         {
-            Do(new StrokeFinished(new PlanStroke(_content.Current)));
+            Do(new StrokeFinished(_content.CurrentStroke()));
         }
     }
 
@@ -106,9 +152,20 @@ public sealed class ToolPlan : IToolPlanSlot
 
         RaiseIf(HasContent);
         _content.Strokes.Clear();
-        _content.Current.Clear();
+        _content.ClearCurrent();
         _history.Clear();
         return true;
+    }
+
+    private string? Place(Mm2 point, Anchor anchor, PlanSpan span)
+    {
+        if (_content.Current.Count > 0 && IsTooClose(_content.Current[^1], point))
+        {
+            return JunctionLimits.NodeSpacingReason;
+        }
+
+        Do(new PointPlaced(point, anchor, span));
+        return null;
     }
 
     private void Do(IPlanStep step)
@@ -125,6 +182,9 @@ public sealed class ToolPlan : IToolPlanSlot
         long z = point.Z - last.Z;
         return (x * x) + (z * z) < _minSpacingSquared;
     }
+
+    private static Mm2 ToMillimetres(double xMetres, double zMetres) =>
+        new(ToMillimetres(xMetres), ToMillimetres(zMetres));
 
     private static int ToMillimetres(double metres) =>
         checked((int)Math.Round(metres * MillimetresPerMetre, MidpointRounding.AwayFromZero));

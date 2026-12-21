@@ -11,11 +11,28 @@ internal interface IPlanStep
     void Revert(PlanContent content);
 }
 
-internal sealed class PointPlaced(Mm2 point) : IPlanStep
+/// <summary>One click: a point, with the line or the whole arc that reaches it (rule 6).</summary>
+internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span) : IPlanStep
 {
-    public void Apply(PlanContent content) => content.Current.Add(point);
+    public void Apply(PlanContent content) => content.Add(point, anchor, span);
 
-    public void Revert(PlanContent content) => content.Current.RemoveAt(content.Current.Count - 1);
+    public void Revert(PlanContent content) => content.RemoveLast();
+}
+
+/// <summary>A finished stroke opened again as the stroke in progress, maybe reversed; it goes back to its place.</summary>
+internal sealed class StrokeReopened(PlanStroke stroke, PlanStroke reopened, int index) : IPlanStep
+{
+    public void Apply(PlanContent content)
+    {
+        content.Strokes.RemoveAt(index);
+        content.Load(reopened);
+    }
+
+    public void Revert(PlanContent content)
+    {
+        content.ClearCurrent();
+        content.Strokes.Insert(index, stroke);
+    }
 }
 
 /// <summary>A stroke of a single point is not kept, but ending it is a step all the same.</summary>
@@ -25,7 +42,7 @@ internal sealed class StrokeFinished(PlanStroke stroke) : IPlanStep
 
     public void Apply(PlanContent content)
     {
-        content.Current.Clear();
+        content.ClearCurrent();
         if (stroke.Points.Count >= FewestPoints)
         {
             content.Strokes.Add(stroke);
@@ -35,7 +52,7 @@ internal sealed class StrokeFinished(PlanStroke stroke) : IPlanStep
     public void Revert(PlanContent content)
     {
         content.Strokes.Remove(stroke);
-        content.Current.AddRange(stroke.Points);
+        content.Load(stroke);
     }
 }
 
@@ -72,9 +89,10 @@ internal sealed class PlanHistory(PlanContent content)
 
     public bool Undo() => CanUndo && TakeBack(_done.Count - 1);
 
-    // A plan that came back after the point does not depend on it, so the point can be taken from under it.
+    // A plan that came back after the point does not depend on it, so the point can be taken from under it. A
+    // reopened stroke was the last click of the stroke in progress: no point placed before it can go first.
     public bool UndoLastPoint() =>
-        content.Current.Count > 0 && TakeBack(_done.FindLastIndex(step => step is PointPlaced));
+        content.Current.Count > 0 && TakeBack(_done.FindLastIndex(step => step is PointPlaced or StrokeReopened));
 
     public bool Redo()
     {

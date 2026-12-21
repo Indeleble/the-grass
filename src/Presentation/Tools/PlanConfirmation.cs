@@ -153,11 +153,11 @@ public sealed class PlanConfirmation(
         return StartOf(assembler.Assemble(StrokesSeen(plan)), part);
     }
 
-    /// <summary>The strokes the view evaluates: those finished and the one in progress.</summary>
+    /// <summary>The strokes the view evaluates: those finished and the one in progress, with its arcs and anchors.</summary>
     public static IReadOnlyList<PlanStroke> StrokesSeen(ToolPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return plan.CurrentStroke.Count == 0 ? plan.Strokes : [.. plan.Strokes, new PlanStroke(plan.CurrentStroke)];
+        return plan.CurrentPlanStroke is { } current ? [.. plan.Strokes, current] : plan.Strokes;
     }
 
     private void Settle(Pending pending, PreviewResult answer)
