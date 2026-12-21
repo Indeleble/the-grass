@@ -19,7 +19,8 @@ internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEn
 /// <summary>What the ramps of a section are checked with.</summary>
 /// <param name="RampMm">`junction_ramp_m`.</param>
 /// <param name="MaxRisePpm">The steepest rise of the section, from `max_slope_deg` of its type, in millionths.</param>
-internal readonly record struct RampLimits(int RampMm, int MaxRisePpm);
+/// <param name="WidthMm">The width of the section: its ramps are read on the axis and on both edges.</param>
+internal readonly record struct RampLimits(int RampMm, int MaxRisePpm, int WidthMm);
 
 /// <summary>A ramp beside a platform, from and to along the axis of its section.</summary>
 /// <param name="PieceAxis">The axis of the piece it lies on, which starts at <paramref name="PieceFromMm"/>.</param>
@@ -101,7 +102,7 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var level = Over(sectionAxis, pieces, limits.RampMm, profile);
 
         return pieces.SelectMany(piece => RampsOf(sectionAxis.Span, piece, limits.RampMm))
-            .Where(ramp => IsSteeper(ramp, level, limits.MaxRisePpm))
+            .Where(ramp => IsSteeper(ramp, level, limits))
             .Select(ramp => (ramp.FromMm, ramp.ToMm))
             .ToList();
     }
@@ -134,17 +135,26 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     private static long RampLength(long from, long to, RampedPiece piece, int rampMm) =>
         Math.Clamp(to - from - (piece.From?.CutMm ?? 0) - (piece.To?.CutMm ?? 0), 0, rampMm);
 
-    private static bool IsSteeper(Ramp ramp, Func<Mm2, long, int> level, int maxRisePpm)
+    // A platform tilted across leaves the edges of a ramp steeper than its axis (story 073), so all three are read.
+    private static bool IsSteeper(Ramp ramp, Func<Mm2, long, int> level, RampLimits limits)
     {
         var lengths = TerrainFollowingProfile.LengthsOf(ramp.PieceAxis.Span);
-        var samples = SamplesOf(ramp)
-            .Select(at => (At: at, Height: level(PointAt(ramp, lengths, at), at)))
-            .ToList();
+        var stations = SamplesOf(ramp).Select(at => (At: at, Station: StationAt(ramp, lengths, at))).ToList();
 
-        return samples.Zip(samples.Skip(1)).Any(pair =>
-            (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits) * PartsPerMillion
-            > (Int128)maxRisePpm * (pair.Second.At - pair.First.At) * GroundSurface.TenthMmPerMm);
+        return LinesOf(limits.WidthMm).Any(offsetMm =>
+        {
+            var samples = stations
+                .Select(station => (station.At, Height: level(station.Station.Beside(offsetMm), station.At)))
+                .ToList();
+
+            return samples.Zip(samples.Skip(1)).Any(pair =>
+                (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits) * PartsPerMillion
+                > (Int128)limits.MaxRisePpm * (pair.Second.At - pair.First.At) * GroundSurface.TenthMmPerMm);
+        });
     }
+
+    // The axis and the two edges of a section, as how far beside the axis they lie.
+    private static int[] LinesOf(int widthMm) => widthMm / 2 == 0 ? [0] : [0, widthMm / 2, -(widthMm / 2)];
 
     // The levels are laid cell by cell, so the ramp is read at that step and at its two ends.
     private static IEnumerable<long> SamplesOf(Ramp ramp)
@@ -157,8 +167,8 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         yield return ramp.ToMm;
     }
 
-    // The point of the axis of the piece of a ramp at a distance along its section.
-    private static Mm2 PointAt(Ramp ramp, long[] lengths, long alongSectionMm)
+    // The point of the axis of the piece of a ramp at a distance along its section, and the chord it lies on.
+    private static AxisStation StationAt(Ramp ramp, long[] lengths, long alongSectionMm)
     {
         var axis = ramp.PieceAxis.Span;
         var distance = alongSectionMm - ramp.PieceFromMm;
@@ -172,14 +182,26 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var run = lengths[chord] - lengths[chord - 1];
         if (run == 0)
         {
-            return from;
+            return new(from, from, to, run);
         }
 
         var along = Math.Clamp(distance - lengths[chord - 1], 0, run);
-
-        return new(
+        var point = new Mm2(
             (int)(from.X + Exact.Rounded((Int128)((long)to.X - from.X) * along, run)),
             (int)(from.Z + Exact.Rounded((Int128)((long)to.Z - from.Z) * along, run)));
+
+        return new(point, from, to, run);
+    }
+
+    // A point of an axis on the chord from one vertex to the next, whose length is the run.
+    private readonly record struct AxisStation(Mm2 Point, Mm2 From, Mm2 To, long Run)
+    {
+        // The point square to the chord at that distance; a chord of no length has no side.
+        public Mm2 Beside(int offsetMm) => Run == 0 || offsetMm == 0
+            ? Point
+            : new(
+                (int)(Point.X - Exact.Rounded((Int128)((long)To.Z - From.Z) * offsetMm, Run)),
+                (int)(Point.Z + Exact.Rounded((Int128)((long)To.X - From.X) * offsetMm, Run)));
     }
 
     // A piece is a slice of the axis of its section: where it lies in it is how far along it starts and ends, also

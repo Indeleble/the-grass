@@ -226,7 +226,10 @@ internal sealed partial class RoadPlanChecks
         : RoadPlanRamps.TooSteep(
                 _topology[section].Axis.AsMemory(),
                 _junctions.RampsOf(section),
-                new(_rules.Elevation.JunctionRampMm, _elevation.MaxRiseOf(_plan.Sections[section])),
+                new(
+                    _rules.Elevation.JunctionRampMm,
+                    _elevation.MaxRiseOf(_plan.Sections[section]),
+                    _plan.Sections[section].WidthMm),
                 _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]))
             .Select(ramp => ClassedReason.NotBuildable(RoadPlanReasons.RampTooSteep, ramp.FromMm, ramp.ToMm));
 
