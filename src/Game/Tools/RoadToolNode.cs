@@ -169,7 +169,14 @@ public partial class RoadToolNode : Node3D
         _keys.PointerMoved -= OnPointerMoved;
     }
 
-    private void OnKeyPressed(KeyPress press) => _magnet!.KeyChanged(press, down: true);
+    // A text field with the keyboard keeps its keys (camera and controls, rule 15); releases always pass.
+    private void OnKeyPressed(KeyPress press)
+    {
+        if (!_keys.TextFieldHasFocus)
+        {
+            _magnet!.KeyChanged(press, down: true);
+        }
+    }
 
     private void OnKeyReleased(string physicalKey) => _magnet!.KeyChanged(new KeyPress(physicalKey, string.Empty), down: false);
 
