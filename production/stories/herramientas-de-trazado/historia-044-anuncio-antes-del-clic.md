@@ -1,7 +1,7 @@
 # Historia 044: El anuncio antes del clic (qué unión hará el imán)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 043)
+> **Estado**: Lista (043 integrada el 2026-12-21; recuenta los archivos al empezar)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S-M
