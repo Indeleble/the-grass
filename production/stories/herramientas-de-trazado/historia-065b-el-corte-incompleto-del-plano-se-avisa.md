@@ -1,12 +1,12 @@
 # Historia 065b: El corte incompleto del plano se avisa
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 065a; en serie con la 063 por `PlanDrawing.cs`; sale de la 065 al partirla tras la previa r509, M3; criterios revisados por r507 y corregidos tras la previa r508)
+> **Estado**: En curso (rama `sesion/r523-065b`; tras la 065a; en serie con la 063 por `PlanDrawing.cs`; sale de la 065 al partirla tras la previa r509, M3; criterios revisados por r507 y corregidos tras la previa r508)
 > **Capa**: Presentación (triangulación y su aviso)
 > **Tipo**: Lógica + Visual
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-20 (r507: nace de partir la 065; su CA-H065-2 pasa a CA-H065b-1 y su CA-H065-6 a CA-H065b-2, con el mismo texto)
+> **Última actualización**: 2026-12-21 (r523: en curso). Antes: 2026-12-20 (r507: nace de partir la 065; su CA-H065-2 pasa a CA-H065b-1 y su CA-H065-6 a CA-H065b-2, con el mismo texto)
 
 ## Contexto
 **Origen**: el mismo que la [065a](historia-065a-las-tiras-que-pasan-junto-a-si-mismas-se-parten.md): captura `caminosmal4` (usuario, 2026-12-20) y diagnóstico `production/informes/diagnosticos/diagnostico-triangulo-sin-relleno-2026-12-20.md` (sesión r492).
@@ -39,6 +39,18 @@ Partir la tira y la razón nueva del evaluador (065a); fusionar el solape como u
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación en CA-H065b-1, con **Fallo inicial** (la aserción que falla) y **Verde final**. CA-H065b-2 queda pendiente de captura.
+
+**Fallo inicial** (r523, con la firma `PlanMesh.Failure` siempre nula):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMeshFailureTests" -m:1`
+```
+Con error ...PlanMeshFailureTests.ARingThatIsNotSimple_GivesAFailure_WithoutTheCache
+   Assert.NotNull() Failure: Value is null
+Con error ...PlanMeshFailureTests.ARingThatIsNotSimple_GivesAFailure_AlsoFromTheCache
+   Assert.NotNull() Failure: Value is null
+Con error ...PlanMeshFailureTests.ARingThatIsNotSimple_GivesAFailure
+   Assert.NotNull() Failure: Value is null
+Pruebas totales: 4  (ASimpleRing_GivesAllItsTriangles_AndNoFailure pasa: es la de no regresión)
+```
 
 ## Dependencias
 - Depende de: **065a integrada** (la captura de CA-H065b-2 solo sale con relleno con la tira ya partida; y así no hay dos ramas a la vez sobre el plano). La 065a depende a su vez de la cadena 066 → 067.

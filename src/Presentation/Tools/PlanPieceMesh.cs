@@ -36,8 +36,13 @@ public sealed record PlanMeshPart(PlanMarkClass Class, ImmutableArray<int> Trian
 /// <param name="VerticesMm">Each vertex in millimetres of the map.</param>
 /// <param name="Metres">Each vertex in metres from <paramref name="Origin"/>: x and z.</param>
 /// <param name="Parts">One per class that has pieces, in the order of the classes.</param>
+/// <param name="Failure">Why some piece was only partly cut into triangles (story 065b), or null if all were cut.</param>
 public sealed record PlanMesh(
-    PlanPointMm Origin, ImmutableArray<PlanPointMm> VerticesMm, ImmutableArray<Vector2> Metres, ImmutableArray<PlanMeshPart> Parts)
+    PlanPointMm Origin,
+    ImmutableArray<PlanPointMm> VerticesMm,
+    ImmutableArray<Vector2> Metres,
+    ImmutableArray<PlanMeshPart> Parts,
+    string? Failure = null)
 {
     public static PlanMesh Empty { get; } = new(default, [], [], []);
 }
