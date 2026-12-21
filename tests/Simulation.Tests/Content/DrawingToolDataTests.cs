@@ -70,6 +70,7 @@ public sealed class DrawingToolDataTests : IDisposable
     [Theory]
     [InlineData("snap_distance_px", "4")]
     [InlineData("snap_distance_px", "40")]
+    [InlineData("max_snap_distance_m", "2")]
     [InlineData("max_snap_distance_m", "20")]
     [InlineData("max_layout_m_per_px", "0.2")]
     [InlineData("max_layout_m_per_px", "5")]
