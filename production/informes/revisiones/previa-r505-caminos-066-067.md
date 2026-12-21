@@ -45,5 +45,7 @@ Commits `974987a1..06430b0a` (7, tras el merge `a159ee76`); producción: solo `R
 - Clase (b) (quiebros muy cerrados en tramo corto: tira invertida, `(100000,100000)→(120000,100000)→(106000,110000)→(126000,110000)`), anterior a la rama: entra en `hallazgos-abiertos.md` con historia `Lista` (regla 2b); al cerrarla, los generadores pueden volver a exigir contorno simple a todos.
 - Siguen pendientes de usuario: CA-H067-6 (captura) y la decisión del cruce por vértice/«P».
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+**Repaso del último commit `7dfc32a9` (m4: cerrado).** Solo texto en las fichas 066 y 067: las citas a la 065 pasan a 065a (solape, U a 3 m, deuda TD-468, orden de la cadena, CA-H065a-4, que existe en la ficha 065a de main, `:54`) y a 065b (hueco con borde sin relleno, que es el corte incompleto de la triangulación de la 065b). Sin cambios de código. Queda 067 `:15` y siguientes sin cita residual a «065» sin letra ni a «CA-H065-4».
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
