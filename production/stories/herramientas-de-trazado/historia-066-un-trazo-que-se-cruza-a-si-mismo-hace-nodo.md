@@ -1,7 +1,7 @@
 # Historia 066: Un trazo que se cruza a sí mismo hace nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (primera de la cadena 066 → 067, sesión r505; después la 065)
+> **Estado**: Implementada (primera de la cadena 066 → 067, sesión r505; después la 065a)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -18,7 +18,7 @@
 Todas las entradas en mm, sección de 4000 de ancho, sin red. Tests sin Godot en `RoadPlanTopologyTests`.
 - [ ] CA-H066-1: la α abierta `(0,0)→(40000,20000)→(40000,0)→(0,20000)` da 4 paradas `[S, X, X, E]` con `X = (20000,10000)` (las dos con la misma identidad `NewNode`), y la pajarita cerrada `(0,0)→(40000,20000)→(40000,0)→(0,20000)→(0,0)` da `[S, X, X, S]`. El evaluador rechaza las dos con `min_ring`. Las dos X salen seguidas tras ordenar (cuerda 0 y cuerda 2, con la cuerda 1 entre ellas): son el caso que el filtro de paradas repetidas **debe conservar**; un filtro de «consecutivas iguales» a secas daría `[S, X, E]` y `[S, X, S]` y falla este criterio. Fallo inicial (aserción): 2 paradas en vez de 4.
 - [ ] CA-H066-2: dos trazos que se cruzan **justo en un vértice** del primero, `(0,0)→(20000,0)→(20000,20000)` y `(10000,-10000)→(30000,10000)` (cruce en `(20000,0)`), dan **una sola** parada en ese vértice en el primer trazo (no dos, aunque el cruce sale de sus dos cuerdas) y una en el segundo. Fallo inicial: al quitar el `DistinctBy` global sin la guarda de paradas repetidas sin eje entre ellas, salen dos; si se escribe antes del cambio y ya pasa, el fallo inicial de la historia es CA-H066-1 y este queda como guarda de la deduplicación (se anota en Evidencias).
-- [ ] CA-H066-3 (no regresión; no necesita fallo inicial, porque hoy ningún trazo se compara consigo mismo y ya pasa: el fallo inicial lo da CA-H066-1): el trazo en U `(0,0)→(20000,0)→(20000,3000)→(0,3000)`, que pasa a 3000 mm de sí mismo sin cortarse, **no** da nodo propio (queda para la 065); el quiebro de 90° `(0,0)→(20000,0)→(20000,20000)` no da nodo en `(20000,0)` (cuerdas contiguas); y el cuadrado cerrado `(0,0)→(30000,0)→(30000,30000)→(0,30000)→(0,0)` no da nodo en `(0,0)` (primera y última cuerda). Guarda de N4 (con `min_node_spacing_m` de `data/logistics/roads/limits.jsonc`, 2 m hoy): con el tramo existente N`(0,0)`→M`(20000,0)`, el trazo libre `(-9000,-10000)→(11000,10000)` corta N→M en `(1000,0)`, a 1000 mm de N (`Crossings` da N allí), y pasa a 707 mm de N con pie en `(500,-500)` (`PassedNodes` da N allí, a otra distancia de la misma cuerda): da **una sola** parada en N, `[S, N, E]`, nunca `[S, N, N, E]`; si se fija con otro espaciado, se escalan las cotas para que corte el tramo a menos del espaciado de N.
+- [ ] CA-H066-3 (no regresión; no necesita fallo inicial, porque hoy ningún trazo se compara consigo mismo y ya pasa: el fallo inicial lo da CA-H066-1): el trazo en U `(0,0)→(20000,0)→(20000,3000)→(0,3000)`, que pasa a 3000 mm de sí mismo sin cortarse, **no** da nodo propio (queda para la 065a); el quiebro de 90° `(0,0)→(20000,0)→(20000,20000)` no da nodo en `(20000,0)` (cuerdas contiguas); y el cuadrado cerrado `(0,0)→(30000,0)→(30000,30000)→(0,30000)→(0,0)` no da nodo en `(0,0)` (primera y última cuerda). Guarda de N4 (con `min_node_spacing_m` de `data/logistics/roads/limits.jsonc`, 2 m hoy): con el tramo existente N`(0,0)`→M`(20000,0)`, el trazo libre `(-9000,-10000)→(11000,10000)` corta N→M en `(1000,0)`, a 1000 mm de N (`Crossings` da N allí), y pasa a 707 mm de N con pie en `(500,-500)` (`PassedNodes` da N allí, a otra distancia de la misma cuerda): da **una sola** parada en N, `[S, N, E]`, nunca `[S, N, N, E]`; si se fija con otro espaciado, se escalan las cotas para que corte el tramo a menos del espaciado de N.
 - [ ] CA-H066-4: la α abierta de CA-H066-1 más la recta `(10000,-10000)→(10000,30000)`, que corta la primera cuerda de la α en `(10000,5000)` y la tercera en `(10000,15000)`: la α da 6 paradas `[S, (10000,5000), X, X, (10000,15000), E]` con `X = (20000,10000)`, y la recta 4 `[S', (10000,5000), (10000,15000), E']`; cada cruce entre trazos es un nodo compartido por los dos, y ninguna pasada se pierde por el filtro de paradas repetidas. Fallo inicial (aserción): la α da 4 paradas, sin las dos de X.
 - [ ] CA-H066-5: los tests de 038/040/057 siguen en verde; hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
 
@@ -26,11 +26,11 @@ Todas las entradas en mm, sección de 4000 de ancho, sin red. Tests sin Godot en
 Producción (1): `src/Simulation/Roads/RoadPlanTopology.cs` (`SectionResolver`: `_otherAxes`/`PlanCrossings` y el filtro de `:146`).
 
 ## Fuera de alcance
-Dibujar las piezas con anillo que salen de `Edges` (067); la tira que pasa cerca de sí misma sin cortarse (065); el imán al propio plano (043).
+Dibujar las piezas con anillo que salen de `Edges` (067); la tira que pasa cerca de sí misma sin cortarse (065a); el imán al propio plano (043).
 
 ## Dependencias
 - Depende de: 058 integrada (hecho).
-- Cadena: **066 → 067** en una sola sesión y rama (comparten `RoadPlanTopology.cs`, y la 066 sola rompe el dibujo de la α); la rama se integra con las dos. La 065 va después, en otra sesión.
+- Cadena: **066 → 067** en una sola sesión y rama (comparten `RoadPlanTopology.cs`, y la 066 sola rompe el dibujo de la α); la rama se integra con las dos. La 065a va después, en otra sesión.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
@@ -58,4 +58,4 @@ Autorrevisión tras el filtro sin modelo (premisas sin hallazgos; batería rápi
 - **Desvío del texto de la ficha** `[PREGUNTA: aplicada la recomendada]`: el cruce propio cuenta solo si el punto es **interior a las dos cuerdas** (`IsWithinBoth`). Con «cuerdas no contiguas» a secas, los trazos que vuelven sobre su línea de la 038 (r434 n1 y n2: `C→A→B→A→D`, `C→A→B→E→F`) tocaban su propio vértice y daban nodo, y rompían cuatro tests de 038 (CA-H066-5). Consecuencia: un trazo que se cruce **justo por uno de sus vértices** no hace nodo (caso de un clic exacto, improbable sin imán al propio plano, 043). La guarda de «vértice común» de `IsTheSamePass` sigue haciendo falta para los cruces entre trazos (CA-H066-2). La exclusión de la primera y última cuerda de un trazo cerrado queda cubierta por la misma regla (comparten `axis[0]`).
 - **Determinismo**: el `HashSet` de `WithoutRepeats` solo se consulta (`Add`), el orden lo da el `OrderBy` previo. `SameFromEitherSide` redondea igual el punto visto desde las dos cuerdas.
 - **Coste**: `SelfCrossings` es O(n²) en cuerdas del eje muestreado, como `PlanCrossings` con los otros trazos.
-- **Deuda** (`comprobar-deuda.ps1 -Archivos`): EXACTA **TD-468** («no se buscan solapes ni cruces entre tramos del mismo plano»): la parte de **cruces** queda cerrada por esta historia; la de **solapes** (pasar cerca de sí mismo sin cortarse) es la 065. EXACTA **TD-467** (reutilización por trozo entero) no se toca. Las CARPETA no se ven afectadas.
+- **Deuda** (`comprobar-deuda.ps1 -Archivos`): EXACTA **TD-468** («no se buscan solapes ni cruces entre tramos del mismo plano»): la parte de **cruces** queda cerrada por esta historia; la de **solapes** (pasar cerca de sí mismo sin cortarse) es la 065a. EXACTA **TD-467** (reutilización por trozo entero) no se toca. Las CARPETA no se ven afectadas.
