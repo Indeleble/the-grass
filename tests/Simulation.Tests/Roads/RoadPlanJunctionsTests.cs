@@ -193,33 +193,61 @@ public sealed class RoadPlanJunctionsTests
         Assert.True(Evaluate(network, plan).Fingerprint().Matches(Evaluate(network, plan).Fingerprint()));
     }
 
-    // CA-H061-3 (no regression, TD-478): a branch in an arc, of 2 m on a 10 m chord, leaves a T along its first
-    // sampled chord, both where the limits are checked and where the platform is drawn: the same junction comes out
-    // of a node whose branch ends at that vertex as a line. That first chord is 0.69 m, shorter than the core of the
-    // T, so today neither draws it and both give the same overlap (story 061, finding for the main session).
+    // CA-H061-3 (no regression, TD-478): a branch in an arc leaves a T along its first sampled chord, both where the
+    // limits are checked and where the platform is drawn: the same junction comes out of a node whose branch ends at
+    // that vertex as a line. The arc is gentle enough for the T to be buildable, and the guards make sure that a
+    // branch leaving towards the end of the arc would give another platform (previa r528, M1).
     [Fact]
     public void ArcBranchAtATee_IsCheckedAndDrawnAlongItsFirstChord()
     {
-        var arc = new RoadPlanSection(
-            new Stroke([new StrokePoint(Centre), new StrokePoint(new(100_000, 110_000))], [new Primitive(2_000)]), Path);
-        var plan = Plan(Spoke(Path, 0), Spoke(Path, 180), arc);
-        var graph = new RoadPlanGraph(plan, new TestNetwork(), Rules);
-        var junction = Assert.Single(
-            new PlanJunctionSet(new TestNetwork(), Rules, graph.Stops, graph.Edges).Junctions, junction => junction.BranchCount == 3);
+        var arc = ArcFromTheCentre(new(100_000, 140_000), 100);
+        var junction = TeeWith(arc, out var graph);
         var firstChord = RoadPlanTopology.SampleAxis(arc.Stroke)[1];
 
-        // Guard: the first chord is not the line from the node to the end of the arc.
-        Assert.NotEqual(Centre.X, firstChord.X);
+        var alongTheFirstChord = TeeOfLines(junction, graph, firstChord);
+        var towardsTheEnd = TeeOfLines(junction, graph, arc.Stroke.Points[^1].Position);
 
-        var asLines = CompoundJunction.Merge(
+        // Guards: the T can be built, and the direction of the branch changes its platform.
+        Assert.NotNull(junction.Pieces);
+        Assert.NotNull(towardsTheEnd.Pieces);
+        Assert.NotEqual(towardsTheEnd.Pieces!.Vertices.ToArray(), alongTheFirstChord.Pieces?.Vertices.ToArray());
+
+        Assert.Equal(alongTheFirstChord.Cause, junction.Cause);
+        Assert.Equal(alongTheFirstChord.Pieces?.Vertices.ToArray(), junction.Pieces.Vertices.ToArray());
+    }
+
+    // Found by story 061 (TD-478, for the main session): with 2 m of sagitta on a 10 m chord the first chord is
+    // 0.69 m, shorter than the core of the T, so the whole T overlaps; the same T with a straight branch is buildable.
+    [Fact]
+    public void ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_Overlaps()
+    {
+        var arc = TeeWith(ArcFromTheCentre(new(100_000, 110_000), 2_000), out _);
+        var straight = TeeWith(ArcFromTheCentre(new(100_000, 110_000), 0), out _);
+
+        Assert.Equal(JunctionLimits.OverlapReason, arc.Cause?.Reason);
+        Assert.Null(arc.Pieces);
+        Assert.Null(straight.Cause);
+        Assert.NotNull(straight.Pieces);
+    }
+
+    private static RoadPlanSection ArcFromTheCentre(Mm2 end, int sagittaMm) =>
+        new(new Stroke([new StrokePoint(Centre), new StrokePoint(end)], [new Primitive(sagittaMm)]), Path);
+
+    // The junction of two spokes east and west with the branch, as the plan evaluates it.
+    private static CompoundJunction TeeWith(RoadPlanSection branch, out RoadPlanGraph graph)
+    {
+        graph = new RoadPlanGraph(Plan(Spoke(Path, 0), Spoke(Path, 180), branch), new TestNetwork(), Rules);
+        return Assert.Single(
+            new PlanJunctionSet(new TestNetwork(), Rules, graph.Stops, graph.Edges).Junctions, junction => junction.BranchCount == 3);
+    }
+
+    // The same T built by hand, with the branch (section 2) as a line from the node to the given vertex.
+    private static CompoundJunction TeeOfLines(CompoundJunction junction, RoadPlanGraph graph, Mm2 branchEnd) =>
+        CompoundJunction.Merge(
             [new JunctionNode(junction.Id, Centre, [.. graph.Edges.Select((edge, i) => new JunctionBranch(
-                CompoundJunction.ProvisionalId(i), edge.Section == 2 ? firstChord : edge.Axis.Span[^1], edge.WidthMm))])],
+                CompoundJunction.ProvisionalId(i), edge.Section == 2 ? branchEnd : edge.Axis.Span[^1], edge.WidthMm))])],
             Rules.JunctionShape,
             Rules.JunctionLimits).Single();
-
-        Assert.Equal(asLines.Cause, junction.Cause);
-        Assert.Equal(asLines.Pieces?.Vertices.ToArray(), junction.Pieces?.Vertices.ToArray());
-    }
 
     private static PlanEvaluation Evaluate(TestNetwork network, RoadPlan plan)
     {
