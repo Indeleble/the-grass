@@ -18,6 +18,33 @@ public interface IMagnetCursorScreen : IMagnetScreen
     double MetresPerPixelAt(Mm2 point);
 }
 
+/// <summary>The projection of the camera of the frame, in metres of the world (camera and controls, rule 10).</summary>
+public interface IMagnetProjection
+{
+    /// <returns>The point on screen, in pixels; null when the point is not in front of the camera.</returns>
+    Vector2? ToScreen(Vector3 world);
+
+    /// <summary>F3: how many metres a pixel covers at that point.</summary>
+    double MetresPerPixelAt(Vector3 world);
+}
+
+/// <summary>
+/// The screen of the magnet over a projection (story 045): turns the millimetres of the plan and the tenths of the
+/// network into metres, each candidate at its height or, without one, on the terrain.
+/// </summary>
+/// <param name="terrainHeightM">The height of the terrain at a point, x and z in metres.</param>
+public sealed class ProjectedMagnetScreen(IMagnetProjection projection, Func<float, float, float> terrainHeightM)
+    : IMagnetCursorScreen
+{
+    public double MetresPerPixelAtCursor => projection is null ? 0 : 0;
+
+    public void Aim(ScreenPoint cursor, Vector3 ground) => _ = terrainHeightM;
+
+    public double MetresPerPixelAt(Mm2 point) => projection is null ? 0 : 0;
+
+    public double? PixelsFromCursor(Mm2 point, int? heightTenthMm) => projection is null ? 0 : 0;
+}
+
 /// <summary>Where the camera stands and looks: when it moves, the point under a still cursor moves too.</summary>
 public readonly record struct MagnetCameraPose(Vector3 Position, Vector3 Forward);
 

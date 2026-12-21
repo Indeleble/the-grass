@@ -61,3 +61,11 @@ Segundo rojo (la red publicada para el imán, `RoadMagnetNetworkTap`): `dotnet t
 Con error RoadMagnetNetworkTapTests.TakenPublication_GivesItsNetwork_AlsoAfterItIsReleased: Assert.Same() Failure: Values are not the same instance Expected: PublishedRoadNetwork { ... } Actual: null
 Con error! - Con error: 1, Superado: 2, Total: 3
 ```
+
+Tercer rojo (la pantalla del imán en metros, `ProjectedMagnetScreen`, para que `Game` no nombre `Mm2`: lo exige `Game_NamesNoWorkingStateOfTheSimulation`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ProjectedMagnetScreenTests" -m:1`
+```
+Con error ProjectedMagnetScreenTests.PixelsFromCursor_BehindTheCamera_IsNull: Assert.Null() Failure: Value of type 'Nullable<double>' has a value Actual: 0
+Con error ProjectedMagnetScreenTests.PixelsFromCursor_WithAHeight_ProjectsThePointAtThatHeight: Assert.Equal() Failure Expected: <13. 2,5. 14> Actual: <0. 0. 0>
+Con error ProjectedMagnetScreenTests.PixelsFromCursor_WithoutAHeight_ProjectsThePointOnTheTerrain: Expected: <13. 7. 14> Actual: <0. 0. 0>
+Con error ProjectedMagnetScreenTests.MetresPerPixel_AtTheCursorAndAtAPoint_AreMeasuredWhereTheyAre: Expected: 27 Actual: 0
+```
