@@ -1,7 +1,9 @@
 # Historia 069: Un extremo que toca otro camino se une a él
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (condición previa cumplida el 2026-12-21: ADR-0016 D10 y la regla 11 ampliadas en modo admin, commit `19e461e9`; el umbral queda como `4·d² ≤ (w₁+w₂)²` en enteros con el ancho **guardado** del tramo existente y el del tipo del trazo nuevo, la igualdad cuenta como unión; un extremo en ángulo rasante se rechaza con `union_angulo`; cerca de un nodo manda la regla del nodo; casos en `pruebas.md` CU-21)
+> **Estado**: En curso
+> **Rama**: `sesion/r566-069`
+> **Historial del estado**: Lista (condición previa cumplida el 2026-12-21: ADR-0016 D10 y la regla 11 ampliadas en modo admin, commit `19e461e9`; el umbral queda como `4·d² ≤ (w₁+w₂)²` en enteros con el ancho **guardado** del tramo existente y el del tipo del trazo nuevo, la igualdad cuenta como unión; un extremo en ángulo rasante se rechaza con `union_angulo`; cerca de un nodo manda la regla del nodo; casos en `pruebas.md` CU-21)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -34,6 +36,26 @@ Que las marcas del fantasma sigan el eje redondeado en vez de los clics crudos (
 ## Dependencias
 - Depende de: ampliación de ADR-0016 D10 y regla 11 (hecha el 2026-12-21, `19e461e9`); 065a integrada (mismo módulo, hecho).
 - La 043 (imán) debe citarla en CA-H043-6.
+
+## Premisa (reproducida en `main` `8d1bd606` con el evaluador real, lección TD-496/060)
+Todas las «Hoy:» se dan (prueba de usar y tirar con `RoadPlanEvaluator`, anchos 1,5 m, borrada antes del commit):
+- CA-H069-1: B empieza en `NewNode` (10; 0,5) → `NotBuildable[overlap]`.
+- CA-H069-2: los dos tramos `NotBuildable[overlap]`; ninguna parada compartida.
+- CA-H069-2b: pie del imán (16269, 4563) sobre (1000, 1000) → (31000, 8000): `NewNode` suelto, 2 × `NotBuildable[overlap]`.
+- CA-H069-3: en la red, cruce `OnSection` (10; 0) y extremo `NewNode` (10; −0,66) → `node_spacing` y `reused_road` (el trozo de 0,66 m va «por» el eje); en el plano (recto y en arco de flecha 3 m), dos `NewNode` a 0,66 m → `node_spacing` y `overlap` en los dos tramos.
+
+## Evidencias
+**Fallo inicial** (`test(herramientas-de-trazado-069)`): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanEndJoinTests|FullyQualifiedName~RoadPlanTopologyTests" -m:1` → `Con error: 12, Superado: 29, Total: 41`. Pasan solo las fronteras sin unión (1751 mm en la red, 1501 mm en el plano) y la CA-18 reescrita.
+```
+End_TouchingARoadOfTheNetwork_IsATOnItsFoot: Expected RoadStop { Kind = OnSection, Position = (110000, 100000), EntityId = 1 } Actual { Kind = NewNode, Position = (110000, 100500) }
+End_TouchingASectionOfThePlan_SharesANewNodeAtItsFoot(False|True): Expected NewNode (110000, 100000) Actual NewNode (110000, 100500)
+End_OnTheFootOfAnObliqueSectionOfThePlan_SharesANewNodeThere: Assert.Equal() Expected: 3 Actual: 2
+End_JustPastTheCrossingOfARoad_IsThatSingleJunction(network|plan, 0|plan, 3000): Expected: 2 Actual: 3
+End_NearARoadOfTheNetwork_JoinsItWhileTheirSurfacesTouch(1749|1750): Expected: OnSection Actual: NewNode
+End_NearASectionOfThePlan_JoinsItWhileTheirSurfacesTouch(1500): Expected: 3 Actual: 2
+End_TouchingWithItsFootNearANode_IsNotBuildableByTheSpacing: Assert.Contains() Failure: Filter not matched in collection
+End_TouchingAtAGrazingAngle_IsRejectedByTheJunctionAngle: Expected: OnSection Actual: NewNode
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

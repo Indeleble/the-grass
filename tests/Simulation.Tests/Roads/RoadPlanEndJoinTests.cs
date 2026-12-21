@@ -1,0 +1,194 @@
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Roads;
+
+// Story herramientas-de-trazado 069: an end whose surface touches another road joins it at its foot on the axis
+// (tool rule 11, «Unión de extremos»; ADR-0016 D10, note of 2026-12-21; pruebas.md CU-21).
+public sealed class RoadPlanEndJoinTests
+{
+    private const int Path = 1_500;
+    private const int Stored = 2_000;
+
+    private static readonly RoadPlanRules Rules = RoadRulesOfData.Rules;
+    private static readonly Mm2 Foot = new(110_000, 100_000);
+
+    // CA-H069-1: an end half a metre off a road of the network is a T at its foot.
+    [Fact]
+    public void End_TouchingARoadOfTheNetwork_IsATOnItsFoot()
+    {
+        var network = Network(Path);
+        var plan = Plan(Straight(new(110_000, 100_500), new(110_000, 110_000)));
+
+        var start = Resolve(network, plan).Single().Stops[0];
+
+        Assert.Equal(new RoadStop(RoadStopKind.OnSection, Foot, SectionOf(network).Value, 0, false), start);
+        AssertNoneOf(Evaluate(network, plan), RoadPlanReasons.Overlap, RoadPlanReasons.NodeSpacing);
+    }
+
+    // CA-H069-2: two sections of the plan, one ending half a metre off the other, share a new node at the foot,
+    // whatever their order.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void End_TouchingASectionOfThePlan_SharesANewNodeAtItsFoot(bool isReversed)
+    {
+        var road = Straight(new(100_000, 100_000), new(120_000, 100_000));
+        var joining = Straight(new(110_000, 100_500), new(110_000, 110_000));
+        var plan = isReversed ? Plan(joining, road) : Plan(road, joining);
+        var (roadAt, joiningAt) = isReversed ? (1, 0) : (0, 1);
+
+        var topology = Resolve(new RoadTestNetwork(), plan);
+
+        var shared = new RoadStop(RoadStopKind.NewNode, Foot, 0, null, false);
+        Assert.Equal(shared, topology[joiningAt].Stops[0]);
+        Assert.Equal([new(100_000, 100_000), Foot, new(120_000, 100_000)], topology[roadAt].Stops.Select(stop => stop.Position));
+        Assert.Equal(shared.Identity, topology[roadAt].Stops[1].Identity);
+        AssertNoneOf(Evaluate(new RoadTestNetwork(), plan), RoadPlanReasons.Overlap, RoadPlanReasons.NodeSpacing);
+    }
+
+    // CA-H069-2b (previa r563 of 043): the same on an oblique section of the plan, from the foot the magnet gives.
+    [Fact]
+    public void End_OnTheFootOfAnObliqueSectionOfThePlan_SharesANewNodeThere()
+    {
+        Mm2[] oblique = [new(1_000, 1_000), new(31_000, 8_000)];
+        var foot = AxisQueries.ClosestPointOnAxis(new(15_000, 10_000), [new AxisCandidate(0, oblique)], int.MaxValue)!.Value.Position;
+        var plan = Plan(Straight(oblique[0], oblique[1]), Straight(foot, new(15_000, 10_000)));
+
+        var topology = Resolve(new RoadTestNetwork(), plan);
+
+        Assert.Equal(RoadStopKind.NewNode, topology[1].Stops[0].Kind);
+        Assert.Equal(3, topology[0].Stops.Length);
+        Assert.Equal(topology[1].Stops[0].Identity, topology[0].Stops[1].Identity);
+        AssertNoneOf(Evaluate(new RoadTestNetwork(), plan), RoadPlanReasons.Overlap, RoadPlanReasons.NodeSpacing);
+    }
+
+    // CA-H069-3 (complex_branch): a stroke that crosses a road and ends 0.66 m past it makes a single junction.
+    [Theory]
+    [InlineData("network", 0)]
+    [InlineData("plan", 0)]
+    [InlineData("plan", 3_000)]
+    public void End_JustPastTheCrossingOfARoad_IsThatSingleJunction(string where, int sagittaMm)
+    {
+        var road = Section(new(100_000, 100_000), new(120_000, 100_000), sagittaMm);
+        var network = where == "network" ? Network(Path) : new RoadTestNetwork();
+        var crossing = Straight(new(110_000, 110_000), new(110_000, 99_340 - sagittaMm));
+        var plan = where == "network" ? Plan(crossing) : Plan(road, crossing);
+
+        var topology = Resolve(network, plan);
+        var stops = topology[^1].Stops;
+
+        Assert.Equal(2, stops.Length);
+        if (where == "network")
+        {
+            Assert.Equal(RoadStopKind.OnSection, stops[1].Kind);
+        }
+        else
+        {
+            Assert.Equal(3, topology[0].Stops.Length);
+            Assert.Equal(stops[1].Identity, topology[0].Stops[1].Identity);
+        }
+
+        AssertNoneOf(Evaluate(network, plan), RoadPlanReasons.Overlap, RoadPlanReasons.NodeSpacing);
+    }
+
+    // CA-H069-4 and CU-21: the surfaces touch while 4·d² ≤ (w₁ + w₂)², with the stored width of the road; the
+    // equality joins. Beyond it the end is free and, touching nothing, buildable.
+    [Theory]
+    [InlineData(1_749, true)]
+    [InlineData(1_750, true)]
+    [InlineData(1_751, false)]
+    public void End_NearARoadOfTheNetwork_JoinsItWhileTheirSurfacesTouch(int distanceMm, bool joins)
+    {
+        var network = Network(Stored);
+        var plan = Plan(Straight(new(110_000, 100_000 + distanceMm), new(110_000, 115_000)));
+
+        var start = Resolve(network, plan).Single().Stops[0];
+        var evaluation = Evaluate(network, plan);
+
+        Assert.Equal(joins ? RoadStopKind.OnSection : RoadStopKind.NewNode, start.Kind);
+        Assert.Equal(joins ? Foot : new(110_000, 100_000 + distanceMm), start.Position);
+        Assert.All(evaluation.Parts, part => Assert.Equal(PlanPartClass.Buildable, part.Class));
+    }
+
+    // CA-H069-4 between two sections of the plan.
+    [Theory]
+    [InlineData(1_500, true)]
+    [InlineData(1_501, false)]
+    public void End_NearASectionOfThePlan_JoinsItWhileTheirSurfacesTouch(int distanceMm, bool joins)
+    {
+        var plan = Plan(
+            Straight(new(100_000, 100_000), new(120_000, 100_000)),
+            Straight(new(110_000, 100_000 + distanceMm), new(110_000, 115_000)));
+
+        var topology = Resolve(new RoadTestNetwork(), plan);
+
+        Assert.Equal(joins ? 3 : 2, topology[0].Stops.Length);
+        Assert.Equal(joins ? Foot : new(110_000, 100_000 + distanceMm), topology[1].Stops[0].Position);
+        Assert.All(Evaluate(new RoadTestNetwork(), plan).Parts, part => Assert.Equal(PlanPartClass.Buildable, part.Class));
+    }
+
+    // CU-21: an end that touches with its foot 1.9 m from a node is not buildable by the spacing (rule of the node),
+    // though the end itself is 2.36 m from that node.
+    [Fact]
+    public void End_TouchingWithItsFootNearANode_IsNotBuildableByTheSpacing()
+    {
+        var network = Network(Stored);
+        var plan = Plan(Straight(new(101_900, 101_400), new(101_900, 115_000)));
+
+        var part = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
+        Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.NodeSpacing);
+    }
+
+    // CU-21: an end that touches arriving at 10° to the road joins it and is rejected by the junction angle,
+    // not as an overlap.
+    [Fact]
+    public void End_TouchingAtAGrazingAngle_IsRejectedByTheJunctionAngle()
+    {
+        var network = Network(Stored);
+        var plan = Plan(Straight(new(100_304, 104_873), new(120_000, 101_400)));
+
+        var end = Resolve(network, plan).Single().Stops[^1];
+        var part = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(RoadStopKind.OnSection, end.Kind);
+        Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.JunctionAngle);
+        Assert.DoesNotContain(part.Reasons, reason => reason.Code == RoadPlanReasons.Overlap);
+    }
+
+    // A road (100;100) → (140;100) m of the network, with the given stored width.
+    private static RoadTestNetwork Network(int widthMm)
+    {
+        var network = new RoadTestNetwork();
+        network.AddSection(new(100_000, 100_000), 0, new(140_000, 100_000), 0, widthMm, RoadProfileMode.FixedGrade);
+        return network;
+    }
+
+    private static RoadSectionId SectionOf(RoadTestNetwork network) => network.SectionsNear(default, default).Single();
+
+    private static ImmutableArray<RoadSectionTopology> Resolve(RoadTestNetwork network, RoadPlan plan) =>
+        RoadPlanTopology.Resolve(plan, network, Rules);
+
+    private static PlanEvaluation Evaluate(RoadTestNetwork network, RoadPlan plan)
+    {
+        var evaluation = new PlanEvaluation();
+        new RoadPlanEvaluator(Rules).Evaluate(plan, new RoadTestWorld(network, TestTerrain.Flat), evaluation);
+        return evaluation;
+    }
+
+    private static void AssertNoneOf(PlanEvaluation evaluation, params string[] codes) =>
+        Assert.All(evaluation.Parts, part => Assert.DoesNotContain(part.Reasons, reason => codes.Contains(reason.Code)));
+
+    private static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
+
+    private static RoadPlanSection Straight(Mm2 start, Mm2 end) => Section(start, end, 0);
+
+    private static RoadPlanSection Section(Mm2 start, Mm2 end, int sagittaMm) =>
+        new(new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]), Path);
+}

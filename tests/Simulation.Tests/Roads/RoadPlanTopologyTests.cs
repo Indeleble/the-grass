@@ -130,14 +130,15 @@ public sealed class RoadPlanTopologyTests
         Assert.Equal(expected == PlanPartClass.NotBuildable, HasReason(part, RoadPlanReasons.Overlap));
     }
 
-    // CA-18
+    // CA-18. An end that touches a road joins it since story 069 (tool rule 11, «Unión de extremos»): here it is
+    // the end of the road, 2.1 m from the side of the stroke, beyond the spacing and within both half widths.
     [Fact]
     public void Section_OverlappingAnotherWithoutCommonNodes_IsNotBuildable()
     {
         var network = new TestNetwork();
-        var other = network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Wide);
+        var other = network.AddSection(new(100_000, 80_000), 0, new(100_000, 97_900), 0, Wide);
 
-        var part = Evaluate(network, Straight(Path, new(100_000, 80_000), new(100_000, 99_000))).Parts.Single();
+        var part = Evaluate(network, Straight(Path, new(60_000, 100_000), new(140_000, 100_000))).Parts.Single();
 
         Assert.Equal(PlanPartClass.NotBuildable, part.Class);
         Assert.Equal([RoadPlanReasons.Overlap], part.Reasons.Select(reason => reason.Code));
