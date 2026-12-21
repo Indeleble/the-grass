@@ -134,7 +134,8 @@ public partial class RoadToolNode : Node3D
             ? null
             : new ScreenPoint(mouse.X, mouse.Y);
         var transform = _camera.GlobalTransform;
-        var pose = new MagnetCameraPose(ToNumerics(transform.Origin), ToNumerics(-transform.Basis.Z));
+        var pose = new MagnetCameraPose(
+            ToNumerics(transform.Origin), ToNumerics(-transform.Basis.Z), viewport.GetVisibleRect().Size.Y, _camera.Fov);
         if (_magnet!.Frame(cursor, pose))
         {
             _marker.Show(_magnet.Shown);

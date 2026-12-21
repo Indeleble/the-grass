@@ -21,7 +21,7 @@ public class RoadMagnetCursorTests
 
     private static readonly RoadMagnetParameters Parameters = new(SnapPx, MaxSnapM, MaxLayoutMPerPx, SpacingMm);
     private static readonly ScreenPoint Cursor = new(400, 300);
-    private static readonly MagnetCameraPose Camera = new(new Vector3(0, 100, 0), new Vector3(0, -1, 0));
+    private static readonly MagnetCameraPose Camera = new(new Vector3(0, 100, 0), new Vector3(0, -1, 0), 600, 70);
 
     // Half a metre from the end (30 m, 10 m) of a finished stroke of the plan: it engages that end.
     private static readonly Vector3 NearTheEnd = new(30.5f, 0, 10);
@@ -134,6 +134,17 @@ public class RoadMagnetCursorTests
         Assert.Equal(4, _groundAsked);
     }
 
+    // CA-H045-1: resizing the window or changing the field of view moves the pixels under a still cursor.
+    [Fact]
+    public void Frame_ViewHeightOrFieldOfViewChanged_AsksAgain()
+    {
+        _cursor.Frame(Cursor, Camera);
+        _cursor.Frame(Cursor, Camera with { ViewHeightPx = 900 });
+        _cursor.Frame(Cursor, Camera with { ViewHeightPx = 900, FieldOfViewDeg = 50 });
+
+        Assert.Equal(3, _groundAsked);
+    }
+
     // CA-H045-1: no memory reserved in a frame where nothing moved.
     [Fact]
     public void Frame_NothingMoved_ReservesNoMemory()
@@ -201,6 +212,19 @@ public class RoadMagnetCursorTests
         Assert.Equal(MagnetTarget.None, heldClick.Target);
         Assert.NotNull(_cursor.Shown);
         Assert.True(_cursor.IsOn);
+    }
+
+    // CA-H045-3: Alt is a state, not a modifier (camera and controls, rule 15): held with Ctrl or Shift it still
+    // suspends; AltGr of a Spanish keyboard arrives as the right Alt with Ctrl.
+    [Theory]
+    [InlineData("AltLeft", KeyModifiers.Ctrl)]
+    [InlineData("AltLeft", KeyModifiers.Shift)]
+    [InlineData("AltRight", KeyModifiers.Ctrl)]
+    public void SuspendHeld_WithCtrlOrShift_StillSuspends(string key, KeyModifiers modifiers)
+    {
+        _cursor.KeyChanged(new KeyPress(key, string.Empty, modifiers), down: true);
+
+        Assert.False(_cursor.IsOn);
     }
 
     // CA-H045-3: losing the focus releases "suspend magnet" (camera and controls, edge cases).
