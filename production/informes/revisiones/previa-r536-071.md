@@ -51,5 +51,12 @@ La nota de la ficha (`:61`) solo habla del caso oblicuo.
 ## Para la principal
 No cerrar TD-493 hasta que exista la ficha 071b (o una TD nueva con archivos exactos), para que los 26 s de terraformación compartida no se pierdan.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Repaso de los arreglos (5d7c6b45..78216a62, 2026-12-21)
+Solo cambian la ficha y `BuildRoadTests.cs`; el código de producción no se toca.
+- **M1 cerrado.** La ficha (`:35` y «Revisión de código») dice ahora que el precio entra en la huella de `BuildRoad` y `MoveNode` y anota la consecuencia para los registros antiguos. Lo he verificado con Grep: en `tests/` y `data/` no hay ningún `BuildRoad` ni `MoveNode` grabado (`OrderLogTests`, `CommandCodecTests`, `ProcessOrderGoldenTests`, `InlineRunnerHashTests` y `DeterminismAcrossSpeedsTests` no los contienen).
+- **m2 cerrado.** CA-H071-3 queda acotado y la decisión está escrita. El test `Preview_OfAnLInTwoSections_PricesTheCellAtTheCornerOnce` tiene una aserción real, `Assert.Equal(316L, …)`: 160 + 160 − 4 = 316. También he comprobado la afirmación de la sesión: un vértice recto de 90° es `TooSharp` o `Kink` en `RoadPlanLimits.KinkReasonsOf:61-82`, así que la sección queda `NotBuildable` y no tiene precio.
+- **m3 cerrado.** La decisión sobre los caminos estrechos lleva su error máximo y su justificación. La teoría tiene dos aserciones reales: 120 + 160 − 8 = 272 (eje sobre los centros 101 000: celdas 99 000 y 101 000) y 280 (eje sobre la frontera: ningún centro dentro de 99 250..100 750). `ShownAreaM2` comprueba también `Build(plan).Applied`.
+- La ficha ya no contradice el código. No hay hallazgos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
