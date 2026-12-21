@@ -70,8 +70,8 @@ public sealed class WorldTimeDataTests : IDisposable
 
         // The id of the step rules is only seen by a validator that must run after them.
         var content = new ContentLoader(
-            DataFolderTests.Find(), [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table, RoadSurfaceBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms, DayBandsBinding.Table, TimePresentationBinding.Table, TerrainViewBinding.Table, WaterViewBinding.Table, CameraBinding.Table, ControlsBinding.Table, KeyboardLayoutBinding.Table],
-            [new RunsAfterStepRules(), DayBandsBinding.Validator, TerrainViewBinding.Validator, ControlsBinding.Validator],
+            DataFolderTests.Find(), [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table, RoadSurfaceBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms, DayBandsBinding.Table, TimePresentationBinding.Table, TerrainViewBinding.Table, WaterViewBinding.Table, CameraBinding.Table, ControlsBinding.Table, KeyboardLayoutBinding.Table, DrawingToolBinding.Table],
+            [new RunsAfterStepRules(), DayBandsBinding.Validator, TerrainViewBinding.Validator, ControlsBinding.Validator, DrawingToolBinding.Validator],
             parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, RoadMovementBinding.Parameters, TerraformingBinding.Parameters, HydrologyBinding.Parameters]).Load();
 
         Assert.NotNull(content);
