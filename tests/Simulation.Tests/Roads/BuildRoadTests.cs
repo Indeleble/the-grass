@@ -608,6 +608,76 @@ public sealed class BuildRoadTests
         });
     }
 
+    // Story herramientas-de-trazado 071 (TD-493), CA-H071-1: the work the plan shows is the area its pieces cover,
+    // each cell once, at the rate of the type, and the work of the orders it confirms. 80 m and 40 m by 4 m
+    // crossing at a right angle cover 464 m², not 480; a 20 m branch off the 80 m, 392 m², not 400. At 0.5 h/m².
+    [Theory]
+    [InlineData(80_000, 464L)]
+    [InlineData(100_000, 392L)]
+    public void Preview_OfAJunction_ShowsTheAreaItsPiecesShareOnce(int branchStartZ, long areaM2)
+    {
+        var game = new Game();
+        var plan = Plan(
+            Along(new(60_000, 100_000), new(140_000, 100_000)),
+            Along(new(100_000, branchStartZ), new(100_000, 120_000)));
+        var shown = game.Preview(plan).Costs.Single(cost => cost.ItemId == RoadPlanCosts.Work).Amount;
+
+        Assert.True(game.Build(plan).Applied);
+
+        Assert.Equal((areaM2 * 1_800_000) + OrderedWork(game), shown);
+    }
+
+    // Review m2 of 071: two sections chained at a right angle share the cell at their corner, which both widths
+    // cover, and it is priced once: 316 m², the union, not 320.
+    [Fact]
+    public void Preview_OfAnLInTwoSections_PricesTheCellAtTheCornerOnce()
+    {
+        var corner = new Mm2(100_000, 100_000);
+        var plan = Plan(Along(new(60_000, 100_000), corner), Along(corner, new(100_000, 140_000)));
+
+        Assert.Equal(316L, ShownAreaM2(plan));
+    }
+
+    // Review m3 of 071: the shared area is counted in whole cells under both widths. A 1.5 m path crossing a 4 m road
+    // overlaps it by 6 m²: with its axis on the centres of a row it covers 2 cells of the road (8 m² off); with its
+    // axis on the border between rows it covers the centre of none (nothing off). 120 m² and 160 m² before that.
+    [Theory]
+    [InlineData(101_000, 272L)]
+    [InlineData(100_000, 280L)]
+    public void Preview_OfANarrowPathCrossingARoad_DiscountsTheWholeCellsUnderBothWidths(int pathZ, long areaM2)
+    {
+        var plan = Plan(
+            new RoadPlanSection(new Stroke([new(new(60_000, pathZ)), new(new(140_000, pathZ))], [default]), 1_500),
+            Along(new(100_000, 80_000), new(100_000, 120_000)));
+
+        Assert.Equal(areaM2, ShownAreaM2(plan));
+    }
+
+    // The surface the preview of a plan on flat ground prices, in m² at 0.5 h/m², less the work of its orders.
+    private static long ShownAreaM2(RoadPlan plan)
+    {
+        var game = new Game();
+        var shown = game.Preview(plan).Costs.Single(cost => cost.ItemId == RoadPlanCosts.Work).Amount;
+
+        Assert.True(game.Build(plan).Applied);
+
+        return (shown - OrderedWork(game)) / 1_800_000;
+    }
+
+    // CA-H071-3: a plan whose pieces share no cell shows the same as before.
+    [Fact]
+    public void Preview_OfASectionOnASlope_ShowsItsAreaAndTheWorkOfItsOrder()
+    {
+        var game = new Game((x, _) => (int)Math.Round(x * TenDegreeRise));
+        var plan = Plan(Along(new(60_000, 100_000), new(100_000, 100_000)));
+        var shown = game.Preview(plan).Costs.Single(cost => cost.ItemId == RoadPlanCosts.Work).Amount;
+
+        Assert.True(game.Build(plan).Applied);
+
+        Assert.Equal(1, game.Orders.Count);
+        Assert.Equal((160L * 1_800_000) + OrderedWork(game), shown);
+    }
+
     // CA-64 and CA-70: fill and cut in the river bed, and a road along it, are buildable without a warning.
     [Theory]
     [InlineData(76_000, 100_000, 124_000, 100_000, 0)]
@@ -652,6 +722,10 @@ public sealed class BuildRoadTests
     }
 
     private static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
+
+    private static long OrderedWork(Game game) => game.Network.SectionIds.Select(game.Network.WorkOrderOf)
+        .OfType<WorkOrderId>()
+        .Sum(order => game.Orders.WorkOf(order).Milliseconds);
 
     private static RoadPlanSection Along(Mm2 start, Mm2 end) =>
         new(new Stroke([new(start), new(end)], [default(Primitive)]), Width);

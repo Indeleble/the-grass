@@ -57,6 +57,16 @@ internal static class RoadPlanSurface
         ];
     }
 
+    /// <summary>The cells whose centre is under the width of the axis: where its area lies, without those only
+    /// its axis crosses so that a narrow road has no gaps. In ascending order.</summary>
+    public static IEnumerable<CellIndex> CellsUnder(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm)
+    {
+        var runs = PathFootprint.Cells(
+            [.. Rectangles(axis, widthMm / 2)], ReadOnlySpan<Mm2[]>.Empty, shape.WidthCells, shape.HeightCells);
+
+        return CellsOf(runs, shape).Select(cell => cell.Index);
+    }
+
     /// <summary>The cells of the runs with their centres, in the order of the runs.</summary>
     public static IEnumerable<(CellIndex Index, Mm2 Centre)> CellsOf(CellRowRun[] runs, GridShape shape)
     {
