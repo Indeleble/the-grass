@@ -193,6 +193,34 @@ public sealed class RoadPlanJunctionsTests
         Assert.True(Evaluate(network, plan).Fingerprint().Matches(Evaluate(network, plan).Fingerprint()));
     }
 
+    // CA-H061-3 (no regression, TD-478): a branch in an arc, of 2 m on a 10 m chord, leaves a T along its first
+    // sampled chord, both where the limits are checked and where the platform is drawn: the same junction comes out
+    // of a node whose branch ends at that vertex as a line. That first chord is 0.69 m, shorter than the core of the
+    // T, so today neither draws it and both give the same overlap (story 061, finding for the main session).
+    [Fact]
+    public void ArcBranchAtATee_IsCheckedAndDrawnAlongItsFirstChord()
+    {
+        var arc = new RoadPlanSection(
+            new Stroke([new StrokePoint(Centre), new StrokePoint(new(100_000, 110_000))], [new Primitive(2_000)]), Path);
+        var plan = Plan(Spoke(Path, 0), Spoke(Path, 180), arc);
+        var graph = new RoadPlanGraph(plan, new TestNetwork(), Rules);
+        var junction = Assert.Single(
+            new PlanJunctionSet(new TestNetwork(), Rules, graph.Stops, graph.Edges).Junctions, junction => junction.BranchCount == 3);
+        var firstChord = RoadPlanTopology.SampleAxis(arc.Stroke)[1];
+
+        // Guard: the first chord is not the line from the node to the end of the arc.
+        Assert.NotEqual(Centre.X, firstChord.X);
+
+        var asLines = CompoundJunction.Merge(
+            [new JunctionNode(junction.Id, Centre, [.. graph.Edges.Select((edge, i) => new JunctionBranch(
+                CompoundJunction.ProvisionalId(i), edge.Section == 2 ? firstChord : edge.Axis.Span[^1], edge.WidthMm))])],
+            Rules.JunctionShape,
+            Rules.JunctionLimits).Single();
+
+        Assert.Equal(asLines.Cause, junction.Cause);
+        Assert.Equal(asLines.Pieces?.Vertices.ToArray(), junction.Pieces?.Vertices.ToArray());
+    }
+
     private static PlanEvaluation Evaluate(TestNetwork network, RoadPlan plan)
     {
         var evaluation = new PlanEvaluation();

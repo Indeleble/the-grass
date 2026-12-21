@@ -1,7 +1,8 @@
 # Historia 061: Detalles del plano que dejó la 057
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (criterios revisados por r507, 2026-12-20; espera a la 066 integrada y va en serie con la 065a)
+> **Estado**: En curso
+> **Rama**: sesion/r527-061
 > **Capa**: Simulación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -48,6 +49,20 @@ El largo en rasante fija y la partición por índice (057); el encargo al partir
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla (práctica 7) en CA-H061-1 y CA-H061-2, y **Verde final**. CA-H061-3, CA-H061-4 y CA-H061-5 son de no regresión: se anota que pasan desde el primer momento.
+
+**Premisas comprobadas contra el código (2026-12-21, r527)**
+- CA-H061-1: se da. Test (b): el evaluador sí da la `JunctionCut` de la pieza en E (la red X une E sin imán), así que hay test de punta a punta además del (a).
+- CA-H061-2: se da si P→Q es un tramo propio del plano y el trazo sigue desde Q en otro (la forma del test de la 057, `BuildRoadTests:311`). En un solo trazo P→Q→(41,5;20) el cruce en Q está a menos de la separación del extremo P en el mismo camino y `IsTheEnd` (`RoadPlanTopology.cs:179-182`) lo quita: no hay parada en Q, no hay reutilización y el caso no existe. El test usa los dos tramos.
+- CA-H061-3: pasa (no regresión). Al comprobarlo sale un defecto que la ficha no veía: con la rama en arco de 2 m sobre 10 m (y también sobre 40 m) la T se rechaza entera por `overlap`, porque la rama acaba en la primera cuerda muestreada (0,69 m; 2,5 m) y no cabe el núcleo; con la rama recta la misma T es construible. Fuera de alcance (es la salida por la tangente, M): va al informe.
+- CA-H061-5: pasa (no regresión): cruce en (10;10) en el plano y en la construcción, y `overlap` en línea. `RoadPlanTopology.cs` no se toca.
+
+**Fallo inicial** (commit `test(herramientas-de-trazado-061)`):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanRampsTests|FullyQualifiedName~BuildRoadTests|FullyQualifiedName~RoadPlanJunctionsTests" -m:1`
+- CA-H061-1 (a) `RoadPlanRampsTests.Over_APieceEndingWhereItsSectionPassedBefore_LaysThePlatformAtItsEnd`: `Assert.Equal() Failure: Expected: 0 Actual: 186784` (`RoadPlanRampsTests.cs:39`): a 86,8 m sale el perfil, no el plano; `To` = 20 m.
+- CA-H061-1 (b) `BuildRoadTests.Preview_OfAGradeEndingOnARoadWhereItPassedBefore_LaysItsEndOnThePlatform`: `Assert.All() Failure: 6 out of 6 items … Expected: 2000000 Actual: 2000641` (y 2001281 … 2003204): las celdas del último corte siguen la rasante.
+- CA-H061-2 `BuildRoadTests.Preview_OfAPlanReusingARoadFromItsMagnet_KeepsTheSpacingOnlyFromTheNodesItBuilds`: `Assert.DoesNotContain() Failure: Filter matched in collection` (`node_spacing` 1500 en los dos tramos).
+- Pasan desde el primer momento: `Build_OfAPlanReusingARoadFromItsMagnet_SplitsItOnlyAtTheNodeWhereItLeaves` (CA-H061-2, construcción), `ArcBranchAtATee_IsCheckedAndDrawnAlongItsFirstChord` (CA-H061-3), `Build_OfTwoSectionsOfAPlanThatCross_SharesANodeWhereTheyCross` y `Preview_OfTwoSectionsOfAPlanInLine_GivesAnOverlap` (CA-H061-5).
+- Resumen: `Con error: 3, Superado: 66, Total: 69`.
 
 ## Dependencias
 - Depende de: 057 (Implementada, en `main`) y **066 integrada**: la 066 cambia `PlanCrossings` y el filtro de `RoadPlanTopology.cs:146`, que es lo que comprueba CA-H061-5.

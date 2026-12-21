@@ -327,6 +327,106 @@ public sealed class BuildRoadTests
         Assert.Equal(built, read);
     }
 
+    // CA-H061-1, test (b): a fixed grade C→A→B→E that ends on a road X where C→A crosses it has its platform at
+    // E, and the last cut of the piece lies on the plane of that platform, not on the grade.
+    [Fact]
+    public void Preview_OfAGradeEndingOnARoadWhereItPassedBefore_LaysItsEndOnThePlatform()
+    {
+        var game = new Game();
+        game.Lay(new(100_000, 80_000), new(100_000, 120_000));
+        Mm2[] axis = [new(80_000, 100_000), new(120_000, 100_000), new(120_000, 120_000), new(100_000, 100_000)];
+        var plan = Plan(new RoadPlanSection(
+            new Stroke([new(axis[0], default, Ground + (4 * Metre)), new(axis[1]), new(axis[2]), new(axis[3])], new Primitive[3]),
+            Width,
+            ProfileMode: RoadProfileMode.FixedGrade));
+        var lengthMm = AxisWalk.LengthOf(axis);
+
+        var end = Assert.Single(game.Ramps(plan, 0), piece => piece.To is not null).To!.Value;
+        var lastCut = game.Surfaces(plan)[0].Strip
+            .Select(cell => (Centre: CentreOf(cell.Cell.Value), cell.Target))
+            .Where(cell => RoadPlanTopology.ClosestOn(axis, cell.Centre).LengthAlongMm > lengthMm - end.CutMm)
+            .ToList();
+
+        Assert.NotEmpty(lastCut);
+        Assert.All(lastCut, cell => Assert.Equal(end.Plane.HeightAt(cell.Centre), cell.Target.Units));
+    }
+
+    // CA-H061-2: a plan that starts with the magnet at P on S, follows S to Q, 1.5 m on, and leaves it there reuses
+    // S from P to Q. The build makes no node at P, so P is no node to keep the spacing from.
+    [Fact]
+    public void Preview_OfAPlanReusingARoadFromItsMagnet_KeepsTheSpacingOnlyFromTheNodesItBuilds()
+    {
+        var game = new Game();
+        var (plan, _) = ReusingFromTheMagnet(game);
+
+        var parts = game.Preview(plan).Parts;
+
+        Assert.DoesNotContain(parts.SelectMany(part => part.Reasons), reason => reason.Code == RoadPlanReasons.NodeSpacing);
+    }
+
+    // CA-H061-2, the build of that plan: S is split only at Q, its single new node.
+    [Fact]
+    public void Build_OfAPlanReusingARoadFromItsMagnet_SplitsItOnlyAtTheNodeWhereItLeaves()
+    {
+        var game = new Game();
+        var (plan, road) = ReusingFromTheMagnet(game);
+
+        game.Apply(plan);
+
+        var parts = game.PartsOf(road, new(0, 0)).ToList();
+        Assert.Equal([new Mm2(0, 0), new Mm2(41_500, 0)], parts[0]);
+        Assert.Equal([new Mm2(41_500, 0), new Mm2(100_000, 0)], parts[1]);
+        Assert.Equal(2, parts.Count);
+    }
+
+    // CA-H061-5 (no regression): two sections of one plan that cross with no junction share a new node there,
+    // in the plan and in the build.
+    [Fact]
+    public void Build_OfTwoSectionsOfAPlanThatCross_SharesANodeWhereTheyCross()
+    {
+        var game = new Game();
+        var plan = Plan(Along(new(0, 10_000), new(20_000, 10_000)), Along(new(10_000, 0), new(10_000, 20_000)));
+        var crossing = new Mm2(10_000, 10_000);
+        var graph = new RoadPlanGraph(plan, game.Network, RoadRulesOfData.Rules);
+        Assert.All(graph.Topology, section => Assert.Contains(crossing, section.Stops.Select(stop => stop.Position)));
+        Assert.True(RoadPlanLimits.IsConfirmable(game.Preview(plan)));
+
+        Assert.True(game.Build(plan).Applied);
+
+        var ends = game.Network.SectionIds.Select(game.Network.Section)
+            .SelectMany(section => new[] { section.Start, section.End })
+            .GroupBy(node => node)
+            .Single(group => group.Count() == 4);
+        Assert.Equal(crossing, game.Network.Node(ends.Key).Position);
+    }
+
+    // CA-H061-5 (no regression): two sections of one plan in line, one over the other, overlap.
+    [Fact]
+    public void Preview_OfTwoSectionsOfAPlanInLine_GivesAnOverlap()
+    {
+        var game = new Game();
+        var plan = Plan(Along(new(0, 10_000), new(20_000, 10_000)), Along(new(5_000, 10_000), new(30_000, 10_000)));
+
+        var parts = game.Preview(plan).Parts;
+
+        Assert.All(parts, part => Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.Overlap));
+    }
+
+    // S (0;0)→(100;0), and a plan from P (40;0), with the magnet on S, to Q (41.5;0), and on to (41.5;20). Q ends
+    // the first section, so that the plan stops there: in a single stroke a stop closer than the spacing to its
+    // end on the same road is that end.
+    private static (RoadPlan Plan, RoadSectionId Road) ReusingFromTheMagnet(Game game)
+    {
+        var road = game.Lay(new(0, 0), new(100_000, 0));
+        var p = new StrokePoint(new(40_000, 0), new Anchor(AnchorKind.Segment, road.Value));
+        var q = new StrokePoint(new(41_500, 0));
+        var plan = Plan(
+            new(new Stroke([p, q], [default(Primitive)]), Width),
+            new(new Stroke([q, new(new(41_500, 20_000))], [default(Primitive)]), Width));
+
+        return (plan, road);
+    }
+
     // CA-H057-3, the class of defect: strokes of 3 to 6 points of a 5 × 5 grid of 10 m, with lines that go on
     // ahead or turn back, each one laid as it is drawn and reversed, cut by a plan between two columns of the grid
     // so that no cut falls on a vertex. Built, without their cuts the parts are the stroke, vertex by vertex, in
@@ -655,6 +755,21 @@ public sealed class BuildRoadTests
 
             Assert.Empty(parts);
         }
+
+        // The pieces of a section of a plan with a platform at one of their ends, as the evaluator lays them.
+        public IReadOnlyList<RampedPiece> Ramps(RoadPlan plan, int section)
+        {
+            var rules = RoadRulesOfData.Rules;
+            var graph = new RoadPlanGraph(plan, Network, rules);
+            var elevation = new RoadPlanElevation(graph.Plan, graph.Topology, Network, rules, new GroundSurface(_terrain));
+            var set = new PlanJunctionSet(Network, rules, graph.Stops, graph.Edges);
+            var junctions = new RoadPlanJunctions(set, graph.Stops, graph.Edges, new(elevation, graph.Plan.Sections));
+
+            return junctions.RampsOf(section);
+        }
+
+        public ImmutableArray<RoadSectionSurface> Surfaces(RoadPlan plan) =>
+            new RoadPlanEvaluator(RoadRulesOfData.Rules).SurfacesOf(plan, new RoadStateReaders(Network, _terrain, Port));
 
         // The parts of a section of the network that the junctions of a plan read before it is built.
         public IEnumerable<string> PartsRead(RoadPlan plan, RoadSectionId existing)
