@@ -18,6 +18,7 @@ El umbral va más allá de la regla 11 de la herramienta (`herramientas/especifi
 
 ## Criterios de aceptación
 - [ ] CA-H069-1 (red): red con A (0,0)→(20,0) m; plano con B (10; 0,5)→(10; 10). B empieza en `OnSection` de A en (10; 0) (o en su nodo si está a < 2 m), sin `overlap`. Hoy: `NewNode` y `overlap`.
+- [ ] CA-H069-2b (previa r563 de la 043): un trazo que empieza en el pie del imán sobre un tramo **propio oblicuo** (el tramo de la ficha 043, (1000, 1000) → (31000, 8000)) se une a él: hoy no, porque el evaluador no ve un extremo sin ancla frente a un tramo del propio plano (`RoadPlanTopology.cs:196-203` y `:287-305`). Es un defecto previo de Simulación, no de la 043; se cubre aquí con un caso oblicuo además del ortogonal de CA-H069-2.
 - [ ] CA-H069-2 (plano, caso mínimo): A y B como en CA-H069-1, ninguno en la red. Hoy: 2 × `overlap` (B a 500 mm del eje de A, 4·500² ≤ (1500+1500)² = 3000²). Esperado: una parada nueva compartida en el pie (10; 0) en los dos ejes, calculada igual desde los dos lados (orden canónico, como `SameFromEitherSide`), sin `overlap`.
 - [ ] CA-H069-3: caso de `complex_branch`: un trazo que cruza el eje del otro y termina a < 2 m más allá deja **una** unión (el extremo se funde con el cruce, como `IsTheEnd` con `OnSection`, `RoadPlanTopology.cs:179-182`), sin `node_spacing`.
 - [ ] CA-H069-4: a d > 1,5 m sigue siendo `NewNode` y, si no se toca, construible (frontera en los dos lados).
