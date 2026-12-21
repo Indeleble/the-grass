@@ -1,7 +1,8 @@
 # Historia 070: Una rama en arco sale de su nodo por la tangente
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (comprobar el caso mínimo primero; ver «Premisa a verificar»)
+> **Estado**: En curso
+> **Rama**: sesion/r531-070
 > **Capa**: Simulación (uniones del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -28,6 +29,17 @@ El imán y la unión de extremos (069); fusionar el solape como unión (otra ép
 
 ## Dependencias
 - Depende de: 061 integrada. En serie con la 069 si comparten `RoadPlanTopology.cs`.
+
+## Evidencias
+**Premisa comprobada (2026-12-21, r531)**: en `main`, `ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_Overlaps` (061) pasa: la T con rama en arco de 2 m sobre 10 m da `overlap`; y con 2,5 m sobre 40 m también (fallo inicial de abajo). La historia sigue.
+
+**Fallo inicial** (commit `test(herramientas-de-trazado-070)`):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanJunctionsTests" -m:1`
+- CA-H070-1 `ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_IsBuildable(10000, 2000)` y `(40000, 2500)`: `Assert.Null() Failure … Actual: JunctionCause { Reason = overlap, First = 0, Second = 0 }`.
+- CA-H070-1 `ArcBranchAtATee_HasAStripThatStartsWhereThePlatformEnds`: `Assert.Single() Failure: The collection did not contain any matching items` (sin plataforma: la T no se dibuja).
+- CA-H070-3/4 `ArcBranchAtATee_IsCheckedAndDrawnAlongItsArc` (sustituye a `…AlongItsFirstChord` de la 061): `Assert.Equal() Failure … Expected: 34 Actual: 28` (la plataforma es la de la primera cuerda, no la del arco).
+- Pasa desde el primer momento: `StraightBranchAtATee_IsCheckedAndDrawnTowardsItsEnd` (CA-H070-2, no regresión).
+- Resumen: `Con error: 4, Superado: 24, Total: 28`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
