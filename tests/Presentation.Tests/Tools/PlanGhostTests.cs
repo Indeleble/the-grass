@@ -216,7 +216,8 @@ public sealed class PlanGhostTests
             .Select(_ => Free((int)((100 + (39 * 25.6)) * 1000) + random.Next(-3_000, 3_000), 104_500 + random.Next(-3_000, 3_000)))
             .ToArray();
         var meshes = new PlanMeshCache();
-        var (geometry, mesh) = (new List<double>(), new List<double>());
+        var assembler = new RoadPlanAssembler(new PieceRules().Types[0].MinWidthMm, 0, TestStrokeLimits.Dirt);
+        var (geometry, assembly, mesh) = (new List<double>(), new List<double>(), new List<double>());
         for (var move = 0; move < cursor.Length; move++)
         {
             var clock = Stopwatch.StartNew();
@@ -225,13 +226,22 @@ public sealed class PlanGhostTests
             var cut = clock.Elapsed.TotalMilliseconds;
             clock.Restart();
             _ = meshes.Of(pieces, MeshEdgeMm);
+            var meshed = clock.Elapsed.TotalMilliseconds;
+            var click = WithTheClick(cursor[move]);
+            clock.Restart();
+            _ = assembler.Assemble([click]);
             if (move >= Warmups)
             {
-                (geometry, mesh) = ([.. geometry, cut], [.. mesh, clock.Elapsed.TotalMilliseconds]);
+                assembly.Add(clock.Elapsed.TotalMilliseconds);
+                geometry.Add(cut);
+                mesh.Add(meshed);
             }
         }
 
-        _output.WriteLine($"pieces: {TheGhost().Pieces.Pieces.Length}; geometry {Summary(geometry)}; mesh {Summary(mesh)}");
+        var ghost = TheGhost().Pieces;
+        _output.WriteLine(
+            $"pieces: {ghost.Pieces.Length}, vertices: {ghost.Vertices.Length}; geometry {Summary(geometry)} " +
+            $"(of it, assembling {Summary(assembly)}); mesh {Summary(mesh)}");
         Assert.Equal(Moves, geometry.Count);
     }
 
