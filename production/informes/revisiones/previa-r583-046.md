@@ -1,0 +1,36 @@
+# Revisión previa: sesion/r583-046 (historia 046a)
+> **Fecha**: 2026-12-22 · **Revisor**: r584-previa-046 (solo lectura, Opus) · **Diff**: `main...sesion/r583-046` (4 commits, `bc778d4a..280af432`; repaso de `abc594e6..8e86216f`)
+
+## Filtro sin modelo
+- `tools/comprobar-premisas.ps1 -Rama sesion/r583-046`: sin hallazgos.
+- `tools/comprobar-deuda.ps1 -Rama sesion/r583-046`: solo CARPETA (TD-205, TD-206, TD-229, de `PlanEvaluation.cs`); sus disparadores no se cumplen: la rama no toca la evaluación, la huella ni el coste.
+- Batería: el último registro es `2026-12-19-bateria-b.md` (PASS, `cc04f63f`), anterior a esta rama; vale el verde rápido de la ficha (Presentation 2196/2196; Simulation 9014/9015 con `SourceSelectionTests.Claim_FiveHundredSettlers…` intermitente, que la rama no toca: no es hallazgo de la rama).
+
+## Lo comprobado (sin defecto)
+- **TDD**: `bc778d4a` (test con firmas que compilan) va antes de `9ff4e253` (feat); el fallo inicial de la ficha es por aserción en 9 de 10 casos, y la guarda que pasa está explicada.
+- **CA-H046-1**: `PlanGhostCutter.CutWith` (`PlanGhost.cs:95-106`) añade el punto resuelto con su ancla al trazo en curso; piezas con `CaptureRoadReader(PublishedRoadNetwork)` (`CaptureRoadReader.cs:21-27`, constructor sin Godot y con la comprobación de nulo). Tests: `TheGhost_GoesFromTheLastPointToTheResolvedPoint`, `ThePiecesOfThePlacedPlan_ReadTheBuiltNetwork`.
+- **CA-H046-2 / ADR-0016 D6 y D8**: el fantasma usa el mismo `RoadPlanAssembler` (`PlanCut.AssemblerOf`) y la misma `RoadPlanPieces.Of` que el corte del plano, sobre los trazos que dejaría el clic. Lo he cotejado con `RoadToolInput.Place` (`RoadToolInput.cs:67-82`): con un trazo en curso el clic hace `PlacePoint(resuelto, ancla)` y rechaza lo mismo que `PlacesARoad` (`MustComeCloser` y separación mínima, `ToolPlan.cs:160-184`); la separación coincide porque `ValleyView.cs:129` crea el plano con `Rules.MinNodeSpacingMm`. `ChangesExisting` sale de `RoadPiece.ChangesExisting`. Tests de T (CU-01) y cruce (CU-02) comparan con la función.
+- **CA-H046-3 (1.ª mitad)**: `GhostInputs` (`PlanGhost.cs:133`) = versión del plano + `MagnetResult` (record struct: punto, ancla, objetivo, `Stroke`, `PointIndex`, `MustComeCloser`) + red por referencia. Ancla distinta en el mismo punto, deshacer/rehacer (`ToolPlan.RaiseIf` sube `Version`) y nueva red recortan; los parámetros (tipo 0 de la tabla) no cambian en la vida del modelo. `RoadNetworkPublisher.Publish` comparte la misma instancia mientras la red no cambia, así que la red por referencia no recorta en cada publicación. La subherramienta: ver m4.
+- **Corte del plano colocado con la red publicada** (`PlanMarkModel.cs` `AskAndTakeTheCut`, clave `(versión, red)`): solo cambia las piezas dibujadas (aparecen las tiras partidas con `ChangesExisting`); no toca marcas (`Build` no lee piezas), ni coste ni huella (son de la consulta, `Simulation.Preview`). `PublishedRoadNetwork` no es de pool (`SharedSnapshot` sin `ReturnStorage`): el trabajador puede leerla aunque se retire. Hoy nada en `src/Game` llama a `Follow`: sin cambio visible hasta la 046b.
+- **CA-H046-5 (lógica)**: marca `tools.status.calculating` sin motivos; `GhostCut.Classed` deja sin clase lo posterior a `SectionsKept` y toda unión que lo toque.
+- **Fotograma sin cambios**: `Follow` compara un struct y vuelve; `Ghost` devuelve la misma instancia; `AskAndTakeTheCut` compara una tupla. No veo reservas (pero sin test: m3).
+- **CA-H046-4 y la integración**: superar el límite está previsto por el propio criterio («se anota y se abre historia; no se baja el límite»). Integrar la 046a así es aceptable porque nadie la llama aún desde el fotograma; la condición es que la historia de coste exista (regla 2b) y que la 046b no se cablee en el valle sin ella o sin que el usuario acepte el exceso. Mejora barata: medir en Release (M1); recortar a una ventana se descartó con motivo (costura y uniones duplicadas) y lo incremental de verdad pide los nodos de curva + 056, como dice la ficha.
+- **Partición 046b**: cubre CA-H046-3 2.ª mitad (→ historia de coste), -4 malla en Godot (b-3), -5 dibujo (b-2), -6 (b-4), -7 (b-5); 4-5 archivos. Falta lo de m4.
+
+## Hallazgos
+| Id | Gravedad | Dónde | Escenario | Arreglo |
+|---|---|---|---|---|
+| M1 | medio | ficha 046, `## Evidencias`, líneas 89-94; `tests/Presentation.Tests/Tools/PlanGhostTests.cs` `TheGhostOfThePlanOfCA83_IsMeasured` | La medida se tomó con `dotnet test` sin `-c Release` (ningún `Optimize` en `Directory.Build.props` ni en el csproj): son números de Debug frente a presupuestos del juego en Release. La conclusión «se pasa de los dos límites» y la historia de coste dependen de ella. | Repetir la medida con `-c Release` (dos ejecuciones), anotar las dos configuraciones y decir en la ficha si la historia de coste sigue haciendo falta. Sin código. |
+| m2 | menor | commit `9ff4e253` | El paso de `Cut`/`EmptyNetwork`/`ClassOf`/`MetresOf` de `PlanMarkModel` a `PlanCut`/`NoRoadsAround` en `PlanGhost.cs` (refactor) va en el mismo commit que el fantasma (funcional). | **Descartado**: separarlo exige reescribir la historia de la rama (rebase, prohibido en sesiones). Se anota. |
+| m3 | menor | `PlanMarkModel.cs` `Follow`/`Ghost`; ficha `## Revisión de código` («cero reservas») | La afirmación de que con las mismas entradas no se reserva memoria no tiene test; una regresión (p. ej. un `record` con lista en `GhostInputs`) recortaría o reservaría por fotograma sin que nada falle. | Test en `PlanGhostTests`: tras un primer `Follow`, repetir `Follow(mismo, misma red)` + `Ghost` + `Pieces` con `GC.GetAllocatedBytesForCurrentThread()` igual antes y después. |
+| m4 | menor | ficha 046, `## Partición`, CA-H046b-1 (línea ~22) | `RoadToolInput` solo coloca con `SubTool.Draw` (`RoadToolInput.cs:92`), pero `PlanGhostCutter` no sabe de subherramientas: si la 046b llama a `Follow` con el punto resuelto en otra subherramienta, se dibuja un fantasma que el clic no hará (regla 11). | Añadir a CA-H046b-1: `Follow(null, red)` cuando la herramienta no dibuja (`ToolSelector` fuera de `Roads`/`Draw`), con su test. Solo la ficha. |
+
+## Repaso de los arreglos (2026-12-22, `abc594e6~1..8e86216f`, 3 commits)
+- **M1 cerrado**: Evidencias de la ficha con tabla Debug/Release (dos ejecuciones por configuración, orden anotada). Release: geometría p95 4,1-4,2 ms (límite 2), malla CPU p95 2,8-2,9 ms (límite 1); la ficha dice que la historia de coste sigue haciendo falta y que la 046b no se cablea sin ella o sin aceptación del usuario. Coherente con CA-H046-4 `[~]`.
+- **m3 cerrado**: `PlanGhostTests.TheSameResolvedPoint_AllocatesNothing` calienta con dos `Follow`+`Ghost`+`Pieces`, comprueba que hay fantasma y mide `GC.GetAllocatedBytesForCurrentThread` en un tercero (`Assert.Equal(0, …)`). Es guarda de regresión: verde a la primera sin cambio de código, anotado en la ficha; no hay implementación que deba ir detrás, así que no rompe el orden TDD.
+- **m4 cerrado**: CA-H046b-1 pide `Follow(null, red)` fuera de `Roads`/`Draw`, con test en Presentation.
+- m2 sigue descartado con motivo.
+- `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames(stepsPerFrame: 5)` (8024 bytes una vez, pasa sola): la rama no toca el reloj; no es hallazgo de la rama. Aviso a la principal como intermitente.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
