@@ -49,6 +49,13 @@ public sealed class SimulationWorld : ISteppedWorld
     StepResult ISteppedWorld.RunStep() => RunStep();
 
     /// <summary>
+    /// Publishes the last step again for a view that changed its interest, without running a step or changing the
+    /// state (ADR-0024 D5). Only for the simulation thread: the others go through
+    /// <see cref="ISimulationRunner.RunBetweenSteps"/>. Returns false if there was nothing to publish.
+    /// </summary>
+    internal bool PublishBetweenSteps() => _step.PublishBetweenSteps();
+
+    /// <summary>
     /// Every state of the world, in ordinal order of the system ids. Throws
     /// <see cref="InvalidOperationException"/> if one of them cannot be saved.
     /// </summary>

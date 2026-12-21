@@ -70,6 +70,9 @@ public sealed class SimulationStep
     /// <summary>What climate does in phase 5; without it nothing but the clock changes there.</summary>
     public IClockAndClimatePhase? Climate { get; init; }
 
+    /// <summary>Phase 7 again, between two steps: it changes no state. False with no publisher.</summary>
+    internal bool PublishBetweenSteps() => _publisher?.PublishBetweenSteps() == true;
+
     /// <summary>Runs the next step.</summary>
     public void Run()
     {
