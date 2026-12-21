@@ -37,5 +37,16 @@
 ## Para el arreglo
 Los tres caben en la rama: un test (H2), un `refactor` (H3) y la ficha (H1). Después hay que repasar solo lo cambiado.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Repaso de los arreglos (2026-12-21, `e6a450b8..5d33e35f`)
+Solo lo cambiado; sin dotnet (vale el verde final de la ficha sobre `e69b13af`: rápidas 8917 + 2028, SimCli `b8dd4e089ab7259d`).
+- **H2 cerrado** (`15843c56`, `test(...)`): la «P» del escenario entra en `Overlapping` y `StripComingBackBesideTheMiddleOfItself_IsRejectedOnlyAsOverlappingItself` exige `Assert.Equal([SelfOverlap], …)`, es decir, que sea la única razón. Los extremos quedan a unos 25 m, sin `node_spacing`, y el final está a 1500 mm del centro del primer tramo.
+- **H3 cerrado** (`e69b13af`, `refactor(...)` aparte, solo dos archivos): las 80 líneas quitadas de `RoadPlanPieces.cs` son idénticas al cuerpo de `AxisSelfOverlap.cs`. La única diferencia es la cabecera de `using` y `namespace`. No cambia el comportamiento. `RoadPlanPieces.cs` queda en 480 líneas.
+- **H1 cerrado** (`5d33e35f`):
+  - (a) CA-H065a-5 y la revisión explican que el evaluador decide qué órdenes acepta la simulación.
+  - (b) El `[PREGUNTA]` de Contexto y «Archivos» citan `PieceReasons` y `AxisSelfOverlap`. Las líneas `:296-299` y `:297-314` siguen siendo válidas tras el refactor.
+  - (c) Las decisiones acotan el cruce a las tiras sin `Bend` ni anillo.
+  - No queda ninguna frase desfasada: lo comprobé con un Grep de `PlanOverlaps|Touch|divergir|hash`.
+- Sin hallazgos nuevos. La frase de la ficha «falta el repaso del revisor» queda superada por este repaso. Puede actualizarla la principal al integrar.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
