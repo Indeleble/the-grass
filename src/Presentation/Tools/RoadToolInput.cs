@@ -8,8 +8,19 @@ namespace TheGrass.Presentation.Tools;
 /// What the click and the Enter key do to the plan of the roads tool while it draws (rules 1 and 11 of the tools
 /// interface). The ground under the cursor is the one of the picker; here there is no engine.
 /// </summary>
-public sealed class RoadToolInput(ToolSelector selector, ToolPlan plan, Func<ScreenPoint, Vector3?> groundUnder)
+/// <param name="resolvePoint">
+/// The resolved point of the ground under the cursor, with the magnet (story 043); without it the click takes the
+/// ground as it is. The valley connects it (story 045).
+/// </param>
+public sealed class RoadToolInput(
+    ToolSelector selector,
+    ToolPlan plan,
+    Func<ScreenPoint, Vector3?> groundUnder,
+    Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null)
 {
+    // Universal: the resolved point is in the millimetres of ADR-0016 D2, and the plan takes metres.
+    private const double MillimetresPerMetre = 1000;
+
     /// <returns>True if the click was the tool's: the roads tool drawing is active.</returns>
     public bool Click(ScreenPoint point, bool doubleClick)
     {
@@ -24,8 +35,15 @@ public sealed class RoadToolInput(ToolSelector selector, ToolPlan plan, Func<Scr
         }
         else if (groundUnder(point) is { } ground)
         {
-            // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
-            plan.PlacePoint(ground.X, ground.Z);
+            if (resolvePoint is null)
+            {
+                // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
+                plan.PlacePoint(ground.X, ground.Z);
+            }
+            else
+            {
+                Place(resolvePoint(point, ground));
+            }
         }
 
         return true;
@@ -42,6 +60,34 @@ public sealed class RoadToolInput(ToolSelector selector, ToolPlan plan, Func<Scr
         plan.FinishStroke();
         return true;
     }
+
+    // The click uses the resolved point of that instant (rule 11). With the plan finished, one on the end of a stroke
+    // continues it; anywhere else, the point goes in with its anchor. From too far, a click that would join places
+    // nothing: the announcement says to come closer (story 044).
+    private void Place(MagnetResult resolved)
+    {
+        if (resolved.MustComeCloser)
+        {
+            return;
+        }
+
+        if (plan.State == PlanState.Planned && EndOf(resolved) is { } end)
+        {
+            plan.Reopen(resolved.Stroke!, end);
+            return;
+        }
+
+        plan.PlacePoint(
+            (double)resolved.Point.X / MillimetresPerMetre, (double)resolved.Point.Z / MillimetresPerMetre, resolved.Anchor);
+    }
+
+    private static StrokeEnd? EndOf(MagnetResult resolved) => resolved switch
+    {
+        { Target: MagnetTarget.PlanPoint, Stroke: not null, PointIndex: 0 } => StrokeEnd.Start,
+        { Target: MagnetTarget.PlanPoint, Stroke: { } stroke } when resolved.PointIndex == stroke.Points.Count - 1 =>
+            StrokeEnd.End,
+        _ => null,
+    };
 
     private bool IsDrawing => selector is { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw };
 }
