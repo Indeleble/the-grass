@@ -255,6 +255,8 @@ Informe: `previa-r478-caminos-059.md` (rama `sesion/r478-caminos-059`, sin integ
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
 | M1 | El test de CA-3 mide un clic favorable (20 m colineales al final); un clic que crea un tramo recto de 600 m vuelve a cortar ~1200 vértices sin caché: unos 2 ms, en o por encima del presupuesto | medio | arreglo en r478: añadir ese peor clic al test y anotar la medida; si pasa de 2 ms, CA-3 queda parcial y lo decide el usuario | Abierto |
+| m1 | El test de equivalencia deja fuera las piezas con vértices repetidos | menor | arreglo en r478 | Abierto |
+| d1 | Dónde vive el presupuesto de 2 ms | decisión | Decidido por la principal: constante del test citando ADR-0016 D6; texto de CA-H059-3 corregido | Cerrado |
 
 ## Diagnóstico de escenarios visuales y 065a (2026-12-21)
 Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previa-r516-065a.md` (en repaso).
@@ -263,8 +265,7 @@ Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previ
 | D1 | Un extremo de trazo solo se une a otro camino si cae en su eje al milímetro; el redondeo de la 039 lo saca del eje y salen `overlap`/`node_spacing` (`end_on_node`, `complex_grid`, `complex_branch`) | medio | historia 069 (Lista, condicionada a ampliar ADR-0016 D10 y regla 11; umbral decidido por el usuario el 2026-12-21: superficies que se tocan) | Abierto |
 | D2 | Una diagonal que cruza dos veces un lazo forma un anillo de dos nodos: se rechaza con `min_ring`, pero sus uniones de cuatro ramas no dibujan plataforma (CA-H065a-4) | menor | decidir con el usuario si esas uniones dibujan su plataforma (sería otra historia) | Abierto (espera decisión) |
 | D3 | Las marcas del fantasma dibujan los clics crudos, no el eje redondeado: se separan del camino en cada arco | menor | otra historia si el usuario quiere que sigan el eje | Abierto (espera decisión) |
-| m1 | El test de equivalencia deja fuera las piezas con vértices repetidos | menor | arreglo en r478 | Abierto |
-| d1 | Dónde vive el presupuesto de 2 ms | decisión | Decidido por la principal: constante del test citando ADR-0016 D6; texto de CA-H059-3 corregido | Cerrado |
+| F-1 | `tools/comprobar-epicas.ps1` da por aplazada cualquier ficha cuyo número aparece en `pasarelas.md` y no avisa de que falta la fila de `guardado-y-carga` 018 en su tabla (previa r537, 2026-12-21) | menor | arreglo del script (principal; `tools/`) | Abierto |
 
 ## Previa de caminos 057 (r481, 2026-12-20)
 Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integrar).

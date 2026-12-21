@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (17 hechas, 9 implementadas sin cerrar, 1 en curso, 1 listas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-07 · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 30 (17 hechas, 9 implementadas sin cerrar, 1 en curso, 3 listas; contadas en las cabeceras el 2026-12-13, y las 029 y 030 de deuda añadidas el 2026-12-21) · **Manifiesto**: 2026-12-07 · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -69,6 +69,8 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 026 | [Deuda del orden de procesos](../stories/bucle-y-hash/historia-026-deuda-del-orden-de-procesos.md) · S · deuda, antes de la 006 | Lógica | Hecha | 0002 |
 | 027 | [Deuda del calendario](../stories/bucle-y-hash/historia-027-deuda-del-calendario.md) · S · deuda, antes de la 004 | Lógica | Hecha | 0002, 0004 |
 | 028 | [Lista dorada con rutas e índices](../stories/bucle-y-hash/historia-028-lista-dorada-con-rutas-e-indices.md) · S | Lógica | Hecha | 0002, 0014, 0015 |
+| 029 | [Ningún sistema con estado queda fuera del hash](../stories/bucle-y-hash/historia-029-ningun-sistema-con-estado-queda-fuera-del-hash.md) · M · deuda (TD-331) | Lógica | Lista | 0002, 0004 |
+| 030 | [La semilla y el paso del mundo entran en el hash](../stories/bucle-y-hash/historia-030-semilla-y-paso-del-mundo-en-el-hash.md) · M · deuda (TD-332; cambia el hash del día 1: exige OK del usuario) | Lógica | Lista | 0002, 0004, 029 |
 
 Notas de la división (2026-12-03):
 - La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.

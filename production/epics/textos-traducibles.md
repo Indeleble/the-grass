@@ -1,5 +1,5 @@
 # Épica: Textos traducibles (idioma y textos)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 25 (18 hechas, 5 implementadas sin cerrar, 2 bloqueadas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 26 (18 hechas, 5 implementadas sin cerrar, 2 bloqueadas, 1 lista; contadas en las cabeceras el 2026-12-13, y la 026 de deuda añadida el 2026-12-21) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada; `pruebas.md`: CA-01 a CA-34) · **Módulo**: textos (`TheGrass.Content` · `TheGrass.Presentation` · `TheGrass.Game`)
 
 ## Visión general
@@ -66,6 +66,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 023 | [Corrección del «texto anterior» y del arranque con mods](../stories/textos-traducibles/historia-023-correccion-del-texto-anterior-y-del-arranque-con-mods.md) | Integración | Hecha | 0027, 0021 |
 | 024 | [Los metadatos de idioma erróneos de un mod no impiden el arranque](../stories/textos-traducibles/historia-024-metadatos-de-idioma-de-un-mod-no-impiden-el-arranque.md) | Integración | Hecha | 0027, 0021 |
 | 025 | [Un patrón inglés mal formado no deja el juego sin textos](../stories/textos-traducibles/historia-025-un-patron-ingles-mal-formado-no-deja-el-juego-sin-textos.md) | Lógica | Hecha | 0027 |
+| 026 | [Un nombre descartado de un mod no deja su género](../stories/textos-traducibles/historia-026-deuda-de-textos-de-mods.md) · deuda (TD-217, 218, 219) | Lógica | Lista | 0027 |
 
 ### Cobertura de `pruebas.md`
 | CA | Historia | CA | Historia |
