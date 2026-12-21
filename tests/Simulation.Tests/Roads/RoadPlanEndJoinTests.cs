@@ -162,6 +162,25 @@ public sealed class RoadPlanEndJoinTests
         Assert.DoesNotContain(part.Reasons, reason => reason.Code == RoadPlanReasons.Overlap);
     }
 
+    // CU-21: a straight stroke along a road, with both ends touching it, is not laid on the road: its start joins
+    // and the junction angle rejects it, not as an overlap. On the network, beyond the spacing (2 m), where a
+    // closer one reuses the road (caminos CA-05c).
+    [Theory]
+    [InlineData("network", 3_000, 2_500)]
+    [InlineData("plan", Path, 1_400)]
+    public void Stroke_AlongARoadWithBothEndsTouchingIt_IsRejectedByTheJunctionAngle(string where, int widthMm, int offsetMm)
+    {
+        var network = where == "network" ? Network(widthMm) : new RoadTestNetwork();
+        var along = Section(new(110_000, 100_000 + offsetMm), new(130_000, 100_000 + offsetMm), 0, widthMm);
+        var plan = where == "network" ? Plan(along) : Plan(Straight(new(100_000, 100_000), new(140_000, 100_000)), along);
+
+        var parts = Evaluate(network, plan).Parts;
+
+        Assert.Equal(PlanPartClass.NotBuildable, parts[^1].Class);
+        Assert.Contains(parts[^1].Reasons, reason => reason.Code == RoadPlanReasons.JunctionAngle);
+        AssertNoneOf(Evaluate(network, plan), RoadPlanReasons.Overlap, RoadPlanReasons.ReusedRoad);
+    }
+
     // A road (100;100) → (140;100) m of the network, with the given stored width.
     private static RoadTestNetwork Network(int widthMm)
     {
@@ -189,6 +208,6 @@ public sealed class RoadPlanEndJoinTests
 
     private static RoadPlanSection Straight(Mm2 start, Mm2 end) => Section(start, end, 0);
 
-    private static RoadPlanSection Section(Mm2 start, Mm2 end, int sagittaMm) =>
-        new(new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]), Path);
+    private static RoadPlanSection Section(Mm2 start, Mm2 end, int sagittaMm, int widthMm = Path) =>
+        new(new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]), widthMm);
 }

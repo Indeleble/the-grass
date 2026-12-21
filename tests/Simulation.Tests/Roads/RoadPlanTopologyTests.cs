@@ -114,7 +114,8 @@ public sealed class RoadPlanTopologyTests
         Assert.Equal([(int)road.Value], part.Reasons[0].Parameters);
     }
 
-    // CA-05c, overlap, with its boundary
+    // CA-05c, overlap, with its boundary. The stroke goes past both ends of the road: an end that touches it would
+    // join it since story 069 (tool rule 11, «Unión de extremos»).
     [Theory]
     [InlineData(3_000, PlanPartClass.NotBuildable)]
     [InlineData(3_001, PlanPartClass.Buildable)]
@@ -122,7 +123,7 @@ public sealed class RoadPlanTopologyTests
     {
         var network = new TestNetwork();
         network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Wide);
-        var plan = Straight(Wide, new(80_000, 100_000 + axisDistanceMm), new(120_000, 100_000 + axisDistanceMm));
+        var plan = Straight(Wide, new(40_000, 100_000 + axisDistanceMm), new(160_000, 100_000 + axisDistanceMm));
 
         var part = Evaluate(network, plan).Parts.Single();
 

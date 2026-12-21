@@ -439,16 +439,19 @@ public sealed class BuildRoadTests
         Assert.Equal(crossing, game.Network.Node(ends.Key).Position);
     }
 
-    // CA-H061-5 (no regression): two sections of one plan in line, one over the other, overlap.
+    // CA-H061-5 (no regression): two sections of one plan in line, one over the other, are not buildable. Since
+    // story 069 each end on the other one joins it (tool rule 11, «Unión de extremos»): the stretch both go along
+    // joins the same two nodes twice, a ring of two, not an overlap.
     [Fact]
-    public void Preview_OfTwoSectionsOfAPlanInLine_GivesAnOverlap()
+    public void Preview_OfTwoSectionsOfAPlanInLine_IsNotBuildable()
     {
         var game = new Game();
         var plan = Plan(Along(new(0, 10_000), new(20_000, 10_000)), Along(new(5_000, 10_000), new(30_000, 10_000)));
 
         var parts = game.Preview(plan).Parts;
 
-        Assert.All(parts, part => Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.Overlap));
+        Assert.All(parts, part => Assert.Equal(PlanPartClass.NotBuildable, part.Class));
+        Assert.All(parts, part => Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.MinRing));
     }
 
     // S (0;0)→(100;0), and a plan from P (40;0), with the magnet on S, to Q (41.5;0), and on to (41.5;20). Q ends
