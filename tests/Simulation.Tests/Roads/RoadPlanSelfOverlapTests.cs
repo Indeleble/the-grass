@@ -31,7 +31,10 @@ public sealed class RoadPlanSelfOverlapTests
     // Its end stays 6000 mm from its first line, more than the width.
     private static Mm2[] OpenLoop => [new(0, 0), new(20_000, 0), new(20_000, 20_000), new(0, 20_000), new(0, 6_000)];
 
-    public static TheoryData<string> Overlapping => ["triangle", "loop"];
+    // Its end comes back 1500 mm from the middle of its first line, with both ends 25 m apart (previa r520, H2).
+    private static Mm2[] PShape => [new(0, -20_000), new(0, 20_000), new(15_000, 20_000), new(15_000, 5_000), new(1_500, 5_000)];
+
+    public static TheoryData<string> Overlapping => ["triangle", "loop", "p"];
 
     public static TheoryData<string> NotOverlapping => ["open loop", "turn 30", "turn 45", "turn 90", "turn 135"];
 
@@ -54,6 +57,13 @@ public sealed class RoadPlanSelfOverlapTests
     public void StripPassingBesideItself_IsRejectedAsOverlappingItself(string input)
     {
         Assert.Contains(RoadPlanReasons.SelfOverlap, Codes(Plan(input)));
+    }
+
+    // CA-H065a-2 (previa r520, H2): with its ends far apart, nothing but self_overlap rejects the P.
+    [Fact]
+    public void StripComingBackBesideTheMiddleOfItself_IsRejectedOnlyAsOverlappingItself()
+    {
+        Assert.Equal([RoadPlanReasons.SelfOverlap], Codes(Plan("p")));
     }
 
     // CA-H065a-2, crossing the two detections and guarding against false positives: an end further than the width,
@@ -113,6 +123,7 @@ public sealed class RoadPlanSelfOverlapTests
     {
         "triangle" => Triangle,
         "loop" => Loop,
+        "p" => PShape,
         "open loop" => OpenLoop,
         _ => StraightStrokeTests.Turning(int.Parse(input["turn ".Length..], System.Globalization.CultureInfo.InvariantCulture)),
     };
