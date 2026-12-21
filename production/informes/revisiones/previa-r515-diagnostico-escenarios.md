@@ -1,6 +1,6 @@
 # Revisión previa: r515-diagnostico-escenarios
 
-Sesión r517-previa-r515 · solo lectura, sin compilar · diff `main...sesion/r515-diagnostico-escenarios` (1 commit, `d89f92c5`, un archivo: `production/informes/diagnosticos/diagnostico-escenarios-visuales-2026-12-21.md`) · código de `main` `40b198d8`. Filtro sin modelo: no aplica (no hay código en el diff).
+Sesión r517-previa-r515 · solo lectura, sin compilar · diff `main...sesion/r515-diagnostico-escenarios` (1.ª pasada: `d89f92c5`; repaso: `d40ec695`; un archivo: `production/informes/diagnosticos/diagnostico-escenarios-visuales-2026-12-21.md`) · código de `main` `40b198d8`. Filtro sin modelo: no aplica (no hay código en el diff).
 
 ## Comprobado y correcto
 - **Citas de código** (todas en su sitio en `40b198d8`): `RoadPlanTopology.cs:137-151` (`Resolve`), `:179-182` (`IsTheEnd`, solo funde `OnSection`), `:196-203` (`ResolveEnd` exige `SquaredDistanceMm2 == 0`, con el comentario «ADR-0016 D10»), `:288-305` (`PlanCrossings`, excluye los propios extremos), `:371-384` (`Crossing`, orientaciones exactas), `:573-586` (`FindReused`); `StraightStroke.cs:46-59`, `:102-123`, `:166-169`, `:220-241`; `RoadPlanAssembler.cs:49`; `RoadPlanController.cs:121-124` (ancho mínimo del tipo 0); `RoadPlanEvaluator.cs:291-305` (`NodeSpacing`), `:318-344` (`Overlaps`/`PlanOverlaps`), `:354-361` (`Touch`: 4d² ≤ (w₁+w₂)², por vértices); `junctions.jsonc:25-31` (8 m a 1,5 m); tolerancia 0,001 m.
@@ -19,5 +19,12 @@ Sesión r517-previa-r515 · solo lectura, sin compilar · diff `main...sesion/r5
 
 Las propuestas de `escenarios.jsonc` y de la 043 quedan para la principal, como dice el informe. Están bien dirigidas: la sesión no tenía reclamado `tests/visual/`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Repaso de los arreglos (`d40ec695`, solo lo cambiado)
+1. **Cerrado.** CA-2 dice ahora «4·500² ≤ (1500+1500)² = 3000²», la frontera de `Touch`. La nota de que con la alternativa CA-2 y CA-4 pasan a 0,75 m (w/2) es correcta.
+2. **Cerrado.** Nueva «Condición previa para pasar a `Lista`»: decidir el umbral con el usuario (recomendada d ≤ (w₁+w₂)/2 = 1,5 m; alternativa d ≤ w/2) y ampliar ADR-0016 D10 (y la regla 11 si se elige la recomendada) por `/propagate-design-change` en modo admin. Citas `herramientas/especificacion.md:231` y `adr-0016-geometria-compartida.md:147`, ya verificadas en la primera pasada.
+3. **Cerrado.** Cadena comprobada en `40b198d8`: `PlanMarkModel.cs:272-283` (`CutOrThrow` → `RoadPlanPieces.Of`), `RoadPlanPieces.cs:112-120` (crea `RoadPlanGraph`), `RoadPlanTopology.cs:454` (`Topology = RoadPlanTopology.Resolve(...)`), `:393-420` (`Build` pone como vértices las posiciones de las paradas). La franja sigue el eje de la topología: no suma archivos. Las marcas (`Build`/`AddMark`, `:174-209`) pintan `stroke.Points`, los clics crudos, como dice el informe. Que ya hoy se separen del eje en los arcos, que CA-5 se juzgue en la franja y que una marca que siga el eje sea otra historia está bien razonado.
+
+No hay hallazgos nuevos: el commit solo toca el borrador de historia del informe de diagnóstico.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
