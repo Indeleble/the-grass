@@ -97,7 +97,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
 | 049 | [Guías de alineación (lógica)](../stories/herramientas-de-trazado/historia-049-guias-de-alineacion-logica.md) | Presentation | Lógica | Bloqueada (042, 043); no prioritaria | 042, 043 |
-| 050 | [El plano de la herramienta guarda arcos y anclas, y deshace por clic](../stories/herramientas-de-trazado/historia-050-el-plano-guarda-arcos-y-anclas.md) | Presentation | Lógica | Lista | — (en serie con 039 por `RoadPlanAssembler.cs`) |
+| 050 | [El plano de la herramienta guarda arcos y anclas, y deshace por clic](../stories/herramientas-de-trazado/historia-050-el-plano-guarda-arcos-y-anclas.md) | Presentation | Lógica | Implementada | — (en serie con 039 por `RoadPlanAssembler.cs`) |
 | 051 | [Modo curva: opciones, curva tangente y gesto de tres puntos](../stories/herramientas-de-trazado/historia-051-modo-curva-opciones-y-gesto.md) | Presentation | Lógica | Bloqueada (050) | 050 |
 | 052 | [La red de caminos publicada lleva las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052-la-red-publicada-lleva-las-piezas.md) | Simulation | Lógica | Partida | 038 |
 | 052a | [La red de caminos guarda las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052a-la-red-guarda-sus-piezas.md) | Simulation | Lógica | Lista | 038 |

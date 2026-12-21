@@ -20,6 +20,7 @@
 - [ ] CA-H051-3 (CA-H047-3): en curva de tres puntos, el primer clic tras el último punto arma el gesto (punto de control) y el segundo pone el final con `CurveModes.ThreePoints` (uno o dos arcos, un solo paso de deshacer); `RoadToolInput.TryCancelGesture()` suelta el gesto armado y devuelve verdadero (el primer escalón de «volver», regla 2b; la tecla la conecta la 048); un clic sin punto bajo el cursor no lo completa.
 - [ ] CA-H051-4 (CA-H047-4): un arco pedido más cerrado que `radio_curva_min_m` se guarda abierto al mínimo (lo que devuelve `CurveModes`) y con la marca «ajustado» de la 050, la misma que leen la 039 y la 041.
 - [ ] CA-H051-5: `RoadPlanController.ChunksOf` declara también los trozos por los que pasa un arco (no solo su cuerda): un arco de flecha mayor que medio trozo entre dos puntos del mismo trozo declara el trozo de su punto medio. Test antes que la implementación.
+- [ ] CA-H051-7 (previa r551 de la 050): el modo curva no deja quiebros sin redondear (I6, `pruebas.md:293`: todo quiebro se redondea con el radio mínimo). La 050 manda tal cual los quiebros rectos de un trazo con arcos (decisión propia 2), correcto mientras nadie llama a `PlaceArc`; al empezar a llamarlo, esta historia los redondea.
 - [ ] CA-H051-6: `RoadToolInput` recibe los límites de curva (`CurveLimits`: radio mínimo del tipo y `tolerancia_geometrica_m`) como parámetro opcional del constructor; sin ellos el modo curva no se ofrece, así que `RoadToolNode.cs:64` compila sin cambios (los pasa la 048).
 
 ## Archivos
