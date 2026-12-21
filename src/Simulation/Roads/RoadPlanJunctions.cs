@@ -264,35 +264,15 @@ internal sealed class PlanJunctionSet
             if (axis[1] != position)
             {
                 // An arc leaves the node along its tangent, however short its first chord (TD-478, story 070).
-                branches.Add(AxisBranch.Of(edge.SegmentId, axis, edge.WidthMm, InnerPointsOf(edge)));
+                branches.Add(AxisBranch.Of(edge.SegmentId, axis, edge.WidthMm, AxisBranch.StopsOf(StrokeOf(edge))));
             }
         }
 
         return [.. branches];
     }
 
-    // The points of the stroke of a road that a branch does not run past: where an arc meets a line or another
-    // arc, and where two lines bend. A road of the network split off an arc keeps its chords as lines (TD-495),
-    // which do not bend there, so its branch is read as the arc of the plan it was.
-    private HashSet<Mm2> InnerPointsOf(JunctionEdge edge)
-    {
-        var stroke = edge.Section >= 0 ? _planStrokes[edge.Section] : _roads.Section(new(edge.ExistingId)).Stroke;
-        var points = stroke.Points;
-        var primitives = stroke.Primitives;
-
-        // Only looked up, never walked.
-        var stops = new HashSet<Mm2>();
-        for (var i = 1; i < points.Length - 1; i++)
-        {
-            if (primitives[i - 1].SagittaMm != 0 || primitives[i].SagittaMm != 0
-                || PiecePartition.Turns(points[i - 1].Position, points[i].Position, points[i + 1].Position))
-            {
-                stops.Add(points[i].Position);
-            }
-        }
-
-        return stops;
-    }
+    private Stroke StrokeOf(JunctionEdge edge) =>
+        edge.Section >= 0 ? _planStrokes[edge.Section] : _roads.Section(new(edge.ExistingId)).Stroke;
 
     private IEnumerable<NearSection> SectionsAt(RoadStop node)
     {

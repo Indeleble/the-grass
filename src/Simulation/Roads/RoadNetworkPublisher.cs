@@ -57,6 +57,7 @@ public sealed class RoadNetworkPublisher : IStatePublisher
             NodeRows(),
             [.. ids.Select(id => RowOf(_network.Section(id)))],
             [.. ids.Select(id => _network.Axis(id).ToArray())],
+            [.. ids.Select(id => AxisBranch.StopsOf(_network.Section(id).Stroke))],
             (_network.ChunksX, _network.ChunksZ, _network.ChunkSideMm, SectionsByChunk()));
     }
 

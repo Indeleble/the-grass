@@ -212,6 +212,7 @@ public sealed class CaptureReadersTests
                 10, 1, 1, 2, 0, 2_000, PublishedRoadPlanMode.Straight, PublishedRoadProfileMode.FollowTerrain,
                 PublishedRoadSectionState.Cancelled, HasStarted: false, IsCut: false)],
             [Enumerable.Repeat(start, axisPoints).ToArray()],
+            [new HashSet<Mm2>()],
             (1, 1, 64_000, [[10]]));
         var capture = new WorldCapture(
             CapturedStep, Shape, [], new CapturedObjects(roads, new PublishedEarthworks([], [], [], [], 0)));
@@ -241,6 +242,7 @@ public sealed class CaptureReadersTests
                     PublishedRoadSectionState.Built, HasStarted: true, IsCut: false),
             ],
             [Enumerable.Repeat(spot, axisPoints).ToArray(), [spot, far]],
+            [new HashSet<Mm2>(), new HashSet<Mm2>()],
             (1, 1, 64_000, [[10, 11]]));
         var capture = new WorldCapture(
             CapturedStep, Shape, [], new CapturedObjects(roads, new PublishedEarthworks([], [], [], [], 0)));

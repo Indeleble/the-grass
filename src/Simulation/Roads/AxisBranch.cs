@@ -9,9 +9,10 @@ namespace TheGrass.Simulation.Roads;
 /// The branch a road gives a junction at the first vertex of its axis: the longest line or arc from there that its
 /// vertices keep to, so that it leaves along its tangent however short its first chord is (TD-478, story 070).
 /// It is read off the sampled axis, stopped at the points of its stroke, so that a road of the plan and one of the
-/// network are read alike. Pure.
+/// network are read alike. Public so that the announcement before the click reads a branch as the evaluator does
+/// (story 044). Pure.
 /// </summary>
-internal static class AxisBranch
+public static class AxisBranch
 {
     // Technical value: every vertex of a sampled arc is rounded to the millimetre, and so is the sagitta read off
     // three of them; a vertex further than this from the arc is not one of its own.
@@ -33,6 +34,30 @@ internal static class AxisBranch
         }
 
         return branch;
+    }
+
+    /// <summary>
+    /// The points of a stroke that a branch does not run past: where an arc meets a line or another arc, and where
+    /// two lines bend. A road of the network split off an arc keeps its chords as lines (TD-495), which do not bend
+    /// there, so its branch is read as the arc of the plan it was.
+    /// </summary>
+    public static IReadOnlySet<Mm2> StopsOf(Stroke stroke)
+    {
+        var points = stroke.Points;
+        var primitives = stroke.Primitives;
+
+        // Only looked up, never walked.
+        var stops = new HashSet<Mm2>();
+        for (var i = 1; i < points.Length - 1; i++)
+        {
+            if (primitives[i - 1].SagittaMm != 0 || primitives[i].SagittaMm != 0
+                || PiecePartition.Turns(points[i - 1].Position, points[i].Position, points[i + 1].Position))
+            {
+                stops.Add(points[i].Position);
+            }
+        }
+
+        return stops;
     }
 
     // The sagitta of the arc from the first vertex to the last that the others keep to, in order; null if none.

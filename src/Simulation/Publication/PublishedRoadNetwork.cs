@@ -66,6 +66,7 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
     private readonly long[] _nodeIds;
     private readonly long[] _sectionIds;
     private readonly Mm2[][] _axes;
+    private readonly IReadOnlySet<Mm2>[] _stops;
     private readonly long[][] _sectionsByChunk;
     private readonly int _chunksX;
     private readonly int _chunksZ;
@@ -75,9 +76,10 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
         PublishedRoadNode[] nodes,
         PublishedRoadSection[] sections,
         Mm2[][] axes,
+        IReadOnlySet<Mm2>[] stops,
         (int X, int Z, int SideMm, long[][] Sections) chunks)
     {
-        (_nodes, _sections, _axes) = (nodes, sections, axes);
+        (_nodes, _sections, _axes, _stops) = (nodes, sections, axes, stops);
         (_chunksX, _chunksZ, _chunkSideMm, _sectionsByChunk) = chunks;
         _nodeIds = [.. nodes.Select(node => node.Id)];
         _sectionIds = [.. sections.Select(section => section.Id)];
@@ -98,6 +100,13 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
     /// <summary>The sampled axis of a section, from its start node to its end node.</summary>
     /// <exception cref="InvalidOperationException">No such section.</exception>
     public ReadOnlyMemory<Mm2> Axis(long id) => _axes[RowOf(_sectionIds, id, "section")];
+
+    /// <summary>
+    /// The points of the stroke of a section that a branch of it does not run past (AxisBranch.StopsOf), so that
+    /// the view reads a branch as the evaluator does (story 044).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No such section.</exception>
+    public IReadOnlySet<Mm2> Stops(long id) => _stops[RowOf(_sectionIds, id, "section")];
 
     /// <summary>
     /// The sections not in a final state whose axis may pass through the box, in ascending id order: what the
