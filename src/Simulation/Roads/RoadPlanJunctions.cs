@@ -58,7 +58,8 @@ internal static class AxisWalk
 }
 
 /// <summary>A piece of a plan section between two of its nodes, which are normalised stops.</summary>
-internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm);
+/// <param name="Stroke">The stroke of its section, whose points say where its lines and arcs meet.</param>
+internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke);
 
 /// <summary>What the platforms of the junctions of a plan are checked with.</summary>
 /// <param name="Sections">The sections of the plan.</param>
@@ -88,12 +89,18 @@ internal sealed class PlanJunctionSet
     // Only looked up, never walked.
     private readonly Dictionary<RoadStop, long> _newIds;
     private readonly Dictionary<long, RoadStop> _byId = [];
+    private readonly Dictionary<int, Stroke> _planStrokes = [];
 
     public PlanJunctionSet(
         IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
     {
         _roads = roads;
         _rules = rules;
+        foreach (var edge in plan)
+        {
+            _planStrokes[edge.Section] = edge.Stroke;
+        }
+
         _edges.AddRange(plan.Select((edge, i) => new JunctionEdge(
             CompoundJunction.ProvisionalId(i), edge.From, edge.To, edge.Axis, edge.WidthMm, edge.Section, 0)));
         _nodes = planStops.Select(RoadPlanJunctions.Normal).Distinct().ToList();
@@ -246,18 +253,45 @@ internal sealed class PlanJunctionSet
     {
         var position = PositionOf(node);
         var branches = new List<JunctionBranch>();
-        foreach (var edge in _edges.Where(edge => edge.From != edge.To))
+        foreach (var edge in _edges.Where(edge => edge.From != edge.To && (edge.From == node || edge.To == node)))
         {
-            var span = edge.Axis.Span;
-            var next = edge.From == node ? span[1] : edge.To == node ? span[^2] : position;
-            if (next != position)
+            var axis = edge.Axis.ToArray();
+            if (edge.From != node)
             {
-                // [PREGUNTA: aplicada la recomendada] An arc leaves the node along its first chord, as sampled.
-                branches.Add(new(edge.SegmentId, next, edge.WidthMm));
+                Array.Reverse(axis);
+            }
+
+            if (axis[1] != position)
+            {
+                // An arc leaves the node along its tangent, however short its first chord (TD-478, story 070).
+                branches.Add(AxisBranch.Of(edge.SegmentId, axis, edge.WidthMm, InnerPointsOf(edge)));
             }
         }
 
         return [.. branches];
+    }
+
+    // The points of the stroke of a road that a branch does not run past: where an arc meets a line or another
+    // arc, and where two lines bend. A road of the network split off an arc keeps its chords as lines (TD-495),
+    // which do not bend there, so its branch is read as the arc of the plan it was.
+    private HashSet<Mm2> InnerPointsOf(JunctionEdge edge)
+    {
+        var stroke = edge.Section >= 0 ? _planStrokes[edge.Section] : _roads.Section(new(edge.ExistingId)).Stroke;
+        var points = stroke.Points;
+        var primitives = stroke.Primitives;
+
+        // Only looked up, never walked.
+        var stops = new HashSet<Mm2>();
+        for (var i = 1; i < points.Length - 1; i++)
+        {
+            if (primitives[i - 1].SagittaMm != 0 || primitives[i].SagittaMm != 0
+                || PiecePartition.Turns(points[i - 1].Position, points[i].Position, points[i + 1].Position))
+            {
+                stops.Add(points[i].Position);
+            }
+        }
+
+        return stops;
     }
 
     private IEnumerable<NearSection> SectionsAt(RoadStop node)

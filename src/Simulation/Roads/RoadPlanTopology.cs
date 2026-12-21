@@ -532,7 +532,7 @@ internal sealed class RoadPlanGraph
 
     private PlanEdge EdgeOf((int Section, int Stop) piece) => new(
         piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })),
-        Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm);
+        Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm, Plan.Sections[piece.Section].Stroke);
 
     private IEnumerable<(int Section, int Stop)> NonReusedPieces()
     {

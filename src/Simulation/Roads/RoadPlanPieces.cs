@@ -345,7 +345,7 @@ internal sealed class PiecePartition
     // further off the line of its neighbours than the arc they would sample to two chords is a vertex of an arc,
     // as it is in the plan, and not a bend. A stroke whose way reverses there, onto the point before or along its
     // own line to another one, turns there: a vertex of an arc of two chords turns 90° at most (a half circle).
-    private static bool Turns(Mm2 before, Mm2 at, Mm2 after)
+    internal static bool Turns(Mm2 before, Mm2 at, Mm2 after)
     {
         if (Reverses(before, at, after))
         {
@@ -437,8 +437,9 @@ internal sealed class PiecePartition
     private static List<Mm2> StripRing(ReadOnlySpan<Mm2> axis, int widthMm, BranchCut? start, BranchCut? end)
     {
         var half = widthMm / 2.0;
+        var inner = VerticesBetweenCuts(axis, start, end);
         var ring = new List<Mm2> { start is { } from ? from.Axis.PointAt(from.Cut, BranchSide.Right) : Beside(axis, 0, -half) };
-        for (var i = 1; i < axis.Length - 1; i++)
+        foreach (var i in inner)
         {
             ring.Add(Beside(axis, i, -half));
         }
@@ -446,14 +447,37 @@ internal sealed class PiecePartition
         // The junction at the far end sees the road the other way round: its left is this right.
         ring.Add(end is { } to ? to.Axis.PointAt(to.Cut, BranchSide.Left) : Beside(axis, axis.Length - 1, -half));
         ring.Add(end is { } back ? back.Axis.PointAt(back.Cut, BranchSide.Right) : Beside(axis, axis.Length - 1, half));
-        for (var i = axis.Length - 2; i > 0; i--)
+        for (var k = inner.Count - 1; k >= 0; k--)
         {
-            ring.Add(Beside(axis, i, half));
+            ring.Add(Beside(axis, inner[k], half));
         }
 
         ring.Add(start is { } first ? first.Axis.PointAt(first.Cut, BranchSide.Left) : Beside(axis, 0, half));
 
         return ring;
+    }
+
+    // The inner vertices of the axis past the cuts of its ends: a branch in an arc can be cut beyond its first chords,
+    // which lie under the platform (story 070).
+    private static List<int> VerticesBetweenCuts(ReadOnlySpan<Mm2> axis, BranchCut? start, BranchCut? end)
+    {
+        var lengths = new double[axis.Length];
+        for (var i = 1; i < axis.Length; i++)
+        {
+            lengths[i] = lengths[i - 1] + DetMath.Sqrt(Predicates.Dot(axis[i - 1], axis[i], axis[i]));
+        }
+
+        var (first, last) = (start?.Cut ?? 0, lengths[^1] - (end?.Cut ?? 0));
+        var inner = new List<int>();
+        for (var i = 1; i < axis.Length - 1; i++)
+        {
+            if (lengths[i] > first && lengths[i] < last)
+            {
+                inner.Add(i);
+            }
+        }
+
+        return inner;
     }
 
     // Half a width to the left of a vertex of the axis (to the right when negative), across the mean of the ways
