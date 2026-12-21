@@ -1,0 +1,51 @@
+# Historia 018: La cabecera y las secciones se validan enteras
+
+> **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
+> **Estado**: Lista (comprobar los tres casos mínimos primero)
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-21
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), validación al cargar
+**Pruebas**: `docs/10-sistemas/partida/guardado/pruebas.md`; criterios de ADR-0012 (validación)
+**ADR**: ADR-0012 — Guardado y carga (estado: aprobado), D3 (cabecera), D13 y D14 (rechazos)
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Origen**: deudas TD-372, TD-373 y TD-403 (triaje `production/informes/deuda/triage-2026-12-20.md`, bloque H-GUARDADO). Comprobadas contra `main` el 2026-12-21 (r534):
+- TD-372: `SaveHeaderCodec.Write` (`SaveHeaderCodec.cs:43-58`) escribe cualquier `ChunkSideCells`; solo `ReadBody` (`:173-176`) exige 16. Se escribiría un guardado que no se puede cargar.
+- TD-373: `ReadBody` (`:144-176`) no valida rangos: paso negativo, lado de mapa ≤ 0 o `WorldStepSeconds` ≤ 0 entran hasta la carga.
+- TD-403: `StateSectionSet.Restore` (`StateSectionSet.cs:70`) llama a `ImportState` sin comprobar que consuma la sección entera; `CanonicalReader` no expone lo que queda (`BytesLeft` es privado, `CanonicalReader.cs:13`).
+**Hoy nadie escribe ni carga a disco en producción** (eso llega con la 015, `Lista`): los tres defectos se alcanzan por la API pública del códec y de la carga, y la 015 los deja al alcance del jugador. Por eso esta historia va **antes o junto a la 015**, no detrás.
+**Qué hace**: el códec no escribe una cabecera que él mismo rechazaría, la lectura rechaza valores fuera de rango como «dañado» y una sección con bytes de más se rechaza nombrando su sistema.
+
+## Criterios de aceptación
+- [ ] CA-H018-1 (TD-372): `SaveHeaderCodec.Write` con `ChunkSideCells` ≠ 16, `Step` < 0, `MapSideCells` ≤ 0 o `WorldStepSeconds` ≤ 0 lanza `ArgumentException` con el campo en el mensaje y no escribe nada en el flujo; un caso por campo, cuatro en total (fallo inicial: escribe el marco y la aserción `Assert.Throws<ArgumentException>` falla).
+- [ ] CA-H018-2 (TD-373): `ReadHeader` de una cabecera con hash correcto y `Step` < 0, `MapSideCells` ≤ 0 o `WorldStepSeconds` ≤ 0 lanza `InvalidDataException` con el campo en el mensaje; un caso por campo (fallo inicial: devuelve la cabecera). La cabecera mala de estos casos se escribe a mano en el test, porque `Write` ya la rechaza (CA-H018-1).
+- [ ] CA-H018-3 (TD-403): `Restore` de una sección con un byte de más tras lo que lee `ImportState` lanza `InvalidDataException` que nombra el sistema, y la carga acaba `Damaged` con `Section` = ese sistema (fallo inicial: carga y solo falla el hash, o carga).
+- [ ] CA-H018-4: todas las pruebas de ida y vuelta existentes (`SavableStateContractTests`, `ContinuityTests`, `SaveFileLayoutTests`) siguen en verde: ningún `ImportState` actual deja bytes sin leer. Si alguno los deja, se corrige en esta historia y se anota.
+- [ ] CA-H018-5: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
+
+## Archivos
+Producción (contados contra `main` el 2026-12-21, 3 de 5):
+- `src/Simulation/Saving/SaveHeaderCodec.cs` (CA-1, CA-2)
+- `src/Simulation/Saving/StateSectionSet.cs` (CA-3)
+- `src/Simulation/Hashing/CanonicalReader.cs` (propiedad interna «al final», CA-3)
+
+Tests: `tests/Simulation.Tests/Guardado/SaveHeaderTests.cs`, `tests/Simulation.Tests/Guardado/CorruptionTests.cs`, `tests/Simulation.Tests/Guardado/CanonicalReaderTests.cs`.
+
+## Fuera de alcance
+- TD-370 (ya resuelta: `WorldLoader.cs:49-54` devuelve `MissingContent` si hay ausentes aunque un `ImportState` lance).
+- TD-440 (versión del generador y hash del valle al cargar): la cabecera aún no la rellena nadie en producción; va con la 015 o detrás de ella (ver informe r534).
+
+## Dependencias
+- Depende de: nada sin integrar. No choca con reclamos vigentes (r323 y r531 no tocan `Saving/` ni `Hashing/`).
+- Orden con la 015: antes o en la misma tanda; la 015 no toca estos tres archivos.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
