@@ -1,0 +1,322 @@
+using System;
+using System.Linq;
+using TheGrass.Presentation.Tests.Text;
+using TheGrass.Presentation.Text;
+using TheGrass.Presentation.Tools;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Roads;
+using Xunit;
+using static TheGrass.Presentation.Tests.View.ViewFakes;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>Story tools 044: what the click on the resolved point will join, before the click (rule 11).</summary>
+public class MagnetAnnouncementTests
+{
+    private const int SpacingMm = 2000;
+    private const int WidthMm = 4000;
+
+    // A straight section from (10 m, 10 m) to (30 m, 10 m).
+    private static readonly Mm2 West = new(10_000, 10_000);
+    private static readonly Mm2 East = new(30_000, 10_000);
+
+    // The centre of a road in line through it, from (40 m, 50 m) to (60 m, 50 m), and of a star.
+    private static readonly Mm2 Centre = new(50_000, 50_000);
+
+    private static readonly MagnetJoinRules Rules = new(TestStrokeLimits.Junctions, WidthMm);
+
+    private readonly ToolPlan _plan = new(SpacingMm);
+    private readonly RoadNetwork _network = new(4, 4, 32_000);
+    private readonly RoadId _road;
+    private readonly long _westNode;
+    private readonly long _section;
+
+    public MagnetAnnouncementTests()
+    {
+        _road = _network.AddRoad();
+        var west = _network.AddNode(West, 0);
+        var east = _network.AddNode(East, 0);
+        _section = AddSection(west, West, east, East).Value;
+        _westNode = west.Value;
+    }
+
+    // CA-H044-3
+    [Fact]
+    public void WithoutAnAnchor_ThereIsNoAnnouncement()
+    {
+        var free = new MagnetResult(new Mm2(70_000, 70_000), default, MagnetTarget.None) { PointIndex = -1 };
+
+        Assert.Null(Announce(free));
+    }
+
+    // CA-H044-1 (CA-H043-4)
+    [Fact]
+    public void TooFarToJoin_SaysComeCloser()
+    {
+        var far = new MagnetResult(new Mm2(70_000, 70_000), default, MagnetTarget.None) { PointIndex = -1, MustComeCloser = true };
+
+        var announcement = Announce(far);
+
+        Assert.Equal(MagnetJoin.ZoomInToJoin, announcement?.Join);
+        Assert.Equal(new TextKey("tools.snap.zoom_in_to_join"), announcement?.Text);
+    }
+
+    // CA-H044-1, CU-01
+    [Fact]
+    public void OnASection_IsAJunctionInT()
+    {
+        _plan.PlacePoint(20, 0);
+
+        var announcement = Announce(OnTheSection(new Mm2(20_000, 10_000)));
+
+        Assert.Equal(MagnetJoin.TJunction, announcement?.Join);
+        Assert.Equal(new TextKey("tools.snap.t_junction"), announcement?.Text);
+        Assert.Null(announcement?.Reason);
+    }
+
+    // CA-H044-2, CU-01: 15° from the section is closer than union_angulo_min_grados.
+    [Fact]
+    public void OnASection_TooNarrowAnAngle_CannotJoinByTheAngle()
+    {
+        PlaceAt(new Mm2(20_000, 10_000), degrees: 15, metres: 10);
+
+        var announcement = Announce(OnTheSection(new Mm2(20_000, 10_000)));
+
+        AssertCannotJoin(announcement, JunctionLimits.AngleReason);
+    }
+
+    // CA-H044-1
+    [Fact]
+    public void OnTheEndOfARoadOfOneBranch_ExtendsIt()
+    {
+        var announcement = Announce(OnTheNode(_westNode, West));
+
+        Assert.Equal(MagnetJoin.Extend, announcement?.Join);
+        Assert.Equal(new TextKey("tools.snap.extend"), announcement?.Text);
+    }
+
+    // CA-H044-1, CU-04: a node of two branches in line and a new one at 90°.
+    [Fact]
+    public void OnANodeOfTwoBranches_JoinsItFromTwoToThree()
+    {
+        var node = RoadInLineThroughTheCentre();
+        PlaceAt(Centre, degrees: 90, metres: 10);
+
+        var announcement = Announce(OnTheNode(node, Centre));
+
+        Assert.Equal(MagnetJoin.NodeJoin, announcement?.Join);
+        Assert.Equal(new TextKey("tools.snap.node_join"), announcement?.Text);
+        Assert.Equal((2, 3), (announcement?.BranchesBefore, announcement?.BranchesAfter));
+        Assert.Equal(2, announcement?.Arguments.Values["before"]);
+        Assert.Equal(3, announcement?.Arguments.Values["after"]);
+    }
+
+    // CU-04: 45° from another branch is no less than union_angulo_min_grados; 20° is, with roads of more than 3 m.
+    [Theory]
+    [InlineData(45, MagnetJoin.NodeJoin)]
+    [InlineData(20, MagnetJoin.CannotJoin)]
+    public void OnANode_TheAngleToTheOtherBranches_DecidesWhetherItJoins(int degrees, MagnetJoin expected)
+    {
+        var node = RoadInLineThroughTheCentre();
+        PlaceAt(Centre, degrees, metres: 10);
+
+        var announcement = Announce(OnTheNode(node, Centre));
+
+        Assert.Equal(expected, announcement?.Join);
+        Assert.Equal(expected == MagnetJoin.CannotJoin ? ReasonKey(JunctionLimits.AngleReason) : null, announcement?.Reason);
+    }
+
+    // CA-H044-2, CU-04: a node of 5 branches and a new one: union_nodo{5→6}, more than union_ramas_max.
+    [Fact]
+    public void OnANodeOfAsManyBranchesAsAllowed_CannotJoinByTheBranches()
+    {
+        var node = StarOfFiveBranches();
+        PlaceAt(Centre, degrees: 36, metres: 10);
+
+        var announcement = Announce(OnTheNode(node, Centre));
+
+        AssertCannotJoin(announcement, JunctionLimits.BranchesReason);
+        Assert.Equal((5, 6), (announcement?.BranchesBefore, announcement?.BranchesAfter));
+    }
+
+    // CA-H044-1: the first point of the stroke in progress, with 3 nodes, closes the ring.
+    [Fact]
+    public void OnTheFirstPointOfTheStrokeInProgress_WithThreeNodes_ClosesTheRing()
+    {
+        _plan.PlacePoint(100, 100);
+        _plan.PlacePoint(120, 100);
+        _plan.PlacePoint(120, 120);
+
+        var announcement = Announce(OnTheStrokeInProgress(0));
+
+        Assert.Equal(MagnetJoin.CloseRing, announcement?.Join);
+        Assert.Equal(new TextKey("tools.snap.close_ring"), announcement?.Text);
+    }
+
+    // CA-H044-2, CU-11: a ring of 2 nodes.
+    [Fact]
+    public void OnTheFirstPointOfTheStrokeInProgress_WithTwoNodes_CannotJoinByTheRing()
+    {
+        _plan.PlacePoint(100, 100);
+        _plan.PlacePoint(120, 100);
+
+        var announcement = Announce(OnTheStrokeInProgress(0));
+
+        AssertCannotJoin(announcement, RoadPlanReasons.MinRing);
+    }
+
+    // CA-H044-1: the plan itself, as the network.
+    [Fact]
+    public void OnTheEndOfAFinishedStrokeOfThePlan_ExtendsIt()
+    {
+        var stroke = FinishedStroke((100, 100), (120, 100), (140, 100));
+
+        Assert.Equal(MagnetJoin.Extend, Announce(OnThePlan(stroke, 2))?.Join);
+    }
+
+    [Fact]
+    public void OnAMiddlePointOfAFinishedStrokeOfThePlan_JoinsItFromTwoToThree()
+    {
+        var stroke = FinishedStroke((100, 100), (120, 100), (140, 100));
+        _plan.PlacePoint(120, 80);
+
+        var announcement = Announce(OnThePlan(stroke, 1));
+
+        Assert.Equal(MagnetJoin.NodeJoin, announcement?.Join);
+        Assert.Equal((2, 3), (announcement?.BranchesBefore, announcement?.BranchesAfter));
+    }
+
+    [Fact]
+    public void OnASpanOfAFinishedStrokeOfThePlan_IsAJunctionInT()
+    {
+        var stroke = FinishedStroke((100, 100), (140, 100));
+        _plan.PlacePoint(120, 80);
+        var foot = new MagnetResult(new Mm2(120_000, 100_000), default, MagnetTarget.PlanSpan) { Stroke = stroke, PointIndex = -1 };
+
+        Assert.Equal(MagnetJoin.TJunction, Announce(foot)?.Join);
+    }
+
+    // CA-H044-1, CU-02: the new span crosses the section on its way to the end of a stroke of the plan.
+    [Fact]
+    public void TheNewSpanCrossesASection_IsACrossingInX()
+    {
+        var stroke = FinishedStroke((20, 15), (40, 15));
+        _plan.PlacePoint(20, 5);
+
+        var announcement = Announce(OnThePlan(stroke, 0));
+
+        Assert.Equal(MagnetJoin.Crossing, announcement?.Join);
+        Assert.Equal(new TextKey("tools.snap.crossing"), announcement?.Text);
+    }
+
+    // CA-H044-4
+    [Theory]
+    [InlineData("tools.snap.t_junction")]
+    [InlineData("tools.snap.crossing")]
+    [InlineData("tools.snap.node_join")]
+    [InlineData("tools.snap.extend")]
+    [InlineData("tools.snap.close_ring")]
+    [InlineData("tools.snap.cannot_join")]
+    [InlineData("tools.snap.zoom_in_to_join")]
+    public void EveryKeyOfTheAnnouncement_HasATextInEachLanguage(string key)
+    {
+        var data = LocaleData.Base();
+
+        foreach (var language in new[] { "en", "es" })
+        {
+            var text = data.Translated[language].SingleOrDefault(entry => entry.Key == key)?.Text;
+
+            Assert.False(string.IsNullOrWhiteSpace(text), $"'{key}' has no text in '{language}'.");
+        }
+    }
+
+    // CA-H044-4: the two numbers of a join to a node are in both texts.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void TheTextOfAJoinToANode_HasTheBranchesBeforeAndAfter(string language)
+    {
+        var text = LocaleData.Base().Translated[language].Single(entry => entry.Key == "tools.snap.node_join").Text;
+
+        Assert.Contains("{before", text, StringComparison.Ordinal);
+        Assert.Contains("{after", text, StringComparison.Ordinal);
+    }
+
+    private static TextKey ReasonKey(string code) => new($"tools.reason.{code}");
+
+    private static void AssertCannotJoin(MagnetAnnouncement? announcement, string reason)
+    {
+        Assert.Equal(MagnetJoin.CannotJoin, announcement?.Join);
+        Assert.Equal(new TextKey("tools.snap.cannot_join"), announcement?.Text);
+        Assert.Equal(ReasonKey(reason), announcement?.Reason);
+    }
+
+    private MagnetAnnouncement? Announce(MagnetResult result) => MagnetAnnouncement.Of(result, _plan, Publish(), Rules);
+
+    private MagnetResult OnTheSection(Mm2 foot) =>
+        new(foot, new Anchor(AnchorKind.Segment, _section), MagnetTarget.Section) { PointIndex = -1 };
+
+    private static MagnetResult OnTheNode(long node, Mm2 at) =>
+        new(at, new Anchor(AnchorKind.Node, node), MagnetTarget.Node) { PointIndex = -1 };
+
+    private MagnetResult OnTheStrokeInProgress(int index) =>
+        new(_plan.CurrentPlanStroke!.Points[index], default, MagnetTarget.PlanPoint) { PointIndex = index };
+
+    private static MagnetResult OnThePlan(PlanStroke stroke, int index) =>
+        new(stroke.Points[index], default, MagnetTarget.PlanPoint) { Stroke = stroke, PointIndex = index };
+
+    // The stroke in progress ends that many metres from the point, at that angle anticlockwise from the east (north is −Z).
+    private void PlaceAt(Mm2 from, int degrees, int metres)
+    {
+        var radians = degrees * Math.PI / 180;
+        _plan.PlacePoint((from.X / 1000.0) + (metres * Math.Cos(radians)), (from.Z / 1000.0) - (metres * Math.Sin(radians)));
+    }
+
+    private PlanStroke FinishedStroke(params (double X, double Z)[] points)
+    {
+        foreach (var (x, z) in points)
+        {
+            _plan.PlacePoint(x, z);
+        }
+
+        _plan.FinishStroke();
+        return _plan.Strokes[^1];
+    }
+
+    private long RoadInLineThroughTheCentre()
+    {
+        var (westAt, eastAt) = (new Mm2(40_000, 50_000), new Mm2(60_000, 50_000));
+        var centre = _network.AddNode(Centre, 0);
+        AddSection(_network.AddNode(westAt, 0), westAt, centre, Centre);
+        AddSection(centre, Centre, _network.AddNode(eastAt, 0), eastAt);
+        return centre.Value;
+    }
+
+    // Five branches of 10 m, 72° apart, starting to the east.
+    private long StarOfFiveBranches()
+    {
+        var centre = _network.AddNode(Centre, 0);
+        for (var i = 0; i < 5; i++)
+        {
+            var radians = i * 72 * Math.PI / 180;
+            var end = new Mm2(Centre.X + (int)Math.Round(10_000 * Math.Cos(radians)), Centre.Z - (int)Math.Round(10_000 * Math.Sin(radians)));
+            AddSection(centre, Centre, _network.AddNode(end, 0), end);
+        }
+
+        return centre.Value;
+    }
+
+    private RoadSectionId AddSection(RoadNodeId start, Mm2 startAt, RoadNodeId end, Mm2 endAt) =>
+        _network.AddSection(new RoadSectionDraft(
+            _road, start, end, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+            new Stroke([new StrokePoint(startAt), new StrokePoint(endAt)], [default])));
+
+    private PublishedRoadNetwork Publish()
+    {
+        var registry = new PublisherRegistry();
+        registry.Register(new RoadNetworkPublisher(_network));
+        registry.Publish(ContextOf(1));
+        return Take(registry.View).Shared<PublishedRoadNetwork>()[0];
+    }
+}

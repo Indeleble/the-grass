@@ -1,7 +1,8 @@
 # Historia 044: El anuncio antes del clic (qué unión hará el imán)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (043 integrada el 2026-12-21; recuenta los archivos al empezar)
+> **Estado**: En curso
+> **Rama**: sesion/r570-044
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -28,6 +29,15 @@ Producción: 3, recontados contra `a79dbf7d`.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción y **Verde final**.
+
+**Fallo inicial** (firmas que compilan, `Of` y `Arguments` con `NotImplementedException`; las claves aún no están en `tools.po`):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~MagnetAnnouncementTests" -m:1`
+```
+Con error! - Con error: 24, Superado: 0, Omitido: 0, Total: 24
+OnANodeOfTwoBranches_JoinsItFromTwoToThree: System.NotImplementedException
+EveryKeyOfTheAnnouncement_HasATextInEachLanguage(key: "tools.snap.node_join"): 'tools.snap.node_join' has no text in 'en'.
+TheTextOfAJoinToANode_HasTheBranchesBeforeAndAfter(language: "es"): la clave no existe todavía (sin entrada que leer)
+```
 
 ## Dependencias
 - Depende de: 043; caminos 005 (Hecha: límites). En serie por `tools.po` con 041.
