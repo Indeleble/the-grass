@@ -392,14 +392,18 @@ internal sealed class EarCutter
             CutOff(at);
         }
 
-        var complete = _left <= 3;
+        var complete = _left < 3;
         if (_left == 3)
         {
             var first = Math.Min(_anyLeft, Math.Min(_next[_anyLeft], _previous[_anyLeft]));
-            if (EarCutting.Cross(_points[first], _points[_next[first]], _points[_previous[first]]) > 0)
+            var cross = EarCutting.Cross(_points[first], _points[_next[first]], _points[_previous[first]]);
+            if (cross > 0)
             {
                 AddTriangle(triangles, first);
             }
+
+            // What is left of a simple polygon never turns clockwise; at most it is flat, from vertices in line.
+            complete = cross >= 0;
         }
 
         return new PlanEars(triangles.ToImmutable(), complete);
