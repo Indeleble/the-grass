@@ -153,6 +153,30 @@ msgstr "It leaves the map"
 msgid "tools.reason.unknown"
 msgstr "It cannot be built for a reason that has no text yet"
 
+#. Announcement next to the point the magnet sticks to: what the click will join (rule 11).
+msgid "tools.snap.t_junction"
+msgstr "T junction"
+
+msgid "tools.snap.crossing"
+msgstr "X crossing"
+
+#. 'before' and 'after' are the branches of the node before and after the click.
+msgid "tools.snap.node_join"
+msgstr "Join to node ({before, number} → {after, number} branches)"
+
+msgid "tools.snap.extend"
+msgstr "Extend road"
+
+msgid "tools.snap.close_ring"
+msgstr "Close ring"
+
+#. Shown with the reason, which is one of the tools.reason texts.
+msgid "tools.snap.cannot_join"
+msgstr "Cannot join here"
+
+msgid "tools.snap.zoom_in_to_join"
+msgstr "Zoom in to join"
+
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
 msgstr "Work: {amount, number} h"

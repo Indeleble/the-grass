@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -24,16 +27,218 @@ public sealed record MagnetJoinRules(JunctionLimits Limits, int WidthMm);
 /// The announcement next to the point the magnet stuck to (story 044): the join the click makes, the key of its text and,
 /// when it cannot join, the key of why. The kind is also the icon: the view gives each kind its own (story 045).
 /// </summary>
-/// <param name="BranchesBefore">The branches of the node before the click; zero when the join is not at a node.</param>
-/// <param name="BranchesAfter">The branches of the node after the click; zero when the join is not at a node.</param>
+/// <remarks>
+/// The causes are those of <see cref="JunctionLimits"/>, the function the evaluator checks a junction with; the evaluator
+/// still decides the class of the plan (its answer comes with the preview). The new branch is the straight line from the
+/// last point of the stroke in progress to the resolved point.
+/// </remarks>
+/// <param name="BranchesBefore">The branches the joined point has before the click; a section counts as two.</param>
+/// <param name="BranchesAfter">The branches it has after the click.</param>
 public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? Reason, int BranchesBefore, int BranchesAfter)
 {
+    private static readonly Dictionary<MagnetJoin, TextKey> Texts = new()
+    {
+        [MagnetJoin.TJunction] = new("tools.snap.t_junction"),
+        [MagnetJoin.Crossing] = new("tools.snap.crossing"),
+        [MagnetJoin.NodeJoin] = new("tools.snap.node_join"),
+        [MagnetJoin.Extend] = new("tools.snap.extend"),
+        [MagnetJoin.CloseRing] = new("tools.snap.close_ring"),
+        [MagnetJoin.CannotJoin] = new("tools.snap.cannot_join"),
+        [MagnetJoin.ZoomInToJoin] = new("tools.snap.zoom_in_to_join"),
+    };
+
     /// <summary>The values of <see cref="Text"/>: the branches before and after for a join to a node.</summary>
-    public TextArguments Arguments => throw new NotImplementedException();
+    public TextArguments Arguments => Join == MagnetJoin.NodeJoin
+        ? TextArguments.Of(("before", BranchesBefore), ("after", BranchesAfter))
+        : default;
 
     /// <summary>The announcement for the resolved point and the stroke in progress; null when it joins nothing.</summary>
     /// <param name="network">The network of the last publication the view took; null before the first.</param>
     public static MagnetAnnouncement? Of(
-        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules) =>
-        throw new NotImplementedException();
+        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(rules);
+        if (result.MustComeCloser)
+        {
+            return Plain(MagnetJoin.ZoomInToJoin, 0, 0);
+        }
+
+        if (JoinSite.Of(result, plan, network, rules.WidthMm) is not { } site)
+        {
+            return null;
+        }
+
+        var from = plan.CurrentPlanStroke is { } current && current.Points[^1] != result.Point ? current.Points[^1] : (Mm2?)null;
+        var (before, after) = (site.Branches.Length, site.Branches.Length + 1);
+        if (CauseOf(site, result.Point, from, rules) is { } reason)
+        {
+            return new(MagnetJoin.CannotJoin, Texts[MagnetJoin.CannotJoin], ReasonKey(reason), before, after);
+        }
+
+        var crosses = from is { } start && SpanCrosses.AnyOf(start, result.Point, plan, network);
+        return Plain(crosses ? MagnetJoin.Crossing : site.Join, before, after);
+    }
+
+    private static MagnetAnnouncement Plain(MagnetJoin join, int before, int after) => new(join, Texts[join], null, before, after);
+
+    // The texts of the reasons are those of the evaluator's codes (story 018a-4).
+    private static TextKey ReasonKey(string code) => new($"tools.reason.{code}");
+
+    private static string? CauseOf(JoinSite site, Mm2 point, Mm2? from, MagnetJoinRules rules)
+    {
+        if (site.RepeatsTheFirstSpan)
+        {
+            return RoadPlanReasons.MinRing;
+        }
+
+        if (rules.Limits.CheckBranchCount(site.Branches.Length + 1) is { } branches)
+        {
+            return branches.Reason;
+        }
+
+        if (from is not { } start)
+        {
+            return null;
+        }
+
+        JunctionBranch[] all = [.. site.Branches, new(site.Branches.Length, start, rules.WidthMm)];
+        return rules.Limits.CheckAngles(point, all)?.Reason;
+    }
+}
+
+/// <summary>Where the resolved point joins and the branches it has there before the click.</summary>
+/// <param name="RepeatsTheFirstSpan">Closing the ring would walk back the first span: a ring of two nodes.</param>
+internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool RepeatsTheFirstSpan = false)
+{
+    public static JoinSite? Of(MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, int widthMm) =>
+        result.Target switch
+        {
+            MagnetTarget.Node when network is not null => AtANode(network, result.Anchor.EntityId),
+            MagnetTarget.Section when network is not null => new(
+                MagnetJoin.TJunction, Along(network.Axis(result.Anchor.EntityId).Span, result.Point, network.Section(result.Anchor.EntityId).WidthMm)),
+            MagnetTarget.PlanPoint => AtAPointOfThePlan(result, plan, widthMm),
+            MagnetTarget.PlanSpan when (result.Stroke ?? plan.CurrentPlanStroke) is { } stroke => new(
+                MagnetJoin.TJunction, Along(SpanCrosses.AxisOf(stroke), result.Point, widthMm)),
+            _ => null,
+        };
+
+    private static JoinSite AtANode(PublishedRoadNetwork network, long node)
+    {
+        var at = network.Node(node).Position;
+        var branches = new List<JunctionBranch>();
+        foreach (var section in network.SectionsNear(at, at).Select(network.Section))
+        {
+            var axis = network.Axis(section.Id).Span;
+            if (section.Start == node)
+            {
+                branches.Add(new(branches.Count, axis[1], section.WidthMm));
+            }
+
+            if (section.End == node)
+            {
+                branches.Add(new(branches.Count, axis[^2], section.WidthMm));
+            }
+        }
+
+        return new(branches.Count == 1 ? MagnetJoin.Extend : MagnetJoin.NodeJoin, [.. branches]);
+    }
+
+    private static JoinSite? AtAPointOfThePlan(MagnetResult result, ToolPlan plan, int widthMm)
+    {
+        if ((result.Stroke ?? plan.CurrentPlanStroke) is not { } stroke)
+        {
+            return null;
+        }
+
+        var (i, points) = (result.PointIndex, stroke.Points);
+        var branches = new List<JunctionBranch>();
+        if (i > 0)
+        {
+            branches.Add(new(branches.Count, points[i - 1], widthMm, -stroke.Spans[i - 1].Primitive.SagittaMm));
+        }
+
+        if (i + 1 < points.Count)
+        {
+            branches.Add(new(branches.Count, points[i + 1], widthMm, stroke.Spans[i].Primitive.SagittaMm));
+        }
+
+        if (result.Stroke is null && i == 0)
+        {
+            return new(MagnetJoin.CloseRing, [.. branches], RepeatsTheFirstSpan: points[^1] == points[1]);
+        }
+
+        return new(branches.Count == 1 ? MagnetJoin.Extend : MagnetJoin.NodeJoin, [.. branches]);
+    }
+
+    // The two halves of the axis at the foot: towards the vertices before and after it that are not the foot itself.
+    private static JunctionBranch[] Along(ReadOnlySpan<Mm2> axis, Mm2 foot, int widthMm)
+    {
+        var segment = ClosestSegment(axis, foot);
+        var behind = axis[segment] != foot || segment == 0 ? axis[segment] : axis[segment - 1];
+        var ahead = axis[segment + 1] != foot || segment + 2 >= axis.Length ? axis[segment + 1] : axis[segment + 2];
+        return [new(0, behind, widthMm), new(1, ahead, widthMm)];
+    }
+
+    private static int ClosestSegment(ReadOnlySpan<Mm2> axis, Mm2 foot)
+    {
+        var (best, bestSquared) = (0, long.MaxValue);
+        for (var i = 0; i + 1 < axis.Length; i++)
+        {
+            var candidate = new AxisCandidate(i, axis.Slice(i, 2).ToArray());
+            if (AxisQueries.ClosestPointOnAxis(foot, [candidate], int.MaxValue) is { } point && point.SquaredDistanceMm2 < bestSquared)
+            {
+                (best, bestSquared) = (i, point.SquaredDistanceMm2);
+            }
+        }
+
+        return best;
+    }
+}
+
+/// <summary>Whether the new span crosses a section of the network or a span of the plan away from their ends.</summary>
+internal static class SpanCrosses
+{
+    public static bool AnyOf(Mm2 from, Mm2 to, ToolPlan plan, PublishedRoadNetwork? network)
+    {
+        var strokes = plan.CurrentPlanStroke is { } current ? plan.Strokes.Append(current) : plan.Strokes;
+        if (strokes.Any(stroke => Crosses(from, to, AxisOf(stroke))))
+        {
+            return true;
+        }
+
+        var (min, max) = (new Mm2(Math.Min(from.X, to.X), Math.Min(from.Z, to.Z)), new Mm2(Math.Max(from.X, to.X), Math.Max(from.Z, to.Z)));
+        return network is not null && network.SectionsNear(min, max).Any(id => Crosses(from, to, network.Axis(id).Span));
+    }
+
+    /// <summary>The axis of a stroke of the plan sampled as the evaluator samples its arcs.</summary>
+    public static Mm2[] AxisOf(PlanStroke stroke)
+    {
+        var axis = new List<Mm2> { stroke.Points[0] };
+        for (var i = 0; i < stroke.Spans.Count; i++)
+        {
+            var (start, end, sagitta) = (stroke.Points[i], stroke.Points[i + 1], stroke.Spans[i].Primitive.SagittaMm);
+            var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
+            ArcSampling.WriteVertices(start, end, sagitta, vertices);
+            axis.AddRange(vertices.Skip(1));
+        }
+
+        return [.. axis];
+    }
+
+    // Each strictly on the two sides of the other: touching at an end, as a span that leaves a point, is no crossing.
+    private static bool Crosses(Mm2 from, Mm2 to, ReadOnlySpan<Mm2> axis)
+    {
+        for (var i = 0; i + 1 < axis.Length; i++)
+        {
+            var (a, b) = (axis[i], axis[i + 1]);
+            if (Predicates.Orientation(from, to, a) * Predicates.Orientation(from, to, b) < 0
+                && Predicates.Orientation(a, b, from) * Predicates.Orientation(a, b, to) < 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
