@@ -59,6 +59,28 @@ Revisados: 1 especificación de interfaz, 1 de caminos, 1 ADR (0016) y su regist
 - Spec de trazado, ADR-0016, `pruebas.md`: **[A] dejar redactado para aplicar en modo admin** (C1, C3, C4 ahora; C2 cuando contestes la pregunta 2).
 - `logistica/caminos` regla 1: **[D] después**, junto a C1 una vez resuelta la pregunta 3.
 - Historias 043, 050, 051, 069: marcar para `/story-readiness` tras aplicar. Historias nuevas de C1 y C2: no se escriben hasta resolver las preguntas.
-- Revisión técnica del `technical-director`: **NOT ASSESSED** (no se ha lanzado; ADR-0016 afectado). Conviene antes de aplicar.
+- Revisión técnica del `technical-director` (2026-12-21): **CONCERNS** (ver abajo).
 
-Verdict: **COMPLETE** (informe guardado; sin cambios en documentos aprobados).
+## Revisión técnica: CONCERNS (technical-director, 2026-12-21)
+Hay que corregir estos puntos en el texto propuesto **antes de aplicar en modo admin**. Los dos primeros afectan a C1 y C4 tal como están redactados arriba:
+1. **ADR no revisados.** ADR-0014:123 exime del límite de pendiente a los tramos unidos por un nodo (la partición de C1 no lo rompe). ADR-0014:157 ordena los nodos de tablero de una pasarela por id de tramo: si un redondeo cae en una pasarela, partirla cambia ese orden y el hash de rutas. ADR-0020:71 (acequias) reutiliza D3: hay que decir si C1 vale también para la subherramienta Acequia (spec:239).
+2. **C1 y determinismo.** Medir «arco < `separacion_nodos_min_m`» exige la longitud del arco (asin, trascendente), prohibida en decisiones discretas (ADR-0016:84, ADR-0004 D6). Comparar con la **cuerda en enteros** (c² ≥ s², exacta en `long`), que además es la distancia que usa I5.
+3. **Rectos que sobran.** Al partir el trazo, la recta entre el nodo del clic y el inicio del arco, o entre dos redondeos seguidos, puede medir menos de 2 m (choca con I5 y con `L_planta ≥ separacion_nodos_min_m`, caminos:350, 209). `[PREGUNTA, ver abajo]`.
+4. **Nodo único «en el vértice»** queda fuera del eje (el arco no pasa por el vértice; ADR-0016:94 supone nodos sobre el eje): debe estar en el **punto medio del arco** u otro punto del eje. Corregido abajo.
+5. **C1 va en el comando.** Los nodos de inicio y fin deben ir como puntos del `Stroke` canónico (ADR-0016:92); si el manejador los derivara, repetir dependería del algoritmo. Los guardados antiguos, con tramos de varias primitivas, siguen siendo válidos sin migrar (ADR-0016:287). `[PREGUNTA, ver abajo]`: si C1 se aplica también al «ajustado» de los modos curva y libre (ADR-0016:91-92).
+6. **Nodos de dos ramas:** confirmar que no generan plataforma (D4, ADR-0016:98) ni caen en una unión compuesta U2 (caminos:80), o cambiarían piezas y huella.
+7. **C4 usa el ancho guardado.** El umbral sale del ancho guardado en mm del tramo existente (ADR-0016:94) y del tipo del trazo nuevo, **no de `data/` del camino existente**; comparación entera `4·d² ≤ (w₁+w₂)²`, «igual cuenta como unión» (caminos:71). El texto propuesto decía «del ancho de cada tipo en `data/`»: queda corregido abajo.
+8. **C4: ángulo y punto de unión.** Un extremo que toca en ángulo rasante falla con `union_angulo_min_grados` (ADR-0016:102), no como solape ni uniéndose; el punto de unión es el pie de `ClosestPointOnAxis` (ADR-0016:146), con la regla de caminos:76 si queda cerca de un nodo.
+9. **Vectores dorados y hash.** C1 y C3 necesitan vectores dorados nuevos (criterio 3, ADR-0016:293) y el test «reconstruido = incremental» con nodos generados; si SimCli o el soak construyen caminos, cambia la línea base. Citar los TR: TR-cam-008 y TR-trazado-012.
+10. No hacen falta parámetros nuevos en `data/`; el glosario solo cambia si aparece un id de motivo nuevo (decir si C4 reutiliza el de solape o el de ángulo).
+
+### Textos corregidos (sustituyen a los de arriba donde choquen)
+- **C1 (spec regla 11, línea 248):** «…añade además un nodo donde la curva empieza y otro donde acaba. Si la **cuerda** del arco mide menos de `separacion_nodos_min_m`, añade un solo nodo, en el **punto medio del arco** (decisión del usuario, 2026-12-21; la cuerda se compara en enteros, sin longitud de arco).»
+- **C4 (spec regla 11, línea 251; ADR-0016 D10, línea 147):** el umbral es `4·d² ≤ (w₁+w₂)²` con el ancho guardado del tramo existente y el del tipo del trazo nuevo, d la distancia del extremo al eje (pie de `ClosestPointOnAxis`); un extremo en ángulo rasante se rechaza con `union_angulo_min_grados`.
+
+## Preguntas que quedan para el usuario
+- **P8. Recto corto entre nodos** (punto 3): rechazarlo con `separacion_nodos`; **fundirlo en el arco, sin nodo propio (recomendada)**; agrandar el radio.
+- **P9. A qué modos se aplica C1** (punto 5): **resuelta por el usuario el 2026-12-21: también a los modos curva y libre** (cualquier curva generada o ajustada crea nodos al empezar y al acabar). Consecuencia: C1 cambia también el guardado de lo dibujado en modo curva (051) y libre; el spec de curva y libre y ADR-0016:91-92 entran en el cambio.
+- **P8. Resuelta por el usuario el 2026-12-21: mantener 2 m ahora y fundir el recto corto.** Un recto de menos de `separacion_nodos_min_m` entre el nodo de un clic y el inicio de la curva (o entre dos curvas seguidas) no lleva nodo propio: se funde en la curva. El usuario preguntó por qué el límite es de 2 m y opina que debería ser mucho menor: `separacion_nodos_min_m` es un dato de `data/` (2 m, rango 0,5–10; protege de pendientes absurdas en tramos mínimos y coincide con la celda de 2 m de la rejilla). **Idea aparte, sin fecha:** medir qué rompe bajarlo (rejilla de 2 m, plataformas de unión, pendientes en tramos cortos, la regla de 1,5 m de la 069) antes de decidirlo.
+
+Verdict: **COMPLETE** (informe guardado; sin cambios en documentos aprobados; revisión técnica CONCERNS atendida: P8 y P9 resueltas por el usuario el 2026-12-21; el usuario ha aprobado aplicar en modo admin, C2 como párrafo de «Requisitos visuales» sin tocar I6 ni I10).
