@@ -79,7 +79,7 @@ El largo en rasante fija y la partición por índice (057); el encargo al partir
 
 **Deuda (comprobar-deuda)**
 - TD-493 (EXACTA, M, `RoadPlanEvaluator.cs`): **el disparador se cumple.** «La primera pantalla que muestre el coste del camino» existe desde la 017b (`9100b2af`, 2026-12-19): `ToolPanel.cs:70` muestra `road_work`. No se paga aquí (M); va al informe para que la principal la pase a `Lista`.
-- TD-494 (EXACTA, S, `RoadPlanRamps.cs`, «Espera», disparador «la primera vez que se vea en la partida»): no se ha visto; sigue en espera.
+- TD-494 (EXACTA, S, `RoadPlanRamps.cs`, «Espera», disparador «la primera vez que se vea en la partida»): no se ha visto. `[PREGUNTA: aplicada la recomendada: no se paga aquí aunque sea S y EXACTA, porque pide un motivo de rechazo nuevo (código, texto en `data/locale/` y marca en Presentation), fuera del alcance y del presupuesto de archivos de la 061; sigue en espera]`.
 - TD-478: premisa original falsa (r507), pero sale otra consecuencia (ver Premisas, CA-H061-3): no se cierra como «no se da»; propuesta en el informe.
 - TD-467 (EXACTA de `RoadPlanTopology.cs`, que no se toca) y las CARPETA (TD-481, 495, 498, 499, 501, 502, 526, 529): ninguna toca lo cambiado ni ha cumplido su disparador con esta historia.
 
