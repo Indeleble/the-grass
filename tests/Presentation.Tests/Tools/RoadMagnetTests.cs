@@ -169,6 +169,29 @@ public class RoadMagnetTests
         Assert.Equal(MagnetTarget.None, result.Target);
     }
 
+    // CA-H043-3 (r563 m1): nor is the junction in T the stroke in progress ends on, through a foot of that section
+    // closer than the spacing: it is the same point, and the spacing would reject the click.
+    [Fact]
+    public void TeeTheStrokeInProgressEndsOn_IsNoCandidate()
+    {
+        _plan.PlacePoint(20, 10, new Anchor(AnchorKind.Segment, _section));
+
+        var result = Resolve(20.5, 10.5, new FakeScreen(new Mm2(20_500, 10_500), NearMPerPx));
+
+        Assert.Equal(MagnetTarget.None, result.Target);
+    }
+
+    // CA-H043-3 (r563 m1): farther than the spacing from the tee, the same section engages again.
+    [Fact]
+    public void SameSectionBeyondTheSpacingFromTheTee_EngagesAgain()
+    {
+        _plan.PlacePoint(20, 10, new Anchor(AnchorKind.Segment, _section));
+
+        var result = Resolve(22, 10.5, new FakeScreen(new Mm2(22_000, 10_500), NearMPerPx));
+
+        Assert.Equal((MagnetTarget.Section, new Mm2(22_000, 10_000)), (result.Target, result.Point));
+    }
+
     // CA-H043-6: a point of the stroke in progress before the last one: the exact point, with no anchor.
     [Fact]
     public void EarlierPointOfTheStrokeInProgress_GivesTheExactPointWithoutAnchor()
@@ -237,6 +260,16 @@ public class RoadMagnetTests
         Assert.Equal(default, result.Anchor);
         Assert.Equal(new Mm2(10_000, 11_000), result.Point);
         Assert.True(result.MustComeCloser);
+    }
+
+    // CA-H043-4 (r563 m2): "more than" max_layout_m_per_px: exactly at it the magnet still engages.
+    [Fact]
+    public void AtTheMaximumMetresPerPixel_StillEngages()
+    {
+        var result = Resolve(10, 11, new FakeScreen(new Mm2(10_000, 11_000), metresPerPixel: MaxLayoutMPerPx));
+
+        Assert.Equal(new Anchor(AnchorKind.Node, _westNode), result.Anchor);
+        Assert.False(result.MustComeCloser);
     }
 
     // CA-H043-4: from as far, on free ground nothing would join: nothing to come closer for.

@@ -86,6 +86,47 @@ public class RoadPlanAssemblerAnchorTests
         Assert.Equal((RoadStopKind.ExistingNode, corner.Value), (topology[1].Stops[0].Kind, topology[1].Stops[0].EntityId));
     }
 
+    // CA-H043-5c: a kink on a point of another stroke of the plan splits the rounding too: the road goes through it.
+    [Fact]
+    public void KinkOnAPointOfAnotherStroke_ThePointIsTheCornerOfBothSides()
+    {
+        var other = Stroke((Corner, default), (new Mm2(30_000, 0), default));
+        var stroke = Stroke((new Mm2(0, 10_000), default), (Corner, default), (new Mm2(10_000, -10_000), default));
+
+        var sections = _assembler.Assemble([other, stroke]).Plan.Sections;
+
+        Assert.Equal(3, sections.Length);
+        Assert.Equal([new StrokePoint(new Mm2(0, 10_000)), new StrokePoint(Corner)], sections[1].Stroke.Points.ToArray());
+        Assert.Equal([new StrokePoint(Corner), new StrokePoint(new Mm2(10_000, -10_000))], sections[2].Stroke.Points.ToArray());
+    }
+
+    // CA-H043-5c: the two sides and the other stroke meet at one new node there.
+    [Fact]
+    public void KinkOnAPointOfAnotherStroke_AllThreeJoinThere()
+    {
+        var other = Stroke((Corner, default), (new Mm2(30_000, 0), default));
+        var stroke = Stroke((new Mm2(0, 10_000), default), (Corner, default), (new Mm2(10_000, -10_000), default));
+
+        var topology = RoadPlanTopology.Resolve(_assembler.Assemble([other, stroke]).Plan, _network, new PieceRules());
+
+        Assert.Equal(3, topology.Length);
+        var atCorner = new[] { topology[0].Stops[0], topology[1].Stops[^1], topology[2].Stops[0] };
+        Assert.All(atCorner, stop => Assert.Equal((RoadStopKind.NewNode, Corner), (stop.Kind, stop.Position)));
+    }
+
+    // CA-H043-5c: the same point within one stroke is not another stroke: the kink is rounded (CA-H039-5).
+    [Fact]
+    public void KinkOnlyOnItsOwnStroke_IsStillRounded()
+    {
+        var stroke = Stroke((new Mm2(0, 10_000), default), (Corner, default), (new Mm2(10_000, -10_000), default));
+        var elsewhere = Stroke((new Mm2(50_000, 0), default), (new Mm2(60_000, 0), default));
+
+        var sections = _assembler.Assemble([elsewhere, stroke]).Plan.Sections;
+
+        Assert.Equal(2, sections.Length);
+        Assert.Contains(sections[1].Stroke.Primitives.ToArray(), primitive => primitive.SagittaMm != 0);
+    }
+
     private static PlanStroke Stroke(params (Mm2 Point, Anchor Anchor)[] points) => new(
         points.Select(point => point.Point), points.Select(point => point.Anchor), points.Skip(1).Select(_ => default(PlanSpan)));
 }
