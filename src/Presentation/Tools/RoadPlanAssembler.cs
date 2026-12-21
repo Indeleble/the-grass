@@ -32,16 +32,16 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     private sealed record AssembledStroke(Mm2 Start, Stroke Stroke, RoadPlanMode Mode, ImmutableArray<bool> Adjusted);
 
     /// <summary>
-    /// One section per stroke with a road in it, following the terrain: a stroke with arcs as they were placed, in
-    /// curve mode (CA-H050-5), and a straight one as a polyline with each kink rounded with the minimum radius
-    /// (CA-H039-5). Each point keeps its anchor.
+    /// The sections of the strokes with a road in them, following the terrain: a stroke with arcs as it was placed,
+    /// in curve mode (CA-H050-5), and a straight one as a polyline with each kink rounded with the minimum radius
+    /// (CA-H039-5), one section between each two of its points engaged to the network (CA-H043-5b). Each point keeps
+    /// its anchor.
     /// </summary>
     public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
     {
         ArgumentNullException.ThrowIfNull(strokes);
         var drawn = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection)
-            .Select(stroke => stroke.HasArcs ? AsPlaced(stroke) : Rounded(stroke))
-            .OfType<AssembledStroke>()
+            .SelectMany(stroke => stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke))
             .ToList();
 
         return new(
@@ -63,17 +63,39 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             [.. stroke.Spans.Select(span => span.IsAdjusted)]);
     }
 
+    // A middle point engaged to a node or a section is where the road meets it: the rounding would take the road off
+    // it, so each side is rounded apart (rule 11, "Quiebro enganchado"). Each side is a section of its own, because
+    // a corner inside one section is a kink the evaluator rejects with the minimum radius, and because it resolves
+    // the anchors of the ends of a section only.
+    private IEnumerable<AssembledStroke> RoundedSides(PlanStroke stroke)
+    {
+        var from = 0;
+        for (var i = 1; i < stroke.Points.Count; i++)
+        {
+            if (i == stroke.Points.Count - 1 || stroke.Anchors[i].Kind != AnchorKind.None)
+            {
+                if (Rounded(stroke, from, i) is { } side)
+                {
+                    yield return side;
+                }
+
+                from = i;
+            }
+        }
+    }
+
     // Rounding never moves a point it keeps, so each anchor goes back to the point at its position. A rounded kink is
     // no longer a point of the stroke and its anchor goes with it.
-    private AssembledStroke? Rounded(PlanStroke stroke)
+    private AssembledStroke? Rounded(PlanStroke stroke, int first, int last)
     {
-        if (StraightStroke.Round([.. stroke.Points], widthMm, limits) is not { } fitted)
+        var count = last - first + 1;
+        if (StraightStroke.Round([.. stroke.Points.Skip(first).Take(count)], widthMm, limits) is not { } fitted)
         {
             return null;
         }
 
         var anchors = new Dictionary<Mm2, Anchor>();
-        for (var i = 0; i < stroke.Points.Count; i++)
+        for (var i = first; i <= last; i++)
         {
             anchors.TryAdd(stroke.Points[i], stroke.Anchors[i]);
         }
@@ -84,7 +106,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         var adjusted = Enumerable.Range(0, fitted.Stroke.Primitives.Length).Select(fitted.IsAdjusted);
 
         return new(
-            stroke.Points[0], new Stroke(points, fitted.Stroke.Primitives), RoadPlanMode.Straight, [.. adjusted]);
+            stroke.Points[first], new Stroke(points, fitted.Stroke.Primitives), RoadPlanMode.Straight, [.. adjusted]);
     }
 
     private RoadPlanSection SectionOf(Stroke stroke) =>

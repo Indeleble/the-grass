@@ -18,6 +18,9 @@ public sealed class RoadToolInput(
     Func<ScreenPoint, Vector3?> groundUnder,
     Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null)
 {
+    // Universal: the resolved point is in the millimetres of ADR-0016 D2, and the plan takes metres.
+    private const double MillimetresPerMetre = 1000;
+
     /// <returns>True if the click was the tool's: the roads tool drawing is active.</returns>
     public bool Click(ScreenPoint point, bool doubleClick)
     {
@@ -32,13 +35,15 @@ public sealed class RoadToolInput(
         }
         else if (groundUnder(point) is { } ground)
         {
-            if (resolvePoint is not null)
+            if (resolvePoint is null)
             {
-                throw new NotImplementedException();
+                // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
+                plan.PlacePoint(ground.X, ground.Z);
             }
-
-            // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
-            plan.PlacePoint(ground.X, ground.Z);
+            else
+            {
+                Place(resolvePoint(point, ground));
+            }
         }
 
         return true;
@@ -55,6 +60,34 @@ public sealed class RoadToolInput(
         plan.FinishStroke();
         return true;
     }
+
+    // The click uses the resolved point of that instant (rule 11). With the plan finished, one on the end of a stroke
+    // continues it; anywhere else, the point goes in with its anchor. From too far, a click that would join places
+    // nothing: the announcement says to come closer (story 044).
+    private void Place(MagnetResult resolved)
+    {
+        if (resolved.MustComeCloser)
+        {
+            return;
+        }
+
+        if (plan.State == PlanState.Planned && EndOf(resolved) is { } end)
+        {
+            plan.Reopen(resolved.Stroke!, end);
+            return;
+        }
+
+        plan.PlacePoint(
+            (double)resolved.Point.X / MillimetresPerMetre, (double)resolved.Point.Z / MillimetresPerMetre, resolved.Anchor);
+    }
+
+    private static StrokeEnd? EndOf(MagnetResult resolved) => resolved switch
+    {
+        { Target: MagnetTarget.PlanPoint, Stroke: not null, PointIndex: 0 } => StrokeEnd.Start,
+        { Target: MagnetTarget.PlanPoint, Stroke: { } stroke } when resolved.PointIndex == stroke.Points.Count - 1 =>
+            StrokeEnd.End,
+        _ => null,
+    };
 
     private bool IsDrawing => selector is { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw };
 }
