@@ -49,5 +49,12 @@
 ## Descartados
 - La validación de la vista previa no mira el token: un cierre con una validación larga espera 2 s y abandona el hilo, que es de fondo. Está fuera de alcance, como dice la ficha.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso de los arreglos (2026-12-21, commits `ce6c070d..0253eeef`)
+- **m1, cerrado.** `test(...)` `ce6c070d` antes que el `fix` `93558767`. `AfterClosing_TheCutOfTheSameVersion_IsAskedAgain` (`PlanMarkModelWorkerTests.cs:88-102`) tiene una aserción real. Sin el arreglo, `_cutAsked` se queda en la versión, `AskAndTakeTheCut` no la vuelve a pedir y `IsCutting` es falso: así falló, por aserción. Con el arreglo, `Close()` pone `_cutAsked = -1` (`PlanMarkModel.cs:92-96`) y el test comprueba también que el corte llega (`Pieces` no vacío). El trabajo cancelado que `RunAll` ejecuta antes no da resultado, por la guarda `ReferenceEquals` de `TryCollect`. El resumen de `Close` dice ahora lo que hace.
+- **m2, cerrado.** He comprobado los dos hechos de la ficha en la rama:
+  - `git grep PreviewWorker.Shared sesion/r556-063 -- src/Game tools` no da ningún resultado.
+  - `ThreadPreviewExecutor.Start` llama a `worker.Post` sin guarda, y `Post` hace `ObjectDisposedException.ThrowIf(_stopped, …)`.
+- **Fuera de la rama:** queda como estaba. Lo apunta la principal en `hallazgos-abiertos.md`.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
