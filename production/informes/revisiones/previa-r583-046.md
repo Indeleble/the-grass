@@ -1,5 +1,5 @@
 # Revisión previa: sesion/r583-046 (historia 046a)
-> **Fecha**: 2026-12-22 · **Revisor**: r584-previa-046 (solo lectura, Opus) · **Diff**: `main...sesion/r583-046` (4 commits, `bc778d4a..280af432`)
+> **Fecha**: 2026-12-22 · **Revisor**: r584-previa-046 (solo lectura, Opus) · **Diff**: `main...sesion/r583-046` (4 commits, `bc778d4a..280af432`; repaso de `abc594e6..8e86216f`)
 
 ## Filtro sin modelo
 - `tools/comprobar-premisas.ps1 -Rama sesion/r583-046`: sin hallazgos.
@@ -25,5 +25,12 @@
 | m3 | menor | `PlanMarkModel.cs` `Follow`/`Ghost`; ficha `## Revisión de código` («cero reservas») | La afirmación de que con las mismas entradas no se reserva memoria no tiene test; una regresión (p. ej. un `record` con lista en `GhostInputs`) recortaría o reservaría por fotograma sin que nada falle. | Test en `PlanGhostTests`: tras un primer `Follow`, repetir `Follow(mismo, misma red)` + `Ghost` + `Pieces` con `GC.GetAllocatedBytesForCurrentThread()` igual antes y después. |
 | m4 | menor | ficha 046, `## Partición`, CA-H046b-1 (línea ~22) | `RoadToolInput` solo coloca con `SubTool.Draw` (`RoadToolInput.cs:92`), pero `PlanGhostCutter` no sabe de subherramientas: si la 046b llama a `Follow` con el punto resuelto en otra subherramienta, se dibuja un fantasma que el clic no hará (regla 11). | Añadir a CA-H046b-1: `Follow(null, red)` cuando la herramienta no dibuja (`ToolSelector` fuera de `Roads`/`Draw`), con su test. Solo la ficha. |
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Repaso de los arreglos (2026-12-22, `abc594e6~1..8e86216f`, 3 commits)
+- **M1 cerrado**: Evidencias de la ficha con tabla Debug/Release (dos ejecuciones por configuración, orden anotada). Release: geometría p95 4,1-4,2 ms (límite 2), malla CPU p95 2,8-2,9 ms (límite 1); la ficha dice que la historia de coste sigue haciendo falta y que la 046b no se cablea sin ella o sin aceptación del usuario. Coherente con CA-H046-4 `[~]`.
+- **m3 cerrado**: `PlanGhostTests.TheSameResolvedPoint_AllocatesNothing` calienta con dos `Follow`+`Ghost`+`Pieces`, comprueba que hay fantasma y mide `GC.GetAllocatedBytesForCurrentThread` en un tercero (`Assert.Equal(0, …)`). Es guarda de regresión: verde a la primera sin cambio de código, anotado en la ficha; no hay implementación que deba ir detrás, así que no rompe el orden TDD.
+- **m4 cerrado**: CA-H046b-1 pide `Follow(null, red)` fuera de `Roads`/`Draw`, con test en Presentation.
+- m2 sigue descartado con motivo.
+- `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames(stepsPerFrame: 5)` (8024 bytes una vez, pasa sola): la rama no toca el reloj; no es hallazgo de la rama. Aviso a la principal como intermitente.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
