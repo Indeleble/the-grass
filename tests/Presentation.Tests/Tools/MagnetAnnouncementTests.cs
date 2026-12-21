@@ -17,6 +17,10 @@ public class MagnetAnnouncementTests
     private const int SpacingMm = 2000;
     private const int WidthMm = 4000;
 
+    // An arc of 60° and a radius of about 20 m: its tangent at each end is 30° off its chord.
+    private const int ArcChordMm = 20_000;
+    private const int ArcSagittaMm = 2_679;
+
     // A straight section from (10 m, 10 m) to (30 m, 10 m).
     private static readonly Mm2 West = new(10_000, 10_000);
     private static readonly Mm2 East = new(30_000, 10_000);
@@ -210,6 +214,41 @@ public class MagnetAnnouncementTests
         Assert.Equal(new TextKey("tools.snap.crossing"), announcement?.Text);
     }
 
+    // Previa r572 M1: a curved road leaves the node along its tangent, as the evaluator reads it (AxisBranch), not
+    // along its first chord, which strays from it by up to half the angle of a chord. Branches 1° either side of
+    // union_angulo_min_grados from the tangent, on the side where the chord would give the other answer.
+    [Theory]
+    [InlineData(29, MagnetJoin.CannotJoin)]
+    [InlineData(-31, MagnetJoin.NodeJoin)]
+    public void OnANodeOfACurvedRoad_TheAngleIsToItsTangent(int fromTheTangent, MagnetJoin expected)
+    {
+        var node = _network.AddNode(Centre, 0);
+        var westAt = new Mm2(Centre.X - 20_000, Centre.Z);
+        AddSection(_network.AddNode(westAt, 0), westAt, node, Centre);
+        var eastAt = new Mm2(Centre.X + ArcChordMm, Centre.Z);
+        AddSection(node, Centre, _network.AddNode(eastAt, 0), eastAt, ArcSagittaMm);
+        PlaceAt(Centre, TangentDegrees(Centre, ArcCentre(Centre)) + fromTheTangent, metres: 10);
+
+        Assert.Equal(expected, Announce(OnTheNode(node.Value, Centre))?.Join);
+    }
+
+    // Previa r572 M1: the two halves of a curved section at the foot leave along its tangent there.
+    [Theory]
+    [InlineData(29, MagnetJoin.CannotJoin)]
+    [InlineData(-31, MagnetJoin.TJunction)]
+    public void OnACurvedSection_TheAngleIsToItsTangentAtTheFoot(int fromTheTangent, MagnetJoin expected)
+    {
+        var (startAt, endAt) = (new Mm2(40_000, 80_000), new Mm2(40_000 + ArcChordMm, 80_000));
+        var section = AddSection(_network.AddNode(startAt, 0), startAt, _network.AddNode(endAt, 0), endAt, ArcSagittaMm);
+        var axis = Publish().Axis(section.Value).Span;
+        var foot = axis[(axis.Length / 2) + 1];
+        PlaceAt(foot, TangentDegrees(foot, ArcCentre(startAt)) + fromTheTangent, metres: 10);
+
+        var onIt = new MagnetResult(foot, new Anchor(AnchorKind.Segment, section.Value), MagnetTarget.Section) { PointIndex = -1 };
+
+        Assert.Equal(expected, Announce(onIt)?.Join);
+    }
+
     // CA-H044-4
     [Theory]
     [InlineData("tools.snap.t_junction")]
@@ -267,7 +306,7 @@ public class MagnetAnnouncementTests
         new(stroke.Points[index], default, MagnetTarget.PlanPoint) { Stroke = stroke, PointIndex = index };
 
     // The stroke in progress ends that many metres from the point, at that angle anticlockwise from the east (north is −Z).
-    private void PlaceAt(Mm2 from, int degrees, int metres)
+    private void PlaceAt(Mm2 from, double degrees, int metres)
     {
         var radians = degrees * Math.PI / 180;
         _plan.PlacePoint((from.X / 1000.0) + (metres * Math.Cos(radians)), (from.Z / 1000.0) - (metres * Math.Sin(radians)));
@@ -307,10 +346,22 @@ public class MagnetAnnouncementTests
         return centre.Value;
     }
 
-    private RoadSectionId AddSection(RoadNodeId start, Mm2 startAt, RoadNodeId end, Mm2 endAt) =>
+    // The centre of the arc of ArcSagittaMm that goes east from that point, bulging to the north (−Z).
+    private static (double X, double Z) ArcCentre(Mm2 start)
+    {
+        var (halfChord, sagitta) = (ArcChordMm / 2.0, (double)ArcSagittaMm);
+        var radius = ((halfChord * halfChord) + (sagitta * sagitta)) / (2 * sagitta);
+        return (start.X + halfChord, start.Z - sagitta + radius);
+    }
+
+    // The way east along the arc at a point of it, anticlockwise from the east: square to the radius there.
+    private static double TangentDegrees(Mm2 at, (double X, double Z) centre) =>
+        (Math.Atan2(-(at.Z - centre.Z), at.X - centre.X) * 180 / Math.PI) - 90;
+
+    private RoadSectionId AddSection(RoadNodeId start, Mm2 startAt, RoadNodeId end, Mm2 endAt, int sagittaMm = 0) =>
         _network.AddSection(new RoadSectionDraft(
             _road, start, end, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
-            new Stroke([new StrokePoint(startAt), new StrokePoint(endAt)], [default])));
+            new Stroke([new StrokePoint(startAt), new StrokePoint(endAt)], [new Primitive(sagittaMm)])));
 
     private PublishedRoadNetwork Publish()
     {
