@@ -18,6 +18,9 @@ public sealed class FixedGradeProfileTests
     private const int Z = 101_000;
     private const int TenMetres = 100_000;
 
+    // 15° of the dirt road (RoadRulesOfData), in millionths: over 10 m, a tenth of it in tenths of a millimetre.
+    private const int MaxRisePpm = 267_950;
+
     // CA-14: a uniform ramp from node to node, whatever the distance along the axis is measured on.
     [Fact]
     public void Ramp_HasTheSameSlopeAtEveryMetreBetweenItsNodes()
@@ -209,21 +212,26 @@ public sealed class FixedGradeProfileTests
     }
 
     // The platform of fixed grades is cut and filled by the earthworks: the adjustment of rule 3 is not theirs.
+    // The third arm climbs with the platform, 15° up the slope over its 10 m across it, so that its ramp keeps to
+    // the type (story 072): rising with the ground, 27°, it would be steeper.
     [Fact]
     public void PlatformOfFixedGrades_IsNotBoundByTheTerrainAdjustment()
     {
         var terrain = TestTerrain.Of((_, z) => (int)Math.Round(z * 10 * Math.Tan(27 * Math.PI / 180)));
         var centre = new Mm2(100_000, Z);
+        var withThePlatform = (int)Math.Round(Z * 10 * Math.Tan(27 * Math.PI / 180)) + (MaxRisePpm / 10);
         var plan = Plan(
-            Arm(centre, new(80_000, Z)), Arm(centre, new(120_000, Z)), Arm(centre, new(117_321, Z + 10_000)));
+            Arm(centre, new(80_000, Z)),
+            Arm(centre, new(120_000, Z)),
+            Arm(centre, new(117_321, Z + 10_000), withThePlatform));
 
         var parts = Evaluate(terrain, plan).Parts;
 
         Assert.All(parts, part => Assert.Equal(PlanPartClass.Buildable, part.Class));
     }
 
-    private static RoadPlanSection Arm(Mm2 from, Mm2 to) => new(
-        new Stroke([new StrokePoint(from), new StrokePoint(to)], [default(Primitive)]),
+    private static RoadPlanSection Arm(Mm2 from, Mm2 to, int? endHeightTenthMm = null) => new(
+        new Stroke([new StrokePoint(from), new StrokePoint(to, default, endHeightTenthMm)], [default(Primitive)]),
         1_500, 0, RoadProfileMode.FixedGrade);
 
     // Flat at zero in the west half of the sections and at the height in the east one.

@@ -27,14 +27,20 @@ public sealed class RoadPlanRampSlopeTests
 
     // CA-H072-1: a valley h = k d² along x, k = 11 ‰/m. The ground is never steeper than 15° under the spokes
     // (26.4 % at their end) and the profiles keep within it, but the ramps from the level platform at the bottom
-    // climb 37 % (probe of the story: 7 407 tenths over the last cell).
+    // climb 37 % (probe of the story: 7 407 tenths over the last cell). The section across, along z, lies on the
+    // level bottom and keeps being buildable.
     [Fact]
     public void Evaluate_ARampSteeperThanTheType_IsNotBuildable()
     {
         var parts = Evaluate(Valley(11)).Parts;
 
-        Assert.All(parts, part => Assert.Equal(PlanPartClass.NotBuildable, part.Class));
-        Assert.Contains(parts, part => part.Reasons.Any(reason => reason.Code == RoadPlanReasons.RampTooSteep));
+        Assert.Equal(PlanPartClass.NotBuildable, parts[0].Class);
+        Assert.Equal(
+            [(0, 8_000), (16_000, 24_000)],
+            parts[0].Reasons.Where(reason => reason.Code == RoadPlanReasons.RampTooSteep)
+                .Select(reason => (reason.Parameters[0], reason.Parameters[1])));
+        Assert.Equal(PlanPartClass.Buildable, parts[1].Class);
+        Assert.Empty(parts[1].Reasons);
     }
 
     // CA-H072-2: k = 6 ‰/m climbs at most 20 % on the ramps (probe: 4 040 tenths over a cell).

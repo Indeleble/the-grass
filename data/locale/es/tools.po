@@ -117,6 +117,9 @@ msgstr "El cruce tiene demasiados ramales"
 msgid "tools.reason.slope_too_steep"
 msgstr "Demasiada pendiente para este camino"
 
+msgid "tools.reason.ramp_too_steep"
+msgstr "La rampa hasta el cruce tiene demasiada pendiente para este camino"
+
 msgid "tools.reason.terrain_adjustment"
 msgstr "Demasiado lejos del suelo"
 
