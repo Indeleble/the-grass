@@ -22,6 +22,10 @@ namespace TheGrass.Simulation.Tests.Roads;
 public sealed class BuildRoadTests
 {
     private const int Width = 4_000;
+
+    // Turning left: half a circle of 20 m radius on its 40 m chord, and a quarter of one on its 28.28 m chord.
+    private const int SemicircleSagittaMm = 20_000;
+    private const int QuarterCircleSagittaMm = 5_858;
     private const int Side = 128;
     private const int CellMm = 2_000;
     private const int Metre = Elevation.UnitsPerMetre;
@@ -345,6 +349,41 @@ public sealed class BuildRoadTests
         var lastCut = game.Surfaces(plan)[0].Strip
             .Select(cell => (Centre: CentreOf(cell.Cell.Value), cell.Target))
             .Where(cell => RoadPlanTopology.ClosestOn(axis, cell.Centre).LengthAlongMm > lengthMm - end.CutMm)
+            .ToList();
+
+        Assert.NotEmpty(lastCut);
+        Assert.All(lastCut, cell => Assert.Equal(end.Plane.HeightAt(cell.Centre), cell.Target.Units));
+    }
+
+    // CA-H061-1, the real case (previa r528, m1): the plan of test (b) is rejected for self_overlap, so here a
+    // buildable fixed grade crosses itself at E, a new node its axis passes twice, with a ring of three nodes
+    // (E, N1 on R1, N2 on R2) and its turns in arcs. The piece N2→E arrives on the second pass and lays its last
+    // cut on the platform at E.
+    [Fact]
+    public void Preview_OfAGradeCrossingItselfAtANewNode_LaysThePieceArrivingOnTheSecondPassOnThePlatform()
+    {
+        var game = new Game();
+        game.Lay(new(120_000, 80_000), new(120_000, 110_000));
+        game.Lay(new(120_000, 130_000), new(120_000, 150_000));
+        var stroke = new Stroke(
+            [
+                new(new(60_000, 100_000), default, Ground + (4 * Metre)), new(new(140_000, 100_000)),
+                new(new(140_000, 140_000)), new(new(100_000, 140_000)), new(new(80_000, 120_000)), new(new(80_000, 60_000)),
+            ],
+            [default, new(SemicircleSagittaMm), default, new(QuarterCircleSagittaMm), default]);
+        var plan = Plan(new RoadPlanSection(stroke, Width, ProfileMode: RoadProfileMode.FixedGrade));
+        var axis = RoadPlanTopology.SampleAxis(stroke);
+        Mm2 crossing = new(80_000, 100_000);
+        var secondPassMm = AxisWalk.LengthOf(axis.AsSpan(..^1)) + 20_000;
+
+        Assert.True(RoadPlanLimits.IsConfirmable(game.Preview(plan)));
+        var arriving = Assert.Single(
+            game.Ramps(plan, 0), piece => piece.Axis.Span[0] == new Mm2(120_000, 140_000) && piece.Axis.Span[^1] == crossing);
+        var end = Assert.NotNull(arriving.To);
+        var lastCut = game.Surfaces(plan)[0].Strip
+            .Select(cell => (Centre: CentreOf(cell.Cell.Value), cell.Target))
+            .Select(cell => (cell.Centre, cell.Target, RoadPlanTopology.ClosestOn(axis, cell.Centre).LengthAlongMm))
+            .Where(cell => cell.LengthAlongMm > secondPassMm - end.CutMm && cell.LengthAlongMm <= secondPassMm)
             .ToList();
 
         Assert.NotEmpty(lastCut);
