@@ -61,5 +61,18 @@
     4. Test antes del arreglo: tramo línea → arco de la red y rama nueva a ±1° del mínimo, medida desde la recta.
   - **Archivos**: `AxisBranch.cs`, `RoadPlanJunctions.cs`, `PublishedRoadNetwork.cs` (y su constructor, si va aparte) y `MagnetAnnouncement.cs`. La rama tendría 6 o 7 archivos de producción y pasa del tope de 5 de una historia Lista. **Lo decide la principal**: admitirlo en esta rama (CLAUDE.md para en «más de 6») o partirlo en una historia de arreglo antes de la 045, que es integrar con el defecto abierto y exige el permiso del usuario.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso del arreglo M2 (`33c15879..275ba29f`, 2026-12-21)
+- **TDD**: el test (`33c15879`) va antes del refactor y del arreglo, y falla por aserción en 4 de 8 casos, uno por lado y teoría (`Expected: CannotJoin  Actual: NodeJoin` a 29,5°, `Expected: NodeJoin  Actual: CannotJoin` a −30,5°, y lo mismo en la T). **El fallo es real**: sin paradas, el arco que pasa por [N, J1, a1] tiene una tangente en N que se aparta de la recta unos 0,9° · L/(L+c). Con L = 10 m y c ≈ 0,65 m salen unos 0,87°, cerca de los 0,97° de la ficha. Es más que 0,5° y menos que 1°, así que ±0,5° lo pilla y ±1° no. La corrección de la ficha a la cifra de la previa (1,26 m) es correcta. **Cuenta.**
+- **El evaluador no cambia de comportamiento**: `82cb41cc` es un refactor puro. `StopsOf` es `InnerPointsOf` copiado línea a línea, y `StrokeOf(edge)` conserva la misma selección entre plano y red. Va en un commit aparte del arreglo.
+- **No queda divergencia en la red**: el anuncio y el evaluador leen el mismo eje (`RoadNetwork.Axis`, el publicado frente a `_roads.Axis`) y el mismo trazo (`Section(id).Stroke`), con la misma función. En el nodo, invertir el eje no afecta, porque las paradas son posiciones. En la T, la mitad que va del pie hacia la curva contiene J1 como vértice, igual que `AxisWalk.Between` en el evaluador.
+- **Determinismo y publicación derivada**: el `HashSet<Mm2>` solo se consulta y nunca se recorre. `PublishedRoadNetwork` es una publicación (`SharedSnapshot`): no entra en el hash ni en el guardado (el punto del día 1 sigue en `b8dd4e089ab7259d`). Se recalcula solo cuando cambia `Revision`, así que no tiene coste por paso.
+- **`CaptureReadersTests.cs`**: solo pasa conjuntos vacíos al nuevo argumento del constructor. No debilita nada.
+- **Tamaño**: 7 archivos de producción en `main...HEAD` (los dos `tools.po`, `MagnetAnnouncement.cs`, `AxisBranch.cs`, `RoadPlanJunctions.cs`, `PublishedRoadNetwork.cs` y `RoadNetworkPublisher.cs`). Coincide con lo que el usuario admitió el 2026-12-21, y la ficha lo anota.
+- **M2 cerrado.**
+
+### T sobre un tramo del propio plano (`PlanSpan`, paradas vacías): no es un hallazgo de la 044
+El anuncio lee el trazo dibujado (`result.Stroke ?? plan.CurrentPlanStroke`). El evaluador lee ese trazo después de que `RoadPlanAssembler` redondee los quiebros. Lo que cambia no son solo las paradas: la geometría misma es otra (una esquina frente a un arco). Copiar el ajuste en Presentation duplicaría `RoadPlanAssembler`. Es la misma limitación que P2: el anuncio no tiene la forma ajustada. Y la historia que da esa forma a la vista es la 046 (CA-H046-1: las piezas de la 038 hasta el cursor). Por eso pasa a pendiente de la 046 y no a defecto abierto de esta rama.
+- **P3 (para la principal: un criterio en la 046 y una fila en `hallazgos-abiertos.md`, gravedad media)**. Texto propuesto: «CA-H046-7: el anuncio (`JoinSite`) en una T o en un punto del propio plano lee la rama sobre el trazo ajustado que usa el fantasma (el de `RoadPlanAssembler`, con `AxisBranch.StopsOf`), y también la rama nueva con la primitiva real hasta el cursor (P2 de la previa r572). Test: un plano con un quiebro redondeado (R mínimo) y una rama a ±0,5° de `union_angulo_min_grados`, medida desde la recta junto a la curva. El anuncio coincide con `CheckAngles` del evaluador por los dos lados.»
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
