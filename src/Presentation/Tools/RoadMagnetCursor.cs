@@ -36,7 +36,17 @@ public sealed class RoadMagnetNetworkTap(ISimulationView view) : ISimulationView
 
     public GameStatePublication GameState => view.GameState;
 
-    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) => view.TryTakeNext(out publication);
+    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
+    {
+        if (!view.TryTakeNext(out publication))
+        {
+            return false;
+        }
+
+        var networks = publication.Shared<PublishedRoadNetwork>();
+        Network = networks.IsEmpty ? Network : networks[^1];
+        return true;
+    }
 
     public void Release(StepPublication publication) => view.Release(publication);
 
