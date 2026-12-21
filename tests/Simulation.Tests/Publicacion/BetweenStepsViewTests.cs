@@ -174,6 +174,16 @@ public sealed class BetweenStepsViewTests : IDisposable
         Assert.False(method!.IsPublic);
     }
 
+    // Review m4: the request waits for the simulation thread, so it must not take a worker of the shared pool.
+    [Fact]
+    public void TheRequest_RunsOnItsOwnThread_NotOnThePool()
+    {
+        _view.SetInterest(RegionOf(3));
+        TakeAfterPublishing();
+
+        Assert.True(_view.Publishing.CreationOptions.HasFlag(System.Threading.Tasks.TaskCreationOptions.LongRunning));
+    }
+
     private static ViewInterest RegionOf(int chunk) => new([], NeedsFullSnapshot: false)
     {
         ToolRegionChunks = [chunk],
@@ -183,7 +193,7 @@ public sealed class BetweenStepsViewTests : IDisposable
         publication.Chunks.Headers.ToArray().Where(header => header.Layer == layer)
             .Select(header => header.ChunkIndex).ToArray();
 
-    // Waits as the other tests do, so that a starved thread pool runs the request inline; its failure is the view's.
+    // Waits as the other tests do; the request has its own thread, so it finishes whatever the pool is doing. Its failure is the view's.
     private static bool Finishes(System.Threading.Tasks.Task request)
     {
         try
