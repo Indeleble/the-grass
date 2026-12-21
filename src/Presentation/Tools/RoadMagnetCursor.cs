@@ -36,13 +36,27 @@ public interface IMagnetProjection
 public sealed class ProjectedMagnetScreen(IMagnetProjection projection, Func<float, float, float> terrainHeightM)
     : IMagnetCursorScreen
 {
-    public double MetresPerPixelAtCursor => projection is null ? 0 : 0;
+    // Universal: points are in millimetres and heights of the network in tenths of a millimetre (ADR-0016 D2).
+    private const float MillimetresPerMetre = 1000f;
+    private const float TenthMillimetresPerMetre = 10_000f;
 
-    public void Aim(ScreenPoint cursor, Vector3 ground) => _ = terrainHeightM;
+    private Vector2 _cursor;
+    private Vector3 _ground;
 
-    public double MetresPerPixelAt(Mm2 point) => projection is null ? 0 : 0;
+    public double MetresPerPixelAtCursor => projection.MetresPerPixelAt(_ground);
 
-    public double? PixelsFromCursor(Mm2 point, int? heightTenthMm) => projection is null ? 0 : 0;
+    public void Aim(ScreenPoint cursor, Vector3 ground) => (_cursor, _ground) = (new Vector2(cursor.X, cursor.Y), ground);
+
+    public double MetresPerPixelAt(Mm2 point) => projection.MetresPerPixelAt(WorldOf(point, null));
+
+    public double? PixelsFromCursor(Mm2 point, int? heightTenthMm) =>
+        projection.ToScreen(WorldOf(point, heightTenthMm)) is { } screen ? Vector2.Distance(screen, _cursor) : null;
+
+    private Vector3 WorldOf(Mm2 point, int? heightTenthMm)
+    {
+        var (x, z) = (point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre);
+        return new Vector3(x, heightTenthMm is { } tenths ? tenths / TenthMillimetresPerMetre : terrainHeightM(x, z), z);
+    }
 }
 
 /// <summary>Where the camera stands and looks: when it moves, the point under a still cursor moves too.</summary>

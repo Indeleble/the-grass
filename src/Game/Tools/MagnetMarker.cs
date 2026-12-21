@@ -198,7 +198,7 @@ public partial class MagnetMarker : Node3D
         }
 
         var text = _catalogue.Format(announcement.Text, announcement.Arguments);
-        _label.Text = announcement.Reason is { } reason ? text + "\n" + _catalogue.Text(reason) : text;
+        _label.Text = announcement.Reason is { } reason ? string.Join('\n', text, _catalogue.Text(reason)) : text;
     }
 
     // Like every mark of the interface in the world (ADR-0017 D9): no shading and no fog; over the plan.

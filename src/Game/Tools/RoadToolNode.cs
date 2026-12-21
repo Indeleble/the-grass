@@ -9,7 +9,6 @@ using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Tools;
@@ -90,7 +89,7 @@ public partial class RoadToolNode : Node3D
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
-            new CameraMagnetScreen(_camera, world.Ground)));
+            new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground))));
         _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt);
         Subscribe();
     }
@@ -236,41 +235,29 @@ public partial class RoadToolNode : Node3D
 
     private static System.Numerics.Vector3 ToNumerics(Godot.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
 
-    // How the camera of the frame sees the ground, for the magnet (camera and controls, rules 10 and F3).
-    private sealed class CameraMagnetScreen(Camera3D camera, TerrainHeightSampler ground) : IMagnetCursorScreen
+    private static Func<float, float, float> HeightOf(TerrainHeightSampler ground) =>
+        (x, z) => ground.HeightAt(new WorldPoint(x, z));
+
+    // How the camera of the frame projects the world, for the magnet (camera and controls, rules 10 and F3).
+    private sealed class CameraMagnetProjection(Camera3D camera) : IMagnetProjection
     {
-        // Universal: heights of the network are in tenths of a millimetre (ADR-0016 D2), points in millimetres.
-        private const float TenthMillimetresPerMetre = 10_000f;
-        private const float MillimetresPerMetre = 1000f;
-
-        private Godot.Vector2 _cursor;
-        private Godot.Vector3 _ground;
-
-        public double MetresPerPixelAtCursor => MetresPerPixelOf(_ground);
-
-        public void Aim(ScreenPoint cursor, System.Numerics.Vector3 ground) =>
-            (_cursor, _ground) = (new Godot.Vector2(cursor.X, cursor.Y), new Godot.Vector3(ground.X, ground.Y, ground.Z));
-
-        public double MetresPerPixelAt(Mm2 point) => MetresPerPixelOf(WorldOf(point, null));
-
-        public double? PixelsFromCursor(Mm2 point, int? heightTenthMm)
+        public System.Numerics.Vector2? ToScreen(System.Numerics.Vector3 world)
         {
-            var world = WorldOf(point, heightTenthMm);
-            return camera.IsPositionBehind(world) ? null : camera.UnprojectPosition(world).DistanceTo(_cursor);
+            var point = new Godot.Vector3(world.X, world.Y, world.Z);
+            if (camera.IsPositionBehind(point))
+            {
+                return null;
+            }
+
+            var screen = camera.UnprojectPosition(point);
+            return new System.Numerics.Vector2(screen.X, screen.Y);
         }
 
-        private double MetresPerPixelOf(Godot.Vector3 world)
+        public double MetresPerPixelAt(System.Numerics.Vector3 world)
         {
             var transform = camera.GlobalTransform;
-            var depth = (world - transform.Origin).Dot(-transform.Basis.Z);
+            var depth = (new Godot.Vector3(world.X, world.Y, world.Z) - transform.Origin).Dot(-transform.Basis.Z);
             return CameraProjection.MetresPerPixel(depth, camera.Fov, (int)camera.GetViewport().GetVisibleRect().Size.Y);
-        }
-
-        private Godot.Vector3 WorldOf(Mm2 point, int? heightTenthMm)
-        {
-            var (x, z) = (point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre);
-            var y = heightTenthMm is { } tenths ? tenths / TenthMillimetresPerMetre : ground.HeightAt(new WorldPoint(x, z));
-            return new Godot.Vector3(x, y, z);
         }
     }
 }
