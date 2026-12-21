@@ -470,3 +470,12 @@ Sesión principal en modo admin. El usuario probó `prototypes/alineacion-trazad
 ## Cambio admin (2026-11-29): casos CU-xx resueltos con los límites de las uniones
 Sesión admin de la principal, decisión del usuario. El estado sigue siendo aprobado.
 - **pruebas.md:** las variantes «pendiente de límites» de CU-01 a CU-15 (y I9) se resuelven con `union_angulo_min_grados`, `union_ramas_max`, `union_distancia_min_m`, `union_tangente_max_m` y la regla de anchos de `logistica/caminos`, regla 1, citando el parámetro. Cabecera de la sección con la nota de que los límites son provisionales y pueden cambiar (usuario, 2026-11-29). Motivos nuevos: `union_angulo`, `union_ramas`.
+
+## Cambio admin (2026-12-21): curvas automáticas, quiebro enganchado, unión de extremos y esquina interior
+Sesión admin «admin-curvas», aprobación explícita del usuario (2026-12-21: «revisión técnica y luego aplicar»), según `production/informes/cambios-de-diseno/impacto-2026-12-21-curvas-automaticas-y-union-de-extremos.md` (revisión técnica CONCERNS atendida; mandan sus textos corregidos). Sin /design-review; el estado sigue siendo aprobado.
+- **Regla 11, «Cada clic añade un nodo» (C1):** una curva generada (redondeo del modo recto) o ajustada (modos curva y libre) añade un nodo donde empieza y otro donde acaba; con la cuerda menor que `separacion_nodos_min_m` (en enteros), un solo nodo en el punto medio del arco; el recto corto entre un clic y una curva, o entre dos curvas, se funde en la curva. Los nodos van en el trazo enviado (ADR-0016, nota del 2026-12-21). Acequia: pregunta 20.
+- **Regla 11, «Quiebro enganchado» (C3):** un clic intermedio enganchado a un nodo o tramo parte el redondeo; el camino pasa por el nodo.
+- **Regla 11, uniones especiales, «Unión de extremos» (C4):** umbral `4·d² ≤ (w₁+w₂)²` con el ancho guardado del tramo existente y el del tipo nuevo, igualdad incluida; nodo cercano → `separacion_nodos`; ángulo rasante → `union_angulo`; el tramo paralelo sigue siendo solape.
+- **Requisitos visuales (C2):** esquina interior recta de un único ángulo en un quiebro redondeado; el eje sigue siendo el arco. Pregunta 19 abierta.
+- **pruebas.md:** filas nuevas en CU-05 y CU-11; CU-21 nuevo. I6 e I10 sin cambio.
+- **Fuera de esta carpeta:** ADR-0016, nota del 2026-12-21. `logistica/caminos`, regla 1, queda para después (pregunta 3 del informe de impacto).

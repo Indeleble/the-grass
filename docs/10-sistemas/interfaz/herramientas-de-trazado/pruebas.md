@@ -314,6 +314,8 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | | | Rama nueva a 45° de otra, y a 20° de otra | 45°: Limpia (≥ `union_angulo_min_grados`). 20°: No construible: `union_angulo` (con ramas de > 3 m) |
 | CU-05 | Prolongación desde un extremo | En línea y en curva tangente, desde (60,0) | Limpia: el extremo pasa a nodo de 2 ramas |
 | | | Con quiebro de 90° y de 45° | Ajustada: curva de radio mínimo en el quiebro (I6) |
+| | | Con quiebro de 90° cuyo clic está enganchado a un nodo existente [Cambio admin 2026-12-21] | El quiebro no se redondea por encima del nodo: el camino pasa exactamente por él y cada lado se redondea aparte con el radio mínimo (regla 11, quiebro enganchado) |
+| | | Nodos de la curva generada en un quiebro de 90° y de 45° [Cambio admin 2026-12-21] | La curva lleva un nodo donde empieza y otro donde acaba; si su cuerda mide menos de `separacion_nodos_min_m` (en enteros), un solo nodo en el punto medio del arco. Un recto de menos de `separacion_nodos_min_m` entre el nodo del clic y la curva no lleva nodo propio (regla 11) |
 | | | Con quiebro de 170° (vuelve casi por encima: 10° entre ramas) | No construible: `union_angulo` (10° < `union_angulo_min_grados`; se aplica el límite del nodo aunque tenga 2 ramas) |
 | CU-06 | Casi paralelos | Trazo de 4 m de ancho paralelo al camino, con su eje a 2,5 m | No construible: `solape` |
 | | | Eje a 2,1 m con 2 m de ancho (franja libre de 0,1 m) | Limpia: dos caminos paralelos sin unión (el eje está a más de `separacion_nodos_min_m`, así que no se reutiliza, y las superficies no se tocan) |
@@ -335,6 +337,8 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | | | Igual, con la diferencia mayor que `ajuste_terreno_max_m` | No construible: `ajuste_terreno` |
 | | | Anchos 1,5 y 4 m | Limpia: sin límite en la razón de anchos dentro de `ancho_min_m`–`ancho_max_m`; el polígono es el de la regla 1 (plataforma con esquinas de `union_radio_esquina_m` y una tira por rama) |
 | CU-11 | Cruce consigo mismo y anillos | Trazo en modo recto con un lazo de 20 × 20 m que se cruza a 90° | Ajustada: nodo X en el cruce y los quiebros redondeados con el radio mínimo (I6) |
+| | | El mismo lazo [Cambio admin 2026-12-21] | Cada curva generada lleva sus nodos de inicio y fin (o uno solo en el punto medio del arco si su cuerda mide menos de `separacion_nodos_min_m`); son nodos de 2 ramas: no forman plataforma ni unión compuesta (regla 11) |
+| | | Lazo cuyo quiebro está enganchado a un nodo existente [Cambio admin 2026-12-21] | El camino pasa por el nodo y cada lado se redondea aparte con el radio mínimo |
 | | | Último punto enganchado al primer nodo (imán activo), con 4 nodos en modo curva | Limpia: anillo cerrado, sin X |
 | | | Anillo con 3 nodos (el primero no se cuenta dos veces) | Construible (Ajustada si tiene quiebros) |
 | | | Anillo con 2 nodos | No construible: `anillo_minimo` (un anillo necesita 3 nodos) |
@@ -368,8 +372,20 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | | | Guardar y cargar una red con uniones de 3 y 4 ramas | Misma topología y mismo hash |
 | | | Cancelar un plano confirmado que creó una T sobre un camino existente | El hash de la red es el de antes de confirmar |
 | CU-20 | Casos degenerados | Trazo de longitud 0; puntos duplicados; trazo colineal con un tramo y solapado con él | I1: resultado válido o no construible con motivo, nunca una excepción |
+| CU-21 | Unión de extremos [Cambio admin 2026-12-21] | Camino existente de 2 m de ancho (guardado); trazo nuevo de 1 m que llega a 90° con el imán suspendido y termina con su extremo a 1,49 m del eje | Se une: nodo de 3 ramas en el pie del extremo sobre el eje (`4·d² ≤ (w₁+w₂)²`; regla 11, unión de extremos) |
+| | | El mismo, con el extremo a 1,50 m exactos | Se une (la igualdad cuenta como unión) |
+| | | El mismo, con el extremo a 1,51 m | No se une: el extremo queda libre, sin solape (las superficies no se tocan) |
+| | | Extremo que toca, pero cuyo pie queda a 1 m de un nodo existente | No construible: `separacion_nodos` (manda la regla del nodo) |
+| | | Extremo que toca llegando a 10° del eje (ángulo rasante) | No construible: `union_angulo` (< `union_angulo_min_grados`); no se une ni cuenta como solape |
+| | | Tramo paralelo a 1,4 m del eje cuyo extremo no toca el camino | Sigue la regla del solape (`solape`), como CU-06 |
 
 **Capturas:** el polígono de la unión en las variantes de uniones y el anuncio `union_nodo{n→n+1}` al pasar de `union_ramas_max` se comprueban con los valores vigentes de `data/` (provisionales, ver arriba).
+
+## Cambio admin (2026-12-21): curvas automáticas y unión de extremos
+Sesión admin, aprobación explícita del usuario (2026-12-21), según `production/informes/cambios-de-diseno/impacto-2026-12-21-curvas-automaticas-y-union-de-extremos.md` con los textos corregidos de su revisión técnica. El estado sigue siendo aprobado.
+- **CU-05 y CU-11:** filas nuevas para el quiebro enganchado a un nodo (el camino pasa por él y cada lado se redondea aparte) y para los nodos de inicio y fin de las curvas generadas (uno solo en el punto medio del arco si la cuerda mide menos de `separacion_nodos_min_m`; recto corto fundido).
+- **CU-21 nuevo:** unión de extremos (superficies que se tocan, igualdad incluida, rechazo por nodo cercano y por ángulo rasante, tramo paralelo como solape).
+- **I6 e I10 sin cambio:** la esquina interior recta de un quiebro (Requisitos visuales de la especificación) es dibujo de la banda, no geometría del eje; su caso de captura lo escribe su historia cuando se cierre la pregunta 19.
 
 ## Cambio admin (2026-12-14): muro libre, edición y apilado (D82 a D93)
 
