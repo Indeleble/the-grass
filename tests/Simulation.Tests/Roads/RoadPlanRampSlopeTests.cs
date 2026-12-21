@@ -23,7 +23,17 @@ public sealed class RoadPlanRampSlopeTests
 
     private static readonly Mm2[] Straight = [new(0, 0), new(20_000, 0)];
 
+    // The road of the evaluator tests is 4 m wide.
+    private const int WidthMm = 4_000;
+
+    // A platform tilted 15° across lies this much lower at an edge 2 m from the axis: 267 950 ppm of 2 000 mm.
+    private const int TiltAcrossHalfWidthTenthMm = 5_359;
+
     private static readonly PlatformPlane Level = new(new(0, 0), 0, 0, 0);
+
+    private static readonly PlatformPlane TiltedAcross = new(new(0, 0), 0, 0, MaxRisePpm);
+
+    private static readonly RampLimits Limits = new(RampMm, MaxRisePpm, WidthMm);
 
     // CA-H072-1: a valley h = k d² along x, k = 11 ‰/m. The ground is never steeper than 15° under the spokes
     // (26.4 % at their end) and the profiles keep within it, but the ramps from the level platform at the bottom
@@ -54,6 +64,7 @@ public sealed class RoadPlanRampSlopeTests
     }
 
     // CA-H072-2, the frontier: a level platform and a level profile 4 cells' rise above it make a straight ramp.
+    // CA-H073-3: with no tilt across, the edges climb as the axis does, so the frontier is the same.
     [Theory]
     [InlineData(4 * LimitRisePerCell, false)]
     [InlineData((4 * LimitRisePerCell) + 4, true)]
@@ -62,7 +73,7 @@ public sealed class RoadPlanRampSlopeTests
         var axis = Straight.AsMemory();
         var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null);
 
-        var faults = RoadPlanRamps.TooSteep(axis, [piece], new(RampMm, MaxRisePpm), _ => profileTenthMm).ToList();
+        var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm).ToList();
 
         Assert.Equal(steep ? [(CutMm, CutMm + RampMm)] : [], faults);
     }
@@ -74,24 +85,59 @@ public sealed class RoadPlanRampSlopeTests
         var axis = Straight.AsMemory();
         var piece = new RampedPiece(axis, null, new PlatformEnd(CutMm, Level));
 
-        var faults = RoadPlanRamps.TooSteep(axis, [piece], new(RampMm, MaxRisePpm), _ => 30_000).ToList();
+        var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => 30_000).ToList();
 
         Assert.Equal([(20_000L - CutMm - RampMm, 20_000L - CutMm)], faults);
     }
 
-    // Revisión previa r544, m1 [PREGUNTA: aplicada la recomendada]: only the axis is read. A platform tilted 15°
-    // across a piece along x, a road 4 m wide and a ramp of 8 m: the axis climbs 21 % (16 800 tenths), so it is
-    // buildable, though the low edge, 5 359 tenths below the axis, climbs 27.7 %.
+    // CA-H073-1 (decision of the user on the [PREGUNTA] of story 072): the edges are read too. A platform tilted
+    // 15° across a piece along x, a road 4 m wide and a ramp of 8 m: the axis climbs 21 % (16 800 tenths), but the
+    // low edge, 5 359 tenths below the axis, climbs 27.7 %.
     [Fact]
-    public void TooSteep_APlatformTiltedAcross_IsReadOnTheAxisOnly()
+    public void TooSteep_APlatformTiltedAcross_IsReadOnItsEdgesToo()
     {
         var axis = Straight.AsMemory();
-        var tilted = new PlatformPlane(new(0, 0), 0, 0, MaxRisePpm);
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, tilted), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, TiltedAcross), null);
 
-        var faults = RoadPlanRamps.TooSteep(axis, [piece], new(RampMm, MaxRisePpm), _ => 16_800).ToList();
+        var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => 16_800).ToList();
 
-        Assert.Empty(faults);
+        Assert.Equal([(CutMm, CutMm + RampMm)], faults);
+    }
+
+    // CA-H073-2, the frontier on the edge: the low edge lies 5 359 tenths below the axis, so it climbs 4 cells'
+    // limit when the profile is that much less above the platform; the axis keeps well within.
+    [Theory]
+    [InlineData((4 * LimitRisePerCell) - TiltAcrossHalfWidthTenthMm, false)]
+    [InlineData((4 * LimitRisePerCell) - TiltAcrossHalfWidthTenthMm + 4, true)]
+    public void TooSteep_TheLowEdgeOfATiltedPlatform_IsSteepOnlyOverTheLimit(int profileTenthMm, bool steep)
+    {
+        var axis = Straight.AsMemory();
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, TiltedAcross), null);
+
+        var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm).ToList();
+
+        Assert.Equal(steep ? [(CutMm, CutMm + RampMm)] : [], faults);
+    }
+
+    // CA-H073-3: a platform tilted only along the piece leaves its edges as high as its axis, so a road 4 m wide
+    // gives what the axis alone gave in story 072 (a width of nothing), on both sides of the limit.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(12_000)]
+    [InlineData(21_440)]
+    [InlineData(21_444)]
+    [InlineData(25_000)]
+    [InlineData(-25_000)]
+    public void TooSteep_APlatformTiltedAlong_GivesWhatTheAxisAloneGave(int profileTenthMm)
+    {
+        var axis = Straight.AsMemory();
+        var tiltedAlong = new PlatformPlane(new(0, 0), 0, MaxRisePpm / 2, 0);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, tiltedAlong), null);
+
+        var onTheAxis = RoadPlanRamps.TooSteep(axis, [piece], Limits with { WidthMm = 0 }, _ => profileTenthMm);
+        var onTheEdges = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm);
+
+        Assert.Equal(onTheAxis.ToList(), onTheEdges.ToList());
     }
 
     private static RoadTestWorld Valley(int kPerMille) => new(

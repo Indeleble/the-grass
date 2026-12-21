@@ -1,8 +1,8 @@
 # Historia 073: La rampa de unión se mide también en los bordes del camino
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
-> **Rama**: (sin asignar)
+> **Estado**: En curso
+> **Rama**: sesion/r553-073
 > **Capa**: Simulación (evaluador del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -29,6 +29,18 @@ Cambiar el máximo de pendiente de cada tipo (es de `data/`); medir otras razone
 
 ## Dependencias
 - Depende de: 072 integrada (mismo `RoadPlanRamps.cs`). Las razones y el precio del plano entran en la huella de `BuildRoad` y `MoveNode`: lo dirá la ficha como en la 072.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanRampSlopeTests" -m:1`, en `main` 3ed6dde1 con `RampLimits.WidthMm` solo como firma: el evaluador la pasa y `RoadPlanRamps` no la usa). La premisa se cumple: el borde no se mide por otra vía.
+```
+TooSteep_APlatformTiltedAcross_IsReadOnItsEdgesToo [FAIL]
+  Assert.Equal() Failure: Collections differ
+  Expected: [Tuple (3000, 11000)]  Actual: []
+TooSteep_TheLowEdgeOfATiltedPlatform_IsSteepOnlyOverTheLimit(profileTenthMm: 16085, steep: True) [FAIL]
+  Expected: [Tuple (3000, 11000)]  Actual: []
+Con error: 2, Superado: 12, Total: 14
+```
+Los que ya pasan protegen lo que no debe cambiar: la frontera del borde por debajo (16 081), la de la 072 con plataforma llana y `TooSteep_APlatformTiltedAlong_GivesWhatTheAxisAloneGave` (anchura 4 m igual que anchura 0 con plataforma inclinada solo a lo largo, CA-H073-3).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -19,7 +19,8 @@ internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEn
 /// <summary>What the ramps of a section are checked with.</summary>
 /// <param name="RampMm">`junction_ramp_m`.</param>
 /// <param name="MaxRisePpm">The steepest rise of the section, from `max_slope_deg` of its type, in millionths.</param>
-internal readonly record struct RampLimits(int RampMm, int MaxRisePpm);
+/// <param name="WidthMm">The width of the section: its ramps are read on the axis and on both edges.</param>
+internal readonly record struct RampLimits(int RampMm, int MaxRisePpm, int WidthMm);
 
 /// <summary>A ramp beside a platform, from and to along the axis of its section.</summary>
 /// <param name="PieceAxis">The axis of the piece it lies on, which starts at <paramref name="PieceFromMm"/>.</param>
