@@ -34,6 +34,8 @@ public partial class ValleyView : Node3D
     private ToolSelectorBar _toolBar = null!;
     private RoadToolNode _roadTool = null!;
     private RoadToolSession? _roadSession;
+    private PreviewWorker? _previewWorker;
+    private PlanMarkModel? _planMarks;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
 #endif
@@ -99,6 +101,10 @@ public partial class ValleyView : Node3D
     {
         _uploader?.Dispose();
         _probe?.Dispose();
+
+        // The worker of the plan is the game's (story 063): its lanes are closed and its thread stops with it.
+        _planMarks?.Close();
+        _previewWorker?.Dispose();
     }
 
     private void Start(HostedGame game)
@@ -119,9 +125,10 @@ public partial class ValleyView : Node3D
         _uploader = new TerrainUploader(_terrain, mirror, source, limits);
         var water = new WaterCeilingMirror(layout);
         var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
+        _previewWorker = new PreviewWorker();
 
         // The valley takes the publications through the tool, built first so that its replica gets the full snapshot.
-        var roadsFeed = RoadToolFeedOf(game, roadsPlan);
+        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker);
         _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water);
 
         var side = layout.WidthCells * layout.CellSideMetres;
@@ -141,12 +148,14 @@ public partial class ValleyView : Node3D
 #endif
     }
 
-    // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/).
-    private static RoadToolFeed RoadToolFeedOf(HostedGame game, ToolPlan plan)
+    // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The
+    // queries of the plan run in the worker of the valley.
+    private static RoadToolFeed RoadToolFeedOf(HostedGame game, ToolPlan plan, PreviewWorker worker)
     {
         var region = BaseGameContent.ToolRegion(game.Content);
         var capture = new CaptureBuilder(game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
-        var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), game.RoadWorld);
+        var world = game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(worker) };
+        var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), world);
 
         // In a pause, a region the tool declares is published between steps, without waiting for a step (story 018).
         var view = new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused);
@@ -167,9 +176,10 @@ public partial class ValleyView : Node3D
     {
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
-        var marks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules);
+        var worker = _previewWorker!;
+        _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker);
         return new RoadToolSetup(
-            _camera, picker, camera.ViewDistanceM, selector, plan, ground, marks, (float)layout.CellSideMetres);
+            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
