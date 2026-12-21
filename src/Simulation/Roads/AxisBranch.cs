@@ -36,6 +36,30 @@ public static class AxisBranch
         return branch;
     }
 
+    /// <summary>
+    /// The points of a stroke that a branch does not run past: where an arc meets a line or another arc, and where
+    /// two lines bend. A road of the network split off an arc keeps its chords as lines (TD-495), which do not bend
+    /// there, so its branch is read as the arc of the plan it was.
+    /// </summary>
+    public static IReadOnlySet<Mm2> StopsOf(Stroke stroke)
+    {
+        var points = stroke.Points;
+        var primitives = stroke.Primitives;
+
+        // Only looked up, never walked.
+        var stops = new HashSet<Mm2>();
+        for (var i = 1; i < points.Length - 1; i++)
+        {
+            if (primitives[i - 1].SagittaMm != 0 || primitives[i].SagittaMm != 0
+                || PiecePartition.Turns(points[i - 1].Position, points[i].Position, points[i + 1].Position))
+            {
+                stops.Add(points[i].Position);
+            }
+        }
+
+        return stops;
+    }
+
     // The sagitta of the arc from the first vertex to the last that the others keep to, in order; null if none.
     // The node may be where two chords cut, as much as a chord strays from its arc, so the arc is fitted from the
     // next vertex on when there is one past the middle, and the node is held to the arc only that loosely.
