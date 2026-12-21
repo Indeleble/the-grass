@@ -13,6 +13,7 @@ internal readonly record struct JunctionCut(long SegmentId, Mm2 Node, long CutMm
 internal readonly record struct PlatformEnd(long CutMm, PlatformPlane Plane);
 
 /// <summary>A piece of a plan section with a platform at one of its ends or at both.</summary>
+/// <param name="Axis">A slice of the axis of its section.</param>
 internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEnd? From, PlatformEnd? To);
 
 /// <summary>
@@ -50,10 +51,12 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     public static Func<Mm2, long, int> Over(
         ReadOnlyMemory<Mm2> sectionAxis, IReadOnlyList<RampedPiece> pieces, int rampMm, Func<long, int> profile)
     {
-        var spans = pieces.Select(piece => (
-            From: RoadPlanTopology.ClosestOn(sectionAxis, piece.Axis.Span[0]).LengthAlongMm,
-            To: RoadPlanTopology.ClosestOn(sectionAxis, piece.Axis.Span[^1]).LengthAlongMm,
-            Piece: piece)).ToArray();
+        var spans = pieces.Select(piece =>
+        {
+            var (from, to) = SpanOf(sectionAxis.Span, piece.Axis.Span);
+
+            return (From: from, To: to, Piece: piece);
+        }).ToArray();
 
         return (point, along) =>
         {
@@ -74,6 +77,18 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
 
             return height;
         };
+    }
+
+    // A piece is a slice of the axis of its section: where it lies in it is how far along it starts and ends, also
+    // where the axis passed by one of its ends before (CA-H061-1).
+    private static (long From, long To) SpanOf(ReadOnlySpan<Mm2> sectionAxis, ReadOnlySpan<Mm2> piece)
+    {
+        if (!sectionAxis.Overlaps(piece, out var first))
+        {
+            throw new ArgumentException("A ramped piece is not a slice of the axis of its section.", nameof(piece));
+        }
+
+        return (AxisWalk.LengthOf(sectionAxis[..(first + 1)]), AxisWalk.LengthOf(sectionAxis[..(first + piece.Length)]));
     }
 
     // The height at a distance from the node of a platform, coming from the given one.

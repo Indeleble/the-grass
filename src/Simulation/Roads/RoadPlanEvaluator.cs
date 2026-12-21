@@ -138,7 +138,7 @@ internal sealed partial class RoadPlanChecks
     private readonly IRoadRulesReader _rules;
     private readonly long _spacingSquared;
     private readonly ImmutableArray<RoadSectionTopology> _topology;
-    private readonly IReadOnlyList<RoadStop> _newStops;
+    private readonly IReadOnlyList<RoadStop> _builtNewStops;
     private readonly RoadSectionId?[][] _reused;
     private readonly IReadOnlyList<(int Section, int Stop)> _pieces;
     private readonly RoadPlanElevation _elevation;
@@ -159,7 +159,7 @@ internal sealed partial class RoadPlanChecks
         _rules = rules;
         _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         _topology = _graph.Topology;
-        _newStops = _graph.NewStops;
+        _builtNewStops = PlanJunctionSet.BuiltStops(_graph.NewStops, _graph.Edges);
         _reused = _graph.Reused;
         _pieces = _graph.Pieces;
         _shape = world.Terrain.Shape;
@@ -176,7 +176,7 @@ internal sealed partial class RoadPlanChecks
         var topology = _topology[section];
         var reasons = topology.Stops.Where(stop => stop.IsJoinedNearby)
             .Select(stop => ClassedReason.Adjusted(RoadPlanReasons.JoinedNode, stop.EntityId))
-            .Concat(topology.Stops.Where(IsNew).SelectMany(NodeSpacing))
+            .Concat(topology.Stops.Where(IsBuiltNew).SelectMany(NodeSpacing))
             .ToList();
         for (var stop = 0; stop + 1 < topology.Stops.Length; stop++)
         {
@@ -268,7 +268,8 @@ internal sealed partial class RoadPlanChecks
     private static (PlanPartClass, string, int, int) IdentityOf(ClassedReason reason) =>
         (reason.Class, reason.Reason.Code, reason.Reason.Parameters[0], reason.Reason.Parameters.ElementAtOrDefault(1));
 
-    private static bool IsNew(RoadStop stop) => stop.Kind != RoadStopKind.ExistingNode;
+    // Only the nodes the build makes keep the spacing (CA-H061-2).
+    private bool IsBuiltNew(RoadStop stop) => _builtNewStops.Any(built => built.Identity == stop.Identity);
 
     private IEnumerable<ClassedReason> PieceReasons(int section, int stop)
     {
@@ -307,7 +308,7 @@ internal sealed partial class RoadPlanChecks
             .Select(_roads.Node)
             .Select(node => new RoadStop(RoadStopKind.ExistingNode, node.Position, node.Id.Value, null, false));
 
-        return existing.Concat(_newStops)
+        return existing.Concat(_builtNewStops)
             .Where(other => other.Identity != stop.Identity)
             .Select(other => RoadPlanTopology.SquaredDistance(other.Position, stop.Position))
             .Where(squared => squared < _spacingSquared)
