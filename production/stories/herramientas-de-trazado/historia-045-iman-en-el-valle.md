@@ -1,7 +1,7 @@
 # Historia 045: El imán en el valle: anillo del radio real, anuncio y Alt
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 040, 043 y 044)
+> **Estado**: Lista (040, 043 y 044 integradas; recontar los archivos al empezar)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -18,7 +18,7 @@
 - [ ] CA-H045-1: `RoadToolNode` crea el `RoadMagnet` de la 043 con la red publicada y los parámetros de la 042 (copiados de `DrawingToolParameters`, de `Content`, al registro de parámetros de `Presentation`) y se lo pasa a `RoadToolInput` (`RoadToolNode.cs:64`); con Trazar activo, cada fotograma en que el cursor o la cámara se mueven pide el punto resuelto (sin reservar memoria por fotograma); sin punto bajo el cursor no hay anillo ni anuncio.
 - [ ] CA-H045-2: con ancla, un anillo marca el punto de enganche con el radio real del imán en el suelo (el menor de `snap_distance_px` convertido a metros en ese punto y `max_snap_distance_m`, y nunca menos de `min_node_spacing_m`, que engancha siempre: CA-H043-2); y junto a él, el icono y el texto del anuncio de la 044. Sin ancla, ni anillo ni anuncio.
 - [ ] CA-H045-3: mientras se mantiene Alt («suspender imán») no hay enganche; la acción «alternar imán» lo apaga y lo enciende (alternativa a mantener, regla 2c), y al cerrar y abrir la herramienta vuelve activado. `controls.jsonc` añade a `inputs` las teclas Alt, el contexto de Trazar (nivel 4) en el perfil `roads_draw` y las dos acciones con la asignación de `interfaz/camara-y-controles`, regla 19 (I: alternar imán; Alt mantenida: suspender; Alt es un estado, no un modificador, regla 16 de esa especificación, línea 161).
-- [ ] CA-H045-4 (captura, la revisa el usuario): con un camino del plano ya puesto, el cursor cerca de su extremo (prolongar), de un nodo intermedio (unión a nodo), a mitad de tramo (T) y cruzándolo (X); y con Alt pulsado (sin anillo). Semilla anotada.
+- [ ] CA-H045-4 (captura, la revisa el usuario): con un camino del plano ya puesto, el cursor cerca de su extremo (prolongar), de un nodo intermedio (unión a nodo), a mitad de tramo (T) y enganchado a un punto cuyo tramo nuevo cruza otro camino (X); y con Alt pulsado (sin anillo). Semilla anotada. Decisión del usuario (2026-12-21): el aviso solo sale con el cursor enganchado; los cruces que crea el trazo sin enganche los muestra el fantasma (046).
 
 **Qué debe mirar el usuario en la captura**: que el anillo se ve sin tapar el camino, del tamaño en que de verdad engancha; que el icono y el texto dicen qué pasará antes de hacer clic; que con Alt el cursor deja de pegarse; y que se distingue sin color (forma del icono y texto).
 
