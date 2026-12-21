@@ -1,0 +1,41 @@
+# Historia 069: Un extremo que toca otro camino se une a él
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista (condicionada: antes de implementar, ampliar ADR-0016 D10 y la regla 11 de la herramienta; ver «Condición previa»)
+> **Capa**: Simulación (topología del plano)
+> **Tipo**: Lógica
+> **Estimación**: S-M
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-21
+
+## Contexto
+**Origen**: diagnóstico `production/informes/diagnosticos/diagnostico-escenarios-visuales-2026-12-21.md` (r515, con previa APROBADA). Un extremo de trazo solo se une a otro camino si cae en su eje al milímetro (`RoadPlanTopology.cs:196-203`, `:288-305`, `:371-384`). El redondeo de esquinas (039) saca del eje los clics intermedios, y el extremo queda a unos milímetros o centímetros del camino: nodo suelto y `overlap` en las dos piezas. Contradice la regla 1 de caminos («toca o cruza → nodo de unión»).
+**Decisión del usuario (2026-12-21)**: el umbral de unión es el de las superficies que se tocan (el mismo criterio que `Touch`: d ≤ (w₁+w₂)/2; con 1,5 m, hasta 1,5 m). Todo extremo que hoy daría `overlap` da una unión.
+**Qué hace**: un extremo de trazo cuya superficie toca el camino de otro trazo (del plano o de la red) se une a él con un nodo en el pie, sin `overlap` ni `node_spacing`.
+
+## Condición previa
+El umbral va más allá de la regla 11 de la herramienta (`herramientas/especificacion.md:231`, «dentro de la banda») y de ADR-0016 D10 (`adr-0016-geometria-compartida.md:147`). Antes de implementar, la principal amplía ambos en modo admin con `/propagate-design-change` («extremo dentro de la superficie de otro camino»). Sin eso, un clic a 1,4 m de un camino movería el extremo sin respaldo en un documento aprobado.
+
+## Criterios de aceptación
+- [ ] CA-H069-1 (red): red con A (0,0)→(20,0) m; plano con B (10; 0,5)→(10; 10). B empieza en `OnSection` de A en (10; 0) (o en su nodo si está a < 2 m), sin `overlap`. Hoy: `NewNode` y `overlap`.
+- [ ] CA-H069-2 (plano, caso mínimo): A y B como en CA-H069-1, ninguno en la red. Hoy: 2 × `overlap` (B a 500 mm del eje de A, 4·500² ≤ (1500+1500)² = 3000²). Esperado: una parada nueva compartida en el pie (10; 0) en los dos ejes, calculada igual desde los dos lados (orden canónico, como `SameFromEitherSide`), sin `overlap`.
+- [ ] CA-H069-3: caso de `complex_branch`: un trazo que cruza el eje del otro y termina a < 2 m más allá deja **una** unión (el extremo se funde con el cruce, como `IsTheEnd` con `OnSection`, `RoadPlanTopology.cs:179-182`), sin `node_spacing`.
+- [ ] CA-H069-4: a d > 1,5 m sigue siendo `NewNode` y, si no se toca, construible (frontera en los dos lados).
+- [ ] CA-H069-5 (captura): `end_on_node`, `complex_grid` (T) y `complex_branch` del arnés salen sin `overlap` ni `node_spacing` en esas uniones.
+- [ ] CA-H069-6: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
+
+## Archivos
+Producción (≤ 2, comprobado en el diagnóstico): `src/Simulation/Roads/RoadPlanTopology.cs` (`ResolveEnd` y la parada de la otra sección); opcional uno nuevo `src/Simulation/Roads/RoadPlanEndJoins.cs` si `SectionResolver` pasa de ~300 líneas. La franja del fantasma sigue el eje de la topología, así que no se toca la presentación. Reclamar también `RoadPlanTopology.cs` frente a 065a (que toca `RoadPlanPieces.cs` y `RoadPlanEvaluator.cs`): empezar tras integrar 065a.
+
+## Fuera de alcance
+Que las marcas del fantasma sigan el eje redondeado en vez de los clics crudos (afecta a todos los arcos; otra historia). Renombrar `end_on_node` y añadir un escenario que sí termine en un nodo (principal, `tests/visual/escenarios.jsonc`).
+
+## Dependencias
+- Depende de: ampliación de ADR-0016 D10 y regla 11 (condición previa); 065a integrada (mismo módulo).
+- La 043 (imán) debe citarla en CA-H043-6.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
