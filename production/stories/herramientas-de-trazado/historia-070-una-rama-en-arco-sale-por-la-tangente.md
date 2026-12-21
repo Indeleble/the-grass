@@ -71,6 +71,11 @@ Autorrevisión de la sesión r531 (2026-12-21), tras el filtro sin modelo (premi
 - Riesgo que mirar en la revisión independiente: el ajuste por tres vértices (el primero, el del medio y el último) de un arco que empieza a mitad de su trazo (un cruce), y los cortes que caen a menos de un milímetro de un vértice del eje (`VerticesBetweenCuts` compara longitudes del eje con la del eje de la rama, que se vuelve a muestrear).
 - Sugerencias pendientes: ninguna.
 
+**Arreglos de la previa r532** (2026-12-21, r531):
+- M1: test `LineCrossingAnArcBetweenItsVertices_GivesBranchesAlongTheWholeArc` (`a35ed6c7`, recta en x = 100,38 m que cruza el arco de 2 m sobre 10 m entre dos vértices). **Fallo inicial**: `Assert.Equal() Failure … Expected: Mm2 { X = 95000, Z = 100000 } Actual: Mm2 { X = 99311, Z = 98033 }` (y lo mismo hacia 105000: ramas de ~1,1 m). Arreglo `398cee2d`: con más de tres vértices, el arco se ajusta desde el vértice siguiente al nodo y el nodo se admite a `ArcSampling.ToleranceMm` (10 mm, ahora `internal`, leída de allí); la flecha devuelta sigue siendo la de nodo-medio-final. Archivos de producción: 5 de 5 (`ArcSampling.cs`, reclamado). **Verde**: `Roads|Geometry` 1582, 0 con error.
+- m1: comentario de la clase corregido (`10e4e79a`).
+- Batería rápida de la solución: Presentation 2039, Simulation 8930, 0 con error. SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d` (sin cambios).
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
