@@ -39,16 +39,28 @@ public sealed class PreviewWorker : IPreviewWorker, IDisposable
     // Technical value: the name the debugger and the profiler show.
     private const string ThreadName = "Preview worker";
 
+    // Technical value (story 063): how long closing the game waits for a job that does not look at its token. A cut or
+    // a validation checks it between pieces far more often than this; past it the thread is left, as a background one.
+    private static readonly TimeSpan DefaultJoinTimeout = TimeSpan.FromSeconds(2);
+
     private static readonly Lazy<PreviewWorker> SharedWorker = new(() => new PreviewWorker());
 
     private readonly Queue<Action> _jobs = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly CancellationToken _stopping;
     private readonly Thread _thread;
+    private readonly TimeSpan _joinTimeout;
     private bool _stopped;
 
     public PreviewWorker()
+        : this(DefaultJoinTimeout)
     {
+    }
+
+    /// <param name="joinTimeout">How long disposing waits for the thread; the tests make it short.</param>
+    public PreviewWorker(TimeSpan joinTimeout)
+    {
+        _joinTimeout = joinTimeout;
         _stopping = _stop.Token;
 
         // A background thread: a game that ends without closing its tools is not kept alive by it.
@@ -91,8 +103,12 @@ public sealed class PreviewWorker : IPreviewWorker, IDisposable
         }
 
         _stop.Cancel();
-        _thread.Join();
-        _stop.Dispose();
+
+        // A thread left behind may still be running a job linked to the stop, so its source is kept for it.
+        if (_thread.Join(_joinTimeout))
+        {
+            _stop.Dispose();
+        }
     }
 
     private void Run()
@@ -168,10 +184,22 @@ public sealed class PreviewLane<T>(IPreviewWorker worker)
         result = null;
         if (Interlocked.Exchange(ref _done, null) is not { } done)
         {
+            // A job that a stopped worker dropped from its queue never ends: nothing more will come (story 063).
+            if (worker.Stopping.IsCancellationRequested)
+            {
+                Cancel();
+            }
+
             return false;
         }
 
-        _running?.Dispose();
+        // The end of a request cancelled before it ended frees nothing: its source is gone and another may run.
+        if (_running is null || !ReferenceEquals(done.Source, _running))
+        {
+            return false;
+        }
+
+        _running.Dispose();
         _running = null;
         if (_waiting is { } next)
         {
@@ -183,19 +211,34 @@ public sealed class PreviewLane<T>(IPreviewWorker worker)
         return result is not null;
     }
 
-    /// <summary>Drops the request that waits and cancels the one that runs: nothing asked so far will be given.</summary>
+    /// <summary>
+    /// Drops the request that waits and cancels the one that runs, letting go of its token source (story 063): nothing
+    /// asked so far will be given. The lane can be asked again.
+    /// </summary>
     public void Cancel()
     {
         (_asked, _waiting) = (-1, null);
-        _running?.Cancel();
+        if (_running is { } running)
+        {
+            _running = null;
+            running.Cancel();
+            running.Dispose();
+        }
     }
 
+    // A stopped worker takes no job, so nothing is started: the lane is left free, not calculating for ever. The lane
+    // and whoever stops its worker are both on the view thread, so the worker cannot stop between the check and Post.
     private void Start(long version, Func<CancellationToken, T> job)
     {
+        if (worker.Stopping.IsCancellationRequested)
+        {
+            return;
+        }
+
         var running = CancellationTokenSource.CreateLinkedTokenSource(worker.Stopping);
         _running = running;
         var token = running.Token;
-        worker.Post(() => Volatile.Write(ref _done, new Done(version, Run(job, token))));
+        worker.Post(() => Volatile.Write(ref _done, new Done(version, Run(job, token), running)));
     }
 
     // In the worker: a failure must not end its thread, and the client gives its own failures a text before this.
@@ -213,7 +256,8 @@ public sealed class PreviewLane<T>(IPreviewWorker worker)
         }
     }
 
-    private sealed record Done(long Version, T? Result);
+    /// <param name="Source">The token source of the request, which tells its end from that of a cancelled one.</param>
+    private sealed record Done(long Version, T? Result, CancellationTokenSource Source);
 }
 
 /// <summary>

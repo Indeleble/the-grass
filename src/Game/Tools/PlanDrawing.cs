@@ -47,7 +47,7 @@ public partial class PlanDrawing : MeshInstance3D
     private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
     // Only the jobs of the lane use the cache, one after another.
     private readonly PlanMeshCache _pieceMeshes = new();
-    private readonly PreviewLane<PlanMesh> _meshes = new(PreviewWorker.Shared);
+    private PreviewLane<PlanMesh>? _meshes;
     private PlanPieceSet? _drawnPieces;
     private long _meshAsked;
     private string? _reportedFailure;
@@ -76,25 +76,27 @@ public partial class PlanDrawing : MeshInstance3D
 
     public override void _Process(double delta)
     {
-        if (_meshes.TryCollect(out var mesh))
+        if (_meshes is not null && _meshes.TryCollect(out var mesh))
         {
             DrawMesh(mesh);
         }
     }
 
-    // Closing the tool or the game: what is asked is dropped, and what runs is cancelled between its pieces; back in
-    // the tree, the pieces are asked for again.
+    // Closing the tool or the game: what is asked is dropped, what runs is cancelled between its pieces and its token
+    // source let go (story 063); back in the tree, the pieces are asked for again.
     public override void _ExitTree()
     {
-        _meshes.Cancel();
+        _meshes?.Cancel();
         _drawnPieces = null;
     }
 
     /// <param name="ground">The relief the plan rests on.</param>
     /// <param name="stepM">The longest edge of a triangle, so the plan follows the slope.</param>
     /// <param name="catalogue">Gives the text of each key of a mark.</param>
-    public void Attach(TerrainHeightSampler ground, float stepM, ITextCatalogue catalogue)
+    /// <param name="worker">Where the triangles are worked out: the one of the valley, which stops with the game.</param>
+    public void Attach(TerrainHeightSampler ground, float stepM, ITextCatalogue catalogue, IPreviewWorker worker)
     {
+        _meshes = new PreviewLane<PlanMesh>(worker);
         _catalogue = catalogue;
         _ground = ground;
         _maxEdgeMm = Math.Max(1, (int)Math.Round(stepM * MillimetresPerMetre));
@@ -130,7 +132,7 @@ public partial class PlanDrawing : MeshInstance3D
     {
         _drawnPieces = pieces;
         var (cache, maxEdgeMm) = (_pieceMeshes, _maxEdgeMm);
-        _meshes.Request(++_meshAsked, cancel => cache.OfCancellable(pieces, maxEdgeMm, cancel));
+        _meshes?.Request(++_meshAsked, cancel => cache.OfCancellable(pieces, maxEdgeMm, cancel));
     }
 
     private void DrawMesh(PlanMesh mesh)

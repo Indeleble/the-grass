@@ -19,6 +19,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Ground">The relief the plan is drawn on.</param>
 /// <param name="Marks">What the drawing shows of <paramref name="Plan"/>, with the rules of the roads its pieces are cut with.</param>
 /// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
+/// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley (story 063).</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -27,7 +28,8 @@ public sealed record RoadToolSetup(
     ToolPlan Plan,
     TerrainHeightSampler Ground,
     PlanMarkModel Marks,
-    float SampleStepM);
+    float SampleStepM,
+    IPreviewWorker Worker);
 
 /// <summary>
 /// The roads tool in the valley (story 018a-1): forwards the click and the Enter key to <see cref="RoadToolInput"/> and
@@ -61,7 +63,7 @@ public partial class RoadToolNode : Node3D
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _catalogue.LanguageChanged += () => _languageChanged = true;
         _marks = world.Marks;
-        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue);
+        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue, world.Worker);
         _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder);
     }
 
