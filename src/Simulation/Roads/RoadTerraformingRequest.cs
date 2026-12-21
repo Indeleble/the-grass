@@ -66,6 +66,9 @@ internal sealed class EarthworksAtNodes(IRoadEarthworksReader earthworks, Immuta
 // What each section of a plan asks of terraforming, the same for its price and for its orders.
 internal sealed partial class RoadPlanChecks
 {
+    // The cells whose surface the sections already priced; only an order of sections tells which comes first.
+    private readonly HashSet<CellIndex> _priced = [];
+
     public IEnumerable<PlannedPiece> PiecesOf(int section)
     {
         var topology = _topology[section];
@@ -96,15 +99,21 @@ internal sealed partial class RoadPlanChecks
         }
     }
 
-    /// <summary>The price of a section, or why terraforming cannot do one of its pieces.</summary>
+    /// <summary>The price of a section, or why terraforming cannot do one of its pieces. Asked in the order of
+    /// the sections: the surface of a cell an earlier piece prices is not priced again (TD-493).</summary>
     public (ReasonCode Rejection, Duration Work) WorkOf(int section, IWorldReaders world)
     {
         var work = default(Duration);
         var perM2 = _rules.SurfaceWorkPerM2[_plan.Sections[section].TypeId];
+        var cells = new HashSet<CellIndex>();
         foreach (var piece in PiecesOf(section).Where(piece => !piece.Surface.Strip.IsEmpty))
         {
             var (rejection, pieceWork) = RoadPlanSurface.WorkOf(
-                piece.Surface, piece.AreaMm2, perM2, new EarthworksAtNodes(world.Earthworks, ExistingNodesOf(piece)));
+                piece.Surface,
+                UnpricedAreaOf(piece, _plan.Sections[section].WidthMm, cells),
+                perM2,
+                new EarthworksAtNodes(world.Earthworks, ExistingNodesOf(piece)));
+            // A section with no price leaves its cells to the next one.
             if (rejection != ReasonCode.None)
             {
                 return (rejection, default);
@@ -113,7 +122,18 @@ internal sealed partial class RoadPlanChecks
             work += pieceWork;
         }
 
+        _priced.UnionWith(cells);
         return (ReasonCode.None, work);
+    }
+
+    // Its area less that of the cells under its width that the pieces before it noted as theirs.
+    private long UnpricedAreaOf(PlannedPiece piece, int widthMm, HashSet<CellIndex> cells)
+    {
+        const long CellAreaMm2 = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm;
+        var shared = RoadPlanSurface.CellsUnder(_shape, piece.Axis, widthMm)
+            .Count(cell => _priced.Contains(cell) || !cells.Add(cell));
+
+        return Math.Max(0, piece.AreaMm2 - (shared * CellAreaMm2));
     }
 
     // The nodes the plan adds have no order yet that could share them.
