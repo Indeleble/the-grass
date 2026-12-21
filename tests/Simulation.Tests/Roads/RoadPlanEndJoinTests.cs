@@ -165,6 +165,36 @@ public sealed class RoadPlanEndJoinTests
         AssertNoneOf(Evaluate(new RoadTestNetwork(), plan), RoadPlanReasons.Overlap, RoadPlanReasons.NodeSpacing);
     }
 
+    // previa r567 m4: the shared end of the other section is where that section puts it, not where it was drawn,
+    // when it joins the network: anchored by the magnet (a), exactly on its axis (b) or touching it (c). Whatever
+    // the order of the two sections.
+    [Theory]
+    [InlineData("magnet", false)]
+    [InlineData("magnet", true)]
+    [InlineData("on_axis", false)]
+    [InlineData("touching", false)]
+    [InlineData("touching", true)]
+    public void End_TouchingWithItsFootNearAnEndOfThePlanOnTheNetwork_SharesThatEnd(string how, bool isReversed)
+    {
+        var network = Network(Path);
+        var joined = how switch
+        {
+            "magnet" => new StrokePoint(Foot, new Anchor(AnchorKind.Segment, SectionOf(network).Value)),
+            "on_axis" => new StrokePoint(Foot),
+            _ => new StrokePoint(new(110_000, 100_500)),
+        };
+        var other = new RoadPlanSection(new Stroke([joined, new StrokePoint(new(110_000, 120_000))], [new Primitive(0)]), Path);
+        var joining = Straight(new(120_000, 110_000), new(110_500, 101_800));
+        var plan = isReversed ? Plan(joining, other) : Plan(other, joining);
+        var (otherAt, joiningAt) = isReversed ? (1, 0) : (0, 1);
+
+        var topology = Resolve(network, plan);
+
+        var shared = new RoadStop(RoadStopKind.OnSection, Foot, SectionOf(network).Value, 0, false);
+        Assert.Equal((shared, shared), (topology[otherAt].Stops[0], topology[joiningAt].Stops[^1]));
+        AssertNoneOf(Evaluate(network, plan), RoadPlanReasons.Overlap, RoadPlanReasons.NodeSpacing);
+    }
+
     // Decision 2: an end touching a road of the network and, closer, a section of the plan joins the network.
     [Fact]
     public void End_TouchingTheNetworkAndThePlan_JoinsTheNetwork()
