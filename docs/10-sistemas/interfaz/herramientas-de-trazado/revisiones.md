@@ -479,3 +479,4 @@ Sesión admin «admin-curvas», aprobación explícita del usuario (2026-12-21: 
 - **Requisitos visuales (C2):** esquina interior recta de un único ángulo en un quiebro redondeado; el eje sigue siendo el arco. Pregunta 19 abierta.
 - **pruebas.md:** filas nuevas en CU-05 y CU-11; CU-21 nuevo. I6 e I10 sin cambio.
 - **Fuera de esta carpeta:** ADR-0016, nota del 2026-12-21. `logistica/caminos`, regla 1, queda para después (pregunta 3 del informe de impacto).
+- **2026-12-21, segundo cambio admin (aprobación explícita del usuario):** «Unión de extremos» con el pie a menos de `separacion_nodos_min_m` de un nodo del camino tocado: el extremo se une a ese nodo en vez de `separacion_nodos` (CU-21, fila 4), para que no haya salto entre un extremo sobre el eje y otro a 1 mm; «Quiebro enganchado» también con un clic sobre un punto de otro trazo del plano; nota de ADR-0016 aclarada («el extremo se une a ese nodo»).

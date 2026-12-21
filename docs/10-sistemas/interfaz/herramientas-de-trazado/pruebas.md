@@ -375,7 +375,7 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 | CU-21 | Unión de extremos [Cambio admin 2026-12-21] | Camino existente de 2 m de ancho (guardado); trazo nuevo de 1 m que llega a 90° con el imán suspendido y termina con su extremo a 1,49 m del eje | Se une: nodo de 3 ramas en el pie del extremo sobre el eje (`4·d² ≤ (w₁+w₂)²`; regla 11, unión de extremos) |
 | | | El mismo, con el extremo a 1,50 m exactos | Se une (la igualdad cuenta como unión) |
 | | | El mismo, con el extremo a 1,51 m | No se une: el extremo queda libre, sin solape (las superficies no se tocan) |
-| | | Extremo que toca, pero cuyo pie queda a 1 m de un nodo existente | No construible: `separacion_nodos` (manda la regla del nodo) |
+| | | Extremo que toca, pero cuyo pie queda a 1 m de un nodo existente | Se une a ese nodo (ajustado), igual que un extremo exactamente sobre el eje o con el imán; sin salto entre 0 y 1 mm del eje |
 | | | Extremo que toca llegando a 10° del eje (ángulo rasante) | No construible: `union_angulo` (< `union_angulo_min_grados`); no se une ni cuenta como solape |
 | | | Tramo paralelo a 1,4 m del eje cuyo extremo no toca el camino | Sigue la regla del solape (`solape`), como CU-06 |
 
