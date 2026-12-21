@@ -22,7 +22,7 @@
 - [x] CA-H063-1 (Grep de `PreviewWorker.Shared` sobre `src/Game`: sin resultados; `ValleyView.cs:128` crea, `:157` lo da al ejecutor, `:179-182` a `PlanMarkModel` y a `RoadToolSetup.Worker`, `:106-107` cierra y desecha): `ValleyView` crea un `PreviewWorker`, se lo da a `RoadPlanController` (con `game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(worker) }` en `ValleyView.cs:148`, sin archivo más), a `PlanMarkModel` y, a través de `RoadToolNode`, a `PlanDrawing`, y lo desecha en `_ExitTree` (`ValleyView.cs:97-101`). `PreviewWorker.Shared` deja de usarse en `src/Game`.
   - Se comprueba en la revisión, con un Grep de `PreviewWorker.Shared` sobre `src/Game` que no da nada (hoy da `PlanDrawing.cs:50`).
   - No lleva test xUnit, porque es presentación con Godot.
-  - `[PREGUNTA: aplicada la recomendada: Shared se queda para los constructores por defecto de Presentation que usan los tests y SimCli]`
+  - `[PREGUNTA: aplicada la recomendada: Shared se queda para los constructores por defecto de Presentation, que solo usan los tests (SimCli no usa ni `ThreadPreviewExecutor`, ni `PlanMarkModel`, ni `RoadToolWorld`; corregido tras la previa r558, m2)]`
 - [x] CA-H063-2 (`Dispose_Returns_WhenAJobIgnoresItsToken`): `PreviewWorker.Dispose` espera al hilo con un tiempo máximo (hoy `_thread.Join()` no lo tiene, `ThreadPreviewExecutor.cs:94`).
   - Test: un trabajo que espera un `ManualResetEventSlim` que nadie señala y no mira el token. `Dispose` vuelve antes de 1 s y el hilo queda abandonado, pero es de fondo.
   - El tiempo máximo es un valor técnico (constante con comentario) que el test puede bajar.
@@ -81,16 +81,21 @@ Cancelar la validación de la vista previa (los evaluadores no reciben token).
 - Cada `Done` lleva la fuente de su petición: el final de una petición cerrada no libera la nueva (`ReferenceEquals` en `TryCollect`).
 - `Start` no publica nada en un trabajador parado, y `TryCollect` sin resultado sobre un trabajador parado cierra la lane (el trabajo que `Dispose` sacó de la cola nunca acaba). `Post` sigue lanzando sobre un trabajador desechado (test de la 062); la lane y quien para el trabajador están en el hilo de la vista, así que no hay carrera entre la comprobación y `Post`.
 - Test CA-3 (a): la petición 1 espera su token en vez de un evento que se suelta tras `Dispose`, porque con el `Join` sin límite de hoy el test se colgaría en lugar de fallar por su aserción. Al llegar la petición 2 el token de la 1 se cancela; el test cubre las dos órdenes posibles (resultado antes o después de `Dispose`).
-- `PreviewWorker.Shared` se queda para los constructores por defecto de Presentation (tests y SimCli), como decía la `[PREGUNTA]` de CA-1.
+- `PreviewWorker.Shared` se queda para los constructores por defecto de Presentation, que solo usan los tests (de forma implícita: `ThreadPreviewExecutor()`, `PlanMarkModel(worker = null)` y `RoadToolWorld.NewExecutor`), como decía la `[PREGUNTA]` de CA-1. SimCli no los usa (`git grep` sobre `tools/`: ninguna referencia).
 
 ## Revisión de código
 **Autorrevisión (r556, 2026-12-21)**, tras el filtro sin modelo (premisas sin hallazgos, batería rápida en verde). Falta la revisión independiente previa a la integración (`previa-r556-063.md`).
 - Arquitectura: la lógica del dueño y del apagado está en `src/Presentation` con test; `src/Game` solo crea, reparte y desecha. Sin Godot en Presentation.
 - Archivos de producción: 5 de 5 (`ThreadPreviewExecutor.cs`, `PlanMarkModel.cs`, `ValleyView.cs`, `RoadToolNode.cs`, `PlanDrawing.cs`). `RoadPlanController.cs` no cambia.
 - Orden de `_ExitTree`: da igual que `PlanDrawing` cierre su lane antes o después de que `ValleyView` deseche el trabajador; `Cancel` sobre una fuente enlazada a otra ya desechada no lanza.
-- Límite conocido (menor, sin arreglo): si `ValleyView` saliera del árbol y volviera sin liberarse, el trabajador ya estaría parado y el plano no se dibujaría. Hoy no pasa: el valle sale del árbol solo al liberarse, igual que `_uploader`, que también se desecha en `_ExitTree`.
+- Límite conocido (menor, sin arreglo): si `ValleyView` saliera del árbol y volviera sin liberarse, el trabajador ya estaría parado: el plano no se dibujaría y, además, la vista previa fallaría, porque `ThreadPreviewExecutor.Start` no tiene la guarda de la lane y `PreviewQuery` → `PreviewWorker.Post` lanzaría `ObjectDisposedException` en `_Process`. Hoy no pasa: el valle sale del árbol solo al liberarse, igual que `_uploader`, que también se desecha en `_ExitTree`.
 - Fuera de alcance, como dice la ficha: la validación de la vista previa no mira el token, así que una validación de más de 2 s al cerrar deja su hilo abandonado (de fondo, no retiene el proceso).
 - Sin defectos abiertos.
+
+**Revisión independiente previa (r558, 2026-12-21)**: `previa-r556-063.md`, CON DEFECTOS, 2 menores, arreglados en la rama:
+- m1: `PlanMarkModel.Close()` reinicia `_cutAsked`, así que la versión cuyo corte se cerró se vuelve a pedir si el modelo se lee otra vez (como promete su resumen, «closing the tool or the game»). Test `AfterClosing_TheCutOfTheSameVersion_IsAskedAgain`: fallo inicial `Assert.True() Failure Expected: True Actual: False` (`IsCutting`, `PlanMarkModelWorkerTests.cs:99`) en `ce6c070d`; arreglo en `93558767`; `Tools` 334 correctas.
+- m2: corregidas las dos frases (SimCli no usa `Shared`; el límite de la reentrada incluye la `ObjectDisposedException` de `Post`). Comprobado con Grep.
+- Fuera de la rama (lo apunta la principal): `Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` y `PlanMarkModel(worker = null)`; propuesta de historia S que haga obligatorio el trabajador.
 
 ## Dependencias
 - Depende de: 062 integrada.
