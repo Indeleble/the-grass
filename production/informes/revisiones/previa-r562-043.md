@@ -50,8 +50,24 @@ Revisor: r563-previa-043 (solo lectura, Opus). Diff `main...sesion/r562-043`, 5 
    - No hace falta una historia nueva. **Para la principal:** añadir a la 069 un caso oblicuo (el tramo de la ficha, (1000,1000)→(31000,8000)) con el pie de `ClosestPointOnAxis`.
 2. **Un punto sin ancla sobre un punto de otro trazo del plano, con quiebro, no parte el redondeo.** No es un hueco de CA-5b: la regla «Quiebro enganchado» dice «nodo (o tramo) **existente**», y lo propio del plano no tiene `Anchor`. Es una **decisión del usuario**: ampliar la regla a los nodos del propio plano. Queda como `[PREGUNTA]` para la principal.
 
-## Veredicto
-Los dos hallazgos son menores y se arreglan en la rama: m1 con test antes; m2 es solo un test.
+## Repaso tras los arreglos (`e6ff72f7..02309efa`)
+Solo lo cambiado. Sin compilar: me fío del Verde final de la ficha (`a4c7a796`).
+- **TDD:** `e6ff72f7` solo trae tests y va antes que `a4c7a796`, que solo cambia el código. Los tres tests nuevos fallan por aserción: `Expected: None Actual: Section`, y dos `Expected: 3 Actual: 2`. Los de frontera y contraste pasan desde el principio, como debe ser.
+- **m1, cerrado.** `IsTheTee` (`RoadMagnet.cs:174-178`) descarta solo el pie del **mismo** tramo de la parada en T, con `long` al cuadrado y `<`. A 2,00 m exactos vuelve a enganchar. Es entero y determinista.
+  - Los demás tramos siguen siendo candidatos. Los nodos del tramo también, porque salen del bucle de nodos y no pasan por `IsTheTee`.
+  - Una parada en T está siempre a 2 m o más de los nodos de su tramo: si estuviera más cerca, el clic habría dado `Node`.
+  - Tests: 0,5 m da `None` (`TeeTheStrokeInProgressEndsOn_IsNoCandidate`); 2,000 m da `Section` (22; 10) (`SameSectionBeyondTheSpacingFromTheTee_EngagesAgain`).
+- **m2, cerrado.** La spec (`herramientas-de-trazado/especificacion.md:247`) dice «más de `metros_por_pixel_max_trazado`». El código usa `>` (`RoadMagnet.cs:111`), que es la frontera correcta. Se prueban los dos lados: 1,000 m/px engancha al nodo sin «acércate para unir»; 1,001 m/px lo pide. 1,0 es exacto en `double`.
+- **CA-H043-5c, razonable.** `StrokesThroughEachPoint` cuenta cada punto una vez por trazo (`Distinct`), y solo entre los trazos con camino (2 puntos o más). El `Dictionary<Mm2, int>` solo se consulta, nunca se itera. Es O(puntos), no cuadrático. Al probar dónde puede cortar:
+  - **Un mismo trazo** que repite un punto no se parte (`KinkOnlyOnItsOwnStroke_IsStillRounded`). **Extremos y anillos:** el índice 0 no se examina y el último ya cortaba. Un anillo no se cuenta a sí mismo.
+  - **Un trazo con arcos** no se parte, pero sus puntos sí cuentan para los demás. Los lados del trazo recto acaban en el vértice del trazo con arcos, y la unión se hace igual: `PlanCrossings` (`RoadPlanTopology.cs:288-305`) acepta el contacto (`Crossing` admite orientación 0) y pone en ese punto un `NewNode` interior del trazo con arcos.
+  - **Partir sin quiebro** solo añade la unión, que es justo lo que se busca. **Tipos mezclados:** no se dan, porque el ensamblador lleva un solo `typeId` por plano (no hay riesgo de unir una pasarela con un camino).
+  - **Deshacer** no cambia: el ensamblador es una función pura de los trazos. **La confirmación, el coste y la huella** se cuentan por sección, como en CA-5b: el resultado son dos secciones unidas en un nodo.
+  - Observación, no hallazgo: `KinkOnAPointOfAnotherStroke_AllThreeJoinThere` usa un extremo del otro trazo. Que el otro trazo también se parta por un punto intermedio queda cubierto por la propia simetría del código, pero no tiene un test propio.
+- **Para la principal:** CA-5c va más allá de la redacción aprobada de la regla 11, «Quiebro enganchado», que solo habla de un nodo o tramo **existente**. Hay que ampliarla en modo admin a «o un punto de otro trazo del plano», por decisión del usuario del 2026-12-21. La ficha lo anota en su nota.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Veredicto
+m1 y m2 están arreglados en la rama, con su test antes. CA-H043-5c es correcto y no rompe nada de lo repasado.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
