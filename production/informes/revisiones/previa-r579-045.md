@@ -31,7 +31,13 @@
 - CA-H045-4 (captura): sigue `Implementada`; los pasos de la ficha bastan para tomarla. Que la mire con el relieve: el anillo no tiene `NoDepthTest` y, con 48 lados y hasta 5 m de radio, en pendiente puede hundirse entre vértices.
 
 ## Repaso tras los arreglos
-Solo lo cambiado para m2, m3 y m4: test antes, commits aparte.
+Solo `36d54e4e..a3854f59` (5 commits) y el `test` previo `36d54e4e`, revisados el 2026-12-21. TDD: `test` (36d54e4e, con firma que compila y fallo por aserción de los 4 casos) antes de cada `fix`.
+- **m2 CERRADO** (`56531135`): `MagnetCameraPose` lleva `ViewHeightPx` y `FieldOfViewDeg` y vuelve a la igualdad de registro (se quita el `Equals` de andamio); `RoadToolNode.cs:137` pasa `GetVisibleRect().Size.Y` y `Camera3D.Fov` (structs, sin reservas). Test `Frame_ViewHeightOrFieldOfViewChanged_AsksAgain` cubre los dos campos por separado.
+- **m3 CERRADO** (`6118cb63`): `RoadMagnetCursor.cs:187` guarda la tecla mantenida con `Modifiers = None`, así que la resolución `Hold` casa con Ctrl, Mayús y AltGr (Alt derecha + Ctrl); la alternancia con I sigue resolviendo la pulsación original con sus modificadores exactos (Ctrl+I no alterna). Soltar borra por tecla física: sin cambios.
+- **`bc4bc402` (test aparte) no debilita la prueba**: solo añade a la asignación del doble la fila `AltRight` (Hold) que ya tiene `controls.jsonc` (la vigila `RoadMagnetControlsDataTests` contra el dato real). Sin ella, el caso `AltRight` no probaría nada del arreglo; con ella, entre `bc4bc402` y `6118cb63` sigue fallando por los modificadores, que es lo que se arregla. Observación: el fallo inicial de `AltRight` en `36d54e4e` se debía también a la falta de asignación; la lógica de la cadena es correcta y no hace falta repetirlo.
+- **m4 CERRADO** (`2dba6a57`, `a3854f59`): `controls.jsonc:28` y la ficha citan la regla 15.
+- **Lentas sin repetir: basta.** El único cambio en `data/` es un comentario de JSONC, que el lector descarta: el contenido cargado es idéntico. Las lentas de `Content`, `Session` y `SimCli` ya pasaron con este mismo dato, y el punto del día 1 (`b8dd4e089ab7259d`) sigue igual tras el cambio.
+- La ficha anota el fallo inicial, el verde final rápido (Presentation 2186, Simulation 9015, 0 con error) y el build de Game sin advertencias. No lo repito aquí (solo lectura).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
