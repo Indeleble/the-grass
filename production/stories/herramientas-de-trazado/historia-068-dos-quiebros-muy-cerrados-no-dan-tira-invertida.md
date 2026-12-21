@@ -1,0 +1,33 @@
+# Historia 068: Dos quiebros muy cerrados en un tramo corto no dan una tira invertida
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista (comprobar el caso mínimo primero; ver «Premisa a verificar»)
+> **Capa**: Simulación (piezas del plano)
+> **Tipo**: Lógica
+> **Estimación**: S-M
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-21
+
+## Contexto
+**Origen**: la sesión r505 (arreglo de la previa de 066/067), al exigir contornos simples en los generadores de la 038 y la 039, encontró un defecto **anterior a las historias 066 y 067**: dos quiebros muy cerrados en un tramo corto dan una tira invertida («Strip …904/1 is not anticlockwise») y quiebros solapados, también en trazos sin cruce propio: 14 de 277 y 7 de 279 trazos de los generadores. Caso mínimo (mm): `(100000,100000)→(120000,100000)→(106000,110000)→(126000,110000)`.
+**Qué hace**: el redondeo de dos quiebros consecutivos muy cerrados en un tramo corto no produce una tira invertida ni quiebros que se pisan: o se reparte el tramo disponible entre los dos redondeos, o el plano se declara inconstruible con su motivo, según lo que diga la especificación (`interfaz/herramientas-de-trazado`, regla del tramo mínimo y del redondeo).
+**Premisa a verificar (lección de la 060)**: antes de escribir nada, un test con el caso mínimo debe reproducir el fallo en `main`. Si ya no falla, la ficha se descarta con el motivo escrito.
+
+## Criterios de aceptación
+- [ ] CA-H068-1: el caso mínimo da piezas con contorno antihorario y sin quiebros solapados, o un motivo de inconstruible; nunca una tira invertida (test sin Godot; fallo inicial: «Strip … is not anticlockwise»).
+- [ ] CA-H068-2: los generadores de la 038 y la 039 exigen contornos simples a todos los trazos (se elimina la excepción que hoy los deja pasar) y pasan.
+- [ ] CA-H068-3: los planos construibles de los tests de 038/039/040/057/066/067 no cambian; hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
+
+## Archivos
+Producción (a recontar contra `main`, ≤ 5): lo más probable `src/Simulation/Roads/RoadPlanPieces.cs` (o la geometría del quiebro donde se calcula el redondeo, `src/Simulation/Roads/`). Si la regla correcta cambia lo que dice la especificación aprobada, se para y se consulta.
+
+## Fuera de alcance
+El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).
+
+## Dependencias
+- Depende de: 066 y 067 integradas (los generadores).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
