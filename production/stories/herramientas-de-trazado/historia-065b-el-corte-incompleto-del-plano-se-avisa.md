@@ -52,7 +52,7 @@ Con error ...PlanMeshFailureTests.ARingThatIsNotSimple_GivesAFailure
    Assert.NotNull() Failure: Value is null
 Pruebas totales: 4  (ASimpleRing_GivesAllItsTriangles_AndNoFailure pasa: es la de no regresión)
 ```
-Corrección del test (commit aparte, antes de la implementación): el primer ocho (lóbulo horario de 2 vértices) no atasca `EarCutter`, que mira convexidad y vértices dentro, no cruces: lo terminaba con 4 triángulos solapados y la implementación lo daba por completo. Se cambia por un ocho con el lóbulo horario de 4 vértices, que deja 4 esquinas horarias sin oreja. Repetido contra el código anterior (implementación apartada): los mismos 3 fallos `Assert.NotNull() Failure: Value is null` (líneas 29, 43 y 49) y 1 correcta.
+Corrección del test (commit aparte, antes de la implementación): el primer ocho (lóbulo horario de 2 vértices) llegaba a `_left == 3`, que la implementación daba por completo; pero sus 3 últimas esquinas giran en sentido horario y ese triángulo se descartaba: salían 3 triángulos de 4, sin aviso (era el defecto M1 de la previa r524, no un corte entero con solapes). Se cambió por un ocho con el lóbulo horario de 4 vértices, que deja 4 esquinas horarias sin oreja (`_left = 4`). Repetido contra el código anterior (implementación apartada): los mismos 3 fallos `Assert.NotNull() Failure: Value is null` (líneas 29, 43 y 49) y 1 correcta.
 
 **Verde final** (commit `6d1995db`):
 - `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMeshFailureTests|…PlanPieceMesh|…PlanMeshCache|…PlanTriangulation|…PlanMarkModel" -m:1`: 80 correctas, 0 con error.
@@ -60,11 +60,23 @@ Corrección del test (commit aparte, antes de la implementación): el primer och
 - SimCli Release `--seed 1 --days 1`: `hash day=1 time=12:00 total=b8dd4e089ab7259d` (sin cambios).
 - `tools/comprobar-premisas.ps1`: sin hallazgos. `tools/comprobar-deuda.ps1` (archivos al empezar y `-Rama` al final): sin deuda abierta.
 
+**Arreglo M1 de la previa r524** (`22d31400` test, `70fc499f` fix):
+- Fallo inicial: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMeshFailureTests" -m:1`
+```
+Con error ...ARingThatIsNotSimple_EndingOnAClockwiseTriangle_GivesAFailure(name: "ShortEight")
+   Assert.NotNull() Failure: Value is null
+Con error ...ARingThatIsNotSimple_EndingOnAClockwiseTriangle_GivesAFailure(name: "BowTie")
+   Assert.NotNull() Failure: Value is null
+Con error: 2, Superado: 9, Total: 11
+```
+- No regresión: `ASimpleRing_GivesNoFailure` con L, peine, flecha cóncava, cuadrado con vértices alineados en los lados y triángulo: pasa antes y después.
+- Verde final (`70fc499f`): filtro `PlanMesh|PlanPiece|EarCut|PlanDrawing`, 36 correctas; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2039 y Simulation 8917 correctas, 0 con error; SimCli Release `--seed 1 --days 1`: `12:00 total=b8dd4e089ab7259d` (sin cambios).
+
 **Decisiones propias**:
-- `PlanEars` (`PlanPieceMesh.cs`, `internal readonly record struct`): las orejas de un anillo y si el corte llegó al final (`_left <= 3`). La caché guarda `PlanEars`, así que un anillo incompleto sigue diciendo su fallo cuando sus orejas salen de la caché (test `…_AlsoFromTheCache`).
+- `PlanEars` (`PlanPieceMesh.cs`, `internal readonly record struct`): las orejas de un anillo y si el corte llegó al final (`_left < 3`, o `_left == 3` con el último triángulo no girado). La caché guarda `PlanEars`, así que un anillo incompleto sigue diciendo su fallo cuando sus orejas salen de la caché (test `…_AlsoFromTheCache`).
 - `Failure` lo rellena `PlanMeshBuilder` (lo comparten `PlanPieceMesh.Of` y `PlanMeshCache.OfCancellable`), con el texto del primer anillo que falla: «a piece of N vertices is not a simple polygon and was only partly cut into triangles». `PlanMesh.Failure` es un parámetro opcional al final del registro (nulo por defecto).
-- El último triángulo plano o girado con `_left == 3` (que ya no se dibujaba) no cuenta como fallo: el criterio lo define por `_left > 3`.
-- El ocho del test: el lóbulo horario necesita 4 vértices; con menos, `EarCutter` lo termina con triángulos solapados, porque mira convexidad y vértices dentro y no los cruces (ver la corrección del test arriba). Un anillo no simple que se corta entero con solapes sigue sin avisarse: queda fuera de este criterio.
+- El último triángulo con `_left == 3`: plano (vértices alineados) no cuenta como fallo; girado (`Cross < 0`) sí, porque faltan triángulos (CA-H065b-1: «menos de `n − 2`»). Un polígono simple nunca acaba en un triángulo girado. (Corregido tras la previa r524, M1: antes se daba por completo todo `_left <= 3`.)
+- Los anillos no simples de los tests: el ocho de lóbulo horario de 4 vértices (se atasca con `_left = 4`), y la pajarita de 4 vértices y el ocho corto (acaban en un triángulo girado). Un anillo no simple que se corta entero con `n − 2` triángulos solapados sigue sin avisarse: cumple la letra del criterio (no faltan triángulos) y queda fuera de él.
 
 ## Revisión de código
 Autorrevisión r523 (filtro sin modelo antes: premisas y batería rápida en verde). Falta la revisión independiente previa a la integración.
