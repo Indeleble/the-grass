@@ -48,7 +48,14 @@ public sealed class PreviewWorker : IPreviewWorker, IDisposable
     private bool _stopped;
 
     public PreviewWorker()
+        : this(TimeSpan.Zero)
     {
+    }
+
+    /// <param name="joinTimeout">How long disposing waits for the thread.</param>
+    public PreviewWorker(TimeSpan joinTimeout)
+    {
+        _ = joinTimeout;
         _stopping = _stop.Token;
 
         // A background thread: a game that ends without closing its tools is not kept alive by it.

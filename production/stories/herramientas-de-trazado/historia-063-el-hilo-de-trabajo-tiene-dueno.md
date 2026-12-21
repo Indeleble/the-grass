@@ -1,7 +1,8 @@
 # Historia 063: El hilo de trabajo del plano tiene dueño y se apaga con la partida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (062 integrada el 2026-12-20; criterios revisados por r507)
+> **Estado**: En curso
+> **Rama**: sesion/r556-063
 > **Capa**: Presentación / Game
 > **Tipo**: Lógica + UI
 > **Estimación**: S
@@ -52,6 +53,18 @@ Cancelar la validación de la vista previa (los evaluadores no reciben token).
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación en CA-H063-2 a 4, con **Fallo inicial** (la aserción que falla) y **Verde final**. CA-H063-5 se anota como no regresión (verde desde el principio). CA-H063-1 se comprueba con el Grep de la revisión. El recuento de hilos en el juego queda pendiente del usuario.
+
+**Premisa (r556, 2026-12-21)**: el defecto se da hoy. El único trabajador del juego es el estático `PreviewWorker.Shared` (`ThreadPreviewExecutor.cs:42,60`), que usan `PlanDrawing.cs:50`, `PlanMarkModel.cs:83` (sin trabajador desde `ValleyView.cs:170`) y `ThreadPreviewExecutor.cs:235` (por `RoadPlanController.cs:20`); nadie lo desecha, así que el hilo sigue vivo tras cerrar la partida hasta que muere el proceso, y `Dispose` espera sin límite (`ThreadPreviewExecutor.cs:94`).
+
+**Fallo inicial** (firmas sin comportamiento: `PreviewWorker(TimeSpan)` que no usa el tiempo y `PlanMarkModel.Close()` vacío):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PreviewWorkerOwnershipTests|FullyQualifiedName~Closing_TheModel" -m:1` → 8 tests, 6 con error, 2 correctos:
+- `Dispose_Returns_WhenAJobIgnoresItsToken` (CA-2): `Dispose did not return` (`Assert.True` del `Join` de 1 s).
+- `TheRequestThatWaited_IsNotStarted_OnAStoppedWorker` (CA-3 a): `Assert.Null() Failure … System.ObjectDisposedException` desde `TryCollect`.
+- `ARequest_OnAStoppedWorker_DoesNotThrow_AndIsNotCalculating` (CA-3 b): `Assert.Null() Failure … System.ObjectDisposedException` desde `Request`.
+- `AJobDroppedByDispose_DoesNotLeaveItsLaneCalculating` (CA-3): `Assert.False() Failure Expected: False Actual: True` (`IsCalculating`).
+- `Cancelling_DisposesTheSourceOfTheRunningRequest` (CA-4): `Assert.Throws() Failure: No exception was thrown` (`token.WaitHandle`).
+- `Closing_TheModel_DropsTheCutItAskedFor` (CA-4): `Assert.False() Failure Expected: False Actual: True` (`IsCutting`).
+- Correctos desde el principio: `TenWorkersCreatedAndDisposed_LeaveNoThreadAlive` (CA-5, no regresión) y `AfterCancelling_TheLaneIsAskedAgain_AndOnlyTheNewResultIsGiven` (guarda de que el resultado de una petición cerrada no libera la nueva).
 
 ## Dependencias
 - Depende de: 062 integrada.
