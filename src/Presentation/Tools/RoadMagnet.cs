@@ -145,7 +145,8 @@ public sealed class RoadMagnet
     {
         var sections = network.SectionsNear(
             new(ground.X - _reachMm, ground.Z - _reachMm), new(ground.X + _reachMm, ground.Z + _reachMm));
-        var lastNode = LastNodeOfTheStroke();
+        var last = LastStopOfTheStroke();
+        var lastNode = last is { Anchor.Kind: AnchorKind.Node } ? last.Value.Anchor.EntityId : (long?)null;
         var nodes = new SortedSet<long>(sections.SelectMany(id => new[] { network.Section(id).Start, network.Section(id).End }));
         foreach (var node in nodes.Where(id => id != lastNode).Select(network.Node))
         {
@@ -155,6 +156,7 @@ public sealed class RoadMagnet
         foreach (var id in sections)
         {
             if (AxisQueries.ClosestPointOnAxis(ground, [new AxisCandidate(id, network.Axis(id))], _reachMm) is { } foot
+                && !IsTheTee(last, id, foot.Position)
                 && OnSectionOrNode(network, network.Section(id), foot.Position, lastNode) is { } sticks)
             {
                 yield return new(foot.Position, null, sticks);
@@ -162,11 +164,18 @@ public sealed class RoadMagnet
         }
     }
 
-    // The node of the network the stroke in progress ends on is its last node: no candidate either (rule 11).
-    private long? LastNodeOfTheStroke() =>
-        _plan.CurrentPlanStroke is { } current && current.Anchors[^1] is { Kind: AnchorKind.Node } anchor
-            ? anchor.EntityId
+    // The node or the junction in T of the network the stroke in progress ends on is its last node: no candidate
+    // either (rule 11).
+    private (Anchor Anchor, Mm2 Point)? LastStopOfTheStroke() =>
+        _plan.CurrentPlanStroke is { } current && current.Anchors[^1].Kind != AnchorKind.None
+            ? (current.Anchors[^1], current.Points[^1])
             : null;
+
+    // A foot on the section of that junction in T closer than the spacing to it is that same point (r563 m1).
+    private bool IsTheTee((Anchor Anchor, Mm2 Point)? last, long section, Mm2 foot) =>
+        last is { Anchor: { Kind: AnchorKind.Segment } anchor, Point: var tee }
+        && anchor.EntityId == section
+        && SquaredDistance(foot, tee) < _spacingSquared;
 
     // A foot on a section closer than the spacing to one of its nodes is that node, as the evaluator joins it.
     private Candidate? OnSectionOrNode(PublishedRoadNetwork network, PublishedRoadSection section, Mm2 foot, long? lastNode)

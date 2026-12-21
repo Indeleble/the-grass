@@ -40,8 +40,10 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
     {
         ArgumentNullException.ThrowIfNull(strokes);
-        var drawn = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection)
-            .SelectMany(stroke => stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke))
+        var withRoad = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection).ToList();
+        var strokesThrough = StrokesThroughEachPoint(withRoad);
+        var drawn = withRoad
+            .SelectMany(stroke => stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke, strokesThrough))
             .ToList();
 
         return new(
@@ -63,16 +65,31 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             [.. stroke.Spans.Select(span => span.IsAdjusted)]);
     }
 
-    // A middle point engaged to a node or a section is where the road meets it: the rounding would take the road off
-    // it, so each side is rounded apart (rule 11, "Quiebro enganchado"). Each side is a section of its own, because
-    // a corner inside one section is a kink the evaluator rejects with the minimum radius, and because it resolves
-    // the anchors of the ends of a section only.
-    private IEnumerable<AssembledStroke> RoundedSides(PlanStroke stroke)
+    // How many strokes of the plan have a point at each position: only looked up, never iterated.
+    private static Dictionary<Mm2, int> StrokesThroughEachPoint(List<PlanStroke> strokes)
+    {
+        var through = new Dictionary<Mm2, int>();
+        foreach (var point in strokes.SelectMany(stroke => stroke.Points.Distinct()))
+        {
+            through[point] = through.GetValueOrDefault(point) + 1;
+        }
+
+        return through;
+    }
+
+    // A middle point engaged to a node or a section, or on a point of another stroke of the plan (CA-H043-5c), is
+    // where the road meets it: the rounding would take the road off it, so each side is rounded apart (rule 11,
+    // "Quiebro enganchado"). Each side is a section of its own, because a corner inside one section is a kink the
+    // evaluator rejects with the minimum radius, and because it resolves the anchors and joins the plan at the ends
+    // of a section only.
+    private IEnumerable<AssembledStroke> RoundedSides(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough)
     {
         var from = 0;
         for (var i = 1; i < stroke.Points.Count; i++)
         {
-            if (i == stroke.Points.Count - 1 || stroke.Anchors[i].Kind != AnchorKind.None)
+            if (i == stroke.Points.Count - 1
+                || stroke.Anchors[i].Kind != AnchorKind.None
+                || strokesThrough[stroke.Points[i]] > 1)
             {
                 if (Rounded(stroke, from, i) is { } side)
                 {
