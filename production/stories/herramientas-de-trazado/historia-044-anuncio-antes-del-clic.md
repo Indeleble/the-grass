@@ -26,6 +26,7 @@ Producción: 3, recontados contra `0955466f` al empezar (los mismos). Test: `tes
 - src/Presentation/Tools/MagnetAnnouncement.cs (nuevo)
 - data/locale/en/tools.po
 - data/locale/es/tools.po
+- src/Simulation/Roads/AxisBranch.cs (arreglo de la previa r572 M1: pasa a público)
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción y **Verde final**.
@@ -47,19 +48,29 @@ TheTextOfAJoinToANode_HasTheBranchesBeforeAndAfter(language: "es"): la clave no 
 
 **Commits**: test `7c2ecdfb` → feat `856a26ef` → refactor `d57fa39f` (cuerdas del eje sin copia) → docs.
 
+**Arreglo de la previa r572 M1** (2026-12-21, tras `git merge main` con la 069):
+- Fallo inicial (`ed87c31a`, test de un camino en arco de 60° y R ≈ 20 m, rama nueva a 29° de la tangente, con un mínimo de 30°): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~MagnetAnnouncementTests" -m:1`
+  ```
+  OnANodeOfACurvedRoad_TheAngleIsToItsTangent(fromTheTangent: 29, expected: CannotJoin): Assert.Equal() Failure: Expected: CannotJoin  Actual: NodeJoin
+  OnACurvedSection_TheAngleIsToItsTangentAtTheFoot(fromTheTangent: 29, expected: CannotJoin): Assert.Equal() Failure: Expected: CannotJoin  Actual: TJunction
+  ```
+  Los casos a −31° ya pasaban: la cuerda queda a ~29,2°, dentro de la tolerancia de `CheckAngles`. Se dejan como guarda del lado contrario.
+- Arreglo (`e683ba1b`): `AxisBranch` pasa a público y `JoinSite.AtANode`/`Along` leen cada rama con `AxisBranch.Of` (eje del nodo hacia fuera; en la T, cada mitad desde el pie), con un conjunto de paradas vacío, porque la red publicada no publica el trazo. `e5457888` añade `AxisBranch` a la lista de lo que Presentation puede nombrar (`ArchitectureTests`).
+- Verde final: Magnet* de Presentation 63/63; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2142 y Simulation 9015 pasan, 0 fallan; SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d`.
+
 ## Decisiones propias
 - `[PREGUNTA: aplicada la recomendada: X solo con ancla]` CA-H044-3 manda (sin ancla no hay anuncio): «cruce en X» sale cuando hay ancla y el tramo nuevo, recto desde el último punto del trazo en curso, cruza un tramo de la red o del plano lejos de sus extremos; el cruce sin ancla lo marca el fantasma (046). Si la captura de la 045 (CA-H045-4, «cruzándolo») pide el X sin ancla, es un cambio de esta función.
 - `[PREGUNTA: aplicada la recomendada: X por delante de la clase del ancla]` Si el tramo nuevo cruza algo, el anuncio es X aunque el ancla sea un nodo o un tramo; «no se puede unir» va por delante de todo salvo «acércate».
 - `[PREGUNTA: aplicada la recomendada: el icono es la clase]` `MagnetJoin` hace de icono; la 045 le da a cada valor su icono.
 - `[PREGUNTA: aplicada la recomendada: tramo nuevo recto]` En los modos curva y libre la rama nueva se toma recta hasta el último punto; el evaluador decide la clase con la forma real (llega con la consulta).
-- La rama de un camino de la red en un nodo es su primera cuerda (`axis[1]` o `axis[^2]`), y en una T las dos cuerdas junto al pie. El evaluador usa `AxisBranch` (interno de `Simulation.Roads`, rama más larga que sigue el arco): en un camino curvo con la primera cuerda muy corta el ángulo puede diferir un poco. Ver «Revisión de código».
+- La rama de un camino de la red en un nodo o en una T se lee con `AxisBranch.Of`, igual que en el evaluador (arreglo de la previa r572 M1). Sin las paradas del trazo, que no se publican, la rama acaba donde los vértices dejan el arco.
 - El texto de «no se puede unir» no lleva números; el motivo es la clave `tools.reason.<código>` del evaluador (la misma convención que `PlanMarkModel`), y `BranchesBefore`/`BranchesAfter` llevan el 5→6 de CU-04 para la 045. Un anillo de 2 nodos se detecta como «cerrar volvería por el primer tramo» (`points[^1] == points[1]`), sin el número 3 en el código.
 
 ## Revisión de código
 Autorrevisión (filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos; batería rápida en verde). Pendiente la revisión independiente previa a integrar.
 - Arquitectura: `Presentation` puro, sin Godot; solo lee la red publicada y el plano; sin valores de diseño (límites de `JunctionLimits`, ancho del llamador). Textos en `data/locale`.
 - Reutiliza: `JunctionLimits.CheckBranchCount`/`CheckAngles` (mismas causas que el evaluador), `RoadPlanReasons.MinRing`, `AxisQueries.ClosestPointOnAxis`, `ArcSampling`, `Predicates.Orientation`.
-- Menor (propuesta de deuda, no cabe aquí: `src/Simulation/Roads/*` está reclamado por r566-069): hacer público `AxisBranch.Of` (o exponerlo en `JunctionLimits`) y usarlo en `MagnetAnnouncement.JoinSite.AtANode`/`Along`, para que la rama de un camino curvo sea la del evaluador. Consecuencia: en un nodo de camino curvo con la primera cuerda corta, el anuncio podría decir «une» y la consulta «junction_angle» (o al revés) en ángulos a menos de unas décimas de grado del límite. Archivos: `src/Simulation/Roads/AxisBranch.cs`, `src/Presentation/Tools/MagnetAnnouncement.cs`.
+- ~~Menor: rama de un camino curvo por la primera cuerda~~. La previa r572 lo subió a medio (M1). Está arreglado en `ed87c31a`→`e683ba1b`→`e5457888` y pendiente del repaso del revisor.
 - Coste: por fotograma recorre los trazos del plano y los tramos cercanos al tramo nuevo; `SpanCrosses.AxisOf` reserva un arreglo por trazo. Aceptable para la 045; si la medida de la 046 (CA-H046-4) lo pide, cachear los ejes por versión del plano.
 - Veredicto de la autorrevisión: APROBADA CON SUGERENCIAS (el menor de arriba).
 
