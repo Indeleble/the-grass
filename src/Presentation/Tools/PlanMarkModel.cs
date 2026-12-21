@@ -85,7 +85,7 @@ public sealed class PlanMarkModel
     }
 
     /// <summary>Closing the tool or the game: the cut asked is dropped and the one that runs is cancelled.</summary>
-    public void Close() => _ = _cuts;
+    public void Close() => _cuts?.Cancel();
 
     /// <summary>True while the cut of a version of the plan is asked for and has not been taken.</summary>
     public bool IsCutting => _cuts?.IsCalculating ?? false;
