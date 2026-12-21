@@ -116,7 +116,7 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
         {
             MagnetTarget.Node when network is not null => AtANode(network, result.Anchor.EntityId),
             MagnetTarget.Section when network is not null => new(
-                MagnetJoin.TJunction, Along(network.Axis(result.Anchor.EntityId).Span, result.Point, network.Section(result.Anchor.EntityId).WidthMm)),
+                MagnetJoin.TJunction, Along(network.Axis(result.Anchor.EntityId), result.Point, network.Section(result.Anchor.EntityId).WidthMm)),
             MagnetTarget.PlanPoint => AtAPointOfThePlan(result, plan, widthMm),
             MagnetTarget.PlanSpan when (result.Stroke ?? plan.CurrentPlanStroke) is { } stroke => new(
                 MagnetJoin.TJunction, Along(SpanCrosses.AxisOf(stroke), result.Point, widthMm)),
@@ -172,20 +172,22 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
     }
 
     // The two halves of the axis at the foot: towards the vertices before and after it that are not the foot itself.
-    private static JunctionBranch[] Along(ReadOnlySpan<Mm2> axis, Mm2 foot, int widthMm)
+    private static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm)
     {
-        var segment = ClosestSegment(axis, foot);
+        var segment = ClosestSegment(polyline, foot);
+        var axis = polyline.Span;
         var behind = axis[segment] != foot || segment == 0 ? axis[segment] : axis[segment - 1];
         var ahead = axis[segment + 1] != foot || segment + 2 >= axis.Length ? axis[segment + 1] : axis[segment + 2];
         return [new(0, behind, widthMm), new(1, ahead, widthMm)];
     }
 
-    private static int ClosestSegment(ReadOnlySpan<Mm2> axis, Mm2 foot)
+    // Each chord on its own, sliced without a copy, so the one that holds the foot is known.
+    private static int ClosestSegment(ReadOnlyMemory<Mm2> axis, Mm2 foot)
     {
         var (best, bestSquared) = (0, long.MaxValue);
         for (var i = 0; i + 1 < axis.Length; i++)
         {
-            var candidate = new AxisCandidate(i, axis.Slice(i, 2).ToArray());
+            var candidate = new AxisCandidate(i, axis.Slice(i, 2));
             if (AxisQueries.ClosestPointOnAxis(foot, [candidate], int.MaxValue) is { } point && point.SquaredDistanceMm2 < bestSquared)
             {
                 (best, bestSquared) = (i, point.SquaredDistanceMm2);
