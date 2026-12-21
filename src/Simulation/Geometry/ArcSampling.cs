@@ -10,8 +10,9 @@ namespace TheGrass.Simulation.Geometry;
 /// </remarks>
 public static class ArcSampling
 {
-    // Technical value, not balance: it changes how smooth a curve looks, not the game (ADR-0016 D3).
-    private const int ToleranceMm = 10;
+    // Technical value, not balance: it changes how smooth a curve looks, not the game (ADR-0016 D3). How far a
+    // chord may stray from its arc, so also how far off it two chords may cut.
+    internal const int ToleranceMm = 10;
 
     // Fixed point of the versines. 60 bits keep every product within Int128 for any pair of positions.
     private const int FractionBits = 60;

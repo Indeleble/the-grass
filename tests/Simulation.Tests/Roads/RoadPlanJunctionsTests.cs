@@ -193,41 +193,137 @@ public sealed class RoadPlanJunctionsTests
         Assert.True(Evaluate(network, plan).Fingerprint().Matches(Evaluate(network, plan).Fingerprint()));
     }
 
-    // CA-H061-3 (no regression, TD-478): a branch in an arc leaves a T along its first sampled chord, both where the
-    // limits are checked and where the platform is drawn: the same junction comes out of a node whose branch ends at
-    // that vertex as a line. The arc is gentle enough for the T to be buildable, and the guards make sure that a
-    // branch leaving towards the end of the arc would give another platform (previa r528, M1).
+    // CA-H061-3 and CA-H070-3/4 (TD-478): a branch in an arc leaves a T along the arc itself, by its tangent, both
+    // where the limits are checked and where the platform is drawn: the same junction comes out of a node whose
+    // branch is that arc. The guard makes sure that a branch along its first chord would give another platform.
     [Fact]
-    public void ArcBranchAtATee_IsCheckedAndDrawnAlongItsFirstChord()
+    public void ArcBranchAtATee_IsCheckedAndDrawnAlongItsArc()
     {
         var arc = ArcFromTheCentre(new(100_000, 140_000), 100);
         var junction = TeeWith(arc, out var graph);
-        var firstChord = RoadPlanTopology.SampleAxis(arc.Stroke)[1];
+        var end = arc.Stroke.Points[^1].Position;
 
-        var alongTheFirstChord = TeeOfLines(junction, graph, firstChord);
-        var towardsTheEnd = TeeOfLines(junction, graph, arc.Stroke.Points[^1].Position);
+        var alongTheArc = TeeOfBranch(junction, graph, new(0, end, Path, 100));
+        var alongTheFirstChord = TeeOfBranch(junction, graph, new(0, RoadPlanTopology.SampleAxis(arc.Stroke)[1], Path));
 
-        // Guards: the T can be built, and the direction of the branch changes its platform.
         Assert.NotNull(junction.Pieces);
-        Assert.NotNull(towardsTheEnd.Pieces);
-        Assert.NotEqual(towardsTheEnd.Pieces!.Vertices.ToArray(), alongTheFirstChord.Pieces?.Vertices.ToArray());
+        Assert.NotNull(alongTheArc.Pieces);
+        Assert.NotEqual(alongTheArc.Pieces!.Vertices.ToArray(), alongTheFirstChord.Pieces?.Vertices.ToArray());
 
-        Assert.Equal(alongTheFirstChord.Cause, junction.Cause);
-        Assert.Equal(alongTheFirstChord.Pieces?.Vertices.ToArray(), junction.Pieces.Vertices.ToArray());
+        Assert.Equal(alongTheArc.Cause, junction.Cause);
+        AssertClose(alongTheArc.Pieces.Vertices.ToArray(), junction.Pieces!.Vertices.ToArray());
     }
 
-    // Found by story 061 (TD-478, for the main session): with 2 m of sagitta on a 10 m chord the first chord is
-    // 0.69 m, shorter than the core of the T, so the whole T overlaps; the same T with a straight branch is buildable.
-    [Fact]
-    public void ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_Overlaps()
+    // CA-H070-1 (TD-478, found by story 061): with 2 m of sagitta on a 10 m chord the first chord is 0.69 m (2.5 m
+    // on 40 m: 2.5 m), shorter than the core of the T; the T is buildable as it is with a straight branch.
+    [Theory]
+    [InlineData(10_000, 2_000)]
+    [InlineData(40_000, 2_500)]
+    public void ArcBranchAtATee_WhoseFirstChordIsShorterThanTheCore_IsBuildable(int chordMm, int sagittaMm)
     {
-        var arc = TeeWith(ArcFromTheCentre(new(100_000, 110_000), 2_000), out _);
-        var straight = TeeWith(ArcFromTheCentre(new(100_000, 110_000), 0), out _);
+        var branch = ArcFromTheCentre(new(100_000, 100_000 + chordMm), sagittaMm);
+        var arc = TeeWith(branch, out _);
 
-        Assert.Equal(JunctionLimits.OverlapReason, arc.Cause?.Reason);
-        Assert.Null(arc.Pieces);
-        Assert.Null(straight.Cause);
-        Assert.NotNull(straight.Pieces);
+        Assert.Null(arc.Cause);
+        Assert.NotNull(arc.Pieces);
+        Assert.All(Evaluate(new TestNetwork(), Plan(Spoke(Path, 0), Spoke(Path, 180), branch)).Parts, part =>
+        {
+            Assert.Equal(PlanPartClass.Buildable, part.Class);
+            Assert.False(HasReason(part, RoadPlanReasons.Overlap));
+        });
+    }
+
+    // CA-H070-1 (previa r532, M1): a line that crosses an arc halfway along one of its chords puts the node where
+    // the two chords cut, up to the sampling tolerance off the arc; the branches still run the whole of each part of
+    // the arc, so the crossing is buildable.
+    [Fact]
+    public void LineCrossingAnArcBetweenItsVertices_GivesBranchesAlongTheWholeArc()
+    {
+        var (start, end) = (new Mm2(95_000, 100_000), new Mm2(105_000, 100_000));
+        var arc = new RoadPlanSection(
+            new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(2_000)]), Path);
+        var plan = Plan(arc, Section(Path, new(100_380, 90_000), new(100_380, 110_000)));
+        var graph = new RoadPlanGraph(plan, new TestNetwork(), Rules);
+
+        var parts = graph.Edges.Where(edge => edge.Section == 0).ToArray();
+        Assert.Equal(2, parts.Length);
+        Assert.All(parts, part =>
+        {
+            var fromTheCrossing = part.Axis.ToArray();
+            if (fromTheCrossing[0] == start || fromTheCrossing[0] == end)
+            {
+                Array.Reverse(fromTheCrossing);
+            }
+
+            var branch = AxisBranch.Of(0, fromTheCrossing, Path, new HashSet<Mm2>());
+            Assert.Equal(fromTheCrossing[^1], branch.End);
+        });
+        Assert.All(Evaluate(new TestNetwork(), plan).Parts, part =>
+        {
+            Assert.Equal(PlanPartClass.Buildable, part.Class);
+            Assert.False(HasReason(part, RoadPlanReasons.Overlap));
+        });
+    }
+
+    // CA-H070-1: the strip of the branch starts where the platform cuts it: none of its corners lies under it.
+    [Fact]
+    public void ArcBranchAtATee_HasAStripThatStartsWhereThePlatformEnds()
+    {
+        var plan = Plan(Spoke(Path, 0), Spoke(Path, 180), ArcFromTheCentre(new(100_000, 110_000), 2_000));
+
+        var pieces = RoadPlanPieces.Of(plan, new TestNetwork(), Rules);
+
+        var platform = Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+        var strip = Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Strip && piece.Section == 2);
+        var ring = platform.Contour.Select(index => pieces.Vertices[index]).ToArray();
+        Assert.All(strip.Contour, index => Assert.False(IsInside(ring, pieces.Vertices[index])));
+    }
+
+    // CA-H070-2: a straight branch still leaves the T towards its end.
+    [Fact]
+    public void StraightBranchAtATee_IsCheckedAndDrawnTowardsItsEnd()
+    {
+        var straight = ArcFromTheCentre(new(100_000, 110_000), 0);
+        var junction = TeeWith(straight, out var graph);
+
+        var towardsTheEnd = TeeOfBranch(junction, graph, new(0, straight.Stroke.Points[^1].Position, Path));
+
+        Assert.Null(junction.Cause);
+        Assert.Equal(towardsTheEnd.Pieces?.Vertices.ToArray(), junction.Pieces?.Vertices.ToArray());
+    }
+
+    // The arc is rebuilt from the sampled vertices of the plan, each rounded to the millimetre.
+    private static void AssertClose(Mm2[] expected, Mm2[] actual)
+    {
+        const int RoundingMm = 3;
+        Assert.Equal(expected.Length, actual.Length);
+        Assert.All(expected.Zip(actual), pair =>
+        {
+            Assert.InRange(pair.Second.X, pair.First.X - RoundingMm, pair.First.X + RoundingMm);
+            Assert.InRange(pair.Second.Z, pair.First.Z - RoundingMm, pair.First.Z + RoundingMm);
+        });
+    }
+
+    // Strictly inside, by the even-odd rule; a corner on the border it shares with the platform is not.
+    private static bool IsInside(Mm2[] ring, Mm2 point)
+    {
+        if (ring.Contains(point))
+        {
+            return false;
+        }
+
+        var inside = false;
+        for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++)
+        {
+            var (a, b) = (ring[i], ring[j]);
+            if ((a.Z > point.Z) != (b.Z > point.Z)
+                && point.X < a.X + ((double)(b.X - a.X) * (point.Z - a.Z) / (b.Z - a.Z)))
+            {
+                inside = !inside;
+            }
+        }
+
+        return inside;
     }
 
     private static RoadPlanSection ArcFromTheCentre(Mm2 end, int sagittaMm) =>
@@ -241,11 +337,12 @@ public sealed class RoadPlanJunctionsTests
             new PlanJunctionSet(new TestNetwork(), Rules, graph.Stops, graph.Edges).Junctions, junction => junction.BranchCount == 3);
     }
 
-    // The same T built by hand, with the branch (section 2) as a line from the node to the given vertex.
-    private static CompoundJunction TeeOfLines(CompoundJunction junction, RoadPlanGraph graph, Mm2 branchEnd) =>
+    // The same T built by hand, with the given branch for section 2 and the spokes as lines to their ends.
+    private static CompoundJunction TeeOfBranch(CompoundJunction junction, RoadPlanGraph graph, JunctionBranch branch) =>
         CompoundJunction.Merge(
-            [new JunctionNode(junction.Id, Centre, [.. graph.Edges.Select((edge, i) => new JunctionBranch(
-                CompoundJunction.ProvisionalId(i), edge.Section == 2 ? branchEnd : edge.Axis.Span[^1], edge.WidthMm))])],
+            [new JunctionNode(junction.Id, Centre, [.. graph.Edges.Select((edge, i) => edge.Section == 2
+                ? branch with { SegmentId = CompoundJunction.ProvisionalId(i) }
+                : new JunctionBranch(CompoundJunction.ProvisionalId(i), edge.Axis.Span[^1], edge.WidthMm))])],
             Rules.JunctionShape,
             Rules.JunctionLimits).Single();
 
