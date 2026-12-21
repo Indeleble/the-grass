@@ -101,6 +101,7 @@ Autorrevisión de la sesión r527 (2026-12-21), tras el filtro sin modelo (`comp
 - m2: corregido el porqué del hash en CA-H061-4, Verde final y Definición de hecho.
 - m3: TD-494 descartada en la rama; la principal la convierte en historia `Lista`.
 - Sin cambios de producción: los tres arreglos de código son tests sobre el arreglo de `34bae59d`.
+- Verde tras los arreglos: `Roads` `Superado: 723`; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation `Superado: 2039`, Simulation `Superado: 8926`, 0 con error; SimCli Release `--seed 1 --days 1`: 12:00 `b8dd4e089ab7259d`.
 
 ## Dependencias
 - Depende de: 057 (Implementada, en `main`) y **066 integrada**: la 066 cambia `PlanCrossings` y el filtro de `RoadPlanTopology.cs:146`, que es lo que comprueba CA-H061-5.
