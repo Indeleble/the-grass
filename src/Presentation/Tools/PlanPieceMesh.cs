@@ -36,8 +36,13 @@ public sealed record PlanMeshPart(PlanMarkClass Class, ImmutableArray<int> Trian
 /// <param name="VerticesMm">Each vertex in millimetres of the map.</param>
 /// <param name="Metres">Each vertex in metres from <paramref name="Origin"/>: x and z.</param>
 /// <param name="Parts">One per class that has pieces, in the order of the classes.</param>
+/// <param name="Failure">Why some piece was only partly cut into triangles (story 065b), or null if all were cut.</param>
 public sealed record PlanMesh(
-    PlanPointMm Origin, ImmutableArray<PlanPointMm> VerticesMm, ImmutableArray<Vector2> Metres, ImmutableArray<PlanMeshPart> Parts)
+    PlanPointMm Origin,
+    ImmutableArray<PlanPointMm> VerticesMm,
+    ImmutableArray<Vector2> Metres,
+    ImmutableArray<PlanMeshPart> Parts,
+    string? Failure = null)
 {
     public static PlanMesh Empty { get; } = new(default, [], [], []);
 }
@@ -51,9 +56,9 @@ public static class PlanPieceMesh
     /// <param name="maxEdgeMm">Longer edges are split so the drawing can follow the relief.</param>
     public static PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) => Of(pieces, maxEdgeMm, EarCutting.Of);
 
-    /// <param name="earsOf">The triangles of a ring, three of its positions each.</param>
+    /// <param name="earsOf">The triangles of a ring, three of its positions each, and whether they cover it all.</param>
     internal static PlanMesh Of(
-        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, ImmutableArray<int>> earsOf)
+        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf)
     {
         ArgumentNullException.ThrowIfNull(pieces);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxEdgeMm);
@@ -78,8 +83,8 @@ public static class PlanPieceMesh
 /// </summary>
 public sealed class PlanMeshCache
 {
-    private Dictionary<PlanRing, ImmutableArray<int>> _kept = [];
-    private Dictionary<PlanRing, ImmutableArray<int>> _used = [];
+    private Dictionary<PlanRing, PlanEars> _kept = [];
+    private Dictionary<PlanRing, PlanEars> _used = [];
 
     // Of the mesh being built: the cache is used by one job at a time.
     private CancellationToken _cancel;
@@ -105,7 +110,7 @@ public sealed class PlanMeshCache
         return mesh;
     }
 
-    private ImmutableArray<int> EarsOf(ImmutableArray<PlanPointMm> ring)
+    private PlanEars EarsOf(ImmutableArray<PlanPointMm> ring)
     {
         _cancel.ThrowIfCancellationRequested();
         var key = new PlanRing(ring);
@@ -123,6 +128,10 @@ public sealed class PlanMeshCache
         return ears;
     }
 }
+
+/// <summary>The triangles of a ring, three of its positions each, and whether the cut reached its end.</summary>
+/// <param name="Complete">False when the ring is not simple and the cut ran out of ears before its last triangle.</param>
+internal readonly record struct PlanEars(ImmutableArray<int> Triangles, bool Complete);
 
 /// <summary>A ring of a piece by its points, equal to another with the same points in the same order.</summary>
 internal readonly struct PlanRing(ImmutableArray<PlanPointMm> points) : IEquatable<PlanRing>
@@ -169,9 +178,10 @@ internal sealed class PlanMeshBuilder
     private readonly List<int>[] _triangles;
     private readonly List<int>[] _lines;
     private readonly List<int> _ring = [];
-    private readonly Func<ImmutableArray<PlanPointMm>, ImmutableArray<int>> _earsOf;
+    private readonly Func<ImmutableArray<PlanPointMm>, PlanEars> _earsOf;
+    private string? _failure;
 
-    public PlanMeshBuilder(PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, ImmutableArray<int>> earsOf)
+    public PlanMeshBuilder(PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf)
     {
         (_pieces, _maxEdgeMm, _earsOf) = (pieces, maxEdgeMm, earsOf);
         _ofVertex = new int[pieces.Vertices.Length];
@@ -201,9 +211,16 @@ internal sealed class PlanMeshBuilder
         }
 
         var triangles = _triangles[(int)piece.Class];
-        foreach (var position in _earsOf(points.MoveToImmutable()))
+        var ears = _earsOf(points.MoveToImmutable());
+        foreach (var position in ears.Triangles)
         {
             triangles.Add(_ring[position]);
+        }
+
+        // The first piece that fails is told: one is enough to know the plan is not drawn whole.
+        if (!ears.Complete)
+        {
+            _failure ??= $"a piece of {_ring.Count} vertices is not a simple polygon and was only partly cut into triangles";
         }
     }
 
@@ -222,7 +239,7 @@ internal sealed class PlanMeshBuilder
             .Where(markClass => _triangles[(int)markClass].Count > 0 || _lines[(int)markClass].Count > 0)
             .Select(markClass => new PlanMeshPart(markClass, [.. _triangles[(int)markClass]], [.. _lines[(int)markClass]]));
 
-        return new PlanMesh(origin, [.. _vertices], [.. metres], [.. parts]);
+        return new PlanMesh(origin, [.. _vertices], [.. metres], [.. parts], _failure);
     }
 
     private static (int Low, int High) Ordered(int first, int second) =>
@@ -302,9 +319,9 @@ internal sealed class PlanMeshBuilder
 internal static class EarCutting
 {
     /// <param name="ring">The polygon by its points, in either turn.</param>
-    /// <returns>Three positions of the ring per triangle, anticlockwise.</returns>
-    public static ImmutableArray<int> Of(ImmutableArray<PlanPointMm> ring) =>
-        ring.Length < 3 ? [] : new EarCutter(ring).Cut();
+    /// <returns>Three positions of the ring per triangle, anticlockwise, and whether they cover it all.</returns>
+    public static PlanEars Of(ImmutableArray<PlanPointMm> ring) =>
+        ring.Length < 3 ? new PlanEars([], true) : new EarCutter(ring).Cut();
 
     public static long SquaredDistance(PlanPointMm a, PlanPointMm b) =>
         ((long)(a.X - b.X) * (a.X - b.X)) + ((long)(a.Z - b.Z) * (a.Z - b.Z));
@@ -359,14 +376,15 @@ internal sealed class EarCutter
         _left = count;
     }
 
-    public ImmutableArray<int> Cut()
+    public PlanEars Cut()
     {
         for (var at = 0; at < _points.Length; at++)
         {
             Look(at);
         }
 
-        // A polygon that is not simple has no ear at some point: what is left of it is not drawn, never a loop.
+        // A polygon that is not simple has no ear at some point: what is left of it is not drawn, never a loop, and
+        // the cut says so (story 065b) instead of passing for whole.
         var triangles = ImmutableArray.CreateBuilder<int>(3 * (_points.Length - 2));
         while (_left > 3 && TryShortestEar(out var at))
         {
@@ -374,16 +392,21 @@ internal sealed class EarCutter
             CutOff(at);
         }
 
+        var complete = _left < 3;
         if (_left == 3)
         {
             var first = Math.Min(_anyLeft, Math.Min(_next[_anyLeft], _previous[_anyLeft]));
-            if (EarCutting.Cross(_points[first], _points[_next[first]], _points[_previous[first]]) > 0)
+            var cross = EarCutting.Cross(_points[first], _points[_next[first]], _points[_previous[first]]);
+            if (cross > 0)
             {
                 AddTriangle(triangles, first);
             }
+
+            // What is left of a simple polygon never turns clockwise; at most it is flat, from vertices in line.
+            complete = cross >= 0;
         }
 
-        return triangles.ToImmutable();
+        return new PlanEars(triangles.ToImmutable(), complete);
     }
 
     private void AddTriangle(ImmutableArray<int>.Builder triangles, int first)
