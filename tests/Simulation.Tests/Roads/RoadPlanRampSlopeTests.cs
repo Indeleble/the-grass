@@ -79,6 +79,21 @@ public sealed class RoadPlanRampSlopeTests
         Assert.Equal([(20_000L - CutMm - RampMm, 20_000L - CutMm)], faults);
     }
 
+    // Revisión previa r544, m1 [PREGUNTA: aplicada la recomendada]: only the axis is read. A platform tilted 15°
+    // across a piece along x, a road 4 m wide and a ramp of 8 m: the axis climbs 21 % (16 800 tenths), so it is
+    // buildable, though the low edge, 5 359 tenths below the axis, climbs 27.7 %.
+    [Fact]
+    public void TooSteep_APlatformTiltedAcross_IsReadOnTheAxisOnly()
+    {
+        var axis = Straight.AsMemory();
+        var tilted = new PlatformPlane(new(0, 0), 0, 0, MaxRisePpm);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, tilted), null);
+
+        var faults = RoadPlanRamps.TooSteep(axis, [piece], new(RampMm, MaxRisePpm), _ => 16_800).ToList();
+
+        Assert.Empty(faults);
+    }
+
     private static RoadTestWorld Valley(int kPerMille) => new(
         new RoadTestNetwork(),
         TestTerrain.Of((x, _) => (int)((long)kPerMille * (x - Centre) * (x - Centre) / 100_000)));
