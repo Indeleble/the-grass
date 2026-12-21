@@ -90,7 +90,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 040 | [El plano se dibuja con las piezas de la simulación](../stories/herramientas-de-trazado/historia-040-el-plano-se-dibuja-con-las-piezas.md) | Presentation + Game | UI | Implementada | 038, 039 |
 | 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Bloqueada (039, 040) | 039, 040 |
 | 042 | [Los parámetros del imán y de las guías, en datos](../stories/herramientas-de-trazado/historia-042-parametros-del-trazado-en-datos.md) | Content (datos) | Datos | Implementada | — |
-| 043 | [El imán: punto resuelto y anclas a nodos y tramos](../stories/herramientas-de-trazado/historia-043-iman-punto-resuelto-y-anclas.md) | Presentation | Lógica | Bloqueada (042, 050) | 042, 050 |
+| 043 | [El imán: punto resuelto y anclas a nodos y tramos](../stories/herramientas-de-trazado/historia-043-iman-punto-resuelto-y-anclas.md) | Presentation | Lógica | Lista | 042, 050 |
 | 044 | [El anuncio antes del clic](../stories/herramientas-de-trazado/historia-044-anuncio-antes-del-clic.md) | Presentation | Lógica | Bloqueada (043) | 043 |
 | 045 | [El imán en el valle: anillo del radio real, anuncio y Alt](../stories/herramientas-de-trazado/historia-045-iman-en-el-valle.md) | Game | UI | Bloqueada (040, 043, 044) | 040, 043, 044 |
 | 046 | [El camino fantasma hasta el cursor, con sus uniones con lo construido](../stories/herramientas-de-trazado/historia-046-fantasma-hasta-el-cursor-y-uniones-con-lo-construido.md) | Presentation + Game | UI | Bloqueada (040, 045) | 038, 040, 043, 045 |
@@ -123,7 +123,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 066 | [Un trazo que se cruza a sí mismo hace nodo](../stories/herramientas-de-trazado/historia-066-un-trazo-que-se-cruza-a-si-mismo-hace-nodo.md) | Simulation | Lógica | Implementada | 038, 058 |
 | 067 | [Nada del plano desaparece del dibujo](../stories/herramientas-de-trazado/historia-067-nada-del-plano-desaparece-del-dibujo.md) | Simulation | Lógica | Implementada | 066 (la 065a va después) |
 | 068 | [Dos quiebros muy cerrados en un tramo corto no dan una tira invertida](../stories/herramientas-de-trazado/historia-068-dos-quiebros-muy-cerrados-no-dan-tira-invertida.md) | Simulation | Lógica | Lista | 066, 067 |
-| 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Lista (condicionada: ampliar ADR-0016 D10 y regla 11) | 065a |
+| 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Lista | 065a |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Hecha | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |

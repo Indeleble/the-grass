@@ -1,7 +1,7 @@
 # Historia 069: Un extremo que toca otro camino se une a él
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (condicionada: antes de implementar, ampliar ADR-0016 D10 y la regla 11 de la herramienta; ver «Condición previa»)
+> **Estado**: Lista (condición previa cumplida el 2026-12-21: ADR-0016 D10 y la regla 11 ampliadas en modo admin, commit `19e461e9`; el umbral queda como `4·d² ≤ (w₁+w₂)²` en enteros con el ancho **guardado** del tramo existente y el del tipo del trazo nuevo, la igualdad cuenta como unión; un extremo en ángulo rasante se rechaza con `union_angulo`; cerca de un nodo manda la regla del nodo; casos en `pruebas.md` CU-21)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -31,7 +31,7 @@ Producción (≤ 2, comprobado en el diagnóstico): `src/Simulation/Roads/RoadPl
 Que las marcas del fantasma sigan el eje redondeado en vez de los clics crudos (afecta a todos los arcos; otra historia). Renombrar `end_on_node` y añadir un escenario que sí termine en un nodo (principal, `tests/visual/escenarios.jsonc`).
 
 ## Dependencias
-- Depende de: ampliación de ADR-0016 D10 y regla 11 (condición previa); 065a integrada (mismo módulo).
+- Depende de: ampliación de ADR-0016 D10 y regla 11 (hecha el 2026-12-21, `19e461e9`); 065a integrada (mismo módulo, hecho).
 - La 043 (imán) debe citarla en CA-H043-6.
 
 ## Definición de hecho (copiada de CLAUDE.md)
