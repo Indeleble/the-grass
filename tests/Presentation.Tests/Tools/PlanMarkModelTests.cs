@@ -76,6 +76,22 @@ public class PlanMarkModelTests
         Assert.Equal($"tools.reason.{code}", Keys(model.Marks[0])[1]);
     }
 
+    // Story herramientas-de-trazado 065a, CA-H065a-3: the loop whose end passes 1.5 m from its start is marked with
+    // the text of self_overlap, not the unknown one.
+    [Fact]
+    public void ALoopPassingBesideItself_IsMarkedWithTheTextOfSelfOverlap()
+    {
+        var plan = PlanOfMetres([(0, 0), (20, 0), (20, 20), (0, 20), (0, 1.5)]);
+        var model = new PlanMarkModel(plan);
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.NotBuildable, new PlanReason(RoadPlanReasons.SelfOverlap, 0));
+
+        model.Show(Success(plan, evaluation));
+
+        Assert.Contains("tools.reason.self_overlap", Keys(model.Marks[0]));
+        Assert.DoesNotContain("tools.reason.unknown", Keys(model.Marks[0]));
+    }
+
     [Fact]
     public void AnUnknownReasonCode_GivesTheGenericKeyAndDoesNotThrow()
     {

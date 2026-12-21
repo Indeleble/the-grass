@@ -286,7 +286,31 @@ internal sealed class PiecePartition
             bends.Add(null);
         }
 
+        CutWhereItPassesBesideItself(axis, edge.WidthMm, at, bends);
+
         return (at, bends);
+    }
+
+    // [PREGUNTA: aplicada la recomendada] A part whose axis comes back within its width of itself would have a
+    // ring that is not simple: it is cut square between the two places, with no bend there, until no part does.
+    // The parts overlap, which is accepted: the evaluator rejects the plan with self_overlap (CA-H065a-1).
+    private static void CutWhereItPassesBesideItself(Mm2[] axis, int widthMm, List<int> at, List<JunctionPieces?> bends)
+    {
+        var part = 0;
+        while (part <= at.Count)
+        {
+            var from = part == 0 ? 0 : at[part - 1];
+            var to = part < at.Count ? at[part] : axis.Length - 1;
+            if (AxisSelfOverlap.Find(axis.AsSpan(from, to - from + 1), widthMm) is { } pair)
+            {
+                // The first of the two halves is looked at again.
+                at.Insert(part, from + AxisSelfOverlap.Between(pair));
+                bends.Insert(part, null);
+                continue;
+            }
+
+            part++;
+        }
     }
 
     // A road between two nodes of one fused junction lies under its platform, if it has one.
