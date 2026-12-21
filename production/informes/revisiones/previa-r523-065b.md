@@ -32,5 +32,12 @@
 ### Límite abierto (no es hallazgo)
 Un anillo no simple que se corta con `n − 2` triángulos solapados sigue sin avisarse; la ficha lo dice y cumple la letra de CA-H065b-1 (no faltan triángulos). Tras M1, ese límite queda bien descrito. Para que siga siendo verdad, la ficha no debe poner el primer ocho como ejemplo.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso tras el arreglo (2026-12-21, `git diff 34f834af..9346b3ad`, 3 commits)
+- **TDD**: `test` 22d31400 → `fix` 70fc499f → `docs` 9346b3ad. El Fallo inicial anota `Assert.NotNull() Failure: Value is null` en `BowTie` y `ShortEight` (2 de 11), la razón esperada; coincide con el seguimiento a mano de M1 (pajarita: 1 de 2 triángulos; ocho corto: 3 de 4).
+- **Arreglo** (`PlanPieceMesh.cs:395-406`): `complete = _left < 3`, y con `_left == 3`, `complete = cross >= 0`. `Cross` es `long` exacto sobre milímetros enteros y `EarCutter` normaliza la orientación (`DoubleArea < 0` invierte, `:364`), así que un anillo simple dibujado en sentido horario no da aviso falso; lo que queda de un polígono simple antihorario tiene área ≥ 0: plano (alineados) cuenta como completo, girado avisa.
+- **No regresión**: `ASimpleRing_GivesNoFailure` con L, peine, flecha cóncava, cuadrado con puntos medios alineados y triángulo; los cinco son antihorarios y cubren los casos pedidos. `ASimpleRing_GivesAllItsTriangles` conserva el recuento de la L.
+- **Comentario y ficha**: el comentario falso del test (`:14-16`) se elimina; la ficha corrige «Corrección del test» y la decisión del último triángulo, y añade el arreglo con Fallo inicial y Verde final. El límite abierto (solapes con `n − 2` triángulos) queda bien descrito y ya no pone el primer ocho como ejemplo.
+- Sin hallazgos nuevos. M1 cerrado.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
