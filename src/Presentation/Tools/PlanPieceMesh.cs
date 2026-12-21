@@ -14,7 +14,8 @@ public readonly record struct PlanPointMm(int X, int Z);
 public readonly record struct PlanEdge(int From, int To);
 
 /// <summary>One piece of the plan as it is drawn: its class and its contour, anticlockwise, by vertex index.</summary>
-public sealed record PlanPiece(PlanMarkClass Class, ImmutableArray<int> Contour);
+/// <param name="ChangesExisting">It is or takes part of a built road the plan changes (ADR-0017 D9, story 046).</param>
+public sealed record PlanPiece(PlanMarkClass Class, ImmutableArray<int> Contour, bool ChangesExisting = false);
 
 /// <summary>
 /// The pieces of the plan that the simulation partitions (story 040, ADR-0017 D9): one list of vertices they all

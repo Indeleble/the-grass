@@ -7,6 +7,7 @@ using System.Threading;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Presentation.Tools;
@@ -70,6 +71,8 @@ public sealed class PlanMarkModel
     private int _builtVersion = -1;
     private int _cutAsked = -1;
     private bool _stale = true;
+    private PlanGhost? _ghost;
+    private int _ghostCuts;
 
     /// <param name="rules">The rules of the roads the pieces are cut with; without them there are no pieces.</param>
     /// <param name="worker">Where the pieces are cut; the one the tools of the game share if none.</param>
@@ -93,6 +96,18 @@ public sealed class PlanMarkModel
         _cuts?.Cancel();
         _cutAsked = -1;
     }
+
+    /// <summary>
+    /// Every frame (story 046): the point the click would place, with its anchor, and the network of the last
+    /// publication the view took; null when the cursor resolves nothing or before the first publication.
+    /// </summary>
+    public void Follow(MagnetResult? resolved, PublishedRoadNetwork? network) => (_ghost, _ghostCuts) = (null, 0);
+
+    /// <summary>The ghost up to the resolved point; null without a stroke in progress or a point the click places.</summary>
+    public PlanGhost? Ghost => _ghost;
+
+    /// <summary>How many times the ghost has been cut into pieces (CA-H046-3).</summary>
+    public int GhostCuts => _ghostCuts;
 
     /// <summary>True while the cut of a version of the plan is asked for and has not been taken.</summary>
     public bool IsCutting => _cuts?.IsCalculating ?? false;

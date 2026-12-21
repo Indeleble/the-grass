@@ -1,12 +1,13 @@
 # Historia 046: El camino fantasma hasta el cursor, con sus uniones con lo construido
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 040 y 045)
+> **Estado**: En curso (partida: esta ficha es la 046a; la 046b, en «Partición»)
+> **Rama**: sesion/r583-046
 > **Capa**: Presentación
 > **Tipo**: UI (lógica en Presentation con test; dibujo con captura)
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-21
 
 ## Contexto
 **Origen**: análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md`: el usuario pide que la vista previa muestre la unión que se construirá. Con la 040 se dibujan las piezas de lo ya clicado sin la red construida (lector vacío); falta el tramo desde el último nodo hasta el punto resuelto y las uniones con los caminos del mundo, que la simulación ya admite (caminos 004 y 005, Hechas; evaluador de cruces, T y uniones compuestas).
@@ -37,6 +38,22 @@ Producción: 4, recontados contra `a79dbf7d`.
 ## Dependencias
 - Depende de: 038, 040, 043 y 045. Si la 018b-1b ya está integrada, se usa su captura en lugar de leer la publicación directamente.
 - Desbloquea: 048 (el fantasma del arco en el valle).
+
+## Evidencias
+**Fallo inicial** (firmas sin comportamiento: `Follow` no hace nada, `Ghost` nulo, `GhostCuts` 0):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanGhostTests" -m:1`
+```
+Con error TheGhost_GoesFromTheLastPointToTheResolvedPoint — Assert.Equal() Failure: Collections differ; Expected [<20. 30>, <40. 30>]; Actual null
+Con error TheGhostPieces_AreThoseOfThePlanWithTheClick_OverTheBuiltNetwork — Assert.NotNull() Failure: Value is null
+Con error EndingOnABuiltSection_ShowsTheTJunction_AndTheSplitRoadAsChanged — Assert.IsType() Failure: Value is null
+Con error CrossingABuiltSection_ShowsTheCrossing_AndTheSplitRoadAsChanged — Assert.IsType() Failure: Value is null
+Con error ThePiecesOfThePlacedPlan_ReadTheBuiltNetwork — Assert.Contains() Failure: Filter not matched in collection
+Con error TheSameResolvedPoint_IsNotCutAgain — Assert.NotNull() Failure: Value is null
+Con error AnotherPoint_AnotherNetworkOrAnotherPlan_IsCutAgain — Assert.Equal() Failure: Expected 2, Actual 0
+Con error TheGhost_IsCalculating_AndWhatItDoesNotChangeKeepsItsClass — Assert.IsType() Failure: Value is null
+Con error TheGhostOfThePlanOfCA83_IsMeasured — Assert.IsType() Failure: Value is null
+Con error: 9, Superado: 1 (WhereTheClickPlacesNoRoad_ThereIsNoGhost: guarda, pasa con el esbozo nulo)
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
