@@ -41,5 +41,13 @@
 - **Orden y fallos iniciales:** 029 antes que 030; la 030 pide el OK del usuario para el hash nuevo y para la línea base. Los fallos iniciales se anotan con aserción.
 - **Formato:** faltan `## Casos de prueba` y `## Evidencias`, igual que en otras 10 fichas `Lista` de deuda recientes (caminos 032, ciclo-de-vida 030-032…), y la `Definición de hecho` lleva matices. No lo cuento como hallazgo: `/dev-story` añade las Evidencias.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+## Repaso (2026-12-21, commit `fa1449a5` de `sesion/r534-fichas-deuda`; solo lo cambiado)
+- **m1 cerrado.** CA-H018-1 pide ahora que `Write` rechace los cuatro campos (`ChunkSideCells`, `Step`, `MapSideCells`, `WorldStepSeconds`), uno por caso, con `ArgumentException`, el nombre del campo en el mensaje y el flujo vacío. Se puede comprobar (`Assert.Throws` con el mensaje y la longitud del flujo) y cabe en `SaveHeaderCodec.cs`, que ya está contado: `Write` (`:43-58`) no valida hoy y es donde se valida. CA-H018-2 escribe a mano la cabecera mala, y eso se puede hacer: `SaveHeaderTests.cs:78` y `:217` ya rehacen el hash del marco con `XxHash64` (público). No hacen falta más archivos.
+- **m2 cerrado.** La 029 lleva `[Trait("Category", "Slow")]` desde que se escribe, con su filtro, y deja el caso del tipo de ejemplo en una clase rápida.
+- **m3 cerrado.** La 030 tiene la lista contada (3 de 5, o 4 con un estado propio para la semilla), con las mismas líneas que recontó esta previa, y sin `GameSession.cs`.
+- **m4 cerrado.** La 026 nombra `MalformedEnglishPatternTests.cs` en CA-H026-3 y en Tests.
+- **S1 y M1:** van al registro de deuda (`deuda-tecnica.md`), que está fuera de la rama. La principal los aplica al integrar (TD-171 sigue en «Espera» con el disparador del modo libre; TD-465 pasa a «se da, sin efecto visible», con otro disparador y los archivos exactos). Aquí cuentan como cerrados: la rama no tiene nada más que corregir.
+- Sin hallazgos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
