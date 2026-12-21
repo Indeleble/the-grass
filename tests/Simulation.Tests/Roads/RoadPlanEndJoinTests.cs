@@ -132,19 +132,96 @@ public sealed class RoadPlanEndJoinTests
         Assert.All(Evaluate(new RoadTestNetwork(), plan).Parts, part => Assert.Equal(PlanPartClass.Buildable, part.Class));
     }
 
-    // CU-21: an end that touches with its foot 1.9 m from a node is not buildable by the spacing (rule of the node),
-    // though the end itself is 2.36 m from that node.
-    [Fact]
-    public void End_TouchingWithItsFootNearANode_IsNotBuildableByTheSpacing()
+    // CU-21, decision of the user (2026-12-21): an end that touches with its foot 1.9 m from a node joins that
+    // node, though the end itself is 2.36 m from it, as one exactly on the axis does: no jump between 0 and 1 mm.
+    [Theory]
+    [InlineData(1_400)]
+    [InlineData(1)]
+    [InlineData(0)]
+    public void End_TouchingWithItsFootNearANode_JoinsTheNode(int distanceMm)
     {
         var network = Network(Stored);
-        var plan = Plan(Straight(new(101_900, 101_400), new(101_900, 115_000)));
+        var plan = Plan(Straight(new(101_900, 100_000 + distanceMm), new(101_900, 115_000)));
 
-        var part = Evaluate(network, plan).Parts.Single();
+        var start = Resolve(network, plan).Single().Stops[0];
 
-        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
-        Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.NodeSpacing);
+        Assert.Equal((RoadStopKind.ExistingNode, new Mm2(100_000, 100_000), true), (start.Kind, start.Position, start.IsJoinedNearby));
+        Assert.All(Evaluate(network, plan).Parts, part => Assert.Equal(PlanPartClass.Adjusted, part.Class));
     }
+
+    // CU-21, decision of the user (2026-12-21): the same with the foot 1.9 m from the end of a section of the plan,
+    // which both share as a node.
+    [Fact]
+    public void End_TouchingWithItsFootNearTheEndOfASectionOfThePlan_SharesThatEnd()
+    {
+        var plan = Plan(
+            Straight(new(100_000, 100_000), new(120_000, 100_000)),
+            Straight(new(101_900, 100_500), new(101_900, 110_000)));
+
+        var topology = Resolve(new RoadTestNetwork(), plan);
+
+        Assert.Equal(2, topology[0].Stops.Length);
+        Assert.Equal(topology[0].Stops[0].Identity, topology[1].Stops[0].Identity);
+        AssertNoneOf(Evaluate(new RoadTestNetwork(), plan), RoadPlanReasons.Overlap, RoadPlanReasons.NodeSpacing);
+    }
+
+    // Decision 2: an end touching a road of the network and, closer, a section of the plan joins the network.
+    [Fact]
+    public void End_TouchingTheNetworkAndThePlan_JoinsTheNetwork()
+    {
+        var network = Network(Path);
+        var plan = Plan(
+            Straight(new(111_000, 120_000), new(111_000, 80_000)),
+            Straight(new(110_500, 101_000), new(90_000, 110_000)));
+
+        var start = Resolve(network, plan)[1].Stops[0];
+
+        Assert.Equal((RoadStopKind.OnSection, SectionOf(network).Value, new Mm2(110_500, 100_000)), (start.Kind, start.EntityId, start.Position));
+    }
+
+    // Decision 2: between two sections of the plan at the same distance, the first of the plan wins.
+    [Theory]
+    [InlineData(false, 100_000)]
+    [InlineData(true, 102_000)]
+    public void End_BetweenTwoSectionsOfThePlanAtTheSameDistance_JoinsTheFirst(bool isReversed, int footZ)
+    {
+        var below = Straight(new(100_000, 100_000), new(120_000, 100_000));
+        var above = Straight(new(100_000, 102_000), new(120_000, 102_000));
+        var joining = Straight(new(110_000, 101_000), new(110_000, 90_000));
+        var plan = isReversed ? Plan(above, below, joining) : Plan(below, above, joining);
+
+        var start = Resolve(new RoadTestNetwork(), plan)[2].Stops[0];
+
+        Assert.Equal(new Mm2(110_000, footZ), start.Position);
+    }
+
+    // previa r567 M1: a single chord from a curved road to the same road, a shortcut across its arc, is not laid
+    // on it: both ends join it, and neither is left inside its surface as an overlap.
+    [Theory]
+    [InlineData("network")]
+    [InlineData("plan")]
+    public void Stroke_AcrossTheArcOfACurvedRoad_JoinsItAtBothEnds(string where)
+    {
+        var arc = Section(new(100_000, 100_000), new(140_000, 100_000), 10_000);
+        var network = new RoadTestNetwork();
+        if (where == "network")
+        {
+            network.AddSection(new(100_000, 100_000), 0, new(140_000, 100_000), 0, Path, RoadProfileMode.FixedGrade, 10_000);
+        }
+
+        var axis = RoadPlanTopology.SampleAxis(arc.Stroke);
+        var first = VertexClosestTo(axis, 110_000) with { Z = VertexClosestTo(axis, 110_000).Z + 1_000 };
+        var last = VertexClosestTo(axis, 130_000) with { Z = VertexClosestTo(axis, 130_000).Z + 1_000 };
+        var plan = where == "network" ? Plan(Straight(first, last)) : Plan(arc, Straight(first, last));
+
+        var stops = Resolve(network, plan)[^1].Stops;
+
+        Assert.NotEqual(first, stops[0].Position);
+        Assert.NotEqual(last, stops[^1].Position);
+        AssertNoneOf(Evaluate(network, plan), RoadPlanReasons.Overlap);
+    }
+
+    private static Mm2 VertexClosestTo(Mm2[] axis, int x) => axis.MinBy(vertex => System.Math.Abs(vertex.X - x));
 
     // CU-21: an end that touches arriving at 10° to the road joins it and is rejected by the junction angle,
     // not as an overlap.
