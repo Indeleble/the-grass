@@ -1,9 +1,11 @@
+using System;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
 using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
@@ -127,18 +129,23 @@ public partial class ValleyView : Node3D
         var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
         _previewWorker = new PreviewWorker();
 
-        // The valley takes the publications through the tool, built first so that its replica gets the full snapshot.
-        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker);
+        // The valley takes the publications through the tool, built first so that its replica gets the full snapshot;
+        // the magnet reads the network of each one on the way (story 045).
+        var networkTap = new RoadMagnetNetworkTap(
+            new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused));
+        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, networkTap);
         _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
         _camera.Attach(new TerrainHeightSampler(relief, layout), water, layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
-        var selector = ToolSelectorOf(game, roadsPlan);
+        var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
+        var selector = ToolSelectorOf(game, roadsPlan, controls);
         _toolBar.Attach(selector, _texts.Catalogue);
         var ground = new TerrainHeightSampler(relief, layout);
-        var roadTool = RoadToolSetupOf(game, ground, layout, selector, roadsPlan);
+        var magnet = RoadMagnetSetupOf(game, controls, () => networkTap.Network);
+        var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet);
         _roadTool.Attach(roadTool);
         _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _toolBar.Panel);
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
@@ -149,37 +156,51 @@ public partial class ValleyView : Node3D
     }
 
     // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The
-    // queries of the plan run in the worker of the valley.
-    private static RoadToolFeed RoadToolFeedOf(HostedGame game, ToolPlan plan, PreviewWorker worker)
+    // queries of the plan run in the worker of the valley. In a pause, a region the tool declares is published between
+    // steps, without waiting for a step (story 018): that is the view the tap wraps.
+    private static RoadToolFeed RoadToolFeedOf(HostedGame game, ToolPlan plan, PreviewWorker worker, ISimulationView view)
     {
         var region = BaseGameContent.ToolRegion(game.Content);
         var capture = new CaptureBuilder(game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
         var world = game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(worker) };
         var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), world);
-
-        // In a pause, a region the tool declares is published between steps, without waiting for a step (story 018).
-        var view = new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused);
         return new RoadToolFeed(view, capture, controller);
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
-    private static ToolSelector ToolSelectorOf(HostedGame game, ToolPlan roadsPlan)
+    private static ToolSelector ToolSelectorOf(HostedGame game, ToolPlan roadsPlan, ConvertedControls controls)
     {
         var spacingMm = game.Session.RoadPlanning.Rules.MinNodeSpacingMm;
-        var profiles = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content)).Catalogue.Profiles;
-        return new ToolSelector(roadsPlan, new ToolPlan(spacingMm), profiles);
+        return new ToolSelector(roadsPlan, new ToolPlan(spacingMm), controls.Catalogue.Profiles);
+    }
+
+    // The values of the drawing tools data are copied into the parameters of Presentation, which does not reference the
+    // content (story 042); the announcement uses the width of the dirt road the plan is drawn with (story 040).
+    private static RoadMagnetSetup RoadMagnetSetupOf(
+        HostedGame game, ConvertedControls controls, Func<PublishedRoadNetwork?> network)
+    {
+        var drawing = BaseGameContent.DrawingTool(game.Content);
+        var rules = game.Session.RoadPlanning.Rules;
+        var parameters = new RoadMagnetParameters(
+            drawing.SnapDistancePx, drawing.MaxSnapDistanceM, drawing.MaxLayoutMPerPx, rules.MinNodeSpacingMm);
+        return new RoadMagnetSetup(
+            parameters,
+            network,
+            new MagnetJoinRules(rules.JunctionLimits, rules.Types[0].MinWidthMm),
+            new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys));
     }
 
     // The plan is drawn with the pieces the rules of the roads cut it into (story 040), split at the side of a cell.
     private RoadToolSetup RoadToolSetupOf(
-        HostedGame game, TerrainHeightSampler ground, TerrainHeightLayout layout, ToolSelector selector, ToolPlan plan)
+        HostedGame game, TerrainHeightSampler ground, ToolSelector selector, ToolPlan plan, RoadMagnetSetup magnet)
     {
+        var layout = game.TerrainLayout;
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
         var worker = _previewWorker!;
         _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker);
         return new RoadToolSetup(
-            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker);
+            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
