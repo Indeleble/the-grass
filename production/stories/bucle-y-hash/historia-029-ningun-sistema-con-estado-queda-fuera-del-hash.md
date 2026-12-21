@@ -29,7 +29,7 @@ Producción (contados contra `main` el 2026-12-21, 0-1 de 5):
 - `src/Simulation/Session/SessionStates.cs` (solo si CA-H029-3 encuentra un sistema fuera).
 - `src/Simulation/Session/GameSession.cs` **no se toca** (reclamado por r323); si hiciera falta, la historia para y consulta.
 
-Tests: `tests/Simulation.Tests/Architecture/EveryStateIsHashedTests.cs` (nuevo).
+Tests: `tests/Simulation.Tests/Architecture/EveryStateIsHashedTests.cs` (nuevo), con `[Trait("Category", "Slow")]` desde que se escribe: monta partidas reales con `SessionCreation` (con río y sin río), como `SessionCreationTests.cs` y `SessionWaterCreationTests.cs`, que ya la llevan. Se pasa con `--filter "Category=Slow&FullyQualifiedName~EveryStateIsHashed"`. El test de CA-H029-1 con el tipo de ejemplo no monta partida y puede quedar en una clase rápida aparte.
 
 ## Fuera de alcance
 - La semilla y `world_step_s` en el hash (TD-332): historia 030.

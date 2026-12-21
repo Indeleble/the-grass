@@ -25,11 +25,12 @@
 - [ ] CA-H030-4: dos ejecuciones de SimCli `--seed 1 --days 1` dan el mismo hash nuevo; el hash nuevo del día 1 a las 12:00 se anota en la ficha y el usuario da el OK para sustituir `b8dd4e089ab7259d` y renovar la línea base del soak antes de integrar.
 
 ## Archivos
-Producción (a recontar contra `main`, estimados 3 de 5):
-- `src/Simulation/Loop/SimulationWorld.cs` (reloj: `WorldStepSeconds`, versión de estado, `SavedCalendar`)
-- `src/Simulation/Session/SessionStates.cs` (estado de la semilla, si no va en el reloj)
-- `src/Simulation/Session/SessionLoad.cs` (solo si cambia la lectura del reloj)
-`src/Simulation/Session/GameSession.cs` está reclamado por r323: si hiciera falta, esperar a que se integre.
+Producción (contados contra `main` el 2026-12-21 por la previa r537, 3 de 5, o 4 si la semilla es un estado propio):
+- `src/Simulation/Loop/SimulationWorld.cs` (reloj, `:116-150`: `WorldStepSeconds` en el hash y versión de estado; `SavedCalendar`, `:106-112`)
+- `src/Simulation/Session/SessionStates.cs` (`Build` ya recibe `game.Request`, `:55-83`; registro `SessionWorldStates`, `:39`; `Hashed`, `:85-86`)
+- `src/Simulation/Session/SessionLoad.cs` (`ClockRefusal`, `:84-104`, sigue leyendo el calendario con la versión nueva)
+- 1 archivo nuevo en `src/Simulation/Session/` solo si la semilla va en un estado propio y no en el reloj (nombre al implementar).
+`src/Simulation/Session/GameSession.cs` no hace falta (la semilla llega por `game.Request` en `SessionStates.Build`); está reclamado por r323: si al final hiciera falta, la historia para y espera a que se integre.
 
 Tests: `tests/Simulation.Tests/Loop/`, `tests/Simulation.Tests/Session/SessionLoadTimeTests.cs`.
 

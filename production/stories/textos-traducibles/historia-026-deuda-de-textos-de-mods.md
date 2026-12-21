@@ -23,7 +23,7 @@
 ## Criterios de aceptación
 - [ ] CA-H026-1 (TD-217): base con `x.name` = «Pino» y `x.gender` = m; mod con `x.name` de patrón mal formado y `x.gender` = f. El catálogo da «Pino» con género m y el informe del mod nombra los dos descartes (fallo inicial: género f).
 - [ ] CA-H026-2 (TD-217): si el `.name` del mod es válido, su `.gender` válido rige como hoy (sin cambios).
-- [ ] CA-H026-3 (TD-218, commit `refactor(...)` aparte): `TextCatalogue` ya no tiene el parámetro `discarded` ni `EntryValidationResult` la propiedad `Discarded`; `TextCatalogueFallbackTests` y `EntryValidatorTests` se adaptan sin perder casos de respaldo.
+- [ ] CA-H026-3 (TD-218, commit `refactor(...)` aparte): `TextCatalogue` ya no tiene el parámetro `discarded` ni `EntryValidationResult` la propiedad `Discarded`; `TextCatalogueFallbackTests`, `EntryValidatorTests` y `MalformedEnglishPatternTests` (usa `Discarded`, `:49`) se adaptan sin perder casos de respaldo.
 - [ ] CA-H026-4 (TD-219): la documentación de `LocaleSet.Languages` dice que una clave puede repetirse, en orden de carga, y que rige la última.
 
 ## Archivos
@@ -32,7 +32,7 @@ Producción (contados contra `main` el 2026-12-21, 3 de 5):
 - `src/Presentation/Text/TextCatalogue.cs` (CA-3)
 - `src/Content/Locale/LocaleSet.cs` (CA-4; el registro cita `LocaleMerger.cs`, pero la documentación está aquí)
 
-Tests: `tests/Presentation.Tests/Text/EntryValidatorTests.cs`, `tests/Presentation.Tests/Text/TextCatalogueFallbackTests.cs`, `tests/Presentation.Tests/Text/ModTextEndToEndTests.cs`.
+Tests: `tests/Presentation.Tests/Text/EntryValidatorTests.cs`, `tests/Presentation.Tests/Text/TextCatalogueFallbackTests.cs`, `tests/Presentation.Tests/Text/MalformedEnglishPatternTests.cs`, `tests/Presentation.Tests/Text/ModTextEndToEndTests.cs`.
 
 ## Fuera de alcance
 - TD-201: ya resuelta (`src/Game/Text/TextBootstrap.cs:120` convierte `LocaleNotice` en `ModTextIssue`).
