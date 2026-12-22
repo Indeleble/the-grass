@@ -299,6 +299,9 @@ public class RoadToolFeedTests
         AnsweredPlan();
         _plan.PlacePoint(InsideChunkFive, InsideChunkFive + 10);
         _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive + 10);
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
 
         input.Confirm();
         _feed.Frame(toolOpen: true);

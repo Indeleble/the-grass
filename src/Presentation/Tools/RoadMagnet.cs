@@ -100,7 +100,11 @@ public sealed class RoadMagnet
     {
         ArgumentNullException.ThrowIfNull(screen);
         var ground = new Mm2(ToMillimetres(xMetres), ToMillimetres(zMetres));
-        var free = new MagnetResult(ground, default, MagnetTarget.None) { PointIndex = NoPoint };
+        var free = new MagnetResult(ground, default, MagnetTarget.None)
+        {
+            PointIndex = NoPoint,
+            OnLastPoint = IsOnTheLastPoint(ground, screen),
+        };
         if (!isOn)
         {
             return free;
@@ -119,8 +123,13 @@ public sealed class RoadMagnet
             return free with { MustComeCloser = true };
         }
 
-        return Best(engaged, screen).Result;
+        return Best(engaged, screen).Result with { OnLastPoint = free.OnLastPoint };
     }
+
+    // The last point of the stroke in progress is no candidate, but the cursor that would engage it is over it: the
+    // same distances, so that a click there never places another point closer than the spacing (rule 11, story 081a).
+    private bool IsOnTheLastPoint(Mm2 ground, IMagnetScreen screen) =>
+        _plan.CurrentPlanStroke is { } current && Engages(ground, current.Points[^1], null, screen);
 
     // A node of the network or of the plan wins over a section; then the closer on screen; then the network; then
     // the lower id (for the plan, its order in the plan).

@@ -5,7 +5,7 @@ using TheGrass.Presentation.Input;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>
-/// What the click and the Enter key do to the plan of the roads tool while it draws (rules 1 and 11 of the tools
+/// What the click and the Enter key do to the plan of the roads tool while it draws (rules 1, 4 and 11 of the tools
 /// interface). The ground under the cursor is the one of the picker; here there is no engine.
 /// </summary>
 /// <param name="resolvePoint">
@@ -50,30 +50,34 @@ public sealed class RoadToolInput(
     }
 
     /// <summary>Asks to confirm the plan: Enter, and the click on the last point (story 081a).</summary>
-#pragma warning disable CS0067 // Signature only until story 081a is implemented.
     public event Action? ConfirmRequested;
-#pragma warning restore CS0067
 
+    /// <summary>Enter: the stroke in progress is finished and the plan confirmed, as with the button (rule 4). The
+    /// confirmation finishes the stroke itself.</summary>
     /// <returns>True if the key was the tool's.</returns>
-    public bool Confirm() => Finish();
-
-    /// <returns>True if the key was the tool's.</returns>
-    public bool Finish()
+    public bool Confirm()
     {
         if (!IsDrawing)
         {
             return false;
         }
 
-        plan.FinishStroke();
+        ConfirmRequested?.Invoke();
         return true;
     }
 
-    // The click uses the resolved point of that instant (rule 11). With the plan finished, one on the end of a stroke
-    // continues it; anywhere else, the point goes in with its anchor. From too far, a click that would join places
-    // nothing: the announcement says to come closer (story 044).
+    // The click uses the resolved point of that instant (rule 11). On the last point of the stroke in progress it
+    // confirms (story 081a). With the plan finished, one on the end of a stroke continues it; anywhere else, the point
+    // goes in with its anchor. From too far, a click that would join places nothing: the announcement says to come
+    // closer (story 044).
     private void Place(MagnetResult resolved)
     {
+        if (resolved.OnLastPoint)
+        {
+            ConfirmRequested?.Invoke();
+            return;
+        }
+
         if (resolved.MustComeCloser)
         {
             return;

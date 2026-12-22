@@ -51,6 +51,7 @@ public partial class RoadScenarioRunner : Node
     private RoadScenario? _playing;
     private IEnumerator<bool>? _frames;
     private bool _finished;
+    private Vector2 _lastClick;
 
     public static bool IsRequested() => RoadScenarioOptions.Parse(Arguments()).Requested;
 
@@ -191,7 +192,7 @@ public partial class RoadScenarioRunner : Node
 
     private static bool IsWorking(RoadScenarioSetup world) => world.Marks.IsCutting || world.Feed.IsCalculating;
 
-    private static IEnumerable<bool> Do(ScenarioStep step, RoadScenarioSetup world, RoadScenario scenario)
+    private IEnumerable<bool> Do(ScenarioStep step, RoadScenarioSetup world, RoadScenario scenario)
     {
         Hold(world, scenario);
         switch (step.Kind)
@@ -203,8 +204,9 @@ public partial class RoadScenarioRunner : Node
                 Click(new Vector2((float)step.X, (float)step.Y), doubleClick: false);
                 break;
             case ScenarioStepKind.Finish:
-                Godot.Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Enter, Pressed = true });
-                Godot.Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Enter, Pressed = false });
+                // Enter confirms since story 081a; a double click where the last click was, so that the cursor and the
+                // ghost stay where they are, still only finishes the stroke (CA-H081a-3, CA-H081a-5).
+                Click(_lastClick, doubleClick: true);
                 break;
             case ScenarioStepKind.Undo:
                 world.Feed.Undo();
@@ -222,8 +224,9 @@ public partial class RoadScenarioRunner : Node
         }
     }
 
-    private static void Click(Vector2 screen, bool doubleClick)
+    private void Click(Vector2 screen, bool doubleClick)
     {
+        _lastClick = screen;
         foreach (var pressed in new[] { true, false })
         {
             Godot.Input.ParseInputEvent(new InputEventMouseButton

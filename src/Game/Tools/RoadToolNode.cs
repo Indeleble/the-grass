@@ -45,7 +45,8 @@ public sealed record RoadMagnetSetup(
     RoadMagnetParameters Parameters, Func<PublishedRoadNetwork?> Network, MagnetJoinRules Rules, ActionResolver Resolver);
 
 /// <summary>
-/// The roads tool in the valley (story 018a-1): forwards the click and the Enter key to <see cref="RoadToolInput"/> and
+/// The roads tool in the valley (story 018a-1): forwards the click and the Enter key to <see cref="RoadToolInput"/>, tells
+/// when they ask to confirm (story 081a) and
 /// draws the plan it builds. The point under the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
 /// the relief, and the magnet sticks it to what is near (story 045): <see cref="RoadMagnetCursor"/> decides, the
 /// <see cref="MagnetMarker"/> draws. No rules here.
@@ -93,8 +94,12 @@ public partial class RoadToolNode : Node3D
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
             new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground)), world.Marks));
         _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt);
+        _input.ConfirmRequested += () => ConfirmRequested?.Invoke();
         Subscribe();
     }
+
+    /// <summary>Enter, or a click on the last point, asks to confirm the plan, as the button of the panel (story 081a).</summary>
+    public event Action? ConfirmRequested;
 
     public override void _ExitTree() => Unsubscribe();
 
@@ -226,7 +231,7 @@ public partial class RoadToolNode : Node3D
         {
             InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click =>
                 _input.Click(new ScreenPoint(click.Position.X, click.Position.Y), click.DoubleClick),
-            InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Enter or Key.KpEnter } => _input.Finish(),
+            InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Enter or Key.KpEnter } => _input.Confirm(),
             _ => false,
         };
         if (used)
