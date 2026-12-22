@@ -1,7 +1,8 @@
 # Historia 082: Los planos que se cierran o se cruzan se dibujan enteros
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de que la 078 (`sesion/r610-078`) esté integrada y limpia (bug; preparada por r617 el 2026-12-22, archivos contados contra `main` `da82bcff`)
+> **Estado**: En curso (sesión r667-082; la 078 ya está en `main`)
+> **Rama**: sesion/r667-082
 > **Capa**: Núcleo (el arreglo está en la simulación; el síntoma, en el dibujo)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -51,6 +52,17 @@ Tests: `tests/Simulation.Tests/Roads/RoadPlanSelfOverlapTests.cs` (casos nuevos 
 ## Dependencias
 - Depende de: 065a (integrada) y **078 integrada y limpia**: la 078 (`sesion/r610-078`) cambia `AxisSelfOverlap.cs` (`All`, `PairOf` e `IsPair` llaman a `AreApartAndWithin`), así que la regla de contacto de CA-1 y la exclusión de CA-4 se escriben sobre su versión y valen también para los pares por tramo (`RunPair`) (corregido en el repaso de la previa r619, 2026-12-22). No depende de la 079 (otro archivo).
 - En serie con: 056 y 075 si tocan `AxisSelfOverlap.cs` (hoy no lo prevén).
+
+## Evidencias
+**Fallo inicial** (commit `test(herramientas-de-trazado-082)`, antes de tocar `src/`):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanSelfOverlapTests" -m:1` → 6 con error, 22 superados:
+  - `EndOnItsOwnLine_IsFoundAgainstTheFirstChord`: `Assert.Equal() Failure: Expected: Tuple (7, 0) Actual: null` (CA-1).
+  - `StripPassingBesideItself_IsRejectedAsOverlappingItself("end on its line")`: `Assert.Contains() Failure: Item not found in set` (CA-1).
+  - `StripPassingBesideItself_HasSimpleContours("end on its line")`: `edges Mm2 { X = 100000, Z = 102000 }-Mm2 { X = 116951, Z = 101999 } and Mm2 { X = 102885, Z = 116702 }-Mm2 { X = 106940, Z = 100485 } meet` (CA-1).
+  - `StrokeCrossingItselfThroughAVertex_HasANodeXThere(0)`: `Assert.Equal() Failure: Expected: 4 Actual: 2` (CA-2: sin nodo en el vértice).
+  - `StrokeCrossingItselfThroughAVertex_HasANodeXThere(1)`: `Assert.DoesNotContain() Failure: Item found in set` (CA-2: `self_overlap` falso por la cuerda de 1 mm entre B y el nodo X).
+  - `ClosedStroke_IsARingAndNotOverlappingItself` (CA-4): pasa desde el principio (guarda de no regresión; hoy da 2 tiras, `min_ring` y sin `self_overlap`).
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanLoopsDrawnWholeTests" -m:1` → `seed 82, 56 failed: trial 0 (...): a piece of 336 vertices is not a simple polygon and was only partly cut into triangles` … (CA-3; los 56 son trazos con el extremo sobre su primera recta, de 124 a 373 vértices, el aviso de `cami_01`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

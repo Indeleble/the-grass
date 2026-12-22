@@ -17,6 +17,9 @@ public sealed class RoadPlanSelfOverlapTests
     private const int Width = 4_000;
     private const int OffMapMarginMm = 100_000;
 
+    // The vertex the stroke of story 082 (CA-2) crosses itself through.
+    private static readonly Mm2 B = new(20_000, 0);
+
     private static RoadPlanRules Rules => RoadRulesOfData.Rules;
 
     private static StraightStrokeLimits Limits => new(
@@ -34,7 +37,16 @@ public sealed class RoadPlanSelfOverlapTests
     // Its end comes back 1500 mm from the middle of its first line, with both ends 25 m apart (previa r520, H2).
     private static Mm2[] PShape => [new(0, -20_000), new(0, 20_000), new(15_000, 20_000), new(15_000, 5_000), new(1_500, 5_000)];
 
-    public static TheoryData<string> Overlapping => ["triangle", "loop", "p"];
+    // Story 082 (cami_01): its end lies on its first line, 5 m from its start, with no node there.
+    private static Mm2[] EndOnItsLine => [new(0, 0), new(20_000, 0), new(20_000, 20_000), new(0, 20_000), new(5_000, 0)];
+
+    // Story 082 (CA-4): the smallest closed stroke, its last point its first, a ring of one node.
+    private static Mm2[] ClosedTriangle => [new(0, 0), new(20_000, 0), new(10_000, 15_000), new(0, 0)];
+
+    // Story 082 (CA-2): its fourth line, from D to E, crosses through B, a vertex of the stroke where it turns.
+    private static Mm2[] ThroughAVertex => [new(0, 0), B, new(20_000, 20_000), new(10_000, 10_000), new(30_000, -10_000)];
+
+    public static TheoryData<string> Overlapping => ["triangle", "loop", "p", "end on its line"];
 
     public static TheoryData<string> NotOverlapping => ["open loop", "turn 30", "turn 45", "turn 90", "turn 135"];
 
@@ -113,6 +125,52 @@ public sealed class RoadPlanSelfOverlapTests
         Assert.DoesNotContain(RoadPlanReasons.SelfOverlap, codes);
     }
 
+    // CA-H082-1: the end on its own line is a vertex on a chord that is not next to it, at no distance.
+    [Fact]
+    public void EndOnItsOwnLine_IsFoundAgainstTheFirstChord()
+    {
+        var axis = Axis(Plan("end on its line"));
+
+        Assert.Equal((axis.Length - 1, 0), AxisSelfOverlap.Find(axis, Width));
+    }
+
+    // CA-H082-4 (previa r619, M2): a closed piece comes back to its own start, which is its node: min_ring, not
+    // self_overlap, and it is not cut: its two strips are the two halves of a ring (067), as before the story.
+    [Fact]
+    public void ClosedStroke_IsARingAndNotOverlappingItself()
+    {
+        var plan = RoadPlanPiecesTests.Plan(
+            new RoadPlanSection(StraightStroke.Round(OnTheMap(ClosedTriangle), Width, Limits)!.Stroke, Width));
+
+        var codes = Codes(plan);
+
+        Assert.Null(AxisSelfOverlap.Find(Axis(plan), Width));
+        Assert.Equal(2, RoadPlanPiecesTests.Of(plan).Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip));
+        Assert.Contains(RoadPlanReasons.MinRing, codes);
+        Assert.DoesNotContain(RoadPlanReasons.SelfOverlap, codes);
+    }
+
+    // CA-H082-2: a stroke crossing itself exactly through one of its vertices has a node X there, passed twice, as
+    // any crossing of its own; and so does the same stroke moved 1 mm, crossing between two chords.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void StrokeCrossingItselfThroughAVertex_HasANodeXThere(int shiftMm)
+    {
+        Mm2[] points = [.. ThroughAVertex.Select((point, i) => i >= 3 ? new Mm2(point.X + shiftMm, point.Z) : point)];
+        var plan = RoadPlanPiecesTests.Plan(RoadPlanPiecesTests.Road(Width, OnTheMap(points)));
+
+        var stops = RoadPlanTopology.Resolve(plan, new PieceTestNetwork(), Rules).Single().Stops;
+
+        Assert.Equal(4, stops.Length);
+        Assert.Equal(stops[1].Identity, stops[2].Identity);
+        Assert.InRange(RoadPlanTopology.SquaredDistance(stops[1].Position, OnTheMap([B])[0]), 0, 2);
+        Assert.DoesNotContain(RoadPlanReasons.SelfOverlap, Codes(plan));
+        AssertNoEdgesMeet(RoadPlanPiecesTests.Of(plan), (_, _) => true);
+    }
+
+    private static Mm2[] Axis(RoadPlan plan) => [.. plan.Sections[0].Stroke.Points.ToArray().Select(point => point.Position)];
+
     private static RoadPlan Plan(string input) =>
         RoadPlanPiecesTests.Plan(new RoadPlanSection(StraightStroke.Round(OnTheMap(Points(input)), Width, Limits)!.Stroke, Width));
 
@@ -125,6 +183,7 @@ public sealed class RoadPlanSelfOverlapTests
         "loop" => Loop,
         "p" => PShape,
         "open loop" => OpenLoop,
+        "end on its line" => EndOnItsLine,
         _ => StraightStrokeTests.Turning(int.Parse(input["turn ".Length..], System.Globalization.CultureInfo.InvariantCulture)),
     };
 
