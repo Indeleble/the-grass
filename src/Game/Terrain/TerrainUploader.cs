@@ -21,12 +21,16 @@ public sealed class TerrainUploader : IDisposable
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(source);
         (_view, _mirror, _source) = (view, mirror, source);
+        Layout = UploadLayoutOf(source);
         // With a colour feed the pump sends the substrate in sight next to its heights (story 028b-2).
         _pump = source.Colours is { } colours
-            ? new TerrainUploadPump(source.Relief, limits, UploadLayoutOf(source), colours)
-            : new TerrainUploadPump(source.Relief, limits, UploadLayoutOf(source));
+            ? new TerrainUploadPump(source.Relief, limits, Layout, colours)
+            : new TerrainUploadPump(source.Relief, limits, Layout);
         _mirror.ChunkApplied += _pump.OnChunkApplied;
     }
+
+    /// <summary>The chunks and regions the uploads are scheduled over: the one place it is worked out from the source.</summary>
+    public UploadLayout Layout { get; }
 
     /// <summary>
     /// Draws the whole replica, outside the cap: for a new game or a load, once the <c>FullSnapshot</c> has been applied

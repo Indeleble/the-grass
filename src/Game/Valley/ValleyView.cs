@@ -208,13 +208,8 @@ public partial class ValleyView : Node3D
     private ValleyProbeSetup ProbeSetupOf(
         TerrainView view, UploadLimits limits, TerrainBuildSource source, TerrainColourFeed colours)
     {
-        var (layout, relief) = (source.Layout, source.Relief);
-        var chunkSide = layout.ChunkSideCells;
-        var uploadLayout = new UploadLayout(
-            layout.WidthCells / chunkSide,
-            layout.HeightCells / chunkSide,
-            RegionSizeCells / chunkSide,
-            chunkSide * layout.CellSideMetres);
+        var relief = source.Relief;
+        var uploadLayout = _uploader!.Layout;
         var pump = ValleyFrameProbe.IsReliefOnly()
             ? new TerrainUploadPump(relief, limits, uploadLayout)
             : new TerrainUploadPump(relief, limits, uploadLayout, colours);
