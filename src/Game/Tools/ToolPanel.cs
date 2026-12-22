@@ -16,6 +16,12 @@ namespace TheGrass.Game.Tools;
 public sealed record ToolPanelState(
     PlanSummary? Summary, bool IsCalculating, bool HasPlan, bool CanUndo, bool CanRedo)
 {
+    /// <summary>How many orders of the tool wait in the queue; shown also with no plan (CA-H018b2b2-1).</summary>
+    public int Queued { get; init; }
+
+    /// <summary>What the last confirmation gave, such as why a plan came back; none if nothing to say.</summary>
+    public TextKey? Outcome { get; init; }
+
     /// <summary>No plan: the summary is empty and undo, redo and discard are off.</summary>
     public static ToolPanelState Empty { get; } = new(null, false, false, false, false);
 }
@@ -43,6 +49,7 @@ public partial class ToolPanel : Control
     private static readonly TextKey NoDiscardKey = new("tools.disabled.discard");
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
+    private static readonly TextKey QueuedKey = new("tools.status.queued");
     private static readonly TextKey OtherCostKey = new("tools.summary.cost.other");
     private static readonly TextKey DialogTitleKey = new("tools.discard.title");
     private static readonly TextKey DialogQuestionKey = new("tools.discard.question");
@@ -260,12 +267,36 @@ public partial class ToolPanel : Control
         var costs = state.HasPlan && state.Summary is { QueryFailed: false } summary
             ? summary.Costs
             : [];
-        _status.Text = !state.HasPlan ? string.Empty
+        var plan = !state.HasPlan ? null
             : state.IsCalculating ? catalogue.Text(CalculatingKey)
             : failed ? catalogue.Text(QueryFailedKey)
-            : string.Empty;
+            : null;
+        _status.Text = StatusText(catalogue, state, plan);
         _status.Visible = _status.Text.Length > 0;
         ShowCosts(catalogue, costs);
+    }
+
+    // The queue, then the state of the plan, then what the last confirmation gave (tools rule 8).
+    private static string StatusText(ITextCatalogue catalogue, ToolPanelState state, string? plan)
+    {
+        var lines = new List<string>(3);
+        if (state.Queued > 0)
+        {
+            lines.Add(catalogue.Format(QueuedKey, TextArguments.Of(("count", state.Queued))));
+        }
+
+        if (plan is not null)
+        {
+            lines.Add(plan);
+        }
+
+        // A revalidation that failed over a preview that failed too says it once.
+        if (state.Outcome is { } outcome && catalogue.Text(outcome) is var text && text != plan)
+        {
+            lines.Add(text);
+        }
+
+        return string.Join('\n', lines);
     }
 
     private void ShowCosts(ITextCatalogue catalogue, IReadOnlyList<CostLine> costs)

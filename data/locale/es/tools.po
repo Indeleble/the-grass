@@ -85,6 +85,40 @@ msgstr "Calculando…"
 msgid "tools.status.query_failed"
 msgstr "No se pudo comprobar el plano"
 
+#. 'count' is the number of roads orders confirmed and waiting for the next step.
+msgid "tools.status.queued"
+msgstr "En cola: {count, number}"
+
+#. Confirming sent nothing: what the plan would get now is not what was shown.
+msgid "tools.status.plan_changed"
+msgstr "No enviado: el plano cambió desde que se mostró, revísalo"
+
+#. Confirming sent nothing: the plan was still being checked.
+msgid "tools.status.not_ready"
+msgstr "No enviado: espera a que se compruebe el plano"
+
+#. Why a confirmed roads plan came back to the tool; one per reason of roads.build.
+msgid "tools.rejected.not_buildable"
+msgstr "Rechazado: algo ya no se puede construir"
+
+msgid "tools.rejected.unknown_type"
+msgstr "Rechazado: tipo de camino desconocido"
+
+msgid "tools.rejected.result_changed"
+msgstr "Rechazado: el terreno cambió desde que confirmaste"
+
+#. The order was withdrawn before it was applied.
+msgid "tools.rejected.withdrawn"
+msgstr "Retirado"
+
+#. A reason this tool has no text for, such as one of a mod.
+msgid "tools.rejected.other"
+msgstr "Rechazado"
+
+#. Written over a confirmed road waiting in the queue.
+msgid "tools.mark.queued"
+msgstr "En cola"
+
 #. Class of a part of the plan, written over it next to its pattern (validity is never only a colour).
 msgid "tools.class.buildable"
 msgstr "Se puede construir"

@@ -26,13 +26,19 @@ public sealed class RoadToolSession
     /// <summary>Called every frame, after the valley took the publications; it builds nothing while nothing changes.</summary>
     public void Frame()
     {
-        if (!_feed.Frame(_selector.Active == ToolKind.Roads))
+        var open = _selector.Active == ToolKind.Roads;
+        if (!_feed.Frame(open))
         {
             return;
         }
 
         _node.ShowResult(_feed.Result);
         _panel.SetPlanState(new ToolPanelState(
-            _feed.Summary, _feed.IsCalculating, _feed.HasPlan, _feed.CanUndo, _feed.CanRedo));
+            _feed.Summary, _feed.IsCalculating, _feed.HasPlan, _feed.CanUndo, _feed.CanRedo)
+        {
+            // The panel of another tool does not count the roads orders; the mark in the world does (2b-3).
+            Queued = open ? _feed.Queued.Count : 0,
+            Outcome = RoadRejectionTexts.StatusOf(_feed.Outcome),
+        });
     }
 }

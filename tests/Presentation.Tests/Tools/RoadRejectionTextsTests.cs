@@ -12,25 +12,25 @@ public class RoadRejectionTextsTests
 {
     [Fact]
     public void APartThatCannotBeBuilt_HasItsText() =>
-        Assert.Equal("tools.rejected.not_buildable", RoadRejectionTexts.Of(BuildRoadRejections.NotBuildable));
+        Assert.Equal("tools.rejected.not_buildable", RoadRejectionTexts.Of(BuildRoadRejections.NotBuildable).Value);
 
     [Fact]
     public void AnUnknownType_HasItsText() =>
-        Assert.Equal("tools.rejected.unknown_type", RoadRejectionTexts.Of(BuildRoadRejections.UnknownType));
+        Assert.Equal("tools.rejected.unknown_type", RoadRejectionTexts.Of(BuildRoadRejections.UnknownType).Value);
 
     [Fact]
     public void AResultThatChanged_HasItsText() =>
-        Assert.Equal("tools.rejected.result_changed", RoadRejectionTexts.Of(RejectionReasons.ResultChanged));
+        Assert.Equal("tools.rejected.result_changed", RoadRejectionTexts.Of(RejectionReasons.ResultChanged).Value);
 
     // An order withdrawn comes back with no reason.
     [Fact]
     public void NoReason_IsAnOrderWithdrawn() =>
-        Assert.Equal("tools.rejected.withdrawn", RoadRejectionTexts.Of(ReasonCode.None));
+        Assert.Equal("tools.rejected.withdrawn", RoadRejectionTexts.Of(ReasonCode.None).Value);
 
     // A code no one here knows, such as one of a mod.
     [Fact]
     public void AnUnknownCode_HasTheGeneralText() =>
-        Assert.Equal("tools.rejected.other", RoadRejectionTexts.Of(new ReasonCode(77)));
+        Assert.Equal("tools.rejected.other", RoadRejectionTexts.Of(new ReasonCode(77)).Value);
 
     // CA-H018b2b2-2: a plan that comes back says why in the status of the panel.
     [Fact]
@@ -38,7 +38,7 @@ public class RoadRejectionTextsTests
     {
         var outcome = new ConfirmationOutcome(ConfirmationResult.Returned, 3) { Reason = RejectionReasons.ResultChanged };
 
-        Assert.Equal("tools.rejected.result_changed", RoadRejectionTexts.StatusOf(outcome));
+        Assert.Equal("tools.rejected.result_changed", RoadRejectionTexts.StatusOf(outcome)?.Value);
     }
 
     // [PREGUNTA: aplicada la recomendada] A confirmation that sent nothing because the preview changed, was not ready
@@ -50,7 +50,7 @@ public class RoadRejectionTextsTests
     [InlineData(ConfirmationResult.Sent, null)]
     [InlineData(ConfirmationResult.Problems, null)]
     public void TheStatusOfAConfirmation_SaysWhyNothingWasSent(ConfirmationResult result, string? key) =>
-        Assert.Equal(key, RoadRejectionTexts.StatusOf(new ConfirmationOutcome(result, 3)));
+        Assert.Equal(key, RoadRejectionTexts.StatusOf(new ConfirmationOutcome(result, 3))?.Value);
 
     [Fact]
     public void NoOutcome_HasNoStatus() => Assert.Null(RoadRejectionTexts.StatusOf(null));
