@@ -66,11 +66,7 @@ public sealed class CameraController
     public UploadFocus UploadFocus => _uploadFocus;
 
     /// <summary>A right click that was not a drag nor over the interface: the "back" of the tools (story 081b).</summary>
-    public event Action? RightClicked
-    {
-        add => _ = _settings;
-        remove => _ = _settings;
-    }
+    public event Action? RightClicked;
 
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
 
@@ -112,7 +108,13 @@ public sealed class CameraController
             return;
         }
 
-        _gestures.Handle(_recognizer.Release(button, point), _viewport);
+        var gesture = _recognizer.Release(button, point);
+        _gestures.Handle(gesture, _viewport);
+        // Two quick right clicks are two steps back, not a double click.
+        if (gesture is { Button: PointerButton.Right, Kind: GestureKind.Click or GestureKind.DoubleClick })
+        {
+            RightClicked?.Invoke();
+        }
     }
 
     public void PointerMoved(ScreenPoint point)

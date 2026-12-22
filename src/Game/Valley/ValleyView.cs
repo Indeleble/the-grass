@@ -143,6 +143,8 @@ public partial class ValleyView : Node3D
         var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
         var selector = ToolSelectorOf(game, roadsPlan, controls);
         _toolBar.Attach(selector, _texts.Catalogue);
+        _camera.ActiveProfile = () => selector.ActiveProfile;
+        _camera.BackRequested += selector.Back;
         var ground = new TerrainHeightSampler(relief, layout);
         var magnet = RoadMagnetSetupOf(game, controls, () => networkTap.Network);
         var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet);

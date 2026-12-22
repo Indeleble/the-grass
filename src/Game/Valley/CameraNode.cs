@@ -21,6 +21,9 @@ public partial class CameraNode : Camera3D
     private PivotMarker _marker = null!;
     private CameraController? _controller;
 
+    // Technical value: the id of the action "back" in the controls of data/.
+    private const string BackAction = "back";
+
     // The keys of the clock (story 026): resolved with the same controls as the camera's, and handed to the clock.
     private ActionResolver _resolver = null!;
     private InputProfile _profile = null!;
@@ -51,6 +54,15 @@ public partial class CameraNode : Camera3D
         _timeActions = new TimeActions(game.Clock, TimeSettingsBootstrap.Settings(game.Content).Speeds.Count);
         Subscribe();
     }
+
+    /// <summary>
+    /// Escape, or a right click that was not a drag, outside a text field: the "back" of the tools (story 081b). Escape is
+    /// resolved with <see cref="ActiveProfile"/>.
+    /// </summary>
+    public event Action<BackTrigger>? BackRequested;
+
+    /// <summary>The profile of the active tool, to resolve "back" with; without one, the profile with no tool.</summary>
+    public Func<InputProfile>? ActiveProfile { get; set; }
 
     /// <summary>What the render uploads first: the pivot and the ground in view (valid once <see cref="Attach"/> has run).</summary>
     public UploadFocus UploadFocus => _controller!.UploadFocus;
@@ -108,6 +120,7 @@ public partial class CameraNode : Camera3D
 
     private void Subscribe()
     {
+        _controller!.RightClicked += OnRightClicked;
         _input.KeyPressed += OnKeyPressed;
         _input.KeyReleased += OnKeyReleased;
         _input.ButtonPressed += OnButtonPressed;
@@ -126,6 +139,7 @@ public partial class CameraNode : Camera3D
             return;
         }
 
+        _controller.RightClicked -= OnRightClicked;
         _input.KeyPressed -= OnKeyPressed;
         _input.KeyReleased -= OnKeyReleased;
         _input.ButtonPressed -= OnButtonPressed;
@@ -146,7 +160,18 @@ public partial class CameraNode : Camera3D
         {
             _timeActions.Handle(action, textFieldFocused);
         }
+
+        // With a text field active, Escape is the field's (CA-H081b-3).
+        var profile = ActiveProfile?.Invoke() ?? _profile;
+        if (!textFieldFocused
+            && _resolver.TryResolve(profile, press, InputGesture.Press, AlwaysMet.Instance, out var back)
+            && back == BackAction)
+        {
+            BackRequested?.Invoke(BackTrigger.Escape);
+        }
     }
+
+    private void OnRightClicked() => BackRequested?.Invoke(BackTrigger.RightClick);
 
     private void OnKeyReleased(string physicalKey) =>
         _controller!.KeyChanged(new KeyPress(physicalKey, string.Empty), down: false);
