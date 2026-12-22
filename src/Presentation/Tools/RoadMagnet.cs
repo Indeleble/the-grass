@@ -52,6 +52,12 @@ public readonly record struct MagnetResult(Mm2 Point, Anchor Anchor, MagnetTarge
 
     /// <summary>A candidate was within reach but a pixel covers too much ground to join: "come closer to join".</summary>
     public bool MustComeCloser { get; init; }
+
+    /// <summary>
+    /// The cursor would engage the last point of the stroke in progress if it were a candidate, with the magnet on or
+    /// off: the click confirms instead of placing a point (rule 11, story 081a).
+    /// </summary>
+    public bool OnLastPoint { get; init; }
 }
 
 /// <summary>
@@ -94,7 +100,11 @@ public sealed class RoadMagnet
     {
         ArgumentNullException.ThrowIfNull(screen);
         var ground = new Mm2(ToMillimetres(xMetres), ToMillimetres(zMetres));
-        var free = new MagnetResult(ground, default, MagnetTarget.None) { PointIndex = NoPoint };
+        var free = new MagnetResult(ground, default, MagnetTarget.None)
+        {
+            PointIndex = NoPoint,
+            OnLastPoint = IsOnTheLastPoint(ground, screen),
+        };
         if (!isOn)
         {
             return free;
@@ -108,12 +118,35 @@ public sealed class RoadMagnet
             return free;
         }
 
+        // The last point is under the cursor only if the magnet would choose it were it a candidate (rule 4); what
+        // the magnet shows is still the best real candidate.
+        var onLastPoint = free.OnLastPoint && WouldChooseTheLastPoint(engaged, screen);
         if (screen.MetresPerPixelAtCursor > _parameters.MaxLayoutMPerPx)
         {
-            return free with { MustComeCloser = true };
+            return free with { MustComeCloser = true, OnLastPoint = onLastPoint };
         }
 
-        return Best(engaged, screen).Result;
+        return Best(engaged, screen).Result with { OnLastPoint = onLastPoint };
+    }
+
+    private bool WouldChooseTheLastPoint(List<Candidate> engaged, IMagnetScreen screen)
+    {
+        var lastPoint = LastPointCandidate();
+        return ReferenceEquals(Best([.. engaged, lastPoint], screen), lastPoint);
+    }
+
+    // The last point of the stroke in progress is no candidate, but the cursor that would engage it is over it: the
+    // same distances, so that a click there never places another point closer than the spacing (rule 11, story 081a).
+    // Read from the live points, not CurrentPlanStroke: that copies the stroke, and this runs every frame (r646 m-2).
+    private bool IsOnTheLastPoint(Mm2 ground, IMagnetScreen screen) =>
+        _plan.CurrentStroke is { Count: > 0 } current && Engages(ground, current[^1], null, screen);
+
+    // The last point as the candidate it would be, measured as IsOnTheLastPoint measures it: on the terrain.
+    private Candidate LastPointCandidate()
+    {
+        var last = _plan.CurrentStroke.Count - 1;
+        var result = new MagnetResult(_plan.CurrentStroke[last], default, MagnetTarget.PlanPoint) { PointIndex = last };
+        return new(result, null, ((long)_plan.Strokes.Count << 32) + last);
     }
 
     // A node of the network or of the plan wins over a section; then the closer on screen; then the network; then

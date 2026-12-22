@@ -158,6 +158,82 @@ public class RoadMagnetTests
         Assert.Equal(MagnetTarget.None, result.Target);
     }
 
+    // CA-H081a-2: closer than the spacing to the last point it would engage, whatever the screen says: that click
+    // confirms. At the spacing and out of the pixels, it does not.
+    [Theory]
+    [InlineData(51.999, true)]
+    [InlineData(52.0, false)]
+    public void TheLastPointOfTheStrokeInProgress_IsUnderTheCursorUpToTheSpacing(double zMetres, bool expected)
+    {
+        _plan.PlacePoint(50, 50);
+
+        var result = Resolve(50, zMetres, new FakeScreen(Mm(50, zMetres), NearMPerPx) { Default = 1000 });
+
+        Assert.Equal(expected, result.OnLastPoint);
+    }
+
+    // CA-H081a-2: within the pixels and the metres, beyond the spacing, it is under the cursor too.
+    [Theory]
+    [InlineData(10.0, true)]
+    [InlineData(10.001, false)]
+    public void TheLastPointWithinThePixels_IsUnderTheCursor(double pixels, bool expected)
+    {
+        _plan.PlacePoint(50, 50);
+
+        var result = Resolve(50, 53, new FakeScreen(new Mm2(50_000, 53_000), NearMPerPx) { Default = pixels });
+
+        Assert.Equal(expected, result.OnLastPoint);
+    }
+
+    // CA-H081a-2 [PREGUNTA: aplicada la recomendada]: with the magnet off, the same distances say it.
+    [Fact]
+    public void WithTheMagnetOff_TheLastPointIsStillUnderTheCursor()
+    {
+        _plan.PlacePoint(50, 50);
+
+        var result = Resolve(50, 51.999, new FakeScreen(Mm(50, 51.999), NearMPerPx) { Default = 1000 }, isOn: false);
+
+        Assert.True(result.OnLastPoint);
+    }
+
+    // CA-H081a-2: also when the last point is a node of the network the stroke ends on.
+    [Fact]
+    public void TheNodeTheStrokeInProgressEndsOn_IsUnderTheCursor()
+    {
+        _plan.PlacePoint(10, 10, new Anchor(AnchorKind.Node, _westNode));
+
+        var result = Resolve(11, 11, new FakeScreen(new Mm2(11_000, 11_000), NearMPerPx));
+
+        Assert.True(result.OnLastPoint);
+    }
+
+    // CA-H081a-2 (previa r646 M-2): the last point is under the cursor only if the magnet would choose it among the
+    // candidates it engages: a node of the network closer on screen wins, and the click joins it.
+    [Theory]
+    [InlineData(1, 9, MagnetTarget.Node, false)]
+    [InlineData(9, 1, MagnetTarget.Node, true)]
+    public void TheLastPointAndANodeEngaged_TheCloserOnScreenWins(
+        double nodePx, double lastPx, MagnetTarget target, bool onLastPoint)
+    {
+        _plan.PlacePoint(10, 14);
+        var screen = new FakeScreen(new Mm2(10_000, 10_500), NearMPerPx) { [West] = nodePx, [new Mm2(10_000, 14_000)] = lastPx };
+
+        var result = Resolve(10, 10.5, screen);
+
+        Assert.Equal((target, onLastPoint), (result.Target, result.OnLastPoint));
+    }
+
+    // CA-H081a-3: the end of a finished stroke is no last point: without a stroke in progress nothing confirms.
+    [Fact]
+    public void WithNoStrokeInProgress_NoPointIsTheLast()
+    {
+        FinishedStroke((50, 50), (60, 50));
+
+        var result = Resolve(60, 50.5, new FakeScreen(new Mm2(60_000, 50_500), NearMPerPx));
+
+        Assert.False(result.OnLastPoint);
+    }
+
     // CA-H043-3: nor is the node of the network the stroke in progress last engaged, also through a foot near it.
     [Fact]
     public void NodeTheStrokeInProgressEndsOn_IsNoCandidate()

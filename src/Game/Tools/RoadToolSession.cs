@@ -21,6 +21,9 @@ public sealed class RoadToolSession
         panel.RedoPressed += feed.Redo;
         panel.DiscardConfirmed += feed.Discard;
         panel.ConfirmPressed += feed.Confirm;
+
+        // Enter and the click on the last point confirm as the button does (story 081a).
+        node.ConfirmRequested += feed.Confirm;
     }
 
     /// <summary>Called every frame, after the valley took the publications; it builds nothing while nothing changes.</summary>

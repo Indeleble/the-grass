@@ -19,6 +19,7 @@ public sealed record RoadScenarioSetup(
     Camera3D Camera,
     TerrainHeightSampler Ground,
     ToolSelector Selector,
+    ToolPlan Plan,
     RoadToolFeed Feed,
     PlanMarkModel Marks,
     Func<bool> TerrainBuilt);
@@ -203,8 +204,8 @@ public partial class RoadScenarioRunner : Node
                 Click(new Vector2((float)step.X, (float)step.Y), doubleClick: false);
                 break;
             case ScenarioStepKind.Finish:
-                Godot.Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Enter, Pressed = true });
-                Godot.Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Enter, Pressed = false });
+                // Enter confirms since story 081a: the step only finishes the stroke (CA-H081a-5).
+                world.Plan.FinishStroke();
                 break;
             case ScenarioStepKind.Undo:
                 world.Feed.Undo();

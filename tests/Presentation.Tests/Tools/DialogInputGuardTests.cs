@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using TheGrass.Presentation.Tools;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>Previa r646 M-1: with the dialog of discarding open, Escape closes it and Enter confirms nothing (rule 15).</summary>
+public sealed class DialogInputGuardTests
+{
+    private readonly FakeDialog _dialog = new();
+    private readonly List<BackTrigger> _backs = [];
+    private readonly DialogInputGuard _guard;
+
+    public DialogInputGuardTests() => _guard = new DialogInputGuard(_dialog, _backs.Add);
+
+    [Theory]
+    [InlineData(BackTrigger.Escape)]
+    [InlineData(BackTrigger.RightClick)]
+    public void Back_WithTheDialogOpen_ClosesItAndDoesNotGoBack(BackTrigger trigger)
+    {
+        _dialog.IsOpen = true;
+
+        _guard.Back(trigger);
+
+        Assert.False(_dialog.IsOpen);
+        Assert.Empty(_backs);
+    }
+
+    [Fact]
+    public void Back_WithNoDialog_GoesBack()
+    {
+        _guard.Back(BackTrigger.Escape);
+
+        Assert.Equal([BackTrigger.Escape], _backs);
+    }
+
+    [Fact]
+    public void Confirm_WithTheDialogOpen_DoesNothing()
+    {
+        _dialog.IsOpen = true;
+        var confirmed = 0;
+
+        var taken = _guard.Confirm(() => ++confirmed > 0);
+
+        Assert.False(taken);
+        Assert.Equal(0, confirmed);
+        Assert.True(_dialog.IsOpen);
+    }
+
+    [Fact]
+    public void Confirm_WithNoDialog_Confirms()
+    {
+        Assert.True(_guard.Confirm(() => true));
+    }
+
+    private sealed class FakeDialog : IModalDialog
+    {
+        public bool IsOpen { get; set; }
+
+        public void Close() => IsOpen = false;
+    }
+}

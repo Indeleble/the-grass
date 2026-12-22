@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TheGrass.Game.Valley;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
@@ -250,6 +251,87 @@ public sealed class CameraControllerTests
         _controller.PointerMoved(new ScreenPoint(701, 400));
 
         Assert.Equal(new CameraState(2000, 2000, 150, 0, 45), Desired);
+    }
+
+    // CA-H081b-2: the right click that was not a drag is "back"; the one that was a drag only moves the camera.
+    [Fact]
+    public void RightClick_WithoutADrag_TellsOnce()
+    {
+        var told = 0;
+        _controller.BackClicked += () => told++;
+
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true);
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
+
+        Assert.Equal(1, told);
+    }
+
+    [Fact]
+    public void RightClick_TwiceInARow_TellsTwice()
+    {
+        var told = 0;
+        _controller.BackClicked += () => told++;
+
+        for (var click = 0; click < 2; click++)
+        {
+            _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true);
+            _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
+        }
+
+        Assert.Equal(2, told);
+    }
+
+    // Previa r646 m-1: the click that goes back is the one data/ binds to "back", not a button fixed in the code.
+    [Fact]
+    public void BackBoundToTheMiddleButton_TheMiddleClickTellsAndTheRightOneDoesNot()
+    {
+        var controls = ValleyFixtures.Controls with
+        {
+            Bindings = [.. ValleyFixtures.Controls.Bindings.Select(binding =>
+                binding is { Action: "back", Input: "mouse_right" } ? binding with { Input = "mouse_middle" } : binding)],
+        };
+        var world = new CameraWorld(
+            CameraFixtures.Relief(MapSizeM, (_, _) => 0), CameraFixtures.Layout(MapSizeM), new Dry(), MapSizeM, View);
+        var controller = new CameraController(CameraFixtures.Initial, controls, world, new ManualTime());
+        var told = new System.Collections.Generic.List<PointerButton>();
+        var clicking = PointerButton.Left;
+        controller.BackClicked += () => told.Add(clicking);
+
+        foreach (var button in new[] { PointerButton.Right, PointerButton.Middle })
+        {
+            clicking = button;
+            controller.ButtonChanged(button, Middle, KeyModifiers.None, down: true);
+            controller.ButtonChanged(button, Middle, KeyModifiers.None, down: false);
+        }
+
+        Assert.Equal([PointerButton.Middle], told);
+    }
+
+    [Fact]
+    public void RightDrag_DoesNotTell()
+    {
+        var told = 0;
+        _controller.BackClicked += () => told++;
+        var to = new ScreenPoint(700, 400);
+
+        Drag(PointerButton.Right, Middle, to);
+        _controller.ButtonChanged(PointerButton.Right, to, KeyModifiers.None, down: false);
+
+        Assert.Equal(0, told);
+    }
+
+    [Fact]
+    public void RightClick_OverTheInterface_OrLeftClick_DoesNotTell()
+    {
+        var told = 0;
+        _controller.BackClicked += () => told++;
+
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true, overInterface: true);
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
+        _controller.ButtonChanged(PointerButton.Left, Middle, KeyModifiers.None, down: true);
+        _controller.ButtonChanged(PointerButton.Left, Middle, KeyModifiers.None, down: false);
+
+        Assert.Equal(0, told);
     }
 
     [Fact]

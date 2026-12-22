@@ -109,7 +109,10 @@ public sealed class ToolSelector
         return true;
     }
 
-    /// <summary>Leaves the tool only for Escape, and only when its plan has nothing to step back from.</summary>
+    /// <summary>
+    /// Both triggers step back, undoing points too (rule 2b, story 081b); only Escape leaves the tool, and only when its plan
+    /// has nothing to step back from.
+    /// </summary>
     public void Back(BackTrigger trigger)
     {
         if (Active is not { } tool)
@@ -117,8 +120,7 @@ public sealed class ToolSelector
             return;
         }
 
-        var escape = trigger == BackTrigger.Escape;
-        if (!PlanOf(tool).TryStepBack(undoesPoints: escape) && escape)
+        if (!PlanOf(tool).TryStepBack(undoesPoints: true) && trigger == BackTrigger.Escape)
         {
             Exit();
         }

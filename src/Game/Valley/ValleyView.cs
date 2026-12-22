@@ -143,15 +143,20 @@ public partial class ValleyView : Node3D
         var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
         var selector = ToolSelectorOf(game, roadsPlan, controls);
         _toolBar.Attach(selector, _texts.Catalogue);
+        _camera.ActiveProfile = () => selector.ActiveProfile;
+        // With the dialog of discarding open, "back" closes it and Enter confirms nothing (rule 15, previa r646 M-1).
+        var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
+        _camera.BackRequested += dialogGuard.Back;
         var ground = new TerrainHeightSampler(relief, layout);
         var magnet = RoadMagnetSetupOf(game, controls, () => networkTap.Network);
         var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet);
         _roadTool.Attach(roadTool);
+        _roadTool.DialogGuard = dialogGuard;
         _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _toolBar.Panel);
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
 #if TOOLS
         var feed = _feed;
-        _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsFeed, roadTool.Marks, () => feed.Built));
+        _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsPlan, roadsFeed, roadTool.Marks, () => feed.Built));
 #endif
     }
 

@@ -31,6 +31,9 @@ public sealed class CameraActions : IGestureContext
     private const string ZoomWheel = "zoom_wheel";
     private const string WheelInput = "mouse_wheel";
 
+    // Technical value: the id of the action "back" in the controls of data/ (story 081b).
+    private const string BackAction = "back";
+
     // Actions of the camera context that the camera does not run yet: following a colonist and the adaptive rate.
     private static readonly string[] Other = ["pan_drag", "orbit", ZoomWheel, "stop_following", "toggle_adaptive_rate"];
 
@@ -105,6 +108,14 @@ public sealed class CameraActions : IGestureContext
         var input = InputOf(button);
         return _bindings.Any(binding => binding.Input == input && binding.Gesture == gesture
             && binding.Modifiers == modifiers && _profile.Contexts.Contains(binding.Context));
+    }
+
+    /// <summary>Whether a click of this button goes back, as the controls of data/ bind "back" (previa r646 m-1).</summary>
+    public bool IsBackClick(PointerButton button, KeyModifiers modifiers)
+    {
+        var input = InputOf(button);
+        return _resolver.TryResolve(_profile, new KeyPress(input, input, modifiers), InputGesture.Click, _conditions, out var action)
+            && action == BackAction;
     }
 
     private static string InputOf(PointerButton button) => button switch
