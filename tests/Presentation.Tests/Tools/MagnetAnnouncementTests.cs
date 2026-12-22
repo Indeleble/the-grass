@@ -329,6 +329,25 @@ public class MagnetAnnouncementTests
         Assert.Equal((2, 3), (announcement?.BranchesBefore, announcement?.BranchesAfter));
     }
 
+    // Previa r590 M1: a T on a span of the stroke in progress reads its branches off that stroke, not off the halves
+    // of a finished stroke of the plan nearby, even when the assembler leaves the stroke in progress one section with
+    // the click. The finished one runs almost along the new branch: read off it, the angle would forbid the T.
+    [Fact]
+    public void OnASpanOfTheStrokeInProgress_WithAFinishedStrokeNearby_IsAJunctionInTWithTheFittedPlan()
+    {
+        FinishedStroke((105, 160), (115, 160));
+        foreach (var (x, z) in new[] { (100, 100), (140, 100), (140, 130), (110, 130) })
+        {
+            _plan.PlacePoint(x, z);
+        }
+
+        var foot = new MagnetResult(new Mm2(110_000, 100_000), default, MagnetTarget.PlanSpan) { PointIndex = -1 };
+
+        var announcement = MagnetAnnouncement.Of(foot, _plan, Publish(), Rules, WithTheClick(foot));
+
+        Assert.Equal(MagnetJoin.TJunction, announcement?.Join);
+    }
+
     // CA-H044-4
     [Theory]
     [InlineData("tools.snap.t_junction")]
