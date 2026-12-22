@@ -105,6 +105,20 @@ public class OrderTrackerTests
         Assert.Equal([other], _tracker.TakeSettled(Wall.ToolId).Select(order => order.Ticket));
     }
 
+    // Previa m-1: the tool asks every frame while an order is queued, which with the game paused can last a long time.
+    [Fact]
+    public void TakeSettled_WithAnOrderQueuedAndNoneSettled_AllocatesNothing()
+    {
+        _tracker.Submit(new Order(1), Road);
+        _tracker.TakeSettled(Road.ToolId);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var taken = _tracker.TakeSettled(Road.ToolId);
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Empty(taken);
+    }
+
     // CA-H009-5
     [Fact]
     public void TheOutcomeOfATicketThatIsNotFollowed_DoesNothing()
