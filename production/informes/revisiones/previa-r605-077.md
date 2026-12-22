@@ -42,10 +42,16 @@
   - con el desvío máximo del barrido de la 077 y con una rama desviada a propósito hasta ese límite menos 1 mrad: ni `Bend` ni plataforma, y las dos tiras con los mismos dos vértices de corte;
   - con el límite más 1 mrad: el nodo tiene su pieza de quiebro, como hoy.
 
+## Repaso tras los arreglos (`07318a9b..99f43bf7`, 2026-12-22)
+- **M1 cerrado.** `StrokeNodesGoldenVectors` mide ahora en mrad contra `GentleTurnMrad` (2·acos(1 − t/R), calculado de `data/`, 51,64 mrad). `StrokeNodesTurnSweep` barre 3°-39° cada 0,5° y en los dos sentidos, comprueba cada nodo y anota el máximo (24,2 mrad a 7,5°, el doble de holgado que el límite; coincide con mi estimación de ≤ 42). La ficha 077 (CA-H077-2b y Desviaciones) y el texto de CA-H078-2 (un solo corte compartido, `IsInLine` intacto, test a límite ∓ 1 mrad) coinciden con lo propuesto.
+- **M2 cerrado.** D4 reescrita («sí pasa con los datos de hoy») y la excepción, decidida por el usuario (2026-12-22), queda fijada por `ArcWhoseHalvesRoundToLines_HasNoNode` (3,5°, 4°, 5°, −4°: afirma que el arco existe, que su mitad sale con flecha 0 y que `Split` devuelve el trazo sin partir) y por `FromTheFirstTurnWithAMiddleNode_EveryLargerTurnHasOne` (desde 5,5°, todo giro mayor tiene nodo). Recomendación: la principal anota la excepción en la especificación.
+- **Tests sin fallo inicial: aceptable.** Son guardas de regresión de un comportamiento que ya existía; no hay implementación nueva a la que preceda un test. Lo justifican por escrito en la ficha, y los tests tienen aserciones que fallarían ante un cambio (M2 asegura la causa, la flecha 0, no solo el resultado). Nada que exigir al TDD aquí.
+- Menor, sin acción: el límite del barrido es holgado, no ajustado; vale como guarda del límite de la 078, no como medida fina.
+
 ## Para la principal
 - Pasar TD-155 a cerrada en el registro (pagada en `e0cbfbcb`).
-- Corregir la viñeta de CA-H078-2 con el texto de arriba; también afecta a la cota que cita CA-H077-2b.
-- La [PREGUNTA] de M2 es para el usuario.
+- Anotar en la especificación la excepción de M2 a la regla 2 (decidida por el usuario).
+- Batería: no ejecutada por el revisor; cito el verde de la ficha (9086 + 2213, lentas de Geometry 27, SimCli `b8dd4e089ab7259d`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
