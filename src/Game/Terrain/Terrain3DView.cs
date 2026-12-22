@@ -90,6 +90,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         // The build rebuilds every level of every map, so no mipmap waits after it.
         Commit(UpdateAllMaps);
         _stale.Clear();
+        _roads?.Dispose();
         _roads = roads;
     }
 

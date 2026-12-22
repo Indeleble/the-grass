@@ -10,7 +10,7 @@ namespace TheGrass.Game.Terrain;
 /// tile, two half floats per sample (distance in metres, kind), and an indirection texture with one texel per view chunk
 /// (0 = no road, layer + 1). Every image and buffer is made in the constructor, so writing a tile never allocates.
 /// </summary>
-public sealed class RoadTileTextures
+public sealed class RoadTileTextures : IDisposable
 {
     // A technical limit: the indirection holds layer + 1 in a half float, exact only up to 2048.
     private const int LayersMaxExact = 2047;
@@ -27,7 +27,10 @@ public sealed class RoadTileTextures
     private readonly Image _indirectionImage;
     private bool _indirectionChanged;
 
-    /// <exception cref="ArgumentException">The map is not whole chunks, or there are more layers than the indirection can name.</exception>
+    /// <exception cref="ArgumentException">
+    /// The map is not whole chunks, the road field cuts it into chunks of another side, or there are more layers than the
+    /// indirection can name.
+    /// </exception>
     public RoadTileTextures(TerrainHeightLayout layout, TerrainRoadSource roads)
     {
         ArgumentNullException.ThrowIfNull(roads);
@@ -36,10 +39,10 @@ public sealed class RoadTileTextures
             throw new ArgumentException($"At most {LayersMaxExact} road tiles can be resident, not {roads.TilesResidentMax}.", nameof(roads));
         }
 
+        _slots = RoadTileSlots.ForView(layout, roads.Field, roads.TilesResidentMax, message => GD.PushWarning(message));
         _chunksX = layout.WidthCells / layout.ChunkSideCells;
         var chunksZ = layout.HeightCells / layout.ChunkSideCells;
         _samplesPerSide = (roads.Field.ChunkSideMm / roads.Field.CellMm) + 1;
-        _slots = new RoadTileSlots(_chunksX * chunksZ, roads.TilesResidentMax, message => GD.PushWarning(message));
         _scratchSamples = new byte[_samplesPerSide * _samplesPerSide * ChannelsPerSample * BytesPerHalf];
         _scratchLayer = Image.CreateEmpty(_samplesPerSide, _samplesPerSide, false, Image.Format.Rgh);
         _indirectionImage = Image.CreateEmpty(_chunksX, chunksZ, false, Image.Format.Rh);
@@ -79,6 +82,18 @@ public sealed class RoadTileTextures
         {
             SetIndirection(chunkIndex, 0);
         }
+    }
+
+    /// <summary>
+    /// Frees the textures and images on the card now: a rebuild would otherwise hold the old array (some 17 MB with a
+    /// thousand layers) until the collector finalises its wrappers (review r649, finding 1).
+    /// </summary>
+    public void Dispose()
+    {
+        Layers.Dispose();
+        Indirection.Dispose();
+        _scratchLayer.Dispose();
+        _indirectionImage.Dispose();
     }
 
     public void CommitTiles()
