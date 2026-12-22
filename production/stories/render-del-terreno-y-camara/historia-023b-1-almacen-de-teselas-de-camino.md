@@ -1,11 +1,11 @@
 # Historia 023b-1: Almacén de teselas de camino en el adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (023b-0 y 036 integradas el 2026-12-22). 5 archivos de producción contados contra `main` en `74c2833c` (2026-12-22, sesión r623). Pasa a Lista cuando las dos estén integradas
+> **Estado**: En curso (sesión r647-023b1). 5 archivos de producción, recontados contra `main` en `3a7671a0` el 2026-12-22
 > **Capa**: Presentación
 > **Tipo**: Integración (reparto de capas con test sin motor; el camino del motor se ve en la 023b-2)
 > **Estimación**: M
-> **Rama**: la que dé la principal
+> **Rama**: sesion/r647-023b1
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-22
 
@@ -53,7 +53,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación para CA-H023b1-2 y -4; el resto, revisión y la captura de la 023b-2.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadTileSlotsTests" -m:1` con las firmas vacías de `RoadTileSlots` (sus miembros lanzan `NotImplementedException`; `NotBuiltError` devuelve una excepción sin mensaje). Con error: 14, Superado: 0.
+```
+ANonPositiveSize_IsRejected(chunkCount: 0, layersMax: 4) [FAIL]
+  Assert.Throws() Failure: Exception type was not an exact match
+  Expected: typeof(System.ArgumentOutOfRangeException)
+  Actual:   typeof(System.NotImplementedException)
+TheErrorOfAViewBuiltWithoutRoads_IsAnInvalidOperationThatSaysSo [FAIL]
+  Assert.Contains() Failure: Sub-string not found
+AChunkThatGetsATile_GetsTheFirstFreeLayer [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
