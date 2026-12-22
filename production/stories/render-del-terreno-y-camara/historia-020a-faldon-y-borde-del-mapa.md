@@ -15,7 +15,7 @@ Parte 1 de 2 de la [020](historia-020-faldon-niebla-y-capturas.md). **Prioridad 
 **Diagnóstico leído en el código (sin motor, por confirmar con captura):**
 - La línea sale arriba y a la izquierda de la captura; si eso es el norte y el oeste (por confirmar con la orientación de la cámara de esa captura), es justo donde la rejilla del render **no** tiene margen: las 48 celdas de más de D125 están al este y al sur (2.048 frente a 2.000).
 - El sombreador del terreno dibuja fuera de las regiones un suelo plano a altura 0 (`_background_mode = 1u`, `terrain_surface.gdshader:59` y `:421`; el adaptador no cambia `world_background`). Entre la última celda (cientos de metros de alto) y ese suelo hay una pared casi vertical de un vértice, en sombra: la línea.
-- Además, el cálculo de normales lee la altura de la celda vecina del oeste y del norte (`terrain_surface.gdshader:548-549`); en la primera fila y columna esa vecina está fuera y vale 0, lo que oscurece el borde aunque se quite el suelo plano.
+- Además, el cálculo de normales lee la altura de la celda vecina del oeste y del norte (`terrain_surface.gdshader:548-551`: oeste en 548-549, norte en 550-551); en la primera fila y columna esa vecina está fuera y vale 0, lo que oscurece el borde aunque se quite el suelo plano.
 
 **Permiso**: `src/Game/Valley/` (P-S), concedido por el usuario el 2026-12-17 (D128).
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), requisitos visuales (borde del mapa)

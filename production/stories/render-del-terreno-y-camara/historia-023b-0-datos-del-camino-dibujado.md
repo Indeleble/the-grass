@@ -32,7 +32,7 @@ Parte 0 de 3 de la [023b](historia-023b-sombreador-de-caminos.md). Deja en `data
 ## Notas de implementación
 - `_fraction` es adimensional: cumple «unidad en el nombre» de `data.md` como la usa el resto de `data/` `[PREGUNTA: aplicada la recomendada: sufijo `_fraction`, como proponía la 023b]`.
 - Las tres fracciones de la obra las decidió el usuario el 2026-12-18 (CA-H023b-3) y los tres del borde salen del prototipo que aprobó (K8); son de aspecto, no de balance: no piden revisión del systems-designer.
-- Ver cómo declara su migración otra tabla con `SchemaMigrations` de versión > 1 antes de escribir la de esta; si el mecanismo exige un archivo nuevo de migraciones, se recuenta (4).
+- Ninguna tabla declara aún una migración real (todas son `new SchemaMigrations(1)`): esta es la primera. Se usa `SchemaMigrations(2)` con `Register(1, step)` (`src/Content/SchemaMigrations.cs:23`), sin archivo nuevo, y el test de CA-H023b0-2 es el primero que ejercita una migración real en una tabla de presentación.
 
 ## Fuera de alcance
 - Leer los valores en el motor (023b-1 y 023b-2).

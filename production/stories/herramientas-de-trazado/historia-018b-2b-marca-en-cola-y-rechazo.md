@@ -1,7 +1,7 @@
 # Historia 018b-2b: Marca «en cola» y motivo del rechazo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Partida (2026-12-22, sesión r623) en [018b-2b-1](historia-018b-2b-1-cola-y-motivo-en-la-herramienta.md) (lógica en `Presentation`), [018b-2b-2](historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) (panel y textos) y [018b-2b-3](historia-018b-2b-3-marca-en-cola-en-el-mundo.md) (marca en el mundo); no se ejecuta, este archivo queda como índice. Recuento contra `main` en `74c2833c` y contra `sesion/r613-018b2` (018b-2a, en curso): 9 archivos de producción, más de 5
+> **Estado**: Partida (2026-12-22, sesión r623) en [018b-2b-1](historia-018b-2b-1-cola-y-motivo-en-la-herramienta.md) (lógica en `Presentation`), [018b-2b-2](historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) (panel y textos) y [018b-2b-3](historia-018b-2b-3-marca-en-cola-en-el-mundo.md) (marca en el mundo); no se ejecuta, este archivo queda como índice. Recuento contra `main` en `74c2833c` y contra `sesion/r613-018b2` (018b-2a, en curso): 10 archivos de producción, más de 5
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Versión del manifiesto**: 2026-12-12b
