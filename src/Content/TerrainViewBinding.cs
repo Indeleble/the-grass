@@ -17,6 +17,13 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="ColourMipmapRegionsPerFrameMax">Most regions whose colour mipmaps one such frame rebuilds.</param>
 /// <param name="FrameRateMedianMinHz">The median frame rate the valley on screen must reach.</param>
 /// <param name="FrameTimeP99MaxMs">The longest frame, at the 99th percentile, the valley on screen may take.</param>
+/// <param name="RoadTilesResidentMax">Most road tiles kept on the graphics card at once.</param>
+/// <param name="RoadInWorksFillOpacityFraction">How opaque the fill of a road in works is: the ghost of the finished one.</param>
+/// <param name="RoadInWorksEdgeOpacityFraction">How opaque the edge of a road in works is.</param>
+/// <param name="RoadEdgeShadeFraction">How bright the edge of a road is, against its fill.</param>
+/// <param name="RoadEdgeNoiseMm">How far the irregular edge of a road strays from its line.</param>
+/// <param name="RoadNoiseWavelengthMm">The wavelength of the noise of the edge and of the earth.</param>
+/// <param name="RoadSurfaceVariationFraction">How much the tone of the earth of a road varies.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -79,7 +86,8 @@ public static class TerrainViewBinding
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, tree =>
         {
-            foreach (var view in tree[Name]!.AsArray().Select(node => node!.AsObject()))
+            // Whatever is not the shape of version 1 is left as it is, for validation to name it.
+            foreach (var view in (tree[Name] as JsonArray ?? []).OfType<JsonObject>())
             {
                 view.Remove("road_in_works_colour");
                 view.Remove("road_pattern_step_mm");
