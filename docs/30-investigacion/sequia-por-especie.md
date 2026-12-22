@@ -13,7 +13,7 @@ origen: investigación bibliográfica sin medidas propias (sesión r669-sequia),
 # Tolerancia a la sequía y necesidad de agua por especie
 
 ## Propósito
-Contrastar con la literatura los parámetros de agua del catálogo del MVP (especificación de vegetación, «Catálogo del MVP» y F1, F2, F5; `data/ecology/vegetation/species.jsonc`) y proponer valores realistas. **No cambia la especificación ni `data/`**: todo valor de aquí es propuesta; si se adopta, va por `/propagate-design-change` (la especificación está aprobada). Contexto fijado por el usuario: el río baja en verano pero no se seca; la franja verde de 2–4 m junto a una zanja vale; la presa tiene que tener sentido (especies que piden mucha agua, y agua guardada para regar y beber).
+Contrastar con la literatura los parámetros de agua del catálogo del MVP (especificación de vegetación, «Catálogo del MVP» y F1, F2, F5; hoy τ, H, margen, raíz y daño solo están en la especificación, no en `data/ecology/vegetation/species.jsonc`) y proponer valores realistas. **No cambia la especificación ni `data/`**: todo valor de aquí es propuesta; si se adopta, va por `/propagate-design-change` (la especificación está aprobada). Contexto fijado por el usuario: el río baja en verano pero no se seca; la franja verde de 2–4 m junto a una zanja vale; la presa tiene que tener sentido (especies que piden mucha agua, y agua guardada para regar y beber).
 
 Convención: **[D]** = dato de la fuente; **[I]** = inferencia de esta sesión. Fecha de consulta de todas las fuentes: 2026-12-22. Varias fuentes se han leído solo por su resumen o por extractos de búsqueda; la columna de confianza lo refleja.
 
@@ -30,7 +30,7 @@ Convención: **[D]** = dato de la fuente; **[I]** = inferencia de esta sesión. 
 ## Hallazgos por especie
 **Chopo (`chopo` / `poplar`).** Freatófito: en llanuras mediterráneas *Populus nigra* enraíza hondo en las gravas freáticas y sufre más que el fresno en años de nivel freático bajo [D: F2]. En un bosque de ribera catalán, chopo y aliso toman agua freática en primavera pero en verano su fuente principal es el agua del suelo, con freático a 0,6–2,2 m [D: F3]. Un descenso sostenido de ≈ 1 m del freático en arenas dio desecación de hojas y muerte de ramas **en tres semanas**; descensos graduales de ≈ 0,5 m no tuvieron efecto medible [D: F1]. En ribera de zona seca, el estrés crece por encima de ≈ 0,5 m de descenso por año y es máximo pasados ≈ 3 m [D: F4, solo resumen]. **Señal previa**: senescencia precoz (hojas amarillas en pleno verano) y «sacrificio de ramas» por cavitación, que reduce la transpiración y salva el resto; la muerte de la copa llega mucho antes que la del árbol [D: F5]. Rebrota de cepa y raíz [I: conocido del género; F5 lo sugiere para la copa].
 
-**Sauce (`sauce` / `willow`).** Las plántulas de sauce son algo más vulnerables que las de chopo a un descenso brusco del agua [D: F6]; las de *Salix alba* tienen una mortalidad significativamente mayor que las de *P. nigra* con el mismo descenso [D: F7, solo resumen]. Necesita más agua y más cerca que el chopo [I].
+**Sauce (`sauce` / `willow`).** Las plántulas de sauce son algo más vulnerables que las de chopo a un descenso brusco del agua [D: F6]; las de *Salix alba* tienen una mortalidad significativamente mayor que las de *P. nigra* con el mismo descenso [D: F7, Guilloy et al. 2011, *Wetlands*, verificado en la web]. Necesita más agua y más cerca que el chopo [I].
 
 **Taray (`taray` / `tamarisk`).** Freatófito **facultativo**: tolera la sequía cuando no llega al freático y redistribuye agua entre capas con la raíz [D: F8]. En el Taklamakán su crecimiento no varió con el freático entre 5 y 24 m, y su potencial hídrico se afectó menos que el de *Populus euphratica* [D: F9]. Con el freático más hondo, menos intercambio gaseoso y más muerte de ramas, pero muy tolerante a la sequía [D: F8]. Rebrota con fuerza [I].
 
@@ -58,8 +58,8 @@ Convención: **[D]** = dato de la fuente; **[I]** = inferencia de esta sesión. 
 | sauce | `tau_humedad_dias` | 45 | **15** | Más sensible que el chopo | F6, F7 | media-baja |
 | sauce | `dano_estres_dia` | 0,01 | **0,004** | Muere antes que el chopo (≈ 250 días naturales, ≈ 41 de juego) | F6, F7 | baja |
 | sauce | H (%) y margen | 50–100, 20 | **55–100, 15** | f_H = 0 con H_ef ≤ 40: solo vive con lámina o suelo muy húmedo al alcance; da sentido a la presa | F6, F7 [I] | baja |
-| taray | τ / daño | 90 / 0,01 | 90 / **0,002** | Tolera la sequía sin freático; casi no muere de sed | F8, F9 | media |
-| retama | τ / daño | 90 / 0,01 | **150** / 0,01 | Raíz de 20 m: amortigua el verano entero; f_H(0) = 0,25 ya la deja vivir | F10 | media |
+| taray | τ / daño | 90 / 0,01 | 90 / **0,002** | Tolera la sequía sin freático; casi no muere de sed. **Sin efecto sobre la supervivencia:** con 5–100 y margen 10, f_H(0) = 0,5 > `v_estres` 0,15, así que hoy ya nunca recibe daño por sed; solo documenta la realidad | F8, F9 | media |
+| retama | τ / daño | 90 / 0,01 | **150** / 0,01 | Raíz de 20 m: amortigua el verano entero; f_H(0) = 0,25 > `v_estres` 0,15 ya la deja vivir. **Sin efecto sobre la supervivencia:** τ 150 solo cambia el crecimiento (S_pot) | F10 | media |
 | romero | H, τ, daño | 15–35, 20; 60; 0,01 | sin cambio | Vive en seco total (f_H(0) = 0,25 > `v_estres`) y se recupera en otoño, como en F11 | F11, F12 | media |
 | romero | `rebrota` | no | sin cambio | Germinadora | F13 | alta |
 | tomillo | todo | — | sin cambio | Sin dato | — | baja |
@@ -81,10 +81,10 @@ Convención: **[D]** = dato de la fuente; **[I]** = inferencia de esta sesión. 
 | F1 | Scott, M. L.; Shafroth, P. B.; Auble, G. T. (1999). Responses of riparian cottonwoods to alluvial water table declines. *Environmental Management* | https://pubs.usgs.gov/publication/70021776 | extracto (403 al abrir) |
 | F2 | Singer, M. B. et al. (2012). Isótopos en anillos de *Populus nigra* y *Fraxinus excelsior* en llanura mediterránea | https://www.st-andrews.ac.uk/~rjsw/all%20pdfs/Singeretal2012.pdf | extracto |
 | F3 | Universitat de Barcelona, depósito (fecha no vista). Fuentes de agua de árboles de ribera mediterráneos | https://diposit.ub.edu/items/99bab96d-0b05-4a63-921b-9032aa56c846 | extracto |
-| F4 | *Global Change Biology* (2022), DOI 10.1111/gcb.16376 (autores no verificados) | https://orca.cardiff.ac.uk/152309/1/gcb.16376.pdf | extracto |
+| F4 | *Global Change Biology* Williams et al. (2022), DOI 10.1111/gcb.16376 (confirmado) | https://orca.cardiff.ac.uk/152309/1/gcb.16376.pdf | extracto |
 | F5 | Rood, S. B.; Patiño, S.; Coombs, K.; Tyree, M. T. (2000). Branch sacrifice: cavitation-associated drought adaptation of riparian cottonwoods. *Trees* 14: 248–257 | https://doi.org/10.1007/s004680050010 | resumen |
 | F6 | Amlin, N. M.; Rood, S. B. (2002). Comparative tolerances of riparian willows and cottonwoods to water-table decline. *Wetlands* 22: 338–346 | https://bioone.org/journals/wetlands/volume-22/issue-2/0277-5212(2002)022[0338:CTORWA]2.0.CO;2/COMPARATIVE-TOLERANCES-OF-RIPARIAN-WILLOWS-AND-COTTONWOODS-TO-WATER-TABLE/10.1672/0277-5212(2002)022[0338:CTORWA]2.0.CO;2.full | extracto |
-| F7 | Guilloy et al. *Trees*, DOI 10.1007/s00468-009-0388-y (año no verificado) | https://link.springer.com/doi/10.1007/s00468-009-0388-y | extracto (acceso cerrado) |
+| F7 | Guilloy et al. (2011), *Wetlands* 31: 1249–1261 (bajada brusca del freático: *S. alba* con más mortalidad que *P. nigra*; verificado en la web). El DOI 10.1007/s00468-009-0388-y (*Trees*) es otro ensayo, con plántulas de *Populus alba*; solo sirve como dato de bajada máxima junto a F17 | https://link.springer.com/doi/10.1007/s00468-009-0388-y | extracto |
 | F8 | Facultative phreatophyte saltcedar, *Journal of Arid Land*, DOI 10.1007/s40333-013-0173-z; Nippert et al. (2010), *Oecologia* | https://link.springer.com/doi/10.1007/s40333-013-0173-z ; https://www.k-state.edu/ecophyslab/pdf's/Nippert%20et%20al.%202010%20Oecologia.pdf | extracto |
 | F9 | Gries, D. et al. (2003). *Tamarix ramosissima* y *Populus euphratica* en el Taklamakán (citado en búsqueda) | https://core.ac.uk/download/151423088.pdf | extracto |
 | F10 | *Hydrology and Earth System Sciences* 6: 913 (2002), balance hídrico de matorral en el sureste de España (autores no verificados) | https://hess.copernicus.org/articles/6/913/2002/hess-6-913-2002.pdf | extracto |
@@ -100,5 +100,5 @@ Convención: **[D]** = dato de la fuente; **[I]** = inferencia de esta sesión. 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada — `dano_estres_dia` por especie en vez de global (campo nuevo del esquema de especie)].
 - [PREGUNTA: ¿rebrote tras muerte por sed en especies que rebrotan? Sin aplicar.]
-- [PREGUNTA: verificar en texto completo F1, F4, F7 y F18 antes de citar sus cifras en la especificación.]
+- [PREGUNTA: verificar en texto completo F1 y F18 antes de citar sus cifras en la especificación.]
 - Los valores propuestos se calibran con el soak (CA-36) como el resto del catálogo (pregunta 14 de la especificación).
