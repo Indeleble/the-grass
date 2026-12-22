@@ -246,3 +246,9 @@ Spike con veredicto **pendiente**: no hay decisiones adoptadas todavía y la tab
 
 ## Variante a medir (decisión del usuario, 2026-12-22)
 Los valores de sequía propuestos en `sequia-por-especie.md` (memoria de humedad más corta en ribera, daño por sed por especie, sauce más exigente) no se aplican a la especificación hasta medirlos aquí: la prueba corre con los valores de la especificación y con los propuestos, y compara supervivencia con y sin presa.
+
+## Criterio de partida (decisión del usuario, 2026-12-22)
+Sin ninguna intervención del jugador, el valle mantiene año tras año un mínimo de agua y una pequeñísima población de árboles, de especies resistentes: es lo que justifica que el grupo se asiente. El juego consiste en **ampliar** esa fertilidad gestionando el agua y mejorando el suelo (por ejemplo, aportando materia orgánica).
+
+- La prueba incluye una ejecución **sin intervención** de al menos cinco años de juego, con los dos juegos de valores de sequía: ninguno vale si esa población de árboles desaparece.
+- El escenario debe mostrar cuánto se amplía la zona fértil al aportar agua y materia orgánica. Que la materia orgánica suba la retención de agua del suelo hay que medirlo como variante: hoy los contratos de suelo e hidrología no lo recogen.
