@@ -287,6 +287,29 @@ public class RoadToolFeedTests
         Assert.Equal(PlanState.Planned, _plan.State);
     }
 
+    // CA-H081a-4: with the plan in red, Enter in the middle of a stroke sends nothing, as the button: the stroke is
+    // finished and kept, and the outcome says where the problem is.
+    [Fact]
+    public void Enter_WithThePlanInRed_SendsNothing_AndKeepsTheStrokeInProgress()
+    {
+        var selector = new ToolSelector(_plan, new ToolPlan(1000), RoadToolInputTests.Profiles());
+        var input = new RoadToolInput(selector, _plan, _ => null);
+        input.ConfirmRequested += _feed.Confirm;
+        selector.Select(ToolKind.Roads);
+        AnsweredPlan();
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive + 10);
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive + 10);
+
+        input.Confirm();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+
+        Assert.Empty(_inbox.Submitted);
+        Assert.Equal(2, _plan.Strokes.Count);
+        Assert.Equal(ConfirmationResult.Problems, _feed.Outcome?.Result);
+    }
+
     // CA-H018b-2a-1 (previa M-1): a confirmed plan is sent although the player closed the tool before the revalidation
     // answered, without waiting for the tool to be opened again.
     [Fact]

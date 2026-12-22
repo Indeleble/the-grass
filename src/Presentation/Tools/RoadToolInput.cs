@@ -49,6 +49,14 @@ public sealed class RoadToolInput(
         return true;
     }
 
+    /// <summary>Asks to confirm the plan: Enter, and the click on the last point (story 081a).</summary>
+#pragma warning disable CS0067 // Signature only until story 081a is implemented.
+    public event Action? ConfirmRequested;
+#pragma warning restore CS0067
+
+    /// <returns>True if the key was the tool's.</returns>
+    public bool Confirm() => Finish();
+
     /// <returns>True if the key was the tool's.</returns>
     public bool Finish()
     {

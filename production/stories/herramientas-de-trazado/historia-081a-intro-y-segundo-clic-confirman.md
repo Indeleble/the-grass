@@ -1,7 +1,8 @@
 # Historia 081a: Intro y el segundo clic sobre el último punto confirman
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de que la 018b-2a (`sesion/r613-018b2`) esté integrada y limpia (partida de la 081 por r617, 2026-12-22; archivos contados contra `main` `da82bcff` y esa rama)
+> **Estado**: En curso
+> **Rama**: sesion/r644-081
 > **Capa**: Presentación
 > **Tipo**: UI (lógica con test)
 > **Estimación**: S
@@ -39,6 +40,21 @@ Volver con Esc y clic derecho (081b); la marca «en cola» y el motivo del recha
 ## Dependencias
 - Depende de: 018b-2a **integrada y limpia**. En serie con 044-046 si vuelven a tocar `RoadMagnet.cs`.
 - Desbloquea: 081b (comparten `ValleyView.cs`).
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadMagnetTests|FullyQualifiedName~RoadToolInputTests|FullyQualifiedName~RoadToolFeedTests" -m:1`, firmas sin comportamiento: `MagnetResult.OnLastPoint` y `RoadToolInput.Confirm`/`ConfirmRequested`):
+```
+RoadToolInputTests.Enter_AsksToConfirmOnceOnlyWithTheRoadsToolDrawing: Expected: Tuple (True, 1) Actual: Tuple (True, 0)
+RoadToolInputTests.ClickOnTheLastPoint_ConfirmsAndPlacesNoPoint: Expected: 1 Actual: 0
+RoadToolInputTests.WithTheMagnetOff_ClickJustShortOfTheSpacing_Confirms: Expected: 1 Actual: 0
+RoadMagnetTests.TheLastPointOfTheStrokeInProgress_IsUnderTheCursorUpToTheSpacing(51.999, True): Expected: True Actual: False
+RoadMagnetTests.TheLastPointWithinThePixels_IsUnderTheCursor(10, True): Expected: True Actual: False
+RoadMagnetTests.WithTheMagnetOff_TheLastPointIsStillUnderTheCursor: Assert.True() Failure
+RoadMagnetTests.TheNodeTheStrokeInProgressEndsOn_IsUnderTheCursor: Assert.True() Failure
+RoadToolFeedTests.Enter_WithThePlanInRed_SendsNothing_AndKeepsTheStrokeInProgress: Expected: Problems Actual: null
+Con error: 8, Superado: 59
+```
+Los de CA-3 (doble clic y extremo de un trazo terminado) pasan ya: fijan lo que no debe cambiar.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

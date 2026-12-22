@@ -52,6 +52,12 @@ public readonly record struct MagnetResult(Mm2 Point, Anchor Anchor, MagnetTarge
 
     /// <summary>A candidate was within reach but a pixel covers too much ground to join: "come closer to join".</summary>
     public bool MustComeCloser { get; init; }
+
+    /// <summary>
+    /// The cursor would engage the last point of the stroke in progress if it were a candidate, with the magnet on or
+    /// off: the click confirms instead of placing a point (rule 11, story 081a).
+    /// </summary>
+    public bool OnLastPoint { get; init; }
 }
 
 /// <summary>
