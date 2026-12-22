@@ -93,7 +93,12 @@ public sealed class RoadTileSlots
         _droppedSinceCommit = 0;
     }
 
-    /// <summary>What the view throws when it is asked for road tiles and was built without roads.</summary>
-    public static InvalidOperationException NotBuiltError() =>
+    /// <summary>The layers of a view of the given layout, whose chunks the road field must share.</summary>
+    /// <exception cref="ArgumentException">The map is not whole chunks, or the field cuts it into chunks of another side.</exception>
+    public static RoadTileSlots ForView(TerrainHeightLayout layout, RoadFieldSettings field, int layersMax, Action<string> diagnostics) =>
+        throw new NotImplementedException();
+
+    /// <summary>What the view throws when it is asked for road tiles and was not built, or was built without roads.</summary>
+    public static InvalidOperationException NotBuiltError(bool viewBuilt) =>
         new("The terrain view was built without roads: give TerrainBuildSource.Roads to write road tiles.");
 }

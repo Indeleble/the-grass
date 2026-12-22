@@ -99,7 +99,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
     public void CommitTiles() => RoadsBuilt().CommitTiles();
 
-    private RoadTileTextures RoadsBuilt() => _roads ?? throw RoadTileSlots.NotBuiltError();
+    private RoadTileTextures RoadsBuilt() => _roads ?? throw RoadTileSlots.NotBuiltError(viewBuilt: _data is not null);
 
     public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
     {

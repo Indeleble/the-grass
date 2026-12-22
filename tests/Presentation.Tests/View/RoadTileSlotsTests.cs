@@ -154,9 +154,62 @@ public class RoadTileSlotsTests
     [Fact]
     public void TheErrorOfAViewBuiltWithoutRoads_IsAnInvalidOperationThatSaysSo()
     {
-        var error = RoadTileSlots.NotBuiltError();
+        var error = RoadTileSlots.NotBuiltError(viewBuilt: true);
 
         Assert.IsType<InvalidOperationException>(error);
         Assert.Contains("without roads", error.Message, StringComparison.Ordinal);
+    }
+
+    // Review r649, finding 3: the same error as UploadChunk before Build.
+    [Fact]
+    public void TheErrorOfAViewNeverBuilt_SaysItHasNotBeenBuilt()
+    {
+        var error = RoadTileSlots.NotBuiltError(viewBuilt: false);
+
+        Assert.IsType<InvalidOperationException>(error);
+        Assert.Contains("has not been built", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("without roads", error.Message, StringComparison.Ordinal);
+    }
+
+    // Review r649, finding 4.
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(Chunks)]
+    public void AChunkOutsideTheView_IsRejectedAsOutOfRange(int chunkIndex)
+    {
+        var slots = Slots(4);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => slots.LayerOf(chunkIndex));
+        Assert.Throws<ArgumentOutOfRangeException>(() => slots.TryAssign(chunkIndex, out _));
+        Assert.Throws<ArgumentOutOfRangeException>(() => slots.Release(chunkIndex));
+    }
+
+    // Review r649, finding 2: the view and the field must cut the map into the same chunks.
+    [Fact]
+    public void ForAView_TheChunksAreThoseOfTheView()
+    {
+        var slots = RoadTileSlots.ForView(new TerrainHeightLayout(64, 32, 16, 1f), new RoadFieldSettings(16000, 250, 4000), 4, _diagnostics.Add);
+
+        Assert.Equal(RoadTileSlots.NoLayer, slots.LayerOf(7));
+        Assert.Throws<ArgumentOutOfRangeException>(() => slots.LayerOf(8));
+    }
+
+    [Fact]
+    public void ForAView_AFieldWithAnotherChunkSide_IsRejected()
+    {
+        var error = Assert.Throws<ArgumentException>(() =>
+            RoadTileSlots.ForView(new TerrainHeightLayout(64, 32, 16, 1f), new RoadFieldSettings(32000, 250, 4000), 4, _diagnostics.Add));
+
+        Assert.Contains("16000", error.Message, StringComparison.Ordinal);
+        Assert.Contains("32000", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(60, 32)]
+    [InlineData(64, 40)]
+    public void ForAView_AMapThatIsNotWholeChunks_IsRejected(int widthCells, int heightCells)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            RoadTileSlots.ForView(new TerrainHeightLayout(widthCells, heightCells, 16, 1f), new RoadFieldSettings(16000, 250, 4000), 4, _diagnostics.Add));
     }
 }
