@@ -53,7 +53,8 @@ public sealed class RoadToolFeed : ISimulationView
     private ToolPlan Plan => _controller.Plan;
 
     /// <summary>The replica of the tool takes every publication, also with the tool closed: the relief comes once, in
-    /// the full snapshot, and a replica that missed it could never mount a capture (CA-H018b1-5).</summary>
+    /// the full snapshot, and a replica that missed it could never mount a capture (CA-H018b1-5). So do the orders,
+    /// whose outcomes come once (CA-H018b-2a-2).</summary>
     public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
     {
         if (!_view.TryTakeNext(out publication))
@@ -62,6 +63,7 @@ public sealed class RoadToolFeed : ISimulationView
         }
 
         _capture.Apply(publication);
+        _controller.ReadOrders(publication);
         _controller.PublicationApplied(publication.ToolRegionChunks);
         return true;
     }
@@ -119,8 +121,14 @@ public sealed class RoadToolFeed : ISimulationView
         }
     }
 
-    /// <summary>The player pressed «Confirm» on the panel.</summary>
-    public void Confirm() => _ = _controller;
+    /// <summary>The player pressed «Confirm» on the panel: the plan is revalidated and, if nothing changed, sent.</summary>
+    public void Confirm()
+    {
+        if (_open)
+        {
+            _controller.Confirm();
+        }
+    }
 
     // The builder gives back the same interest while the region does not change, so nothing is sent or reserved then.
     private void Declare(ViewInterest current)

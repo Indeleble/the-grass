@@ -33,6 +33,7 @@ public sealed class RoadPlanController
     private readonly ToolPlan _plan;
     private readonly CaptureBuilder _capture;
     private readonly RoadToolWorld _world;
+    private readonly OrderTracker _orders;
 
     // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
@@ -55,7 +56,7 @@ public sealed class RoadPlanController
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
-        (_plan, _capture, _world) = (plan, capture, world);
+        (_plan, _capture, _world, _orders) = (plan, capture, world, orders);
         _tool = world.Rules is { Types.IsDefaultOrEmpty: false } rules ? ToolOf(rules, orders) : null;
     }
 
@@ -97,6 +98,10 @@ public sealed class RoadPlanController
         _servedRegion = builtFor.IsDefault ? [] : builtFor;
         _stale = true;
     }
+
+    /// <summary>What the orders of the player became; every publication, also with the tool closed or with no rules,
+    /// so that none of them stays queued (tools rule 8).</summary>
+    public void ReadOrders(StepPublication publication) => _orders.Read(publication);
 
     public void Confirm()
     {
