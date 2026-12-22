@@ -13,5 +13,11 @@ Revisor: r672-previa-sequia (solo lectura, Opus) · 2026-12-22 · Diff `main...s
 2. **Menor. Propuestas sin efecto sobre la sed presentadas como si lo tuvieran** (tabla: taray y retama). Taray 5–100 con margen 10 da f_H(0) = 0,5, y retama f_H(0) = 0,25. Las dos quedan por encima de `v_estres` 0,15 incluso con H_ef = 0, así que nunca reciben daño por estrés hídrico. El daño 0,002 del taray no cambia nada, y τ 150 en la retama solo cambia el crecimiento (S_pot), no la supervivencia. Escenario: el usuario aprueba un campo nuevo por especie creyendo que salva al taray. Arreglo: decirlo en «Por qué», o quitar esas filas.
 3. **Menor. `data/` citado como fuente de los parámetros de agua** (Propósito). `data/ecology/vegetation/species.jsonc` solo tiene colocación y rendimientos; τ, H, margen, raíz y daño todavía no están en `data/`. Escenario: quien propague busca allí los campos y no los encuentra. Arreglo: decir que hoy solo están en la especificación.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Repaso tras los arreglos (c677b9bb, solo lo cambiado)
+1. **Cerrado.** F7 pasa a Guilloy et al. 2011, *Wetlands* 31: 1249–1261; el DOI de *Trees* queda aparte como dato de *P. alba* junto a F17. F4 queda como Williams et al. 2022 y las preguntas abiertas ya solo piden verificar F1 y F18.
+2. **Cerrado.** Taray y retama llevan «Sin efecto sobre la supervivencia» con la cuenta de f_H(0) frente a `v_estres`.
+3. **Cerrado.** El Propósito dice que τ, H, margen, raíz y daño hoy solo están en la especificación, no en `data/`.
+Sin cambios fuera del documento de investigación.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
