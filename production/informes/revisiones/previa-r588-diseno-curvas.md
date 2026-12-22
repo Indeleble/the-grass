@@ -11,11 +11,7 @@
 - Nada contradice la regla 11 (`especificacion.md:249`), la nota de ADR-0016 del 2026-12-21 (`adr-0016…md:349-350`) ni el informe de impacto (P8, P9 y los puntos 1, 2, 5 y 9 de la revisión técnica), salvo M1 y M2.
 
 ## Riesgo de `JunctionBuilder.Build` en un nodo de dos ramas tangentes: es real, pero no el que describe la ficha
-`Build` casi nunca devuelve nulo con dos ramas opuestas. Solo da nulo si las dos salen hacia el mismo lado, o si fallan `Cuts` o `ShareBorders`. Lo que decide el resultado es `IsInLine` (`JunctionBuilder.cs:271-273`): `(w + 2·Rc)·|sen Δ| ≤ 4·tol`. Con `data/` (`geometric_tolerance_m` 0,001, `junction_corner_radius_m` 2, ancho ≤ 4 m), eso deja Δ ≤ ≈ 0,5-0,7 mrad.
-- La rama recta apunta a su extremo exacto. La rama en arco sale de `HeadingOf` (`:733-750`), con la tangente redondeada a la rejilla a una cuerda de distancia, y de `AxisBranch.Of`, que lee la flecha de vértices redondeados (`AxisBranch.cs:19`, 3 mm).
-- El punto medio de la regla 2 de la 077 se redondea con `GeoRound`: hasta 0,7 mm de error sobre medias cuerdas de ≈ 0,5-1 m, es decir ≈ 1 mrad.
-- Con Δ por encima del umbral, la rama no se ve en línea. `WithFillet` y `AroundTheNode` dibujan entonces una esquina de ≈ w·Δ/4 ≈ 1 mm, y `AddJunction` añade una pieza **`Bend` de plataforma milimétrica**. Pasará así en el nodo de 30° y de 20°, y probablemente en algunos de 90° y 45°. Si Δ queda por debajo del umbral, la esquina es recta con corte 0 y no hay costura. El resultado depende del redondeo.
-- Hoy el punto tangente queda dentro de un tramo: `BendsOf`/`Turns` (`RoadPlanPieces.cs:333-371`) no lo trata como quiebro y la tira sigue continua. Partir el tramo cambia eso.
+`Build` casi nunca da nulo con dos ramas opuestas; decide `IsInLine` (`JunctionBuilder.cs:271-273`, Δ ≤ ≈ 0,5-0,7 mrad con `data/`). La tangente del arco (`HeadingOf` `:733-750`, `AxisBranch.cs:19`) y el punto medio redondeado de la 077 (≈ 1 mrad) lo superan, y `AddJunction` añade una pieza **`Bend` milimétrica**. Hoy el punto tangente queda dentro de un tramo (`RoadPlanPieces.cs:333-371`); partirlo cambia eso.
 
 ## Hallazgos
 ### M1 · medio · `historia-078…md:14` y `:25` (CA-H078-2), `:36`
@@ -45,9 +41,7 @@
 - `CompoundJunction.cs` está en `src/Simulation/Geometry/`, no en `Roads/`.
 
 ## Preguntas P1-P4
-- **P1, P3 y P4**: bien planteadas, con la recomendada razonable. Sobre P1: la herramienta ya impide dos clics a menos de `s` (`ToolPlan.cs:24-27`), así que hacer nodo los clics alineados no crea rechazos nuevos.
-- **P2**: incompleta. Falta la opción «un solo nodo entre las dos curvas» (el recto se funde en una de ellas). Es la única que cumple a la vez la lectura literal y que cada curva se pueda borrar sola (ver M2).
-- **Falta P5**: qué se borra con la curva de nodo único. CA-H079-9 dice «medio arco a cada lado, como se decidió», pero ni el informe de impacto ni la nota de ADR-0016 lo recogen. Si nadie lo ha decidido, es una pregunta para el usuario.
+- **P1, P3 y P4** bien planteadas (P1 no crea rechazos nuevos: `ToolPlan.cs:24-27`). **P2** incompleta: faltaba «un solo nodo entre las dos curvas» (M2). **Faltaba P5**: qué borra la curva de nodo único.
 
 ## Repaso de `e9f7e8d1` (2026-12-22, solo lo cambiado; fichas 076-080)
 **Cerrados**: M1 (riesgo reescrito; CA-H078-2 exige que solo las dos tiras toquen el nodo, cuenta las piezas y prueba ±1 mm; CA-H077-2b da la cota; archivos «1 probable + 3 condicionales» con el fallo inicial esperado), M2 (reglas 3a-3c; CA-H077-4 con cinco casos; CA-H079-9 alineada con P2), m1 (CA-H079-3 a/b), m2 (comparación por tramo antiguo con las dos excepciones contadas) y m3.
@@ -71,5 +65,19 @@ Un tramo entre dos nodos de curva seguidos lleva **dos** medias curvas, una de c
 ### m5 · menor · `historia-077…md` CA-H077-4 (3b seguida de 3c)
 Ningún caso prueba un nodo de frontera a menos de `s` de un nodo de clic. Hace falta uno, con el resultado de la opción que el usuario elija en P6a.
 
+## Repaso de `b3324ae3` (2026-12-22, solo lo cambiado; fichas 077-080)
+**Cerrados**: M3 (D78: los dos tramos `Built`/`Cut` o `not_editable`; un solo `RoadNetwork.Split` con primitivas intactas, que deja las partes en el estado del tramo (`RoadNetwork.cs:230-252`), y la media curva a `Dismantled`, transición válida desde `Built` y `Cut` (`RoadSectionTransitions.cs:37-38`); CA-3 y CA-3b; queda descartado `SplitSectionHandler`), M4 (predicado en enteros por reconstrucción del arco, ±1 mm de rejilla; el porqué de esa constante está escrito), m4 (CA-H080-4: los dos casos, los dos órdenes, el nodo en Q) y m5 (CA-H077-4c, con la aserción que distingue P6a; he comprobado que con cuerda ≥ `s` el caso no se da: el ángulo en A1 entre el clic y B1 supera 90°, así que la distancia es mayor que `c`).
+**Bien aplicadas**: P6a (3b, el extremo que sobrevive a 3c, y el desempate en (X, Y); 3c dice cuándo deshace 3b), P6b (3d; CA-H077-4b y CA-H077-8 sin excepción; CA-H078-1 Construible con `DeleteSegment` llevándose las dos; CA-H079-4 sin la excepción de cadenas; CA-H079-9 con el caso), P7 (CA-H080-5, con la consecuencia avisada) y P8 (fuera de alcance; propuesta de texto de la regla 15 para la principal).
+
+**Recomendadas de las preguntas**:
+- **P6b-detalle**: correcta. Es sobre el conjunto, no depende del sentido y deja cada grupo a `s` o más. Un matiz, sin hallazgo: la garantía «todos los nodos seguidos distan `s` o más» (CA-H077-4b y 8) entre dos grupos no está demostrada en la regla. Al quitar nodos, dos nodos que se conservan en grupos vecinos pasan a ser seguidos. Con el radio mínimo (3 m) mayor que `s` (2 m), la cuerda crece con la longitud recorrida y eso no puede pasar sin un giro de más de 180° en pocos metros. Si `s` o el radio cambian en `data/`, la defensa barata es aplicar 3d hasta que no quede ningún par seguido a menos de `s`. La propiedad de CA-H077-8 lo detectaría.
+- **P9**: correcta. La alternativa rompe P2, como dice la ficha. Pero su CA no se puede pasar tal como está escrito (m6).
+- **P10**: correcta. Es alcance nuevo, va en una historia posterior de Editar y no amplía la 080 (práctica 2 de épica). Cuando se decida, «Fuera de alcance» tiene que enlazar esa historia o una fila de pendiente de la épica (`spikes.md`, regla 5).
+
+### m6 · menor · `historia-080…md` CA-H080-2b
+- **Defecto**: `MoveNode` no mueve el nodo. Crea un nodo nuevo (`EditRoadHandlers.cs:78`), retira los dos tramos y añade otros nuevos con su orden de obra (`:83-87`). Después de mover, N ya no existe y los dos tramos están en obra. Por M3, `DeleteCurve` sobre el nodo nuevo da `not_editable`: no se acepta con 1 mm ni da `no_such_target` con 2 mm.
+- **Escenario**: el test de CA-2b mueve N 1 mm y manda `DeleteCurve(N)`. Sale `no_such_target`, porque N quedó sin tramos vivos. Con el nodo nuevo sale `not_editable`. La aserción «se acepta» falla por un motivo que no es el de la ficha.
+- **Arreglo en la ficha**: en CA-2b, usar el nodo que crea `MoveNode` y terminar la obra de los dos tramos antes de borrar (como en CA-H078-8). Fijar además el orden de validación en el Diseño. Recomiendo primero «es curva de nodo único» (`no_such_target`) y después el estado (`not_editable`). Así una curva movida y en obra da `no_such_target`, y CA-3 sigue igual.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Hallazgos abiertos: 1
