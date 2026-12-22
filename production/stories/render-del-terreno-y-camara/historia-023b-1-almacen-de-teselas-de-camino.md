@@ -1,7 +1,7 @@
 # Historia 023b-1: Almacén de teselas de camino en el adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: En curso (sesión r647-023b1). 5 archivos de producción, recontados contra `main` en `3a7671a0` el 2026-12-22
+> **Estado**: Implementada (sesión r647-023b1, 2026-12-22). 5 archivos de producción, recontados contra `main` en `3a7671a0`
 > **Capa**: Presentación
 > **Tipo**: Integración (reparto de capas con test sin motor; el camino del motor se ve en la 023b-2)
 > **Estimación**: M
@@ -24,11 +24,11 @@ Parte 1 de 3 de la [023b](historia-023b-sombreador-de-caminos.md). El adaptador 
 - Límite: subidas ≤ 2 ms de CPU por fotograma (p99).
 
 ## Criterios de aceptación
-- [ ] CA-H023b1-1 (antes CA-H023b-1): `ITerrainView` incluye `IRoadFieldTarget` y `Terrain3DView` lo implementa delegando en `Terrain3DRoadField`; `Terrain3DIsolationTests` sigue en verde (ningún tipo de Terrain3D fuera del adaptador).
-- [ ] CA-H023b1-2 (CA-H023b-8, reparto sin motor): `RoadTileSlots` (en `Presentation/View`, sin Godot) da una capa libre a cada trozo que recibe tesela, devuelve la misma capa si el trozo ya la tenía, libera la capa con `RemoveTile` y la reutiliza la tesela siguiente. Con el tope de `road_tiles_resident_max` lleno, la tesela que no cabe no se escribe, se cuenta y se anota una vez por commit en el registro de diagnóstico, y las ya residentes siguen. Tests escritos antes; aserción que falla con la firma vacía: «capa del trozo 7 = 0» frente a −1 (o la excepción de no implementado).
-- [ ] CA-H023b1-3 (formato, contrato punto 2): cada capa es una imagen `Rgh` de `SamplesPerSide²` (65 × 65 con los datos de hoy): R = distancia en metros con signo (mm / 1000), G = tipo (0, 1, 2). La indirección es una imagen `Rh` de `ChunksX × ChunksZ` con 0 = sin camino y `capa + 1`. `WriteTile` escribe la capa con `update_layer` y el texel de indirección; `CommitTiles` sube la indirección una vez si cambió. Sin reservas: las imágenes y los búferes de trabajo se crean en `Build`. Se comprueba leyendo el código en la revisión y, en el motor, con la captura de la 023b-2.
-- [ ] CA-H023b1-4: `Build` sin `TerrainBuildSource.Roads` no crea el almacén y `WriteTile`, `RemoveTile` y `CommitTiles` lanzan `InvalidOperationException` con un mensaje que lo dice, como `UploadChunk` antes de `Build`. Test sin motor sobre `RoadTileSlots` para lo que no necesita Godot; lo demás, en la revisión.
-- [ ] CA-H023b1-5 (deuda menor 3 de la revisión de la 028b-2): el comentario de `TerrainBuildSource.Colours` deja de decir «el suelo conserva su color liso» (ahora es blanco).
+- [x] CA-H023b1-1 (antes CA-H023b-1): `ITerrainView` incluye `IRoadFieldTarget` y `Terrain3DView` lo implementa delegando en `Terrain3DRoadField` (se llama `RoadTileTextures`: ver Desviaciones); `Terrain3DIsolationTests` sigue en verde (ningún tipo de Terrain3D fuera del adaptador). — compila (`ITerrainView` con el puerto, doble de `TerrainUploaderTests` ampliado) y `Terrain3DIsolationTests` en verde.
+- [x] CA-H023b1-2 (CA-H023b-8, reparto sin motor): `RoadTileSlots` (en `Presentation/View`, sin Godot) da una capa libre a cada trozo que recibe tesela, devuelve la misma capa si el trozo ya la tenía, libera la capa con `RemoveTile` y la reutiliza la tesela siguiente. Con el tope de `road_tiles_resident_max` lleno, la tesela que no cabe no se escribe, se cuenta y se anota una vez por commit en el registro de diagnóstico, y las ya residentes siguen. Tests escritos antes; aserción que falla con la firma vacía: «capa del trozo 7 = 0» frente a −1 (o la excepción de no implementado). — `RoadTileSlotsTests` (12 casos: primera capa libre, misma capa, liberar y reutilizar, tope lleno sin escribir y con las residentes intactas, residente que reescribe con el tope lleno, una línea de diagnóstico por commit y ninguna sin descartes, cabe tras liberar, tamaños no positivos).
+- [x] CA-H023b1-3 (formato, contrato punto 2): cada capa es una imagen `Rgh` de `SamplesPerSide²` (65 × 65 con los datos de hoy): R = distancia en metros con signo (mm / 1000), G = tipo (0, 1, 2). La indirección es una imagen `Rh` de `ChunksX × ChunksZ` con 0 = sin camino y `capa + 1`. `WriteTile` escribe la capa con `update_layer` y el texel de indirección; `CommitTiles` sube la indirección una vez si cambió. Sin reservas: las imágenes y los búferes de trabajo se crean en `Build`. Se comprueba leyendo el código en la revisión y, en el motor, con la captura de la 023b-2. — por lectura de código (`RoadTileTextures`: `SetData` desde un búfer de medios flotantes creado en el constructor, `UpdateLayer`, `SetPixel` de la indirección y `ImageTexture.Update` solo si cambió). En el motor queda para la captura de la 023b-2.
+- [x] CA-H023b1-4: `Build` sin `TerrainBuildSource.Roads` no crea el almacén y `WriteTile`, `RemoveTile` y `CommitTiles` lanzan `InvalidOperationException` con un mensaje que lo dice, como `UploadChunk` antes de `Build`. Test sin motor sobre `RoadTileSlots` para lo que no necesita Godot; lo demás, en la revisión. — `TheErrorOfAViewBuiltWithoutRoads_IsAnInvalidOperationThatSaysSo`; el resto (`RoadsBuilt()` en `Terrain3DView`), por lectura.
+- [x] CA-H023b1-5 (deuda menor 3 de la revisión de la 028b-2): el comentario de `TerrainBuildSource.Colours` deja de decir «el suelo conserva su color liso» (ahora es blanco). — dice «the ground stays white».
 
 ## Notas de implementación
 - `Terrain3DRoadField.cs` (nuevo, en `src/Game/Terrain/`): dueño de la matriz, de la indirección y de las imágenes de trabajo. `Terrain3DView` solo la crea en `Build` y le pasa las llamadas del puerto; así no crece por encima de su tamaño de hoy (349 líneas, la 036 lo baja). `[PREGUNTA: aplicada la recomendada: clase de motor aparte en vez de ampliar Terrain3DView, que ya pasa del umbral de ~300 líneas]`
@@ -42,11 +42,11 @@ Parte 1 de 3 de la [023b](historia-023b-sombreador-de-caminos.md). El adaptador 
 ## Archivos
 - src/Game/Terrain/ITerrainView.cs
 - src/Game/Terrain/Terrain3DView.cs (delega el puerto; tras la 036)
-- src/Game/Terrain/Terrain3DRoadField.cs (nuevo)
-- src/Game/Terrain/TerrainBuildSource.cs (propiedad `Roads`; comentario de `Colours`)
+- src/Game/Terrain/RoadTileTextures.cs (nuevo; previsto como `Terrain3DRoadField.cs`)
+- src/Game/Terrain/TerrainBuildSource.cs (propiedad `Roads`, registros `TerrainRoadSource` y `TerrainRoadLook`; comentario de `Colours`)
 - src/Presentation/View/RoadTileSlots.cs (nuevo, sin Godot)
 
-5 archivos de producción. Tests: tests/Presentation.Tests/View/RoadTileSlotsTests.cs (nuevo); `Terrain3DIsolationTests` existente.
+5 archivos de producción. Tests: tests/Presentation.Tests/View/RoadTileSlotsTests.cs (nuevo); tests/Presentation.Tests/Terrain/TerrainUploaderTests.cs (su doble de `ITerrainView` gana los tres métodos del puerto); `Terrain3DIsolationTests` existente.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -64,14 +64,35 @@ TheErrorOfAViewBuiltWithoutRoads_IsAnInvalidOperationThatSaysSo [FAIL]
 AChunkThatGetsATile_GetsTheFirstFreeLayer [FAIL]
   System.NotImplementedException : The method or operation is not implemented.
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final**: `dotnet test tests/Presentation.Tests --filter "RoadTileSlotsTests|Terrain3DIsolationTests|TerrainUploaderTests" -m:1`: 21 superadas, 0 con error. Batería rápida `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2262 superadas, Simulation 9148 superadas (1 omitida), 0 con error. `dotnet build src/Game/TheGrass.Game.csproj`: 0 advertencias, 0 errores. `dotnet format --verify-no-changes` sobre lo tocado: limpio. `comprobar-premisas.ps1 -Rama`: sin hallazgos. SimCli `--seed 1 --days 1`: `day=1 time=12:00 total=b8dd4e089ab7259d` (igual; ni la simulación ni `data/` cambian, así que no hacen falta lentas). Commits: test `be375702` → feat `c0d95362` → fix `b0a503a8`.
+
+**Desviaciones y decisiones propias**:
+- La clase de motor se llama `RoadTileTextures`, no `Terrain3DRoadField`: `Terrain3DIsolationTests` marca cualquier `\bTerrain3D\w*` fuera de `Terrain3DView.cs`, y la clase no usa ningún tipo de Terrain3D (solo `Texture2DArray`, `ImageTexture` e `Image`). Mismo número de archivos.
+- El registro de diagnóstico es `GD.PushWarning`, una línea por commit con descartes («road field: N tiles did not fit in the M resident layers (T since the build)»); `RoadTileSlots` recibe la salida como `Action<string>` para probarlo sin motor.
+- La capa liberada es la siguiente que se da (pila de capas libres); la primera capa que se da es la 0.
+- Límite técnico: `TilesResidentMax` ≤ 2047 (la indirección guarda `capa + 1` en un medio flotante, exacto hasta 2048); por encima, `ArgumentException` en `Build` antes de tocar el terreno (commit `fix`).
+- `Texture2DArray.CreateFromImages` recibe la misma imagen en blanco repetida en todas las capas (la matriz las copia); la reserva en la tarjeta sigue siendo la del tope (≈ 17 MB con 1024).
+- `TerrainRoadLook` lleva color y ancho del borde en el constructor y el resto como `init` (umbral de 4 parámetros).
+- La escritura de muestras usa `Image.SetData` desde un `byte[]` creado una vez; el paso a `PackedByteArray` copia en memoria nativa, sin basura gestionada. Coste por tesela sin medir (2 ms p99 se mide con la 023b-2/023c en el motor).
+
+**Pendiente (no es hallazgo)**: verlo en el motor con la captura de la 023b-2, que enlaza las texturas al sombreador; en esta historia no se dibuja nada y no hay captura que tomar.
 
 ## Dependencias
 - Depende de: [023b-0](historia-023b-0-datos-del-camino-dibujado.md) (tope en datos), [023a](historia-023a-puerto-y-tope-de-teselas-de-camino.md) (Hecha), [036](historia-036-refactor-de-terrain3dview-y-uploadlayout-compartido.md) (mismo `Terrain3DView.cs`).
 - Desbloquea: [023b-2](historia-023b-2-caminos-en-el-sombreador.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no pinta; la captura es de la 023b-2.)
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A; hash del día 1 12:00 igual)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no pinta; la captura es de la 023b-2.)
+- [ ] /revisar-codigo aprobado. (Autorrevisión abajo; falta la revisión independiente previa a integrar.)
+
+## Revisión de código
+**Autorrevisión** (sesión r647-023b1, 2026-12-22), tras el filtro sin modelo (`comprobar-premisas.ps1 -Rama`: sin hallazgos; batería rápida en verde). Leídos `RoadTileSlots.cs`, `RoadTileTextures.cs`, `TerrainBuildSource.cs`, `ITerrainView.cs` y el diff de `Terrain3DView.cs`.
+- Arquitectura: `RoadTileSlots` en Presentation sin Godot; `RoadTileTextures` solo usa tipos de Godot, ninguno de Terrain3D; `Terrain3DIsolationTests` en verde. Sin valores de diseño en el código: el tope y las medidas llegan en `TerrainRoadSource`; las constantes son técnicas (límite del medio flotante, bytes por canal, mm por m) y llevan su comentario.
+- Sin reservas por fotograma: búfer de muestras, imagen de trabajo, imagen de indirección y pila de capas se crean una vez; la línea de diagnóstico solo se forma cuando hay descartes.
+- Defecto encontrado y arreglado: `Build` creaba el almacén después de rehacer el terreno, así que un tope inválido dejaba el suelo nuevo con el almacén viejo (commit `b0a503a8`).
+- Tamaño: `Terrain3DView.cs` pasa de 322 a 336 líneas (por debajo de las 349 que fijaba la ficha); `RoadTileTextures` ~140; métodos ≤ 30 líneas.
+- Menor, sin arreglar: un `chunkIndex` fuera de rango da `IndexOutOfRangeException` en vez de `ArgumentOutOfRangeException`; quien llama es `RoadFieldUploadPump`, que solo usa índices del mismo mapa.
+- Pendiente de medir en el motor (023b-2/023c): coste de `SetData` + `UpdateLayer` por tesela frente al límite de 2 ms p99.
+Veredicto de la autorrevisión: sin defectos abiertos; necesita la revisión independiente antes de integrar.
