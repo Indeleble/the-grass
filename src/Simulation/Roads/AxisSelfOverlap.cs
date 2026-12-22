@@ -87,14 +87,22 @@ internal static class AxisSelfOverlap
     public static int Between((int Vertex, int Chord) pair) =>
         pair.Chord > pair.Vertex ? (pair.Vertex + pair.Chord + 1) / 2 : (pair.Chord + 1 + pair.Vertex) / 2;
 
+    // A vertex on the chord is a contact whatever is around it (CA-H082-1): every chord is as close there. One at an
+    // end of the chord is that end, as the last vertex of a closed axis or one a chord of a millimetre past a turn:
+    // the axis goes on through it, which is no contact (CA-H082-4).
     private static bool AreApartAndWithin(ReadOnlySpan<Mm2> axis, int vertex, int chord, int widthMm)
     {
         var point = axis[vertex];
         var (foot, along) = Foot(point, axis[chord], axis[chord + 1]);
         var squared = Squared(point.X - foot.X, point.Z - foot.Z);
-        if (squared > (double)widthMm * widthMm)
+        if (squared > (double)widthMm * widthMm || IsAtAnEnd(point, axis[chord], axis[chord + 1]))
         {
             return false;
+        }
+
+        if (squared <= RoundingMm * RoundingMm)
+        {
+            return true;
         }
 
         var nearer = DetMath.Sqrt(squared) - RoundingMm;
@@ -104,6 +112,10 @@ internal static class AxisSelfOverlap
             && !IsNearer(axis, vertex - 1, foot, nearer)
             && !IsNearer(axis, vertex, foot, nearer);
     }
+
+    private static bool IsAtAnEnd(Mm2 point, Mm2 from, Mm2 to) =>
+        Squared(point.X - from.X, point.Z - from.Z) <= RoundingMm * RoundingMm
+        || Squared(point.X - to.X, point.Z - to.Z) <= RoundingMm * RoundingMm;
 
     // A chord of the axis, if there is one, comes nearer the point than the distance.
     private static bool IsNearer(ReadOnlySpan<Mm2> axis, int chord, (double X, double Z) point, double distance)
