@@ -20,13 +20,14 @@
 ## Criterios de aceptación
 - [x] CA-H081b-1: con un trazo en curso, el clic derecho deshace su último punto, como Esc (paso 3), y se puede rehacer; sin trazo en curso llega solo a los pasos 1 y 2 y nunca saca de la herramienta. Test en `ToolSelectorTests`: `Back(RightClick)` con puntos deshace el último. Test antes que la implementación (aserción que falla hoy: el punto sigue). CA-H011-4 («el clic derecho no») se reescribe con la decisión nueva. — `ToolSelectorTests.RightClick_UndoesPointsLikeEscape`, `RightClickWithNothingToDo_NeverLeavesTheTool` (sustituyen a `RightClick_NeverLeavesAndNeverUndoesPoints`). Rehacer: el deshacer de punto es el de siempre (`ToolPlan.TryStepBack`), sin cambios.
 - [x] CA-H081b-2: el clic derecho que es un arrastre (`drag_threshold_px`) sigue moviendo la cámara y no deshace nada (camara-y-controles, regla 15). Test del controlador de cámara: un clic derecho sin arrastre avisa una vez y un arrastre no avisa. — `CameraControllerTests.RightClick_WithoutADrag_TellsOnce`, `RightClick_TwiceInARow_TellsTwice`, `RightDrag_DoesNotTell`, `RightClick_OverTheInterface_OrLeftClick_DoesNotTell`; los de arrastre que panea siguen en verde.
-- [x] CA-H081b-3: Esc en el valle recorre la cadena entera (pasos 1 a 4: con el trazo vacío sale de la herramienta y el plano se conserva). Con un campo de texto activo, Esc es del campo. — Cadena: `ToolSelectorTests.Escape*` (sin cambios). Cableado en `CameraNode.OnKeyPressed` (resuelve `back` con `ToolSelector.ActiveProfile`, salvo con campo de texto) y `ValleyView.Start`; sin test unitario (nodo de Godot): se ve en la captura CA-4.
+- [x] CA-H081b-3: Esc en el valle recorre la cadena entera (pasos 1 a 4: con el trazo vacío sale de la herramienta y el plano se conserva). Con un campo de texto activo, Esc es del campo. Con el diálogo de descartar abierto, volver (Esc o clic) lo cierra y no hace nada más (regla 15; previa r646 M-1): `DialogInputGuardTests`. — Cadena: `ToolSelectorTests.Escape*` (sin cambios). Cableado en `CameraNode.OnKeyPressed` (resuelve `back` con `ToolSelector.ActiveProfile`, salvo con campo de texto) y `ValleyView.Start`; sin test unitario (nodo de Godot): se ve en la captura CA-4.
 - [ ] CA-H081b-4 (captura, la revisa el usuario): tres puntos, clic derecho dos veces, rehacer una; arrastre con el derecho sin perder puntos; Esc hasta salir de la herramienta.
 
 ## Archivos
-Producción: 5 (los 4 previstos y, por la desviación CA-5 de la 081a, `src/Game/Valley/RoadScenarioRunner.cs`).
+Producción: 6 (los 4 previstos; por la desviación CA-5 de la 081a, `src/Game/Valley/RoadScenarioRunner.cs`; por la previa r646 m-1, `CameraActions.cs`). La guarda del diálogo (`DialogInputGuard.cs`, `ToolPanel.cs`) se cuenta en la 081a.
 - src/Presentation/Tools/ToolSelector.cs (`Back`: el clic derecho también deshace puntos; solo Esc sale)
-- src/Game/Valley/CameraController.cs (avisa del clic derecho que no fue arrastre)
+- src/Game/Valley/CameraController.cs (avisa del clic que no fue arrastre y que `data/` asigna a `back`; evento `BackClicked`)
+- src/Game/Valley/CameraActions.cs (`IsBackClick`: resuelve el clic con la acción `back`; previa r646 m-1)
 - src/Game/Valley/CameraNode.cs (Esc resuelto como `back` con el perfil activo, junto a los atajos de `:145`)
 - src/Game/Valley/ValleyView.cs (une los dos avisos con `ToolSelector.Back`; entrega el plano al runner)
 - src/Game/Valley/RoadScenarioRunner.cs (`RoadScenarioSetup.Plan`; el paso `finish` llama a `FinishStroke`, CA-H081a-5 tal como estaba escrito)
@@ -39,7 +40,7 @@ Cancelar un gesto armado antes de la cadena (CA-H048-3, historia 048): se enganc
 - Depende de: 081a (comparten `ValleyView.cs`) y, por ella, de la 018b-2a.
 
 ## Evidencias
-**Fallo inicial** (firma `CameraController.RightClicked` sin aviso; `Back` aún con `undoesPoints: escape`):
+**Fallo inicial** (firma `CameraController.RightClicked` (hoy `BackClicked`) sin aviso; `Back` aún con `undoesPoints: escape`):
 `dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~ToolSelectorTests|FullyQualifiedName~CameraControllerTests"`
 ```
 ToolSelectorTests.RightClick_UndoesPointsLikeEscape [FAIL]
@@ -53,6 +54,12 @@ CameraControllerTests.RightClick_WithoutADrag_TellsOnce [FAIL]
 
 **Verde final**: `dotnet test tests/Presentation.Tests -m:1 --filter "…ToolSelectorTests|…CameraControllerTests|…Tools"` → 551 superados, 0 con error. `dotnet build src/Game/TheGrass.Game.csproj` 0 errores, 0 warnings; `dotnet format --verify-no-changes` limpio en los archivos tocados; `comprobar-premisas.ps1` sin hallazgos. Solución rápida (`dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`, sobre `d42c25df`): Presentation 2265 superados, Simulation 9148 superados (1 omitido), 0 con error. SimCli `--seed 1 --days 1`: `day=1 12:00 step=360 total=b8dd4e089ab7259d` (sin cambios). Sin cambios en `data/` ni en la simulación.
 Deuda (`comprobar-deuda.ps1 -Rama`): solo TD-519 (CARPETA, colores de la marca de la órbita); su disparador (historia de colores de la interfaz) no se ha cumplido.
+
+**Arreglos de la previa r646** (M-1 Esc, m-1):
+- **Fallo inicial**: `DialogInputGuardTests.Back_WithTheDialogOpen_ClosesItAndDoesNotGoBack(Escape|RightClick): Assert.False() Failure` (`29c23aa9`); `CameraControllerTests.BackBoundToTheMiddleButton_TheMiddleClickTellsAndTheRightOneDoesNot: Expected [Middle] Actual [Right]` (`c247d7b5`).
+- Arreglo: `9c14797e` (`ValleyView` une `BackRequested` a `DialogInputGuard.Back`, que con el diálogo abierto lo cierra como «Conservar» en vez de llamar a `ToolSelector.Back`), `12e2255f` (m-1: el gesto `click` se resuelve con `ActionResolver` y la acción `back`), refactor aparte `2f4e88a8` (`RightClicked` → `BackClicked`).
+- **Verde final** (las dos historias): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 2273 superados, Simulation 9148 superados (1 omitido), 0 con error. `dotnet build src/Game/TheGrass.Game.csproj --no-incremental` 0 errores, 0 warnings; `dotnet format TheGrass.sln --verify-no-changes` limpio. SimCli `--seed 1 --days 1`: `day=1 12:00 step=360 total=b8dd4e089ab7259d` (sin cambios). Sin cambios en `data/`.
+- Decisión: un clic de volver con modificadores ya no vuelve (la asignación de `data/` es sin modificadores); el doble clic rápido sigue contando como dos.
 
 **Decisiones propias**
 - Dos clics derechos rápidos son dos pasos atrás: el aviso sale también con `DoubleClick` (`CameraController.ButtonChanged`), para que CA-4 («clic derecho dos veces») funcione con cualquier ritmo.
