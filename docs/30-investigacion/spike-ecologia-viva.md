@@ -243,3 +243,6 @@ En lenguaje llano, para el usuario. Las siete primeras son las que conviene cont
 
 ## Destino
 Spike con veredicto **pendiente**: no hay decisiones adoptadas todavía y la tabla se escribe al cerrar (`.claude/rules/spikes.md`, regla 3: PENDIENTE no la exige).
+
+## Variante a medir (decisión del usuario, 2026-12-22)
+Los valores de sequía propuestos en `sequia-por-especie.md` (memoria de humedad más corta en ribera, daño por sed por especie, sauce más exigente) no se aplican a la especificación hasta medirlos aquí: la prueba corre con los valores de la especificación y con los propuestos, y compara supervivencia con y sin presa.
