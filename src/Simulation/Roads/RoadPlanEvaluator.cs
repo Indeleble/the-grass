@@ -169,6 +169,12 @@ internal sealed partial class RoadPlanChecks
         _junctions = new RoadPlanJunctions(_set, _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
     }
 
+    /// <summary>
+    /// How many times the axis of a row of pieces joined by nodes of curves was scanned for coming back on itself:
+    /// what the cost of the overlaps of the plan grows with (previa r612, M1).
+    /// </summary>
+    internal int RowScans { get; private set; }
+
     /// <summary>The width a section is built with, within the range of its type.</summary>
     public int WidthOf(int section) => _plan.Sections[section].WidthMm;
 
@@ -367,7 +373,7 @@ internal sealed partial class RoadPlanChecks
         return _pieces.Where(other => other != (section, stop) && Piece(other.Section, other.Stop).Length >= 2)
             .Where(other => !ends.Contains(Normal(StopOf(other))) && !ends.Contains(Normal(StopOf(other with { Stop = other.Stop + 1 }))))
             .Where(other => RunBetween((section, stop), other) is { } run
-                ? AxisSelfOverlap.Find(run, width) is not null
+                ? ScanRow(run, width)
                 : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
             .Take(1)
             .Select(_ => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
@@ -394,6 +400,13 @@ internal sealed partial class RoadPlanChecks
         }
 
         return [.. axis];
+    }
+
+    private bool ScanRow(Mm2[] run, int width)
+    {
+        RowScans++;
+
+        return AxisSelfOverlap.Find(run, width) is not null;
     }
 
     private int IndexOfPiece((int Section, int Stop) piece)

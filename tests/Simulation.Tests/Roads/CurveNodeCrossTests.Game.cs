@@ -87,6 +87,9 @@ internal sealed class CurveNodeGame
         return evaluation;
     }
 
+    /// <summary>The checks the evaluator makes of a plan on this network, to count what they cost.</summary>
+    public RoadPlanChecks Checks(RoadPlan plan) => new(plan, new RoadStateReaders(Network, _terrain, Orders), _rules);
+
     /// <summary>What a player does: look at the plan and confirm what was seen.</summary>
     public CommandOutcome Build(RoadPlan plan)
     {
