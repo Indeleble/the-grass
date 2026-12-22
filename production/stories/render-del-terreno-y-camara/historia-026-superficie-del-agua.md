@@ -120,6 +120,8 @@ Orden para repetirlas: `Godot_v4.7.2-stable_mono_win64_console.exe --path src/Ga
 8. Menor, «LOD de Terrain3D de lejos frente a una lámina de 5 cm»: solo se ve en captura (CA-H026-4).
 Lo verificado sin defecto: la alineación con los centros de celda, la cobertura de los bloques, la precisión de float32, que no haga falta filtrado, `cull_back`, sin sombra, el orden de `_ExitTree` y el AABB.
 
+**Revisión previa independiente** (menor, 2026-12-22): `SHORE_REACH_CELLS` del sombreador debía seguir a `VertexStrideCells` del C#. **Arreglado**: ahora es el uniform `shore_reach_cells`, que `WaterSurfaceView` rellena con `VertexStrideCells`; hay una sola fuente. Presentación pura: se verifica con captura.
+
 **Autorrevisión** (`/revisar-codigo` lo pasa la revisión previa independiente): sin Godot en `Simulation`; sin valores de diseño en el código (las constantes técnicas llevan comentario); `_Process` no reserva memoria por fotograma (`Show` compara un `Rid`); métodos ≤ 30 líneas.
 
 ## Definición de hecho (copiada de CLAUDE.md)

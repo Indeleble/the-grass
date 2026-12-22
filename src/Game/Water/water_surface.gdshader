@@ -19,10 +19,10 @@ uniform float deep_colour_depth_m;
 uniform float shallow_opacity;
 uniform float deep_opacity;
 
-// Technical value: how far, in cells, a dry vertex looks for water to take its level from. A pixel reads only the cells
-// of the square of vertices it lies in (one vertex every 2 cells, WaterSurfaceView), and those are within 2 cells of each
-// corner: so every corner of a square that shows water has found it, and none leans on dry ground.
-const int SHORE_REACH_CELLS = 2;
+// How far, in cells, a dry vertex looks for water to take its level from. WaterSurfaceView sets it to the distance between
+// vertices: a pixel reads only the cells of the square of vertices it lies in, and those are within that distance of each
+// corner, so every corner of a square that shows water has found it, and none leans on dry ground.
+uniform int shore_reach_cells;
 
 varying vec2 world_xz;
 // 1 where the vertex has water within its reach; a triangle with none at all is dropped before any read.
@@ -38,8 +38,8 @@ vec2 level_and_depth(ivec2 cell) {
 vec2 shore_level(ivec2 cell, float own_level) {
 	float lowest = own_level;
 	bool wet = false;
-	for (int dz = -SHORE_REACH_CELLS; dz <= SHORE_REACH_CELLS; dz++) {
-		for (int dx = -SHORE_REACH_CELLS; dx <= SHORE_REACH_CELLS; dx++) {
+	for (int dz = -shore_reach_cells; dz <= shore_reach_cells; dz++) {
+		for (int dx = -shore_reach_cells; dx <= shore_reach_cells; dx++) {
 			vec2 neighbour = level_and_depth(cell + ivec2(dx, dz));
 			if (neighbour.g >= visible_min_depth_m) {
 				lowest = wet ? min(lowest, neighbour.r) : neighbour.r;

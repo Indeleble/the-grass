@@ -82,6 +82,7 @@ public partial class WaterSurfaceView : Node3D
         material.SetShaderParameter("surface", texture);
         material.SetShaderParameter("map_cells", new Vector2I(layout.WidthCells, layout.HeightCells));
         material.SetShaderParameter("cell_side_m", layout.CellSideMetres);
+        material.SetShaderParameter("shore_reach_cells", VertexStrideCells);
         material.SetShaderParameter("visible_min_depth_m", (float)view.VisibleMinDepthM);
         material.SetShaderParameter("edge_fade_depth_m", (float)parameters.EdgeFadeDepthM);
         material.SetShaderParameter("shallow_colour", ColourOf(parameters.ShallowColour));
