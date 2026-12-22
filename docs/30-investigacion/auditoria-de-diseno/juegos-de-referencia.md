@@ -189,7 +189,7 @@ Elegidos porque tocan directamente el pilar ecológico, el agua o la fertilidad,
 
 ### 11. Terra Nil (Free Lives, Devolver Digital, 2023)
 
-- [FACT] «Constructor de ciudades al revés»: se restaura un terreno muerto y al final se recicla todo lo construido [J39]. La crítica lo valora bien y lo describe como un rompecabezas más que como un juego de estrategia; se termina en unas ocho horas [J39].
+- [FACT] «Constructor de ciudades al revés»: se restaura un terreno muerto y al final se recicla todo lo construido [J39]. La crítica lo valora bien y lo describe como un rompecabezas más que como un juego de estrategia; se termina en unas 6-8 horas según TechRaptor (cifra que no recoge la reseña de Destructoid; Steam da 2-5 horas, abajo) [J39].
 - **Queja repetida** en las reseñas de Steam (leídas, marzo-abril de 2023): poco contenido para su precio (4 mapas, 2-5 horas); la promoción como estrategia o constructor «vende de más»; la fase final de hábitats y fotos de animales se hace tediosa [J39].
 - [FACT] Una reseña cita como defecto que el reciclaje es demasiado simple [J39].
 - [ANALYSIS] Prueba que la restauración engancha, que es bonita de ver y que vende. Prueba también que **restaurar sin presión de supervivencia** se agota pronto: es el hueco que The Grass quiere ocupar, restaurar porque se necesita para vivir (descripción §1).
@@ -257,7 +257,7 @@ Columna de The Grass: solo lo que dice la visión ([PROJECT]). Para no hacer una
 
 1. **Lo que más se critica es el final.** Banished, RimWorld, Manor Lords y Timberborn pierden interés cuando la colonia está a salvo. The Grass tiene el mismo riesgo y su respuesta (industria contra restauración, tiempo libre, generaciones) está en la visión, sin probar.
 2. **Restaurar engancha, pero solo no basta.** Terra Nil gusta y se agota en horas. La diferencia que promete The Grass es restaurar porque se necesita para vivir.
-3. **Ningún referente visto ata ecología local y supervivencia.** Surviving Mars usa barras globales, Manor Lords solo fertilidad y Cities: Skylines efectos planos. Es la oportunidad más clara de diferenciarse.
+3. **Ningún referente visto encadena agua, suelo, vegetación y fauna por sitio con la supervivencia.** Hay precedentes parciales: Timberborn ata el agua a la supervivencia (las sequías obligan a guardar agua con presas y la marea mala mata plantas y enferma a los castores) y Manor Lords ata la fertilidad del sitio a la comida; Surviving Mars usa barras globales y Cities: Skylines efectos planos. El hueco es la cadena completa, no cada pieza.
 4. **Una presión física legible estructura el juego**: el calor en Frostpunk y ONI, el agua en Timberborn. En The Grass, el candidato es el balance del agua en verano (desc §3).
 5. **La profundidad cuesta jugadores** si no se lee en pantalla (Dwarf Fortress, ONI, Workers & Resources). El principio «el estado se ve en el mundo» es la defensa, si se cumple.
 6. **Las herramientas de trazado deciden la experiencia** (C:S a favor, Workers & Resources en contra).
@@ -314,7 +314,7 @@ Consulta de todas: 2026-12-22. «n. v.» = no visto en el resultado. Salvo que s
 | J36 | Surviving Mars: Green Planet DLC review | Windows Central | 2019 (según el resultado) | https://windowscentral.com/surviving-mars-green-planet-dlc-review |
 | J37 | Surviving Mars: Green Planet Review | COGconnected | n. v. | https://cogconnected.com/review/surviving-mars-green-planet-review/ |
 | J38 | Surviving Mars: Green Planet Review – Fifty Shades of Green | Wccftech | n. v. | https://wccftech.com/review/surviving-mars-green-planet-fifty-shades-of-green/ |
-| J39 | Review: Terra Nil; Terra Nil Review; reseñas de usuarios en Steam (**página leída**) | Destructoid; Softpedia; usuarios de Steam | 2023 | https://www.destructoid.com/review-terra-nil-free-lives-devolver-pc/ · https://www.softpedia.com/reviews/games/pc/terra-nil-review-537145.shtml · https://steamcommunity.com/app/1593030/reviews/?browsefilter=toprated |
+| J39 | Review: Terra Nil; Terra Nil Review; reseñas de usuarios en Steam (**página leída**) | Destructoid; Softpedia; usuarios de Steam; TechRaptor (cifra de 6-8 h, URL n. v.) | 2023 | https://www.destructoid.com/review-terra-nil-free-lives-devolver-pc/ · https://www.softpedia.com/reviews/games/pc/terra-nil-review-537145.shtml · https://steamcommunity.com/app/1593030/reviews/?browsefilter=toprated |
 | J40 | Timberborn: a cute beaver colony sim with an unrewarding late game; Timberborn 1.0 review | ctrl.blog; Neowin | n. v. | https://www.ctrl.blog/entry/review-timberborn-colonysim/ · https://www.neowin.net/reviews/timberborn-10-review-surviving-the-apocalypse-with-beaver-engineering/ |
 | J41 | Farthest Frontier crop rotation guide | PC Gamer | n. v. | https://pcgamer.com/farthest-frontier-crop-rotation-guide |
 | J42 | I rule over my own Soviet nation in Workers & Resources; reseña de Destructoid; ficha de TV Tropes | Galaxus/Digitec; Destructoid; TV Tropes | n. v. | https://www.digitec.ch/en/page/i-rule-over-my-own-soviet-nation-in-workers-resources-soviet-republic-33630 · https://destructoid.com/?p=541669 · https://www.tvtropes.org/pmwiki/pmwiki.php/VideoGame/WorkersAndResourcesSovietRepublic |

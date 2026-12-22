@@ -87,7 +87,7 @@ Para cada proceso: lo que está documentado, lo que da decisiones al jugador y u
 
 ### Sucesión ecológica
 
-- [FACT] DOC. En campos abandonados del sureste semiárido español (cronosecuencia de 1 a 60 años), la sucesión natural **no llega a bosque** en las condiciones semiáridas estudiadas [C9]. En el interior peninsular, la regeneración natural del bosque es lenta: 2 robles por hectárea y año en campos abandonados [C10].
+- [FACT] DOC. En campos abandonados del sureste semiárido español (cronosecuencia de 1 a 60 años), la sucesión natural **no llega a bosque** en las condiciones semiáridas estudiadas [C9]. En el interior peninsular, la regeneración natural del bosque es lenta: 2 encinas (*Quercus ilex*) por hectárea y año en campos abandonados tras 46 años (Nava del Conejo, Valdepeñas) [C10]. Con setos plantados sube a 22,7 por hectárea y año, y con posaderos vallados hasta 224 [C10]: apoya la regeneración asistida.
 - [FACT] DOC. En el Mediterráneo, la secuencia habitual pasa por pastos anuales, pastos perennes y matorral [C9].
 - [PROJECT] La visión: sucesión por estratos medida en años de juego (desc §3, §4).
 - [ANALYSIS] **DOC** la secuencia; los plazos reales son de décadas. Que un erial semiárido llegue a bosque **sin ayuda** contradice lo documentado: el bosque necesita agua extra (ribera, umbría, captación). Eso refuerza D24 y da al jugador un papel claro.
@@ -110,7 +110,7 @@ Para cada proceso: lo que está documentado, lo que da decisiones al jugador y u
 
 - [FACT] DOC. Las zonas secas sufren cambios bruscos al aumentar la aridez: en 20 atributos de ecosistemas de todo el mundo, la productividad, la fertilidad del suelo y la cobertura y riqueza de plantas caen bruscamente en tres umbrales sucesivos de aridez (Berdugo et al., *Science*, 2020) [C7].
 - [FACT] DOC. En tres ecosistemas áridos mediterráneos (España, Grecia y Marruecos), el tamaño de las manchas de vegetación sigue una ley de potencia que se pierde con el pastoreo; la estructura de manchas podría avisar de una desertificación inminente (Kéfi et al., *Nature*, 2007) [C6], [C5].
-- [ANALYSIS] Es lo más importante para el juego: **el estado del suelo se lee en el dibujo de la vegetación**. Manchas que se fragmentan avisan sin panel, lo que cumple el principio transversal y no es una predicción, sino un estado visible.
+- [HIP] DEBATIDO. Podría ser lo más importante para el juego: **el estado del suelo se leería en el dibujo de la vegetación**. Kéfi 2007 lo propone solo como posible señal de aviso, y según un comentario que encontré (no verificado en el original), trabajos posteriores (Maestre y Escudero 2009) ven en la cobertura total un mejor predictor del funcionamiento que el patrón espacial. No hay consenso para adoptar el patrón de manchas como lenguaje visual principal; la cobertura total es la alternativa a valorar. Como estado visible sin panel cumpliría el principio transversal.
 
 ---
 
@@ -165,10 +165,10 @@ Para cada proceso: lo que está documentado, lo que da decisiones al jugador y u
 | Industria y humo | [UNKNOWN] No busqué ni encontré fuentes sobre el efecto local del humo de hornos de leña en la vegetación o la salud. | — | Humo y polvo locales (D32). |
 | Contaminación del agua | Fuera de alcance por decisión (D12). | — | D12, D13. |
 | Incendios | En el Mediterráneo, las plantas se recuperan rebrotando o germinando de un banco de semillas resistente al fuego; los incendios muy seguidos impiden que las germinadoras rehagan su banco; las grandes plantaciones de pino son homogéneas, inflamables y se han perdido por el fuego. | [C24] | [UNKNOWN] La visión no menciona el fuego. |
-| Introducción de especies | *Opuntia ficus-indica* está naturalizada en 26 países [C12]. Sus formas espinosas son invasoras declaradas en Sudáfrica, controladas tras 70 años de lucha biológica; Portugal la incluye como invasora [C13]. En España, *Opuntia stricta* está en el Catálogo de especies exóticas invasoras, y una fuente balear incluye *O. maxima* y *O. dillenii* [C13]. La cochinilla *Dactylopius opuntiae* ataca a la chumbera en España [C13]. | [C12], [C13] | El nopal naturalizado como especie clave (D23). |
+| Introducción de especies | *Opuntia ficus-indica* está naturalizada en 26 países [C12]. Sus formas espinosas son invasoras declaradas en Sudáfrica, controladas tras 70 años de lucha biológica; Portugal la incluye como invasora [C13]. En España, *Opuntia stricta* está en el Catálogo de especies exóticas invasoras, y una fuente balear incluye *O. maxima* y *O. dillenii* [C13]. La ficha del MITECO de *O. maxima* (catálogo nacional, RD 630/2013) da *O. ficus-indica* como sinónimo y la describe como ampliamente naturalizada en las provincias mediterráneas [C13]: el nopal de D23 es, con ese nombre, una exótica invasora del catálogo español. La cochinilla *Dactylopius opuntiae* ataca a la chumbera en España [C13]. | [C12], [C13] | El nopal naturalizado como especie clave (D23). |
 
 [ANALYSIS] Dos observaciones para la sesión C:
-1. **El nopal tiene base sólida como planta de arranque** en suelo seco: metabolismo CAM, que abre los estomas de noche; buena eficiencia en el uso del agua; forraje en zonas secas; tolera suelos degradados; sus palas almacenan hasta 180 t de agua por hectárea (FAO) [C12]. También tiene una cara documentada que la visión no recoge: **invasora** en varios países y con una plaga activa en España [C13]. Puede ser una tensión jugable (planta salvadora que se extiende), no solo un dato. [UNKNOWN] Si *O. maxima* es sinónimo de *O. ficus-indica* en el catálogo español: no lo he confirmado.
+1. **El nopal tiene base sólida como planta de arranque** en suelo seco: metabolismo CAM, que abre los estomas de noche; buena eficiencia en el uso del agua; forraje en zonas secas; tolera suelos degradados; sus palas almacenan hasta 180 t de agua por hectárea (FAO) [C12]. También tiene una cara documentada que la visión no recoge: **invasora** en varios países y con una plaga activa en España [C13]. Puede ser una tensión jugable (planta salvadora que se extiende), no solo un dato. [FACT] DOC. *O. maxima* es sinónimo de *O. ficus-indica* según la ficha del MITECO [C13]: la especie clave de D23 figura en el catálogo español de invasoras.
 2. **Riego, salinización y fuego** son consecuencias documentadas, locales y visibles que la visión no menciona. Si el proyecto las descarta, conviene que sea una decisión escrita, como D12.
 
 ---
@@ -179,7 +179,7 @@ El encargo pide cambios visibles, graduales, persistentes, funcionales, intercon
 
 | Rasgo | Base documentada | Fuente | Lectura para el juego [ANALYSIS] |
 |---|---|---|---|
-| Visible | La vegetación árida se organiza en manchas cuya forma y tamaño cambian con el estado del sistema. | [C5], [C6] | El dibujo de las manchas es el indicador, sin panel. |
+| Visible | La vegetación árida se organiza en manchas cuya forma y tamaño cambian con el estado del sistema. | [C5], [C6] | [HIP] DEBATIDO: el dibujo de las manchas como indicador, sin panel; la cobertura total compite como predictor (ver «Umbrales»). |
 | Gradual | La materia orgánica, el suelo y la sucesión cambian en décadas; las costras, de años a siglos. | [C4], [C9], [C11], [C27] | Hace falta comprimir el tiempo (ver abajo). |
 | Persistente | Hay umbrales y cambios bruscos: cruzado uno, volver atrás cuesta más que haber llegado. | [C6], [C7] | La degradación deja memoria; la restauración también. |
 | Funcional | Cobertura → infiltración → humedad → más cobertura; diversidad → resistencia a la sequía. | [C5], [C22] | Cada mejora cambia lo que se puede hacer, no solo un número. |
@@ -194,7 +194,7 @@ El encargo pide cambios visibles, graduales, persistentes, funcionales, intercon
 | Costra biológica | De menos de 3 años a siglos | [C11] |
 | Carbono orgánico del suelo | Se recupera más despacio de lo que se pierde, y sobre todo en la primera fase | [C27] |
 | Sucesión en campo abandonado semiárido | 60 años sin llegar a bosque | [C9] |
-| Robles en campo abandonado (interior) | 2 por hectárea y año | [C10] |
+| Encinas en campo abandonado (interior) | 2 por hectárea y año (22,7 con setos; hasta 224 con posaderos) | [C10] |
 | Suelo en residuos mineros | Vegetación en años; suelo funcional en décadas | [C31] |
 | Regeneración natural asistida (Níger) | Millones de hectáreas en unas dos décadas, según UNCCD | [C18] |
 
@@ -210,7 +210,7 @@ El encargo pide cambios visibles, graduales, persistentes, funcionales, intercon
 | La vegetación cambia suelo, agua y microclima locales (pilar 1, D14) | DOC | Infiltración bajo manchas [C5]; sombra y temperatura del suelo [C15]; transpiración [C14]. |
 | Reforestar no cambia la lluvia regional (D14) | SIM | Las retroalimentaciones vegetación-clima son regionales [C2]; a 4-8 km es razonable ignorarlas. |
 | Especies húmedas solo con agua y microclima (D24) | DOC | Ribera ligada al nivel freático [C14]; sin agua extra, la sucesión semiárida no llega a bosque [C9]. |
-| Nopal naturalizado, especie clave en suelo seco (D23) | DOC con matiz | CAM, eficiencia en el uso del agua, forraje [C12]; invasor en varios países y con plaga en España [C13]. |
+| Nopal naturalizado, especie clave en suelo seco (D23) | DOC con matiz | CAM, eficiencia en el uso del agua, forraje [C12]; invasor en varios países y con plaga en España [C13]; *O. maxima* = *O. ficus-indica*, exótica invasora del catálogo español (MITECO) [C13]. |
 | Sucesión por estratos (desc §4) | DOC | Pastos, matorral y después arbolado si hay agua [C9]; nodrizas [C8]. |
 | Sucesión en años de juego (desc §3) | FIC consciente | Los ritmos reales son de décadas [C9], [C10]. |
 | Biodiversidad cercana mejora cultivos con un radio (D26) | DOC | Caída de la visita a la mitad a unos 0,6 km [C21]. |
@@ -220,7 +220,7 @@ El encargo pide cambios visibles, graduales, persistentes, funcionales, intercon
 | Talar la ladera aumenta la erosión abajo (pilares, «Cumple») | DOC | Cobertura e infiltración [C3], [C5]; la erosión supera a la formación del suelo [C4]. |
 | Un dique retiene agua arriba y seca lo de abajo (pilar 3) | DOC | Presas que retienen sedimento y reducen las crecidas fértiles [C29]. |
 | Carbón y vapor, lo más dañino (desc §7) | DOC para el carbón vegetal | Carbón vegetal no regulado y deforestación [C30]. |
-| Bosques funerarios con algo de ecología (D28) | SIM | Un árbol vivo tiene los efectos locales de cualquier árbol; la regla de D36 (efecto de los árboles que viven) es fiel. |
+| Bosques funerarios con algo de ecología (D28) | SIM | Un árbol vivo tiene los efectos locales de cualquier árbol; el efecto ecológico de los árboles que viven viene de D28 («algo de ecología»); D36 solo fija que el árbol se elige entre especies viables, puede morir y se replanta. [ANALYSIS] Inferencia mía: unir ambos. |
 | Sin soluciones mágicas (anti-pilar) | DOC | La restauración real es lenta, parcial y con fracasos [C27], [C32]. |
 | Tecnología que no cierra el balance de agua o suelo sin ecosistema (D34) | DOC | El riego sin drenaje saliniza [C23]; los fertilizantes no reponen la materia orgánica [C27] (inferencia mía a partir de esas fuentes). |
 | Hay umbrales y la degradación tiene memoria | DOC, **no está en la visión** | [C6], [C7]. Se señala como oportunidad; lo valora la sesión C. |
@@ -229,7 +229,7 @@ El encargo pide cambios visibles, graduales, persistentes, funcionales, intercon
 
 [ANALYSIS] Solo como insumo para la sesión C:
 - **Umbrales y cambios bruscos** con memoria [C6], [C7].
-- **Dibujo de manchas** como estado visible [C5], [C6].
+- **Dibujo de manchas** como estado visible [C5], [C6] (debatido: la cobertura total puede predecir mejor).
 - **Salinización por riego sin drenaje** [C23].
 - **Fuego** como perturbación mediterránea con dos estrategias de recuperación [C24].
 - **Nopal invasor y cochinilla** [C13].
@@ -239,7 +239,7 @@ El encargo pide cambios visibles, graduales, persistentes, funcionales, intercon
 ## Preguntas abiertas
 
 No se plantean al usuario desde aquí; las recoge la sesión C. Se dejan anotadas:
-1. [UNKNOWN] Si *Opuntia maxima*, del catálogo español de invasoras según una fuente balear, equivale a *O. ficus-indica*: comprobar en el anexo del Real Decreto 630/2013.
+1. [Cerrada] *O. maxima* = *O. ficus-indica* según la ficha del MITECO [C13]; lo que queda a la sesión C es la tensión jugable de D23 (planta salvadora e invasora).
 2. [UNKNOWN] El efecto local del humo de hornos de leña sobre la vegetación o la salud (D32): no busqué fuentes.
 3. [UNKNOWN] El efecto de la vegetación sobre la lluvia a escalas de 4 a 8 km: no encontré fuentes.
 
@@ -256,12 +256,12 @@ Consulta de todas: 2026-12-22. «n. v.» = no visto en el resultado. Salvo que s
 | C5 | Self-organized patchiness and catastrophic shifts in ecosystems | Rietkerk, Dekker, de Ruiter, van de Koppel, *Science* 305 | 2004 | https://www.math.utah.edu/~golden/resources/sarah/08_2004_rietkerk.pdf |
 | C6 | Spatial vegetation patterns and imminent desertification in Mediterranean arid ecosystems | Kéfi, Rietkerk, Alados et al., *Nature* 449: 213-217 | 2007 | https://ideas.repec.org/a/nat/nature/v449y2007i7159d10.1038_nature06111.html |
 | C7 | Global ecosystem thresholds driven by aridity | Berdugo et al. (Maestre, último autor), *Science* 367: 787-790 | 2020 | https://repositori.upf.edu/items/6896c78f-6cb9-4f69-a424-9c895ec10b9c |
-| C8 | Applying plant facilitation to forest restoration (metaanálisis) | *Ecological Applications* (autores n. v.) | 2004 | https://ecologia.ugr.es/sites/dpto/ecologia/public/inline-images/Applying-plant-facilitation.pdf |
+| C8 | Applying plant facilitation to forest restoration (metaanálisis) | Gómez-Aparicio, Zamora, Gómez, Hódar, Castro y Baraza, *Ecol. Appl.* 14(4): 1128-1138, DOI 10.1890/03-5084 | 2004 | https://ecologia.ugr.es/sites/dpto/ecologia/public/inline-images/Applying-plant-facilitation.pdf |
 | C9 | Old-field succession in semi-arid SE Spain; The dry side (capítulo) | Bonet y Pausas, *Plant Ecology* | 2004; 2007 | https://www.uv.es/jgpausas/papers/BonetPausas2004PlEcol.pdf · https://www.uv.es/jgpausas/papers/BonetPausas2007_theDrySide.pdf |
 | C10 | Regeneración natural en cultivos abandonados de la Meseta (título n. v.) | *European Journal of Forest Research* | 2025 | https://link.springer.com/article/10.1007/s10342-025-01816-y |
 | C11 | The potential roles of biological soil crusts in dryland hydrologic cycles; Navigating the possibilities and pitfalls of biocrust recovery in a changing climate; estudio de *Frontiers in Microbiology* | Belnap (USGS); USGS / *American Journal of Botany*; *Frontiers* | 2006; 2025; 2023 | https://pubs.usgs.gov/publication/70028986 · https://www.usgs.gov/publications/navigating-possibilities-and-pitfalls-biocrust-recovery-a-changing-climate · https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2023.1184065/epub |
 | C12 | Crop ecology, cultivation and uses of cactus pear (I7628); capítulo sobre *Opuntia* (Y2808E); Cactus pear deserves a place on the menu | FAO e ICARDA; FAO | 2017; n. v.; n. v. | https://www.fao.org/3/i7628ar/i7628ar.pdf · https://www.fao.org/4/Y2808E/y2808e06.htm · https://www.fao.org/newsroom/story/Cactus-pear-deserves-a-place-on-the-menu/en |
-| C13 | Revisión sobre control biológico de *Opuntia* (PMC9736447); ficha de *Opuntia ficus-indica* (Portugal); ficha de *Opuntia stricta*; normativa de flora (Baleares); cochinilla silvestre en España | *PMC* (2022); invasoras.pt; MITECO; Govern de les Illes Balears; Universidad Complutense | 2022; n. v.; 2013; n. v.; n. v. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9736447 · https://invasoras.pt/en/node/25584 · https://www.miteco.gob.es:443/content/dam/miteco/es/biodiversidad/temas/conservacion-de-especies/opuntia_stricta_2013_tcm30-69847.pdf · https://caib.es/sites/proteccioespecies/ca/normativa_flora_resum-53621/ · https://revistas.ucm.es/index.php/AGUC/en/article/view/60474 |
+| C13 | Revisión sobre control biológico de *Opuntia* (PMC9736447); ficha de *Opuntia ficus-indica* (Portugal); ficha de *Opuntia stricta*; normativa de flora (Baleares); cochinilla silvestre en España | *PMC* (2022); invasoras.pt; MITECO; Govern de les Illes Balears; Universidad Complutense | 2022; n. v.; 2013; n. v.; n. v. | https://pmc.ncbi.nlm.nih.gov/articles/PMC9736447 · https://invasoras.pt/en/node/25584 · https://www.miteco.gob.es:443/content/dam/miteco/es/biodiversidad/temas/conservacion-de-especies/opuntia_stricta_2013_tcm30-69847.pdf · https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/conservacion-de-especies/opuntia_maxima_2013_tcm30-69846_v2_tcm30-69846.pdf · https://caib.es/sites/proteccioespecies/ca/normativa_flora_resum-53621/ · https://revistas.ucm.es/index.php/AGUC/en/article/view/60474 |
 | C14 | Water, energy, and carbon fluxes in dryland riparian ecosystems (tesis); Groundwater regulates interannual variations in evapotranspiration in a riparian semiarid ecosystem | eScholarship (Universidad de California); Missik et al., PNNL | n. v.; 2021 | https://escholarship.org/uc/item/34s146f3 · https://www.pnnl.gov/publications/groundwater-regulates-interannual-variations-evapotranspiration-riparian-semiarid |
 | C15 | Effects of woody plants on microclimate in a semiarid woodland | *International Journal of Plant Sciences* (autores n. v.) | n. v. | https://www.journals.uchicago.edu/doi/10.1086/314083 |
 | C16 | Estudio de acolchado con nivel freático salino; estudio de *Scientific Reports* sobre trigo de secano | *Hydrology Research*; *Scientific Reports* | 2020; n. v. | https://doaj.org/article/593bdf80a7aa4353bed22a40d0826935 · https://link.springer.com/article/10.1038/srep10725 |
