@@ -165,21 +165,28 @@ internal sealed class FittedPlan(ImmutableArray<RoadPlanSection> placed, RoadPla
     {
         var branches = result.Target switch
         {
-            MagnetTarget.PlanSpan => AlongTheClosest(),
+            MagnetTarget.PlanSpan => AlongTheClosest(result.Stroke),
             MagnetTarget.PlanPoint => AtThePoint(),
             _ => null,
         };
         return branches is not null && branches.Length == drawn.Branches.Length ? drawn with { Branches = branches } : drawn;
     }
 
-    // The two halves of the fitted section nearest the foot.
-    private JunctionBranch[]? AlongTheClosest()
+    // The two halves of the fitted section of the stroke the magnet stuck to that is nearest the foot, within half
+    // its width: a foot further off its fitted axis is not on that road. The stroke in progress (no stroke) is one
+    // section with the click when it has no anchors on its way, so it is read as drawn (previa r590 M1).
+    private JunctionBranch[]? AlongTheClosest(PlanStroke? stroke)
     {
         var (closest, axis, bestSquared) = (-1, Array.Empty<Mm2>(), long.MaxValue);
-        for (var i = 0; i < placed.Length; i++)
+        for (var i = 0; stroke is not null && i < placed.Length; i++)
         {
+            if (!IsASideOf(placed[i].Stroke, stroke))
+            {
+                continue;
+            }
+
             var candidate = SpanCrosses.AxisOf(placed[i].Stroke);
-            if (AxisQueries.ClosestPointOnAxis(point, [new AxisCandidate(i, candidate)], int.MaxValue) is { } near
+            if (AxisQueries.ClosestPointOnAxis(point, [new AxisCandidate(i, candidate)], placed[i].WidthMm / 2) is { } near
                 && near.SquaredDistanceMm2 < bestSquared)
             {
                 (closest, axis, bestSquared) = (i, candidate, near.SquaredDistanceMm2);
@@ -215,6 +222,10 @@ internal sealed class FittedPlan(ImmutableArray<RoadPlanSection> placed, RoadPla
 
         return [.. branches];
     }
+
+    // The assembler keeps the points it does not round and ends each side at a point of the stroke.
+    private static bool IsASideOf(Stroke section, PlanStroke stroke) =>
+        stroke.Points.Contains(section.Points[0].Position) && stroke.Points.Contains(section.Points[^1].Position);
 
     private bool IsAPointOf(Stroke stroke)
     {
