@@ -153,7 +153,7 @@ public partial class ValleyView : Node3D
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
 #if TOOLS
         var feed = _feed;
-        _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsFeed, roadTool.Marks, () => feed.Built));
+        _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsPlan, roadsFeed, roadTool.Marks, () => feed.Built));
 #endif
     }
 
