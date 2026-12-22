@@ -1,11 +1,11 @@
 # Historia 018b-2b-1: Planos en cola y motivo del rechazo, en la herramienta
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a la [018b-2a](historia-018b-2a-cablear-confirmar.md) integrada: toca `RoadToolFeed.cs` y `RoadPlanController.cs`). 4 archivos de producción contados el 2026-12-22 (sesión r623) contra `main` en `74c2833c` y `sesion/r613-018b2`. Pasa a Lista al integrarse la 018b-2a
+> **Estado**: Implementada. 4 archivos de producción contra `main` en `25ba069d` (recontados en la sesión r638-2b: `PlanConfirmation.cs`, `RoadPlanController.cs`, `RoadToolFeed.cs`, `RoadRejectionTexts.cs` nuevo)
 > **Capa**: Presentación
 > **Tipo**: Lógica (Presentation, con test)
 > **Estimación**: S
-> **Rama**: la que dé la principal
+> **Rama**: sesion/r638-2b
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-22
 
@@ -19,10 +19,10 @@ Parte 1 de 3 de la [018b-2b](historia-018b-2b-marca-en-cola-y-rechazo.md). Deja 
 **Ensamblado**: Presentation
 
 ## Criterios de aceptación
-- [ ] CA-H018b2b1-1: `PlanConfirmation.Queued` da los trazos de cada orden enviada y aún sin resultado, en el orden en que se dieron, y `QueuedVersion` cambia solo cuando se añade o sale una. Test: confirmar dos planos → dos entradas en orden; aplicarse la primera → una (la segunda); rechazarse → ninguna y el plano ha vuelto. Aserción que falla con la firma vacía: «entradas = 2» frente a 0.
-- [ ] CA-H018b2b1-2: `RoadToolFeed` expone `Queued` (con la herramienta abierta o cerrada: la marca es de la obra) y `Outcome` (solo con la herramienta abierta, como `Summary`), y `Frame` devuelve verdadero cuando cambia `QueuedVersion` o el `Outcome`, aunque el plano no cambie. Test con la publicación que aplica la orden y con la que la rechaza.
-- [ ] CA-H018b2b1-3: `RoadRejectionTexts.Of(ReasonCode)` da `tools.rejected.not_buildable`, `tools.rejected.unknown_type` y `tools.rejected.result_changed` para los tres motivos de `roads.build`, `tools.rejected.withdrawn` para un plano que vuelve sin motivo (orden retirada) y `tools.rejected.other` para un código que no conoce (un mod). Test por motivo.
-- [ ] CA-H018b2b1-4: un fotograma sin cambios no reserva memoria: `AFrameWithNothingNew_ChangesNothing_AndAllocatesNothing` sigue en verde, con una orden en cola.
+- [x] CA-H018b2b1-1: `PlanConfirmation.Queued` da los trazos de cada orden enviada y aún sin resultado, en el orden en que se dieron, y `QueuedVersion` cambia solo cuando se añade o sale una. Test: confirmar dos planos → dos entradas en orden; aplicarse la primera → una (la segunda); rechazarse → ninguna y el plano ha vuelto. Aserción que falla con la firma vacía: «entradas = 2» frente a 0.
+- [x] CA-H018b2b1-2: `RoadToolFeed` expone `Queued` (con la herramienta abierta o cerrada: la marca es de la obra) y `Outcome` (solo con la herramienta abierta, como `Summary`), y `Frame` devuelve verdadero cuando cambia `QueuedVersion` o el `Outcome`, aunque el plano no cambie. Test con la publicación que aplica la orden y con la que la rechaza.
+- [x] CA-H018b2b1-3: `RoadRejectionTexts.Of(ReasonCode)` da `tools.rejected.not_buildable`, `tools.rejected.unknown_type` y `tools.rejected.result_changed` para los tres motivos de `roads.build`, `tools.rejected.withdrawn` para un plano que vuelve sin motivo (orden retirada) y `tools.rejected.other` para un código que no conoce (un mod). Test por motivo.
+- [x] CA-H018b2b1-4: un fotograma sin cambios no reserva memoria: `AFrameWithNothingNew_ChangesNothing_AndAllocatesNothing` sigue en verde, con una orden en cola.
 
 ## Notas de implementación
 - La lista de `Queued` se rehace solo al cambiar (al enviar y al salir una orden), no por fotograma.
@@ -44,8 +44,39 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `7a7417a9`, firmas que compilan: `Queued` vacía, `QueuedVersion` = número en cola, `Outcome` del feed delegado, `RoadRejectionTexts.Of` vacío):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanConfirmationTests|FullyQualifiedName~RoadToolFeedTests|FullyQualifiedName~RoadRejectionTextsTests" -m:1`
+```
+PlanConfirmationTests.TheQueue_HoldsTheStrokesOfEachOrderSent_InOrder_UntilEachLeaves
+   Assert.Equal() Failure: Values differ  Expected: 2  Actual: 0
+PlanConfirmationTests.TheQueueVersion_ChangesWhenAnOrderJoinsOrLeaves_AndOnlyThen
+   Assert.NotEqual() Failure: Values are equal  Expected: Not 0  Actual: 0
+PlanConfirmationTests.TheQueueVersion_DoesNotRepeat_WhenTheQueueHasTheSameCountAgain
+   Assert.Single() Failure: The collection was empty
+RoadToolFeedTests.TheQueue_IsShownWithTheToolOpenOrClosed_AndTheOutcomeOnlyWithItOpen
+   Assert.Single() Failure: The collection was empty
+RoadToolFeedTests.AnOrderApplied_LeavesTheQueue_AndTheFrameSaysItChanged
+   Assert.True() Failure  Expected: True  Actual: False
+RoadToolFeedTests.AnOutcomeWithoutAChangeOfThePlan_IsAChangeOfTheFrame
+   Assert.True() Failure  Expected: True  Actual: False
+RoadToolFeedTests.AFrameWithNothingNew_AndAnOrderQueued_ChangesNothing_AndAllocatesNothing
+   Assert.Single() Failure: The collection was empty
+RoadRejectionTextsTests (5 casos)
+   Assert.Equal() Failure: Strings differ  Expected: "tools.rejected.not_buildable" (…)  Actual: ""
+Con error: 12, Superado: 42, Total: 54
+```
+`AnOrderRejected_LeavesTheQueue_AndTheOutcomeSaysWhy` pasa ya con la firma vacía (el plano vuelve y cambia la versión; la cola vacía lo es trivialmente): protege la implementación.
+
+**Verde final** (commit `b8c6fc10`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Tools" -m:1` → Con error: 0, Superado: 493, Total: 493. La batería rápida de la solución, en el informe de la sesión.
+
+## Revisión de código
+Autorrevisión (`/revisar-codigo`, sin subagente) tras el filtro sin modelo (`comprobar-premisas.ps1 -Rama sesion/r638-2b`: sin hallazgos; tests de `Tools` en verde). **Aprobada**; la revisión independiente previa a integrar la reparte la principal.
+- Arquitectura: todo en `Presentation`, sin Godot; nada escribe la simulación.
+- La cola deja el `Dictionary` por dos listas paralelas (trazos y billete), en el orden dado: el orden de `Queued` es el de envío sin depender del orden de un diccionario. `IndexOf` sobre `CommandTicket` (record struct) no reserva.
+- `Queued` es la propia lista (no una copia): solo cambia junto a `QueuedVersion`; documentado en el `summary`. Sin reservas por fotograma (CA-4 con una orden en cola, en verde).
+- `RoadToolFeed.Frame` compara también el `Outcome` (por referencia: `PlanConfirmation` guarda la misma instancia mientras no cambia) y `QueuedVersion`.
+- `RoadRejectionTexts.Of`: los `ReasonCode` de `BuildRoadRejections` son propiedades, no constantes, así que no caben en un `switch`; cadena de `if`, complejidad 5.
+- Menor (sin arreglo): una orden retirada y una rechazada sin motivo se leen igual (`withdrawn`); es la recomendada aplicada de las notas.
 
 ## Dependencias
 - Depende de: [018b-2a](historia-018b-2a-cablear-confirmar.md) integrada.
