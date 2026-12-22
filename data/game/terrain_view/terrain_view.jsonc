@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 1,
+  "schema_version": 2,
   "terrain_view": [
     {
       "id": "default",
@@ -26,13 +26,23 @@
       "road_field_cell_mm": 500,
       "road_field_margin_mm": 2000,
 
-      // How the roads are painted on the terrain (023): the colour of a built road and of one in works, the step of the
-      // pattern along them, the width of their edge, and most road tiles one frame uploads (ADR-0017 D7, provisional).
+      // How the roads are painted on the terrain (023, 023b; ADR-0017 D3 and D7): the colour of a built road and the
+      // width of its edge, how much darker the edge is than the road, most road tiles one frame uploads and most that
+      // stay resident on the graphics card (below 2048: the indirection keeps 'layer + 1' in a 16-bit float). A road in
+      // works is the ghost of the finished one (decision of 2026-12-18): its fill and its edge with these opacities.
       "road_built_colour": "#8a847a",
-      "road_in_works_colour": "#b89a5c",
-      "road_pattern_step_mm": 1000,
       "road_edge_width_mm": 150,
+      "road_edge_shade_fraction": 0.75,
       "road_tiles_per_frame_max": 2,
+      "road_tiles_resident_max": 1024,
+      "road_in_works_fill_opacity_fraction": 0.35,
+      "road_in_works_edge_opacity_fraction": 0.75,
+
+      // The look of the earth road, taken from the approved prototype (geometria-uniones): how far its edge strays,
+      // the wavelength of that noise, and how much the tone of the earth varies.
+      "road_edge_noise_mm": 120,
+      "road_noise_wavelength_mm": 600,
+      "road_surface_variation_fraction": 0.2,
 
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [
