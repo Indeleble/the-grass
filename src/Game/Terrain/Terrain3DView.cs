@@ -72,6 +72,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             throw new InvalidOperationException("The terrain view must be in the scene tree before it builds.");
         }
 
+        // Made first: a road source the textures refuse leaves the old ground as it was.
+        var roads = source.Roads is { } roadSource ? new RoadTileTextures(source.Layout, roadSource) : null;
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
         CreateRegions(_grid);
@@ -88,7 +90,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         // The build rebuilds every level of every map, so no mipmap waits after it.
         Commit(UpdateAllMaps);
         _stale.Clear();
-        _roads = source.Roads is { } roads ? new RoadTileTextures(source.Layout, roads) : null;
+        _roads = roads;
     }
 
     public void WriteTile(int chunkIndex, RoadFieldTile tile) => RoadsBuilt().WriteTile(chunkIndex, tile);
