@@ -72,7 +72,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Hecha | 0002, 0017 | P-S |
 | 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Hecha | 0011, 0017 | P-S |
 | 035 | Sonda sin asignaciones propias | Integración | Implementada | 0017 | P-S |
-| 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Bloqueada (028b-2) | 0017 | P-T, P-S |
+| 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Implementada | 0017 | P-T, P-S |
 | 037 | Subida repartida entre fotogramas (índice de 037-1 y 037-2; cierra CA-H031-4 y CA-H028b-6) | Lógica | Partida | 0017 | P-V, P-S, P-T |
 | 037-1 | Planificador sin recorrer todos los sucios y topes de mipmaps en datos | Lógica | Implementada | 0017, 0007 | P-V, P-S |
 | 037-2 | Mipmaps de color repartidos entre fotogramas | Integración | Implementada | 0017, 0007 | P-T, P-S |
@@ -90,7 +90,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 023a | Puerto y tope de teselas de camino | Lógica | Hecha | 0017, 0007, 0011 | P-V |
 | 023b | Caminos en el sombreador del terreno (índice de 023b-0 a 023b-2) | Visual | Partida | 0017 | P-T, P-S (concedido, D128) |
 | 023b-0 | [Datos de los caminos](../stories/render-del-terreno-y-camara/historia-023b-0-datos-del-camino-dibujado.md) | Visual | Implementada | 0017, 0007 | P-T |
-| 023b-1 | [Almacén de teselas de camino](../stories/render-del-terreno-y-camara/historia-023b-1-almacen-de-teselas-de-camino.md) | Visual | Bloqueada | 0017 | P-T, P-S |
+| 023b-1 | [Almacén de teselas de camino](../stories/render-del-terreno-y-camara/historia-023b-1-almacen-de-teselas-de-camino.md) | Visual | Lista | 0017 | P-T, P-S |
 | 023b-2 | [Caminos en el sombreador](../stories/render-del-terreno-y-camara/historia-023b-2-caminos-en-el-sombreador.md) | Visual | Bloqueada | 0017 | P-T, P-S |
 | 023d | [Campo con el contorno de las piezas](../stories/render-del-terreno-y-camara/historia-023d-campo-con-el-contorno-de-las-piezas.md) | Lógica | Bloqueada (052b) | 0017 | P-V |
 | 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b-3; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
