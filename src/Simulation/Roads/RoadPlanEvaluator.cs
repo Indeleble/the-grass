@@ -142,10 +142,15 @@ internal sealed partial class RoadPlanChecks
     private readonly RoadSectionId?[][] _reused;
     private readonly IReadOnlyList<(int Section, int Stop)> _pieces;
     private readonly RoadPlanElevation _elevation;
+    private readonly PlanJunctionSet _set;
     private readonly RoadPlanJunctions _junctions;
     private readonly GridShape _shape;
     private readonly ITerrainReader _terrain;
     private readonly IRoadObstacleReader? _obstacles;
+
+    // Looked up, never iterated.
+    private readonly Dictionary<(int First, int Width), RowScan> _rowScans = [];
+    private int[]? _rowFirsts;
 
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
@@ -164,9 +169,15 @@ internal sealed partial class RoadPlanChecks
         _pieces = _graph.Pieces;
         _shape = world.Terrain.Shape;
         _elevation = new RoadPlanElevation(_plan, _topology, roads, rules, new GroundSurface(world.Terrain));
-        _junctions = new RoadPlanJunctions(
-            new PlanJunctionSet(roads, rules, _graph.Stops, _graph.Edges), _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
+        _set = new PlanJunctionSet(roads, rules, _graph.Stops, _graph.Edges);
+        _junctions = new RoadPlanJunctions(_set, _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
     }
+
+    /// <summary>
+    /// How many times the axis of a row of pieces joined by nodes of curves was scanned for coming back on itself:
+    /// what the cost of the overlaps of the plan grows with (previa r612, M1).
+    /// </summary>
+    internal int RowScans { get; private set; }
 
     /// <summary>The width a section is built with, within the range of its type.</summary>
     public int WidthOf(int section) => _plan.Sections[section].WidthMm;
@@ -365,9 +376,86 @@ internal sealed partial class RoadPlanChecks
 
         return _pieces.Where(other => other != (section, stop) && Piece(other.Section, other.Stop).Length >= 2)
             .Where(other => !ends.Contains(Normal(StopOf(other))) && !ends.Contains(Normal(StopOf(other with { Stop = other.Stop + 1 }))))
-            .Where(other => Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
+            .Where(other => RunOverlaps((section, stop), other, width) is { } overlaps
+                ? overlaps
+                : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
             .Take(1)
             .Select(_ => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
+    }
+
+    // Pieces in a row joined by nodes of curves are one stroke split by StrokeNodes (story 078): between two of them
+    // only their axis comes back on itself, as in one piece (SelfOverlap), and their bands touch where it turns.
+    // Whether the axis from one to the other comes back on itself, or null when they are not in such a row.
+    private bool? RunOverlaps((int Section, int Stop) piece, (int Section, int Stop) other, int width)
+    {
+        var (from, to) = (IndexOfPiece(piece), IndexOfPiece(other));
+        (from, to) = (Math.Min(from, to), Math.Max(from, to));
+        var first = RowFirsts()[to];
+        if (first > from)
+        {
+            return null;
+        }
+
+        return ScanOf(first, width).Overlaps(from - first, to - first);
+    }
+
+    // The index in _pieces of the first piece of the row of each piece.
+    private int[] RowFirsts()
+    {
+        if (_rowFirsts is null)
+        {
+            _rowFirsts = new int[_pieces.Count];
+            for (var k = 1; k < _pieces.Count; k++)
+            {
+                _rowFirsts[k] = IsJoinedByACurveNode(_pieces[k - 1], _pieces[k]) ? _rowFirsts[k - 1] : k;
+            }
+        }
+
+        return _rowFirsts;
+    }
+
+    private bool IsJoinedByACurveNode((int Section, int Stop) before, (int Section, int Stop) next)
+    {
+        var joint = Normal(StopOf(before with { Stop = before.Stop + 1 }));
+
+        return joint == Normal(StopOf(next)) && _set.IsCurveNode(joint);
+    }
+
+    // The axis of a row is scanned once for each width it is asked with, not once per pair of its pieces (previa
+    // r612, M1): a stroke of ten clicks split at its turns has some 20 pieces and 300 vertices.
+    private RowScan ScanOf(int first, int width)
+    {
+        if (!_rowScans.TryGetValue((first, width), out var scan))
+        {
+            scan = RowScan.Of(RowPieces(first), width);
+            _rowScans.Add((first, width), scan);
+            RowScans++;
+        }
+
+        return scan;
+    }
+
+    private List<ReadOnlyMemory<Mm2>> RowPieces(int first)
+    {
+        var rows = RowFirsts();
+        var pieces = new List<ReadOnlyMemory<Mm2>>();
+        for (var k = first; k < _pieces.Count && rows[k] == first; k++)
+        {
+            pieces.Add(Piece(_pieces[k].Section, _pieces[k].Stop));
+        }
+
+        return pieces;
+    }
+
+    private int IndexOfPiece((int Section, int Stop) piece)
+    {
+        var index = 0;
+        while (_pieces[index] != piece)
+        {
+            index++;
+        }
+
+        return index;
     }
 
     private static bool Shares(RoadStop stop, RoadSection section) => stop.Kind switch

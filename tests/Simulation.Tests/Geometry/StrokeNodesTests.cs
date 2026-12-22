@@ -597,7 +597,7 @@ public sealed class StrokeNodesTests
     }
 
     // From (100; 100) east, 3 to 8 legs of 2 to 4 m turning 10° to 35° either way.
-    private static Mm2[] RandomChain(Random random)
+    internal static Mm2[] RandomChain(Random random)
     {
         var points = new List<Mm2> { new(100_000, 100_000) };
         var (x, z, heading) = (100_000.0, 100_000.0, 0.0);
