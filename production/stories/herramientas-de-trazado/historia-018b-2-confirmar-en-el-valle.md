@@ -1,7 +1,7 @@
 # Historia 018b-2: Confirmar el camino en el valle y seguir su orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 018b-1)
+> **Estado**: Partida (en 018b-2a, 018b-2b y 018b-2c, 2026-12-22)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
