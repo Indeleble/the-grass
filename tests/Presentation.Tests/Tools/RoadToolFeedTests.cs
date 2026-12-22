@@ -287,6 +287,23 @@ public class RoadToolFeedTests
         Assert.Equal(PlanState.Planned, _plan.State);
     }
 
+    // CA-H018b-2a-1 (previa M-1): a confirmed plan is sent although the player closed the tool before the revalidation
+    // answered, without waiting for the tool to be opened again.
+    [Fact]
+    public void Confirm_ThenClosingBeforeTheRevalidation_StillSendsTheOrder()
+    {
+        _evaluator.Problems = false;
+        AnsweredPlan();
+
+        _feed.Confirm();
+        _feed.Frame(toolOpen: false);
+        _executor.Finish();
+        _feed.Frame(toolOpen: false);
+
+        Assert.IsType<BuildRoadCommand>(Assert.Single(_inbox.Submitted));
+        Assert.Equal(PlanState.Empty, _plan.State);
+    }
+
     // CA-H018b-2a-1: as undo and discard, confirming acts on no plan with the tool closed.
     [Fact]
     public void Confirm_WithTheToolClosed_SendsNothing()
