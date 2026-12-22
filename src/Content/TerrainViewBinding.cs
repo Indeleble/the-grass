@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
@@ -25,8 +26,6 @@ public sealed record TerrainView(
     int FrameRateMedianMinHz,
     int FrameTimeP99MaxMs,
     TerrainColour RoadBuiltColour,
-    TerrainColour RoadInWorksColour,
-    int RoadPatternStepMm,
     int RoadEdgeWidthMm,
     int RoadTilesPerFrameMax,
     int ColourMipmapIntervalFrames,
@@ -53,12 +52,45 @@ public static class TerrainViewBinding
 
     internal const string Colours = "substrate_colours";
 
+    // What the migration from version 1 writes: the values of the base game when version 2 came, frozen here because
+    // the migration must give the same result whatever data/ says later. Not balance: the look of the roads.
+    private static readonly (string Key, decimal Value)[] VersionTwoRoadValues =
+    [
+        ("road_tiles_resident_max", 1024m),
+        ("road_in_works_fill_opacity_fraction", 0.35m),
+        ("road_in_works_edge_opacity_fraction", 0.75m),
+        ("road_edge_shade_fraction", 0.75m),
+        ("road_edge_noise_mm", 120m),
+        ("road_noise_wavelength_mm", 600m),
+        ("road_surface_variation_fraction", 0.2m),
+    ];
+
     /// <summary>Presentation data: it stays out of the content set and of its hash (ADR-0007, Decision 11).</summary>
     public static TableBinding Table =>
-        TableBinding.Presentation(Name, DataPath, new SchemaMigrations(1), Typed);
+        TableBinding.Presentation(Name, DataPath, Migrations(), Typed);
 
     /// <summary>The coverage of the substrates, which presentation data reads from the simulation's.</summary>
     public static ICrossValidator Validator => new TerrainViewRules();
+
+    // Version 2 (023b-0): a road in works is the ghost of the finished one, so its colour and the pattern go; the
+    // values of the drawn road arrive with those of the base game, which a mod of version 1 did not know.
+    private static SchemaMigrations Migrations()
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, tree =>
+        {
+            foreach (var view in tree[Name]!.AsArray().Select(node => node!.AsObject()))
+            {
+                view.Remove("road_in_works_colour");
+                view.Remove("road_pattern_step_mm");
+                foreach (var (key, value) in VersionTwoRoadValues)
+                {
+                    view[key] = value;
+                }
+            }
+        });
+        return migrations;
+    }
 
     private static TerrainView Typed(SourceEntry entry, ICollection<ContentError> errors)
     {
@@ -78,20 +110,20 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "frame_rate_median_min_hz"),
             IntegerOf(entry.Value, "frame_time_p99_max_ms"),
             ColourOf(entry.Value["road_built_colour"]!.GetValue<string>()),
-            ColourOf(entry.Value["road_in_works_colour"]!.GetValue<string>()),
-            IntegerOf(entry.Value, "road_pattern_step_mm"),
             IntegerOf(entry.Value, "road_edge_width_mm"),
             IntegerOf(entry.Value, "road_tiles_per_frame_max"),
             IntegerOf(entry.Value, "colour_mipmap_interval_frames"),
             IntegerOf(entry.Value, "colour_mipmap_regions_per_frame_max"),
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0);
+            IntegerOf(entry.Value, "road_tiles_resident_max"),
+            FractionOf(entry.Value, "road_in_works_fill_opacity_fraction"),
+            FractionOf(entry.Value, "road_in_works_edge_opacity_fraction"),
+            FractionOf(entry.Value, "road_edge_shade_fraction"),
+            IntegerOf(entry.Value, "road_edge_noise_mm"),
+            IntegerOf(entry.Value, "road_noise_wavelength_mm"),
+            FractionOf(entry.Value, "road_surface_variation_fraction"));
     }
+
+    private static double FractionOf(JsonObject values, string name) => (double)values[name]!.GetValue<decimal>();
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.
     private static int IntegerOf(JsonObject values, string name) => (int)values[name]!.GetValue<decimal>();
