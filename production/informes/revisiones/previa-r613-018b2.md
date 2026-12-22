@@ -32,5 +32,10 @@ TDD: `test(...)` (`7289da86`) antes de `feat(...)` (`270d6fef`); el fallo inicia
 ## Pendiente del usuario (no es hallazgo)
 - CA-H018b-2a-3 en el valle: pasos 1-4 de la ficha (corriendo, en pausa y en rojo).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso de los arreglos (2026-12-22, `25f25bd9..13a06266`)
+- **M-1, cerrado.** `RoadPlanController.PollConfirmation()` (`_tool?.Confirmation.Poll()`) lo usan `Frame()` y `RoadToolFeed.Frame` con la herramienta cerrada (`RoadToolFeed.cs:92-99`). Con ella cerrada el plano no cambia (deshacer, descartar y confirmar exigen `_open`), así que la versión pendiente sigue valiendo y la orden sale en el fotograma en que vuelve la revalidación; un rechazo devuelve el plano también cerrada. Con nada pendiente, `Poll` sale sin reservar. Test `Confirm_ThenClosingBeforeTheRevalidation_StillSendsTheOrder` (`0d3beb92`, antes del arreglo `74f65952`; fallo inicial `Assert.Single` vacío).
+- **m-1, cerrado.** `TakeSettled` sale con `Array.Empty` si `_settled` está vacía; las lambdas pasan a `Take` para que el cierre no se cree al entrar (bien visto: con ellas dentro seguía reservando). Test de cero bytes con una orden en cola (`a10666ab`, antes de `5346e3ad`; fallo inicial 184 bytes).
+- Ficha: archivos de producción 4 (≤ 5), evidencias y verde final anotados (rápida 2219 + 9086, build sin avisos, hash del día 1 igual). Sin hallazgos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
