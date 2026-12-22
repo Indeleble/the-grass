@@ -137,8 +137,9 @@ public sealed class RoadMagnet
 
     // The last point of the stroke in progress is no candidate, but the cursor that would engage it is over it: the
     // same distances, so that a click there never places another point closer than the spacing (rule 11, story 081a).
+    // Read from the live points, not CurrentPlanStroke: that copies the stroke, and this runs every frame (r646 m-2).
     private bool IsOnTheLastPoint(Mm2 ground, IMagnetScreen screen) =>
-        _plan.CurrentPlanStroke is { } current && Engages(ground, current.Points[^1], null, screen);
+        _plan.CurrentStroke is { Count: > 0 } current && Engages(ground, current[^1], null, screen);
 
     // The last point as the candidate it would be, measured as IsOnTheLastPoint measures it: on the terrain.
     private Candidate LastPointCandidate()
