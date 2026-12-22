@@ -1,13 +1,13 @@
 # Historia 036: Refactor de `Terrain3DView`, `UploadLayout` compartido y el caso del pico vertical
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md): ambas tocan `Terrain3DView.cs`, `TerrainUploader.cs` y `ValleyView.cs`; se hace después para no refactorizar lo que va a cambiar). 4 archivos de producción contados contra `main` en `ba1dad43` el 2026-12-18. Abierta por la revisión independiente de render (r295, hallazgos 13 y 14)
+> **Estado**: En curso (2026-12-22, r642-036). Antes: Bloqueada por la 028b-2, ya integrada y aceptada. 4 archivos de producción contados contra `main` en `ba1dad43` el 2026-12-18; recontados en `916c85e6` el 2026-12-22: 4 más 1 nuevo (`TerrainBlockImages.cs`, el «`ColourBlockWriter` pequeño» del CA-H036-1). Abierta por la revisión independiente de render (r295, hallazgos 13 y 14)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/render-del-terreno-y-camara-036-refactor-de-terrain3dview-y-uploadlayout-compartido
+> **Rama**: sesion/r642-036
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-18
+> **Última actualización**: 2026-12-22
 
 ## Contexto
 - **Estructura (hallazgo 13)**. `Terrain3DView.cs` tiene 295 líneas y duplica `WriteBlock` (alturas) y `WriteColourBlock` (colores): ambos copian un bloque de 16 × 16 al mapa de la región, marcan `edited` y añaden a `_pending`. `UploadLayout` se construye en tres sitios: `TerrainUploader.UploadLayoutOf` (`TerrainUploader.cs:44`), `ValleyView.ProbeSetupOf` (`ValleyView.cs:88-96`) y lo recibe la sonda en `ValleyProbeSetup`. Una cuarta función de escritura de mapa (caminos, 023b) dejaría la clase sobre el umbral de ~300 líneas de `.claude/rules/codigo.md`. Además `WriteWholeColours` repite lo que hace `TerrainUploadPump.UploadColoursOf` (en `Presentation`, fuera de esta historia: ver Fuera de alcance).
