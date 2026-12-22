@@ -65,6 +65,13 @@ public sealed class CameraController
     /// <summary>What the render uploads first: the pivot and the box of ground in view, of the last <see cref="Tick"/>.</summary>
     public UploadFocus UploadFocus => _uploadFocus;
 
+    /// <summary>A right click that was not a drag nor over the interface: the "back" of the tools (story 081b).</summary>
+    public event Action? RightClicked
+    {
+        add => _ = _settings;
+        remove => _ = _settings;
+    }
+
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
 
     public int ViewHeightPx => _viewport.HeightPx;

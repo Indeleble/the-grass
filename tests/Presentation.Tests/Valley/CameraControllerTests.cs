@@ -252,6 +252,61 @@ public sealed class CameraControllerTests
         Assert.Equal(new CameraState(2000, 2000, 150, 0, 45), Desired);
     }
 
+    // CA-H081b-2: the right click that was not a drag is "back"; the one that was a drag only moves the camera.
+    [Fact]
+    public void RightClick_WithoutADrag_TellsOnce()
+    {
+        var told = 0;
+        _controller.RightClicked += () => told++;
+
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true);
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
+
+        Assert.Equal(1, told);
+    }
+
+    [Fact]
+    public void RightClick_TwiceInARow_TellsTwice()
+    {
+        var told = 0;
+        _controller.RightClicked += () => told++;
+
+        for (var click = 0; click < 2; click++)
+        {
+            _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true);
+            _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
+        }
+
+        Assert.Equal(2, told);
+    }
+
+    [Fact]
+    public void RightDrag_DoesNotTell()
+    {
+        var told = 0;
+        _controller.RightClicked += () => told++;
+        var to = new ScreenPoint(700, 400);
+
+        Drag(PointerButton.Right, Middle, to);
+        _controller.ButtonChanged(PointerButton.Right, to, KeyModifiers.None, down: false);
+
+        Assert.Equal(0, told);
+    }
+
+    [Fact]
+    public void RightClick_OverTheInterface_OrLeftClick_DoesNotTell()
+    {
+        var told = 0;
+        _controller.RightClicked += () => told++;
+
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true, overInterface: true);
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
+        _controller.ButtonChanged(PointerButton.Left, Middle, KeyModifiers.None, down: true);
+        _controller.ButtonChanged(PointerButton.Left, Middle, KeyModifiers.None, down: false);
+
+        Assert.Equal(0, told);
+    }
+
     [Fact]
     public void LeftDrag_IsNotOfTheCamera()
     {

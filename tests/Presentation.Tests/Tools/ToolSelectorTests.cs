@@ -144,15 +144,27 @@ public class ToolSelectorTests
         Assert.Equal(ToolKind.Roads, _selector.Active);
     }
 
+    // CA-H081b-1 (rewrites CA-H011-4): the right click undoes points like Escape, but never leaves the tool.
     [Fact]
-    public void RightClick_NeverLeavesAndNeverUndoesPoints()
+    public void RightClick_UndoesPointsLikeEscape()
+    {
+        _selector.Select(ToolKind.Roads);
+        _roads.StepsBack = 1;
+
+        _selector.Back(BackTrigger.RightClick);
+
+        Assert.Equal(ToolKind.Roads, _selector.Active);
+        Assert.Equal(["back:True"], _roads.Calls);
+    }
+
+    [Fact]
+    public void RightClickWithNothingToDo_NeverLeavesTheTool()
     {
         _selector.Select(ToolKind.Roads);
 
         _selector.Back(BackTrigger.RightClick);
 
         Assert.Equal(ToolKind.Roads, _selector.Active);
-        Assert.Equal(["back:False"], _roads.Calls);
     }
 
     [Theory]

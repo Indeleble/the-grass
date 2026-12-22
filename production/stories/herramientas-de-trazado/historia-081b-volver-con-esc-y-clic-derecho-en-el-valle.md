@@ -1,7 +1,7 @@
 # Historia 081b: Volver con Esc y clic derecho en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de que `sesion/r642-036` esté integrada: reclama `src/Game/Valley/ValleyView.cs`, que esta historia necesita (el selector a la cámara para resolver Esc con el perfil activo y unir los dos avisos con `ToolSelector.Back`; sin rodeo limpio). La 081a ya está `Implementada` en `sesion/r644-081` sin tocar `ValleyView.cs` (r644, 2026-12-22; partida de la 081 por r617, archivos contados contra `main` `da82bcff`)
+> **Estado**: En curso (sesion/r644-081, 2026-12-22)
 > **Capa**: Presentación
 > **Tipo**: UI (lógica con test)
 > **Estimación**: S
@@ -35,6 +35,19 @@ Cancelar un gesto armado antes de la cadena (CA-H048-3, historia 048): se enganc
 
 ## Dependencias
 - Depende de: 081a (comparten `ValleyView.cs`) y, por ella, de la 018b-2a.
+
+## Evidencias
+**Fallo inicial** (firma `CameraController.RightClicked` sin aviso; `Back` aún con `undoesPoints: escape`):
+`dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~ToolSelectorTests|FullyQualifiedName~CameraControllerTests"`
+```
+ToolSelectorTests.RightClick_UndoesPointsLikeEscape [FAIL]
+   Assert.Equal() Failure: Collections differ at index 0 — Expected: "back:True" Actual: "back:False"
+CameraControllerTests.RightClick_TwiceInARow_TellsTwice [FAIL]
+   Assert.Equal() Failure: Values differ — Expected: 2 Actual: 0
+CameraControllerTests.RightClick_WithoutADrag_TellsOnce [FAIL]
+   Assert.Equal() Failure: Values differ — Expected: 1 Actual: 0
+```
+`RightDrag_DoesNotTell`, `RightClick_OverTheInterface_OrLeftClick_DoesNotTell` y `RightClickWithNothingToDo_NeverLeavesTheTool` pasan ya (guardas de lo que no debe cambiar).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
