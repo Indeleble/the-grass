@@ -59,6 +59,7 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 021 | [Ida y vuelta al final del trazo libre](../stories/geometria-compartida/historia-021-ida-y-vuelta-al-final-del-trazo.md) | Lógica | Hecha | 0016 |
 | 022 | [Regla de la esquina en acequias](../stories/geometria-compartida/historia-022-regla-de-la-esquina-en-acequias.md) | Lógica | Hecha | 0016, 0020 |
 | 023 | [Redondeo y error de la curva de uniones](../stories/geometria-compartida/historia-023-redondeo-y-error-de-la-curva-de-uniones.md) | Datos | Hecha | 0016, 0007 |
+| 024 | [El lado de la celda lo da la rejilla](../stories/geometria-compartida/historia-024-el-lado-de-la-celda-lo-da-la-rejilla.md) | Lógica | Lista | 0008 |
 
 Sin historia: enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (su historia es de obras hidráulicas; S-7e hecho); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
 
