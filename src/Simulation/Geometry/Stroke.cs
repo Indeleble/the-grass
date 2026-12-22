@@ -40,8 +40,11 @@ public sealed class Stroke
                 throw new ArgumentException("Two consecutive points of a stroke cannot coincide.", nameof(points));
             }
 
-            // Called for its check alone: the limit of half the chord is written only there.
-            _ = ArcSampling.ChordCount(start, end, primitives[i].SagittaMm);
+            if (!ArcSampling.FitsItsChord(start, end, primitives[i].SagittaMm))
+            {
+                throw new ArgumentException(
+                    $"The sagitta of primitive {i}, {primitives[i].SagittaMm} mm, is longer than half its chord.", nameof(primitives));
+            }
         }
 
         _points = points.ToArray();

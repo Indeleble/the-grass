@@ -21,25 +21,34 @@ public static class ArcSampling
     private const int FractionBits = 60;
 
     /// <summary>Whether the sagitta is no longer than half the chord, the most an arc of a stroke may bend.</summary>
-    public static bool FitsItsChord(Mm2 start, Mm2 end, int sagittaMm) => true;
+    public static bool FitsItsChord(Mm2 start, Mm2 end, int sagittaMm)
+    {
+        var (chordSquared, sagitta) = ChordSquaredAndSagitta(start, end, sagittaMm);
+
+        return 4 * sagitta * sagitta <= chordSquared;
+    }
 
     /// <summary>The fewest equal chords, a power of two, whose sagitta is within the tolerance.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The sagitta is longer than half the chord.</exception>
     public static int ChordCount(Mm2 start, Mm2 end, int sagittaMm)
     {
-        Int128 dx = (long)end.X - start.X;
-        Int128 dz = (long)end.Z - start.Z;
-        Int128 sagitta = Int128.Abs(sagittaMm);
-        var chordSquared = (dx * dx) + (dz * dz);
-        var fourSagittaSquared = 4 * sagitta * sagitta;
-
-        if (fourSagittaSquared > chordSquared)
+        if (!FitsItsChord(start, end, sagittaMm))
         {
             throw new ArgumentOutOfRangeException(
                 nameof(sagittaMm), sagittaMm, "The sagitta cannot be longer than half the chord.");
         }
 
-        return sagittaMm == 0 ? 1 : 1 << Halvings(sagitta, chordSquared + fourSagittaSquared);
+        var (chordSquared, sagitta) = ChordSquaredAndSagitta(start, end, sagittaMm);
+
+        return sagittaMm == 0 ? 1 : 1 << Halvings(sagitta, chordSquared + (4 * sagitta * sagitta));
+    }
+
+    private static (Int128 ChordSquared, Int128 Sagitta) ChordSquaredAndSagitta(Mm2 start, Mm2 end, int sagittaMm)
+    {
+        Int128 dx = (long)end.X - start.X;
+        Int128 dz = (long)end.Z - start.Z;
+
+        return ((dx * dx) + (dz * dz), Int128.Abs(sagittaMm));
     }
 
     /// <summary>
