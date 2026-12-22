@@ -19,8 +19,9 @@ uniform float deep_colour_depth_m;
 uniform float shallow_opacity;
 uniform float deep_opacity;
 
-// Technical value: how far, in cells, a dry vertex looks for water to take its level from. It reaches the cells of the
-// neighbouring vertices (one every 2 cells, WaterSurfaceView), so a sheet never leans on dry ground between two of them.
+// Technical value: how far, in cells, a dry vertex looks for water to take its level from. A pixel reads only the cells
+// of the square of vertices it lies in (one vertex every 2 cells, WaterSurfaceView), and those are within 2 cells of each
+// corner: so every corner of a square that shows water has found it, and none leans on dry ground.
 const int SHORE_REACH_CELLS = 2;
 
 varying vec2 world_xz;
@@ -31,20 +32,22 @@ vec2 level_and_depth(ivec2 cell) {
 	return texelFetch(surface, clamp(cell, ivec2(0), map_cells - ivec2(1)), 0).rg;
 }
 
-// A dry cell gives the level of the ground: a shore vertex takes the mean level of the wet cells around it instead, so
-// the sheet does not climb the bank.
+// A dry cell gives the level of the ground: a shore vertex takes the lowest level of the wet cells around it instead, so
+// the sheet does not climb the bank. The lowest and not the mean: beside a dyke or two channels, the mean would lift the
+// low water or sink the high one, while the lowest can only tuck the shore under the ground, where it is not seen.
 vec2 shore_level(ivec2 cell, float own_level) {
-	float sum = 0.0;
-	float wet = 0.0;
+	float lowest = own_level;
+	bool wet = false;
 	for (int dz = -SHORE_REACH_CELLS; dz <= SHORE_REACH_CELLS; dz++) {
 		for (int dx = -SHORE_REACH_CELLS; dx <= SHORE_REACH_CELLS; dx++) {
 			vec2 neighbour = level_and_depth(cell + ivec2(dx, dz));
-			float is_wet = step(visible_min_depth_m, neighbour.g);
-			sum += neighbour.r * is_wet;
-			wet += is_wet;
+			if (neighbour.g >= visible_min_depth_m) {
+				lowest = wet ? min(lowest, neighbour.r) : neighbour.r;
+				wet = true;
+			}
 		}
 	}
-	return wet > 0.0 ? vec2(sum / wet, 1.0) : vec2(own_level, 0.0);
+	return vec2(lowest, wet ? 1.0 : 0.0);
 }
 
 void vertex() {
@@ -79,7 +82,9 @@ void fragment() {
 		discard;
 	}
 
-	// Transparent just at the least visible depth, so a cell shows water if and only if it meets the threshold.
+	// Transparent just at the least visible depth. At the centre of a cell the depth is the cell's own, so there it shows
+	// water if and only if it meets the threshold; between centres the shore follows the bilinear depth, without the
+	// steps of the cells (CA-H026-3). "Not interpolating" (ADR-0010 D9) is about time, between steps, not about space.
 	float shore = clamp((depth - visible_min_depth_m) / edge_fade_depth_m, 0.0, 1.0);
 	float deep = clamp(depth / deep_colour_depth_m, 0.0, 1.0);
 	ALBEDO = mix(shallow_colour, deep_colour, deep);
