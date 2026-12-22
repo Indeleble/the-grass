@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
@@ -63,20 +64,21 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(rules);
-        _ = withTheClick;
         if (result.MustComeCloser)
         {
             return Plain(MagnetJoin.ZoomInToJoin, 0, 0);
         }
 
-        if (JoinSite.Of(result, plan, network, rules.WidthMm) is not { } site)
+        if (JoinSite.Of(result, plan, network, rules.WidthMm) is not { } drawn)
         {
             return null;
         }
 
         var from = plan.CurrentPlanStroke is { } current && current.Points[^1] != result.Point ? current.Points[^1] : (Mm2?)null;
+        var fitted = FittedPlan.Of(withTheClick, plan, result.Point);
+        var site = fitted?.Site(drawn, result) ?? drawn;
         var (before, after) = (site.Branches.Length, site.Branches.Length + 1);
-        if (CauseOf(site, result.Point, from, rules) is { } reason)
+        if (CauseOf(site, result.Point, AddedBranch(from, site, fitted, rules.WidthMm), rules) is { } reason)
         {
             return new(MagnetJoin.CannotJoin, Texts[MagnetJoin.CannotJoin], ReasonKey(reason), before, after);
         }
@@ -87,10 +89,17 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
 
     private static MagnetAnnouncement Plain(MagnetJoin join, int before, int after) => new(join, Texts[join], null, before, after);
 
+    // The new road from the point: over the fitted side the click ends, or the straight line back to the last point
+    // of the stroke in progress without the plan of the ghost; none without a stroke in progress.
+    private static JunctionBranch? AddedBranch(Mm2? from, JoinSite site, FittedPlan? fitted, int widthMm) =>
+        from is { } start
+            ? fitted?.NewBranch(site.Branches.Length) ?? new JunctionBranch(site.Branches.Length, start, widthMm)
+            : null;
+
     // The texts of the reasons are those of the evaluator's codes (story 018a-4).
     private static TextKey ReasonKey(string code) => new($"tools.reason.{code}");
 
-    private static string? CauseOf(JoinSite site, Mm2 point, Mm2? from, MagnetJoinRules rules)
+    private static string? CauseOf(JoinSite site, Mm2 point, JunctionBranch? added, MagnetJoinRules rules)
     {
         if (site.RepeatsTheFirstSpan)
         {
@@ -102,13 +111,122 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
             return branches.Reason;
         }
 
-        if (from is not { } start)
+        if (added is not { } branch)
         {
             return null;
         }
 
-        JunctionBranch[] all = [.. site.Branches, new(site.Branches.Length, start, rules.WidthMm)];
+        JunctionBranch[] all = [.. site.Branches, branch];
         return rules.Limits.CheckAngles(point, all)?.Reason;
+    }
+}
+
+/// <summary>
+/// The plan as the click leaves it, fitted by the assembler of the tool (the plan of the ghost, story 046b): the
+/// strokes of the plan with their bends rounded, as the evaluator reads them, and the section the click ends.
+/// </summary>
+/// <remarks>
+/// The branches of a point of the plan and the new one are read off it with <see cref="AxisBranch"/> and the stops of
+/// each stroke, as the evaluator reads a junction (P3 of the previa r570): the stroke as it was drawn has its corners
+/// where the fitted one has arcs.
+/// </remarks>
+internal sealed class FittedPlan(ImmutableArray<RoadPlanSection> placed, RoadPlanSection click, Mm2 point)
+{
+    /// <summary>Null when the last section is not the one the click on the point ends.</summary>
+    public static FittedPlan? Of(RoadPlan? withTheClick, ToolPlan plan, Mm2 point)
+    {
+        if (withTheClick is null || plan.CurrentPlanStroke is not { } current || withTheClick.Sections.IsEmpty)
+        {
+            return null;
+        }
+
+        // The assembler keeps the points it does not round, so the click ends a side from a point of the stroke.
+        var click = withTheClick.Sections[^1];
+        var points = click.Stroke.Points;
+        return points[^1].Position == point && current.Points.Contains(points[0].Position)
+            ? new FittedPlan(withTheClick.Sections[..^1], click, point)
+            : null;
+    }
+
+    /// <summary>The new road, from the point back along the side the click ends.</summary>
+    public JunctionBranch NewBranch(int id)
+    {
+        var axis = SpanCrosses.AxisOf(click.Stroke);
+        Array.Reverse(axis);
+        return AxisBranch.Of(id, axis, click.WidthMm, AxisBranch.StopsOf(click.Stroke));
+    }
+
+    /// <summary>
+    /// The site with its branches read off the fitted plan, for a point or a span of the plan; the site as drawn
+    /// otherwise, or where the fitted plan does not have as many branches there (a ring the click closes is one
+    /// section with the click).
+    /// </summary>
+    public JoinSite Site(JoinSite drawn, MagnetResult result)
+    {
+        var branches = result.Target switch
+        {
+            MagnetTarget.PlanSpan => AlongTheClosest(),
+            MagnetTarget.PlanPoint => AtThePoint(),
+            _ => null,
+        };
+        return branches is not null && branches.Length == drawn.Branches.Length ? drawn with { Branches = branches } : drawn;
+    }
+
+    // The two halves of the fitted section nearest the foot.
+    private JunctionBranch[]? AlongTheClosest()
+    {
+        var (closest, axis, bestSquared) = (-1, Array.Empty<Mm2>(), long.MaxValue);
+        for (var i = 0; i < placed.Length; i++)
+        {
+            var candidate = SpanCrosses.AxisOf(placed[i].Stroke);
+            if (AxisQueries.ClosestPointOnAxis(point, [new AxisCandidate(i, candidate)], int.MaxValue) is { } near
+                && near.SquaredDistanceMm2 < bestSquared)
+            {
+                (closest, axis, bestSquared) = (i, candidate, near.SquaredDistanceMm2);
+            }
+        }
+
+        return closest < 0
+            ? null
+            : JoinSite.Along(axis, point, placed[closest].WidthMm, AxisBranch.StopsOf(placed[closest].Stroke));
+    }
+
+    // Each fitted section that ends at the point gives a branch, and one that passes through a point of its stroke
+    // there gives its two halves.
+    private JunctionBranch[] AtThePoint()
+    {
+        var branches = new List<JunctionBranch>();
+        foreach (var section in placed)
+        {
+            var (axis, stops, width) = (SpanCrosses.AxisOf(section.Stroke), AxisBranch.StopsOf(section.Stroke), section.WidthMm);
+            if (axis[0] == point)
+            {
+                branches.Add(AxisBranch.Of(branches.Count, axis, width, stops));
+            }
+            else if (axis[^1] == point)
+            {
+                branches.Add(AxisBranch.Of(branches.Count, [.. axis.Reverse()], width, stops));
+            }
+            else if (IsAPointOf(section.Stroke))
+            {
+                branches.AddRange(JoinSite.Along(axis, point, width, stops).Select(half => half with { SegmentId = branches.Count }));
+            }
+        }
+
+        return [.. branches];
+    }
+
+    private bool IsAPointOf(Stroke stroke)
+    {
+        foreach (var strokePoint in stroke.Points)
+        {
+            if (strokePoint.Position == point)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 
@@ -182,7 +300,7 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
     // The two halves of the axis at the foot, each from the foot on: towards the start and towards the end. Each
     // leaves the foot along its tangent and stops at the points of the stroke, as the evaluator reads a branch
     // (AxisBranch, previa r572 M1 and M2).
-    private static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm, IReadOnlySet<Mm2> stops)
+    public static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm, IReadOnlySet<Mm2> stops)
     {
         var segment = ClosestSegment(polyline, foot);
         Mm2[][] halves = [FromThe(foot, polyline[..(segment + 1)].ToArray().Reverse()), FromThe(foot, polyline[(segment + 1)..].ToArray())];
@@ -234,6 +352,23 @@ internal static class SpanCrosses
         for (var i = 0; i < stroke.Spans.Count; i++)
         {
             var (start, end, sagitta) = (stroke.Points[i], stroke.Points[i + 1], stroke.Spans[i].Primitive.SagittaMm);
+            var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
+            ArcSampling.WriteVertices(start, end, sagitta, vertices);
+            axis.AddRange(vertices.Skip(1));
+        }
+
+        return [.. axis];
+    }
+
+    /// <summary>The axis of a fitted stroke as the network samples it (ADR-0016 D3), as the evaluator reads it.</summary>
+    public static Mm2[] AxisOf(Stroke stroke)
+    {
+        var points = stroke.Points;
+        var primitives = stroke.Primitives;
+        var axis = new List<Mm2> { points[0].Position };
+        for (var i = 0; i < primitives.Length; i++)
+        {
+            var (start, end, sagitta) = (points[i].Position, points[i + 1].Position, primitives[i].SagittaMm);
             var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
             ArcSampling.WriteVertices(start, end, sagitta, vertices);
             axis.AddRange(vertices.Skip(1));

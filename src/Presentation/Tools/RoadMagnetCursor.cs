@@ -221,22 +221,27 @@ public sealed class RoadMagnetCursor
         }
 
         _asked = inputs;
-        var shown = inputs.Cursor is { } point && _setup.GroundUnder(point) is { } ground ? MarkAt(point, ground) : null;
+        Resolved = inputs.Cursor is { } point && _setup.GroundUnder(point) is { } ground ? ResolveAt(point, ground) : null;
+
+        // Out of Roads/Draw there is no point, so no ghost of a click that places no road (rule 11).
+        _setup.Marks?.Follow(Resolved, inputs.Network);
+        var shown = Resolved is { } result ? MarkOf(result, inputs.Network) : null;
         var changed = shown != Shown;
         Shown = shown;
         return changed;
     }
 
-    // With an anchor, the ring and the announcement; too far to join, the announcement alone (story 044).
-    private MagnetMark? MarkAt(ScreenPoint cursor, Vector3 ground)
+    // With an anchor, the ring and the announcement; too far to join, the announcement alone (story 044). The
+    // announcement reads the plan of the ghost, which the evaluator will read (story 046b).
+    private MagnetMark? MarkOf(MagnetResult result, PublishedRoadNetwork? network)
     {
-        var result = ResolveAt(cursor, ground);
         if (result.Target == MagnetTarget.None && !result.MustComeCloser)
         {
             return null;
         }
 
-        var announcement = MagnetAnnouncement.Of(result, _setup.Plan, _setup.Network(), _setup.Rules);
+        var announcement = MagnetAnnouncement.Of(
+            result, _setup.Plan, network, _setup.Rules, _setup.Marks?.Ghost?.WithTheClick);
         double? ring = result.MustComeCloser
             ? null
             : RingRadiusM(_setup.Parameters, _setup.Screen.MetresPerPixelAt(result.Point));

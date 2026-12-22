@@ -341,8 +341,10 @@ public class RoadMagnetCursorTests
         _roads.PlacePoint(50, 50);
         _ground = FarFromAll;
         cursor.Frame(Cursor, Camera);
+        _ = _marks!.Ghost;
         cursor.Frame(Cursor, Camera);
-        var cuts = _marks!.GhostCuts;
+        _ = _marks.Ghost;
+        var cuts = _marks.GhostCuts;
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         cursor.Frame(Cursor, Camera);
