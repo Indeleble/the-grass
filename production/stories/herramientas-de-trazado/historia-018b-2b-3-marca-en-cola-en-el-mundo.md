@@ -1,7 +1,7 @@
 # Historia 018b-2b-3: Marca «en cola» en el mundo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a la [018b-2b-2](historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md): mismo `RoadToolSession.cs`, y la clave `tools.status.queued`). 3 archivos de producción contados el 2026-12-22 (sesión r623) contra `main` en `74c2833c`
+> **Estado**: Lista (018b-2b-2 integrada el 2026-12-22; la clave es `tools.mark.queued`; recontar al empezar). 3 archivos de producción contados el 2026-12-22 (sesión r623) contra `main` en `74c2833c`
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
