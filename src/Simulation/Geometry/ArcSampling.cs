@@ -3,6 +3,9 @@ using TheGrass.ModApi.Numerics;
 
 namespace TheGrass.Simulation.Geometry;
 
+/// <summary>An arc cut at its middle: from its start to the middle, and from the middle to its end.</summary>
+public readonly record struct ArcHalves(Mm2 Middle, Primitive First, Primitive Second);
+
 /// <summary>The polyline of an arc, by successive halving (ADR-0016 D3).</summary>
 /// <remarks>
 /// An arc is its two ends and a signed sagitta, positive to the left of the way from start to end, with east
@@ -17,23 +20,35 @@ public static class ArcSampling
     // Fixed point of the versines. 60 bits keep every product within Int128 for any pair of positions.
     private const int FractionBits = 60;
 
+    /// <summary>Whether the sagitta is no longer than half the chord, the most an arc of a stroke may bend.</summary>
+    public static bool FitsItsChord(Mm2 start, Mm2 end, int sagittaMm)
+    {
+        var (chordSquared, sagitta) = ChordSquaredAndSagitta(start, end, sagittaMm);
+
+        return 4 * sagitta * sagitta <= chordSquared;
+    }
+
     /// <summary>The fewest equal chords, a power of two, whose sagitta is within the tolerance.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The sagitta is longer than half the chord.</exception>
     public static int ChordCount(Mm2 start, Mm2 end, int sagittaMm)
     {
-        Int128 dx = (long)end.X - start.X;
-        Int128 dz = (long)end.Z - start.Z;
-        Int128 sagitta = Int128.Abs(sagittaMm);
-        var chordSquared = (dx * dx) + (dz * dz);
-        var fourSagittaSquared = 4 * sagitta * sagitta;
-
-        if (fourSagittaSquared > chordSquared)
+        if (!FitsItsChord(start, end, sagittaMm))
         {
             throw new ArgumentOutOfRangeException(
                 nameof(sagittaMm), sagittaMm, "The sagitta cannot be longer than half the chord.");
         }
 
-        return sagittaMm == 0 ? 1 : 1 << Halvings(sagitta, chordSquared + fourSagittaSquared);
+        var (chordSquared, sagitta) = ChordSquaredAndSagitta(start, end, sagittaMm);
+
+        return sagittaMm == 0 ? 1 : 1 << Halvings(sagitta, chordSquared + (4 * sagitta * sagitta));
+    }
+
+    private static (Int128 ChordSquared, Int128 Sagitta) ChordSquaredAndSagitta(Mm2 start, Mm2 end, int sagittaMm)
+    {
+        Int128 dx = (long)end.X - start.X;
+        Int128 dz = (long)end.Z - start.Z;
+
+        return ((dx * dx) + (dz * dz), Int128.Abs(sagittaMm));
     }
 
     /// <summary>
@@ -65,6 +80,28 @@ public static class ArcSampling
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// The arc cut at its middle: the middle on the grid and the sagitta of each half, rounded towards the line so
+    /// that neither half is tighter than the minimum radius when the arc is not. The same arc walked the other way
+    /// gives the same middle and the halves swapped and negated.
+    /// </summary>
+    public static ArcHalves Halve(Mm2 start, Mm2 end, int sagittaMm, int minRadiusMm)
+    {
+        // Always computed from the lower end, as the vertices are, so that both ways give the very same millimetres.
+        var reversed = (end.X, end.Z).CompareTo((start.X, start.Z)) < 0;
+        var (from, to) = reversed ? (end, start) : (start, end);
+        var sagitta = reversed ? -sagittaMm : sagittaMm;
+        var (fromPoint, toPoint) = (Point.Of(from), Point.Of(to));
+        var bend = Bend.Of(fromPoint.DistanceTo(toPoint), sagitta);
+        var middle = bend.Apex(fromPoint, toPoint).Rounded();
+        var half = bend.Halved().Sagitta;
+        var keepsTheRadius = ArcRadius.IsAtLeast(start, end, sagittaMm, minRadiusMm);
+        var first = TowardsTheLine(from, middle, half, keepsTheRadius ? minRadiusMm : 0);
+        var second = TowardsTheLine(middle, to, half, keepsTheRadius ? minRadiusMm : 0);
+
+        return reversed ? new(middle, new(-second), new(-first)) : new(middle, new(first), new(second));
     }
 
     /// <summary>How many points <see cref="WritePointsAtSpacing"/> writes.</summary>
@@ -101,6 +138,20 @@ public static class ArcSampling
         }
 
         return halvings;
+    }
+
+    // The sagitta of a half to the millimetre towards the line, and on towards it while the half, whose chord moved
+    // with the middle to the grid, is tighter than the radius. The radius is decided in integers.
+    private static int TowardsTheLine(Mm2 start, Mm2 end, double sagitta, int minRadiusMm)
+    {
+        var size = GeoRound.ToInt32(Math.Truncate(sagitta));
+        var step = Math.Sign(size);
+        while (size != 0 && !ArcRadius.IsAtLeast(start, end, size, minRadiusMm))
+        {
+            size -= step;
+        }
+
+        return size;
     }
 
     // Writes the vertices strictly between two ends: one less than the chords, which are a power of two.
