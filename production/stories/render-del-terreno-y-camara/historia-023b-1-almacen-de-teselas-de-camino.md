@@ -75,6 +75,14 @@ AChunkThatGetsATile_GetsTheFirstFreeLayer [FAIL]
 - `TerrainRoadLook` lleva color y ancho del borde en el constructor y el resto como `init` (umbral de 4 parámetros).
 - La escritura de muestras usa `Image.SetData` desde un `byte[]` creado una vez; el paso a `PackedByteArray` copia en memoria nativa, sin basura gestionada. Coste por tesela sin medir (2 ms p99 se mide con la 023b-2/023c en el motor).
 
+**Arreglos de la revisión previa r649** (4 menores; test `26460084` → fix `d2463dca`):
+- (2) `RoadTileSlots.ForView(layout, field, …)` rechaza con `ArgumentException` un mapa que no sea de trozos enteros y un campo cuyo lado de trozo no coincida con el de la vista (`ChunkSideCells × CellSideMetres × 1000`, redondeado a mm); `RoadTileTextures` la usa, y su `<exception>` ya dice lo que se comprueba.
+- (3) `NotBuiltError(viewBuilt)`: «has not been built» si la vista no se ha construido (como `UploadChunk`), «built without roads» si se construyó sin caminos. Se deja en `RoadTileSlots` para poder probar los mensajes sin motor.
+- (4) `LayerOf`, `TryAssign` y `Release` lanzan `ArgumentOutOfRangeException` fuera de rango.
+- (1) `RoadTileTextures : IDisposable` libera la matriz, la indirección y sus imágenes; `Build` libera el almacén anterior antes de cambiarlo. **Sin test**: necesita el motor (los tipos de Godot no se crean en xUnit); se comprueba leyendo el código.
+- Fallo inicial (firmas que compilan, `ForView` lanza `NotImplementedException`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadTileSlotsTests" -m:1` → Con error: 7, Superado: 14. `AChunkOutsideTheView_IsRejectedAsOutOfRange(-1)`: «Expected: typeof(System.ArgumentOutOfRangeException) Actual: typeof(System.IndexOutOfRangeException)»; `TheErrorOfAViewNeverBuilt_SaysItHasNotBeenBuilt`: «Assert.Contains() Failure: Sub-string not found»; `ForAView_AFieldWithAnotherChunkSide_IsRejected`: «Expected: typeof(System.ArgumentException) Actual: typeof(System.NotImplementedException)».
+- Verde final: el mismo filtro, 21 superadas. Batería rápida `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2269, Simulation 9148 (1 omitida), 0 con error. `dotnet build src/Game/TheGrass.Game.csproj --no-incremental`: 0 advertencias, 0 errores. Ni la simulación ni `data/` cambian.
+
 **Pendiente (no es hallazgo)**: verlo en el motor con la captura de la 023b-2, que enlaza las texturas al sombreador; en esta historia no se dibuja nada y no hay captura que tomar.
 
 ## Dependencias
@@ -93,6 +101,8 @@ AChunkThatGetsATile_GetsTheFirstFreeLayer [FAIL]
 - Sin reservas por fotograma: búfer de muestras, imagen de trabajo, imagen de indirección y pila de capas se crean una vez; la línea de diagnóstico solo se forma cuando hay descartes.
 - Defecto encontrado y arreglado: `Build` creaba el almacén después de rehacer el terreno, así que un tope inválido dejaba el suelo nuevo con el almacén viejo (commit `b0a503a8`).
 - Tamaño: `Terrain3DView.cs` pasa de 322 a 336 líneas (por debajo de las 349 que fijaba la ficha); `RoadTileTextures` ~140; métodos ≤ 30 líneas.
-- Menor, sin arreglar: un `chunkIndex` fuera de rango da `IndexOutOfRangeException` en vez de `ArgumentOutOfRangeException`; quien llama es `RoadFieldUploadPump`, que solo usa índices del mismo mapa.
+- Menor: un `chunkIndex` fuera de rango daba `IndexOutOfRangeException` en vez de `ArgumentOutOfRangeException`; arreglado tras la revisión r649 (hallazgo 4).
 - Pendiente de medir en el motor (023b-2/023c): coste de `SetData` + `UpdateLayer` por tesela frente al límite de 2 ms p99.
 Veredicto de la autorrevisión: sin defectos abiertos; necesita la revisión independiente antes de integrar.
+
+**Revisión independiente previa** (r649-previa-023b1, 2026-12-22): CON DEFECTOS, 4 menores, arreglados en la rama (ver «Arreglos de la revisión previa r649» en Evidencias). Falta el repaso del revisor sobre `26460084..`.
