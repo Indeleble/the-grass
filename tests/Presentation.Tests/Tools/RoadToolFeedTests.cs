@@ -19,7 +19,8 @@ using static TheGrass.Presentation.Tests.View.ViewFakes;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
-/// <summary>Story tools 018b-1b: the roads tool between the valley and the publication, frame by frame.</summary>
+/// <summary>Stories tools 018b-1b and 018b-2a: the roads tool between the valley and the publication, frame by
+/// frame, and its confirmation.</summary>
 public class RoadToolFeedTests
 {
     private const int ChunkSide = 16;
@@ -39,7 +40,11 @@ public class RoadToolFeedTests
     private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
     private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
     private readonly HeldExecutor _executor = new();
+    private readonly SwitchableEvaluator _evaluator = new();
+    private readonly RecordingInbox _inbox = new();
+    private readonly OrderTracker _orders;
     private readonly RoadToolFeed _feed;
+    private readonly List<CommandOutcome> _outcomes = [];
     private long _step = ReliefEditedAt;
 
     public RoadToolFeedTests()
@@ -51,9 +56,10 @@ public class RoadToolFeedTests
         var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape)
         {
             NewExecutor = () => _executor,
-            EvaluatorFor = _ => new OneProblem(),
+            EvaluatorFor = _ => _evaluator,
         };
-        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(new NoInbox()), world);
+        _orders = new OrderTracker(_inbox);
+        var controller = new RoadPlanController(_plan, _capture, _orders, world);
         _feed = new RoadToolFeed(_view, _capture, controller);
 
         // As the valley does when it is built: it asks for the whole replica once.
@@ -249,6 +255,70 @@ public class RoadToolFeedTests
         Assert.Equal(PlanState.Planned, _plan.State);
     }
 
+    // CA-H018b-2a-1: the order goes and the tool is left empty, ready to draw another plan.
+    [Fact]
+    public void Confirm_WithAPlanWithNoProblems_SendsTheOrder_AndLeavesTheToolReadyForAnother()
+    {
+        _evaluator.Problems = false;
+        AnsweredPlan();
+
+        _feed.Confirm();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+
+        Assert.IsType<BuildRoadCommand>(Assert.Single(_inbox.Submitted));
+        Assert.Equal((PlanState.Empty, false), (_plan.State, _feed.HasPlan));
+        Assert.Single(_orders.Queued);
+    }
+
+    // CA-H018b-2a-1
+    [Fact]
+    public void Confirm_WithThePlanInRed_SendsNothing_AndKeepsThePlan()
+    {
+        AnsweredPlan();
+
+        _feed.Confirm();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+
+        Assert.Empty(_inbox.Submitted);
+        Assert.Equal(PlanState.Planned, _plan.State);
+    }
+
+    // CA-H018b-2a-1: as undo and discard, confirming acts on no plan with the tool closed.
+    [Fact]
+    public void Confirm_WithTheToolClosed_SendsNothing()
+    {
+        _evaluator.Problems = false;
+        AnsweredPlan();
+        _feed.Frame(toolOpen: false);
+
+        _feed.Confirm();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+
+        Assert.Empty(_inbox.Submitted);
+        Assert.Equal(PlanState.Planned, _plan.State);
+    }
+
+    // CA-H018b-2a-2: what the order became arrives with a publication the valley takes with the tool closed.
+    [Fact]
+    public void EveryPublication_ReachesTheOrderTracker_AlsoWithTheToolClosed()
+    {
+        StartTheValley();
+        _feed.Frame(toolOpen: false);
+        var ticket = _orders.Submit(new BuildRoadCommand(), new OrderLabel(PlanConfirmation.ToolId, 1));
+
+        _outcomes.Add(new CommandOutcome(ticket, true, ReasonCode.None, 0));
+        PublishAndTake();
+
+        Assert.Empty(_orders.Queued);
+        Assert.Equal(OrderState.Applied, Assert.Single(_orders.TakeSettled(PlanConfirmation.ToolId)).State);
+    }
+
     // The valley takes every publication through the feed and gives each one back, as ValleyTerrainFeed does.
     private void TakeAll()
     {
@@ -305,6 +375,12 @@ public class RoadToolFeedTests
     // The relief goes only in the full snapshot; the column of the region goes in every publication that declares it.
     private void PublishTheWorld(in PublishContext context, PublicationWriter writer)
     {
+        foreach (var outcome in _outcomes)
+        {
+            writer.AddEvent(in outcome);
+        }
+
+        _outcomes.Clear();
         if (context.WholeLayers)
         {
             for (var chunk = 0; chunk < AllChunks; chunk++)
@@ -388,10 +464,13 @@ public class RoadToolFeedTests
         }
     }
 
-    private sealed class OneProblem : IPlanEvaluator<RoadPlan>
+    // One part that cannot be built, unless the test says the plan has no problems.
+    private sealed class SwitchableEvaluator : IPlanEvaluator<RoadPlan>
     {
+        public bool Problems { get; set; } = true;
+
         public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result) =>
-            result.AddPart(PlanPartClass.NotBuildable);
+            result.AddPart(Problems ? PlanPartClass.NotBuildable : PlanPartClass.Buildable);
     }
 
     private sealed class NoReaders : IWorldReaders
@@ -418,12 +497,18 @@ public class RoadToolFeedTests
         public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
     }
 
-    private sealed class NoInbox : IPlayerCommandInbox
+    private sealed class RecordingInbox : IPlayerCommandInbox
     {
-        public int QueuedCount => 0;
+        public List<object> Submitted { get; } = [];
+
+        public int QueuedCount => Submitted.Count;
 
         public CommandTicket Submit<TCommand>(in TCommand command)
-            where TCommand : struct => throw new NotSupportedException();
+            where TCommand : struct
+        {
+            Submitted.Add(command);
+            return new CommandTicket(CommandOrigin.Player, default, Submitted.Count);
+        }
 
         public IPlayerCommandBatch BeginBatch() => throw new NotSupportedException();
 

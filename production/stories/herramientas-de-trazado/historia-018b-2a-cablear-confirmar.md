@@ -1,7 +1,8 @@
 # Historia 018b-2a: Cablear «Confirmar» en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r613-018b2
 > **Capa**: Presentación
 > **Tipo**: UI (lógica con test en Presentation)
 > **Versión del manifiesto**: 2026-12-12b
@@ -20,6 +21,18 @@ Producción: 3 (`RoadToolSession.cs`, `RoadToolFeed.cs`, `RoadPlanController.cs`
 
 ## Fuera de alcance
 Marca «en cola» y motivo del rechazo (018b-2b); teclado con diálogo abierto (018b-2c); Intro y clic derecho (081).
+
+## Evidencias
+**Fallo inicial** (`a rellenar con el hash del commit test`):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadToolFeedTests" -m:1`, con `RoadToolFeed.Confirm()` vacío y sin `OrderTracker.Read`:
+```
+RoadToolFeedTests.EveryPublication_ReachesTheOrderTracker_AlsoWithTheToolClosed
+   Assert.Empty() Failure: Collection was not empty
+RoadToolFeedTests.Confirm_WithAPlanWithNoProblems_SendsTheOrder_AndLeavesTheToolReadyForAnother
+   Assert.Single() Failure: The collection was empty
+Con error: 2, Superado: 15, Total: 17
+```
+`Confirm_WithThePlanInRed_SendsNothing_AndKeepsThePlan` y `Confirm_WithTheToolClosed_SendsNothing` pasan ya con el cuerpo vacío: son los negativos (no enviar) y protegen la implementación.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

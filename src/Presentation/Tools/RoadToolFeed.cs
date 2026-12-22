@@ -119,6 +119,9 @@ public sealed class RoadToolFeed : ISimulationView
         }
     }
 
+    /// <summary>The player pressed «Confirm» on the panel.</summary>
+    public void Confirm() => _ = _controller;
+
     // The builder gives back the same interest while the region does not change, so nothing is sent or reserved then.
     private void Declare(ViewInterest current)
     {
