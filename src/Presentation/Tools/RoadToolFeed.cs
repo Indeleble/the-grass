@@ -23,6 +23,8 @@ public sealed class RoadToolFeed : ISimulationView
     private bool _shownOpen;
     private int _shownVersion = -1;
     private PreviewResult? _shownResult;
+    private ConfirmationOutcome? _shownOutcome;
+    private long _shownQueued;
     private PlanSummary? _summary;
 
     public RoadToolFeed(ISimulationView view, CaptureBuilder capture, RoadPlanController controller)
@@ -156,12 +158,16 @@ public sealed class RoadToolFeed : ISimulationView
     private bool TakeWhatIsShown()
     {
         var result = Result;
-        if (_shownOpen == _open && _shownVersion == Plan.Version && ReferenceEquals(_shownResult, result))
+        var outcome = Outcome;
+        var queued = _controller.QueuedVersion;
+        if (_shownOpen == _open && _shownVersion == Plan.Version && ReferenceEquals(_shownResult, result)
+            && ReferenceEquals(_shownOutcome, outcome) && _shownQueued == queued)
         {
             return false;
         }
 
         (_shownOpen, _shownVersion, _shownResult) = (_open, Plan.Version, result);
+        (_shownOutcome, _shownQueued) = (outcome, queued);
         // An empty plan has no previous answer: the next plan starts without the summary of the one discarded.
         if (!Plan.HasContent)
         {
