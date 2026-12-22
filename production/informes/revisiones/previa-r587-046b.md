@@ -1,6 +1,6 @@
 # Revisión previa: sesion/r587-046b (historia 046b, el fantasma en el valle)
 
-> **Revisor**: sesión r590-previa-046b (solo lectura, Opus) · **Fecha**: 2026-12-22
+> **Revisor**: sesión r590-previa-046b (solo lectura, Opus) · **Fecha**: 2026-12-22 · **Repaso**: `67f68e1e..7de43376`, 2026-12-22
 > **Diff**: `main...sesion/r587-046b` (4 commits, `2110c555..e59a0e38`); 5 archivos de producción (3 Presentation, 2 Game) y 3 de test.
 
 ## Filtro sin modelo
@@ -36,5 +36,12 @@ Ninguna clase pasa de unas 300 líneas y todas son del mismo anuncio. **Motivo**
 ## Pendiente que no es hallazgo
 CA-H046b-3 (medida) y CA-H046b-4 (captura), y la parte visual de CA-2: los anota la ficha. El coste por encima del presupuesto lo aceptó el usuario el 2026-12-22 (076).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso de los arreglos (2026-12-22, `67f68e1e..7de43376`)
+- **M1, cerrado.** El test `…StrokeInProgress_WithAFinishedStrokeNearby…` (`67f68e1e`) va antes que el arreglo y su rojo es de aserción (`Expected TJunction, Actual CannotJoin`). Reproduce el escenario del hallazgo con un trazo terminado a 60 m. `FittedPlan.AlongTheClosest` (`src/Presentation/Tools/FittedPlan.cs:63-83`) cumple el arreglo propuesto: con `Stroke` null no busca y vuelve a `drawn`; con un trazo, solo toma las secciones cuyos dos extremos son puntos de ese trazo (`IsASideOf`, `:113-114`), y como mucho a media anchura del eje ajustado (`ClosestPointOnAxis`, cuyo máximo es inclusivo). Si el pie queda a más de media anchura del arco, junto a un quiebro muy redondeado, vuelve al sitio dibujado: es lo que había antes de la rama y es seguro. Con dos trazos que compartan los dos extremos, la tolerancia sigue eligiendo el más cercano. Nada que objetar.
+- **m1, cerrado.** `RoadPlanTopology.SampleAxis` pasa a público (`RoadPlanTopology.cs:65`) con la guarda de null. El cuerpo es el mismo que el de la copia borrada, así que el anuncio no cambia. La clase ya era `public`: entra en la lista de `ArchitectureTests` como `AxisBranch`, y lo que le queda público (`Resolve`, `SampleAxis`) son funciones puras de un plano. El test que comparaba los dos muestreos ya no hace falta, porque solo hay uno.
+- **m3, cerrado.** `FittedPlan` está en su propio archivo; se ha movido sin cambios aparte de los de M1 y m1.
+- **m2, descartado.** El motivo está en el hallazgo (TD-519); la principal amplía la deuda con `src/Game/Tools/PlanDrawing.cs`.
+- Hay 7 archivos de producción, uno por encima del tope de 6. El usuario lo sabe por el prompt del repaso y no lo cuento como hallazgo de código. Los arreglos van en commits `fix` y `refactor` separados, y las evidencias de la ficha coinciden con el diff.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
