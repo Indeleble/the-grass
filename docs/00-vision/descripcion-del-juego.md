@@ -30,6 +30,8 @@ Cuarta ronda (2026-11-21): D37 no hay manantial. El mapa lo cruza un antiguo rí
 
 Quinta ronda (2026-12-17): D40 los atributos se heredan de padre y madre y no crecen trabajando; lo que crece es el oficio, en tres niveles (aprendiz, oficial, maestro), y la maestría abre técnicas que se duermen si nadie vivo sabe ejercerlas. D41 al principio el jugador asigna a las personas a mano y cada trabajador acarrea lo suyo; una oficina con organizador automatiza la asignación y trae los porteadores de su zona.
 
+Sexta ronda (2026-12-22): D42 los principios de la permacultura y de la agricultura sintrópica se estudian y se aplican al juego a medio y largo plazo, en la simulación o como acciones del jugador.
+
 **Nota sobre fuentes.** El PDF de referencias visuales (`borradores/The_Grass_Referencias_Visuales.pdf`) no se ha podido leer todavía. La sección de estética no lo incorpora.
 
 ---
@@ -100,6 +102,10 @@ Resumen de visión. Las reglas, fórmulas y cifras van a las especificaciones po
 - **Zonas y producción (B: zone-system).** El jugador delimita zonas; su función emerge de las subzonas y edificios que contiene. Las zonas urbanas tienen un dominio; las zonas de explotación marcan dónde se trabaja el mundo y las explotan los edificios de trabajadores asignados (decisión del usuario, 2026-11-28). Cada proceso deja subproductos con destino. El almacenamiento es local y global.
 - **Edificios (D8).** Planta libre dibujada por el jugador; el juego genera muros, tejado y aspecto. El tamaño condiciona la capacidad de trabajo (B: zone-system). Los detalles del editor y de la generación procedural se resuelven en su especificación.
 - **Agricultura y ganadería (B: agriculture).** Un solo ciclo cerrado: los cultivos dependen de suelo y agua, el ganado de cultivos y pastos, y los subproductos de ambos restauran el suelo. Se puede romper el ciclo y degradarlo todo. El nopal está naturalizado en el valle y es una especie clave para empezar en suelo seco: alimento, forraje, agua y setos (D23, B: agriculture).
+- **Permacultura y agricultura sintrópica (D42, medio y largo plazo).** Guían cómo evoluciona la ecología y la agricultura del juego. Se busca que la simulación reproduzca sus principios o que el jugador pueda aplicarlos:
+  - **De la permacultura:** diseñar con el terreno y el agua, frenándola, repartiéndola e infiltrándola (zanjas a nivel, terrazas, pequeñas presas); que cada elemento cumpla varias funciones y cada necesidad tenga varios apoyos; cerrar ciclos, de modo que el subproducto de uno alimente a otro; ordenar el asentamiento según la frecuencia con que se atiende cada lugar; asociar plantas y animales que se ayudan.
+  - **De la agricultura sintrópica:** plantar consorcios en estratos (bajo, medio, alto y emergente) pensando en la sucesión, con especies pioneras que preparan el sitio para las siguientes; mantener el suelo siempre cubierto; podar y dejar la materia en el suelo para alimentarlo; que el sistema gane fertilidad y agua con el tiempo en vez de agotarse.
+  Cuáles de estos principios se simulan, cuáles son acciones del jugador y con qué detalle se estudia antes de especificarlo.
 - **Cocina y nutrición (B: cooking).** La variedad de la dieta importa; la cocina transforma, no inventa. Incluye conservación y fermentación.
 - **Herramientas (B: tools).** El material y el diseño definen la calidad; se gastan, se reparan y se pierden.
 - **Logística (B: logistics).** Transportistas, animales de carga, carros y caminos, con el ferrocarril de vapor como tecnología avanzada. Los modos a escala del mapa global quedan fuera (sección 5).
