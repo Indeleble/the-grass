@@ -27,5 +27,8 @@ Confirmadas: Rietkerk et al. 2004 (*Science* 305); Kéfi et al. 2007 (*Nature* 4
 
 Lo que se afirma de la visión (D4, D5, D10, D12, D14, D23, D24, D26, D31, D32, D35, D37, D40, D41) coincide con `descripcion-del-juego.md`, salvo el hallazgo 6.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 7
+## Repaso (r656, 2026-12-22)
+El commit `777d51b2` de `sesion/r652-auditoria-b` cierra los 7 hallazgos: 1 (ficha MITECO citada, pregunta cerrada, fila D23), 2 (manchas como [HIP] DEBATIDO con la objeción), 3 (punto 3 alineado con la matriz, Timberborn y Manor Lords como precedentes parciales), 4 (encina y cifras 22,7/224), 5 (fuente de las 6-8 h, TechRaptor), 6 (D28 + D36, inferencia marcada), 7 (cita C8 completa). Solo toca los dos documentos de la investigación.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
