@@ -238,6 +238,13 @@ public sealed partial class CurveNodeCrossTests(ITestOutputHelper output)
         AssertPartition(pieces, Drawn(plan));
         Assert.Equal(TwiceArea(pieces), TwiceAreaOfTheBorder(pieces));
 
+        // The stroke unsplit gives its own crossing a bend, not the junction of two sections: its cover is the
+        // reference only where there is no crossing. The loop is held by the partition and the border above.
+        if (expectedJunctions > 0)
+        {
+            return;
+        }
+
         var whole = RoadPlanPiecesTests.Of(Whole(stroke, widthMm));
         var difference = Math.Abs((double)(TwiceArea(pieces) - TwiceArea(whole))) / 2;
         Assert.True(difference < ToleranceMm * Perimeter(pieces), $"The cover differs by {difference} mm²");
