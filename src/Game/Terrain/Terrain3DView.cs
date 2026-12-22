@@ -54,7 +54,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private readonly TerrainBlockImages _blockImages = new(ChunkSideCells);
 
     private bool _coloursWritten;
-    private GodotObject? _terrain;
+    private Node? _terrain;
     private GodotObject? _data;
     private TerrainRenderGrid? _grid;
 
@@ -190,7 +190,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
     private void CreateTerrain(TerrainHeightLayout layout, int regionSizeCells)
     {
-        _terrain?.Free();
+        ReleaseTerrain();
         _regions.Clear();
         _pending.Clear();
         _coloursWritten = false;
@@ -210,6 +210,20 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
         _terrain = terrain;
         _data = terrain.Get("data").As<GodotObject>();
+    }
+
+    // Out of the tree now, freed at the end of the frame: an immediate Free could pull the node from under a frame that
+    // is still drawing or processing it (review r363, minor 6).
+    private void ReleaseTerrain()
+    {
+        if (_terrain is null)
+        {
+            return;
+        }
+
+        RemoveChild(_terrain);
+        _terrain.QueueFree();
+        _terrain = null;
     }
 
     private static void ApplySurfaceShader(GodotObject terrain, float drawOffsetMetres)
