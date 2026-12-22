@@ -65,7 +65,10 @@ public sealed class CameraController
     /// <summary>What the render uploads first: the pivot and the box of ground in view, of the last <see cref="Tick"/>.</summary>
     public UploadFocus UploadFocus => _uploadFocus;
 
-    /// <summary>A right click that was not a drag nor over the interface: the "back" of the tools (story 081b).</summary>
+    /// <summary>
+    /// A click that was not a drag nor over the interface, of the button data/ binds to "back" (the right one by
+    /// default): the "back" of the tools (story 081b).
+    /// </summary>
     public event Action? RightClicked;
 
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
@@ -110,8 +113,9 @@ public sealed class CameraController
 
         var gesture = _recognizer.Release(button, point);
         _gestures.Handle(gesture, _viewport);
-        // Two quick right clicks are two steps back, not a double click.
-        if (gesture is { Button: PointerButton.Right, Kind: GestureKind.Click or GestureKind.DoubleClick })
+        // Two quick clicks are two steps back, not a double click.
+        if (gesture is { Kind: GestureKind.Click or GestureKind.DoubleClick }
+            && _actions.IsBackClick(gesture.Button, gesture.Modifiers))
         {
             RightClicked?.Invoke();
         }
