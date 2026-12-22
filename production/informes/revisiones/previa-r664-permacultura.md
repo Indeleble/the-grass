@@ -24,5 +24,9 @@ Diff: un documento nuevo (`docs/30-investigacion/permacultura-y-agricultura-sint
 1. **Menor — F7 solo cuenta lo negativo** (línea 36): la revisión dice que 62 de 67 estudios (92,5 %) dan efectos positivos, sobre todo ecológicos, con la productividad mixta, y avisa de un posible sesgo de selección. El documento solo dice «escaso» y los obstáculos. Arreglo: añadir esas dos cosas; la etiqueta [DOC] escaso puede quedarse.
 2. **Menor — F13 no dice lo que se le atribuye** (línea 40): el metaanálisis mide rendimiento y eficiencia del agua y del nitrógeno (no la humedad del suelo), no da efectos negativos y concluye que el efecto **no** depende de la materia orgánica del suelo; depende del cultivo, del material (plástico > paja) y de la temperatura. Arreglo: reescribir la fila con eso, o buscar otra fuente para «mal aplicado puede restar».
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso (r671, `a2b693bc`)
+1. Cerrado: F7 recoge 62 de 67 positivos, productividad mixta y sesgo de selección.
+2. Cerrado: F13 reescrita según el metaanálisis; sin fuente de que «mal aplicado reste», y lo dice. De paso F14 marca las cifras no verificadas y da +71 % del resumen, y F12 confirma a Li, C.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
