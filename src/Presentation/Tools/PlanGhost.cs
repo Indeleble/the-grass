@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -17,7 +18,39 @@ namespace TheGrass.Presentation.Tools;
 /// </summary>
 /// <param name="Mark">The part from the last point to the resolved point, "calculating" until the query arrives.</param>
 /// <param name="Pieces">The pieces of the plan with the ghost in it, as the click would make them.</param>
-public sealed record PlanGhost(PlanMark Mark, PlanPieceSet Pieces);
+/// <param name="WithTheClick">The plan as the click would leave it, fitted, as the evaluator reads it (story 046b).</param>
+public sealed record PlanGhost(PlanMark Mark, PlanPieceSet Pieces, RoadPlan? WithTheClick = null);
+
+/// <summary>
+/// The pieces of a built road the plan changes, apart from the rest, so the drawing gives them the look of the class
+/// "existing that changes" (ADR-0017 D9, story 046b) while they have no class of their own yet.
+/// </summary>
+public static class ChangingPieces
+{
+    /// <returns>Over the same vertices and border: the others, and those that change a built road with no class.</returns>
+    public static (PlanPieceSet Others, PlanPieceSet Changing) Split(PlanPieceSet pieces) =>
+        throw new NotImplementedException();
+}
+
+/// <summary>The meshes of the pieces that keep their class and of those that change a built road.</summary>
+public sealed record PlanMeshPair(PlanMesh Others, PlanMesh Changing)
+{
+    public static PlanMeshPair Empty { get; } = new(PlanMesh.Empty, PlanMesh.Empty);
+
+    /// <summary>Why some piece was only partly cut, from either mesh, or null.</summary>
+    public string? Failure => Others.Failure ?? Changing.Failure;
+}
+
+/// <summary>
+/// The two meshes of <see cref="ChangingPieces"/>, each with its own cache (story 059), so the rings of one do not
+/// push out those of the other. Used by one job at a time.
+/// </summary>
+public sealed class PlanMeshPairCache
+{
+    /// <inheritdoc cref="PlanMeshCache.OfCancellable"/>
+    public PlanMeshPair OfCancellable(PlanPieceSet pieces, int maxEdgeMm, CancellationToken cancel) =>
+        throw new NotImplementedException();
+}
 
 /// <summary>
 /// Cuts the plan with the click on the resolved point into the pieces of the simulation (038), in the frame (ADR-0016

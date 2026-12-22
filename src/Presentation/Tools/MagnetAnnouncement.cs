@@ -54,11 +54,16 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
 
     /// <summary>The announcement for the resolved point and the stroke in progress; null when it joins nothing.</summary>
     /// <param name="network">The network of the last publication the view took; null before the first.</param>
+    /// <param name="withTheClick">
+    /// The plan as the click on <paramref name="result"/> would leave it, fitted as the evaluator reads it (the plan of
+    /// the ghost, story 046b); null when there is none.
+    /// </param>
     public static MagnetAnnouncement? Of(
-        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules)
+        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules, RoadPlan? withTheClick = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(rules);
+        _ = withTheClick;
         if (result.MustComeCloser)
         {
             return Plain(MagnetJoin.ZoomInToJoin, 0, 0);

@@ -34,8 +34,11 @@ public class RoadMagnetCursorTests
     private readonly ToolSelector _selector;
     private readonly FlatScreen _screen = new();
     private readonly RoadMagnetCursor _cursor;
+    private static readonly MagnetJoinRules JoinRules = new(TestStrokeLimits.Junctions, WidthMm);
+
     private Vector3? _ground = NearTheEnd;
     private int _groundAsked;
+    private PlanMarkModel? _marks;
 
     public RoadMagnetCursorTests()
     {
@@ -44,10 +47,8 @@ public class RoadMagnetCursorTests
         _roads.PlacePoint(30, 10);
         _roads.FinishStroke();
         _selector.Select(ToolKind.Roads);
-        var resolver = new ActionResolver(Catalogue(), Bindings(), new HashSet<string>());
         _cursor = new RoadMagnetCursor(new RoadMagnetCursorSetup(
-            Parameters, _selector, _roads, () => null, new MagnetJoinRules(TestStrokeLimits.Junctions, WidthMm), resolver,
-            _ => { _groundAsked++; return _ground; }, _screen));
+            Parameters, _selector, _roads, () => null, JoinRules, Resolver(), _ => { _groundAsked++; return _ground; }, _screen));
     }
 
     // CA-H045-2: with an anchor, the ring at the point it joins, and the announcement of the 044.
@@ -279,6 +280,105 @@ public class RoadMagnetCursorTests
         Assert.True(_selector.Options(ToolKind.Roads).Magnet);
     }
 
+    // CA-H046b-1: the resolved point is given every frame, also where the magnet engages nothing.
+    [Fact]
+    public void Frame_NothingInReach_StillGivesTheResolvedPoint()
+    {
+        _ground = FarFromAll;
+
+        _cursor.Frame(Cursor, Camera);
+
+        var resolved = Assert.IsType<MagnetResult>(_cursor.Resolved);
+        Assert.Equal(new Mm2(80_000, 80_000), resolved.Point);
+        Assert.Equal(MagnetTarget.None, resolved.Target);
+        Assert.Null(_cursor.Shown);
+    }
+
+    // CA-H046b-1: the ghost of the model follows the resolved point.
+    [Fact]
+    public void Frame_WithAStrokeInProgress_TheGhostGoesToTheResolvedPoint()
+    {
+        var cursor = CursorWithTheGhost();
+        _roads.PlacePoint(50, 50);
+        _ground = FarFromAll;
+
+        cursor.Frame(Cursor, Camera);
+
+        Assert.Equal([new Vector2(50, 50), new Vector2(80, 80)], _marks!.Ghost?.Mark.Metres);
+    }
+
+    // CA-H046b-1 (rule 11, previa r584 m4): out of Roads/Draw the click places no road, so there is no ghost.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Frame_OutOfDrawing_LeavesNoGhost(bool closeTheTool)
+    {
+        var cursor = CursorWithTheGhost();
+        _roads.PlacePoint(50, 50);
+        _ground = FarFromAll;
+        cursor.Frame(Cursor, Camera);
+
+        if (closeTheTool)
+        {
+            _selector.Exit();
+        }
+        else
+        {
+            _selector.SelectSubTool(2);
+        }
+
+        cursor.Frame(Cursor, Camera);
+
+        Assert.Null(cursor.Resolved);
+        Assert.Null(_marks!.Ghost);
+    }
+
+    // CA-H046b-1: with the cursor still, the ghost is neither cut again nor is memory reserved.
+    [Fact]
+    public void Frame_NothingMoved_WithTheGhost_CutsNothingAndReservesNoMemory()
+    {
+        var cursor = CursorWithTheGhost();
+        _roads.PlacePoint(50, 50);
+        _ground = FarFromAll;
+        cursor.Frame(Cursor, Camera);
+        cursor.Frame(Cursor, Camera);
+        var cuts = _marks!.GhostCuts;
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        cursor.Frame(Cursor, Camera);
+        _ = _marks.Ghost;
+        var after = GC.GetAllocatedBytesForCurrentThread();
+
+        Assert.Equal(before, after);
+        Assert.Equal(cuts, _marks.GhostCuts);
+        Assert.Equal(1, cuts);
+    }
+
+    // CA-H046b-5: the announcement reads the plan of the ghost, fitted: a T 25° south of the line of a stroke next
+    // to its rounded bend joins on the plan of the tool (roads of 1.5 m: 20° at least), where the corner as drawn,
+    // with an arc fitted through it that leaves the foot turned south, would leave too narrow an angle.
+    [Fact]
+    public void Frame_OnTheLineNextToARoundedBend_AnnouncesWithThePlanOfTheGhost()
+    {
+        var cursor = CursorWithTheGhost();
+        _roads.PlacePoint(100, 100);
+        _roads.PlacePoint(120, 100);
+        _roads.PlacePoint(120 + (20 * Math.Cos(Math.PI / 3)), 100 - (20 * Math.Sin(Math.PI / 3)));
+        _roads.FinishStroke();
+        var radians = -25 * Math.PI / 180;
+        // 4 m: past the 3 m the magnet reaches, so the cursor engages the line and not this point.
+        _roads.PlacePoint(115 + (4 * Math.Cos(radians)), 100 - (4 * Math.Sin(radians)));
+        _ground = new Vector3(115, 0, 100);
+
+        cursor.Frame(Cursor, Camera);
+
+        var announcement = cursor.Shown?.Announcement;
+        Assert.Equal(MagnetTarget.PlanSpan, cursor.Resolved?.Target);
+        Assert.Equal(MagnetJoin.TJunction, announcement?.Join);
+        Assert.Equal(
+            MagnetAnnouncement.Of(cursor.Resolved!.Value, _roads, null, JoinRules, _marks!.Ghost?.WithTheClick), announcement);
+    }
+
     // CA-H045-1: the click takes the resolved point of that instant.
     [Fact]
     public void ResolveAt_NearTheEnd_GivesTheEndOfTheStroke()
@@ -288,6 +388,16 @@ public class RoadMagnetCursorTests
         Assert.Equal(MagnetTarget.PlanPoint, result.Target);
         Assert.Equal(new Mm2(30_000, 10_000), result.Point);
     }
+
+    // A cursor that feeds the ghost of a model of the drawing, cut with the rules of the pieces.
+    private RoadMagnetCursor CursorWithTheGhost()
+    {
+        _marks = new PlanMarkModel(_roads, new PieceRules(), InlinePreviewWorker.Instance);
+        return new RoadMagnetCursor(new RoadMagnetCursorSetup(
+            Parameters, _selector, _roads, () => null, JoinRules, Resolver(), _ => _ground, _screen, _marks));
+    }
+
+    private static ActionResolver Resolver() => new(Catalogue(), Bindings(), new HashSet<string>());
 
     private static readonly string[] ProfileIds =
     [
