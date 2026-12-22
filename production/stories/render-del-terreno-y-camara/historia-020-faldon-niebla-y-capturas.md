@@ -1,7 +1,7 @@
 # Historia 020: Faldón, niebla y capturas de lejos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b-3 y 028b-2; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Partida (2026-12-22, sesión r623) en [020a](historia-020a-faldon-y-borde-del-mapa.md) (faldón y línea oscura del borde, Lista: 3-4 archivos) y [020b](historia-020b-niebla-y-gpu-del-terreno.md) (niebla, barrido de zoom y GPU: 3 archivos); no se ejecuta, este archivo queda como índice. Motivo: el usuario pidió quitar la línea del borde (revisión del 2026-12-22) y la medida de GPU en reposo no debe retrasarlo. Las dos premisas que la bloqueaban (019b-3 y 028b-2) están en `main`. Antes: Bloqueada (espera a 019b-3 y 028b-2; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
