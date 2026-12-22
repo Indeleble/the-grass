@@ -1,7 +1,8 @@
 # Historia 078: La red, las piezas y la edición admiten nodos de curva (tests de cruce)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (diseñada por r588; P4 decidida por el usuario el 2026-12-22; huecos de `qa-tester` cerrados por r600 el 2026-12-22)
+> **Estado**: En curso (diseñada por r588; P4 decidida por el usuario el 2026-12-22; huecos de `qa-tester` cerrados por r600 el 2026-12-22)
+> **Rama**: sesion/r610-078
 > **Capa**: Núcleo (`Simulation.Roads`, sin Godot)
 > **Tipo**: Integración (tests de cruce, con un arreglo previsto en las piezas: CA-H078-2)
 > **Estimación**: M (Opus)
@@ -61,6 +62,16 @@ Que la herramienta mande los tramos (079); el dibujo de la esquina interior (pre
 ## Dependencias
 - Depende de: 077. No depende de la 079 ni de la 069/074.
 - Desbloquea: 079 y 080. En serie con 056 y 075: se prevé tocar `RoadPlanPieces.cs` (y quizá `SectionResolver.cs`).
+
+## Evidencias
+**Fallo inicial** (r610, 2026-12-22, antes de tocar producción): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CurveNodeCrossTests&Category!=Slow" -m:1`
+- `SplitTurn_HasNoPieceAtItsCurveNodes(1500, 30)` — aserción `Assert.True(through.Count == 2)`: `1 pieces at Mm2 { X = 99972, Z = 100103 }: Bend` (la pieza `Bend` milimétrica del nodo de 30°, la prevista); igual en 20° y 7,5°, los dos anchos.
+- `SplitTurn_HasNoPieceAtItsCurveNodes(4000, 30)`, `SplitTurn_BuildsItsNodesAndSections_WithTheArcKept(30, 3, 2)`, `SplitTurnOnASlope_…`: `NotBuildable: overlap, NotBuildable: overlap` (`JunctionBuilder.Build` nulo en el nodo de 2 ramas, causa `overlap`).
+- `BuiltTurn_HasTheSameHashesEverywhere_AndTheGoldenOnes(45)`: no se construye: `overlap` entre las dos rectas a los lados de un arco de cuerda (2,3 m) menor que el ancho (4 m).
+- `NodeOfTwoBranches_SharesOneCutUpToAGentleTurn(*, -1)` y `…AtTheLargestDeviationOfTheSweep…`: `1 pieces at Mm2 { X = 100000, Z = 100000 }: Bend`.
+- `Loop_HasNoPieceAtItsCurveNodes`: la cobertura difiere en 505 503 mm² de la del trazo sin partir.
+- Pasan a la primera (guardas): 90° y 45° en CA-2 (sus nodos están en puntos del trazo, Δ bajo `IsInLine`), `+1 mrad` (pieza de quiebro, como hoy), CA-1 de 90°, CA-H077-4, CA-4 (lazo construido), CA-5 tangente/cuerda y `a − 1°`, CA-7, CA-8 (borrar y mover), CA-9.
+- CA-7, valor anotado antes de tocar nada: hash I7 `15157007471281978338` (main `43520b5b` + merge `e4628d66`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
