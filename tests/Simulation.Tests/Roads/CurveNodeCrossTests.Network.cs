@@ -150,13 +150,45 @@ public sealed partial class CurveNodeCrossTests
         Assert.Equal(2, game.BranchesAt(game.Nodes.Single(node => StrokeNodesTests.DistanceSquared(node, near) <= 2)));
     }
 
+    // CA-H078-2 on the loop (previa r612, m2): built split, it covers what the same loop covers built on an empty
+    // network with its X as a junction as well, within t × perimeter. Built in one section it is a ring of one node
+    // (min_ring): the reference is cut only halfway along two of its lines, where no arc is.
+    [Fact]
+    public void Loop_BuiltSplit_CoversWhatTheLoopCutOnItsLinesCovers()
+    {
+        var (splitGame, referenceGame) = (new CurveNodeGame(), new CurveNodeGame());
+        Assert.True(splitGame.Build(Split(Rounded(LoopClicks(), Narrowest), Narrowest)).Applied);
+        Assert.True(referenceGame.Build(LoopCutOnItsLines()).Applied);
+        var (split, reference) = (splitGame.Pieces(), referenceGame.Pieces());
+        Assert.Single(reference.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+
+        var difference = Math.Abs((double)(TwiceArea(split) - TwiceArea(reference))) / 2;
+
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"differs by {difference} mm², bound {ToleranceMm * Perimeter(split)} mm²"));
+        Assert.True(difference < ToleranceMm * Perimeter(split), $"The cover differs by {difference} mm²");
+    }
+
+    // The clicks of CU-11 in three strokes that meet halfway along the lines x = 20 m and x = 0 m.
+    private static RoadPlan LoopCutOnItsLines()
+    {
+        Mm2[][] strokes =
+        [
+            [Loop(-5, 0), Loop(20, 0), Loop(20, 10)],
+            [Loop(20, 10), Loop(20, 20), Loop(0, 20), Loop(0, 10)],
+            [Loop(0, 10), Loop(0, -6), Loop(-8, -6)],
+        ];
+
+        return new([.. strokes.Select(clicks => new RoadPlanSection(Rounded(clicks, Narrowest), Narrowest))]);
+    }
+
     // CA-H078-5: a road that ends on the node where the arc of a built turn of 90° starts makes a junction of three
     // branches with its platform, its angle measured against the tangent of the arc. [PREGUNTA: aplicada la recomendada]
     // It comes from the outer side of the curve: on the inner side any road at an angle θ under 45° from the tangent
     // crosses the arc 2 R sin θ from the node (3.1 m at 31°), a crossing of its own.
     [Fact(Skip = "CA-H078-5 a + 1°: JunctionBuilder rejects with overlap any junction under 50° on the outer side of "
         + "an arc of 90° at r = 3 m, at 1.5 m and at 4 m, with or without the cut of this story (measured on 2026-12-22): "
-        + "the corner does not fit the arc of 4.7 m. Left to a story of the principal session.")]
+        + "the corner does not fit the arc of 4.7 m. The user decided on 2026-12-22 that it will be allowed: "
+        + "story herramientas-de-trazado 083.")]
     public void RoadEndingOnACurveNode_OverTheMinimumAngle_IsAJunctionWithItsPlatform()
     {
         var (game, node) = TurnBuiltForAJoin();

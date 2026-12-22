@@ -239,7 +239,8 @@ public sealed partial class CurveNodeCrossTests(ITestOutputHelper output)
         Assert.Equal(TwiceArea(pieces), TwiceAreaOfTheBorder(pieces));
 
         // The stroke unsplit gives its own crossing a bend, not the junction of two sections: its cover is the
-        // reference only where there is no crossing. The loop is held by the partition and the border above.
+        // reference only where there is no crossing. The loop is held against itself cut only on its lines, where
+        // its X is a junction too (Loop_BuiltSplit_CoversWhatTheLoopCutOnItsLinesCovers).
         if (expectedJunctions > 0)
         {
             return;
