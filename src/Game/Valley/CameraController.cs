@@ -69,7 +69,7 @@ public sealed class CameraController
     /// A click that was not a drag nor over the interface, of the button data/ binds to "back" (the right one by
     /// default): the "back" of the tools (story 081b).
     /// </summary>
-    public event Action? RightClicked;
+    public event Action? BackClicked;
 
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
 
@@ -117,7 +117,7 @@ public sealed class CameraController
         if (gesture is { Kind: GestureKind.Click or GestureKind.DoubleClick }
             && _actions.IsBackClick(gesture.Button, gesture.Modifiers))
         {
-            RightClicked?.Invoke();
+            BackClicked?.Invoke();
         }
     }
 

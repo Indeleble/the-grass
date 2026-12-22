@@ -120,7 +120,7 @@ public partial class CameraNode : Camera3D
 
     private void Subscribe()
     {
-        _controller!.RightClicked += OnRightClicked;
+        _controller!.BackClicked += OnBackClicked;
         _input.KeyPressed += OnKeyPressed;
         _input.KeyReleased += OnKeyReleased;
         _input.ButtonPressed += OnButtonPressed;
@@ -139,7 +139,7 @@ public partial class CameraNode : Camera3D
             return;
         }
 
-        _controller.RightClicked -= OnRightClicked;
+        _controller.BackClicked -= OnBackClicked;
         _input.KeyPressed -= OnKeyPressed;
         _input.KeyReleased -= OnKeyReleased;
         _input.ButtonPressed -= OnButtonPressed;
@@ -171,7 +171,7 @@ public partial class CameraNode : Camera3D
         }
     }
 
-    private void OnRightClicked() => BackRequested?.Invoke(BackTrigger.RightClick);
+    private void OnBackClicked() => BackRequested?.Invoke(BackTrigger.RightClick);
 
     private void OnKeyReleased(string physicalKey) =>
         _controller!.KeyChanged(new KeyPress(physicalKey, string.Empty), down: false);

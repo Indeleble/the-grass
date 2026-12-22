@@ -258,7 +258,7 @@ public sealed class CameraControllerTests
     public void RightClick_WithoutADrag_TellsOnce()
     {
         var told = 0;
-        _controller.RightClicked += () => told++;
+        _controller.BackClicked += () => told++;
 
         _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true);
         _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
@@ -270,7 +270,7 @@ public sealed class CameraControllerTests
     public void RightClick_TwiceInARow_TellsTwice()
     {
         var told = 0;
-        _controller.RightClicked += () => told++;
+        _controller.BackClicked += () => told++;
 
         for (var click = 0; click < 2; click++)
         {
@@ -295,7 +295,7 @@ public sealed class CameraControllerTests
         var controller = new CameraController(CameraFixtures.Initial, controls, world, new ManualTime());
         var told = new System.Collections.Generic.List<PointerButton>();
         var clicking = PointerButton.Left;
-        controller.RightClicked += () => told.Add(clicking);
+        controller.BackClicked += () => told.Add(clicking);
 
         foreach (var button in new[] { PointerButton.Right, PointerButton.Middle })
         {
@@ -311,7 +311,7 @@ public sealed class CameraControllerTests
     public void RightDrag_DoesNotTell()
     {
         var told = 0;
-        _controller.RightClicked += () => told++;
+        _controller.BackClicked += () => told++;
         var to = new ScreenPoint(700, 400);
 
         Drag(PointerButton.Right, Middle, to);
@@ -324,7 +324,7 @@ public sealed class CameraControllerTests
     public void RightClick_OverTheInterface_OrLeftClick_DoesNotTell()
     {
         var told = 0;
-        _controller.RightClicked += () => told++;
+        _controller.BackClicked += () => told++;
 
         _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true, overInterface: true);
         _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: false);
