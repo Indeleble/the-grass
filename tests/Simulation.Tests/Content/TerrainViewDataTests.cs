@@ -209,7 +209,7 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
     }
 
-    // CA-H023b0-2: a file of version 1, as a mod writes it today, is migrated.
+    // CA-H023b0-2: a whole file of version 1, as the base game shipped it before 023b-0, is migrated.
     [Fact]
     public void Load_VersionOne_IsMigratedWithTheNewRoadValuesOfTheBaseGame()
     {
@@ -230,7 +230,7 @@ public sealed class TerrainViewDataTests : IDisposable
 
     // CA-H023b0-2: the migration leaves a badly written file to validation, which names what is wrong.
     [Fact]
-    public void Load_VersionOneWithoutItsList_IsRejectedNamingTheList()
+    public void Load_VersionOneWithAnEntryThatIsNotAnObject_IsRejectedNamingTheType()
     {
         CopyDependencies();
         WriteData("""{ "$schema": "terrain_view.schema.json", "schema_version": 1, "terrain_view": [7] }""");
@@ -239,6 +239,33 @@ public sealed class TerrainViewDataTests : IDisposable
 
         Assert.Contains("\"object\"", error.Reason, StringComparison.Ordinal);
         Assert.DoesNotContain("failed", error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H023b0-2: a list that is not a list is left to validation too, not to a failed migration.
+    [Fact]
+    public void Load_VersionOneWhoseListIsNotAList_IsRejectedNamingTheType()
+    {
+        CopyDependencies();
+        WriteData("""{ "$schema": "terrain_view.schema.json", "schema_version": 1, "terrain_view": {} }""");
+
+        var error = Assert.Single(Failure(TerrainViewBinding.DataPath).Errors);
+
+        Assert.Contains("\"array\"", error.Reason, StringComparison.Ordinal);
+        Assert.DoesNotContain("failed", error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H023b0-2: a mod brings changes without a version, which are not migrated (ADR-0007);
+    // a patch with a key removed in version 2 leaves the mod out, naming the key.
+    [Fact]
+    public void LoadWithMods_PatchWithTheRemovedColourInWorks_LeavesTheModOutNamingIt()
+    {
+        Write();
+        var patch = ModChange("""{ "id": "default", "road_in_works_colour": "#ff0000" }""");
+
+        var loaded = new ContentLoader(_folder.FullName, [SubstrateBinding.Table, TerrainViewBinding.Table], [TerrainViewBinding.Validator], [new SourcedLayer("mod_a", [patch])]).LoadWithMods();
+
+        var rejected = Assert.Single(loaded.WithError);
+        Assert.Contains(rejected.Errors, error => (error.Key + error.Reason).Contains("road_in_works_colour", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -390,6 +417,12 @@ public sealed class TerrainViewDataTests : IDisposable
         var path = Path.Combine(_folder.FullName, TerrainViewBinding.DataPath);
         File.WriteAllText(path, text);
         return path;
+    }
+
+    private static SourcedChange ModChange(string entry)
+    {
+        Assert.True(JsoncReader.TryRead("mod_a.jsonc", entry, out var document, out var error), error?.ToString());
+        return new SourcedChange(TerrainViewBinding.Name, LayerOperation.Patch, new ContentFile("mod_a.jsonc", document), string.Empty);
     }
 
     private static string Extra((string Name, string Value)? extra) =>
