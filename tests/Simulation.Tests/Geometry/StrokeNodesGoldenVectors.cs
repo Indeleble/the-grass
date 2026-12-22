@@ -119,43 +119,40 @@ public sealed class StrokeNodesGoldenVectors
         Assert.Equal(sections, Format(StrokeNodes.Split(Parse(stroke), Limits)));
     }
 
-    // CA-H077-2b: at every node between two sections, the way each leaves it (the tangent at the node of the line or
-    // arc there, as HeadingOf reads it) against the other, as millimetres aside at one chord of the sampled arc.
+    // CA-H077-2b: at every node between two sections, the tangent of the line or arc that arrives against that of the
+    // one that leaves, in mrad, within a gentle turn (StrokeNodesTurnSweep measures the bound over every turn).
     [Theory]
     [MemberData(nameof(Names))]
-    public void TangentsAtTheNodes_DifferOnlyByTheGrid(string name)
+    public void TangentsAtTheNodes_DifferByLessThanAGentleTurn(string name)
     {
         var sections = StrokeNodes.Split(Parse(Vectors[name].Stroke), Limits);
 
         for (var k = 1; k < sections.Count; k++)
         {
-            var (arriving, leaving) = (Last(sections[k - 1]), First(sections[k]));
-            var aside = AsideAtOneChord(arriving, leaving);
-            Assert.True(aside <= MaxAsideMm, $"{name}, node {k}: {aside:F2} mm aside");
+            var deviation = DeviationAtNodeMrad(sections, k);
+            Assert.True(deviation <= GentleTurnMrad, $"{name}, node {k}: {deviation:F2} mrad");
         }
     }
 
-    // Measured on 2026-12-22: the ends of arcs and the frontiers stay within 1 mm; the middles of short arcs do not,
-    // 2.29 mm at 30°, 1.79 mm at 20° and 1.30 mm with two short arcs, because the sagitta of each half is a whole
-    // millimetre rounded towards the line (an arc of the minimum radius leaves no room to round it away). The bound
-    // that story 078 reads (CA-H078-2) is this one, not the 1 mm the story guessed.
-    private const double MaxAsideMm = 2.5;
+    // The turn of StraightStroke.IsGentleTurn: the one whose sagitta at the minimum radius stays within the tolerance,
+    // 2 acos(1 − t/R), about 51.6 mrad with r = 3 m and t = 1 mm. A cut is no kink while its tangents differ by less.
+    internal static double GentleTurnMrad =>
+        2_000 * Math.Acos(1 - ((double)Straight.Curve.ToleranceMm / Straight.Curve.MinRadiusMm));
+
+    // How much the way turns at the node that starts section k: the tangent at the end of the last primitive of the
+    // section before against the tangent at the start of the first of section k.
+    internal static double DeviationAtNodeMrad(IReadOnlyList<Stroke> sections, int k)
+    {
+        var turn = Heading(First(sections[k]), atEnd: false) - Heading(Last(sections[k - 1]), atEnd: true);
+
+        return 1_000 * Math.Abs(Math.Atan2(Math.Sin(turn), Math.Cos(turn)));
+    }
 
     private static (Mm2 Start, Mm2 End, int Sagitta) Last(Stroke section) =>
         (section.Points[^2].Position, section.Points[^1].Position, section.Primitives[^1].SagittaMm);
 
     private static (Mm2 Start, Mm2 End, int Sagitta) First(Stroke section) =>
         (section.Points[0].Position, section.Points[1].Position, section.Primitives[0].SagittaMm);
-
-    private static double AsideAtOneChord((Mm2 Start, Mm2 End, int Sagitta) arriving, (Mm2 Start, Mm2 End, int Sagitta) leaving)
-    {
-        var turn = Heading(leaving, atEnd: false) - Heading(arriving, atEnd: true);
-        var chords = new[] { arriving, leaving }.Where(part => part.Sagitta != 0)
-            .Select(part => Length(part.Start, part.End) / ArcSampling.ChordCount(part.Start, part.End, part.Sagitta)).ToArray();
-        var chord = chords.Length > 0 ? chords.Min() : Math.Min(Length(arriving.Start, arriving.End), Length(leaving.Start, leaving.End));
-
-        return chord * Math.Abs(Math.Sin(turn));
-    }
 
     // The tangent of a line or arc at its start or end, as an angle from +X towards +Z. A positive sagitta bulges to
     // the left, so the arc starts to the left of its chord by half its angle and ends to the right of it.
@@ -166,8 +163,6 @@ public sealed class StrokeNodesGoldenVectors
 
         return Math.Atan2(z, x) + (atEnd ? halfAngle : -halfAngle);
     }
-
-    private static double Length(Mm2 a, Mm2 b) => Math.Sqrt(DistanceSquared(a, b));
 
     private static Stroke Parse(string text)
     {
