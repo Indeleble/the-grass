@@ -323,9 +323,10 @@ public sealed class StrokeNodesTests
             CheckProperties(Round(RandomChain(chainRandom)), tally);
         }
 
-        // Measured with seed 77 and 177: see the evidence of the story.
-        Assert.True(tally.ShortLinesBetweenCurves > 0, "No short line between curves was drawn");
-        Assert.InRange(tally.WithNoNodeBetweenCurves, 0, tally.ShortLinesBetweenCurves);
+        // Measured with seeds 77 and 177 on 2026-12-22: 829 short lines between two curves, and 29 of them with no
+        // node between the curves, by 3c or by 3d. A change of either count is a change of the rules.
+        Assert.Equal(829, tally.ShortLinesBetweenCurves);
+        Assert.Equal(29, tally.WithNoNodeBetweenCurves);
     }
 
     [Fact]
