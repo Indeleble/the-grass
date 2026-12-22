@@ -35,5 +35,8 @@ Sesión r654, solo lectura, sin dotnet. Diff `main...sesion/r651-auditoria-a`: 5
 ## Supuestos no demostrados, bien etiquetados (sin hallazgo)
 R14 (legibilidad a distancia) y R8 (coste a 50x) llevan [HYPOTHESIS] y la señal temprana. Es correcto.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 10
+## Repaso r658 (commit `2a759bb8`)
+H1-H10 cerrados, comprobados contra el repositorio: `SessionCreation.cs:75-76` (fundadores neutros); C2 retirada; `spike-rutas-d.md:8,161` (parcial, criterio 4) y `spike-rutas-c.md:163,166` (60-67 ms, 150 con 1 hilo); `vegetacion/especificacion.md:58,103,109,126,520`; `encargo.md:53,55,57-64`. Cifras 35/15/11 y la velocidad (18 min a 50x, 15 h a 1x) etiquetadas [HYPOTHESIS]/[PROJECT]. Sin regresiones: el commit solo toca los 5 documentos de la carpeta.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
