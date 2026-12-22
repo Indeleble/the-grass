@@ -151,7 +151,7 @@ internal sealed class FittedPlan(ImmutableArray<RoadPlanSection> placed, RoadPla
     /// <summary>The new road, from the point back along the side the click ends.</summary>
     public JunctionBranch NewBranch(int id)
     {
-        var axis = SpanCrosses.AxisOf(click.Stroke);
+        var axis = RoadPlanTopology.SampleAxis(click.Stroke);
         Array.Reverse(axis);
         return AxisBranch.Of(id, axis, click.WidthMm, AxisBranch.StopsOf(click.Stroke));
     }
@@ -185,7 +185,7 @@ internal sealed class FittedPlan(ImmutableArray<RoadPlanSection> placed, RoadPla
                 continue;
             }
 
-            var candidate = SpanCrosses.AxisOf(placed[i].Stroke);
+            var candidate = RoadPlanTopology.SampleAxis(placed[i].Stroke);
             if (AxisQueries.ClosestPointOnAxis(point, [new AxisCandidate(i, candidate)], placed[i].WidthMm / 2) is { } near
                 && near.SquaredDistanceMm2 < bestSquared)
             {
@@ -205,7 +205,8 @@ internal sealed class FittedPlan(ImmutableArray<RoadPlanSection> placed, RoadPla
         var branches = new List<JunctionBranch>();
         foreach (var section in placed)
         {
-            var (axis, stops, width) = (SpanCrosses.AxisOf(section.Stroke), AxisBranch.StopsOf(section.Stroke), section.WidthMm);
+            var axis = RoadPlanTopology.SampleAxis(section.Stroke);
+            var (stops, width) = (AxisBranch.StopsOf(section.Stroke), section.WidthMm);
             if (axis[0] == point)
             {
                 branches.Add(AxisBranch.Of(branches.Count, axis, width, stops));
@@ -363,23 +364,6 @@ internal static class SpanCrosses
         for (var i = 0; i < stroke.Spans.Count; i++)
         {
             var (start, end, sagitta) = (stroke.Points[i], stroke.Points[i + 1], stroke.Spans[i].Primitive.SagittaMm);
-            var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
-            ArcSampling.WriteVertices(start, end, sagitta, vertices);
-            axis.AddRange(vertices.Skip(1));
-        }
-
-        return [.. axis];
-    }
-
-    /// <summary>The axis of a fitted stroke as the network samples it (ADR-0016 D3), as the evaluator reads it.</summary>
-    public static Mm2[] AxisOf(Stroke stroke)
-    {
-        var points = stroke.Points;
-        var primitives = stroke.Primitives;
-        var axis = new List<Mm2> { points[0].Position };
-        for (var i = 0; i < primitives.Length; i++)
-        {
-            var (start, end, sagitta) = (points[i].Position, points[i + 1].Position, primitives[i].SagittaMm);
             var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
             ArcSampling.WriteVertices(start, end, sagitta, vertices);
             axis.AddRange(vertices.Skip(1));

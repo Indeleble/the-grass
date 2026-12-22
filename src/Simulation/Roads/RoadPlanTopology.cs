@@ -62,8 +62,9 @@ public static class RoadPlanTopology
     }
 
     /// <summary>The axis of a stroke as the network samples it (ADR-0016 D3).</summary>
-    internal static Mm2[] SampleAxis(Stroke stroke)
+    public static Mm2[] SampleAxis(Stroke stroke)
     {
+        ArgumentNullException.ThrowIfNull(stroke);
         var axis = new List<Mm2> { stroke.Points[0].Position };
         for (var i = 0; i < stroke.Primitives.Length; i++)
         {
