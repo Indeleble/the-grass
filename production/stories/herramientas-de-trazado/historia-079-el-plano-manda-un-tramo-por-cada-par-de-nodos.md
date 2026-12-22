@@ -1,7 +1,7 @@
 # Historia 079: El plano manda un tramo por cada par de nodos (dos nodos por curva generada)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Borrador (diseñada por r588; pendiente de P3 del informe y de /story-readiness)
+> **Estado**: Borrador (diseñada por r588; P3 decidida por el usuario el 2026-12-22; pendiente de /story-readiness)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura: cambia lo que se ve en los nodos)
 > **Estimación**: S-M
@@ -18,13 +18,13 @@
 ## Criterios de aceptación
 - [ ] CA-H079-1 (CU-05): un trazo recto con un quiebro de 90° se ensambla en 3 tramos (recta, arco, recta) y uno de 30° en 2 (unidos en el punto medio del arco); `AdjustedParts` marca solo los arcos; `SectionStarts` y `PlanModes` tienen una entrada por tramo, en el orden del trazo. Test antes que la implementación (aserción que falla hoy: 1 tramo).
 - [ ] CA-H079-2 (quiebro enganchado, CA-H043-5b): un clic intermedio anclado sigue partiendo el redondeo; cada lado se parte además en sus nodos de curva; el ancla vuelve solo al punto de su posición y los nodos generados no llevan ancla.
-- [ ] CA-H079-3 (modo curva y libre, P9): un trazo con arcos (`AsPlaced`) se manda partido por la misma función, en modo `Curve`; el biarco de tres puntos queda con un nodo entre sus dos arcos si las cuerdas lo permiten. Los tests de la 050 (`AStrokeWithAnArc_IsSentAsPlacedInCurveMode_WithItsAnchors`, `ARoadEndingOnAPointOfAnArc_MakesACleanJunction`) se revisan uno a uno: cambian el número de tramos, no la forma.
-- [ ] CA-H079-4 (misma forma): para los trazos de `PlanArcsAndAnchorsTests` y 200 generados con semilla fija, el eje muestreado de los tramos concatenados es el del ensamblado anterior salvo en los arcos partidos por el punto medio (≤ `tolerancia_geometrica_m` + 1 mm), y la evaluación da la misma clase por zona (lo Construible sigue Construible; lo rechazado sigue rechazado con el mismo motivo).
+- [ ] CA-H079-3 (modo curva y libre, P9): un trazo con arcos (`AsPlaced`) se manda partido por la misma función, en modo `Curve`. El biarco de tres puntos (dos arcos que se tocan; sus extremos son nodos de clic) se fija con dos casos, según las reglas 3a-3c de la 077: (a) el punto donde se tocan dista `s` o más de los dos extremos del trazo: es nodo y salen 2 tramos, un arco cada uno; (b) dista menos de `s` de alguno de los dos extremos: no es nodo y sale 1 tramo con los dos arcos (el nodo de clic manda, 3c). Los tests de la 050 (`AStrokeWithAnArc_IsSentAsPlacedInCurveMode_WithItsAnchors`, `ARoadEndingOnAPointOfAnArc_MakesACleanJunction`) se revisan uno a uno: cambian el número de tramos, no la forma.
+- [ ] CA-H079-4 (misma forma): para los trazos de `PlanArcsAndAnchorsTests` y 200 generados con semilla fija, el eje muestreado de los tramos concatenados es el del ensamblado anterior salvo en los arcos partidos por el punto medio (≤ `tolerancia_geometrica_m` + 1 mm). La evaluación se compara **por tramo del ensamblado anterior**: cada tramo antiguo es Construible si y solo si lo son todos los tramos nuevos que lo cubren, y si no, el conjunto de motivos de esos tramos nuevos es el mismo que tenía el antiguo. Dos excepciones, que el test cuenta y anota en vez de ocultar: los planos con un nodo generado a menos de `s` de un nodo de la red (CA-H079-7) y los de una cadena de nodos de frontera (CA-H077-4b), que pasan a `node_spacing`.
 - [ ] CA-H079-5 (lo que se ve es lo que se confirma): la consulta, el fantasma y la orden llevan exactamente los mismos tramos (`WhatIsSeenWhileDrawing_IsWhatIsConfirmed` y `TheGhostPieces_AreThoseOfThePlanWithTheClick_OverTheBuiltNetwork` en verde); al confirmar, la red tiene los nodos de CA-H078-1.
 - [ ] CA-H079-6 (fantasma): `PlanGhostCutter.SectionsKept` cuenta ahora tramos entre nodos: en el plano de CA-83 con el cursor en movimiento, los tramos que no son los 2-3 últimos conservan su clase (test con el número exacto de tramos conservados). `Reopen` por el inicio (CA-H050-6) da los mismos nodos que el trazo sin invertir.
-- [ ] CA-H079-7 (P3, nodo generado junto a un nodo de la red): un trazo cuya curva pasa a menos de `s` de un nodo construido se une a él (regla 11, uniones especiales) y el nodo de curva que quede a menos de `s` de ese nodo hace el plano No construible con `node_spacing`. `[PREGUNTA P3: aplicada la recomendada — se rechaza con su motivo, como cualquier nodo; no se quita el nodo generado porque el ensamblador no lee la red]`. El test fija el comportamiento para que cambiarlo sea una decisión.
+- [ ] CA-H079-7 (P3, decisión del usuario, 2026-12-22: nodo generado junto a un nodo de la red): si un nodo de curva queda a menos de `s` (`separacion_nodos_min_m`, `d² < s²`) de un nodo ya construido que no es el suyo, el plano es **No construible con `node_spacing`** y el anuncio dice ese motivo. No se une en silencio a ese nodo, no se quita ni se mueve el nodo generado. Tests: nodo de inicio de curva, punto medio y nodo de frontera a `s − 1` mm de un nodo construido (rechazado) y a `s` mm (Construible); la red no cambia al confirmar el rechazado. Lo que el propio trazo hace al pasar junto a un nodo (regla 11, uniones especiales: se une y se desvía) no cambia: esto solo habla del nodo generado.
 - [ ] CA-H079-8 (medida, sin límite): se repite `TheGhostOfThePlanOfCA83_IsMeasured` en Release y se anotan geometría, ensamblado y malla antes y después. Es el dato de partida de la 076; esta historia no promete cumplir el presupuesto (ver «Coste» abajo).
-- [ ] CA-H079-9 (captura, la revisa el usuario): un camino con quiebros de 90°, 45° y 30° y el lazo de CU-11, en plano y construido. **Qué debe mirar**: que en los nodos de las curvas no se ve costura, escalón ni pieza distinta; que la forma del camino es la de antes; que cada curva se puede seleccionar y borrar sola (y que la de 30° se borra con medio arco a cada lado, como se decidió).
+- [ ] CA-H079-9 (captura, la revisa el usuario): un camino con quiebros de 90°, 45° y 30°, dos curvas seguidas con un recto corto entre ellas y el lazo de CU-11, en plano y construido. **Qué debe mirar**: que en los nodos de las curvas no se ve costura, escalón ni pieza distinta; que la forma del camino es la de antes; que un clic sin giro deja su nodo (P1); que entre las dos curvas seguidas hay un solo nodo y que cada una se selecciona y se borra sin llevarse la otra (P2); que las curvas de 90° y 45° se seleccionan y se borran solas. La curva de 30° (nodo único) todavía no se puede borrar entera dejando sus rectos: eso es la historia 080 (P5) y no se mira aquí.
 
 ## Archivos
 Producción: 3, contados contra `main` `ca494cb0`.
@@ -37,7 +37,10 @@ Producción: 3, contados contra `main` `ca494cb0`.
 Partir no abarata el fantasma por sí solo: `RoadPlanPieces.Of` sigue recorriendo el plano entero, y con 39 tramos en vez de 1 el cruce de cada tramo con los demás (`SectionResolver.PlanCrossingsWith`) pasa de unas 18 000 comprobaciones de cuerdas (el trazo consigo mismo) a unas 50 000 (estimación r588, sin medir). La geometría puede salir igual o peor hasta la 056; la malla debería bajar mucho (piezas de unos 14 vértices en vez de una de 380). CA-8 lo mide.
 
 ## Fuera de alcance
-El coste (076 y 056); el gesto del modo curva (051) y la herramienta del trazo libre; la esquina interior recta (pregunta 19); la Acequia (pregunta 20); quitar nodos generados leyendo la red (P3).
+El coste (076 y 056); el gesto del modo curva (051) y la herramienta del trazo libre; la esquina interior recta (pregunta 19); la Acequia (pregunta 20); quitar nodos generados leyendo la red (P3: decidido que no se quitan, se rechaza); borrar una curva de nodo único (P5, historia 080).
+
+## Decisiones del usuario (2026-12-22) y lo que la especificación aprobada aún no dice
+P3 no está en la regla 11 con estas palabras (sus «uniones especiales» hablan del trazo y de los puntos colocados, no de los nodos generados) y P2 cambia una frase suya. El informe de r588 propone los textos a la principal; hasta que se apliquen en modo admin, esta historia no pasa a `Lista`.
 
 ## Qué cambia en el hash, la huella, los vectores y el soak
 - **Hash de la red y guardado**: lo trazado **desde ahora** tiene más nodos y tramos (un quiebro de 90°: de 2 nodos y 1 tramo a 4 y 3), así que su contenido guardado y su hash son otros. Lo ya guardado no se migra (CA-H078-7).
@@ -47,7 +50,7 @@ El coste (076 y 056); el gesto del modo curva (051) y la herramienta del trazo l
 
 ## Dependencias
 - Depende de: 077 y **078 integrada y limpia** (no se manda a la red lo que no está probado en ella); 043, 046a y 050 (integradas).
-- Desbloquea: 076. En serie con 051 y 069 por `RoadPlanAssembler.cs` y `RoadPlanController.cs`.
+- Desbloquea: 076 y 080. En serie con 051 y 069 por `RoadPlanAssembler.cs` y `RoadPlanController.cs`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
