@@ -32,12 +32,23 @@ internal static class RoadPlanEndJoins
     public static (int Section, Mm2 Foot)? OnThePlan(RoadPlan plan, Mm2[][] axes, int index, IRoadRulesReader rules, Mm2 end)
     {
         var section = plan.Sections[index];
+        var points = section.Stroke.Points;
+        var opposite = points[0].Position == end ? points[^1].Position : points[0].Position;
+        var spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         var others = Enumerable.Range(0, axes.Length)
             .Where(other => other != index && !FootbridgePlan.AreOnTwoLevels(rules, section.TypeId, plan.Sections[other].TypeId))
-            .Select(other => (other, RoadPlanTopology.ClosestOn(axes[other], end), plan.Sections[other].WidthMm));
+            .Select(other => (other, RoadPlanTopology.ClosestOn(axes[other], end), plan.Sections[other].WidthMm))
+            .Where(other => !IsBesideTheirNode(plan.Sections[other.other].Stroke, opposite, other.Item2.Position, spacingSquared));
 
         return Closest(others, section.WidthMm);
     }
+
+    // A section shorter than a width, as StrokeNodes may cut a stroke into (story 078), touches with its free end the
+    // section it already meets at its other end: a foot there, closer than the spacing to that node, is that same
+    // node, and would leave the section no length.
+    private static bool IsBesideTheirNode(Stroke other, Mm2 opposite, Mm2 foot, long spacingSquared) =>
+        (other.Points[0].Position == opposite || other.Points[^1].Position == opposite)
+        && RoadPlanTopology.SquaredDistance(foot, opposite) < spacingSquared;
 
     // The first of the closest wins a tie: the order of the network or of the plan.
     private static (T Road, Mm2 Foot)? Closest<T>(IEnumerable<(T Road, AxisPoint Foot, int WidthMm)> roads, int widthMm)

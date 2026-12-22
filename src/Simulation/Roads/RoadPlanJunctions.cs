@@ -71,6 +71,9 @@ internal sealed record PlatformCheck(RoadPlanElevation Elevation, IReadOnlyList<
 internal readonly record struct JunctionEdge(
     long SegmentId, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, int Section, long ExistingId);
 
+/// <summary>Where the strip of one branch of a node of a curve ends: its right and its left, seen from the node.</summary>
+internal readonly record struct CurveCut(Mm2 Right, Mm2 Left);
+
 /// <summary>
 /// The junctions a plan makes or changes (roads rule 1; ADR-0016 D4): its nodes, the existing nodes at the other
 /// end of the roads it splits or joins, and every road at them, fused by <see cref="CompoundJunction.Merge"/>.
@@ -90,6 +93,7 @@ internal sealed class PlanJunctionSet
     private readonly Dictionary<RoadStop, long> _newIds;
     private readonly Dictionary<long, RoadStop> _byId = [];
     private readonly Dictionary<int, Stroke> _planStrokes = [];
+    private readonly Dictionary<(RoadStop Node, long SegmentId), CurveCut> _curveCuts = [];
 
     public PlanJunctionSet(
         IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
@@ -140,6 +144,18 @@ internal sealed class PlanJunctionSet
 
     /// <summary>The node of a junction by its identifier.</summary>
     public RoadStop NodeOf(long id) => _byId[id];
+
+    /// <summary>
+    /// Where the strip of that segment ends at a node of a curve, or null at any other node. A node of a curve has
+    /// two tangent branches of one width (ADR-0016, note of 2026-12-21): no junction, no platform, and one cut that
+    /// both strips share (story 078).
+    /// </summary>
+    public CurveCut? CurveCutOf(RoadStop node, long segmentId) =>
+        _curveCuts.TryGetValue((node, segmentId), out var cut) ? cut : null;
+
+    /// <summary>Whether the node is a node of a curve, which joins two strips with one cut.</summary>
+    public bool IsCurveNode(RoadStop node) =>
+        _edges.Any(edge => (edge.From == node || edge.To == node) && _curveCuts.ContainsKey((node, edge.SegmentId)));
 
     public long IdOf(RoadStop node) => node.Kind == RoadStopKind.ExistingNode ? node.EntityId : _newIds[node];
 
@@ -203,11 +219,83 @@ internal sealed class PlanJunctionSet
             _byId[IdOf(node)] = node;
         }
 
-        var junctionNodes = _nodes.Select(node => new JunctionNode(IdOf(node), PositionOf(node), BranchesAt(node)))
-            .Where(node => node.Branches.Length > 0)
+        _curveCuts.Clear();
+        var junctionNodes = _nodes.Select(node => (Node: node, Branches: BranchesAt(node)))
+            .Where(pair => pair.Branches.Length > 0 && !AddCurveCuts(pair.Node, pair.Branches))
+            .Select(pair => new JunctionNode(IdOf(pair.Node), PositionOf(pair.Node), pair.Branches))
             .ToArray();
 
         return CompoundJunction.Merge(junctionNodes, _rules.JunctionShape, _rules.JunctionLimits);
+    }
+
+    // A node of two branches of one width whose tangents turn no more than a gentle turn of StraightStroke (CA-H077-2b)
+    // is a node of a curve: it gets the cut its strips share instead of a junction. Decided in integers on the
+    // tangents (TD-478), with the largest minimum radius of the types, the strictest bound: a section of the plan
+    // does not say its type here. [PREGUNTA: aplicada la recomendada] Every type has 3 m today.
+    private bool AddCurveCuts(RoadStop node, JunctionBranch[] branches)
+    {
+        if (branches.Length != 2 || branches[0].WidthMm != branches[1].WidthMm)
+        {
+            return false;
+        }
+
+        var position = PositionOf(node);
+        var (first, second) = (
+            new BranchAxis(position, TangentBranch(branches[0], position)),
+            new BranchAxis(position, TangentBranch(branches[1], position)));
+        var strictest = Enumerable.Range(0, _rules.Types.Length).MaxBy(type => _rules.Types[type].MinCurveRadiusMm);
+        var curve = _rules.StrokeLimitsOf(strictest).Curve;
+        if (!StraightStroke.IsGentleTurn(new(first.Heading, position, second.Heading), curve))
+        {
+            return false;
+        }
+
+        var cut = Mitre(position, first.Heading, second.Heading, branches[0].WidthMm);
+        _curveCuts[(node, branches[0].SegmentId)] = cut;
+        _curveCuts[(node, branches[1].SegmentId)] = new(cut.Left, cut.Right);
+
+        return true;
+    }
+
+    // The branch along the line or arc of its stroke that ends at the node. The half of a short arc that StrokeNodes
+    // cuts is sampled as one chord, a line to AxisBranch, which leaves the node by half the turn of that half.
+    private JunctionBranch TangentBranch(JunctionBranch branch, Mm2 position)
+    {
+        var stroke = StrokeOf(_edges.First(edge => edge.SegmentId == branch.SegmentId));
+        var points = stroke.Points;
+        var primitives = stroke.Primitives;
+        if (points[0].Position == position)
+        {
+            return branch with { End = points[1].Position, SagittaMm = primitives[0].SagittaMm };
+        }
+
+        // Walked from its end, an arc bulges to the other side.
+        return points[^1].Position == position
+            ? branch with { End = points[^2].Position, SagittaMm = -primitives[^1].SagittaMm }
+            : branch;
+    }
+
+    // Half a width to each side across the mean of the two ways, as a vertex inside a strip (PiecePartition.Beside),
+    // seen from the first branch; the second sees it the other way round.
+    private static CurveCut Mitre(Mm2 node, Mm2 firstHeading, Mm2 secondHeading, int widthMm)
+    {
+        var (first, second) = (Unit(node, firstHeading), Unit(node, secondHeading));
+        var (x, z) = Unit(first.X - second.X, first.Z - second.Z);
+        var half = widthMm / 2.0;
+
+        // South is +Z, so the left of a way (x, z) is (z, -x).
+        return new(
+            new(GeoRound.ToInt32(node.X - (z * half)), GeoRound.ToInt32(node.Z + (x * half))),
+            new(GeoRound.ToInt32(node.X + (z * half)), GeoRound.ToInt32(node.Z - (x * half))));
+    }
+
+    private static (double X, double Z) Unit(Mm2 from, Mm2 to) => Unit((double)to.X - from.X, (double)to.Z - from.Z);
+
+    private static (double X, double Z) Unit(double x, double z)
+    {
+        var length = DetMath.Sqrt((x * x) + (z * z));
+
+        return (x / length, z / length);
     }
 
     // The ends of the roads that are not nodes yet, of the junctions that fuse a node of the plan with others.

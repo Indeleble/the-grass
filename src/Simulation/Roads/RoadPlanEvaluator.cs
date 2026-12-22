@@ -142,6 +142,7 @@ internal sealed partial class RoadPlanChecks
     private readonly RoadSectionId?[][] _reused;
     private readonly IReadOnlyList<(int Section, int Stop)> _pieces;
     private readonly RoadPlanElevation _elevation;
+    private readonly PlanJunctionSet _set;
     private readonly RoadPlanJunctions _junctions;
     private readonly GridShape _shape;
     private readonly ITerrainReader _terrain;
@@ -164,8 +165,8 @@ internal sealed partial class RoadPlanChecks
         _pieces = _graph.Pieces;
         _shape = world.Terrain.Shape;
         _elevation = new RoadPlanElevation(_plan, _topology, roads, rules, new GroundSurface(world.Terrain));
-        _junctions = new RoadPlanJunctions(
-            new PlanJunctionSet(roads, rules, _graph.Stops, _graph.Edges), _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
+        _set = new PlanJunctionSet(roads, rules, _graph.Stops, _graph.Edges);
+        _junctions = new RoadPlanJunctions(_set, _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
     }
 
     /// <summary>The width a section is built with, within the range of its type.</summary>
@@ -365,9 +366,45 @@ internal sealed partial class RoadPlanChecks
 
         return _pieces.Where(other => other != (section, stop) && Piece(other.Section, other.Stop).Length >= 2)
             .Where(other => !ends.Contains(Normal(StopOf(other))) && !ends.Contains(Normal(StopOf(other with { Stop = other.Stop + 1 }))))
-            .Where(other => Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
+            .Where(other => RunBetween((section, stop), other) is { } run
+                ? AxisSelfOverlap.Find(run, width) is not null
+                : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
             .Take(1)
             .Select(_ => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
+    }
+
+    // Pieces in a row joined by nodes of curves are one stroke split by StrokeNodes (story 078): between two of them
+    // only their axis comes back on itself, as in one piece (SelfOverlap), and their bands touch where it turns. The
+    // axis from one to the other, or null when they are not in such a row.
+    private Mm2[]? RunBetween((int Section, int Stop) piece, (int Section, int Stop) other)
+    {
+        var (from, to) = (IndexOfPiece(piece), IndexOfPiece(other));
+        (from, to) = (Math.Min(from, to), Math.Max(from, to));
+        var axis = new List<Mm2>(Piece(_pieces[from].Section, _pieces[from].Stop).ToArray());
+        for (var k = from + 1; k <= to; k++)
+        {
+            var (before, next) = (_pieces[k - 1], _pieces[k]);
+            var joint = Normal(StopOf(before with { Stop = before.Stop + 1 }));
+            if (joint != Normal(StopOf(next)) || !_set.IsCurveNode(joint))
+            {
+                return null;
+            }
+
+            axis.AddRange(Piece(next.Section, next.Stop).Span[1..].ToArray());
+        }
+
+        return [.. axis];
+    }
+
+    private int IndexOfPiece((int Section, int Stop) piece)
+    {
+        var index = 0;
+        while (_pieces[index] != piece)
+        {
+            index++;
+        }
+
+        return index;
     }
 
     private static bool Shares(RoadStop stop, RoadSection section) => stop.Kind switch

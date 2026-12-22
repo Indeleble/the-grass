@@ -99,7 +99,8 @@ public static class StraightStroke
     // The arc of radius R through a turn θ has a sagitta of R (1 - cos θ/2), under the tolerance t when
     // cos θ > k / R² with k = 2 (R - t)² - R². With cos θ = a·b / |a||b|, squared to stay in integers. A turn of a
     // right angle or more is never gentle: its sagitta is 0.29 R at least, far over any tolerance of data/.
-    private static bool IsGentleTurn(StraightCorner corner, CurveLimits curve)
+    // Also the bound under which a node of two branches is a node of a curve, with one cut (story 078).
+    internal static bool IsGentleTurn(StraightCorner corner, CurveLimits curve)
     {
         var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
         var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
