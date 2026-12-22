@@ -26,5 +26,13 @@ Revisor: r619-previa-fichas (solo lectura, sin dotnet). Diff `main...sesion/r617
 - CA-H079-7b y 7c son comprobables y coherentes con la regla 11 (P3, `:251`); 7c deja el aviso nuevo como `[PREGUNTA]`, bien.
 - Las [PREGUNTA] al usuario (pregunta 1-3 del informe de r617) no cuentan.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+## Repaso (2026-12-22, commit `2a5a6ed3`)
+Repasado solo ese commit (079, 081a, 082; sin código).
+- **M1 cerrado:** CA-H082-2 pide el nodo X por el vértice interior (`especificacion.md:524`), retira la recomendada de `SectionResolver.cs:171-172`, distingue el cruce del simple contacto (que sigue en CA-1) y añade el archivo (producción: 2, ≤ 5).
+- **M2 cerrado:** CA-H082-4 añade el lazo cerrado sobre su inicio con la exclusión en el eje cerrado y un test que fija `min_ring` sin corte.
+- **m3 cerrado:** 079 pasa a «Presentación y Núcleo» y exige `qa-tester` para CA-7b antes de repartirla.
+- **m4 cerrado:** CA-H081a-3 recoge el gesto armado (regla 2c) y remite a la 048 si no hay caso hoy.
+- Extra correcto: la 082 espera a la 078 por `AxisSelfOverlap.cs`; y la `[PREGUNTA]` aplicada del imán desactivado en 081a-2 está marcada.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
