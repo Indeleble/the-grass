@@ -306,3 +306,4 @@ Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin i
 - Previa r566-069: M1, m1-m4 cerrados en la rama (integrada). Riesgo residual de m4 → TD-531, historia herramientas-de-trazado 074 (Lista).
 - Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Se cierra en la propia rama de la 044 antes de integrar.
 - Previa r570-044: M1 y M2 cerrados en la rama (integrada). P3 (medio, abierto): el anuncio en una T o punto del propio plano no lee el trazo ajustado; lo cierra la historia 046 (CA-H046-7).
+- P3 de la previa r570 (anuncio en T del plano): cerrado por la 046b. Previa r587-046b: M1, m1 y m3 cerrados (integrada); m2 → TD-519.
