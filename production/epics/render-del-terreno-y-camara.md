@@ -81,12 +81,18 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 039 | [Limpieza de la cámara: foco del ratón, línea de visión y «no_tool» (menores 3 y 8 de r363; el 4 pasa a la 039b)](../stories/render-del-terreno-y-camara/historia-039-limpieza-de-la-camara.md) | Lógica | Implementada (CA-1 y CA-3; capturas pendientes) | 0017 | P-C |
 | 039b | [La línea de visión corta en el borde del mapa y deriva su paso de la celda (CA-H039-2 de la 039)](../stories/render-del-terreno-y-camara/historia-039b-linea-de-vision-en-el-borde-del-mapa.md) | Lógica | Lista | 0017 | P-C |
 | 037-3 | [Cola de regiones obsoletas en Presentation, con sus tests](../stories/render-del-terreno-y-camara/historia-037-3-cola-de-regiones-obsoletas-con-tests.md) | Lógica | Implementada | 037-2 | P-T, P-S |
-| 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
+| 020 | Faldón, niebla y capturas (índice de 020a y 020b) | Visual | Partida | 0017 | P-T, P-S |
+| 020a | [Faldón y borde del mapa](../stories/render-del-terreno-y-camara/historia-020a-faldon-y-borde-del-mapa.md) | Visual | Lista | 0017 | P-T, P-S |
+| 020b | [Niebla y GPU del terreno](../stories/render-del-terreno-y-camara/historia-020b-niebla-y-gpu-del-terreno.md) | Visual | Bloqueada | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
 | 023 | Pintar los caminos en el valle (índice de 023a a 023c) | Visual | Partida | 0017 | P-T, P-S |
 | 023a | Puerto y tope de teselas de camino | Lógica | Hecha | 0017, 0007, 0011 | P-V |
-| 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 028b-2; 027 Implementada) | 0017 | P-T, P-S (concedido, D128) |
+| 023b | Caminos en el sombreador del terreno (índice de 023b-0 a 023b-2) | Visual | Partida | 0017 | P-T, P-S (concedido, D128) |
+| 023b-0 | [Datos de los caminos](../stories/render-del-terreno-y-camara/historia-023b-0-datos-del-camino-dibujado.md) | Visual | Lista | 0017, 0007 | P-T |
+| 023b-1 | [Almacén de teselas de camino](../stories/render-del-terreno-y-camara/historia-023b-1-almacen-de-teselas-de-camino.md) | Visual | Bloqueada | 0017 | P-T, P-S |
+| 023b-2 | [Caminos en el sombreador](../stories/render-del-terreno-y-camara/historia-023b-2-caminos-en-el-sombreador.md) | Visual | Bloqueada | 0017 | P-T, P-S |
+| 023d | [Campo con el contorno de las piezas](../stories/render-del-terreno-y-camara/historia-023d-campo-con-el-contorno-de-las-piezas.md) | Lógica | Bloqueada (052b) | 0017 | P-V |
 | 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b-3; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
 | 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
