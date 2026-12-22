@@ -1,0 +1,53 @@
+# Revisión previa: r588-diseno-curvas (fichas 076-079)
+
+> **Revisor**: r589-previa-diseno (Opus, solo lectura, criterio qa-tester) · **Fecha**: 2026-12-22
+> **Diff**: `main...sesion/r588-diseno-curvas` (`dfebb797`, solo `production/stories/herramientas-de-trazado/`)
+> **Filtro sin modelo**: no aplica (sin código); no se ha ejecutado `dotnet`.
+
+## Premisas comprobadas contra el código (ciertas)
+- `BuildRoadHandler.Apply` crea un nodo por cada extremo de pieza (`BuildRoadHandler.cs:60`, `AddNodes` `:112-131`) y dos tramos que acaban en el mismo punto comparten nodo por `RoadStop.Identity` (`RoadPlanTopology.cs:30`). El formato del comando no cambia: solo llegan más `RoadPlanSection`. Ya ocurre hoy con los lados de un clic anclado.
+- Lo demás también es cierto: `FewestBranchesOfAJunction = 3` (`Geometry/CompoundJunction.cs:162`), `TerrainFollowingProfile.cs:404`, `AddJunction` `:240`, `Beside` `:485`, `PlanCrossingsWith` `:135` con los extremos descartados (`:143`), y `MoveNode` conserva las primitivas (`EditRoadHandlers.cs:117-126`). En el ensamblador solo hay dos llamadores que construyen (`PlanGhost.cs:152` y `RoadPlanController.cs:124`; `PlanMarkModel` usa `AssemblerOf`, `:300`). Existen `MinNodeSpacingMm`, `CurveLimits` y `ArcRadius.IsAtLeast`, y los tests citados en 076 y 079. El disparador de TD-155 es correcto. SimCli no construye caminos, así que el hash del día 1 no cambia.
+- Recuento: 076 tiene 3 archivos más 2 condicionales (5), 077 tiene 2, 078 de 0 a 4 y 079 tiene 3. Todas ≤ 5.
+- Nada contradice la regla 11 (`especificacion.md:249`), la nota de ADR-0016 del 2026-12-21 (`adr-0016…md:349-350`) ni el informe de impacto (P8, P9 y los puntos 1, 2, 5 y 9 de la revisión técnica), salvo M1 y M2.
+
+## Riesgo de `JunctionBuilder.Build` en un nodo de dos ramas tangentes: es real, pero no el que describe la ficha
+`Build` casi nunca devuelve nulo con dos ramas opuestas. Solo da nulo si las dos salen hacia el mismo lado, o si fallan `Cuts` o `ShareBorders`. Lo que decide el resultado es `IsInLine` (`JunctionBuilder.cs:271-273`): `(w + 2·Rc)·|sen Δ| ≤ 4·tol`. Con `data/` (`geometric_tolerance_m` 0,001, `junction_corner_radius_m` 2, ancho ≤ 4 m), eso deja Δ ≤ ≈ 0,5-0,7 mrad.
+- La rama recta apunta a su extremo exacto. La rama en arco sale de `HeadingOf` (`:733-750`), con la tangente redondeada a la rejilla a una cuerda de distancia, y de `AxisBranch.Of`, que lee la flecha de vértices redondeados (`AxisBranch.cs:19`, 3 mm).
+- El punto medio de la regla 2 de la 077 se redondea con `GeoRound`: hasta 0,7 mm de error sobre medias cuerdas de ≈ 0,5-1 m, es decir ≈ 1 mrad.
+- Con Δ por encima del umbral, la rama no se ve en línea. `WithFillet` y `AroundTheNode` dibujan entonces una esquina de ≈ w·Δ/4 ≈ 1 mm, y `AddJunction` añade una pieza **`Bend` de plataforma milimétrica**. Pasará así en el nodo de 30° y de 20°, y probablemente en algunos de 90° y 45°. Si Δ queda por debajo del umbral, la esquina es recta con corte 0 y no hay costura. El resultado depende del redondeo.
+- Hoy el punto tangente queda dentro de un tramo: `BendsOf`/`Turns` (`RoadPlanPieces.cs:333-371`) no lo trata como quiebro y la tira sigue continua. Partir el tramo cambia eso.
+
+## Hallazgos
+### M1 · medio · `historia-078…md:14` y `:25` (CA-H078-2), `:36`
+- **Defecto**: la ficha plantea el riesgo como «`Build` nulo → costura», y CA-2 no detecta lo probable: una pieza `Bend` milimétrica en el nodo de curva. Esa pieza no es `Junction`, `PlatformsOf` no la devuelve y su área cabe en «tolerancia × perímetro». Es justo lo que la nota de ADR-0016 prohíbe («no forman plataforma (D4)»).
+- **Escenario**: un quiebro de 30° partido en el punto medio redondeado. Δ ≈ 1 mrad > 0,6 mrad, así que sale una plataforma `Bend` de unos mm². CA-2 pasa en verde.
+- **Arreglo en la ficha**:
+  - Añadir a CA-2: «en un nodo de curva no hay pieza `Bend` ni plataforma; las dos tiras comparten el corte».
+  - Añadir un caso con la tangente de una rama desviada ±1 mm (frontera de `IsInLine`).
+  - Reescribir el riesgo del contexto.
+  - Cambiar «0 previstos» por «probable: `RoadPlanPieces.cs` (tratar el nodo de dos ramas tangentes del plano como corte compartido) o la tolerancia de `IsInLine` en `JunctionBuilder.cs`».
+- **En la 077**: CA-H077-2 debería fijar cuánto pueden diferir las tangentes de las dos mitades en el punto medio, con una cota que la 078 pueda usar.
+
+### M2 · medio · `historia-077…md:22` (regla 3) frente a `:32` (CA-H077-4) y `historia-079…md:21,27`
+- **Defecto**: la regla 3 dice que un recto de menos de `s` entre dos candidatos generados quita los dos. Un recto de 0 mm también es < `s`, pero CA-H077-4 pide que «dos arcos que se tocan comparten un único nodo». El biarco de CA-H079-3 es ese mismo caso. Además, la recomendada de P2 (quitar los dos nodos) deja dos curvas en un tramo, y eso choca con el propósito de la regla 11 («para que el jugador pueda borrar o editar solo ese tramo generado») y con CA-H079-9 («cada curva se puede seleccionar y borrar sola»).
+- **Escenario**: dos arcos con 1 m de recto entre ellos. Con la regla 3 quedan en un solo tramo. CA-H079-9 falla en la captura y no hay criterio que lo detecte antes.
+- **Arreglo en la ficha**: decir que dos candidatos que coinciden son uno solo y que la regla 3 no se les aplica. Alinear CA-H079-9 con la opción que elija el usuario en P2.
+
+### m1 · menor · `historia-079…md:21` (CA-H079-3)
+«Si las cuerdas lo permiten» no se puede comprobar tal cual. Hay que escribir los nodos esperados del biarco para una cuerda ≥ `s` y para una < `s`, siguiendo la regla de M2.
+
+### m2 · menor · `historia-079…md:22` (CA-H079-4)
+«La misma clase por zona» no está definido. Propuesta: por vértice del eje muestreado, o por tramo del ensamblado anterior. Falta también la excepción de CA-H079-7 (`node_spacing` cerca de un nodo de la red), que cambia la clase.
+
+### m3 · menor · `historia-077…md:12`, `:33` y `historia-078…md:13`
+- `StraightStroke.Round` devuelve `FittedStroke?`, no «un `Stroke` por lado» (`StraightStroke.cs:46`).
+- `StraightStrokeTests.GridStrokes…` no es un generador que se pueda reutilizar: es `private static GridStroke(Random)` (`StraightStrokeTests.cs:259`) y hay que extraerlo. Los tests no cuentan para el recuento.
+- `CompoundJunction.cs` está en `src/Simulation/Geometry/`, no en `Roads/`.
+
+## Preguntas P1-P4
+- **P1, P3 y P4**: bien planteadas, con la recomendada razonable. Sobre P1: la herramienta ya impide dos clics a menos de `s` (`ToolPlan.cs:24-27`), así que hacer nodo los clics alineados no crea rechazos nuevos.
+- **P2**: incompleta. Falta la opción «un solo nodo entre las dos curvas» (el recto se funde en una de ellas). Es la única que cumple a la vez la lectura literal y que cada curva se pueda borrar sola (ver M2).
+- **Falta P5**: qué se borra con la curva de nodo único. CA-H079-9 dice «medio arco a cada lado, como se decidió», pero ni el informe de impacto ni la nota de ADR-0016 lo recogen. Si nadie lo ha decidido, es una pregunta para el usuario.
+
+Veredicto: CON DEFECTOS
+Hallazgos abiertos: 5
