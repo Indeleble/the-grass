@@ -22,5 +22,10 @@
 ## Descartado
 - La migración pisa sin mirar las siete claves nuevas: un archivo de versión 1 que ya las trajera era inválido en la versión 1 (`additionalProperties: false`) y lo normal es que una migración escriba los valores de la versión nueva. Sin consecuencia.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso (2026-12-22, commits `5dfa6cb2` y `ab8fc764`)
+- **Hallazgo 1 cerrado**: comentario del test y CA-H023b0-2 corregidos (la migración cubre archivos completos; los cambios de mods no se migran), `[PREGUNTA]` de ADR-0007 anotada en la ficha, y test nuevo `LoadWithMods_PatchWithTheRemovedColourInWorks_LeavesTheModOutNamingIt` que fija el rechazo con la clave en el error.
+- **Hallazgo 2 cerrado**: test renombrado a `…WithAnEntryThatIsNotAnObject…` y caso nuevo `Load_VersionOneWhoseListIsNotAList_…` (`"terrain_view": {}`); la ficha dice que se comprobó el fallo con la regresión `AsArray()`.
+- Solo cambian tests y ficha; sin cambio de `src/` ni `data/`. La batería no se ejecuta (solo lectura); la ficha anota 52/52 y rápidas en verde.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
