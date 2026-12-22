@@ -27,4 +27,7 @@ public static class RoadRejectionTexts
 
         return reason == RejectionReasons.ResultChanged ? "tools.rejected.result_changed" : "tools.rejected.other";
     }
+
+    /// <returns>The key of what the status of the panel says of the last confirmation; null if nothing.</returns>
+    public static string? StatusOf(ConfirmationOutcome? outcome) => outcome is null ? null : string.Empty;
 }
