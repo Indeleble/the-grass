@@ -107,6 +107,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 082 | [Los planos que se cierran o se cruzan se dibujan enteros](../stories/herramientas-de-trazado/historia-082-los-planos-que-se-cruzan-se-dibujan-enteros.md) | Presentation | Lógica | Lista | 040 |
 | 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Borrador | 078 |
 | 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Lista | 078 |
+| 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Borrador | 081a |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
 | 049 | [Guías de alineación (lógica)](../stories/herramientas-de-trazado/historia-049-guias-de-alineacion-logica.md) | Presentation | Lógica | Bloqueada (042, 043); no prioritaria | 042, 043 |
