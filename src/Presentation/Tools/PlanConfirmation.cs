@@ -59,6 +59,7 @@ public sealed class PlanConfirmation(
 
     // The strokes of each order in the queue, so that a plan can come back (rule 8).
     private readonly Dictionary<CommandTicket, IReadOnlyList<PlanStroke>> _sentStrokes = [];
+    private readonly List<IReadOnlyList<PlanStroke>> _queued = [];
     private Pending? _pending;
     private ConfirmationOutcome? _outcome;
     private int _problemCursor;
@@ -66,6 +67,12 @@ public sealed class PlanConfirmation(
     private long _ordersGiven;
 
     public bool IsConfirming => _pending is not null;
+
+    /// <summary>The strokes of each order sent and not settled yet, in the order they were given.</summary>
+    public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _queued;
+
+    /// <summary>Changes only when an order joins the queue or leaves it.</summary>
+    public long QueuedVersion => _queued.Count;
 
     /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
     public ConfirmationOutcome? Outcome => _outcome is { } outcome && outcome.PlanVersion == plan.Version ? outcome : null;

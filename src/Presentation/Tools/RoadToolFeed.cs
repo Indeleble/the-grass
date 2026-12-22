@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using TheGrass.Simulation.Publication;
 
@@ -40,6 +41,12 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>The last answer the panel shows; while calculating, the previous one stays. None with the tool closed:
     /// the panel of another tool does not show the counts of this plan.</summary>
     public PlanSummary? Summary => _open ? _summary : null;
+
+    /// <summary>The strokes of each order of the tool still queued, also with the tool closed: the mark is of the work.</summary>
+    public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _controller.Queued;
+
+    /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
+    public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 
     public bool IsCalculating => HasPlan && Result is null;
 

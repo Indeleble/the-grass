@@ -336,6 +336,95 @@ public class RoadToolFeedTests
         Assert.Equal(OrderState.Applied, Assert.Single(_orders.TakeSettled(PlanConfirmation.ToolId)).State);
     }
 
+    // CA-H018b2b1-2: the queue is of the work, so it is there with the tool closed; the outcome is of the open tool.
+    [Fact]
+    public void TheQueue_IsShownWithTheToolOpenOrClosed_AndTheOutcomeOnlyWithItOpen()
+    {
+        SentPlan();
+        Assert.Equal(ConfirmationResult.Sent, _feed.Outcome!.Result);
+
+        _feed.Frame(toolOpen: false);
+
+        Assert.Single(_feed.Queued);
+        Assert.Null(_feed.Outcome);
+    }
+
+    // CA-H018b2b1-2: an order applied changes the queue, not the plan, and the frame says so.
+    [Fact]
+    public void AnOrderApplied_LeavesTheQueue_AndTheFrameSaysItChanged()
+    {
+        SentPlan();
+        var ticket = Assert.Single(_orders.Queued).Ticket;
+
+        _outcomes.Add(new CommandOutcome(ticket, true, ReasonCode.None, 0));
+        PublishAndTake();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Empty(_feed.Queued);
+    }
+
+    // CA-H018b2b1-2: an order turned down leaves the queue and gives back its plan, with the reason.
+    [Fact]
+    public void AnOrderRejected_LeavesTheQueue_AndTheOutcomeSaysWhy()
+    {
+        SentPlan();
+        var ticket = Assert.Single(_orders.Queued).Ticket;
+
+        _outcomes.Add(new CommandOutcome(ticket, false, BuildRoadRejections.NotBuildable, 0));
+        PublishAndTake();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Empty(_feed.Queued);
+        Assert.True(_feed.HasPlan);
+        Assert.Equal((ConfirmationResult.Returned, BuildRoadRejections.NotBuildable),
+            (_feed.Outcome!.Result, _feed.Outcome.Reason));
+    }
+
+    // CA-H018b2b1-2: a confirmation that sends nothing changes the outcome, not the plan, and the frame says so.
+    [Fact]
+    public void AnOutcomeWithoutAChangeOfThePlan_IsAChangeOfTheFrame()
+    {
+        AnsweredPlan();
+        _feed.Frame(toolOpen: true);
+
+        _feed.Confirm();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Equal(ConfirmationResult.Problems, _feed.Outcome!.Result);
+        Assert.False(_feed.Frame(toolOpen: true));
+    }
+
+    // CA-H018b2b1-4: an order waiting in the queue costs a frame with nothing new no memory.
+    [Fact]
+    public void AFrameWithNothingNew_AndAnOrderQueued_ChangesNothing_AndAllocatesNothing()
+    {
+        SentPlan();
+        _feed.Frame(toolOpen: true);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var changed = false;
+        for (var frame = 0; frame < 100; frame++)
+        {
+            changed |= _feed.Frame(toolOpen: true);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.False(changed);
+        Assert.Single(_feed.Queued);
+    }
+
+    // A plan with no problems, confirmed and sent: its order waits in the queue.
+    private void SentPlan()
+    {
+        _evaluator.Problems = false;
+        AnsweredPlan();
+        _feed.Confirm();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+        Assert.Single(_orders.Queued);
+    }
+
     // The valley takes every publication through the feed and gives each one back, as ValleyTerrainFeed does.
     private void TakeAll()
     {

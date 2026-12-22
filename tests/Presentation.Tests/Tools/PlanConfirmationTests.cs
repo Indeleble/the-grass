@@ -479,6 +479,75 @@ public class PlanConfirmationTests
         Assert.Single(_orders.Queued);
     }
 
+    // CA-H018b2b1-1: the queue holds the strokes of each order given, in order, until it leaves.
+    [Fact]
+    public void TheQueue_HoldsTheStrokesOfEachOrderSent_InOrder_UntilEachLeaves()
+    {
+        var first = ConfirmedStroke(0);
+        var second = ConfirmedStroke(10);
+        var tickets = _orders.Queued.Select(order => order.Ticket).ToArray();
+
+        Assert.Equal(2, _confirmation.Queued.Count);
+        Assert.Equal([first, second], _confirmation.Queued.Select(strokes => strokes[0].Points));
+
+        Publish(new CommandOutcome(tickets[0], true, ReasonCode.None, 5));
+        _confirmation.Poll();
+        Assert.Equal(second, Assert.Single(_confirmation.Queued)[0].Points);
+
+        Publish(new CommandOutcome(tickets[1], false, BuildRoadRejections.NotBuildable, 0));
+        _confirmation.Poll();
+        Assert.Empty(_confirmation.Queued);
+        Assert.Equal(second, Assert.Single(_plan.Strokes).Points);
+    }
+
+    // CA-H018b2b1-1: the version tells the view the queue changed, and only then.
+    [Fact]
+    public void TheQueueVersion_ChangesWhenAnOrderJoinsOrLeaves_AndOnlyThen()
+    {
+        var empty = _confirmation.QueuedVersion;
+        ConfirmedStroke(0);
+        var joined = _confirmation.QueuedVersion;
+        _confirmation.Poll();
+        _plan.PlacePoint(30, 30);
+        var unchanged = _confirmation.QueuedVersion;
+
+        Publish(new CommandOutcome(Assert.Single(_orders.Queued).Ticket, true, ReasonCode.None, 5));
+        _confirmation.Poll();
+
+        Assert.NotEqual(empty, joined);
+        Assert.Equal(joined, unchanged);
+        Assert.NotEqual(joined, _confirmation.QueuedVersion);
+    }
+
+    // CA-H018b2b1-1: an order given while another is queued, after the first left, is a new version too.
+    [Fact]
+    public void TheQueueVersion_DoesNotRepeat_WhenTheQueueHasTheSameCountAgain()
+    {
+        ConfirmedStroke(0);
+        var withFirst = _confirmation.QueuedVersion;
+        Publish(new CommandOutcome(Assert.Single(_orders.Queued).Ticket, true, ReasonCode.None, 5));
+        _confirmation.Poll();
+
+        ConfirmedStroke(10);
+
+        Assert.Single(_confirmation.Queued);
+        Assert.NotEqual(withFirst, _confirmation.QueuedVersion);
+    }
+
+    // Confirms one stroke that starts at x metres; returns its points as the queue keeps them.
+    private IReadOnlyList<Mm2> ConfirmedStroke(double x)
+    {
+        _plan.PlacePoint(x, 0);
+        _plan.PlacePoint(x + 5, 0);
+        _plan.FinishStroke();
+        var points = _plan.Strokes[0].Points;
+        Seen();
+        _confirmation.Confirm();
+        _confirmation.Poll();
+        Assert.False(_plan.HasContent);
+        return points;
+    }
+
     private void TwoStrokes()
     {
         _plan.PlacePoint(0, 0);
