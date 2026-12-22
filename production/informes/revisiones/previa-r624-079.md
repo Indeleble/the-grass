@@ -3,9 +3,10 @@
 > Revisor: r625-previa-079 (solo lectura, sin dotnet) · Fecha: 2026-12-22 · Diff: `main` `74c2833c` … `2653a4ab` (3 commits, 2 fichas)
 > Filtro sin modelo: no aplica (solo documentos, sin código). Verificado contra el código de `main`, con criterio de qa-tester en la 079b (núcleo).
 > Repaso 2: la rama pasó a «la alternativa simple» (decisión del usuario): una sola 079b en Simulation y ajustes en la 079.
+> Repaso 3: solo `ed90a87a` (M1, M2, m3, m4). Todo cerrado; ver «Repaso 3» al final.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
 ## Hallazgos de la primera pasada
 - S1 y M2 quedan sin objeto: la 079b ya no toca el ensamblador ni `SectionResolver`. La 079 dice «El ensamblador no cambia por este criterio».
@@ -40,3 +41,9 @@ La condición 2 se cumple cuando X es el **inicio** del trazo sobre B: un trazo 
 
 ## Cambios de la 079 (además de M2)
 CA-7b ya define «nodo del plano» y tiene los casos (a)-(e) y 5c. CA-7c espera Construible a 35° y `node_spacing` a `s − 1` mm. La dependencia de la 079b y la captura del lazo a 90° y a 35° son coherentes con la 079b. Archivos: 4 (+1 opcional, `RoadPlanJunctions.cs`), ≤ 5.
+
+## Repaso 3 (`ed90a87a`)
+- **M1 cerrado.** La condición 2 es ahora simétrica en el plano (N′ unida a P′ con extremo X), y la 3 exime también el contacto en N′. CA-1b (4 m, que es el `max_width_m` de tierra, `types.jsonc:14`, a 90°, N y N′ a 2,5 m) da Construible. Comprobado: P contra B′ y P′ contra A tocan solo en N′ y en N, que quedan eximidos por la condición simple, y P con P′ comparten X. CA-4b da los dos casos en contra, y CA-7 cubre el orden invertido del caso simétrico. El caso con la red queda fuera de alcance, con su consecuencia, `[PREGUNTA]` y deuda propuesta con archivos exactos. La razón es válida: `IsCurveNode` solo mira `_curveCuts` del plano (`RoadPlanJunctions.cs:157-158`). **La principal anota esa deuda al integrar.**
+- **M2 cerrado.** CA-H079-4 cuenta una tercera excepción, el `overlap` real que antes ocultaba compartir el cruce (CA-H079b-4 y 4b). Cuenta en ella también el caso construido fuera de alcance, y la frase «ninguno pasa a `overlap`» ya está matizada.
+- **m3 cerrado.** «Regla» nombra la T, y CA-1 la prueba a 35° con N a 2 m: Construible.
+- **m4 cerrado.** La condición 3 compara con `Span[0]`/`Span[^1]` de la pieza, no con el `RoadStop`.
