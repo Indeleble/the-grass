@@ -71,7 +71,7 @@ Parte de la fase 2 (§4.4 del [encargo](encargo.md)) vista desde el proyecto. Qu
 | Ganado | Pastoreo, estiércol | — | Ganadería sin especificación |
 | Carbón y vapor | Tala masiva, humo, calor local | — | Energía sin especificación |
 
-[ANALYSIS] La presión humana mejor diseñada es la tala con rebrote (regla 14 de vegetación): ofrece una decisión con turnos, sin solución única, y se ve en el mundo. Las demás son lentas, poco visibles o no existen. Sin erosión ni industria, degradar el valle es difícil, y un ecosistema que no se puede romper no transmite que importe cuidarlo.
+[ANALYSIS] La presión humana mejor diseñada es la tala con rebrote (regla 14 de vegetación): ofrece una decisión con turnos, sin solución única, y se ve en el mundo. Las demás son lentas, poco visibles o no existen. El valle sí se rompe donde se actúa: la tala repetida o secar la orilla agotan las cepas y dejan tocones, y una especie que se extingue en el valle no vuelve, porque no llegan semillas de fuera (`ecologia/vegetacion/especificacion.md:58`, `:103`, `:109`). Lo que no hay, sin erosión ni industria, es degradación que se propague: talar la ladera no daña lo de abajo ni el río.
 
 ## 5. Población y sociedad
 
@@ -88,8 +88,8 @@ Parte de la fase 2 (§4.4 del [encargo](encargo.md)) vista desde el proyecto. Qu
 ## 6. Mapa de dependencias problemáticas
 
 1. **Cadena larga hasta lo jugable [ANALYSIS].** Para el primer bucle de comida hacen falta: clima (lluvia) → hidrología → suelo → vegetación → cultivos → zonas → trabajo → transporte de colonos → almacenamiento → necesidades. Ninguna se puede probar como juego sin las demás, salvo con dobles. El proyecto ha resuelto los ciclos de **datos** con contratos y orden de fases (`mapa-de-sistemas.md`, «Ciclos y cómo se rompen»), pero no el ciclo de **validación de diversión**: no hay forma de jugar un trozo.
-2. **Transporte de colonos como cuello de botella [FACT].** Necesidades, trabajo, obras, recolección, cultivos y ocio dependen de que los colonos se muevan; la épica está aplazada y el spike SP-6c dio negativo con 350-400 casas (`docs/30-investigacion/spike-rutas-c.md`).
-3. **Tecnologías ↔ casi todo [PROJECT].** «Cada subsistema declara qué contenido requiere qué tecnología» y `tecnologias` se diseña al final (`mapa-de-sistemas.md`, ciclo 6). Treinta y siete especificaciones aprobadas no tienen todavía un lugar donde declarar qué se desbloquea; añadirlo después obligará a tocar especificaciones aprobadas.
+2. **Transporte de colonos como cuello de botella [FACT].** Necesidades, trabajo, obras, recolección, cultivos y ocio dependen de que los colonos se muevan; la épica está aplazada. SP-6c dio negativo para una pieza concreta, el campo local de la casa con 350-400 casas (`docs/30-investigacion/spike-rutas-c.md:163`); SP-6d, posterior, es parcial: el ocio cercano cabe y la jornada entera sigue sin cumplir el criterio 4 de ADR-0014 (p99 de 37-40 ms con 4 hilos frente a 3 ms, `spike-rutas-d.md:8,161`). La asignación con coste de camino ya tiene ADR aprobado (ADR-0028).
+3. **Tecnologías ↔ casi todo [PROJECT].** «Cada subsistema declara qué contenido requiere qué tecnología» y `tecnologias` se diseña al final (`mapa-de-sistemas.md`, ciclo 6). Treinta y cinco especificaciones aprobadas no tienen todavía un lugar donde declarar qué se desbloquea; añadirlo después obligará a tocar especificaciones aprobadas.
 4. **Organizador (D41) sin dueño propio [ANALYSIS].** Cambia zonas, trabajo, transporte y aprendices, y vive como reglas 36-43 de `colonos/trabajo`.
 
 ## 7. Interacciones ausentes con potencial
@@ -110,5 +110,5 @@ Señaladas para la sesión C. Cada una dice qué decisión nueva daría al jugad
 ## 8. Conclusiones
 1. [ANALYSIS] El diseño tiene profundidad sistémica real en el ciclo agua-suelo-planta-microclima, con buenas reglas de propiedad y orden.
 2. [ANALYSIS] Esa profundidad termina en el borde de la colonia: el valle aporta cantidades, no posibilidades. El pilar 1 pide lo segundo.
-3. [ANALYSIS] La presión humana sobre el valle es lenta y casi invisible; sin un modo claro de romper el ecosistema, cuidarlo pierde sentido.
+3. [ANALYSIS] La presión humana sobre el valle degrada solo donde se actúa (cepas agotadas, especies perdidas sin vuelta); sin degradación que se propague ladera abajo o al río, cuidar el conjunto del valle pesa poco.
 4. [FACT] De todas las interacciones del núcleo natural, solo la primera existe en el código, y sin lluvia.

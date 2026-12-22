@@ -16,7 +16,7 @@ relacionados:
 
 Fase 2 del [encargo](encargo.md). Se evalúa la experiencia de quien juega en tres planos, siempre separados:
 - **Hoy:** lo que se puede jugar en el commit `90a08267` ([analisis-del-juego-actual.md](analisis-del-juego-actual.md), §4.1).
-- **MVP diseñado:** lo que darían las 37 especificaciones aprobadas si se construyeran tal cual.
+- **MVP diseñado:** lo que darían las 35 especificaciones aprobadas (`especificacion.md` con `estado: aprobado`) si se construyeran tal cual.
 - **Visión:** lo que promete la descripción y depende de sistemas sin especificación.
 
 Sin referencias externas: las comparaciones con otros juegos son de la sesión B. Etiquetas como en el análisis.
@@ -27,7 +27,7 @@ Sin referencias externas: las comparaciones con otros juegos son de la sesión B
 
 **Respuesta corta [ANALYSIS].**
 - **Hoy:** ninguna. Se traza un camino que nadie usa.
-- **MVP diseñado:** unas 3 a 6 horas de decisiones reales, concentradas en el primer año y medio: dónde poner el campamento y las zonas, qué talar, cuánto mijo y cuántos nopales, cuándo abrir la primera acequia. Después, el diseño aprobado no tiene nada que desbloquear: la tecnología, la energía, la reforestación con vivero, la fauna y el estado ecológico no tienen especificación. Con D4 (sin hitos ni victoria), la segunda mitad de esas 50 horas depende de sistemas que hoy son una línea en la descripción.
+- **MVP diseñado:** las decisiones reales se concentran en el primer año y medio de juego: dónde poner el campamento y las zonas, qué talar, cuánto mijo y cuántos nopales, cuándo abrir la primera acequia. Después, el diseño aprobado no tiene nada que desbloquear: la tecnología, la energía, la reforestación con vivero, la fauna y el estado ecológico no tienen especificación. Con D4 (sin hitos ni victoria), la segunda mitad de esas 50 horas depende de sistemas que hoy son una línea en la descripción. Cuánto tiempo real ocupa ese año y medio depende de la velocidad: unos 18 minutos a 50x y unas 15 horas a 1x (10 min por día × 60 días × 1,5 años, `descripcion-del-juego.md` §5). [HYPOTHESIS] Con un jugador que alterna velocidades, son unas pocas horas; no hay cifra fiable sin un prototipo que mida a qué velocidad se juega.
 - **Visión:** la descripción sí contiene un motor para 50 horas, pero no como decisiones, sino como **lento cambio del valle** y **sucesión de generaciones**. Que eso enganche es la hipótesis más importante del proyecto y no se ha probado ([riesgos-y-problemas.md](riesgos-y-problemas.md), R1 y R2).
 
 El cálculo de las horas: a 50x un año dura unos 12 minutos y una generación unas cinco horas (`descripcion-del-juego.md` §5). Con la sucesión natural calibrada a 1-2 estaciones para la herbácea, 3-5 para el matorral, 5-10 años para el bosque joven y 15-30 para el maduro (`ecologia/vegetacion/especificacion.md`, regla 3), un valle tarda entre 1 y 6 horas de juego a 50x en mostrar un bosque. Las 50 horas dan para unas diez generaciones y para la transformación completa del valle varias veces. [ANALYSIS] El ritmo ecológico encaja con una partida larga; lo que falta es qué decide el jugador entre medias.
@@ -136,7 +136,7 @@ Se trata en detalle en [interacciones-entre-sistemas.md](interacciones-entre-sis
 | Formación | Aprendices con palanca de enseñanza por zona con organizador | Interesante; solo con organizador |
 | Relaciones sociales | Emparejamientos; socializar en Alpha | Mínimo en el MVP |
 | Generaciones | Ciclo de vida completo | Bien diseñado y ya programado |
-| Logística | A pie; cada genérico acarrea lo suyo (C-B1) | Coherente con el inicio; el spike de rutas a escala es negativo (R7) |
+| Logística | A pie; cada genérico acarrea lo suyo (C-B1) | Coherente con el inicio; las rutas a escala siguen sin cumplir su presupuesto: SP-6c negativo para el campo de la casa y SP-6d parcial, la jornada entera fuera del criterio 4 de ADR-0014 (R7) |
 
 [ANALYSIS] El nivel de simulación del colono individual aporta valor en dos sitios: el oficio que se pierde si muere el maestro (D40) y la herencia. Aporta poco en la eficiencia detallada por hora, que el jugador no puede leer en el mundo. El riesgo de micromanagement está en la asignación manual del principio, no en la simulación.
 

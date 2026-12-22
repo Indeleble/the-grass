@@ -35,8 +35,8 @@ Lista del §5.1 del encargo. «Abstracción» describe cómo lo modela la especi
 | Evaporación | Sí | De lámina libre; transpiración por especie con `kc` (FAO-56 simplificado) | Parcial (lámina sí; plantas no) | hidrología F4; vegetación F9; `OpenWaterEvaporation.cs` |
 | Humedad del suelo | Sí | Cubo por celda, percolación al acuífero, humedad lateral | Sí | hidrología F3, F7; `SoilBucket.cs`, `LateralMoisture.cs` |
 | Acuífero | Sí | Depósito lineal por tramo del valle que devuelve al cauce | Sí | hidrología F5; ADR-0013; `Aquifer.cs` |
-| Erosión | **No en el MVP**, sin plan posterior | — | No | `mundo/suelo:96`; `agua/hidrologia:116` |
-| Sedimentación | **No en el MVP**, sin plan posterior | — | No | ídem |
+| Erosión | **No en el MVP**; aplazada sin fase («sigue siendo deseable para más adelante y no se descarta») | — | No | `mundo/suelo:96`; `agua/hidrologia:116` |
+| Sedimentación | **No en el MVP**; aplazada sin fase, como la erosión | — | No | ídem |
 | Composición del suelo | Sí | Columna de estratos por sustrato (grava, arena, limo, arcilla, roca) fijada en la generación | Sí | `mundo/generacion-del-mapa`; `StrataAssignment.cs` |
 | Materia orgánica | Sí | % por estrato; aporte de la vegetación, enmiendas; mineralización más rápida en suelo desnudo | No | suelo F3, F4 |
 | Fertilidad | Sí | Salud 0-100 = f(MO, pH); frena el crecimiento, no mata | No | suelo F2; vegetación F3 |
@@ -49,7 +49,7 @@ Lista del §5.1 del encargo. «Abstracción» describe cómo lo modela la especi
 | Fuego | **No en el MVP** | — | No | vegetación, regla 5 |
 | Crecidas | Sí | Pico de primavera; estados Inundado | Sí | hidrología F1, F6 |
 
-[ANALYSIS] Lo que el proyecto ha elegido modelar con más detalle (agua, plantas individuales, microclima) es justo lo que se ve y lo que el jugador puede cambiar con sus herramientas. Lo que ha dejado fuera (erosión, nutrientes, biodiversidad, fauna, fuego) es lo que da **consecuencias negativas** y **variedad de especies**. El resultado es un ecosistema que sabe crecer y casi no sabe romperse.
+[ANALYSIS] Lo que el proyecto ha elegido modelar con más detalle (agua, plantas individuales, microclima) es justo lo que se ve y lo que el jugador puede cambiar con sus herramientas. Lo que ha dejado fuera (erosión, nutrientes, biodiversidad, fauna, fuego) es lo que da **consecuencias negativas fuera del sitio** y **variedad de especies**. El ecosistema sí se puede romper donde se actúa, y de forma visible: talar demasiado a menudo o secar la orilla agota las cepas y el soto se convierte en tocones (`ecologia/vegetacion/especificacion.md:58`, regla 14 en `:103`); retirar una planta con una obra la quita con su raíz (`:126`); y como no llegan semillas de fuera del valle (`:109`), **extinguir una especie del valle es irreversible**. Lo que falta es la degradación que se propaga: lo que se hace en un sitio no daña otro (sin erosión ladera abajo ni sedimento en el cauce).
 
 ## 3. Cómo se recupera un valle en este diseño
 
@@ -65,19 +65,19 @@ Lista del §5.1 del encargo. «Abstracción» describe cómo lo modela la especi
 - [PROJECT] **Techo de especies.** Ocho especies en el MVP más la herbácea. Las húmedas (haya, roble, aliso, morera) y las del bosque seco (encina, algarrobo, olivo, pino, espino) están en el catálogo como datos «sin colocar», y no llegan semillas de fuera del valle (vegetación, regla 2 y regla 16). [ANALYSIS] Sin reforestación, el valle del MVP no pasa de soto de ribera, matorral y herbácea.
 - [PROJECT] **La materia orgánica no cambia el agua.** La hidráulica es fija por sustrato; un suelo recuperado no retiene más agua (suelo, regla 11; aplazado a Vertical slice con ganadería). [ANALYSIS] Se pierde uno de los bucles de refuerzo más intuitivos de la restauración («suelo vivo retiene agua → más vida»). La vegetación sí mejora la infiltración por su cobertura (`mejora_veg`).
 - [PROJECT] **La vegetación no mejora el suelo más allá de la materia orgánica:** sin nutrientes ni fijadoras con efecto propio.
-- [PROJECT] **Sin intervenciones de restauración especificadas** salvo plantar plántulas una a una (vegetación, regla 29) y llevar agua. Viveros, setos, barreras, cubiertas de suelo, compost a gran escala y siembra de pioneras no tienen especificación (reforestación sin especificación).
+- [PROJECT] **Sin intervenciones de restauración especificadas** salvo plantar plántulas una a una (vegetación, regla 29, que en el MVP se manda desde SimCli, no desde el juego) y llevar agua. Viveros, setos, barreras, cubiertas de suelo, compost a gran escala y siembra de pioneras no tienen especificación (reforestación sin especificación).
 
 ### 3.3. Estrategias de restauración que el diseño permite
 | Estrategia | Posible en el MVP diseñado | Observación [ANALYSIS] |
 |---|---|---|
 | Llevar agua (acequias, riego, retener crecidas con muros y terrazas) | Sí | Es la estrategia principal y la más fiel al pilar 1 |
 | Dejar de talar y esperar (recuperación natural) | Sí | Funciona por el rebrote y la dispersión; lenta |
-| Plantar a mano | Mínima (regla 29) | Una a una, sin coste de semilla, sin vivero |
+| Plantar a mano | No desde el juego | La regla 29 la limita a un comando que, en el MVP, se envía desde SimCli para validar (`vegetacion/especificacion.md:149`, `:525`): no es una estrategia del jugador hasta que reforestación tenga herramienta |
 | Mejorar el suelo con enmiendas | Sí, en campos (`abonar`) | Solo ceniza y compost en la zona de cultivo |
 | Sombra para preparar especies exigentes | Emergente | Interesante y sin explicar al jugador |
 | Elegir especies pioneras por sitio | No | Sin vivero ni semillas como recurso |
 
-[ANALYSIS] Hay una estrategia dominante clara: **llevar agua**. Las demás son variantes lentas de ella. El encargo pide «diferentes estrategias de restauración»; con el diseño actual, la elección es dónde llevar el agua, no cómo restaurar.
+[ANALYSIS] Hay estrategias distintas del agua: dejar de talar y esperar, enmendar los campos y dar sombra a las especies exigentes no dependen de llevarla. [HYPOTHESIS] Llevar agua puede ser la dominante, porque es la única que actúa rápido y fuera de los campos; no se ha medido y depende de cifras sin soak. El encargo pide «diferentes estrategias de restauración»: si la hipótesis se confirma, la elección sería sobre todo dónde llevar el agua.
 
 ## 4. Consecuencias de la intervención humana (estado del diseño)
 
@@ -126,7 +126,7 @@ Criterios del §5.4 del encargo, aplicados al diseño:
 
 ## 8. Conclusiones
 1. [ANALYSIS] El proyecto tiene una base ecológica seria y coherente en agua, plantas y microclima, muy por encima de lo habitual en el género en el plano del diseño.
-2. [ANALYSIS] Le faltan las piezas que darían **variedad de estrategias** (especies que traer, formas de restaurar) y **consecuencias negativas visibles** (erosión, sedimento, fuego, degradación aguas abajo).
+2. [ANALYSIS] Le faltan las piezas que darían **variedad de estrategias** (especies que traer, formas de restaurar) y **consecuencias negativas que se propaguen fuera del sitio** (erosión, sedimento, fuego, degradación aguas abajo). La degradación en el sitio sí existe y se ve: cepas agotadas que quedan en tocones y especies que, una vez perdidas en el valle, no vuelven (§2).
 3. [ANALYSIS] La recuperación del suelo no retroalimenta el agua en el MVP; es el bucle de refuerzo que más se echaría en falta.
 4. [ANALYSIS] Biodiversidad y fauna, que el lore pone en el centro, no tienen diseño.
 5. [FACT] Nada de la ecología viva (vegetación, suelo, microclima) tiene código; solo el agua del río y la colocación inicial de plantas.

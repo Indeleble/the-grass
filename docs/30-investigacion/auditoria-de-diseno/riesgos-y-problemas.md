@@ -25,7 +25,7 @@ Gravedad: **Alta** (condiciona la identidad o la viabilidad del juego), **Media*
 | R2 | Ningún prototipo pregunta si es divertido | Alta | Validación |
 | R3 | El arco de 50 horas no tiene diseño | Alta | Progresión bloqueada; falta de objetivos |
 | R4 | Estrategias dominantes y recursos sobrantes ya detectados | Alta | Estrategias dominantes; recursos sin uso |
-| R5 | La ecología no se puede romper de forma visible | Alta | Pilar 1 |
+| R5 | La degradación no se propaga fuera del sitio | Alta | Pilar 1 |
 | R6 | Techo de la sucesión: las especies que hay que merecer no llegan | Media | Sistemas que dependen de inexistentes |
 | R7 | Colonos en movimiento a escala sin solución técnica | Alta | Escalabilidad; arquitectura que limita el diseño |
 | R8 | Coste de la simulación frente al ritmo de 50x | Media | Simulaciones costosas |
@@ -61,9 +61,9 @@ Gravedad: **Alta** (condiciona la identidad o la viabilidad del juego), **Media*
 - **Por qué importa [ANALYSIS].** El soak necesita código que no existe ni tiene épica. Mientras, las especificaciones siguen aprobadas con los desequilibrios, y quien construya sobre ellas construirá un primer año sin tensión.
 - **[PROPOSAL]** Resolverlos en el prototipo de R1 o con una hoja de cálculo del primer año (sin código), antes de crear las épicas de cultivos y recolección.
 
-### R5. La ecología no se puede romper de forma visible (Alta)
-- **Evidencia [PROJECT].** Sin erosión ni sedimento (`mundo/suelo:96`), sin fuego, sin pastoreo, sin industria; el ejemplo del propio pilar 1 («talar la ladera … aumenta la erosión justo debajo») queda sin soporte, como reconoce suelo ([ecología](ecologia-en-el-proyecto.md) §2, §4).
-- **Por qué importa [ANALYSIS].** El pilar 1 necesita que las malas decisiones dejen huella; si degradar es lento e invisible, cuidar el valle no se siente necesario. El encargo pide un equilibrio entre explotación, conservación y regeneración: sin degradación no hay equilibrio que buscar.
+### R5. La degradación no se propaga fuera del sitio (Alta)
+- **Evidencia [PROJECT].** La degradación en el sitio existe y se ve: la tala repetida o secar la orilla agotan las cepas y el soto queda en tocones (`ecologia/vegetacion/especificacion.md:58`, regla 14 en `:103`); retirar una planta con la obra la quita con su raíz (`:126`); y como no llegan semillas de fuera (`:109`), extinguir una especie del valle es irreversible. Lo que falta es la degradación **fuera del sitio**: sin erosión ni sedimento (`mundo/suelo:96`, aplazados sin fase y no descartados), sin fuego, sin pastoreo, sin industria; el ejemplo del propio pilar 1 («talar la ladera … aumenta la erosión justo debajo») queda sin soporte, como reconoce suelo ([ecología](ecologia-en-el-proyecto.md) §2, §4).
+- **Por qué importa [ANALYSIS].** El pilar 1 necesita que las malas decisiones dejen huella también donde no se ha actuado; si talar arriba no daña lo de abajo, el valle se cuida sitio a sitio y no como sistema. El encargo pide un equilibrio entre explotación, conservación y regeneración: sin degradación no hay equilibrio que buscar.
 - **[PROPOSAL]** Evaluar en la sesión C una degradación mínima y visible (la opción (b) que suelo ya describió: lavado de materia orgánica del suelo desnudo en pendiente, sin transporte de sedimento) y si basta para el pilar 1.
 
 ### R6. Techo de la sucesión (Media)
@@ -72,7 +72,7 @@ Gravedad: **Alta** (condiciona la identidad o la viabilidad del juego), **Media*
 - **[PROPOSAL]** Decidir en qué fase llegan semillas nuevas (vivero, recolección de semillas, aves que las traen con la cobertura) antes de cerrar el MVP jugable.
 
 ### R7. Colonos en movimiento a escala sin solución técnica (Alta)
-- **Evidencia [PROJECT].** SP-6c negativo: con 350-400 casas, el p99 de rutas falla por un factor de 6 a 22 y la memoria a 8 km por un 23-29 % (`docs/30-investigacion/spike-rutas-c.md`, Conclusión). Las rutas quedan limitadas a 4 km hasta medirlas (`rendimiento.md:67`). La épica `rutas-y-transporte-de-colonos` está aplazada con 0 historias.
+- **Evidencia [PROJECT].** SP-6c fue negativo para una pieza concreta, el campo local de la casa con 350-400 casas: p99 de rutas de 60-67 ms con 4 hilos (42 con 16, 150 con 1) frente a 3 ms, un factor de 14 a 50, y memoria a 8 km un 23-29 % por encima (`docs/30-investigacion/spike-rutas-c.md:163,166`). SP-6d, posterior, es **parcial**: elegir el ocio cerca del colono cabe (≤ 7,7 ms en su ventana), pero la jornada entera sigue sin cumplir el criterio 4 de ADR-0014 (p99 normal de 37-40 ms con 4 hilos) por picos que no son de ocio (`spike-rutas-d.md:8,161`). La asignación con coste de camino ya tiene ADR aprobado (ADR-0028). Las rutas quedan limitadas a 4 km hasta medirlas (`rendimiento.md:67`). La épica `rutas-y-transporte-de-colonos` está aplazada con 0 historias.
 - **Por qué importa [ANALYSIS].** D2 (cientos de colonos individuales) es parte del pilar 5, y el MVP necesita 500 vivos (`rendimiento.md`). Necesidades, trabajo, obras, recolección y cultivos dependen de que se muevan. Si la solución técnica exige reducir colonos o agregarlos, cambia el diseño de población.
 - **[PROPOSAL]** Llevar la pregunta al prototipo de R1: ¿qué aporta al juego el colono individual que anda, frente a un colono con desplazamiento estimado? Si la respuesta es «poco salvo verlos», se puede simplificar la ruta sin tocar el pilar 5.
 
@@ -93,7 +93,7 @@ Gravedad: **Alta** (condiciona la identidad o la viabilidad del juego), **Media*
 - **[PROPOSAL]** Listar los contratos que la progresión y la ecología tardía necesitan de los sistemas ya construidos (agua, terraformación, caminos) y dejarlos abiertos ahora, mientras es barato.
 
 ### R11. Contradicciones entre encargo, lore y visión (Baja)
-- **Evidencia [PROJECT].** Exploración como pilar 6 frente a D22; steampunk frente al anti-pilar solarpunk; «sin vehículos» frente a carros y ferrocarril de vapor ([análisis](analisis-del-juego-actual.md) §6.3). El lore pide intervenciones sin especificación (erosión, humedales, microorganismos, corredores, §6.2 D2).
+- **Evidencia [PROJECT].** Exploración como pilar 6 (`encargo.md:57-64`) frente a D22; steampunk (`encargo.md:53`) frente al anti-pilar solarpunk; «sin vehículos» (`encargo.md:55`) frente a carros y ferrocarril de vapor ([análisis](analisis-del-juego-actual.md) §6.3). El lore pide intervenciones sin especificación (erosión, humedales, microorganismos, corredores, §6.2 D2).
 - **[PROPOSAL]** Que el usuario fije cuál manda antes de la sesión C.
 
 ### R12. Sin avisos de predicción y sin señales construidas (Media)
@@ -112,7 +112,7 @@ Gravedad: **Alta** (condiciona la identidad o la viabilidad del juego), **Media*
 - **[PROPOSAL]** Una captura de prueba con vegetación sintética en tres estados (erial, primer verde, soto) antes de la épica de render de instancias.
 
 ### R15. Documentos aprobados que se contradicen por parches (Baja)
-- **Evidencia [PROJECT].** `colonos/trabajo` dice automático en A-F y manual en G, que «manda sobre cualquier otra parte» (líneas 24, 27, 87); `pilares.md` mantiene una nota del 2026-11-27 contraria a D41 (línea 278); vegetación cita a suelo como borrador (línea 81).
+- **Evidencia [PROJECT].** `colonos/trabajo` dice automático en A-F y manual en G, que «manda sobre cualquier otra parte» (líneas 24, 27, 87); `pilares.md` mantiene una nota del 2026-11-27 contraria a D41 (línea 278); vegetación nombra «mundo/suelo (borrador)» en su tabla de dependencias (línea 520).
 - **Por qué importa [ANALYSIS].** Quien implemente leyendo una sección suelta construirá lo contrario de lo decidido.
 - **[PROPOSAL]** Reescribir las secciones afectadas cuando se cree la épica de trabajo (lo hace la principal en modo admin).
 
@@ -126,7 +126,7 @@ Gravedad: **Alta** (condiciona la identidad o la viabilidad del juego), **Media*
 | Recursos sin suficientes usos | Sí: madera; ceniza y compost con un solo uso | R4 |
 | Producciones sin demanda | Sí: madera; masa de la quema que desaparece (E-A8) | R4 |
 | Dependencias circulares | Resueltas en datos (orden de fases); abiertas en diseño: tecnologías ↔ todo | R10 |
-| Estrategias dominantes | Sí: nopal; acopiar; llevar agua como única forma de restaurar | R4; [ecología](ecologia-en-el-proyecto.md) §3.3 |
+| Estrategias dominantes | Sí: nopal; acopiar. [HYPOTHESIS] Llevar agua como dominante para restaurar, sin medir | R4; [ecología](ecologia-en-el-proyecto.md) §3.3 |
 | Progresión bloqueada | Sí: no existe progresión | R3 |
 | Falta de objetivos | Sí, tras el primer año | R3 |
 | Automatización prematura | No; el riesgo es el contrario (tardía) | R9 |

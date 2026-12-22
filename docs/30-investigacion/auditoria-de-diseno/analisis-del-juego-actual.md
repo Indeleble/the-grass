@@ -21,7 +21,7 @@ Corte: rama `sesion/r651-auditoria-a`, commit `90a08267` (2026-12-22). No se ha 
 ## 1. Resumen en cinco frases
 
 1. [PROJECT] The Grass se ha diseñado como un colony builder de recuperación ecológica en un valle semiárido, sandbox sin victoria, con colonos individuales que nacen y mueren, y tecnología hasta la electricidad temprana (`docs/00-vision/descripcion-del-juego.md` §1, §4, §6, §7).
-2. [FACT] El diseño escrito es muy extenso: 37 especificaciones aprobadas de 50 subsistemas, 29 ADR aprobados y unas 140.000 líneas de Markdown en `docs/` y `production/` (recuento con `wc -l`).
+2. [FACT] El diseño escrito es muy extenso: 35 `especificacion.md` aprobadas y 1 en borrador, con 15 de 51 subsistemas sin especificación (recuento de cabeceras; `mapa-de-sistemas.md:23-24` da 37 porque suma pantallas y paneles [PROJECT]), 29 ADR aprobados y unas 140.000 líneas de Markdown en `docs/` y `production/` (recuento con `wc -l`).
 3. [FACT] El código (unas 93.000 líneas en `src/` y 155.000 de tests) cubre sobre todo los cimientos técnicos (determinismo, bucle, guardado, mods, textos) y el bloque fundacional (mapa, agua, caminos, terraformación); no existe código de vegetación viva, suelo vivo, clima, cultivos, zonas, trabajo, edificios, recolección, procesos ni progresión.
 4. [FACT] Lo que el jugador puede hacer hoy en Godot es mirar un valle generado con la cámara, pausar y cambiar la velocidad, y trazar caminos que se construyen al instante; no hay agua dibujada, ni plantas dibujadas, ni colonos visibles, ni herramienta de terreno que funcione (sección 4).
 5. [ANALYSIS] Ningún bucle de juego se ha probado jugando: los cinco prototipos de diseño validaron el tiempo, la geometría de los caminos y la observación de un colono, no la pregunta central del encargo (qué decide el jugador durante 50 horas y por qué sigue).
@@ -63,7 +63,7 @@ Corte: rama `sesion/r651-auditoria-a`, commit `90a08267` (2026-12-22). No se ha 
 |---|---|---|---|
 | Visión | `docs/00-vision/descripcion-del-juego.md`, `pilares.md`, `lore.md` | aprobados | Coherentes entre sí salvo lo que dice la sección 6 |
 | Borradores del usuario | `docs/00-vision/borradores/*.md` (15, en inglés, sin cabecera) | material de entrada | Su destino por subsistema está en `docs/10-sistemas/trazabilidad-borradores.md` |
-| Especificaciones | `docs/10-sistemas/<sistema>/<subsistema>/especificacion.md` | 37 aprobadas, 1 borrador (`colonos/salud`) | 12 subsistemas sin especificación (tabla de la sección 5) |
+| Especificaciones | `docs/10-sistemas/<sistema>/<subsistema>/especificacion.md` | 35 aprobadas, 1 borrador (`colonos/salud`) [FACT]; el mapa cuenta 37 porque suma otros documentos [PROJECT] | 15 subsistemas sin especificación, de 51 carpetas (tabla de la sección 5) |
 | Pruebas de diseño | `pruebas.md` de cada subsistema | mezcla de aprobadas y borradores | — |
 | Revisiones de diseño | `revisiones.md` por subsistema; `revision-cruzada-2026-11-30.md` (veredicto FAIL, luego resuelto) | borrador | La revisión cruzada es la única evaluación de diseño de conjunto (economía, estrategias dominantes) |
 | Mapa de sistemas | `docs/10-sistemas/mapa-de-sistemas.md` | borrador | Resumen fechado el 2026-12-03 |
@@ -86,7 +86,7 @@ Comprobado en `src/Game/Valley/ValleyView.cs`, `src/Game/Tools/ToolSelectorBar.c
 - [FACT] El botón Terreno muestra subherramientas (nivelar, excavar, rellenar, plano inclinado, terraza, muro) en `ToolPanel.cs:66-71`, pero no hay sesión de herramienta de terreno en `src/Game/Tools/` y la épica de herramientas dice que la herramienta de terreno está «sin historias todavía» (`production/epics/herramientas-de-trazado.md:191`).
 - [FACT] El agua se simula (CPU y GPU), pero su superficie no se dibuja: render 026 sigue `Bloqueada` (`production/stories/render-del-terreno-y-camara/historia-026-superficie-del-agua.md`).
 - [FACT] Las plantas de arranque se colocan al generar el mapa (`src/Simulation/MapGeneration/StarterVegetation.cs`, `RiparianVegetation.cs`, `PricklyPearStand.cs`) pero no crecen ni se dibujan: la épica de render de instancias está aplazada con 0 historias (`production/epics/indice.md`).
-- [FACT] Los colonos existen en la simulación (ciclo de vida y necesidades montados en `src/Simulation/Session/SessionProcesses.cs`), pero ningún archivo de `src/Game` los muestra y sus fuentes de agua, comida, vivienda y movimiento son neutros vacíos (`src/Simulation/Session/AbsentPorts.cs`).
+- [FACT] En una partida no hay ningún colono: el paso de creación de los fundadores es neutro (`src/Simulation/Session/SessionCreation.cs:75-76`, `AbsentCampsiteStep` y `AbsentFoundersStep`). Los procesos de ciclo de vida y necesidades están montados (`src/Simulation/Session/SessionProcesses.cs`), pero corren sobre una población vacía, con fuentes de agua, comida, vivienda y movimiento neutras (`src/Simulation/Session/AbsentPorts.cs`). Es coherente con D129 («MVP sin colonos»).
 - [FACT] No llueve: el puerto de lluvia es `AbsentRain` y el tipo de año siempre es `Normal` (`AbsentPorts.cs:66-90`; `SessionPorts.cs:40-42`). El agua de la partida es la del río que entra por el borde y su asentamiento.
 
 [ANALYSIS] Hoy no hay ninguna decisión con consecuencia: un camino no lo usa nadie, el agua no se ve y no se puede desviar, y nada crece. El juego es un visor del valle con una herramienta de caminos muy trabajada.
@@ -94,7 +94,7 @@ Comprobado en `src/Game/Valley/ValleyView.cs`, `src/Game/Tools/ToolSelectorBar.c
 ### 4.2. Lo que está programado pero no conectado al jugador
 - [FACT] Hidrología completa en su núcleo: solver por caras, infiltración, cubo de suelo, acuífero, humedad lateral, evaporación de lámina, crecidas y estados de celda (`src/Simulation/Water/`, 54 archivos; `src/WaterGpu/`, 11). Sin lluvia ni clima, solo trabaja con el río.
 - [FACT] Terraformación montada en la raíz (`SessionTerraforming.cs`), con lotes, terrazas, taludes, muros, demoler y cancelar (`src/Simulation/World/Terraforming/`, 67 archivos). Se ordena desde comandos o pruebas, no desde la interfaz.
-- [FACT] Ciclo de vida y necesidades de los colonos (`src/Simulation/Settlers/`, 77 archivos), montados con fuentes vacías: sin agua ni comida que leer.
+- [FACT] Ciclo de vida y necesidades de los colonos (`src/Simulation/Settlers/`, 77 archivos), montados en la raíz pero sin población (fundadores neutros) y con fuentes vacías; solo se ejercitan en las pruebas.
 - [FACT] Guardado y carga, mods (ModApi, carga de ensamblados), textos traducibles inglés y español: hechos en la simulación; menú de guardar y cargar retrasado hasta después del hito (`production/estado.md`, punto b).
 
 ### 4.3. Dónde ha ido el trabajo
@@ -116,7 +116,7 @@ Comprobado en `src/Game/Valley/ValleyView.cs`, `src/Game/Tools/ToolSelectorBar.c
 
 [FACT] `tools/contar-historias.ps1` (2026-12-22): 789 historias, 536 hechas, 46 implementadas sin cerrar, 74 listas, 56 bloqueadas, 43 partidas. El repositorio empieza el 2026-11-19 y tiene 6.317 commits.
 
-[ANALYSIS] En cinco semanas el proyecto ha construido unos cimientos técnicos muy sólidos y documentados, y casi todo el esfuerzo de juego ha ido a la herramienta de trazado de caminos (imán, curvas, guías, uniones, rampas: fichas 038 a 081). Los caminos solo tienen valor jugable cuando hay colonos que andan y cargan, y esa épica (`rutas-y-transporte-de-colonos`) está aplazada con 0 historias y un spike negativo (`docs/30-investigacion/spike-rutas-c.md`, «Resultado: negativo»).
+[ANALYSIS] En cinco semanas el proyecto ha construido unos cimientos técnicos muy sólidos y documentados, y casi todo el esfuerzo de juego ha ido a la herramienta de trazado de caminos (imán, curvas, guías, uniones, rampas: fichas 038 a 081). Los caminos solo tienen valor jugable cuando hay colonos que andan y cargan, y esa épica (`rutas-y-transporte-de-colonos`) está aplazada con 0 historias. Sus spikes no la descartan, pero no la cierran: SP-6c fue negativo para el campo local de la casa (`docs/30-investigacion/spike-rutas-c.md:163`) y SP-6d, posterior, es parcial: el ocio cercano cabe, pero la jornada entera no cumple el criterio 4 de ADR-0014 (`spike-rutas-d.md:8`).
 
 ## 5. Tabla de estado por sistema
 
@@ -139,11 +139,11 @@ Estados del encargo: No investigado, Conceptualizado, Diseñado, En desarrollo, 
 | partida/guardado | Sí | Parcial | En desarrollo | Simulación lista; sin menú en el juego |
 | partida/opciones-y-mods | Sí | Parcial | En desarrollo | Carga de mods en la simulación; sin menú |
 | partida/inicio-y-fin | Sí | Parcial | En desarrollo | Máquina de estados; sin pantalla de creación ni final; sin colonos iniciales en el juego |
-| colonos/ciclo-de-vida | Sí | Parcial | En desarrollo | Montado en la simulación, invisible |
-| colonos/necesidades | Sí | Parcial | En desarrollo | Montado con fuentes vacías (`AbsentNeedSources`, `AbsentWaterSource`) |
+| colonos/ciclo-de-vida | Sí | Parcial | En desarrollo | Proceso montado sobre una población vacía (fundadores neutros, `SessionCreation.cs:76`) |
+| colonos/necesidades | Sí | Parcial | En desarrollo | Proceso montado sin colonos y con fuentes vacías (`AbsentNeedSources`, `AbsentWaterSource`) |
 | colonos/atributos-y-habilidades | Sí | No | Diseñado | Neutro `AbsentAttributesDaily` |
 | colonos/trabajo | Sí (con parche del 2026-12-17) | No | Diseñado, necesita revisión | Neutro `AbsentWorkAssign`; la sección G manda sobre el resto del texto (ver sección 6) |
-| colonos/transporte | Sí | No | Diseñado, necesita revisión | Épica aplazada; spike de rutas negativo (SP-6c) |
+| colonos/transporte | Sí | No | Diseñado, necesita revisión | Épica aplazada; SP-6c negativo (campo de la casa) y SP-6d parcial (criterio 4 de ADR-0014 sin cumplir en la jornada entera) |
 | colonos/ocio | Sí | No | Diseñado | — |
 | colonos/salud | Borrador | No | Conceptualizado | — |
 | colonos/animo, colonos/nutricion | No | No | Conceptualizado | Solo borradores (`colonist-mood.md`, `cooking.md`) |
@@ -170,7 +170,7 @@ Estados del encargo: No investigado, Conceptualizado, Diseñado, En desarrollo, 
 | interfaz/ayuda | No | No | Conceptualizado | — |
 | Exploración | Borrador | No | Conceptualizado (aplazado, D22) | — |
 
-Cifras: Implementado 5 (uno sin uso); En desarrollo 13; Diseñado 18; Conceptualizado 14 grupos. Ningún sistema está **Validado** en el sentido de jugado y aceptado como divertido. [ANALYSIS]
+Cifras (filas de la tabla): Implementado 5 (uno sin uso); En desarrollo 11; Diseñado 18; Conceptualizado 11 filas, algunas con varios subsistemas. Ningún sistema está **Validado** en el sentido de jugado y aceptado como divertido. [ANALYSIS]
 
 ### 5.1. Funcionalidades sin documentación
 [FACT] No he encontrado sistemas de juego en `src/` sin especificación. Hay piezas de diagnóstico propias del proceso (`src/Game/Valley/RoadScenarioRunner.cs`, `ValleyFrameProbe.cs`, `prototypes/spike-mapa-visto-desde-arriba/`), documentadas en sus historias. [UNKNOWN] No he revisado `tests/` ni `tools/` uno a uno.
@@ -184,7 +184,7 @@ Cifras: Implementado 5 (uno sin uso); En desarrollo 13; Diseñado 18; Conceptual
 | # | Contradicción | Dónde | Etiqueta |
 |---|---|---|---|
 | C1 | El bloque fundacional debía validarse «antes que cualquier otro subsistema», pero ciclo de vida (21 hechas) y necesidades (15) se programaron antes de tener agua dibujada o herramienta de terreno | `mapa-de-sistemas.md`, «Bloque fundacional»; `production/epics/indice.md` | [FACT] |
-| C2 | El primer hito es «MVP sin colonos» (D129), pero la simulación monta colonos que nunca se ven y que no tienen agua ni comida | `production/estado.md`; `SessionProcesses.cs`; `AbsentPorts.cs` | [FACT] |
+| C2 | Retirada tras la revisión previa: no es una contradicción. El primer hito es «MVP sin colonos» (D129) y la partida no crea ninguno (fundadores neutros); los procesos de colonos están montados sobre una población vacía, lo que es coherente con D129. Lo que sí queda es C1: se programaron antes que el bloque fundacional | `production/estado.md`; `SessionCreation.cs:75-76` | [FACT] |
 | C3 | `production/estado.md` dice «Última actualización: 2026-12-16» y 621 historias; el recuento del 2026-12-22 da 789. El índice de épicas suma 582 | `production/estado.md:3,8`; `production/epics/indice.md:35` | [FACT] |
 | C4 | La herramienta Terreno tiene botones en el panel, pero no hay herramienta detrás | `src/Game/Tools/ToolPanel.cs:66-71`; `production/epics/herramientas-de-trazado.md:191` | [FACT] |
 | C5 | `species.jsonc` solo tiene parámetros de colocación; el esquema de especie de la especificación tiene decenas (rangos de humedad, `kc`, rebrote, dispersión, heladas) | `data/ecology/vegetation/species.jsonc`; `ecologia/vegetacion/especificacion.md`, «Parámetros» | [FACT] |
@@ -203,7 +203,7 @@ Cifras: Implementado 5 (uno sin uso); En desarrollo 13; Diseñado 18; Conceptual
 | D7 | `descripcion-del-juego.md` §5 y D19: el jugador elige el tamaño (4 a 8 km); `pantallas.md` dice «tamaño fijo» y la arquitectura limita las rutas a 4 km hasta medir | `revision-cruzada-2026-11-30.md` D-A8; `rendimiento.md:67` | [PROJECT] |
 | D8 | «El verano es la estación crítica» y «la comida no se estropea»: el acopio anula la tensión estacional | `descripcion-del-juego.md` §3; `revision-cruzada-2026-11-30.md` D-A2 | [PROJECT] |
 | D9 | «Las especies de clima húmedo … el ecosistema tiene que merecerlas» (D24); en el MVP no hay semillas de ellas en el valle hasta que las traigan la reforestación o la exploración, ambas sin especificación | `descripcion-del-juego.md` §4; `ecologia/vegetacion/especificacion.md` regla 2 | [PROJECT] |
-| D10 | Vegetación dice todavía «Suelo es un borrador» en una regla, con suelo aprobado | `ecologia/vegetacion/especificacion.md:81` | [FACT] |
+| D10 | Vegetación sigue nombrando «mundo/suelo (borrador)» en su tabla de dependencias, con suelo aprobado | `ecologia/vegetacion/especificacion.md:520` | [FACT] |
 | D11 | `mapa-de-sistemas.md` sigue diciendo que ADR-0020 y 0021 están «sin propagar» y fecha su resumen el 2026-12-03 | `mapa-de-sistemas.md:26,68-69` | [FACT] |
 
 ### 6.3. Entre el encargo y la visión aprobada
@@ -211,9 +211,9 @@ Cifras: Implementado 5 (uno sin uso); En desarrollo 13; Diseñado 18; Conceptual
 
 | Encargo | Visión aprobada |
 |---|---|
-| Seis pilares, con «Exploración» como pilar 6 | Cinco pilares; la exploración se aplaza (D22) y es «fuera de alcance» (`pilares.md`) |
-| Influencias estéticas de ciencia ficción y steampunk | Anti-pilar «sin estética steampunk decorativa: solarpunk, reparable y modular» (`pilares.md`) |
-| «No se contempla … vehículos como elementos jugables» | Carros con animales (Alpha) y ferrocarril de vapor (visión completa) en `logistica/transporte`; el lore solo prohíbe vehículos modernos funcionales |
+| Seis pilares, con «Exploración» como pilar 6 (`encargo.md:57-64`) | Cinco pilares; la exploración se aplaza (D22) y es «fuera de alcance» (`pilares.md`) |
+| Influencias estéticas de ciencia ficción y steampunk (`encargo.md:53`) | Anti-pilar «sin estética steampunk decorativa: solarpunk, reparable y modular» (`pilares.md`) |
+| «No se contempla … vehículos como elementos jugables convencionales» (`encargo.md:55`) | Carros con animales (Alpha) y ferrocarril de vapor (visión completa) en `logistica/transporte`; el lore solo prohíbe vehículos modernos funcionales |
 | La recuperación «debe influir profundamente en la economía, la supervivencia, la progresión, las posibilidades de construcción» | La progresión no tiene diseño; la ecología llega a la economía por la leña, la madera, la fruta y el rendimiento de los cultivos ([interacciones-entre-sistemas.md](interacciones-entre-sistemas.md)) |
 
 ## 7. Lo que no se ha podido mirar
