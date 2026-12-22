@@ -186,10 +186,14 @@ internal sealed class SectionResolver
         }
     }
 
-    // Each pass through the point, from the axis just before it to just after: the ends of its chord, or the
-    // vertices on either side of the one it is. The second goes from one side of the first to the other.
+    // Two chords that cross between their ends always pass across (the point is rounded there, so it is not looked
+    // at again). At a vertex, each pass goes from the axis just before it to just after: the ends of its chord, or
+    // the vertices on either side of the one it is; the second goes from one side of the first to the other.
     private bool PassesAcross(Mm2 point, int first, int second) =>
-        Predicates.Crosses(point, AroundOnChord(point, first), AroundOnChord(point, second));
+        (!IsAVertexOf(point, first) && !IsAVertexOf(point, second))
+        || Predicates.Crosses(point, AroundOnChord(point, first), AroundOnChord(point, second));
+
+    private bool IsAVertexOf(Mm2 point, int chord) => point == _axis[chord] || point == _axis[chord + 1];
 
     private (Mm2 Before, Mm2 After) AroundOnChord(Mm2 point, int chord) =>
         point == _axis[chord] ? (_axis[chord - 1], _axis[chord + 1])
