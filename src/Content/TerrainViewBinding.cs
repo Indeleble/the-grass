@@ -30,7 +30,14 @@ public sealed record TerrainView(
     int RoadEdgeWidthMm,
     int RoadTilesPerFrameMax,
     int ColourMipmapIntervalFrames,
-    int ColourMipmapRegionsPerFrameMax);
+    int ColourMipmapRegionsPerFrameMax,
+    int RoadTilesResidentMax,
+    double RoadInWorksFillOpacityFraction,
+    double RoadInWorksEdgeOpacityFraction,
+    double RoadEdgeShadeFraction,
+    int RoadEdgeNoiseMm,
+    int RoadNoiseWavelengthMm,
+    double RoadSurfaceVariationFraction);
 
 /// <summary>How the parameters of the drawn terrain are loaded from data/.</summary>
 public static class TerrainViewBinding
@@ -76,7 +83,14 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "road_edge_width_mm"),
             IntegerOf(entry.Value, "road_tiles_per_frame_max"),
             IntegerOf(entry.Value, "colour_mipmap_interval_frames"),
-            IntegerOf(entry.Value, "colour_mipmap_regions_per_frame_max"));
+            IntegerOf(entry.Value, "colour_mipmap_regions_per_frame_max"),
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0);
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.

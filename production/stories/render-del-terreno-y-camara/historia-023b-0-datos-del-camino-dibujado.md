@@ -1,11 +1,11 @@
 # Historia 023b-0: Datos del camino dibujado
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (2026-12-22, sesión r623; 3 archivos de producción contados contra `main` en `74c2833c`). Sin dependencias abiertas: puede ir en paralelo con la 036 y la 020a
+> **Estado**: En curso (2026-12-22, sesión r632-023b0; Lista desde la r623, 3 archivos de producción contados contra `main` en `74c2833c` y recontados en `6a228556`: siguen 3)
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: la que dé la principal
+> **Rama**: sesion/r632-023b0
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-22
 
@@ -49,7 +49,9 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainViewDataTests" -m:1`, con las firmas nuevas de `TerrainView` y el binding entregando 0 → 43 fallan, 6 pasan, de 49.
+- `BaseData_TerrainView_HasTheRoadDrawing` y `Load_VersionOne_IsMigratedWithTheNewRoadValuesOfTheBaseGame`: `Assert.Equal() Failure: Values differ · Expected: 1024 · Actual: 0` (`RoadTilesResidentMax` no se lee).
+- Las de rechazo por nombre (`Load_RoadValueOutOfItsRange_…`, `Load_RoadNumberThatIsNotPositive_…`, `Load_CapThatIsNotPositive_…`): `Assert.Equal() Failure: Strings differ · Expected: "road_tiles_resident_max" · Actual: "schema_version"`, y las de ausencia o claves retiradas: `Assert.Contains() Failure … "'schema_version' 2 is newer than the"…` (el esquema aún es la versión 1).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

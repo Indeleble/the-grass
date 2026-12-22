@@ -111,24 +111,31 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Equal(name, error.Key.Split('.').Last());
     }
 
-    // CA-H023a-5
+    // CA-H023a-5, CA-H023b0-1 and CA-H023b0-1b
     [Fact]
     public void BaseData_TerrainView_HasTheRoadDrawing()
     {
         var view = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
 
         Assert.Equal(new TerrainColour(0x8a, 0x84, 0x7a), view.RoadBuiltColour);
-        Assert.Equal(new TerrainColour(0xb8, 0x9a, 0x5c), view.RoadInWorksColour);
-        Assert.Equal(1_000, view.RoadPatternStepMm);
         Assert.Equal(150, view.RoadEdgeWidthMm);
         Assert.Equal(2, view.RoadTilesPerFrameMax);
+        Assert.Equal(1_024, view.RoadTilesResidentMax);
+        Assert.Equal(0.35, view.RoadInWorksFillOpacityFraction);
+        Assert.Equal(0.75, view.RoadInWorksEdgeOpacityFraction);
+        Assert.Equal(0.75, view.RoadEdgeShadeFraction);
+        Assert.Equal(120, view.RoadEdgeNoiseMm);
+        Assert.Equal(600, view.RoadNoiseWavelengthMm);
+        Assert.Equal(0.2, view.RoadSurfaceVariationFraction);
     }
 
     // CA-H023a-5
     [Theory]
-    [InlineData("road_pattern_step_mm")]
     [InlineData("road_edge_width_mm")]
     [InlineData("road_tiles_per_frame_max")]
+    [InlineData("road_tiles_resident_max")]
+    [InlineData("road_edge_noise_mm")]
+    [InlineData("road_noise_wavelength_mm")]
     public void Load_RoadNumberThatIsNotPositive_IsRejectedNamingIt(string name)
     {
         var error = Assert.Single(Failure(Write(zeroed: name)).Errors);
@@ -136,13 +143,45 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Equal(name, error.Key.Split('.').Last());
     }
 
+    // CA-H023b0-3: the indirection keeps 'layer + 1' in a 16-bit float, exact up to 2048.
+    [Theory]
+    [InlineData("road_tiles_resident_max", "2048")]
+    [InlineData("road_in_works_fill_opacity_fraction", "1.5")]
+    [InlineData("road_in_works_edge_opacity_fraction", "-0.1")]
+    [InlineData("road_edge_shade_fraction", "1.5")]
+    [InlineData("road_surface_variation_fraction", "1.5")]
+    public void Load_RoadValueOutOfItsRange_IsRejectedNamingIt(string name, string value)
+    {
+        var error = Assert.Single(Failure(Write(set: (name, value))).Errors);
+
+        Assert.Equal(name, error.Key.Split('.').Last());
+    }
+
+    // CA-H023b0-3: the bounds themselves are allowed.
+    [Theory]
+    [InlineData("road_tiles_resident_max", "1")]
+    [InlineData("road_tiles_resident_max", "2047")]
+    [InlineData("road_in_works_fill_opacity_fraction", "0")]
+    [InlineData("road_edge_shade_fraction", "1")]
+    public void Load_RoadValueAtTheBoundOfItsRange_IsAccepted(string name, string value)
+    {
+        Write(set: (name, value));
+
+        Assert.Null(Record.Exception(Load));
+    }
+
     // CA-H023a-5
     [Theory]
-    [InlineData("road_pattern_step_mm")]
     [InlineData("road_edge_width_mm")]
     [InlineData("road_tiles_per_frame_max")]
     [InlineData("road_built_colour")]
-    [InlineData("road_in_works_colour")]
+    [InlineData("road_tiles_resident_max")]
+    [InlineData("road_in_works_fill_opacity_fraction")]
+    [InlineData("road_in_works_edge_opacity_fraction")]
+    [InlineData("road_edge_shade_fraction")]
+    [InlineData("road_edge_noise_mm")]
+    [InlineData("road_noise_wavelength_mm")]
+    [InlineData("road_surface_variation_fraction")]
     public void Load_RoadValueThatIsMissing_IsRejectedNamingIt(string name)
     {
         var error = Assert.Single(Failure(Write(missing: name)).Errors);
@@ -151,14 +190,42 @@ public sealed class TerrainViewDataTests : IDisposable
     }
 
     // CA-H023a-5
-    [Theory]
-    [InlineData("road_built_colour")]
-    [InlineData("road_in_works_colour")]
-    public void Load_RoadColourBadlyWritten_IsRejectedNamingIt(string name)
+    [Fact]
+    public void Load_RoadColourBadlyWritten_IsRejectedNamingIt()
     {
-        var error = Assert.Single(Failure(Write(badColour: name)).Errors);
+        var error = Assert.Single(Failure(Write(badColour: "road_built_colour")).Errors);
 
-        Assert.Equal(name, error.Key.Split('.').Last());
+        Assert.Equal("road_built_colour", error.Key.Split('.').Last());
+    }
+
+    // CA-H023b0-2: the pattern and the colour in works are gone.
+    [Theory]
+    [InlineData("road_pattern_step_mm", "1000")]
+    [InlineData("road_in_works_colour", "\"#b89a5c\"")]
+    public void Load_RemovedRoadValueInVersionTwo_IsRejectedNamingIt(string name, string value)
+    {
+        var error = Assert.Single(Failure(Write(extra: (name, value))).Errors);
+
+        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H023b0-2: a file of version 1, as a mod writes it today, is migrated.
+    [Fact]
+    public void Load_VersionOne_IsMigratedWithTheNewRoadValuesOfTheBaseGame()
+    {
+        WriteVersionOne();
+
+        var view = BaseGameContent.TerrainView(LoadWithPresentation());
+
+        Assert.Equal(new TerrainColour(0x8a, 0x84, 0x7a), view.RoadBuiltColour);
+        Assert.Equal(150, view.RoadEdgeWidthMm);
+        Assert.Equal(1_024, view.RoadTilesResidentMax);
+        Assert.Equal(0.35, view.RoadInWorksFillOpacityFraction);
+        Assert.Equal(0.75, view.RoadInWorksEdgeOpacityFraction);
+        Assert.Equal(0.75, view.RoadEdgeShadeFraction);
+        Assert.Equal(120, view.RoadEdgeNoiseMm);
+        Assert.Equal(600, view.RoadNoiseWavelengthMm);
+        Assert.Equal(0.2, view.RoadSurfaceVariationFraction);
     }
 
     [Fact]
@@ -210,29 +277,67 @@ public sealed class TerrainViewDataTests : IDisposable
     private ContentLoadException Failure(string _) =>
         Assert.Throws<ContentLoadException>(() => Load());
 
-    private ContentSet Load() =>
-        new ContentLoader(
+    private ContentSet Load() => Loader().Load();
+
+    private LoadedContent LoadWithPresentation() => Loader().LoadWithMods();
+
+    private ContentLoader Loader() =>
+        new(
             _folder.FullName,
             [SubstrateBinding.Table, TerrainViewBinding.Table],
-            [TerrainViewBinding.Validator]).Load();
+            [TerrainViewBinding.Validator]);
 
     private static string Colours(System.Collections.Generic.IEnumerable<string> ids) =>
         string.Join(",", ids.Select(id => $$"""{ "substrate": "{{id}}", "colour": "#808080" }"""));
 
-    private string Write(string? colours = null, string? zeroed = null, string? missing = null, string? badColour = null, (string Name, int Value)? mipmapOverride = null)
+    private string Write(string? colours = null, string? zeroed = null, string? missing = null, string? badColour = null, (string Name, int Value)? mipmapOverride = null, (string Name, string Value)? set = null, (string Name, string Value)? extra = null)
     {
-        string Budget(string name, int value) =>
-            name == missing ? string.Empty : $"\"{name}\": {(zeroed == name ? 0 : value)},";
+        string Number(string name, string value) =>
+            name == missing ? string.Empty : $"\"{name}\": {(set is { } given && given.Name == name ? given.Value : zeroed == name ? "0" : value)},";
 
         string RoadColour(string name, string value) =>
             name == missing ? string.Empty : $"\"{name}\": \"{(badColour == name ? "grey" : value)}\",";
 
-        Copy("world/substrates/substrates.jsonc");
-        Copy("world/substrates/substrates.schema.json");
-        Copy("game/terrain_view/terrain_view.schema.json");
-        var path = Path.Combine(_folder.FullName, TerrainViewBinding.DataPath);
-        File.WriteAllText(
-            path,
+        CopyDependencies();
+        return WriteData(
+            $$"""
+            {
+              "$schema": "terrain_view.schema.json",
+              "schema_version": 2,
+              "terrain_view": [
+                {
+                  "id": "default",
+                  {{Number("regions_per_frame_max", "2")}}
+                  {{Number("uploads_per_frame_max", "32")}}
+                  {{Pace(mipmapOverride, "colour_mipmap_interval_frames", 8)}}
+                  {{Pace(mipmapOverride, "colour_mipmap_regions_per_frame_max", 1)}}
+                  {{Number("road_field_cell_mm", "500")}}
+                  {{Number("road_field_margin_mm", "2000")}}
+                  {{Number("frame_rate_median_min_hz", "60")}}
+                  {{Number("frame_time_p99_max_ms", "25")}}
+                  {{RoadColour("road_built_colour", "#8a847a")}}
+                  {{Number("road_edge_width_mm", "150")}}
+                  {{Number("road_tiles_per_frame_max", "2")}}
+                  {{Number("road_tiles_resident_max", "1024")}}
+                  {{Number("road_in_works_fill_opacity_fraction", "0.35")}}
+                  {{Number("road_in_works_edge_opacity_fraction", "0.75")}}
+                  {{Number("road_edge_shade_fraction", "0.75")}}
+                  {{Number("road_edge_noise_mm", "120")}}
+                  {{Number("road_noise_wavelength_mm", "600")}}
+                  {{Number("road_surface_variation_fraction", "0.2")}}
+                  {{Extra(extra)}}
+                  "substrate_colours": [{{colours ?? Colours(Substrates)}}]
+                }
+              ]
+            }
+            """);
+    }
+
+    // The file of version 1, as the base game shipped it before 023b-0.
+    private void WriteVersionOne()
+    {
+        CopyDependencies();
+        WriteData(
             $$"""
             {
               "$schema": "terrain_view.schema.json",
@@ -240,26 +345,42 @@ public sealed class TerrainViewDataTests : IDisposable
               "terrain_view": [
                 {
                   "id": "default",
-                  "regions_per_frame_max": {{(zeroed == "regions_per_frame_max" ? 0 : 2)}},
-                  "uploads_per_frame_max": {{(zeroed == "uploads_per_frame_max" ? 0 : 32)}},
-                  {{Pace(mipmapOverride, "colour_mipmap_interval_frames", 8)}}
-                  {{Pace(mipmapOverride, "colour_mipmap_regions_per_frame_max", 1)}}
-                  "road_field_cell_mm": {{(zeroed == "road_field_cell_mm" ? 0 : 500)}},
-                  "road_field_margin_mm": {{(zeroed == "road_field_margin_mm" ? 0 : 2000)}},
-                  {{Budget("frame_rate_median_min_hz", 60)}}
-                  {{Budget("frame_time_p99_max_ms", 25)}}
-                  {{RoadColour("road_built_colour", "#8a847a")}}
-                  {{RoadColour("road_in_works_colour", "#b89a5c")}}
-                  {{Budget("road_pattern_step_mm", 1000)}}
-                  {{Budget("road_edge_width_mm", 150)}}
-                  {{Budget("road_tiles_per_frame_max", 2)}}
-                  "substrate_colours": [{{colours ?? Colours(Substrates)}}]
+                  "regions_per_frame_max": 2,
+                  "uploads_per_frame_max": 32,
+                  "colour_mipmap_interval_frames": 8,
+                  "colour_mipmap_regions_per_frame_max": 1,
+                  "road_field_cell_mm": 500,
+                  "road_field_margin_mm": 2000,
+                  "frame_rate_median_min_hz": 60,
+                  "frame_time_p99_max_ms": 25,
+                  "road_built_colour": "#8a847a",
+                  "road_in_works_colour": "#b89a5c",
+                  "road_pattern_step_mm": 1000,
+                  "road_edge_width_mm": 150,
+                  "road_tiles_per_frame_max": 2,
+                  "substrate_colours": [{{Colours(Substrates)}}]
                 }
               ]
             }
             """);
+    }
+
+    private void CopyDependencies()
+    {
+        Copy("world/substrates/substrates.jsonc");
+        Copy("world/substrates/substrates.schema.json");
+        Copy("game/terrain_view/terrain_view.schema.json");
+    }
+
+    private string WriteData(string text)
+    {
+        var path = Path.Combine(_folder.FullName, TerrainViewBinding.DataPath);
+        File.WriteAllText(path, text);
         return path;
     }
+
+    private static string Extra((string Name, string Value)? extra) =>
+        extra is { } added ? $"\"{added.Name}\": {added.Value}," : string.Empty;
 
     private static string Pace((string Name, int Value)? overridden, string name, int value) =>
         $"\"{name}\": {(overridden is { } set && set.Name == name ? set.Value : value)},";
