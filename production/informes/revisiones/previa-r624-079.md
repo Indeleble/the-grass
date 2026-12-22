@@ -1,33 +1,42 @@
 # Previa de `sesion/r624-079` (fichas 079 y 079b)
 
-> Revisor: r625-previa-079 (solo lectura, sin dotnet) · Fecha: 2026-12-22 · Diff: `main` `74c2833c` … `81825cf0` (1 commit, 2 fichas)
-> Filtro sin modelo: no aplica (solo documentos, sin código). Verificado contra el código de `main`.
+> Revisor: r625-previa-079 (solo lectura, sin dotnet) · Fecha: 2026-12-22 · Diff: `main` `74c2833c` … `2653a4ab` (3 commits, 2 fichas)
+> Filtro sin modelo: no aplica (solo documentos, sin código). Verificado contra el código de `main`, con criterio de qa-tester en la 079b (núcleo).
+> Repaso 2: la rama pasó a «la alternativa simple» (decisión del usuario): una sola 079b en Simulation y ajustes en la 079.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Hallazgos abiertos: 4
 
-## Lo que está bien
-- Las cifras de 35° y 90° cuadran con `Touch` (`RoadPlanEvaluator.cs:469-476`, `4·d² ≤ (w+w')²`, frontera incluida): 2 m·sen 35° ≈ 1,147; 2,6 m ≈ 1,491 (toca); 2,7 m ≈ 1,549 (no toca); 90° a 2 m = 2 > 1,5; el límite de unos 48° es asin(1,5/2) ≈ 48,6°. CA-1 y CA-2 de la 079b son binarios en esas distancias.
-- CA-7b de la 079: las líneas de `SectionEnds.cs` (`:116-158`, `:128-135`, `:142-148`, `:186-192`), `RoadPlanJunctions.AddCurveCuts` (`:235-257`), `TangentBranch` (`:262`) y `StraightStroke.IsGentleTurn` (`:103`, `internal`, accesible desde `Roads`) existen y dicen lo que la ficha afirma. Los casos (a)-(e) y 5c son comprobables.
-- Regla 11: el texto propuesto para la excepción es coherente con «Esos nodos son parte del trazo que se envía» (`especificacion.md:251`) y con ADR-0016 D3: decide la herramienta y el comando lleva el resultado. La precedencia de `separacion_nodos` (CA-H079b-4) respeta la frase vigente «no se une ni se quita en silencio». Falta la excepción en la especificación: lo anotan las dos fichas y lo hace la principal (no es hallazgo).
+## Hallazgos de la primera pasada
+- S1 y M2 quedan sin objeto: la 079b ya no toca el ensamblador ni `SectionResolver`. La 079 dice «El ensamblador no cambia por este criterio».
+- M3 cerrado: CA-H079b-1 espera **Construible**, sin `overlap`, `node_spacing` ni `min_ring`.
+- M4 cerrado: CA-H079-4 cuenta aparte el `node_spacing` junto a un cruce (`NodeSpacing`, `:329-343`, `_builtNewStops`), y CA-7c lo prueba a `s − 1` mm.
+- m5 cerrado: las dos fichas citan `Touch` en `:469-476`, y sus usos en `:364` y `:381`.
+
+## Lo que está bien (079b)
+- Todas las citas cuadran con `main`: `Overlaps` `:356-368` (filtro `Shares` en `:363`), `PlanOverlaps` `:371-384` (`:378`), `IsJoinedByACurveNode` `:417-422`, `Shares` `:461-466`, `Touch` `:469-476`. `IsCurveNode` existe (`RoadPlanJunctions.cs:157`) y `ClosestOn` devuelve `AxisPoint.Position` (`AxisQueries.cs:16`).
+- La exención no abre solapes que hoy no estén abiertos. Antes de la 079, el tramo entero X…N…F compartía X con B y no se comparaba con `Touch` en ningún punto. La 079b solo exime el contacto en N, y P sigue exento como hoy. Por eso es más estricta que el estado anterior: la curva que vuelve hacia B (CA-4) sí se detecta.
+- Los criterios son binarios: dan la clase y, donde importa, el motivo. Las distancias (2 m·sen 35° ≈ 1,15; 2,6 m ≈ 1,49; 2,7 m ≈ 1,55) cuadran con `4·d² ≤ (w+w')²`, frontera incluida. Los casos en contra (CA-4, 5 y 6) prueban cada una de las tres condiciones por separado. CA-7 (orden invertido) cubre «en cualquiera de los dos órdenes».
+- Archivos: 2 de producción (`RoadPlanEvaluator.cs`, con 481 líneas, y `CurveNodeContact.cs`, nuevo), ≤ 5. `_pieces` y `IndexOfPiece` ya dan los vecinos que pide la condición 1.
 
 ## Hallazgos
 
-**S1 (serio) — 079b, Archivos: el controlador no tiene la red publicada al ensamblar y faltan consumidores del ensamblador.**
-`RoadPlanController.ToolOf` construye el ensamblador una sola vez solo con las reglas (`RoadPlanController.cs:124`). `Ask` ensambla (`:160`) antes de construir la captura (`CaptureOf`, `:169-174`). La red solo está dentro de `CaptureBuilder` (`_roads`, `CaptureBuilder.cs:29`, privado). La condición de parada de la propia ficha («si el controlador no tiene la red publicada a mano al ensamblar, se para») ya se cumple. Además, `Assemble` lo llaman también `PlanConfirmation.cs:87` y `:153` (orden y reapertura) y `PlanMarkModel.cs:300/309` (que construye con `PlanCut.AssemblerOf`). Si estos no funden igual, las marcas y la orden no coinciden con el fantasma (rompe CA-H079b-5). Si el lector se fija en el constructor, queda viejo en cuanto se publica una red nueva. Por eso tiene que ir en cada llamada (`Assemble(strokes, reader)`), y eso cambia la firma en los 5 sitios.
-Escenario: con la ficha tal cual, la sesión para en `RoadPlanController` o funde solo en el fantasma; la marca y la orden llevan N y dan `overlap`.
-Arreglo: decidir de dónde sale el lector en el controlador (exponer la red de `CaptureBuilder`, o ensamblar con la captura ya construida) y en `PlanConfirmation`. Recontar: salen 6 o más archivos, así que hay que partir la historia (p. ej., la consulta de Simulation y sus tests por un lado, y el cableado del ensamblador por otro).
+**M1 (medio) — 079b, condición 2: no cubre el cruce con un nodo de curva en las dos ramas.**
+Si B también se redondea cerca de X, su pieza B′ empieza en su propio nodo N′, no en X. Entonces la condición 2 falla en los dos órdenes, porque X no es extremo de B′ ni de A, y el contacto entre A y B′ cerca de X da `overlap`. Antes de la 079 los dos tramos compartían X y no se comparaban. Es el mismo artefacto del cruce que la decisión del usuario exime, y es fácil que aparezca en el lazo de CU-11, donde las dos ramas son del mismo trazo redondeado.
+- Con tierra (1,5 m, `s` = 2 m) lo tapa `node_spacing`. A 35°, si A toca B′, entonces |N N′| ≤ ≈ 1,51 m < `s`. Aun así, `overlap` se añade a los motivos.
+- Con anchos mayores, que el esquema admite hasta 6 m (`types.schema.json:24-25`), sale `overlap` solo. Escenario: dos caminos de 4 m que se cruzan a 90°, con N y N′ a 2,5 m de X. |N N′| ≈ 3,54 m ≥ `s`, y d ≈ 3,54 ≤ 4 → `overlap`, sin `node_spacing`.
 
-**M2 (medio) — 079b, `CurveNodesBesideCrossings.cs`: la prueba de cruce no se puede usar «sin tocar el resolvedor».**
-`SectionResolver.CrossingsWith` (`SectionResolver.cs:216`) y `Crossing` (`:232`) son `private static`. Una función `internal` en el archivo nuevo no puede llamarlas: o se duplican (prohibido por CLAUDE.md), o se sacan a un sitio común, y eso es otro archivo de producción que hay que contar con S1.
+Arreglo: hacer la condición 2 simétrica: «X es extremo de B, o B está unida por un nodo de curva N′ a una pieza P′ cuyo otro extremo es X». Eximir entonces el contacto en N y en N′, y añadir un criterio a favor (dos ramas redondeadas, ancho mayor que el de tierra: Construible) y otro en contra. La otra salida es dejarlo fuera de alcance, con su consecuencia escrita y una fila en la deuda.
 
-**M3 (medio) — CA-H079b-1: «la clase que da hoy sin la 079» no es binario y, en el lazo, contradice la decisión.**
-Antes de la 079, el lazo de CU-11 tiene un anillo con un solo nodo (X) y da `min_ring` (`RoadPlanTopology.cs:194`; la propia CA-H079-7c dice «lazos que hoy dan `min_ring`»). Tomado al pie de la letra, el test esperaría `min_ring`, y la decisión del usuario es que «el plano se construye». Arreglo: escribir la clase esperada, Construible (con los demás nodos de la 079 el anillo pasa), igual que a 2,6 m.
+**M2 (medio) — 079, CA-H079-4: falta un tercer cambio de clase, y contradice «Ninguno pasa a `overlap`».**
+La 079b-4 da `overlap`, a propósito, a un redondeo que sale de N y vuelve hacia B dentro de su ancho. Antes de la 079 ese plano era Construible, porque el tramo único compartía X con B. Escenario: entre los 200 trazos generados, uno cruza otro trazo y gira hacia él a 1 m de su eje justo después del nodo. El tramo antiguo era Construible y los nuevos dan `overlap`, así que el test falla o lo exime sin que la ficha lo diga.
+Arreglo: añadir en CA-4 una tercera excepción, contada aparte: «`overlap` real que antes ocultaba compartir el cruce (CA-H079b-4)». Matizar también la frase «Ninguno pasa a `overlap`»: el que pasa es el solape real.
 
-**M4 (medio) — CA-H079-4: la excepción del test de 200 trazos está incompleta.**
-`NodeSpacing` (`RoadPlanEvaluator.cs:329-343`) compara también con `_builtNewStops`, es decir, con los nodos nuevos del plano, incluidos los cruces X. Con la 079 sola, un nodo generado a menos de `s` de un cruce del plano da `node_spacing`: es el caso (b) de la 079b, y el de CA-H079b-2 a `s − 1` mm a 90°. CA-4 solo exime el nodo junto a un nodo construido y el `overlap` junto a un cruce. Escenario: un trazo generado con el inicio de un redondeo a 1,9 m de su propio cruce cambia de clase y el test falla, o se exime sin que lo diga la ficha. Arreglo: añadir «y `node_spacing` por un nodo generado a menos de `s` de un cruce, hasta la 079b», contado aparte. Conviene también un caso explícito en CA-7c.
+**m3 (menor) — 079b: la regla exime también la T, no solo el cruce.**
+La condición 2 se cumple cuando X es el **inicio** del trazo sobre B: un trazo que nace en B y se redondea a 2 m. Es coherente con lo que había antes de la 079, pero ningún criterio lo dice ni lo prueba. Arreglo: escribirlo en «Regla» y añadir un caso a CA-1 o a CA-3, con la T a 35° y N a 2 m: Construible.
 
-**m5 (menor) — citas de `Touch` distintas.** La 079 (CA-7c) cita `RoadPlanEvaluator.cs:360-371` (el sitio donde se usa, `:364`) y la 079b cita `:469-476` (la definición). Unificar en `:469-476`, y nombrar `:364` y `:381` como los sitios donde se usa.
+**m4 (menor) — 079b, condición 3: con qué se compara.**
+`ClosestOn(A, v).Position == N` debería compararse con el vértice extremo de la pieza A (`Piece(...).Span[0]` o `[^1]`), que es lo que devuelve `ClosestOn` cuando el punto cae en el extremo. No con la posición del `RoadStop`. Arreglo: escribirlo así, para que la igualdad exacta no dependa de cómo se normaliza el nodo.
 
-## Archivos ≤ 5
-079: 4 (+1 opcional, `RoadPlanJunctions.cs`), y cuadra con el código. 079b: dice 4, pero son 6 o más (S1, M2). No está `Lista` hasta partirla.
+## Cambios de la 079 (además de M2)
+CA-7b ya define «nodo del plano» y tiene los casos (a)-(e) y 5c. CA-7c espera Construible a 35° y `node_spacing` a `s − 1` mm. La dependencia de la 079b y la captura del lazo a 90° y a 35° son coherentes con la 079b. Archivos: 4 (+1 opcional, `RoadPlanJunctions.cs`), ≤ 5.
