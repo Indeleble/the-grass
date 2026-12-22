@@ -75,7 +75,22 @@ public static class ArcSampling
     /// that neither half is tighter than the minimum radius when the arc is not. The same arc walked the other way
     /// gives the same middle and the halves swapped and negated.
     /// </summary>
-    public static ArcHalves Halve(Mm2 start, Mm2 end, int sagittaMm, int minRadiusMm) => new(start, default, default);
+    public static ArcHalves Halve(Mm2 start, Mm2 end, int sagittaMm, int minRadiusMm)
+    {
+        // Always computed from the lower end, as the vertices are, so that both ways give the very same millimetres.
+        var reversed = (end.X, end.Z).CompareTo((start.X, start.Z)) < 0;
+        var (from, to) = reversed ? (end, start) : (start, end);
+        var sagitta = reversed ? -sagittaMm : sagittaMm;
+        var (fromPoint, toPoint) = (Point.Of(from), Point.Of(to));
+        var bend = Bend.Of(fromPoint.DistanceTo(toPoint), sagitta);
+        var middle = bend.Apex(fromPoint, toPoint).Rounded();
+        var half = bend.Halved().Sagitta;
+        var keepsTheRadius = ArcRadius.IsAtLeast(start, end, sagittaMm, minRadiusMm);
+        var first = TowardsTheLine(from, middle, half, keepsTheRadius ? minRadiusMm : 0);
+        var second = TowardsTheLine(middle, to, half, keepsTheRadius ? minRadiusMm : 0);
+
+        return reversed ? new(middle, new(-second), new(-first)) : new(middle, new(first), new(second));
+    }
 
     /// <summary>How many points <see cref="WritePointsAtSpacing"/> writes.</summary>
     public static int CountPointsAtSpacing(ReadOnlySpan<Mm2> polyline, int spacingMm) =>
@@ -111,6 +126,20 @@ public static class ArcSampling
         }
 
         return halvings;
+    }
+
+    // The sagitta of a half to the millimetre towards the line, and on towards it while the half, whose chord moved
+    // with the middle to the grid, is tighter than the radius. The radius is decided in integers.
+    private static int TowardsTheLine(Mm2 start, Mm2 end, double sagitta, int minRadiusMm)
+    {
+        var size = GeoRound.ToInt32(Math.Truncate(sagitta));
+        var step = Math.Sign(size);
+        while (size != 0 && !ArcRadius.IsAtLeast(start, end, size, minRadiusMm))
+        {
+            size -= step;
+        }
+
+        return size;
     }
 
     // Writes the vertices strictly between two ends: one less than the chords, which are a power of two.
