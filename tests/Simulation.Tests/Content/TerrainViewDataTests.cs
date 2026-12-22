@@ -237,7 +237,8 @@ public sealed class TerrainViewDataTests : IDisposable
 
         var error = Assert.Single(Failure(TerrainViewBinding.DataPath).Errors);
 
-        Assert.DoesNotContain("migrat", error.Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("\"object\"", error.Reason, StringComparison.Ordinal);
+        Assert.DoesNotContain("failed", error.Reason, StringComparison.Ordinal);
     }
 
     [Fact]
