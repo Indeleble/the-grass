@@ -72,9 +72,10 @@ Ningún caso prueba un nodo de frontera a menos de `s` de un nodo de clic. Hace 
 - **P10**: correcta. Es alcance nuevo, va en una historia posterior de Editar y no amplía la 080 (práctica 2 de épica). Cuando se decida, «Fuera de alcance» tiene que enlazar esa historia o una fila de pendiente de la épica (`spikes.md`, regla 5).
 
 ### m6 · menor · `historia-080…md` CA-H080-2b
-- **Defecto**: `MoveNode` no mueve el nodo. Crea un nodo nuevo (`EditRoadHandlers.cs:78`), retira los dos tramos y añade otros nuevos con su orden de obra (`:83-87`). Después de mover, N ya no existe y los dos tramos están en obra. Por M3, `DeleteCurve` sobre el nodo nuevo da `not_editable`: no se acepta con 1 mm ni da `no_such_target` con 2 mm.
-- **Escenario**: el test de CA-2b mueve N 1 mm y manda `DeleteCurve(N)`. Sale `no_such_target`, porque N quedó sin tramos vivos. Con el nodo nuevo sale `not_editable`. La aserción «se acepta» falla por un motivo que no es el de la ficha.
-- **Arreglo en la ficha**: en CA-2b, usar el nodo que crea `MoveNode` y terminar la obra de los dos tramos antes de borrar (como en CA-H078-8). Fijar además el orden de validación en el Diseño. Recomiendo primero «es curva de nodo único» (`no_such_target`) y después el estado (`not_editable`). Así una curva movida y en obra da `no_such_target`, y CA-3 sigue igual.
+`MoveNode` crea un nodo nuevo y tramos nuevos en obra (`EditRoadHandlers.cs:78-87`); por M3 el test de CA-2b daba `not_editable`/`no_such_target` por un motivo ajeno. Arreglo: usar el nodo nuevo, terminar la obra antes de borrar y fijar el orden de validación (curva → `no_such_target`, luego estado → `not_editable`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso de `cc906fde` (2026-12-22, solo lo cambiado; ficha 080)
+**Cerrado m6**: CA-H080-2b usa el nodo nuevo de `MoveNode` (`EditRoadHandlers.cs:78-87`) y termina la obra de los dos tramos antes de borrar; el orden de validación queda fijado en el Diseño (primero curva de nodo único → `no_such_target`, después estado → `not_editable`) y es coherente con CA-H080-3. Sin hallazgos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
