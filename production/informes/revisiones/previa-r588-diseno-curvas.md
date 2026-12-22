@@ -1,4 +1,4 @@
-# Revisión previa: r588-diseno-curvas (fichas 076-079)
+# Revisión previa: r588-diseno-curvas (fichas 076-080)
 
 > **Revisor**: r589-previa-diseno (Opus, solo lectura, criterio qa-tester) · **Fecha**: 2026-12-22
 > **Diff**: `main...sesion/r588-diseno-curvas` (`dfebb797`, solo `production/stories/herramientas-de-trazado/`)
@@ -49,5 +49,27 @@
 - **P2**: incompleta. Falta la opción «un solo nodo entre las dos curvas» (el recto se funde en una de ellas). Es la única que cumple a la vez la lectura literal y que cada curva se pueda borrar sola (ver M2).
 - **Falta P5**: qué se borra con la curva de nodo único. CA-H079-9 dice «medio arco a cada lado, como se decidió», pero ni el informe de impacto ni la nota de ADR-0016 lo recogen. Si nadie lo ha decidido, es una pregunta para el usuario.
 
+## Repaso de `e9f7e8d1` (2026-12-22, solo lo cambiado; fichas 076-080)
+**Cerrados**: M1 (riesgo reescrito; CA-H078-2 exige que solo las dos tiras toquen el nodo, cuenta las piezas y prueba ±1 mm; CA-H077-2b da la cota; archivos «1 probable + 3 condicionales» con el fallo inicial esperado), M2 (reglas 3a-3c; CA-H077-4 con cinco casos; CA-H079-9 alineada con P2), m1 (CA-H079-3 a/b), m2 (comparación por tramo antiguo con las dos excepciones contadas) y m3.
+**P1-P5 bien aplicadas**: P1 (regla 5), P2 (3b), P3 (CA-H079-7: rechazo `node_spacing`, sin unir ni quitar, frontera s−1/s), P4 (CA-H078-8: no se rehace, rechazo a los dos lados del radio mínimo) y P5 (historia 080). Las dos fichas que contradicen la regla 11 quedan fuera de `Lista` hasta el cambio en modo admin. Es correcto.
+
+**P6a (extremo menor en X, Y)**: vale como desempate (no depende del sentido, y descarta bien el punto medio). Pero choca con 3c: si ese extremo queda a menos de `s` de un nodo de clic y el otro no, 3c quita el nodo de frontera y las dos curvas acaban en el mismo tramo. Eso rompe P2 sin necesidad. Recomiendo elegir el extremo que sobrevive a 3c y usar (X, Y) solo si empatan (ver m5). **P7 (no rechazar por distancia)**: correcta. Es lo que ya hace `DeleteSegment`, que tampoco mira la distancia (`EditRoadHandlers.cs:313-323`). Hay que avisar al usuario de una consecuencia: los dos extremos sueltos (≈ 1 m) no se pueden volver a unir con un tramo directo, porque la herramienta impide dos clics a menos de `s` (`ToolPlan.cs:24-27`). Habría que redibujar.
+
+### M3 · medio · `historia-080…md:20-23` y CA-H080-3 (`:29`): el estado de obra de lo que se queda
+- **Defecto**: «quitar la media curva y dejar el resto» es, en la red, partir el tramo y terminar una parte. `RoadNetwork.Split` (`RoadNetwork.cs:228-230`) deja las partes en el estado que tenía el tramo. El precedente `SplitSection` rechaza un tramo con la obra sin terminar con `not_editable` (D78: una orden no se parte en dos, `EditRoadHandlers.cs:243-250`). El paso 4 de la ficha («lo que está en obra se cancela con su orden») cancelaría el tramo entero, recto incluido, y eso contradice P5. CA-3 solo mira `CanEnd`, que admite tramos en obra (`:395`).
+- **Escenario**: una curva de 30° recién confirmada, con sus dos tramos en obra. El tramo pasa `CanEnd`, `End` lo cancela entero (`:416`) y la red se queda sin los dos rectos. Ningún criterio lo detecta.
+- **Arreglo en la ficha**: decidir y fijarlo con un CA. La recomendada es seguir D78: solo `Built`/`Cut` (y nunca la pasarela); si no, `not_editable` y nada cambia. Añadir que los rectos se quedan en su estado y que solo las medias curvas pasan a desmontadas. Cambiar el 4.º archivo por `RoadNetwork.cs` (`Split`). Avisar además de que no se reutiliza `SplitSection`: su `PartOf` cambia las primitivas por cuerdas (`:280-286`), y CA-1 pide «las mismas primitivas». Su `CanCutAt` también exige partes de al menos `s` (`:296-305`), y una media curva siempre mide menos.
+
+### M4 · medio · `historia-080…md:19` y CA-H080-2 (`:28`): qué es «curva de nodo único» no se puede comprobar
+- **Defecto**: la condición «mismo centro y radio dentro de la cota de CA-H077-2b» mezcla magnitudes. Esa cota es un desvío lateral de la tangente (1 mm a una cuerda) y no sirve como tolerancia de centro ni de radio. Además, no se dice qué pasa tras `MoveNode` (P4): las flechas se conservan y los puntos se mueven, así que las dos mitades dejan de compartir centro.
+- **Escenario**: alguien mueve el nodo central de la curva de 30° (es Construible) y luego la borra. Puede salir `no_such_target` en silencio o borrarse algo que ya no es una curva, según cómo se implemente la tolerancia. Ningún criterio lo fija.
+- **Arreglo en la ficha**: definir el predicado en enteros (por ejemplo, las dos primitivas finales son arcos, giran hacia el mismo lado y su unión reproduce un arco que cumple `ArcRadius.IsAtLeast` con la flecha redondeada de la 077), con un caso de frontera. Añadir a CA-2 el caso «después de `MoveNode`», con el resultado que se decida.
+
+### m4 · menor · CA-H080-4 (`:30`) y paso 3 del diseño (`:22`)
+Un tramo entre dos nodos de curva seguidos lleva **dos** medias curvas, una de cada curva, y nunca «solo media curva». Con los arcos tocándose, el primer borrado no puede dejar el tramo vacío. Hay que escribir los nodos y tramos esperados después de cada uno de los dos borrados, en los dos casos (con recto y sin recto), y decir qué nodo queda en el punto donde se tocan.
+
+### m5 · menor · `historia-077…md` CA-H077-4 (3b seguida de 3c)
+Ningún caso prueba un nodo de frontera a menos de `s` de un nodo de clic. Hace falta uno, con el resultado de la opción que el usuario elija en P6a.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Hallazgos abiertos: 4
