@@ -472,6 +472,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | proceso del agua de cada sitio de camino (con histéresis y cadencia) | `roads.site_water` | código (caminos 023) |
 | nota del plano: sitio intransitable ahora | `impassable_now` | código (caminos 023) |
 | editar un camino | `roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle` | código (caminos 011); se registran en el montaje 019 |
+| borrar una curva generada entera (provisional) | `roads.delete_curve` | herramientas 080; ADR-0016, nota del 2026-12-22 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
 | confirmar un encargo de terraformación (versión 5: muros de contención y, en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1 y 019-3) |
