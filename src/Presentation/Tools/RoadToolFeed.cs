@@ -88,9 +88,14 @@ public sealed class RoadToolFeed : ISimulationView
             Declare(declared);
         }
 
+        // A confirmation already under way finishes, and a rejected order gives its plan back, also with the tool closed.
         if (toolOpen)
         {
             _controller.Frame();
+        }
+        else
+        {
+            _controller.PollConfirmation();
         }
 
         return TakeWhatIsShown();

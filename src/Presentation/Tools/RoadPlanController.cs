@@ -80,7 +80,7 @@ public sealed class RoadPlanController
             return;
         }
 
-        _tool.Confirmation.Poll();
+        PollConfirmation();
         if (RegionArrived() && (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask(_tool);
@@ -90,6 +90,10 @@ public sealed class RoadPlanController
 
         _tool.Seen.Collect();
     }
+
+    /// <summary>Takes the revalidation of a confirmed plan and the orders that came back, with nothing else: what the
+    /// frame of a closed tool still does, so that a plan confirmed just before closing it is sent (previa M-1).</summary>
+    public void PollConfirmation() => _tool?.Confirmation.Poll();
 
     /// <summary>The view took a publication: what the plan is evaluated against may have changed.</summary>
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
