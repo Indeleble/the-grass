@@ -94,7 +94,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 044 | [El anuncio antes del clic](../stories/herramientas-de-trazado/historia-044-anuncio-antes-del-clic.md) | Presentation | Lógica | Implementada | 043 |
 | 045 | [El imán en el valle: anillo del radio real, anuncio y Alt](../stories/herramientas-de-trazado/historia-045-iman-en-el-valle.md) | Game | UI | Implementada | 040, 043, 044 |
 | 046 | [El camino fantasma hasta el cursor, con sus uniones con lo construido](../stories/herramientas-de-trazado/historia-046-fantasma-hasta-el-cursor-y-uniones-con-lo-construido.md) | Presentation + Game | UI | Implementada | 038, 040, 043, 045 |
-| 046b | [El camino fantasma en el valle](../stories/herramientas-de-trazado/historia-046b-el-fantasma-en-el-valle.md) | Presentation + Game | UI | Bloqueada (076 o decisión del usuario) | 045, 046 |
+| 046b | [El camino fantasma en el valle](../stories/herramientas-de-trazado/historia-046b-el-fantasma-en-el-valle.md) | Presentation + Game | UI | Lista | 045, 046 |
 | 076 | [El coste del camino fantasma cabe en el presupuesto](../stories/herramientas-de-trazado/historia-076-el-coste-del-camino-fantasma-cabe-en-el-presupuesto.md) | Presentation | Lógica | Borrador | 046 |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |

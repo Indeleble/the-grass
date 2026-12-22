@@ -1,7 +1,7 @@
 # Historia 046b: El camino fantasma en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera la decisión del usuario sobre el coste; ver historia 076)
+> **Estado**: Lista (decisión del usuario del 2026-12-22: sale ya con el exceso de coste anotado; lo arregla la 076)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
