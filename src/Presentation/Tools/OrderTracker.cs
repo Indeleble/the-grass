@@ -68,6 +68,18 @@ public sealed class OrderTracker(IPlayerCommandInbox inbox)
     /// </summary>
     public IReadOnlyList<TrackedOrder> TakeSettled(string toolId)
     {
+        // A tool asks every frame while an order of it is queued, so a frame with nothing settled reserves nothing. The
+        // lambdas live in another method: their closure is created on entering the method that captures toolId.
+        if (_settled.Count == 0)
+        {
+            return Array.Empty<TrackedOrder>();
+        }
+
+        return Take(toolId);
+    }
+
+    private List<TrackedOrder> Take(string toolId)
+    {
         var taken = _settled.FindAll(order => order.Label.ToolId == toolId);
         _settled.RemoveAll(order => order.Label.ToolId == toolId);
         return taken;

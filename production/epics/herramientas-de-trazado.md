@@ -98,6 +98,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 076 | [El coste del camino fantasma cabe en el presupuesto](../stories/herramientas-de-trazado/historia-076-el-coste-del-camino-fantasma-cabe-en-el-presupuesto.md) | Presentation | Lógica | Borrador | 046 |
 | 077 | [Dónde van los nodos de un trazo con curvas](../stories/herramientas-de-trazado/historia-077-los-nodos-de-un-trazo-con-curvas.md) | Simulation | Lógica | Implementada | 039 |
 | 078 | [La red admite nodos de curva](../stories/herramientas-de-trazado/historia-078-la-red-admite-nodos-de-curva.md) | Simulation | Integración | Implementada | 077 |
+| 079b | [El contacto en el nodo de curva junto a un cruce no es solape](../stories/herramientas-de-trazado/historia-079b-el-contacto-en-el-nodo-de-curva-junto-a-un-cruce-no-es-solape.md) | Simulation | Lógica | Lista | 078 |
 | 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Lista | 077, 078 |
 | 080 | [Borrar una curva de nodo único](../stories/herramientas-de-trazado/historia-080-borrar-una-curva-de-nodo-unico.md) | Simulation | Lógica | Borrador (bloqueada) | 079 |
 | 081 | [Confirmar con Intro o segundo clic, y deshacer con el derecho](../stories/herramientas-de-trazado/historia-081-confirmar-con-intro-y-segundo-clic-y-deshacer-con-el-derecho.md) | Presentation + Game | UI | Partida | en 081a y 081b |
@@ -139,7 +140,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 074 | [Los extremos del plano que se unen entre sí comparten una parada](../stories/herramientas-de-trazado/historia-074-los-extremos-que-se-unen-entre-si-comparten-una-parada.md) | Simulation | Lógica | Lista | 069 |
 | 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Borrador | 069 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Partida | en 018b-2a, 018b-2b y 018b-2c |
-| 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Lista | 018b-1b |
+| 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Implementada | 018b-1b |
 | 018b-2b | [Marca «en cola» y motivo del rechazo](../stories/herramientas-de-trazado/historia-018b-2b-marca-en-cola-y-rechazo.md) | Presentation + Game | UI | Partida | en 2b-1, 2b-2 y 2b-3 |
 | 018b-2b-1 | [Planos en cola y motivo, en la herramienta](../stories/herramientas-de-trazado/historia-018b-2b-1-cola-y-motivo-en-la-herramienta.md) | Presentation | Lógica | Bloqueada (018b-2a) | 018b-2a |
 | 018b-2b-2 | [«En cola» y rechazo en el panel](../stories/herramientas-de-trazado/historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) | Game | UI | Bloqueada (2b-1) | 018b-2b-1 |
