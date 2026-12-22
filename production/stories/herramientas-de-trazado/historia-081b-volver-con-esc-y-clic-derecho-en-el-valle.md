@@ -1,7 +1,7 @@
 # Historia 081b: Volver con Esc y clic derecho en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de la 081a (partida de la 081 por r617, 2026-12-22; archivos contados contra `main` `da82bcff`)
+> **Estado**: Lista, en espera de que `sesion/r642-036` esté integrada: reclama `src/Game/Valley/ValleyView.cs`, que esta historia necesita (el selector a la cámara para resolver Esc con el perfil activo y unir los dos avisos con `ToolSelector.Back`; sin rodeo limpio). La 081a ya está `Implementada` en `sesion/r644-081` sin tocar `ValleyView.cs` (r644, 2026-12-22; partida de la 081 por r617, archivos contados contra `main` `da82bcff`)
 > **Capa**: Presentación
 > **Tipo**: UI (lógica con test)
 > **Estimación**: S
