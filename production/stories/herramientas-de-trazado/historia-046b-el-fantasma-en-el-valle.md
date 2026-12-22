@@ -67,6 +67,14 @@ El arco ajustado por el quiebro dibujado sale del pie girado hacia el sur: en el
 - `dotnet build src/Game/TheGrass.Game.csproj`: 0 advertencias, 0 errores. `dotnet format --verify-no-changes` sobre lo tocado: limpio. `tools/comprobar-premisas.ps1`: sin hallazgos. `tools/comprobar-deuda.ps1 -Rama`: sin deuda abierta en lo tocado (al empezar y al final).
 - SimCli no se pasa: no cambia Simulation ni la raíz de composición. El día 1 12:00 sigue siendo `b8dd4e089ab7259d` por construcción.
 
+**Arreglos de la previa r590** (2026-12-22):
+- M1. Fallo inicial (`67f68e1e`): `OnASpanOfTheStrokeInProgress_WithAFinishedStrokeNearby_IsAJunctionInTWithTheFittedPlan`: `Assert.Equal() Failure: Expected TJunction, Actual CannotJoin`. El anuncio leía las mitades del trazo terminado cercano, casi paralelo a la rama nueva. Arreglo (`fcf16634`): `FittedPlan` lee solo los lados ajustados del trazo que engancha el imán (los dos extremos son puntos suyos), con el pie a media anchura como mucho. El trazo en curso, que el ensamblador deja en una sola sección con el clic, se lee como está dibujado.
+- m1 (`47ea5642`, refactor): `RoadPlanTopology.SampleAxis` pasa a público y el anuncio lo usa. La copia `SpanCrosses.AxisOf(Stroke)` desaparece. `RoadPlanTopology` entra en la lista de `ArchitectureTests` (DrawsThePieces), igual que `AxisBranch`.
+- m3 (`324697bc`, refactor): `FittedPlan` va a su propio archivo.
+- m2 se descarta en esta rama: los colores y el alfa del fantasma en `PlanDrawing.cs` siguen el criterio del resto de los colores del plano. Es la misma deuda que TD-519; la principal la amplía con `src/Game/Tools/PlanDrawing.cs`.
+- Verde: `Tools` de Presentation 474/474. `Architecture` y `RoadPlanTopology` de Simulation 521/521. `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2213/2213, Simulation 9015/9015. Lentas de Roads: 3/3. `dotnet build src/Game`: 0 advertencias. SimCli Release `--seed 1 --days 1`: día 1 12:00 `b8dd4e089ab7259d`, sin cambios (en Simulation solo cambia la visibilidad).
+- `comprobar-deuda.ps1 -Rama`: aparecen TD-368 (su disparador, una clase de `Game` que lea una publicación, no se cumple) y TD-467 (ya tiene la historia 075). Ninguna se paga aquí.
+
 **Captura y medida pendientes** (CA-H046b-2, -3, -4; sesión sin ventana: no se ha tomado ninguna ni se da por hecha). Para reproducirlas:
 1. Lanzar el juego desde `src/Game` con `-- --seed development` (`HostedGame.DevelopmentSeed`) y esperar al valle.
 2. C (caminos, Trazar). En llano, construir un camino recto de unos 40 m con un nodo intermedio (clic, clic, clic, Intro y confirmar; la obra es al instante).
@@ -82,6 +90,7 @@ Autorrevisión de la sesión (2026-12-22), tras el filtro sin modelo (`comprobar
 - Fotograma: con el cursor quieto, `Frame` compara una estructura y vuelve; `Ghost` devuelve el mismo objeto; el nodo compara referencias. Sin reservas (test). Al moverse el cursor se reserva lo que reservan el corte y el anuncio, y una lista de marcas con la del fantasma. El coste por movimiento es el de la 046a (lo arregla la 076).
 - Menores aceptados: (m1) `MagnetAnnouncement.Of` tiene 5 parámetros (el 5.º, opcional, es el plano del fantasma), sobre los 4 orientativos; agruparlos sería un tipo para un solo uso. (m2) `MagnetAnnouncement.cs` pasa de unas 255 a unas 400 líneas en 5 clases, ninguna de más de 300. (m3) `SpanCrosses.AxisOf(Stroke)` repite el muestreo de `RoadPlanTopology.SampleAxis`, que es `internal` de Simulation; hacerlo público sería un 6.º archivo.
 - Sugerencias pendientes: ninguna más.
+- Revisión independiente previa (r590, CON DEFECTOS): M1, m1 y m3 están corregidos en la rama (ver Evidencias). m2 se descarta y va a TD-519. Falta el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
