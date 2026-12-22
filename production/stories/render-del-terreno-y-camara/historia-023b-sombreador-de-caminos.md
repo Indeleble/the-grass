@@ -1,7 +1,7 @@
 # Historia 023b: Caminos en el sombreador del terreno
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 023a y 028b-2; la 027 ya está Implementada). **2026-12-18, revisión r295 (hallazgos 3 y 4)**: la ficha fija almacenamiento, formato, convenio de muestras y origen de la trama (sección «Contrato del campo», decisiones con `[PREGUNTA: aplicada la recomendada …]` por confirmar con el usuario). Con ellas la historia pasa de 5 a 6 archivos de producción (nace el almacén de teselas) y **se parte en 023b-1 (puerto, almacén e indirección, sin pintar) y 023b-2 (sombreador y datos)**: no pasa a Lista hasta crear las dos fichas. /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 5 archivos de producción recontados; comparte `Terrain3DView.cs`, `TerrainBuildSource.cs` y `ValleyView.cs` con 028b-1/028b-2/019b-3 (`ValleyView.cs`) y 019b-4 (`Terrain3DView.cs`): en serie, después de 028b-2. Permisos: P-S concedido (D128); P-T en uso por 016/027/030 Implementadas, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak. Pide capturas revisadas por el usuario y revisión del `godot-shaders-specialist`
+> **Estado**: Partida (2026-12-22, sesión r623) en [023b-0](historia-023b-0-datos-del-camino-dibujado.md) (datos), [023b-1](historia-023b-1-almacen-de-teselas-de-camino.md) (almacén e indirección, sin pintar) y [023b-2](historia-023b-2-caminos-en-el-sombreador.md) (sombreador y muestra); no se ejecuta, este archivo queda como índice y como fuente del «Contrato del campo». Recuento contra `main` en `74c2833c`: 11 archivos de producción (3 de datos y su binding, 5 de código, el sombreador, `ValleyView.cs` y `RoadFieldSampleTiles.cs`); ver «Partición del 2026-12-22» abajo. Antes: Bloqueada. **2026-12-18, revisión r295 (hallazgos 3 y 4)**: la ficha fija almacenamiento, formato, convenio de muestras y origen de la trama (sección «Contrato del campo», decisiones con `[PREGUNTA: aplicada la recomendada …]` por confirmar con el usuario). Con ellas la historia pasa de 5 a 6 archivos de producción (nace el almacén de teselas) y **se parte en 023b-1 (puerto, almacén e indirección, sin pintar) y 023b-2 (sombreador y datos)**: no pasa a Lista hasta crear las dos fichas. /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 5 archivos de producción recontados; comparte `Terrain3DView.cs`, `TerrainBuildSource.cs` y `ValleyView.cs` con 028b-1/028b-2/019b-3 (`ValleyView.cs`) y 019b-4 (`Terrain3DView.cs`): en serie, después de 028b-2. Permisos: P-S concedido (D128); P-T en uso por 016/027/030 Implementadas, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak. Pide capturas revisadas por el usuario y revisión del `godot-shaders-specialist`
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -60,6 +60,20 @@ Hechos del código: `RoadFieldTile` (022) trae, por trozo de vista, `SamplesPerS
 - src/Game/Valley/ValleyView.cs (de 019a: los lee de `BaseGameContent`; permiso P-S, D128)
 
 5 archivos de producción, recontados contra `main` el 2026-12-17. **Recuento del 2026-12-18**: con el contrato del campo se suman el almacén de capas e indirección (nuevo, en `src/Presentation/View/` si se aísla sin motor para testear el reparto de capas) y `data/game/terrain_view/terrain_view.jsonc` con su esquema (`road_tiles_resident_max`, comentario de la trama): 6 archivos o más. Partición propuesta: **023b-1** (`ITerrainView`, `Terrain3DView`, almacén, `TerrainBuildSource`; escribe y quita teselas sin pintar, con CA-H023b-1 y CA-H023b-8) y **023b-2** (sombreador, datos, `ValleyView`; CA-H023b-2 a 7). Se crean las dos fichas al dar la historia por Lista.
+
+### Partición del 2026-12-22 (sesión r623, recontada contra `main` en `74c2833c`)
+Hechos del código que cambian el plan de 2026-12-18:
+- `Terrain3DView.cs` tiene **349 líneas** (umbral de clase ~300) y la 036 (refactor) sigue sin hacer: el almacén de teselas no cabe dentro; va en una clase de motor propia, `Terrain3DRoadField.cs`, a la que `Terrain3DView` delega `IRoadFieldTarget`.
+- `road_tiles_resident_max`, `road_in_works_fill_opacity_fraction`, `road_in_works_edge_opacity_fraction` y `road_edge_shade_fraction` **no existen** en `data/`; `road_pattern_step_mm` y `road_in_works_colour` siguen en `terrain_view.jsonc`, su esquema y `TerrainViewBinding.cs` (solo los usan el binding y `TerrainViewDataTests`). Son 3 archivos de datos con migración de esquema: historia propia.
+- Ninguna 028b-2 bloquea ya: su código está en `main` y el usuario aceptó sus capturas el 2026-12-22; la línea del borde pasó a la 020a. Lo que queda abierto de la 028b-2 (CA-3, -4, -6) no toca lo que hacen estas historias.
+
+| Parte | Qué | Archivos de producción | Criterios |
+|---|---|---|---|
+| [023b-0](historia-023b-0-datos-del-camino-dibujado.md) | Datos: valores nuevos, retirada de la trama y del color en obras, migración | 3 | CA-H023b-3 (parte de datos), CA-H023b-8 (tope en datos) |
+| [023b-1](historia-023b-1-almacen-de-teselas-de-camino.md) | Puerto, almacén de capas e indirección; escribe y quita teselas sin pintar | 5 | CA-H023b-1, CA-H023b-8, CA-H023b-7 (16 bits) |
+| [023b-2](historia-023b-2-caminos-en-el-sombreador.md) | Sombreador, parámetros desde `data/`, muestra solo en Debug | 4 | CA-H023b-2 a -7, -10, -11 |
+
+Orden: 023b-0 en paralelo con la 036 y la 020a (no comparten archivos); 023b-1 después de la 036 (`Terrain3DView.cs`); 023b-2 después de la 023b-1 y de la 020a (`ValleyView.cs`, y el sombreador si la 020a lo toca).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
