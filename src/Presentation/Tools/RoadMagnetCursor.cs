@@ -102,6 +102,7 @@ public sealed class RoadMagnetNetworkTap(ISimulationView view) : ISimulationView
 /// <summary>What the cursor of the magnet needs of the valley.</summary>
 /// <param name="Network">The network of the last publication the view took; null before the first.</param>
 /// <param name="GroundUnder">The point of the ground under the cursor, or null.</param>
+/// <param name="Marks">The model of the drawing, whose ghost follows the resolved point (story 046b); none without it.</param>
 public sealed record RoadMagnetCursorSetup(
     RoadMagnetParameters Parameters,
     ToolSelector Selector,
@@ -110,7 +111,8 @@ public sealed record RoadMagnetCursorSetup(
     MagnetJoinRules Rules,
     ActionResolver Resolver,
     Func<ScreenPoint, Vector3?> GroundUnder,
-    IMagnetCursorScreen Screen);
+    IMagnetCursorScreen Screen,
+    PlanMarkModel? Marks = null);
 
 /// <summary>
 /// The magnet under the cursor of the roads tool (rule 11, story 045): asks for the resolved point only when the cursor,
@@ -144,6 +146,12 @@ public sealed class RoadMagnetCursor
 
     /// <summary>What the marker shows; null for nothing.</summary>
     public MagnetMark? Shown { get; private set; }
+
+    /// <summary>
+    /// The point the click would place at the last frame, with its anchor, engaged or not (story 046b); null when the
+    /// cursor is over no ground or the roads tool is not drawing.
+    /// </summary>
+    public MagnetResult? Resolved { get; private set; }
 
     private ToolOptions Options => _setup.Selector.Options(ToolKind.Roads);
 
@@ -213,22 +221,27 @@ public sealed class RoadMagnetCursor
         }
 
         _asked = inputs;
-        var shown = inputs.Cursor is { } point && _setup.GroundUnder(point) is { } ground ? MarkAt(point, ground) : null;
+        Resolved = inputs.Cursor is { } point && _setup.GroundUnder(point) is { } ground ? ResolveAt(point, ground) : null;
+
+        // Out of Roads/Draw there is no point, so no ghost of a click that places no road (rule 11).
+        _setup.Marks?.Follow(Resolved, inputs.Network);
+        var shown = Resolved is { } result ? MarkOf(result, inputs.Network) : null;
         var changed = shown != Shown;
         Shown = shown;
         return changed;
     }
 
-    // With an anchor, the ring and the announcement; too far to join, the announcement alone (story 044).
-    private MagnetMark? MarkAt(ScreenPoint cursor, Vector3 ground)
+    // With an anchor, the ring and the announcement; too far to join, the announcement alone (story 044). The
+    // announcement reads the plan of the ghost, which the evaluator will read (story 046b).
+    private MagnetMark? MarkOf(MagnetResult result, PublishedRoadNetwork? network)
     {
-        var result = ResolveAt(cursor, ground);
         if (result.Target == MagnetTarget.None && !result.MustComeCloser)
         {
             return null;
         }
 
-        var announcement = MagnetAnnouncement.Of(result, _setup.Plan, _setup.Network(), _setup.Rules);
+        var announcement = MagnetAnnouncement.Of(
+            result, _setup.Plan, network, _setup.Rules, _setup.Marks?.Ghost?.WithTheClick);
         double? ring = result.MustComeCloser
             ? null
             : RingRadiusM(_setup.Parameters, _setup.Screen.MetresPerPixelAt(result.Point));

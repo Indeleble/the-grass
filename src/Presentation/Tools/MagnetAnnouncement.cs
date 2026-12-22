@@ -54,8 +54,12 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
 
     /// <summary>The announcement for the resolved point and the stroke in progress; null when it joins nothing.</summary>
     /// <param name="network">The network of the last publication the view took; null before the first.</param>
+    /// <param name="withTheClick">
+    /// The plan as the click on <paramref name="result"/> would leave it, fitted as the evaluator reads it (the plan of
+    /// the ghost, story 046b); null when there is none.
+    /// </param>
     public static MagnetAnnouncement? Of(
-        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules)
+        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules, RoadPlan? withTheClick = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(rules);
@@ -64,14 +68,16 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
             return Plain(MagnetJoin.ZoomInToJoin, 0, 0);
         }
 
-        if (JoinSite.Of(result, plan, network, rules.WidthMm) is not { } site)
+        if (JoinSite.Of(result, plan, network, rules.WidthMm) is not { } drawn)
         {
             return null;
         }
 
         var from = plan.CurrentPlanStroke is { } current && current.Points[^1] != result.Point ? current.Points[^1] : (Mm2?)null;
+        var fitted = FittedPlan.Of(withTheClick, plan, result.Point);
+        var site = fitted?.Site(drawn, result) ?? drawn;
         var (before, after) = (site.Branches.Length, site.Branches.Length + 1);
-        if (CauseOf(site, result.Point, from, rules) is { } reason)
+        if (CauseOf(site, result.Point, AddedBranch(from, site, fitted, rules.WidthMm), rules) is { } reason)
         {
             return new(MagnetJoin.CannotJoin, Texts[MagnetJoin.CannotJoin], ReasonKey(reason), before, after);
         }
@@ -82,10 +88,17 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
 
     private static MagnetAnnouncement Plain(MagnetJoin join, int before, int after) => new(join, Texts[join], null, before, after);
 
+    // The new road from the point: over the fitted side the click ends, or the straight line back to the last point
+    // of the stroke in progress without the plan of the ghost; none without a stroke in progress.
+    private static JunctionBranch? AddedBranch(Mm2? from, JoinSite site, FittedPlan? fitted, int widthMm) =>
+        from is { } start
+            ? fitted?.NewBranch(site.Branches.Length) ?? new JunctionBranch(site.Branches.Length, start, widthMm)
+            : null;
+
     // The texts of the reasons are those of the evaluator's codes (story 018a-4).
     private static TextKey ReasonKey(string code) => new($"tools.reason.{code}");
 
-    private static string? CauseOf(JoinSite site, Mm2 point, Mm2? from, MagnetJoinRules rules)
+    private static string? CauseOf(JoinSite site, Mm2 point, JunctionBranch? added, MagnetJoinRules rules)
     {
         if (site.RepeatsTheFirstSpan)
         {
@@ -97,12 +110,12 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
             return branches.Reason;
         }
 
-        if (from is not { } start)
+        if (added is not { } branch)
         {
             return null;
         }
 
-        JunctionBranch[] all = [.. site.Branches, new(site.Branches.Length, start, rules.WidthMm)];
+        JunctionBranch[] all = [.. site.Branches, branch];
         return rules.Limits.CheckAngles(point, all)?.Reason;
     }
 }
@@ -177,7 +190,7 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
     // The two halves of the axis at the foot, each from the foot on: towards the start and towards the end. Each
     // leaves the foot along its tangent and stops at the points of the stroke, as the evaluator reads a branch
     // (AxisBranch, previa r572 M1 and M2).
-    private static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm, IReadOnlySet<Mm2> stops)
+    public static JunctionBranch[] Along(ReadOnlyMemory<Mm2> polyline, Mm2 foot, int widthMm, IReadOnlySet<Mm2> stops)
     {
         var segment = ClosestSegment(polyline, foot);
         Mm2[][] halves = [FromThe(foot, polyline[..(segment + 1)].ToArray().Reverse()), FromThe(foot, polyline[(segment + 1)..].ToArray())];

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -17,7 +18,61 @@ namespace TheGrass.Presentation.Tools;
 /// </summary>
 /// <param name="Mark">The part from the last point to the resolved point, "calculating" until the query arrives.</param>
 /// <param name="Pieces">The pieces of the plan with the ghost in it, as the click would make them.</param>
-public sealed record PlanGhost(PlanMark Mark, PlanPieceSet Pieces);
+/// <param name="WithTheClick">The plan as the click would leave it, fitted, as the evaluator reads it (story 046b).</param>
+public sealed record PlanGhost(PlanMark Mark, PlanPieceSet Pieces, RoadPlan WithTheClick);
+
+/// <summary>
+/// The pieces of a built road the plan changes, apart from the rest, so the drawing gives them the look of the class
+/// "existing that changes" (ADR-0017 D9, story 046b) while they have no class of their own yet.
+/// </summary>
+public static class ChangingPieces
+{
+    /// <returns>Over the same vertices and border: the others, and those that change a built road with no class.</returns>
+    /// <remarks>
+    /// [PREGUNTA: aplicada la recomendada — a piece that changes a built road and has a class of the answer is drawn
+    /// with its class: validity is never hidden behind "existing that changes". In the ghost they have none.]
+    /// </remarks>
+    public static (PlanPieceSet Others, PlanPieceSet Changing) Split(PlanPieceSet pieces)
+    {
+        ArgumentNullException.ThrowIfNull(pieces);
+        if (!pieces.Pieces.Any(IsChanging))
+        {
+            return (pieces, PlanPieceSet.Empty);
+        }
+
+        return (
+            pieces with { Pieces = [.. pieces.Pieces.Where(piece => !IsChanging(piece))] },
+            pieces with { Pieces = [.. pieces.Pieces.Where(IsChanging)] });
+    }
+
+    private static bool IsChanging(PlanPiece piece) => piece is { ChangesExisting: true, Class: PlanMarkClass.Unknown };
+}
+
+/// <summary>The meshes of the pieces that keep their class and of those that change a built road.</summary>
+public sealed record PlanMeshPair(PlanMesh Others, PlanMesh Changing)
+{
+    public static PlanMeshPair Empty { get; } = new(PlanMesh.Empty, PlanMesh.Empty);
+
+    /// <summary>Why some piece was only partly cut, from either mesh, or null.</summary>
+    public string? Failure => Others.Failure ?? Changing.Failure;
+}
+
+/// <summary>
+/// The two meshes of <see cref="ChangingPieces"/>, each with its own cache (story 059), so the rings of one do not
+/// push out those of the other. Used by one job at a time.
+/// </summary>
+public sealed class PlanMeshPairCache
+{
+    private readonly PlanMeshCache _others = new();
+    private readonly PlanMeshCache _changing = new();
+
+    /// <inheritdoc cref="PlanMeshCache.OfCancellable"/>
+    public PlanMeshPair OfCancellable(PlanPieceSet pieces, int maxEdgeMm, CancellationToken cancel)
+    {
+        var (others, changing) = ChangingPieces.Split(pieces);
+        return new(_others.OfCancellable(others, maxEdgeMm, cancel), _changing.OfCancellable(changing, maxEdgeMm, cancel));
+    }
+}
 
 /// <summary>
 /// Cuts the plan with the click on the resolved point into the pieces of the simulation (038), in the frame (ADR-0016
@@ -96,7 +151,7 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules));
         var mark = new PlanMark(
             PlanMarkClass.Unknown, [CalculatingKey], [PlanCut.MetresOf(current.Points[^1]), PlanCut.MetresOf(click.Point)]);
-        return new GhostCut(cut, mark, SectionsKept(plan, assembled.Plan));
+        return new GhostCut(cut, mark, SectionsKept(plan, assembled.Plan), assembled.Plan);
     }
 
     // The sections the click leaves as they are placed: those before the first it changes. The click changes the
@@ -129,10 +184,11 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
 
 /// <summary>A ghost as it was cut, before the classes of an answer are given to it.</summary>
 /// <param name="SectionsKept">The first sections of the plan, which the click leaves as they are placed.</param>
-internal sealed record GhostCut(PlanCut Cut, PlanMark Mark, int SectionsKept)
+/// <param name="WithTheClick">The plan the pieces were cut from, as the assembler fitted it.</param>
+internal sealed record GhostCut(PlanCut Cut, PlanMark Mark, int SectionsKept, RoadPlan WithTheClick)
 {
     /// <summary>The ghost with the classes of the answer to the plan as placed: the new geometry has none.</summary>
-    public PlanGhost Classed(PlanEvaluation? evaluation) => new(Mark, Cut.Classed(evaluation, SectionsKept));
+    public PlanGhost Classed(PlanEvaluation? evaluation) => new(Mark, Cut.Classed(evaluation, SectionsKept), WithTheClick);
 }
 
 /// <summary>The pieces of one version of the plan, as they were cut.</summary>

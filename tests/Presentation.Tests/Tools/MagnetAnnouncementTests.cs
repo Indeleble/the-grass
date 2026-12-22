@@ -33,6 +33,10 @@ public class MagnetAnnouncementTests
 
     private static readonly MagnetJoinRules Rules = new(TestStrokeLimits.Junctions, WidthMm);
 
+    // On the line from (100 m, 100 m) to the bend at (120 m, 100 m), 5 m before it: the minimum radius of 3 m rounds
+    // the 60° bend from 1.73 m before it, so the foot is 3.27 m from where the line meets the arc.
+    private static readonly Mm2 FootNextToTheBend = new(115_000, 100_000);
+
     private readonly ToolPlan _plan = new(SpacingMm);
     private readonly RoadNetwork _network = new(4, 4, 32_000);
     private readonly RoadId _road;
@@ -289,6 +293,61 @@ public class MagnetAnnouncementTests
         Assert.Equal(expected, Announce(onIt)?.Join);
     }
 
+    // CA-H046b-5 (P3 of the previa r570): a T on the line of a stroke of the plan next to a bend the assembler rounds
+    // with the minimum radius. The evaluator reads the branch towards the bend over the fitted stroke, which stops
+    // where the line meets the arc, not over the corner as it was drawn (an arc fitted through it strays by degrees).
+    // Branches half a degree either side of union_angulo_min_grados from the line, on both sides.
+    [Theory]
+    [InlineData(29.5, MagnetJoin.CannotJoin)]
+    [InlineData(30.5, MagnetJoin.TJunction)]
+    [InlineData(-29.5, MagnetJoin.CannotJoin)]
+    [InlineData(-30.5, MagnetJoin.TJunction)]
+    public void OnTheLineOfAStrokeOfThePlanNextToARoundedBend_TheAngleIsToTheFittedLine(double fromTheLine, MagnetJoin expected)
+    {
+        var stroke = FinishedStroke((100, 100), (120, 100), BendOf60DegreesFrom(120, 100));
+        var foot = new MagnetResult(FootNextToTheBend, default, MagnetTarget.PlanSpan) { Stroke = stroke, PointIndex = -1 };
+        // Short enough not to cross the side after the bend on the north.
+        PlaceAt(FootNextToTheBend, fromTheLine, metres: 3);
+
+        var announcement = MagnetAnnouncement.Of(foot, _plan, Publish(), Rules, WithTheClick(foot));
+
+        Assert.Equal(expected, announcement?.Join);
+    }
+
+    // CA-H046b-5: the new branch is read off the fitted stroke of the click as well, up to the cursor: a join to a
+    // middle point of the plan still has its two branches and the new one.
+    [Fact]
+    public void OnAMiddlePointOfThePlan_WithTheFittedPlan_JoinsItFromTwoToThree()
+    {
+        var stroke = FinishedStroke((100, 100), (120, 100), (140, 100));
+        _plan.PlacePoint(120, 80);
+        var onIt = OnThePlan(stroke, 1);
+
+        var announcement = MagnetAnnouncement.Of(onIt, _plan, Publish(), Rules, WithTheClick(onIt));
+
+        Assert.Equal(MagnetJoin.NodeJoin, announcement?.Join);
+        Assert.Equal((2, 3), (announcement?.BranchesBefore, announcement?.BranchesAfter));
+    }
+
+    // Previa r590 M1: a T on a span of the stroke in progress reads its branches off that stroke, not off the halves
+    // of a finished stroke of the plan nearby, even when the assembler leaves the stroke in progress one section with
+    // the click. The finished one runs almost along the new branch: read off it, the angle would forbid the T.
+    [Fact]
+    public void OnASpanOfTheStrokeInProgress_WithAFinishedStrokeNearby_IsAJunctionInTWithTheFittedPlan()
+    {
+        FinishedStroke((105, 160), (115, 160));
+        foreach (var (x, z) in new[] { (100, 100), (140, 100), (140, 130), (110, 130) })
+        {
+            _plan.PlacePoint(x, z);
+        }
+
+        var foot = new MagnetResult(new Mm2(110_000, 100_000), default, MagnetTarget.PlanSpan) { PointIndex = -1 };
+
+        var announcement = MagnetAnnouncement.Of(foot, _plan, Publish(), Rules, WithTheClick(foot));
+
+        Assert.Equal(MagnetJoin.TJunction, announcement?.Join);
+    }
+
     // CA-H044-4
     [Theory]
     [InlineData("tools.snap.t_junction")]
@@ -351,6 +410,19 @@ public class MagnetAnnouncementTests
         var radians = degrees * Math.PI / 180;
         _plan.PlacePoint((from.X / 1000.0) + (metres * Math.Cos(radians)), (from.Z / 1000.0) - (metres * Math.Sin(radians)));
     }
+
+    // The plan as the click on the result leaves it, fitted by the assembler of the tool, as the ghost cuts it.
+    private RoadPlan WithTheClick(MagnetResult click)
+    {
+        var current = _plan.CurrentPlanStroke!;
+        var withTheClick = new PlanStroke(
+            [.. current.Points, click.Point], [.. current.Anchors, click.Anchor], [.. current.Spans, default(PlanSpan)]);
+        return new RoadPlanAssembler(WidthMm, typeId: 0, TestStrokeLimits.Dirt).Assemble([.. _plan.Strokes, withTheClick]).Plan;
+    }
+
+    // 20 m on from the point, turned 60° to the left (north, −Z) from the east.
+    private static (double X, double Z) BendOf60DegreesFrom(double x, double z) =>
+        (x + (20 * Math.Cos(Math.PI / 3)), z - (20 * Math.Sin(Math.PI / 3)));
 
     private PlanStroke FinishedStroke(params (double X, double Z)[] points)
     {

@@ -65,8 +65,10 @@ public partial class RoadToolNode : Node3D
     private RoadToolInput? _input;
     private ITextCatalogue _catalogue = null!;
     private IReadOnlyList<PlanMark>? _drawnMarks;
+    private PlanGhost? _drawnGhost;
     private bool _languageChanged;
     private string? _reportedFailure;
+    private string? _reportedGhostFailure;
 
     public override void _Ready()
     {
@@ -89,7 +91,7 @@ public partial class RoadToolNode : Node3D
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
-            new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground))));
+            new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground)), world.Marks));
         _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt);
         Subscribe();
     }
@@ -102,8 +104,8 @@ public partial class RoadToolNode : Node3D
     /// </summary>
     public void ShowResult(PreviewResult? result) => _marks.Show(result);
 
-    // The model gives the same list while nothing changes, and rebuilds its pieces with it, so drawing again is a
-    // reference comparison.
+    // The model gives the same list and the same ghost while nothing changes, and rebuilds its pieces with them, so
+    // drawing again is a reference comparison. The magnet moves the ghost first (story 046b).
     public override void _Process(double delta)
     {
         if (_input is null)
@@ -114,15 +116,25 @@ public partial class RoadToolNode : Node3D
         var language = _languageChanged;
         _languageChanged = false;
         ShowMagnet(language);
-        var marks = _marks.Marks;
-        if (ReferenceEquals(marks, _drawnMarks) && !language)
+        var (marks, ghost) = (_marks.Marks, _marks.Ghost);
+        if (ReferenceEquals(marks, _drawnMarks) && ReferenceEquals(ghost, _drawnGhost) && !language)
         {
             return;
         }
 
-        _drawnMarks = marks;
-        _drawing.Redraw(marks, _marks.Pieces);
-        ReportCutFailure(_marks.PiecesFailure);
+        (_drawnMarks, _drawnGhost) = (marks, ghost);
+        if (ghost is null)
+        {
+            _drawing.Redraw(marks, _marks.Pieces, ghost: false);
+        }
+        else
+        {
+            // While there is a ghost its pieces are those of the plan with the click; its part says "calculating".
+            _drawing.Redraw([.. marks, ghost.Mark], ghost.Pieces, ghost: true);
+        }
+
+        Report(_marks.PiecesFailure, ref _reportedFailure, "The plan could not be cut into pieces");
+        Report(_marks.GhostFailure, ref _reportedGhostFailure, "The ghost of the plan could not be cut into pieces");
     }
 
     // The cursor over the interface or out of the window is over no ground (rule 11).
@@ -187,14 +199,14 @@ public partial class RoadToolNode : Node3D
     private void OnPointerMoved(ScreenPoint point) => _pointerOutside = false;
 
     // Told when it changes, not every redraw: the marks are still drawn without their pieces.
-    private void ReportCutFailure(string? failure)
+    private static void Report(string? failure, ref string? reported, string what)
     {
-        if (failure is not null && failure != _reportedFailure)
+        if (failure is not null && failure != reported)
         {
-            GD.PushWarning($"The plan could not be cut into pieces: {failure}");
+            GD.PushWarning($"{what}: {failure}");
         }
 
-        _reportedFailure = failure;
+        reported = failure;
     }
 
 #if TOOLS

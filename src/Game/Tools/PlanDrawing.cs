@@ -27,6 +27,11 @@ public partial class PlanDrawing : MeshInstance3D
     private const int PatternBlockPx = 4;
     private const float PatternShade = 0.55f;
     private const float BorderShade = 0.45f;
+
+    // The border of the ghost, fainter than that of what is placed (rule 11, story 046b): its alpha.
+    // [PREGUNTA: aplicada la recomendada — a value of the greybox next to the others of the drawing of the plan,
+    // none of which is in data/ yet; they move together when the drawing reads the presentation data (ADR-0017 D9).]
+    private const float GhostBorderAlpha = 0.35f;
     private const float LabelLiftM = 3f;
     private const float LabelPixelSizeM = 0.02f;
     private const int LabelFontSizePx = 48;
@@ -40,14 +45,21 @@ public partial class PlanDrawing : MeshInstance3D
     private static readonly Color AdjustedColour = new(0.98f, 0.75f, 0.2f, 0.85f);
     private static readonly Color NotBuildableColour = new(0.9f, 0.25f, 0.3f, 0.85f);
 
+    // "Existing that changes" (ADR-0017 D9): a built road the plan splits or joins, with wide vertical stripes.
+    private static readonly Color ChangingColour = new(0.7f, 0.45f, 0.95f, 0.85f);
+
     private readonly ImmediateMesh _mesh = new();
     private readonly List<string> _lines = [];
     private readonly List<Label3D> _labels = [];
     private readonly StandardMaterial3D[] _materials = new StandardMaterial3D[4];
     private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
+    private readonly StandardMaterial3D[] _ghostBorders = new StandardMaterial3D[4];
+    private StandardMaterial3D _changing = null!;
+    private StandardMaterial3D _changingBorder = null!;
+    private StandardMaterial3D _changingGhostBorder = null!;
     // Only the jobs of the lane use the cache, one after another.
-    private readonly PlanMeshCache _pieceMeshes = new();
-    private PreviewLane<PlanMesh>? _meshes;
+    private readonly PlanMeshPairCache _pieceMeshes = new();
+    private PreviewLane<DrawnMeshes>? _meshes;
     private PlanPieceSet? _drawnPieces;
     private long _meshAsked;
     private string? _reportedFailure;
@@ -69,8 +81,12 @@ public partial class PlanDrawing : MeshInstance3D
         for (var index = 0; index < _borders.Length; index++)
         {
             _borders[index] = MaterialOf(BorderOf(ColourOf((PlanMarkClass)index)), null);
+            _ghostBorders[index] = MaterialOf(GhostBorderOf(ColourOf((PlanMarkClass)index)), null);
         }
 
+        _changing = MaterialOf(ChangingColour, PatternOf((x, _) => x % PatternSizePx < PatternBlockPx));
+        _changingBorder = MaterialOf(BorderOf(ChangingColour), null);
+        _changingGhostBorder = MaterialOf(GhostBorderOf(ChangingColour), null);
         CastShadow = ShadowCastingSetting.Off;
     }
 
@@ -96,7 +112,7 @@ public partial class PlanDrawing : MeshInstance3D
     /// <param name="worker">Where the triangles are worked out: the one of the valley, which stops with the game.</param>
     public void Attach(TerrainHeightSampler ground, float stepM, ITextCatalogue catalogue, IPreviewWorker worker)
     {
-        _meshes = new PreviewLane<PlanMesh>(worker);
+        _meshes = new PreviewLane<DrawnMeshes>(worker);
         _catalogue = catalogue;
         _ground = ground;
         _maxEdgeMm = Math.Max(1, (int)Math.Round(stepM * MillimetresPerMetre));
@@ -104,15 +120,16 @@ public partial class PlanDrawing : MeshInstance3D
 
     /// <summary>
     /// Draws again the pieces of the model, each class with its pattern and colour and its one border, and the text
-    /// of each mark.
+    /// of each mark. Those of a built road that changes, with no class yet, as "existing that changes".
     /// </summary>
-    public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces)
+    /// <param name="ghost">The pieces are those of the ghost (story 046b): what has no class yet has a fainter border.</param>
+    public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces, bool ghost)
     {
         // The model gives the same pieces while the plan and the answer do not change (a change of language): then
         // only the texts are drawn again, and the ground is not sampled again.
         if (!ReferenceEquals(pieces, _drawnPieces))
         {
-            AskForTheMesh(pieces);
+            AskForTheMesh(pieces, ghost);
         }
 
         foreach (var label in _labels)
@@ -128,27 +145,38 @@ public partial class PlanDrawing : MeshInstance3D
     }
 
     // The triangles of each piece come from the cache while its geometry does not change (story 059).
-    private void AskForTheMesh(PlanPieceSet pieces)
+    private void AskForTheMesh(PlanPieceSet pieces, bool ghost)
     {
         _drawnPieces = pieces;
         var (cache, maxEdgeMm) = (_pieceMeshes, _maxEdgeMm);
-        _meshes?.Request(++_meshAsked, cancel => cache.OfCancellable(pieces, maxEdgeMm, cancel));
+        _meshes?.Request(++_meshAsked, cancel => new DrawnMeshes(cache.OfCancellable(pieces, maxEdgeMm, cancel), ghost));
     }
 
-    private void DrawMesh(PlanMesh mesh)
+    private void DrawMesh(DrawnMeshes drawn)
     {
-        ReportCutFailure(mesh.Failure);
+        var (others, changing) = (drawn.Meshes.Others, drawn.Meshes.Changing);
+        ReportCutFailure(drawn.Meshes.Failure);
 
         // The metres of the mesh are relative to its origin, so the node stands there and float keeps its precision.
         // The origin is a point of the map, so it is the global position: the height and the pattern are read at
-        // world points wherever the parents of the node stand (review m4); the parents are never turned.
-        _originM = new Vector2(mesh.Origin.X / MillimetresPerMetre, mesh.Origin.Z / MillimetresPerMetre);
+        // world points wherever the parents of the node stand (review m4); the parents are never turned. The pieces
+        // that change a built road are a mesh of their own, with its own origin, drawn from the same one.
+        var origin = others.VerticesMm.IsEmpty ? changing.Origin : others.Origin;
+        _originM = new Vector2(origin.X / MillimetresPerMetre, origin.Z / MillimetresPerMetre);
         GlobalPosition = new Vector3(_originM.X, 0, _originM.Y);
         _mesh.ClearSurfaces();
-        foreach (var part in mesh.Parts)
+        foreach (var part in others.Parts)
         {
-            DrawSurface(mesh, part.Triangles, Mesh.PrimitiveType.Triangles, _materials[MaterialIndexOf(part.Class)]);
-            DrawSurface(mesh, part.BorderLines, Mesh.PrimitiveType.Lines, _borders[MaterialIndexOf(part.Class)]);
+            var faint = drawn.Ghost && part.Class == PlanMarkClass.Unknown;
+            var index = MaterialIndexOf(part.Class);
+            DrawSurface(others, part.Triangles, Mesh.PrimitiveType.Triangles, _materials[index]);
+            DrawSurface(others, part.BorderLines, Mesh.PrimitiveType.Lines, faint ? _ghostBorders[index] : _borders[index]);
+        }
+
+        foreach (var part in changing.Parts)
+        {
+            DrawSurface(changing, part.Triangles, Mesh.PrimitiveType.Triangles, _changing);
+            DrawSurface(changing, part.BorderLines, Mesh.PrimitiveType.Lines, drawn.Ghost ? _changingGhostBorder : _changingBorder);
         }
     }
 
@@ -171,10 +199,13 @@ public partial class PlanDrawing : MeshInstance3D
             return;
         }
 
+        // From the origin of this mesh to that of the node, in metres.
+        var shift = new System.Numerics.Vector2(
+            (mesh.Origin.X / MillimetresPerMetre) - _originM.X, (mesh.Origin.Z / MillimetresPerMetre) - _originM.Y);
         _mesh.SurfaceBegin(primitive);
         foreach (var index in indices)
         {
-            AddVertex(mesh.Metres[index]);
+            AddVertex(mesh.Metres[index] + shift);
         }
 
         _mesh.SurfaceEnd();
@@ -255,6 +286,8 @@ public partial class PlanDrawing : MeshInstance3D
     private static Color BorderOf(Color colour) =>
         new(colour.R * BorderShade, colour.G * BorderShade, colour.B * BorderShade);
 
+    private static Color GhostBorderOf(Color colour) => BorderOf(colour) with { A = GhostBorderAlpha };
+
     private static StandardMaterial3D MaterialOf(Color colour, Texture2D? pattern) => new()
     {
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
@@ -286,4 +319,7 @@ public partial class PlanDrawing : MeshInstance3D
     }
 
     private static Vector2 ToGodot(System.Numerics.Vector2 metres) => new(metres.X, metres.Y);
+
+    // The meshes worked out in the worker, with whether they were the ghost's when asked.
+    private sealed record DrawnMeshes(PlanMeshPair Meshes, bool Ghost);
 }

@@ -81,6 +81,10 @@ public partial class ArchitectureTests
         // click measures the same angle (herramientas 044, previa r572 M1). A pure function of an axis.
         "TheGrass.Simulation.Roads.AxisBranch",
 
+        // The axis of a fitted stroke as the network samples it, so that the announcement over the plan of the ghost
+        // reads the very vertices the evaluator reads (herramientas 046b, previa r590 m1). Pure functions of a plan.
+        "TheGrass.Simulation.Roads.RoadPlanTopology",
+
         // They only appear in the signature of IRoadNetworkReader, which the empty reader of the plan implements
         // until story 046 gives it the real one; they are values, with no working state.
         "TheGrass.Simulation.Roads.RoadNode",
