@@ -119,6 +119,19 @@ public class StrokeTests
             () => new Stroke([At(0, 0), At(6_000, 0), At(8_000, 0)], [default, new(1_001)]));
     }
 
+    // TD-155: the error of a rejected stroke says which primitive fails, and the check has a name of its own.
+    [Fact]
+    public void ASagittaOverHalfTheChord_IsRejectedNamingItsPrimitive()
+    {
+        var error = Assert.Throws<ArgumentException>(
+            () => new Stroke([At(0, 0), At(6_000, 0), At(8_000, 0)], [default, new(1_001)]));
+
+        Assert.Equal("primitives", error.ParamName);
+        Assert.Contains("primitive 1", error.Message, StringComparison.Ordinal);
+        Assert.True(ArcSampling.FitsItsChord(new(0, 0), new(6_000, 0), 3_000));
+        Assert.False(ArcSampling.FitsItsChord(new(0, 0), new(6_000, 0), -3_001));
+    }
+
     // CA-GEO003-2, the same position is coincident whatever the anchor or the height
     [Fact]
     public void TwoConsecutivePointsAtTheSamePosition_AreRejected()

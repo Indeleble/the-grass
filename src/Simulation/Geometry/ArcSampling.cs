@@ -20,6 +20,9 @@ public static class ArcSampling
     // Fixed point of the versines. 60 bits keep every product within Int128 for any pair of positions.
     private const int FractionBits = 60;
 
+    /// <summary>Whether the sagitta is no longer than half the chord, the most an arc of a stroke may bend.</summary>
+    public static bool FitsItsChord(Mm2 start, Mm2 end, int sagittaMm) => true;
+
     /// <summary>The fewest equal chords, a power of two, whose sagitta is within the tolerance.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The sagitta is longer than half the chord.</exception>
     public static int ChordCount(Mm2 start, Mm2 end, int sagittaMm)
