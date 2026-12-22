@@ -207,6 +207,22 @@ public class RoadMagnetTests
         Assert.True(result.OnLastPoint);
     }
 
+    // CA-H081a-2 (previa r646 M-2): the last point is under the cursor only if the magnet would choose it among the
+    // candidates it engages: a node of the network closer on screen wins, and the click joins it.
+    [Theory]
+    [InlineData(1, 9, MagnetTarget.Node, false)]
+    [InlineData(9, 1, MagnetTarget.None, true)]
+    public void TheLastPointAndANodeEngaged_TheCloserOnScreenWins(
+        double nodePx, double lastPx, MagnetTarget target, bool onLastPoint)
+    {
+        _plan.PlacePoint(10, 14);
+        var screen = new FakeScreen(new Mm2(10_000, 10_500), NearMPerPx) { [West] = nodePx, [new Mm2(10_000, 14_000)] = lastPx };
+
+        var result = Resolve(10, 10.5, screen);
+
+        Assert.Equal((target, onLastPoint), (result.Target, result.OnLastPoint));
+    }
+
     // CA-H081a-3: the end of a finished stroke is no last point: without a stroke in progress nothing confirms.
     [Fact]
     public void WithNoStrokeInProgress_NoPointIsTheLast()
