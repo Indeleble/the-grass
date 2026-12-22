@@ -1,7 +1,8 @@
 # Historia 077: Dónde van los nodos de un trazo con curvas (geometría)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (diseñada por r588; P1-P5, P6b y su detalle decididos por el usuario el 2026-12-22, P6a aplicada según la previa r589; huecos de `qa-tester` cerrados por r600 el 2026-12-22)
+> **Estado**: En curso (diseñada por r588; P1-P5, P6b y su detalle decididos por el usuario el 2026-12-22, P6a aplicada según la previa r589; huecos de `qa-tester` cerrados por r600 el 2026-12-22)
+> **Rama**: sesion/r605-077
 > **Capa**: Núcleo (`Simulation.Geometry`, sin Godot)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus)

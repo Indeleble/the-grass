@@ -3,6 +3,9 @@ using TheGrass.ModApi.Numerics;
 
 namespace TheGrass.Simulation.Geometry;
 
+/// <summary>An arc cut at its middle: from its start to the middle, and from the middle to its end.</summary>
+public readonly record struct ArcHalves(Mm2 Middle, Primitive First, Primitive Second);
+
 /// <summary>The polyline of an arc, by successive halving (ADR-0016 D3).</summary>
 /// <remarks>
 /// An arc is its two ends and a signed sagitta, positive to the left of the way from start to end, with east
@@ -66,6 +69,13 @@ public static class ArcSampling
 
         return count;
     }
+
+    /// <summary>
+    /// The arc cut at its middle: the middle on the grid and the sagitta of each half, rounded towards the line so
+    /// that neither half is tighter than the minimum radius when the arc is not. The same arc walked the other way
+    /// gives the same middle and the halves swapped and negated.
+    /// </summary>
+    public static ArcHalves Halve(Mm2 start, Mm2 end, int sagittaMm, int minRadiusMm) => new(start, default, default);
 
     /// <summary>How many points <see cref="WritePointsAtSpacing"/> writes.</summary>
     public static int CountPointsAtSpacing(ReadOnlySpan<Mm2> polyline, int spacingMm) =>
