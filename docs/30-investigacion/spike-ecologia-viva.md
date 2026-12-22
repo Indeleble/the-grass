@@ -174,6 +174,7 @@ Un tramo de valle de **1 km × 1 km a 2 m** (250.000 celdas), el generador de la
 - **Vegetación inicial:** la de la condición de colocación (soto de chopo, sauce y taray en la orilla; matas en el erial), más dos grupos plantados a propósito: 50 chopos y sauces jóvenes junto al futuro embalse (a 4–12 m) y 50 iguales en una orilla sin embalse.
 - **Humedad:** la gemela de CPU del núcleo de humedad (ADR-0013), con la cobertura y el consumo que publique la vegetación del día anterior.
 - Duración: 3 años (zanja, estación seca) y 10 años (presa).
+- **Variante MVP (sin lluvia, años normales):** cada escenario (zanja, presa y estación seca) se ejecuta además con el clima de la partida del MVP: sin lluvia (`AbsentRain`), todos los años normales (`AbsentYearType`, sin año 2 seco) y la estación seca sin lluvia que recomienda el plan del MVP (r662, pregunta 3). F1, F3, F6 y F7 se miden en las dos variantes y se informan por separado: con lluvia es el año tipo de la especificación; sin lluvia es lo que verá el jugador en el MVP, y cuenta para el veredicto. En la variante sin lluvia, F7 se mide sin año seco aparte (el verano ya es seco). `[PREGUNTA: aplicada la recomendada — el revisor (previa-r663) señaló que el escenario no se parecía al MVP; el usuario puede quitar la variante antes de medir]`
 
 ## Plan
 `[PREGUNTA: aplicada la recomendada — plan sin el OK del usuario]`
