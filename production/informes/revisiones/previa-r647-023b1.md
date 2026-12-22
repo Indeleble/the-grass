@@ -22,7 +22,13 @@
 4. **Menor** — `src/Presentation/View/RoadTileSlots.cs:44,50,72`: con un `chunkIndex` fuera de rango, `LayerOf`, `TryAssign` y `Release` lanzan `IndexOutOfRangeException` en vez de `ArgumentOutOfRangeException`. La autorrevisión lo anotó y lo dejó sin arreglar, pero la norma pide arreglarlo o descartarlo con motivo. *Arreglo*: comprobar el rango, con un test.
 
 ## Veredicto
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+## Repaso de los arreglos (`26460084..84612a14`)
+Test antes (`26460084`), arreglo después (`d2463dca`).
+1. **Cerrado**: `RoadTileTextures : IDisposable` libera `Layers`, `Indirection` y las dos imágenes; `Build` llama a `_roads?.Dispose()` antes de cambiarlo.
+2. **Cerrado**: `RoadTileSlots.ForView` (en la parte sin motor, con test) comprueba trozos enteros y que el lado del trozo coincida con el del campo; el constructor lo usa y el `<exception>` ya es veraz. La constante 1000 está justificada como conversión universal.
+3. **Cerrado**: `NotBuiltError(viewBuilt)` distingue «no construida» de «sin caminos»; `Terrain3DView` pasa `_data is not null`. Con test de cada mensaje.
+4. **Cerrado**: `CheckChunk` lanza `ArgumentOutOfRangeException` en `LayerOf`, `TryAssign` y `Release`, con test de -1 y del límite.
+Sin hallazgos nuevos. La batería no se ha pasado aquí (solo lectura).
 
-Los cuatro son menores y pequeños (dos archivos de producción y un test). Cuando se arreglen en la rama, el repaso solo mira lo cambiado.
+Veredicto: APROBADA
+Hallazgos abiertos: 0
