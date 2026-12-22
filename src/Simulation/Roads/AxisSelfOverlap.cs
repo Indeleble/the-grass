@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 
@@ -24,7 +25,7 @@ internal static class AxisSelfOverlap
         {
             for (var chord = 0; chord + 1 < axis.Length; chord++)
             {
-                if (chord != vertex - 1 && chord != vertex && AreApartAndWithin(axis, vertex, chord, widthMm))
+                if (IsPair(axis, vertex, chord, widthMm))
                 {
                     return (vertex, chord);
                 }
@@ -32,6 +33,54 @@ internal static class AxisSelfOverlap
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Every vertex and chord that <see cref="Find"/> finds on the axis or on a run of it, with what it says of them on
+    /// each run: a run that starts at the lower of the two or ends at the higher has no chord around it there.
+    /// </summary>
+    public static List<RunPair> All(ReadOnlySpan<Mm2> axis, int widthMm)
+    {
+        var pairs = new List<RunPair>();
+        for (var vertex = 0; vertex < axis.Length; vertex++)
+        {
+            for (var chord = 0; chord + 1 < axis.Length; chord++)
+            {
+                if (chord != vertex - 1 && chord != vertex && IsWithin(axis, vertex, chord, widthMm)
+                    && PairOf(axis, vertex, chord, widthMm) is { } pair)
+                {
+                    pairs.Add(pair);
+                }
+            }
+        }
+
+        return pairs;
+    }
+
+    // Only the chords just below the lower and just over the higher of the two are looked at around them.
+    private static RunPair? PairOf(ReadOnlySpan<Mm2> axis, int vertex, int chord, int widthMm)
+    {
+        var (low, high) = (Math.Min(vertex, chord), Math.Max(vertex, chord + 1));
+        var pair = new RunPair(
+            low,
+            high,
+            AreApartAndWithin(axis, vertex, chord, widthMm),
+            AreApartAndWithin(axis[low..], vertex - low, chord - low, widthMm),
+            AreApartAndWithin(axis[..(high + 1)], vertex, chord, widthMm),
+            AreApartAndWithin(axis[low..(high + 1)], vertex - low, chord - low, widthMm));
+
+        return pair.Inside || pair.FromLow || pair.ToHigh || pair.Both ? pair : null;
+    }
+
+    private static bool IsPair(ReadOnlySpan<Mm2> axis, int vertex, int chord, int widthMm) =>
+        chord != vertex - 1 && chord != vertex && AreApartAndWithin(axis, vertex, chord, widthMm);
+
+    private static bool IsWithin(ReadOnlySpan<Mm2> axis, int vertex, int chord, int widthMm)
+    {
+        var point = axis[vertex];
+        var (foot, _) = Foot(point, axis[chord], axis[chord + 1]);
+
+        return Squared(point.X - foot.X, point.Z - foot.Z) <= (double)widthMm * widthMm;
     }
 
     /// <summary>A vertex strictly between the two of a pair, where a cut leaves them in different parts.</summary>
@@ -82,4 +131,51 @@ internal static class AxisSelfOverlap
     }
 
     private static double Squared(double x, double z) => (x * x) + (z * z);
+}
+
+/// <summary>
+/// A vertex and a chord of an axis, from the lower of the two (Low) to the higher end (High), and whether
+/// <see cref="AxisSelfOverlap.Find"/> finds them on a run that goes past both, starts at Low, ends at High or both.
+/// </summary>
+internal readonly record struct RunPair(int Low, int High, bool Inside, bool FromLow, bool ToHigh, bool Both)
+{
+    /// <summary>Whether Find finds them on the run from one vertex to another of the axis.</summary>
+    public bool IsIn(int start, int end) =>
+        start <= Low && High <= end
+        && (start == Low ? (end == High ? Both : FromLow) : (end == High ? ToHigh : Inside));
+}
+
+/// <summary>
+/// The axis of a row of pieces joined end to end, scanned once with <see cref="AxisSelfOverlap.All"/>: whether the axis
+/// from one piece to another comes back on itself, as <see cref="AxisSelfOverlap.Find"/> says of that run.
+/// </summary>
+internal sealed class RowScan
+{
+    // The vertex of the axis where each piece starts, and where the last one ends.
+    private readonly int[] _offsets;
+    private readonly List<RunPair> _pairs;
+
+    private RowScan(int[] offsets, List<RunPair> pairs) => (_offsets, _pairs) = (offsets, pairs);
+
+    public static RowScan Of(IReadOnlyList<ReadOnlyMemory<Mm2>> pieces, int widthMm)
+    {
+        var axis = new List<Mm2>(pieces[0].ToArray());
+        var offsets = new int[pieces.Count + 1];
+        offsets[1] = axis.Count - 1;
+        for (var k = 1; k < pieces.Count; k++)
+        {
+            // A piece of one vertex or none adds nothing past the end of the one before.
+            if (pieces[k].Length > 1)
+            {
+                axis.AddRange(pieces[k].Span[1..].ToArray());
+            }
+
+            offsets[k + 1] = axis.Count - 1;
+        }
+
+        return new(offsets, AxisSelfOverlap.All(axis.ToArray(), widthMm));
+    }
+
+    /// <summary>Whether the axis from the start of one piece to the end of a later one comes back on itself.</summary>
+    public bool Overlaps(int from, int to) => _pairs.Exists(pair => pair.IsIn(_offsets[from], _offsets[to + 1]));
 }
