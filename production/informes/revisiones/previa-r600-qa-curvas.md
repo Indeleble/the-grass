@@ -18,5 +18,7 @@ Filtro sin modelo: no aplica (solo fichas; sin código ni `data/`).
 ## Observación (no cuenta como hallazgo)
 - CA-H077-4c (recto de unos 0,5 m entre giros de 20°, clic a menos de `s` de un extremo) da vértices a ≈ 1,56 m y un clic a menos de `s` de un vértice, lo que `ToolPlan.cs:24-27` impide: no se puede dibujar con la herramienta. Viene de la previa r589 (m5) y sirve igual como entrada directa de `Split`; si la principal quiere que sea alcanzable, basta un recto de ≥ 1 m con giros de 20°.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Repaso (2026-12-22, commit `bf2bebb3`): M1 cerrado (CA-H077-4 sin la rama imposible; razonamiento de la proyección monótona añadido) y m1 cerrado (CA-H078-4 con el ancho mínimo 1,5 m leído de `data/logistics/roads/types.jsonc`, `min_width_m`). Solo cambian dos fichas.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
