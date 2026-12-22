@@ -1,7 +1,7 @@
 # Historia 080: Borrar una curva de nodo único borra la curva entera y deja sus rectos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Borrador (escrita por r588 el 2026-12-22 a partir de P5; **bloqueada**: la especificación aprobada no recoge P5; pendiente de P7 y P8, de `qa-tester` por ser núcleo y de /story-readiness)
+> **Estado**: Borrador (escrita por r588 el 2026-12-22 a partir de P5; **bloqueada**: la especificación aprobada no recoge P5 ni P8; P7 y P8 decididas por el usuario el 2026-12-22; M3, M4 y m4 de la previa r589 aplicados; quedan P9 y P10; pendiente de `qa-tester` por ser núcleo y de /story-readiness)
 > **Capa**: Núcleo (`Simulation.Roads`, sin Godot)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus)
@@ -16,19 +16,38 @@
 **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Diseño (propuesta)
-Un comando nuevo, nombre provisional `DeleteCurveCommand(RoadNodeId nodo)`, sobre un **nodo de curva de nodo único**: un nodo de dos ramas en el que cada tramo acaba en un arco y los dos arcos son las dos mitades de la misma curva (mismo centro y radio dentro de la cota de CA-H077-2b; se decide en enteros). Al aplicarlo:
-1. De cada uno de los dos tramos se quita su media curva; queda el resto del tramo con sus primitivas tal cual (sin recalcular flechas) y un nodo nuevo donde empezaba el arco.
-2. El nodo de la curva desaparece.
-3. Si a un tramo no le queda nada (era solo media curva, entre dos nodos de curva seguidos), el tramo desaparece.
-4. Lo construido se desmonta y lo que está en obra se cancela con su orden, igual que en `RoadEliminations.End`.
-El formato del guardado no cambia: son tramos y nodos como los demás.
+Un comando nuevo, nombre provisional `DeleteCurveCommand(RoadNodeId nodo)`, sobre un **nodo de curva de nodo único**.
+
+**Qué es una curva de nodo único (previa r589, M4; todo en enteros).** Sea N el nodo, P0 el punto donde empieza la primitiva que llega a N por un tramo y P1 el punto donde acaba la que sale de N por el otro. N es una curva de nodo único si se cumple todo esto:
+1. N tiene exactamente dos tramos vivos (dos ramas).
+2. La primitiva que toca N es un arco en los dos tramos, y los dos giran hacia el mismo lado al recorrer P0 → N → P1.
+3. La cuerda P0-P1 cumple `c² < s²` (`s = separacion_nodos_min_m`): es la condición con la que la 077 pone un solo nodo.
+4. **Las dos mitades salen de partir un solo arco.** Se arma el arco de P0 a P1 cuya flecha es la distancia de N a la recta P0-P1 (redondeada como en la 077), se parte con la misma función de la 077 (punto medio y flecha de cada mitad, `ArcSampling`) y se exige que el punto medio sea N con un error de 1 mm como mucho en cada eje y que las dos flechas sean las guardadas con un error de 1 mm como mucho. El milímetro es la unidad de la rejilla (el redondeo de `GeoRound`), no un valor de diseño. El arco armado cumple `ArcRadius.IsAtLeast` con el radio mínimo.
+No se comparan centros ni radios, y no se usa la cota de CA-H077-2b (es un desvío de tangente, no vale para esto).
+
+**Después de `MoveNode`** `[PREGUNTA P9: aplicada la recomendada]`: mover N conserva las flechas y cambia los puntos (P4), así que la condición 4 deja de cumplirse en cuanto N se aparta más de 1 mm del punto medio. Recomendada aplicada: ese nodo **ya no es una curva de nodo único**; `DeleteCurve` se rechaza con `no_such_target` y la red no cambia. Lo que queda son dos tramos normales que se borran con `DeleteSegment` (cada uno con su recto). Alternativa no aplicada: aceptar cualquier nodo de dos ramas entre dos arcos que giran al mismo lado; serviría mejor a P8 («apuntar a una curva marca la curva completa») con las curvas ya movidas, pero trataría como una sola curva un nodo de frontera entre dos curvas distintas que se tocan y giran al mismo lado (contra P2).
+
+**Qué se puede borrar (previa r589, M3; sigue D78, como `SplitSectionHandler.Validate`, `EditRoadHandlers.cs:243-250`).** Quitar media curva y dejar el recto es partir el tramo, y una orden de obra no se parte en dos. Los **dos** tramos de N tienen que estar `Built` o `Cut` y ninguno puede ser pasarela. Si alguno está en plano, en obra, `BeingReplaced` o `Dismantling`, se rechaza con `not_editable` y no cambia nada: los dos o ninguno. Una curva recién confirmada no se borra así hasta que termine su obra (antes se cancela su orden, como hoy). No se usa `RoadEliminations.CanEnd` ni `End` sobre el tramo entero: `End` cancelaría el recto con la curva.
+
+**Al aplicarlo:**
+1. Cada tramo se parte con `RoadNetwork.Split` (`RoadNetwork.cs:230`) en el punto donde empieza su media curva (P0 o P1), en dos partes: el resto y la media curva. Cada parte lleva **las primitivas del tramo tal cual**, sin recalcular flechas ni pasar a cuerdas. En P0 y en P1 nace un nodo, con la cota del perfil del tramo en ese punto (la misma cuenta que `SplitSectionHandler.HeightAt`).
+2. `Split` deja las dos partes en el estado del tramo. El resto **se queda en ese estado** (`Built` sigue `Built`, `Cut` sigue `Cut`); la parte de la media curva pasa a `Dismantled`, como hace `RoadEliminations.End` con lo construido.
+3. Si un tramo es solo media curva (empieza en P0 o acaba en P1 con una sola primitiva), no se parte: pasa entero a `Dismantled` y no nace nodo.
+4. N queda sin tramos vivos, como cualquier nodo tras `DeleteSegment` (la red no quita nodos).
+**No se reutiliza `SplitSectionHandler`**: su `PartOf` (`:280-286`) cambia las primitivas por las cuerdas del eje (CA-1 pide las mismas primitivas) y su `CanCutAt` (`:296-305`) exige que las dos partes midan `s` o más, y una media curva siempre mide menos. El formato del guardado no cambia: son tramos y nodos como los demás.
 
 ## Criterios de aceptación
-- [ ] CA-H080-1: con el plano de 30° de CA-H078-1 construido (3 nodos, 2 tramos), `DeleteCurve` sobre el nodo central deja 4 nodos y 2 tramos, los dos rectos, con los mismos puntos y primitivas que los rectos de antes; ningún tramo conserva una primitiva de arco de esa curva. Test antes que la implementación (aserción que falla: el comando no existe en el registro y la red no cambia).
-- [ ] CA-H080-2 (lo que no es una curva de nodo único): sobre un nodo de curva de dos nodos, un nodo de frontera entre dos curvas, un nodo de clic o una unión de 3 ramas o más, se rechaza con `no_such_target` y la red no cambia.
-- [ ] CA-H080-3 (no editable): si alguno de los dos tramos no se puede terminar (`RoadEliminations.CanEnd`), se rechaza con `not_editable` y no cambia nada: los dos o ninguno.
-- [ ] CA-H080-4 (tramo que se queda vacío): dos curvas de nodo único seguidas con sus puntos medios a `s` o más (CA-H077-4, último caso): borrar una deja el recto intermedio unido a media curva de la otra; borrar después la otra deja solo el recto. Si no hay recto entre ellas, el tramo intermedio desaparece.
-- [ ] CA-H080-5 (los extremos que quedan) `[PREGUNTA P7: aplicada la recomendada — borrar nunca se rechaza por distancia]`: los dos nodos nuevos quedan a menos de `separacion_nodos_min_m` uno de otro (la cuerda de la curva, p. ej. 1,04 m con 20°). La red lo admite como admite hoy los nodos que deja un borrado, y un trazo nuevo desde uno de ellos sigue las reglas de siempre (regla 11, uniones especiales). El test fija que no hay rechazo ni excepción y que la red se guarda y se carga igual.
+- [ ] CA-H080-1: con el plano de 30° de CA-H078-1 construido (3 nodos, 2 tramos `Built`), `DeleteCurve` sobre el nodo central deja 2 tramos vivos, los dos rectos, cada uno entre su extremo de antes y un nodo nuevo donde empezaba la curva (4 nodos con tramos vivos), con los mismos puntos y primitivas que los rectos de antes y la cota del perfil anterior en los nodos nuevos; las dos medias curvas quedan `Dismantled` y ningún tramo vivo conserva una primitiva de arco de esa curva. Test antes que la implementación (aserción que falla: el comando no existe en el registro y la red no cambia).
+- [ ] CA-H080-2 (lo que no es una curva de nodo único): sobre un nodo de curva de dos nodos (un lado es recta), un nodo de frontera entre dos curvas de radio distinto que se tocan, un nodo de clic o una unión de 3 ramas o más, se rechaza con `no_such_target` y la red no cambia. Los nodos centrales de los vectores de 30° y 20° de CA-H077-9 sí se aceptan (el test anota el error del punto medio y de las flechas de cada uno).
+- [ ] CA-H080-2b (después de `MoveNode`, P9; frontera de la condición 4): con una curva de nodo único de cuerda horizontal y longitud par (su punto medio cae exacto en la rejilla), mover N 1 mm a lo largo de la cuerda y mandar `DeleteCurve`: se acepta; moverlo 2 mm: `no_such_target` y la red no cambia. Mover N lo más lejos que `MoveNode` admita sin bajar del radio mínimo (CA-H078-8; el test anota la distancia): `no_such_target`, nunca una excepción, y los dos tramos se siguen pudiendo borrar con `DeleteSegment`.
+- [ ] CA-H080-3 (obra sin terminar, D78): con la curva de 30° recién confirmada (sus dos tramos con la obra sin terminar), `DeleteCurve` se rechaza con `not_editable` y la red, las órdenes y el hash no cambian; los dos rectos siguen ahí. Lo mismo con uno solo de los dos tramos en obra, con uno `BeingReplaced`, con uno `Dismantling` y con un plano de tipo pasarela. Con un tramo `Built` y el otro `Cut` se acepta.
+- [ ] CA-H080-3b (el estado de lo que se queda): tras borrar una curva con un tramo `Built` y el otro `Cut`, el recto del primero está `Built` y el del segundo `Cut`; las dos medias curvas están `Dismantled`; no se ha creado ni cancelado ninguna orden de obra.
+- [ ] CA-H080-4 (dos curvas de nodo único seguidas; previa r589, m4). Punto de partida: nodos E0, N1, N2, E3 y tres tramos, T1 = recto + media curva 1, T2 = media curva 1 + recto intermedio R + media curva 2, T3 = media curva 2 + recto (CA-H077-4, último caso: N1 y N2 a `s` o más). El tramo T2 lleva media curva **de cada curva**. Nombres: A1 y B1 son el inicio y el fin de la curva 1; A2 y B2, los de la curva 2.
+  - **Con recto R.** Borrar la curva 1 (en N1): tramos vivos E0-A1 (recto), B1-N2 (R + media curva 2) y N2-E3; nodos nuevos A1 y B1. Borrar después la curva 2 (en N2): tramos vivos E0-A1, B1-A2 (solo R) y B2-E3; nodos nuevos A2 y B2. En total tres rectos y seis nodos con tramos vivos.
+  - **Sin recto (los arcos se tocan en Q = B1 = A2).** Borrar la curva 1: tramos vivos E0-A1, Q-N2 (solo la media curva 2: el tramo **no** se queda vacío con el primer borrado) y N2-E3; nace un nodo en Q, que queda como extremo libre. Borrar después la curva 2: el tramo Q-N2 es solo media curva y pasa entero a `Dismantled` (paso 3); quedan vivos E0-A1 y B2-E3, y Q y N2 sin tramos vivos.
+  - En los dos casos, borrar en el orden contrario (primero la 2) da la misma red final: mismos puntos de nodo y mismos tramos vivos.
+  - Tras el primer borrado, el nodo de la otra curva sigue cumpliendo la definición (sus dos mitades no se han tocado) y el segundo `DeleteCurve` se acepta.
+- [ ] CA-H080-5 (los extremos que quedan; P7, confirmada por el usuario el 2026-12-22: borrar nunca se rechaza por distancia): los dos nodos nuevos quedan a menos de `separacion_nodos_min_m` uno de otro (la cuerda de la curva, p. ej. 1,04 m con 20°). La red lo admite como admite hoy los nodos que deja un borrado, y un trazo nuevo desde uno de ellos sigue las reglas de siempre (regla 11, uniones especiales). El test fija que no hay rechazo ni excepción y que la red se guarda y se carga igual. **Lo que verá el usuario**: esos dos extremos, a ≈ 1 m, **no se pueden volver a unir con un tramo directo**, porque la herramienta impide dos clics a menos de `s` (`ToolPlan.cs:24-27`); para volver a unir los rectos hay que redibujar desde más atrás. Se anota como consecuencia aceptada, no como defecto.
 - [ ] CA-H080-6 (determinismo): mismo hash de la red en dos ejecuciones y tras guardar y cargar; el comando pasa por su códec con ida y vuelta exacta.
 - [ ] CA-H080-7 (piezas): tras borrar, las piezas de los dos rectos acaban en corte recto y la partición cumple D4 (suma de áreas, sin aristas interiores sueltas).
 
@@ -36,13 +55,15 @@ El formato del guardado no cambia: son tramos y nodos como los demás.
 Producción: 4 estimados, contados contra `main` `ca494cb0`; **recontar al empezar** (falta localizar dónde se registran el manejador y el códec).
 - src/Simulation/Roads/EditRoadCommands.cs (el comando)
 - src/Simulation/Roads/EditRoadCodecs.cs (su códec)
-- src/Simulation/Roads/EditRoadHandlers.cs (`DeleteCurveHandler`: validar y aplicar)
-- src/Simulation/Roads/RoadNetwork.cs o el archivo que ya recorta tramos al dividir (quitar primitivas del extremo de un tramo; por confirmar)
+- src/Simulation/Roads/EditRoadHandlers.cs (`DeleteCurveHandler`: la definición de curva de nodo único, validar y aplicar; la cuenta de la cota del nodo nuevo se comparte con `SplitSectionHandler`, mismo archivo)
+- src/Simulation/Roads/RoadNetwork.cs (`Split`, `:230`: partir un tramo en partes que conservan sus primitivas y dejar una de ellas `Dismantled` en la misma operación, todo o nada. Hoy `Split` ya admite los trazos que se le den y deja las partes en el estado del tramo; al empezar se confirma si basta con llamarlo o hay que ampliarlo)
+La 077 ya deja el punto medio y las flechas de mitad como función con nombre en `ArcSampling.cs`: aquí solo se llama.
 Tests: `tests/Simulation.Tests/Roads/DeleteCurveTests.cs` (nuevo).
 
 ## Fuera de alcance
-- Quién manda el comando: la herramienta Editar (regla 15) no está hecha. Qué gesto borra la curva (Supr con el nodo de la curva seleccionado, o con el arco bajo el cursor) y qué hace «borrar segmento» sobre un tramo que lleva media curva `[PREGUNTA P8: sin recomendada aplicada — es de la herramienta Editar y de la especificación; esta historia solo deja el comando]`.
-- Borrar una curva entera que quedó fundida en el tramo de un recto por un nodo de clic cercano (077, regla 3c): no tiene nodo propio; se borra con su tramo.
+- Quién manda el comando: la herramienta Editar (regla 15) no está hecha. **P8 (decisión del usuario, 2026-12-22)**: en Editar, «borrar» apuntando a una curva marca la **curva completa** y un clic la quita; apuntando a un recto borra **solo el recto**. Esta historia deja el comando de la primera mitad para la curva de nodo único (la de dos nodos ya se borra con `DeleteSegment` sobre su tramo). La especificación aprobada (regla 15, «borrar el segmento seleccionado») no lo dice: va en la propuesta de texto del informe de r588.
+- **Lo que P8 pide y ningún comando da todavía** `[PREGUNTA P10: sin aplicar — es alcance nuevo y lo decide la principal con el usuario]`: (a) «solo el recto» sobre un tramo que lleva un recto y media curva (o una curva entera fundida) no es `DeleteSegment`, que se llevaría también la curva: hace falta quitar las primitivas rectas de un tramo y dejar las de arco; (b) «la curva completa» sobre una curva sin nodo propio (fundida en un tramo por 3c o 3d de la 077, o movida, P9). Recomendada: una historia posterior de la herramienta Editar, que reutilice la partición con primitivas intactas de esta (`RoadNetwork.Split`); no se amplía la 080.
+- Borrar una curva entera que quedó fundida en el tramo de un recto por un nodo de clic cercano (077, regla 3c) o junto a otra curva (regla 3d, P6b): no tiene nodo propio; hoy se borra con su tramo (ver P10).
 - Rehacer el quiebro o unir los rectos tras borrar.
 
 ## Qué cambia en el hash, la huella, los vectores y el soak
