@@ -31,9 +31,16 @@
 - **CA-9 sin capa de tablero**: guarda razonable sobre lo que existe.
 - **5 archivos de producción** frente al «máximo 4» de la ficha: lo autorizó el prompt; uno de ellos solo cambia la visibilidad de `IsGentleTurn`.
 
+## Repaso de los arreglos (2026-12-22, `fbd0374b..c1f7d28f`, solo lo cambiado; sin `dotnet`)
+- **M1, cerrado.** TDD en orden: `test` `fbd0374b` (rojo por aserción, `RowScans` = 240) antes del `fix` `018ee942`. `RowScan` (`AxisSelfOverlap.cs:150-181`) busca el eje de la fila una vez por (fila, anchura) (`RoadPlanEvaluator.cs:427-437`). **Equivalencia con `Find` por tramo comprobada a mano**: `AreApartAndWithin(v, c)` solo mira las cuerdas `v-1`, `v`, `c-1`, `c+1`; dentro de un tramo `[s..e]` que contiene `[Low..High]` todas existen salvo, como mucho, la cuerda `Low-1` (falta si `s = Low`) y la `High` (falta si `e = High`). `PairOf` evalúa justo esos cuatro casos con recortes de `Span` (índices desplazados bien) e `IsIn` (`:143-145`) escoge el que toca. El filtro `IsWithin` es la misma primera condición, invariante al recorte. `RowFirsts` agrupa las filas igual que el bucle anterior (filas contiguas). Guarda de regresión con dos solapes anotados contra `b6cc1084` (`[0, 7]`). El diccionario solo se consulta, así que es determinista. El coste baja a O(L²) por fila más O(pares) por consulta.
+- **m2, cerrado.** `Loop_BuiltSplit_CoversWhatTheLoopCutOnItsLinesCovers` (`CurveNodeCrossTests.Network.cs:153-182`) compara con una referencia construida con su X como `Junction` (lo afirma `Assert.Single`). El lazo entero de un tramo no se puede construir (`min_ring`), así que cortarlo solo en mitad de dos rectas, sin arco cerca, es un sustituto válido: los cortes rectos no cambian la cobertura salvo en la tolerancia. La holgura medida es de 8 596 mm² frente a una cota de 181 229 mm².
+- **CA-H078-5 `a + 1°`**: el `Skip` cita la decisión del usuario y la historia 083, y la ficha también. Correcto.
+- **Archivos**: 6 de producción, en el tope de `CLAUDE.md` sin pasarlo (`AxisSelfOverlap.cs` es el sexto, anotado en la ficha).
+- Sin hallazgos nuevos. Observación sin defecto: `RowScans` es un contador `internal` que solo usa el test. Es barato y documenta el coste.
+
 ## Para la principal
 - TD-529: disparador cumplido y no cabe en la rama (falta `RoadPlanLimits.cs`). Pasarla a `Lista` con historia propia (regla 3 de «Deuda técnica»).
-- Al integrar: historia de CA-5 (tras la pregunta) y la deuda del radio más estricto.
+- Al integrar: anotar la deuda del radio más estricto (`RoadPlanJunctions.cs:240-241`). CA-5 `a + 1°` ya tiene la historia 083.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
