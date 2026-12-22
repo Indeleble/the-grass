@@ -30,5 +30,15 @@ La cadena está probada en `ToolSelectorTests` y el cableado es un nodo de Godot
 ## Pendiente que no es hallazgo
 Capturas CA-H081a-6 y CA-H081b-4, y `--road-scenarios` (CA-H081a-5): las revisa el usuario.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+## Repaso de los arreglos (2026-12-22, `a547165d..adb59d83`, 8 commits)
+Solo lectura, sin `dotnet`: me fío del **Verde final** de la ficha 081b (rápidas de la solución, build sin warnings, format, hash `b8dd4e089ab7259d`). TDD: `29c23aa9` y `c247d7b5` (`test`) van antes de sus `fix`; los refactors (`b42fcc6d`, `2f4e88a8`) van aparte.
+- **M-1 cerrado.** `DialogInputGuard` (Presentation, con test) se pone entre `BackRequested` y `selector.Back` (`ValleyView.cs:148-149`): con el diálogo abierto, Esc o clic lo cierra como «Conservar» (`ToolPanel.Close`, igual que el botón, `:141`). Intro pasa por `DialogGuard.Confirm` (`RoadToolNode.cs:237-238`) y no confirma.
+- **M-2 cerrado.** `WouldChooseTheLastPoint` (`RoadMagnet.cs:132-136`) mete el último punto como candidato `PlanPoint` en `Best` y compara con `ReferenceEquals`; `Candidate` es un `record` de clase, así que es válido. Sin candidatos enganchados conserva `OnLastPoint`, como pide la regla 4. El caso del escenario está probado en las dos direcciones.
+- **m-1 cerrado.** `CameraActions.IsBackClick` resuelve el `click` del botón con la acción `back` de `data/`, y hay test con `back` reasignado al botón central. Al dejar el clic con modificadores fuera de «volver», la decisión queda anotada en la ficha.
+- **m-2 cerrado.** `IsOnTheLastPoint` lee `CurrentStroke` sin copiar.
+- **m-3 cerrado en la rama.** CA-H081a-4 queda desmarcado y lo pendiente se remite a la historia 085. **Para la principal**: escribir la 085 y apuntarla en `hallazgos-abiertos.md`.
+- **m-4 cerrado.** Corregidos los textos de `finish` y CA-5.
+- Sin hallazgos nuevos. Detalle sin consecuencia: `BackTrigger.RightClick` conserva su nombre aunque el botón ya sea configurable.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
