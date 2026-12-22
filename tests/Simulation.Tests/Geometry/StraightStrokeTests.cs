@@ -192,7 +192,7 @@ public sealed class StraightStrokeTests
         var crossingThemselves = 0;
         for (var trial = 0; trial < 400; trial++)
         {
-            var points = GridStroke(random);
+            var points = GridStrokes.Next(random);
             var label = string.Join(" → ", points);
             var stroke = StraightStroke.Round(points, Wide, Limits)?.Stroke;
             Assert.True(stroke is not null, $"No stroke for {label}");
@@ -252,28 +252,5 @@ public sealed class StraightStrokeTests
         var halfChordSquared = ((x * x) + (z * z)) / 4;
 
         return MinRadiusMm - Math.Sqrt(((double)MinRadiusMm * MinRadiusMm) - halfChordSquared);
-    }
-
-    // Points of a 5 × 5 grid of 10 m, one in four nudged by up to 3 mm, none equal to the one before and the ends
-    // apart.
-    private static Mm2[] GridStroke(Random random)
-    {
-        var points = new List<Mm2>();
-        var count = random.Next(3, 7);
-        while (points.Count < count)
-        {
-            var point = new Mm2(80_000 + (10_000 * random.Next(5)), 80_000 + (10_000 * random.Next(5)));
-            if (random.Next(4) == 0)
-            {
-                point = new(point.X + random.Next(-3, 4), point.Z + random.Next(-3, 4));
-            }
-
-            if ((points.Count == 0 || points[^1] != point) && (points.Count < count - 1 || points[0] != point))
-            {
-                points.Add(point);
-            }
-        }
-
-        return [.. points];
     }
 }
