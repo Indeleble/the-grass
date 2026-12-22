@@ -1,7 +1,7 @@
 # Historia 081a: Intro y el segundo clic sobre el último punto confirman
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada (captura CA-6 pendiente)
 > **Rama**: sesion/r644-081
 > **Capa**: Presentación
 > **Tipo**: UI (lógica con test)
@@ -18,20 +18,20 @@
 Hoy Intro **termina el trazo** (`RoadToolNode.cs:229` → `RoadToolInput.Finish`, `RoadToolInput.cs:53-62`); confirmar solo existe en el botón del panel (018b-2a: `RoadToolSession` → `RoadToolFeed.Confirm` → `RoadPlanController.Confirm`). El imán excluye el último punto del trazo en curso (`RoadMagnet.FromThePlan`, `WithoutLast`, `:204-211`) y el nodo o la T donde acaba (`LastStopOfTheStroke`, `:169-172`).
 
 ## Criterios de aceptación
-- [ ] CA-H081a-1: Intro (también la del teclado numérico) termina el trazo en curso y confirma: la misma acción que el botón (`RoadPlanController.Confirm`, con su revalidación), y la herramienta queda lista para dibujar otro. Test en `RoadToolInputTests`: `Confirm()` pide confirmar una vez. Test antes que la implementación (aserción que falla hoy: no se pide confirmar).
-- [ ] CA-H081a-2: un clic de «colocar punto» que engancharía con el último punto del trazo en curso si fuera candidato (`distancia_iman_px` y `distancia_iman_max_m`, o a menos de `separacion_nodos_min_m`; regla 11) confirma, sin colocar punto. Vale también si ese punto es un nodo de la red o una T. `[PREGUNTA: aplicada la recomendada]` Con el **imán desactivado** el segundo clic también confirma: la prueba de «engancharía si fuera candidato» usa las mismas distancias, esté el imán activado o no (un clic sobre el último punto no puede colocar otro a menos de `s`). Test: con el imán desactivado, el clic a `s − 1` mm del último punto confirma. Tests en `RoadMagnetTests` (el resultado dice que está sobre el último punto: a `s − 1` mm sí; a `s` mm y fuera de los píxeles, no) y en `RoadToolInputTests` (ese clic confirma y no añade punto).
-- [ ] CA-H081a-3: la segunda pulsación de un doble clic sigue terminando el trazo sin confirmar (`RoadToolInput.Click` mira `doubleClick` primero); un clic sobre el último punto sin trazo en curso no confirma. Tampoco confirma el clic que **completa un gesto armado** (regla 2c, `especificacion.md:177`; previa r619, m4): ese clic lo consume el gesto. Hoy ningún gesto armado termina en un clic de «colocar punto» en el modo recto; el test lo fija con el que exista al implementar y, si no hay ninguno, la exclusión queda para la historia del gesto (048), que la añade a su test.
-- [ ] CA-H081a-4: con el plano en rojo, ni Intro ni el segundo clic envían nada: como el botón, la vista va a la primera parte no construible y el trazo no se pierde (test en `RoadToolFeedTests`, junto a los de la 018b-2a).
-- [ ] CA-H081a-5: el paso `finish` de los escenarios de captura (`RoadScenarioRunner`) sigue **terminando** el trazo, no confirmando: llama a `FinishStroke` en vez de simular Intro.
+- [x] CA-H081a-1: Intro (también la del teclado numérico) termina el trazo en curso y confirma: la misma acción que el botón (`RoadPlanController.Confirm`, con su revalidación), y la herramienta queda lista para dibujar otro. Test en `RoadToolInputTests`: `Confirm()` pide confirmar una vez. Test antes que la implementación (aserción que falla hoy: no se pide confirmar). — `RoadToolInputTests.Enter_AsksToConfirmOnceOnlyWithTheRoadsToolDrawing`; el cableado (`RoadToolSession`: `node.ConfirmRequested += feed.Confirm`, el mismo destino que el botón) se verifica en la captura.
+- [x] CA-H081a-2: un clic de «colocar punto» que engancharía con el último punto del trazo en curso si fuera candidato (`distancia_iman_px` y `distancia_iman_max_m`, o a menos de `separacion_nodos_min_m`; regla 11) confirma, sin colocar punto. Vale también si ese punto es un nodo de la red o una T. `[PREGUNTA: aplicada la recomendada]` Con el **imán desactivado** el segundo clic también confirma: la prueba de «engancharía si fuera candidato» usa las mismas distancias, esté el imán activado o no (un clic sobre el último punto no puede colocar otro a menos de `s`). Test: con el imán desactivado, el clic a `s − 1` mm del último punto confirma. Tests en `RoadMagnetTests` (el resultado dice que está sobre el último punto: a `s − 1` mm sí; a `s` mm y fuera de los píxeles, no) y en `RoadToolInputTests` (ese clic confirma y no añade punto). — `RoadMagnetTests.TheLastPointOfTheStrokeInProgress_IsUnderTheCursorUpToTheSpacing`, `TheLastPointWithinThePixels_IsUnderTheCursor`, `WithTheMagnetOff_TheLastPointIsStillUnderTheCursor`, `TheNodeTheStrokeInProgressEndsOn_IsUnderTheCursor`; `RoadToolInputTests.ClickOnTheLastPoint_ConfirmsAndPlacesNoPoint`, `WithTheMagnetOff_ClickJustShortOfTheSpacing_Confirms`.
+- [x] CA-H081a-3: la segunda pulsación de un doble clic sigue terminando el trazo sin confirmar (`RoadToolInput.Click` mira `doubleClick` primero); un clic sobre el último punto sin trazo en curso no confirma. Tampoco confirma el clic que **completa un gesto armado** (regla 2c, `especificacion.md:177`; previa r619, m4): ese clic lo consume el gesto. Hoy ningún gesto armado termina en un clic de «colocar punto» en el modo recto; el test lo fija con el que exista al implementar y, si no hay ninguno, la exclusión queda para la historia del gesto (048), que la añade a su test. — `RoadToolInputTests.DoubleClickOnTheLastPoint_FinishesWithoutConfirming`, `ClickOnTheEndOfAFinishedStroke_DoesNotConfirm`, `RoadMagnetTests.WithNoStrokeInProgress_NoPointIsTheLast`. Gesto armado: no existe ninguno en el modo recto (`ToolPlan.cs:139`), la exclusión queda para la 048.
+- [x] CA-H081a-4: con el plano en rojo, ni Intro ni el segundo clic envían nada: como el botón, la vista va a la primera parte no construible y el trazo no se pierde (test en `RoadToolFeedTests`, junto a los de la 018b-2a). — `RoadToolFeedTests.Enter_WithThePlanInRed_SendsNothing_AndKeepsTheStrokeInProgress` (nada enviado, el trazo queda terminado en el plano, `Outcome = Problems` con su `Position`, lo mismo que da el botón; mover la vista a esa posición no lo hace hoy tampoco el botón: es del mismo camino).
+- [x] CA-H081a-5: el paso `finish` de los escenarios de captura (`RoadScenarioRunner`) sigue **terminando** el trazo, no confirmando: llama a `FinishStroke` en vez de simular Intro. — Con desviación: el runner no tiene el plano (lo monta `ValleyView.cs`, reclamado por r642-036); el paso `finish` envía un **doble clic** donde fue el último clic, que termina el trazo sin confirmar (CA-3) y no mueve el cursor. Se comprueba al pasar los escenarios (`--road-scenarios`), pendiente con la captura.
 - [ ] CA-H081a-6 (captura, la revisa el usuario): dibujar, pulsar Intro y ver el plano enviado; dibujar en rojo, pulsar Intro y ver que la vista va al problema; con un campo de texto activo, Intro es del campo (`_UnhandledInput`).
 
 ## Archivos
-Producción: 5.
-- src/Presentation/Tools/RoadMagnet.cs (`MagnetResult` dice si el cursor está sobre el último punto; `FromThePlan` y `FromTheNetwork` lo calculan donde hoy lo excluyen)
-- src/Presentation/Tools/RoadToolInput.cs (`Confirm()`; `Place` confirma si el resultado está sobre el último punto; recibe la acción de confirmar)
-- src/Game/Tools/RoadToolNode.cs (`RoadToolSetup` con la acción de confirmar; Intro → `Confirm`)
-- src/Game/Valley/ValleyView.cs (`:202`: pasa `RoadToolFeed.Confirm` al `RoadToolSetup`)
-- src/Game/Valley/RoadScenarioRunner.cs (`:205-207`: el paso `finish` termina el trazo sin pasar por Intro)
+Producción: 5 (reales, contra `main` `9097a483`).
+- src/Presentation/Tools/RoadMagnet.cs (`MagnetResult.OnLastPoint`; `IsOnTheLastPoint` con `Engages`, antes de mirar si el imán está activado)
+- src/Presentation/Tools/RoadToolInput.cs (`Confirm()` y `ConfirmRequested`; `Place` confirma si el resultado está sobre el último punto; `Finish()` se quita, sin usos)
+- src/Game/Tools/RoadToolNode.cs (Intro → `Confirm`; reenvía `ConfirmRequested`)
+- src/Game/Tools/RoadToolSession.cs (en lugar de `ValleyView.cs`, reclamado por r642-036: une `ConfirmRequested` con `RoadToolFeed.Confirm`, junto al botón)
+- src/Game/Valley/RoadScenarioRunner.cs (el paso `finish` termina el trazo con un doble clic, sin pasar por Intro)
 Tests: `RoadMagnetTests`, `RoadToolInputTests`, `RoadToolFeedTests` (Presentation.Tests).
 
 ## Fuera de alcance
@@ -55,6 +55,24 @@ RoadToolFeedTests.Enter_WithThePlanInRed_SendsNothing_AndKeepsTheStrokeInProgres
 Con error: 8, Superado: 59
 ```
 Los de CA-3 (doble clic y extremo de un trazo terminado) pasan ya: fijan lo que no debe cambiar.
+Corrección del test de CA-4 tras el commit `test` (estaba mal escrito, no el criterio): el trazo nuevo no tenía respuesta vista y el resultado era `NotSeen`; el test deja que la vista lo evalúe antes de Intro, como haría el jugador.
+
+**Verde final**: `dotnet test tests/Presentation.Tests --filter "…RoadMagnetTests|…RoadToolInputTests|…RoadToolFeedTests|…RoadMagnetCursor" -m:1` → 97 superados, 0 con error. `dotnet build src/Game/TheGrass.Game.csproj` 0 errores, 0 warnings; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1 -Rama` sin hallazgos. La solución rápida, al final de la cadena (ver 081b).
+
+**Captura (CA-6, pendiente, sesión sin ventana)**: (1) trazar dos puntos en verde, pulsar Intro: el plano se envía y la herramienta queda vacía; (2) trazar en rojo (p. ej. a través del río), pulsar Intro: nada se envía, el panel dice los problemas y el trazo queda; (3) trazar dos puntos y volver a hacer clic sobre el último: confirma como Intro; (4) con el imán desactivado, lo mismo; (5) doble clic: termina el trazo sin enviar; (6) con un campo de texto activo, Intro es del campo; (7) `--road-scenarios` sin diferencias (el paso `finish` con doble clic).
+
+**Decisiones propias**:
+- El clic sobre el último punto confirma aunque la cámara esté demasiado lejos para enganchar (`MustComeCloser`): se mira antes, porque no hay unión ambigua (`RoadToolInput.Place`).
+- El último punto se mide a la altura del terreno también si es un nodo de la red (`RoadMagnet.IsOnTheLastPoint`, altura `null`).
+- Basta con que el cursor enganchase el último punto; no se compara con otros candidatos más cercanos en pantalla (a menos de `s` no puede haber otro nodo del plano).
+
+## Revisión de código
+Autorrevisión (sesión r644-081, tras el filtro sin modelo: premisas sin hallazgos y tests filtrados en verde).
+- Arquitectura: Presentation sin Godot; Game solo reenvía. Sin valores de diseño nuevos (usa los del imán de `data/`). Sin reservas por fotograma nuevas: `IsOnTheLastPoint` reutiliza `CurrentPlanStroke`, que `FromThePlan` ya pedía.
+- TDD: `test` (60c317c8) antes que `feat` (ec266400).
+- Riesgo: `MagnetResult` cambia su igualdad con `OnLastPoint`; quien compara resultados (cursor, fantasma) redibuja si cambia, lo que es correcto.
+- Sugerencia menor: `ValleyView` puede, cuando quede libre, entregar el plano al runner para que `finish` llame a `FinishStroke` directamente (CA-5 tal como estaba escrito).
+Veredicto: aprobada, sin defectos abiertos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
