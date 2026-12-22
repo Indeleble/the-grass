@@ -26,5 +26,8 @@ Diff: una ficha nueva (`docs/30-investigacion/spike-ecologia-viva.md`, 244 líne
 ## Hallazgos
 1. **Menor — el escenario no se parece al MVP en la lluvia ni en el año** (línea 169): usa el año tipo de clima con tormentas de primavera y otoño, y un año 2 seco, pero en la partida no llueve (`AbsentRain`) y todos los años son normales (`AbsentYearType`), y el plan del MVP (r662, pregunta 3) recomienda una estación seca sin lluvia. Escenario: F1 (erial ≤ 0,1) y F6/F7 pasan con lluvia y luego no se cumplen en el MVP sin ella. Arreglo: añadir la variante «sin lluvia, años normales» a los escenarios zanja y seca, o anotarlo como `[PREGUNTA]` en las primeras siete.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso (r671, `487060c1`)
+1. Cerrado: variante MVP «sin lluvia, años normales» añadida a los escenarios (línea 177), con F1, F3, F6 y F7 por separado y `[PREGUNTA: aplicada la recomendada …]`.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0

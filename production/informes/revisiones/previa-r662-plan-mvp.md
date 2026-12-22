@@ -23,5 +23,9 @@ Diff: un documento nuevo (`production/informes/plan-mvp-2026-12-22.md`, 86 líne
 1. **Medio — H7 y §6 no se pueden lanzar como están escritos.** El plan dice que para el MVP bastan 029c, 029d, 029g, 010d y montaje 031, y que 018 y 029e (rutas) no hacen falta. Pero `production/epics/pasarelas.md:27` deja 010d `Bloqueada (024a, 024b, 024c, 018, 010c)` y la fila de montaje 031 (línea 28) bloqueada por 018 y 029e. Escenario: la principal reparte H7 sin las de rutas y la 010d no pasa `/story-readiness`. Arreglo: decir en §6 y en H7 que hay que replantear esas dependencias (o partir 010d y 031 en «sin rutas» / «con rutas») y añadirlo a las Preguntas, o incluir 018 y 029e.
 2. **Menor — cita de datos incompleta** (línea 47): `days_per_season` vive en `data/game/time/time.jsonc:14`; `presentation.jsonc` solo da `day_real_s` y las velocidades. Citar los dos.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso (r671, `68a56567`)
+1. Cerrado: §6 avisa de las dependencias de 010d y 031 (`pasarelas.md:27-28`), H7 las marca para replantear y se añade la `[PREGUNTA]` de partirlas.
+2. Cerrado: cita `time.jsonc:14` y `presentation.jsonc`.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
