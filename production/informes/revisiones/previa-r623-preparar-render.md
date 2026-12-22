@@ -29,5 +29,8 @@ No aplica: la rama no toca `src/`, `data/` ni `tests/` (ni premisas ni batería 
 - Las tablas de las épicas siguen con las fichas madre: `render-del-terreno-y-camara.md:84` (020 «Bloqueada») y `herramientas-de-trazado.md:143` (018b-2b «Borrador»). Faltan las filas de 023b-0/1/2, 023d, 020a/b y 018b-2b-1/2/3, que añade `comprobar-epicas.ps1` tras integrar.
 - La 020a y la 023b-0 quedan `Lista` y no comparten archivos: pueden ir a la vez (la 020a, en serie con la 036).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+## Repaso (2026-12-22, commit `46c79049`)
+m1-m5 corregidos: 10 y 11 archivos recontados, `:548-551` con oeste y norte, nota de `SchemaMigrations(2)` sin archivo nuevo, G4 y G15 apuntan a la 023d. Solo se cambió texto de fichas y del README del spike.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
