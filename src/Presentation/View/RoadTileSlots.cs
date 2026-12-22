@@ -1,37 +1,99 @@
 using System;
+using System.Globalization;
 
 namespace TheGrass.Presentation.View;
 
 /// <summary>
 /// Which layer of the road texture array holds the tile of each view chunk (story 023b, field contract point 1): a free
-/// layer for a chunk that gets a tile, the same one while it keeps it, and back to the free list when it loses it.
+/// layer for a chunk that gets a tile, the same one while it keeps it, and back to the free list when it loses it. The
+/// arrays are sized once, so handing out layers never allocates.
 /// </summary>
 public sealed class RoadTileSlots
 {
     /// <summary>The layer of a chunk without a tile.</summary>
     public const int NoLayer = -1;
 
+    private readonly int[] _layerOfChunk;
+    // A stack, so that a freed layer is the next one handed out.
+    private readonly int[] _freeLayers;
+    private readonly Action<string> _diagnostics;
+    private int _freeCount;
+    private int _droppedSinceCommit;
+
     public RoadTileSlots(int chunkCount, int layersMax, Action<string> diagnostics)
     {
-        throw new NotImplementedException();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(chunkCount);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(layersMax);
+        ArgumentNullException.ThrowIfNull(diagnostics);
+
+        _layerOfChunk = new int[chunkCount];
+        Array.Fill(_layerOfChunk, NoLayer);
+        _freeLayers = new int[layersMax];
+        for (var layer = 0; layer < layersMax; layer++)
+        {
+            _freeLayers[layer] = layersMax - 1 - layer;
+        }
+
+        _freeCount = layersMax;
+        _diagnostics = diagnostics;
     }
 
     /// <summary>How many tiles did not fit since the build.</summary>
-    public int DroppedTotal => throw new NotImplementedException();
+    public int DroppedTotal { get; private set; }
 
-    public int LayerOf(int chunkIndex) => throw new NotImplementedException();
+    public int LayerOf(int chunkIndex) => _layerOfChunk[chunkIndex];
 
     /// <summary>Gives the chunk its layer, or a free one; a tile that does not fit is counted and gets none.</summary>
     /// <returns>False when every layer is taken by another chunk.</returns>
-    public bool TryAssign(int chunkIndex, out int layer) => throw new NotImplementedException();
+    public bool TryAssign(int chunkIndex, out int layer)
+    {
+        layer = _layerOfChunk[chunkIndex];
+        if (layer != NoLayer)
+        {
+            return true;
+        }
+
+        if (_freeCount == 0)
+        {
+            _droppedSinceCommit++;
+            DroppedTotal++;
+            return false;
+        }
+
+        layer = _freeLayers[--_freeCount];
+        _layerOfChunk[chunkIndex] = layer;
+        return true;
+    }
 
     /// <summary>Frees the layer of the chunk, if it had one.</summary>
     /// <returns>The freed layer, or <see cref="NoLayer"/>.</returns>
-    public int Release(int chunkIndex) => throw new NotImplementedException();
+    public int Release(int chunkIndex)
+    {
+        var layer = _layerOfChunk[chunkIndex];
+        if (layer != NoLayer)
+        {
+            _layerOfChunk[chunkIndex] = NoLayer;
+            _freeLayers[_freeCount++] = layer;
+        }
+
+        return layer;
+    }
 
     /// <summary>Ends a commit: the tiles dropped since the last one go to the diagnostics in one line.</summary>
-    public void EndCommit() => throw new NotImplementedException();
+    public void EndCommit()
+    {
+        if (_droppedSinceCommit == 0)
+        {
+            return;
+        }
+
+        _diagnostics(string.Create(
+            CultureInfo.InvariantCulture,
+            $"road field: {_droppedSinceCommit} tiles did not fit in the {_freeLayers.Length} resident layers ({DroppedTotal} since the build)"));
+        _droppedSinceCommit = 0;
+    }
 
     /// <summary>What the view throws when it is asked for road tiles and was built without roads.</summary>
-    public static InvalidOperationException NotBuiltError() => new();
+    public static InvalidOperationException NotBuiltError() =>
+        new("The terrain view was built without roads: give TerrainBuildSource.Roads to write road tiles.");
 }
