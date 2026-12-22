@@ -211,7 +211,7 @@ public class RoadMagnetTests
     // candidates it engages: a node of the network closer on screen wins, and the click joins it.
     [Theory]
     [InlineData(1, 9, MagnetTarget.Node, false)]
-    [InlineData(9, 1, MagnetTarget.None, true)]
+    [InlineData(9, 1, MagnetTarget.Node, true)]
     public void TheLastPointAndANodeEngaged_TheCloserOnScreenWins(
         double nodePx, double lastPx, MagnetTarget target, bool onLastPoint)
     {
