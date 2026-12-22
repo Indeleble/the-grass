@@ -67,7 +67,7 @@ Con error: 12, Superado: 42, Total: 54
 ```
 `AnOrderRejected_LeavesTheQueue_AndTheOutcomeSaysWhy` pasa ya con la firma vacía (el plano vuelve y cambia la versión; la cola vacía lo es trivialmente): protege la implementación.
 
-**Verde final** (commit `b8c6fc10`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Tools" -m:1` → Con error: 0, Superado: 493, Total: 493. La batería rápida de la solución, en el informe de la sesión.
+**Verde final** (commit `b8c6fc10`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Tools" -m:1` → Con error: 0, Superado: 493, Total: 493. Batería rápida de la solución (`dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`, con la 2b-2 ya hecha): Presentation 2248 en verde; Simulation 9126 en verde y 1 fallo, `ArchitectureTests.Presentation_ReadsNoWorkingStateOfTheSimulation` («`TheGrass.Simulation.Roads.BuildRoadRejections`»): `RoadRejectionTexts` lee los códigos de motivo, valores puros. Se añade a la lista `ConfirmsARoadsPlan` de esa prueba (commit `9ba62554`) y `--filter "FullyQualifiedName~Architecture"` → 494 en verde.
 
 ## Revisión de código
 Autorrevisión (`/revisar-codigo`, sin subagente) tras el filtro sin modelo (`comprobar-premisas.ps1 -Rama sesion/r638-2b`: sin hallazgos; tests de `Tools` en verde). **Aprobada**; la revisión independiente previa a integrar la reparte la principal.
