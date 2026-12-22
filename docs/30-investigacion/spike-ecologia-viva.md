@@ -252,3 +252,11 @@ Sin ninguna intervención del jugador, el valle mantiene año tras año un míni
 
 - La prueba incluye una ejecución **sin intervención** de al menos cinco años de juego, con los dos juegos de valores de sequía: ninguno vale si esa población de árboles desaparece.
 - El escenario debe mostrar cuánto se amplía la zona fértil al aportar agua y materia orgánica. Que la materia orgánica suba la retención de agua del suelo hay que medirlo como variante: hoy los contratos de suelo e hidrología no lo recogen.
+
+## Opción a medir: trabajo repartido de forma continua (planteada por el usuario, 2026-12-22)
+En vez de hacer todo en el cierre del día (50 ms), la simulación recorre las celdas todo el rato: en cada paso actualiza una porción fija, de modo que todas se actualizan una vez por día de juego. El presupuesto pasa a ser el coste por paso y por fotograma, no el del cierre.
+
+- El reparto se decide por número de paso, nunca por tiempo real: el resultado es idéntico en cualquier equipo y a cualquier velocidad.
+- Medir a 1x (un día de juego dura unos 10 min) y a 50x (unos 12 s), que es el caso exigente.
+- Comprobar que actualizar unas celdas antes que otras no cambia el comportamiento de forma visible (lectura de vecinas), y qué se guarda si la partida se salva a mitad de día.
+- Aplicable a suelo y vegetación (procesos lentos). El agua de superficie ya se calcula de forma continua en la GPU.
