@@ -1,13 +1,13 @@
 # Historia 026: Superficie del agua en el valle: malla y sombreador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b-3, que espera a 019b-2 y esta a 019b-1 y a 019a; 024 y 025 Hechas; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: 4 archivos de producción, criterio de «dibujar sin pasos» añadido
+> **Estado**: En curso (bloqueo resuelto: 019b-3, 024 y 025 Hechas; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: 4 archivos de producción, criterio de «dibujar sin pasos» añadido
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
-> **Rama**: historia/render-del-terreno-y-camara-026-superficie-del-agua
+> **Rama**: sesion/r661-026
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17 (/story-readiness)
+> **Última actualización**: 2026-12-22 (/dev-story, sesión r661-026)
 
 ## Contexto
 **Condición previa**: carpeta `src/Game/Water/` aprobada (P-W, D123); usa la de la 019 (`src/Game/Valley/`, P-S, concedido el 2026-12-17, D128).

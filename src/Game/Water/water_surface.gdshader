@@ -1,0 +1,87 @@
+// The surface of the water (render 026): a sheet raised to the level of the solver's texture, coloured and faded by
+// the depth read per pixel. It only reads the texture (ADR-0010 D9); every design value arrives as a uniform from
+// data/water_view and data/hydrology.
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_back;
+
+// One texel per cell, x east and y south: red is the level of the surface and green the depth, in metres (render 024).
+// Read texel by texel, never filtered: the view does not interpolate the solver (ADR-0010 D9), and a 32-bit float
+// texture need not be filterable on every GPU.
+uniform highp sampler2D surface : filter_nearest, repeat_disable;
+uniform ivec2 map_cells;
+uniform float cell_side_m;
+
+uniform float visible_min_depth_m;
+uniform float edge_fade_depth_m;
+uniform vec3 shallow_colour : source_color;
+uniform vec3 deep_colour : source_color;
+uniform float deep_colour_depth_m;
+uniform float shallow_opacity;
+uniform float deep_opacity;
+
+// Technical value: how far, in cells, a dry vertex looks for water to take its level from. It reaches the cells of the
+// neighbouring vertices (one every 2 cells, WaterSurfaceView), so a sheet never leans on dry ground between two of them.
+const int SHORE_REACH_CELLS = 2;
+
+varying vec2 world_xz;
+// 1 where the vertex has water within its reach; a triangle with none at all is dropped before any read.
+varying float near_water;
+
+vec2 level_and_depth(ivec2 cell) {
+	return texelFetch(surface, clamp(cell, ivec2(0), map_cells - ivec2(1)), 0).rg;
+}
+
+// A dry cell gives the level of the ground: a shore vertex takes the mean level of the wet cells around it instead, so
+// the sheet does not climb the bank.
+vec2 shore_level(ivec2 cell, float own_level) {
+	float sum = 0.0;
+	float wet = 0.0;
+	for (int dz = -SHORE_REACH_CELLS; dz <= SHORE_REACH_CELLS; dz++) {
+		for (int dx = -SHORE_REACH_CELLS; dx <= SHORE_REACH_CELLS; dx++) {
+			vec2 neighbour = level_and_depth(cell + ivec2(dx, dz));
+			float is_wet = step(visible_min_depth_m, neighbour.g);
+			sum += neighbour.r * is_wet;
+			wet += is_wet;
+		}
+	}
+	return wet > 0.0 ? vec2(sum / wet, 1.0) : vec2(own_level, 0.0);
+}
+
+void vertex() {
+	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	// The centre of cell (x, z) is at (x + 0.5, z + 0.5) sides of a cell, as in Terrain3DView.
+	ivec2 cell = ivec2(round(world_xz / cell_side_m - 0.5));
+	vec2 own = level_and_depth(cell);
+	vec2 level = own.g >= visible_min_depth_m ? vec2(own.r, 1.0) : shore_level(cell, own.r);
+	VERTEX.y = level.x;
+	near_water = level.y;
+}
+
+// Bilinear between cell centres, done by hand over four texels (see the sampler).
+float depth_at(vec2 xz) {
+	vec2 position = xz / cell_side_m - 0.5;
+	vec2 base = floor(position);
+	vec2 fraction = position - base;
+	ivec2 cell = ivec2(base);
+	float north = mix(level_and_depth(cell).g, level_and_depth(cell + ivec2(1, 0)).g, fraction.x);
+	float south = mix(level_and_depth(cell + ivec2(0, 1)).g, level_and_depth(cell + ivec2(1, 1)).g, fraction.x);
+	return mix(north, south, fraction.y);
+}
+
+void fragment() {
+	vec2 map_m = vec2(map_cells) * cell_side_m;
+	if (near_water <= 0.0 || any(lessThan(world_xz, vec2(0.0))) || any(greaterThan(world_xz, map_m))) {
+		discard;
+	}
+
+	float depth = depth_at(world_xz);
+	if (depth < visible_min_depth_m) {
+		discard;
+	}
+
+	// Transparent just at the least visible depth, so a cell shows water if and only if it meets the threshold.
+	float shore = clamp((depth - visible_min_depth_m) / edge_fade_depth_m, 0.0, 1.0);
+	float deep = clamp(depth / deep_colour_depth_m, 0.0, 1.0);
+	ALBEDO = mix(shallow_colour, deep_colour, deep);
+	ALPHA = mix(shallow_opacity, deep_opacity, deep) * shore;
+}
