@@ -57,6 +57,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private Node? _terrain;
     private GodotObject? _data;
     private TerrainRenderGrid? _grid;
+    // Only with a build that brings roads (story 023b-1); the shader is given its textures in story 023b-2.
+    private RoadTileTextures? _roads;
 
     /// <summary>Wraps what the writes to one region need: the engine object and its height and colour maps.</summary>
     private readonly record struct RegionImage(GodotObject Region, Image Heights, Image Colours);
@@ -70,6 +72,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             throw new InvalidOperationException("The terrain view must be in the scene tree before it builds.");
         }
 
+        // Made first: a road source the textures refuse leaves the old ground as it was.
+        var roads = source.Roads is { } roadSource ? new RoadTileTextures(source.Layout, roadSource) : null;
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
         CreateRegions(_grid);
@@ -86,7 +90,17 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         // The build rebuilds every level of every map, so no mipmap waits after it.
         Commit(UpdateAllMaps);
         _stale.Clear();
+        _roads?.Dispose();
+        _roads = roads;
     }
+
+    public void WriteTile(int chunkIndex, RoadFieldTile tile) => RoadsBuilt().WriteTile(chunkIndex, tile);
+
+    public void RemoveTile(int chunkIndex) => RoadsBuilt().RemoveTile(chunkIndex);
+
+    public void CommitTiles() => RoadsBuilt().CommitTiles();
+
+    private RoadTileTextures RoadsBuilt() => _roads ?? throw RoadTileSlots.NotBuiltError(viewBuilt: _data is not null);
 
     public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
     {

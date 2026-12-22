@@ -109,5 +109,11 @@ public sealed class TerrainUploaderTests : IDisposable
         public void RefreshColourMipmaps(int regionsMax)
         {
         }
+
+        public void WriteTile(int chunkIndex, RoadFieldTile tile) => Calls.Add($"road tile {chunkIndex}");
+
+        public void RemoveTile(int chunkIndex) => Calls.Add($"road removed {chunkIndex}");
+
+        public void CommitTiles() => Calls.Add("road commit");
     }
 }
