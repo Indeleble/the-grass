@@ -228,6 +228,18 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Equal(0.2, view.RoadSurfaceVariationFraction);
     }
 
+    // CA-H023b0-2: the migration leaves a badly written file to validation, which names what is wrong.
+    [Fact]
+    public void Load_VersionOneWithoutItsList_IsRejectedNamingTheList()
+    {
+        CopyDependencies();
+        WriteData("""{ "$schema": "terrain_view.schema.json", "schema_version": 1, "terrain_view": [7] }""");
+
+        var error = Assert.Single(Failure(TerrainViewBinding.DataPath).Errors);
+
+        Assert.DoesNotContain("migrat", error.Reason, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void BaseData_TerrainView_StaysOutOfTheHashOfTheContent()
     {
