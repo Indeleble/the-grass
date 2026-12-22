@@ -1,7 +1,7 @@
 # Historia 023b-1: Almacén de teselas de camino en el adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la [023b-0](historia-023b-0-datos-del-camino-dibujado.md), Lista, y a la [036](historia-036-refactor-de-terrain3dview-y-uploadlayout-compartido.md), que refactoriza `Terrain3DView.cs` y queda desbloqueada con la 028b-2 en `main`). 5 archivos de producción contados contra `main` en `74c2833c` (2026-12-22, sesión r623). Pasa a Lista cuando las dos estén integradas
+> **Estado**: Lista (023b-0 y 036 integradas el 2026-12-22). 5 archivos de producción contados contra `main` en `74c2833c` (2026-12-22, sesión r623). Pasa a Lista cuando las dos estén integradas
 > **Capa**: Presentación
 > **Tipo**: Integración (reparto de capas con test sin motor; el camino del motor se ve en la 023b-2)
 > **Estimación**: M
