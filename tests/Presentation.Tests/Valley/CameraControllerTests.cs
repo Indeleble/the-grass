@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TheGrass.Game.Valley;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
@@ -278,6 +279,32 @@ public sealed class CameraControllerTests
         }
 
         Assert.Equal(2, told);
+    }
+
+    // Previa r646 m-1: the click that goes back is the one data/ binds to "back", not a button fixed in the code.
+    [Fact]
+    public void BackBoundToTheMiddleButton_TheMiddleClickTellsAndTheRightOneDoesNot()
+    {
+        var controls = ValleyFixtures.Controls with
+        {
+            Bindings = [.. ValleyFixtures.Controls.Bindings.Select(binding =>
+                binding is { Action: "back", Input: "mouse_right" } ? binding with { Input = "mouse_middle" } : binding)],
+        };
+        var world = new CameraWorld(
+            CameraFixtures.Relief(MapSizeM, (_, _) => 0), CameraFixtures.Layout(MapSizeM), new Dry(), MapSizeM, View);
+        var controller = new CameraController(CameraFixtures.Initial, controls, world, new ManualTime());
+        var told = new System.Collections.Generic.List<PointerButton>();
+        var clicking = PointerButton.Left;
+        controller.RightClicked += () => told.Add(clicking);
+
+        foreach (var button in new[] { PointerButton.Right, PointerButton.Middle })
+        {
+            clicking = button;
+            controller.ButtonChanged(button, Middle, KeyModifiers.None, down: true);
+            controller.ButtonChanged(button, Middle, KeyModifiers.None, down: false);
+        }
+
+        Assert.Equal([PointerButton.Middle], told);
     }
 
     [Fact]
