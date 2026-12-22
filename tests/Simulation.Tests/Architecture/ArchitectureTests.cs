@@ -64,6 +64,10 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Roads.RoadPlanMode",
         "TheGrass.Simulation.Roads.RoadProfileMode",
         "TheGrass.Simulation.Roads.RoadPlanEvaluator",
+
+        // The reasons a roads order is turned down with, so that the panel says why a plan came back (herramientas
+        // 018b-2b-1, tools rule 8). Plain codes, with no state.
+        "TheGrass.Simulation.Roads.BuildRoadRejections",
     ];
 
     // What the view needs to draw the plan with the pieces of the simulation (herramientas 040, ADR-0016 D4 and

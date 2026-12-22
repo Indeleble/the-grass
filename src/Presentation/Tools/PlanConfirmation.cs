@@ -57,8 +57,11 @@ public sealed class PlanConfirmation(
     // What a confirmation waits for: the plan as it was sent to revalidate, and what the player saw of it.
     private sealed record Pending(long Version, PreviewResult? Seen, AssembledRoadPlan Assembled);
 
-    // The strokes of each order in the queue, so that a plan can come back (rule 8).
-    private readonly Dictionary<CommandTicket, IReadOnlyList<PlanStroke>> _sentStrokes = [];
+    // The strokes of each order in the queue, so that a plan can come back (rule 8), in the order given; the ticket of
+    // each is at the same index.
+    private readonly List<IReadOnlyList<PlanStroke>> _queued = [];
+    private readonly List<CommandTicket> _queuedTickets = [];
+    private long _queuedVersion;
     private Pending? _pending;
     private ConfirmationOutcome? _outcome;
     private int _problemCursor;
@@ -66,6 +69,13 @@ public sealed class PlanConfirmation(
     private long _ordersGiven;
 
     public bool IsConfirming => _pending is not null;
+
+    /// <summary>The strokes of each order sent and not settled yet, in the order they were given. The list is the
+    /// queue itself: it changes when <see cref="QueuedVersion"/> does.</summary>
+    public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _queued;
+
+    /// <summary>Changes only when an order joins the queue or leaves it.</summary>
+    public long QueuedVersion => _queuedVersion;
 
     /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
     public ConfirmationOutcome? Outcome => _outcome is { } outcome && outcome.PlanVersion == plan.Version ? outcome : null;
@@ -109,7 +119,7 @@ public sealed class PlanConfirmation(
     public void Poll()
     {
         // Only an order of this tool can come back, so a frame with none sent asks the tracker for nothing.
-        if (_sentStrokes.Count > 0)
+        if (_queued.Count > 0)
         {
             TakeBackSettledOrders();
         }
@@ -189,7 +199,9 @@ public sealed class PlanConfirmation(
     {
         var command = BuildRoads.CommandOf(pending.Assembled.Plan, pending.Assembled.PlanModes, answer.Fingerprint);
         var ticket = orders.Submit(in command, new OrderLabel(ToolId, ++_ordersGiven));
-        _sentStrokes[ticket] = [.. plan.Strokes];
+        _queued.Add([.. plan.Strokes]);
+        _queuedTickets.Add(ticket);
+        _queuedVersion++;
         plan.TryDiscard(confirmed: true);
         _outcome = new(ConfirmationResult.Sent, plan.Version);
     }
@@ -198,7 +210,17 @@ public sealed class PlanConfirmation(
     {
         foreach (var order in orders.TakeSettled(ToolId))
         {
-            if (!_sentStrokes.Remove(order.Ticket, out var strokes) || order.State == OrderState.Applied)
+            var index = _queuedTickets.IndexOf(order.Ticket);
+            if (index < 0)
+            {
+                continue;
+            }
+
+            var strokes = _queued[index];
+            _queued.RemoveAt(index);
+            _queuedTickets.RemoveAt(index);
+            _queuedVersion++;
+            if (order.State == OrderState.Applied)
             {
                 continue;
             }

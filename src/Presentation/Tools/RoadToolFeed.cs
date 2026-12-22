@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using TheGrass.Simulation.Publication;
 
@@ -22,6 +23,8 @@ public sealed class RoadToolFeed : ISimulationView
     private bool _shownOpen;
     private int _shownVersion = -1;
     private PreviewResult? _shownResult;
+    private ConfirmationOutcome? _shownOutcome;
+    private long _shownQueued;
     private PlanSummary? _summary;
 
     public RoadToolFeed(ISimulationView view, CaptureBuilder capture, RoadPlanController controller)
@@ -40,6 +43,12 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>The last answer the panel shows; while calculating, the previous one stays. None with the tool closed:
     /// the panel of another tool does not show the counts of this plan.</summary>
     public PlanSummary? Summary => _open ? _summary : null;
+
+    /// <summary>The strokes of each order of the tool still queued, also with the tool closed: the mark is of the work.</summary>
+    public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _controller.Queued;
+
+    /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
+    public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 
     public bool IsCalculating => HasPlan && Result is null;
 
@@ -149,12 +158,16 @@ public sealed class RoadToolFeed : ISimulationView
     private bool TakeWhatIsShown()
     {
         var result = Result;
-        if (_shownOpen == _open && _shownVersion == Plan.Version && ReferenceEquals(_shownResult, result))
+        var outcome = Outcome;
+        var queued = _controller.QueuedVersion;
+        if (_shownOpen == _open && _shownVersion == Plan.Version && ReferenceEquals(_shownResult, result)
+            && ReferenceEquals(_shownOutcome, outcome) && _shownQueued == queued)
         {
             return false;
         }
 
         (_shownOpen, _shownVersion, _shownResult) = (_open, Plan.Version, result);
+        (_shownOutcome, _shownQueued) = (outcome, queued);
         // An empty plan has no previous answer: the next plan starts without the summary of the one discarded.
         if (!Plan.HasContent)
         {

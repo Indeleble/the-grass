@@ -70,6 +70,13 @@ public sealed class RoadPlanController
     public ConfirmationOutcome? Outcome =>
         _unavailable is { } failed && failed.PlanVersion == _plan.Version ? failed : _tool?.Confirmation.Outcome;
 
+    /// <summary>The strokes of each order of the tool still queued, in the order they were given.</summary>
+    public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued =>
+        _tool?.Confirmation.Queued ?? Array.Empty<IReadOnlyList<PlanStroke>>();
+
+    /// <summary>Changes only when an order joins the queue or leaves it.</summary>
+    public long QueuedVersion => _tool?.Confirmation.QueuedVersion ?? 0;
+
     /// <summary>Called every frame, after <see cref="Declare"/>: takes the answers and asks again only if the plan
     /// changed or the world did. While the declared region has not arrived it asks nothing, so the plan calculates
     /// instead of failing over chunks that are on their way.</summary>
