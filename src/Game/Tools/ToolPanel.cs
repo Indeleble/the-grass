@@ -31,7 +31,7 @@ public sealed record ToolPanelState(
 /// undo, redo and the summary of the plan. It runs no query and changes no plan: it tells the selector the sub-tool
 /// and raises the actions for its owner. Only its own controls and the dialog take the mouse.
 /// </summary>
-public partial class ToolPanel : Control
+public partial class ToolPanel : Control, IModalDialog
 {
     // Universal unit conversions of the two costs of a roads plan (work in milliseconds, wood in cubic centimetres).
     private const decimal MillisecondsPerHour = 3_600_000m;
@@ -109,6 +109,11 @@ public partial class ToolPanel : Control
 
     /// <summary>While the dialog is open nothing below it acts (CA-H017b-4): the owners of the input read this.</summary>
     public bool IsDialogOpen => _dialog.Visible;
+
+    bool IModalDialog.IsOpen => IsDialogOpen;
+
+    /// <summary>As "keep": the plan stays (camera and controls, rule 15).</summary>
+    public void Close() => _dialog.Visible = false;
 
     public override void _Ready()
     {

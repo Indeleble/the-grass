@@ -27,13 +27,21 @@ public sealed class DialogInputGuard
         (_dialog, _back) = (dialog, back);
     }
 
-    public void Back(BackTrigger trigger) => _back(trigger);
+    public void Back(BackTrigger trigger)
+    {
+        if (_dialog.IsOpen)
+        {
+            _dialog.Close();
+            return;
+        }
+
+        _back(trigger);
+    }
 
     /// <returns>Whether the confirmation was taken; never while the dialog is open.</returns>
     public bool Confirm(Func<bool> confirm)
     {
         ArgumentNullException.ThrowIfNull(confirm);
-        _ = _dialog;
-        return confirm();
+        return !_dialog.IsOpen && confirm();
     }
 }

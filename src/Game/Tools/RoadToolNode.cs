@@ -80,6 +80,9 @@ public partial class RoadToolNode : Node3D
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
+    /// <summary>Enter confirms only through it, so that it does nothing while a dialog is open (previa r646 M-1).</summary>
+    public DialogInputGuard? DialogGuard { get; set; }
+
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
     public void Attach(RoadToolSetup world)
     {
@@ -231,7 +234,8 @@ public partial class RoadToolNode : Node3D
         {
             InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click =>
                 _input.Click(new ScreenPoint(click.Position.X, click.Position.Y), click.DoubleClick),
-            InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Enter or Key.KpEnter } => _input.Confirm(),
+            InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Enter or Key.KpEnter } =>
+                DialogGuard?.Confirm(_input.Confirm) ?? _input.Confirm(),
             _ => false,
         };
         if (used)
