@@ -39,7 +39,7 @@ Producción: 5 (≤ 5).
 - src/Simulation/Water/CpuWaterSolver.cs (guarda la tabla)
 - src/WaterGpu/GpuWaterSolver.cs (la guarda que rechaza)
 Tests: `tests/Simulation.Tests/Water/` (entrada, cuantización, ida y vuelta de la carga) y el de hash existente.
-Reales (r697): los 5 de producción tal cual. Tests: `ChannelQuantisationTests.cs`, `ChannelEditsTests.cs` y `ChannelEditsInputTests.cs` (nuevos), `WaterProcessesTests.cs` (el mundo de prueba gana `Terrain`, `PlaceChannels` y `RemoveChannels`) y `tests/WaterGpu.Harness/SourceCases.cs` (caso `channels-rejected`).
+Reales (r697): los 5 de producción tal cual, más un 6.º por el arreglo de la revisión previa (M1): `TerrainEditor.cs` exige `LengthMm >= ChannelQuantisation.MinLengthMm` (nuevo, en `ChannelQuantisation.cs`); test antes en `FaceChannelTests.cs` (4 mm → `InvalidChannel`). Tests: `ChannelQuantisationTests.cs`, `ChannelEditsTests.cs` y `ChannelEditsInputTests.cs` (nuevos), `WaterProcessesTests.cs` (el mundo de prueba gana `Terrain`, `PlaceChannels` y `RemoveChannels`) y `tests/WaterGpu.Harness/SourceCases.cs` (caso `channels-rejected`).
 
 ## Fuera de alcance
 - Física del canal (009), zanja de la celda (007), planificador (010), GPU (011, 012).
