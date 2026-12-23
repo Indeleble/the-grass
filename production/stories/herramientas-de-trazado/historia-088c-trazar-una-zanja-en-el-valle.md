@@ -24,7 +24,7 @@
 - `ToolSelectorBar` y `ToolPanel` ya ofrecen la herramienta de terreno y sus seis subherramientas; el panel es uno solo (088b2 decide quién manda).
 
 ## Criterios de aceptación
-- [ ] `RoadToolInput` recibe la herramienta y la subherramienta en que dibuja (por defecto `Roads`/`Draw`): con `Terrain`/`Excavate` activa, el clic coloca el punto en el plano de terreno y no en el de caminos (CA-03d). Test antes que el cambio (aserción que falla: con `Terrain`/`Excavate` activa, `Click` devuelve `false` y el plano de terreno sigue vacío). Los tests de caminos siguen en verde sin cambiarlos.
+- [ ] `RoadToolInput` recibe la herramienta y las subherramientas en que dibuja (por defecto `Roads` y `Draw`; el terreno le da `Excavate`, y la 089b y la 088d añaden `Fill` y `Wall` sin tocarlo): con `Terrain`/`Excavate` activa, el clic coloca el punto en el plano de terreno y no en el de caminos (CA-03d). Test antes que el cambio (aserción que falla: con `Terrain`/`Excavate` activa, `Click` devuelve `false` y el plano de terreno sigue vacío). Los tests de caminos siguen en verde sin cambiarlos.
 - [ ] Cableado (por captura: `tests/` no tiene `Game.Tests` y el nodo usa Godot): con la herramienta de terreno y Excavar, cada clic sobre el terreno coloca un punto del trazo (también sobre un camino o un encargo existente, CA-56c); el doble clic termina el trazo; AvPág y RePág cambian la profundidad y Ctrl+rueda y Ctrl+AvPág/RePág el ancho (acciones de la 088a, resueltas con el perfil de la subherramienta activa); Intro y el botón «Confirmar» confirman; deshacer, rehacer y descartar del panel, Esc y el clic derecho actúan sobre el plano de terreno.
 - [ ] El panel muestra solo el estado del plano de la herramienta abierta y sus botones van a ella: `TerrainToolSession` usa `ActivePanelSource` (088b2); se comprueba por captura (con la de terreno, el resumen y el contador de terreno; «Confirmar» confirma la zanja; un cambio en la cola de caminos no le pisa el panel).
 - [ ] CA-03d (terreno): con un plano de caminos pendiente y la de terreno activa, el clic dibuja la zanja y no cambia el de caminos; al volver a caminos, su plano sigue ahí.
@@ -37,7 +37,7 @@ Producción: 4 (≤ 5).
 - src/Game/Tools/TerrainToolNode.cs (nuevo: entrada, teclas de profundidad y ancho, su `PlanDrawing` y la etiqueta junto al cursor; creado en código desde `ValleyView`, sin tocar `Valley.tscn`)
 - src/Game/Tools/TerrainToolSession.cs (nuevo: como `RoadToolSession`, con `ActivePanelSource`)
 - src/Game/Valley/ValleyView.cs (monta `TerrainToolFeed` encadenado con `RoadToolFeed`, el controlador, el nodo y la sesión; el evaluador con `game.Session.RoadPlanning.ReadersOf`, que ya da la captura con los parámetros de terraformación)
-- src/Presentation/Tools/RoadToolInput.cs (la herramienta y subherramienta en que dibuja)
+- src/Presentation/Tools/RoadToolInput.cs (la herramienta y las subherramientas en que dibuja)
 Tests: el de `RoadToolInput` con el terreno (en `tests/Presentation.Tests/Tools/`); lo demás, por captura.
 
 ## Fuera de alcance

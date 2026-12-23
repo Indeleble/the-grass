@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r680, partida de la 088d por presupuesto de archivos)
+> **Última actualización**: 2026-12-23 (r683: sin cambios; puede ir en paralelo con la zanja tras la 087)
 
 ## Contexto
 **Origen**: TD-512 (EXACTA y abierta; su disparador se cumple con la herramienta que pide la altura) y presupuesto de la 088d (hallazgo 6 de la revisión previa). `WorkOrderValidation.Evaluate` no rechaza un muro de altura 0 o negativa que la forma del comando sí rechaza.
