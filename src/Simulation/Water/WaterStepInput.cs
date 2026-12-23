@@ -40,6 +40,9 @@ public sealed class WaterStepInput
         init => _elevationEdits = Ordered(value, edit => edit.Cell.Value, nameof(ElevationEdits));
     }
 
+    /// <summary>By face, each face once (ADR-0020 D1).</summary>
+    public IReadOnlyList<ChannelEdit> ChannelEdits { get; init; } = [];
+
     /// <summary>By cell, system and requester.</summary>
     public IReadOnlyList<WaterWithdrawal> Withdrawals
     {

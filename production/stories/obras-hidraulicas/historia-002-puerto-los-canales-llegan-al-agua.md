@@ -1,13 +1,13 @@
 # Historia 002: Puerto: los canales de la rejilla llegan al agua (`ChannelEdits`)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1 y OH10
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r697-acequia-002
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-23 (r697: en curso)
 
 ## Contexto
 **Origen**: práctica 6 de épica (puerto primero). La tabla de caras ya existe en la rejilla, con los seis campos de ADR-0020 D1, su hash y su guardado (`src/Simulation/World/Terrain/FaceChannels.cs`, `TerrainGridSnapshot.cs:167`, `TerrainGridSaving.cs:170`), y el terreno ya publica las caras cambiadas (`TerrainChangeSet.ChangedFaces`). Lo que falta es el contrato hacia el agua: que cada paso lleve los cambios de canal, con **una sola cuantización** para la gemela y la GPU (D3). Esta historia no da física: los solvers reciben la lista y la guardan (gemela) o la rechazan (GPU) hasta las historias 009 y 012.
@@ -58,7 +58,14 @@ Nada sin canales. Sin soak; la sesión comprueba el punto del día 1 12:00.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): firmas que compilan sin comportamiento (`ChannelQuantisation` devuelve 0 y `default`, `WaterStepInput.ChannelEdits` sin comprobar orden, la tabla de la gemela vacía, nada en `WaterProcesses` ni en la GPU).
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ChannelQuantisationTests|FullyQualifiedName~ChannelEditsTests|FullyQualifiedName~ChannelEditsInputTests" -m:1` → `Con error: 21, Superado: 2, Total: 23`. Aserciones que fallan:
+- `EditsOutOfOrder_Throw`, `RepeatedFace_Throws`, `FaceBeyondTheMap_Throws`, `LengthThatRoundsToZero_Throws(1, 4)`, `RowWithALengthThatRoundsToZero_Throws`: `Assert.Throws() Failure: No exception was thrown`.
+- `Length_RoundsToTheNearestCm_HalvesUp` (1.414, 1.415, 2.000, 5, 65.535), `Row_KeepsEveryFieldButTheLength_WhichGoesToCm`: `Assert.Equal() Failure: Values differ`; `EveryLength_IsAtMostHalfACmAway`: `Assert.InRange() Failure`.
+- `Twin_KeepsTheChannelsItReceives_AndForgetsTheRemovedOnes`, `Load_ForgetsTheChannels`: `Values differ`; `Twin_KeepsTheNominalWidth_WhateverTheOpening`: `Assert.True() Failure`.
+- `ChannelPutInStepN_IsInTheInputOfStepNPlusOne_AndOnlyThere`, `RemovedChannel_IsARemoval`, `ChannelChangedAndRemovedInTheSameStep_WithARowBefore_SendsOnlyTheRemoval`, `ChannelsPutInOneStep_GoByFace`, `FirstInputAfterALoad_CarriesEveryChannelOfTheGrid`: `Assert.Equal() Failure: Collections differ`.
+- Pasan ya, como guardas: `ChannelPutAndRemovedInTheSameStep_WithNoRowBefore_SendsNothing` y `WithoutChannels_NoInputCarriesAny`.
+GPU: `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case channels-rejected,sources-beyond-the-map` → `case channels-rejected: FAIL - a channel edit: the GPU took it without saying it has no channels` (el otro, PASS).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

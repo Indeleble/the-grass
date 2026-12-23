@@ -46,7 +46,26 @@ internal static class SourceCases
         ["sources-other-region"] = SourcesOtherRegion,
         ["int64-emulation"] = Int64Emulation,
         ["sources-beyond-the-map"] = SourcesBeyondTheMap,
+        ["channels-rejected"] = ChannelsRejected,
     };
+
+    // Obras hidráulicas 002: until 011 the GPU has no channels, and ignoring them would lose them without a word.
+    private static string? ChannelsRejected()
+    {
+        var channel = new ChannelFace(50, 3_000, 200, 1_000, false);
+        var input = new WaterStepInput { ChannelEdits = [new(new FaceIndex(0), channel)] };
+        using var gpu = NewGpu();
+        try
+        {
+            gpu.BeginStep(1, input, 1);
+        }
+        catch (NotSupportedException failure) when (failure.Message.Contains("channel", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return "a channel edit: the GPU took it without saying it has no channels";
+    }
 
     // Every cell of the input is checked on receipt, as in the twin, also those the GPU uses only from 029b.
     private static string? SourcesBeyondTheMap()

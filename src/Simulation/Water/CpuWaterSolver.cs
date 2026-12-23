@@ -29,6 +29,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly FaceMoves _faces;
     private readonly DepthCubeRoots _cubeRoots = new();
     private readonly Dictionary<long, WaterChunkSummary> _summaries = [];
+
+    // The channels received, by face (ADR-0020 D3): sorted, for the stories that will walk them.
+    private readonly SortedDictionary<int, ChannelFace> _channels = [];
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
     private readonly WaterChunkSummarizer _summarizer;
@@ -107,6 +110,13 @@ public sealed class CpuWaterSolver : IWaterSolver
 
         return chunks;
     }
+
+    /// <summary>The channels received so far, for the stories that compute them (obras hidráulicas 009).</summary>
+    internal int ChannelCount => _channels.Count;
+
+    /// <returns>False if the face has no channel.</returns>
+    internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
+        _channels.TryGetValue(face.Value, out channel);
 
     public void Load(WaterState state)
     {
