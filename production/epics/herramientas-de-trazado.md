@@ -162,6 +162,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 018b-2b-3 | [Marca «en cola» en el mundo](../stories/herramientas-de-trazado/historia-018b-2b-3-marca-en-cola-en-el-mundo.md) | Game | UI | Lista | 018b-2b-2 |
 | 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Lista | 081b |
 | 090 | [Partir el evaluador y las uniones del plano (TD-497)](../stories/herramientas-de-trazado/historia-090-partir-el-evaluador-y-las-uniones-del-plano.md) | Simulation | Lógica | Lista (espera 079b y 079) | 079b, 079 |
+| 091 | [El trazo de terreno tiene su propia separación de puntos](../stories/herramientas-de-trazado/historia-091-separacion-de-puntos-propia-del-terreno.md) | Presentation + Game | Lógica | Lista (tras 088c y 089a) | 088c, 089a |
+| 092 | [El clic ignorado por mezclar excavar y rellenar dice por qué](../stories/herramientas-de-trazado/historia-092-mensaje-del-clic-ignorado-en-terreno.md) | Presentation + Game | Lógica | Lista (tras 089b y 088d) | 089b, 088d |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Hecha | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
 | 021 | [Secciones de la ficha que consultan la simulación](../stories/herramientas-de-trazado/historia-021-secciones-de-la-ficha-que-consultan-la-simulacion.md) | Simulation + Presentation | Integración | Partida | en 021a y 021b |

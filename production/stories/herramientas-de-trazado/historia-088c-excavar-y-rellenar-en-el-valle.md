@@ -48,11 +48,11 @@ Tests: el de `RoadToolInput` con el terreno (en `tests/Presentation.Tests/Tools/
 - Excavar dentro del cauce: las celdas con agua esperan Bajo agua (terraformación, regla 14) y no se aplican nunca solas en H3; el encargo que queda así solo se podría cancelar con la 088e (bloqueada: falta la respuesta del usuario). La zanja se empieza en la orilla seca `[PREGUNTA: aplicada la recomendada: terraformación 018 (abrir los cortes bajo agua) queda fuera de H3; si el usuario quiere cavar dentro del río, se hace la 018]`.
 
 ## Hallazgo heredado
-- r322, hallazgo 17 (menor, `hallazgos-abiertos.md`; destino: la primera historia que haga funcionar el terreno, que es esta): el trazo de terreno usa la separación mínima de nodos de los caminos (`ValleyView.cs:218-219`), así que un clic más cerca que eso del punto anterior se ignora. `[PREGUNTA: aplicada la recomendada: se acepta en H3; un valor propio del terreno en `data/` no cabe en los 5 archivos y va en una historia propia, por crear]`
+- r322, hallazgo 17 (menor, `hallazgos-abiertos.md`; destino: la primera historia que haga funcionar el terreno, que es esta): el trazo de terreno usa la separación mínima de nodos de los caminos (`ValleyView.cs:218-219`), así que un clic más cerca que eso del punto anterior se ignora. `[PREGUNTA: aplicada la recomendada: se acepta en H3; un valor propio del terreno en `data/` no cabe en los 5 archivos y va en la historia 091]`
 
 ## Deuda
 - `comprobar-deuda.ps1`: CARPETA TD-519 en `src/Game/Tools/` (valores de la marca de la órbita en código): su disparador no se cumple aquí; los colores de la clase salen de donde los lee `PlanDrawing` hoy, sin números nuevos en código.
-- EXACTA **TD-534** (`ValleyView.cs` y `MapSkirt.cs`: el faldón del mapa no se rehace): **su disparador se cumple con esta historia**, la primera que deja cambiar celdas del borde. No cabe en el presupuesto (`MapSkirt.cs` sería el sexto): necesita historia propia. En la captura, no excavar junto al borde del mapa.
+- EXACTA **TD-534** (`ValleyView.cs` y `MapSkirt.cs`: el faldón del mapa no se rehace): **su disparador se cumple con esta historia**, la primera que deja cambiar celdas del borde. No cabe en el presupuesto (`MapSkirt.cs` sería el sexto): lo paga la render 041 (Bloqueada: falta la decisión del usuario sobre ADR-0017 D6). En la captura, no excavar junto al borde del mapa.
 - CARPETA en `src/Simulation/Session/` (TD-437, 439, 440, 445-447, 475, 486, 492, 517, 521, 525): ningún disparador se cumple al añadir una propiedad.
 
 ## Qué cambia en el hash, la huella y el soak
