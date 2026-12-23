@@ -1,0 +1,63 @@
+# Historia 011: Los canales en la GPU: formato TF(x), subida y marca por trozo
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3
+> **Estado**: Lista (tras 002 y 007)
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-23 (r685: creada)
+
+## Contexto
+**Origen**: el juego usa el solver de GPU (ADR-0001 D13); hasta esta historia rechaza los canales (002). Aquí solo llegan los datos: registros, marca por trozo y caudal de canal en búferes, con la **misma cuantización** que la gemela. El núcleo que los usa es la 012. Historia de núcleo (criterios revisados por `qa-tester` antes de `Lista`).
+**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 2.
+**Pruebas**: CA-24 (canales en la GPU: lo que se sube es lo de la tabla), CA-46 (memoria, como dato).
+**Requisitos**: TR-agua-015.
+**ADR**: ADR-0020 (aprobado), D3 (TF: por trozo 48 B, por celda con canal registro de 16 B más 8 B de caudal; largos en cm, 9 bits) y nota de S-7d (TFx: bit «extendida», aquí siempre 0 sin conductos); «Criterios de validación» 5 (coste de un `ChannelEdit`); ADR-0001 (aprobado), D11 y D13, nota del 2026-12-02 (APIs de `RenderingDevice` verificadas).
+**Ensamblados**: WaterGpu · **APIs de Godot**: `RenderingDevice` (búferes de almacenamiento, `BufferUpdate`), ya en uso
+
+### Qué hay hoy (leído en el código, `cda6f72d`)
+- `GpuWaterSolver.BeginStep` (`src/WaterGpu/GpuWaterSolver.cs:133`) aplica cotas y llama a `GpuWaterCore.BeginStep` (`GpuWaterCore.cs:72`); los búferes están en `GpuWaterBuffers.cs`; `water_step.glsl` tiene los enlaces 0–9 del conjunto 0 y 0–3 del 1. La guarda de la 002 rechaza `ChannelEdits`.
+- La paridad con la gemela se prueba en `tests/WaterGpu.Harness/` (`CoreCases.cs`, con los umbrales de ADR-0001).
+
+## Criterios de aceptación
+- [ ] `GpuChannelRecords` (C#, sin Godot): de la tabla cuantizada de la 002 y las zanjas de la 007, empaqueta por trozo la cabecera (base de sus registros, máscara de 256 bits, recuentos previos, marca «tiene canales» y bit «extendida») y, por celda con canal, el registro de 16 B (zanja; cara este; cara sur; palabra con tres largos de 9 bits y marcas). Test antes, en `Simulation.Tests` o en el arnés si necesita Godot (aserción que falla: el registro de una celda con su cara este de 1.414 mm da el largo 141 en los bits 0–8).
+- [ ] `GpuWaterSolver` quita la guarda de la 002: en cada `ChannelEdit` actualiza registros y marcas de los trozos tocados (y de los que están a ≤ 2 celdas) y sube solo lo cambiado; tras `Load`, todo.
+- [ ] Ida y vuelta en el arnés: lo leído de los búferes de la GPU desempaquetado es igual a la tabla de la gemela, bit a bit, tras 100 ediciones barajadas de semilla fija.
+- [ ] Criterio 5 de ADR-0020: el coste de 100 `ChannelEdits` en un paso se mide y se anota como dato (el ADR no fija umbral; no es condición de paso del test); si es caro, se anota para PF (recambio) sin cambiar nada más.
+- [ ] Memoria con 0, 200 y 2.000 acequias a 4 km, anotada (referencia: 0,7 / 1,3 / 6,7 MB).
+- [ ] El núcleo de hoy no lee aún los búferes nuevos: el arnés de paridad sin canales sigue en verde.
+
+## Archivos
+Producción: 4 (≤ 5).
+- src/WaterGpu/GpuChannelRecords.cs (nuevo: empaquetado; o en `Simulation.Water` si el ensamblado lo pide para la prueba)
+- src/WaterGpu/GpuWaterBuffers.cs
+- src/WaterGpu/GpuWaterCore.cs (los enlaces nuevos)
+- src/WaterGpu/GpuWaterSolver.cs (subida en `BeginStep` y tras `Load`)
+Tests: `tests/WaterGpu.Harness/` (caso nuevo de ida y vuelta) y los de empaquetado.
+
+## Fuera de alcance
+- Usar los registros en `water_step.glsl` (012); conductos y registro extendido (OH5).
+
+## Deuda
+- `comprobar-deuda.ps1 -Archivos` con los de `src/WaterGpu/`.
+
+## Qué cambia en el hash, la huella y el soak
+Nada en la gemela; la GPU sube datos que aún no usa.
+
+## Dependencias
+- Depende de: 002, 007.
+- Desbloquea: 012.
+- En serie con: historias de hidrología que toquen `src/WaterGpu/`.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: tests y arnés en verde; el test antes que la implementación; las dos medidas o su pendiente en reposo.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (La gemela no cambia: N/A.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

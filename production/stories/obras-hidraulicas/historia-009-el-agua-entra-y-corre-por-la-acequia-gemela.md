@@ -1,0 +1,66 @@
+# Historia 009: El agua entra y corre por la acequia (caudal de canal en la gemela)
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1, OH3 (gemela) y OH12
+> **Estado**: Bloqueada (001; Lista tras 006, 007 y 008)
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: L
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-23 (r685: creada)
+
+## Contexto
+**Origen**: el momento de referencia de la especificación: «el agua entra en la acequia sin que nadie la ordene» (pilar 2). Es la física del canal de cara en la gemela; la GPU hace lo mismo en la 012 y se compara con esta. Historia de núcleo: `qa-tester` revisa los criterios antes de `Lista` (`.claude/rules/sesiones.md`, revisión independiente, punto 2) y la implementa Opus.
+**Especificación**: `agua/obras-hidraulicas` (aprobada), reglas 2, 9; casos límite 1, 2, 3, 4, 17, 18.
+**Pruebas**: CA-10, CA-17 (sin lámina en el arranque no entra), CA-23 (hash), CA-45 solo la parte sin uniones `[PREGUNTA: aplicada la recomendada: uniones con agua (OH11) fuera de lo jugable mínimo]`.
+**Requisitos**: TR-agua-015, TR-agua-016.
+**ADR**: ADR-0020 (aprobado), D1, D3 (un trozo sin marca ejecuta el núcleo sin canales), D9 y «Criterios de validación» 2 y 8; nota de S-7d; ADR-0001 (aprobado), D4, D11 y nota del 2026-12-04 (la difusión θ solo en la superficie); `docs/20-arquitectura/agua-nucleo.md` §3 («`step_fused` por dentro») y §6.
+**Ensamblados**: Simulation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (leído en el código, `cda6f72d`)
+- `FaceMoves.MoveFace` (`src/Simulation/Water/FaceMoves.cs:50`) calcula una sola lámina por cara con `SurfaceFlux.MoveSheet` (`SurfaceFlux.cs:97`) y el lado `FaceSide(bed + water, bed, water)` (`FaceMoves.cs:78`). Es el bucle más caliente de la gemela (comentario de `FaceMoves.cs:10`).
+- El algoritmo de referencia medido está en el prototipo `prototypes/spike-nucleo-canales/godot/` (TFx) y sus fichas `docs/30-investigacion/spike-esquina-canales.md`, `spike-acequias-libres.md` y `spike-nucleo-canales.md`: se **reescribe** con TDD, no se copia.
+
+## Criterios de aceptación
+- [ ] En un trozo marcado (007), el lado de una celda con zanja usa η de `DitchLevel` como superficie, para sus cuatro caras; y cada cara con fila suma el **caudal de canal**: sección rectangular del ancho de la fila, solera en `channelBed`, misma superficie libre de las dos celdas, el largo `L_k` cuantizado como distancia de la pendiente, fricción semiimplícita como la superficie y sin difusión θ. El tope del donante (1/4) se aplica a la suma de los dos caudales. Test antes (aserción que falla, CA-10 reducido: una cadena recta de 10 caras de 0,5 m con la solera bajo un depósito lleno; tras 600 pasos la última celda tiene agua; hoy, 0).
+- [ ] Un trozo **sin marca** ejecuta exactamente el código de hoy: el estado tras 1.000 pasos de un escenario sin canales es igual a un hash dorado fijado en el test con el código de antes de la historia (como el `b8dd4e089ab7259d` del día 1 12:00) y ese punto no cambia.
+- [ ] CA-10 completo: con la solera por encima de la superficie del depósito no entra nada (caso 1); con el depósito vacío tampoco (CA-17, caso 4).
+- [ ] Balance 0 con saldos y 0 celdas negativas en todos los casos; mismo hash con 1 y 16 hilos (criterio 8).
+- [ ] Criterio 2 de ADR-0020, con los escenarios del spike S-7c como tests de la gemela (recta a 0° y a 45°, arco de 5 m, giro de 90°, con aporte constante en la cabecera): caudal en régimen ≤ 5 %, llegada ≤ 10 % y almacenado ≤ 10 % frente a las referencias de su ficha. Sin el planificador de la 010, los tests fijan a mano un número de subpasos suficiente para que el Courant del canal sea ≤ 1; que el planificador lo garantice solo es criterio de la 010. Si pasan de 10 s, `[Trait("Category", "Slow")]`.
+- [ ] OH12: arranque en seco con 1 m de ancho y R = 8: se mide la llegada y se anota (dato aceptado: +20 %; no falla el test).
+- [ ] En el valle (semilla 1, el escenario de la 006): el agua del río entra en la acequia y llega al final; se anota en cuántos minutos de juego. Test de `Session`, lento.
+- [ ] Coste: la medida de la gemela sin acequias y con 200 de 200 m frente a `main` se anota (≤ 5 %, ADR-0020 criterio 1); si la máquina está cargada, queda pendiente en reposo.
+
+## Archivos
+Producción: 3 (≤ 5).
+- src/Simulation/Water/ChannelFlux.cs (nuevo: el caudal de canal de una cara)
+- src/Simulation/Water/FaceMoves.cs (η en el lado y el segundo caudal en los trozos marcados)
+- src/Simulation/Water/CpuWaterSolver.cs (pasa zanjas y marcas a `FaceMoves`; pone a 0 caudal y resto al borrar una fila)
+Tests: `tests/Simulation.Tests/Water/` (nuevos; los de S-7c en una clase aparte, lentos si hace falta) y el de `Session` del valle.
+
+## Fuera de alcance
+- Planificador con canales (010): hasta entonces N sale solo de la superficie; los tests fijan el número de subpasos a mano (criterio 5) o usan casos donde el río es el agua más honda (ADR-0020 D4: con río, N₂ no añade nada).
+- **Qué ven los demás sistemas de una celda con agua solo en la zanja** (caminos, obras bajo agua, inundación): hoy leen el agua de la celda como lámina sobre 4 m² `[PREGUNTA: aplicada la recomendada: no se cambia aquí; una celda con la zanja llena puede contar como «con agua visible» para ellos; se decide con el usuario antes de que haya obra con colonos]`.
+- GPU (011, 012), compuertas, conductos, uniones con agua.
+
+## Deuda
+- `comprobar-deuda.ps1 -Archivos` con los tres; mirar las de CARPETA de `src/Simulation/Water/` por si el disparador es «cuando lleguen los canales».
+
+## Qué cambia en el hash, la huella y el soak
+Con acequias, el agua cambia; sin ellas, nada (test de igualdad bit a bit y punto del día 1). La principal pasa el soak corto en la tanda.
+
+## Dependencias
+- Depende de: 006, 007, 008.
+- Desbloquea: 010, 012 (la referencia de la paridad).
+- En serie con: cualquier historia de hidrología que toque `FaceMoves.cs`, `SurfaceFlux.cs` o `CpuWaterSolver.cs`.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación; medida de coste o su pendiente.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

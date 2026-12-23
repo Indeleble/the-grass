@@ -1,0 +1,62 @@
+# Historia 007: La zanja de una celda y el nivel del agua en ella (derivados, gemela)
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1, OH3 (marca por trozo de la gemela) y OH10
+> **Estado**: Lista (tras 002)
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-23 (r685: creada)
+
+## Contexto
+**Origen**: una celda con acequia guarda el agua primero en la zanja (fondo bajo el terreno, superficie de 0,5–2 m² en vez de 4 m²), y su superficie libre es la que mueve el agua por sus caras. ADR-0020 D1 la define como **derivada, no estado**. Es la pieza que usan el caudal (009), el planificador (010) y la lámina publicada (009, 012); la GPU hará la misma cuenta con la misma cuantización.
+**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 2 (el agua del canal es agua de las celdas, sin almacén aparte).
+**Pruebas**: CA-01 (la cota de la celda no cambia).
+**Requisitos**: TR-agua-015, TR-ohid-001.
+**ADR**: ADR-0020 (aprobado), D1 («Zanja de una celda», ancho nominal también con la compuerta cerrada) y D3 (marca por trozo en la gemela, PFc `[PREGUNTA: aplicada la recomendada del spike S-7d, como en la fila OH3]`); `docs/20-arquitectura/agua-nucleo.md` §6.
+**Ensamblados**: Simulation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (leído en el código, `cda6f72d`)
+- La gemela guarda la tabla cuantizada de la 002; ninguna clase deriva zanjas. El lado de una cara es `FaceSide(Surface, Bed, Water)` con `Surface = bed + water` (`src/Simulation/Water/FaceMoves.cs:78-83`).
+
+## Criterios de aceptación
+- [ ] `DitchCells`: por celda con alguna cara con fila, el **fondo** (la solera más baja de sus caras, como cota absoluta en unidades de agua) y la **superficie en planta** = ½ · Σ (ancho × largo) de sus caras, o ancho × largo de su única cara en un extremo, en enteros (cm²). Se actualiza con cada `ChannelEdit` (alta, cambio, borrado) solo en las celdas tocadas. Test antes (aserción que falla: una cadena recta alineada de 3 caras de 0,5 m da 1 m² en la celda central; hoy no hay zanja).
+- [ ] `DitchLevel`: la superficie libre η de una celda con zanja, en unidades de agua y en enteros: con V ≤ superficie × (cota de la celda − fondo), η = fondo + V / superficie (redondeo hacia abajo, documentado); por encima, η = cota + (V − lo que cabe en la zanja) / 4 m². Sin zanja, η = cota + V / 4 m² (lo de hoy, bit a bit). Tests de frontera: vacía, justo llena, un poco más que llena; y que η no baja nunca al añadir agua (monótona).
+- [ ] La celda de una unión de tres o más caras usa la misma fórmula `[PREGUNTA: aplicada la recomendada de ADR-0020 D1: sin medir con agua (OH11)]`; un test lo fija.
+- [ ] OH10: la superficie usa el **ancho nominal** aunque la apertura sea 0 (D1); test.
+- [ ] Marca por trozo en la gemela: un trozo está marcado si alguna celda con zanja está a ≤ 2 celdas de él; se recalcula con cada `ChannelEdit`. Sin canales, ningún trozo marcado.
+- [ ] Reconstruido = incremental: derivar todo de la tabla de una vez da lo mismo que aplicar las ediciones una a una (test con 200 ediciones barajadas de una semilla fija).
+
+## Archivos
+Producción: 3 (≤ 5).
+- src/Simulation/Water/DitchCells.cs (nuevo: fondo, superficie y marca por trozo)
+- src/Simulation/Water/DitchLevel.cs (nuevo)
+- src/Simulation/Water/CpuWaterSolver.cs (las mantiene al aplicar `ChannelEdits`)
+Tests: `tests/Simulation.Tests/Water/DitchCellsTests.cs`, `DitchLevelTests.cs` (nuevos).
+
+## Fuera de alcance
+- Usar η en el caudal (009) y en la lámina publicada (009).
+- El bit «extendida» de TFx (solo con conductos: OH5).
+
+## Deuda
+- `comprobar-deuda.ps1 -Archivos src/Simulation/Water/CpuWaterSolver.cs`.
+
+## Qué cambia en el hash, la huella y el soak
+Nada: son derivados y todavía nadie los lee en el paso.
+
+## Dependencias
+- Depende de: 002.
+- Desbloquea: 009, 010, 011.
+- En paralelo con: 003, 004, 005, 008.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin uso en el paso: N/A.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
