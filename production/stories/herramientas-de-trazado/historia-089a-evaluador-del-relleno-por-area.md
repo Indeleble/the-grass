@@ -1,13 +1,13 @@
 # Historia 089a: Evaluador del relleno por área
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 087)
+> **Estado**: Lista
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r683: sale de la antigua 087 «plano de área»; va después de la zanja)
+> **Última actualización**: 2026-12-23 (r723, previa r724: tierra del relleno sin sustrato, marcada)
 
 ## Contexto
 **Origen**: plan del MVP, H3, y decisión del usuario del 2026-12-23: la zanja va primero y en modo lineal; **rellenar por área** viene después. Es la rama `Fill` + `Area` del evaluador de la 087: un polígono por clics y una cota objetivo absoluta.
@@ -17,16 +17,19 @@
 **ADR**: ADR-0016 (aprobado), D5, D8 y D9; ADR-0003 (aprobado), D2 y D7.
 **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
-### Qué hay hoy (leído en el código, `7ce90638`)
-- `GridResolve.ShapeCells(polygon, cellsX, cellsZ)` (`src/Simulation/Geometry/GridResolve.cs:26`) resuelve un polígono a filas de celdas; `TerraformingPlanEvaluator` (087) ya tiene `Evaluate` y `CommandOf` para la zanja.
+### Qué hay hoy (leído en el código, `052469a5`)
+- `GridResolve.ShapeCells(polygon, cellsX, cellsZ)` (`src/Simulation/Geometry/GridResolve.cs:26`) resuelve un polígono a filas de celdas; `TerraformingPlanEvaluator` (087) ya tiene `Evaluate` y `CommandOf` para la zanja. Cualquier otra acción o forma lanza `NotSupportedException` (`TerraformingPlanEvaluator.cs:171-176`).
+- Los costes son `terraforming_work`, `terraforming_cut:<sustrato>` y `terraforming_stone` (`:106-117`): **no hay coste de tierra de relleno**, aunque `SegmentVolumes.Fill` ya da el volumen (sin sustrato).
 
 ## Criterios de aceptación
 - [ ] CA-57 (rellenar): un área con celdas a 99, 100 y 101 m y objetivo 100 m solo cambia la de 99; la de 100 nunca. Test antes que la implementación (aserción que falla: las celdas del comando armado no son las esperadas).
-- [ ] CA-18 (rellenar): un relleno de 10 × 10 m con objetivo 85,00 o 90,00 sobre llano a 90,00 da una sola parte No construible con `plan_changes_nothing`; con 90,01, Construible con coste (trabajo y tierra que necesita, por sustrato).
-- [ ] Contorno degenerado: menos de 3 vértices o un área que no cubre ninguna celda da `plan_changes_nothing`, nunca una excepción (invariante I1).
+- [ ] CA-18 (rellenar): un relleno de 10 × 10 m con objetivo 85,00 o 90,00 sobre llano a 90,00 da una sola parte No construible con `plan_changes_nothing`; con 90,01, Construible con coste: `terraforming_work` y un coste nuevo `terraforming_fill` (tierra que necesita, en cm³, total y sin sustrato). La zanja no lo añade. `[PREGUNTA: aplicada la recomendada: la regla 5 pide el balance por sustrato, pero al trazar un relleno no se sabe qué tierra llegará (terraformación, regla 8), así que la tierra necesaria va en una sola cifra; lo excavado sí va por sustrato]`
+- [ ] Contorno degenerado: menos de 3 vértices, un área que no cubre ninguna celda o un área entera fuera del mapa da `plan_changes_nothing`, nunca una excepción (invariante I1).
 - [ ] Mismos valores al confirmar: `CommandOf` da las celdas y la cota evaluadas, y aplicado en modo validación el encargo sale con la misma huella y trabajo.
 - [ ] CA-77b: un relleno que cruza una rambla seca es Construible, sin motivo ni nota por el agua.
-- [ ] La rama de la zanja no cambia: sus tests de la 087 siguen en verde.
+- [ ] Varios polígonos: una parte por polígono, en su orden; una celda compartida entra una sola vez; un polígono que no cambia nada es su propia parte `plan_changes_nothing` sin anular a los demás. El ancho del plano no se lee.
+- [ ] Determinismo: el mismo plano sobre la misma captura da las mismas celdas, en orden ascendente, y los mismos costes.
+- [ ] La rama de la zanja no cambia: sus tests de la 087 siguen en verde. Excavar por área y rellenar en línea siguen sin admitirse.
 
 ## Archivos
 Producción: 1 (≤ 5).

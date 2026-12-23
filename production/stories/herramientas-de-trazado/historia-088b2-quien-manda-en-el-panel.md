@@ -1,16 +1,16 @@
 # Historia 088b2: Quién manda en el panel: el estado que se muestra y a quién van sus botones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 088b)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r683: sin cambios de alcance; la captura es la de la zanja, 088c)
+> **Última actualización**: 2026-12-23 (r723, previa r724: el panel se limpia al perder el turno)
 
 ## Contexto
-**Origen**: revisión previa de r680 (hallazgo 1). El panel es uno solo para las dos herramientas (`ToolPanel`), pero `RoadToolSession` (`src/Game/Tools/RoadToolSession.cs:20-23`) cablea Deshacer, Rehacer, Descartar y Confirmar del panel siempre a `RoadToolFeed`, y `Frame` (`:30-46`) le escribe el estado también con la herramienta de caminos cerrada. Con la de terreno abierta, «Confirmar» confirmaría caminos y un cambio en la cola de caminos pisaría el panel. La decisión no se puede probar en `Game` (usa Godot y no hay `Game.Tests`), así que se saca a `Presentation`.
+**Origen**: revisión previa de r680 (hallazgo 1). El panel es uno solo para las dos herramientas (`ToolPanel`), pero `RoadToolSession` (`src/Game/Tools/RoadToolSession.cs:20-26`) cablea Deshacer, Rehacer, Descartar y Confirmar del panel siempre a `RoadToolFeed`, y `Frame` (`:30-46`) le escribe el estado también con la herramienta de caminos cerrada. Los botones **no** confirman caminos con la de terreno abierta: `RoadToolFeed` ya los ignora con su herramienta cerrada (`RoadToolFeed.cs:113-145`). El defecto que queda es el estado: al cerrarse caminos, o al cambiar su cola de órdenes, su sesión escribe un estado vacío que puede pisar el de terreno. La decisión no se puede probar en `Game` (usa Godot y no hay `Game.Tests`), así que se saca a `Presentation`.
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2, 4 y 5 (panel de la herramienta activa).
 **Pruebas**: CA-03d (el panel y los botones, la parte de la herramienta activa).
 **Requisitos**: TR-trazado-010.
@@ -18,31 +18,30 @@
 **Ensamblado**: Presentation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] `ActivePanelSource` (clase pura): dada la herramienta activa (`ToolKind`) y las fuentes de cada herramienta (resumen, calculando, hay plano, deshacer, rehacer, cola, resultado), devuelve el estado de la activa y a quién van los botones (`Roads`, `Terrain` o nadie). Test antes que la implementación (aserción que falla: con `ToolKind.Terrain` activa y un cambio en la cola de caminos, el estado devuelto es el de terreno y los botones van a `Terrain`).
+- [ ] `ActivePanelSource` (clase pura y sin estado): dada la herramienta activa (`ToolKind?`) y las fuentes de cada herramienta (resumen, calculando, hay plano, deshacer, rehacer, cola, resultado), devuelve el estado de la activa y a quién van los botones (`Roads`, `Terrain` o nadie). El estado es un tipo propio de `Presentation` (`ToolPanelState` vive en `Game`, `ToolPanel.cs:16-27`): la sesión lo convierte. Test antes que la implementación (aserción que falla: con `ToolKind.Terrain` activa y un cambio en la cola de caminos, el estado devuelto es el de terreno y los botones van a `Terrain`).
 - [ ] Con ninguna herramienta de plano abierta, el estado es el vacío y los botones no van a nadie (no confirman ni descartan caminos).
 - [ ] Al pasar de una herramienta a otra el estado cambia en el mismo fotograma y no queda el de la anterior.
-- [ ] Cableado (sin test: lo verifica la captura de la 088c): `RoadToolSession` solo reenvía los botones y escribe el panel si `ActivePanelSource` le da el turno; `TerrainToolSession`, que nace en la 088c, hace lo mismo allí.
+- [ ] Cableado (sin test: lo verifica la captura de la 088c): `RoadToolSession` solo escribe el panel si `ActivePanelSource` le da el turno (también cuando solo cambia la cola de caminos) y, **al perderlo, escribe una vez** el estado que da la clase (vacío mientras no haya fuente de terreno), para que no queden a la vista los problemas, el coste ni «Descartar» de caminos; `TerrainToolSession`, que nace en la 088c, hace lo mismo allí.
 
 ## Archivos
-Producción: 3 (≤ 5).
+Producción: 2 (≤ 5).
 - src/Presentation/Tools/ActivePanelSource.cs (nuevo)
-- src/Game/Tools/RoadToolSession.cs (usa la clase; deja de escribir el panel con su herramienta cerrada; los botones solo si le toca)
-- src/Game/Valley/ValleyView.cs (le da la clase a las dos sesiones; si 088c ya lo ha tocado, en serie)
+- src/Game/Tools/RoadToolSession.cs (usa la clase; deja de escribir el panel si no es la herramienta activa)
 Tests: `tests/Presentation.Tests/Tools/ActivePanelSourceTests.cs` (nuevo).
 
 ## Fuera de alcance
 - La sesión del terreno y su dibujo (088c).
 
 ## Deuda
-- `comprobar-deuda.ps1`: CARPETA TD-519 en `src/Game/Tools/`: no se cumple aquí.
+- `comprobar-deuda.ps1`: con los 2 archivos, solo CARPETA TD-519 en `src/Game/Tools/`: su disparador no se cumple aquí.
 
 ## Qué cambia en el hash, la huella y el soak
 Nada. Sin soak.
 
 ## Dependencias
-- Depende de: 088b (el controlador de terreno que da su estado).
+- Depende de: nada para compilar ni para sus tests (las fuentes son parámetros; `ToolKind`, `PlanSummary` y `ConfirmationOutcome` ya existen). No comparte archivos con la 088b.
 - Desbloquea: 088c.
-- En serie con: cualquier historia que toque `ValleyView.cs` o `RoadToolSession.cs`.
+- En serie con: cualquier historia que toque `RoadToolSession.cs`.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
