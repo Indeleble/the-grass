@@ -96,7 +96,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b-3; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
 | 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
-| 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019b-3; dibuja también en el paso 0, en pausa y tras un Load: CA-H026-9) | 0010, 0017, 0001 | P-W, P-S |
+| 026 | Superficie del agua: malla y sombreador | Visual | Implementada | 0010, 0017, 0001 | P-W, P-S |
 | 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Hecha | 0017 | P-T |
 | 028a | Colores por sustrato: paleta y puerto | Lógica | Hecha | 0017, 0010 | — |
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
