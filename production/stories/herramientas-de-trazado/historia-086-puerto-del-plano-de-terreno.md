@@ -1,7 +1,7 @@
 # Historia 086: Puerto del plano de terreno: el plano y su lector en la captura
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo (puerto entre herramientas y terraformación)
 > **Tipo**: Integración
 > **Estimación**: S
@@ -25,11 +25,11 @@
 - No existe ningún tipo de plano de terreno.
 
 ## Criterios de aceptación
-- [ ] CA-H086-1 (el plano): `TerraformingPlan` es un valor inmutable con la acción (`TerraformingAction`: `Excavate`, `Fill`, `FreeWall`), la forma (`TerraformingForm`: `Line` o `Area`), los trazos (`ImmutableArray<ImmutableArray<Mm2>>`: una polilínea por trazo en `Line`, un polígono en `Area`), el ancho en mm (solo `Line`), el nivel en unidades de `Elevation` como `int` (en `Line`, la **profundidad** bajo el terreno del primer punto de cada trazo; en `Area`, la cota objetivo absoluta) y, para el muro libre, el índice de material y la altura (0 en las demás acciones). Cotas y alturas en `int`, como `CrownHeightField` (la prueba de arquitectura no deja nombrar `World.Terrain` desde `Presentation`). Dos planos con los mismos valores son iguales, también con los trazos en arrays distintos (por elementos). Test antes que la implementación (aserción que falla: `Assert.Equal(plan, copy)` con trazos iguales en arrays distintos).
-- [ ] CA-H086-2 (el lector): `IWorldReaders` ofrece `ITerraformingReader Terraforming`, con `WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default)`; unos lectores sin los parámetros de terraformación lo rechazan con `NotSupportedException` y un mensaje, como `Earthworks`.
-- [ ] CA-H086-3 (misma función, ADR-0016 D8): en una partida de prueba con un encargo confirmado y publicado, para el mismo área y muros, `CaptureReaders(capture, substrates, parameters).Terraforming.Evaluate` da el mismo motivo, huella, tramos (trabajo) y muros que `WorkOrderValidation.Evaluate` sobre el estado. Un área que pisa ese encargo da `OverlapsWorkOrder` en los dos (CA-76, parte de lectura).
-- [ ] CA-H086-4 (doble): `FakeTerraformingReader` en `tests/Simulation.Tests/Preview/` devuelve una evaluación fijada y registra las llamadas; lo usan la 087 y la 088b.
-- [ ] La prueba de arquitectura sigue en verde: `ITerraformingReader` solo lee (`ReadOnlyReadersTests`) y ningún evaluador recibe otra cosa que interfaces de lectura.
+- [x] CA-H086-1 (el plano): `TerraformingPlan` es un valor inmutable con la acción (`TerraformingAction`: `Excavate`, `Fill`, `FreeWall`), la forma (`TerraformingForm`: `Line` o `Area`), los trazos (`ImmutableArray<ImmutableArray<Mm2>>`: una polilínea por trazo en `Line`, un polígono en `Area`), el ancho en mm (solo `Line`), el nivel en unidades de `Elevation` como `int` (en `Line`, la **profundidad** bajo el terreno del primer punto de cada trazo; en `Area`, la cota objetivo absoluta) y, para el muro libre, el índice de material y la altura (0 en las demás acciones). Cotas y alturas en `int`, como `CrownHeightField` (la prueba de arquitectura no deja nombrar `World.Terrain` desde `Presentation`). Dos planos con los mismos valores son iguales, también con los trazos en arrays distintos (por elementos). Test antes que la implementación (aserción que falla: `Assert.Equal(plan, copy)` con trazos iguales en arrays distintos).
+- [x] CA-H086-2 (el lector): `IWorldReaders` ofrece `ITerraformingReader Terraforming`, con `WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default)`; unos lectores sin los parámetros de terraformación lo rechazan con `NotSupportedException` y un mensaje, como `Earthworks`.
+- [x] CA-H086-3 (misma función, ADR-0016 D8): en una partida de prueba con un encargo confirmado y publicado, para el mismo área y muros, `CaptureReaders(capture, substrates, parameters).Terraforming.Evaluate` da el mismo motivo, huella, tramos (trabajo) y muros que `WorkOrderValidation.Evaluate` sobre el estado. Un área que pisa ese encargo da `OverlapsWorkOrder` en los dos (CA-76, parte de lectura).
+- [x] CA-H086-4 (doble): `FakeTerraformingReader` en `tests/Simulation.Tests/Preview/` devuelve una evaluación fijada y registra las llamadas; lo usan la 087 y la 088b.
+- [x] La prueba de arquitectura sigue en verde: `ITerraformingReader` solo lee (`ReadOnlyReadersTests`) y ningún evaluador recibe otra cosa que interfaces de lectura.
 
 ## Archivos
 Producción: 4 (≤ 5).
@@ -61,7 +61,15 @@ Nada: tipos nuevos y un lector de la captura; ningún proceso ni comando cambia.
 - `TerraformingPlanTests.Equals_TwoPlansWithTheSameValuesInDifferentArrays_AreEqual`: `Assert.Equal() Failure: Values differ` (trazos iguales en arrays distintos; el record compara el array por referencia).
 - `CaptureTerraformingReaderTests.Evaluate_AFreeArea_…` y `Evaluate_AnAreaOverAConfirmedOrder_…`: `NotImplementedException` en `CaptureReaders.Terraforming` (firma sin comportamiento).
 - `Terraforming_ReadersWithoutTheParameters_RejectItWithAMessage`: esperaba `NotSupportedException`, dio `NotImplementedException`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → 9183 pasan; el único fallo (`ForbiddenNumericApiTests`: `System.HashCode` está prohibido) se corrigió con un hash estable (commit `fix`) y se repitió Architecture + `TerraformingPlanTests`: 497 pasan, 0 fallan. Build sin warnings, `dotnet format --verify-no-changes` limpio. Los 7 tests nuevos y `CaptureReadersTests`/`CaptureEarthworksReaderTests`/`ReadOnlyReadersTests` en verde. Sin soak (sin cambio de estado ni hash). Lentas: no tocadas.
+**Decisiones propias**: `CaptureEarthworksReader` implementa también `ITerraformingReader` (opción prevista en la ficha); `TerraformingPlan` lleva `Equals`/`GetHashCode` propios con hash por combinación simple (no `System.HashCode`, prohibido por determinismo); `WallMaterial` y `WallHeight` son parámetros opcionales con 0 por defecto.
+
+## Revisión de código
+Revisada por la propia sesión sobre `main...HEAD` tras el filtro sin modelo (premisas y batería rápida en verde). Sin defectos abiertos.
+- Arquitectura: sin Godot en `Simulation`; `ITerraformingReader` solo lee (`ReadOnlyReadersTests` en verde); el evaluador es la misma `WorkOrderValidation` que usa el estado (ADR-0016 D8).
+- Determinismo: el hash del plano no usa `System.HashCode`; el plano no entra en el hash de partida.
+- Datos: ningún valor de diseño nuevo; `HashPrime` es una constante técnica comentada.
+- Sugerencia menor (no bloquea): `TerraformingPlan` no valida que `Strokes` coincida con `Form`; es de las historias 087/089a/088d, que resuelven los trazos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
