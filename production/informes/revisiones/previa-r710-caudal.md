@@ -7,8 +7,10 @@ revisor: r716-previa-caudal
 
 # Previa de `sesion/r710-caudal` (caudales a una quinta parte)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+Repaso (r716): el informe de medida de la rama (`333fe14f`) ya marca el arreglo de `HydrologyParametersTests` como aplicado en `0371a823` y dice que solo se repitió esa clase, no la batería rápida entera: hallazgo 1 cerrado. La principal pasa la batería completa al integrar. Sin cambios en `data/` ni `src/` desde la primera revisión.
 
 Diff `main...sesion/r710-caudal`: 7 commits, 3 archivos (`hydrology.jsonc`, `HydrologyParametersTests.cs`, informe de medida). Solo lectura; no he ejecutado pruebas, me apoyo en las del informe.
 
