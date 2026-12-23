@@ -56,5 +56,5 @@ Lo bueno: cadena sin ciclos (002 → 007/008 → 009 → 010 → 012 → 016 →
 |---|---|---|---|
 | 13 | menor | historia-012 «Archivos» (Producción: 2) | El recuento omite los enlaces de búferes: el conjunto de uniformes del paso se arma en `src/WaterGpu/GpuWaterCore.cs:191` (`_stepSet`) y el de la lámina en `GpuWaterSurface.cs`; para que `water_step.glsl`/`water_surface.glsl` lean los registros hay que tocarlos (salvo que la 011 ya los enlace, cosa que su ficha no dice). Real probable: 4, dentro del tope. Arreglo: listar `GpuWaterCore.cs` y `GpuWaterSurface.cs` (o decir en 011 que enlaza los búferes) y corregir «Producción: 2». No bloquea. |
 
-Veredicto: APROBADA
-Hallazgos abiertos: 0
+Veredicto: CON DEFECTOS
+Hallazgos abiertos: 1
