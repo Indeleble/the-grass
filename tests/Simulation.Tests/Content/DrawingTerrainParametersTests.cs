@@ -73,11 +73,24 @@ public sealed class DrawingTerrainParametersTests : IDisposable
     [InlineData("default_trench_depth_m", "6", "default_trench_depth_m")]
     [InlineData("min_stroke_width_m", "1", "min_stroke_width_m")]
     [InlineData("stroke_width_step_m", "3", "stroke_width_step_m")]
+    [InlineData("max_stroke_width_m", "5", "max_stroke_width_m")]
     public void Load_ValuesThatContradictEachOther_AreRejectedNamingTheOne(string name, string value, string named)
     {
         var errors = ErrorsAfter(entry => entry[name] = JsonNode.Parse(value));
 
         Assert.Contains(errors, error => Names(error, named));
+    }
+
+    [Fact]
+    public void Load_MaximumWidthBelowTheMinimum_IsRejectedNamingTheMaximum()
+    {
+        var errors = ErrorsAfter(entry =>
+        {
+            entry["min_stroke_width_m"] = 10;
+            entry["max_stroke_width_m"] = 4;
+        });
+
+        Assert.Contains(errors, error => Names(error, "max_stroke_width_m"));
     }
 
     [Fact]
