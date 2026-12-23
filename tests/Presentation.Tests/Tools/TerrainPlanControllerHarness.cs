@@ -37,7 +37,8 @@ internal sealed class TerrainHarness
     private readonly PublisherRegistry _registry = new();
     private long _step;
 
-    public TerrainHarness(bool holdTheView = false)
+    // With no batter reach by default, so that the region of a small map says which chunks the band itself takes.
+    public TerrainHarness(bool holdTheView = false, double batterReachM = 0)
     {
         _registry.Register(new FakePublisher(PublishTheWorld));
         _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
@@ -54,7 +55,7 @@ internal sealed class TerrainHarness
         Evaluator = new TerraformingPlanEvaluator(new SubstrateCatalogue([], []));
 
         var asked = 0;
-        var world = new TerrainToolWorld(Evaluator, capture => new Readers(this, capture), Shape)
+        var world = new TerrainToolWorld(Evaluator, capture => new Readers(this, capture), Shape, batterReachM)
         {
             // The controller asks first for the executor of the view and then for that of the revalidation.
             NewExecutor = () => new DeferredExecutor(held: holdTheView && asked++ == 0),

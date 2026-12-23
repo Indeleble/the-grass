@@ -206,6 +206,25 @@ public class TerrainToolFeedTests
         Assert.True(_terrain.HasPlan);
     }
 
+    // The frame that gets a rejected plan back still has no region for it: it waits, it does not ask over chunks the
+    // replica has forgotten.
+    [Fact]
+    public void ARejectedPlanComingBack_CalculatesUntilItsRegionArrives()
+    {
+        Answered();
+        _terrain.Confirm();
+        _terrain.Frame(toolOpen: true);
+        var ticket = Assert.Single(_game.Orders.Queued).Ticket;
+        _game.Outcomes.Add(new CommandOutcome(ticket, false, WorkOrderRejections.OverlapsWorkOrder, 0));
+        _game.PublishStep();
+        TakeAll();
+
+        _terrain.Frame(toolOpen: true);
+
+        Assert.True(_terrain.IsCalculating);
+        Assert.Null(_terrain.Summary);
+    }
+
     private ViewInterest Declared => _view.Interests[^1];
 
     // As the valley does each frame: the publications first, then each tool.

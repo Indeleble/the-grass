@@ -27,6 +27,17 @@ public class TerrainPlanControllerTests
     }
 
     // A polyline needs two points: the first click is not yet a plan that digs nothing.
+    // A bank is read as far as it may run: a trench two metres from the border of its chunk, with banks of up to
+    // 50 m, reads ground two chunks away, beyond the margin of the region.
+    [Fact]
+    public void TheDeclaredRegion_HoldsTheLongestBatter()
+    {
+        var game = new TerrainHarness(batterReachM: 50);
+        game.Draw(fromX: 52);
+
+        Assert.Contains(7, game.Controller.DeclareRegion());
+    }
+
     [Fact]
     public void AStrokeOfOnePoint_IsNotEvaluated()
     {
