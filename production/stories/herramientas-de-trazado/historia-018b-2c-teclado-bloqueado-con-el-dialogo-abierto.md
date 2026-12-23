@@ -1,20 +1,51 @@
 # Historia 018b-2c: El diálogo de descartar bloquea el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Borrador
+> **Estado**: Lista (triaje r722, 2026-12-23)
 > **Capa**: Presentación
 > **Tipo**: UI
+> **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-22
+> **Última actualización**: 2026-12-23
 
 ## Contexto
-CA-H018b-7 de la 018b-2 (r322, hallazgo 14, medio): con el diálogo de descartar abierto, el teclado no actúa fuera de él (Espacio, 1-5 y cámara bloqueados).
+**Origen**: CA-H018b-7 de la 018b-2 (r322, hallazgo 14, medio; `hallazgos-abiertos.md`). **El escenario ya se da** (r722): «Descartar» se activa en cuanto hay un plano (`src/Game/Tools/ToolPanel.cs:225`) y la 081b solo puso guarda a «atrás» y a confirmar (`DialogInputGuard`). Con el diálogo abierto, `CameraNode.OnKeyPressed` (`src/Game/Valley/CameraNode.cs:155-162`) sigue pasando las teclas a la cámara y a las acciones de tiempo (Espacio, 1-5), y `RoadToolNode.OnKeyPressed` (`src/Game/Tools/RoadToolNode.cs:193-199`) las pasa al imán.
+
+**Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (aprobado), regla 15
+**ADR**: ADR-0011 (aprobado): la decisión vive en `Presentation`; `Game` solo traduce
+**Ensamblado**: Presentation y Game · **APIs de Godot**: `_Input`
 
 ## Criterios de aceptación
-- [ ] CA-H018b-7: el adaptador de entrada lee `IsDialogOpen` antes de entregar las teclas; test en `tests/Presentation.Tests` y captura.
+- [ ] CA-H018b-7: con el diálogo abierto, una pulsación no llega a la cámara, a las acciones de tiempo ni al imán. La regla está en `DialogInputGuard` (`Presentation`), con test antes: con el diálogo abierto no entrega y cerrado sí.
+- [ ] CA-H018b2c-2: «atrás» (Esc y clic derecho) sigue cerrando el diálogo y Enter sigue sin confirmar (tests de la 081b en verde).
+- [ ] CA-H018b2c-3: las teclas soltadas pasan siempre, con el diálogo abierto o cerrado: ninguna tecla mantenida al abrirlo se queda «pulsada» después.
+- [ ] CA-H018b2c-4 (captura, usuario): con un plano y el reloj en marcha, abrir «Descartar»: Espacio y 1-5 no cambian el reloj, WASD y giro no mueven la cámara; Esc cierra el diálogo y las teclas vuelven a actuar.
 
 ## Archivos
-~2: `GodotInputAdapter` y quien le pase el estado del diálogo.
+Producción: 4, contados contra `main` `052469a5`. Los tests no cuentan.
+- src/Presentation/Tools/DialogInputGuard.cs (deja pasar o no una pulsación)
+- src/Game/Valley/CameraNode.cs (pregunta a la guarda antes de entregar; «atrás» sigue)
+- src/Game/Valley/ValleyView.cs (`:155`: entrega la guarda a la cámara)
+- src/Game/Tools/RoadToolNode.cs (el imán usa la `DialogGuard` que ya tiene)
+
+Test: `tests/Presentation.Tests/Tools/DialogInputGuardTests.cs`.
+
+## Fuera de alcance
+La rueda y el ratón (el diálogo ya los tapa); el desplazamiento por el borde de la pantalla.
+
+## Dependencias
+Depende de: 081b (integrada). Comparte `CameraNode.cs` y `ValleyView.cs` con las historias de cámara: en serie con ellas.
+
+## Deuda
+Pasar `tools/comprobar-deuda.ps1` con los cuatro archivos al empezar.
+
+## Evidencias
+**Tipo**: UI · **Exigido**: test antes que la implementación y captura revisada por el usuario.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde.
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
