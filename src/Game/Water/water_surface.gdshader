@@ -72,8 +72,12 @@ float depth_at(vec2 xz) {
 }
 
 void fragment() {
-	vec2 map_m = vec2(map_cells) * cell_side_m;
-	if (near_water <= 0.0 || any(lessThan(world_xz, vec2(0.0))) || any(greaterThan(world_xz, map_m))) {
+	// The terrain is drawn from half a cell in (its draw_offset_m, render 027, is always half a cell: the terrain draws the
+	// cell centres), and the skirt starts there. Clip to the same square so no water lies beyond the drawn terrain
+	// (render 040). Half a cell is tied to the terrain's offset; if that ever changes, pass it here as a uniform.
+	vec2 clip_min_m = vec2(cell_side_m * 0.5);
+	vec2 clip_max_m = vec2(map_cells) * cell_side_m - clip_min_m;
+	if (near_water <= 0.0 || any(lessThan(world_xz, clip_min_m)) || any(greaterThan(world_xz, clip_max_m))) {
 		discard;
 	}
 

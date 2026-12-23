@@ -1,11 +1,11 @@
 # Historia 040: El agua no sale del terreno dibujado en el borde del mapa
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (2026-12-23, sesión r700: 1 archivo de producción contado contra `main` en `c9e4aff2`, con la 020a integrada). Pide revisión del `godot-shaders-specialist` antes de Implementada y captura revisada por el usuario
+> **Estado**: Implementada (2026-12-23). Revisión del `godot-shaders-specialist` hecha; capturas CA-H040-2 y -3 pendientes del usuario
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
-> **Rama**: la que dé la principal
+> **Rama**: sesion/r703-render-040
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23
 
@@ -44,9 +44,15 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Visual · **Exigido**: capturas con godot-mcp-runtime revisadas por el usuario y revisión del `godot-shaders-specialist` (excepción TDD de CLAUDE.md). Sin ventana, las capturas se anotan como pendientes, nunca como hechas.
 **Fallo inicial**: N/A (presentación pura)
-**Verde final** (lo rellena /dev-story):
+**Verde final**: `dotnet test tests/Presentation.Tests -m:1` — 2310 pasan, 0 fallan. Cambio solo en `fragment()` de `water_surface.gdshader`: el `discard` recorta a `[cell_side_m/2, map_cells·cell_side_m − cell_side_m/2]` con los uniforms existentes. Sin ramas, muestreos ni uniforms nuevos.
+**Capturas**: PENDIENTES (sesión sin ventana, no se han tomado). CA-H040-2 (z≈0 y z≈3995; 100, 400, 1000 m y rasante; semilla `development`) y la comparación del centro del valle de CA-H040-3 las revisa el usuario.
+**Decisión propia**: el desplazamiento no llega al agua como `draw_offset_m` porque eso exigiría tocar `WaterSurfaceView.cs` (2.º archivo); se usa `cell_side_m/2` con comentario que lo ata al terreno (`TerrainRenderGrid.cs:36`).
 
 ## Revisión de código
+Revisión del `godot-shaders-specialist` (solo lectura): APROBADA con un matiz y una sugerencia.
+- Medio-menor, descartado: el recorte quita media celda de agua en E y S entre el último centro de celda y el borde. Es lo que pide la ficha (`[half, map − half]` en x y z; el faldón del E y del S arranca en `(W − 0,5)·cell`), por lo que CA-H040-3 se entiende como lámina dentro del valle. Se verá en la captura.
+- Menor, propuesta: un test que compare `DrawOffsetMetres` con `CellSideMetres/2` para vigilar el acoplamiento (fuera de esta historia: es otro archivo de test y de `Presentation`).
+- Sin ramas, muestreos ni uniforms nuevos; sin huecos por el `clamp` de los vértices ni por `depth_at`.
 
 ## Dependencias
 - Depende de: [020a](historia-020a-faldon-y-borde-del-mapa.md) (integrada en `main`).
