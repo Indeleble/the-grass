@@ -48,6 +48,7 @@ Nada. Sin soak.
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial**: commit `a94b0861`: los tests de `ToolPlanTests` fallaban en la aserción de profundidad de deshacer (`Assert.Equal(1, depth)`) con `Adjust` aún sin comportamiento.
 **Verde final**: commit `00f0ce1b`; `ToolPlanTests` en verde (batería de Presentation filtrada, 81 superadas junto a Controls). Build sin warnings.
+**Batería final (2026-12-23, `-m:1`)**: `TheGrass.sln` filtro `Category!=Slow`: 0 fallos. Lentas de Content (381), Session (30) y SimCli (27) superadas, por el cambio en `data/` de 088a.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -56,6 +56,7 @@ Nada: datos de presentación. Sin soak. Como cambia `data/`, la sesión pasa tam
 **Tipo**: Datos · **Exigido**: test de carga y de esquema en verde (el fallo inicial se anota igual, con su aserción).
 **Fallo inicial**: commit `69a4fd27`: `Assert.Equal(0.25, parameters.HeightStepM)` fallaba (el valor era 0 porque el binding rellenaba ceros).
 **Verde final**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Drawing|FullyQualifiedName~Controls" -m:1`: 70 superadas; `tests/Presentation.Tests` filtro Controls: 81 superadas. Hash de contenido sin cambios (tablas de presentación). Build sin warnings.
+**Batería final (2026-12-23, `-m:1`)**: `TheGrass.sln` filtro `Category!=Slow`: 0 fallos (Simulation 9217 superadas, 1 omitida). Lentas con `xUnit.MaxParallelThreads=4`: Content 381, Session 30, SimCli 27, todas superadas.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
