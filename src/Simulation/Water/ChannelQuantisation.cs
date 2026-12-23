@@ -24,10 +24,23 @@ public readonly record struct ChannelEdit(FaceIndex Face, ChannelFace? Channel)
 /// <summary>The one quantisation of the channels for the twin and the GPU (ADR-0020 D3).</summary>
 public static class ChannelQuantisation
 {
+    // A unit conversion, not a design value.
+    private const int MmPerCm = 10;
+
     /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm.</exception>
-    public static ChannelFace Of(in FaceChannelRow row) => default;
+    public static ChannelFace Of(in FaceChannelRow row) =>
+        new(row.WidthCm, row.BedUnits, LengthCm(row.LengthMm), row.OpeningPermille, row.IsConduit);
 
     /// <summary>To the nearest cm, halves up: at most 0.5 cm away.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm.</exception>
-    public static ushort LengthCm(ushort lengthMm) => 0;
+    /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm: the flow of the face would
+    /// divide by it.</exception>
+    public static ushort LengthCm(ushort lengthMm)
+    {
+        var lengthCm = (lengthMm + (MmPerCm / 2)) / MmPerCm;
+
+        return lengthCm > 0
+            ? (ushort)lengthCm
+            : throw new ArgumentOutOfRangeException(
+                nameof(lengthMm), lengthMm, "A channel face shorter than half a cm has no length for the water.");
+    }
 }

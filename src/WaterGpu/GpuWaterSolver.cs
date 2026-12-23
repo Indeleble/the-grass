@@ -126,8 +126,8 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// </summary>
     /// <exception cref="InvalidOperationException">The step before still has substeps to run, or the solver is
     /// invalid.</exception>
-    /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin.
-    /// </exception>
+    /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin, or
+    /// any channel edit.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map, or an edited bed beyond the
     /// 32 bits of the GPU.</exception>
     public void BeginStep(long worldStep, WaterStepInput input, int substeps)
@@ -139,6 +139,12 @@ public sealed class GpuWaterSolver : IWaterSolver
         if (input.Rain.Any(rain => rain.Region != ValleyRegion))
         {
             throw new NotSupportedException("The GPU only takes the rain of the one climate region of the valley.");
+        }
+
+        // Ignoring them would lose the ditches without a word (obras hidráulicas 002; the GPU gets them in 011).
+        if (input.ChannelEdits.Count > 0)
+        {
+            throw new NotSupportedException("The GPU solver has no channels yet: use the twin for a map with ditches.");
         }
 
         ThrowIfBeyondTheMap(input);

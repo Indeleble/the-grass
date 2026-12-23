@@ -50,6 +50,9 @@ internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
     private IReadOnlyList<Elevation>? _mountedBed = mountedBed;
     private CellIndex[] _pending = [];
 
+    // The solver is built without channels and loads only the water, so the first input sends the whole table.
+    private bool _everyChannelPending = true;
+
     /// <summary>Whether the mounted bed has one elevation per cell of <paramref name="shape"/>.</summary>
     public bool IsOf(GridShape shape) => _mountedBed?.Count == shape.CellCount;
 
@@ -69,6 +72,15 @@ internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
         }
 
         _pending = [.. cells];
+        _everyChannelPending = true;
+    }
+
+    /// <summary>Whether the next input sends every channel of the grid, once (obras hidráulicas 002).</summary>
+    public bool TakeEveryChannel()
+    {
+        var pending = _everyChannelPending;
+        _everyChannelPending = false;
+        return pending;
     }
 
     /// <summary>The cells noted by the last load, once; the mounted bed is no longer needed after it.</summary>
@@ -78,6 +90,59 @@ internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
         var pending = _pending;
         _pending = [];
         return pending;
+    }
+}
+
+/// <summary>
+/// The channel edits of an input, out of the faces phase 1 changed, each with its final state (ADR-0008 D7; ADR-0020
+/// D1). It keeps the faces the solver has a channel on, so that a face put and removed within one step sends nothing.
+/// Derived, not saved: after a load the whole table goes again.
+/// </summary>
+internal sealed class WaterChannelEdits
+{
+    // Only asked whether it holds a face, never walked: its order does not matter.
+    private readonly HashSet<int> _sent = [];
+
+    public ChannelEdit[] Of(ITerrainReader terrain, ReadOnlySpan<FaceIndex> changed, bool everyChannel)
+    {
+        if (everyChannel)
+        {
+            return Every(terrain);
+        }
+
+        var edits = new List<ChannelEdit>(changed.Length);
+        foreach (var face in changed)
+        {
+            if (terrain.TryGetChannel(face, out var row))
+            {
+                _sent.Add(face.Value);
+                edits.Add(new ChannelEdit(face, ChannelQuantisation.Of(row)));
+            }
+            else if (_sent.Remove(face.Value))
+            {
+                edits.Add(ChannelEdit.Removal(face));
+            }
+        }
+
+        return [.. edits];
+    }
+
+    // The rows of a chunk come by face, but not those of the whole map: they are sorted at the end.
+    private ChannelEdit[] Every(ITerrainReader terrain)
+    {
+        _sent.Clear();
+        var edits = new List<ChannelEdit>();
+        for (var chunk = 0; chunk < terrain.Shape.ChunkCount; chunk++)
+        {
+            foreach (var row in terrain.Channels(new TerrainChunk(chunk)))
+            {
+                _sent.Add(row.Face.Value);
+                edits.Add(new ChannelEdit(row.Face, ChannelQuantisation.Of(row)));
+            }
+        }
+
+        edits.Sort((left, right) => left.Face.Value.CompareTo(right.Face.Value));
+        return [.. edits];
     }
 }
 
@@ -492,6 +557,8 @@ public sealed class WaterProcesses
         public ProcessDescriptor Descriptor { get; } =
             new("water.inputs", StepPhase.PerStep, Cadence.EveryStep, [], []);
 
+        private readonly WaterChannelEdits _channels = new();
+
         public WaterStepInput Input { get; private set; } = new();
 
         public void Run(in StepContext context)
@@ -500,6 +567,7 @@ public sealed class WaterProcesses
             Input = new WaterStepInput
             {
                 ElevationEdits = EditsOf(context.Step),
+                ChannelEdits = ChannelEditsOf(context.Step),
                 Withdrawals = withdrawals,
                 Transfers = transfers,
                 Deposits = deposits,
@@ -524,6 +592,11 @@ public sealed class WaterProcesses
 
             return WaterElevationEdits.From(sources.Terrain, [.. resent, .. changed]);
         }
+
+        private ChannelEdit[] ChannelEditsOf(long step) => _channels.Of(
+            sources.Terrain,
+            sources.TerrainChanges.Step == step ? sources.TerrainChanges.ChangedFaces : ReadOnlySpan<FaceIndex>.Empty,
+            sources.LoadedBed.TakeEveryChannel());
     }
 
     // 2b: the step k, planned with the summary of k − R. The queue to the main thread is attended inline here, as in
