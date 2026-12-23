@@ -2,11 +2,14 @@
 
 Diff `main...sesion/r725-fichas-pendientes` (`ba94c6fa`): 3 fichas nuevas (render 041, herramientas 091 y 092), enlaces en la 089b y la fila TD-534. Sin código. Contrastado con `a4d581b9`. Sin `dotnet`, Godot ni SimCli: no se ha ejecutado ninguna prueba.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+## Segundo repaso (`28917cf9`, 2026-12-23)
+Leído solo ese commit. El 6 está cerrado, y con él el 4: la 092 depende de la 089b y la 088d (estado y «Dependencias»), ya no tiene el criterio 3 ni los condicionales del muro, y la 088d sale de «En serie con». Ni la 088d ni la 089b dependen de la 092: no hay ciclo. Sigue en 4 archivos.
 
 ## Repaso de los arreglos (`ba94c6fa..d9044689`, 2026-12-23)
-Leído solo ese diff, más las fichas 088d y 089a y ADR-0017 D6. Cerrados el 1, el 2, el 3 y el 5; el 4, en parte. Queda abierto:
+Leído solo ese diff, más las fichas 088d y 089a y ADR-0017 D6. Cerrados el 1, el 2, el 3 y el 5; el 4, en parte. Quedaba abierto (cerrado en el segundo repaso):
 
 6. **Menor** — `historia-092…md`, criterios 3 y 4 (sale del arreglo del 4): «Si la 092 se hace antes que la 088d, la 088d añade el muro al motivo y su texto» no se puede comprobar al cerrar la 092, y la ficha de la 088d no lo dice. Además no le cabe: la 088d ya tiene 5 archivos de 5 y los dos `tools.po` la llevarían a 7.
    Escenario: se hace la 092 y después la 088d. Su sesión no lee la 092: con un muro pendiente, el clic en Excavar se rechaza sin un texto que hable del muro. Si la lee, se pasa de archivos y tiene que parar.
