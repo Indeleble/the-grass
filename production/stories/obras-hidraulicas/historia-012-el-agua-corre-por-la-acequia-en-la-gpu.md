@@ -30,16 +30,17 @@
 - [ ] Mismo hash con el paso repartido en fotogramas (criterio 8).
 
 ## Archivos
-Producción: 2 (≤ 5; contados con `GpuWaterSolver.cs`, `GpuWaterSummary.cs` y `WaterProcesses.cs` en el código: el resumen y el paso del N al planificador pasan a la 012a).
+Producción: 3 (≤ 5; contados con `GpuWaterSolver.cs`, `GpuWaterSummary.cs` y `WaterProcesses.cs` en el código: el resumen y el paso del N al planificador pasan a la 012a). Los enlaces del conjunto del paso (`_stepSet`, `GpuWaterCore.cs:191`) los añade la 011 (su ficha lista `GpuWaterCore.cs`); el conjunto de la lámina (`GpuWaterSurface.cs`, `Set()`, solo enlaza hoy agua, fondo e imagen) no lo toca la 011, y aquí hay que añadirle el registro de zanja.
 - src/WaterGpu/water_step.glsl
 - src/WaterGpu/water_surface.glsl
+- src/WaterGpu/GpuWaterSurface.cs (enlace del registro de zanja en el conjunto de la lámina)
 Tests: `tests/WaterGpu.Harness/` (casos de canal en `CoreCases.cs` o en una clase nueva).
 
 ## Fuera de alcance
 - Compuertas, conductos y el bit «extendida» (OH5, OH7); uniones con agua (OH11).
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los dos.
+- `comprobar-deuda.ps1 -Archivos` con los tres.
 
 ## Qué cambia en el hash, la huella y el soak
 El hash de la GPU con acequias (la gemela no cambia). Sin acequias, nada.
