@@ -1,12 +1,12 @@
 # Previa de `sesion/r721-terreno-088d0` (r727, solo lectura)
 
-Diff `main...sesion/r721-terreno-088d0` (`31134b78..1667ea86`): historia 088d0 (TD-512), 2 archivos de producción, 2 de test y la ficha. Filtro: `comprobar-premisas.ps1` sobre `World/Terraforming` de la rama, sin hallazgos; `comprobar-historia.ps1 -Rama`, sin problemas. No he ejecutado `dotnet` ni SimCli: los resultados de tests y el hash son los que declara la sesión.
+Diff `main...sesion/r721-terreno-088d0` (`31134b78..995bd8fb`): historia 088d0 (TD-512), 2 archivos de producción, 2 de test y la ficha. Filtro: `comprobar-premisas.ps1` sobre `World/Terraforming` de la rama, sin hallazgos; `comprobar-historia.ps1 -Rama`, sin problemas. No he ejecutado `dotnet` ni SimCli: los resultados de tests y el hash son los que declara la sesión.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
 ## Hallazgos
-1. **Menor** (solo la ficha, el código no cambia) — `production/stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md:69`: la `[PREGUNTA]` sobre el muro de coronación plana por debajo de todas sus bases se deja para la 088d, pero la 088d excluye la coronación plana y la pipeta (`historia-088d-muro-libre-para-embalsar.md:46`: siguen en la 002 y la 003).
+1. **Menor, corregido en `995bd8fb`** (la pregunta pasa a la 002 y la 003; el commit solo cambia esa línea de la ficha) (solo la ficha, el código no cambia) — `production/stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md:69`: la `[PREGUNTA]` sobre el muro de coronación plana por debajo de todas sus bases se deja para la 088d, pero la 088d excluye la coronación plana y la pipeta (`historia-088d-muro-libre-para-embalsar.md:46`: siguen en la 002 y la 003).
    Escenario: la sesión de la 088d descarta la pregunta por estar fuera de su alcance y nadie la recoge. Al llegar la pipeta (003), una cota tomada por debajo de toda la línea da un encargo construible sin ningún segmento de muro. La regla 9a (D101) quita el segmento de cada celda con la base a la cota o por encima, pero no dice qué pasa si no queda ninguno.
    Corregir: cambiar el destino a la 003 (la pipeta) y, de paso, a la 002 (coronación plana).
 
