@@ -28,6 +28,22 @@
 
       // Provisional: how long a guide is drawn from its reference point.
       "guide_visible_length_m": 40,
+
+      // The terrain tool (rules 9, 18 and 19). The width starts at one cell (GridResolve.CellSizeMm) and moves by
+      // whole cells, so what is chosen is what is dug.
+      "height_step_m": 0.25,
+      "min_stroke_width_m": 2,
+      "max_stroke_width_m": 20,
+      "stroke_width_step_m": 2,
+      "default_trench_width_m": 2,
+      "default_trench_depth_m": 1,
+      "max_trench_depth_m": 5,
+
+      // The smallest area a fill may cover.
+      "min_area_m2": 4,
+
+      // What the free wall is drawn of: one of wall_materials of world/terraforming/terraforming.jsonc.
+      "default_wall_material": "stone",
     },
   ],
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Content;
 
@@ -14,7 +15,16 @@ public sealed record DrawingToolParameters(
     double GuideDistanceStepM,
     double AutoAngleSnapDeg,
     double GuideVisibleLengthM,
-    bool AutoPerpendicularEnabled);
+    bool AutoPerpendicularEnabled,
+    double HeightStepM,
+    double MinStrokeWidthM,
+    double MaxStrokeWidthM,
+    double StrokeWidthStepM,
+    double DefaultTrenchWidthM,
+    double DefaultTrenchDepthM,
+    double MaxTrenchDepthM,
+    double MinAreaM2,
+    string DefaultWallMaterial);
 
 /// <summary>How the parameters of the drawing tools are loaded from data/.</summary>
 public static class DrawingToolBinding
@@ -30,13 +40,21 @@ public static class DrawingToolBinding
 
     private const string MaxSnapDistanceKey = "max_snap_distance_m";
     private const string MinNodeSpacingKey = "min_node_spacing_m";
+    private const string MinWidthKey = "min_stroke_width_m";
+    private const string MaxWidthKey = "max_stroke_width_m";
+    private const string StepKey = "stroke_width_step_m";
+    private const string DefaultWidthKey = "default_trench_width_m";
+    private const string DefaultDepthKey = "default_trench_depth_m";
+    private const string MaxDepthKey = "max_trench_depth_m";
+    private const string HeightStepKey = "height_step_m";
+    private const string WallMaterialKey = "default_wall_material";
 
     /// <summary>Presentation data: it stays out of the content set and of its hash (ADR-0007, Decision 11).</summary>
     public static TableBinding Table =>
         TableBinding.Presentation(Name, DataPath, new SchemaMigrations(1), Typed);
 
-    /// <summary>The check that the snap reaches at least as far as two nodes of the network must stand apart.</summary>
-    public static ICrossValidator Validator => new SnapRules();
+    /// <summary>The checks between the values of the file and of the others it depends on: snap, trench, wall.</summary>
+    public static ICrossValidator Validator => new DrawingRules();
 
     private static DrawingToolParameters Typed(SourceEntry entry, ICollection<ContentError> errors)
     {
@@ -49,7 +67,16 @@ public static class DrawingToolBinding
             Number(values, "guide_distance_step_m"),
             Number(values, "auto_angle_snap_deg"),
             Number(values, "guide_visible_length_m"),
-            values["auto_perpendicular_enabled"]!.GetValue<bool>());
+            values["auto_perpendicular_enabled"]!.GetValue<bool>(),
+            Number(values, "height_step_m"),
+            Number(values, "min_stroke_width_m"),
+            Number(values, "max_stroke_width_m"),
+            Number(values, "stroke_width_step_m"),
+            Number(values, "default_trench_width_m"),
+            Number(values, "default_trench_depth_m"),
+            Number(values, "max_trench_depth_m"),
+            Number(values, "min_area_m2"),
+            values["default_wall_material"]!.GetValue<string>());
     }
 
     // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.
@@ -60,11 +87,13 @@ public static class DrawingToolBinding
     private static string Text(decimal value) => value.ToString("0.####", CultureInfo.InvariantCulture);
 
     // min_node_spacing_m is global to the network (logistics/roads/limits.jsonc), not of each road type.
-    private sealed class SnapRules : ICrossValidator
+    private sealed class DrawingRules : ICrossValidator
     {
-        public string Id => "drawing.snap";
+        private const decimal CellM = GridResolve.CellSizeMm / 1000m;
 
-        public IReadOnlyList<string> Reads => [Name, RoadLimitsBinding.Name];
+        public string Id => "drawing.restrictions";
+
+        public IReadOnlyList<string> Reads => [Name, RoadLimitsBinding.Name, TerraformingBinding.Name];
 
         public IReadOnlyList<string> RunsAfter => [];
 
@@ -73,14 +102,71 @@ public static class DrawingToolBinding
             ArgumentNullException.ThrowIfNull(tables);
             var drawing = tables[Name];
             var entry = drawing.Document.Root![Name]![0]!;
-            var maxSnap = Exact(entry, MaxSnapDistanceKey);
+            var report = new FileReport(drawing.File, drawing.Document);
             var minSpacing = Exact(tables[RoadLimitsBinding.Name].Document.Root!, MinNodeSpacingKey);
+            var wallMaterials = tables[TerraformingBinding.Name].Document.Root!["wall_materials"]!.AsObject();
+            return [.. SnapErrors(report, entry, minSpacing), .. TrenchErrors(report, entry), .. WallErrors(report, entry, wallMaterials)];
+        }
+
+        private static IEnumerable<ContentError> SnapErrors(FileReport report, JsonNode entry, decimal minSpacing)
+        {
+            var maxSnap = Exact(entry, MaxSnapDistanceKey);
             if (maxSnap < minSpacing)
             {
-                yield return new FileReport(drawing.File, drawing.Document).At(
-                    $"/{Name}/0/{MaxSnapDistanceKey}",
+                yield return At(
+                    report,
+                    MaxSnapDistanceKey,
                     $"{MaxSnapDistanceKey} = {Text(maxSnap)} must be at least {MinNodeSpacingKey} = {Text(minSpacing)}");
             }
         }
+
+        private static IEnumerable<ContentError> TrenchErrors(FileReport report, JsonNode entry)
+        {
+            var minWidth = Exact(entry, MinWidthKey);
+            var maxWidth = Exact(entry, MaxWidthKey);
+            var width = Exact(entry, DefaultWidthKey);
+            var depth = Exact(entry, DefaultDepthKey);
+            var heightStep = Exact(entry, HeightStepKey);
+            var maxDepth = Exact(entry, MaxDepthKey);
+            if (width < minWidth || width > maxWidth)
+            {
+                yield return At(report, DefaultWidthKey, $"{DefaultWidthKey} = {Text(width)} must be between {MinWidthKey} = {Text(minWidth)} and {MaxWidthKey} = {Text(maxWidth)}");
+            }
+
+            if (depth < heightStep)
+            {
+                yield return At(report, DefaultDepthKey, $"{DefaultDepthKey} = {Text(depth)} must be at least {HeightStepKey} = {Text(heightStep)}");
+            }
+
+            if (depth > maxDepth)
+            {
+                yield return At(report, DefaultDepthKey, $"{DefaultDepthKey} = {Text(depth)} must be at most {MaxDepthKey} = {Text(maxDepth)}");
+            }
+
+            if (maxWidth < minWidth)
+            {
+                yield return At(report, MaxWidthKey, $"{MaxWidthKey} = {Text(maxWidth)} must be at least {MinWidthKey} = {Text(minWidth)}");
+            }
+
+            foreach (var key in new[] { MinWidthKey, MaxWidthKey, StepKey })
+            {
+                if (Exact(entry, key) % CellM != 0)
+                {
+                    yield return At(report, key, $"{key} must be a whole number of terrain cells of {Text(CellM)} m");
+                }
+            }
+        }
+
+        private static IEnumerable<ContentError> WallErrors(FileReport report, JsonNode entry, JsonObject wallMaterials)
+        {
+            var material = entry[WallMaterialKey]!.GetValue<string>();
+            if (!wallMaterials.ContainsKey(material))
+            {
+                yield return At(report, WallMaterialKey, $"{WallMaterialKey} = '{material}' is not a wall material of terraforming");
+            }
+        }
+
+        private static ContentError At(FileReport report, string key, string statement) =>
+            report.At($"/{Name}/0/{key}", statement);
     }
 }
