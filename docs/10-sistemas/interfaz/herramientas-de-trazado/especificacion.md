@@ -304,7 +304,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
 
 17. **Subherramientas:** nivelar (allanar), excavar, rellenar (elevar), plano inclinado, terraza y muro (`mundo/terraformacion`, regla 1; B: world-generation, "Terraformación"; elección del usuario, 2026-11-22). En la herramienta de terreno el clic siempre dibuja, también sobre un camino o un encargo existente.
 18. **Forma.**
-    - Nivelar, excavar, rellenar y plano inclinado se dibujan en modo área (un polígono por clics, o un rectángulo arrastrando) o en modo lineal (una polilínea con ancho entre `ancho_trazo_min_m` y `ancho_trazo_max_m`).
+    - Nivelar, excavar, rellenar y plano inclinado se dibujan en modo área (un polígono por clics, o un rectángulo arrastrando) o en modo lineal (una polilínea con ancho entre `ancho_trazo_min_m` y `ancho_trazo_max_m`, a pasos de `ancho_trazo_paso_m`). [Cambio admin 2026-12-23: el ancho mínimo y el paso de la zanja son 2 m, el lado de la celda, para que lo elegido sea lo que se cava; los canales de 0,5 y 1 m son la acequia (obras hidráulicas), no una zanja de terraformación.]
     - Terraza se dibuja en modo área. Muro se dibuja en modo lineal.
     - **Borde:** en modo área, el jugador elige si el borde del encargo lleva talud o muro (madera o piedra) (`mundo/terraformacion`, reglas 8 y 9). No es lo mismo que los bordes inicial y final del plano inclinado (regla 20).
     - O pasa a la siguiente forma que admite la subherramienta (polígono → rectángulo → lineal → polígono) y U alterna talud y muro. Las dos actúan solo sin un trazo en curso y el valor actual se ve en la barra de opciones (revisión del 2026-11-22, tercera).
@@ -574,7 +574,8 @@ Caminos (regla 9: uniones sobre pasarelas; regla 11: unión sobre un tramo en ob
 | `distancia_iman_max_m` | 5 | 2–20; ≥ `separacion_nodos_min_m` | Con zoom lejano se engancha a caminos lejanos | Con zoom lejano no se acierta | Regla 11 |
 | `paso_altura_m` | 0,25 | 0,05–1 | Ajuste grueso | Muchos pasos para cambiar 1 m | Regla 19 |
 | `separacion_bordes_min_m` | 2 | 0,5–10 | No se pueden hacer planos inclinados cortos | Bordes casi encima uno del otro | F1 |
-| `ancho_trazo_min_m` / `ancho_trazo_max_m` | 1 / 20 | 0,5–50; el mínimo ≥ lado de la celda (→ ADR) | — | Zanjas más finas que la celda del terreno | Regla 18 |
+| `ancho_trazo_min_m` / `ancho_trazo_max_m` | 2 / 20 | 0,5–50; el mínimo y el paso, múltiplos del lado de la celda (2 m) (→ ADR) [Cambio admin 2026-12-23: el mínimo pasa de 1 a 2 m; decisión del usuario del 2026-12-23] | — | Zanjas más finas que la celda del terreno | Regla 18 |
+| `ancho_trazo_paso_m` | 2 | 0,1–5; múltiplo del lado de la celda [Cambio admin 2026-12-23] | Pocos anchos elegibles | Muchos pasos para cambiar el ancho | Regla 18 |
 | `altura_escalon_min_m` / `altura_escalon_max_m` | 0,5 / 3 | 0,2–5; min ≤ max; min ≤ `altura_muro_max_m` de cada material | Escalones irreales | Terrazas con cientos de escalones | Regla 21 |
 | `ancho_llano_min_m` | 2 | 1–10 | Aviso de escalón estrecho en casi todas las terrazas | Escalones inútiles sin aviso | Regla 21 (umbral del aviso) |
 | `margen_propuesta_pasarela_m` | 0,5 (decisión del usuario, 2026-11-26) | 0–2 | Pasarelas propuestas altas y caras, con accesos largos | Tablero propuesto a ras del terreno, que el jugador siempre tiene que subir | F2 (solo la propuesta; no es condición) |

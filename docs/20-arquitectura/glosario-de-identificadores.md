@@ -292,6 +292,7 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `ancho_max_m` | `max_width_m` | C, T |
 | `ancho_trazo_min_m` | `min_stroke_width_m` | T |
 | `ancho_trazo_max_m` | `max_stroke_width_m` | T |
+| `ancho_trazo_paso_m` | `stroke_width_step_m` | T |
 | `ancho_llano_min_m` | `min_flat_width_m` | T |
 | `ancho_talud_max_m` (de terraformación) | `max_batter_width_m` | T |
 | `ancho_cauce_m` (de hidrología) | `channel_width_m` | C |

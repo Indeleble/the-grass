@@ -14,7 +14,7 @@
 Diferencia con un camino: los quiebros de un camino se redondean con su radio mínimo (historia 039) y los rectángulos ya se tocan; los de la zanja son vivos en H3 (ver «Fuera de alcance»), y entre dos rectángulos queda una cuña abierta en el lado exterior del quiebro. La banda de la zanja la cierra con un triángulo (unión «biselada»).
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 (modo lineal: polilínea con ancho) y 19 (el ancho del trazo es el del fondo); «Requisitos visuales» (lo que se dibuja es lo que se excava, D37).
 **Pruebas**: ninguno propio; sostiene CA-59c (087) y CA-56c (088c).
-`[PREGUNTA: aplicada la recomendada (H1 de la previa r684): el ancho de la zanja es múltiplo de la celda (mínimo y paso de 2 m, ver 088a), así que lo elegido es lo que se cava, y se dibujan las celdas efectivas y no la banda de ancho exacto. Cambia un mínimo de la especificación aprobada (ancho_trazo_min_m 1 → 2 m para la zanja; el texto de la especificación dice «mínimo ≥ lado de la celda (→ ADR)»): pendiente del usuario, y propagación por /propagate-design-change si lo confirma]`
+`[PREGUNTA: aplicada la recomendada (H1 de la previa r684): el ancho de la zanja es múltiplo de la celda (mínimo y paso de 2 m, ver 088a), así que lo elegido es lo que se cava, y se dibujan las celdas efectivas y no la banda de ancho exacto. Confirmado por el usuario el 2026-12-23 y propagado a la especificación (ancho_trazo_min_m 1 → 2 m): ver `production/informes/cambios-de-diseno/2026-12-23-ancho-minimo-zanja.md`]`
 **Requisitos**: TR-trazado-010.
 **ADR**: ADR-0016 (aprobado), D2 (milímetros enteros), D4 (celdas de un trazo) y D5 (resolución a celdas).
 **Ensamblado**: Simulation · **APIs de Godot**: ninguna
