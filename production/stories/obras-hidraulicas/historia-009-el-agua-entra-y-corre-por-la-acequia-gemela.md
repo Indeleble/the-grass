@@ -1,7 +1,7 @@
 # Historia 009: El agua entra y corre por la acequia (caudal de canal en la gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1, OH3 (gemela) y OH12
-> **Estado**: Lista (tras 006, 007 y 008; la 006 espera a r323)
+> **Estado**: Bloqueada (006) (además de 007 y 008; la 006 espera a la sesión r323)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Origen**: el momento de referencia de la especificación: «el agua entra en la acequia sin que nadie la ordene» (pilar 2). Es la física del canal de cara en la gemela; la GPU hace lo mismo en la 012 y se compara con esta. Historia de núcleo: `qa-tester` revisa los criterios antes de `Lista` (`.claude/rules/sesiones.md`, revisión independiente, punto 2) y la implementa Opus.
-**Especificación**: `agua/obras-hidraulicas` (aprobada), reglas 2, 9; casos límite 1, 2, 3, 4, 17, 18.
+**Especificación**: `agua/obras-hidraulicas` (aprobada), reglas 2, 9; casos límite 1, 4 y 17 con criterio propio abajo; los casos 2, 3 y 18 (compuertas, conductos, uniones) quedan fuera de esta historia (OH5, OH7, OH11).
 **Pruebas**: CA-10, CA-17 (sin lámina en el arranque no entra), CA-23 (hash), CA-45 solo la parte sin uniones `[PREGUNTA: aplicada la recomendada: uniones con agua (OH11) fuera de lo jugable mínimo]`.
 **Requisitos**: TR-agua-015, TR-agua-016.
 **ADR**: ADR-0020 (aprobado), D1, D3 (un trozo sin marca ejecuta el núcleo sin canales), D9 y «Criterios de validación» 2 y 8; nota de S-7d; ADR-0001 (aprobado), D4, D11 y nota del 2026-12-04 (la difusión θ solo en la superficie); `docs/20-arquitectura/agua-nucleo.md` §3 («`step_fused` por dentro») y §6.
@@ -22,13 +22,15 @@
 - El algoritmo de referencia medido está en el prototipo `prototypes/spike-nucleo-canales/godot/` (TFx) y sus fichas `docs/30-investigacion/spike-esquina-canales.md`, `spike-acequias-libres.md` y `spike-nucleo-canales.md`: se **reescribe** con TDD, no se copia.
 
 ## Criterios de aceptación
-- [ ] En un trozo marcado (007), el lado de una celda con zanja usa η de `DitchLevel` como superficie, para sus cuatro caras; y cada cara con fila suma el **caudal de canal**: sección rectangular del ancho de la fila, solera en `channelBed`, misma superficie libre de las dos celdas, el largo `L_k` cuantizado como distancia de la pendiente, fricción semiimplícita como la superficie y sin difusión θ. El tope del donante (1/4) se aplica a la suma de los dos caudales. Test antes (aserción que falla, CA-10 reducido: una cadena recta de 10 caras de 0,5 m con la solera bajo un depósito lleno; tras 600 pasos la última celda tiene agua; hoy, 0).
-- [ ] Un trozo **sin marca** ejecuta exactamente el código de hoy: el estado tras 1.000 pasos de un escenario sin canales es igual a un hash dorado fijado en el test con el código de antes de la historia (como el `b8dd4e089ab7259d` del día 1 12:00) y ese punto no cambia.
+- [ ] En un trozo marcado (007), el lado de una celda con zanja usa η de `DitchLevel` como superficie, para sus cuatro caras; y cada cara con fila suma el **caudal de canal**: sección rectangular del ancho de la fila, solera en `channelBed`, misma superficie libre de las dos celdas, el largo `L_k` cuantizado como distancia de la pendiente, fricción semiimplícita como la superficie y sin difusión θ. El tope del donante (1/4) se aplica a la suma de los dos caudales. Test antes (aserción que falla, CA-10 reducido: una cadena recta de 10 caras de 0,5 m, solera 0,3 m bajo la superficie de un depósito de 1 m de hondo y 20×20 celdas, R y fricción de `data/water/core`; tras 600 pasos la última celda tiene ≥ 10 mm de lámina sobre su fondo; hoy, 0).
+- [ ] Borrar la fila de una cara con agua en la zanja en mitad de la corrida: balance 0, sin celdas negativas, el agua queda en la celda (η vuelve a cota + W) y el caudal de canal y su resto van a 0 (D1).
+- [ ] La película se mira con η − fondo en las celdas con zanja: una zanja con 1 mm de agua sobre su fondo y la celda seca no mueve nada si la película es mayor; test de frontera con película − 1 y + 1.
+- [ ] Un trozo **sin marca** ejecuta exactamente el código de hoy: el estado tras 1.000 pasos de un escenario sin canales es igual a un hash dorado fijado en el test con el código de antes de la historia (como el `b8dd4e089ab7259d` del día 1 12:00) y ese punto no cambia. CA-23: mismo hash tras 1.000 pasos con el paso hecho de una vez y repartido en N trozos (como el criterio 8 de la 012).
 - [ ] CA-10 completo: con la solera por encima de la superficie del depósito no entra nada (caso 1); con el depósito vacío tampoco (CA-17, caso 4).
 - [ ] Balance 0 con saldos y 0 celdas negativas en todos los casos; mismo hash con 1 y 16 hilos (criterio 8).
-- [ ] Criterio 2 de ADR-0020, con los escenarios del spike S-7c como tests de la gemela (recta a 0° y a 45°, arco de 5 m, giro de 90°, con aporte constante en la cabecera): caudal en régimen ≤ 5 %, llegada ≤ 10 % y almacenado ≤ 10 % frente a las referencias de su ficha. Sin el planificador de la 010, los tests fijan a mano un número de subpasos suficiente para que el Courant del canal sea ≤ 1; que el planificador lo garantice solo es criterio de la 010. Si pasan de 10 s, `[Trait("Category", "Slow")]`.
+- [ ] Criterio 2 de ADR-0020, con los escenarios del spike S-7c como tests de la gemela (recta a 0° y a 45°, arco de 5 m, giro de 90°, con aporte constante en la cabecera): caudal en régimen ≤ 5 %, llegada ≤ 10 % y almacenado ≤ 10 % frente a las referencias de su ficha, con balance 0 y 0 celdas negativas en cada escenario. Sin el planificador de la 010, los tests fijan a mano un número de subpasos suficiente para que el Courant del canal sea ≤ 1; que el planificador lo garantice solo es criterio de la 010. Si pasan de 10 s, `[Trait("Category", "Slow")]`.
 - [ ] OH12: arranque en seco con 1 m de ancho y R = 8: se mide la llegada y se anota (dato aceptado: +20 %; no falla el test).
-- [ ] En el valle (semilla 1, el escenario de la 006): el agua del río entra en la acequia y llega al final; se anota en cuántos minutos de juego. Test de `Session`, lento.
+- [ ] En el valle (semilla 1, el escenario de la 006): el agua del río entra en la acequia y la última celda llega a ≥ 10 mm antes de 2 días de juego `[PREGUNTA: aplicada la recomendada: tope generoso para que falle si no llega; el tiempo real se anota]`. Test de `Session`, lento.
 - [ ] Coste: la medida de la gemela sin acequias y con 200 de 200 m frente a `main` se anota (≤ 5 %, ADR-0020 criterio 1); si la máquina está cargada, queda pendiente en reposo.
 
 ## Archivos

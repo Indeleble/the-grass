@@ -23,7 +23,8 @@
 ## Criterios de aceptación
 - [ ] `WaterState` guarda el caudal de canal y su resto por cara con canal (disperso, por índice de cara, en el orden de la tabla) `[PREGUNTA: aplicada la recomendada: caudal de canal con resto entero propio, como el de superficie (D40); el ADR solo nombra el caudal]`. Sin canales no ocupa memoria. Test antes (aserción que falla: tras poner un caudal de canal a una cara, leerlo da 0).
 - [ ] Hash: entra por sus bits, en orden de cara; sin canales el hash del estado no cambia (test de hash existente sin tocar).
-- [ ] Guardado: ida y vuelta con el mismo hash; un guardado sin canales de una versión anterior carga igual.
+- [ ] Guardado: ida y vuelta con el mismo hash con 0, 1 y 50 canales; un guardado sin canales escrito con el formato de `main` (fichero de prueba fijado en `tests/`, o el escrito por el código de antes en el mismo test) carga y da el mismo hash.
+- [ ] Poner `-0,0f` en un caudal de canal se guarda como `0,0f`; un NaN o infinito lanza al escribirlo, como `SetFlow` del caudal de superficie (`WaterState.cs:136`).
 - [ ] Al borrar la fila de una cara, su caudal de canal y su resto desaparecen; una fila nueva empieza en 0.
 - [ ] El test de arquitectura de la exención de `float` sigue en verde sin añadir tipos a la lista (el campo vive en `WaterState`).
 
