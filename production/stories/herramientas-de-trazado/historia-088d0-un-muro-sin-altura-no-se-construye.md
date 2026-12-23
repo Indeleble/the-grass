@@ -1,11 +1,11 @@
 # Historia 088d0: Un muro de altura cero o negativa no se construye (TD-512)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 087)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r721-terreno-088d0
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r683: sin cambios; puede ir en paralelo con la zanja tras la 087)
 
@@ -43,7 +43,9 @@ Añade un código de motivo sin cambiar el formato ni la versión del comando; c
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: con solo la firma `WorkOrderRejections.WallTooLow` (sin validación ni fila en `IdOf`), `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~WorkOrderValidationTests|FullyQualifiedName~TerraformingPlanEvaluatorTests"`: 5 fallos, 29 pasan.
+- `WorkOrderValidationTests.Evaluate_AWallWithoutHeight_IsTooLow(0, -1, int.MinValue)` y `Evaluate_AWallWithoutHeightBesideATallOne_IsTooLow`: `Expected: ReasonCode { Id = 11 } / Actual: ReasonCode { Id = 0 }`.
+- `TerraformingPlanEvaluatorTests.IdOf_EachReasonOfAWorkOrder_IsItsIdInTheGlossary(11, "wall_too_low")`: `Expected: "wall_too_low" / Actual: null`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
