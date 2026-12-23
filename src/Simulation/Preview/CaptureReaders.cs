@@ -40,5 +40,8 @@ public sealed class CaptureReaders : IWorldReaders
     public IRoadEarthworksReader Earthworks =>
         _earthworks ?? throw new NotSupportedException("These readers were built without the parameters to price earthworks.");
 
-    public ITerraformingReader Terraforming => throw new NotImplementedException();
+    /// <summary>A terraforming plan priced over the capture; only a capture built with the parameters has it.
+    /// </summary>
+    public ITerraformingReader Terraforming =>
+        _earthworks ?? throw new NotSupportedException("These readers were built without the parameters to price a terraforming plan.");
 }

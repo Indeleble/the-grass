@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Geometry;
 
@@ -40,4 +41,61 @@ public sealed record TerraformingPlan(
     int WidthMm,
     int Level,
     int WallMaterial = 0,
-    int WallHeight = 0);
+    int WallHeight = 0)
+{
+    // Records compare an immutable array by its backing array, so the strokes are compared by element.
+    public bool Equals(TerraformingPlan? other) =>
+        other is not null
+        && Action == other.Action
+        && Form == other.Form
+        && WidthMm == other.WidthMm
+        && Level == other.Level
+        && WallMaterial == other.WallMaterial
+        && WallHeight == other.WallHeight
+        && StrokesEqual(Strokes, other.Strokes);
+
+    public override int GetHashCode()
+    {
+        var hash = default(HashCode);
+        hash.Add(Action);
+        hash.Add(Form);
+        hash.Add(WidthMm);
+        hash.Add(Level);
+        hash.Add(WallMaterial);
+        hash.Add(WallHeight);
+        foreach (var stroke in Strokes.IsDefault ? [] : Strokes)
+        {
+            foreach (var point in stroke.IsDefault ? [] : stroke)
+            {
+                hash.Add(point);
+            }
+
+            hash.Add(stroke.IsDefault ? 0 : stroke.Length);
+        }
+
+        return hash.ToHashCode();
+    }
+
+    private static bool StrokesEqual(ImmutableArray<ImmutableArray<Mm2>> left, ImmutableArray<ImmutableArray<Mm2>> right)
+    {
+        if (left.IsDefault || right.IsDefault)
+        {
+            return left.IsDefault == right.IsDefault;
+        }
+
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (!left[i].AsSpan().SequenceEqual(right[i].AsSpan()))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
