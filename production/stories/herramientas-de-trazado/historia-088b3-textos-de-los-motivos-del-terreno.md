@@ -65,6 +65,10 @@ Nada. Sin soak. Como cambia `data/locale`, la sesión pasa también las lentas d
 ## Revisión de código
 Autorrevisión: `src/Presentation` sin Godot; sin números de diseño; claves en `data/locale` en `en` y `es`; sin duplicación con `PlanMarkModel`. Sin hallazgos. Pendiente la revisión independiente previa a integrar.
 
+Revisión independiente (`previa-r718-terreno-088b3`), 2 menores descartados con motivo:
+1. `segment_not_excavated` sin parámetros (`TrenchMarks.cs:101`): se descarta. `TextKey` no lleva argumentos por diseño y el `{surface, number}` del `.po` lo exige `TerrainRejectionTextsTests.TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`. Hoy nada muestra estos textos al jugador; la 088c, que dibuja, pasa `PlanReason.Parameters` al traductor.
+2. Caché por `last.Plan.Equals(plan)` (`TrenchMarks.cs:33`): se descarta, no hay defecto. `TerraformingPlan` sobrescribe `Equals` y compara los trazos elemento a elemento (`TerraformingPlan.cs:48-57`), y `WhileNothingChanges_ThePiecesAreTheSameInstance` ya construye dos planes con arrays distintos y comprueba que el caché acierta.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
