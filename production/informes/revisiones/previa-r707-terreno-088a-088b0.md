@@ -8,5 +8,8 @@ Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos. Tests filtrados en el
 
 Sin más hallazgos: `Adjust` respeta regla 6/9 (con contenido es paso de deshacer y sube `Version`; vacío solo aplica), sin Godot en Content/Presentation, valores en `data/` con esquema, enlace de `default_wall_material` con `wall_materials` comprobado.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso
+Hallazgo 1 **cerrado**: `77470f0b` (test, falla) → `f070b276` (feat): `DrawingToolBinding` rechaza `max < min` y `max` no múltiplo de celda, con casos de test que nombran `max_stroke_width_m`. Resto de commits nuevos solo docs. Sin hallazgos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
