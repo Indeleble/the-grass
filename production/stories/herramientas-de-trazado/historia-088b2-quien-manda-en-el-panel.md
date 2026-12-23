@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r680, arreglo del hallazgo 1)
+> **Última actualización**: 2026-12-23 (r683: sin cambios de alcance; la captura es la de la zanja, 088c)
 
 ## Contexto
 **Origen**: revisión previa de r680 (hallazgo 1). El panel es uno solo para las dos herramientas (`ToolPanel`), pero `RoadToolSession` (`src/Game/Tools/RoadToolSession.cs:20-23`) cablea Deshacer, Rehacer, Descartar y Confirmar del panel siempre a `RoadToolFeed`, y `Frame` (`:30-46`) le escribe el estado también con la herramienta de caminos cerrada. Con la de terreno abierta, «Confirmar» confirmaría caminos y un cambio en la cola de caminos pisaría el panel. La decisión no se puede probar en `Game` (usa Godot y no hay `Game.Tests`), así que se saca a `Presentation`.
@@ -21,7 +21,7 @@
 - [ ] `ActivePanelSource` (clase pura): dada la herramienta activa (`ToolKind`) y las fuentes de cada herramienta (resumen, calculando, hay plano, deshacer, rehacer, cola, resultado), devuelve el estado de la activa y a quién van los botones (`Roads`, `Terrain` o nadie). Test antes que la implementación (aserción que falla: con `ToolKind.Terrain` activa y un cambio en la cola de caminos, el estado devuelto es el de terreno y los botones van a `Terrain`).
 - [ ] Con ninguna herramienta de plano abierta, el estado es el vacío y los botones no van a nadie (no confirman ni descartan caminos).
 - [ ] Al pasar de una herramienta a otra el estado cambia en el mismo fotograma y no queda el de la anterior.
-- [ ] Cableado (sin test: lo verifica la captura de la 088c): `RoadToolSession` y `TerrainToolSession` solo reenvían los botones si `ActivePanelSource` les da el turno.
+- [ ] Cableado (sin test: lo verifica la captura de la 088c): `RoadToolSession` solo reenvía los botones y escribe el panel si `ActivePanelSource` le da el turno; `TerrainToolSession`, que nace en la 088c, hace lo mismo allí.
 
 ## Archivos
 Producción: 3 (≤ 5).
