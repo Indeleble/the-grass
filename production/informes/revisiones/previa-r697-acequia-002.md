@@ -3,8 +3,8 @@
 > **Revisor**: r712-previa-002 (Opus, solo lectura) · **Fecha**: 2026-12-23
 > **Diff**: `git diff main...sesion/r697-acequia-002` (3 commits, 2ac1696b..7c3b846c; 5 de producción, 5 de test, la ficha)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
 ## Filtro sin modelo
 - `tools/comprobar-premisas.ps1 -Rama sesion/r697-acequia-002`: sin hallazgos.
@@ -33,3 +33,6 @@ Hallazgos abiertos: 1
 
 ## Para cerrar
 Tras M1, el revisor solo repasa `TerrainEditor.cs` y `ChannelQuantisation.cs` y sus tests.
+
+## Repaso tras M1 (2026-12-23)
+M1 cerrado en 4128073c (test, antes) y 1f09947c (fix): `ChannelQuantisation.MinLengthMm = MmPerCm / 2` (misma fuente que el redondeo; 5 mm -> 1 cm) y `TerrainEditor.IsWellFormed` pide `LengthMm >= MinLengthMm`; la carga usa el mismo `CanApply`. El test añade el caso 4 mm a la teoría de rechazo. Sexto archivo de producción: aceptado (CLAUDE.md solo consulta por encima de 6). Sin otros cambios en `src/`.
