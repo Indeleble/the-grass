@@ -43,6 +43,8 @@ public sealed record TerraformingPlan(
     int WallMaterial = 0,
     int WallHeight = 0)
 {
+    private const int HashPrime = 31; // a technical constant of the hash, not a design value
+
     // Records compare an immutable array by its backing array, so the strokes are compared by element.
     public bool Equals(TerraformingPlan? other) =>
         other is not null
@@ -56,25 +58,22 @@ public sealed record TerraformingPlan(
 
     public override int GetHashCode()
     {
-        var hash = default(HashCode);
-        hash.Add(Action);
-        hash.Add(Form);
-        hash.Add(WidthMm);
-        hash.Add(Level);
-        hash.Add(WallMaterial);
-        hash.Add(WallHeight);
+        // Not System.HashCode: it is seeded per process, and nothing in the simulation may depend on that.
+        var hash = Combine(Combine(Combine((int)Action, (int)Form), Combine(WidthMm, Level)), Combine(WallMaterial, WallHeight));
         foreach (var stroke in Strokes.IsDefault ? [] : Strokes)
         {
             foreach (var point in stroke.IsDefault ? [] : stroke)
             {
-                hash.Add(point);
+                hash = Combine(hash, Combine(point.X, point.Z));
             }
 
-            hash.Add(stroke.IsDefault ? 0 : stroke.Length);
+            hash = Combine(hash, stroke.IsDefault ? 0 : stroke.Length);
         }
 
-        return hash.ToHashCode();
+        return hash;
     }
+
+    private static int Combine(int seed, int value) => unchecked((seed * HashPrime) + value);
 
     private static bool StrokesEqual(ImmutableArray<ImmutableArray<Mm2>> left, ImmutableArray<ImmutableArray<Mm2>> right)
     {
