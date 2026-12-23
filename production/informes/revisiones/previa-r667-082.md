@@ -39,5 +39,13 @@ Filtro sin modelo: `comprobar-premisas.ps1 -Rama sesion/r667-082` → sin hallaz
 
 Sin otros defectos. Lo pendiente que no es hallazgo: la captura del lazo de `cami_01` (sin ventana) y CA-5 (el plano del usuario).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+## Repaso de los arreglos (r678-repaso-082, 2026-12-23, solo lectura, sin dotnet)
+Commits `10fa37bb..3ddbccec` sobre `030a98e8`; solo se ha mirado lo cambiado.
+- **M1 cerrado**: `StrokeCrossingItselfAtAGrazingAngleBetweenTwoChords_HasANodeXThere` fija el nodo X de un cruce rasante redondeado fuera de las dos cuerdas, con la premisa comprobada (`Orientation != 0` en ambas). La ficha anota que revertir `387894ec` da `Expected: 4 Actual: 2`.
+- **m1 cerrado**: `PredicatesCrossesTests` (13 casos) cubre cruce recto, sector menor y reflejo, toque, lado a lo largo de un rayo, vuelta atrás, lado nulo y simetría.
+- **m2 cerrado**: `IsThroughAnEnd` exige que el extremo cercano sea extremo del eje o vecino del vértice; junto a cualquier otro vértice es contacto. Revisado el eje cerrado (CA-4: sigue excluido por `end == 0`/`^1`) y el caso del trazo que acaba sobre su vértice (lo detecta el par con vértice = último punto y cuerda que lo contiene). Tests de fallo inicial y de premisa (`EndOnItsOwnVertex_IsWithin…`), más malla entera en `PlanLoopsDrawnWholeTests`. Sin cambios de contrato: sigue usando `RoundingMm`.
+- **m3 cerrado**: duración anotada (212 ms), sin `Slow`.
+- Evidencias: rápidas de la solución verdes, lentas de Roads y Geometry 28 superadas, hash del día 1 12:00 `b8dd4e089ab7259d`. No lo he ejecutado: son datos de la sesión.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
