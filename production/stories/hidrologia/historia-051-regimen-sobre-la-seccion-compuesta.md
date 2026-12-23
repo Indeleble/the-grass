@@ -1,7 +1,7 @@
 # Historia 051: Régimen del asentamiento sobre la sección compuesta (cauce y lecho seco)
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Espera (caudal de partida) (2026-12-23, sesión r700: 3 archivos de producción contados contra `main` en `c9e4aff2`; ver Archivos). **No pasa a `Lista` ni la reparte `/repartir` hasta que el usuario fije el caudal de partida** (decisión del 2026-12-23: bajar mucho el caudal; cifras pendientes), porque CA-051-6 mide con él. Cuando se fije, la principal la pasa a `Lista`. Si con el caudal nuevo el régimen cabe siempre en el cauce, esta historia no cambia la partida y queda como red de seguridad de la regla 16 para cualquier caudal futuro
+> **Estado**: Bloqueada (espera el caudal de partida) (2026-12-23, sesión r700: 3 archivos de producción contados contra `main` en `c9e4aff2`; ver Archivos). **No pasa a `Lista` ni la reparte `/repartir` hasta que el usuario fije el caudal de partida** (decisión del 2026-12-23: bajar mucho el caudal; cifras pendientes), porque CA-051-6 mide con él. Cuando se fije, la principal la pasa a `Lista`. Si con el caudal nuevo el régimen cabe siempre en el cauce, esta historia no cambia la partida y queda como red de seguridad de la regla 16 para cualquier caudal futuro
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
