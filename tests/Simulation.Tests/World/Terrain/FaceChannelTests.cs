@@ -285,6 +285,7 @@ public class FaceChannelTests
     [Theory]
     [InlineData(0, 2_000, 1_000)]
     [InlineData(40, 0, 1_000)]
+    [InlineData(40, 4, 1_000)]
     [InlineData(40, 2_000, 1_001)]
     public void CanApply_AChannelWithoutWidthOrLengthOrOpenBeyondFull_IsRefused(
         ushort width, ushort length, ushort opening)

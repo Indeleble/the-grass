@@ -674,7 +674,22 @@ public sealed class WaterProcessesTests
             Assert.Empty(editor.Apply(edit));
         }
 
+        /// <summary>The grid of the world, for a save of the terrain (obras hidráulicas 002).</summary>
+        public TerrainGrid Terrain => _grid;
+
+        public void PlaceChannels(params FaceChannelRow[] channels) => Edit(TerrainEdit.ChannelPlacement(channels));
+
+        public void RemoveChannels(params FaceIndex[] faces) => Edit(TerrainEdit.ChannelRemoval(faces));
+
         public void Dispose() => Solver.Dispose();
+
+        private void Edit(TerrainEdit edit)
+        {
+            var editor = new TerrainEditor(_grid);
+
+            Assert.True(editor.CanApply(edit, out _));
+            Assert.Empty(editor.Apply(edit));
+        }
 
         /// <summary>A new copy of the effective bed of every cell of the valley, as the solver is built on.</summary>
         public static Elevation[] GridBed()
