@@ -1,7 +1,7 @@
 # Historia 014: Evaluador del plano de acequias (misma resolución y solera que el manejador)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9; extensión de trazado, reglas 27, 29 y 32
-> **Estado**: Lista (tras 003 y 005)
+> **Estado**: Bloqueada (001; Lista tras 003 y 005)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -33,7 +33,7 @@ Producción: 4 (≤ 5).
 - src/Simulation/Preview/WorldCapture.cs
 - src/Simulation/Preview/CaptureTerrainReader.cs
 - src/Simulation/Preview/DitchPlanEvaluator.cs (nuevo) `[PREGUNTA: aplicada la recomendada: en `Preview`, junto a la captura, como los demás evaluadores que leen la captura; alternativa: `HydraulicWorks/`]`
-- el que llena la captura (`src/Presentation/Tools/CaptureBuilder.cs` o su equivalente en `Simulation`; se confirma al empezar)
+- src/Presentation/Tools/CaptureBuilder.cs (es quien construye `WorldCapture`, `CaptureBuilder.cs:109`; confirmado con Grep)
 Tests: `tests/Simulation.Tests/Preview/` (nuevos y los de `CaptureReadersTests.cs:265`, que hoy esperan la excepción y cambian).
 
 ## Fuera de alcance

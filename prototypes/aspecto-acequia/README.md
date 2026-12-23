@@ -37,17 +37,17 @@ Terreno de prueba de la base con celdas de 2 m: una ladera suave (pendiente 2 %)
 1. Recta alineada con la rejilla, 40 m, ancho 0,5 y 1 m.
 2. Recta a 45° y a 20°, 40 m (el peor caso de la escalera de caras).
 3. Arcos de radio 2 m (el mínimo, `min_ditch_curve_radius_m`), 5 m y 20 m.
-4. Trazo mixto que arranca en el río, gira y baja la ladera, con un empalme (rama que nace de otra).
+4. Trazo mixto que arranca en el río, gira y baja la ladera. El empalme (rama que nace de otra) queda fuera: no es de lo jugable mínimo (OH11, historia 014).
 5. Agua: seca, a media zanja y llena hasta el borde; con un escalón de nivel de 1 a 3 cm entre celdas de la cadena.
 
 ## Criterios de captura (fijados antes de construir)
 | # | Criterio | Umbral | Quién |
 |---|---|---|---|
 | V1 | Bordes de la zanja lisos en curva y a 45°, a 10 m, 40 m y 150 m de cámara, con la cámara alta y baja (≈ 60° y ≈ 20°) | Ningún escalón ni diente visible | Usuario |
-| V2 | La lámina dentro de la zanja sigue la curva: ni cuadrados de 2 m ni peldaños por celda con escalones de 1–3 cm | Ninguno visible a 10 m | Usuario |
-| V3 | El agua no se ve fuera de la zanja visible (ni sobre el terreno de la celda ni en las esquinas de la escalera de caras) | 0 celdas | Automático (comparación de máscaras en la captura) y usuario |
+| V2 | La lámina dentro de la zanja sigue la curva: ni cuadrados de 2 m ni peldaños por celda con escalones de 1–3 cm | Ninguno visible a 10 m, 40 m y 150 m de cámara (como V1) | Usuario |
+| V3 | El agua no se ve fuera de la zanja visible (ni sobre el terreno de la celda ni en las esquinas de la escalera de caras) | 0 celdas | Automático (dos capturas desde arriba del mismo encuadre: una con solo la lámina de agua pintada en un color plano y otra con solo la malla de la zanja; se cuentan los píxeles de agua que caen fuera de la máscara de la zanja) y usuario |
 | V4 | 0,5 y 1 m se distinguen a 40 m | Sí | Usuario |
-| V5 | El arranque en el río y el empalme se leen como continuos (la lámina del río y la de la acequia no se pisan con un corte) | Sin corte | Usuario |
+| V5 | El arranque en el río se lee como continuo (la lámina del río y la de la acequia no se pisan con un corte) | Sin corte | Usuario |
 | V6 | Coste por fotograma con 40 km de acequia en vista (dato, no decide) | Anotado | Automático |
 
 **Veredicto**: PROCEED con la opción que cumpla V1–V5 (la más simple si cumplen varias); PIVOT si ninguna cumple V2 (habría que llevar a la vista otro dato del agua: p. ej., el nivel por cara); KILL no se espera (la acequia está aprobada), pero se anotaría si el usuario prefiere otro aspecto. Sin jugarlo el usuario: **NOT ASSESSED**.

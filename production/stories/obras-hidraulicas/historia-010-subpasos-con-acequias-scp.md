@@ -1,7 +1,7 @@
 # Historia 010: Subpasos con acequias: `maxChannelDepth` y planificador SCp
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Lista (tras 007; mejor tras 009)
+> **Estado**: Bloqueada (001; Lista tras 007 y 009: el criterio 3 usa el escenario de la 009)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -44,7 +44,7 @@ Tests: los de planificador y resumen.
 Sin acequias, nada. Con acequias, el número de subpasos.
 
 ## Dependencias
-- Depende de: 007 (y 009 para el escenario sin río).
+- Depende de: 007 y 009 (el escenario sin río de S-7c es de la 009; aquí se comprueba que el Courant del canal queda ≤ 1 con el planificador).
 - Desbloquea: 012.
 - En serie con: 002 y 009 (comparten `WaterProcesses.cs` y el solver).
 

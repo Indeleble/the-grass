@@ -18,7 +18,7 @@
 **Ensamblados**: Content y Simulation · **APIs de Godot**: ninguna
 
 ### Qué hay hoy (leído en el código, `cda6f72d`)
-- `data/water/` tiene `core/` e `hydrology/`; no hay carpeta de obras hidráulicas. La especificación propone `data/agua/obras-hidraulicas/` (nombre anterior a ADR-0026); la épica propone `data/water/hydraulic_works/`.
+- `data/water/` tiene `core/` e `hydrology/`; no hay carpeta de obras hidráulicas. La especificación propone `data/agua/obras-hidraulicas/` (nombre anterior a ADR-0026; la ruta en inglés es la que manda, y la especificación queda para la principal); la épica propone `data/water/hydraulic_works/`.
 - Los tipos de camino son el modelo: `data/logistics/roads/types.jsonc` y su esquema, `src/Content/RoadTypeBinding.cs` y `RoadTypeValidator.cs`, registrados en `src/Content/BaseGameContent.cs:129`.
 - Nombres ya en el glosario (`docs/20-arquitectura/glosario-de-identificadores.md`): `ditch_width_m` (:299), `ditch_depth_m` y `max_ditch_depth_m` (:324), `default_ditch_slope_m_m` (:340), `min_ditch_curve_radius_m` (:273).
 

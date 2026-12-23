@@ -1,7 +1,7 @@
 # Historia 009: El agua entra y corre por la acequia (caudal de canal en la gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1, OH3 (gemela) y OH12
-> **Estado**: Lista (tras 006, 007 y 008)
+> **Estado**: Bloqueada (001; Lista tras 006, 007 y 008)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -23,10 +23,10 @@
 
 ## Criterios de aceptación
 - [ ] En un trozo marcado (007), el lado de una celda con zanja usa η de `DitchLevel` como superficie, para sus cuatro caras; y cada cara con fila suma el **caudal de canal**: sección rectangular del ancho de la fila, solera en `channelBed`, misma superficie libre de las dos celdas, el largo `L_k` cuantizado como distancia de la pendiente, fricción semiimplícita como la superficie y sin difusión θ. El tope del donante (1/4) se aplica a la suma de los dos caudales. Test antes (aserción que falla, CA-10 reducido: una cadena recta de 10 caras de 0,5 m con la solera bajo un depósito lleno; tras 600 pasos la última celda tiene agua; hoy, 0).
-- [ ] Un trozo **sin marca** ejecuta exactamente el código de hoy: el estado tras 1.000 pasos de un escenario sin canales es bit a bit igual al de la rama `main` (test de igualdad) y el punto del día 1 12:00 no cambia.
+- [ ] Un trozo **sin marca** ejecuta exactamente el código de hoy: el estado tras 1.000 pasos de un escenario sin canales es igual a un hash dorado fijado en el test con el código de antes de la historia (como el `b8dd4e089ab7259d` del día 1 12:00) y ese punto no cambia.
 - [ ] CA-10 completo: con la solera por encima de la superficie del depósito no entra nada (caso 1); con el depósito vacío tampoco (CA-17, caso 4).
 - [ ] Balance 0 con saldos y 0 celdas negativas en todos los casos; mismo hash con 1 y 16 hilos (criterio 8).
-- [ ] Criterio 2 de ADR-0020, con los escenarios del spike S-7c como tests de la gemela (recta a 0° y a 45°, arco de 5 m, giro de 90°, con aporte constante en la cabecera): caudal en régimen ≤ 5 %, llegada ≤ 10 % y almacenado ≤ 10 % frente a las referencias de su ficha; Courant del canal ≤ 1 en régimen. Si pasan de 10 s, `[Trait("Category", "Slow")]`.
+- [ ] Criterio 2 de ADR-0020, con los escenarios del spike S-7c como tests de la gemela (recta a 0° y a 45°, arco de 5 m, giro de 90°, con aporte constante en la cabecera): caudal en régimen ≤ 5 %, llegada ≤ 10 % y almacenado ≤ 10 % frente a las referencias de su ficha. Sin el planificador de la 010, los tests fijan a mano un número de subpasos suficiente para que el Courant del canal sea ≤ 1; que el planificador lo garantice solo es criterio de la 010. Si pasan de 10 s, `[Trait("Category", "Slow")]`.
 - [ ] OH12: arranque en seco con 1 m de ancho y R = 8: se mide la llegada y se anota (dato aceptado: +20 %; no falla el test).
 - [ ] En el valle (semilla 1, el escenario de la 006): el agua del río entra en la acequia y llega al final; se anota en cuántos minutos de juego. Test de `Session`, lento.
 - [ ] Coste: la medida de la gemela sin acequias y con 200 de 200 m frente a `main` se anota (≤ 5 %, ADR-0020 criterio 1); si la máquina está cargada, queda pendiente en reposo.
@@ -39,7 +39,7 @@ Producción: 3 (≤ 5).
 Tests: `tests/Simulation.Tests/Water/` (nuevos; los de S-7c en una clase aparte, lentos si hace falta) y el de `Session` del valle.
 
 ## Fuera de alcance
-- Planificador con canales (010): hasta entonces N sale solo de la superficie; los tests usan casos donde el río es el agua más honda (ADR-0020 D4: con río, N₂ no añade nada).
+- Planificador con canales (010): hasta entonces N sale solo de la superficie; los tests fijan el número de subpasos a mano (criterio 5) o usan casos donde el río es el agua más honda (ADR-0020 D4: con río, N₂ no añade nada).
 - **Qué ven los demás sistemas de una celda con agua solo en la zanja** (caminos, obras bajo agua, inundación): hoy leen el agua de la celda como lámina sobre 4 m² `[PREGUNTA: aplicada la recomendada: no se cambia aquí; una celda con la zanja llena puede contar como «con agua visible» para ellos; se decide con el usuario antes de que haya obra con colonos]`.
 - GPU (011, 012), compuertas, conductos, uniones con agua.
 

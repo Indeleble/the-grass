@@ -1,7 +1,7 @@
 # Historia 013: Publicar las acequias a la vista (trazo, tipo y ancho)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista (tras 006; ver la nota del prototipo en Contexto)
+> **Estado**: Bloqueada (001 por la 006; Lista tras 006. La publicación de trazo y ancho no depende del veredicto del prototipo; la cadena de celdas solo la pide la opción B2 y no es criterio exigido)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -21,7 +21,7 @@
 - `RoadNetworkPublisher` se crea en `SessionRoads.cs:44` y se registra en `GameSession.cs:127`; la vista lo consume con `RoadFieldTracker` (`src/Presentation/View/RoadFieldTracker.cs`), que dice qué trozos hay que rehacer.
 
 ## Criterios de aceptación
-- [ ] `DitchPublisher` publica, en cada paso con cambios, las acequias nuevas o quitadas: id, trazo canónico (o su polilínea en mm, la misma de `GridResolve`), ancho del tipo en mm, y la lista de celdas de su cadena en orden `[PREGUNTA: aplicada la recomendada: la cadena va ya, aunque solo la use la opción B2 del prototipo; son enteros baratos]`. Fuera del hash. Test antes (aserción que falla: tras construir una acequia, la publicación del paso no la trae).
+- [ ] `DitchPublisher` publica, en cada paso con cambios, las acequias nuevas o quitadas: id, trazo canónico (o su polilínea en mm, la misma de `GridResolve`), ancho del tipo en mm. La lista de celdas de su cadena en orden **no se exige** (solo la usaría la opción B2 del prototipo; se añade en una fila aparte o en la 017 si el veredicto la pide). Fuera del hash. Test antes (aserción que falla: tras construir una acequia, la publicación del paso no la trae).
 - [ ] `DitchMirror` (Presentation) mantiene la copia de la vista y dice qué trozos de vista toca cada acequia nueva o quitada, como `RoadFieldTracker`.
 - [ ] Al cargar, la primera publicación trae todas las acequias.
 - [ ] La publicación no reserva memoria por paso sin cambios.
@@ -29,7 +29,7 @@
 ## Archivos
 Producción: 4 (≤ 5).
 - src/Simulation/HydraulicWorks/DitchPublisher.cs (nuevo)
-- src/Simulation/Session/SessionDitches.cs (lo crea)
+- src/Simulation/Session/SessionDitches.cs (modifica: lo crea la 006)
 - src/Simulation/Session/GameSession.cs (lo registra; ver la reclamación de r323 en la 006)
 - src/Presentation/View/DitchMirror.cs (nuevo)
 Tests: `tests/Simulation.Tests/HydraulicWorks/` y `tests/Presentation.Tests/View/`.

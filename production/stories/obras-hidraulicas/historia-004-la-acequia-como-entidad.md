@@ -1,7 +1,7 @@
 # Historia 004: La acequia como entidad: trazo, tipo, pendiente, hash, guardado y cadena reconstruida
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Lista (tras 001; la carpeta de `src/`, según la respuesta del usuario en 001)
+> **Estado**: Bloqueada (001; Lista tras 001, y la carpeta de `src/`, según la respuesta del usuario en 001)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -23,7 +23,7 @@
 - `GridResolve.ResolveChannel` da la cadena; `ITerrainReader.TryGetChannel` lee la fila de cada cara.
 
 ## Criterios de aceptación
-- [ ] `Ditches`: registro de acequias por id estable creciente, cada una con trazo canónico, tipo (ordinal de la tabla de 001), pendiente (`Ratio`) y lista de soleras fijadas (vacía en el MVP), y estado `Operational` `[PREGUNTA: aplicada la recomendada: sin estado «En obra» en el MVP (obra al instante); el campo existe para cuando lleguen los colonos]`. Se escribe solo desde el manejador de la 005. Test antes (aserción que falla: tras añadir una acequia, `Count` es 0).
+- [ ] `Ditches`: registro de acequias por id estable creciente, cada una con trazo canónico, tipo (ordinal de la tabla de 001), pendiente (`Ratio`) y lista de soleras fijadas (vacía en el MVP y no exigida: campo barato previsto para después de lo jugable mínimo, sin consumidor hoy), y estado `Operational` `[PREGUNTA: aplicada la recomendada: sin estado «En obra» en el MVP (obra al instante); el campo existe para cuando lleguen los colonos]`. Se escribe solo desde el manejador de la 005. Test antes (aserción que falla: tras añadir una acequia, `Count` es 0).
 - [ ] Hash: el registro entra en el hash con su orden canónico (por id); dos registros con las mismas acequias añadidas en otro orden de llegada dentro del mismo paso dan el mismo hash.
 - [ ] Guardado: sección propia (`ditches` `[PREGUNTA: aplicada la recomendada: nombre de sección en inglés; lo añade la principal al glosario]`); ida y vuelta con el mismo hash (CA-24, parte de la acequia).
 - [ ] Al cargar, cada acequia vuelve a resolver su cadena con `GridResolve.ResolveChannel` y se compara con la tabla de caras: cada cara de la cadena tiene fila con el ancho del tipo y el largo `L_k`; si no, la carga falla como guardado corrupto con un diagnóstico en inglés que nombra la acequia y la cara. Test «reconstruido = incremental»: la cadena tras cargar es la misma que dio el manejador.

@@ -25,7 +25,7 @@
 - [ ] `GpuChannelRecords` (C#, sin Godot): de la tabla cuantizada de la 002 y las zanjas de la 007, empaqueta por trozo la cabecera (base de sus registros, máscara de 256 bits, recuentos previos, marca «tiene canales» y bit «extendida») y, por celda con canal, el registro de 16 B (zanja; cara este; cara sur; palabra con tres largos de 9 bits y marcas). Test antes, en `Simulation.Tests` o en el arnés si necesita Godot (aserción que falla: el registro de una celda con su cara este de 1.414 mm da el largo 141 en los bits 0–8).
 - [ ] `GpuWaterSolver` quita la guarda de la 002: en cada `ChannelEdit` actualiza registros y marcas de los trozos tocados (y de los que están a ≤ 2 celdas) y sube solo lo cambiado; tras `Load`, todo.
 - [ ] Ida y vuelta en el arnés: lo leído de los búferes de la GPU desempaquetado es igual a la tabla de la gemela, bit a bit, tras 100 ediciones barajadas de semilla fija.
-- [ ] Criterio 5 de ADR-0020: el coste de 100 `ChannelEdits` en un paso se mide y se anota (cifra por fijar, como dice el ADR); si es caro, se anota para PF (recambio) sin cambiar nada más.
+- [ ] Criterio 5 de ADR-0020: el coste de 100 `ChannelEdits` en un paso se mide y se anota como dato (el ADR no fija umbral; no es condición de paso del test); si es caro, se anota para PF (recambio) sin cambiar nada más.
 - [ ] Memoria con 0, 200 y 2.000 acequias a 4 km, anotada (referencia: 0,7 / 1,3 / 6,7 MB).
 - [ ] El núcleo de hoy no lee aún los búferes nuevos: el arnés de paridad sin canales sigue en verde.
 

@@ -1,7 +1,7 @@
 # Historia 005: Comando «construir acequia» y su manejador, con obra al instante
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Lista (tras 003 y 004)
+> **Estado**: Bloqueada (001; Lista tras 003 y 004)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,7 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] `BuildDitchCommand` (trazo canónico, id del tipo, pendiente, soleras fijadas, lista de caras) con su codificación de ida y vuelta. Test antes (aserción que falla: el codec devuelve otro trazo tras ida y vuelta).
-- [ ] El manejador resuelve el trazo con `GridResolve.ResolveChannel` y un `IFaceReader` propio (`DitchFaceUse`: `Channel` si la cara ya tiene fila; `Occupied` si una de sus dos celdas está bajo la huella de un camino de tierra; una pasarela no ocupa). Rechaza, con su id de `DitchReasons` y sin cambiar nada: lista de caras distinta de la resuelta; tipo desconocido; un arco con radio menor que `min_ditch_curve_radius_m` del tipo (comparación entera de cuerda y flecha, sin raíz); fuera del mapa; cara con canal (también la del propio trazo); celda con camino (CA-07); demasiado honda (CA-05, con la 003).
+- [ ] El manejador resuelve el trazo con `GridResolve.ResolveChannel` y un `IFaceReader` propio (`DitchFaceUse`: `Channel` si la cara ya tiene fila; `Occupied` si una de sus dos celdas está bajo la huella de un camino de tierra; una pasarela no ocupa). Rechaza, con su id de `DitchReasons` y sin cambiar nada: lista de caras distinta de la resuelta; tipo desconocido; un arco con radio menor que `min_ditch_curve_radius_m` del tipo (comparación entera de cuerda y flecha, sin raíz); fuera del mapa; cara con canal (también la del propio trazo); celda con camino (CA-07); demasiado honda (CA-05, con la 003) `[PREGUNTA: CA-05 aprobado dice «el tramo se rechaza y los anteriores se conservan»; esta ficha rechaza el trazo entero porque un comando es atómico (regla 27 de la extensión). No se ha tocado CA-05: la principal decide con el usuario (/propagate-design-change) si CA-05 pasa a «rechazo entero» o si el comando admite trazos parciales]`.
 - [ ] Aceptado: añade la acequia al registro (004) y aplica en el mismo paso un `TerrainEdit.ChannelPlacement` con, por cara, el ancho del tipo, la solera de la 003, el largo `L_k`, apertura 1000 y sin conducto. Las cotas de las celdas no cambian (CA-01). Si el editor de la rejilla no puede aplicarlo, se rechaza todo y el registro no cambia.
 - [ ] CA-33 con una acequia del comando: la celda baja de cada cara queda ocupada para sembrar y edificar y las dos columnas bloqueadas para la terraformación (lo hace la rejilla; aquí solo el test).
 - [ ] CA-42 (parte del comando): un trazo con rectas y arco da una sola acequia con la suma de largos = T.

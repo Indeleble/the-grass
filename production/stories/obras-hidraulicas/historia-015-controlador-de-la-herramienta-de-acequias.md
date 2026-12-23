@@ -1,7 +1,7 @@
 # Historia 015: Controlador de la herramienta de acequias (puntos, tipo, pendiente, confirmar)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 28, 31 y 32
-> **Estado**: Lista (tras 014; y tras la 088b de herramientas-de-trazado, que deja el patrón de la herramienta de terreno)
+> **Estado**: Bloqueada (001; Lista tras 014, 015a y la 088b de herramientas-de-trazado, que deja el patrón de la herramienta de terreno)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -23,7 +23,7 @@
 ## Criterios de aceptación
 - [ ] `ToolKind.Ditches` y `SubTool.Ditch` `[PREGUNTA: aplicada la recomendada: solo la subherramienta Acequia en lo jugable mínimo; Compuerta, Pozo y Shaduf fuera]`. Test antes (aserción que falla: el selector no ofrece la herramienta de acequias).
 - [ ] `DitchPlanController`: plano propio; colocar punto (recto o curva tangente), terminar trazo, confirmar (un solo comando por trazo confirmado `[PREGUNTA: aplicada la recomendada: un comando por acequia, en el mismo paso, como un plano de varias acequias que se rechaza entero si una falla (regla 27)]`), deshacer, rehacer, descartar; evalúa con la 014 en el ejecutor de vista previa de siempre.
-- [ ] Tipo (estrecha/ancha, de la tabla de 001) y pendiente (por defecto `default_ditch_slope_m_m`, sube y baja en pasos de `ditch_slope_step_m_m`, rango 0–0,05) recordados entre trazos (regla 31). `ditch_slope_step_m_m` va a `data/game/tools/drawing.jsonc` `[PREGUNTA: aplicada la recomendada: con los parámetros de la herramienta, fuera del hash; si toca más de 5 archivos, va a una historia de datos aparte]`.
+- [ ] Tipo (estrecha/ancha, de la tabla de 001) y pendiente (por defecto `default_ditch_slope_m_m`, sube y baja en pasos de `ditch_slope_step_m_m`, rango 0–0,05) recordados entre trazos (regla 31). `ditch_slope_step_m_m` lo deja la historia de datos 015a (`data/game/tools/drawing.jsonc`, su esquema y `DrawingToolBinding`) `[PREGUNTA: aplicada la recomendada: con los parámetros de la herramienta, fuera del hash; partido en 015a porque suma 8 archivos con esta]`; aquí solo se lee.
 - [ ] Textos de los motivos de rechazo de la acequia en `data/locale/en/tools.po` y `data/locale/es/tools.po`, con su test de que cada id de `DitchReasons` tiene texto en los dos idiomas.
 - [ ] El primer punto es el arranque (aguas arriba): el comando lleva el trazo en el sentido en que se dibujó.
 
@@ -34,7 +34,7 @@ Producción: 5 (≤ 5).
 - src/Presentation/Tools/DitchRejectionTexts.cs (nuevo, como `RoadRejectionTexts`)
 - data/locale/en/tools.po
 - data/locale/es/tools.po
-Tests: `tests/Presentation.Tests/Tools/`. Si `ditch_slope_step_m_m` obliga a tocar `drawing.jsonc`, su esquema y `DrawingToolBinding`, se para y se parte (más de 5).
+Tests: `tests/Presentation.Tests/Tools/`. El paso de pendiente (`drawing.jsonc`, esquema y `DrawingToolBinding`) es de la 015a, no de esta.
 
 ## Fuera de alcance
 - Imán, guías, trazo libre, invertir sentido, fijar solera, empalmar, perfil dibujado (lo de la 014).
@@ -47,7 +47,7 @@ Tests: `tests/Presentation.Tests/Tools/`. Si `ditch_slope_step_m_m` obliga a toc
 Nada (la herramienta envía un comando que ya existe).
 
 ## Dependencias
-- Depende de: 014; herramientas-de-trazado 088b y 088c integradas (patrón y `RoadToolInput`).
+- Depende de: 014 y 015a; herramientas-de-trazado 088b y 088c integradas (patrón y `RoadToolInput`).
 - Desbloquea: 016.
 - En serie con: historias que toquen `ToolKind.cs` o `tools.po`.
 

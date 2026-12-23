@@ -1,7 +1,7 @@
 # Historia 012: El agua corre por la acequia en la GPU: núcleo, resumen y lámina, con paridad y coste
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH3 y OH4 (GPU)
-> **Estado**: Lista (tras 009, 010 y 011)
+> **Estado**: Bloqueada (001 por la 009; Lista tras 009 y 011)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L
@@ -24,31 +24,29 @@
 ## Criterios de aceptación
 - [ ] `water_step.glsl`: un trozo sin marca recorre el camino de hoy; uno marcado lee el registro de la celda, usa η (fondo + V / superficie de zanja, mismas operaciones enteras que `DitchLevel`) y suma el caudal de canal en las caras con fila (TFx sin bit «extendida»: solo enlaces E y S y sus entrantes). Test antes en el arnés (aserción que falla: el caso de la cadena recta de la 009 en la GPU deja la última celda seca).
 - [ ] Paridad con la gemela en el arnés (casos de la 009: recta 0°, 45°, arco de 5 m, con depósito y con el río del valle): lámina dentro de los umbrales de ADR-0001 (IoU de celdas con agua), **balance igual a la unidad** y lo entero igual bit a bit. Sin canales, el arnés de hoy sin cambios.
-- [ ] `water_summary.glsl` da `MaxChannelDepth` igual que la gemela (entero) y el planificador de la 010 recibe el mismo N con los dos solvers.
+- [ ] (Partido en la 012a) `MaxChannelDepth` en el resumen de la GPU y el mismo N con los dos solvers. Aquí no se toca; la paridad del criterio 2 se mide con N fijado a mano hasta que la 012a esté.
 - [ ] `water_surface.glsl`: en una celda con zanja, nivel = η y profundidad = η − fondo, para que la vista vea el agua de la acequia `[PREGUNTA: aplicada la recomendada: la vista recibe el nivel de la zanja; si el prototipo de aspecto pide otro dato (por cara), se cambia en la 017]`.
 - [ ] Coste en la GPU frente al núcleo sin canales, a 4 km (criterio 1 de ADR-0020): sin acequias ≤ 5 % (se repite la medida de S-7d), con 200 ≤ 5 %, con 2.000 ≤ 10 % (CA-46). Se anota la máquina y si estaba libre; si no lo está, queda pendiente en reposo (punto 3 de «Revisión independiente antes de integrar»).
 - [ ] Mismo hash con el paso repartido en fotogramas (criterio 8).
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 2 (≤ 5; contados con `GpuWaterSolver.cs`, `GpuWaterSummary.cs` y `WaterProcesses.cs` en el código: el resumen y el paso del N al planificador pasan a la 012a).
 - src/WaterGpu/water_step.glsl
-- src/WaterGpu/water_summary.glsl
 - src/WaterGpu/water_surface.glsl
-- src/WaterGpu/GpuWaterSummary.cs (lee el campo nuevo)
 Tests: `tests/WaterGpu.Harness/` (casos de canal en `CoreCases.cs` o en una clase nueva).
 
 ## Fuera de alcance
 - Compuertas, conductos y el bit «extendida» (OH5, OH7); uniones con agua (OH11).
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los cuatro.
+- `comprobar-deuda.ps1 -Archivos` con los dos.
 
 ## Qué cambia en el hash, la huella y el soak
 El hash de la GPU con acequias (la gemela no cambia). Sin acequias, nada.
 
 ## Dependencias
-- Depende de: 009, 010, 011.
-- Desbloquea: 016 (la herramienta en el juego) y 017.
+- Depende de: 009, 011.
+- Desbloquea: 012a; 016 (la herramienta en el juego, junto con la 012a) y 017.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: arnés en verde; el test antes que la implementación; medidas o su pendiente; revisión de `godot-shaders-specialist`.
