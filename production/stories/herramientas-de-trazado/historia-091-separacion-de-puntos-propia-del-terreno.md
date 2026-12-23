@@ -1,7 +1,7 @@
 # Historia 091: El trazo de terreno tiene su propia separación de puntos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 088c)
+> **Estado**: Lista (tras 088c y 089a)
 > **Capa**: Base y Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -17,7 +17,7 @@
 **Ensamblados**: Content, Game · **APIs de Godot**: ninguna nueva
 
 ## Criterios de aceptación
-- [ ] `drawing.jsonc` tiene `min_terrain_point_spacing_m: 2` (0,1–10, con `x-class`), y `DrawingToolParameters` lo da. Test antes que la implementación (aserción que falla: el parámetro vale 2). `[PREGUNTA: aplicada la recomendada: 2 m, el valor que hoy se aplica, para no cambiar el comportamiento; solo se desacopla]`
+- [ ] `drawing.jsonc` tiene `min_terrain_point_spacing_m: 2` (0,1–10, con `x-class`), y `DrawingToolParameters` lo da. Test antes que la implementación (aserción que falla: el parámetro vale 2). `[PREGUNTA: aplicada la recomendada: 2 m, el valor que hoy se aplica, para no cambiar el comportamiento; solo se desacopla. El rango 0,1–10 m también es propuesta de esta ficha: ni el parámetro ni su rango están en la tabla «Parámetros» de la especificación aprobada]`
 - [ ] Un valor fuera de rango no carga, en los dos extremos.
 - [ ] El plano de terreno usa ese valor y el de caminos sigue con `min_node_spacing_m`. Cableado en `ValleyView`, comprobado leyendo el código (`tests/` no tiene `Game.Tests`).
 - [ ] Con el mínimo del rango (0,1 m), el evaluador de terreno evalúa sin excepción una zanja y un área con puntos a esa distancia. Test en `Presentation.Tests` o `Simulation.Tests`; si falla, se sube el mínimo del esquema y se anota.
@@ -42,9 +42,9 @@ Tests: `tests/Simulation.Tests/Content/DrawingToolDataTests.cs` y el del criteri
 Nada. Sin soak. Como cambia `data/`, se pasan también las lentas de `Content`, `Session` y `SimCli`.
 
 ## Dependencias
-- Depende de: 088a, 088c.
+- Depende de: 088a, 088c, 089a (sin ella el evaluador no admite áreas).
 - En serie con: render 041 y toda historia que toque `ValleyView.cs` o `DrawingToolBinding.cs`.
-- Para la principal: fila `min_terrain_point_spacing_m` en el glosario de identificadores.
+- Para la principal: fila `min_terrain_point_spacing_m` en el glosario de identificadores y, con OK del usuario, en la tabla «Parámetros» de `interfaz/herramientas-de-trazado` (2 m, 0,1–10).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
