@@ -25,5 +25,8 @@
 - Escribir la historia que publique el agua por celda en `WaterCeilingMirror` (destino de CA-H026-10).
 - Al cerrar quedan pendientes, sin ser hallazgos: las capturas CA-H026-1 a -5, -7, -8 y -9 y la medida CA-H026-6, que decide los puntos 4 y 5 del especialista.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso (2026-12-23, r676-repaso-026)
+Hallazgo 1 cerrado por `a2bfa600`: `shore_reach_cells` pasa a `uniform int` y `MaterialOf` lo fija con `VertexStrideCells`, así que el alcance sigue al paso. Solo cambia eso (3 archivos, ficha incluida); sin hallazgos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
