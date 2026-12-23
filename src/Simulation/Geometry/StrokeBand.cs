@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Geometry;
 
@@ -31,6 +32,17 @@ public static class StrokeBand
             ];
         }
     }
+
+    /// <summary>The rectangles and, at each bend, the triangle that closes its outer side.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>
+    public static Mm2[][] Polygons(ReadOnlyMemory<Mm2> axis, int widthMm) =>
+        throw new NotImplementedException();
+
+    /// <summary>The cells of the band, in ascending order and without repeats: what is dug and what is drawn.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>
+    public static CellIndex[] Cells(ReadOnlyMemory<Mm2> axis, int widthMm, GridShape shape) =>
+        throw new NotImplementedException();
 
     private static long SquaredDistance(Mm2 first, Mm2 second)
     {
