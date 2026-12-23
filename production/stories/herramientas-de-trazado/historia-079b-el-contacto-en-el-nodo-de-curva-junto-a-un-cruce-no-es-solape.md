@@ -1,7 +1,7 @@
 # Historia 079b: El contacto en el nodo de curva junto a un cruce no es solape
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso (la excepción a la regla 11 está en la especificación desde `25ba069d`). Diseñada por r624 el 2026-12-22: sustituye a la 079b-1 y la 079b-2 por decisión del usuario del 2026-12-22 («la alternativa simple»).
+> **Estado**: Bloqueada (r691, 2026-12-23: la regla de la ficha no basta para CA-1 a 2 m ni CA-1b, y la unión en X tampoco cabe; ver «Bloqueo» en Evidencias. Decide la principal con el usuario). La excepción a la regla 11 está en la especificación desde `25ba069d`. Diseñada por r624 el 2026-12-22: sustituye a la 079b-1 y la 079b-2 por decisión del usuario del 2026-12-22 («la alternativa simple»).
 > **Rama**: sesion/r691-079b
 > **Capa**: Núcleo (evaluación del plano)
 > **Tipo**: Lógica
@@ -75,6 +75,21 @@ Con error! - Con error: 11, Superado: 10, Omitido: 1, Total: 22
 La aserción que falla es `AssertNoContactOverlap`: hay `overlap` de contacto (un parámetro, `Touch`). También fallan así los otros dos de CA-1, el de CA-1b a 35°, el de CA-3 y el de CA-7.
 
 **Hallazgo al escribir los tests (bloquea «Construible»):** el código `overlap` sale de dos sitios: el contacto de dos bandas (`Touch`, un parámetro: 0 o la sección de la red) y la plataforma de una unión que no cabe en sus ramas (`JunctionBuilder`/`CompoundJunction`, `overlap(0;0)`). Medido el 2026-12-23 con el camino de tierra: la unión en X no cabe cuando N está más cerca que su esquina, porque la rama X→N acaba en N (antes de la 079 seguía por la curva). A 90° y 1,5 m cabe desde N a 2,8 m; a 35°, desde 6 m; a 90° con 4 m y N a 2,5 m, no. Así que ningún plano de CA-1, CA-1b, CA-2 (90° a 2 m, que la historia daba por «hoy ya lo es») ni CA-3 es Construible solo con esta regla. Las uniones y el ensamblador están en «Fuera de alcance»: los tests de esta historia comprueban que no queda `overlap` de contacto, y `PlansOfThisStory_AreBuildable` (omitido, con el motivo) guarda el «Construible» para la historia que deje seguir la rama de la unión más allá de un nodo de curva. `[PREGUNTA: aplicada la recomendada]` Decide la principal.
+
+**Tras implementar la regla tal como la escribe la ficha** (`120ea32a`: `CurveNodeContact.Touch` quita el vértice N y los vértices cuyo punto más cercano es N; `CurveNodeEnds` aplica las condiciones 1 y 2, también la simétrica):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation.Tests.Roads&Category!=Slow" -m:1` → 847 pasan, 6 fallan, 2 omitidos. Los 6 son de esta historia; nada más del módulo se rompe.
+- Pasan: las tres pruebas de ejes (condición 3, frontera incluida), CA-1 a 2,6 m, CA-2 (90° a 2 m; bajo `s`, a 90°), CA-3 (sin `overlap` con R construido), CA-4, CA-4b, CA-5, CA-6 (esquina y dos nodos).
+- Fallan con `overlap(0)` de contacto: CA-1 a 2 m (cruce y T), CA-1b (4 m a 90° y 1,5 m a 35°), CA-2 a 35° bajo `s` y CA-7 (los mismos planos).
+
+**Bloqueo (dos causas, ninguna dentro de la historia):**
+1. **La regla 3 exime demasiado poco.** A 35° con N a 2 m, N está a 1,15 m del eje de B y el arco de A se aleja despacio: sus primeros vértices tras N siguen a menos de 1,5 m de B, y la ficha manda mirarlos («las demás pruebas se hacen igual»). Lo mismo en CA-1b, con 4 m. El «por qué no abre solapes reales» de la ficha supone que solo N toca. A 2,6 m ya pasa.
+2. **La unión en X no cabe** (`overlap(0;0)`, el de `JunctionBuilder`): la rama X→N acaba en N, y antes de la 079 seguía por la curva. Medido: a 90° con 1,5 m cabe desde N a 2,8 m; a 35°, desde 6 m; con 4 m a 90° y N a 2,5 m, no. Así que con el camino de tierra la exención no cambia la clase de ningún plano: donde quita el contacto, la unión lo rechaza igual. CA-2 a 90° y 2 m, que la ficha daba por «hoy ya lo es», hoy da `overlap(0;0)`.
+
+**Propuesta para la principal** `[PREGUNTA: aplicada la recomendada, parar aquí]`: el problema es de la unión, no del contacto. Opciones: (a) que la rama de la unión siga por el nodo de curva hasta donde llegue la plataforma (toca `RoadPlanJunctions.cs` y el ensamblador; la plataforma cubriría también el contacto en N, y esta exención sobraría); (b) que `StrokeNodes` no ponga el nodo de curva dentro del alcance de la plataforma de un cruce (contradice «el nodo generado se mantiene», decisión del usuario del 2026-12-22); (c) ampliar la regla 3 a los vértices de A que están dentro de la banda de P (sigue chocando con la unión). Recomendada: (a). Esta rama no se integra así: tiene 6 tests en rojo a propósito.
+
+**Decisiones propias:** el `overlap` de contacto se distingue del de la unión por el número de parámetros (1 frente a 2); «2 m» es `s` + 3 mm y «`s` − 1» a 35° es `s` − 3 mm, por el redondeo; CA-4 vuelve hacia B en el arco siguiente (con radio mínimo 3 m un solo arco desde N no vuelve a 1 m sin cruzar B) y el vértice interior se prueba sobre los ejes; CA-4b igual, y en el plano solo la variante de dos nodos; CA-6a sin la variante anclada (un nodo construido a 1,15 m de B une B a él, `joined_node`); CA-5 con N a 3 m y 90°, donde la unión cabe, y C pasando a 1,25 m con sus extremos lejos de todo eje (un extremo cerca de otro eje se une como T).
+
+**Sin hacer por el bloqueo:** batería rápida de la solución, soak y revisión de código (no hay nada que integrar).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
