@@ -143,7 +143,12 @@ public static class DrawingToolBinding
                 yield return At(report, DefaultDepthKey, $"{DefaultDepthKey} = {Text(depth)} must be at most {MaxDepthKey} = {Text(maxDepth)}");
             }
 
-            foreach (var key in new[] { MinWidthKey, StepKey })
+            if (maxWidth < minWidth)
+            {
+                yield return At(report, MaxWidthKey, $"{MaxWidthKey} = {Text(maxWidth)} must be at least {MinWidthKey} = {Text(minWidth)}");
+            }
+
+            foreach (var key in new[] { MinWidthKey, MaxWidthKey, StepKey })
             {
                 if (Exact(entry, key) % CellM != 0)
                 {
