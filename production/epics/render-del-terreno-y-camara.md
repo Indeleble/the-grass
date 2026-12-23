@@ -82,7 +82,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 039b | [La línea de visión corta en el borde del mapa y deriva su paso de la celda (CA-H039-2 de la 039)](../stories/render-del-terreno-y-camara/historia-039b-linea-de-vision-en-el-borde-del-mapa.md) | Lógica | Lista | 0017 | P-C |
 | 037-3 | [Cola de regiones obsoletas en Presentation, con sus tests](../stories/render-del-terreno-y-camara/historia-037-3-cola-de-regiones-obsoletas-con-tests.md) | Lógica | Implementada | 037-2 | P-T, P-S |
 | 020 | Faldón, niebla y capturas (índice de 020a y 020b) | Visual | Partida | 0017 | P-T, P-S |
-| 020a | [Faldón y borde del mapa](../stories/render-del-terreno-y-camara/historia-020a-faldon-y-borde-del-mapa.md) | Visual | Lista | 0017 | P-T, P-S |
+| 020a | [Faldón y borde del mapa](../stories/render-del-terreno-y-camara/historia-020a-faldon-y-borde-del-mapa.md) | Visual | Implementada | 0017 | P-T, P-S |
 | 020b | [Niebla y GPU del terreno](../stories/render-del-terreno-y-camara/historia-020b-niebla-y-gpu-del-terreno.md) | Visual | Bloqueada | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
