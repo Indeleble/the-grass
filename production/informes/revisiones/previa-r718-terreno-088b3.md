@@ -19,5 +19,8 @@ Filtro sin modelo: `tools/comprobar-premisas.ps1` → sin hallazgos (sin Godot e
 
 Sin hallazgos serios ni medios. Los dos menores se corrigen o se descartan con el motivo escrito en la rama antes de integrar (regla 2 de «Revisión independiente antes de integrar»).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso
+Solo cambió la ficha (e3db068a). Hallazgo 1 descartado con motivo válido: `TextKey` sin argumentos por diseño, el `.po` lo exige un test y la 088c pasa `PlanReason.Parameters`. Hallazgo 2 descartado: `TerraformingPlan.Equals` (`World/Terraforming/TerraformingPlan.cs:49-57`) compara trazos por elemento y `WhileNothingChanges_ThePiecesAreTheSameInstance` lo cubre.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
