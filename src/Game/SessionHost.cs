@@ -27,6 +27,9 @@ public partial class SessionHost : Node
     /// <summary>The game once it is created, paused; null until then.</summary>
     public HostedGame? Game { get; private set; }
 
+    /// <summary>The texture of the water of the game to draw (render 026); null without GPU water.</summary>
+    public WaterSurfaceTexture? WaterSurface => _water?.Surface;
+
     public override void _Ready()
     {
         var dataFolder = GameTexts.DataFolder();

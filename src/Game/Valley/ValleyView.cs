@@ -4,6 +4,7 @@ using TheGrass.Content;
 using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
+using TheGrass.Game.Water;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
@@ -38,6 +39,8 @@ public partial class ValleyView : Node3D
     private RoadToolSession? _roadSession;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
+    private WaterSurfaceView _water = null!;
+    private Action? _attachWater;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
 #endif
@@ -46,6 +49,7 @@ public partial class ValleyView : Node3D
     {
         _terrain = GetNode<Terrain3DView>("Terrain");
         _camera = GetNode<CameraNode>("Camera");
+        _water = GetNode<WaterSurfaceView>("Water");
         _host = GetNode<SessionHost>("/root/SessionHost");
         _texts = GetNode<GameTexts>("/root/Texts");
         _clockLabel = new ClockLabel();
@@ -92,6 +96,7 @@ public partial class ValleyView : Node3D
         // because it only orders the uploads.
         _focus = _camera.UploadFocus;
         var uploaded = _feed.Frame(in _focus);
+        ShowTheWater();
         _roadSession?.Frame();
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
         {
@@ -148,6 +153,7 @@ public partial class ValleyView : Node3D
         var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
         _camera.BackRequested += dialogGuard.Back;
         var ground = new TerrainHeightSampler(relief, layout);
+        _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
         var magnet = RoadMagnetSetupOf(game, controls, () => networkTap.Network);
         var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet);
         _roadTool.Attach(roadTool);
@@ -158,6 +164,19 @@ public partial class ValleyView : Node3D
         var feed = _feed;
         _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsPlan, roadsFeed, roadTool.Marks, () => feed.Built));
 #endif
+    }
+
+    // The blocks of the water are bounded by the ground, so they wait for it; the texture is asked for every frame, so
+    // the water is drawn without a step and follows another game or a load (CA-H026-9).
+    private void ShowTheWater()
+    {
+        if (_attachWater is not null && _feed!.Built)
+        {
+            _attachWater();
+            _attachWater = null;
+        }
+
+        _water.Show(_host.WaterSurface);
     }
 
     // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The

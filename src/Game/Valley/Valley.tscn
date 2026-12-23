@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://Valley/ValleyView.cs" id="1_view"]
 [ext_resource type="Script" path="res://Terrain/Terrain3DView.cs" id="2_terrain"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Valley/CameraNode.cs" id="3_camera"]
 [ext_resource type="Script" path="res://Valley/PivotMarker.cs" id="4_marker"]
 [ext_resource type="Script" path="res://Input/GodotInputAdapter.cs" id="5_input"]
+[ext_resource type="Script" path="res://Water/WaterSurfaceView.cs" id="6_water"]
 
 [sub_resource type="Environment" id="Environment_valley"]
 background_mode = 1
@@ -19,6 +20,9 @@ script = ExtResource("1_view")
 
 [node name="Terrain" type="Node3D" parent="."]
 script = ExtResource("2_terrain")
+
+[node name="Water" type="Node3D" parent="."]
+script = ExtResource("6_water")
 
 [node name="Camera" type="Camera3D" parent="."]
 script = ExtResource("3_camera")
