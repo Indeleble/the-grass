@@ -1,7 +1,7 @@
 # Historia 010: Subpasos con acequias: `maxChannelDepth` y planificador SCp
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Bloqueada (001; Lista tras 007 y 009: el criterio 3 usa el escenario de la 009)
+> **Estado**: Lista (tras 007 y 009: el criterio 3 usa el escenario de la 009)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S

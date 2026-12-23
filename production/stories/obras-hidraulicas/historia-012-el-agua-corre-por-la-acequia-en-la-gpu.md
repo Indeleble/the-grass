@@ -1,7 +1,7 @@
 # Historia 012: El agua corre por la acequia en la GPU: núcleo, resumen y lámina, con paridad y coste
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH3 y OH4 (GPU)
-> **Estado**: Bloqueada (001 por la 009; Lista tras 009 y 011)
+> **Estado**: Lista (tras 009 y 011)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L

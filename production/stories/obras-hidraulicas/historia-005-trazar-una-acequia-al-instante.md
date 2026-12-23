@@ -1,7 +1,7 @@
 # Historia 005: Comando «construir acequia» y su manejador, con obra al instante
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Bloqueada (001; Lista tras 003 y 004)
+> **Estado**: Lista (tras 003 y 004)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M

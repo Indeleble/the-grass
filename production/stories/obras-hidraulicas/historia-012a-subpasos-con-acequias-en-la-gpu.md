@@ -1,7 +1,7 @@
 # Historia 012a: Subpasos con acequias en la GPU: `MaxChannelDepth` y el mismo N
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4 (GPU)
-> **Estado**: Bloqueada (001 por la 010; Lista tras 010, 011 y 012)
+> **Estado**: Lista (tras 010, 011 y 012)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S

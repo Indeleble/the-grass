@@ -1,7 +1,7 @@
 # Historia 009: El agua entra y corre por la acequia (caudal de canal en la gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1, OH3 (gemela) y OH12
-> **Estado**: Bloqueada (001; Lista tras 006, 007 y 008)
+> **Estado**: Lista (tras 006, 007 y 008; la 006 espera a r323)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L

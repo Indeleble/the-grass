@@ -1,7 +1,7 @@
 # Historia 004: La acequia como entidad: trazo, tipo, pendiente, hash, guardado y cadena reconstruida
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Bloqueada (001; Lista tras 001, y la carpeta de `src/`, según la respuesta del usuario en 001)
+> **Estado**: Lista (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
