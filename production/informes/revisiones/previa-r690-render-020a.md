@@ -4,13 +4,13 @@ fecha: 2026-12-23
 sesion: r695-previa-020a
 rama-revisada: sesion/r690-render-020a
 historia: 020a (faldón y borde del mapa)
-estado: borrador
+estado: aprobada
 ---
 
 # Revisión previa: sesion/r690-render-020a (020a)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
 ## Paso 1: filtro sin modelo
 - `comprobar-premisas.ps1` sobre `src/Game/Terrain` y `src/Game/Valley` de la rama: sin hallazgos.
@@ -48,3 +48,11 @@ Hallazgos abiertos: 4
 ## Para cerrar
 - **Antes de integrar:** arreglar 1 a 4 en la rama y repasar solo lo cambiado.
 - **Sigue pendiente del usuario (no cuenta como hallazgo):** las capturas CA-H020a-1, -3, -4 y -5, y el sRGB y la rugosidad en la costura.
+
+## Repaso r699 (d56e1e61..d0aa95dc, solo lo cambiado)
+- **1 cerrado** (`849dbb0a`): E y S arrancan en `(WidthCells-0,5)·cell`, dentro del margen y 0,02 m por debajo. Con 2000 celdas de mapa y 2 m, el borde está en 3999 m; el terreno llega a 4096-2^(k+1)+1 m (4033 en LOD5): cubierto hasta LOD5, y LOD6 queda más allá de los 1000 m de vista. El devanado no cambia (`facesUp` depende solo de inner/outer, igual que antes). N y O intactos.
+- **2 cerrado** (`b2008e20`): el comentario del shader ya dice «vecina opuesta», como el código.
+- **3 cerrado** (`d0aa95dc`): TD-534 con consecuencia, disparador y archivos exactos.
+- **4 cerrado** (`d95448c8`): `ChunkOf`/`IndexInChunk` en `TerrainHeightLayout`, usados por muestreador y faldón; la aritmética es la misma. Commit `refactor` aparte.
+- No recompilado: solo lectura del diff.
+- **Pendiente de la ficha (no es hallazgo):** capturas a 100, 400 y 1000 m (comprobar sin banda ni z-fighting en E y S), CA-H020a-1, -3, -4, -5, sRGB y rugosidad en la costura.
