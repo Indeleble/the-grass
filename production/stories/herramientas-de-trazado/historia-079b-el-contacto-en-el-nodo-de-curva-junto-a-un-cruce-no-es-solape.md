@@ -1,7 +1,7 @@
 # Historia 079b: El contacto en el nodo de curva junto a un cruce no es solape
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, pendiente de que la principal añada la excepción a la regla 11 (texto propuesto en el informe de r624) antes de repartirla. Diseñada por r624 el 2026-12-22: sustituye a la 079b-1 y la 079b-2 por decisión del usuario del 2026-12-22 («la alternativa simple»).
+> **Estado**: Lista (la excepción a la regla 11 está en la especificación desde `25ba069d`). Diseñada por r624 el 2026-12-22: sustituye a la 079b-1 y la 079b-2 por decisión del usuario del 2026-12-22 («la alternativa simple»).
 > **Capa**: Núcleo (evaluación del plano)
 > **Tipo**: Lógica
 > **Estimación**: S

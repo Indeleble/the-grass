@@ -46,6 +46,7 @@ Parte 1 de 2 de la [020](historia-020-faldon-niebla-y-capturas.md). **Prioridad 
 
 ## Fuera de alcance
 - Niebla, barrido de zoom y medida de GPU (020b). Color de la niebla del ciclo de luz (ADR-0019).
+- La lámina de agua que sale del mapa (`production/informes/decisiones-2026-12-23-capturas.md`, hallazgo 1): tiene su propio arreglo. Las capturas del borde se toman con la lámina visible.
 
 ## Archivos
 - src/Game/Terrain/MapSkirt.cs (nuevo)

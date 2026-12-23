@@ -1,7 +1,7 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la [023b-2](historia-023b-2-caminos-en-el-sombreador.md) y, para las capturas con caminos confirmados, a herramientas [018b-2a](../herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md), en curso en `sesion/r613-018b2`). Premisas comprobadas el 2026-12-22 (sesión r623) contra `main` en `74c2833c`: 022, 023a, 019b-3, 029 y herramientas 013a y 013b Hechas; la raíz publica la red (`SessionRoads.cs:44`) y `roads.build` tiene su manejador (`SessionRoads.cs:87`). 4 archivos de producción recontados. Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario
+> **Estado**: Bloqueada (espera a la [023b-2](historia-023b-2-caminos-en-el-sombreador.md) para ver los caminos; herramientas 018b-2a ya integrada). Premisas comprobadas el 2026-12-22 (sesión r623) contra `main` en `74c2833c`: 022, 023a, 019b-3, 029 y herramientas 013a y 013b Hechas; la raíz publica la red (`SessionRoads.cs:44`) y `roads.build` tiene su manejador (`SessionRoads.cs:87`). 4 archivos de producción recontados. Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario
 > **Capa**: Presentación
 > **Tipo**: Visual (la entrega de la red, con test)
 > **Estimación**: M
