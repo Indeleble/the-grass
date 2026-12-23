@@ -1,4 +1,4 @@
-# Historia 088d: Muro libre en la herramienta de terreno, para embalsar
+﻿# Historia 088d: Muro libre en la herramienta de terreno, para embalsar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 088c, 088d0 y 089b)
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-23 (r683: reutiliza el trazo, el dibujo y las teclas de la zanja)
 
 ## Contexto
-**Origen**: plan del MVP, H3: «levanto un muro y se embalsa». La presa del MVP es un muro de terraformación, sin compuerta (`obras-hidraulicas`, regla 12; plan §3). Es la parte mínima de la historia 002 (muro libre en la herramienta): solo «sigue el terreno» y una altura; la coronación plana y la pipeta siguen en la 002 y la 003. Por decisión del usuario del 2026-12-23 va después de la zanja y del relleno; el muro se dibuja en modo lineal (regla 18), así que reutiliza lo de la zanja: la entrada (`RoadToolInput` con `Terrain`/`Wall`, 088c), el dibujo (`DitchMarks`, 088b3), el ajuste como paso (088b0), el controlador, el feed, el panel y los textos.
+**Origen**: plan del MVP, H3: «levanto un muro y se embalsa». La presa del MVP es un muro de terraformación, sin compuerta (`obras-hidraulicas`, regla 12; plan §3). Es la parte mínima de la historia 002 (muro libre en la herramienta): solo «sigue el terreno» y una altura; la coronación plana y la pipeta siguen en la 002 y la 003. Por decisión del usuario del 2026-12-23 va después de la zanja y del relleno; el muro se dibuja en modo lineal (regla 18), así que reutiliza lo de la zanja: la entrada (`RoadToolInput` con `Terrain`/`Wall`, 088c), el dibujo (`TrenchMarks`, 088b3), el ajuste como paso (088b0), el controlador, el feed, el panel y los textos.
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 (muro solo lineal) y 23 («Muro libre», D87, D93, D95, D97); `mundo/terraformacion` (aprobada), reglas 9 y 9a.
 **Pruebas**: CA-100; `mundo/terraformacion`, CA-117 (la parte de «sigue el terreno»).
 **Requisitos**: TR-terra-011 (resto), TR-trazado-010.
@@ -36,10 +36,10 @@
 Producción: 5 (≤ 5).
 - src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs (rama del muro libre)
 - src/Simulation/World/Terraforming/FreeWallLines.cs (nuevo: de la polilínea a `WallLine`)
-- src/Presentation/Tools/WallOptions.cs (nuevo: altura a pasos y su límite por material, como `DitchOptions`)
+- src/Presentation/Tools/WallOptions.cs (nuevo: altura a pasos y su límite por material, como `TrenchOptions`)
 - src/Presentation/Tools/TerrainPlanController.cs (la subherramienta Muro da el plano del muro)
 - src/Game/Tools/TerrainToolNode.cs (teclas y etiqueta de la altura con Muro)
-La prueba de arquitectura gana `WallLine`. El dibujo reutiliza `DitchMarks` sin cambios; si no bastara, sería el sexto archivo: se para y se consulta.
+La prueba de arquitectura gana `WallLine`. El dibujo reutiliza `TrenchMarks` sin cambios; si no bastara, sería el sexto archivo: se para y se consulta.
 Tests: `tests/Simulation.Tests/World/Terraforming/FreeWallLinesTests.cs`, `TerraformingPlanEvaluatorTests.cs` (casos nuevos), `DamAcrossTheGullyTests.cs` (nuevo, el de cruce), `tests/Presentation.Tests/Tools/WallOptionsTests.cs` (nuevo) y `TerrainPlanControllerTests.cs` (casos nuevos).
 
 ## Fuera de alcance

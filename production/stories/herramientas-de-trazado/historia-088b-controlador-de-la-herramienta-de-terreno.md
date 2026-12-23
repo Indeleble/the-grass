@@ -1,4 +1,4 @@
-# Historia 088b: Controlador de la zanja: trazo, ancho y profundidad, vista previa y confirmar
+﻿# Historia 088b: Controlador de la zanja: trazo, ancho y profundidad, vista previa y confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 086, 087, 088a y 088b0)
@@ -34,9 +34,9 @@
 ## Archivos
 Producción: 3 (≤ 5).
 - src/Presentation/Tools/TerrainPlanController.cs (nuevo: plano, consulta, revalidación y envío)
-- src/Presentation/Tools/DitchOptions.cs (nuevo: ancho y profundidad, sus pasos y límites, como `Adjust` del plano; deja el controlador por debajo de unas 300 líneas)
+- src/Presentation/Tools/TrenchOptions.cs (nuevo: ancho y profundidad, sus pasos y límites, como `Adjust` del plano; deja el controlador por debajo de unas 300 líneas)
 - src/Presentation/Tools/TerrainToolFeed.cs (nuevo: como `RoadToolFeed`, sin aplicar la captura dos veces)
-Tests: `tests/Presentation.Tests/Tools/TerrainPlanControllerTests.cs`, `DitchOptionsTests.cs`, `TerrainToolFeedTests.cs` (nuevos).
+Tests: `tests/Presentation.Tests/Tools/TerrainPlanControllerTests.cs`, `TrenchOptionsTests.cs`, `TerrainToolFeedTests.cs` (nuevos).
 
 ### Tipos de `Simulation` que abre la vista (prueba de arquitectura)
 La 087 ya añade a la lista de `tests/Simulation.Tests/Architecture/ArchitectureTests.cs` `TerraformingPlan`, `TerraformingAction`, `TerraformingForm`, `TerraformingPlanEvaluator`, `ConfirmWorkOrderCommand`, `ITerraformingReader` y `WorkOrderEvaluation`. Esta historia añade `TargetCell` y lo que lleve el comando que da `CommandOf` (`ConfirmWorkOrderCommand.Batch`, `WorkOrderPart`), en el mismo commit que el test que los nombra. `WallLine` la añade la 088d y `WorkOrderRejections` la 088b3.

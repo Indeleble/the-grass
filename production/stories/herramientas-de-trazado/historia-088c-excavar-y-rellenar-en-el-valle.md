@@ -1,4 +1,4 @@
-# Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
+﻿# Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 088b, 088b2 y 088b3; captura tras render 026)
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Origen**: plan del MVP, H3 («excavo una zanja desde el río y veo llegar el agua») y decisión del usuario del 2026-12-23 (la zanja se traza como un camino). Es la historia de cableado de la herramienta (práctica 4 de épica): con ella la zanja es **jugable**, con obra al instante y sin colonos. El agua sigue sola al terreno: los cambios de cota ya llegan al agua (`src/Simulation/Water/WaterProcesses.cs`, `WaterElevationEdits.cs`) y el relieve dibujado se vuelve a subir por trozos sucios (render 017, 031, 037).
-**Qué se reutiliza de caminos, tal cual**: `RoadToolInput` (clic que coloca punto, doble clic que termina el trazo, Intro que confirma; `src/Presentation/Tools/RoadToolInput.cs:15-67`), con un parámetro nuevo para la herramienta y subherramienta en que dibuja (hoy fijo en `Roads`/`Draw`, `:104`); `TerrainPicker` y el rayo de la cámara (como `RoadToolNode.GroundUnder`, `RoadToolNode.cs:247-256`); `PlanDrawing` (una instancia propia con `DitchMarks`, 088b3); el botón Confirmar, Deshacer, Rehacer y Descartar del panel (088b2); Esc y clic derecho para volver, que ya hace `ToolSelector` con el plano de la herramienta activa (`ToolSelector.cs:123`).
+**Qué se reutiliza de caminos, tal cual**: `RoadToolInput` (clic que coloca punto, doble clic que termina el trazo, Intro que confirma; `src/Presentation/Tools/RoadToolInput.cs:15-67`), con un parámetro nuevo para la herramienta y subherramienta en que dibuja (hoy fijo en `Roads`/`Draw`, `:104`); `TerrainPicker` y el rayo de la cámara (como `RoadToolNode.GroundUnder`, `RoadToolNode.cs:247-256`); `PlanDrawing` (una instancia propia con `TrenchMarks`, 088b3); el botón Confirmar, Deshacer, Rehacer y Descartar del panel (088b2); Esc y clic derecho para volver, que ya hace `ToolSelector` con el plano de la herramienta activa (`ToolSelector.cs:123`).
 **Qué no, en H3**: el imán (`RoadMagnetCursor` y `MagnetMarker` leen la red de caminos y su anuncio de uniones) y, con él, el segundo clic sobre el último punto para confirmar (regla 4) `[PREGUNTA: aplicada la recomendada: la zanja confirma con Intro y con el botón; el imán a sus propios puntos y el segundo clic, en una historia aparte después de H3]`.
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2, 3, 4, 5, 6, 7, 17-19; «Requisitos visuales y sonoros» (la rejilla nunca se ve, D37; vista previa en vivo; fantasma); `interfaz/camara-y-controles` (aprobada), regla 15.
 **Pruebas**: CA-56c, CA-03d (la parte del terreno), CA-97 (solo el plano sin confirmar y el resultado) y la captura de H3.
