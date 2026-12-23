@@ -32,16 +32,17 @@
 - [ ] CA-15c: con la consulta «calculando» (ejecutor falso sin entregar), confirmar no envía; con una consulta que falla, no envía y el resumen dice «no se ha podido comprobar el plano».
 - [ ] CA-19: 5 puntos, deshacer 2 y rehacer 1 dejan 4; un rechazo del dueño devuelve el plano a la herramienta (regla 8), como en caminos.
 - [ ] Región: `TerrainToolFeed`, encadenado con `RoadToolFeed` sobre la misma `CaptureBuilder`, declara la región del plano de terreno con su herramienta abierta y la de caminos con la suya; con las dos cerradas, ninguna (test con los dos feeds encadenados y una vista falsa).
-- [ ] Textos: cada motivo del plano de terreno (`plan_changes_nothing`, los 10 de `WorkOrderRejections` y `wall_too_low`, que la 088d añade como código 11 y aquí ya lleva su texto) tiene su `TextKey`, y las dos lenguas (`en`, `es`) tienen todas las claves (el validador de textos de `Presentation` en verde).
+- [ ] Texto del resultado de una confirmación: el estado del panel de un plano de terreno devuelto o sin enviar usa `RoadRejectionTexts.StatusOf` (ya genérico sobre `ConfirmationOutcome`); los textos de cada motivo de las partes son de la 088b3.
 
 ## Archivos
-Producción: 5 (≤ 5).
-- src/Presentation/Tools/TerrainPlanController.cs (nuevo: plano, cota a pasos, consulta, revalidación y envío; si pasa de unas 300 líneas, la cota va a `TerrainTarget.cs` y se para a consultar, porque sería el sexto)
+Producción: 3 (≤ 5). La cota va separada desde el principio para que el controlador no pase de unas 300 líneas.
+- src/Presentation/Tools/TerrainPlanController.cs (nuevo: plano, consulta, revalidación y envío)
+- src/Presentation/Tools/TerrainTarget.cs (nuevo: la cota objetivo a pasos y sus pasos de deshacer, CA-58)
 - src/Presentation/Tools/TerrainToolFeed.cs (nuevo: como `RoadToolFeed`, sin aplicar la captura dos veces)
-- src/Presentation/Tools/TerrainRejectionTexts.cs (nuevo)
-- data/locale/en/tools.po
-- data/locale/es/tools.po
 Tests: `tests/Presentation.Tests/Tools/TerrainPlanControllerTests.cs`, `tests/Presentation.Tests/Tools/TerrainToolFeedTests.cs` (nuevos).
+
+### Tipos de `Simulation` que abre la vista (prueba de arquitectura)
+La 087 ya añade a la lista de `tests/Simulation.Tests/Architecture/ArchitectureTests.cs` `TerraformingPlan`, `TerraformingAction`, `TerraformingPlanEvaluator`, `ConfirmWorkOrderCommand`, `ITerraformingReader` y `WorkOrderEvaluation`. Esta historia añade `TargetCell` y lo que lleve el comando que da `CommandOf` (`ConfirmWorkOrderCommand.Batch`), en el mismo commit que el test que los nombra; sin ello la prueba de arquitectura falla por una razón que no es la de la historia. `WallLine` la añade la 088d y `WorkOrderRejections` la 088b3.
 
 ## Fuera de alcance
 - Escribir la cota (N), el cuentagotas (P), la cota como diferencia mínima y máxima con el terreno (regla 19, tercer punto), rectángulo, modo lineal, borde con muro, respetar caminos (Ctrl+R), acopios, Ctrl+clic sobre un encargo, «siguiente problema» en el terreno. `[PREGUNTA: aplicada la recomendada: fuera de H3]`
@@ -55,7 +56,7 @@ Nada en la simulación. Sin soak.
 
 ## Dependencias
 - Depende de: 086, 087 (evaluador y `CommandOf`), 088a (`height_step_m`, `min_area_m2`).
-- Desbloquea: 088c.
+- Desbloquea: 088b2, 088b3, 088c.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.

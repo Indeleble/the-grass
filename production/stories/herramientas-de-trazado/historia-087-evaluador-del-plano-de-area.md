@@ -27,17 +27,18 @@
 - [ ] CA-57: un área con celdas a 99, 100 y 101 m y objetivo 100 m: con excavar cambia solo la de 101; con rellenar, solo la de 99; con nivelar, las dos; la de 100 nunca. Test antes que la implementación (aserción que falla: las celdas del comando armado no son las esperadas).
 - [ ] CA-18 (parte del evaluador): un excavar de 10 × 10 m con objetivo 95,00 sobre llano a 90,00, y con objetivo 90,00, da una sola parte No construible con el motivo `plan_changes_nothing` `[PREGUNTA: aplicada la recomendada: código nuevo; el glosario no tiene fila para «este plano no cambia nada»]`; con 89,99, una parte Construible con coste.
 - [ ] Mismos valores al confirmar (ADR-0016 D8): `CommandOf(plan, world)` da el `ConfirmWorkOrderCommand` con las celdas y cotas que se evaluaron; aplicado en una partida de prueba en modo validación, el encargo sale con la misma huella y el mismo trabajo que mostró `Evaluate` sobre la captura de esa partida.
-- [ ] CA-76: un área que solapa otro encargo y otra bajo un edificio son No construibles con `overlaps_work_order` y `building_in_footprint` (un caso por test); cada código de `WorkOrderRejections` tiene su identificador de texto del glosario (test parametrizado sobre los 10).
+- [ ] CA-76: un área que solapa otro encargo y otra bajo un edificio son No construibles con `overlaps_work_order` y `building_in_footprint` (un caso por test); cada código de `WorkOrderRejections` tiene su identificador del glosario: `WorkOrderRejections.IdOf(ReasonCode)` (nuevo, en `ConfirmWorkOrder.cs`; un código desconocido da `null`) con test parametrizado sobre los 10. La clave de texto de cada identificador es de la 088b3.
 - [ ] CA-77b y CA-71c: un relleno que cruza una rambla seca y un nivelar cuyo talud llega a la orilla del río son Construibles, sin ningún motivo ni nota por el agua (terraformación, reglas 11 y 14: el evaluador no lee el agua).
 - [ ] Coste en la `PlanEvaluation`: el trabajo del encargo (`Duration` de `WorkOrderEvaluation.Work`) como coste del trabajo y la tierra por sustrato que corta o necesita; dos evaluaciones del mismo plano dan la misma huella (`PlanEvaluation.Fingerprint`).
 - [ ] Contorno degenerado (casos límite de herramientas): menos de 3 vértices o un área que no cubre ninguna celda da una parte No construible con `plan_changes_nothing`, nunca una excepción (invariante I1 de `pruebas.md`).
 - [ ] Test de cruce (práctica 5 de épica; mide el riesgo (a) del plan): en una partida de prueba con río (la del valle de `SimCli`, semilla 1), una zanja de 2 m × 20 m con objetivo 0,5 m por debajo de la lámina del río, dibujada desde la orilla hasta fuera sin entrar en el cauce, confirmada con el comando de `CommandOf`, deja agua visible (`profundidad_visible_min_m`) en su celda más lejana antes de 1 día de juego `[PREGUNTA: aplicada la recomendada: 1 día; el test anota en su salida los pasos que tardó]`. `[Trait("Category", "Slow")]` si pasa de 10 s.
 
 ## Archivos
-Producción: 2 (≤ 5).
+Producción: 3 (≤ 5).
 - src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs (nuevo: `IPlanEvaluator<TerraformingPlan>`, `Evaluate` y `CommandOf`; resuelve el polígono con `GridResolve.ShapeCells`, filtra por acción y llama a `world.Terraforming`)
 - src/Simulation/World/Terraforming/TerraformingPlan.cs (si hace falta algo del plano para resolverlo, p. ej. el polígono como `ReadOnlySpan<Mm2>`)
-Tests: `tests/Simulation.Tests/World/Terraforming/TerraformingPlanEvaluatorTests.cs` (nuevo), `tests/Simulation.Tests/World/Terraforming/DitchFromTheRiverTests.cs` (nuevo, el de cruce), y la lista de la prueba de arquitectura (`tests/Simulation.Tests/Architecture/ArchitectureTests.cs`) con los tipos que la vista podrá nombrar: `TerraformingPlan`, `TerraformingAction`, `TerraformingPlanEvaluator`, `ConfirmWorkOrderCommand`.
+- src/Simulation/World/Terraforming/ConfirmWorkOrder.cs (`WorkOrderRejections.IdOf`: código → identificador del glosario)
+Tests: `tests/Simulation.Tests/World/Terraforming/TerraformingPlanEvaluatorTests.cs` (nuevo), `tests/Simulation.Tests/World/Terraforming/DitchFromTheRiverTests.cs` (nuevo, el de cruce), y la lista de la prueba de arquitectura (`tests/Simulation.Tests/Architecture/ArchitectureTests.cs`) con los tipos que la vista podrá nombrar y que esta historia abre: `TerraformingPlan`, `TerraformingAction`, `TerraformingPlanEvaluator`, `ConfirmWorkOrderCommand`, `ITerraformingReader` y `WorkOrderEvaluation` (los usa la vista de la 088b). `TargetCell`, `WallLine` y `WorkOrderRejections` los añaden 088b, 088b3 y 088d con sus usos.
 
 ## Fuera de alcance
 - Modo lineal (zanja con ancho, profundidad relativa y pendiente de fondo: CA-59 a CA-59d), rectángulo, borde con muro, plano inclinado, terraza, «respetar caminos» con franja excluida (CA-68 a CA-71b), acopios y su línea (CA-74, CA-75). `[PREGUNTA: aplicada la recomendada]` Un área que pisa un camino queda como la deje la validación de hoy; la franja excluida llega con otra historia.
@@ -52,7 +53,7 @@ Nada en el estado: el evaluador es puro y el comando ya existe. Hash del día 1 
 
 ## Dependencias
 - Depende de: 086.
-- Desbloquea: 088b, 088d.
+- Desbloquea: 088b, 088b3, 088d.
 - En paralelo con: 088a.
 
 ## Evidencias
