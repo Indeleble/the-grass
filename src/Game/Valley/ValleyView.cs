@@ -41,6 +41,7 @@ public partial class ValleyView : Node3D
     private PlanMarkModel? _planMarks;
     private WaterSurfaceView _water = null!;
     private Action? _attachWater;
+    private Func<MeshInstance3D>? _skirtSource;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
 #endif
@@ -96,6 +97,7 @@ public partial class ValleyView : Node3D
         // because it only orders the uploads.
         _focus = _camera.UploadFocus;
         var uploaded = _feed.Frame(in _focus);
+        BuildSkirt();
         ShowTheWater();
         _roadSession?.Frame();
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
@@ -153,6 +155,11 @@ public partial class ValleyView : Node3D
         var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
         _camera.BackRequested += dialogGuard.Back;
         var ground = new TerrainHeightSampler(relief, layout);
+        var palette = SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds);
+        var viewDistance = (float)CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content)).ViewDistanceM;
+        var drawn = new MapSkirt.DrawnCells(
+            RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
+        _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
         _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
         var magnet = RoadMagnetSetupOf(game, controls, () => networkTap.Network);
         var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet);
@@ -177,6 +184,20 @@ public partial class ValleyView : Node3D
         }
 
         _water.Show(_host.WaterSurface);
+    }
+
+    private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
+
+    // Once, after the terrain is built: the skirt copies the edge cells of the replica out to the view distance.
+    private void BuildSkirt()
+    {
+        if (_skirtSource is null || !_feed!.Built)
+        {
+            return;
+        }
+
+        AddChild(_skirtSource());
+        _skirtSource = null;
     }
 
     // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The

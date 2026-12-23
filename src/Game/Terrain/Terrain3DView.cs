@@ -25,6 +25,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private const int HeightMapType = 0;
     private const int ColourMapType = 2;
     private const int AllMapTypes = 3;
+    // Terrain3DMaterial.WorldBackground.NONE.
+    private const int NoWorldBackground = 0;
 
     // A technical size: the smallest texture the engine accepts for a smooth ground. Terrain3D needs one in its list,
     // but the shader multiplies the colour map by it: white is the neutral factor, so the ground shows the colours of
@@ -252,11 +254,16 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         material.Set("shader_override_enabled", true);
         material.Call("update");
         material.Call("set_shader_param", "draw_offset_m", drawOffsetMetres);
+        // The shader override does not take the property "world_background" for sure: the uniform is set by name too.
+        material.Call("set_shader_param", "_background_mode", NoWorldBackground);
     }
 
     private static void ApplyPlainMaterial(GodotObject terrain)
     {
-        terrain.Get("material").As<GodotObject>().Set("show_checkered", false);
+        var material = terrain.Get("material").As<GodotObject>();
+        material.Set("show_checkered", false);
+        // No flat floor at height 0 outside the regions: the skirt of the map replaces it (story 020a).
+        material.Set("world_background", NoWorldBackground);
 
         var plain = Image.CreateEmpty(PlainTextureSide, PlainTextureSide, true, Image.Format.Rgba8);
         plain.Fill(Colors.White);

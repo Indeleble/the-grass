@@ -1,7 +1,7 @@
 # Historia 020a: Faldón y borde del mapa sin línea oscura
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (2026-12-22, sesión r623: 3 archivos de producción, 4 si el diagnóstico pide el sombreador, contados contra `main` en `74c2833c`; 019b-3 Hecha y la 028b-2 en `main` con sus capturas de color aceptadas). En serie con la 036 por `Terrain3DView.cs` y `ValleyView.cs`: la que vaya primero, la otra espera. Pide revisión del `godot-shaders-specialist` (toca el material del adaptador) y captura revisada por el usuario
+> **Estado**: Implementada (2026-12-23, sesión r690; capturas pendientes, ver Evidencias). Antes: Lista (2026-12-22, sesión r623: 3 archivos de producción, 4 si el diagnóstico pide el sombreador, contados contra `main` en `74c2833c`; 019b-3 Hecha y la 028b-2 en `main` con sus capturas de color aceptadas). En serie con la 036 por `Terrain3DView.cs` y `ValleyView.cs`: la que vaya primero, la otra espera. Pide revisión del `godot-shaders-specialist` (toca el material del adaptador) y captura revisada por el usuario
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -62,7 +62,21 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Visual · **Exigido**: capturas con godot-mcp-runtime revisadas por el usuario y revisión del `godot-shaders-specialist` (excepción TDD de CLAUDE.md). Camino de las capturas sin ventana: el del puente de la 028b-2 (Godot lanzado a mano y `run_project attach:true`).
 **Fallo inicial**: N/A (presentación pura)
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-23, sesión r690): `dotnet build` de `src/Game` sin avisos; `dotnet test tests/Presentation.Tests --filter Architecture|Terrain3DIsolation -m:1`: 67 superadas, 0 con error. Punto del día 1 12:00: no cambia la simulación ni la generación (solo se tocó `src/Game`); no se ha vuelto a ejecutar SimCli.
+
+**Capturas: PENDIENTES (no hechas).** El puente de godot-mcp-runtime no enganchó (`run_project attach:true` falló dos veces, aunque Godot arrancó sin errores en el registro). Quedan sin hacer, para el usuario o una sesión con ventana: CA-H020a-1 (antes/después y rasante desde el sitio de `2026-12-18-render-028b-2-borde.png`, semilla 1, con la lámina visible), CA-H020a-3, CA-H020a-4 (este, sur y esquina sureste, con la altura del borde anotada) y la sonda de la 019c (CA-H020a-5, parte de memoria por fotograma). **Diagnóstico CA-H020a-2 sin captura:** se aplicaron las dos causas a la vez (sin suelo de fondo y vecina de fuera = el propio punto), según el diagnóstico leído en el código y confirmado por la lectura del especialista; no se probó cada una por separado, así que el «arreglo mínimo» no está demostrado con captura.
+
+**Qué debe mirar el usuario:** que no haya línea oscura en N, O, E, S y esquinas; que sur y oeste del faldón tengan la misma luz que norte y este (el devanado se corrigió según el especialista, sin captura); que el color del faldón coincida con el del terreno en la costura (`VertexColorIsSrgb`); que no haya escalón ni hueco en la costura.
+
+## Revisión de código
+Revisión del `godot-shaders-specialist` (solo lectura, 2026-12-23, sin capturas): CON DEFECTOS, arreglados en la rama (el especialista no repasó los arreglos):
+- **Serio, devanado** (`MapSkirt.cs`): con `CullMode.Disabled` sur y oeste se iluminaban con la normal invertida. Arreglado: devanado según el lado y `CullMode.Back` (si el devanado estuviera mal, la tira desaparecería: mirar en la captura).
+- **Serio, vértices sin región** (`terrain_surface.gdshader`, `vertex()`): con fondo NONE seguían yendo a `ground_level` y bajaban hacia 0 junto al faldón. Arreglado: se descartan los vértices fuera de toda región (`_background_mode == 0u`) y no se mezcla con `ground_level`.
+- **Medio, normales del borde norte y oeste**: la vecina de fuera daba 0. Arreglado con `get_height_or` (toma la altura del propio punto).
+- **Medio, `world_background` con `shader_override`**: no confirmable por código (GDExtension binaria). Arreglado: también se fija `_background_mode` por nombre en `Terrain3DView.ApplySurfaceShader`.
+- **Medio, costura con el margen de D125**: el faldón toma altura y sustrato de la celda del borde y el relleno de `TerrainRenderGrid` hace lo mismo (`Math.Min(..., last)`): coinciden por lectura; pendiente de la captura CA-H020a-4.
+- **Menor, sin atender (anotado):** el faldón es estático: si el terreno se reconstruye (`ReleaseTerrain`) no se rehace, y no sigue cambios de color ni lleva humedad/rugosidad; sin `Dispose` explícito de la malla. Disparador: reconstruir el terreno con la partida en marcha o capas de información que repinten el borde.
+Autorrevisión: una sola responsabilidad por clase, sin números de diseño ni colores en el código (alturas y colores salen de la réplica y la paleta de `data/`), faldón creado una vez tras `Built`, sin reservas por fotograma.
 
 ## Dependencias
 - Depende de: [019b-3](historia-019b-3-camara-en-pantalla.md) (Hecha) y [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md) (código en `main`, colores aceptados).
