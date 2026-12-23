@@ -108,6 +108,15 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Borrador | 078 |
 | 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Lista | 078 |
 | 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Borrador | 081a |
+| 086 | [Puerto del plano de terreno](../stories/herramientas-de-trazado/historia-086-puerto-del-plano-de-terreno.md) | Simulation | Integración | Lista | — |
+| 087 | [Evaluador del plano de área](../stories/herramientas-de-trazado/historia-087-evaluador-del-plano-de-area.md) | Simulation | Lógica | Lista | 086 |
+| 088a | [Datos de la herramienta de terreno](../stories/herramientas-de-trazado/historia-088a-datos-de-la-herramienta-de-terreno.md) | Content | Datos | Lista | — |
+| 088b | [Controlador de la herramienta de terreno](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Lista | 086, 087, 088a |
+| 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Lista | 088b |
+| 088b3 | [Textos de los motivos del terreno](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Lista | 087, 088b |
+| 088c | [Excavar y rellenar en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Lista | 088b, 088b2, 088b3, render 020a |
+| 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Lista | 087 |
+| 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation | Lógica | Lista | 088a, 088c, 088d0, 087 |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
 | 049 | [Guías de alineación (lógica)](../stories/herramientas-de-trazado/historia-049-guias-de-alineacion-logica.md) | Presentation | Lógica | Bloqueada (042, 043); no prioritaria | 042, 043 |
@@ -188,4 +197,4 @@ Fuera del camino más corto: la ficha (019, 020, 021a, 021b-1, 021b-2) y los mur
 - **Cota en las piezas** (fila pendiente; prototipo `geometria-uniones`, fila G6; repaso r427, C1): la 038 y la 052 entregan y publican las piezas solo en planta. Falta adjuntar a cada vértice su altura (ADR-0016 D4 «Cota»): `JunctionElevation.VertexHeights` (geometría 012, Hecha) para las uniones y `RoadPlanElevation` para el plano, con un caso real de `ladera10`. Se escribe cuando la 052 esté hecha. Sin épica aparte.
 - **Guías al mover un nodo** (fila pendiente; prototipo `alineacion-trazado`, fila L15b; auditoría de spikes H8): las guías de la regla 11 al mover un nodo con Editar son una «propuesta sin probar», sin historia. Se escribe cuando exista la herramienta de editar nodos. Sin épica aparte.
 - **Modo libre en la herramienta de caminos** (fila pendiente, auditoría de spikes y prototipo `alineacion-trazado`, fila L8): el trazo a mano alzada con las guías (paralela sin bloquear no sirve en libre: se bloquea o se escribe antes, A2) no tiene historia; la 049 aplaza CA-H049-5 hasta que exista. Se escribe cuando el modo recto y el modo curva estén en el valle (038 a 051). Sin épica aparte.
-- Muros 002 y 003: además, la herramienta de terreno (plano de terreno y su evaluador, ADR-0016 D9), sin historias todavía.
+- Muros 002 y 003: además, la herramienta de terreno (086-088d; hito H3 del MVP). Al hacer la 088d se decide cómo queda la 002 (se solapa en el muro libre).
