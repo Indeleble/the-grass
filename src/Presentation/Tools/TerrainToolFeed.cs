@@ -1,52 +1,201 @@
-#pragma warning disable CA1822 // Empty signatures until the implementation.
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>The terrain tool between the publication and the roads tool.</summary>
-public sealed class TerrainToolFeed(ISimulationView view, TerrainPlanController controller) : ISimulationView
+/// <summary>
+/// The terrain tool between the publication and the roads tool (story 088b). It goes under <see cref="RoadToolFeed"/>:
+/// the roads feed applies every publication to the capture builder both share, and passes down its interest, to which
+/// the region of the open terrain tool is added. The other way round, the closed roads tool would empty that region.
+/// It belongs to the view thread.
+/// </summary>
+public sealed class TerrainToolFeed : ISimulationView
 {
-    public GameStatePublication GameState => view.GameState;
+    private readonly ISimulationView _view;
+    private readonly TerrainPlanController _controller;
 
-    public PreviewResult? Result => controller.View;
+    // The interest asked from above, null until someone states one, and what was last given to the simulation.
+    private ViewInterest? _base;
+    private (ViewInterest? Base, ImmutableArray<int> Region) _declared = (null, []);
 
-    public PlanSummary? Summary => null;
+    // The region of the terrain plan, kept for the plan it was worked out for; empty with the tool closed.
+    private ImmutableArray<int> _region = [];
+    private int _regionStamp = -1;
+    private bool _open;
+    private (bool Open, int Version, bool Evaluated, PreviewResult? Result, ConfirmationOutcome? Outcome, long Queued)
+        _shown = (false, -1, false, null, null, 0);
+    private PlanSummary? _summary;
 
-    public ConfirmationOutcome? Outcome => null;
+    public TerrainToolFeed(ISimulationView view, TerrainPlanController controller)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(controller);
+        (_view, _controller) = (view, controller);
+    }
 
-    public TextKey? Status => null;
+    public GameStatePublication GameState => _view.GameState;
 
-    public bool IsCalculating => false;
+    /// <summary>The answer to the plan as it is now, for the drawing; null while it calculates.</summary>
+    public PreviewResult? Result => _controller.View;
 
-    public bool HasPlan => false;
+    /// <summary>The last answer the panel shows; while calculating, the previous one stays. None with the tool closed.
+    /// </summary>
+    public PlanSummary? Summary => _open ? _summary : null;
 
-    public bool CanUndo => false;
+    /// <summary>The strokes of each order of the tool still queued, also with the tool closed.</summary>
+    public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _controller.Queued;
 
-    public bool CanRedo => false;
+    /// <summary>What the last confirmation gave; none with the tool closed.</summary>
+    public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 
-    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) => view.TryTakeNext(out publication);
+    /// <summary>The key of what the status of the panel says of the last confirmation; null if nothing.</summary>
+    /// <remarks>[PREGUNTA: aplicada la recomendada] The codes of a work order are not those of a road order, so a
+    /// returned one reads the texts of the terrain; everything else is said as with the roads.</remarks>
+    public TextKey? Status =>
+        Outcome is { Result: ConfirmationResult.Returned } returned
+        && WorkOrderRejections.IdOf(returned.Reason) is { } id
+            ? TerrainRejectionTexts.Of(id)
+            : RoadRejectionTexts.StatusOf(Outcome);
 
-    public void Release(StepPublication publication) => view.Release(publication);
+    public bool IsCalculating => _open && _controller.HasEvaluatedPlan && Result is null;
 
-    public void SetInterest(ViewInterest interest) => view.SetInterest(interest);
+    /// <summary>Whether the open tool has a plan; false with the tool closed, as are undo and redo.</summary>
+    public bool HasPlan => _open && Plan.HasContent;
 
-    public bool Frame(bool toolOpen) => false;
+    public bool CanUndo => _open && Plan.CanUndo;
+
+    public bool CanRedo => _open && Plan.CanRedo;
+
+    private ToolPlan Plan => _controller.Plan;
+
+    /// <summary>The orders are read also with the tool closed: their outcomes come once.</summary>
+    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
+    {
+        if (!_view.TryTakeNext(out publication))
+        {
+            return false;
+        }
+
+        _controller.ReadOrders(publication);
+        _controller.PublicationApplied(publication.ToolRegionChunks);
+        return true;
+    }
+
+    public void Release(StepPublication publication) => _view.Release(publication);
+
+    public void SetInterest(ViewInterest interest)
+    {
+        ArgumentNullException.ThrowIfNull(interest);
+        _base = interest;
+        // With the region already worked out: the roads tool states its interest right before it asks, and the
+        // capture builder both share has to keep holding its region then.
+        Declare();
+    }
+
+    /// <summary>Called every frame, after the frame of the roads tool.</summary>
+    /// <returns>True if what the drawing and the panel show changed since the last frame.</returns>
+    public bool Frame(bool toolOpen)
+    {
+        _open = toolOpen;
+        // The region of the plan as it is now is declared before asking, so that the query waits for its chunks.
+        RefreshRegion();
+        Declare();
+        if (toolOpen)
+        {
+            _controller.Frame();
+        }
+        else
+        {
+            _controller.PollConfirmation();
+        }
+
+        return TakeWhatIsShown();
+    }
 
     public void Undo()
     {
+        if (_open)
+        {
+            Plan.Undo();
+        }
     }
 
     public void Redo()
     {
+        if (_open)
+        {
+            Plan.Redo();
+        }
     }
 
+    /// <summary>The player accepted the dialog of the panel: the plan is emptied.</summary>
     public void Discard()
     {
+        if (_open)
+        {
+            Plan.TryDiscard(confirmed: true);
+        }
     }
 
+    /// <summary>The player pressed «Confirm»: the plan is revalidated and, if nothing changed, sent.</summary>
     public void Confirm()
     {
+        if (_open)
+        {
+            _controller.Confirm();
+        }
+    }
+
+    // Worked out again only when the plan changes, so that an idle frame reserves nothing.
+    private void RefreshRegion()
+    {
+        var stamp = _open ? _controller.PlanStamp : -1;
+        if (stamp != _regionStamp)
+        {
+            _regionStamp = stamp;
+            _region = stamp < 0 ? [] : _controller.DeclareRegion();
+        }
+    }
+
+    // With no region of its own the interest from above passes as it is.
+    private void Declare()
+    {
+        var region = _open ? _region : [];
+        if (_base is not { } current || (ReferenceEquals(_declared.Base, current) && _declared.Region == region))
+        {
+            return;
+        }
+
+        _declared = (current, region);
+        _view.SetInterest(region.IsEmpty ? current : current with { ToolRegionChunks = region });
+    }
+
+    private bool TakeWhatIsShown()
+    {
+        var now = (_open, Plan.Version, _controller.HasEvaluatedPlan, Result, Outcome, _controller.QueuedVersion);
+        if (_shown.Open == now._open && _shown.Version == now.Version && _shown.Evaluated == now.HasEvaluatedPlan
+            && ReferenceEquals(_shown.Result, now.Result) && ReferenceEquals(_shown.Outcome, now.Outcome)
+            && _shown.Queued == now.QueuedVersion)
+        {
+            return false;
+        }
+
+        _shown = now;
+        // With nothing to evaluate there is no previous answer: the next plan starts without the old summary.
+        if (!_controller.HasEvaluatedPlan)
+        {
+            _summary = null;
+        }
+        else if (Result is { } result)
+        {
+            _summary = PlanSummary.Of(result);
+        }
+
+        return true;
     }
 }
