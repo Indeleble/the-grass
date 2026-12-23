@@ -1,7 +1,7 @@
 # Historia 088b3: Textos de los motivos del terreno y lo que se dibuja de la zanja
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 086, 087 y 087a)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -58,8 +58,16 @@ Nada. Sin soak. Como cambia `data/locale`, la sesión pasa también las lentas d
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `c513edc6`, con firmas que compilan): `TerrainRejectionTextsTests` falla en la aserción de la clave de `overlaps_work_order` (la firma devolvía la clave general `tools.reason.unknown`); `TrenchMarksTests` falla en la aserción de los 4 vértices del rectángulo de la zanja recta de 2 m (la pieza salía vacía).
+**Verde final** (commit `c62d6b6c` y arreglo posterior de `TerrainRejectionTexts`): `Presentation.Tests` entera 2327/2327; `Simulation.Tests` rápidas 9247 correctas; lentas de `Content` 381/381; `dotnet format` sin cambios. Un fallo intermedio de `NoLiteralsInCodeTests` (clave por concatenación) se corrigió con un diccionario de claves literales.
+**Pendiente**: sin captura (la 088c dibuja). `comprobar-deuda.ps1`: TD-368 (EXACTA, `ArchitectureTests.cs`) aceptada y no se cumple su disparador con 4 líneas añadidas; TD-479 (CARPETA) no aplica.
+
+## Revisión de código
+Autorrevisión: `src/Presentation` sin Godot; sin números de diseño; claves en `data/locale` en `en` y `es`; sin duplicación con `PlanMarkModel`. Sin hallazgos. Pendiente la revisión independiente previa a integrar.
+
+Revisión independiente (`previa-r718-terreno-088b3`), 2 menores descartados con motivo:
+1. `segment_not_excavated` sin parámetros (`TrenchMarks.cs:101`): se descarta. `TextKey` no lleva argumentos por diseño y el `{surface, number}` del `.po` lo exige `TerrainRejectionTextsTests.TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`. Hoy nada muestra estos textos al jugador; la 088c, que dibuja, pasa `PlanReason.Parameters` al traductor.
+2. Caché por `last.Plan.Equals(plan)` (`TrenchMarks.cs:33`): se descarta, no hay defecto. `TerraformingPlan` sobrescribe `Equals` y compara los trazos elemento a elemento (`TerraformingPlan.cs:48-57`), y `WhileNothingChanges_ThePiecesAreTheSameInstance` ya construye dos planes con arrays distintos y comprueba que el caché acierta.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

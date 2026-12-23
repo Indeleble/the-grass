@@ -82,6 +82,10 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terraforming.ConfirmWorkOrderCommand",
         "TheGrass.Simulation.World.Terraforming.ITerraformingReader",
         "TheGrass.Simulation.World.Terraforming.WorkOrderEvaluation",
+
+        // The cells of a band, as the command digs them, are what the drawing of the trench shows (088b3): a plain
+        // index of the grid.
+        "TheGrass.Simulation.World.Terrain.CellIndex",
     ];
 
     // What the view needs to draw the plan with the pieces of the simulation (herramientas 040, ADR-0016 D4 and
