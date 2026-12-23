@@ -250,6 +250,109 @@ public class ToolPlanTests
         Assert.Equal(last, _plan.Version);
     }
 
+    [Fact]
+    public void AnAdjustment_IsAStepInOrderWithThePoints()
+    {
+        var depth = 1;
+        _plan.PlacePoint(0, 0);
+        _plan.PlacePoint(10, 0);
+
+        _plan.Adjust(() => depth = 2, () => depth = 1);
+        _plan.Undo();
+        _plan.PlacePoint(20, 0);
+        _plan.Undo();
+        _plan.Undo();
+        Assert.Equal(1, depth);
+        Assert.Equal(2, _plan.CurrentStroke.Count);
+
+        _plan.Redo();
+        Assert.Equal(2, depth);
+        Assert.Equal(2, _plan.CurrentStroke.Count);
+    }
+
+    [Fact]
+    public void TwoPointsAnAdjustmentAndAPoint_UndoneTwice_LeaveTwoPointsAndTheAdjustmentReverted()
+    {
+        var depth = 1;
+        _plan.PlacePoint(0, 0);
+        _plan.PlacePoint(10, 0);
+        _plan.Adjust(() => depth = 2, () => depth = 1);
+        _plan.PlacePoint(20, 0);
+        Assert.Equal(2, depth);
+
+        _plan.Undo();
+        _plan.Undo();
+
+        Assert.Equal(2, _plan.CurrentStroke.Count);
+        Assert.Equal(1, depth);
+    }
+
+    [Fact]
+    public void AnAdjustment_WithAnEmptyPlan_IsAppliedWithoutAStep()
+    {
+        var depth = 1;
+
+        _plan.Adjust(() => depth = 2, () => depth = 1);
+        _plan.Undo();
+
+        Assert.Equal(2, depth);
+        Assert.False(_plan.CanUndo);
+    }
+
+    [Fact]
+    public void AnAdjustment_ForgetsWhatCouldBeRedone()
+    {
+        var depth = 1;
+        _plan.PlacePoint(0, 0);
+        _plan.PlacePoint(10, 0);
+        _plan.Undo();
+        Assert.True(_plan.CanRedo);
+
+        _plan.Adjust(() => depth = 2, () => depth = 1);
+
+        Assert.False(_plan.CanRedo);
+        Assert.Equal(2, depth);
+    }
+
+    [Fact]
+    public void DiscardingThePlan_DoesNotRevertTheAdjustments()
+    {
+        var depth = 1;
+        _plan.PlacePoint(0, 0);
+        _plan.Adjust(() => depth = 2, () => depth = 1);
+
+        _plan.TryDiscard(confirmed: true);
+
+        Assert.Equal(2, depth);
+        Assert.False(_plan.CanUndo);
+    }
+
+    [Fact]
+    public void EveryAdjustmentAndItsUndoAndRedo_RaiseTheVersion()
+    {
+        _plan.PlacePoint(0, 0);
+        var last = _plan.Version;
+
+        _plan.Adjust(() => { }, () => { });
+        Assert.True(_plan.Version > last);
+        last = _plan.Version;
+        _plan.Undo();
+        Assert.True(_plan.Version > last);
+        last = _plan.Version;
+        _plan.Redo();
+        Assert.True(_plan.Version > last);
+    }
+
+    [Fact]
+    public void AnAdjustmentWithAnEmptyPlan_RaisesTheVersion()
+    {
+        var last = _plan.Version;
+
+        _plan.Adjust(() => { }, () => { });
+
+        Assert.True(_plan.Version > last);
+    }
+
     private static PlanStroke Stroke(int fromM, int toM) =>
         new([new Mm2(fromM * 1000, 0), new Mm2(toM * 1000, 0)]);
 

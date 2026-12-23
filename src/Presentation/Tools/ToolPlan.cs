@@ -125,6 +125,13 @@ public sealed class ToolPlan : IToolPlanSlot
         }
     }
 
+    public void Adjust(Action apply, Action revert)
+    {
+        ArgumentNullException.ThrowIfNull(apply);
+        ArgumentNullException.ThrowIfNull(revert);
+        _ = _content;
+    }
+
     public void Undo() => RaiseIf(_history.Undo());
 
     public void Redo() => RaiseIf(_history.Redo());
