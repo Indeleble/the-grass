@@ -1,12 +1,38 @@
 # Épica: Obras hidráulicas
-> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Aplazada · **Historias**: 0 (sin escribir; la auditoría estima unas 8)
+> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **Historias**: 19 y 1 prototipo (001-017, 012a y 015a)
 > **Especificación**: `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (aprobado) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-20 (sesión r437, permiso del usuario del 2026-12-20) por el hueco H5 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: hidrología dice «Fuera de esta épica: canales de cara, conductos y compuertas (ADR-0020, D1–D6; obras hidráulicas)» y esa épica no existía.
 
 ## Visión general
 Acequias, conductos bajo muro y compuertas dentro del solver del agua: los campos por cara de la rejilla, la acequia como entidad con su trazo, el formato en la GPU y en la gemela, el planificador de subpasos con canales, el conducto C3KF y la compuerta de fondo. Lo que ya existe no se repite: el contrato de extracciones y el reparto a igual fracción (ADR-0020 D7 y D8) están en hidrología, y la función pura que pasa del trazo a las caras está hecha (geometría compartida 014).
 
-Sin historias todavía. Esta épica solo recoge lo que la alimenta para que `/create-stories` lo encuentre.
+Lo jugable mínimo de la acequia está escrito; compuerta, conducto, shaduf y pozo quedan sin historia (fila «Pendiente»).
+
+## Historias
+Hasta que el usuario autorice las carpetas nuevas (001), lo que depende de ella está `Bloqueada`. Detalle: [propuesta de r685](../stories/obras-hidraulicas/propuesta-para-la-epica.md).
+
+| Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
+|---|---|---|---|---|---|---|
+| — | [Prototipo del aspecto](../../prototypes/aspecto-acequia/README.md) | Prototipo | 1 día | — | — | Sin construir |
+| 001 | [Datos de los tipos de acequia](../stories/obras-hidraulicas/historia-001-datos-de-los-tipos-de-acequia.md) | Datos | S | 5 | carpetas (usuario) | Bloqueada |
+| 002 | [Puerto: los canales llegan al agua](../stories/obras-hidraulicas/historia-002-puerto-los-canales-llegan-al-agua.md) | Lógica | M | 5 | — | Lista |
+| 003 | [Solera F1](../stories/obras-hidraulicas/historia-003-solera-de-la-acequia-f1.md) | Lógica | S | 2 | 001 | Bloqueada (001) |
+| 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 3 | 001 | Bloqueada (001) |
+| 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 4 | 003, 004 | Bloqueada (001) |
+| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 3 | 002, 005 | Bloqueada (001; ver r323) |
+| 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Lista |
+| 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 3 | 002 | Lista |
+| 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Bloqueada (001) |
+| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Bloqueada (001) |
+| 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 4 | 002, 007 | Lista |
+| 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 2 | 009, 011 | Bloqueada (001) |
+| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Bloqueada (001) |
+| 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Bloqueada (001) |
+| 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005 | Bloqueada (001) |
+| 015a | [Paso de pendiente](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Lista |
+| 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 088b/088c | Bloqueada (001) |
+| 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012, 012a, 015, 088c | Bloqueada (001) |
+| 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | L | >5, se parte | prototipo, 012, 013, 016 | Bloqueada |
 
 ## Decisiones que la gobiernan
 - **ADR-0020** (aprobado el 2026-12-03, D1–D6) y sus notas posteriores: S-7d (TFx, 2026-12-03), S-7e (compuerta de fondo GR, 2026-12-03), compuerta en una cara de conducto (2026-12-03), S-7f y S-7g (estabilidad, 2026-12-04) y activación de trozos con conductos (2026-12-12).
@@ -37,6 +63,7 @@ Una fila por decisión, condición o spike que alimenta la épica. Las fichas de
 | OH11 | Uniones de dos acequias con agua (celda con 3 o más caras) y acequia que nace de otra: sin medir con agua | ADR-0020 D1 («sin medir con agua»); `spike-acequias-libres.md`, «Pendiente» 2 | S-7c `spike-acequias-libres` (C7) | Historia de uniones de acequias, con medida |
 | OH12 | Arranque en seco con R = 8 y w = 1 m: llegada +20 % (12 min frente a 10), aceptada como dato para el MVP; se revalida con el núcleo real. Mitigación posible, sin medir: planificar con la zanja llena durante R pasos tras un `ChannelEdit` | ADR-0020 «Riesgos» (arranque en seco) | S-7b `spike-coste-canales` (K6) y S-7c `spike-acequias-libres` (C9) | Primera historia de acequias con el núcleo real (OH3) |
 | OH13 | Pruebas con otras geometrías: conducto con muro de 2 celdas, embalse con salida sumergida y varias tomas; compuerta con aperturas ≤ 0,1, acequia de 1 m, zanjas de 0,1–1 m, compuertas en serie y cara de largo ≠ 2 m. El Courant de la reapertura y la oscilación del depósito ya están corregidos (ADR-0020, nota del 2026-12-04) | ADR-0020 D5 y D6 | S-7 `spike-esquina-canales` (E13) y S-7e `spike-compuerta` (G11) | Historia de compuertas o del conducto (OH5, OH7) |
+| AA | Aspecto del canal sobre terreno de casillas que no baja, sin dientes de sierra: historia 017 (y 013 si el veredicto pide la cadena de celdas) | Usuario, 2026-12-23 | [aspecto-acequia](../../prototypes/aspecto-acequia/README.md) | Antes de la 017 |
 
 ## Disparador que la reactiva
 `[PREGUNTA: aplicada la recomendada: después del primer hito visible (D129, agua y tiempo) y con la gemela de hidrología cerrada; antes de lanzarla, la principal decide con el usuario]` Antes de la primera historia: la historia de cableado mínimo (registro en la raíz, SimCli y soak corto; práctica 4 de épica).
