@@ -36,21 +36,13 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     private const long SquareMmPerSquareMetre = 1_000_000;
     private const long CellAreaM2 = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / SquareMmPerSquareMetre;
 
-    private readonly IReadOnlyList<Substrate> _substrates;
-    private readonly IReadOnlyList<string> _substrateIds;
+    private readonly ISubstrateCatalogueReader _catalogue;
 
-    /// <param name="substrates">The catalogue, in the order the substrate numbers of the terrain point into.</param>
-    /// <param name="substrateIds">Their text ids, in the same order.</param>
-    public TerraformingPlanEvaluator(IReadOnlyList<Substrate> substrates, IReadOnlyList<string> substrateIds)
+    /// <param name="catalogue">The substrates the cut is priced by (ADR-0016 D8: an evaluator only reads).</param>
+    public TerraformingPlanEvaluator(ISubstrateCatalogueReader catalogue)
     {
-        ArgumentNullException.ThrowIfNull(substrates);
-        ArgumentNullException.ThrowIfNull(substrateIds);
-        if (substrates.Count != substrateIds.Count)
-        {
-            throw new ArgumentException("Every substrate needs its text id, in the same order.", nameof(substrateIds));
-        }
-
-        (_substrates, _substrateIds) = (substrates, substrateIds);
+        ArgumentNullException.ThrowIfNull(catalogue);
+        _catalogue = catalogue;
     }
 
     public void Evaluate(in TerraformingPlan plan, IWorldReaders world, PlanEvaluation result)
@@ -115,14 +107,44 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     {
         result.AddCost(WorkCost, order.Work.Milliseconds);
         TargetCell[] cells = [.. order.Segments.SelectMany(segment => segment.Cells.IsDefault ? [] : segment.Cells)];
-        var volumes = SegmentVolumes.Of(terrain, _substrates, cells);
+        var volumes = SegmentVolumes.Of(terrain, _catalogue.Substrates, cells);
         foreach (var material in volumes.Soil)
         {
-            result.AddCost(CutCostPrefix + _substrateIds[material.Substrate], material.Volume.CubicCentimetres);
+            result.AddCost(CutCostPrefix + _catalogue.Ids[material.Substrate], material.Volume.CubicCentimetres);
         }
 
         result.AddCost(StoneCost, volumes.Rock.CubicCentimetres);
     }
+}
+
+/// <summary>The substrates of the map as a terraforming plan prices its cut, in the order the substrate numbers of
+/// the terrain point into.</summary>
+public interface ISubstrateCatalogueReader
+{
+    IReadOnlyList<Substrate> Substrates { get; }
+
+    /// <summary>Their text ids, in the same order.</summary>
+    IReadOnlyList<string> Ids { get; }
+}
+
+/// <summary>The substrates of a map and their ids, already loaded.</summary>
+public sealed record SubstrateCatalogue : ISubstrateCatalogueReader
+{
+    public SubstrateCatalogue(IReadOnlyList<Substrate> substrates, IReadOnlyList<string> ids)
+    {
+        ArgumentNullException.ThrowIfNull(substrates);
+        ArgumentNullException.ThrowIfNull(ids);
+        if (substrates.Count != ids.Count)
+        {
+            throw new ArgumentException("Every substrate needs its text id, in the same order.", nameof(ids));
+        }
+
+        (Substrates, Ids) = (substrates, ids);
+    }
+
+    public IReadOnlyList<Substrate> Substrates { get; }
+
+    public IReadOnlyList<string> Ids { get; }
 }
 
 /// <summary>What one stroke of a trench does: a fault that keeps it from digging, or the cells of its band it

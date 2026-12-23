@@ -302,7 +302,7 @@ public sealed class TerraformingPlanEvaluatorTests
     {
         private readonly WorkOrderValidation _validation;
         private readonly ConfirmWorkOrderHandler _handler;
-        private readonly TerraformingPlanEvaluator _evaluator = new(Substrates, ["silt"]);
+        private readonly TerraformingPlanEvaluator _evaluator = new(new SubstrateCatalogue(Substrates, ["silt"]));
         private readonly Readers _readers;
 
         public World(Func<int, int, int> surface, CellIndex? building = null, IRoadWaterReader? water = null)

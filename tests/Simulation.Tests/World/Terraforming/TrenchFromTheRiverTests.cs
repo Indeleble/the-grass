@@ -96,7 +96,8 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             _visibleMm = (int)Math.Round(hydrology.Surface.VisibleMinDepthM * 1_000);
             var substrates = SessionBase.TableOf<Substrate>(content);
             var ids = _session.Terrain.SubstrateIds;
-            _evaluator = new TerraformingPlanEvaluator([.. ids.Select(id => substrates.Get(substrates.IdOf(id)))], ids);
+            _evaluator = new TerraformingPlanEvaluator(
+                new SubstrateCatalogue([.. ids.Select(id => substrates.Get(substrates.IdOf(id)))], ids));
         }
 
         public int Bed(CellIndex cell) => _session.Terrain.Surface(cell).Units;
