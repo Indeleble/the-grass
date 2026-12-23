@@ -46,6 +46,10 @@ public sealed class RoadPlanSelfOverlapTests
     // Story 082 (CA-2): its fourth line, from D to E, crosses through B, a vertex of the stroke where it turns.
     private static Mm2[] ThroughAVertex => [new(0, 0), B, new(20_000, 20_000), new(10_000, 10_000), new(30_000, -10_000)];
 
+    // Previa r667 (M1): its fourth line crosses its first at a few degrees, 3 mm before the vertex where it turns.
+    private static Mm2[] GrazingCrossing =>
+        [new(0, 0), new(19_860, -679), new(19_860, -20_679), new(4_850, -301), new(27_843, -880)];
+
     public static TheoryData<string> Overlapping => ["triangle", "loop", "p", "end on its line"];
 
     public static TheoryData<string> NotOverlapping => ["open loop", "turn 30", "turn 45", "turn 90", "turn 135"];
@@ -167,6 +171,23 @@ public sealed class RoadPlanSelfOverlapTests
         Assert.InRange(RoadPlanTopology.SquaredDistance(stops[1].Position, OnTheMap([B])[0]), 0, 2);
         Assert.DoesNotContain(RoadPlanReasons.SelfOverlap, Codes(plan));
         AssertNoEdgesMeet(RoadPlanPiecesTests.Of(plan), (_, _) => true);
+    }
+
+    // CA-H082-2 (previa r667, M1): two chords crossing between their ends at a grazing angle, 3 mm short of a vertex,
+    // have their crossing rounded off both of them; it is still a node X. The premise first: the rounded point is on
+    // neither chord, where the test of the angles round a vertex would say they do not cross.
+    [Fact]
+    public void StrokeCrossingItselfAtAGrazingAngleBetweenTwoChords_HasANodeXThere()
+    {
+        var points = OnTheMap(GrazingCrossing);
+        var plan = RoadPlanPiecesTests.Plan(RoadPlanPiecesTests.Road(Width, points));
+
+        var stops = RoadPlanTopology.Resolve(plan, new PieceTestNetwork(), Rules).Single().Stops;
+
+        Assert.Equal(4, stops.Length);
+        Assert.NotEqual(0, Predicates.Orientation(points[0], points[1], stops[1].Position));
+        Assert.NotEqual(0, Predicates.Orientation(points[3], points[4], stops[1].Position));
+        Assert.Equal(stops[1].Identity, stops[2].Identity);
     }
 
     private static Mm2[] Axis(RoadPlan plan) => [.. plan.Sections[0].Stroke.Points.ToArray().Select(point => point.Position)];
