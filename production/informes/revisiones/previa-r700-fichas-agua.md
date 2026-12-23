@@ -24,5 +24,8 @@ Ninguna ficha fija una cifra de caudal, ancho o hondo. La 051 lo declara en el e
 - La 040 anota capturas pendientes y no las da por hechas.
 - Ninguna ficha edita documentos aprobados ni `descripcion-del-juego.md`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+## Repaso (diff `d3fe01e3..97b5d1c9`, solo las dos fichas)
+Los seis hallazgos quedan resueltos: 1 (rojo, tres caudales obligatorios, sin suelo, `Slow`), 2 (vecindad de 4 y depresiones no conectadas intactas, con `[PREGUNTA]` aplicada), 3 (tolerancias justificadas), 4 (estado «Espera (caudal de partida)»), 5 (mismo `draw_offset_m` o comentario que lo ate), 6 (reformulado como mismo `discard`, lo revisa el especialista). Nota sin gravedad: en CA-H040-1 «no se añade ningún uniform» convive con «mismo `draw_offset_m`»; la salida con comentario lo cubre y lo decide el implementador.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
