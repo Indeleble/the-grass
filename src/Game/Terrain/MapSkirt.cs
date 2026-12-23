@@ -80,9 +80,7 @@ public static class MapSkirt
         {
             var column = Math.Clamp((int)MathF.Floor(x / layout.CellSideMetres), 0, layout.WidthCells - 1);
             var row = Math.Clamp((int)MathF.Floor(z / layout.CellSideMetres), 0, layout.HeightCells - 1);
-            var side = layout.ChunkSideCells;
-            var chunk = ((row / side) * (layout.WidthCells / side)) + (column / side);
-            var paint = palette.ColourOf(substrate.Chunk(chunk)[((row % side) * side) + (column % side)]);
+            var paint = palette.ColourOf(substrate.Chunk(layout.ChunkOf(column, row))[layout.IndexInChunk(column, row)]);
 
             // The sampler clamps to the edge cell, so a point outside the map takes its height.
             return (heights.HeightAt(new WorldPoint(x, z)), Color.Color8(paint.Red, paint.Green, paint.Blue));
