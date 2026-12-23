@@ -20,9 +20,9 @@ Origen: ficha 3 de `production/informes/diagnosticos/diagnostico-agua-2026-12-23
 **APIs de Godot**: sombreador `spatial` (`discard`)
 
 ## Criterios de aceptación
-- [ ] **CA-H040-1**: la lámina se recorta a `[cell_side_m/2, map_cells·cell_side_m − cell_side_m/2]` en x y z, con los uniforms que ya existen (`map_cells`, `cell_side_m`); no se añade ningún uniform ni número en el sombreador.
+- [ ] **CA-H040-1**: la lámina se recorta a `[cell_side_m/2, map_cells·cell_side_m − cell_side_m/2]` en x y z, con los uniforms que ya existen (`map_cells`, `cell_side_m`); no se añade ningún uniform ni número en el sombreador. El desplazamiento debe ser **el mismo `draw_offset_m` del terreno** (uniform de `terrain_surface.gdshader`, que `Terrain3DView.cs` ya pasa) si el agua puede recibirlo sin archivos nuevos; si no, el sombreador lleva un comentario que justifique por qué es siempre media celda y que lo ate al del terreno.
 - [ ] **CA-H040-2 (captura, usuario)**: con la semilla `development`, en el borde de entrada del río (z≈0) y en el de salida (z≈3995), con la cámara a 100, 400 y 1000 m y una rasante, ningún píxel de agua queda fuera de la silueta del terreno ni sobre el faldón, ni hay escalón visible en la costura. Las capturas se anotan con la distancia y el lado.
-- [ ] **CA-H040-3 (no regresión)**: la lámina dentro del mapa no cambia (misma orilla y mismo calado en una captura de comparación en el centro del valle); no se reserva memoria por fotograma ni cambia el coste de GPU (el recorte es el mismo `discard`).
+- [ ] **CA-H040-3 (no regresión)**: la lámina dentro del mapa no cambia (misma orilla y mismo calado en una captura de comparación en el centro del valle); el recorte sigue siendo el mismo `discard`, sin ramas ni muestreos nuevos (lo comprueba la revisión del especialista).
 - [ ] **CA-H040-4**: el `godot-shaders-specialist` (solo lectura) revisa el cambio; sus hallazgos se arreglan o se anotan antes de Implementada. `Terrain3DIsolationTests` y la batería de `Presentation.Tests` en verde.
 
 ## Notas de implementación
