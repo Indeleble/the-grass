@@ -32,7 +32,7 @@ public class TerrainRejectionTextsTests
 
     [Fact]
     public void AnOverlappingOrder_HasItsOwnKey() =>
-        Assert.Equal("tools.reason.overlaps_work_order", TerrainRejectionTexts.Of("overlaps_work_order").Value);
+        Assert.Equal("tools.terrain_reason.overlaps_work_order", TerrainRejectionTexts.Of("overlaps_work_order").Value);
 
     [Fact]
     public void EveryId_HasADifferentKeyThatIsNotTheGeneralOne()

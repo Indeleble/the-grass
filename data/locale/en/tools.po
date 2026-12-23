@@ -187,6 +187,47 @@ msgstr "It leaves the map"
 msgid "tools.reason.unknown"
 msgstr "It cannot be built for a reason that has no text yet"
 
+#. Why a part of a terrain plan cannot be dug or is dug in part; one per id of the glossary.
+msgid "tools.terrain_reason.plan_changes_nothing"
+msgstr "The plan does not change the ground"
+
+#. 'surface' is the surface left as it is, in square metres.
+msgid "tools.terrain_reason.segment_not_excavated"
+msgstr "Segment not excavated ({surface, number} m²)"
+
+msgid "tools.terrain_reason.not_on_map"
+msgstr "It leaves the map"
+
+msgid "tools.terrain_reason.building_in_footprint"
+msgstr "There is a building where it digs"
+
+msgid "tools.terrain_reason.hydraulic_work"
+msgstr "It touches a hydraulic work"
+
+msgid "tools.terrain_reason.overlaps_work_order"
+msgstr "It overlaps a work already ordered"
+
+msgid "tools.terrain_reason.batter_does_not_land"
+msgstr "The slope of its sides does not reach the ground"
+
+msgid "tools.terrain_reason.slope_too_steep"
+msgstr "The ground would be too steep"
+
+msgid "tools.terrain_reason.unknown_wall_material"
+msgstr "The material of the wall is not known"
+
+msgid "tools.terrain_reason.wall_without_support"
+msgstr "The wall has no ground to rest on"
+
+msgid "tools.terrain_reason.wall_too_high"
+msgstr "The wall is higher than its material holds"
+
+msgid "tools.terrain_reason.wall_too_low"
+msgstr "The wall has no height"
+
+msgid "tools.terrain_reason.cell_already_walled"
+msgstr "There is already a finished wall there"
+
 #. Announcement next to the point the magnet sticks to: what the click will join (rule 11).
 msgid "tools.snap.t_junction"
 msgstr "T junction"

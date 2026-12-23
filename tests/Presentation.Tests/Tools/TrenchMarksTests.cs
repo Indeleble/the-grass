@@ -25,7 +25,7 @@ public class TrenchMarksTests
             widthMm,
             1000);
 
-    private static Mm2[] Straight(int z) => [new(4000, z), new(12000, z)];
+    private static Mm2[] Straight(int z) => [new(5000, z), new(11000, z)];
 
     private static PreviewResult Result(params (PlanPartClass Class, string[] Reasons)[] parts)
     {
@@ -138,16 +138,16 @@ public class TrenchMarksTests
         var mark = Assert.Single(new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000)), result).Marks);
 
         Assert.Equal(PlanMarkClass.Buildable, mark.Class);
-        Assert.Contains(mark.Texts, key => key.Value == "tools.reason.segment_not_excavated");
-        Assert.Equal([new System.Numerics.Vector2(4f, 5f), new System.Numerics.Vector2(12f, 5f)], mark.Metres);
+        Assert.Contains(mark.Texts, key => key.Value == "tools.terrain_reason.segment_not_excavated");
+        Assert.Equal([new System.Numerics.Vector2(5f, 5f), new System.Numerics.Vector2(11f, 5f)], mark.Metres);
     }
 
     [Fact]
     public void TheGhost_IsTheCellsFromTheLastPointToTheCursorAndUnknown()
     {
-        var plan = Plan(WidthMm, new Mm2[] { new(4000, 5000) });
+        var plan = Plan(WidthMm, new Mm2[] { new(5000, 5000) });
 
-        var ghost = new TrenchMarks(Shape).Ghost(plan, new Mm2(12000, 5000));
+        var ghost = new TrenchMarks(Shape).Ghost(plan, new Mm2(11000, 5000));
 
         var piece = Assert.Single(ghost.Pieces);
         Assert.Equal(PlanMarkClass.Unknown, piece.Class);
@@ -158,7 +158,7 @@ public class TrenchMarksTests
 
     [Fact]
     public void WithoutAStrokeInProgress_ThereIsNoGhost() =>
-        Assert.Empty(new TrenchMarks(Shape).Ghost(Plan(WidthMm), new Mm2(12000, 5000)).Pieces);
+        Assert.Empty(new TrenchMarks(Shape).Ghost(Plan(WidthMm), new Mm2(11000, 5000)).Pieces);
 
     [Fact]
     public void WhileNothingChanges_ThePiecesAreTheSameInstance()
