@@ -2,10 +2,19 @@
 
 Diff `main...sesion/r722-triaje-deuda-caminos` (`49ba526e`): 8 archivos de `production/` (registro de deuda y fichas 010d, 018b-2c, 071, 075, 076, 080 y 090). Sin código. Contrastado con `052469a5`. Sin `dotnet`, Godot ni SimCli: no se ha ejecutado ninguna prueba.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
-## Hallazgos
+## Repaso de los arreglos (`49ba526e..07ca0c96`, 3 fichas)
+Sin ejecutar pruebas: solo lectura, contra las fichas y el código.
+1. **Cerrado.** CA-H018b2c-5 cubre el borde y la tecla mantenida. Basta con no llamar a `Tick`: las dos vías solo mueven la cámara ahí (`CameraController.cs:151-157`), no se acumula tiempo y las teclas soltadas siguen entrando por `KeyChanged`. Siguen siendo 4 archivos.
+2. **Cerrado.** La 018b-2c va en serie con la 088c.
+3. **Cerrado.** Las 360 líneas constan como excepción, y cada registro tiene archivo. El reparto coincide con los usos en `src/Simulation/Roads`: `PlatformCheck` solo se usa en `RoadPlanJunctions`. Siguen siendo 5 archivos.
+4. **Cerrado.** El umbral del 10 % lleva su `[PREGUNTA: aplicada la recomendada…]`.
+
+Descartado, sin abrir hallazgo: la 018b-2c dice que la 088b2 también toca `ValleyView.cs`, y la ficha de la 088b2 no lo lista. Solo impide repartirlas a la vez; no lleva a código equivocado.
+
+## Hallazgos de la primera pasada (todos cerrados)
 1. **Medio** — `historia-018b-2c…md`, «Fuera de alcance» y CA-H018b-7: con el diálogo abierto la cámara se puede seguir moviendo, y la especificación aprobada dice «La cámara no se mueve» (`camara-y-controles`, regla 15, diálogo modal). Dos escenarios:
    - Desplazamiento por el borde: la ficha lo excluye sin `[PREGUNTA]` ni destino. El adaptador manda `PointerMoved` desde `_Input` (`GodotInputAdapter.cs:43-51`), también encima del diálogo, y `CameraController.Tick` aplica `EdgeMoves` en cada fotograma. Llevar el ratón al borde mueve el valle.
    - Tecla ya mantenida: con W pulsada se hace clic en «Descartar». La guarda solo corta pulsaciones nuevas, así que la cámara sigue avanzando hasta soltar W. Ningún criterio lo cubre: CA-H018b2c-3 solo trata las teclas soltadas.

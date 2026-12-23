@@ -2,10 +2,19 @@
 
 Diff `main...sesion/r723-fichas-terreno` (`8797cbb5`): 5 fichas de herramientas-de-trazado (088b2, 088c, 088e, 089a y 089b). Sin código. Contrastado con `052469a5`. Sin `dotnet`, Godot ni SimCli: no se ha ejecutado ninguna prueba.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
-## Hallazgos
+## Repaso de los arreglos (`8797cbb5..adc3f750`, 5 fichas)
+Sin ejecutar pruebas: solo lectura, contra las fichas, la especificación y el código.
+1. **Cerrado.** La 088e está `Bloqueada`, cita las reglas 6 y 8 y plantea la `[PREGUNTA]` sin aplicar nada. Explica las dos salidas y que el «sí» exige cambiar antes la especificación. La respuesta es del usuario: no cuenta como hallazgo.
+2. **Cerrado.** Al perder el turno, `RoadToolSession` escribe una vez el estado que da `ActivePanelSource`. En la 088c, el terreno escribe al recibir el turno y después de esa despedida, así que no se pisan. La 088b2 sigue en 2 archivos.
+3. **Cerrado.** La 088e muestra lo excavado por sustrato; el evaluador ya da un coste por cada uno y la piedra aparte (`TerraformingPlanEvaluator.cs:20-26`). La cifra única del relleno (089a) está marcada y se apoya en la regla 8 de terraformación.
+4. **Cerrado.** La 088c cita el hallazgo 17 y lo acepta en H3 con `[PREGUNTA]`. Con el diálogo abierto tampoco cambian la profundidad ni el ancho, y va en serie con la 018b-2c.
+5. **Cerrado.** La 089b dice que la 088c no paga TD-534 y evita el borde del mapa en la captura.
+6. **Cerrado.** La `[PREGUNTA]` avisa de que el clic sin mensaje se aparta de la especificación. AvPág y RePág no hacen nada con una zanja pendiente, con test.
+
+## Hallazgos de la primera pasada (todos cerrados)
 1. **Serio** — `historia-088e…md`, criterios de `CanCancel`, `Cancel()` y cableado: la ficha contradice la especificación aprobada y no lo dice. `herramientas-de-trazado/especificacion.md:198`: «En el modo de validación no hay cancelación de lo confirmado»; lo repiten `:82`, `:207`, `:210` y `:544`. H3 se juega en ese modo (`SessionTerraforming.cs:158`, `ValidationModeExecutor`). Además, fuera de él la regla 6 solo deja cancelar desde la herramienta lo que no ha empezado, con diálogo, y pide que el botón diga qué cancela.
    Escenario: la sesión implementa la 088e tal cual y el código incumple un documento aprobado. Las `[PREGUNTA]` hablan del nombre, del diálogo y de la ficha del encargo, pero el usuario no llega a saber que cambia la regla. El defecto venía de `main`, pero esta rama repasa la ficha y la mantiene `Lista`.
    Corregir: citar las reglas 6 y 8, marcar la contradicción como `[PREGUNTA]` y sacar la ficha de `Lista` hasta que el usuario decida. Si acepta cancelar en H3, la especificación se cambia por `/propagate-design-change`.
@@ -31,6 +40,7 @@ Hallazgos abiertos: 6
 - **089b**: 5 archivos bien contados. `StrokeFinished` conserva cualquier trazo de 2 puntos o más, así que descartar un área pequeña exige tocar `ToolPlan.cs`. `min_area_m2` y `height_step_m` existen en `data/`.
 
 ## Para la principal (no son defectos de la rama)
-- Escribir la historia de TD-534 y sacarla de «Espera».
+- Preguntar al usuario si se puede cancelar en H3 (088e). Si dice que sí, antes va `/propagate-design-change`.
+- Escribir tres historias que las fichas dejan «por crear»: TD-534 (y sacarla de «Espera»), la separación de puntos propia del terreno (hallazgo 17 de r322, sigue abierto) y el mensaje del clic ignorado (089b).
 - Al integrar: filas 088b2, 088c, 088e y 089b de la épica.
 - Aviso a la 088b, confirmado: `FakeTerraformingReader` está en `Simulation.Tests` y `Presentation.Tests` no lo enlaza.
