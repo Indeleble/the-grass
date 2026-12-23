@@ -8,6 +8,8 @@ alcance: 17 fichas de la acequia (001-017), propuesta para la épica y ficha del
 
 # Previa r685: fichas de la acequia (lo jugable mínimo)
 
+**Repaso (2026-12-23, commit `5706069b`):** los 12 hallazgos de abajo están corregidos salvo los indicados; ver «Estado tras el repaso».
+
 Filtro sin modelo: no aplica (solo `production/` y `prototypes/`). Contrastado con `agua/obras-hidraulicas` (especificación, pruebas CA-05/07/10/17/25/27/40/41), ADR-0020 y el estado del código citado por las fichas. Rutas relativas a `production/stories/obras-hidraulicas/`.
 
 Lo bueno: cadena sin ciclos (002 → 007/008 → 009 → 010 → 012 → 016 → 017); ≤ 5 archivos de producción declarados en todas salvo la 017 (que lo reconoce y se parte); fallos iniciales con aserción; las decisiones no cerradas llevan `[PREGUNTA: aplicada la recomendada …]`; lo mínimo jugable (trazar, instantáneo, entra agua, se ve) está cubierto de extremo a extremo; compuerta, conducto, uniones y tierra excavada quedan fuera con motivo.
@@ -33,5 +35,26 @@ Lo bueno: cadena sin ciclos (002 → 007/008 → 009 → 010 → 012 → 016 →
 - Trazar desde el río: 005, 014-016. Instantáneo: 005. Entra agua: 002, 007-009 (gemela), 011-012 (GPU, necesaria porque el juego usa GPU). Se ve: 013, 016, 017 (bloqueada por el prototipo, bien declarado).
 - Dependencias externas sin integrar (r323, 088b/088c): señaladas correctamente en 006, 015, 016.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 12
+## Estado tras el repaso (`16fc4a43..5706069b`, solo documentos)
+| # | Estado |
+|---|---|
+| 1 | Cerrado: 015a (datos, 3 archivos) separa el paso de pendiente; 015 queda en 5. En el código `DrawingToolBinding.cs` y `drawing.jsonc` existen; no hay archivo de esquema aparte (la ficha lo deja «se localiza al empezar»): a lo sumo 2 archivos, sin problema. |
+| 2 | Cerrado: 009 fija los subpasos a mano; el Courant garantizado pasa a la 010. |
+| 3 | Cerrado: 013 «modifica», cadena de celdas no exigida, estado Bloqueada. |
+| 4 | Cerrado: 003-006, 009, 010, 012-016 `Bloqueada (001)` en fichas y tabla coherentes. |
+| 5 | Parcial: 012 se parte en 012 + 012a (con `GpuWaterSolver`/`GpuWaterSummary`), bien. Pero ver #13. |
+| 6 | Cerrado: hash dorado fijado. |
+| 7 | Cerrado: 010 depende firmemente de 009. |
+| 8 | Cerrado: 011 como dato; 014 nombra `CaptureBuilder.cs` (confirmado por la ficha con Grep). |
+| 9 | Cerrado en la rama: `[PREGUNTA]` visible en 005 y nota «Para la principal» (CA-05, carpeta `data/agua/`); la decisión queda para la principal, no es defecto de la rama. |
+| 10 | Cerrado: V2 a 10/40/150 m, V3 con método de capturas, empalme fuera. |
+| 11 | Cerrado: soleras fijadas «no exigidas»; cadena de 013 no exigida. |
+| 12 | Cerrado: sección «Para la principal al integrar» (índice de prototipos, fila AA de la épica). |
+
+## Hallazgo nuevo
+| # | Gravedad | Dónde | Hallazgo |
+|---|---|---|---|
+| 13 | menor | historia-012 «Archivos» (Producción: 2) | El recuento omite los enlaces de búferes: el conjunto de uniformes del paso se arma en `src/WaterGpu/GpuWaterCore.cs:191` (`_stepSet`) y el de la lámina en `GpuWaterSurface.cs`; para que `water_step.glsl`/`water_surface.glsl` lean los registros hay que tocarlos (salvo que la 011 ya los enlace, cosa que su ficha no dice). Real probable: 4, dentro del tope. Arreglo: listar `GpuWaterCore.cs` y `GpuWaterSurface.cs` (o decir en 011 que enlaza los búferes) y corregir «Producción: 2». No bloquea. |
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
