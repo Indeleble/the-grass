@@ -3,6 +3,8 @@
 // Changed lines only:
 //  1. the uniform `draw_offset_m` and the initial value of `displacement` in vertex();
 //  2. the four smooth normals in the `bilerp` branch of fragment(), with four more height reads.
+//  3. (story 020a) with `_background_mode` 0: vertices outside every region are dropped, the blend to `ground_level`
+//     is skipped, and a missing north or west neighbour in the normals takes the height of the opposite neighbour.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -244,7 +246,9 @@ void vertex() {
 
  vec3 displacement = vec3(draw_offset_m, 0., draw_offset_m);
  
- if ( !(CAMERA_VISIBLE_LAYERS == _mouse_layer) && (hole
+ // Story 020a: with no background, a vertex outside every region is dropped (the skirt of the map starts there).
+ bool outside = _background_mode == 0u && v_region.z < 0;
+ if ( !(CAMERA_VISIBLE_LAYERS == _mouse_layer) && (hole || outside
  )){
  v_vertex.x = 0. / 0.;
  } else {
@@ -261,7 +265,9 @@ void vertex() {
  }
 
  
+ if (_background_mode != 0u) {
  h = mix(h, ground_level, smoothstep(0.0, 1.0, get_region_blend(UV * _region_texel_size)));
+ }
 
  v_vertex.y = h;
  }
@@ -430,6 +436,17 @@ float get_height(const vec2 index_id, const vec2 offset) {
  return get_height(get_index_coord(index_id + offset), index_id, offset);
 }
 
+// Story 020a: a neighbour outside every region (past the north or west edge) takes the height of the fallback given
+// (the opposite neighbour), so the slope across the edge is flat in the first cell. That matches the flat skirt beyond it
+// and avoids the fall to the 0 the empty map would give.
+float get_height_or(const vec2 index_id, const vec2 offset, float fallback) {
+ ivec3 coord = get_index_coord(index_id + offset);
+ if (coord.z < 0 && _background_mode == 0u) {
+ return fallback;
+ }
+ return get_height(coord, index_id, offset);
+}
+
 
 void fragment() {
  
@@ -545,10 +562,10 @@ void fragment() {
  float h_7 = get_height(i7, index_id, offsets.xz);
 
  
- float h_west_0 = get_height(index_id, vec2(-1.0, 0.0));
- float h_west_1 = get_height(index_id, vec2(-1.0, 1.0));
- float h_north_0 = get_height(index_id, vec2(0.0, -1.0));
- float h_north_1 = get_height(index_id, vec2(1.0, -1.0));
+ float h_west_0 = get_height_or(index_id, vec2(-1.0, 0.0), h[2]);
+ float h_west_1 = get_height_or(index_id, vec2(-1.0, 1.0), h[1]);
+ float h_north_0 = get_height_or(index_id, vec2(0.0, -1.0), h[0]);
+ float h_north_1 = get_height_or(index_id, vec2(1.0, -1.0), h[1]);
  float two_cells = 2.0 * _vertex_spacing;
  index_normal[3] = normalize(vec3(h_west_0 - h[2] + u, two_cells, h_north_0 - h[0] + v));
  index_normal[0] = normalize(vec3(h_west_1 - h[1] + u, two_cells, h[3] - h_7 + v));
