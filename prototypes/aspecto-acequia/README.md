@@ -2,7 +2,7 @@
 # Prototipo: aspecto de la acequia en curva sobre la rejilla de 2 m
 
 > **Ruta**: Godot C# (plantilla de `prototypes/base/`, con `nuevo-spike.ps1 -Slug aspecto-acequia -Partes godot`) · **Tope**: un día · **Estado**: sin construir · **Veredicto**: PENDIENTE
-> **Épica**: `production/epics/obras-hidraulicas.md` · **Historias que dependen de él**: OH 016 (render de la acequia); orienta la 013 (qué publica la simulación del trazo)
+> **Épica**: `production/epics/obras-hidraulicas.md` · **Historias que dependen de él**: OH 017 (render de la acequia); orienta la 013 (qué publica la simulación del trazo)
 > **Pide**: el usuario, 2026-12-23 («sin dientes de sierra», `production/informes/decisiones-2026-12-23-zanja.md`, decisión 6)
 
 ## Pregunta de diseño
@@ -56,7 +56,7 @@ Terreno de prueba de la base con celdas de 2 m: una ladera suave (pendiente 2 %)
 Herramienta de trazado, simulación del agua (niveles inventados), compuertas, conductos, pozos, shadufs, montón de tierra, sonido, guardado, LOD.
 
 ## Qué tiene que salir para las historias
-- La opción elegida y sus piezas (malla, recorte, cinta), para partir la OH 016 en ≤ 5 archivos.
+- La opción elegida y sus piezas (malla, recorte, cinta), para partir la OH 017 en ≤ 5 archivos.
 - **Qué necesita la vista de la simulación**: el trazo (siempre) y, para B2/C, el nivel por celda de la cadena en el orden del trazo, o el nivel por cara (eso cambia la OH 013 y la lámina de la OH 012).
 - Valores orientativos para `data/` (pasos de muestreo, colores, ancho del talud), que irán por la especificación, nunca copiados.
 
@@ -65,9 +65,9 @@ Se rellena al dar el veredicto (`.claude/rules/spikes.md`); con PENDIENTE no se 
 
 | Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
 |---|---|---|---|---|---|
-| AA1 | Opción de dibujo de la zanja | `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md#requisitos-visuales-y-sonoros` | obras-hidraulicas | 016 | pendiente |
+| AA1 | Opción de dibujo de la zanja | `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md#requisitos-visuales-y-sonoros` | obras-hidraulicas | 017 | pendiente |
 | AA2 | Dato del agua que necesita la vista (por celda de la cadena o por cara) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D2 «Vista» | obras-hidraulicas | 012, 013 | pendiente |
-| AA3 | Valores orientativos para `data/` | especificación, «Parámetros» | obras-hidraulicas | 016 | pendiente |
+| AA3 | Valores orientativos para `data/` | especificación, «Parámetros» | obras-hidraulicas | 017 | pendiente |
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada: B2/B1 primero; A como reserva]` (Opciones).
