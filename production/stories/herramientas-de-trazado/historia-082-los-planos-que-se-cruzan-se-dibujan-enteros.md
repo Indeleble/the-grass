@@ -7,7 +7,7 @@
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-22
+> **Última actualización**: 2026-12-23 (arreglos de la previa r667)
 
 ## Contexto
 **Origen**: prueba de juego del usuario (2026-12-22, `cami_01.png`): un plano que se cierra sobre sí mismo se dibuja a trozos (solo triángulos sueltos y el contorno). El juego avisa: «The plan could not be cut into pieces: a piece of 133-296 vertices is not a simple polygon and was only partly cut into triangles» (`PlanPieceMesh.cs:224`, que avisa desde `RoadToolNode.cs:136`), repetido en cada corte.
@@ -73,10 +73,26 @@ Tests: `tests/Simulation.Tests/Roads/RoadPlanSelfOverlapTests.cs` (casos nuevos 
 - `tools/comprobar-premisas.ps1`: sin hallazgos. `tools/comprobar-deuda.ps1 -Rama sesion/r667-082`: ninguna EXACTA; las CARPETA (Roads, Geometry) son de otros archivos y su disparador no se cumple con esta historia.
 - Captura (DoD visual): **pendiente**; la sesión no tiene ventana. Qué mirar: el lazo de `cami_01` (extremo sobre su propio trazo) se dibuja entero, rojo `self_overlap`, sin el aviso «not a simple polygon» en la consola.
 
+**Arreglos de la previa r667 (2026-12-23)**:
+- **M1**: `StrokeCrossingItselfAtAGrazingAngleBetweenTwoChords_HasANodeXThere` (`RoadPlanSelfOverlapTests`). Dos cuerdas se cruzan a pocos grados, 3 mm antes de un vértice, y el cruce se redondea fuera de las dos. Revertido `387894ec` en local: `Assert.Equal() Failure: Expected: 4 Actual: 2` (sin nodo X). Restaurado: verde.
+- **m1**: `tests/Simulation.Tests/Geometry/PredicatesCrossesTests.cs`, 13 casos de `Predicates.Crosses`: cruce recto, sector menor y reflejo, toque, lado a lo largo de un rayo, vuelta atrás, lado nulo y simetría. Son de caracterización, verdes desde el principio.
+- **m2**: un trazo que acaba sobre un vértice propio interior (la P cerrada en el inicio de su primer redondeo, o a 1 mm) salía **Construible**, sin `self_overlap`, con la franja no simple y la malla rota. Es el aviso de `cami_01`. Fallo inicial (`1d56522a`):
+  - `StripPassingBesideItself_IsRejectedAsOverlappingItself("end on its vertex" / "end beside its vertex")`: `Assert.Contains() Failure: Item not found in set`.
+  - `…HasSimpleContours`: `edges … meet`.
+  - `PlanLoopsDrawnWholeTests.StrokeEndingOnItsOwnVertex_IsCutIntoTrianglesWhole(0/1)`: `a piece of 237 vertices is not a simple polygon`.
+
+  Arreglo `cc0eebff`: en `AxisSelfOverlap`, la exclusión «a ≤ 1 mm de un extremo de la cuerda» solo vale si ese extremo es un extremo del eje (eje cerrado, CA-4) o el vértice vecino (cuerda de 1 mm tras un giro, CA-2 desplazado). Junto a cualquier otro vértice es contacto. Verde: Roads y Geometry de Simulation (1724) y la malla de Presentation (31).
+- **m3**: CA-3 (200 trazos) tarda **212 ms**, así que no lleva `Slow`.
+- Tras los arreglos:
+  - Rápidas de la solución: Presentation 2297 y Simulation 9177 (1 omitido), 0 con error.
+  - Lentas de Roads y Geometry: 28 superadas.
+  - Hash del día 1 a las 12:00: `b8dd4e089ab7259d`.
+  - Premisas: sin hallazgos. Deuda: ninguna EXACTA.
+
 **CA-3, otra causa (anotada, no arreglada; `PlanLoopsDrawnWholeTests.OfAnotherCause`)**: semilla 82, trazo 149 `(106979,117654) → (118881,112724) → (134385,124922) → (129099,108336) → (115718,116211) → (132446,125283)`. Ya fallaba en `main`. Un solo nodo X (20064, 13675 sin el margen); el tramo X→P4→P5 da media vuelta en P4 y vuelve a 4,3 m de X, y la escuadra de la unión en X se mete en la franja de ese mismo tramo (la pieza de 69 vértices tras partir las aristas). Es la causa alternativa «corte de unión» de la ficha. **Propuesta para la principal**: historia `Lista` aparte (`RoadPlanPieces`/cortes de unión), con este trazo como caso mínimo.
 
 **Decisiones propias** (`[PREGUNTA: aplicada la recomendada]`):
-- `AxisSelfOverlap`: el contacto es «a ≤ 1 mm» (`RoundingMm`), y la exclusión de CA-4 se aplica a **todo** vértice a ≤ 1 mm de un extremo de la cuerda, no solo en ejes cerrados. Así sale también el caso del trazo desplazado 1 mm de CA-2, cuyo nodo X queda a 1 mm de B con una cuerda de 1 mm entre los dos: sin esto daba un `self_overlap` falso. Contrapartida: un extremo que cae a ≤ 1 mm exactamente sobre otro vértice del eje (no sobre una cuerda) no es contacto; antes tampoco lo era.
+- `AxisSelfOverlap`: el contacto es «a ≤ 1 mm» (`RoundingMm`), y la exclusión de CA-4 se aplica a **todo** vértice a ≤ 1 mm de un extremo de la cuerda, no solo en ejes cerrados. Así sale también el caso del trazo desplazado 1 mm de CA-2, cuyo nodo X queda a 1 mm de B con una cuerda de 1 mm entre los dos: sin esto daba un `self_overlap` falso. ~~Contrapartida: un extremo que cae a ≤ 1 mm exactamente sobre otro vértice del eje no es contacto.~~ Corregido en la previa r667 (m2). Un extremo que cae a ≤ 1 mm de un vértice propio que no es su vecino ni un extremo del eje toca su propia banda, como en CA-1. Por la regla 1 de caminos («solape») y la regla 11 de la especificación, es `self_overlap`: no se une en T consigo mismo (fuera de alcance). `[PREGUNTA: aplicada la recomendada, self_overlap como CA-1]`.
 - CA-2, nodo X: el trazo del test tiene 3 tramos (A→X, el lazo X→X y X→E) y 4 ramas en X; la ficha decía «4 tramos». El nodo X es el mismo de 4 ramas.
 - CA-2: la prueba angular (`Predicates.Crosses`) solo se aplica a los cruces que caen en un vértice. Los cruces entre los interiores de dos cuerdas siguen como antes (el punto está redondeado y un cruce rasante podría perder su nodo), en el `fix` `387894ec`.
 - CA-3: el test fija la lista de fallos conocidos (`[149]`) en lugar de exigir cero, como pide el criterio («lo anota con su semilla»). Si alguien arregla la otra causa, el test falla y avisa de que hay que vaciar la lista.
