@@ -17,7 +17,10 @@
         "additionalProperties": false,
         "required": [
           "id", "snap_distance_px", "max_snap_distance_m", "max_layout_m_per_px", "angle_step_deg",
-          "guide_distance_step_m", "auto_angle_snap_deg", "guide_visible_length_m", "auto_perpendicular_enabled"
+          "guide_distance_step_m", "auto_angle_snap_deg", "guide_visible_length_m", "auto_perpendicular_enabled",
+          "height_step_m", "min_stroke_width_m", "max_stroke_width_m", "stroke_width_step_m",
+          "default_trench_width_m", "default_trench_depth_m", "max_trench_depth_m", "min_area_m2",
+          "default_wall_material"
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
@@ -28,7 +31,16 @@
           "guide_distance_step_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
           "auto_angle_snap_deg": { "type": "number", "minimum": 0, "maximum": 10, "x-class": "natural" },
           "guide_visible_length_m": { "type": "number", "minimum": 10, "maximum": 100, "x-class": "natural" },
-          "auto_perpendicular_enabled": { "type": "boolean" }
+          "auto_perpendicular_enabled": { "type": "boolean" },
+          "height_step_m": { "type": "number", "minimum": 0.05, "maximum": 1, "x-class": "natural" },
+          "min_stroke_width_m": { "type": "number", "minimum": 0.5, "maximum": 50, "x-class": "natural" },
+          "max_stroke_width_m": { "type": "number", "minimum": 0.5, "maximum": 50, "x-class": "natural" },
+          "stroke_width_step_m": { "type": "number", "minimum": 0.1, "maximum": 5, "x-class": "natural" },
+          "default_trench_width_m": { "type": "number", "minimum": 0.5, "maximum": 50, "x-class": "natural" },
+          "default_trench_depth_m": { "type": "number", "minimum": 0.05, "maximum": 20, "x-class": "natural" },
+          "max_trench_depth_m": { "type": "number", "minimum": 0.05, "maximum": 20, "x-class": "natural" },
+          "min_area_m2": { "type": "number", "minimum": 1, "maximum": 50, "x-class": "natural" },
+          "default_wall_material": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
         }
       }
     }

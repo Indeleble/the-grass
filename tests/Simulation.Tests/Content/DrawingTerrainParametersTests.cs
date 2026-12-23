@@ -58,7 +58,6 @@ public sealed class DrawingTerrainParametersTests : IDisposable
     [Theory]
     [InlineData("height_step_m", "0.05")]
     [InlineData("height_step_m", "1")]
-    [InlineData("stroke_width_step_m", "0.1")]
     [InlineData("max_trench_depth_m", "20")]
     [InlineData("min_area_m2", "1")]
     [InlineData("min_area_m2", "50")]

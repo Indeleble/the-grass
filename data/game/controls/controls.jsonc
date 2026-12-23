@@ -36,6 +36,8 @@
       "contexts": [
         { "id": "global", "level": 1 },
         { "id": "camera", "level": 2 },
+        // Keys shared by the tools that adjust a height or a width (camara-y-controles, rule 15).
+        { "id": "tools", "level": 3 },
         // The sub-tool Trazar of the roads tool (herramientas-de-trazado, rule 2).
         { "id": "draw", "level": 4 },
       ],
@@ -50,11 +52,11 @@
         { "id": "roads_path", "contexts": ["global", "camera"] },
         { "id": "roads_footbridge", "contexts": ["global", "camera"] },
         { "id": "terrain_level", "contexts": ["global", "camera"] },
-        { "id": "terrain_excavate", "contexts": ["global", "camera"] },
-        { "id": "terrain_fill", "contexts": ["global", "camera"] },
+        { "id": "terrain_excavate", "contexts": ["global", "camera", "tools"] },
+        { "id": "terrain_fill", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_sloped_plane", "contexts": ["global", "camera"] },
         { "id": "terrain_terrace", "contexts": ["global", "camera"] },
-        { "id": "terrain_wall", "contexts": ["global", "camera"] },
+        { "id": "terrain_wall", "contexts": ["global", "camera", "tools"] },
       ],
 
       "actions": [
@@ -95,6 +97,12 @@
         // The magnet of Trazar (rule 11): toggling it is the alternative to holding "suspend" (rule 18).
         { "id": "magnet_toggle" },
         { "id": "magnet_suspend" },
+        // The tools that adjust a height or a width (herramientas-de-trazado, rules 9, 18 and 19).
+        { "id": "height_step_up" },
+        { "id": "height_step_down" },
+        { "id": "stroke_width_wheel" },
+        { "id": "stroke_width_up" },
+        { "id": "stroke_width_down" },
       ],
 
       "bindings": [
@@ -146,6 +154,13 @@
         { "action": "magnet_toggle", "context": "draw", "input": "KeyI" },
         { "action": "magnet_suspend", "context": "draw", "input": "AltLeft", "gesture": "hold" },
         { "action": "magnet_suspend", "context": "draw", "input": "AltRight", "gesture": "hold" },
+
+        // Tools: a step of height, and the width of the stroke
+        { "action": "height_step_up", "context": "tools", "input": "PageUp" },
+        { "action": "height_step_down", "context": "tools", "input": "PageDown" },
+        { "action": "stroke_width_wheel", "context": "tools", "input": "mouse_wheel", "modifiers": ["ctrl"], "gesture": "wheel" },
+        { "action": "stroke_width_up", "context": "tools", "input": "PageUp", "modifiers": ["ctrl"] },
+        { "action": "stroke_width_down", "context": "tools", "input": "PageDown", "modifiers": ["ctrl"] },
       ],
     },
   ],

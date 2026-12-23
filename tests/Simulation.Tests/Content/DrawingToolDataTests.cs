@@ -150,21 +150,16 @@ public sealed class DrawingToolDataTests : IDisposable
         Assert.Equal(20, table.Get(table.IdOf(DrawingToolBinding.EntryId)).SnapDistancePx);
     }
 
-    private LoadedContent Load() =>
-        new ContentLoader(
-            _folder.FullName,
-            [DrawingToolBinding.Table],
-            [DrawingToolBinding.Validator],
-            parameters: [RoadLimitsBinding.Parameters]).LoadWithMods();
+    private LoadedContent Load() => BaseGameContent.LoadWithPresentation(_folder.FullName);
 
+    // The whole base data, with the file of the drawing tool and the limits of the roads written by the test.
     private void Write((string Name, string Value)? overridden = null, string? missing = null, string minNodeSpacingM = "2")
     {
         string Field(string name, string value) =>
             name == missing ? string.Empty
             : $"\"{name}\": {(overridden is { } set && set.Name == name ? set.Value : value)},";
 
-        Copy(DrawingSchema);
-        Copy(LimitsSchema);
+        DataCopy.Of(DataFolderTests.Find(), _folder.FullName);
         File.WriteAllText(
             Path.Combine(_folder.FullName, RoadLimitsBinding.DataPath),
             $$"""
@@ -191,21 +186,19 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("auto_angle_snap_deg", "4")}}
                   {{Field("guide_visible_length_m", "40")}}
                   {{Field("auto_perpendicular_enabled", "true")}}
+                  {{Field("height_step_m", "0.25")}}
+                  {{Field("min_stroke_width_m", "2")}}
+                  {{Field("max_stroke_width_m", "20")}}
+                  {{Field("stroke_width_step_m", "2")}}
+                  {{Field("default_trench_width_m", "2")}}
+                  {{Field("default_trench_depth_m", "1")}}
+                  {{Field("max_trench_depth_m", "5")}}
+                  {{Field("min_area_m2", "4")}}
+                  {{Field("default_wall_material", "\"stone\"")}}
                   "id": "default"
                 }
               ]
             }
             """);
-    }
-
-    private const string DrawingSchema = "game/tools/drawing.schema.json";
-
-    private const string LimitsSchema = "logistics/roads/limits.schema.json";
-
-    private void Copy(string relative)
-    {
-        var target = Path.Combine(_folder.FullName, relative);
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        File.Copy(Path.Combine(DataFolderTests.Find(), relative), target, overwrite: true);
     }
 }
