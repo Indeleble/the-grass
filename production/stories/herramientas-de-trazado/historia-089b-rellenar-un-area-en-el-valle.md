@@ -21,16 +21,16 @@
 - [ ] CA-58: la cota objetivo arranca en la del terreno bajo el primer vértice (la altura del punto que da `TerrainPicker` al colocarlo); 3 pulsaciones de AvPág desde 120,00 m dan 120,75 m (`height_step_m`) y 3 de RePág vuelven a 120,00; cada cambio es un `ToolPlan.Adjust` (088b0). Test antes que la implementación (aserción que falla: la cota tras 3 subidas).
 - [ ] Plano: con la subherramienta Rellenar, cada trazo del `ToolPlan` es el polígono de un `TerraformingPlan(Fill, Area, polígonos, 0, cota)` `[PREGUNTA: aplicada la recomendada: como en la zanja, varios trazos son un solo encargo]`. Al terminar un área de menos de `min_area_m2`, el trazo se descarta sin preguntar (casos límite).
 - [ ] CA-18 (rellenar): con el evaluador real sobre una captura de prueba, un relleno a la cota del llano dice «este plano no cambia nada», cuenta 1 problema y confirmar no envía; 0,01 m por encima se envía.
-- [ ] Dibujo: `DitchMarks` (088b3) da para un área su polígono como pieza, cerrado hasta el cursor mientras se dibuja (test en `Presentation.Tests`).
+- [ ] Dibujo: `TrenchMarks` (088b3) da para un área su polígono como pieza, cerrado hasta el cursor mientras se dibuja (test en `Presentation.Tests`).
 - [ ] Cableado y captura (la revisa el usuario): con Rellenar, el clic coloca vértices, AvPág y RePág mueven la cota y junto al cursor se ve la cota absoluta («120,75 m»); un relleno en la orilla, confirmado, sube el terreno en el paso siguiente. **Qué debe mirar el usuario**: el relleno sale con el primer sustrato del mapa (`SessionTerraforming.cs:174`, `[PREGUNTA]` ya aplicada en terraformación), así que su color puede no ser el del suelo de alrededor; no es un defecto de la herramienta.
 
 ## Archivos
 Producción: 4 (≤ 5).
 - src/Presentation/Tools/TerrainPlanController.cs (la subherramienta Rellenar da el plano de área)
-- src/Presentation/Tools/FillOptions.cs (nuevo: la cota objetivo y sus pasos, como `DitchOptions`)
-- src/Presentation/Tools/DitchMarks.cs (el contorno de un área; si el nombre ya no le va, se renombra a `TerrainMarks` en un commit `refactor(...)` aparte)
+- src/Presentation/Tools/FillOptions.cs (nuevo: la cota objetivo y sus pasos, como `TrenchOptions`)
+- src/Presentation/Tools/TrenchMarks.cs (el contorno de un área; si el nombre ya no le va, se renombra a `TerrainMarks` en un commit `refactor(...)` aparte)
 - src/Game/Tools/TerrainToolNode.cs (teclas y etiqueta de la cota con Rellenar; la cota inicial al primer clic)
-Tests: `tests/Presentation.Tests/Tools/FillOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs` y `DitchMarksTests.cs` (casos nuevos).
+Tests: `tests/Presentation.Tests/Tools/FillOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs` y `TrenchMarksTests.cs` (casos nuevos).
 
 ## Fuera de alcance
 - Escribir la cota (N), el cuentagotas (P), la diferencia mínima y máxima con el terreno, rectángulo, borde con muro, nivelar y excavar por área `[PREGUNTA: aplicada la recomendada: fuera de H3]`.

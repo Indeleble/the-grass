@@ -20,7 +20,7 @@
 **Ensamblado**: Presentation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] CA-58 (profundidad): la profundidad arranca en `default_ditch_depth_m` (1,00); 3 pulsaciones de bajar (RePág) dan 1,75 m y 3 de subir (AvPág) vuelven a 1,00 (`height_step_m` = 0,25); subir con 0,25 no la deja en 0 ni negativa, y bajar no pasa de `max_ditch_depth_m` (088a; 5 m): desde 4,75 m, una bajada da 5,00 y la siguiente no cambia nada ni cuenta como `Adjust` (H6 de la previa r684). Cada cambio es un `ToolPlan.Adjust` (088b0). `[PREGUNTA: aplicada la recomendada: AvPág «sube» el fondo, es decir, menos hondo]`. Test antes que la implementación (aserción que falla: la profundidad tras 3 bajadas).
+- [ ] CA-58 (profundidad): la profundidad arranca en `default_trench_depth_m` (1,00); 3 pulsaciones de bajar (RePág) dan 1,75 m y 3 de subir (AvPág) vuelven a 1,00 (`height_step_m` = 0,25); subir con 0,25 no la deja en 0 ni negativa, y bajar no pasa de `max_trench_depth_m` (088a; 5 m): desde 4,75 m, una bajada da 5,00 y la siguiente no cambia nada ni cuenta como `Adjust` (H6 de la previa r684). Cada cambio es un `ToolPlan.Adjust` (088b0). `[PREGUNTA: aplicada la recomendada: AvPág «sube» el fondo, es decir, menos hondo]`. Test antes que la implementación (aserción que falla: la profundidad tras 3 bajadas).
 - [ ] CA-59b: el ancho avanza de 2 m en 2 m (`stroke_width_step_m`, múltiplo de la celda: lo elegido es lo que se cava, H1 de la previa r684): con ancho 6 m, reducirlo a pasos se detiene en 2,00 m; desde 18 m, aumentándolo, en 20,00 m. Cada cambio es un `Adjust`.
 - [ ] Opciones recordadas (regla 9): tras confirmar o descartar, la zanja siguiente arranca con el último ancho y la última profundidad.
 - [ ] Plano: con la subherramienta Excavar, cada trazo del `ToolPlan` (también el que está en curso) es una polilínea del plano evaluado `TerraformingPlan(Excavate, Line, trazos, ancho, profundidad)`; con otra subherramienta de terreno no hay plano en esta historia (Rellenar llega con la 089b y Muro con la 088d).
@@ -34,9 +34,9 @@
 ## Archivos
 Producción: 3 (≤ 5).
 - src/Presentation/Tools/TerrainPlanController.cs (nuevo: plano, consulta, revalidación y envío)
-- src/Presentation/Tools/DitchOptions.cs (nuevo: ancho y profundidad, sus pasos y límites, como `Adjust` del plano; deja el controlador por debajo de unas 300 líneas)
+- src/Presentation/Tools/TrenchOptions.cs (nuevo: ancho y profundidad, sus pasos y límites, como `Adjust` del plano; deja el controlador por debajo de unas 300 líneas)
 - src/Presentation/Tools/TerrainToolFeed.cs (nuevo: como `RoadToolFeed`, sin aplicar la captura dos veces)
-Tests: `tests/Presentation.Tests/Tools/TerrainPlanControllerTests.cs`, `DitchOptionsTests.cs`, `TerrainToolFeedTests.cs` (nuevos).
+Tests: `tests/Presentation.Tests/Tools/TerrainPlanControllerTests.cs`, `TrenchOptionsTests.cs`, `TerrainToolFeedTests.cs` (nuevos).
 
 ### Tipos de `Simulation` que abre la vista (prueba de arquitectura)
 La 087 ya añade a la lista de `tests/Simulation.Tests/Architecture/ArchitectureTests.cs` `TerraformingPlan`, `TerraformingAction`, `TerraformingForm`, `TerraformingPlanEvaluator`, `ConfirmWorkOrderCommand`, `ITerraformingReader` y `WorkOrderEvaluation`. Esta historia añade `TargetCell` y lo que lleve el comando que da `CommandOf` (`ConfirmWorkOrderCommand.Batch`, `WorkOrderPart`), en el mismo commit que el test que los nombra. `WallLine` la añade la 088d y `WorkOrderRejections` la 088b3.

@@ -1,7 +1,7 @@
 # Historia 012a: Subpasos con acequias en la GPU: `MaxChannelDepth` y el mismo N
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4 (GPU)
-> **Estado**: Bloqueada (001 por la 010; Lista tras 010, 011 y 012)
+> **Estado**: Lista (tras 010, 011 y 012)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -19,6 +19,7 @@
 ## Criterios de aceptación
 - [ ] `water_summary.glsl` da `MaxChannelDepth` igual que la gemela (entero de 0,1 mm). Test antes en el arnés (aserción que falla: un trozo con una celda de zanja con 0,2 m de agua da 0 en la GPU y 2.000 en la gemela).
 - [ ] `GpuWaterSummary` lee el campo y el solver pasa al planificador de la 010 el largo de cara de canal más corto; el planificador recibe el mismo N con los dos solvers (test de paridad en el arnés).
+- [ ] Frontera: con el río más hondo, N igual con los dos solvers e igual a N₁; y con el resumen de R pasos atrás que lee el solver de GPU tras cargar una partida, el mismo N que la gemela.
 - [ ] Sin acequias, N y el arnés de hoy no cambian.
 
 ## Archivos

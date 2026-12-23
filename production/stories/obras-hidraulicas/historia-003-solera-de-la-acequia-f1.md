@@ -1,7 +1,7 @@
 # Historia 003: La solera de una acequia (F1) y su volumen excavado
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Bloqueada (001; Lista tras 001, y la carpeta de `src/`, según la respuesta del usuario en 001)
+> **Estado**: Lista (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S

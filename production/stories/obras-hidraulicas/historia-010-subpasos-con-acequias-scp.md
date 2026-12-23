@@ -1,7 +1,7 @@
 # Historia 010: Subpasos con acequias: `maxChannelDepth` y planificador SCp
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Bloqueada (001; Lista tras 007 y 009: el criterio 3 usa el escenario de la 009)
+> **Estado**: Lista (tras 007 y 009: el criterio 3 usa el escenario de la 009)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -23,8 +23,10 @@
 ## Criterios de aceptación
 - [ ] El resumen por trozo gana `MaxChannelDepth`: la mayor lámina sobre el fondo de zanja (η − fondo, 007) entre las celdas con zanja del trozo, en entero de 0,1 mm; 0 sin zanjas. Test antes (aserción que falla: un trozo con una celda de zanja con 0,2 m de agua da 2.000).
 - [ ] `Plan` recibe además el largo de cara de canal más corto (cm, de la tabla cuantizada, en el propio paso) y devuelve máx(N₁, N₂); N₂ = 0 sin canales, así que sin acequias N no cambia (tests de hoy en verde sin tocarlos).
-- [ ] Frontera: con el río más hondo que la acequia, N = N₁ (D4: «gratis con río»); con una acequia de 1 m llena como agua más honda, N₂ manda y el Courant del canal queda ≤ 1 en el escenario de la 009 sin río.
-- [ ] El campo nuevo va en el hash del resumen y en los R resúmenes guardados: ida y vuelta con el mismo hash.
+- [ ] N₂ = ⌈`StepSeconds` · √(g · h) / (`cfl_alpha` · L_min)⌉, sin `cfl_surface_factor` (nota del 2026-12-04), con h = `MaxChannelDepth` en m y L_min en m. Caso numérico fijado en el test con los valores de `data/water/core/core.jsonc` (`cfl_alpha` 0,85), p. ej. h = 0,5 m, L_min = 141 cm.
+- [ ] Frontera: con el río más hondo que la acequia, N = N₁ (D4: «gratis con río»); con una acequia de 1 m llena como agua más honda, N₂ manda y, en el escenario sin río de la 009, el test mide en cada subpaso (|u| + √(g h)) · dt / L ≤ 1 en todas las caras de canal.
+- [ ] Un canal puesto en el paso n con su celda ya mojada: N₂ usa el largo del paso n y la profundidad del resumen de n − R; test que fija ese comportamiento `[PREGUNTA: aplicada la recomendada: es lo de D4; el riesgo de los R pasos se acota con el test de Courant de arriba]`.
+- [ ] El campo nuevo va en el hash del resumen y en los R resúmenes guardados: ida y vuelta con el mismo hash, y un guardado de `main` (resúmenes sin el campo) carga con `MaxChannelDepth` = 0 y el mismo hash (cambia el formato: `WaterSaving.cs:186`).
 
 ## Archivos
 Producción: 4 (≤ 5).

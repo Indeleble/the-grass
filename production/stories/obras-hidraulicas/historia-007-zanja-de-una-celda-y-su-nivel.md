@@ -22,11 +22,12 @@
 
 ## Criterios de aceptación
 - [ ] `DitchCells`: por celda con alguna cara con fila, el **fondo** (la solera más baja de sus caras, como cota absoluta en unidades de agua) y la **superficie en planta** = ½ · Σ (ancho × largo) de sus caras, o ancho × largo de su única cara en un extremo, en enteros (cm²). Se actualiza con cada `ChannelEdit` (alta, cambio, borrado) solo en las celdas tocadas. Test antes (aserción que falla: una cadena recta alineada de 3 caras de 0,5 m da 1 m² en la celda central; hoy no hay zanja).
-- [ ] `DitchLevel`: la superficie libre η de una celda con zanja, en unidades de agua y en enteros: con V ≤ superficie × (cota de la celda − fondo), η = fondo + V / superficie (redondeo hacia abajo, documentado); por encima, η = cota + (V − lo que cabe en la zanja) / 4 m². Sin zanja, η = cota + V / 4 m² (lo de hoy, bit a bit). Tests de frontera: vacía, justo llena, un poco más que llena; y que η no baja nunca al añadir agua (monótona).
+- [ ] `DitchLevel`: la superficie libre η de una celda con zanja, en enteros. Con el agua `W` de la celda en unidades de cota sobre 4 m² (la de `WaterState`) y la superficie `S` en cm²: capacidad de la zanja `C = S · (cota − fondo) / 40.000` en las mismas unidades; con `W ≤ C`, η = fondo + ⌊W · 40.000 / S⌋ (redondeo hacia abajo, documentado); con `W > C`, η = cota + (W − C). Sin zanja, η = cota + W, bit a bit con `FaceSide` de hoy. Tests de frontera: W = 0 (η = fondo), W = C (η = cota en las dos ramas, sin salto), W = C + 1 (η = cota + 1). Propiedad con 10.000 pares (S, W) de semilla fija: η monótona en W, η ≥ fondo, y aritmética en `long` sin desbordar con S = 4 m² y la mayor cota del mapa.
+- [ ] Una cara con fila en el borde del mapa cuenta para su única celda; test.
 - [ ] La celda de una unión de tres o más caras usa la misma fórmula `[PREGUNTA: aplicada la recomendada de ADR-0020 D1: sin medir con agua (OH11)]`; un test lo fija.
 - [ ] OH10: la superficie usa el **ancho nominal** aunque la apertura sea 0 (D1); test.
 - [ ] Marca por trozo en la gemela: un trozo está marcado si alguna celda con zanja está a ≤ 2 celdas de él; se recalcula con cada `ChannelEdit`. Sin canales, ningún trozo marcado.
-- [ ] Reconstruido = incremental: derivar todo de la tabla de una vez da lo mismo que aplicar las ediciones una a una (test con 200 ediciones barajadas de una semilla fija).
+- [ ] Reconstruido = incremental: derivar todo de la tabla de una vez da lo mismo que aplicar las ediciones una a una (test con 200 ediciones barajadas, y lo mismo con dos semillas distintas).
 
 ## Archivos
 Producción: 3 (≤ 5).

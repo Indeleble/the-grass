@@ -73,6 +73,7 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | puesto (de trabajo) | `post` |
 | viaje | `trip` |
 | acequia | `ditch` |
+| zanja (de terraformación; no es la acequia) | `trench` |
 | compuerta | `gate` |
 | montón | `pile` |
 | caseta | `hut` |
@@ -315,6 +316,9 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `altura_muro_max_m` (de terraformación) | `max_wall_height_m` | T |
 | `altura_escalon_min_m` / `altura_escalon_max_m` | `min_terrace_step_height_m` / `max_terrace_step_height_m` | T |
 | `paso_altura_m` | `height_step_m` | T, E |
+| ancho inicial de la zanja de terreno (herramienta de terreno, 088a) | `default_trench_width_m` | T, E |
+| profundidad inicial de la zanja de terreno (088a) | `default_trench_depth_m` | T, E |
+| profundidad máxima de la zanja de terreno (088a) | `max_trench_depth_m` | T, E |
 | `altura_max_shaduf_m` (de obras hidráulicas) | `max_shaduf_lift_height_m` | E |
 | `altura_vertido_m` (de obras hidráulicas) | `discharge_height_m` | E |
 | `margen_propuesta_pasarela_m` | `footbridge_proposal_margin_m` | T |
