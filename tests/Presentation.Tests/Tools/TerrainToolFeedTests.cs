@@ -75,6 +75,22 @@ public class TerrainToolFeedTests
         Assert.DoesNotContain(0, Declared.ToolRegionChunks);
     }
 
+    // The roads tool asks right after declaring, before the terrain frame of the same frame: what the shared builder
+    // holds then has to be the region of the roads, or it would not wait for its own chunks.
+    [Fact]
+    public void SwitchingToTheRoads_LeavesTheirRegionInTheSharedCapture()
+    {
+        _game.Draw();
+        Frame(roads: false, terrain: true);
+        _roadPlan.PlacePoint(100, 100);
+        _roadPlan.PlacePoint(110, 100);
+
+        _roads.Frame(toolOpen: true);
+
+        Assert.Contains(15, _game.Capture.Region);
+        Assert.DoesNotContain(0, _game.Capture.Region);
+    }
+
     [Fact]
     public void WithBothToolsClosed_NoRegionIsDeclared()
     {
