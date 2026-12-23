@@ -2,8 +2,10 @@
 
 Fecha: 2026-12-23 · Revisor: r715-previa-087 (solo lectura, Opus) · Diff: `main...sesion/r709-terreno-087` (6 commits, 2600bda2..b3124474)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+Repaso 2026-12-23 (commit 35bb188d): `FirstDry` devuelve `null` al llegar al borde antes de dar el paso, `Bank` descarta los ejes sin orilla con `Where` y falla con mensaje claro si no queda ninguno. Hallazgo 1 cerrado; la celda devuelta siempre está dentro del mapa. Sin más cambios de código desde la primera revisión (0709db13 es solo documentación).
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1 -Rama`: sin hallazgos. `comprobar-historia.ps1 -Rama`: 1 historia, sin problemas.
