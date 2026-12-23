@@ -8,7 +8,7 @@
 ## Criterios de aceptación
 - [ ] CA-H053-1: `RequestSheet(step)` con `step` anterior al último comenzado (`_step`) lanza `InvalidOperationException` en la gemela y en la GPU (hoy se ignora sin avisar). `step == _step` con el paso a medias sigue esperando a su fin; un paso futuro sigue admitido. Test antes: la aserción que falla es «no lanzó».
 - [ ] CA-H053-2: `Load` con subpasos pendientes y el solver sano lanza `InvalidOperationException` (como `ExportState`, `ThrowIfMidStep`); tras un fallo (`_failed`) sigue permitido, es su vía de recuperación. `[PREGUNTA: aplicada la recomendada: rechazar y no descartar en silencio; antes de implementar, Grep de los llamadores de Load (WaterSimulation.Load, SessionWaterSettlement, WaterSaving) para confirmar que todos cargan en frontera de paso; si alguno no, parar y consultar]`
-- [ ] CA-H053-3: los resúmenes no tomados no se acumulan sin límite: un test de larga duración (WaterSimulation con R pasos) comprueba que el número de resúmenes pendientes del solver nunca supera R + 1, con una propiedad interna `PendingSummaryCount` solo para tests. Si no se cumple, el arreglo es de quien toma (`WaterSimulation`); entonces se anota y se consulta (fuera de los 5 archivos).
+- [ ] CA-H053-3: los resúmenes no tomados no se acumulan sin límite: un test de larga duración (WaterSimulation con R pasos) comprueba que el número de resúmenes pendientes del solver nunca supera R + 1, con una propiedad interna `PendingSummaryCount` solo para tests, en `CpuWaterSolver`. Se limita a la gemela: en la GPU el equivalente es `ReadsOwed`, que no distingue resúmenes de láminas, y la paridad de lanzamientos ya cubre el contrato por CA-H053-1 y -2. Si no se cumple, el arreglo es de quien toma (`WaterSimulation`); entonces se anota y se consulta (fuera de los 5 archivos).
 - [ ] CA-H053-4: el contrato queda en el comentario de `IWaterSolver` (por qué lanzan, no qué hacen).
 
 ## Archivos
@@ -28,6 +28,7 @@ Tests: `tests/Simulation.Tests/Water/` (gemela) y el arnés de `WaterGpu` (parid
 ## Dependencias
 - Depende de: 002 de obras-hidráulicas integrada, 052 (mismos archivos de la GPU).
 - Conviene antes de la 010 de obras-hidráulicas (toca `CpuWaterSolver.cs`).
+- Serie: 052 → 053 → obras-hidráulicas 011 → 012a (comparten `GpuWaterSolver.cs`; en serie, nunca en paralelo). La fila de la épica la escribe la principal al integrar.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.

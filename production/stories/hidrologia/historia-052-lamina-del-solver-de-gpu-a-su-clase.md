@@ -8,7 +8,7 @@
 ## Criterios de aceptación
 - [ ] CA-H052-1: el estado de la lámina de `GpuWaterSolver` (`_requestedSheet`, `_sheetStep`, `_sheetReads`, `CaptureSheet`, `Sheet(...)`, `RequestSheet`, `TryTakeSheet`, `WaitSheet`) vive en una clase interna nueva de `src/WaterGpu/`; `GpuWaterSolver` solo delega. La API pública no cambia.
 - [ ] CA-H052-2: ningún comportamiento cambia: los tests de lámina, de paridad con la gemela y el arnés `WaterGpu.Harness` pasan sin tocar sus aserciones; el hash de la partida no cambia.
-- [ ] CA-H052-3: `GpuWaterSolver.cs` queda por debajo de 400 líneas (el límite lo da `.editorconfig` o el criterio de TD-487; si no hay límite escrito, `[PREGUNTA: aplicada la recomendada: 400]`).
+- [ ] CA-H052-3: la lámina sale entera de `GpuWaterSolver.cs` (campos `_requestedSheet` y `_sheetStep`/`_sheetReads`, `RequestSheet`, `TryTakeSheet`, `WaitSheet`, `CaptureSheet`, `Sheet` y sus reinicios) sin cambiar nada más, y el recuento de líneas del archivo baja en al menos 35 (hoy 459; se espera en torno a 420). No se fija un límite absoluto: ningún `.editorconfig` ni documento lo escribe. `[PREGUNTA: aplicada la recomendada: medir la bajada, no un tope de 400; una extracción mayor (p. ej. los resúmenes) sería otra historia]`
 - [ ] Test primero: uno de caracterización que falle por una aserción real (p. ej. el contrato de `RequestSheet` en el paso en curso y en el terminado sobre la clase nueva, con la clase nueva como firma vacía) antes de mover el código.
 
 ## Archivos
@@ -27,6 +27,7 @@ Tests: `tests/Simulation.Tests/Water/` o `tests/WaterGpu.Harness/` (los de lámi
 ## Dependencias
 - Depende de: 002 de obras-hidráulicas integrada. **Debe ir antes de la 011 de obras-hidráulicas** (que toca `GpuWaterSolver.cs`) y de la 012a.
 - Desbloquea: 053; obras-hidráulicas 011.
+- Serie: 052 → 053 → obras-hidráulicas 011 → 012a (todas tocan `GpuWaterSolver.cs`; en serie, nunca en paralelo). La fila de la épica la escribe la principal al integrar.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
