@@ -120,7 +120,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088e | [Cancelar el último encargo de terreno](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation + Game | Lógica | Bloqueada (pregunta al usuario) | 088b, 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Lista | 087 |
 | 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Presentation + Game | Lógica | Lista | 089a, 088c, 088a |
-| 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Lista | 087 |
+| 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Implementada | 087 |
 | 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Lista | 088a, 087, 088c, 088d0 |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
