@@ -1,4 +1,4 @@
-﻿# Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
+# Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 088b, 088b2 y 088b3; captura tras render 026)

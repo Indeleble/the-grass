@@ -1,4 +1,4 @@
-﻿# Historia 088d: Muro libre en la herramienta de terreno, para embalsar
+# Historia 088d: Muro libre en la herramienta de terreno, para embalsar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 088c, 088d0 y 089b)

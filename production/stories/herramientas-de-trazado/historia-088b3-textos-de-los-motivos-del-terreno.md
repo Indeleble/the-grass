@@ -1,4 +1,4 @@
-﻿# Historia 088b3: Textos de los motivos del terreno y lo que se dibuja de la zanja
+# Historia 088b3: Textos de los motivos del terreno y lo que se dibuja de la zanja
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 086, 087 y 087a)

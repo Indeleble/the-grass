@@ -1,4 +1,4 @@
-﻿# Historia 089b: Rellenar un área en el valle: el área por clics, la cota a pasos y confirmar
+# Historia 089b: Rellenar un área en el valle: el área por clics, la cota a pasos y confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 089a y 088c)

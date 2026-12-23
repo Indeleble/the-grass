@@ -1,4 +1,4 @@
-﻿# Historia 088b: Controlador de la zanja: trazo, ancho y profundidad, vista previa y confirmar
+# Historia 088b: Controlador de la zanja: trazo, ancho y profundidad, vista previa y confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
 > **Estado**: Lista (tras 086, 087, 088a y 088b0)
