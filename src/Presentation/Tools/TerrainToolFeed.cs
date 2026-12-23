@@ -102,16 +102,14 @@ public sealed class TerrainToolFeed : ISimulationView
     public bool Frame(bool toolOpen)
     {
         _open = toolOpen;
+        // A rejected plan comes back here, so it is taken before its region is worked out.
+        _controller.PollConfirmation();
         // The region of the plan as it is now is declared before asking, so that the query waits for its chunks.
         RefreshRegion();
         Declare();
         if (toolOpen)
         {
             _controller.Frame();
-        }
-        else
-        {
-            _controller.PollConfirmation();
         }
 
         return TakeWhatIsShown();

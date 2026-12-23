@@ -136,8 +136,8 @@ public sealed class TerrainPlanController
         }
     }
 
-    /// <returns>The region of the band of the plan, so that the replica receives it: its chunks and the margin around
-    /// them, which holds the batters. It also leaves it in the capture builder.</returns>
+    /// <returns>The region of the plan, so that the replica receives it: the chunks of its band and of its widest
+    /// banks, and the margin of the capture around them. It also leaves it in the capture builder.</returns>
     public ImmutableArray<int> DeclareRegion()
     {
         _ = Strokes();
@@ -210,11 +210,13 @@ public sealed class TerrainPlanController
         return _strokes;
     }
 
-    // The chunks of the box of each stroke, widened by half the width of the band.
+    // The chunks of the box of each stroke, widened by all a query may read around it: half the width of the band,
+    // the widest bank and one cell more, as the evaluator reads a cell before it sees that it is too far.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
-        var half = _tool.Trench.WidthMm / 2;
+        var reach = (_tool.Trench.WidthMm / 2) + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000)
+            + GridResolve.CellSizeMm;
         var shape = _world.Shape;
         var side = shape.ChunkSideCells * GridResolve.CellSizeMm;
         foreach (var points in strokes.Select(stroke => stroke.Points))
@@ -230,7 +232,7 @@ public sealed class TerrainPlanController
         return [.. chunks];
 
         (int First, int Last) Span(int min, int max, int count) =>
-            (Math.Clamp((min - half) / side, 0, count - 1), Math.Clamp((max + half) / side, 0, count - 1));
+            (Math.Clamp((min - reach) / side, 0, count - 1), Math.Clamp((max + reach) / side, 0, count - 1));
     }
 
     // What a query reads when there is no capture: the evaluator reads the ground first and fails with the reason.
