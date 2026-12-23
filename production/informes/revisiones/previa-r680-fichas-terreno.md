@@ -26,11 +26,23 @@ Filtro sin modelo: no aplica (solo `production/`). Contrastado con la especifica
 7. **MENOR · 088c · relleno visible.** El relleno del MVP sale con el primer sustrato del mapa (`SessionTerraforming.cs:174`, `[PREGUNTA]` ya aplicada en terraformación): la captura «Rellenar» lo mostrará. Anotarlo en «qué debe mirar» para que el usuario no lo tome por defecto de la herramienta.
 8. **MENOR · épica y orden.** `production/epics/herramientas-de-trazado.md:166-167` no tiene filas de 086-088d y 002/003 siguen «Bloqueada (espera la herramienta de terreno)»; 088d dice que las desbloquea y se solapa con 002 (muro libre, CA-100). Es trabajo de la principal al integrar (tabla de épica, `comprobar-epicas.ps1`, y decidir si 002 queda como coronación plana). 088d no depende de forma explícita de 088a (`default_wall_material`): vale por transitividad vía 088c/088b, pero conviene escribirlo.
 
+## Repaso (diff `7779771b..sesion/r680-fichas-terreno`, solo fichas)
+1. **CERRADO.** Nueva 088b2 (`ActivePanelSource`, clase pura en `Presentation`, test en `Presentation.Tests`; 3 archivos de producción) lleva la decisión del panel y de los botones. 088c pasa el criterio a «por captura» y depende de 088b2. `ToolKind` existe en `src/Presentation/Tools/ToolKind.cs`.
+2. **CERRADO.** 087 añade `WorkOrderRejections.IdOf(ReasonCode)` (3 archivos de producción) y 088b3 `TerrainRejectionTexts.Of` sin tocar `PlanMarkModel`; dueño, archivo y dependencias (088b3 tras 087 y 088b) escritos.
+3. **CERRADO.** 087, 088b, 088b3 y 088d listan los tipos que abren (`ITerraformingReader`, `WorkOrderEvaluation`, `TargetCell`, `ConfirmWorkOrderCommand.Batch`, `WorkOrderRejections`, `WallLine`) con el commit que los añade.
+4. **CERRADO.** 088a: `x-ref` a las claves de `wall_materials` de `terraforming.jsonc`, con la nota sobre la lectura de otra tabla y el hash. Nota para quien implemente: los `x-ref` actuales apuntan a tablas por nombre (`substrates`, `resources`…); si el validador no admite como destino una clave anidada de otro archivo, es parte de la 088a, no un defecto de la ficha.
+5. **CERRADO.** 088b prueba `wall_too_low` por clave de texto (088b3); el test por código pasa a la 088d0.
+6. **CERRADO.** `TerrainTarget.cs` desde 088b (3 archivos) y `TerrainWallTool.cs` en 088d (4); se parte TD-512 en la 088d0 (2 archivos), que va antes.
+7. **CERRADO.** 088c anota en «qué debe mirar» el sustrato del relleno.
+8. **CERRADO en la rama.** 088d depende de 088a y avisa del solapamiento con 002. La tabla de la épica (`herramientas-de-trazado.md:166-167`, sin filas de 086-088d, 088b2, 088b3, 088d0) sigue sin tocar: es trabajo de la principal al integrar (`comprobar-epicas.ps1`), no un defecto de la rama.
+
+Nuevos: ninguno. Revisión solo documental; no se ha ejecutado nada.
+
 ## Conteo de archivos de producción (revisado contra el código)
 086: 4 · 087: 2 · 088a: 4 · 088b: 5 (6 si `TerrainTarget`, y más si se arregla el hallazgo 2) · 088c: 5 (6 con el hallazgo 1) · 088d: 5 (6 si se parte el controlador). No hay registros en la raíz de composición ni esquemas olvidados más allá de lo anotado; `data/locale/*/tools.po` existen (`tools.rejected.*`, `tools.status.*`).
 
 ## Cobertura de H3
 Excavar y rellenar (087 + 088b + 088c) y embalsar con muro (088d) sin 018 ni 021: coherente, y las decisiones fuera de alcance (terraza, cálculo incremental, cortes bajo agua) están marcadas `[PREGUNTA: aplicada la recomendada]`. Riesgo aceptado y medido por dos tests de cruce (zanja desde el río; muro en el cauce), ambos con parada si no se estabiliza. Nada contradice lo aprobado.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 8
+Veredicto: APROBADA
+Hallazgos abiertos: 0
