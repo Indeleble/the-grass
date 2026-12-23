@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r723, story-readiness: premisa corregida; 2 archivos; no necesita la 088b)
+> **Última actualización**: 2026-12-23 (r723, previa r724: el panel se limpia al perder el turno)
 
 ## Contexto
 **Origen**: revisión previa de r680 (hallazgo 1). El panel es uno solo para las dos herramientas (`ToolPanel`), pero `RoadToolSession` (`src/Game/Tools/RoadToolSession.cs:20-26`) cablea Deshacer, Rehacer, Descartar y Confirmar del panel siempre a `RoadToolFeed`, y `Frame` (`:30-46`) le escribe el estado también con la herramienta de caminos cerrada. Los botones **no** confirman caminos con la de terreno abierta: `RoadToolFeed` ya los ignora con su herramienta cerrada (`RoadToolFeed.cs:113-145`). El defecto que queda es el estado: al cerrarse caminos, o al cambiar su cola de órdenes, su sesión escribe un estado vacío que puede pisar el de terreno. La decisión no se puede probar en `Game` (usa Godot y no hay `Game.Tests`), así que se saca a `Presentation`.
@@ -21,7 +21,7 @@
 - [ ] `ActivePanelSource` (clase pura y sin estado): dada la herramienta activa (`ToolKind?`) y las fuentes de cada herramienta (resumen, calculando, hay plano, deshacer, rehacer, cola, resultado), devuelve el estado de la activa y a quién van los botones (`Roads`, `Terrain` o nadie). El estado es un tipo propio de `Presentation` (`ToolPanelState` vive en `Game`, `ToolPanel.cs:16-27`): la sesión lo convierte. Test antes que la implementación (aserción que falla: con `ToolKind.Terrain` activa y un cambio en la cola de caminos, el estado devuelto es el de terreno y los botones van a `Terrain`).
 - [ ] Con ninguna herramienta de plano abierta, el estado es el vacío y los botones no van a nadie (no confirman ni descartan caminos).
 - [ ] Al pasar de una herramienta a otra el estado cambia en el mismo fotograma y no queda el de la anterior.
-- [ ] Cableado (sin test: lo verifica la captura de la 088c): `RoadToolSession` solo escribe el panel si `ActivePanelSource` le da el turno (también cuando solo cambia la cola de caminos); `TerrainToolSession`, que nace en la 088c, hace lo mismo allí.
+- [ ] Cableado (sin test: lo verifica la captura de la 088c): `RoadToolSession` solo escribe el panel si `ActivePanelSource` le da el turno (también cuando solo cambia la cola de caminos) y, **al perderlo, escribe una vez** el estado que da la clase (vacío mientras no haya fuente de terreno), para que no queden a la vista los problemas, el coste ni «Descartar» de caminos; `TerrainToolSession`, que nace en la 088c, hace lo mismo allí.
 
 ## Archivos
 Producción: 2 (≤ 5).

@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r723, story-readiness: coste del relleno, casos de varios polígonos y determinismo)
+> **Última actualización**: 2026-12-23 (r723, previa r724: tierra del relleno sin sustrato, marcada)
 
 ## Contexto
 **Origen**: plan del MVP, H3, y decisión del usuario del 2026-12-23: la zanja va primero y en modo lineal; **rellenar por área** viene después. Es la rama `Fill` + `Area` del evaluador de la 087: un polígono por clics y una cota objetivo absoluta.
@@ -23,7 +23,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-57 (rellenar): un área con celdas a 99, 100 y 101 m y objetivo 100 m solo cambia la de 99; la de 100 nunca. Test antes que la implementación (aserción que falla: las celdas del comando armado no son las esperadas).
-- [ ] CA-18 (rellenar): un relleno de 10 × 10 m con objetivo 85,00 o 90,00 sobre llano a 90,00 da una sola parte No construible con `plan_changes_nothing`; con 90,01, Construible con coste: `terraforming_work` y un coste nuevo `terraforming_fill` (tierra que necesita, en cm³, total y sin sustrato). La zanja no lo añade.
+- [ ] CA-18 (rellenar): un relleno de 10 × 10 m con objetivo 85,00 o 90,00 sobre llano a 90,00 da una sola parte No construible con `plan_changes_nothing`; con 90,01, Construible con coste: `terraforming_work` y un coste nuevo `terraforming_fill` (tierra que necesita, en cm³, total y sin sustrato). La zanja no lo añade. `[PREGUNTA: aplicada la recomendada: la regla 5 pide el balance por sustrato, pero al trazar un relleno no se sabe qué tierra llegará (terraformación, regla 8), así que la tierra necesaria va en una sola cifra; lo excavado sí va por sustrato]`
 - [ ] Contorno degenerado: menos de 3 vértices, un área que no cubre ninguna celda o un área entera fuera del mapa da `plan_changes_nothing`, nunca una excepción (invariante I1).
 - [ ] Mismos valores al confirmar: `CommandOf` da las celdas y la cota evaluadas, y aplicado en modo validación el encargo sale con la misma huella y trabajo.
 - [ ] CA-77b: un relleno que cruza una rambla seca es Construible, sin motivo ni nota por el agua.
