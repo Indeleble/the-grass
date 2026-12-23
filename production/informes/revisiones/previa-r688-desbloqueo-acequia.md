@@ -25,5 +25,12 @@ Filtro sin modelo: no aplica (sin cambios en `src/`, `tests/` ni `data/`). Revis
   - Las cifras de cuantización de la 002 son coherentes: 1.414 mm → 141 cm, 1.415 → 142 y 65.535 → 6.554.
   - No pude cotejar línea a línea el texto del informe QA, porque no lo cargué entero en esta revisión.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Repaso (commits 350e7817, 24800654, dbe5f31e)
+
+- Hallazgo 1: descartado con motivo. La tabla de `production/epics/obras-hidraulicas.md` es de la principal, que la actualiza al integrar. Además la rama deja la 009 y la 013 en `Bloqueada (006)` en sus fichas.
+- Hallazgo 2: corregido. `historia-087…:49` nombra ahora `TrenchFromTheRiverTests.cs` y no queda ningún `DitchFromTheRiver`.
+- Hallazgo 3: corregido. Las 5 fichas (088b, 088b3, 088c, 088d, 089b) empiezan por `# H`, sin BOM.
+- Sigue sin haber cambios en `src/`, `tests/` ni `data/`.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
