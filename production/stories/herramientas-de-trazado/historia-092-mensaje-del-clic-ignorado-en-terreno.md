@@ -1,7 +1,7 @@
 # Historia 092: El clic que no se puede colocar por mezclar excavar y rellenar dice por qué
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 089b)
+> **Estado**: Lista (tras 089b y 088d)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: S
@@ -17,10 +17,9 @@
 **Ensamblados**: Presentation, Game · **APIs de Godot**: la etiqueta junto al cursor de la 088c
 
 ## Criterios de aceptación
-- [ ] El controlador da el motivo (una clave de texto) del clic que no se puede colocar: cuando la subherramienta es de una acción distinta de la del plan pendiente (excavar, rellenar o, si la 088d ya está integrada, muro: en cualquier combinación); sin mezcla no da ninguno. Test antes que la implementación (firma que compile primero; aserción que falla: la clave en Rellenar con zanja pendiente).
+- [ ] El controlador da el motivo (una clave de texto) del clic que no se puede colocar: cuando la subherramienta es de una acción distinta de la del plan pendiente (excavar, rellenar o muro: en cualquier combinación); sin mezcla no da ninguno. Test antes que la implementación (firma que compile primero; aserción que falla: la clave en Rellenar con zanja pendiente).
 - [ ] El rechazo no añade pasos al historial ni cambia el plano. Test.
-- [ ] Si la 092 se hace antes que la 088d, la 088d añade el muro al motivo y su texto.
-- [ ] Un texto por cada acción pendiente (excavar, rellenar y, con la 088d, muro) existe en `en` y `es`, dice qué plan está pendiente y que hay que confirmarlo o descartarlo.
+- [ ] Un texto por cada acción pendiente (excavar, rellenar y muro) existe en `en` y `es`, dice qué plan está pendiente y que hay que confirmarlo o descartarlo.
 - [ ] Cableado y captura (la revisa el usuario): tras el clic rechazado el mensaje se ve junto al cursor, y se quita en cuanto el motivo deja de cumplirse (por ejemplo, al deshacer hasta vaciar el plano; test en el controlador), con el siguiente clic admitido, al cambiar de subherramienta o de herramienta, al confirmar y al descartar. `[PREGUNTA: aplicada la recomendada: sin temporizador, porque la especificación no fija la duración de «breve» y un parámetro nuevo en data/ pasaría de 5 archivos]`
 
 ## Archivos
@@ -42,8 +41,8 @@ Tests: `tests/Presentation.Tests/Tools/TerrainPlanControllerTests.cs`.
 Nada. Sin soak. Como cambia `data/`, se pasan también las lentas de `Content`, `Session` y `SimCli`.
 
 ## Dependencias
-- Depende de: 089b.
-- En serie con: 088d y 088e (`TerrainPlanController.cs`, `TerrainToolNode.cs`).
+- Depende de: 089b y 088d.
+- En serie con: 088e (`TerrainPlanController.cs`, `TerrainToolNode.cs`).
 
 ## Evidencias
 **Tipo**: Lógica (con captura) · **Exigido**: test xUnit escrito antes que la implementación y en verde; captura revisada por el usuario.
