@@ -50,7 +50,14 @@ public sealed class RoadPlanSelfOverlapTests
     private static Mm2[] GrazingCrossing =>
         [new(0, 0), new(19_860, -679), new(19_860, -20_679), new(4_850, -301), new(27_843, -880)];
 
-    public static TheoryData<string> Overlapping => ["triangle", "loop", "p", "end on its line"];
+    // Previa r667 (m2): the P, closed at the vertex where its first bend starts (0, 16 999 once rounded), and the same
+    // 1 mm beside it: its end touches its own axis there as on a line (CA-H082-1).
+    private static Mm2[] EndOnItsVertex => [.. PShape[..^1], new(0, 16_999)];
+
+    private static Mm2[] EndBesideItsVertex => [.. PShape[..^1], new(1, 16_999)];
+
+    public static TheoryData<string> Overlapping =>
+        ["triangle", "loop", "p", "end on its line", "end on its vertex", "end beside its vertex"];
 
     public static TheoryData<string> NotOverlapping => ["open loop", "turn 30", "turn 45", "turn 90", "turn 135"];
 
@@ -138,6 +145,18 @@ public sealed class RoadPlanSelfOverlapTests
         Assert.Equal((axis.Length - 1, 0), AxisSelfOverlap.Find(axis, Width));
     }
 
+    // Previa r667 (m2), the premise of the two inputs: once rounded, the end is within 1 mm of an interior vertex of
+    // its own axis that is not next to it, so the contact is with a vertex and not with the middle of a chord.
+    [Theory]
+    [InlineData("end on its vertex")]
+    [InlineData("end beside its vertex")]
+    public void EndOnItsOwnVertex_IsWithinAMillimetreOfAnInteriorVertex(string input)
+    {
+        var axis = Axis(Plan(input));
+
+        Assert.Contains(axis[1..^2], vertex => RoadPlanTopology.SquaredDistance(vertex, axis[^1]) <= 1);
+    }
+
     // CA-H082-4 (previa r619, M2): a closed piece comes back to its own start, which is its node: min_ring, not
     // self_overlap, and it is not cut: its two strips are the two halves of a ring (067), as before the story.
     [Fact]
@@ -205,6 +224,8 @@ public sealed class RoadPlanSelfOverlapTests
         "p" => PShape,
         "open loop" => OpenLoop,
         "end on its line" => EndOnItsLine,
+        "end on its vertex" => EndOnItsVertex,
+        "end beside its vertex" => EndBesideItsVertex,
         _ => StraightStrokeTests.Turning(int.Parse(input["turn ".Length..], System.Globalization.CultureInfo.InvariantCulture)),
     };
 

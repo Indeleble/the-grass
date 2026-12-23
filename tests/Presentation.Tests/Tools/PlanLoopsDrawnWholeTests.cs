@@ -47,6 +47,23 @@ public class PlanLoopsDrawnWholeTests
             $"seed {Seed}, {failures.Count} failed:\n{string.Join("\n", failures.Select(failure => failure.Text))}");
     }
 
+    // Previa r667 (m2): a P closed on the vertex where its first bend starts, as the tool rounds it, or 1 mm beside it,
+    // is drawn whole too.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void StrokeEndingOnItsOwnVertex_IsCutIntoTrianglesWhole(int besideMm)
+    {
+        Mm2[] head = [.. new Mm2[] { new(0, -20_000), new(0, 20_000), new(15_000, 20_000), new(15_000, 5_000) }.Select(OnTheMap)];
+        var vertex = new RoadPlanAssembler(WideMm, 0, TestStrokeLimits.Dirt)
+            .Assemble([new PlanStroke(head)]).Plan.Sections[0].Stroke.Points[1].Position;
+        Mm2[] stroke = [.. head, new(vertex.X + besideMm, vertex.Z)];
+
+        var mesh = PlanPieceMesh.Of(PlanPieceMeshTests.PiecesOf(WideMm, [stroke]), CellMm);
+
+        Assert.Null(mesh.Failure);
+    }
+
     // A loop of three or four turns whose last point lies on its first line, away from both of its ends.
     private static Mm2[] EndingOnItsFirstLine(Random random)
     {
