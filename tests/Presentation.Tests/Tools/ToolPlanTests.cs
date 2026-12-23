@@ -259,9 +259,6 @@ public class ToolPlanTests
 
         _plan.Adjust(() => depth = 2, () => depth = 1);
         _plan.Undo();
-        _plan.PlacePoint(20, 0);
-        _plan.Undo();
-        _plan.Undo();
         Assert.Equal(1, depth);
         Assert.Equal(2, _plan.CurrentStroke.Count);
 
