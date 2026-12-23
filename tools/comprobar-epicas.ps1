@@ -30,7 +30,7 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
     if (-not (Test-Path $carpeta)) { continue }
     $vistos = @{}
     foreach ($linea in Get-Content $e.FullName -Encoding UTF8) {
-        if ($linea -notmatch '^\|\s*(\[)?(\d+[a-z]?(?:-\d+[a-z]?)*)(\]\([^)]*\))?[^|]*\|') { continue }
+        if ($linea -notmatch '^\|\s*(\[)?(\d+(?:[a-z]\d*)?(?:-\d+(?:[a-z]\d*)?)*)(\]\([^)]*\))?[^|]*\|') { continue }
         $id = $Matches[2]
         $celdas = $linea.Split('|')
         if ($celdas.Count -lt 6) { continue }
@@ -56,7 +56,7 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
             if ($cabecera -and (Get-Estado $cabecera.Matches[0].Groups[1].Value) -eq 'Partida') { continue }
             if (-not $vistos.ContainsKey($f.Name)) {
                 # Stories moved to a deferred epic stay in the folder of their original one.
-                $idFicha = [regex]::Match($f.Name, '^historia-(\d+[a-z]?(?:-\d+[a-z]?)*)-').Groups[1].Value
+                $idFicha = [regex]::Match($f.Name, '^historia-(\d+(?:[a-z]\d*)?(?:-\d+(?:[a-z]\d*)?)*)-').Groups[1].Value
                 $aplazada = $false
                 foreach ($destino in @('muros-editables', 'pasarelas')) {
                     $ruta = Join-Path $Raiz "production\epics\$destino.md"
