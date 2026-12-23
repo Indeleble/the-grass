@@ -4,7 +4,7 @@
 //  1. the uniform `draw_offset_m` and the initial value of `displacement` in vertex();
 //  2. the four smooth normals in the `bilerp` branch of fragment(), with four more height reads.
 //  3. (story 020a) with `_background_mode` 0: vertices outside every region are dropped, the blend to `ground_level`
-//     is skipped, and a missing north or west neighbour in the normals takes the height of the point itself.
+//     is skipped, and a missing north or west neighbour in the normals takes the height of the opposite neighbour.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -436,8 +436,9 @@ float get_height(const vec2 index_id, const vec2 offset) {
  return get_height(get_index_coord(index_id + offset), index_id, offset);
 }
 
-// Story 020a: a neighbour outside every region (past the north or west edge) takes the height of the point itself, so
-// the slope there is flat instead of falling to the 0 the empty map would give.
+// Story 020a: a neighbour outside every region (past the north or west edge) takes the height of the fallback given
+// (the opposite neighbour), so the slope across the edge is flat in the first cell. That matches the flat skirt beyond it
+// and avoids the fall to the 0 the empty map would give.
 float get_height_or(const vec2 index_id, const vec2 offset, float fallback) {
  ivec3 coord = get_index_coord(index_id + offset);
  if (coord.z < 0 && _background_mode == 0u) {
