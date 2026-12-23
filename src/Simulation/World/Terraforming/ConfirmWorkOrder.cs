@@ -157,6 +157,7 @@ public static class WorkOrderRejections
         _ when reason == WallWithoutSupport => "wall_without_support",
         _ when reason == WallTooHigh => "wall_too_high",
         _ when reason == CellAlreadyWalled => "cell_already_walled",
+        _ when reason == WallTooLow => "wall_too_low",
         _ => null,
     };
 }
