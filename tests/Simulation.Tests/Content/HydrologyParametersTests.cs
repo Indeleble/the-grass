@@ -39,10 +39,10 @@ public sealed class HydrologyParametersTests : IDisposable
         {
             Inflow = new()
             {
-                SpringM3PerS = new Ratio(3, 10),
-                SummerM3PerS = new Ratio(3, 100),
-                AutumnM3PerS = new Ratio(1, 10),
-                WinterM3PerS = new Ratio(3, 20),
+                SpringM3PerS = new Ratio(3, 50),
+                SummerM3PerS = new Ratio(3, 500),
+                AutumnM3PerS = new Ratio(1, 50),
+                WinterM3PerS = new Ratio(3, 100),
                 DryYearFactor = new Ratio(1, 2),
                 WetYearFactor = new Ratio(8, 5),
             },
