@@ -1,7 +1,7 @@
 # Historia 088d: Muro libre en la herramienta de terreno, para embalsar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 088c, 088d0 y 089b)
+> **Estado**: Lista (tras 088c y 088d0)
 > **Capa**: Funcionalidad y Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-23 (r683: reutiliza el trazo, el dibujo y las teclas de la zanja)
 
 ## Contexto
-**Origen**: plan del MVP, H3: «levanto un muro y se embalsa». La presa del MVP es un muro de terraformación, sin compuerta (`obras-hidraulicas`, regla 12; plan §3). Es la parte mínima de la historia 002 (muro libre en la herramienta): solo «sigue el terreno» y una altura; la coronación plana y la pipeta siguen en la 002 y la 003. Por decisión del usuario del 2026-12-23 va después de la zanja y del relleno; el muro se dibuja en modo lineal (regla 18), así que reutiliza lo de la zanja: la entrada (`RoadToolInput` con `Terrain`/`Wall`, 088c), el dibujo (`TrenchMarks`, 088b3), el ajuste como paso (088b0), el controlador, el feed, el panel y los textos.
+**Origen**: plan del MVP, H3: «levanto un muro y se embalsa». La presa del MVP es un muro de terraformación, sin compuerta (`obras-hidraulicas`, regla 12; plan §3). Es la parte mínima de la historia 002 (muro libre en la herramienta): solo «sigue el terreno» y una altura; la coronación plana y la pipeta siguen en la 002 y la 003. Por decisión del usuario del 2026-12-23 va después de la zanja y ya no espera al relleno (089b); el muro se dibuja en modo lineal (regla 18), así que reutiliza lo de la zanja: la entrada (`RoadToolInput` con `Terrain`/`Wall`, 088c), el dibujo (`TrenchMarks`, 088b3), el ajuste como paso (088b0), el controlador, el feed, el panel y los textos.
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 (muro solo lineal) y 23 («Muro libre», D87, D93, D95, D97); `mundo/terraformacion` (aprobada), reglas 9 y 9a.
 **Pruebas**: CA-100; `mundo/terraformacion`, CA-117 (la parte de «sigue el terreno»).
 **Requisitos**: TR-terra-011 (resto), TR-trazado-010.
@@ -53,7 +53,8 @@ Tests: `tests/Simulation.Tests/World/Terraforming/FreeWallLinesTests.cs`, `Terra
 Nada en el estado (el arreglo de TD-512 es de la 088d0). Hash del día 1 12:00 sin cambio (SimCli no confirma encargos); sin soak.
 
 ## Dependencias
-- Depende de: 088c (herramienta en el valle), 087 (evaluador), 088d0 (`wall_too_low`), 088a (`default_wall_material`, `height_step_m`) y 089b (en serie: mismo controlador y nodo).
+- Depende de: 088c (herramienta en el valle), 087 (evaluador), 088d0 (`wall_too_low`), 088a (`default_wall_material`, `height_step_m`).
+- En serie, sin orden fijado, con: 089a (mismo evaluador) y 089b (mismo controlador y nodo).
 - Desbloquea: 002 y 003, que pasan a construirse sobre esta (propuesta en el informe r680; 002 se solapa en el muro libre, CA-100: la principal decide si queda como coronación plana).
 
 ## Evidencias
