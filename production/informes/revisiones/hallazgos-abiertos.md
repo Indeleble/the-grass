@@ -303,6 +303,7 @@ Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin i
 
 ## Previas de la 069 y de la 044 (2026-12-21)
 
+- Previa r730-088b (2026-12-23): los dos de la rama, cerrados e integrados. Fuera de la rama, menor y abierto: `RoadToolFeed` / `RoadPlanController` calculan la región antes de recoger la confirmación (un plano devuelto falla un instante) y no está comprobado que los taludes de caminos quepan en la región; destino: la primera historia que toque `RoadToolFeed.cs`, que comprueba las dos cosas.
 - Previa r566-069: M1, m1-m4 cerrados en la rama (integrada). Riesgo residual de m4 → TD-531, historia herramientas-de-trazado 074 (Lista).
 - Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Se cierra en la propia rama de la 044 antes de integrar.
 - Previa r570-044: M1 y M2 cerrados en la rama (integrada). P3 (medio, abierto): el anuncio en una T o punto del propio plano no lee el trazo ajustado; lo cierra la historia 046 (CA-H046-7).
