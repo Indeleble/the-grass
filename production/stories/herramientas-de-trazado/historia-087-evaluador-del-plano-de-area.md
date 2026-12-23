@@ -1,13 +1,13 @@
 # Historia 087: Evaluador de la zanja: excavar a lo largo de un trazo con ancho y profundidad
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 086 y 087a)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r709-terreno-087
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r683: rehecha; antes «evaluador del plano de área»)
+> **Última actualización**: 2026-12-23 (r709: en curso)
 
 ## Contexto
 **Origen**: plan del MVP, H3 («excavo una zanja desde el río y el agua entra») y decisión del usuario del 2026-12-23 (`production/informes/decisiones-2026-12-23-zanja.md`): la zanja se traza como un camino, con ancho y profundidad, **sin inclinación**. Es el modo lineal de la regla 18 con fondo horizontal: **cota del fondo = terreno del primer punto − profundidad**, la misma en toda la zanja; donde el terreno ya está a esa cota o por debajo no se excava («tramo sin excavar», regla 19). Las pendientes de fondo (CA-59) y la cota por vértice quedan para después.
@@ -69,7 +69,14 @@ Nada en el estado: el evaluador es puro y el comando ya existe. Hash del día 1 
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerraformingPlanEvaluatorTests" -m:1` con firmas que compilan (`Evaluate` lanza `NotImplementedException`; `CommandOf` es un esbozo que da la banda entera del primer trazo a la cota del fondo, sin filtrar; `IdOf` da `null`):
+```
+Evaluate_ATrenchAcrossAHollow_LeavesTheHollowOutAndWarnsOfIt
+   Assert.DoesNotContain() Failure: Filter matched in collection      <- las celdas de la vaguada siguen en el comando
+IdOf_EachReasonOfAWorkOrder_IsItsIdInTheGlossary(code: 1, id: "not_on_map")   Assert.Equal() Failure: Strings differ   (los 10 códigos)
+Evaluate_* / CommandOf_* (el resto)   System.NotImplementedException
+Con error! - Con error: 26, Superado: 2, Omitido: 0, Total: 28   (pasan los dos de IdOf con un código desconocido: null)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

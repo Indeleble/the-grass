@@ -140,4 +140,7 @@ public static class WorkOrderRejections
 
     /// <summary><c>cell_already_walled</c>: a cell of a wall already has a finished one.</summary>
     public static ReasonCode CellAlreadyWalled => new(10);
+
+    /// <summary>The text id of the glossary for a reason; null for a code that is not one of these.</summary>
+    public static string? IdOf(ReasonCode reason) => null;
 }
