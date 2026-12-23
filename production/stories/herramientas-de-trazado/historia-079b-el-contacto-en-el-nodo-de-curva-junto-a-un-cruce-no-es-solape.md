@@ -1,12 +1,13 @@
 # Historia 079b: El contacto en el nodo de curva junto a un cruce no es solape
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (la excepción a la regla 11 está en la especificación desde `25ba069d`). Diseñada por r624 el 2026-12-22: sustituye a la 079b-1 y la 079b-2 por decisión del usuario del 2026-12-22 («la alternativa simple»).
+> **Estado**: En curso (la excepción a la regla 11 está en la especificación desde `25ba069d`). Diseñada por r624 el 2026-12-22: sustituye a la 079b-1 y la 079b-2 por decisión del usuario del 2026-12-22 («la alternativa simple»).
+> **Rama**: sesion/r691-079b
 > **Capa**: Núcleo (evaluación del plano)
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-22
+> **Última actualización**: 2026-12-23
 
 ## Contexto
 **Origen**: CA-H079-7c. Con los tramos partidos (079), un trazo que cruza otro camino en X y tiene un nodo de curva N poco después queda así: el tramo P de X a N comparte X con la rama cruzada B, pero el tramo A que sale de N no comparte nodo con B, y `Touch` (`RoadPlanEvaluator.cs:469-476`, usado en `:364` con la red y en `:381` con el plano) da `overlap` si N queda a menos de la semisuma de anchos del eje de B. Con el camino de tierra (1,5 m): a 2 m de X, en cruces de menos de unos 48° (asin(1,5/2) ≈ 48,6°). Antes de la 079, P y A eran un solo tramo que compartía X con B y ese contacto no se miraba.
@@ -56,6 +57,24 @@ Quitar o mover el nodo generado (decidido que se mantiene); `node_spacing` junto
 - Depende de: 078 (integrada: `IsCurveNode`, `IsJoinedByACurveNode`) y de la excepción en la regla 11 (la escribe la principal). No depende de la 079: va **antes**, en su propia rama.
 - Desbloquea: 079 (CA-H079-7c espera «Construible» con ella integrada).
 - **Criterio de núcleo:** la principal decide si estos criterios pasan por `qa-tester` antes de repartirla (regla de especialistas de `sesiones.md`).
+
+## Evidencias
+**Fallo inicial** (r691, 2026-12-23, `CurveNodeContact.Touch` como firma con `NotImplementedException` y el evaluador sin tocar):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CurveNodeBesideACrossingTests" -m:1`
+```
+Con error NodeOfACurveBesideACrossing_At35Degrees_HasNoContactOverlap(tee: False, beyondTwoMetresMm: 0)
+   NotBuildable: overlap(0), NotBuildable: overlap(0;0), NotBuildable: overlap(0), Buildable:
+Con error BothBranchesRounded_AtRightAngles_HasNoContactOverlap
+   NotBuildable: overlap(0), NotBuildable: overlap(0), Buildable: , NotBuildable: overlap(0), NotBuildable: overlap(0), Buildable:
+Con error NodeOfACurve_UnderTheSpacing_IsNodeSpacingAndNotAContactOverlap(degrees: 35, underMm: 3)
+   NotBuildable: node_spacing(1996) overlap(0), ...
+Con error CurveNodeContact_LeavesOutOnlyTheEndVertex
+   System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error: 11, Superado: 10, Omitido: 1, Total: 22
+```
+La aserción que falla es `AssertNoContactOverlap`: hay `overlap` de contacto (un parámetro, `Touch`). También fallan así los otros dos de CA-1, el de CA-1b a 35°, el de CA-3 y el de CA-7.
+
+**Hallazgo al escribir los tests (bloquea «Construible»):** el código `overlap` sale de dos sitios: el contacto de dos bandas (`Touch`, un parámetro: 0 o la sección de la red) y la plataforma de una unión que no cabe en sus ramas (`JunctionBuilder`/`CompoundJunction`, `overlap(0;0)`). Medido el 2026-12-23 con el camino de tierra: la unión en X no cabe cuando N está más cerca que su esquina, porque la rama X→N acaba en N (antes de la 079 seguía por la curva). A 90° y 1,5 m cabe desde N a 2,8 m; a 35°, desde 6 m; a 90° con 4 m y N a 2,5 m, no. Así que ningún plano de CA-1, CA-1b, CA-2 (90° a 2 m, que la historia daba por «hoy ya lo es») ni CA-3 es Construible solo con esta regla. Las uniones y el ensamblador están en «Fuera de alcance»: los tests de esta historia comprueban que no queda `overlap` de contacto, y `PlansOfThisStory_AreBuildable` (omitido, con el motivo) guarda el «Construible» para la historia que deje seguir la rama de la unión más allá de un nodo de curva. `[PREGUNTA: aplicada la recomendada]` Decide la principal.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
