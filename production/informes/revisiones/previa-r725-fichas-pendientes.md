@@ -3,9 +3,24 @@
 Diff `main...sesion/r725-fichas-pendientes` (`ba94c6fa`): 3 fichas nuevas (render 041, herramientas 091 y 092), enlaces en la 089b y la fila TD-534. Sin código. Contrastado con `a4d581b9`. Sin `dotnet`, Godot ni SimCli: no se ha ejecutado ninguna prueba.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Hallazgos abiertos: 1
 
-## Hallazgos
+## Repaso de los arreglos (`ba94c6fa..d9044689`, 2026-12-23)
+Leído solo ese diff, más las fichas 088d y 089a y ADR-0017 D6. Cerrados el 1, el 2, el 3 y el 5; el 4, en parte. Queda abierto:
+
+6. **Menor** — `historia-092…md`, criterios 3 y 4 (sale del arreglo del 4): «Si la 092 se hace antes que la 088d, la 088d añade el muro al motivo y su texto» no se puede comprobar al cerrar la 092, y la ficha de la 088d no lo dice. Además no le cabe: la 088d ya tiene 5 archivos de 5 y los dos `tools.po` la llevarían a 7.
+   Escenario: se hace la 092 y después la 088d. Su sesión no lee la 092: con un muro pendiente, el clic en Excavar se rechaza sin un texto que hable del muro. Si la lee, se pasa de archivos y tiene que parar.
+   Corregir: que la 092 dependa también de la 088d («tras 089b y 088d»), quitar el criterio 3 y los condicionales del 1 y del 4, y sacar la 088d de «En serie con». Sigue en 4 archivos.
+
+| Hallazgo | Estado | Comprobación |
+|---|---|---|
+| 1 (serio) | Cerrado | La 041 está `Bloqueada`, cita D6 (coincide con el ADR, línea 141), dice que lo contradice y lleva la `[PREGUNTA]` con las dos opciones y el surco. TD-534 y la 089b lo reflejan. Cambiar D6 lo decide el usuario: no es un hallazgo |
+| 2 (medio) | Cerrado | La 091 depende de la 089a, en el estado y en «Dependencias» |
+| 3 (menor) | Cerrado | El rango está en la `[PREGUNTA]` y la fila de la especificación queda para la principal, con OK del usuario |
+| 4 (menor) | En parte | Deshacer: cerrado, con test en el controlador. Muro: pasa al 6 |
+| 5 (menor) | Cerrado | La 041 tiene criterio de medida, hueco en Evidencias y qué hacer si no cabe |
+
+## Hallazgos de la primera revisión (`ba94c6fa`)
 1. **Serio** — `historia-041…md`, «ADR» y criterio 3: la ficha contradice un ADR aprobado y no lo dice. Cita ADR-0017 D6 solo por «el faldón va a la altura del borde», pero D6 (`docs/40-decisiones/adr-0017-render-del-terreno.md:141`) dice «una malla sencilla y **fija**» y «**Se genera una vez al cargar**». Lo repiten la 020a (`:29`, y CA-H020a-5, `:38`: «con la partida en marcha no se reconstruye»).
    Escenario: la sesión implementa la 041 tal cual y el código incumple D6 sin que el usuario lo sepa. Además hay un efecto visible que no se le cuenta: `MapSkirt` prolonga cada celda del borde hasta `view_distance_m`, así que una zanja que llegue al borde se verá como un surco recto que sigue fuera del mapa hasta esa distancia.
    Corregir: citar la frase entera de D6, marcar el cambio con `[PREGUNTA]`, contar lo del surco (también en «Qué debe mirar el usuario») y sacar la ficha de `Lista` hasta que el usuario acepte cambiar D6. Quitar `Lista (historia … 041)` de TD-534 no hace falta: la historia existe.
