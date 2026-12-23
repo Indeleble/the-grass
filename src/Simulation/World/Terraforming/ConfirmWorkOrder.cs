@@ -142,5 +142,18 @@ public static class WorkOrderRejections
     public static ReasonCode CellAlreadyWalled => new(10);
 
     /// <summary>The text id of the glossary for a reason; null for a code that is not one of these.</summary>
-    public static string? IdOf(ReasonCode reason) => null;
+    public static string? IdOf(ReasonCode reason) => reason.Id switch
+    {
+        1 => "not_on_map",
+        2 => "building_in_footprint",
+        3 => "hydraulic_work",
+        4 => "overlaps_work_order",
+        5 => "batter_does_not_land",
+        6 => "slope_too_steep",
+        7 => "unknown_wall_material",
+        8 => "wall_without_support",
+        9 => "wall_too_high",
+        10 => "cell_already_walled",
+        _ => null,
+    };
 }
