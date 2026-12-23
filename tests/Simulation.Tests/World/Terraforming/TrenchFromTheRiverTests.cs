@@ -141,8 +141,11 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             Assert.True(DepthMm(river) >= _visibleMm, "the river has no visible water away from the edges");
 
             (int X, int Z)[] axes = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-            var (bank, outward) = axes.Select(axis => (Cell: FirstDry(river, axis), Axis: axis))
-                .MinBy(found => Distance(river, found.Cell));
+            var found = axes.Select(axis => (Cell: FirstDry(river, axis), Axis: axis))
+                .Where(candidate => candidate.Cell is not null)
+                .MinBy(candidate => Distance(river, candidate.Cell!.Value));
+            Assert.True(found.Cell is not null, "the river reaches the edge of the map along every axis");
+            var (bank, outward) = (found.Cell!.Value, found.Axis);
 
             return (bank, Step(bank, (-outward.X, -outward.Z), 1), outward);
         }
@@ -200,11 +203,18 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
                 .Select(at => new CellIndex((at.Item2 * _shape.WidthCells) + at.Item1));
         }
 
-        private CellIndex FirstDry(CellIndex from, (int X, int Z) axis)
+        // Null when the water runs to the edge of the map along this axis: there is no bank that way.
+        private CellIndex? FirstDry(CellIndex from, (int X, int Z) axis)
         {
             var cell = from;
             while (DepthMm(cell) >= _visibleMm)
             {
+                var (x, z) = (cell.Value % _shape.WidthCells + axis.X, cell.Value / _shape.WidthCells + axis.Z);
+                if (x < 0 || z < 0 || x >= _shape.WidthCells || z >= _shape.HeightCells)
+                {
+                    return null;
+                }
+
                 cell = Step(cell, axis, 1);
             }
 
