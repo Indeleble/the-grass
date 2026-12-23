@@ -319,6 +319,11 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | ancho inicial de la zanja de terreno (herramienta de terreno, 088a) | `default_trench_width_m` | T, E |
 | profundidad inicial de la zanja de terreno (088a) | `default_trench_depth_m` | T, E |
 | profundidad máxima de la zanja de terreno (088a) | `max_trench_depth_m` | T, E |
+| material inicial del muro libre (088a) | `default_wall_material` | T, E |
+| contexto de controles de las herramientas de trazado (088a) | `tools` | T |
+| acciones de la herramienta de terreno: excavar / rellenar / muro (088a) | `terrain_excavate` / `terrain_fill` / `terrain_wall` | T |
+| acciones de paso de altura: subir / bajar (088a) | `height_step_up` / `height_step_down` | T |
+| acciones de ancho de trazo: rueda / subir / bajar (088a) | `stroke_width_wheel` / `stroke_width_up` / `stroke_width_down` | T |
 | `altura_max_shaduf_m` (de obras hidráulicas) | `max_shaduf_lift_height_m` | E |
 | `altura_vertido_m` (de obras hidráulicas) | `discharge_height_m` | E |
 | `margen_propuesta_pasarela_m` | `footbridge_proposal_margin_m` | T |
