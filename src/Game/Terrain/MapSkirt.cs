@@ -42,10 +42,15 @@ public static class MapSkirt
         var alongX = AlongAxis(drawn.Columns, cell, viewDistanceM);
         var alongZ = AlongAxis(drawn.Rows, cell, viewDistanceM);
         // North and south run the whole width, so they also cover the four corners; west and east run between them.
+        // On the east and south the engine drops the last vertices of a coarse level, so its terrain can end short of
+        // the drawn edge (a gap of 2^(level+1) - 2 m). The skirt starts at the last cell centre of the map instead, under
+        // the flat margin, which has the same height: nothing is left uncovered at any level of detail.
+        var eastStart = (layout.WidthCells - 0.5f) * cell;
+        var southStart = (layout.HeightCells - 0.5f) * cell;
         builder.AddStrip(ground, alongX, north, north - viewDistanceM, horizontalAlong: true);
-        builder.AddStrip(ground, alongX, south, south + viewDistanceM, horizontalAlong: true);
+        builder.AddStrip(ground, alongX, southStart, south + viewDistanceM, horizontalAlong: true, UnderMargin);
         builder.AddStrip(ground, InnerOnly(alongZ), west, west - viewDistanceM, horizontalAlong: false);
-        builder.AddStrip(ground, InnerOnly(alongZ), east, east + viewDistanceM, horizontalAlong: false);
+        builder.AddStrip(ground, InnerOnly(alongZ), eastStart, east + viewDistanceM, horizontalAlong: false, UnderMargin);
 
         return new MeshInstance3D
         {
@@ -55,6 +60,9 @@ public static class MapSkirt
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
     }
+
+    // A technical value, not a design one: just enough to stop the skirt fighting the terrain margin over the same depth.
+    private const float UnderMargin = 0.02f;
 
     // The points along one side: a step past each end (the corner) and the centre of every drawn cell.
     private static float[] AlongAxis(int cells, float cell, float distance)
@@ -95,7 +103,8 @@ public static class MapSkirt
 
         // The strip is a row of quads between two lines parallel to the side: the one on the edge of the drawn terrain
         // and the one at the view distance. Each pair of vertices shares the height and colour of the edge cell.
-        public void AddStrip(EdgeGround ground, float[] along, float inner, float outer, bool horizontalAlong)
+        public void AddStrip(
+            EdgeGround ground, float[] along, float inner, float outer, bool horizontalAlong, float lowering = 0f)
         {
             var first = _vertices.Count;
             // North and east have the outer line on the side that makes the order clockwise from above.
@@ -103,7 +112,8 @@ public static class MapSkirt
             foreach (var position in along)
             {
                 var sampleAt = horizontalAlong ? (position, inner) : (inner, position);
-                var (height, colour) = ground.At(sampleAt.Item1, sampleAt.Item2);
+                var (edgeHeight, colour) = ground.At(sampleAt.Item1, sampleAt.Item2);
+                var height = edgeHeight - lowering;
                 AddVertex(horizontalAlong, position, inner, height, colour);
                 AddVertex(horizontalAlong, position, outer, height, colour);
             }
