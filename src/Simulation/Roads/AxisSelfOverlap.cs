@@ -87,14 +87,24 @@ internal static class AxisSelfOverlap
     public static int Between((int Vertex, int Chord) pair) =>
         pair.Chord > pair.Vertex ? (pair.Vertex + pair.Chord + 1) / 2 : (pair.Chord + 1 + pair.Vertex) / 2;
 
+    // A vertex on the chord is a contact whatever is around it (CA-H082-1): every chord is as close there. One at an
+    // end of the chord that is an end of the axis, as the last vertex of a closed axis, or the vertex next to it, as
+    // one a chord of a millimetre past a turn, is that end: the axis goes on through it, which is no contact
+    // (CA-H082-4). At any other vertex of the axis it is a contact, as an end closed on a vertex of its own (previa
+    // r667, m2).
     private static bool AreApartAndWithin(ReadOnlySpan<Mm2> axis, int vertex, int chord, int widthMm)
     {
         var point = axis[vertex];
         var (foot, along) = Foot(point, axis[chord], axis[chord + 1]);
         var squared = Squared(point.X - foot.X, point.Z - foot.Z);
-        if (squared > (double)widthMm * widthMm)
+        if (squared > (double)widthMm * widthMm || IsThroughAnEnd(axis, vertex, chord) || IsThroughAnEnd(axis, vertex, chord + 1))
         {
             return false;
+        }
+
+        if (squared <= RoundingMm * RoundingMm)
+        {
+            return true;
         }
 
         var nearer = DetMath.Sqrt(squared) - RoundingMm;
@@ -104,6 +114,10 @@ internal static class AxisSelfOverlap
             && !IsNearer(axis, vertex - 1, foot, nearer)
             && !IsNearer(axis, vertex, foot, nearer);
     }
+
+    private static bool IsThroughAnEnd(ReadOnlySpan<Mm2> axis, int vertex, int end) =>
+        (end == 0 || end == axis.Length - 1 || Math.Abs(end - vertex) == 1)
+        && Squared(axis[vertex].X - axis[end].X, axis[vertex].Z - axis[end].Z) <= RoundingMm * RoundingMm;
 
     // A chord of the axis, if there is one, comes nearer the point than the distance.
     private static bool IsNearer(ReadOnlySpan<Mm2> axis, int chord, (double X, double Z) point, double distance)

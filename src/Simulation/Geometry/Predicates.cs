@@ -82,6 +82,39 @@ public static class Predicates
         return byQuadrant != 0 ? Math.Sign(byQuadrant) : -Orientation(node, first, second);
     }
 
+    /// <summary>
+    /// Whether a way through a point, from one of its sides to the other, crosses another way through the same point:
+    /// one side of the other goes into each of the two angles the first one leaves there. A way that only touches the
+    /// other, or runs along it on one side, does not cross it.
+    /// </summary>
+    internal static bool Crosses(Mm2 point, (Mm2 Before, Mm2 After) way, (Mm2 Before, Mm2 After) other)
+    {
+        Mm2[] sides = [way.Before, way.After, other.Before, other.After];
+        if (Array.Exists(sides, side => side == point)
+            || CompareAngularOrder(point, way.Before, way.After) == 0
+            || IsAlong(point, way, other.Before)
+            || IsAlong(point, way, other.After))
+        {
+            return false;
+        }
+
+        return IsBetween(point, way, other.Before) != IsBetween(point, way, other.After);
+    }
+
+    // Whether the side points the same way as one of the two of the way.
+    private static bool IsAlong(Mm2 point, (Mm2 Before, Mm2 After) way, Mm2 side) =>
+        CompareAngularOrder(point, way.Before, side) == 0 || CompareAngularOrder(point, way.After, side) == 0;
+
+    // Whether the side lies anticlockwise from the side before and short of the side after.
+    private static bool IsBetween(Mm2 point, (Mm2 Before, Mm2 After) way, Mm2 side)
+    {
+        var (fromBefore, toAfter) = (CompareAngularOrder(point, way.Before, side), CompareAngularOrder(point, side, way.After));
+
+        return CompareAngularOrder(point, way.Before, way.After) < 0
+            ? fromBefore < 0 && toAfter < 0
+            : fromBefore < 0 || toAfter < 0;
+    }
+
     internal static long Cross(Mm2 origin, Mm2 first, Mm2 second) => checked(
         (((long)first.X - origin.X) * ((long)second.Z - origin.Z))
         - (((long)first.Z - origin.Z) * ((long)second.X - origin.X)));

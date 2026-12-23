@@ -165,11 +165,10 @@ internal sealed class SectionResolver
             return new InteriorStop(chord, RoadPlanTopology.SquaredDistance(_axis[chord], join.Foot), stop);
         });
 
-    // A section that crosses itself passes twice through a new node there, once on each chord. Two chords in a
-    // row share a vertex, and so do the first and the last of a closed section: they do not cross. Nor does a
-    // stroke that only touches itself at a vertex, as one turning back onto its line: it bends there (r434 n1, n2).
-    // [PREGUNTA: aplicada la recomendada] So a stroke crossing itself exactly through one of its vertices makes
-    // no node there either.
+    // A section that crosses itself passes twice through a new node there, once on each chord, also when it
+    // crosses exactly through one of its vertices (CA-H082-2). Two chords in a row share a vertex, and so do the
+    // first and the last of a closed section: they do not cross. Nor does a stroke that only touches itself at a
+    // vertex, as one turning back onto its line: it bends there (r434 n1, n2), and self_overlap rejects it.
     private IEnumerable<InteriorStop> SelfCrossings()
     {
         for (var i = 0; i + 1 < _axis.Length; i++)
@@ -177,7 +176,7 @@ internal sealed class SectionResolver
             for (var j = i + 2; j + 1 < _axis.Length; j++)
             {
                 var point = SameFromEitherSide(_axis[i], _axis[i + 1], _axis[j], _axis[j + 1]);
-                if (point is { } at && IsWithinBoth(at, i, j) && !IsOnTheNetwork(at))
+                if (point is { } at && at != _axis[0] && at != _axis[^1] && PassesAcross(at, i, j) && !IsOnTheNetwork(at))
                 {
                     var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
                     yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
@@ -187,8 +186,19 @@ internal sealed class SectionResolver
         }
     }
 
-    private bool IsWithinBoth(Mm2 point, int first, int second) =>
-        point != _axis[first] && point != _axis[first + 1] && point != _axis[second] && point != _axis[second + 1];
+    // Two chords that cross between their ends always pass across (the point is rounded there, so it is not looked
+    // at again). At a vertex, each pass goes from the axis just before it to just after: the ends of its chord, or
+    // the vertices on either side of the one it is; the second goes from one side of the first to the other.
+    private bool PassesAcross(Mm2 point, int first, int second) =>
+        (!IsAVertexOf(point, first) && !IsAVertexOf(point, second))
+        || Predicates.Crosses(point, AroundOnChord(point, first), AroundOnChord(point, second));
+
+    private bool IsAVertexOf(Mm2 point, int chord) => point == _axis[chord] || point == _axis[chord + 1];
+
+    private (Mm2 Before, Mm2 After) AroundOnChord(Mm2 point, int chord) =>
+        point == _axis[chord] ? (_axis[chord - 1], _axis[chord + 1])
+        : point == _axis[chord + 1] ? (_axis[chord], _axis[chord + 2])
+        : (_axis[chord], _axis[chord + 1]);
 
     // There the node is the one on the existing section, which both sections share.
     private bool IsOnTheNetwork(Mm2 point) =>
