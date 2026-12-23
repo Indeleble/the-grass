@@ -27,7 +27,16 @@ public sealed class DrawingToolDataTests : IDisposable
                 GuideDistanceStepM: 1,
                 AutoAngleSnapDeg: 4,
                 GuideVisibleLengthM: 40,
-                AutoPerpendicularEnabled: true),
+                AutoPerpendicularEnabled: true,
+                HeightStepM: 0.25,
+                MinStrokeWidthM: 2,
+                MaxStrokeWidthM: 20,
+                StrokeWidthStepM: 2,
+                DefaultTrenchWidthM: 2,
+                DefaultTrenchDepthM: 1,
+                MaxTrenchDepthM: 5,
+                MinAreaM2: 4,
+                DefaultWallMaterial: "stone"),
             drawing);
     }
 

@@ -14,7 +14,16 @@ public sealed record DrawingToolParameters(
     double GuideDistanceStepM,
     double AutoAngleSnapDeg,
     double GuideVisibleLengthM,
-    bool AutoPerpendicularEnabled);
+    bool AutoPerpendicularEnabled,
+    double HeightStepM,
+    double MinStrokeWidthM,
+    double MaxStrokeWidthM,
+    double StrokeWidthStepM,
+    double DefaultTrenchWidthM,
+    double DefaultTrenchDepthM,
+    double MaxTrenchDepthM,
+    double MinAreaM2,
+    string DefaultWallMaterial);
 
 /// <summary>How the parameters of the drawing tools are loaded from data/.</summary>
 public static class DrawingToolBinding
@@ -49,7 +58,16 @@ public static class DrawingToolBinding
             Number(values, "guide_distance_step_m"),
             Number(values, "auto_angle_snap_deg"),
             Number(values, "guide_visible_length_m"),
-            values["auto_perpendicular_enabled"]!.GetValue<bool>());
+            values["auto_perpendicular_enabled"]!.GetValue<bool>(),
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            string.Empty);
     }
 
     // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.

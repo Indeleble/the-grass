@@ -1,0 +1,60 @@
+using System.Linq;
+using TheGrass.Content;
+using TheGrass.Game.Valley;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Tests.Hosting;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>Story tools 088a: the keys of the height and of the width of the stroke in the real controls.</summary>
+public sealed class TerrainToolControlsDataTests
+{
+    private static readonly ConvertedControls Controls =
+        ControlsDataConversion.Convert(BaseGameContent.Controls(BaseGameContent.LoadWithPresentation(RepositoryData.Find())));
+
+    private static readonly ActionResolver Resolver = new(Controls.Catalogue, Controls.Bindings, Controls.MovementKeys);
+
+    [Fact]
+    public void BaseData_ToolsContext_IsLevelThree()
+    {
+        Assert.Equal(3, Controls.Catalogue.Contexts.Single(context => context.Id == "tools").Level);
+    }
+
+    [Theory]
+    [InlineData("terrain_excavate")]
+    [InlineData("terrain_fill")]
+    [InlineData("terrain_wall")]
+    public void BaseData_TerrainProfilesOfH3_HaveTheToolsContext(string profile)
+    {
+        Assert.Contains("tools", Profile(profile).Contexts);
+    }
+
+    [Theory]
+    [InlineData("PageUp", KeyModifiers.None, InputGesture.Press, "height_step_up")]
+    [InlineData("PageDown", KeyModifiers.None, InputGesture.Press, "height_step_down")]
+    [InlineData("PageUp", KeyModifiers.Ctrl, InputGesture.Press, "stroke_width_up")]
+    [InlineData("PageDown", KeyModifiers.Ctrl, InputGesture.Press, "stroke_width_down")]
+    [InlineData("mouse_wheel", KeyModifiers.Ctrl, InputGesture.Wheel, "stroke_width_wheel")]
+    [InlineData("mouse_wheel", KeyModifiers.None, InputGesture.Wheel, "zoom_wheel")]
+    public void BaseData_Excavate_ResolvesTheKeysOfTheTools(string input, KeyModifiers modifiers, InputGesture gesture, string expected)
+    {
+        Assert.True(Resolver.TryResolve(Profile("terrain_excavate"), new KeyPress(input, string.Empty, modifiers), gesture, Always.Met, out var action));
+        Assert.Equal(expected, action);
+    }
+
+    [Fact]
+    public void BaseData_NoTool_PageUpDoesNothing()
+    {
+        Assert.False(Resolver.TryResolve(Profile("no_tool"), new KeyPress("PageUp", string.Empty), InputGesture.Press, Always.Met, out _));
+    }
+
+    private static InputProfile Profile(string id) => Controls.Catalogue.Profiles.Single(profile => profile.Id == id);
+
+    private sealed class Always : IActionConditions
+    {
+        public static readonly Always Met = new();
+
+        public bool IsMet(string action) => true;
+    }
+}
