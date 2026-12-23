@@ -27,6 +27,10 @@ public sealed record WorkOrderEvaluation(
     /// mark them.</summary>
     public IReadOnlyList<CellIndex> TooHigh { get; init; } = [];
 
+    /// <summary>The part of <see cref="Work"/> that prepares the automatic stockpiles forecast. It depends on the
+    /// room in the stockpiles, so what was seen is compared without it (trace tools, rule 4).</summary>
+    public Duration StockpilePreparation { get; init; }
+
     public bool IsBuildable => Reason == ReasonCode.None;
 
     public Duration Work => new(Segments.Sum(segment => segment.Work.Milliseconds));
@@ -145,15 +149,19 @@ public sealed class WorkOrderValidation
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
         }
 
+        var earthworks = SegmentsOf(OwnCells(surface, area, road), surface.Footprint, out var preparation);
         return new WorkOrderEvaluation(
             reason,
             surface.Footprint.Cells,
             [
                 .. EmptyingsOf(surface.Footprint),
                 .. WallPlan.Segments(_parameters, planned),
-                .. SegmentsOf(OwnCells(surface, area, road), surface.Footprint),
+                .. earthworks,
             ],
-            planned);
+            planned)
+        {
+            StockpilePreparation = preparation,
+        };
     }
 
     // One per stockpile or storage the footprint treads on, before every other segment (rule 5). The ground
@@ -336,7 +344,10 @@ public sealed class WorkOrderValidation
     }
 
     // Each cut also carries the preparation of the automatic stockpiles it is _forecast to make (CA-69a).
-    internal SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint)
+    internal SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint) =>
+        SegmentsOf(changed, footprint, out _);
+
+    private SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint, out Duration preparation)
     {
         var segments = SegmentPlan.Of(_terrain.Shape, _parameters, changed).Segments;
         long[] cuts =
@@ -344,7 +355,9 @@ public sealed class WorkOrderValidation
             .. segments.Where(segment => segment.Kind == SegmentKind.Cut)
                 .Select(segment => VolumeOf(segment).CubicCentimetres),
         ];
-        var automatics = new Queue<int>(_forecast.AutomaticsFor(cuts, footprint.Cells));
+        var forecast = _forecast.AutomaticsFor(cuts, footprint.Cells);
+        preparation = new Duration(forecast.Sum(made => made * _parameters.StockpilePreparation.Milliseconds));
+        var automatics = new Queue<int>(forecast);
 
         return
         [
