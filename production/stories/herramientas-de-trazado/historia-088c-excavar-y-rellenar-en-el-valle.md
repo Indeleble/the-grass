@@ -1,13 +1,13 @@
 # Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 088b, 088b2 y 088b3; captura tras render 026)
+> **Estado**: Lista (tras 088b y 088b2; 088b3 y render 026 ya integradas)
 > **Capa**: Presentación
 > **Tipo**: Visual (la lógica comprobable está en 088b, 088b2 y 088b3)
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r683: rehecha; antes «excavar y rellenar en el valle»)
+> **Última actualización**: 2026-12-23 (r723, story-readiness: líneas al día; 5 archivos: se añade la raíz, que no daba el evaluador)
 
 ## Contexto
 **Origen**: plan del MVP, H3 («excavo una zanja desde el río y veo llegar el agua») y decisión del usuario del 2026-12-23 (la zanja se traza como un camino). Es la historia de cableado de la herramienta (práctica 4 de épica): con ella la zanja es **jugable**, con obra al instante y sin colonos. El agua sigue sola al terreno: los cambios de cota ya llegan al agua (`src/Simulation/Water/WaterProcesses.cs`, `WaterElevationEdits.cs`) y el relieve dibujado se vuelve a subir por trozos sucios (render 017, 031, 037).
@@ -17,28 +17,31 @@
 **Pruebas**: CA-56c, CA-03d (la parte del terreno), CA-97 (solo el plano sin confirmar y el resultado) y la captura de H3.
 **Requisitos**: TR-trazado-010.
 **ADR**: ADR-0016 (aprobado), D6 y D7; ADR-0017 (aprobado), dibujo sobre el terreno; ADR-0010 y ADR-0011 (aprobados); ADR-0029 (aprobado), raíz de composición.
-**Ensamblados**: Game (y un parámetro en Presentation) · **APIs de Godot**: `Node3D`, `Camera3D`, `_UnhandledInput`, `Label3D` o la etiqueta que use `PlanDrawing`
+**Ensamblados**: Game (y un parámetro en Presentation y una propiedad en la raíz de Simulation) · **APIs de Godot**: `Node3D`, `Camera3D`, `_UnhandledInput`, `Label3D` o la etiqueta que use `PlanDrawing`
 
-### Qué hay hoy (leído en el código, `7ce90638`)
-- `ValleyView` crea `RoadToolNode` en código (`src/Game/Valley/ValleyView.cs:59`), monta el plano de caminos (`:134`), `RoadToolSession` (`:161`) y `RoadToolFeed` (`:191`), y ya da al selector un `ToolPlan` propio para el terreno (`:198`).
+### Qué hay hoy (leído en el código, `052469a5`)
+- `ValleyView` crea `RoadToolNode` en código (`src/Game/Valley/ValleyView.cs:60`), monta el plano de caminos (`:136`), `RoadToolFeed` (`:143`, construido en `:206-213`, que crea por dentro la `CaptureBuilder`) y `RoadToolSession` (`:168`), y ya da al selector un `ToolPlan` propio para el terreno (`:219`).
 - `ToolSelectorBar` y `ToolPanel` ya ofrecen la herramienta de terreno y sus seis subherramientas; el panel es uno solo (088b2 decide quién manda).
+- **La sesión no da el evaluador de la zanja.** `TerraformingPlanEvaluator` pide un `ISubstrateCatalogueReader` (`TerraformingPlanEvaluator.cs:42`, `:122-148`) y `RoadPlanning` (`src/Simulation/Session/SessionRoads.cs:20-21`, `:73-80`) solo expone las reglas de caminos, los lectores de la captura y la forma del mapa. Hay que añadirlo en la raíz.
 
 ## Criterios de aceptación
+- [ ] La raíz expone el evaluador de terreno: `RoadPlanning` gana el `TerraformingPlanEvaluator` de la partida, con los sustratos en el orden de los bytes del terreno (los mismos de `PlanningOf`). Test en `Simulation.Tests` antes que el cambio (firma que compile primero; aserción que falla: con una zanja sobre una captura de la partida, el coste de corte no lleva el id del sustrato que hay debajo). No cambia estado ni hash.
 - [ ] `RoadToolInput` recibe la herramienta y las subherramientas en que dibuja (por defecto `Roads` y `Draw`; el terreno le da `Excavate`, y la 089b y la 088d añaden `Fill` y `Wall` sin tocarlo): con `Terrain`/`Excavate` activa, el clic coloca el punto en el plano de terreno y no en el de caminos (CA-03d). Test antes que el cambio (aserción que falla: con `Terrain`/`Excavate` activa, `Click` devuelve `false` y el plano de terreno sigue vacío). Los tests de caminos siguen en verde sin cambiarlos.
-- [ ] Cableado (por captura: `tests/` no tiene `Game.Tests` y el nodo usa Godot): con la herramienta de terreno y Excavar, cada clic sobre el terreno coloca un punto del trazo (también sobre un camino o un encargo existente, CA-56c); el doble clic termina el trazo; AvPág y RePág cambian la profundidad y Ctrl+rueda y Ctrl+AvPág/RePág el ancho (acciones de la 088a, resueltas con el perfil de la subherramienta activa); Intro y el botón «Confirmar» confirman; deshacer, rehacer y descartar del panel, Esc y el clic derecho actúan sobre el plano de terreno.
+- [ ] Cableado (por captura: `tests/` no tiene `Game.Tests` y el nodo usa Godot): con la herramienta de terreno y Excavar, cada clic sobre el terreno coloca un punto del trazo (también sobre un camino o un encargo existente, CA-56c); el doble clic termina el trazo; AvPág y RePág cambian la profundidad y Ctrl+rueda y Ctrl+AvPág/RePág el ancho (acciones de la 088a, resueltas con el perfil de la subherramienta activa); Intro y el botón «Confirmar» confirman; deshacer, rehacer y descartar del panel, Esc y el clic derecho actúan sobre el plano de terreno. Con el diálogo de descartar abierto, Intro no confirma (mismo `DialogInputGuard` que caminos, `ValleyView.cs:155`).
 - [ ] El panel muestra solo el estado del plano de la herramienta abierta y sus botones van a ella: `TerrainToolSession` usa `ActivePanelSource` (088b2); se comprueba por captura (con la de terreno, el resumen y el contador de terreno; «Confirmar» confirma la zanja; un cambio en la cola de caminos no le pisa el panel).
 - [ ] CA-03d (terreno): con un plano de caminos pendiente y la de terreno activa, el clic dibuja la zanja y no cambia el de caminos; al volver a caminos, su plano sigue ahí.
 - [ ] Dibujo (captura, la revisa el usuario): la zanja se ve como las celdas que se van a excavar (no la banda de ancho exacto; con ancho 2 m, una o dos filas según el desfase, H1 de la previa r684), del color de su clase (Construible, No construible, sin respuesta), prolongada hasta el cursor mientras se dibuja (fantasma de la 088b3); junto al cursor, el ancho elegido y la profundidad en metros («2,0 m · 1,00 m»). Sin casillas ni rejilla (D37, CA-97).
-- [ ] **Captura de H3** (la revisa el usuario; necesita render 026 integrada): en el valle, semilla 1, una zanja de 2 m de ancho y unos 40 m desde la orilla seca del río hacia fuera, con la profundidad que deja el fondo por debajo de la lámina: antes de confirmar, la banda Construible; tras confirmar, la zanja excavada en el paso siguiente y el agua entrando hasta llenarla. Otra ladera abajo, para que el usuario vea el «tramo sin excavar» donde el suelo baja del fondo. **Qué debe mirar el usuario**: que lo dibujado (las celdas) coincide con lo excavado, aunque el ancho de la etiqueta sea 2 m y se vean dos filas; que los taludes quedan fuera del ancho; las esquinas de un quiebro (bisel, 087a).
+- [ ] **Captura de H3** (la revisa el usuario): en el valle, semilla 1, una zanja de 2 m de ancho y unos 40 m desde la orilla seca del río hacia fuera, con la profundidad que deja el fondo por debajo de la lámina: antes de confirmar, la banda Construible; tras confirmar, la zanja excavada en el paso siguiente y el agua entrando hasta llenarla. Otra ladera abajo, para que el usuario vea el «tramo sin excavar» donde el suelo baja del fondo. **Qué debe mirar el usuario**: que lo dibujado (las celdas) coincide con lo excavado, aunque el ancho de la etiqueta sea 2 m y se vean dos filas; que los taludes quedan fuera del ancho; las esquinas de un quiebro (bisel, 087a). Hasta la 088e, los costes del resumen salen con su id interno (`terraforming_work`…, `ToolPanel.cs:326-331`): no es un fallo de esta historia.
 - [ ] Medida (riesgo (b) del plan; la anota la sesión si puede y, si no, queda pendiente en reposo): tiempo del fotograma en el que llegan juntos el relieve y la lámina tras confirmar la zanja de 40 m, con el presupuesto de render de `docs/20-arquitectura/rendimiento.md`.
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 5 (≤ 5).
 - src/Game/Tools/TerrainToolNode.cs (nuevo: entrada, teclas de profundidad y ancho, su `PlanDrawing` y la etiqueta junto al cursor; creado en código desde `ValleyView`, sin tocar `Valley.tscn`)
 - src/Game/Tools/TerrainToolSession.cs (nuevo: como `RoadToolSession`, con `ActivePanelSource`)
-- src/Game/Valley/ValleyView.cs (monta `TerrainToolFeed` encadenado con `RoadToolFeed`, el controlador, el nodo y la sesión; el evaluador con `game.Session.RoadPlanning.ReadersOf`, que ya da la captura con los parámetros de terraformación)
+- src/Game/Valley/ValleyView.cs (saca la `CaptureBuilder` de `RoadToolFeedOf` para compartirla, monta `TerrainToolFeed` encadenado con `RoadToolFeed`, el controlador, el nodo y la sesión). Hoy tiene 278 líneas: si pasa de unas 300, el montaje de herramientas se extrae después, en un commit o historia de refactor
 - src/Presentation/Tools/RoadToolInput.cs (la herramienta y las subherramientas en que dibuja)
-Tests: el de `RoadToolInput` con el terreno (en `tests/Presentation.Tests/Tools/`); lo demás, por captura.
+- src/Simulation/Session/SessionRoads.cs (`RoadPlanning` da el evaluador de terreno)
+Tests: el de `RoadToolInput` con el terreno (en `tests/Presentation.Tests/Tools/`) y el de la raíz (en `tests/Simulation.Tests/Session/`); lo demás, por captura.
 
 ## Fuera de alcance
 - Lo de «Fuera de alcance» de la 088b; el imán y el segundo clic (ver Contexto); rellenar (089b) y el muro libre (088d); la ficha del encargo y Ctrl+clic (regla 26); marcas del encargo confirmado (en modo de validación se aplica en el paso siguiente).
@@ -46,14 +49,16 @@ Tests: el de `RoadToolInput` con el terreno (en `tests/Presentation.Tests/Tools/
 
 ## Deuda
 - `comprobar-deuda.ps1`: CARPETA TD-519 en `src/Game/Tools/` (valores de la marca de la órbita en código): su disparador no se cumple aquí; los colores de la clase salen de donde los lee `PlanDrawing` hoy, sin números nuevos en código.
+- EXACTA **TD-534** (`ValleyView.cs` y `MapSkirt.cs`: el faldón del mapa no se rehace): **su disparador se cumple con esta historia**, la primera que deja cambiar celdas del borde. No cabe en el presupuesto (`MapSkirt.cs` sería el sexto): necesita historia propia. En la captura, no excavar junto al borde del mapa.
+- CARPETA en `src/Simulation/Session/` (TD-437, 439, 440, 445-447, 475, 486, 492, 517, 521, 525): ningún disparador se cumple al añadir una propiedad.
 
 ## Qué cambia en el hash, la huella y el soak
-Nada en la simulación: la herramienta envía un comando que ya existe. Sin soak; la sesión comprueba el punto del día 1 12:00 si toca la raíz.
+Nada en el estado ni en el hash: la herramienta envía un comando que ya existe y la raíz solo expone el evaluador. Sin soak; la sesión comprueba el punto del día 1 12:00 (toca la raíz).
 
 ## Dependencias
-- Depende de: 088b, 088b2, 088b3; **render 020a integrada** (comparte `ValleyView.cs`; en serie); render 026 integrada para la captura del agua (sin ella, la historia queda `Implementada` con la captura pendiente).
+- Depende de: 088b, 088b2; ya integradas: 088b3, render 020a y render 026.
 - Desbloquea: 088e, 089b y 088d (la herramienta en pantalla).
-- En serie con: cualquier historia que toque `ValleyView.cs`, `RoadToolSession.cs` o `RoadToolInput.cs`.
+- En serie con: cualquier historia que toque `ValleyView.cs`, `RoadToolSession.cs`, `RoadToolInput.cs` o `SessionRoads.cs`.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: captura con godot-mcp-runtime revisada por el usuario; el test de `RoadToolInput` antes que su cambio.
@@ -63,6 +68,6 @@ Nada en la simulación: la herramienta envía un comando que ya existe. Sin soak
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: sin cambio de estado; punto del día 1 12:00)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
