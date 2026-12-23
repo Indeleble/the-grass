@@ -30,7 +30,22 @@ Filtro sin modelo: no aplica (solo `production/`). Contrastado con la especifica
 ## Fichas de más
 Ninguna sobra: 088b0 (2 archivos) no cabe en 088b (3 → 5 sin margen), 088d0 paga TD-512 con su commit `fix` aparte y 089a es el único evaluador del relleno; fundir 089a en 087 mezclaría H3 de la zanja con lo posterior que el usuario pidió después.
 
-Nota de proceso: durante la revisión copié por error las fichas de la rama en mi worktree (staged) y las devolví; quedan 5 archivos sin seguimiento (`historia-087a`, `088b0`, `088c0`, `089a`, `089b`) que NO van en el commit y la principal puede borrar.
+## Repaso tras los arreglos (`4de30ab3`..`sesion/r683-fichas-zanja`, solo fichas)
+| H | Estado | Verificado en |
+|---|---|---|
+| 1 | Corregido | Ancho mínimo y paso de 2 m (088a, 088b CA-59b); 088b3 dibuja el contorno de las celdas de `StrokeBand.Cells`; 088c reescribe el criterio de captura (una o dos filas). Queda un `[PREGUNTA]` aplicada, pendiente del usuario: sube el mínimo de la especificación aprobada de 1 a 2 m solo para la zanja, y necesita `/propagate-design-change` si lo confirma. |
+| 2 | Corregido | Nueva 088e «Cancelar la última zanja» (botón en el panel, comando `terraforming.cancel` ya existente), enlazada desde 087, 088c y su «Desbloquea». 4 archivos de producción; el quinto solo si falta un lector de encargos abiertos, con parada anotada. |
+| 3 | Corregido | 087 fija qué hacer si el agua no entra en el test de cruce. |
+| 4 | Corregido | 087, 088b y 089a ya no listan 088c0 ni 087 como paralelas. |
+| 5 | Corregido | 088a ya no dice que faltan `height_step_m` y `min_area_m2` en el glosario. |
+| 6 | Corregido | `max_ditch_depth_m` = 5 (088a, con comprobación cruzada) y tope en 088b CA-58. |
+| 7 | Corregido | 087a sin `Outline`: sigue S, con alcance recortado anotado. |
+| 8 | Corregido en fichas | 088c0 absorbida por 088b3 (4 archivos); sin referencias sueltas a `088c0` ni `Outline` salvo notas históricas. El índice de épica sigue siendo trabajo de la principal al integrar, como se dijo. |
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 8
+Hallazgos nuevos: ninguno. Comprobado: 088b3 queda en 4 archivos de producción, y las dependencias no crean ciclos (088e → 088c).
+Para la principal al integrar: actualizar `production/epics/herramientas-de-trazado.md` (filas 087a, 088b0, 088b3, 088e, 089a, 089b; 088c0 ya no existe), pasar `comprobar-epicas.ps1` y `comprobar-spikes.ps1`, y llevar el `[PREGUNTA]` del ancho mínimo al usuario.
+
+Nota de proceso: el árbol de este worktree queda limpio; los archivos sin seguimiento que mencioné en la primera ronda ya no están.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
