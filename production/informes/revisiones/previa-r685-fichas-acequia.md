@@ -54,7 +54,14 @@ Lo bueno: cadena sin ciclos (002 → 007/008 → 009 → 010 → 012 → 016 →
 ## Hallazgo nuevo
 | # | Gravedad | Dónde | Hallazgo |
 |---|---|---|---|
-| 13 | menor | historia-012 «Archivos» (Producción: 2) | El recuento omite los enlaces de búferes: el conjunto de uniformes del paso se arma en `src/WaterGpu/GpuWaterCore.cs:191` (`_stepSet`) y el de la lámina en `GpuWaterSurface.cs`; para que `water_step.glsl`/`water_surface.glsl` lean los registros hay que tocarlos (salvo que la 011 ya los enlace, cosa que su ficha no dice). Real probable: 4, dentro del tope. Arreglo: listar `GpuWaterCore.cs` y `GpuWaterSurface.cs` (o decir en 011 que enlaza los búferes) y corregir «Producción: 2». No bloquea. |
+| 13 (cerrado, ver segundo repaso) | menor | historia-012 «Archivos» (Producción: 2) | El recuento omite los enlaces de búferes: el conjunto de uniformes del paso se arma en `src/WaterGpu/GpuWaterCore.cs:191` (`_stepSet`) y el de la lámina en `GpuWaterSurface.cs`; para que `water_step.glsl`/`water_surface.glsl` lean los registros hay que tocarlos (salvo que la 011 ya los enlace, cosa que su ficha no dice). Real probable: 4, dentro del tope. Arreglo: listar `GpuWaterCore.cs` y `GpuWaterSurface.cs` (o decir en 011 que enlaza los búferes) y corregir «Producción: 2». No bloquea. |
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Segundo repaso (`5706069b..de7ab4b1`)
+| # | Estado |
+|---|---|
+| 13 | Cerrado: 012 pasa a «Producción: 3» y añade `GpuWaterSurface.cs` (la lámina se arma ahí, `UniformSetCreate` línea 121). Los enlaces de `_stepSet` (`GpuWaterCore.cs:191`) los asume la 011, cuya ficha lista `GpuWaterCore.cs` (línea 36). Deuda de la 012 ajustada a tres archivos. |
+
+Sin hallazgos nuevos. Los 13 quedan cerrados (el 9 pasa a la principal como nota ya escrita en la 005, no es defecto de la rama).
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
