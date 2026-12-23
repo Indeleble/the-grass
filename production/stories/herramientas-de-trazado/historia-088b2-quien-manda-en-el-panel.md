@@ -1,11 +1,11 @@
 # Historia 088b2: Quién manda en el panel: el estado que se muestra y a quién van sus botones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r732-terreno-088b2
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r723, previa r724: el panel se limpia al perder el turno)
 
@@ -18,9 +18,9 @@
 **Ensamblado**: Presentation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] `ActivePanelSource` (clase pura y sin estado): dada la herramienta activa (`ToolKind?`) y las fuentes de cada herramienta (resumen, calculando, hay plano, deshacer, rehacer, cola, resultado), devuelve el estado de la activa y a quién van los botones (`Roads`, `Terrain` o nadie). El estado es un tipo propio de `Presentation` (`ToolPanelState` vive en `Game`, `ToolPanel.cs:16-27`): la sesión lo convierte. Test antes que la implementación (aserción que falla: con `ToolKind.Terrain` activa y un cambio en la cola de caminos, el estado devuelto es el de terreno y los botones van a `Terrain`).
-- [ ] Con ninguna herramienta de plano abierta, el estado es el vacío y los botones no van a nadie (no confirman ni descartan caminos).
-- [ ] Al pasar de una herramienta a otra el estado cambia en el mismo fotograma y no queda el de la anterior.
+- [x] `ActivePanelSource` (clase pura y sin estado): dada la herramienta activa (`ToolKind?`) y las fuentes de cada herramienta (resumen, calculando, hay plano, deshacer, rehacer, cola, resultado), devuelve el estado de la activa y a quién van los botones (`Roads`, `Terrain` o nadie). El estado es un tipo propio de `Presentation` (`ToolPanelState` vive en `Game`, `ToolPanel.cs:16-27`): la sesión lo convierte. Test antes que la implementación (aserción que falla: con `ToolKind.Terrain` activa y un cambio en la cola de caminos, el estado devuelto es el de terreno y los botones van a `Terrain`).
+- [x] Con ninguna herramienta de plano abierta, el estado es el vacío y los botones no van a nadie (no confirman ni descartan caminos). (`With_no_tool_open_…`)
+- [x] Al pasar de una herramienta a otra el estado cambia en el mismo fotograma y no queda el de la anterior. (`Changing_tool_leaves_nothing_…`; en el juego, la 088c)
 - [ ] Cableado (sin test: lo verifica la captura de la 088c): `RoadToolSession` solo escribe el panel si `ActivePanelSource` le da el turno (también cuando solo cambia la cola de caminos) y, **al perderlo, escribe una vez** el estado que da la clase (vacío mientras no haya fuente de terreno), para que no queden a la vista los problemas, el coste ni «Descartar» de caminos; `TerrainToolSession`, que nace en la 088c, hace lo mismo allí.
 
 ## Archivos
@@ -45,8 +45,19 @@ Nada. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-23): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ActivePanelSourceTests"`, con la firma sin comportamiento (`Of` devuelve un turno sin estado): 5 fallan por `Assert.Equal() Failure: Values differ`. Ejemplo, `With_terrain_active_a_change_in_the_roads_queue_shows_nothing_of_the_roads`:
+```
+Expected: PanelPlanState { Summary = , IsCalculating = True, HasPlan = True, CanUndo = False, CanRedo = True, Queued = 1, Outcome =  }
+Actual:   null
+```
+**Verde final** (2026-12-23): `dotnet build -m:1` 0 avisos · `dotnet format --verify-no-changes` sin cambios · `ActivePanelSourceTests` 5/5 · `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2372/2372, Simulation 9286 pasan y 1 omitido, 0 fallan. Sin lentas: no cambian `Simulation` ni `data/`.
+**Deuda**: `comprobar-deuda.ps1 -Rama`: solo CARPETA TD-519; su disparador no se cumple (no se toca la marca de la órbita).
+
+## Revisión de código
+Fecha: 2026-12-23 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `ActivePanelSource.cs`, `RoadToolSession.cs`
+Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos y batería rápida en verde. Autorrevisión.
+1. Con dos sesiones sobre un panel, la que pierde el turno escribe el estado vacío (`RoadToolSession.cs`, `WritePanel`) — Consecuencia: si en la 088c la sesión del terreno corre en el fotograma antes que la de caminos, al pasar de terreno a caminos o al revés el vacío de la que pierde puede pisar el estado de la que gana, hasta su siguiente cambio — Propuesta: la 088c escribe primero la que pierde (o una sola llamada a `ActivePanelSource.Of` con las dos fuentes) y lo mira en su captura.
+2. Los botones del panel siguen cableados solo a `RoadToolFeed`, que los ignora con su herramienta cerrada — Consecuencia: ninguna hoy; con terreno abierto no hacen nada hasta que la 088c los cablee — Propuesta: 088c.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
