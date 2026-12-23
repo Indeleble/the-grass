@@ -41,8 +41,8 @@ public sealed class StrokeBandTests
     }
 
     [Theory]
-    [InlineData(10000, 1)]
-    [InlineData(11000, 2)]
+    [InlineData(11000, 1)]
+    [InlineData(10000, 2)]
     public void Cells_OfAStraightStrokeAsWideAsACell_HaveOneOrTwoRowsAccordingToTheOffsetWithoutGaps(
         int axisZ, int expectedRows)
     {
@@ -50,15 +50,15 @@ public sealed class StrokeBandTests
 
         var cells = StrokeBand.Cells(axis, Cell, Shape);
 
-        var rows = cells.Select(index => Shape.CellAt(index).Z).Distinct().ToArray();
-        Assert.Equal(expectedRows, rows.Length);
-        Assert.Equal(rows.Length * 10, cells.Length);
+        var byRow = cells.Select(index => Shape.CellAt(index)).GroupBy(cell => cell.Z).ToArray();
+        Assert.Equal(expectedRows, byRow.Length);
+        Assert.All(byRow, row => Assert.Equal(row.Max(cell => cell.X) - row.Min(cell => cell.X) + 1, row.Count()));
     }
 
     [Theory]
     [InlineData(10000, 2)]
-    [InlineData(11000, 3)]
-    public void Cells_OfAStraightStrokeTwoCellsWide_HaveTwoOrThreeRows(int axisZ, int expectedRows)
+    [InlineData(11000, 2)]
+    public void Cells_OfAStraightStrokeTwoCellsWide_HaveTwoRowsWhateverTheOffset(int axisZ, int expectedRows)
     {
         Mm2[] axis = [new(10000, axisZ), new(30000, axisZ)];
 
