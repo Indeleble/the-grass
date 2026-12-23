@@ -1,0 +1,68 @@
+# Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Lista (tras 088b, 088b2, 088b3 y 088c0; captura tras render 026)
+> **Capa**: Presentación
+> **Tipo**: Visual (la lógica comprobable está en 088b, 088b2 y 088c0)
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-23 (r683: rehecha; antes «excavar y rellenar en el valle»)
+
+## Contexto
+**Origen**: plan del MVP, H3 («excavo una zanja desde el río y veo llegar el agua») y decisión del usuario del 2026-12-23 (la zanja se traza como un camino). Es la historia de cableado de la herramienta (práctica 4 de épica): con ella la zanja es **jugable**, con obra al instante y sin colonos. El agua sigue sola al terreno: los cambios de cota ya llegan al agua (`src/Simulation/Water/WaterProcesses.cs`, `WaterElevationEdits.cs`) y el relieve dibujado se vuelve a subir por trozos sucios (render 017, 031, 037).
+**Qué se reutiliza de caminos, tal cual**: `RoadToolInput` (clic que coloca punto, doble clic que termina el trazo, Intro que confirma; `src/Presentation/Tools/RoadToolInput.cs:15-67`), con un parámetro nuevo para la herramienta y subherramienta en que dibuja (hoy fijo en `Roads`/`Draw`, `:104`); `TerrainPicker` y el rayo de la cámara (como `RoadToolNode.GroundUnder`, `RoadToolNode.cs:247-256`); `PlanDrawing` (una instancia propia con `DitchMarks`, 088c0); el botón Confirmar, Deshacer, Rehacer y Descartar del panel (088b2); Esc y clic derecho para volver, que ya hace `ToolSelector` con el plano de la herramienta activa (`ToolSelector.cs:123`).
+**Qué no, en H3**: el imán (`RoadMagnetCursor` y `MagnetMarker` leen la red de caminos y su anuncio de uniones) y, con él, el segundo clic sobre el último punto para confirmar (regla 4) `[PREGUNTA: aplicada la recomendada: la zanja confirma con Intro y con el botón; el imán a sus propios puntos y el segundo clic, en una historia aparte después de H3]`.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2, 3, 4, 5, 6, 7, 17-19; «Requisitos visuales y sonoros» (la rejilla nunca se ve, D37; vista previa en vivo; fantasma); `interfaz/camara-y-controles` (aprobada), regla 15.
+**Pruebas**: CA-56c, CA-03d (la parte del terreno), CA-97 (solo el plano sin confirmar y el resultado) y la captura de H3.
+**Requisitos**: TR-trazado-010.
+**ADR**: ADR-0016 (aprobado), D6 y D7; ADR-0017 (aprobado), dibujo sobre el terreno; ADR-0010 y ADR-0011 (aprobados); ADR-0029 (aprobado), raíz de composición.
+**Ensamblados**: Game (y un parámetro en Presentation) · **APIs de Godot**: `Node3D`, `Camera3D`, `_UnhandledInput`, `Label3D` o la etiqueta que use `PlanDrawing`
+
+### Qué hay hoy (leído en el código, `7ce90638`)
+- `ValleyView` crea `RoadToolNode` en código (`src/Game/Valley/ValleyView.cs:59`), monta el plano de caminos (`:134`), `RoadToolSession` (`:161`) y `RoadToolFeed` (`:191`), y ya da al selector un `ToolPlan` propio para el terreno (`:198`).
+- `ToolSelectorBar` y `ToolPanel` ya ofrecen la herramienta de terreno y sus seis subherramientas; el panel es uno solo (088b2 decide quién manda).
+
+## Criterios de aceptación
+- [ ] `RoadToolInput` recibe la herramienta y la subherramienta en que dibuja (por defecto `Roads`/`Draw`): con `Terrain`/`Excavate` activa, el clic coloca el punto en el plano de terreno y no en el de caminos (CA-03d). Test antes que el cambio (aserción que falla: con `Terrain`/`Excavate` activa, `Click` devuelve `false` y el plano de terreno sigue vacío). Los tests de caminos siguen en verde sin cambiarlos.
+- [ ] Cableado (por captura: `tests/` no tiene `Game.Tests` y el nodo usa Godot): con la herramienta de terreno y Excavar, cada clic sobre el terreno coloca un punto del trazo (también sobre un camino o un encargo existente, CA-56c); el doble clic termina el trazo; AvPág y RePág cambian la profundidad y Ctrl+rueda y Ctrl+AvPág/RePág el ancho (acciones de la 088a, resueltas con el perfil de la subherramienta activa); Intro y el botón «Confirmar» confirman; deshacer, rehacer y descartar del panel, Esc y el clic derecho actúan sobre el plano de terreno.
+- [ ] El panel muestra solo el estado del plano de la herramienta abierta y sus botones van a ella: `TerrainToolSession` usa `ActivePanelSource` (088b2); se comprueba por captura (con la de terreno, el resumen y el contador de terreno; «Confirmar» confirma la zanja; un cambio en la cola de caminos no le pisa el panel).
+- [ ] CA-03d (terreno): con un plano de caminos pendiente y la de terreno activa, el clic dibuja la zanja y no cambia el de caminos; al volver a caminos, su plano sigue ahí.
+- [ ] Dibujo (captura, la revisa el usuario): la zanja se ve como su banda con el ancho elegido, del color de su clase (Construible, No construible, sin respuesta), prolongada hasta el cursor mientras se dibuja (fantasma de la 088c0); junto al cursor, el ancho y la profundidad en metros («2,0 m · 1,00 m»). Sin casillas ni rejilla (D37, CA-97).
+- [ ] **Captura de H3** (la revisa el usuario; necesita render 026 integrada): en el valle, semilla 1, una zanja de 2 m de ancho y unos 40 m desde la orilla seca del río hacia fuera, con la profundidad que deja el fondo por debajo de la lámina: antes de confirmar, la banda Construible; tras confirmar, la zanja excavada en el paso siguiente y el agua entrando hasta llenarla. Otra ladera abajo, para que el usuario vea el «tramo sin excavar» donde el suelo baja del fondo. **Qué debe mirar el usuario**: que la banda dibujada coincide con lo excavado; que los taludes quedan fuera del ancho; las esquinas de un quiebro (bisel, 087a).
+- [ ] Medida (riesgo (b) del plan; la anota la sesión si puede y, si no, queda pendiente en reposo): tiempo del fotograma en el que llegan juntos el relieve y la lámina tras confirmar la zanja de 40 m, con el presupuesto de render de `docs/20-arquitectura/rendimiento.md`.
+
+## Archivos
+Producción: 4 (≤ 5).
+- src/Game/Tools/TerrainToolNode.cs (nuevo: entrada, teclas de profundidad y ancho, su `PlanDrawing` y la etiqueta junto al cursor; creado en código desde `ValleyView`, sin tocar `Valley.tscn`)
+- src/Game/Tools/TerrainToolSession.cs (nuevo: como `RoadToolSession`, con `ActivePanelSource`)
+- src/Game/Valley/ValleyView.cs (monta `TerrainToolFeed` encadenado con `RoadToolFeed`, el controlador, el nodo y la sesión; el evaluador con `game.Session.RoadPlanning.ReadersOf`, que ya da la captura con los parámetros de terraformación)
+- src/Presentation/Tools/RoadToolInput.cs (la herramienta y subherramienta en que dibuja)
+Tests: el de `RoadToolInput` con el terreno (en `tests/Presentation.Tests/Tools/`); lo demás, por captura.
+
+## Fuera de alcance
+- Lo de «Fuera de alcance» de la 088b; el imán y el segundo clic (ver Contexto); rellenar (089b) y el muro libre (088d); la ficha del encargo y Ctrl+clic (regla 26); marcas del encargo confirmado (en modo de validación se aplica en el paso siguiente).
+- Excavar dentro del cauce: las celdas con agua esperan Bajo agua (terraformación, regla 14) y no se aplican nunca solas en H3. La zanja se empieza en la orilla seca `[PREGUNTA: aplicada la recomendada: terraformación 018 (abrir los cortes bajo agua) queda fuera de H3; si el usuario quiere cavar dentro del río, se hace la 018]`.
+
+## Deuda
+- `comprobar-deuda.ps1`: CARPETA TD-519 en `src/Game/Tools/` (valores de la marca de la órbita en código): su disparador no se cumple aquí; los colores de la clase salen de donde los lee `PlanDrawing` hoy, sin números nuevos en código.
+
+## Qué cambia en el hash, la huella y el soak
+Nada en la simulación: la herramienta envía un comando que ya existe. Sin soak; la sesión comprueba el punto del día 1 12:00 si toca la raíz.
+
+## Dependencias
+- Depende de: 088b, 088b2, 088b3, 088c0; **render 020a integrada** (comparte `ValleyView.cs`; en serie); render 026 integrada para la captura del agua (sin ella, la historia queda `Implementada` con la captura pendiente).
+- Desbloquea: 089b y 088d (la herramienta en pantalla).
+- En serie con: cualquier historia que toque `ValleyView.cs`, `RoadToolSession.cs` o `RoadToolInput.cs`.
+
+## Evidencias
+**Tipo**: Visual · **Exigido**: captura con godot-mcp-runtime revisada por el usuario; el test de `RoadToolInput` antes que su cambio.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+**Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
