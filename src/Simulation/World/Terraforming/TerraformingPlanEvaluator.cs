@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.World.Terraforming;
+
+/// <summary>
+/// The rules of a terraforming plan, the same for the preview and for the confirmation (ADR-0016 D8). For now only
+/// the trench: an excavation along a stroke with a width and a level bottom (interface rules 18 and 19). One part
+/// per stroke, in its order; the whole plan is one work order.
+/// </summary>
+public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
+{
+    /// <summary>The work of the order, in milliseconds.</summary>
+    public const string WorkCost = "terraforming_work";
+
+    /// <summary>Followed by the id of a substrate that is not rock: the earth cut of it, in cm³.</summary>
+    public const string CutCostPrefix = "terraforming_cut:";
+
+    /// <summary>The rock cut, which comes out as stone, in cm³.</summary>
+    public const string StoneCost = "terraforming_stone";
+
+    /// <summary>A warning: part of the band is already at the bottom or below, and is left as it is. Its parameter
+    /// is that surface in m².</summary>
+    public const string SegmentNotExcavated = "segment_not_excavated";
+
+    /// <summary>The plan changes no cell.</summary>
+    public const string PlanChangesNothing = "plan_changes_nothing";
+
+    // A unit of measure: the square millimetres of a square metre.
+    private const long SquareMmPerSquareMetre = 1_000_000;
+    private const long CellAreaM2 = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / SquareMmPerSquareMetre;
+
+    private readonly ISubstrateCatalogueReader _catalogue;
+
+    /// <param name="catalogue">The substrates the cut is priced by (ADR-0016 D8: an evaluator only reads).</param>
+    public TerraformingPlanEvaluator(ISubstrateCatalogueReader catalogue)
+    {
+        ArgumentNullException.ThrowIfNull(catalogue);
+        _catalogue = catalogue;
+    }
+
+    public void Evaluate(in TerraformingPlan plan, IWorldReaders world, PlanEvaluation result)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(result);
+        var trench = TrenchPlan.Of(plan, world.Terrain);
+        if (trench.Strokes.Count == 0)
+        {
+            result.AddPart(PlanPartClass.NotBuildable, new PlanReason(PlanChangesNothing));
+            return;
+        }
+
+        var order = trench.Area.IsEmpty ? null : world.Terraforming.Evaluate(trench.Area.AsSpan());
+        foreach (var stroke in trench.Strokes)
+        {
+            AddPart(stroke, order, result);
+        }
+
+        if (order is { IsBuildable: true })
+        {
+            AddCosts(order, world.Terrain, result);
+        }
+    }
+
+    /// <summary>The command that orders the plan, with the cells and levels <see cref="Evaluate"/> read.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1822:Mark members as static",
+        Justification = "The view arms the command with the same evaluator it evaluated with (ADR-0016 D8).")]
+    public ConfirmWorkOrderCommand CommandOf(in TerraformingPlan plan, IWorldReaders world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        return new(TrenchPlan.Of(plan, world.Terrain).Area);
+    }
+
+    // The order is one for the whole plan: what turns it down turns down every stroke that digs.
+    private static void AddPart(TrenchStroke stroke, WorkOrderEvaluation? order, PlanEvaluation result)
+    {
+        if (stroke.Fault is { } fault)
+        {
+            result.AddPart(PlanPartClass.NotBuildable, new PlanReason(fault));
+        }
+        else if (order is { IsBuildable: false })
+        {
+            var id = WorkOrderRejections.IdOf(order.Reason)
+                ?? throw new InvalidOperationException($"The validation gave reason {order.Reason.Id}, which has no id.");
+            result.AddPart(PlanPartClass.NotBuildable, new PlanReason(id));
+        }
+        else if (stroke.UndugCells > 0)
+        {
+            var surfaceM2 = checked((int)(stroke.UndugCells * CellAreaM2));
+            result.AddPart(PlanPartClass.Buildable, new PlanReason(SegmentNotExcavated, surfaceM2));
+        }
+        else
+        {
+            result.AddPart(PlanPartClass.Buildable);
+        }
+    }
+
+    private void AddCosts(WorkOrderEvaluation order, ITerrainReader terrain, PlanEvaluation result)
+    {
+        result.AddCost(WorkCost, order.Work.Milliseconds);
+        TargetCell[] cells = [.. order.Segments.SelectMany(segment => segment.Cells.IsDefault ? [] : segment.Cells)];
+        var volumes = SegmentVolumes.Of(terrain, _catalogue.Substrates, cells);
+        foreach (var material in volumes.Soil)
+        {
+            result.AddCost(CutCostPrefix + _catalogue.Ids[material.Substrate], material.Volume.CubicCentimetres);
+        }
+
+        result.AddCost(StoneCost, volumes.Rock.CubicCentimetres);
+    }
+}
+
+/// <summary>The substrates of the map as a terraforming plan prices its cut, in the order the substrate numbers of
+/// the terrain point into.</summary>
+public interface ISubstrateCatalogueReader
+{
+    IReadOnlyList<Substrate> Substrates { get; }
+
+    /// <summary>Their text ids, in the same order.</summary>
+    IReadOnlyList<string> Ids { get; }
+}
+
+/// <summary>The substrates of a map and their ids, already loaded.</summary>
+public sealed record SubstrateCatalogue : ISubstrateCatalogueReader
+{
+    public SubstrateCatalogue(IReadOnlyList<Substrate> substrates, IReadOnlyList<string> ids)
+    {
+        ArgumentNullException.ThrowIfNull(substrates);
+        ArgumentNullException.ThrowIfNull(ids);
+        if (substrates.Count != ids.Count)
+        {
+            throw new ArgumentException("Every substrate needs its text id, in the same order.", nameof(ids));
+        }
+
+        (Substrates, Ids) = (substrates, ids);
+    }
+
+    public IReadOnlyList<Substrate> Substrates { get; }
+
+    public IReadOnlyList<string> Ids { get; }
+}
+
+/// <summary>What one stroke of a trench does: a fault that keeps it from digging, or the cells of its band it
+/// leaves as they are.</summary>
+internal readonly record struct TrenchStroke(string? Fault, int UndugCells);
+
+/// <summary>A trench plan resolved to cells: each stroke from its own first point, the lowest bottom where two
+/// meet.</summary>
+internal sealed class TrenchPlan
+{
+    private TrenchPlan(IReadOnlyList<TrenchStroke> strokes, ImmutableArray<TargetCell> area) =>
+        (Strokes, Area) = (strokes, area);
+
+    public IReadOnlyList<TrenchStroke> Strokes { get; }
+
+    /// <summary>The cells to dig, in ascending order, each once.</summary>
+    public ImmutableArray<TargetCell> Area { get; }
+
+    public static TrenchPlan Of(TerraformingPlan plan, ITerrainReader terrain)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(terrain);
+
+        // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (089a,
+        // 088d); until then the tools draw only trenches]
+        if (plan.Action != TerraformingAction.Excavate || plan.Form != TerraformingForm.Line)
+        {
+            throw new NotSupportedException($"Only trenches are evaluated yet, not {plan.Action} by {plan.Form}.");
+        }
+
+        var lowest = new SortedDictionary<int, int>();
+        var strokes = (plan.Strokes.IsDefault ? [] : plan.Strokes)
+            .Select(axis => Dig(axis, plan, terrain, lowest))
+            .ToList();
+
+        return new(strokes, [.. lowest.Select(cell => new TargetCell(new CellIndex(cell.Key), new Elevation(cell.Value)))]);
+    }
+
+    // The bottom is the ground of the cell of the first point less the depth, the same along the whole stroke;
+    // a cell of the band already there or below is not dug (only down, interface rule 19).
+    private static TrenchStroke Dig(
+        ImmutableArray<Mm2> axis, TerraformingPlan plan, ITerrainReader terrain, SortedDictionary<int, int> lowest)
+    {
+        var shape = terrain.Shape;
+        if (plan.WidthMm <= 0 || axis.IsDefaultOrEmpty)
+        {
+            return new(TerraformingPlanEvaluator.PlanChangesNothing, 0);
+        }
+
+        if (!IsOnTheMap(axis[0], shape))
+        {
+            return new(WorkOrderRejections.IdOf(WorkOrderRejections.NotOnMap), 0);
+        }
+
+        var bottom = checked(terrain.Surface(shape.CellContaining(axis[0])).Units - plan.Level);
+        var (dug, undug) = (0, 0);
+        foreach (var cell in StrokeBand.Cells(axis.AsMemory(), plan.WidthMm, shape))
+        {
+            if (terrain.Surface(cell).Units <= bottom)
+            {
+                undug++;
+                continue;
+            }
+
+            dug++;
+            lowest[cell.Value] = lowest.TryGetValue(cell.Value, out var other) ? Math.Min(other, bottom) : bottom;
+        }
+
+        return dug == 0 ? new(TerraformingPlanEvaluator.PlanChangesNothing, 0) : new(null, undug);
+    }
+
+    private static bool IsOnTheMap(Mm2 point, GridShape shape) =>
+        point.X >= 0 && point.Z >= 0
+        && point.X < (long)shape.WidthCells * GridResolve.CellSizeMm
+        && point.Z < (long)shape.HeightCells * GridResolve.CellSizeMm;
+}

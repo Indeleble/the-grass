@@ -140,4 +140,20 @@ public static class WorkOrderRejections
 
     /// <summary><c>cell_already_walled</c>: a cell of a wall already has a finished one.</summary>
     public static ReasonCode CellAlreadyWalled => new(10);
+
+    /// <summary>The text id of the glossary for a reason; null for a code that is not one of these.</summary>
+    public static string? IdOf(ReasonCode reason) => reason switch
+    {
+        _ when reason == NotOnMap => "not_on_map",
+        _ when reason == BuildingInFootprint => "building_in_footprint",
+        _ when reason == HydraulicWork => "hydraulic_work",
+        _ when reason == OverlapsWorkOrder => "overlaps_work_order",
+        _ when reason == BatterDoesNotLand => "batter_does_not_land",
+        _ when reason == SlopeTooSteep => "slope_too_steep",
+        _ when reason == UnknownWallMaterial => "unknown_wall_material",
+        _ when reason == WallWithoutSupport => "wall_without_support",
+        _ when reason == WallTooHigh => "wall_too_high",
+        _ when reason == CellAlreadyWalled => "cell_already_walled",
+        _ => null,
+    };
 }
