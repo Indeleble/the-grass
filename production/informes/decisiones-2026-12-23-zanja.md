@@ -8,6 +8,8 @@
 | 4 | Ajuste **a saltos** (0,25 m en altura) | 088a, 088b |
 | 5 | Nivelar, plano inclinado y terraza **fuera** de H3 | — |
 
-Pendiente de confirmar (aplicada la recomendada en las fichas): ancho mínimo y paso de 2 m (la casilla), que cambia el mínimo de 1 m de la especificación aprobada; y la ficha 088e (cancelar la última zanja).
+| 6 | **Confirmado**: la zanja de terraformación tiene 2 m de ancho mínimo y paso. Los canales de 0,5 y 1 m los da la **acequia** (obras hidráulicas), que se hace **justo después** de la zanja; se preparan ya sus historias y un prototipo del aspecto visual (petición del usuario: sin dientes de sierra) | `/propagate-design-change` de `ancho_trazo_min_m`; épica `obras-hidraulicas` deja de estar sin historias |
+
+Pendiente de confirmar: la ficha 088e (cancelar la última zanja).
 
 Interpretación aplicada (dicha al usuario): cota de fondo única = terreno del primer punto − profundidad; donde el terreno ya está por debajo no se excava («tramo sin excavar», regla 18).
