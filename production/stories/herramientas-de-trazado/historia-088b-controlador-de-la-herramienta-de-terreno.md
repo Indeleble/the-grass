@@ -1,7 +1,7 @@
 # Historia 088b: Controlador de la zanja: trazo, ancho y profundidad, vista previa y confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 086, 087, 088a y 088b0)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -28,7 +28,7 @@
 - [ ] CA-15 y CA-17b (revalidación, con `FakeTerraformingReader` de la 086): si entre la vista y la confirmación cambia la clase de la parte o su código, no se envía y el resultado lo dice; si solo cambia una nota o un número dentro de un motivo (p. ej. las celdas sin excavar), se envía.
 - [ ] CA-15c: con la consulta «calculando» (ejecutor falso sin entregar), confirmar no envía; con una consulta que falla, no envía y el resumen dice «no se ha podido comprobar el plano».
 - [ ] CA-19: 5 puntos, deshacer 2 y rehacer 1 dejan 4; un rechazo del dueño devuelve el plano a la herramienta (regla 8), como en caminos.
-- [ ] Región: `TerrainToolFeed`, encadenado con `RoadToolFeed` sobre la misma `CaptureBuilder`, declara la región de la banda de la zanja (con sus taludes: la caja de los trazos ampliada con el margen de la región de los datos) con su herramienta abierta y la de caminos con la suya; con las dos cerradas, ninguna (test con los dos feeds encadenados y una vista falsa).
+- [ ] Región: `TerrainToolFeed`, encadenado con `RoadToolFeed` sobre la misma `CaptureBuilder`, declara la región de la banda de la zanja (con sus taludes: la caja de los trazos ampliada con el alcance del talud y el margen de la región de los datos) con su herramienta abierta y la de caminos con la suya; con las dos cerradas, ninguna (test con los dos feeds encadenados y una vista falsa).
 - [ ] Texto del resultado de una confirmación: el estado del panel de un plano de terreno devuelto o sin enviar usa `RoadRejectionTexts.StatusOf` (ya genérico sobre `ConfirmationOutcome`); los textos de cada motivo son de la 088b3.
 
 ## Archivos
@@ -58,8 +58,32 @@ Nada en la simulación. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit `03df413e` (firmas vacías), `tests/Presentation.Tests` filtro `Terrain|TrenchOptions`: 30 fallos y 127 superadas, por aserción; p. ej. CA-58 `Assert.Equal() Failure: Expected: 10000, Actual: 0` en la profundidad. Regresión de la revisión, commit `ffb58079`: `SwitchingToTheRoads_LeavesTheirRegionInTheSharedCapture` fallaba con `Assert.Contains() ... Not found: 15`.
+**Fallo inicial de la previa r730**, commit `32aa839d`: `TheDeclaredRegion_HoldsTheLongestBatter` fallaba con `Assert.Contains() Failure: Item not found in collection … Not found: 7` y `ARejectedPlanComingBack_CalculatesUntilItsRegionArrives` con `Assert.True() Failure: Expected: True, Actual: False`. Arreglo en `b05ffe0c`.
+**Verde final** (2026-12-23, tras `b05ffe0c`): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2367 superadas; Simulation 9280 superadas, 1 omitida; 0 fallos. Lentas: `FullyQualifiedName~Tools` de Presentation, 4 superadas; `FullyQualifiedName~Architecture` de Simulation (con lentas), 494 superadas. `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos.
+
+## Cómo se cablea (para la 088c)
+- El feed de terreno va **debajo** del de caminos: `new RoadToolFeed(new TerrainToolFeed(vista, controlador), captura, caminos)`, con la misma `CaptureBuilder` y el mismo `OrderTracker` o uno propio. El de caminos aplica cada publicación; el de terreno no. Al revés, el de caminos cerrado vaciaría la región de la zanja.
+- En cada frame: primero `Frame` de caminos y después el de terreno.
+- `Game` construye `TerraformingPlanEvaluator` (catálogo de sustratos), `TrenchLimits` (de `DrawingToolParameters`), `TrenchOptions` y `TerrainToolWorld`, con `MaxBatterWidthM` de los datos de terraformación (`TerraformingParameters.MaxBatterWidthM`): la región declarada llega hasta el talud más largo. `Game` no puede nombrar `Simulation.World.Terraforming` (`Game_NamesNoWorkingStateOfTheSimulation`): la 088c necesita resolverlo.
+- El panel lee `TerrainToolFeed.Status`, no `RoadRejectionTexts.StatusOf`.
+- El controlador lee los **puntos** de cada trazo, no sus arcos (`PlanSpan`): si la 088c deja colocar arcos en el terreno, hay que muestrearlos.
+
+## Decisiones aplicadas sin usuario
+- `[PREGUNTA: aplicada la recomendada]` AvPág «sube» el fondo (menos hondo); la profundidad mínima es un paso (`height_step_m`).
+- `[PREGUNTA: aplicada la recomendada]` Un trazo de un solo punto no se evalúa (el primer clic no enseña un plano que no cava).
+- `[PREGUNTA: aplicada la recomendada]` Un encargo devuelto dice el motivo con `TerrainRejectionTexts` y no con `StatusOf`: los códigos de terraformación (1 a 10) chocan con los de caminos y `not_on_map` se leería «no se puede construir» del camino. Lo demás usa `StatusOf`, como pide el criterio.
+- `[PREGUNTA: aplicada la recomendada]` El plano devuelto vuelve con el ancho y la profundidad actuales, no con los que se enviaron (los trazos no los guardan, como en caminos).
+- `[PREGUNTA]` La regla 6 de la especificación dice que «una opción se aplica a lo que se dibuja desde ese momento», pero `TerraformingPlan` da un solo ancho y profundidad a todo el plano: cambiarlos afecta también a los trazos ya dibujados (y al plano devuelto). ¿Para todo el plano o solo para lo nuevo? Decisión del usuario.
+
+## Revisión de código
+Autorrevisión de la sesión (sin subagentes, por norma), tras el filtro sin modelo. Revisión independiente r730 (`previa-r720-terreno-088b.md`): CON DEFECTOS, dos hallazgos corregidos; pendiente el repaso del revisor.
+- **Arreglado** (medio, r730): la región no contenía los taludes largos; la caja de cada trazo se amplía con medio ancho, `MaxBatterWidthM` y una celda.
+- **Arreglado** (menor, r730): el plano rechazado se consultaba con la región vieja; `TerrainToolFeed.Frame` recoge la confirmación antes de calcular la región.
+- **Arreglado** (serio en el cruce de herramientas): al pasar de terreno a caminos, `SetInterest` del feed de terreno escribía su región en la `CaptureBuilder` compartida justo antes de la consulta de caminos, que la daba por llegada. Ahora la región solo se calcula en `Frame`, con su test.
+- **Menor, abierto**: `TerrainConfirmation` repite de `PlanConfirmation` la comparación de partes (`FirstDifference`, `CodesOf`) y la devolución de encargos. `PlanConfirmation.cs` no estaba reclamado; queda para un `refactor(...)` en otra historia, como prevé «Fuera de alcance».
+- **Deuda**: `comprobar-deuda.ps1` avisa de TD-368 (EXACTA, `ArchitectureTests.cs`) y TD-479 (CARPETA). Ningún disparador se cumple: no hay `global using` en `Game` ni falso fallo, ni lector nuevo con `Span<T>`.
+- **Sin más hallazgos**: sin estado de trabajo nuevo en `Presentation` (la prueba de arquitectura admite `TargetCell`, `WorkOrderPart`, `WorkOrderRejections`), sin valores de diseño en código, evaluador sin estado compartido entre los dos hilos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
