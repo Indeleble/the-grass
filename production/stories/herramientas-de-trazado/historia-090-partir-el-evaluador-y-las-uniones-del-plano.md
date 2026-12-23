@@ -14,8 +14,8 @@
 **ADR**: ADR-0016 (aprobado) · **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] CA-H090-1: `RoadPlanEvaluator.cs` se queda con `RoadPlanEvaluator` y `ClassedReason`; la parte `partial` de `RoadPlanChecks` que tenía pasa a `RoadPlanChecks.cs`.
-- [ ] CA-H090-2: `RoadPlanJunctions.cs` se queda con `RoadPlanJunctions` y los registros que solo ella usa; `PlanJunctionSet` (con sus cortes de curva) pasa a `PlanJunctionSet.cs` y `AxisWalk` a `AxisWalk.cs`.
+- [ ] CA-H090-1: `RoadPlanEvaluator.cs` se queda con `RoadPlanEvaluator` y `ClassedReason`; la parte `partial` de `RoadPlanChecks` que tenía pasa a `RoadPlanChecks.cs`. El archivo nuevo nace con unas 360 líneas, por encima del umbral orientativo de 300: se acepta, porque es una sola clase y acortarla pide cambiar firmas, que este movimiento no hace; la revisión lo anota como excepción justificada.
+- [ ] CA-H090-2: `RoadPlanJunctions.cs` se queda con `RoadPlanJunctions` y `PlatformCheck`; `PlanJunctionSet` pasa a `PlanJunctionSet.cs` junto con los registros `PlanEdge`, `JunctionEdge` y `CurveCut` (los comparten otros archivos de `Roads`), y `AxisWalk` a `AxisWalk.cs`.
 - [ ] CA-H090-3: sin cambios de comportamiento: batería rápida y lentas de `Roads` en verde sin tocar ningún test; SimCli día 1 12:00 con el mismo hash que `main`.
 - [ ] CA-H090-4: commits solo `refactor(...)`; build sin warnings y `dotnet format --verify-no-changes`.
 

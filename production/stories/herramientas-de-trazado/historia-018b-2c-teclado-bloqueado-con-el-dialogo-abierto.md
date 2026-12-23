@@ -20,21 +20,22 @@
 - [ ] CA-H018b2c-2: «atrás» (Esc y clic derecho) sigue cerrando el diálogo y Enter sigue sin confirmar (tests de la 081b en verde).
 - [ ] CA-H018b2c-3: las teclas soltadas pasan siempre, con el diálogo abierto o cerrado: ninguna tecla mantenida al abrirlo se queda «pulsada» después.
 - [ ] CA-H018b2c-4 (captura, usuario): con un plano y el reloj en marcha, abrir «Descartar»: Espacio y 1-5 no cambian el reloj, WASD y giro no mueven la cámara; Esc cierra el diálogo y las teclas vuelven a actuar.
+- [ ] CA-H018b2c-5 (regla 15, «La cámara no se mueve»): con el diálogo abierto la cámara no se mueve ni por el desplazamiento en el borde de la pantalla ni por una tecla que ya estaba mantenida al abrirlo. `CameraNode._Process` no avanza el controlador (`Tick`) mientras `DialogInputGuard` diga que bloquea (con test antes en la guarda); las teclas soltadas siguen pasando. Captura (usuario): con W pulsada, clic en «Descartar», y después el ratón al borde: el valle queda quieto en los dos casos.
 
 ## Archivos
 Producción: 4, contados contra `main` `052469a5`. Los tests no cuentan.
 - src/Presentation/Tools/DialogInputGuard.cs (deja pasar o no una pulsación)
-- src/Game/Valley/CameraNode.cs (pregunta a la guarda antes de entregar; «atrás» sigue)
+- src/Game/Valley/CameraNode.cs (pregunta a la guarda antes de entregar y antes de avanzar la cámara; «atrás» sigue)
 - src/Game/Valley/ValleyView.cs (`:155`: entrega la guarda a la cámara)
 - src/Game/Tools/RoadToolNode.cs (el imán usa la `DialogGuard` que ya tiene)
 
 Test: `tests/Presentation.Tests/Tools/DialogInputGuardTests.cs`.
 
 ## Fuera de alcance
-La rueda y el ratón (el diálogo ya los tapa); el desplazamiento por el borde de la pantalla.
+La rueda y los clics (el diálogo ya los tapa).
 
 ## Dependencias
-Depende de: 081b (integrada). Comparte `CameraNode.cs` y `ValleyView.cs` con las historias de cámara: en serie con ellas.
+Depende de: 081b (integrada). Comparte `CameraNode.cs` y `ValleyView.cs` con las historias de cámara: en serie con ellas. `ValleyView.cs` lo tocan también la 088b2 y la 088c (misma épica): en serie con ellas.
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` con los cuatro archivos al empezar.
