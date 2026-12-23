@@ -1,11 +1,11 @@
 # Historia 088b2: Quién manda en el panel: el estado que se muestra y a quién van sus botones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r732-terreno-088b2
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r723, previa r724: el panel se limpia al perder el turno)
 
@@ -45,7 +45,11 @@ Nada. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-23): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ActivePanelSourceTests"`, con la firma sin comportamiento (`Of` devuelve un turno sin estado): 5 fallan por `Assert.Equal() Failure: Values differ`. Ejemplo, `With_terrain_active_a_change_in_the_roads_queue_shows_nothing_of_the_roads`:
+```
+Expected: PanelPlanState { Summary = , IsCalculating = True, HasPlan = True, CanUndo = False, CanRedo = True, Queued = 1, Outcome =  }
+Actual:   null
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
