@@ -115,9 +115,9 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088b0 | [Un ajuste de opción es un paso de deshacer](../stories/herramientas-de-trazado/historia-088b0-un-ajuste-de-opcion-es-un-paso-de-deshacer.md) | Presentation | Lógica | Implementada | — |
 | 088b | [Controlador de la zanja](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Lista | 086, 087, 088a, 088b0 |
 | 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Implementada | 086, 087, 087a |
-| 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Lista | 088b |
+| 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Lista | — |
 | 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Lista | 088b, 088b2, 088b3, render 020a |
-| 088e | [Cancelar la última zanja](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation + Game | Lógica | Lista | 088c, 086 |
+| 088e | [Cancelar el último encargo de terreno](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation + Game | Lógica | Bloqueada (pregunta al usuario) | 088b, 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Lista | 087 |
 | 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Presentation + Game | Lógica | Lista | 089a, 088c, 088a |
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Lista | 087 |
@@ -160,7 +160,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 018b-2b-1 | [Planos en cola y motivo, en la herramienta](../stories/herramientas-de-trazado/historia-018b-2b-1-cola-y-motivo-en-la-herramienta.md) | Presentation | Lógica | Implementada | 018b-2a |
 | 018b-2b-2 | [«En cola» y rechazo en el panel](../stories/herramientas-de-trazado/historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) | Game | UI | Implementada | 018b-2b-1 |
 | 018b-2b-3 | [Marca «en cola» en el mundo](../stories/herramientas-de-trazado/historia-018b-2b-3-marca-en-cola-en-el-mundo.md) | Game | UI | Lista | 018b-2b-2 |
-| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Borrador | 018b-2a |
+| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Lista | 081b |
+| 090 | [Partir el evaluador y las uniones del plano (TD-497)](../stories/herramientas-de-trazado/historia-090-partir-el-evaluador-y-las-uniones-del-plano.md) | Simulation | Lógica | Lista (espera 079b y 079) | 079b, 079 |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Hecha | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
 | 021 | [Secciones de la ficha que consultan la simulación](../stories/herramientas-de-trazado/historia-021-secciones-de-la-ficha-que-consultan-la-simulacion.md) | Simulation + Presentation | Integración | Partida | en 021a y 021b |

@@ -61,7 +61,7 @@ Informe: `2026-12-19-herramientas-028-033-especialista.md`.
 Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 032, 033, 034, 035 y 036 APROBADAS (lote); 017a con sugerencias (captura); 017b con defectos (hallazgo 14 y capturas); 027b espera que el usuario acepte CA-H027b-2.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); hoy no ocurre porque «Descartar» está desactivado | medio | 018b-2 (CA-H018b-7) | Abierto |
+| 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); ya ocurre: «Descartar» se activa en cuanto hay plano (r722) | medio | 018b-2c | Abierto |
 | 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | con el hallazgo 11 de r295 (disparador: el selector de idioma) | Abierto |
 | 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Abierto |
 | 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | deuda: primera historia que haga funcionar el terreno | Abierto |
