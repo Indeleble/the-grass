@@ -27,6 +27,9 @@ public static class ChannelQuantisation
     // A unit conversion, not a design value.
     private const int MmPerCm = 10;
 
+    /// <summary>The shortest length in mm that does not round to 0 cm.</summary>
+    public const int MinLengthMm = MmPerCm / 2;
+
     /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm.</exception>
     public static ChannelFace Of(in FaceChannelRow row) =>
         new(row.WidthCm, row.BedUnits, LengthCm(row.LengthMm), row.OpeningPermille, row.IsConduit);
