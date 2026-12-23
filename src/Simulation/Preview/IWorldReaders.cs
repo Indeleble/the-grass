@@ -17,6 +17,13 @@ public interface IRoadEarthworksReader
         ImmutableArray<RoadNodeCells> nodes = default);
 }
 
+/// <summary>What the earthworks of a terraforming plan would be, without ordering them: the query of
+/// <see cref="WorkOrderValidation"/>, over what a capture has published.</summary>
+public interface ITerraformingReader
+{
+    WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default);
+}
+
 /// <summary>The water of today, which a roads plan only shows: no rule of it reads the water (roads rule 9).
 /// </summary>
 public interface IRoadWaterReader
@@ -51,6 +58,10 @@ public interface IWorldReaders
     /// <summary>Only the readers that price a roads plan have it.</summary>
     IRoadEarthworksReader Earthworks =>
         throw new NotSupportedException("These readers cannot evaluate the earthworks of a road.");
+
+    /// <summary>Only the readers that price a terraforming plan have it.</summary>
+    ITerraformingReader Terraforming =>
+        throw new NotSupportedException("These readers cannot evaluate a terraforming plan.");
 
     /// <summary>Only the readers that show the water have it.</summary>
     IRoadWaterReader? Water => null;

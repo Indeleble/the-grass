@@ -1,11 +1,11 @@
 # Historia 086: Puerto del plano de terreno: el plano y su lector en la captura
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo (puerto entre herramientas y terraformación)
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r696-trazado-086
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r683: la zanja se traza como un camino; `production/informes/decisiones-2026-12-23-zanja.md`)
 
@@ -57,7 +57,10 @@ Nada: tipos nuevos y un lector de la captura; ningún proceso ni comando cambia.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerraformingPlanTests|FullyQualifiedName~CaptureTerraformingReaderTests" -m:1` → 4 fallan, 3 pasan.
+- `TerraformingPlanTests.Equals_TwoPlansWithTheSameValuesInDifferentArrays_AreEqual`: `Assert.Equal() Failure: Values differ` (trazos iguales en arrays distintos; el record compara el array por referencia).
+- `CaptureTerraformingReaderTests.Evaluate_AFreeArea_…` y `Evaluate_AnAreaOverAConfirmedOrder_…`: `NotImplementedException` en `CaptureReaders.Terraforming` (firma sin comportamiento).
+- `Terraforming_ReadersWithoutTheParameters_RejectItWithAMessage`: esperaba `NotSupportedException`, dio `NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
