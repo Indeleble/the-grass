@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -12,7 +13,8 @@ namespace TheGrass.Simulation.World.Terraforming;
 public readonly record struct ConfirmWorkOrderCommand(
     ImmutableArray<TargetCell> Area,
     ImmutableArray<WallLine> Walls = default,
-    ImmutableArray<WorkOrderPart> Batch = default) : ICommand<WorkOrders>
+    ImmutableArray<WorkOrderPart> Batch = default,
+    PlanFingerprint Fingerprint = default) : ICommand<WorkOrders>
 {
     // An order without walls can leave them out: the queue rejects an unset array.
     public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
