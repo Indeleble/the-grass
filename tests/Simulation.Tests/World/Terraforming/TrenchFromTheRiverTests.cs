@@ -33,6 +33,9 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
     // How often a sheet of the water is asked for while the river fills and while the trench is watched.
     private const int StepsBetweenSheets = 30;
 
+    // The river is taken as filled when its wet surface grows by less than one part in this between two sheets.
+    private const int FilledGrowth = 200;
+
     // Room on the map past the end of the trench, and from its edges, where the river comes in and goes out.
     private const int Margin = TrenchCells + 4;
 
@@ -59,8 +62,8 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             + $"{waterLevel}; depth {depth}; bottom {command.Area[0].Target.Units}; far cell {far.Value}");
         var steps = game.StepsUntilWet(far);
 
-        game.Report(bank, wet, command);
         output.WriteLine(steps is { } taken ? $"water at the far end after {taken} steps" : "no water at the far end");
+        game.Report(bank, wet, command);
         Assert.NotNull(steps);
     }
 
@@ -111,15 +114,15 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             Math.Abs((from.Value % _shape.WidthCells) - (to.Value % _shape.WidthCells))
             + Math.Abs((from.Value / _shape.WidthCells) - (to.Value / _shape.WidthCells));
 
-        // Until the wet surface of the river grows no more between two sheets, at most a day.
+        // Until the wet surface of the river grows less than a part in FilledGrowth between two sheets, at most a day.
         public void FillTheRiver()
         {
             var wet = -1;
-            for (var hour = 0; hour < _session.Calendar.StepsPerDay / StepsBetweenSheets; hour++)
+            for (var sheet = 0; sheet < _session.Calendar.StepsPerDay / StepsBetweenSheets; sheet++)
             {
                 var now = WetCells();
                 _output.WriteLine($"step {_session.World.StepCount}: {now} wet cells");
-                if (now > 0 && now == wet)
+                if (now > 0 && (long)(now - wet) * FilledGrowth < now)
                 {
                     return;
                 }
@@ -170,7 +173,8 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
         public void Report(CellIndex bank, CellIndex wet, ConfirmWorkOrderCommand command)
         {
             var asked = command.Area.Select(target => target.Cell).ToHashSet();
-            var ring = asked.SelectMany(Neighbours).Where(cell => !asked.Contains(cell)).Distinct().Order().ToList();
+            var ring = asked.SelectMany(Neighbours).Where(cell => !asked.Contains(cell)).Distinct()
+                .OrderBy(cell => cell.Value).ToList();
             _output.WriteLine($"now: bank bed {Bed(bank)} water {DepthMm(bank)} mm; river cell bed {Bed(wet)}");
             _output.WriteLine("first ring of batters: " + string.Join(", ", ring.Select(cell =>
                 $"{cell.Value} bed {Bed(cell)} water {DepthMm(cell)} mm")));
