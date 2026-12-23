@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r683: zanja lineal; antes «área por clics, cota a pasos»)
+> **Última actualización**: 2026-12-23 (r683: zanja lineal; tras la previa r684: tope de profundidad y ancho a pasos de 2 m)
 
 ## Contexto
 **Origen**: plan del MVP, H3, y decisión del usuario del 2026-12-23 (la zanja se traza como un camino). La parte sin Godot de la herramienta: los puntos del trazo, el ancho y la profundidad se convierten en un `TerraformingPlan(Excavate, Line, …)`, se evalúa en el hilo de la consulta y, al confirmar, se revalida y sale por el buzón como `terraforming.confirm`. La obra se aplica al paso siguiente (modo de validación, D129).
@@ -20,8 +20,8 @@
 **Ensamblado**: Presentation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] CA-58 (profundidad): la profundidad arranca en `default_ditch_depth_m` (1,00); 3 pulsaciones de bajar (RePág) dan 1,75 m y 3 de subir (AvPág) vuelven a 1,00 (`height_step_m` = 0,25); subir con 0,25 no la deja en 0 ni negativa. Cada cambio es un `ToolPlan.Adjust` (088b0). `[PREGUNTA: aplicada la recomendada: AvPág «sube» el fondo, es decir, menos hondo]`. Test antes que la implementación (aserción que falla: la profundidad tras 3 bajadas).
-- [ ] CA-59b: con ancho 1,5 m, reducirlo a pasos (`stroke_width_step_m`) se detiene en 1,00 m; desde 19,5 m, aumentándolo, en 20,00 m. Cada cambio es un `Adjust`.
+- [ ] CA-58 (profundidad): la profundidad arranca en `default_ditch_depth_m` (1,00); 3 pulsaciones de bajar (RePág) dan 1,75 m y 3 de subir (AvPág) vuelven a 1,00 (`height_step_m` = 0,25); subir con 0,25 no la deja en 0 ni negativa, y bajar no pasa de `max_ditch_depth_m` (088a; 5 m): desde 4,75 m, una bajada da 5,00 y la siguiente no cambia nada ni cuenta como `Adjust` (H6 de la previa r684). Cada cambio es un `ToolPlan.Adjust` (088b0). `[PREGUNTA: aplicada la recomendada: AvPág «sube» el fondo, es decir, menos hondo]`. Test antes que la implementación (aserción que falla: la profundidad tras 3 bajadas).
+- [ ] CA-59b: el ancho avanza de 2 m en 2 m (`stroke_width_step_m`, múltiplo de la celda: lo elegido es lo que se cava, H1 de la previa r684): con ancho 6 m, reducirlo a pasos se detiene en 2,00 m; desde 18 m, aumentándolo, en 20,00 m. Cada cambio es un `Adjust`.
 - [ ] Opciones recordadas (regla 9): tras confirmar o descartar, la zanja siguiente arranca con el último ancho y la última profundidad.
 - [ ] Plano: con la subherramienta Excavar, cada trazo del `ToolPlan` (también el que está en curso) es una polilínea del plano evaluado `TerraformingPlan(Excavate, Line, trazos, ancho, profundidad)`; con otra subherramienta de terreno no hay plano en esta historia (Rellenar llega con la 089b y Muro con la 088d).
 - [ ] CA-14 (terreno): un plano sin problemas confirmado envía exactamente un `ConfirmWorkOrderCommand`, el que da `TerraformingPlanEvaluator.CommandOf` sobre la captura revalidada, por `OrderTracker` con la herramienta `terrain`, y la herramienta queda sin plano. Confirmar con un trazo en curso lo termina primero (regla 4).
@@ -54,7 +54,7 @@ Nada en la simulación. Sin soak.
 ## Dependencias
 - Depende de: 086, 087 (evaluador y `CommandOf`), 088a (pasos, límites y valores iniciales), 088b0 (`Adjust`).
 - Desbloquea: 088b2, 088c, 089b, 088d.
-- En paralelo con: 088b3 y 088c0.
+- En paralelo con: 088b3.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.

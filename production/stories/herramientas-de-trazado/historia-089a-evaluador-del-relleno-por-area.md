@@ -45,7 +45,7 @@ Nada en el estado. Sin soak.
 ## Dependencias
 - Depende de: 087.
 - Desbloquea: 089b.
-- En paralelo con: 088b, 088b2, 088b3, 088c0, 088c (otros archivos). En serie con 088d (mismo evaluador).
+- En paralelo con: 088b, 088b2, 088b3, 088c (otros archivos). En serie con 088d (mismo evaluador).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
