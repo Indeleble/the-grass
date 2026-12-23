@@ -8,8 +8,16 @@ diff: main...sesion/r679-diagnostico-agua (1 archivo: production/informes/diagno
 
 # Revisión previa: r679-diagnostico-agua
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+## Repaso (r698-repaso-agua, 2026-12-23)
+Diff `177fa206..sesion/r679-diagnostico-agua`: 1 archivo, solo texto. Los 3 hallazgos quedan cerrados:
+1. Efectos (i) y (ii) de (b) y alternativa (c) añadidos a la ficha 2. Se añade también la decisión del usuario del 2026-12-23 (bajar el caudal, no ensanchar), coherente con la memoria del proyecto.
+2. La ficha 2 dice «estimación ±30 %, no una frontera» con los tres motivos, y usa «irían» y «desbordaría».
+3. Criterio de la ficha 1 corregido a 117.288 (3.735 + 113.308 + 245, suma comprobada). `ZzProbe/` figura como «ya borrado».
+
+(Texto original de la revisión, a continuación.)
 
 Es un diagnóstico sin código. El filtro sin modelo (premisas y batería) no aplica. Se ha comprobado cada número y cada referencia contra el código y `data/` de `main`. No se ha repetido la medición.
 
