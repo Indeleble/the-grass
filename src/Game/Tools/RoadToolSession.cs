@@ -13,6 +13,7 @@ public sealed class RoadToolSession
     private readonly ToolSelector _selector;
     private readonly RoadToolNode _node;
     private readonly ToolPanel _panel;
+    private bool _ruledPanel;
 
     public RoadToolSession(RoadToolFeed feed, ToolSelector selector, RoadToolNode node, ToolPanel panel)
     {
@@ -29,19 +30,40 @@ public sealed class RoadToolSession
     /// <summary>Called every frame, after the valley took the publications; it builds nothing while nothing changes.</summary>
     public void Frame()
     {
-        var open = _selector.Active == ToolKind.Roads;
-        if (!_feed.Frame(open))
+        if (!_feed.Frame(_selector.Active == ToolKind.Roads))
         {
             return;
         }
 
         _node.ShowResult(_feed.Result);
-        _panel.SetPlanState(new ToolPanelState(
-            _feed.Summary, _feed.IsCalculating, _feed.HasPlan, _feed.CanUndo, _feed.CanRedo)
-        {
-            // The panel of another tool does not count the roads orders; the mark in the world does (2b-3).
-            Queued = open ? _feed.Queued.Count : 0,
-            Outcome = RoadRejectionTexts.StatusOf(_feed.Outcome),
-        });
+        WritePanel();
     }
+
+    // The panel is shared: it is written only while roads rule it, and once more on losing it so that nothing of the
+    // roads plan stays in sight (story 088b2). The mark of the queue in the world does not depend on this (2b-3).
+    private void WritePanel()
+    {
+        var turn = ActivePanelSource.Of(_selector.Active, RoadsState(), terrain: null);
+        var rules = turn.Buttons == ToolKind.Roads;
+        if (rules || _ruledPanel)
+        {
+            _panel.SetPlanState(Shown(turn.State));
+        }
+
+        _ruledPanel = rules;
+    }
+
+    private PanelPlanState RoadsState() =>
+        new(_feed.Summary, _feed.IsCalculating, _feed.HasPlan, _feed.CanUndo, _feed.CanRedo)
+        {
+            Queued = _feed.Queued.Count,
+            Outcome = RoadRejectionTexts.StatusOf(_feed.Outcome),
+        };
+
+    private static ToolPanelState Shown(PanelPlanState state) =>
+        new(state.Summary, state.IsCalculating, state.HasPlan, state.CanUndo, state.CanRedo)
+        {
+            Queued = state.Queued,
+            Outcome = state.Outcome,
+        };
 }

@@ -22,6 +22,14 @@ public static class ActivePanelSource
     /// <param name="active">The open tool; null with none.</param>
     /// <param name="roads">The source of the roads tool; null while there is none.</param>
     /// <param name="terrain">The source of the terrain tool; null while there is none.</param>
-    public static PanelTurn Of(ToolKind? active, PanelPlanState? roads, PanelPlanState? terrain) =>
-        new(null!, null);
+    public static PanelTurn Of(ToolKind? active, PanelPlanState? roads, PanelPlanState? terrain)
+    {
+        var source = active switch
+        {
+            ToolKind.Roads => roads,
+            ToolKind.Terrain => terrain,
+            _ => null,
+        };
+        return new PanelTurn(source ?? PanelPlanState.Empty, active);
+    }
 }
