@@ -66,7 +66,7 @@ Autorrevisión de la sesión que implementó (no sustituye a la revisión indepe
 - La clave de texto `tools.terrain_reason.wall_too_low` ya existe en `en` y `es`.
 - Observaciones, fuera del alcance:
   - `TerrainRejectionTextsTests` sigue enumerando los códigos 1-10 y añade `wall_too_low` a mano; pasa, pero su nombre «AreTen» ya no cuenta todos los motivos (para la 088b3).
-  - [PREGUNTA] Un muro de coronación plana por debajo de todas sus bases no tiene ninguna sección y la consulta lo sigue dando por construible. No es «altura ≤ 0» del comando; decidirlo en la 088d.
+  - [PREGUNTA] Un muro de coronación plana por debajo de todas sus bases no tiene ninguna sección y la consulta lo sigue dando por construible. No es «altura ≤ 0» del comando. La 088d excluye la coronación plana: decidirlo en las historias 002 y 003.
   - `WorkOrderValidation.cs` ya pasaba de 300 líneas antes de esta historia.
 
 ## Deuda al cerrar
