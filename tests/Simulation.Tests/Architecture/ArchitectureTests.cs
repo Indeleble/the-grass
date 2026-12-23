@@ -83,6 +83,12 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terraforming.ITerraformingReader",
         "TheGrass.Simulation.World.Terraforming.WorkOrderEvaluation",
 
+        // What the command the evaluator arms carries (herramientas 088b), and the ids of the reasons an order is
+        // turned down with, so that a returned trench says why. Values only.
+        "TheGrass.Simulation.World.Terraforming.TargetCell",
+        "TheGrass.Simulation.World.Terraforming.WorkOrderPart",
+        "TheGrass.Simulation.World.Terraforming.WorkOrderRejections",
+
         // The cells of a band, as the command digs them, are what the drawing of the trench shows (088b3): a plain
         // index of the grid.
         "TheGrass.Simulation.World.Terrain.CellIndex",

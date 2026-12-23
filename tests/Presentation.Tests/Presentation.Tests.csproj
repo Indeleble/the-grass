@@ -37,6 +37,7 @@
     <Compile Include="..\..\src\Game\Valley\CameraController.cs" Link="Linked\CameraController.cs" />
     <Compile Include="..\..\src\Game\TimeSettingsBootstrap.cs" Link="Linked\TimeSettingsBootstrap.cs" />
     <Compile Include="..\Simulation.Tests\Content\DataCopy.cs" Link="Linked\DataCopy.cs" />
+    <Compile Include="..\Simulation.Tests\Preview\FakeTerraformingReader.cs" Link="Linked\FakeTerraformingReader.cs" />
     <Compile Include="..\..\src\Game\Text\TextBootstrap.cs" Link="Linked\TextBootstrap.cs" />
     <Compile Include="..\..\src\Game\Text\PoEntryMapper.cs" Link="Linked\PoEntryMapper.cs" />
     <Compile Include="..\..\src\Game\Text\EngineLocaleCode.cs" Link="Linked\EngineLocaleCode.cs" />
