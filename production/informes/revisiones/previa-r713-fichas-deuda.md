@@ -2,8 +2,8 @@
 
 Diff `main...sesion/r713-fichas-deuda`: 4 archivos de `production/` (fichas 052 y 053 de hidrología, registro de deuda, criterio nuevo en la 005 de obras-hidráulicas). Sin código. Contrastado con `C:\GameDev\The Grass\.claude\worktrees\r697-acequia-002`. Filtro sin modelo: no aplica (solo documentos).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
 ## Verificado contra el código (correcto)
 - TD-426: `CpuWaterSolver.RequestSheet` (`:187`) guarda un paso pasado sin capturarlo nunca; `Load` (`:121-139`) pone `_pendingSubsteps = 0` y vacía `_summaries`. La GPU repite el patrón (`GpuWaterSolver.cs:201`). Los números de línea de la ficha 053 coinciden.
@@ -17,3 +17,8 @@ Hallazgos abiertos: 3
 3. **Menor** — Índice de la épica `production/epics/hidrologia.md` sin filas 052 y 053 (la última es la 051, `:111`). `comprobar-epicas.ps1` lo avisará; lo escribe la principal al integrar. Además, 053 no dice si va antes o después de obras-hidráulicas 011 (mismo `GpuWaterSolver.cs`): añadir «en serie con 011/012a».
 
 Sin más defectos: la 053 en 3 archivos de producción y la 052 en 2 cumplen ≤ 5.
+
+## Repaso (f179db27)
+1. Corregido: CA-H052-3 mide la bajada (>= 35 lineas), sin tope de 400.
+2. Corregido: CA-H053-3 limitado a la gemela (`CpuWaterSolver`).
+3. Serie 052 -> 053 -> 011 -> 012a anotada en ambas fichas; las filas de la epica las escribe la principal al integrar (descartado aqui por ese motivo).
