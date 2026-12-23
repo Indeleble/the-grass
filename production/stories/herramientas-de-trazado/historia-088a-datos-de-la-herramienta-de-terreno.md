@@ -1,7 +1,7 @@
 # Historia 088a: Datos de la herramienta de terreno: ancho y profundidad de la zanja, pasos y teclas
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -54,11 +54,14 @@ Nada: datos de presentación. Sin soak. Como cambia `data/`, la sesión pasa tam
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test de carga y de esquema en verde (el fallo inicial se anota igual, con su aserción).
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit `69a4fd27`: `Assert.Equal(0.25, parameters.HeightStepM)` fallaba (el valor era 0 porque el binding rellenaba ceros).
+**Verde final**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Drawing|FullyQualifiedName~Controls" -m:1`: 70 superadas; `tests/Presentation.Tests` filtro Controls: 81 superadas. Hash de contenido sin cambios (tablas de presentación). Build sin warnings.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Autorrevisión de la sesión (sin subagentes, por norma): las comprobaciones cruzadas (ancho, profundidad, múltiplos de celda, material de muro) están en `DrawingRules`; sin valores de diseño en código. Pendiente la revisión independiente previa a integrar. Se quitó del test de extremos `stroke_width_step_m = 0.1` porque ya no es múltiplo de la celda.

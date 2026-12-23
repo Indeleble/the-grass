@@ -1,7 +1,7 @@
 # Historia 088b0: Un ajuste de opción es un paso de deshacer del plano
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -46,11 +46,14 @@ Nada. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit `a94b0861`: los tests de `ToolPlanTests` fallaban en la aserción de profundidad de deshacer (`Assert.Equal(1, depth)`) con `Adjust` aún sin comportamiento.
+**Verde final**: commit `00f0ce1b`; `ToolPlanTests` en verde (batería de Presentation filtrada, 81 superadas junto a Controls). Build sin warnings.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Autorrevisión de la sesión: cambio mínimo en `ToolPlan.cs`; sin Godot. Pendiente la revisión independiente previa a integrar.
