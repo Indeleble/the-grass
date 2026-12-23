@@ -110,7 +110,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Borrador | 081a |
 | 086 | [Puerto del plano de terreno](../stories/herramientas-de-trazado/historia-086-puerto-del-plano-de-terreno.md) | Simulation | Integración | Implementada | — |
 | 087a | [La banda de un trazo con ancho](../stories/herramientas-de-trazado/historia-087a-banda-de-un-trazo-con-ancho.md) | Simulation | Lógica | Implementada | — |
-| 087 | [Evaluador del plano de la zanja](../stories/herramientas-de-trazado/historia-087-evaluador-del-plano-de-area.md) | Simulation | Lógica | Lista | 086, 087a |
+| 087 | [Evaluador del plano de la zanja](../stories/herramientas-de-trazado/historia-087-evaluador-del-plano-de-area.md) | Simulation | Lógica | Implementada | 086, 087a |
 | 088a | [Datos de la herramienta de terreno](../stories/herramientas-de-trazado/historia-088a-datos-de-la-herramienta-de-terreno.md) | Content | Datos | Lista | — |
 | 088b0 | [Un ajuste de opción es un paso de deshacer](../stories/herramientas-de-trazado/historia-088b0-un-ajuste-de-opcion-es-un-paso-de-deshacer.md) | Presentation | Lógica | Lista | — |
 | 088b | [Controlador de la zanja](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Lista | 086, 087, 088a, 088b0 |
