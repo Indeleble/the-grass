@@ -1,0 +1,60 @@
+# Historia 003: La solera de una acequia (F1) y su volumen excavado
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
+> **Estado**: Lista (tras 001; la carpeta de `src/`, según la respuesta del usuario en 001)
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-23 (r685: creada)
+
+## Contexto
+**Origen**: la herramienta (014) y el manejador (005) tienen que dar la misma solera para la misma cadena (ADR-0020, pautas: misma función en los dos). La cadena de caras con su largo `T/n` ya sale de `GridResolve.ResolveChannel` (`src/Simulation/Geometry/ChannelResolve.cs:16`, geometría compartida 014).
+**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 3 (solera que nunca sube, tope constructivo) y F1.
+**Pruebas**: CA-03, CA-04, CA-05, CA-39 (la solera y V; la cadena ya la cubre la 014).
+**Requisitos**: TR-ohid-001.
+**ADR**: ADR-0020 (aprobado), D2 (paso 5: F1 con los `L_k`; soleras fijadas = altura de puntos del mismo trazo); ADR-0004 (aprobado), enteros.
+**Ensamblados**: Simulation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (leído en el código, `cda6f72d`)
+- `ChannelChain` da las caras en orden desde el arranque y su largo (`src/Simulation/Geometry/ChannelChain.cs`). La fila de la rejilla guarda la solera como `BedUnits` bajo la cota de la cara (`FaceChannels.cs:14`). No hay cálculo de solera en `src/`.
+
+## Criterios de aceptación
+- [ ] Función pura `DitchBed.Resolve(cadena, cota de cada cara, tipo, pendiente)`: la cota de la cara es la menor de sus dos celdas; `solera_0 = cota_0 − profundidad`, `solera_i = mín(solera_{i−1} − pendiente × L_i, cota_i − profundidad)`, todo en enteros de `Elevation` (la pendiente como `Ratio`, el producto redondeado una vez). Devuelve, por cara, la solera como `BedUnits` bajo su cota y el volumen excavado total. Test antes (aserción que falla, CA-03: 10 caras en llano, pendiente 0,003, L = 2 m, la solera baja 60 unidades por cara).
+- [ ] CA-04: terreno que sube 0,5 m en 4 caras: la solera no sube, la profundidad crece y V sale de F1 (en m³ con la unidad que use el montón de terraformación).
+- [ ] CA-05: si en una cara `cota − solera` > `max_ditch_depth_m`, devuelve el fallo «demasiado honda» (`ditch_too_deep` `[PREGUNTA: aplicada la recomendada: id nuevo del glosario, lo añade la principal]`) con el índice de la primera cara que lo supera; el trazo entero se rechaza `[PREGUNTA: aplicada la recomendada: la especificación dice «el tramo que lo supera no se puede trazar» y conserva los anteriores (CA-05); con obra al instante y un solo comando por plano (extensión, regla 27) no hay tramos: se rechaza el trazo y la herramienta marca esa parte; partirlo es de las obras con colonos]`.
+- [ ] CA-39: recta a 45° por centros, pendiente 0,003: la solera baja 0,0042 m ± 0,0001 entre caras y V usa los `L_k`.
+- [ ] Sin soleras fijadas en el MVP: la función recibe la lista vacía y su firma ya la admite (OH9: un solo trazo) `[PREGUNTA: aplicada la recomendada: fijar la solera de un punto (extensión, regla 32) queda para después de lo jugable mínimo]`.
+
+## Archivos
+Producción: 2 (≤ 5).
+- src/Simulation/HydraulicWorks/DitchBed.cs (nuevo)
+- src/Simulation/HydraulicWorks/DitchReasons.cs (nuevo: los ids de rechazo de la acequia, que también usa la 005)
+Tests: `tests/Simulation.Tests/HydraulicWorks/DitchBedTests.cs` (nuevo).
+
+## Fuera de alcance
+- Soleras fijadas e invertir sentido (herramienta, después de lo jugable mínimo).
+- El montón de tierra (regla 4): ver «Fuera de alcance» de la 005.
+
+## Deuda
+- Ninguna conocida en archivos nuevos; `comprobar-deuda.ps1` en la fase 2.
+
+## Qué cambia en el hash, la huella y el soak
+Nada (función pura sin uso todavía).
+
+## Dependencias
+- Depende de: 001.
+- Desbloquea: 005, 014.
+- En paralelo con: 002, 004.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
