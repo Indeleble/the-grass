@@ -141,6 +141,9 @@ public static class WorkOrderRejections
     /// <summary><c>cell_already_walled</c>: a cell of a wall already has a finished one.</summary>
     public static ReasonCode CellAlreadyWalled => new(10);
 
+    /// <summary><c>wall_too_low</c>: a wall asks for a height of zero or less.</summary>
+    public static ReasonCode WallTooLow => new(11);
+
     /// <summary>The text id of the glossary for a reason; null for a code that is not one of these.</summary>
     public static string? IdOf(ReasonCode reason) => reason switch
     {
@@ -154,6 +157,7 @@ public static class WorkOrderRejections
         _ when reason == WallWithoutSupport => "wall_without_support",
         _ when reason == WallTooHigh => "wall_too_high",
         _ when reason == CellAlreadyWalled => "cell_already_walled",
+        _ when reason == WallTooLow => "wall_too_low",
         _ => null,
     };
 }

@@ -231,8 +231,16 @@ public sealed class WorkOrderValidation
     private ReasonCode WhyNotPlanned(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
     {
         var unfit = WhatDoesNotExist(area, walls);
-        return unfit == ReasonCode.None ? WhatNoMaterialHolds(walls) : unfit;
+        if (unfit != ReasonCode.None)
+        {
+            return unfit;
+        }
+
+        return HasNoHeight(walls) ? WorkOrderRejections.WallTooLow : WhatNoMaterialHolds(walls);
     }
+
+    // The shape of the command rejects these too: the query must not offer what would not be sent.
+    private static bool HasNoHeight(ImmutableArray<WallLine> walls) => walls.Any(wall => wall.HeightUnits <= 0);
 
     private ReasonCode WhatNoMaterialHolds(ImmutableArray<WallLine> walls) => walls.Any(
         wall => wall.HeightUnits is { } height && !Holds(wall.Material, height))
