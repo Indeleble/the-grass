@@ -1,0 +1,65 @@
+# Historia 014: Retirar una planta y lo que da
+
+> **Épica**: vegetacion (`production/epics/vegetacion.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/vegetacion-014-retirar-una-planta
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-24
+
+## Contexto
+**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Regla 21 (retirar); F11
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-21 (la parte de retirar)
+**Requisitos**: TR-veg-008, TR-terra-006
+**ADR**: [ADR-0006](../../../docs/40-decisiones/adr-0006-entidades.md) — entidades (estado: aprobado)
+**Resumen del ADR**: 0006: las plantas van en una tabla propia por columnas, en orden de id y sin índice id → fila; vegetación da los ids.
+**Versión del ADR**: 0006 = 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: determinista; valores en `data/`; escribir solo el estado propio.
+- Prohibido: Godot, `float`, `Random` y fechas del sistema en `Simulation`.
+- Límite: ≤ 5 archivos de producción.
+
+## Criterios de aceptación
+- [ ] Un comando retira una planta: desaparece del estado, sin cepa ni tocón, y su id no se reutiliza.
+- [ ] Entrega madera, leña y residuo según F11: un chopo con S ≥ 0,9 da 0,4 / 0,2 / 0,15 m³; con S = 0,45, 0,2 / 0,1 / 0,075; una muerta en pie, lo mismo que tenía al morir.
+- [ ] Un comando sobre una planta que ya no existe se ignora y no entrega nada; entre dos del mismo paso, gana el primero en el orden total.
+- [ ] Las cantidades se devuelven a quien envió el comando; la vegetación no crea montones.
+- [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+
+## Notas de implementación
+- Entra en el MVP porque la zanja y la presa pasan por el soto: sin esto queda un chopo en pie sobre la zanja. Es lo que espera terraformación 024.
+- Volúmenes en enteros (`Volume`), con el redondeo de `PlantSpecies`.
+
+## Fuera de alcance
+- Talar, tocones y rebrote.
+- Dónde caen la madera y la leña, y retirar al excavar: terraformación 024.
+
+## Archivos
+- src/Simulation/Vegetation/RemovePlantCommand.cs (nuevo)
+- src/Simulation/Vegetation/PlantYield.cs (nuevo)
+- src/Simulation/Vegetation/PlantTable.cs
+- src/Simulation/Session/SessionCommands.cs
+- Test: tests/Simulation.Tests/Vegetation/RemovePlantTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 012.
+- Desbloquea: terraformación 024, 015.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

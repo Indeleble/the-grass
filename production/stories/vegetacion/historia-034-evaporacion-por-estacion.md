@@ -1,0 +1,64 @@
+# Historia 034: Cuánta agua se lleva el aire en cada estación
+
+> **Épica**: vegetacion (`production/epics/vegetacion.md`)
+> **Estado**: Bloqueada — sin decidir dónde vive la ET0 (no hay sistema de clima)
+> **Capa**: Núcleo
+> **Tipo**: Datos
+> **Estimación**: S
+> **Rama**: historia/vegetacion-034-evaporacion-por-estacion
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-24
+
+## Contexto
+**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), F9; clima, ET0 por estación (4 / 7 / 3 / 1 mm por día natural)
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-32 (el valor de verano)
+**Requisitos**: TR-agua-017
+**ADR**: [ADR-0007](../../../docs/40-decisiones/adr-0007-datos-y-convenciones.md) — registro de contenido (estado: aprobado); [ADR-0013](../../../docs/40-decisiones/adr-0013-humedad-y-acuifero.md) — humedad y acuífero (estado: aprobado)
+**Resumen del ADR**: 0007: un esquema por tabla, validación al arrancar y estructuras tipadas; 0013: vegetación lee la foto diaria de H y entrega cobertura y coeficiente de consumo (T_plantas sin ET0) por trozos sucios.
+**Versión del ADR**: 0007 = 2026-11-30, 0013 = 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: determinista; valores en `data/`; escribir solo el estado propio.
+- Prohibido: Godot, `float`, `Random` y fechas del sistema en `Simulation`.
+- Límite: ≤ 5 archivos de producción.
+
+## Criterios de aceptación
+- [ ] La ET0 de cada estación está en `data/` y la partida la da a la evaporación, a la humedad y al consumo de las plantas desde un único sitio.
+- [ ] Cambia con la estación en el paso exacto del cambio.
+- [ ] Cuando haya clima, se sustituye por un puerto sin tocar a quien la lee.
+- [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+
+## Notas de implementación
+- Hueco que también afecta a hidrología 032a y 033a: usan la ET0 y ninguna ficha dice de dónde sale. Conviene que la haga hidrología **antes** de la 032a; está aquí para que no se pierda.
+- La lista de archivos supone la opción recomendada (datos de hidrología).
+
+## Fuera de alcance
+- Lo que la épica lista en «Después del MVP».
+
+## Archivos
+- data/water/hydrology/hydrology.jsonc
+- data/water/hydrology/hydrology.schema.json
+- src/Simulation/Water/HydrologyParameters.cs
+- src/Content/HydrologyBinding.cs
+- src/Simulation/Session/SessionWater.cs
+- Test: tests/Simulation.Tests/Water/ReferenceEvapotranspirationTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: Decisión del usuario (épica, pregunta 2).
+- Desbloquea: 035, hidrología 032a.
+- Conflictos: `SessionWater.cs` con hidrología 033a, 034a y 046b.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
