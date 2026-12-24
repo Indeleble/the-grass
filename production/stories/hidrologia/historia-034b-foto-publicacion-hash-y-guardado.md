@@ -1,7 +1,7 @@
 # Historia 034b: Publicación de la foto de H, capa dispersa, hash y guardado
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Bloqueada (por la 033a)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M

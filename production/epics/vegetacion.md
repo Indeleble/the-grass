@@ -15,7 +15,7 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 | Qué falta | Qué bloquea | Quién lo cierra |
 |---|---|---|
 | **Permiso P-V**: carpetas `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` | 002, 004, 007 y 026 (la otra lista, la 030b, no lo necesita) | Usuario (pregunta 1) |
-| **Humedad del suelo**: hidrología 032a → 032b → 033a → 033b, y 034a → 034b. `Lista`: 032a, 032b y 034a. `Bloqueada`: 033a (línea central del cauce, sin historia) y, por ella, 033b y 034b. Ninguna hecha | 021, 021b, 038 | Épica de hidrología |
+| **Humedad del suelo**: hidrología 032a → 032b → 033a → 033b, y 034a → 034b. `Lista`: las seis; 033a espera además a generación 037 (línea central del cauce). Ninguna hecha | 021, 021b, 038 | Épica de hidrología |
 | **Humedad en la tarjeta gráfica**: hidrología 035 y 039a a 039c. El juego calcula ahí el agua; hasta entonces solo tienen humedad las pruebas y SimCli | Verlo en el juego: 039 | Épica de hidrología |
 
 **Lo que ha dejado de bloquear con solo hierba:**
@@ -120,7 +120,7 @@ No se reparten. Cada ficha dice en su estado qué era antes («Antes: lista» o 
 | 037 | [Nacen plantas solas donde hay agua](../stories/vegetacion/historia-037-nacen-plantas-solas.md) | Integración | Bloqueada (aplazada) | 0002, 0005, 0015 |
 
 ## Riesgos y avisos
-- **En arena y grava la hierba será rala.** Con la fertilidad aprobada, y aunque sobre agua, la hierba llega al 100 % en limo y arcilla, al 37 % en arena y al 12 % en grava. Si la zanja o la presa caen en grava, casi no se notará (pregunta 14).
+- **En arena y grava la hierba será rala.** Con la fertilidad aprobada, y aunque sobre agua, la hierba llega al 100 % en limo y arcilla, al 37 % en arena y al 12 % en grava. Se respeta y solo se refuerza el color en pantalla (usuario, 2026-12-24; pregunta 14).
 - **El río no se seca en verano:** baja al 10 % del caudal de primavera. La orilla del propio río puede seguir verde sin presa; el contraste se verá en lo que solo moja la presa. Lo mide la 038.
 - **Hoy no llueve en la partida** (no hay clima). El erial no reverdece nunca; todo el verde sale del río, la zanja y la presa.
 - **La memoria queda en el tope exacto** (128 MB a 4 km): la próxima capa por celda, de quien sea, no cabe sin subirlo. Antes de ella se estudia si se puede subir (ADR-0008, pregunta 11).
@@ -176,7 +176,7 @@ Del MVP:
 11. `[PREGUNTA: aplicada la recomendada]` CA-18 pide que en el erial la hierba sea 0 tras el primer verano. Con el agostamiento aprobado (0,03 por día) solo es exacto donde nunca hubo hierba; donde la había queda el 6,5 %. Recomendado: dejar los valores y aclarar CA-18 en `pruebas.md` (borrador). La alternativa, subir el agostamiento a 0,05 (quedaría un 1 %), cambia la especificación.
 12. Resuelta por el recorte: plantar a mano no entra en el MVP.
 13. `[PREGUNTA: aplicada la recomendada]` La hierba agostada se ve pajiza, como pide la especificación. Como en el MVP no se pudre, ese color se queda donde hubo hierba hasta que vuelva el verde. La alternativa es no dibujarla y ver el suelo desnudo.
-14. `[PREGUNTA]` ¿Basta con que la hierba sea rala en arena y grava? Recomendado: sí, y reforzar solo el color en pantalla (030b y 032b). La alternativa es subir la fertilidad de esos suelos, que cambia la especificación.
+14. Resuelta (usuario, 2026-12-24: «Si»): en arena la hierba cubre como mucho un 37 % y en grava un 12 %; se respeta y solo se refuerza el color en pantalla (030b y 032b).
 15. `[PREGUNTA: aplicada la recomendada]` En el MVP la hierba lee el agua pero no la cambia: ni da sombra al suelo ni bebe (008, 033 y 035, aplazadas). No se nota en la escena y ahorra tres historias y memoria.
 16. `[PREGUNTA: aplicada la recomendada]` En cuántos escalones se envía el verdor a la pantalla es una constante técnica, no un dato de `data/` (030): la simulación no lee los datos de presentación. La alternativa es un parámetro de simulación en `data/`, que entraría en el hash.
 

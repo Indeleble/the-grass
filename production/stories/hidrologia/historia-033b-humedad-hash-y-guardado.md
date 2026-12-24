@@ -1,7 +1,7 @@
 # Historia 033b: Hash y guardado de la humedad y el acuífero
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Bloqueada (por la 033a)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
