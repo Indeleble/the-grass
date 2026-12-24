@@ -1,26 +1,27 @@
 # Previa de `sesion/r750-fichas-errores` (r751, solo lectura)
 
-Diff `main...sesion/r750-fichas-errores` (`19a9008a`): 8 fichas nuevas, sin código. Contrastado leyendo `src/` en `814b3ac6`; no se ha ejecutado nada. Filtro sin modelo: no aplica (solo fichas).
+Diff `main...sesion/r750-fichas-errores`: 9 fichas, sin código. Primera pasada sobre `19a9008a` (8 fichas); repaso sobre `96baa54d` (5 fichas cambiadas y la nueva recursos 022). Contrastado leyendo `src/` en `814b3ac6`; no se ha ejecutado nada. Filtro sin modelo: no aplica (solo fichas).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
-## Hallazgos que bloquean
-1. **Serio** — textos 027, CA-H027-4 y su `[PREGUNTA]`: contradicen el ADR-0027 D5 (`adr-0027-traduccion.md:158`: «Una traducción puede usar `X_gender` aunque `en` no lo use»; igual en `:205`). Escenario: base `en` «{resource} depleted» y base `es` con `{resource_gender, select, …}`, el caso normal porque el inglés no tiene género. Con la firma deducida solo del inglés sigue siendo «no entregado» (`EntryValidator.cs:189-194`) y bloquea el arranque: TD-410 no queda pagada. Corregir: deducir el tipo de los sufijos usados en cualquier idioma, siempre que el inglés tenga el hueco `X`; CA-3 añade ese caso (inglés sin sufijo, español con él) y CA-4 pasa a «`X_gender` sin hueco `X` en el inglés da error».
-2. **Serio** — recursos 021: falta la tercera vía de gastar una reserva ajena, `PickUpHandler` (`TransferHandlers.cs:105-119`, `TransferSource.Reserved`), que usa los mismos `CanUnreserve` y `ReservationPart`. Escenario: el mod B recoge lo reservado por A y se lo lleva; o, si el titular por defecto es el puerto interno, A ya no puede recoger lo suyo. Corregir: añadir `TransferHandlers.cs` (3 archivos) y un criterio. Decidir además quién recoge lo del puerto interno: terraformación reserva por él (`EarthReservations.cs:124-128`) y el transporte recoge con un comando de sistema (doble en `EarthReservationTests.cs:602-610`); CA-H021-4, extendido sin más a recoger, rompería ese flujo.
-3. **Medio** — recursos 020, archivos mal contados. (a) Falta `TransferHandlers.cs`: `HoldArithmetic` (`:11-60`: `Plus`, `Minus`, `ShareFor`) suma, resta y reparte los `Hold` campo a campo; sin tocarlo, `Unset`, `Reset` y la entrega pierden los titulares y fallan CA-H020-3 y 4. (b) El emisor no queda por comprobar: es un índice por orden de IDs (`EmitterTable.cs:50-54`), y el ADR-0012 (`:88`) y `CommandQueueSaving.cs:75` guardan IDs de texto. `ResourceState` no recibe la tabla de emisores: hay que pasársela en `SessionStates.cs:79` (hoy reclamado por r748). Con ambos y los 4 de la ficha salen 6. Corregir: quitar `StorageSites.cs` (le basta el titular por defecto) y dejar 5, o partir la historia.
+## Hallazgos de la primera pasada, cerrados en `96baa54d`
+1. **Serio, corregido** — textos 027: el tipo de `X` se deduce de los sufijos de cualquier idioma si el inglés tiene el hueco `X`. CA-3 incluye el inglés sin sufijo con el español con él, y CA-4 ya no contradice el ADR-0027 D5.
+2. **Serio, corregido** — recursos 021: entra `TransferHandlers.cs` (3 archivos) y CA-5 cubre recoger lo ajeno. CA-6 y la `[PREGUNTA]` deciden lo del puerto interno: lo recoge o saca cualquier comando de sistema, nunca un mod. Es compatible con `EarthReservationTests.Deliver`, que emite como sistema (`:604-610`).
+3. **Medio, corregido** — recursos 020: entra `TransferHandlers.cs` (`HoldArithmetic`), sale `StorageSites.cs` y quedan 4 archivos. El titular se guarda por ID de texto, y la tabla de emisores llega con la historia nueva 022, de la que depende.
+4. **Menor, corregido** — comandos 020, CA-2: el último paso se comprueba con un cierre explícito de la repetición.
+5. **Menor, corregido** — necesidades 018, CA-2: cubre también las necesidades `condition`.
 
-## Menores (no bloquean; se pueden aplicar en el mismo arreglo)
-- comandos 020, CA-H020-2: `FeedStep` solo puede comparar al paso siguiente; decir cómo se comprueba el último paso del registro (p. ej. un cierre explícito).
-- necesidades 018, CA-H018-2: `NeedErrors` sale antes en las necesidades `condition` (`NeedsRules.cs:36-39`), y el esquema les admite `lethal`; decir que el criterio también las cubre.
+## Historia nueva: recursos 022
+- Los 5 archivos bastan: la tabla nace en `SessionCommands.Mount` (`:43`), `GameSession` monta los comandos antes que los estados (`:80` y `:86`) y `SessionStates.Build` crea `ResourceState` (`:79`), único sitio de `src/` que lo hace.
+- `EmitterTable` solo traduce de ID a número, como dice la ficha. El orden 022 → 020 → 021 es coherente y sin ciclos.
+- El manejador ya recibe origen y emisor (`CommandContext.Key`), así que la 021 no necesita más archivos.
 
-## Correcto
-- **Defectos y «hoy falla»**: los de comandos 020, geometría 025, necesidades 018, publicación 019, contenido 038 y el resto de textos 027 existen en las líneas citadas y sus criterios de fallo no se cumplen hoy. En la 025, el ejemplo da un radio de unos 100 km con la tolerancia de 1 mm de `junctions.jsonc:23`.
-- **Archivos**: comandos 5, geometría 1, necesidades 5, publicación 3, contenido 2 y textos 5; no falta ninguno. En la 038, `ParameterBinding.CheckedBy` permite validar sin tocar `BaseGameContent.cs`.
-- **Carga del cierre diferido**: `Header.Step` son los pasos completados (`SessionLoad.cs:176`), así que `Header.Step + 1` es el paso siguiente, como dice CA-H020-4.
+## Observado en el repaso y descartado como hallazgo
+- **Textos 027, tipo deducido con mods**: si un mod usa `resource_sex` donde el juego base usa `resource_gender`, el tipo del mod no debe pisar el del base, o un mod bloquearía el arranque. Descartado: `EntryValidator` ya fija que ningún mod puede estropear una frase del juego base (`:22-24`); es una precaución al implementar, no un defecto de la ficha.
+- **Recursos 021, grupo ajeno al cancelar**: B puede cancelar lo suyo nombrando el grupo de A, y lo comprometido vuelve antes a ese grupo. Descartado: cuando A cancela lo suyo, los totales son los mismos, y B no gasta nada de A.
 
-## Puntos descartados: los cuatro se sostienen como descartados
-- **TD-161**: `FittedPart` da `End` e `IsAdjusted`; `CurveModes` no tiene llamadas en `src/`.
-- **TD-393**: `RoadTypeValidator.cs:43-46`, registrado en `BaseGameContent.cs:166`.
-- **TD-395**: `SpeciesBinding.cs:53` y `MapGenerationBinding.cs:158` usan `TryVolume`, que rechaza lo que no es múltiplo exacto (`QuantityConverter.cs:218-222`).
-- **TD-422, subpasos**: los datos base tienen 8 y 2, y ningún invariante los liga; la mitad del presupuesto sí sigue viva y está en la 038.
+## Correcto desde la primera pasada (sin cambios)
+- **Defectos y «hoy falla»**: los de comandos 020, geometría 025, necesidades 018, publicación 019, contenido 038 y textos 027 existen en las líneas citadas.
+- **Archivos**: comandos 5, geometría 1, necesidades 5, publicación 3, contenido 2 y textos 5.
+- **Puntos descartados del triaje**: TD-161, TD-393, TD-395 y los subpasos de TD-422 se sostienen como descartados.
