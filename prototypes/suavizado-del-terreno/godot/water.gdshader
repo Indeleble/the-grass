@@ -31,7 +31,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (valid < 0.999) {
+	if (valid < 0.999 || mode == 4) { // v2 paints the water in the terrain shader
 		discard;
 	}
 	float a;

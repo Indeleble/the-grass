@@ -12,6 +12,10 @@ uniform float map_cells = 128.0;
 uniform float half_bed_m = 0.7;
 uniform float half_top_m = 1.3;
 uniform float sharpen = 6.0;
+uniform bool carve = true;
+uniform bool pixel_normals = true;
+uniform float river_k = 0.12;
+uniform sampler2D gen_tex : filter_linear, repeat_disable; // v2: r land without river nor ditches, g river bed spread outwards, b blurred mask of river cells
 uniform sampler2D sim_tex : filter_linear, repeat_disable; // r height, g water depth, b water level (dilated), a unused
 uniform sampler2D out_tex : filter_linear, repeat_disable; // r height with the drawn ditches filled, g bed height of the drawn ditches, b water level x a, a 1 where there is a level
 uniform sampler2D smooth_tex : filter_linear, repeat_disable; // r height, g height with the ditches filled; both blurred on the CPU when blur > 0
@@ -61,11 +65,32 @@ vec4 bspline(sampler2D t, vec2 uv) {
 // 1 on the bed of a drawn ditch, 0 outside it, a straight bank in between.
 float ditch_t(vec2 xz) {
 	float d = texture(sdf_tex, xz / (cell_m * map_cells)).r;
-	return clamp((half_top_m - d) / (half_top_m - half_bed_m), 0.0, 1.0);
+	float t = clamp((half_top_m - d) / (half_top_m - half_bed_m), 0.0, 1.0);
+	// v2: rounded lip and foot; the mesh follows a bank without kinks with less error.
+	return mode == 4 ? t * t * (3.0 - 2.0 * t) : t;
+}
+
+// v2 (mode 4). The generated river: smooth land and smooth bed joined along the 0.5 contour of the blurred mask of its
+// cells. The bank moves less than a cell and the bed keeps its depth (blurring the heights made the river look shallow).
+float h_gen4(vec2 uv) {
+	vec4 g = bspline(gen_tex, uv);
+	return mix(g.r, g.g, smoothstep(0.5 - river_k, 0.5 + river_k, g.b));
+}
+
+// v2: the whole surface, with the drawn ditches. Evaluated per pixel for the shading and the water, so the look does
+// not depend on the mesh being finer than the ditch.
+float h_full4(vec2 xz) {
+	vec2 uv = xz / (cell_m * map_cells);
+	float hg = h_gen4(uv);
+	float bed = texture(out_tex, uv).g;
+	return min(hg, mix(hg, bed, ditch_t(xz)));
 }
 
 float h_vis(vec2 xz) {
 	vec2 uv = xz / (cell_m * map_cells);
+	if (mode == 4) {
+		return carve ? h_full4(xz) : h_gen4(uv);
+	}
 	if (mode == 0) {
 		return tri(sim_tex, xz);
 	}
@@ -98,6 +123,9 @@ vec3 colour_vis(vec2 xz) {
 	vec3 c = w.r * SAND + w.g * PLAIN + w.b * SOIL + w.a * DUG;
 	if (mode >= 2) {
 		c = mix(c, DUG, ditch_t(xz));
+	}
+	if (mode == 4) {
+		c = mix(c, DUG, 0.6 * smoothstep(0.5 - river_k, 0.5 + river_k, bspline(gen_tex, uv).b));
 	}
 	return c;
 }

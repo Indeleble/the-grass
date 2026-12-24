@@ -15,15 +15,21 @@ public partial class Main : Node3D
 {
     private const int N = 128;
     private const float Cell = 2f;
-    private const float HalfBed = 0.7f, HalfTop = 1.3f;
-    private const int SdfN = 1024;
-    private const float SdfTexel = N * Cell / SdfN;
+    // Second round (2026-12-24): the drawn width is an argument (w=2|1.5|1|0.5); the bank keeps the proportions of the first round (0.7 and 1.3 m for 2 m).
+    private static float HalfBed = 0.7f, HalfTop = 1.3f;
+    private static int SdfN = 1024;
+    private static float SdfTexel = N * Cell / SdfN;
     private const float SdfMax = 8f;
     private const float RiverHalf = 3.2f;
+    private const float RiverK = 0.12f;
 
     private static readonly Dictionary<string, string> Args = new();
     private static StreamWriter? _out;
-    private static readonly string[] ModeNames = { "ANTES (como el juego hoy)", "A: suavizado desde las casillas", "B: zanja desde la linea dibujada", "A+B: linea para lo dibujado, suavizado para lo generado" };
+    private static readonly string[] ModeNames = { "ANTES (como el juego hoy)", "A: suavizado desde las casillas", "B: zanja desde la linea dibujada", "A+B: linea para lo dibujado, suavizado para lo generado", "A+B v2" };
+
+    private readonly bool[] _river = new bool[N * N];
+    private float[] _land = null!, _rbed = null!, _maskB = null!;
+    private bool _widen;
 
     private readonly float[] _h0 = new float[N * N], _h = new float[N * N], _depth = new float[N * N], _level = new float[N * N];
     private readonly float[] _hOut = new float[N * N], _bed = new float[N * N];
@@ -43,6 +49,11 @@ public partial class Main : Node3D
         string outPath = Arg("out", "");
         if (outPath.Length > 0) { Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!); _out = new StreamWriter(outPath, false); }
         int mode = (int)ArgD("mode", 0), sub = (int)ArgD("sub", 4);
+        float width = (float)ArgD("w", 2);
+        HalfBed = 0.35f * width; HalfTop = 0.65f * width;
+        SdfN = (int)ArgD("sdf", 1024); SdfTexel = N * Cell / SdfN;
+        _widen = Arg("widen", "0") == "1";
+        bool carve = Arg("carve", "1") == "1";
         Log($"# godot={Engine.GetVersionInfo()["string"]} driver={RenderingServer.GetCurrentRenderingDriverName()} gpu={RenderingServer.GetVideoAdapterName()} args={string.Join(' ', Args.Select(kv => kv.Key + '=' + kv.Value))}");
 
         var sw = Stopwatch.StartNew();
@@ -53,6 +64,14 @@ public partial class Main : Node3D
         float blurH = (float)ArgD("blurh", _blur);
         _hS = Blur(_h, blurH); _hOutS = Blur(_hOut, blurH);
         double derivedMs = sw.Elapsed.TotalMilliseconds; sw.Restart();
+        // v2: the generated river is carved from a blurred mask of its cells (smooth bank, full depth), not from blurred heights.
+        _land = Spread(_h, j => !_ditch[j] && !_river[j], i => _ditch[i] || _river[i], 4);
+        _rbed = Spread(_h, j => _river[j], i => !_river[i], 4);
+        var mask = new float[N * N];
+        for (int i = 0; i < N * N; i++) mask[i] = _river[i] ? 1f : 0f;
+        _maskB = Blur(mask, (float)ArgD("rs", 1.2));
+        double genMs = sw.Elapsed.TotalMilliseconds; sw.Restart();
+        Log($"cpu_ms v2_river_layers={genMs:F2}");
         var sdf = BuildSdf();
         double sdfMs = sw.Elapsed.TotalMilliseconds;
         Log($"cpu_ms sim={simMs:F2} derived_cells(out,bed)={derivedMs:F2} sdf_1024x1024={sdfMs:F2} segments={_segs.Count} ditch_cells={_ditch.Count(b => b)}");
@@ -61,8 +80,9 @@ public partial class Main : Node3D
         var simTex = FloatTex(N, 4, (i, c) => c switch { 0 => _h[i], 1 => _depth[i], 2 => _level[i], _ => 0f });
         var outTex = FloatTex(N, 4, (i, c) => c switch { 0 => _hOut[i], 1 => _bed[i], 2 => _level[i] > -500f ? _level[i] : 0f, _ => _level[i] > -500f ? 1f : 0f });
         var smoothTex = FloatTex(N, 4, (i, c) => c switch { 0 => _hS[i], 1 => _hOutS[i], _ => 0f });
-        var clsTex = ClassTex(_cls, mode is 1 or 3 ? _blur : 0);
-        var clsOutTex = ClassTex(_clsOut, mode is 1 or 3 ? _blur : 0);
+        var genTex = FloatTex(N, 4, (i, c) => c switch { 0 => _land[i], 1 => _rbed[i], 2 => _maskB[i], _ => 0f });
+        var clsTex = ClassTex(_cls, mode is 1 or 3 or 4 ? _blur : 0);
+        var clsOutTex = ClassTex(_clsOut, mode is 1 or 3 or 4 ? _blur : 0);
         var sdfImg = Image.CreateFromData(SdfN, SdfN, false, Image.Format.Rf, ToBytes(sdf));
         var sdfTex = ImageTexture.CreateFromImage(sdfImg);
 
@@ -80,6 +100,10 @@ public partial class Main : Node3D
             mat.SetShaderParameter("cls_tex", clsTex);
             mat.SetShaderParameter("cls_out_tex", clsOutTex);
             mat.SetShaderParameter("sdf_tex", sdfTex);
+            mat.SetShaderParameter("gen_tex", genTex);
+            mat.SetShaderParameter("carve", carve);
+            mat.SetShaderParameter("river_k", RiverK);
+            mat.SetShaderParameter("pixel_normals", Arg("pn", "1") == "1");
             float side = (N - 1) * Cell;
             var plane = new PlaneMesh { Size = new Vector2(side, side), SubdivideWidth = (N - 1) * sub - 1, SubdivideDepth = (N - 1) * sub - 1 };
             AddChild(new MeshInstance3D
@@ -99,12 +123,21 @@ public partial class Main : Node3D
         {
             case "zanja": cam.Target = new Vector3(62, 20, 52); cam.Distance = 42; cam.Pitch = 0.95f; cam.Yaw = 0.25f; break;
             case "orilla": cam.Target = new Vector3(150, 20, 140); cam.Distance = 75; cam.Pitch = 1.0f; cam.Yaw = 0f; break;
+            // Second round. 150 m is the initial distance of the game camera (data/game/camera/camera.jsonc).
+            case "borde": cam.Target = new Vector3(60, 20, 50); cam.Distance = 14; cam.Pitch = 0.95f; cam.Yaw = 0.25f; break;
+            case "normal": cam.Target = new Vector3(128, 20, 85); cam.Distance = 150; cam.Pitch = 1.05f; cam.Yaw = 0f; break;
+            case "media": cam.Target = new Vector3(132, 20, 52); cam.Distance = 80; cam.Pitch = 1.05f; cam.Yaw = 0f; break;
+            case "c-diagonal": cam.Target = new Vector3(55, 20, 49); cam.Distance = 22; cam.Pitch = 0.95f; cam.Yaw = 0.25f; break;
+            case "c-quiebro": cam.Target = new Vector3(130, 20, 58); cam.Distance = 22; cam.Pitch = 0.95f; cam.Yaw = 0.25f; break;
+            case "c-cruce": cam.Target = new Vector3(217, 20, 44); cam.Distance = 22; cam.Pitch = 0.95f; cam.Yaw = 0.25f; break;
+            case "c-rio": cam.Target = new Vector3(139, 20, 156); cam.Distance = 30; cam.Pitch = 0.95f; cam.Yaw = 0.25f; break;
             default: cam.Target = new Vector3(128, 20, 100); cam.Distance = 165; cam.Pitch = 1.15f; cam.Yaw = 0f; break;
         }
         AddChild(cam);
 
         var layer = new CanvasLayer();
-        var label = new Label { Text = ModeNames[mode] + (_blur > 0 && mode is 1 or 3 ? $" (color suavizado ancho, sigma {_blur} casillas{(ArgD("blurh", _blur) > 0 ? "; alturas tambien" : "")})" : "") + (sub != 4 ? $" [malla {Cell / sub} m]" : ""), Position = new Vector2(12, 8) };
+        string v2 = mode == 4 ? string.Create(CultureInfo.InvariantCulture, $": zanja de {width} m{(_widen ? ", ensanchada en diagonal" : "")}{(carve ? "" : ", sin tallar la malla")}{(SdfN != 1024 ? $", distancias a {SdfTexel} m" : "")}") : "";
+        var label = new Label { Text = ModeNames[mode] + v2 + (_blur > 0 && mode is 1 or 3 ?$" (color suavizado ancho, sigma {_blur} casillas{(ArgD("blurh", _blur) > 0 ? "; alturas tambien" : "")})" : "") + (sub != 4 ? $" [malla {Cell / sub} m]" : ""), Position = new Vector2(12, 8) };
         label.AddThemeFontSizeOverride("font_size", 26);
         label.AddThemeColorOverride("font_color", Colors.White);
         label.AddThemeColorOverride("font_outline_color", Colors.Black);
@@ -158,16 +191,28 @@ public partial class Main : Node3D
             _cls[i] = dr < 26f ? 1 : dr < 36f ? 0 : 2;
             _clsOut[i] = _cls[i];
             _h[i] = _h0[i];
-            if (dr < RiverHalf) { _h[i] -= 1f; _depth[i] = 0.6f; }
+            if (dr < RiverHalf) { _h[i] -= 1f; _depth[i] = 0.6f; _river[i] = true; }
         }
 
-        // Drawn ditches, one cell wide and 1 m deep: 45 degrees, 1:2, 1:5 and a half circle. The first two hold water.
-        AddDitch(new[] { new Vector2(34, 24), new Vector2(92, 82) }, 0.5f);
-        AddDitch(new[] { new Vector2(104, 16), new Vector2(184, 56) }, 0.5f);
-        AddDitch(new[] { new Vector2(16, 96), new Vector2(116, 116) }, 0f);
-        var arc = new List<Vector2>();
-        for (int k = 0; k <= 32; k++) { float a = MathF.PI * k / 32f; arc.Add(new Vector2(216 + 18 * MathF.Cos(a), 30 + 18 * MathF.Sin(a))); }
-        AddDitch(arc.ToArray(), 0f);
+        if (Arg("scene", "1") == "2")
+        {
+            // Second round: a diagonal, a dogleg, a crossing and a ditch that reaches the river; all with water.
+            AddDitch(new[] { new Vector2(30, 24), new Vector2(80, 74) }, 0.5f);
+            AddDitch(new[] { new Vector2(100, 22), new Vector2(128, 62), new Vector2(168, 50) }, 0.5f);
+            AddDitch(new[] { new Vector2(192, 20), new Vector2(242, 70) }, 0.5f);
+            AddDitch(new[] { new Vector2(244, 26), new Vector2(194, 60) }, 0.5f);
+            AddDitch(new[] { new Vector2(112, 96), new Vector2(141, 162) }, 0.6f);
+        }
+        else
+        {
+            // Drawn ditches, one cell wide and 1 m deep: 45 degrees, 1:2, 1:5 and a half circle. The first two hold water.
+            AddDitch(new[] { new Vector2(34, 24), new Vector2(92, 82) }, 0.5f);
+            AddDitch(new[] { new Vector2(104, 16), new Vector2(184, 56) }, 0.5f);
+            AddDitch(new[] { new Vector2(16, 96), new Vector2(116, 116) }, 0f);
+            var arc = new List<Vector2>();
+            for (int k = 0; k <= 32; k++) { float a = MathF.PI * k / 32f; arc.Add(new Vector2(216 + 18 * MathF.Cos(a), 30 + 18 * MathF.Sin(a))); }
+            AddDitch(arc.ToArray(), 0f);
+        }
 
         for (int z = 0; z < N; z++) for (int x = 0; x < N; x++)
         {
@@ -235,17 +280,50 @@ public partial class Main : Node3D
         }
     }
 
+    /// <summary>Cells in <paramref name="into"/> take the weighted mean of the nearby cells in <paramref name="from"/>; the rest keep their value.</summary>
+    private static float[] Spread(float[] src, Func<int, bool> from, Func<int, bool> into, int radius)
+    {
+        var o = new float[N * N];
+        for (int z = 0; z < N; z++) for (int x = 0; x < N; x++)
+        {
+            int i = z * N + x;
+            o[i] = src[i];
+            if (!into(i)) continue;
+            float sum = 0, wsum = 0;
+            for (int dz = -radius; dz <= radius; dz++) for (int dx = -radius; dx <= radius; dx++)
+            {
+                int xx = x + dx, zz = z + dz;
+                if (xx < 0 || zz < 0 || xx >= N || zz >= N) continue;
+                int j = zz * N + xx;
+                if (!from(j)) continue;
+                float w = 1f / MathF.Pow(dx * dx + dz * dz + 0.05f, 3);
+                sum += src[j] * w; wsum += w;
+            }
+            if (wsum > 0) o[i] = sum / wsum;
+        }
+        return o;
+    }
+
+    /// <summary>widen=1: a line at an angle is drawn wider by |cos| + |sin|, the width its staircase of cells really has.</summary>
+    private float WidenFactor(Vector2 a, Vector2 b)
+    {
+        if (!_widen) return 1f;
+        var d = (b - a).Normalized();
+        return MathF.Abs(d.X) + MathF.Abs(d.Y);
+    }
+
     private float[] BuildSdf()
     {
         var d = new float[SdfN * SdfN];
         Array.Fill(d, SdfMax);
         foreach (var (a, b) in _segs)
         {
+            float f = WidenFactor(a, b);
             int x0 = Math.Max(0, (int)((MathF.Min(a.X, b.X) - SdfMax) / SdfTexel)), x1 = Math.Min(SdfN - 1, (int)((MathF.Max(a.X, b.X) + SdfMax) / SdfTexel));
             int z0 = Math.Max(0, (int)((MathF.Min(a.Y, b.Y) - SdfMax) / SdfTexel)), z1 = Math.Min(SdfN - 1, (int)((MathF.Max(a.Y, b.Y) + SdfMax) / SdfTexel));
             for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
             {
-                float dist = SegDist(new Vector2((x + 0.5f) * SdfTexel, (z + 0.5f) * SdfTexel), a, b);
+                float dist = SegDist(new Vector2((x + 0.5f) * SdfTexel, (z + 0.5f) * SdfTexel), a, b) / f;
                 int i = z * SdfN + x;
                 if (dist < d[i]) d[i] = dist;
             }
@@ -336,7 +414,7 @@ public partial class Main : Node3D
     private float LineDist(float wx, float wz)
     {
         float d = SdfMax; var p = new Vector2(wx, wz);
-        foreach (var (a, b) in _segs) d = MathF.Min(d, SegDist(p, a, b));
+        foreach (var (a, b) in _segs) d = MathF.Min(d, SegDist(p, a, b) / WidenFactor(a, b));
         return d;
     }
 
@@ -345,6 +423,12 @@ public partial class Main : Node3D
         if (mode == 0) return Tri(_h, wx, wz);
         if (mode == 1) return BSpline(_hS, wx, wz);
         float t = Math.Clamp((HalfTop - lineDist) / (HalfTop - HalfBed), 0f, 1f);
+        if (mode == 4)
+        {
+            float m = Math.Clamp((BSpline(_maskB, wx, wz) - (0.5f - RiverK)) / (2 * RiverK), 0f, 1f);
+            float gen = Mathf.Lerp(BSpline(_land, wx, wz), BSpline(_rbed, wx, wz), m * m * (3 - 2 * m));
+            return MathF.Min(gen, Mathf.Lerp(gen, Bilinear(_bed, wx, wz), t * t * (3 - 2 * t)));
+        }
         float outside = mode == 2 ? Tri(_hOut, wx, wz) : BSpline(_hOutS, wx, wz);
         return Mathf.Lerp(outside, Bilinear(_bed, wx, wz), t);
     }
@@ -353,7 +437,7 @@ public partial class Main : Node3D
     private void Metrics()
     {
         const float step = 0.25f, dugBy = 0.25f;
-        for (int mode = 0; mode < 4; mode++)
+        for (int mode = 0; mode < 5; mode++)
         {
             double raise = 0, raiseMax = 0; int cells = 0, wet = 0, hidden = 0;
             for (int i = 0; i < N * N; i++)
@@ -376,18 +460,28 @@ public partial class Main : Node3D
             }
             Log(string.Create(CultureInfo.InvariantCulture, $"metrics_river mode={mode} blur={_blur} wet_cells={riverWet} water_hidden_at_centre={riverHidden} seen_depth_mean_m={riverSeenDepth / riverWet:F3} (sim 0.600)"));
             long dugSim = 0, dugSeen = 0, seenOutside = 0, simNotSeen = 0;
+            double volSeen = 0, waterSeen = 0, volSim = 0, waterSim = 0;
+            for (int i = 0; i < N * N; i++) if (_ditch[i]) { volSim += Cell * Cell * (_h0[i] - _h[i]); waterSim += Cell * Cell * _depth[i]; }
             for (float wz = step / 2; wz < N * Cell; wz += step) for (float wx = step / 2; wx < N * Cell; wx += step)
             {
                 float ld = LineDist(wx, wz);
                 if (ld > 6f) continue;
-                bool sim = _ditch[(int)(wz / Cell) * N + (int)(wx / Cell)];
-                bool seen = SeenHeight(mode, wx, wz, ld) < Tri(_h0, wx, wz) - dugBy;
+                int ci = (int)(wz / Cell) * N + (int)(wx / Cell);
+                bool sim = _ditch[ci];
+                float sh = SeenHeight(mode, wx, wz, ld);
+                bool seen = sh < Tri(_h0, wx, wz) - dugBy;
+                if (!_river[ci])
+                {
+                    volSeen += Math.Max(0, Tri(_h0, wx, wz) - sh) * step * step;
+                    if (_level[ci] > -500f) waterSeen += Math.Max(0, _level[ci] - sh) * step * step;
+                }
                 if (sim) dugSim++;
                 if (seen) dugSeen++;
                 if (seen && !sim) seenOutside++;
                 if (sim && !seen) simNotSeen++;
             }
             Log(string.Create(CultureInfo.InvariantCulture, $"metrics mode={mode} blur={_blur} ditch_cells={cells} bed_raise_mean_m={raise / cells:F3} bed_raise_max_m={raiseMax:F3} wet_cells={wet} water_hidden_at_centre={hidden} area_sim_m2={dugSim * step * step:F0} area_seen_m2={dugSeen * step * step:F0} seen_outside_sim_m2={seenOutside * step * step:F0} sim_not_seen_m2={simNotSeen * step * step:F0}"));
+            Log(string.Create(CultureInfo.InvariantCulture, $"metrics_volume mode={mode} w={HalfTop / 0.65f:F2} widen={_widen} dug_sim_m3={volSim:F0} dug_seen_m3={volSeen:F0} water_sim_m3={waterSim:F0} water_seen_m3={waterSeen:F0}"));
         }
     }
 }
