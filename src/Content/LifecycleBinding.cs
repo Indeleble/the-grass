@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text;
 using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Publication;
@@ -26,13 +27,16 @@ public static class LifecycleBinding
 
     private static readonly string[] StageOrder = ["childhood", "adolescence", "adulthood", "maturity", "old_age"];
 
+    private static readonly string[] NameListKeys = ["female_names", "male_names", "neutral_names"];
+
     private const string MortalityTable = "mortality_by_age";
     private const string MortalityFreeAge = "mortality_free_until_age_years";
     private const string AgeKey = "age_years";
 
     /// <summary>The names of the three lists.</summary>
     public static ParameterBinding Names =>
-        ParameterBinding.Of(NamesName, NamesDataPath, new SchemaMigrations(1), (root, _) => TypedNames(root.Value));
+        ParameterBinding.Of(NamesName, NamesDataPath, new SchemaMigrations(1), (root, _) => TypedNames(root.Value))
+            .CheckedBy(new NameRules());
 
     /// <returns>The parameters, with the rules between their values that the schema cannot write.</returns>
     public static ParameterBinding Parameters() =>
@@ -123,6 +127,33 @@ public static class LifecycleBinding
 
             errors.Add(error);
             return default;
+        }
+    }
+
+    // The schema compares names by their code points: only in one normal form is that the same as by their letters.
+    private sealed class NameRules : ICrossValidator
+    {
+        public string Id => "lifecycle.names";
+
+        public IReadOnlyList<string> Reads => [NamesName];
+
+        public IReadOnlyList<string> RunsAfter => [];
+
+        public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
+        {
+            var data = tables[NamesName];
+            var report = new FileReport(data.File, data.Document);
+            foreach (var list in NameListKeys)
+            {
+                var names = TextsOf(data.Document.Root!.AsObject(), list);
+                for (var index = 0; index < names.Count; index++)
+                {
+                    if (!names[index].IsNormalized(NormalizationForm.FormC))
+                    {
+                        yield return report.At($"/{list}/{index}", "must be written in Unicode normalisation form C");
+                    }
+                }
+            }
         }
     }
 
