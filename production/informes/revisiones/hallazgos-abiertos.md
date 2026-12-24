@@ -301,6 +301,13 @@ Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin i
 | M2 | Falso «No se pudo comprobar el plano» cada vez que el plano entra en trozos aún no declarados (`RoadToolFeed.cs:81-89`, test que lo da por bueno `RoadToolFeedTests.cs:270-275`) | medio | arreglo en r489 con `RoadPlanController.cs` | Cerrado en r489 (a8330609) |
 | m3 | Con Terreno activo el panel muestra los recuentos del plano de caminos | menor | arreglo en r489 | Cerrado en r489 (bdad8aa9) |
 
+## Previa de la 093b (r739, 2026-12-24)
+Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| 1 | Anterior a la rama (087): el trabajo que compara la herramienta al confirmar incluye las horas de preparar acopios; si cambia su sitio libre puede frenar la confirmación por existencias, que la regla 4 excluye | medio (sin reproducir) | pendiente de la decisión del usuario (¿esas horas son coste o nota?); después, historia pequeña | Abierto |
+| 2 | Falta un criterio que confirme una zanja en una partida real: si los sustratos del evaluador y los de la validación no son la misma lista, todo se rechazaría con `ResultChanged` | medio (sin reproducir) | comprobarlo en la previa de la 088c (r734) | Abierto |
+
 ## Previas de la 069 y de la 044 (2026-12-21)
 
 - Previa r730-088b (2026-12-23): los dos de la rama, cerrados e integrados. Fuera de la rama, menor y abierto: `RoadToolFeed` / `RoadPlanController` calculan la región antes de recoger la confirmación (un plano devuelto falla un instante) y no está comprobado que los taludes de caminos quepan en la región; destino: la primera historia que toque `RoadToolFeed.cs`, que comprueba las dos cosas.
