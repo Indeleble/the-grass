@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Resources;
@@ -109,6 +111,36 @@ public sealed class FreeCellsTests
         states.Evaluate(new WaterSheet(1, water), new EvenMoisture(moisturePct));
 
         Assert.Equal(expected, free.IsFree(Target));
+    }
+
+    // Rule 18 names both states of visible water: here the sheet is high above the bank of the river beside it.
+    [Fact]
+    public void IsFree_OfAFloodedCell_IsFalse()
+    {
+        const double SeenDepthM = 0.05;
+        const int Bank = Ground - (Metre / 2);
+        var channel = Enumerable.Range(0, Side).Select(x => new CellIndex(x)).ToArray();
+        var banks = new BankElevation(
+            Shape,
+            [.. channel.Select(cell => new ChannelBankPoint(
+                new Mm2((cell.Value * GridResolve.CellSizeMm) + 1_000, 1_000), new Elevation(Bank)))],
+            toleranceM: 60);
+        var states = new CellWaterStates(Shape, SeenDepthM, dryMaxMoisturePct: 15, mudStripDays: 10);
+        var flood = new FloodStates(banks, channel, _ => new Elevation(Ground), new HydrologyFloodParameters
+        {
+            PeakInflowFactor = new Ratio(4, 1),
+            PeakDays = 7,
+            MarginM = 0.2,
+            HysteresisM = 0.05,
+            BankToleranceM = 60,
+            MudStripDays = 10,
+        });
+        var water = Filled(Side * Side, Metre * (int)CpuWaterSolver.UnitsPerElevationUnit);
+
+        states.Evaluate(new WaterSheet(1, water), new EvenMoisture(0), flood);
+
+        Assert.Equal(CellWaterState.Flooded, states.At(Target));
+        Assert.False(new FreeCells(Sources(Terrain()) with { Water = states }).IsFree(Target));
     }
 
     // CA-46.
