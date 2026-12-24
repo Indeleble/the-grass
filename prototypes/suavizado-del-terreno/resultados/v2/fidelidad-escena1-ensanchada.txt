@@ -1,0 +1,19 @@
+# godot=4.7.2-stable (official) driver=vulkan gpu=NVIDIA GeForce RTX 4070 Laptop GPU args=mode=0 metrics=1 blur=1.5 blurh=0 widen=1 bench=1 out=C:\GameDev\The Grass\.claude\worktrees\r744-proto-suavizado\prototypes\suavizado-del-terreno\resultados\v2\fidelidad-escena1-ensanchada.txt
+cpu_ms v2_river_layers=8,20
+cpu_ms sim=43,29 derived_cells(out,bed)=5,11 sdf_1024x1024=28,37 segments=35 ditch_cells=218
+metrics_river mode=0 blur=1.5 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.600 (sim 0.600)
+metrics mode=0 blur=1.5 ditch_cells=218 bed_raise_mean_m=0.000 bed_raise_max_m=0.000 wet_cells=120 water_hidden_at_centre=0 area_sim_m2=872 area_seen_m2=1296 seen_outside_sim_m2=427 sim_not_seen_m2=4
+metrics_volume mode=0 w=2.00 widen=True dug_sim_m3=872 dug_seen_m3=872 water_sim_m3=240 water_seen_m3=119
+metrics_river mode=1 blur=1.5 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.481 (sim 0.600)
+metrics mode=1 blur=1.5 ditch_cells=218 bed_raise_mean_m=0.302 bed_raise_max_m=0.446 wet_cells=120 water_hidden_at_centre=0 area_sim_m2=872 area_seen_m2=1400 seen_outside_sim_m2=528 sim_not_seen_m2=0
+metrics_volume mode=1 w=2.00 widen=True dug_sim_m3=872 dug_seen_m3=873 water_sim_m3=240 water_seen_m3=81
+metrics_river mode=2 blur=1.5 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.600 (sim 0.600)
+metrics mode=2 blur=1.5 ditch_cells=218 bed_raise_mean_m=0.162 bed_raise_max_m=1.022 wet_cells=120 water_hidden_at_centre=45 area_sim_m2=872 area_seen_m2=1024 seen_outside_sim_m2=288 sim_not_seen_m2=136
+metrics_volume mode=2 w=2.00 widen=True dug_sim_m3=872 dug_seen_m3=886 water_sim_m3=240 water_seen_m3=189
+metrics_river mode=3 blur=1.5 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.481 (sim 0.600)
+metrics mode=3 blur=1.5 ditch_cells=218 bed_raise_mean_m=0.165 bed_raise_max_m=1.007 wet_cells=120 water_hidden_at_centre=51 area_sim_m2=872 area_seen_m2=1024 seen_outside_sim_m2=288 sim_not_seen_m2=136
+metrics_volume mode=3 w=2.00 widen=True dug_sim_m3=872 dug_seen_m3=888 water_sim_m3=240 water_seen_m3=189
+metrics_river mode=4 blur=1.5 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.562 (sim 0.600)
+metrics mode=4 blur=1.5 ditch_cells=218 bed_raise_mean_m=0.163 bed_raise_max_m=1.007 wet_cells=120 water_hidden_at_centre=51 area_sim_m2=872 area_seen_m2=957 seen_outside_sim_m2=248 sim_not_seen_m2=164
+metrics_volume mode=4 w=2.00 widen=True dug_sim_m3=872 dug_seen_m3=887 water_sim_m3=240 water_seen_m3=198
+bench mode=0 sub=4 cam=general frames=1 gpu_ms_median=0.611 gpu_ms_p95=0.611 render_cpu_ms_median=0.048 frame_wall_ms_median=0.824
