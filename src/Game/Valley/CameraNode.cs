@@ -85,8 +85,13 @@ public partial class CameraNode : Camera3D
             return;
         }
 
-        // With a dialog open the camera does not move, neither by the edge of the screen nor by a key already held.
-        if (DialogGuard?.Blocks != true)
+        // With a dialog open the camera does not move, neither by the edge of the screen nor by a key already held,
+        // and a drag under way ends there.
+        if (DialogGuard?.Blocks == true)
+        {
+            controller.CancelGesture();
+        }
+        else
         {
             controller.Tick(TimeSpan.FromSeconds(delta));
         }
@@ -195,7 +200,17 @@ public partial class CameraNode : Camera3D
     private void OnButtonReleased(PointerButton button, ScreenPoint point) =>
         _controller!.ButtonChanged(button, point, KeyModifiers.None, down: false);
 
-    private void OnPointerMoved(ScreenPoint point) => _controller!.PointerMoved(point);
+    private void OnPointerMoved(ScreenPoint point)
+    {
+        // The movement may arrive before the frame that sees the dialog. The pointer is still followed, so the edges
+        // scroll from where it is once the dialog closes.
+        if (DialogGuard?.Blocks == true)
+        {
+            _controller!.CancelGesture();
+        }
+
+        _controller!.PointerMoved(point);
+    }
 
     private void OnWheelTurned(float steps, KeyModifiers modifiers, ScreenPoint point)
     {

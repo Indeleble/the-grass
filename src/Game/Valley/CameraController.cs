@@ -128,10 +128,7 @@ public sealed class CameraController
     }
 
     /// <summary>Something over the world takes the mouse: what is held does nothing more until it is pressed again.</summary>
-    public void CancelGesture()
-    {
-        _ = _recognizer;
-    }
+    public void CancelGesture() => _gestures.Handle(_recognizer.Cancel(), _viewport);
 
     /// <summary>The pointer left the window: with no known position the edges cannot scroll.</summary>
     public void PointerLeft() => _cursor = null;
