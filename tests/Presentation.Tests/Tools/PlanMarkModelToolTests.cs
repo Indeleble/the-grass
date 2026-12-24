@@ -47,8 +47,9 @@ public sealed class PlanMarkModelToolTests
         Assert.NotEmpty(pieces.Pieces);
         Assert.NotNull(ghost);
 
+        // With the terrain tool the marks are those of a pending plan (story 095), over the same pieces.
         _selector.Select(ToolKind.Terrain);
-        Assert.Same(marks, _model.Marks);
+        Assert.Equal(marks.Count, _model.Marks.Count);
         Assert.Same(pieces, _model.Pieces);
 
         _selector.Exit();

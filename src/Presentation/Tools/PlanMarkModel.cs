@@ -159,6 +159,9 @@ public sealed class PlanMarkModel
     // that opening a tool again shows it as it was.
     private bool Hidden => _selector is { Active: null };
 
+    /// <summary>True when the plan is that of another tool than the open one.</summary>
+    public bool IsPending => _selector is null && _plan.HasContent;
+
     /// <summary>In the order of the plan; the same list while nothing changes, a new one when a cut arrives.</summary>
     public IReadOnlyList<PlanMark> Marks
     {
