@@ -34,14 +34,10 @@ public static class LifecycleBinding
     public static ParameterBinding Names =>
         ParameterBinding.Of(NamesName, NamesDataPath, new SchemaMigrations(1), (root, _) => TypedNames(root.Value));
 
-    /// <param name="vegetationSpecies">
-    /// The text ids of the tree species that exist. Vegetation has no catalogue in data/ yet (story 018 of the
-    /// life cycle): without it, the funerary species are not checked.
-    /// </param>
     /// <returns>The parameters, with the rules between their values that the schema cannot write.</returns>
-    public static ParameterBinding Parameters(IReadOnlyCollection<string>? vegetationSpecies = null) =>
+    public static ParameterBinding Parameters() =>
         ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), TypedParameters)
-            .CheckedBy(new LifecycleRules(vegetationSpecies));
+            .CheckedBy(new LifecycleRules());
 
     private static SettlerNames TypedNames(JsonObject values) =>
         new(TextsOf(values, "female_names"), TextsOf(values, "male_names"), TextsOf(values, "neutral_names"));
@@ -130,7 +126,7 @@ public static class LifecycleBinding
         }
     }
 
-    private sealed class LifecycleRules(IReadOnlyCollection<string>? vegetationSpecies) : ICrossValidator
+    private sealed class LifecycleRules : ICrossValidator
     {
         public string Id => "lifecycle.rules";
 
@@ -151,8 +147,7 @@ public static class LifecycleBinding
                 .Concat(rules.MortalityStartsWithinTheTable())
                 .Concat(rules.PairsStartAfterAdolescence())
                 .Concat(rules.SomeOrientationHasWeight())
-                .Concat(rules.TheLivingRowHasOneCadence())
-                .Concat(rules.FuneraryTreesExist(vegetationSpecies));
+                .Concat(rules.TheLivingRowHasOneCadence());
         }
     }
 
@@ -244,18 +239,6 @@ public static class LifecycleBinding
                 if (cadences[datum]!.GetValue<string>() != age)
                 {
                     yield return report.At($"/publication_cadence/{datum}", $"'{datum}' must have the cadence of 'age'");
-                }
-            }
-        }
-
-        public IEnumerable<ContentError> FuneraryTreesExist(IReadOnlyCollection<string>? known)
-        {
-            var species = values["funerary_species"]!.AsArray().Select(item => item!.GetValue<string>()).ToList();
-            for (var index = 0; known is not null && index < species.Count; index++)
-            {
-                if (!known.Contains(species[index]))
-                {
-                    yield return report.At($"/funerary_species/{index}", $"'{species[index]}' is not a species of vegetation");
                 }
             }
         }

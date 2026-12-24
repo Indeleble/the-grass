@@ -85,7 +85,7 @@
   },
 
   // Tree of the dead (F7): the minimum viability for a species to be a choice, and the species.
-  // The ids are those of vegetation, which has not written them yet (story 018 of this epic).
+  // The ids are those of data/ecology/vegetation/species.jsonc.
   "funerary_min_viability": 0.5,
   "funerary_species": ["poplar", "tamarisk"],
 

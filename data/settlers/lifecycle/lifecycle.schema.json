@@ -134,11 +134,11 @@
     },
     "funerary_min_viability": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
     "funerary_species": {
-      "description": "Text ids of tree species of vegetation; whether they exist is checked when typing (story 003).",
+      "description": "Text ids of tree species of vegetation.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": { "type": "string", "minLength": 1, "x-ref": "species" }
     },
     "publication_cadence": {
       "description": "How often each published datum changes for the view: every step, or when the day or a sheet changes (ADR-0010 D4 and D6).",
