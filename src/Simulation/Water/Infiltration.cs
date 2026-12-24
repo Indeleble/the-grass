@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -56,9 +57,11 @@ public sealed class Infiltration
     }
 
     /// <summary>The sheet already there infiltrates at the capacity over the natural days of the substep.</summary>
-    public void RunSheet(int naturalDaysQ16, WaterState sheet, in InfiltrationConditions conditions)
+    public void RunSheet(
+        int naturalDaysQ16, WaterState sheet, InfiltrationConditions conditions, IPartitionRunner runner)
     {
         ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(runner);
         ArgumentOutOfRangeException.ThrowIfNegative(naturalDaysQ16);
         for (var index = 0; index < sheet.Shape.CellCount; index++)
         {

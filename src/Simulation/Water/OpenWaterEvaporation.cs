@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -38,9 +39,10 @@ public sealed class OpenWaterEvaporation
     }
 
     /// <returns>The water that left the map, in units f.</returns>
-    public long Run(int naturalDaysQ16, WaterState sheet, in EvaporationConditions conditions)
+    public long Run(int naturalDaysQ16, WaterState sheet, EvaporationConditions conditions, IPartitionRunner runner)
     {
         ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(runner);
         ArgumentOutOfRangeException.ThrowIfNegative(naturalDaysQ16);
 
         long evaporated = 0;

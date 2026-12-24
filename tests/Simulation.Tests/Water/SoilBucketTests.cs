@@ -243,6 +243,19 @@ public sealed class SoilBucketTests
         Assert.True(dry < Fine(100));
     }
 
+    // Hydrology 056: the twin sums the percolation by chunk; a long per cell was 32 MB at 4 km that nobody read.
+    [Fact]
+    public void ABucket_KeepsNothingPerCell()
+    {
+        var ground = new Ground(Layer(180, 20), waterMm: 150);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        var bucket = new SoilBucket(ground.Layers, ground.Soil, Tables, 0);
+
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < Cells);
+        GC.KeepAlive(bucket);
+    }
+
     [Fact]
     public void Run_AccumulatesThePercolationOfEachCell()
     {

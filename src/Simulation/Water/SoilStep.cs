@@ -149,13 +149,13 @@ internal sealed class SoilStep(GridShape shape, IPartitionRunner partitions)
     {
         var calculations = _calculations!;
         var days = substep.NaturalDaysQ16;
-        calculations.Infiltration.RunSheet(days, sheet, new InfiltrationConditions(NoPlants));
+        calculations.Infiltration.RunSheet(days, sheet, new InfiltrationConditions(NoPlants), partitions);
 
         // Before the free evaporation, which may dry a cell: the two of them have to see the same sheet, so that no
         // cell evaporates twice in a substep (CA-45). They take from different stores, so the order changes no more.
         partitions.Run(shape.ChunkCount, chunk => _lossesOfChunk[chunk] = RunBucket(chunk, substep, factorsQ16, sheet));
         var evaporated = calculations.OpenWater.Run(
-            days, sheet, new EvaporationConditions(substep.Et0PerDay, NoPlants));
+            days, sheet, new EvaporationConditions(substep.Et0PerDay, NoPlants), partitions);
         calculations.Lateral.Run(days, sheet, calculations.Closed, partitions);
 
         Losses = new SoilLosses(

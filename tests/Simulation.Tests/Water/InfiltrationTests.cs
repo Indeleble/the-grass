@@ -72,6 +72,9 @@ public sealed class InfiltrationTests
 
         public long UnitsInSoil => Soil.WaterAt(Cell) / Fine;
 
+        public (int, uint, int) State(CellIndex cell) =>
+            (Sheet.WaterAt(cell), Soil.WaterAt(cell), Soil.RemainderAt(cell));
+
         // Everything the cells hold, in units f.
         public long Total() => Enumerable.Range(0, Cells).Select(i => new CellIndex(i)).Sum(cell =>
             ((Sheet.WaterAt(cell) + (long)Soil.PendingRainAt(cell)) * Fine) + Soil.WaterAt(cell)
@@ -93,7 +96,7 @@ public sealed class InfiltrationTests
         var ground = new Ground(moistureMm: 100);
 
         ground.Infiltration.RunStorm(Storm(70, 0, 0), ground.Sheet, Covered(Half));
-        ground.Infiltration.RunSheet((int)(calendarFactor * One / 4), ground.Sheet, Covered(Half));
+        ground.Infiltration.RunSheet((int)(calendarFactor * One / 4), ground.Sheet, Covered(Half), WaterTestValley.Runner);
 
         Assert.Equal((uint)((100 * UnitsPerMm + 2500) * Fine), ground.Soil.WaterAt(Cell));
         Assert.Equal(300, ground.Soil.PendingRainAt(Cell));
@@ -119,7 +122,7 @@ public sealed class InfiltrationTests
         var ground = new Ground();
         ground.Sheet.SetWater(Cell, 2 * UnitsPerMm);
 
-        ground.Infiltration.RunSheet(One, ground.Sheet, Bare);
+        ground.Infiltration.RunSheet(One, ground.Sheet, Bare, WaterTestValley.Runner);
 
         Assert.Equal(2 * UnitsPerMm, ground.UnitsInSoil);
         Assert.Equal(0, ground.Sheet.WaterAt(Cell));
@@ -136,7 +139,7 @@ public sealed class InfiltrationTests
         ground.Sheet.SetWater(Cell, 100 * UnitsPerMm);
         var road = Bare with { RoadFactorQ16 = Enumerable.Repeat(roadFactorQ16, Cells).ToArray() };
 
-        ground.Infiltration.RunSheet(One, ground.Sheet, road);
+        ground.Infiltration.RunSheet(One, ground.Sheet, road, WaterTestValley.Runner);
 
         Assert.Equal(expected, ground.UnitsInSoil);
     }
@@ -148,7 +151,7 @@ public sealed class InfiltrationTests
         ground.Sheet.SetWater(Cell, 100 * UnitsPerMm);
 
         ground.Infiltration.RunSheet(
-            One, ground.Sheet, Covered(One) with { VisibleWaterUnits = 50 * UnitsPerMm });
+            One, ground.Sheet, Covered(One) with { VisibleWaterUnits = 50 * UnitsPerMm }, WaterTestValley.Runner);
 
         Assert.Equal(50 * UnitsPerMm, ground.UnitsInSoil);
     }
@@ -163,7 +166,7 @@ public sealed class InfiltrationTests
         var ground = new Ground();
         ground.Sheet.SetWater(Cell, 100 * UnitsPerMm);
 
-        ground.Infiltration.RunSheet(naturalDaysQ16, ground.Sheet, Bare);
+        ground.Infiltration.RunSheet(naturalDaysQ16, ground.Sheet, Bare, WaterTestValley.Runner);
 
         var expected = 50L * UnitsPerMm * naturalDaysQ16;
         Assert.Equal((uint)expected, ground.Soil.WaterAt(Cell));
@@ -218,7 +221,7 @@ public sealed class InfiltrationTests
         {
             ground.Infiltration.RunStorm(Storm(70, step * One / 4, (step + 1) * One / 4), ground.Sheet, covered);
             expected += step == 0 ? 70L * UnitsPerMm * Fine * Cells : 0;
-            ground.Infiltration.RunSheet(1_234, ground.Sheet, covered);
+            ground.Infiltration.RunSheet(1_234, ground.Sheet, covered, WaterTestValley.Runner);
             Assert.Equal(expected, ground.Total());
         }
 
@@ -239,6 +242,43 @@ public sealed class InfiltrationTests
             Assert.Equal(0, films.Sheet.WaterAt(cell));
             Assert.Equal(every.Soil.WaterAt(cell), films.Soil.WaterAt(cell));
         });
+    }
+
+    // Hydrology 056: the rows go to the runner, and neither their order nor the threads change a cell.
+    [Fact]
+    public void Sheet_SharedOutByRows_InfiltratesTheSameInAnyOrderAndWith1Or16Threads()
+    {
+        var order = new ReversedRunner();
+        var reversed = Scattered();
+        var one = Scattered();
+        var many = Scattered();
+
+        for (var substep = 0; substep < 20; substep++)
+        {
+            reversed.Infiltration.RunSheet(1_234, reversed.Sheet, Covered(21_845), order);
+            one.Infiltration.RunSheet(1_234, one.Sheet, Covered(21_845), new PooledPartitionRunner(1));
+            many.Infiltration.RunSheet(1_234, many.Sheet, Covered(21_845), new PooledPartitionRunner(16));
+        }
+
+        Assert.All(Enumerable.Range(0, Cells).Select(i => new CellIndex(i)), cell =>
+        {
+            Assert.Equal(one.State(cell), reversed.State(cell));
+            Assert.Equal(one.State(cell), many.State(cell));
+        });
+        Assert.NotEqual(Scattered().UnitsInSoil, one.UnitsInSoil);
+        Assert.All(order.Sections, partitions => Assert.Equal(Side, partitions));
+        Assert.Equal(20, order.Sections.Count);
+    }
+
+    private static Ground Scattered()
+    {
+        var ground = new Ground(moistureMm: 90);
+        for (var cell = 0; cell < Cells; cell++)
+        {
+            ground.Sheet.SetWater(new CellIndex(cell), 40 + (cell * 7 % 301));
+        }
+
+        return ground;
     }
 
     // Four units are a film at the minimum flow depth of the test parameters.
@@ -267,7 +307,7 @@ public sealed class InfiltrationTests
             ground.Sheet.SetWater(new CellIndex(cell), state.WaterAt(new CellIndex(cell)));
         }
 
-        ground.Infiltration.RunSheet(One, ground.Sheet, Bare);
+        ground.Infiltration.RunSheet(One, ground.Sheet, Bare, WaterTestValley.Runner);
 
         return (ground, solver.ActiveChunkList().Length);
     }

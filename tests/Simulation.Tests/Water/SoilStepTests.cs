@@ -31,10 +31,11 @@ public sealed class SoilStepTests
 
         var sheet = bare.Export();
         var soil = SoilTestWorld.InitialSoil(world.Layers);
-        new Infiltration(world.Layers, soil).RunSheet(Summer.NaturalDaysQ16, sheet, default);
+        new Infiltration(world.Layers, soil).RunSheet(
+            Summer.NaturalDaysQ16, sheet, default, WaterTestValley.Runner);
         RunBucketByHand(world.Layers, soil, sheet);
         new OpenWaterEvaporation(soil).Run(
-            Summer.NaturalDaysQ16, sheet, new EvaporationConditions(Summer.Et0PerDay, 0));
+            Summer.NaturalDaysQ16, sheet, new EvaporationConditions(Summer.Et0PerDay, 0), WaterTestValley.Runner);
         new LateralMoisture(world.Layers, soil, SoilTestWorld.DryQ16).Run(
             Summer.NaturalDaysQ16, sheet, world.Closed, WaterTestValley.Runner);
 
