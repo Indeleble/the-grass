@@ -64,13 +64,18 @@ N/A — implementar contra los criterios de aceptación.
 - Los otros 8: `Assert.Equal() Failure: Expected: True, Actual: False` (el solver no exporta el agua del suelo que cargó).
 
 **Verde final**: el mismo comando, 13 pasan, 0 fallan; rápidas de `Water`, `Session` y `Architecture`: 1.058 pasan, 0 fallan; `dotnet format` sin cambios. La batería rápida de la solución y las lentas están en la ficha de la 032b (misma rama).
-**Presupuesto** (2.048 × 2.048 celdas, 16 particiones, Release, máquina con otras sesiones abiertas): paso con subpaso de humedad 39-41 ms en caliente, con unos 2 ms del último subpaso de agua dentro: unos 37-39 ms de humedad, dentro de los 40 pero justo. Sin subpaso, 1,9-2,8 ms: solo se añade una comprobación de nulo. La infiltración y la evaporación libre van en un hilo.
+**Presupuesto**: medido con el código de las dos historias; las cifras y lo que queda fuera están en la 032b. Un paso sin subpaso solo añade una comprobación de nulo (1,9-2,8 ms por subpaso de agua, como antes).
 **Decisiones propias**:
 - El cubo corre antes que la evaporación libre: si no, una celda que se seca evaporaría dos veces en el mismo subpaso (CA-45). Tocan depósitos distintos, así que el resto no cambia.
 - El suelo llega en `WaterStepInput.SoilGround` (capas, caras cerradas, umbral de seco); el agua del suelo, en `WaterState.Soil`, que es `null` sin suelo. Trabajo de suelo sin capas se rechaza en `BeginStep`, no se ignora.
 - `WaterStepInput` pasa a `record`: `WithoutRiver()` es una copia `with`, que no puede perder campos.
 - Un aporte cuenta como depósito para activar trozos y comprobar desbordes.
 **Deuda**: TD-492 pagada (`RiverlessWaterSolver` y `DryRiverSolver` usan `WithoutRiver()`).
+
+## Revisión de código
+Fecha: 2026-12-24 · Autorrevisión de la sesión `r767-humedad` (falta la independiente) · Filtro previo: `comprobar-premisas.ps1` sin hallazgos · Veredicto: APPROVED WITH SUGGESTIONS
+1. `CpuWaterSolver` tiene 475 líneas, sobre el umbral orientativo de 300; ya tenía 437 y la lógica nueva está en `SoilStep` (285) — Consecuencia: ninguna de comportamiento — Propuesta: descartada aquí; partirlo no es de esta historia.
+2. `GpuWaterSolver` no rechaza una entrada con trabajo de suelo: la ignora — Consecuencia: perdería el agua del suelo si alguien se la diera — Destino: 033a no monta el suelo con un solver que declara `RunsSoilMoisture = false`; 039c lo calcula.
 
 ## Dependencias
 - Depende de: 005, 015, 017, 018, 020, 021, 022, 024, 040.

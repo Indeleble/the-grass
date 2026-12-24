@@ -1,7 +1,7 @@
 # Historia 032b: Tormenta, factor y sumas de percolación en la gemela
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -22,12 +22,12 @@ Parte de la [032](historia-032-humedad-en-el-paso-de-la-gemela.md).
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] ADR-0013 D4: en el primer paso de una tormenta, la gemela hace la pasada de infiltración de la tormenta (018) y vierte la lluvia pendiente dentro de la entrada de lluvia, sin pasada aparte; balance exacto con lámina, W, restos y pendiente. Un trozo inactivo que recibe lluvia vertida se activa (revisión de la 018).
-- [ ] ADR-0013 D6 y D9: la percolación de cada celda se escala por el factor de su tramo que llega en la entrada del paso (sin factor recibido, 1); las capas derivadas llegan por trozos sucios en la entrada del paso.
-- [ ] ADR-0013 D2 y D10: las sumas de percolación por trozo (múltiplos de 4.096 f) se acumulan en el solver como estado y se leen por un miembro de `IWaterSolver` con implementación por defecto, para no tocar los demás solvers en esta historia.
-- [ ] `IWaterSolver` declara con un miembro por defecto si el solver ejecuta la humedad: `false` por defecto (también el de GPU, hasta la 039c) y `true` en `CpuWaterSolver`. La 033a lo lee para montar o no el suelo.
-- [ ] D19 (2026-12-12): en un subpaso de humedad, infiltración y evaporación recorren también los trozos que la superficie no calcula (040), y el resumen de esos trozos se rehace con el agua que queda. Igual bit a bit que calculando todos.
-- [ ] Todo lo anterior da el mismo resultado con 1 y con 16 hilos y con el paso repartido.
+- [x] ADR-0013 D4: en el primer paso de una tormenta, la gemela hace la pasada de infiltración de la tormenta (018) y vierte la lluvia pendiente dentro de la entrada de lluvia, sin pasada aparte; balance exacto con lámina, W, restos y pendiente. Un trozo inactivo que recibe lluvia vertida se activa (revisión de la 018). — `Storm_InfiltratesOnItsFirstStepAndPoursTheRestByItsFractions`, `Storm_KeepsTheBalanceExact`, `Storm_WakesTheStillChunksItRainsOn`, `StormThatCannotGoIn_IsRefusedBeforeAnyWaterMoves`.
+- [x] ADR-0013 D6 y D9: la percolación de cada celda se escala por el factor de su tramo que llega en la entrada del paso (sin factor recibido, 1); las capas derivadas llegan por trozos sucios en la entrada del paso. — `Percolation_IsScaledByTheFactorOfItsReach`, `Factors_ThatAreNotOnePerReach_AreRefused`, `EditedLayers_ReachTheSubstepWithTheirDirtyChunks`, `DirtyChunkBeyondTheMap_IsRefused`.
+- [x] ADR-0013 D2 y D10: las sumas de percolación por trozo (múltiplos de 4.096 f) se acumulan en el solver como estado y se leen por un miembro de `IWaterSolver` con implementación por defecto, para no tocar los demás solvers en esta historia. — `PercolationSums_AddUpGoWithTheStateAndStartAgainWhenTaken`.
+- [x] `IWaterSolver` declara con un miembro por defecto si el solver ejecuta la humedad: `false` por defecto (también el de GPU, hasta la 039c) y `true` en `CpuWaterSolver`. La 033a lo lee para montar o no el suelo. — `OnlyASolverThatSaysSo_RunsTheSoilMoisture`.
+- [x] D19 (2026-12-12): en un subpaso de humedad, infiltración y evaporación recorren también los trozos que la superficie no calcula (040), y el resumen de esos trozos se rehace con el agua que queda. Igual bit a bit que calculando todos. — `Substep_OnTheChunksTheSurfaceLeavesOut_GivesTheSameAsComputingThemAll`.
+- [x] Todo lo anterior da el mismo resultado con 1 y con 16 hilos y con el paso repartido. — `Result_IsTheSame_WhateverTheThreadsAndTheCutOfTheStep`.
 
 ## Presupuesto de rendimiento
 `[PREGUNTA: aplicada la recomendada: la pasada de infiltración de la tormenta (una vez por tormenta) ≤ 40 ms a 4 km, 16 hilos, máquina de referencia de agua-nucleo §10, y un subpaso con trozos sin calcular dentro de los 40 ms de la 032a. Valor propuesto para data/water/core/core.jsonc como twin_storm_infiltration_budget_ms = 40; se mide y se anota en Evidencias, la clave no se añade hasta que algo la lea.]`
@@ -41,7 +41,8 @@ Parte de la [032](historia-032-humedad-en-el-paso-de-la-gemela.md).
 - src/Simulation/Water/IWaterSolver.cs
 - src/Simulation/Water/WaterState.cs
 - src/Simulation/Water/WaterStepInput.cs
-- Test: tests/Simulation.Tests/Water/SoilStormAndPercolationTests.cs (nuevo)
+- src/Simulation/Water/SoilLayers.cs (copia propia del solver, que solo cambia por trozos)
+- Test: tests/Simulation.Tests/Water/SoilStormAndPercolationTests.cs (nuevo), tests/Simulation.Tests/Water/SoilStepTests.cs (referencia a mano en múltiplos de 4.096 f)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -55,14 +56,36 @@ N/A — implementar contra los criterios de aceptación.
 - `EditedLayers_ReachTheSubstepWithTheirDirtyChunks`: `Assert.Equal() Failure: Collections differ` (la gemela leía las capas del llamante sin que se le enviaran).
 - `Substep_RunsInfiltrationBucketAndLateral_…` (032a, con la referencia a mano en múltiplos de 4.096 f): `Expected: [468611072, …], Actual: [468610810, …]`.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final**: el mismo comando, 28 pasan, 0 fallan. `dotnet build TheGrass.sln` sin warnings, `dotnet format` sin cambios.
+- Rápidas de la solución: dos fallos en la pasada única. `WaterContractsTests.Solver_ExposesTheContractOfTheWaterAdr` enumeraba los miembros de `IWaterSolver`: actualizado con los dos nuevos, y las rápidas de `Water` repetidas (623 pasan). `TerrainUploadPumpColourTests.UploadFrame_WithMipmapFramesAmongTheChunkFrames_…` (Presentation, ajeno a la rama) es intermitente: 2.320 bytes esa vez; después, 3 de 3 aislado y `Presentation` entero en verde (2.408).
+- Lentas: `Water` 21 y `Session` 30, 0 fallan.
+- SimCli `--seed 1 --days 1`: 12:00 `85950f9b58720786` y 24:00 `6a4b46b6f363a794`, los mismos que en caminos 033: la partida no monta el suelo hasta la 033a, así que no hace falta soak.
+**Presupuesto** (2.048 × 2.048 celdas, 16 particiones, Release, en caliente, con otras sesiones abiertas; banco temporal, no guardado):
+- Pasada de la tormenta: 29-30 ms. **Cumple** los 40.
+- Subpaso de humedad: 42 ms con el 3 % del mapa con agua y 55-57 ms con todo el mapa inundado. **No cumple** los 40.
+- Desglose (3 % con agua / inundado): infiltración 4 / 18, cubo 8 / 7, evaporación libre 4 / 13, lateral 23 / 13, copia y resúmenes 3 / 4. Infiltración, evaporación libre y la copia inicial del lateral van en un hilo.
+
+**CA-H032b-R1, decisión** `[PREGUNTA: aplicada la recomendada]`: se acepta el atajo. La gemela no pasa el hueco del acuífero al cubo (`BucketCell.AquiferRoom` queda sin límite): una celda no sabe lo que percolan las demás de su tramo. Limita el factor del tramo, fijado al cierre (especificación F3, P-6). **Efecto:** en un día, un tramo casi lleno puede percolar más de lo que le cabe; el suelo pierde esa agua y `Aquifer.CloseDay` la descarga al cauce ese mismo cierre. No se crea ni se pierde agua y V no pasa de V_max.
+
+**Decisiones propias**:
+- Orden dentro de la entrada del paso: extracciones y llegadas, aportes al suelo, tormenta. El aporte ocupa el hueco antes que la lluvia.
+- `Storm` viaja en cada paso de la tormenta y sustituye a `Rain`; los dos a la vez se rechazan, para que la tormenta no llueva dos veces. Cada paso de tormenta activa todos los trozos, como hoy la lluvia uniforme.
+- El factor va en cada paso y no se recuerda (vacío = 1), así que no es estado. Lo que no llega a 4.096 f se queda en el suelo.
+- `SoilGround` lleva los tramos y los trozos sucios; la gemela trabaja sobre su copia de las capas, por eso se toca `SoilLayers.cs`.
+- `TakePercolation()` entrega las sumas y las pone a cero; en un solver sin humedad lanza `NotSupportedException`, como prevé la 034a para la foto. Las sumas van en `WaterState.PercolationByChunk` y el agua del suelo en `WaterState.Soil`: la 033b los mete en el hash y el guardado.
+
+## Revisión de código
+Fecha: 2026-12-24 · Autorrevisión de la sesión `r767-humedad` (falta la independiente) · Filtro previo: `comprobar-premisas.ps1` sin hallazgos · Veredicto: APPROVED WITH SUGGESTIONS
+1. El subpaso de humedad pasa del presupuesto provisional de 40 ms a 4 km (42-57 ms) — Consecuencia: con 25 subpasos al día, unos 0,05-0,4 s más de lo previsto por día de juego en SimCli y en partidas con la gemela — Propuesta: historia de arreglo antes de montar el suelo (033a): repartir por trozos `Infiltration.cs` y `OpenWaterEvaporation.cs` y la copia inicial de `LateralMoisture.cs`. No se hace aquí: son 3 archivos más sobre 6.
+2. `SoilBucket` reserva un `long` por celda (32 MB a 4 km) para `PercolatedAt`, que la gemela no usa — Consecuencia: memoria de más — Propuesta: la misma historia de arreglo.
+3. El factor de infiltración de los caminos no llega a la gemela (`InfiltrationConditions.RoadFactorQ16`) — Consecuencia: el suelo bajo un camino infiltra como el demás — Destino: ya anotado en la revisión de caminos 015, sugerencia 3 (sin montar).
 
 ## Dependencias
 - Depende de: 014, 032a.
 - Desbloquea: 033a, 034a, 035.
 
 ## Criterio añadido por la revisión r354 (2026-12-19, m3)
-- [ ] CA-H032b-R1: cada celda se limita con el hueco de todo su tramo (`SoilBucket.cs:104`, `BucketConditions.AquiferRoom`), así que N celdas pueden percolar N veces ese hueco; `Aquifer.CloseDay` (`:88-91`) lo conserva descargando el exceso al cauce al día siguiente. Esta historia decide por escrito: repartir el hueco entre las celdas del tramo, o aceptar el atajo y documentarlo en la ficha con su efecto; con test de conservación en cualquiera de los dos casos. `[PREGUNTA: aplicada la recomendada]` (2026-12-24) Aceptar el atajo y documentarlo: repartir el hueco obliga a tocar `SoilBucket.cs`, un sexto archivo.
+- [x] CA-H032b-R1: cada celda se limita con el hueco de todo su tramo (`SoilBucket.cs:104`, `BucketConditions.AquiferRoom`), así que N celdas pueden percolar N veces ese hueco; `Aquifer.CloseDay` (`:88-91`) lo conserva descargando el exceso al cauce al día siguiente. Esta historia decide por escrito: repartir el hueco entre las celdas del tramo, o aceptar el atajo y documentarlo en la ficha con su efecto; con test de conservación en cualquiera de los dos casos. `[PREGUNTA: aplicada la recomendada]` (2026-12-24) Aceptar el atajo y documentarlo: repartir el hueco obliga a tocar `SoilBucket.cs`, un sexto archivo. — `PercolationOverTheRoomOfTheReach_IsDischargedAtTheClose`; decisión y efecto en Evidencias.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
