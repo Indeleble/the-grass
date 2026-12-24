@@ -95,18 +95,8 @@ internal sealed class DryRiverSolver(IWaterSolver twin) : IWaterSolver
 
     public void Load(WaterState state) => twin.Load(state);
 
-    public void BeginStep(long worldStep, WaterStepInput input, int substeps) => twin.BeginStep(
-        worldStep,
-        new WaterStepInput
-        {
-            ElevationEdits = input.ElevationEdits,
-            Withdrawals = input.Withdrawals,
-            Transfers = input.Transfers,
-            Deposits = input.Deposits,
-            Rain = input.Rain,
-            Outlets = input.Outlets,
-        },
-        substeps);
+    public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
+        twin.BeginStep(worldStep, input.WithoutRiver(), substeps);
 
     public int Advance(int maxSubsteps) => twin.Advance(maxSubsteps);
 
