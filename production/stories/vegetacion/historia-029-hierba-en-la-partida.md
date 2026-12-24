@@ -11,8 +11,8 @@
 
 ## Contexto
 **Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
-**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Regla 24; «Casos límite» (guardado)
-**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-01, CA-35
+**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Reglas 21 y 24; «Casos límite» (guardado)
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-01, CA-33, CA-35
 **Requisitos**: TR-veg-005, TR-veg-006
 **ADR**: [ADR-0029](../../../docs/40-decisiones/adr-0029-raiz-de-composicion-de-la-partida.md) — raíz de composición (estado: aprobado); [ADR-0012](../../../docs/40-decisiones/adr-0012-guardado-y-carga.md) — guardado (estado: aprobado)
 **Resumen del ADR**: 0029: cada sistema se monta en la raíz con sus puertos; la lista dorada fija el orden de los procesos; 0012: cada dueño exporta e importa su estado en su sección.
@@ -25,19 +25,29 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] El cierre del día de la partida actualiza la hierba después de las plantas.
-- [ ] CA-35 con hierba (verde, seca y humedad efectiva): guardar, cargar y seguir da el mismo hash.
-- [ ] Soak corto, dos veces, con el mismo hash; línea base renovada con OK del usuario.
-- [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+- [ ] `GameSession` monta la hierba; SimCli y el juego usan esa misma raíz.
+- [ ] Un proceso diario la actualiza al cerrar el día, después de los de hidrología; la lista dorada de orden lo incluye.
+- [ ] Una obra que cambia una celda en la partida deja su hierba a 0 y entrega su masa (CA-33).
+- [ ] Sin humedad (el lector vacío de hoy) la hierba se queda en 0 en todo el mapa y nada falla.
+- [ ] CA-35 con hierba (verde, seca y humedad efectiva), con una humedad de prueba: guardar a mitad de año, cargar y seguir da el mismo hash que no parar. Un guardado sin la sección de la hierba se rechaza con su mensaje.
+- [ ] Soak corto (`--seed 1 --days 10`), dos veces, con el mismo hash; línea base renovada con OK del usuario.
+- [ ] Rendimiento: el de la 028, medido ahora en la partida.
+
+## Notas de implementación
+- Es el cableado pronto de la épica (práctica 4). Antes se apoyaba en la 012 y la 013, que son de plantas y quedan aplazadas: ahora crea ella `SessionVegetation`, como `SessionRoads`.
+- El guardado va en la misma historia: `SessionStates.RequireSavable` no deja montar un estado del hash que no se pueda guardar.
+- `vegetation` sigue entre los sistemas ausentes: faltan las plantas.
 
 ## Fuera de alcance
+- La humedad real (021) y el arranque de la hierba en su objetivo (021b).
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
-- src/Simulation/Session/SessionVegetation.cs
-- src/Simulation/Vegetation/VegetationDayProcess.cs
-- src/Simulation/Vegetation/VegetationSaving.cs
-- Test: tests/Simulation.Tests/Vegetation/VegetationSavingTests.cs
+- src/Simulation/Session/SessionVegetation.cs (nuevo)
+- src/Simulation/Session/GameSession.cs
+- src/Simulation/Vegetation/VegetationDayProcess.cs (nuevo)
+- src/Simulation/Vegetation/HerbaceousSaving.cs (nuevo)
+- Test: tests/Simulation.Tests/Session/SessionVegetationTests.cs (nuevo) y ProcessOrderGoldenTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -48,8 +58,9 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 028, 012.
-- Desbloquea: 030, 033.
+- Depende de: 028.
+- Desbloquea: 021b, 030; después del MVP, 012 y 033.
+- Conflictos: `GameSession.cs` con r323.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

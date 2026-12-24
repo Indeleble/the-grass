@@ -1,7 +1,7 @@
 # Historia 006: Cuánta celda cubre una copa y cuánta agua pide
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: lista
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M

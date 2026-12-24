@@ -1,7 +1,7 @@
 # Historia 015: Un camino despeja las plantas de su huella
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a terraformación 024 (dónde cae lo que da una planta)
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: bloqueada — espera a terraformación 024 (dónde cae lo que da una planta)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S

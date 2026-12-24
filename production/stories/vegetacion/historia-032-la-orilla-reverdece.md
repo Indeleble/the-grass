@@ -25,14 +25,18 @@
 
 ## Criterios de aceptación
 - [ ] Donde hay hierba, el suelo se ve verde sobre el color de su sustrato, más cuanto mayor es h; sin hierba se ve como hoy.
+- [ ] La hierba agostada se ve pajiza y más rala; las tres situaciones (verde, agostada y suelo desnudo) se distinguen. Donde hay verde y seca, manda el verde `[PREGUNTA: aplicada la recomendada]` (épica, pregunta 13).
+- [ ] La hierba rala de la arena (h 0,375 como mucho) se reconoce como verde a la altura normal de juego. En la grava (0,125) se anota cómo se ve (épica, pregunta 14).
 - [ ] La franja de 2 a 4 m junto a una zanja con agua se distingue con la cámara a la altura normal de juego, sin dientes de sierra.
 - [ ] La hierba se distingue también en gris, por la textura y no solo por el color.
-- [ ] Los colores están en `data/`. Captura de antes y después de llegar el agua, revisada por el usuario.
+- [ ] Los colores están en `data/`. Capturas sin hierba, verde y agostada, revisadas por el usuario.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
 - `godot-shaders-specialist` revisa antes de `Implementada`.
 - Hierba con volumen (briznas): después del MVP.
+- Las capturas de esta historia se hacen con datos de hierba de prueba; la escena real con agua es de la 039. Así no espera a hidrología.
+- La curva entre h y el color está en `data/`: es lo que permite que una hierba rala se note sin tocar la simulación.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -52,8 +56,8 @@ Preparación: partida con la semilla de prueba y la escena de los criterios. Qu�
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 031; para verlo en el juego, hidrología 039c.
-- Desbloquea: ninguna.
+- Depende de: 031.
+- Desbloquea: 039.
 - Conflictos: En serie con render 023b-2 y 023c y con r747 (`ValleyView.cs`).
 
 ## Definición de hecho (copiada de CLAUDE.md)

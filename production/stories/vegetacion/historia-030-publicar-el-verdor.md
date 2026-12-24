@@ -12,7 +12,7 @@
 ## Contexto
 **Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Datos que necesita la vista»
-**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-41 (dato)
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-41 (dato: verde y agostada)
 **Requisitos**: TR-veg-007
 **ADR**: [ADR-0010](../../../docs/40-decisiones/adr-0010-publicacion-a-la-vista.md) — publicación a la vista (estado: aprobado)
 **Resumen del ADR**: 0010: las plantas y las rejillas se publican por trozo sucio con su versión; no se interpolan.
@@ -25,7 +25,8 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Los trozos cuya hierba cambia de escalón se publican al cerrar el día, con su versión; los demás no.
+- [ ] Por celda se publican dos datos: el verde (h) y la hierba seca, cada uno por escalones.
+- [ ] Los trozos cuya hierba, verde o seca, cambia de escalón se publican al cerrar el día, con su versión; los demás no.
 - [ ] Al empezar o cargar se publica todo una vez.
 - [ ] El número de escalones está en datos de presentación y se anota cuántos trozos salen al día en un año (spike, H4).
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.

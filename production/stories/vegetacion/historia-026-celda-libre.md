@@ -26,14 +26,14 @@
 
 ## Criterios de aceptación
 - [ ] Una celda no es libre si es de roca, muro, pared, edificio, camino construido, acopio, obra en curso o tiene un montón suelto (CA-46). Al quitar el montón, vuelve a serlo.
-- [ ] Con agua visible no es libre, salvo para las especies que germinan en agua (junco).
+- [ ] Con agua visible no es libre.
 - [ ] Una celda excavada hasta un fondo sin suelo sí es libre (CA-47).
 - [ ] La respuesta sale de los dueños de cada dato: la vegetación no guarda copia.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
 - Antes de empezar se comprueba qué lectores de `ITerrainReader`, caminos, montones y obras existen; lo que no exista entra como argumento con su neutro. Si hace falta tocar más de 5 archivos, se parte.
-- El cultivo en curso (CA-64) llega con los cultivos.
+- El cultivo en curso (CA-64) llega con los cultivos. La excepción de las especies que germinan en agua (junco) llega con las plantas (037, después del MVP).
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -51,8 +51,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 001 (`germina_en_agua`).
-- Desbloquea: 028, 037.
+- Depende de: Ninguna.
+- Desbloquea: 028; después del MVP, 037.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

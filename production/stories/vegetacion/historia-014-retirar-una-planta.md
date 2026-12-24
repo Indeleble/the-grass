@@ -1,7 +1,7 @@
 # Historia 014: Retirar una planta y lo que da
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -43,6 +43,8 @@
 - Dónde caen la madera y la leña, y retirar al excavar: terraformación 024.
 
 ## Archivos
+> Al retomarla se recuentan: `SessionVegetation.cs` y `VegetationDayProcess.cs` ya existirán, creados por la 029 para la hierba.
+
 - src/Simulation/Vegetation/RemovePlantCommand.cs (nuevo; comando y códec)
 - src/Simulation/Vegetation/RemovePlantHandler.cs (nuevo; manejador y consulta del resultado)
 - src/Simulation/Vegetation/PlantYield.cs (nuevo; F11)

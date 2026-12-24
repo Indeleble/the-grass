@@ -1,7 +1,7 @@
 # Historia 024: Cada día las plantas viven, crecen o mueren según el agua
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 021 (hidrología 034b)
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: bloqueada — espera a la 021 (hidrología 034b)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -40,6 +40,8 @@
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
+> Al retomarla se recuentan: `SessionVegetation.cs` y `VegetationDayProcess.cs` ya existirán, creados por la 029 para la hierba.
+
 - src/Simulation/Vegetation/VegetationDayProcess.cs
 - src/Simulation/Vegetation/PlantDayStep.cs (nuevo)
 - src/Simulation/Session/SessionVegetation.cs
@@ -54,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 005, 012, 021, 022, 023.
+- Depende de: 004b, 005, 012, 021, 022, 023.
 - Desbloquea: 025, 033, 037.
 
 ## Definición de hecho (copiada de CLAUDE.md)

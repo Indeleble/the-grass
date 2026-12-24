@@ -24,13 +24,14 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] La ET0 de cada estación está en `data/` y la partida la da a la evaporación, a la humedad y al consumo de las plantas desde un único sitio.
+- [ ] La ET0 de cada estación está en `data/` y la partida la da a la evaporación y a la humedad del suelo desde un único sitio.
 - [ ] Cambia con la estación en el paso exacto del cambio.
 - [ ] Cuando haya clima, se sustituye por un puerto sin tocar a quien la lee.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
 - Hueco que también afecta a hidrología 032a y 033a: usan la ET0 y ninguna ficha dice de dónde sale. Conviene que la haga hidrología **antes** de la 032a; está aquí para que no se pierda.
+- Sigue haciendo falta con solo hierba: sin evaporación el suelo no se seca en verano, y la hierba no se agostaría nunca. Es lo primero de la cadena.
 - La lista de archivos supone la opción recomendada (datos de hidrología).
 
 ## Fuera de alcance
@@ -54,7 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: Decisión del usuario (épica, pregunta 2).
-- Desbloquea: 035, hidrología 032a.
+- Desbloquea: hidrología 032a (y con ella toda la humedad); después del MVP, 035.
 - Conflictos: `SessionWater.cs` con hidrología 033a, 034a y 046b.
 
 ## Definición de hecho (copiada de CLAUDE.md)

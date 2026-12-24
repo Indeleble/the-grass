@@ -1,7 +1,7 @@
 # Historia 027: La hierba de cada celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir, la tabla de capas de ADR-0008 D9 y la pregunta 5 de la épica (dónde cabe la hierba seca)
+> **Estado**: Bloqueada — falta la fila de la hierba en la tabla de capas de ADR-0008 D9 (documento aprobado: la escribe la principal con el sí del usuario)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -13,7 +13,7 @@
 **Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Reglas 1 y 15; F8
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-40 (rangos de h)
-**Requisitos**: TR-veg-001
+**Requisitos**: —
 **ADR**: [ADR-0008](../../../docs/40-decisiones/adr-0008-rejilla-del-terreno.md) — rejilla del terreno (estado: aprobado); [ADR-0002](../../../docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md) — bucle, fases, orden y hash (estado: aprobado)
 **Resumen del ADR**: 0008: las capas por celda las posee su sistema, con el trozo de 16 × 16; cada capa densa nueva actualiza la tabla de D9 (tope 128 MB a 4 km); 0002: la vegetación corre en la fase 3 del paso que cierra el día, tras hidrología, con particiones fijas; el cierre entero cabe en 50 ms con 10⁵ plantas.
 **Versión del ADR**: 0008 = 2026-12-01, 0002 = 2026-12-01
@@ -25,15 +25,18 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Cada celda guarda la cobertura de hierba h, su biomasa seca (regla 15) y su humedad efectiva, con la cuantización que fije el spike.
-- [ ] La cuantización no pierde masa: lo que h baja pasa a seca en unidades enteras y lo redondeado cuenta en el paso siguiente. Tras 10 años de subidas y bajadas en una celda, la diferencia entre lo agostado y lo guardado es 0 en la unidad mínima, y la seca no llega al tope de su tipo.
-- [ ] Lo que ocupan cabe en lo que queda del tope de 128 MB a 4 km, con la tabla de D9 ya actualizada.
+- [ ] Cada celda guarda la cobertura de hierba h, su biomasa seca (regla 15) y su humedad efectiva: tres capas densas `uint16`, 24 MB a 4 km.
+- [ ] h y la seca se guardan en la misma unidad entera, 1/3.000 de una cobertura plena (0,1 g/m² con `biomasa_herb_kg_m2` 0,3): lo que h baja es exactamente lo que la seca sube. Tras 10 años de subidas y bajadas en una celda, la diferencia entre lo agostado y lo guardado es 0.
+- [ ] La seca admite unos 21 agostamientos completos. Lo que ya no cabe se devuelve para entregarlo como materia orgánica (028): nunca se pierde ni da la vuelta.
+- [ ] Con 104 MB ya contados, la rejilla queda en 128 MB a 4 km, justo el tope, y la tabla de D9 lo dice.
 - [ ] El hash incluye las tres capas; un test por capa.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
-- Cuenta previa: tres capas `uint16` son 24 MB a 4 km, justo lo que queda (spike, H8), y falta la del coeficiente de consumo de la 033. `[PREGUNTA]` sin aplicar: épica, pregunta 5. Mientras no se cambie la especificación con `/propagate-design-change`, la hierba seca se guarda.
-- La seca se acumula sin pudrirse hasta que haya descomposición (F10), como las plantas muertas (épica, pregunta 4).
+- `[PREGUNTA: aplicada la recomendada]` La unidad 1/3.000 es una constante técnica comentada: da un error de h de 0,0002 por día y no depende de la biomasa de `data/`.
+- No espera al spike de ecología: el reparto del trabajo diario es de la 028 y no cambia qué se guarda.
+- La capa del coeficiente de consumo ya no compite por la memoria: es de la 033, después del MVP. Quien la retome no tiene sitio libre bajo el tope, salvo los 4 MB reservados a las copas.
+- La seca se acumula sin pudrirse hasta que haya descomposición (F10, después del MVP).
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -52,7 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 007; pregunta 5 de la épica; spike medido; ADR-0008 D9 actualizado (o el ADR que salga del spike) y aprobado.
+- Depende de: 007; ADR-0008 D9 actualizado y aprobado.
 - Desbloquea: 028.
 
 ## Definición de hecho (copiada de CLAUDE.md)

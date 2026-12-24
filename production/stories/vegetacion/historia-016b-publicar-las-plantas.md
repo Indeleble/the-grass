@@ -1,7 +1,7 @@
 # Historia 016b: Las plantas se publican a la vista
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -40,6 +40,8 @@
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
+> Al retomarla se recuentan: `SessionVegetation.cs` y `VegetationDayProcess.cs` ya existirán, creados por la 029 para la hierba.
+
 - src/Simulation/Publication/PublishedPlant.cs (nuevo)
 - src/Simulation/Vegetation/PlantPublisher.cs (nuevo)
 - src/Simulation/Session/SessionVegetation.cs

@@ -1,4 +1,4 @@
-# Historia 002: Parámetros globales, hierba y fertilidad por sustrato
+# Historia 002: La hierba y la fertilidad de cada sustrato en datos
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
 > **Estado**: Lista
@@ -25,8 +25,7 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] `data/ecology/vegetation/vegetation.jsonc` trae, con los valores aprobados: `s_plantula` 0,02, `s_joven` 0,3, `s_madurez` 0,9, `v_estres` 0,15, `v_pleno` 0,8, `v_germinacion` 0,2, `recuperacion_vigor_dia` 0,02, `dano_estres_dia` 0,01, `variacion_edad_max_frac` 0,2 y `f_suelo_min_herb` 0,05.
-- [ ] La misma tabla trae la hierba: humedad 15–100 con margen 5, memoria 10 días, fertilidad 0–20, tolerancia a la sombra 0,5, `kc` 0,6, crecimiento 0,05 y agostamiento 0,03 por día natural, y `biomasa_herb_kg_m2` 0,3.
+- [ ] `data/ecology/vegetation/vegetation.jsonc` trae la hierba, con los valores aprobados: `f_suelo_min_herb` 0,05, humedad 15–100 con margen 5, memoria 10 días, fertilidad 0–20, tolerancia a la sombra 0,5, `kc` 0,6, crecimiento 0,05 y agostamiento 0,03 por día natural, y `biomasa_herb_kg_m2` 0,3.
 - [ ] Trae la fertilidad fija de cada sustrato mientras no haya sistema de suelo: grava 2,5, arena 7,5, limo 20 y arcilla 25. Un sustrato de tierra sin fertilidad es un error que lo nombra; uno de roca no la lleva.
 - [ ] Cada valor fuera del rango seguro de la especificación se rechaza nombrando la clave.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
@@ -35,6 +34,7 @@
 - `[PREGUNTA: aplicada la recomendada: fertilidad fija por sustrato en datos de vegetación hasta que exista el suelo]` (épica, pregunta 3). El sistema de suelo la sustituirá por la salud del suelo.
 
 ## Fuera de alcance
+- Los parámetros globales de las plantas (tamaños, vigor, germinación y edad): 001, después del MVP.
 - Parámetros de tala, heladas, calor, descomposición y rebrote (después del MVP).
 - `mejora_veg`, `sombra_veg` y `sombra_orilla` (035).
 
@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: Ninguna.
-- Desbloquea: 003, 004, 005, 007.
+- Desbloquea: 007; después del MVP, 001 y 003.
 - Conflictos: `BaseGameContent.cs` está reclamado por r748: no a la vez.
 
 ## Definición de hecho (copiada de CLAUDE.md)

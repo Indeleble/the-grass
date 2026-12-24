@@ -1,7 +1,7 @@
 # Historia 037: Nacen plantas solas donde hay agua
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 024
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: bloqueada — espera a la 024
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 036, 026, 024.
+- Depende de: 036, 026 (a la que añade la excepción de `germina_en_agua`), 024.
 - Desbloquea: 038.
 
 ## Definición de hecho (copiada de CLAUDE.md)

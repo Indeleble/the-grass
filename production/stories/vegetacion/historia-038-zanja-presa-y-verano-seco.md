@@ -1,7 +1,7 @@
 # Historia 038: Zanja, presa y verano seco, comprobados
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir (umbrales) y las historias de las fases 4 a 6
+> **Estado**: Bloqueada — espera a la 021b (y con ella a hidrología 034b)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -10,8 +10,8 @@
 > **Última actualización**: 2026-12-24
 
 ## Contexto
-**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Fantasía del jugador»; reglas 8, 9 y 16
-**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-36, CA-38, CA-39, CA-40
+**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Fantasía del jugador»; reglas 15 y 18; F8
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-40 (hierba) y lo que CA-38 dice de la herbácea
 **Requisitos**: TR-veg-003
 **ADR**: [ADR-0002](../../../docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md) — bucle, fases, orden y hash (estado: aprobado); [ADR-0013](../../../docs/40-decisiones/adr-0013-humedad-y-acuifero.md) — humedad y acuífero (estado: aprobado)
 **Resumen del ADR**: 0002: la vegetación corre en la fase 3 del paso que cierra el día, tras hidrología, con particiones fijas; el cierre entero cabe en 50 ms con 10⁵ plantas; 0013: vegetación lee la foto diaria de H y entrega cobertura y coeficiente de consumo (T_plantas sin ET0) por trozos sucios.
@@ -24,16 +24,20 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Zanja: con agua desde el río, al final del primer verano h ≥ 0,5 a 2 m o menos de la zanja y ≤ 0,1 en el erial a 20 m o más (F1 del spike, si el usuario la aprueba).
-- [ ] Presa: la hierba rodea el embalse y nace al menos una leñosa a 30 m o menos antes de acabar el año 3 si hay adultas cerca (F4 del spike).
-- [ ] Verano seco: los mismos chopos y sauces viven con presa (≥ 90 %) y mueren sin ella (≥ 50 %) (F6 y F7 del spike).
-- [ ] Sin tocar nada: tras 10 años siguen vivas algunas plantas resistentes. `[PREGUNTA]` cuántas como mínimo.
-- [ ] CA-36 y CA-40 con `veg-01`: vive al menos el 80 % de las plantas de arranque al acabar el año 1, y ningún valor sale de su rango en 5 años.
+Los umbrales son la recomendación aplicada, sin medir `[PREGUNTA: aplicada la recomendada]`. «Máximo del sitio» es el objetivo de F8 con agua de sobra: 1 en limo y arcilla, 0,375 en arena y 0,125 en grava.
+- [ ] Zanja: con agua en la zanja, al final del primer verano las celdas a 2 m o menos tienen al menos el 80 % de su máximo, y el erial a 20 m o más, h ≤ 0,1.
+- [ ] Presa: el mismo valle, con la misma semilla, con presa y sin ella. Al final del verano, la orilla del embalse tiene al menos el 80 % de su máximo; esas mismas celdas sin presa, el 25 % o menos.
+- [ ] Verano seco: donde se retira el agua la hierba se agosta, y su masa sigue en la celda como hierba seca (diferencia 0 en la unidad mínima). Cuando vuelve el agua, reverdece.
+- [ ] CA-38 (hierba): una franja regada de forma constante tiene h > 0,3 a las 2 estaciones, en limo.
+- [ ] Sin tocar nada: al final de la primavera del año 10, la superficie con hierba de la ribera es al menos el 90 % de la del año 2, y mayor que 0.
+- [ ] CA-40 (hierba): en 5 años, h, la seca y H_ef no salen de su rango.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
-- Llevan `[Trait("Category", "Slow")]`. No cambia código de producción: si un umbral falla, el dato va al usuario para calibrar.
-- CA-38 y CA-39 se pasan con las escenas de zanja y de año seco.
+- Llevan `[Trait("Category", "Slow")]`. No cambia código de producción: si un umbral falla, el dato va al usuario para calibrar; no se ajusta el umbral.
+- Hoy en la partida no llueve (`AbsentRain`): el único verde sale del río, la zanja y la presa. Las pruebas se hacen así.
+- Con los caudales aprobados el río baja en verano al 10 % del de primavera, pero no se seca. Si por eso la orilla sin presa sigue verde, es un dato para el usuario (spike de ecología, pregunta 5).
+- El hueco de los árboles (CA-36, CA-39 y las leñosas de CA-38) es de después del MVP.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -52,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 025, 029, 035, 037.
+- Depende de: 021b, 029; hidrología 034b.
 - Desbloquea: 039.
 
 ## Definición de hecho (copiada de CLAUDE.md)

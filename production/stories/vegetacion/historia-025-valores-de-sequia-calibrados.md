@@ -1,7 +1,7 @@
 # Historia 025: Valores de sequía por especie
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir; cambia valores de una especificación aprobada
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir; cambia valores de una especificación aprobada
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S

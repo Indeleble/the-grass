@@ -1,7 +1,7 @@
 # Historia 017: Qué malla dibuja cada especie
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — falta decidir la carpeta del catálogo (`render-de-instancias.md`, RI10) y de dónde salen las mallas
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: bloqueada — falta decidir la carpeta del catálogo (`render-de-instancias.md`, RI10) y de dónde salen las mallas
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: M

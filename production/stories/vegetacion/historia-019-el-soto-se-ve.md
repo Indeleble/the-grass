@@ -1,7 +1,7 @@
 # Historia 019: El soto se ve en el valle
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 018
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: bloqueada — espera a la 018
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M

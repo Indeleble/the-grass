@@ -1,7 +1,7 @@
 # Historia 001: Condiciones y crecimiento de cada especie en datos
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: lista
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: M
@@ -25,6 +25,7 @@
 
 ## Criterios de aceptación
 - [ ] Las 8 especies de `species.jsonc` ganan, con los valores del catálogo aprobado: rango de humedad y margen, memoria (`tau_humedad_dias`), alcance de raíz, fertilidad mínima y óptima, tolerancia a la sombra, altura, copa y densidad, caducifolia y cobertura en invierno, `kc`, años a adulta y edad máxima, daño por anegamiento, `germina_en_agua`, dispersión (estación, propágulos, radio, probabilidad, distancia mínima).
+- [ ] `data/ecology/vegetation/vegetation.jsonc` (002) gana los globales de las plantas, con los valores aprobados: `s_plantula` 0,02, `s_joven` 0,3, `s_madurez` 0,9, `v_estres` 0,15, `v_pleno` 0,8, `v_germinacion` 0,2, `recuperacion_vigor_dia` 0,02, `dano_estres_dia` 0,01 y `variacion_edad_max_frac` 0,2. Al retomarla se recuentan los archivos; si pasan de 5, se parte.
 - [ ] El esquema rechaza, nombrando el campo y la especie, un valor fuera del rango de la tabla «Esquema de especie», un campo ausente y una estación desconocida. No hay valores por defecto: todo campo es obligatorio.
 - [ ] `PlantSpecies` lleva los campos tipados y `WriteCanonical` los escribe todos: cambiar uno solo cambia el hash de datos.
 - [ ] Los ids (`poplar`, `willow`, `tamarisk`, `broom`, `rosemary`, `thyme`, `prickly_pear`, `rush`) y los campos que usa la generación no cambian: la misma semilla da el mismo mapa que antes.
@@ -55,8 +56,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: Ninguna.
-- Desbloquea: 003, 004, 005, 006, 010b, 026, 036.
+- Depende de: 002.
+- Desbloquea: 003, 004b, 005, 006, 010b, 026, 036.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

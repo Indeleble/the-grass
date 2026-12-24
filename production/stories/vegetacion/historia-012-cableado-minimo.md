@@ -1,7 +1,7 @@
 # Historia 012: La vegetación corre en la partida
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -48,6 +48,8 @@
 - Humedad, vigor y crecimiento (024).
 
 ## Archivos
+> Al retomarla se recuentan: `SessionVegetation.cs` y `VegetationDayProcess.cs` ya existirán, creados por la 029 para la hierba.
+
 - src/Simulation/Session/SessionVegetation.cs (nuevo)
 - src/Simulation/Session/GameSession.cs
 - src/Simulation/Session/SessionLoad.cs

@@ -1,7 +1,7 @@
 # Historia 033: La cobertura de cada celda, una vez al día
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir (coste de P3) y la 029
+> **Estado**: Bloqueada — aplazada: después del MVP (decisión del usuario, 2026-12-24: «Para MVP solo hierba»). Antes: bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir (coste de P3) y la 029
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -38,6 +38,8 @@
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
+> Al retomarla se recuentan: `SessionVegetation.cs` y `VegetationDayProcess.cs` ya existirán, creados por la 029 para la hierba.
+
 - src/Simulation/Vegetation/CoverLayers.cs (nuevo)
 - src/Simulation/Vegetation/CoverRasteriser.cs (nuevo)
 - src/Simulation/Session/SessionVegetation.cs

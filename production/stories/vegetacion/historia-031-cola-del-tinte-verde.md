@@ -24,6 +24,7 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
+- [ ] El verde y la hierba seca viajan juntos en cada trozo.
 - [ ] El verdor tiene su propia cuota y tope por fotograma, aparte de relieve y sustrato (R21), en `terrain_view.jsonc`.
 - [ ] Un día que cambia todo el mapa se reparte en varios fotogramas, primero lo cercano, sin dejar trozos atrás al llegar el día siguiente.
 - [ ] Excavar sigue llegando a pantalla igual de rápido mientras se sube verdor.
