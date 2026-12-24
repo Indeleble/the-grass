@@ -21,7 +21,7 @@ La profundidad de referencia entra por un puerto declarado junto a `WorkOrderVal
 
 ## Puntos de la tanda que NO se sostienen (se quitan)
 - **TD-457**: `SegmentOrder.Of` (`SegmentOrder.cs:27-41`) no tiene ningún llamador de producción (solo `EmptyingTests` y `SegmentPlanTests`); el ejecutor de validación emite todos los tramos pendientes. No es observable: lo paga la [049](historia-049-muro-sin-piedra-no-frena-los-cortes.md).
-- **TD-482**: la cara de cada celda sale de la orientación (`Walls.cs:361`), que es correcto para muros en las 8 direcciones; lo oblicuo se evita al trazar. Es criterio de la herramienta de muros, [088d](../herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md).
+- **TD-482**: la cara de cada celda sale de la orientación (`Walls.cs:361`), que es correcto para muros en las 8 direcciones. Lo oblicuo queda sin decidir: [050](historia-050-cara-de-un-muro-oblicuo.md), Bloqueada.
 - **TD-503**: el material de un muro demolido no se mueve: es una reserva que se libera en el sitio (`ApplySegmentHandler.Free` → `CommittedEarth.Return` → `Unreserve`), así que no crea un acopio nuevo.
 
 ## Archivos (5 de lógica)

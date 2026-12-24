@@ -51,7 +51,7 @@ Tests: `tests/Simulation.Tests/World/Terraforming/FreeWallLinesTests.cs`, `Terra
 
 ## Fuera de alcance
 - Coronación plana, pipeta de cota (002, 003), muro con desnivel (CA-72 a CA-73), elegir material en pantalla, esquinas en L o T con otro muro (D98), editar, apilar y demoler (005, 006), rotura del muro (fuera del MVP) y compuertas (obras hidráulicas, aplazada).
-- TD-482 (la cara de cada celda sale del lado alto y no del trazo: en un muro oblicuo el trabajo y el material no coinciden con la línea): está en `Walls.cs`, fuera del presupuesto; la sesión lo dice en su informe. Destino pendiente: `[PREGUNTA para el usuario: ¿qué hace un muro trazado en oblicuo, y en qué historia se paga TD-482?]`
+- TD-482 (la cara de cada celda sale del lado alto y no del trazo: en un muro oblicuo el trabajo y el material no coinciden con la línea): está en `Walls.cs`, fuera del presupuesto; la sesión lo dice en su informe. Destino pendiente: `[PREGUNTA para el usuario: ¿qué hace un muro trazado en oblicuo, y en qué historia se paga TD-482?]` Ficha: [terraformacion 050](../terraformacion/historia-050-cara-de-un-muro-oblicuo.md), Bloqueada.
 
 ## Deuda
 - `comprobar-deuda.ps1`: TD-512 EXACTA, pagada en la 088d0. CARPETA en `World/Terraforming/`: TD-482, TD-483, TD-504 (segundo muro sobre uno terminado: hoy lo rechaza `CellAlreadyWalled`, código 10; la sesión comprueba si ya está cerrada y lo dice).
