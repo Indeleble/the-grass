@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-24
 
 ## Contexto
-**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Condición previa**: permiso para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (dado por el usuario el 2026-12-24).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Parámetros», «Globales»; regla 15; F3 (F de cada sustrato)
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), N/A (datos)
 **Requisitos**: —
@@ -58,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 Autorrevisión (2026-12-24), tras `comprobar-premisas` (sin hallazgos) y `dotnet format --verify-no-changes`. Veredicto: APROBADA.
 - Restricciones que el esquema no puede escribir, en `VegetationBinding`: `h_min < h_max`, `fert_min < fert_opt`, cada sustrato de tierra con una sola fertilidad y la roca sin ella. Un sustrato desconocido lo rechaza `x-ref`.
 - La clave de un error anidado es la ruta completa (`substrate_fertility.4.substrate`).
-- Un mod que añada un sustrato de tierra no puede darle fertilidad (los mods no cambian archivos de parámetros) y la carga lo rechaza, como ya hace la regla de colores del terreno. Lo resuelve el sistema de suelo, que sustituye esta tabla (nota de la historia); relacionado con TD-406.
+- Un mod que añada un sustrato de tierra no puede darle fertilidad (los mods no cambian archivos de parámetros) y la carga lo rechaza, como ya hace la regla de colores del terreno. Lo resuelve el sistema de suelo, que sustituye esta tabla (nota de la historia). Destino: TD-406, que se dispara con el primer mod o contenido que añada un sustrato de suelo.
 - `[PREGUNTA: aplicada la recomendada: fertilidad fija por sustrato en datos de vegetación hasta que exista el suelo]`.
 
 ## Dependencias
