@@ -36,7 +36,6 @@ Cambiar el ancho o la profundidad solo afecta a lo que se dibuje a partir de ah�
 - [ ] CA-H099-3: donde las bandas de dos trazos de distinta profundidad comparten celda, queda el fondo más bajo, una sola vez (regla de hoy). «Tramo sin excavar» y «no cambia nada» se calculan por trazo con su propio ancho y profundidad; un trazo de ancho 0 no cambia nada y no afecta a los demás.
 - [ ] CA-H099-4: un plano con todos los trazos del mismo ancho y profundidad da la misma evaluación, el mismo comando y la misma huella que hoy (los tests existentes del evaluador, de `SessionTerrainPlanningTests` y de `TrenchFromTheRiverTests` pasan solo adaptando la construcción del plano).
 - [ ] CA-H099-5: la herramienta se comporta como hoy: `Assemble` y `PlanOf` dan a todos los trazos el ancho y la profundidad actuales (lo cambia la 100b). Los tests de `Presentation.Tests` pasan sin cambiar aserciones.
-- [ ] En forma `Area`, `Level` del trazo es la cota objetivo y `WidthMm` no se lee; el muro libre sigue con `WallMaterial` y `WallHeight` del plano (regla 6 también nombra el material: fuera, ver abajo).
 
 ## Archivos
 Producción: 5 (≤ 5), contados contra `9c472de5`.
@@ -49,12 +48,12 @@ Tests: `TerraformingPlanTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `TrenchF
 
 ## Fuera de alcance
 - Que la herramienta guarde el valor de cada trazo y corte el trazo en curso: historia 100. Que los use: 100b.
-- Material y altura del muro por trazo (088d) y borde por trazo: quien añada esas opciones las pone en `TerraformingStroke`; se avisa en el informe.
+- Borde por trazo: quien añada esa opción la pone en `TerraformingStroke`; se avisa en el informe.
 - Seleccionar un trazo y cambiarle el ancho (regla 15 en terreno): sin historia aún; lo propone la principal en la épica.
 
 ## Dependencias
 Depende de: 088c (integrada), 093 y 093b (integradas). Tras la **098** (`TrenchMarks.cs`).
-**Antes de 089a y 088d** (añaden ramas al evaluador que leen `Level` y los campos del plano: mejor sobre la forma nueva; si alguna va antes, esta historia recuenta sus archivos al empezar). En serie con 096, 088e, 089b, 088d y 092 (`TerrainPlanController.cs`), con 096 (`TrenchSight.cs`) y con 089b (`TrenchMarks.cs`). Va antes de la 103 (`TerrainPlanController.cs` y `TrenchSight.cs`), que a su vez va antes de 089b y 088d. No toca `TerrainToolNode.cs`: compatible con 097 y 088e2.
+**Antes de 089a** (añade una rama al evaluador que lee `Level` y los campos del plano: mejor sobre la forma nueva; si va antes, esta historia recuenta sus archivos al empezar). En serie con 096, 088e y 092 (`TerrainPlanController.cs`) y con 096 (`TrenchSight.cs`). No toca `TerrainToolNode.cs`: compatible con 097 y 088e2.
 Desbloquea: 100b (la 100 no depende de esta: puede ir en paralelo).
 
 ## Deuda

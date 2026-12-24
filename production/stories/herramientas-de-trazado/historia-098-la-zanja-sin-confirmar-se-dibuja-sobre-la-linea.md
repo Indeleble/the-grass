@@ -37,7 +37,7 @@ Lo que menos le gusta de las capturas `production/informes/capturas/2026-12-24-0
 - [ ] CA-H098-5 (la rejilla no interviene): desplazar el trazo (700 mm, 300 mm) desplaza todos los vértices de las piezas exactamente lo mismo; ningún test exige vértices en múltiplos de la celda. Cambian los tests de `TrenchMarksTests` que hoy fijan el contorno de celdas.
 - [ ] CA-H098-6: el fantasma es el anillo del tramo del último punto al cursor, con el ancho del plano y clase desconocida; ninguno sin trazo en curso ni con el cursor sobre el último punto. `[PREGUNTA: aplicada la recomendada: el fantasma no recorta el final del plano; en el interior del quiebro se solapan una cuña hasta el clic (historia 101)]`
 - [ ] CA-H098-7: el mismo conjunto mientras no cambian plano ni respuesta (el test de hoy, en verde).
-- [ ] `CellOutline` y lo que quede sin uso se retiran en un commit `refactor(...)` aparte (si la 089b ya lo usa para el área, se avisa en el informe: el área también debe seguir el polígono dibujado).
+- [ ] `CellOutline` y lo que quede sin uso se retiran en un commit `refactor(...)` aparte.
 - [ ] Captura (la revisa el usuario): la misma escena de `2026-12-24-088c-1-antes-de-confirmar.png` (vertical, diagonal y quiebro, con fantasma), más un trazo no construible. Qué debe mirar: bordes rectos en la diagonal, ancho constante, un solo borde, trama por clase, ninguna casilla.
 
 ## Archivos
@@ -52,12 +52,11 @@ Tests: `tests/Simulation.Tests/Geometry/StrokeBandTests.cs`, `tests/Presentation
 ## Fuera de alcance
 - Donde dos trazos se cruzan, o uno pasa sobre sí mismo (CA-H098-3 (b) y (c) exigen que ahí haya varias piezas simples), las piezas se solapan y se ven más oscuras (hoy una celda compartida se dibuja una vez): historia 101.
 - El terreno ya excavado y su borde: prototipo aparte, pendiente del usuario.
-- El plano de área (089b) y el muro (088d): quien los añada dibuja también la forma trazada (el polígono o la banda), nunca celdas.
 
 ## Dependencias
 Depende de: 088c (integrada). No depende de 094-097.
-En serie (mismo archivo `TrenchMarks.cs`) con 089b y 099 (y con la 100b si su fantasma lo pide): va **antes** de ellas (la 089b parte ya de piezas sin celdas; la 099 solo cambia de dónde sale el ancho).
-En serie también con la 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyView.cs`): **no** va en paralelo con ellas. Va antes de la 103 (`TrenchSight.cs`) y de la 103b (`ValleyView.cs`). No toca `TerrainPlanController.cs` ni `TerrainToolNode.cs`: puede ir en paralelo con 095, 088e, 088e2, 088d y 092 (comprobarlo al repartir contra sus archivos).
+En serie (mismo archivo `TrenchMarks.cs`) con 099 (y con la 100b si su fantasma lo pide): va **antes** de ellas (la 099 solo cambia de dónde sale el ancho).
+En serie también con la 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyView.cs`): **no** va en paralelo con ellas. No toca `TerrainPlanController.cs` ni `TerrainToolNode.cs`: puede ir en paralelo con 095, 088e, 088e2 y 092 (comprobarlo al repartir contra sus archivos).
 Desbloquea: 101.
 
 ## Deuda

@@ -38,7 +38,7 @@ Producción: 1-2 (≤ 5).
 El borde interior del cruce como geometría (un solo contorno de la unión): si la captura lo pide, historia nueva con la alternativa de partir polígonos.
 
 ## Dependencias
-Depende de: 098. En serie con la 095 (`PlanDrawing.cs`; la 096 no toca ese archivo) y, si toca el nodo, con 096, 097, 088e2, 089b, 088d y 092 (`TerrainToolNode.cs`): mejor tras 095-097.
+Depende de: 098. En serie con la 095 (`PlanDrawing.cs`; la 096 no toca ese archivo) y, si toca el nodo, con 096, 097, 088e2 y 092 (`TerrainToolNode.cs`): mejor tras 095-097.
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.

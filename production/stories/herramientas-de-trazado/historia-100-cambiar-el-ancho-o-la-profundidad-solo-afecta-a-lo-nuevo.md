@@ -18,8 +18,8 @@ Parte 2 de 3: aquí, el plano guarda el valor de cada trazo y lo parte; la 099 e
 ## Cómo se parte el trazo (decidido aquí)
 - El trazo en curso tiene **su** ancho y profundidad (`Size`), fijados al poner su segundo punto (su primer tramo). Con un solo punto aún no tiene nada dibujado y no fija nada.
 - Cambiar la opción es el paso de hoy (`OptionAdjusted`): no toca el contenido del plano. **El corte ocurre en el clic siguiente**: si el trazo en curso tiene dos o más puntos y su `Size` no es el vigente, ese clic termina el trazo en su último punto (queda entre los terminados con su `Size`) y empieza otro con ese mismo punto y el punto nuevo, con el valor vigente. Es un solo paso de deshacer.
-- **El corte es solo del modo lineal de la zanja** (lo decidido por el usuario: ancho y profundidad). El plano corta solo si la herramienta le da un valor (`Size`); sin valor no corta nunca, tenga el trazo en curso el `Size` que tenga. Un área en curso (089b) nunca se parte: la regla 19 le da una cota única.
-- **De dónde sale el valor.** El `ToolPlan` de terreno es uno para todas las subherramientas, así que el valor no puede quedar fijado para siempre por quien se construyó primero: el plano tiene **una sola fuente del valor, sustituible y que puede faltar** (sin fuente, o si la fuente no da valor: sin `Size` y sin corte). En esta historia la única fuente es `TrenchOptions`. La 103, que va después de esta y antes de la 089b y la 088d, sustituye esa fuente por una de `TerrainTool` que solo da valor cuando el plano es de zanja; con un plano de Rellenar o de Muro, ninguno (lo comprueban la 089b y la 088d).
+- **Esta historia corta solo la zanja lineal** (lo decidido por el usuario: ancho y profundidad). El plano corta solo si la herramienta le da un valor (`Size`); sin valor no corta nunca.
+- **De dónde sale el valor.** El plano lo recibe de una fuente que puede faltar (caminos): sin fuente no hay `Size` ni corte. La única fuente es `TrenchOptions`.
 - **El paso guarda su valor.** El paso de punto que fija el `Size` o corta guarda, al crearse, el valor con que se creó; deshacerlo y rehacerlo vuelve a aplicar ese valor, no el vigente en ese momento.
 - Por qué en el clic y no al cambiar la opción: así nunca existe un trazo de un solo punto creado por el cambio (ensanchar dos veces, ensanchar y volver, ensanchar y confirmar o salir no dejan nada), y cambiar y deshacer el cambio no parte nada. Lo que el jugador ve es lo mismo: lo ya puesto no cambia y el tramo hasta el cursor va con el valor nuevo.
 
@@ -48,7 +48,6 @@ Notación: P1, P2… son clics; 2 m y 4 m, anchos; la profundidad sigue las mism
 - [ ] CA-H100-9 (caminos): un `ToolPlan` al que ninguna herramienta da valores no corta nunca y sus trazos llevan `Size` nulo; `ToolPlanTests`, `PlanArcsAndAnchorsTests` y los de `Reopen` siguen en verde sin tocar aserciones. `PlaceArc` no cambia.
 - [ ] CA-H100-10 (`TrenchOptionsTests`): `TrenchOptions` da al plano el valor vigente (se registra como fuente en su constructor); en el límite no hay paso ni corte (como hoy).
 - [ ] CA-H100-11 (rehacer tras Esc; el paso guarda su valor): tras CA-H100-6 completo (Esc, Esc: queda P1 en curso, la opción en 4 m y, por delante de lo rehacible, P2 y el corte), (a) rehacer, rehacer devuelve el estado de CA-H100-1: (P1, P2) terminado con **2 m**, no con el vigente, y (P2, P3) en curso con 4 m; (b) en vez de rehacer, un P2 nuevo: el trazo en curso (P1, P2) nace con 4 m, sin trazos terminados, y lo rehacible se borra. Dos tests.
-- [ ] CA-H100-12 (la fuente se puede quitar): con (P1, P2) en curso a 2 m, se quita la fuente del plano y se pone P3: no hay corte, P3 se añade al trazo en curso y este conserva sus 2 m. Al volver a poner la fuente con 4 m, el clic siguiente corta como en CA-H100-1.
 
 ## Archivos
 Producción: 4 (≤ 5), contados contra `9c472de5`.
@@ -62,13 +61,11 @@ Tests: `ToolPlanTests.cs`, `TrenchOptionsTests.cs` (y `PlanHistory`, si tiene lo
 ## Fuera de alcance
 - Que la consulta, el comando, el plano devuelto, la región y el dibujo usen el valor de cada trazo: **100b**.
 - Seleccionar un trazo de terreno y cambiarle el ancho o la profundidad (regla 15): sin historia aún; lo propone la principal en la épica.
-- La cota del relleno (089b): **no sigue esta regla**. Un área tiene una cota única (regla 19) y CA-58 la ajusta con vértices ya puestos; cortar en el clic siguiente dejaría un «polígono» de dos puntos, que la 089b descarta por área mínima, y otro que empieza a mitad. Con Rellenar activa el plano no tiene fuente de valor y no corta. `[PREGUNTA: la decisión del usuario del 2026-12-24 es sobre el ancho y la profundidad de la zanja; aplicada la recomendada: cambiar la cota con un área en curso cambia la cota de esa área entera, como ya dice CA-58, y no la de las áreas ya terminadas]`
-- La altura y el material del muro (088d): `[PREGUNTA: no decidido por el usuario; aplicada la recomendada: nada en esta historia; la 088d, que va siempre después de esta y de la 100b, lo recoge en su criterio «Sin corte»: un plano de Muro no tiene valor de `Size` y no corta]`.
 - Reabrir un trazo de terreno (`ToolPlan.Reopen` solo lo usa caminos; conserva `Size` por CA-H100-8).
 
 ## Dependencias
-No depende de la 099 (`Size` es un tipo de Presentation): puede ir en paralelo con ella. En serie con 089b (`ToolPlan.cs`) y con cualquier historia de caminos que toque `PlanHistory.cs` o `PlanStroke.cs` (comprobarlo al repartir). No toca `TerrainPlanController.cs`, `TrenchSight.cs`, `TrenchMarks.cs` ni `TerrainToolNode.cs`.
-Desbloquea: 100b, que se integra junto a esta o justo después (ver arriba). **Orden cerrado (previa r745, m5): la 100 y la 100b van antes que la 103, la 088d y la 089b**; no hay orden inverso: esta historia registra `TrenchOptions` como única fuente y no conoce Muro ni Rellenar.
+No depende de la 099 (`Size` es un tipo de Presentation): puede ir en paralelo con ella. En serie con cualquier historia de caminos que toque `PlanHistory.cs` o `PlanStroke.cs` (comprobarlo al repartir). No toca `TerrainPlanController.cs`, `TrenchSight.cs`, `TrenchMarks.cs` ni `TerrainToolNode.cs`.
+Desbloquea: 100b, que se integra junto a esta o justo después (ver arriba).
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.
