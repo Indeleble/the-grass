@@ -53,9 +53,10 @@ public sealed record TerrainToolSetup(
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
-    // Technical values of the greybox, as those of PlanDrawing: where the texts stand and how big they are.
+    // Technical values of the greybox: where the texts stand and how big they are. The warning keeps its size on screen
+    // whatever the distance, as the trench is traced from high up and a size in metres could not be read from there.
     private const float WarningLiftM = 3f;
-    private const float WarningPixelSizeM = 0.02f;
+    private const float WarningPixelSize = 0.0005f;
     private const int WarningFontSizePx = 48;
     private const int WarningOutlinePx = 12;
     private const float CursorOffsetPx = 20f;
@@ -290,7 +291,8 @@ public partial class TerrainToolNode : Node3D
             {
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 NoDepthTest = true,
-                PixelSize = WarningPixelSizeM,
+                FixedSize = true,
+                PixelSize = WarningPixelSize,
                 FontSize = WarningFontSizePx,
                 OutlineSize = WarningOutlinePx,
             };
