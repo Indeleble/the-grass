@@ -10,9 +10,9 @@ public readonly record struct Pregnancy(SettlerId Father, Ratio DueCounter);
 
 /// <summary>
 /// The pregnancies under way and the last birth of each mother (ciclo-de-vida, rules 15 and 16), keyed by the
-/// mother. It does not follow deaths: whoever ends a pregnancy has to say so.
+/// mother. It hears of each death, so a pregnancy never outlives its mother, not even until the close of the day.
 /// </summary>
-public sealed class PregnancyTable : IHashableState
+public sealed class PregnancyTable : IHashableState, IDeathEvents
 {
     // A mother has at most one row in each table, always under this order.
     private const int OnlyRow = 0;
@@ -34,6 +34,9 @@ public sealed class PregnancyTable : IHashableState
 
     /// <summary>Ends the pregnancy of the mother, if any, with no birth: there is no postpartum time.</summary>
     public void Lose(SettlerId mother) => _pregnancies.RemoveParent(mother);
+
+    /// <summary>The pregnancy is lost with the mother; that of a father who dies goes on (case 2).</summary>
+    public void SettlerDied(SettlerId settler) => Lose(settler);
 
     /// <summary>The counter at which her last birth was sent; false if she never gave birth.</summary>
     public bool TryGetLastBirth(SettlerId mother, out Ratio counter) => TryRead(_lastBirths, mother, out counter);

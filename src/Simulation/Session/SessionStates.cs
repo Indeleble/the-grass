@@ -128,7 +128,7 @@ internal static class SessionStates
 
     private static LifecycleSubscribers Events(SessionWorldStates states)
     {
-        // The order of the others is fixed: each only forgets what it keeps of the dead, until the ADR of the bridge
+        // Subscribers hear of each death in ordinal order of their ids; each only forgets what it keeps of the dead, until the ADR of the bridge
         // with resources (story montaje-012) gives the release on death a single owner.
         var needs = new NeedsEventsView(new OnNeeds<NeedsLifecycleEvents>(
             states.Needs,
@@ -137,7 +137,10 @@ internal static class SessionStates
                 parts.Shelter,
                 [parts.Rest, parts.Decision, parts.Sources, parts.Water, parts.Death, parts.Alerts])));
         return new LifecycleSubscribers(
-            [new DeathSubscriber(NeedsLifecycleEvents.SystemId, needs)],
+            [
+                new DeathSubscriber(NeedsLifecycleEvents.SystemId, needs),
+                new DeathSubscriber(states.Pregnancies.SystemId, states.Pregnancies),
+            ],
             [new BirthSubscriber(NeedsLifecycleEvents.SystemId, needs)]);
     }
 
