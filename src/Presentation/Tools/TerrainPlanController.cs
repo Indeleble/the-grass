@@ -348,7 +348,7 @@ internal sealed class TerrainConfirmation(
         }
         else if (pending.Seen.Fingerprint.Matches(answer.Fingerprint))
         {
-            Send(pending);
+            Send(pending, answer.Evaluation!.OrderFingerprint);
         }
         else
         {
@@ -361,9 +361,9 @@ internal sealed class TerrainConfirmation(
         }
     }
 
-    private void Send(Pending pending)
+    private void Send(Pending pending, PlanFingerprint revalidated)
     {
-        var command = evaluator.CommandOf(pending.Plan, pending.Readers, default);
+        var command = evaluator.CommandOf(pending.Plan, pending.Readers, revalidated);
         var ticket = controller.Orders.Submit(in command, new OrderLabel(TerrainPlanController.ToolId, ++_ordersGiven));
         _queued.Add([.. Plan.Strokes]);
         _queuedTickets.Add(ticket);
