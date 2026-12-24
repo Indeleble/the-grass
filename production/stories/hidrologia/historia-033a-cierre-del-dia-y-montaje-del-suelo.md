@@ -26,7 +26,7 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - [ ] **Quién monta el suelo:** `SessionWater.Mount` construye `SoilLayers` con el terreno de la partida, los sustratos y el espesor de `data/`, y se lo da a `WaterSimulation`, que pide los subpasos al calendario de la 022 y mete capas, subpaso, factores y lluvia de tormenta en la entrada del paso. SimCli y `Game` usan esa misma raíz (ADR-0029 D1), así que el soak ejercita la humedad desde esta historia.
 - [ ] Test sobre la raíz real: tras un día con la gemela y una semilla fija, ha cambiado el agua del suelo de alguna celda y se ha ejecutado el cierre. Si se añade un proceso o una arista, se actualiza la lista dorada de orden (ADR-0029 D3).
 - [ ] Con el suelo montado, la lluvia uniforme de `StormRain.At` deja de sumarse: la tormenta entra una sola vez, por la vía de la 032b (test de balance del día de tormenta).
-- [ ] **Con el solver de GPU**, que hasta la 039c declara que no ejecuta la humedad (032b): la raíz no monta `SoilLayers` ni el cierre de humedad, `StormRain.At` sigue como hoy y la partida da lo mismo que antes de esta historia. `RiverlessWaterSolver` reenvía esa declaración y las sumas del solver interior. `[PREGUNTA: aplicada la recomendada: una partida con agua en GPU no tiene humedad hasta la 039c, en vez de correrla en CPU aparte]`
+- [ ] **Con el solver de GPU**, que hasta la 039c declara que no ejecuta la humedad (032b): la raíz no monta `SoilLayers` ni el cierre de humedad, `StormRain.At` sigue como hoy y la partida da lo mismo que antes de esta historia. (`RiverlessWaterSolver` ya reenvía esa declaración y las sumas del solver interior: 032b, y la GPU rechaza el trabajo de suelo que le llegue.) `[PREGUNTA: aplicada la recomendada: una partida con agua en GPU no tiene humedad hasta la 039c, en vez de correrla en CPU aparte]`
 
 ## Notas de implementación
 - El montaje en la raíz sigue a montaje 018, que dice que cada sistema amplía `SessionWater`.
@@ -59,7 +59,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 015, 022, 023, 032b; montaje 018; vegetación 034 (ET0); [generación 037](../generacion-del-mapa/historia-037-linea-central-del-cauce.md) (línea central del cauce).
+- Depende de: 015, 022, 023, 032b, 056; montaje 018; vegetación 034 (ET0); [generación 037](../generacion-del-mapa/historia-037-linea-central-del-cauce.md) (línea central del cauce).
 - Desbloquea: 033b, 034b, 037.
 
 ## Definición de hecho (copiada de CLAUDE.md)

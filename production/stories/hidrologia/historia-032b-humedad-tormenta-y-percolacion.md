@@ -76,9 +76,19 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Revisión de código
 Fecha: 2026-12-24 · Autorrevisión de la sesión `r767-humedad` (falta la independiente) · Filtro previo: `comprobar-premisas.ps1` sin hallazgos · Veredicto: APPROVED WITH SUGGESTIONS
-1. El subpaso de humedad pasa del presupuesto provisional de 40 ms a 4 km (42-57 ms) — Consecuencia: con 25 subpasos al día, unos 0,05-0,4 s más de lo previsto por día de juego en SimCli y en partidas con la gemela — Propuesta: historia de arreglo antes de montar el suelo (033a): repartir por trozos `Infiltration.cs` y `OpenWaterEvaporation.cs` y la copia inicial de `LateralMoisture.cs`. No se hace aquí: son 3 archivos más sobre 6.
-2. `SoilBucket` reserva un `long` por celda (32 MB a 4 km) para `PercolatedAt`, que la gemela no usa — Consecuencia: memoria de más — Propuesta: la misma historia de arreglo.
-3. El factor de infiltración de los caminos no llega a la gemela (`InfiltrationConditions.RoadFactorQ16`) — Consecuencia: el suelo bajo un camino infiltra como el demás — Destino: ya anotado en la revisión de caminos 015, sugerencia 3 (sin montar).
+1. El subpaso de humedad pasa del presupuesto provisional de 40 ms a 4 km (42-57 ms) — Consecuencia: con 25 subpasos al día, unos 0,05-0,4 s más de lo previsto por día de juego en SimCli y en partidas con la gemela — Arreglado en la [056](historia-056-subpaso-de-humedad-repartido.md), en esta misma rama.
+2. `SoilBucket` reserva un `long` por celda (32 MB a 4 km) para `PercolatedAt`, que la gemela no usa — Consecuencia: memoria de más — Arreglado en la 056.
+3. El factor de infiltración de los caminos no llega a la gemela (`InfiltrationConditions.RoadFactorQ16`) — Consecuencia: el suelo bajo un camino infiltra como el demás — Destino: criterio CA-MON019c1b-7 de [montaje 019c-1b](../montaje/historia-019c-1b-agua-de-sitio-rejilla-y-dia-en-la-raiz.md), que monta el uso, el barro y la rejilla de los caminos.
+
+### Arreglos tras la revisión independiente r768 (2026-12-24)
+- Hallazgos 1 y 2: historia [056](historia-056-subpaso-de-humedad-repartido.md), con la medida nueva a 4 km.
+- Hallazgo 3: `RiverlessWaterSolver` reenvía `RunsSoilMoisture` y `TakePercolation`. — `ARiverlessGame_RunsTheSoilMoistureOfItsSolver`.
+- Hallazgo 4: la GPU rechaza con `NotSupportedException` cualquier trabajo de suelo hasta la 039c. — caso `soil-rejected` del arnés.
+- Hallazgo 5: la entrada rechaza al construirse tiempo o ET0 negativos y una tormenta imposible; `BeginStep`, un suelo de otra rejilla (capas, caras o tramos) o con un umbral de seco que no es una fracción. — `ASubstepWithANegativeAmount_…`, `AStormThatIsNotOne_…`, `AGroundOfAnotherGrid_…`, `ADryMoistureThatIsNotAFraction_…`. Los tramos solo se comparan por su número de celdas: no guardan la rejilla.
+- Hallazgo 6: sugerencia 3 de arriba.
+- **Fallo inicial**: `SoilStepTests`, 10 fallan (`Assert.Throws() Failure: No exception was thrown`; `Assert.True() Failure` en la partida sin río); arnés, `case soil-rejected: FAIL - a ground: the GPU took it without saying it has no soil moisture`.
+- **Verde final**: los mismos, en verde; las baterías están en la 056.
+- **Archivos** de los hallazgos 3 a 5: `SessionWater.cs`, `GpuWaterSolver.cs`, `WaterStepInput.cs`, `SoilStep.cs`, `SoilLayers.cs` y `ClosedFaces.cs` (los dos últimos solo publican su rejilla dentro del ensamblado).
 
 ## Dependencias
 - Depende de: 014, 032a.

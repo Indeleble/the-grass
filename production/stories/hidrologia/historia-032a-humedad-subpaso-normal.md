@@ -75,7 +75,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Revisión de código
 Fecha: 2026-12-24 · Autorrevisión de la sesión `r767-humedad` (falta la independiente) · Filtro previo: `comprobar-premisas.ps1` sin hallazgos · Veredicto: APPROVED WITH SUGGESTIONS
 1. `CpuWaterSolver` tiene 475 líneas, sobre el umbral orientativo de 300; ya tenía 437 y la lógica nueva está en `SoilStep` (285) — Consecuencia: ninguna de comportamiento — Propuesta: descartada aquí; partirlo no es de esta historia.
-2. `GpuWaterSolver` no rechaza una entrada con trabajo de suelo: la ignora — Consecuencia: perdería el agua del suelo si alguien se la diera — Destino: 033a no monta el suelo con un solver que declara `RunsSoilMoisture = false`; 039c lo calcula.
+2. `GpuWaterSolver` no rechaza una entrada con trabajo de suelo: la ignora — Consecuencia: perdería el agua del suelo si alguien se la diera — Arreglado tras la revisión r768: lo rechaza con `NotSupportedException` hasta la 039c (ver 032b).
 
 ## Dependencias
 - Depende de: 005, 015, 017, 018, 020, 021, 022, 024, 040.
