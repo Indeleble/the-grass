@@ -326,6 +326,57 @@ public sealed class RoadPlanJunctionsTests
         return inside;
     }
 
+    // CA-H036-1: with a geometric tolerance of 1 mm, a turn of 2 degrees is gentle for an arc of 3 m (up to 2.96)
+    // and not for one of 12 m (up to 1.48). The two branches of a node may differ in type: the larger radius rules.
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(1, 1, false)]
+    [InlineData(0, 1, false)]
+    [InlineData(1, 0, false)]
+    public void CurveNodeOfThePlan_TakesTheMinimumRadiusOfItsTypes(int firstType, int secondType, bool isCurve)
+    {
+        var rules = WithASecondRadiusOf(12_000);
+        var graph = new RoadPlanGraph(
+            Plan(
+                Section(Wide, West, Centre) with { TypeId = firstType },
+                Section(Wide, Centre, TurnedTwoDegrees) with { TypeId = secondType }),
+            new TestNetwork(),
+            rules);
+
+        var set = new PlanJunctionSet(new TestNetwork(), rules, graph.Stops, graph.Edges);
+
+        var node = Assert.Single(set.Nodes, stop => set.PositionOf(stop) == Centre);
+        Assert.Equal(isCurve, set.IsCurveNode(node));
+    }
+
+    // CA-H036-1: the same between two built roads, which a plan leaving the far end of one of them brings in.
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(1, 1, false)]
+    [InlineData(0, 1, false)]
+    public void CurveNodeOfTheNetwork_TakesTheMinimumRadiusOfItsTypes(int firstType, int secondType, bool isCurve)
+    {
+        var rules = WithASecondRadiusOf(12_000);
+        var network = new TestNetwork();
+        network.AddSection(West, Centre, Wide, firstType);
+        network.AddSection(Centre, TurnedTwoDegrees, Wide, secondType);
+        var graph = new RoadPlanGraph(Plan(Section(Wide, West, new(80_000, 120_000))), network, rules);
+
+        var set = new PlanJunctionSet(network, rules, graph.Stops, graph.Edges);
+
+        var node = Assert.Single(set.Nodes, stop => set.PositionOf(stop) == Centre);
+        Assert.Equal(isCurve, set.IsCurveNode(node));
+    }
+
+    private static Mm2 West => new(Centre.X - SpokeMm, Centre.Z);
+
+    // 20 m on from the centre, 2 degrees off the way east: 20 000 sin 2° = 698.
+    private static Mm2 TurnedTwoDegrees => new(Centre.X + 19_988, Centre.Z + 698);
+
+    private static RoadPlanRules WithASecondRadiusOf(int radiusMm) => new(
+        Rules.MaxRoadWidthMm, Rules.JunctionShape, Rules.JunctionLimits, Rules.Elevation,
+        [Rules.Types[0], Rules.Types[1] with { MinCurveRadiusMm = radiusMm }], Rules.SurfaceWorkPerM2);
+
     private static RoadPlanSection ArcFromTheCentre(Mm2 end, int sagittaMm) =>
         new(new Stroke([new StrokePoint(Centre), new StrokePoint(end)], [new Primitive(sagittaMm)]), Path);
 
@@ -405,11 +456,11 @@ public sealed class RoadPlanJunctionsTests
 
         public TestNetwork() => _road = _network.AddRoad();
 
-        public void AddSection(Mm2 start, Mm2 end, int widthMm)
+        public void AddSection(Mm2 start, Mm2 end, int widthMm, int typeId = 0)
         {
             var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
             var id = _network.AddSection(new(
-                _road, NodeAt(start), NodeAt(end), 0, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade, stroke));
+                _road, NodeAt(start), NodeAt(end), typeId, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade, stroke));
 
             // A plan may only cut a road whose works are over (D78).
             _network.Transition(id, RoadSectionState.UnderConstruction);
