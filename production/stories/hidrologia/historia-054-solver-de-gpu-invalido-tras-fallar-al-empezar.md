@@ -2,7 +2,7 @@
 
 > **Épica**: hidrología · **Estado**: Bloqueada (por la 052, que parte `GpuWaterSolver.cs` y no está integrada) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A21 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-488
-> **Especificación**: `docs/10-sistemas/mundo/agua/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0001, ADR-0002 (aprobados)
+> **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0001, ADR-0002 (aprobados)
 > **Cambia la simulación**: no (solo tras un fallo del dispositivo).
 
 ## Defecto comprobado en el código

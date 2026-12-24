@@ -2,7 +2,7 @@
 
 > **Épica**: montaje · **Estado**: Lista · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A20 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-492
-> **Especificación**: `docs/10-sistemas/mundo/agua/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0029 (aprobado) D7, ADR-0020 (aprobado) D1
+> **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0029 (aprobado) D7, ADR-0020 (aprobado) D1
 > **Cambia la simulación**: solo en partidas sin río (tests y SimCli, D104) con zanjas.
 
 ## Defecto comprobado en el código
