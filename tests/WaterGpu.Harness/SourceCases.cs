@@ -87,7 +87,7 @@ internal static class SourceCases
         var terrain = new TerrainGrid(new InitialTerrain
         {
             Shape = Shape,
-            SubstrateIds = [],
+            SubstrateIds = ["silt"],
             Surface = new int[Shape.CellCount],
             ReferenceSurface = new int[Shape.CellCount],
             TopLayerSubstrate = new byte[Shape.CellCount],
