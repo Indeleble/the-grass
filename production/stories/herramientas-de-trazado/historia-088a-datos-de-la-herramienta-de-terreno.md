@@ -1,7 +1,7 @@
 # Historia 088a: Datos de la herramienta de terreno: ancho y profundidad de la zanja, pasos y teclas
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Hecha (2026-12-24)
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -66,6 +66,3 @@ Nada: datos de presentación. Sin soak. Como cambia `data/`, la sesión pasa tam
 
 ## Revisión de código
 Autorrevisión de la sesión (sin subagentes, por norma): las comprobaciones cruzadas (ancho, profundidad, múltiplos de celda, material de muro) están en `DrawingRules`; sin valores de diseño en código. Pendiente la revisión independiente previa a integrar. Se quitó del test de extremos `stroke_width_step_m = 0.1` porque ya no es múltiplo de la celda.
-
-## Notas de cierre
-**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias

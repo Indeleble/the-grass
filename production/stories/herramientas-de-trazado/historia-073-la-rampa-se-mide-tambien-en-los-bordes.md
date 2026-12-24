@@ -1,7 +1,7 @@
 # Historia 073: La rampa de unión se mide también en los bordes del camino
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Hecha (2026-12-24)
+> **Estado**: Implementada
 > **Rama**: sesion/r553-073
 > **Capa**: Simulación (evaluador del plano)
 > **Tipo**: Lógica
@@ -73,6 +73,3 @@ Autorrevisión de la sesión, tras el filtro sin modelo. Falta la revisión inde
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
-
-## Notas de cierre
-**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias
