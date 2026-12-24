@@ -59,7 +59,9 @@ internal static class AxisWalk
 
 /// <summary>A piece of a plan section between two of its nodes, which are normalised stops.</summary>
 /// <param name="Stroke">The stroke of its section, whose points say where its lines and arcs meet.</param>
-internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke);
+/// <param name="TypeId">The road type of its section.</param>
+internal readonly record struct PlanEdge(
+    int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke, int TypeId);
 
 /// <summary>What the platforms of the junctions of a plan are checked with.</summary>
 /// <param name="Sections">The sections of the plan.</param>
@@ -92,7 +94,7 @@ internal sealed class PlanJunctionSet
     // Only looked up, never walked.
     private readonly Dictionary<RoadStop, long> _newIds;
     private readonly Dictionary<long, RoadStop> _byId = [];
-    private readonly Dictionary<int, Stroke> _planStrokes = [];
+    private readonly Dictionary<int, (Stroke Stroke, int TypeId)> _planSections = [];
     private readonly Dictionary<(RoadStop Node, long SegmentId), CurveCut> _curveCuts = [];
 
     public PlanJunctionSet(
@@ -102,7 +104,7 @@ internal sealed class PlanJunctionSet
         _rules = rules;
         foreach (var edge in plan)
         {
-            _planStrokes[edge.Section] = edge.Stroke;
+            _planSections[edge.Section] = (edge.Stroke, edge.TypeId);
         }
 
         _edges.AddRange(plan.Select((edge, i) => new JunctionEdge(
@@ -230,8 +232,8 @@ internal sealed class PlanJunctionSet
 
     // A node of two branches of one width whose tangents turn no more than a gentle turn of StraightStroke (CA-H077-2b)
     // is a node of a curve: it gets the cut its strips share instead of a junction. Decided in integers on the
-    // tangents (TD-478), with the largest minimum radius of the types, the strictest bound: a section of the plan
-    // does not say its type here. [PREGUNTA: aplicada la recomendada] Every type has 3 m today.
+    // tangents (TD-478), with the minimum radius of the type of each branch; where they differ, the larger one, the
+    // strictest bound (CA-H036-1).
     private bool AddCurveCuts(RoadStop node, JunctionBranch[] branches)
     {
         if (branches.Length != 2 || branches[0].WidthMm != branches[1].WidthMm)
@@ -243,7 +245,8 @@ internal sealed class PlanJunctionSet
         var (first, second) = (
             new BranchAxis(position, TangentBranch(branches[0], position)),
             new BranchAxis(position, TangentBranch(branches[1], position)));
-        var strictest = Enumerable.Range(0, _rules.Types.Length).MaxBy(type => _rules.Types[type].MinCurveRadiusMm);
+        var strictest = branches.Select(branch => TypeOf(EdgeOf(branch.SegmentId)))
+            .MaxBy(type => _rules.Types[type].MinCurveRadiusMm);
         var curve = _rules.StrokeLimitsOf(strictest).Curve;
         if (!StraightStroke.IsGentleTurn(new(first.Heading, position, second.Heading), curve))
         {
@@ -261,7 +264,7 @@ internal sealed class PlanJunctionSet
     // cuts is sampled as one chord, a line to AxisBranch, which leaves the node by half the turn of that half.
     private JunctionBranch TangentBranch(JunctionBranch branch, Mm2 position)
     {
-        var stroke = StrokeOf(_edges.First(edge => edge.SegmentId == branch.SegmentId));
+        var stroke = StrokeOf(EdgeOf(branch.SegmentId));
         var points = stroke.Points;
         var primitives = stroke.Primitives;
         if (points[0].Position == position)
@@ -359,8 +362,13 @@ internal sealed class PlanJunctionSet
         return [.. branches];
     }
 
+    private JunctionEdge EdgeOf(long segmentId) => _edges.First(edge => edge.SegmentId == segmentId);
+
     private Stroke StrokeOf(JunctionEdge edge) =>
-        edge.Section >= 0 ? _planStrokes[edge.Section] : _roads.Section(new(edge.ExistingId)).Stroke;
+        edge.Section >= 0 ? _planSections[edge.Section].Stroke : _roads.Section(new(edge.ExistingId)).Stroke;
+
+    private int TypeOf(JunctionEdge edge) =>
+        edge.Section >= 0 ? _planSections[edge.Section].TypeId : _roads.Section(new(edge.ExistingId)).TypeId;
 
     private IEnumerable<NearSection> SectionsAt(RoadStop node)
     {
