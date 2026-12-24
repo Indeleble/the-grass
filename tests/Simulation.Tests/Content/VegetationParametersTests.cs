@@ -70,8 +70,17 @@ public sealed class VegetationParametersTests : IDisposable
         var error = Assert.Single(Rejected(data =>
             Fertilities(data).Add(JsonNode.Parse("""{ "substrate": "rock", "fertility": 1 }"""))));
 
-        Assert.Equal((VegetationBinding.DataPath, "substrate"), (error.File, error.Key));
+        Assert.Equal((VegetationBinding.DataPath, "substrate_fertility.4.substrate"), (error.File, error.Key));
         Assert.Contains("'rock'", error.Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_FertilityOfAnUnknownSubstrate_IsRejectedNamingIt()
+    {
+        var errors = Rejected(data =>
+            Fertilities(data).Add(JsonNode.Parse("""{ "substrate": "mud", "fertility": 1 }""")));
+
+        Assert.Contains(errors, error => error.Reason.Contains("mud", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -80,7 +89,7 @@ public sealed class VegetationParametersTests : IDisposable
         var error = Assert.Single(Rejected(data =>
             Fertilities(data).Add(JsonNode.Parse("""{ "substrate": "sand", "fertility": 1 }"""))));
 
-        Assert.Equal((VegetationBinding.DataPath, "substrate"), (error.File, error.Key));
+        Assert.Equal((VegetationBinding.DataPath, "substrate_fertility.4.substrate"), (error.File, error.Key));
         Assert.Contains("'sand'", error.Reason, StringComparison.Ordinal);
     }
 
@@ -119,7 +128,7 @@ public sealed class VegetationParametersTests : IDisposable
     {
         var error = Assert.Single(Rejected(data => Fertility(data, "silt")["fertility"] = JsonNode.Parse(written)));
 
-        Assert.Equal((VegetationBinding.DataPath, "fertility"), (error.File, error.Key));
+        Assert.Equal((VegetationBinding.DataPath, "substrate_fertility.2.fertility"), (error.File, error.Key));
     }
 
     [Theory]

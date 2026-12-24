@@ -1,0 +1,25 @@
+// The spontaneous grass (vegetacion, "Parameters"; F1 to F3, F8 and F9). Rates and memory are per natural day.
+// Fertility is fixed per substrate while there is no soil system, which will replace it with soil health.
+// [PREGUNTA: aplicada la recomendada — fixed fertility per substrate here until the soil system exists]
+{
+  "$schema": "vegetation.schema.json",
+  "schema_version": 1,
+  "min_soil_factor_herb": 0.05,
+  "herb_min_moisture_pct": 15,
+  "herb_max_moisture_pct": 100,
+  "herb_moisture_margin_pct": 5,
+  "herb_moisture_memory_days": 10,
+  "herb_min_fertility": 0,
+  "herb_optimal_fertility": 20,
+  "herb_shade_tolerance": 0.5,
+  "herb_crop_coefficient": 0.6,
+  "herb_growth_per_day": 0.05,
+  "herb_withering_per_day": 0.03,
+  "herb_biomass_kg_m2": 0.3,
+  "substrate_fertility": [
+    { "substrate": "gravel", "fertility": 2.5 },
+    { "substrate": "sand", "fertility": 7.5 },
+    { "substrate": "silt", "fertility": 20 },
+    { "substrate": "clay", "fertility": 25 },
+  ],
+}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Content;
 
@@ -44,5 +45,31 @@ public sealed record VegetationParameters : IContentRecord
     /// <summary>One per soil substrate, in the order of the file.</summary>
     public required ImmutableArray<SubstrateFertility> Fertility { get; init; }
 
-    public void WriteCanonical(ContentHashWriter writer) => throw new System.NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        Write(writer, Herb);
+        writer.WriteInteger(Fertility.Length);
+        foreach (var entry in Fertility)
+        {
+            writer.WriteText(entry.SubstrateId);
+            writer.WriteDouble(entry.Fertility);
+        }
+    }
+
+    private static void Write(ContentHashWriter writer, HerbParameters herb)
+    {
+        writer.WriteDouble(herb.MinSoilFactor);
+        writer.WriteDouble(herb.MinMoisturePct);
+        writer.WriteDouble(herb.MaxMoisturePct);
+        writer.WriteDouble(herb.MoistureMarginPct);
+        writer.WriteDouble(herb.MoistureMemoryDays);
+        writer.WriteDouble(herb.MinFertility);
+        writer.WriteDouble(herb.OptimalFertility);
+        writer.WriteDouble(herb.ShadeTolerance);
+        writer.WriteDouble(herb.CropCoefficient);
+        writer.WriteDouble(herb.GrowthPerDay);
+        writer.WriteDouble(herb.WitheringPerDay);
+        writer.WriteDouble(herb.BiomassKgPerM2);
+    }
 }

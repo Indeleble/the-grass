@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "vegetation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "min_soil_factor_herb", "herb_min_moisture_pct", "herb_max_moisture_pct", "herb_moisture_margin_pct",
+    "herb_moisture_memory_days", "herb_min_fertility", "herb_optimal_fertility", "herb_shade_tolerance",
+    "herb_crop_coefficient", "herb_growth_per_day", "herb_withering_per_day", "herb_biomass_kg_m2",
+    "substrate_fertility"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "min_soil_factor_herb": { "type": "number", "minimum": 0, "maximum": 0.3, "x-class": "natural" },
+    "herb_min_moisture_pct": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
+    "herb_max_moisture_pct": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
+    "herb_moisture_margin_pct": { "type": "number", "minimum": 1, "maximum": 50, "x-class": "natural" },
+    "herb_moisture_memory_days": { "type": "number", "minimum": 1, "maximum": 365, "x-class": "natural", "x-flow": false },
+    "herb_min_fertility": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
+    "herb_optimal_fertility": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
+    "herb_shade_tolerance": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+    "herb_crop_coefficient": { "type": "number", "minimum": 0, "maximum": 1.5, "x-class": "natural" },
+    "herb_growth_per_day": { "type": "number", "minimum": 0.001, "maximum": 0.5, "x-class": "natural", "x-flow": true },
+    "herb_withering_per_day": { "type": "number", "minimum": 0.001, "maximum": 0.5, "x-class": "natural", "x-flow": true },
+    "herb_biomass_kg_m2": { "type": "number", "minimum": 0, "maximum": 2, "x-class": "natural" },
+    "substrate_fertility": {
+      "description": "Every soil substrate has one fertility; rock has none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["substrate", "fertility"],
+        "properties": {
+          "substrate": { "type": "string", "x-ref": "substrates" },
+          "fertility": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" }
+        }
+      }
+    }
+  }
+}
