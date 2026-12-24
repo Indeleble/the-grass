@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.Immutable;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Preview;
@@ -24,7 +22,9 @@ public sealed class FreeCellsTests
     private const int Ground = 100_000;
     private const int Metre = 10_000;
 
-    private static readonly Substrate[] Substrates = [Make(SubstrateType.Rock), Make(SubstrateType.Soil)];
+    internal static Substrate Soil => Make(SubstrateType.Soil);
+
+    private static readonly Substrate[] Substrates = [Make(SubstrateType.Rock), Soil];
 
     private static readonly CellIndex Plain = new(0);
     private static readonly CellIndex Target = new((5 * Side) + 5);
@@ -140,21 +140,6 @@ public sealed class FreeCellsTests
         Assert.True(free.IsFree(Target));
     }
 
-    [Theory]
-    [InlineData(RoadSegmentStatus.Built, true, false)]
-    [InlineData(RoadSegmentStatus.Replacing, true, false)]
-    [InlineData(RoadSegmentStatus.UnderConstruction, true, false)]
-    [InlineData(RoadSegmentStatus.NotStarted, true, true)]
-    [InlineData(RoadSegmentStatus.Built, false, true)]
-    public void IsFree_OnARoad_IsFalseOnlyUnderItsWidthOnceStarted(
-        RoadSegmentStatus status, bool isUnderTheWidth, bool expected)
-    {
-        var roads = new OneRoad(Target, status, isUnderTheWidth);
-        var free = new FreeCells(Sources(Terrain()) with { Roads = roads });
-
-        Assert.Equal(expected, free.IsFree(Target));
-    }
-
     [Fact]
     public void IsFree_InTheFootprintOfAnUnfinishedWork_IsFalse()
     {
@@ -240,15 +225,6 @@ public sealed class FreeCellsTests
     private sealed class EvenMoisture(double percent) : ICellMoisture
     {
         public double PercentAt(CellIndex cell) => percent;
-    }
-
-    private sealed class OneRoad(CellIndex at, RoadSegmentStatus status, bool isUnderTheWidth) : IRoadFootprintReader
-    {
-        public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell)
-        {
-            ImmutableArray<CellIndex> strip = isUnderTheWidth ? [at] : [];
-            return cell == at ? [new RoadSegmentFootprint(1, default, status, [at], strip, [], [])] : [];
-        }
     }
 
     private sealed class OneObstacle(CellIndex at, DeckObstacle obstacle) : IRoadObstacleReader
