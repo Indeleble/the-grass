@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
@@ -30,6 +32,17 @@ internal static class SourceCases
     private const int MostRequestsOnACell = 6;
     private const int StepsOfP2 = 30;
 
+    private static readonly Substrate Silt = new()
+    {
+        Type = SubstrateType.Soil,
+        InfiltrationMmPerDay = new Ratio(50, 1),
+        RetentionMmPerM = new Ratio(180, 1),
+        PercolationMmPerDay = new Ratio(5, 1),
+        LateralMmPerDay = new Ratio(10, 1),
+        FieldCapacityPct = new Ratio(60, 1),
+        MaxBatterAngleDeg = 25,
+    };
+
     private static readonly GridShape Shape = new(Width, Width, 16);
     private static readonly Elevation[] PitBed = Enumerable.Range(0, Shape.CellCount)
         .Select(cell => new Elevation(IsPit(cell) ? 0 : WallBed))
@@ -47,6 +60,7 @@ internal static class SourceCases
         ["int64-emulation"] = Int64Emulation,
         ["sources-beyond-the-map"] = SourcesBeyondTheMap,
         ["channels-rejected"] = ChannelsRejected,
+        ["soil-rejected"] = SoilRejected,
     };
 
     // Obras hidráulicas 002: until 011 the GPU has no channels, and ignoring them would lose them without a word.
@@ -65,6 +79,41 @@ internal static class SourceCases
         }
 
         return "a channel edit: the GPU took it without saying it has no channels";
+    }
+
+    // Hydrology 032b: until 039c the GPU has no soil moisture, and ignoring its work would lose water without a word.
+    private static string? SoilRejected()
+    {
+        var terrain = new TerrainGrid(new InitialTerrain
+        {
+            Shape = Shape,
+            SubstrateIds = [],
+            Surface = new int[Shape.CellCount],
+            ReferenceSurface = new int[Shape.CellCount],
+            TopLayerSubstrate = new byte[Shape.CellCount],
+            BottomSubstrate = new byte[Shape.CellCount],
+            BottomTop = new int[Shape.CellCount],
+            Occupancy = new byte[Shape.CellCount],
+        });
+        var ground = new SoilGround(new SoilLayers(terrain, [Silt], 1), ClosedFaces.Derive(terrain, [], 1), 0);
+        var inputs = new Dictionary<string, WaterStepInput>
+        {
+            ["a ground"] = new() { SoilGround = ground },
+            ["a substep"] = new() { SoilSubstep = new SoilSubstepInput(1, 1) },
+            ["an addition"] = new() { SoilAdditions = [new(Pit(0, 0), 1)] },
+            ["a storm"] = new() { Storm = new StormStep(1, 0, 1, IsFirstStep: true) },
+            ["percolation factors"] = new() { PercolationFactorsQ16 = [1] },
+        };
+        using var gpu = NewGpu();
+        foreach (var (name, input) in inputs)
+        {
+            if (Rejection(() => gpu.BeginStep(1, input, 1)) != typeof(NotSupportedException))
+            {
+                return $"{name}: the GPU took it without saying it has no soil moisture";
+            }
+        }
+
+        return null;
     }
 
     // Every cell of the input is checked on receipt, as in the twin, also those the GPU uses only from 029b.

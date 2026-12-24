@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
@@ -192,6 +193,86 @@ public sealed class SoilStepTests
         }
     }
 
+    [Fact]
+    public void ARiverlessGame_RunsTheSoilMoistureOfItsSolver()
+    {
+        using var world = new SoilTestWorld();
+        using var plain = new SoilTestWorld();
+        using var riverless = SessionWater.WithoutRiver((_, _, _) => world.Solver)(
+            SoilTestWorld.Shape, [], WaterTestValley.Parameters);
+        world.Step(world.Input with { SoilSubstep = Summer });
+        plain.Step(plain.Input with { SoilSubstep = Summer });
+
+        Assert.True(riverless.RunsSoilMoisture);
+        Assert.Equal(plain.Solver.TakePercolation(), riverless.TakePercolation());
+        Assert.All(world.Solver.TakePercolation(), sum => Assert.Equal(0u, sum));
+    }
+
+    // Review r768: a negative amount would make water, or fail half way through the step.
+    [Theory]
+    [InlineData(-1, 1)]
+    [InlineData(1, -1)]
+    public void ASubstepWithANegativeAmount_IsRefusedBeforeAnyWaterMoves(int naturalDaysQ16, long et0PerDay)
+    {
+        using var world = new SoilTestWorld();
+
+        AssertRefusedAndNothingMoves<ArgumentOutOfRangeException>(
+            world, () => world.Input with { SoilSubstep = new SoilSubstepInput(naturalDaysQ16, et0PerDay) });
+    }
+
+    [Theory]
+    [InlineData(-1, 0, 1)]
+    [InlineData(1, -1, 1)]
+    [InlineData(1, 2, 1)]
+    [InlineData(1, 0, 65_537)]
+    public void AStormThatIsNotOne_IsRefusedBeforeAnyWaterMoves(long depth, int beforeQ16, int afterQ16)
+    {
+        using var world = new SoilTestWorld();
+
+        AssertRefusedAndNothingMoves<ArgumentOutOfRangeException>(
+            world, () => world.Input with { Storm = new StormStep(depth, beforeQ16, afterQ16, IsFirstStep: true) });
+    }
+
+    // One world, and the ground of a second one on another grid: its layers, its faces or its reaches.
+    [Fact]
+    public void AGroundOfAnotherGrid_IsRefusedBeforeAnyWaterMoves()
+    {
+        using var world = new SoilTestWorld();
+        var other = new GridShape(SoilTestWorld.Side * 2, SoilTestWorld.Side / 2, SoilTestWorld.ChunkSide);
+        var terrain = SoilTestWorld.FlatTerrain(other);
+        var larger = new GridShape(SoilTestWorld.Side * 2, SoilTestWorld.Side, SoilTestWorld.ChunkSide);
+        SoilGround[] grounds =
+        [
+            world.Ground with { Layers = SoilTestWorld.LayersOf(terrain) },
+            world.Ground with { Closed = ClosedFaces.Derive(terrain, [], Elevation.UnitsPerMetre) },
+            world.Ground with { Reaches = new AquiferReaches(larger, [new Mm2(0, 0), new Mm2(1_000, 0)], [], 1) },
+        ];
+
+        Assert.All(grounds, ground => AssertRefusedAndNothingMoves<ArgumentException>(
+            world, () => new WaterStepInput { SoilGround = ground, SoilSubstep = Summer }));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(65_537)]
+    public void ADryMoistureThatIsNotAFraction_IsRefusedBeforeAnyWaterMoves(int dryMoistureQ16)
+    {
+        using var world = new SoilTestWorld();
+
+        AssertRefusedAndNothingMoves<ArgumentException>(
+            world, () => new WaterStepInput { SoilGround = world.Ground with { DryMoistureQ16 = dryMoistureQ16 } });
+    }
+
+    private static void AssertRefusedAndNothingMoves<TError>(SoilTestWorld world, Func<WaterStepInput> input)
+        where TError : Exception
+    {
+        var before = world.Export();
+
+        Assert.Throws<TError>(() => world.Step(input()));
+
+        SoilTestWorld.AssertSameWater(before, before.Soil!, world.Export());
+    }
+
     // CA-H032a-R1: the films of a still chunk evaporate and its summary, and the water it wakes up with, are the new ones.
     [Fact]
     public void StillChunk_WhoseWaterEvaporates_IsSummarizedWithTheNewValue()
@@ -312,8 +393,8 @@ internal sealed class SoilTestWorld : IDisposable
         bool withSoil = true,
         bool computeEveryChunk = false)
     {
-        Terrain = FlatTerrain();
-        Layers = new SoilLayers(Terrain, [Silt, Gravel], 1);
+        Terrain = FlatTerrain(Shape);
+        Layers = LayersOf(Terrain);
         Closed = ClosedFaces.Derive(Terrain, [], Elevation.UnitsPerMetre);
         Solver = new CpuWaterSolver(
             Shape,
@@ -431,13 +512,15 @@ internal sealed class SoilTestWorld : IDisposable
 
     private static double Patches(int cell) => cell % 7 < 3 ? 0.95 : 0.3;
 
-    private static TerrainGrid FlatTerrain()
+    public static SoilLayers LayersOf(TerrainGrid terrain) => new(terrain, [Silt, Gravel], 1);
+
+    public static TerrainGrid FlatTerrain(GridShape shape)
     {
-        static T[] Filled<T>(T value) => [.. Enumerable.Repeat(value, Shape.CellCount)];
+        T[] Filled<T>(T value) => [.. Enumerable.Repeat(value, shape.CellCount)];
 
         return new TerrainGrid(new InitialTerrain
         {
-            Shape = Shape,
+            Shape = shape,
             SubstrateIds = ["silt", "gravel"],
             Surface = Filled(Reference),
             ReferenceSurface = Filled(Reference),
