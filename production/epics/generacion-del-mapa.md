@@ -67,6 +67,7 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 033 | Claves de forma natural de ramblas y meandros en `data/` | Datos | Bloqueada | ADR-0009 |
 | 034 | [Matriz de extremos reducida de las garantías del valle (M1 de la revisión r358)](../stories/generacion-del-mapa/historia-034-matriz-de-extremos-reducida.md) | Lógica | Lista | ADR-0009 |
 | 035 | [Limpieza de la generación: punto de inicio y paso de las polilíneas (m1 y m2 de r358)](../stories/generacion-del-mapa/historia-035-limpieza-de-la-generacion.md) | Lógica | Lista | ADR-0009 |
+| 036 | [El ruido no hunde la orilla de las ramblas y el drenaje respeta la altura máxima](../stories/generacion-del-mapa/historia-036-drenaje-y-ramblas-sin-excesos.md) | Lógica | Lista | ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).

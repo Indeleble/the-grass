@@ -1,12 +1,21 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Input;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>The tool, and the sub-tools of it, whose plan the click and Enter draw.</summary>
+public sealed record DrawingTarget(ToolKind Tool, IReadOnlyList<SubTool> SubTools)
+{
+    public static DrawingTarget Roads { get; } = new(ToolKind.Roads, [SubTool.Draw]);
+}
+
 /// <summary>
-/// What the click and the Enter key do to the plan of the roads tool while it draws (rules 1, 4 and 11 of the tools
-/// interface). The ground under the cursor is the one of the picker; here there is no engine.
+/// What the click and the Enter key do to the plan of a tool that draws strokes: the roads tool while it draws, and
+/// the terrain tool with the sub-tools that trace (rules 1, 4 and 11 of the tools interface). The ground under the
+/// cursor is the one of the picker; here there is no engine.
 /// </summary>
 /// <param name="resolvePoint">
 /// The resolved point of the ground under the cursor, with the magnet (story 043); without it the click takes the
@@ -16,8 +25,11 @@ public sealed class RoadToolInput(
     ToolSelector selector,
     ToolPlan plan,
     Func<ScreenPoint, Vector3?> groundUnder,
-    Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null)
+    Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null,
+    DrawingTarget? target = null)
 {
+    private DrawingTarget Target { get; } = target ?? DrawingTarget.Roads;
+
     // Universal: the resolved point is in the millimetres of ADR-0016 D2, and the plan takes metres.
     private const double MillimetresPerMetre = 1000;
 
@@ -101,5 +113,6 @@ public sealed class RoadToolInput(
         _ => null,
     };
 
-    private bool IsDrawing => selector is { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw };
+    private bool IsDrawing =>
+        selector.Active == Target.Tool && selector.ActiveSubTool is { } subTool && Target.SubTools.Contains(subTool);
 }

@@ -3,7 +3,14 @@ using System;
 namespace TheGrass.Presentation.View;
 
 /// <summary>The size of the map as the view knows it: cells across and down, cells per chunk side and the cell side.</summary>
-public readonly record struct TerrainHeightLayout(int WidthCells, int HeightCells, int ChunkSideCells, float CellSideMetres);
+public readonly record struct TerrainHeightLayout(int WidthCells, int HeightCells, int ChunkSideCells, float CellSideMetres)
+{
+    /// <summary>The chunk that holds a cell, in row-major order of chunks.</summary>
+    public int ChunkOf(int column, int row) => ((row / ChunkSideCells) * (WidthCells / ChunkSideCells)) + (column / ChunkSideCells);
+
+    /// <summary>The position of a cell inside its chunk, in row-major order.</summary>
+    public int IndexInChunk(int column, int row) => ((row % ChunkSideCells) * ChunkSideCells) + (column % ChunkSideCells);
+}
 
 /// <summary>
 /// The one function that gives the height of the ground to the camera, the ghost and the instances: bilinear between
@@ -17,8 +24,7 @@ public sealed class TerrainHeightSampler
     private readonly MirrorLayer<int> _relief;
     private readonly int _widthCells;
     private readonly int _heightCells;
-    private readonly int _chunkSideCells;
-    private readonly int _chunksX;
+    private readonly TerrainHeightLayout _layout;
     private readonly float _cellSideMetres;
 
     /// <exception cref="ArgumentException">The map is not whole chunks, or the replica has another number of them.</exception>
@@ -35,15 +41,14 @@ public sealed class TerrainHeightSampler
                 nameof(layout));
         }
 
-        _chunksX = layout.WidthCells / layout.ChunkSideCells;
-        var chunkCount = _chunksX * (layout.HeightCells / layout.ChunkSideCells);
+        var chunkCount = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
         if (relief.ChunkCount != chunkCount)
         {
             throw new ArgumentException($"The replica has {relief.ChunkCount} chunks and the map {chunkCount}.", nameof(relief));
         }
 
         _relief = relief;
-        (_widthCells, _heightCells, _chunkSideCells) = (layout.WidthCells, layout.HeightCells, layout.ChunkSideCells);
+        (_widthCells, _heightCells, _layout) = (layout.WidthCells, layout.HeightCells, layout);
         _cellSideMetres = layout.CellSideMetres;
     }
 
@@ -75,9 +80,6 @@ public sealed class TerrainHeightSampler
 
     private int UnitsAt(int column, int row)
     {
-        var side = _chunkSideCells;
-        var chunk = ((row / side) * _chunksX) + (column / side);
-
-        return _relief.Chunk(chunk)[((row % side) * side) + (column % side)];
+        return _relief.Chunk(_layout.ChunkOf(column, row))[_layout.IndexInChunk(column, row)];
     }
 }

@@ -108,6 +108,12 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [044](../stories/terraformacion/historia-044-conectar-el-corte-de-afloramientos.md) | Conectar `LiveOutcrops.Cut` para que el volumen vivo del afloramiento baje (defecto con test; medio de r353) | Integración | Implementada | 0001, 0029 | P-F |
 | [045b](../stories/terraformacion/historia-045b-umbral-del-agua-y-carga-de-muros.md) | Una sola fuente para el umbral del agua y carga de muros validada (menores M2 y M3 de r353; parte de la 045) | Lógica | Lista | 0001 | P-F |
 | [045](../stories/terraformacion/historia-045-limpieza-de-reservas-y-cargas.md) | Limpieza de reservas y cargas (menores H4 y M1 de r353; M2 y M3 pasaron a la 045b) | Lógica | Implementada | 0001 | P-F |
+| [046](../stories/terraformacion/historia-046-corte-en-roca.md) | El corte en roca cuesta como roca | Lógica | Lista | 0008, 0009, 0016 | P-F |
+| [047](../stories/terraformacion/historia-047-liberar-piedra-de-muro-parado.md) | La piedra de un muro parado se libera | Lógica | Lista | 0016 | P-F |
+| [048](../stories/terraformacion/historia-048-superficie-solo-con-suelo-listo.md) | La superficie de un camino espera a que la tierra esté movida | Lógica | Lista | 0016 | P-F |
+| [049](../stories/terraformacion/historia-049-muro-sin-piedra-no-frena-los-cortes.md) | Un muro sin piedra no frena los cortes que la producen | Lógica | Lista | 0016 | P-F |
+| [050](../stories/terraformacion/historia-050-cara-de-un-muro-oblicuo.md) | La cara de un muro oblicuo, en el pedido y en el plano | Lógica | Lista | 0016 | P-F |
+| [050b](../stories/terraformacion/historia-050b-el-muro-levantado-conserva-su-largo.md) | El muro levantado conserva el largo de su línea | Lógica | Lista (tras 050) | 0016 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 

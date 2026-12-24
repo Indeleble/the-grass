@@ -108,20 +108,33 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Borrador | 078 |
 | 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Lista | 078 |
 | 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Borrador | 081a |
-| 086 | [Puerto del plano de terreno](../stories/herramientas-de-trazado/historia-086-puerto-del-plano-de-terreno.md) | Simulation | Integración | Lista | — |
-| 087a | [La banda de un trazo con ancho](../stories/herramientas-de-trazado/historia-087a-banda-de-un-trazo-con-ancho.md) | Simulation | Lógica | Lista | — |
-| 087 | [Evaluador del plano de la zanja](../stories/herramientas-de-trazado/historia-087-evaluador-del-plano-de-area.md) | Simulation | Lógica | Lista | 086, 087a |
-| 088a | [Datos de la herramienta de terreno](../stories/herramientas-de-trazado/historia-088a-datos-de-la-herramienta-de-terreno.md) | Content | Datos | Lista | — |
-| 088b0 | [Un ajuste de opción es un paso de deshacer](../stories/herramientas-de-trazado/historia-088b0-un-ajuste-de-opcion-es-un-paso-de-deshacer.md) | Presentation | Lógica | Lista | — |
-| 088b | [Controlador de la zanja](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Lista | 086, 087, 088a, 088b0 |
-| 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Lista | 086, 087, 087a |
-| 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Lista | 088b |
-| 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Lista | 088b, 088b2, 088b3, render 020a |
-| 088e | [Cancelar la última zanja](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation + Game | Lógica | Lista | 088c, 086 |
+| 086 | [Puerto del plano de terreno](../stories/herramientas-de-trazado/historia-086-puerto-del-plano-de-terreno.md) | Simulation | Integración | Implementada | — |
+| 087a | [La banda de un trazo con ancho](../stories/herramientas-de-trazado/historia-087a-banda-de-un-trazo-con-ancho.md) | Simulation | Lógica | Implementada | — |
+| 087 | [Evaluador del plano de la zanja](../stories/herramientas-de-trazado/historia-087-evaluador-del-plano-de-area.md) | Simulation | Lógica | Implementada | 086, 087a |
+| 088a | [Datos de la herramienta de terreno](../stories/herramientas-de-trazado/historia-088a-datos-de-la-herramienta-de-terreno.md) | Content | Datos | Implementada | — |
+| 088b0 | [Un ajuste de opción es un paso de deshacer](../stories/herramientas-de-trazado/historia-088b0-un-ajuste-de-opcion-es-un-paso-de-deshacer.md) | Presentation | Lógica | Implementada | — |
+| 088b | [Controlador de la zanja](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Implementada | 086, 087, 088a, 088b0 |
+| 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Implementada | 086, 087, 087a |
+| 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Implementada | — |
+| 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Implementada | 088b, 088b2, 088b3, render 020a |
+| 088e | [Cancelar el último encargo de terreno, la lógica](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation | Lógica | Lista | 088b, 088c |
+| 088e2 | [Botón de cancelar y costes legibles](../stories/herramientas-de-trazado/historia-088e2-boton-cancelar-y-costes-legibles.md) | Presentation | Lógica | Lista | 088e |
+| 094 | [Sin herramienta abierta no se ve el plano de caminos](../stories/herramientas-de-trazado/historia-094-sin-herramienta-no-se-ve-el-plano-de-caminos.md) | Presentation | Lógica | Lista | — |
+| 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Lista | 094 |
+| 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Lista | 095 |
+| 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Lista | 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Lista | 087 |
-| 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Presentation + Game | Lógica | Lista | 089a, 088c, 088a |
-| 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Lista | 087 |
-| 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Lista | 088a, 087, 088c, 088d0, 089b |
+| 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Presentation + Game | Lógica | Bloqueada (tras 098 y 100b) | 089a, 088c, 088a, 097, 098, 100b |
+| 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Implementada | 087 |
+| 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Bloqueada (tras 098 y 100b) | 088a, 087, 088c, 088d0, 097, 098, 100b |
+| 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Lista | 088c |
+| 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Lista | 098 |
+| 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Lista | 088c |
+| 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Lista | 099, 100 |
+| 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Lista | 098 |
+| 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Lista | 093b |
+| 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Lista | — |
+| 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Bloqueada (r747 y 105) | r747, 105 |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
 | 049 | [Guías de alineación (lógica)](../stories/herramientas-de-trazado/historia-049-guias-de-alineacion-logica.md) | Presentation | Lógica | Bloqueada (042, 043); no prioritaria | 042, 043 |
@@ -160,7 +173,12 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 018b-2b-1 | [Planos en cola y motivo, en la herramienta](../stories/herramientas-de-trazado/historia-018b-2b-1-cola-y-motivo-en-la-herramienta.md) | Presentation | Lógica | Implementada | 018b-2a |
 | 018b-2b-2 | [«En cola» y rechazo en el panel](../stories/herramientas-de-trazado/historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) | Game | UI | Implementada | 018b-2b-1 |
 | 018b-2b-3 | [Marca «en cola» en el mundo](../stories/herramientas-de-trazado/historia-018b-2b-3-marca-en-cola-en-el-mundo.md) | Game | UI | Lista | 018b-2b-2 |
-| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Borrador | 018b-2a |
+| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Lista | 081b |
+| 090 | [Partir el evaluador y las uniones del plano (TD-497)](../stories/herramientas-de-trazado/historia-090-partir-el-evaluador-y-las-uniones-del-plano.md) | Simulation | Lógica | Lista (espera 079b y 079) | 079b, 079 |
+| 091 | [El trazo de terreno tiene su propia separación de puntos](../stories/herramientas-de-trazado/historia-091-separacion-de-puntos-propia-del-terreno.md) | Presentation + Game | Lógica | Lista (tras 088c y 089a) | 088c, 089a |
+| 092 | [El clic ignorado por mezclar excavar y rellenar dice por qué](../stories/herramientas-de-trazado/historia-092-mensaje-del-clic-ignorado-en-terreno.md) | Presentation + Game | Lógica | Lista (tras 089b y 088d) | 089b, 088d |
+| 093 | [El dueño del terreno comprueba la huella de lo que el jugador vio](../stories/herramientas-de-trazado/historia-093-el-comando-de-terreno-lleva-la-huella-de-lo-visto.md) | Simulation | Lógica | Implementada | 087, 088d0 |
+| 093b | [La consulta de terreno calcula la huella y el comando la lleva](../stories/herramientas-de-trazado/historia-093b-la-consulta-de-terreno-da-la-huella-del-comando.md) | Simulation + Presentation | Lógica | Implementada | 093, 088b |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Hecha | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
 | 021 | [Secciones de la ficha que consultan la simulación](../stories/herramientas-de-trazado/historia-021-secciones-de-la-ficha-que-consultan-la-simulacion.md) | Simulation + Presentation | Integración | Partida | en 021a y 021b |

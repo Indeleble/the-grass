@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-12-24): muro oblicuo y coronación de la presa
+Decisiones del usuario, 2026-12-24. Regla 9: la cara, el material y el trabajo de un muro siguen la línea dibujada (TD-482). Regla 9a: la coronación marcada al empezar es «plana por arriba», con C = suelo del primer punto + altura, y el muro llega al suelo en todo su recorrido. Regla 9b y M7 ajustadas; `pruebas.md`: CA-100, CA-117, CA-118 y CA-129. Informe: `production/informes/cambios-de-diseno/2026-12-24-muro-y-union-en-curva.md`. Sin cambio de `estado`.
+
 ## Cambio admin (2026-12-14): D105 a D108
 Aprobado por el usuario. D106 (esquinas en L y en T) y D107 (ampliar torciendo en el extremo) cambian lo aplicado el mismo día; D105 y D108 lo confirman. Aceptadas M11, M12 y que la orden de la 036 envía la cota. Especificación: reglas 9 y 9b, casos límite, pendiente de arquitectura y preguntas; queda M10 (altura de los segmentos nuevos; torcer solo desde un extremo). `pruebas.md`: CA-109 y CA-125 reescritos; CA-129 nuevo. Herramientas de trazado: regla 23, preguntas 17 y 18 cerradas, CA-108 reescrito y CA-109 nuevo. Historias: 032-1, 033, 034, 036 y 037 ajustadas; 038 nueva (la orientación pasa a cada sección). Sin cambio de `estado`.
 

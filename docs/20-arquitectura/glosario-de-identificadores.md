@@ -73,6 +73,7 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | puesto (de trabajo) | `post` |
 | viaje | `trip` |
 | acequia | `ditch` |
+| zanja (de terraformación; no es la acequia) | `trench` |
 | compuerta | `gate` |
 | montón | `pile` |
 | caseta | `hut` |
@@ -315,6 +316,14 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `altura_muro_max_m` (de terraformación) | `max_wall_height_m` | T |
 | `altura_escalon_min_m` / `altura_escalon_max_m` | `min_terrace_step_height_m` / `max_terrace_step_height_m` | T |
 | `paso_altura_m` | `height_step_m` | T, E |
+| ancho inicial de la zanja de terreno (herramienta de terreno, 088a) | `default_trench_width_m` | T, E |
+| profundidad inicial de la zanja de terreno (088a) | `default_trench_depth_m` | T, E |
+| profundidad máxima de la zanja de terreno (088a) | `max_trench_depth_m` | T, E |
+| material inicial del muro libre (088a) | `default_wall_material` | T, E |
+| contexto de controles de las herramientas de trazado (088a) | `tools` | T |
+| acciones de la herramienta de terreno: excavar / rellenar / muro (088a) | `terrain_excavate` / `terrain_fill` / `terrain_wall` | T |
+| acciones de paso de altura: subir / bajar (088a) | `height_step_up` / `height_step_down` | T |
+| acciones de ancho de trazo: rueda / subir / bajar (088a) | `stroke_width_wheel` / `stroke_width_up` / `stroke_width_down` | T |
 | `altura_max_shaduf_m` (de obras hidráulicas) | `max_shaduf_lift_height_m` | E |
 | `altura_vertido_m` (de obras hidráulicas) | `discharge_height_m` | E |
 | `margen_propuesta_pasarela_m` | `footbridge_proposal_margin_m` | T |
@@ -476,7 +485,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | borrar una curva generada entera (provisional) | `roads.delete_curve` | herramientas 080; ADR-0016, nota del 2026-12-22 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
-| confirmar un encargo de terraformación (versión 5: muros de contención y, en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1 y 019-3) |
+| confirmar un encargo de terraformación (versión 6: muros de contención; en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero; y la huella de lo visto, `WorkOrderFingerprint`, opcional) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1, 019-3 y herramientas 093) |
 | colocar un acopio / dar por preparado / recibir material / vaciar / retirar | `terraforming.place_stockpile`, `terraforming.prepare_stockpile`, `terraforming.stockpile_receive`, `terraforming.empty_stockpile`, `terraforming.retire_stockpile` | código |
 | reservar la tierra de los rellenos / liberar la de un relleno parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
 | sistema del estado de los acopios | `world.terraforming.stockpiles` | código |

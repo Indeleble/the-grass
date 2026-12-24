@@ -26,7 +26,8 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Pasarelas](pasarelas.md) | Funcionalidad | logistica/caminos | 8 | 0 | 0 | 5 | 3 | Aplazada (salen de caminos, 2026-12-16) |
 | [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 62 | 47 | 0 | 7 | 4 | Congelada (recorte del 2026-12-16) |
 | [Muros editables](muros-editables.md) | Funcionalidad | mundo/terraformacion | 10 | 0 | 0 | 10 | 0 | Aplazada (salen de terraformación, 2026-12-16) |
-| [Obras hidráulicas](obras-hidraulicas.md) | Núcleo | agua/obras-hidraulicas | 0 | 0 | 0 | 0 | 0 | Aplazada (H5 de la auditoría de spikes, 2026-12-20) |
+| [Obras hidráulicas](obras-hidraulicas.md) | Núcleo | agua/obras-hidraulicas | 0 | 0 | 0 | 0 | 0 | Abierta (acequias; el usuario pasa a ellas el 2026-12-24) |
+| [Suavizado del terreno](suavizado-del-terreno.md) | Presentación | mundo/terraformacion (bordes dibujados) | 0 | 0 | 0 | 0 | 0 | Aplazada (prototipo PROCEED, 2026-12-24) |
 | [Render de instancias](render-de-instancias.md) | Presentación | transversal (ADR-0018) | 0 | 0 | 0 | 0 | 0 | Aplazada (H6; recursos 017 y 018 la esperan) |
 | [Luz y entorno](luz-y-entorno.md) | Presentación | interfaz/ciclo-de-luz | 0 | 0 | 0 | 0 | 0 | Aplazada (H6) |
 | [Rutas y transporte de colonos](rutas-y-transporte-de-colonos.md) | Núcleo | colonos/transporte (ADR-0014, 0028) | 0 | 0 | 0 | 0 | 0 | Aplazada (H7; MVP sin colonos, D129) |

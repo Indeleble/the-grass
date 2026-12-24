@@ -301,3 +301,9 @@ Sesión principal en modo admin, decisión del usuario (ADR-0001 D6 y D8). Sin /
 - Regla 4, F0 (paso 1) y F2: la tormenta ya no es «un día de juego» repartido sin más; cae en un día durante la duración que da clima (1–3 h, variable) y la lluvia entra repartida. Sumas exactas por estación intactas.
 - Pendiente de arquitectura: humedad y acuífero, opción más optimizada, previsiblemente en GPU junto al agua (dirección del usuario).
 - pruebas.md: CA-07b.
+
+## Cambio admin (2026-12-23): caudal de entrada a una quinta parte
+Sesión principal en modo admin, decisión del usuario (`production/informes/decisiones-2026-12-23-caudal.md`). `estado: aprobado` se mantiene.
+- `caudal_entrada_m3s` (primavera / verano / otoño / invierno): de 0,3 / 0,03 / 0,1 / 0,15 a 0,06 / 0,006 / 0,02 / 0,03. Actualizados Parámetros, los ejemplos de F1 (verano, pico y base de primavera; el factor 1,66 del pico sobre el base no cambia) y la pregunta 17.
+- pruebas.md: CA-30 (verano: 3.155,76 m³ con 15 días y 518,4 m³ con `factor_calendario` = 1).
+- Informe: `production/informes/cambios-de-diseno/cambio-caudal-2026-12-23.md`.

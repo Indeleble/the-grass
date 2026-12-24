@@ -29,6 +29,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly FaceMoves _faces;
     private readonly DepthCubeRoots _cubeRoots = new();
     private readonly Dictionary<long, WaterChunkSummary> _summaries = [];
+
+    // The channels received, by face (ADR-0020 D3): sorted, for the stories that will walk them.
+    private readonly SortedDictionary<int, ChannelFace> _channels = [];
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
     private readonly WaterChunkSummarizer _summarizer;
@@ -108,6 +111,13 @@ public sealed class CpuWaterSolver : IWaterSolver
         return chunks;
     }
 
+    /// <summary>The channels received so far, for the stories that compute them (obras hidráulicas 009).</summary>
+    internal int ChannelCount => _channels.Count;
+
+    /// <returns>False if the face has no channel.</returns>
+    internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
+        _channels.TryGetValue(face.Value, out channel);
+
     public void Load(WaterState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -117,6 +127,9 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
 
         _current.CopyFrom(state);
+
+        // The table comes with the state: the first input after a load sends every channel of the grid.
+        _channels.Clear();
         _active.ActivateAll();
         _pendingSubsteps = 0;
         _summaries.Clear();
@@ -134,6 +147,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         ThrowIfNotSupported(input);
 
         WaterSources.ThrowIfBeyondTheMap(_shape, input);
+        ThrowIfAnyFaceIsBeyondTheMap(input);
         WaterSources.ThrowIfAnyCellWouldOverflow(_current, input);
 
         _step = worldStep;
@@ -254,12 +268,35 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     private static long BedUnits(Elevation bed) => bed.Units * UnitsPerElevationUnit;
 
-    // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces.
-    private void ApplyElevationEdits()
+    // The edits are by face, so the last is the highest.
+    private void ThrowIfAnyFaceIsBeyondTheMap(WaterStepInput input)
+    {
+        if (input.ChannelEdits.Count > 0 && input.ChannelEdits[^1].Face.Value >= _shape.FaceCount)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(input), input.ChannelEdits[^1].Face.Value, "A channel edit on a face beyond the map.");
+        }
+    }
+
+    // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces. The
+    // channels are only kept, until story 009 of obras hidráulicas computes their flow.
+    private void ApplyEdits()
     {
         foreach (var edit in _input!.ElevationEdits)
         {
             _bed[edit.Cell.Value] = BedUnits(edit.Bed);
+        }
+
+        foreach (var edit in _input.ChannelEdits)
+        {
+            if (edit.Channel is { } channel)
+            {
+                _channels[edit.Face.Value] = channel;
+            }
+            else
+            {
+                _channels.Remove(edit.Face.Value);
+            }
         }
     }
 
@@ -282,7 +319,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         // Edits and sources go in once, before the chunks of the first substep are chosen.
         if (index == 0)
         {
-            ApplyElevationEdits();
+            ApplyEdits();
             _served = WaterSources.Apply(_current, _input!);
         }
 

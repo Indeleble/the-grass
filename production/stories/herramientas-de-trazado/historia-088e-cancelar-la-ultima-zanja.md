@@ -1,53 +1,66 @@
-# Historia 088e: Cancelar la última zanja pedida (que el encargo no se quede sin salida)
+# Historia 088e: Cancelar el último encargo de terreno, la lógica (que no se quede sin salida)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 088c)
+> **Estado**: Lista (va tras 088c)
 > **Capa**: Presentación
-> **Tipo**: Lógica (la captura del botón va con la de H3 de la 088c)
+> **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r683, a raíz del hallazgo H2 de la previa r684)
+> **Última actualización**: 2026-12-24 (partida: el botón y los costes pasan a la 088e2)
+
+## Decisión tomada (usuario, 2026-12-24)
+En H3 (modo de validación, sin colonos) **sí se puede cancelar una zanja confirmada**. Se cancela solo el último encargo de la herramienta y solo mientras siga sin terminar, aunque haya empezado; se cancela al pulsar, sin diálogo; lo hecho se queda (no se rellena solo); un encargo terminado no se cancela. Acequias y edificios no cambian, y con obras y colonos no cambia nada. Motivo: una zanja que se mete en el agua se quedaba a medias para siempre y no dejaba volver a excavar en ese sitio.
 
 ## Contexto
-**Origen**: hallazgo 2 de la previa r684. Una zanja que pisa el cauce es Construible sin nota (CA-71c y CA-77b) y sus cortes bajo agua «no se aplican nunca solos» en H3 (terraformación 018 fuera de H3). El encargo queda abierto, bloquea `overlaps_work_order` en sus celdas y ninguna ficha de H3 lo cancela (088b y 088c sacan de su alcance la ficha del encargo y el Ctrl+clic, regla 26). Esta historia es lo mínimo para que el jugador no quede sin salida: **cancelar el último encargo de terreno pedido por la herramienta**, con el comando que ya existe (`CancelWorkOrderCommand`, `terraforming.cancel`, terraformación 015). No avisa de nada antes (no se predice: CA-71c/77b siguen) ni cambia lo que se puede confirmar.
-**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 26 (la ficha del encargo, su cancelación) y la tabla de teclas «Cancelar encargo o camino seleccionado»; `mundo/terraformacion` (aprobada), regla de cancelación. `[PREGUNTA: aplicada la recomendada: sin ficha del encargo en H3, un botón «Cancelar la zanja» en el panel de terreno, activo mientras el último encargo de la herramienta siga abierto; la selección y Supr de la regla 26 llegan con la ficha del encargo, después de H3]`
-**Pruebas**: ninguna propia de la especificación (CA-27 de `camara-y-controles` es la selección, que queda fuera); los criterios de abajo.
+**Origen**: hallazgo 2 de la previa r684. Una zanja que pisa el cauce es Construible sin nota (CA-71c y CA-77b) y sus cortes bajo agua «no se aplican nunca solos» en H3 (terraformación 018 fuera de H3). El encargo queda abierto y bloquea `overlaps_work_order` en sus celdas. Esta historia es lo mínimo para que el jugador no quede sin salida: **cancelar el último encargo de terreno pedido por la herramienta**, con el comando que ya existe (`CancelWorkOrderCommand`, `terraforming.cancel`, terraformación 015). No avisa de nada antes (no se predice: CA-71c/77b siguen) ni cambia lo que se puede confirmar. El botón en pantalla es la 088e2.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 6 y 8 (con la excepción de terreno del cambio admin 2026-12-24); `mundo/terraformacion` (aprobada), regla de cancelación.
 **Requisitos**: TR-trazado-010.
 **ADR**: ADR-0016 (aprobado), D6 y D9 (comando por el buzón); ADR-0011 (aprobado), `Presentation` sin Godot.
-**Ensamblado**: Presentation (y un cambio de entrada en Game) · **APIs de Godot**: las del botón de `TerrainToolNode`
+**Ensamblados**: Presentation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (leído en el código, `a39f5a14`)
+- La herramienta no manda lotes: `TerraformingPlanEvaluator.CommandOf` arma un solo `ConfirmWorkOrderCommand` sin `Batch`, con todos los trazos del plano en un único encargo (087; la 089b igual para el relleno).
+- El resultado de `terraforming.confirm` es el id del encargo (`ConfirmWorkOrderHandler.cs:32-42`), y llega en `TrackedOrder.ResultValue`. `OrderTracker.TakeSettled` entrega cada orden una sola vez por id de herramienta: la de confirmar la recoge `TerrainConfirmation` (`TerrainPlanController.cs:375-397`).
+- `PublishedEarthworks.Orders` publica id e `IsUnfinished`, **no** el estado.
+- Cancelar solo vale sin empezar o empezado (`CancelWorkOrderHandler.cs:43-55`).
+- `TerrainPlanController.cs` tiene 424 líneas: la lógica nueva va a `TerrainOrderCancel.cs`; en el controlador solo se enlaza.
 
 ## Criterios de aceptación
-- [ ] `TerrainOrderCancel` (nuevo) sabe cuál es el último encargo de terreno confirmado por la herramienta: tras `OrderTracker` con `terrain` resuelto como aceptado, recuerda su `WorkOrderId`. `[PREGUNTA: aplicada la recomendada: el id sale del resultado del comando o, si el resultado no lo lleva, de la lista de encargos abiertos del lector de terraformación (el más reciente que la herramienta envió); la sesión lo mira en el código y lo dice en la ficha]`. Test antes que la implementación (aserción que falla: tras una confirmación aceptada, `CanCancel` sigue en `false`).
-- [ ] `CanCancel` es `true` mientras el encargo siga abierto en la publicación más reciente (pendiente, en curso o en cierre) y `false` si ya se terminó, se canceló o no hay ninguno; no hay plano ni trazo propio que lo impida.
-- [ ] `Cancel()` envía exactamente un `CancelWorkOrderCommand(order)` por `OrderTracker` con la herramienta `terrain`, y deja `CanCancel` en `false` hasta que llegue otro encargo; si no se puede cancelar, no envía nada. Un rechazo del dueño (encargo ya cerrado) se muestra con el estado del panel de siempre y no deja el botón activo.
-- [ ] Cruce (práctica 5): con una zanja confirmada que pisa el cauce y sus cortes bajo agua sin aplicar (`FakeTerraformingReader` de la 086, encargo con tramos «Bajo agua»), cancelar envía el comando y, tras la cancelación, `overlaps_work_order` desaparece de las celdas de ese encargo para el plano siguiente (test con el evaluador de la 087 y un lector que refleje el cierre).
-- [ ] Cableado (captura, con la de H3 de la 088c): el panel de terreno muestra «Cancelar la zanja» activo o gris según `CanCancel`; al pulsarlo con el encargo abierto, el encargo se cancela y se puede trazar de nuevo sobre esas celdas. Sin casillas ni rejilla (D37).
-- [ ] Texto del botón y de su aviso de confirmación en `en` y `es` (`data/locale/*/tools.po`).
+- [ ] `TerrainOrderCancel` recuerda el último encargo confirmado y aceptado: solo su `ResultValue`. Test antes que la implementación (aserción que falla: tras una confirmación aceptada, `CanCancel` sigue en `false`).
+- [ ] `CanCancel` es `true` mientras ese encargo salga como sin terminar en la publicación más reciente, y `false` si ya no sale así, no hay encargo o ya se pidió cancelar. La publicación no distingue el cierre: en ese paso el dueño rechaza.
+- [ ] `Cancel()` envía exactamente un `CancelWorkOrderCommand` por `OrderTracker` con un id de herramienta propio (`terrain_cancel`), nombrando ese encargo, y deja `CanCancel` en `false`; si no se puede cancelar, no envía nada.
+- [ ] Un rechazo del dueño deja en el estado de `TerrainToolFeed` la clave `tools.cancel.rejected` (en `en` y `es`) hasta la siguiente confirmación o el siguiente cambio del plano.
+- [ ] `TerrainToolFeed` expone `CanCancel` y `Cancel` con la herramienta abierta (`false` y nada con ella cerrada), y `Frame` devuelve `true` cuando cambia `CanCancel` o el rechazo aunque el plano no cambie.
+- [ ] `CancelWorkOrderCommand` y `WorkOrderId` se añaden a la lista de `ArchitectureTests.cs` en el commit del test que los nombra.
+- [ ] Cruce (práctica 5; test de caracterización en `Simulation.Tests`, con agua real): una zanja con un corte Bajo agua se cancela, pasan los pasos del cierre y las mismas celdas vuelven a ser construibles (sin `overlaps_work_order`). Incluye un plano de dos trazos en un solo encargo, con los tramos de uno terminados y los del otro no, cancelado con ese único id.
 
 ## Archivos
-Producción: 4 (≤ 5).
-- src/Presentation/Tools/TerrainOrderCancel.cs (nuevo)
-- src/Game/Tools/TerrainToolNode.cs (el botón y su estado; creado por la 088c)
+Producción: 5 (contados contra `a39f5a14`).
+- src/Presentation/Tools/TerrainOrderCancel.cs (nuevo: encargo recordado, `CanCancel`, `Cancel`, rechazo)
+- src/Presentation/Tools/TerrainPlanController.cs (lo crea, le pasa la orden aceptada, la publicación y el sondeo; unas pocas líneas)
+- src/Presentation/Tools/TerrainToolFeed.cs
 - data/locale/en/tools.po
 - data/locale/es/tools.po
-Tests: `tests/Presentation.Tests/Tools/TerrainOrderCancelTests.cs` (nuevo). Si el lector de terraformación de la 086 no da los encargos abiertos con su id (ver la `[PREGUNTA]` del primer criterio), añadirlo es el quinto archivo (`src/Simulation/World/Terraforming/` o el puerto de la 086): se para y se consulta si hacen falta más.
+
+Tests: `tests/Presentation.Tests/Tools/TerrainOrderCancelTests.cs` (nuevo), `tests/Simulation.Tests/Architecture/ArchitectureTests.cs` y el de cruce en `tests/Simulation.Tests/World/Terraforming/`.
 
 ## Fuera de alcance
+- El botón del panel y los textos de coste: 088e2.
 - La ficha del encargo, la selección con Ctrl+clic, Supr y el diálogo de cancelar de la regla 26 y de CA-27: después de H3.
-- Cancelar encargos de otras herramientas (caminos) o cualquier encargo antiguo: solo el último de la herramienta de terreno.
-- Abrir los cortes bajo agua (terraformación 018): si se decide hacer, esta historia sigue valiendo para cancelar.
+- Cancelar encargos de otras herramientas (caminos) o cualquier encargo anterior al último.
+- Abrir los cortes bajo agua (terraformación 018).
 
 ## Deuda
-- `comprobar-deuda.ps1`: la sesión lo pasa con los archivos finales (`TerrainToolNode.cs` nace en la 088c); ninguna EXACTA conocida.
+- `comprobar-deuda.ps1`: con estos archivos, ninguna.
 
 ## Qué cambia en el hash, la huella y el soak
 Nada en la simulación: el comando de cancelar ya existe. Sin soak.
 
 ## Dependencias
-- Depende de: 088c (`TerrainToolNode`, `OrderTracker` con `terrain`), 086 (`FakeTerraformingReader`).
-- Desbloquea: nada; sin ella, H3 se puede jugar pero un encargo bajo agua no tiene salida: la épica no cierra H3 sin ella.
-- En serie con: cualquier historia que toque `TerrainToolNode.cs` y `data/locale/*/tools.po`.
+- Depende de: 088b (controlador), 088c (herramienta en el valle).
+- Desbloquea: 088e2. Sin las dos, H3 se puede jugar pero un encargo bajo agua no tiene salida: la épica no cierra H3 sin ellas.
+- En serie con: cualquier historia que toque `TerrainPlanController.cs`, `TerrainToolFeed.cs` o `data/locale/*/tools.po`.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
@@ -57,5 +70,5 @@ Nada en la simulación: el comando de cancelar ya existe. Sin soak.
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (el botón, con la captura de H3 de la 088c)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible va en la 088e2)
 - [ ] /revisar-codigo aprobado.

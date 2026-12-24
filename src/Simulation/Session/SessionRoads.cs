@@ -17,8 +17,11 @@ namespace TheGrass.Simulation.Session;
 /// <param name="Rules">The very rules the handlers of the commands evaluate with: data/ is not read again.</param>
 /// <param name="ReadersOf">The readers of a capture, with what prices the earthworks of a road.</param>
 /// <param name="Shape">The map, to know which chunks a plan touches.</param>
+/// <param name="Terraforming">The evaluator of a terrain plan, which prices its cut by the substrates of this map.</param>
+/// <param name="MaxBatterWidthM">How far a bank may run from the band, from the data of the terraforming.</param>
 public sealed record RoadPlanning(
-    IRoadRulesReader Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape);
+    IRoadRulesReader Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape,
+    TerraformingPlanEvaluator Terraforming, double MaxBatterWidthM);
 
 /// <summary>
 /// The roads of one game, as the root mounts them (stories montaje-019a-1 and 019a-2): their rules, what of them
@@ -76,7 +79,10 @@ internal sealed class SessionRoads
         var substrates = states.Terrain.SubstrateIds.Select(id => table.Get(table.IdOf(id))).ToArray();
         var parameters = game.Table<TerraformingParameters>().Get(0);
 
-        return new RoadPlanning(Rules, capture => new CaptureReaders(capture, substrates, parameters), shape);
+        var catalogue = new SubstrateCatalogue(substrates, states.Terrain.SubstrateIds);
+        return new RoadPlanning(
+            Rules, capture => new CaptureReaders(capture, substrates, parameters), shape,
+            new TerraformingPlanEvaluator(catalogue), parameters.MaxBatterWidthM);
     }
 
     public static SessionRoads Mount(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming) =>

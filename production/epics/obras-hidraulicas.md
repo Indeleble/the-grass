@@ -9,30 +9,30 @@ Acequias, conductos bajo muro y compuertas dentro del solver del agua: los campo
 Lo jugable mínimo de la acequia está escrito; compuerta, conducto, shaduf y pozo quedan sin historia (fila «Pendiente»).
 
 ## Historias
-Hasta que el usuario autorice las carpetas nuevas (001), lo que depende de ella está `Bloqueada`. Detalle: [propuesta de r685](../stories/obras-hidraulicas/propuesta-para-la-epica.md).
+El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesión aparcada r323. Detalle: [propuesta de r685](../stories/obras-hidraulicas/propuesta-para-la-epica.md).
 
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
 | — | [Prototipo del aspecto](../../prototypes/aspecto-acequia/README.md) | Prototipo | 1 día | — | — | Sin construir |
-| 001 | [Datos de los tipos de acequia](../stories/obras-hidraulicas/historia-001-datos-de-los-tipos-de-acequia.md) | Datos | S | 5 | carpetas (usuario) | Bloqueada |
-| 002 | [Puerto: los canales llegan al agua](../stories/obras-hidraulicas/historia-002-puerto-los-canales-llegan-al-agua.md) | Lógica | M | 5 | — | Lista |
-| 003 | [Solera F1](../stories/obras-hidraulicas/historia-003-solera-de-la-acequia-f1.md) | Lógica | S | 2 | 001 | Bloqueada (001) |
-| 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 3 | 001 | Bloqueada (001) |
-| 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 4 | 003, 004 | Bloqueada (001) |
-| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 3 | 002, 005 | Bloqueada (001; ver r323) |
-| 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Lista |
-| 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 3 | 002 | Lista |
-| 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Bloqueada (001) |
-| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Bloqueada (001) |
-| 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 4 | 002, 007 | Lista |
-| 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 2 | 009, 011 | Bloqueada (001) |
-| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Bloqueada (001) |
-| 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Bloqueada (001) |
-| 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005 | Bloqueada (001) |
+| 001 | [Datos de los tipos de acequia](../stories/obras-hidraulicas/historia-001-datos-de-los-tipos-de-acequia.md) | Datos | S | 5 | carpetas (usuario) | Lista (carpetas nuevas `data/water/hydraulic_works/` y `src/Simulation/HydraulicWorks/` autorizadas por el usuario el 2026-12-23) |
+| 002 | [Puerto: los canales llegan al agua](../stories/obras-hidraulicas/historia-002-puerto-los-canales-llegan-al-agua.md) | Lógica | M | 5 | — | Implementada |
+| 003 | [Solera F1](../stories/obras-hidraulicas/historia-003-solera-de-la-acequia-f1.md) | Lógica | S | 2 | 001 | Lista (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23) |
+| 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 3 | 001 | Lista (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23) |
+| 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 4 | 003, 004 | Lista (tras 003 y 004) |
+| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 3 | 002, 005 | Bloqueada (por r323, ya sin el bloqueo de las carpetas; Lista tras 002 y 005 y cuando `GameSession.cs` quede libre; `GameSession.cs` está reclamado por la sesión aparcada r323: ver Dependencias) |
+| 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Lista (tras 002) |
+| 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 3 | 002 | Lista (tras 002) |
+| 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Bloqueada (006) |
+| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Lista (tras 007 y 009: el criterio 3 usa el escenario de la 009) |
+| 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 4 | 002, 007 | Lista (tras 002 y 007) |
+| 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 2 | 009, 011 | Lista (tras 009 y 011) |
+| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Lista (tras 010, 011 y 012) |
+| 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Bloqueada (006) |
+| 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005 | Lista (tras 003 y 005) |
 | 015a | [Paso de pendiente](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Lista |
-| 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 088b/088c | Bloqueada (001) |
-| 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012, 012a, 015, 088c | Bloqueada (001) |
-| 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | L | >5, se parte | prototipo, 012, 013, 016 | Bloqueada |
+| 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 088b/088c | Lista (tras 014, 015a y la 088b de herramientas-de-trazado, que deja el patrón de la herramienta de terreno) |
+| 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012, 012a, 015, 088c | Lista (tras 012, 012a y 015) |
+| 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | L | >5, se parte | prototipo, 012, 013, 016 | Bloqueada (espera el veredicto del prototipo `prototypes/aspecto-acequia/`; al tenerlo, se parte en piezas de ≤ 5 archivos y pasa a Lista) |
 
 ## Decisiones que la gobiernan
 - **ADR-0020** (aprobado el 2026-12-03, D1–D6) y sus notas posteriores: S-7d (TFx, 2026-12-03), S-7e (compuerta de fondo GR, 2026-12-03), compuerta en una cara de conducto (2026-12-03), S-7f y S-7g (estabilidad, 2026-12-04) y activación de trozos con conductos (2026-12-12).

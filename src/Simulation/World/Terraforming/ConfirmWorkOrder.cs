@@ -2,17 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary><c>terraforming.confirm</c>: a drawn area with the level asked for in each of its cells, and the
 /// retaining walls drawn with it.</summary>
+/// <param name="Fingerprint">Of what the player saw (<see cref="WorkOrderFingerprint"/>). Missing when the
+/// command does not come from a preview, as that of a mod: only the state is checked then.</param>
 /// <remarks>Player, mod and validation mode send the same command (terraforming, rule 16).</remarks>
 public readonly record struct ConfirmWorkOrderCommand(
     ImmutableArray<TargetCell> Area,
     ImmutableArray<WallLine> Walls = default,
-    ImmutableArray<WorkOrderPart> Batch = default) : ICommand<WorkOrders>
+    ImmutableArray<WorkOrderPart> Batch = default,
+    PlanFingerprint Fingerprint = default) : ICommand<WorkOrders>
 {
     // An order without walls can leave them out: the queue rejects an unset array.
     public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
@@ -22,7 +26,7 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 5,
+        Version: 6,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
@@ -140,4 +144,24 @@ public static class WorkOrderRejections
 
     /// <summary><c>cell_already_walled</c>: a cell of a wall already has a finished one.</summary>
     public static ReasonCode CellAlreadyWalled => new(10);
+
+    /// <summary><c>wall_too_low</c>: a wall asks for a height of zero or less.</summary>
+    public static ReasonCode WallTooLow => new(11);
+
+    /// <summary>The text id of the glossary for a reason; null for a code that is not one of these.</summary>
+    public static string? IdOf(ReasonCode reason) => reason switch
+    {
+        _ when reason == NotOnMap => "not_on_map",
+        _ when reason == BuildingInFootprint => "building_in_footprint",
+        _ when reason == HydraulicWork => "hydraulic_work",
+        _ when reason == OverlapsWorkOrder => "overlaps_work_order",
+        _ when reason == BatterDoesNotLand => "batter_does_not_land",
+        _ when reason == SlopeTooSteep => "slope_too_steep",
+        _ when reason == UnknownWallMaterial => "unknown_wall_material",
+        _ when reason == WallWithoutSupport => "wall_without_support",
+        _ when reason == WallTooHigh => "wall_too_high",
+        _ when reason == CellAlreadyWalled => "cell_already_walled",
+        _ when reason == WallTooLow => "wall_too_low",
+        _ => null,
+    };
 }

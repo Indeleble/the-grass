@@ -11,9 +11,10 @@ namespace TheGrass.Simulation.Preview;
 
 /// <summary>
 /// The earthworks of a road segment, priced over a capture with the validation of the state itself (ADR-0016
-/// D8): the same rules over the orders, walls and stores the step published. It reads no water.
+/// D8): the same rules over the orders, walls and stores the step published. It reads no water. The roads and
+/// the terraforming tools share it, so that both price the same ground with the same rules.
 /// </summary>
-public sealed class CaptureEarthworksReader : IRoadEarthworksReader
+public sealed class CaptureEarthworksReader : IRoadEarthworksReader, ITerraformingReader
 {
     private readonly WorkOrderValidation _validation;
 
@@ -38,4 +39,7 @@ public sealed class CaptureEarthworksReader : IRoadEarthworksReader
         ImmutableArray<JunctionPlatform> platforms = default,
         ImmutableArray<RoadNodeCells> nodes = default) =>
         RoadWorkOrders.EvaluateWith(_validation, group, surface, platforms, nodes);
+
+    public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default) =>
+        _validation.Evaluate(area, walls);
 }

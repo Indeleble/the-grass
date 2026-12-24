@@ -16,7 +16,12 @@
 - [ ] CA-H075-2: el caso de bandas que se tocan sin estar a menos de la separación sigue siendo solape.
 
 ## Archivos
-Por contar (`RoadPlanTopology.cs` y posiblemente otros). Si salen más de 5, se parte.
+Producción: 2 estimados, contados contra `main` `052469a5`; recontar tras la 079.
+- src/Simulation/Roads/SectionResolver.cs (parar el tramo donde el trazo se separa del camino)
+- src/Simulation/Roads/RoadPlanTopology.cs (`FindReused`, `:253-266`, ya reutiliza por trozo entre paradas)
+
+## Triaje r722 (2026-12-23, TD-467)
+El escenario sigue: `FindReused` exige que **todo** el trozo entre dos paradas esté a menos de la separación. El disparador se ha cumplido (desde la 045/046 el jugador dibuja sobre caminos construidos) y el plano sale rojo, sin estado corrupto. Para pasar a `Lista` falta: (1) la 079 integrada, que cambia cómo llegan los tramos; (2) `qa-tester` sobre los criterios, por ser núcleo (lo encarga la principal); (3) decidir dónde cae la unión. `[PREGUNTA: propuesta, sin aplicar: en el último punto del trazo que aún está a menos de la separación; la parada va en el pie sobre el camino y el tramo nuevo sigue desde ella]`.
 
 ## Fuera de alcance
 La edición del camino existente cuando el ancho o el tipo difieren.

@@ -1,0 +1,11 @@
+# godot=4.7.2-stable (official) driver=vulkan gpu=NVIDIA GeForce RTX 4070 Laptop GPU args=mode=0 metrics=1 bench=1 out=C:\GameDev\The Grass\.claude\worktrees\r744-proto-suavizado\prototypes\suavizado-del-terreno\resultados\fidelidad.txt
+cpu_ms sim=45,38 derived_cells(out,bed)=4,99 sdf_1024x1024=25,76 segments=35 ditch_cells=218
+metrics_river mode=0 blur=0 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.600 (sim 0.600)
+metrics mode=0 blur=0 ditch_cells=218 bed_raise_mean_m=0.000 bed_raise_max_m=0.000 wet_cells=120 water_hidden_at_centre=0 area_sim_m2=872 area_seen_m2=1296 seen_outside_sim_m2=427 sim_not_seen_m2=4
+metrics_river mode=1 blur=0 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.481 (sim 0.600)
+metrics mode=1 blur=0 ditch_cells=218 bed_raise_mean_m=0.302 bed_raise_max_m=0.446 wet_cells=120 water_hidden_at_centre=0 area_sim_m2=872 area_seen_m2=1400 seen_outside_sim_m2=528 sim_not_seen_m2=0
+metrics_river mode=2 blur=0 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.600 (sim 0.600)
+metrics mode=2 blur=0 ditch_cells=218 bed_raise_mean_m=0.324 bed_raise_max_m=1.022 wet_cells=120 water_hidden_at_centre=51 area_sim_m2=872 area_seen_m2=771 seen_outside_sim_m2=157 sim_not_seen_m2=258
+metrics_river mode=3 blur=0 wet_cells=438 water_hidden_at_centre=0 seen_depth_mean_m=0.481 (sim 0.600)
+metrics mode=3 blur=0 ditch_cells=218 bed_raise_mean_m=0.329 bed_raise_max_m=1.011 wet_cells=120 water_hidden_at_centre=51 area_sim_m2=872 area_seen_m2=770 seen_outside_sim_m2=157 sim_not_seen_m2=258
+bench mode=0 sub=4 cam=general frames=1 gpu_ms_median=0.591 gpu_ms_p95=0.591 render_cpu_ms_median=0.043 frame_wall_ms_median=0.850

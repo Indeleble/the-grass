@@ -37,7 +37,7 @@ function Get-Bateria {
 
 function Get-IdDeHistoria {
     param([string]$Nombre)
-    return [regex]::Match($Nombre, '^historia-(\d+[a-z]?(?:-\d+[a-z]?)?)-').Groups[1].Value
+    return [regex]::Match($Nombre, '^historia-(\d+[a-z]?\d*(?:-\d+[a-z]?)?(?:-\d+)?)-').Groups[1].Value
 }
 
 function Get-ArchivosSrc {

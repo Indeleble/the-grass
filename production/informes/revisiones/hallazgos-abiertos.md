@@ -61,10 +61,10 @@ Informe: `2026-12-19-herramientas-028-033-especialista.md`.
 Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 032, 033, 034, 035 y 036 APROBADAS (lote); 017a con sugerencias (captura); 017b con defectos (hallazgo 14 y capturas); 027b espera que el usuario acepte CA-H027b-2.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); hoy no ocurre porque «Descartar» está desactivado | medio | 018b-2 (CA-H018b-7) | Abierto |
+| 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); ya ocurre: «Descartar» se activa en cuanto hay plano (r722) | medio | 018b-2c | Abierto |
 | 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | con el hallazgo 11 de r295 (disparador: el selector de idioma) | Abierto |
 | 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Abierto |
-| 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | deuda: primera historia que haga funcionar el terreno | Abierto |
+| 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | herramientas-de-trazado 091 | Abierto |
 
 ## Revisión previa de r343 (herramientas 018b-1a; 2026-12-19)
 Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arreglan en ella; aquí queda lo que sale de la rama.
@@ -301,8 +301,22 @@ Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin i
 | M2 | Falso «No se pudo comprobar el plano» cada vez que el plano entra en trozos aún no declarados (`RoadToolFeed.cs:81-89`, test que lo da por bueno `RoadToolFeedTests.cs:270-275`) | medio | arreglo en r489 con `RoadPlanController.cs` | Cerrado en r489 (a8330609) |
 | m3 | Con Terreno activo el panel muestra los recuentos del plano de caminos | menor | arreglo en r489 | Cerrado en r489 (bdad8aa9) |
 
+## Previa de la 093b (r739, 2026-12-24)
+Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| 1 | Anterior a la rama (087): el trabajo que compara la herramienta al confirmar incluye las horas de preparar acopios; si cambia su sitio libre puede frenar la confirmación por existencias, que la regla 4 excluye | medio (sin reproducir) | herramientas-de-trazado 104 (usuario, 2026-12-24: se sacan de la comparación) | Abierto |
+| 2 | Falta un criterio que confirme una zanja en una partida real: si los sustratos del evaluador y los de la validación no son la misma lista, todo se rechazaría con `ResultChanged` | medio (sin reproducir) | comprobado en la previa de la 088c (r740): misma lista, la zanja se confirma | Cerrado |
+
+## Previa de la 088c (r740, 2026-12-24)
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| M1 | Sin herramienta abierta la zanja sin confirmar seguía dibujada | medio | arreglado en la rama | Cerrado |
+| 2 | Anterior a la rama: Caminos deja su plano a la vista sin herramienta, y el plano de la otra herramienta no se atenúa ni se marca «pendiente» (regla 7, CA-03d) | medio | historia nueva (ficha en curso) | Abierto |
+
 ## Previas de la 069 y de la 044 (2026-12-21)
 
+- Previa r730-088b (2026-12-23): los dos de la rama, cerrados e integrados. Fuera de la rama, menor y abierto: `RoadToolFeed` / `RoadPlanController` calculan la región antes de recoger la confirmación (un plano devuelto falla un instante) y no está comprobado que los taludes de caminos quepan en la región; destino: la primera historia que toque `RoadToolFeed.cs`, que comprueba las dos cosas.
 - Previa r566-069: M1, m1-m4 cerrados en la rama (integrada). Riesgo residual de m4 → TD-531, historia herramientas-de-trazado 074 (Lista).
 - Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Se cierra en la propia rama de la 044 antes de integrar.
 - Previa r570-044: M1 y M2 cerrados en la rama (integrada). P3 (medio, abierto): el anuncio en una T o punto del propio plano no lee el trazo ajustado; lo cierra la historia 046 (CA-H046-7).

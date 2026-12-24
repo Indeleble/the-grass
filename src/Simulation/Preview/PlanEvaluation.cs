@@ -64,6 +64,11 @@ public sealed class PlanEvaluation
     /// <summary>One total per item, in ordinal order of their ids.</summary>
     public IReadOnlyList<PlanCost> Costs => _costs.Select(cost => new PlanCost(cost.Key, cost.Value)).ToList();
 
+    /// <summary>What the command of the plan carries so that its owner can tell the result changed
+    /// (ADR-0016 D7); missing for a plan with no such check. It is not part of <see cref="Fingerprint"/>, which
+    /// only compares two previews.</summary>
+    public PlanFingerprint OrderFingerprint { get; set; }
+
     public void AddPart(PlanPartClass partClass, params PlanReason[] reasons) =>
         _parts.Add(new PlanPart(partClass, [.. reasons]));
 

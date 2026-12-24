@@ -26,6 +26,7 @@ public readonly record struct RegionalRain(int Region, int UnitsPerCell);
 public sealed class WaterStepInput
 {
     private readonly IReadOnlyList<BedElevationEdit> _elevationEdits = [];
+    private readonly IReadOnlyList<ChannelEdit> _channelEdits = [];
     private readonly IReadOnlyList<WaterWithdrawal> _withdrawals = [];
     private readonly IReadOnlyList<WaterTransfer> _transfers = [];
     private readonly IReadOnlyList<WaterDeposit> _deposits = [];
@@ -38,6 +39,13 @@ public sealed class WaterStepInput
     {
         get => _elevationEdits;
         init => _elevationEdits = Ordered(value, edit => edit.Cell.Value, nameof(ElevationEdits));
+    }
+
+    /// <summary>By face, each face once (ADR-0020 D1).</summary>
+    public IReadOnlyList<ChannelEdit> ChannelEdits
+    {
+        get => _channelEdits;
+        init => _channelEdits = Ordered(value, edit => edit.Face.Value, nameof(ChannelEdits));
     }
 
     /// <summary>By cell, system and requester.</summary>

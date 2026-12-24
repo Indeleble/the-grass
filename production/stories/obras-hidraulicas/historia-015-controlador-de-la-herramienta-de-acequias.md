@@ -1,7 +1,7 @@
 # Historia 015: Controlador de la herramienta de acequias (puntos, tipo, pendiente, confirmar)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 28, 31 y 32
-> **Estado**: Bloqueada (001; Lista tras 014, 015a y la 088b de herramientas-de-trazado, que deja el patrón de la herramienta de terreno)
+> **Estado**: Lista (tras 014, 015a y la 088b de herramientas-de-trazado, que deja el patrón de la herramienta de terreno)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M

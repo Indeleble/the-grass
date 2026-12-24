@@ -125,6 +125,24 @@ public sealed class ToolPlan : IToolPlanSlot
         }
     }
 
+    /// <summary>
+    /// Applies a change of option of the tool. With points in the plan it is also a step (rule 6), in order with them;
+    /// with an empty plan the option is only remembered for the next stroke (rule 9). Discarding does not revert it.
+    /// </summary>
+    public void Adjust(Action apply, Action revert)
+    {
+        ArgumentNullException.ThrowIfNull(apply);
+        ArgumentNullException.ThrowIfNull(revert);
+        if (HasContent)
+        {
+            Do(new OptionAdjusted(apply, revert));
+            return;
+        }
+
+        apply();
+        Version++;
+    }
+
     public void Undo() => RaiseIf(_history.Undo());
 
     public void Redo() => RaiseIf(_history.Redo());

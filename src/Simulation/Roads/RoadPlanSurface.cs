@@ -44,7 +44,7 @@ internal static class RoadPlanSurface
     /// <summary>Every cell under the width, level across: each one at the height of the axis beside it.</summary>
     public static ImmutableArray<TargetCell> Strip(GridShape shape, StripSource source, Func<Mm2, long, int> levelAt)
     {
-        var rectangles = source.Pieces.SelectMany(piece => Rectangles(piece, source.WidthMm / 2)).ToArray();
+        var rectangles = source.Pieces.SelectMany(piece => StrokeBand.Rectangles(piece, source.WidthMm)).ToArray();
         var axes = source.Pieces.Select(piece => piece.ToArray()).ToArray();
         var runs = PathFootprint.Cells(rectangles, axes, shape.WidthCells, shape.HeightCells);
 
@@ -62,7 +62,7 @@ internal static class RoadPlanSurface
     public static IEnumerable<CellIndex> CellsUnder(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm)
     {
         var runs = PathFootprint.Cells(
-            [.. Rectangles(axis, widthMm / 2)], ReadOnlySpan<Mm2[]>.Empty, shape.WidthCells, shape.HeightCells);
+            [.. StrokeBand.Rectangles(axis, widthMm)], ReadOnlySpan<Mm2[]>.Empty, shape.WidthCells, shape.HeightCells);
 
         return CellsOf(runs, shape).Select(cell => cell.Index);
     }
@@ -87,25 +87,4 @@ internal static class RoadPlanSurface
             RoadWorkCost.Surface(areaMm2, workPerM2).Work, (total, segment) => total + segment.Work));
     }
 
-    // One rectangle per chord of the axis, as wide as the road.
-    private static IEnumerable<Mm2[]> Rectangles(ReadOnlyMemory<Mm2> axis, int halfMm)
-    {
-        var vertices = axis.ToArray();
-        foreach (var (from, to) in vertices.Zip(vertices.Skip(1)))
-        {
-            var length = (long)Exact.Root((UInt128)RoadPlanTopology.SquaredDistance(from, to));
-            if (length == 0)
-            {
-                continue;
-            }
-
-            var x = (int)Exact.Rounded((Int128)((long)from.Z - to.Z) * halfMm, length);
-            var z = (int)Exact.Rounded((Int128)((long)to.X - from.X) * halfMm, length);
-            yield return
-            [
-                new(from.X + x, from.Z + z), new(to.X + x, to.Z + z),
-                new(to.X - x, to.Z - z), new(from.X - x, from.Z - z),
-            ];
-        }
-    }
 }

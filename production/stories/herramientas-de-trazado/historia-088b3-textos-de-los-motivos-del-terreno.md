@@ -1,7 +1,7 @@
 # Historia 088b3: Textos de los motivos del terreno y lo que se dibuja de la zanja
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 086, 087 y 087a)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -26,24 +26,24 @@
 - [ ] `TerrainRejectionTexts.Of` da una clave distinta para `plan_changes_nothing`, `segment_not_excavated` (su texto lleva el parámetro del motivo, la superficie sin excavar: «tramo sin excavar ({0} m²)»; nunca casillas, D37), cada uno de los 10 ids de `WorkOrderRejections` (recorridos con `IdOf` sobre los códigos 1-10), `wall_too_low` y `wall_too_high`; uno desconocido da la general. Test antes que la implementación (aserción que falla: la clave de `overlaps_work_order`).
 - [ ] Las dos lenguas (`en`, `es`) tienen todas esas claves (el validador de textos de `Presentation` en verde).
 - [ ] `wall_too_low` se comprueba aquí por su clave de texto, no por su código (el código 11 no existe hasta la 088d0, que añade el test por código).
-- [ ] `DitchMarks.Of(plan, result)` da un `PlanPieceSet` con una pieza por trazo, cuyo contorno es el de la unión de las celdas de `StrokeBand.Cells` (las mismas que el comando), y su borde; la clase de la pieza es la de la parte del trazo en la `PlanEvaluation` (`Buildable`, `NotBuildable`; un aviso no cambia la clase). Si la unión tiene huecos o varias islas, una pieza por componente conexo. Test antes que la implementación (aserción que falla: la pieza de una zanja recta de 2 m alineada con la rejilla tiene los 4 vértices del rectángulo de sus celdas; con el eje desfasado media celda, el rectángulo es el de las dos filas, igual que las celdas del comando).
+- [ ] `TrenchMarks.Of(plan, result)` da un `PlanPieceSet` con una pieza por trazo, cuyo contorno es el de la unión de las celdas de `StrokeBand.Cells` (las mismas que el comando), y su borde; la clase de la pieza es la de la parte del trazo en la `PlanEvaluation` (`Buildable`, `NotBuildable`; un aviso no cambia la clase). Si la unión tiene huecos o varias islas, una pieza por componente conexo. Test antes que la implementación (aserción que falla: la pieza de una zanja recta de 2 m alineada con la rejilla tiene los 4 vértices del rectángulo de sus celdas; con el eje desfasado media celda, el rectángulo es el de las dos filas, igual que las celdas del comando).
 - [ ] Lo dibujado es lo excavado: para cualquier plano de los tests, las celdas bajo `ShapeCells` de las piezas son exactamente `StrokeBand.Cells` (test de igualdad de conjuntos).
 - [ ] Sin respuesta, calculando o con la consulta fallida, las piezas son `Unknown` (como en caminos).
 - [ ] Una `PlanMark` por trazo con su clase, los metros del eje y las claves de texto de sus motivos por `TerrainRejectionTexts.Of`: la zanja de CA-59c lleva la de `segment_not_excavated`.
-- [ ] Fantasma (regla 18): `DitchMarks.Ghost(plan, cursor)` da las celdas del último punto al cursor como pieza `Unknown` aparte (el `ghost: true` de `PlanDrawing` la pinta con el borde más tenue); sin trazo en curso, ninguna. No se evalúa `[PREGUNTA: aplicada la recomendada: el fantasma de caminos sí se evalúa (historia 046); en la zanja, solo se dibuja hasta que lo pida el juego]`.
+- [ ] Fantasma (regla 18): `TrenchMarks.Ghost(plan, cursor)` da las celdas del último punto al cursor como pieza `Unknown` aparte (el `ghost: true` de `PlanDrawing` la pinta con el borde más tenue); sin trazo en curso, ninguna. No se evalúa `[PREGUNTA: aplicada la recomendada: el fantasma de caminos sí se evalúa (historia 046); en la zanja, solo se dibuja hasta que lo pida el juego]`.
 - [ ] Mismas piezas mientras no cambian el plano ni la respuesta (la misma instancia, para que `PlanDrawing` no vuelva a pedir la malla, como `PlanMarkModel`).
 
 ## Archivos
 Producción: 4 (≤ 5).
 - src/Presentation/Tools/TerrainRejectionTexts.cs (nuevo)
-- src/Presentation/Tools/DitchMarks.cs (nuevo; incluye el contorno de una unión de celdas)
+- src/Presentation/Tools/TrenchMarks.cs (nuevo; incluye el contorno de una unión de celdas)
 - data/locale/en/tools.po
 - data/locale/es/tools.po
-Tests: `tests/Presentation.Tests/Tools/TerrainRejectionTextsTests.cs` y `DitchMarksTests.cs` (nuevos); la prueba de arquitectura gana `WorkOrderRejections` en su lista y ya deja nombrar `StrokeBand`: `TheGrass.Simulation.Geometry.` está abierta a `Presentation` (`ArchitectureTests.cs:25`, `:259`).
+Tests: `tests/Presentation.Tests/Tools/TerrainRejectionTextsTests.cs` y `TrenchMarksTests.cs` (nuevos); la prueba de arquitectura gana `WorkOrderRejections` en su lista y ya deja nombrar `StrokeBand`: `TheGrass.Simulation.Geometry.` está abierta a `Presentation` (`ArchitectureTests.cs:25`, `:259`).
 
 ## Fuera de alcance
 - La barra de opciones y los textos de las subherramientas que no están en H3.
-- El nodo que lo dibuja y la cota junto al cursor (088c). El contorno del relleno por área (089b) y la línea del muro (088d), que reutilizan `DitchMarks`.
+- El nodo que lo dibuja y la cota junto al cursor (088c). El contorno del relleno por área (089b) y la línea del muro (088d), que reutilizan `TrenchMarks`.
 
 ## Deuda
 - `comprobar-deuda.ps1`: ninguna EXACTA de estos archivos.
@@ -58,8 +58,16 @@ Nada. Sin soak. Como cambia `data/locale`, la sesión pasa también las lentas d
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `c513edc6`, con firmas que compilan): `TerrainRejectionTextsTests` falla en la aserción de la clave de `overlaps_work_order` (la firma devolvía la clave general `tools.reason.unknown`); `TrenchMarksTests` falla en la aserción de los 4 vértices del rectángulo de la zanja recta de 2 m (la pieza salía vacía).
+**Verde final** (commit `c62d6b6c` y arreglo posterior de `TerrainRejectionTexts`): `Presentation.Tests` entera 2327/2327; `Simulation.Tests` rápidas 9247 correctas; lentas de `Content` 381/381; `dotnet format` sin cambios. Un fallo intermedio de `NoLiteralsInCodeTests` (clave por concatenación) se corrigió con un diccionario de claves literales.
+**Pendiente**: sin captura (la 088c dibuja). `comprobar-deuda.ps1`: TD-368 (EXACTA, `ArchitectureTests.cs`) aceptada y no se cumple su disparador con 4 líneas añadidas; TD-479 (CARPETA) no aplica.
+
+## Revisión de código
+Autorrevisión: `src/Presentation` sin Godot; sin números de diseño; claves en `data/locale` en `en` y `es`; sin duplicación con `PlanMarkModel`. Sin hallazgos. Pendiente la revisión independiente previa a integrar.
+
+Revisión independiente (`previa-r718-terreno-088b3`), 2 menores descartados con motivo:
+1. `segment_not_excavated` sin parámetros (`TrenchMarks.cs:101`): se descarta. `TextKey` no lleva argumentos por diseño y el `{surface, number}` del `.po` lo exige `TerrainRejectionTextsTests.TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`. Hoy nada muestra estos textos al jugador; la 088c, que dibuja, pasa `PlanReason.Parameters` al traductor.
+2. Caché por `last.Plan.Equals(plan)` (`TrenchMarks.cs:33`): se descarta, no hay defecto. `TerraformingPlan` sobrescribe `Equals` y compara los trazos elemento a elemento (`TerraformingPlan.cs:48-57`), y `WhileNothingChanges_ThePiecesAreTheSameInstance` ya construye dos planes con arrays distintos y comprueba que el caché acierta.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

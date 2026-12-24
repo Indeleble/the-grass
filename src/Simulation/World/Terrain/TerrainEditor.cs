@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Water;
 
 namespace TheGrass.Simulation.World.Terrain;
 
@@ -172,7 +173,7 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
         // Openings are thousandths (ADR-0020 D1), so this is fully open.
         const int fullyOpen = 1000;
 
-        return channel.WidthCm > 0 && channel.LengthMm > 0 && channel.OpeningPermille <= fullyOpen;
+        return channel.WidthCm > 0 && channel.LengthMm >= ChannelQuantisation.MinLengthMm && channel.OpeningPermille <= fullyOpen;
     }
 
     private ReasonCode ReasonToRefuseCells(in TerrainEdit edit)

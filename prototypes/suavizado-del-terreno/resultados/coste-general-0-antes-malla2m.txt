@@ -1,0 +1,3 @@
+# godot=4.7.2-stable (official) driver=vulkan gpu=NVIDIA GeForce RTX 4070 Laptop GPU args=mode=0 sub=1 cam=general bench=400 out=C:\GameDev\The Grass\.claude\worktrees\r744-proto-suavizado\prototypes\suavizado-del-terreno\resultados\coste-general-0-antes-malla2m.txt
+cpu_ms sim=45,86 derived_cells(out,bed)=5,26 sdf_1024x1024=24,91 segments=35 ditch_cells=218
+bench mode=0 sub=1 cam=general frames=400 gpu_ms_median=0.232 gpu_ms_p95=0.253 render_cpu_ms_median=0.055 frame_wall_ms_median=0.561

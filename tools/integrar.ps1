@@ -109,6 +109,8 @@ function Test-RevisionPrevia {
     if ([string]::IsNullOrWhiteSpace($texto)) { $motivo = "falta la revision independiente previa ($ruta)." }
     elseif ($texto -notmatch '(?m)^\**Veredicto\**:\s*\**APROBADA') { $motivo = "$ruta no dice 'Veredicto: APROBADA'." }
     elseif ($texto -match '(?m)^\**Hallazgos abiertos\**:\s*[1-9]') { $motivo = "$ruta tiene hallazgos abiertos." }
+    # Rule of 2026-12-24: whatever can be solved is solved on the branch, debt included.
+    elseif ($texto -notmatch '(?m)^\**Deuda solucionable pendiente\**:\s*\**0\b') { $motivo = "$ruta no dice 'Deuda solucionable pendiente: 0'." }
     if ($null -eq $motivo) { return }
     if (-not $SinRevision) { Stop-SinCambios $motivo }
     Write-Host "AVISO, permitido: $motivo"

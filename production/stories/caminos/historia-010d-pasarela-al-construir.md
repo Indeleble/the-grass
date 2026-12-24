@@ -54,6 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Criterios añadidos por la revisión r357 (2026-12-19, m7 y m9, latentes)
 - [ ] CA-H010d-R1 (m7): mover un nodo de una pasarela terminada no la sustituye como si fuera un camino (`EditRoadHandlers.cs:106-108`, `180-186`, `193-199`): se desmantela, se recupera la madera y la nueva pide obra; coherente con `CanEnd` (`:385-390`), que ya lo prohíbe. Test, antes.
 - [ ] CA-H010d-R2 (m9): el extremo de una pasarela con límite (`TakeEnd`, `FixedGradeProfile.cs:131-138`) no deja con la cota vieja el `adjusted_height` que otro tramo del plano ya anotó para un nodo compartido (`:168-176`). Test, antes.
+- [ ] CA-H010d-R3 (TD-502, triaje r722): `BuildRoadHandler.Apply` reserva toda la madera de la pasarela o rechaza, y guarda el tramo en rasante fija, no con el modo pedido (`BuildRoadHandler.cs:68-70`). Test, antes. La excavación bajo el tablero ya no ocurre (`RoadPlanEvaluator.cs:218-222`): se fija con un test.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -108,7 +108,12 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 048 | [Al cargar una partida, el agua ve las obras guardadas (S1 de la revisión r354)](../stories/hidrologia/historia-048-el-agua-ve-las-obras-guardadas.md) | Lógica | Implementada | 0001, 0029 | P-W |
 | 049 | [Dos traslados desde la misma celda no tumban el paso (M1 de r354)](../stories/hidrologia/historia-049-traslados-repetidos-no-tumban-el-paso.md) | Lógica | Implementada | 0001 | P-W |
 | 050 | [Limpieza de hidrología: guardado corrupto y reservas por paso (m1 y m2 de r354)](../stories/hidrologia/historia-050-limpieza-de-carga-y-coste-por-paso.md) | Lógica | Implementada | 0001, 0029 | P-W |
+| 051 | [Régimen del asentamiento sobre la sección compuesta](../stories/hidrologia/historia-051-regimen-sobre-la-seccion-compuesta.md) | Lógica | Lista (caudal de partida fijado el 2026-12-23) | 0001, 0009 | P-W |
+| 052 | [La lámina del solver de GPU, a su clase (TD-487)](../stories/hidrologia/historia-052-lamina-del-solver-de-gpu-a-su-clase.md) | Lógica | Lista | 0012 | P-G |
+| 053 | [Contratos de lámina y carga del solver (TD-426)](../stories/hidrologia/historia-053-contratos-de-lamina-y-carga-del-solver.md) | Lógica | Lista | 0012 | P-G |
 | 047 | [La inundación junto al cauce, montada en la partida](../stories/hidrologia/historia-047-inundacion-montada-en-la-partida.md) | Integración | Bloqueada (entrega de la línea central del cauce; contar archivos) | 0001, 0029 | P-W |
+| 054 | [El solver de GPU queda inválido si falla al empezar un paso](../stories/hidrologia/historia-054-solver-de-gpu-invalido-tras-fallar-al-empezar.md) | Lógica | Bloqueada (por la 052) | 0001, 0002 | P-G |
+| 055 | [La carga respeta los subpasos de la partida guardada](../stories/hidrologia/historia-055-la-carga-respeta-los-subpasos-guardados.md) | Integración | Bloqueada (por la 033a) | 0029 | P-W |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 

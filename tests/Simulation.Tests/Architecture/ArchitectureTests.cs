@@ -70,6 +70,30 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Roads.BuildRoadRejections",
     ];
 
+    // What the view needs to confirm a terraforming plan (herramientas 087, ADR-0016 D7 and D8): the plan, the
+    // evaluator of the owner, the reader it validates with and the command it arms. Values and readers only, named
+    // one by one: no other type of terraforming.
+    private static readonly string[] ConfirmsATerraformingPlan =
+    [
+        "TheGrass.Simulation.World.Terraforming.TerraformingPlan",
+        "TheGrass.Simulation.World.Terraforming.TerraformingAction",
+        "TheGrass.Simulation.World.Terraforming.TerraformingForm",
+        "TheGrass.Simulation.World.Terraforming.TerraformingPlanEvaluator",
+        "TheGrass.Simulation.World.Terraforming.ConfirmWorkOrderCommand",
+        "TheGrass.Simulation.World.Terraforming.ITerraformingReader",
+        "TheGrass.Simulation.World.Terraforming.WorkOrderEvaluation",
+
+        // What the command the evaluator arms carries (herramientas 088b), and the ids of the reasons an order is
+        // turned down with, so that a returned trench says why. Values only.
+        "TheGrass.Simulation.World.Terraforming.TargetCell",
+        "TheGrass.Simulation.World.Terraforming.WorkOrderPart",
+        "TheGrass.Simulation.World.Terraforming.WorkOrderRejections",
+
+        // The cells of a band, as the command digs them, are what the drawing of the trench shows (088b3): a plain
+        // index of the grid.
+        "TheGrass.Simulation.World.Terrain.CellIndex",
+    ];
+
     // What the view needs to draw the plan with the pieces of the simulation (herramientas 040, ADR-0016 D4 and
     // ADR-0017 D9): the same pure function the evaluator takes its junctions from, and the values it gives. Named
     // one by one: none of them hands out working state.
@@ -255,7 +279,8 @@ public partial class ArchitectureTests
     // What the view may name by its name: the views, the lists of types named one by one and the shared namespaces.
     private static bool IsNamedByName(string name) =>
         IsViewName(name) || DrivesTheRunner.Contains(name) || MountsTheCapture.Contains(name)
-        || ConfirmsARoadsPlan.Contains(name) || DrawsThePieces.Contains(name)
+        || ConfirmsARoadsPlan.Contains(name) || ConfirmsATerraformingPlan.Contains(name)
+        || DrawsThePieces.Contains(name)
         || name.StartsWith(SharedGeometry, StringComparison.Ordinal)
         || name.StartsWith(PlanPreview, StringComparison.Ordinal);
 

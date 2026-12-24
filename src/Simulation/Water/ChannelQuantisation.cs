@@ -1,0 +1,49 @@
+using System;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Water;
+
+/// <summary>
+/// The channel of a face as both solvers receive it (ADR-0020 D3): the row of the grid with its length in cm.
+/// </summary>
+/// <param name="WidthCm">Nominal width of its type; the opening does not change it.</param>
+/// <param name="BedUnits">Bed below the elevation of the face, in units of <see cref="Elevation"/>.</param>
+/// <param name="LengthCm">Its share of the length of the stroke.</param>
+/// <param name="OpeningPermille">How open it is, in thousandths; 0 is shut.</param>
+/// <param name="IsConduit">One of the two faces of a conduit under a wall.</param>
+public readonly record struct ChannelFace(
+    ushort WidthCm, int BedUnits, ushort LengthCm, ushort OpeningPermille, bool IsConduit);
+
+/// <summary>The new channel of a face, or the removal of its row when <see cref="Channel"/> is null (ADR-0020 D1).
+/// </summary>
+public readonly record struct ChannelEdit(FaceIndex Face, ChannelFace? Channel)
+{
+    public static ChannelEdit Removal(FaceIndex face) => new(face, null);
+}
+
+/// <summary>The one quantisation of the channels for the twin and the GPU (ADR-0020 D3).</summary>
+public static class ChannelQuantisation
+{
+    // A unit conversion, not a design value.
+    private const int MmPerCm = 10;
+
+    /// <summary>The shortest length in mm that does not round to 0 cm.</summary>
+    public const int MinLengthMm = MmPerCm / 2;
+
+    /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm.</exception>
+    public static ChannelFace Of(in FaceChannelRow row) =>
+        new(row.WidthCm, row.BedUnits, LengthCm(row.LengthMm), row.OpeningPermille, row.IsConduit);
+
+    /// <summary>To the nearest cm, halves up: at most 0.5 cm away.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm: the flow of the face would
+    /// divide by it.</exception>
+    public static ushort LengthCm(ushort lengthMm)
+    {
+        var lengthCm = (lengthMm + (MmPerCm / 2)) / MmPerCm;
+
+        return lengthCm > 0
+            ? (ushort)lengthCm
+            : throw new ArgumentOutOfRangeException(
+                nameof(lengthMm), lengthMm, "A channel face shorter than half a cm has no length for the water.");
+    }
+}

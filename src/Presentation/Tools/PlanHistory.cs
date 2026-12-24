@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Geometry;
 
@@ -68,6 +69,14 @@ internal sealed class PlanReturned(IReadOnlyList<PlanStroke> strokes) : IPlanSte
             content.Strokes.Remove(stroke);
         }
     }
+}
+
+/// <summary>A change of option of the tool: it leaves the content of the plan alone.</summary>
+internal sealed class OptionAdjusted(Action apply, Action revert) : IPlanStep
+{
+    public void Apply(PlanContent content) => apply();
+
+    public void Revert(PlanContent content) => revert();
 }
 
 /// <summary>The steps done and undone on the content of a plan.</summary>

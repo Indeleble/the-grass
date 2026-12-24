@@ -1,7 +1,7 @@
 # Historia 005: Comando «construir acequia» y su manejador, con obra al instante
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Bloqueada (001; Lista tras 003 y 004)
+> **Estado**: Lista (tras 003 y 004)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -29,6 +29,7 @@
 - [ ] Aceptado: añade la acequia al registro (004) y aplica en el mismo paso un `TerrainEdit.ChannelPlacement` con, por cara, el ancho del tipo, la solera de la 003, el largo `L_k`, apertura 1000 y sin conducto. Las cotas de las celdas no cambian (CA-01). Si el editor de la rejilla no puede aplicarlo, se rechaza todo y el registro no cambia.
 - [ ] CA-33 con una acequia del comando: la celda baja de cada cara queda ocupada para sembrar y edificar y las dos columnas bloqueadas para la terraformación (lo hace la rejilla; aquí solo el test).
 - [ ] CA-42 (parte del comando): un trazo con rectas y arco da una sola acequia con la suma de largos = T.
+- [ ] El manejador (o la comprobación `IsWellFormed` de `TerrainEditor`, que hoy solo exige `LengthMm > 0`) rechaza caras de canal con largo de menos de 5 mm, que `ChannelQuantisation.LengthCm` rechazaría más tarde con `ArgumentOutOfRangeException` al llegar al agua (hallazgo de la 002). Test antes: un trazo con una cara de 4 mm se rechaza con su id de `DitchReasons` y sin cambiar nada; una de 5 mm se acepta. El umbral viene de la cuantización (5 mm = media cm, constante universal de la conversión), no de `data/`. Si se hace en `IsWellFormed`, ese archivo cuenta como 5.º de producción.
 - [ ] Mismo resultado con dos comandos en el mismo paso en cualquier orden de llegada (orden canónico de la cola); el segundo que pide una cara ya tomada se rechaza.
 
 ## Archivos
