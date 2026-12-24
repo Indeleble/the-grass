@@ -112,7 +112,8 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [047](../stories/terraformacion/historia-047-liberar-piedra-de-muro-parado.md) | La piedra de un muro parado se libera | Lógica | Lista | 0016 | P-F |
 | [048](../stories/terraformacion/historia-048-superficie-solo-con-suelo-listo.md) | La superficie de un camino espera a que la tierra esté movida | Lógica | Lista | 0016 | P-F |
 | [049](../stories/terraformacion/historia-049-muro-sin-piedra-no-frena-los-cortes.md) | Un muro sin piedra no frena los cortes que la producen | Lógica | Lista | 0016 | P-F |
-| [050](../stories/terraformacion/historia-050-cara-de-un-muro-oblicuo.md) | La cara de un muro oblicuo | Lógica | Bloqueada (pregunta al usuario) | 0016 | P-F |
+| [050](../stories/terraformacion/historia-050-cara-de-un-muro-oblicuo.md) | La cara de un muro oblicuo, en el pedido y en el plano | Lógica | Lista | 0016 | P-F |
+| [050b](../stories/terraformacion/historia-050b-el-muro-levantado-conserva-su-largo.md) | El muro levantado conserva el largo de su línea | Lógica | Lista (tras 050) | 0016 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
