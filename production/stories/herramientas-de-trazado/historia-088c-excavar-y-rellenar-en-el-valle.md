@@ -1,7 +1,7 @@
 # Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada (2026-12-24; capturas pendientes de la revisión del usuario y medida de fotograma pendiente en reposo)
+> **Estado**: Implementada (2026-12-24; M1 de la previa r740 arreglado; pendientes: repetir la captura 2 y tomar la 5, revisión de las capturas por el usuario y medida de fotograma en reposo)
 > **Capa**: Presentación
 > **Tipo**: Visual (la lógica comprobable está en 088b, 088b2 y 088b3)
 > **Estimación**: M
@@ -75,7 +75,15 @@ Nada en el estado ni en el hash: la herramienta envía un comando que ya existe 
 
 **Verde final** (2026-12-24): build de la solución sin warnings; `dotnet format --verify-no-changes` limpio; rápidas: Presentation 2382 y Simulation 9288 (1 omitida), 0 fallos; lentas de `Session`: 30 de 30; `comprobar-premisas.ps1`: sin hallazgos. SimCli `--seed 1 --days 1`: día 1 12:00 = `85950f9b58720786`, el vigente en `main` tras r710 (la ejecución se paró tras ese punto).
 
-**Capturas** (tomadas por la sesión con el código final, semilla 1; **pendientes de la revisión del usuario**):
+**Arreglo de M1 (previa r740)**: sin herramienta abierta no se dibujan la zanja sin confirmar ni su aviso, y reaparecen al volver a la de terreno (regla 7). Test `93ecef6b` antes del arreglo `e4a873e7`.
+- **Fallo inicial**: `WithNoToolOpen_NeitherThePlanNorItsWarningIsDrawn` y `BackInTheTerrainTool_ThePlanAndItsWarningAreDrawnAgain`, 2 de 2 en `Assert.NotNull` sobre el dibujo (no se rehacía al salir ni al volver).
+- **Verde final**: rápidas, Presentation 2384 y Simulation 9288 (1 omitida), 0 fallos; `Tools` 619 de 619; build sin avisos; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos.
+
+**Capturas pendientes de tomar** (el MCP de Godot no pudo en la sesión del arreglo: `run_project` pide una confirmación que se cancela sin usuario; no se lanzó Godot por otra vía):
+- Repetir la 2: zanja que empiece en la orilla seca pegada al río, donde se vea entrar el agua, lejos del borde del mapa. La actual deja una franja seca de 3 o 4 celdas y **no cumple** «se ve el agua entrar».
+- `…-088c-5-sin-herramienta.png`: al salir con Esc no queda ni banda ni aviso.
+
+**Capturas** (anteriores al arreglo de M1, semilla 1; **pendientes de la revisión del usuario**):
 - `production/informes/capturas/2026-12-24-088c-1-antes-de-confirmar.png`: zanja de 2 m con quiebro, sin confirmar, con el fantasma hasta el cursor.
 - `…-088c-2-excavada-con-agua.png`: la misma, confirmada y con agua dentro (unas horas de juego después).
 - `…-088c-3-tramo-sin-excavar.png`: trazo ladera abajo con el fondo a 0,25 m y el aviso «Tramo sin excavar (104 m²)».
@@ -94,9 +102,12 @@ Nada en el estado ni en el hash: la herramienta envía un comando que ya existe 
 - [ ] /revisar-codigo aprobado.
 
 ## Revisión de código
-Autorrevisión de la sesión (2026-12-24), tras el filtro sin modelo; **falta la revisión independiente antes de integrar**.
+Autorrevisión de la sesión (2026-12-24), tras el filtro sin modelo. Revisión independiente r740 (`previa-r734-terreno-088c.md`): **CON DEFECTOS**, un hallazgo medio (M1), arreglado en la rama; **falta el repaso del revisor**.
 
 **Veredicto**: sin defectos serios ni medios conocidos.
+
+- M1 (medio, arreglado): `TrenchSight` recibe el `ToolSelector` y no dibuja plano ni avisos sin herramienta abierta. Su constructor pasa a 5 parámetros (un colaborador más; no se agrupan por uno). Con Caminos abierta la zanja se sigue viendo como antes.
+- Fuera de la historia (de la previa, para la principal): caminos deja su plano a la vista sin herramienta, y ninguna de las dos herramientas atenúa ni marca «pendiente» el plano de la otra (regla 7, CA-03d).
 
 - Arquitectura: `Game` no nombra tipos de `Simulation` (test en verde); la raíz solo expone el evaluador, sin estado nuevo.
 - Determinismo y datos: nada toca el estado; los límites de la zanja y las teclas salen de `data/`; las constantes del código son técnicas y están comentadas.
