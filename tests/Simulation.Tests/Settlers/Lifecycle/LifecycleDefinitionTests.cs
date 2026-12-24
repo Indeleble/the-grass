@@ -493,6 +493,19 @@ public sealed class LifecycleDefinitionTests : IDisposable
         Assert.Equal(Load(Parameters(), Names()).Hash, Load(other, Names()).Hash);
     }
 
+    // TD-127: a decomposed accent would let the same name in twice, past the check of duplicates of the schema.
+    [Theory]
+    [InlineData("female_names")]
+    [InlineData("male_names")]
+    [InlineData("neutral_names")]
+    public void Load_ANameThatIsNotInFormC_IsRejectedByName(string list)
+    {
+        var names = Names();
+        names[list]!.AsArray().Add("Ine\u0301s");
+
+        AssertRejected(Parameters(), names, list);
+    }
+
     private static T Typed<T>(ContentSet content, string name) =>
         Assert.IsAssignableFrom<IContentTable<T>>(content.Tables[name]).Get(0);
 
