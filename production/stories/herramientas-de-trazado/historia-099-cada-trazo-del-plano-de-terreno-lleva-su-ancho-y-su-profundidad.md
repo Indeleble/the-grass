@@ -9,13 +9,14 @@
 > **Última actualización**: 2026-12-24 (r743)
 
 ## Decisión tomada (usuario, 2026-12-24)
-Cambiar el ancho o la profundidad solo afecta a lo que se dibuje a partir de ahí (regla 6). Cierra la `[PREGUNTA]` de la 088b (`historia-088b-...md:77`). Parte 1 de 2: el plano admite un valor por trazo; la 100 hace que la herramienta los guarde.
+Cambiar el ancho o la profundidad solo afecta a lo que se dibuje a partir de ahí (regla 6). Cierra la `[PREGUNTA]` de la 088b (`historia-088b-...md:77`). Parte 1 de 3: el plano admite un valor por trazo; la 100 hace que la herramienta los guarde y corte el trazo en curso cuando cambia la opción («solo lo nuevo»), y la 100b los usa en la consulta, el comando y el dibujo.
 
 ## Unidad: el trazo, no el segmento (decidido aquí, según la especificación)
 - Regla 18: el modo lineal es «una polilínea con ancho»; regla 19: «una profundidad relativa al terreno del primer vértice [del trazo] y una pendiente de fondo desde él». Ancho y profundidad son atributos de la polilínea entera.
 - Regla 6: lo ya dibujado se cambia seleccionándolo (regla 15), y lo que se selecciona es un trazo.
 - El evaluador ya da una parte por trazo y fija el fondo en el primer punto de cada trazo (`TrenchPlan.Dig`).
 - Por segmento, el fondo tendría un escalón a mitad de trazo sin que la regla 19 diga desde qué terreno se mide. `[PREGUNTA: aplicada la recomendada: unidad = trazo. Alternativa: por segmento, que pediría definir el fondo de cada tramo en la regla 19]`
+- Cambiar el valor a mitad de una zanja no contradice esto: la herramienta termina el trazo en su último punto y empieza otro desde ahí (100), así que cada trazo sigue teniendo un solo ancho y una sola profundidad. Dos trazos que comparten un extremo son aquí dos trazos cualesquiera (CA-H099-3); el fondo en esa unión lo fija la 100b.
 
 ## Contexto
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 6, 18 y 19.
@@ -34,7 +35,7 @@ Cambiar el ancho o la profundidad solo afecta a lo que se dibuje a partir de ah�
 - [ ] CA-H099-2 (`TerraformingPlanEvaluatorTests`): un plano con dos trazos, de 2 m y 1 m de hondo el primero y 4 m y 2 m el segundo, excava para cada uno las celdas de su banda con su fondo (terreno del primer punto del trazo menos su profundidad). Aserción que falla: las celdas del segundo trazo son las de 4 m.
 - [ ] CA-H099-3: donde las bandas de dos trazos de distinta profundidad comparten celda, queda el fondo más bajo, una sola vez (regla de hoy). «Tramo sin excavar» y «no cambia nada» se calculan por trazo con su propio ancho y profundidad; un trazo de ancho 0 no cambia nada y no afecta a los demás.
 - [ ] CA-H099-4: un plano con todos los trazos del mismo ancho y profundidad da la misma evaluación, el mismo comando y la misma huella que hoy (los tests existentes del evaluador, de `SessionTerrainPlanningTests` y de `TrenchFromTheRiverTests` pasan solo adaptando la construcción del plano).
-- [ ] CA-H099-5: la herramienta se comporta como hoy: `Assemble` y `PlanOf` dan a todos los trazos el ancho y la profundidad actuales (lo cambia la 100). Los tests de `Presentation.Tests` pasan sin cambiar aserciones.
+- [ ] CA-H099-5: la herramienta se comporta como hoy: `Assemble` y `PlanOf` dan a todos los trazos el ancho y la profundidad actuales (lo cambia la 100b). Los tests de `Presentation.Tests` pasan sin cambiar aserciones.
 - [ ] En forma `Area`, `Level` del trazo es la cota objetivo y `WidthMm` no se lee; el muro libre sigue con `WallMaterial` y `WallHeight` del plano (regla 6 también nombra el material: fuera, ver abajo).
 
 ## Archivos
@@ -47,14 +48,14 @@ Producción: 5 (≤ 5), contados contra `9c472de5`.
 Tests: `TerraformingPlanTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `TrenchFromTheRiverTests.cs`, `CaptureTerraformingReaderTests.cs`, `SessionTerrainPlanningTests.cs`, `TerrainPlanControllerHarness.cs` y los de `TrenchMarks`/`TrenchSight` que construyan el plano.
 
 ## Fuera de alcance
-- Que la herramienta guarde el valor de cada trazo: historia 100.
+- Que la herramienta guarde el valor de cada trazo y corte el trazo en curso: historia 100. Que los use: 100b.
 - Material y altura del muro por trazo (088d) y borde por trazo: quien añada esas opciones las pone en `TerraformingStroke`; se avisa en el informe.
 - Seleccionar un trazo y cambiarle el ancho (regla 15 en terreno): sin historia aún; lo propone la principal en la épica.
 
 ## Dependencias
 Depende de: 088c (integrada), 093 y 093b (integradas). Tras la **098** (`TrenchMarks.cs`).
 **Antes de 089a y 088d** (añaden ramas al evaluador que leen `Level` y los campos del plano: mejor sobre la forma nueva; si alguna va antes, esta historia recuenta sus archivos al empezar). En serie con 096, 088e, 089b, 088d y 092 (`TerrainPlanController.cs`), con 096 (`TrenchSight.cs`) y con 089b (`TrenchMarks.cs`). No toca `TerrainToolNode.cs`: compatible con 097 y 088e2.
-Desbloquea: 100.
+Desbloquea: 100b (la 100 no depende de esta: puede ir en paralelo).
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.

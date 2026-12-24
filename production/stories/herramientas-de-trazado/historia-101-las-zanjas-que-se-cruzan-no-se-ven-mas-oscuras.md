@@ -24,7 +24,7 @@
 
 ## Criterios de aceptación
 - [ ] Antes de escribir código se comprueba en la documentación de Godot 4.7 (context7) que la técnica existe en `StandardMaterial3D` y no cambia el dibujo de caminos; si no, la sesión para y lo dice (no se improvisa la alternativa).
-- [ ] Captura (la revisa el usuario): dos zanjas que se cruzan en X, una que se cruza a sí misma y el fantasma en un quiebro cerrado. Qué debe mirar: el cruce tiene el mismo tono que el resto, sin borde interior; si una es no construible, en el cruce se ve su rayado.
+- [ ] Captura (la revisa el usuario): dos zanjas que se cruzan en X, una que se cruza a sí misma, el fantasma en un quiebro cerrado y, si la 100b está integrada, una zanja ensanchada a mitad (dos trazos que comparten el punto de unión, con las piezas solapadas junto a él). Qué debe mirar: el cruce tiene el mismo tono que el resto, sin borde interior; si una es no construible, en el cruce se ve su rayado.
 - [ ] El plano de caminos y su fantasma se ven igual que antes (captura de comparación) y `PlanDrawing` no reconstruye la malla más veces que hoy.
 - [ ] Revisión de `godot-shaders-specialist` antes de pasar a `Implementada` (`.claude/rules/sesiones.md`, «Sombreadores y materiales»).
 - [ ] Sin ventana no se puede cerrar: se anota en la ficha y queda `Implementada` con «qué debe mirar».
