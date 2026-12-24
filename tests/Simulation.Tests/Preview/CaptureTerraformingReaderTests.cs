@@ -84,6 +84,28 @@ public sealed class CaptureTerraformingReaderTests
         Assert.Equal(area, Assert.Single(fake.Calls).Area);
     }
 
+    // Story herramientas-de-trazado 093b: what the preview fingerprints is what the owner will compare with.
+    [Fact]
+    public void Evaluate_ATrenchOverACapture_FingerprintsItsOrderAsTheStateDoes()
+    {
+        var world = new World();
+        var evaluator = new TerraformingPlanEvaluator(new SubstrateCatalogue(Substrates, ["silt"]));
+        var readers = new CaptureReaders(world.Capture(), Substrates, TerraformingSamples.Parameters);
+        var plan = new TerraformingPlan(
+            TerraformingAction.Excavate,
+            TerraformingForm.Line,
+            [[new Mm2(10_000, 20_000), new Mm2(20_000, 20_000)]],
+            2_000,
+            Metre);
+        var evaluation = new PlanEvaluation();
+
+        evaluator.Evaluate(plan, readers, evaluation);
+
+        var area = evaluator.CommandOf(plan, readers, default).Area;
+        Assert.NotEmpty(area);
+        Assert.Equal(world.OfTheState(area), evaluation.OrderFingerprint);
+    }
+
     private static void AssertSame(WorkOrderEvaluation expected, WorkOrderEvaluation actual)
     {
         Assert.Equal(expected.Reason, actual.Reason);
@@ -164,6 +186,9 @@ public sealed class CaptureTerraformingReaderTests
         }
 
         public WorkOrderEvaluation OverTheState(CellIndex[] strip) => _validation.Evaluate(Cut(strip));
+
+        public PlanFingerprint OfTheState(ImmutableArray<TargetCell> area) =>
+            WorkOrderFingerprint.Of([_validation.Evaluate(area.AsSpan())], _grid, Substrates);
 
         public WorkOrderEvaluation OverTheCapture(CellIndex[] strip) =>
             new CaptureReaders(Capture(), Substrates, TerraformingSamples.Parameters).Terraforming.Evaluate(Cut(strip));

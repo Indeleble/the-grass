@@ -73,7 +73,7 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
         "Performance",
         "CA1822:Mark members as static",
         Justification = "The view arms the command with the same evaluator it evaluated with (ADR-0016 D8).")]
-    public ConfirmWorkOrderCommand CommandOf(in TerraformingPlan plan, IWorldReaders world)
+    public ConfirmWorkOrderCommand CommandOf(in TerraformingPlan plan, IWorldReaders world, PlanFingerprint seen)
     {
         ArgumentNullException.ThrowIfNull(world);
         return new(TrenchPlan.Of(plan, world.Terrain).Area);

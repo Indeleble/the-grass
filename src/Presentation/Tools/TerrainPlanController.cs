@@ -363,7 +363,7 @@ internal sealed class TerrainConfirmation(
 
     private void Send(Pending pending)
     {
-        var command = evaluator.CommandOf(pending.Plan, pending.Readers);
+        var command = evaluator.CommandOf(pending.Plan, pending.Readers, default);
         var ticket = controller.Orders.Submit(in command, new OrderLabel(TerrainPlanController.ToolId, ++_ordersGiven));
         _queued.Add([.. Plan.Strokes]);
         _queuedTickets.Add(ticket);
