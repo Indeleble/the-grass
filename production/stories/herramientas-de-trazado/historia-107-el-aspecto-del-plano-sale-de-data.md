@@ -25,5 +25,11 @@
 - **Fallo inicial** (commit `b13b3bd4`): `BaseData_PlanView_HasTheStartingValues`, `Assert.Equal() Failure: Expected PlanViewParameters {…} Actual: null`; los 5 casos de rechazo, `Assert.NotNull() Failure`.
 - **Verde final**: `Simulation.Tests` `~Content` 2092/2092 y `~Architecture` 494/494; `Presentation.Tests` `~Tools` 638/638; `src/Game` compila sin avisos; `dotnet format --verify-no-changes` sin cambios. Arranque headless del juego sin errores de los archivos tocados.
 
+### Arreglos de la previa r747
+- Deuda 1: la marca del imán (`magnet_view`) y los textos de la herramienta de terreno (`trench_view`) salen de `drawing.jsonc`, con esquema; `schema_version` sigue en 1, sin migración. **Fallo inicial**: `CursorViewDataTests`, `Expected: MagnetViewParameters {…} Actual: null`, y 5 rechazos con `Assert.NotNull() Failure`. En código quedan los valores técnicos de la malla (altura sobre el terreno, lados, prioridad de dibujo). Se miran en la misma captura: la marca del imán, el aviso de la zanja y el tamaño junto al cursor, como antes.
+- Deuda 2: `GroundUnder` está en `CursorGround.cs` (commit `refactor`).
+
+- **Verde final de la rama tras los arreglos** (hallazgo 2): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2408 y Simulation 9327 pasan (1 omitido), 0 fallan. Lentas: `Content` 381, `Session` 30 y `SimCli` 27, 0 fallan. Solución sin avisos y `dotnet format --verify-no-changes` limpio.
+
 ## Revisión de código
 Autorrevisión sin cambios obligatorios; falta la revisión independiente previa a la integración.

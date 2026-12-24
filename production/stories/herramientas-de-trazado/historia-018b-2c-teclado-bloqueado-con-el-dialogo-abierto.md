@@ -51,6 +51,8 @@ Con error: 2, Superado: 9, Total: 11
 ```
 **Verde final**: `dotnet build` sin warnings, `dotnet format --verify-no-changes` limpio y `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2391 y Simulation 9314 pasan (1 omitido), 0 fallan. `tests/Presentation.Tests` entero: 2404 pasan.
 
+**Arreglo de la previa r747 (hallazgo 1)**: un arrastre en curso ya no mueve la cámara con el diálogo abierto ni al cerrarlo (`CameraController.CancelGesture`, `GestureRecognizer.Cancel` suelta también la pulsación que aún no arrastra). **Fallo inicial**: `CancelGesture_InTheMiddleOfADrag_*` y `CancelGesture_WithAButtonDownThatHasNotMoved_*`, `Assert.Equal() Failure: Values differ` (4 casos). **Verde**: `CameraControllerTests` y `GestureRecognizer*`, 58/58. CA-H018b2c-5 se mira también arrastrando con el botón central mientras se abre «Descartar».
+
 **Cobertura**: CA-H018b-7 y CA-H018b2c-3: `DialogInputGuardTests` (`Delivers_*`, `Blocks_WhileTheDialogIsOpen`). CA-H018b2c-2: tests de la 081b. El cableado en `Game` no tiene test: lo cubren las capturas.
 
 **Capturas pendientes (usuario; sesión sin MCP de Godot)**:
