@@ -63,7 +63,7 @@ Tests: `ToolPlanTests.cs`, `TrenchOptionsTests.cs` (y `PlanHistory`, si tiene lo
 - Que la consulta, el comando, el plano devuelto, la región y el dibujo usen el valor de cada trazo: **100b**.
 - Seleccionar un trazo de terreno y cambiarle el ancho o la profundidad (regla 15): sin historia aún; lo propone la principal en la épica.
 - La cota del relleno (089b): **no sigue esta regla**. Un área tiene una cota única (regla 19) y CA-58 la ajusta con vértices ya puestos; cortar en el clic siguiente dejaría un «polígono» de dos puntos, que la 089b descarta por área mínima, y otro que empieza a mitad. Con Rellenar activa el plano no tiene fuente de valor y no corta. `[PREGUNTA: la decisión del usuario del 2026-12-24 es sobre el ancho y la profundidad de la zanja; aplicada la recomendada: cambiar la cota con un área en curso cambia la cota de esa área entera, como ya dice CA-58, y no la de las áreas ya terminadas]`
-- La altura y el material del muro (088d): `[PREGUNTA: no decidido por el usuario; aplicada la recomendada: nada en esta historia; la 088d propone si un muro en modo lineal corta como la zanja]`.
+- La altura y el material del muro (088d): `[PREGUNTA: no decidido por el usuario; aplicada la recomendada: nada en esta historia; la 088d lo recoge en su criterio «Sin corte»: con Muro activa el plano no tiene fuente de `Size` y no corta]`.
 - Reabrir un trazo de terreno (`ToolPlan.Reopen` solo lo usa caminos; conserva `Size` por CA-H100-8).
 
 ## Dependencias

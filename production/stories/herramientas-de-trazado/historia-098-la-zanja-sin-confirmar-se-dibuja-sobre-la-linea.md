@@ -6,7 +6,7 @@
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24 (r743, previa r745: 4 archivos y en serie con 094, 096, 097 y 091; lazo y U estrecha; dónde se prueba cada criterio)
+> **Última actualización**: 2026-12-24 (r743, previa r745: 4 archivos y en serie con 094, 096, 097 y 091; lazo y U estrecha; dónde se prueba cada criterio; repaso m4: ruta `src/Game/Valley/ValleyView.cs`)
 
 ## Decisión tomada (usuario, 2026-12-24)
 Lo que menos le gusta de las capturas `production/informes/capturas/2026-12-24-088c-*` es que las diagonales salen en escalera, sin líneas rectas. Ya estaba decidido (D37, `production/informes/decisiones-2026-12-12.md`: la rejilla nunca se ve) y nunca llegó a una historia. El plano de terreno sin confirmar y el fantasma se dibujan sobre la línea trazada, con su ancho y bordes rectos, no casilla a casilla. El terreno ya excavado queda fuera: lo trata un prototipo aparte (pendiente del visto bueno del usuario).
@@ -41,11 +41,11 @@ Lo que menos le gusta de las capturas `production/informes/capturas/2026-12-24-0
 - [ ] Captura (la revisa el usuario): la misma escena de `2026-12-24-088c-1-antes-de-confirmar.png` (vertical, diagonal y quiebro, con fantasma), más un trazo no construible. Qué debe mirar: bordes rectos en la diagonal, ancho constante, un solo borde, trama por clase, ninguna casilla.
 
 ## Archivos
-Producción: 4 (≤ 5), recontados contra `9c472de5` tras la previa r745 (M1).
+Producción: 4 (≤ 5), recontados contra `9c472de5` tras la previa r745 (M1; m4: la ruta de `ValleyView.cs` corregida, el recuento no cambia).
 - src/Simulation/Geometry/StrokeBand.cs (`Outline`: pura, junto a `Polygons` para compartir las esquinas exactas; no la usa ningún proceso)
 - src/Presentation/Tools/TrenchMarks.cs (piezas desde `Outline`; sin `CellOutline`. Sin celdas, el parámetro `GridShape shape` del constructor primario (`:22`) queda sin leer: CS9113, que `Directory.Build.props:5` convierte en error; se quita)
 - src/Presentation/Tools/TrenchSight.cs (deja de pasar `shape` a `TrenchMarks` (`:40`); su propio `shape` (`:26`) queda también sin leer y se quita)
-- src/Game/ValleyView.cs (la construcción de `TrenchSight`, `:269`, sin `shape`)
+- src/Game/Valley/ValleyView.cs (la construcción de `TrenchSight`, `:269`, sin `shape`)
 Si al quitar `shape` saliera un quinto archivo de producción más allá de estos: parar y consultar.
 Tests: `tests/Simulation.Tests/Geometry/StrokeBandTests.cs`, `tests/Presentation.Tests/Tools/TrenchMarksTests.cs` (y `TrenchSightTests.cs` si alguno fija vértices).
 
@@ -61,7 +61,7 @@ En serie también con la 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyVie
 Desbloquea: 101.
 
 ## Deuda
-Pasar `tools/comprobar-deuda.ps1` al empezar. Saldrá TD-534 (el faldón del mapa) como EXACTA por `ValleyView.cs`: no se paga aquí, la paga [render 041](../render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md); el cambio de esta historia en ese archivo es solo quitar un argumento.
+Pasar `tools/comprobar-deuda.ps1` al empezar. Saldrá TD-534 (el faldón del mapa) como EXACTA por `src/Game/Valley/ValleyView.cs`: no se paga aquí, la paga [render 041](../render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md); el cambio de esta historia en ese archivo es solo quitar un argumento.
 
 ## Qué cambia en el hash, la huella y el soak
 Nada: `Outline` es una función pura que solo usa la presentación; las celdas, el comando y la huella no cambian. Basta el punto del día 1 12:00.
