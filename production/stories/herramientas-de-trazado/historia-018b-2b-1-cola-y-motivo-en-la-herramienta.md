@@ -1,7 +1,7 @@
 # Historia 018b-2b-1: Planos en cola y motivo del rechazo, en la herramienta
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada. 4 archivos de producción contra `main` en `25ba069d` (recontados en la sesión r638-2b: `PlanConfirmation.cs`, `RoadPlanController.cs`, `RoadToolFeed.cs`, `RoadRejectionTexts.cs` nuevo)
+> **Estado**: Hecha (2026-12-24)
 > **Capa**: Presentación
 > **Tipo**: Lógica (Presentation, con test)
 > **Estimación**: S
@@ -87,3 +87,6 @@ Autorrevisión (`/revisar-codigo`, sin subagente) tras el filtro sin modelo (`co
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias

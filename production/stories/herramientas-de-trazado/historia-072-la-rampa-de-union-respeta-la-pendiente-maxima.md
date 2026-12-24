@@ -1,7 +1,7 @@
 # Historia 072: La rampa de unión respeta la pendiente máxima del tipo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-24)
 > **Rama**: sesion/r543-072
 > **Capa**: Simulación + Presentación (razón nueva y su texto)
 > **Tipo**: Lógica
@@ -94,3 +94,6 @@ Autorrevisión de la sesión, tras el filtro sin modelo. Falta la revisión inde
 - EXACTA TD-481 (`TerrainFollowingProfile.cs`, rendimiento, «Medir»): no se paga aquí. Pide medir antes y tiene destino (`caminos/historia-010`); esta rama solo añade `MaxRiseOf` y no toca `PointAt` ni el perfil.
 - EXACTA TD-493 (`RoadPlanEvaluator.cs`, en espera de decisión): no la toca este cambio.
 - CARPETA (TD-465, 467, 495, 498, 499, 502, 526 y 529): ninguna ve cumplido su disparador; no tocan las rampas.
+
+## Notas de cierre
+**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias

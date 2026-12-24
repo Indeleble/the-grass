@@ -1,7 +1,7 @@
 # Historia 088b: Controlador de la zanja: trazo, ancho y profundidad, vista previa y confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-24)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -90,3 +90,6 @@ Autorrevisión de la sesión (sin subagentes, por norma), tras el filtro sin mod
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es de la 088c)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias

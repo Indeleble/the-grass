@@ -1,7 +1,7 @@
 # Historia 058: Los límites del trazo recto se construyen en un solo sitio
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-24)
 > **Capa**: Presentación (con un miembro nuevo en el lector de reglas de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -66,3 +66,5 @@ Autorrevisión tras el filtro sin modelo (premisas sin hallazgos; batería rápi
 - **Comportamiento:** las tres copias eran idénticas; el controlador y `PlanMarkModel` siguen usando el tipo 0 (la `[PREGUNTA]` aplicada de la 039/040 no cambia).
 - **Deuda** (`comprobar-deuda.ps1 -Archivos`): EXACTA **TD-527** la paga esta historia; EXACTA **TD-529** (`RoadPlanLimits.cs`) sigue en «Espera»: su disparador es la 051 o tocar `StraightStroke.cs`, que no se cumple. **TD-369** la paga CA-H058-4. Las CARPETA de `src/Simulation/Roads` no se ven afectadas (ninguna toca los límites del trazo).
 
+## Notas de cierre
+**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias

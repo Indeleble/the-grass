@@ -1,7 +1,7 @@
 # Historia 038: Las piezas de un plano de caminos (tramos, quiebros y uniones)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (sesión r434, 2026-12-20; criterios de núcleo revisados como `qa-tester` en el repaso r427 y cerrados en r431 y r433, APROBADA)
+> **Estado**: Hecha (2026-12-24)
 > **Capa**: Núcleo (geometría de caminos, sin Godot)
 > **Tipo**: Lógica
 > **Estimación**: M-L (Opus, como las de caminos 004-005)
@@ -112,3 +112,6 @@ Autorrevisión tras el filtro sin modelo (`comprobar-premisas.ps1` sin hallazgos
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (La función es pura y el evaluador no entra en el hash: basta el punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 040.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias

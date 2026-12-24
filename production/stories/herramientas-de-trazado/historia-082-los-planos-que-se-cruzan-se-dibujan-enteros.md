@@ -1,7 +1,7 @@
 # Historia 082: Los planos que se cierran o se cruzan se dibujan enteros
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (sesión r667-082; la 078 ya estaba en `main`)
+> **Estado**: Hecha (2026-12-24)
 > **Rama**: sesion/r667-082
 > **Capa**: Núcleo (el arreglo está en la simulación; el síntoma, en el dibujo)
 > **Tipo**: Lógica
@@ -113,3 +113,6 @@ Autorrevisión de la sesión (r667-082), después del filtro sin modelo (premisa
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (El lazo de cami_01 dibujado entero; una sesión sin ventana la deja pendiente.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-24 (cierre en lote) · **Evidencias**: 2026-12-24-bateria.md (commit 61e283c5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: usuario, 2026-12-24: cierra las de logica y datos con las decisiones de las sesiones tal como estan; acepta cerrar con hallazgos abiertos de la epica que no afectan a estas historias
