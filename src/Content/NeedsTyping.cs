@@ -65,7 +65,7 @@ internal static class NeedsTyping
             Level("urgent_threshold"),
             Level("shortage_threshold"),
             Level("shortage_factor"),
-            read.Optional(need, pointer, "lethal_exhausted_h"),
+            NeedsRules.IsLethal(need) ? read.Optional(need, pointer, "lethal_exhausted_h") : null,
             SourceOf(need),
             read.Optional(need, pointer, "service_duration_h") ?? default,
             need["scales_with_age"]?.GetValue<bool>() ?? false,

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
+using TheGrass.Simulation.Settlers.Needs;
 using static TheGrass.Content.NeedsJson;
 
 namespace TheGrass.Content;
@@ -25,10 +26,32 @@ internal sealed class NeedsRules : ICrossValidator
         var root = data.Document.Root!.AsObject();
         return Objects(root, "needs")
             .Select((need, index) => (need, pointer: $"/needs/{index}"))
-            .SelectMany(entry => NeedErrors(report, entry.need, entry.pointer, step))
+            .SelectMany(entry => LethalityErrors(report, entry.need, entry.pointer)
+                .Concat(NeedErrors(report, entry.need, entry.pointer, step)))
             .Concat(DuplicateIds(report, root))
             .Concat(DuplicateFuels(report, root))
             .Concat(WorkdayTimesOnTheStep(report, root, step));
+    }
+
+    // Apart from the other rules because a condition has these too.
+    private static IEnumerable<ContentError> LethalityErrors(FileReport report, JsonObject need, string pointer)
+    {
+        if (!IsLethal(need))
+        {
+            yield break;
+        }
+
+        var id = TextOf(need, "id");
+        if (!DeprivationDeath.HasCauseOfDeath(id))
+        {
+            yield return report.At($"{pointer}/lethal", $"need '{id}': it has no cause of death, so it cannot be lethal");
+        }
+
+        // A condition has no level to run out of, so only a level needs its hours.
+        if (TextOf(need, "kind") == "level" && !need.ContainsKey("lethal_exhausted_h"))
+        {
+            yield return report.At($"{pointer}/lethal", $"need '{id}': 'lethal_exhausted_h' is required when 'lethal' is true");
+        }
     }
 
     private static IEnumerable<ContentError> NeedErrors(FileReport report, JsonObject need, string pointer, int step)
@@ -51,11 +74,6 @@ internal sealed class NeedsRules : ICrossValidator
             yield return report.At($"{pointer}/service_threshold", $"need '{id}': 'service_threshold' must not be less than 'urgent_threshold'");
         }
 
-        if (need["lethal"]!.GetValue<bool>() && !need.ContainsKey("lethal_exhausted_h"))
-        {
-            yield return report.At($"{pointer}/lethal", $"need '{id}': 'lethal_exhausted_h' is required when 'lethal' is true");
-        }
-
         if (need.ContainsKey("points_per_unit") != need.ContainsKey("max_units_per_service"))
         {
             yield return report.At(pointer, $"need '{id}': 'points_per_unit' and 'max_units_per_service' go together");
@@ -71,6 +89,9 @@ internal sealed class NeedsRules : ICrossValidator
             yield return error;
         }
     }
+
+    // A condition may omit 'lethal'; the typing reads the lethal hours only when this holds.
+    internal static bool IsLethal(JsonObject need) => need["lethal"]?.GetValue<bool>() == true;
 
     private static bool IsServedByAmount(JsonObject source) => TextOf(source, "kind") switch
     {

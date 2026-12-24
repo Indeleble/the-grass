@@ -20,7 +20,9 @@ public sealed record NeedsStepPorts(
 public sealed class NeedsStepProcess(
     NeedsDefinition needs, SettlerTable settlers, Func<NeedsParts> parts, NeedsStepPorts ports) : IStepProcess
 {
-    private readonly int _restNeed = needs.Needs.First(need => need.Source.Kind == NeedSourceKind.Activity).Id;
+    // Null when a mod has no need that sleeping recovers.
+    private readonly int? _restNeed =
+        needs.Needs.FirstOrDefault(need => need.Source.Kind == NeedSourceKind.Activity)?.Id;
 
     public ProcessDescriptor Descriptor { get; } =
         new("needs.step", StepPhase.PerStep, Cadence.EveryStep, ["work.assign"], []);
@@ -56,9 +58,9 @@ public sealed class NeedsStepProcess(
             levels[need] = ports.Wear.Worn(need, levels[need], settler, asleep);
         }
 
-        if (asleep)
+        if (asleep && _restNeed is { } rest)
         {
-            levels[_restNeed] = ports.Service.Slept(levels[_restNeed], game.Shelter.HasPlace(settler));
+            levels[rest] = ports.Service.Slept(levels[rest], game.Shelter.HasPlace(settler));
         }
 
         game.Death.Run(settler, levels, ports.Commands);

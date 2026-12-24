@@ -406,7 +406,7 @@ public sealed class NeedsStepProcessTests
                 stepHours);
             var service = new NeedService(needs, new FlowScale(new Ratio(1, 1)), this, stepHours);
             Process = new NeedsStepProcess(
-                needs,Settlers, () => State.Parts, new NeedsStepPorts(wear, service, movement, _sink, this));
+                needs, Settlers, () => State.Parts, new NeedsStepPorts(wear, service, movement, _sink, this));
         }
 
         public NeedsSavableState State { get; }

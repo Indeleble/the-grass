@@ -116,13 +116,19 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         }
     }
 
+    /// <returns>Whether a need of this id can be lethal: the content rejects the others on load.</returns>
+    public static bool HasCauseOfDeath(string needId) => CauseFor(needId) is not null;
+
+    private static string CauseOf(NeedDefinition need) => CauseFor(need.TextId)
+        ?? throw new ArgumentException($"Need '{need.TextId}' is lethal but has no cause of death.");
+
     // The causes are a closed set of the life cycle, so a lethal need of a mod has none to give yet.
-    private static string CauseOf(NeedDefinition need) => need.TextId switch
+    private static string? CauseFor(string needId) => needId switch
     {
         "water" => DeathCauses.WaterDeprivation,
         "food" => DeathCauses.FoodDeprivation,
         "warmth" => DeathCauses.HeatDeprivation,
-        _ => throw new ArgumentException($"Need '{need.TextId}' is lethal but has no cause of death."),
+        _ => null,
     };
 
     // "More than" the lethal hours: the first whole step past them.

@@ -15,8 +15,9 @@ public sealed class ExhaustedRest(NeedsDefinition needs) : IHashableState, IDeat
 {
     private static readonly Ratio Zero = new(0, 1);
 
-    // The need that sleeping recovers.
-    private readonly NeedDefinition _rest = needs.Needs.First(need => need.Source.Kind == NeedSourceKind.Activity);
+    // The need that sleeping recovers; a mod may have none, and then nobody is ever forced to rest.
+    private readonly NeedDefinition? _rest =
+        needs.Needs.FirstOrDefault(need => need.Source.Kind == NeedSourceKind.Activity);
 
     // A row only while the settler is resting; the row itself says it all.
     private readonly ChildTable<SettlerId, byte> _resting = new();
@@ -33,7 +34,7 @@ public sealed class ExhaustedRest(NeedsDefinition needs) : IHashableState, IDeat
     /// </returns>
     public SettlerActivity? Override(SettlerId settler, SettlerActivity previous, ReadOnlySpan<Ratio> levels)
     {
-        if (!Update(settler, levels[_rest.Id]))
+        if (_rest is not { } rest || !Update(settler, rest, levels[rest.Id]))
         {
             return null;
         }
@@ -55,9 +56,11 @@ public sealed class ExhaustedRest(NeedsDefinition needs) : IHashableState, IDeat
         TableExport.WriteRows(writer, _resting);
     }
 
-    internal void Import(ICanonicalReader reader) => SettlerRows.Read(reader, _resting, static _ => default);
+    // Without a need to recover, the saved rows are read past: nothing would ever lift them.
+    internal void Import(ICanonicalReader reader) =>
+        SettlerRows.Read(reader, _rest is null ? new ChildTable<SettlerId, byte>() : _resting, static _ => default);
 
-    private bool Update(SettlerId settler, Ratio level)
+    private bool Update(SettlerId settler, NeedDefinition rest, Ratio level)
     {
         var resting = IsResting(settler);
         if (!resting && level <= Zero)
@@ -66,7 +69,7 @@ public sealed class ExhaustedRest(NeedsDefinition needs) : IHashableState, IDeat
             return true;
         }
 
-        if (resting && level > _rest.ShortageThreshold)
+        if (resting && level > rest.ShortageThreshold)
         {
             _resting.RemoveParent(settler);
             return false;
