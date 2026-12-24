@@ -85,6 +85,7 @@ internal static class LifecycleStateCodec
         var lastBirths = ReadByMother(reader, count, mother => new LastBirthRow(mother, ReadRatio(reader)));
 
         Require(reader.ReadCount() == 0 && reader.ReadCount() == 0, "there are trees, which this version has not");
+        LifecycleCoherence.Require(sheets, pregnancies);
         return new SavedLifecycle(sheets, pregnancies, lastBirths);
     }
 
@@ -202,7 +203,7 @@ internal static class LifecycleStateCodec
         return new Ratio(numerator, denominator);
     }
 
-    private static void Require(bool condition, string problem)
+    internal static void Require(bool condition, string problem)
     {
         if (!condition)
         {
