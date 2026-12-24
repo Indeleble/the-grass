@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
@@ -39,6 +40,9 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
 
     // A unit conversion: rises are given in millionths of the run.
     private const int PartsPerMillion = 1_000_000;
+
+    // A unit conversion: the runs along a curve are kept finer than the grid of the plane.
+    private const int UmPerMm = 1_000;
 
     private readonly SortedDictionary<int, RampedPiece> _pieces = [];
 
@@ -139,18 +143,68 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     private static bool IsSteeper(Ramp ramp, Func<Mm2, long, int> level, RampLimits limits)
     {
         var lengths = TerrainFollowingProfile.LengthsOf(ramp.PieceAxis.Span);
+        var turns = TurnsOf(ramp.PieceAxis.Span);
         var stations = SamplesOf(ramp).Select(at => (At: at, Station: StationAt(ramp, lengths, at))).ToList();
 
         return LinesOf(limits.WidthMm).Any(offsetMm =>
         {
+            var shortenings = ShorteningsOf(lengths, turns, offsetMm);
             var samples = stations
-                .Select(station => (station.At, Height: level(station.Station.Beside(offsetMm), station.At)))
+                .Select(station => (
+                    RunUm: (station.At * UmPerMm) - ShortenedUm(ramp, lengths, shortenings, station.At),
+                    Height: level(station.Station.Beside(offsetMm), station.At)))
                 .ToList();
 
             return samples.Zip(samples.Skip(1)).Any(pair =>
-                (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits) * PartsPerMillion
-                > (Int128)limits.MaxRisePpm * (pair.Second.At - pair.First.At) * GroundSurface.TenthMmPerMm);
+                (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits)
+                    * PartsPerMillion * UmPerMm
+                > (Int128)limits.MaxRisePpm * (pair.Second.RunUm - pair.First.RunUm) * GroundSurface.TenthMmPerMm);
         });
+    }
+
+    // The tangent of half the turn at each vertex, positive towards the side of the positive offsets. An end of the
+    // axis turns as its neighbour does: its chord may be one of an arc that goes on past it.
+    private static double[] TurnsOf(ReadOnlySpan<Mm2> axis)
+    {
+        var turns = new double[axis.Length];
+        for (var i = 1; i < axis.Length - 1; i++)
+        {
+            var (ax, az) = ((long)axis[i].X - axis[i - 1].X, (long)axis[i].Z - axis[i - 1].Z);
+            var (bx, bz) = ((long)axis[i + 1].X - axis[i].X, (long)axis[i + 1].Z - axis[i].Z);
+            var denominator = (DetMath.Sqrt((ax * ax) + (az * az)) * DetMath.Sqrt((bx * bx) + (bz * bz)))
+                + (ax * bx) + (az * bz);
+            turns[i] = denominator > 0 ? ((ax * bz) - (az * bx)) / denominator : 0;
+        }
+
+        if (axis.Length > 2)
+        {
+            (turns[0], turns[^1]) = (turns[1], turns[^2]);
+        }
+
+        return turns;
+    }
+
+    // How much shorter than each chord the line beside it is, on the inside of a curve. The outside is read with
+    // the run of the axis, which is never longer than its own.
+    private static long[] ShorteningsOf(long[] lengths, double[] turns, int offsetMm) =>
+        [.. lengths.Select((length, i) => i == 0
+            ? 0L
+            : Math.Clamp(
+                GeoRound.ToInt32(offsetMm * (turns[i - 1] + turns[i]) * UmPerMm), 0L, (length - lengths[i - 1]) * UmPerMm))];
+
+    // How much shorter than the axis the line beside it is from the start of the piece to a distance along.
+    private static long ShortenedUm(Ramp ramp, long[] lengths, long[] shortenings, long alongSectionMm)
+    {
+        var distance = alongSectionMm - ramp.PieceFromMm;
+        long total = 0;
+        for (var chord = 1; chord < lengths.Length && lengths[chord - 1] < distance; chord++)
+        {
+            var run = lengths[chord] - lengths[chord - 1];
+            var covered = Math.Min(distance - lengths[chord - 1], run);
+            total += run == 0 ? 0 : (long)Exact.Rounded((Int128)shortenings[chord] * covered, run);
+        }
+
+        return total;
     }
 
     // The axis and the two edges of a section, as how far beside the axis they lie.
