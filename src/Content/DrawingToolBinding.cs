@@ -24,7 +24,11 @@ public sealed record DrawingToolParameters(
     double DefaultTrenchDepthM,
     double MaxTrenchDepthM,
     double MinAreaM2,
-    string DefaultWallMaterial);
+    string DefaultWallMaterial)
+{
+    /// <summary>How what the tools draw looks.</summary>
+    public PlanViewParameters? PlanView { get; init; }
+}
 
 /// <summary>How the parameters of the drawing tools are loaded from data/.</summary>
 public static class DrawingToolBinding
