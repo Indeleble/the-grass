@@ -15,14 +15,13 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 | Qué falta | Qué bloquea | Quién lo cierra |
 |---|---|---|
 | **Permiso P-V**: carpetas `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` | 002, 004, 007 y 026 (la otra lista, la 030b, no lo necesita) | Usuario (pregunta 1) |
-| **Tabla de capas de ADR-0008 (D9)**: añadir la hierba, 24 MB a 4 km. Con 104 ya contados da 128, justo el tope. Es un documento aprobado | 027 y, detrás, 028 a 032b (menos la 030b) | Usuario; lo escribe la principal (pregunta 5) |
 | **Origen de la evaporación por estación (ET0)** | 034 y toda la humedad de hidrología, desde su 032a | Usuario (pregunta 2) |
 | **Humedad del suelo**: hidrología 032a → 032b → 033a → 033b, y 034a → 034b. Todas `Lista`, ninguna hecha | 021, 021b, 038 | Épica de hidrología |
 | **Humedad en la tarjeta gráfica**: hidrología 035 y 039a a 039c. El juego calcula ahí el agua; hasta entonces solo tienen humedad las pruebas y SimCli | Verlo en el juego: 039 | Épica de hidrología |
 
 **Lo que ha dejado de bloquear con solo hierba:**
 - **El spike de ecología.** Lo que le quedaba por resolver era el coste de las plantas, el suelo y las copas, y cuánto tarda en morir un árbol. El coste de la hierba lo mide la 028, con un límite; si no lo cumple, se para y se hace una historia de arreglo. El spike sigue haciendo falta para lo aplazado (025, 033).
-- **La memoria de la hierba seca.** El usuario pide conservar su masa y cabe: lo que se pasaba del tope era la capa del consumo de las plantas (033), que queda para después. Falta solo escribirlo en ADR-0008.
+- **La memoria de la hierba seca.** El usuario pide conservar su masa y cabe: lo que se pasaba del tope era la capa del consumo de las plantas (033), que queda para después. Escrito en ADR-0008 D9 el 2026-12-24.
 
 **La evaporación sí sigue bloqueando**, y es lo primero de la cadena: sin ella el suelo no se seca en verano y la hierba no se agostaría.
 
@@ -30,7 +29,7 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 | Fase | Historias | Qué se nota al acabarla | Espera a |
 |---|---|---|---|
 | Fase 1: Las cuentas de la hierba | 002, 004, 007, 026 | Nada en pantalla: el juego sabe cuánto crece o se seca la hierba de un sitio, y está probado | P-V |
-| Fase 2: La hierba existe en la partida | 027 a 029 | Nada en pantalla: cada trozo de suelo lleva su hierba, verde y seca, y se guarda | ADR-0008 |
+| Fase 2: La hierba existe en la partida | 027 a 029 | Nada en pantalla: cada trozo de suelo lleva su hierba, verde y seca, y se guarda | Fase 1 |
 | Fase 3: La hierba se ve | 030 a 032b | El suelo se pinta de verde o de pajizo, con hierba de prueba | Fase 2 (la 030b, a nada) |
 | Fase 4: La hierba sigue al agua de verdad | 034, 021, 021b | En las pruebas, la ribera empieza verde y la hierba sigue al río y a las obras | ET0 e hidrología 032a a 034b |
 | Fase 5: Comprobación | 038, 039 | La escena entera en el juego: zanja, presa y verano seco, vista por el usuario | Todo, e hidrología 039c |
@@ -45,7 +44,7 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 | ADR-0002 | Cierre del día en la fase 3, tras hidrología, ≤ 50 ms | aprobado |
 | ADR-0004 | Números exactos | aprobado |
 | ADR-0007, ADR-0012, ADR-0029 | Datos, guardado y montaje en la raíz | aprobado |
-| ADR-0008 | Capas por celda y tope de memoria | aprobado (su tabla, por actualizar) |
+| ADR-0008 | Capas por celda y tope de memoria | aprobado |
 | ADR-0010 | La hierba se publica por trozo sucio | aprobado |
 | ADR-0013 | Foto diaria de la humedad | aprobado |
 | ADR-0017 (D3, R21) | La hierba es un tinte del terreno con cuota propia | aprobado |
@@ -73,7 +72,7 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Lista | 0004 |
 | 007 | [La hierba crece y se agosta en una celda](../stories/vegetacion/historia-007-formula-de-la-hierba.md) | Lógica | Lista | 0004 |
 | 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Lista | 0008 |
-| 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Bloqueada (fila en ADR-0008) | 0008, 0002 |
+| 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Bloqueada (007) | 0008, 0002 |
 | 028 | [La hierba sigue al agua cada día](../stories/vegetacion/historia-028-paso-diario-de-la-hierba.md) | Lógica | Bloqueada (027) | 0002, 0013 |
 | 029 | [La hierba en la partida: montaje y guardado](../stories/vegetacion/historia-029-hierba-en-la-partida.md) | Integración | Bloqueada (028) | 0029, 0012, 0008 |
 | 030 | [El verdor de cada celda se publica](../stories/vegetacion/historia-030-publicar-el-verdor.md) | Integración | Bloqueada (029) | 0010 |
@@ -125,7 +124,7 @@ No se reparten. Cada ficha dice en su estado qué era antes («Antes: lista» o 
 - **En arena y grava la hierba será rala.** Con la fertilidad aprobada, y aunque sobre agua, la hierba llega al 100 % en limo y arcilla, al 37 % en arena y al 12 % en grava. Si la zanja o la presa caen en grava, casi no se notará (pregunta 14).
 - **El río no se seca en verano:** baja al 10 % del caudal de primavera. La orilla del propio río puede seguir verde sin presa; el contraste se verá en lo que solo moja la presa. Lo mide la 038.
 - **Hoy no llueve en la partida** (no hay clima). El erial no reverdece nunca; todo el verde sale del río, la zanja y la presa.
-- **La memoria queda en el tope exacto** (128 MB a 4 km): la próxima capa por celda, de quien sea, no cabe sin subirlo.
+- **La memoria queda en el tope exacto** (128 MB a 4 km): la próxima capa por celda, de quien sea, no cabe sin subirlo. Antes de ella se estudia si se puede subir (ADR-0008, pregunta 11).
 - **Hueco entre épicas:** hidrología 034b publica la humedad, pero nadie cambia el lector vacío de la partida. Lo recoge la 021.
 
 ## Archivos disputados
@@ -173,7 +172,7 @@ Del MVP:
 1. `[PREGUNTA]` Permiso P-V: ¿se crean `src/Simulation/Vegetation/` y su carpeta de tests? Recomendado: sí.
 2. `[PREGUNTA]` ¿De dónde sale la evaporación de cada estación? Recomendado: cuatro valores en `data/water/hydrology/` hasta que haya clima (4, 7, 3 y 1 mm al día, los aprobados), antes de hidrología 032a. Hay que preguntarlo porque la especificación de hidrología dice que esos valores son de clima.
 3. `[PREGUNTA: aplicada la recomendada]` Fertilidad fija por sustrato en datos (grava 2,5; arena 7,5; limo 20; arcilla 25) hasta que haya sistema de suelo.
-5. `[PREGUNTA]` La hierba seca se guarda (decidido: el recorte pide conservar su masa). Falta el sí para añadir la hierba a la tabla de ADR-0008, que deja la rejilla en 128 de 128 MB. Recomendado: sí.
+5. Resuelta (usuario, 2026-12-24): «Añade la hierba». Está en la tabla de ADR-0008 D9 y la rejilla queda en 128 de 128 MB. Si se puede subir el límite, ADR-0008 pregunta 11.
 8. Resuelta por el recorte: la fase 1 no espera al spike.
 11. `[PREGUNTA: aplicada la recomendada]` CA-18 pide que en el erial la hierba sea 0 tras el primer verano. Con el agostamiento aprobado (0,03 por día) solo es exacto donde nunca hubo hierba; donde la había queda el 6,5 %. Recomendado: dejar los valores y aclarar CA-18 en `pruebas.md` (borrador). La alternativa, subir el agostamiento a 0,05 (quedaría un 1 %), cambia la especificación.
 12. Resuelta por el recorte: plantar a mano no entra en el MVP.
