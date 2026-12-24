@@ -118,6 +118,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
         _channels.TryGetValue(face.Value, out channel);
 
+    /// <summary>What the soil substeps have taken off the map since the last load.</summary>
+    internal SoilLosses SoilLosses { get; }
+
     public void Load(WaterState state)
     {
         ArgumentNullException.ThrowIfNull(state);

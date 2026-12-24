@@ -62,6 +62,9 @@ public sealed class WaterState
 
     public GridShape Shape { get; }
 
+    /// <summary>The water of the soil under the sheet; null in a game without soil water.</summary>
+    public SoilWater? Soil { get; init; }
+
     /// <summary>
     /// Copies the whole state into buffers of the caller, one call per buffer: the water of every cell, the flow
     /// of every face by its single precision bits, so that it never goes through double, and its remainder.

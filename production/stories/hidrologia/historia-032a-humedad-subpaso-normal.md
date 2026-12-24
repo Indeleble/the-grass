@@ -1,11 +1,11 @@
 # Historia 032a: El subpaso normal de humedad en la gemela
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-032a-subpaso-de-humedad
+> **Rama**: sesion/r767-humedad
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24 (revisadas dependencias y código: sigue `Lista`)
 
@@ -56,7 +56,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SoilStepTests" -m:1` con solo las firmas: 13 fallan, 0 pasan. Aserciones que fallan:
+- `ARiverlessGame_ReceivesEveryInputButTheRiver`: `Assert.Equal() Failure: Collections differ` (se pierde `ChannelEdits`).
+- `SoilWork_WithoutItsLayers_…`: `Assert.Throws() Failure: No exception was thrown`.
+- `Result_IsTheSame_…` (3 casos): `Assert.NotEqual() Failure … SoilLosses { Evaporated = 0, Percolated = 0 }`.
+- Los otros 8: `Assert.Equal() Failure: Expected: True, Actual: False` (el solver no exporta el agua del suelo que cargó).
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

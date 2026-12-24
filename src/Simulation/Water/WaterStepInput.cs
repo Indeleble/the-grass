@@ -20,10 +20,23 @@ public readonly record struct WaterDeposit(CellIndex Cell, int Units);
 public readonly record struct RegionalRain(int Region, int UnitsPerCell);
 
 /// <summary>
+/// What the soil water of the map runs on (ADR-0013 D9). It goes in with the first soil work after a load.
+/// </summary>
+/// <param name="Layers">The layers of every cell; they do not change while a step runs.</param>
+/// <param name="Closed">The faces no lateral moisture goes through.</param>
+/// <param name="DryMoistureQ16">"humedad_seco_max_pct" as a fraction in Q16.</param>
+public sealed record SoilGround(SoilLayers Layers, ClosedFaces Closed, int DryMoistureQ16);
+
+/// <summary>The soil moisture substep that runs with a step (ADR-0013 D2).</summary>
+/// <param name="NaturalDaysQ16">The time it integrates, as <see cref="SoilSubstepPlanner"/> gives it.</param>
+/// <param name="Et0PerDay">Reference evapotranspiration of the date of the step, in units f a natural day.</param>
+public readonly record struct SoilSubstepInput(int NaturalDaysQ16, long Et0PerDay);
+
+/// <summary>
 /// What the simulation gives a solver for one step (agua-nucleo §2). Every list is in its canonical order, with
 /// no repeated key, so that the result does not depend on who asked first.
 /// </summary>
-public sealed class WaterStepInput
+public sealed record WaterStepInput
 {
     private readonly IReadOnlyList<BedElevationEdit> _elevationEdits = [];
     private readonly IReadOnlyList<ChannelEdit> _channelEdits = [];
@@ -33,6 +46,7 @@ public sealed class WaterStepInput
     private readonly IReadOnlyList<RegionalRain> _rain = [];
     private readonly IReadOnlyList<WaterDeposit> _riverInflows = [];
     private readonly IReadOnlyList<CellIndex> _outlets = [];
+    private readonly IReadOnlyList<WaterDeposit> _soilAdditions = [];
 
     /// <summary>By cell.</summary>
     public IReadOnlyList<BedElevationEdit> ElevationEdits
@@ -104,6 +118,25 @@ public sealed class WaterStepInput
             rain => rain.UnitsPerCell,
             nameof(Rain));
     }
+
+    /// <summary>The ground of the soil, or null in a step that brings none.</summary>
+    public SoilGround? SoilGround { get; init; }
+
+    /// <summary>Null in a step without a soil substep.</summary>
+    public SoilSubstepInput? SoilSubstep { get; init; }
+
+    /// <summary>Water put into the soil, by cell: it fills the gap of the layer and the rest goes to the sheet.</summary>
+    public IReadOnlyList<WaterDeposit> SoilAdditions
+    {
+        get => _soilAdditions;
+        init => _soilAdditions = NotNegative(
+            Ordered(value, addition => addition.Cell.Value, nameof(SoilAdditions)),
+            addition => addition.Units,
+            nameof(SoilAdditions));
+    }
+
+    /// <summary>The same step with a river that brings no water (D104).</summary>
+    public WaterStepInput WithoutRiver() => throw new NotImplementedException();
 
     // A negative amount would make water out of nothing.
     private static ReadOnlyCollection<T> NotNegative<T>(
