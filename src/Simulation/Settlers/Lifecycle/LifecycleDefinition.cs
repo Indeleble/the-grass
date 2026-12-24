@@ -58,5 +58,6 @@ public sealed record LifecycleDefinition(
         writer.WriteRatios(FemaleProbability, Orientation.Heterosexual, Orientation.Homosexual, Orientation.Bisexual);
         writer.WriteRatio(Funerary.MinViability);
         writer.WriteTexts(Funerary.Species);
+        // Cadences are left out: how often the view gets a datum is not part of the simulation.
     }
 }
