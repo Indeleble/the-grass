@@ -2,17 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary><c>terraforming.confirm</c>: a drawn area with the level asked for in each of its cells, and the
 /// retaining walls drawn with it.</summary>
+/// <param name="Fingerprint">Of what the player saw (<see cref="WorkOrderFingerprint"/>). Missing when the
+/// command does not come from a preview, as that of a mod: only the state is checked then.</param>
 /// <remarks>Player, mod and validation mode send the same command (terraforming, rule 16).</remarks>
 public readonly record struct ConfirmWorkOrderCommand(
     ImmutableArray<TargetCell> Area,
     ImmutableArray<WallLine> Walls = default,
-    ImmutableArray<WorkOrderPart> Batch = default) : ICommand<WorkOrders>
+    ImmutableArray<WorkOrderPart> Batch = default,
+    PlanFingerprint Fingerprint = default) : ICommand<WorkOrders>
 {
     // An order without walls can leave them out: the queue rejects an unset array.
     public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
@@ -22,7 +26,7 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 5,
+        Version: 6,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 

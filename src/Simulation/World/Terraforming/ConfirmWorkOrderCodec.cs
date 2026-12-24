@@ -3,6 +3,7 @@ using System.IO;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -14,13 +15,15 @@ public static class ConfirmWorkOrderCodec
 
     // Each cell of the area as its index and its level, and from version 2 each wall as its facing, its material,
     // from version 3 the height it asks for if any, from version 4 its flat crown if any, and its cells; all in the
-    // order of the command. From version 5, the other orders of the batch, each as the first.
+    // order of the command. From version 5, the other orders of the batch, each as the first. From version 6, the
+    // fingerprint at the end.
     private sealed class Codec : ICommandCodec<ConfirmWorkOrderCommand>
     {
         private const int FirstVersionWithWalls = 2;
         private const int FirstVersionWithHeights = 3;
         private const int FirstVersionWithFlatCrowns = 4;
         private const int FirstVersionWithBatches = 5;
+        private const int FirstVersionWithFingerprint = 6;
 
         public void Write(in ConfirmWorkOrderCommand command, ICanonicalWriter writer)
         {
@@ -30,6 +33,9 @@ public static class ConfirmWorkOrderCodec
             {
                 WritePart(writer, area, walls);
             }
+
+            writer.Write(command.Fingerprint.IsValid);
+            writer.Write(unchecked((long)command.Fingerprint.Value));
         }
 
         public ConfirmWorkOrderCommand Read(ICanonicalReader reader, int version)
@@ -46,7 +52,20 @@ public static class ConfirmWorkOrderCodec
                 }
             }
 
-            return new ConfirmWorkOrderCommand(area, walls, batch.ToImmutable());
+            return new ConfirmWorkOrderCommand(
+                area, walls, batch.ToImmutable(), ReadFingerprint(reader, version));
+        }
+
+        private static PlanFingerprint ReadFingerprint(ICanonicalReader reader, int version)
+        {
+            if (version < FirstVersionWithFingerprint)
+            {
+                return default;
+            }
+
+            var isValid = reader.ReadBoolean();
+            var value = unchecked((ulong)reader.ReadInt64());
+            return isValid ? new PlanFingerprint(value) : default;
         }
 
         private static void WritePart(

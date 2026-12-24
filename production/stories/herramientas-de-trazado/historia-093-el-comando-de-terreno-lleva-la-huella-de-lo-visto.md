@@ -1,13 +1,13 @@
 # Historia 093: El dueño del terreno comprueba la huella de lo que el jugador vio
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r731-terreno-093
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r728: escrita desde TD-462; corregida tras la previa r729 y partida en 093 y 093b)
+> **Última actualización**: 2026-12-24 (r731: implementada; evidencias y revisión propia)
 
 ## Contexto
 **Origen**: TD-462. `terraforming.confirm` no lleva huella, y ADR-0003 D7 y ADR-0016 D7 la piden: el dueño recalcula al aplicar y, si no coincide, rechaza entero con «el resultado ha cambiado».
@@ -38,14 +38,16 @@
 - Una huella válida que no coincide se rechaza entera con `RejectionReasons.ResultChanged`, y manda sobre el motivo de no construible (mismo orden que en caminos).
 
 ## Criterios de aceptación
-- [ ] Test antes que la implementación (aserción que falla: el comando se acepta): con un comando que lleva `WorkOrderFingerprint.Of` de la evaluación vista, si antes de aplicarlo cambia la cota de una celda de la zanja de modo que el encargo sigue siendo construible con otro trabajo, se rechaza con `ResultChanged` y no se crea ningún encargo.
-- [ ] Material: si cambia solo el sustrato o la roca de una columna de la zanja (mismas celdas, cotas y trabajo), se rechaza con `ResultChanged`.
-- [ ] Huella de celdas: un talud más o menos con el mismo trabajo da otro valor (test directo con dos evaluaciones construidas a mano); un motivo distinto, también; y un muro de otro material o coronación, también.
-- [ ] Acopios: si entre la evaluación y la aplicación cambia solo el número de acopios automáticos previstos, se acepta.
-- [ ] Sin cambios entre la evaluación y la aplicación: se acepta. Un cambio del terreno fuera de la huella del encargo no lo rechaza.
-- [ ] Un comando sin huella (`default`) se comporta como hoy; los tests existentes de confirmación siguen en verde sin ponerla.
-- [ ] Lote: la huella se calcula sobre las evaluaciones de todas las partes en orden (`WorkOrderBatch.EvaluateAll`); un cambio en la segunda parte rechaza el lote entero.
-- [ ] Códec versión 6: la huella va al final (validez y valor); ida y vuelta da el mismo comando; los bytes de las versiones 1 a 5 se siguen leyendo, sin huella.
+Tests en `ConfirmWorkOrderFingerprintTests` salvo que se diga otro.
+
+- [x] Test antes que la implementación (aserción que falla: el comando se acepta): con un comando que lleva `WorkOrderFingerprint.Of` de la evaluación vista, si antes de aplicarlo cambia la cota de una celda de la zanja de modo que el encargo sigue siendo construible con otro trabajo, se rechaza con `ResultChanged` y no se crea ningún encargo. (`Confirm_TheGroundOfTheTrenchChangedSinceItWasSeen_IsRejectedAsResultChanged`)
+- [x] Material: si cambia solo el sustrato o la roca de una columna de la zanja (mismas celdas, cotas y trabajo), se rechaza con `ResultChanged`. (`Confirm_OnlyTheMaterialOfAColumnChanged_IsRejectedAsResultChanged`)
+- [x] Huella de celdas: un talud más o menos con el mismo trabajo da otro valor (test directo con dos evaluaciones construidas a mano); un motivo distinto, también; y un muro de otro material o coronación, también. (`Of_ABatterCellMoreOrLessWithTheSameWork_IsAnotherValue`, `Of_AnotherReason_IsAnotherValue`, `Of_AWallOfAnotherMaterialOrCrown_IsAnotherValue`)
+- [x] Acopios: si entre la evaluación y la aplicación cambia solo el número de acopios automáticos previstos, se acepta. (`Confirm_OnlyTheForecastOfAutomaticStockpilesChanged_IsAccepted`)
+- [x] Sin cambios entre la evaluación y la aplicación: se acepta. Un cambio del terreno fuera de la huella del encargo no lo rechaza. (`Confirm_NothingChanged_IsAccepted`, `Confirm_TheGroundChangedOutsideTheFootprint_IsAccepted`)
+- [x] Un comando sin huella (`default`) se comporta como hoy; los tests existentes de confirmación siguen en verde sin ponerla. (`Confirm_WithoutAFingerprint_OnlyTheStateIsChecked`; batería de `Terraforming`)
+- [x] Lote: la huella se calcula sobre las evaluaciones de todas las partes en orden (`WorkOrderBatch.EvaluateAll`); un cambio en la segunda parte rechaza el lote entero. (`Confirm_ABatchWhoseSecondPartChanged_IsRejectedWhole`, `Confirm_ABatchAsItWasSeen_IsAccepted`)
+- [x] Códec versión 6: la huella va al final (validez y valor); ida y vuelta da el mismo comando; los bytes de las versiones 1 a 5 se siguen leyendo, sin huella. (`Codec_*`; versiones 1 a 4 en `ConfirmWorkOrderTests`, `WallTests` y `WorkOrderBatchTests`)
 
 ## Archivos
 Producción: 5 (≤ 5).
@@ -78,11 +80,44 @@ Tests: `tests/Simulation.Tests/World/Terraforming/ConfirmWorkOrderFingerprintTes
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: reproducido el 2026-12-24, al reanudar, con `src/` puesto como en el commit de tests `0ebb61f9` (`git checkout 0ebb61f9 -- src`, restaurado después; sin tocar el historial). `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ConfirmWorkOrderFingerprintTests"`: **10 fallan, 7 pasan** de 17. Los que pasan son los de aceptación y los de «sin huella», que describen lo que ya se hacía. Líneas del fallo:
+```
+Confirm_TheGroundOfTheTrenchChangedSinceItWasSeen_IsRejectedAsResultChanged [FAIL]
+  Assert.False() Failure  Expected: False  Actual: True          (el comando se acepta)
+Confirm_ABatchWhoseSecondPartChanged_IsRejectedWhole [FAIL]
+  Assert.False() Failure  Expected: False  Actual: True
+Confirm_AStaleFingerprintOfAnOrderThatCannotBeBuiltAnyMore_IsResultChanged [FAIL]
+  Expected: ReasonCode { Id = -1 }  Actual: ReasonCode { Id = 4 }
+Codec_WritesAndReadsBackTheFingerprint [FAIL]
+  Expected: PlanFingerprint { Value = 18446744073709551614, IsValid = True }  Actual: { Value = 0, IsValid = False }
+Of_AnotherReason_IsAnotherValue [FAIL]
+  Assert.NotEqual() Failure  Expected: Not { Value = 0 }  Actual: { Value = 0 }
+```
+**Verde final** (2026-12-24, sobre `11251a2c`):
+- `dotnet build`: 0 advertencias, 0 errores. `dotnet format TheGrass.sln --verify-no-changes`: sin cambios.
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Terraforming"` (lentas incluidas): 903 pasan, 0 fallan.
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2332 pasan; Simulation 9303 pasan, 1 omitido, 0 fallan.
+- `SimCli --seed 1 --days 1` (Release): día 1 12:00 `85950f9b58720786`, 24:00 `6a4b46b6f363a794`, `data_hash` `3a7cf57c…`, sin infracciones de conservación. Son los valores posteriores al cambio de caudal (`production/informes/diagnosticos/caudal-r710-2026-12-23.md`): la historia no cambia el hash.
+- `tools/comprobar-premisas.ps1`: sin hallazgos.
+
+**Deuda** (`comprobar-deuda.ps1 -Rama`): EXACTA TD-462, que queda pagada cuando entre la 093b. CARPETA TD-459, 482, 483, 503, 505, 508, 509, 510 y 511: ningún disparador cumplido (no se tocan estados de tramos, muros, taludes, comprometido ni vaciado; en la previsión de acopios solo se expone la suma ya calculada).
+
+**Archivos reales**: los 5 de «## Archivos», `docs/20-arquitectura/glosario-de-identificadores.md` (versión 6 del comando, reclamado), `ConfirmWorkOrderFingerprintTests.cs` (nuevo) y `ConfirmWorkOrderTests.cs` (versión 6). `WallTests` y `WorkOrderBatchTests` no cambian: escriben versiones antiguas, que se siguen leyendo.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Basta el punto del día 1, ver «Qué cambia en el hash».)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [ ] /revisar-codigo aprobado. (Revisión propia abajo; falta la independiente antes de integrar.)
+
+## Revisión de código
+2026-12-24, propia de la sesión (no sustituye a la revisión independiente previa a integrar). Filtro sin modelo y baterías: ver «Verde final». Diff `85ef7aed..11251a2c`. **Sin defectos serios ni medios.**
+
+- Arquitectura y determinismo: solo `Simulation`, sin Godot. La huella se escribe en orden estable (partes en orden del comando, celdas ya ordenadas, sustratos en `SortedDictionary`).
+- El manejador evalúa con la huella antes que el motivo de no construible, como caminos. Un encargo no construible no tiene tramos, así que no se piden volúmenes de celdas fuera del mapa.
+- Códec: versión 6 con validez y valor al final; las anteriores se leen sin huella.
+- Menor, descartado: `WorkOrderValidation.cs` pasa de las 300 líneas orientativas; ya las pasaba y la historia añade unas 13.
+- Menor, descartado: el ajuste de la versión 5 → 6 en `ConfirmWorkOrderTests` va en el commit `feat`, no en el `test`.
+- Nota, no es defecto de esta historia: los tramos de vaciado (trabajo 0) no entran en la huella. Un acopio que aparezca dentro de la huella del encargo entre la vista y la aplicación no lo rechaza. Es coherente con la lista de «Reglas que fija esta historia» y con que las existencias no cuentan (regla 4).
+
+**Decisiones aplicadas** (ya escritas en la ficha): `[PREGUNTA: aplicada la recomendada]` la preparación de acopios no cuenta en la huella; la huella es opcional en el comando.
