@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
@@ -14,7 +15,8 @@ internal readonly record struct PlatformEnd(long CutMm, PlatformPlane Plane);
 
 /// <summary>A piece of a plan section with a platform at one of its ends or at both.</summary>
 /// <param name="Axis">A slice of the axis of its section.</param>
-internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEnd? From, PlatformEnd? To);
+/// <param name="Stroke">The stroke of its section, which says where the axis is a line and where an arc.</param>
+internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEnd? From, PlatformEnd? To, Stroke Stroke);
 
 /// <summary>What the ramps of a section are checked with.</summary>
 /// <param name="RampMm">`junction_ramp_m`.</param>
@@ -24,7 +26,8 @@ internal readonly record struct RampLimits(int RampMm, int MaxRisePpm, int Width
 
 /// <summary>A ramp beside a platform, from and to along the axis of its section.</summary>
 /// <param name="PieceAxis">The axis of the piece it lies on, which starts at <paramref name="PieceFromMm"/>.</param>
-internal readonly record struct Ramp(ReadOnlyMemory<Mm2> PieceAxis, long PieceFromMm, long FromMm, long ToMm);
+internal readonly record struct Ramp(
+    ReadOnlyMemory<Mm2> PieceAxis, Stroke Stroke, long PieceFromMm, long FromMm, long ToMm);
 
 /// <summary>
 /// The ramps between the platforms of the junctions of a plan and the profiles of its sections (ADR-0016 D4):
@@ -39,6 +42,9 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
 
     // A unit conversion: rises are given in millionths of the run.
     private const int PartsPerMillion = 1_000_000;
+
+    // A unit conversion: the runs along a curve are kept finer than the grid of the plane.
+    private const int UmPerMm = 1_000;
 
     private readonly SortedDictionary<int, RampedPiece> _pieces = [];
 
@@ -55,7 +61,7 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
             }
 
             var axis = plan[(int)index].Axis;
-            var piece = _pieces.GetValueOrDefault((int)index, new(axis, null, null));
+            var piece = _pieces.GetValueOrDefault((int)index, new(axis, null, null, plan[(int)index].Stroke));
             var end = new PlatformEnd(cut.CutMm, plane);
             _pieces[(int)index] = axis.Span[0] == cut.Node ? piece with { From = end } : piece with { To = end };
         }
@@ -120,12 +126,12 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var ramps = new List<Ramp>();
         if (piece.From is { } start)
         {
-            ramps.Add(new(piece.Axis, from, from + start.CutMm, from + start.CutMm + ramp));
+            ramps.Add(new(piece.Axis, piece.Stroke, from, from + start.CutMm, from + start.CutMm + ramp));
         }
 
         if (piece.To is { } end)
         {
-            ramps.Add(new(piece.Axis, from, to - end.CutMm - ramp, to - end.CutMm));
+            ramps.Add(new(piece.Axis, piece.Stroke, from, to - end.CutMm - ramp, to - end.CutMm));
         }
 
         return ramps;
@@ -139,18 +145,52 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     private static bool IsSteeper(Ramp ramp, Func<Mm2, long, int> level, RampLimits limits)
     {
         var lengths = TerrainFollowingProfile.LengthsOf(ramp.PieceAxis.Span);
+        var edges = new RampEdges(ramp.PieceAxis.Span, ramp.Stroke);
         var stations = SamplesOf(ramp).Select(at => (At: at, Station: StationAt(ramp, lengths, at))).ToList();
 
         return LinesOf(limits.WidthMm).Any(offsetMm =>
         {
+            var shortenings = ShorteningsOf(lengths, edges, offsetMm);
             var samples = stations
-                .Select(station => (station.At, Height: level(station.Station.Beside(offsetMm), station.At)))
+                .Select(station => (
+                    RunUm: (station.At * UmPerMm) - ShortenedUm(ramp, lengths, shortenings, station.At),
+                    Height: level(
+                        offsetMm == 0 || station.Station.Run == 0
+                            ? station.Station.Point
+                            : edges.Beside(
+                                station.Station.Point, station.Station.Chord, station.Station.Fraction, offsetMm),
+                        station.At)))
                 .ToList();
 
             return samples.Zip(samples.Skip(1)).Any(pair =>
-                (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits) * PartsPerMillion
-                > (Int128)limits.MaxRisePpm * (pair.Second.At - pair.First.At) * GroundSurface.TenthMmPerMm);
+                (Int128)(Math.Abs((long)pair.Second.Height - pair.First.Height) - RoundingUnits)
+                    * PartsPerMillion * UmPerMm
+                > (Int128)limits.MaxRisePpm * (pair.Second.RunUm - pair.First.RunUm) * GroundSurface.TenthMmPerMm);
         });
+    }
+
+    // How much shorter than each chord the line beside it is, on the inside of a curve. The outside is read with
+    // the run of the axis, which is never longer than its own. A line cannot shorten by more than its chord, which
+    // it would where the axis all but turns back on itself.
+    private static long[] ShorteningsOf(long[] lengths, RampEdges edges, int offsetMm) =>
+        [.. lengths.Select((length, i) => i == 0
+            ? 0L
+            : (long)Math.Clamp(
+                edges.ShorteningOf(i - 1, offsetMm) * UmPerMm, 0d, (double)(length - lengths[i - 1]) * UmPerMm))];
+
+    // How much shorter than the axis the line beside it is from the start of the piece to a distance along.
+    private static long ShortenedUm(Ramp ramp, long[] lengths, long[] shortenings, long alongSectionMm)
+    {
+        var distance = alongSectionMm - ramp.PieceFromMm;
+        long total = 0;
+        for (var chord = 1; chord < lengths.Length && lengths[chord - 1] < distance; chord++)
+        {
+            var run = lengths[chord] - lengths[chord - 1];
+            var covered = Math.Min(distance - lengths[chord - 1], run);
+            total += run == 0 ? 0 : (long)Exact.Rounded((Int128)shortenings[chord] * covered, run);
+        }
+
+        return total;
     }
 
     // The axis and the two edges of a section, as how far beside the axis they lie.
@@ -182,7 +222,7 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var run = lengths[chord] - lengths[chord - 1];
         if (run == 0)
         {
-            return new(from, from, to, run);
+            return new(from, chord - 1, 0, run);
         }
 
         var along = Math.Clamp(distance - lengths[chord - 1], 0, run);
@@ -190,19 +230,11 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
             (int)(from.X + Exact.Rounded((Int128)((long)to.X - from.X) * along, run)),
             (int)(from.Z + Exact.Rounded((Int128)((long)to.Z - from.Z) * along, run)));
 
-        return new(point, from, to, run);
+        return new(point, chord - 1, (double)along / run, run);
     }
 
-    // A point of an axis on the chord from one vertex to the next, whose length is the run.
-    private readonly record struct AxisStation(Mm2 Point, Mm2 From, Mm2 To, long Run)
-    {
-        // The point square to the chord at that distance; a chord of no length has no side.
-        public Mm2 Beside(int offsetMm) => Run == 0 || offsetMm == 0
-            ? Point
-            : new(
-                (int)(Point.X - Exact.Rounded((Int128)((long)To.Z - From.Z) * offsetMm, Run)),
-                (int)(Point.Z + Exact.Rounded((Int128)((long)To.X - From.X) * offsetMm, Run)));
-    }
+    // A point of an axis on one of its chords, at a fraction of it; a chord of no run has no side.
+    private readonly record struct AxisStation(Mm2 Point, int Chord, double Fraction, long Run);
 
     // A piece is a slice of the axis of its section: where it lies in it is how far along it starts and ends, also
     // where the axis passed by one of its ends before (CA-H061-1).
