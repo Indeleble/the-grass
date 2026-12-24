@@ -2,8 +2,16 @@
 
 Diff `main...sesion/r734-terreno-088c` (`0d379e3d..d11b9f3d`): historia 088c, 5 archivos de producción, 3 de test, la ficha y 4 capturas.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+## Repaso de los arreglos (`93ecef6b`..`e41e2371`, 2026-12-24)
+Solo lo cambiado: `TrenchSight.cs`, `ValleyView.cs` (una línea), `TrenchSightTests.cs` y la ficha.
+- **M1, cerrado.** `TrenchSight` recibe el `ToolSelector` y no dibuja nada con `Active` nulo. Al salir, `TakeDrawing` da un dibujo vacío una vez; con él `TerrainToolNode.DrawPlan` pide la malla vacía y oculta los avisos. Al volver a Terreno los redibuja: el plano se conserva y el resultado sigue en el controlador. El fantasma también se vacía.
+- **Cableado:** `ValleyView` pasa el mismo selector que usan la herramienta y su nodo. No hay más usos del constructor en producción.
+- **Tests:** cubren la salida (marcas, piezas y avisos) y la vuelta. El commit del test va antes que el del arreglo, y el fallo inicial anotado es de aserción.
+- **Sin ejecutar `dotnet` en este repaso:** los resultados en verde son los que anota la ficha. Tampoco se ha visto en el juego.
+- **Menor descartado:** el campo `_selector` repite el parámetro del constructor, cuando los demás se usan directamente. Motivo: solo estilo, sin efecto.
 
 ## Qué se ha comprobado
 - **Filtro:** `comprobar-premisas.ps1`, sin hallazgos sobre la fusión. `comprobar-deuda.ps1 -Rama`: exacta solo TD-534, ya en la render 041.
@@ -11,8 +19,8 @@ Hallazgos abiertos: 1
 - **La zanja se confirma con la huella:** un test temporal, ya borrado, evaluó una zanja con `RoadPlanning.Terraforming`, armó el comando con `OrderFingerprint` y lo envió por `PlayerInbox`. El dueño lo aceptó y la celda bajó.
 - **Sin ejecutar el juego:** el MCP de Godot pide una confirmación que en esta sesión nadie puede dar. Lo de `Game` se ha revisado leyendo el código.
 
-## Hallazgo abierto
-**M1 (medio). La zanja sin confirmar y su aviso siguen en el mundo sin ninguna herramienta abierta.**
+## Hallazgo de la primera pasada (cerrado)
+**M1 (medio, arreglado en `e4a873e7`). La zanja sin confirmar y su aviso siguen en el mundo sin ninguna herramienta abierta.**
 - **Dónde:** `src/Presentation/Tools/TrenchSight.cs:60` y `:69-85`; `src/Game/Tools/TerrainToolNode.cs:270-287`. `Excavates` solo mira la última subherramienta de terreno, que se conserva al salir, y `DrawPlan` no mira `Selector.Active`.
 - **Escenario:** trazar una zanja ladera abajo, terminarla con doble clic y salir con Esc (cuando ya no queda punto que deshacer) o por otra vía que llame a `ToolSelector.Exit`. El panel desaparece, pero siguen la banda azul y «Tramo sin excavar (104 m²)», de tamaño fijo en pantalla.
 - **Qué incumple:** regla 7 de `interfaz/herramientas-de-trazado`: «Sin ninguna herramienta abierta no se ve ningún plano sin confirmar».
@@ -41,7 +49,7 @@ Hallazgos abiertos: 1
 | 4, vuelta a caminos | Sí para el panel (coste y «Descartar») y el plano conservado. No enseña cola. La zanja y su aviso se ven a plena intensidad: ver M1. |
 
 ## Pendiente, no cuenta como hallazgo
-- Repetir la captura 2 con la zanja empezando en la celda seca pegada al río.
+- **Capturas, para una sesión con ventana y el visto bueno del usuario; no son un hallazgo de código:** repetir la 2 con la zanja empezando en la celda seca pegada al río (la actual no cumple «se ve el agua entrar») y tomar la 5, sin banda ni aviso al salir con Esc. La historia sigue `Implementada` hasta entonces.
 - Probar en el juego Ctrl+rueda, Esc, «Confirmar» con el ratón y el clic sobre un camino y sobre un encargo.
 - Medida del fotograma al confirmar, en reposo.
 - Para el usuario: la etiqueta sale «2.0 m» y la ficha pide «2,0 m»; y el sentido de AvPág y RePág (en `data/`, AvPág baja el fondo; la nota de la 088b dice lo contrario).
