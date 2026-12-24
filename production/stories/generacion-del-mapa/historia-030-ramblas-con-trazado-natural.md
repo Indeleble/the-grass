@@ -37,6 +37,8 @@ Trazado de la propuesta (b): t(d) = t₀ + desvío(d), ruido de valor 1D por nod
 - [ ] CA-H030-8 (tiempo): la generación de 4 km no tarda más de un 10 % sobre la de la versión 5 en la misma máquina (medido, anotado en Evidencias).
 - [ ] CA-H030-9 (visual): captura cenital de la semilla `development` comparada con la anterior (`production/informes/capturas/2026-12-19-diagnostico-relieve-s1-formas.png`); la revisa el usuario. Una sesión sin vista lo anota y deja la historia sin cerrar.
 
+- [ ] TD-420: `[PREGUNTA para el usuario, al aprobar el cambio de especificación]` Las ramblas quedan en ≤ 0,16 m de hondo en los 120 m del lecho seco porque la boca cumple la pendiente de cruce de las orillas (CA-12d) y el fondo siempre baja (CA-04c). ¿Se exime la boca de la rambla de CA-12d, como la de la charca? Recomendada: sí; con sí, esta historia comprueba que el fondo a 60 m de la boca queda al menos a la mitad de `wadi_depth_m`. Con no, TD-420 se cierra como comportamiento especificado.
+
 ## Archivos de producción (contados contra el código del 2026-12-19: 5)
 - `src/Simulation/MapGeneration/DryStreams.cs` (trazado `:165-182`, lechos `:217-238`, tallado `:83-118`, reserva `:121-138`)
 - `src/Simulation/MapGeneration/NoiseMask.cs` (máscara de ramblas `:63-67`)

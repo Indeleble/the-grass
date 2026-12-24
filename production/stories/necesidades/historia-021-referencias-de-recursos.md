@@ -1,4 +1,4 @@
-# Historia 019: Las necesidades validan los recursos que citan
+# Historia 021: Las necesidades validan los recursos que citan
 
 > **Épica**: necesidades · **Estado**: Bloqueada (por la 018, tanda A5, sin integrar; comparten `NeedsRules.cs`) · **Capa**: Núcleo · **Tipo**: Datos · **Estimación**: S
 > **Origen**: tanda A6 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-279, TD-293, TD-407
@@ -9,10 +9,10 @@
 `data/settlers/needs/needs.schema.json:32`: `$defs.resource_id` no tiene `x-ref`, así que `fuels[].resource` y `ash_resource` no se comprueban contra el catálogo. `Content/NeedsRules.cs` no comprueba que la etiqueta de `source.name` exista ni que todo recurso `fuel` tenga entrada en `fuels`.
 
 ## Criterios de aceptación
-- [ ] CA-H019-1: un ID de combustible o de ceniza mal escrito rechaza la carga. Hoy falla: carga (`needs.schema.json:32`).
-- [ ] CA-H019-2: una `source.name` de tipo `resource_tag` que no está en `resource_tags` rechaza la carga. Hoy falla.
-- [ ] CA-H019-3 (CA-26h): un recurso con etiqueta `fuel` sin entrada en `fuels` rechaza la carga. Hoy falla.
-- [ ] CA-H019-4 (CA-01 y CA-62, parte de datos): leña 6000 puntos/m³ y alimentos con etiqueta `food_item`. Deja fuera de alcance la parte de almacenamiento de CA-62, que aún no es comprobable.
+- [ ] CA-H021-1: un ID de combustible o de ceniza mal escrito rechaza la carga. Hoy falla: carga (`needs.schema.json:32`).
+- [ ] CA-H021-2: una `source.name` de tipo `resource_tag` que no está en `resource_tags` rechaza la carga. Hoy falla.
+- [ ] CA-H021-3 (CA-26h): un recurso con etiqueta `fuel` sin entrada en `fuels` rechaza la carga. Hoy falla.
+- [ ] CA-H021-4 (CA-01 y CA-62, parte de datos): leña 6000 puntos/m³ y alimentos con etiqueta `food_item`. Deja fuera de alcance la parte de almacenamiento de CA-62, que aún no es comprobable.
 
 ## Riesgo
 Con `x-ref`, un test que cargue necesidades sin la tabla de recursos dará `NoSuchTable` (`ReferenceValidator.MarkFault`): se ajusta el test, no la regla.

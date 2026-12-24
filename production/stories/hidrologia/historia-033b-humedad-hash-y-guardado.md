@@ -26,6 +26,7 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - [ ] CA-22d: guardar a mitad del día, con percolación y descarga pendientes, cargar y continuar da el mismo hash que no parar.
 - [ ] Guardar en el primer paso de una tormenta con lluvia pendiente, cargar y continuar da el mismo hash (revisión de la 018).
 - [ ] Una partida sin suelo montado (solver de GPU hasta la 039c) guarda y carga como antes.
+- [ ] TD-439: al cargar una partida cuya cabecera tiene un `SubstepsPerNaturalDay` distinto del de `data/`, el calendario de subpasos de humedad usa el de la cabecera (como el paso del mundo y el calendario, montaje 028). Hoy no lo lee nadie.
 
 ## Presupuesto de rendimiento
 `[PREGUNTA: aplicada la recomendada: el suelo y el acuífero añaden ≤ 30 ms a un hash o a una exportación del agua a 4 km en la máquina de referencia de agua-nucleo §10, y 0 a los pasos que no hacen hash ni guardan. Valor propuesto para data/water/core/core.jsonc como soil_export_budget_ms = 30; se anota en Evidencias, la clave no se añade hasta que algo la lea.]`
@@ -38,6 +39,7 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - src/Simulation/Water/WaterSimulation.cs
 - src/Simulation/Water/WaterStateHashing.cs
 - src/Simulation/Water/WaterSaving.cs
+- src/Simulation/Session/SessionLoad.cs (TD-439)
 - Test: tests/Simulation.Tests/Water/SoilSavingTests.cs (nuevo)
 
 ## Casos de prueba

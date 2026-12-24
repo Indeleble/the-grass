@@ -20,12 +20,12 @@
 La profundidad de referencia entra por un puerto declarado junto a `WorkOrderValidation`, no ampliando `ITerrainReader`; lo implementan la captura y la partida.
 
 ## Puntos de la tanda que NO se sostienen (se quitan)
-- **TD-457**: `SegmentOrder.Of` (`SegmentOrder.cs:27-41`) no tiene ningún llamador de producción (solo `EmptyingTests` y `SegmentPlanTests`); el ejecutor de validación emite todos los tramos pendientes. No es observable: queda como criterio de la historia de obras.
-- **TD-482**: la regla 9b dice que los tramos de muro son rectos en 8 direcciones y que la orientación da la longitud; `Walls.cs:361` cumple. Queda como criterio de la futura herramienta de muros (rechazar líneas no rectas respecto a la orientación).
+- **TD-457**: `SegmentOrder.Of` (`SegmentOrder.cs:27-41`) no tiene ningún llamador de producción (solo `EmptyingTests` y `SegmentPlanTests`); el ejecutor de validación emite todos los tramos pendientes. No es observable: lo paga la [049](historia-049-muro-sin-piedra-no-frena-los-cortes.md).
+- **TD-482**: la cara de cada celda sale de la orientación (`Walls.cs:361`), que es correcto para muros en las 8 direcciones; lo oblicuo se evita al trazar. Es criterio de la herramienta de muros, [088d](../herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md).
 - **TD-503**: el material de un muro demolido no se mueve: es una reserva que se libera en el sitio (`ApplySegmentHandler.Free` → `CommittedEarth.Return` → `Unreserve`), así que no crea un acopio nuevo.
 
-## Archivos (5)
-`World/Terraforming/WorkOrderValidation.cs`, `World/Terraforming/Preview/CaptureEarthworksReader.cs`, `World/Terraforming/Preview/CaptureReaders.cs`, `Session/SessionRoads.cs` (donde se crean los lectores de captura, hacia la línea 84), `Session/SessionTerraforming.cs` (donde se crea la validación, hacia la línea 73). El comentario de `WorkOrderFingerprint` queda desfasado: corregirlo solo si no pasa de 5 archivos de lógica (es un comentario).
+## Archivos (5 de lógica)
+`World/Terraforming/WorkOrderValidation.cs`, `Preview/CaptureEarthworksReader.cs`, `Preview/CaptureReaders.cs`, `Session/SessionRoads.cs` (donde se crean los lectores de captura, hacia la línea 84), `Session/SessionTerraforming.cs` (donde se crea la validación, hacia la línea 73); rutas bajo `src/Simulation/`. Además, sin contar como archivo de lógica, se corrige siempre el comentario de `World/Terraforming/WorkOrderFingerprint.cs:47` («counts every cut as earth»), que pasa a ser falso.
 
 ## Dependencias
 Ninguna sin integrar para los tres primeros archivos; `SessionRoads.cs` no lo reclama r323 (reclama `SessionRoadGround`, `SessionPorts`, `AbsentPorts`, `GameSession`). Antes de la historia de obras.

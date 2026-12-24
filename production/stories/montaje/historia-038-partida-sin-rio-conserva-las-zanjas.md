@@ -14,9 +14,9 @@
 - [ ] CA-H038-3: `RiverInflows` sigue sin llegar.
 
 ## Puntos de la tanda que NO se sostienen (se quitan)
-- **TD-439**: `SubstepsPerNaturalDay` de la cabecera no se lee, pero nadie en producción crea un `SaveHeader` ni un `SoilSubstepPlanner`: no es observable. Queda para la historia que monte la humedad.
-- **TD-486**: la carga recibe un `SessionRequest` con sus puertos, donde el anfitrión puede dar el solver de GPU, y `Game` no carga partidas todavía. Queda para la historia de la carga en `Game`.
-- **TD-517**: que la partida no reciba el mapa entero no es un error observable sin consumidor; queda para la primera historia que lea el punto de inicio, las plantas o las formas.
+- **TD-439**: `SubstepsPerNaturalDay` de la cabecera no se lee, pero nadie en producción crea un `SaveHeader` ni un `SoilSubstepPlanner`: no es observable. Es criterio de la [hidrología 033b](../hidrologia/historia-033b-humedad-hash-y-guardado.md).
+- **TD-486**: la carga recibe un `SessionRequest` con sus puertos, donde el anfitrión puede dar el solver de GPU, y `Game` no carga partidas todavía. Ficha [039](historia-039-la-carga-en-game-usa-el-solver-de-gpu.md).
+- **TD-517**: que la partida no reciba el mapa entero no es un error observable sin consumidor. Ficha [040](historia-040-la-partida-recibe-el-mapa-generado.md).
 
 ## Archivos (2)
 `Water/WaterStepInput.cs` (copia sin río junto a los campos), `Session/SessionWater.cs`. El doble `DryRiverSolver` de `tests/Simulation.Tests/Session/SessionFixture.cs` usa la misma copia.

@@ -11,13 +11,13 @@
 ## Criterios de aceptación
 No hay criterio que falle por aserción: es un refactor, con los tests actuales en verde antes y después.
 - [ ] CA-H041-1: `YearlyRate` y la comparación de la tirada están en `YearlyRate.cs`.
-- [ ] CA-H041-2: un solo máximo común divisor.
+- [ ] CA-H041-2: un solo máximo común divisor: `SettlerAge` usa `RatioMath.Reduced`, que la 040 deja accesible.
 - [ ] CA-H041-3: el hash del punto de referencia no cambia.
 
 Poner operadores en `Ratio` (ModApi, superficie pública) **no** entra: es decisión del usuario.
 
 ## Archivos (5)
-`Settlers/Lifecycle/YearlyRate.cs` (nuevo), `DeathRisk.cs`, `PartnerFormation.cs`, `ConceptionRoll.cs`, `SettlerAge.cs`; `RatioMath.cs` solo si hay que abrir el acceso (serían 6: parar y consultar).
+`Settlers/Lifecycle/YearlyRate.cs` (nuevo), `DeathRisk.cs`, `PartnerFormation.cs`, `ConceptionRoll.cs`, `SettlerAge.cs`. `RatioMath.cs` no se toca (CA-H040-6).
 
 ## Dependencias
 040 integrada.
