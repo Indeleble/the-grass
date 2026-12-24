@@ -17,6 +17,7 @@ Completado el 2026-12-20 (sesión r437, H10 de `production/informes/revisiones/a
 | `alineacion-trazado` | Guías de alineación del trazado: ¿trazar con precisión es rápido y se entiende? | 2026-11-28 | PROCEED definitivo | Usuario (decisiones A1 a A4 y prueba del 2026-11-29: tiempo, comprensión sin texto y ruido OK) | sí | A: herramientas de trazado 042, 043, 049, 053, 054; B: pasarelas (L15a) y herramientas de trazado (L8, L15b) | [INFORME](alineacion-trazado/INFORME.md) |
 | `vida-de-un-colono` | Vida de un colono: ¿se ve creíble un día de 600 s a 1x y rinde a mayor velocidad? (escenas `main` y `mapa1km`) | 2026-11-30 | PROCEED con la opción C | Usuario (2026-11-30: opción C, día de 600 s, modo adaptativo, velocidades 0,1x y 0,25x; `propuesta-tiempo-observable.md:18`) | sí | A: bucle-y-hash 003, 014, 021, 022; B: rutas-y-transporte-de-colonos (V6) | [INFORME](vida-de-un-colono/INFORME.md) |
 | `aspecto-acequia` | Aspecto de un canal de 0,5 y 1 m en curva sobre terreno de casillas de 2 m, sin dientes de sierra | 2026-12-23 | PENDIENTE (sin construir) | — | no | — | [ficha](aspecto-acequia/README.md) |
+| `suavizado-del-terreno` | Lo excavado, las orillas y la arena con líneas rectas; zanjas de menos de 2 m | 2026-12-24 | PROCEED (dos técnicas; la zanja estrecha es la acequia) | Usuario (2026-12-24) | sí | A: obras-hidraulicas; B: suavizado-del-terreno, obras-hidraulicas | [INFORME](suavizado-del-terreno/INFORME.md) |
 
 ## Spikes técnicos
 | Carpeta | Concepto | Fecha | Veredicto | Decidido por (fecha) | Destino completo | Destino | Informe |
