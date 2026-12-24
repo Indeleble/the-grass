@@ -102,7 +102,7 @@ Nada en el estado ni en el hash: la herramienta envía un comando que ya existe 
 - [ ] /revisar-codigo aprobado.
 
 ## Revisión de código
-Autorrevisión de la sesión (2026-12-24), tras el filtro sin modelo. Revisión independiente r740 (`previa-r734-terreno-088c.md`): **CON DEFECTOS**, un hallazgo medio (M1), arreglado en la rama; **falta el repaso del revisor**.
+Autorrevisión de la sesión (2026-12-24), tras el filtro sin modelo. Revisión independiente r740 (`previa-r734-terreno-088c.md`): **CON DEFECTOS**, un hallazgo medio (M1), arreglado en la rama; repaso: **APROBADA**, 0 abiertos.
 
 **Veredicto**: sin defectos serios ni medios conocidos.
 

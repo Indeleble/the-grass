@@ -306,7 +306,13 @@ Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
 | 1 | Anterior a la rama (087): el trabajo que compara la herramienta al confirmar incluye las horas de preparar acopios; si cambia su sitio libre puede frenar la confirmación por existencias, que la regla 4 excluye | medio (sin reproducir) | pendiente de la decisión del usuario (¿esas horas son coste o nota?); después, historia pequeña | Abierto |
-| 2 | Falta un criterio que confirme una zanja en una partida real: si los sustratos del evaluador y los de la validación no son la misma lista, todo se rechazaría con `ResultChanged` | medio (sin reproducir) | comprobarlo en la previa de la 088c (r734) | Abierto |
+| 2 | Falta un criterio que confirme una zanja en una partida real: si los sustratos del evaluador y los de la validación no son la misma lista, todo se rechazaría con `ResultChanged` | medio (sin reproducir) | comprobado en la previa de la 088c (r740): misma lista, la zanja se confirma | Cerrado |
+
+## Previa de la 088c (r740, 2026-12-24)
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| M1 | Sin herramienta abierta la zanja sin confirmar seguía dibujada | medio | arreglado en la rama | Cerrado |
+| 2 | Anterior a la rama: Caminos deja su plano a la vista sin herramienta, y el plano de la otra herramienta no se atenúa ni se marca «pendiente» (regla 7, CA-03d) | medio | historia nueva (ficha en curso) | Abierto |
 
 ## Previas de la 069 y de la 044 (2026-12-21)
 
