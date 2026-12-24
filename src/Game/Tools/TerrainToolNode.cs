@@ -89,7 +89,8 @@ public partial class TerrainToolNode : Node3D
     private ITextCatalogue _catalogue = null!;
     private PreviewResult? _result;
     private bool _stale = true;
-    private bool _pointerOutside;
+    // Null before the first movement and while the pointer is out of the window.
+    private Vector2? _pointer;
     private float _wheelSteps;
     private int _drawnVersion = -1;
     private (int Version, Mm2 Cursor)? _drawnGhost;
@@ -309,16 +310,14 @@ public partial class TerrainToolNode : Node3D
     // The label and the ghost follow the cursor while it is over the ground, not over the interface.
     private void FollowCursor(TerrainToolSetup world)
     {
-        var viewport = GetViewport();
-        var mouse = viewport.GetMousePosition();
-        var ground = Excavates && !_pointerOutside && viewport.GuiGetHoveredControl() is null
-            ? GroundUnder(new ScreenPoint(mouse.X, mouse.Y))
+        var ground = Excavates && _pointer is { } over && GetViewport().GuiGetHoveredControl() is null
+            ? GroundUnder(new ScreenPoint(over.X, over.Y))
             : null;
         _cursor.Visible = ground is not null;
         if (ground is not null)
         {
             WriteCursor(world);
-            _cursor.Position = mouse + new Vector2(CursorOffsetPx, CursorOffsetPx);
+            _cursor.Position = _pointer!.Value + new Vector2(CursorOffsetPx, CursorOffsetPx);
         }
 
         DrawGhost(world, ground);
@@ -367,9 +366,9 @@ public partial class TerrainToolNode : Node3D
         return _world.Picker.PointUnder(ray, _world.ReachM);
     }
 
-    private void OnPointerLeft() => _pointerOutside = true;
+    private void OnPointerLeft() => _pointer = null;
 
-    private void OnPointerMoved(ScreenPoint point) => _pointerOutside = false;
+    private void OnPointerMoved(ScreenPoint point) => _pointer = new Vector2(point.X, point.Y);
 
     // Depth and width have no condition of their own: what resolves can act.
     private sealed class AlwaysMet : IActionConditions
