@@ -72,7 +72,7 @@ Con error: 6, Superado: 2, Total: 8
 
 **Captura pendiente (usuario; sesión sin MCP de Godot)**: plano de caminos con Terreno activa, en color y en escala de grises: menos opaco que activo, con «pendiente», trama de cada clase reconocible, sin confundirse con el fantasma ni perderse sobre el terreno.
 
-**Deuda**: TD-519 (`PlanDrawing.cs`, valores de diseño en código, «Espera») no se paga: sacarlos a `data/` pide datos, esquema y enlace y no cabe en los 5 archivos. Esta historia añade un valor más de la misma clase.
+**Deuda**: TD-519 (valores de diseño del dibujo en código) y el tamaño de `PlanMarkModel.cs` se pagan en la [107](historia-107-el-aspecto-del-plano-sale-de-data.md); la atenuación 0,45 es ahora `pending_opacity_factor`.
 
 ## Revisión de código
 Fecha: 2026-12-24 · Veredicto: APPROVED · Archivos: PlanMarkModel.cs, PlanDrawing.cs, RoadToolNode.cs, tools.po (en, es)
