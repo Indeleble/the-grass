@@ -57,6 +57,12 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
         }
 
         var order = trench.Area.IsEmpty ? null : world.Terraforming.Evaluate(trench.Area.AsSpan());
+        if (order is not null)
+        {
+            // Here and not when confirming: this runs on the thread of the query (ADR-0016 D9).
+            result.OrderFingerprint = WorkOrderFingerprint.Of([order], world.Terrain, _catalogue.Substrates);
+        }
+
         foreach (var stroke in trench.Strokes)
         {
             AddPart(stroke, order, result);
@@ -68,15 +74,17 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
         }
     }
 
-    /// <summary>The command that orders the plan, with the cells and levels <see cref="Evaluate"/> read.</summary>
+    /// <summary>The command that orders the plan, with the cells and levels <see cref="Evaluate"/> read. It only
+    /// resolves cells, so that the view can arm it without pricing the order again.</summary>
+    /// <param name="seen">The <see cref="PlanEvaluation.OrderFingerprint"/> of the evaluation being confirmed.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Performance",
         "CA1822:Mark members as static",
         Justification = "The view arms the command with the same evaluator it evaluated with (ADR-0016 D8).")]
-    public ConfirmWorkOrderCommand CommandOf(in TerraformingPlan plan, IWorldReaders world)
+    public ConfirmWorkOrderCommand CommandOf(in TerraformingPlan plan, IWorldReaders world, PlanFingerprint seen)
     {
         ArgumentNullException.ThrowIfNull(world);
-        return new(TrenchPlan.Of(plan, world.Terrain).Area);
+        return new(TrenchPlan.Of(plan, world.Terrain).Area, Fingerprint: seen);
     }
 
     // The order is one for the whole plan: what turns it down turns down every stroke that digs.

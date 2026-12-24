@@ -263,6 +263,58 @@ public sealed class TerraformingPlanEvaluatorTests
         Assert.Equal(command.Area.Length, command.Area.Select(target => target.Cell).Distinct().Count());
     }
 
+    // Story herramientas-de-trazado 093b: the command carries what was seen of its order.
+    [Fact]
+    public void CommandOf_WithTheFingerprintOfItsEvaluation_IsAcceptedOnlyWhileTheGroundStaysAsSeen()
+    {
+        var plan = Trench(Centre(10, Row), Centre(30, Row), depth: Metre);
+        var seenWorld = new World((_, _) => Ground);
+        var command = seenWorld.CommandOf(plan);
+
+        var changedWorld = new World((_, _) => Ground + (Metre / 2));
+
+        Assert.True(command.Fingerprint.IsValid);
+        Assert.Equal(ReasonCode.None, seenWorld.Validate(command));
+        Assert.Equal(RejectionReasons.ResultChanged, changedWorld.Validate(command));
+    }
+
+    [Fact]
+    public void CommandOf_DoesNotPriceTheOrderAgain_AndCarriesTheFingerprintGiven()
+    {
+        var world = new World((_, _) => Ground);
+        var seen = new PlanEvaluation().Fingerprint();
+
+        var command = world.CommandWithoutPricing(Trench(Centre(10, Row), Centre(30, Row), depth: Metre), seen);
+
+        Assert.NotEmpty(command.Area);
+        Assert.Equal(seen, command.Fingerprint);
+    }
+
+    [Theory]
+    [MemberData(nameof(PlansThatChangeNothing))]
+    public void Evaluate_APlanThatDigsNothing_LeavesNoFingerprint_AndItsCommandHasNoShape(string plan)
+    {
+        var world = new World((_, _) => Ground);
+
+        var evaluation = world.Evaluate(NothingPlans[plan]);
+        var command = world.CommandOf(NothingPlans[plan]);
+
+        Assert.False(evaluation.OrderFingerprint.IsValid);
+        Assert.NotNull(ConfirmWorkOrderCommand.CheckShape(command));
+    }
+
+    [Fact]
+    public void Fingerprint_OfAnEvaluation_DoesNotCountTheFingerprintOfItsOrder()
+    {
+        var world = new World((_, _) => Ground);
+        var evaluation = world.Evaluate(Trench(Centre(10, Row), Centre(30, Row), depth: Metre));
+        var without = evaluation.Fingerprint();
+
+        evaluation.OrderFingerprint = without;
+
+        Assert.Equal(without, evaluation.Fingerprint());
+    }
+
     private static TerraformingPlan Trench(Mm2 from, Mm2 to, int depth) =>
         new(TerraformingAction.Excavate, TerraformingForm.Line, [[from, to]], 2_000, depth);
 
@@ -290,6 +342,13 @@ public sealed class TerraformingPlanEvaluatorTests
         public ITerraformingReader Terraforming => terraforming;
 
         public IRoadWaterReader? Water => water;
+    }
+
+    private sealed class GroundOnly(ITerrainReader terrain) : IWorldReaders
+    {
+        public IRoadNetworkReader Roads => throw new NotSupportedException("A trench reads no roads.");
+
+        public ITerrainReader Terrain => terrain;
     }
 
     private sealed class StateTerraforming(WorkOrderValidation validation) : ITerraformingReader
@@ -349,7 +408,14 @@ public sealed class TerraformingPlanEvaluatorTests
             return result;
         }
 
-        public ConfirmWorkOrderCommand CommandOf(TerraformingPlan plan) => _evaluator.CommandOf(plan, _readers);
+        public ConfirmWorkOrderCommand CommandOf(TerraformingPlan plan) =>
+            _evaluator.CommandOf(plan, _readers, Evaluate(plan).OrderFingerprint);
+
+        // The readers give the ground and throw on anything else, the pricing of an order included.
+        public ConfirmWorkOrderCommand CommandWithoutPricing(TerraformingPlan plan, PlanFingerprint seen) =>
+            _evaluator.CommandOf(plan, new GroundOnly(Terrain), seen);
+
+        public ReasonCode Validate(ConfirmWorkOrderCommand command) => _handler.Validate(command, default).Reason;
 
         public IReadOnlyList<CellIndex> FootprintOf(ConfirmWorkOrderCommand command) =>
             Terraforming.Evaluate(command.Area.AsSpan()).Footprint;

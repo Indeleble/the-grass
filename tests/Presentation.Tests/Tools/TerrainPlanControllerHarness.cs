@@ -131,10 +131,14 @@ internal sealed class TerrainHarness
     }
 
     /// <summary>The command the plan would give over the capture last asked about.</summary>
-    public ConfirmWorkOrderCommand CommandOf(params ImmutableArray<Mm2>[] strokes) => Evaluator.CommandOf(
-        new TerraformingPlan(
-            TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes], Trench.WidthMm, Trench.Depth),
-        LastReaders!);
+    public ConfirmWorkOrderCommand CommandOf(params ImmutableArray<Mm2>[] strokes)
+    {
+        var plan = new TerraformingPlan(
+            TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes], Trench.WidthMm, Trench.Depth);
+        var evaluation = new PlanEvaluation();
+        Evaluator.Evaluate(plan, LastReaders!, evaluation);
+        return Evaluator.CommandOf(plan, LastReaders!, evaluation.OrderFingerprint);
+    }
 
     public static ImmutableArray<Mm2> Stroke(int fromXMm = 40_000, int zMm = 41_000) =>
         [new Mm2(fromXMm, zMm), new Mm2(fromXMm + 10_000, zMm)];

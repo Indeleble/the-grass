@@ -152,7 +152,8 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
 
         public ConfirmWorkOrderCommand Confirm(TerraformingPlan plan)
         {
-            var command = _evaluator.CommandOf(plan, new StateReaders(_session.Terrain));
+            // Armed without a preview, so only the state is checked, as for the command of a mod.
+            var command = _evaluator.CommandOf(plan, new StateReaders(_session.Terrain), default);
             _session.Commands.SinkForSystem(SessionFixture.Creation).Emit(command);
             SessionFixture.Run(_session, 1);
             Assert.True(_session.Terraforming.Orders.TryGetState(new WorkOrderId(1), out _), "the order was rejected");

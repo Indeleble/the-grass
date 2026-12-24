@@ -2,6 +2,7 @@ using System.Linq;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
@@ -91,6 +92,26 @@ public class TerrainPlanControllerTests
         Assert.Empty(sent.Batch);
         Assert.Equal(TerrainPlanController.ToolId, Assert.Single(_game.Orders.Queued).Label.ToolId);
         Assert.Equal((PlanState.Empty, ConfirmationResult.Sent), (_game.Plan.State, Controller.Outcome!.Result));
+    }
+
+    // Story 093b: the order changes between the view and the confirmation in a way no part or cost shows, so the
+    // command carries the fingerprint of the revalidation and not that of the view.
+    [Fact]
+    public void Confirm_SendsTheFingerprintOfTheRevalidatedOrder()
+    {
+        _game.Publish();
+        _game.Draw();
+        Controller.Frame();
+        var seen = Controller.View!.Evaluation!.OrderFingerprint;
+        _game.Order = new(ReasonCode.None, [new CellIndex(0)], [], []);
+
+        Controller.Confirm();
+        Controller.Frame();
+
+        var sent = Assert.IsType<ConfirmWorkOrderCommand>(Assert.Single(_game.Inbox.Submitted));
+        Assert.True(sent.Fingerprint.IsValid);
+        Assert.Equal(_game.CommandOf(TerrainHarness.Stroke()).Fingerprint, sent.Fingerprint);
+        Assert.NotEqual(seen, sent.Fingerprint);
     }
 
     [Fact]
