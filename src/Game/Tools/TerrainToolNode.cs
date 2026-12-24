@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using TheGrass.Content;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
@@ -40,7 +41,8 @@ public sealed record TerrainToolSetup(
     ActionResolver Resolver,
     IModalDialog Dialog,
     TerrainToolFeed Feed,
-    ToolPanel Panel);
+    ToolPanel Panel,
+    PlanViewParameters Look);
 
 /// <summary>
 /// The terrain tool in the valley while it excavates (story 088c): forwards the click and the Enter key to
@@ -108,8 +110,8 @@ public partial class TerrainToolNode : Node3D
             world.Sight.Refresh();
             _written = null;
         };
-        _drawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker);
-        _ghostDrawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker);
+        _drawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look);
+        _ghostDrawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look);
         _input = new RoadToolInput(
             world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
         _input.ConfirmRequested += world.Feed.Confirm;

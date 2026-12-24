@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Godot;
+using TheGrass.Content;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
@@ -34,7 +35,8 @@ public sealed record RoadToolSetup(
     PlanMarkModel Marks,
     float SampleStepM,
     IPreviewWorker Worker,
-    RoadMagnetSetup Magnet);
+    RoadMagnetSetup Magnet,
+    PlanViewParameters Look);
 
 /// <summary>What the magnet of the roads tool reads of the valley (story 045).</summary>
 /// <param name="Parameters">Those of the drawing tools data (story 042), with the node spacing of the roads.</param>
@@ -90,7 +92,7 @@ public partial class RoadToolNode : Node3D
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _catalogue.LanguageChanged += () => _languageChanged = true;
         _marks = world.Marks;
-        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue, world.Worker);
+        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look);
         _marker.Attach(world.Ground, _catalogue);
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(

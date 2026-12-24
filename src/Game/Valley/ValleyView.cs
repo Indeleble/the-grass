@@ -273,8 +273,10 @@ public partial class ValleyView : Node3D
             _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, selector,
             tool.Plan, tool.Trench, sight, ground, (float)layout.CellSideMetres, _previewWorker!,
             new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys), _toolBar.Panel, feed,
-            _toolBar.Panel);
+            _toolBar.Panel, PlanViewOf(game));
     }
+
+    private static PlanViewParameters PlanViewOf(HostedGame game) => BaseGameContent.DrawingTool(game.Content).PlanView;
 
     // The values of the drawing tools data are copied into the parameters of Presentation, which does not reference the
     // content (story 042); the announcement uses the width of the dirt road the plan is drawn with (story 040).
@@ -302,7 +304,8 @@ public partial class ValleyView : Node3D
         var worker = _previewWorker!;
         _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker, selector);
         return new RoadToolSetup(
-            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet);
+            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet,
+            PlanViewOf(game));
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;

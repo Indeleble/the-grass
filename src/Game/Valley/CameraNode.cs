@@ -47,6 +47,7 @@ public partial class CameraNode : Camera3D
             ground, layout, water, side, new CameraViewport(settings.FieldOfViewDeg, (int)size.X, (int)size.Y));
 
         _controller = new CameraController(settings, controls, world, new EngineRealTime());
+        _marker.Attach(BaseGameContent.DrawingTool(game.Content).PlanView);
         _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);
 
         _resolver = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
