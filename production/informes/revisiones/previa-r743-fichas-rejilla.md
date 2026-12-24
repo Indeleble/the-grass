@@ -1,30 +1,28 @@
 # Previa de `sesion/r743-fichas-rejilla` (r745, solo lectura)
 
-Fichas 098, 099, 100, 100b y 101 (`feca643b..c45e4fcd`), contrastadas con el código de `9c472de5`, la especificación de `interfaz/herramientas-de-trazado` y las decisiones del usuario del 2026-12-24. Sin `dotnet` y sin ejecutar el juego.
+Primera pasada: fichas 098, 099, 100, 100b y 101 (`feca643b..c45e4fcd`), contra el código de `9c472de5`, la especificación de `interfaz/herramientas-de-trazado` y las decisiones del usuario del 2026-12-24. Repaso: solo `c45e4fcd..5036bdab` (098, 100, 100b, 101 y 089b). Sin `dotnet` y sin ejecutar el juego.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 7
+Hallazgos abiertos: 2
 
-## Medios
-- **M1 (098): son 4 archivos, no 2, y no puede ir en paralelo con 094, 096 y 097.** Sin celdas, `TrenchMarks(GridShape shape)` (`TrenchMarks.cs:22`) deja de leer `shape`: solo lo usan `:58`, `:73` y `:80`. Un parámetro de constructor primario sin leer es el aviso CS9113, y `Directory.Build.props:5` convierte los avisos en errores. Al quitarlo cambia `TrenchSight.cs:40`; ahí `shape` (`:26`) también queda sin leer, y cambia `ValleyView.cs:269`. Sigue cabiendo (≤ 5), pero la ficha dice «no toca `TrenchSight.cs`» y se declara paralela a 094-097. Hay que recontar, ponerla en serie con 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyView.cs`), y anotar TD-534 (EXACTA por `ValleyView.cs`; la paga render 041).
-- **M2 (098): falta el trazo que se cruza a sí mismo.** CA-H098-3 solo pide varios anillos si no cabe el vértice interior de un quiebro. Un lazo, o una U con los brazos más juntos que el ancho, tiene todos sus quiebros correctos y daría un solo anillo que se cruza; `EarCutting` lo deja incompleto (`PlanPieceMesh.cs:134`) y la zanja se dibuja a medias. «Fuera de alcance» y la 101 suponen que ahí hay piezas solapadas, pero ningún criterio lo exige. Añadir el caso (lazo y U estrecha) a CA-H098-3.
-- **M3 (100): no es cierto que «hasta la 100b nada cambia en pantalla» ni que «nadie lee `Size`» baste para que todo siga igual.** El corte cambia `Strokes`, y `PlanConfirmation.StrokesSeen` (`PlanConfirmation.cs:167-171`) alimenta la consulta, el comando y el dibujo. Con la 100 integrada y la 100b no, P1, P2, ensanchar, P3 ya da dos partes y dos marcas; en ladera, el segundo trazo mide su fondo desde P2 (`TerraformingPlanEvaluator.cs:210`) y se excava otra cosa; en un quiebro se pierde la cuña exterior. Todo ello con el ancho vigente también en lo ya puesto. Corregir el texto y la definición de hecho («Si cambia lo visible: N/A») y exigir que la 100 y la 100b se integren juntas o seguidas, sin capturas ni partida entre medias.
-- **M4 (100): la regla del corte no vale para las áreas de la 089b.** «Fuera de alcance» dice que la cota del relleno «sigue la misma regla con el mismo `Size`». En un polígono, cambiar la cota con dos o más vértices puestos (CA-58 ajusta la cota tras el primer vértice) cortaría el área en el clic siguiente: queda un «polígono» de dos puntos, que la 089b descarta por área mínima, y otro que empieza a mitad. La regla 19 da a un área una cota única. Además, `TrenchOptions` registra su valor en el constructor sobre el `ToolPlan` que comparten todas las subherramientas: con Rellenar activo, el valor de la zanja llegaría a los polígonos. La ficha debe decir que el corte es solo del modo lineal y que un área en curso nunca se parte, y cómo se elige de qué opciones sale el valor cuando haya más de una.
+## Abiertos (nuevos, de los arreglos)
+- **M5, medio (089b, criterio «Dibujo»): el área que se cruza a sí misma queda sin resolver y la sesión se parará.** La ficha dice que se dibuja como «no construible» según el evaluador de la 089a y que, si el evaluador lo acepta, «la sesión para». Ya se sabe que lo acepta: `GridResolve.ShapeCells` admite a propósito un polígono que se cruza (`GridResolve.cs:21`) y la 089a no tiene ningún criterio que lo rechace. Escenario: cuatro clics en forma de pajarita; el evaluador da Construible y la sesión sin ventana se corta. Tampoco se dice cómo se dibuja: pintarlo como «no construible» no evita que `EarCutting` lo deje a medias, y el caso se da también de paso, al cerrar el área hasta el cursor. Arreglo recomendado: `TrenchMarks` parte el polígono en sus cruces y dibuja como piezas simples lo mismo que rellena `ShapeCells`, con la clase que dé el evaluador; test con la pajarita y `PlanMesh.Failure` nulo. Si se prefiere rechazarlo, hacen falta un criterio y un motivo en la 089a, y decir igualmente cómo se dibuja.
+- **m4, menor (098, «Archivos»): ruta equivocada.** Pone `src/Game/ValleyView.cs`; el archivo es `src/Game/Valley/ValleyView.cs`. Con la ruta escrita, el reclamo no cubre el archivo y `comprobar-deuda.ps1 -Archivos` no encuentra TD-534, que la propia ficha anuncia.
 
-## Menores
-- **m1 (100): falta rehacer tras Esc.** Tras CA-H100-6, dos Esc sacan P2 de debajo del paso de opción (`PlanHistory.cs:103-104`), así que P2 se rehace con la opción ya en 4 m. Si el paso lee el valor vigente al aplicarse, (P1, P2) vuelve con 4 m y rehacer el corte no devuelve el estado de CA-H100-1. Fijar que el paso guarda su valor al crearse, con dos tests: Esc, Esc, rehacer, rehacer; y Esc, Esc, P2 nuevo (nace con 4 m).
-- **m2 (098): CA-H098-3 no dice dónde se prueba.** Por el orden parece de `StrokeBandTests` (Simulation), pero `EarCutting` es `internal` de Presentation (`PlanPieceMesh.cs:320`). Separar: anillos simples en `StrokeBandTests`; «lo cubre entero» en `TrenchMarksTests`, por ejemplo con `PlanMesh.Failure` nulo.
-- **m3 (101): dependencia mal puesta.** La 096 no toca `PlanDrawing.cs` (sus archivos son `TrenchSight`, `TerrainPlanController` y `TerrainToolNode`); por ese archivo solo va en serie con la 095. El orden recomendado no cambia.
+## Cerrados en `5036bdab`
+- **M1 (098):** 4 archivos, en serie con 096, 094, 097 y 091, y TD-534 anotada. Queda solo la ruta (m4).
+- **M2 (098):** el lazo y la U estrecha están en CA-H098-3 con coordenadas que dan el caso.
+- **M3 (100, 100b):** el estado intermedio está descrito, las dos se integran juntas o seguidas, y la definición de hecho está corregida.
+- **M4 (100, 089b):** corte solo lineal, fuente del valor sustituible (CA-H100-12) y criterio «Sin corte» en la 089b.
+- **m1 (100):** el paso guarda su valor; CA-H100-11 cubre los dos casos y cuadra con `PlanHistory`.
+- **m2 (098):** anillos en `StrokeBandTests`, triangulación en `TrenchMarksTests` (CA-H098-3b).
+- **m3 (101):** en serie con la 095 por `PlanDrawing.cs`, ya no con la 096.
 
 ## Comprobado y correcto
-- **Decisión D37:** la 098 cubre plano y fantasma, y deja aparte lo excavado. La diferencia entre la banda y las celdas está declarada como `[PREGUNTA]`.
-- **Decisión «solo lo nuevo»:** cumplida, también a mitad de trazo. Cortar en el clic y no al cambiar la opción evita trazos de un punto, y es un solo paso de deshacer.
-- **Deshacer, rehacer y Esc** (regla 6): coherentes con `PlanHistory` salvo m1; el corte se revierte por referencia aunque haya un plano devuelto detrás.
-- **Regla 19:** «relativa al terreno del primer vértice» se aplica tal cual al trazo nuevo; el escalón en ladera al cambiar solo el ancho está declarado como `[PREGUNTA]`.
-- **Archivos:** 099 (5), 100 (4) y 100b (2) son correctos; comando, códec y huella no llevan ancho ni profundidad.
-- **Orden:** 099 y 100 en paralelo → 100b, y antes de 089a, 089b y 088d: correcto. Las series con 096, 088e, 088d y 092 por `TerrainPlanController.cs`, también.
-- **TDD:** 098, 099, 100 y 100b nombran la aserción que falla primero; la 101 es visual y pide captura y especialista.
+- Primera pasada: decisión D37, «solo lo nuevo», deshacer y Esc (regla 6), regla 19, archivos de 099, 100 y 100b, orden entre historias y TDD.
+- Repaso: 098 en paralelo con 095, 088e, 088e2, 088d y 092 no comparte archivos; la 089b sigue en 5 archivos y sus nuevas dependencias (098 y 100) son coherentes.
 
 ## Para la principal
-- La 089b pide dibujar el área con sus celdas (`GridResolve.ShapeCells`, línea 25), contra D37 y la 098: hay que cambiar ese criterio antes de repartirla.
-- Las `[PREGUNTA]` con recomendada aplicada (098, 099, 100b y 101) son del usuario; no cuentan como hallazgo.
+- La 089b ya no pide dibujar celdas: aviso anterior resuelto.
+- Al repartir la 088d: la 100 le deja decidir si el muro corta y qué fuente de valor tiene el plano con Muro activo, pero la ficha 088d no lo recoge.
+- Las `[PREGUNTA]` con recomendada aplicada (098, 099, 100, 100b, 101 y 089b) son del usuario; no cuentan como hallazgo, salvo la del área que se cruza (M5), que no da una salida.
