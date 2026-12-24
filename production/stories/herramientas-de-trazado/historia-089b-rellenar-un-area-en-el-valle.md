@@ -38,7 +38,7 @@ Tests: `tests/Presentation.Tests/Tools/FillOptionsTests.cs` (nuevo), `TerrainPla
 - Escribir la cota (N), el cuentagotas (P), la diferencia mínima y máxima con el terreno, rectángulo, borde con muro, nivelar y excavar por área `[PREGUNTA: aplicada la recomendada: fuera de H3]`.
 
 ## Deuda
-- `comprobar-deuda.ps1`: ninguna EXACTA (TD-534, el faldón del mapa, **no la paga la 088c**: la paga [render 041](../render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md), hoy Bloqueada; sin ella el faldón queda viejo al rellenar en el borde, así que en la captura no se rellena junto al borde); CARPETA TD-519 en `src/Game/Tools/` (no se cumple aquí).
+- `comprobar-deuda.ps1`: ninguna EXACTA (TD-534, el faldón del mapa, **no la paga la 088c**: la paga [render 041](../render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md), Lista tras la 088c; hasta que esté integrada, el faldón queda viejo al rellenar en el borde, así que en la captura no se rellena junto al borde); CARPETA TD-519 en `src/Game/Tools/` (no se cumple aquí).
 
 ## Qué cambia en el hash, la huella y el soak
 Nada en la simulación. Sin soak.
