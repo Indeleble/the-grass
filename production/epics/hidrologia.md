@@ -83,11 +83,11 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 032a | El subpaso normal de humedad en la gemela (CA-43, 45, 15e) | Integración | Lista | 0013 | P-W |
 | 032b | Tormenta, factor y sumas de percolación en la gemela (D19) | Integración | Lista | 0013 | P-W |
 | 033 | Cierre del día de la humedad y el acuífero, hash y guardado (índice) | Integración | Partida | 0013, 0012 | P-W |
-| 033a | Cierre del día y montaje del suelo en la partida (CA-44) | Integración | Lista | 0013, 0002, 0029 | P-W |
-| 033b | Hash y guardado de la humedad y el acuífero (CA-22a, 22d) | Integración | Lista | 0013, 0012, 0002 | P-W |
+| 033a | Cierre del día y montaje del suelo en la partida (CA-44) | Integración | Bloqueada (línea central del cauce) | 0013, 0002, 0029 | P-W |
+| 033b | Hash y guardado de la humedad y el acuífero (CA-22a, 22d) | Integración | Bloqueada (por la 033a) | 0013, 0012, 0002 | P-W |
 | 034 | Publicación de la foto de H (índice) | Integración | Partida | 0013, 0010 | P-W |
 | 034a | Foto de H y su puerto en el solver, con decoradores y stub de GPU | Integración | Lista | 0013 | P-W, P-G |
-| 034b | Publicación de la foto, capa dispersa, hash y guardado | Integración | Lista | 0013, 0010 | P-W |
+| 034b | Publicación de la foto, capa dispersa, hash y guardado | Integración | Bloqueada (por la 033a) | 0013, 0010 | P-W |
 | 035 | Agua del suelo al cortar o rellenar (CA-19d) | Lógica | Lista | 0013, 0008 | P-W |
 | 036 | Saldo de agua del valle (CA-02a, 02b, 06b, 20c) | Integración | Lista | 0001, 0013, 0020 | P-W |
 | 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |

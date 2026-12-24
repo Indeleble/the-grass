@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/hidrologia-032a-subpaso-de-humedad
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-24 (revisadas dependencias y código: sigue `Lista`)
 
 ## Contexto
 Parte de la [032](historia-032-humedad-en-el-paso-de-la-gemela.md).
@@ -29,6 +29,13 @@ Parte de la [032](historia-032-humedad-en-el-paso-de-la-gemela.md).
 - [ ] Sin capas de suelo cargadas, la superficie da el mismo resultado que antes.
 - [ ] CA-15e dentro del paso: un aporte al suelo que llega en la entrada del paso se aplica con el cálculo puro de la 024 (llena el hueco, el exceso pasa a la lámina) y el agua total se conserva.
 - [ ] Los campos nuevos de `WaterStepInput` (subpaso de humedad con su Δt y aportes al suelo) llegan al solver interior a través de `RiverlessWaterSolver`: la copia campo a campo de `SessionWater.cs:114-124` se sustituye por un método de `WaterStepInput` que devuelve la entrada sin río, y un test comprueba por reflexión que ninguna propiedad salvo `RiverInflows` se pierde.
+
+## Notas de implementación (revisión del 2026-12-24)
+- **ET0** (decisión del usuario, 2026-12-24; especificación, «Parámetros»): la del subpaso llega en la entrada del paso, en un campo de `WaterStepInput.cs`. Los tests la dan a mano (verano, 7 mm/día): esta historia **no** espera a los datos. Los pone [vegetación 034](../vegetacion/historia-034-evaporacion-por-estacion.md) y los conecta la 033a.
+- No hay vegetación montada: cobertura y T_plantas valen 0.
+- La copia de `RiverlessWaterSolver` está hoy en `SessionWater.cs:119-129` y ya pierde `ChannelEdits`; el test por reflexión del último criterio lo cubre.
+- CA-H032a-R1 cabe en los archivos listados: `CpuWaterSolver.cs` puede volver a llamar a `WaterChunkSummarizer.Still` tras el subpaso, sin cambiar el resumidor.
+- Dependencias: las nueve están `Hecha`.
 
 ## Presupuesto de rendimiento
 `[PREGUNTA: aplicada la recomendada: subpaso de humedad de la gemela ≤ 40 ms a 4 km, 16 hilos, máquina de referencia de agua-nucleo §10; un paso sin subpaso de humedad no añade más de un 1 %. Valor propuesto para data/water/core/core.jsonc como twin_soil_substep_budget_ms = 40; en esta historia se mide y se anota en Evidencias, no se añade la clave hasta que algo la lea. El tope de 4 ms por fotograma y D123 son de GPU y no se aplican a la gemela.]`

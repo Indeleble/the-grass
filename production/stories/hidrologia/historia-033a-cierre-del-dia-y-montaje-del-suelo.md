@@ -1,13 +1,13 @@
 # Historia 033a: Cierre del día de la humedad y el acuífero, y montaje del suelo
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (la partida no recibe la línea central del cauce que necesita el acuífero; es CA-H047-1 y no tiene historia propia)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/hidrologia-033a-cierre-y-montaje-del-suelo
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-24
 
 ## Contexto
 Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
@@ -33,6 +33,9 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - El acuífero (023) recibe la línea central del cauce como argumento. Antes del primer test se comprueba de dónde la saca la raíz; si la petición de la partida no la trae, se para y se consulta.
 - Entre esta historia y la 033b el estado del suelo no está en el hash ni en el guardado: el soak de esta historia es sin guardar y cargar.
 
+- **ET0** (decisión del usuario, 2026-12-24): [vegetación 034](../vegetacion/historia-034-evaporacion-por-estacion.md) deja en `SessionWater` los cuatro valores provisionales por estación; esta historia mete en cada subpaso la de la fecha de su paso, dentro de los archivos ya listados.
+- **Bloqueo comprobado el 2026-12-24:** `InitialTerrain` e `InitialStaticWater` entregan celdas del cauce, no su línea ordenada (`AquiferReaches` pide al menos dos puntos). La generación la tiene (`skeleton.Channel.Line`) y no la pasa. Se desbloquea con la primera parte de la [047](historia-047-inundacion-montada-en-la-partida.md) como historia de generación.
+
 ## Presupuesto de rendimiento
 `[PREGUNTA: aplicada la recomendada: cierre del día de humedad y acuífero ≤ 5 ms a 4 km en la máquina de referencia de agua-nucleo §10, sin recorrer celdas (solo trozos y tramos); se mide también SoilLayers.Refresh sin cambios en el terreno (revisión de la 017), ≤ 1 ms por paso. Valor propuesto para data/water/core/core.jsonc como soil_day_close_budget_ms = 5; se anota en Evidencias, la clave no se añade hasta que algo la lea.]`
 
@@ -56,7 +59,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 015, 022, 023, 032b; montaje 018.
+- Depende de: 015, 022, 023, 032b; montaje 018; vegetación 034 (ET0); la entrega de la línea central del cauce (sin historia).
 - Desbloquea: 033b, 034b, 037.
 
 ## Definición de hecho (copiada de CLAUDE.md)

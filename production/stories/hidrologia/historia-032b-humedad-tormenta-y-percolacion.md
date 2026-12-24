@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 - Desbloquea: 033a, 034a, 035.
 
 ## Criterio añadido por la revisión r354 (2026-12-19, m3)
-- [ ] CA-H032b-R1: cada celda se limita con el hueco de todo su tramo (`SoilBucket.cs:104`, `BucketConditions.AquiferRoom`), así que N celdas pueden percolar N veces ese hueco; `Aquifer.CloseDay` (`:88-91`) lo conserva descargando el exceso al cauce al día siguiente. Esta historia decide por escrito: repartir el hueco entre las celdas del tramo, o aceptar el atajo y documentarlo en la ficha con su efecto; con test de conservación en cualquiera de los dos casos.
+- [ ] CA-H032b-R1: cada celda se limita con el hueco de todo su tramo (`SoilBucket.cs:104`, `BucketConditions.AquiferRoom`), así que N celdas pueden percolar N veces ese hueco; `Aquifer.CloseDay` (`:88-91`) lo conserva descargando el exceso al cauce al día siguiente. Esta historia decide por escrito: repartir el hueco entre las celdas del tramo, o aceptar el atajo y documentarlo en la ficha con su efecto; con test de conservación en cualquiera de los dos casos. `[PREGUNTA: aplicada la recomendada]` (2026-12-24) Aceptar el atajo y documentarlo: repartir el hueco obliga a tocar `SoilBucket.cs`, un sexto archivo.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

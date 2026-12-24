@@ -1,5 +1,5 @@
 # Épica: Vegetación del MVP
-> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 45: 17 en el MVP (5 listas y 12 bloqueadas) y 28 aplazadas
+> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 45: 17 en el MVP (6 listas y 11 bloqueadas) y 28 aplazadas
 > **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios pueden cambiar con ella) · **Módulo**: Vegetación (`TheGrass.Simulation.Vegetation`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-24 a petición del usuario, sin usuario delante, sin informe de puerta de fase y sin revisión de `qa-tester` ni de `producer`.
 > **Recortada el 2026-12-24** por decisión del usuario: «Para MVP solo hierba».
@@ -15,15 +15,14 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 | Qué falta | Qué bloquea | Quién lo cierra |
 |---|---|---|
 | **Permiso P-V**: carpetas `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` | 002, 004, 007 y 026 (la otra lista, la 030b, no lo necesita) | Usuario (pregunta 1) |
-| **Origen de la evaporación por estación (ET0)** | 034 y toda la humedad de hidrología, desde su 032a | Usuario (pregunta 2) |
-| **Humedad del suelo**: hidrología 032a → 032b → 033a → 033b, y 034a → 034b. Todas `Lista`, ninguna hecha | 021, 021b, 038 | Épica de hidrología |
+| **Humedad del suelo**: hidrología 032a → 032b → 033a → 033b, y 034a → 034b. `Lista`: 032a, 032b y 034a. `Bloqueada`: 033a (línea central del cauce, sin historia) y, por ella, 033b y 034b. Ninguna hecha | 021, 021b, 038 | Épica de hidrología |
 | **Humedad en la tarjeta gráfica**: hidrología 035 y 039a a 039c. El juego calcula ahí el agua; hasta entonces solo tienen humedad las pruebas y SimCli | Verlo en el juego: 039 | Épica de hidrología |
 
 **Lo que ha dejado de bloquear con solo hierba:**
 - **El spike de ecología.** Lo que le quedaba por resolver era el coste de las plantas, el suelo y las copas, y cuánto tarda en morir un árbol. El coste de la hierba lo mide la 028, con un límite; si no lo cumple, se para y se hace una historia de arreglo. El spike sigue haciendo falta para lo aplazado (025, 033).
 - **La memoria de la hierba seca.** El usuario pide conservar su masa y cabe: lo que se pasaba del tope era la capa del consumo de las plantas (033), que queda para después. Escrito en ADR-0008 D9 el 2026-12-24.
 
-**La evaporación sí sigue bloqueando**, y es lo primero de la cadena: sin ella el suelo no se seca en verano y la hierba no se agostaría.
+**La evaporación ya no bloquea** (usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima). La 034 está `Lista` y va antes de hidrología 033a.
 
 ## Fases del MVP
 | Fase | Historias | Qué se nota al acabarla | Espera a |
@@ -31,7 +30,7 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 | Fase 1: Las cuentas de la hierba | 002, 004, 007, 026 | Nada en pantalla: el juego sabe cuánto crece o se seca la hierba de un sitio, y está probado | P-V |
 | Fase 2: La hierba existe en la partida | 027 a 029 | Nada en pantalla: cada trozo de suelo lleva su hierba, verde y seca, y se guarda | Fase 1 |
 | Fase 3: La hierba se ve | 030 a 032b | El suelo se pinta de verde o de pajizo, con hierba de prueba | Fase 2 (la 030b, a nada) |
-| Fase 4: La hierba sigue al agua de verdad | 034, 021, 021b | En las pruebas, la ribera empieza verde y la hierba sigue al río y a las obras | ET0 e hidrología 032a a 034b |
+| Fase 4: La hierba sigue al agua de verdad | 034, 021, 021b | En las pruebas, la ribera empieza verde y la hierba sigue al río y a las obras | 034 e hidrología 032a a 034b |
 | Fase 5: Comprobación | 038, 039 | La escena entera en el juego: zanja, presa y verano seco, vista por el usuario | Todo, e hidrología 039c |
 
 **Orden:** 002, 004 y 026 a la vez → 007 → 027 → 028 → 029 → 030 → 031 → 032 → 032b. La 030b, en cualquier momento antes de la 031. En paralelo, 034 → hidrología 032a a 034b → 021 → 021b (también tras la 029) → 038. La 039, la última. Las fases 2 y 3 usan una humedad de prueba: no esperan a hidrología.
@@ -80,7 +79,7 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 031 | [El verde llega al terreno por partes](../stories/vegetacion/historia-031-cola-del-tinte-verde.md) | Lógica | Bloqueada (030, 030b) | 0017 |
 | 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Bloqueada (031) | 0017 |
 | 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Bloqueada (030b, 032) | 0017 |
-| 034 | [Cuánta agua se lleva el aire en cada estación](../stories/vegetacion/historia-034-evaporacion-por-estacion.md) | Datos | Bloqueada (pregunta 2) | 0007, 0013 |
+| 034 | [Cuánta agua se lleva el aire en cada estación](../stories/vegetacion/historia-034-evaporacion-por-estacion.md) | Datos | Lista | 0007, 0013 |
 | 021 | [La partida lee la humedad publicada](../stories/vegetacion/historia-021-la-partida-lee-la-humedad.md) | Integración | Bloqueada (hidrología 034b) | 0013, 0029 |
 | 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Bloqueada (021, 029) | 0013, 0029 |
 | 038 | [Zanja, presa y verano seco, comprobados](../stories/vegetacion/historia-038-zanja-presa-y-verano-seco.md) | Integración | Bloqueada (021b) | 0002, 0013 |
@@ -170,7 +169,7 @@ Los ajusta la principal con el usuario (`/propagate-design-change`); aquí no se
 Del MVP:
 
 1. `[PREGUNTA]` Permiso P-V: ¿se crean `src/Simulation/Vegetation/` y su carpeta de tests? Recomendado: sí.
-2. `[PREGUNTA]` ¿De dónde sale la evaporación de cada estación? Recomendado: cuatro valores en `data/water/hydrology/` hasta que haya clima (4, 7, 3 y 1 mm al día, los aprobados), antes de hidrología 032a. Hay que preguntarlo porque la especificación de hidrología dice que esos valores son de clima.
+2. Resuelta (usuario, 2026-12-24: «Si»): cuatro valores fijos en `data/water/hydrology/` hasta que haya clima (4, 7, 3 y 1 mm al día, los de clima). Escrito en la especificación de hidrología, «Parámetros». Los pone la 034.
 3. `[PREGUNTA: aplicada la recomendada]` Fertilidad fija por sustrato en datos (grava 2,5; arena 7,5; limo 20; arcilla 25) hasta que haya sistema de suelo.
 5. Resuelta (usuario, 2026-12-24): «Añade la hierba». Está en la tabla de ADR-0008 D9 y la rejilla queda en 128 de 128 MB. Si se puede subir el límite, ADR-0008 pregunta 11.
 8. Resuelta por el recorte: la fase 1 no espera al spike.
