@@ -1,38 +1,33 @@
 # Previa de `sesion/r765-hierba-base` (r766, solo lectura)
 
-Vegetación 002, 004 y 026. Rango: `main...b63a7f23` (8 commits). Leído: diff entero, las tres fichas, reglas 15 y 18, F1 a F3 y F8, y los lectores reales que `FreeCells` recibirá.
-Filtro: `comprobar-premisas` sin hallazgos; `comprobar-historia -Rama` sin problemas; `comprobar-deuda` sin EXACTA. Sin `dotnet`: el verde es el de las fichas (rápidas: Simulation 9402, Presentation 2408; lentas 438/438), no repetido aquí.
+Vegetación 002, 004 y 026. Primera pasada: `main...b63a7f23`. Repaso: `b63a7f23..bd2ce0f6` (4 commits).
+Filtro del repaso: `comprobar-premisas` sin hallazgos; `comprobar-deuda` con una EXACTA (TD-406, disparador sin cumplir). Sin `dotnet`: el verde es el de la ficha 026 (`Vegetation` 104/104), no repetido aquí.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Hallazgos abiertos: 2
 Deuda solucionable pendiente: 2
 
-## Hallazgos
-**S1 (serio, 026). Un camino construido sin encargo de tierras cuenta como celda libre.** `FreeCells.IsRoad` (`src/Simulation/Vegetation/FreeCells.cs:58-75`) pregunta a `IRoadFootprintReader`, y su implementación real omite los tramos sin encargo: `RoadFootprints.At` descarta `Footprint is null` (`src/Simulation/Roads/RoadFootprints.cs`, `At` y `FootprintOf`), fijado por el test `At_ASectionWithoutAnOrder_DoesNotAppear`. Dos casos normales:
-- Camino que deja el terreno como está: `BuildRoadHandler.Order` (líneas 167-182) vuelve sin crear encargo y `RoadWorkProgress.Advance` lo pasa a Construido.
-- Camino partido por un cruce: `RoadNetwork.Split` (`RoadNetwork.cs:230-252`) inserta las partes con `_workOrders = default` (`:343`). Un camino con su encargo deja de verse al partirse.
+## Abiertos
+**m4 (menor, 026, nuevo del arreglo). Reconstruir las celdas de camino cuesta mucho más de lo necesario.** `RoadSurfaceCells.Rebuild` (`src/Simulation/Roads/RoadSurfaceCells.cs:52-57`) llama a `RoadPlanSurface.Strip` con `(_, _) => 0`. La función no usa las cotas, pero sus argumentos se calculan igual: `Strip` (`RoadPlanSurface.cs:53-56`) ejecuta `RoadPlanTopology.ClosestOn(axis, cell.Centre)` en cada celda. Eso recorre todo el eje y reserva una lista de candidatos por celda (`RoadPlanTopology.cs:110-111`), y además se monta un `ImmutableArray<TargetCell>` que se tira.
+- Escenario: el coste es celdas × puntos del eje, sobre la red entera, y se repite en la primera consulta tras cualquier cambio de la red (cualquier transición de cualquier tramo). En tramos largos y curvos domina la reconstrucción.
+- Arreglo, solo en `RoadSurfaceCells.cs` (la historia sigue en 5 archivos): `PathFootprint.Cells(StrokeBand.Rectangles(axis, ancho), [eje], …)` y `RoadPlanSurface.CellsOf`, las mismas celdas que `Strip` sin las cotas. No sirve `CellsUnder`: deja fuera las celdas que solo cruza el eje. Es un `refactor(...)`; los tests actuales cubren el resultado.
+- El resto está bien: la consulta por celda es una comparación y un `HashSet`, y la red solo se recorre cuando cambia `Revision`.
 
-En los dos, al conectar el lector real (028/029) crecería hierba sobre el camino, contra la regla 18 y el primer criterio de la ficha. Los tests no lo ven porque `OneRoad` es un doble que siempre responde.
-Arreglo: no preguntar por el encargo, sino por la superficie. Un puerto por celda sobre la red (franja del eje y el ancho, y estado del tramo), con su implementación y un test sobre una `RoadNetwork` real con un tramo sin encargo y otro partido. `IRoadCover` (`RoadInfiltration.cs:11`) ya tiene la forma (`IsBuilt`, `IsFootbridge`) y aún no tiene implementación. `RoadFootprints` no se cambia: terraformación depende de su significado. Si pasa de 5 archivos, historia de arreglo en la misma rama. De paso, decidir y probar la pasarela, que hoy no pide encargo y por eso no ocupa nada.
+**m5 (menor, deuda solucionable; se me pasó en la primera pasada). La 029 no recoge en sus criterios el cableado de `FreeCells`.** `historia-029-hierba-en-la-partida.md:28-35` no nombra `FreeCells`, sus dueños ni `RoadSurfaceCells`; hoy el destino es solo una frase de la revisión de la 026. Sin criterio, la hierba puede montarse sin el lector de caminos (es opcional) y crecer sobre ellos. Arreglo: un criterio en la 029 que componga `FreeCells` con todos los dueños reales, incluido `RoadSurfaceCells`, y con `IRoadDecks` si caminos 010d ya está hecha, con un test en la partida sobre un camino.
 
-**m1 (menor, 026). «Inundado» no tiene test.** `IsFree_WithVisibleWater_IsFalse` solo produce Seco, Húmedo y Con agua: cambiar `>= Wet` por `== Wet` (`FreeCells.cs:49`) no rompería nada, y la regla 18 nombra los dos estados. Añadir un caso con `FloodStates`.
-
-**m2 (menor, deuda solucionable). La nota de coste a la 028 se queda corta.** Solo habla de caminos, pero `WorkOrders.TryGetUnfinishedAt` recorre todos los encargos y `Stockpiles.Covers` todos los acopios, también en cada celda. La medida con ≤ 15 ms a 4 km tiene que llevar encargos y acopios además de caminos. Corregir la nota de la 028 (y la de la 026), según quede S1.
-
-**m3 (menor, deuda solucionable). El sustrato de un mod queda sin destino seguro.** Un mod de datos que añada un sustrato de tierra no carga: no puede darle fertilidad. Está escrito en la ficha 002, pero «lo resuelve el sistema de suelo» no es historia ni épica viva, y TD-406 solo cubre las variantes de `earth`. Ampliar TD-406 (mismo disparador: primer mod o contenido con un sustrato de suelo) con `src/Content/VegetationBinding.cs` y `data/ecology/vegetation/vegetation.jsonc`, y citarla en la ficha.
-
-## Comprobado y correcto
-- **002:** los 12 valores de la hierba y las 4 fertilidades son los aprobados; los rangos del esquema son los de la especificación; `h_min < h_max` y `fert_min < fert_opt` se validan; todos los campos entran en el hash.
-- **004:** F1, F2 y el factor de suelo de F3 coinciden con la especificación y sus ejemplos; los divisores los protege la carga.
-- **026, lo demás:** roca, relleno, fondo excavado, muro (la subida se recalcula y se quita al demoler), acequia (N1), montón, acopio vacío, obra sin terminar y puerto de edificios.
-- **Refactor `SubstrateInSight`:** mismo comportamiento que el método privado que sustituye, en commit aparte.
-- **TDD:** cada `test(...)` va antes de su `feat(...)`, con aserción fallida anotada. No hay cableado, así que no hace falta soak.
+## Cerrados en el repaso
+- **S1:** `RoadSurfaceCells` lee la franja de la red, con encargo o sin él, y `RoadFootprints` no cambia. Tests sobre una `RoadNetwork` real: estados, tramo partido y pasarela. `Split`, `Transition`, `SetWaterCut`, borrado y carga suben `Revision`.
+- **Pasarela:** decisión del usuario anotada en la 026; la conexión queda en CA-H010d-R4.
+- **m1:** `IsFree_OfAFloodedCell_IsFalse` produce el estado Inundado y lo comprueba.
+- **m2:** notas de coste de la 026 y la 028 corregidas (caminos, encargos y acopios).
+- **m3:** TD-406 ampliada con los dos archivos y citada en la ficha 002.
+- P-V anotado como resuelto en la épica; 002, 004 y 026 ya figuran `Implementada`.
 
 ## Queda apuntado (no se puede cerrar en la rama)
-- Conectar los dueños reales y medir el coste: historias 028 y 029, vivas.
+- Medir el coste en la partida: historias 028 y 029.
+- Saber qué tramo es pasarela: la red no lo guarda aún (caminos 010d, CA-H010d-R4). Hasta entonces bajo una pasarela no crece hierba.
 - Cultivo en curso (CA-64) y especies que germinan en agua (037): esperan a esos sistemas.
+- TD-406: primer mod o contenido con un sustrato de suelo.
 
 ## Para la principal
-- P-V sigue como `[PREGUNTA]` en la épica (línea 171) y la rama ya crea las dos carpetas: confirmar el permiso y anotarlo.
 - Glosario: faltan los identificadores de `vegetation.jsonc` (`herb_*`, `min_soil_factor_herb`, `substrate_fertility`).
-- Épica: 002, 004 y 026 pasan a `Implementada` en la tabla al integrar.
