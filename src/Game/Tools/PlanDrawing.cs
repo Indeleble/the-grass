@@ -87,7 +87,7 @@ public partial class PlanDrawing : MeshInstance3D
     /// of each mark. Those of a built road that changes, with no class yet, as "existing that changes".
     /// </summary>
     /// <param name="ghost">The pieces are those of the ghost (story 046b): what has no class yet has a fainter border.</param>
-    /// <param name="pending">The plan is that of another tool than the open one: it is all drawn faint.</param>
+    /// <param name="pending">The plan is that of another tool than the open one: all but its texts is drawn faint.</param>
     public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces, bool ghost, bool pending = false)
     {
         // On the materials, so the mesh already drawn fades without cutting it again.

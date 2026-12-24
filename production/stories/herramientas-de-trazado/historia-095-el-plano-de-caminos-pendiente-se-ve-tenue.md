@@ -32,7 +32,7 @@
 ## Archivos
 Producción: 5 (≤ 5).
 - src/Presentation/Tools/PlanMarkModel.cs (estado pendiente y sus textos)
-- src/Game/Tools/PlanDrawing.cs (dibujar tenue: un parámetro de `Redraw`; la atenuación es un valor técnico del greybox junto a `GhostBorderAlpha`, `[PREGUNTA: aplicada la recomendada: en código hasta que el dibujo lea los datos de presentación, ADR-0017 D9]`)
+- src/Game/Tools/PlanDrawing.cs (dibujar tenue: un parámetro de `Redraw`; la atenuación es `pending_opacity_factor` de `data/game/tools/drawing.jsonc` desde la 107 y no toca los textos)
 - src/Game/Tools/RoadToolNode.cs (pasa el estado al dibujo y redibuja al cambiar)
 - data/locale/en/tools.po
 - data/locale/es/tools.po
@@ -68,7 +68,7 @@ Con error: 6, Superado: 2, Total: 8
 
 **Cobertura**: CA-H095-1 a 4: `PlanMarkModelPendingTests`. Dibujo tenue (`PlanDrawing`, `RoadToolNode`): sin test, lo cubre la captura.
 
-**Decisiones aplicadas**: `[PREGUNTA]` de CA-H095-1 (solo «pendiente», sin clase ni motivos); la atenuación es un factor 0,45 sobre cada alfa, en código junto a `GhostBorderAlpha`; con el plano pendiente no hay fantasma.
+**Decisiones aplicadas**: `[PREGUNTA]` de CA-H095-1 (solo «pendiente», sin clase ni motivos); la atenuación es un factor 0,45 sobre el alfa de piezas y bordes (no de los textos, para que «pendiente» se lea), hoy en `data/` como `pending_opacity_factor`; con el plano pendiente no hay fantasma.
 
 **Captura pendiente (usuario; sesión sin MCP de Godot)**: plano de caminos con Terreno activa, en color y en escala de grises: menos opaco que activo, con «pendiente», trama de cada clase reconocible, sin confundirse con el fantasma ni perderse sobre el terreno.
 

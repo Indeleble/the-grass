@@ -64,7 +64,8 @@
         "pattern_tile_m": 1,
         // The border of the ghost, fainter than that of what is placed.
         "ghost_border_opacity": 0.35,
-        // What is left of every opacity while the plan is that of another tool.
+        // What is left of the opacity of the pieces and their borders while the plan is that of another tool. The texts
+        // are not faded, so that "pending" is read.
         "pending_opacity_factor": 0.45,
 
         // The texts over each part of the plan.

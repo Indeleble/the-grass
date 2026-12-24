@@ -1,12 +1,7 @@
-using System;
-using System.Collections.Generic;
 using Godot;
 using TheGrass.Content;
-using TheGrass.Game.Input;
-using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
-using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
@@ -27,6 +22,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Dialog">While it is open no key changes the trench (camera and controls, rule 15).</param>
 /// <param name="Feed">Carries the plan to its evaluation and its confirmation.</param>
 /// <param name="Panel">The panel of the tools, shared with the roads.</param>
+/// <param name="Look">How the plan looks, as data/ says.</param>
 public sealed record TerrainToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,

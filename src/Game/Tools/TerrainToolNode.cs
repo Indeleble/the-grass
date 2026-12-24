@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using TheGrass.Content;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
