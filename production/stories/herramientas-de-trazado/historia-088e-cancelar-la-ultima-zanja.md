@@ -36,13 +36,16 @@ En H3 (modo de validación, sin colonos) **sí se puede cancelar una zanja confi
 - [ ] Textos del botón, de su motivo, del rechazo, de los costes y de los nombres de los sustratos de tierra (`gravel`, `sand`, `silt`, `clay`) en `en` y `es` (`data/locale/*/tools.po`).
 
 ## Archivos
-Producción: 5 (≤ 5).
-- src/Presentation/Tools/TerrainPlanController.cs (creado por la 088b: id, `CanCancel`, `Cancel`). Si pasa de unas 300 líneas, se extrae después a `TerrainOrderCancel.cs` en un commit `refactor(...)`
-- src/Game/Tools/TerrainToolSession.cs (creado por la 088c: el botón y su estado)
+Producción: 6 (recontado el 2026-12-24 contra `61e283c5`; `TerrainToolSession.cs` no llegó a existir).
+- src/Presentation/Tools/TerrainPlanController.cs (id, `CanCancel`, `Cancel`). Tiene ya 423 líneas con `TerrainConfirmation`: la lógica nueva no debería engordarlo (ver el aviso de abajo)
+- src/Presentation/Tools/TerrainToolFeed.cs (expone `CanCancel` y `Cancel` con la herramienta abierta, avisa del cambio aunque el plano no cambie y da el texto del rechazo)
+- src/Game/Tools/TerrainToolNode.cs (une el evento del botón con `Cancel` y pasa `CanCancel` al panel)
 - src/Game/Tools/ToolPanel.cs (el botón, creado en código como los de subherramienta, y los textos de coste)
 - data/locale/en/tools.po
 - data/locale/es/tools.po
 Tests: `tests/Presentation.Tests/Tools/TerrainOrderCancelTests.cs` (nuevo) y el de cruce en `tests/Simulation.Tests/World/Terraforming/`.
+
+**Aviso de tamaño** `[PREGUNTA: aplicada la recomendada: se deja entera, con el alcance sin cambiar]`: 6 archivos superan los 5 de la práctica de épica 1 (no los 6 de `CLAUDE.md`), y sacar la lógica a `TerrainOrderCancel.cs` serían 7. Si la principal prefiere partirla antes de repartirla: (a) lógica, `TerrainPlanController.cs`, `TerrainOrderCancel.cs` y `TerrainToolFeed.cs` con sus tests; (b) panel y costes, `TerrainToolNode.cs`, `ToolPanel.cs` y los dos `tools.po`.
 
 ## Fuera de alcance
 - La ficha del encargo, la selección con Ctrl+clic, Supr y el diálogo de cancelar de la regla 26 y de CA-27: después de H3.
@@ -56,9 +59,9 @@ Tests: `tests/Presentation.Tests/Tools/TerrainOrderCancelTests.cs` (nuevo) y el 
 Nada en la simulación: el comando de cancelar ya existe. Sin soak.
 
 ## Dependencias
-- Depende de: 088b (controlador), 088c (sesión y herramienta en el valle).
+- Depende de: 088b (controlador), 088c (herramienta en el valle).
 - Desbloquea: nada; sin ella, H3 se puede jugar pero un encargo bajo agua no tiene salida: la épica no cierra H3 sin ella.
-- En serie con: cualquier historia que toque `TerrainPlanController.cs`, `TerrainToolSession.cs`, `ToolPanel.cs` o `data/locale/*/tools.po`.
+- En serie con: cualquier historia que toque `TerrainPlanController.cs`, `TerrainToolFeed.cs`, `TerrainToolNode.cs`, `ToolPanel.cs` o `data/locale/*/tools.po`.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.

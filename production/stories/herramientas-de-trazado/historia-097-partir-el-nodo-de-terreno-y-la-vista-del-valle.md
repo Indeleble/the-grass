@@ -15,7 +15,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-H097-1: el montaje de las herramientas (`CaptureBuilderOf`, `RoadToolFeedOf`, `ToolSelectorOf`, `TrenchOptionsOf`, `TerrainToolFeedOf`, `TerrainToolSetupOf`, `RoadMagnetSetupOf`, `RoadToolSetupOf`, `ValleyView.cs:218-304`) pasa a `ValleyTools.cs`. `ValleyView.cs` queda en 300 líneas o menos.
-- [ ] CA-H097-2: lo que el nodo de terreno pone en pantalla aparte del plano (etiqueta junto al cursor, avisos y fantasma) pasa a un nodo `TrenchOverlay`, hijo suyo. El nodo conserva entrada, teclas, panel y dibujo del plano, y queda en 300 líneas o menos. `ValleyTools.cs` y `TrenchOverlay.cs`, también.
+- [ ] CA-H097-2: lo que el nodo de terreno pone en pantalla aparte del plano (etiqueta junto al cursor, avisos y fantasma) pasa a un nodo `TrenchOverlay`, hijo suyo. `TrenchOverlay` recibe del nodo el texto de la etiqueta y si debe verse (como los avisos y el fantasma que ha de dibujar); no conoce la subherramienta, el selector ni `TrenchSight.SizeText`, para que la 089b y la 088d cambien la etiqueta sin tocarlo. El nodo conserva entrada, teclas, panel y dibujo del plano, y queda en 300 líneas o menos. `ValleyTools.cs` y `TrenchOverlay.cs`, también.
 - [ ] CA-H097-3: sin cambio de comportamiento: batería rápida en verde sin tocar ningún test; `ValleyView._Ready`, `_Process` y `Start` mantienen el orden de creación de nodos, montaje y llamadas por fotograma; nada nuevo reserva memoria por fotograma.
 - [ ] CA-H097-4: commits solo `refactor(...)`; build sin warnings y `dotnet format --verify-no-changes`.
 - [ ] Captura (la revisa el usuario): con la zanja sin confirmar, se ven como antes la banda, el fantasma, la etiqueta junto al cursor y el aviso de «tramo sin excavar»; con un plano de caminos, su dibujo y el panel.

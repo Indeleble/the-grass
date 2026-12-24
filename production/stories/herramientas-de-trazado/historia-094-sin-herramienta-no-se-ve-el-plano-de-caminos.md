@@ -12,7 +12,7 @@
 **Origen**: previa r740 de la 088c (`production/informes/revisiones/previa-r734-terreno-088c.md`, M1, «Fuera de esta rama»). La zanja ya lo cumple (088c); el plano de caminos se queda dibujado al salir de la herramienta.
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 7: «Sin ninguna herramienta abierta no se ve ningún plano sin confirmar; el selector sigue marcando las herramientas que tienen uno pendiente»; requisitos visuales, «Plano sin confirmar».
 **Pruebas**: CA-03e (la parte de ocultar; el plano tenue es de la 095 y la 096).
-**Requisitos**: TR-trazado-010.
+**Requisitos**: TR-trazado-008 (lógica de presentación probada sin Godot), TR-trazado-010.
 **ADR**: ADR-0016 (aprobado), D6 y D7; ADR-0029 (aprobado), raíz de composición.
 **Ensamblados**: Presentation y Game · **APIs de Godot**: ninguna nueva
 
@@ -35,6 +35,7 @@ Producción: 2 (≤ 5).
 - src/Presentation/Tools/PlanMarkModel.cs (recibe el `ToolSelector`, opcional: sin él se comporta como hoy. El constructor pasa a 4 parámetros)
 - src/Game/Valley/ValleyView.cs (le pasa el selector)
 Tests: `tests/Presentation.Tests/Tools/PlanMarkModelTests.cs` o un archivo nuevo al lado.
+- `PlanMarkModel.cs` tiene ya 323 líneas (umbral orientativo: 300) y esta historia le añade código. Tope: 350; si lo pasaría, se extrae antes la clase anidada `PieceCutter` a `PieceCutter.cs` en un commit `refactor(...)` (cuenta como un archivo más: 3 en total).
 
 ## Fuera de alcance
 El plano tenue y «pendiente» (095, 096). La marca «en cola», que se ve con o sin herramienta (018b-2b-3): este cambio no la toca. El diálogo de guardar o salir.
