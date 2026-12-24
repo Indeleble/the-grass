@@ -5,7 +5,10 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
@@ -290,6 +293,46 @@ public sealed class NeedsDefinitionTests : IDisposable
         AssertRejected(needs, Schedule(), "'food'", "lethal_exhausted_h");
     }
 
+    // CA-H018-1: a mod turns the lethality off by patching 'lethal' alone.
+    [Fact]
+    public void Load_ANeedThatIsNotLethalButHasLethalHours_HasNoneAndKillsNobody()
+    {
+        var needs = Needs();
+        NeedAt(needs, "food")["lethal"] = false;
+
+        var loaded = Typed<NeedsDefinition>(Load(needs, Schedule(), Time()), NeedsDefinitionValidator.NeedsName);
+
+        var food = loaded.Needs.Single(need => need.TextId == "food");
+        Assert.Null(food.LethalExhaustedHours);
+        var death = new DeprivationDeath(loaded, new Ratio(1, 1));
+        var levels = loaded.Needs.Select(need => need.TextId == "food" ? default : loaded.InitialLevel).ToArray();
+        var sink = new NoCommands();
+        for (var hour = 0; hour < 193; hour++)
+        {
+            death.Run(new SettlerId(1), levels, sink);
+        }
+
+        Assert.False(death.IsDying(new SettlerId(1)));
+    }
+
+    // CA-H018-2: a condition is checked too, although its other rules are those of a level.
+    [Theory]
+    [InlineData("rest")]
+    [InlineData("shelter")]
+    public void Load_ALethalNeedWithoutACauseOfDeath_IsRejectedWithItsLineAndId(string id)
+    {
+        var needs = Needs();
+        NeedAt(needs, id)["lethal"] = true;
+        NeedAt(needs, id)["lethal_exhausted_h"] = 10;
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, Schedule(), Time()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains($"'{id}'", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("cause of death", error.Reason, StringComparison.Ordinal);
+        Assert.NotNull(error.Line);
+    }
+
     [Fact]
     public void Load_DefaultWorkdayLongerThanTheMaximum_IsRejectedNamingTheParameter()
     {
@@ -312,6 +355,12 @@ public sealed class NeedsDefinitionTests : IDisposable
 
         Assert.Equal(accepted, error is null);
         Assert.True(accepted || error!.Key.Contains("workday_max_h", StringComparison.Ordinal), error?.ToString());
+    }
+
+    private sealed class NoCommands : ICommandSink
+    {
+        public CommandTicket Emit<TCommand>(in TCommand command)
+            where TCommand : struct => default;
     }
 
     private static T Typed<T>(ContentSet content, string name) =>

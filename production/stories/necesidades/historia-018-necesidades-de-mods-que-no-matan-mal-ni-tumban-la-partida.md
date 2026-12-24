@@ -1,6 +1,6 @@
 # Historia 018: Las necesidades de un mod no matan mal ni tumban la partida
 
-> **Épica**: necesidades · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: necesidades · **Estado**: En curso · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A5 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-283, TD-284, TD-301.
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada), reglas 18 y 19 · **ADR**: ADR-0007 (aprobado)
 > **Hash**: los datos base no cambian; ni el hash ni el contenido deben moverse. Nada visible.
@@ -25,6 +25,12 @@
 
 ## Dependencias
 Ninguna. La tanda A6 toca `NeedsRules.cs`: va después.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NeedsDefinitionTests|FullyQualifiedName~NeedsStepProcessTests" -m:1`): 5 fallan, 47 pasan.
+- `Load_ANeedThatIsNotLethalButHasLethalHours_HasNoneAndKillsNobody`: `Assert.Null() Failure … Actual: Ratio { Numerator = 192 }`
+- `Load_ALethalNeedWithoutACauseOfDeath_IsRejectedWithItsLineAndId` (rest, shelter): `Assert.Throws() Failure: No exception was thrown`
+- `Run_WithoutANeedServedByAnActivity_StepsWithoutAForcedRest` e `Import_ARestingSettlerIntoDataWithoutSleep_DoesNotHoldIt`: `InvalidOperationException: Sequence contains no matching element` (`ExhaustedRest.cs:19`)
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
