@@ -116,7 +116,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088b | [Controlador de la zanja](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Implementada | 086, 087, 088a, 088b0 |
 | 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Implementada | 086, 087, 087a |
 | 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Implementada | — |
-| 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Lista | 088b, 088b2, 088b3, render 020a |
+| 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Implementada | 088b, 088b2, 088b3, render 020a |
 | 088e | [Cancelar el último encargo de terreno](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation + Game | Lógica | Lista | 088b, 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Lista | 087 |
 | 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Presentation + Game | Lógica | Lista | 089a, 088c, 088a |
