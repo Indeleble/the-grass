@@ -1,9 +1,9 @@
 ---
 name: story-done
-description: "Cierra una historia terminada: comprueba la Definición de hecho de CLAUDE.md (build sin warnings, tests en verde, test antes que implementación en el historial, soak, captura revisada por el usuario, /revisar-codigo), cada criterio, el alcance y las decisiones propias del agente. Una a una, o en lote por épica (`/story-done lote <épica>`, la forma habitual con sesiones sin ventana). Solo la arranca el usuario."
+description: "Cierra una historia terminada: comprueba la Definición de hecho de CLAUDE.md (build sin warnings, tests en verde, test antes que implementación en el historial, soak, captura revisada por el usuario, /revisar-codigo), cada criterio, el alcance y las decisiones propias del agente. Una a una, o en lote por épica (`/story-done lote <épica>`, la forma habitual con sesiones sin ventana). La arranca el usuario o la sesión principal cuando el usuario lo pide (decisión del usuario, 2026-12-24); nada pasa a Hecha sin su sí."
 argument-hint: "<ruta-de-historia>"
 user-invocable: true
-disable-model-invocation: true
+disable-model-invocation: false
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(powershell -NoProfile -File *comprobar-historia.ps1*), Bash(dotnet build *), Bash(dotnet test *), Bash(dotnet format *), Bash(git status*), Bash(git log *), Bash(git diff *), Bash(git branch*), Bash(git add *), Bash(git commit *), Bash(git switch *), Bash(git merge *)
 model: sonnet
 ---
