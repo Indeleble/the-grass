@@ -22,8 +22,10 @@ public sealed record TrenchDrawing(
 /// What the terrain tool shows of a trench while it excavates (story 088c): the plan as <see cref="TrenchMarks"/> draws
 /// it, its warnings, the ghost up to the cursor and the width and depth next to it. It gives each only when it changes.
 /// </summary>
-public sealed class TrenchSight(GridShape shape, TerrainTool tool, ITextCatalogue catalogue, QuantityFormatter quantities)
+public sealed class TrenchSight(
+    ToolSelector selector, GridShape shape, TerrainTool tool, ITextCatalogue catalogue, QuantityFormatter quantities)
 {
+    private readonly ToolSelector _selector = selector;
     // Universal unit conversions, and the decimals the label shows of the width and the depth (story 088c).
     private const int MillimetresPerMetre = 1000;
     private const int WidthDecimals = 1;

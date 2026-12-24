@@ -29,7 +29,7 @@ public class TrenchSightTests
         var trench = new TrenchOptions(_plan, new TrenchLimits(1, 5, 0.5, 2, 0.25, 1, 3));
         var catalogue = Catalogue();
         _sight = new TrenchSight(
-            new GridShape(16, 16, 8), new TerrainTool(_plan, trench, _selector.Options(ToolKind.Terrain)), catalogue,
+            _selector, new GridShape(16, 16, 8), new TerrainTool(_plan, trench, _selector.Options(ToolKind.Terrain)), catalogue,
             new QuantityFormatter(catalogue, Languages(), new HashSet<string> { "m" }));
     }
 
@@ -77,6 +77,38 @@ public class TrenchSightTests
         Assert.Empty(drawing.Marks);
     }
 
+    // Rule 7 of the layout tools: with no tool open, no unconfirmed plan is seen.
+    [Fact]
+    public void WithNoToolOpen_NeitherThePlanNorItsWarningIsDrawn()
+    {
+        TraceUndug();
+        _sight.TakeDrawing();
+
+        _selector.Exit();
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.Empty(drawing.Marks);
+        Assert.Empty(drawing.Pieces.Pieces);
+        Assert.Empty(drawing.Warnings);
+    }
+
+    [Fact]
+    public void BackInTheTerrainTool_ThePlanAndItsWarningAreDrawnAgain()
+    {
+        TraceUndug();
+        _sight.TakeDrawing();
+        _selector.Exit();
+        _sight.TakeDrawing();
+
+        _selector.Select(ToolKind.Terrain);
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.Single(drawing.Marks);
+        Assert.Single(drawing.Warnings);
+    }
+
     [Fact]
     public void TheLabelOfTheCursor_SaysTheWidthAndTheDepth() =>
         Assert.Equal("2.0\u00a0m · 1.00\u00a0m", _sight.SizeText);
@@ -95,6 +127,15 @@ public class TrenchSightTests
         var gone = _sight.TakeGhost(null);
         Assert.NotNull(gone);
         Assert.Empty(gone.Pieces);
+    }
+
+    private void TraceUndug()
+    {
+        Trace();
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(
+            PlanPartClass.Buildable, new PlanReason(TerraformingPlanEvaluator.SegmentNotExcavated, 116));
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
     }
 
     private void Trace()
