@@ -44,6 +44,41 @@
 
       // What the free wall is drawn of: one of wall_materials of world/terraforming/terraforming.jsonc.
       "default_wall_material": "stone",
+
+      // How what the tools draw looks (rules 3, 7 and 11) and the mark of the orbit (camera rule 4). Greybox values.
+      "plan_view": {
+        // As #rrggbb. The classes differ in hue and in lightness; each has its own pattern as well, set by the code.
+        "unknown_colour": "#cccccc",
+        "buildable_colour": "#59a6f2",
+        "adjusted_colour": "#fabf33",
+        "not_buildable_colour": "#e6404c",
+        // A built road the plan splits or joins (ADR-0017 D9).
+        "changing_colour": "#b373f2",
+
+        // From 0, transparent, to 1, opaque.
+        "plan_opacity": 0.85,
+        // What is left of the colour in the border of a piece and in the dark pixels of a pattern.
+        "border_shade": 0.45,
+        "pattern_shade": 0.55,
+        // Metres of the map over which a pattern repeats.
+        "pattern_tile_m": 1,
+        // The border of the ghost, fainter than that of what is placed.
+        "ghost_border_opacity": 0.35,
+        // What is left of every opacity while the plan is that of another tool.
+        "pending_opacity_factor": 0.45,
+
+        // The texts over each part of the plan.
+        "label_lift_m": 3,
+        "label_pixel_size_m": 0.02,
+        "label_font_size_px": 48,
+        "label_outline_px": 12,
+
+        // The ring on the point an orbit turns around: its radius on the screen, and its width as a part of it.
+        "orbit_mark_colour": "#ffd933",
+        "orbit_mark_opacity": 0.9,
+        "orbit_mark_radius_px": 24,
+        "orbit_mark_thickness_ratio": 0.2,
+      },
     },
   ],
 }

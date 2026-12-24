@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using TheGrass.Content;
 using Xunit;
 
@@ -36,7 +38,9 @@ public sealed class DrawingToolDataTests : IDisposable
                 DefaultTrenchDepthM: 1,
                 MaxTrenchDepthM: 5,
                 MinAreaM2: 4,
-                DefaultWallMaterial: "stone"),
+                DefaultWallMaterial: "stone",
+                // Its values are those of PlanViewDataTests.
+                PlanView: drawing.PlanView),
             drawing);
     }
 
@@ -160,6 +164,10 @@ public sealed class DrawingToolDataTests : IDisposable
             : $"\"{name}\": {(overridden is { } set && set.Name == name ? set.Value : value)},";
 
         DataCopy.Of(DataFolderTests.Find(), _folder.FullName);
+        var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+        var planView = JsonNode.Parse(
+            File.ReadAllText(Path.Combine(_folder.FullName, DrawingToolBinding.DataPath)), null, options)!
+            ["drawing"]![0]!["plan_view"]!.ToJsonString();
         File.WriteAllText(
             Path.Combine(_folder.FullName, RoadLimitsBinding.DataPath),
             $$"""
@@ -195,6 +203,7 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("max_trench_depth_m", "5")}}
                   {{Field("min_area_m2", "4")}}
                   {{Field("default_wall_material", "\"stone\"")}}
+                  "plan_view": {{planView}},
                   "id": "default"
                 }
               ]

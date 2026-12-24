@@ -24,11 +24,8 @@ public sealed record DrawingToolParameters(
     double DefaultTrenchDepthM,
     double MaxTrenchDepthM,
     double MinAreaM2,
-    string DefaultWallMaterial)
-{
-    /// <summary>How what the tools draw looks.</summary>
-    public PlanViewParameters? PlanView { get; init; }
-}
+    string DefaultWallMaterial,
+    PlanViewParameters PlanView);
 
 /// <summary>How the parameters of the drawing tools are loaded from data/.</summary>
 public static class DrawingToolBinding
@@ -80,7 +77,8 @@ public static class DrawingToolBinding
             Number(values, "default_trench_depth_m"),
             Number(values, "max_trench_depth_m"),
             Number(values, "min_area_m2"),
-            values["default_wall_material"]!.GetValue<string>());
+            values["default_wall_material"]!.GetValue<string>(),
+            PlanViewParameters.Typed(values["plan_view"]!.AsObject()));
     }
 
     // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.
