@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Godot;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
-using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
@@ -305,16 +304,8 @@ public partial class TerrainToolNode : Node3D
         }
     }
 
-    private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
-    {
-        var (camera, screen) = (_world!.Camera, new Vector2(point.X, point.Y));
-        var origin = camera.ProjectRayOrigin(screen);
-        var direction = camera.ProjectRayNormal(screen);
-        var ray = new CameraRay(
-            new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
-            new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
-        return _world.Picker.PointUnder(ray, _world.ReachM);
-    }
+    private System.Numerics.Vector3? GroundUnder(ScreenPoint point) =>
+        CursorGround.Under(_world!.Camera, _world.Picker, _world.ReachM, point);
 
     private void OnPointerLeft() => _pointer = null;
 

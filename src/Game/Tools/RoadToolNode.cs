@@ -247,16 +247,8 @@ public partial class RoadToolNode : Node3D
         }
     }
 
-    private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
-    {
-        var screen = new Godot.Vector2(point.X, point.Y);
-        var origin = _camera.ProjectRayOrigin(screen);
-        var direction = _camera.ProjectRayNormal(screen);
-        var ray = new CameraRay(
-            new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
-            new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
-        return _picker.PointUnder(ray, _reachM);
-    }
+    private System.Numerics.Vector3? GroundUnder(ScreenPoint point) =>
+        CursorGround.Under(_camera, _picker, _reachM, point);
 
     private static System.Numerics.Vector3 ToNumerics(Godot.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
 
