@@ -1,21 +1,20 @@
 # Previa de `sesion/r743-fichas-rejilla` (r745, solo lectura)
 
-Primera pasada: fichas 098, 099, 100, 100b y 101 (`feca643b..c45e4fcd`), contra el código de `9c472de5`, la especificación de `interfaz/herramientas-de-trazado` y las decisiones del usuario del 2026-12-24. Repaso: solo `c45e4fcd..5036bdab` (098, 100, 100b, 101 y 089b). Segundo repaso: solo `5036bdab..892c8c8f` (102 nueva, 088d, 089b, 098 y 100). Tercer repaso, corto: solo `892c8c8f..1b440421` (103 y 103b nuevas, 088d, 089b, 102 y las dependencias de 098 a 100b); solo bloquea lo serio o medio. Sin `dotnet` y sin ejecutar el juego.
+Primera pasada: fichas 098, 099, 100, 100b y 101 (`feca643b..c45e4fcd`), contra el código de `9c472de5`, la especificación de `interfaz/herramientas-de-trazado` y las decisiones del usuario del 2026-12-24. Repaso: solo `c45e4fcd..5036bdab` (098, 100, 100b, 101 y 089b). Segundo repaso: solo `5036bdab..892c8c8f` (102 nueva, 088d, 089b, 098 y 100). Tercer repaso, corto: solo `892c8c8f..1b440421` (103 y 103b nuevas, 088d, 089b, 102 y las dependencias de 098 a 100b); solo bloquea lo serio o medio. Cuarto repaso, ligero: estado final (`ca478741`), con el alcance recortado por la principal: ejecutables solo 096, 098, 099, 100, 100b y 101. Sin `dotnet` y sin ejecutar el juego.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 
-## Abiertos (tercer repaso)
-Los tres salen de la regla de la «dueña» del plano, que es nueva en la 103. M6, M7 y m5 están cerrados.
-- **M8, medio (103, «Un plano, un dueño» y CA-H103-3): un plano vacío con algo que rehacer deja muertas las demás subherramientas.** La dueña se conserva mientras `CanRedo`, y Esc y el clic derecho deshacen puntos dejándolos por rehacer (`PlanHistory.TakeBack`; regla 2b, paso 3). Escenario: con Excavar, dos clics y dos clics derechos; el plano queda vacío. Se pasa a Muro: `CanDraw` es falso y los clics y AvPág no hacen nada, sin nada a la vista. Descartar está desactivado (`TerrainToolFeed.HasPlan` pide `HasContent`; `ToolPanel.cs:225`); solo se sale rehaciendo la zanja y descartándola, o volviendo a Excavar. La 092 tampoco avisa: quita su mensaje «al deshacer hasta vaciar el plano». Arreglo: con el plano vacío la activa puede dibujar; su primer punto borra lo rehacible (`PlanHistory.Do`) y la hace dueña. Si en vez de eso se rehace, vuelve la dueña anterior. Criterio con ese escenario.
-- **M9, medio (103 y 089b): se contradicen sobre confirmar el plano pendiente desde otra subherramienta.** CA-H103-3 dice que con una zanja pendiente y otra subherramienta activa «no se consulta ni se confirma» (igual que CA-H096-2); la 089b exige que en Rellenar la zanja pendiente «se puede confirmar o descartar». Antes la 089b podía resolverlo en `TerrainPlanController.cs`; ahora lo tiene prohibido y manda parar. Escenario: zanja pendiente, Rellenar activa, Enter: la 103 fija en un test que no se envía y la 089b pide que se envíe. Arreglo: elegir una. O la 103 consulta y confirma según la dueña, sea cual sea la subherramienta (y se ajusta lo que fija la 096), o la 089b dice que se confirma al volver a Excavar.
-- **M10, medio (103): falta el plano devuelto (regla 8).** `Plan.Return(strokes)` (`TerrainPlanController.cs`, `TakeBackSettledOrders`) añade los trazos rechazados al plano que haya, y la dueña se define solo por «su primer punto». Escenario: se confirma una zanja, se pasa a Muro y se ponen dos puntos; la orden vuelve rechazada: sus trazos entran en un plano cuya dueña es Muro y se dibujan, evalúan y confirman como `FreeWall`. Con el plano vacío y Muro activa pasa lo mismo si la dueña es la activa. Arreglo: cada orden en cola recuerda su dueña; decir qué pasa si vuelve a un plano vacío (recupera su dueña) y a uno de otra dueña (por ejemplo, espera a que ese plano se confirme o se descarte), con un criterio para cada caso y los archivos recontados.
+## Cuarto repaso (`ca478741`)
+- Fuera la 102, la 103 y la 103b; ninguna ficha las cita. La 088d y la 089b quedan `Bloqueada` hasta que estén integradas la 098 y la 100b.
+- **M8, M9 y M10 (medios) no afectan a ninguna ficha ejecutable:** nacían de la «dueña» del plano (103) y de dibujar con Rellenar o Muro. En las seis ejecutables solo dibuja Excavar. Están anotados como abiertos en «Pendientes al rehacer»: M8 y M10 en las dos bloqueadas, M9 en la 089b. Se resuelven al rehacerlas, antes de pasarlas a `Lista`.
+- 100: sin la fuente sustituible (CA-H100-12 fuera) sigue siendo coherente: una sola fuente, `TrenchOptions`, y caminos sin fuente no corta (CA-H100-9 y 10).
+- 096, 098, 099, 100b y 101: solo cambian menciones a lo recortado; criterios, archivos y orden entre ellas siguen cuadrando. Nada serio ni medio nuevo.
 
 ## Descartados (menores, no cuentan)
-- 103b, CA-H103b-3: `BaseGameContent` no tiene hoy un método que dé `TerraformingParameters` a `src/Game`. La ficha ya lo prevé y manda parar; conviene que quien la prepare lo mire antes de repartirla.
-- 092: sus archivos siguen contra `TerrainPlanController.cs`, y el motivo saldría ahora de `TerrainTool.CanDraw`. Va después de la 088d y la 089b, y se recuenta al empezar.
+- 092: sus archivos siguen contra `TerrainPlanController.cs`, y sigue `Lista` tras dos fichas bloqueadas: no se puede repartir. Va después de la 088d y la 089b, y se recuenta al empezar.
 
-## Cerrados en `1b440421`
+## Cerrados en `1b440421` (en fichas retiradas o rehechas después)
 - **M6 (102, 089b):** CA-H102-3b lleva las coordenadas del hueco (áreas de 450,5 y 62 m² y cruce en (10,4 m, 7,8 m), recalculados), los cortes son lados enteros compartidos, el orden vale para esas piezas y la estimación pasa a M. La 089b lo prueba en el dibujo.
 - **M7 (088d, 089b):** lo común de `TrenchSight`, el controlador y el montaje sale a la 103 y la 103b (3 archivos cada una); la 088d y la 089b quedan en 5 y ya no los tocan.
 - **m5 (088d, 100):** la 100 y la 100b van siempre antes de la 103, la 088d y la 089b, dicho en todas.
@@ -39,7 +38,7 @@ Los tres salen de la regla de la «dueña» del plano, que es nueva en la 103. M
 - Segundo repaso: las coordenadas y el área de la pajarita, las cinco puntas de la estrella, las citas de `GridResolve.cs:20-21` y `Predicates.cs:38`, y que la 102 no comparte archivos con ninguna. `EarCutter` gira el anillo si hace falta, así que el sentido de las piezas no afecta al relleno.
 
 ## Para la principal
-- La 089b ya no pide dibujar celdas: aviso anterior resuelto.
-- La 088d ya recoge que el muro no corta y el orden (avisos anteriores resueltos).
-- La 102, la 103 y la 103b son nuevas: hay que añadirlas a la tabla de la épica.
-- Las `[PREGUNTA]` con recomendada aplicada (088d, 089b, 098, 099, 100, 100b, 101 y 103) son del usuario; no cuentan como hallazgo.
+- Tabla de la épica: 088d y 089b pasan a `Bloqueada` (hoy dicen `Lista`); añadir 098, 099, 100, 100b y 101; la 092 espera a las dos bloqueadas.
+- Al rehacer la 088d y la 089b, recontar archivos: sin la 103 y la 103b, lo común de `TrenchSight`, el controlador y el montaje (M7) vuelve a no tener ficha y no está en sus «Pendientes». El criterio de dibujo de la 089b aún pide celdas y contradice su pendiente de D37: se reescribe entonces.
+- La 100 y la 100b se integran juntas o seguidas, sin capturas entre medias. La 099 va antes de la 089a, que sigue `Lista`.
+- Las `[PREGUNTA]` con recomendada aplicada (098, 099, 100b, 101 y 096) son del usuario; no cuentan como hallazgo.
