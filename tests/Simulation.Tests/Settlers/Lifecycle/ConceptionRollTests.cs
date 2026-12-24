@@ -391,7 +391,7 @@ public class ConceptionRollTests
             var definition = new LifecycleDefinition(
                 [], default, default, [], null!, default, null!,
                 new ConceptionRules(new Ratio(rate, 1), new Ratio(274, 1), new Ratio(1, 2)),
-                Table(16, 18, 35, 45), Table(16, 18, 50, 65), default, null!, null!);
+                Table(16, 18, 35, 45), Table(16, 18, 50, 65), default, null!, null!, MortalityFreeUntilAgeYears: default);
             var conditions = new ConceptionConditions(Pregnancies, definition.Conception, Needs, Homes);
             var roll = new ConceptionRoll(new KeyedRandom(new WorldSeed(seed)), Purposes());
             _step = new ConceptionStep(_settlers, Pregnancies, Calendar, definition, conditions, roll);

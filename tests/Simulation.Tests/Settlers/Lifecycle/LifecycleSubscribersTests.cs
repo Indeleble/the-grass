@@ -140,7 +140,7 @@ public sealed class LifecycleSubscribersTests
             MaleFertilityByAge: [],
             FemaleProbability: new Ratio(1, 2),
             Orientation: new OrientationWeights(new Ratio(1, 1), new Ratio(1, 1), new Ratio(1, 1)),
-            Funerary: new FuneraryRules(default, []));
+            Funerary: new FuneraryRules(default, []), MortalityFreeUntilAgeYears: default);
 
     private static ulong HashAfterADeath(string[] registrationOrder)
     {

@@ -118,7 +118,7 @@ public class ConceptionChanceTests
 
     private static ConceptionChance Chance(Ratio ratePerYear) => new(new LifecycleDefinition(
         [], default, default, [], null!, default, null!,
-        new ConceptionRules(ratePerYear, new Ratio(274, 1), new Ratio(1, 2)), Female, Male, default, null!, null!));
+        new ConceptionRules(ratePerYear, new Ratio(274, 1), new Ratio(1, 2)), Female, Male, default, null!, null!, MortalityFreeUntilAgeYears: default));
 
     private static SettlerRecord Woman(string age) => Aged(Sex.Female, age);
 

@@ -40,7 +40,7 @@ public sealed record LifecycleDefinition(
     Ratio FemaleProbability,
     OrientationWeights Orientation,
     FuneraryRules Funerary,
-    Ratio MortalityFreeUntilAgeYears = default,
+    Ratio MortalityFreeUntilAgeYears,
     LifecycleCadences Cadences = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)

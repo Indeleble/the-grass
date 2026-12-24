@@ -154,7 +154,7 @@ public class SettlerTraitsRollerTests
             FemaleProbability: Ratio.ParseDecimal(femaleProbability),
             Orientation: new OrientationWeights(
                 Ratio.ParseDecimal(hetero), Ratio.ParseDecimal(homo), Ratio.ParseDecimal(bi)),
-            Funerary: new FuneraryRules(default, []));
+            Funerary: new FuneraryRules(default, []), MortalityFreeUntilAgeYears: default);
 
     private static List<SettlerTraits> RollIds(SettlerTraitsRoller roller, int count) =>
         Enumerable.Range(1, count).Select(id => roller.Roll(new SettlerId(id))).ToList();
