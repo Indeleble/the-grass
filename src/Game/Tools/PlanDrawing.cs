@@ -32,6 +32,10 @@ public partial class PlanDrawing : MeshInstance3D
     // [PREGUNTA: aplicada la recomendada — a value of the greybox next to the others of the drawing of the plan,
     // none of which is in data/ yet; they move together when the drawing reads the presentation data (ADR-0017 D9).]
     private const float GhostBorderAlpha = 0.35f;
+
+    // What is left of every alpha while the plan is pending (rule 7, story 095): faint, its patterns still to be told.
+    // [PREGUNTA: aplicada la recomendada — a value of the greybox, as GhostBorderAlpha.]
+    private const float PendingAlphaFactor = 0.45f;
     private const float LabelLiftM = 3f;
     private const float LabelPixelSizeM = 0.02f;
     private const int LabelFontSizePx = 48;
@@ -57,6 +61,8 @@ public partial class PlanDrawing : MeshInstance3D
     private StandardMaterial3D _changing = null!;
     private StandardMaterial3D _changingBorder = null!;
     private StandardMaterial3D _changingGhostBorder = null!;
+    // Every material of the plan with its alpha while it is not pending.
+    private (StandardMaterial3D Material, float Alpha)[] _opacities = [];
     // Only the jobs of the lane use the cache, one after another.
     private readonly PlanMeshPairCache _pieceMeshes = new();
     private PreviewLane<DrawnMeshes>? _meshes;
@@ -87,6 +93,9 @@ public partial class PlanDrawing : MeshInstance3D
         _changing = MaterialOf(ChangingColour, PatternOf((x, _) => x % PatternSizePx < PatternBlockPx));
         _changingBorder = MaterialOf(BorderOf(ChangingColour), null);
         _changingGhostBorder = MaterialOf(GhostBorderOf(ChangingColour), null);
+        StandardMaterial3D[] all =
+            [.. _materials, .. _borders, .. _ghostBorders, _changing, _changingBorder, _changingGhostBorder];
+        _opacities = Array.ConvertAll(all, material => (material, material.AlbedoColor.A));
         CastShadow = ShadowCastingSetting.Off;
     }
 
@@ -123,8 +132,12 @@ public partial class PlanDrawing : MeshInstance3D
     /// of each mark. Those of a built road that changes, with no class yet, as "existing that changes".
     /// </summary>
     /// <param name="ghost">The pieces are those of the ghost (story 046b): what has no class yet has a fainter border.</param>
-    public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces, bool ghost)
+    /// <param name="pending">The plan is that of another tool than the open one: it is all drawn faint.</param>
+    public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces, bool ghost, bool pending = false)
     {
+        // On the materials, so the mesh already drawn fades without cutting it again.
+        Fade(pending ? PendingAlphaFactor : 1f);
+
         // The model gives the same pieces while the plan and the answer do not change (a change of language): then
         // only the texts are drawn again, and the ground is not sampled again.
         if (!ReferenceEquals(pieces, _drawnPieces))
@@ -141,6 +154,14 @@ public partial class PlanDrawing : MeshInstance3D
         foreach (var mark in marks)
         {
             ShowLabel(mark);
+        }
+    }
+
+    private void Fade(float factor)
+    {
+        foreach (var (material, alpha) in _opacities)
+        {
+            material.AlbedoColor = material.AlbedoColor with { A = alpha * factor };
         }
     }
 

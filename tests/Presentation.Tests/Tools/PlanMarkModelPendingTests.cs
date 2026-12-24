@@ -119,7 +119,7 @@ public sealed class PlanMarkModelPendingTests
     {
         var entries = LocaleData.Base().Translated[language];
 
-        var text = entries.SingleOrDefault(entry => entry.Key == PendingKey.ToString())?.Text;
+        var text = entries.SingleOrDefault(entry => entry.Key == "tools.mark.pending_plan")?.Text;
 
         Assert.Equal(expected, text);
     }

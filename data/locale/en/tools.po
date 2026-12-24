@@ -119,6 +119,10 @@ msgstr "Turned down"
 msgid "tools.mark.queued"
 msgstr "Queued"
 
+#. Written over the plan of a tool that is not the open one; it cannot be touched until going back to it.
+msgid "tools.mark.pending_plan"
+msgstr "pending"
+
 #. Class of a part of the plan, written over it next to its pattern (validity is never only a colour).
 msgid "tools.class.buildable"
 msgstr "Can be built"

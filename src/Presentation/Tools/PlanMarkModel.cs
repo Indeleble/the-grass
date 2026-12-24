@@ -27,6 +27,7 @@ public sealed class PlanMarkModel
 
     // The same empty list every time, so that nothing is drawn again while nothing changes.
     private static readonly IReadOnlyList<PlanMark> NoMarks = [];
+    private static readonly IReadOnlyList<TextKey> PendingTexts = [new("tools.mark.pending_plan")];
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
     private static readonly TextKey UnknownReasonKey = new("tools.reason.unknown");
@@ -75,6 +76,7 @@ public sealed class PlanMarkModel
     private bool _stale = true;
     private PlanGhost? _ghost;
     private bool _ghostStale = true;
+    private (IReadOnlyList<PlanMark> Of, IReadOnlyList<PlanMark> Marks) _pending = (NoMarks, NoMarks);
 
     /// <param name="rules">The rules of the roads the pieces are cut with; without them there are no pieces.</param>
     /// <param name="worker">Where the pieces are cut; the one the tools of the game share if none.</param>
@@ -125,7 +127,7 @@ public sealed class PlanMarkModel
     {
         get
         {
-            if (Hidden || _ghostCutter?.Cut is not { } cut || cut.Cut.Version != _plan.Version)
+            if (Hidden || IsPending || _ghostCutter?.Cut is not { } cut || cut.Cut.Version != _plan.Version)
             {
                 return null;
             }
@@ -159,10 +161,16 @@ public sealed class PlanMarkModel
     // that opening a tool again shows it as it was.
     private bool Hidden => _selector is { Active: null };
 
-    /// <summary>True when the plan is that of another tool than the open one.</summary>
-    public bool IsPending => _selector is null && _plan.HasContent;
+    /// <summary>
+    /// True while the plan has content and the open tool is another than that of the roads: it is drawn faint, says
+    /// only that it is pending and cannot be touched (drawing tools, rule 7).
+    /// </summary>
+    public bool IsPending => _selector is { Active: { } tool } && tool != ToolKind.Roads && _plan.HasContent;
 
-    /// <summary>In the order of the plan; the same list while nothing changes, a new one when a cut arrives.</summary>
+    /// <summary>
+    /// In the order of the plan; the same list while nothing changes, a new one when a cut arrives or the plan becomes
+    /// pending or stops being so.
+    /// </summary>
     public IReadOnlyList<PlanMark> Marks
     {
         get
@@ -173,7 +181,7 @@ public sealed class PlanMarkModel
             }
 
             Refresh();
-            return _marks;
+            return IsPending ? PendingMarks() : _marks;
         }
     }
 
@@ -206,6 +214,18 @@ public sealed class PlanMarkModel
             Refresh();
             return _cut.Failure;
         }
+    }
+
+    // The marks of a pending plan keep their class and place; only the first says anything. Made again when the marks
+    // they come from are.
+    private IReadOnlyList<PlanMark> PendingMarks()
+    {
+        if (!ReferenceEquals(_pending.Of, _marks))
+        {
+            _pending = (_marks, [.. _marks.Select((mark, index) => mark with { Texts = index == 0 ? PendingTexts : [] })]);
+        }
+
+        return _pending.Marks;
     }
 
     private void Refresh()

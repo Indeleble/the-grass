@@ -133,7 +133,8 @@ public partial class RoadToolNode : Node3D
         (_drawnMarks, _drawnGhost) = (marks, ghost);
         if (ghost is null)
         {
-            _drawing.Redraw(marks, _marks.Pieces, ghost: false);
+            // Becoming pending, or ceasing to be, gives other marks, so it is drawn again.
+            _drawing.Redraw(marks, _marks.Pieces, ghost: false, _marks.IsPending);
         }
         else
         {
