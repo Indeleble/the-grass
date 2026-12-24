@@ -26,6 +26,8 @@ public sealed class PlanMarkModel
     /// <summary>A stroke with fewer points draws no road and is no part; the assembler has the same rule (a test crosses them).</summary>
     public const int MinPointsOfAPart = 2;
 
+    // The same empty list every time, so that nothing is drawn again while nothing changes.
+    private static readonly IReadOnlyList<PlanMark> NoMarks = [];
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
     private static readonly TextKey UnknownReasonKey = new("tools.reason.unknown");
@@ -61,7 +63,6 @@ public sealed class PlanMarkModel
 
     private readonly ToolPlan _plan;
     private readonly ToolSelector? _selector;
-    private bool Hidden => _selector is { Active: null } && false;
     private readonly PieceCutter? _cutter;
     private readonly PreviewLane<PlanCut>? _cuts;
     private readonly PlanGhostCutter? _ghostCutter;
@@ -125,7 +126,7 @@ public sealed class PlanMarkModel
     {
         get
         {
-            if (_ghostCutter?.Cut is not { } cut || cut.Cut.Version != _plan.Version)
+            if (Hidden || _ghostCutter?.Cut is not { } cut || cut.Cut.Version != _plan.Version)
             {
                 return null;
             }
@@ -155,11 +156,20 @@ public sealed class PlanMarkModel
         (_stale, _ghostStale) = (true, true);
     }
 
+    // With no tool open nothing of a plan that is not confirmed is shown (drawing tools, rule 7); it is all kept, so
+    // that opening a tool again shows it as it was.
+    private bool Hidden => _selector is { Active: null };
+
     /// <summary>In the order of the plan; the same list while nothing changes, a new one when a cut arrives.</summary>
     public IReadOnlyList<PlanMark> Marks
     {
         get
         {
+            if (Hidden)
+            {
+                return NoMarks;
+            }
+
             Refresh();
             return _marks;
         }
@@ -173,6 +183,11 @@ public sealed class PlanMarkModel
     {
         get
         {
+            if (Hidden)
+            {
+                return PlanPieceSet.Empty;
+            }
+
             Refresh();
             return _pieces;
         }

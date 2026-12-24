@@ -300,7 +300,7 @@ public partial class ValleyView : Node3D
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
         var worker = _previewWorker!;
-        _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker);
+        _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker, selector);
         return new RoadToolSetup(
             _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet);
     }
