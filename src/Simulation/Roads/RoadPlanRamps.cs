@@ -26,7 +26,8 @@ internal readonly record struct RampLimits(int RampMm, int MaxRisePpm, int Width
 
 /// <summary>A ramp beside a platform, from and to along the axis of its section.</summary>
 /// <param name="PieceAxis">The axis of the piece it lies on, which starts at <paramref name="PieceFromMm"/>.</param>
-internal readonly record struct Ramp(ReadOnlyMemory<Mm2> PieceAxis, long PieceFromMm, long FromMm, long ToMm);
+internal readonly record struct Ramp(
+    ReadOnlyMemory<Mm2> PieceAxis, Stroke Stroke, long PieceFromMm, long FromMm, long ToMm);
 
 /// <summary>
 /// The ramps between the platforms of the junctions of a plan and the profiles of its sections (ADR-0016 D4):
@@ -125,12 +126,12 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var ramps = new List<Ramp>();
         if (piece.From is { } start)
         {
-            ramps.Add(new(piece.Axis, from, from + start.CutMm, from + start.CutMm + ramp));
+            ramps.Add(new(piece.Axis, piece.Stroke, from, from + start.CutMm, from + start.CutMm + ramp));
         }
 
         if (piece.To is { } end)
         {
-            ramps.Add(new(piece.Axis, from, to - end.CutMm - ramp, to - end.CutMm));
+            ramps.Add(new(piece.Axis, piece.Stroke, from, to - end.CutMm - ramp, to - end.CutMm));
         }
 
         return ramps;
@@ -144,16 +145,21 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     private static bool IsSteeper(Ramp ramp, Func<Mm2, long, int> level, RampLimits limits)
     {
         var lengths = TerrainFollowingProfile.LengthsOf(ramp.PieceAxis.Span);
-        var turns = TurnsOf(ramp.PieceAxis.Span);
+        var edges = new RampEdges(ramp.PieceAxis.Span, ramp.Stroke);
         var stations = SamplesOf(ramp).Select(at => (At: at, Station: StationAt(ramp, lengths, at))).ToList();
 
         return LinesOf(limits.WidthMm).Any(offsetMm =>
         {
-            var shortenings = ShorteningsOf(lengths, turns, offsetMm);
+            var shortenings = ShorteningsOf(lengths, edges, offsetMm);
             var samples = stations
                 .Select(station => (
                     RunUm: (station.At * UmPerMm) - ShortenedUm(ramp, lengths, shortenings, station.At),
-                    Height: level(station.Station.Beside(offsetMm), station.At)))
+                    Height: level(
+                        offsetMm == 0 || station.Station.Run == 0
+                            ? station.Station.Point
+                            : edges.Beside(
+                                station.Station.Point, station.Station.Chord, station.Station.Fraction, offsetMm),
+                        station.At)))
                 .ToList();
 
             return samples.Zip(samples.Skip(1)).Any(pair =>
@@ -163,36 +169,14 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         });
     }
 
-    // The tangent of half the turn at each vertex, positive towards the side of the positive offsets. An end of the
-    // axis turns as its neighbour does: its chord may be one of an arc that goes on past it.
-    private static double[] TurnsOf(ReadOnlySpan<Mm2> axis)
-    {
-        var turns = new double[axis.Length];
-        for (var i = 1; i < axis.Length - 1; i++)
-        {
-            var (ax, az) = ((long)axis[i].X - axis[i - 1].X, (long)axis[i].Z - axis[i - 1].Z);
-            var (bx, bz) = ((long)axis[i + 1].X - axis[i].X, (long)axis[i + 1].Z - axis[i].Z);
-            var denominator = (DetMath.Sqrt((ax * ax) + (az * az)) * DetMath.Sqrt((bx * bx) + (bz * bz)))
-                + (ax * bx) + (az * bz);
-            turns[i] = denominator > 0 ? ((ax * bz) - (az * bx)) / denominator : 0;
-        }
-
-        if (axis.Length > 2)
-        {
-            (turns[0], turns[^1]) = (turns[1], turns[^2]);
-        }
-
-        return turns;
-    }
-
     // How much shorter than each chord the line beside it is, on the inside of a curve. The outside is read with
     // the run of the axis, which is never longer than its own. A line cannot shorten by more than its chord, which
     // it would where the axis all but turns back on itself.
-    private static long[] ShorteningsOf(long[] lengths, double[] turns, int offsetMm) =>
+    private static long[] ShorteningsOf(long[] lengths, RampEdges edges, int offsetMm) =>
         [.. lengths.Select((length, i) => i == 0
             ? 0L
             : (long)Math.Clamp(
-                offsetMm * (turns[i - 1] + turns[i]) * UmPerMm, 0d, (double)(length - lengths[i - 1]) * UmPerMm))];
+                edges.ShorteningOf(i - 1, offsetMm) * UmPerMm, 0d, (double)(length - lengths[i - 1]) * UmPerMm))];
 
     // How much shorter than the axis the line beside it is from the start of the piece to a distance along.
     private static long ShortenedUm(Ramp ramp, long[] lengths, long[] shortenings, long alongSectionMm)
@@ -238,7 +222,7 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var run = lengths[chord] - lengths[chord - 1];
         if (run == 0)
         {
-            return new(from, from, to, run);
+            return new(from, chord - 1, 0, run);
         }
 
         var along = Math.Clamp(distance - lengths[chord - 1], 0, run);
@@ -246,19 +230,11 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
             (int)(from.X + Exact.Rounded((Int128)((long)to.X - from.X) * along, run)),
             (int)(from.Z + Exact.Rounded((Int128)((long)to.Z - from.Z) * along, run)));
 
-        return new(point, from, to, run);
+        return new(point, chord - 1, (double)along / run, run);
     }
 
-    // A point of an axis on the chord from one vertex to the next, whose length is the run.
-    private readonly record struct AxisStation(Mm2 Point, Mm2 From, Mm2 To, long Run)
-    {
-        // The point square to the chord at that distance; a chord of no length has no side.
-        public Mm2 Beside(int offsetMm) => Run == 0 || offsetMm == 0
-            ? Point
-            : new(
-                (int)(Point.X - Exact.Rounded((Int128)((long)To.Z - From.Z) * offsetMm, Run)),
-                (int)(Point.Z + Exact.Rounded((Int128)((long)To.X - From.X) * offsetMm, Run)));
-    }
+    // A point of an axis on one of its chords, at a fraction of it; a chord of no run has no side.
+    private readonly record struct AxisStation(Mm2 Point, int Chord, double Fraction, long Run);
 
     // A piece is a slice of the axis of its section: where it lies in it is how far along it starts and ends, also
     // where the axis passed by one of its ends before (CA-H061-1).
