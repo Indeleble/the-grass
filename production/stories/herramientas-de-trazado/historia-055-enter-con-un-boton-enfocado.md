@@ -1,6 +1,6 @@
 # Historia 055: Enter termina el trazo aunque un botón tenga el foco
 
-> **Épica**: herramientas-de-trazado · **Estado**: Lista (2026-12-24, sesión r759: 2 archivos de producción contados contra `main`; se reparte tras integrar r747, que trae la guarda del diálogo) · **Capa**: Presentación (Game) · **Tipo**: UI · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: Lista (2026-12-24, sesión r759: 2 archivos de producción contados contra `main`; la guarda de Enter del diálogo ya está en `main`, no espera a r747) · **Capa**: Presentación (Game) · **Tipo**: UI · **Estimación**: S
 > **Origen**: hallazgo M1 de `production/informes/revisiones/retro-interfaz-2026-12-20.md` (revisión retroactiva de la 018a-1). `GodotInputAdapter.cs:112-135` impide que un control enfocado se quede con Espacio, Tab y las flechas (`IsNavigationKey`), pero no con Enter ni con Enter del teclado numérico; `RoadToolNode.cs:97-114` lee Enter en `_UnhandledInput`. Ningún archivo de `src/Game` fija `focus_mode`, así que los botones del selector y del panel se quedan el foco al pulsarlos con el ratón y Enter los activa en vez de cerrar el trazo.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
@@ -14,7 +14,7 @@ Producción: 2, contados contra `main` en `9b27c417`:
 - `src/Game/Input/GodotInputAdapter.cs`
 - `src/Presentation/Input/FocusedControlKeys.cs` (nuevo: el predicado)
 
-**Lo que falla hoy**: `GodotInputAdapter.cs:111-115` y `:134-135` no tratan Enter, así que el botón enfocado lo usa y la herramienta no lo recibe. Con el diálogo de descartar abierto, Enter sigue sin confirmar nada (guarda de r747): se comprueba en la captura.
+**Lo que falla hoy**: `GodotInputAdapter.cs:111-115` y `:134-135` no tratan Enter, así que el botón enfocado lo usa y la herramienta no lo recibe. Con el diálogo de descartar abierto, Enter sigue sin confirmar nada (`DialogGuard?.Confirm`, ya en `main`: `RoadToolNode.cs:238`, `TerrainToolNode.cs:193`): se comprueba en la captura.
 
 ## Dependencias
 Ninguna. Cierra el hallazgo M1 de `hallazgos-abiertos.md`; la 018a-1 no pasa a `Hecha` hasta que se integre.

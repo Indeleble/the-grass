@@ -22,10 +22,10 @@
 Producción: 4, contados contra `main` en `9b27c417`:
 - `src/Simulation/Roads/SectionEnds.cs`
 - `src/Simulation/Roads/SectionResolver.cs`
-- `src/Simulation/Roads/RoadPlanTopology.cs` (la pasada de grupos va entre la resolución de los extremos y `Resolve`, líneas 68-71)
+- `src/Simulation/Roads/RoadPlanTopology.cs` (la pasada de grupos va entre la resolución de los extremos y `Resolve`, líneas 59-61)
 - `src/Simulation/Roads/PlanEndGroups.cs` (nuevo: unión de conjuntos)
 
-**Lo que falla hoy**: `SectionEnds.cs:489-495` resuelve el extremo ajeno sin el plano (`withThePlan: false`), así que, si ese extremo se une a su vez a otro tramo del plano, devuelve el punto dibujado y `OnThePlan` (`:473-481`) usa dos paradas distintas. Con dos extremos cercanos, cada uno toma el punto dibujado del otro.
+**Lo que falla hoy**: `SectionEnds.cs:186-192` resuelve el extremo ajeno sin el plano (`withThePlan: false`), así que, si ese extremo se une a su vez a otro tramo del plano, devuelve el punto dibujado y `OnThePlan` (`:170-182`) usa dos paradas distintas. Con dos extremos cercanos, cada uno toma el punto dibujado del otro.
 
 ## Fuera de alcance
 El pie a 1 mm sobre un tramo propio oblicuo de la 043.
