@@ -305,7 +305,7 @@ Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin i
 Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 1 | Anterior a la rama (087): el trabajo que compara la herramienta al confirmar incluye las horas de preparar acopios; si cambia su sitio libre puede frenar la confirmación por existencias, que la regla 4 excluye | medio (sin reproducir) | pendiente de la decisión del usuario (¿esas horas son coste o nota?); después, historia pequeña | Abierto |
+| 1 | Anterior a la rama (087): el trabajo que compara la herramienta al confirmar incluye las horas de preparar acopios; si cambia su sitio libre puede frenar la confirmación por existencias, que la regla 4 excluye | medio (sin reproducir) | herramientas-de-trazado 104 (usuario, 2026-12-24: se sacan de la comparación) | Abierto |
 | 2 | Falta un criterio que confirme una zanja en una partida real: si los sustratos del evaluador y los de la validación no son la misma lista, todo se rechazaría con `ResultChanged` | medio (sin reproducir) | comprobado en la previa de la 088c (r740): misma lista, la zanja se confirma | Cerrado |
 
 ## Previa de la 088c (r740, 2026-12-24)
