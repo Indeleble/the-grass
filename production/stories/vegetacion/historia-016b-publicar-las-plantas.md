@@ -1,11 +1,11 @@
-# Historia 016: Las plantas se publican a la vista
+# Historia 016b: Las plantas se publican a la vista
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
 > **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/vegetacion-016-publicar-las-plantas
+> **Rama**: historia/vegetacion-016b-publicar-las-plantas
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24
 
@@ -33,7 +33,8 @@
 - [ ] Rendimiento: se mide el tamaño y el tiempo de publicar un cambio de estación con 10⁶ plantas sintéticas (ADR-0010, criterio 3).
 
 ## Notas de implementación
-- `AddChunk` lleva hoy 256 valores fijos por trozo y un trozo tiene un número variable de plantas: la historia comprueba primero si el canal lo admite. Si hay que cambiar más archivos de `Publication/`, se parte (puerto y publicador).
+- Usa el canal de longitud variable de la 016.
+- El publicador se da de alta en `GameSession`, como el de los caminos (`publishers.Register`).
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -41,9 +42,8 @@
 ## Archivos
 - src/Simulation/Publication/PublishedPlant.cs (nuevo)
 - src/Simulation/Vegetation/PlantPublisher.cs (nuevo)
-- src/Simulation/Publication/PublicationWriter.cs
-- src/Simulation/Publication/ChunkDeltaSet.cs
 - src/Simulation/Session/SessionVegetation.cs
+- src/Simulation/Session/GameSession.cs
 - Test: tests/Simulation.Tests/Vegetation/PlantPublisherTests.cs (nuevo)
 
 ## Casos de prueba
@@ -55,8 +55,9 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 012.
+- Depende de: 012, 016.
 - Desbloquea: 018.
+- Conflictos: `GameSession.cs` con r323.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

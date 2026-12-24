@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: Ninguna.
+- Depende de: 001 (`germina_en_agua`).
 - Desbloquea: 028, 037.
 
 ## Definición de hecho (copiada de CLAUDE.md)

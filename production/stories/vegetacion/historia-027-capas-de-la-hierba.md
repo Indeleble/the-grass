@@ -1,7 +1,7 @@
 # Historia 027: La hierba de cada celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir, y la tabla de capas de ADR-0008 D9
+> **Estado**: Bloqueada — espera el spike de ecología (`docs/30-investigacion/spike-ecologia-viva.md`), sin medir, la tabla de capas de ADR-0008 D9 y la pregunta 5 de la épica (dónde cabe la hierba seca)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,13 +25,15 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Cada celda guarda la cobertura de hierba h y su humedad efectiva, con la cuantización que fije el spike.
+- [ ] Cada celda guarda la cobertura de hierba h, su biomasa seca (regla 15) y su humedad efectiva, con la cuantización que fije el spike.
+- [ ] La cuantización no pierde masa: lo que h baja pasa a seca en unidades enteras y lo redondeado cuenta en el paso siguiente. Tras 10 años de subidas y bajadas en una celda, la diferencia entre lo agostado y lo guardado es 0 en la unidad mínima, y la seca no llega al tope de su tipo.
 - [ ] Lo que ocupan cabe en lo que queda del tope de 128 MB a 4 km, con la tabla de D9 ya actualizada.
-- [ ] El hash incluye las dos capas; un test por capa.
+- [ ] El hash incluye las tres capas; un test por capa.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
-- Cuenta previa: dos capas `uint16` son 16 MB a 4 km y quedan unos 24 (spike, H8). La paja serían 8 más.
+- Cuenta previa: tres capas `uint16` son 24 MB a 4 km, justo lo que queda (spike, H8), y falta la del coeficiente de consumo de la 033. `[PREGUNTA]` sin aplicar: épica, pregunta 5. Mientras no se cambie la especificación con `/propagate-design-change`, la hierba seca se guarda.
+- La seca se acumula sin pudrirse hasta que haya descomposición (F10), como las plantas muertas (épica, pregunta 4).
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -50,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: Spike medido; ADR-0008 D9 actualizado (o el ADR que salga del spike) y aprobado.
+- Depende de: 007; pregunta 5 de la épica; spike medido; ADR-0008 D9 actualizado (o el ADR que salga del spike) y aprobado.
 - Desbloquea: 028.
 
 ## Definición de hecho (copiada de CLAUDE.md)

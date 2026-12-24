@@ -54,8 +54,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 005, 013, 021, 022, 023.
-- Desbloquea: 025, 037.
+- Depende de: 005, 012, 021, 022, 023.
+- Desbloquea: 025, 033, 037.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

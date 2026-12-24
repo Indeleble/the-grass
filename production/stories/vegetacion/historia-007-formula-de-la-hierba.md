@@ -25,18 +25,20 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] CA-17: limo libre, F = 25, h = 0 y H_ef = 30 → h = 0,26 ± 0,01 tras un paso y 0,78 ± 0,01 tras cinco; después, con H_ef = 12, h = 0,716 ± 0,005.
-- [ ] CA-18 (en una celda): con H_ef ≤ 10 constante durante un verano, h llega a menos de 0,01.
+- [ ] CA-17: limo libre, F = 25, h = 0 y H_ef = 30 → h = 0,26 ± 0,01 tras un paso y 0,78 ± 0,01 tras cinco; después, con H_ef = 12, h = 0,716 ± 0,005 y la biomasa seca sube 0,019 ± 0,001 kg/m².
+- [ ] La función devuelve la h nueva y la masa que se agosta en el paso, (h − h nueva) × `biomasa_herb_kg_m2`; si h sube o no cambia, la masa es 0. En una serie de pasos que solo bajan, la suma de las masas es (h inicial − h final) × `biomasa_herb_kg_m2` (tolerancia relativa 1e-9).
+- [ ] CA-18 (en una celda), con H_ef ≤ 10 durante un verano (15 pasos, 91,3 días naturales): desde h = 0 sigue en 0 exacto; desde h = 1 baja a 0,065 ± 0,001 y da 0,281 ± 0,001 kg/m² de masa seca.
 - [ ] CA-47: con fertilidad 0 la hierba tiende a 0,05; con 25, a 1; en grava (2,5), a 0,125.
 - [ ] CA-59: bajo una copa de 0,6 el objetivo baja a 0,7 (el mínimo, no el producto).
-- [ ] En una celda que no es libre el objetivo es 0.
+- [ ] En una celda que no es libre el objetivo es 0, y lo que pierde sale como masa seca.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
-- La paja (biomasa seca) no se calcula: épica, pregunta 5. La parte de CA-17 que la mide queda para después del MVP.
+- Función pura: no guarda nada. La biomasa seca la guarda la 027 y la acumula la 028 (épica, pregunta 5).
+- `[PREGUNTA: aplicada la recomendada]` CA-18 pide h = 0 tras el primer verano. Con los valores aprobados solo se cumple donde la hierba empieza en 0; donde había, queda el 6,5 %. La especificación no se cambia (épica, pregunta 11).
 
 ## Fuera de alcance
-- Guardar h de todo el mapa (027).
+- Guardar h y la biomasa seca de todo el mapa (027) y pudrirla (F10, después del MVP).
 
 ## Archivos
 - src/Simulation/Vegetation/HerbaceousGrowth.cs (nuevo)
@@ -52,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: 002, 004.
-- Desbloquea: 028.
+- Desbloquea: 027, 028.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

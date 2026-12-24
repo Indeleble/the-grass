@@ -25,18 +25,19 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Una partida nueva tiene en su tabla exactamente las plantas de `valley.Map`, en su celda, con su especie y en el orden de la generación.
+- [ ] `InitialTerrain` lleva exactamente las plantas del mapa generado, en su celda, con su especie y su edad, y en el orden de la generación.
+- [ ] `InitialPlants` llena con ellas una tabla de plantas vacía, con ids crecientes en ese mismo orden.
 - [ ] S sale de la edad con v = 1 y σ = 1 y no se recorta al potencial del sitio (regla 27); `S_raiz` = S y σ = 1.
 - [ ] CA-14 (sorteo): la edad máxima de 1.000 plantas de una especie queda en `edad_max_anios` × (1 ± 0,2); depende solo de semilla, propósito y planta: añadir una especie no cambia la de las demás.
-- [ ] CA-H040M-1 (montaje 040), en su parte de plantas: la partida las recibe por la raíz al crear. Conservarlas al cargar es de la 013.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
 - `InitialTerrain` ya lleva así `Outcrops` y `StaticWater`: datos de la generación que lee otro sistema y que nunca se guardan (TD-517).
-- H_ef inicial: mientras no haya humedad publicada se guarda sin valor; la pone la 022 la primera vez que lee H.
-- Montaje 040 queda absorbida en lo que toca a las plantas; lo dice la principal en su ficha.
+- H_ef inicial: mientras no haya humedad publicada se guarda sin valor; la pone la 024 la primera vez que hay H.
+- Los propósitos de azar se prueban aquí con un registro propio; en el de la partida los da de alta la 012.
 
 ## Fuera de alcance
+- Que una partida nueva las tenga en su tabla y CA-H040M-1 de montaje 040: 012.
 - Punto de inicio, formas del valle y correcciones de TD-517.
 
 ## Archivos
@@ -55,8 +56,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 005, 009, 010.
-- Desbloquea: 012.
+- Depende de: 005, 009, 010, 010b.
+- Desbloquea: 012, 036.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

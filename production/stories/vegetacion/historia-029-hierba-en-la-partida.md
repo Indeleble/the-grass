@@ -26,7 +26,7 @@
 
 ## Criterios de aceptación
 - [ ] El cierre del día de la partida actualiza la hierba después de las plantas.
-- [ ] CA-35 con hierba: guardar, cargar y seguir da el mismo hash.
+- [ ] CA-35 con hierba (verde, seca y humedad efectiva): guardar, cargar y seguir da el mismo hash.
 - [ ] Soak corto, dos veces, con el mismo hash; línea base renovada con OK del usuario.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
@@ -37,7 +37,6 @@
 - src/Simulation/Session/SessionVegetation.cs
 - src/Simulation/Vegetation/VegetationDayProcess.cs
 - src/Simulation/Vegetation/VegetationSaving.cs
-- src/Simulation/Session/SessionStates.cs
 - Test: tests/Simulation.Tests/Vegetation/VegetationSavingTests.cs
 
 ## Casos de prueba
@@ -49,9 +48,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 028, 013.
+- Depende de: 028, 012.
 - Desbloquea: 030, 033.
-- Conflictos: `SessionStates.cs` con r748.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

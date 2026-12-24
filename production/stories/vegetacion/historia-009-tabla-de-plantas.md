@@ -29,22 +29,21 @@
 - [ ] Se da de alta y de baja en orden de id; un id retirado no se reutiliza.
 - [ ] El hash cubre todas las columnas: un test por campo comprueba que cambiar solo ese campo cambia el hash.
 - [ ] Las plantas de un trozo se obtienen por el índice de 16 × 16 (ADR-0015 D1), que es derivado y no entra en el hash.
-- [ ] TD-079, TD-080 y TD-102: una columna o fila con referencias dentro se rechaza, y lo comprueba un test.
-- [ ] Rendimiento: ≤ 50 bytes por planta en memoria `[PREGUNTA: aplicada la recomendada]`; se anota la cifra real (ADR-0006, criterio 8).
+- [ ] TD-079 (parte de plantas): `PlantTable` solo admite columnas `unmanaged`, y un test recorre los tipos de sus columnas y falla si alguno lleva referencias.
+- [ ] Rendimiento: se anota en la ficha cuántos bytes ocupa cada planta en memoria, sin tope (ADR-0006, criterio 8, solo pide medir).
 
 ## Notas de implementación
-- Las tres deudas tienen como disparador «primera historia de vegetación». Si el cambio de `Entities/` obliga a tocar más archivos, se parte antes de empezar.
+- `src/Simulation/Entities/` no se toca. ADR-0006 pide `unmanaged` solo a las tablas de plantas y montones; `Segments`, `Stockpiles`, `Walls` y `RoadNetwork` llevan referencias en sus columnas a propósito, y una prohibición general las rompería.
+- Qué pasa con cada deuda, para que la principal lo anote al integrar: **TD-079**, pagada para las plantas; sigue abierta solo para los montones, con disparador «primera tabla de montones» (`LoosePiles` no usa `EntityTable`). **TD-080** y **TD-102**, no las toca esta historia: la tabla de plantas no tiene columnas con referencias, `WideColumn` ni `ChildTable`; su disparador pasa a «primera columna o fila hija con referencias mutables».
+- Cuenta previa: id 8, especie y celda 8, cuatro `double` 32 y marca de baja 1 son 49 bytes, sin contar edad, edad máxima ni estado.
 - El tocón no existe en el MVP: una muerta en pie se queda (épica, pregunta 4).
 
 ## Fuera de alcance
-- El proceso diario (012) y el guardado (013).
+- El guardado (013) y el proceso diario (012).
 
 ## Archivos
 - src/Simulation/Vegetation/PlantTable.cs (nuevo)
 - src/Simulation/Vegetation/PlantTableHashing.cs (nuevo)
-- src/Simulation/Entities/EntityTable.cs
-- src/Simulation/Entities/ChildTable.cs
-- src/Simulation/Entities/WideColumn.cs
 - Test: tests/Simulation.Tests/Vegetation/PlantTableTests.cs (nuevo)
 
 ## Casos de prueba
@@ -57,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: Ninguna.
-- Desbloquea: 011, 014.
+- Desbloquea: 011, 013, 014, 023.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

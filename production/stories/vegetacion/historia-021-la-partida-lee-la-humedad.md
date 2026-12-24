@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: Hidrología 034b.
-- Desbloquea: 022.
+- Desbloquea: 024, 028.
 - Conflictos: `SessionWater.cs` con hidrología 033a, 034a y 046b; `SessionPorts.cs` y `AbsentPorts.cs` con r323.
 
 ## Definición de hecho (copiada de CLAUDE.md)

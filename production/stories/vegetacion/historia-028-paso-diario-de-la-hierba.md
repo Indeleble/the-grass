@@ -25,10 +25,12 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] CA-17 y CA-18 sobre un mapa: con humedad sube, y en el erial seco es 0 al acabar el primer verano.
-- [ ] CA-33 (sin materia orgánica): al cambiar una celda, su h pasa a 0 en ese paso.
-- [ ] Una celda que deja de ser libre pierde su hierba poco a poco.
-- [ ] Al empezar, h es su objetivo con el agua asentada (regla 27).
+- [ ] CA-17 sobre un mapa: con humedad la hierba sube; cuando baja, lo que pierde pasa a la biomasa seca de su celda.
+- [ ] CA-18 sobre un mapa, con H_ef ≤ 10 todo el verano: al acabar, h es 0 en las celdas que empezaron sin hierba; en las que la tenían queda el 6,5 % de la que había `[PREGUNTA: aplicada la recomendada]` (épica, pregunta 11).
+- [ ] CA-33: al cambiar una celda, su h y su biomasa seca pasan a 0 en ese paso, y la masa entera (la verde, h × `biomasa_herb_kg_m2`, y la seca) sale como aporte de materia orgánica de la celda. Mientras no haya sistema de suelo la recibe un puerto neutro que la suma.
+- [ ] Conservación: en un año con lluvia, verano y obras, masa que pierde la hierba verde (agostada o quitada por una obra) = biomasa seca guardada + aporte entregado, con diferencia 0 en la unidad mínima.
+- [ ] Una celda que deja de ser libre pierde su hierba poco a poco, y esa masa pasa a seca.
+- [ ] Al empezar, h es su objetivo con el agua asentada y la biomasa seca es 0 (regla 27).
 - [ ] Mismo hash con 1 y con N hilos.
 - [ ] Rendimiento: el de P4 del spike, cuando el usuario lo apruebe.
 
@@ -36,11 +38,13 @@
 - El spike decide si se recorre todo el mapa, solo lo que cambia o por bandas; cualquiera de las dos últimas toca la regla 24 de la especificación aprobada.
 
 ## Fuera de alcance
+- Pudrir la hierba seca (F10, CA-24): después del MVP.
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
 - src/Simulation/Vegetation/HerbaceousDayStep.cs (nuevo)
 - src/Simulation/Vegetation/HerbaceousLayer.cs
+- src/Simulation/Vegetation/OrganicMatterInput.cs (nuevo; el puerto y su neutro)
 - Test: tests/Simulation.Tests/Vegetation/HerbaceousDayStepTests.cs (nuevo)
 
 ## Casos de prueba

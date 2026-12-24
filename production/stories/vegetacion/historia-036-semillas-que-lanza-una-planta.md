@@ -32,7 +32,7 @@
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
-- TD-005: `KeyedRandom.BaseOf` ya permite calcular la base una vez por planta; se usa aquí y se comprueba si la deuda se puede cerrar.
+- `KeyedRandom.BaseOf` permite calcular la base una vez por planta (TD-005, ya cerrada): se usa aquí.
 
 ## Fuera de alcance
 - Decidir si germinan (037).

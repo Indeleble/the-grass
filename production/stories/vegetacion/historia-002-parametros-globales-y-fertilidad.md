@@ -26,7 +26,7 @@
 
 ## Criterios de aceptación
 - [ ] `data/ecology/vegetation/vegetation.jsonc` trae, con los valores aprobados: `s_plantula` 0,02, `s_joven` 0,3, `s_madurez` 0,9, `v_estres` 0,15, `v_pleno` 0,8, `v_germinacion` 0,2, `recuperacion_vigor_dia` 0,02, `dano_estres_dia` 0,01, `variacion_edad_max_frac` 0,2 y `f_suelo_min_herb` 0,05.
-- [ ] La misma tabla trae la hierba: humedad 15–100 con margen 5, memoria 10 días, fertilidad 0–20, tolerancia a la sombra 0,5, `kc` 0,6, crecimiento 0,05 y agostamiento 0,03 por día natural.
+- [ ] La misma tabla trae la hierba: humedad 15–100 con margen 5, memoria 10 días, fertilidad 0–20, tolerancia a la sombra 0,5, `kc` 0,6, crecimiento 0,05 y agostamiento 0,03 por día natural, y `biomasa_herb_kg_m2` 0,3.
 - [ ] Trae la fertilidad fija de cada sustrato mientras no haya sistema de suelo: grava 2,5, arena 7,5, limo 20 y arcilla 25. Un sustrato de tierra sin fertilidad es un error que lo nombra; uno de roca no la lleva.
 - [ ] Cada valor fuera del rango seguro de la especificación se rechaza nombrando la clave.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.

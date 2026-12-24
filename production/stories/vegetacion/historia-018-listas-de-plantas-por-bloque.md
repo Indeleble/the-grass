@@ -31,6 +31,7 @@
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
+- `MirrorLayer` copia hoy 256 valores por trozo: necesita la capa de longitud variable de la 016.
 - Cubre RI1 y RI3 de `render-de-instancias.md` en su parte sin Godot. La carpeta está autorizada desde el 2026-12-07 (R15).
 
 ## Fuera de alcance
@@ -41,6 +42,7 @@
 - src/Presentation/Instances/PlantInstanceLists.cs (nuevo)
 - src/Presentation/Instances/BlockRebuildQueue.cs (nuevo)
 - src/Presentation/View/ViewMirror.cs
+- src/Presentation/View/MirrorLayer.cs
 - Test: tests/Presentation.Tests/Instances/PlantInstanceListsTests.cs (nuevo)
 
 ## Casos de prueba
@@ -52,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 016, 017.
+- Depende de: 016b, 017.
 - Desbloquea: 019.
 
 ## Definición de hecho (copiada de CLAUDE.md)

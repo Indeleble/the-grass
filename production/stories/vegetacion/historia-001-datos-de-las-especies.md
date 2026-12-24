@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: Ninguna.
-- Desbloquea: 003, 004, 005, 006, 036.
+- Desbloquea: 003, 004, 005, 006, 010b, 026, 036.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
