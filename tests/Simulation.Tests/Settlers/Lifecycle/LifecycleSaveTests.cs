@@ -152,6 +152,77 @@ public class LifecycleSaveTests
         Assert.Empty(target.Pregnancies.Mothers.ToArray());
     }
 
+    // CA-H032-1: a damaged section is rejected as a whole, never loaded in part.
+    [Theory]
+    [InlineData("one_way_partner")]
+    [InlineData("own_partner")]
+    [InlineData("dead_own_partner")]
+    [InlineData("male_mother")]
+    [InlineData("dead_mother")]
+    [InlineData("female_father")]
+    public void Import_OfSheetsThatDoNotAgree_RejectsAndLoadsNothing(string damage)
+    {
+        var original = new World(BaseNames);
+        var woman = original.Founder(Sex.Female, -9_000);
+        var man = original.Founder(Sex.Male, -9_500);
+        var other = original.Founder(Sex.Female, -8_000);
+        Damage(original, damage, woman, man, other);
+        var target = new World(BaseNames);
+
+        var error = Assert.Throws<InvalidDataException>(() => Load(original, target));
+
+        Assert.Contains("life cycle section", error.Message, StringComparison.Ordinal);
+        Assert.Equal(0, target.Settlers.Count);
+        Assert.Empty(target.Pregnancies.Mothers.ToArray());
+    }
+
+    // CA-H032-2: the frozen sheet of a dead partner keeps pointing at whoever has since paired again.
+    [Fact]
+    public void Import_WithAWidowWhoPairedAgain_Loads()
+    {
+        var original = new World(BaseNames);
+        var woman = original.Founder(Sex.Female, -9_000);
+        var first = original.Founder(Sex.Male, -9_500);
+        var second = original.Founder(Sex.Male, -9_400);
+        original.Pair(woman, first);
+        original.Die(first);
+        original.Pair(woman, second);
+        var target = new World(BaseNames);
+
+        Load(original, target);
+
+        Assert.Equal(woman, target.Settlers.Get(first).Partner);
+        Assert.Equal(second, target.Settlers.Get(woman).Partner);
+    }
+
+    private static void Damage(World world, string damage, SettlerId woman, SettlerId man, SettlerId other)
+    {
+        switch (damage)
+        {
+            case "one_way_partner":
+                world.Settlers.SetPartner(woman, man);
+                world.Pair(man, other);
+                break;
+            case "own_partner":
+                world.Settlers.SetPartner(woman, woman);
+                break;
+            case "dead_own_partner":
+                world.Settlers.SetPartner(woman, woman);
+                world.Die(woman);
+                break;
+            case "male_mother":
+                world.Pregnancies.Start(man, new Pregnancy(man, new Ratio(100, 1)));
+                break;
+            case "dead_mother":
+                world.Pregnancies.Start(woman, new Pregnancy(man, new Ratio(100, 1)));
+                world.Die(woman);
+                break;
+            default:
+                world.Pregnancies.Start(woman, new Pregnancy(other, new Ratio(100, 1)));
+                break;
+        }
+    }
+
     private static CanonicalReader Reader(World world) =>
         new(SavableStateRoundTrip.Exported(world.State));
 
@@ -159,7 +230,7 @@ public class LifecycleSaveTests
         SavableStateRoundTrip.Load(
             target.State, SavableStateRoundTrip.Exported(original.State), 1, new CauseContext());
 
-    private sealed class World
+    internal sealed class World
     {
         public World(SettlerNames names) => State = new LifecycleSavableState(Settlers, Pregnancies, names);
 
@@ -188,6 +259,15 @@ public class LifecycleSaveTests
             return world;
         }
 
+        public void Pair(SettlerId one, SettlerId other)
+        {
+            Settlers.SetPartner(one, other);
+            Settlers.SetPartner(other, one);
+        }
+
+        public void Die(SettlerId settler) => Settlers.MarkDeceased(
+            settler, new Death(new Ratio(10, 1), new Ratio(22, 1), DeathCauses.CodeOf(DeathCauses.WaterDeprivation)));
+
         public SettlerId Founder(Sex sex, long birthCounter)
         {
             var list = sex == Sex.Female ? NameList.Female : NameList.Male;
@@ -197,7 +277,7 @@ public class LifecycleSaveTests
     }
 
     // Stands for the common reader of D11: it maps, renames by alias or rejects with the list.
-    private sealed class CauseContext : ILoadContext
+    internal sealed class CauseContext : ILoadContext
     {
         public string? Missing { get; init; }
 
