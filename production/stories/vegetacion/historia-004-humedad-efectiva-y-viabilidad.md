@@ -1,7 +1,7 @@
 # Historia 004: Cuánto le sirven la humedad y el suelo de una celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -48,8 +48,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `eabc8711`, firmas que devuelven 0): `Assert.Equal() Failure: Values are not within tolerance … Expected: 28,07 Actual: 0` (CA-02), y lo mismo en los factores de CA-04 y CA-06.
+**Verde final**: `SiteFactorsTests` 18/18; rápidas de la solución en verde (Simulation 9402 y 1 omitida, Presentation 2408). CA-02 (`Next_DryGround…`), CA-04 y rango de la hierba (`Moisture_AroundTheRange…`), CA-06 (`Soil_FromTheLeast…`).
+
+## Revisión de código
+Autorrevisión (2026-12-24), tras `comprobar-premisas` (sin hallazgos) y `dotnet format --verify-no-changes`. Veredicto: APROBADA.
+- Funciones puras, sin estado ni mapa; `DetMath.Exp`, sin `float`.
+- `CatchUp` va aparte de `Next` para calcular la exponencial una vez al día.
+- `h_min < h_max`, `margen > 0`, `fert_min < fert_opt` y `tau ≥ 1` (dividen) los garantiza la carga (002).
 
 ## Dependencias
 - Depende de: Ninguna.

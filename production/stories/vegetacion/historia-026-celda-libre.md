@@ -1,7 +1,7 @@
 # Historia 026: Dónde puede crecer algo
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -47,8 +47,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `7ee2a530`, `IsFree` siempre cierto): `IsFree_OfAWalledCell_IsFalse`, `Assert.False() Failure Expected: False Actual: True`, y lo mismo en roca, camino, agua, obra en curso y edificio.
+**Verde final**: `FreeCellsTests` 25/25; rápidas de la solución en verde (Simulation 9402 y 1 omitida, Presentation 2408). CA-05 roca (`…SubstrateOfTheTopLayer`, `…UnderAFill`), CA-46 (`…LoosePile…`), CA-47 (`…DugDownToTheBottom`), muro, agua, camino, acopio, obra y edificio, cada uno con su test.
+
+## Revisión de código
+Autorrevisión (2026-12-24), tras `comprobar-premisas` (sin hallazgos) y `dotnet format --verify-no-changes`. Veredicto: APROBADA.
+- Sin copia: cada respuesta sale del dueño (terreno, agua, montones, acopios, caminos, obras). Un dueño que un mundo no tiene no ocupa nada; los edificios no existen aún y entran por `IRoadObstacleReader`.
+- Muro = subida de obstáculo de la celda (un muro enterrado hasta la coronación ya no cuenta); pared de roca y capa de roca = sustrato a la vista de tipo roca.
+- Camino: solo bajo su ancho (`Strip`) y con la obra empezada; en los taludes sí crece hierba. Además, `NoSowing` y la celda de una acequia no son libres (ADR-0008, N1).
+- Refactor aparte: `StrataColumnView.SubstrateInSight` (estaba privado en `TerrainPublisher`). `Stockpiles.Covers` evita reservar memoria por celda.
+- Para 028 (criterio de coste): `IRoadFootprintReader.At` recorre todas las secciones y calcula su franja en cada llamada; preguntado celda a celda en todo el mapa con caminos no escala. 028 lo mide y pregunta una vez por paso las celdas de camino. No hay quien lo llame todavía.
+- Conectar los dueños reales en la raíz es de 028/029.
 
 ## Dependencias
 - Depende de: Ninguna.

@@ -39,6 +39,7 @@
 - Si no cabe en 15 ms, la sesión para y lo dice: el arreglo (solo lo que cambia, por bandas o repartido durante el día, la opción que planteó el usuario) es una historia nueva y puede tocar la regla 24.
 - La operación que vacía celdas no recorre el mapa: su coste es proporcional a las celdas que recibe. Quién la llama, y en qué paso, es de la 029.
 - La humedad entra por `ICellMoisture`, con un doble en las pruebas: no espera a hidrología.
+- Celda libre = `FreeCells` (026). Su pregunta a los caminos (`IRoadFootprintReader.At`) recorre todas las secciones y calcula la franja en cada llamada: la medida del rendimiento se hace con caminos construidos y, si hace falta, las celdas de camino se piden una vez por paso.
 
 ## Fuera de alcance
 - Pudrir la hierba seca (F10, CA-24): después del MVP.
