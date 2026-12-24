@@ -116,18 +116,8 @@ internal sealed class RiverlessWaterSolver(IWaterSolver solver) : IWaterSolver
 {
     public void Load(WaterState state) => solver.Load(state);
 
-    public void BeginStep(long worldStep, WaterStepInput input, int substeps) => solver.BeginStep(
-        worldStep,
-        new WaterStepInput
-        {
-            ElevationEdits = input.ElevationEdits,
-            Withdrawals = input.Withdrawals,
-            Transfers = input.Transfers,
-            Deposits = input.Deposits,
-            Rain = input.Rain,
-            Outlets = input.Outlets,
-        },
-        substeps);
+    public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
+        solver.BeginStep(worldStep, input.WithoutRiver(), substeps);
 
     public int Advance(int maxSubsteps) => solver.Advance(maxSubsteps);
 

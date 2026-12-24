@@ -136,7 +136,7 @@ public sealed record WaterStepInput
     }
 
     /// <summary>The same step with a river that brings no water (D104).</summary>
-    public WaterStepInput WithoutRiver() => throw new NotImplementedException();
+    public WaterStepInput WithoutRiver() => this with { RiverInflows = [] };
 
     // A negative amount would make water out of nothing.
     private static ReadOnlyCollection<T> NotNegative<T>(

@@ -53,6 +53,10 @@ public sealed class WaterState
         Array.Clear(_remainders, cell * 2, 2);
     }
 
+    /// <summary>The water alone: the faces and the soil stay as they are.</summary>
+    internal void CopyWaterFrom(WaterState source) => Array.Copy(source._water, _water, _water.Length);
+
+    /// <summary>The surface: the soil is copied by whoever computes it.</summary>
     internal void CopyFrom(WaterState source)
     {
         Array.Copy(source._water, _water, _water.Length);

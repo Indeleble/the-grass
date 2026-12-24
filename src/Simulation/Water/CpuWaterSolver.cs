@@ -35,6 +35,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
     private readonly WaterChunkSummarizer _summarizer;
+    private readonly SoilStep _soil;
 
     // The reach of water above a film in each cell of a chunk, by its place within the chunk (D103).
     private readonly int[] _cellReaches;
@@ -45,6 +46,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly Func<int, int> _reachOf;
     private readonly Action<int> _stillChunk;
     private readonly Action<int> _stillCell;
+    private readonly Action<int> _stillSummary;
 
     // The state the substep reads and the one it writes; they swap at the end of each substep.
     private WaterState _current;
@@ -52,6 +54,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     // The step under way: its input, what its sources got and its flux equation.
     private WaterStepInput? _input;
+    private WaterStepInput? _reaching;
     private ServedWater? _served;
     private long _outflow;
     private SurfaceFlux? _flux;
@@ -83,6 +86,8 @@ public sealed class CpuWaterSolver : IWaterSolver
         _applyChunk = position => ApplyChunk(_active[position]);
         _reachOf = ReachOf;
         _stillChunk = StillChunk;
+        _stillSummary = chunk => _summarizer!.Still(chunk, _current!);
+        _soil = new SoilStep(shape, partitions);
         _parameters = parameters;
         _bed = bed.Select(BedUnits).ToArray();
         _summarizer = new WaterChunkSummarizer(shape, _bed);
@@ -119,7 +124,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _channels.TryGetValue(face.Value, out channel);
 
     /// <summary>What the soil substeps have taken off the map since the last load.</summary>
-    internal SoilLosses SoilLosses { get; }
+    internal SoilLosses SoilLosses => _soil.Losses;
 
     public void Load(WaterState state)
     {
@@ -129,6 +134,7 @@ public sealed class CpuWaterSolver : IWaterSolver
             throw new ArgumentException("The state is of another grid.", nameof(state));
         }
 
+        _soil.Load(state.Soil);
         _current.CopyFrom(state);
 
         // The table comes with the state: the first input after a load sends every channel of the grid.
@@ -149,12 +155,15 @@ public sealed class CpuWaterSolver : IWaterSolver
         ThrowIfMidStep();
         ThrowIfNotSupported(input);
 
-        WaterSources.ThrowIfBeyondTheMap(_shape, input);
+        _soil.ThrowIfWithoutGround(input);
+        var reaching = SoilStep.Reaching(input);
+        WaterSources.ThrowIfBeyondTheMap(_shape, reaching);
         ThrowIfAnyFaceIsBeyondTheMap(input);
-        WaterSources.ThrowIfAnyCellWouldOverflow(_current, input);
+        WaterSources.ThrowIfAnyCellWouldOverflow(_current, reaching);
 
         _step = worldStep;
         _input = input;
+        _reaching = reaching;
         _substeps = substeps;
         _pendingSubsteps = substeps;
         _outflow = 0;
@@ -215,7 +224,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         ThrowIfFailed();
         ThrowIfMidStep();
 
-        var state = new WaterState(_shape);
+        var state = new WaterState(_shape) { Soil = _soil.Export() };
         state.CopyFrom(_current);
 
         return state;
@@ -238,6 +247,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _pendingSubsteps -= run;
         if (run > 0 && _pendingSubsteps == 0)
         {
+            RunSoil();
             FinishStep();
         }
 
@@ -324,11 +334,12 @@ public sealed class CpuWaterSolver : IWaterSolver
         {
             ApplyEdits();
             _served = WaterSources.Apply(_current, _input!);
+            _soil.Begin(_input!, _current);
         }
 
         if (index % _parameters.ActivationPeriodSubsteps == 0)
         {
-            var inputs = index == 0 ? WaterSources.Chunks(_shape, _input!) : _outletChunks;
+            var inputs = index == 0 ? WaterSources.Chunks(_shape, _reaching!) : _outletChunks;
             _active.Refresh(_reachOf, inputs, _stillChunk);
         }
 
@@ -337,6 +348,20 @@ public sealed class CpuWaterSolver : IWaterSolver
         _partitions.Run(_active.Count, _applyChunk);
         _outflow += WaterSources.Drain(_next, _input!.Outlets);
         (_current, _next) = (_next, _current);
+    }
+
+    // After the water of the step (ADR-0013 D2). It changes the sheet of every chunk, also of those left out: both
+    // states and their kept summaries follow. An active chunk writes both again before anyone reads them.
+    private void RunSoil()
+    {
+        if (_input!.SoilSubstep is not { } substep)
+        {
+            return;
+        }
+
+        _soil.Run(substep, _current);
+        _next.CopyWaterFrom(_current);
+        _partitions.Run(_shape.ChunkCount, _stillSummary);
     }
 
     // Where the water above a film of a chunk can reach, without a closure: it runs for every active chunk at each
