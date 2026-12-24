@@ -1,0 +1,69 @@
+# Historia 028: La hierba sigue al agua cada día
+
+> **Épica**: vegetacion (`production/epics/vegetacion.md`)
+> **Estado**: Bloqueada — espera a la 027
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/vegetacion-028-paso-diario-de-la-hierba
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-24
+
+## Contexto
+**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Reglas 15, 18, 21 y 24; F8
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-17, CA-18, CA-33 (h a 0), CA-40 (rangos)
+**Requisitos**: TR-veg-003
+**ADR**: [ADR-0002](../../../docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md) — bucle, fases, orden y hash (estado: aprobado); [ADR-0013](../../../docs/40-decisiones/adr-0013-humedad-y-acuifero.md) — humedad y acuífero (estado: aprobado)
+**Resumen del ADR**: 0002: la vegetación corre en la fase 3 del paso que cierra el día, tras hidrología, con particiones fijas; el cierre entero cabe en 50 ms con 10⁵ plantas; 0013: vegetación lee la foto diaria de H y entrega cobertura y coeficiente de consumo (T_plantas sin ET0) por trozos sucios.
+**Versión del ADR**: 0002 = 2026-12-01, 0013 = 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: determinista; valores en `data/`; escribir solo el estado propio.
+- Prohibido: Godot, `float`, `Random` y fechas del sistema en `Simulation`.
+- Límite: ≤ 5 archivos de producción.
+
+## Criterios de aceptación
+- [ ] CA-17 sobre un mapa: con humedad la hierba sube; cuando baja, lo que pierde pasa a la biomasa seca de su celda.
+- [ ] CA-18 sobre un mapa, con H_ef ≤ 10 todo el verano: al acabar, h es 0 en las celdas que empezaron sin hierba; en las que la tenían queda el 6,5 % de la que había (± 0,2 puntos por el redondeo) `[PREGUNTA: aplicada la recomendada]` (épica, pregunta 11).
+- [ ] CA-33: una operación aparte del paso diario recibe las celdas cambiadas por una obra y las vacía en el acto: su h y su biomasa seca pasan a 0, y la masa entera (la verde, h × `biomasa_herb_kg_m2`, y la seca) sale como aporte de materia orgánica de la celda. Mientras no haya sistema de suelo la recibe un puerto neutro que la suma. Las demás celdas no cambian y una celda sin hierba no entrega nada.
+- [ ] Conservación: en un año con lluvia, verano y obras, masa que pierde la hierba verde (agostada o quitada por una obra) = biomasa seca guardada + aporte entregado, con diferencia 0 en la unidad mínima.
+- [ ] Una celda que deja de ser libre pierde su hierba poco a poco, y esa masa pasa a seca.
+- [ ] Lo que no cabe en la biomasa seca (027) sale por el mismo puerto de materia orgánica.
+- [ ] Mismo hash con 1 y con N hilos.
+- [ ] Rendimiento: el paso entero ≤ 15 ms a 4 km con 8 hilos, en el peor día (toda la hierba cambia) `[PREGUNTA: aplicada la recomendada: la mitad de los 30 ms que el spike reserva a toda la ecología]`. Se anota también con 1 hilo.
+
+## Notas de implementación
+- Se recorre todo el mapa cada día, como pide la regla 24. El spike de ecología ya no bloquea: sin plantas, suelo ni copas, lo que quedaba por saber es este coste, y se mide aquí.
+- Si no cabe en 15 ms, la sesión para y lo dice: el arreglo (solo lo que cambia, por bandas o repartido durante el día, la opción que planteó el usuario) es una historia nueva y puede tocar la regla 24.
+- La operación que vacía celdas no recorre el mapa: su coste es proporcional a las celdas que recibe. Quién la llama, y en qué paso, es de la 029.
+- La humedad entra por `ICellMoisture`, con un doble en las pruebas: no espera a hidrología.
+
+## Fuera de alcance
+- Pudrir la hierba seca (F10, CA-24): después del MVP.
+- Lo que la épica lista en «Después del MVP».
+
+## Archivos
+- src/Simulation/Vegetation/HerbaceousDayStep.cs (nuevo)
+- src/Simulation/Vegetation/HerbaceousLayer.cs
+- src/Simulation/Vegetation/OrganicMatterInput.cs (nuevo; el puerto y su neutro)
+- Test: tests/Simulation.Tests/Vegetation/HerbaceousDayStepTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 007, 026, 027.
+- Desbloquea: 029.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
