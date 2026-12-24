@@ -8,6 +8,8 @@ relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.m
 
 # Recolección
 
+> **Alcance del MVP** (cambio admin 2026-12-24, «Para MVP solo hierba»): el MVP no tiene árboles, arbustos ni matas, así que no hay qué talar ni frutos que recoger; lo que este documento da al MVP queda para cuando entren. [PREGUNTA] Origen de la leña, la madera y la comida puente en el MVP (`ecologia/vegetacion`, pregunta 32).
+
 ## Resumen
 **Recolección** es el trabajo de sacar del mundo lo que ya está en él: en el MVP, **talar** plantas (madera, leña y residuo vegetal) y **recoger frutos** (comida). El jugador no manda recolectores: dibuja una **zona de explotación** (de `tala` o de `recoleccion`: otra capa del mapa, no una subzona) y la asigna a mano a **edificios de trabajadores** de zonas urbanas de su dominio (madera, recolección) o al campamento; los **genéricos** de esas zonas urbanas (leñadores, recolectores) salen a esa zona de explotación, eligen solos qué planta atender, y llevan o dejan lo recogido donde las reglas de recursos y almacenamiento mandan. (Modelo de trabajo, decidido por el usuario el 2026-11-27: `produccion/zonas/propuesta-modelo-de-trabajo.md`.) Recolección es **fuente** de recursos (entrada «extraída del mundo», recursos regla 6a): no los inventa, los saca de plantas que vegetación simula, y lo que saca lo paga el árbol o el arbusto (tala) o se repone cada año (fruta).
 

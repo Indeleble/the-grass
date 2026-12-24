@@ -9,6 +9,8 @@ relacionados:
 
 # Pruebas — Generación del mapa
 
+**Alcance del MVP (cambio admin 2026-12-24, «Para MVP solo hierba»):** el MVP no coloca plantas individuales (regla 8). Los criterios de colocación de plantas y de V16, V21, V23 y V24 (CA-11 y sus variantes de vegetación, CA-11p) quedan para después, sin borrarse.
+
 **Nota de escala (Cambio admin 2026-11-30, tiempo observable, opción C).** Con k = `factor_calendario` = 6,0875, los criterios CA-11b, CA-11c y CA-11j que usan `lena_arranque_min_m3` = 7, `plantas_arranque_max` = 40 y `radio_vegetacion_arranque_m` = 150 se ejecutan con los valores de `data/` actuales: **42,6 m³, 240 y 300 m** (213 chopos de 0,2 m³; V15: 240 ≤ 15 × π × 300² / 10.000 = 424; V21: 240 × 0,2 = 48 ≥ 42,6). Los contratos de prueba con valores propios (CA-11j) no cambian. Nuevo **CA-11k**: GIVEN los `data/` propuestos WHEN se valida THEN V15 y V21 pasan; y con `plantas_arranque_max` = 40 y 42,6 m³ V21 rechaza los datos nombrando el parámetro.
 
 **Nota de rejilla y de forma del río (Cambio admin 2026-12-01, SP-1b; `docs/30-investigacion/spike-generacion-b.md`).** Sin cambiar V20 ni ningún valor de `data/`; cambia **cómo se mide en la rejilla**, y vale sobre las filas de abajo, que se leen así donde dicen otra cosa:
