@@ -87,6 +87,12 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 
 **Recorte del 2026-12-16 (decisión del usuario, tras el `/scope-check`):** la pasarela (018, 029a a 029g y 010d) pasa a la épica [pasarelas](pasarelas.md), aplazada; sus fichas siguen en `production/stories/caminos/`. Incluye la 029c (pilares en el tramo), movida el mismo día: el guardado (021a) se hace sin pilares. Esta épica queda **congelada**; la 021 se partió en 021a y 021b sin añadir alcance. El primer camino no cruza el río (sin vados). Montaje 019 ya no depende de la pasarela.
 
+## Pendiente
+
+| Pendiente | Criterios que debe llevar | Enlace |
+|---|---|---|
+| Malla de caminos (sin historia) | Los de CA-H026-1 a 3 (cotas de las tiras de unión: TD-304, TD-306, TD-441). Disparador: el primer consumidor de `HeightOnStrip` o `VertexHeights` fuera de `Geometry/JunctionElevation.cs`. | [geometria-compartida 026](../stories/geometria-compartida/historia-026-cotas-de-las-tiras-de-union.md) |
+
 ## Dependencias y avisos
 - Geometría compartida (015 y la acequia 014 no hacen falta), entidades, comandos, rejilla del terreno, guardado (todo hecho salvo geometría 015).
 - **TD-204 (alta):** un evaluador podría escribir en el estado desde la vista previa; disparador, el primer evaluador concreto (historia 004). **TD-245 (alta):** la tira absorbida en una unión compuesta no casa con la unión del otro extremo; antes de la 005. La principal decide si entran en esas historias.

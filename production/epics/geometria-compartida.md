@@ -61,6 +61,7 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 023 | [Redondeo y error de la curva de uniones](../stories/geometria-compartida/historia-023-redondeo-y-error-de-la-curva-de-uniones.md) | Datos | Hecha | 0016, 0007 |
 | 024 | [El lado de la celda lo da la rejilla](../stories/geometria-compartida/historia-024-el-lado-de-la-celda-lo-da-la-rejilla.md) | Lógica | Lista | 0008 |
 | 025 | [Una curva imposible no tiene solución y los límites negativos se rechazan](../stories/geometria-compartida/historia-025-curvas-imposibles-y-limites-sin-validar.md) | Lógica | Lista | 0016 |
+| 026 | [Las cotas de las tiras de unión sirven para una malla](../stories/geometria-compartida/historia-026-cotas-de-las-tiras-de-union.md) | Lógica | Bloqueada (malla de caminos, sin historia) | 0016 |
 
 Sin historia: enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (su historia es de obras hidráulicas; S-7e hecho); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
 
