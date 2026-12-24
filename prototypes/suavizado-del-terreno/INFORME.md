@@ -114,7 +114,9 @@ Nadie ha mirado el prototipo: no hay respuestas del usuario. Las frases de «lo 
 
 ## Veredicto: PROCEED — A+B adoptado (decisión del usuario, 2026-12-24)
 
-Respuesta literal del usuario tras la primera vuelta: «Quiero las dos técnicas e incluso perfeccionarlo y probar a ver si conseguimos zanjas de 0,5 m o ver hasta donde llegamos». La segunda vuelta (más abajo) es ese perfeccionamiento; sus variantes y las zanjas estrechas siguen **sin revisar por el usuario**.
+**Zanja estrecha (decisión del usuario, 2026-12-24, tras la segunda vuelta):** «Pasamos a acequias». Una zanja de menos de 2 m es la **acequia de ADR-0020** (canal en las caras, sin bajar la casilla), sin estudio de casillas de 1 m.
+
+Respuesta literal del usuario tras la primera vuelta: «Quiero las dos técnicas e incluso perfeccionarlo y probar a ver si conseguimos zanjas de 0,5 m o ver hasta donde llegamos». La segunda vuelta (más abajo) es ese perfeccionamiento. De ella el usuario ha decidido la zanja estrecha (arriba); las variantes de dibujo (pintada o tallada, ensanchado, orilla) siguen **sin decidir**.
 
 **Recomendación de la primera vuelta (la que el usuario adoptó):** **A+B**. La línea dibujada para todo lo que traza el jugador (misma técnica de campo de distancias que los caminos) y suavizado desde las casillas para lo generado, con el color suavizado ancho y las alturas con la curva suave sin desenfoque. Motivos: es la única que da rectas en la zanja; A sola no cumple D37 y A ancho borra la zanja; el coste lo marca la malla y es igual para todas.
 
@@ -127,7 +129,7 @@ Respuesta literal del usuario tras la primera vuelta: «Quiero las dos técnicas
 
 ## Preguntas abiertas
 
-- `[PREGUNTA: aplicada la recomendada, A+B]` ¿Vale A+B, o se prefiere solo B dejando orillas y arena para más adelante?
+- Resuelta: A+B (usuario, 2026-12-24).
 - `[PREGUNTA]` Casillas de esquina: ¿se acepta que la simulación tenga agua en casillas que la vista no enseña (hasta una casilla), se ensancha lo que se ve en las diagonales, o se cambia cómo se pasa la línea a casillas? Es diseño de terraformación, no de dibujo.
 - `[PREGUNTA]` Orilla del río: ¿color suave y escalón leve (`3c`), u orilla limpia y río que se ve más somero (`3b`)? Otra vía sin probar: que el generador publique el contorno del río y de la arena como una línea más.
 - `[PREGUNTA]` ¿La línea dibujada se guarda para siempre con el terreno, y qué la borra (rellenar, excavar encima, erosión)?
@@ -229,7 +231,7 @@ Misma máquina y método que la primera vuelta (RTX 4070 Laptop, 1600 × 900, me
 
 - `[PREGUNTA: aplicada la recomendada, pintada]` ¿Vale la zanja **pintada** (sin relieve real, bordes perfectos, malla de hoy), o se quiere relieve de verdad aunque exija una malla propia a lo largo de la línea?
 - `[PREGUNTA]` Casillas de esquina: ¿ensanchar la zanja en diagonal para enseñar toda el agua (se ve hasta 2,8 m), o dejarla de 2 m y aceptar que se ve el 64 % del agua?
-- `[PREGUNTA: aplicada la recomendada, acequia de ADR-0020 con la tierra cobrada]` Zanja de menos de 2 m: ¿vía 3 (canal dentro de la casilla, tierra justa), o se lanza antes un `/spike` de casillas de 1 m para probar a excavar de verdad?
+- Resuelta: zanja de menos de 2 m = acequia de ADR-0020, sin `/spike` de casillas de 1 m (usuario, 2026-12-24: «Pasamos a acequias»).
 - `[PREGUNTA]` Si es acequia: ¿trazarla mueve tierra y cuesta trabajo como una excavación? Hoy ADR-0020 no baja la casilla.
 - `[PREGUNTA]` ¿Vale la orilla del río tan redondeada, y publica ya la partida qué casillas son cauce?
 - `[PREGUNTA]` A 150 m una zanja de 0,5 m es un hilo punteado: ¿grosor mínimo en pantalla, o se acepta que de lejos casi no se vea?
@@ -237,26 +239,26 @@ Misma máquina y método que la primera vuelta (RTX 4070 Laptop, 1600 × 900, me
 
 ## Destino
 
-A+B adoptado por el usuario (2026-12-24). Ninguna fila tiene historia todavía: **el Destino no está completo** y el prototipo no está cerrado hasta que la principal asigne épica e historias (o épica aplazada) a S1–S4 y S9–S11.
+A+B adoptado y zanja estrecha = acequia (usuario, 2026-12-24). **El Destino no está completo:** S1–S6 y S8 no tienen historia ni épica aplazada que les corresponda (`render-del-terreno-y-camara` está Lista y `terraformacion` Congelada; no hay ninguna aplazada de suavizado del terreno). Quedan como «Sin destino» hasta que la principal decida dónde van.
 
 | Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
 |---|---|---|---|---|---|
-| S1 | Lo dibujado se enseña a partir de la línea dibujada, con campo de distancias por teselas | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 y D7 (nota o ADR nuevo); `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` «Bordes que siguen la forma dibujada» | `production/epics/render-del-terreno-y-camara.md` | — | Adoptada; sin historia (pendiente de la principal) |
-| S2 | La simulación guarda y publica la línea dibujada de cada excavación | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | Adoptada; sin historia (pendiente de la principal) |
-| S3 | Lo generado se suaviza desde las casillas: color ancho; el cauce, por la mancha de casillas de cauce desenfocada (v2), no desenfocando alturas | `docs/40-decisiones/adr-0017-render-del-terreno.md` D3 (pintura del terreno) | `production/epics/render-del-terreno-y-camara.md` | — | Adoptada; sin historia (pendiente de la principal) |
-| S4 | El agua comparte borde con el terreno dibujado; en v2 se pinta por píxel con la misma fórmula del suelo | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5; render del agua | `production/epics/render-del-terreno-y-camara.md` | — | Adoptada; sin historia (pendiente de la principal) |
-| S5 | Parámetros propuestos para `data/` (presentación): desenfoque del color 1,5 casillas; desenfoque de la mancha de cauce 1,2 casillas y media anchura de orilla 0,12; fondo y boca de la zanja al 35 % y 65 % de su ancho a cada lado del eje; campo de distancias a 0,25 m | — | — | — | `[PREGUNTA]` valores orientativos, sin decidir |
-| S6 | Casillas de esquina: ensanchar lo dibujado en diagonal o aceptar agua que no se ve | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | `[PREGUNTA]` |
+| S1 | Lo dibujado se enseña a partir de la línea dibujada, con campo de distancias por teselas | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 y D7 (nota o ADR nuevo); `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` «Bordes que siguen la forma dibujada» | `production/epics/render-del-terreno-y-camara.md` | — | Sin destino (adoptada; falta épica aplazada o historia) |
+| S2 | La simulación guarda y publica la línea dibujada de cada excavación | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | Sin destino (adoptada; falta épica aplazada o historia) |
+| S3 | Lo generado se suaviza desde las casillas: color ancho; el cauce, por la mancha de casillas de cauce desenfocada (v2), no desenfocando alturas | `docs/40-decisiones/adr-0017-render-del-terreno.md` D3 (pintura del terreno) | `production/epics/render-del-terreno-y-camara.md` | — | Sin destino (adoptada; falta épica aplazada o historia) |
+| S4 | El agua comparte borde con el terreno dibujado; en v2 se pinta por píxel con la misma fórmula del suelo | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5; render del agua | `production/epics/render-del-terreno-y-camara.md` | — | Sin destino (adoptada; falta épica aplazada o historia) |
+| S5 | Parámetros propuestos para `data/` (presentación): desenfoque del color 1,5 casillas; desenfoque de la mancha de cauce 1,2 casillas y media anchura de orilla 0,12; fondo y boca de la zanja al 35 % y 65 % de su ancho a cada lado del eje; campo de distancias a 0,25 m | `docs/40-decisiones/adr-0017-render-del-terreno.md` D3 y D7 | `production/epics/render-del-terreno-y-camara.md` | — | Sin destino (`[PREGUNTA]` valores orientativos) |
+| S6 | Casillas de esquina: ensanchar lo dibujado en diagonal o aceptar agua que no se ve | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | Sin destino (`[PREGUNTA]`; solo afecta ya a zanjas de 2 m o más) |
 | S7 | Suavizado solo desde las casillas (A sola) como solución de D37 | — | — | — | D — motivo: no da rectas y el desenfoque que limpia la arena borra la zanja de una casilla |
-| S8 | Más vértices cerca de la cámara con Terrain3D | `docs/40-decisiones/adr-0017-render-del-terreno.md` D6 | — | — | D si se elige la zanja pintada — motivo: la v2 pintada se ve bien con la malla de 2 m; queda un `/spike` corto del sombreador sobre Terrain3D |
-| S9 | Zanja pintada por píxel (color, sombreado y agua) en lugar de hundir la malla | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 (hoy dice malla aparte: pide nota o ADR) | `production/epics/render-del-terreno-y-camara.md` | — | `[PREGUNTA: aplicada la recomendada]` |
-| S10 | La zanja de menos de 2 m es la acequia de ADR-0020 (canal en las caras), no una excavación de casillas | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D1 y D2; `docs/40-decisiones/adr-0001-metodo-del-agua.md` D7 | `production/epics/obras-hidraulicas.md` | 017 (ver la acequia y su agua, bloqueada por `prototypes/aspecto-acequia/`) | `[PREGUNTA: aplicada la recomendada]`; el usuario pide probar antes a excavar de verdad |
-| S11 | Excavar de verdad con casillas más finas (1 m o 0,5 m) | `docs/40-decisiones/adr-0008-rejilla-del-terreno.md` D1 | — | — | `[PREGUNTA]` pide `/spike` de coste del agua con casilla de 1 m antes de decidir |
+| S8 | Más vértices cerca de la cámara con Terrain3D | `docs/40-decisiones/adr-0017-render-del-terreno.md` D6 | `production/epics/render-del-terreno-y-camara.md` | — | Sin destino (`[PREGUNTA]` pintada o tallada en zanjas de 2 m o más; la pintada no pide más vértices, solo un `/spike` corto del sombreador sobre Terrain3D) |
+| S9 | Zanja pintada por píxel (color, sombreado y agua) en lugar de hundir la malla | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 (hoy dice malla aparte: pide nota o ADR); para la acequia es la opción A de `prototypes/aspecto-acequia/README.md` | `production/epics/obras-hidraulicas.md` | — | B — épica aplazada: obras-hidraulicas (fila AA; `[PREGUNTA]` pintada o malla, sin decidir) |
+| S10 | La zanja de menos de 2 m es la acequia de ADR-0020 (canal en las caras), no una excavación de casillas | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D1 y D2; `docs/40-decisiones/adr-0001-metodo-del-agua.md` D7 | `production/epics/obras-hidraulicas.md` | 001, 003–006, 009, 012–017 (la 017, ver la acequia y su agua, bloqueada por `prototypes/aspecto-acequia/`) | A (usuario, 2026-12-24: «Pasamos a acequias») |
+| S11 | Excavar de verdad con casillas más finas (1 m o 0,5 m) | `docs/40-decisiones/adr-0008-rejilla-del-terreno.md` D1 | — | — | D — motivo: el usuario pasa a acequias sin estudio de casillas de 1 m (2026-12-24) |
 | S12 | Tallar en la malla del terreno zanjas de menos de 2 m | — | — | — | D — motivo: zigzag con malla de 0,5 m y de 0,25 m (capturas `p2-c-diagonal-w05-tallada-*`) |
 
 ## Notas para la principal
 
 - Base copiada: v1.1 (`BASE-VERSION.txt`). Se quitó `TerrainView.cs` de la copia. Sin propuestas de cambio para `prototypes/base/`.
 - **No se ha editado `prototypes/indice.md`:** falta la fila de `suavizado-del-terreno` (veredicto PROCEED, A+B adoptado por el usuario el 2026-12-24; Destino incompleto).
-- `prototypes/aspecto-acequia/` (sin construir, bloquea la historia 017 de obras hidráulicas): esta segunda vuelta responde parte de su pregunta (la acequia de 0,5 y 1 m pintada se ve recta; tallada en el terreno no). Conviene decidir si se da por cubierto o se recorta.
+- `prototypes/aspecto-acequia/` (sin construir, bloquea la historia 017 de obras hidráulicas): esta segunda vuelta responde solo en parte (pintada, la de 0,5 y 1 m se ve recta de cerca y a media distancia; tallada en la malla del terreno no), sin probar curvas de radio 2 m ni agua por celda con escalones, y sin juicio del usuario: la 017 sigue bloqueada.
 - Repetir las capturas: `pwsh -NoProfile -File prototypes\suavizado-del-terreno\scripts\capturar.ps1` (primera vuelta, unos 2 minutos) y `…\scripts\capturar-v2.ps1` (segunda, unos 6 minutos). Abren ventanas de Godot y las cierran solas.
