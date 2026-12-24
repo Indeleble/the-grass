@@ -1,12 +1,12 @@
 # Historia 052a: La red de caminos guarda las piezas de sus uniones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (criterios revisados como `qa-tester` por r507, 2026-12-20)
+> **Estado**: Lista (criterios revisados como `qa-tester` por r507, 2026-12-20; archivos y líneas recontados contra `main` en `9b27c417` por r759, 2026-12-24)
 > **Capa**: Base (estado derivado de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus: núcleo de caminos)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-20 (partida de la 052 por r494; criterios concretados por r507)
+> **Última actualización**: 2026-12-24 (partida de la 052 por r494; criterios concretados por r507)
 
 ## Contexto
 Primera parte de la [052](historia-052-la-red-publicada-lleva-las-piezas.md) (origen, especificación, prototipo y ADR: ahí; ADR-0016 D3, D4 y D8, ADR-0017 D7, ADR-0010). Aquí solo el **estado**: `RoadNetwork` mantiene sus piezas como dato derivado y las da por trozo. Publicarlas es la [052b](historia-052b-publicar-las-piezas-por-trozo.md).
@@ -14,7 +14,7 @@ Primera parte de la [052](historia-052-la-red-publicada-lleva-las-piezas.md) (or
 
 ## Criterios de aceptación
 Se conserva la numeración de la 052 (texto de origen en su ficha); donde esta ficha concreta, manda esta. Unidades: metros salvo que se diga; caminos de 1,5 m (distancia de fusión U2 = 8 m, `min_junction_distance_by_width`, `data/logistics/roads/junctions.jsonc:28-31`); trozo de 64 m, como los tests actuales.
-**Modelo de pieza (comprobado en `RoadPlanPieces.cs:12-50`)**: una pieza es `(Kind, Id, Index)` con `Kind` ∈ `Strip`, `Junction`, `Bend`, `Footbridge`. Un tramo puede dar varias tiras (`Index`) y quiebros de su trazo (`Bend` con el id del tramo, `Index` ≥ 1). Un nodo de 2 ramas da un `Bend` con el id del nodo, y uno de 3 o más una `Junction`. Un extremo libre no tiene pieza: la tira acaba en escuadra (`RoadPlanPieces.cs:381`).
+**Modelo de pieza (comprobado en `RoadPlanPieces.cs:12-50`)**: una pieza es `(Kind, Id, Index)` con `Kind` ∈ `Strip`, `Junction`, `Bend`, `Footbridge`. Un tramo puede dar varias tiras (`Index`) y quiebros de su trazo (`Bend` con el id del tramo, `Index` ≥ 1). Un nodo de 2 ramas da un `Bend` con el id del nodo, y uno de 3 o más una `Junction`. Un extremo libre no tiene pieza: la tira acaba en escuadra (`StripRing`, `RoadPlanPieces.cs`).
 - [ ] CA-H052-1: `RoadNetwork` guarda como dato derivado (fuera del hash y del guardado) las piezas de todos sus tramos no finales, calculadas con `RoadPlanPieces.OfNetwork` (`RoadPlanPieces.cs:126`).
   - Estados con pieza: `ConfirmedNotStarted`, `UnderConstruction`, `Blocked`, `Built`, `Cut`, `BeingReplaced` y `Dismantling`.
   - Estados sin pieza: los de `RoadSectionTransitions.IsFinal` (`RoadSectionTransitions.cs:12`).
@@ -34,7 +34,7 @@ Se conserva la numeración de la 052 (texto de origen en su ficha); donde esta f
 - [ ] CA-H052-3: una edición rehace solo las piezas que toca (la definición íntegra está en la 052). Test con un contador interno de piezas rehechas (`internal`, para el test):
   - (a) añadir F (0;90)→(100;90), lejos de todo, rehace 1 pieza: su tira (sus extremos son libres).
   - (b) el paso 4 de CA-H052-2, con F ya puesta, rehace exactamente 9 piezas: las 7 tiras de A (0–30), A (36–70), B, D, C norte, C sur y A (70–100), y las 2 plataformas de la U2 (30/36) y de la X (70). Quita la tira de A (30–70) y no toca la de F.
-    - A (30–36) no tiene tira: une dos nodos de la misma U2 (6 m, menos que la distancia de fusión de `junctions.jsonc:29-30`) y queda bajo su plataforma (`IsUnderOnePlatform`, `RoadPlanPieces.cs:252`, `:263-264`). La versión anterior contaba 10 con esa tira (previa r508, M2).
+    - A (30–36) no tiene tira: une dos nodos de la misma U2 (6 m, menos que la distancia de fusión de `junctions.jsonc:29-30`) y queda bajo su plataforma (`IsUnderOnePlatform`, `RoadPlanPieces.cs:265`, `:317-319`). La versión anterior contaba 10 con esa tira (previa r508, M2).
   - Las cifras salen a mano de la definición. Si la sesión ve que la definición da otra cosa en este caso, para y lo dice.
 - [ ] CA-H052-5 (no regresión: hoy ya pasa, porque `WriteState`, `RoadNetwork.cs:268-294`, no escribe piezas): el hash del estado es el mismo con y sin piezas. El punto del día 1 12:00 (SimCli) no cambia: `b8dd4e089ab7259d` el 2026-12-20. El `f0111ffd7b28c296` que citaba esta ficha es el de la línea base de 30 días y está superado.
 - [ ] CA-H052-6: tres planos, uno tras otro: (a) la recta (0;10)→(20;10) sobre la red vacía; (b) una T de (10;10) a (10;30); (c) una X de (15;0) a (15;30). En cada uno, `RoadPieces.CanonicalHash(1, [piezas del plano de la 038])` (`RoadPlanPieces.cs:59`, con la tolerancia de `geometric_tolerance_m`) es igual al de todas las piezas de la red después de construirlo con `BuildRoadHandler`. Aserción que falla hoy: la red no tiene piezas.
@@ -49,9 +49,9 @@ Producción: 4, recontados contra `main` (r494 y r507).
 - src/Simulation/Roads/RoadNetworkPieces.cs (nuevo: piezas derivadas, índice por trozo, reconstrucción y actualización por edición)
 - src/Simulation/Roads/RoadNetwork.cs (las mantiene en `Insert`, `Transition`, `Split` y `RemoveSection`, `:174-265` y `:335-349`; `SetWaterCut`, `Replace` y `HandOverReplacements` no cambian la geometría)
 - src/Simulation/Roads/RoadNetwork.Saving.cs (`Create`, `:30-37`, recibe las reglas; `RebuildDerived`, `:75`, reconstruye las piezas)
-- src/Simulation/Session/SessionRoads.cs (pasa `Rules` a `RoadNetwork.Create`, `:39-40`)
+- src/Simulation/Session/SessionRoads.cs (pasa `Rules` a `RoadNetwork.Create`, `:43-44`)
 
-**Constructor sin reglas** `[PREGUNTA: aplicada la recomendada]`: el constructor público `RoadNetwork(chunksX, chunksZ, side)` (`RoadNetwork.cs:40`) lo usan 10 archivos de test. Se conserva, y una red creada así no guarda piezas: lo dice una propiedad (nombre provisional `HasPieces`), y pedírselas lanza `InvalidOperationException`, igual que `WriteState` sin tipos (`RoadNetwork.Saving.cs:41-42`). Así esos tests no se tocan. Un test lo fija: una red sin reglas no tiene piezas y pedirlas lanza.
+**Constructor sin reglas** `[PREGUNTA: aplicada la recomendada]`: el constructor público `RoadNetwork(chunksX, chunksZ, side)` (`RoadNetwork.cs:40`) lo usan unos 15 archivos de test. Se conserva, y una red creada así no guarda piezas: lo dice una propiedad (nombre provisional `HasPieces`), y pedírselas lanza `InvalidOperationException`, igual que `WriteState` sin tipos (`RoadNetwork.Saving.cs:41-42`). Así esos tests no se tocan. Un test lo fija: una red sin reglas no tiene piezas y pedirlas lanza.
 
 ## Fuera de alcance
 Publicarlas por trozo (052b); usarlas en el campo de distancias (023c); la cota; el fantasma (046); el remate redondo (D-1).
