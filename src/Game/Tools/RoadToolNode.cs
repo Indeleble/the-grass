@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Godot;
+using TheGrass.Content;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
@@ -24,6 +25,8 @@ namespace TheGrass.Game.Tools;
 /// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
 /// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley (story 063).</param>
 /// <param name="Magnet">What the magnet of Trazar reads (story 045).</param>
+/// <param name="Look">How the plan looks, as data/ says.</param>
+/// <param name="MagnetLook">How the mark of the magnet looks, as data/ says.</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -34,7 +37,9 @@ public sealed record RoadToolSetup(
     PlanMarkModel Marks,
     float SampleStepM,
     IPreviewWorker Worker,
-    RoadMagnetSetup Magnet);
+    RoadMagnetSetup Magnet,
+    PlanViewParameters Look,
+    MagnetViewParameters MagnetLook);
 
 /// <summary>What the magnet of the roads tool reads of the valley (story 045).</summary>
 /// <param name="Parameters">Those of the drawing tools data (story 042), with the node spacing of the roads.</param>
@@ -80,7 +85,7 @@ public partial class RoadToolNode : Node3D
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
-    /// <summary>Enter confirms only through it, so that it does nothing while a dialog is open (previa r646 M-1).</summary>
+    /// <summary>While its dialog is open, Enter confirms nothing and no key reaches the magnet (rule 15).</summary>
     public DialogInputGuard? DialogGuard { get; set; }
 
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
@@ -90,8 +95,8 @@ public partial class RoadToolNode : Node3D
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _catalogue.LanguageChanged += () => _languageChanged = true;
         _marks = world.Marks;
-        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue, world.Worker);
-        _marker.Attach(world.Ground, _catalogue);
+        _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look));
+        _marker.Attach(world.Ground, _catalogue, world.MagnetLook);
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
@@ -133,7 +138,8 @@ public partial class RoadToolNode : Node3D
         (_drawnMarks, _drawnGhost) = (marks, ghost);
         if (ghost is null)
         {
-            _drawing.Redraw(marks, _marks.Pieces, ghost: false);
+            // Becoming pending, or ceasing to be, gives other marks, so it is drawn again.
+            _drawing.Redraw(marks, _marks.Pieces, ghost: false, _marks.IsPending);
         }
         else
         {
@@ -192,7 +198,7 @@ public partial class RoadToolNode : Node3D
     // A text field with the keyboard keeps its keys (camera and controls, rule 15); releases always pass.
     private void OnKeyPressed(KeyPress press)
     {
-        if (!_keys.TextFieldHasFocus)
+        if (!_keys.TextFieldHasFocus && DialogGuard?.Delivers(down: true) != false)
         {
             _magnet!.KeyChanged(press, down: true);
         }
@@ -244,16 +250,8 @@ public partial class RoadToolNode : Node3D
         }
     }
 
-    private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
-    {
-        var screen = new Godot.Vector2(point.X, point.Y);
-        var origin = _camera.ProjectRayOrigin(screen);
-        var direction = _camera.ProjectRayNormal(screen);
-        var ray = new CameraRay(
-            new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
-            new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
-        return _picker.PointUnder(ray, _reachM);
-    }
+    private System.Numerics.Vector3? GroundUnder(ScreenPoint point) =>
+        CursorGround.Under(_camera, _picker, _reachM, point);
 
     private static System.Numerics.Vector3 ToNumerics(Godot.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
 

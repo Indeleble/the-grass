@@ -105,16 +105,19 @@ public sealed class GestureRecognizer
     public static GestureEvent Wheel(float steps, KeyModifiers modifiers) =>
         new(GestureKind.Wheel, Modifiers: modifiers, Amount: steps);
 
-    /// <summary>Esc during a drag.</summary>
+    /// <summary>
+    /// Esc during a drag, or something that takes the mouse: what is held gives neither a drag nor a click any more.
+    /// Only a drag under way is told as cancelled.
+    /// </summary>
     public GestureEvent Cancel()
     {
-        if (_phase != Phase.Dragging)
+        var wasDragging = _phase == Phase.Dragging;
+        if (_phase != Phase.Idle)
         {
-            return default;
+            _phase = Phase.Ignored;
         }
 
-        _phase = Phase.Ignored;
-        return new GestureEvent(GestureKind.Cancelled, _button, _origin, _origin, _modifiers);
+        return wasDragging ? new GestureEvent(GestureKind.Cancelled, _button, _origin, _origin, _modifiers) : default;
     }
 
     public void KeyHeld(string physicalKey, bool held)

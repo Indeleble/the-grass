@@ -27,6 +27,12 @@ public sealed class DialogInputGuard
         (_dialog, _back) = (dialog, back);
     }
 
+    /// <summary>While true, nothing below the dialog acts, not even on what was already held: the camera stays still.</summary>
+    public bool Blocks => _dialog.IsOpen;
+
+    /// <summary>Whether a key reaches what is below the dialog; releases always do, so that no key stays held.</summary>
+    public bool Delivers(bool down) => !down || !Blocks;
+
     public void Back(BackTrigger trigger)
     {
         if (_dialog.IsOpen)

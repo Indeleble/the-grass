@@ -3,44 +3,12 @@ using System.Collections.Generic;
 using Godot;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
-using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
-
-/// <summary>What the terrain tool node needs of the valley.</summary>
-/// <param name="Camera">The camera whose rays the cursor is cast through.</param>
-/// <param name="Picker">Finds the ground under a ray.</param>
-/// <param name="ReachM">How far along the ray the ground is looked for.</param>
-/// <param name="Selector">Says whether the terrain tool is the active one, and with which sub-tool.</param>
-/// <param name="Plan">The plan of the terrain tool.</param>
-/// <param name="Trench">The width and depth of the next trench.</param>
-/// <param name="Sight">What is shown of the trench.</param>
-/// <param name="Ground">The relief the plan is drawn on.</param>
-/// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
-/// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley.</param>
-/// <param name="Resolver">Resolves the keys of depth and width with the profile of the active sub-tool.</param>
-/// <param name="Dialog">While it is open no key changes the trench (camera and controls, rule 15).</param>
-/// <param name="Feed">Carries the plan to its evaluation and its confirmation.</param>
-/// <param name="Panel">The panel of the tools, shared with the roads.</param>
-public sealed record TerrainToolSetup(
-    Camera3D Camera,
-    TerrainPicker Picker,
-    double ReachM,
-    ToolSelector Selector,
-    ToolPlan Plan,
-    TrenchOptions Trench,
-    TrenchSight Sight,
-    TerrainHeightSampler Ground,
-    float SampleStepM,
-    PreviewWorker Worker,
-    ActionResolver Resolver,
-    IModalDialog Dialog,
-    TerrainToolFeed Feed,
-    ToolPanel Panel);
 
 /// <summary>
 /// The terrain tool in the valley while it excavates (story 088c): forwards the click and the Enter key to
@@ -49,15 +17,6 @@ public sealed record TerrainToolSetup(
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
-    // Technical values of the greybox: where the texts stand and how big they are. The warning keeps its size on screen
-    // whatever the distance, as the trench is traced from high up and a size in metres could not be read from there.
-    private const float WarningLiftM = 3f;
-    private const float WarningPixelSize = 0.0005f;
-    private const int WarningFontSizePx = 48;
-    private const int WarningOutlinePx = 12;
-    private const float CursorOffsetPx = 20f;
-    private const int CursorOutlinePx = 6;
-
     // Technical values: the ids of behaviour of the actions, which keys give them is data.
     private const string DeeperAction = "height_step_down";
     private const string ShallowerAction = "height_step_up";
@@ -89,7 +48,6 @@ public partial class TerrainToolNode : Node3D
         var layer = new CanvasLayer();
         AddChild(layer);
         _cursor = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        _cursor.AddThemeConstantOverride("outline_size", CursorOutlinePx);
         _cursor.AddThemeColorOverride("font_outline_color", Colors.Black);
         layer.AddChild(_cursor);
         _keys = GetNode<GodotInputAdapter>("../Input");
@@ -102,14 +60,15 @@ public partial class TerrainToolNode : Node3D
     public void Attach(TerrainToolSetup world)
     {
         _world = world;
+        _cursor.AddThemeConstantOverride("outline_size", world.TextLook.CursorOutlinePx);
         var catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         catalogue.LanguageChanged += () =>
         {
             world.Sight.Refresh();
             _written = null;
         };
-        _drawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker);
-        _ghostDrawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker);
+        _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
+        _ghostDrawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
         _input = new RoadToolInput(
             world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
         _input.ConfirmRequested += world.Feed.Confirm;
@@ -290,14 +249,15 @@ public partial class TerrainToolNode : Node3D
     {
         if (index == _warnings.Count)
         {
+            // It keeps its size on screen: the trench is traced from high up, where a size in metres could not be read.
             var created = new Label3D
             {
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 NoDepthTest = true,
                 FixedSize = true,
-                PixelSize = WarningPixelSize,
-                FontSize = WarningFontSizePx,
-                OutlineSize = WarningOutlinePx,
+                PixelSize = (float)world.TextLook.WarningPixelSizeRatio,
+                FontSize = world.TextLook.WarningFontSizePx,
+                OutlineSize = world.TextLook.WarningOutlinePx,
             };
             AddChild(created);
             _warnings.Add(created);
@@ -307,7 +267,7 @@ public partial class TerrainToolNode : Node3D
         var label = _warnings[index];
         label.Text = warning.Text;
         label.GlobalPosition = new Vector3(
-            at.X, world.Ground.HeightAt(new WorldPoint(at.X, at.Y)) + WarningLiftM, at.Y);
+            at.X, world.Ground.HeightAt(new WorldPoint(at.X, at.Y)) + (float)world.TextLook.WarningLiftM, at.Y);
         label.Visible = true;
     }
 
@@ -327,7 +287,7 @@ public partial class TerrainToolNode : Node3D
                 _cursor.Text = size;
             }
 
-            _cursor.Position = _pointer!.Value + new Vector2(CursorOffsetPx, CursorOffsetPx);
+            _cursor.Position = _pointer!.Value + (Vector2.One * world.TextLook.CursorOffsetPx);
         }
 
         if (world.Sight.TakeGhost(ground) is { } ghost)
@@ -336,16 +296,8 @@ public partial class TerrainToolNode : Node3D
         }
     }
 
-    private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
-    {
-        var (camera, screen) = (_world!.Camera, new Vector2(point.X, point.Y));
-        var origin = camera.ProjectRayOrigin(screen);
-        var direction = camera.ProjectRayNormal(screen);
-        var ray = new CameraRay(
-            new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
-            new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
-        return _world.Picker.PointUnder(ray, _world.ReachM);
-    }
+    private System.Numerics.Vector3? GroundUnder(ScreenPoint point) =>
+        CursorGround.Under(_world!.Camera, _world.Picker, _world.ReachM, point);
 
     private void OnPointerLeft() => _pointer = null;
 

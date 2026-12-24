@@ -53,6 +53,36 @@ public sealed class DialogInputGuardTests
         Assert.True(_guard.Confirm(() => true));
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Delivers_APress_OnlyWithNoDialog(bool open, bool delivered)
+    {
+        _dialog.IsOpen = open;
+
+        Assert.Equal(delivered, _guard.Delivers(down: true));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Delivers_ARelease_Always(bool open)
+    {
+        _dialog.IsOpen = open;
+
+        Assert.True(_guard.Delivers(down: false));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Blocks_WhileTheDialogIsOpen(bool open)
+    {
+        _dialog.IsOpen = open;
+
+        Assert.Equal(open, _guard.Blocks);
+    }
+
     private sealed class FakeDialog : IModalDialog
     {
         public bool IsOpen { get; set; }

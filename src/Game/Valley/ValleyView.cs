@@ -164,9 +164,11 @@ public partial class ValleyView : Node3D
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _toolBar.Attach(selector, _texts.Catalogue);
         _camera.ActiveProfile = () => selector.ActiveProfile;
-        // With the dialog of discarding open, "back" closes it and Enter confirms nothing (rule 15, previa r646 M-1).
+        // With the dialog of discarding open only its own input acts: "back" closes it, Enter confirms nothing and no
+        // key reaches the camera, the clock or the magnet (rule 15).
         var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
         _camera.BackRequested += dialogGuard.Back;
+        _camera.DialogGuard = dialogGuard;
         var ground = new TerrainHeightSampler(relief, layout);
         var palette = SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds);
         var viewDistance = (float)CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content)).ViewDistanceM;
@@ -271,8 +273,10 @@ public partial class ValleyView : Node3D
             _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, selector,
             tool.Plan, tool.Trench, sight, ground, (float)layout.CellSideMetres, _previewWorker!,
             new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys), _toolBar.Panel, feed,
-            _toolBar.Panel);
+            _toolBar.Panel, PlanViewOf(game), BaseGameContent.DrawingTool(game.Content).TrenchView);
     }
+
+    private static PlanViewParameters PlanViewOf(HostedGame game) => BaseGameContent.DrawingTool(game.Content).PlanView;
 
     // The values of the drawing tools data are copied into the parameters of Presentation, which does not reference the
     // content (story 042); the announcement uses the width of the dirt road the plan is drawn with (story 040).
@@ -298,9 +302,10 @@ public partial class ValleyView : Node3D
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
         var worker = _previewWorker!;
-        _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker);
+        _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker, selector);
         return new RoadToolSetup(
-            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet);
+            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet,
+            PlanViewOf(game), BaseGameContent.DrawingTool(game.Content).MagnetView);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
