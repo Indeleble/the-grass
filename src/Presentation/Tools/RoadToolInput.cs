@@ -113,5 +113,6 @@ public sealed class RoadToolInput(
         _ => null,
     };
 
-    private bool IsDrawing => selector is { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw };
+    private bool IsDrawing =>
+        selector.Active == Target.Tool && selector.ActiveSubTool is { } subTool && Target.SubTools.Contains(subTool);
 }

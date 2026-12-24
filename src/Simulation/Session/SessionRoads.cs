@@ -79,10 +79,10 @@ internal sealed class SessionRoads
         var substrates = states.Terrain.SubstrateIds.Select(id => table.Get(table.IdOf(id))).ToArray();
         var parameters = game.Table<TerraformingParameters>().Get(0);
 
-        var unnamed = new SubstrateCatalogue(substrates, [.. substrates.Select(_ => "unknown")]);
+        var catalogue = new SubstrateCatalogue(substrates, states.Terrain.SubstrateIds);
         return new RoadPlanning(
             Rules, capture => new CaptureReaders(capture, substrates, parameters), shape,
-            new TerraformingPlanEvaluator(unnamed), MaxBatterWidthM: 0);
+            new TerraformingPlanEvaluator(catalogue), parameters.MaxBatterWidthM);
     }
 
     public static SessionRoads Mount(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming) =>
