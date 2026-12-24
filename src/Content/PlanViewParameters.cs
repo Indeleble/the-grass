@@ -1,5 +1,5 @@
-using System;
 using System.Text.Json.Nodes;
+using static TheGrass.Content.PlanViewFields;
 
 namespace TheGrass.Content;
 
@@ -46,14 +46,4 @@ public sealed record PlanViewParameters(
         Number(values, "orbit_mark_opacity"),
         Number(values, "orbit_mark_radius_px"),
         Number(values, "orbit_mark_thickness_ratio"));
-
-    private static double Number(JsonObject values, string name) => (double)values[name]!.GetValue<decimal>();
-
-    private static int Whole(JsonObject values, string name) => (int)values[name]!.GetValue<decimal>();
-
-    private static TerrainColour Colour(JsonObject values, string name)
-    {
-        var channels = Convert.FromHexString(values[name]!.GetValue<string>().AsSpan(1));
-        return new TerrainColour(channels[0], channels[1], channels[2]);
-    }
 }

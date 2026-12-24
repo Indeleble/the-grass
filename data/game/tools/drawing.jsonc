@@ -80,6 +80,36 @@
         "orbit_mark_radius_px": 24,
         "orbit_mark_thickness_ratio": 0.2,
       },
+
+      // The mark of the magnet (rule 11): the ring with its real radius, the icon of the join and its text.
+      "magnet_view": {
+        "ring_colour": "#ffffff",
+        "ring_opacity": 0.9,
+        // The width of the band as a part of the radius.
+        "ring_width_ratio": 0.08,
+        "icon_colour": "#ffffff",
+        // Warmer, for what cannot be joined; its shape says it too.
+        "refused_icon_colour": "#ff7373",
+        "icon_lift_m": 3,
+        "icon_side_m": 1.6,
+        "label_pixel_size_m": 0.02,
+        "label_font_size_px": 48,
+        "label_outline_px": 12,
+        // From the point to the start of the text.
+        "label_offset_px": 60,
+      },
+
+      // The texts of the terrain tool: the warnings over the trench and the size next to the cursor.
+      "trench_view": {
+        "warning_lift_m": 3,
+        // The warning keeps its size on the screen at any distance: this is the size of one of its pixels at that
+        // fixed scale of the engine.
+        "warning_pixel_size_ratio": 0.0005,
+        "warning_font_size_px": 48,
+        "warning_outline_px": 12,
+        "cursor_offset_px": 20,
+        "cursor_outline_px": 6,
+      },
     },
   ],
 }

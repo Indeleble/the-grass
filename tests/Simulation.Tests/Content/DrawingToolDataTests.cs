@@ -39,8 +39,10 @@ public sealed class DrawingToolDataTests : IDisposable
                 MaxTrenchDepthM: 5,
                 MinAreaM2: 4,
                 DefaultWallMaterial: "stone",
-                // Its values are those of PlanViewDataTests.
-                PlanView: drawing.PlanView),
+                // The values of these blocks are those of PlanViewDataTests and CursorViewDataTests.
+                PlanView: drawing.PlanView,
+                MagnetView: drawing.MagnetView,
+                TrenchView: drawing.TrenchView),
             drawing);
     }
 
@@ -165,9 +167,9 @@ public sealed class DrawingToolDataTests : IDisposable
 
         DataCopy.Of(DataFolderTests.Find(), _folder.FullName);
         var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
-        var planView = JsonNode.Parse(
-            File.ReadAllText(Path.Combine(_folder.FullName, DrawingToolBinding.DataPath)), null, options)!
-            ["drawing"]![0]!["plan_view"]!.ToJsonString();
+        var entry = JsonNode.Parse(
+            File.ReadAllText(Path.Combine(_folder.FullName, DrawingToolBinding.DataPath)), null, options)!["drawing"]![0]!;
+        string Block(string name) => entry[name]!.ToJsonString();
         File.WriteAllText(
             Path.Combine(_folder.FullName, RoadLimitsBinding.DataPath),
             $$"""
@@ -203,7 +205,9 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("max_trench_depth_m", "5")}}
                   {{Field("min_area_m2", "4")}}
                   {{Field("default_wall_material", "\"stone\"")}}
-                  "plan_view": {{planView}},
+                  "plan_view": {{Block("plan_view")}},
+                  "magnet_view": {{Block("magnet_view")}},
+                  "trench_view": {{Block("trench_view")}},
                   "id": "default"
                 }
               ]

@@ -17,15 +17,6 @@ namespace TheGrass.Game.Tools;
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
-    // Technical values of the greybox: where the texts stand and how big they are. The warning keeps its size on screen
-    // whatever the distance, as the trench is traced from high up and a size in metres could not be read from there.
-    private const float WarningLiftM = 3f;
-    private const float WarningPixelSize = 0.0005f;
-    private const int WarningFontSizePx = 48;
-    private const int WarningOutlinePx = 12;
-    private const float CursorOffsetPx = 20f;
-    private const int CursorOutlinePx = 6;
-
     // Technical values: the ids of behaviour of the actions, which keys give them is data.
     private const string DeeperAction = "height_step_down";
     private const string ShallowerAction = "height_step_up";
@@ -57,7 +48,6 @@ public partial class TerrainToolNode : Node3D
         var layer = new CanvasLayer();
         AddChild(layer);
         _cursor = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        _cursor.AddThemeConstantOverride("outline_size", CursorOutlinePx);
         _cursor.AddThemeColorOverride("font_outline_color", Colors.Black);
         layer.AddChild(_cursor);
         _keys = GetNode<GodotInputAdapter>("../Input");
@@ -70,6 +60,7 @@ public partial class TerrainToolNode : Node3D
     public void Attach(TerrainToolSetup world)
     {
         _world = world;
+        _cursor.AddThemeConstantOverride("outline_size", world.TextLook.CursorOutlinePx);
         var catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         catalogue.LanguageChanged += () =>
         {
@@ -258,14 +249,15 @@ public partial class TerrainToolNode : Node3D
     {
         if (index == _warnings.Count)
         {
+            // It keeps its size on screen: the trench is traced from high up, where a size in metres could not be read.
             var created = new Label3D
             {
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 NoDepthTest = true,
                 FixedSize = true,
-                PixelSize = WarningPixelSize,
-                FontSize = WarningFontSizePx,
-                OutlineSize = WarningOutlinePx,
+                PixelSize = (float)world.TextLook.WarningPixelSizeRatio,
+                FontSize = world.TextLook.WarningFontSizePx,
+                OutlineSize = world.TextLook.WarningOutlinePx,
             };
             AddChild(created);
             _warnings.Add(created);
@@ -275,7 +267,7 @@ public partial class TerrainToolNode : Node3D
         var label = _warnings[index];
         label.Text = warning.Text;
         label.GlobalPosition = new Vector3(
-            at.X, world.Ground.HeightAt(new WorldPoint(at.X, at.Y)) + WarningLiftM, at.Y);
+            at.X, world.Ground.HeightAt(new WorldPoint(at.X, at.Y)) + (float)world.TextLook.WarningLiftM, at.Y);
         label.Visible = true;
     }
 
@@ -295,7 +287,7 @@ public partial class TerrainToolNode : Node3D
                 _cursor.Text = size;
             }
 
-            _cursor.Position = _pointer!.Value + new Vector2(CursorOffsetPx, CursorOffsetPx);
+            _cursor.Position = _pointer!.Value + (Vector2.One * world.TextLook.CursorOffsetPx);
         }
 
         if (world.Sight.TakeGhost(ground) is { } ghost)

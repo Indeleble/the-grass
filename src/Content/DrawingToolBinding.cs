@@ -25,12 +25,9 @@ public sealed record DrawingToolParameters(
     double MaxTrenchDepthM,
     double MinAreaM2,
     string DefaultWallMaterial,
-    PlanViewParameters PlanView)
-{
-    public MagnetViewParameters? MagnetView { get; init; }
-
-    public TrenchViewParameters? TrenchView { get; init; }
-}
+    PlanViewParameters PlanView,
+    MagnetViewParameters MagnetView,
+    TrenchViewParameters TrenchView);
 
 /// <summary>How the parameters of the drawing tools are loaded from data/.</summary>
 public static class DrawingToolBinding
@@ -83,7 +80,9 @@ public static class DrawingToolBinding
             Number(values, "max_trench_depth_m"),
             Number(values, "min_area_m2"),
             values["default_wall_material"]!.GetValue<string>(),
-            PlanViewParameters.Typed(values["plan_view"]!.AsObject()));
+            PlanViewParameters.Typed(values["plan_view"]!.AsObject()),
+            MagnetViewParameters.Typed(values["magnet_view"]!.AsObject()),
+            TrenchViewParameters.Typed(values["trench_view"]!.AsObject()));
     }
 
     // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.

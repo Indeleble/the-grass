@@ -25,6 +25,8 @@ namespace TheGrass.Game.Tools;
 /// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
 /// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley (story 063).</param>
 /// <param name="Magnet">What the magnet of Trazar reads (story 045).</param>
+/// <param name="Look">How the plan looks, as data/ says.</param>
+/// <param name="MagnetLook">How the mark of the magnet looks, as data/ says.</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -36,7 +38,8 @@ public sealed record RoadToolSetup(
     float SampleStepM,
     IPreviewWorker Worker,
     RoadMagnetSetup Magnet,
-    PlanViewParameters Look);
+    PlanViewParameters Look,
+    MagnetViewParameters MagnetLook);
 
 /// <summary>What the magnet of the roads tool reads of the valley (story 045).</summary>
 /// <param name="Parameters">Those of the drawing tools data (story 042), with the node spacing of the roads.</param>
@@ -93,7 +96,7 @@ public partial class RoadToolNode : Node3D
         _catalogue.LanguageChanged += () => _languageChanged = true;
         _marks = world.Marks;
         _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look));
-        _marker.Attach(world.Ground, _catalogue);
+        _marker.Attach(world.Ground, _catalogue, world.MagnetLook);
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,

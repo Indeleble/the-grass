@@ -23,6 +23,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Feed">Carries the plan to its evaluation and its confirmation.</param>
 /// <param name="Panel">The panel of the tools, shared with the roads.</param>
 /// <param name="Look">How the plan looks, as data/ says.</param>
+/// <param name="TextLook">How the warnings and the size next to the cursor look, as data/ says.</param>
 public sealed record TerrainToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -38,4 +39,5 @@ public sealed record TerrainToolSetup(
     IModalDialog Dialog,
     TerrainToolFeed Feed,
     ToolPanel Panel,
-    PlanViewParameters Look);
+    PlanViewParameters Look,
+    TrenchViewParameters TextLook);
