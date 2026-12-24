@@ -80,7 +80,7 @@ public partial class RoadToolNode : Node3D
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
-    /// <summary>Enter confirms only through it, so that it does nothing while a dialog is open (previa r646 M-1).</summary>
+    /// <summary>While its dialog is open, Enter confirms nothing and no key reaches the magnet (rule 15).</summary>
     public DialogInputGuard? DialogGuard { get; set; }
 
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
@@ -192,7 +192,7 @@ public partial class RoadToolNode : Node3D
     // A text field with the keyboard keeps its keys (camera and controls, rule 15); releases always pass.
     private void OnKeyPressed(KeyPress press)
     {
-        if (!_keys.TextFieldHasFocus)
+        if (!_keys.TextFieldHasFocus && DialogGuard?.Delivers(down: true) != false)
         {
             _magnet!.KeyChanged(press, down: true);
         }

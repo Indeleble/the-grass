@@ -64,6 +64,9 @@ public partial class CameraNode : Camera3D
     /// <summary>The profile of the active tool, to resolve "back" with; without one, the profile with no tool.</summary>
     public Func<InputProfile>? ActiveProfile { get; set; }
 
+    /// <summary>While its dialog is open, neither the camera nor the clock takes a key (rule 15).</summary>
+    public DialogInputGuard? DialogGuard { get; set; }
+
     /// <summary>What the render uploads first: the pivot and the ground in view (valid once <see cref="Attach"/> has run).</summary>
     public UploadFocus UploadFocus => _controller!.UploadFocus;
 
@@ -81,7 +84,12 @@ public partial class CameraNode : Camera3D
             return;
         }
 
-        controller.Tick(TimeSpan.FromSeconds(delta));
+        // With a dialog open the camera does not move, neither by the edge of the screen nor by a key already held.
+        if (DialogGuard?.Blocks != true)
+        {
+            controller.Tick(TimeSpan.FromSeconds(delta));
+        }
+
         CopyToEngine(controller);
         ShowMarker(controller);
     }
@@ -155,10 +163,14 @@ public partial class CameraNode : Camera3D
     private void OnKeyPressed(KeyPress press)
     {
         var textFieldFocused = _input.TextFieldHasFocus;
-        _controller!.KeyChanged(press, down: true, textFieldFocused);
-        if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+        // Asked before "back", which closes the dialog: the key that closes it goes no further.
+        if (DialogGuard?.Delivers(down: true) != false)
         {
-            _timeActions.Handle(action, textFieldFocused);
+            _controller!.KeyChanged(press, down: true, textFieldFocused);
+            if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+            {
+                _timeActions.Handle(action, textFieldFocused);
+            }
         }
 
         // With a text field active, Escape is the field's (CA-H081b-3).

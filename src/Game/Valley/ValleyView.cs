@@ -164,9 +164,11 @@ public partial class ValleyView : Node3D
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _toolBar.Attach(selector, _texts.Catalogue);
         _camera.ActiveProfile = () => selector.ActiveProfile;
-        // With the dialog of discarding open, "back" closes it and Enter confirms nothing (rule 15, previa r646 M-1).
+        // With the dialog of discarding open only its own input acts: "back" closes it, Enter confirms nothing and no
+        // key reaches the camera, the clock or the magnet (rule 15).
         var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
         _camera.BackRequested += dialogGuard.Back;
+        _camera.DialogGuard = dialogGuard;
         var ground = new TerrainHeightSampler(relief, layout);
         var palette = SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds);
         var viewDistance = (float)CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content)).ViewDistanceM;
