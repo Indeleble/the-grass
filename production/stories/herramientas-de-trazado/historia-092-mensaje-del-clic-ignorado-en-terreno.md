@@ -42,7 +42,7 @@ Nada. Sin soak. Como cambia `data/`, se pasan también las lentas de `Content`, 
 
 ## Dependencias
 - Depende de: 089b y 088d.
-- En serie con: 088e (`TerrainPlanController.cs`, `TerrainToolNode.cs`).
+- En serie con: 088e (`TerrainPlanController.cs`) y 088e2 (`TerrainToolNode.cs`).
 
 ## Evidencias
 **Tipo**: Lógica (con captura) · **Exigido**: test xUnit escrito antes que la implementación y en verde; captura revisada por el usuario.

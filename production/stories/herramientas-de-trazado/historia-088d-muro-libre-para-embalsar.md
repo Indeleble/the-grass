@@ -53,7 +53,7 @@ Tests: `tests/Simulation.Tests/World/Terraforming/FreeWallLinesTests.cs`, `Terra
 Nada en el estado (el arreglo de TD-512 es de la 088d0). Hash del día 1 12:00 sin cambio (SimCli no confirma encargos); sin soak.
 
 ## Dependencias
-- Depende de: 088c (herramienta en el valle), 087 (evaluador), 088d0 (`wall_too_low`), 088a (`default_wall_material`, `height_step_m`).
+- Depende de: 088c (herramienta en el valle), 087 (evaluador), 088d0 (`wall_too_low`), 088a (`default_wall_material`, `height_step_m`); 097 (parte `TerrainToolNode.cs` y `ValleyView.cs`, va antes).
 - En serie, sin orden fijado, con: 089a (mismo evaluador) y 089b (mismo controlador y nodo).
 - Desbloquea: 002 y 003, que pasan a construirse sobre esta (propuesta en el informe r680; 002 se solapa en el muro libre, CA-100: la principal decide si queda como coronación plana).
 

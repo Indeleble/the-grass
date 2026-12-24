@@ -44,7 +44,7 @@ Tests: `tests/Presentation.Tests/Tools/FillOptionsTests.cs` (nuevo), `TerrainPla
 Nada en la simulación. Sin soak.
 
 ## Dependencias
-- Depende de: 089a (evaluador), 088c (la herramienta en el valle), 088a (`min_area_m2`, `height_step_m`).
+- Depende de: 089a (evaluador), 088c (la herramienta en el valle), 088a (`min_area_m2`, `height_step_m`); 097 (parte `TerrainToolNode.cs` y `ValleyView.cs`, va antes).
 - En serie con: 088d (los dos tocan `TerrainPlanController.cs` y `TerrainToolNode.cs`) y 088e (`TerrainPlanController.cs`).
 
 ## Evidencias
