@@ -9,9 +9,10 @@
 `World/Terraforming/SegmentOrder.cs` (`SegmentOrder.Of`) pone todos los muros antes que todos los cortes. Con un muro sin piedra y un corte de roca que la produce, la obra que siga ese orden se bloquea sola. Solo lo llaman tests (`SegmentPlanTests`, `EmptyingTests`).
 
 ## Criterios de aceptación
-- [ ] CA-H049-1: con un muro que espera piedra y un corte en el mismo encargo, el corte va antes que ese muro. Hoy falla: va después. Primero el parámetro nuevo (muros que esperan piedra), para que falle por aserción.
+- [ ] CA-H049-1: con un muro que espera piedra y un corte de roca en el mismo encargo, el corte de roca va antes que ese muro. Hoy falla: va después. Primero el parámetro nuevo, para que falle por aserción: lleva los muros que esperan piedra y qué cortes dan roca (`PlannedSegment` no lo dice, `SegmentPlan.cs:21`).
 - [ ] CA-H049-2: ese muro sigue antes que los rellenos.
 - [ ] CA-H049-3: los muros con piedra siguen antes que los cortes; los vaciados siguen primero.
+- [ ] CA-H049-4: con un corte de roca y un corte de tierra junto a la línea de un muro que espera piedra, el orden es corte de roca, muro, corte de tierra (regla 3, punto 2: solo se exceptúa el corte de roca).
 
 ## Archivos (1)
 `World/Terraforming/SegmentOrder.cs`.

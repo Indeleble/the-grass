@@ -19,7 +19,7 @@ El único consumidor de producción de `Geometry/JunctionElevation.cs` es `Roads
 ## Dependencias
 La historia de la malla de caminos; 033 (A10).
 
-**Disparador**: el primer consumidor de `HeightOnStrip` o `VertexHeights` fuera de `Geometry/JunctionElevation.cs`. Quien escriba la historia de la malla de caminos enlaza esta ficha y lleva sus tres criterios; `tools/comprobar-deuda.ps1` la avisa (TD-304, TD-306 y TD-441 siguen abiertas sobre ese archivo).
+**Disparador**: el primer consumidor de `HeightOnStrip` o `VertexHeights` fuera de `Geometry/JunctionElevation.cs`. Quien escriba la historia de la malla de caminos enlaza esta ficha y lleva sus tres criterios. **Destino**: la fila de la malla de caminos en `production/epics/caminos.md`, que la principal crea al integrar y que enlaza esta ficha.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

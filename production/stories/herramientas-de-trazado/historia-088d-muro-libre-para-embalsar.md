@@ -25,7 +25,6 @@
 ## Criterios de aceptación
 - [ ] CA-100 (evaluador): un `TerraformingPlan(FreeWall, Line, línea, …, material, 2 m)` en llano es un solo encargo con el muro, sin cortes ni rellenos, con su material y su trabajo en el coste. Test antes que la implementación (aserción que falla: `Assert.Single(command.Walls)` / sin área).
 - [ ] Línea con quiebros: cada tramo recto de la polilínea es una `WallLine` con la cara perpendicular a ese tramo redondeada a la dirección más cercana de las ocho; la celda de un quiebro va a un solo tramo (el primero) y el comando pasa `CheckWalls`. `[PREGUNTA: aplicada la recomendada]` Test con una L y con un tramo a 30°.
-- [ ] TD-482: ningún muro sale oblicuo. `FreeWallLines` gira cada tramo del trazo, desde su primer punto, a la más cercana de las ocho direcciones antes de resolver las celdas, así que la cara de cada celda (`Walls.cs:361`) mide lo que mide la línea y el dibujo muestra la línea ya ajustada. Test: un trazo a 30° da las mismas celdas, trabajo y material que su ajuste a 45°. `[PREGUNTA: aplicada la recomendada: ajustar el trazo, no rechazarlo; el usuario decide si prefiere muros oblicuos, que pide cambiar Walls.cs]`
 - [ ] TD-512 (altura 0 o negativa, `wall_too_low`): lo paga la 088d0, que va antes; aquí el plano de un muro con altura 0 sale No construible con ese código y su texto (de la 088b3).
 - [ ] Herramienta: con la subherramienta Muro, los clics son la línea (sin cerrar), la altura arranca en un paso (`height_step_m`) y sube y baja a pasos con AvPág y RePág (cada cambio, un `Adjust`); el material es `default_wall_material` de la 088a. Si la altura pasa del máximo del material, el plano es No construible con `wall_too_high` y su texto (088b3). Test en `Presentation.Tests` con la altura y su límite.
 - [ ] Dibujo: la línea se ve como una banda del ancho de una celda centrada en el eje, que es lo que ocupa el muro (el plano lleva como ancho el lado de la celda, `GridResolve.CellSizeMm`, y el evaluador no lo usa para el muro), con el color de su clase; junto al cursor, la altura («2,00 m»).
@@ -52,7 +51,7 @@ Tests: `tests/Simulation.Tests/World/Terraforming/FreeWallLinesTests.cs`, `Terra
 
 ## Fuera de alcance
 - Coronación plana, pipeta de cota (002, 003), muro con desnivel (CA-72 a CA-73), elegir material en pantalla, esquinas en L o T con otro muro (D98), editar, apilar y demoler (005, 006), rotura del muro (fuera del MVP) y compuertas (obras hidráulicas, aplazada).
-- Muros oblicuos (fuera de las ocho direcciones): no existen; el trazo se ajusta (criterio TD-482).
+- TD-482 (la cara de cada celda sale del lado alto y no del trazo: en un muro oblicuo el trabajo y el material no coinciden con la línea): está en `Walls.cs`, fuera del presupuesto; la sesión lo dice en su informe. Destino pendiente: `[PREGUNTA para el usuario: ¿qué hace un muro trazado en oblicuo, y en qué historia se paga TD-482?]`
 
 ## Deuda
 - `comprobar-deuda.ps1`: TD-512 EXACTA, pagada en la 088d0. CARPETA en `World/Terraforming/`: TD-482, TD-483, TD-504 (segundo muro sobre uno terminado: hoy lo rechaza `CellAlreadyWalled`, código 10; la sesión comprueba si ya está cerrada y lo dice).
