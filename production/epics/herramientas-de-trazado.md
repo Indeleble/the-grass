@@ -165,6 +165,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 066 | [Un trazo que se cruza a sí mismo hace nodo](../stories/herramientas-de-trazado/historia-066-un-trazo-que-se-cruza-a-si-mismo-hace-nodo.md) | Simulation | Lógica | Implementada | 038, 058 |
 | 067 | [Nada del plano desaparece del dibujo](../stories/herramientas-de-trazado/historia-067-nada-del-plano-desaparece-del-dibujo.md) | Simulation | Lógica | Implementada | 066 (la 065a va después) |
 | 068 | [Dos quiebros muy cerrados en un tramo corto no dan una tira invertida](../stories/herramientas-de-trazado/historia-068-dos-quiebros-muy-cerrados-no-dan-tira-invertida.md) | Simulation | Lógica | Lista | 066, 067 |
+| 068b | [Las curvas de dos quiebros muy juntos bajan del radio mínimo](../stories/herramientas-de-trazado/historia-068b-las-curvas-de-dos-quiebros-juntos-bajan-del-radio-minimo.md) | Simulation | Lógica | Lista | 068 |
 | 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Implementada | 065a |
 | 074 | [Los extremos del plano que se unen entre sí comparten una parada](../stories/herramientas-de-trazado/historia-074-los-extremos-que-se-unen-entre-si-comparten-una-parada.md) | Simulation | Lógica | Lista | 069 |
 | 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Borrador | 069 |

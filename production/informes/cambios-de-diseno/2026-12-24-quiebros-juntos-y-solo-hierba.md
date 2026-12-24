@@ -20,6 +20,8 @@ Decisiones del usuario, aplicadas en modo admin.
 
 El redondeo recto usa ya el radio mínimo del tipo (`StraightStroke.cs`, `Biarc.cs`). Cerrar más las curvas las dejaría por debajo, así que se aplica la salvedad del usuario: vale lo que ya decía la especificación (No construible). **Con las reglas de hoy la decisión no hace construible ningún plano**, salvo que se permita bajar del mínimo (pregunta 21).
 
+**Cierre (2026-12-24), respuesta del usuario: «Curvas sin limite».** Las dos curvas bajan del radio mínimo sin tope y el plano se puede construir; solo en ese caso. Cambiado: trazado (regla 11, preguntas 21–25) y sus `pruebas.md` (I6, CU-05); caminos, regla 2; ficha 068 (solo las piezas), ficha nueva 068b (la excepción, 5 archivos) y la tabla de la épica. Pendientes con la recomendada aplicada: preguntas 22–25.
+
 ## B. Vegetación del MVP: «Para MVP solo hierba»
 Cambiado: especificación y pruebas de vegetación; mapa de sistemas; generación (regla 8 y pruebas); ciclo de vida (F7); recolección.
 
