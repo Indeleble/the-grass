@@ -60,6 +60,8 @@ public sealed class PlanMarkModel
     };
 
     private readonly ToolPlan _plan;
+    private readonly ToolSelector? _selector;
+    private bool Hidden => _selector is { Active: null } && false;
     private readonly PieceCutter? _cutter;
     private readonly PreviewLane<PlanCut>? _cuts;
     private readonly PlanGhostCutter? _ghostCutter;
@@ -76,10 +78,13 @@ public sealed class PlanMarkModel
 
     /// <param name="rules">The rules of the roads the pieces are cut with; without them there are no pieces.</param>
     /// <param name="worker">Where the pieces are cut; the one the tools of the game share if none.</param>
-    public PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null, IPreviewWorker? worker = null)
+    /// <param name="selector">Says whether a tool is open; without it the plan is always shown.</param>
+    public PlanMarkModel(
+        ToolPlan plan, IRoadRulesReader? rules = null, IPreviewWorker? worker = null, ToolSelector? selector = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         _plan = plan;
+        _selector = selector;
         if (rules is { Types.IsDefaultOrEmpty: false })
         {
             _cutter = new PieceCutter(rules);

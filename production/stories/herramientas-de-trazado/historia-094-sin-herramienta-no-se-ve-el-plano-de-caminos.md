@@ -1,7 +1,8 @@
 # Historia 094: Sin herramienta abierta no se ve el plano de caminos sin confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r747-errores-herramientas
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: S
@@ -51,7 +52,12 @@ Nada: solo presentación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio y captura.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMarkModelToolTests" -m:1`, con el selector recibido pero sin usar:
+```
+GoingFromToolToTool_ShowsTheSameAgain_WithoutChangingThePlan [FAIL]  Assert.Empty() Failure: Collection was not empty
+WithNoTool_ThereAreNoMarksNoPiecesAndNoGhost [FAIL]  Assert.Empty() Failure: Collection was not empty
+Con error: 2, Superado: 2, Total: 4
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
