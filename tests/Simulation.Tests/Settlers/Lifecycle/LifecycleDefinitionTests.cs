@@ -16,8 +16,6 @@ namespace TheGrass.Simulation.Tests.Settlers.Lifecycle;
 /// <summary>The typed definition of the life cycle and its validation (story ciclo-de-vida-003).</summary>
 public sealed class LifecycleDefinitionTests : IDisposable
 {
-    private static readonly string[] SpeciesInVegetation = ["poplar", "tamarisk", "willow"];
-
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-lifecycle-def-");
 
     public void Dispose() => _folder.Delete(recursive: true);
@@ -273,13 +271,21 @@ public sealed class LifecycleDefinitionTests : IDisposable
         Assert.NotEqual(Load(Parameters(), Names()).Hash, Load(other, Names()).Hash);
     }
 
-    [Fact]
-    public void Load_UnknownFuneraryTree_IsRejectedByName()
+    // CA-H031-3: with the bindings the game loads, and naming the line of the data file.
+    [Theory]
+    [InlineData("popler")]
+    [InlineData("baobab")]
+    public void Load_UnknownFuneraryTree_IsRejectedByNameWithItsLine(string species)
     {
         var data = Parameters();
-        data["funerary_species"]!.AsArray().Add("baobab");
+        data["funerary_species"]!.AsArray().Add(species);
 
-        AssertRejected(data, Names(), "funerary_species", LifecycleBinding.Parameters(SpeciesInVegetation));
+        var failure = Assert.Throws<ContentLoadException>(() => Load(data, Names()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains("funerary_species", error.Key, StringComparison.Ordinal);
+        Assert.Contains($"'{species}'", error.Reason, StringComparison.Ordinal);
+        Assert.True(error.Line > 0);
     }
 
     [Fact]
@@ -288,7 +294,7 @@ public sealed class LifecycleDefinitionTests : IDisposable
         var data = Parameters();
         data["funerary_species"] = new JsonArray("willow", "poplar");
 
-        Assert.NotNull(Load(data, Names(), LifecycleBinding.Parameters(SpeciesInVegetation)));
+        Assert.NotNull(Load(data, Names()));
     }
 
     [Fact]
@@ -501,12 +507,14 @@ public sealed class LifecycleDefinitionTests : IDisposable
         return document.Root!.AsObject();
     }
 
-    private ContentSet Load(JsonObject parameters, JsonObject names, ParameterBinding? binding = null)
+    private ContentSet Load(JsonObject parameters, JsonObject names)
     {
+        LifecycleDataBindings.CopyCitedTables(_folder.FullName);
         Write(LifecycleBinding.DataPath, parameters);
         Write(LifecycleBinding.NamesDataPath, names);
         return new ContentLoader(
-            _folder.FullName, [], [], parameters: [binding ?? LifecycleBinding.Parameters(), LifecycleBinding.Names]).Load();
+            _folder.FullName, LifecycleDataBindings.CitedTables, [],
+            parameters: [LifecycleBinding.Parameters(), LifecycleBinding.Names]).Load();
     }
 
     private void Write(string relative, JsonObject data)
@@ -518,9 +526,9 @@ public sealed class LifecycleDefinitionTests : IDisposable
         File.WriteAllText(target, data.ToJsonString());
     }
 
-    private void AssertRejected(JsonObject parameters, JsonObject names, string name, ParameterBinding? binding = null)
+    private void AssertRejected(JsonObject parameters, JsonObject names, string name)
     {
-        var failure = Assert.Throws<ContentLoadException>(() => Load(parameters, names, binding));
+        var failure = Assert.Throws<ContentLoadException>(() => Load(parameters, names));
 
         Assert.Contains(failure.Errors, error => error.Key.Contains(name, StringComparison.Ordinal));
     }

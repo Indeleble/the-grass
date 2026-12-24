@@ -198,7 +198,9 @@ public sealed class LifecycleDataTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(PathOf(SchemaPath))!);
         File.Copy(Path.Combine(DataFolderTests.Find(), SchemaPath), PathOf(SchemaPath), overwrite: true);
         File.WriteAllText(PathOf(LifecycleDataBindings.DataPath), data.ToJsonString());
-        return new ContentLoader(_folder.FullName, [], [], parameters: [LifecycleDataBindings.Lifecycle]).Load();
+        LifecycleDataBindings.CopyCitedTables(_folder.FullName);
+        return new ContentLoader(
+            _folder.FullName, LifecycleDataBindings.CitedTables, [], parameters: [LifecycleDataBindings.Lifecycle]).Load();
     }
 
     private void AssertRejected(JsonObject data, string name)

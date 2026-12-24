@@ -1,6 +1,6 @@
 # Historia 031: `funerary_species` se valida contra el catálogo de especies con `x-ref`
 
-> **Épica**: ciclo-de-vida · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Datos · **Estimación**: S
+> **Épica**: ciclo-de-vida · **Estado**: En curso · **Capa**: Núcleo · **Tipo**: Datos · **Estimación**: S
 > **Origen**: hallazgo 2 (medio) de `2026-12-19-ciclovida-recursos-revision-independiente.md` (r397): `lifecycle.schema.json:135-141` no lleva `x-ref`; `BaseGameContent.cs:122` llama a `LifecycleBinding.Parameters()` sin especies, así que `FuneraryTreesExist` (`LifecycleBinding.cs:227-237`) no comprueba nada; los comentarios de `LifecycleBinding.cs:37-39` y `lifecycle.jsonc:88` dicen que vegetación no tiene catálogo, pero existe `data/ecology/vegetation/species.jsonc` (`SpeciesBinding.cs:13`, tabla `species`). Una errata o un mod que retire una especie pasa la carga y falla tarde, al plantar el árbol del difunto.
 > **Especificación**: `colonos/ciclo-de-vida` (aprobada) y las reglas de datos (`data.md`: «una referencia a un ID de otra tabla se declara con `x-ref`») · **ADR**: ADR-0007
 
@@ -21,3 +21,7 @@ Depende de: ciclo-de-vida 026, registro-de-contenido (hechas). Registro: `hallaz
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: solo validación de carga)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+**Fallo inicial:** `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Settlers.Lifecycle.LifecycleD"` -> Con error: 2, Superado: 104.
+- `Load_UnknownFuneraryTree_IsRejectedByNameWithItsLine("popler"/"baobab")`: `Assert.Throws() Failure: No exception was thrown`.
