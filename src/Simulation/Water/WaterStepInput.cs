@@ -20,12 +20,20 @@ public readonly record struct WaterDeposit(CellIndex Cell, int Units);
 public readonly record struct RegionalRain(int Region, int UnitsPerCell);
 
 /// <summary>
-/// What the soil water of the map runs on (ADR-0013 D9). It goes in with the first soil work after a load.
+/// What the soil water of the map runs on (ADR-0013 D9). It goes in with the first soil work after a load, which
+/// takes the layers of the whole map, and again when they change, which only takes the dirty chunks.
 /// </summary>
-/// <param name="Layers">The layers of every cell; they do not change while a step runs.</param>
+/// <param name="Layers">The layers of every cell. A solver keeps its own copy.</param>
 /// <param name="Closed">The faces no lateral moisture goes through.</param>
-/// <param name="DryMoistureQ16">"humedad_seco_max_pct" as a fraction in Q16.</param>
-public sealed record SoilGround(SoilLayers Layers, ClosedFaces Closed, int DryMoistureQ16);
+/// <param name="DryMoistureQ16">"humedad_seco_max_pct" as a fraction in Q16; the one of the first ground stays.</param>
+public sealed record SoilGround(SoilLayers Layers, ClosedFaces Closed, int DryMoistureQ16)
+{
+    /// <summary>The reaches of the aquifer, which the percolation factors of a step are for.</summary>
+    public AquiferReaches? Reaches { get; init; }
+
+    /// <summary>The chunks whose layers have changed since the last ground, as <see cref="SoilLayers.Refresh"/> gives them.</summary>
+    public IReadOnlyList<TerrainChunk> DirtyChunks { get; init; } = [];
+}
 
 /// <summary>The soil moisture substep that runs with a step (ADR-0013 D2).</summary>
 /// <param name="NaturalDaysQ16">The time it integrates, as <see cref="SoilSubstepPlanner"/> gives it.</param>
@@ -47,6 +55,7 @@ public sealed record WaterStepInput
     private readonly IReadOnlyList<WaterDeposit> _riverInflows = [];
     private readonly IReadOnlyList<CellIndex> _outlets = [];
     private readonly IReadOnlyList<WaterDeposit> _soilAdditions = [];
+    private readonly IReadOnlyList<int> _percolationFactorsQ16 = [];
 
     /// <summary>By cell.</summary>
     public IReadOnlyList<BedElevationEdit> ElevationEdits
@@ -133,6 +142,26 @@ public sealed record WaterStepInput
             Ordered(value, addition => addition.Cell.Value, nameof(SoilAdditions)),
             addition => addition.Units,
             nameof(SoilAdditions));
+    }
+
+    /// <summary>The storm of a game with soil water, in each of its steps; it stands in for <see cref="Rain"/>.</summary>
+    public StormStep? Storm { get; init; }
+
+    /// <summary>
+    /// How much of the percolation of each reach of the aquifer goes through in this step, in Q16 (ADR-0013 D6);
+    /// empty is all of it.
+    /// </summary>
+    /// <exception cref="ArgumentException">A factor under none or over the whole.</exception>
+    public IReadOnlyList<int> PercolationFactorsQ16
+    {
+        get => _percolationFactorsQ16;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value, nameof(PercolationFactorsQ16));
+            _percolationFactorsQ16 = value.All(factor => factor is >= 0 and <= 1 << 16)
+                ? Array.AsReadOnly(value.ToArray())
+                : throw new ArgumentException("A percolation factor is not a fraction.", nameof(PercolationFactorsQ16));
+        }
     }
 
     /// <summary>The same step with a river that brings no water (D104).</summary>

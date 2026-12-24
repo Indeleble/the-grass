@@ -70,6 +70,12 @@ public sealed class WaterState
     public SoilWater? Soil { get; init; }
 
     /// <summary>
+    /// What each chunk has percolated since the sums were last taken, in units of 4,096 f; empty in a game without
+    /// soil water (ADR-0013 D10).
+    /// </summary>
+    internal uint[] PercolationByChunk { get; init; } = [];
+
+    /// <summary>
     /// Copies the whole state into buffers of the caller, one call per buffer: the water of every cell, the flow
     /// of every face by its single precision bits, so that it never goes through double, and its remainder.
     /// </summary>

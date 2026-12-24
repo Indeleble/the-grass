@@ -1,13 +1,13 @@
 # Historia 032b: Tormenta, factor y sumas de percolación en la gemela
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-032b-tormenta-y-percolacion
+> **Rama**: sesion/r767-humedad
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-24
 
 ## Contexto
 Parte de la [032](historia-032-humedad-en-el-paso-de-la-gemela.md).
@@ -48,7 +48,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SoilStepTests|FullyQualifiedName~SoilStormAndPerc"` con solo las firmas: 15 fallan, 13 pasan (12 de la 032a y el de D19, que la 032a ya cumplía). Algunas aserciones:
+- `Storm_KeepsTheBalanceExact`: `Assert.Equal() Failure: Expected: 520240496640, Actual: 332335677440`.
+- `Storm_WakesTheStillChunksItRainsOn`: `Assert.NotEmpty() Failure: Collection was empty`.
+- `Percolation_IsScaledByTheFactorOfItsReach`: `Expected: [6384, 6384, 0, …], Actual: [0, 0, 0, …]`.
+- `EditedLayers_ReachTheSubstepWithTheirDirtyChunks`: `Assert.Equal() Failure: Collections differ` (la gemela leía las capas del llamante sin que se le enviaran).
+- `Substep_RunsInfiltrationBucketAndLateral_…` (032a, con la referencia a mano en múltiplos de 4.096 f): `Expected: [468611072, …], Actual: [468610810, …]`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

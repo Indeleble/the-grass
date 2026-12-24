@@ -230,6 +230,8 @@ public sealed class CpuWaterSolver : IWaterSolver
         return state;
     }
 
+    public IReadOnlyList<uint> TakePercolation() => new uint[_shape.ChunkCount];
+
     public void Dispose()
     {
         // Nothing to release: the twin only holds managed memory.

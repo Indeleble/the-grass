@@ -32,8 +32,7 @@ public sealed class SoilStepTests
         var sheet = bare.Export();
         var soil = SoilTestWorld.InitialSoil(world.Layers);
         new Infiltration(world.Layers, soil).RunSheet(Summer.NaturalDaysQ16, sheet, default);
-        new SoilBucket(world.Layers, soil, new BucketTables(), 0).Run(
-            Summer.NaturalDaysQ16, sheet, new BucketConditions(Summer.Et0PerDay, 0));
+        RunBucketByHand(world.Layers, soil, sheet);
         new OpenWaterEvaporation(soil).Run(
             Summer.NaturalDaysQ16, sheet, new EvaporationConditions(Summer.Et0PerDay, 0));
         new LateralMoisture(world.Layers, soil, SoilTestWorld.DryQ16).Run(
@@ -219,6 +218,19 @@ public sealed class SoilStepTests
         Assert.Equal(SoilTestWorld.Sheet(every.Export()), SoilTestWorld.Sheet(world.Export()));
     }
 
+    // The percolation leaves in sixteenths of 0.1 L, and what does not make one stays in the soil (ADR-0013 D3).
+    private static void RunBucketByHand(SoilLayers layers, SoilWater soil, WaterState sheet)
+    {
+        var bucket = new SoilBucket(layers, soil, new BucketTables(), 0);
+        for (var index = 0; index < SoilTestWorld.Shape.CellCount; index++)
+        {
+            var cell = new CellIndex(index);
+            var input = new BucketCell(Summer.Et0PerDay, 0) { HasSheet = sheet.WaterAt(cell) > 0 };
+            var percolation = bucket.Step(cell, Summer.NaturalDaysQ16, input).Percolation;
+            soil.SetWater(cell, soil.WaterAt(cell) + (uint)(percolation % 4_096));
+        }
+    }
+
     private static WaterStepInput EveryInput(SoilTestWorld world)
     {
         var cell = new CellIndex(1);
@@ -234,6 +246,8 @@ public sealed class SoilStepTests
             Rain = [new RegionalRain(0, 5)],
             SoilSubstep = Summer,
             SoilAdditions = [new WaterDeposit(cell, 6)],
+            Storm = new StormStep(7, 0, 1, true),
+            PercolationFactorsQ16 = [8],
         };
     }
 
@@ -271,11 +285,14 @@ internal sealed class SoilTestWorld : IDisposable
     /// <summary>A quarter of a natural day at the 7 mm a day of the summer.</summary>
     public static readonly SoilSubstepInput Summer = new(65_536 / 4, 7 * UnitsPerMm * Fine);
 
-    private static readonly Substrate Silt = new()
+    private static readonly Substrate Silt = Soil(infiltrationMm: 50, retentionMm: 180);
+    private static readonly Substrate Gravel = Soil(infiltrationMm: 500, retentionMm: 40);
+
+    private static Substrate Soil(int infiltrationMm, int retentionMm) => new()
     {
         Type = SubstrateType.Soil,
-        InfiltrationMmPerDay = new Ratio(50, 1),
-        RetentionMmPerM = new Ratio(180, 1),
+        InfiltrationMmPerDay = new Ratio(infiltrationMm, 1),
+        RetentionMmPerM = new Ratio(retentionMm, 1),
         PercolationMmPerDay = new Ratio(5, 1),
         LateralMmPerDay = new Ratio(10, 1),
         FieldCapacityPct = new Ratio(60, 1),
@@ -295,7 +312,7 @@ internal sealed class SoilTestWorld : IDisposable
         bool computeEveryChunk = false)
     {
         Terrain = FlatTerrain();
-        Layers = new SoilLayers(Terrain, [Silt], 1);
+        Layers = new SoilLayers(Terrain, [Silt, Gravel], 1);
         Closed = ClosedFaces.Derive(Terrain, [], Elevation.UnitsPerMetre);
         Solver = new CpuWaterSolver(
             Shape,
@@ -324,8 +341,10 @@ internal sealed class SoilTestWorld : IDisposable
 
     public CpuWaterSolver Solver { get; }
 
+    public SoilGround Ground => new(Layers, Closed, DryQ16);
+
     /// <summary>An input that brings the ground and nothing else.</summary>
-    public WaterStepInput Input => new() { SoilGround = new SoilGround(Layers, Closed, DryQ16) };
+    public WaterStepInput Input => new() { SoilGround = Ground };
 
     public static CellIndex CellAt(int x, int z) => new((z * Side) + x);
 
@@ -364,6 +383,18 @@ internal sealed class SoilTestWorld : IDisposable
         }
 
         return Solver.WaitSummary(_step);
+    }
+
+    /// <summary>Lays a metre of gravel on a cell and derives its layers again.</summary>
+    /// <returns>The chunks whose layers have changed.</returns>
+    public IReadOnlyList<TerrainChunk> LayGravel(CellIndex cell)
+    {
+        new TerrainEditor(Terrain).Apply(
+            TerrainEdit.Fill(new CellThickness[] { new(cell, Elevation.UnitsPerMetre) }, 1, hasSoil: false));
+        var context = default(StepContext) with { Step = 1 };
+        Terrain.ChangeRecorder.Run(in context);
+
+        return Layers.Refresh();
     }
 
     public WaterState Export()
@@ -406,7 +437,7 @@ internal sealed class SoilTestWorld : IDisposable
         return new TerrainGrid(new InitialTerrain
         {
             Shape = Shape,
-            SubstrateIds = ["silt"],
+            SubstrateIds = ["silt", "gravel"],
             Surface = Filled(Reference),
             ReferenceSurface = Filled(Reference),
             TopLayerSubstrate = Filled((byte)0),
