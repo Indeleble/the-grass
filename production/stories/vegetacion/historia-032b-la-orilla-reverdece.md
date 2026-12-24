@@ -30,7 +30,7 @@
 - [ ] La franja de 2 a 4 m junto a una zanja con agua se distingue con la cámara a la altura normal de juego, sin dientes de sierra.
 - [ ] La hierba se distingue también en gris, por la textura y no solo por el color.
 - [ ] Los colores y la curva entre h y el color son los de `data/` (030b): cambiarlos allí cambia lo que se ve, sin tocar el código. Capturas sin hierba, verde y agostada, revisadas por el usuario.
-- [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+- [ ] Rendimiento: se mide y se anota cuánto tarda en subir la cuota de verdor de un fotograma; si con la cifra de la 031 no cabe en los 2 ms de subida de ADR-0017, se baja la cuota.
 
 ## Notas de implementación
 - `godot-shaders-specialist` revisa antes de `Implementada`.
@@ -46,6 +46,7 @@
 - src/Game/Terrain/Terrain3DView.cs (da al sombreador las texturas de la 032 y el aspecto)
 - src/Game/Valley/GreeneryLookConversion.cs (nuevo; de los datos de la 030b a lo que lee el sombreador)
 - src/Game/Valley/ValleyView.cs
+- data/game/terrain_view/terrain_view.jsonc (solo si hay que bajar la cuota)
 - Test: tests/Presentation.Tests/Terrain/GreeneryLookConversionTests.cs (nuevo)
 
 ## Casos de prueba

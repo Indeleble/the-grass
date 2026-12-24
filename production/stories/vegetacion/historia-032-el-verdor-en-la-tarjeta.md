@@ -25,11 +25,11 @@
 
 ## Criterios de aceptación
 - [ ] El adaptador del terreno guarda el verde y la seca de cada celda en texturas propias, no en la imagen de color de Terrain3D, y cumple el puerto `IGreeneryTarget` (031).
-- [ ] Cada celda de un trozo cae en su sitio de la textura, también en los bordes del mapa y entre regiones: test sin motor.
+- [ ] Cada celda de un trozo cae en su sitio de la textura, también en los bordes del mapa y entre regiones: lo decide `GreeneryTextureSlots`, con test sin motor.
 - [ ] Escribir un trozo no reserva memoria: imágenes y búferes se crean al construir. Reconstruir el terreno libera los anteriores.
 - [ ] Sin fuente de verdor al construir, no se crean texturas y escribir un trozo da un error que lo dice.
 - [ ] El suelo se ve igual que antes: nada lee todavía las texturas (captura antes y después).
-- [ ] Rendimiento: se mide y se anota cuánto tarda en subir la cuota de un fotograma; si con la cifra de la 031 no cabe en los 2 ms de subida de ADR-0017, se baja la cuota.
+- [ ] Rendimiento: sin impacto en el juego hasta la 032b, que conecta la fuente de verdor y mide la subida.
 
 ## Notas de implementación
 - Sigue la forma de `RoadTileTextures` (render 023b-1). Ningún tipo de Terrain3D sale del adaptador (`Terrain3DIsolationTests`).
@@ -40,11 +40,11 @@
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
+- src/Presentation/View/GreeneryTextureSlots.cs (nuevo; el reparto de celdas en la textura, sin Godot, como `RoadTileSlots`)
 - src/Game/Terrain/GreeneryTextures.cs (nuevo)
 - src/Game/Terrain/Terrain3DView.cs
 - src/Game/Terrain/TerrainBuildSource.cs
-- data/game/terrain_view/terrain_view.jsonc (solo si hay que bajar la cuota)
-- Test: tests/Presentation.Tests/Terrain/GreeneryTexturesTests.cs (nuevo)
+- Test: tests/Presentation.Tests/View/GreeneryTextureSlotsTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
