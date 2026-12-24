@@ -92,16 +92,19 @@ public sealed class FreeCellsTests
         Assert.False(free.IsFree(Target));
     }
 
+    // Dry, damp, and a sheet just under and at the depth that is seen.
     [Theory]
-    [InlineData(0, 0, true)]
-    [InlineData(0, 30, true)]
-    [InlineData(1000, 30, false)]
-    public void IsFree_WithVisibleWater_IsFalse(int waterUnits, double moisturePct, bool expected)
+    [InlineData(false, 0, 0, true)]
+    [InlineData(false, 0, 30, true)]
+    [InlineData(true, -1, 30, true)]
+    [InlineData(true, 0, 30, false)]
+    public void IsFree_WithVisibleWater_IsFalse(bool hasSheet, int underTheSeen, double moisturePct, bool expected)
     {
-        var states = new CellWaterStates(Shape, visibleMinDepthM: 0.05, dryMaxMoisturePct: 15, mudStripDays: 10);
+        const double SeenDepthM = 0.05;
+        var states = new CellWaterStates(Shape, SeenDepthM, dryMaxMoisturePct: 15, mudStripDays: 10);
         var free = new FreeCells(Sources(Terrain()) with { Water = states });
         var water = new int[Side * Side];
-        water[Target.Value] = waterUnits;
+        water[Target.Value] = hasSheet ? CellWaterStates.VisibleUnits(SeenDepthM) + underTheSeen : 0;
 
         states.Evaluate(new WaterSheet(1, water), new EvenMoisture(moisturePct));
 
