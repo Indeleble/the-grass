@@ -185,12 +185,13 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     }
 
     // How much shorter than each chord the line beside it is, on the inside of a curve. The outside is read with
-    // the run of the axis, which is never longer than its own.
+    // the run of the axis, which is never longer than its own. A line cannot shorten by more than its chord, which
+    // it would where the axis all but turns back on itself.
     private static long[] ShorteningsOf(long[] lengths, double[] turns, int offsetMm) =>
         [.. lengths.Select((length, i) => i == 0
             ? 0L
-            : Math.Clamp(
-                GeoRound.ToInt32(offsetMm * (turns[i - 1] + turns[i]) * UmPerMm), 0L, (length - lengths[i - 1]) * UmPerMm))];
+            : (long)Math.Clamp(
+                offsetMm * (turns[i - 1] + turns[i]) * UmPerMm, 0d, (double)(length - lengths[i - 1]) * UmPerMm))];
 
     // How much shorter than the axis the line beside it is from the start of the piece to a distance along.
     private static long ShortenedUm(Ramp ramp, long[] lengths, long[] shortenings, long alongSectionMm)
