@@ -1,7 +1,7 @@
 # Historia 100b: La zanja se evalúa, se envía y se dibuja con el ancho y la profundidad de cada trazo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 099 y la 100)
+> **Estado**: Lista (tras la 099 y la 100; se integra junto a la 100 o justo después, sin capturas ni partida entre medias: la 100 sola deja la consulta, el comando y el dibujo en un estado intermedio incorrecto)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M

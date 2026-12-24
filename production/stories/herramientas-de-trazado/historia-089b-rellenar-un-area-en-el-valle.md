@@ -1,13 +1,13 @@
 # Historia 089b: Rellenar un área en el valle: el área por clics, la cota a pasos y confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 089a y 088c)
+> **Estado**: Lista (tras 089a, 088c, 098 y 100)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r723, previa r724: clic ignorado, teclas con zanja pendiente y TD-534)
+> **Última actualización**: 2026-12-23 (r723, previa r724: clic ignorado, teclas con zanja pendiente y TD-534; r743, previa r745: el área se dibuja como polígono, no con celdas (D37), y no se parte al cambiar la cota)
 
 ## Contexto
 **Origen**: plan del MVP, H3, y decisión del usuario del 2026-12-23 (rellenar por área, después de la zanja). Usa todo lo de la zanja (controlador, feed, panel, textos, nodo y dibujo) y añade la forma de área y la cota absoluta.
@@ -22,7 +22,8 @@
 - [ ] Plano: con la subherramienta Rellenar, cada trazo del `ToolPlan` es el polígono de un `TerraformingPlan(Fill, Area, polígonos, 0, cota)` `[PREGUNTA: aplicada la recomendada: como en la zanja, varios trazos son un solo encargo]`. Al terminar un área de menos de `min_area_m2`, el trazo se descarta sin preguntar (casos límite), termine como termine (doble clic, cambio de subherramienta o confirmar), y deshacer lo recupera como al de un solo punto (`PlanHistory.cs:39-58`). La regla solo vale para áreas: los trazos de zanja no cambian.
 - [ ] Un plano es de una sola acción (`TerraformingPlan.Action` es única y el `ToolPlan` de terreno es uno para todas las subherramientas): con trazos de zanja pendientes, en Rellenar el clic no coloca vértices, y al revés; el plano pendiente sigue visible y se puede confirmar o descartar. En Rellenar con una zanja pendiente, AvPág y RePág no hacen nada: no cambian ninguna cota ni añaden un paso al historial de la zanja. Test antes que la implementación. `[PREGUNTA: aplicada la recomendada: no se mezclan excavar y rellenar en un mismo plano; en esta historia el clic ignorado no lleva mensaje. Se aparta de la especificación (casos límite: un clic rechazado muestra un mensaje breve que dice por qué); el mensaje no cabe en los 5 archivos y va en la [092](historia-092-mensaje-del-clic-ignorado-en-terreno.md)]`
 - [ ] CA-18 (rellenar): con el evaluador real sobre una captura de prueba, un relleno a la cota del llano dice «este plano no cambia nada», cuenta 1 problema y confirmar no envía; 0,01 m por encima se envía.
-- [ ] Dibujo: `TrenchMarks` (088b3) da para un área sus celdas (`GridResolve.ShapeCells`, no la banda de `TrenchMarks.cs:79-80`), cerrado hasta el cursor mientras se dibuja; con uno o dos vértices no falla (test en `Presentation.Tests`).
+- [ ] Dibujo (D37, la rejilla nunca se ve; como la [098](historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) para la zanja): `TrenchMarks` da para un área **el polígono trazado**, con sus vértices donde los puso el jugador y bordes rectos, nunca sus celdas (ni `GridResolve.ShapeCells` ni `CellOutline`), cerrado hasta el cursor mientras se dibuja. Desplazar los vértices (700 mm, 300 mm) desplaza la pieza exactamente lo mismo. Con uno o dos vértices no falla y no da pieza de área. Un polígono que se cruza a sí mismo no se dibuja a medias: `[PREGUNTA: aplicada la recomendada: se dibuja con la clase «no construible» lo que el evaluador de la 089a diga de él; si el evaluador lo acepta, la sesión para y lo dice]`. Lo que se rellena de verdad siguen siendo las celdas que da el evaluador (la misma diferencia entre lo dibujado y lo cavado que la `[PREGUNTA]` de la 098). Test en `Presentation.Tests`.
+- [ ] Sin corte (historia 100): con Rellenar activa el plano no tiene fuente de `Size`; cambiar la cota con dos o más vértices puestos y poner otro vértice no parte el área (un solo trazo, sin trazos terminados) y la cota nueva vale para el área entera. Con la subherramienta de zanja activa, la fuente vuelve a ser `TrenchOptions`. Lo decide `TerrainPlanController` al cambiar de subherramienta. Test antes que la implementación.
 - [ ] Cableado y captura (la revisa el usuario): con Rellenar, el clic coloca vértices, AvPág y RePág mueven la cota y junto al cursor se ve la cota absoluta («120,75 m»); un relleno en la orilla, confirmado, sube el terreno en el paso siguiente. **Qué debe mirar el usuario**: el relleno sale con el primer sustrato del mapa (`SessionTerraforming.cs:174`, `[PREGUNTA]` ya aplicada en terraformación), así que su color puede no ser el del suelo de alrededor; no es un defecto de la herramienta.
 
 ## Archivos
@@ -30,7 +31,7 @@ Producción: 5 (≤ 5).
 - src/Presentation/Tools/TerrainPlanController.cs (la subherramienta Rellenar da el plano de área; la acción del plano)
 - src/Presentation/Tools/ToolPlan.cs (no conservar al terminar un trazo que la herramienta rechaza; el paso nuevo se declara aquí, sin tocar `PlanHistory.cs`)
 - src/Presentation/Tools/FillOptions.cs (nuevo: la cota objetivo y sus pasos, como `TrenchOptions`)
-- src/Presentation/Tools/TrenchMarks.cs (el contorno de un área; si el nombre ya no le va, se renombra a `TerrainMarks` en un commit `refactor(...)` aparte)
+- src/Presentation/Tools/TrenchMarks.cs (la pieza de un área, desde el polígono trazado; si el nombre ya no le va, se renombra a `TerrainMarks` en un commit `refactor(...)` aparte)
 - src/Game/Tools/TerrainToolNode.cs (teclas y etiqueta de la cota con Rellenar; la cota inicial al primer clic)
 Tests: `tests/Presentation.Tests/Tools/FillOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs`, `TrenchMarksTests.cs` y `ToolPlanTests.cs` (casos nuevos).
 
@@ -44,7 +45,7 @@ Tests: `tests/Presentation.Tests/Tools/FillOptionsTests.cs` (nuevo), `TerrainPla
 Nada en la simulación. Sin soak.
 
 ## Dependencias
-- Depende de: 089a (evaluador), 088c (la herramienta en el valle), 088a (`min_area_m2`, `height_step_m`); 097 (parte `TerrainToolNode.cs` y `ValleyView.cs`, va antes).
+- Depende de: 089a (evaluador), 088c (la herramienta en el valle), 088a (`min_area_m2`, `height_step_m`); 097 (parte `TerrainToolNode.cs` y `ValleyView.cs`, va antes); 098 (`TrenchMarks.cs` ya sin celdas) y 100 (la fuente de `Size` del plano, `ToolPlan.cs`), que van antes.
 - En serie con: 088d (los dos tocan `TerrainPlanController.cs` y `TerrainToolNode.cs`) y 088e (`TerrainPlanController.cs`).
 
 ## Evidencias

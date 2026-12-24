@@ -6,16 +6,21 @@
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24 (r743, corregida: la versión anterior cambiaba el trazo en curso entero)
+> **Última actualización**: 2026-12-24 (r743, corregida: la versión anterior cambiaba el trazo en curso entero; previa r745: estado intermedio sin la 100b, corte solo lineal, fuente del valor y rehacer tras Esc)
 
 ## Decisión tomada (usuario, 2026-12-24)
 Pregunta: «Si cambias el ancho o la profundidad a mitad de una zanja, ¿cambia toda la zanja o solo lo que dibujes a partir de ahí?» Respuesta: **«Solo lo nuevo»**. Cambiar la opción con un trazo en curso no toca los puntos ya puestos: ese trazo termina en su último punto y empieza otro desde ahí con los valores nuevos. No es `[PREGUNTA]`.
 
-Parte 2 de 3: aquí, el plano guarda el valor de cada trazo y lo parte; la 099 es el puerto en la simulación y la **100b** lleva esos valores a la consulta, al comando y al dibujo. Hasta la 100b nada cambia en pantalla.
+Parte 2 de 3: aquí, el plano guarda el valor de cada trazo y lo parte; la 099 es el puerto en la simulación y la **100b** lleva esos valores a la consulta, al comando y al dibujo.
+
+**La 100 sola deja el juego en un estado intermedio incorrecto** (previa r745, M3): el corte cambia `Strokes`, y `PlanConfirmation.StrokesSeen` (`PlanConfirmation.cs:167-171`) alimenta ya la consulta, el comando y el dibujo. Con la 100 integrada y la 100b no, P1, P2, ensanchar, P3 da dos partes y dos marcas, las dos con el ancho vigente (también lo ya puesto); en ladera el segundo trazo mide su fondo desde P2 (`TerraformingPlanEvaluator.cs:210`) y se excava otra cosa; en un quiebro se pierde la cuña exterior. Por eso **la 100 y la 100b se integran juntas, o seguidas sin capturas ni partida entre medias**: lo recomendado es encadenarlas en la misma sesión y rama («Cadenas de historias»), y la principal no reparte ni cierra nada visual de terreno entre una y otra.
 
 ## Cómo se parte el trazo (decidido aquí)
 - El trazo en curso tiene **su** ancho y profundidad (`Size`), fijados al poner su segundo punto (su primer tramo). Con un solo punto aún no tiene nada dibujado y no fija nada.
 - Cambiar la opción es el paso de hoy (`OptionAdjusted`): no toca el contenido del plano. **El corte ocurre en el clic siguiente**: si el trazo en curso tiene dos o más puntos y su `Size` no es el vigente, ese clic termina el trazo en su último punto (queda entre los terminados con su `Size`) y empieza otro con ese mismo punto y el punto nuevo, con el valor vigente. Es un solo paso de deshacer.
+- **El corte es solo del modo lineal de la zanja** (lo decidido por el usuario: ancho y profundidad). El plano corta solo si la herramienta le da un valor (`Size`); sin valor no corta nunca, tenga el trazo en curso el `Size` que tenga. Un área en curso (089b) nunca se parte: la regla 19 le da una cota única.
+- **De dónde sale el valor.** El `ToolPlan` de terreno es uno para todas las subherramientas, así que el valor no puede quedar fijado para siempre por quien se construyó primero: el plano tiene **una sola fuente del valor, sustituible y que puede faltar** (sin fuente, o si la fuente no da valor: sin `Size` y sin corte). En esta historia la única fuente es `TrenchOptions`. Quien añada otra subherramienta (089b, 088d) decide en su controlador qué fuente tiene el plano con cada subherramienta activa; con Rellenar activa, ninguna (lo exige un criterio de la 089b).
+- **El paso guarda su valor.** El paso de punto que fija el `Size` o corta guarda, al crearse, el valor con que se creó; deshacerlo y rehacerlo vuelve a aplicar ese valor, no el vigente en ese momento.
 - Por qué en el clic y no al cambiar la opción: así nunca existe un trazo de un solo punto creado por el cambio (ensanchar dos veces, ensanchar y volver, ensanchar y confirmar o salir no dejan nada), y cambiar y deshacer el cambio no parte nada. Lo que el jugador ve es lo mismo: lo ya puesto no cambia y el tramo hasta el cursor va con el valor nuevo.
 
 ## Contexto
@@ -41,7 +46,9 @@ Notación: P1, P2… son clics; 2 m y 4 m, anchos; la profundidad sigue las mism
 - [ ] CA-H100-7 (deshacer «terminar trazo»): el trazo vuelve a estar en curso con su `Size`, no con el vigente; si la opción es otra, el clic siguiente corta como en CA-H100-1. Rehacer lo devuelve terminado con su valor.
 - [ ] CA-H100-8: `PlanStroke.Reversed()` conserva `Size`. `ToolPlan.Return` devuelve los trazos con el `Size` que traen.
 - [ ] CA-H100-9 (caminos): un `ToolPlan` al que ninguna herramienta da valores no corta nunca y sus trazos llevan `Size` nulo; `ToolPlanTests`, `PlanArcsAndAnchorsTests` y los de `Reopen` siguen en verde sin tocar aserciones. `PlaceArc` no cambia.
-- [ ] CA-H100-10 (`TrenchOptionsTests`): `TrenchOptions` da al plano el valor vigente (se registra en su constructor); en el límite no hay paso ni corte (como hoy).
+- [ ] CA-H100-10 (`TrenchOptionsTests`): `TrenchOptions` da al plano el valor vigente (se registra como fuente en su constructor); en el límite no hay paso ni corte (como hoy).
+- [ ] CA-H100-11 (rehacer tras Esc; el paso guarda su valor): tras CA-H100-6 completo (Esc, Esc: queda P1 en curso, la opción en 4 m y, por delante de lo rehacible, P2 y el corte), (a) rehacer, rehacer devuelve el estado de CA-H100-1: (P1, P2) terminado con **2 m**, no con el vigente, y (P2, P3) en curso con 4 m; (b) en vez de rehacer, un P2 nuevo: el trazo en curso (P1, P2) nace con 4 m, sin trazos terminados, y lo rehacible se borra. Dos tests.
+- [ ] CA-H100-12 (la fuente se puede quitar): con (P1, P2) en curso a 2 m, se quita la fuente del plano y se pone P3: no hay corte, P3 se añade al trazo en curso y este conserva sus 2 m. Al volver a poner la fuente con 4 m, el clic siguiente corta como en CA-H100-1.
 
 ## Archivos
 Producción: 4 (≤ 5), contados contra `9c472de5`.
@@ -55,18 +62,19 @@ Tests: `ToolPlanTests.cs`, `TrenchOptionsTests.cs` (y `PlanHistory`, si tiene lo
 ## Fuera de alcance
 - Que la consulta, el comando, el plano devuelto, la región y el dibujo usen el valor de cada trazo: **100b**.
 - Seleccionar un trazo de terreno y cambiarle el ancho o la profundidad (regla 15): sin historia aún; lo propone la principal en la épica.
-- La cota del relleno (089b) y la altura y el material del muro (088d): cuando existan, siguen la misma regla con el mismo `Size` (lo anota quien las haga).
+- La cota del relleno (089b): **no sigue esta regla**. Un área tiene una cota única (regla 19) y CA-58 la ajusta con vértices ya puestos; cortar en el clic siguiente dejaría un «polígono» de dos puntos, que la 089b descarta por área mínima, y otro que empieza a mitad. Con Rellenar activa el plano no tiene fuente de valor y no corta. `[PREGUNTA: la decisión del usuario del 2026-12-24 es sobre el ancho y la profundidad de la zanja; aplicada la recomendada: cambiar la cota con un área en curso cambia la cota de esa área entera, como ya dice CA-58, y no la de las áreas ya terminadas]`
+- La altura y el material del muro (088d): `[PREGUNTA: no decidido por el usuario; aplicada la recomendada: nada en esta historia; la 088d propone si un muro en modo lineal corta como la zanja]`.
 - Reabrir un trazo de terreno (`ToolPlan.Reopen` solo lo usa caminos; conserva `Size` por CA-H100-8).
 
 ## Dependencias
 No depende de la 099 (`Size` es un tipo de Presentation): puede ir en paralelo con ella. En serie con 089b (`ToolPlan.cs`) y con cualquier historia de caminos que toque `PlanHistory.cs` o `PlanStroke.cs` (comprobarlo al repartir). No toca `TerrainPlanController.cs`, `TrenchSight.cs`, `TrenchMarks.cs` ni `TerrainToolNode.cs`.
-Desbloquea: 100b.
+Desbloquea: 100b, que se integra junto a esta o justo después (ver arriba).
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.
 
 ## Qué cambia en el hash, la huella y el soak
-Nada: solo presentación, y hasta la 100b nadie lee `Size`.
+Hash y soak: nada (solo presentación; el soak no dibuja planos). El comando que envía el jugador sí cambia con la 100 sola (dos trazos donde había uno, con el ancho vigente en ambos): es el estado intermedio de arriba, que la 100b corrige.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio.
@@ -76,5 +84,5 @@ Nada: solo presentación, y hasta la 100b nadie lee `Size`.
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible llega con la 100b.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Cambia lo visible, pero en un estado intermedio que no se captura: la captura es la de la 100b, con las dos integradas. Esta historia no pasa a `Hecha` antes que la 100b.)
 - [ ] /revisar-codigo aprobado.
