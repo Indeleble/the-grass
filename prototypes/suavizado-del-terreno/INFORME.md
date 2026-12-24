@@ -112,9 +112,11 @@ RTX 4070 Laptop, 1600 × 900, mapa de 256 × 256 m entero en pantalla, mediana d
 
 Nadie ha mirado el prototipo: no hay respuestas del usuario. Las frases de «lo que se ve» son mías, a partir de las capturas que abrí.
 
-## Veredicto: PENDIENTE DEL USUARIO (NOT ASSESSED — construido, sin revisar)
+## Veredicto: PROCEED — A+B adoptado (decisión del usuario, 2026-12-24)
 
-**Recomendación (aplicada en las capturas `3c`, marcada como recomendada, no decidida):** **A+B**. La línea dibujada para todo lo que traza el jugador (misma técnica de campo de distancias que los caminos) y suavizado desde las casillas para lo generado, con el color suavizado ancho y las alturas con la curva suave sin desenfoque. Motivos: es la única que da rectas en la zanja; A sola no cumple D37 y A ancho borra la zanja; el coste lo marca la malla y es igual para todas.
+Respuesta literal del usuario tras la primera vuelta: «Quiero las dos técnicas e incluso perfeccionarlo y probar a ver si conseguimos zanjas de 0,5 m o ver hasta donde llegamos». La segunda vuelta (más abajo) es ese perfeccionamiento; sus variantes y las zanjas estrechas siguen **sin revisar por el usuario**.
+
+**Recomendación de la primera vuelta (la que el usuario adoptó):** **A+B**. La línea dibujada para todo lo que traza el jugador (misma técnica de campo de distancias que los caminos) y suavizado desde las casillas para lo generado, con el color suavizado ancho y las alturas con la curva suave sin desenfoque. Motivos: es la única que da rectas en la zanja; A sola no cumple D37 y A ancho borra la zanja; el coste lo marca la malla y es igual para todas.
 
 ## Qué se aprende para el diseño
 
@@ -131,23 +133,130 @@ Nadie ha mirado el prototipo: no hay respuestas del usuario. Las frases de «lo 
 - `[PREGUNTA]` ¿La línea dibujada se guarda para siempre con el terreno, y qué la borra (rellenar, excavar encima, erosión)?
 - `[PREGUNTA]` Cómo conseguir más vértices cerca de la cámara con Terrain3D 1.1.0: pregunta técnica, pide `/spike` antes de cualquier historia.
 
+## Segunda vuelta (2026-12-24): A+B perfeccionado y zanjas estrechas
+
+Unas 3 horas más, misma sesión, sin usuario delante. Capturas en `capturas/v2/` (69) y medidas en `resultados/v2/`; las de la primera vuelta no se han tocado. **He abierto 15 de las 69 capturas**; el resto salió de la misma tanda sin errores, sin mirarlas una a una. De las que cito, no he abierto la versión final de `p1-borde-2`, `p1-orilla-1`, `p1-zanja-1`, las dos `…-0-antes` ni las de 1,5 m: de las dos primeras vi una prueba previa con la misma configuración salvo el perfil redondeado de la zanja. Se repiten con `scripts/capturar-v2.ps1`.
+
+Decisiones del usuario que recoge esta vuelta:
+- **A+B adoptado** (cita en el veredicto).
+- **Orden de preferencia para la zanja estrecha** (transmitida por la sesión principal el 2026-12-24, literal): «Si no funciona para las acequias creo que se contemplaba otra técnica en la que no se excava realmente el terreno y se usa solo una malla que es capaz de simular el transporte de agua pero primero intentar excavar terreno y después si no los trucos que mantengan la simulación y un aspecto visual aceptable».
+
+### 1. Qué se ha perfeccionado («A+B v2»)
+
+| Defecto de la primera vuelta | Qué se ha cambiado | Resultado |
+|---|---|---|
+| Dientes finos en el borde del agua | El agua se pinta en el propio sombreador del terreno, píxel a píxel, con la misma fórmula del suelo. Antes eran dos mallas que se cruzaban y el borde dependía de la malla | Borde del agua **recto**. Comparar `p1-borde-0-primera-vuelta.png` con `p1-borde-2-v2-pintada-malla2.png` |
+| Escalón leve de la orilla y río más somero | El río ya no se suaviza desenfocando alturas. Se desenfoca la **mancha de casillas de cauce** y la orilla se pone donde esa mancha vale la mitad; a un lado tierra lisa, al otro el fondo real | Orilla en curva limpia y **calado visto 0,56 m de 0,60 m** (antes 0,48 con escalón, o 0,21 con orilla limpia). Ver `p1-orilla-1-v2-tallada-malla05.png` frente a `orilla-3c-…png` de la primera vuelta |
+| Agua de las casillas de esquina que no se ve | Opción «ensanchada»: la zanja en diagonal se dibuja tan ancha como su escalera de casillas (hasta 2,8 m a 45°) | Se ve el **103 % de lo excavado y el 85 % del agua** (sin ensanchar, 75 % y 64 %; hoy el juego enseña el 56 % del agua). El centro de las casillas de esquina queda justo en el borde del agua, no dentro. Ver `p1-zanja-4-v2-ensanchada.png` |
+| (nuevo) Sombreado | El relieve de la zanja se calcula por píxel, no por vértice | La zanja se lee como zanja aunque la malla no tenga vértices dentro |
+
+Necesita un dato que la primera vuelta no pedía: saber qué casillas son **cauce** (aquí, las que el generador hizo río). `[PREGUNTA]` si la partida ya lo publica o hay que deducirlo.
+
+**Hallazgo principal: con v2 la malla fina deja de hacer falta para que se vea bien.** Hay dos maneras de dibujar la zanja:
+- **Pintada** (malla de 2 m, la del juego hoy; la malla no se hunde, la zanja es color, sombreado y agua por píxel): bordes rectos a cualquier ancho y distancia. No tiene relieve real: con la cámara muy rasante no se vería el hueco (no capturado a ras de suelo).
+- **Tallada** (la malla se hunde de verdad): tiene relieve, pero el borde de la orilla sale con **festones** de cerca con malla de 0,5 m y de 0,25 m (`p1-borde-1…` y `p1-borde-3…`), y por debajo de 2 m de ancho se rompe (ver punto 2).
+
+Esto rebaja el riesgo de Terrain3D: la versión pintada solo exige cambiar el sombreador, no añadir vértices. **No lo he comprobado sobre Terrain3D** (no se puede sin montar el complemento con datos reales o tocar `src/`); sigue siendo un riesgo, ahora menor, y lo cierra un `/spike` corto.
+
+### 2. Zanjas estrechas: hasta dónde se llega
+
+Escena nueva con cuatro casos (diagonal a 45°, quiebro, cruce y llegada al río), todos con agua, en anchos de 2, 1,5, 1 y 0,5 m. Por debajo sigue habiendo casillas de 2 m excavadas enteras, como hoy. Encuadres: `normal` (150 m, la distancia inicial de la cámara del juego), `media` (80 m) y cuatro de cerca (22–30 m).
+
+**Qué se ve:**
+
+| Ancho | Pintada, malla 2 m | Tallada, malla 0,5 m | Tallada, malla 0,25 m |
+|---|---|---|---|
+| 2 m | Recta | Recta, festón leve de cerca (`p2-c-cruce-w2-tallada-malla05.png`) | sin capturar a este ancho en la escena 2 |
+| 1,5 m y 1 m | 1 m: recta, quiebro limpio (`p2-c-quiebro-w1-pintada-malla2.png`). 1,5 m: capturada, sin mirar | sin mirar | sin mirar |
+| 0,5 m | **Recta de cerca y a media distancia** (`p2-c-diagonal-w05-…`, `p2-c-cruce-w05-…`, `p2-media-w05-…`). A 150 m es una línea de 1–2 píxeles que se ve **punteada** (`p2-normal-w05-pintada-malla2.png`) | **Rota: zigzag** (`p2-c-diagonal-w05-tallada-malla05.png`) | **Sigue en zigzag** (`p2-c-diagonal-w05-tallada-malla025.png`) |
+
+- A 150 m la de 1 m también se ve fina y algo punteada en algún tramo (`p2-normal-w1-pintada-malla2.png`); es falta de píxeles, no de técnica: pide un grosor mínimo en pantalla o un suavizado de bordes, sin probar.
+- La llegada al río funciona (`p2-c-rio-w05-pintada-malla2.png`); el agua de la zanja se mete un poco río adentro como una raya más clara. Defecto menor, sin arreglar.
+- Tallar en la malla del terreno una zanja más estrecha que unas 4 veces el paso de la malla no funciona. Para relieve real en lo estrecho haría falta una malla que siga la línea, que es justo lo que ya dice ADR-0017 D5.
+
+**(a) Que se VEA de 0,5 m con casillas de 2 m: cuánto engaña.** Medido en la escena (250 casillas excavadas enteras, 1.000 m³ de tierra y 518 m³ de agua en la simulación; `resultados/v2/fidelidad-escena2-*.txt`):
+
+| Ancho que se ve | Tierra que se ve excavada | Agua que se ve | La simulación excava y guarda |
+|---|---|---|---|
+| 2 m | 75 % | 64 % | 1,3 y 1,6 veces lo que se ve |
+| 1,5 m | 56 % | 48 % | 1,8 y 2,1 veces |
+| 1 m | 38 % | 32 % | 2,7 y 3,1 veces |
+| **0,5 m** | **20 %** | **17 %** | **5 y 6 veces** |
+
+En llano: una zanja que se ve de 0,5 m sobre casillas de 2 m **cuesta excavar cinco veces más de lo que parece, guarda seis veces más agua, y el agua corre por ella como por un canal de 2 m** (más lenta y más cantidad de la que el dibujo promete; ADR-0001 midió que una acequia tallada en la casilla llega un 40–80 % más tarde y almacena 1,4–1,8 veces más). Además ocupa la casilla entera para sembrar o construir aunque se vea un hilo. Es un engaño grande; no lo recomiendo como solución, solo como apaño temporal.
+
+**(b) Qué haría falta para que la simulación la trate de verdad como de 0,5 m.** En el orden que pide el usuario. Los costes son **estimaciones mías a partir de los ADR, no medidas** de este prototipo:
+
+1. **Excavar de verdad con casillas más finas en todo el mapa.** Con casilla de 1 m: 4 veces más casillas (16 millones en 4 km) y el agua unas 8 veces más cara (4 de casillas por 2 de pasos más cortos). Con 0,5 m: 16 veces más casillas (64 millones) y el agua unas 64 veces más cara. Toca ADR-0008 D1 (casilla de 2 m, aprobado), el presupuesto del agua de ADR-0001, memoria, guardado y todo lo que cuenta casillas. Riesgo: muy alto; el agua ya va justa en tormenta con 2 m. La vista no cambia: sería la misma técnica A+B a otra escala.
+2. **Excavar de verdad solo donde hay zanja** (rejilla fina local dentro de las casillas afectadas). Sin precedente en el proyecto: dos resoluciones en el agua, en el guardado y en el dibujo. Coste sin estimar con seriedad; riesgo alto. Pediría un `/spike` propio.
+3. **Excavar la tierra justa y llevar el agua por un canal dentro de la casilla.** La casilla no baja entera; se cobra solo el volumen de una zanja de 0,5 m y el agua va por un canal estrecho en los bordes de la casilla. La parte del agua **ya está decidida y medida**: es la acequia de ADR-0001 D7 y ADR-0020 (canal de 0,5 o 1 m en las caras, error ≤ 1,3 % frente al canal real, coste +1,4 a +3 % con 40 km de acequias). Lo que faltaría decidir es si trazarla mueve tierra y cuesta trabajo como una excavación `[PREGUNTA]`.
+4. **La acequia tal como está prevista** (ADR-0020 y ADR-0017 D5): no se excava el terreno; canal en las caras para el agua y una malla aparte, o la zanja pintada de este prototipo, para verla. Tiene épica e historias (`production/epics/obras-hidraulicas.md`, 001–017) y un prototipo de aspecto sin construir (`prototypes/aspecto-acequia/`), del que esta vuelta adelanta parte.
+
+**Recomendación (sin decidir):** la zanja de menos de 2 m **ya existe en el diseño y se llama acequia**; no hace falta inventar nada. Propongo la 3 (que es la 4 más cobrar la tierra movida), con la zanja excavada de terraformación en 2 m o más. Si el usuario quiere agotar antes la vía de excavar de verdad, lo honrado es un `/spike` que mida el agua con casilla de 1 m antes de tocar ningún ADR; mi previsión es que no cabe en el presupuesto.
+
+### 3. Coste por ancho
+
+Misma máquina y método que la primera vuelta (RTX 4070 Laptop, 1600 × 900, mediana de 400 fotogramas, tiempo de GPU del fotograma entero), escena 2:
+
+| Variante | Malla | A 150 m | De cerca |
+|---|---|---|---|
+| Antes (el juego hoy) | 2 m | 0,26 ms | 0,28 ms |
+| A+B de la primera vuelta | 0,5 m | 0,68 ms | 0,54 ms |
+| **v2 pintada** | **2 m** | **0,42 ms** | **0,45 ms** |
+| v2 tallada | 0,5 m | 0,92 ms | 0,81 ms |
+| v2 tallada sin sombreado por píxel | 0,5 m | 0,77 ms | 0,68 ms |
+| v2 tallada | 0,25 m | 1,98 ms | 1,71 ms |
+
+- **El ancho no cambia el coste:** 2 m y 0,5 m dan lo mismo (0,415 y 0,417 ms). Lo que cuesta es la malla.
+- La v2 pintada cuesta 0,16 ms más que el juego de hoy y **menos que la A+B de la primera vuelta**, porque no necesita malla fina.
+- Campo de distancias: a 0,25 m por punto basta para 0,5 m de ancho (se capturó también a 0,125 m; no he abierto esas dos capturas para comparar).
+- No medido: dentro de Terrain3D, ni con texturas, sombras o antialiasing.
+
+### Qué mirar en cada captura (`capturas/v2/`)
+
+| Captura | Qué mirar |
+|---|---|
+| `p1-borde-0-primera-vuelta.png` → `p1-borde-2-v2-pintada-malla2.png` | El borde del agua: de dientes a recto |
+| `p1-borde-1-v2-tallada-malla05.png`, `p1-borde-3-v2-tallada-malla025.png` | Los festones de la orilla cuando la malla se hunde de verdad |
+| `p1-orilla-1-…` y `p1-orilla-2-…` frente a `../orilla-3c-…png` | La orilla del río sin escalones y con su fondo; ¿gusta la orilla tan redondeada? |
+| `p1-zanja-4-v2-ensanchada.png` frente a `p1-zanja-1-…` | La zanja diagonal más ancha para enseñar toda el agua: ¿se acepta que una zanja «de 2 m» se vea de 2,8 m en diagonal? |
+| `p2-normal-w2…`, `w15`, `w1`, `w05` (pintada) | Los cuatro anchos a la distancia normal: hasta cuál se lee como zanja |
+| `p2-c-diagonal-w05-pintada-malla2.png` frente a `…-tallada-malla05.png` | 0,5 m pintada (recta) frente a tallada (zigzag) |
+| `p2-c-cruce-w05-…`, `p2-c-quiebro-w1-…`, `p2-c-rio-w05-…` (pintadas) | Cruce, quiebro y llegada al río |
+| `p2-normal-0-antes.png`, `p2-c-diagonal-0-antes.png` | La misma escena dibujada como hoy |
+
+### Preguntas para el usuario (segunda vuelta)
+
+- `[PREGUNTA: aplicada la recomendada, pintada]` ¿Vale la zanja **pintada** (sin relieve real, bordes perfectos, malla de hoy), o se quiere relieve de verdad aunque exija una malla propia a lo largo de la línea?
+- `[PREGUNTA]` Casillas de esquina: ¿ensanchar la zanja en diagonal para enseñar toda el agua (se ve hasta 2,8 m), o dejarla de 2 m y aceptar que se ve el 64 % del agua?
+- `[PREGUNTA: aplicada la recomendada, acequia de ADR-0020 con la tierra cobrada]` Zanja de menos de 2 m: ¿vía 3 (canal dentro de la casilla, tierra justa), o se lanza antes un `/spike` de casillas de 1 m para probar a excavar de verdad?
+- `[PREGUNTA]` Si es acequia: ¿trazarla mueve tierra y cuesta trabajo como una excavación? Hoy ADR-0020 no baja la casilla.
+- `[PREGUNTA]` ¿Vale la orilla del río tan redondeada, y publica ya la partida qué casillas son cauce?
+- `[PREGUNTA]` A 150 m una zanja de 0,5 m es un hilo punteado: ¿grosor mínimo en pantalla, o se acepta que de lejos casi no se vea?
+- Siguen abiertas de la primera vuelta: si la línea dibujada se guarda para siempre y qué la borra; y el `/spike` de Terrain3D (ahora solo para comprobar el sombreador, no la malla fina).
+
 ## Destino
 
-Veredicto pendiente: las filas son propuestas, ninguna está adoptada.
+A+B adoptado por el usuario (2026-12-24). Ninguna fila tiene historia todavía: **el Destino no está completo** y el prototipo no está cerrado hasta que la principal asigne épica e historias (o épica aplazada) a S1–S4 y S9–S11.
 
 | Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
 |---|---|---|---|---|---|
-| S1 | Lo dibujado se enseña a partir de la línea dibujada, con campo de distancias por teselas | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 y D7 (nota o ADR nuevo); `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` «Bordes que siguen la forma dibujada» | `production/epics/render-del-terreno-y-camara.md` | — | `[PREGUNTA]` pendiente del usuario |
-| S2 | La simulación guarda y publica la línea dibujada de cada excavación | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | `[PREGUNTA]` pendiente del usuario |
-| S3 | Lo generado (arena, orillas) se suaviza desde las casillas: color ancho, alturas con curva suave | `docs/40-decisiones/adr-0017-render-del-terreno.md` D3 (pintura del terreno) | `production/epics/render-del-terreno-y-camara.md` | — | `[PREGUNTA]` pendiente del usuario |
-| S4 | El agua se recorta contra el terreno dibujado | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5; render del agua | `production/epics/render-del-terreno-y-camara.md` | — | `[PREGUNTA]` pendiente del usuario |
-| S5 | Parámetros propuestos para `data/` (presentación): desenfoque del color 1,5 casillas; semiancho del fondo 0,7 m y de la boca 1,3 m para zanja de 2 m; campo de distancias a 0,25 m; malla fina 0,5 m (0,25 m sin dientes) | — | — | — | `[PREGUNTA]` valores orientativos, sin decidir |
-| S6 | Casillas de esquina: qué se hace con el agua que la vista no enseña | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | `[PREGUNTA]` |
+| S1 | Lo dibujado se enseña a partir de la línea dibujada, con campo de distancias por teselas | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 y D7 (nota o ADR nuevo); `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` «Bordes que siguen la forma dibujada» | `production/epics/render-del-terreno-y-camara.md` | — | Adoptada; sin historia (pendiente de la principal) |
+| S2 | La simulación guarda y publica la línea dibujada de cada excavación | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | Adoptada; sin historia (pendiente de la principal) |
+| S3 | Lo generado se suaviza desde las casillas: color ancho; el cauce, por la mancha de casillas de cauce desenfocada (v2), no desenfocando alturas | `docs/40-decisiones/adr-0017-render-del-terreno.md` D3 (pintura del terreno) | `production/epics/render-del-terreno-y-camara.md` | — | Adoptada; sin historia (pendiente de la principal) |
+| S4 | El agua comparte borde con el terreno dibujado; en v2 se pinta por píxel con la misma fórmula del suelo | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5; render del agua | `production/epics/render-del-terreno-y-camara.md` | — | Adoptada; sin historia (pendiente de la principal) |
+| S5 | Parámetros propuestos para `data/` (presentación): desenfoque del color 1,5 casillas; desenfoque de la mancha de cauce 1,2 casillas y media anchura de orilla 0,12; fondo y boca de la zanja al 35 % y 65 % de su ancho a cada lado del eje; campo de distancias a 0,25 m | — | — | — | `[PREGUNTA]` valores orientativos, sin decidir |
+| S6 | Casillas de esquina: ensanchar lo dibujado en diagonal o aceptar agua que no se ve | `docs/10-sistemas/mundo/terraformacion/especificacion.md:621` | `production/epics/terraformacion.md` | — | `[PREGUNTA]` |
 | S7 | Suavizado solo desde las casillas (A sola) como solución de D37 | — | — | — | D — motivo: no da rectas y el desenfoque que limpia la arena borra la zanja de una casilla |
-| S8 | Más vértices cerca de la cámara con Terrain3D | `docs/40-decisiones/adr-0017-render-del-terreno.md` D6 | — | — | `[PREGUNTA]` pide `/spike` |
+| S8 | Más vértices cerca de la cámara con Terrain3D | `docs/40-decisiones/adr-0017-render-del-terreno.md` D6 | — | — | D si se elige la zanja pintada — motivo: la v2 pintada se ve bien con la malla de 2 m; queda un `/spike` corto del sombreador sobre Terrain3D |
+| S9 | Zanja pintada por píxel (color, sombreado y agua) en lugar de hundir la malla | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 (hoy dice malla aparte: pide nota o ADR) | `production/epics/render-del-terreno-y-camara.md` | — | `[PREGUNTA: aplicada la recomendada]` |
+| S10 | La zanja de menos de 2 m es la acequia de ADR-0020 (canal en las caras), no una excavación de casillas | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D1 y D2; `docs/40-decisiones/adr-0001-metodo-del-agua.md` D7 | `production/epics/obras-hidraulicas.md` | 017 (ver la acequia y su agua, bloqueada por `prototypes/aspecto-acequia/`) | `[PREGUNTA: aplicada la recomendada]`; el usuario pide probar antes a excavar de verdad |
+| S11 | Excavar de verdad con casillas más finas (1 m o 0,5 m) | `docs/40-decisiones/adr-0008-rejilla-del-terreno.md` D1 | — | — | `[PREGUNTA]` pide `/spike` de coste del agua con casilla de 1 m antes de decidir |
+| S12 | Tallar en la malla del terreno zanjas de menos de 2 m | — | — | — | D — motivo: zigzag con malla de 0,5 m y de 0,25 m (capturas `p2-c-diagonal-w05-tallada-*`) |
 
 ## Notas para la principal
 
 - Base copiada: v1.1 (`BASE-VERSION.txt`). Se quitó `TerrainView.cs` de la copia. Sin propuestas de cambio para `prototypes/base/`.
-- **No se ha editado `prototypes/indice.md`:** falta la fila de `suavizado-del-terreno` (veredicto PENDIENTE DEL USUARIO, Destino incompleto).
-- Repetir las capturas: `pwsh -NoProfile -File prototypes\suavizado-del-terreno\scripts\capturar.ps1` (abre ventanas de Godot y las cierra solo; unos 2 minutos).
+- **No se ha editado `prototypes/indice.md`:** falta la fila de `suavizado-del-terreno` (veredicto PROCEED, A+B adoptado por el usuario el 2026-12-24; Destino incompleto).
+- `prototypes/aspecto-acequia/` (sin construir, bloquea la historia 017 de obras hidráulicas): esta segunda vuelta responde parte de su pregunta (la acequia de 0,5 y 1 m pintada se ve recta; tallada en el terreno no). Conviene decidir si se da por cubierto o se recorta.
+- Repetir las capturas: `pwsh -NoProfile -File prototypes\suavizado-del-terreno\scripts\capturar.ps1` (primera vuelta, unos 2 minutos) y `…\scripts\capturar-v2.ps1` (segunda, unos 6 minutos). Abren ventanas de Godot y las cierran solas.
