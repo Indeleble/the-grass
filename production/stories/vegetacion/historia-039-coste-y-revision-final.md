@@ -1,7 +1,7 @@
 # Historia 039: Coste con el valle verde y revisión final
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 032, la 038 y a hidrología 039c
+> **Estado**: Bloqueada — espera a la 032b, la 038 y a hidrología 039c
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 032, 038; hidrología 039c.
+- Depende de: 032b, 038; hidrología 039c.
 - Desbloquea: ninguna.
 
 ## Definición de hecho (copiada de CLAUDE.md)

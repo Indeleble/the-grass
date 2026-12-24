@@ -25,13 +25,16 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Por celda se publican dos datos: el verde (h) y la hierba seca, cada uno por escalones.
+- [ ] Por celda se publican dos datos: el verde (h) y la hierba seca, cada uno en un byte (0 a 255) redondeado a un número fijo de escalones: la vista no necesita saber cuántos son.
 - [ ] Los trozos cuya hierba, verde o seca, cambia de escalón se publican al cerrar el día, con su versión; los demás no.
+- [ ] Los trozos que una obra vacía (029) se publican en ese mismo paso, sin esperar al cierre del día.
 - [ ] Al empezar o cargar se publica todo una vez.
-- [ ] El número de escalones está en datos de presentación y se anota cuántos trozos salen al día en un año (spike, H4).
+- [ ] El número de escalones es una constante técnica comentada del publicador `[PREGUNTA: aplicada la recomendada]`, y se anota cuántos trozos salen al día en un año (spike, H4).
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
+- Los escalones no van en datos de presentación: la simulación no los lee (quedan fuera del contenido y de su hash, ADR-0007 decisión 11). Es la precisión con que se envía el dato, no balance ni aspecto; el aspecto está en la 030b.
+- `GameSession` registra el publicador (`publishers.Register`), como el de los caminos.
 - El `LayerId` se elige sin chocar con los de `TerrainViewLayers`.
 
 ## Fuera de alcance
@@ -41,6 +44,7 @@
 - src/Simulation/Vegetation/HerbaceousPublisher.cs (nuevo)
 - src/Simulation/Vegetation/VegetationViewLayers.cs (nuevo)
 - src/Simulation/Session/SessionVegetation.cs
+- src/Simulation/Session/GameSession.cs
 - Test: tests/Simulation.Tests/Vegetation/HerbaceousPublisherTests.cs (nuevo)
 
 ## Casos de prueba
@@ -54,6 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: 029.
 - Desbloquea: 031.
+- Conflictos: `GameSession.cs` con r323.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -27,7 +27,7 @@
 ## Criterios de aceptación
 - [ ] CA-17 sobre un mapa: con humedad la hierba sube; cuando baja, lo que pierde pasa a la biomasa seca de su celda.
 - [ ] CA-18 sobre un mapa, con H_ef ≤ 10 todo el verano: al acabar, h es 0 en las celdas que empezaron sin hierba; en las que la tenían queda el 6,5 % de la que había (± 0,2 puntos por el redondeo) `[PREGUNTA: aplicada la recomendada]` (épica, pregunta 11).
-- [ ] CA-33: al cambiar una celda, su h y su biomasa seca pasan a 0 en ese paso, y la masa entera (la verde, h × `biomasa_herb_kg_m2`, y la seca) sale como aporte de materia orgánica de la celda. Mientras no haya sistema de suelo la recibe un puerto neutro que la suma.
+- [ ] CA-33: una operación aparte del paso diario recibe las celdas cambiadas por una obra y las vacía en el acto: su h y su biomasa seca pasan a 0, y la masa entera (la verde, h × `biomasa_herb_kg_m2`, y la seca) sale como aporte de materia orgánica de la celda. Mientras no haya sistema de suelo la recibe un puerto neutro que la suma. Las demás celdas no cambian y una celda sin hierba no entrega nada.
 - [ ] Conservación: en un año con lluvia, verano y obras, masa que pierde la hierba verde (agostada o quitada por una obra) = biomasa seca guardada + aporte entregado, con diferencia 0 en la unidad mínima.
 - [ ] Una celda que deja de ser libre pierde su hierba poco a poco, y esa masa pasa a seca.
 - [ ] Lo que no cabe en la biomasa seca (027) sale por el mismo puerto de materia orgánica.
@@ -37,6 +37,7 @@
 ## Notas de implementación
 - Se recorre todo el mapa cada día, como pide la regla 24. El spike de ecología ya no bloquea: sin plantas, suelo ni copas, lo que quedaba por saber es este coste, y se mide aquí.
 - Si no cabe en 15 ms, la sesión para y lo dice: el arreglo (solo lo que cambia, por bandas o repartido durante el día, la opción que planteó el usuario) es una historia nueva y puede tocar la regla 24.
+- La operación que vacía celdas no recorre el mapa: su coste es proporcional a las celdas que recibe. Quién la llama, y en qué paso, es de la 029.
 - La humedad entra por `ICellMoisture`, con un doble en las pruebas: no espera a hidrología.
 
 ## Fuera de alcance

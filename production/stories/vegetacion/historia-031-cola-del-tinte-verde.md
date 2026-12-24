@@ -1,7 +1,7 @@
 # Historia 031: El verde llega al terreno por partes
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 030
+> **Estado**: Bloqueada — espera a la 030 y la 030b
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -16,7 +16,7 @@
 **ADR**: [ADR-0017](../../../docs/40-decisiones/adr-0017-render-del-terreno.md) — terreno en pantalla (estado: aprobado)
 **Resumen del ADR**: 0017: el verde de la hierba es un canal de pintura del terreno con cuota y tope propios, repartido en fotogramas (D3, R21).
 **Versión del ADR**: 0017 = 2026-12-07 (nota 2026-12-16)
-**Ensamblado**: Presentation y Content
+**Ensamblado**: Presentation
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: la vista solo lee lo publicado.
@@ -24,8 +24,9 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
+- [ ] La réplica de la vista (`ValleyTerrainFeed.NewMirror`) incluye las dos capas de la 030, verde y seca; un test comprueba que sus identificadores son los que publica la simulación.
 - [ ] El verde y la hierba seca viajan juntos en cada trozo.
-- [ ] El verdor tiene su propia cuota y tope por fotograma, aparte de relieve y sustrato (R21), en `terrain_view.jsonc`.
+- [ ] El verdor tiene su propia cuota y tope por fotograma, aparte de relieve y sustrato (R21): los de `terrain_view.jsonc` (030b), con el valor medido aquí.
 - [ ] Un día que cambia todo el mapa se reparte en varios fotogramas, primero lo cercano, sin dejar trozos atrás al llegar el día siguiente.
 - [ ] Excavar sigue llegando a pantalla igual de rápido mientras se sube verdor.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
@@ -39,9 +40,8 @@
 ## Archivos
 - src/Presentation/View/GreeneryFeed.cs (nuevo)
 - src/Presentation/View/IGreeneryTarget.cs (nuevo)
-- data/game/terrain_view/terrain_view.jsonc
-- data/game/terrain_view/terrain_view.schema.json
-- src/Content/TerrainViewBinding.cs
+- src/Presentation/View/ValleyTerrainFeed.cs
+- data/game/terrain_view/terrain_view.jsonc (solo las cifras de cuota y tope)
 - Test: tests/Presentation.Tests/View/GreeneryFeedTests.cs (nuevo)
 
 ## Casos de prueba
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 030.
+- Depende de: 030, 030b.
 - Desbloquea: 032.
 
 ## Definición de hecho (copiada de CLAUDE.md)

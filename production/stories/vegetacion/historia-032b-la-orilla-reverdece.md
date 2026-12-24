@@ -1,11 +1,11 @@
-# Historia 032: La orilla reverdece en pantalla
+# Historia 032b: La orilla reverdece en pantalla
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 031
+> **Estado**: Bloqueada — espera a la 032
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
-> **Rama**: historia/vegetacion-032-la-orilla-reverdece
+> **Rama**: historia/vegetacion-032b-la-orilla-reverdece
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24
 
@@ -29,34 +29,35 @@
 - [ ] La hierba rala de la arena (h 0,375 como mucho) se reconoce como verde a la altura normal de juego. En la grava (0,125) se anota cómo se ve (épica, pregunta 14).
 - [ ] La franja de 2 a 4 m junto a una zanja con agua se distingue con la cámara a la altura normal de juego, sin dientes de sierra.
 - [ ] La hierba se distingue también en gris, por la textura y no solo por el color.
-- [ ] Los colores están en `data/`. Capturas sin hierba, verde y agostada, revisadas por el usuario.
+- [ ] Los colores y la curva entre h y el color son los de `data/` (030b): cambiarlos allí cambia lo que se ve, sin tocar el código. Capturas sin hierba, verde y agostada, revisadas por el usuario.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
 - `godot-shaders-specialist` revisa antes de `Implementada`.
 - Hierba con volumen (briznas): después del MVP.
 - Las capturas de esta historia se hacen con datos de hierba de prueba; la escena real con agua es de la 039. Así no espera a hidrología.
-- La curva entre h y el color está en `data/`: es lo que permite que una hierba rala se note sin tocar la simulación.
+- La curva entre h y el color (030b) es lo que permite que una hierba rala se note sin tocar la simulación.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
 - src/Game/Terrain/terrain_surface.gdshader
-- src/Game/Terrain/Terrain3DView.cs
-- src/Game/Terrain/GreeneryTextures.cs (nuevo)
+- src/Game/Terrain/Terrain3DView.cs (da al sombreador las texturas de la 032 y el aspecto)
+- src/Game/Valley/GreeneryLookConversion.cs (nuevo; de los datos de la 030b a lo que lee el sombreador)
 - src/Game/Valley/ValleyView.cs
+- Test: tests/Presentation.Tests/Terrain/GreeneryLookConversionTests.cs (nuevo)
 
 ## Casos de prueba
 Preparación: partida con la semilla de prueba y la escena de los criterios. Qué mirar y condición de paso: cada criterio, en captura.
 
 ## Evidencias
-**Tipo**: Visual · **Exigido**: captura con godot-mcp-runtime en `production/informes/evidencias/vegetacion-032/` y revisión del usuario anotada.
+**Tipo**: Visual · **Exigido**: captura con godot-mcp-runtime en `production/informes/evidencias/vegetacion-032b/` y revisión del usuario anotada.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 031.
+- Depende de: 030b, 032.
 - Desbloquea: 039.
 - Conflictos: En serie con render 023b-2 y 023c y con r747 (`ValleyView.cs`).
 

@@ -39,6 +39,7 @@
 ## Archivos
 - src/Simulation/Vegetation/HerbaceousLayer.cs
 - src/Simulation/Vegetation/VegetationDayProcess.cs
+- src/Simulation/Vegetation/HerbaceousHashing.cs
 - src/Simulation/Vegetation/HerbaceousSaving.cs
 - Test: tests/Simulation.Tests/Vegetation/HerbaceousStartTests.cs (nuevo)
 
