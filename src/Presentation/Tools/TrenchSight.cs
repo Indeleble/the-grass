@@ -61,7 +61,8 @@ public sealed class TrenchSight(
         }
     }
 
-    private bool Excavates => tool.Options.SubTool == SubTool.Excavate;
+    // With no tool open no unconfirmed plan is seen (layout tools, rule 7); the plan itself stays.
+    private bool Excavates => _selector.Active is not null && tool.Options.SubTool == SubTool.Excavate;
 
     /// <summary>What the preview answered for the plan; null while it calculates.</summary>
     public void ShowResult(PreviewResult? result) => (_result, _stale) = (result, true);
