@@ -1,13 +1,13 @@
 # Historia 023b-2: Caminos en el sombreador del terreno
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la [023b-1](historia-023b-1-almacen-de-teselas-de-camino.md) y a la [020a](historia-020a-faldon-y-borde-del-mapa.md): mismo `ValleyView.cs`, y el sombreador si la 020a lo toca). 4 archivos de producción contados contra `main` en `74c2833c` (2026-12-22, sesión r623). Pide revisión del `godot-shaders-specialist` antes de Implementada y capturas revisadas por el usuario
+> **Estado**: Lista (2026-12-24, sesión r759: 023b-1, 020a, 027 y 028b-2 están en `main`; 5 archivos de producción contados contra `main` en `9b27c417`). Se reparte tras integrar r747, que reclama `ValleyView.cs`. Pide revisión del `godot-shaders-specialist` antes de Implementada y capturas revisadas por el usuario
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
 > **Rama**: la que dé la principal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-22
+> **Última actualización**: 2026-12-24
 
 ## Contexto
 Parte 2 de 3 de la [023b](historia-023b-sombreador-de-caminos.md). El sombreador del terreno (027, con el color de la 028b-2) lee el almacén de la 023b-1 y pinta la franja del camino sobre el color del sustrato. Se verifica con una **muestra de teselas** compilada solo en el editor y en Debug, sin red de caminos (la red llega en la 023c). Contrato del campo: puntos 1 a 3 de la 023b; el 4 (trama) cae con CA-H023b-3.
@@ -38,7 +38,7 @@ Parte 2 de 3 de la [023b](historia-023b-sombreador-de-caminos.md). El sombreador
 ## Notas de implementación
 - **Se amplía `terrain_surface.gdshader`** (027 y 028b-2), sin sombreador nuevo: el material tiene uno solo y otro desharía la media celda.
 - **Lectura**: índice de capa con `texelFetch` en la indirección (por trozo); distancia con cuatro `texelFetch` de la capa e interpolación a mano; tipo de la muestra más cercana; con distancia ≥ margen, tipo `None`. El filtro del motor no se usa (mezclaría tipos).
-- **Parámetros**: `Terrain3DRoadField` (023b-1) enlaza la matriz, la indirección y el aspecto de `TerrainBuildSource.Roads` con `set_shader_param` en `Build`. Ningún `uniform` de aspecto con valor por defecto.
+- **Parámetros**: la 023b-1 dejó las texturas en `RoadTileTextures` (`Layers`, `Indirection`), no en un `Terrain3DRoadField`. `Terrain3DRoadField` (nuevo, estático) convierte `TerrainView` en `TerrainRoadSource` y enlaza en el material, con `set_shader_param`, las dos texturas, los tamaños del campo y el aspecto; `Terrain3DView.Build` lo llama tras crear el terreno y guarda lo mínimo para ello. Ningún `uniform` de aspecto con valor por defecto. Sin `Roads` en la fuente, el terreno se ve como hoy.
 - **Muestra** (`RoadFieldSampleTiles.cs`, solo `#if TOOLS`, como `RoadScenarioRunner`): con `--road-field-sample` en la línea de órdenes, `ValleyView` le pasa el adaptador cuando el terreno está construido y la muestra genera con `RoadFieldTile.Generate` (022) y escribe en el puerto unas secciones fijas junto al centro del mapa: un tramo recto construido con el borde en una coordenada conocida, uno diagonal que cruza dos trozos, una unión de tres ramas, un tramo en obras y uno sobre cada sustrato visible. Las capturas se hacen con el camino del puente de la 028b-2 (Godot lanzado a mano y `run_project attach:true`; `run_script` pide confirmación). `[PREGUNTA: aplicada la recomendada: muestra por línea de órdenes, sin `run_script`, para que una sesión sin ventana pueda capturar]`
 
 ## Fuera de alcance
@@ -46,11 +46,14 @@ Parte 2 de 3 de la [023b](historia-023b-sombreador-de-caminos.md). El sombreador
 
 ## Archivos
 - src/Game/Terrain/terrain_surface.gdshader (de 027)
-- src/Game/Terrain/Terrain3DRoadField.cs (de 023b-1: enlaza los parámetros)
+- src/Game/Terrain/Terrain3DRoadField.cs (nuevo: convierte los datos y enlaza los parámetros)
+- src/Game/Terrain/Terrain3DView.cs (llama al enlace en `Build`)
 - src/Game/Valley/ValleyView.cs (de 019a: `Roads` en la fuente desde `BaseGameContent`, y la muestra; permiso P-S, D128)
 - src/Game/Valley/RoadFieldSampleTiles.cs (nuevo, solo `TOOLS`)
 
-4 archivos de producción.
+5 archivos de producción, contados el 2026-12-24.
+
+**Lo que falla hoy** (`9b27c417`): `terrain_surface.gdshader:18` es el único `uniform` propio, sin nada de caminos, y `ALBEDO` (línea 687) sale solo del color del sustrato; `Terrain3DView.cs:78` y `:100-101` crean las texturas pero `ApplySurfaceShader` (`:237-253`) solo pone `draw_offset_m` y `_background_mode`; `ValleyView.cs:138` construye la fuente sin `Roads`.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
