@@ -84,6 +84,8 @@ public sealed class SoilLayers
         _derivedVersions[chunk.Value] = source._derivedVersions[chunk.Value];
     }
 
+    internal GridShape Shape => _terrain.Shape;
+
     public SoilCellLayers At(CellIndex cell) => _cells[cell.Value];
 
     /// <summary>Derives again the chunks whose columns have changed since they were last derived.</summary>

@@ -96,8 +96,9 @@ internal sealed class SoilStep(GridShape shape, IPartitionRunner partitions)
     }
 
     /// <exception cref="ArgumentException">
-    /// Soil work before any ground, whose water would be lost; a storm that would also rain on its own; or
-    /// percolation factors that are not one per reach of the ground.
+    /// Soil work before any ground, whose water would be lost; a ground of another grid or whose dry moisture is not
+    /// a fraction; a storm that would also rain on its own; or percolation factors that are not one per reach of the
+    /// ground.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">A dirty chunk beyond the map.</exception>
     public void ThrowIfNotFitting(WaterStepInput input)
@@ -112,11 +113,12 @@ internal sealed class SoilStep(GridShape shape, IPartitionRunner partitions)
             throw new ArgumentException("The rain of a step comes from its storm or from its regions.", nameof(input));
         }
 
-        ThrowIfFactorsNotOnePerReach(input);
-        foreach (var chunk in input.SoilGround?.DirtyChunks ?? [])
+        if (input.SoilGround is { } ground)
         {
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunk.Value, shape.ChunkCount, nameof(input));
+            ThrowIfNotOfThisMap(ground);
         }
+
+        ThrowIfFactorsNotOnePerReach(input);
     }
 
     /// <summary>The ground, the additions and the storm of a step, before its first water substep.</summary>
@@ -170,6 +172,29 @@ internal sealed class SoilStep(GridShape shape, IPartitionRunner partitions)
 
     private static bool HasWork(WaterStepInput input) =>
         input.SoilSubstep is not null || input.SoilAdditions.Count > 0 || input.Storm is not null;
+
+    private void ThrowIfNotOfThisMap(SoilGround ground)
+    {
+        // The reaches only know their cells: those of the whole map.
+        var isOfAnotherGrid = ground.Layers.Shape != shape || ground.Closed.Shape != shape
+            || (ground.Reaches is { } reaches
+                && Enumerable.Range(0, reaches.Count).Sum(reaches.CellCountOf) != shape.CellCount);
+        if (isOfAnotherGrid)
+        {
+            throw new ArgumentException("The ground of the soil is of another grid.", nameof(ground));
+        }
+
+        // Under none, a cell would give its neighbours more than it holds.
+        if (ground.DryMoistureQ16 is < 0 or > Whole)
+        {
+            throw new ArgumentException("The dry moisture of the ground is not a fraction.", nameof(ground));
+        }
+
+        foreach (var chunk in ground.DirtyChunks)
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunk.Value, shape.ChunkCount, nameof(ground));
+        }
+    }
 
     private void ThrowIfFactorsNotOnePerReach(WaterStepInput input)
     {

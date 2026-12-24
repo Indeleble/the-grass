@@ -134,5 +134,9 @@ internal sealed class RiverlessWaterSolver(IWaterSolver solver) : IWaterSolver
 
     public WaterState ExportState() => solver.ExportState();
 
+    public bool RunsSoilMoisture => solver.RunsSoilMoisture;
+
+    public IReadOnlyList<uint> TakePercolation() => solver.TakePercolation();
+
     public void Dispose() => solver.Dispose();
 }

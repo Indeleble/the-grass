@@ -46,6 +46,9 @@ public readonly record struct SoilSubstepInput(int NaturalDaysQ16, long Et0PerDa
 /// </summary>
 public sealed record WaterStepInput
 {
+    // One whole in Q16.
+    private const int WholeQ16 = 1 << 16;
+
     private readonly IReadOnlyList<BedElevationEdit> _elevationEdits = [];
     private readonly IReadOnlyList<ChannelEdit> _channelEdits = [];
     private readonly IReadOnlyList<WaterWithdrawal> _withdrawals = [];
@@ -56,6 +59,8 @@ public sealed record WaterStepInput
     private readonly IReadOnlyList<CellIndex> _outlets = [];
     private readonly IReadOnlyList<WaterDeposit> _soilAdditions = [];
     private readonly IReadOnlyList<int> _percolationFactorsQ16 = [];
+    private readonly SoilSubstepInput? _soilSubstep;
+    private readonly StormStep? _storm;
 
     /// <summary>By cell.</summary>
     public IReadOnlyList<BedElevationEdit> ElevationEdits
@@ -132,7 +137,21 @@ public sealed record WaterStepInput
     public SoilGround? SoilGround { get; init; }
 
     /// <summary>Null in a step without a soil substep.</summary>
-    public SoilSubstepInput? SoilSubstep { get; init; }
+    /// <exception cref="ArgumentOutOfRangeException">A negative time or demand.</exception>
+    public SoilSubstepInput? SoilSubstep
+    {
+        get => _soilSubstep;
+        init
+        {
+            if (value is { } substep)
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(substep.NaturalDaysQ16, nameof(SoilSubstep));
+                ArgumentOutOfRangeException.ThrowIfNegative(substep.Et0PerDay, nameof(SoilSubstep));
+            }
+
+            _soilSubstep = value;
+        }
+    }
 
     /// <summary>Water put into the soil, by cell: it fills the gap of the layer and the rest goes to the sheet.</summary>
     public IReadOnlyList<WaterDeposit> SoilAdditions
@@ -145,7 +164,26 @@ public sealed record WaterStepInput
     }
 
     /// <summary>The storm of a game with soil water, in each of its steps; it stands in for <see cref="Rain"/>.</summary>
-    public StormStep? Storm { get; init; }
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// A negative depth, or two fractions that are not one after the other within the whole.
+    /// </exception>
+    public StormStep? Storm
+    {
+        get => _storm;
+        init
+        {
+            if (value is { } storm)
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(storm.TotalDepth, nameof(Storm));
+                ArgumentOutOfRangeException.ThrowIfNegative(storm.CumulativeBeforeQ16, nameof(Storm));
+                ArgumentOutOfRangeException.ThrowIfLessThan(
+                    storm.CumulativeAfterQ16, storm.CumulativeBeforeQ16, nameof(Storm));
+                ArgumentOutOfRangeException.ThrowIfGreaterThan(storm.CumulativeAfterQ16, WholeQ16, nameof(Storm));
+            }
+
+            _storm = value;
+        }
+    }
 
     /// <summary>
     /// How much of the percolation of each reach of the aquifer goes through in this step, in Q16 (ADR-0013 D6);
@@ -158,7 +196,7 @@ public sealed record WaterStepInput
         init
         {
             ArgumentNullException.ThrowIfNull(value, nameof(PercolationFactorsQ16));
-            _percolationFactorsQ16 = value.All(factor => factor is >= 0 and <= 1 << 16)
+            _percolationFactorsQ16 = value.All(factor => factor is >= 0 and <= WholeQ16)
                 ? Array.AsReadOnly(value.ToArray())
                 : throw new ArgumentException("A percolation factor is not a fraction.", nameof(PercolationFactorsQ16));
         }
