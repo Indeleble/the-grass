@@ -1,7 +1,7 @@
 # Historia 037: Una parte con aviso y con ajuste muestra el aviso
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (falta contar los archivos de producción contra `main`: el enum `PlanPartClass` lo usan el resumen, la confirmación, el modelo de marcas y el dibujo; si salen más de 5, partir)
+> **Estado**: Bloqueada (2026-12-24, sesión r759: el defecto no se puede dar hoy, porque ningún evaluador da aviso y ajuste en la misma parte. Disparador: la primera historia que añada un motivo de aviso a `RoadPlanEvaluator` o un ajuste a `TerraformingPlanEvaluator` la incluye en sus criterios)
 > **Capa**: Núcleo (evaluador) y Presentación · **Tipo**: Lógica · **Estimación**: S-M
 > **Origen**: hallazgo r343-a de la revisión previa de la 018b-1a (`previa-r343-herramientas-018b-1a.md`, repaso): `RoadPlanEvaluator.cs:111-112` toma la clase más alta de las razones, y `PlanPartClass` solo tiene `Buildable < Adjusted < NotBuildable`; el aviso es «Buildable con alguna razón», así que una parte con razón de aviso y de ajuste sale `Adjusted` y su aviso no se cuenta ni se muestra.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 3: «Si una parte tiene varias causas, su estado es el más grave (no construible > con aviso > ajustada > construible) y muestra todos los motivos» · **ADR**: ADR-0011 (aprobado)
@@ -13,7 +13,11 @@
 - [ ] CA-H037-4: el resultado de la evaluación es determinista y no cambia el hash de la partida (la vista previa no se guarda).
 
 ## Archivos
-Por contar contra `main`. Candidatos: src/Simulation/Preview/PlanEvaluation.cs (clase «con aviso» explícita en vez de «Buildable con razón»), src/Simulation/Roads/RoadPlanEvaluator.cs, src/Presentation/Tools/PlanSummary.cs, src/Presentation/Tools/PlanMarkModel.cs, src/Presentation/Tools/PlanConfirmation.cs; más lo que consuma el enum. `[PREGUNTA: aplicada la recomendada: añadir una clase explícita «con aviso» al enum en lugar de interpretar Buildable+razón; si el recuento pasa de 5, partir en evaluador y consumidores]`.
+Contados contra `main` en `9b27c417`: **1 de producción**, `src/Simulation/Roads/RoadPlanEvaluator.cs` (lo reclama `r691-079b`). `ClassOf` (`:111-112`) aplica el orden de la regla 3 y deja la parte como «Buildable con razón», que `PlanSummary.IsWarning` (`PlanSummary.cs:36`) y `PlanConfirmation.cs:246` ya cuentan como aviso: no hace falta un valor nuevo en `PlanPartClass`.
+
+**Por qué no es alcanzable**: `ClassedReason` (`RoadPlanEvaluator.cs:116-129`) solo crea motivos de ajuste y de no construible; el único aviso del código es `TerraformingPlanEvaluator.cs:106`, y ese evaluador no ajusta. No hay fallo que escribir como test sin inventar un motivo.
+
+**El dibujo** (CA-H037-2): `PlanMarkClass` no tiene clase «con aviso» y `PlanGhost.ClassOf` (`PlanGhost.cs:252-257`) pinta hoy como construible una parte avisada, también la del tramo sin excavar. Marcarlo en el plano no cabe en esta historia y queda para la que dé aspecto a los avisos.
 
 ## Dependencias
 - Depende de: 018b-1a (Implementada, integrada: deja un único predicado de aviso). Desbloquea la comprobación en pantalla de la 018b-1b.
