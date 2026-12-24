@@ -33,7 +33,7 @@ public sealed class JunctionMeasuresTests
     public void TooSteep_ARampRoundATightCurve_IsMeasuredAlongItsInnerEdge(int turn, int profileTenthMm, bool steep)
     {
         var axis = HalfCircle(turn).AsMemory();
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm).ToList();
 
@@ -45,7 +45,7 @@ public sealed class JunctionMeasuresTests
     public void TooSteep_TheAxisOfTheSameCurve_IsNotSteep()
     {
         var axis = HalfCircle(1).AsMemory();
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits with { WidthMm = 0 }, _ => 16_000);
 
@@ -59,7 +59,7 @@ public sealed class JunctionMeasuresTests
     public void TooSteep_AStraightRampOfSeveralChords_IsAsBefore(int profileTenthMm, bool steep)
     {
         var axis = new Mm2[] { new(0, 0), new(1_200, 900), new(4_000, 3_000), new(16_000, 12_000) }.AsMemory();
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm).ToList();
 
@@ -72,11 +72,23 @@ public sealed class JunctionMeasuresTests
     public void TooSteep_AnAxisThatTurnsBackOnItself_IsSteepAndDoesNotFail()
     {
         var axis = new Mm2[] { new(0, 0), new(10_000, 0), new(0, 1) }.AsMemory();
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => 16_000).ToList();
 
         Assert.Equal([(CutMm, CutMm + RampMm)], faults);
+    }
+
+    // A stroke of lines through every vertex of an axis.
+    internal static Stroke Polyline(ReadOnlySpan<Mm2> axis)
+    {
+        var points = new StrokePoint[axis.Length];
+        for (var i = 0; i < axis.Length; i++)
+        {
+            points[i] = new(axis[i]);
+        }
+
+        return new(points, new Primitive[axis.Length - 1]);
     }
 
     // Half a turn from the origin heading east, to one side or the other, in chords of 15°.

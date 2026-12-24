@@ -15,7 +15,8 @@ internal readonly record struct PlatformEnd(long CutMm, PlatformPlane Plane);
 
 /// <summary>A piece of a plan section with a platform at one of its ends or at both.</summary>
 /// <param name="Axis">A slice of the axis of its section.</param>
-internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEnd? From, PlatformEnd? To);
+/// <param name="Stroke">The stroke of its section, which says where the axis is a line and where an arc.</param>
+internal readonly record struct RampedPiece(ReadOnlyMemory<Mm2> Axis, PlatformEnd? From, PlatformEnd? To, Stroke Stroke);
 
 /// <summary>What the ramps of a section are checked with.</summary>
 /// <param name="RampMm">`junction_ramp_m`.</param>
@@ -59,7 +60,7 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
             }
 
             var axis = plan[(int)index].Axis;
-            var piece = _pieces.GetValueOrDefault((int)index, new(axis, null, null));
+            var piece = _pieces.GetValueOrDefault((int)index, new(axis, null, null, plan[(int)index].Stroke));
             var end = new PlatformEnd(cut.CutMm, plane);
             _pieces[(int)index] = axis.Span[0] == cut.Node ? piece with { From = end } : piece with { To = end };
         }
