@@ -28,7 +28,7 @@
 Producción: 5 (contados contra `a39f5a14`).
 - src/Presentation/Tools/CostTexts.cs (nuevo: recibe `KnownCosts` y las conversiones de `ToolPanel.cs`; mover lo de caminos va en un commit `refactor(...)` aparte)
 - src/Game/Tools/ToolPanel.cs (`ToolPanelState.CanCancel`, evento del botón, botón creado en código como los de subherramienta, visible solo con la herramienta de terreno; tiene 337 líneas y con `CostTexts` fuera no debe crecer)
-- src/Game/Tools/TerrainToolNode.cs (une el evento con `TerrainToolFeed.Cancel` y añade `CanCancel` al estado que pasa al panel)
+- src/Game/Tools/TerrainToolNode.cs (une el evento con `TerrainToolFeed.Cancel` y pone `CanCancel` directamente en el `ToolPanelState` que pasa al panel, `Shown(state) with { CanCancel = … }`, sin pasar por `PanelPlanState` ni tocar `ActivePanelSource.cs`)
 - data/locale/en/tools.po
 - data/locale/es/tools.po
 

@@ -20,19 +20,20 @@ En H3 (modo de validación, sin colonos) **sí se puede cancelar una zanja confi
 **Ensamblados**: Presentation · **APIs de Godot**: ninguna
 
 ### Qué hay hoy (leído en el código, `a39f5a14`)
-- El resultado de `terraforming.confirm` es el id del encargo, o del primero del lote (`ConfirmWorkOrderHandler.cs:32-42`), y llega en `TrackedOrder.ResultValue`. `OrderTracker.TakeSettled` entrega cada orden una sola vez por id de herramienta: la de confirmar la recoge `TerrainConfirmation` (`TerrainPlanController.cs:375-397`).
-- `PublishedEarthworks.Orders` publica id e `IsUnfinished`, **no** el estado ni el lote.
-- Cancelar un miembro de un lote cancela los demás que sigan cancelables, pero el encargo que se nombra tiene que serlo (`CancelWorkOrderHandler.cs:43-55`). Cancelar solo vale sin empezar o empezado.
+- La herramienta no manda lotes: `TerraformingPlanEvaluator.CommandOf` arma un solo `ConfirmWorkOrderCommand` sin `Batch`, con todos los trazos del plano en un único encargo (087; la 089b igual para el relleno).
+- El resultado de `terraforming.confirm` es el id del encargo (`ConfirmWorkOrderHandler.cs:32-42`), y llega en `TrackedOrder.ResultValue`. `OrderTracker.TakeSettled` entrega cada orden una sola vez por id de herramienta: la de confirmar la recoge `TerrainConfirmation` (`TerrainPlanController.cs:375-397`).
+- `PublishedEarthworks.Orders` publica id e `IsUnfinished`, **no** el estado.
+- Cancelar solo vale sin empezar o empezado (`CancelWorkOrderHandler.cs:43-55`).
 - `TerrainPlanController.cs` tiene 424 líneas: la lógica nueva va a `TerrainOrderCancel.cs`; en el controlador solo se enlaza.
 
 ## Criterios de aceptación
-- [ ] `TerrainOrderCancel` recuerda el último encargo confirmado y aceptado: `ResultValue` y el número de partes del comando enviado (`Batch.Length + 1`). Test antes que la implementación (aserción que falla: tras una confirmación aceptada, `CanCancel` sigue en `false`).
-- [ ] `CanCancel` es `true` mientras algún encargo de ese lote salga como sin terminar en la publicación más reciente, y `false` si ya no sale ninguno, no hay encargo o ya se pidió cancelar. La publicación no distingue el cierre: en ese paso el dueño rechaza.
-- [ ] `Cancel()` envía exactamente un `CancelWorkOrderCommand` por `OrderTracker` con un id de herramienta propio (`terrain_cancel`), nombrando el primer encargo del lote que siga sin terminar, y deja `CanCancel` en `false`; si no se puede cancelar, no envía nada. Caso de lote: con el primer trazo terminado y el segundo sin terminar, se sigue pudiendo cancelar. `[PREGUNTA: aplicada la recomendada: los ids de un lote son consecutivos desde ResultValue (se crean seguidos en ConfirmWorkOrderHandler.Apply); el test de cruce lo comprueba, y si no se cumple la sesión para y lo dice]`
+- [ ] `TerrainOrderCancel` recuerda el último encargo confirmado y aceptado: solo su `ResultValue`. Test antes que la implementación (aserción que falla: tras una confirmación aceptada, `CanCancel` sigue en `false`).
+- [ ] `CanCancel` es `true` mientras ese encargo salga como sin terminar en la publicación más reciente, y `false` si ya no sale así, no hay encargo o ya se pidió cancelar. La publicación no distingue el cierre: en ese paso el dueño rechaza.
+- [ ] `Cancel()` envía exactamente un `CancelWorkOrderCommand` por `OrderTracker` con un id de herramienta propio (`terrain_cancel`), nombrando ese encargo, y deja `CanCancel` en `false`; si no se puede cancelar, no envía nada.
 - [ ] Un rechazo del dueño deja en el estado de `TerrainToolFeed` la clave `tools.cancel.rejected` (en `en` y `es`) hasta la siguiente confirmación o el siguiente cambio del plano.
 - [ ] `TerrainToolFeed` expone `CanCancel` y `Cancel` con la herramienta abierta (`false` y nada con ella cerrada), y `Frame` devuelve `true` cuando cambia `CanCancel` o el rechazo aunque el plano no cambie.
 - [ ] `CancelWorkOrderCommand` y `WorkOrderId` se añaden a la lista de `ArchitectureTests.cs` en el commit del test que los nombra.
-- [ ] Cruce (práctica 5; test de caracterización en `Simulation.Tests`, con agua real): una zanja con un corte Bajo agua se cancela, pasan los pasos del cierre y las mismas celdas vuelven a ser construibles (sin `overlaps_work_order`). Incluye el lote de dos trazos con el primero terminado, cancelado por el id del segundo.
+- [ ] Cruce (práctica 5; test de caracterización en `Simulation.Tests`, con agua real): una zanja con un corte Bajo agua se cancela, pasan los pasos del cierre y las mismas celdas vuelven a ser construibles (sin `overlaps_work_order`). Incluye un plano de dos trazos en un solo encargo, con los tramos de uno terminados y los del otro no, cancelado con ese único id.
 
 ## Archivos
 Producción: 5 (contados contra `a39f5a14`).
