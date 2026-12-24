@@ -12,7 +12,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-H018-1: una necesidad con `lethal: false` y `lethal_exhausted_h` carga con `LethalExhaustedHours` nulo y nadie muere por ella. Hoy falla: el valor no es nulo.
-- [ ] CA-H018-2: una necesidad `lethal: true` cuyo ID no tiene causa de muerte da un error de contenido con su línea y el ID. Hoy falla: la carga no da ningún error.
+- [ ] CA-H018-2: una necesidad `lethal: true` cuyo ID no tiene causa de muerte da un error de contenido con su línea y el ID, también si es de tipo `condition` (`NeedErrors` sale antes para ellas, `NeedsRules.cs:36-39`). Hoy falla: la carga no da ningún error.
 - [ ] CA-H018-3: con datos sin necesidad de fuente `activity`, `ExhaustedRest` y el proceso de necesidades se construyen y dan un paso sin descanso forzado. Hoy falla: `InvalidOperationException`.
 - [ ] CA-H018-4: con los datos base, `data_hash` y el punto del día 1 12:00 no cambian.
 

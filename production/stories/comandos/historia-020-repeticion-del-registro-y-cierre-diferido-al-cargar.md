@@ -13,7 +13,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-H020-1: una orden del jugador cuyo manejador lanza queda en el registro (no aplicada) y la excepción sigue saliendo. Hoy falla: el registro está vacío.
-- [ ] CA-H020-2: repetir un registro sobre otro estado inicial da error en el primer paso cuyo resultado o secuencia difiere, diciendo paso y secuencia. Hoy falla: no hay error.
+- [ ] CA-H020-2: repetir un registro sobre otro estado inicial da error en el primer paso cuyo resultado o secuencia difiere, diciendo paso y secuencia. Cada paso se comprueba en el `FeedStep` siguiente; el último del registro, con un cierre explícito de la repetición (`OrderLogReplay`). Hoy falla: no hay error.
 - [ ] CA-H020-3: con una repetición en curso, `Submit`, un lote y `TryWithdraw` de fuera se rechazan; al darse la última orden, vuelven a aceptarse. Empezar una repetición con órdenes en cola es un error. Hoy falla: se aceptan.
 - [ ] CA-H020-4: cargar un cierre pendiente con `DueStep` ≤ `context.Header.Step` da `InvalidDataException`; con `Header.Step + 1` carga y se ejecuta en el paso siguiente. Hoy falla: carga sin error.
 

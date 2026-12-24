@@ -7,20 +7,20 @@
 
 ## Defectos comprobados en el código
 - `TextCatalogue.cs:111` y `235-241` guardan los diagnósticos en una lista que nadie lee (`GameTexts.cs` no la toca).
-- `TextBootstrap.cs:37-38` pasa firmas vacías: un texto base con `{x_gender}` o `{x_sex}` es «parámetro no entregado» y bloquea el arranque (`EntryValidator.cs:189-194`).
+- `TextBootstrap.cs:37-38` pasa firmas vacías: un texto con `{x_gender}` o `{x_sex}`, en inglés o en otro idioma, es «parámetro no entregado» y bloquea el arranque (`EntryValidator.cs:189-194`).
 - `LanguageChooser.cs:39` es un segundo evento de cambio, sin ningún suscriptor en `src/`.
 - `LanguageSwitcher.cs:41-47` notifica siempre, también cuando `SetLocale` ya ha notificado.
 
 ## Criterios de aceptación
 - [ ] CA-H027-1: el catálogo avisa de cada diagnóstico nuevo (clave ausente, fallo de composición, suscriptor que falla), una vez por idioma y clave. Primero la firma; hoy falla por aserción: cero avisos.
 - [ ] CA-H027-2: `GameTexts` escribe cada aviso con `GD.PushWarning` o `GD.PushError` según su gravedad, incluidos los anteriores a suscribirse. Se verifica en una ejecución con una clave ausente (salida de Godot en las evidencias).
-- [ ] CA-H027-3: `TextBootstrap.Load` con un texto base en inglés que usa `{item_gender, select, …}` y otro con `{who_sex, select, …}` no bloquea. Hoy falla: `BlocksStartup` es true.
-- [ ] CA-H027-4: un `_gender` en una traducción sin el hueco en el inglés sigue dando error.
+- [ ] CA-H027-3: `TextBootstrap.Load` con un texto base en inglés que usa `{item_gender, select, …}` y otro con `{who_sex, select, …}` no bloquea; tampoco una base cuyo inglés es «{resource} depleted», sin sufijo, y cuyo español usa `{resource_gender, select, …}` (ADR-0027 D5). Hoy fallan los dos casos: `BlocksStartup` es true.
+- [ ] CA-H027-4: un `X_gender` sin el hueco `X` en el inglés sigue dando error.
 - [ ] CA-H027-5: `LanguageChooser` no declara eventos (test por reflexión). Hoy falla: declara uno. Se ajusta `LanguageChooserTests`.
 - [ ] CA-H027-6: al cambiar de idioma cada control recibe una sola notificación; recomponer con el mismo idioma sigue notificando. Se verifica contando en una ejecución de Godot (sin test automático).
 
 ## [PREGUNTA: aplicada la recomendada]
-No hay tabla de tipos de parámetro: la firma se deduce del inglés del juego base (`x_gender` → contenido, `x_sex` → colono).
+No hay tabla de tipos de parámetro: el tipo de `X` se deduce de los sufijos usados en cualquier idioma (`X_gender` → contenido, `X_sex` → colono), siempre que el inglés del juego base tenga el hueco `X`.
 
 ## Archivos (5, recontados)
 `src/Presentation/Text/TextCatalogue.cs`, `LanguageChooser.cs`, `src/Game/Text/GameTexts.cs`, `TextBootstrap.cs`, `LanguageSwitcher.cs`. `ParameterCollector` es `internal`: la deducción se hace en `TextBootstrap` sin usarlo, o se para si pide un sexto archivo.
