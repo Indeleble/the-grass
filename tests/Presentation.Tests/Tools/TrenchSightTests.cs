@@ -53,7 +53,7 @@ public class TrenchSightTests
         var evaluation = new PlanEvaluation();
         evaluation.AddPart(
             PlanPartClass.Buildable, new PlanReason(TerraformingPlanEvaluator.SegmentNotExcavated, 116));
-        _sight.ShowResult(PreviewResult.Success("trench", 1, _plan.Version, evaluation));
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
 
         var drawing = _sight.TakeDrawing();
 
@@ -78,7 +78,8 @@ public class TrenchSightTests
     }
 
     [Fact]
-    public void TheLabelOfTheCursor_SaysTheWidthAndTheDepth() => Assert.Equal("2.0 m · 1.00 m", _sight.SizeText);
+    public void TheLabelOfTheCursor_SaysTheWidthAndTheDepth() =>
+        Assert.Equal("2.0\u00a0m · 1.00\u00a0m", _sight.SizeText);
 
     [Fact]
     public void TheGhost_FollowsTheCursorFromTheLastPoint_AndGoesWithIt()

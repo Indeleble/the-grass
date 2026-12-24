@@ -40,7 +40,6 @@ public partial class ValleyView : Node3D
     private RoadToolNode _roadTool = null!;
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
-    private TerrainToolSession? _terrainSession;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
     private WaterSurfaceView _water = null!;
@@ -106,7 +105,7 @@ public partial class ValleyView : Node3D
         BuildSkirt();
         ShowTheWater();
         _roadSession?.Frame();
-        _terrainSession?.Frame();
+        _terrainTool.Frame();
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
         {
             GetTree().Quit();
@@ -154,8 +153,8 @@ public partial class ValleyView : Node3D
         var capture = CaptureBuilderOf(game);
 
         // The terrain feed goes under the roads one, which applies each publication to the capture both share.
-        var terrainFeed = TerrainToolFeedOf(
-            game, new TerrainTool(terrainPlan, trench, selector.Options(ToolKind.Terrain)), _previewWorker, networkTap, capture);
+        var terrain = new TerrainTool(terrainPlan, trench, selector.Options(ToolKind.Terrain));
+        var terrainFeed = TerrainToolFeedOf(game, terrain, _previewWorker, networkTap, capture);
         var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, terrainFeed, capture);
         _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water);
 
@@ -180,9 +179,8 @@ public partial class ValleyView : Node3D
         _roadTool.Attach(roadTool);
         _roadTool.DialogGuard = dialogGuard;
         _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _toolBar.Panel);
-        _terrainTool.Attach(TerrainToolSetupOf(game, ground, selector, terrainPlan, trench, controls));
+        _terrainTool.Attach(TerrainToolSetupOf(game, ground, selector, terrain, terrainFeed, controls));
         _terrainTool.DialogGuard = dialogGuard;
-        _terrainSession = new TerrainToolSession(terrainFeed, selector, _terrainTool, _toolBar.Panel);
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
 #if TOOLS
         var feed = _feed;
@@ -261,17 +259,19 @@ public partial class ValleyView : Node3D
     }
 
     private TerrainToolSetup TerrainToolSetupOf(
-        HostedGame game, TerrainHeightSampler ground, ToolSelector selector, ToolPlan plan, TrenchOptions trench,
+        HostedGame game, TerrainHeightSampler ground, ToolSelector selector, TerrainTool tool, TerrainToolFeed feed,
         ConvertedControls controls)
     {
         var layout = game.TerrainLayout;
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var quantities = new QuantityFormatter(
             _texts.Catalogue, _texts.Startup.Metadata, new HashSet<string>(StringComparer.Ordinal) { "m" });
+        var sight = new TrenchSight(game.RoadWorld.Shape, tool, _texts.Catalogue, quantities);
         return new TerrainToolSetup(
             _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, selector,
-            plan, trench, ground, game.RoadWorld.Shape, (float)layout.CellSideMetres, _previewWorker!,
-            new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys), quantities, _toolBar.Panel);
+            tool.Plan, tool.Trench, sight, ground, (float)layout.CellSideMetres, _previewWorker!,
+            new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys), _toolBar.Panel, feed,
+            _toolBar.Panel);
     }
 
     // The values of the drawing tools data are copied into the parameters of Presentation, which does not reference the
