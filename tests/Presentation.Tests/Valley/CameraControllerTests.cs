@@ -365,6 +365,50 @@ public sealed class CameraControllerTests
         Assert.Null(_controller.OrbitPoint);
     }
 
+    // CA-H018b2c-5 (previa r747): a dialog that opens takes the mouse from the drag that was going on.
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void CancelGesture_InTheMiddleOfADrag_TheCameraNoLongerFollowsThePointer(PointerButton button)
+    {
+        Drag(button, Middle, new ScreenPoint(900, 450));
+        var left = Desired;
+
+        _controller.CancelGesture();
+        _controller.PointerMoved(new ScreenPoint(1100, 600));
+
+        Assert.Equal(left, Desired);
+        Assert.Null(_controller.OrbitPoint);
+    }
+
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void CancelGesture_WithAButtonDownThatHasNotMoved_NoDragStartsLater(PointerButton button)
+    {
+        _controller.ButtonChanged(button, Middle, KeyModifiers.None, down: true);
+        var left = Desired;
+
+        _controller.CancelGesture();
+        _controller.PointerMoved(new ScreenPoint(1100, 600));
+        _controller.PointerMoved(new ScreenPoint(1101, 600));
+
+        Assert.Equal(left, Desired);
+    }
+
+    [Fact]
+    public void CancelGesture_AfterTheRelease_TheNextPressDragsAgain()
+    {
+        Drag(PointerButton.Middle, Middle, new ScreenPoint(900, 450));
+        _controller.CancelGesture();
+        _controller.ButtonChanged(PointerButton.Middle, Middle, KeyModifiers.None, down: false);
+        var left = Desired;
+
+        Drag(PointerButton.Middle, Middle, new ScreenPoint(900, 450));
+
+        Assert.NotEqual(left, Desired);
+    }
+
     [Fact]
     public void EffectiveAndClip_ComeFromTheRigAndTheClippingOfItsDistance()
     {
