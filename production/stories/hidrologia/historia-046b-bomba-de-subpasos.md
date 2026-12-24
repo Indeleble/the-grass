@@ -1,14 +1,14 @@
 # Historia 046b: Repartir los subpasos del agua entre fotogramas (TD-485)
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista (lanzar tras la 026 de render)
+> **Estado**: Lista (2026-12-24, sesión r759: 046a, 029e, 045, 024 y 026 están en `main`; 3 archivos de producción contados contra `9b27c417`). La sesión necesita lanzar Godot con ventana: los casos del arnés usan la GPU
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Modelo**: Opus, con revisión aparte (hilos y trabajo de GPU sobre el solver)
 > **Rama**: historia/hidrologia-046b-bomba-de-subpasos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-24
 
 ## Contexto
 Parte de la [046](historia-046-repartir-el-paso-del-agua-en-subpasos.md).
@@ -29,6 +29,8 @@ Parte de la [046](historia-046-repartir-el-paso-del-agua-en-subpasos.md).
 - Nadie lo usa: el proceso `water.step` llama a `water.Advance(int.MaxValue)` (`src/Simulation/Water/WaterProcesses.cs`) y `RenderThreadWaterSolver` lo pasa tal cual en una sola llamada al hilo de render.
 - `SessionHost._Process` ya tiene el sitio por fotograma: `Clock.Frame()` y después `RefreshSurface()`.
 - El hash y el guardado leen el agua con `WaterSimulation.Export()`, y `GpuWaterSolver.ExportState` rechaza un paso a medias.
+
+**Lo que falla hoy** (`9b27c417`): `RenderThreadWaterSolver.cs:16` corre todo el `Advance` en una sola llamada al hilo de render, y `WaterProcesses.cs:619` se lo pide con `int.MaxValue`; `GpuWaterPort` no tiene bomba y `SessionHost.cs:53-61` solo llama a `Clock.Frame()` y `RefreshSurface()`. `solver_gpu_budget_ms_per_frame` (`water_view.jsonc:25`) se lee en `WaterViewBinding.cs:47` y nada lo usa: `SessionHost` se lo pasa a la bomba desde el contenido de la partida creada.
 
 ## Enfoque
 - `RenderThreadWaterSolver` pasa a tener una cola FIFO de pasos: `BeginStep` y `Advance` anotan el trabajo y vuelven sin esperar al fotograma (`Advance` devuelve 0, así que `WaterProcesses` no cambia).
