@@ -257,15 +257,14 @@ public sealed class SoilBucketTests
     }
 
     [Fact]
-    public void Run_AccumulatesThePercolationOfEachCell()
+    public void Run_ReturnsThePercolationOfTheMap()
     {
         var ground = new Ground(Layer(180, 20), waterMm: 150);
         var conditions = new BucketConditions(0, ShadeVegQ16: 0);
 
-        ground.Bucket.Run(One / SubstepsPerDay, ground.Sheet, conditions);
+        var percolated = ground.Bucket.Run(One / SubstepsPerDay, ground.Sheet, conditions);
 
-        var percolated = ground.Bucket.PercolatedAt(Cell);
         Assert.True(percolated > 0);
-        Assert.Equal(Fine(150) - ground.Soil.WaterAt(Cell), percolated);
+        Assert.Equal(Cells * (Fine(150) - ground.Soil.WaterAt(Cell)), percolated);
     }
 }

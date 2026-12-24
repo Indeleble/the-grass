@@ -63,29 +63,41 @@ public sealed class Infiltration
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(runner);
         ArgumentOutOfRangeException.ThrowIfNegative(naturalDaysQ16);
-        for (var index = 0; index < sheet.Shape.CellCount; index++)
+
+        // One partition per row: the count comes from the map, never from the threads. Each cell only writes itself.
+        var width = sheet.Shape.WidthCells;
+        runner.Run(sheet.Shape.HeightCells, row =>
         {
-            var cell = new CellIndex(index);
-            var units = sheet.WaterAt(cell);
-            if (units == 0)
+            for (var index = row * width; index < (row + 1) * width; index++)
             {
-                continue;
+                TakeSheet(new CellIndex(index), naturalDaysQ16, sheet, conditions);
             }
+        });
+    }
 
-            var available = (units * Unit) + _soil.Remainders[index];
-            var capacity = checked(CapacityPerDay(cell, units, conditions) * naturalDaysQ16) >> Q16;
-            var taken = Math.Min(Math.Min(available, capacity), RoomOf(cell));
-            if (taken == 0)
-            {
-                continue;
-            }
-
-            // Whole units leave the sheet; what the layer does not take of the last one waits in the remainder.
-            var drawn = (Math.Max(0, taken - _soil.Remainders[index]) + Unit - 1) >> Q16;
-            sheet.SetWater(cell, units - (int)drawn);
-            _soil.Water[index] += (uint)taken;
-            _soil.Remainders[index] = (ushort)(_soil.Remainders[index] + (drawn << Q16) - taken);
+    private void TakeSheet(
+        CellIndex cell, int naturalDaysQ16, WaterState sheet, in InfiltrationConditions conditions)
+    {
+        var index = cell.Value;
+        var units = sheet.WaterAt(cell);
+        if (units == 0)
+        {
+            return;
         }
+
+        var available = (units * Unit) + _soil.Remainders[index];
+        var capacity = checked(CapacityPerDay(cell, units, conditions) * naturalDaysQ16) >> Q16;
+        var taken = Math.Min(Math.Min(available, capacity), RoomOf(cell));
+        if (taken == 0)
+        {
+            return;
+        }
+
+        // Whole units leave the sheet; what the layer does not take of the last one waits in the remainder.
+        var drawn = (Math.Max(0, taken - _soil.Remainders[index]) + Unit - 1) >> Q16;
+        sheet.SetWater(cell, units - (int)drawn);
+        _soil.Water[index] += (uint)taken;
+        _soil.Remainders[index] = (ushort)(_soil.Remainders[index] + (drawn << Q16) - taken);
     }
 
     private void TakeStorm(long rainUnits, WaterState sheet, in InfiltrationConditions conditions)
