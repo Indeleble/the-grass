@@ -1,29 +1,31 @@
 # Previa de `sesion/r752-fichas-errores-2` (r755, solo lectura)
 
-Diff `main...sesion/r752-fichas-errores-2` en `5d9be774`: 16 fichas, sin código. Contrastado leyendo `src/` y `data/` en `b43e3ae9`; no se ha ejecutado nada. Filtro sin modelo: no aplica (solo fichas).
+Primera pasada: 16 fichas en `5d9be774`. **Repaso: solo lo cambiado en `68f73bbf`** (13 fichas, sin código), contrastado leyendo `src/`, `tools/` y las especificaciones en `b43e3ae9`. No se ha ejecutado código.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 7
-Deuda solucionable pendiente: 2 (las filas de `_roads`, hallazgo 3; el comentario de la huella, hallazgo 7)
+Hallazgos abiertos: 4
+Deuda solucionable pendiente: 1 (TD-304, TD-306 y TD-441 sin destino seguro, hallazgo 11)
 
-## Hallazgos (rutas de `src/Simulation/` abreviadas)
-1. **Serio: necesidades 019, número repetido.** `main` ya tiene `historia-019-el-agua-bebida-sale-del-valle.md` y la 020 (`599dce39`, posterior a la base de la rama), con fila en la épica y citas en `deuda-tecnica.md`. Al integrar habría dos 019 y dos juegos de `CA-H019-n`. Arreglo: pasar a la 021 (archivo, título, criterios y reclamo).
-2. **Serio: terraformación 048, el diseño deja fuera el caso del nodo compartido.** Solo mira encargos «del mismo grupo», pero `OwnCells` quita celdas con `IsPlannedByRoad` e `IsOfEarlierSegment`, que usan `GoesWith`: mismo camino **o nodo compartido por dos caminos** (`WorkOrders.Roads.cs:105-139, 164-167, 241`).
-   - Escenario: el camino B acaba en un nodo de A, en obra, y sus únicas celdas por mover son las del nodo. B nace `Finished` y hace su superficie antes de la tierra de A, también tras el arreglo.
-   - «Sin terminar» debe excluir también `Cancelled` (como `IsEnded`); si no, cancelar A deja a B esperando siempre.
-   - Arreglo: usar `GoesWith`, y añadir un criterio de dos caminos con nodo común y otro de encargo anterior cancelado. `_nodeCells` y `TieAt` son privados de `WorkOrders`: entra `WorkOrders.Roads.cs` (3 archivos).
-3. **Medio: caminos 035, quedan filas muertas de camino.** `BuildRoadHandler` crea una fila con `AddRoad` por orden, y `WriteState` escribe `_roads` (`RoadNetwork.cs:73, 271`); nada la quita. Tras desmantelar un camino entero, la purga de tramos y nodos deja su `RoadId` en el hash y en el guardado, contra el título de la ficha. Arreglo: purgar también los caminos sin tramos, con su criterio. Mismo archivo.
-4. **Medio: ciclo de vida 040, falta un emisor del desbordamiento.** `AgeTable.Interpolated` (`AgeTable.cs:28-34`) multiplica y suma con `RatioMath` antes de llegar a `DeathRisk` y, por `FertilityTable`, a `ConceptionChance`. Una tabla con 10 decimales y una edad con 6 da denominadores de unos 7·10^19 y lanza ahí, fuera de los 3 archivos. Es el caso del mod que cita la ficha. Arreglo: añadir `AgeTable.cs` (4 archivos) y un criterio con edad entre dos puntos de la tabla.
-5. **Medio: ciclo de vida 041, no cabe en 5 archivos.** CA-H041-2 pide un solo máximo común divisor, pero los dos son privados (`RatioMath.cs:39`, `SettlerAge.cs:36`): abrir `RatioMath` es necesario, no opcional, y salen 6. La ficha está escrita para pararse. Arreglo: que la 040, que ya toca `RatioMath.cs`, deje accesible la reducción, o pasar TD-132 a la 040.
-6. **Medio: puntos en espera sin destino seguro** (regla 2 de «Antes de integrar, todo lo solucionable»). No arreglarlos hoy es correcto, pero «la historia de obras», «la que monte la humedad» o «la malla de caminos» no nombran nada vivo. Falta escribir el destino, y la fila de épica como encargo para la principal:
-   - TD-439: hidrología 033a (montaje del suelo).
-   - TD-482: épica `muros-editables` o herramientas 088d, que ya la cita como fuera de alcance.
-   - TD-486 y TD-517: fila en la épica `montaje`; TD-457: fila en `terraformacion`.
-   - Geometría 026: fila de la malla en la épica `caminos`, porque hoy la bloquea una historia que no existe.
-7. **Menor: terraformación 046, rutas y comentario.** Los lectores de captura están en `Preview/`, no en `World/Terraforming/Preview/`: con esas rutas el reclamo no los cubre. El comentario de `WorkOrderFingerprint.cs:47` («counts every cut as earth») pasará a ser falso y la ficha permite dejarlo así: corregirlo siempre, sin contarlo como archivo de lógica.
+## Hallazgos abiertos (todos salen de los arreglos del antiguo hallazgo 6)
+8. **Medio: terraformación 049, el criterio contradice la regla 3.** CA-H049-1 dice que «un corte en el mismo encargo» va antes que el muro que espera piedra. La regla 3, punto 2, solo exceptúa el corte **de roca** (y el muro de piedra); un corte de tierra que toca la línea sigue yendo después.
+   - Escenario: muro de piedra que espera, un corte de roca y otro de tierra junto a su línea. Con el criterio actual, un orden que adelante los dos pasa el test y quita el suelo junto al muro antes de levantarlo.
+   - Arreglo: «corte de roca» en CA-H049-1 y un criterio con los dos cortes (roca, muro, tierra). `PlannedSegment` no dice si da roca (`SegmentPlan.cs:21`): el parámetro nuevo tiene que llevar también qué cortes la dan. Sigue siendo un archivo.
+9. **Medio: hidrología 033b, TD-439 no cabe en los archivos contados.** `SessionLoad.cs` no basta: el valor de la cabecera viaja en `SessionRequest`, que está en `Session/GameSession.cs:30-45` (como `SavedTime`), y quien monta el suelo es `Session/SessionWater.cs` (033a). Salen 7 archivos, no 5, y `GameSession.cs` lo tiene reclamado r323.
+   - Arreglo: sacar TD-439 a una ficha propia (`SessionLoad.cs`, `GameSession.cs`, `SessionWater.cs`), bloqueada por la 033a, y dejar la 033b como estaba. La 038 enlazaría a esa ficha.
+10. **Medio: herramientas 088d, el ajuste del trazo deja huecos y no se vería.**
+    - «Gira cada tramo desde su primer punto»: en una línea con quiebros, el final girado de un tramo ya no coincide con el principio del siguiente, y la presa queda abierta en el quiebro. Arreglo: cada tramo empieza en el final ya ajustado del anterior, con un test de dos tramos a 30° cuyas celdas quedan unidas.
+    - «El dibujo muestra la línea ya ajustada»: `TrenchMarks.cs:65-77` dibuja `plan.Strokes`, que es el trazo sin ajustar, y la ficha dice que no cambia. Arreglo: que `TerrainPlanController.cs` (ya contado) ponga en el plano los puntos ajustados, con su test, y que se diga qué enseña el tramo hasta el cursor (`Ghost`, líneas 47-60).
+11. **Menor: geometría 026, el disparador no salta.** `comprobar-deuda.ps1` solo mira si la rama toca `JunctionElevation.cs` o su carpeta. Una malla en `Game` o `Presentation` que solo llame a `HeightOnStrip` no toca ninguna y no hay aviso. La épica `caminos` tampoco tiene fila de la malla. Arreglo: quitar esa frase y nombrar como destino la fila de la malla en `production/epics/caminos.md`, que crea la principal al integrar.
 
-## Comprobado y correcto
-- **Defectos y «hoy falla»**: existen los de caminos 033 y 035, ciclo 040, generación 036, herramientas 105 y 106, hidrología 054, montaje 038, necesidades 019, terraformación 046 a 048 y textos 028. Caminos 034 depende de código que solo está en `r691-079b`.
-- **Archivos suficientes**: caminos 033 (con su salida si no cabe), generación 036, herramientas 105 y 106, hidrología 054, montaje 038, necesidades 019, terraformación 046 (5) y 047, y textos 028. En la 046, los cierres de `CancelWorkOrderHandler.cs:177` no son otro emisor: solo cuentan tierra (`ClosingBatters.cs:153`).
-- **Puntos quitados que se sostienen**: TD-489, TD-503, TD-509 y TD-511. TD-420 choca con CA-12d y CA-04c: es decisión del usuario.
-- **Dependencias**: r748 no toca los archivos de la 040; r747 sí toca `PlanMarkModel.cs` (106) y no los de la 105.
+## Cerrados en este repaso
+- **1** (necesidades): ahora es la 021, con sus `CA-H021-n`; sin citas al número viejo.
+- **2** (terraformación 048): usa `GoesWith`, excluye cancelados y suma CA-5 y CA-6. El diseño vale: la huella guardada conserva las celdas que `OwnCells` quita (`WorkOrderValidation.cs`, `surface.Footprint.Cells`).
+- **3** (caminos 035): purga los caminos sin tramos, con CA-H035-5. Un `RoadId` ausente da una lista vacía (`OwnerIndex.cs:61`), así que el rechazo sin excepción es viable.
+- **4** (ciclo 040): entra `AgeTable.cs` con CA-H040-5; anota que espera al reclamo de r748.
+- **5** (ciclo 041): cabe en 5, porque la 040 abre `RatioMath.Reduced` (CA-H040-6).
+- **6**, en parte: TD-486 (montaje 039) y TD-517 (montaje 040) tienen ficha con disparador; TD-420 queda como pregunta en generación 030, ya bloqueada por el usuario. El resto son los hallazgos 8 a 11.
+- **7** (terraformación 046): rutas en `Preview/` y comentario siempre corregido.
+
+## Queda apuntado porque no se puede hacer hoy
+- TD-486: `Game` no carga partidas. TD-517: ningún sistema lee esos datos. TD-420: decisión del usuario sobre CA-12d.
+- Para la principal al integrar: filas de épica de las fichas nuevas (también montaje 039 y 040, terraformación 049 y necesidades 021) y la de la malla de caminos.
