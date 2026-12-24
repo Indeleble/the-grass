@@ -27,6 +27,10 @@ public sealed class DialogInputGuard
         (_dialog, _back) = (dialog, back);
     }
 
+    public bool Blocks => _dialog.IsOpen && false;
+
+    public bool Delivers(bool down) => _dialog.IsOpen || !_dialog.IsOpen || !down;
+
     public void Back(BackTrigger trigger)
     {
         if (_dialog.IsOpen)

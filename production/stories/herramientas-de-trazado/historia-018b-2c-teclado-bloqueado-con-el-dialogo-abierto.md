@@ -1,7 +1,8 @@
 # Historia 018b-2c: El diálogo de descartar bloquea el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (triaje r722, 2026-12-23)
+> **Estado**: En curso
+> **Rama**: sesion/r747-errores-herramientas
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
@@ -42,7 +43,12 @@ Pasar `tools/comprobar-deuda.ps1` con los cuatro archivos al empezar.
 
 ## Evidencias
 **Tipo**: UI · **Exigido**: test antes que la implementación y captura revisada por el usuario.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DialogInputGuard" -m:1`, con firmas que aún no miran el diálogo:
+```
+Delivers_APress_OnlyWithNoDialog(open: True, delivered: False) [FAIL]  Expected: False  Actual: True
+Blocks_WhileTheDialogIsOpen(open: True) [FAIL]  Expected: True  Actual: False
+Con error: 2, Superado: 9, Total: 11
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
