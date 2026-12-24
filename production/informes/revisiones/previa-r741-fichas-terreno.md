@@ -1,43 +1,38 @@
 # Previa de `sesion/r741-fichas-terreno` (r742, solo lectura)
 
-Diff `main...sesion/r741-fichas-terreno` (`58600b56`): cuatro fichas nuevas, 094 a 097. Contrastadas con el código de `61e283c5`, la regla 7, CA-03, CA-03d y CA-03e. Sin `dotnet` y sin ejecutar el juego.
+Primera pasada: `58600b56` (fichas 094 a 097). Repaso: `58600b56..bdde4126` (arreglos y partición de la 088e en 088e y 088e2). Contrastado con el código de `61e283c5`. Sin `dotnet` y sin ejecutar el juego.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+Hallazgos abiertos: 2
 
-## Hallazgos
+## Abiertos (nuevos, de la partición de la 088e)
 
-**M1 (medio). La zanja sigue sin verse en Terreno con otra subherramienta, y la 096 lo consolida.**
-- **Dónde:** `src/Presentation/Tools/TrenchSight.cs:65`; ficha 096, «Qué hay hoy» y CA-H096-2; informe de r741, pregunta 4 (no está en ninguna ficha).
-- **Escenario:** zanja sin confirmar, se elige Nivelar o Rellenar: desaparece. Con la 096 hecha se vería tenue desde Caminos y nada desde su propia herramienta.
-- **No es una pregunta abierta:** la regla 7 dice que el plano de la herramienta activa «se ve como plano», y la 089b ya exige que con Rellenar «el plano pendiente sigue visible», sin contar `TrenchSight.cs` entre sus 5 archivos.
-- **Parte ligada:** `TerrainPlanController.View` (`TerrainPlanController.cs`, `HasEvaluatedPlan`) da null si la subherramienta no es Excavar. La zanja saldría gris, de clase desconocida, también desde Caminos en el caso de CA-H096-2.
-- **Arreglo:** criterio en la 096 (con cualquier subherramienta de Terreno se ve como plano y conserva su clase; el fantasma, solo con Excavar) y `TerrainPlanController.cs` como tercer archivo. Decir que cambia el test `WithAnotherSubTool_NothingIsDrawn` (`TrenchSightTests.cs`), que hoy fija lo contrario.
+**M3 (medio). La 088e añade lógica de lotes para un caso que la herramienta no produce.**
+- **Dónde:** ficha 088e, criterios 1, 2, 3 y 7, y «Qué hay hoy».
+- **Código:** `TerraformingPlanEvaluator.CommandOf` arma un `ConfirmWorkOrderCommand` sin `Batch`: todos los trazos van en un solo encargo («The order is one for the whole plan»). Lo fija la 087 («todos van en un `ConfirmWorkOrderCommand` sin lote»), y la 089b dice lo mismo del relleno.
+- **Escenario:** «el primer trazo terminado y el segundo sin terminar» no son dos encargos, sino tramos del mismo. `Batch.Length + 1` vale siempre 1. La sesión escribiría código y tests para un lote que no llega nunca, apoyados además en una `[PREGUNTA]` (ids consecutivos) que sobra.
+- **Arreglo:** recordar solo `ResultValue`; `CanCancel` mira ese id y `Cancel()` lo nombra. Quitar el número de partes, la `[PREGUNTA]` y el lote del test de cruce. Si se quiere cubrir varios trazos: un plan de dos trazos, con los tramos de uno terminados y los del otro no, se cancela con ese único id. Anotar en «Qué hay hoy» que la herramienta no manda lotes.
 
-**M2 (medio). La 097, puesta antes de la 089b y la 088d, puede dejarlas en 6 archivos.**
-- **Dónde:** ficha 097, CA-H097-2. La etiqueta junto al cursor pasa a `TrenchOverlay.cs`; la 089b y la 088d ya cuentan 5 y ponen «teclas y etiqueta» en `TerrainToolNode.cs`.
-- **Escenario:** si el nodo nuevo saca el texto de `TrenchSight.SizeText`, como hoy `FollowCursor`, la cota y la altura del muro obligan a tocarlo: sexto archivo y parada.
-- **Arreglo:** fijar en CA-H097-2 que `TrenchOverlay` recibe del nodo el texto y si debe verse, sin conocer la subherramienta.
+**m5 (menor). La 088e2 puede necesitar un sexto archivo.** El estado del panel pasa hoy por `PanelPlanState` (`src/Presentation/Tools/ActivePanelSource.cs`), que no está en la lista: `StateOf` → `ActivePanelSource.Of` → `Shown`. Siguiendo ese patrón, `CanCancel` obliga a tocarlo. Arreglo: decir que `TerrainToolNode` lo pone directamente en el `ToolPanelState` (`Shown(state) with { CanCancel = … }`).
 
-**m1 (menor). CA-H095-1 se contradice.** «Cada marca lleva como texto solo la clave» y «una vez en todo el plano, en la primera marca». Con dos trazos salen dos tests distintos. Debe decir: la primera marca lleva solo esa clave y las demás ninguna. La 096 («la única marca de texto») ya es clara.
+## Cerrados en el repaso
+- **M1:** CA-H096-2 pide el plano visible y con su clase con cualquier subherramienta; `TerrainPlanController.cs` es el tercer archivo y se nombran los dos tests que cambian. Viable: `Result` puede llegar sin que `HasEvaluatedPlan` sea cierto y el resumen del panel sigue vacío.
+- **M2:** CA-H097-2 fija que `TrenchOverlay` recibe el texto y si debe verse, sin conocer `SizeText`, el selector ni la subherramienta.
+- **m1:** CA-H095-1 ya no se contradice.
+- **m2:** la 095 pide las lentas de `Content`, `Session` y `SimCli`.
+- **m3:** tope de 350 líneas y extracción de `PieceCutter` en la 094 y la 095, con su recuento.
+- **m4:** requisitos TR-trazado-007 y 008 añadidos donde tocaba.
 
-**m2 (menor). Faltan pruebas lentas en la 095.** Dice pasar solo las de `Content`; `sesiones.md` pide también `Session` y `SimCli` si cambia `data/`.
-
-**m3 (menor). La 094 y la 095 no dicen que `PlanMarkModel.cs` ya tiene 323 líneas.** Las dos le añaden código; la 095 solo avisa de `PlanDrawing.cs` (325). Es el mismo umbral que motiva la 097: anotar un tope o la extracción prevista (por ejemplo, `PieceCutter`, clase anidada).
-
-**m4 (menor). El requisito citado no es el suyo.** 094, 095 y 096 citan solo TR-trazado-010 (consulta de la vista previa pura). Lo que hacen es lógica de presentación probada sin Godot, TR-trazado-008, y dibujo del plano, TR-trazado-007 (095 y 096).
-
-## Comprobado y correcto
-- **Archivos:** 2, 5, 2 y 4; todos existen salvo los dos nuevos de la 097. La 096 pasa a 3 con M1.
-- **094:** `PlanMarkModel` no mira el selector y `ValleyView.RoadToolSetupOf` ya lo tiene. `RoadToolNode` redibuja al cambiar la referencia de las marcas, así que ocultar y volver no exige tocarlo. El parámetro opcional deja compilar los tests actuales.
-- **095:** avisa bien de que `PlanDrawing` no rehace la malla si las piezas son las mismas. El resultado de caminos se conserva con la herramienta cerrada, así que la clase no se pierde. `tools.mark.pending_plan` no existe aún. TD-519 es EXACTA en `PlanDrawing.cs`, pero su disparador (los colores de la interfaz) no se cumple.
-- **CA-03d y CA-03e:** cubiertos entre las tres fichas. El clic en Terreno sobre el plano de caminos ya lo resuelve `RoadToolInput`.
-- **Test antes:** 094, 095 y 096 nombran la aserción que falla. La 097 es refactor puro y lo justifica: no hay `Game.Tests`, la red es la batería y la captura.
-- **097, líneas (estimado sobre el código):** de `ValleyView.cs` salen 87 (`:218-304`): 333 → unas 246. De `TerrainToolNode.cs` salen unas 78: 359 → unas 290 con el cableado. Basta, con poco margen en el nodo.
-- **097, comportamiento:** exige el mismo orden de nodos, montaje y llamadas, y no pide ningún cambio visible. `_planMarks`, que se asigna dentro de lo que se mueve, se recupera de `RoadToolSetup.Marks`.
-- **Orden:** 094 → 095 → 096 es correcto. La 097 es independiente, en serie con 094 y 096 por archivos.
+## Comprobado de la 088e y la 088e2
+- **Archivos:** 5 y 5. Los existentes existen; `TerrainToolSession.cs` ya no se cita. La 088e se puede probar entera sin Godot.
+- **Reparto:** ningún criterio de la 088e original se pierde. El texto del rechazo queda en la 088e y los demás en la 088e2; el orden 088e → 088e2 es correcto.
+- **Premisas:** la publicación da id e `IsUnfinished`, no el estado; `TakeSettled` filtra por id de herramienta, así que `terrain_cancel` no se cruza con `terrain`; `Frame` no se entera hoy de que un encargo termina, y el criterio lo pide.
+- **Costes:** los ids citados son los del evaluador; `ToolPanel.cs:326-331` pinta el id de lo desconocido.
+- **Deuda:** ninguna EXACTA; TD-519 solo por carpeta.
 
 ## Para la principal
-- Al integrar, añadir «tras 097» a la 089b y la 088d: hoy solo lo dice la 097.
-- Las tres preguntas con recomendada aplicada (095 y 096) siguen siendo del usuario; no cuentan como hallazgo.
-- Ajeno a esta rama: la 088e cita `src/Game/Tools/TerrainToolSession.cs`, que la 088c no creó. Hay que recontarla.
+- Épica: filas de 094 a 097 y 088e2, y el título nuevo de la 088e.
+- Añadir «tras 097» a la 089b y la 088d.
+- La 092 dice ir en serie con la 088e por `TerrainToolNode.cs`: ahora ese archivo es de la 088e2. La 096 también comparte `TerrainPlanController.cs` con 088e, 089b, 088d y 092: no van a la vez.
+- Las 088e y 088e2 tocan `data/locale`: sus sesiones pasan también las lentas de `Content`, `Session` y `SimCli`.
+- Las preguntas con recomendada aplicada (095, 096, 088e y 088e2) son del usuario; no cuentan como hallazgo.
