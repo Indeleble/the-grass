@@ -134,7 +134,7 @@ public sealed class CpuWaterSolver : IWaterSolver
             throw new ArgumentException("The state is of another grid.", nameof(state));
         }
 
-        _soil.Load(state.Soil);
+        _soil.Load(state);
         _current.CopyFrom(state);
 
         // The table comes with the state: the first input after a load sends every channel of the grid.
@@ -155,7 +155,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         ThrowIfMidStep();
         ThrowIfNotSupported(input);
 
-        _soil.ThrowIfWithoutGround(input);
+        _soil.ThrowIfNotFitting(input);
         var reaching = SoilStep.Reaching(input);
         WaterSources.ThrowIfBeyondTheMap(_shape, reaching);
         ThrowIfAnyFaceIsBeyondTheMap(input);
@@ -224,13 +224,21 @@ public sealed class CpuWaterSolver : IWaterSolver
         ThrowIfFailed();
         ThrowIfMidStep();
 
-        var state = new WaterState(_shape) { Soil = _soil.Export() };
+        var state = _soil.Export();
         state.CopyFrom(_current);
 
         return state;
     }
 
-    public IReadOnlyList<uint> TakePercolation() => new uint[_shape.ChunkCount];
+    public bool RunsSoilMoisture => true;
+
+    public IReadOnlyList<uint> TakePercolation()
+    {
+        ThrowIfFailed();
+        ThrowIfMidStep();
+
+        return _soil.TakePercolation();
+    }
 
     public void Dispose()
     {
@@ -361,7 +369,7 @@ public sealed class CpuWaterSolver : IWaterSolver
             return;
         }
 
-        _soil.Run(substep, _current);
+        _soil.Run(substep, _input.PercolationFactorsQ16, _current);
         _next.CopyWaterFrom(_current);
         _partitions.Run(_shape.ChunkCount, _stillSummary);
     }
