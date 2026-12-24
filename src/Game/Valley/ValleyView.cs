@@ -140,7 +140,8 @@ public partial class ValleyView : Node3D
         // the magnet reads the network of each one on the way (story 045).
         var networkTap = new RoadMagnetNetworkTap(
             new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused));
-        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, networkTap);
+        var capture = CaptureBuilderOf(game);
+        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, networkTap, capture);
         _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water);
 
         var side = layout.WidthCells * layout.CellSideMetres;
@@ -200,13 +201,18 @@ public partial class ValleyView : Node3D
         _skirtSource = null;
     }
 
+    private static CaptureBuilder CaptureBuilderOf(HostedGame game)
+    {
+        var region = BaseGameContent.ToolRegion(game.Content);
+        return new CaptureBuilder(game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
+    }
+
     // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The
     // queries of the plan run in the worker of the valley. In a pause, a region the tool declares is published between
     // steps, without waiting for a step (story 018): that is the view the tap wraps.
-    private static RoadToolFeed RoadToolFeedOf(HostedGame game, ToolPlan plan, PreviewWorker worker, ISimulationView view)
+    private static RoadToolFeed RoadToolFeedOf(
+        HostedGame game, ToolPlan plan, PreviewWorker worker, ISimulationView view, CaptureBuilder capture)
     {
-        var region = BaseGameContent.ToolRegion(game.Content);
-        var capture = new CaptureBuilder(game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
         var world = game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(worker) };
         var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), world);
         return new RoadToolFeed(view, capture, controller);
