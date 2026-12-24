@@ -1,0 +1,3 @@
+# godot=4.7.2-stable (official) driver=vulkan gpu=NVIDIA GeForce RTX 4070 Laptop GPU args=mode=3 blur=1.5 blurh=0 sub=4 cam=zanja bench=400 out=C:\GameDev\The Grass\.claude\worktrees\r744-proto-suavizado\prototypes\suavizado-del-terreno\resultados\coste-zanja-3c-AB-hibrida-color-ancho.txt
+cpu_ms sim=45,57 derived_cells(out,bed)=4,98 sdf_1024x1024=25,50 segments=35 ditch_cells=218
+bench mode=3 sub=4 cam=zanja frames=400 gpu_ms_median=0.561 gpu_ms_p95=0.619 render_cpu_ms_median=0.053 frame_wall_ms_median=0.904
