@@ -24,6 +24,7 @@ public sealed class LateralMoisture
     // The state at the start of the substep. Scratch of one run, not state.
     private readonly uint[] _water;
     private readonly int[] _sheet;
+    private readonly int[] _moistureQ16;
 
     /// <param name="layers">Retention and lateral capacity of every cell.</param>
     /// <param name="soil">The soil water the substep changes.</param>
@@ -38,6 +39,7 @@ public sealed class LateralMoisture
         _dryMoistureQ16 = dryMoistureQ16;
         _water = new uint[soil.Water.Length];
         _sheet = new int[soil.Water.Length];
+        _moistureQ16 = new int[soil.Water.Length];
     }
 
     /// <summary>One substep of every face of the map that is not closed.</summary>
@@ -49,13 +51,10 @@ public sealed class LateralMoisture
         ArgumentNullException.ThrowIfNull(runner);
 
         var shape = sheet.Shape;
-        _soil.Water.CopyTo(_water, 0);
-        for (var index = 0; index < _sheet.Length; index++)
-        {
-            _sheet[index] = sheet.WaterAt(new CellIndex(index));
-        }
 
-        // One partition per row: the count comes from the map, never from the threads.
+        // One partition per row: the count comes from the map, never from the threads. A cell reads its neighbours in
+        // other rows, so the whole start is taken before any cell gathers.
+        runner.Run(shape.HeightCells, row => TakeStart(row, sheet));
         runner.Run(shape.HeightCells, row =>
         {
             for (var column = 0; column < shape.WidthCells; column++)
@@ -63,6 +62,18 @@ public sealed class LateralMoisture
                 GatherCell((row * shape.WidthCells) + column, naturalDaysQ16, sheet, closed);
             }
         });
+    }
+
+    // The moisture is worked out here, once per cell: the faces of a cell and its neighbours read it eight times.
+    private void TakeStart(int row, WaterState sheet)
+    {
+        var width = sheet.Shape.WidthCells;
+        for (var index = row * width; index < (row + 1) * width; index++)
+        {
+            _water[index] = _soil.Water[index];
+            _sheet[index] = sheet.WaterAt(new CellIndex(index));
+            _moistureQ16[index] = MoistureQ16(index);
+        }
     }
 
     private void GatherCell(int cell, int naturalDaysQ16, WaterState sheet, ClosedFaces closed)
@@ -98,7 +109,7 @@ public sealed class LateralMoisture
 
     private Change Across(int cell, int neighbour, int naturalDaysQ16)
     {
-        var difference = MoistureQ16(cell) - MoistureQ16(neighbour);
+        long difference = _moistureQ16[cell] - _moistureQ16[neighbour];
         if (difference < 0)
         {
             return new Change(Passing(neighbour, cell, -difference, naturalDaysQ16), 0);
@@ -139,9 +150,9 @@ public sealed class LateralMoisture
     }
 
     // A cell with a sheet counts as saturated, and so does one that holds more than its retention.
-    private long MoistureQ16(int cell) => _sheet[cell] > 0
-        ? Unit
-        : Math.Min(Unit, ((long)_water[cell] << Q16) / _layers.At(new CellIndex(cell)).MaxWater);
+    private int MoistureQ16(int cell) => _sheet[cell] > 0
+        ? (int)Unit
+        : (int)Math.Min(Unit, ((long)_water[cell] << Q16) / _layers.At(new CellIndex(cell)).MaxWater);
 
     private readonly record struct Change(long Soil, int UnitsOffTheSheet)
     {
