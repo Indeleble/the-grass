@@ -1,7 +1,7 @@
 # Historia 088d: Muro libre en la herramienta de terreno, para embalsar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 088c y 088d0)
+> **Estado**: Bloqueada (se rehacen cuando estén integradas la 098 y la 100b)
 > **Capa**: Funcionalidad y Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -31,6 +31,13 @@
 - [ ] Mismos valores al confirmar: el comando que sale es el de `CommandOf` y, aplicado en modo de validación, el muro sale con las celdas, la cara y la altura evaluadas.
 - [ ] **Test de cruce** (práctica 5; mide el riesgo del plan §3): en la partida de prueba de la 087, un muro de piedra de 2 m que cruza una rambla o el cauce aguas abajo de un tramo con agua, confirmado: tras 1 día de juego `[PREGUNTA: aplicada la recomendada]`, el nivel del agua aguas arriba del muro es mayor que sin muro y no pasa de la coronación sin rebosar por ella (nivel ≤ coronación + la tolerancia de agua de `pruebas.md` de hidrología). `[Trait("Category", "Slow")]`. El test anota el nivel y los pasos; si el embalse no se estabiliza, la sesión para y lo dice (no se arregla aquí).
 - [ ] Captura (la revisa el usuario; con render 026): la línea del muro se ve como su forma, sin casillas (D37), con el color de su clase; tras confirmar, el muro levantado y el agua acumulándose detrás.
+
+## Pendientes al rehacer
+- El área y el muro se dibujan sobre la forma trazada, nunca en celdas (D37).
+- Corte del muro, pregunta del usuario: al cambiar la altura a mitad de línea, ¿vale para todo el muro (recomendada) o solo para lo nuevo?
+- M4, cerrado: el corte de la 100 es solo de la zanja lineal.
+- M8, abierto: un plano vacío con algo que rehacer no debe dejar muertas las demás subherramientas.
+- M10, abierto: un plano rechazado que vuelve (regla 8) debe conservar la subherramienta con que se envió.
 
 ## Archivos
 Producción: 5 (≤ 5).

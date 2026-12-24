@@ -1,7 +1,7 @@
 # Historia 089b: Rellenar un área en el valle: el área por clics, la cota a pasos y confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 089a y 088c)
+> **Estado**: Bloqueada (se rehacen cuando estén integradas la 098 y la 100b)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -24,6 +24,15 @@
 - [ ] CA-18 (rellenar): con el evaluador real sobre una captura de prueba, un relleno a la cota del llano dice «este plano no cambia nada», cuenta 1 problema y confirmar no envía; 0,01 m por encima se envía.
 - [ ] Dibujo: `TrenchMarks` (088b3) da para un área sus celdas (`GridResolve.ShapeCells`, no la banda de `TrenchMarks.cs:79-80`), cerrado hasta el cursor mientras se dibuja; con uno o dos vértices no falla (test en `Presentation.Tests`).
 - [ ] Cableado y captura (la revisa el usuario): con Rellenar, el clic coloca vértices, AvPág y RePág mueven la cota y junto al cursor se ve la cota absoluta («120,75 m»); un relleno en la orilla, confirmado, sube el terreno en el paso siguiente. **Qué debe mirar el usuario**: el relleno sale con el primer sustrato del mapa (`SessionTerraforming.cs:174`, `[PREGUNTA]` ya aplicada en terraformación), así que su color puede no ser el del suelo de alrededor; no es un defecto de la herramienta.
+
+## Pendientes al rehacer
+- El área y el muro se dibujan sobre la forma trazada, nunca en celdas (D37).
+- M4, cerrado: el corte es solo lineal; con Rellenar el área no se parte al cambiar la cota.
+- M5, cerrado: un polígono que se cruza se admite y se dibuja lo mismo que se rellena.
+- M6, cerrado: un área cruzada puede encerrar un hueco, que debe quedar sin dibujar.
+- M8, abierto: un plano vacío con algo que rehacer no debe dejar muertas las demás subherramientas.
+- M9, abierto: decidir si el plano pendiente se confirma desde otra subherramienta o solo desde la suya.
+- M10, abierto: un plano rechazado que vuelve (regla 8) debe conservar la subherramienta con que se envió.
 
 ## Archivos
 Producción: 5 (≤ 5).

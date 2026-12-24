@@ -1,0 +1,74 @@
+# Historia 099: Cada trazo del plano de terreno lleva su ancho y su profundidad (el puerto)
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo (Simulation) y Presentación (solo para seguir compilando)
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-24 (r743)
+
+## Decisión tomada (usuario, 2026-12-24)
+Cambiar el ancho o la profundidad solo afecta a lo que se dibuje a partir de ahí (regla 6). Cierra la `[PREGUNTA]` de la 088b (`historia-088b-...md:77`). Parte 1 de 3: el plano admite un valor por trazo; la 100 hace que la herramienta los guarde y corte el trazo en curso cuando cambia la opción («solo lo nuevo»), y la 100b los usa en la consulta, el comando y el dibujo.
+
+## Unidad: el trazo, no el segmento (decidido aquí, según la especificación)
+- Regla 18: el modo lineal es «una polilínea con ancho»; regla 19: «una profundidad relativa al terreno del primer vértice [del trazo] y una pendiente de fondo desde él». Ancho y profundidad son atributos de la polilínea entera.
+- Regla 6: lo ya dibujado se cambia seleccionándolo (regla 15), y lo que se selecciona es un trazo.
+- El evaluador ya da una parte por trazo y fija el fondo en el primer punto de cada trazo (`TrenchPlan.Dig`).
+- Por segmento, el fondo tendría un escalón a mitad de trazo sin que la regla 19 diga desde qué terreno se mide. `[PREGUNTA: aplicada la recomendada: unidad = trazo. Alternativa: por segmento, que pediría definir el fondo de cada tramo en la regla 19]`
+- Cambiar el valor a mitad de una zanja no contradice esto: la herramienta termina el trazo en su último punto y empieza otro desde ahí (100), así que cada trazo sigue teniendo un solo ancho y una sola profundidad. Dos trazos que comparten un extremo son aquí dos trazos cualesquiera (CA-H099-3); el fondo en esa unión lo fija la 100b.
+
+## Contexto
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 6, 18 y 19.
+**Requisitos**: TR-trazado-003 (el plano que evalúa el dueño), TR-trazado-008.
+**ADR**: ADR-0016 (aprobado), D7 y D8.
+**Ensamblados**: Simulation y Presentation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (leído en el código, `9c472de5`)
+- `TerraformingPlan` (`TerraformingPlan.cs:37-44`): `Strokes` es una lista de polilíneas y `WidthMm` y `Level` son del plano entero; su igualdad y su hash los cuentan una vez.
+- `TrenchPlan.Dig` (`TerraformingPlanEvaluator.cs:196-225`) lee `plan.WidthMm` y `plan.Level` para todos los trazos; donde dos se encuentran, el fondo más bajo.
+- **Comando, códec, validación y huella no llevan ancho ni profundidad**: `CommandOf` (`:84-88`) manda las celdas ya resueltas con su cota (`TargetCell`), y `WorkOrderFingerprint` se calcula sobre el encargo. No cambian ni cambia la versión del comando.
+- Construyen el plano: `TerrainPlanController.Assemble` (`:150-157`) y `TrenchSight.PlanOf` (`:114-116`); leen `plan.WidthMm`: `TrenchMarks.cs:56` y `:72`.
+
+## Criterios de aceptación
+- [ ] CA-H099-1 (`TerraformingPlanTests`): `TerraformingPlan.Strokes` es una lista de `TerraformingStroke(Points, WidthMm, Level)` y el plano ya no tiene `WidthMm` ni `Level` propios. Dos planos iguales salvo el ancho o la profundidad de un trazo no son iguales y su hash difiere; iguales trazo a trazo, sí (igualdad por elemento y hash estable, sin `System.HashCode`). Test antes que el cambio (firmas que compilen primero; aserción que falla: los dos planos son distintos).
+- [ ] CA-H099-2 (`TerraformingPlanEvaluatorTests`): un plano con dos trazos, de 2 m y 1 m de hondo el primero y 4 m y 2 m el segundo, excava para cada uno las celdas de su banda con su fondo (terreno del primer punto del trazo menos su profundidad). Aserción que falla: las celdas del segundo trazo son las de 4 m.
+- [ ] CA-H099-3: donde las bandas de dos trazos de distinta profundidad comparten celda, queda el fondo más bajo, una sola vez (regla de hoy). «Tramo sin excavar» y «no cambia nada» se calculan por trazo con su propio ancho y profundidad; un trazo de ancho 0 no cambia nada y no afecta a los demás.
+- [ ] CA-H099-4: un plano con todos los trazos del mismo ancho y profundidad da la misma evaluación, el mismo comando y la misma huella que hoy (los tests existentes del evaluador, de `SessionTerrainPlanningTests` y de `TrenchFromTheRiverTests` pasan solo adaptando la construcción del plano).
+- [ ] CA-H099-5: la herramienta se comporta como hoy: `Assemble` y `PlanOf` dan a todos los trazos el ancho y la profundidad actuales (lo cambia la 100b). Los tests de `Presentation.Tests` pasan sin cambiar aserciones.
+
+## Archivos
+Producción: 5 (≤ 5), contados contra `9c472de5`.
+- src/Simulation/World/Terraforming/TerraformingPlan.cs (`TerraformingStroke`; igualdad y hash)
+- src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs (`Dig` por trazo)
+- src/Presentation/Tools/TerrainPlanController.cs (`Assemble`)
+- src/Presentation/Tools/TrenchSight.cs (`PlanOf`)
+- src/Presentation/Tools/TrenchMarks.cs (el ancho de cada trazo)
+Tests: `TerraformingPlanTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `TrenchFromTheRiverTests.cs`, `CaptureTerraformingReaderTests.cs`, `SessionTerrainPlanningTests.cs`, `TerrainPlanControllerHarness.cs` y los de `TrenchMarks`/`TrenchSight` que construyan el plano.
+
+## Fuera de alcance
+- Que la herramienta guarde el valor de cada trazo y corte el trazo en curso: historia 100. Que los use: 100b.
+- Borde por trazo: quien añada esa opción la pone en `TerraformingStroke`; se avisa en el informe.
+- Seleccionar un trazo y cambiarle el ancho (regla 15 en terreno): sin historia aún; lo propone la principal en la épica.
+
+## Dependencias
+Depende de: 088c (integrada), 093 y 093b (integradas). Tras la **098** (`TrenchMarks.cs`).
+**Antes de 089a** (añade una rama al evaluador que lee `Level` y los campos del plano: mejor sobre la forma nueva; si va antes, esta historia recuenta sus archivos al empezar). En serie con 096, 088e y 092 (`TerrainPlanController.cs`) y con 096 (`TrenchSight.cs`). No toca `TerrainToolNode.cs`: compatible con 097 y 088e2.
+Desbloquea: 100b (la 100 no depende de esta: puede ir en paralelo).
+
+## Deuda
+Pasar `tools/comprobar-deuda.ps1` al empezar.
+
+## Qué cambia en el hash, la huella y el soak
+Nada: `TerraformingPlan` no entra en el estado ni en el guardado; el comando y la huella llevan celdas. Basta el punto del día 1 12:00 y los tests lentos de `World/Terraforming`, `Preview` y `Session`.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: tests antes que el cambio.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Hash igual: punto del día 1 12:00.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
+- [ ] /revisar-codigo aprobado.
