@@ -1,0 +1,255 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Tests.Resources;
+using TheGrass.Simulation.Tests.World.Terraforming;
+using TheGrass.Simulation.Vegetation;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Vegetation;
+
+/// <summary>Where something may grow (vegetacion 026: CA-05 rock, CA-46, CA-47).</summary>
+public sealed class FreeCellsTests
+{
+    private const int Side = 16;
+    private const byte Rock = 0;
+    private const byte Silt = 1;
+    private const int Ground = 100_000;
+    private const int Metre = 10_000;
+
+    private static readonly Substrate[] Substrates = [Make(SubstrateType.Rock), Make(SubstrateType.Soil)];
+
+    private static readonly CellIndex Plain = new(0);
+    private static readonly CellIndex Target = new((5 * Side) + 5);
+
+    private readonly ResourceState _resources = new(ResourceFixtures.Catalogue());
+
+    [Fact]
+    public void IsFree_OfSoilWithNothingOnIt_IsTrue()
+    {
+        var free = new FreeCells(Sources(Terrain()));
+
+        Assert.True(free.IsFree(Target));
+    }
+
+    [Theory]
+    [InlineData(Rock, Silt)]
+    [InlineData(Silt, Silt)]
+    public void IsFree_FollowsTheSubstrateOfTheTopLayer(byte top, byte bottom)
+    {
+        var free = new FreeCells(Sources(Terrain(top: top, bottom: bottom)));
+
+        Assert.Equal(top != Rock, free.IsFree(Target));
+    }
+
+    // CA-47: nothing is left of the layer with soil, and what shows is the bottom.
+    [Theory]
+    [InlineData(Silt, true)]
+    [InlineData(Rock, false)]
+    public void IsFree_OfACellDugDownToTheBottom_FollowsTheBottom(byte bottom, bool expected)
+    {
+        var free = new FreeCells(Sources(Terrain(top: Silt, bottom: bottom, soilThickness: 0)));
+
+        Assert.Equal(expected, free.IsFree(Target));
+    }
+
+    [Theory]
+    [InlineData(Rock, Silt, false)]
+    [InlineData(Silt, Rock, true)]
+    public void IsFree_UnderAFill_FollowsTheFill(byte fill, byte ground, bool expected)
+    {
+        var free = new FreeCells(Sources(Terrain(top: ground, bottom: ground, fill: fill)));
+
+        Assert.Equal(expected, free.IsFree(Target));
+    }
+
+    [Theory]
+    [InlineData(CellOccupancy.NoSowing, false)]
+    [InlineData(CellOccupancy.ChannelCell, false)]
+    [InlineData(CellOccupancy.NoBuilding, true)]
+    public void IsFree_FollowsWhatTheCellIsClosedTo(CellOccupancy occupancy, bool expected)
+    {
+        var free = new FreeCells(Sources(Terrain(occupancy: occupancy)));
+
+        Assert.Equal(expected, free.IsFree(Target));
+    }
+
+    [Fact]
+    public void IsFree_OfAWalledCell_IsFalse()
+    {
+        var terrain = Terrain();
+        var free = new FreeCells(Sources(terrain));
+
+        new TerrainEditor(terrain).Apply(TerrainEdit.ObstacleRise(new[] { new CellThickness(Target, Metre) }));
+
+        Assert.False(free.IsFree(Target));
+    }
+
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(0, 30, true)]
+    [InlineData(1000, 30, false)]
+    public void IsFree_WithVisibleWater_IsFalse(int waterUnits, double moisturePct, bool expected)
+    {
+        var states = new CellWaterStates(Shape, visibleMinDepthM: 0.05, dryMaxMoisturePct: 15, mudStripDays: 10);
+        var free = new FreeCells(Sources(Terrain()) with { Water = states });
+        var water = new int[Side * Side];
+        water[Target.Value] = waterUnits;
+
+        states.Evaluate(new WaterSheet(1, water), new EvenMoisture(moisturePct));
+
+        Assert.Equal(expected, free.IsFree(Target));
+    }
+
+    // CA-46.
+    [Fact]
+    public void IsFree_WithALoosePile_IsFalseUntilThePileGoes()
+    {
+        var free = new FreeCells(Sources(Terrain()) with { Resources = _resources.Sites });
+        var wood = Lot.Create(ResourceFixtures.Catalogue(), "wood", 4);
+        var pile = _resources.Sites.DropOnPile(Target, wood);
+
+        Assert.False(free.IsFree(Target));
+
+        Assert.True(_resources.Sites.TryWithdraw(pile, wood.Variant, 4, out _));
+        Assert.True(free.IsFree(Target));
+    }
+
+    [Fact]
+    public void IsFree_OfAStockpileCell_IsFalseEvenEmpty()
+    {
+        var stockpiles = new Stockpiles(
+            _resources.Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+        var free = new FreeCells(Sources(Terrain()) with { Stockpiles = stockpiles });
+
+        var id = stockpiles.Add([Target], _resources.Sites.Create(SiteKind.Storage));
+
+        Assert.False(free.IsFree(Target));
+        Assert.True(free.IsFree(Plain));
+        stockpiles.Remove(id);
+        Assert.True(free.IsFree(Target));
+    }
+
+    [Theory]
+    [InlineData(RoadSegmentStatus.Built, true, false)]
+    [InlineData(RoadSegmentStatus.Replacing, true, false)]
+    [InlineData(RoadSegmentStatus.UnderConstruction, true, false)]
+    [InlineData(RoadSegmentStatus.NotStarted, true, true)]
+    [InlineData(RoadSegmentStatus.Built, false, true)]
+    public void IsFree_OnARoad_IsFalseOnlyUnderItsWidthOnceStarted(
+        RoadSegmentStatus status, bool isUnderTheWidth, bool expected)
+    {
+        var roads = new OneRoad(Target, status, isUnderTheWidth);
+        var free = new FreeCells(Sources(Terrain()) with { Roads = roads });
+
+        Assert.Equal(expected, free.IsFree(Target));
+    }
+
+    [Fact]
+    public void IsFree_InTheFootprintOfAnUnfinishedWork_IsFalse()
+    {
+        var works = new WorkOrders();
+        var free = new FreeCells(Sources(Terrain()) with { Works = works });
+
+        works.Create(
+            [new SegmentDefinition(SegmentTask.Cut, new Duration(1), [new TargetCell(Target, new Elevation(0))])],
+            [Target]);
+
+        Assert.False(free.IsFree(Target));
+        Assert.True(free.IsFree(Plain));
+    }
+
+    [Theory]
+    [InlineData(DeckObstacle.Building, false)]
+    [InlineData(DeckObstacle.None, true)]
+    public void IsFree_OfABuildingCell_IsFalse(DeckObstacle obstacle, bool expected)
+    {
+        var free = new FreeCells(Sources(Terrain()) with { Buildings = new OneObstacle(Target, obstacle) });
+
+        Assert.Equal(expected, free.IsFree(Target));
+    }
+
+    private static GridShape Shape { get; } = new(Side, Side, chunkSideCells: Side);
+
+    private static FreeCellSources Sources(TerrainGrid terrain) => new(terrain, Substrates);
+
+    // Silt everywhere; only the target cell takes what the test says.
+    private static TerrainGrid Terrain(
+        byte top = Silt,
+        byte bottom = Silt,
+        int soilThickness = Metre,
+        byte? fill = null,
+        CellOccupancy occupancy = CellOccupancy.None)
+    {
+        var count = Side * Side;
+        var surface = Filled(count, Ground);
+        var topLayer = Filled(count, Silt);
+        var bottomSubstrate = Filled(count, Silt);
+        var bottomTop = Filled(count, Ground - Metre);
+        var closed = new byte[count];
+        topLayer[Target.Value] = top;
+        bottomSubstrate[Target.Value] = bottom;
+        bottomTop[Target.Value] = Ground - soilThickness;
+        surface[Target.Value] = fill is null ? Ground : Ground + Metre;
+        closed[Target.Value] = (byte)occupancy;
+
+        return new TerrainGrid(new InitialTerrain
+        {
+            Shape = Shape,
+            SubstrateIds = ["rock", "silt"],
+            Surface = surface,
+            ReferenceSurface = surface,
+            TopLayerSubstrate = topLayer,
+            BottomSubstrate = bottomSubstrate,
+            BottomTop = bottomTop,
+            Occupancy = closed,
+            FillStrata = fill is { } substrate
+                ? [new FillStratumRow(Target, substrate, Metre, HasSoil: false)]
+                : [],
+        });
+    }
+
+    private static T[] Filled<T>(int count, T value)
+    {
+        var values = new T[count];
+        Array.Fill(values, value);
+        return values;
+    }
+
+    private static Substrate Make(SubstrateType type) => new()
+    {
+        Type = type,
+        InfiltrationMmPerDay = new Ratio(1, 1),
+        RetentionMmPerM = new Ratio(1, 1),
+        PercolationMmPerDay = new Ratio(1, 1),
+        LateralMmPerDay = new Ratio(1, 1),
+        FieldCapacityPct = new Ratio(1, 1),
+        MaxBatterAngleDeg = 30,
+    };
+
+    private sealed class EvenMoisture(double percent) : ICellMoisture
+    {
+        public double PercentAt(CellIndex cell) => percent;
+    }
+
+    private sealed class OneRoad(CellIndex at, RoadSegmentStatus status, bool isUnderTheWidth) : IRoadFootprintReader
+    {
+        public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell)
+        {
+            ImmutableArray<CellIndex> strip = isUnderTheWidth ? [at] : [];
+            return cell == at ? [new RoadSegmentFootprint(1, default, status, [at], strip, [], [])] : [];
+        }
+    }
+
+    private sealed class OneObstacle(CellIndex at, DeckObstacle obstacle) : IRoadObstacleReader
+    {
+        public DeckObstacle At(CellIndex cell) => cell == at ? obstacle : DeckObstacle.None;
+    }
+}
