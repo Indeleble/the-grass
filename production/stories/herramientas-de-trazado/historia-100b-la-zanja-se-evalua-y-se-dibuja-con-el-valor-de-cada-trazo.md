@@ -54,7 +54,7 @@ Tests: `TerrainPlanControllerTests.cs`, `TerrainPlanControllerHarness.cs`, `Tren
 - La etiqueta del cursor y el panel: siguen mostrando el valor vigente, que es el de lo que se va a dibujar.
 
 ## Dependencias
-Depende de: **099** y **100**. En serie con 096, 088e, 089b, 088d y 092 (`TerrainPlanController.cs`) y con 096 (`TrenchSight.cs`). Recomendado: tras 096 y 088e y **antes de 089b y 088d**, para que la cota y la altura nazcan ya por trazo; si van antes, esta historia recuenta sus archivos. No toca `TerrainToolNode.cs` (compatible con 097 y 088e2).
+Depende de: **099** y **100**. En serie con 096, 088e, 089b, 088d y 092 (`TerrainPlanController.cs`) y con 096 (`TrenchSight.cs`). Recomendado: tras 096 y 088e. **Va siempre antes de 103, 089b y 088d** (previa r745, m5: dependen de esta; no hay orden inverso). No toca `TerrainToolNode.cs` (compatible con 097 y 088e2).
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.

@@ -54,7 +54,7 @@ Tests: `TerraformingPlanTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `TrenchF
 
 ## Dependencias
 Depende de: 088c (integrada), 093 y 093b (integradas). Tras la **098** (`TrenchMarks.cs`).
-**Antes de 089a y 088d** (añaden ramas al evaluador que leen `Level` y los campos del plano: mejor sobre la forma nueva; si alguna va antes, esta historia recuenta sus archivos al empezar). En serie con 096, 088e, 089b, 088d y 092 (`TerrainPlanController.cs`), con 096 (`TrenchSight.cs`) y con 089b (`TrenchMarks.cs`). No toca `TerrainToolNode.cs`: compatible con 097 y 088e2.
+**Antes de 089a y 088d** (añaden ramas al evaluador que leen `Level` y los campos del plano: mejor sobre la forma nueva; si alguna va antes, esta historia recuenta sus archivos al empezar). En serie con 096, 088e, 089b, 088d y 092 (`TerrainPlanController.cs`), con 096 (`TrenchSight.cs`) y con 089b (`TrenchMarks.cs`). Va antes de la 103 (`TerrainPlanController.cs` y `TrenchSight.cs`), que a su vez va antes de 089b y 088d. No toca `TerrainToolNode.cs`: compatible con 097 y 088e2.
 Desbloquea: 100b (la 100 no depende de esta: puede ir en paralelo).
 
 ## Deuda

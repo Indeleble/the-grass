@@ -57,7 +57,7 @@ Tests: `tests/Simulation.Tests/Geometry/StrokeBandTests.cs`, `tests/Presentation
 ## Dependencias
 Depende de: 088c (integrada). No depende de 094-097.
 En serie (mismo archivo `TrenchMarks.cs`) con 089b y 099 (y con la 100b si su fantasma lo pide): va **antes** de ellas (la 089b parte ya de piezas sin celdas; la 099 solo cambia de dónde sale el ancho).
-En serie también con la 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyView.cs`): **no** va en paralelo con ellas. No toca `TerrainPlanController.cs` ni `TerrainToolNode.cs`: puede ir en paralelo con 095, 088e, 088e2, 088d y 092 (comprobarlo al repartir contra sus archivos).
+En serie también con la 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyView.cs`): **no** va en paralelo con ellas. Va antes de la 103 (`TrenchSight.cs`) y de la 103b (`ValleyView.cs`). No toca `TerrainPlanController.cs` ni `TerrainToolNode.cs`: puede ir en paralelo con 095, 088e, 088e2, 088d y 092 (comprobarlo al repartir contra sus archivos).
 Desbloquea: 101.
 
 ## Deuda
