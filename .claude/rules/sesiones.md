@@ -108,6 +108,14 @@ Salen de comparar las autorrevisiones con las revisiones independientes del 2026
 5. **Orden de cada rama:** sesión termina → revisión independiente → arreglos en la rama → repaso del revisor → integrar la rama del revisor (el informe) → integrar la rama. Los informes de revisión y `hallazgos-abiertos.md` siguen las reglas 2b de arriba para lo que quede fuera de la rama.
 6. **Una historia no se construye sobre una rama sin integrar:** las dependientes esperan a que la rama anterior esté integrada y limpia.
 
+## Antes de integrar, todo lo solucionable (decisión del usuario, 2026-12-24)
+«También quiero que no vuelva a pasar esto de los errores y la deuda. A partir de ahora, antes de integrar se soluciona todo lo que sea solucionable.»
+1. **Se arregla en la rama, antes de integrar,** todo error y toda deuda que la rama introduce, que sus sesiones o revisores encuentran o que está en los archivos que toca, sea cual sea su gravedad. «Aceptada», «sugerencia» o «menor» no son motivo para dejarla.
+2. **Solo queda apuntado lo que no se puede solucionar ahora** (falta un sistema, una decisión o medida del usuario, o una rama sin integrar) y con **destino seguro**: historia o épica viva que lo recoge en sus criterios, o un disparador concreto que un script o una historia prevista hará visible. Se escribe cuál.
+3. **Si no cabe en la historia** (más de 5 archivos), se hace una historia de arreglo en la misma rama o la rama espera; el tamaño no lo convierte en deuda.
+4. **El revisor lo comprueba** y añade a `previa-<nombre>.md` la línea `Deuda solucionable pendiente: <n>`, con la lista de lo que queda apuntado y por qué no se puede. `integrar.ps1` para si no es 0 (salvo `-SinRevision`, tras preguntar).
+5. Los prompts de desarrollo y de revisión citan esta sección.
+
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
 - El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.
