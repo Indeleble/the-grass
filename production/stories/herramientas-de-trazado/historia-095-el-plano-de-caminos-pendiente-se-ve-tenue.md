@@ -1,7 +1,8 @@
 # Historia 095: Con la herramienta de terreno, el plano de caminos se ve tenue y «pendiente»
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 094)
+> **Estado**: Implementada
+> **Rama**: sesion/r747-errores-herramientas
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: S
@@ -56,8 +57,26 @@ Nada en el estado. Como cambia `data/locale`, la sesión pasa las lentas de `Con
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio y captura.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMarkModelPendingTests" -m:1`, con `IsPending` sin usar en las marcas:
+```
+WithTheTerrainTool_OnlyTheFirstMarkHasAText_AndItSaysPending [FAIL]  Expected: [tools.mark.pending_plan]  Actual: [tools.status.calculating]
+WhilePending_ThereIsNoGhost [FAIL]  Assert.Null() Failure: Value is not null
+TheMarkOfPending_HasItsTextInEachLanguage(en) [FAIL]  Expected: "pending"  Actual: null
+Con error: 6, Superado: 2, Total: 8
+```
+**Verde final**: `dotnet build` sin warnings, `dotnet format --verify-no-changes` limpio y `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2403 y Simulation 9314 pasan (1 omitido), 0 fallan. `tests/Presentation.Tests` entero: 2416 pasan. Lentas de `Content`, `Session` y `SimCli`: 438 pasan, 0 fallan.
+
+**Cobertura**: CA-H095-1 a 4: `PlanMarkModelPendingTests`. Dibujo tenue (`PlanDrawing`, `RoadToolNode`): sin test, lo cubre la captura.
+
+**Decisiones aplicadas**: `[PREGUNTA]` de CA-H095-1 (solo «pendiente», sin clase ni motivos); la atenuación es un factor 0,45 sobre cada alfa, en código junto a `GhostBorderAlpha`; con el plano pendiente no hay fantasma.
+
+**Captura pendiente (usuario; sesión sin MCP de Godot)**: plano de caminos con Terreno activa, en color y en escala de grises: menos opaco que activo, con «pendiente», trama de cada clase reconocible, sin confundirse con el fantasma ni perderse sobre el terreno.
+
+**Deuda**: TD-519 (`PlanDrawing.cs`, valores de diseño en código, «Espera») no se paga: sacarlos a `data/` pide datos, esquema y enlace y no cabe en los 5 archivos. Esta historia añade un valor más de la misma clase.
+
+## Revisión de código
+Fecha: 2026-12-24 · Veredicto: APPROVED · Archivos: PlanMarkModel.cs, PlanDrawing.cs, RoadToolNode.cs, tools.po (en, es)
+Sin cambios obligatorios. `PlanMarkModel.cs` (334 líneas) y `PlanDrawing.cs` (346) pasan del orientativo de 300, dentro del tope de 350 de la ficha. Test antes que implementación; premisas sin hallazgos. Autorrevisión: falta la revisión independiente previa a la integración.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

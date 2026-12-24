@@ -1,7 +1,7 @@
 # Historia 094: Sin herramienta abierta no se ve el plano de caminos sin confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r747-errores-herramientas
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
@@ -58,7 +58,19 @@ GoingFromToolToTool_ShowsTheSameAgain_WithoutChangingThePlan [FAIL]  Assert.Empt
 WithNoTool_ThereAreNoMarksNoPiecesAndNoGhost [FAIL]  Assert.Empty() Failure: Collection was not empty
 Con error: 2, Superado: 2, Total: 4
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final**: `dotnet build` sin warnings, `dotnet format --verify-no-changes` limpio y `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` (junto con la 095): Presentation 2403 y Simulation 9314 pasan (1 omitido), 0 fallan. `tests/Presentation.Tests` entero: 2416 pasan.
+
+**Cobertura**: CA-H094-1 a 4: `PlanMarkModelToolTests`; CA-H094-5: tests de `PlanMarkModel` sin cambios. La 095 cambia en `PlanMarkModelToolTests` lo que la 094 fijaba con Terreno (las marcas pasan a ser las de un plano pendiente).
+
+**Captura pendiente (usuario; sesión sin MCP de Godot)**: con un plano de caminos sin confirmar, salir con Esc: no queda plano, texto ni fantasma y el selector marca Caminos como pendiente.
+
+`PieceCutter` se sacó a su archivo en un `refactor` (3 archivos de producción).
+
+**Deuda**: TD-534 (`ValleyView.cs`) ya tiene destino (render 041); no se toca el faldón.
+
+## Revisión de código
+Fecha: 2026-12-24 · Veredicto: APPROVED · Archivos: PlanMarkModel.cs, PieceCutter.cs, ValleyView.cs
+Sin cambios obligatorios ni sugerencias. Test antes que implementación; premisas sin hallazgos. Autorrevisión: falta la revisión independiente previa a la integración.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
