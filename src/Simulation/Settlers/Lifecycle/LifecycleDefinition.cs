@@ -2,8 +2,21 @@ using System;
 using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Simulation.Settlers.Lifecycle;
+
+/// <summary>
+/// How often the view gets each published datum of a settler (<c>publication_cadence</c>). The default declares none,
+/// so publishing with it throws.
+/// </summary>
+public readonly record struct LifecycleCadences(
+    PublicationCadence Identity,
+    PublicationCadence Age,
+    PublicationCadence Stage,
+    PublicationCadence Pregnancy,
+    PublicationCadence Death,
+    PublicationCadence Summary);
 
 /// <summary>
 /// The parameters and tables of the life cycle of settlers, typed from <c>data/settlers/lifecycle</c>.
@@ -27,7 +40,8 @@ public sealed record LifecycleDefinition(
     Ratio FemaleProbability,
     OrientationWeights Orientation,
     FuneraryRules Funerary,
-    Ratio MortalityFreeUntilAgeYears = default) : IContentRecord
+    Ratio MortalityFreeUntilAgeYears = default,
+    LifecycleCadences Cadences = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {

@@ -53,6 +53,22 @@ public sealed class DeceasedRegister : SharedSnapshot
     public IReadOnlyList<DeceasedSheet> Sheets { get; }
 }
 
+/// <summary>The rows of the living as built for the day, when their cadence is daily.</summary>
+public sealed class LivingSettlers : SharedSnapshot
+{
+    internal LivingSettlers(IReadOnlyList<LivingSettlerRow> rows) => Rows = rows;
+
+    public IReadOnlyList<LivingSettlerRow> Rows { get; }
+}
+
+/// <summary>The summary as built for the day, when its cadence is daily.</summary>
+public sealed class LifecycleDaySummary : SharedSnapshot
+{
+    internal LifecycleDaySummary(LifecycleSummaryRow row) => Row = row;
+
+    public LifecycleSummaryRow Row { get; }
+}
+
 /// <summary>What the life cycle publishes from.</summary>
 /// <param name="NameOf">The given name behind a reference.</param>
 public sealed record LifecycleViewSources(
@@ -60,7 +76,8 @@ public sealed record LifecycleViewSources(
     PregnancyTable Pregnancies,
     LifeStageResolver Stages,
     Calendar Calendar,
-    Func<NameRef, string> NameOf);
+    Func<NameRef, string> NameOf,
+    LifecycleCadences Cadences);
 
 /// <summary>
 /// Publishes the data of the settlers (ciclo-de-vida, rule 25; ADR-0010 D3). No estimate of what is to come

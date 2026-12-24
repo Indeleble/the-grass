@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
@@ -421,6 +422,69 @@ public sealed class LifecycleDefinitionTests : IDisposable
 
         Assert.NotEqual(baseHash, Load(other, Names()).Hash);
         Assert.NotEqual(baseHash, Load(Parameters(), names).Hash);
+    }
+
+    // CA-H030-1 and CA-H030-2: the base data is typed with the vocabulary of PublicationCadences.
+    [Fact]
+    public void BaseData_Typed_ExposesThePublicationCadences()
+    {
+        var definition = Typed<LifecycleDefinition>(Load(Parameters(), Names()), LifecycleBinding.Name);
+
+        Assert.Equal(
+            new LifecycleCadences(
+                Identity: PublicationCadence.Daily,
+                Age: PublicationCadence.PerStep,
+                Stage: PublicationCadence.PerStep,
+                Pregnancy: PublicationCadence.PerStep,
+                Death: PublicationCadence.Daily,
+                Summary: PublicationCadence.PerStep),
+            definition.Cadences);
+    }
+
+    [Fact]
+    public void Load_ADifferentSummaryCadence_IsTyped()
+    {
+        var data = Parameters();
+        data["publication_cadence"]!["summary"] = "daily";
+
+        var definition = Typed<LifecycleDefinition>(Load(data, Names()), LifecycleBinding.Name);
+
+        Assert.Equal(PublicationCadence.Daily, definition.Cadences.Summary);
+    }
+
+    // Age, stage and pregnancy travel in one row, so they cannot differ.
+    [Theory]
+    [InlineData("stage")]
+    [InlineData("pregnancy")]
+    public void Load_ADifferentCadenceWithinTheLivingRow_IsRejectedByName(string datum)
+    {
+        var data = Parameters();
+        data["publication_cadence"]![datum] = "daily";
+
+        AssertRejected(data, Names(), datum);
+    }
+
+    // The sheets carry text and have no per step form.
+    [Theory]
+    [InlineData("identity", "per_step")]
+    [InlineData("death", "per_step")]
+    [InlineData("summary", "step")]
+    public void Load_ACadenceTheDatumDoesNotHave_IsRejectedByName(string datum, string cadence)
+    {
+        var data = Parameters();
+        data["publication_cadence"]![datum] = cadence;
+
+        AssertRejected(data, Names(), datum);
+    }
+
+    // CA-H030-4: how often the view gets a datum is not part of the simulation.
+    [Fact]
+    public void Load_ADifferentCadence_KeepsTheContentHash()
+    {
+        var other = Parameters();
+        other["publication_cadence"]!["summary"] = "daily";
+
+        Assert.Equal(Load(Parameters(), Names()).Hash, Load(other, Names()).Hash);
     }
 
     private static T Typed<T>(ContentSet content, string name) =>
