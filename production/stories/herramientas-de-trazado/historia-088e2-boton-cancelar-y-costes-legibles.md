@@ -1,0 +1,61 @@
+# Historia 088e2: El botón de cancelar el último encargo de terreno y los costes legibles
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Lista (va tras 088e)
+> **Capa**: Presentación
+> **Tipo**: Lógica (la captura va con la de H3 de la 088c)
+> **Estimación**: S
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-24 (sale de partir la 088e)
+
+## Contexto
+**Origen**: la 088e, partida por la práctica de épica 1. La lógica de cancelar queda en la 088e; aquí van el botón y el resumen de costes, que hoy pinta con su id interno todo lo que no es de caminos (`ToolPanel.cs:326-331`).
+**Decisión del usuario (2026-12-24)**: se cancela al pulsar, sin diálogo, y solo el último encargo de la herramienta mientras siga sin terminar.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 5 (resumen de costes), 6 y 8, y la tabla de teclas «Cancelar encargo o camino seleccionado». `[PREGUNTA: aplicada la recomendada: el control es un botón «Cancelar el último encargo» en el panel de terreno; la selección y Supr de la regla 26 llegan con la ficha del encargo, después de H3]`
+**Pruebas**: ninguna propia de la especificación; los criterios de abajo.
+**Requisitos**: TR-trazado-010.
+**ADR**: ADR-0011 (aprobado), `Presentation` sin Godot; ADR-0027, textos en archivos de idioma.
+**Ensamblados**: Presentation, Game · **APIs de Godot**: `Button` en `ToolPanel`
+
+## Criterios de aceptación
+- [ ] `CostTexts` (Presentation) da para cada `CostLine` su clave y sus argumentos: los dos de caminos como hasta ahora, el trabajo en horas, la tierra excavada **por sustrato** (una línea por cada `terraforming_cut:<sustrato>`, con el nombre del sustrato; regla 5), la tierra necesaria para rellenar (`terraforming_fill`, de la 089a, total) y la piedra (`terraforming_stone`), en m³ y sin ids internos. Un sustrato sin texto (de un mod) y un coste desconocido salen con su id. Test antes que la implementación. `[PREGUNTA: aplicada la recomendada: los textos de coste van aquí porque tocan el mismo panel y los mismos idiomas]`
+- [ ] Cableado (captura, con la de H3 de la 088c): el panel de terreno, y no el de caminos, muestra «Cancelar el último encargo», activo o gris (con su motivo) según `CanCancel`, y se actualiza cuando el encargo termina aunque el plano no cambie; al pulsarlo se puede trazar de nuevo sobre esas celdas. Sin casillas ni rejilla (D37). Sin diálogo de confirmación. `[PREGUNTA: aplicada la recomendada: el nombre no dice «zanja» porque valdrá también para rellenos y muros]`
+- [ ] Captura de los costes legibles en el panel de terreno.
+- [ ] Textos del botón, de su motivo, de los costes y de los nombres de los sustratos de tierra (`gravel`, `sand`, `silt`, `clay`) en `en` y `es`.
+
+## Archivos
+Producción: 5 (contados contra `a39f5a14`).
+- src/Presentation/Tools/CostTexts.cs (nuevo: recibe `KnownCosts` y las conversiones de `ToolPanel.cs`; mover lo de caminos va en un commit `refactor(...)` aparte)
+- src/Game/Tools/ToolPanel.cs (`ToolPanelState.CanCancel`, evento del botón, botón creado en código como los de subherramienta, visible solo con la herramienta de terreno; tiene 337 líneas y con `CostTexts` fuera no debe crecer)
+- src/Game/Tools/TerrainToolNode.cs (une el evento con `TerrainToolFeed.Cancel` y añade `CanCancel` al estado que pasa al panel)
+- data/locale/en/tools.po
+- data/locale/es/tools.po
+
+Tests: `tests/Presentation.Tests/Tools/CostTextsTests.cs` (nuevo).
+
+## Fuera de alcance
+- La lógica de cancelar y el texto de su rechazo: 088e.
+- La ficha del encargo, la selección, Supr y el diálogo de la regla 26: después de H3.
+
+## Deuda
+- `comprobar-deuda.ps1`: ninguna EXACTA; CARPETA TD-519 en `src/Game/Tools/` (no se cumple aquí).
+
+## Qué cambia en el hash, la huella y el soak
+Nada en la simulación. Sin soak.
+
+## Dependencias
+- Depende de: 088e (`CanCancel` y `Cancel` en `TerrainToolFeed`).
+- Desbloquea: nada; la épica no cierra H3 sin ella.
+- En serie con: cualquier historia que toque `TerrainToolNode.cs`, `ToolPanel.cs` o `data/locale/*/tools.po`.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (con la captura de H3 de la 088c)
+- [ ] /revisar-codigo aprobado.

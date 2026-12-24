@@ -39,7 +39,7 @@ Tests: `TrenchSightTests.cs` y `TerrainPlanControllerTests.cs` en `tests/Present
 Los planos de área (089b) y de muro (088d): quien los añada mantiene la regla para ellos.
 
 ## Dependencias
-Depende de: 095 (parámetro de `PlanDrawing` y clave de texto). En serie con 097, 089b y 088d (`TerrainToolNode.cs`) y con 088e (`TerrainToolNode.cs`, `TerrainPlanController.cs`).
+Depende de: 095 (parámetro de `PlanDrawing` y clave de texto). En serie con 097, 089b y 088d (`TerrainToolNode.cs`) y con 088e2 (`TerrainToolNode.cs`).
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.
