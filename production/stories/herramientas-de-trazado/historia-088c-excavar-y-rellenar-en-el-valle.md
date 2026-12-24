@@ -1,11 +1,11 @@
 # Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 088b y 088b2; 088b3 y render 026 ya integradas)
+> **Estado**: Implementada (2026-12-24; capturas pendientes de la revisión del usuario y medida de fotograma pendiente en reposo)
 > **Capa**: Presentación
 > **Tipo**: Visual (la lógica comprobable está en 088b, 088b2 y 088b3)
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r734-terreno-088c
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r723, previa r724: separación de puntos y teclas con el diálogo abierto)
 
@@ -25,9 +25,9 @@
 - **La sesión no da el evaluador de la zanja.** `TerraformingPlanEvaluator` pide un `ISubstrateCatalogueReader` (`TerraformingPlanEvaluator.cs:42`, `:122-148`) y `RoadPlanning` (`src/Simulation/Session/SessionRoads.cs:20-21`, `:73-80`) solo expone las reglas de caminos, los lectores de la captura y la forma del mapa. Hay que añadirlo en la raíz.
 
 ## Criterios de aceptación
-- [ ] La raíz expone el evaluador de terreno: `RoadPlanning` gana el `TerraformingPlanEvaluator` de la partida, con los sustratos en el orden de los bytes del terreno (los mismos de `PlanningOf`). Test en `Simulation.Tests` antes que el cambio (firma que compile primero; aserción que falla: con una zanja sobre una captura de la partida, el coste de corte no lleva el id del sustrato que hay debajo). No cambia estado ni hash.
-- [ ] `Game` da a `TerrainToolWorld` el `MaxBatterWidthM` de `TerraformingParameters`, nunca 0 ni un literal: si pasa 0, vuelve el fallo de los taludes largos de la previa r730 (la región declarada no los cubre) sin que ningún test lo detecte. La región es ahora mayor (hasta 50 m por lado): se anota su coste en la medida de abajo.
-- [ ] `RoadToolInput` recibe la herramienta y las subherramientas en que dibuja (por defecto `Roads` y `Draw`; el terreno le da `Excavate`, y la 089b y la 088d añaden `Fill` y `Wall` sin tocarlo): con `Terrain`/`Excavate` activa, el clic coloca el punto en el plano de terreno y no en el de caminos (CA-03d). Test antes que el cambio (aserción que falla: con `Terrain`/`Excavate` activa, `Click` devuelve `false` y el plano de terreno sigue vacío). Los tests de caminos siguen en verde sin cambiarlos.
+- [x] La raíz expone el evaluador de terreno: `RoadPlanning` gana el `TerraformingPlanEvaluator` de la partida, con los sustratos en el orden de los bytes del terreno (los mismos de `PlanningOf`). Test en `Simulation.Tests` antes que el cambio (firma que compile primero; aserción que falla: con una zanja sobre una captura de la partida, el coste de corte no lleva el id del sustrato que hay debajo). No cambia estado ni hash.
+- [x] `Game` da a `TerrainToolWorld` el `MaxBatterWidthM` de `TerraformingParameters`, nunca 0 ni un literal: si pasa 0, vuelve el fallo de los taludes largos de la previa r730 (la región declarada no los cubre) sin que ningún test lo detecte. La región es ahora mayor (hasta 50 m por lado): se anota su coste en la medida de abajo.
+- [x] `RoadToolInput` recibe la herramienta y las subherramientas en que dibuja (por defecto `Roads` y `Draw`; el terreno le da `Excavate`, y la 089b y la 088d añaden `Fill` y `Wall` sin tocarlo): con `Terrain`/`Excavate` activa, el clic coloca el punto en el plano de terreno y no en el de caminos (CA-03d). Test antes que el cambio (aserción que falla: con `Terrain`/`Excavate` activa, `Click` devuelve `false` y el plano de terreno sigue vacío). Los tests de caminos siguen en verde sin cambiarlos.
 - [ ] Cableado (por captura: `tests/` no tiene `Game.Tests` y el nodo usa Godot): con la herramienta de terreno y Excavar, cada clic sobre el terreno coloca un punto del trazo (también sobre un camino o un encargo existente, CA-56c); el doble clic termina el trazo; AvPág y RePág cambian la profundidad y Ctrl+rueda y Ctrl+AvPág/RePág el ancho (acciones de la 088a, resueltas con el perfil de la subherramienta activa); Intro y el botón «Confirmar» confirman; deshacer, rehacer y descartar del panel, Esc y el clic derecho actúan sobre el plano de terreno. Con el diálogo de descartar abierto, Intro no confirma y AvPág, RePág, Ctrl+AvPág/RePág y Ctrl+rueda no cambian la profundidad ni el ancho (`camara-y-controles`, regla 15; mismo `DialogInputGuard` que caminos, `ValleyView.cs:155`).
 - [ ] El panel muestra solo el estado del plano de la herramienta abierta y sus botones van a ella: `TerrainToolSession` usa `ActivePanelSource` (088b2); escribe también al recibir el turno, aunque nada haya cambiado, y después de la escritura de despedida de `RoadToolSession` en ese fotograma; se comprueba por captura (con la de terreno, el resumen y el contador de terreno; «Confirmar» confirma la zanja; un cambio en la cola de caminos no le pisa el panel).
 - [ ] Vuelta de terreno a caminos (previa r733): `TerrainToolSession` escribe el panel vacío al perder el turno solo si la herramienta nueva no es caminos; si lo es, no escribe, porque `RoadToolSession` ya ha escrito su estado en ese fotograma (`RoadToolFeed.cs:163` da cambio al reabrirse) y el vacío lo pisaría. Se mira en la captura en los dos sentidos: con un plano de caminos pendiente, ir a terreno y volver deja su resumen, su cola y «Descartar».
@@ -38,8 +38,8 @@
 
 ## Archivos
 Producción: 5 (≤ 5).
-- src/Game/Tools/TerrainToolNode.cs (nuevo: entrada, teclas de profundidad y ancho, su `PlanDrawing` y la etiqueta junto al cursor; creado en código desde `ValleyView`, sin tocar `Valley.tscn`)
-- src/Game/Tools/TerrainToolSession.cs (nuevo: como `RoadToolSession`, con `ActivePanelSource`)
+- src/Game/Tools/TerrainToolNode.cs (nuevo: entrada, teclas de profundidad y ancho, su `PlanDrawing`, la etiqueta junto al cursor y el panel con `ActivePanelSource`; creado en código desde `ValleyView`, sin tocar `Valley.tscn`)
+- src/Presentation/Tools/TrenchSight.cs (nuevo: el dibujo, el fantasma, los avisos y la etiqueta. Cambio sobre el plan de la ficha: `Game` no puede nombrar tipos de `Simulation` ni escribir textos, así que esta lógica no cabía en `Game`; `TerrainToolSession` se une al nodo para no pasar de 5)
 - src/Game/Valley/ValleyView.cs (saca la `CaptureBuilder` de `RoadToolFeedOf` para compartirla, monta `TerrainToolFeed` encadenado con `RoadToolFeed`, el controlador, el nodo y la sesión). Hoy tiene 278 líneas: si pasa de unas 300, el montaje de herramientas se extrae después, en un commit o historia de refactor
 - src/Presentation/Tools/RoadToolInput.cs (la herramienta y las subherramientas en que dibuja)
 - src/Simulation/Session/SessionRoads.cs (`RoadPlanning` da el evaluador de terreno)
@@ -67,12 +67,44 @@ Nada en el estado ni en el hash: la herramienta envía un comando que ya existe 
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: captura con godot-mcp-runtime revisada por el usuario; el test de `RoadToolInput` antes que su cambio.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
-**Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
+**Fallo inicial** (tests con firmas que compilan):
+- `RoadToolInputTerrainTests`: 4 de 5 fallan (`Assert.Equal` esperaba `Planned`, había `Empty`; `Assert.True` sobre Intro y sobre el clic, `False`; con la herramienta de caminos el clic actuaba sobre el plano de terreno).
+- `SessionTerrainPlanningTests`: 2 de 2 fallan (alcance de taludes esperado 50, había 0; faltaba `terraforming_cut:silt`, salía `terraforming_cut:unknown`).
+- `TrenchSightTests`: 5 de 5 fallan (`Assert.NotNull` sobre dibujo, aviso y fantasma; etiqueta esperada «2.0 m · 1.00 m», había "").
+- La batería rápida sobre la primera versión cazó además `NoLiteralsInCodeTests.Ca23` (dos textos en `TerrainToolNode`) y `ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation`; de ahí `TrenchSight`.
+
+**Verde final** (2026-12-24): build de la solución sin warnings; `dotnet format --verify-no-changes` limpio; rápidas: Presentation 2382 y Simulation 9288 (1 omitida), 0 fallos; lentas de `Session`: 30 de 30; `comprobar-premisas.ps1`: sin hallazgos. SimCli `--seed 1 --days 1`: día 1 12:00 = `85950f9b58720786`, el vigente en `main` tras r710 (la ejecución se paró tras ese punto).
+
+**Capturas** (tomadas por la sesión con el código final, semilla 1; **pendientes de la revisión del usuario**):
+- `production/informes/capturas/2026-12-24-088c-1-antes-de-confirmar.png`: zanja de 2 m con quiebro, sin confirmar, con el fantasma hasta el cursor.
+- `…-088c-2-excavada-con-agua.png`: la misma, confirmada y con agua dentro (unas horas de juego después).
+- `…-088c-3-tramo-sin-excavar.png`: trazo ladera abajo con el fondo a 0,25 m y el aviso «Tramo sin excavar (104 m²)».
+- `…-088c-4-vuelta-a-caminos.png`: de vuelta en Caminos, con su plano pendiente, su coste y «Descartar».
+
+**Probado en el juego sin captura guardada**: AvPág/RePág (1,00 ↔ 1,50 m) y Ctrl+AvPág/RePág (2 ↔ 6 m, a pasos de 2 m) con el coste recalculado; Deshacer, Rehacer, Descartar y «Conservar plano»; clic derecho (quita el último punto); con el diálogo abierto, Intro no confirma y las teclas de fondo y ancho no cambian nada; Intro confirma.
+
+**Sin probar**: Ctrl+rueda (el MCP no inyecta rueda); el efecto de Esc (se pulsó, sin captura que lo demuestre); CA-56c (clic sobre un camino o encargo existente); el botón «Confirmar» con el código final (se confirmó con Intro).
+
+**Medida del fotograma**: pendiente, en reposo (había otra sesión compilando).
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: sin cambio de estado; punto del día 1 12:00)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: sin cambio de estado; punto del día 1 12:00)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-24), tras el filtro sin modelo; **falta la revisión independiente antes de integrar**.
+
+**Veredicto**: sin defectos serios ni medios conocidos.
+
+- Arquitectura: `Game` no nombra tipos de `Simulation` (test en verde); la raíz solo expone el evaluador, sin estado nuevo.
+- Determinismo y datos: nada toca el estado; los límites de la zanja y las teclas salen de `data/`; las constantes del código son técnicas y están comentadas.
+- Por fotograma: dibujo, fantasma, etiqueta y panel solo se rehacen cuando cambian.
+- Menores, sin arreglar:
+  - `ValleyView.cs` (333 líneas) y `TerrainToolNode.cs` (359) pasan de unas 300: el montaje de herramientas pide un refactor aparte.
+  - `GroundUnder` está repetido en `RoadToolNode` y `TerrainToolNode`; el paso de `PanelPlanState` a `ToolPanelState`, en `RoadToolSession` y el nodo.
+  - El nodo y el montaje de `ValleyView` tienen métodos con más de 4 parámetros o registros largos.
+  - Con ancho 2 m y el trazo recto, la banda se ve muy fina desde lejos (es el número de celdas, no un error).
+- Deuda (`comprobar-deuda.ps1 -Rama`): 14 abiertas; EXACTA solo TD-534 (faldón del mapa, `ValleyView.cs`, va en render 041); no se excavó junto al borde. Ningún disparador de las de carpeta se cumple.
+- Aceptado en H3: el terreno usa la separación mínima de puntos de los caminos (r322 hallazgo 17, historia 091).
