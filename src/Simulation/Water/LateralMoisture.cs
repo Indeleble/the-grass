@@ -22,9 +22,13 @@ public sealed class LateralMoisture
     private readonly int _dryMoistureQ16;
 
     // The state at the start of the substep. Scratch of one run, not state.
-    private readonly uint[] _water;
     private readonly int[] _sheet;
     private readonly int[] _moistureQ16;
+
+    // The most a face takes from the cell and brings to it. What a deep sheet cedes is cut to 32 bits, which changes
+    // nothing: the room of the other side is always less.
+    private readonly uint[] _cediblePerFace;
+    private readonly uint[] _roomPerFace;
 
     /// <param name="layers">Retention and lateral capacity of every cell.</param>
     /// <param name="soil">The soil water the substep changes.</param>
@@ -37,9 +41,10 @@ public sealed class LateralMoisture
         _layers = layers;
         _soil = soil;
         _dryMoistureQ16 = dryMoistureQ16;
-        _water = new uint[soil.Water.Length];
         _sheet = new int[soil.Water.Length];
         _moistureQ16 = new int[soil.Water.Length];
+        _cediblePerFace = new uint[soil.Water.Length];
+        _roomPerFace = new uint[soil.Water.Length];
     }
 
     /// <summary>One substep of every face of the map that is not closed.</summary>
@@ -64,15 +69,21 @@ public sealed class LateralMoisture
         });
     }
 
-    // The moisture is worked out here, once per cell: the faces of a cell and its neighbours read it eight times.
+    // Worked out here once per cell, as its faces and those of its neighbours read it up to eight times: the lateral
+    // was the dearest part of the substep (hydrology 056).
     private void TakeStart(int row, WaterState sheet)
     {
         var width = sheet.Shape.WidthCells;
         for (var index = row * width; index < (row + 1) * width; index++)
         {
-            _water[index] = _soil.Water[index];
-            _sheet[index] = sheet.WaterAt(new CellIndex(index));
-            _moistureQ16[index] = MoistureQ16(index);
+            var cell = new CellIndex(index);
+            var maxWater = _layers.At(cell).MaxWater;
+            var water = _soil.Water[index];
+            var units = sheet.WaterAt(cell);
+            _sheet[index] = units;
+            _moistureQ16[index] = MoistureQ16(units, water, maxWater);
+            _cediblePerFace[index] = (uint)Math.Min(uint.MaxValue, CedibleOf(units, water, maxWater) / FacesPerCell);
+            _roomPerFace[index] = (uint)(Math.Max(0, (long)maxWater - water) / FacesPerCell);
         }
     }
 
@@ -103,7 +114,7 @@ public sealed class LateralMoisture
             change += Across(cell, cell + width, naturalDaysQ16);
         }
 
-        _soil.Water[cell] = (uint)(_water[cell] + change.Soil);
+        _soil.Water[cell] = (uint)(_soil.Water[cell] + change.Soil);
         sheet.SetWater(at, _sheet[cell] - change.UnitsOffTheSheet);
     }
 
@@ -128,31 +139,28 @@ public sealed class LateralMoisture
     // q of F7 from the wetter cell to the drier one, in units f.
     private long Passing(int giver, int receiver, long differenceQ16, int naturalDaysQ16)
     {
-        var layers = _layers.At(new CellIndex(receiver));
-        var room = Math.Max(0, (long)layers.MaxWater - _water[receiver]);
-        var rate = checked((layers.LateralPerDay * differenceQ16 >> Q16) * naturalDaysQ16) >> Q16;
-        var passing = Math.Min(Math.Min(CedibleOf(giver) / FacesPerCell, room / FacesPerCell), rate);
+        long fits = Math.Min(_cediblePerFace[giver], _roomPerFace[receiver]);
+        if (fits == 0)
+        {
+            return 0;
+        }
+
+        var lateralPerDay = _layers.At(new CellIndex(receiver)).LateralPerDay;
+        var rate = checked((lateralPerDay * differenceQ16 >> Q16) * naturalDaysQ16) >> Q16;
+        var passing = Math.Min(fits, rate);
 
         // A sheet only gives whole units of 0.1 L.
         return _sheet[giver] > 0 ? passing & ~(Unit - 1) : passing;
     }
 
-    private long CedibleOf(int cell)
-    {
-        if (_sheet[cell] > 0)
-        {
-            return _sheet[cell] * Unit;
-        }
-
-        var dry = (long)_layers.At(new CellIndex(cell)).MaxWater * _dryMoistureQ16 >> Q16;
-
-        return Math.Max(0, _water[cell] - dry);
-    }
+    private long CedibleOf(int sheetUnits, uint water, uint maxWater) => sheetUnits > 0
+        ? sheetUnits * Unit
+        : Math.Max(0, water - ((long)maxWater * _dryMoistureQ16 >> Q16));
 
     // A cell with a sheet counts as saturated, and so does one that holds more than its retention.
-    private int MoistureQ16(int cell) => _sheet[cell] > 0
+    private static int MoistureQ16(int sheetUnits, uint water, uint maxWater) => sheetUnits > 0
         ? (int)Unit
-        : (int)Math.Min(Unit, ((long)_water[cell] << Q16) / _layers.At(new CellIndex(cell)).MaxWater);
+        : (int)Math.Min(Unit, ((long)water << Q16) / maxWater);
 
     private readonly record struct Change(long Soil, int UnitsOffTheSheet)
     {
