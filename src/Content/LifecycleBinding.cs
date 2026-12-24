@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Settlers.Lifecycle;
 
 namespace TheGrass.Content;
@@ -79,7 +80,15 @@ public static class LifecycleBinding
                 read.Number("orientation_weights/homosexual"),
                 read.Number("orientation_weights/bisexual")),
             new FuneraryRules(read.Number("funerary_min_viability"), TextsOf(root.Value, "funerary_species")),
-            read.Number(MortalityFreeAge));
+            read.Number(MortalityFreeAge),
+            CadencesOf(root.Value["publication_cadence"]!.AsObject()));
+    }
+
+    private static LifecycleCadences CadencesOf(JsonObject values)
+    {
+        PublicationCadence Of(string datum) => PublicationCadences.Parse(values[datum]!.GetValue<string>());
+
+        return new(Of("identity"), Of("age"), Of("stage"), Of("pregnancy"), Of("death"), Of("summary"));
     }
 
     private static LifeStageId StageOf(string id) => id switch
@@ -142,6 +151,7 @@ public static class LifecycleBinding
                 .Concat(rules.MortalityStartsWithinTheTable())
                 .Concat(rules.PairsStartAfterAdolescence())
                 .Concat(rules.SomeOrientationHasWeight())
+                .Concat(rules.TheLivingRowHasOneCadence())
                 .Concat(rules.FuneraryTreesExist(vegetationSpecies));
         }
     }
@@ -221,6 +231,20 @@ public static class LifecycleBinding
             if (values["orientation_weights"]!.AsObject().All(weight => weight.Value!.GetValue<decimal>() == 0))
             {
                 yield return report.At("/orientation_weights", "at least one weight must be greater than 0");
+            }
+        }
+
+        // Age, stage and pregnancy are published in one row.
+        public IEnumerable<ContentError> TheLivingRowHasOneCadence()
+        {
+            var cadences = values["publication_cadence"]!.AsObject();
+            var age = cadences["age"]!.GetValue<string>();
+            foreach (var datum in new[] { "stage", "pregnancy" })
+            {
+                if (cadences[datum]!.GetValue<string>() != age)
+                {
+                    yield return report.At($"/publication_cadence/{datum}", $"'{datum}' must have the cadence of 'age'");
+                }
             }
         }
 

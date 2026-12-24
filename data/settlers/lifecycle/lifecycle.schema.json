@@ -32,7 +32,8 @@
     "publication_cadence"
   ],
   "$defs": {
-    "cadence": { "enum": ["step", "daily"] },
+    "cadence": { "enum": ["per_step", "daily"] },
+    "daily_only": { "enum": ["daily"] },
     "age_years": {
       "type": "number",
       "minimum": 0,
@@ -140,16 +141,16 @@
       "items": { "type": "string", "minLength": 1 }
     },
     "publication_cadence": {
-      "description": "How often each published datum changes for the view: every step, or at most daily (ADR-0010 D6).",
+      "description": "How often each published datum changes for the view: every step, or when the day or a sheet changes (ADR-0010 D4 and D6).",
       "type": "object",
       "additionalProperties": false,
       "required": ["identity", "age", "stage", "pregnancy", "death", "summary"],
       "properties": {
-        "identity": { "$ref": "#/$defs/cadence" },
+        "identity": { "$ref": "#/$defs/daily_only" },
         "age": { "$ref": "#/$defs/cadence" },
         "stage": { "$ref": "#/$defs/cadence" },
         "pregnancy": { "$ref": "#/$defs/cadence" },
-        "death": { "$ref": "#/$defs/cadence" },
+        "death": { "$ref": "#/$defs/daily_only" },
         "summary": { "$ref": "#/$defs/cadence" }
       }
     }

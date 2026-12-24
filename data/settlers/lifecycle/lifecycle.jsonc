@@ -89,14 +89,15 @@
   "funerary_min_viability": 0.5,
   "funerary_species": ["poplar", "tamarisk"],
 
-  // How often the view gets each datum of a settler: "step" or "daily". "identity" is name, sex, orientation,
-  // parents and partner; "death" is date, age, cause and tree.
+  // How often the view gets each datum of a settler: "per_step" or "daily". "identity" is name, sex, orientation,
+  // parents and partner; "death" is date, age, cause and tree. Both carry text and can only be "daily". "age",
+  // "stage" and "pregnancy" travel together, so they must be equal.
   "publication_cadence": {
     "identity": "daily",
-    "age": "step",
-    "stage": "step",
-    "pregnancy": "step",
+    "age": "per_step",
+    "stage": "per_step",
+    "pregnancy": "per_step",
     "death": "daily",
-    "summary": "step"
+    "summary": "per_step"
   },
 }
