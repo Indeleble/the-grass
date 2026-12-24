@@ -67,6 +67,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 024 | [Los metadatos de idioma erróneos de un mod no impiden el arranque](../stories/textos-traducibles/historia-024-metadatos-de-idioma-de-un-mod-no-impiden-el-arranque.md) | Integración | Hecha | 0027, 0021 |
 | 025 | [Un patrón inglés mal formado no deja el juego sin textos](../stories/textos-traducibles/historia-025-un-patron-ingles-mal-formado-no-deja-el-juego-sin-textos.md) | Lógica | Hecha | 0027 |
 | 026 | [Un nombre descartado de un mod no deja su género](../stories/textos-traducibles/historia-026-deuda-de-textos-de-mods.md) · deuda (TD-217, 218, 219) | Lógica | Lista | 0027 |
+| 027 | [Los fallos de textos se ven en el registro y un texto con género no bloquea el arranque](../stories/textos-traducibles/historia-027-fallos-de-textos-al-registro-y-arranque-con-genero.md) | Integración | Lista | 0027 |
 
 ### Cobertura de `pruebas.md`
 | CA | Historia | CA | Historia |

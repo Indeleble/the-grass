@@ -55,6 +55,9 @@ TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo c
 | 017 | [Instancias de los montones](../stories/recursos-y-materiales/historia-017-instancias-de-los-montones.md) | Lógica | Bloqueada (012; render de instancias) | 0018 |
 | 018 | [Dibujo de los montones](../stories/recursos-y-materiales/historia-018-dibujo-de-los-montones.md) | Visual | Bloqueada (017; render de instancias) | 0018 |
 | 019 | [Los rangos de los atributos continuos en milésimas exactas (hallazgo 3 de r397)](../stories/recursos-y-materiales/historia-019-rangos-de-atributos-en-milesimas-exactas.md) | Lógica | Lista | 0004 |
+| 020 | [La reserva recuerda quién la hizo](../stories/recursos-y-materiales/historia-020-la-reserva-recuerda-quien-la-hizo.md) | Lógica | Lista | 0003 |
+| 021 | [Cancelar o gastar una reserva exige ser su titular](../stories/recursos-y-materiales/historia-021-cancelar-una-reserva-exige-ser-su-titular.md) | Lógica | Lista | 0003 |
+| 022 | [El estado de recursos conoce los emisores](../stories/recursos-y-materiales/historia-022-el-estado-de-recursos-conoce-los-emisores.md) | Lógica | Lista | 0003, 0012 |
 
 Orden: 012 va antes que 009. Sin historia (otra épica): CA-18h y CA-24b (vegetación); dueños declarados por mods de código (segunda tanda, ADR-0021 D7); aspecto y dibujo de pilas de almacenamiento y acopios (ADR-0018); índice de huecos (almacenamiento); avance del deterioro (fuera del MVP).
 

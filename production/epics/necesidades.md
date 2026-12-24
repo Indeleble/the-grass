@@ -69,6 +69,11 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 015 | [Órdenes del jugador, auditoría de comandos, guardado y mods](../stories/necesidades/historia-015-ordenes-auditoria-guardado-y-mods.md) · M | Integración | Hecha | 0012, 0021 |
 | 016 | [Determinismo y soak de veinte años](../stories/necesidades/historia-016-determinismo-y-soak.md) · M | Lógica | Lista | 0002, 0004 |
 | 017 | [Presentación: colonos, leña y panel](../stories/necesidades/historia-017-presentacion.md) · M | UI | Lista | 0010, 0027 |
+| 018 | [Las necesidades de un mod no matan mal ni tumban la partida](../stories/necesidades/historia-018-necesidades-de-mods-que-no-matan-mal-ni-tumban-la-partida.md) · S | Lógica | Lista | 0007 |
+| 019 | [El agua bebida sale del valle y lo servido sube el nivel](../stories/necesidades/historia-019-el-agua-bebida-sale-del-valle.md) · M | Lógica | Lista | 0020, 0012 |
+| 020 | [Los fundadores nacen con sus niveles](../stories/necesidades/historia-020-los-fundadores-tienen-niveles.md) · S | Integración | Lista | 0003, 0029 |
+
+Sin historia (tras la 019, 2026-12-24): adaptador real de `IWaterSource` con hidrología (identificadores de sistema en `SessionWater`, lo servido por colono, puerto en `SessionPorts`; espera a r323); TD-321 (con 0 l, elegir en el paso siguiente); retirar `IHomeCellSource` y `IWaterSource.Deposit` si siguen sin consumidor (toca `SessionPorts.cs` y `AbsentPorts.cs`).
 
 Revisión del qa-tester: no hecha (ahorro de tokens); los casos de prueba de cada historia dicen «N/A — implementar contra los criterios de aceptación». Carpetas nuevas `src/Simulation/Settlers/Needs/`, `tests/Simulation.Tests/Settlers/Needs/` y `data/settlers/needs/`: permiso concedido por el usuario el 2026-12-09.
 
