@@ -119,8 +119,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Implementada | 088b, 088b2, 088b3, render 020a |
 | 088e | [Cancelar el último encargo de terreno, la lógica](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation | Lógica | Lista | 088b, 088c |
 | 088e2 | [Botón de cancelar y costes legibles](../stories/herramientas-de-trazado/historia-088e2-boton-cancelar-y-costes-legibles.md) | Presentation | Lógica | Lista | 088e |
-| 094 | [Sin herramienta abierta no se ve el plano de caminos](../stories/herramientas-de-trazado/historia-094-sin-herramienta-no-se-ve-el-plano-de-caminos.md) | Presentation | Lógica | Lista | — |
-| 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Lista | 094 |
+| 094 | [Sin herramienta abierta no se ve el plano de caminos](../stories/herramientas-de-trazado/historia-094-sin-herramienta-no-se-ve-el-plano-de-caminos.md) | Presentation | Lógica | Implementada | — |
+| 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Implementada | 094 |
 | 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Lista | 095 |
 | 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Lista | 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Lista | 087 |
@@ -135,6 +135,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Lista | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Lista | — |
 | 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Bloqueada (r747 y 105) | r747, 105 |
+| 107 | [El aspecto del plano sale de data](../stories/herramientas-de-trazado/historia-107-el-aspecto-del-plano-sale-de-data.md) | Presentation + Game | Datos | Implementada | — |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
 | 049 | [Guías de alineación (lógica)](../stories/herramientas-de-trazado/historia-049-guias-de-alineacion-logica.md) | Presentation | Lógica | Bloqueada (042, 043); no prioritaria | 042, 043 |
@@ -173,7 +174,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 018b-2b-1 | [Planos en cola y motivo, en la herramienta](../stories/herramientas-de-trazado/historia-018b-2b-1-cola-y-motivo-en-la-herramienta.md) | Presentation | Lógica | Implementada | 018b-2a |
 | 018b-2b-2 | [«En cola» y rechazo en el panel](../stories/herramientas-de-trazado/historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) | Game | UI | Implementada | 018b-2b-1 |
 | 018b-2b-3 | [Marca «en cola» en el mundo](../stories/herramientas-de-trazado/historia-018b-2b-3-marca-en-cola-en-el-mundo.md) | Game | UI | Lista | 018b-2b-2 |
-| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Lista | 081b |
+| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Implementada | 081b |
 | 090 | [Partir el evaluador y las uniones del plano (TD-497)](../stories/herramientas-de-trazado/historia-090-partir-el-evaluador-y-las-uniones-del-plano.md) | Simulation | Lógica | Lista (espera 079b y 079) | 079b, 079 |
 | 091 | [El trazo de terreno tiene su propia separación de puntos](../stories/herramientas-de-trazado/historia-091-separacion-de-puntos-propia-del-terreno.md) | Presentation + Game | Lógica | Lista (tras 088c y 089a) | 088c, 089a |
 | 092 | [El clic ignorado por mezclar excavar y rellenar dice por qué](../stories/herramientas-de-trazado/historia-092-mensaje-del-clic-ignorado-en-terreno.md) | Presentation + Game | Lógica | Lista (tras 089b y 088d) | 089b, 088d |
