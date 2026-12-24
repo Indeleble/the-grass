@@ -9,6 +9,15 @@ using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
 
+/// <summary>What a drawing of the plan needs.</summary>
+/// <param name="Ground">The relief the plan rests on.</param>
+/// <param name="StepM">The longest edge of a triangle, so the plan follows the slope.</param>
+/// <param name="Catalogue">Gives the text of each key of a mark.</param>
+/// <param name="Worker">Where the triangles are worked out: the one of the valley, which stops with the game.</param>
+/// <param name="Look">How the plan looks, from data/.</param>
+public sealed record PlanDrawingSetup(
+    TerrainHeightSampler Ground, float StepM, ITextCatalogue Catalogue, IPreviewWorker Worker, PlanViewParameters Look);
+
 /// <summary>
 /// The plan of a road on the ground (stories 018a-1, 018a-2 and 040): the pieces the simulation partitions the plan
 /// into, as triangles that do not overlap, so the transparency is constant, with one border per edge outside, resting
@@ -62,14 +71,9 @@ public partial class PlanDrawing : MeshInstance3D
         _drawnPieces = null;
     }
 
-    /// <param name="ground">The relief the plan rests on.</param>
-    /// <param name="stepM">The longest edge of a triangle, so the plan follows the slope.</param>
-    /// <param name="catalogue">Gives the text of each key of a mark.</param>
-    /// <param name="worker">Where the triangles are worked out: the one of the valley, which stops with the game.</param>
-    /// <param name="view">How the plan looks, from data/.</param>
-    public void Attach(
-        TerrainHeightSampler ground, float stepM, ITextCatalogue catalogue, IPreviewWorker worker, PlanViewParameters view)
+    public void Attach(PlanDrawingSetup setup)
     {
+        var (ground, stepM, catalogue, worker, view) = setup;
         _view = view;
         _materials = new PlanMaterials(view);
         _meshes = new PreviewLane<DrawnMeshes>(worker);

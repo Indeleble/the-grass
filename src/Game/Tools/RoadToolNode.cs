@@ -92,7 +92,7 @@ public partial class RoadToolNode : Node3D
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _catalogue.LanguageChanged += () => _languageChanged = true;
         _marks = world.Marks;
-        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look);
+        _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look));
         _marker.Attach(world.Ground, _catalogue);
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(

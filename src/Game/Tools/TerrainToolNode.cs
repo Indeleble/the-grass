@@ -12,38 +12,6 @@ using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
 
-/// <summary>What the terrain tool node needs of the valley.</summary>
-/// <param name="Camera">The camera whose rays the cursor is cast through.</param>
-/// <param name="Picker">Finds the ground under a ray.</param>
-/// <param name="ReachM">How far along the ray the ground is looked for.</param>
-/// <param name="Selector">Says whether the terrain tool is the active one, and with which sub-tool.</param>
-/// <param name="Plan">The plan of the terrain tool.</param>
-/// <param name="Trench">The width and depth of the next trench.</param>
-/// <param name="Sight">What is shown of the trench.</param>
-/// <param name="Ground">The relief the plan is drawn on.</param>
-/// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
-/// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley.</param>
-/// <param name="Resolver">Resolves the keys of depth and width with the profile of the active sub-tool.</param>
-/// <param name="Dialog">While it is open no key changes the trench (camera and controls, rule 15).</param>
-/// <param name="Feed">Carries the plan to its evaluation and its confirmation.</param>
-/// <param name="Panel">The panel of the tools, shared with the roads.</param>
-public sealed record TerrainToolSetup(
-    Camera3D Camera,
-    TerrainPicker Picker,
-    double ReachM,
-    ToolSelector Selector,
-    ToolPlan Plan,
-    TrenchOptions Trench,
-    TrenchSight Sight,
-    TerrainHeightSampler Ground,
-    float SampleStepM,
-    PreviewWorker Worker,
-    ActionResolver Resolver,
-    IModalDialog Dialog,
-    TerrainToolFeed Feed,
-    ToolPanel Panel,
-    PlanViewParameters Look);
-
 /// <summary>
 /// The terrain tool in the valley while it excavates (story 088c): forwards the click and the Enter key to
 /// <see cref="RoadToolInput"/>, changes the depth and the width with their keys, draws what <see cref="TrenchSight"/>
@@ -110,8 +78,8 @@ public partial class TerrainToolNode : Node3D
             world.Sight.Refresh();
             _written = null;
         };
-        _drawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look);
-        _ghostDrawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look);
+        _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
+        _ghostDrawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
         _input = new RoadToolInput(
             world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
         _input.ConfirmRequested += world.Feed.Confirm;
