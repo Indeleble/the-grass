@@ -39,7 +39,9 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
             $candidato = Get-Estado $celdas[$i]
             if ($candidato -ne 'Otro') { $estadoFila = $candidato; break }
         }
-        $ficha = Get-ChildItem $carpeta -Filter "historia-$id-*.md" -ErrorAction SilentlyContinue | Select-Object -First 1
+        # "historia-023c-*" also matches 023c-2: a digit right after the id belongs to another story.
+        $ficha = Get-ChildItem $carpeta -Filter "historia-$id-*.md" -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match ('^historia-' + [regex]::Escape($id) + '-(?!\d)') } | Select-Object -First 1
         if (-not $ficha) { Write-Host "$nombre $id : la fila no tiene ficha"; $hallazgos++; continue }
         $vistos[$ficha.Name] = $true
         $cab = Select-String -Path $ficha.FullName -Pattern '^>.*?\*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
