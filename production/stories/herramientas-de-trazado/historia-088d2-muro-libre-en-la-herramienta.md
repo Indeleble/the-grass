@@ -1,0 +1,52 @@
+# Historia 088d2: La subherramienta Muro arma, evalúa y confirma la presa
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Bloqueada (espera a la 088d y a la 100b)
+> **Capa**: Presentación
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-25 (r776: parte 2 de 3 de la 088d)
+
+## Contexto
+La entrada, el controlador, el feed, el panel y los textos de la zanja se reutilizan. Decisión del usuario (2026-12-24): la presa mantiene la altura inicial y baja siempre hasta el suelo, sencilla y entendible a primera vista.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 6, 18 y 23, y «cambiar de subherramienta» (Estados y transiciones). **Requisitos**: TR-trazado-003, TR-trazado-010. **ADR**: ADR-0016 (aprobado), D2, D7 y D8.
+**Ensamblado**: Presentation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (`82291af3`)
+`TerrainPlanController` solo tiene plano con Excavar (`:77`) y `TrenchSight` igual (`:65`). `ToolSelector` ya ofrece Muro y el panel ya tiene su botón. Excavar y Muro comparten el mismo plano de terreno.
+
+## Criterios de aceptación
+- [ ] CA-H088d2-1: con Muro, los clics son la línea (sin cerrar) y el plano montado es `FreeWall`, `Line`, con `default_wall_material`, la altura de `WallOptions`, ancho = lado de la celda y `Level` 0. Test antes que la implementación (aserción que falla: `HasEvaluatedPlan` es falso con Muro).
+- [ ] CA-H088d2-2: la altura arranca en un paso (`height_step_m`) y sube y baja a pasos (`Raise`, `Lower`), cada cambio un paso de deshacer (`ToolPlan.Adjust`); no baja de un paso. No tiene tope: pasado el máximo del material, el plano sale No construible con `wall_too_high` y su texto. La altura vale para todo el muro, también para los trazos ya puestos (decisión cerrada).
+- [ ] CA-H088d2-3: un plano empezado con una subherramienta sigue siendo de esa clase al cambiar a la otra: se evalúa, se dibuja y se confirma como tal, y el controlador dice de qué clase es para que la 088d3 no le añada puntos con la otra. Un plano vacío toma la de la subherramienta elegida. `[PREGUNTA: aplicada la recomendada: un plano de terreno es de una sola clase hasta confirmar o descartar. Alternativa: plano mixto de zanjas y muros (la regla de «el plano se acumula»), historia aparte]`
+- [ ] CA-H088d2-4: un plano rechazado que vuelve (regla 8) recupera su clase y su altura, y se deja elegida su subherramienta solo si el plano vuelto está solo; un plano vacío con algo que rehacer no deja muertas las demás subherramientas (M8 y M10 de la 088b).
+- [ ] CA-H088d2-5: el dibujo en el suelo es una banda del ancho de una celda sobre la línea (reutiliza `TrenchMarks`, sin casillas, D37) y el texto junto al cursor es solo la altura («2,00 m»).
+- [ ] CA-H088d2-6: el comando enviado es el de `CommandOf` de lo que se evaluó.
+
+## Archivos
+Producción: 3 (≤ 5).
+- src/Presentation/Tools/WallOptions.cs (nuevo, como `TrenchOptions`)
+- src/Presentation/Tools/TerrainPlanController.cs (clase del plano; `TerrainTool` gana `WallOptions? Wall` como propiedad `init`, para no romper `ValleyView`)
+- src/Presentation/Tools/TrenchSight.cs (plano de muro y etiqueta de altura)
+
+Si `TrenchMarks.cs` no basta para la banda, sería el cuarto. Tests: `WallOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs`, `TrenchSightTests.cs`.
+
+## Fuera de alcance
+Montarlo en el valle, teclas y el perfil de la presa en pantalla ([088d3](historia-088d3-muro-libre-en-el-valle.md)).
+
+## Dependencias
+- Depende de: [088d](historia-088d-muro-libre-para-embalsar.md), 098, 099, 100 y **100b** (mismos archivos). En serie con 096, 088e y 089b.
+- Desbloquea: 088d3.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Las capturas son de la 088d3.)
+- [ ] /revisar-codigo aprobado.

@@ -25,11 +25,12 @@ Cifras de `data/`; los tests no las escriben.
 - [ ] CA-H050-4: el comando ida y vuelta conserva `LengthMm`; un pedido de la versión 6 se lee sin él; `LengthMm` ≤ 0 se rechaza con la forma del comando.
 
 ## Archivos
-Producción: 2 (≤ 5).
+Producción: 3 (≤ 5), recontados contra `82291af3` (r776).
 - `src/Simulation/World/Terraforming/Walls.cs` (`WallLine`, `PlannedSection`, cara de cada segmento)
-- `src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs` (versión 7)
+- `src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs` (escritura y lectura del largo)
+- `src/Simulation/World/Terraforming/ConfirmWorkOrder.cs` (ahí se declara `Version: 6` del comando, que pasa a 7; y `CheckWalls` rechaza `LengthMm` ≤ 0)
 
-La comprobación de `LengthMm` > 0 va en `ConfirmWorkOrder.CheckWalls` si no cabe en el códec: sería el tercer archivo.
+No espera a nada. Va antes de la 050b y de la 088d.
 
 ## Fuera de alcance
 El muro ya levantado (subida al estado, demolición y piedra comprometida): [050b](historia-050b-el-muro-levantado-conserva-su-largo.md), que va justo detrás y **antes de cerrar la 088d**. Hasta la 050b, demoler o contar la piedra de un muro oblicuo sigue midiendo por orientación. El largo por tramo al ampliar torciendo (épica muros-editables).
