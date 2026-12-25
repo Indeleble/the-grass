@@ -66,24 +66,28 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial de la única pieza con lógica** (RoadFieldSection.Straight, commit 56b9f0e3): `dotnet test tests/Presentation.Tests --filter FullyQualifiedName~RoadFieldSectionStraight` — Straight_GivesASectionOfTwoPointsWithItsValues falla con NotImplementedException.
 **Verde final**: 2026-12-25, `dotnet build` sin warnings, `dotnet format --verify-no-changes` limpio, `dotnet test TheGrass.sln --filter Category!=Slow`: Presentation 2409 y Simulation 9473 en verde, 1 omitida, 0 fallos. Soak N/A.
 
-**Capturas** (production/informes/capturas/023b2-r770/, semilla development, 1280x720; pendientes de revisión del usuario):
-- 01 oblicua y 02 cenital a 150 m; 03 cenital a 31 m (borde irregular y fantasma); 04 a distancia mínima; 05 a 540 m, 05b a 1,4 km, 06 a la distancia máxima.
-- 07 y 08: diagonal que cruza teselas, sin costura ni escalones. 09: frontera limo/grava. 10: unión, limo, grava y obras; 11 arena; 12 roca; las tres también en gris (-gris).
-- 13: color #3a6ea5 y borde 400 mm cambiados solo en data/ (comparar con 02); 14: medida del borde con road_edge_noise_mm = 1. Los datos se devolvieron a su valor.
-- 15 y 16: lado a lado con prototypes/geometria-uniones (t90-C).
+**Color** (decisión del usuario, 2026-12-25, «Si, marrones»): `road_built_colour` pasa del gris `#8a847a` al marrón del prototipo C, `#785e42`. **Fallo inicial** del test del dato (`BaseData_TerrainView_HasTheRoadDrawing`): esperado (120, 94, 66), obtenido (138, 132, 122).
 
-**CA-5, medida** (14, cenital, 31,46 m, 24,54 px/m, pivote en 2000, 2000): borde norte en la fila 218,5 → z = 1994,23 m (esperado 1994,25); borde sur 292,5 → 1997,25 (esperado 1997,25). Error ≤ 0,02 m.
+**Capturas** (production/informes/capturas/023b2-r770/, semilla development, 1280x720; pendientes de revisión del usuario).
+
+Con el color marrón y el sombreador actual (2026-12-25, tras la revisión previa):
+- 01 oblicua a 150 m; 03 cenital a 60 m con obras; 06 distancia máxima.
+- 07 (60 m) y 08 (25 m): diagonal que cruza teselas, sin costura ni escalones.
+- 10: unión de limo y grava con obras, 60 m; 12: roca; 17: arcilla (dos tramos que cruzan su anillo seco; el resto queda bajo el agua). Las tres, también en gris (`-marron-gris`).
+- 14: medida del borde con `road_edge_noise_mm` = 1, devuelto a 120.
+
+Sin sufijo (2026-12-25, camino gris): 02, 04, 05, 09 y 11 son **anteriores a los arreglos del especialista** (8027086e); 05b y las `-gris` son posteriores. 13 (color y borde cambiados solo en `data/`), 15 y 16 (lado a lado con `prototypes/geometria-uniones`, t90-C) comparan la forma y la textura, no el color actual.
+
+**CA-5, medida** (14 marrón, cenital, 31,46 m, 24,54 px/m, pivote en 2000, 2000; columna 200): borde norte en la fila 218,4 → z = 1994,23 m (esperado 1994,25); borde sur 292,0 → 1997,23 (esperado 1997,25). Error ≤ 0,02 m.
 
 **CA-8, GPU**: RTX 4070 Laptop, 1920x1080, cámara inicial (150 m), sin compilaciones en marcha: fotograma entero, mediana 1,365 ms y p99 1,375 ms con la muestra; 1,365 y 1,371 ms tras quitar las teselas. El total es cota superior del terreno (< 2 ms). La tanda "without roads" sigue leyendo la indirección: no es un terreno sin el código de caminos. No mide la GPU mínima.
 
-**CA-7, camino y sustrato**: el construido (#8a847a) se distingue bien sobre limo y arena, poco sobre grava y roca; el tramo en obras casi no se ve sobre roca y grava (12, 12-gris). Opción recomendada: mezclar en el relleno una fracción del color del suelo y oscurecer el borde respecto al suelo, con la fracción en data/. Pide un parámetro nuevo: historia aparte.
+**CA-7, camino y sustrato**: el construido marrón (`#785e42`) se distingue sobre roca, grava y arcilla y **poco sobre limo** (01, 03, 07), su color más parecido; el tramo en obras se ve poco sobre limo, grava y roca. Arena no se ha recapturado con marrón. La adaptación al sustrato pide un parámetro nuevo: [023b-3](historia-023b-3-color-del-camino-segun-el-sustrato.md) (`Borrador`, con la pregunta al usuario).
 
 **Pendiente, no verificado**:
 - Grabación corta (CA-1): no se hizo. Se mira en vivo: godot --path src/Game -- --road-field-sample. La pintura va en el propio sombreador del terreno (sin geometría encima, no hay z-fighting); el centelleo en movimiento solo lo puede juzgar el usuario.
-- Captura de noche (CA-2): no hay ciclo de luz.
-- Arcilla (CA-2): la semilla no tiene ningún parche uniforme de arcilla de 16 m; hay cuatro de los cinco sustratos.
-- Contraste del fantasma sobre roca y grava: decisión del usuario (opacidades en data/).
-- El prototipo C es marrón tierra y data/ trae gris (#8a847a, historia 023b-0): decisión del usuario.
+- Captura de noche (CA-2): no hay ciclo de luz (`production/epics/luz-y-entorno.md`, LE4).
+- Contraste del construido sobre limo y del fantasma sobre limo, roca y grava: [023b-3](historia-023b-3-color-del-camino-segun-el-sustrato.md).
 
 **Desviaciones**:
 - Entre construido y en obras el tipo no es el de la muestra más cercana: es la proporción en las esquinas con camino, cortada al 50 %, para que no haya escalones de 0,5 m (hallazgo 2 del especialista).
@@ -95,6 +99,7 @@ N/A — implementar contra los criterios de aceptación.
 **godot-shaders-specialist** (CA-H023b2-9, solo lectura, sobre db7eeb8f): 1 medio (centelleo lejano) y 3 menores (escalones entre obra y construido, ruido calculado sin pintar, alcance de la medida). Los tres del sombreador arreglados en 8027086e; el de la medida queda anotado en CA-8. El especialista no ha repasado los arreglos: lo hace la revisión previa.
 **Deuda** (comprobar-deuda.ps1): TD-534 toca ValleyView.cs y ya tiene destino (historia 041, Lista); esta historia no cambia el faldón.
 Veredicto de la autorrevisión: sin defectos abiertos; necesita la revisión independiente antes de integrar.
+**Revisión previa** (r773, `previa-r770-caminos-visibles.md`): 4 menores, corregidos en la rama el 2026-12-25 (comentario del sombreador, capturas repetidas y fechadas, arcilla, destino del contraste). Falta el repaso del revisor.
 
 ## Dependencias
 - Depende de: [023b-1](historia-023b-1-almacen-de-teselas-de-camino.md) (y por ella 023b-0 y 036), [020a](historia-020a-faldon-y-borde-del-mapa.md) (mismo `ValleyView.cs`; mismo sombreador si lo toca), 027 y 028b-2 (en `main`).
