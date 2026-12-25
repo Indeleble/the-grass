@@ -121,7 +121,7 @@ public sealed partial class CurveNodeBesideACrossingTests
     [Fact]
     public void NodeOfACurveBesideABuiltRoad_IsBuilt() => AssertBuiltOverR(OutOfReuseMm);
 
-    [Fact(Skip = WaitsFor079 + " And the piece from X to N, within the spacing of R, is taken for a part of R (FindReused).")]
+    [Fact(Skip = WaitsFor079 + " And the piece from X to N, within the spacing of R, is taken for a part of R (FindReused): story 079b-5.")]
     public void NodeOfACurveTwoMetresAlongABuiltRoad_IsBuilt() => AssertBuiltOverR(TwoMetres);
 
     private static void AssertBuiltOverR(double nodeMm)
@@ -377,6 +377,32 @@ public sealed partial class CurveNodeBesideACrossingTests
             {
                 Assert.True(Summary(Preview(plan)) == Summary(Preview(other)), $"{Describe(Preview(plan))} / {Describe(Preview(other))}");
                 Assert.Equal(Hash(plan), Hash(other));
+            }
+        }
+    }
+
+    // CA-H079b-10: nor where an end that touches a road is joined to it (story 074).
+    [Fact]
+    public void OrderOfTheSections_WithEndsThatAreJoined_DoesNotChangeTheClassNorTheReasons()
+    {
+        foreach (var degrees in new[] { 25, 30, 35, 40, 45, 60, 90 })
+        {
+            foreach (var nodeMm in new[] { 2_003, 2_300, 2_600, 3_000 })
+            {
+                foreach (var plan in new[]
+                {
+                    Crossing(degrees, nodeMm, AwayFromB), Crossing(degrees, nodeMm, AwayFromB, tee: true),
+                    BothRounded(Narrowest, degrees, nodeMm), BothRounded(Widest, degrees, nodeMm),
+                })
+                {
+                    var expected = Summary(Preview(plan));
+                    Assert.Equal(expected, Summary(Preview(Backwards(plan))));
+                    for (var first = 1; first < plan.Sections.Length; first++)
+                    {
+                        RoadPlan turned = new([.. plan.Sections.Skip(first), .. plan.Sections.Take(first)]);
+                        Assert.Equal(expected, Summary(Preview(turned)));
+                    }
+                }
             }
         }
     }

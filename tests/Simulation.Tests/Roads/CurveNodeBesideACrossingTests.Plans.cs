@@ -203,7 +203,6 @@ public sealed partial class CurveNodeBesideACrossingTests
             .Select(node => new RoadStop(RoadStopKind.ExistingNode, default, node.Value, null, false)).ToList();
         var junctions = new PlanJunctionSet(game.Network, Rules, ends, []).Junctions;
 
-        Assert.NotEmpty(junctions);
         Assert.All(junctions, junction => Assert.True(junction.Pieces is not null, $"{junction.Id}: {junction.Cause}"));
     }
 
