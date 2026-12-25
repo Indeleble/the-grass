@@ -36,6 +36,7 @@
 
 ## Notas de implementación
 - Función pura: no guarda nada. La biomasa seca la guarda la 027 y la acumula la 028.
+- Las dos exponenciales de un paso (`HerbDecay.Over`, con Δ en días naturales) no dependen de la celda: la 028 las calcula una vez al día y las pasa a `Next`.
 - `[PREGUNTA: aplicada la recomendada]` CA-18 pide h = 0 tras el primer verano. Con los valores aprobados solo se cumple donde la hierba empieza en 0; donde había, queda el 6,5 %. La especificación no se cambia (épica, pregunta 11).
 
 ## Fuera de alcance
@@ -63,6 +64,11 @@ Target_UnderShade... (0,6 + 0,6)         Expected: 0,58     Actual: 0
 
 Con las firmas vacías pasan los casos que esperan exactamente 0 o «no se agosta nada».
 **Verde final** (2026-12-25, commit `9f87c755`): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2492 pasan; Simulation 9772 pasan y 1 omitido; 0 fallan. `--filter "FullyQualifiedName~Vegetation"`: 165 pasan, 2 omitidos. `dotnet format --verify-no-changes` de los dos archivos, sin cambios. `comprobar-premisas` y `comprobar-deuda -Rama`, sin hallazgos. SimCli, semilla 1, día 1 12:00: `85950f9b58720786`, igual que la referencia (la clase aún no está montada; la ejecución se paró tras ese punto).
+
+**Arreglos de la revisión previa** (2026-12-26):
+- Mínimo frente a producto con la humedad (`Target_DryAndShaded_IsTheLeastOfBothAndNotTheirProduct`): el código ya era correcto, así que el fallo se comprobó cambiando `Target` a `moisture * Math.Min(soil, light)` (Expected 0,4, Actual 0,28) y deshaciéndolo.
+- Exponenciales fuera de la celda (`Over_DailyStep_LeavesWhatEachRateDoesNotCover`): con `HerbDecay.Over` devolviendo el valor por defecto, Expected 0,737581, Actual 0 (y fallan CA-17 y CA-18). La referencia del test estaba mal redondeada y se corrigió en `5768e07b` (0,737584 y 0,833080).
+- Verde (commit `810bafeb`): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2492 pasan; Simulation 9774 pasan y 1 omitido; 0 fallan.
 
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED (autorrevisión; falta la independiente antes de integrar) · Archivos: `HerbaceousGrowth.cs`, `HerbaceousGrowthTests.cs`
