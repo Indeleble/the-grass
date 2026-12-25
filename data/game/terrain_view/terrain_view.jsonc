@@ -30,7 +30,7 @@
       // width of its edge, how much darker the edge is than the road, most road tiles one frame uploads and most that
       // stay resident on the graphics card (below 2048: the indirection keeps 'layer + 1' in a 16-bit float). A road in
       // works is the ghost of the finished one (decision of 2026-12-18): its fill and its edge with these opacities.
-      "road_built_colour": "#8a847a",
+      "road_built_colour": "#785e42",
       "road_edge_width_mm": 150,
       "road_edge_shade_fraction": 0.75,
       "road_tiles_per_frame_max": 2,
