@@ -6,6 +6,9 @@ Veredicto: CON DEFECTOS
 Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
 
+## Pasada anterior (`66826465`)
+Su único hallazgo, menor (origen lleno que no es el acopio más cercano), queda **cerrado** con `c2b93486`: CA-H051-3 lo exige con el caso de tres acopios. H1 es nuevo; aquella pasada no vio la contradicción.
+
 ## H1 (medio): CA-H051-9 deja la madera fuera de los acopios, contra documentos aprobados
 `production/stories/terraformacion/historia-051-piedra-demolida-al-acopio-mas-cercano.md`, CA-H051-9 y «Fuera de alcance» («Adónde va la madera»).
 
