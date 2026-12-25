@@ -1,10 +1,18 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.World.Terraforming;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 using Anchor = TheGrass.Simulation.Geometry.Anchor;
 
@@ -21,6 +29,11 @@ public sealed class AnchorOnASplitSectionTests
 
     // Falls 13 m along the road, so that no cut lies exactly on its axis.
     private const int SkewedEndZ = 113_000;
+
+    private const int UndulationHeight = 2_000;
+
+    // The cells along a side of the map of CurveNodeGame.
+    private const int TerrainSide = 128;
 
     // CA-H119-1.
     [Theory]
@@ -72,6 +85,27 @@ public sealed class AnchorOnASplitSectionTests
         AssertJoined(game, branch);
     }
 
+    // CA-H119-3 on uneven ground and with the real work orders, where the cost of the works enters the fingerprint:
+    // what story 115 needs. It only holds once the road is split; see the limit in the record of story 119.
+    [Theory]
+    [InlineData(RoadStartZ, 92_000)]
+    [InlineData(SkewedEndZ, 125_000)]
+    public void Preview_AnchoredToASplitRoadOnUnevenGround_IsWhatTheHandlerWorksOut(int endZ, int x)
+    {
+        var game = GameWithARoad(endZ, out var road, new CurveNodeGame(Undulating, ordersOn: RealOrders));
+        // FinishAll builds the road in the network only: its order has to let go of the cells for another to cross.
+        game.Orders.Cancel(game.Network.WorkOrderOf(road)!.Value);
+        var branch = Branch(game, road, x);
+        Assert.True(game.Build(Across(80_000)).Applied);
+
+        var shown = game.Preview(branch, new CaptureRoadReader(Published(game.Network)));
+
+        Assert.Equal(game.Preview(branch).Fingerprint(), shown.Fingerprint());
+        var outcome = Assert.Single(game.ConfirmInOneStep((branch, shown.Fingerprint())));
+        Assert.True(outcome.Applied, $"Rejected: {outcome.Reason}");
+        AssertJoined(game, branch);
+    }
+
     // CA-H119-4: a road that is gone for another reason, dismantled if it was finished and cancelled if it was not.
     [Theory]
     [InlineData(true, RoadSectionState.Dismantled)]
@@ -120,10 +154,39 @@ public sealed class AnchorOnASplitSectionTests
         AssertRejectedAsChanged(game, seen);
     }
 
-    // A finished road from (40; 100), straight.
-    private static CurveNodeGame GameWithARoad(int endZ, out RoadSectionId road)
+    // Waves of 0.2 m, in units of elevation: triangular, so that they are worked out with integers.
+    private static int Undulating(int x, int z) => Wave(x, 24_000) + Wave(z, 16_000);
+
+    private static int Wave(int at, int period) =>
+        (int)(Math.Abs((at % period) - (period / 2)) * 4L * UndulationHeight / period) - UndulationHeight;
+
+    private static RoadWorkOrders RealOrders(TerrainGrid terrain)
     {
-        var game = new CurveNodeGame();
+        IReadOnlyList<Substrate> substrates = [Soil()];
+        var orders = new WorkOrders();
+        var stockpiles = SurplusDoubles.Empty(new ResourceState(SurplusDoubles.Catalogue));
+        var surplus = SurplusDoubles.Surplus(terrain, orders, stockpiles, ["silt"], substrates, TerrainSide);
+        var validation = new WorkOrderValidation(
+            terrain, substrates, TerraformingSamples.Parameters, orders, surplus);
+
+        return new(validation, orders, SurplusDoubles.CancelHandler(terrain, orders, ["silt"], substrates));
+    }
+
+    private static Substrate Soil() => new()
+    {
+        Type = SubstrateType.Soil,
+        InfiltrationMmPerDay = new(1, 1),
+        RetentionMmPerM = new(1, 1),
+        PercolationMmPerDay = new(1, 1),
+        LateralMmPerDay = new(1, 1),
+        FieldCapacityPct = new(1, 1),
+        MaxBatterAngleDeg = 25,
+    };
+
+    // A finished road from (40; 100), straight.
+    private static CurveNodeGame GameWithARoad(int endZ, out RoadSectionId road, CurveNodeGame? on = null)
+    {
+        var game = on ?? new CurveNodeGame();
         Assert.True(game.Build(Plan(new(new(RoadStartX, RoadStartZ)), new(new(RoadEndX, endZ)))).Applied);
         game.FinishAll();
         road = Assert.Single(game.Network.SectionIds);

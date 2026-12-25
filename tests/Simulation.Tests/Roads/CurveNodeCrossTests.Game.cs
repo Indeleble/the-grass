@@ -19,7 +19,7 @@ namespace TheGrass.Simulation.Tests.Roads;
 
 /// <summary>
 /// A network that builds, moves and deletes through its commands, on a map of 256 m (story 078). Every work order is
-/// accepted; the ground is flat unless a height is given.
+/// accepted unless another port is given; the ground is flat unless a height is given.
 /// </summary>
 internal sealed class CurveNodeGame
 {
@@ -40,16 +40,25 @@ internal sealed class CurveNodeGame
     private long _sent;
 
     /// <param name="heightAt">Metres times <see cref="Elevation.UnitsPerMetre"/> over the ground, by x and z in mm.</param>
-    public CurveNodeGame(Func<int, int, int>? heightAt = null, IRoadRulesReader? rules = null)
-        : this(RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types), heightAt, rules)
+    /// <param name="ordersOn">The port of the work orders, made on the ground of the game.</param>
+    public CurveNodeGame(
+        Func<int, int, int>? heightAt = null,
+        IRoadRulesReader? rules = null,
+        Func<TerrainGrid, IRoadWorkOrders>? ordersOn = null)
+        : this(RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types), heightAt, rules, ordersOn)
     {
     }
 
-    private CurveNodeGame(RoadNetwork network, Func<int, int, int>? heightAt, IRoadRulesReader? rules)
+    private CurveNodeGame(
+        RoadNetwork network,
+        Func<int, int, int>? heightAt,
+        IRoadRulesReader? rules,
+        Func<TerrainGrid, IRoadWorkOrders>? ordersOn)
     {
         Network = network;
         _heightAt = heightAt ?? ((_, _) => 0);
         _terrain = Terrain(_heightAt);
+        Orders = ordersOn?.Invoke(_terrain) ?? new AcceptingOrders();
         _rules = rules ?? RoadRulesOfData.Rules;
         var types = new CommandTypeRegistry();
         BuildRoads.Register(types);
@@ -63,7 +72,7 @@ internal sealed class CurveNodeGame
 
     public RoadNetwork Network { get; }
 
-    public AcceptingOrders Orders { get; } = new();
+    public IRoadWorkOrders Orders { get; }
 
     public IEnumerable<RoadSection> Live => Network.SectionIds.Select(Network.Section)
         .Where(section => !RoadSectionTransitions.IsFinal(section.Condition.State)
@@ -156,7 +165,7 @@ internal sealed class CurveNodeGame
         ((ISavableState)loaded).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 1, context);
         ((ISavableState)loaded).RebuildDerived(context);
 
-        return new(loaded, _heightAt, _rules);
+        return new(loaded, _heightAt, _rules, ordersOn: null);
     }
 
     private CommandOutcome Send<T>(T command)
