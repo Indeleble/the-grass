@@ -301,6 +301,7 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `ancho_acequia_m` (de obras hidráulicas) | `ditch_width_m` | E |
 | `separacion_pilares_m` | `pillar_spacing_m` | C, T |
 | `separacion_bordes_min_m` | `min_edge_spacing_m` | T |
+| `separacion_puntos_terreno_min_m` | `min_terrain_point_spacing_m` | historia 091 de herramientas de trazado |
 | `radio_rescate_max_m` | `max_rescue_radius_m` | C |
 | `longitud_visible_guia_m` | `guide_visible_length_m` | T, E |
 | `paso_distancia_guia_m` | `guide_distance_step_m` | T, E |
