@@ -24,7 +24,7 @@ Tests antes que la implementación.
 - [ ] CA-H115-5: el plano en curso se vuelve a consultar cuando cambia `QueuedVersion`, aunque no cambien ni el plano ni la publicación.
 - [ ] CA-H115-6: con la cola vacía, la consulta usa los mismos lectores que hoy y no reserva nada más. El trabajo añadido va en el hilo de la consulta, no en el principal.
 - [ ] CA-H115-7: F3 de `tests/visual/flujos-mcp.md` jugado con el MCP: los dos caminos se construyen. Captura para el usuario. Necesita la render 023c: sin ella los caminos construidos no se ven (J1).
-- [ ] CA-H115-8: con S construido, A en cola que lo cruza y B anclado a S en otro punto, la consulta de B da la misma huella que con A ya aplicado, y los dos se aplican. Los lectores dejan S legible como `Split`, para que valga la resolución de la 119.
+- [ ] CA-H115-8: con S construido, A en cola que lo cruza y B anclado a S en otro punto, la consulta de B da la misma huella que con A ya aplicado, y los dos se aplican. Los lectores dejan S legible como `Split`, para que valga la resolución de la 119. Se prueba también en terreno ondulado y con el coste real de la obra (encargos reales, no un doble de coste fijo): en llano no se ve el límite de la 119.
 
 ## Notas de implementación
 - `RoadsAfterOrders` (nuevo) envuelve los `IWorldReaders` de la captura con el resultado de cada plano en cola: nodos y tramos con identificadores provisionales, tramos cortados partidos y encargos previstos. La huella no incluye identificadores (`PlanEvaluation.WriteParts` solo escribe clase y códigos), así que no tienen que coincidir con los del estado.
@@ -49,6 +49,7 @@ Si el recuento pasa de 5, se parte en lectores (Simulación) y herramienta (Pres
 - [114](historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md): sin ella, B saldría no construible por `unfinished_road` en la propia vista previa.
 - [119](historia-119-un-ancla-a-un-tramo-partido-vale-para-su-parte.md): sin ella, CA-H115-8 no pasa.
 - Render 023c (`render-del-terreno-y-camara`): solo para la captura de CA-H115-7.
+- **No se integra sin la captura de CA-H116-4** ([116](historia-116-el-rechazo-no-culpa-siempre-al-terreno.md)): esta historia quita la forma de provocar ese rechazo (F3), y después la captura se quedaría sin escenario.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación, con la aserción que falla; captura de F3.

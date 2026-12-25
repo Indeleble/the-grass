@@ -95,11 +95,12 @@ public sealed class BuildRoadHandler(
 
     // An anchored end names something of the network that may have gone since the player saw it.
     private bool AnchorsStand(BuildRoadSection section) =>
-        new[] { section.Points[0].Anchor, section.Points[^1].Anchor }.All(anchor => anchor.Kind switch
+        new[] { section.Points[0], section.Points[^1] }.All(point => point.Anchor.Kind switch
         {
             AnchorKind.Node => LiveSections().Any(
-                live => live.Start.Value == anchor.EntityId || live.End.Value == anchor.EntityId),
-            AnchorKind.Segment => LiveSections().Any(live => live.Id.Value == anchor.EntityId),
+                live => live.Start.Value == point.Anchor.EntityId || live.End.Value == point.Anchor.EntityId),
+            AnchorKind.Segment => network.SectionIds.Contains(new RoadSectionId(point.Anchor.EntityId))
+                && AnchoredRoad.Of(network, point) is not null,
             _ => true,
         });
 
