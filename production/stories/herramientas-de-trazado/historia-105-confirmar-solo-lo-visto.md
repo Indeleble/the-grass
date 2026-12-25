@@ -1,6 +1,6 @@
 # Historia 105: Confirmar solo lo que se vio, y región suficiente
 
-> **Épica**: herramientas-de-trazado · **Estado**: En curso · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: tanda A3 de `triaje-deuda-y-errores-2026-12-24.md` (S1, S2; r730 en `hallazgos-abiertos.md`). **Paga**: sin TD (hallazgos)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Revalidación» (línea ~180) · **ADR**: ADR-0016 D6 y D7 (aprobado)
 > **Cambia la simulación**: no.
@@ -11,9 +11,9 @@
 - **S2b**: `RoadPlanController.ChunksOf` toma solo los trozos de la línea más el margen de `tool_region_margin_chunks` (1 trozo, 32 m), pero `max_batter_width_m` es 50: un talud más ancho lee un trozo sin capturar y la consulta falla.
 
 ## Criterios de aceptación
-- [ ] CA-H105-1: con un `ReadersOf` que devuelve otro suelo con los mismos totales, la confirmación da `Differs` y no envía nada. Hoy falla: envía (`TerrainPlanController.cs:349-351`). Comparar con `!=` (ambas huellas pueden ser `default`).
-- [ ] CA-H105-2: tras devolver un plano, su primera evaluación usa la región ya declarada para él. Hoy falla (orden en `RoadToolFeed.Frame`).
-- [ ] CA-H105-3: un camino con talud de 40 m en la orilla se evalúa sin error. Hoy falla: trozo sin capturar (`RoadPlanController.ChunksOf`).
+- [x] CA-H105-1: con un `ReadersOf` que devuelve otro suelo con los mismos totales, la confirmación da `Differs` y no envía nada. Hoy falla: envía (`TerrainPlanController.cs:349-351`). Comparar con `!=` (ambas huellas pueden ser `default`).
+- [x] CA-H105-2: tras devolver un plano, su primera evaluación usa la región ya declarada para él. Hoy falla (orden en `RoadToolFeed.Frame`).
+- [x] CA-H105-3: un camino con talud de 40 m en la orilla se evalúa sin error. Hoy falla: trozo sin capturar (`RoadPlanController.ChunksOf`).
 
 ## Archivos (4)
 `Presentation/Tools/TerrainPlanController.cs`, `Presentation/Tools/RoadPlanController.cs` (ampliar `ChunksOf` en medio ancho + `MaxBatterWidthM`, como `TerrainPlanController.ChunksOf`; `RoadToolWorld` recibe el valor), `Presentation/Tools/RoadToolFeed.cs`, `Game/HostedGame.cs` (línea 39, `new RoadToolWorld(...)`).
@@ -39,6 +39,19 @@ RoadPlanControllerTests.Declare_HoldsTheLongestBankAlongTheWholeRoad
 RoadPlanControllerTests.ALongBankBesideTheRoad_IsReadFromTheCapture
   Assert.Null() Failure: "The capture of step 7 does not hold chunk 13."
 ```
+
+**Verde final**: `dotnet test tests/Presentation.Tests -m:1`: 2425 pasan, 0 fallan; `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` OK. Tras el refactor: `--filter "FullyQualifiedName~Tools"`, 642 pasan.
+
+Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndSaysSo`; CA-H105-2 `AReturnedPlan_WaitsForItsRegion_AndIsNeverAFailedQuery`; CA-H105-3 `ALongBankBesideTheRoad_IsReadFromTheCapture` y `Declare_HoldsTheLongestBankAlongTheWholeRoad`.
+
+**Archivos reales (5)**: los 4 de la ficha y `Presentation/Tools/ChunkBoxes.cs` (refactor que quita la duplicación entre las dos herramientas).
+
+**Decisiones propias**: el alcance de los caminos usa el ancho mínimo del primer tipo (el que dibuja la herramienta), más el talud máximo y una celda, como la zanja; cada tramo largo se parte en trozos de medio chunk para no declarar la caja entera de una diagonal; una diferencia solo en la orden da `Differs` sin parte ni posición, como una diferencia solo de coste.
+
+## Revisión de código
+Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
+1. La caja ensanchada de chunks estaba repetida en las dos herramientas — Consecuencia: dos sitios que cambiar juntos — Propuesta: arreglado en el commit `refactor(herramientas-105)`.
+2. Los caminos declaran ahora unos 54 m a cada lado (antes solo los chunks de la línea), así que un camino largo captura bastantes más chunks — Consecuencia: posible tirón al trazar caminos muy largos; no medido — Propuesta: el usuario lo mira al probar; la medida del fantasma es de las historias 056 y 076.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
