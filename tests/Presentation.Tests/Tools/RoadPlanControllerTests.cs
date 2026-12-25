@@ -417,6 +417,9 @@ public class RoadPlanControllerTests
             AddBuiltRoad(road[i], AddBuiltNode(new Mm2(_network.Node(road[i]).Position.X, 20_000)));
         }
 
+        // The road goes on, so that the last node is a junction too.
+        AddBuiltRoad(road[^1], AddBuiltNode(new Mm2(120_000, 40_000)));
+
         var controller = WithNoMargin(new TestRules(), maxBatterM: 0);
         _plan.PlacePoint(10, 40);
         _plan.PlacePoint(10, 56);
