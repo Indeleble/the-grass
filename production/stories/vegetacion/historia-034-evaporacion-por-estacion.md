@@ -1,7 +1,7 @@
 # Historia 034: Cuánta agua se lleva el aire en cada estación
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos recontados contra `82291af3`, sesión r776). No espera a nada. En serie con hidrología 046b y 033a (`SessionWater.cs`)
+> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos recontados contra `82291af3`, sesión r776). No espera a nada. En serie con hidrología 033e (datos, parámetros y binding de hidrología) y, por `SessionWater.cs`, con hidrología 046b y 033a y con render 042
 > **Capa**: Núcleo
 > **Tipo**: Lógica (datos y código)
 > **Estimación**: S
@@ -24,7 +24,7 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] La ET0 de cada estación está en `data/` y `SessionWater` la da por la fecha de un paso, como único sitio para la evaporación y la humedad del suelo. Hoy nadie la consume en la partida (el suelo se monta en hidrología 033a): el test llama a ese punto. Test antes que la implementación.
+- [ ] La ET0 de cada estación está en `data/` y `SessionWater` la da por la fecha de un paso, como único sitio para la evaporación y la humedad del suelo. Hoy nadie la consume en la partida (el suelo se monta en hidrología 033a): el test llama a ese punto y espera las unidades de `SoilSubstepInput.Et0PerDay`, f por día natural y celda de 2 × 2 m (1 mm = 4 L = 2.621.440 f; verano, 7 mm = 18.350.080 f). Test antes que la implementación.
 - [ ] Cambia con la estación en el paso exacto del cambio.
 - [ ] Cuando haya clima, se sustituye por un puerto sin tocar a quien la lee.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
@@ -44,7 +44,7 @@
 - src/Simulation/Water/HydrologyParameters.cs
 - src/Content/HydrologyBinding.cs
 - src/Simulation/Session/SessionWater.cs
-- Test: tests/Simulation.Tests/Water/ReferenceEvapotranspirationTests.cs (nuevo)
+- Test: tests/Simulation.Tests/Water/ReferenceEvapotranspirationTests.cs (nuevo) y tests/Simulation.Tests/Content/HydrologyParametersTests.cs (los parámetros esperados ganan las cuatro claves)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: nada pendiente.
 - Desbloquea: hidrología 033a; después del MVP, 035.
-- Conflictos: `SessionWater.cs` con hidrología 032a, 033a, 034a y 046b.
+- Conflictos: con hidrología 033e, `hydrology.jsonc`, su esquema, `HydrologyParameters.cs`, `HydrologyBinding.cs` y `HydrologyParametersTests.cs`; `SessionWater.cs` con hidrología 032a, 033a, 034a y 046b y con render 042. No comparte archivos con hidrología 037 ni 039d.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
