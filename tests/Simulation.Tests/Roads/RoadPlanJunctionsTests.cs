@@ -167,7 +167,8 @@ public sealed class RoadPlanJunctionsTests
     }
 
     // Debt of 004: sections of the same plan that touch without a common node overlap (roads rules 1 and 5),
-    // with the boundary of CA-05c: surfaces that just touch overlap.
+    // with the boundary of CA-05c: surfaces that just touch overlap. The belly of the arc touches the straight
+    // one: ends that touch would join instead (story 074).
     [Theory]
     [InlineData(3_000, PlanPartClass.NotBuildable)]
     [InlineData(3_001, PlanPartClass.Buildable)]
@@ -175,7 +176,9 @@ public sealed class RoadPlanJunctionsTests
     {
         var plan = Plan(
             Section(Narrow, new(60_000, 100_000), new(140_000, 100_000)),
-            Section(Narrow, new(60_000, 100_000 + apartMm), new(140_000, 100_000 + apartMm)));
+            new(new Stroke(
+                [new StrokePoint(new(60_000, 110_000 + apartMm)), new StrokePoint(new(140_000, 110_000 + apartMm))],
+                [new Primitive(10_000)]), Narrow));
 
         var parts = Evaluate(new TestNetwork(), plan).Parts;
 
