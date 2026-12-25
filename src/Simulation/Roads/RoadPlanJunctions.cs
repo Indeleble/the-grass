@@ -178,9 +178,6 @@ internal sealed class PlanJunctionSet
     public JunctionEdge OtherRoadAt(RoadStop curveNode, long segmentId) =>
         EdgeOf(_branches[curveNode].First(branch => branch.SegmentId != segmentId).SegmentId);
 
-    /// <summary>The other end of a road.</summary>
-    public RoadStop NextStopOf(RoadStop node, long segmentId) => EdgeOf(segmentId) is var edge && edge.From == node ? edge.To : edge.From;
-
     /// <summary>
     /// Why a junction cannot be built, with the roads that leave its nodes: a branch that goes on may be named after
     /// another road of its chain.
