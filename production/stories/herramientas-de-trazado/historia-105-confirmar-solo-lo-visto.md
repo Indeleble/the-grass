@@ -62,7 +62,7 @@ Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndS
   La primera ejecución del proceso (compilación JIT) da 8,6 ms. La primera captura sigue por encima de los 0,5 ms de ADR-0016 (D7, criterio 5): lo que queda es repartir las copias entre fotogramas, fuera de esta historia; queda como CA-H076-8.
 - **Hallazgo 2**: historia 112, bloqueada por el reclamo de `r691-079b`.
 - **Archivos tras los arreglos (6)**: los 5 de abajo y `Presentation/Tools/CaptureBuilder.cs`.
-- **Verde**: VERDE_PENDIENTE
+- **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2420 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK; premisas, historias y deuda sin hallazgos.
 
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
