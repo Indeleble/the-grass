@@ -1,3 +1,6 @@
+using System;
+using TheGrass.ModApi.Numerics;
+
 namespace TheGrass.Simulation.Vegetation;
 
 /// <summary>What a cell offers the spontaneous grass on a day. Shades go from 0 to 1.</summary>
@@ -10,8 +13,33 @@ public readonly record struct HerbStep(double Cover, double WitheredKgPerM2);
 /// <summary>How the spontaneous grass of one cell grows and withers (vegetation F8).</summary>
 public static class HerbaceousGrowth
 {
-    /// <returns>The green cover the cell tends to, from 0 to 1.</returns>
-    public static double Target(in HerbSite site, HerbParameters herb) => 0;
+    /// <returns>The green cover the cell tends to, from 0 to 1: that of its most limiting factor.</returns>
+    public static double Target(in HerbSite site, HerbParameters herb)
+    {
+        ArgumentNullException.ThrowIfNull(herb);
+        if (!site.IsFree)
+        {
+            return 0;
+        }
 
-    public static HerbStep Next(double cover, double target, double elapsedDays, HerbParameters herb) => default;
+        var moisture = SiteFactors.Moisture(
+            site.EffectiveMoisturePct, herb.MinMoisturePct, herb.MaxMoisturePct, herb.MoistureMarginPct);
+        var soil = Math.Max(
+            herb.MinSoilFactor, SiteFactors.Soil(site.Fertility, herb.MinFertility, herb.OptimalFertility));
+        return Math.Min(moisture, Math.Min(soil, Light(site, herb)));
+    }
+
+    public static HerbStep Next(double cover, double target, double elapsedDays, HerbParameters herb)
+    {
+        ArgumentNullException.ThrowIfNull(herb);
+        var rate = target >= cover ? herb.GrowthPerDay : herb.WitheringPerDay;
+        var next = target + ((cover - target) * DetMath.Exp(-rate * elapsedDays));
+        return new HerbStep(next, Math.Max(0, cover - next) * herb.BiomassKgPerM2);
+    }
+
+    private static double Light(in HerbSite site, HerbParameters herb)
+    {
+        var shade = 1 - ((1 - site.CanopyCover) * (1 - site.DeckShade));
+        return 1 - (shade * (1 - herb.ShadeTolerance));
+    }
 }
