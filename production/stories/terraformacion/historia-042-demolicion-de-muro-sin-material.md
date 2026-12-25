@@ -27,7 +27,7 @@ Una pasada, sin hallazgos serios ni medios. `TakeDown` queda más corto y con un
 Revisión independiente previa: R1 (menor, `StockpileSurplus.Recover` sin llamadores) **cerrado** borrando el método en un commit `refactor` aparte (sin llamadas en `src`, `tests` ni `tools`; no tenía tests; los comentarios restantes sobre devolver el material describen la reserva liberada, que sigue siendo cierto). Producción total de la historia: 2 archivos (`ApplySegmentHandler.cs`, `StockpileSurplus.cs`). Rápidas (8675 + 1870), lenta `World`, premisas y `dotnet format` en verde.
 
 ## Seguimiento
-2026-12-25 (T19, decisión del usuario «El más cercano»): la 042 libera la reserva sin moverla, y la regla 9 y CA-94a llevan la piedra al acopio más cercano a la sección. Lo arregla la [051](historia-051-piedra-demolida-al-acopio-mas-cercano.md), que cambia «se libera donde está» de CA-H042-2 para la piedra.
+2026-12-25 (T19, decisión del usuario «El más cercano»): la 042 libera la reserva sin moverla, y la regla 9 y CA-94a llevan el material (piedra o madera) al acopio más cercano a la sección. Lo arregla la [051](historia-051-piedra-demolida-al-acopio-mas-cercano.md), que cambia «se libera donde está» de CA-H042-2.
 
 ## Dependencias
 Depende de: 012b-2, 027 (hechas). Registro: `hallazgos-abiertos.md` (revisión r353).
