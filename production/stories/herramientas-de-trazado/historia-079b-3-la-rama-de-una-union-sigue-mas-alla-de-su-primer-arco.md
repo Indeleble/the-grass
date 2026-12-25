@@ -49,6 +49,7 @@ Decidir qué tramos continúan una rama, las tiras del plano y el contacto (079b
 Ninguna sin integrar. Desbloquea la 079b. Puede integrarse sola: nadie usa todavía la continuación. Aun así cambia dos clases de planos de hoy:
 - **De `overlap` a construible:** una unión compuesta de caminos pegados, uno de ellos con quiebros hasta otra unión. La rama acaba hoy en el primer punto del trazo (`AxisBranch.Of`) y `JoinFarEnds` la emparejaba con una longitud falsa (punto 6 de los arreglos).
 - **De construible a `overlap`:** dos caminos pegados de los que uno acaba en otra unión y el otro la atraviesa sin unirse (TD-442, segunda pasada de la previa).
+- **De construible a `overlap`:** un tramo entre dos uniones más corto que la suma de sus dos cortes, salvo que un extremo sea una esquina y nadie vaya pegado al tramo (tercera pasada).
 
 ## Evidencias
 **Fallo inicial** (2026-12-25, con la firma `JunctionBranch.Continuation` sin efecto): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~JunctionContinuedBranchTests" -m:1`. Fallan 5 casos por su aserción:
@@ -88,10 +89,24 @@ Autorrevisión de la sesión (2026-12-25); falta la revisión independiente prev
 2. Dos caminos pegados de los que uno pasa de largo la unión donde acaba el otro → `overlap`, con curva o sin ella y a los dos lados. Paga TD-442; sobran `Follow` y `Border.Follows`. Tests: `Merge_RoadBesideAnotherThatPassesItsFarJunction_Overlaps`, `Merge_PartnerPastTheFarJunction_Overlaps` y el barrido de 600 casos `Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree`.
 3. «Dependencias» dice ya qué planos cambian.
 
-`[PREGUNTA]` **Una esquina junto a un cruce, sin curva** (ya pasaba antes de esta rama; no se cambia). El plano de `RoadPlanEndGroupTests.Ends_WhoseFootLiesOnASectionOfTheirOwnGroup_DoNotCutItShort` (074) tiene una T de 1,5 m y una esquina a 2,8 m. Los cortes miden 2.750 y 1.700 mm: las plataformas se pisan 1,65 m y el plano sale construible. Extender ahí el `overlap` hace fallar ese test aprobado, así que se dejó solo para las cadenas. Decidir: aceptarlo, `overlap` o fundir la esquina con el cruce.
+`[PREGUNTA]` **Una esquina junto a un cruce, sin curva** (ya pasaba antes de esta rama; no se cambia). El plano de `RoadPlanEndGroupTests.Ends_WhoseFootLiesOnASectionOfTheirOwnGroup_DoNotCutItShort` (074) tiene una T de 1,5 m y una esquina a 2,8 m. Los cortes miden 2.750 y 1.700 mm: las plataformas se pisan 1,65 m y el plano sale construible. Extender ahí el `overlap` hace fallar ese test aprobado, así que la esquina se deja pasar (salvo en una cadena o con otro camino pegado al tramo). Decidir: aceptarlo, `overlap` o fundir la esquina con el cruce.
 
 **Fallo inicial de la 2.ª pasada:** 10 casos por aserción: `Expected: 2, Actual: 1` uniones (4), y `Assert.Null() Failure: Value is not null` en las piezas (6: la cadena que rodea, 2 de los 4 casos con curva tras la unión, los 2 en recta y el barrido). Los otros 2 casos con curva daban ya `overlap`.
 **Verde final de la 2.ª pasada:** (2026-12-25) build sin warnings, formato limpio y `comprobar-premisas.ps1` sin hallazgos. Rápidas de `TheGrass.sln`: 12.004 pasan, 0 fallan, 1 omitido (ya lo estaba). Lentas de `Geometry` y `Roads`: 32 pasan, 0 fallan. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
+
+**Arreglos de la 3.ª pasada de la previa r803** (2026-12-25), con el test antes:
+1. Sin sitio para los dos cortes, las dos uniones dan `overlap`, también en una recta. El cálculo de la revisión se confirma con un test: la unión lejana no se funde y las plataformas se pisan. Formas de la clase:
+   - dos cruces, con el vecino largo, corto, igual o unido a la otra unión, y en espejo → `overlap`;
+   - una esquina con otro camino pegado al tramo → `overlap`: el vecino entraba en la plataforma de la esquina (no estaba en la previa);
+   - una cadena con curvas → `overlap`, como ya hacía;
+   - una esquina sin nadie pegado → pasa, como en la 074 (la `[PREGUNTA]` de arriba).
+
+   Tests: `Merge_LineBetweenCrossingsShorterThanBothCuts_OverlapsInBoth` y `Merge_BendCloserThanBothCutsBesideAnotherRoad_OverlapsInBoth`. `NeverDisagree` prueba ahora `Skew` de 35° a 145°, tramos desde 6 m y esquinas: sortea 600 escaleras y deduce lo esperado de los cortes que cada unión tiene sola. Salta las que se funden o no se dibujan ni solas. Con esto TD-442 queda pagada.
+2. Ficha 079b: cadena que vuelve a la misma unión, con CA-13 a CA-16. Sus dos premisas de geometría están probadas: `Merge_ChainBackToItsOwnCrossing_NeedsANameForEachEnd` y `Merge_LongWayRoundBetweenFusedNodesWithANameForEachEnd_IsBuilt`.
+3. Fichas geometria-compartida 027 y 029 y 079b, al día con `main`.
+
+**Fallo inicial de la 3.ª pasada:** 9 casos por aserción, `Assert.Null() Failure: Value is not null` en las piezas de las dos uniones: 6 entre cruces, 2 con esquina y el barrido (32 de 600 escaleras). Los 2 tests de la 079b pasan ya sin cambios: son guardas.
+**Verde final de la 3.ª pasada:** (2026-12-25, con `main` fusionado) build sin warnings, formato limpio en los archivos cambiados, `comprobar-premisas.ps1` sin hallazgos. Rápidas: 12.079 pasan (9.612 de Simulation y 2.467 de Presentation, en dos llamadas), 0 fallan, 1 omitido (ya lo estaba). Lentas de `Geometry` y `Roads`: 32 pasan, 0 fallan. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
