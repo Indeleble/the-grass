@@ -264,6 +264,26 @@ public sealed class RoadFieldTests(ITestOutputHelper output)
         Assert.Equal(0, allocated);
     }
 
+    // CA-H023c-5: a tile only looks at the part of a road that reaches it, and that changes nothing in it.
+    [Fact]
+    public void Generate_LongRoad_IsTheSameTileAsThatOfItsPartNearTheChunk()
+    {
+        var whole = LongRoad(1_000);
+        var near = whole with { Axis = [.. whole.Axis.Take(40)] };
+
+        AssertSameTile(Generate([near], 0), Generate([whole], 0));
+    }
+
+    // CA-H023c-5: at the same distance of both, the built road shows whatever the order of the sections.
+    [Fact]
+    public void Generate_BuiltAndInWorksAtTheSameDistance_BuiltWinsInAnyOrder()
+    {
+        var inWorks = Road with { Id = 2, Kind = RoadFieldKind.InWorks };
+
+        Assert.Equal(RoadFieldKind.Built, Tile(0, 0, Road, inWorks).KindAt(Middle / 500, Middle / 500));
+        Assert.Equal(RoadFieldKind.Built, Tile(0, 0, inWorks, Road).KindAt(Middle / 500, Middle / 500));
+    }
+
     // CA-H023c-5: a measurement for the record of the story, not a limit.
     [Theory]
     [InlineData(1_000)]

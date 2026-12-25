@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.View;
@@ -9,12 +10,19 @@ namespace TheGrass.Presentation.View;
 /// </summary>
 public sealed class ValleyRoadField
 {
+    private readonly RoadFieldTracker _tracker;
+    private readonly RoadFieldUploadPump _pump;
     private readonly IRoadFieldTarget _target;
+    private PublishedRoadNetwork? _last;
+    private IReadOnlyList<RoadFieldSection> _drawn = [];
 
     public ValleyRoadField(
         RoadFieldSettings settings, TerrainHeightLayout layout, int tilesPerFrameMax, IRoadFieldTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);
+        var (chunksX, chunksZ) = (layout.WidthCells / layout.ChunkSideCells, layout.HeightCells / layout.ChunkSideCells);
+        _tracker = new RoadFieldTracker(settings, chunksX, chunksZ);
+        _pump = new RoadFieldUploadPump(settings, chunksX, chunksZ, tilesPerFrameMax);
         _target = target;
     }
 
@@ -23,10 +31,18 @@ public sealed class ValleyRoadField
     public bool Take(PublishedRoadNetwork network)
     {
         ArgumentNullException.ThrowIfNull(network);
-        return _target is not null;
+        if (ReferenceEquals(network, _last))
+        {
+            return false;
+        }
+
+        _last = network;
+        _drawn = RoadFieldSection.DrawnIn(network);
+        _pump.Mark(_tracker.Update(_drawn));
+        return true;
     }
 
     /// <summary>Uploads the batch of one frame; the terrain must be built.</summary>
     /// <returns>How many tiles were written or removed.</returns>
-    public int UploadFrame() => _target is null ? 1 : 0;
+    public int UploadFrame() => _pump.UploadFrame(_drawn, _target);
 }

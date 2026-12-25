@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
@@ -64,27 +63,24 @@ public sealed record RoadFieldSection(long Id, int WidthMm, RoadFieldKind Kind, 
 
     public RoadFieldReach ReachWith(int marginMm)
     {
-        var reach = (long)Math.Ceiling(HalfWidthMm) + marginMm;
-
-        return new(
-            Axis.Min(point => (long)point.X) - reach,
-            Axis.Min(point => (long)point.Z) - reach,
-            Axis.Max(point => (long)point.X) + reach,
-            Axis.Max(point => (long)point.Z) + reach);
-    }
-
-    /// <summary>The distance from a point to the edge of the road, negative inside it.</summary>
-    internal double SignedDistanceMm(double x, double z)
-    {
-        var nearest = double.MaxValue;
-        for (var i = 0; i < Axis.Count; i++)
+        var (min, max) = (Axis[0], Axis[0]);
+        for (var i = 1; i < Axis.Count; i++)
         {
-            var segmentEnd = Axis[Math.Min(i + 1, Axis.Count - 1)];
-            nearest = Math.Min(nearest, DistanceToSegment(x, z, Axis[i], segmentEnd));
+            var point = Axis[i];
+            min = new(Math.Min(min.X, point.X), Math.Min(min.Z, point.Z));
+            max = new(Math.Max(max.X, point.X), Math.Max(max.Z, point.Z));
         }
 
-        return nearest - HalfWidthMm;
+        var reach = ReachMm(marginMm);
+        return new(min.X - reach, min.Z - reach, max.X + reach, max.Z + reach);
     }
+
+    /// <summary>How far from its axis the road changes the field.</summary>
+    internal long ReachMm(int marginMm) => (long)Math.Ceiling(HalfWidthMm) + marginMm;
+
+    /// <summary>The distance from a point to the edge of the road along one segment, negative inside it.</summary>
+    internal double SignedDistanceMm(double x, double z, Mm2 start, Mm2 end) =>
+        DistanceToSegment(x, z, start, end) - HalfWidthMm;
 
     private static double DistanceToSegment(double x, double z, Mm2 start, Mm2 end)
     {
@@ -107,11 +103,12 @@ public sealed class RoadFieldTile
     private readonly float[] _distances;
     private readonly RoadFieldKind[] _kinds;
 
-    private RoadFieldTile(int samplesPerSide)
+    private RoadFieldTile(int samplesPerSide, int marginMm)
     {
         SamplesPerSide = samplesPerSide;
         _distances = new float[samplesPerSide * samplesPerSide];
         _kinds = new RoadFieldKind[samplesPerSide * samplesPerSide];
+        Array.Fill(_distances, marginMm);
     }
 
     public int SamplesPerSide { get; }
@@ -124,7 +121,7 @@ public sealed class RoadFieldTile
     /// <returns>The tile, or null when no road comes within the margin of the chunk.</returns>
     /// <exception cref="ArgumentException">The chunk is not a whole number of cells, or a size is not positive.</exception>
     public static RoadFieldTile? Generate(
-        RoadFieldSettings settings, int chunkX, int chunkZ, IEnumerable<RoadFieldSection> sections)
+        RoadFieldSettings settings, int chunkX, int chunkZ, IReadOnlyList<RoadFieldSection> sections)
     {
         ArgumentNullException.ThrowIfNull(sections);
         if (settings.CellMm <= 0 || settings.MarginMm <= 0 || settings.ChunkSideMm <= 0 || settings.ChunkSideMm % settings.CellMm != 0)
@@ -132,59 +129,105 @@ public sealed class RoadFieldTile
             throw new ArgumentException($"A chunk of {settings.ChunkSideMm} mm, a cell of {settings.CellMm} mm and a margin of {settings.MarginMm} mm do not make a field.");
         }
 
-        var nearby = sections.Where(section => section.Kind != RoadFieldKind.None && Touches(section, settings, chunkX, chunkZ)).ToList();
-        if (nearby.Count == 0)
+        var chunk = new ChunkSamples(
+            (long)chunkX * settings.ChunkSideMm, (long)chunkZ * settings.ChunkSideMm, settings.CellMm,
+            (settings.ChunkSideMm / settings.CellMm) + 1);
+        RoadFieldTile? tile = null;
+        var anyRoad = false;
+        for (var i = 0; i < sections.Count; i++)
+        {
+            if (sections[i].Kind != RoadFieldKind.None)
+            {
+                anyRoad |= AddSection(ref tile, sections[i], settings.MarginMm, in chunk);
+            }
+        }
+
+        if (!anyRoad)
         {
             return null;
         }
 
-        var tile = new RoadFieldTile((settings.ChunkSideMm / settings.CellMm) + 1);
-        var anyRoad = tile.Fill(settings, (chunkX, chunkZ), nearby);
-
-        return anyRoad ? tile : null;
+        tile!.ClampInside(settings.MarginMm);
+        return tile;
     }
 
-    private bool Fill(RoadFieldSettings settings, (int X, int Z) chunk, List<RoadFieldSection> sections)
+    // Each segment only visits the samples it can change: a tile costs what the road inside it does, not what the whole
+    // road does. The tile is made for the first segment that reaches the chunk, so a chunk without roads allocates nothing.
+    private static bool AddSection(ref RoadFieldTile? tile, RoadFieldSection section, int marginMm, in ChunkSamples chunk)
     {
         var anyRoad = false;
-        for (var z = 0; z < SamplesPerSide; z++)
+        var reach = section.ReachMm(marginMm);
+        var axis = section.Axis;
+        var start = axis[0];
+        for (var i = Math.Min(1, axis.Count - 1); i < axis.Count; i++)
         {
-            for (var x = 0; x < SamplesPerSide; x++)
+            var end = axis[i];
+            if (chunk.IsReachedBy(start, end, reach))
             {
-                var worldX = ((long)chunk.X * settings.ChunkSideMm) + ((long)x * settings.CellMm);
-                var worldZ = ((long)chunk.Z * settings.ChunkSideMm) + ((long)z * settings.CellMm);
-                var (distance, kind) = Nearest(sections, worldX, worldZ);
-                _distances[(z * SamplesPerSide) + x] = (float)Math.Clamp(distance, -settings.MarginMm, settings.MarginMm);
-                _kinds[(z * SamplesPerSide) + x] = distance < settings.MarginMm ? kind : RoadFieldKind.None;
-                anyRoad |= distance < settings.MarginMm;
+                tile ??= new RoadFieldTile(chunk.PerSide, marginMm);
+                anyRoad |= tile.AddSegment(section, (start, end), reach, in chunk);
+            }
+
+            start = end;
+        }
+
+        return anyRoad;
+    }
+
+    private bool AddSegment(RoadFieldSection section, (Mm2 Start, Mm2 End) segment, long reach, in ChunkSamples chunk)
+    {
+        var (start, end) = segment;
+        var (west, east) = chunk.Range(Math.Min(start.X, end.X) - reach, Math.Max(start.X, end.X) + reach, chunk.WestMm);
+        var (north, south) = chunk.Range(Math.Min(start.Z, end.Z) - reach, Math.Max(start.Z, end.Z) + reach, chunk.NorthMm);
+        var anyRoad = false;
+        for (var z = north; z <= south; z++)
+        {
+            for (var x = west; x <= east; x++)
+            {
+                var distance = section.SignedDistanceMm(
+                    chunk.WestMm + ((long)x * chunk.CellMm), chunk.NorthMm + ((long)z * chunk.CellMm), start, end);
+                anyRoad |= Offer((z * SamplesPerSide) + x, (float)distance, section.Kind);
             }
         }
 
         return anyRoad;
     }
 
-    // On a tie the built road wins, whatever the order of the sections, so that a junction does not depend on it.
-    private static (double Distance, RoadFieldKind Kind) Nearest(List<RoadFieldSection> sections, long x, long z)
+    // Keeps the nearest road of a sample, which starts at the margin and without a road. On a tie the built road wins,
+    // whatever the order of the sections, so that a junction does not depend on it.
+    private bool Offer(int sample, float distance, RoadFieldKind kind)
     {
-        var best = (Distance: double.MaxValue, Kind: RoadFieldKind.None);
-        foreach (var section in sections)
+        var best = _distances[sample];
+        if (distance > best || (distance == best && kind >= _kinds[sample]))
         {
-            var distance = section.SignedDistanceMm(x, z);
-            if (distance < best.Distance || (distance == best.Distance && section.Kind < best.Kind))
-            {
-                best = (distance, section.Kind);
-            }
+            return false;
         }
 
-        return best;
+        (_distances[sample], _kinds[sample]) = (distance, kind);
+        return true;
     }
 
-    private static bool Touches(RoadFieldSection section, RoadFieldSettings settings, int chunkX, int chunkZ)
+    private void ClampInside(int marginMm)
     {
-        var reach = section.ReachWith(settings.MarginMm);
-        long west = (long)chunkX * settings.ChunkSideMm, north = (long)chunkZ * settings.ChunkSideMm;
+        for (var i = 0; i < _distances.Length; i++)
+        {
+            _distances[i] = Math.Max(_distances[i], -marginMm);
+        }
+    }
 
-        return reach.MaxX >= west && reach.MinX <= west + settings.ChunkSideMm
-            && reach.MaxZ >= north && reach.MinZ <= north + settings.ChunkSideMm;
+    /// <summary>Where the samples of a chunk lie on the map.</summary>
+    private readonly record struct ChunkSamples(long WestMm, long NorthMm, int CellMm, int PerSide)
+    {
+        private long SideMm => (long)(PerSide - 1) * CellMm;
+
+        /// <summary>The cheap test that most segments of a long road fail.</summary>
+        public bool IsReachedBy(Mm2 start, Mm2 end, long reach) =>
+            Math.Max(start.X, end.X) + reach >= WestMm && Math.Min(start.X, end.X) - reach <= WestMm + SideMm
+            && Math.Max(start.Z, end.Z) + reach >= NorthMm && Math.Min(start.Z, end.Z) - reach <= NorthMm + SideMm;
+
+        /// <returns>The samples between two positions of one axis; the last is before the first when there are none.</returns>
+        public (int First, int Last) Range(long min, long max, long origin) => (
+            (int)Math.Clamp(Math.Ceiling((min - origin) / (double)CellMm), 0, PerSide),
+            (int)Math.Clamp(Math.Floor((max - origin) / (double)CellMm), -1, PerSide - 1));
     }
 }

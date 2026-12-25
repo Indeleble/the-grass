@@ -181,7 +181,8 @@ public partial class ValleyView : Node3D
         var terrain = new TerrainTool(terrainPlan, trench, selector.Options(ToolKind.Terrain));
         var terrainFeed = TerrainToolFeedOf(game, terrain, _previewWorker, networkTap, capture);
         var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, terrainFeed, capture);
-        _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water);
+        var roadField = new ValleyRoadField(roads.Field, layout, view.RoadTilesPerFrameMax, _terrain);
+        _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water, roadField);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));

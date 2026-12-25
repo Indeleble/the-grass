@@ -25,6 +25,7 @@ public sealed class ValleyTerrainFeed
     private readonly ViewMirror _mirror;
     private readonly ITerrainDraw _draw;
     private readonly WaterCeilingMirror? _water;
+    private readonly ValleyRoadField? _roads;
 
     /// <summary>States the interest of the valley: the whole replica once, and no layer or region of a tool.</summary>
     public ValleyTerrainFeed(
@@ -34,7 +35,7 @@ public sealed class ValleyTerrainFeed
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(draw);
-        (_view, _mirror, _draw, _water) = (view, mirror, draw, water);
+        (_view, _mirror, _draw, _water, _roads) = (view, mirror, draw, water, roads);
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
     }
 
@@ -73,7 +74,7 @@ public sealed class ValleyTerrainFeed
     public bool Built { get; private set; }
 
     /// <summary>Takes what is ready, then builds the terrain if its snapshot has arrived, or uploads the frame's batch.</summary>
-    /// <returns>How many chunks went up this frame.</returns>
+    /// <returns>How many chunks went up this frame, without the tiles of the roads.</returns>
     public int Frame(in UploadFocus focus)
     {
         var snapshotArrived = TakeEverythingReady();
@@ -83,7 +84,13 @@ public sealed class ValleyTerrainFeed
             Built = true;
         }
 
-        return Built ? _draw.UploadFrame(in focus) : 0;
+        if (!Built)
+        {
+            return 0;
+        }
+
+        _roads?.UploadFrame();
+        return _draw.UploadFrame(in focus);
     }
 
     private bool TakeEverythingReady()
@@ -95,6 +102,7 @@ public sealed class ValleyTerrainFeed
             {
                 _mirror.Apply(publication);
                 _water?.Apply(publication);
+                TakeRoads(publication);
                 snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
             }
             finally
@@ -105,5 +113,15 @@ public sealed class ValleyTerrainFeed
         }
 
         return snapshotArrived;
+    }
+
+    // Publications merged into one carry a network each: the last one is the newest.
+    private void TakeRoads(StepPublication publication)
+    {
+        var networks = publication.Shared<PublishedRoadNetwork>();
+        if (_roads is not null && networks.Length > 0)
+        {
+            _roads.Take(networks[^1]);
+        }
     }
 }
