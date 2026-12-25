@@ -27,6 +27,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Magnet">What the magnet of Trazar reads (story 045).</param>
 /// <param name="Look">How the plan looks, as data/ says.</param>
 /// <param name="MagnetLook">How the mark of the magnet looks, as data/ says.</param>
+/// <param name="TextLook">How a text that keeps its size on the screen looks: that of the mark of the queue (2b-3).</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -39,7 +40,8 @@ public sealed record RoadToolSetup(
     IPreviewWorker Worker,
     RoadMagnetSetup Magnet,
     PlanViewParameters Look,
-    MagnetViewParameters MagnetLook);
+    MagnetViewParameters MagnetLook,
+    TrenchViewParameters TextLook);
 
 /// <summary>What the magnet of the roads tool reads of the valley (story 045).</summary>
 /// <param name="Parameters">Those of the drawing tools data (story 042), with the node spacing of the roads.</param>
@@ -60,6 +62,7 @@ public partial class RoadToolNode : Node3D
 {
     private PlanDrawing _drawing = null!;
     private MagnetMarker _marker = null!;
+    private QueuedPlanMarks _queued = null!;
     private GodotInputAdapter _keys = null!;
     private RoadMagnetCursor? _magnet;
     private bool _pointerOutside;
@@ -82,6 +85,8 @@ public partial class RoadToolNode : Node3D
         AddChild(_drawing);
         _marker = new MagnetMarker();
         AddChild(_marker);
+        _queued = new QueuedPlanMarks();
+        AddChild(_queued);
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
@@ -97,6 +102,7 @@ public partial class RoadToolNode : Node3D
         _marks = world.Marks;
         _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look));
         _marker.Attach(world.Ground, _catalogue, world.MagnetLook);
+        _queued.Attach(world.Ground, _catalogue, world.Look, world.TextLook, world.SampleStepM);
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
@@ -117,6 +123,9 @@ public partial class RoadToolNode : Node3D
     /// </summary>
     public void ShowResult(PreviewResult? result) => _marks.Show(result);
 
+    /// <summary>The confirmed plans whose order still waits, with the tool open or closed (story 018b-2b-3).</summary>
+    public void ShowQueued(IReadOnlyList<IReadOnlyList<PlanStroke>> plans) => _queued.Draw(plans);
+
     // The model gives the same list and the same ghost while nothing changes, and rebuilds its pieces with them, so
     // drawing again is a reference comparison. The magnet moves the ghost first (story 046b).
     public override void _Process(double delta)
@@ -128,6 +137,11 @@ public partial class RoadToolNode : Node3D
 
         var language = _languageChanged;
         _languageChanged = false;
+        if (language)
+        {
+            _queued.Retext();
+        }
+
         ShowMagnet(language);
         var (marks, ghost) = (_marks.Marks, _marks.Ghost);
         if (ReferenceEquals(marks, _drawnMarks) && ReferenceEquals(ghost, _drawnGhost) && !language)

@@ -331,7 +331,8 @@ public partial class ValleyView : Node3D
         _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker, selector);
         return new RoadToolSetup(
             _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet,
-            PlanViewOf(game), BaseGameContent.DrawingTool(game.Content).MagnetView);
+            PlanViewOf(game), BaseGameContent.DrawingTool(game.Content).MagnetView,
+            BaseGameContent.DrawingTool(game.Content).TrenchView);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;

@@ -14,6 +14,7 @@ public sealed class RoadToolSession
     private readonly RoadToolNode _node;
     private readonly ToolPanel _panel;
     private bool _ruledPanel;
+    private long _drawnQueue;
 
     public RoadToolSession(RoadToolFeed feed, ToolSelector selector, RoadToolNode node, ToolPanel panel)
     {
@@ -36,7 +37,17 @@ public sealed class RoadToolSession
         }
 
         _node.ShowResult(_feed.Result);
+        ShowQueued();
         WritePanel();
+    }
+
+    private void ShowQueued()
+    {
+        if (_feed.QueuedVersion != _drawnQueue)
+        {
+            _drawnQueue = _feed.QueuedVersion;
+            _node.ShowQueued(_feed.Queued);
+        }
     }
 
     // The panel is shared: it is written only while roads rule it, and once more on losing it so that nothing of the
