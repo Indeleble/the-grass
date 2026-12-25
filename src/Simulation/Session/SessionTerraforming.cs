@@ -138,7 +138,7 @@ internal sealed class SessionTerraforming
         queue.RegisterHandler(CancelHandler());
         queue.RegisterHandler(new ReserveEarthHandler(_terrain, Orders, _reservations, storage));
         queue.RegisterHandler(new ReleaseEndedOrderHandler(Orders, storage, _materials));
-        queue.RegisterHandler(new ReleaseStalledEarthHandler(Orders, storage, _materials));
+        queue.RegisterHandler(new ReleaseStalledEarthHandler(Orders, storage, _materials, _parameters));
         queue.RegisterHandler(new DemolishWallHandler(new WallDemolition(_validation), Orders));
 
         var stockpiles = new StockpileHandler(

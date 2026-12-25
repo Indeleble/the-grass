@@ -103,10 +103,10 @@ public static class ReleaseStalledEarthCodec
 }
 
 /// <summary>Frees the earth of an order whose every fill left without earth has been stopped for more than the
-/// days of the works, and likewise its stone and the walls left without material; only once it has no cut left to
-/// wait for (terraforming, rule 4).</summary>
+/// days of the works, and likewise its stone and the stone walls left without material; only once it has no cut
+/// left to wait for (terraforming, rule 4).</summary>
 public sealed class ReleaseStalledEarthHandler(
-    WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
+    WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials, TerraformingParameters parameters)
     : ICommandHandler<ReleaseStalledEarthCommand>
 {
     // A day of world time, a universal constant (partida/tiempo, rule 1).
@@ -137,8 +137,7 @@ public sealed class ReleaseStalledEarthHandler(
 
             var freedEarth = TryRelease(
                 order, CommittedEarth.AwaitingFills(orders, order), materials.EarthId, stalled);
-            var freedStone = TryRelease(
-                order, CommittedEarth.AwaitingWalls(orders, order), materials.StoneId, stalled);
+            var freedStone = TryRelease(order, AwaitingStoneWalls(order), materials.StoneId, stalled);
             if (freedEarth || freedStone)
             {
                 released++;
@@ -160,6 +159,17 @@ public sealed class ReleaseStalledEarthHandler(
 
         CommittedEarth.Release(orders, order, storage, resourceId);
         return true;
+    }
+
+    // A wall of another material never takes stone, so it does not hold it.
+    private IEnumerable<SegmentId> AwaitingStoneWalls(WorkOrderId order)
+    {
+        var ofStone = orders.SharingEarthWith(order)
+            .SelectMany(member => CommittedEarth.WallNeeds(orders, parameters, member))
+            .Where(need => need.ResourceId == ExcavatedMaterials.Stone)
+            .Select(need => need.Segment)
+            .ToHashSet();
+        return CommittedEarth.AwaitingWalls(orders, order).Where(ofStone.Contains);
     }
 
     private WorkOrderId OrderOf(SegmentId id)
