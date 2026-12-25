@@ -1,6 +1,6 @@
 # Historia 050b: El muro levantado conserva el largo de su línea
 
-> **Épica**: terraformacion · **Estado**: Lista (tras 050) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: TD-482, segunda parte de la [050](historia-050-cara-de-un-muro-oblicuo.md) (decisión del usuario del 2026-12-24: el muro sigue la línea que se dibuja)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y «Demoler», F3 y F5 · **ADR**: ADR-0016 (aprobado)
 
@@ -27,8 +27,32 @@ Si el largo necesita un sexto archivo, se para y se consulta. La versión del gu
 Depende de 050. Antes de cerrar la 088d3. Sus 5 archivos, recontados contra `82291af3` (r776), no coinciden con los de la 088d, 088d2 ni 088d3.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (`d78b552a`, con solo la propiedad `WallSection.LengthMm` como firma; 12 rojos de 26):
+- CA-1, `Run_AnObliqueWall_ReservesTheFaceOfItsLine`: `Assert.Equal() Failure: Expected: 89605500, Actual: 91000000` (la reserva salía de la orientación).
+- CA-1, demolición: horas `Expected: 16624800…, Actual: 14400000…`.
+- CA-2: `Expected: 94465000, Actual: 94000000`.
+- CA-3, `WallNeeds`: `Expected: [230900, 231000…], Actual: [200000…]`; `WantedStone`: `Expected: 10394500, Actual: 9000000`.
+- CA-4: `Expected: 2309, Actual: 0`; hash igual con dos largos; largo ≤ 0 sin excepción.
+
+**Verde final** (`ab1682cd`): build 0 avisos y 0 errores; rápidas de la solución 9728 + 2492 en verde (1 omitido); lentas de `Terraforming` 13/13. SimCli `--seed 1 --days 1` (Release): 12:00 `85950f9b58720786` (igual que antes), 24:00 `6a4b46b6f363a794`, sin infracciones de conservación.
+
+- Hash fijado de `The_hash_of_a_state_already_covered_has_not_changed`: antes `2317444176730949288`, ahora `8304791397642363678`.
+- `The_saved_bytes_are_those_of_main` (SHA-256 del guardado): antes `8762B603…D7FD8605D`, ahora `8F39FCC6…B1E8AA`.
+- Los ayudantes de `CancelWorkOrderTests`, `WallMaterialReservationTests` y `WorkOrdersStableHashTests` construían secciones sin largo; ahora lo dan.
+
+## Deuda de los archivos tocados
+- **TD-482**: cerrada con esta historia.
+- **TD-459**: pagada (`82a9f3be`, `c2f06aa6`). El handler ya rechazaba los tramos de un encargo bloqueado; faltaba `WorkOrders.TryMove`.
+- **TD-510**: pagada (`45c3d008`): `release_stalled_earth` pasa a `ReleaseStalledEarth.cs`, sin cambios de comportamiento. Es un sexto archivo de producción y `ApplySegmentHandler.cs` no se ha tocado.
+- **TD-509**: parece ya resuelta, solo por lectura del código (sin test): `CancelWorkOrderHandler.Cancel` llama a `ReleaseIfUnwanted`, que mira y libera todo el grupo.
+- **TD-505**: sigue abierta; ningún sistema emite aún `terraforming.release_stalled_earth`. Disparador: la historia de obras que lo emita.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-25), tras `comprobar-premisas.ps1` (sin hallazgos) y la batería rápida. No sustituye a la revisión independiente previa a la integración.
+- Los tres usos del largo (material, piedra comprometida, demolición) leen `WallSection.LengthMm`; ya no queda ningún cálculo por orientación fuera del plano sin línea y de la lectura de la versión 1.
+- Guardado: la versión 2 añade un `int` por sección; la 1 se lee; un largo ≤ 0 lanza antes de restaurar nada.
+- `Walls.cs` (unas 400 líneas) y `WorkOrders.cs` ya pasaban de 300 antes de esta rama; reúnen el estado, su guardado y el plano de los muros. Quedan sin partir: excepción al umbral orientativo de tamaño (`codigo.md`), porque partirlos es un refactor de varios cientos de líneas ajeno a esta historia. Que lo confirme la revisión independiente.
+- Sin hallazgos serios ni medios.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
