@@ -34,7 +34,8 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertDrawnAsItIs(game);
     }
 
-    // CA-H079b4-2 on the geometry alone: any angle, length and pair of widths the rules allow.
+    // CA-H079b4-2 on the geometry alone: any angle, length and pair of widths the rules allow, beside a road that ends at
+    // the node, one that goes on past it or two that cross.
     [Fact]
     public void AnyLooseEnd_IsPartOfThePlatform()
     {
@@ -44,20 +45,20 @@ public sealed partial class CurveNodeBesideACrossingTests
             {
                 foreach (var (street, stub) in new[] { (Narrowest, Narrowest), (Widest, Widest), (Widest, Narrowest), (Narrowest, Widest) })
                 {
-                    foreach (var tee in new[] { true, false })
+                    foreach (var others in new[] { 1, 2, 3 })
                     {
                         var end = At(X, Direction(-degrees), lengthMm);
-                        JunctionBranch[] branches =
+                        JunctionBranch[] roads =
                         [
                             new(1, At(X, Direction(0), 20_000), street), new(2, At(X, Direction(180), 20_000), street),
-                            new(3, end, stub) { EndsLoose = true },
-                            .. tee ? Array.Empty<JunctionBranch>() : [new(4, At(X, Direction(180 - degrees), 20_000), stub)],
+                            new(4, At(X, Direction(180 - degrees), 20_000), stub),
                         ];
+                        JunctionBranch[] branches = [new(3, end, stub) { EndsLoose = true }, .. roads[..others]];
                         var pieces = JunctionBuilder.Build(100, X, branches, Rules.JunctionShape);
-                        branches[2] = new(3, At(X, Direction(-degrees), 20_000), stub);
+                        branches[0] = new(3, At(X, Direction(-degrees), 20_000), stub);
                         var whole = JunctionBuilder.Build(100, X, branches, Rules.JunctionShape)!;
 
-                        var label = $"{degrees} {lengthMm} {street} {stub} {tee}";
+                        var label = $"{degrees} {lengthMm} {street} {stub} {others}";
                         Assert.True(pieces is not null, label);
                         AssertCovers(pieces, whole, (Direction(-degrees), lengthMm, stub), label);
                     }
@@ -66,31 +67,33 @@ public sealed partial class CurveNodeBesideACrossingTests
         }
     }
 
-    // CA-H079b4-2: two loose ends side by side, each shorter than the corner between them.
+    // CA-H079b4-2: two loose ends side by side, each shorter than the corner between them. The tip of each one goes past
+    // the end of the other.
     [Fact]
-    public void TwoLooseEndsSideBySide_AreDrawn()
+    public void TwoLooseEndsSideBySide_ArePartOfThePlatform()
     {
-        foreach (var width in new[] { Narrowest, Widest })
+        foreach (var (width, nextWidth) in new[] { (Narrowest, Narrowest), (Widest, Widest), (Widest, Narrowest), (Narrowest, Widest) })
         {
-            foreach (var degrees in Enumerable.Range(0, 13).Select(step => 25 + (step * 5)))
+            foreach (var degrees in Enumerable.Range(0, 12).Select(step => 30 + (step * 5)))
             {
-                foreach (var (first, second) in new[] { (2_000, 2_000), (2_000, 3_000), (3_000, 2_000), (2_000, 9_000), (4_000, 4_100) })
+                foreach (var (first, second) in new[] { (2_000, 2_000), (2_000, 2_400), (2_600, 2_000), (3_000, 3_000), (2_000, 9_000), (4_000, 4_100) })
                 {
-                    var pieces = JunctionBuilder.Build(
-                        100,
-                        X,
-                        [
-                            new(1, At(X, Direction(90), 20_000), width),
-                            new(2, At(X, Direction(-90 - (degrees / 2.0)), first), width) { EndsLoose = true },
-                            new(3, At(X, Direction(-90 + (degrees / 2.0)), second), width) { EndsLoose = true },
-                        ],
-                        Rules.JunctionShape);
-
-                    Assert.True(pieces is not null, $"{width} {degrees} {first} {second}");
+                    AssertStubsAreCovered(
+                        [(-90 - (degrees / 2.0), first, width), (-90 + (degrees / 2.0), second, nextWidth)],
+                        new(1, At(X, Direction(90), 20_000), width));
                 }
             }
         }
     }
+
+    // CA-H079b4-2: the road left alone with loose ends that it covers whole still has its junction.
+    [Theory]
+    [InlineData(35)]
+    [InlineData(-35)]
+    [InlineData(35, -35)]
+    [InlineData(30, -45)]
+    public void LooseEndsInsideTheOnlyRoadLeft_ArePartOfThePlatform(params int[] degrees) => AssertStubsAreCovered(
+        [.. degrees.Select(way => ((double)way, 2_000, Narrowest))], new(1, At(X, Direction(0), 20_000), Widest));
 
     // CA-H079b4-1: whatever section is deleted, and then whatever other one, every junction left has its platform.
     [Fact]
@@ -205,6 +208,28 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertEveryJunctionIsDrawn(game);
         RoadPieceChecks.AssertPartition(
             game.Pieces(), [.. game.Live.Select(section => new DrawnRoad(game.Network.Axis(section.Id).ToArray(), section.WidthMm))]);
+    }
+
+    private static void AssertStubsAreCovered((double Degrees, int LengthMm, int WidthMm)[] stubs, JunctionBranch road)
+    {
+        JunctionPieces? Built(Func<int, int> lengthOf, bool endsLoose) => JunctionBuilder.Build(
+            100,
+            X,
+            [
+                road,
+                .. stubs.Select((stub, i) =>
+                    new JunctionBranch(2 + i, At(X, Direction(stub.Degrees), lengthOf(stub.LengthMm)), stub.WidthMm) { EndsLoose = endsLoose }),
+            ],
+            Rules.JunctionShape);
+
+        var label = string.Join(", ", stubs);
+        var pieces = Built(length => length, endsLoose: true);
+        var whole = Built(_ => 20_000, endsLoose: false)!;
+        Assert.True(pieces is not null, label);
+        foreach (var (degrees, length, width) in stubs)
+        {
+            AssertCovers(pieces, whole, (Direction(degrees), length, width), label);
+        }
     }
 
     // Every point of the band of the loose road that a longer one would cover, but for its very edges, is on a piece.
