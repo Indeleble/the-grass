@@ -88,17 +88,14 @@ internal sealed class BranchAxis
     /// <summary>Whether it reaches the node the other one leaves.</summary>
     public bool EndsOn(BranchAxis other) => _axis[^1] == other.Node;
 
+    /// <summary>Whether the cuts of the junctions at both its ends leave road between them.</summary>
+    public bool HasRoomFor(long cut, long farCut, int shortMm) => Length - farCut - shortMm > cut;
+
     /// <summary>
-    /// Tells the road that it ends on another junction, which sees it as <paramref name="far"/>. Ignored when
-    /// the two cuts leave no road between them.
+    /// Tells the road that it ends on another junction, which sees it as <paramref name="far"/>. There must be
+    /// room for both cuts.
     /// </summary>
-    public void JoinFarEnd(BranchAxis far, long farCut, long cut, int shortMm)
-    {
-        if (Length - farCut - shortMm > cut)
-        {
-            _farEnd = (far, farCut, shortMm);
-        }
-    }
+    public void JoinFarEnd(BranchAxis far, long farCut, int shortMm) => _farEnd = (far, farCut, shortMm);
 
     /// <summary>Whether the junction at the other end takes the road over at that distance.</summary>
     public bool ReachesFarCut(long distance, int toleranceMm) =>
@@ -188,27 +185,11 @@ internal sealed class BranchAxis
     {
         if (side == BranchSide.Right)
         {
-            _rightBorder = new(stretch.Cut, stretch.End, points, continues, null);
+            _rightBorder = new(stretch.Cut, stretch.End, points, continues);
         }
         else
         {
-            _leftBorder = new(stretch.Cut, stretch.End, points, continues, null);
-        }
-    }
-
-    /// <summary>
-    /// Makes this road, which outlasts the other one, keep that border as far as the other road goes: past
-    /// the other junction's cut its own edge would leave the step at a grazing angle.
-    /// </summary>
-    public void Follow(BranchSide side, BranchAxis road)
-    {
-        if (side == BranchSide.Right)
-        {
-            _rightBorder = _rightBorder!.Value with { Follows = road };
-        }
-        else
-        {
-            _leftBorder = _leftBorder!.Value with { Follows = road };
+            _leftBorder = new(stretch.Cut, stretch.End, points, continues);
         }
     }
 
@@ -217,7 +198,7 @@ internal sealed class BranchAxis
     {
         if (_farEnd is { } far && (HasBorder || far.Road.HasBorder))
         {
-            AddSharedStretch(ring, cut, side);
+            AddSharedStretch(ring, cut, side, far);
         }
         else if (BorderOn(side) is { } border)
         {
@@ -227,8 +208,6 @@ internal sealed class BranchAxis
                 AddVertices(ring, border.End, Length, side);
                 ring.Add(PointAt(Length, side));
             }
-
-            border.Follows?.AddBeyond(ring, Opposite(side));
         }
         else
         {
@@ -238,22 +217,12 @@ internal sealed class BranchAxis
 
     private bool HasBorder => _rightBorder is not null || _leftBorder is not null;
 
-    // Between the two cuts both junctions list the same points: what each one puts there, from its own end.
-    private void AddSharedStretch(List<Mm2> ring, long cut, BranchSide side)
+    // Between the two cuts both junctions list the same points: what each one puts there, from its own end. Then
+    // comes the far end of a road that goes on.
+    private void AddSharedStretch(
+        List<Mm2> ring, long cut, BranchSide side, (BranchAxis Road, long Cut, int ShortMm) far)
     {
         ring.AddRange(OwnPoints(cut, side));
-        AddBeyond(ring, side, cut);
-    }
-
-    // The edge from where this junction leaves it, what the other junction has on that side, backwards, and the far
-    // end of a road that goes on.
-    private void AddBeyond(List<Mm2> ring, BranchSide side, long cut = 0)
-    {
-        if (_farEnd is not { } far)
-        {
-            return;
-        }
-
         var continues = BorderOn(side)?.Continues ?? true;
         if (continues)
         {
@@ -429,7 +398,7 @@ internal sealed class BranchAxis
     private static (double X, double Z) Unit(Mm2 from, Mm2 to) =>
         Normalised((double)to.X - from.X, (double)to.Z - from.Z);
 
-    private readonly record struct Border(long Cut, long End, Mm2[] Points, bool Continues, BranchAxis? Follows);
+    private readonly record struct Border(long Cut, long End, Mm2[] Points, bool Continues);
 
     private static (double X, double Z) Normalised(double x, double z)
     {

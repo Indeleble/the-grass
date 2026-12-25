@@ -37,7 +37,7 @@ internal static class SideBySideRoads
 
     /// <summary>
     /// Gives each pair of such roads one border, their cuts being level. False when one of a pair ends before
-    /// the other starts.
+    /// the other starts, bends within the border or goes past the junction where the other one ends.
     /// </summary>
     public static bool Join(BranchAxis[] ring, bool[] onTop, long[] cuts, int toleranceMm)
     {
@@ -81,7 +81,7 @@ internal static class SideBySideRoads
         var rounding = RoundingInTolerances * toleranceMm;
         var band = BandOf(axis, next, rounding);
         if (cuts.Own >= axis.Length || cuts.Next >= next.Length || band.End <= cuts.Own
-            || !IsStraight(axis, next, band, rounding))
+            || !IsStraight(axis, next, band, rounding) || band.OnePassesTheFarJunction)
         {
             return false;
         }
@@ -101,14 +101,9 @@ internal static class SideBySideRoads
         return true;
     }
 
-    // The border is drawn along the first line of both roads: neither may bend before it ends, nor before the end of
-    // the road that the other one follows.
-    private static bool IsStraight(BranchAxis axis, BranchAxis next, Band band, int rounding)
-    {
-        var end = band.NextFollows ? axis.Length : band.OwnFollows ? band.Ahead + next.Length : band.End;
-
-        return end <= axis.StraightLength(rounding) && end - band.Ahead <= next.StraightLength(rounding);
-    }
+    // The border is drawn along the first line of both roads: neither may bend before it ends.
+    private static bool IsStraight(BranchAxis axis, BranchAxis next, Band band, int rounding) =>
+        band.End <= axis.StraightLength(rounding) && band.End - band.Ahead <= next.StraightLength(rounding);
 
     private static Band BandOf(BranchAxis axis, BranchAxis next, int rounding)
     {
@@ -137,14 +132,6 @@ internal static class SideBySideRoads
 
         axis.ShareBorder(BranchSide.Left, (cuts.Own, band.End), border, ownCarriesOn);
         next.ShareBorder(BranchSide.Right, (cuts.Next, band.End - band.Ahead), border, nextCarriesOn);
-        if (band.NextFollows)
-        {
-            next.Follow(BranchSide.Right, axis);
-        }
-        else if (band.OwnFollows)
-        {
-            axis.Follow(BranchSide.Left, next);
-        }
     }
 
     private static (long X, long Z) WayOf(BranchAxis axis) =>
@@ -168,8 +155,8 @@ internal static class SideBySideRoads
     private readonly record struct Band(
         long Ahead, long End, double Middle, (bool Own, bool Next) Taken, bool OwnOutlasts, bool NextOutlasts)
     {
-        public bool NextFollows => Taken.Own && NextOutlasts;
-
-        public bool OwnFollows => !NextFollows && Taken.Next && OwnOutlasts;
+        // One road ends on another junction and the other one goes on through its platform without joining it.
+        public bool OnePassesTheFarJunction =>
+            Taken.Own != Taken.Next && (Taken.Own ? NextOutlasts : OwnOutlasts);
     }
 }
