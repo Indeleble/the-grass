@@ -60,6 +60,10 @@ El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).
 - **Qué eran los dibujos no simples**: el barrido anterior no se guardó y su cuenta de 290 no se puede reconstruir. Uno nuevo (20 000 trazos, contorno a contorno) encuentra en la rama un solo caso, la tira que se toca en un vértice (51 contornos, p. ej. `(104000,108000) → (106003,107998)`, flecha 994, ancho 4 m): `IsPartition` la deja pasar. Arreglado; quedan **0** dibujos con contornos no simples (con `main`, 1 553).
 - **Aparte, piezas que se pisan entre sí** (unos 1 030 planos construibles, también con `main`): no salen del contorno de las tiras sino de que un quiebro junto a un arco no se rechaza. Van a la [068c](historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md).
 
+**Último arreglo** (`429f9671` test, `6b47a6f2` arreglo: solo parte la tira un contorno que vuelve sobre un vértice)
+- **Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanPiecesTests" -m:1`, repetido con el `StripRings.cs` de `429f9671`): 2 fallan y 68 pasan; `StripWithEdgePointsOnOneMillimetre_IsDrawnInOnePiece`, `Assert.Single() Failure: The collection contained 2 matching items` (dos tiras en vez de una).
+- **Verde final:** `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` sobre `87dfbadc`: Presentation 2409, Simulation 9530 y 1 omitido.
+
 **Coste** (p95, `RoadPlanPiecesCostTests`, misma máquina, con carga variable)
 
 | Caso | `main` Release | Rama Release | `main` Debug | Rama Debug |
