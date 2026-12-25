@@ -1,14 +1,26 @@
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
+
+/// <summary>Where the ends of a plan go once those that join each other agree.</summary>
+/// <param name="Ends">The stops of the start and the end of each section.</param>
+/// <param name="Joins">The ends moved onto the inside of another section, which passes through them.</param>
+/// <param name="Meetings">
+/// The sections that meet at one of those stops: where two of them cross closer than the spacing to it, that is it.
+/// </param>
+internal sealed record PlanEndStops(
+    (RoadStop Start, RoadStop End)[] Ends, List<PlanEndJoin> Joins, List<PlanEndJoin> Meetings);
 
 /// <summary>
 /// The stop of each end of a plan: the ends that join each other, directly or through others, share one (rule 11,
 /// «Unión de extremos»; story 074). The group takes, in this order: the place the network gives one of its ends; a
-/// new node at a foot on the inside of a section of the plan; a drawn point, of an end that reaches for no other
-/// when there is one (story 069). Ties go to the first (section, end) of the plan. Each end reaches for one other
-/// at most, and one the network places for none, so a group never has two places on the network.
+/// new node at a foot on the inside of a section of the plan; a drawn point, that of the section a discarded foot
+/// lay on, else of an end that reaches for no other (story 069). Ties go to the first (section, end) of the plan.
+/// Ends are grouped from the closest pair on. No group holds both ends of a section, and none drags an end through
+/// others further than its join distance, half the sum of the two widths: only the end it reaches for itself takes
+/// it wherever that one goes.
 /// </summary>
 internal static class PlanEndGroups
 {
@@ -16,77 +28,166 @@ internal static class PlanEndGroups
 
     private static int SectionOf(int endIndex) => endIndex / 2;
 
-    /// <returns>
-    /// The stops of the start and the end of each section, and the ends moved onto the inside of another one, which
-    /// passes through them.
-    /// </returns>
-    public static ((RoadStop Start, RoadStop End)[] Ends, List<PlanEndJoin> Joins) Resolve(
-        IReadOnlyList<SectionEnds> sections)
+    public static PlanEndStops Resolve(IReadOnlyList<SectionEnds> sections, long spacingSquared) =>
+        new Grouping(sections, spacingSquared).Resolve();
+
+    /// <summary>The stop a group of ends shares, with the end that gives it and the foot it is on, if any.</summary>
+    private readonly record struct Shared(RoadStop Stop, int Giver, PlanFoot? Foot);
+
+    private sealed class Grouping
     {
-        var ends = sections.SelectMany(section => new[] { section.Start, section.End }).ToArray();
-        var stops = new RoadStop[ends.Length];
-        var joins = new List<PlanEndJoin>();
-        foreach (var members in GroupsOf(ends))
+        private readonly ProposedEnd[] _ends;
+        private readonly int[] _widthsMm;
+        private readonly long _spacingSquared;
+        // The members of the group of each end, in the order of the plan.
+        private readonly int[][] _groups;
+
+        public Grouping(IReadOnlyList<SectionEnds> sections, long spacingSquared)
         {
-            Place(ends, members, stops, joins);
+            _ends = [.. sections.SelectMany(section => new[] { section.Start, section.End })];
+            _widthsMm = [.. sections.SelectMany(section => new[] { section.WidthMm, section.WidthMm })];
+            _spacingSquared = spacingSquared;
+            _groups = [.. Enumerable.Range(0, _ends.Length).Select(i => new[] { i })];
         }
 
-        return ([.. sections.Select((_, i) => (stops[EndIndex(i, false)], stops[EndIndex(i, true)]))], joins);
-    }
-
-    // Union of sets, each named by its lowest end; the members of each are in the order of the plan.
-    private static IEnumerable<int[]> GroupsOf(ProposedEnd[] ends)
-    {
-        var parents = Enumerable.Range(0, ends.Length).ToArray();
-        for (var i = 0; i < ends.Length; i++)
+        public PlanEndStops Resolve()
         {
-            if (ends[i].JoinedEnd is { } other)
+            foreach (var (first, second) in Links())
             {
-                var (first, second) = (RootOf(parents, i), RootOf(parents, other));
-                parents[int.Max(first, second)] = int.Min(first, second);
+                Unite(first, second);
+            }
+
+            var result = new PlanEndStops(new (RoadStop, RoadStop)[_ends.Length / 2], [], []);
+            for (var i = 0; i < _ends.Length; i++)
+            {
+                if (_groups[i][0] == i)
+                {
+                    Place(_groups[i], result);
+                }
+            }
+
+            return result;
+        }
+
+        // The pairs of ends that ask to join, the closest first.
+        private IEnumerable<(int First, int Second)> Links()
+        {
+            var indices = Enumerable.Range(0, _ends.Length);
+            var reached = indices.Where(i => _ends[i].JoinedEnd is not null).Select(i => (First: i, Second: _ends[i].JoinedEnd!.Value));
+            var onOneRoad = indices.SelectMany(i => indices.Skip(i + 1).Where(j => AreOneCrossing(i, j)).Select(j => (First: i, Second: j)));
+
+            return reached.Concat(onOneRoad)
+                .OrderBy(link => SquaredDistance(link.First, _ends[link.Second].Point.Position))
+                .ThenBy(link => int.Min(link.First, link.Second))
+                .ThenBy(link => int.Max(link.First, link.Second));
+        }
+
+        // Two ends drawn by hand that touch each other and the same road, as an X without the magnet.
+        private bool AreOneCrossing(int first, int second) =>
+            _ends[first].Point.Anchor.Kind == AnchorKind.None
+            && _ends[second].Point.Anchor.Kind == AnchorKind.None
+            && AreCloseOnOneRoad(_ends[first].Network, _ends[second].Network)
+            && IsWithinJoinDistance(first, _ends[second].Point.Position, _widthsMm[second]);
+
+        private bool AreCloseOnOneRoad(RoadStop? first, RoadStop? second) =>
+            first is { Kind: RoadStopKind.OnSection } one && second is { Kind: RoadStopKind.OnSection } other
+            && one.EntityId == other.EntityId
+            && RoadPlanTopology.SquaredDistance(one.Position, other.Position) < _spacingSquared;
+
+        private void Unite(int first, int second)
+        {
+            if (_groups[first] == _groups[second])
+            {
+                return;
+            }
+
+            int[] united = [.. _groups[first].Concat(_groups[second]).Order()];
+            if (!CanShareAStop(united))
+            {
+                return;
+            }
+
+            foreach (var i in united)
+            {
+                _groups[i] = united;
             }
         }
 
-        return Enumerable.Range(0, ends.Length).GroupBy(i => RootOf(parents, i)).Select(group => group.ToArray());
-    }
-
-    private static int RootOf(int[] parents, int member)
-    {
-        while (parents[member] != member)
+        private bool CanShareAStop(int[] members)
         {
-            member = parents[member] = parents[parents[member]];
+            var places = members.Select(i => _ends[i].Network).OfType<RoadStop>().ToList();
+            var shared = SharedBy(members);
+
+            return members.DistinctBy(SectionOf).Count() == members.Length
+                && places.All(place => places[0].Identity == place.Identity || AreCloseOnOneRoad(places[0], place))
+                && members.All(i => Accepts(i, shared));
         }
 
-        return member;
-    }
-
-    private static void Place(ProposedEnd[] ends, int[] members, RoadStop[] stops, List<PlanEndJoin> joins)
-    {
-        var network = members.Select(i => ends[i].Network).FirstOrDefault(stop => stop is not null);
-        var foot = network is null ? FootOfTheGroup(ends, members) : null;
-        var shared = network ?? SharedNode(ends, members, foot);
-        foreach (var i in members)
+        // An end takes what it asked for on its own (stories 069 and 074); anything else, only within its join
+        // distance.
+        private bool Accepts(int end, Shared shared)
         {
-            stops[i] = shared;
-            if (foot is { } on)
+            var own = _ends[end];
+            var isItsOwn = own.Network is { } place
+                ? place.Identity == shared.Stop.Identity
+                : own.JoinedEnd == shared.Giver || (shared.Foot is { } foot && own.Interior == foot);
+            var widthMm = _widthsMm[shared.Foot is { } on ? EndIndex(on.Section, false) : shared.Giver];
+
+            return isItsOwn || IsWithinJoinDistance(end, shared.Stop.Position, widthMm);
+        }
+
+        private bool IsWithinJoinDistance(int end, Mm2 at, int otherWidthMm) =>
+            RoadPlanEndJoins.Touch(SquaredDistance(end, at), _widthsMm[end], otherWidthMm);
+
+        private long SquaredDistance(int end, Mm2 at) =>
+            RoadPlanTopology.SquaredDistance(_ends[end].Point.Position, at);
+
+        private Shared SharedBy(int[] members)
+        {
+            foreach (var i in members)
             {
-                joins.Add(new(SectionOf(i), on.Section, on.Foot));
+                if (_ends[i].Network is { } place)
+                {
+                    return new(place, i, null);
+                }
+            }
+
+            var feet = members.Select(i => (End: i, _ends[i].Interior)).Where(end => end.Interior is not null).ToList();
+            // [PREGUNTA: aplicada la recomendada] Not on a section with an end in the group: that end would be moved
+            // back to the middle of its own section, cutting it short. The group takes that end instead.
+            var outside = feet.FirstOrDefault(end => members.All(i => SectionOf(i) != end.Interior!.Value.Section));
+            var giver = outside.Interior is not null ? outside.End
+                : feet.Count > 0 ? members.First(i => SectionOf(i) == feet[0].Interior!.Value.Section)
+                : members.Where(i => _ends[i].JoinedEnd is null).DefaultIfEmpty(members[0]).First();
+            var point = _ends[giver].Point;
+            var at = outside.Interior?.Foot ?? point.Position;
+
+            return new(new(RoadStopKind.NewNode, at, 0, point.HeightTenthMm, false), giver, outside.Interior);
+        }
+
+        private void Place(int[] members, PlanEndStops result)
+        {
+            var shared = SharedBy(members);
+            foreach (var i in members)
+            {
+                if (i % 2 == 0)
+                {
+                    result.Ends[SectionOf(i)].Start = shared.Stop;
+                }
+                else
+                {
+                    result.Ends[SectionOf(i)].End = shared.Stop;
+                }
+
+                if (shared.Foot is { } on)
+                {
+                    result.Joins.Add(new(SectionOf(i), on.Section, on.Foot));
+                    result.Meetings.Add(new(SectionOf(i), on.Section, on.Foot));
+                }
+
+                result.Meetings.AddRange(members.Where(other => other > i)
+                    .Select(other => new PlanEndJoin(SectionOf(i), SectionOf(other), shared.Stop.Position)));
             }
         }
-    }
-
-    // [PREGUNTA: aplicada la recomendada] Not on a section with an end in the group: that end would be moved back
-    // to the middle of its own section, cutting it short.
-    private static PlanFoot? FootOfTheGroup(ProposedEnd[] ends, int[] members) =>
-        members.Select(i => ends[i].Interior)
-            .FirstOrDefault(foot => foot is { } on && members.All(i => SectionOf(i) != on.Section));
-
-    private static RoadStop SharedNode(ProposedEnd[] ends, int[] members, PlanFoot? foot)
-    {
-        var chosen = members.Where(i => foot is null ? ends[i].JoinedEnd is null : ends[i].Interior == foot)
-            .DefaultIfEmpty(members[0]).First();
-        var point = ends[chosen].Point;
-
-        return new(RoadStopKind.NewNode, foot?.Foot ?? point.Position, 0, point.HeightTenthMm, false);
     }
 }

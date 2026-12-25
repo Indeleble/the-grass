@@ -56,9 +56,10 @@ public static class RoadPlanTopology
         var axes = plan.Sections.Select(section => SampleAxis(section.Stroke)).ToArray();
         var sections = plan.Sections.Select((_, i) => new SectionContext(roads, rules, plan, axes, i)).ToArray();
         // Every end first: the joined ones agree on a stop, and a section passes through those that join it.
-        var (ends, joins) = PlanEndGroups.Resolve([.. sections.Select(section => new SectionEnds(section))]);
+        var spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
+        var stops = PlanEndGroups.Resolve([.. sections.Select(section => new SectionEnds(section))], spacingSquared);
 
-        return [.. sections.Select((section, i) => new SectionResolver(section).Resolve(ends[i], joins))];
+        return [.. sections.Select((section, i) => new SectionResolver(section).Resolve(stops.Ends[i], stops))];
     }
 
     /// <summary>The axis of a stroke as the network samples it (ADR-0016 D3).</summary>

@@ -69,7 +69,8 @@ internal static class RoadPlanEndJoins
         return best is { } found ? (found.Road, found.Foot.Position) : null;
     }
 
-    private static bool Touch(long squaredDistanceMm2, int widthMm, int otherWidthMm)
+    /// <summary>Whether two surfaces of these widths touch at this distance between their axes.</summary>
+    public static bool Touch(long squaredDistanceMm2, int widthMm, int otherWidthMm)
     {
         var widths = (Int128)widthMm + otherWidthMm;
 

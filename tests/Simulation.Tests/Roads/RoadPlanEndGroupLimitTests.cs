@@ -48,7 +48,11 @@ public sealed class RoadPlanEndGroupLimitTests
     {
         var network = new RoadTestNetwork();
         network.AddSection(new(90_000, 100_000), 0, new(100_000, 100_000), 0, 1_500, RoadProfileMode.FixedGrade);
-        var plan = Plan(Straight(new(100_000, 100_500), new(100_800, 100_300)));
+        var road = Assert.Single(network.SectionsNear(new(99_000, 99_000), new(101_000, 101_000)));
+        var node = new Anchor(AnchorKind.Node, network.Section(road).End.Value);
+        var stroke = new Stroke(
+            [new StrokePoint(new(100_000, 100_000), node), new StrokePoint(new(100_000, 100_100), node)], [new Primitive(0)]);
+        var plan = Plan(new RoadPlanSection(stroke, 1_500));
 
         var evaluation = Evaluate(plan, network);
 

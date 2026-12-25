@@ -58,14 +58,14 @@ public sealed class RoadPlanEndGroupTests
         AssertBuildable(plan);
     }
 
-    // CA-H074-3 and CA-H074-4: an end joins the end of a section which in turn touches a third one. The foot on the
-    // third is further from it than their join distance, so it keeps its drawn point, whatever the order.
+    // CA-H074-3 and CA-H074-4: an end joins the end of a section which in turn touches a third one: all three go
+    // to the foot on the third, over the drawn point of either end, whatever the order.
     [Theory]
     [InlineData(0, 1, 2)]
     [InlineData(1, 0, 2)]
     [InlineData(2, 1, 0)]
     [InlineData(1, 2, 0)]
-    public void Ends_JoinedToAnEndThatTouchesAThirdSection_AreNotDraggedToItsFoot(int streetAt, int stemAt, int branchAt)
+    public void Ends_JoinedToAnEndThatTouchesAThirdSection_ShareItsFootThere(int streetAt, int stemAt, int branchAt)
     {
         var sections = new RoadPlanSection[3];
         sections[streetAt] = Straight(new(100_000, 100_000), new(120_000, 100_000));
@@ -76,17 +76,17 @@ public sealed class RoadPlanEndGroupTests
         var topology = Resolve(plan);
 
         var shared = new RoadStop(RoadStopKind.NewNode, new(110_000, 100_000), 0, null, false);
-        Assert.Equal(shared, topology[stemAt].Stops[0]);
-        Assert.Equal(new Mm2(109_000, 101_600), topology[branchAt].Stops[0].Position);
+        Assert.Equal((shared, shared), (topology[stemAt].Stops[0], topology[branchAt].Stops[0]));
         Assert.Equal(3, topology[streetAt].Stops.Length);
         Assert.Equal(shared.Identity, topology[streetAt].Stops[1].Identity);
+        AssertBuildable(plan);
     }
 
-    // An end that reaches the network only through another, further than their join distance, stays where drawn.
+    // CA-H074-3: the network before the drawn point, also for an end that only reaches it through another.
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Ends_JoinedToAnEndOnTheNetwork_AreNotDraggedToItsStop(bool isReversed)
+    public void Ends_JoinedToAnEndOnTheNetwork_ShareItsStop(bool isReversed)
     {
         var network = new RoadTestNetwork();
         network.AddSection(new(100_000, 100_000), 0, new(140_000, 100_000), 0, Path, RoadProfileMode.FixedGrade);
@@ -96,9 +96,8 @@ public sealed class RoadPlanEndGroupTests
 
         var topology = RoadPlanTopology.Resolve(plan, network, Rules);
 
-        var (stemAt, branchAt) = isReversed ? (1, 0) : (0, 1);
-        Assert.Equal(RoadStopKind.OnSection, topology[stemAt].Stops[0].Kind);
-        Assert.Equal(new Mm2(109_100, 101_900), topology[branchAt].Stops[0].Position);
+        Assert.Equal(RoadStopKind.OnSection, topology[0].Stops[0].Kind);
+        Assert.Equal(topology[0].Stops[0], topology[1].Stops[0]);
     }
 
     // CA-H074-3: an end touched by another that it does not touch back keeps its place, in either order: the one

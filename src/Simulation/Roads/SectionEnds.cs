@@ -79,7 +79,7 @@ internal sealed class SectionContext
     }
 }
 
-/// <summary>The end of a section of the plan touched by another one, or the foot of an end on its axis.</summary>
+/// <summary>A section of the plan that an end touches, and the foot of the end on its axis.</summary>
 internal readonly record struct PlanFoot(int Section, Mm2 Foot);
 
 /// <summary>What one end of a plan section asks for, before the ends that join each other agree (PlanEndGroups).</summary>
@@ -107,6 +107,8 @@ internal sealed class SectionEnds
         Start = start.End;
         End = Propose(points[^1], start.Touch).End;
     }
+
+    public int WidthMm => _section.Section.WidthMm;
 
     public ProposedEnd Start { get; }
 
