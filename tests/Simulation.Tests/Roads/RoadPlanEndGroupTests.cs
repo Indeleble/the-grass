@@ -41,11 +41,11 @@ public sealed class RoadPlanEndGroupTests
         AssertBuildable(plan);
     }
 
-    // CA-H074-2 and CA-H074-3: two ends 1 m apart share one stop, the drawn point of the first of the plan.
+    // CA-H074-2 and CA-H074-3: two ends 1 m apart share one stop, the same drawn point in either order.
     [Theory]
-    [InlineData(false, 100_000)]
-    [InlineData(true, 101_000)]
-    public void Ends_CloserThanTheirWidthsWithoutTheMagnet_ShareTheDrawnPointOfTheFirst(bool isReversed, int sharedX)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Ends_CloserThanTheirWidthsWithoutTheMagnet_ShareOneDrawnPointInEitherOrder(bool isReversed)
     {
         var left = Straight(new(100_000, 100_000), new(90_000, 100_000));
         var right = Straight(new(101_000, 100_000), new(111_000, 100_000));
@@ -53,7 +53,7 @@ public sealed class RoadPlanEndGroupTests
 
         var topology = Resolve(plan);
 
-        var shared = new RoadStop(RoadStopKind.NewNode, new(sharedX, 100_000), 0, null, false);
+        var shared = new RoadStop(RoadStopKind.NewNode, new(100_000, 100_000), 0, null, false);
         Assert.Equal((shared, shared), (topology[0].Stops[0], topology[1].Stops[0]));
         AssertBuildable(plan);
     }

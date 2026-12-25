@@ -113,7 +113,7 @@ public sealed class RoadPlanEndGroupLimitTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Ends_TouchingTheSameRoadNearEachOther_ShareItsFirstFoot(bool isReversed)
+    public void Ends_TouchingTheSameRoadNearEachOther_ShareOneFootInEitherOrder(bool isReversed)
     {
         var network = new RoadTestNetwork();
         network.AddSection(new(100_000, 100_000), 0, new(120_000, 100_000), 0, 1_500, RoadProfileMode.FixedGrade);
@@ -124,7 +124,7 @@ public sealed class RoadPlanEndGroupLimitTests
         var topology = RoadPlanTopology.Resolve(plan, network, Rules);
 
         Assert.Equal(topology[0].Stops[0], topology[1].Stops[0]);
-        Assert.Equal(new Mm2(isReversed ? 110_800 : 110_000, 100_000), topology[0].Stops[0].Position);
+        Assert.Equal(new Mm2(110_000, 100_000), topology[0].Stops[0].Position);
         AssertBuildable(plan, network);
     }
 
@@ -148,11 +148,11 @@ public sealed class RoadPlanEndGroupLimitTests
         AssertBuildable(plan, new RoadTestNetwork());
     }
 
-    // The same two ends over the street already built: neither reaches for the other, so the first of the plan wins.
+    // The same two ends over the street already built: neither reaches for the other, so what is drawn decides.
     [Theory]
-    [InlineData(false, 110_000)]
-    [InlineData(true, 111_300)]
-    public void Ends_ThatJoinDirectlyOverABuiltRoad_ShareItsFirstFoot(bool isReversed, int sharedX)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Ends_ThatJoinDirectlyOverABuiltRoad_ShareOneFootInEitherOrder(bool isReversed)
     {
         var network = new RoadTestNetwork();
         network.AddSection(new(100_000, 100_000), 0, new(120_000, 100_000), 0, 1_500, RoadProfileMode.FixedGrade);
@@ -163,7 +163,7 @@ public sealed class RoadPlanEndGroupLimitTests
         var topology = RoadPlanTopology.Resolve(plan, network, Rules);
 
         Assert.Equal(topology[0].Stops[0], topology[1].Stops[0]);
-        Assert.Equal(new Mm2(sharedX, 100_000), topology[0].Stops[0].Position);
+        Assert.Equal(new Mm2(110_000, 100_000), topology[0].Stops[0].Position);
         AssertBuildable(plan, network);
     }
 
