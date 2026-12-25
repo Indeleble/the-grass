@@ -6,7 +6,6 @@ using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -138,99 +137,4 @@ internal sealed class PieceSetBuilder
         var all = edges.ToHashSet();
         return [.. edges.Where(edge => !all.Contains(new PlanEdge(edge.To, edge.From)))];
     }
-}
-
-/// <summary>The outline of a union of cells: its rings turned anticlockwise, as the pieces are.</summary>
-internal static class CellOutline
-{
-    private readonly record struct Corner(int X, int Z);
-
-    private readonly record struct Side(Corner From, Corner To);
-
-    /// <summary>
-    /// The outer ring of each island of the union, in the order of its cells (row by row), without the points that
-    /// only continue a straight side. A hole of an island is not a ring: it is drawn filled
-    /// [PREGUNTA: aplicada la recomendada — a band with a hole is a loop of the stroke, rare and without its own piece].
-    /// </summary>
-    public static IEnumerable<PlanPointMm[]> Rings(HashSet<GridCell> cells)
-    {
-        var sides = SidesOf(cells);
-        var from = sides.GroupBy(side => side.From).ToDictionary(group => group.Key, group => group.ToList());
-        var used = new HashSet<Side>();
-        foreach (var start in sides.Where(used.Add))
-        {
-            var ring = Walk(start, from, used);
-            if (AreaOf(ring) > 0)
-            {
-                yield return [.. WithoutStraightPoints(ring).Select(PointOf)];
-            }
-        }
-    }
-
-    // Each side of a cell that no cell of the union faces, with the cell on its left.
-    private static List<Side> SidesOf(HashSet<GridCell> cells)
-    {
-        var sides = new List<Side>();
-        foreach (var cell in cells.OrderBy(cell => cell.Z).ThenBy(cell => cell.X))
-        {
-            var (x, z) = (cell.X, cell.Z);
-            if (!cells.Contains(new GridCell(x, z - 1)))
-            {
-                sides.Add(new Side(new Corner(x, z), new Corner(x + 1, z)));
-            }
-
-            if (!cells.Contains(new GridCell(x + 1, z)))
-            {
-                sides.Add(new Side(new Corner(x + 1, z), new Corner(x + 1, z + 1)));
-            }
-
-            if (!cells.Contains(new GridCell(x, z + 1)))
-            {
-                sides.Add(new Side(new Corner(x + 1, z + 1), new Corner(x, z + 1)));
-            }
-
-            if (!cells.Contains(new GridCell(x - 1, z)))
-            {
-                sides.Add(new Side(new Corner(x, z + 1), new Corner(x, z)));
-            }
-        }
-
-        return sides;
-    }
-
-    // Where two cells touch only at a corner the walk turns to the left, so each island keeps its own ring.
-    private static List<Corner> Walk(Side start, Dictionary<Corner, List<Side>> from, HashSet<Side> used)
-    {
-        var ring = new List<Corner> { start.From };
-        var side = start;
-        while (side.To != start.From)
-        {
-            ring.Add(side.To);
-            var heading = side;
-            side = from[side.To].Where(next => !used.Contains(next)).MaxBy(next => Cross(heading, next));
-            used.Add(side);
-        }
-
-        return ring;
-    }
-
-    private static int Cross(Side first, Side second) =>
-        ((first.To.X - first.From.X) * (second.To.Z - second.From.Z))
-        - ((first.To.Z - first.From.Z) * (second.To.X - second.From.X));
-
-    private static long AreaOf(List<Corner> ring) =>
-        ring.Select((corner, position) =>
-            ((long)corner.X * ring[(position + 1) % ring.Count].Z) - ((long)ring[(position + 1) % ring.Count].X * corner.Z))
-            .Sum();
-
-    private static List<Corner> WithoutStraightPoints(List<Corner> ring) =>
-        [.. ring.Where((corner, position) =>
-        {
-            var before = ring[(position + ring.Count - 1) % ring.Count];
-            var after = ring[(position + 1) % ring.Count];
-            return ((corner.X - before.X) * (after.Z - corner.Z)) - ((corner.Z - before.Z) * (after.X - corner.X)) != 0;
-        })];
-
-    private static PlanPointMm PointOf(Corner corner) =>
-        new(corner.X * GridResolve.CellSizeMm, corner.Z * GridResolve.CellSizeMm);
 }
