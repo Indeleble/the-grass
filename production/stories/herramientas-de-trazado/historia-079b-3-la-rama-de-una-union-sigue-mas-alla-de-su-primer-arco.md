@@ -37,10 +37,8 @@ Cruce en X de un camino recto B con otro cuya rama es recta de 2 m, arco de 3 m 
 
 Tests, todos en `JunctionContinuedBranchTests`: CA-1 y CA-2 `Build_CornerLongerThanTheFirstLine_FitsTheContinuedBranch`; CA-3 `Build_CutPastTheArc_FollowsTheContinuedAxis`; CA-4 `Build_CutInsideTheFirstLine_KeepsThePlatformAndTheCut` y `Build_WithoutContinuation_GivesTheVerticesOfBeforeTheStory`; CA-5 `Build_ContinuedBranchShorterThanTheCorner_Overlaps`; CA-6 `Build_DoesNotDependOnTheOrderOfTheBranches`.
 
-## Archivos (3)
-- `src/Simulation/Geometry/JunctionPieces.cs`
-- `src/Simulation/Geometry/JunctionBuilder.cs`
-- `src/Simulation/Geometry/BranchAxis.cs` (nuevo en el refactor: `BranchAxis` sale de `JunctionBuilder.cs`)
+## Archivos (5)
+En `src/Simulation/Geometry`: `JunctionPieces.cs`, `JunctionBuilder.cs`, `BranchAxis.cs` (nuevo), `CompoundJunction.cs` y `SideBySideRoads.cs` (nuevo). Los dos últimos, por la previa (r803).
 
 Tests: `tests/Simulation.Tests/Roads/JunctionContinuedBranchTests.cs` (nuevo; en `Roads` por el encargo y porque lee los datos con `RoadRulesOfData`).
 
@@ -70,7 +68,17 @@ Las guardas (CA-4) y el caso en contra (CA-5) pasan ya con el código anterior, 
 
 ## Revisión de código
 Autorrevisión de la sesión (2026-12-25); falta la revisión independiente previa a la integración. Sin Godot, azar ni valores de diseño en el código. Sin defectos abiertos.
-- **Aviso para la 079b:** `IsStraight` se lee solo de la primera recta, como pide la regla. En una unión compuesta, `SideBySideRoads` trataría como recta entera una rama continuada paralela a otra. Hoy no ocurre, porque nadie crea ramas continuadas; lo recoge CA-H079b-11.
+- El aviso sobre `SideBySideRoads` e `IsStraight` quedó arreglado aquí (previa de r803, abajo).
+
+**Arreglos de la previa r803** (2026-12-25), cada uno con su test antes, en `JunctionContinuedBranchTests`:
+1. Borde compartido: no pasa de la recta inicial de ninguno de los dos caminos (`BranchAxis.StraightLength`); si tendría que pasar, `overlap`. Además, tras el borde la tira saltaba en línea recta hasta el final del camino y se comía la curva: ahora sigue sus vértices, también hacia otra unión. Barrido `Merge_ParallelRoadsOneOfWhichBends_KeepsEachStripOnItsAxis`: 288 casos, cada uno en los dos órdenes de entrada, 72 construidos.
+2. CA-4 entre dos rectas: dentro de una recta los bordes van paralelos a ella. Solo giran junto al quiebro, en un ancho por el seno del medio giro (unos 0,1 m con 4 m y 3°), para que el borde interior no se doble. Un corte que caiga ahí no es del todo perpendicular.
+3. Tests del primer tramo en arco y de la cadena vista desde sus dos extremos.
+4. y 5. En la ficha 079b. El aviso del imán (5) se descarta: `MagnetAnnouncement` no calcula si la plataforma cabe.
+6. De paso: dos ramas con el mismo `SegmentId` que no llegan a la otra unión se emparejaban con longitudes falsas y daban `overlap`. Ya no.
+
+**Fallo inicial de los arreglos:** 13 casos por aserción (`Collections differ`, `Value not in range`: 2.015 a 2.136 mm del eje con medio ancho de 2.000, `is not in strip 100`), más 2 del punto 6 (`Assert.NotNull`).
+**Deuda:** `SideBySideRoads` a su archivo y `ShareBorder` partido. El resto de TD-213, TD-214 y TD-247, en geometria-compartida 027, 028 y 029.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

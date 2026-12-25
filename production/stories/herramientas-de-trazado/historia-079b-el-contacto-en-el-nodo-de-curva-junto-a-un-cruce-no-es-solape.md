@@ -1,13 +1,13 @@
 # Historia 079b: La unión de un cruce sigue la curva más allá del nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de la 079b-3 y de la caminos 033 integrada (rama `sesion/r758-mvp-caminos`, reclama `RoadPlanJunctions.cs`)
+> **Estado**: Lista, en espera de la 079b-3 y de la caminos 033 integrada. `RoadPlanJunctions.cs` y `RoadPlanPieces.cs` los reclama hoy r797 (herramientas 068): esperar a que se integre
 > **Rama**: sesion/r691-079b
 > **Capa**: Núcleo (evaluación del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Origen**: CA-H079-7c. El bloqueo de r691 (2026-12-23) mostró que el problema es de la unión: la rama X→N acaba en el nodo de curva N y la plataforma no cabe (`overlap(0;0)`); la exención de contacto no lo arregla.
@@ -18,7 +18,12 @@
 **Absorbe**: caminos 034 (TD-533): la regla vale igual para tramos del plano y de la red.
 
 ## Regla
-1. **Rama continuada.** La rama de una unión sigue por cada nodo de curva (`IsCurveNode`) hasta el primer nodo que no lo sea (079b-3). Vale para tramos del plano y construidos; los vecinos de la cadena entran en el `PlanJunctionSet`.
+1. **Rama continuada.** La rama de una unión sigue por cada nodo de curva (`IsCurveNode`) y se le añaden tramos solo hasta que cabe el corte (079b-3); nunca pasa del primer nodo que no sea de curva. Lo que pide el corte lo da `CoreRadius`, que no depende de lo larga que sea la rama, más la separación entre los nodos de la unión si es compuesta. Dos casos llevan la cadena entera:
+   - la unión del otro extremo queda a menos de la suma de lo que piden las dos: las dos uniones dan la misma cadena, recorrida en sentidos opuestos;
+   - la rama va junto a otra paralela de la misma unión: cortada antes, la vecina se abriría a su ancho encima del camino que sigue.
+
+   **Identidad.** La cadena entera se llama en las dos uniones igual, con el `SegmentId` más bajo de sus tramos: así `JoinFarEnds` las empareja y cada una sabe dónde corta la otra. Una rama que no llega al otro extremo lleva el de su primer tramo; aunque ese nombre coincida con el que usa la otra unión, `JoinFarEnds` no las empareja (hecho y probado en la 079b-3).
+   `[PREGUNTA: aplicada la recomendada]` Este límite y esta identidad salen de la previa de r691. Vale para tramos del plano y construidos; los vecinos de la cadena entran en el `PlanJunctionSet`.
 2. **Hasta donde llega la plataforma.** El corte se mide sobre la cadena. Un tramo entero por debajo del corte no tiene tira; el siguiente empieza en lo que resta. Un nodo cubierto no tiene corte de curva. Las rampas reciben esos cortes repartidos por tramo.
 3. **Solape.** Un tramo cubierto en parte se compara con los demás caminos **de esa unión** solo desde el corte. Contra cualquier otro camino se compara entero.
 4. `node_spacing` no cambia.
@@ -34,11 +39,12 @@ Planos escritos a mano, un tramo por par de nodos (no depende de la 079). Anchos
 - [ ] CA-H079b-4 (caminos 034): junto a un camino **construido** y redondeado junto a X, la configuración de CA-1b → sin `overlap`. Hoy: `overlap`.
 - [ ] CA-H079b-5: piezas de CA-1, del plano y luego de la red: ninguna tira para X→N; la de N→M empieza en el corte y comparte sus vértices con la plataforma; sin huecos ni solapes.
 - [ ] CA-H079b-6 (en contra): `overlap` si (a) la curva vuelve hacia B fuera de la unión, (b) un camino que no es de la unión toca la rama, dentro o fuera de ella, (c) N es una esquina y no un nodo de curva.
-- [ ] CA-H079b-7 (en contra): dos cruces unidos por una cadena con nodos de curva cuyos dos cortes suman más que la cadena → `overlap`.
+- [ ] CA-H079b-7 (en contra): dos cruces unidos por una cadena con nodos de curva cuyos dos cortes suman más que la cadena → `overlap`. Si caben, la tira es la misma vista desde las dos uniones, también con un camino paralelo que comparte borde con ella en un extremo o en los dos.
 - [ ] CA-H079b-8: en ladera, los niveles de la superficie por debajo del corte están en el plano de la plataforma, también pasado N.
 - [ ] CA-H079b-9 (guarda): un plano hoy construible con nodos de curva fuera del alcance de una unión da la misma clase, motivos y piezas.
 - [ ] CA-H079b-10: el orden de las secciones no cambia la clase ni los motivos.
-- [ ] CA-H079b-11: en una unión compuesta, dos caminos paralelos que se tocan, uno con la rama continuada por un arco → piezas sin huecos ni solapes, o `overlap`; nunca un borde compartido trazado por la prolongación de la recta (`SideBySideRoads` lee `IsStraight` solo de la primera recta; aviso de la 079b-3). `[PREGUNTA: aplicada la recomendada]` Criterio añadido por la 079b-3; si exige tocar `CompoundJunction.cs`, recontar los archivos.
+- [ ] CA-H079b-11 (guarda; la geometría la arregla y la prueba la 079b-3): en una unión compuesta, dos caminos paralelos que se tocan, uno con la rama continuada por un arco → piezas sin huecos ni solapes, o `overlap`; nunca un borde compartido por la prolongación de la recta.
+- [ ] CA-H079b-12 (coste): un camino de 200 nodos de curva entre dos cruces lejanos da a cada unión solo los tramos que pide su corte: el número de aristas de sus piezas es el mismo que con 5 nodos de curva.
 
 Las cifras de CA-1b no se han medido con la rama continuada. Si tras implementar queda `overlap` más allá del corte, se para y se informa; no se amplía la exención.
 
@@ -57,7 +63,7 @@ Cambia la clase y las piezas de planos que hoy salen `overlap`. Guardado sin cam
 
 ## Fuera de alcance
 Quitar o mover el nodo; fundir uniones a través de nodos de curva (U2); trazos sin partir en los que el cruce cae junto a un arco sin nodo.
-**Para la principal:** el aviso antes del clic (`src/Presentation/Tools/MagnetAnnouncement.cs`) sigue leyendo la rama corta. Consecuencia: junto a un camino redondeado puede anunciar que no cabe un trazo que el evaluador acepta. Disparador: integrar esta historia. Necesita historia o deuda.
+El aviso antes del clic (`src/Presentation/Tools/MagnetAnnouncement.cs`) no cambia ni necesita historia: solo comprueba el número de ramas y el ángulo (`CheckBranchCount`, `CheckAngles`), que salen de la dirección en el nodo, igual con o sin continuación. Nunca calcula si la plataforma cabe, así que no puede anunciar un `overlap` que el evaluador no da.
 
 ## Dependencias
 - Depende de: 079b-3; caminos 033 integrada (mismo archivo).
