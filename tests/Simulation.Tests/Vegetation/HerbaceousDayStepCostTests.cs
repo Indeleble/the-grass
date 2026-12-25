@@ -1,0 +1,194 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.World.Terraforming;
+using TheGrass.Simulation.Vegetation;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Vegetation;
+
+/// <summary>What a day of grass costs on a map of 4 km with roads, works, stockpiles and piles (vegetacion 028).</summary>
+public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
+{
+    private const int Side = 2048;
+    private const int ChunkSide = 16;
+    private const int CellMm = 2_000;
+
+    // From the acceptance criteria of the story.
+    private const int BudgetThreads = 8;
+    private const double BudgetMs = 15;
+
+    private const int Rounds = 11;
+    private const int WarmUpPasses = 4;
+    private static readonly TimeSpan PromotionPause = TimeSpan.FromMilliseconds(250);
+
+    private static readonly GridShape Shape = new(Side, Side, ChunkSide);
+
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Run_WholeMapChanging_FitsItsTime()
+    {
+        Assert.SkipUnless(
+            typeof(HerbaceousDayStep).Assembly.GetCustomAttribute<DebuggableAttribute>()?.IsJITOptimizerDisabled != true,
+            "The budget is of a Release build.");
+        var world = Busy();
+        var (moist, dry) = (Everywhere(60), Everywhere(10));
+        var pool = new PooledPartitionRunner(BudgetThreads);
+
+        // The runtime promotes hot methods only after a pause without new compilations.
+        for (var pass = 0; pass < WarmUpPasses; pass++)
+        {
+            Measure(world, moist, dry, pool, rounds: 2);
+            Thread.Sleep(PromotionPause);
+        }
+
+        var many = Measure(world, moist, dry, pool, Rounds);
+        var one = Measure(world, moist, dry, new PooledPartitionRunner(1), Rounds);
+
+        output.WriteLine($"8 threads: growing_ms={many.Growing:F2} withering_ms={many.Withering:F2}");
+        output.WriteLine($"1 thread: growing_ms={one.Growing:F2} withering_ms={one.Withering:F2}");
+        Assert.InRange(Math.Max(many.Growing, many.Withering), 0, BudgetMs);
+    }
+
+    // Days that green and days that wither by turns, so that every cell changes in all of them.
+    private static (double Growing, double Withering) Measure(
+        HerbaceousDayStepTests.Meadow world, ICellMoisture moist, ICellMoisture dry, IPartitionRunner runner, int rounds)
+    {
+        var (growing, withering) = (new List<double>(), new List<double>());
+        for (var round = 0; round < rounds; round++)
+        {
+            growing.Add(TimeOf(world, moist, feltPct: 28, runner));
+            withering.Add(TimeOf(world, dry, feltPct: 14, runner));
+        }
+
+        return (Median(growing), Median(withering));
+    }
+
+    private static double TimeOf(
+        HerbaceousDayStepTests.Meadow world, ICellMoisture moisture, double feltPct, IPartitionRunner runner)
+    {
+        // Far from every owner of the map, so it is free.
+        var cell = new CellIndex(Shape.CellCount - 1);
+        Array.ForEach(world.Cells, each => world.Layer.SetEffectiveMoisturePct(each, feltPct));
+        var before = world.Layer.CoverAt(cell);
+
+        var start = Stopwatch.GetTimestamp();
+        world.Step.Run(HerbaceousGrowthTests.DailyStep, moisture, runner);
+        var elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+
+        Assert.NotEqual(before, world.Layer.CoverAt(cell));
+
+        return elapsed;
+    }
+
+    private static double Median(List<double> times) => times.Order().ElementAt(times.Count / 2);
+
+    private static WaterProximityMoisture Everywhere(double percent) => new(
+        Shape,
+        new ProvisionalMoistureParameters
+        {
+            NearWaterPct = percent, FullDistanceM = 4, ReachM = 12, DryGroundPct = percent,
+        });
+
+    // Loam everywhere, with a river and what a big colony leaves on it.
+    private static HerbaceousDayStepTests.Meadow Busy()
+    {
+        var fills = Square(new GridCell(200, 200), 150).Select(cell => new FillStratumRow(cell, 1, 5_000, HasSoil: true));
+        var world = new HerbaceousDayStepTests.Meadow(Shape, fills: [.. fills]);
+        new TerrainEditor(world.Terrain).Apply(TerrainEdit.ObstacleRise(
+            Square(new GridCell(600, 100), 50).Select(cell => new CellThickness(cell, 10_000)).ToArray()));
+        foreach (var cell in Square(new GridCell(100, 600), 20))
+        {
+            world.DropPile(cell);
+        }
+
+        world.Sources = world.Sources with
+        {
+            Water = River(),
+            Roads = new RoadSurfaceCells(Roads(), Shape),
+            Works = Works(),
+            Stockpiles = StockpilesOf(world),
+        };
+
+        return world;
+    }
+
+    private static CellIndex[] Square(GridCell corner, int side) =>
+        [.. from z in Enumerable.Range(corner.Z, side)
+            from x in Enumerable.Range(corner.X, side)
+            select Shape.IndexOf(new GridCell(x, z))];
+
+    private static CellWaterStates River()
+    {
+        var states = new CellWaterStates(Shape, visibleMinDepthM: 0.05, dryMaxMoisturePct: 15, mudStripDays: 10);
+        var sheet = new int[Shape.CellCount];
+        for (var z = 0; z < Side; z++)
+        {
+            var west = (Side / 2) + (int)(300 * Math.Sin(z / 150.0));
+            Array.Fill(sheet, CellWaterStates.VisibleUnits(1), (z * Side) + west, 6);
+        }
+
+        states.Evaluate(new WaterSheet(1, sheet), Everywhere(10));
+
+        return states;
+    }
+
+    // Forty roads of 200 m, each 4 m wide.
+    private static RoadNetwork Roads()
+    {
+        const int ChunksPerSide = 64;
+        var network = new RoadNetwork(ChunksPerSide, ChunksPerSide, Side / ChunksPerSide * CellMm);
+        for (var road = 0; road < 40; road++)
+        {
+            var z = 1_600_000 + (road * 20_000);
+            var (from, to) = (new Mm2(400_000, z), new Mm2(600_000, z));
+            var id = network.AddSection(new RoadSectionDraft(
+                network.AddRoad(), network.AddNode(from, 0), network.AddNode(to, 0), 0, 4_000,
+                RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+                new Stroke([new(from), new(to)], [default(Primitive)])));
+            network.Transition(id, RoadSectionState.UnderConstruction);
+        }
+
+        return network;
+    }
+
+    private static WorkOrders Works()
+    {
+        var works = new WorkOrders();
+        for (var order = 0; order < 30; order++)
+        {
+            var cells = Square(new GridCell(100 + (order * 30), 1_500), 20);
+            works.Create(
+                [new SegmentDefinition(
+                    SegmentTask.Cut, new Duration(1), [.. cells.Select(cell => new TargetCell(cell, new Elevation(0)))])],
+                cells);
+        }
+
+        return works;
+    }
+
+    private static Stockpiles StockpilesOf(HerbaceousDayStepTests.Meadow world)
+    {
+        var stockpiles = new Stockpiles(
+            world.Resources.Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+        for (var stockpile = 0; stockpile < 30; stockpile++)
+        {
+            stockpiles.Add(
+                [.. Square(new GridCell(100 + (stockpile * 10), 1_700), 5)],
+                world.Resources.Sites.Create(SiteKind.Storage));
+        }
+
+        return stockpiles;
+    }
+}

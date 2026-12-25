@@ -7,11 +7,11 @@ namespace TheGrass.Simulation.Tests.Vegetation;
 public sealed class HerbaceousGrowthTests
 {
     // Δ of a daily step with seasons of 15 days, in natural days.
-    private const double DailyStep = 6.0875;
+    internal const double DailyStep = 6.0875;
 
     private const int SummerSteps = 15;
 
-    private static readonly HerbParameters Herb = new()
+    internal static readonly HerbParameters Herb = new()
     {
         MinSoilFactor = 0.05,
         MinMoisturePct = 15,

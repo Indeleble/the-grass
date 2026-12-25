@@ -1,13 +1,13 @@
 # Historia 028: La hierba sigue al agua cada día
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 027 (3 archivos de producción contados contra `4366270e`, r781; sin permisos ni decisiones pendientes)
+> **Estado**: En curso (2026-12-26, sesión r832; la 027 ya está en `main`)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/vegetacion-028-paso-diario-de-la-hierba
+> **Rama**: sesion/r832-veg-028
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-25
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 **Condición previa**: ninguna (`src/Simulation/Vegetation/` ya existe y está autorizada).
@@ -29,6 +29,7 @@
 - [ ] CA-18 sobre un mapa, con H_ef ≤ 10 todo el verano: al acabar, h es 0 en las celdas que empezaron sin hierba; en las que la tenían queda el 6,5 % de la que había (± 0,2 puntos por el redondeo) `[PREGUNTA: aplicada la recomendada]` (épica, pregunta 11).
 - [ ] CA-33: una operación aparte del paso diario recibe las celdas cambiadas por una obra y las vacía en el acto: su h y su biomasa seca pasan a 0, y la masa entera (la verde, h × `biomasa_herb_kg_m2`, y la seca) sale como aporte de materia orgánica de la celda. Mientras no haya sistema de suelo la recibe un puerto neutro que la suma. Las demás celdas no cambian y una celda sin hierba no entrega nada.
 - [ ] Conservación: en un año con lluvia, verano y obras, masa que pierde la hierba verde (agostada o quitada por una obra) = biomasa seca guardada + aporte entregado, con diferencia 0 en la unidad mínima.
+- [ ] El redondeo diario no deja a la hierba ni a su humedad paradas antes de su objetivo, tampoco con las tasas mínimas del esquema (aviso de la revisión de la 027: 0,1 % con los datos actuales y 2,7 % con la tasa mínima).
 - [ ] Una celda que deja de ser libre pierde su hierba poco a poco, y esa masa pasa a seca.
 - [ ] Lo que no cabe en la biomasa seca (027) sale por el mismo puerto de materia orgánica.
 - [ ] Mismo hash con 1 y con N hilos.
@@ -49,14 +50,27 @@
 - src/Simulation/Vegetation/HerbaceousDayStep.cs (nuevo)
 - src/Simulation/Vegetation/HerbaceousLayer.cs
 - src/Simulation/Vegetation/OrganicMatterInput.cs (nuevo; el puerto y su neutro)
-- Test: tests/Simulation.Tests/Vegetation/HerbaceousDayStepTests.cs (nuevo)
+- src/Simulation/Vegetation/FreeCells.cs (recontado el 2026-12-26: obras y acopios, una vez por paso)
+- Test: tests/Simulation.Tests/Vegetation/HerbaceousDayStepTests.cs (nuevo), HerbaceousDayStepCostTests.cs (nuevo) y HerbaceousGrowthTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**:
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~HerbaceousDayStepTests"`, 2026-12-26, con las firmas vacías: 22 fallan y 2 pasan (`Run_AtItsTarget_StaysThere`, que pide que nada cambie). Por ejemplo:
+
+```
+Run_MoistAndThenDrier_...            Assert.Equal() Failure: not within tolerance 0,01   Expected: 0,26    Actual: 0
+Run_DrySummer_...                    Assert.Equal() Failure: not within tolerance 0,002  Expected: 0,065   Actual: 1
+Run_ForLongEnough_ReachesItsTarget.. Assert.Equal() Failure                              Expected: 3000    Actual: 0
+Clear_OfACell_GivesAllItsMass...     Assert.Equal() Failure                              Expected: (0, 0)  Actual: (1300, 700)
+Run_WithNoRoomForMoreDryGrass_...    Assert.Equal() Failure                              Expected: 65535   Actual: 65435
+Run_AsksTheRoadsBeforeAnyThreadDoes  Assert.True() Failure                               Expected: True    Actual: False
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

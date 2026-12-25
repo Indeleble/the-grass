@@ -31,10 +31,13 @@ public sealed partial class HerbaceousLayer
     {
         ArgumentNullException.ThrowIfNull(shape);
 
+        Shape = shape;
         _cover = new ushort[shape.CellCount];
         _dry = new ushort[shape.CellCount];
         _effectiveMoisture = new ushort[shape.CellCount];
     }
+
+    public GridShape Shape { get; }
 
     /// <returns>The green cover, from 0 to <see cref="FullCover"/>.</returns>
     public int CoverAt(CellIndex cell) => _cover[cell.Value];
