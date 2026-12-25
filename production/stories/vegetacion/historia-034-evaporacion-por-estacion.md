@@ -24,7 +24,7 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] La ET0 de cada estación está en `data/` y `SessionWater` la da por la fecha de un paso, como único sitio para la evaporación y la humedad del suelo. Hoy nadie la consume en la partida (el suelo se monta en hidrología 033a): el test llama a ese punto. Test antes que la implementación.
+- [ ] La ET0 de cada estación está en `data/` y `SessionWater` la da por la fecha de un paso, como único sitio para la evaporación y la humedad del suelo. Hoy nadie la consume en la partida (el suelo se monta en hidrología 033a): el test llama a ese punto y espera las unidades de `SoilSubstepInput.Et0PerDay`, f por día natural y celda de 2 × 2 m (1 mm = 4 L = 2.621.440 f; verano, 7 mm = 18.350.080 f). Test antes que la implementación.
 - [ ] Cambia con la estación en el paso exacto del cambio.
 - [ ] Cuando haya clima, se sustituye por un puerto sin tocar a quien la lee.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
@@ -44,7 +44,7 @@
 - src/Simulation/Water/HydrologyParameters.cs
 - src/Content/HydrologyBinding.cs
 - src/Simulation/Session/SessionWater.cs
-- Test: tests/Simulation.Tests/Water/ReferenceEvapotranspirationTests.cs (nuevo)
+- Test: tests/Simulation.Tests/Water/ReferenceEvapotranspirationTests.cs (nuevo) y tests/Simulation.Tests/Content/HydrologyParametersTests.cs (los parámetros esperados ganan las cuatro claves)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.

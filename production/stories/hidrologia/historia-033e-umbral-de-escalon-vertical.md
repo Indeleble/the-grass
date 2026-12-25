@@ -27,7 +27,7 @@
 - data/water/hydrology/hydrology.schema.json
 - src/Simulation/Water/HydrologyParameters.cs
 - src/Content/HydrologyBinding.cs
-- Test: tests/Simulation.Tests/Content/HydrologyParametersTests.cs
+- Test: tests/Simulation.Tests/Content/HydrologyParametersTests.cs (incluye el tercer criterio: `ClosedFaces.Derive` con el valor cargado, pasado a unidades de cota)
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test de carga y validación en verde.
@@ -37,5 +37,5 @@
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Cambia la huella del contenido.)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Cambia la huella del contenido; nada lee aún el valor en la partida: comprobar el punto del día 1 a las 12:00.)
 - [ ] /revisar-codigo aprobado.

@@ -1,7 +1,7 @@
 # Historia 037: Tasas lentas: invariancia por proceso, primer día y fechas del cierre
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — espera a la [033a](historia-033a-cierre-del-dia-y-montaje-del-suelo.md) (r795, 2026-12-25; 2 archivos de producción contados contra `63ec7d7e`)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-12
 
 ## Contexto
-**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Condición previa**: la 033a integrada (la carpeta `src/Simulation/Water/` ya está autorizada).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), F0, reglas 16 y 17; `partida/tiempo`, reglas 3, 4 y 12
 **Pruebas**: `pruebas.md` (en borrador), CA-28, CA-28c, CA-31, CA-32
 **Requisitos**: TR-agua-007, TR-agua-017

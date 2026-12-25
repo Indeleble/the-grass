@@ -14,7 +14,7 @@
 **ADR**: ADR-0001 (aprobado); ADR-0013 (aprobado), D5, D10 · **Ensamblado**: Simulation
 
 ## Criterios de aceptación
-- [ ] Desde el proyecto de tests sin usar miembros internos (comprobado por reflexión: los miembros son `public`) se copian en bloque, una llamada por búfer, agua, restos, exceso y lluvia pendiente del suelo, y se construye un estado con ellos y con las sumas de percolación.
+- [ ] Desde el proyecto de tests sin usar miembros internos (comprobado por reflexión: los miembros son `public`) se copian en bloque, una llamada por búfer, agua, restos, exceso y lluvia pendiente del suelo, y las sumas de percolación por trozo, y se construye un estado con todo ello.
 - [ ] Copiar fuera y volver a construir da un estado igual campo a campo.
 - [ ] Un búfer de otra longitud lanza sin cambiar nada.
 - [ ] `BucketTables` entrega φ y ψ de solo lectura, con `EntryCount` entradas, iguales a las que usa la gemela.
