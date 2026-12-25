@@ -402,6 +402,32 @@ public class RoadPlanControllerTests
         Assert.Contains(7, interest.ToolRegionChunks);
     }
 
+    // Junctions that are close fuse in chain with a new one, into one platform that reaches past the farthest.
+    [Fact]
+    public void Declare_HoldsThePlatformOfAChainOfJunctionsThatMayFuse()
+    {
+        RoadNodeId[] road =
+        [
+            AddBuiltNode(new Mm2(2_000, 40_000)), AddBuiltNode(new Mm2(30_000, 40_000)),
+            AddBuiltNode(new Mm2(60_000, 40_000)), AddBuiltNode(new Mm2(90_000, 40_000)),
+        ];
+        for (var i = 1; i < road.Length; i++)
+        {
+            AddBuiltRoad(road[i - 1], road[i]);
+            AddBuiltRoad(road[i], AddBuiltNode(new Mm2(_network.Node(road[i]).Position.X, 20_000)));
+        }
+
+        var controller = WithNoMargin(new TestRules(), maxBatterM: 0);
+        _plan.PlacePoint(10, 40);
+        _plan.PlacePoint(10, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // Chunk 7 is beside the last junction, 80 m from the stroke.
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
     // A crossing halfway between two samples of a diagonal is 11.3 m from both, and the nodes may be close.
     [Fact]
     public void Declare_FindsACrossingBetweenTwoSamplesOfADiagonal()
@@ -429,11 +455,16 @@ public class RoadPlanControllerTests
         return new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
     }
 
-    private void AddBuiltRoad(Mm2 from, Mm2 to)
+    private void AddBuiltRoad(Mm2 from, Mm2 to) => AddBuiltRoad(AddBuiltNode(from), AddBuiltNode(to));
+
+    private RoadNodeId AddBuiltNode(Mm2 at) => _network.AddNode(at, 100);
+
+    private void AddBuiltRoad(RoadNodeId start, RoadNodeId end)
     {
+        var (from, to) = (_network.Node(start).Position, _network.Node(end).Position);
         var stroke = new Stroke([new StrokePoint(from), new StrokePoint(to)], [default(Primitive)]);
         var section = _network.AddSection(new(
-            _network.AddRoad(), _network.AddNode(from, 100), _network.AddNode(to, 100), 0, 1500,
+            _network.AddRoad(), start, end, 0, 1500,
             RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
         _network.Transition(section, RoadSectionState.UnderConstruction);
         _network.Transition(section, RoadSectionState.Built);
