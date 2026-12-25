@@ -12,7 +12,7 @@ public class TrenchOptionsTests
     internal static readonly TrenchLimits Limits = new(
         MinWidthM: 2, MaxWidthM: 20, WidthStepM: 2, DefaultWidthM: 2, HeightStepM: 0.25, DefaultDepthM: 1, MaxDepthM: 5);
 
-    private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
+    private readonly ToolPlan _plan = new(minPointSpacingMm: 1000);
     private readonly TrenchOptions _trench;
 
     public TrenchOptionsTests() => _trench = new TrenchOptions(_plan, Limits);

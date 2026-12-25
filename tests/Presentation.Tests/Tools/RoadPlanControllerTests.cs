@@ -38,7 +38,7 @@ public class RoadPlanControllerTests
 
     private readonly PublisherRegistry _registry = new();
     private CaptureBuilder _capture = new(Shape, Margin, FillDepths);
-    private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
+    private readonly ToolPlan _plan = new(minPointSpacingMm: 1000);
     private readonly ScriptedEvaluator _evaluator = new();
     private readonly FakeInbox _inbox = new();
     private readonly List<DeferredExecutor> _executors = [];

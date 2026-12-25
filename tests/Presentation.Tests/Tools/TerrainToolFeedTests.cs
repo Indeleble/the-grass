@@ -17,7 +17,7 @@ public class TerrainToolFeedTests
     private readonly RecordingView _view;
     private readonly TerrainToolFeed _terrain;
     private readonly RoadToolFeed _roads;
-    private readonly ToolPlan _roadPlan = new(minNodeSpacingMm: 1000);
+    private readonly ToolPlan _roadPlan = new(minPointSpacingMm: 1000);
 
     public TerrainToolFeedTests()
     {

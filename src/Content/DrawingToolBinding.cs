@@ -24,10 +24,19 @@ public sealed record DrawingToolParameters(
     double DefaultTrenchDepthM,
     double MaxTrenchDepthM,
     double MinAreaM2,
+    double MinTerrainPointSpacingM,
     string DefaultWallMaterial,
     PlanViewParameters PlanView,
     MagnetViewParameters MagnetView,
-    TrenchViewParameters TrenchView);
+    TrenchViewParameters TrenchView)
+{
+    /// <summary><see cref="MinTerrainPointSpacingM"/> in millimetres, as a tool plan takes it.</summary>
+    public int MinTerrainPointSpacingMm =>
+        (int)Math.Round(MinTerrainPointSpacingM * MillimetresPerMetre, MidpointRounding.AwayFromZero);
+
+    // A unit of measure.
+    private const int MillimetresPerMetre = 1000;
+}
 
 /// <summary>How the parameters of the drawing tools are loaded from data/.</summary>
 public static class DrawingToolBinding
@@ -79,6 +88,7 @@ public static class DrawingToolBinding
             Number(values, "default_trench_depth_m"),
             Number(values, "max_trench_depth_m"),
             Number(values, "min_area_m2"),
+            Number(values, "min_terrain_point_spacing_m"),
             values["default_wall_material"]!.GetValue<string>(),
             PlanViewParameters.Typed(values["plan_view"]!.AsObject()),
             MagnetViewParameters.Typed(values["magnet_view"]!.AsObject()),
