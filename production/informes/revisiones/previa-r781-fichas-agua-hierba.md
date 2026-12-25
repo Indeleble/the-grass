@@ -2,11 +2,16 @@
 
 Diff `main...sesion/r781-fichas-agua-hierba` (`f7769859`, solo fichas), contrastado con el código, ADR-0013 e hidrología. Sin `dotnet`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-## Hallazgos
+## Repaso de `27fe09b9` (solo lo cambiado)
+- H1 cerrado: la 033d recalcula las caras al cambiar los muros en pie, con casos de muro de subida 0 y de demolición; la 033a lo exige sobre el cableado real. `ClosedFaces.CloseAround` cierra la celda del muro sea cual sea la subida.
+- H2 cerrado: en `vegetacion/` y en las 033a, 033b, 034a y 034b ya no queda ninguna referencia a la 039c.
+- H3 cerrado: `hydrology.daily` (fase 3, `DayClose`) en la 033d, con la 033a registrándolo; `WaterProcesses.cs` ya estaba entre sus archivos.
+
+## Hallazgos (primera pasada, cerrados)
 
 **H1 · serio · un muro terminado nunca cambia las caras cerradas.**
 `hidrologia/historia-033d-…md:24` («las caras no se recalculan en un paso sin trozos sucios») y `historia-033a-…md:24` («un muro o un corte terminados cambian las caras en el paso siguiente»).
@@ -30,5 +35,6 @@ Arreglo: proceso diario en la fase 3, con la lista dorada actualizada (cabe en `
 - `radio_orilla_m` existe como `bank_radius_m`.
 
 ## Para la principal (no cuenta como hallazgo)
+- Al hacer la 033a, si la partida de `SessionFixture` monta el suelo, también cambia la lista de `ProcessOrderGoldenTests` (test, no cuenta para el límite de archivos).
 - Las tablas de `epics/hidrologia.md` y `epics/vegetacion.md` no recogen 033c-e, 034c-d ni 039d-e, y dan 033a, 034b y 039c por `Lista`.
 - La humedad de partida de la 033a (`[PREGUNTA]` con recomendada) se aparta de la regla 16 («se simula durante el asentamiento»): si se acepta, pide `/propagate-design-change`.
