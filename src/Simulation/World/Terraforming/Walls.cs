@@ -45,7 +45,7 @@ public readonly record struct WallId(long Value) : IEntityId<WallId>
 public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Elevation Crown)
 {
     /// <summary>The length of its face along the line of the wall.</summary>
-    public int LengthMm { get; init; }
+    public required int LengthMm { get; init; }
 }
 
 /// <summary>A wall as it would be built.</summary>
@@ -65,7 +65,7 @@ public sealed record PlannedWall(
 public readonly record struct WallSection(CellIndex Cell, Elevation Base, Elevation Crown, SegmentId Segment)
 {
     /// <summary>The length of its face along the line of the wall.</summary>
-    public int LengthMm { get; init; }
+    public required int LengthMm { get; init; }
 }
 
 public readonly record struct Wall(
