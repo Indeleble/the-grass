@@ -433,7 +433,7 @@ public class RoadPlanControllerTests
     }
 
     // A mod may fuse junctions farther apart than their drawn cores, and the platform then spans from one to the
-    // other. The distances are past the maximum of the schemas (1000 m and 10 m): the whole map.
+    // other. The distances reach the maximum of the curve (1000 m) or pass that of the spacing (10 m): the whole map.
     [Theory]
     [InlineData(2_000, 1_000_000)]
     [InlineData(1_000_000, 8_000)]
@@ -465,6 +465,64 @@ public class RoadPlanControllerTests
         Assert.Contains(6, interest.ToolRegionChunks);
         Assert.Contains(9, interest.ToolRegionChunks);
     }
+
+    // A corner between roads of two fused nodes may lie behind them as far as they are apart, so far from both.
+    [Fact]
+    public void Declare_HoldsTheCornersFarFromJunctionsFusedByTheDistancesOfTheData()
+    {
+        AddBuiltJunction(AddBuiltNode(new Mm2(20_000, 20_000)));
+        var controller = WithNoMargin(FusingAt(60_000), maxBatterM: 0);
+        _plan.PlacePoint(24, 24);
+        _plan.PlacePoint(40, 24);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The opposite corner of the map, more than the fusion distance from the junction.
+        Assert.Contains(15, interest.ToolRegionChunks);
+    }
+
+    // The ends of a chain are farther apart than one fusion, and so is the corner between their roads.
+    [Fact]
+    public void Declare_HoldsTheCornersFarFromAChainOfJunctionsFusedByTheDistancesOfTheData()
+    {
+        var (first, middle, last) = (
+            AddBuiltNode(new Mm2(4_000, 4_000)), AddBuiltNode(new Mm2(40_000, 4_000)),
+            AddBuiltNode(new Mm2(76_000, 4_000)));
+        AddBuiltRoad(first, middle, RoadProfileMode.FixedGrade);
+        AddBuiltRoad(middle, last, RoadProfileMode.FixedGrade);
+        AddBuiltRoad(first, AddBuiltNode(new Mm2(4_000, 16_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(first, AddBuiltNode(new Mm2(2_000, 2_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(middle, AddBuiltNode(new Mm2(40_000, 16_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(last, AddBuiltNode(new Mm2(76_000, 16_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(last, AddBuiltNode(new Mm2(88_000, 4_000)), RoadProfileMode.FixedGrade);
+        var controller = WithNoMargin(FusingAt(40_000), maxBatterM: 0);
+        _plan.PlacePoint(6, 8);
+        _plan.PlacePoint(12, 12);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The last row of chunks, more than the fusion distance from every junction.
+        Assert.Contains(12, interest.ToolRegionChunks);
+    }
+
+    private void AddBuiltJunction(RoadNodeId node)
+    {
+        var at = _network.Node(node).Position;
+        AddBuiltRoad(node, AddBuiltNode(new Mm2(at.X - 12_000, at.Z)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(node, AddBuiltNode(new Mm2(at.X, at.Z - 12_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(node, AddBuiltNode(new Mm2(at.X, at.Z + 12_000)), RoadProfileMode.FixedGrade);
+    }
+
+    // As a mod may: farther apart than the drawn cores.
+    private static TestRules FusingAt(int distanceMm) => new()
+    {
+        JunctionLimits = TestStrokeLimits.Junctions with
+        {
+            MinDistance = new JunctionDistanceCurve([new JunctionDistancePoint(1_000, distanceMm)]),
+        },
+    };
 
     // Every distance of the rules has to be told apart here: a new one fails until the region is known to cover it.
     [Fact]
