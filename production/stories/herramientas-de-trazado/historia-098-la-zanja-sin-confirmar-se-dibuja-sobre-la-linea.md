@@ -1,7 +1,7 @@
 # Historia 098: La zanja sin confirmar y su fantasma se dibujan sobre la línea trazada, con bordes rectos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada (2026-12-25; pendiente la captura y su revisión por el usuario)
 > **Capa**: Presentación (con una función pura de geometría en Simulation)
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -29,27 +29,28 @@ Lo que menos le gusta de las capturas `production/informes/capturas/2026-12-24-0
 - **Lo confirmado y lo excavado.** Fuera: el terreno excavado (prototipo aparte) y las marcas de obra de terreno (no existen aún).
 
 ## Criterios de aceptación
-- [ ] CA-H098-1 (`StrokeBandTests`): `StrokeBand.Outline(eje, ancho)` da, para un trazo recto en diagonal de (0, 0) a (20 m, 14 m) y ancho 2 m, un solo anillo de 4 vértices, antihorario, cada uno a 1 m del eje en perpendicular (± 1 mm). Test antes que el cambio (firma que compile primero y devuelva vacío; aserción que falla: el anillo tiene 4 vértices).
-- [ ] CA-H098-2: con un quiebro, un solo anillo simple: en el lado exterior, las dos esquinas de los rectángulos (el mismo triángulo de cierre que `Polygons`); en el lado interior, un único vértice donde se cortan los dos bordes. Su área es la de la unión de `Polygons` (± 1 mm por vértice) y contiene todos sus vértices: lo dibujado es la banda de la que salen las celdas. Cuerdas en línea no añaden vértices; cuerdas de longitud cero se saltan.
-- [ ] CA-H098-3 (`StrokeBandTests`, Simulation): `Outline` nunca devuelve un anillo que se cruza a sí mismo; cuando un solo anillo no puede ser simple, da varios anillos simples (por tramo, como `Polygons`). Casos, cada uno con su test que comprueba que ningún par de lados no contiguos de un mismo anillo se corta: (a) el vértice interior no cabe (un tramo más corto que lo que pide el quiebro, o un quiebro de casi 180°); (b) **un lazo**: el trazo pasa sobre sí mismo (por ejemplo (0, 0), (20, 0), (20, 20), (10, 20), (10, −10) con 2 m); (c) **una U estrecha**: dos brazos paralelos más juntos que el ancho ((0, 0), (20, 0), (20, 1), (0, 1) con 2 m), cuyos quiebros son todos correctos por separado. En (b) y (c) las piezas pueden solaparse (historia 101), pero ninguna se cruza.
-- [ ] CA-H098-3b (`TrenchMarksTests`, Presentation; `EarCutting` es `internal` de Presentation y no se prueba desde Simulation): para los trazos de CA-H098-2 y de CA-H098-3 (a), (b) y (c), la malla de cada pieza se triangula entera (`PlanMesh.Failure` nulo, o la comprobación equivalente de `PlanPieceMesh`): ninguna zanja se dibuja a medias.
-- [ ] CA-H098-4 (`TrenchMarksTests`): un trazo da una pieza por anillo, con la clase de su parte; dos trazos con partes Construible y No construible dan piezas de esas dos clases; sin respuesta, clase desconocida y «calculando». Las marcas (una por trazo, sus textos y sus puntos) no cambian.
-- [ ] CA-H098-5 (la rejilla no interviene): desplazar el trazo (700 mm, 300 mm) desplaza todos los vértices de las piezas exactamente lo mismo; ningún test exige vértices en múltiplos de la celda. Cambian los tests de `TrenchMarksTests` que hoy fijan el contorno de celdas.
-- [ ] CA-H098-6: el fantasma es el anillo del tramo del último punto al cursor, con el ancho del plano y clase desconocida; ninguno sin trazo en curso ni con el cursor sobre el último punto. `[PREGUNTA: aplicada la recomendada: el fantasma no recorta el final del plano; en el interior del quiebro se solapan una cuña hasta el clic (historia 101)]`
-- [ ] CA-H098-7: el mismo conjunto mientras no cambian plano ni respuesta (el test de hoy, en verde).
-- [ ] `CellOutline` y lo que quede sin uso se retiran en un commit `refactor(...)` aparte.
+- [x] CA-H098-1 (`StrokeBandTests`): `StrokeBand.Outline(eje, ancho)` da, para un trazo recto en diagonal de (0, 0) a (20 m, 14 m) y ancho 2 m, un solo anillo de 4 vértices, horario en el mapa (producto vectorial positivo), cada uno a 1 m del eje en perpendicular (± 1 mm). Test antes que el cambio (firma que compile primero y devuelva vacío; aserción que falla: el anillo tiene 4 vértices). · StrokeBandTests.Outline_OfADiagonalStroke_…
+- [x] CA-H098-2: con un quiebro, un solo anillo simple: en el lado exterior, las dos esquinas de los rectángulos (el mismo triángulo de cierre que `Polygons`); en el lado interior, un único vértice donde se cortan los dos bordes. Su área es la de la unión de `Polygons` (± 1 mm por vértice) y contiene todos sus vértices: lo dibujado es la banda de la que salen las celdas. Cuerdas en línea no añaden vértices; cuerdas de longitud cero se saltan. · Outline_AtABend_…, Outline_SkipsChordsOfNoLength…, Outline_OfAnyStroke_…
+- [x] CA-H098-3 (`StrokeBandTests`, Simulation): `Outline` nunca devuelve un anillo que se cruza a sí mismo; cuando un solo anillo no puede ser simple, da varios anillos simples (por tramo, como `Polygons`). Casos, cada uno con su test que comprueba que ningún par de lados no contiguos de un mismo anillo se corta: (a) el vértice interior no cabe (un tramo más corto que lo que pide el quiebro, o un quiebro de casi 180°); (b) **un lazo**: el trazo pasa sobre sí mismo (por ejemplo (0, 0), (20, 0), (20, 20), (10, 20), (10, −10) con 2 m); (c) **una U estrecha**: dos brazos paralelos más juntos que el ancho ((0, 0), (20, 0), (20, 1), (0, 1) con 2 m), cuyos quiebros son todos correctos por separado. En (b) y (c) las piezas pueden solaparse (historia 101), pero ninguna se cruza. · Outline_WhenOneRingWouldNotBeSimple_…, Outline_OfAnyStroke_…
+- [x] CA-H098-3b (`TrenchMarksTests`, Presentation; `EarCutting` es `internal` de Presentation y no se prueba desde Simulation): para los trazos de CA-H098-2 y de CA-H098-3 (a), (b) y (c), la malla de cada pieza se triangula entera (`PlanMesh.Failure` nulo, o la comprobación equivalente de `PlanPieceMesh`): ninguna zanja se dibuja a medias. · TrenchMarksTests.EveryPieceOfATrench_IsCutIntoTrianglesWhole
+- [x] CA-H098-4 (`TrenchMarksTests`): un trazo da una pieza por anillo, con la clase de su parte; dos trazos con partes Construible y No construible dan piezas de esas dos clases; sin respuesta, clase desconocida y «calculando». Las marcas (una por trazo, sus textos y sus puntos) no cambian. · AStrokeThatCannotBeOneRing_…, TheClassOfAPiece_…, WithoutAnAnswer…, AMarkPerStroke_…
+- [x] CA-H098-5 (la rejilla no interviene): desplazar el trazo (700 mm, 300 mm) desplaza todos los vértices de las piezas exactamente lo mismo; ningún test exige vértices en múltiplos de la celda. Cambian los tests de `TrenchMarksTests` que hoy fijan el contorno de celdas. · MovingAStrokeByPartOfACell_…, AStraightTrench_…
+- [x] CA-H098-6: el fantasma es el anillo del tramo del último punto al cursor, con el ancho del plano y clase desconocida; ninguno sin trazo en curso ni con el cursor sobre el último punto. `[PREGUNTA: aplicada la recomendada: el fantasma no recorta el final del plano; en el interior del quiebro se solapan una cuña hasta el clic (historia 101)]` · TheGhost_IsTheBand…, WithTheCursorOnTheLastPoint_…, WithoutAStrokeInProgress_…
+- [x] CA-H098-7: el mismo conjunto mientras no cambian plano ni respuesta (el test de hoy, en verde). · WhileNothingChanges_…
+- [x] `CellOutline` y lo que quede sin uso se retiran en un commit `refactor(...)` aparte. · commit refactor
 - [ ] Captura (la revisa el usuario): la misma escena de `2026-12-24-088c-1-antes-de-confirmar.png` (vertical, diagonal y quiebro, con fantasma), más un trazo no construible. Qué debe mirar: bordes rectos en la diagonal, ancho constante, un solo borde, trama por clase, ninguna casilla.
 
 ## Archivos
-Producción: 4 (≤ 5), recontados contra `9c472de5` tras la previa r745 (M1; m4: la ruta de `ValleyView.cs` corregida, el recuento no cambia).
+Producción: 5 (tope de 6). Los 4 del plan (recontados contra `9c472de5` tras la previa r745), más `JunctionLimits.cs` y el nuevo `JunctionOverlap.cs` (arreglos de la previa r805). `ValleyView.cs` queda como en `main`.
 - src/Simulation/Geometry/StrokeBand.cs (`Outline`: pura, junto a `Polygons` para compartir las esquinas exactas; no la usa ningún proceso)
-- src/Presentation/Tools/TrenchMarks.cs (piezas desde `Outline`; sin `CellOutline`. Sin celdas, el parámetro `GridShape shape` del constructor primario (`:22`) queda sin leer: CS9113, que `Directory.Build.props:5` convierte en error; se quita)
-- src/Presentation/Tools/TrenchSight.cs (deja de pasar `shape` a `TrenchMarks` (`:40`); su propio `shape` (`:26`) queda también sin leer y se quita)
-- src/Game/Valley/ValleyView.cs (la construcción de `TrenchSight`, `:296` en `af97825f`, sin `shape`; r788: los cuatro archivos y el defecto siguen, leído sin ejecutar, y ninguna sesión sin integrar los reclama)
-Si al quitar `shape` saliera un quinto archivo de producción más allá de estos: parar y consultar.
+- src/Presentation/Tools/TrenchMarks.cs (piezas desde `Outline`; sin `CellOutline`. El parámetro `GridShape shape` del constructor primario se queda: con él se recorta la banda al mapa)
+- src/Presentation/Tools/TrenchSight.cs (solo cambia un comentario)
+- src/Simulation/Geometry/JunctionLimits.cs (pierde `JunctionOverlap`)
+- src/Simulation/Geometry/JunctionOverlap.cs (nuevo: `JunctionOverlap` en su archivo; `Outline` usa `AreClear` para comprobar que el anillo es simple)
 Tests: `tests/Simulation.Tests/Geometry/StrokeBandTests.cs`, `tests/Presentation.Tests/Tools/TrenchMarksTests.cs` (y `TrenchSightTests.cs` si alguno fija vértices).
 
 ## Fuera de alcance
+- Lo que sobresale del mapa no se dibuja (decisión propia r804, previa r805): la banda y el fantasma se recortan al rectángulo del mapa.
 - Donde dos trazos se cruzan, o uno pasa sobre sí mismo (CA-H098-3 (b) y (c) exigen que ahí haya varias piezas simples), las piezas se solapan y se ven más oscuras (hoy una celda compartida se dibuja una vez): historia 101.
 - El terreno ya excavado y su borde: prototipo aparte, pendiente del usuario.
 
@@ -60,18 +61,50 @@ En serie también con la 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyVie
 Desbloquea: 101.
 
 ## Deuda
-Pasar `tools/comprobar-deuda.ps1` al empezar. Saldrá TD-534 (el faldón del mapa) como EXACTA por `src/Game/Valley/ValleyView.cs`: no se paga aquí, la paga [render 041](../render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md); el cambio de esta historia en ese archivo es solo quitar un argumento.
+Pasar `tools/comprobar-deuda.ps1` al empezar. TD-214 la pagan las historias 028 y 029 de geometria-compartida (`sesion/r691-079b`) y TD-244 queda en su historia 030.
 
 ## Qué cambia en el hash, la huella y el soak
 Nada: `Outline` es una función pura que solo usa la presentación; las celdas, el comando y la huella no cambian. Basta el punto del día 1 12:00.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio y captura.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (firma `StrokeBand.Outline` que compila y devuelve vacío):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~StrokeBandTests"`: 11 con error, 9 en verde. `Outline_OfADiagonalStroke_…` y `Outline_AtABend_…`: `Assert.Single() Failure: The collection was empty`; `AWidthThatIsNotPositive_Throws`: `Assert.Throws() Failure: No exception was thrown`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TrenchMarksTests"`: 4 con error, 13 en verde. `AStraightTrench_…`: `Expected [(5000, 4800) …] Actual [(4000, 4000) …]` (el contorno de celdas).
+**Verde final** (2026-12-25):
+- `dotnet build TheGrass.sln`: 0 avisos, 0 errores. `dotnet format TheGrass.sln --verify-no-changes`: sin cambios.
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentación 2458 en verde; Simulación 9512 en verde y 1 omitida.
+- Lentas: `Simulation.Tests` `~Geometry` 27 en verde; `Presentation.Tests` `~Tools` 4 en verde.
+- `tools/comprobar-premisas.ps1`: sin hallazgos.
+
+**Arreglos de la previa r805** (4 hallazgos y 2 deudas):
+**Fallo inicial** (firmas con la forma de la rejilla, sin usarla):
+- `StrokeBandTests`: 5 con error, 20 en verde. `Outline_OfTheNearlyStraightStroke…`: `Assert.Single() Failure: The collection contained 3 items`; `Outline_OfAnyNearlyStraightBend…`: `3 rings, trial 5, width 16000`; `Outline_AlongOrAcrossAnEdge…`: `Assert.InRange() Failure: Value not in range`.
+- `TrenchMarksTests`: 7 con error, 17 en verde. `ANearlyStraightStrokeWithALoop…` (8 y 20 m) y `AnyStrokeOfNearlyStraightBends…`: `a piece of 7 vertices is not a simple polygon…`; `ATrenchAndItsGhostByAnEdge…`: `Value not in range`.
+**Verde final** (2026-12-25): build sin avisos, `dotnet format` sin cambios; rápidas: Presentación 2465, Simulación 9517 y 1 omitida. Lentas: Simulación `~Geometry` 27 en verde (12 min 37 s), Presentación `~Tools` 4 en verde.
+
+**Captura**: NO TOMADA. `run_project` de godot-mcp-runtime pidió confirmación y, sin usuario delante, se canceló. Pendiente: la escena de `2026-12-24-088c-1-antes-de-confirmar.png` (vertical, diagonal y quiebro, con fantasma) más un trazo no construible. Qué mirar: bordes rectos en la diagonal, ancho constante, un solo borde, trama por clase, ninguna casilla.
+
+**Decisiones propias**:
+- Si algún quiebro no permite un solo anillo, el trazo entero se dibuja por piezas (las de `Polygons`), no solo el tramo conflictivo: ahí se ve más oscuro y con bordes internos (historia 101).
+- El vértice interior exige además que cada cuerda llegue hasta la esquina interior de la otra; si no, el anillo dejaría fuera parte de la banda.
+- Por debajo de 90° el vértice interior sale del inglete de los dos desplazamientos; desde 90°, del cruce de los bordes (estabilidad del redondeo).
+- Dos esquinas exteriores a 2 mm o menos son una (valor técnico).
+- El vértice interior puede quedar hasta 2 mm antes del inicio de la cuerda que sale (redondeo de un quiebro casi nulo).
+- No se dibuja ninguna pieza de altura media menor de 2 mm + medio ancho / 500 (22 mm con 20 m): no se ve y no se podría triangular.
+- `StrokeBand.cs` pasa de las 300 líneas orientativas: banda, anillo y recorte comparten cuerdas y predicados.
+
+**Deuda** (`comprobar-deuda.ps1 -Rama`): EXACTA TD-213, TD-214 y TD-244 por `JunctionLimits.cs`, que pierde `JunctionOverlap`. De TD-213 se paga la parte de `JunctionOverlap` (archivo propio); `BranchAxis` y `Between` quedan para `r691-079b`, que los tiene reclamados. TD-214: historias 028 y 029 de geometria-compartida (`sesion/r691-079b`). TD-244: historia 030 (medición). Ninguna CARPETA tiene su disparador cumplido por este cambio.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-25), sobre `main...sesion/r804-herramientas-098`; la revisión independiente queda pendiente.
+- Arquitectura y determinismo: `Outline` es pura y entera, sin Godot; ningún proceso la llama. `Cells` y `Polygons` dan lo mismo que antes (solo se reutilizan `Chord.At` y `Chord.Turn`).
+- Tests: rojo en el commit de tests; un barrido de 300 trazos compara lo cubierto por los anillos con lo cubierto por `Polygons`.
+- Código: El paso de un quiebro está en `Sides.TryBend`. Sin comentarios desfasados: el resumen de `Cells` ya no dice que es lo dibujado.
+- Sin hallazgos abiertos en el código. Pendiente: la captura.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: función pura sin uso en procesos.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
