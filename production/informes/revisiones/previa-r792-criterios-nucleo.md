@@ -1,19 +1,14 @@
-# Revisión previa: r792-criterios-nucleo (`main...sesion/r792-criterios-nucleo`, `681e4eb5`)
+# Revisión previa: r792-criterios-nucleo (`main...sesion/r792-criterios-nucleo`, `1e435e9d`)
 
-> **Fecha**: 2026-12-25 · **Sesión**: r793 (solo lectura, sin `dotnet` ni subagentes) · **Alcance**: criterios de 9 fichas, cruzados con el código y los tests que citan
+> **Fecha**: 2026-12-25 · **Sesión**: r793 (solo lectura, sin `dotnet` ni subagentes) · **Alcance**: criterios de 9 fichas, cruzados con el código y los tests que citan; repaso de los arreglos de `1e435e9d`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-## Hallazgos
-1. **Medio** · `production/stories/caminos/historia-032-limpieza-de-la-red-de-caminos.md:13` (CA-H032-2). Pide pasar `Publish_AfterASectionIsRemoved_SharesANewObjectWithoutIt` a una transición a Cancelado, y así no puede pasar.
-   - Cancelar conserva la fila: `SectionIds` devuelve todas (`src/Simulation/Roads/RoadNetwork.cs:56`) y el publicador las publica todas (`RoadNetworkPublisher.cs:54-58`).
-   - La aserción `[west, branch]` (`RoadNetworkPublisherTests.cs:254`) recibiría `[west, east, branch]`.
-   - Arreglo: decir qué asevera el test nuevo (p. ej. objeto nuevo con el tramo del este en Cancelado, y renombrarlo) o borrarlo junto con los otros dos.
-2. **Menor** · misma ficha, `:12` (CA-H032-1). El texto añadido quedó metido delante del final del criterio anterior: «si puede, se consulta; un guardado corrupto da «guardado dañado»… Test con guardado corrupto, antes».
-   - Repite el test («Un test con un caso por condición») y el final parece parte de la consulta.
-   - Arreglo: llevar «guardado dañado al cargar» a la primera frase y quitar la repetición.
+## Hallazgos (cerrados en `1e435e9d`)
+1. **Medio**, cerrado · ficha 032, CA-H032-2: `Publish_AfterASectionIsRemoved_SharesANewObjectWithoutIt` ya no se pasa a Cancelado (no podía pasar), se borra con motivo. El test que lo cubre existe (`RoadNetworkPublisherTests.cs:210`) y el recuento de 6 llamadas en 3 archivos sigue cuadrando.
+2. **Menor**, cerrado · ficha 032, CA-H032-1: la frase de «guardado dañado» va en su sitio y el test ya no se repite.
 
 ## Comprobado y conforme
 - 032-1 (estados del reemplazo) y 032-3; los otros usos de `RemoveSection` en los tests.
