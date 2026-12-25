@@ -59,6 +59,17 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertFits(BothRounded(wide ? Widest : Narrowest, degrees, nodeMm));
     }
 
+    // CA-H079b-5b: the corner beside a road that starts in an arc: the rounding takes nothing off its width.
+    [Theory]
+    [InlineData(-90, -60)]
+    [InlineData(-90, 60)]
+    [InlineData(-90, 90)]
+    [InlineData(-60, -90)]
+    public void CornerBesideARoadThatStartsInAnArc_KeepsItsWidth(double headingDegrees, double turnDegrees)
+    {
+        AssertFits(new([RoadB(Narrowest), .. SectionsOf(PathFrom(headingDegrees).Arc(turnDegrees).Line(LastLineMm).Build(), Narrowest)]));
+    }
+
     // CA-H079b-1 out of the reach of B, where the evaluator takes the plan as drawn: the cut is still past N.
     [Theory]
     [InlineData(false)]
@@ -139,6 +150,46 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertBuildable(game.Preview(trace));
         Assert.True(game.Build(trace).Applied);
         AssertPartitionOf(game.Pieces(), new([.. Trace(0, nodeMm, TowardsSouth, tee: false, Widest), .. trace.Sections]));
+    }
+
+    // CA-H079b-17: a road born on the one that follows N, so close that the cut of X no longer fits.
+    [Theory]
+    [InlineData(25, 3_700, 2_050)]
+    [InlineData(25, 3_700, 2_200)]
+    [InlineData(25, 3_700, 2_500)]
+    [InlineData(22, 4_400, 2_050)]
+    [InlineData(22, 4_400, 2_200)]
+    [InlineData(30, 3_200, 2_050)]
+    public void RoadBornPastTheNode_WithNoRoomForTheCutOfTheCrossing_Overlaps(double degrees, int nodeMm, int pastMm)
+    {
+        var game = GameWith(Crossing(degrees, nodeMm, path => path.Line(LastLineMm)));
+        AssertEveryJunctionIsDrawn(game);
+
+        AssertOverlap(game.Preview(BornPast(degrees, nodeMm + pastMm)));
+    }
+
+    // CA-H079b-17 (guard): farther on both platforms fit.
+    [Fact]
+    public void RoadBornPastTheNode_WithRoomForBothCuts_IsBuiltAndDrawn()
+    {
+        var game = GameWith(Crossing(25, 3_700, path => path.Line(LastLineMm)));
+
+        Assert.True(game.Build(BornPast(25, 3_700 + 7_000)).Applied);
+        AssertEveryJunctionIsDrawn(game);
+    }
+
+    // CA-H079b-17: a road that joins the second node of the rounding makes a junction of it, where the branch of X ends.
+    [Theory]
+    [InlineData(25, 3_700)]
+    [InlineData(22, 4_400)]
+    public void RoadThatJoinsTheSecondNodeOfTheCurve_WithNoRoomForTheCutOfTheCrossing_Overlaps(double degrees, int nodeMm)
+    {
+        var crossing = Crossing(degrees, nodeMm, path => path.Arc(-45).Line(LastLineMm));
+        var game = GameWith(crossing);
+        AssertEveryJunctionIsDrawn(game);
+        var second = crossing.Sections[^1].Stroke.Points[0].Position;
+
+        AssertOverlap(game.Preview(new([Section(Narrowest, second, At(second, Direction(-degrees - 45 + 70), 12_000))])));
     }
 
     // CA-H079b-5: the cut at 90° falls in the arc past N, and at 35° past both nodes of the rounding.

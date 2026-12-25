@@ -37,6 +37,14 @@ public sealed partial class CurveNodeBesideACrossingTests
         double degrees, double nodeMm, Func<StrokeNodesTests.Path, StrokeNodesTests.Path> rounding, bool tee = false) =>
         new([RoadB(Narrowest), .. Trace(-degrees, nodeMm, rounding, tee, Narrowest)]);
 
+    // A road square to a straight trace at that angle, born on it that far from X, away from B.
+    private static RoadPlan BornPast(double degrees, int fromXMm)
+    {
+        var foot = At(X, Direction(-degrees), fromXMm);
+
+        return new([Section(Narrowest, foot, At(foot, Direction(-degrees - 90), 12_000))]);
+    }
+
     // CA-1b: the first branch east through X, rounded towards the south; the second at that angle towards the north,
     // rounded away from the first.
     private static RoadPlan BothRounded(int widthMm, double degrees, double nodeMm) => new(
@@ -187,6 +195,17 @@ public sealed partial class CurveNodeBesideACrossingTests
 
     private static int[] EdgesOfTheJunctions(RoadPlan plan) => [.. JunctionsOf(plan).Select(PiecesOf)
         .Select(pieces => pieces.Pieces.ToArray().Sum(piece => piece.Contour.Length))];
+
+    // Every junction of the network has a platform: a command that leaves one without it leaves a hole in the map.
+    internal static void AssertEveryJunctionIsDrawn(CurveNodeGame game)
+    {
+        var ends = game.Live.SelectMany(section => new[] { section.Start, section.End }).Distinct()
+            .Select(node => new RoadStop(RoadStopKind.ExistingNode, default, node.Value, null, false)).ToList();
+        var junctions = new PlanJunctionSet(game.Network, Rules, ends, []).Junctions;
+
+        Assert.NotEmpty(junctions);
+        Assert.All(junctions, junction => Assert.True(junction.Pieces is not null, $"{junction.Id}: {junction.Cause}"));
+    }
 
     private static JunctionPieces PiecesOf(CompoundJunction junction)
     {
