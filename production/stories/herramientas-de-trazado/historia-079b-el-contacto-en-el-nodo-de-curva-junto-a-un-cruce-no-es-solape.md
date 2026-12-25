@@ -38,6 +38,7 @@ Planos escritos a mano, un tramo por par de nodos (no depende de la 079). Anchos
 - [ ] CA-H079b-8: en ladera, los niveles de la superficie por debajo del corte están en el plano de la plataforma, también pasado N.
 - [ ] CA-H079b-9 (guarda): un plano hoy construible con nodos de curva fuera del alcance de una unión da la misma clase, motivos y piezas.
 - [ ] CA-H079b-10: el orden de las secciones no cambia la clase ni los motivos.
+- [ ] CA-H079b-11: en una unión compuesta, dos caminos paralelos que se tocan, uno con la rama continuada por un arco → piezas sin huecos ni solapes, o `overlap`; nunca un borde compartido trazado por la prolongación de la recta (`SideBySideRoads` lee `IsStraight` solo de la primera recta; aviso de la 079b-3). `[PREGUNTA: aplicada la recomendada]` Criterio añadido por la 079b-3; si exige tocar `CompoundJunction.cs`, recontar los archivos.
 
 Las cifras de CA-1b no se han medido con la rama continuada. Si tras implementar queda `overlap` más allá del corte, se para y se informa; no se amplía la exención.
 
@@ -52,7 +53,7 @@ Las cifras de CA-1b no se han medido con la rama continuada. Si tras implementar
 Tests: `tests/Simulation.Tests/Roads/CurveNodeBesideACrossingTests.cs` (reescrito).
 
 ## Qué cambia en el hash, la huella y el soak
-Cambia la clase y las piezas de planos que hoy salen `overlap`. Guardado sin cambios de formato. Punto del día 1 12:00 sin cambios (`b8dd4e089ab7259d`; SimCli no construye caminos).
+Cambia la clase y las piezas de planos que hoy salen `overlap`. Guardado sin cambios de formato. Punto del día 1 12:00 sin cambios (`85950f9b58720786` a 2026-12-25; SimCli no construye caminos).
 
 ## Fuera de alcance
 Quitar o mover el nodo; fundir uniones a través de nodos de curva (U2); trazos sin partir en los que el cruce cae junto a un arco sin nodo.
