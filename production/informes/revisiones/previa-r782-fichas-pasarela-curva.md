@@ -3,8 +3,17 @@
 Alcance: `main...sesion/r782-fichas-pasarela-curva` (`98a8f9e7`, 27 fichas, sin código). Solo lectura, sin `dotnet` ni `validar-docs.ps1` (la rama no está sacada en este worktree).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
+
+## Repaso de `dfbdb8dc` (solo lo cambiado)
+- **1, cerrado.** La 111 depende de la 110 y de montaje 031a, también en su estado.
+- **2, abierto (medio).** Corregidas la 010d-1, la 031a (criterio con test) y la 026. Falta la ficha `vegetacion/historia-029-...:29`, reclamada por r781 y sin cambiar tampoco en su rama: sigue diciendo «010d» (hoy «Partida», nunca estará «hecha») y su test no comprueba la hierba bajo el tablero.
+  - Escenario: la 010d-1 se hace antes que la 029; la 029 no pasa `IRoadDecks` porque la 010d no está hecha, 031a no lo monta porque la 029 no estaba hecha, y ningún test falla.
+  - Arreglo (en la rama de r781, o en esta cuando r781 suelte la ficha): «010d-1» y «si está hecha, un test en la partida comprueba que bajo el tablero crece hierba».
+- **3, cerrado.** La 031a recupera el criterio de un caso por campo de `data/`.
+- **4, cerrado.** La 110 pide el test de deshacer y rehacer y anota que la clase viaja en `PlanSpan`, sin tocar `PlanHistory.cs`.
+- «incluirlo» (usuario) anotado en 048 y 051: sin defecto.
 
 ## Contrastado contra el código, sin defecto
 - Repartibles: 029c-1 (3 archivos, sección a versión 2), 029d-1 (5; `types.schema.json` no admite hoy `footbridge`), 041 (5; el desfase marca/tramo de `PlanMarkBuilder.cs:68-73` es real), 041c (2) y 029g (3; los 9 códigos coinciden con `FootbridgePlan.cs:29-62`).
