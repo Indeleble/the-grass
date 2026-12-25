@@ -55,6 +55,13 @@ public static class VegetationBinding
                 WitheringPerDay = Root("herb_withering_per_day"),
                 BiomassKgPerM2 = Root("herb_biomass_kg_m2"),
             },
+            ProvisionalMoisture = new ProvisionalMoistureParameters
+            {
+                NearWaterPct = 0,
+                FullDistanceM = 0,
+                ReachM = 0,
+                DryGroundPct = 0,
+            },
             Fertility = [.. file.Value[Fertilities]!.AsArray().Select((entry, index) => new SubstrateFertility(
                 entry!["substrate"]!.GetValue<string>(),
                 Real($"/{Fertilities}/{index}/fertility")))],

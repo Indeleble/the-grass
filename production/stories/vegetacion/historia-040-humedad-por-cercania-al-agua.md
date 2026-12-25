@@ -1,11 +1,11 @@
 # Historia 040: La hierba nota el agua que tiene cerca
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (5 archivos de producción contados contra `4b05e942`, r818; no espera a nada)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica (datos y código)
 > **Estimación**: M
-> **Rama**: historia/vegetacion-040-humedad-por-cercania
+> **Rama**: sesion/r822-veg-040
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-25
 
@@ -57,7 +57,9 @@ No falta ninguna pieza ni hace falta tocar la tarjeta gráfica.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde; el que valida `data/` contra su esquema, también.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "(FullyQualifiedName~WaterProximityMoistureTests|FullyQualifiedName~VegetationParametersTests)&Category!=Slow"`, con solo las firmas (humedad siempre 0, datos sin tocar): 42 fallan y 31 pasan (los de la 002).
+- `PercentAt_FromASingleWaterCell_FallsInAStraightLine(0, 60)`: `Assert.Equal() Failure` · `Expected: 60` · `Actual: 0`; igual `…WithoutWater…` (`Expected: 10`) y `PercentAt_OnAnyMap…`.
+- `Evaluate_SameWater…`: `Assert.Contains() Failure` (no hay ningún 60). `BaseData_ProvisionalMoisture…`, `Load_VersionOne…` y `Load_ProvisionalMoisture…`: `Assert` sobre valores 0 o sobre una carga que aún no conoce el bloque.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

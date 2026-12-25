@@ -37,10 +37,29 @@ public sealed record HerbParameters
 /// <summary>The fixed fertility of a soil substrate, while there is no soil system.</summary>
 public sealed record SubstrateFertility(string SubstrateId, double Fertility);
 
+/// <summary>
+/// The moisture of the soil by the distance to the nearest water, while there is no infiltration (vegetation F1,
+/// «Provisional para el MVP»). Kept apart so that it can be taken out whole.
+/// </summary>
+public sealed record ProvisionalMoistureParameters
+{
+    public required double NearWaterPct { get; init; }
+
+    /// <summary>Up to this distance the moisture is that of the water's edge.</summary>
+    public required double FullDistanceM { get; init; }
+
+    /// <summary>From this distance on the ground is dry.</summary>
+    public required double ReachM { get; init; }
+
+    public required double DryGroundPct { get; init; }
+}
+
 /// <summary>The parameters of vegetation.</summary>
 public sealed record VegetationParameters : IContentRecord
 {
     public required HerbParameters Herb { get; init; }
+
+    public required ProvisionalMoistureParameters ProvisionalMoisture { get; init; }
 
     /// <summary>One per soil substrate, in the order of the file.</summary>
     public required ImmutableArray<SubstrateFertility> Fertility { get; init; }
