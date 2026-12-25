@@ -8,7 +8,7 @@ using TheGrass.Presentation.View;
 namespace TheGrass.Game.Tools;
 
 /// <summary>
-/// The "queued" mark of the confirmed plans in the world (story 018b-2b-3): a dashed line along the strokes of each plan
+/// The "queued" mark of the confirmed plans in the world (story 018b-2b-3): a dashed line along the sections of each plan
 /// and a text over its first point, so it differs from a plan not yet confirmed without depending on colour. No shading
 /// and no fog, and the ground hides it. It is built again only when the queue or the language changes.
 /// </summary>
@@ -46,7 +46,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
         _material = DashedMaterial(PlanMaterials.ColourOf(look.UnknownColour, look.PlanOpacity));
     }
 
-    /// <param name="plans">The line of each stroke of each plan, in metres of the map.</param>
+    /// <param name="plans">The line of each section of each plan, in metres of the map.</param>
     public void Draw(IReadOnlyList<IReadOnlyList<IReadOnlyList<System.Numerics.Vector2>>> plans)
     {
         _mesh.ClearSurfaces();

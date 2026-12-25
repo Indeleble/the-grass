@@ -52,13 +52,10 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>Changes only when an order joins <see cref="Queued"/> or leaves it.</summary>
     public long QueuedVersion => _controller.QueuedVersion;
 
-    /// <summary>The line of each stroke of each order of <see cref="Queued"/>, its arcs sampled, in metres of the map.
-    /// It is built on each call: ask for it only when <see cref="QueuedVersion"/> changes.</summary>
+    /// <summary>The line of each section of each order of <see cref="Queued"/>, as it will be built, in metres of the
+    /// map. It is built on each call: ask for it only when <see cref="QueuedVersion"/> changes.</summary>
     public IReadOnlyList<IReadOnlyList<IReadOnlyList<Vector2>>> QueuedAxes() =>
-        [.. Queued.Select(plan => plan.Select(AxisInMetres).ToArray())];
-
-    private static Vector2[] AxisInMetres(PlanStroke stroke) =>
-        Array.ConvertAll(SpanCrosses.AxisOf(stroke), PlanCut.MetresOf);
+        [.. _controller.QueuedAxes().Select(plan => plan.Select(axis => Array.ConvertAll(axis, PlanCut.MetresOf)).ToArray())];
 
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
