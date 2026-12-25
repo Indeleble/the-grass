@@ -65,6 +65,13 @@ Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndS
 - **Archivos tras los arreglos (6)**: los 5 de abajo y `Presentation/Tools/CaptureBuilder.cs`.
 - **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2421 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK; premisas, historias y deuda sin hallazgos.
 
+## Repaso de la revisión previa (r777, hallazgos 5 a 7)
+- **Hallazgo 5** (taludes de las plataformas): donde una muestra del trazo está cerca de un tramo de la red o de otro trazo del plano, la región se ensancha según las reglas: distancia de búsqueda, más la plataforma (ángulo mínimo, ancho máximo y tangente máxima, `ChunkBoxes.PlatformReach`), más el alcance de siempre. Lejos de los empalmes la región no cambia. Basta con el ángulo mínimo porque el evaluador no pide movimiento de tierras a lo que no se puede construir. Fallo inicial de `Declare_HoldsTheBanksOfThePlatformOfAJunction` y `Declare_HoldsTheBanksOfThePlatformBetweenTwoStrokes`: `Not found: 7`.
+- **Hallazgo 6** (empalme no detectado): la búsqueda llega a 3/4 de parte (más que la media diagonal) más el margen que usa `RoadPlanTopology.Near`. Fallo inicial de `Declare_FindsACrossingBetweenTwoSamplesOfADiagonal`: `Not found: 7`. El caso del extremo que toca un camino de 4 m ya se detectaba (la muestra es el propio extremo y la búsqueda sumaba media parte); no tiene test propio.
+- **Hallazgo 7** (ancho de la banda sin test): `TheDeclaredRegion_CoversTheWidthOfTheBand` pasa a `TerrainPlanControllerTests`, sin margen. Comprobado quitando el ancho del cálculo: `Not found: 9`. Los comentarios descolocados vuelven a sus tests.
+- **Coste, sin medir**: la región crece junto a los empalmes (con talud de 50 m, unos 54 m más allá del margen alrededor de cada muestra cercana; un trazo que corre junto a un camino ensancha todo ese tramo). La primera captura ya pasaba de 0,5 ms: entra en CA-H076-8.
+- **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2424 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet test tests/Presentation.Tests` entero, 2437 pasan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-deuda` sin hallazgos.
+
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
 1. La caja ensanchada de chunks estaba repetida en las dos herramientas — Consecuencia: dos sitios que cambiar juntos — Propuesta: arreglado en el commit `refactor(herramientas-105)`.
