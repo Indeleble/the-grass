@@ -341,7 +341,7 @@ public class WallMaterialReservationTests
             _queue = new CommandQueue(types, new EmitterTable([Works], []));
             _queue.RegisterHandler(new ReserveEarthHandler(terrain, _orders, reservations, _storage));
             _queue.RegisterHandler(new ReleaseStalledEarthHandler(_orders, _storage, materials, Parameters));
-            _cancellation = new CancelWorkOrderHandler(_orders, _storage, materials);
+            _cancellation = new CancelWorkOrderHandler(_orders, _storage, materials, Parameters);
             _queue.RegisterHandler(
                 new ApplySegmentHandler(
                     terrain, new TerrainEditor(terrain), _orders, surplus, _storage, Parameters));

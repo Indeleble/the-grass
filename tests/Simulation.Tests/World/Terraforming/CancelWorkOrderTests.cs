@@ -306,7 +306,7 @@ public class CancelWorkOrderTests
                 _storage));
             _queue.RegisterHandler(
                 new ApplySegmentHandler(Terrain, editor, Orders, surplus, _storage, Parameters));
-            var cancellation = new CancelWorkOrderHandler(Orders, _storage, materials);
+            var cancellation = new CancelWorkOrderHandler(Orders, _storage, materials, Parameters);
             _queue.RegisterHandler(cancellation);
             Roads = new RoadWorkOrders(_validation, Orders, cancellation);
         }

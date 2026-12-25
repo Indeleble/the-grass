@@ -513,7 +513,7 @@ public sealed class CancelClosingTests
             ReserveEarth.Register(types);
             ReleaseEndedOrder.Register(types);
             _queue = new CommandQueue(types, new EmitterTable(["works"], []));
-            _queue.RegisterHandler(new ReleaseEndedOrderHandler(Orders, storage, materials));
+            _queue.RegisterHandler(new ReleaseEndedOrderHandler(Orders, storage, materials, TerraformingSamples.Parameters));
             _underwater = new UnderwaterProcess(
                 Orders, Terrain, stockpiles, Water, TerraformingSamples.Parameters, _queue.SinkForSystem("works"));
             _queue.RegisterHandler(new ApplySegmentHandler(

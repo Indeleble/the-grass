@@ -72,10 +72,7 @@ public static class CommittedEarth
     internal static long WantedStone(
         WorkOrders orders, TerraformingParameters parameters, WorkOrderId order, ExcavatedMaterials materials)
     {
-        var asked = orders.SharingEarthWith(order)
-            .SelectMany(member => WallNeeds(orders, parameters, member))
-            .Where(need => need.ResourceId == ExcavatedMaterials.Stone && IsAwaitingMaterial(orders, need.Segment))
-            .Sum(need => need.Quantity);
+        var asked = AwaitingStoneWalls(orders, parameters, order).Sum(need => need.Quantity);
         var kept = Of(orders, order)
             .Where(source => source.Variant.ResourceId == materials.StoneId)
             .Sum(source => source.Quantity);
@@ -184,16 +181,17 @@ public static class CommittedEarth
     }
 
     /// <summary>Frees the earth once no fill of the order is left without its reservation, and the stone once no
-    /// wall is left without its own.</summary>
+    /// stone wall is left without its own.</summary>
     internal static void ReleaseIfUnwanted(
-        WorkOrders orders, WorkOrderId order, IStorageSites storage, ExcavatedMaterials materials)
+        WorkOrders orders, TerraformingParameters parameters, WorkOrderId order, IStorageSites storage,
+        ExcavatedMaterials materials)
     {
         if (!AwaitingFills(orders, order).Any())
         {
             Release(orders, order, storage, materials.EarthId);
         }
 
-        if (!AwaitingWalls(orders, order).Any())
+        if (!AwaitingStoneWalls(orders, parameters, order).Any())
         {
             Release(orders, order, storage, materials.StoneId);
         }
@@ -231,8 +229,13 @@ public static class CommittedEarth
     internal static IEnumerable<SegmentId> AwaitingFills(WorkOrders orders, WorkOrderId order) =>
         LiveSegmentsOfGroup(orders, order).Where(id => IsAwaitingEarth(orders, id));
 
-    internal static IEnumerable<SegmentId> AwaitingWalls(WorkOrders orders, WorkOrderId order) =>
-        LiveSegmentsOfGroup(orders, order).Where(id => IsAwaitingMaterial(orders, id));
+    /// <summary>What the stone walls without material ask for. A wall of another material never takes stone, so it
+    /// does not hold it.</summary>
+    internal static IEnumerable<WallNeed> AwaitingStoneWalls(
+        WorkOrders orders, TerraformingParameters parameters, WorkOrderId order) =>
+        LiveOrdersOfGroup(orders, order)
+            .SelectMany(member => WallNeeds(orders, parameters, member))
+            .Where(need => need.ResourceId == ExcavatedMaterials.Stone && IsAwaitingMaterial(orders, need.Segment));
 
     internal static bool HasPendingCut(WorkOrders orders, WorkOrderId order) =>
         LiveSegmentsOfGroup(orders, order).Any(id =>
@@ -243,13 +246,14 @@ public static class CommittedEarth
     private static IEnumerable<SegmentId> SegmentsOfGroup(WorkOrders orders, WorkOrderId order) =>
         orders.SharingEarthWith(order).SelectMany(member => orders.Segments.Of(member).ToArray());
 
-    // Those of an order given up neither ask for anything nor will dig anything; those of its closing do, and the
-    // earth of a closing cut is kept for the closing fills (rule 12).
     private static IEnumerable<SegmentId> LiveSegmentsOfGroup(WorkOrders orders, WorkOrderId order) =>
+        LiveOrdersOfGroup(orders, order).SelectMany(member => orders.Segments.Of(member).ToArray());
+
+    // An order given up neither asks for anything nor will dig anything; one that is closing does, and the earth of
+    // a closing cut is kept for the closing fills (rule 12).
+    private static IEnumerable<WorkOrderId> LiveOrdersOfGroup(WorkOrders orders, WorkOrderId order) =>
         orders.SharingEarthWith(order)
-            .Where(member => orders.TryGetState(member, out var state)
-                && state != WorkOrderState.Cancelled)
-            .SelectMany(member => orders.Segments.Of(member).ToArray());
+            .Where(member => orders.TryGetState(member, out var state) && state != WorkOrderState.Cancelled);
 }
 
 /// <summary><c>terraforming.release_ended_order</c>: frees what an order that was cancelled outside a handler still
@@ -302,7 +306,7 @@ public static class ReleaseEndedOrderCodec
 }
 
 public sealed class ReleaseEndedOrderHandler(
-    WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
+    WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials, TerraformingParameters parameters)
     : ICommandHandler<ReleaseEndedOrderCommand>
 {
     public CommandResult Validate(in ReleaseEndedOrderCommand command, in CommandContext context)
@@ -313,7 +317,7 @@ public sealed class ReleaseEndedOrderHandler(
 
     public long Apply(in ReleaseEndedOrderCommand command, in CommandContext context)
     {
-        CommittedEarth.ReleaseIfUnwanted(orders, command.Order, storage, materials);
+        CommittedEarth.ReleaseIfUnwanted(orders, parameters, command.Order, storage, materials);
         return 0;
     }
 }

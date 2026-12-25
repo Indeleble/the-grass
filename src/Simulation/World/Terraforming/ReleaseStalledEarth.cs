@@ -137,7 +137,8 @@ public sealed class ReleaseStalledEarthHandler(
 
             var freedEarth = TryRelease(
                 order, CommittedEarth.AwaitingFills(orders, order), materials.EarthId, stalled);
-            var freedStone = TryRelease(order, AwaitingStoneWalls(order), materials.StoneId, stalled);
+            var stoneWalls = CommittedEarth.AwaitingStoneWalls(orders, parameters, order).Select(need => need.Segment);
+            var freedStone = TryRelease(order, stoneWalls, materials.StoneId, stalled);
             if (freedEarth || freedStone)
             {
                 released++;
@@ -159,17 +160,6 @@ public sealed class ReleaseStalledEarthHandler(
 
         CommittedEarth.Release(orders, order, storage, resourceId);
         return true;
-    }
-
-    // A wall of another material never takes stone, so it does not hold it.
-    private IEnumerable<SegmentId> AwaitingStoneWalls(WorkOrderId order)
-    {
-        var ofStone = orders.SharingEarthWith(order)
-            .SelectMany(member => CommittedEarth.WallNeeds(orders, parameters, member))
-            .Where(need => need.ResourceId == ExcavatedMaterials.Stone)
-            .Select(need => need.Segment)
-            .ToHashSet();
-        return CommittedEarth.AwaitingWalls(orders, order).Where(ofStone.Contains);
     }
 
     private WorkOrderId OrderOf(SegmentId id)
