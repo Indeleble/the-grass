@@ -47,6 +47,9 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>The strokes of each order of the tool still queued, also with the tool closed: the mark is of the work.</summary>
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _controller.Queued;
 
+    /// <summary>Changes only when an order joins <see cref="Queued"/> or leaves it.</summary>
+    public long QueuedVersion { get; }
+
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 

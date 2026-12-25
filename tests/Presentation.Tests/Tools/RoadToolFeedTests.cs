@@ -389,6 +389,25 @@ public class RoadToolFeedTests
         Assert.Empty(_feed.Queued);
     }
 
+    // CA-H018b2b3-3: the mark of the queue in the world is drawn again only when this number changes.
+    [Fact]
+    public void TheQueuedVersion_ChangesWhenAnOrderJoinsOrLeaves_AndNotOtherwise()
+    {
+        var empty = _feed.QueuedVersion;
+        SentPlan();
+        var joined = _feed.QueuedVersion;
+
+        _feed.Frame(toolOpen: false);
+        var idle = _feed.QueuedVersion;
+        _outcomes.Add(new CommandOutcome(Assert.Single(_orders.Queued).Ticket, true, ReasonCode.None, 0));
+        PublishAndTake();
+        _feed.Frame(toolOpen: false);
+
+        Assert.NotEqual(empty, joined);
+        Assert.Equal(joined, idle);
+        Assert.NotEqual(joined, _feed.QueuedVersion);
+    }
+
     // CA-H018b2b1-2: an order turned down leaves the queue and gives back its plan, with the reason.
     [Fact]
     public void AnOrderRejected_LeavesTheQueue_AndTheOutcomeSaysWhy()
