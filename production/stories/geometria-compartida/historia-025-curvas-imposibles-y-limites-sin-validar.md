@@ -10,7 +10,7 @@
 - `CurveModes.cs:6`: `CurveLimits` no valida; con tolerancia o radio negativos, las conversiones a `UInt128` (`CurveModes.cs:115`, `ArcFromTangent.cs:84` y `95`) dan la vuelta.
 
 ## Criterios de aceptación
-- [ ] CA-H025-1: con alcance máximo de 2 km, salida (0,0) hacia +X y final (−100 000, 50) mm, `FromTangent` da `NoSolution`. Primero la firma; hoy falla por aserción: devuelve dos arcos de decenas de km.
+- [ ] CA-H025-1: el alcance máximo es la distancia máxima desde la salida al punto medio por el que se parte la curva de más de media vuelta. Con 2 km, tolerancia de 1 mm (la de `data/`), salida (0,0) hacia +X y final (−100 000, 50) mm, `FromTangent` da `NoSolution`. Primero la firma; hoy falla por aserción: devuelve dos arcos de unos 100 km de radio.
 - [ ] CA-H025-2: la misma llamada sin alcance declarado (valor por defecto) da lo de hoy, y `RoadPlan.cs:68` compila sin cambios.
 - [ ] CA-H025-3: `CurveLimits` con radio, tolerancia o alcance negativos lanza `ArgumentOutOfRangeException`. Hoy falla: no lanza. Cero sigue valiendo.
 

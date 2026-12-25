@@ -31,7 +31,7 @@ Producción: 3 (≤ 5).
 - src/Presentation/Tools/TerrainPlanController.cs (clase del plano; `TerrainTool` gana `WallOptions? Wall` como propiedad `init`, para no romper `ValleyView`)
 - src/Presentation/Tools/TrenchSight.cs (plano de muro y etiqueta de altura)
 
-Si `TrenchMarks.cs` no basta para la banda, sería el cuarto. Tests: `WallOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs`, `TrenchSightTests.cs`.
+Si `TrenchMarks.cs` no basta para la banda, sería el cuarto. Comprobado contra `63ec7d7e` (r796): `TerrainPlanController.cs` tiene 424 líneas y lo tiene reclamado `r774-herramientas-105-104`; se espera a que se integre y se recuenta. Si conviene sacar `TerrainConfirmation` a su archivo (commit `refactor` aparte), es uno más, dentro de 5. La clase y la altura de un plano enviado se guardan junto a sus trazos en cola (hoy `_queued` solo guarda trazos). Tests: `WallOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs`, `TrenchSightTests.cs`.
 
 ## Fuera de alcance
 Montarlo en el valle, teclas y el perfil de la presa en pantalla ([088d3](historia-088d3-muro-libre-en-el-valle.md)).

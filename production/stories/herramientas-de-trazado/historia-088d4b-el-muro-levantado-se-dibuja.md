@@ -1,0 +1,33 @@
+# Historia 088d4b: El muro levantado se dibuja
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Bloqueada (espera a la 088d3 y a la 088d4)
+> **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-25 (r796: parte 2 de la 088d4)
+
+## Contexto
+Decisión del usuario (2026-12-25): el muro construido se dibuja igual que el alzado previo de la [088d3](historia-088d3-muro-libre-en-el-valle.md), pero sólido.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23 · **ADR**: ADR-0029 (aprobado) · **APIs de Godot**: `ArrayMesh`, `MeshInstance3D`
+
+## Criterios de aceptación
+- [ ] Tras terminar el muro se ve donde está, sólido, de su coronación a su base, y sigue viéndose al cambiar de herramienta o sin ninguna.
+- [ ] Al demolerlo desaparece.
+- [ ] La malla solo se rehace cuando cambian los muros publicados.
+- [ ] Captura (la revisa el usuario), semilla anotada: el mismo muro antes de confirmar (alzado translúcido) y ya levantado (sólido), y uno en oblicuo. Qué debe mirar: ¿es el mismo muro, apoya en el suelo y el agua queda detrás?
+
+## Archivos (3)
+`src/Game/Tools/BuiltWallsNode.cs` (nuevo), `src/Game/Tools/WallRibbon.cs` (material sólido), `src/Game/Valley/ValleyView.cs` (composición; si la 097 la deja en `ValleyTools.cs`, ese).
+
+## Dependencias
+[088d3](historia-088d3-muro-libre-en-el-valle.md) (la malla) y [088d4](historia-088d4-el-muro-levantado-se-ve.md) (los tramos). En serie con render 023b-2, 023c y 041 (`ValleyView.cs`).
+
+## Evidencias
+**Tipo**: Visual · **Exigido**: captura revisada por el usuario.
+**Capturas**:
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

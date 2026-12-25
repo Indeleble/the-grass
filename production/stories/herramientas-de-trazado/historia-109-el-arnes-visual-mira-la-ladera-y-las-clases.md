@@ -15,7 +15,7 @@
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada). **ADR**: ADR-0011 (aprobado).
 
 ## Criterios de aceptación
-- [ ] CA-H109-1: un test genera el valle con la semilla de los escenarios y comprueba que entre los clics de `crossing_on_slope` hay al menos 2 m de desnivel; falla con las coordenadas de hoy (o, si ya las cumple, se anota el desnivel medido y se quita la `[PREGUNTA]` del archivo). Los escenarios que usan el mismo sitio se mueven con él. `[PREGUNTA: aplicada la recomendada — 2 m como mínimo para llamarlo ladera; constante del test]`
+- [ ] CA-H109-1: un test genera el valle con la semilla de los escenarios y comprueba que entre los clics de `crossing_on_slope` hay al menos 2 m de desnivel (cota máxima menos mínima del suelo en los cuatro clics; el valle se genera con `SeedText` y `MapGenerator`, sin Godot, y el test lleva `Category=Slow` si pasa de 10 s); falla con las coordenadas de hoy (o, si ya las cumple, se anota el desnivel medido y se quita la `[PREGUNTA]` del archivo). Los escenarios que usan el mismo sitio se mueven con él. `[PREGUNTA: aplicada la recomendada — 2 m como mínimo para llamarlo ladera; constante del test]`
 - [ ] CA-H109-2: en una ejecución real, ningún escenario termina en `TIMEOUT`; si alguno lo hace, se anota cuál y por qué, sin subir `max_wait_frames` para taparlo.
 - [ ] CA-H109-3: cada `esperado/*.json` de los escenarios no complejos afirma `parts` (clase) y `reasons` además de `pieces` y `cut_failed`; al menos uno es `NotBuildable` con su motivo (el quiebro agudo) y otro `Buildable`. Lo que salga distinto de lo que pide la especificación no se fija como esperado: va como hallazgo.
 - [ ] CA-H109-4: dos ejecuciones seguidas dan los mismos JSON.
@@ -27,7 +27,7 @@ Producción: **0**. Solo `tests/visual/escenarios.jsonc`, `tests/visual/esperado
 Fijar referencias de imagen (CA-H064-6, del usuario); cambiar el ejecutor. Si `parts` o `reasons` no se pueden comparar sin tocar `src/`, la historia para y lo dice.
 
 ## Dependencias
-064 y publicación 018 (integradas). Necesita una sesión que pueda ejecutar Godot con ventana de render.
+064 y publicación 018 (integradas). **Tras la [041](historia-041-la-parte-ajustada-a-la-vista.md)** (r796): la 041 cambia las clases de los trazos con quiebros redondeados, y fijarlas antes obligaría a rehacer los esperados. Necesita una sesión que pueda ejecutar Godot con ventana de render.
 
 ## Evidencias
 

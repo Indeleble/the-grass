@@ -16,6 +16,13 @@
 ## Archivos (3)
 `src/Simulation/Roads/RoadSection.cs`, `RoadNetwork.cs`, `RoadNetwork.Saving.cs`.
 
+## Notas (comprobado contra `63ec7d7e`, r796)
+- El dato ya existe: `FootbridgePier(DistanceTenthMm, Point, Cell)` en `FootbridgePiers.cs`; se reutiliza, sin tipo nuevo.
+- `StateVersion` es 1 y `ImportState` llama a `ThrowIfUnreadable(…, oldestReadable: 1)`: la lectura de pilares depende de la versión leída.
+- Con la red sin tramos la exportación no gana bytes: el punto del día 1 12:00 no cambia (SimCli no traza caminos).
+- Partir (`Split`) no reparte pilares y no hace falta: partir un tablero ya se rechaza (`EditRoadHandlers.cs:247`). Mover un nodo de un tablero sin empezar lo trata la [029c-3](historia-029c-3-pasarela-construir-fija-los-pilares.md).
+- Deuda: TD-465 (filas muertas, `RoadNetwork.cs`) sigue en «Espera»; su disparador no es esta historia.
+
 ## Dependencias
 Ninguna sin hacer.
 

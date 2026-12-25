@@ -15,7 +15,9 @@
 ## Criterios de aceptación
 - [ ] La marca de un trazo reúne todos sus tramos: la peor clase y todos los motivos. Caso: dos trazos, el primero partido en dos tramos, con el segundo tramo no construible: se marca el primer trazo y no el segundo. Test que hoy falla.
 - [ ] CA-H041-1 (`pruebas.md` CA-10): un trazo con una parte ajustada por la 039 (o por la 051) sale «Ajustada», o la clase peor, con el motivo `min_radius`, aunque la evaluación lo dé construible.
-- [ ] CA-H041-2 (dato): la marca ajustada lleva la polilínea original (los clics).
+- [ ] CA-H041-2 (dato): la marca ajustada lleva la polilínea original (los clics). Ya se cumple hoy (`PlanMarkBuilder.Add` usa los puntos del trazo): es test de regresión y no cuenta como fallo inicial.
+
+**Comprobado contra `63ec7d7e` (r796):** siguen las premisas y son 5 archivos; ninguno reclamado hoy. El trazo de cada tramo llega a la marca por `PlanCut`, que se calcula en otro hilo: mientras no haya corte de la versión actual, la marca no toma la clase de otro trazo (test).
 
 ## Archivos (5)
 `src/Presentation/Tools/RoadPlanAssembler.cs` (trazo de cada tramo), `PieceCutter.cs`, `PlanGhost.cs` (`PlanCut`), `PlanMarkModel.cs`, `PlanMarkBuilder.cs`.

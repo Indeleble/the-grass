@@ -12,9 +12,10 @@
 - [ ] CA-62k tras borrarlo: un camino por la celda de un pilar guardado no es construible (`crosses_pier`); uno por la celda donde caería el recalculado, sí.
 - [ ] Partir el camino de debajo sigue sin moverlos.
 - [ ] La vista previa con la captura y el comando dan la misma huella.
+- [ ] Mover un nodo de una pasarela sin empezar (`MoveNodeHandler`, que retira el tramo y añade otro) deja en el tramo nuevo los pilares de su trazo nuevo, no una lista vacía. Test antes.
 
-## Archivos (2)
-`src/Simulation/Roads/BuildRoadHandler.cs`, `FootbridgePlan.cs` (`RoadsBefore` deja de usarse para las pasarelas de la red).
+## Archivos (3)
+`src/Simulation/Roads/BuildRoadHandler.cs`, `FootbridgePlan.cs` (`RoadsBefore` deja de usarse para las pasarelas de la red), `EditRoadHandlers.cs`.
 
 ## Dependencias
 029c-2. En serie por `BuildRoadHandler.cs` con 029d-2 y 010d-1.

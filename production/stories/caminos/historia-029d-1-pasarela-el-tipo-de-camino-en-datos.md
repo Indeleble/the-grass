@@ -17,6 +17,13 @@ El tipo `footbridge` copia los valores de `dirt_road` (la especificación dice q
 ## Archivos (5)
 `data/logistics/roads/types.jsonc`, `types.schema.json`, `src/Content/RoadTypeBinding.cs`, `RoadTypeValidator.cs`, `src/Simulation/Roads/RoadParameters.cs`.
 
+## Notas (comprobado contra `63ec7d7e`, r796)
+- `footbridge` es un booleano opcional del esquema (falso si falta). En `RoadType` es `IsFootbridge { get; init; }` sin `required`, para no romper los tests que construyen tipos; entra en `WriteCanonical`.
+- La regla «a lo sumo uno» va en `RoadTypeValidator`, con un test por caso (ninguno, uno, dos).
+- `SessionRoadNetworkTests.cs:26` usa `Assert.Single(rules.Types)`: se actualiza. Las herramientas y la generación usan `Types[0]` / `dirt_road`, que no cambia (los ids siguen el orden de la tabla).
+- Hasta montaje 031a `BuildRoadHandler` admitiría el tipo 1 como camino normal; ninguna herramienta lo envía.
+- El soak o el punto del día 1 12:00 se comprueban: cambia `data/`.
+
 ## Fuera de alcance
 Componer `RoadFootbridgeRules` en la partida (montaje 031a). La herramienta (herramientas 110).
 

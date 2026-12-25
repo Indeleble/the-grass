@@ -31,20 +31,22 @@
 - [ ] CA-H088d-2: cambiar solo `WallHeight` mueve la coronación de todo el muro lo mismo.
 - [ ] CA-H088d-3: `WallHeight` ≤ 0 da No construible con `wall_too_low`.
 - [ ] CA-100 (evaluador): un `TerraformingPlan(FreeWall, Line, …, material, 2 m)` en llano es un solo encargo con el muro, sin cortes ni rellenos, con su material y trabajo en el coste. Test antes que la implementación (aserción que falla: hoy lanza `NotSupportedException`; se deja primero una firma que devuelva un plano vacío para que falle `Assert.Single(command.Walls)`).
+- [ ] **Material del muro en el coste** (añadido por r796: hoy `AddCosts` solo da trabajo, tierra cortada y roca; el evaluador no tiene los parámetros de los materiales y CA-100 pide el material). La validación, que sí los tiene, deja en `WorkOrderEvaluation` el volumen de material de los muros planeados (suma por segmento, con su largo y altura, `WallMaterial.MaterialFor`), y el evaluador lo añade como `terraforming_wall:<id del recurso>` en cm³. Test antes (hoy no hay esa línea de coste). `[PREGUNTA: aplicada la recomendada: así no cambia el constructor del evaluador ni la composición]`
 - [ ] Línea con quiebros: cada tramo recto es una `WallLine` con la cara perpendicular, redondeada a la más cercana de las ocho; la celda de un quiebro, y la que comparten dos trazos, van solo al primero y el comando pasa `CheckWalls`. `[PREGUNTA: aplicada la recomendada]` Test con una L y con un tramo a 30°.
 - [ ] Muro oblicuo: cada `WallLine` lleva `LengthMm` de su tramo dibujado; el coste a 30° es el de la línea.
 - [ ] `CommandOf` da el mismo muro que se evaluó; aplicado en modo de validación, sale con las celdas, la cara y la coronación evaluadas.
 - [ ] **Test de cruce** (práctica 5): en la partida de prueba de la 087, un muro de piedra de 2 m que cruza el cauce aguas abajo de un tramo con agua, tras 1 día de juego `[PREGUNTA: aplicada la recomendada]`, deja aguas arriba más nivel que sin muro y no pasa de la coronación sin rebosar por ella (tolerancia de `pruebas.md` de hidrología). Con una línea en diagonal, que el agua no se cuele entre celdas. `[Trait("Category", "Slow")]`. Si no se estabiliza, la sesión para y lo dice.
 
 ## Archivos
-Producción: 2 (≤ 5).
-- src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs (rama del muro libre)
+Producción: 3 (≤ 5), recontados contra `63ec7d7e` (r796).
+- src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs (rama del muro libre y línea de coste)
+- src/Simulation/World/Terraforming/WorkOrderValidation.cs (material de los muros planeados)
 - src/Simulation/World/Terraforming/FreeWallLines.cs (nuevo: de cada polilínea a `WallLine`)
 
 Tests: `tests/Simulation.Tests/World/Terraforming/FreeWallLinesTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `DamAcrossTheGullyTests.cs` (nuevo, el de cruce).
 
 ## Fuera de alcance
-La herramienta ([088d2](historia-088d2-muro-libre-en-la-herramienta.md)), el valle ([088d3](historia-088d3-muro-libre-en-el-valle.md)), dibujar el muro ya construido ([088d4](historia-088d4-el-muro-levantado-se-ve.md)), «sigue el terreno» y pipeta (002, 003), desnivel, elegir material en pantalla, esquinas con otro muro (D98), editar, apilar, demoler y compuertas.
+La herramienta ([088d2](historia-088d2-muro-libre-en-la-herramienta.md)), el valle ([088d3](historia-088d3-muro-libre-en-el-valle.md)), dibujar el muro ya construido ([088d4](historia-088d4-el-muro-levantado-se-ve.md) y [088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md)), «sigue el terreno» y pipeta (002, 003), desnivel, elegir material en pantalla, esquinas con otro muro (D98), editar, apilar, demoler y compuertas.
 
 ## Deuda
 `comprobar-deuda.ps1` al empezar. CARPETA `World/Terraforming/`: TD-483 y TD-504 (segundo muro sobre uno terminado: hoy `CellAlreadyWalled`); la sesión dice si su disparador se cumple. TD-482 la pagan la 050 y la 050b.

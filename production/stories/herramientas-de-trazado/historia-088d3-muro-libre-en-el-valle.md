@@ -15,7 +15,7 @@ Decisión del usuario (2026-12-24): «mantenga la altura inicial y siempre bajar
 **Ensamblados**: Presentation y Game · **APIs de Godot**: `ArrayMesh`, `MeshInstance3D`
 
 ## Criterios de aceptación
-- [ ] CA-H088d3-1: una función pura (`WallProfile`, test antes que la implementación) da, a lo largo de todos los trazos, los puntos de suelo y una sola coronación = suelo de la celda del primer punto del primer trazo + altura: cota superior constante, inferior la del suelo, y ningún paño donde el suelo alcanza la coronación. Marca los paños donde coronación − suelo pasa de la altura máxima del material, que recibe como entrada (D100). El test incluye dos trazos con suelos de partida distintos y un paño que pasa del máximo. La altura del suelo entra como función; no reserva memoria por fotograma cuando nada cambia.
+- [ ] CA-H088d3-1: una función pura (`WallProfile`, test antes que la implementación) da, a lo largo de todos los trazos, los puntos de suelo y una sola coronación = suelo de la celda del primer punto del primer trazo + altura: cota superior constante, inferior la del suelo, y ningún paño donde el suelo alcanza la coronación. Marca los paños donde coronación − suelo pasa de la altura máxima del material, que recibe como entrada (D100). El test incluye dos trazos con suelos de partida distintos y un paño que pasa del máximo. La altura del suelo entra como función; no reserva memoria por fotograma cuando nada cambia. Da tramos de `WallStation` (punto en metros, suelo, coronación), el mismo tipo que los muros construidos ([088d4](historia-088d4-el-muro-levantado-se-ve.md)): `WallRibbon` recibe esos tramos y su material, para que la [088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md) la reutilice.
 - [ ] CA-H088d3-2: con Muro y antes de confirmar, se ve el muro translúcido en alzado, de la coronación recta hasta el suelo, sin huecos debajo, también con el tramo fantasma hasta el cursor. Junto al cursor, la altura.
 - [ ] CA-H088d3-3: si el plano es No construible, el panel dice el motivo y el alzado sale con el color de no construible. Con `wall_too_high`, solo llevan ese color los paños que marca `WallProfile`, para que se vea cuál se pasa (D100).
 - [ ] CA-H088d3-4: AvPág y RePág (las acciones `height_step_up` y `height_step_down`) suben y bajan la altura con Muro; la rueda de ancho no hace nada.
@@ -33,7 +33,7 @@ Producción: 5 (≤ 5), contados contra `82291af3` más los que crea la 097.
 Si la 097 deja la composición en `ValleyView.cs`, se cambia uno por otro. Un sexto archivo: parar y consultar. Test: `WallProfileTests.cs` (nuevo).
 
 ## Aviso
-Hoy **el muro construido no se dibuja**: el terreno publicado es la superficie (`TerrainPublisher.cs:82`) y el muro es una elevación aparte que solo lee la altura efectiva (el agua sí lo nota). La captura posterior a confirmar solo enseña el agua hasta que exista la [088d4](historia-088d4-el-muro-levantado-se-ve.md).
+Hoy **el muro construido no se dibuja**: el terreno publicado es la superficie (`TerrainPublisher.cs:82`) y el muro es una elevación aparte que solo lee la altura efectiva (el agua sí lo nota). La captura posterior a confirmar solo enseña el agua hasta que exista la [088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md).
 
 ## Dependencias
 - Depende de: [088d2](historia-088d2-muro-libre-en-la-herramienta.md) y **097**. En serie con 096 y 088e2 (`TerrainToolNode.cs`).

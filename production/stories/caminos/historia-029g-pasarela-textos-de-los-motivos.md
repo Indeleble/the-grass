@@ -26,7 +26,7 @@
 | `pillar_height` | Un pilar sería demasiado alto | A pillar would be too tall |
 | `deck_cuts_terrain` | El terreno atraviesa el tablero | The ground cuts through the deck |
 
-- [ ] `PlanMarkBuilder` asigna cada código, leído de las constantes de `FootbridgePlan`, a su clave. Test antes: hoy sale `tools.reason.unknown`.
+- [ ] `PlanMarkBuilder` asigna cada uno de los 9 códigos de la tabla a su clave. El test los nombra uno a uno con las constantes de `FootbridgePlan` (no por reflexión: `WoodCost` y `WaterDepthNote` son constantes de la misma clase y no son motivos). Test antes: hoy sale `tools.reason.unknown`.
 - [ ] La cobertura de idiomas sigue en verde.
 
 ## Notas
