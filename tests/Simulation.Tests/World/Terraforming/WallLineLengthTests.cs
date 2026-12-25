@@ -25,8 +25,9 @@ public class WallLineLengthTests
     private const int CellCount = 9;
     private const byte Stone = 0;
 
-    // Every octant, and with it both senses of each line.
-    public static TheoryData<int> Angles => [30, 60, 120, 150, 210, 240, 300, 330];
+    // Every octant with its edges, and with them both senses of each line.
+    public static TheoryData<int> Angles =>
+        [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
 
     // CA-H050-1
     [Theory]
@@ -56,7 +57,7 @@ public class WallLineLengthTests
         Assert.Equal(line.Cells, sections.Select(section => section.Cell));
         Assert.Equal(length, sections.Sum(section => section.LengthMm));
         var lost = FaceCm2(length) - sections.Sum(section => FaceCm2(section.LengthMm));
-        Assert.InRange(lost, 0, CellCount);
+        Assert.InRange(lost, 0, CellCount - 1);
     }
 
     // CA-H050-2: the last one does not fit in 32 bits once multiplied by the cells.
