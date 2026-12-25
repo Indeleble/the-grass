@@ -15,7 +15,7 @@
 - [ ] CA-H116-1: el texto en inglés es «Turned down: the plan no longer comes out as you saw it, because the ground or another work changed».
 - [ ] CA-H116-2: el texto en español es «Rechazado: el plano ya no sale como lo viste, porque cambió el terreno u otra obra». `[PREGUNTA: aplicada la recomendada: redacción propuesta]`
 - [ ] CA-H116-3: la clave no cambia y el validador de textos de `Presentation` acepta los dos archivos.
-- [ ] CA-H116-4: el texto cabe en el panel en los dos idiomas. Captura para el usuario: en pausa, dos caminos que se cruzan, y reanudar (hasta que se integren la 114 y la 115); después, retirar la orden de la que depende otra.
+- [ ] CA-H116-4: el texto cabe en el panel en los dos idiomas. Captura para el usuario: en pausa, dos caminos que se cruzan, y reanudar. Se toma antes de integrar la 115, que quita ese rechazo (retirar una orden no se puede hacer todavía desde el juego).
 
 ## Fuera de alcance
 Decir qué obra cambió: el motivo no lo lleva, y ADR-0003 (D7) descartó enviar la evaluación completa.
@@ -25,7 +25,7 @@ Decir qué obra cambió: el motivo no lo lleva, y ADR-0003 (D7) descartó enviar
 - data/locale/es/tools.po
 
 ## Dependencias
-Ninguna. En serie con cualquier otra historia que toque los `tools.po`.
+Ninguna para empezar; va antes que la 115 (CA-H116-4). En serie con cualquier otra historia que toque los `tools.po`.
 
 ## Evidencias
 **Exigido**: validador de textos en verde y captura (tipo Datos).
