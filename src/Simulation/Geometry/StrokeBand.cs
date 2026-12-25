@@ -34,7 +34,8 @@ public static class StrokeBand
     /// <summary>
     /// The band of <see cref="Polygons"/> as it is drawn: one simple ring, anticlockwise as the pieces are, with the two outer corners
     /// and one inner vertex at each bend. Where one ring cannot be simple (an inner vertex that does not fit, a loop,
-    /// two arms closer than the width), the polygons themselves, one ring each, which may overlap.
+    /// two arms closer than the width), the polygons themselves, one ring each, which may overlap. All of it cut to the
+    /// map of <paramref name="shape"/>, and without the pieces too thin to be drawn.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>
     public static Mm2[][] Outline(ReadOnlyMemory<Mm2> axis, int widthMm, GridShape shape)
@@ -46,9 +47,17 @@ public static class StrokeBand
             return [];
         }
 
-        return SingleRingOf(chords, widthMm / 2) is { } ring
-            ? [ring]
-            : [.. Polygons(axis, widthMm).Select(Anticlockwise).Where(polygon => DoubleArea(polygon) > 0)];
+        var halfMm = widthMm / 2;
+        if (SingleRingOf(chords, halfMm) is { } ring)
+        {
+            var cut = WithinMap(ring, shape);
+            if (cut.Length == 0 || IsSimple(cut))
+            {
+                return Drawable([cut], halfMm);
+            }
+        }
+
+        return Drawable(Polygons(axis, widthMm).Select(polygon => WithinMap(Anticlockwise(polygon), shape)), halfMm);
     }
 
     /// <summary>The cells of the band, in ascending order and without repeats: what is dug.</summary>
@@ -68,6 +77,69 @@ public static class StrokeBand
             .. runs.SelectMany(run => Enumerable.Range(run.FirstX, run.LastX - run.FirstX + 1)
                 .Select(column => shape.IndexOf(new GridCell(column, run.Row)))),
         ];
+    }
+
+    // Without the slivers: the drawing splits long edges and rounds each point to the millimetre, so two sides closer
+    // than this end up on each other and the piece cannot be cut into triangles. What they cover cannot be seen.
+    private static Mm2[][] Drawable(IEnumerable<Mm2[]> rings, int halfMm)
+    {
+        // Technical values: twice the rounding, plus what it adds with each split of a side as long as the half width.
+        var thinMm = 2 + (halfMm / 500);
+
+        return [.. rings.Where(ring => ring.Length > 2 && DoubleArea(ring) > (Int128)thinMm * LongestSide(ring))];
+    }
+
+    private static long LongestSide(Mm2[] ring) => (long)Exact.Root((UInt128)Enumerable.Range(0, ring.Length)
+        .Max(i => SquaredDistance(ring[i], ring[(i + 1) % ring.Length])));
+
+    // The part of the ring on the map, side by side of it (Sutherland-Hodgman). Of a concave ring it may leave edges
+    // lying over each other: the caller checks it is still simple.
+    private static Mm2[] WithinMap(Mm2[] ring, GridShape shape)
+    {
+        var (east, south) = (shape.WidthCells * GridResolve.CellSizeMm, shape.HeightCells * GridResolve.CellSizeMm);
+        var cut = KeptSide(ring, point => point.X, 0, 1);
+        cut = KeptSide(cut, point => point.X, east, -1);
+        cut = KeptSide(cut, point => point.Z, 0, 1);
+
+        return KeptSide(cut, point => point.Z, south, -1);
+    }
+
+    // What is on the side of the line at `limit` that `sign` points to, the line included.
+    private static Mm2[] KeptSide(Mm2[] ring, Func<Mm2, int> coordinate, int limit, int sign)
+    {
+        var kept = new List<Mm2>(ring.Length + 4);
+        for (var i = 0; i < ring.Length; i++)
+        {
+            var (from, to) = (ring[i], ring[(i + 1) % ring.Length]);
+            var (fromPast, toPast) = (sign * ((long)coordinate(from) - limit), sign * ((long)coordinate(to) - limit));
+            if (fromPast >= 0)
+            {
+                AddNew(kept, from);
+            }
+
+            if ((fromPast < 0 && toPast > 0) || (fromPast > 0 && toPast < 0))
+            {
+                var (part, whole) = (Math.Abs(fromPast), Math.Abs(toPast - fromPast));
+                AddNew(kept, new Mm2(
+                    from.X + (int)Exact.Rounded((Int128)((long)to.X - from.X) * part, whole),
+                    from.Z + (int)Exact.Rounded((Int128)((long)to.Z - from.Z) * part, whole)));
+            }
+        }
+
+        if (kept.Count > 1 && kept[^1] == kept[0])
+        {
+            kept.RemoveAt(kept.Count - 1);
+        }
+
+        return [.. kept];
+    }
+
+    private static void AddNew(List<Mm2> ring, Mm2 point)
+    {
+        if (ring.Count == 0 || ring[^1] != point)
+        {
+            ring.Add(point);
+        }
     }
 
     // Without the repeated vertices and those where the axis goes straight on, which bend nothing.
@@ -164,7 +236,12 @@ public static class StrokeBand
     {
         var onAfter = after.Along(vertex);
 
-        return before.Along(vertex) >= 0 && onAfter >= 0 && onAfter <= after.SquaredLength
+        // Technical value: at a bend of next to nothing the rounding leaves the vertex this far behind the start of
+        // the chord that leaves it, in millimetres.
+        const int RoundingMm = 2;
+        var behind = RoundingMm * (Int128)Exact.Root((UInt128)after.SquaredLength);
+
+        return before.Along(vertex) >= 0 && onAfter >= -behind && onAfter <= after.SquaredLength
             && after.Along(before.At(before.To, side)) <= after.SquaredLength
             && before.Along(after.At(after.From, side)) >= 0;
     }
