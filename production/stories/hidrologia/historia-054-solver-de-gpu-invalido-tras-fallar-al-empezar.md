@@ -13,7 +13,7 @@ El fallo se fuerza con un enganche `internal Action? AfterSources { get; init; }
 
 - [ ] CA-H054-1: con `AfterSources` lanzando en el paso N, `BeginStep` lanza la excepción original; después, `BeginStep`, `Advance`, `WaitSummary` y `ExportState` lanzan `InvalidOperationException` cuyo mensaje contiene «Step N» (el que falló, no el anterior) y «Load a state». Hoy falla: el `BeginStep` siguiente se acepta.
 - [ ] CA-H054-2: tras ese fallo (paso sin cotas) y `Load(S)`, un paso da el mismo `ExportState`, bit a bit, que un solver nuevo con `Load(S)` y la misma entrada.
-- [ ] CA-H054-3: lluvia de otra región, zanjas, trabajo del suelo, cota fuera de los 32 bits y celda fuera del mapa en cotas, desagües, extracciones, depósitos, trasvases y entradas de río: cada uno lanza su excepción de hoy. Cada entrada lleva además una cota válida en otra celda. Después, sin `Load`, un paso normal da el mismo estado, bit a bit, que un solver que no recibió el rechazo.
+- [ ] CA-H054-3: lluvia de otra región, zanjas, trabajo del suelo, cota fuera de los 32 bits y celda fuera del mapa en cotas, desagües, extracciones, depósitos, trasvases y entradas de río: cada uno lanza su excepción de hoy. Cada entrada lleva además una cota válida en otra celda. Después, sin `Load`, un paso normal da el mismo estado, bit a bit, que un solver que no recibió el rechazo. En los trasvases se prueban origen y destino. Es una guarda: nace en verde y vigila que adelantar las cotas no cambie el lecho con una entrada rechazada. Amplía `sources-beyond-the-map`, `channels-rejected` y `soil-rejected`.
 - [ ] CA-H054-4 (TD-489): con el fallo de CA-H054-1 en un paso que sube una celda junto al agua, tras `Load(S)` un paso sin cotas da el mismo `ExportState`, bit a bit, que un solver nuevo construido con el lecho ya editado, y distinto del de uno con el lecho original. Hoy falla: las cotas se aplican después de las fuentes y se pierden.
 
 ## Notas de implementación
@@ -25,10 +25,10 @@ El fallo se fuerza con un enganche `internal Action? AfterSources { get; init; }
 El lecho sigue al terreno (`CpuWaterSolver.ApplyEdits`), que conserva el cambio aunque el paso falle: `Load` **no** deshace las cotas. La gemela no cambia: las aplica al correr el primer subpaso, sin nada que pueda fallar antes.
 
 ## Archivos (1)
-`WaterGpu/GpuWaterSolver.cs` (enganche, validación previa, cotas antes de las fuentes y protección). Si la subida pendiente pide tocar `GpuWaterBuffers.cs`, son 2.
+`src/WaterGpu/GpuWaterSolver.cs` (enganche, validación previa, cotas antes de las fuentes y protección). Si la subida pendiente pide tocar `GpuWaterBuffers.cs`, son 2.
 
 ## Evidencias
-**Tipo**: Lógica. El arnés no es xUnit y necesita GPU: `dotnet test` no lo cubre. Se anotan los nombres de los casos y la orden `--case <name>` con que se pasan; el **Fallo inicial** es el mensaje del caso, con el enganche ya puesto para que compile.
+**Tipo**: Lógica. El arnés no es xUnit y necesita GPU: `dotnet test` no lo cubre. Se anotan los nombres de los casos y la orden `--case <name>` con que se pasan; el **Fallo inicial** es el mensaje del caso, con el enganche ya puesto para que compile. Casos: `begin-failure-invalid` (CA-1), `begin-failure-load` (CA-2), `rejected-keeps-the-bed` (CA-3) y `begin-failure-keeps-edits` (CA-4).
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
