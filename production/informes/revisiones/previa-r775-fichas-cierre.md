@@ -1,9 +1,9 @@
 # Revisión previa: r775, fichas de cierre (r780, 2026-12-25)
 
-Alcance: `main...sesion/r775-fichas-cierre` (`cfcc760d`, `b38e8d95`; 8 documentos). Solo lectura, sin `dotnet`: lo comprobado es contra el código de `82291af3` y los informes, no ejecutando tests.
+Alcance: `main...sesion/r775-fichas-cierre` (`cfcc760d`, `b38e8d95`; 8 documentos) y repaso de `b81a314f` (4 fichas). Solo lectura, sin `dotnet`: lo comprobado es contra el código de `82291af3` y los informes, no ejecutando tests.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
 
 ## Comprobado sin defectos
@@ -17,11 +17,14 @@ Deuda solucionable pendiente: 0
 - **109:** 0 archivos de producción; el sitio `(3200, 800)` y la nota de `tests/visual/README.md:22` son ciertos.
 - **056 y 076:** las clases y métodos citados existen donde se dice.
 
-## Hallazgos
-1. **menor · `historia-109-el-arnes-visual-mira-la-ladera-y-las-clases.md:14`.** Dice que `esperado/*.json` «solo afirma `pieces` y `cut_failed`». `discard.json` y `too_short.json` ya afirman `parts: []`. Escenario: la sesión de la 109 parte de que `parts` no se ha comparado nunca. Arreglo: «ninguno afirma clases ni motivos (`discard` y `too_short` solo `parts` vacío)».
-2. **menor · `historia-108-una-sola-lista-de-subherramientas.md`, «Archivos» y CA-H108-3.** La lista de tests a tocar omite las llamadas `TryStepBack(undoesPoints: true)` de `ToolPlanTests.cs:135`, `:157`, `:214` y `PlanArcsAndAnchorsTests.cs:120`, `:315`, que dejan de compilar al quitar el parámetro. No cambia el recuento (son tests). Arreglo: nombrarlos.
-3. **menor · `historia-056-calculo-incremental-de-las-piezas.md`, «Dependencias».** Está `Lista` con `RoadPlanTopology.cs` entre sus 5 archivos, hoy reclamado por r778 (074). Escenario: se reparte la 056 y choca con el reclamo, o usa líneas (`:118-151`) ya movidas. Arreglo: anotar «después de integrar la 074; recontar entonces».
-4. **menor · `historia-042-el-cursor-coge-la-superficie-del-agua.md`, «Contexto».** No cita la [hidrología 038](../../stories/hidrologia/historia-038-lamina-y-estados-publicados.md) (`Lista`, «lámina publicada», CA-18d publica la cota de la superficie de cada paso). Escenario: las dos publican la superficie del agua por caminos distintos o chocan en `WaterPublication`. Arreglo: decir en la 042 qué relación tienen (cuál va antes o qué reutiliza).
+## Repaso de `b81a314f`: los 4 hallazgos, cerrados
+1. **109:** la frase ya es cierta (`discard.json` y `too_short.json` solo afirman `parts` vacío).
+2. **108:** nombra `ToolPlanTests.cs:135`, `:157`, `:214` y `PlanArcsAndAnchorsTests.cs:120`, `:315`; el caso de `:147` ya estaba en CA-H108-3.
+3. **056:** se reparte tras integrar la 074 y se recuenta; el reclamo de r778 es cierto.
+4. **042:** dice la relación con la hidrología 038 (estado, CA-18d y archivos, ciertos).
+
+## Hallazgo abierto
+5. **menor · `historia-038-lamina-y-estados-publicados.md`, «Contexto».** La 042 ahora obliga a que «la que se construya segunda reutilice» el camino de la primera, pero la 038 no lo dice. Escenario: la 038 espera permiso, así que la 042 puede ir antes; la sesión de la 038 lee su ficha, no la 042, y publica la cota por un segundo camino. Arreglo: una línea recíproca en la 038 (hay que reclamarla; hoy no la tiene nadie). No lo señalé en la primera pasada.
 
 ## Nota para la principal
 La ruta de este informe no estaba reclamada; la reclamó la propia sesión r780.
