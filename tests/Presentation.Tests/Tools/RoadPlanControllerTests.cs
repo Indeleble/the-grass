@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Reflection;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tests.View;
 using TheGrass.Presentation.Tools;
@@ -431,6 +432,102 @@ public class RoadPlanControllerTests
         Assert.Contains(7, interest.ToolRegionChunks);
     }
 
+    // A mod may fuse junctions farther apart than their drawn cores, and the platform then spans from one to the
+    // other. The distances are past the maximum of the schemas (1000 m and 10 m): the whole map.
+    [Theory]
+    [InlineData(2_000, 1_000_000)]
+    [InlineData(1_000_000, 8_000)]
+    public void Declare_HoldsTheWholePlatformOfJunctionsFusedByTheDistancesOfTheData(int spacingMm, int middleDistanceMm)
+    {
+        var limits = TestStrokeLimits.Junctions with
+        {
+            MinNodeSpacingMm = spacingMm,
+            // The widest distance is neither the first nor the last point of the curve.
+            MinDistance = new JunctionDistanceCurve(
+            [
+                new JunctionDistancePoint(1_000, 8_000), new JunctionDistancePoint(1_500, middleDistanceMm),
+                new JunctionDistancePoint(4_000, 8_000),
+            ]),
+        };
+        var junction = AddBuiltNode(new Mm2(112_000, 112_000));
+        AddBuiltRoad(AddBuiltNode(new Mm2(2_000, 2_000)), junction, RoadProfileMode.FixedGrade);
+        AddBuiltRoad(junction, AddBuiltNode(new Mm2(124_000, 124_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(junction, AddBuiltNode(new Mm2(124_000, 100_000)), RoadProfileMode.FixedGrade);
+        var controller = WithNoMargin(new TestRules { JunctionLimits = limits }, maxBatterM: 0);
+        _plan.PlacePoint(20, 20);
+        _plan.PlacePoint(36, 8);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The far junction, and the two chunks beside the diagonal that neither end reaches.
+        Assert.Contains(15, interest.ToolRegionChunks);
+        Assert.Contains(6, interest.ToolRegionChunks);
+        Assert.Contains(9, interest.ToolRegionChunks);
+    }
+
+    // Every distance of the rules has to be told apart here: a new one fails until the region is known to cover it.
+    [Fact]
+    public void TheDistancesOfTheRules_AreAllKnownToTheRegion()
+    {
+        string[] known =
+        [
+            // The axis of each stroke and of each joined road is declared whole, and heights blend along it.
+            "Elevation.JunctionRampMm",
+            "Elevation.SmoothingLengthMm",
+            // Heights, not distances on the map.
+            "Elevation.MaxTerrainAdjustmentMm",
+            "Footbridge.MaxPierHeightMm",
+            "Footbridge.MinClearanceMm",
+            "Wading.MaxWadeableDepthMm",
+            // Pillars stand along the axis of their stroke.
+            "Footbridge.MaxPierSpacingMm",
+            // Fusion and search: see RoadPlanController and ChunkBoxes.PlatformReach.
+            "JunctionLimits.MinDistance",
+            "JunctionLimits.MinNodeSpacingMm",
+            "MinNodeSpacingMm",
+            "MaxRoadWidthMm",
+            "JunctionShape.MaxTangentMm",
+            "Types.MaxWidthMm",
+            "Types.MinWidthMm",
+            // Shapes of a corner, of an arc or of a test of angles, all within the platform or the axis.
+            "JunctionShape.CornerRadiusMm",
+            "JunctionShape.ToleranceMm",
+            "JunctionLimits.Angles.NarrowRoadMaxWidthMm",
+            "JunctionLimits.Angles.ToleranceMm",
+            "Types.MinCurveRadiusMm",
+        ];
+
+        var found = DistancesOf(typeof(IRoadRulesReader), "").ToList();
+
+        Assert.Equal(known.Order(StringComparer.Ordinal), found.Order(StringComparer.Ordinal));
+    }
+
+    private static IEnumerable<string> DistancesOf(Type type, string path)
+    {
+        foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            var inner = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+            if (inner.IsGenericType && inner.GetGenericTypeDefinition() == typeof(ImmutableArray<>))
+            {
+                inner = inner.GetGenericArguments()[0];
+            }
+
+            var name = path + property.Name;
+            if (property.Name.EndsWith("Mm", StringComparison.Ordinal) || inner == typeof(JunctionDistanceCurve))
+            {
+                yield return name;
+            }
+            else if (inner.Assembly == typeof(IRoadRulesReader).Assembly && !inner.IsEnum)
+            {
+                foreach (var nested in DistancesOf(inner, name + "."))
+                {
+                    yield return nested;
+                }
+            }
+        }
+    }
+
     // A crossing halfway between two samples of a diagonal is 11.3 m from both, and the nodes may be close.
     [Fact]
     public void Declare_FindsACrossingBetweenTwoSamplesOfADiagonal()
@@ -462,13 +559,14 @@ public class RoadPlanControllerTests
 
     private RoadNodeId AddBuiltNode(Mm2 at) => _network.AddNode(at, 100);
 
-    private void AddBuiltRoad(RoadNodeId start, RoadNodeId end)
+    private void AddBuiltRoad(
+        RoadNodeId start, RoadNodeId end, RoadProfileMode profile = RoadProfileMode.FollowTerrain)
     {
         var (from, to) = (_network.Node(start).Position, _network.Node(end).Position);
         var stroke = new Stroke([new StrokePoint(from), new StrokePoint(to)], [default(Primitive)]);
         var section = _network.AddSection(new(
             _network.AddRoad(), start, end, 0, 1500,
-            RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
+            RoadPlanMode.Straight, profile, stroke));
         _network.Transition(section, RoadSectionState.UnderConstruction);
         _network.Transition(section, RoadSectionState.Built);
     }
@@ -669,7 +767,7 @@ public class RoadPlanControllerTests
 
         public JunctionShape JunctionShape => new(1_000, 4_000, TestStrokeLimits.ToleranceMm);
 
-        public JunctionLimits JunctionLimits => TestStrokeLimits.Junctions;
+        public JunctionLimits JunctionLimits { get; init; } = TestStrokeLimits.Junctions;
 
         public RoadElevationRules? Heights { get; init; }
 
