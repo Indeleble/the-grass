@@ -10,7 +10,7 @@
 ## Contexto
 **Origen**: CA-H064-2 y CA-H064-3, abiertos en la 064.
 - El sitio de ladera de `crossing_on_slope` (3200, 800) no está confirmado y no se ve pendiente (`tests/visual/escenarios.jsonc:108-123`; `complex_*` en S usa el mismo sitio).
-- `esperado/*.json` solo afirma `pieces` y `cut_failed`: la clase y los motivos no se podían afirmar porque la vista previa no contestaba en pausa. La publicación 018 (`Hecha`) lo resuelve.
+- Ningún `esperado/*.json` afirma clases ni motivos (`discard` y `too_short` solo afirman `parts` vacío): no se podían afirmar porque la vista previa no contestaba en pausa. La publicación 018 (`Hecha`) lo resuelve.
 
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada). **ADR**: ADR-0011 (aprobado).
 

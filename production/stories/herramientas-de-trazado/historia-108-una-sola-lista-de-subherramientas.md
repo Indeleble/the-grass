@@ -21,7 +21,7 @@
 - [ ] CA-H108-4: los textos y el orden en pantalla son los de antes.
 
 ## Archivos
-Producción: **3** (contados contra `main` `82291af3`): `src/Presentation/Tools/ToolSelector.cs`, `src/Presentation/Tools/ToolPlan.cs` (`:150-155`), `src/Game/Tools/ToolPanel.cs`. Tests (no cuentan): los dobles de `IToolPlanSlot` en `ToolSelectorTests.cs`, `ToolSelectorDataTests.cs` y `SiteInspectionTests.cs`.
+Producción: **3** (contados contra `main` `82291af3`): `src/Presentation/Tools/ToolSelector.cs`, `src/Presentation/Tools/ToolPlan.cs` (`:150-155`), `src/Game/Tools/ToolPanel.cs`. Tests (no cuentan): los dobles de `IToolPlanSlot` en `ToolSelectorTests.cs`, `ToolSelectorDataTests.cs` y `SiteInspectionTests.cs`; y las llamadas `TryStepBack(undoesPoints: true)`, que dejan de compilar al quitar el parámetro, en `ToolPlanTests.cs:135`, `:157`, `:214` y `PlanArcsAndAnchorsTests.cs:120`, `:315`.
 
 ## Fuera de alcance
 Cambiar el orden, los textos o los perfiles de entrada.

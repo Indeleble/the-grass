@@ -23,7 +23,7 @@ Producción: **5** (contados contra `main` `82291af3`; es el tope).
 El sitio donde la herramienta guarda la caché (`PlanGhost.cs`) es de la 076, no de esta. `RoadPlanEvaluator.cs` no se toca (lo tiene reclamado r691): lo nuevo en `PlanJunctionSet` y `RoadPlanGraph` es opcional. **Primer paso:** medir qué parte de los 4,5 ms se lleva cada uno de los archivos 3-5; el que no pese se deja fuera. Si hace falta un sexto, o CA-H056-1 no se cumple, la historia para y lo dice con los números.
 
 ## Dependencias
-Depende de: 038 y 078 (integradas). Falta la pasada de `qa-tester` sobre los criterios que pide `sesiones.md` para historias de núcleo (r775 no lanza agentes). La 040 puede construirse antes: pinta con el cálculo completo y esta historia lo acelera sin cambiar su resultado.
+Depende de: 038 y 078 (integradas). **Se reparte después de integrar la 074** (r778 tiene reclamado `RoadPlanTopology.cs`); entonces se recuentan los archivos y las líneas citadas. Falta la pasada de `qa-tester` sobre los criterios que pide `sesiones.md` para historias de núcleo (r775 no lanza agentes). La 040 puede construirse antes: pinta con el cálculo completo y esta historia lo acelera sin cambiar su resultado.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

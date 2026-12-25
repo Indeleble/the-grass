@@ -12,6 +12,7 @@
 **Especificación**: `interfaz/camara-y-controles` (aprobada), regla 5 («o sobre la superficie del agua que tiene debajo»).
 **ADR**: ADR-0017 (aprobado) D12; ADR-0001 (aprobado), publicación del estado.
 **De dónde sale el dato**: la simulación ya trae a la CPU la lámina por celda una vez al día, para los estados de las celdas (`WaterProcesses.cs:633-636`; `WaterPublication.Sheet`, que además se guarda). Se publica esa, sin pedir lecturas nuevas a la GPU ni cambiar el hash.
+**Relación con la [hidrología 038](../hidrologia/historia-038-lamina-y-estados-publicados.md)** (`Lista`, pendiente de permiso; su CA-18d pide publicar la cota de la superficie del agua de cada paso): la 042 no la espera y solo lee `WaterPublication.Sheet`, sin tocar `WaterPublication.cs` ni `WaterProcesses.cs`, que son de la 038. Debe haber un solo camino que publique la cota: la que se construya segunda reutiliza el de la primera.
 
 `[PREGUNTA: aplicada la recomendada — la superficie es la del último cierre de día (hasta un día de retraso). Pedirla más a menudo cambia el hash (la petición es estado) y añade lecturas de GPU. Lo que se llene durante el día, como una zanja nueva, sigue dando el lecho hasta el cierre.]`
 
