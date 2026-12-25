@@ -24,6 +24,9 @@
 
    **Identidad.** La cadena entera se llama en las dos uniones igual, con el `SegmentId` más bajo de sus tramos: así `JoinFarEnds` las empareja y cada una sabe dónde corta la otra. Una rama que no llega al otro extremo lleva el de su primer tramo; aunque ese nombre coincida con el que usa la otra unión, `JoinFarEnds` no las empareja (hecho y probado en la 079b-3).
    `[PREGUNTA: aplicada la recomendada]` Este límite y esta identidad salen de la previa de r691. Vale para tramos del plano y construidos; los vecinos de la cadena entran en el `PlanJunctionSet`.
+
+   **Sin fusión a través de una curva** (hecho y probado en la 079b-3). Dos uniones unidas por una cadena con nodos de curva no se funden, aunque estén más cerca que la distancia mínima: son dos si caben los dos cortes, y `overlap` en las dos si no. Si ya se funden por otro camino, la cadena que las rodea da `overlap`, porque la plataforma no la cubre.
+   `[PREGUNTA: aplicada la recomendada]` ADR-0016 D4 funde por distancia sin distinguir si el camino que une las uniones gira.
 2. **Hasta donde llega la plataforma.** El corte se mide sobre la cadena. Un tramo entero por debajo del corte no tiene tira; el siguiente empieza en lo que resta. Un nodo cubierto no tiene corte de curva. Las rampas reciben esos cortes repartidos por tramo.
 3. **Solape.** Un tramo cubierto en parte se compara con los demás caminos **de esa unión** solo desde el corte. Contra cualquier otro camino se compara entero.
 4. `node_spacing` no cambia.
@@ -39,7 +42,7 @@ Planos escritos a mano, un tramo por par de nodos (no depende de la 079). Anchos
 - [ ] CA-H079b-4 (caminos 034): junto a un camino **construido** y redondeado junto a X, la configuración de CA-1b → sin `overlap`. Hoy: `overlap`.
 - [ ] CA-H079b-5: piezas de CA-1, del plano y luego de la red: ninguna tira para X→N; la de N→M empieza en el corte y comparte sus vértices con la plataforma; sin huecos ni solapes.
 - [ ] CA-H079b-6 (en contra): `overlap` si (a) la curva vuelve hacia B fuera de la unión, (b) un camino que no es de la unión toca la rama, dentro o fuera de ella, (c) N es una esquina y no un nodo de curva.
-- [ ] CA-H079b-7 (en contra): dos cruces unidos por una cadena con nodos de curva cuyos dos cortes suman más que la cadena → `overlap`. Si caben, la tira es la misma vista desde las dos uniones, también con un camino paralelo que comparte borde con ella en un extremo o en los dos.
+- [ ] CA-H079b-7 (en contra): dos cruces unidos por una cadena con nodos de curva cuyos dos cortes suman más que la cadena → `overlap`. Si caben, la tira es la misma vista desde las dos uniones, también con un camino paralelo que comparte borde con ella en un extremo o en los dos. La geometría está probada en la 079b-3; aquí, con planos. Caso añadido: dos cruces a menos de la distancia mínima unidos por una cadena larga en U, cuyas plataformas se pisarían → `overlap` o `node_spacing`.
 - [ ] CA-H079b-8: en ladera, los niveles de la superficie por debajo del corte están en el plano de la plataforma, también pasado N.
 - [ ] CA-H079b-9 (guarda): un plano hoy construible con nodos de curva fuera del alcance de una unión da la misma clase, motivos y piezas.
 - [ ] CA-H079b-10: el orden de las secciones no cambia la clase ni los motivos.

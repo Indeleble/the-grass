@@ -46,7 +46,9 @@ Tests: `tests/Simulation.Tests/Roads/JunctionContinuedBranchTests.cs` (nuevo; en
 Decidir qué tramos continúan una rama, las tiras del plano y el contacto (079b). Las otras lecturas de `JunctionBranch` (herramienta, imán) no cambian.
 
 ## Dependencias
-Ninguna sin integrar. Desbloquea la 079b. Puede integrarse sola: sin usuarios, no cambia ningún plano.
+Ninguna sin integrar. Desbloquea la 079b. Puede integrarse sola: nadie usa todavía la continuación. Aun así cambia dos clases de planos de hoy:
+- **De `overlap` a construible:** una unión compuesta de caminos pegados, uno de ellos con quiebros hasta otra unión. La rama acaba hoy en el primer punto del trazo (`AxisBranch.Of`) y `JoinFarEnds` la emparejaba con una longitud falsa (punto 6 de los arreglos).
+- **De construible a `overlap`:** dos caminos pegados de los que uno acaba en otra unión y el otro la atraviesa sin unirse (TD-442, segunda pasada de la previa).
 
 ## Evidencias
 **Fallo inicial** (2026-12-25, con la firma `JunctionBranch.Continuation` sin efecto): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~JunctionContinuedBranchTests" -m:1`. Fallan 5 casos por su aserción:
@@ -80,6 +82,16 @@ Autorrevisión de la sesión (2026-12-25); falta la revisión independiente prev
 **Fallo inicial de los arreglos:** 13 casos por aserción (`Collections differ`, `Value not in range`: 2.015 a 2.136 mm del eje con medio ancho de 2.000, `is not in strip 100`), más 2 del punto 6 (`Assert.NotNull`).
 **Verde final de los arreglos** (2026-12-25): rápidas de `TheGrass.sln`, 11.996 pasan, 0 fallan, 1 omitido (ya lo estaba); lentas de `Geometry` y `Roads`, 32 pasan; SimCli, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
 **Deuda:** `SideBySideRoads` a su archivo y `ShareBorder` partido. El resto de TD-213, TD-214 y TD-247, en geometria-compartida 027, 028 y 029.
+
+**Arreglos de la 2.ª pasada de la previa r803** (2026-12-25), con el test antes:
+1. Una rama con continuación no funde las dos uniones que une. Si los cortes de sus dos extremos no dejan camino entre ellos, las dos dan `overlap`. Si las dos uniones ya se funden por otro camino, la cadena que las rodea da `overlap`: antes desaparecía del dibujo en silencio. Tests: `Merge_CloseCrossingsJoinedThroughACurve_StayTwoWithTheSameChain`, `Merge_ChainShorterThanBothCuts_OverlapsInBoth`, `Merge_CloseCrossingsJoinedByALine_AreFused` y `Merge_ChainBetweenNodesFusedByAnotherRoad_Overlaps`.
+2. Dos caminos pegados de los que uno pasa de largo la unión donde acaba el otro → `overlap`, con curva o sin ella y a los dos lados. Paga TD-442; sobran `Follow` y `Border.Follows`. Tests: `Merge_RoadBesideAnotherThatPassesItsFarJunction_Overlaps`, `Merge_PartnerPastTheFarJunction_Overlaps` y el barrido de 600 casos `Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree`.
+3. «Dependencias» dice ya qué planos cambian.
+
+`[PREGUNTA]` **Una esquina junto a un cruce, sin curva** (ya pasaba antes de esta rama; no se cambia). El plano de `RoadPlanEndGroupTests.Ends_WhoseFootLiesOnASectionOfTheirOwnGroup_DoNotCutItShort` (074) tiene una T de 1,5 m y una esquina a 2,8 m. Los cortes miden 2.750 y 1.700 mm: las plataformas se pisan 1,65 m y el plano sale construible. Extender ahí el `overlap` hace fallar ese test aprobado, así que se dejó solo para las cadenas. Decidir: aceptarlo, `overlap` o fundir la esquina con el cruce.
+
+**Fallo inicial de la 2.ª pasada:** 10 casos por aserción: `Expected: 2, Actual: 1` uniones (4), y `Assert.Null() Failure: Value is not null` en las piezas (6: la cadena que rodea, 2 de los 4 casos con curva tras la unión, los 2 en recta y el barrido). Los otros 2 casos con curva daban ya `overlap`.
+**Verde final de la 2.ª pasada:** (2026-12-25) build sin warnings, formato limpio y `comprobar-premisas.ps1` sin hallazgos. Rápidas de `TheGrass.sln`: 12.004 pasan, 0 fallan, 1 omitido (ya lo estaba). Lentas de `Geometry` y `Roads`: 32 pasan, 0 fallan. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
