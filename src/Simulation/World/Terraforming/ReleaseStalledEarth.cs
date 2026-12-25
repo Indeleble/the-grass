@@ -9,14 +9,14 @@ using TheGrass.Simulation.Resources;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>A fill the works say is stopped by something other than a cut, and for how long in a row, in world
+/// <summary>A segment the works say is stopped by something other than a cut, and for how long in a row, in world
 /// time.</summary>
-public readonly record struct StalledFill(SegmentId Segment, Duration StalledFor);
+public readonly record struct StalledSegment(SegmentId Segment, Duration StalledFor);
 
 /// <summary><c>terraforming.release_stalled_earth</c>: the works say which fills are stopped. The result value is
 /// the number of orders whose earth was freed.</summary>
 /// <param name="StallAlertDays">The <c>stall_alert_days</c> of the works.</param>
-public readonly record struct ReleaseStalledEarthCommand(ImmutableArray<StalledFill> Fills, int StallAlertDays)
+public readonly record struct ReleaseStalledEarthCommand(ImmutableArray<StalledSegment> Stalled, int StallAlertDays)
     : ICommand<WorkOrders>
 {
     public static CommandDeclaration Declaration { get; } = new(
@@ -27,10 +27,10 @@ public readonly record struct ReleaseStalledEarthCommand(ImmutableArray<StalledF
 
     public static string? CheckShape(in ReleaseStalledEarthCommand command)
     {
-        if (command.Fills.IsDefaultOrEmpty
-            || command.Fills.Any(fill => fill.Segment.Value <= 0 || fill.StalledFor.Milliseconds < 0))
+        if (command.Stalled.IsDefaultOrEmpty
+            || command.Stalled.Any(one => one.Segment.Value <= 0 || one.StalledFor.Milliseconds < 0))
         {
-            return "it names no stalled fill";
+            return "it names no stalled segment";
         }
 
         if (command.StallAlertDays <= 0)
@@ -38,7 +38,7 @@ public readonly record struct ReleaseStalledEarthCommand(ImmutableArray<StalledF
             return "it gives no days";
         }
 
-        return command.Fills.Select(fill => fill.Segment).Distinct().Count() != command.Fills.Length
+        return command.Stalled.Select(one => one.Segment).Distinct().Count() != command.Stalled.Length
             ? "it names a segment twice"
             : null;
     }
@@ -69,8 +69,8 @@ public static class ReleaseStalledEarthCodec
         public void Write(in ReleaseStalledEarthCommand command, ICanonicalWriter writer)
         {
             writer.Write(command.StallAlertDays);
-            writer.WriteCount(command.Fills.Length);
-            foreach (var (segment, stalledFor) in command.Fills)
+            writer.WriteCount(command.Stalled.Length);
+            foreach (var (segment, stalledFor) in command.Stalled)
             {
                 writer.Write(segment.Value);
                 writer.Write(stalledFor.Milliseconds);
@@ -83,20 +83,20 @@ public static class ReleaseStalledEarthCodec
             var count = reader.ReadInt32();
             if (count <= 0)
             {
-                throw new InvalidDataException($"A release of {count} fills.");
+                throw new InvalidDataException($"A release of {count} segments.");
             }
 
-            var fills = ImmutableArray.CreateBuilder<StalledFill>();
+            var stalled = ImmutableArray.CreateBuilder<StalledSegment>();
             for (var at = 0; at < count; at++)
             {
                 var segment = reader.ReadInt64();
                 var milliseconds = reader.ReadInt64();
-                fills.Add(segment > 0 && milliseconds >= 0
-                    ? new StalledFill(new SegmentId(segment), new Duration(milliseconds))
+                stalled.Add(segment > 0 && milliseconds >= 0
+                    ? new StalledSegment(new SegmentId(segment), new Duration(milliseconds))
                     : throw new InvalidDataException($"Segment {segment} stalled for {milliseconds} ms."));
             }
 
-            return new ReleaseStalledEarthCommand(fills.ToImmutable(), days);
+            return new ReleaseStalledEarthCommand(stalled.ToImmutable(), days);
         }
     }
 }
@@ -112,16 +112,16 @@ public sealed class ReleaseStalledEarthHandler(
 
     public CommandResult Validate(in ReleaseStalledEarthCommand command, in CommandContext context)
     {
-        var isValid = command.Fills.All(fill => CommittedEarth.IsAwaitingEarth(orders, fill.Segment));
+        var isValid = command.Stalled.All(one => CommittedEarth.IsAwaitingEarth(orders, one.Segment));
         return new CommandResult(isValid, isValid ? ReasonCode.None : SegmentRejections.NotPending);
     }
 
     public long Apply(in ReleaseStalledEarthCommand command, in CommandContext context)
     {
         var limit = command.StallAlertDays * MillisecondsPerDay;
-        var stalled = command.Fills
-            .Where(fill => fill.StalledFor.Milliseconds > limit)
-            .Select(fill => fill.Segment)
+        var stalled = command.Stalled
+            .Where(one => one.StalledFor.Milliseconds > limit)
+            .Select(one => one.Segment)
             .ToHashSet();
         var released = 0;
         foreach (var order in stalled.Select(OrderOf).Distinct().OrderBy(id => id.Value))
