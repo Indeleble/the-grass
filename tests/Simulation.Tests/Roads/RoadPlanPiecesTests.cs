@@ -366,6 +366,20 @@ public sealed class RoadPlanPiecesTests
             [.. points.Select(point => new StrokePoint(point))], [.. sagittas.Select(sagitta => new Primitive(sagitta))]),
         widthMm);
 
+    // Previa r797, 2nd round (2): a strip whose edge folds back on itself to the very millimetre touches itself at
+    // one vertex, which the check of a partition lets through.
+    [Theory]
+    [InlineData("102000,106000 100000,106000 108003,106000", -375, -255)]
+    [InlineData("104000,108000 106003,107998", 994, 0)]
+    public void StripPinchedAtAVertex_GivesContoursWithNoRepeatedVertex(string road, int firstSagittaMm, int secondSagittaMm)
+    {
+        Mm2[] points = PointsMm(road);
+        int[] sagittas = [.. new[] { firstSagittaMm, secondSagittaMm }.Take(points.Length - 1)];
+
+        AssertContoursSimple(Of(Plan(Arcs(Wide, points, sagittas))));
+        AssertSameEitherWay(Wide, points, sagittas);
+    }
+
     // Story 068: a mod may ask for a road far narrower or far wider than those of data/.
     [Theory]
     [InlineData(10)]
