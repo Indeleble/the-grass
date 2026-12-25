@@ -27,11 +27,12 @@ public sealed class JunctionContinuedBranchTests
 
     private static readonly Mm2 X = new(100_000, 100_000);
 
+    // Read once: each of them loads the whole of data/.
+    private static readonly JunctionLimits Limits = CompoundJunctionTests.Limits();
+    private static readonly int Width = CurveNodeCrossTests.Narrowest;
+    private static readonly int Widest = CurveNodeCrossTests.Widest;
+
     private static JunctionShape Shape => RoadRulesOfData.Rules.JunctionShape;
-
-    private static int Width => CurveNodeCrossTests.Narrowest;
-
-    private static int Widest => CurveNodeCrossTests.Widest;
 
     // CA-H079b3-1 and 2: the corner needs 2.8 m at 90° (it ends in the arc) and 6 m at 35° (in the last line).
     [Theory]
@@ -163,7 +164,7 @@ public sealed class JunctionContinuedBranchTests
                         {
                             var bent = Bent(heading - 90, firstMm, arc, turn);
                             var nodes = SideBySide(heading, bentIsFirst, bent, straightMm);
-                            var junction = Assert.Single(CompoundJunction.Merge(nodes, Shape, CompoundJunctionTests.Limits()));
+                            var junction = Assert.Single(CompoundJunction.Merge(nodes, Shape, Limits));
                             var failure = Record.Exception(() => built += AssertOnItsAxisOrOverlaps(junction, nodes) ? 1 : 0);
 
                             Assert.True(
@@ -204,7 +205,7 @@ public sealed class JunctionContinuedBranchTests
     {
         var split = Bent(heading - 90, FirstLineMm, throughAnArc: false, 0);
         var junction = Assert.Single(CompoundJunction.Merge(
-            SideBySide(heading, bentIsFirst: true, split, 30_000), Shape, CompoundJunctionTests.Limits()));
+            SideBySide(heading, bentIsFirst: true, split, 30_000), Shape, Limits));
 
         Assert.NotNull(junction.Pieces);
         JunctionShapeTests.AssertPartition(junction.Pieces);
@@ -272,6 +273,24 @@ public sealed class JunctionContinuedBranchTests
         branches[^1] = branches[^1] with { Continuation = new[] { new JunctionStretch(branches[^1].End) } };
 
         Assert.Throws<ArgumentException>(() => Build(branches));
+    }
+
+    // A road of two lines in line that ends on another junction, beside one that ends before it, level or past it.
+    [Theory]
+    [InlineData(8_000, true)]
+    [InlineData(26_000, true)]
+    [InlineData(40_000, true)]
+    [InlineData(8_000, false)]
+    [InlineData(26_000, false)]
+    [InlineData(40_000, false)]
+    public void Merge_ContinuationInLineToAnotherJunction_HasTheSameEdgesInBoth(int otherMm, bool splitIsFirst)
+    {
+        var stretches = Bent(-90, 12_000, throughAnArc: false, 0, lastMm: 14_000);
+        var nodes = SideBySide(0, splitIsFirst, stretches, otherMm);
+        var start = nodes[splitIsFirst ? 0 : 1].Position;
+        var moved = StretchesFrom(start, stretches);
+
+        AssertSameChainFromBothEnds([.. nodes, FarTee(12, start, moved, Widest)], start, moved);
     }
 
     private static JunctionPieces? Build(JunctionBranch[] branches) => JunctionBuilder.Build(Node, X, branches, Shape);
@@ -375,7 +394,7 @@ public sealed class JunctionContinuedBranchTests
     private static CompoundJunction[] Reversed(JunctionNode[] nodes) => CompoundJunction.Merge(
         [.. nodes.Reverse().Select(node => node with { Branches = [.. node.Branches.Reverse()] })],
         Shape,
-        CompoundJunctionTests.Limits());
+        Limits);
 
     private static string Describe(CompoundJunction junction) =>
         $"{junction.Id} {junction.Cause} {(junction.Pieces is { } pieces ? HashOf(pieces) : 0)}";
@@ -446,7 +465,7 @@ public sealed class JunctionContinuedBranchTests
     // The points the two strips share, in canonical order.
     private static Mm2[] BorderOf(JunctionNode[] nodes)
     {
-        var junction = Assert.Single(CompoundJunction.Merge(nodes, Shape, CompoundJunctionTests.Limits()));
+        var junction = Assert.Single(CompoundJunction.Merge(nodes, Shape, Limits));
         Assert.NotNull(junction.Pieces);
         Assert.True(AssertOnItsAxisOrOverlaps(junction, nodes));
         var shared = ContourOf(junction.Pieces, JunctionPieceKind.Strip, Bending)
@@ -458,7 +477,7 @@ public sealed class JunctionContinuedBranchTests
     // The strip of the chain in both junctions follows it and, but for its two square ends, has the same vertices.
     private static void AssertSameChainFromBothEnds(JunctionNode[] nodes, Mm2 start, JunctionStretch[] chain)
     {
-        var junctions = CompoundJunction.Merge(nodes, Shape, CompoundJunctionTests.Limits());
+        var junctions = CompoundJunction.Merge(nodes, Shape, Limits);
         Assert.Equal(2, junctions.Length);
         Assert.All(junctions, junction => Assert.Null(junction.Cause));
         var width = nodes[^1].Branches[^1].WidthMm;
