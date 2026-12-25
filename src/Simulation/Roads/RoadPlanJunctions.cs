@@ -278,7 +278,7 @@ internal sealed class PlanJunctionSet
             : branch;
     }
 
-    // Half a width to each side across the mean of the two ways, as a vertex inside a strip (PiecePartition.Beside),
+    // Half a width to each side across the mean of the two ways, as a vertex inside a strip (StripRings.Beside),
     // seen from the first branch; the second sees it the other way round.
     private static CurveCut Mitre(Mm2 node, Mm2 firstHeading, Mm2 secondHeading, int widthMm)
     {
