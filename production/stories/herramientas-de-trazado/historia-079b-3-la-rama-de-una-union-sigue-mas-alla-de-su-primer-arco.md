@@ -78,6 +78,7 @@ Autorrevisión de la sesión (2026-12-25); falta la revisión independiente prev
 6. De paso: dos ramas con el mismo `SegmentId` que no llegan a la otra unión se emparejaban con longitudes falsas y daban `overlap`. Ya no.
 
 **Fallo inicial de los arreglos:** 13 casos por aserción (`Collections differ`, `Value not in range`: 2.015 a 2.136 mm del eje con medio ancho de 2.000, `is not in strip 100`), más 2 del punto 6 (`Assert.NotNull`).
+**Verde final de los arreglos** (2026-12-25): rápidas de `TheGrass.sln`, 11.996 pasan, 0 fallan, 1 omitido (ya lo estaba); lentas de `Geometry` y `Roads`, 32 pasan; SimCli, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
 **Deuda:** `SideBySideRoads` a su archivo y `ShareBorder` partido. El resto de TD-213, TD-214 y TD-247, en geometria-compartida 027, 028 y 029.
 
 ## Definición de hecho (copiada de CLAUDE.md)
