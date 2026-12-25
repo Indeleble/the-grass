@@ -1,39 +1,33 @@
-# Previa r768: `sesion/r767-humedad` (hidrología 032a y 032b)
+# Previa r768: `sesion/r767-humedad` (hidrología 032a, 032b y 056)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
-Deuda solucionable pendiente: 6 (los mismos seis hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Diff `main...c38316d9` (8 commits), 2026-12-24. Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos en `Water` y `Session`; `comprobar-historia.ps1` sin problemas (2 fichas). Sin `dotnet`: el verde es el de las fichas (28 de las dos clases, 623 rápidas de `Water`, lentas de `Water` y `Session`, mismo hash de SimCli). Los tests van antes que la implementación en las dos historias.
+Primera revisión: diff `main...c38316d9`, 2026-12-24, con 6 hallazgos. Repaso: solo lo cambiado hasta `35c00983`, 2026-12-25. `comprobar-historia.ps1` sin problemas (5 fichas). Sin `dotnet` en ninguna de las dos: el verde y las medidas son los de las fichas (rápidas de la solución, 9.391 y 2.408; lentas de `Water` y `Session`; mismo hash de SimCli a las 12:00 y 24:00 del día 1). Los tests van antes que los arreglos y el fallo inicial es de aserción.
 
-## Hallazgos
-1. **Medio. El subpaso de humedad pasa de 40 ms a 4 km** (`SoilStep.cs:147-169`): 42 ms con el 3 % del mapa con agua y 55-57 ms inundado. Con N = 25, son 1,05-1,4 s por día de juego en la gemela en cuanto la 033a monte el suelo. Tres pasadas de todo el mapa van en un hilo: `Infiltration.RunSheet`, `OpenWaterEvaporation.Run` y la copia inicial de `LateralMoisture.Run`. **Arreglo:** historia en esta misma rama, 5 archivos de producción (`Infiltration`, `OpenWaterEvaporation`, `LateralMoisture`, `SoilBucket`, `SoilStep`):
-   - Repartir las tres pasadas con `IPartitionRunner`, por filas o trozos fijos del mapa, nunca según los hilos. En la infiltración cada celda solo escribe lo suyo.
-   - Evaporación libre: una suma `long` por partición y total al final. Ojo: con cobertura, `ShoreCover.At` lee la lámina de las vecinas mientras la pasada la cambia (hoy depende del orden de celdas; en paralelo, de los hilos). Hoy la cobertura llega vacía; la pasada repartida tiene que leer la lámina del inicio.
-   - Lateral: si no basta, calcular H de cada celda una vez en la pasada de copia. Hoy `MoistureQ16` divide dos veces por cara.
-   - Test antes: mismo resultado con 1 y 16 hilos, también con cobertura y orilla. Repetir la medida en los dos casos; si aún pasa de 40 ms, decide el usuario.
-2. **Menor. 32 MB sin uso a 4 km** (`SoilBucket.cs:83`): `_percolated` reserva un `long` por celda que la gemela nunca lee, porque llama a `Step` y no a `Run`. **Arreglo:** con el 1; reservarlo en el primer `Run` o quitar `PercolatedAt` y sumar en el test.
-3. **Menor. `RiverlessWaterSolver` no reenvía `RunsSoilMoisture` ni `TakePercolation`** (`SessionWater.cs:115`). Escenario: partida con `River = false` y la gemela; el decorador responde `false` y `TakePercolation` lanza `NotSupportedException`, así que la 033a no montaría el suelo. El defecto lo crean los cuerpos por defecto de la 032b. La 033a lo tiene como criterio, pero son dos líneas en un archivo que la rama ya toca. **Arreglo:** reenviar los dos, con test; quitarlo entonces de la 033a.
-4. **Menor. La GPU ignora sin avisar el trabajo de suelo** (`GpuWaterSolver.cs:133-160`). Escenario: un paso con `Storm` o `SoilAdditions`; esa agua no entra en el mapa ni da error. En el mismo método, `ChannelEdits` sí se rechaza por este motivo. **Arreglo:** `NotSupportedException` si llega `SoilGround`, `SoilSubstep`, `SoilAdditions`, `Storm` o `PercolationFactorsQ16`, con un caso en `tests/WaterGpu.Harness`; lo quita la 039c.
-5. **Menor. `BeginStep` no valida todo lo nuevo** (`WaterStepInput.cs:29`, `:41`, `:148`; `SoilStep.cs:103-120`). Las listas rechazan cantidades negativas; `SoilSubstepInput` y `StormStep`, no.
-   - `Et0PerDay` negativa: en una celda con lámina, `OpenWaterEvaporation` saca una cantidad negativa y **crea agua**; en una seca, `BucketTables` lanza a mitad de paso y deja el solver en fallo.
-   - `NaturalDaysQ16` negativo, o `SoilGround` de otra rejilla (capas, caras o tramos): el error, si salta, llega con el paso empezado, no antes de mover agua.
+## Los seis hallazgos
+1. **Subpaso de humedad por encima de 40 ms (medio): resuelto** en la 056. Infiltración, evaporación libre y copia del lateral van por filas. Mediana a 4 km: de 47,7 a 36,4-37,7 ms con el 3 % de agua y de 62,3 a 29,8-33,5 ms inundado, con el mismo hash tras 60 pasos.
+2. **32 MB sin uso en `SoilBucket`: resuelto.** `_percolated` y `PercolatedAt` ya no existen; `Run` devuelve la suma. Test `ABucket_KeepsNothingPerCell`.
+3. **`RiverlessWaterSolver` no reenviaba la humedad: resuelto** (`SessionWater.cs:137-139`), con test; la 033a ya lo da por hecho.
+4. **La GPU ignoraba el trabajo de suelo: resuelto.** `GpuWaterSolver.BeginStep` lanza `NotSupportedException` antes de tocar nada, con las cinco entradas en el caso `soil-rejected` del arnés.
+5. **`BeginStep` no validaba todo: resuelto.** Los negativos y una tormenta imposible se rechazan al construir la entrada; un suelo de otra rejilla o un umbral de seco que no es fracción, en `ThrowIfNotFitting`, antes de mover agua. Los tests comprueban que el agua no cambia. Los tramos solo se comparan por número de celdas; basta, porque con el mismo número no hay índice fuera de rango ni se pierde agua.
+6. **Factor de infiltración de los caminos sin destino: resuelto.** Es el criterio CA-MON019c1b-7 de montaje 019c-1b, que depende de la 033a, y la 032b lo cita.
 
-   **Arreglo:** rechazar los negativos al construir la entrada y comparar la rejilla en `ThrowIfNotFitting`, con un test por caso que compruebe que el agua no cambia.
-6. **Menor. El factor de infiltración de los caminos no tiene destino vivo** (ficha 032b, sugerencia 3). La ficha remite a la sugerencia 3 de caminos 015, historia ya `Hecha`; no he encontrado ninguna historia ni entrada de deuda que lleve `RoadFactorQ16` a la gemela (sí la cobertura: vegetación 035). Con el suelo montado, un camino infiltraría como el terreno. **Arreglo:** la principal lo pone como criterio en una historia viva de hidrología o montaje, y la ficha la cita.
-
-## Comprobado y correcto
-- Orden de F0 y ADR-0013 D2, D3, D4 y D6: infiltración, evaporación y percolación, lateral. El cubo antes que la evaporación libre evita la doble evaporación (CA-45). La percolación va en múltiplos de 4.096 f y lo que no pasa vuelve al suelo.
-- Trozos quietos: el subpaso solo quita lámina, iguala las dos copias y rehace sus resúmenes. La tormenta y los aportes activan sus trozos.
-- `Load` y `ExportState` copian suelo, restos, pendiente y sumas. `WithoutRiver()` conserva los demás campos y paga TD-492.
-- CA-H032b-R1: el atajo es el de ADR-0013 D6, con test de conservación.
-- `CpuWaterSolver` (475 líneas): se descarta como hallazgo; lo nuevo está en `SoilStep` y ahí solo queda la coordinación del paso.
+## Defectos nuevos buscados y no encontrados
+- **Reparto por hilos:** las particiones son las filas del mapa, no dependen de los hilos. Infiltración y evaporación escriben solo su celda. La evaporación lee todas las orillas en una pasada previa, y el lateral toma todo el inicio antes de que ninguna celda recoja; `runner.Run` termina una pasada antes de empezar la otra.
+- **Determinismo:** solo enteros; la evaporación suma un `long` por fila y luego en orden. Tests en orden inverso y con 1 y 16 hilos, también con cobertura y orilla.
+- **Lateral con H calculada una vez:** mismo resultado que antes. Recortar a 32 bits lo que cede una lámina honda no cambia nada, porque lo que admite la otra celda es siempre menor. La división por `MaxWater` corre ahora también en celdas con todas las caras cerradas, pero la retención mínima del esquema es 5 mm/m, así que no es 0.
+- **Memoria:** el lateral guarda cuatro valores de 32 bits por celda en vez de dos: 32 MB más a 4 km, los mismos que deja el cubo. **El total no baja**, pero ahora se usan. La evaporación reservará otros 16 MB a 4 km solo cuando haya cobertura (vegetación 035).
 
 ## Queda apuntado (no se puede resolver aquí)
-- Recorte de W cuando baja W_max tras una edición (ADR-0013 D9): hidrología 035. Entre tanto no se pierde agua.
-- Hash y guardado del suelo: 033b. Cobertura y consumo de las plantas: vegetación 035.
-- Deudas EXACTAS: TD-426 en hidrología 053; TD-434 (molino) y TD-489 (qué hacer tras un fallo) esperan su disparador, que la rama no cumple.
+- **Presupuesto de 40 ms, decide el usuario:** con el 3 % de agua cumple la mediana, pero el p90 es de 39,1-40,9 ms. La ficha 032a no dice con qué estadístico se mide, y el presupuesto sigue como `[PREGUNTA]`.
+- **`RenderThreadWaterSolver` no reenvía `RunsSoilMoisture` ni `TakePercolation`.** Hoy es correcto: la GPU no ejecuta la humedad y el valor por defecto dice lo mismo, así que reenviarlo no tendría efecto comprobable. Hará falta en la 039c, cuyo criterio de la partida con GPU fallaría sin ello; ese archivo no está en su lista.
+- Factor de los caminos: espera a la 033a (019c-1b, CA-7; la ficha prevé separarlo en una 019c-1d).
+- Recorte de W cuando baja W_max tras una edición (ADR-0013 D9): hidrología 035. Hash y guardado del suelo: 033b. Cobertura y consumo de las plantas: vegetación 035.
+- Deudas EXACTAS: TD-426 en la 053, TD-487 en la 052 y TD-488 en la 054, con historia propia. TD-434 (molino) y TD-489 (qué hacer tras un fallo) esperan su disparador, que la rama no cumple.
 
 ## Para la principal
-- Cerrar TD-492 al integrar. Los hallazgos 3, 4 y 5 caben en un arreglo de 4 archivos (`SessionWater`, `GpuWaterSolver`, `WaterStepInput`, `SoilStep`).
-- El repaso mira solo lo cambiado y la medida nueva.
+- Al integrar: cerrar TD-492 y poner la 056 en la tabla de la épica de hidrología si no está.
+- Añadir `src/WaterGpu/RenderThreadWaterSolver.cs` a los archivos de la 039c, con el reenvío de `RunsSoilMoisture` y `TakePercolation`.
+- Preguntar al usuario si los 40 ms se miden con la mediana (cumple) o con el p90 (en el límite).
