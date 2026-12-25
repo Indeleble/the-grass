@@ -22,7 +22,7 @@ public sealed class WorkOrdersStableHashTests
 {
     // Pins the bytes of ExportState (CA-T040-7). Changed on purpose by story 050b, which writes the length of each
     // wall section.
-    private const string SavedBytesOnMain = "8F39FCC6015D2557FF8A8BB5E4FA4E3473A1CCEA4A40FC587311FF5C03B1E8AA";
+    private const string PinnedSavedBytes = "8F39FCC6015D2557FF8A8BB5E4FA4E3473A1CCEA4A40FC587311FF5C03B1E8AA";
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];
@@ -111,12 +111,12 @@ public sealed class WorkOrdersStableHashTests
         Assert.NotEqual(Hash(WithWall(Base, material: 0)), Hash(WithWall(Base, material: 1)));
 
     [Fact]
-    public void The_saved_bytes_are_those_of_main()
+    public void The_saved_bytes_have_not_changed()
     {
         var writer = new CanonicalWriter();
         TwoOfEverything(Base).ExportState(writer);
 
-        Assert.Equal(SavedBytesOnMain, Convert.ToHexString(SHA256.HashData(writer.WrittenBytes)));
+        Assert.Equal(PinnedSavedBytes, Convert.ToHexString(SHA256.HashData(writer.WrittenBytes)));
     }
 
     [Fact]

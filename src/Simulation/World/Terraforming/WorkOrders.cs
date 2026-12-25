@@ -78,10 +78,6 @@ public sealed partial class WorkOrders : IHashableState
 
     public int Count => _table.Count;
 
-    /// <summary>The batch the order was confirmed with; the default value if none.</summary>
-    public BatchId BatchOf(WorkOrderId id) =>
-        _table.TryGetRow(id, out var row) ? new BatchId(_batches[row]) : default;
-
     public Walls Walls { get; } = new(Id);
 
     /// <summary>
@@ -147,84 +143,6 @@ public sealed partial class WorkOrders : IHashableState
         }
     }
 
-    /// <summary>Makes the orders one batch, named after the first. Its walls are served before everything else.
-    /// </summary>
-    internal void JoinBatch(IReadOnlyList<WorkOrderId> members)
-    {
-        foreach (var member in members)
-        {
-            if (_table.TryGetRow(member, out var row))
-            {
-                _batches[row] = members[0].Value;
-            }
-        }
-    }
-
-    /// <summary>The orders of the batch of this one, itself among them, by ascending id; only itself if it is of
-    /// none.</summary>
-    internal IReadOnlyList<WorkOrderId> BatchMatesOf(WorkOrderId id)
-    {
-        var batch = BatchOf(id);
-        if (batch == default)
-        {
-            return [id];
-        }
-
-        var members = new List<WorkOrderId>();
-        foreach (var row in _table.LiveRows)
-        {
-            if (_batches[row] == batch.Value)
-            {
-                members.Add(_table.IdAt(row));
-            }
-        }
-
-        return members;
-    }
-
-    /// <summary>Forgets the batch once every one of its orders is finished or cancelled: the batch is no entity
-    /// (CA-16).</summary>
-    internal void ForgetBatchIfDone(WorkOrderId id)
-    {
-        var batch = BatchOf(id);
-        if (batch == default)
-        {
-            return;
-        }
-
-        var rows = new List<int>();
-        foreach (var row in _table.LiveRows)
-        {
-            if (_batches[row] == batch.Value)
-            {
-                rows.Add(row);
-            }
-        }
-
-        if (rows.All(IsEnded) && !rows.Any(HasWallHoldingEarthOfACut))
-        {
-            foreach (var row in rows)
-            {
-                _batches[row] = 0;
-            }
-        }
-    }
-
-    private bool IsEnded(int row) => _states[row] is WorkOrderState.Finished or WorkOrderState.Cancelled;
-
-    // A finished wall gives its material back when it is taken down or moves with its stockpile: what came from a
-    // cut is reserved for the group of the batch, which has to be found again until then.
-    private bool HasWallHoldingEarthOfACut(int row) => Segments.Of(_table.IdAt(row)).ToArray().Any(id =>
-        Segments.TryGet(id, out var segment)
-        && segment is { Task: SegmentTask.Wall, State: SegmentState.Finished }
-        && Segments.ReservationOf(id) is { } reservation
-        && reservation.Sources.Any(source => source.Cut != default));
-
-    // What a cut keeps for the batch is released with its group, which is then still the batch's.
-    private bool IsKeepingEarth(WorkOrderId id) => BatchMatesOf(id)
-        .SelectMany(member => Segments.Of(member).ToArray())
-        .Any(segment => Segments.CommittedOf(segment).Any());
-
     /// <summary>The order, not finished nor cancelled, whose footprint holds the cell: what whoever places a
     /// building or a stockpile has to ask (terraforming, rule 11).</summary>
     public bool TryGetUnfinishedAt(CellIndex cell, out WorkOrderId order)
@@ -278,65 +196,6 @@ public sealed partial class WorkOrders : IHashableState
 
         _footprints[row] = [.. cells.Select(cell => cell.Value).Distinct().Order()];
         return true;
-    }
-
-    /// <summary>Keeps a border that a cancellation left as it is; the order has to be closing.</summary>
-    /// <returns>False, and nothing changes, if the order is not closing.</returns>
-    public bool AddOpenStep(WorkOrderId order, OpenStep step)
-    {
-        ArgumentNullException.ThrowIfNull(step);
-        if (!_table.TryGetRow(order, out var row) || _states[row] != WorkOrderState.Closing)
-        {
-            return false;
-        }
-
-        _openSteps[row] = [.. OpenStepsAt(row).Append(step).OrderBy(one => one.Edge)];
-        return true;
-    }
-
-    /// <summary>The open steps an order left, by edge.</summary>
-    public ImmutableArray<OpenStep> OpenStepsOf(WorkOrderId order) =>
-        _table.TryGetRow(order, out var row) ? OpenStepsAt(row) : [];
-
-    private ImmutableArray<OpenStep> OpenStepsAt(int row) => _openSteps[row].IsDefault ? [] : _openSteps[row];
-
-    /// <summary>The open step that has the cell among its cells or as its edge, with the cause that holds now.
-    /// Reading does not change the state.</summary>
-    /// <param name="currentCause">Works out the cause that holds now from the one kept.</param>
-    public bool TryGetOpenStepAt(CellIndex cell, Func<OpenStep, OpenStepCause> currentCause, out OpenStep step)
-    {
-        ArgumentNullException.ThrowIfNull(currentCause);
-        foreach (var row in _table.LiveRows)
-        {
-            var kept = OpenStepsAt(row).FirstOrDefault(one => one.Edge.Cell == cell || one.Cells.Contains(cell));
-            if (kept is not null)
-            {
-                step = kept with { Cause = currentCause(kept) };
-                return true;
-            }
-        }
-
-        step = null!;
-        return false;
-    }
-
-    /// <summary>Takes the cells out of every open step: another order left them without a vertical drop or
-    /// covered them. A step with no cells left ends; one with some goes on in them.</summary>
-    public void ClearOpenSteps(IReadOnlySet<CellIndex> resolved)
-    {
-        ArgumentNullException.ThrowIfNull(resolved);
-        foreach (var row in _table.LiveRows)
-        {
-            if (OpenStepsAt(row).Length > 0)
-            {
-                _openSteps[row] =
-                [
-                    .. OpenStepsAt(row)
-                        .Select(one => one with { Cells = [.. one.Cells.Where(cell => !resolved.Contains(cell))] })
-                        .Where(one => !one.Cells.IsEmpty),
-                ];
-            }
-        }
     }
 
     public bool TryGetState(WorkOrderId id, out WorkOrderState state)
@@ -416,66 +275,6 @@ public sealed partial class WorkOrders : IHashableState
             }
         }
     }
-
-    /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
-    /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
-    /// another.</summary>
-    public void AppendInServiceOrder(List<SegmentId> into) => AppendInServiceOrder(into, _ => false);
-
-    /// <summary>The same order, except that the cuts that give stone to a wall that waits for it go before the
-    /// walls of their order or batch, whether or not they give all of it (rule 3, point 2).</summary>
-    /// <param name="feedsWall">Whether the segment is such a cut: the caller knows the rock and the walls.</param>
-    public void AppendInServiceOrder(List<SegmentId> into, Func<SegmentId, bool> feedsWall)
-    {
-        ArgumentNullException.ThrowIfNull(into);
-        ArgumentNullException.ThrowIfNull(feedsWall);
-        var batchesDone = new HashSet<long>();
-        foreach (var row in _table.LiveRows)
-        {
-            var batch = _batches[row];
-            if (batch == 0)
-            {
-                AppendPicked(row, feedsWall, into);
-            }
-            else if (batchesDone.Add(batch))
-            {
-                AppendWhere(other => _batches[other] == batch, feedsWall, into);
-                AppendWhere(other => _batches[other] == batch, IsWall, into);
-            }
-
-            foreach (var segment in Segments.Of(_table.IdAt(row)))
-            {
-                if (!feedsWall(segment) && (batch == 0 || !IsWall(segment)))
-                {
-                    into.Add(segment);
-                }
-            }
-        }
-    }
-
-    private void AppendWhere(Func<int, bool> isInGroup, Func<SegmentId, bool> isPicked, List<SegmentId> into)
-    {
-        foreach (var row in _table.LiveRows)
-        {
-            if (isInGroup(row))
-            {
-                AppendPicked(row, isPicked, into);
-            }
-        }
-    }
-
-    private void AppendPicked(int row, Func<SegmentId, bool> isPicked, List<SegmentId> into)
-    {
-        foreach (var segment in Segments.Of(_table.IdAt(row)))
-        {
-            if (isPicked(segment))
-            {
-                into.Add(segment);
-            }
-        }
-    }
-
-    private bool IsWall(SegmentId id) => Segments.TryGet(id, out var segment) && segment.Task == SegmentTask.Wall;
 
     // The transition table of an order. "Confirmed to finished" is only for an order without changes, which
     // is already finished when it is created.

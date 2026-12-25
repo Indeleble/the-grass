@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -48,7 +49,7 @@ public static class ReleaseStalledEarth
 {
     public static void Register(CommandTypeRegistry types)
     {
-        System.ArgumentNullException.ThrowIfNull(types);
+        ArgumentNullException.ThrowIfNull(types);
         types.Register<ReleaseStalledEarthCommand, WorkOrders>(
             ReleaseStalledEarthCommand.Declaration, ReleaseStalledEarthCommand.CheckShape);
     }
@@ -59,7 +60,7 @@ public static class ReleaseStalledEarthCodec
 {
     public static void AddTo(CommandCodecs codecs)
     {
-        System.ArgumentNullException.ThrowIfNull(codecs);
+        ArgumentNullException.ThrowIfNull(codecs);
         codecs.Add(new Codec());
     }
 
