@@ -1,6 +1,6 @@
 # Historia 057: Un trazo que vuelve sobre sí mismo no pierde vértices al construirse
 
-> **Épica**: herramientas-de-trazado · **Estado**: Implementada (2026-12-20, sesión r459) · **Capa**: Núcleo (caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: S-M (Opus; cambia el estado de la partida y su hash)
+> **Épica**: herramientas-de-trazado · **Estado**: Hecha (2026-12-25) · **Capa**: Núcleo (caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: S-M (Opus; cambia el estado de la partida y su hash)
 > **Origen**: aviso de la sesión r434 al arreglar n2 de `production/informes/revisiones/previa-r434-caminos-038.md`. El test de propiedad de la 038 (400 trazos, `Random(434)`) halló que `RoadPlanJunctions.SubAxis` y `AddSplitRoad` situaban un punto por el vértice **más cercano del eje**, y en un trazo que vuelve sobre sí mismo la red perdía vértices (arreglado en la 038 solo para las piezas del plano). El mismo patrón sigue en `BuildRoadHandler.cs:150-164`, `EditRoadHandlers.cs:267-268` y `RoadPlanJunctions.NodesAlong`.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), `logistica/caminos` (aprobada) · **ADR**: ADR-0016 (aprobado)
 
@@ -49,3 +49,6 @@ Depende de: 038 (integrada). Va antes de la 052 (publicar las piezas de la red) 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (la principal mide el hash del día 1)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

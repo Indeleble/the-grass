@@ -1,7 +1,7 @@
 # Historia 087a: La banda de un trazo con ancho: sus celdas
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Capa**: Base (geometría compartida)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -66,3 +66,6 @@ Autorrevisión de la sesión (sin subagentes): `comprobar-premisas.ps1` sin hall
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: sin cambio de celdas ni de hash)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

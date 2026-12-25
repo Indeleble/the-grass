@@ -20,7 +20,7 @@
           "guide_distance_step_m", "auto_angle_snap_deg", "guide_visible_length_m", "auto_perpendicular_enabled",
           "height_step_m", "min_stroke_width_m", "max_stroke_width_m", "stroke_width_step_m",
           "default_trench_width_m", "default_trench_depth_m", "max_trench_depth_m", "min_area_m2",
-          "default_wall_material"
+          "default_wall_material", "plan_view", "magnet_view", "trench_view"
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
@@ -40,7 +40,75 @@
           "default_trench_depth_m": { "type": "number", "minimum": 0.05, "maximum": 20, "x-class": "natural" },
           "max_trench_depth_m": { "type": "number", "minimum": 0.05, "maximum": 20, "x-class": "natural" },
           "min_area_m2": { "type": "number", "minimum": 1, "maximum": 50, "x-class": "natural" },
-          "default_wall_material": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+          "default_wall_material": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "plan_view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unknown_colour", "buildable_colour", "adjusted_colour", "not_buildable_colour", "changing_colour",
+              "plan_opacity", "border_shade", "pattern_shade", "pattern_tile_m", "ghost_border_opacity",
+              "pending_opacity_factor", "label_lift_m", "label_pixel_size_m", "label_font_size_px", "label_outline_px",
+              "orbit_mark_colour", "orbit_mark_opacity", "orbit_mark_radius_px", "orbit_mark_thickness_ratio"
+            ],
+            "properties": {
+              "unknown_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "buildable_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "adjusted_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "not_buildable_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "changing_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "plan_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "border_shade": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+              "pattern_shade": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+              "pattern_tile_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
+              "ghost_border_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "pending_opacity_factor": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "label_lift_m": { "type": "number", "minimum": 0, "maximum": 20, "x-class": "natural" },
+              "label_pixel_size_m": { "type": "number", "minimum": 0.001, "maximum": 1, "x-class": "natural" },
+              "label_font_size_px": { "type": "integer", "minimum": 8, "maximum": 128, "x-class": "natural" },
+              "label_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" },
+              "orbit_mark_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "orbit_mark_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "orbit_mark_radius_px": { "type": "number", "minimum": 4, "maximum": 100, "x-class": "natural" },
+              "orbit_mark_thickness_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" }
+            }
+          },
+          "magnet_view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ring_colour", "ring_opacity", "ring_width_ratio", "icon_colour", "refused_icon_colour", "icon_lift_m",
+              "icon_side_m", "label_pixel_size_m", "label_font_size_px", "label_outline_px", "label_offset_px"
+            ],
+            "properties": {
+              "ring_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "ring_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "ring_width_ratio": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "x-class": "natural" },
+              "icon_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "refused_icon_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "icon_lift_m": { "type": "number", "minimum": 0, "maximum": 20, "x-class": "natural" },
+              "icon_side_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
+              "label_pixel_size_m": { "type": "number", "minimum": 0.001, "maximum": 1, "x-class": "natural" },
+              "label_font_size_px": { "type": "integer", "minimum": 8, "maximum": 128, "x-class": "natural" },
+              "label_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" },
+              "label_offset_px": { "type": "integer", "minimum": 0, "maximum": 500, "x-class": "natural" }
+            }
+          },
+          "trench_view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "warning_lift_m", "warning_pixel_size_ratio", "warning_font_size_px", "warning_outline_px",
+              "cursor_offset_px", "cursor_outline_px"
+            ],
+            "properties": {
+              "warning_lift_m": { "type": "number", "minimum": 0, "maximum": 20, "x-class": "natural" },
+              "warning_pixel_size_ratio": { "type": "number", "minimum": 0.0001, "maximum": 0.01, "x-class": "natural" },
+              "warning_font_size_px": { "type": "integer", "minimum": 8, "maximum": 128, "x-class": "natural" },
+              "warning_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" },
+              "cursor_offset_px": { "type": "integer", "minimum": 0, "maximum": 200, "x-class": "natural" },
+              "cursor_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" }
+            }
+          }
         }
       }
     }

@@ -53,7 +53,7 @@ public class RoadToolFeedTests
         _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
         _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
         _view = new RecordingView(_registry.View);
-        var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape)
+        var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape, 0)
         {
             NewExecutor = () => _executor,
             EvaluatorFor = _ => _evaluator,
@@ -437,6 +437,32 @@ public class RoadToolFeedTests
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
         Assert.False(changed);
         Assert.Single(_feed.Queued);
+    }
+
+    // CA-H105-2: a returned plan declares its region before it is asked about, so it never fails over the chunks the
+    // replica forgot while the tool had no plan.
+    [Fact]
+    public void AReturnedPlan_WaitsForItsRegion_AndIsNeverAFailedQuery()
+    {
+        SentPlan();
+        var ticket = Assert.Single(_orders.Queued).Ticket;
+        _feed.Frame(toolOpen: true);
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+
+        _outcomes.Add(new CommandOutcome(ticket, false, BuildRoadRejections.NotBuildable, 0));
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+
+        Assert.True(_feed.HasPlan);
+        Assert.Null(_feed.Result);
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+        Assert.True(_feed.Result!.Succeeded);
     }
 
     // A plan with no problems, confirmed and sent: its order waits in the queue.

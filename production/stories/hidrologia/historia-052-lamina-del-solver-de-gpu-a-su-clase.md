@@ -1,18 +1,18 @@
 # Historia 052: La lámina del solver de GPU pasa a su propia clase (deuda TD-487)
 
 > **Épica**: hidrología · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
-> **Origen**: TD-487 (`production/informes/deuda-tecnica.md`). Su disparador («la próxima historia que lo toque») se cumple: la 002 de obras-hidráulicas (`sesion/r697-acequia-002`) toca `GpuWaterSolver.cs` (ahora 459 líneas) y la 011 de obras-hidráulicas lo vuelve a tocar.
+> **Origen**: TD-487 (`production/informes/deuda-tecnica.md`). Su disparador («la próxima historia que lo toque») se cumple: la 002 de obras-hidráulicas (ya en `main`) toca `GpuWaterSolver.cs` (469 líneas en `af97825f`, r789) y la 011 de obras-hidráulicas lo vuelve a tocar.
 > **Especificación**: `agua/hidrologia` (aprobada) · **ADR**: ADR-0001, ADR-0029
 > **Última actualización**: 2026-12-23 (r713: creada)
 
 ## Criterios de aceptación
 - [ ] CA-H052-1: el estado de la lámina de `GpuWaterSolver` (`_requestedSheet`, `_sheetStep`, `_sheetReads`, `CaptureSheet`, `Sheet(...)`, `RequestSheet`, `TryTakeSheet`, `WaitSheet`) vive en una clase interna nueva de `src/WaterGpu/`; `GpuWaterSolver` solo delega. La API pública no cambia.
-- [ ] CA-H052-2: ningún comportamiento cambia: los tests de lámina, de paridad con la gemela y el arnés `WaterGpu.Harness` pasan sin tocar sus aserciones; el hash de la partida no cambia.
-- [ ] CA-H052-3: la lámina sale entera de `GpuWaterSolver.cs` (campos `_requestedSheet` y `_sheetStep`/`_sheetReads`, `RequestSheet`, `TryTakeSheet`, `WaitSheet`, `CaptureSheet`, `Sheet` y sus reinicios) sin cambiar nada más, y el recuento de líneas del archivo baja en al menos 35 (hoy 459; se espera en torno a 420). No se fija un límite absoluto: ningún `.editorconfig` ni documento lo escribe. `[PREGUNTA: aplicada la recomendada: medir la bajada, no un tope de 400; una extracción mayor (p. ej. los resúmenes) sería otra historia]`
-- [ ] Test primero: uno de caracterización que falle por una aserción real (p. ej. el contrato de `RequestSheet` en el paso en curso y en el terminado sobre la clase nueva, con la clase nueva como firma vacía) antes de mover el código.
+- [ ] CA-H052-2: ningún comportamiento cambia: pasan, sin tocar sus aserciones, los casos de lámina y de salida de `tests/WaterGpu.Harness` (`--case sheet,late-readback,owed-on-exit,save-gpu-load-cpu,summary-equals-twin,render-thread,invalid-in-game,surface-released`). El informe pega la salida. El hash de SimCli no prueba nada aquí: no usa la GPU.
+- [ ] CA-H052-3: en `GpuWaterSolver.cs` no queda ninguna aparición de `_requestedSheet`, `_sheetStep`, `_sheetReads`, `CaptureSheet` ni del decodificador `Sheet(long, byte[])` (Grep vacío); `RequestSheet`, `TryTakeSheet` y `WaitSheet` solo comprueban el fallo y delegan. La clase nueva expone también lo que `GpuWaterSolver` usa de `_sheetReads` fuera de la lámina: `Owed` (`ReadsOwed`, TD-514) y `Dispose`. El informe anota las líneas antes y después (469 en `af97825f`), sin mínimo. `[PREGUNTA: aplicada la recomendada: sin tope ni bajada mínima de líneas; una extracción mayor (p. ej. los resúmenes) sería otra historia]`
+- [ ] Test primero: caso nuevo del arnés `sheet-reads`: pedir la lámina del paso terminado la entrega ya; la del paso en curso, solo al acabar; tras reiniciar, ninguna. Con la clase nueva como firma vacía falla el primer supuesto.
 
 ## Archivos
-Recuento contra `sesion/r697-acequia-002` (rama sin integrar; la historia espera a que esté integrada y limpia, regla 6): 2 de producción.
+Recontados contra `af97825f` (r789; la 002 de obras-hidráulicas ya está integrada): 2 de producción. El test de la clase nueva necesita GPU: va en `tests/WaterGpu.Harness` (`dotnet test` no lo cubre).
 - src/WaterGpu/GpuWaterSolver.cs
 - src/WaterGpu/GpuWaterSheetReads.cs (nuevo; nombre orientativo)
 Tests: `tests/Simulation.Tests/Water/` o `tests/WaterGpu.Harness/` (los de lámina existentes; uno nuevo de la clase).
@@ -25,7 +25,7 @@ Tests: `tests/Simulation.Tests/Water/` o `tests/WaterGpu.Harness/` (los de lámi
 - Cierra TD-487. `comprobar-deuda.ps1` con los archivos de arriba.
 
 ## Dependencias
-- Depende de: 002 de obras-hidráulicas integrada. **Debe ir antes de la 011 de obras-hidráulicas** (que toca `GpuWaterSolver.cs`) y de la 012a.
+- Depende de: 002 de obras-hidráulicas integrada (cumplido). **Debe ir antes de la 011 de obras-hidráulicas** (que toca `GpuWaterSolver.cs`) y de la 012a.
 - Desbloquea: 053; obras-hidráulicas 011.
 - Serie: 052 → 053 → obras-hidráulicas 011 → 012a (todas tocan `GpuWaterSolver.cs`; en serie, nunca en paralelo). La fila de la épica la escribe la principal al integrar.
 

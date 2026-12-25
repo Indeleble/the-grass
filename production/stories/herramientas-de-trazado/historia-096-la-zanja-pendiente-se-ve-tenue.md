@@ -1,7 +1,7 @@
 # Historia 096: Con la herramienta de caminos, la zanja sin confirmar se ve tenue y «pendiente»
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 095)
+> **Estado**: Lista (la 095 está en `main`; recontada contra `f39cc591` por r769: 3 archivos, las premisas siguen y `PlanDrawing.Redraw` ya admite `pending`). En serie tras la 105 y la 104 (`TerrainPlanController.cs`)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: S
@@ -32,11 +32,12 @@
 Producción: 3 (≤ 5).
 - src/Presentation/Tools/TrenchSight.cs
 - src/Presentation/Tools/TerrainPlanController.cs (`View` con cualquier subherramienta)
-- src/Game/Tools/TerrainToolNode.cs (pasa el estado al dibujo)
+- src/Game/Tools/TerrainToolNode.cs (pasa el estado al dibujo; si la 097 se integra antes y el dibujo pasa a `TrenchOverlay.cs`, es ese archivo)
 Tests: `TrenchSightTests.cs` y `TerrainPlanControllerTests.cs` en `tests/Presentation.Tests/Tools/`.
 
 ## Dependencias
-Depende de: 095 (parámetro de `PlanDrawing` y clave de texto). En serie con 097 y 088e2 (`TerrainToolNode.cs`).
+Depende de: 095 (parámetro de `PlanDrawing` y clave de texto). En serie con 097 y 088e2 (`TerrainToolNode.cs`), y con 098 y 100b (`TrenchSight.cs`).
+Repaso r788 contra `af97825f` (leído, sin ejecutar): el defecto sigue (`TrenchSight.cs:65`, `TerrainPlanController.cs:82-86`); `TerrainPlanController.cs` lo reclama `r774-herramientas-105-104`, sin integrar: **no se puede lanzar hasta integrarla**.
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.

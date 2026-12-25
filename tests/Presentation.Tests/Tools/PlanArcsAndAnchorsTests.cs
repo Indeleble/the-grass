@@ -117,7 +117,7 @@ public class PlanArcsAndAnchorsTests
         _plan.PlacePoint(0, 0);
         _plan.PlaceArc(10, 0, AdjustedArc);
 
-        Assert.True(_plan.TryStepBack(undoesPoints: true));
+        Assert.True(_plan.TryStepBack());
 
         Assert.Equal([new Mm2(0, 0)], _plan.CurrentStroke);
         Assert.Empty(_plan.CurrentPlanStroke!.Spans);
@@ -312,7 +312,7 @@ public class PlanArcsAndAnchorsTests
 
         _plan.Reopen(stroke, StrokeEnd.End);
 
-        Assert.True(_plan.TryStepBack(undoesPoints: true));
+        Assert.True(_plan.TryStepBack());
         Assert.Same(stroke, Assert.Single(_plan.Strokes));
         Assert.Empty(_plan.CurrentStroke);
     }

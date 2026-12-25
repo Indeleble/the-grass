@@ -85,7 +85,8 @@ $bateria = Get-Bateria
 $veredictos = @()
 foreach ($f in Get-ChildItem $carpeta -Filter 'historia-*.md' | Sort-Object Name) {
     $texto = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
-    if ($texto -notmatch '(?m)^> \*\*Estado\*\*:\s*\**\s*Implementada') { continue }
+    # Some cards keep the whole header on one line, so the state may not open it.
+    if ($texto -notmatch '(?m)^>[^\r\n]*?\*\*Estado\*\*:\s*\**\s*Implementada') { continue }
     $id = Get-IdDeHistoria $f.Name
     $problemas = @(Get-Problemas $f.FullName $texto)
     $veredicto = if ($problemas.Count -gt 0) { 'BLOCKED' } elseif (-not $bateria.Ok) { 'NOT ASSESSED' } else { 'COMPLETE' }
@@ -108,7 +109,9 @@ foreach ($id in $cerrar) {
     $v = $veredictos | Where-Object { $_.Id -eq $id } | Select-Object -First 1
     if (-not $v -or $v.Veredicto -ne 'COMPLETE') { Write-Host "RECHAZADA $id : no esta COMPLETE ($(if ($v) { $v.Veredicto + ' ' + $v.Motivo } else { 'no es Implementada' }))."; continue }
     $texto = [System.IO.File]::ReadAllText($v.Archivo, [System.Text.Encoding]::UTF8)
-    $texto = [regex]::Replace($texto, '(?m)^> \*\*Estado\*\*:.*$', "> **Estado**: Hecha ($fecha)", 1)
+    # A state line of its own is replaced whole; inside a shared line, only up to the next field.
+    $patron = if ($texto -match '(?m)^> \*\*Estado\*\*:') { '(?m)^(> )\*\*Estado\*\*:[^\r\n]*' } else { "(?m)^(>[^\r\n]*?)\*\*Estado\*\*:[^$([char]0x00B7)\r\n]*?(?=\s*$([char]0x00B7)|\r?$)" }
+    $texto = ([regex]$patron).Replace($texto, ('${1}' + "**Estado**: Hecha ($fecha)"), 1)
     $aceptado = if ($Notas) { $Notas } else { 'cierre en lote, sin notas' }
     $texto = $texto.TrimEnd() + "`n`n## Notas de cierre`n**Cerrada**: $fecha (cierre en lote) $([char]0x00B7) **Evidencias**: $($bateria.Nombre) (commit $($bateria.Commit)), comprobar-historia y comprobar-premisas sin problemas $([char]0x00B7) **Revisi$([char]0x00F3)n**: secci$([char]0x00F3)n Revisi$([char]0x00F3)n de c$([char]0x00F3)digo de esta ficha $([char]0x00B7) **Aceptado por el usuario**: $aceptado`n"
     [System.IO.File]::WriteAllText($v.Archivo, $texto, $utf8)

@@ -1,7 +1,7 @@
 # Historia 079: El plano manda un tramo por cada par de nodos (dos nodos por curva generada)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de que la 079b esté integrada y limpia (la 078 ya lo está) (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
+> **Estado**: Lista, en espera de que la 079b y las ramas `r774` (`RoadPlanController.cs`) y `r778` (074, `SectionEnds.cs`) estén integradas y limpias (la 078 ya lo está; repaso r789, 2026-12-25) (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
 > **Capa**: Presentación y Núcleo (CA-7b, `SectionEnds.cs`; previa r619, m3)
 > **Tipo**: Lógica (con captura: cambia lo que se ve en los nodos)
 > **Estimación**: S-M
@@ -37,9 +37,11 @@
 Producción: 4, contados por r617 contra `main` `da82bcff` (antes 3, contra `ca494cb0`).
 - src/Presentation/Tools/RoadPlanAssembler.cs (`Rounded`, `:106-127`, y `AsPlaced`, `:58-66`, pasan por `StrokeNodes.Split(stroke, StrokeNodeLimits)`; un `AssembledStroke` por tramo; la separación llega de `IRoadRulesReader.MinNodeSpacingMm`)
 - src/Presentation/Tools/PlanGhost.cs (`PlanCut.AssemblerOf`, `:208-209`, pasa la separación al ensamblador)
-- src/Presentation/Tools/RoadPlanController.cs (`:124`, `:125` con la 018b-2a: construye su propio ensamblador, sin pasar por `PlanCut.AssemblerOf`; recibe la misma separación)
+- src/Presentation/Tools/RoadPlanController.cs (`:140` en `main` `af97825f`; lo tiene reclamado r774: construye su propio ensamblador, sin pasar por `PlanCut.AssemblerOf`; recibe la misma separación)
 - src/Simulation/Roads/SectionEnds.cs (CA-7b: el nodo del plano no se une a la red). Si la tangente de una primitiva en su extremo hay que sacarla de `RoadPlanJunctions.TangentBranch` a un sitio común para no duplicarla, `RoadPlanJunctions.cs` es el 5.º archivo (≤ 5; r624).
 `PlanConfirmation.cs` (`:87`, `:153`) y `PlanMarkModel.cs` (`:309`) usan `Assemble` sin cambio de firma: compilan igual. Tests: `tests/Presentation.Tests/Tools/PlanCurveNodesTests.cs` (nuevo) y los revisados de la 039, 043, 046 y 050.
+
+**Al empezar (r789):** la 074 (r778, sin integrar) reescribe `SectionEnds.cs` (unas 120 líneas), añade `PlanEndGroups.cs` (los extremos que se unen entre sí comparten parada) y toca `RoadPlanEndJoins.cs`, `SectionResolver.cs` y `RoadPlanTopology.cs`. Las líneas de `SectionEnds.cs` citadas en CA-7b son de antes: se releen, se comprueba que el «nodo del plano» no entra en esos grupos y se recuentan los archivos; si salen más de 5, se parte CA-7b y CA-7 en una historia de Simulación propia, anterior a esta. La 079b toca además `RoadPlanJunctions.cs`, que es el 5.º archivo posible: van en serie.
 
 ## Coste (aviso para la 076)
 Partir no abarata el fantasma por sí solo: `RoadPlanPieces.Of` sigue recorriendo el plano entero, y con 39 tramos en vez de 1 el cruce de cada tramo con los demás (`SectionResolver.PlanCrossingsWith`) pasa de unas 18 000 comprobaciones de cuerdas (el trazo consigo mismo) a unas 50 000 (estimación r588, sin medir). La geometría puede salir igual o peor hasta la 056; la malla debería bajar mucho (piezas de unos 14 vértices en vez de una de 380). CA-8 lo mide.

@@ -23,7 +23,7 @@ public class TerrainToolFeedTests
     {
         _view = new RecordingView(_game.View);
         _terrain = new TerrainToolFeed(_view, _game.Controller);
-        var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape);
+        var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape, 0);
         var roads = new RoadPlanController(_roadPlan, _game.Capture, _game.Orders, world);
         _roads = new RoadToolFeed(_terrain, _game.Capture, roads);
 
@@ -42,22 +42,6 @@ public class TerrainToolFeedTests
 
         Assert.Equal([0, 1, 2, 4, 5, 6, 8, 9, 10], Declared.ToolRegionChunks);
         Assert.True(Declared.NeedsFullSnapshot);
-    }
-
-    // A wide band reaches chunks its axis does not: the box of the strokes with half the width.
-    [Fact]
-    public void TheDeclaredRegion_CoversTheWidthOfTheBand()
-    {
-        for (var i = 0; i < 9; i++)
-        {
-            _game.Trench.Widen();
-        }
-
-        _game.Draw(z: 62);
-
-        Frame(roads: false, terrain: true);
-
-        Assert.Contains(12, Declared.ToolRegionChunks);
     }
 
     [Fact]

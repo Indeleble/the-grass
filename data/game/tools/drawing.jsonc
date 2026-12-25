@@ -44,6 +44,72 @@
 
       // What the free wall is drawn of: one of wall_materials of world/terraforming/terraforming.jsonc.
       "default_wall_material": "stone",
+
+      // How what the tools draw looks (rules 3, 7 and 11) and the mark of the orbit (camera rule 4). Greybox values.
+      "plan_view": {
+        // As #rrggbb. The classes differ in hue and in lightness; each has its own pattern as well, set by the code.
+        "unknown_colour": "#cccccc",
+        "buildable_colour": "#59a6f2",
+        "adjusted_colour": "#fabf33",
+        "not_buildable_colour": "#e6404c",
+        // A built road the plan splits or joins (ADR-0017 D9).
+        "changing_colour": "#b373f2",
+
+        // From 0, transparent, to 1, opaque.
+        "plan_opacity": 0.85,
+        // What is left of the colour in the border of a piece and in the dark pixels of a pattern.
+        "border_shade": 0.45,
+        "pattern_shade": 0.55,
+        // Metres of the map over which a pattern repeats.
+        "pattern_tile_m": 1,
+        // The border of the ghost, fainter than that of what is placed.
+        "ghost_border_opacity": 0.35,
+        // What is left of the opacity of the pieces and their borders while the plan is that of another tool. The texts
+        // are not faded, so that "pending" is read.
+        "pending_opacity_factor": 0.45,
+
+        // The texts over each part of the plan.
+        "label_lift_m": 3,
+        "label_pixel_size_m": 0.02,
+        "label_font_size_px": 48,
+        "label_outline_px": 12,
+
+        // The ring on the point an orbit turns around: its radius on the screen, and its width as a part of it.
+        "orbit_mark_colour": "#ffd933",
+        "orbit_mark_opacity": 0.9,
+        "orbit_mark_radius_px": 24,
+        "orbit_mark_thickness_ratio": 0.2,
+      },
+
+      // The mark of the magnet (rule 11): the ring with its real radius, the icon of the join and its text.
+      "magnet_view": {
+        "ring_colour": "#ffffff",
+        "ring_opacity": 0.9,
+        // The width of the band as a part of the radius.
+        "ring_width_ratio": 0.08,
+        "icon_colour": "#ffffff",
+        // Warmer, for what cannot be joined; its shape says it too.
+        "refused_icon_colour": "#ff7373",
+        "icon_lift_m": 3,
+        "icon_side_m": 1.6,
+        "label_pixel_size_m": 0.02,
+        "label_font_size_px": 48,
+        "label_outline_px": 12,
+        // From the point to the start of the text.
+        "label_offset_px": 60,
+      },
+
+      // The texts of the terrain tool: the warnings over the trench and the size next to the cursor.
+      "trench_view": {
+        "warning_lift_m": 3,
+        // The warning keeps its size on the screen at any distance: this is the size of one of its pixels at that
+        // fixed scale of the engine.
+        "warning_pixel_size_ratio": 0.0005,
+        "warning_font_size_px": 48,
+        "warning_outline_px": 12,
+        "cursor_offset_px": 20,
+        "cursor_outline_px": 6,
+      },
     },
   ],
 }

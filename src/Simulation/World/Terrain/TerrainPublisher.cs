@@ -98,7 +98,7 @@ public sealed class TerrainPublisher : IStatePublisher
             for (var column = 0; column < side; column++)
             {
                 var cell = new CellIndex(firstCell + (row * _terrain.Shape.WidthCells) + column);
-                _substrate[(row * side) + column] = SubstrateInSight(cell);
+                _substrate[(row * side) + column] = _terrain.Column(cell).SubstrateInSight;
             }
         }
 
@@ -116,16 +116,5 @@ public sealed class TerrainPublisher : IStatePublisher
         _column.Read(_terrain, chunk);
         _column.Write(writer, chunk.Value, version);
         _columnSent[chunk.Value] = version;
-    }
-
-    private byte SubstrateInSight(CellIndex cell)
-    {
-        var column = _terrain.Column(cell);
-        if (column.FillCount > 0)
-        {
-            return column.FillFromTop(0).Substrate;
-        }
-
-        return column.TopLayerThickness > 0 ? column.TopLayerSubstrate : column.BottomSubstrate;
     }
 }

@@ -47,6 +47,7 @@ public partial class CameraNode : Camera3D
             ground, layout, water, side, new CameraViewport(settings.FieldOfViewDeg, (int)size.X, (int)size.Y));
 
         _controller = new CameraController(settings, controls, world, new EngineRealTime());
+        _marker.Attach(BaseGameContent.DrawingTool(game.Content).PlanView);
         _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);
 
         _resolver = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
@@ -63,6 +64,9 @@ public partial class CameraNode : Camera3D
 
     /// <summary>The profile of the active tool, to resolve "back" with; without one, the profile with no tool.</summary>
     public Func<InputProfile>? ActiveProfile { get; set; }
+
+    /// <summary>While its dialog is open, neither the camera nor the clock takes a key (rule 15).</summary>
+    public DialogInputGuard? DialogGuard { get; set; }
 
     /// <summary>What the render uploads first: the pivot and the ground in view (valid once <see cref="Attach"/> has run).</summary>
     public UploadFocus UploadFocus => _controller!.UploadFocus;
@@ -81,7 +85,17 @@ public partial class CameraNode : Camera3D
             return;
         }
 
-        controller.Tick(TimeSpan.FromSeconds(delta));
+        // With a dialog open the camera does not move, neither by the edge of the screen nor by a key already held,
+        // and a drag under way ends there.
+        if (DialogGuard?.Blocks == true)
+        {
+            controller.CancelGesture();
+        }
+        else
+        {
+            controller.Tick(TimeSpan.FromSeconds(delta));
+        }
+
         CopyToEngine(controller);
         ShowMarker(controller);
     }
@@ -155,10 +169,14 @@ public partial class CameraNode : Camera3D
     private void OnKeyPressed(KeyPress press)
     {
         var textFieldFocused = _input.TextFieldHasFocus;
-        _controller!.KeyChanged(press, down: true, textFieldFocused);
-        if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+        // Asked before "back", which closes the dialog: the key that closes it goes no further.
+        if (DialogGuard?.Delivers(down: true) != false)
         {
-            _timeActions.Handle(action, textFieldFocused);
+            _controller!.KeyChanged(press, down: true, textFieldFocused);
+            if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+            {
+                _timeActions.Handle(action, textFieldFocused);
+            }
         }
 
         // With a text field active, Escape is the field's (CA-H081b-3).
@@ -182,7 +200,17 @@ public partial class CameraNode : Camera3D
     private void OnButtonReleased(PointerButton button, ScreenPoint point) =>
         _controller!.ButtonChanged(button, point, KeyModifiers.None, down: false);
 
-    private void OnPointerMoved(ScreenPoint point) => _controller!.PointerMoved(point);
+    private void OnPointerMoved(ScreenPoint point)
+    {
+        // The movement may arrive before the frame that sees the dialog. The pointer is still followed, so the edges
+        // scroll from where it is once the dialog closes.
+        if (DialogGuard?.Blocks == true)
+        {
+            _controller!.CancelGesture();
+        }
+
+        _controller!.PointerMoved(point);
+    }
 
     private void OnWheelTurned(float steps, KeyModifiers modifiers, ScreenPoint point)
     {

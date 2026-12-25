@@ -1,7 +1,7 @@
 # Historia 048: Al cargar una partida, el agua ve las obras guardadas
 
 > **Rama**: `sesion/r355-hidrologia-048` · **Última actualización**: 2026-12-19
-> **Épica**: hidrología · **Estado**: Implementada (prioridad: serio; bloquea construir sobre guardado y obras con agua: 047, 033b, 034b) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: hidrología · **Estado**: Hecha (2026-12-25) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: hallazgo S1 (serio) de `2026-12-19-hidrologia-revision-independiente.md` (r354): `CpuWaterSolver.cs:84` (`_bed` solo se rellena en el constructor) y `:111-126` (`Load` copia el agua, no el lecho); igual en `src/WaterGpu/GpuWaterSolver.cs:63,106`; `SessionWater.cs:44` construye el solver con `BedOf(terrain)` al montar; `SessionLoad.cs:44` monta el valle de la semilla y luego importa las secciones; `TerrainGridSaving.cs:37-55` carga ediciones «sin anotar cambios»; `WaterSaving.cs:124` (`RebuildDerived`) no hace nada.
 > **Especificación**: `agua/hidrologia` (aprobada) · **ADR**: ADR-0029 (criterio 4: guardar y cargar da el mismo hash), TR-guardado-002
 
@@ -87,3 +87,6 @@ Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterPro
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (pendiente de la principal: día 1, semilla 1)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración. (autorrevisión hecha; falta la independiente)
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)

@@ -13,29 +13,24 @@ internal sealed class SectionResolver
     private readonly long _spacingSquared;
     private readonly Mm2[] _axis;
     private readonly List<NearSection> _withNodesToJoin;
-    private readonly SectionEnds _ends;
 
-    /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
-    public SectionResolver(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, Mm2[][] planAxes, int index)
+    public SectionResolver(SectionContext section)
     {
-        _section = new SectionContext(roads, rules, plan, planAxes, index);
-        _roads = roads;
-        _spacingSquared = _section.SpacingSquared;
-        _axis = _section.Axis;
+        _section = section;
+        _roads = section.Roads;
+        _spacingSquared = section.SpacingSquared;
+        _axis = section.Axis;
         // A road joins the end of a footbridge it passes by; a footbridge passes over the nodes of a road.
-        _withNodesToJoin = _section.Section.TypeId == rules.Footbridge?.TypeId ? _section.OnItsLevel : _section.Near;
-        _ends = new SectionEnds(_section);
+        _withNodesToJoin = section.Section.TypeId == section.Rules.Footbridge?.TypeId ? section.OnItsLevel : section.Near;
     }
 
-    /// <summary>The ends of this section moved onto other sections of the plan, which pass through them.</summary>
-    public IReadOnlyList<PlanEndJoin> PlanJoins => _ends.PlanJoins;
-
-    /// <param name="joins">The ends of every section of the plan joined onto another one.</param>
-    public RoadSectionTopology Resolve(IReadOnlyList<PlanEndJoin> joins)
+    /// <param name="ends">The stops of the two ends of this section.</param>
+    /// <param name="plan">The ends of every section of the plan, with those joined to each other.</param>
+    public RoadSectionTopology Resolve((RoadStop Start, RoadStop End) ends, PlanEndStops plan)
     {
-        var (start, end) = (_ends.Start, _ends.End);
-        var ordered = PassedNodes().Concat(Crossings()).Concat(PlanCrossings(joins)).Concat(SelfCrossings())
-            .Concat(JoinedEnds(joins))
+        var (start, end) = ends;
+        var ordered = PassedNodes().Concat(Crossings()).Concat(PlanCrossings(plan.Meetings)).Concat(SelfCrossings())
+            .Concat(JoinedEnds(plan.Joins))
             .OrderBy(stop => stop.Chord)
             .ThenBy(stop => stop.FromChordStart)
             .ThenBy(stop => stop.Stop.Kind)
@@ -128,11 +123,11 @@ internal sealed class SectionResolver
     }
 
     // Two sections of the plan that cross share a new node there, worked out the same from either of them.
-    private IEnumerable<InteriorStop> PlanCrossings(IReadOnlyList<PlanEndJoin> joins) =>
+    private IEnumerable<InteriorStop> PlanCrossings(IReadOnlyList<PlanEndJoin> meetings) =>
         Enumerable.Range(0, _section.PlanAxes.Length).Where(other => other != _section.Index)
-            .SelectMany(other => PlanCrossingsWith(other, joins));
+            .SelectMany(other => PlanCrossingsWith(other, meetings));
 
-    private IEnumerable<InteriorStop> PlanCrossingsWith(int otherIndex, IReadOnlyList<PlanEndJoin> joins)
+    private IEnumerable<InteriorStop> PlanCrossingsWith(int otherIndex, IReadOnlyList<PlanEndJoin> meetings)
     {
         var other = _section.PlanAxes[otherIndex];
         for (var i = 0; i + 1 < _axis.Length; i++)
@@ -141,7 +136,7 @@ internal sealed class SectionResolver
             {
                 var point = SameFromEitherSide(_axis[i], _axis[i + 1], other[j], other[j + 1]);
                 if (point is { } at && at != _axis[0] && at != _axis[^1] && !IsOnTheNetwork(at)
-                    && !IsAJoinedEnd(at, otherIndex, joins))
+                    && !IsAJoinedEnd(at, otherIndex, meetings))
                 {
                     var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
                     yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
@@ -150,10 +145,10 @@ internal sealed class SectionResolver
         }
     }
 
-    // An end joined onto another section is their only junction there: a crossing of the two closer than the
+    // Where two sections meet at a joined end is their only junction there: a crossing of the two closer than the
     // spacing, as a stroke that crosses and ends just past, is that same end (as IsTheEnd on the network).
-    private bool IsAJoinedEnd(Mm2 crossing, int other, IReadOnlyList<PlanEndJoin> joins) =>
-        joins.Any(join => join.IsBetween(_section.Index, other)
+    private bool IsAJoinedEnd(Mm2 crossing, int other, IReadOnlyList<PlanEndJoin> meetings) =>
+        meetings.Any(join => join.IsBetween(_section.Index, other)
             && RoadPlanTopology.SquaredDistance(crossing, join.Foot) < _spacingSquared);
 
     // The ends of other sections joined onto this one are new nodes it passes through (rule 11, «Unión de extremos»).

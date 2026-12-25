@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using TheGrass.Content;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
@@ -13,25 +14,13 @@ namespace TheGrass.Game.Tools;
 /// </summary>
 public partial class MagnetMarker : Node3D
 {
-    // Technical values of the greybox: the ring floats over the ground like the plan does (and a little higher, so it is
-    // drawn over it), is a band a fraction of its radius wide, and its circle and the icons have a fixed number of sides.
+    // Technical values of the mesh: the ring floats over the ground like the plan does (and a little higher, so it is
+    // drawn over it), and its circle and the icons have a fixed number of sides.
     private const float LiftOverGroundM = 0.12f;
-    private const float RingBandFraction = 0.08f;
     private const int RingSides = 48;
     private const int IconCircleSides = 16;
-    private const float IconLiftM = 3f;
-    private const float IconSideM = 1.6f;
-    private const float LabelPixelSizeM = 0.02f;
-    private const int LabelFontSizePx = 48;
-    private const int LabelOutlinePx = 12;
-    private const int LabelOffsetPx = 60;
     private const int RenderOverThePlan = 1;
     private const float MillimetresPerMetre = 1000f;
-
-    // Light and dark are told apart in greyscale; the not-joinable icon is warmer, but its shape is what says it.
-    private static readonly Color RingColour = new(1f, 1f, 1f, 0.9f);
-    private static readonly Color IconColour = new(1f, 1f, 1f, 1f);
-    private static readonly Color RefusedColour = new(1f, 0.45f, 0.45f, 1f);
 
     private readonly ImmediateMesh _ring = new();
     private readonly ImmediateMesh _icon = new();
@@ -41,12 +30,11 @@ public partial class MagnetMarker : Node3D
     private Label3D _label = null!;
     private TerrainHeightSampler _ground = null!;
     private ITextCatalogue _catalogue = null!;
+    private MagnetViewParameters _look = null!;
     private MagnetMark? _shown;
 
     public override void _Ready()
     {
-        _ringMaterial = MaterialOf(billboard: false);
-        _iconMaterial = MaterialOf(billboard: true);
         AddChild(new MeshInstance3D { Mesh = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         _iconInstance = new MeshInstance3D { Mesh = _icon, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_iconInstance);
@@ -54,17 +42,23 @@ public partial class MagnetMarker : Node3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
-            PixelSize = LabelPixelSizeM,
-            FontSize = LabelFontSizePx,
-            OutlineSize = LabelOutlinePx,
             HorizontalAlignment = HorizontalAlignment.Left,
-            Offset = new Vector2(LabelOffsetPx, 0),
         };
         AddChild(_label);
         Visible = false;
     }
 
-    public void Attach(TerrainHeightSampler ground, ITextCatalogue catalogue) => (_ground, _catalogue) = (ground, catalogue);
+    /// <summary>Once, before the first <see cref="Show"/>.</summary>
+    public void Attach(TerrainHeightSampler ground, ITextCatalogue catalogue, MagnetViewParameters look)
+    {
+        (_ground, _catalogue, _look) = (ground, catalogue, look);
+        _ringMaterial = MaterialOf(ColourOf(look.RingColour, look.RingOpacity), billboard: false);
+        _iconMaterial = MaterialOf(ColourOf(look.IconColour), billboard: true);
+        _label.PixelSize = (float)look.LabelPixelSizeM;
+        _label.FontSize = look.LabelFontSizePx;
+        _label.OutlineSize = look.LabelOutlinePx;
+        _label.Offset = new Vector2(look.LabelOffsetPx, 0);
+    }
 
     /// <summary>Draws the mark, or hides it for none. Called only when what the cursor shows changed.</summary>
     public void Show(MagnetMark? mark)
@@ -78,7 +72,7 @@ public partial class MagnetMarker : Node3D
 
         var centre = new Vector2(mark.Point.X / MillimetresPerMetre, mark.Point.Z / MillimetresPerMetre);
         DrawRing(centre, mark.RingRadiusM);
-        var above = new Vector3(centre.X, HeightAt(centre) + IconLiftM, centre.Y);
+        var above = new Vector3(centre.X, HeightAt(centre) + (float)_look.IconLiftM, centre.Y);
         _iconInstance.Position = above;
         _label.Position = above;
         DrawIcon(mark.Announcement?.Join);
@@ -96,7 +90,7 @@ public partial class MagnetMarker : Node3D
             return;
         }
 
-        var inner = (float)outer * (1 - RingBandFraction);
+        var inner = (float)outer * (1 - (float)_look.RingWidthRatio);
         _ring.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip, _ringMaterial);
         for (var side = 0; side <= RingSides; side++)
         {
@@ -113,7 +107,7 @@ public partial class MagnetMarker : Node3D
 
     private float HeightAt(Vector2 metres) => _ground.HeightAt(new WorldPoint(metres.X, metres.Y));
 
-    // Each kind of join its own lines, in a square of IconSideM centred on the point, facing the camera.
+    // Each kind of join its own lines, in a square of the side of the icons centred on the point, facing the camera.
     private void DrawIcon(MagnetJoin? join)
     {
         _icon.ClearSurfaces();
@@ -122,7 +116,7 @@ public partial class MagnetMarker : Node3D
             return;
         }
 
-        _iconMaterial.AlbedoColor = kind == MagnetJoin.CannotJoin ? RefusedColour : IconColour;
+        _iconMaterial.AlbedoColor = ColourOf(kind == MagnetJoin.CannotJoin ? _look.RefusedIconColour : _look.IconColour);
         _icon.SurfaceBegin(Mesh.PrimitiveType.Lines, _iconMaterial);
         Shape(kind);
         _icon.SurfaceEnd();
@@ -185,8 +179,9 @@ public partial class MagnetMarker : Node3D
 
     private void Line(float x1, float y1, float x2, float y2)
     {
-        _icon.SurfaceAddVertex(new Vector3(x1 * IconSideM, y1 * IconSideM, 0));
-        _icon.SurfaceAddVertex(new Vector3(x2 * IconSideM, y2 * IconSideM, 0));
+        var side = (float)_look.IconSideM;
+        _icon.SurfaceAddVertex(new Vector3(x1 * side, y1 * side, 0));
+        _icon.SurfaceAddVertex(new Vector3(x2 * side, y2 * side, 0));
     }
 
     private void ShowText(MagnetAnnouncement? announcement)
@@ -202,15 +197,18 @@ public partial class MagnetMarker : Node3D
     }
 
     // Like every mark of the interface in the world (ADR-0017 D9): no shading and no fog; over the plan.
-    private static StandardMaterial3D MaterialOf(bool billboard) => new()
+    private static StandardMaterial3D MaterialOf(Color colour, bool billboard) => new()
     {
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
         DisableFog = true,
-        AlbedoColor = billboard ? IconColour : RingColour,
+        AlbedoColor = colour,
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         BillboardMode = billboard ? BaseMaterial3D.BillboardModeEnum.Enabled : BaseMaterial3D.BillboardModeEnum.Disabled,
         NoDepthTest = billboard,
         RenderPriority = RenderOverThePlan,
     };
+
+    private static Color ColourOf(TerrainColour colour, double opacity = 1) =>
+        Color.Color8(colour.Red, colour.Green, colour.Blue) with { A = (float)opacity };
 }

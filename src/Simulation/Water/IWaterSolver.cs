@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace TheGrass.Simulation.Water;
 
@@ -42,4 +43,18 @@ public interface IWaterSolver : IDisposable
 
     /// <summary>Blocking; only at a step boundary (save, hash).</summary>
     WaterState ExportState();
+
+    /// <summary>
+    /// Whether the solver runs the soil moisture that comes in the input of a step (ADR-0013). To one that does not,
+    /// nobody gives soil work.
+    /// </summary>
+    bool RunsSoilMoisture => false;
+
+    /// <summary>
+    /// What each chunk has percolated since the last call, in units of 4,096 f, and starts the sums again (ADR-0013
+    /// D2, D3). Only at a step boundary.
+    /// </summary>
+    /// <exception cref="NotSupportedException">A solver without soil moisture.</exception>
+    IReadOnlyList<uint> TakePercolation() =>
+        throw new NotSupportedException($"{GetType().Name} does not run the soil moisture.");
 }

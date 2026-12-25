@@ -1,7 +1,7 @@
 # Historia 010d: La pasarela al construir
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a las 017, 024, 018 y 010c; sin archivos detallados)
+> **Estado**: Partida (2026-12-25) en [010d-1](historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) (MVP; no espera a la 018, que es de rutas) y [010d-2](historia-010d-2-pasarela-madera-y-edicion.md) (madera y edición, después); no se ejecuta
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -55,6 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] CA-H010d-R1 (m7): mover un nodo de una pasarela terminada no la sustituye como si fuera un camino (`EditRoadHandlers.cs:106-108`, `180-186`, `193-199`): se desmantela, se recupera la madera y la nueva pide obra; coherente con `CanEnd` (`:385-390`), que ya lo prohíbe. Test, antes.
 - [ ] CA-H010d-R2 (m9): el extremo de una pasarela con límite (`TakeEnd`, `FixedGradeProfile.cs:131-138`) no deja con la cota vieja el `adjusted_height` que otro tramo del plano ya anotó para un nodo compartido (`:168-176`). Test, antes.
 - [ ] CA-H010d-R3 (TD-502, triaje r722): `BuildRoadHandler.Apply` reserva toda la madera de la pasarela o rechaza, y guarda el tramo en rasante fija, no con el modo pedido (`BuildRoadHandler.cs:68-70`). Test, antes. La excavación bajo el tablero ya no ocurre (`RoadPlanEvaluator.cs:218-222`): se fija con un test.
+- [ ] CA-H010d-R4 (previa r766 de vegetación): la red recuerda qué tramo es pasarela (se guarda y entra en el hash) y la raíz se lo da a `RoadSurfaceCells` como `IRoadDecks`: bajo el tablero la celda sigue libre para la hierba (usuario, 2026-12-24). Test, antes.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

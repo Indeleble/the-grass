@@ -1,0 +1,64 @@
+# Historia 007: La hierba crece y se agosta en una celda
+
+> **Épica**: vegetacion (`production/epics/vegetacion.md`)
+> **Estado**: Lista (2026-12-25, sesión r776: 1 archivo de producción contado contra `82291af3`; 002 y 004 Hechas; no espera a nada ni comparte archivos)
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/vegetacion-007-formula-de-la-hierba
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-24
+
+## Contexto
+**Condición previa**: ninguna; `src/Simulation/Vegetation/` ya existe (002 y 004). Los parámetros salen de `HerbParameters` (`VegetationParameters.cs`).
+**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), F8; regla 15; pregunta 33
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-17, CA-18, CA-47, CA-59, CA-70
+**Requisitos**: —
+**ADR**: [ADR-0004](../../../docs/40-decisiones/adr-0004-numeros-exactos.md) — números exactos (estado: aprobado)
+**Resumen del ADR**: 0004: sin `float` en `Simulation`; `double` con `DetMath`; lo que se conserva, en enteros.
+**Versión del ADR**: 0004 = 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: determinista; valores en `data/`; escribir solo el estado propio.
+- Prohibido: Godot, `float`, `Random` y fechas del sistema en `Simulation`.
+- Límite: ≤ 5 archivos de producción.
+
+## Criterios de aceptación
+- [ ] CA-17: limo libre, F = 25, h = 0 y H_ef = 30 → h = 0,26 ± 0,01 tras un paso y 0,78 ± 0,01 tras cinco; después, con H_ef = 12, h = 0,716 ± 0,005 y la biomasa seca sube 0,019 ± 0,001 kg/m².
+- [ ] La función devuelve la h nueva y la masa que se agosta en el paso, (h − h nueva) × `biomasa_herb_kg_m2`; si h sube o no cambia, la masa es 0. En una serie de pasos que solo bajan, la suma de las masas es (h inicial − h final) × `biomasa_herb_kg_m2` (tolerancia relativa 1e-9).
+- [ ] CA-18 (en una celda), con H_ef ≤ 10 durante un verano (15 pasos, 91,3 días naturales): desde h = 0 sigue en 0 exacto; desde h = 1 baja a 0,065 ± 0,001 y da 0,281 ± 0,001 kg/m² de masa seca.
+- [ ] CA-47: con fertilidad 0 la hierba tiende a 0,05; con 25, a 1; en grava (2,5), a 0,125.
+- [ ] CA-59, con la cobertura de copas como argumento (en el MVP siempre 0: no hay plantas): bajo una copa de 0,6 el objetivo baja a 0,7 (el mínimo, no el producto).
+- [ ] CA-70, con la sombra del tablero de una pasarela como argumento (`c_tablero`, siempre 0 mientras no haya pasarelas): sin copas y con tolerancia 0,5, con 0,6 el objetivo baja de 1 a 0,7; con 1, a 0,5; con 0 no cambia; con 0,6 y además c_leñ 0,6, a 0,58 (unión de sombras); en grava sigue en 0,125.
+- [ ] En una celda que no es libre el objetivo es 0, y lo que pierde sale como masa seca.
+- [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+
+## Notas de implementación
+- Función pura: no guarda nada. La biomasa seca la guarda la 027 y la acumula la 028.
+- `[PREGUNTA: aplicada la recomendada]` CA-18 pide h = 0 tras el primer verano. Con los valores aprobados solo se cumple donde la hierba empieza en 0; donde había, queda el 6,5 %. La especificación no se cambia (épica, pregunta 11).
+
+## Fuera de alcance
+- Guardar h y la biomasa seca de todo el mapa (027) y pudrirla (F10, después del MVP).
+
+## Archivos
+- src/Simulation/Vegetation/HerbaceousGrowth.cs (nuevo)
+- Test: tests/Simulation.Tests/Vegetation/HerbaceousGrowthTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 002, 004.
+- Desbloquea: 027, 028.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

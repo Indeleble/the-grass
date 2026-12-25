@@ -126,8 +126,8 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// </summary>
     /// <exception cref="InvalidOperationException">The step before still has substeps to run, or the solver is
     /// invalid.</exception>
-    /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin, or
-    /// any channel edit.</exception>
+    /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin, any
+    /// channel edit or any work of the soil.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map, or an edited bed beyond the
     /// 32 bits of the GPU.</exception>
     public void BeginStep(long worldStep, WaterStepInput input, int substeps)
@@ -145,6 +145,12 @@ public sealed class GpuWaterSolver : IWaterSolver
         if (input.ChannelEdits.Count > 0)
         {
             throw new NotSupportedException("The GPU solver has no channels yet: use the twin for a map with ditches.");
+        }
+
+        // Nor its soil: that water would neither enter the map nor be missed (hydrology 039c brings it).
+        if (HasSoilWork(input))
+        {
+            throw new NotSupportedException("The GPU solver has no soil moisture yet: use the twin for a map with it.");
         }
 
         ThrowIfBeyondTheMap(input);
@@ -302,6 +308,10 @@ public sealed class GpuWaterSolver : IWaterSolver
         _sources.Dispose();
         _buffers.Dispose();
     }
+
+    private static bool HasSoilWork(WaterStepInput input) =>
+        input.SoilGround is not null || input.SoilSubstep is not null || input.Storm is not null
+        || input.SoilAdditions.Count > 0 || input.PercolationFactorsQ16.Count > 0;
 
     private int Run(int maxSubsteps)
     {

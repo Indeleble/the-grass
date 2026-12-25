@@ -8,10 +8,10 @@
 La 050 mide bien el plano, pero la sección guardada del muro (`WallSection`) no lleva su largo: la demolición (`WallDemolition`) y la piedra comprometida (`CommittedEarth`) lo vuelven a sacar de la orientación.
 
 ## Criterios de aceptación
-- [ ] CA-H050b-1: demoler entero un muro oblicuo terminado devuelve el material de la misma cara con que se levantó (largo de la línea × altura) y cuesta las horas de esa cara. Fallo inicial: la aserción del material devuelto.
+- [ ] CA-H050b-1: un muro oblicuo levantado con su material reservado: la reserva de cada tramo es la de su cara por la línea (largo × altura), y demolerlo entero deja libre esa misma cantidad y cuesta las horas de esa cara. Fallo inicial: la aserción de la cantidad reservada, que hoy sale de la orientación. Dónde acaba el material es de la 051.
 - [ ] CA-H050b-2: demoler una parte devuelve la cara de esos segmentos; lo demolido más lo que queda suma la cara inicial.
-- [ ] CA-H050b-3: la piedra comprometida con un muro oblicuo sin terminar es la de su cara por la línea.
-- [ ] CA-H050b-4: guardar y cargar conserva el largo de cada sección y el hash; un guardado de la versión anterior se lee midiendo por orientación.
+- [ ] CA-H050b-3: con un muro oblicuo de piedra sin terminar, `CommittedEarth.WantedStone` es la suma de sus caras por la línea; con uno de madera, `WallNeeds` da esa misma cara en madera.
+- [ ] CA-H050b-4: guardar y cargar conserva el largo de cada sección y el hash; un guardado de la versión anterior se lee midiendo por orientación. Se corrigen `A_section_of_a_version_it_does_not_know_is_rejected` (la versión desconocida pasa a 3) y el valor de `The_hash_of_a_state_already_covered_has_not_changed`; el informe dice los dos hashes. El guardado de la versión 1 se prueba con bytes de esa versión fijados en el test, no con el escritor nuevo. Un largo ≤ 0 en el guardado da `InvalidDataException` y no cambia nada.
 
 ## Archivos
 Producción: 5 (≤ 5).
@@ -24,7 +24,7 @@ Producción: 5 (≤ 5).
 Si el largo necesita un sexto archivo, se para y se consulta. La versión del guardado puede cambiar el hash aunque no haya muros: la sesión lo comprueba con el punto del día 1 12:00 y lo dice.
 
 ## Dependencias
-Depende de 050. Antes de cerrar la 088d.
+Depende de 050. Antes de cerrar la 088d3. Sus 5 archivos, recontados contra `82291af3` (r776), no coinciden con los de la 088d, 088d2 ni 088d3.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):

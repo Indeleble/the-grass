@@ -56,20 +56,20 @@ public partial class ToolPanel : Control, IModalDialog
     private static readonly TextKey DialogConfirmKey = new("tools.discard.confirm");
     private static readonly TextKey DialogKeepKey = new("tools.discard.keep");
 
-    // The sub-tools in the order of their number within each tool (the order of the selector).
-    private static readonly (ToolKind Tool, SubTool Sub, TextKey Name)[] SubToolButtons =
-    [
-        (ToolKind.Roads, SubTool.Draw, new("tools.sub.draw")),
-        (ToolKind.Roads, SubTool.Edit, new("tools.sub.edit")),
-        (ToolKind.Roads, SubTool.Path, new("tools.sub.path")),
-        (ToolKind.Roads, SubTool.Footbridge, new("tools.sub.footbridge")),
-        (ToolKind.Terrain, SubTool.Level, new("tools.sub.level")),
-        (ToolKind.Terrain, SubTool.Excavate, new("tools.sub.excavate")),
-        (ToolKind.Terrain, SubTool.Fill, new("tools.sub.fill")),
-        (ToolKind.Terrain, SubTool.SlopedPlane, new("tools.sub.sloped_plane")),
-        (ToolKind.Terrain, SubTool.Terrace, new("tools.sub.terrace")),
-        (ToolKind.Terrain, SubTool.Wall, new("tools.sub.wall")),
-    ];
+    // Only the text of each sub-tool; which tool has it and in what order is the selector's.
+    private static readonly Dictionary<SubTool, TextKey> SubToolNames = new()
+    {
+        [SubTool.Draw] = new("tools.sub.draw"),
+        [SubTool.Edit] = new("tools.sub.edit"),
+        [SubTool.Path] = new("tools.sub.path"),
+        [SubTool.Footbridge] = new("tools.sub.footbridge"),
+        [SubTool.Level] = new("tools.sub.level"),
+        [SubTool.Excavate] = new("tools.sub.excavate"),
+        [SubTool.Fill] = new("tools.sub.fill"),
+        [SubTool.SlopedPlane] = new("tools.sub.sloped_plane"),
+        [SubTool.Terrace] = new("tools.sub.terrace"),
+        [SubTool.Wall] = new("tools.sub.wall"),
+    };
 
     // The costs with a text of their own: the id, its text and how many base units make the unit shown.
     private static readonly Dictionary<string, (TextKey Text, decimal UnitSize)> KnownCosts = new(StringComparer.Ordinal)
@@ -78,7 +78,7 @@ public partial class ToolPanel : Control, IModalDialog
         ["road_wood"] = (new("tools.summary.cost.road_wood"), CubicCentimetresPerCubicMetre),
     };
 
-    private readonly List<(Button Button, int Number, ToolKind Tool, SubTool Sub)> _subTools = [];
+    private readonly List<(Button Button, ToolKind Tool, SubTool Sub, TextKey Name)> _subTools = [];
     private readonly List<Label> _costLines = [];
     private Control _panel = null!;
     private Control _dialog = null!;
@@ -112,6 +112,13 @@ public partial class ToolPanel : Control, IModalDialog
 
     bool IModalDialog.IsOpen => IsDialogOpen;
 
+    /// <summary>As "discard" (camera and controls, rule 15).</summary>
+    public void Accept()
+    {
+        _dialog.Visible = false;
+        DiscardConfirmed?.Invoke();
+    }
+
     /// <summary>As "keep": the plan stays (camera and controls, rule 15).</summary>
     public void Close() => _dialog.Visible = false;
 
@@ -133,11 +140,7 @@ public partial class ToolPanel : Control, IModalDialog
         _undo.Pressed += () => UndoPressed?.Invoke();
         _redo.Pressed += () => RedoPressed?.Invoke();
         _discard.Pressed += () => _dialog.Visible = true;
-        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Discard").Pressed += () =>
-        {
-            _dialog.Visible = false;
-            DiscardConfirmed?.Invoke();
-        };
+        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Discard").Pressed += Accept;
         GetNode<Button>("Dialog/Center/Window/Box/Buttons/Keep").Pressed += () => _dialog.Visible = false;
         Visible = false;
     }
@@ -184,23 +187,28 @@ public partial class ToolPanel : Control, IModalDialog
 
     private void CreateSubToolButtons(Control row)
     {
-        foreach (var tool in SubToolButtons.Select(entry => entry.Tool).Distinct())
+        foreach (var tool in Enum.GetValues<ToolKind>())
         {
             var number = 0;
-            foreach (var (_, sub, _) in SubToolButtons.Where(entry => entry.Tool == tool))
+            foreach (var sub in ToolSelector.SubToolsOf(tool))
             {
+                if (!SubToolNames.TryGetValue(sub, out var name))
+                {
+                    throw new InvalidOperationException($"Sub-tool {sub} has no text key.");
+                }
+
                 var button = new Button { ToggleMode = true };
                 var chosen = ++number;
                 button.Pressed += () => _selector?.SelectSubTool(chosen);
                 row.AddChild(button);
-                _subTools.Add((button, chosen, tool, sub));
+                _subTools.Add((button, tool, sub, name));
             }
         }
     }
 
     private void ShowSubTools(ToolSelector selector, ToolKind tool)
     {
-        foreach (var (button, _, buttonTool, sub) in _subTools)
+        foreach (var (button, buttonTool, sub, _) in _subTools)
         {
             button.Visible = buttonTool == tool;
             button.SetPressedNoSignal(selector.ActiveSubTool == sub);
@@ -210,9 +218,9 @@ public partial class ToolPanel : Control, IModalDialog
     private void Redraw(ITextCatalogue catalogue)
     {
         var state = _state;
-        foreach (var (button, _, _, sub) in _subTools)
+        foreach (var (button, _, _, name) in _subTools)
         {
-            button.Text = catalogue.Text(SubToolButtons.First(entry => entry.Sub == sub).Name);
+            button.Text = catalogue.Text(name);
         }
 
         _confirm.Text = catalogue.Text(ConfirmKey);

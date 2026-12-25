@@ -1,6 +1,6 @@
 # Historia 044: Conectar `LiveOutcrops.Cut` para que el volumen vivo del afloramiento baje
 
-> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: S
+> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-25) · **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: S
 > **Origen**: medio de la revisión r353 (`2026-12-19-terraformacion-revision-independiente.md`, «Ya registrado, pero sin historia»): nadie llama a `LiveOutcrops.Cut` (`Outcrops.cs:53`), así que el volumen vivo no baja nunca en una partida; se guarda y se hashea siempre el inicial. Deuda de la ficha de montaje 020b (punto 3), fuera del alcance de la 039.
 > **Especificación**: `mundo/terraformacion` (aprobada), regla 7 (afloramientos), CA-68 de la 013 · **ADR**: ADR-0001, ADR-0029 (hash)
 
@@ -37,3 +37,6 @@ Depende de: 013, 020b (hechas). Cambia el hash cuando se corta roca: anotar el n
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No medido por orden de la principal; el día 1 no corta roca.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Threading;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -26,40 +25,14 @@ public sealed class PlanMarkModel
     /// <summary>A stroke with fewer points draws no road and is no part; the assembler has the same rule (a test crosses them).</summary>
     public const int MinPointsOfAPart = 2;
 
+    // The same empty list every time, so that nothing is drawn again while nothing changes.
+    private static readonly IReadOnlyList<PlanMark> NoMarks = [];
+    private static readonly IReadOnlyList<TextKey> PendingTexts = [new("tools.mark.pending_plan")];
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
-    private static readonly TextKey UnknownReasonKey = new("tools.reason.unknown");
-
-    private static readonly Dictionary<PlanPartClass, TextKey> ClassKeys = new()
-    {
-        [PlanPartClass.Buildable] = new("tools.class.buildable"),
-        [PlanPartClass.Adjusted] = new("tools.class.adjusted"),
-        [PlanPartClass.NotBuildable] = new("tools.class.not_buildable"),
-    };
-
-    private static readonly Dictionary<string, TextKey> ReasonKeys = new()
-    {
-        [RoadPlanReasons.NodeSpacing] = new("tools.reason.node_spacing"),
-        [RoadPlanReasons.MinRing] = new("tools.reason.min_ring"),
-        [RoadPlanReasons.Overlap] = new("tools.reason.overlap"),
-        [RoadPlanReasons.SelfOverlap] = new("tools.reason.self_overlap"),
-        [RoadPlanReasons.JunctionAngle] = new("tools.reason.junction_angle"),
-        [RoadPlanReasons.JunctionBranches] = new("tools.reason.junction_branches"),
-        [RoadPlanReasons.SlopeTooSteep] = new("tools.reason.slope_too_steep"),
-        [RoadPlanReasons.RampTooSteep] = new("tools.reason.ramp_too_steep"),
-        [RoadPlanReasons.TerrainAdjustment] = new("tools.reason.terrain_adjustment"),
-        [RoadPlanReasons.MinRadius] = new("tools.reason.min_radius"),
-        [RoadPlanReasons.EarthworksRejected] = new("tools.reason.earthworks_rejected"),
-        [RoadPlanReasons.AdjustedWidth] = new("tools.reason.adjusted_width"),
-        [RoadPlanReasons.AdjustedHeight] = new("tools.reason.adjusted_height"),
-        [RoadPlanReasons.JoinedNode] = new("tools.reason.joined_node"),
-        [RoadPlanReasons.ReusedRoad] = new("tools.reason.reused_road"),
-        [RoadPlanReasons.UnfinishedRoad] = new("tools.reason.unfinished_road"),
-        [RoadPlanReasons.RoadBeingReplaced] = new("tools.reason.road_being_replaced"),
-        [RoadPlanReasons.OffMap] = new("tools.reason.off_map"),
-    };
 
     private readonly ToolPlan _plan;
+    private readonly ToolSelector? _selector;
     private readonly PieceCutter? _cutter;
     private readonly PreviewLane<PlanCut>? _cuts;
     private readonly PlanGhostCutter? _ghostCutter;
@@ -73,13 +46,17 @@ public sealed class PlanMarkModel
     private bool _stale = true;
     private PlanGhost? _ghost;
     private bool _ghostStale = true;
+    private (IReadOnlyList<PlanMark> Of, IReadOnlyList<PlanMark> Marks) _pending = (NoMarks, NoMarks);
 
     /// <param name="rules">The rules of the roads the pieces are cut with; without them there are no pieces.</param>
     /// <param name="worker">Where the pieces are cut; the one the tools of the game share if none.</param>
-    public PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null, IPreviewWorker? worker = null)
+    /// <param name="selector">Says whether a tool is open; without it the plan is always shown.</param>
+    public PlanMarkModel(
+        ToolPlan plan, IRoadRulesReader? rules = null, IPreviewWorker? worker = null, ToolSelector? selector = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         _plan = plan;
+        _selector = selector;
         if (rules is { Types.IsDefaultOrEmpty: false })
         {
             _cutter = new PieceCutter(rules);
@@ -120,7 +97,7 @@ public sealed class PlanMarkModel
     {
         get
         {
-            if (_ghostCutter?.Cut is not { } cut || cut.Cut.Version != _plan.Version)
+            if (Hidden || IsPending || _ghostCutter?.Cut is not { } cut || cut.Cut.Version != _plan.Version)
             {
                 return null;
             }
@@ -150,13 +127,31 @@ public sealed class PlanMarkModel
         (_stale, _ghostStale) = (true, true);
     }
 
-    /// <summary>In the order of the plan; the same list while nothing changes, a new one when a cut arrives.</summary>
+    // With no tool open nothing of a plan that is not confirmed is shown (drawing tools, rule 7); it is all kept, so
+    // that opening a tool again shows it as it was.
+    private bool Hidden => _selector is { Active: null };
+
+    /// <summary>
+    /// True while the plan has content and the open tool is another than that of the roads: it is drawn faint, says
+    /// only that it is pending and cannot be touched (drawing tools, rule 7).
+    /// </summary>
+    public bool IsPending => _selector is { Active: { } tool } && tool != ToolKind.Roads && _plan.HasContent;
+
+    /// <summary>
+    /// In the order of the plan; the same list while nothing changes, a new one when a cut arrives or the plan becomes
+    /// pending or stops being so.
+    /// </summary>
     public IReadOnlyList<PlanMark> Marks
     {
         get
         {
+            if (Hidden)
+            {
+                return NoMarks;
+            }
+
             Refresh();
-            return _marks;
+            return IsPending ? PendingMarks() : _marks;
         }
     }
 
@@ -168,6 +163,11 @@ public sealed class PlanMarkModel
     {
         get
         {
+            if (Hidden)
+            {
+                return PlanPieceSet.Empty;
+            }
+
             Refresh();
             return _pieces;
         }
@@ -184,6 +184,18 @@ public sealed class PlanMarkModel
             Refresh();
             return _cut.Failure;
         }
+    }
+
+    // The marks of a pending plan keep their class and place; only the first says anything. Made again when the marks
+    // they come from are.
+    private IReadOnlyList<PlanMark> PendingMarks()
+    {
+        if (!ReferenceEquals(_pending.Of, _marks))
+        {
+            _pending = (_marks, [.. _marks.Select((mark, index) => mark with { Texts = index == 0 ? PendingTexts : [] })]);
+        }
+
+        return _pending.Marks;
     }
 
     private void Refresh()
@@ -238,10 +250,10 @@ public sealed class PlanMarkModel
         var marks = new List<PlanMark>();
         foreach (var stroke in _plan.Strokes)
         {
-            AddMark(marks, stroke.Points, evaluation, status);
+            PlanMarkBuilder.Add(marks, stroke.Points, evaluation, status);
         }
 
-        AddMark(marks, _plan.CurrentStroke, evaluation, status);
+        PlanMarkBuilder.Add(marks, _plan.CurrentStroke, evaluation, status);
         return marks;
     }
 
@@ -250,74 +262,4 @@ public sealed class PlanMarkModel
 
     private PlanEvaluation? EvaluationOf(int version) =>
         _result is { Evaluation: { } evaluation } && _result.Version == version ? evaluation : null;
-
-    // A stroke with fewer than two points draws no road and is no part of the plan.
-    private static void AddMark(List<PlanMark> marks, IReadOnlyList<Mm2> points, PlanEvaluation? evaluation, TextKey status)
-    {
-        if (points.Count < MinPointsOfAPart)
-        {
-            return;
-        }
-
-        var metres = new List<Vector2>(points.Count);
-        foreach (var point in points)
-        {
-            metres.Add(PlanCut.MetresOf(point));
-        }
-
-        marks.Add(MarkOf(marks.Count, metres, evaluation, status));
-    }
-
-    private static PlanMark MarkOf(int part, List<Vector2> metres, PlanEvaluation? evaluation, TextKey status)
-    {
-        if (evaluation is null)
-        {
-            return new PlanMark(PlanMarkClass.Unknown, [status], metres);
-        }
-
-        if (part >= evaluation.Parts.Count)
-        {
-            return new PlanMark(PlanMarkClass.Unknown, [], metres);
-        }
-
-        var planPart = evaluation.Parts[part];
-        var texts = new List<TextKey> { ClassKeys[planPart.Class] };
-        foreach (var reason in planPart.Reasons)
-        {
-            texts.Add(ReasonKeys.GetValueOrDefault(reason.Code, UnknownReasonKey));
-        }
-
-        return new PlanMark(PlanCut.ClassOf(planPart.Class), texts, metres);
-    }
-
-    /// <summary>
-    /// Cuts the plan into the pieces of the simulation (038) over the strokes rounded as the tool rounds them (039)
-    /// and the published network (046), in the worker of the preview (062): it reads only its arguments and the
-    /// rules, and writes nothing the view reads.
-    /// </summary>
-    private sealed class PieceCutter(IRoadRulesReader rules)
-    {
-        private readonly RoadPlanAssembler _assembler = PlanCut.AssemblerOf(rules);
-
-        // A failure is a state of the drawing (no pieces, the marks still drawn), told once per version, never a crash
-        // of the worker nor an error every frame. A cancellation is no failure: the lane gives nothing for it.
-        public PlanCut CutOf(
-            int version, IReadOnlyList<PlanStroke> strokes, PublishedRoadNetwork? network, CancellationToken cancel)
-        {
-            try
-            {
-                var assembled = _assembler.Assemble(strokes);
-                cancel.ThrowIfCancellationRequested();
-                var pieces = RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules);
-                cancel.ThrowIfCancellationRequested();
-                return PlanCut.Of(version, pieces);
-            }
-#pragma warning disable CA1031 // Any failure of the cut is a state of the drawing, as a failure of an evaluator is one of the preview.
-            catch (Exception exception) when (exception is not OperationCanceledException)
-#pragma warning restore CA1031
-            {
-                return PlanCut.Empty with { Version = version, Failure = PlanCut.FailureOf(exception) };
-            }
-        }
-    }
 }

@@ -1,25 +1,30 @@
 # Historia 068: Dos quiebros muy cerrados en un tramo corto no dan una tira invertida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (comprobar el caso mínimo primero; ver «Premisa a verificar»)
+> **Estado**: Lista (2026-12-24, sesión r759: 1 archivo de producción; el primer paso sigue siendo reproducir el caso mínimo, ver «Premisa a verificar»)
 > **Capa**: Simulación (piezas del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-21
+> **Última actualización**: 2026-12-25 (r769: recontada contra `main` `f39cc591`: 1 archivo; `RoadPlanEvaluator.cs` sigue reclamado por `r691-079b`, que lo cambia sin integrar)
 
 ## Contexto
 **Origen**: la sesión r505 (arreglo de la previa de 066/067), al exigir contornos simples en los generadores de la 038 y la 039, encontró un defecto **anterior a las historias 066 y 067**: dos quiebros muy cerrados en un tramo corto dan una tira invertida («Strip …904/1 is not anticlockwise») y quiebros solapados, también en trazos sin cruce propio: 14 de 277 y 7 de 279 trazos de los generadores. Caso mínimo (mm): `(100000,100000)→(120000,100000)→(106000,110000)→(126000,110000)`.
-**Qué hace**: el redondeo de dos quiebros consecutivos muy cerrados en un tramo corto no produce una tira invertida ni quiebros que se pisan: o se reparte el tramo disponible entre los dos redondeos, o el plano se declara inconstruible con su motivo, según lo que diga la especificación (`interfaz/herramientas-de-trazado`, regla del tramo mínimo y del redondeo).
+**Qué hace**: dos quiebros consecutivos muy cerrados en un tramo corto no producen una tira invertida ni quiebros que se pisan.
+**Decisión del usuario (2026-12-24): «Curvas sin limite»** (`interfaz/herramientas-de-trazado`, regla 11): las dos curvas bajan del radio mínimo y el plano se puede construir. Eso lo hace la **068b**. Esta historia solo arregla las piezas, para que ningún quiebro cerrado dé una tira invertida, y va antes.
 **Premisa a verificar (lección de la 060)**: antes de escribir nada, un test con el caso mínimo debe reproducir el fallo en `main`. Si ya no falla, la ficha se descarta con el motivo escrito.
 
 ## Criterios de aceptación
-- [ ] CA-H068-1: el caso mínimo da piezas con contorno antihorario y sin quiebros solapados, o un motivo de inconstruible; nunca una tira invertida (test sin Godot; fallo inicial: «Strip … is not anticlockwise»).
+- [ ] CA-H068-1: el caso mínimo da piezas con contorno simple y antihorario, nunca una tira invertida: si los cortes de los dos quiebros no caben en la tira, se corta a escuadra entre ellos, como hace `CutWhereItPassesBesideItself`; esta historia no cambia la clase ni los motivos del plano (test sin Godot sobre el trazo con los quiebros tal como se dibujan, sin pasar por el redondeo, para que siga valiendo tras la 068b; fallo inicial: «Strip … is not anticlockwise»).
 - [ ] CA-H068-2: los generadores de la 038 y la 039 exigen contornos simples a todos los trazos (se elimina la excepción que hoy los deja pasar) y pasan.
 - [ ] CA-H068-3: los planos construibles de los tests de 038/039/040/057/066/067 no cambian; hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
-
 ## Archivos
-Producción (a recontar contra `main`, ≤ 5): lo más probable `src/Simulation/Roads/RoadPlanPieces.cs` (o la geometría del quiebro donde se calcula el redondeo, `src/Simulation/Roads/`). Si la regla correcta cambia lo que dice la especificación aprobada, se para y se consulta.
+Producción, contada contra `main` en `9b27c417`:
+- `src/Simulation/Roads/RoadPlanPieces.cs`: `AddStrip` y `SplitsOf` toman los cortes de cada quiebro por separado, sin comprobar que quepan en la parte.
+- `RoadPlanEvaluator.cs` **no hace falta** (r788, leído contra `af97825f`, sin ejecutar): `StraightStroke.DropOverlapping` (`StraightStroke.cs:202-212`) quita los dos arcos que se pisan y `RoadPlanLimits.KinkReasonsOf` (`RoadPlanLimits.cs:61-86`) rechaza esos quiebros (`min_radius`, o el ángulo de unión), así que el caso mínimo no es construible hoy y no hay que cambiar motivos. La historia no depende de `r691-079b`.
+- Premisa leída, sin ejecutar: `SplitsOf` (`RoadPlanPieces.cs:276-292`) sigue sin comprobar que los cortes quepan, y el test sigue sin exigir contornos simples.
+
+**Lo que falla hoy**: lo dice el propio test, `tests/Simulation.Tests/Roads/RoadPlanPiecesTests.cs:633-636`: a los generadores no se les exigen contornos simples porque dos quiebros cerrados en una línea corta ya se pisan.
 
 ## Fuera de alcance
 El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).

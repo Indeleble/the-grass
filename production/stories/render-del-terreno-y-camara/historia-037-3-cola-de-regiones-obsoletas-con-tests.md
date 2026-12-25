@@ -1,7 +1,7 @@
 # Historia 037-3: Cola de regiones obsoletas en Presentation, con sus tests
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: revisión independiente r341 (`production/informes/revisiones/2026-12-19-render-subida-revision-independiente.md`): 1 medio y 1 menor sobre la 037-2.
 > **Especificación**: `mundo/render-del-terreno-y-camara` (aprobada) · **ADR**: ADR-0017 (aprobado)
@@ -52,3 +52,6 @@ Pasada propia tras el filtro (premisas sin hallazgos, batería rápida en verde)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (sin cambio visible esperado)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)

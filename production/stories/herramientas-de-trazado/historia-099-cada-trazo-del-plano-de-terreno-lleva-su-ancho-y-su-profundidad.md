@@ -55,6 +55,7 @@ Tests: `TerraformingPlanTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `TrenchF
 Depende de: 088c (integrada), 093 y 093b (integradas). Tras la **098** (`TrenchMarks.cs`).
 **Antes de 089a** (añade una rama al evaluador que lee `Level` y los campos del plano: mejor sobre la forma nueva; si va antes, esta historia recuenta sus archivos al empezar). En serie con 096, 088e y 092 (`TerrainPlanController.cs`) y con 096 (`TrenchSight.cs`). No toca `TerrainToolNode.cs`: compatible con 097 y 088e2.
 Desbloquea: 100b (la 100 no depende de esta: puede ir en paralelo).
+Repaso r788 contra `af97825f` (leído, sin ejecutar): el plano sigue con un solo ancho y profundidad (`TerraformingPlan.cs:37-44`) y los archivos de `src/` que lo construyen o leen son esos cinco. `TerrainPlanController.cs` lo reclama `r774-herramientas-105-104`, sin integrar: **esperar a integrarla**; además `StartOf` (`:399-400`) pasa a leer los puntos del trazo (mismo archivo).
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.

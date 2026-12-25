@@ -80,22 +80,29 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Hecha | 0001, 0004 | P-W |
 | 031 | Estabilidad de la lámina en llano | Lógica | Hecha | 0001 | P-W y `data/water/core/` |
 | 032 | La humedad corre dentro del paso de la gemela (índice) | Integración | Partida | 0013 | P-W |
-| 032a | El subpaso normal de humedad en la gemela (CA-43, 45, 15e) | Integración | Lista | 0013 | P-W |
-| 032b | Tormenta, factor y sumas de percolación en la gemela (D19) | Integración | Lista | 0013 | P-W |
+| 032a | El subpaso normal de humedad en la gemela (CA-43, 45, 15e) | Integración | Hecha | 0013 | P-W |
+| 032b | Tormenta, factor y sumas de percolación en la gemela (D19) | Integración | Hecha | 0013 | P-W |
 | 033 | Cierre del día de la humedad y el acuífero, hash y guardado (índice) | Integración | Partida | 0013, 0012 | P-W |
-| 033a | Cierre del día y montaje del suelo en la partida (CA-44) | Integración | Lista | 0013, 0002, 0029 | P-W |
-| 033b | Hash y guardado de la humedad y el acuífero (CA-22a, 22d) | Integración | Lista | 0013, 0012, 0002 | P-W |
+| 033a | Cierre del día y montaje del suelo en la partida (CA-44) | Integración | Bloqueada (033c, 033d) | 0013, 0002, 0029 | P-W |
+| 033b | Hash y guardado de la humedad y el acuífero (CA-22a, 22d) | Integración | Bloqueada (033a) | 0013, 0012, 0002 | P-W |
+| 033c | [Cierre del día del acuífero](../stories/hidrologia/historia-033c-cierre-del-dia-del-acuifero.md) | Lógica | Lista | 0013 | P-W |
+| 033d | [El suelo en la entrada de cada paso](../stories/hidrologia/historia-033d-el-suelo-en-la-entrada-del-paso.md) | Integración | Bloqueada (033c) | 0013, 0002 | P-W |
+| 033e | [Umbral de escalón vertical](../stories/hidrologia/historia-033e-umbral-de-escalon-vertical.md) | Datos | Lista | 0007 | P-W |
 | 034 | Publicación de la foto de H (índice) | Integración | Partida | 0013, 0010 | P-W |
 | 034a | Foto de H y su puerto en el solver, con decoradores y stub de GPU | Integración | Lista | 0013 | P-W, P-G |
-| 034b | Publicación de la foto, capa dispersa, hash y guardado | Integración | Lista | 0013, 0010 | P-W |
+| 034b | Publicación de la foto, capa dispersa, hash y guardado | Integración | Bloqueada (034c, 033b) | 0013, 0010 | P-W |
+| 034c | [La gemela toma la foto de H](../stories/hidrologia/historia-034c-la-gemela-toma-la-foto.md) | Lógica | Bloqueada (034a) | 0013 | P-W |
+| 034d | [Capa Humedad publicada y aportes al suelo del día](../stories/hidrologia/historia-034d-capa-humedad-y-aportes-del-dia.md) | Integración | Bloqueada (034b) | 0013, 0010 | P-W |
 | 035 | Agua del suelo al cortar o rellenar (CA-19d) | Lógica | Lista | 0013, 0008 | P-W |
 | 036 | Saldo de agua del valle (CA-02a, 02b, 06b, 20c) | Integración | Lista | 0001, 0013, 0020 | P-W |
-| 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |
+| 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Bloqueada (033a) | 0013, 0002 | P-W |
 | 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
 | 039 | Núcleo de humedad en GPU (índice) | Integración | Partida | 0013 | P-W, P-G |
-| 039a | Humedad en GPU: búferes y sombreador del subpaso normal | Integración | Lista | 0013 | P-G |
-| 039b | Humedad en GPU: foto, percolación e hilo de render | Integración | Lista | 0013 | P-G |
-| 039c | Humedad en GPU: paridad de tormenta, cortes, aportes y películas | Integración | Lista | 0013 | P-G |
+| 039a | Humedad en GPU: búferes y sombreador del subpaso normal | Integración | Bloqueada (039d) | 0013 | P-G |
+| 039b | Humedad en GPU: foto, percolación e hilo de render | Integración | Bloqueada (039a, 034c) | 0013 | P-G |
+| 039c | Humedad en GPU: paridad de tormenta, cortes, aportes y películas | Integración | Bloqueada (035, 039b) | 0013 | P-G |
+| 039d | [Acceso público al agua del suelo](../stories/hidrologia/historia-039d-acceso-publico-al-agua-del-suelo.md) | Lógica | Lista | 0001, 0013 | P-W |
+| 039e | [La partida con GPU tiene humedad](../stories/hidrologia/historia-039e-humedad-en-la-partida-con-gpu.md) | Integración | Bloqueada (033a, 039c) | 0013, 0029 | P-G |
 | 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Hecha | 0001 | P-W |
 | 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Hecha | 0001, 0020 | P-W |
 | 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Hecha | 0001 | P-W |
@@ -105,14 +112,15 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 046 | Repartir los subpasos del agua entre fotogramas, con presupuesto de GPU (TD-485; índice) | Integración | Partida | 0001, 0002, 0010 | P-G |
 | 046a | El presupuesto de GPU del solver por fotograma, en datos | Datos | Hecha | 0001, 0007 | — |
 | 046b | Bomba de subpasos entre fotogramas (TD-485; tras render 026) | Integración | Lista | 0001, 0002, 0010 | P-G |
-| 048 | [Al cargar una partida, el agua ve las obras guardadas (S1 de la revisión r354)](../stories/hidrologia/historia-048-el-agua-ve-las-obras-guardadas.md) | Lógica | Implementada | 0001, 0029 | P-W |
-| 049 | [Dos traslados desde la misma celda no tumban el paso (M1 de r354)](../stories/hidrologia/historia-049-traslados-repetidos-no-tumban-el-paso.md) | Lógica | Implementada | 0001 | P-W |
+| 056 | [El subpaso de humedad, repartido entre hilos](../stories/hidrologia/historia-056-subpaso-de-humedad-repartido.md) | Lógica | Hecha | 0013, 0002 | P-W |
+| 048 | [Al cargar una partida, el agua ve las obras guardadas (S1 de la revisión r354)](../stories/hidrologia/historia-048-el-agua-ve-las-obras-guardadas.md) | Lógica | Hecha | 0001, 0029 | P-W |
+| 049 | [Dos traslados desde la misma celda no tumban el paso (M1 de r354)](../stories/hidrologia/historia-049-traslados-repetidos-no-tumban-el-paso.md) | Lógica | Hecha | 0001 | P-W |
 | 050 | [Limpieza de hidrología: guardado corrupto y reservas por paso (m1 y m2 de r354)](../stories/hidrologia/historia-050-limpieza-de-carga-y-coste-por-paso.md) | Lógica | Implementada | 0001, 0029 | P-W |
 | 051 | [Régimen del asentamiento sobre la sección compuesta](../stories/hidrologia/historia-051-regimen-sobre-la-seccion-compuesta.md) | Lógica | Lista (caudal de partida fijado el 2026-12-23) | 0001, 0009 | P-W |
 | 052 | [La lámina del solver de GPU, a su clase (TD-487)](../stories/hidrologia/historia-052-lamina-del-solver-de-gpu-a-su-clase.md) | Lógica | Lista | 0012 | P-G |
 | 053 | [Contratos de lámina y carga del solver (TD-426)](../stories/hidrologia/historia-053-contratos-de-lamina-y-carga-del-solver.md) | Lógica | Lista | 0012 | P-G |
-| 047 | [La inundación junto al cauce, montada en la partida](../stories/hidrologia/historia-047-inundacion-montada-en-la-partida.md) | Integración | Bloqueada (entrega de la línea central del cauce; contar archivos) | 0001, 0029 | P-W |
-| 054 | [El solver de GPU queda inválido si falla al empezar un paso](../stories/hidrologia/historia-054-solver-de-gpu-invalido-tras-fallar-al-empezar.md) | Lógica | Bloqueada (por la 052) | 0001, 0002 | P-G |
+| 047 | [La inundación junto al cauce, montada en la partida](../stories/hidrologia/historia-047-inundacion-montada-en-la-partida.md) | Integración | Bloqueada (por generación 037; contar archivos) | 0001, 0029 | P-W |
+| 054 | [El solver de GPU queda inválido si falla al empezar un paso](../stories/hidrologia/historia-054-solver-de-gpu-invalido-tras-fallar-al-empezar.md) | Lógica | Lista (tras la 052) | 0001, 0002 | P-G |
 | 055 | [La carga respeta los subpasos de la partida guardada](../stories/hidrologia/historia-055-la-carga-respeta-los-subpasos-guardados.md) | Integración | Bloqueada (por la 033a) | 0029 | P-W |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).

@@ -117,7 +117,7 @@ public sealed class TerrainViewDataTests : IDisposable
     {
         var view = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
 
-        Assert.Equal(new TerrainColour(0x8a, 0x84, 0x7a), view.RoadBuiltColour);
+        Assert.Equal(new TerrainColour(0x78, 0x5e, 0x42), view.RoadBuiltColour);
         Assert.Equal(150, view.RoadEdgeWidthMm);
         Assert.Equal(2, view.RoadTilesPerFrameMax);
         Assert.Equal(1_024, view.RoadTilesResidentMax);

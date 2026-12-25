@@ -71,7 +71,7 @@ public sealed class RoadPlanRampSlopeTests
     public void TooSteep_AStraightRamp_IsSteepOnlyOverTheLimit(int profileTenthMm, bool steep)
     {
         var axis = Straight.AsMemory();
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, Level), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm).ToList();
 
@@ -83,7 +83,7 @@ public sealed class RoadPlanRampSlopeTests
     public void TooSteep_TheRampAtTheEndOfAPiece_IsAlongTheSection()
     {
         var axis = Straight.AsMemory();
-        var piece = new RampedPiece(axis, null, new PlatformEnd(CutMm, Level));
+        var piece = new RampedPiece(axis, null, new PlatformEnd(CutMm, Level), JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => 30_000).ToList();
 
@@ -97,7 +97,7 @@ public sealed class RoadPlanRampSlopeTests
     public void TooSteep_APlatformTiltedAcross_IsReadOnItsEdgesToo()
     {
         var axis = Straight.AsMemory();
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, TiltedAcross), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, TiltedAcross), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => 16_800).ToList();
 
@@ -112,7 +112,7 @@ public sealed class RoadPlanRampSlopeTests
     public void TooSteep_TheLowEdgeOfATiltedPlatform_IsSteepOnlyOverTheLimit(int profileTenthMm, bool steep)
     {
         var axis = Straight.AsMemory();
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, TiltedAcross), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, TiltedAcross), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var faults = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm).ToList();
 
@@ -132,7 +132,7 @@ public sealed class RoadPlanRampSlopeTests
     {
         var axis = Straight.AsMemory();
         var tiltedAlong = new PlatformPlane(new(0, 0), 0, MaxRisePpm / 2, 0);
-        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, tiltedAlong), null);
+        var piece = new RampedPiece(axis, new PlatformEnd(CutMm, tiltedAlong), null, JunctionMeasuresTests.Polyline(axis.Span));
 
         var onTheAxis = RoadPlanRamps.TooSteep(axis, [piece], Limits with { WidthMm = 0 }, _ => profileTenthMm);
         var onTheEdges = RoadPlanRamps.TooSteep(axis, [piece], Limits, _ => profileTenthMm);

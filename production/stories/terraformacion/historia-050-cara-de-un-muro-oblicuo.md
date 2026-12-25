@@ -19,20 +19,21 @@ La cara de cada celda de muro sale de una de las 8 orientaciones (`Walls.cs`, `S
 
 ## Criterios de aceptación
 Cifras de `data/`; los tests no las escriben.
-- [ ] CA-H050-1: un muro libre recto en oblicuo (30°) con `LengthMm` = `L`: la suma de las caras es `L` × altura y el material y el trabajo del plano salen de ella. Fallo inicial: la aserción del material, que hoy sale de 2 m o 2,828 m por celda.
-- [ ] CA-H050-2: `L` que no divide exacto entre `n`: las longitudes difieren como mucho en 1 mm y suman `L`.
+- [ ] CA-H050-1: un muro libre recto en oblicuo (30°), de altura constante y con segmento en todas sus celdas, con `LengthMm` = `L`: los largos de `PlannedSection` suman `L`, el trabajo de cada segmento es el de `FaceAreaCm2(su largo, su altura)` y la suma de las caras difiere de `L` × altura en menos de 1 cm² por segmento (truncado de `FaceAreaCm2`). Fallo inicial: la aserción del trabajo, que hoy sale de 2 m o 2,828 m por celda. El material se comprueba en la 050b (`CommittedEarth.WallNeeds`).
+- [ ] CA-H050-2: `L` que no divide exacto entre `n`: las longitudes difieren como mucho en 1 mm y suman `L`. Con coronación plana y una celda sin segmento, los demás miden lo mismo que si lo llevara: suman `L` menos el largo de esa celda. El producto `L·(k+1)` se calcula en 64 bits.
 - [ ] CA-H050-3: sin `LengthMm`, el plano es el de hoy (los tests existentes de muros no cambian).
-- [ ] CA-H050-4: el comando ida y vuelta conserva `LengthMm`; un pedido de la versión 6 se lee sin él; `LengthMm` ≤ 0 se rechaza con la forma del comando.
+- [ ] CA-H050-4: el comando ida y vuelta conserva `LengthMm`, también en un muro de un lote (`Batch`); un pedido de la versión 6 se lee sin él. `CheckWalls` rechaza, con la forma del comando, `LengthMm` menor que el número de celdas (incluye ≤ 0). `Register_DeclaresTerraformingConfirm` pasa a fijar la versión 7; los tests de `WallTests` no cambian.
 
 ## Archivos
-Producción: 2 (≤ 5).
+Producción: 3 (≤ 5), recontados contra `82291af3` (r776).
 - `src/Simulation/World/Terraforming/Walls.cs` (`WallLine`, `PlannedSection`, cara de cada segmento)
-- `src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs` (versión 7)
+- `src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs` (escritura y lectura del largo)
+- `src/Simulation/World/Terraforming/ConfirmWorkOrder.cs` (ahí se declara `Version: 6` del comando, que pasa a 7; y `CheckWalls` rechaza `LengthMm` menor que el número de celdas)
 
-La comprobación de `LengthMm` > 0 va en `ConfirmWorkOrder.CheckWalls` si no cabe en el códec: sería el tercer archivo.
+No espera a nada. Va antes de la 050b y de la 088d.
 
 ## Fuera de alcance
-El muro ya levantado (subida al estado, demolición y piedra comprometida): [050b](historia-050b-el-muro-levantado-conserva-su-largo.md), que va justo detrás y **antes de cerrar la 088d**. Hasta la 050b, demoler o contar la piedra de un muro oblicuo sigue midiendo por orientación. El largo por tramo al ampliar torciendo (épica muros-editables).
+El muro ya levantado (subida al estado, demolición y piedra comprometida): [050b](historia-050b-el-muro-levantado-conserva-su-largo.md), que va justo detrás y **antes de cerrar la 088d3**. Hasta la 050b, demoler o contar la piedra de un muro oblicuo sigue midiendo por orientación. El largo por tramo al ampliar torciendo (épica muros-editables).
 
 ## Deuda
 TD-482: se paga entre esta y la 050b.

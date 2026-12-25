@@ -34,3 +34,4 @@ Fallaron una vez con la solución entera y pasan solos. La próxima sesión que 
 |---|---|---|
 | `SourceSelectionTests.Claim_FiveHundredSettlers_AsksCostsOnlyWhileChoosingAndThenDoesNotAllocate` | Falló con la solución entera | 2026-12-22 |
 | `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames(stepsPerFrame: 5)` | Reservó 8024 bytes una vez | 2026-12-22 |
+| `TerrainUploadPumpColourTests.UploadFrame_WithMipmapFrames…` | Falló una vez con la solución entera | 2026-12-24 |

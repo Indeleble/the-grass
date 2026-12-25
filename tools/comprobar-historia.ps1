@@ -21,9 +21,9 @@ if ([string]::IsNullOrEmpty($Raiz)) { $Raiz = Split-Path $PSScriptRoot -Parent }
 function Get-Problemas {
     param([string]$Texto)
     $problemas = @()
-    $estado = [regex]::Match($Texto, '(?m)^> \*\*Estado\*\*:\s*\**\s*(\w+)')
+    $estado = [regex]::Match($Texto, '(?m)^>[^\r\n]*?\*\*Estado\*\*:\s*\**\s*(\w+)')
     if (-not $estado.Success -or $estado.Groups[1].Value -notin @('Implementada', 'Hecha')) { return $problemas }
-    $tipo = [regex]::Match($Texto, '(?m)^> \*\*Tipo\*\*:\s*(\w+)').Groups[1].Value
+    $tipo = [regex]::Match($Texto, '(?m)^>[^\r\n]*?\*\*Tipo\*\*:\s*(\w+)').Groups[1].Value
     $seccion = [regex]::Match($Texto, '(?s)## Evidencias(.*?)(?=\r?\n## |\z)').Groups[1].Value
     if ($tipo -notin @('Datos', 'Visual') -and $seccion -notmatch 'Fallo inicial') {
         $problemas += 'Evidencias sin "Fallo inicial"'

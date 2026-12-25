@@ -53,6 +53,10 @@ public sealed class WaterState
         Array.Clear(_remainders, cell * 2, 2);
     }
 
+    /// <summary>The water alone: the faces and the soil stay as they are.</summary>
+    internal void CopyWaterFrom(WaterState source) => Array.Copy(source._water, _water, _water.Length);
+
+    /// <summary>The surface: the soil is copied by whoever computes it.</summary>
     internal void CopyFrom(WaterState source)
     {
         Array.Copy(source._water, _water, _water.Length);
@@ -61,6 +65,15 @@ public sealed class WaterState
     }
 
     public GridShape Shape { get; }
+
+    /// <summary>The water of the soil under the sheet; null in a game without soil water.</summary>
+    public SoilWater? Soil { get; init; }
+
+    /// <summary>
+    /// What each chunk has percolated since the sums were last taken, in units of 4,096 f; empty in a game without
+    /// soil water (ADR-0013 D10).
+    /// </summary>
+    internal uint[] PercolationByChunk { get; init; } = [];
 
     /// <summary>
     /// Copies the whole state into buffers of the caller, one call per buffer: the water of every cell, the flow

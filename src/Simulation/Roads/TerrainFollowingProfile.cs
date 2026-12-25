@@ -249,8 +249,10 @@ public sealed class TerrainFollowingProfile
             chord++;
         }
 
-        var (from, to) = (_axis[chord], _axis[chord + 1]);
-        var run = _lengths[chord + 1] - _lengths[chord];
+        // An axis of one vertex, of a section left without length, has no chord.
+        var next = Math.Min(chord + 1, _axis.Length - 1);
+        var (from, to) = (_axis[chord], _axis[next]);
+        var run = _lengths[next] - _lengths[chord];
         var along = Math.Min(distanceMm - _lengths[chord], run);
         var x = from.X + (run == 0 ? 0 : (long)Exact.Rounded((Int128)((long)to.X - from.X) * along, run));
         var z = from.Z + (run == 0 ? 0 : (long)Exact.Rounded((Int128)((long)to.Z - from.Z) * along, run));
@@ -340,9 +342,11 @@ internal sealed class RoadPlanElevation
     public IEnumerable<ProfileFault> FaultsOf(
         int index, RoadPlanSection section, RoadSectionTopology topology, IReadOnlyList<bool> reused)
     {
+        // A section with both ends on one node has no piece to reject it, and would be confirmed and not built.
+        // The 1 is not millimetres: it is the parameter Ring gives to min_ring, the nodes of the ring.
         if (topology.Axis.Length < 2)
         {
-            return [];
+            return [new(RoadPlanReasons.MinRing, 1, 0)];
         }
 
         var stops = StopDistancesOf(topology);
