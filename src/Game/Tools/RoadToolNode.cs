@@ -124,7 +124,8 @@ public partial class RoadToolNode : Node3D
     public void ShowResult(PreviewResult? result) => _marks.Show(result);
 
     /// <summary>The confirmed plans whose order still waits, with the tool open or closed (story 018b-2b-3).</summary>
-    public void ShowQueued(IReadOnlyList<IReadOnlyList<PlanStroke>> plans) => _queued.Draw(plans);
+    public void ShowQueued(IReadOnlyList<IReadOnlyList<IReadOnlyList<System.Numerics.Vector2>>> plans) =>
+        _queued.Draw(plans);
 
     // The model gives the same list and the same ghost while nothing changes, and rebuilds its pieces with them, so
     // drawing again is a reference comparison. The magnet moves the ghost first (story 046b).

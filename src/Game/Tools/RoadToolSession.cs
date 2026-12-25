@@ -46,7 +46,7 @@ public sealed class RoadToolSession
         if (_feed.QueuedVersion != _drawnQueue)
         {
             _drawnQueue = _feed.QueuedVersion;
-            _node.ShowQueued(_feed.Queued);
+            _node.ShowQueued(_feed.QueuedAxes());
         }
     }
 

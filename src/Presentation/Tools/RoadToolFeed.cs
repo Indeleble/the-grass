@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Numerics;
 using TheGrass.Simulation.Publication;
 
@@ -54,7 +55,10 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>The line of each stroke of each order of <see cref="Queued"/>, its arcs sampled, in metres of the map.
     /// It is built on each call: ask for it only when <see cref="QueuedVersion"/> changes.</summary>
     public IReadOnlyList<IReadOnlyList<IReadOnlyList<Vector2>>> QueuedAxes() =>
-        Queued.Count == 0 ? [] : [];
+        [.. Queued.Select(plan => plan.Select(AxisInMetres).ToArray())];
+
+    private static Vector2[] AxisInMetres(PlanStroke stroke) =>
+        Array.ConvertAll(SpanCrosses.AxisOf(stroke), PlanCut.MetresOf);
 
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;

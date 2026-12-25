@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Presentation.Text;
-using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Game.Tools;
 
@@ -21,13 +19,11 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     private const float LiftOverGroundM = 0.1f;
     private const float TilesPerDashAndGap = 2f;
     private const float HalfWidthInTiles = 0.25f;
-    private const float MillimetresPerMetre = 1000f;
 
     private static readonly TextKey QueuedText = new("tools.mark.queued");
 
     private readonly ImmediateMesh _mesh = new();
     private readonly List<Label3D> _labels = [];
-    private readonly List<(Vector2 From, Vector2 To)> _chords = [];
     private TerrainHeightSampler _ground = null!;
     private ITextCatalogue _catalogue = null!;
     private PlanViewParameters _look = null!;
@@ -50,7 +46,8 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
         _material = DashedMaterial(PlanMaterials.ColourOf(look.UnknownColour, look.PlanOpacity));
     }
 
-    public void Draw(IReadOnlyList<IReadOnlyList<PlanStroke>> plans)
+    /// <param name="plans">The line of each stroke of each plan, in metres of the map.</param>
+    public void Draw(IReadOnlyList<IReadOnlyList<IReadOnlyList<System.Numerics.Vector2>>> plans)
     {
         _mesh.ClearSurfaces();
         foreach (var label in _labels)
@@ -71,7 +68,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
                 AddStroke(stroke);
             }
 
-            ShowLabel(plan, plans[plan][0].Points[0]);
+            ShowLabel(plan, ToGodot(plans[plan][0][0]));
         }
 
         _mesh.SurfaceEnd();
@@ -86,24 +83,12 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     }
 
     // The dashes run on along the whole stroke: the length travelled is the U of the pattern.
-    private void AddStroke(PlanStroke stroke)
+    private void AddStroke(IReadOnlyList<System.Numerics.Vector2> axis)
     {
-        _chords.Clear();
-        for (var i = 0; i < stroke.Spans.Count; i++)
-        {
-            var (start, end, sagitta) = (stroke.Points[i], stroke.Points[i + 1], stroke.Spans[i].Primitive.SagittaMm);
-            var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
-            ArcSampling.WriteVertices(start, end, sagitta, vertices);
-            for (var chord = 1; chord < vertices.Length; chord++)
-            {
-                _chords.Add((MetresOf(vertices[chord - 1]), MetresOf(vertices[chord])));
-            }
-        }
-
         var travelled = 0f;
-        foreach (var (from, to) in _chords)
+        for (var i = 1; i < axis.Count; i++)
         {
-            travelled = AddChord(from, to, travelled);
+            travelled = AddChord(ToGodot(axis[i - 1]), ToGodot(axis[i]), travelled);
         }
     }
 
@@ -135,7 +120,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
         _mesh.SurfaceAddVertex(OnGround(metres, LiftOverGroundM));
     }
 
-    private void ShowLabel(int index, Mm2 first)
+    private void ShowLabel(int index, Vector2 first)
     {
         if (index == _labels.Count)
         {
@@ -144,7 +129,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
 
         var label = _labels[index];
         label.Text = _catalogue.Text(QueuedText);
-        label.Position = OnGround(MetresOf(first), (float)_look.LabelLiftM);
+        label.Position = OnGround(first, (float)_look.LabelLiftM);
         label.Visible = true;
     }
 
@@ -166,7 +151,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     private Vector3 OnGround(Vector2 metres, float liftM) =>
         new(metres.X, _ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + liftM, metres.Y);
 
-    private static Vector2 MetresOf(Mm2 point) => new(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre);
+    private static Vector2 ToGodot(System.Numerics.Vector2 metres) => new(metres.X, metres.Y);
 
     // Half of the texture is clear: repeated along U it is the dashed line.
     private static StandardMaterial3D DashedMaterial(Color colour)
