@@ -210,6 +210,11 @@ public sealed partial class CurveNodeBesideACrossingTests
             game.Pieces(), [.. game.Live.Select(section => new DrawnRoad(game.Network.Axis(section.Id).ToArray(), section.WidthMm))]);
     }
 
+    // Between a wide road and a narrow one the start of the hidden one leaves a wedge of up to 62 mm that no piece takes.
+    private const int WedgeMm = 70;
+
+    private const int MarginMm = 20;
+
     private static void AssertStubsAreCovered((double Degrees, int LengthMm, int WidthMm)[] stubs, JunctionBranch road)
     {
         JunctionPieces? Built(Func<int, int> lengthOf, bool endsLoose) => JunctionBuilder.Build(
@@ -228,19 +233,18 @@ public sealed partial class CurveNodeBesideACrossingTests
         Assert.True(pieces is not null, label);
         foreach (var (degrees, length, width) in stubs)
         {
-            AssertCovers(pieces, whole, (Direction(degrees), length, width), label);
+            AssertCovers(pieces, whole, (Direction(degrees), length, width), label, stubs.Any(stub => stub.WidthMm != road.WidthMm) ? WedgeMm : MarginMm);
         }
     }
 
     // Every point of the band of the loose road that a longer one would cover, but for its very edges, is on a piece.
     private static void AssertCovers(
-        JunctionPieces pieces, JunctionPieces whole, ((double X, double Z) Way, int LengthMm, int WidthMm) road, string label)
+        JunctionPieces pieces, JunctionPieces whole, ((double X, double Z) Way, int LengthMm, int WidthMm) road, string label, int marginMm = MarginMm)
     {
-        const int MarginMm = 20;
         const int StepMm = 100;
-        for (var along = 0; along <= road.LengthMm - MarginMm; along += StepMm)
+        for (var along = 0; along <= road.LengthMm - marginMm; along += StepMm)
         {
-            foreach (var side in Enumerable.Range(-4, 9).Select(step => step * ((road.WidthMm / 2.0) - MarginMm) / 4))
+            foreach (var side in Enumerable.Range(-4, 9).Select(step => step * ((road.WidthMm / 2.0) - marginMm) / 4))
             {
                 var point = new Mm2(
                     (int)Math.Round(X.X + (road.Way.X * along) - (road.Way.Z * side)),

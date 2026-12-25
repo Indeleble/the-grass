@@ -397,10 +397,14 @@ public static class JunctionBuilder
             var reach = (long)corners[i].Reach;
             axes[i].AddEdge(ring, (long)previous.NextReach, cuts[i], BranchSide.Right);
             axes[i].AddEdge(ring, cuts[i], reach, BranchSide.Left);
-            var arc = Arc(
-                axes[i].PointAt(reach, BranchSide.Left),
-                next.PointAt((long)corners[i].NextReach, BranchSide.Right),
-                corners[i].SagittaMm);
+            var (start, end) = (axes[i].PointAt(reach, BranchSide.Left), next.PointAt((long)corners[i].NextReach, BranchSide.Right));
+            if (corners[i].Between is { } between)
+            {
+                ring.AddRange([start, .. between, end]);
+                continue;
+            }
+
+            var arc = Arc(start, end, corners[i].SagittaMm);
             if (Bends(axes[i]) || Bends(next))
             {
                 KeepOff(axes[i], reach, BranchSide.Left, arc);
@@ -481,7 +485,11 @@ public static class JunctionBuilder
 
 /// <summary>How far from the node the corner ends on each of its two edges, and the bulge of its arc.</summary>
 /// <param name="Tangent">How much of both reaches is the rounding: without it the edges meet.</param>
-internal readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm, Int128 Tangent = default);
+internal readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm, Int128 Tangent = default)
+{
+    /// <summary>What the border goes through from one edge to the other instead of an arc (<see cref="LooseEnds"/>).</summary>
+    public Mm2[]? Between { get; init; }
+}
 
 /// <summary>A junction whose strips are cut but not yet drawn.</summary>
 internal sealed record JunctionDraft(
