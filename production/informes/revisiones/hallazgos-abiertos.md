@@ -332,4 +332,4 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | J2 | medio | Dos planos en cola que se cruzan: el segundo se rechaza con «el terreno cambió» | herramientas 114, 115, 116, 119 | Abierto |
 | J3 | medio | Un anillo con curvas da «necesita al menos tres nodos» | herramientas 079b (rama r691) | Cerrado en geometría; falta la 079b (2026-12-25) |
 | J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |
-| J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Abierto |
+| J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Caminos cerrado (2026-12-25, 018b-2b-3); falta zanja (117) |
