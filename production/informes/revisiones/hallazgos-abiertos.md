@@ -316,6 +316,7 @@ Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
 
 ## Previas de la 069 y de la 044 (2026-12-21)
 
+- Previa r774-105/104 (2026-12-25): integradas. Hallazgo 2 (medio, abierto): las horas de preparar acopios frenan la confirmación de un camino; destino: historia herramientas-de-trazado 112 (Bloqueada por la rama r691, caminos 079b). Taludes y empalmes del punto siguiente, resueltos.
 - Previa r730-088b (2026-12-23): los dos de la rama, cerrados e integrados. Fuera de la rama, menor y abierto: `RoadToolFeed` / `RoadPlanController` calculan la región antes de recoger la confirmación (un plano devuelto falla un instante) y no está comprobado que los taludes de caminos quepan en la región; destino: la primera historia que toque `RoadToolFeed.cs`, que comprueba las dos cosas.
 - Previa r566-069: M1, m1-m4 cerrados en la rama (integrada). Riesgo residual de m4 → TD-531, historia herramientas-de-trazado 074 (Lista).
 - Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Cerrado en la rama de la 044 (línea siguiente).
