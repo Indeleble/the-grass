@@ -296,6 +296,23 @@ public sealed class RoadPlanPiecesTests
         Assert.Equal(Hash(pieces), Hash(Of(Plan(Road(widthMm, [.. Enumerable.Reverse(points)])))));
     }
 
+    // Previa r797, 2nd round (1): a millimetre more than what the two cuts take is a strip, thin but simple: it is
+    // drawn, so that no gap is left across the road.
+    [Theory]
+    [InlineData(Wide, 8_001)]
+    [InlineData(Path, 5_501)]
+    public void TightBendsWithAMillimetreToSpare_KeepTheThinStripBetween(int widthMm, int sideMm)
+    {
+        Mm2[] points = [new(100_000, 100_000), new(120_000, 100_000), new(120_000, 100_000 + sideMm), new(100_000, 100_000 + sideMm)];
+
+        var pieces = Of(Plan(Road(widthMm, points)));
+
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+        Assert.Equal(3, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip));
+        AssertContoursSimple(pieces);
+        Assert.Equal(Hash(pieces), Hash(Of(Plan(Road(widthMm, [.. Enumerable.Reverse(points)])))));
+    }
+
     // Previa r797 (3): a part that is not simple for what lies between its cuts, an arc tighter than half the width,
     // keeps the bends at its ends.
     [Fact]
