@@ -197,7 +197,8 @@ public sealed class CompoundJunction
         return new(Array.ConvertAll(plan.Nodes, node => node.Id), plan.OuterCount, pieces, cause);
     }
 
-    // A road in the rings of two junctions joins them: each learns where the other one cuts it.
+    // A road in the rings of two junctions joins them: each learns where the other one cuts it. One that
+    // stops before the other junction does not know how long the road is, so it is left alone.
     private static void JoinFarEnds(List<Plan> plans)
     {
         // Only looked up, never walked.
@@ -212,15 +213,17 @@ public sealed class CompoundJunction
             for (var i = 0; i < draft.Ring.Length; i++)
             {
                 var (road, cut) = (draft.Ring[i], draft.Cuts[i]);
-                if (seen.TryGetValue(road.SegmentId, out var far))
+                if (!seen.TryAdd(road.SegmentId, (road, cut)))
                 {
+                    var far = seen[road.SegmentId];
+                    if (!road.EndsOn(far.Road) || !far.Road.EndsOn(road))
+                    {
+                        continue;
+                    }
+
                     var shortMm = SideBySideRoads.RoundingInTolerances * draft.ToleranceMm;
                     road.JoinFarEnd(far.Road, far.Cut, cut, shortMm);
                     far.Road.JoinFarEnd(road, cut, far.Cut, shortMm);
-                }
-                else
-                {
-                    seen.Add(road.SegmentId, (road, cut));
                 }
             }
         }

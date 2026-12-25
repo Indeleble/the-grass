@@ -85,6 +85,9 @@ internal sealed class BranchAxis
     /// </summary>
     public long Limit => _farEnd is { } far ? Length - far.Cut - far.ShortMm : Length;
 
+    /// <summary>Whether it reaches the node the other one leaves.</summary>
+    public bool EndsOn(BranchAxis other) => _axis[^1] == other.Node;
+
     /// <summary>
     /// Tells the road that it ends on another junction, which sees it as <paramref name="far"/>. Ignored when
     /// the two cuts leave no road between them.
