@@ -5,7 +5,7 @@
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/vegetacion-007-formula-de-la-hierba
+> **Rama**: sesion/r826-veg-007
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24
 
@@ -50,7 +50,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-25): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~HerbaceousGrowthTests" -m:1`, con `Target` devolviendo 0 y `Next` devolviendo el valor por defecto. Fallan las aserciones de los criterios, por ejemplo:
+
+```
+Next_MoistLoam_GreensAsInCa17            Expected: 0,26     Actual: 0
+Next_DrierAfterGreening_WithersAsInCa17  Expected: 0,716    Actual: 0
+Next_DrySummerFromFull_LeavesTheDry...   Expected: 0,065    Actual: 0
+Next_OnlyFalling_WithersInAll...         Expected: 0,27     Actual: 0
+Next_CellThatIsNoLongerFree...           Expected: 0,24     Actual: 0
+Target_UnderShade... (0,6 + 0,6)         Expected: 0,58     Actual: 0
+```
+
+Con las firmas vacías pasan los casos que esperan exactamente 0 o «no se agosta nada».
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
