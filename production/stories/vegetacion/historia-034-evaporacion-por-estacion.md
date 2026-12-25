@@ -1,13 +1,13 @@
 # Historia 034: Cuánta agua se lleva el aire en cada estación
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos recontados contra `82291af3`, sesión r776). No espera a nada. En serie con hidrología 033e (datos, parámetros y binding de hidrología) y, por `SessionWater.cs`, con hidrología 046b y 033a y con render 042
+> **Estado**: Lista (fuera del MVP desde el 2026-12-25: la hierba usa la cercanía al agua, 040; la sigue necesitando hidrología 033a. Decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos recontados contra `82291af3`, sesión r776). No espera a nada. En serie con hidrología 033e (datos, parámetros y binding de hidrología) y, por `SessionWater.cs`, con hidrología 046b y 033a y con render 042
 > **Capa**: Núcleo
 > **Tipo**: Lógica (datos y código)
 > **Estimación**: S
 > **Rama**: historia/vegetacion-034-evaporacion-por-estacion
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), F9; clima, ET0 por estación (4 / 7 / 3 / 1 mm por día natural)
@@ -33,7 +33,7 @@
 - Valores (hidrología, «Parámetros», provisional; `mundo/clima`, aprobada, regla 5): 4 / 7 / 3 / 1 mm por día natural, rango 0–10, tasas (`x-flow: true`). El tipo de año no los cambia.
 - Hidrología 032a no espera a esta historia (recibe la ET0 en la entrada del paso). La 033a sí: la lee de aquí y la mete en cada subpaso. Aquí basta con que `SessionWater` la dé por fecha.
 - Cambiar `hydrology.jsonc` cambia la huella del contenido: comprobar el punto de control del soak.
-- Sigue haciendo falta con solo hierba: sin evaporación el suelo no se seca en verano, y la hierba no se agostaría nunca. Es lo primero de la cadena.
+- Desde el 2026-12-25 el MVP no la espera: la hierba usa la cercanía al agua (040). Sigue siendo lo primero de la cadena de la humedad de verdad: sin evaporación el agua y el suelo no se secan en verano (consecuencias, en la 038).
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».

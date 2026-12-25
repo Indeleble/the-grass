@@ -1,13 +1,13 @@
 # Historia 039: Coste con el valle verde y revisión final
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 032b, la 038 y a hidrología 039e
+> **Estado**: Bloqueada — espera a la 032b y la 038
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: historia/vegetacion-039-coste-y-revision-final
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Pendiente de arquitectura»; «Requisitos visuales»
@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] El cierre del día a 4 km, con todo el valle cambiando de verdor, cabe en 50 ms (ADR-0002), y se anota cuánto se lleva la hierba.
 - [ ] Soak de 10 días, dos veces, con el mismo hash.
-- [ ] En el juego real, el usuario cava una zanja, ve llegar el agua y ve reverdecer la orilla; hace una presa y ve que su hierba sigue verde al final del verano, mientras donde no hay agua se agosta. Capturas revisadas.
+- [ ] En el juego real, el usuario cava una zanja, ve llegar el agua y ve reverdecer la orilla; hace una presa y ve que su hierba sigue verde al final del verano, mientras donde el agua se retira se agosta. Capturas revisadas. Sin evaporación, eso se ve en la orilla de la que el río se retira en verano o al quitar el agua de una zanja o una presa (038, «Consecuencias»); si la orilla del río no se aprecia, se le dice al usuario, no se añade una regla.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 032b, 038; hidrología 039e.
+- Depende de: 032b, 038.
 - Desbloquea: ninguna.
 
 ## Definición de hecho (copiada de CLAUDE.md)

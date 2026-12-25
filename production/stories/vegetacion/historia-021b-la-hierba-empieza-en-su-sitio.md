@@ -1,13 +1,13 @@
 # Historia 021b: Al empezar la partida, la ribera ya está verde
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 021 y la 029
+> **Estado**: Bloqueada — espera a la 029 (4 archivos de producción contados contra `4b05e942`, r818; `HerbaceousLayer.cs` y `SessionVegetation.cs` los crean la 027 y la 029)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: historia/vegetacion-021b-la-hierba-empieza-en-su-sitio
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Regla 27
@@ -24,23 +24,25 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] La primera vez que la partida tiene humedad, la H_ef de cada celda es la suya, h es su objetivo (F8) y la biomasa seca es 0 (regla 27).
-- [ ] Ocurre una sola vez: cargar un guardado no la repite, y si ya ocurrió lo dice el guardado y el hash.
-- [ ] Con una semilla fija, el primer día hay hierba en la ribera y no en el erial.
+- [ ] Al crear la partida, tras asentar el agua y antes del primer paso, la H_ef de cada celda es la suya, h es su objetivo (F8) y la biomasa seca es 0 (regla 27).
+- [ ] En una partida sin río (`River = false`, SimCli `--no-river`) también se coloca: sin agua en el mapa, la H_ef de cada celda es la del suelo seco (10 %) y h es su objetivo, 0. Con su test.
+- [ ] Ocurre una sola vez: cargar un guardado no la repite (cargar no pasa por `SettleWater`).
+- [ ] Con una semilla fija, en el paso 0 hay hierba en la ribera y no a 12 m o más del agua. También con el solver de la tarjeta gráfica: el agua asentada la calcula la CPU.
+- [ ] Con foto de H, si la hierba inicial usa la cercanía (040), la partida suelta su memoria después de colocarla: las dos juntas pasarían del tope de 128 MB (ADR-0008 D9). Sin foto, la cercanía se conserva. Con un test.
 - [ ] Rendimiento: ≤ el de un paso diario (028).
 
 ## Notas de implementación
-- Si hidrología 034b no da foto antes del primer cierre del día, la hierba se coloca en ese primer cierre; se anota en la ficha.
-- Cambia la línea base: se renueva con OK del usuario, a la vez que la de la 021 si van en la misma tanda.
+- `SessionWaterSettlement` ya deja los estados de las celdas como al cierre de un día, así que la cercanía (040) da humedad en el paso 0. No se engancha en `GameSession.SettleWater`, que no se llama sin río: `SettlementStep` (`SessionCreationSteps.cs`) lo llama después de asentar, fuera del `if (river)`. No hace falta guardar si ya ocurrió.
+- Cambia la línea base: se renueva con OK del usuario, a la vez que la de la 029 si van en la misma tanda.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
 
 ## Archivos
 - src/Simulation/Vegetation/HerbaceousLayer.cs
-- src/Simulation/Vegetation/VegetationDayProcess.cs
-- src/Simulation/Vegetation/HerbaceousHashing.cs
-- src/Simulation/Vegetation/HerbaceousSaving.cs
+- src/Simulation/Session/SessionVegetation.cs
+- src/Simulation/Session/GameSession.cs
+- src/Simulation/Session/SessionCreationSteps.cs
 - Test: tests/Simulation.Tests/Vegetation/HerbaceousStartTests.cs (nuevo)
 
 ## Casos de prueba
@@ -52,8 +54,9 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 021, 029.
+- Depende de: 029 (y con ella, 040).
 - Desbloquea: 038.
+- Conflictos: `GameSession.cs` con r323.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

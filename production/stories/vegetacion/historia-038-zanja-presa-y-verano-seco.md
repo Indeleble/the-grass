@@ -1,13 +1,13 @@
 # Historia 038: Zanja, presa y verano seco, comprobados
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 021b (y con ella a hidrología 034b)
+> **Estado**: Bloqueada — espera a la 021b
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/vegetacion-038-zanja-presa-y-verano-seco
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Fantasía del jugador»; reglas 15 y 18; F8
@@ -27,11 +27,24 @@
 Los umbrales son la recomendación aplicada, sin medir `[PREGUNTA: aplicada la recomendada]`. «Máximo del sitio» es el objetivo de F8 con agua de sobra: 1 en limo y arcilla, 0,375 en arena y 0,125 en grava.
 - [ ] Zanja: con agua en la zanja, al final del primer verano las celdas a 2 m o menos tienen al menos el 80 % de su máximo, y el erial a 20 m o más, h ≤ 0,1.
 - [ ] Presa: el mismo valle, con la misma semilla, con presa y sin ella. Al final del verano, la orilla del embalse tiene al menos el 80 % de su máximo; esas mismas celdas sin presa, el 25 % o menos.
+- [ ] Las celdas de la presa que se comparan están a 12 m o más del agua en el valle sin presa: más cerca, el río ya las tiene verdes.
+- [ ] Verano sin tocar nada: se mide y se anota cuántos metros de franja verde pierde la orilla del río entre el final de la primavera y el del verano. Es un dato para el usuario, sin umbral.
 - [ ] Verano seco: donde se retira el agua la hierba se agosta, y su masa sigue en la celda como hierba seca (diferencia 0 en la unidad mínima). Cuando vuelve el agua, reverdece.
 - [ ] CA-38 (hierba): una franja regada de forma constante tiene h > 0,3 a las 2 estaciones, en limo.
 - [ ] Sin tocar nada: al final de la primavera del año 10, la superficie con hierba de la ribera es al menos el 90 % de la del año 2, y mayor que 0.
 - [ ] CA-40 (hierba): en 5 años, h, la seca y H_ef no salen de su rango.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+
+## Consecuencias de no tener evaporación ni infiltración (2026-12-25)
+Con la humedad por cercanía (040), la hierba solo se agosta donde el agua se va. Hoy en la partida nada baja el agua quieta: ni se evapora, ni se filtra, ni la hierba la bebe.
+- **Un embalse, una charca o una zanja llena no bajan en verano.** Su hierba sigue verde siempre, también si el agua quedó aislada del río.
+- **El verano solo se nota en el río,** que baja al 10 % del caudal de primavera. Se agosta la franja de fuera, tan ancha como lo que se retire la lámina.
+- **Es probable que la orilla del río no pierda nada** (estimación de la revisión r819 con Manning, **sin medir**: cauce de 3 × 0,5 m, pendiente de ~0,0006, unos 35 cm de agua en primavera y 9 cm en verano). Los dos calados caben en el cauce y superan los 5 cm visibles, así que la orilla del agua no se movería; solo se retiraría lo que desborde en el pico de 3 días.
+- **También se agosta lo que el jugador deja sin agua:** quitar una presa, vaciar o cortar una zanja.
+- **El erial no se agosta:** nunca tuvo hierba, porque no llueve.
+- **La franja verde es de unos 10 m, no de 2 a 4.** A la hierba le basta un 15 % de humedad, que la regla da hasta 11,2 m del agua; a 12 m ya no crece.
+- **No es de golpe:** al irse el agua, la hierba nota la sequía unos 4 días de juego después y luego pierde alrededor de un 17 % al día como mucho.
+No se añade ninguna regla para simular el verano: lo decide el usuario (épica, preguntas 17 y 18).
 
 ## Notas de implementación
 - Llevan `[Trait("Category", "Slow")]`. No cambia código de producción: si un umbral falla, el dato va al usuario para calibrar; no se ajusta el umbral.
@@ -56,7 +69,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 021b, 029; hidrología 034b.
+- Depende de: 021b, 029.
 - Desbloquea: 039.
 
 ## Definición de hecho (copiada de CLAUDE.md)

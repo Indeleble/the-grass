@@ -1,40 +1,38 @@
 # Épica: Vegetación del MVP
-> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 45: 17 en el MVP (3 implementadas, 3 listas y 11 bloqueadas) y 28 aplazadas
+> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 48: 16 en el MVP (3 hechas, 3 listas y 10 bloqueadas) y 32 después del MVP (28 de plantas y 4 de la humedad de verdad)
 > **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios pueden cambiar con ella) · **Módulo**: Vegetación (`TheGrass.Simulation.Vegetation`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-24 a petición del usuario, sin usuario delante, sin informe de puerta de fase y sin revisión de `qa-tester` ni de `producer`.
 > **Recortada el 2026-12-24** por decisión del usuario: «Para MVP solo hierba».
+> **Humedad provisional desde el 2026-12-25** (usuario): sin infiltración ni evaporación por ahora, la humedad de la hierba sale de la distancia al agua (especificación, F1). La épica deja de esperar a hidrología 032a a 039e.
 
 ## Visión general
-Lo que hay que ver al terminar: cavo una zanja desde el río, llega el agua y la hierba de la orilla reverdece; hago una presa y la hierba de alrededor sigue verde en verano, mientras donde no hay agua se agosta y queda pajiza. Sin colonos y con obra al instante. Una franja verde de 2 a 4 m vale.
+Lo que hay que ver al terminar: cavo una zanja desde el río, llega el agua y la hierba de la orilla reverdece; hago una presa y la hierba de alrededor sigue verde en verano, mientras donde el agua se retira se agosta y queda pajiza. Sin colonos y con obra al instante. La franja verde será de unos 10 m (pregunta 18).
 
-Lo que se construye: la hierba espontánea de cada celda, que sigue a la humedad del suelo, se agosta sin perder su masa, se guarda y se ve. La «vegetación que necesita agua todo el año» del MVP es esa hierba que la presa mantiene verde.
+Lo que se construye: la hierba espontánea de cada celda, que sigue a la cercanía del agua, se agosta sin perder su masa, se guarda y se ve. La «vegetación que necesita agua todo el año» del MVP es esa hierba que la presa mantiene verde.
 
-Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y plantado. Sus 28 fichas se conservan, aplazadas.
+Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y plantado. Sus 28 fichas se conservan, aplazadas. También la humedad de verdad (021, 034) y la retirada de la provisional (041, 041b).
 
 ## Qué falta antes de poder programar
-| Qué falta | Qué bloquea | Quién lo cierra |
-|---|---|---|
-| **Humedad del suelo**: hidrología 032a → 032b → 033a → 033b, y 034a → 034b. `Lista`: las seis; 033a espera además a generación 037 (línea central del cauce). Ninguna hecha | 021, 021b, 038 | Épica de hidrología |
-| **Humedad en la tarjeta gráfica**: hidrología 035 y 039a a 039c. El juego calcula ahí el agua; hasta entonces solo tienen humedad las pruebas y SimCli | Verlo en el juego: 039 | Épica de hidrología |
+Nada de fuera de la épica. La cadena de hidrología (032a a 034b, 035 y 039a a 039e) ya no bloquea ninguna historia del MVP.
+
+**La simulación sabe dónde hay agua, también en el juego con ventana** (comprobado en el código, 2026-12-25). La tarjeta gráfica calcula el agua, pero al cerrar cada día la simulación le pide la lámina de todas las celdas, y con ella guarda qué celdas tienen agua visible (5 cm o más). La hierba lee eso (040). Detalle en la ficha.
 
 **Lo que ha dejado de bloquear con solo hierba:**
 - **El spike de ecología.** Lo que le quedaba por resolver era el coste de las plantas, el suelo y las copas, y cuánto tarda en morir un árbol. El coste de la hierba lo mide la 028, con un límite; si no lo cumple, se para y se hace una historia de arreglo. El spike sigue haciendo falta para lo aplazado (025, 033).
 - **La memoria de la hierba seca.** El usuario pide conservar su masa y cabe: lo que se pasaba del tope era la capa del consumo de las plantas (033), que queda para después. Escrito en ADR-0008 D9 el 2026-12-24.
-
-**La evaporación ya no bloquea** (usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima). La 034 está `Lista` y va antes de hidrología 033a.
+- **La evaporación (034).** Sale del MVP el 2026-12-25. Sigue `Lista` porque hidrología 033a la necesita.
 
 ## Fases del MVP
 | Fase | Historias | Qué se nota al acabarla | Espera a |
 |---|---|---|---|
-| Fase 1: Las cuentas de la hierba | 002, 004, 007, 026 | Nada en pantalla: el juego sabe cuánto crece o se seca la hierba de un sitio, y está probado | — |
-| Fase 2: La hierba existe en la partida | 027 a 029 | Nada en pantalla: cada trozo de suelo lleva su hierba, verde y seca, y se guarda | Fase 1 |
-| Fase 3: La hierba se ve | 030 a 032b | El suelo se pinta de verde o de pajizo, con hierba de prueba | Fase 2 (la 030b, a nada) |
-| Fase 4: La hierba sigue al agua de verdad | 034, 021, 021b | En las pruebas, la ribera empieza verde y la hierba sigue al río y a las obras | 034 e hidrología 032a a 034b |
-| Fase 5: Comprobación | 038, 039 | La escena entera en el juego: zanja, presa y verano seco, vista por el usuario | Todo, e hidrología 039c |
+| Fase 1: Las cuentas de la hierba | 002, 004, 007, 026, 040 | Nada en pantalla: el juego sabe qué humedad da el agua cercana y cuánto crece o se seca la hierba de un sitio, y está probado | — |
+| Fase 2: La hierba existe en la partida | 027 a 029, 021b | Nada en pantalla: la hierba sigue al río y a las obras, la ribera empieza verde, y se guarda | Fase 1 |
+| Fase 3: La hierba se ve | 030 a 032b | El suelo se pinta de verde o de pajizo, con hierba de prueba | 029 (la 030b, a nada) |
+| Fase 4: Comprobación | 038, 039 | La escena entera en el juego: zanja, presa y verano, vista por el usuario | Todo |
 
-**Orden:** 002, 004 y 026 a la vez → 007 → 027 → 028 → 029 → 030 → 031 → 032 → 032b. La 030b, en cualquier momento antes de la 031. En paralelo, 034 → hidrología 032a a 034b → 021 → 021b (también tras la 029) → 038. La 039, la última. Las fases 2 y 3 usan una humedad de prueba: no esperan a hidrología.
+**Orden:** 007 → 027 → 028 → 029 → 030 → 031 → 032 → 032b. La 040, a la vez que la 007 y antes de la 029; la 030b, en cualquier momento antes de la 031. Tras la 029, 021b → 038. La 039, la última.
 
-**Camino crítico:** la humedad de hidrología (seis historias en serie, y cuatro más para la tarjeta gráfica), no la hierba.
+**Camino crítico:** la propia hierba, de la 007 a la 032b (ocho historias en serie). `GameSession.cs` está reclamado por r323 y lo necesitan la 021b, la 029 y la 030.
 
 ## ADRs que la gobiernan
 | ADR | Resumen de la decisión | Estado |
@@ -58,11 +56,11 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 | TR-veg-005, 006 | Orden en el cierre; guardado | 029 | 012, 013, 024 |
 | TR-veg-007 (`parcial`) | Dibujo | 030 a 032b | 016 a 020 |
 | TR-veg-008 | Comandos | — | 014 |
-| TR-agua-017 | Lectura de la humedad; cobertura y consumo | 021, 021b, 034 | 008, 035 |
+| TR-agua-017 | Lectura de la humedad; cobertura y consumo | 021b, 029, 040 (provisional, por cercanía) | 008, 021, 034, 035, 041 |
 | Meta del MVP | `[PREGUNTA]` No tiene TR | 038, 039 | — |
 
 ## Historias del MVP
-Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24.
+Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24 (021b, 029 y 040, del 2026-12-25).
 
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
@@ -70,19 +68,18 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Hecha | 0004 |
 | 007 | [La hierba crece y se agosta en una celda](../stories/vegetacion/historia-007-formula-de-la-hierba.md) | Lógica | Lista | 0004 |
 | 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Hecha | 0008 |
+| 040 | [La hierba nota el agua que tiene cerca](../stories/vegetacion/historia-040-humedad-por-cercania-al-agua.md) | Lógica | Lista | 0007, 0002 |
 | 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Bloqueada (007) | 0008, 0002 |
 | 028 | [La hierba sigue al agua cada día](../stories/vegetacion/historia-028-paso-diario-de-la-hierba.md) | Lógica | Bloqueada (027) | 0002, 0013 |
-| 029 | [La hierba en la partida: montaje y guardado](../stories/vegetacion/historia-029-hierba-en-la-partida.md) | Integración | Bloqueada (028) | 0029, 0012, 0008 |
+| 029 | [La hierba en la partida: montaje y guardado](../stories/vegetacion/historia-029-hierba-en-la-partida.md) | Integración | Bloqueada (028, 040) | 0029, 0012, 0008 |
 | 030 | [El verdor de cada celda se publica](../stories/vegetacion/historia-030-publicar-el-verdor.md) | Integración | Bloqueada (029) | 0010 |
 | 030b | [El aspecto de la hierba, en datos](../stories/vegetacion/historia-030b-aspecto-de-la-hierba-en-datos.md) | Datos | Lista | 0017, 0007 |
 | 031 | [El verde llega al terreno por partes](../stories/vegetacion/historia-031-cola-del-tinte-verde.md) | Lógica | Bloqueada (030, 030b) | 0017 |
 | 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Bloqueada (031) | 0017 |
 | 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Bloqueada (030b, 032) | 0017 |
-| 034 | [Cuánta agua se lleva el aire en cada estación](../stories/vegetacion/historia-034-evaporacion-por-estacion.md) | Datos | Lista | 0007, 0013 |
-| 021 | [La partida lee la humedad publicada](../stories/vegetacion/historia-021-la-partida-lee-la-humedad.md) | Integración | Bloqueada (hidrología 034b) | 0013, 0029 |
-| 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Bloqueada (021, 029) | 0013, 0029 |
+| 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Bloqueada (029) | 0013, 0029 |
 | 038 | [Zanja, presa y verano seco, comprobados](../stories/vegetacion/historia-038-zanja-presa-y-verano-seco.md) | Integración | Bloqueada (021b) | 0002, 0013 |
-| 039 | [Coste con el valle verde y revisión final](../stories/vegetacion/historia-039-coste-y-revision-final.md) | Integración | Bloqueada (032b, 038, hidrología 039c) | 0002, 0017 |
+| 039 | [Coste con el valle verde y revisión final](../stories/vegetacion/historia-039-coste-y-revision-final.md) | Integración | Bloqueada (032b, 038) | 0002, 0017 |
 
 ## Historias aplazadas (después del MVP)
 No se reparten. Cada ficha dice en su estado qué era antes («Antes: lista» o qué esperaba). Al retomarlas se pasa `/story-readiness`: la 029 ya habrá creado `SessionVegetation.cs` y `VegetationDayProcess.cs`, y hay que recontar archivos.
@@ -118,19 +115,33 @@ No se reparten. Cada ficha dice en su estado qué era antes («Antes: lista» o 
 | 036 | [Dónde caen las semillas](../stories/vegetacion/historia-036-semillas-que-lanza-una-planta.md) | Lógica | Bloqueada (aplazada) | 0005, 0004 |
 | 037 | [Nacen plantas solas donde hay agua](../stories/vegetacion/historia-037-nacen-plantas-solas.md) | Integración | Bloqueada (aplazada) | 0002, 0005, 0015 |
 
+### La humedad de verdad (después del MVP)
+Van con la infiltración de hidrología: 034 → hidrología 033a → 034b → 021 → hidrología 039e → 041 → 041b.
+
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 034 | [Cuánta agua se lleva el aire en cada estación](../stories/vegetacion/historia-034-evaporacion-por-estacion.md) | Datos | Lista | 0007, 0013 |
+| 021 | [La partida lee la humedad publicada](../stories/vegetacion/historia-021-la-partida-lee-la-humedad.md) | Integración | Bloqueada (aplazada; hidrología 034b) | 0013, 0029 |
+| 041 | [La hierba deja la humedad por cercanía](../stories/vegetacion/historia-041-la-hierba-deja-la-cercania.md) | Integración | Bloqueada (aplazada; 021, hidrología 039e) | 0013, 0029 |
+| 041b | [Se quitan los datos de la humedad por cercanía](../stories/vegetacion/historia-041b-retirar-los-datos-de-la-cercania.md) | Lógica | Bloqueada (aplazada; 041) | 0007 |
+
 ## Riesgos y avisos
+- **Sin evaporación ni infiltración, el agua quieta no baja nunca.** La hierba de un embalse, una charca o una zanja llena sigue verde todo el año. En verano solo se agosta la orilla de la que se retira el río y lo que el jugador deja sin agua. Detalle en la 038; pregunta 17.
+- **La cercanía no mira el desnivel ni los muros:** lo alto de un talud a menos de 12 m del agua también reverdece.
 - **En arena y grava la hierba será rala.** Con la fertilidad aprobada, y aunque sobre agua, la hierba llega al 100 % en limo y arcilla, al 37 % en arena y al 12 % en grava. Se respeta y solo se refuerza el color en pantalla (usuario, 2026-12-24; pregunta 14).
 - **El río no se seca en verano:** baja al 10 % del caudal de primavera. La orilla del propio río puede seguir verde sin presa; el contraste se verá en lo que solo moja la presa. Lo mide la 038.
 - **Hoy no llueve en la partida** (no hay clima). El erial no reverdece nunca; todo el verde sale del río, la zanja y la presa.
 - **La memoria queda en el tope exacto** (128 MB a 4 km): la próxima capa por celda, de quien sea, no cabe sin subirlo. Antes de ella se estudia si se puede subir (ADR-0008, pregunta 11).
-- **Hueco entre épicas:** hidrología 034b publica la humedad, pero nadie cambia el lector vacío de la partida. Lo recoge la 021.
+- **Hueco entre épicas (después del MVP):** hidrología 034b publica la humedad, pero nadie cambia el lector vacío de la partida. Lo recoge la 021.
 
 ## Archivos disputados
 | Archivo | Historias | Con quién choca (reclamos del 2026-12-24) |
 |---|---|---|
-| `Session/GameSession.cs`, `SessionPorts.cs`, `AbsentPorts.cs` | 021, 029, 030 (`GameSession.cs`) | r323 |
+| `Session/GameSession.cs` | 021b, 029, 030 | r323 |
+| `Session/SessionPorts.cs`, `AbsentPorts.cs` | 021 (después del MVP) | r323 |
+| `data/ecology/vegetation/vegetation.*`, `VegetationParameters.cs`, `VegetationBinding.cs` | 040 | Nadie |
 | `Content/BaseGameContent.cs` | 002 | r748 |
-| `Session/SessionWater.cs` | 021, 034 | hidrología 032a, 033a y 034a |
+| `Session/SessionWater.cs` | 021, 034 (después del MVP) | hidrología 032a, 033a y 034a |
 | `Game/Valley/ValleyView.cs`, `terrain_surface.gdshader` | 032b | r747, render 023b-2 y 023c |
 
 ## Deudas que recoge
@@ -150,6 +161,7 @@ En el MVP, ninguna. Con lo aplazado: TD-079, solo la parte de plantas (009); TD-
 | CA-09, 19, 20, 22 a 24, 28, 37, 42 a 45, 52, 56, 57, 60 a 69 | Después del MVP, sin ficha |
 
 ## Después del MVP
+- La humedad de verdad y la retirada de la provisional (034, 021, 041 y 041b).
 - Las 28 historias aplazadas: plantas de la semilla, su vida y su dibujo, sombra, semillas, retirar, y el efecto de la vegetación sobre el agua.
 - Plantar, talar, tocones, rebrote y agotamiento de la cepa; la etiqueta del árbol del difunto.
 - Descomposición, hojarasca y todo el sistema de suelo (especificación aprobada, sin épica).
@@ -178,6 +190,10 @@ Del MVP:
 14. Resuelta (usuario, 2026-12-24: «Si»): en arena la hierba cubre como mucho un 37 % y en grava un 12 %; se respeta y solo se refuerza el color en pantalla (030b y 032b).
 15. `[PREGUNTA: aplicada la recomendada]` En el MVP la hierba lee el agua pero no la cambia: ni da sombra al suelo ni bebe (008, 033 y 035, aplazadas). No se nota en la escena y ahorra tres historias y memoria.
 16. `[PREGUNTA: aplicada la recomendada]` En cuántos escalones se envía el verdor a la pantalla es una constante técnica, no un dato de `data/` (030): la simulación no lee los datos de presentación. La alternativa es un parámetro de simulación en `data/`, que entraría en el hash.
+17. `[PREGUNTA]` Sin evaporación, el verano casi no se nota: solo donde se retira el río. ¿Vale así para el MVP? Es probable que ni eso: con una estimación de Manning **sin medir** (revisión r819), el río lleva unos 35 cm de agua en primavera y 9 cm en verano, los dos dentro del cauce y visibles, así que su orilla no se movería y solo se retiraría lo desbordado en el pico de 3 días. Recomendado: sí, y decidirlo con la medida de la 038 (cuántos metros de verde pierde la orilla). Las fichas no añaden ninguna regla.
+18. `[PREGUNTA: aplicada la recomendada]` Con los valores aprobados la franja verde es de unos 10 m, no de 2 a 4: la hierba está a pleno verdor hasta 11,2 m del agua, porque le basta un 15 % de humedad. Recomendado: dejarlo y juzgarlo en pantalla; estrecharla es cambiar `reach_m` en los datos (040).
+19. `[PREGUNTA: aplicada la recomendada]` La distancia al agua se mide de centro a centro de celda, como en la generación del mapa y en hidrología (040).
+20. `[PREGUNTA: aplicada la recomendada]` La regla provisional se retira en la 041, no en hidrología 033a: al montar el suelo aún no hay foto de la humedad, y el juego con ventana no la tiene hasta la 039e.
 
 De lo aplazado (se preguntan al retomarlo):
 
@@ -188,7 +204,7 @@ De lo aplazado (se preguntan al retomarlo):
 10. `[PREGUNTA]` ¿Las historias 017 a 019 se quedan aquí o pasan a `render-de-instancias`? Recomendado: aquí.
 
 ## Definición de hecho de la épica
-- Las 17 historias del MVP cerradas con `/story-done` y ningún hallazgo serio o medio abierto. Las aplazadas no cuentan.
+- Las 16 historias del MVP cerradas con `/story-done` y ningún hallazgo serio o medio abierto. Las aplazadas no cuentan.
 - Los criterios de la tabla que son del MVP, verificados con test o captura.
 - Soak de 10 días en PASS y línea base renovada con OK del usuario.
 - El usuario ha visto en el juego la escena de la «Visión general».
