@@ -246,6 +246,20 @@ public sealed class RoadPlanPiecesTests
         AssertContoursSimple(pieces);
     }
 
+    // Story 068, the class of defect, strokes of the generators over other seeds: two ends on one node, a chord of a
+    // few millimetres, a vertex beside a cut.
+    [Theory]
+    [InlineData("100000,80000 90002,120003 120000,90000 110000,100000 100000,90000 120000,90000")]
+    [InlineData("80000,80000 100000,110000 120003,89999 120000,90000 120000,110000 120003,99999")]
+    [InlineData("109998,89998 100003,120003 90000,90002 90000,90000 100000,80000")]
+    [InlineData("120000,110000 90000,80000 79998,99997 80000,100000 120002,110000 120000,80000")]
+    public void DegenerateStrokes_GiveSimpleAnticlockwiseContours(string road)
+    {
+        var pieces = Of(Plan(Road(Wide, PointsMm(road))));
+
+        AssertContoursSimple(pieces);
+    }
+
     // CA-H068-1: the bends that do not fit are not drawn, whichever of the two the road reaches first.
     [Fact]
     public void TightBendsWhoseCutsDoNotFit_AreCutSquareBetweenThem()
