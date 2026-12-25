@@ -32,7 +32,7 @@ Dibujar ([088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md)). Muros a medi
 
 ## Dependencias
 Terraformación [050c](../terraformacion/historia-050c-el-muro-publica-la-linea-dibujada.md).
-En serie con render [023c](../render-del-terreno-y-camara/historia-023c-caminos-de-la-partida-al-terreno.md) (le añade un parámetro al mismo constructor de `ValleyTerrainFeed`), render 042 (si lo toca) y vegetación 031 (`ValleyTerrainFeed.cs`).
+En serie con render [023c](../render-del-terreno-y-camara/historia-023c-caminos-de-la-partida-en-el-valle.md) (le añade un parámetro al mismo constructor de `ValleyTerrainFeed`), render 042 (si lo toca) y vegetación 031 (`ValleyTerrainFeed.cs`).
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.

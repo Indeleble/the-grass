@@ -95,7 +95,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 034d | [Capa Humedad publicada y aportes al suelo del día](../stories/hidrologia/historia-034d-capa-humedad-y-aportes-del-dia.md) | Integración | Bloqueada (034b) | 0013, 0010 | P-W |
 | 035 | Agua del suelo al cortar o rellenar (CA-19d) | Lógica | Lista | 0013, 0008 | P-W |
 | 036 | Saldo de agua del valle (CA-02a, 02b, 06b, 20c) | Integración | Lista | 0001, 0013, 0020 | P-W |
-| 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |
+| 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Bloqueada (033a) | 0013, 0002 | P-W |
 | 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
 | 039 | Núcleo de humedad en GPU (índice) | Integración | Partida | 0013 | P-W, P-G |
 | 039a | Humedad en GPU: búferes y sombreador del subpaso normal | Integración | Bloqueada (039d) | 0013 | P-G |
