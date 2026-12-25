@@ -217,23 +217,23 @@ public sealed class RoadPlanController
         return _seenChunks;
     }
 
-    // The chunks along each segment of each stroke, widened by all a query may read around it: half the width of the
+    // The chunks along the axis of each stroke, arcs included, widened by all a query may read around it: half the width of the
     // road, the longest bank and one cell more; and those of the sections the strokes join.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
         foreach (var stroke in strokes)
         {
-            for (var index = 0; index < stroke.Points.Count; index++)
+            var axis = SpanCrosses.AxisOf(stroke);
+            for (var index = 0; index < axis.Length; index++)
             {
-                var from = stroke.Points[Math.Max(0, index - 1)];
-                ChunkBoxes.AddAlong(
-                    chunks, _world.Shape, from, stroke.Points[index], _capture.ReachBeyondMargin(_reachMm));
+                var from = axis[Math.Max(0, index - 1)];
+                ChunkBoxes.AddAlong(chunks, _world.Shape, from, axis[index], _capture.ReachBeyondMargin(_reachMm));
             }
 
             if (_capture.Roads is { } network)
             {
-                ChunkBoxes.AddJoined(chunks, _world.Shape, network, SpanCrosses.AxisOf(stroke), _joinMarginMm);
+                ChunkBoxes.AddJoined(chunks, _world.Shape, network, axis, _joinMarginMm);
             }
         }
 

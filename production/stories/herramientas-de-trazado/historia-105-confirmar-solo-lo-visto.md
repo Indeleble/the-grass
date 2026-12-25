@@ -60,9 +60,10 @@ Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndS
 | Después | 148 | 0,55-0,76 ms | 0,26-0,27 ms (1,7 en una) |
 
   La primera ejecución del proceso (compilación JIT) da 8,6 ms. La primera captura sigue por encima de los 0,5 ms de ADR-0016 (D7, criterio 5): lo que queda es repartir las copias entre fotogramas, fuera de esta historia; queda como CA-H076-8.
+- **Arcos** (visto al descontar el margen, que los tapaba): la región sigue el eje muestreado de cada trazo y no las cuerdas entre clics. Fallo inicial de `Declare_HoldsTheChunksUnderAnArc`: `Not found: 9`.
 - **Hallazgo 2**: historia 112, bloqueada por el reclamo de `r691-079b`.
 - **Archivos tras los arreglos (6)**: los 5 de abajo y `Presentation/Tools/CaptureBuilder.cs`.
-- **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2420 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK; premisas, historias y deuda sin hallazgos.
+- **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2421 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK; premisas, historias y deuda sin hallazgos.
 
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
