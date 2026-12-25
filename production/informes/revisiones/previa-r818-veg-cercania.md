@@ -1,43 +1,44 @@
-# Revisión previa: r818-veg-cercania (`main...sesion/r818-veg-cercania`, `ecf007c8`)
+# Revisión previa: r818-veg-cercania (`main...sesion/r818-veg-cercania`, `28e0ce0e`)
 
-> **Fecha**: 2026-12-25 · **Sesión**: r819 (solo lectura, sin `dotnet`, juego ni subagentes) · **Pasada**: 2.ª (la 1.ª, sobre `9493ac71`)
+> **Fecha**: 2026-12-25 · **Sesión**: r819 (solo lectura, sin `dotnet`, juego ni subagentes) · **Pasada**: 3.ª (1.ª sobre `9493ac71`, 2.ª sobre `ecf007c8`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Los seis hallazgos de la 1.ª pasada están resueltos, salvo un resto del 2: el arreglo añadió a la 021 un criterio que no cabe en sus archivos. Se corrige moviendo una frase de ficha.
+El resto del hallazgo 2 (2b) está resuelto. Sin hallazgos nuevos que cuenten.
 
-## Hallazgo abierto
+## Hallazgo 2b, repasado
+`28e0ce0e` pasa de la 021 a la 021b el soltar la cercanía tras la hierba inicial.
+- La 021b lo pide como criterio con test. Quien retiene la cercanía es `SessionVegetation.cs`, que la 021b ya lista: sigue en 4 archivos.
+- La 021 solo conserva que la 029 no la cree si hay foto de H, y sus 5 archivos bastan para eso.
+- Como la 021b va antes que la 021, «con foto de H» se prueba con un doble del puerto. Es posible: `SessionPorts.CellMoisture` ya es sustituible.
 
-2b. **Menor. La 021 pide un cambio en un archivo que no lista, y sería el sexto.** `historia-021`, tercer criterio: si la 021b usa la cercanía para la hierba inicial, «se suelta después».
-   - Quien crea y retiene la cercanía es `SessionVegetation.cs` (029 y 021b). La 021 no lo lista y ya tiene 5 archivos. Ni la 021b ni la 029 piden soltarla.
-   - Escenario: quien haga la 021 cumple el criterio con 6 archivos, o lo deja sin cumplir y la partida ocupa 136 MB de 128.
-   - Arreglo: pasar esa parte a la 021b, que ya toca `SessionVegetation.cs`: «si el puerto trae humedad de verdad, la cercanía usada para la hierba inicial se suelta al terminar», con un doble del puerto en el test. En la 021 queda solo comprobar que no se retiene.
-
-## Hallazgos de la 1.ª pasada
-
-| N.º | Gravedad | Qué era | Estado en `ecf007c8` |
+## Hallazgos de las pasadas anteriores
+| N.º | Gravedad | Qué era | Estado |
 |---|---|---|---|
-| 1 | Medio | La 029 difería el paso de la hierba, contra las reglas 12 y 24 y ADR-0002 D5 | Resuelto: `DayClose` con los estados del día anterior; criterio, nota, CA-33 y «reverdece en d + 1» cuadran entre sí y con D5 |
-| 2 | Menor | Cercanía y foto de H juntas pasan del tope de memoria | Resuelto en la 029 (no la crea si hay H) y la 040 (nota de D9); queda 2b |
-| 3 | Menor | Cambio de esquema sin versión ni migración | Resuelto en la 040 y la 041b, con el mismo patrón que `TerrainViewBinding.cs:84` |
-| 4 | Menor | La 021b no cubría la partida sin río | Resuelto: criterio con test y enganche en `SettlementStep`, fuera del `if (river)`; 4 archivos |
-| 5 | Menor | Restos en la 039e y la 021b | Resuelto |
-| 6 | Menor | El verano quizá no se note en el río | Resuelto: pregunta 17 y «Consecuencias» de la 038, marcado sin medir |
+| 1 | Medio | La 029 difería el paso de la hierba, contra las reglas 12 y 24 y ADR-0002 D5 | Resuelto (2.ª) |
+| 2 | Menor | Cercanía y foto de H juntas pasan del tope de memoria | Resuelto (029, 040, 021b) |
+| 3 | Menor | Cambio de esquema sin versión ni migración | Resuelto (2.ª) |
+| 4 | Menor | La 021b no cubría la partida sin río | Resuelto (2.ª) |
+| 5 | Menor | Restos en la 039e y la 021b | Resuelto (2.ª) |
+| 6 | Menor | El verano quizá no se note en el río | Resuelto como pregunta 17 (2.ª) |
 
-## Comprobado y conforme
+## Comprobado contra el código en esta pasada
+- **La simulación ve el agua con ventana.** `HostedGame.cs:70` da a la raíz el solver de la tarjeta. `PublishProcess` pide la lámina en el paso que cierra el día (`WaterProcesses.cs:631-639`); `GpuWaterSolver.CaptureSheet` copia el agua de todas las celdas (`GpuWaterSolver.cs:342-347`); `CellStatesProcess` la evalúa R pasos después y falla si no ha llegado (`WaterProcesses.cs:650-660`).
+- **Río y estanque.** `CellWaterStates.Evaluate` marca `Wet` o `Flooded` por la lámina de cada celda, venga de donde venga. Al crear la partida, `SessionWaterSettlement.Settle` evalúa los estados en la CPU con el cauce y el estanque asentados (`WaterSettlingStart.cs:54`).
+- **Sin río.** `SettlementStep` solo llama a `SettleWater` si hay río (`SessionCreationSteps.cs:36-39`): el enganche de la 021b fuera de ese `if` es correcto.
+- **Estado de partida de la 040.** `vegetation.jsonc` está en `schema_version` 1. `ICellMoisture` solo tiene `PercentAt`; el «hay foto» lo añade la 021, que lista `CellWaterStates.cs`.
+- **Código sin cambios que invaliden los recuentos.** Desde `4b05e942`, lo que ha entrado en `main` en `src/` es de r815 (herramientas de caminos).
+- **Filtros en el worktree de r818.** `validar-docs`: 0 errores y 0 avisos. `comprobar-epicas`: sin desfases. Árbol limpio. La rama no cambia código ni `data/`.
 
-- **La simulación ve el agua con ventana.** `HostedGame.cs:70` mete el solver de la tarjeta en la misma raíz. `PublishProcess` pide la lámina al cerrar el día (`WaterProcesses.cs:633`); `GpuWaterSolver.CaptureSheet` copia el agua de todas las celdas; `WaterPublication` la publica en p + R y espera si no ha llegado. `CellStatesProcess` la convierte en estados. Cuándo llega no cambia el hash.
-- **Río y estanque incluidos.** El estado sale de la lámina de cada celda, venga de donde venga. Al crear la partida, `RaiseToVisible` deja cauce y estanque con al menos la lámina visible y `SessionWaterSettlement` evalúa los estados en la CPU. La zanja cavada cuenta cuando su agua llega a 5 cm.
-- **Zanjas en la tarjeta.** `GpuWaterSolver` rechaza los canales de obras hidráulicas (`GpuWaterSolver.cs:145`), pero hoy ninguna orden del jugador los crea: la zanja del MVP es terreno cavado.
-- **F1 «Provisional».** 60 % hasta 4 m, recta hasta 10 % a 12 m, 10 % más allá, valores en `data/`, el agua no se consume. Repasados: 47,5 / 35 / 22,5 % y 49,64 % en diagonal. También los 11,2 m de verdor pleno, los ~4 días de juego de retraso y el ~17 % diario de pérdida.
-- **Guardado.** La cercanía sale de `CellWaterStates`, que ya está en hash y guardado: la 040 no añade estado. Cargar (`SessionLoad.cs`) monta la partida sin los pasos de creación: ni `SettleWater` ni `SettlementStep`, así que la hierba inicial no se repite.
-- **Archivos contados.** 040: 5 (4 existen, 1 nuevo). 029: 5; `src/Simulation/Session` y `Vegetation` no han cambiado desde `4366270e`. 021b: 4 (2 los crean la 027 y la 029). 021: 5 listados, ver 2b. 041: 2, a recontar. 041b: 4. `BaseGameContent.cs` ya registra la tabla.
-- **Dependencias.** 040 → 029 → 021b → 038 → 039 sin ciclos, y ninguna del MVP espera ya a hidrología. La cadena 034b → 021 → 039e → 041 → 041b cuadra. Recuento de la épica: 16 (3 hechas, 3 listas, 10 bloqueadas) + 32 = 48.
-- **Retirada en la 041 y no en la 033a.** Se aparta de la letra de F1, pero está marcado `[PREGUNTA]` y el motivo es cierto: al cerrar la 033a no hay foto de H ni suelo en la tarjeta.
-- **Filtros en el worktree de r818, repetidos en esta pasada.** `validar-docs`: 0 errores. `comprobar-epicas`: sin desfases. Árbol limpio.
+## Comprobado en la 2.ª pasada sobre fichas que no han cambiado
+- F1 «Provisional»: 60 % hasta 4 m, recta hasta 10 % a 12 m y 10 % más allá, valores en `data/`, el agua no se consume.
+- Archivos contados: 040: 5; 029: 5; 021b: 4; 021: 5; 041: 2 (a recontar); 041b: 4.
+- Dependencias sin ciclos: 040 → 029 → 021b → 038 → 039, y 034b → 021 → 039e → 041 → 041b. Ninguna del MVP espera a hidrología.
+- Cargar un guardado no repite la hierba inicial, y la 040 no añade estado.
 
 ## Para la principal (no es de la rama)
-- `production/epics/indice.md`, líneas 36 y 70: recuento de vegetación y espera a hidrología, desfasados al integrar.
-- Al cambiar la retirada a la 041, F1 debería citar esa historia en vez de hidrología 033a (documento aprobado: con OK del usuario).
+- `production/epics/indice.md`: el recuento de vegetación y la espera a hidrología quedan desfasados al integrar.
+- F1 dice que la regla se sustituye en hidrología 033a; las fichas la retiran en la 041 (`[PREGUNTA]` 20, motivo cierto). Cambiar la cita pide OK del usuario: documento aprobado.
+- Al pasar la 021 a `Lista`, comprobar cómo elige la 029 entre cercanía y H. Si esa elección no puede preguntar «hay foto» por el puerto, `SessionVegetation.cs` sería su sexto archivo. No se puede decidir hasta que exista la 029; lo recoge el recuento obligatorio de las aplazadas (épica, «Historias aplazadas»).
