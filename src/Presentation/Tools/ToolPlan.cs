@@ -147,9 +147,9 @@ public sealed class ToolPlan : IToolPlanSlot
 
     public void Redo() => RaiseIf(_history.Redo());
 
-    public bool TryStepBack(bool undoesPoints)
+    public bool TryStepBack()
     {
-        var undone = undoesPoints && _history.UndoLastPoint();
+        var undone = _history.UndoLastPoint();
         RaiseIf(undone);
         return undone;
     }

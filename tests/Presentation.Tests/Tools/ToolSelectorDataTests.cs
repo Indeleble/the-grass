@@ -47,7 +47,7 @@ public sealed class ToolSelectorDataTests
     {
         public bool HasContent => false;
 
-        public bool TryStepBack(bool undoesPoints) => false;
+        public bool TryStepBack() => false;
 
         public void ReleaseSelectionAndGesture()
         {

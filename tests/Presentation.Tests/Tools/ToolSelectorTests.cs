@@ -183,7 +183,7 @@ public class ToolSelectorTests
         _selector.Back(BackTrigger.RightClick);
 
         Assert.Equal(ToolKind.Roads, _selector.Active);
-        Assert.Equal(["back:True"], _roads.Calls);
+        Assert.Equal(["back"], _roads.Calls);
     }
 
     [Fact]
@@ -267,9 +267,9 @@ public class ToolSelectorTests
 
         public bool HasContent { get; set; }
 
-        public bool TryStepBack(bool undoesPoints)
+        public bool TryStepBack()
         {
-            Calls.Add($"back:{undoesPoints}");
+            Calls.Add("back");
             return StepsBack-- > 0;
         }
 

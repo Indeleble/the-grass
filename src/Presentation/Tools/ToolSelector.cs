@@ -11,16 +11,15 @@ public interface IToolPlanSlot
     bool HasContent { get; }
 
     /// <summary>Takes one step of the back chain of rule 2b.</summary>
-    /// <param name="undoesPoints">Whether undoing the last point of the stroke counts as a step.</param>
     /// <returns>False if the plan had nothing to step back from.</returns>
-    bool TryStepBack(bool undoesPoints);
+    bool TryStepBack();
 
     void ReleaseSelectionAndGesture();
 
     void FinishStroke();
 }
 
-/// <summary>What asked to go back: the right click never undoes points and never leaves a tool (rule 2b).</summary>
+/// <summary>What asked to go back: the right click never leaves a tool (rule 2b).</summary>
 public enum BackTrigger
 {
     Escape,
@@ -125,7 +124,7 @@ public sealed class ToolSelector
             return;
         }
 
-        if (!PlanOf(tool).TryStepBack(undoesPoints: true) && trigger == BackTrigger.Escape)
+        if (!PlanOf(tool).TryStepBack() && trigger == BackTrigger.Escape)
         {
             Exit();
         }
