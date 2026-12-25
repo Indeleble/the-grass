@@ -82,6 +82,10 @@ Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndS
 - **Clase entera**: `TheDistancesOfTheRules_AreAllKnownToTheRegion` recorre las reglas por reflexión (propiedades `…Mm` y curvas por ancho) y falla si aparece una sin clasificar. No ve las distancias que no estén en `IRoadRulesReader` ni acaben en `Mm` (el talud máximo llega por `RoadToolWorld.MaxBatterWidthM`).
 - **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2428 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet format --verify-no-changes` OK. Sin archivos de producción nuevos.
 
+## Cuarto repaso de la revisión previa (r777, hallazgos 11 y 12)
+- **Hallazgo 11** (esquinas lejos de los empalmes fundidos): la caja de los lugares con empalme se ensancha por los cuatro lados en la tangente más lo que puedan distar (la fusión, o el ancho más el fondo de la caja si la cadena es más larga), con el mapa como tope (`ChunkBoxes.AddSpan`). Test `a837eba5`, arreglo `8e17974f`. **Fallo inicial** (con el `ChunkBoxes.cs` de `a837eba5`, `dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~RoadPlanControllerTests"`: 2 fallan, 27 pasan): `Declare_HoldsTheCornersFarFromJunctionsFusedByTheDistancesOfTheData` (`Not found: 15`) y `Declare_HoldsTheCornersFarFromAChainOfJunctionsFusedByTheDistancesOfTheData` (`Not found: 12`).
+- **Verde** (hallazgo 12, sobre `8e17974f`): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2430 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan.
+
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
 1. La caja ensanchada de chunks estaba repetida en las dos herramientas — Consecuencia: dos sitios que cambiar juntos — Propuesta: arreglado en el commit `refactor(herramientas-105)`.
