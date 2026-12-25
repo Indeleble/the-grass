@@ -1,6 +1,6 @@
 # Historia 038: La cámara recibe la cota del agua y elige el suelo bajo el cursor
 
-> **Épica**: render-del-terreno-y-camara · **Estado**: Implementada (partida: CA-2 y CA-3 pasaron a la 038b; debe ir antes o junto a la 026 de render, que dibuja la lámina) · **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
+> **Épica**: render-del-terreno-y-camara · **Estado**: Hecha (2026-12-25) · **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Origen**: hallazgos 1 y 2 (medios) de `2026-12-19-render-hecho-revision-independiente.md` (r363). (1) `CameraNode.cs:44-46` crea `WaterCeilingMirror` y no lo guarda; nadie llama a `WaterCeilingMirror.Apply` (`ValleyTerrainFeed.cs:93` solo aplica la publicación al relieve y al sustrato): las reglas «nunca bajo el agua» no actúan en el juego y ninguna ficha lo tiene asignado. (2) `CameraGestures.cs:254-263` (`GroundUnder`) usa `IWaterSurfaceView.SurfaceHeightAt`, que devuelve la mayor de 3 × 3 trozos (`WaterCeilingMirror.cs:38-56`): un techo, no la superficie bajo el cursor.
 > **Especificación**: `interfaz/camara-y-controles` (aprobada), reglas 1 y 5 · **ADR**: ADR-0017 D12 (aprobado)
 
@@ -36,3 +36,6 @@ Autorrevisión (la independiente previa a la integración queda para la principa
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)
