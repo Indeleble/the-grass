@@ -42,9 +42,10 @@ internal static class ChunkBoxes
         foreach (var section in joined)
         {
             var axis = network.Axis(section).Span;
+            // The heights of the profile are read on the axis itself: the margin of the region holds the cell beside it.
             for (var index = 1; index < axis.Length; index++)
             {
-                AddAlong(chunks, shape, axis[index - 1], axis[index], GridResolve.CellSizeMm);
+                AddAlong(chunks, shape, axis[index - 1], axis[index], reachMm: 0);
             }
         }
     }

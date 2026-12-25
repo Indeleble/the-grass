@@ -215,8 +215,8 @@ public sealed class TerrainPlanController
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
-        var reach = (_tool.Trench.WidthMm / 2) + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000)
-            + GridResolve.CellSizeMm;
+        var reach = _capture.ReachBeyondMargin((_tool.Trench.WidthMm / 2)
+            + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm);
         foreach (var points in strokes.Select(stroke => stroke.Points))
         {
             for (var index = 0; index < points.Count; index++)

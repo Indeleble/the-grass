@@ -227,7 +227,8 @@ public sealed class RoadPlanController
             for (var index = 0; index < stroke.Points.Count; index++)
             {
                 var from = stroke.Points[Math.Max(0, index - 1)];
-                ChunkBoxes.AddAlong(chunks, _world.Shape, from, stroke.Points[index], _reachMm);
+                ChunkBoxes.AddAlong(
+                    chunks, _world.Shape, from, stroke.Points[index], _capture.ReachBeyondMargin(_reachMm));
             }
 
             if (_capture.Roads is { } network)
