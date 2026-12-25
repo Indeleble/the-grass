@@ -59,6 +59,7 @@ Preview_AnchoredToARoadAlreadySplit_IsWhatTheHandlerWorksOut
 - Rápidas (`Category!=Slow`): Simulation 9650 superadas y 1 omitida; Presentation 2468 superadas.
 - Lentas: `Roads` 8 superadas; `Content`, `Session` y `SimCli` 438 superadas.
 - SimCli `--seed 1 --days 1` (Release): día 1 12:00 `85950f9b58720786`, sin cambio. El soak de 10 días queda para la tanda.
+**Tras la revisión previa r821** (2026-12-25, `86717e7d`, solo tests y fichas): el test nuevo en terreno ondulado y con los encargos reales falla sin el arreglo (2 casos, `ResultChanged`) y pasa con él. Rápidas: Simulation 9652 superadas y 1 omitida; Presentation 2468. `dotnet format --verify-no-changes`: sin cambios.
 
 ## Revisión de código
 2026-12-25, autorrevisión (filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos). Sin defectos.
