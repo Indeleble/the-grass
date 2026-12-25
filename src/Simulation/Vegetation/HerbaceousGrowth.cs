@@ -14,7 +14,13 @@ public readonly record struct HerbStep(double Cover, double WitheredKgPerM2);
 public readonly record struct HerbDecay(double Growing, double Withering)
 {
     /// <remarks>Apart from the step of a cell so that it is computed once a day and not once a cell.</remarks>
-    public static HerbDecay Over(double elapsedNaturalDays, HerbParameters herb) => default;
+    public static HerbDecay Over(double elapsedNaturalDays, HerbParameters herb)
+    {
+        ArgumentNullException.ThrowIfNull(herb);
+        return new HerbDecay(
+            DetMath.Exp(-herb.GrowthPerDay * elapsedNaturalDays),
+            DetMath.Exp(-herb.WitheringPerDay * elapsedNaturalDays));
+    }
 }
 
 /// <summary>How the spontaneous grass of one cell grows and withers (vegetation F8).</summary>
