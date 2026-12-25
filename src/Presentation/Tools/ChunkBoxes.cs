@@ -10,7 +10,8 @@ namespace TheGrass.Presentation.Tools;
 /// <summary>How a plan joins roads.</summary>
 /// <param name="MarginMm">How close an axis has to come to a stroke for the plan to join it.</param>
 /// <param name="JunctionMm">What to declare around a sample of a stroke near a junction.</param>
-internal readonly record struct JoinReach(int MarginMm, int JunctionMm);
+/// <param name="FusingMm">How far apart two junctions joined by a road may fuse into one.</param>
+internal readonly record struct JoinReach(int MarginMm, int JunctionMm, int FusingMm);
 
 /// <summary>The chunks a tool declares around what the player drew, so that its capture holds all a query reads.</summary>
 internal static class ChunkBoxes
@@ -28,13 +29,15 @@ internal static class ChunkBoxes
     }
 
     /// <summary>Adds what the junctions of some strokes make a query read, with the network and between
-    /// themselves: the ground around each place where they may join and the whole axis of every joined section
-    /// that follows the terrain, as joining it rebuilds its profile from end to end.</summary>
+    /// themselves: the ground around each place where they may join and around the junctions that may fuse with it,
+    /// and the whole axis of every joined section that follows the terrain, as joining it rebuilds its profile from
+    /// end to end.</summary>
     public static void AddJoined(
         SortedSet<int> chunks, GridShape shape, PublishedRoadNetwork? network, IReadOnlyList<Mm2[]> strokes,
         JoinReach reach)
     {
         var joined = new SortedSet<long>();
+        var fusable = new SortedSet<long>();
         var search = SearchReach(shape, reach.MarginMm);
         for (var stroke = 0; stroke < strokes.Count; stroke++)
         {
@@ -43,7 +46,8 @@ internal static class ChunkBoxes
             {
                 foreach (var sample in PartsOf(shape, axis[Math.Max(0, index - 1)], axis[index]))
                 {
-                    var nearRoad = network is not null && AddNear(joined, network, sample, search);
+                    var nearRoad = network is not null
+                        && JoinsRoad((joined, fusable), network, sample, (search, reach.FusingMm));
                     if (nearRoad || IsNearAnother(strokes, stroke, sample, search))
                     {
                         Add(chunks, shape, sample, sample, reach.JunctionMm);
@@ -61,7 +65,89 @@ internal static class ChunkBoxes
                 AddAlong(chunks, shape, axis[index - 1], axis[index], reachMm: 0);
             }
         }
+
+        AddFused(chunks, shape, network, fusable, reach);
     }
+
+    private static bool JoinsRoad(
+        (SortedSet<long> Sections, SortedSet<long> Fusable) found, PublishedRoadNetwork network, Mm2 sample,
+        (int SearchMm, int FusingMm) reach)
+    {
+        if (!AddNear(found.Sections, network, sample, reach.SearchMm))
+        {
+            return false;
+        }
+
+        AddFusable(found.Fusable, network, sample, reach.SearchMm, reach.FusingMm);
+        return true;
+    }
+
+    // The nodes a junction made at the sample may fuse with directly: those the plan may reach, and the junctions
+    // close enough to it.
+    private static void AddFusable(
+        SortedSet<long> fusable, PublishedRoadNetwork network, Mm2 sample, int searchMm, int fusingMm)
+    {
+        var window = searchMm + fusingMm;
+        var near = network.SectionsNear(new(sample.X - window, sample.Z - window), new(sample.X + window, sample.Z + window));
+        foreach (var id in near)
+        {
+            var section = network.Section(id);
+            foreach (var node in (ReadOnlySpan<long>)[section.Start, section.End])
+            {
+                var at = network.Node(node).Position;
+                if (IsInBox(at, sample, searchMm)
+                    || (IsInBox(at, sample, window) && IsJunction(network, node)))
+                {
+                    fusable.Add(node);
+                }
+            }
+        }
+    }
+
+    // A fusion runs on from junction to junction, and its platform is asked for whole.
+    // With no network there is nothing fusable, so it is never read.
+    private static void AddFused(
+        SortedSet<int> chunks, GridShape shape, PublishedRoadNetwork? network, SortedSet<long> fusable, JoinReach reach)
+    {
+        var pending = new Queue<long>(fusable);
+        while (pending.TryDequeue(out var node))
+        {
+            var at = network!.Node(node).Position;
+            Add(chunks, shape, at, at, reach.JunctionMm);
+            foreach (var id in SectionsAt(network, node))
+            {
+                var section = network.Section(id);
+                var other = section.Start == node ? section.End : section.Start;
+                if (IsInBox(network.Node(other).Position, at, reach.FusingMm)
+                    && IsJunction(network, other) && fusable.Add(other))
+                {
+                    pending.Enqueue(other);
+                }
+            }
+        }
+    }
+
+    // Only a node of three roads or more fuses without the plan adding to it.
+    private static bool IsJunction(PublishedRoadNetwork network, long node) => SectionsAt(network, node).Count >= 3;
+
+    private static List<long> SectionsAt(PublishedRoadNetwork network, long node)
+    {
+        var at = network.Node(node).Position;
+        var sections = new List<long>();
+        foreach (var id in network.SectionsNear(at, at))
+        {
+            var section = network.Section(id);
+            if (section.Start == node || section.End == node)
+            {
+                sections.Add(id);
+            }
+        }
+
+        return sections;
+    }
+
+    private static bool IsInBox(Mm2 at, Mm2 centre, int reachMm) =>
+        Math.Abs((long)at.X - centre.X) <= reachMm && Math.Abs((long)at.Z - centre.Z) <= reachMm;
 
     /// <returns>How far from a sample of a stroke something can be that it joins within
     /// <paramref name="marginMm"/> of its axis.</returns>

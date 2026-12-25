@@ -78,7 +78,7 @@ public sealed class RoadPlanController
 
         _reachMm = (roadWidthMm / 2) + (int)Math.Ceiling(world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm;
         _join = new(marginMm, capture.ReachBeyondMargin(
-            ChunkBoxes.SearchReach(world.Shape, marginMm) + platformMm + _reachMm));
+            ChunkBoxes.SearchReach(world.Shape, marginMm) + platformMm + _reachMm), 2 * platformMm);
     }
 
     public ToolPlan Plan => _plan;
