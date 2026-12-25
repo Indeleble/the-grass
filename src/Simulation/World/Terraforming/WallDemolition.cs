@@ -169,8 +169,7 @@ public sealed class WallDemolition(WorkOrderValidation validation)
     private SegmentDefinition Demolition(in Wall wall, WallSection section)
     {
         var parameters = validation.Parameters;
-        var area = WallMaterial.FaceAreaCm2(
-            StepGeometry.LengthMm(wall.Facing), section.Crown.Units - section.Base.Units);
+        var area = WallMaterial.FaceAreaCm2(section.LengthMm, section.Crown.Units - section.Base.Units);
         var face = new WallFace(parameters.WallMaterials[wall.Material].ResourceId, area);
         var work = SegmentWork.Of(
             parameters, new SegmentQuantities { WallsDemolished = [face] }, plantRemovalWork: default);

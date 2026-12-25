@@ -24,7 +24,9 @@ public sealed record WorkOrderSaveContent(
 // The section of the orders, with their segments and their walls inside.
 public sealed partial class WorkOrders : ISavableState
 {
-    private const int CurrentVersion = 1;
+    // Version 2 writes the length of each wall section; before, it was that of the facing of its wall.
+    private const int CurrentVersion = 2;
+    private const int FirstVersionWithWallLengths = 2;
 
     private readonly WorkOrderSaveContent? _content;
 
@@ -52,11 +54,11 @@ public sealed partial class WorkOrders : ISavableState
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(context);
-        this.ThrowIfUnreadable(savedStateVersion, CurrentVersion);
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
         var content = WorkOrderContentReader.Read(reader, context, SaveContent());
         var orders = ReadOrders(reader);
         var segments = Segments.ReadRows(reader, content);
-        var walls = Walls.ReadRows(reader, content);
+        var walls = Walls.ReadRows(reader, content, savedStateVersion >= FirstVersionWithWallLengths);
         WorkOrderContentReader.Require(
             segments.Owners.Concat(walls.Owners).All(owner => Array.BinarySearch(orders.Table.Ids, owner) >= 0),
             "a segment or a wall is of no work order");

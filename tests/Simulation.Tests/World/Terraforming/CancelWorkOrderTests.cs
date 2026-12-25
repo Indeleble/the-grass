@@ -333,7 +333,10 @@ public class CancelWorkOrderTests
         public WorkOrderId Walled(StepDirection highSide, SegmentDefinition[] others, params CellIndex[] cells)
         {
             var sections = cells.Select(
-                cell => new PlannedSection(cell, new Elevation(Ground), new Elevation(Ground + Metre)));
+                cell => new PlannedSection(cell, new Elevation(Ground), new Elevation(Ground + Metre))
+                {
+                    LengthMm = StepGeometry.LengthMm(highSide),
+                });
             var walls = cells.Select(cell => new SegmentDefinition(
                 SegmentTask.Wall, new Duration(1), [new TargetCell(cell, new Elevation(Ground + Metre))]));
             return Orders.Create(

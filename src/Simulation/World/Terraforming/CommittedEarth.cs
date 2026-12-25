@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
@@ -58,12 +57,11 @@ public static class CommittedEarth
         {
             orders.Walls.TryGet(id, out var wall);
             var material = parameters.WallMaterials[wall.Material];
-            foreach (var (cell, bottom, crown, segment) in wall.Sections)
+            foreach (var section in wall.Sections)
             {
-                var area = WallMaterial.FaceAreaCm2(
-                    StepGeometry.LengthMm(wall.Facing), crown.Units - bottom.Units);
+                var area = WallMaterial.FaceAreaCm2(section.LengthMm, section.Crown.Units - section.Base.Units);
                 var quantity = WallMaterial.MaterialFor(material, area).CubicCentimetres;
-                needs.Add(new WallNeed(segment, cell, material.ResourceId, quantity));
+                needs.Add(new WallNeed(section.Segment, section.Cell, material.ResourceId, quantity));
             }
         }
 

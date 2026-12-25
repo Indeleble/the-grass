@@ -209,12 +209,13 @@ public sealed class Walls
             }
 
             writer.WriteCount(rows.Sections[row].Length);
-            foreach (var (cell, bottom, crown, segment) in rows.Sections[row])
+            foreach (var section in rows.Sections[row])
             {
-                writer.Write(cell.Value);
-                writer.Write(bottom.Units);
-                writer.Write(crown.Units);
-                writer.Write(segment.Value);
+                writer.Write(section.Cell.Value);
+                writer.Write(section.Base.Units);
+                writer.Write(section.Crown.Units);
+                writer.Write(section.Segment.Value);
+                writer.Write(section.LengthMm);
             }
 
             writer.Write(rows.FlatCrowns[row] is not null);
@@ -223,7 +224,7 @@ public sealed class Walls
     }
 
     /// <exception cref="InvalidDataException">No save writes this.</exception>
-    internal static SavedRows ReadRows(ICanonicalReader reader, WorkOrderContentReader content)
+    internal static SavedRows ReadRows(ICanonicalReader reader, WorkOrderContentReader content, bool hasLengths)
     {
         var table = TableImport.ReadOwnedRows<WallId>(reader);
         var count = table.Ids.Length;
@@ -238,7 +239,8 @@ public sealed class Walls
                 Enum.IsDefined(rows.Facings[row]), $"wall {table.Ids[row].Value} faces no direction");
             rows.Materials[row] = content.ReadWallMaterial(reader);
             rows.Cells[row] = LoadCells(reader);
-            rows.Sections[row] = LoadSections(reader);
+            int? byFacing = hasLengths ? null : StepGeometry.LengthMm(rows.Facings[row]);
+            rows.Sections[row] = LoadSections(reader, byFacing);
             var hasFlatCrown = reader.ReadBoolean();
             var crown = new Elevation(reader.ReadInt32());
             rows.FlatCrowns[row] = hasFlatCrown ? crown : null;
@@ -265,7 +267,8 @@ public sealed class Walls
         return new CellIndex(value);
     }
 
-    private static ImmutableArray<WallSection> LoadSections(ICanonicalReader reader)
+    /// <param name="byFacing">The length of every section of a save that did not write it.</param>
+    private static ImmutableArray<WallSection> LoadSections(ICanonicalReader reader, int? byFacing)
     {
         var sections = new WallSection[reader.ReadCount()];
         for (var i = 0; i < sections.Length; i++)
@@ -274,7 +277,9 @@ public sealed class Walls
             var (bottom, crown) = (new Elevation(reader.ReadInt32()), new Elevation(reader.ReadInt32()));
             var segment = reader.ReadInt64();
             WorkOrderContentReader.Require(segment > 0, "a wall section is of no segment");
-            sections[i] = new WallSection(cell, bottom, crown, new SegmentId(segment));
+            var length = byFacing ?? reader.ReadInt32();
+            WorkOrderContentReader.Require(length > 0, $"a wall section is {length} mm long");
+            sections[i] = new WallSection(cell, bottom, crown, new SegmentId(segment)) { LengthMm = length };
         }
 
         return [.. sections];

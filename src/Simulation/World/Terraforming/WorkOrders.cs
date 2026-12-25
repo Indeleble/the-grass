@@ -137,9 +137,10 @@ public sealed partial class WorkOrders : IHashableState
             }
 
             var sections = ImmutableArray.CreateBuilder<WallSection>(wall.Sections.Length);
-            foreach (var (cell, bottom, crown) in wall.Sections)
+            foreach (var planned in wall.Sections)
             {
-                sections.Add(new WallSection(cell, bottom, crown, ids[next++]));
+                var (cell, bottom, crown) = planned;
+                sections.Add(new WallSection(cell, bottom, crown, ids[next++]) { LengthMm = planned.LengthMm });
             }
 
             Walls.Add(order, wall, sections.MoveToImmutable());

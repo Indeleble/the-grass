@@ -291,7 +291,12 @@ public class WallMaterialReservationTests
             StepDirection.East,
             material,
             [cell],
-            [new PlannedSection(cell, new Elevation(Ground), new Elevation(Ground + Metre))]);
+            [
+                new PlannedSection(cell, new Elevation(Ground), new Elevation(Ground + Metre))
+                {
+                    LengthMm = StepGeometry.LengthMm(StepDirection.East),
+                },
+            ]);
 
         private SiteId SiteOf(StockpileId id)
         {
