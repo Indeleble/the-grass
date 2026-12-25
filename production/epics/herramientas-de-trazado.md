@@ -143,8 +143,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Lista | 088c |
 | 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Lista | 099, 100 |
 | 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Lista | 098 |
-| 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Lista | 093b |
-| 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Lista | — |
+| 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Implementada | 093b |
+| 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Implementada | — |
 | 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Bloqueada (r747 y 105) | r747, 105 |
 | 108 | [Una sola lista de subherramientas](../stories/herramientas-de-trazado/historia-108-una-sola-lista-de-subherramientas.md) | Presentation | Lógica | Implementada | — |
 | 109 | [El arnés visual mira la ladera y las clases](../stories/herramientas-de-trazado/historia-109-el-arnes-visual-mira-la-ladera-y-las-clases.md) | Game | Lógica | Lista | — |
