@@ -378,6 +378,48 @@ public sealed class JunctionContinuedBranchTests
         AssertOverlaps(Assert.Single(CompoundJunction.Merge(nodes, Shape, Limits)));
     }
 
+    // A road that leaves a crossing and comes back to it: its two ends are two branches, and one name for both is not
+    // valid. With a name each, the crossing is drawn (story 079b, a chain that comes back).
+    [Fact]
+    public void Merge_ChainBackToItsOwnCrossing_NeedsANameForEachEnd()
+    {
+        JunctionNode[] Loop(long otherEnd) =>
+        [
+            new(10, X,
+            [
+                new(1, At(180, FarMm), Width),
+                BranchAlong(Bending, Bent(-45, 20_000, throughAnArc: true, 90), Width),
+                BranchAlong(otherEnd, Bent(45, 20_000, throughAnArc: true, -90), Width),
+            ]),
+        ];
+
+        Assert.Throws<ArgumentException>(() => CompoundJunction.Merge(Loop(Bending), Shape, Limits));
+        Assert.Null(Assert.Single(CompoundJunction.Merge(Loop(Unbent), Shape, Limits)).Cause);
+    }
+
+    // The same between two fused T: with one name the long way round is taken for a road between them, and overlaps
+    // (Merge_ChainBetweenNodesFusedByAnotherRoad_Overlaps); with the name of its own first stretch at each end, it is not.
+    [Fact]
+    public void Merge_LongWayRoundBetweenFusedNodesWithANameForEachEnd_IsBuilt()
+    {
+        var other = At(0, 5_000);
+        JunctionNode[] nodes =
+        [
+            new(10, X, [new(1, At(180, FarMm), Width), new(2, other, Width), new(Bending, At(-90, 30_000), Width)]),
+            new(11, other,
+            [
+                new(2, X, Width),
+                new(3, Moved(At(0, FarMm), other), Width),
+                new(Unbent, Moved(At(-90, 30_000), other), Width),
+            ]),
+        ];
+
+        var junction = Assert.Single(CompoundJunction.Merge(nodes, Shape, Limits));
+
+        Assert.Null(junction.Cause);
+        Assert.NotNull(junction.Pieces);
+    }
+
     // A straight road ends on another junction; the one beside it goes past that junction and then bends. It would run
     // through the platform there without joining it, so the pair cannot be drawn.
     [Theory]

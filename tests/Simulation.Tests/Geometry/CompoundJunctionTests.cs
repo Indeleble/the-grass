@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
@@ -451,52 +452,79 @@ public class CompoundJunctionTests
         Assert.Empty(mine.Intersect(CellsBetween(near, 101, north, south)));
     }
 
+    // The two cuts of the road do not fit in it: levelled with the road beside it, the near one goes past the core
+    // that fuses crossings, so the far T stays apart and yet the two platforms would meet (TD-442).
+    [Theory]
+    [InlineData(30_000, false, false)]
+    [InlineData(30_000, false, true)]
+    [InlineData(17_000, false, false)]
+    [InlineData(12_500, false, false)]
+    [InlineData(17_000, true, false)]
+    [InlineData(17_000, true, true)]
+    public void Merge_LineBetweenCrossingsShorterThanBothCuts_OverlapsInBoth(
+        int partnerLengthMm, bool joins, bool mirrored)
+    {
+        const int ApartMm = 17_000;
+        var nodes = Ladder(new(90, 4_000, 5_000, 45, ApartMm, partnerLengthMm, joins));
+        if (mirrored)
+        {
+            nodes = [.. nodes.Select(Mirrored)];
+        }
+
+        var (near, far) = AloneCuts(nodes)!.Value;
+        Assert.InRange(near + far, ApartMm, 2 * ApartMm);
+
+        AssertBothOverlap(nodes);
+        AssertBothOverlap([.. nodes.Reverse()]);
+    }
+
+    // The far end is a bend, which may come close to a crossing (story herramientas-de-trazado 074), but not when the
+    // road beside this one runs on into it: the two would cover each other.
+    [Theory]
+    [InlineData(30_000)]
+    [InlineData(12_500)]
+    public void Merge_BendCloserThanBothCutsBesideAnotherRoad_OverlapsInBoth(int partnerLengthMm)
+    {
+        const int ApartMm = 12_500;
+        var nodes = WithABend(Ladder(new(90, 4_000, 5_000, 45, ApartMm, partnerLengthMm, PartnerJoins: false)));
+        var (near, far) = AloneCuts(nodes)!.Value;
+        Assert.InRange(near + far, ApartMm, 2 * ApartMm);
+
+        AssertBothOverlap(nodes);
+    }
+
     // CA-GEO018-4: any heading, width, skew and length, with the road of the pair ending free, short of or
-    // past the far junction, or on it. Past it there is no strip to draw.
+    // past the far junction, or on it, and that one a crossing or a bend. Without room for the cuts each junction
+    // has alone, both overlap; past the far junction there is no strip to draw; otherwise both draw the same one.
     [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree()
     {
-        int[] widths = [2_000, 3_000, 4_000];
+        const int Count = 600;
+        const int Threads = 4;
         var random = new Random(18_018);
-        var tried = 0;
-        var past = 0;
-
-        while (tried < 600)
+        var ladders = Enumerable.Range(0, Count).Select(i =>
         {
-            var widthMm = widths[random.Next(widths.Length)];
-            var apartMm = random.Next(MinNodeSpacingMm, 4_000);
-            var skew = random.Next(75, 106);
-            if (apartMm * Math.Sin(skew * Math.PI / 180) > widthMm - 10)
-            {
-                continue;
-            }
+            var ladder = RandomLadder(random, joins: i % 3 == 0, sameLength: i % 3 == 1);
 
-            var length = random.Next(14_000, 30_000);
-            var joins = tried % 3 == 0;
-            var partner = joins || tried % 3 == 1 ? length : random.Next(10_000, 35_000);
-            var ladder = new LadderShape(random.Next(0, 360), widthMm, apartMm, skew, length, partner, joins);
+            return (Shape: ladder, Bends: !ladder.PartnerJoins && random.Next(4) == 0);
+        }).ToArray();
 
-            var beyondMm = (apartMm * Math.Cos(skew * Math.PI / 180)) + partner - length;
-            var goesPast = !joins && beyondMm > PastMm;
-            var failure = Record.Exception(() =>
-            {
-                if (goesPast)
-                {
-                    AssertPartnerOverlaps(Ladder(ladder));
-                }
-                else
-                {
-                    AssertSameStretch(Ladder(ladder), segmentId: 100);
-                }
-            });
+        // Drawn in order before, so the threads change nothing but the time.
+        var fits = new LadderFit?[Count];
+        var failures = new string?[Count];
+        Parallel.For(0, Count, new ParallelOptions { MaxDegreeOfParallelism = Threads }, i =>
+        {
+            var nodes = ladders[i].Bends ? WithABend(Ladder(ladders[i].Shape)) : Ladder(ladders[i].Shape);
+            var junctions = Merge(nodes);
+            fits[i] = FitOf(ladders[i].Shape, nodes, junctions);
+            var failure = fits[i] is { } fit ? Record.Exception(() => AssertFits(fit, nodes, junctions)) : null;
+            failures[i] = failure is null ? null : $"{ladders[i]} {fits[i]}: {failure.Message}";
+        });
 
-            Assert.True(failure is null, $"{ladder}: {failure?.Message}");
-            tried++;
-            past += goesPast ? 1 : 0;
-        }
-
-        Assert.InRange(past, 100, 300);
+        var failed = failures.OfType<string>().ToArray();
+        Assert.True(failed.Length == 0, $"{failed.Length}: {string.Join(Environment.NewLine, failed.Take(5))}");
+        Assert.All(Enum.GetValues<LadderFit>(), fit => Assert.InRange(fits.Count(other => other == fit), 25, Count));
     }
 
     // Determinism with the far junction.
@@ -731,6 +759,71 @@ public class CompoundJunctionTests
     private readonly record struct LadderShape(
         int Heading, int WidthMm, int ApartMm, int Skew, int LengthMm, int PartnerLengthMm, bool PartnerJoins);
 
+    private enum LadderFit
+    {
+        SameStrip,
+        PartnerGoesPast,
+        NoRoomForBothCuts,
+    }
+
+    // One whose pair of roads touch.
+    private static LadderShape RandomLadder(Random random, bool joins, bool sameLength)
+    {
+        int[] widths = [2_000, 3_000, 4_000];
+        while (true)
+        {
+            var widthMm = widths[random.Next(widths.Length)];
+            var apartMm = random.Next(MinNodeSpacingMm, 6_000);
+            var skew = random.Next(35, 146);
+            if (apartMm * Math.Sin(skew * Math.PI / 180) <= widthMm - 10)
+            {
+                var length = random.Next(6_000, 30_000);
+                var partner = joins || sameLength ? length : random.Next(6_000, 35_000);
+
+                return new(random.Next(0, 360), widthMm, apartMm, skew, length, partner, joins);
+            }
+        }
+    }
+
+    // What a ladder is, from the cuts each of its junctions has alone. Null when the far crossing is fused with the
+    // near ones, one of the two cannot be drawn even alone or rounding to the grid decides.
+    private static LadderFit? FitOf(LadderShape ladder, JunctionNode[] nodes, CompoundJunction[] junctions)
+    {
+        if (junctions.Length != 2 || AloneCuts(nodes) is not { } cuts)
+        {
+            return null;
+        }
+
+        var between = ladder.LengthMm - cuts.Near - cuts.Far;
+        if (Math.Abs(between - PastMm) <= 1)
+        {
+            return null;
+        }
+
+        var beyondMm = (ladder.ApartMm * Math.Cos(ladder.Skew * Math.PI / 180))
+            + ladder.PartnerLengthMm - ladder.LengthMm;
+
+        return between < PastMm ? LadderFit.NoRoomForBothCuts
+            : !ladder.PartnerJoins && beyondMm > PastMm ? LadderFit.PartnerGoesPast
+            : LadderFit.SameStrip;
+    }
+
+    private static void AssertFits(LadderFit fit, JunctionNode[] nodes, CompoundJunction[] junctions)
+    {
+        switch (fit)
+        {
+            case LadderFit.NoRoomForBothCuts:
+                AssertBothOverlap(junctions);
+                break;
+            case LadderFit.PartnerGoesPast:
+                AssertOverlaps(junctions[0]);
+                break;
+            default:
+                AssertSameStretch(nodes, junctions, segmentId: 100);
+                break;
+        }
+    }
+
     private static JunctionNode[] Ladder(LadderShape shape)
     {
         var (heading, width) = (shape.Heading, shape.WidthMm);
@@ -774,13 +867,39 @@ public class CompoundJunctionTests
     }
 
     // Only the junction where the pair starts knows that one of its roads goes through the other junction.
-    private static void AssertPartnerOverlaps(JunctionNode[] nodes)
-    {
-        var junction = Merge(nodes)[0];
+    private static void AssertPartnerOverlaps(JunctionNode[] nodes) => AssertOverlaps(Merge(nodes)[0]);
 
+    private static void AssertOverlaps(CompoundJunction junction)
+    {
         Assert.Null(junction.Pieces);
         Assert.Equal(new JunctionCause("overlap", 0, 0), junction.Cause);
     }
+
+    private static void AssertBothOverlap(JunctionNode[] nodes) => AssertBothOverlap(Merge(nodes));
+
+    private static void AssertBothOverlap(CompoundJunction[] junctions)
+    {
+        Assert.Equal(2, junctions.Length);
+        Assert.All(junctions, AssertOverlaps);
+    }
+
+    // Where each of the two junctions of a ladder cuts segment 100 when the other one is not there. Null when one of
+    // them cannot be drawn.
+    private static (long Near, long Far)? AloneCuts(JunctionNode[] nodes)
+    {
+        long? CutOf(JunctionNode[] alone) => Assert.Single(Merge(alone)).Pieces?.Branches.ToArray()
+            .Single(branch => branch.Axis.SegmentId == 100).Cut;
+
+        return CutOf([.. nodes.Where(node => node.Id < 12)]) is { } near
+            && CutOf([.. nodes.Where(node => node.Id >= 12)]) is { } far
+            ? (near, far)
+            : null;
+    }
+
+    // The T at the far end of segment 100 without the road that leaves it across the one beside it.
+    private static JunctionNode[] WithABend(JunctionNode[] ladder) => [.. ladder.Select(node => node.Id == 12
+        ? node with { Branches = [.. node.Branches.Where(branch => branch.SegmentId != 201)] }
+        : node)];
 
     // Seen in a mirror along the X axis of the grid: what was on the left is on the right.
     private static JunctionNode Mirrored(JunctionNode node) => node with
@@ -796,9 +915,11 @@ public class CompoundJunctionTests
     private static Mm2 Mirrored(Mm2 point) => new((2 * Node.X) - point.X, point.Z);
 
     // Between the cuts of its two junctions the strip of the segment has the very same vertices in both.
-    private static void AssertSameStretch(JunctionNode[] nodes, long segmentId)
+    private static void AssertSameStretch(JunctionNode[] nodes, long segmentId) =>
+        AssertSameStretch(nodes, Merge(nodes), segmentId);
+
+    private static void AssertSameStretch(JunctionNode[] nodes, CompoundJunction[] junctions, long segmentId)
     {
-        var junctions = Merge(nodes);
         Assert.Equal(2, junctions.Length);
         Assert.All(junctions, junction => Assert.Null(junction.Cause));
         Assert.All(junctions, junction => JunctionShapeTests.AssertPartition(junction.Pieces!));
