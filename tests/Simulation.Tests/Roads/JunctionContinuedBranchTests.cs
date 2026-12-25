@@ -293,6 +293,27 @@ public sealed class JunctionContinuedBranchTests
         AssertSameChainFromBothEnds([.. nodes, FarTee(12, start, moved, Widest)], start, moved);
     }
 
+    // Branches that stop before the other junction do not know how long the road is: they are not joined, though they
+    // carry one segment, and each junction is the one it would be alone.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Merge_BranchesThatStopShortOfTheOtherJunction_AreNotJoined(bool bentIsFirst)
+    {
+        var stretches = Bent(-90, 12_000, throughAnArc: true, TurnDegrees, lastMm: 14_000);
+        var nodes = SideBySide(0, bentIsFirst, stretches[..1], 20_000);
+        var start = nodes[bentIsFirst ? 0 : 1].Position;
+        var far = FarTee(12, start, StretchesFrom(start, stretches), Widest);
+        far.Branches[^1] = far.Branches[^1] with { Continuation = default };
+
+        var junctions = CompoundJunction.Merge([.. nodes, far], Shape, Limits);
+
+        Assert.Equal(2, junctions.Length);
+        Assert.NotNull(junctions[0].Pieces);
+        Assert.Equal(Describe(Assert.Single(CompoundJunction.Merge(nodes, Shape, Limits))), Describe(junctions[0]));
+        Assert.Equal(Describe(Assert.Single(CompoundJunction.Merge([far], Shape, Limits))), Describe(junctions[1]));
+    }
+
     private static JunctionPieces? Build(JunctionBranch[] branches) => JunctionBuilder.Build(Node, X, branches, Shape);
 
     // A positive turn goes towards +Z, towards B.
