@@ -1,46 +1,41 @@
 # Revisión previa: r825-muro-050b (terraformación 050b y 047)
 
-Revisor: `r829-previa-r825`, solo lectura. Diff `main...sesion/r825-muro-050b` hasta `4aa308e0`. Primera pasada el 2026-12-25 (hasta `e97e5edf`, cinco menores); repaso el 2026-12-26 de los 7 commits nuevos, con la 047.
+Revisor: `r829-previa-r825`, solo lectura. Diff `main...sesion/r825-muro-050b` hasta `a6de32c0`. Primera pasada el 2026-12-25 (cinco menores); repasos el 2026-12-26: la 047 (un menor) y su arreglo.
 
 Veredicto: CON DEFECTOS
 Hallazgos abiertos: 1
-Deuda solucionable pendiente: 0
+Deuda solucionable pendiente: 1
 
-Sin hallazgos serios ni medios. Los cinco anteriores están cerrados. Queda uno menor, nuevo, de la 047.
+Sin hallazgos serios ni medios. Los seis anteriores están cerrados. Queda uno menor, que la propia ficha de la 047 reconoce y deja sin arreglar: es solucionable y está en un archivo que la rama toca.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1`: sin hallazgos. `comprobar-historia.ps1 -Rama`: 2 historias, sin problemas.
-- `dotnet test tests/Simulation.Tests` filtrado a `World.Terraforming`, `Session`, `Saving` y `Guardado`, sin filtro de categoría: 1519 en verde, 0 fallos. No he pasado la solución entera ni SimCli: para eso cito las fichas.
-- `git merge-tree` con `main`: sin conflictos.
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~World.Terraforming" -m:1`: 918 en verde, lentas incluidas.
+- No he pasado la solución entera, `Session` ni SimCli en este repaso: la ficha de la 047 da 9737 + 2492 rápidas en verde en `cf18744d`.
+- `git merge-tree` con `main`: sin conflictos. Árbol de la rama limpio.
 
 ## Hallazgo abierto
-1. **Menor. Un muro de madera sin parar retiene la piedra de los muros de piedra parados.** `CommittedEarth.cs:234` (`AwaitingWalls`) devuelve todos los muros sin material, y `ReleaseStalledEarth.cs:140` exige que estén todos parados para soltar la piedra.
-   - Escenario: un encargo con un muro de piedra parado más de `stall_alert_days` y un muro de madera sin reserva que no lo está. La orden no libera la piedra, que ningún otro encargo puede usar.
-   - La especificación (regla 4) compromete la piedra «con los muros **de piedra**» y la libera «de la misma forma» que la tierra con sus rellenos. CA-H047-1 dice «todos los muros del grupo», y la sesión lo tomó a la letra; manda la especificación.
-   - Alcance: latente (nadie emite el comando) y pasajero (retiene, no pierde material). `ReleaseIfUnwanted` usa la misma lista, pero ahí no he visto que tenga efecto: un muro de madera no compromete piedra (`Cut_OfAnOrderWithAWoodWall_KeepsNoStone`).
-   - Arreglo: que la piedra mire solo los muros cuyo material es piedra, con su test antes. El manejador necesita `TerraformingParameters`: toca `ReleaseStalledEarth.cs` y `Session/SessionTerraforming.cs`, dentro de los límites de la 047. Alternativa: descartarlo aquí con motivo escrito por la principal.
+1. **Menor. Un muro de madera pendiente retiene la piedra comprometida que ningún muro de piedra pide ya.** `CommittedEarth.cs:196` (`ReleaseIfUnwanted`) solo libera la piedra si `AwaitingWalls` está vacío, y esa lista cuenta muros de cualquier material.
+   - Escenario (por lectura, sin test): un encargo con cortes en roca, un muro de piedra y otro de madera. La piedra queda comprometida en un acopio que después se inunda. El muro de piedra reserva de piedra libre de otro acopio (la especificación salta los que tienen agua). Ya no queda muro de piedra sin material, pero el de madera sigue sin madera: la piedra del primer acopio sigue comprometida y ningún otro encargo puede usarla cuando baje el agua.
+   - La especificación (regla 4, «Piedra comprometida») la compromete solo con los muros **de piedra** sin material; lo que pasa de lo que piden queda libre.
+   - Ya estaba en `main`. Aun así entra: «Antes de integrar, todo lo solucionable», punto 1.
+   - Arreglo: que la condición de la piedra mire solo los muros de piedra, reutilizando `AwaitingStoneWalls` (`ReleaseStalledEarth.cs:165`) desde `CommittedEarth`, con su test antes. Necesita `TerraformingParameters` en los que llaman a `ReleaseIfUnwanted` (`ApplySegmentHandler`, `CancelWorkOrderHandler`, `ReserveEarth`, `ReleaseEndedOrderHandler`, `SessionTerraforming`). Si pasa de 5 archivos, historia de arreglo en la misma rama (punto 3).
 
-## Los cinco anteriores
-1. **`WorkOrders.cs`:** partido en `Batches`, `OpenSteps` y `ServiceOrder` (`ed6cc168`, commit de refactor). Es código movido sin cambios; el archivo queda en 311 líneas.
-2. **Sección sin largo:** `LengthMm` es `required` en las dos secciones; test antes (`2026593b`, `140be88a`). Los tres tests que lo olvidaban lo dan.
-3. **Nombres del test de bytes:** `PinnedSavedBytes` y `The_saved_bytes_have_not_changed`.
-4. **`using System`:** puesto.
-5. **Ficha 050b:** cuenta los bytes mal fijados, los archivos, el test de cada criterio y la deuda.
+## Los anteriores, cerrados
+- **El sexto (madera que retenía la piedra al soltar por atasco):** `802bd999` (test) y `cf18744d`. La liberación por atasco mira solo los muros de piedra; las dos filas del test cubren madera parada y piedra parada. CA-H047-1 y 2 de la ficha dicen ya «muros de piedra».
+- **Los cinco primeros:** `WorkOrders.cs` partido en tres parciales en commit de refactor; `LengthMm` `required` con test antes; nombres del test de bytes; `using System`; ficha 050b.
 
-## La 047
-- Orden correcto: refactor de nombres (`1ceae816`), test (`521d6204`), implementación (`0df5fa14`). El fallo inicial anota aserciones.
-- Tierra y piedra se liberan por separado, cada una solo si los que la esperan están parados; con un corte pendiente, ninguna. Pedidos ordenados por id: determinista.
-- Muros y rellenos no pasan a `Underwater` (`SegmentState.cs:43`), así que ninguno queda fuera de la lista de espera por el agua.
-- El comando conserva nombre, versión y bytes; el glosario está al día.
-
-## Lo pedido en especial (vale lo de la primera pasada)
-- **Guardado versión 2 y lectura de la 1:** correctos. Un largo ≤ 0 lanza antes de restaurar; la 1 mide por orientación, como reservaba `main`; los bytes fijados son de la versión 1.
+## Lo pedido en especial
+- **Guardado versión 2 y lectura de la 1:** correctos. Un largo ≤ 0 lanza antes de restaurar; la 1 mide cada sección por la orientación de su muro; el test lee bytes fijados de la versión 1.
 - **Hash fijado:** `2317444176730949288` → `8304791397642363678`, solo por el largo añadido. Día 1 12:00 sin cambios según la ficha (`85950f9b58720786`): sin soak propio.
-- **Más de 400 líneas:** `Walls.cs` (410) y `WorkOrders.Saving.cs` (411) se aceptan: ninguna clase de `Walls.cs` pasa de 300, y el resto de `Saving` son dos clases pequeñas.
-- **Clase `WorkOrders`:** los parciales ordenan los archivos, no achican la clase, que sigue muy por encima de 300 líneas. La acepto como excepción justificada: es la dueña única de la tabla de encargos y los parciales comparten sus columnas privadas. Corrige lo que dije antes: partir en parciales no cumple por sí solo el umbral.
-- **Archivos de producción:** la 050b son 6 más los 3 parciales del arreglo; la 047 toca dos ya contados. Se acepta.
+- **Más de 400 líneas:** se acepta. `Walls.cs` (410) y `WorkOrders.Saving.cs` (411) ya pasaban en `main` (401 y 409), ninguna de sus clases pasa de 300 y el umbral del proyecto es orientativo y sin confirmar (`tech-debt`, `[PREGUNTA]`). No lo cuento como deuda.
+- **Clase `WorkOrders`:** sigue por encima de 300 líneas sumando los parciales. Se acepta por lo mismo y porque es la dueña única de la tabla de encargos.
+- **Archivos de producción:** 050b, 6 más los 3 parciales del arreglo; 047, tres (`ReleaseStalledEarth`, `CommittedEarth`, `SessionTerraforming`). Dentro del límite por historia.
+
+## Deuda solucionable pendiente
+- El hallazgo 1. Se puede arreglar ahora: no falta sistema, decisión ni medida.
 
 ## Para la principal
-- `deuda-tecnica.md`: cerrar TD-482, TD-459, TD-505 y TD-510; TD-509 es obsoleta (leído el código, `Cancel` llama a `ReleaseIfUnwanted` sobre todo el grupo).
+- `deuda-tecnica.md`: cerrar TD-482, TD-459, TD-505 y TD-510; TD-509 es obsoleta (`Cancel` llama a `ReleaseIfUnwanted`).
 - TD-503 y TD-511 salen por carpeta; la rama no toca sus archivos.
-- Épica: las filas 050b y 047 pasan a `Implementada`. Ficha 025: TD-459 ya está pagada.
+- Épica: las filas 050b y 047 pasan a `Implementada` al integrar. Ficha 025: TD-459 ya está pagada.
