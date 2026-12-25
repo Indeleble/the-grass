@@ -10,7 +10,7 @@ using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
-/// <summary>Story 088b3: what is drawn of a trench is what is dug (H1 of the review r684).</summary>
+/// <summary>Stories 088b3 and 098: what is drawn of a trench is the band of its strokes, not the cells.</summary>
 public class TrenchMarksTests
 {
     private const int WidthMm = 2000;
@@ -44,62 +44,69 @@ public class TrenchMarksTests
         [.. set.Pieces[piece].Contour.Select(index => set.Vertices[index])];
 
     [Fact]
-    public void AStraightTrenchAlignedWithTheGrid_IsTheRectangleOfItsCells()
+    public void AStraightTrench_IsTheBandOfTheStrokeAsWideAsAsked()
     {
-        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000)), Buildable()).Pieces;
+        var set = new TrenchMarks(Shape).Of(Plan(2400, Straight(6000)), Buildable()).Pieces;
 
         var piece = Assert.Single(set.Pieces);
         Assert.Equal(PlanMarkClass.Buildable, piece.Class);
         Assert.Equal(
-            new HashSet<PlanPointMm> { new(4000, 4000), new(12000, 4000), new(12000, 6000), new(4000, 6000) },
-            Contour(set, 0).ToHashSet());
-        Assert.Equal(4, piece.Contour.Length);
+            [new(5000, 4800), new(11000, 4800), new(11000, 7200), new(5000, 7200)],
+            Contour(set, 0));
     }
 
     [Fact]
-    public void AnAxisHalfACellOff_IsTheRectangleOfTheTwoRowsTheCommandDigs()
+    public void MovingAStrokeByPartOfACell_MovesEveryVertexByTheSame()
     {
-        var set = new TrenchMarks(Shape).Of(Plan(2400, Straight(6000)), Buildable()).Pieces;
+        Mm2[] stroke = [new(3000, 3000), new(11000, 7000), new(11000, 15000)];
+        Mm2[] moved = [.. stroke.Select(point => new Mm2(point.X + 700, point.Z + 300))];
+
+        var before = new TrenchMarks(Shape).Of(Plan(2400, stroke), Buildable()).Pieces;
+        var after = new TrenchMarks(Shape).Of(Plan(2400, moved), Buildable()).Pieces;
 
         Assert.Equal(
-            new HashSet<PlanPointMm> { new(4000, 4000), new(12000, 4000), new(12000, 8000), new(4000, 8000) },
-            Contour(set, 0).ToHashSet());
+            before.Vertices.Select(vertex => new PlanPointMm(vertex.X + 700, vertex.Z + 300)),
+            after.Vertices);
     }
 
     [Fact]
-    public void WhatIsDrawn_IsExactlyWhatIsDug()
+    public void AStrokeThatCannotBeOneRing_HasAPiecePerRingAllOfItsClass()
     {
-        var plan = Plan(2400, [new(3000, 3000), new(11000, 7000), new(11000, 15000)], Straight(21000 - 9000));
-        var drawn = new TrenchMarks(Shape).Of(plan, Buildable()).Pieces;
-        var dug = plan.Strokes.SelectMany(axis => StrokeBand.Cells(axis.AsMemory(), plan.WidthMm, Shape)).Select(c => c.Value).ToHashSet();
+        Mm2[] narrowU = [new(2000, 2000), new(12000, 2000), new(12000, 3000), new(2000, 3000)];
+        var result = Result((PlanPartClass.NotBuildable, []));
 
-        var covered = Enumerable.Range(0, Shape.CellCount)
-            .Where(cell => drawn.Pieces.Select((_, index) => index).Any(index => Covers(drawn, index, Shape.CellAt(new CellIndex(cell)))))
-            .ToHashSet();
+        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, narrowU), result).Pieces;
 
-        Assert.Equal(dug, covered);
+        Assert.Equal(StrokeBand.Outline(narrowU, WidthMm).Length, set.Pieces.Length);
+        Assert.True(set.Pieces.Length > 1);
+        Assert.All(set.Pieces, piece => Assert.Equal(PlanMarkClass.NotBuildable, piece.Class));
     }
 
-    // The centre of the cell is inside the contour (even-odd rule).
-    private static bool Covers(PlanPieceSet set, int piece, GridCell cell)
+    public static TheoryData<string, int[]> DrawnStrokes => new()
     {
-        var points = Contour(set, piece);
-        var (x, z) = ((cell.X * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2), (cell.Z * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2));
-        var inside = false;
-        for (int i = 0, j = points.Length - 1; i < points.Length; j = i++)
-        {
-            if ((points[i].Z > z) != (points[j].Z > z)
-                && x < ((long)(points[j].X - points[i].X) * (z - points[i].Z) / (points[j].Z - points[i].Z)) + points[i].X)
-            {
-                inside = !inside;
-            }
-        }
+        { "a bend", [2000, 2000, 12000, 2000, 12000, 12000] },
+        { "a chord shorter than its bends ask for", [0, 0, 20000, 0, 20000, 500, 40000, 500] },
+        { "a turn of nearly half a circle", [0, 0, 20000, 0, 0, 1000] },
+        { "a turn back on itself", [0, 0, 20000, 0, 5000, 0] },
+        { "a loop", [0, 0, 20000, 0, 20000, 20000, 10000, 20000, 10000, -10000] },
+        { "a narrow U", [0, 0, 20000, 0, 20000, 1000, 0, 1000] },
+    };
 
-        return inside;
+    [Theory]
+    [MemberData(nameof(DrawnStrokes))]
+    public void EveryPieceOfATrench_IsCutIntoTrianglesWhole(string what, int[] xz)
+    {
+        Mm2[] stroke = [.. Enumerable.Range(0, xz.Length / 2).Select(i => new Mm2(xz[2 * i], xz[(2 * i) + 1]))];
+
+        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, stroke), Buildable()).Pieces;
+
+        Assert.NotEmpty(set.Pieces);
+        var mesh = PlanPieceMesh.Of(set, GridResolve.CellSizeMm);
+        Assert.True(mesh.Failure is null, $"{what}: {mesh.Failure}");
     }
 
     [Fact]
-    public void TwoIslands_AreTwoPieces()
+    public void TwoStrokes_AreTwoPieces()
     {
         var set = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000), Straight(13000)), Buildable()).Pieces;
 
@@ -143,7 +150,7 @@ public class TrenchMarksTests
     }
 
     [Fact]
-    public void TheGhost_IsTheCellsFromTheLastPointToTheCursorAndUnknown()
+    public void TheGhost_IsTheBandFromTheLastPointToTheCursorAndUnknown()
     {
         var plan = Plan(WidthMm, new Mm2[] { new(5000, 5000) });
 
@@ -152,9 +159,14 @@ public class TrenchMarksTests
         var piece = Assert.Single(ghost.Pieces);
         Assert.Equal(PlanMarkClass.Unknown, piece.Class);
         Assert.Equal(
-            new HashSet<PlanPointMm> { new(4000, 4000), new(12000, 4000), new(12000, 6000), new(4000, 6000) },
-            Contour(ghost, 0).ToHashSet());
+            [new(5000, 4000), new(11000, 4000), new(11000, 6000), new(5000, 6000)],
+            Contour(ghost, 0));
     }
+
+    [Fact]
+    public void WithTheCursorOnTheLastPoint_ThereIsNoGhost() =>
+        Assert.Empty(new TrenchMarks(Shape)
+            .Ghost(Plan(WidthMm, new Mm2[] { new(5000, 5000) }), new Mm2(5000, 5000)).Pieces);
 
     [Fact]
     public void WithoutAStrokeInProgress_ThereIsNoGhost() =>

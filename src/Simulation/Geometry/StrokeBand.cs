@@ -31,6 +31,9 @@ public static class StrokeBand
         return [.. polygons];
     }
 
+    /// <summary>The outline of the band.</summary>
+    public static Mm2[][] Outline(ReadOnlyMemory<Mm2> axis, int widthMm) => [];
+
     /// <summary>The cells of the band, in ascending order and without repeats: what is dug and what is drawn.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>

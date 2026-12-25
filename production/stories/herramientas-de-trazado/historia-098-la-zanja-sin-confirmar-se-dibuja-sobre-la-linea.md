@@ -1,7 +1,7 @@
 # Historia 098: La zanja sin confirmar y su fantasma se dibujan sobre la línea trazada, con bordes rectos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (con una función pura de geometría en Simulation)
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -67,7 +67,9 @@ Nada: `Outline` es una función pura que solo usa la presentación; las celdas, 
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio y captura.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firma `StrokeBand.Outline` que compila y devuelve vacío):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~StrokeBandTests"`: 11 con error, 9 en verde. `Outline_OfADiagonalStroke_…` y `Outline_AtABend_…`: `Assert.Single() Failure: The collection was empty`; `AWidthThatIsNotPositive_Throws`: `Assert.Throws() Failure: No exception was thrown`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TrenchMarksTests"`: 4 con error, 13 en verde. `AStraightTrench_…`: `Expected [(5000, 4800) …] Actual [(4000, 4000) …]` (el contorno de celdas).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
