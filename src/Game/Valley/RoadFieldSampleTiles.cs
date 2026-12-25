@@ -21,17 +21,19 @@ internal static partial class RoadFieldSampleTiles
     private const int PathWidthMm = 1500;
     // Side of the square of one substrate that a sample of its own needs, and how far from the centre it is looked for.
     private const int PatchSideCells = 8;
-    private const int ChunkSideCells = 16;
+    private const int MillimetresPerMetre = 1000;
 
-    public static bool IsRequested() =>
-        Array.IndexOf(OS.GetCmdlineArgs(), Argument) >= 0 || Array.IndexOf(OS.GetCmdlineUserArgs(), Argument) >= 0;
+    public static bool IsRequested() => IsOnCommandLine(Argument);
+
+    private static bool IsOnCommandLine(string argument) =>
+        Array.IndexOf(OS.GetCmdlineArgs(), argument) >= 0 || Array.IndexOf(OS.GetCmdlineUserArgs(), argument) >= 0;
 
     /// <returns>The chunks that got a tile.</returns>
     public static IReadOnlyList<int> Write(
         IRoadFieldTarget target, TerrainRoadSource roads, TerrainHeightLayout layout, TerrainColourFeed colours,
         IReadOnlyList<string> substrateIds)
     {
-        var sections = CentralSections(layout);
+        var sections = CentralSections(layout, roads.Field.ChunkSideMm);
         AddOnePerSubstrate(sections, layout, colours.Substrate, substrateIds);
         var written = WriteTiles(target, roads.Field, layout, sections);
         target.CommitTiles();
@@ -40,9 +42,8 @@ internal static partial class RoadFieldSampleTiles
     }
 
     // Everything is placed from a corner of chunks next to the centre of the map, so that the diagonal crosses borders.
-    private static List<RoadFieldSection> CentralSections(TerrainHeightLayout layout)
+    private static List<RoadFieldSection> CentralSections(TerrainHeightLayout layout, int chunkMm)
     {
-        var chunkMm = (int)Math.Round(layout.ChunkSideCells * (double)layout.CellSideMetres * 1000);
         var x = layout.WidthCells / layout.ChunkSideCells / 2 * chunkMm;
         var z = layout.HeightCells / layout.ChunkSideCells / 2 * chunkMm;
         Print("corner of chunks", x, z);
@@ -73,7 +74,7 @@ internal static partial class RoadFieldSampleTiles
                 continue;
             }
 
-            var cellMm = (int)Math.Round((double)layout.CellSideMetres * 1000);
+            var cellMm = (int)Math.Round((double)layout.CellSideMetres * MillimetresPerMetre);
             var x = cell.X * cellMm;
             var z = cell.Z * cellMm;
             var length = PatchSideCells * cellMm;
@@ -112,8 +113,9 @@ internal static partial class RoadFieldSampleTiles
         {
             for (var x = corner.X; x < corner.X + PatchSideCells; x++)
             {
-                var chunk = substrate.Chunk((z / ChunkSideCells * chunksX) + (x / ChunkSideCells));
-                if (chunk[(z % ChunkSideCells * ChunkSideCells) + (x % ChunkSideCells)] != id)
+                var side = layout.ChunkSideCells;
+                var chunk = substrate.Chunk((z / side * chunksX) + (x / side));
+                if (chunk[(z % side * side) + (x % side)] != id)
                 {
                     return false;
                 }
@@ -149,7 +151,7 @@ internal static partial class RoadFieldSampleTiles
         new(id, widthMm, kind, [new Mm2(start.X, start.Z), new Mm2(end.X, end.Z)]);
 
     private static void Print(string what, int xMm, int zMm) => GD.Print(string.Create(
-        CultureInfo.InvariantCulture, $"road field sample: {what} at x {xMm / 1000.0} m, z {zMm / 1000.0} m"));
+        CultureInfo.InvariantCulture, $"road field sample: {what} at x {xMm / (double)MillimetresPerMetre} m, z {zMm / (double)MillimetresPerMetre} m"));
 
     /// <summary>
     /// With <c>--road-field-sample-gpu</c> too: prints the GPU time of the whole frame from the first camera of the
@@ -167,8 +169,7 @@ internal static partial class RoadFieldSampleTiles
         private Rid _viewport;
         private int _frame;
 
-        public static bool IsRequested() =>
-            Array.IndexOf(OS.GetCmdlineUserArgs(), MeterArgument) >= 0 || Array.IndexOf(OS.GetCmdlineArgs(), MeterArgument) >= 0;
+        public static bool IsRequested() => IsOnCommandLine(MeterArgument);
 
         public void Attach(IRoadFieldTarget target, IReadOnlyList<int> chunks) => (_target, _chunks) = (target, chunks);
 
