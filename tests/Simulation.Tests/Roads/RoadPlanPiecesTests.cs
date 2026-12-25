@@ -380,6 +380,26 @@ public sealed class RoadPlanPiecesTests
         AssertSameEitherWay(Wide, points, sagittas);
     }
 
+    // Previa r797, 3rd round (1): points of an edge that round to the same millimetre one after another are one
+    // vertex of a simple contour, not a pinch: the strip is not split there.
+    [Theory]
+    [InlineData("100000,100000 110000,100000 110001,100000 120001,100010", 0)]
+    [InlineData("100000,100000 101531,100000", ArcOfTheHalfWidthSagittaMm)]
+    public void StripWithEdgePointsOnOneMillimetre_IsDrawnInOnePiece(string road, int firstSagittaMm)
+    {
+        Mm2[] points = PointsMm(road);
+        var sagittas = new int[points.Length - 1];
+        sagittas[0] = firstSagittaMm;
+
+        var pieces = Of(Plan(Arcs(Wide, points, sagittas)));
+
+        Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Strip);
+        AssertContoursSimple(pieces);
+    }
+
+    // 45° of a circle of 2 m of radius, half the wide road: its inner edge is one point.
+    private const int ArcOfTheHalfWidthSagittaMm = 152;
+
     // Story 068: a mod may ask for a road far narrower or far wider than those of data/.
     [Theory]
     [InlineData(10)]
