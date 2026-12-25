@@ -75,6 +75,7 @@ El pie a 1 mm sobre un tramo propio oblicuo de la 043.
 - **Fallo inicial** (`cdcb56e4`, `RoadPlanEndGroupOrderTests`, 6 de 6 en rojo por aserción): en la cadena T, U, W, 16 de 24 órdenes con dos paradas; planos de 300 por familia cuyo veredicto dependía del orden: cadenas 53 (calle del plano) y 133 (construida), abanicos 100 y 103. Con el arreglo, 0 en las cuatro.
 - **Alcance del test**: 2 a 4 trazos rectos junto a una calle recta, terreno llano, un solo tipo, anchos de 1,5 y 3 m, sin imán. No prueba arcos, anclas ni pendientes.
 - **Verde final**: `Roads` 952 (1 omitido), con las lentas; rápidas: Simulation 9503 (1 omitido), Presentation 2409, 0 fallos; `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos.
+- **Hash del día 1** (semilla 1) tras `93e2da85`: 12:00 `85950f9b58720786`, 24:00 `6a4b46b6f363a794`, sin cambios.
 
 ## Revisión de código
 Autorrevisión (2026-12-25, sin subagentes) sobre `git diff 82291af3 -- src tests`, tras el filtro sin modelo (`comprobar-premisas.ps1` sin hallazgos, rápidas en verde). No sustituye a la revisión independiente previa a la integración.
