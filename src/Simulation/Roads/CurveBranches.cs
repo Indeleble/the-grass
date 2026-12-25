@@ -58,6 +58,12 @@ internal sealed class BranchChains
     /// <summary>The roads a branch of <see cref="At"/> takes, by its node and its name.</summary>
     public CurveChain RoadsOf(Mm2 node, long name) => _chains[(node, name)];
 
+    /// <summary>The nodes the branches of a node go through and end at, no further than its cut may ask.</summary>
+    public IEnumerable<RoadStop> NodesReachedFrom(RoadStop node) => _set.BranchesAt(node)
+        .Select(branch => ChainFrom(node, branch.SegmentId))
+        .SelectMany(chain => chain.Links.Take(TakenOf(chain)))
+        .SelectMany(link => new[] { link.Edge.From, link.Edge.To });
+
     // What the cut asks for at most, whatever its branches measure: the core of the widest corner, and the way between
     // the nodes of a fused junction.
     private long NeedOf(RoadStop[] nodes)
@@ -360,6 +366,10 @@ internal sealed class CurveBranches
 
     /// <summary>The roads past a node of a curve that the platform of a junction reaches.</summary>
     public IReadOnlyList<JunctionEdge> PastItsNodes(CompoundJunction junction) => _past.GetValueOrDefault(junction.Id) ?? [];
+
+    /// <summary>The nodes the branches of a junction go through and end at: what changes there may leave it no room.</summary>
+    public IEnumerable<RoadStop> NodesReachedBy(CompoundJunction junction) =>
+        junction.NodeIds.ToArray().Select(_set.NodeOf).SelectMany(_chains.NodesReachedFrom);
 
     /// <summary>The cut of a branch as a cut of each of its roads: past the end of those it covers.</summary>
     public IEnumerable<JunctionCut> PerRoad(JunctionCut cut)

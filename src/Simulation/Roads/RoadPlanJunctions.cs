@@ -536,8 +536,13 @@ internal sealed class RoadPlanJunctions
             var sections = SectionsOf([.. stops]).ToList();
             if (_set.CauseOf(junction) is { } cause)
             {
-                // A neighbour of the plan has no branch of it: its reason goes to what split the road between.
-                AddReason(sections.Count > 0 ? sections : SectionsSplittingRoadsAt([.. stops]), ReasonOf(cause));
+                // A neighbour of the plan has no branch of it: its reason goes to what split the road between, or to what
+                // changed the nodes its branches reach.
+                AddReason(
+                    sections.Count > 0
+                        ? sections
+                        : SectionsSplittingRoadsAt([.. stops]).Union(SectionsOf([.. _set.Curves.NodesReachedBy(junction)])),
+                    ReasonOf(cause));
             }
 
             LayPlatform(junction, stops, planStops, sections, platforms);
