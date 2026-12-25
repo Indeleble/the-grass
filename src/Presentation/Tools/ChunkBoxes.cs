@@ -73,13 +73,13 @@ internal static class ChunkBoxes
         AddFused(chunks, shape, network, fusable, (reach, places));
         if (reach.SpansPlaces)
         {
-            AddSpan(chunks, shape, places, reach.JunctionMm);
+            AddSpan(chunks, shape, places, reach);
         }
     }
 
-    // A fused platform lies between the corners around its nodes, whatever the roads between them do: the box of
-    // every place where a junction may be holds it.
-    private static void AddSpan(SortedSet<int> chunks, GridShape shape, List<Mm2> places, int reachMm)
+    // A corner between two fused nodes may lie behind them, as far as they are apart and the tangent more: the box
+    // of every place where a junction may be is widened by that on all sides. Coarse on purpose; only mods pay it.
+    private static void AddSpan(SortedSet<int> chunks, GridShape shape, List<Mm2> places, JoinReach reach)
     {
         if (places.Count == 0)
         {
@@ -93,7 +93,12 @@ internal static class ChunkBoxes
             max = new(Math.Max(max.X, at.X), Math.Max(max.Z, at.Z));
         }
 
-        Add(chunks, shape, min, max, reachMm);
+        // The ends of a chain are farther apart than one fusion, but never than the box is wide and deep.
+        var apart = Math.Max(reach.FusingMm, ((long)max.X - min.X) + ((long)max.Z - min.Z));
+        // Clamped so that no distance of a mod overflows the box.
+        var mapMm = (long)Math.Max(shape.ChunksX, shape.ChunksZ) * shape.ChunkSideCells * GridResolve.CellSizeMm;
+
+        Add(chunks, shape, min, max, (int)Math.Min(reach.JunctionMm + apart, mapMm));
     }
 
     private static bool JoinsRoad(
