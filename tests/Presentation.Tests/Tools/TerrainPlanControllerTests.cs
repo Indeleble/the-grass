@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -34,6 +36,31 @@ public class TerrainPlanControllerTests
     // A polyline needs two points: the first click is not yet a plan that digs nothing.
     // A bank is read as far as it may run: a trench two metres from the border of its chunk, with banks of up to
     // 50 m, reads ground two chunks away, beyond the margin of the region.
+    // A long diagonal declares the chunks along it, not the whole box between its ends.
+    [Fact]
+    public void TheDeclaredRegion_OfALongDiagonal_FollowsTheTrench()
+    {
+        const int Side = 16;
+        var shape = new GridShape(Side * TerrainHarness.ChunkSide, Side * TerrainHarness.ChunkSide, TerrainHarness.ChunkSide);
+        var plan = new ToolPlan(1000);
+        var selector = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles());
+        selector.Select(ToolKind.Terrain);
+        var tool = new TerrainTool(plan, new TrenchOptions(plan, TrenchOptionsTests.Limits), selector.Options(ToolKind.Terrain));
+        var world = new TerrainToolWorld(
+            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, shape, 0);
+        var controller = new TerrainPlanController(
+            tool, new CaptureBuilder(shape, marginChunks: 0, fillDepths: 2), new OrderTracker(new TerrainHarness.FakeInbox()), world);
+        plan.PlacePoint(2, 2);
+        plan.PlacePoint(500, 500);
+        plan.FinishStroke();
+
+        var region = controller.DeclareRegion();
+
+        // The chunks the diagonal crosses, and at most those that touch it at a corner.
+        Assert.All(region, chunk => Assert.InRange(Math.Abs((chunk % Side) - (chunk / Side)), 0, 1));
+        Assert.All(Enumerable.Range(0, Side), along => Assert.Contains((along * Side) + along, region));
+    }
+
     [Fact]
     public void TheDeclaredRegion_HoldsTheLongestBatter()
     {

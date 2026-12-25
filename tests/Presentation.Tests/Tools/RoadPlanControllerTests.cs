@@ -42,6 +42,7 @@ public class RoadPlanControllerTests
     private readonly FakeInbox _inbox = new();
     private readonly List<DeferredExecutor> _executors = [];
     private readonly RoadPlanController _controller;
+    private readonly RoadNetwork _network = new(4, 4, ChunkSide * GridResolve.CellSizeMm);
     private long _step;
     private ushort _fillCount;
     private HashSet<int>? _sent;
@@ -49,7 +50,7 @@ public class RoadPlanControllerTests
     public RoadPlanControllerTests()
     {
         _registry.Register(new FakePublisher(PublishTheWorld));
-        _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
+        _registry.Register(new RoadNetworkPublisher(_network));
         _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
         _controller = NewController(new TestRules());
     }
@@ -343,6 +344,41 @@ public class RoadPlanControllerTests
         Assert.Equal(AllChunksRegion.AsEnumerable(), interest.ToolRegionChunks.AsEnumerable());
     }
 
+    // CA-H105-3: joining a road that follows the ground rebuilds its whole profile, also far beyond the plan.
+    [Fact]
+    public void ABranchFromALongRoad_ReadsTheWholeRoadFromTheCapture()
+    {
+        AddBuiltRoad(new Mm2(8_000, 40_000), new Mm2(120_000, 40_000));
+        var rules = new TestRules { Heights = new RoadElevationRules(8_000, 500, 8_000, [267_950]) };
+        var world = new RoadToolWorld(rules, capture => new CaptureReaders(capture, [], Parameters), Shape, 0)
+        {
+            NewExecutor = () => new DeferredExecutor(held: false),
+        };
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        Publish(7);
+        _plan.PlacePoint(18, 40);
+        _plan.PlacePoint(18, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+        controller.PublicationApplied(AllChunksRegion);
+        controller.Frame();
+
+        Assert.Null(controller.View!.Error);
+        // Chunk 7 holds the far end of the road, three chunks from the branch.
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
+    private void AddBuiltRoad(Mm2 from, Mm2 to)
+    {
+        var stroke = new Stroke([new StrokePoint(from), new StrokePoint(to)], [default(Primitive)]);
+        var section = _network.AddSection(new(
+            _network.AddRoad(), _network.AddNode(from, 100), _network.AddNode(to, 100), 0, 1500,
+            RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
+        _network.Transition(section, RoadSectionState.UnderConstruction);
+        _network.Transition(section, RoadSectionState.Built);
+    }
+
     // The controller asks first for the executor of the view and then for that of the revalidation.
     private RoadPlanController NewController(IRoadRulesReader? rules, bool holdTheView = false)
     {
@@ -502,11 +538,13 @@ public class RoadPlanControllerTests
 
         public JunctionLimits JunctionLimits => TestStrokeLimits.Junctions;
 
-        public RoadElevationRules Elevation => throw new NotSupportedException();
+        public RoadElevationRules? Heights { get; init; }
+
+        public RoadElevationRules Elevation => Heights ?? throw new NotSupportedException();
 
         public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, 1500, 4000)];
 
-        public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
+        public ImmutableArray<Duration> SurfaceWorkPerM2 => [new(1_800_000)];
     }
 
     private sealed class FakeInbox : IPlayerCommandInbox
