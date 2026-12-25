@@ -41,6 +41,7 @@ Parte de la [039](historia-039-nucleo-de-humedad-en-gpu.md).
 - src/WaterGpu/water_sources.glsl
 - src/WaterGpu/GpuSoilBuffers.cs
 - src/WaterGpu/GpuWaterSolver.cs
+- `RenderThreadWaterSolver.cs`: tendrá que reenviar la humedad cuando la calcule la GPU (revisión previa de r767)
 - Test: casos nuevos en tests/WaterGpu.Harness/
 
 ## Casos de prueba
