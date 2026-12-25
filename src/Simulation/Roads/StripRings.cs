@@ -32,14 +32,15 @@ internal static class StripRings
     public static List<Mm2>? Simple(ReadOnlySpan<Mm2> axis, int widthMm, StripEnd? start, StripEnd? end)
     {
         var ring = Of(axis, widthMm, start, end, marginMm: 0);
-        if (start is { } first && end is { } last && ring.Count == 4 && Meet(first, last))
-        {
-            return [];
-        }
-
         if (IsSimple(ring))
         {
             return ring;
+        }
+
+        // Looked at only now: cuts a millimetre apart may still leave a thin strip between them, which is drawn.
+        if (start is { } first && end is { } last && ring.Count == 4 && Meet(first, last))
+        {
+            return [];
         }
 
         // Farther than half a width from a cut an edge of the strip cannot fall behind it.
