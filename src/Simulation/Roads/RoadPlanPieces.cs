@@ -278,7 +278,7 @@ internal sealed class PiecePartition
             if (ring is null && points.Length > 2)
             {
                 // The first of the two halves is looked at again.
-                at.Insert(part, (part == 0 ? 0 : at[part - 1]) + (points.Length / 2));
+                at.Insert(part, (part == 0 ? 0 : at[part - 1]) + MiddleOf(points.Span));
                 bends.Insert(part, null);
                 continue;
             }
@@ -287,6 +287,14 @@ internal sealed class PiecePartition
             _pieces.Add(new(KindOf(edge), edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
             part++;
         }
+    }
+
+    // Of two middle vertices the lower one by (z, x), so that the cut does not hang on the way the road is walked.
+    private static int MiddleOf(ReadOnlySpan<Mm2> axis)
+    {
+        var (low, high) = ((axis.Length - 1) / 2, axis.Length / 2);
+
+        return (axis[low].Z, axis[low].X).CompareTo((axis[high].Z, axis[high].X)) <= 0 ? low : high;
     }
 
     // The axis of a part between two cuts, with where each of its ends is cut.
