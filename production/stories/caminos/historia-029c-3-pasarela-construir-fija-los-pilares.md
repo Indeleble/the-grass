@@ -25,7 +25,7 @@
 | Mover un nodo | terminado o cortado | `NotEditable` (criterio) |
 | Mover un nodo | sustituyéndose o desmantelándose | ya `NotEditable`; con lo anterior un tablero no llega a sustituirse |
 | Partir (`roads.split`) | cualquiera | ya `NotEditable` |
-| Partir al construir un plano que lo toca | cualquiera | ya no construible (`junction_on_deck`): `RoadNetwork.Split` no recibe tableros |
+| Partir al construir un plano que lo toca | cualquiera | ya no construible (`junction_on_crossing`): `RoadNetwork.Split` no recibe tableros |
 | Cortar por el agua (018) | terminado | misma fila: los pilares no cambian, sin código aquí |
 | Cancelar o borrar | no terminado | deja de bloquear (criterio) |
 | Borrar o desmantelar | terminado o cortado | ya `NotEditable` (`CanEnd`); desmantelar con obras es la 010d-2 |
