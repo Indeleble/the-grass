@@ -95,7 +95,7 @@ internal sealed class BranchChains
         var stretches = BranchStretches.UpTo(
             _set.PositionOf(node), links.SelectMany(link => _set.StretchesOf(link.Edge, link.Entry)), extent.LimitMm, extent.IsShared);
 
-        return new(extent.Name, stretches[0].End, branch.WidthMm, stretches[0].SagittaMm) 
+        return new(extent.Name, stretches[0].End, branch.WidthMm, stretches[0].SagittaMm)
         {
             Continuation = stretches.AsMemory(1),
             EndsLoose = endsLoose,
