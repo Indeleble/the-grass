@@ -190,10 +190,6 @@ public static class RoadPlanPieces
 /// </summary>
 internal sealed class PiecePartition
 {
-    // Technical values: the two branches of a bend, towards the start of its road and towards its end.
-    private const long BehindABend = 0;
-    private const long AheadOfABend = 1;
-
     // Technical values: a vertex of an arc lies between two of its chords; the three of them are rounded to the
     // millimetre, which moves it off their line by up to √2 mm.
     private const int ChordsOfAnArcVertex = 2;
@@ -255,61 +251,52 @@ internal sealed class PiecePartition
     public void AddStrip(JunctionEdge edge, bool isOfARing = false)
     {
         var axis = edge.Axis.ToArray();
-        var (bends, drawn) = SplitsOf(edge, axis, isOfARing);
-        var from = 0;
-        for (var part = 0; part <= bends.Count; part++)
+        var ends = (CutAt(edge.From, edge.SegmentId), CutAt(edge.To, edge.SegmentId));
+        var parts = new StripParts(axis, edge.WidthMm, ends, BendsAlong(edge, axis));
+        if (isOfARing)
         {
-            var to = part < bends.Count ? bends[part] : axis.Length - 1;
-            var start = part == 0 ? CutAt(edge.From, edge.SegmentId) : StripEnd.Of(BranchOf(drawn[part - 1], AheadOfABend));
-            var end = part == bends.Count ? CutAt(edge.To, edge.SegmentId) : StripEnd.Of(BranchOf(drawn[part], BehindABend));
-            if (bends.Count > 0 || isOfARing || !IsUnderOnePlatform(edge))
-            {
-                var ring = StripRing(axis.AsSpan(from, to - from + 1), edge.WidthMm, start, end);
-                _pieces.Add(new(KindOf(edge), edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
-            }
+            parts.CutRingInTwo();
+        }
 
-            from = to;
+        parts.CutWhereItPassesBesideItself();
+        parts.DropBendsThatDoNotFit();
+        AddBendPlatforms(edge, parts.Bends);
+        if (parts.IsWhole && !isOfARing && IsUnderOnePlatform(edge))
+        {
+            return;
+        }
+
+        AddStrips(edge, parts);
+    }
+
+    private void AddStrips(JunctionEdge edge, StripParts parts)
+    {
+        var index = 0;
+        foreach (var ring in parts.Rings())
+        {
+            _pieces.Add(new(KindOf(edge), edge.SegmentId, index++, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
         }
     }
 
-    // The vertices of the axis where its strip is cut, with the bend drawn at each one.
-    private (List<int> At, List<JunctionPieces?> Bends) SplitsOf(JunctionEdge edge, Mm2[] axis, bool isOfARing)
+    // Bends are numbered from one along their road, so that none takes the place of a node of two branches.
+    private List<(int Vertex, Bend Bend)> BendsAlong(JunctionEdge edge, Mm2[] axis) =>
+        [.. BendsOf(edge, axis).Select((vertex, i) => (vertex, new Bend(BendAt(edge, axis, vertex), i + 1)))];
+
+    private void AddBendPlatforms(JunctionEdge edge, IReadOnlyList<Bend?> bends)
     {
-        var at = BendsOf(edge, axis);
-        var bends = at.Select((vertex, i) => AddBend(edge, axis, vertex, i)).ToList();
-        if (isOfARing && at.Count == 0 && axis.Length > 2)
+        foreach (var bend in bends)
         {
-            // A ring comes back to where it starts: as one strip square at both ends, on one node or on two close
-            // together, it would cross itself there. It is cut square in two at its middle vertex, with no bend
-            // between the halves.
-            at.Add(axis.Length / 2);
-            bends.Add(null);
-        }
-
-        CutWhereItPassesBesideItself(axis, edge.WidthMm, at, bends);
-
-        return (at, bends);
-    }
-
-    // [PREGUNTA: aplicada la recomendada] A part whose axis comes back within its width of itself would have a
-    // ring that is not simple: it is cut square between the two places, with no bend there, until no part does.
-    // The parts overlap, which is accepted: the evaluator rejects the plan with self_overlap (CA-H065a-1).
-    private static void CutWhereItPassesBesideItself(Mm2[] axis, int widthMm, List<int> at, List<JunctionPieces?> bends)
-    {
-        var part = 0;
-        while (part <= at.Count)
-        {
-            var from = part == 0 ? 0 : at[part - 1];
-            var to = part < at.Count ? at[part] : axis.Length - 1;
-            if (AxisSelfOverlap.Find(axis.AsSpan(from, to - from + 1), widthMm) is { } pair)
+            if (bend is not { Drawn: { } drawn, Ordinal: var ordinal })
             {
-                // The first of the two halves is looked at again.
-                at.Insert(part, from + AxisSelfOverlap.Between(pair));
-                bends.Insert(part, null);
                 continue;
             }
 
-            part++;
+            foreach (var platform in drawn.Pieces.ToArray().Where(piece => piece.Kind == JunctionPieceKind.Platform))
+            {
+                var ring = platform.Contour.ToArray().Select(index => drawn.Vertices[index]).ToList();
+                _pieces.Add(new(
+                    RoadPieceKind.Bend, edge.SegmentId, ordinal, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
+            }
         }
     }
 
@@ -370,37 +357,15 @@ internal sealed class PiecePartition
     private static bool Reverses(Mm2 before, Mm2 at, Mm2 after) =>
         (((long)at.X - before.X) * ((long)after.X - at.X)) + (((long)at.Z - before.Z) * ((long)after.Z - at.Z)) < 0;
 
-    // Bends are numbered from one along their road, so that none takes the place of a node of two branches.
-    private JunctionPieces? AddBend(JunctionEdge edge, Mm2[] axis, int vertex, int ordinal)
+    private JunctionPieces? BendAt(JunctionEdge edge, Mm2[] axis, int vertex)
     {
         JunctionBranch[] branches =
         [
-            new(BehindABend, axis[vertex - 1], edge.WidthMm),
-            new(AheadOfABend, axis[vertex + 1], edge.WidthMm),
+            new(StripParts.BehindABend, axis[vertex - 1], edge.WidthMm),
+            new(StripParts.AheadOfABend, axis[vertex + 1], edge.WidthMm),
         ];
-        var bend = JunctionBuilder.Build(edge.SegmentId, axis[vertex], branches, _set.Rules.JunctionShape);
-        var platforms = bend?.Pieces.ToArray().Where(piece => piece.Kind == JunctionPieceKind.Platform) ?? [];
-        foreach (var platform in platforms)
-        {
-            var ring = platform.Contour.ToArray().Select(index => bend!.Vertices[index]).ToList();
-            _pieces.Add(new(
-                RoadPieceKind.Bend, edge.SegmentId, ordinal + 1, [.. _vertices.Contour(ring)], edge.Section, MarksExisting && edge.Section < 0));
-        }
 
-        return bend;
-    }
-
-    private static BranchCut? BranchOf(JunctionPieces? bend, long segmentId)
-    {
-        foreach (var branch in bend is null ? [] : bend.Branches)
-        {
-            if (branch.Axis.SegmentId == segmentId)
-            {
-                return branch;
-            }
-        }
-
-        return null;
+        return JunctionBuilder.Build(edge.SegmentId, axis[vertex], branches, _set.Rules.JunctionShape);
     }
 
     public RoadPieces ToPieces()
@@ -437,85 +402,5 @@ internal sealed class PiecePartition
         }
 
         return null;
-    }
-
-    // Up the right edge from the start, across the end and back down the left edge. A free end is square.
-    private static List<Mm2> StripRing(ReadOnlySpan<Mm2> axis, int widthMm, StripEnd? start, StripEnd? end)
-    {
-        var half = widthMm / 2.0;
-
-        // The junction at the far end sees the road the other way round: its left is this right.
-        var first = start ?? new StripEnd(Beside(axis, 0, -half), Beside(axis, 0, half), 0);
-        var last = end ?? new StripEnd(Beside(axis, axis.Length - 1, half), Beside(axis, axis.Length - 1, -half), 0);
-        var inner = VerticesBetweenCuts(axis, first, last);
-        var ring = new List<Mm2> { first.Right };
-        foreach (var i in inner)
-        {
-            ring.Add(Beside(axis, i, -half));
-        }
-
-        ring.Add(last.Left);
-        ring.Add(last.Right);
-        for (var k = inner.Count - 1; k >= 0; k--)
-        {
-            ring.Add(Beside(axis, inner[k], half));
-        }
-
-        ring.Add(first.Left);
-
-        return ring;
-    }
-
-    // The inner vertices of the axis past the cuts of its ends: a branch in an arc can be cut beyond its first chords,
-    // which lie under the platform (story 070).
-    private static List<int> VerticesBetweenCuts(ReadOnlySpan<Mm2> axis, StripEnd start, StripEnd end)
-    {
-        var lengths = new double[axis.Length];
-        for (var i = 1; i < axis.Length; i++)
-        {
-            lengths[i] = lengths[i - 1] + DetMath.Sqrt(Predicates.Dot(axis[i - 1], axis[i], axis[i]));
-        }
-
-        var (first, last) = (start.CutMm, lengths[^1] - end.CutMm);
-        var inner = new List<int>();
-        for (var i = 1; i < axis.Length - 1; i++)
-        {
-            if (lengths[i] > first && lengths[i] < last)
-            {
-                inner.Add(i);
-            }
-        }
-
-        return inner;
-    }
-
-    // Half a width to the left of a vertex of the axis (to the right when negative), across the mean of the ways
-    // of its two chords, as the strips of a junction are drawn.
-    private static Mm2 Beside(ReadOnlySpan<Mm2> axis, int vertex, double toLeft)
-    {
-        var before = vertex > 0 ? Unit(axis[vertex - 1], axis[vertex]) : Unit(axis[0], axis[1]);
-        var after = vertex < axis.Length - 1 ? Unit(axis[vertex], axis[vertex + 1]) : before;
-        var (x, z) = (before.X + after.X, before.Z + after.Z);
-        var length = DetMath.Sqrt((x * x) + (z * z));
-        var at = axis[vertex];
-
-        // South is +Z, so the left of a way (x, z) is (z, -x).
-        return new(GeoRound.ToInt32(at.X + (z / length * toLeft)), GeoRound.ToInt32(at.Z - (x / length * toLeft)));
-    }
-
-    private static (double X, double Z) Unit(Mm2 from, Mm2 to)
-    {
-        var (x, z) = ((double)to.X - from.X, (double)to.Z - from.Z);
-        var length = DetMath.Sqrt((x * x) + (z * z));
-
-        return (x / length, z / length);
-    }
-
-    // Where a strip ends: its right and left corners seen from the node it ends at, and how far along it the cut is.
-    private readonly record struct StripEnd(Mm2 Right, Mm2 Left, long CutMm)
-    {
-        public static StripEnd? Of(BranchCut? branch) => branch is { } cut
-            ? new(cut.Axis.PointAt(cut.Cut, BranchSide.Right), cut.Axis.PointAt(cut.Cut, BranchSide.Left), cut.Cut)
-            : null;
     }
 }

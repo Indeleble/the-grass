@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -186,6 +187,7 @@ public sealed class RoadPlanPiecesTests
 
             network.Add(Wide, points);
 
+            AssertContoursSimple(Of(plan));
             var planned = Hash(Of(plan));
             var built = Hash(RoadPlanPieces.OfNetwork(network, network.All, Rules));
 
@@ -223,6 +225,201 @@ public sealed class RoadPlanPiecesTests
 
         return [.. points];
     }
+
+    // CA-H068-1: two tight bends whose cuts do not fit in the strip between them, as drawn (mm), and one such bend
+    // beside a junction, whichever way the road is walked.
+    [Theory]
+    [InlineData("100000,100000 120000,100000 106000,110000 126000,110000", null)]
+    [InlineData("126000,110000 106000,110000 120000,100000 100000,100000", null)]
+    [InlineData("100000,100000 100000,106000 90000,101000", "80000,100000 120000,100000")]
+    [InlineData("90000,101000 100000,106000 100000,100000", "80000,100000 120000,100000")]
+    public void TightBendsWhoseCutsDoNotFit_GiveSimpleAnticlockwiseContours(string road, string? across)
+    {
+        var sections = new List<RoadPlanSection> { Road(Wide, PointsMm(road)) };
+        if (across is not null)
+        {
+            sections.Add(Road(Wide, PointsMm(across)));
+        }
+
+        var pieces = Of(Plan([.. sections]));
+
+        AssertContoursSimple(pieces);
+    }
+
+    // Story 068, the class of defect, strokes of the generators over other seeds: two ends on one node, a chord of a
+    // few millimetres, a vertex beside a cut.
+    [Theory]
+    [InlineData("100000,80000 90002,120003 120000,90000 110000,100000 100000,90000 120000,90000")]
+    [InlineData("80000,80000 100000,110000 120003,89999 120000,90000 120000,110000 120003,99999")]
+    [InlineData("109998,89998 100003,120003 90000,90002 90000,90000 100000,80000")]
+    [InlineData("120000,110000 90000,80000 79998,99997 80000,100000 120002,110000 120000,80000")]
+    public void DegenerateStrokes_GiveSimpleAnticlockwiseContours(string road)
+    {
+        Mm2[] points = PointsMm(road);
+
+        var pieces = Of(Plan(Road(Wide, points)));
+        var reversed = Of(Plan(Road(Wide, [.. Enumerable.Reverse(points)])));
+
+        AssertContoursSimple(pieces);
+        AssertContoursSimple(reversed);
+        Assert.Equal(Hash(pieces), Hash(reversed));
+    }
+
+    // CA-H068-1: the bends that do not fit are not drawn, whichever of the two the road reaches first.
+    [Fact]
+    public void TightBendsWhoseCutsDoNotFit_AreCutSquareBetweenThem()
+    {
+        Mm2[] points = PointsMm("100000,100000 120000,100000 106000,110000 126000,110000");
+
+        var pieces = Of(Plan(Road(Wide, points)));
+        var reversed = Of(Plan(Road(Wide, [.. Enumerable.Reverse(points)])));
+
+        Assert.DoesNotContain(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Bend);
+        Assert.Equal(3, pieces.Pieces.Length);
+        Assert.Equal(Hash(pieces), Hash(reversed));
+    }
+
+    // Previa r797 (1): two cuts that just fill a part fit in it (CA-H068-1): both bends are drawn, against each
+    // other, with no strip between them.
+    [Theory]
+    [InlineData(Wide, 8_000)]
+    [InlineData(Path, 5_500)]
+    public void TightBendsWhoseCutsJustFit_AreBothDrawnWithNoStripBetween(int widthMm, int sideMm)
+    {
+        Mm2[] points = [new(100_000, 100_000), new(120_000, 100_000), new(120_000, 100_000 + sideMm), new(100_000, 100_000 + sideMm)];
+
+        var pieces = Of(Plan(Road(widthMm, points)));
+
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip));
+        AssertContoursSimple(pieces);
+        Assert.Equal(Hash(pieces), Hash(Of(Plan(Road(widthMm, [.. Enumerable.Reverse(points)])))));
+    }
+
+    // Previa r797, 2nd round (1): a millimetre more than what the two cuts take is a strip, thin but simple: it is
+    // drawn, so that no gap is left across the road.
+    [Theory]
+    [InlineData(Wide, 8_001)]
+    [InlineData(Path, 5_501)]
+    public void TightBendsWithAMillimetreToSpare_KeepTheThinStripBetween(int widthMm, int sideMm)
+    {
+        Mm2[] points = [new(100_000, 100_000), new(120_000, 100_000), new(120_000, 100_000 + sideMm), new(100_000, 100_000 + sideMm)];
+
+        var pieces = Of(Plan(Road(widthMm, points)));
+
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+        Assert.Equal(3, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip));
+        AssertContoursSimple(pieces);
+        Assert.Equal(Hash(pieces), Hash(Of(Plan(Road(widthMm, [.. Enumerable.Reverse(points)])))));
+    }
+
+    // Previa r797 (3): a part that is not simple for what lies between its cuts, an arc tighter than half the width,
+    // keeps the bends at its ends.
+    [Fact]
+    public void ArcTighterThanHalfTheWidthBetweenTwoBends_KeepsBothBends()
+    {
+        var plan = Plan(new RoadPlanSection(
+            new Stroke(
+                [
+                    new(M(40, 90)), new(M(50, 100)), new(M(100, 100)), new(M(101, 101)), new(M(101, 151)),
+                    new(M(111, 161)),
+                ],
+                [default, default, new Primitive(TightArcSagittaMm), default, default]),
+            Wide));
+
+        var pieces = Of(plan);
+
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+        AssertContoursSimple(pieces);
+    }
+
+    // A quarter circle of 1 m of radius, from east to south.
+    private const int TightArcSagittaMm = 293;
+
+    // Previa r797 (4): a road that passes beside itself gives the same pieces walked either way.
+    [Theory]
+    [InlineData(500, "140000,120000 100000,120000 110000,130000 100000,110000", 2137)]
+    [InlineData(4_000, "120000,120000 120000,110000 130000,130000 110000,110000", -2962)]
+    [InlineData(8_000, "106000,104000 104000,104000 106000,108000 106000,102000", 1588)]
+    public void RoadPassingBesideItself_GivesTheSamePiecesEitherWay(int widthMm, string road, int lastSagittaMm) =>
+        AssertSameEitherWay(widthMm, PointsMm(road), [0, 0, lastSagittaMm]);
+
+    // Previa r797 (4): so does a ring with no bend, cut in two, with an even number of vertices: three arcs of one
+    // circle of 10 m of radius, of 70°, 120° and 170°, closed by a chord of 3 mm.
+    [Fact]
+    public void RingWithNoBend_GivesTheSamePiecesEitherWay() =>
+        AssertSameEitherWay(
+            Path,
+            [M(120, 110), M(113.42, 119.397), M(100.152, 108.264), M(120, 109.997), M(120, 110)],
+            [1_808, 5_000, 9_128, 0]);
+
+    private static void AssertSameEitherWay(int widthMm, Mm2[] points, int[] sagittas)
+    {
+        var there = Arcs(widthMm, points, sagittas);
+        var back = Arcs(widthMm, [.. Enumerable.Reverse(points)], [.. Enumerable.Reverse(sagittas).Select(sagitta => -sagitta)]);
+
+        Assert.Equal(Hash(Of(Plan(there))), Hash(Of(Plan(back))));
+    }
+
+    private static RoadPlanSection Arcs(int widthMm, Mm2[] points, int[] sagittas) => new(
+        new Stroke(
+            [.. points.Select(point => new StrokePoint(point))], [.. sagittas.Select(sagitta => new Primitive(sagitta))]),
+        widthMm);
+
+    // Previa r797, 2nd round (2): a strip whose edge folds back on itself to the very millimetre touches itself at
+    // one vertex, which the check of a partition lets through.
+    [Theory]
+    [InlineData("102000,106000 100000,106000 108003,106000", -375, -255)]
+    [InlineData("104000,108000 106003,107998", 994, 0)]
+    public void StripPinchedAtAVertex_GivesContoursWithNoRepeatedVertex(string road, int firstSagittaMm, int secondSagittaMm)
+    {
+        Mm2[] points = PointsMm(road);
+        int[] sagittas = [.. new[] { firstSagittaMm, secondSagittaMm }.Take(points.Length - 1)];
+
+        AssertContoursSimple(Of(Plan(Arcs(Wide, points, sagittas))));
+        AssertSameEitherWay(Wide, points, sagittas);
+    }
+
+    // Previa r797, 3rd round (1): points of an edge that round to the same millimetre one after another are one
+    // vertex of a simple contour, not a pinch: the strip is not split there.
+    [Theory]
+    [InlineData("100000,100000 110000,100000 110001,100000 120001,100010", 0)]
+    [InlineData("100000,100000 101531,100000", ArcOfTheHalfWidthSagittaMm)]
+    public void StripWithEdgePointsOnOneMillimetre_IsDrawnInOnePiece(string road, int firstSagittaMm)
+    {
+        Mm2[] points = PointsMm(road);
+        var sagittas = new int[points.Length - 1];
+        sagittas[0] = firstSagittaMm;
+
+        var pieces = Of(Plan(Arcs(Wide, points, sagittas)));
+
+        Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Strip);
+        AssertContoursSimple(pieces);
+    }
+
+    // 45° of a circle of 2 m of radius, half the wide road: its inner edge is one point.
+    private const int ArcOfTheHalfWidthSagittaMm = 152;
+
+    // Story 068: a mod may ask for a road far narrower or far wider than those of data/.
+    [Theory]
+    [InlineData(10)]
+    [InlineData(500)]
+    [InlineData(20_000)]
+    [InlineData(60_000)]
+    public void TightBendsOfAnExtremeWidth_GiveSimpleAnticlockwiseContours(int widthMm)
+    {
+        var plan = Plan(Road(widthMm, PointsMm("100000,100000 120000,100000 106000,110000 126000,110000")));
+
+        AssertContoursSimple(Of(plan));
+    }
+
+    internal static void AssertContoursSimple(RoadPieces pieces) =>
+        AssertNoEdgesMeet(pieces, mayOverlap: static (_, _) => true);
+
+    private static Mm2[] PointsMm(string points) => [.. points.Split(' ')
+        .Select(point => point.Split(','))
+        .Select(point => new Mm2(
+            int.Parse(point[0], CultureInfo.InvariantCulture), int.Parse(point[1], CultureInfo.InvariantCulture)))];
 
     // CA-H038-2 (I9): the zigzag of caminomal2.png with a path across its first section.
     [Fact]
@@ -631,13 +828,12 @@ public sealed class RoadPlanPiecesTests
     internal static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
 
     // Previa r506 M1: a stroke of a generator that crosses itself is no section with two nodes to build and
-    // compare, but its pieces and its evaluation still go through the code of 066 and 067 without throwing. Their
-    // contours are not asked to be simple here: two tight bends on a short line already overlap in a stroke that
-    // does not cross itself (story 038), and the simple contours of the rings are those of RoadPlanRingPiecesTests.
+    // compare, but its pieces and its evaluation still go through the code of 066 and 067 without throwing, and
+    // every contour is simple (CA-H068-2).
     internal static void AssertDrawsAndEvaluates(RoadPlan plan, string label)
     {
-        var pieces = Record.Exception(() => Of(plan));
-        Assert.True(pieces is null, $"Pieces throw for {label}: {pieces}");
+        var pieces = Record.Exception(() => AssertContoursSimple(Of(plan)));
+        Assert.True(pieces is null, $"Pieces fail for {label}: {pieces}");
         var evaluation = new PlanEvaluation();
         var evaluating = Record.Exception(() =>
             new RoadPlanEvaluator(Rules).Evaluate(plan, new RoadTestWorld(new PieceTestNetwork(), TestTerrain.Flat), evaluation));

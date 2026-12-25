@@ -14,7 +14,7 @@ namespace TheGrass.Presentation.Tools;
 /// <summary>A warning written over the trench, at a point of the map in metres.</summary>
 public sealed record TrenchWarning(Vector2 Metres, string Text);
 
-/// <summary>What is drawn of the trench plan: its marks, the pieces of what is dug and its warnings.</summary>
+/// <summary>What is drawn of the trench plan: its marks, the pieces of its bands and its warnings.</summary>
 public sealed record TrenchDrawing(
     IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, IReadOnlyList<TrenchWarning> Warnings);
 

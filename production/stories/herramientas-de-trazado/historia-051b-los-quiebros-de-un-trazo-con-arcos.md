@@ -12,7 +12,7 @@
 - [ ] Un trazo sin arcos sale igual que hoy.
 
 ## [PREGUNTA: aplicada la recomendada]
-El quiebro entre una recta y un arco no tangente no se redondea (pediría geometría nueva): lo rechaza el evaluador con `min_radius`. En tangente no existe; solo al pasar de recta a tres puntos.
+El quiebro entre una recta y un arco no tangente no se redondea (pediría geometría nueva). Hoy el evaluador **no** lo rechaza (`KinkReasonsOf` se salta los vértices con arco); lo hará la [068c](historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md), que va antes de la 051. En tangente no existe; solo al pasar de recta a tres puntos.
 
 ## Archivos (1)
 `src/Presentation/Tools/RoadPlanAssembler.cs`.

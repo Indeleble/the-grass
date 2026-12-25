@@ -21,7 +21,7 @@ public class PlanConfirmationTests
     private const int DirtType = 0;
     private const string Work = "work";
 
-    private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
+    private readonly ToolPlan _plan = new(minPointSpacingMm: 1000);
     private readonly ScriptedEvaluator _evaluator = new();
     private readonly PreviewQuery<RoadPlan> _seen;
     private readonly PreviewQuery<RoadPlan> _revalidation;

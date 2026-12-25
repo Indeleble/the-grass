@@ -28,7 +28,7 @@
 Teclas y «volver» (048), panel (048b), quiebros rectos (051b), fantasma con arco (051c), modo libre.
 
 ## Dependencias
-Geometría 025. En serie por `ToolPlan.cs` con 110 y por `RoadToolInput.cs` con 111 y 051c.
+Geometría 025. Antes, la 068c (un quiebro junto a un arco). En serie por `ToolPlan.cs` con 110 y por `RoadToolInput.cs` con 111 y 051c.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.

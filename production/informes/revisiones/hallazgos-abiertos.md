@@ -64,7 +64,7 @@ Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 03
 | 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); ya ocurre: «Descartar» se activa en cuanto hay plano (r722) | medio | 018b-2c | Cerrado en el código: `DialogInputGuard.cs:31-51`, montado en `ValleyView.cs:194-210`; lo consultan `CameraNode.cs:90,173,207` y `RoadToolNode.cs:201` (018b-2c Implementada: falta que el usuario lo mire) |
 | 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | con el hallazgo 11 de r295 (disparador: el selector de idioma) | Abierto |
 | 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Abierto |
-| 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | herramientas-de-trazado 091 | Abierto |
+| 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | herramientas-de-trazado 091 | Cerrado (2026-12-25, r808) |
 
 ## Revisión previa de r343 (herramientas 018b-1a; 2026-12-19)
 Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arreglan en ella; aquí queda lo que sale de la rama.
@@ -322,3 +322,14 @@ Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
 - Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Cerrado en la rama de la 044 (línea siguiente).
 - Previa r570-044: M1 y M2 cerrados en la rama (integrada). P3 (medio, abierto): el anuncio en una T o punto del propio plano no lee el trazo ajustado; lo cierra la historia 046 (CA-H046-7).
 - P3 de la previa r570 (anuncio en T del plano): cerrado por la 046b. Previa r587-046b: M1, m1 y m3 cerrados (integrada); m2 → TD-519.
+
+## Prueba en el juego del usuario y con el MCP (2026-12-25)
+Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión lo había visto: nada se había jugado.
+
+| Id | Gravedad | Hallazgo | Historia | Estado |
+|---|---|---|---|---|
+| J1 | serio | Lo confirmado no se ve como camino: solo manchas de la obra | render 023c (`Lista`) | Abierto |
+| J2 | medio | Dos planos en cola que se cruzan: el segundo se rechaza con «el terreno cambió» | sin ficha | Abierto |
+| J3 | medio | Un anillo con curvas da «necesita al menos tres nodos» | herramientas 079b (rama r691) | Abierto |
+| J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |
+| J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | sin ficha | Abierto |
