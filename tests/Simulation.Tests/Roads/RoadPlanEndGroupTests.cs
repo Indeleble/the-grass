@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -127,8 +128,7 @@ public sealed class RoadPlanEndGroupTests
             Straight(new(100_000, 101_500), new(140_000, 101_500)));
 
         var topology = Resolve(plan);
-        var evaluation = new PlanEvaluation();
-        new RoadPlanEvaluator(Rules).Evaluate(plan, new RoadTestWorld(new RoadTestNetwork(), TestTerrain.Flat), evaluation);
+        var evaluation = Evaluate(plan);
 
         Assert.Equal(topology[0].Stops[0], topology[1].Stops[0]);
         Assert.All(evaluation.Parts, part =>
@@ -139,16 +139,36 @@ public sealed class RoadPlanEndGroupTests
         });
     }
 
-    private static System.Collections.Immutable.ImmutableArray<RoadSectionTopology> Resolve(RoadPlan plan) =>
+    // The second stroke reaches for the end of the third, which reaches for the end of the street; the second also
+    // touches the street 2.8 m short of that end. The street is not cut back to there: all three meet at its end.
+    [Fact]
+    public void Ends_WhoseFootLiesOnASectionOfTheirOwnGroup_DoNotCutItShort()
+    {
+        var plan = Plan(
+            Straight(new(100_000, 100_000), new(120_000, 100_000)),
+            Straight(new(117_200, 101_300), new(117_200, 110_000)),
+            Straight(new(125_000, 110_000), new(118_300, 101_100)));
+
+        var topology = Resolve(plan);
+
+        Mm2 end = new(120_000, 100_000);
+        Assert.Equal((end, end, end), (topology[0].Stops[^1].Position, topology[1].Stops[0].Position, topology[2].Stops[^1].Position));
+    }
+
+    private static ImmutableArray<RoadSectionTopology> Resolve(RoadPlan plan) =>
         RoadPlanTopology.Resolve(plan, new RoadTestNetwork(), Rules);
 
     private static void AssertBuildable(RoadPlan plan)
     {
+        Assert.All(Evaluate(plan).Parts, part => Assert.True(
+            part.Class == PlanPartClass.Buildable, string.Join(", ", part.Reasons.Select(reason => reason.Code))));
+    }
+
+    private static PlanEvaluation Evaluate(RoadPlan plan)
+    {
         var evaluation = new PlanEvaluation();
         new RoadPlanEvaluator(Rules).Evaluate(plan, new RoadTestWorld(new RoadTestNetwork(), TestTerrain.Flat), evaluation);
-
-        Assert.All(evaluation.Parts, part => Assert.True(
-            part.Class == PlanPartClass.Buildable, string.Join(", ", part.Reasons.Select(reason => reason.Code))));
+        return evaluation;
     }
 
     private static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
