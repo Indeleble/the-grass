@@ -53,6 +53,23 @@ public static class RoadPlanTopology
         ArgumentNullException.ThrowIfNull(roads);
         ArgumentNullException.ThrowIfNull(rules);
 
+        // Every tie goes to the first section, so they are resolved in an order given by what is drawn: the same
+        // nodes, and the same verdict, whatever order the strokes were drawn in (story 074).
+        var order = OrderAsDrawn(plan);
+        var ordered = new RoadPlan([.. order.Select(i => plan.Sections[i])]);
+        var resolved = ResolveInItsOrder(ordered, roads, rules);
+        var result = new RoadSectionTopology[resolved.Length];
+        for (var i = 0; i < order.Length; i++)
+        {
+            result[order[i]] = resolved[i];
+        }
+
+        return [.. result];
+    }
+
+    private static RoadSectionTopology[] ResolveInItsOrder(
+        RoadPlan plan, IRoadNetworkReader roads, IRoadRulesReader rules)
+    {
         var axes = plan.Sections.Select(section => SampleAxis(section.Stroke)).ToArray();
         var sections = plan.Sections.Select((_, i) => new SectionContext(roads, rules, plan, axes, i)).ToArray();
         // Every end first: the joined ones agree on a stop, and a section passes through those that join it.
@@ -60,6 +77,34 @@ public static class RoadPlanTopology
         var stops = PlanEndGroups.Resolve([.. sections.Select(section => new SectionEnds(section))], spacingSquared);
 
         return [.. sections.Select((section, i) => new SectionResolver(section).Resolve(stops.Ends[i], stops))];
+    }
+
+    // The indices of the sections, by their points, arcs and settings. Two that compare equal are the same section.
+    private static int[] OrderAsDrawn(RoadPlan plan)
+    {
+        var keys = plan.Sections.Select(KeyOf).ToArray();
+        var order = Enumerable.Range(0, keys.Length).ToArray();
+        Array.Sort(order, (first, second) =>
+        {
+            var compared = keys[first].AsSpan().SequenceCompareTo(keys[second]);
+            return compared != 0 ? compared : first.CompareTo(second);
+        });
+
+        return order;
+    }
+
+    private static long[] KeyOf(RoadPlanSection section)
+    {
+        var stroke = section.Stroke;
+        var points = stroke.Points.ToArray().SelectMany(point => new long[]
+        {
+            point.Position.X, point.Position.Z, (long)point.Anchor.Kind, point.Anchor.EntityId,
+            point.HeightTenthMm ?? long.MinValue,
+        });
+        var arcs = stroke.Primitives.ToArray().Select(primitive => (long)primitive.SagittaMm);
+
+        return [.. points, .. arcs, section.WidthMm, section.TypeId, (long)section.ProfileMode,
+            section.SlopeLimitPpm ?? long.MinValue, section.IsDeck ? 1 : 0];
     }
 
     /// <summary>The axis of a stroke as the network samples it (ADR-0016 D3).</summary>

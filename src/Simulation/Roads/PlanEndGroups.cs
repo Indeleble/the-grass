@@ -18,7 +18,8 @@ internal sealed record PlanEndStops(
 /// «Unión de extremos»; story 074). The group takes, in this order: the place the network gives one of its ends; a
 /// new node at a foot on the inside of a section of the plan, first that of an end that reaches for no other; a
 /// drawn point, that of the section a discarded foot lay on, else of an end that reaches for no other (story 069).
-/// Ties go to the first (section, end) of the plan.
+/// Of each kind, the first one every end accepts; ties go to the first (section, end), in the order the plan is
+/// resolved in (RoadPlanTopology.Resolve).
 /// Ends are grouped from the closest pair on. No group holds both ends of a section, and none drags an end through
 /// others further than its join distance, half the sum of the two widths: only an end it joins directly takes it
 /// wherever that one goes.
@@ -114,15 +115,8 @@ internal static class PlanEndGroups
             }
         }
 
-        private bool CanShareAStop(int[] members)
-        {
-            var places = members.Select(i => _ends[i].Network).OfType<RoadStop>().ToList();
-            var shared = SharedBy(members);
-
-            return members.DistinctBy(SectionOf).Count() == members.Length
-                && places.All(place => places[0].Identity == place.Identity || AreCloseOnOneRoad(places[0], place))
-                && members.All(i => Accepts(i, shared));
-        }
+        private bool CanShareAStop(int[] members) =>
+            members.DistinctBy(SectionOf).Count() == members.Length && SharedBy(members) is not null;
 
         // An end takes what it asked for on its own (stories 069 and 074), and the place of an end it joins directly
         // on one road; anything else, only within its join distance.
@@ -143,35 +137,59 @@ internal static class PlanEndGroups
         private long SquaredDistance(int end, Mm2 at) =>
             RoadPlanTopology.SquaredDistance(_ends[end].Point.Position, at);
 
-        private Shared SharedBy(int[] members)
+        // The first of the places the group could take that every member accepts.
+        private Shared? SharedBy(int[] members)
         {
-            foreach (var i in members)
+            foreach (var shared in Candidates(members))
             {
-                if (_ends[i].Network is { } place)
+                if (members.All(i => Accepts(i, shared)))
                 {
-                    return new(place, i, null);
+                    return shared;
                 }
             }
 
+            return null;
+        }
+
+        // A group on the network takes one of its places, on one road; any other, a new node: at a foot, or else at
+        // a drawn point. Never of a lower kind because none of the higher one suits every member.
+        private IEnumerable<Shared> Candidates(int[] members)
+        {
+            var places = members.Where(i => _ends[i].Network is not null)
+                .Select(i => new Shared(_ends[i].Network!.Value, i, null)).ToList();
+            if (places.Count > 0)
+            {
+                return places.Where(chosen => places.All(other =>
+                    other.Stop.Identity == chosen.Stop.Identity || AreCloseOnOneRoad(chosen.Stop, other.Stop)));
+            }
+
             // The foot of an end that reaches for no other first: the one reaching moves to the one reached for
-            // (story 069), so both accept it whatever the order of the plan.
-            var feet = members.Select(i => (End: i, _ends[i].Interior)).Where(end => end.Interior is not null)
-                .OrderBy(end => _ends[end.End].JoinedEnd is not null).ToList();
+            // (story 069).
+            var feet = members.Where(i => _ends[i].Interior is not null)
+                .OrderBy(i => _ends[i].JoinedEnd is not null).ToList();
             // [PREGUNTA: aplicada la recomendada] Not on a section with an end in the group: that end would be moved
             // back to the middle of its own section, cutting it short. The group takes that end instead.
-            var outside = feet.FirstOrDefault(end => members.All(i => SectionOf(i) != end.Interior!.Value.Section));
-            var giver = outside.Interior is not null ? outside.End
-                : feet.Count > 0 ? members.First(i => SectionOf(i) == feet[0].Interior!.Value.Section)
-                : members.Where(i => _ends[i].JoinedEnd is null).DefaultIfEmpty(members[0]).First();
-            var point = _ends[giver].Point;
-            var at = outside.Interior?.Foot ?? point.Position;
+            var outside = feet.Where(i => members.All(other => SectionOf(other) != _ends[i].Interior!.Value.Section))
+                .ToList();
+            if (outside.Count > 0)
+            {
+                return outside.Select(i => NewNodeAt(i, _ends[i].Interior!.Value.Foot, _ends[i].Interior));
+            }
 
-            return new(new(RoadStopKind.NewNode, at, 0, point.HeightTenthMm, false), giver, outside.Interior);
+            var drawn = feet.Count > 0
+                ? feet.SelectMany(i => members.Where(end => SectionOf(end) == _ends[i].Interior!.Value.Section)).Distinct()
+                : members.OrderBy(i => _ends[i].JoinedEnd is not null);
+
+            return drawn.Select(i => NewNodeAt(i, _ends[i].Point.Position, null));
         }
+
+        private Shared NewNodeAt(int giver, Mm2 at, PlanFoot? foot) =>
+            new(new(RoadStopKind.NewNode, at, 0, _ends[giver].Point.HeightTenthMm, false), giver, foot);
 
         private void Place(int[] members, PlanEndStops result)
         {
-            var shared = SharedBy(members);
+            // An end alone keeps its own; a group was only formed with a place to share.
+            var shared = members.Length > 1 ? SharedBy(members)!.Value : Candidates(members).First();
             foreach (var i in members)
             {
                 if (i % 2 == 0)
