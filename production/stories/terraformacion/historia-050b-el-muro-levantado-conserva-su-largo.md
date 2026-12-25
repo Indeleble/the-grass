@@ -24,7 +24,7 @@ Producción: 5 (≤ 5).
 Si el largo necesita un sexto archivo, se para y se consulta. La versión del guardado puede cambiar el hash aunque no haya muros: la sesión lo comprueba con el punto del día 1 12:00 y lo dice.
 
 ## Dependencias
-Depende de 050. Antes de cerrar la 088d.
+Depende de 050. Antes de cerrar la 088d3. Sus 5 archivos, recontados contra `82291af3` (r776), no coinciden con los de la 088d, 088d2 ni 088d3.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):

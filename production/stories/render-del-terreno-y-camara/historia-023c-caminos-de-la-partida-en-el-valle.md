@@ -1,13 +1,13 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (2026-12-24, sesión r759: 4 archivos de producción contados contra `main` en `9b27c417`). Se programa **después de la 023b-2**, en la misma rama o con ella integrada, y tras integrar r747 (reclama `ValleyView.cs`). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario
+> **Estado**: Lista (2026-12-25, sesión r776: 4 archivos de producción recontados contra `main` en `82291af3`; 023b-2 y r747 ya integradas, no espera a nada). En serie con 097 y 041 (`ValleyView.cs`). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario. El color del camino según el suelo (023b-3) queda aplazado y no entra aquí
 > **Capa**: Presentación
 > **Tipo**: Visual (la entrega de la red, con test)
 > **Estimación**: M
 > **Rama**: la que dé la principal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red publicada de la partida pasa por `RoadFieldTracker` (022), la bomba `RoadFieldUploadPump` (023a) y el adaptador (023b-1/023b-2) dentro de la escena del valle. Es lo que hace **visible lo que el jugador confirma** con la herramienta (018b-2a).
@@ -35,11 +35,11 @@ Hechos del código (2026-12-22):
 - [ ] CA-H023c-2 (antes CA-H023c-5): con la misma red, un fotograma no llama a `DrawnIn` ni a `Update` y no reserva memoria (`GC.GetAllocatedBytesForCurrentThread()` igual antes y después de `Frame` sin publicaciones nuevas; test). La bomba sube como mucho `road_tiles_per_frame_max` teselas por fotograma y hace un solo `CommitTiles` (lo cubre la 023a; aquí se comprueba que `Frame` la llama solo con el terreno construido).
 - [ ] CA-H023c-3: un tramo que desaparece de la red (cancelado o desmantelado) o pasa a un estado que no se dibuja marca sus trozos y la bomba llama a `RemoveTile` en los que se quedan sin camino (test con el doble). Captura antes y después cuando la interfaz pueda cancelar; hasta entonces se anota en la ficha como pendiente.
 - [ ] CA-H023c-4 (antes CA-H023c-2 y -4): en el valle generado (semilla anotada), un camino trazado y confirmado con la herramienta se ve **construido** al paso siguiente (en pausa, al reanudar), sin huecos entre teselas vecinas. Capturas cerca y lejos en `production/informes/capturas/`, revisadas por el usuario. El estado en obras no se ve en la partida de hoy: la terraformación se aplica en el modo de validación (`SessionTerraforming.cs:158`) y `roads.work` pasa el tramo a `Built` en el mismo paso; su captura es la de la 023b-2.
-- [ ] CA-H023c-5 (antes CA-H023c-6, revisión r295 hallazgo 12): `RoadFieldSection.ReachWith` y `RoadFieldTile.Generate` no usan LINQ. Test antes que la implementación, con `GC.GetAllocatedBytesForCurrentThread()`: `ReachWith` reserva 0 B, y `Generate` de un trozo que ninguna sección toca reserva 0 B (hoy fallan los dos: `Axis.Min` / `Axis.Max` en `RoadFieldTile.cs:65-68` y `Where(...).ToList()` en `:130`). Para lo segundo, `Generate` puede recibir `IReadOnlyList<RoadFieldSection>` y crear la lista solo si alguna sección toca. Se anota, para un camino de 1 000 y de 10 000 puntos de eje, el tiempo de `Generate` de una tesela; si pasa de 1 ms se propone un tope por trabajo, sin rebajar el límite de 2 ms.
+- [ ] CA-H023c-5 (antes CA-H023c-6, revisión r295 hallazgo 12): `RoadFieldSection.ReachWith` y `RoadFieldTile.Generate` no usan LINQ. Test antes que la implementación, con `GC.GetAllocatedBytesForCurrentThread()`: `ReachWith` reserva 0 B, y `Generate` de un trozo que ninguna sección toca reserva 0 B (hoy fallan los dos: `Axis.Min` / `Axis.Max` en `RoadFieldTile.cs:70-73` y `Where(...).ToList()` en `:135`). Para lo segundo, `Generate` puede recibir `IReadOnlyList<RoadFieldSection>` y crear la lista solo si alguna sección toca. Se anota, para un camino de 1 000 y de 10 000 puntos de eje, el tiempo de `Generate` de una tesela; si pasa de 1 ms se propone un tope por trabajo, sin rebajar el límite de 2 ms.
 
 ## Notas de implementación
 - `ValleyRoadField` guarda la última red entregada (referencia), la lista de secciones dibujadas de esa red (la que necesita `UploadFrame`), el tracker y la bomba. `ValleyTerrainFeed` recibe un `ValleyRoadField?` opcional en su constructor (sin él, el valle de hoy y sus tests no cambian), le entrega `publication.Shared<PublishedRoadNetwork>()[^1]` si la publicación trae red y, con el terreno construido, llama a su subida en `Frame`.
-- `ValleyView` crea `ValleyRoadField` con `RoadFieldSettings` (trozo del mapa, `road_field_cell_mm`, `road_field_margin_mm`), `road_tiles_per_frame_max` y el adaptador como destino. Una red que llega antes de construir el terreno se guarda y se sube tras `Build`.
+- `ValleyView` crea `ValleyRoadField` con los `RoadFieldSettings` que ya tiene en `roads.Field` (`ValleyView.cs:147`), `road_tiles_per_frame_max` (`view.RoadTilesPerFrameMax`) y `_terrain` como destino. La muestra `--road-field-sample` de la 023b-2 (`RoadFieldSampleTiles`) no se toca. Una red que llega antes de construir el terreno se guarda y se sube tras `Build`.
 - Los trozos del campo son los trozos de vista de la 022 (`ChunksX × ChunksZ` del `TerrainHeightLayout`).
 
 ## Fuera de alcance
@@ -52,7 +52,7 @@ Hechos del código (2026-12-22):
 - src/Presentation/View/RoadFieldTile.cs (CA-H023c-5, sin LINQ)
 - src/Game/Valley/ValleyView.cs (de 019a: monta `ValleyRoadField`)
 
-4 archivos de producción, recontados el 2026-12-24 contra `main` en `9b27c417`. `RoadFieldTracker.cs` no se toca: su `Update` asigna, pero ya solo corre una vez por red nueva. `RoadFieldSample.cs` y `ShowSampleRoads` no existen: la muestra es la de la 023b-2. Tests: `tests/Presentation.Tests/View/ValleyRoadFieldTests.cs` (nuevo), `RoadFieldTests.cs`, `ValleyTerrainFeedTests.cs`.
+4 archivos de producción, recontados el 2026-12-25 contra `main` en `82291af3`. `RoadFieldTracker.cs` no se toca: su `Update` asigna, pero ya solo corre una vez por red nueva. `RoadFieldSample.cs` y `ShowSampleRoads` no existen: la muestra es la de la 023b-2. Tests: `tests/Presentation.Tests/View/ValleyRoadFieldTests.cs` (nuevo), `RoadFieldTests.cs`, `ValleyTerrainFeedTests.cs`.
 
 **Lo que falla hoy**: `ValleyTerrainFeed.cs:87-106` aplica cada publicación sin leer `PublishedRoadNetwork`, y nada de `src/` crea `RoadFieldTracker` ni `RoadFieldUploadPump`: el camino confirmado no se pinta.
 

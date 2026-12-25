@@ -1,7 +1,7 @@
 # Historia 007: La hierba crece y se agosta en una celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Lista (2026-12-25, sesión r776: 1 archivo de producción contado contra `82291af3`; 002 y 004 Hechas; no espera a nada ni comparte archivos)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-24
 
 ## Contexto
-**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Condición previa**: ninguna; `src/Simulation/Vegetation/` ya existe (002 y 004). Los parámetros salen de `HerbParameters` (`VegetationParameters.cs`).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), F8; regla 15; pregunta 33
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-17, CA-18, CA-47, CA-59, CA-70
 **Requisitos**: —

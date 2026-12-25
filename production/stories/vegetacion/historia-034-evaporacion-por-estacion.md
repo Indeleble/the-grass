@@ -1,9 +1,9 @@
 # Historia 034: Cuánta agua se lleva el aire en cada estación
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos contados)
+> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos recontados contra `82291af3`, sesión r776). No espera a nada. En serie con hidrología 046b y 033a (`SessionWater.cs`)
 > **Capa**: Núcleo
-> **Tipo**: Datos
+> **Tipo**: Lógica (datos y código)
 > **Estimación**: S
 > **Rama**: historia/vegetacion-034-evaporacion-por-estacion
 > **Versión del manifiesto**: 2026-12-12b
@@ -24,7 +24,7 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] La ET0 de cada estación está en `data/` y la partida la da a la evaporación y a la humedad del suelo desde un único sitio.
+- [ ] La ET0 de cada estación está en `data/` y `SessionWater` la da por la fecha de un paso, como único sitio para la evaporación y la humedad del suelo. Hoy nadie la consume en la partida (el suelo se monta en hidrología 033a): el test llama a ese punto. Test antes que la implementación.
 - [ ] Cambia con la estación en el paso exacto del cambio.
 - [ ] Cuando haya clima, se sustituye por un puerto sin tocar a quien la lee.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
@@ -50,7 +50,7 @@
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación, y el que valida `data/` contra su esquema, en verde.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
