@@ -54,11 +54,11 @@ public static class RoadPlanTopology
         ArgumentNullException.ThrowIfNull(rules);
 
         var axes = plan.Sections.Select(section => SampleAxis(section.Stroke)).ToArray();
-        var resolvers = plan.Sections.Select((_, i) => new SectionResolver(roads, rules, plan, axes, i)).ToArray();
-        // Every end first: a section passes through the ends of the others that join it.
-        var joins = resolvers.SelectMany(resolver => resolver.PlanJoins).ToList();
+        var sections = plan.Sections.Select((_, i) => new SectionContext(roads, rules, plan, axes, i)).ToArray();
+        // Every end first: the joined ones agree on a stop, and a section passes through those that join it.
+        var (ends, joins) = PlanEndGroups.Resolve([.. sections.Select(section => new SectionEnds(section))]);
 
-        return [.. resolvers.Select(resolver => resolver.Resolve(joins))];
+        return [.. sections.Select((section, i) => new SectionResolver(section).Resolve(ends[i], joins))];
     }
 
     /// <summary>The axis of a stroke as the network samples it (ADR-0016 D3).</summary>

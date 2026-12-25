@@ -13,27 +13,22 @@ internal sealed class SectionResolver
     private readonly long _spacingSquared;
     private readonly Mm2[] _axis;
     private readonly List<NearSection> _withNodesToJoin;
-    private readonly SectionEnds _ends;
 
-    /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
-    public SectionResolver(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, Mm2[][] planAxes, int index)
+    public SectionResolver(SectionContext section)
     {
-        _section = new SectionContext(roads, rules, plan, planAxes, index);
-        _roads = roads;
-        _spacingSquared = _section.SpacingSquared;
-        _axis = _section.Axis;
+        _section = section;
+        _roads = section.Roads;
+        _spacingSquared = section.SpacingSquared;
+        _axis = section.Axis;
         // A road joins the end of a footbridge it passes by; a footbridge passes over the nodes of a road.
-        _withNodesToJoin = _section.Section.TypeId == rules.Footbridge?.TypeId ? _section.OnItsLevel : _section.Near;
-        _ends = new SectionEnds(_section);
+        _withNodesToJoin = section.Section.TypeId == section.Rules.Footbridge?.TypeId ? section.OnItsLevel : section.Near;
     }
 
-    /// <summary>The ends of this section moved onto other sections of the plan, which pass through them.</summary>
-    public IReadOnlyList<PlanEndJoin> PlanJoins => _ends.PlanJoins;
-
+    /// <param name="ends">The stops of the two ends of this section.</param>
     /// <param name="joins">The ends of every section of the plan joined onto another one.</param>
-    public RoadSectionTopology Resolve(IReadOnlyList<PlanEndJoin> joins)
+    public RoadSectionTopology Resolve((RoadStop Start, RoadStop End) ends, IReadOnlyList<PlanEndJoin> joins)
     {
-        var (start, end) = (_ends.Start, _ends.End);
+        var (start, end) = ends;
         var ordered = PassedNodes().Concat(Crossings()).Concat(PlanCrossings(joins)).Concat(SelfCrossings())
             .Concat(JoinedEnds(joins))
             .OrderBy(stop => stop.Chord)
