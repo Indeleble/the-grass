@@ -217,22 +217,14 @@ public sealed class TerrainPlanController
         var chunks = new SortedSet<int>();
         var reach = (_tool.Trench.WidthMm / 2) + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000)
             + GridResolve.CellSizeMm;
-        var shape = _world.Shape;
-        var side = shape.ChunkSideCells * GridResolve.CellSizeMm;
         foreach (var points in strokes.Select(stroke => stroke.Points))
         {
-            var (firstX, lastX) = Span(points.Min(point => point.X), points.Max(point => point.X), shape.ChunksX);
-            var (firstZ, lastZ) = Span(points.Min(point => point.Z), points.Max(point => point.Z), shape.ChunksZ);
-            for (var z = firstZ; z <= lastZ; z++)
-            {
-                chunks.UnionWith(Enumerable.Range((z * shape.ChunksX) + firstX, lastX - firstX + 1));
-            }
+            var first = new Mm2(points.Min(point => point.X), points.Min(point => point.Z));
+            var last = new Mm2(points.Max(point => point.X), points.Max(point => point.Z));
+            ChunkBoxes.Add(chunks, _world.Shape, first, last, reach);
         }
 
         return [.. chunks];
-
-        (int First, int Last) Span(int min, int max, int count) =>
-            (Math.Clamp((min - reach) / side, 0, count - 1), Math.Clamp((max + reach) / side, 0, count - 1));
     }
 
     // What a query reads when there is no capture: the evaluator reads the ground first and fails with the reason.

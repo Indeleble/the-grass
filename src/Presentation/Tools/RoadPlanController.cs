@@ -239,28 +239,10 @@ public sealed class RoadPlanController
             var end = new Mm2(
                 (int)(from.X + ((long)(to.X - from.X) * part / parts)),
                 (int)(from.Z + ((long)(to.Z - from.Z) * part / parts)));
-            AddBox(chunks, start, end);
+            ChunkBoxes.Add(chunks, _world.Shape, start, end, _reachMm);
             start = end;
         }
     }
-
-    private void AddBox(SortedSet<int> chunks, Mm2 one, Mm2 other)
-    {
-        var shape = _world.Shape;
-        var (firstX, lastX) = Span(Math.Min(one.X, other.X), Math.Max(one.X, other.X), shape.ChunksX);
-        var (firstZ, lastZ) = Span(Math.Min(one.Z, other.Z), Math.Max(one.Z, other.Z), shape.ChunksZ);
-        for (var z = firstZ; z <= lastZ; z++)
-        {
-            for (var x = firstX; x <= lastX; x++)
-            {
-                chunks.Add((z * shape.ChunksX) + x);
-            }
-        }
-    }
-
-    private (int First, int Last) Span(int min, int max, int count) =>
-        (Math.Clamp((min - _reachMm) / ChunkSideMm, 0, count - 1),
-            Math.Clamp((max + _reachMm) / ChunkSideMm, 0, count - 1));
 
     private int ChunkSideMm => _world.Shape.ChunkSideCells * GridResolve.CellSizeMm;
 
