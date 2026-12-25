@@ -7,11 +7,11 @@
     "min_soil_factor_herb", "herb_min_moisture_pct", "herb_max_moisture_pct", "herb_moisture_margin_pct",
     "herb_moisture_memory_days", "herb_min_fertility", "herb_optimal_fertility", "herb_shade_tolerance",
     "herb_crop_coefficient", "herb_growth_per_day", "herb_withering_per_day", "herb_biomass_kg_m2",
-    "substrate_fertility"
+    "provisional_moisture", "substrate_fertility"
   ],
   "properties": {
     "$schema": { "type": "string" },
-    "schema_version": { "const": 1 },
+    "schema_version": { "const": 2 },
     "min_soil_factor_herb": { "type": "number", "minimum": 0, "maximum": 0.3, "x-class": "natural" },
     "herb_min_moisture_pct": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
     "herb_max_moisture_pct": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
@@ -24,6 +24,18 @@
     "herb_growth_per_day": { "type": "number", "minimum": 0.001, "maximum": 0.5, "x-class": "natural", "x-flow": true },
     "herb_withering_per_day": { "type": "number", "minimum": 0.001, "maximum": 0.5, "x-class": "natural", "x-flow": true },
     "herb_biomass_kg_m2": { "type": "number", "minimum": 0, "maximum": 2, "x-class": "natural" },
+    "provisional_moisture": {
+      "description": "The moisture of the soil by the distance to the nearest water, until there is infiltration. The distances are bounded by the layer that keeps them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["near_water_pct", "full_distance_m", "reach_m", "dry_ground_pct"],
+      "properties": {
+        "near_water_pct": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
+        "full_distance_m": { "type": "number", "minimum": 0, "maximum": 30, "x-class": "natural" },
+        "reach_m": { "type": "number", "minimum": 0, "maximum": 30, "x-class": "natural" },
+        "dry_ground_pct": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" }
+      }
+    },
     "substrate_fertility": {
       "description": "Every soil substrate has one fertility; rock has none.",
       "type": "array",

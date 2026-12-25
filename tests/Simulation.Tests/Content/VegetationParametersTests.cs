@@ -10,9 +10,14 @@ using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
 
-/// <summary>The grass and the fertility of each substrate against their real schema (vegetacion 002).</summary>
+/// <summary>The grass and the fertility of each substrate against their real schema (vegetacion 002 and 040).</summary>
 public sealed class VegetationParametersTests : IDisposable
 {
+    private const string Moisture = "provisional_moisture";
+
+    private static readonly ProvisionalMoistureParameters ApprovedMoisture =
+        new() { NearWaterPct = 60, FullDistanceM = 4, ReachM = 12, DryGroundPct = 10 };
+
     private static readonly JsonDocumentOptions Jsonc =
         new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
@@ -50,6 +55,62 @@ public sealed class VegetationParametersTests : IDisposable
         Assert.Equal(
             [("gravel", 2.5), ("sand", 7.5), ("silt", 20), ("clay", 25)],
             fertility.Select(entry => (entry.SubstrateId, entry.Fertility)));
+    }
+
+    // vegetacion 040, F1 «Provisional para el MVP».
+    [Fact]
+    public void BaseData_ProvisionalMoisture_IsThatOfTheSpecification() =>
+        Assert.Equal(ApprovedMoisture, ParametersOf(DataFolderTests.LoadBaseGame()).ProvisionalMoisture);
+
+    // vegetacion 040: a file of version 1 did not know the block.
+    [Fact]
+    public void Load_VersionOne_IsMigratedWithTheProvisionalMoistureOfTheBaseGame()
+    {
+        var content = Load(data =>
+        {
+            data["schema_version"] = 1;
+            data.Remove(Moisture);
+        });
+
+        Assert.Equal(ApprovedMoisture, ParametersOf(content).ProvisionalMoisture);
+    }
+
+    [Fact]
+    public void Load_VersionTwoWithoutProvisionalMoisture_IsRejectedNamingIt()
+    {
+        var error = Assert.Single(Rejected(data => data.Remove(Moisture)));
+
+        Assert.Contains(Moisture, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("near_water_pct", "-0.1")]
+    [InlineData("near_water_pct", "100.1")]
+    [InlineData("full_distance_m", "-0.1")]
+    [InlineData("full_distance_m", "30.1")]
+    [InlineData("reach_m", "-0.1")]
+    [InlineData("reach_m", "30.1")]
+    [InlineData("dry_ground_pct", "-0.1")]
+    [InlineData("dry_ground_pct", "100.1")]
+    public void Load_ProvisionalMoistureOutOfItsRange_IsRejectedNamingTheKey(string key, string written)
+    {
+        var errors = Rejected(data => data[Moisture]![key] = JsonNode.Parse(written));
+
+        Assert.All(
+            errors, error => Assert.Equal((VegetationBinding.DataPath, $"{Moisture}.{key}"), (error.File, error.Key)));
+    }
+
+    [Theory]
+    [InlineData("full_distance_m", "12")]
+    [InlineData("full_distance_m", "12.5")]
+    [InlineData("dry_ground_pct", "60")]
+    [InlineData("dry_ground_pct", "61")]
+    public void Load_ProvisionalMoistureBackwards_IsRejectedNamingTheKey(string key, string written)
+    {
+        var error = Assert.Single(Rejected(data => data[Moisture]![key] = JsonNode.Parse(written)));
+
+        Assert.Equal((VegetationBinding.DataPath, $"{Moisture}.{key}"), (error.File, error.Key));
+        Assert.StartsWith(key, error.Reason, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -154,7 +215,14 @@ public sealed class VegetationParametersTests : IDisposable
             herb with { CropCoefficient = 9 }, herb with { GrowthPerDay = 9 }, herb with { WitheringPerDay = 9 },
             herb with { BiomassKgPerM2 = 9 },
         ];
+        var moisture = baseline.ProvisionalMoisture;
+        ProvisionalMoistureParameters[] moistures =
+        [
+            moisture with { NearWaterPct = 9 }, moisture with { FullDistanceM = 9 },
+            moisture with { ReachM = 9 }, moisture with { DryGroundPct = 9 },
+        ];
         var changed = herbs.Select(other => baseline with { Herb = other })
+            .Concat(moistures.Select(other => baseline with { ProvisionalMoisture = other }))
             .Append(baseline with { Fertility = baseline.Fertility.SetItem(0, new("gravel", 9)) })
             .Append(baseline with { Fertility = baseline.Fertility.RemoveAt(0) });
 
