@@ -30,9 +30,10 @@ public sealed partial class CurveNodeBesideACrossingTests
 
     private static int Spacing => Rules.MinNodeSpacingMm;
 
-    private static int Narrowest => CurveNodeCrossTests.Narrowest;
+    // Each of them reads data/ again.
+    private static readonly int Narrowest = CurveNodeCrossTests.Narrowest;
 
-    private static int Widest => CurveNodeCrossTests.Widest;
+    private static readonly int Widest = CurveNodeCrossTests.Widest;
 
     // The positions of N are rounded to the millimetre and the crossing is found on the rounded axes: "2 m" is the
     // spacing and three millimetres, so that the rounding never puts N under the spacing.
@@ -210,7 +211,7 @@ public sealed partial class CurveNodeBesideACrossingTests
         var crossing = Crossing(90, Spacing, TowardsEast).Sections;
         var other = underThePlatform
             ? RoadPlanPiecesTests.Road(Narrowest, new(98_280, 98_450), new(98_600, 97_700), new(94_000, 93_000))
-            : RoadPlanPiecesTests.Road(Narrowest, new(98_000, 97_000), new(101_000, 92_500));
+            : RoadPlanPiecesTests.Road(Narrowest, new(98_400, 97_000), new(101_400, 92_500));
 
         AssertBuildable(Preview(new([.. crossing])));
         AssertOverlap(Preview(new([.. crossing, other])));
@@ -372,6 +373,34 @@ public sealed partial class CurveNodeBesideACrossingTests
 
         AssertBuildable(Preview(plan));
         Assert.Equal(2, Assert.Single(JunctionsOf(plan)).NodeIds.Length);
+    }
+
+    // CA-H079b-14, far under the spacing: a way round of an arc of few chords and a line of millimetres, where neither
+    // of its two branches has room for a whole chord.
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(100)]
+    public void WayRoundShorterThanAChord_DoesNotThrow(int lineMm)
+    {
+        foreach (var turnDegrees in Enumerable.Range(4, 40))
+        {
+            Assert.NotEmpty(OnTheJunctions(WayRound(turnDegrees, lineMm)).Junctions);
+        }
+    }
+
+    // The line runs due east, so that the grid does not turn it and the node before it is that of a curve.
+    private static RoadPlan WayRound(double turnDegrees, int lineMm)
+    {
+        var round = PathFrom(-turnDegrees).Arc(turnDegrees).Line(lineMm).Build();
+        var end = round.Points[^1].Position;
+
+        return new(
+        [
+            Section(Narrowest, new(X.X - 20_000, X.Z), X), Section(Narrowest, X, end),
+            Section(Narrowest, end, new(X.X + 20_000, X.Z)), .. SectionsOf(round, Narrowest),
+        ]);
     }
 
     // CA-H079b-11 and 16: two roads side by side out of a fused junction, one of them past a node of a curve: the pieces
