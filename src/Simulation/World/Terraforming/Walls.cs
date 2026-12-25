@@ -62,7 +62,11 @@ public sealed record PlannedWall(
     public Elevation? FlatCrown { get; init; }
 }
 
-public readonly record struct WallSection(CellIndex Cell, Elevation Base, Elevation Crown, SegmentId Segment);
+public readonly record struct WallSection(CellIndex Cell, Elevation Base, Elevation Crown, SegmentId Segment)
+{
+    /// <summary>The length of its face along the line of the wall.</summary>
+    public int LengthMm { get; init; }
+}
 
 public readonly record struct Wall(
     WallId Id,
