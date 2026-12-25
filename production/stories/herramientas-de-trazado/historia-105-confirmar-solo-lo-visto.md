@@ -48,6 +48,22 @@ Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndS
 
 **Decisiones propias**: el alcance de los caminos usa el ancho mínimo del primer tipo (el que dibuja la herramienta), más el talud máximo y una celda, como la zanja; cada tramo largo se parte en trozos de medio chunk para no declarar la caja entera de una diagonal; una diferencia solo en la orden da `Differs` sin parte ni posición, como una diferencia solo de coste.
 
+## Arreglos de la revisión previa (2026-12-25)
+- **Hallazgo 1** (empalmar con un camino largo): la región incluye el eje entero de los tramos que siguen el terreno y a los que se acerca un trazo (`ChunkBoxes.AddJoined`). Fallo inicial de `ABranchFromALongRoad_ReadsTheWholeRoadFromTheCapture`: `"The capture of step 7 does not hold chunk 6."`
+- **Hallazgo 4** (diagonal de la zanja): el corte en partes pasa a `ChunkBoxes.AddAlong` y lo usan las dos herramientas. Fallo inicial de `TheDeclaredRegion_OfALongDiagonal_FollowsTheTrench`: `210 out of 256 items in the collection did not pass`.
+- **Hallazgo 3** (coste): el alcance ya no suma el margen de la región (`CaptureBuilder.ReachBeyondMargin`). Fallo inicial de `Declare_DoesNotAddTheMarginToTheReachOfTheBanks`: la región tenía los trozos 12-15. `TheDeclaredRegion_CoversTheWidthOfTheBand` esperaba esa suma doble y pasa a pedir el trozo que la banda alcanza.
+- **Medida** de `ChunkBoxes` más `CaptureBuilder.Build`, camino recto de 1 km, Release, 8 repeticiones con un test desechable (máquina sin otro `dotnet` al empezar):
+
+| | Trozos de la región | Primera captura | Tras añadir 40 m |
+|---|---|---|---|
+| Antes (margen sumado dos veces) | 234 | 1,3-1,6 ms (2,6 en una) | 0,46-0,50 ms |
+| Después | 148 | 0,55-0,76 ms | 0,26-0,27 ms (1,7 en una) |
+
+  La primera ejecución del proceso (compilación JIT) da 8,6 ms. La primera captura sigue por encima de los 0,5 ms de ADR-0016 (D7, criterio 5): lo que queda es repartir las copias entre fotogramas, fuera de esta historia; queda como CA-H076-8.
+- **Hallazgo 2**: historia 112, bloqueada por el reclamo de `r691-079b`.
+- **Archivos tras los arreglos (6)**: los 5 de abajo y `Presentation/Tools/CaptureBuilder.cs`.
+- **Verde**: VERDE_PENDIENTE
+
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
 1. La caja ensanchada de chunks estaba repetida en las dos herramientas — Consecuencia: dos sitios que cambiar juntos — Propuesta: arreglado en el commit `refactor(herramientas-105)`.

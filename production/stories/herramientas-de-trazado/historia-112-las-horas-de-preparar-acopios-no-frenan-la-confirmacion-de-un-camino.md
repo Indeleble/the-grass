@@ -1,0 +1,37 @@
+# Historia 112: Las horas de preparar acopios no frenan la confirmación de un camino
+
+> **Épica**: herramientas-de-trazado · **Estado**: Bloqueada (`RoadPlanEvaluator.cs` reclamado por `r691-079b`, con cambios sin integrar) · **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S
+> **Origen**: hallazgo 2 de `production/informes/revisiones/previa-r774-herramientas-105-104.md`
+> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 4 · **ADR**: ADR-0016 (aprobado) D7 y D8
+> **Cambia la simulación**: sí (lo que comparan la vista y el dueño; ni el estado ni las órdenes).
+
+## Contexto
+El coste `road_work` suma `segment.Work`, que en los desmontes incluye preparar los acopios automáticos previstos (`WorkOrderValidation.cs:382`). `PlanEvaluation.Fingerprint()` mezcla ese total, y lo comparan `PlanConfirmation.Settle` y `BuildRoadHandler` / `EditRoadHandlers`. Si cambia el sitio libre en los acopios, el camino da `Differs` o el dueño lo rechaza. La zanja ya está resuelta (historia 104).
+
+## Criterios de aceptación
+- [ ] CA-H112-1: un camino visto con otra previsión de acopios (de 0 a 8 h, de 8 a 16 h y de 8 a 0 h) lo acepta `BuildRoadHandler.Validate`.
+- [ ] CA-H112-2: si cambia el resto del trabajo, el dueño lo rechaza con `ResultChanged`.
+- [ ] CA-H112-3: el coste que se enseña sigue incluyendo la preparación.
+
+## Diseño (decisión propia: la menor que sirve a la vista y al dueño a la vez)
+- `Preview/PlanEvaluation.cs`: `AddCost(string itemId, long amount, long notCompared = 0)`. `Costs` enseña `amount`; `WriteCosts` mezcla `amount - notCompared` (un diccionario aparte). Con `notCompared` 0 la huella no cambia: el vector fijado en `ConfirmationFingerprintTests` sigue igual.
+- `Roads/RoadPlanSurface.cs`, `WorkOf`: devuelve además `evaluation.StockpilePreparation`.
+- `Roads/RoadTerraformingRequest.cs`, `RoadPlanChecks.WorkOf`: la suma por pieza y la devuelve.
+- `Roads/RoadPlanEvaluator.cs`: `EarthworksCostOf` la devuelve y el `AddCost` de `RoadPlanCosts.Work` la pasa como `notCompared`.
+
+La vista y los dos manejadores no cambian: comparan `Fingerprint()`.
+
+## Archivos (4)
+Los cuatro de arriba. Tests: `tests/Simulation.Tests/Roads/RoadStockpilePreparationTests.cs` (nuevo), con un `IRoadWorkOrders` de prueba cuyo `Evaluate` da un desmonte con `StockpilePreparation` (validar no pide nada más del puerto).
+
+## Dependencias
+Reclamo de `r691-079b` sobre `RoadPlanEvaluator.cs`: integrar o cerrar esa rama, o que la principal ceda el archivo. Los dos cambios tocan zonas distintas (aquí líneas 35-80).
+
+## Qué cambia en el hash y el soak
+El estado no cambia: punto del día 1 12:00 y batería de `Roads` y `Preview` con lentas. La huella de un `BuildRoadCommand` en cola cambia solo si hay preparación prevista.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
