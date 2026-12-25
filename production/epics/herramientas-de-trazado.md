@@ -88,7 +88,14 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 038 | [Las piezas de un plano de caminos (tramos, quiebros y uniones)](../stories/herramientas-de-trazado/historia-038-piezas-de-un-plano-de-caminos.md) | Simulation | Lógica | Implementada | — (en serie con 039 por `RoadPlanEvaluator.cs`) |
 | 039 | [Los quiebros del modo recto se redondean con el radio mínimo](../stories/herramientas-de-trazado/historia-039-quiebros-redondeados-con-el-radio-minimo.md) | Simulation + Presentation | Lógica | Implementada | — |
 | 040 | [El plano se dibuja con las piezas de la simulación](../stories/herramientas-de-trazado/historia-040-el-plano-se-dibuja-con-las-piezas.md) | Presentation + Game | UI | Implementada | 038, 039 |
-| 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Bloqueada (039, 040) | 039, 040 |
+| 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Lista | 039, 040 |
+| 041b | [La silueta discontinua de la parte ajustada](../stories/herramientas-de-trazado/historia-041b-la-silueta-de-la-parte-ajustada.md) | Presentation | UI | Bloqueada (041) | 041 |
+| 041c | [El texto del radio mínimo](../stories/herramientas-de-trazado/historia-041c-texto-del-radio-minimo.md) | Presentation | Datos | Lista | — |
+| 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Bloqueada (048) | 048 |
+| 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Bloqueada (051) | 051 |
+| 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Bloqueada (051) | 051 |
+| 110 | [El plano de caminos admite trazos de pasarela](../stories/herramientas-de-trazado/historia-110-el-plano-admite-trazos-de-pasarela.md) | Presentation | Lógica | Bloqueada (caminos 029d-1) | caminos 029d-1 |
+| 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Bloqueada (110, montaje 031a) | 110 |
 | 042 | [Los parámetros del imán y de las guías, en datos](../stories/herramientas-de-trazado/historia-042-parametros-del-trazado-en-datos.md) | Content (datos) | Datos | Hecha | — |
 | 043 | [El imán: punto resuelto y anclas a nodos y tramos](../stories/herramientas-de-trazado/historia-043-iman-punto-resuelto-y-anclas.md) | Presentation | Lógica | Hecha | 042, 050 |
 | 044 | [El anuncio antes del clic](../stories/herramientas-de-trazado/historia-044-anuncio-antes-del-clic.md) | Presentation | Lógica | Hecha | 043 |

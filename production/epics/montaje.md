@@ -78,6 +78,8 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 028 | [Al cargar mandan el paso del mundo y el calendario guardados](../stories/montaje/historia-028-mandan-el-paso-y-el-calendario-guardados.md) | Integración | Hecha | — | — |
 | 029 | [Parámetros del solver de agua](../stories/montaje/historia-029-parametros-del-solver-de-agua.md) | Datos | Hecha | normal | — |
 | 030 | [Celdas del río en el terreno inicial](../stories/montaje/historia-030-celdas-del-rio-en-el-terreno-inicial.md) | Integración | Hecha | normal | — |
+| 031a | [Las reglas y los obstáculos de la pasarela en la raíz](../stories/montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md) | Integración | Bloqueada (caminos 029d-1, 029d-2, 029c-3, 010d-1) | normal | caminos 010d-1 |
+| 031b | [La rejilla, el corte por agua y el rescate de la pasarela en la raíz](../stories/montaje/historia-031b-las-rutas-de-la-pasarela-en-la-raiz.md) | Integración | Bloqueada (después del MVP) | normal | 031a |
 | 032 | [La longitud de suavizado de los caminos, en `data/`](../stories/montaje/historia-032-longitud-de-suavizado-en-datos.md) | Datos | Hecha | normal | — |
 | 033 | [Las horas de retirar una planta, en `data/`](../stories/montaje/historia-033-horas-de-retirar-planta-en-datos.md) | Datos | Hecha | normal | — |
 | 034 | [El radio de rescate de los caminos, en `data/`](../stories/montaje/historia-034-radio-de-rescate-en-datos.md) | Datos | Hecha | normal | 032 |
