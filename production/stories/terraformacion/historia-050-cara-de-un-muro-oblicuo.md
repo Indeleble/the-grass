@@ -23,13 +23,13 @@ Cifras de `data/`; los tests no las escriben.
 - [x] CA-H050-1: un muro libre recto en oblicuo (30°), de altura constante y con segmento en todas sus celdas, con `LengthMm` = `L`: los largos de `PlannedSection` suman `L`, el trabajo de cada segmento es el de `FaceAreaCm2(su largo, su altura)` y la suma de las caras difiere de `L` × altura en menos de 1 cm² por segmento (truncado de `FaceAreaCm2`). Fallo inicial: la aserción del trabajo, que hoy sale de 2 m o 2,828 m por celda. El material se comprueba en la 050b (`CommittedEarth.WallNeeds`). — `Evaluate_AnObliqueWall_WorksTheFaceOfItsLine`, `Evaluate_AnObliqueWall_HasTheLengthAndTheFaceOfItsLine`, en las 16 direcciones cada 30° y 45°.
 - [x] CA-H050-2: `L` que no divide exacto entre `n`: las longitudes difieren como mucho en 1 mm y suman `L`. Con coronación plana y una celda sin segmento, los demás miden lo mismo que si lo llevara: suman `L` menos el largo de esa celda. El producto `L·(k+1)` se calcula en 64 bits. — `Evaluate_ALengthThatDoesNotDivide_IsSharedOutToTheMillimetre` (hasta `int.MaxValue`), `Evaluate_ACellWithoutASection_KeepsItsShareOfTheLine`.
 - [x] CA-H050-3: sin `LengthMm`, el plano es el de hoy (los tests existentes de muros no cambian). — `Evaluate_AWallWithoutALength_MeasuresByItsFacing` y `WallTests` sin tocar.
-- [x] CA-H050-4: el comando ida y vuelta conserva `LengthMm`, también en un muro de un lote (`Batch`); un pedido de la versión 6 se lee sin él. `CheckWalls` rechaza, con la forma del comando, `LengthMm` menor que el número de celdas (incluye ≤ 0). `Register_DeclaresTerraformingConfirm` pasa a fijar la versión 7; los tests de `WallTests` no cambian. — `Codec_WritesAndReadsBackTheLength_AlsoInABatch`, `Codec_ReadsVersionSixAsWallsWithoutALength`, `CheckShape_ALengthUnderAMillimetrePerCell_IsRejected`, `Register_DeclaresTerraformingConfirm`.
+- [x] CA-H050-4: el comando ida y vuelta conserva `LengthMm`, también en un muro de un lote (`Batch`); un pedido de la versión 6 se lee sin él. `ConfirmWorkOrder.FaultOfWall` rechaza, con la forma del comando, `LengthMm` menor que el número de celdas (incluye ≤ 0). `Register_DeclaresTerraformingConfirm` pasa a fijar la versión 7; los tests de `WallTests` no cambian. — `Codec_WritesAndReadsBackTheLength_AlsoInABatch`, `Codec_ReadsVersionSixAsWallsWithoutALength`, `CheckShape_ALengthUnderAMillimetrePerCell_IsRejected`, `Register_DeclaresTerraformingConfirm`.
 
 ## Archivos
 Producción: 5 (≤ 5): los 3 recontados contra `82291af3` (r776) y 2 de los arreglos de la previa (r807).
 - `src/Simulation/World/Terraforming/Walls.cs` (`WallLine`, `PlannedSection`, cara de cada segmento)
 - `src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs` (escritura y lectura del largo)
-- `src/Simulation/World/Terraforming/ConfirmWorkOrder.cs` (ahí se declara `Version: 6` del comando, que pasa a 7; y `CheckWalls` rechaza `LengthMm` menor que el número de celdas)
+- `src/Simulation/World/Terraforming/ConfirmWorkOrder.cs` (ahí se declara `Version: 6` del comando, que pasa a 7; y `FaultOfWall` rechaza `LengthMm` menor que el número de celdas)
 - `src/Simulation/World/Terraforming/WorkOrderValidation.cs` (la consulta comparte las comprobaciones de forma)
 - `src/Simulation/Geometry/ChannelResolve.cs` (`ShareOfLength`, el reparto de un largo)
 
@@ -71,7 +71,7 @@ Los demás casos fallaban igual o con excepción (celda repetida, sin orientaci�
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 ## Decisiones propias
-- El mensaje del rechazo de forma: «a wall is shorter than a millimetre per cell» (`ConfirmWorkOrder.cs`, `CheckWalls`).
+- El mensaje del rechazo de forma: «a wall is shorter than a millimetre per cell» (`ConfirmWorkOrder.cs`, `FaultOfWall`).
 - El largo va en el códec tras la coronación plana y antes de las celdas, con su marca de presencia.
 - [PREGUNTA: aplicada la recomendada] La altura 0 o menor y el largo de menos de 1 mm por celda dan `wall_too_low`. El resto de fallos de forma, que ninguna herramienta del juego produce, da un motivo nuevo, `malformed_order` (código 12), sin texto propio: la presentación muestra el general. Ningún motivo existente los describía.
 - El pedido de un camino no exige nada trazado (puede no mover tierra); el resto de comprobaciones de forma sí se le aplican.
@@ -84,4 +84,5 @@ Autorrevisión de la sesión (2026-12-25); la independiente la reparte la princi
 - La huella del pedido no necesita el largo: va en el comando y ya cuenta en el trabajo.
 - El estado guardado no cambia: `WallSection` lleva su largo en la 050b.
 - Previa r807, corregida: `Evaluate` y los lotes comparten las comprobaciones de forma (`ConfirmWorkOrder.FaultOf`); el reparto del largo es `GridResolve.ShareOfLength`; el glosario dice la versión 7. Falta el repaso del revisor.
+- Segunda pasada de la previa: los tres menores, en la [050d](historia-050d-codigos-de-rechazo-sin-choques.md) (códigos y textos, con sus evidencias) y en el nombre `FaultOfWall` de esta ficha y de la 050c. El **Verde final** de la rama es el de la 050d.
 - Refactor: `WallPlan.Of` pasaba de 30 líneas; el plano de cada muro sale a `Plan`.
