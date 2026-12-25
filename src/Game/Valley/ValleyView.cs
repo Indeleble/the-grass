@@ -189,7 +189,7 @@ public partial class ValleyView : Node3D
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _toolBar.Attach(selector, _texts.Catalogue);
         _camera.ActiveProfile = () => selector.ActiveProfile;
-        // With the dialog of discarding open only its own input acts: "back" closes it, Enter confirms nothing and no
+        // With the dialog of discarding open only its own input acts: "back" closes it, Enter accepts it and no
         // key reaches the camera, the clock or the magnet (rule 15).
         var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
         _camera.BackRequested += dialogGuard.Back;

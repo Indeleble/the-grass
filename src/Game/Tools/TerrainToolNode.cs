@@ -53,7 +53,7 @@ public partial class TerrainToolNode : Node3D
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
-    /// <summary>Enter confirms only through it, so that it does nothing while a dialog is open.</summary>
+    /// <summary>Enter confirms only through it, so that with a dialog open it accepts that instead of the plan.</summary>
     public DialogInputGuard? DialogGuard { get; set; }
 
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the terrain tool.</summary>

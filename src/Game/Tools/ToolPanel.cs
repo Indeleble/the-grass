@@ -112,6 +112,13 @@ public partial class ToolPanel : Control, IModalDialog
 
     bool IModalDialog.IsOpen => IsDialogOpen;
 
+    /// <summary>As "discard" (camera and controls, rule 15).</summary>
+    public void Accept()
+    {
+        _dialog.Visible = false;
+        DiscardConfirmed?.Invoke();
+    }
+
     /// <summary>As "keep": the plan stays (camera and controls, rule 15).</summary>
     public void Close() => _dialog.Visible = false;
 
@@ -133,11 +140,7 @@ public partial class ToolPanel : Control, IModalDialog
         _undo.Pressed += () => UndoPressed?.Invoke();
         _redo.Pressed += () => RedoPressed?.Invoke();
         _discard.Pressed += () => _dialog.Visible = true;
-        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Discard").Pressed += () =>
-        {
-            _dialog.Visible = false;
-            DiscardConfirmed?.Invoke();
-        };
+        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Discard").Pressed += Accept;
         GetNode<Button>("Dialog/Center/Window/Box/Buttons/Keep").Pressed += () => _dialog.Visible = false;
         Visible = false;
     }
