@@ -27,11 +27,12 @@ Tests que fijan el comportamiento antiguo y se corrigen en `WallDemolitionTests`
 - `[PREGUNTA: aplicada la recomendada: la piedra recuperada queda libre aunque viniera comprometida de un corte; ya no se vuelve a anotar en el corte, aunque otro muro del mismo lote siga esperando piedra, que la reserva como libre]`
 
 ## Archivos
-Producción: 2 (≤ 5), contados contra `adf85f63`.
-- `src/Simulation/World/Terraforming/ApplySegmentHandler.cs` (`TakeDown`/`Free`: liberar, pedir el traslado y aplicar la ocupación)
+Producción: 3 (≤ 5), contados contra `adf85f63`.
+- `src/Simulation/World/Terraforming/ApplySegmentHandler.cs` (`TakeDown`/`Free`: dejar libre lo reservado, también lo que vino de un corte, sin `CommittedEarth.Return`, que lo volvería a comprometer; pedir el traslado y aplicar la ocupación)
 - `src/Simulation/World/Terraforming/StockpileSurplus.cs` (llevar una cantidad libre de un sitio a los receptores más cercanos; ya tiene el orden, el acopio automático y la ocupación)
+- `src/Simulation/World/Terraforming/StockpileCommands.cs` (la retirada del automático vacío, `StockpileHandler.RetireIfSpent`, pasa de privada a `internal static`, como `KeepOccupancy`, para que el traslado la reutilice sin copiarla; en commit `refactor` aparte). La ocupación del origen se calcula antes de retirarlo y la retirada va después de mover todas sus fuentes.
 
-`SessionTerraforming.cs` no cambia: el manejador ya recibe `StockpileSurplus` y las existencias. `IStorageSites.Move` ya sirve.
+`SessionTerraforming.cs` no cambia: el manejador ya recibe `StockpileSurplus` y las existencias. `IStorageSites.Move` ya sirve, también desde un almacén que no es un acopio.
 
 ## Fuera de alcance
 - Bajar y recortar muros (historias 032-2 y 033) usan la misma regla: quien los ejecute reutiliza este traslado.
