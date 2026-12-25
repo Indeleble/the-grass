@@ -32,8 +32,9 @@ public static class StrokeBand
     }
 
     /// <summary>
-    /// The band of <see cref="Polygons"/> as it is drawn: one simple ring, anticlockwise as the pieces are, with the two outer corners
-    /// and one inner vertex at each bend. Where one ring cannot be simple (an inner vertex that does not fit, a loop,
+    /// The band of <see cref="Polygons"/> as it is drawn: one simple ring with the two outer corners and one inner
+    /// vertex at each bend. The cross product of the ring is positive, the turn the drawing takes for its pieces: seen
+    /// on the map, where south is +Z, it goes clockwise. Where one ring cannot be simple (an inner vertex that does not fit, a loop,
     /// two arms closer than the width), the polygons themselves, one ring each, which may overlap. All of it cut to the
     /// map of <paramref name="shape"/>, and without the pieces too thin to be drawn.
     /// </summary>
@@ -57,7 +58,7 @@ public static class StrokeBand
             }
         }
 
-        return Drawable(Polygons(axis, widthMm).Select(polygon => WithinMap(Anticlockwise(polygon), shape)), halfMm);
+        return Drawable(Polygons(axis, widthMm).Select(polygon => WithinMap(TurnedPositive(polygon), shape)), halfMm);
     }
 
     /// <summary>The cells of the band, in ascending order and without repeats: what is dug.</summary>
@@ -165,43 +166,19 @@ public static class StrokeBand
         return [.. kept];
     }
 
-    // The right side of the band from the start to the end and the left one back; null if it is not a simple ring.
+    // One side of the band from the start to the end and the other one back; null if it is not a simple ring.
     private static Mm2[]? SingleRingOf(Chord[] chords, int halfMm)
     {
-        var right = new List<Mm2> { chords[0].At(chords[0].From, -1) };
-        var left = new List<Mm2> { chords[0].At(chords[0].From, 1) };
-
-        // How far the inner vertex of the last bend took up its side of the chord that leaves it.
-        var (takenSide, taken) = (0, Int128.Zero);
+        var sides = new Sides(chords[0]);
         for (var i = 1; i < chords.Length; i++)
         {
-            var (before, after) = (chords[i - 1], chords[i]);
-            var turn = before.Turn(after);
-            if (turn == 0)
-            {
-                return null; // The axis turns back on itself: straight vertices are already gone.
-            }
-
-            // Turning to the left, the outer side is the right one, and the other way round.
-            var inner = turn > 0 ? 1 : -1;
-            if (InnerVertex(before, after, inner, halfMm) is not { } vertex
-                || !Fits(before, after, inner, vertex)
-                || (takenSide == inner && before.Along(vertex) < taken))
+            if (!sides.TryBend(chords[i - 1], chords[i], halfMm))
             {
                 return null;
             }
-
-            (takenSide, taken) = (inner, after.Along(vertex));
-            var (innerSide, outerSide) = inner > 0 ? (left, right) : (right, left);
-            innerSide.Add(vertex);
-            AddOuter(outerSide, before.At(before.To, -inner), after.At(after.From, -inner));
         }
 
-        right.Add(chords[^1].At(chords[^1].To, -1));
-        right.Add(chords[^1].At(chords[^1].To, 1));
-        right.AddRange(Enumerable.Reverse(left));
-
-        Mm2[] ring = [.. right];
+        var ring = sides.Closed(chords[^1]);
         return IsSimple(ring) ? ring : null;
     }
 
@@ -263,10 +240,10 @@ public static class StrokeBand
         ring.Distinct().Count() == ring.Length
         && JunctionOverlap.AreClear(ring, [.. Enumerable.Range(0, ring.Length).Select(i => (i, (i + 1) % ring.Length))]);
 
-    private static Mm2[] Anticlockwise(Mm2[] polygon) =>
+    private static Mm2[] TurnedPositive(Mm2[] polygon) =>
         DoubleArea(polygon) < 0 ? [.. Enumerable.Reverse(polygon)] : polygon;
 
-    // Positive for an anticlockwise ring as the pieces of the drawing take it.
+    // Twice the area, positive for a ring turned as the pieces of the drawing are: clockwise on the map.
     private static long DoubleArea(Mm2[] polygon) =>
         Enumerable.Range(0, polygon.Length)
             .Sum(i => Predicates.Cross(default, polygon[i], polygon[(i + 1) % polygon.Length]));
@@ -298,15 +275,54 @@ public static class StrokeBand
         return (x * x) + (z * z);
     }
 
-    // A chord of the axis with its half-width offset (X, Z) towards its left side.
+    // The two sides of a single ring as the bends are walked: `plus` to the right of the travel, `minus` to the left.
+    private sealed class Sides(Chord first)
+    {
+        private readonly List<Mm2> _minus = [first.At(first.From, -1)];
+        private readonly List<Mm2> _plus = [first.At(first.From, 1)];
+
+        // How far the inner vertex of the last bend took up its side of the chord that leaves it.
+        private int _takenSide;
+        private Int128 _taken;
+
+        // False where the bend leaves no room for one inner vertex.
+        public bool TryBend(Chord before, Chord after, int halfMm)
+        {
+            var turn = before.Turn(after);
+            if (turn == 0)
+            {
+                return false; // The axis turns back on itself: straight vertices are already gone.
+            }
+
+            // Turning to the right, the inner side is the right one, and the other way round.
+            var inner = turn > 0 ? 1 : -1;
+            if (InnerVertex(before, after, inner, halfMm) is not { } vertex
+                || !Fits(before, after, inner, vertex)
+                || (_takenSide == inner && before.Along(vertex) < _taken))
+            {
+                return false;
+            }
+
+            (_takenSide, _taken) = (inner, after.Along(vertex));
+            var (innerSide, outerSide) = inner > 0 ? (_plus, _minus) : (_minus, _plus);
+            innerSide.Add(vertex);
+            AddOuter(outerSide, before.At(before.To, -inner), after.At(after.From, -inner));
+            return true;
+        }
+
+        public Mm2[] Closed(Chord last) =>
+            [.. _minus, last.At(last.To, -1), last.At(last.To, 1), .. Enumerable.Reverse(_plus)];
+    }
+
+    // A chord of the axis with its half-width offset (X, Z) towards the right of the travel, as seen on the map.
     private readonly record struct Chord(Mm2 From, Mm2 To, int X, int Z)
     {
         public long SquaredLength => SquaredDistance(From, To);
 
-        // The point moved by the half width towards the left side (+1) or the right one (-1).
+        // The point moved by the half width to the right of the travel (+1) or to its left (-1).
         public Mm2 At(Mm2 point, int side) => new(point.X + (side * X), point.Z + (side * Z));
 
-        // The cross product of the two directions: positive turning to the left, 0 when they are parallel.
+        // The cross product of the two directions: positive turning to the right on the map, 0 when they are parallel.
         public long Turn(Chord next) =>
             ((long)(To.X - From.X) * (next.To.Z - next.From.Z)) - ((long)(To.Z - From.Z) * (next.To.X - next.From.X));
 
@@ -326,7 +342,7 @@ public static class StrokeBand
                 return null;
             }
 
-            // Turning to the left, the outer side is the right one, and the other way round.
+            // Turning to the right, the outer side is the left one, and the other way round.
             var side = turn > 0 ? -1 : 1;
 
             return [To, At(To, side), next.At(next.From, side)];

@@ -325,7 +325,7 @@ public sealed class StrokeBandTests
             return Math.Sqrt(Math.Pow(point.X - from.X - (along * x), 2) + Math.Pow(point.Z - from.Z - (along * z), 2)) < 3;
         }));
 
-    // Anticlockwise, no repeated vertex and no two edges that are not next to each other meet.
+    // Turned as the pieces of the drawing, no repeated vertex and no two edges that are not next to each other meet.
     private static void AssertSimple(Mm2[] ring, string label)
     {
         Assert.True(DoubleArea(ring) > 0, $"Flat or turned ring, {label}");
