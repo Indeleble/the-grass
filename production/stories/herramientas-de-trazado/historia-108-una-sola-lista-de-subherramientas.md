@@ -1,0 +1,39 @@
+# Historia 108: Una sola lista de subherramientas
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista (escrita por r775; tanda T17 de `plan-cierre-mvp-2026-12-25.md`)
+> **Capa**: Presentación
+> **Tipo**: Lógica (refactor)
+> **Estimación**: S
+> **Versión del manifiesto**: 2026-12-12b
+
+## Contexto
+**Origen**: sugerencias de la revisión de la 017b.
+- El orden de las subherramientas está escrito dos veces: `ToolPanel.cs:59-72` (`SubToolButtons`) y `ToolSelector.cs:36-39` (`RoadSubTools`, `TerrainSubTools`). El panel numera los botones por su propio orden y el selector elige por el suyo: si difieren, un botón elige otra subherramienta.
+- `IToolPlanSlot.TryStepBack(bool undoesPoints)` recibe siempre `true` (`ToolSelector.cs:123`, su único llamante).
+
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 2b. **ADR**: ADR-0011 (aprobado).
+
+## Criterios de aceptación
+- [ ] CA-H108-1: `ToolSelector` publica la lista ordenada de subherramientas de cada herramienta; test: para cada herramienta y cada posición n, `SelectSubTool(n)` activa la n-ésima de la lista.
+- [ ] CA-H108-2: `ToolPanel` crea sus botones recorriendo esa lista; en `Game` solo queda la correspondencia subherramienta → clave de texto, sin orden ni herramienta. Ningún `SubTool` queda sin clave (se comprueba al crear los botones, con excepción que lo nombra).
+- [ ] CA-H108-3: `TryStepBack()` no tiene parámetro; Esc y clic derecho se comportan como antes (los tests de `ToolSelectorTests` y `ToolPlanTests` siguen en verde; se quita solo el caso de `undoesPoints: false`, `ToolPlanTests.cs:147`).
+- [ ] CA-H108-4: los textos y el orden en pantalla son los de antes.
+
+## Archivos
+Producción: **3** (contados contra `main` `82291af3`): `src/Presentation/Tools/ToolSelector.cs`, `src/Presentation/Tools/ToolPlan.cs` (`:150-155`), `src/Game/Tools/ToolPanel.cs`. Tests (no cuentan): los dobles de `IToolPlanSlot` en `ToolSelectorTests.cs`, `ToolSelectorDataTests.cs` y `SiteInspectionTests.cs`.
+
+## Fuera de alcance
+Cambiar el orden, los textos o los perfiles de entrada.
+
+## Dependencias
+Ninguna.
+
+## Evidencias
+Fallo inicial de CA-H108-1: firma que compile y devuelva una lista vacía. El paso de quitar el parámetro va en su commit `refactor` aparte.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia: CA-H108-4; se mira con la de la 017b.)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
