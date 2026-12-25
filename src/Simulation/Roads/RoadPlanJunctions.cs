@@ -144,6 +144,9 @@ internal sealed class PlanJunctionSet
     /// <summary>By identifier.</summary>
     public CompoundJunction[] Junctions { get; private set; } = [];
 
+    /// <summary>How the branches of the junctions go on through the nodes of curves.</summary>
+    public CurveBranches Curves { get; } = new();
+
     /// <summary>The node of a junction by its identifier.</summary>
     public RoadStop NodeOf(long id) => _byId[id];
 

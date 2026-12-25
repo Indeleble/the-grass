@@ -1,8 +1,8 @@
 # Historia 079b: La unión de un cruce sigue la curva más allá del nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de la 079b-3. La caminos 033 y la herramientas 068 ya están en `main` (2026-12-25)
-> **Rama**: sesion/r691-079b
+> **Estado**: En curso
+> **Rama**: sesion/r820-079b
 > **Capa**: Núcleo (evaluación del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -82,7 +82,12 @@ El aviso antes del clic (`src/Presentation/Tools/MagnetAnnouncement.cs`) no camb
 
 ## Evidencias
 **Antecedente** (r691, 2026-12-23, exención descartada, `120ea32a`): 847 tests de `Roads` pasan y 6 fallan. La unión en X con 1,5 m cabe desde N a 2,8 m (90°) y 6 m (35°); con 4 m a 90° y N a 2,5 m no cabe. La rama de hoy acaba en el primer punto del trazo (`AxisBranch.StopsOf`).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-25): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CurveNodeBesideACrossingTests"`: fallan los de los criterios 1 a 8, 12 y 13. Pasan los de guarda (9, 10, 14, 15) y los de rechazo que ya se rechazaban. Líneas:
+- `NodeOfACurveBesideACrossing_JustOutOfTouch_IsBuildable` y `NodeOfACurve_AtTheSpacing_IsBuildable`: `NotBuildable: overlap(0;0)`.
+- `OnTheJunctions_*_Fit(s)`: `Assert.Null() Failure … Actual: JunctionCause { Reason = overlap, First = 0, Second = 0 }`.
+- `CrossingBesideTheNodeOfABuiltRoad_IsBuilt`: `NotBuildable: overlap(2) overlap(0;0)`.
+- `LongRoadOfCurveNodes_…`: `Assert.True() … JunctionCause { Reason = overlap … }`.
+- `PiecesPastTheNode_StartAtTheCut`: `edges … and … meet`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
