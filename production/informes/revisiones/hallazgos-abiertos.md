@@ -24,13 +24,13 @@
 | 1 | Sombreador multiplica el color por la textura base | serio | 028b-2 (CA-H028b-9) | En curso (Implementada) |
 | 2 | Mipmaps del mapa de color | serio | 028b-2 (CA-H028b-8) | En curso (Implementada) |
 | 3-4 | Almacenamiento, formato, muestras y trama del campo de caminos | serio | 023b (contrato del campo, aprobado 2026-12-19; camino en obras = fantasma) | Abierto (023b Bloqueada) |
-| 5 | `RoadFieldTracker.Update` solo al cambiar la publicación | medio | 023c (CA-H023c-5) | Abierto |
+| 5 | `RoadFieldTracker.Update` solo al cambiar la publicación | medio | 023c (CA-H023c-5) | Cerrado (2026-12-25, r810) |
 | 6 | Foco de la subida estático | medio | 032 (render) | En curso (Implementada) |
 | 7 | Teclas de la cámara con un campo de texto | medio | 034 (render) | En curso (Implementada) |
 | 8, 10 | Asignaciones de `StepClock.Frame`; `Effective`/`Clip` repetidos | medio | 033 (render) | En curso (Implementada) |
 | 9 | Asignaciones de la sonda | menor | 035 (render) | Cerrado (035 Implementada, 2026-12-19: 48 B por fotograma, ni sonda ni cámara reservan; picos de 17-323 KB sin localizar, historia aparte por perfilar) |
 | 11 | Texto del reloj no se recompone al cambiar de idioma | menor (latente) | sugerencia de 027b | Abierto (sin historia: disparador = el selector de idioma) |
-| 12 | `RoadFieldTile.Generate` sin cota y con LINQ | medio | 023c (CA-H023c-6) | Abierto |
+| 12 | `RoadFieldTile.Generate` sin cota y con LINQ | medio | 023c (CA-H023c-6) | Cerrado (2026-12-25, r810) |
 | 13 | Duplicación en `Terrain3DView`/`UploadLayout` | menor | 036 | Abierto (Bloqueada) |
 | 14 | Recorte vertical tras picos de +200 m | menor | 036 | Abierto (Bloqueada) |
 
@@ -172,7 +172,7 @@ Informe: `auditoria-spikes-2026-12-19.md`. Dos prototipos con PROCEED (`geometri
 | H8 | Guías en Pasarela y al mover un nodo: «propuesta sin probar» sin destino | menor | pregunta en la épica `pasarelas` o fila D | Abierto |
 | H9 | `vida-de-un-colono/INFORME.md` sigue «PENDIENTE DEL USUARIO» aunque el índice lo da por decidido | menor | anotar la decisión en el informe | Abierto |
 | H10 | `prototypes/indice.md` lista 5 de 38 carpetas | menor | índice completo + tabla `## Destino` por spike | Abierto |
-| H11 | El aspecto de una unión con tramo curvo no se ha visto nunca | menor | captura en CA-H023c-4 | Abierto (por escribir) |
+| H11 | El aspecto de una unión con tramo curvo no se ha visto nunca | menor | captura en CA-H023c-8 (023d) | Abierto (por escribir) |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
@@ -328,7 +328,7 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 
 | Id | Gravedad | Hallazgo | Historia | Estado |
 |---|---|---|---|---|
-| J1 | serio | Lo confirmado no se ve como camino: solo manchas de la obra | render 023c (rama r810, en revisión) | Abierto |
+| J1 | serio | Lo confirmado no se ve como camino: solo manchas de la obra | render 023c | Cerrado (2026-12-25, r810) |
 | J2 | medio | Dos planos en cola que se cruzan: el segundo se rechaza con «el terreno cambió» | herramientas 114, 115, 116, 119 | Abierto |
 | J3 | medio | Un anillo con curvas da «necesita al menos tres nodos» | herramientas 079b (rama r691) | Abierto |
 | J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |

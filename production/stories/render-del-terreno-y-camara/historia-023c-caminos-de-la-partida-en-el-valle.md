@@ -1,7 +1,7 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-25, sesión r810; arreglados los 4 hallazgos de la revisión r813, falta su repaso y las capturas revisadas por el usuario; antes Lista, sesión r776: 4 archivos de producción recontados contra `main` en `82291af3`; 023b-2 y r747 ya integradas, no espera a nada). En serie con 097 y 041 (`ValleyView.cs`). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario. El color del camino según el suelo (023b-3) queda aplazado y no entra aquí
+> **Estado**: Implementada (2026-12-25, sesión r810; arreglados los 4 hallazgos de la revisión r813, repaso aprobado; faltan las capturas revisadas por el usuario; antes Lista, sesión r776: 4 archivos de producción recontados contra `main` en `82291af3`; 023b-2 y r747 ya integradas, no espera a nada). En serie con 097 y 041 (`ValleyView.cs`). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario. El color del camino según el suelo (023b-3) queda aplazado y no entra aquí
 > **Capa**: Presentación
 > **Tipo**: Visual (la entrega de la red, con test)
 > **Estimación**: M
