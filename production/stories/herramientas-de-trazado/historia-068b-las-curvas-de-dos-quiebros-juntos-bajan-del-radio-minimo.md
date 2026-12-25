@@ -20,7 +20,7 @@ Caso mínimo (mm): `(100000,100000)→(120000,100000)→(106000,110000)→(12600
 - [ ] CA-H068b-1: `StraightStroke.Round` da dos arcos tangentes, en orden y sin pisarse, de radio menor que el mínimo e iguales entre sí (± 1 mm de flecha), que juntos usan el tramo compartido (test sin Godot; fallo inicial: no hay ningún arco).
 - [ ] CA-H068b-2: ese plano, partido por `StrokeNodes` como lo manda la herramienta, sale Ajustada, sin `min_radius` ni motivo nuevo, y `roads.build` lo acepta (test sin Godot; fallo inicial: `min_radius`).
 - [ ] CA-H068b-3: lo mismo con el plano recorrido al revés, con los dos quiebros en el mismo sentido y con tres quiebros seguidos.
-- [ ] CA-H068b-4: sin tope: con el tramo compartido tan corto que no sale arco en milímetros, el quiebro queda como se dibujó y el plano se construye.
+- [ ] CA-H068b-4: sin tope: con el tramo compartido tan corto que no sale arco en milímetros, el quiebro queda como se dibujó y el plano se construye. Si el otro quiebro sí saca arco y llega a ese vértice sin tangencia, esa unión queda exenta del `min_radius` de la 084 (CA-H084-2 y 2b), dentro de un tramo o entre dos.
 - [ ] CA-H068b-5: solo en ese caso: un quiebro solo con un lado corto, un quiebro que no cabe en un lado no compartido y un arco suelto bajo el mínimo escrito a mano en la orden siguen dando `min_radius`.
 - [ ] CA-H068b-6: las piezas del caso mínimo y de radios menores que medio ancho tienen contorno simple y antihorario.
 - [ ] CA-H068b-7: los planos construibles de los tests de 038/039/040/057/066/067 no cambian; hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).

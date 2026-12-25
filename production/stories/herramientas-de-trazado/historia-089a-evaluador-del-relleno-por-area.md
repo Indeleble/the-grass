@@ -29,6 +29,7 @@
 - [ ] CA-77b: un relleno que cruza una rambla seca es Construible, sin motivo ni nota por el agua.
 - [ ] Varios polígonos: una parte por polígono, en su orden; una celda compartida entra una sola vez; un polígono que no cambia nada es su propia parte `plan_changes_nothing` sin anular a los demás. El ancho del plano no se lee.
 - [ ] Determinismo: el mismo plano sobre la misma captura da las mismas celdas, en orden ascendente, y los mismos costes.
+- [ ] Con los vértices del área separados 0,1 m (el mínimo del rango de `min_terrain_point_spacing_m`, historia 091), el área se evalúa sin excepción. Si falla por la separación, la sesión para y avisa: habría que subir el mínimo del esquema de la 091.
 - [ ] La rama de la zanja no cambia: sus tests de la 087 siguen en verde. Excavar por área y rellenar en línea siguen sin admitirse.
 
 ## Archivos

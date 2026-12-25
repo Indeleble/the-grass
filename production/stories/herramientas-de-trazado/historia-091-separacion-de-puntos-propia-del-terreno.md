@@ -43,7 +43,7 @@ Nada. Sin soak. Como cambia `data/`, se pasan también las lentas de `Content`, 
 
 ## Dependencias
 - Depende de: 088a y 088c (integradas).
-- Para la principal: añadir a la 089a el criterio «con puntos a `min_terrain_point_spacing_m` mínimo (0,1 m), un área se evalúa sin excepción».
+- El caso del área a 0,1 m está en los criterios de la 089a.
 - En serie con: render 041 y toda historia que toque `ValleyView.cs` o `DrawingToolBinding.cs`.
 - Para la principal: fila `min_terrain_point_spacing_m` en el glosario de identificadores y, con OK del usuario, en la tabla «Parámetros» de `interfaz/herramientas-de-trazado` (2 m, 0,1–10).
 
