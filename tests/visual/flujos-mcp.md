@@ -13,8 +13,8 @@ El juego arranca **en pausa**: lo confirmado queda «En cola» hasta que el relo
 ## Flujos
 | Id | Pasos | Debe verse | Resultado 2026-12-25 |
 |---|---|---|---|
-| F1 camino construido | Caminos; clic (1000,500) y (1180,520); Intro; Espacio; esperar 8 s | El camino entero sobre el terreno | FALLA: tres manchas sueltas (la 023c no esta hecha) |
-| F2 segundo tramo | Tras F1: clic (1090,400) y (1090,512); Intro; esperar 5 s | Los dos caminos construidos | FALLA: misma causa; lo construido solo se ve como rayas al dibujar |
+| F1 camino construido | Caminos; clic (1000,500) y (1180,520); Intro; Espacio; esperar 8 s | El camino entero sobre el terreno | OK (2026-12-25, con la 023c) |
+| F2 segundo tramo | Tras F1: clic (1090,400) y (1090,512); Intro; esperar 5 s | Los dos caminos construidos | OK (2026-12-25, con la 023c) |
 | F3 dos planos en cola | Espacio (pausa); plano (1000,650)-(1200,660), Intro; plano (1090,580)-(1090,730), Intro; Espacio | Los dos se construyen | FALLA: el segundo da «Rechazado: el terreno cambio desde que confirmaste» |
 | F4 zanja aislada | Terreno, Excavar; (960,280)-(1080,280); Intro; esperar 25 s | Zanja seca | OK |
 | F5 zanja cerca del rio sin tocarlo | (1030,610)-(1330,610) | Zanja seca | OK |
