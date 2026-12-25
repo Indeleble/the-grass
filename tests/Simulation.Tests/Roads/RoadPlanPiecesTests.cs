@@ -279,6 +279,76 @@ public sealed class RoadPlanPiecesTests
         Assert.Equal(Hash(pieces), Hash(reversed));
     }
 
+    // Previa r797 (1): two cuts that just fill a part fit in it (CA-H068-1): both bends are drawn, against each
+    // other, with no strip between them.
+    [Theory]
+    [InlineData(Wide, 8_000)]
+    [InlineData(Path, 5_500)]
+    public void TightBendsWhoseCutsJustFit_AreBothDrawnWithNoStripBetween(int widthMm, int sideMm)
+    {
+        Mm2[] points = [new(100_000, 100_000), new(120_000, 100_000), new(120_000, 100_000 + sideMm), new(100_000, 100_000 + sideMm)];
+
+        var pieces = Of(Plan(Road(widthMm, points)));
+
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip));
+        AssertContoursSimple(pieces);
+        Assert.Equal(Hash(pieces), Hash(Of(Plan(Road(widthMm, [.. Enumerable.Reverse(points)])))));
+    }
+
+    // Previa r797 (3): a part that is not simple for what lies between its cuts, an arc tighter than half the width,
+    // keeps the bends at its ends.
+    [Fact]
+    public void ArcTighterThanHalfTheWidthBetweenTwoBends_KeepsBothBends()
+    {
+        var plan = Plan(new RoadPlanSection(
+            new Stroke(
+                [
+                    new(M(40, 90)), new(M(50, 100)), new(M(100, 100)), new(M(101, 101)), new(M(101, 151)),
+                    new(M(111, 161)),
+                ],
+                [default, default, new Primitive(TightArcSagittaMm), default, default]),
+            Wide));
+
+        var pieces = Of(plan);
+
+        Assert.Equal(2, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+        AssertContoursSimple(pieces);
+    }
+
+    // A quarter circle of 1 m of radius, from east to south.
+    private const int TightArcSagittaMm = 293;
+
+    // Previa r797 (4): a road that passes beside itself gives the same pieces walked either way.
+    [Theory]
+    [InlineData(500, "140000,120000 100000,120000 110000,130000 100000,110000", 2137)]
+    [InlineData(4_000, "120000,120000 120000,110000 130000,130000 110000,110000", -2962)]
+    [InlineData(8_000, "106000,104000 104000,104000 106000,108000 106000,102000", 1588)]
+    public void RoadPassingBesideItself_GivesTheSamePiecesEitherWay(int widthMm, string road, int lastSagittaMm) =>
+        AssertSameEitherWay(widthMm, PointsMm(road), [0, 0, lastSagittaMm]);
+
+    // Previa r797 (4): so does a ring with no bend, cut in two, with an even number of vertices: three arcs of one
+    // circle of 10 m of radius, of 70°, 120° and 170°, closed by a chord of 3 mm.
+    [Fact]
+    public void RingWithNoBend_GivesTheSamePiecesEitherWay() =>
+        AssertSameEitherWay(
+            Path,
+            [M(120, 110), M(113.42, 119.397), M(100.152, 108.264), M(120, 109.997), M(120, 110)],
+            [1_808, 5_000, 9_128, 0]);
+
+    private static void AssertSameEitherWay(int widthMm, Mm2[] points, int[] sagittas)
+    {
+        var there = Arcs(widthMm, points, sagittas);
+        var back = Arcs(widthMm, [.. Enumerable.Reverse(points)], [.. Enumerable.Reverse(sagittas).Select(sagitta => -sagitta)]);
+
+        Assert.Equal(Hash(Of(Plan(there))), Hash(Of(Plan(back))));
+    }
+
+    private static RoadPlanSection Arcs(int widthMm, Mm2[] points, int[] sagittas) => new(
+        new Stroke(
+            [.. points.Select(point => new StrokePoint(point))], [.. sagittas.Select(sagitta => new Primitive(sagitta))]),
+        widthMm);
+
     // Story 068: a mod may ask for a road far narrower or far wider than those of data/.
     [Theory]
     [InlineData(10)]
