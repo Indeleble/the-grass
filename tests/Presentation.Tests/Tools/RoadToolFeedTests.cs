@@ -408,6 +408,18 @@ public class RoadToolFeedTests
         Assert.NotEqual(joined, _feed.QueuedVersion);
     }
 
+    // CA-H018b2b3-1: the mark follows the strokes of each queued plan, in metres of the map.
+    [Fact]
+    public void TheQueuedAxes_AreThoseOfTheStrokesOfEachOrder_InMetres()
+    {
+        SentPlan();
+
+        var axis = Assert.Single(Assert.Single(_feed.QueuedAxes()));
+
+        var points = Assert.Single(Assert.Single(_feed.Queued)).Points;
+        Assert.Equal(points.Select(point => new System.Numerics.Vector2(point.X / 1000f, point.Z / 1000f)), axis);
+    }
+
     // CA-H018b2b1-2: an order turned down leaves the queue and gives back its plan, with the reason.
     [Fact]
     public void AnOrderRejected_LeavesTheQueue_AndTheOutcomeSaysWhy()

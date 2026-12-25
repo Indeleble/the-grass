@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.Tools;
@@ -49,6 +50,11 @@ public sealed class RoadToolFeed : ISimulationView
 
     /// <summary>Changes only when an order joins <see cref="Queued"/> or leaves it.</summary>
     public long QueuedVersion => _controller.QueuedVersion;
+
+    /// <summary>The line of each stroke of each order of <see cref="Queued"/>, its arcs sampled, in metres of the map.
+    /// It is built on each call: ask for it only when <see cref="QueuedVersion"/> changes.</summary>
+    public IReadOnlyList<IReadOnlyList<IReadOnlyList<Vector2>>> QueuedAxes() =>
+        Queued.Count == 0 ? [] : [];
 
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
