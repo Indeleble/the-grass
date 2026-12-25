@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Reflection;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tests.View;
 using TheGrass.Presentation.Tools;
@@ -36,12 +37,13 @@ public class RoadPlanControllerTests
     private static readonly ImmutableArray<int> AllChunksRegion = [.. Enumerable.Range(0, AllChunks)];
 
     private readonly PublisherRegistry _registry = new();
-    private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
+    private CaptureBuilder _capture = new(Shape, Margin, FillDepths);
     private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
     private readonly ScriptedEvaluator _evaluator = new();
     private readonly FakeInbox _inbox = new();
     private readonly List<DeferredExecutor> _executors = [];
     private readonly RoadPlanController _controller;
+    private readonly RoadNetwork _network = new(4, 4, ChunkSide * GridResolve.CellSizeMm);
     private long _step;
     private ushort _fillCount;
     private HashSet<int>? _sent;
@@ -49,7 +51,7 @@ public class RoadPlanControllerTests
     public RoadPlanControllerTests()
     {
         _registry.Register(new FakePublisher(PublishTheWorld));
-        _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
+        _registry.Register(new RoadNetworkPublisher(_network));
         _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
         _controller = NewController(new TestRules());
     }
@@ -305,11 +307,373 @@ public class RoadPlanControllerTests
         Assert.Equal([0, 1, 2, 4, 5, 6, 8, 9, 10], interest.ToolRegionChunks);
     }
 
+    // CA-H105-3: a bank of 40 m beside a road two metres from the border of its chunk reads ground two chunks away,
+    // beyond the margin of the region.
+    [Fact]
+    public void ALongBankBesideTheRoad_IsReadFromTheCapture()
+    {
+        var reading = new BankReader(new Mm2(45_000, 102_000));
+        var world = new RoadToolWorld(new TestRules(), capture => new CaptureReaders(capture), Shape, 40)
+        {
+            NewExecutor = () => new DeferredExecutor(held: false),
+            EvaluatorFor = _ => reading,
+        };
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        Publish(7);
+        _plan.PlacePoint(InsideChunkFive, 62);
+        _plan.PlacePoint(InsideChunkFive + 10, 62);
+        _plan.FinishStroke();
+
+        controller.Frame();
+
+        Assert.Null(controller.View!.Error);
+    }
+
+    // CA-H105-3: the region also holds the bank beside the middle of a long segment, not only its ends.
+    [Fact]
+    public void Declare_HoldsTheLongestBankAlongTheWholeRoad()
+    {
+        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40);
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        _plan.PlacePoint(2, 62);
+        _plan.PlacePoint(126, 62);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // Rows 0 to 3 of chunks: the road runs in row 1, its banks reach row 3 and the margin holds row 0.
+        Assert.Equal(AllChunksRegion.AsEnumerable(), interest.ToolRegionChunks.AsEnumerable());
+    }
+
+    // CA-H105-3: joining a road that follows the ground rebuilds its whole profile, also far beyond the plan.
+    [Fact]
+    public void ABranchFromALongRoad_ReadsTheWholeRoadFromTheCapture()
+    {
+        AddBuiltRoad(new Mm2(8_000, 40_000), new Mm2(120_000, 40_000));
+        var rules = new TestRules { Heights = new RoadElevationRules(8_000, 500, 8_000, [267_950]) };
+        var world = new RoadToolWorld(rules, capture => new CaptureReaders(capture, [], Parameters), Shape, 0)
+        {
+            NewExecutor = () => new DeferredExecutor(held: false),
+        };
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        Publish(7);
+        _plan.PlacePoint(18, 40);
+        _plan.PlacePoint(18, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+        controller.PublicationApplied(AllChunksRegion);
+        controller.Frame();
+
+        Assert.Null(controller.View!.Error);
+        // Chunk 7 holds the far end of the road, three chunks from the branch.
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
+    // The platform of a T sticks out of the stroke along the joined road, and its banks reach as far as any other.
+    [Fact]
+    public void Declare_HoldsTheBanksOfThePlatformOfAJunction()
+    {
+        AddBuiltRoad(new Mm2(40_000, 40_000), new Mm2(70_000, 40_000));
+        var controller = WithNoMargin(new TestRules(), maxBatterM: 40);
+        _plan.PlacePoint(52, 40);
+        _plan.PlacePoint(52, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The stroke and its own banks stop 1.25 m short of chunk 7; the platform does not.
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
+    // The same between two strokes of one plan, with no road of the network.
+    [Fact]
+    public void Declare_HoldsTheBanksOfThePlatformBetweenTwoStrokes()
+    {
+        var controller = WithNoMargin(new TestRules(), maxBatterM: 40);
+        _plan.PlacePoint(48, 40);
+        _plan.PlacePoint(53, 40);
+        _plan.FinishStroke();
+        _plan.PlacePoint(52, 40);
+        _plan.PlacePoint(52, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
+    // Junctions that are close fuse in chain with a new one, into one platform that reaches past the farthest.
+    [Fact]
+    public void Declare_HoldsThePlatformOfAChainOfJunctionsThatMayFuse()
+    {
+        RoadNodeId[] road =
+        [
+            AddBuiltNode(new Mm2(2_000, 40_000)), AddBuiltNode(new Mm2(30_000, 40_000)),
+            AddBuiltNode(new Mm2(60_000, 40_000)), AddBuiltNode(new Mm2(90_000, 40_000)),
+        ];
+        for (var i = 1; i < road.Length; i++)
+        {
+            AddBuiltRoad(road[i - 1], road[i]);
+            AddBuiltRoad(road[i], AddBuiltNode(new Mm2(_network.Node(road[i]).Position.X, 20_000)));
+        }
+
+        // The road goes on, so that the last node is a junction too.
+        AddBuiltRoad(road[^1], AddBuiltNode(new Mm2(120_000, 40_000)));
+
+        var controller = WithNoMargin(new TestRules(), maxBatterM: 0);
+        _plan.PlacePoint(10, 40);
+        _plan.PlacePoint(10, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // Chunk 7 is beside the last junction, 80 m from the stroke.
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
+    // A mod may fuse junctions farther apart than their drawn cores, and the platform then spans from one to the
+    // other. The distances reach the maximum of the curve (1000 m) or pass that of the spacing (10 m): the whole map.
+    [Theory]
+    [InlineData(2_000, 1_000_000)]
+    [InlineData(1_000_000, 8_000)]
+    public void Declare_HoldsTheWholePlatformOfJunctionsFusedByTheDistancesOfTheData(int spacingMm, int middleDistanceMm)
+    {
+        var limits = TestStrokeLimits.Junctions with
+        {
+            MinNodeSpacingMm = spacingMm,
+            // The widest distance is neither the first nor the last point of the curve.
+            MinDistance = new JunctionDistanceCurve(
+            [
+                new JunctionDistancePoint(1_000, 8_000), new JunctionDistancePoint(1_500, middleDistanceMm),
+                new JunctionDistancePoint(4_000, 8_000),
+            ]),
+        };
+        var junction = AddBuiltNode(new Mm2(112_000, 112_000));
+        AddBuiltRoad(AddBuiltNode(new Mm2(2_000, 2_000)), junction, RoadProfileMode.FixedGrade);
+        AddBuiltRoad(junction, AddBuiltNode(new Mm2(124_000, 124_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(junction, AddBuiltNode(new Mm2(124_000, 100_000)), RoadProfileMode.FixedGrade);
+        var controller = WithNoMargin(new TestRules { JunctionLimits = limits }, maxBatterM: 0);
+        _plan.PlacePoint(20, 20);
+        _plan.PlacePoint(36, 8);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The far junction, and the two chunks beside the diagonal that neither end reaches.
+        Assert.Contains(15, interest.ToolRegionChunks);
+        Assert.Contains(6, interest.ToolRegionChunks);
+        Assert.Contains(9, interest.ToolRegionChunks);
+    }
+
+    // A corner between roads of two fused nodes may lie behind them as far as they are apart, so far from both.
+    [Fact]
+    public void Declare_HoldsTheCornersFarFromJunctionsFusedByTheDistancesOfTheData()
+    {
+        AddBuiltJunction(AddBuiltNode(new Mm2(20_000, 20_000)));
+        var controller = WithNoMargin(FusingAt(60_000), maxBatterM: 0);
+        _plan.PlacePoint(24, 24);
+        _plan.PlacePoint(40, 24);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The opposite corner of the map, more than the fusion distance from the junction.
+        Assert.Contains(15, interest.ToolRegionChunks);
+    }
+
+    // The ends of a chain are farther apart than one fusion, and so is the corner between their roads.
+    [Fact]
+    public void Declare_HoldsTheCornersFarFromAChainOfJunctionsFusedByTheDistancesOfTheData()
+    {
+        var (first, middle, last) = (
+            AddBuiltNode(new Mm2(4_000, 4_000)), AddBuiltNode(new Mm2(40_000, 4_000)),
+            AddBuiltNode(new Mm2(76_000, 4_000)));
+        AddBuiltRoad(first, middle, RoadProfileMode.FixedGrade);
+        AddBuiltRoad(middle, last, RoadProfileMode.FixedGrade);
+        AddBuiltRoad(first, AddBuiltNode(new Mm2(4_000, 16_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(first, AddBuiltNode(new Mm2(2_000, 2_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(middle, AddBuiltNode(new Mm2(40_000, 16_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(last, AddBuiltNode(new Mm2(76_000, 16_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(last, AddBuiltNode(new Mm2(88_000, 4_000)), RoadProfileMode.FixedGrade);
+        var controller = WithNoMargin(FusingAt(40_000), maxBatterM: 0);
+        _plan.PlacePoint(6, 8);
+        _plan.PlacePoint(12, 12);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The last row of chunks, more than the fusion distance from every junction.
+        Assert.Contains(12, interest.ToolRegionChunks);
+    }
+
+    private void AddBuiltJunction(RoadNodeId node)
+    {
+        var at = _network.Node(node).Position;
+        AddBuiltRoad(node, AddBuiltNode(new Mm2(at.X - 12_000, at.Z)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(node, AddBuiltNode(new Mm2(at.X, at.Z - 12_000)), RoadProfileMode.FixedGrade);
+        AddBuiltRoad(node, AddBuiltNode(new Mm2(at.X, at.Z + 12_000)), RoadProfileMode.FixedGrade);
+    }
+
+    // As a mod may: farther apart than the drawn cores.
+    private static TestRules FusingAt(int distanceMm) => new()
+    {
+        JunctionLimits = TestStrokeLimits.Junctions with
+        {
+            MinDistance = new JunctionDistanceCurve([new JunctionDistancePoint(1_000, distanceMm)]),
+        },
+    };
+
+    // Every distance of the rules has to be told apart here: a new one fails until the region is known to cover it.
+    [Fact]
+    public void TheDistancesOfTheRules_AreAllKnownToTheRegion()
+    {
+        string[] known =
+        [
+            // The axis of each stroke and of each joined road is declared whole, and heights blend along it.
+            "Elevation.JunctionRampMm",
+            "Elevation.SmoothingLengthMm",
+            // Heights, not distances on the map.
+            "Elevation.MaxTerrainAdjustmentMm",
+            "Footbridge.MaxPierHeightMm",
+            "Footbridge.MinClearanceMm",
+            "Wading.MaxWadeableDepthMm",
+            "Wading.VisibleMinDepthMm",
+            // Pillars stand along the axis of their stroke.
+            "Footbridge.MaxPierSpacingMm",
+            // Fusion and search: see RoadPlanController and ChunkBoxes.PlatformReach.
+            "JunctionLimits.MinDistance",
+            "JunctionLimits.MinNodeSpacingMm",
+            "MinNodeSpacingMm",
+            "MaxRoadWidthMm",
+            "JunctionShape.MaxTangentMm",
+            "Types.MaxWidthMm",
+            "Types.MinWidthMm",
+            // Shapes of a corner, of an arc or of a test of angles, all within the platform or the axis.
+            "JunctionShape.CornerRadiusMm",
+            "JunctionShape.ToleranceMm",
+            "JunctionLimits.Angles.NarrowRoadMaxWidthMm",
+            "JunctionLimits.Angles.ToleranceMm",
+            "Types.MinCurveRadiusMm",
+        ];
+
+        var found = DistancesOf(typeof(IRoadRulesReader), "").ToList();
+
+        Assert.Equal(known.Order(StringComparer.Ordinal), found.Order(StringComparer.Ordinal));
+    }
+
+    private static IEnumerable<string> DistancesOf(Type type, string path)
+    {
+        foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            var inner = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+            if (inner.IsGenericType && inner.GetGenericTypeDefinition() == typeof(ImmutableArray<>))
+            {
+                inner = inner.GetGenericArguments()[0];
+            }
+
+            var name = path + property.Name;
+            if (property.Name.EndsWith("Mm", StringComparison.Ordinal) || inner == typeof(JunctionDistanceCurve))
+            {
+                yield return name;
+            }
+            else if (inner.Assembly == typeof(IRoadRulesReader).Assembly && !inner.IsEnum)
+            {
+                foreach (var nested in DistancesOf(inner, name + "."))
+                {
+                    yield return nested;
+                }
+            }
+        }
+    }
+
+    // A crossing halfway between two samples of a diagonal is 11.3 m from both, and the nodes may be close.
+    [Fact]
+    public void Declare_FindsACrossingBetweenTwoSamplesOfADiagonal()
+    {
+        AddBuiltRoad(new Mm2(36_000, 124_000), new Mm2(124_000, 36_000));
+        var controller = WithNoMargin(new TestRules { MinNodeSpacingMm = 500 }, maxBatterM: 0);
+        _plan.PlacePoint(56, 56);
+        _plan.PlacePoint(120, 120);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The far ends of the road, in chunks the stroke does not reach.
+        Assert.Contains(7, interest.ToolRegionChunks);
+        Assert.Contains(13, interest.ToolRegionChunks);
+    }
+
+    // The margin of the region would hide what the reach itself has to declare.
+    private RoadPlanController WithNoMargin(IRoadRulesReader rules, double maxBatterM)
+    {
+        _capture = new CaptureBuilder(Shape, marginChunks: 0, FillDepths);
+        Publish(7);
+        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape, maxBatterM);
+
+        return new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+    }
+
+    private void AddBuiltRoad(Mm2 from, Mm2 to) => AddBuiltRoad(AddBuiltNode(from), AddBuiltNode(to));
+
+    private RoadNodeId AddBuiltNode(Mm2 at) => _network.AddNode(at, 100);
+
+    private void AddBuiltRoad(
+        RoadNodeId start, RoadNodeId end, RoadProfileMode profile = RoadProfileMode.FollowTerrain)
+    {
+        var (from, to) = (_network.Node(start).Position, _network.Node(end).Position);
+        var stroke = new Stroke([new StrokePoint(from), new StrokePoint(to)], [default(Primitive)]);
+        var section = _network.AddSection(new(
+            _network.AddRoad(), start, end, 0, 1500,
+            RoadPlanMode.Straight, profile, stroke));
+        _network.Transition(section, RoadSectionState.UnderConstruction);
+        _network.Transition(section, RoadSectionState.Built);
+    }
+
+    // The margin of the region already holds one chunk around the plan: the reach is not added on top of it.
+    [Fact]
+    public void Declare_DoesNotAddTheMarginToTheReachOfTheBanks()
+    {
+        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40);
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        _plan.PlacePoint(2, 40);
+        _plan.PlacePoint(126, 40);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The banks reach 42.75 m, to row 2 of chunks: row 3 would hold nothing a query reads.
+        Assert.Equal(Enumerable.Range(0, 12), interest.ToolRegionChunks);
+    }
+
+    // An arc leaves its chord far behind: the region follows the arc.
+    [Fact]
+    public void Declare_HoldsTheChunksUnderAnArc()
+    {
+        var (from, to) = (new Mm2(2_000, 8_000), new Mm2(122_000, 8_000));
+        var sagitta = MiddleOfArc(from, to, 60_000).Z > from.Z ? 60_000 : -60_000;
+        _plan.PlacePoint(2, 8);
+        _plan.PlaceArc(122, 8, new PlanSpan(new Primitive(sagitta)));
+        _plan.FinishStroke();
+
+        var interest = _controller.Declare(ViewInterest.None);
+
+        var middle = Shape.ChunkOf(Shape.CellContaining(MiddleOfArc(from, to, sagitta)));
+        Assert.Contains(middle.Value, interest.ToolRegionChunks);
+    }
+
+    private static Mm2 MiddleOfArc(Mm2 from, Mm2 to, int sagittaMm)
+    {
+        var vertices = new Mm2[ArcSampling.ChordCount(from, to, sagittaMm) + 1];
+        ArcSampling.WriteVertices(from, to, sagittaMm, vertices);
+        return vertices[vertices.Length / 2];
+    }
+
     // The controller asks first for the executor of the view and then for that of the revalidation.
     private RoadPlanController NewController(IRoadRulesReader? rules, bool holdTheView = false)
     {
         var asked = 0;
-        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape)
+        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape, 0)
         {
             NewExecutor = () =>
             {
@@ -427,6 +791,16 @@ public class RoadPlanControllerTests
         public ITerrainReader Terrain => throw new NotSupportedException();
     }
 
+    // Reads one cell of the ground, as the evaluator does at the end of a bank.
+    private sealed class BankReader(Mm2 end) : IPlanEvaluator<RoadPlan>
+    {
+        public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result)
+        {
+            _ = world.Terrain.Surface(world.Terrain.Shape.CellContaining(end));
+            result.AddPart(PlanPartClass.Buildable);
+        }
+    }
+
     private sealed class ScriptedEvaluator : IPlanEvaluator<RoadPlan>
     {
         public List<long> StepsRead { get; } = [];
@@ -446,19 +820,21 @@ public class RoadPlanControllerTests
 
     private sealed class TestRules : IRoadRulesReader
     {
-        public int MinNodeSpacingMm => 1000;
+        public int MinNodeSpacingMm { get; init; } = 1000;
 
         public int MaxRoadWidthMm => 4000;
 
         public JunctionShape JunctionShape => new(1_000, 4_000, TestStrokeLimits.ToleranceMm);
 
-        public JunctionLimits JunctionLimits => TestStrokeLimits.Junctions;
+        public JunctionLimits JunctionLimits { get; init; } = TestStrokeLimits.Junctions;
 
-        public RoadElevationRules Elevation => throw new NotSupportedException();
+        public RoadElevationRules? Heights { get; init; }
+
+        public RoadElevationRules Elevation => Heights ?? throw new NotSupportedException();
 
         public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, 1500, 4000)];
 
-        public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
+        public ImmutableArray<Duration> SurfaceWorkPerM2 => [new(1_800_000)];
     }
 
     private sealed class FakeInbox : IPlayerCommandInbox

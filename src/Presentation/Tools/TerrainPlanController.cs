@@ -210,29 +210,22 @@ public sealed class TerrainPlanController
         return _strokes;
     }
 
-    // The chunks of the box of each stroke, widened by all a query may read around it: half the width of the band,
+    // The chunks along each segment of each stroke, widened by all a query may read around it: half the width of the band,
     // the widest bank and one cell more, as the evaluator reads a cell before it sees that it is too far.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
-        var reach = (_tool.Trench.WidthMm / 2) + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000)
-            + GridResolve.CellSizeMm;
-        var shape = _world.Shape;
-        var side = shape.ChunkSideCells * GridResolve.CellSizeMm;
+        var reach = _capture.ReachBeyondMargin((_tool.Trench.WidthMm / 2)
+            + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm);
         foreach (var points in strokes.Select(stroke => stroke.Points))
         {
-            var (firstX, lastX) = Span(points.Min(point => point.X), points.Max(point => point.X), shape.ChunksX);
-            var (firstZ, lastZ) = Span(points.Min(point => point.Z), points.Max(point => point.Z), shape.ChunksZ);
-            for (var z = firstZ; z <= lastZ; z++)
+            for (var index = 0; index < points.Count; index++)
             {
-                chunks.UnionWith(Enumerable.Range((z * shape.ChunksX) + firstX, lastX - firstX + 1));
+                ChunkBoxes.AddAlong(chunks, _world.Shape, points[Math.Max(0, index - 1)], points[index], reach);
             }
         }
 
         return [.. chunks];
-
-        (int First, int Last) Span(int min, int max, int count) =>
-            (Math.Clamp((min - reach) / side, 0, count - 1), Math.Clamp((max + reach) / side, 0, count - 1));
     }
 
     // What a query reads when there is no capture: the evaluator reads the ground first and fails with the reason.
@@ -346,7 +339,7 @@ internal sealed class TerrainConfirmation(
         {
             _outcome = new(ConfirmationResult.NotSeen, pending.Version);
         }
-        else if (pending.Seen.Fingerprint.Matches(answer.Fingerprint))
+        else if (IsWhatWasSeen(pending.Seen.Evaluation!, answer.Evaluation!))
         {
             Send(pending, answer.Evaluation!.OrderFingerprint);
         }
@@ -396,6 +389,13 @@ internal sealed class TerrainConfirmation(
         }
     }
 
+    // Not the totals of the cost: the work includes preparing stockpiles, which depends on the room left in them (tools
+    // rule 4). The fingerprint of the order holds the rest of the work, the cells, the volumes and the walls; compared
+    // with == because both may be missing.
+    private static bool IsWhatWasSeen(PlanEvaluation seen, PlanEvaluation now) =>
+        FirstDifference(seen, now) is null
+        && seen.OrderFingerprint == now.OrderFingerprint;
+
     private static Mm2? StartOf(TerraformingPlan plan, int part) =>
         part < plan.Strokes.Length ? plan.Strokes[part][0] : null;
 
@@ -403,7 +403,7 @@ internal sealed class TerrainConfirmation(
         Enumerable.Range(0, evaluation.Parts.Count)
             .First(i => evaluation.Parts[i].Class == PlanPartClass.NotBuildable);
 
-    // Class and codes, as the fingerprint reads them; null if only the cost, or the number of parts, differs.
+    // Class and codes, as the fingerprint reads them; null if the parts are the same.
     private static int? FirstDifference(PlanEvaluation before, PlanEvaluation now)
     {
         var shared = Math.Min(before.Parts.Count, now.Parts.Count);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
@@ -41,6 +42,14 @@ public sealed class CaptureBuilder
         (_shape, _marginChunks) = (shape, marginChunks);
         _replica = new RegionMirror(shape, fillDepths);
     }
+
+    /// <returns>What is left to declare of a reach around a plan: the margin of the region already holds the rest.
+    /// </returns>
+    public int ReachBeyondMargin(int reachMm) =>
+        Math.Max(0, reachMm - (_marginChunks * _shape.ChunkSideCells * GridResolve.CellSizeMm));
+
+    /// <summary>The road network of the latest publication that carried one; null before the first.</summary>
+    public PublishedRoadNetwork? Roads => _roads;
 
     /// <summary>The chunks last declared; empty with no tool open.</summary>
     public ImmutableArray<int> Region { get; private set; } = [];
