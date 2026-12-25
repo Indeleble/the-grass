@@ -95,7 +95,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 045 | [El imán en el valle: anillo del radio real, anuncio y Alt](../stories/herramientas-de-trazado/historia-045-iman-en-el-valle.md) | Game | UI | Implementada | 040, 043, 044 |
 | 046 | [El camino fantasma hasta el cursor, con sus uniones con lo construido](../stories/herramientas-de-trazado/historia-046-fantasma-hasta-el-cursor-y-uniones-con-lo-construido.md) | Presentation + Game | UI | Implementada | 038, 040, 043, 045 |
 | 046b | [El camino fantasma en el valle](../stories/herramientas-de-trazado/historia-046b-el-fantasma-en-el-valle.md) | Presentation + Game | UI | Implementada | 045, 046 |
-| 076 | [El coste del camino fantasma cabe en el presupuesto](../stories/herramientas-de-trazado/historia-076-el-coste-del-camino-fantasma-cabe-en-el-presupuesto.md) | Presentation | Lógica | Borrador | 046 |
+| 076 | [El coste del camino fantasma cabe en el presupuesto](../stories/herramientas-de-trazado/historia-076-el-coste-del-camino-fantasma-cabe-en-el-presupuesto.md) | Presentation | Lógica | Bloqueada (079 y 056) | 046, 056, 079 |
 | 077 | [Dónde van los nodos de un trazo con curvas](../stories/herramientas-de-trazado/historia-077-los-nodos-de-un-trazo-con-curvas.md) | Simulation | Lógica | Implementada | 039 |
 | 078 | [La red admite nodos de curva](../stories/herramientas-de-trazado/historia-078-la-red-admite-nodos-de-curva.md) | Simulation | Integración | Implementada | 077 |
 | 079b | [El contacto en el nodo de curva junto a un cruce no es solape](../stories/herramientas-de-trazado/historia-079b-el-contacto-en-el-nodo-de-curva-junto-a-un-cruce-no-es-solape.md) | Simulation | Lógica | Lista | 078 |
@@ -138,6 +138,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Lista | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Lista | — |
 | 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Bloqueada (r747 y 105) | r747, 105 |
+| 108 | [Una sola lista de subherramientas](../stories/herramientas-de-trazado/historia-108-una-sola-lista-de-subherramientas.md) | Presentation | Lógica | Lista | — |
+| 109 | [El arnés visual mira la ladera y las clases](../stories/herramientas-de-trazado/historia-109-el-arnes-visual-mira-la-ladera-y-las-clases.md) | Game | Lógica | Lista | — |
 | 107 | [El aspecto del plano sale de data](../stories/herramientas-de-trazado/historia-107-el-aspecto-del-plano-sale-de-data.md) | Presentation + Game | Datos | Implementada | — |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
