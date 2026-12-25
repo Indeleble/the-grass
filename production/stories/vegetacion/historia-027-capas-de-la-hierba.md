@@ -1,13 +1,13 @@
 # Historia 027: La hierba de cada celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada (007) — 2 archivos de producción contados contra `4366270e` (r781); Lista en cuanto la 007 esté hecha
+> **Estado**: En curso (sesión r830; 2 archivos de producción recontados contra `3865c955`)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/vegetacion-027-capas-de-la-hierba
+> **Rama**: sesion/r830-veg-027
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-25
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 **Condición previa**: ninguna (`src/Simulation/Vegetation/` ya existe y está autorizada).
@@ -43,11 +43,23 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**:
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~HerbaceousLayerTests" -m:1`, 2026-12-26, con las firmas devolviendo 0 y sin escribir nada. Fallan las aserciones de los criterios, por ejemplo:
+
+```
+Wither_SomeOfTheCover_TurnsAsManyUnitsDry      Expected: (2300, 700, 0)         Actual: (0, 0, 0)
+Wither_ManyRisesAndFalls_KeepsAllThatWithered  Expected: 0                      Actual: 51185
+Wither_MoreThanTheDryBiomassHolds_...          Expected: 63000                  Actual: 0
+New_MapOfFourKilometres_TakesSixBytesPerCell   Range: (25165824 - 25166848)     Actual: 24
+Hash_CoverOfOneCell_ChangesIt (y las otras 2)  Expected: Not 7988824770340639339, valores iguales
+```
+
+Con las firmas vacías solo pasan los casos que esperan 0 (capa nueva y humedad 0).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 007. Desbloquea: 028. No comparte archivos con hidrología.
+- Depende de: 007 (en `main`, `7527745b`). Desbloquea: 028. No comparte archivos con hidrología.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
