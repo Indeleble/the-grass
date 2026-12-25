@@ -1,7 +1,7 @@
 # Historia 074: Los extremos del plano que se unen entre sí comparten una parada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2026-12-24, sesión r759: el defecto sigue en `main` `9b27c417`; 069 integrada; 4 archivos de producción contados)
+> **Estado**: Implementada (2026-12-25, sesión r778; falta la revisión independiente previa a la integración)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -13,10 +13,10 @@
 **Especificación**: `interfaz/herramientas-de-trazado` regla 11 «Unión de extremos» (aprobada). **ADR**: ADR-0016 D10 (aprobado).
 
 ## Criterios de aceptación
-- [ ] CA-H074-1: cruce en X con dos trazos sobre una calle nueva oblicua del plano, con el imán activo → una sola parada compartida, plano construible. Test en los dos órdenes de trazos.
-- [ ] CA-H074-2: dos extremos del plano a menos de 1,5 m sin imán → una sola parada, construible. Test en los dos órdenes.
-- [ ] CA-H074-3: prioridad fija de la parada del grupo: red; después, pie sobre un tramo del plano; después, punto dibujado. En el empate, el menor (sección, extremo).
-- [ ] CA-H074-4: el resultado no depende del orden en que se resuelven los tramos; aritmética entera; hash del día 1 sin cambios.
+- [x] CA-H074-1: cruce en X con dos trazos sobre una calle nueva oblicua del plano, con el imán activo → una sola parada compartida, plano construible. Test en los dos órdenes de trazos.
+- [x] CA-H074-2: dos extremos del plano a menos de 1,5 m sin imán → una sola parada, construible. Test en los dos órdenes.
+- [x] CA-H074-3: prioridad fija de la parada del grupo: red; después, pie sobre un tramo del plano; después, punto dibujado. En el empate, el menor (sección, extremo).
+- [x] CA-H074-4: el resultado no depende del orden en que se resuelven los tramos; aritmética entera; hash del día 1 sin cambios.
 
 ## Archivos
 Producción: 4, contados contra `main` en `9b27c417`:
@@ -37,3 +37,17 @@ El pie a 1 mm sobre un tramo propio oblicuo de la 043.
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+- **Fallo inicial** (`faf99e0d`, `RoadPlanEndGroupTests`, 8 de 12 en rojo por aserción): cruce en X sobre la calle oblicua, `Expected: (… Z = 104563) Actual: (… Z = 104564)` (la calle pasa a 1 mm de donde acaban los trazos); dos extremos a 1 m, cada uno en el punto dibujado del otro (`Expected X = 100000, Actual X = 101000`); rama unida a un extremo que toca la calle, `Expected (110000, 100000) Actual (110000, 100500)`.
+- **Verde final**: rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: Simulation 9486 (1 omitido), Presentation 2409, 0 fallos. Lentas de `Roads`: 4/4. `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos.
+
+## Cambios respecto a la ficha
+- Archivos de producción: 5, no 4: `RoadPlanEndJoins.cs` también, para buscar el pie en el interior de un tramo aunque lo más cercano sea un extremo (sin ello CA-H074-1 falla).
+- `RoadPlanJunctionsTests.TwoSectionsOfThePlan_ThatTouchWithoutACommonNode_Overlap`: dos paralelas cuyos extremos se tocan ahora comparten el arranque y se rechazan por `junction_angle` y `node_spacing`, no por `overlap` (antes pasaba porque los arranques se intercambiaban y los trazos se cruzaban). La frontera del solape se prueba ahora con un arco que toca la recta por el vientre.
+
+## Decisiones aplicadas
+- [PREGUNTA: aplicada la recomendada] Entre puntos dibujados gana el de un extremo que no busca a ningún otro, y solo después el menor (sección, extremo): así un extremo que se engancha al final de un camino no mueve ese camino (069, CU-21).
+- [PREGUNTA: aplicada la recomendada] Un extremo que la red sitúa (ancla, eje o contacto) no se mueve, aunque su grupo tenga otra parada de red.
+- [PREGUNTA: aplicada la recomendada] No se toma el pie sobre un tramo que tiene un extremo en el propio grupo (se cruzaría consigo mismo); ese grupo usa el punto dibujado.
+- Los grupos son transitivos: una cadena de extremos, cada uno al alcance del siguiente, acaba en un solo punto.
