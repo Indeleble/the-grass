@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Numerics;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.Tools;
@@ -46,6 +48,14 @@ public sealed class RoadToolFeed : ISimulationView
 
     /// <summary>The strokes of each order of the tool still queued, also with the tool closed: the mark is of the work.</summary>
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _controller.Queued;
+
+    /// <summary>Changes only when an order joins <see cref="Queued"/> or leaves it.</summary>
+    public long QueuedVersion => _controller.QueuedVersion;
+
+    /// <summary>The line of each section of each order of <see cref="Queued"/>, as it will be built, in metres of the
+    /// map. It is built on each call: ask for it only when <see cref="QueuedVersion"/> changes.</summary>
+    public IReadOnlyList<IReadOnlyList<IReadOnlyList<Vector2>>> QueuedAxes() =>
+        [.. _controller.QueuedAxes().Select(plan => plan.Select(axis => Array.ConvertAll(axis, PlanCut.MetresOf)).ToArray())];
 
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;

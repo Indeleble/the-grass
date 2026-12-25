@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
@@ -100,6 +101,15 @@ public sealed class RoadPlanController
     /// <summary>The strokes of each order of the tool still queued, in the order they were given.</summary>
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued =>
         _tool?.Confirmation.Queued ?? Array.Empty<IReadOnlyList<PlanStroke>>();
+
+    /// <summary>The line of each section of each order of <see cref="Queued"/>, as the order sent it: assembled again
+    /// from its strokes, so that its kinks are rounded and its arcs sampled.</summary>
+    public IReadOnlyList<IReadOnlyList<Mm2[]>> QueuedAxes() =>
+        _tool is null
+            ? []
+            : [.. Queued.Select(strokes => _tool.Assembler.Assemble(strokes).Plan.Sections
+                .Select(section => RoadPlanTopology.SampleAxis(section.Stroke))
+                .ToArray())];
 
     /// <summary>Changes only when an order joins the queue or leaves it.</summary>
     public long QueuedVersion => _tool?.Confirmation.QueuedVersion ?? 0;

@@ -389,6 +389,74 @@ public class RoadToolFeedTests
         Assert.Empty(_feed.Queued);
     }
 
+    // CA-H018b2b3-3: the mark of the queue in the world is drawn again only when this number changes.
+    [Fact]
+    public void TheQueuedVersion_ChangesWhenAnOrderJoinsOrLeaves_AndNotOtherwise()
+    {
+        var empty = _feed.QueuedVersion;
+        SentPlan();
+        var joined = _feed.QueuedVersion;
+
+        _feed.Frame(toolOpen: false);
+        var idle = _feed.QueuedVersion;
+        _outcomes.Add(new CommandOutcome(Assert.Single(_orders.Queued).Ticket, true, ReasonCode.None, 0));
+        PublishAndTake();
+        _feed.Frame(toolOpen: false);
+
+        Assert.NotEqual(empty, joined);
+        Assert.Equal(joined, idle);
+        Assert.NotEqual(joined, _feed.QueuedVersion);
+    }
+
+    // CA-H018b2b3-1: the mark follows the strokes of each queued plan, in metres of the map.
+    [Fact]
+    public void TheQueuedAxes_AreThoseOfTheStrokesOfEachOrder_InMetres()
+    {
+        SentPlan();
+
+        var axis = Assert.Single(Assert.Single(_feed.QueuedAxes()));
+
+        var points = Assert.Single(Assert.Single(_feed.Queued)).Points;
+        Assert.Equal(points.Select(point => new System.Numerics.Vector2(point.X / 1000f, point.Z / 1000f)), axis);
+    }
+
+    // CA-H018b2b3-1: what is confirmed is what is built, so the mark has the kinks rounded as the order sent has them.
+    [Fact]
+    public void TheQueuedAxis_OfAPlanWithAKink_IsRounded_AndDoesNotGoThroughTheVertex()
+    {
+        SentPlan(() =>
+        {
+            _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+            _plan.PlacePoint(InsideChunkFive + 20, InsideChunkFive);
+            _plan.PlacePoint(InsideChunkFive + 20, InsideChunkFive + 20);
+            _plan.FinishStroke();
+        });
+
+        var axis = Assert.Single(Assert.Single(_feed.QueuedAxes()));
+
+        Assert.DoesNotContain(new System.Numerics.Vector2(60, 40), axis);
+        Assert.True(axis.Count > 3, "The kink is drawn as an arc, sampled.");
+        Assert.Equal(new System.Numerics.Vector2(40, 40), axis[0]);
+        Assert.Equal(new System.Numerics.Vector2(60, 60), axis[^1]);
+    }
+
+    // CA-H018b2b3-2: the text goes over the first point of the first line, so a lone point must not be one. The plan
+    // already drops it when its stroke is finished; this keeps the mark from depending on another source.
+    [Fact]
+    public void TheQueuedAxes_LeaveOutAStrokeOfASinglePoint()
+    {
+        SentPlan(() =>
+        {
+            _plan.PlacePoint(InsideChunkFive, InsideChunkFive + 10);
+            _plan.FinishStroke();
+            Draw();
+        });
+
+        var axis = Assert.Single(Assert.Single(_feed.QueuedAxes()));
+
+        Assert.Equal(new System.Numerics.Vector2(40, 40), axis[0]);
+    }
+
     // CA-H018b2b1-2: an order turned down leaves the queue and gives back its plan, with the reason.
     [Fact]
     public void AnOrderRejected_LeavesTheQueue_AndTheOutcomeSaysWhy()
@@ -466,10 +534,10 @@ public class RoadToolFeedTests
     }
 
     // A plan with no problems, confirmed and sent: its order waits in the queue.
-    private void SentPlan()
+    private void SentPlan(Action? draw = null)
     {
         _evaluator.Problems = false;
-        AnsweredPlan();
+        AnsweredPlan(draw);
         _feed.Confirm();
         _feed.Frame(toolOpen: true);
         _executor.Finish();
@@ -501,10 +569,10 @@ public class RoadToolFeedTests
         TakeAll();
     }
 
-    private void AnsweredPlan()
+    private void AnsweredPlan(Action? draw = null)
     {
         StartTheValley();
-        Draw();
+        (draw ?? Draw)();
         _feed.Frame(toolOpen: true);
         TheQueryWaitsForTheRegion();
         PublishAndTake();
