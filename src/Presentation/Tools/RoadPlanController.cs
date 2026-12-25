@@ -40,6 +40,9 @@ public sealed class RoadPlanController
     // How far from the line of a stroke a query may read.
     private readonly int _reachMm;
 
+    // How close a section has to come to a stroke for the plan to join it.
+    private readonly int _joinMarginMm;
+
     // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
 
@@ -50,8 +53,9 @@ public sealed class RoadPlanController
     // The region the last publication taken was built for: chunks outside it may not have arrived yet.
     private ImmutableArray<int> _servedRegion = [];
 
-    // The chunks of the plan as the view sees it, kept for the version they were worked out for.
+    // The chunks of the plan as the view sees it, kept for the version and the network they were worked out for.
     private int _chunksVersion = -1;
+    private PublishedRoadNetwork? _chunksNetwork;
     private ImmutableArray<int> _seenChunks = [];
     private ConfirmationOutcome? _unavailable;
 
@@ -66,6 +70,7 @@ public sealed class RoadPlanController
         if (world.Rules is { Types.IsDefaultOrEmpty: false } rules)
         {
             roadWidthMm = rules.Types[0].MinWidthMm;
+            _joinMarginMm = roadWidthMm + rules.MinNodeSpacingMm;
             _tool = ToolOf(rules, orders);
         }
 
@@ -203,17 +208,17 @@ public sealed class RoadPlanController
 
     private ImmutableArray<int> SeenChunks()
     {
-        if (_chunksVersion != _plan.Version)
+        if (_chunksVersion != _plan.Version || !ReferenceEquals(_chunksNetwork, _capture.Roads))
         {
             _seenChunks = ChunksOf(PlanConfirmation.StrokesSeen(_plan));
-            _chunksVersion = _plan.Version;
+            (_chunksVersion, _chunksNetwork) = (_plan.Version, _capture.Roads);
         }
 
         return _seenChunks;
     }
 
-    // The chunks of the box of each piece of each stroke, widened by all a query may read around it: half the width of
-    // the road, the longest bank and one cell more. A long segment is cut, so that a diagonal does not take its whole box.
+    // The chunks along each segment of each stroke, widened by all a query may read around it: half the width of the
+    // road, the longest bank and one cell more; and those of the sections the strokes join.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
@@ -221,30 +226,18 @@ public sealed class RoadPlanController
         {
             for (var index = 0; index < stroke.Points.Count; index++)
             {
-                AddAround(chunks, stroke.Points[Math.Max(0, index - 1)], stroke.Points[index]);
+                var from = stroke.Points[Math.Max(0, index - 1)];
+                ChunkBoxes.AddAlong(chunks, _world.Shape, from, stroke.Points[index], _reachMm);
+            }
+
+            if (_capture.Roads is { } network)
+            {
+                ChunkBoxes.AddJoined(chunks, _world.Shape, network, SpanCrosses.AxisOf(stroke), _joinMarginMm);
             }
         }
 
         return [.. chunks];
     }
-
-    private void AddAround(SortedSet<int> chunks, Mm2 from, Mm2 to)
-    {
-        var step = Math.Max(1, ChunkSideMm / 2);
-        var length = Math.Max(Math.Abs((long)to.X - from.X), Math.Abs((long)to.Z - from.Z));
-        var parts = (int)Math.Max(1, (length + step - 1) / step);
-        var start = from;
-        for (var part = 1; part <= parts; part++)
-        {
-            var end = new Mm2(
-                (int)(from.X + ((long)(to.X - from.X) * part / parts)),
-                (int)(from.Z + ((long)(to.Z - from.Z) * part / parts)));
-            ChunkBoxes.Add(chunks, _world.Shape, start, end, _reachMm);
-            start = end;
-        }
-    }
-
-    private int ChunkSideMm => _world.Shape.ChunkSideCells * GridResolve.CellSizeMm;
 
     private sealed record RoadTool(RoadPlanAssembler Assembler, PreviewQuery<RoadPlan> Seen, PlanConfirmation Confirmation);
 

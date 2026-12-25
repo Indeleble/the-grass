@@ -210,7 +210,7 @@ public sealed class TerrainPlanController
         return _strokes;
     }
 
-    // The chunks of the box of each stroke, widened by all a query may read around it: half the width of the band,
+    // The chunks along each segment of each stroke, widened by all a query may read around it: half the width of the band,
     // the widest bank and one cell more, as the evaluator reads a cell before it sees that it is too far.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
@@ -219,9 +219,10 @@ public sealed class TerrainPlanController
             + GridResolve.CellSizeMm;
         foreach (var points in strokes.Select(stroke => stroke.Points))
         {
-            var first = new Mm2(points.Min(point => point.X), points.Min(point => point.Z));
-            var last = new Mm2(points.Max(point => point.X), points.Max(point => point.Z));
-            ChunkBoxes.Add(chunks, _world.Shape, first, last, reach);
+            for (var index = 0; index < points.Count; index++)
+            {
+                ChunkBoxes.AddAlong(chunks, _world.Shape, points[Math.Max(0, index - 1)], points[index], reach);
+            }
         }
 
         return [.. chunks];

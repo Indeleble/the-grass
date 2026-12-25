@@ -42,6 +42,9 @@ public sealed class CaptureBuilder
         _replica = new RegionMirror(shape, fillDepths);
     }
 
+    /// <summary>The road network of the latest publication that carried one; null before the first.</summary>
+    public PublishedRoadNetwork? Roads => _roads;
+
     /// <summary>The chunks last declared; empty with no tool open.</summary>
     public ImmutableArray<int> Region { get; private set; } = [];
 
