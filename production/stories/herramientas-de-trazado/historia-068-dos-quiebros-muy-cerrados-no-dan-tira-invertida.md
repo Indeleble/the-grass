@@ -19,12 +19,14 @@
 - [x] CA-H068-2: los generadores de la 038 y la 039 exigen contornos simples a todos los trazos (se elimina la excepción que hoy los deja pasar) y pasan.
 - [x] CA-H068-3: los planos construibles de los tests de 038/039/040/057/066/067 no cambian; hash del día 1 sin cambios (`85950f9b58720786` a las 12:00; la ficha citaba el anterior a la bajada de caudal).
 ## Archivos
-Producción, contada contra `main` en `9b27c417`:
-- `src/Simulation/Roads/RoadPlanPieces.cs`: `AddStrip` y `SplitsOf` toman los cortes de cada quiebro por separado, sin comprobar que quepan en la parte.
-- `RoadPlanEvaluator.cs` **no hace falta** (r788, leído contra `af97825f`, sin ejecutar): `StraightStroke.DropOverlapping` (`StraightStroke.cs:202-212`) quita los dos arcos que se pisan y `RoadPlanLimits.KinkReasonsOf` (`RoadPlanLimits.cs:61-86`) rechaza esos quiebros (`min_radius`, o el ángulo de unión), así que el caso mínimo no es construible hoy y no hay que cambiar motivos. La historia no depende de `r691-079b`.
-- Premisa leída, sin ejecutar: `SplitsOf` (`RoadPlanPieces.cs:276-292`) sigue sin comprobar que los cortes quepan, y el test sigue sin exigir contornos simples.
+Producción, 5 (el tope), todos en `src/Simulation/Roads/`:
+- `RoadPlanPieces.cs`: las tiras de un camino se piden a `StripParts`.
+- `StripParts.cs` (nuevo): las partes de una tira y sus quiebros.
+- `StripRings.cs` (nuevo): el contorno de una parte y su comprobación.
+- `AxisSelfOverlap.cs`: el vértice de corte no depende del sentido.
+- `RoadPlanJunctions.cs`: solo un comentario.
 
-**Lo que falla hoy**: lo dice el propio test, `tests/Simulation.Tests/Roads/RoadPlanPiecesTests.cs:633-636`: a los generadores no se les exigen contornos simples porque dos quiebros cerrados en una línea corta ya se pisan.
+`RoadPlanEvaluator.cs` no hace falta: el caso mínimo no es construible y no cambian los motivos.
 
 ## Fuera de alcance
 El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).
@@ -52,6 +54,12 @@ El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).
 - **Verde final:** `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2409, Simulation 9524 y 1 omitido; lentas de `Roads` 5. `dotnet format` limpio, premisas sin hallazgos.
 - **Barrido temporal** (no se guarda): 6 818 trazos (rectas y arcos, abiertos y cerrados, anchos de 0,5 a 8 m), en los dos sentidos, contra `main` (`63ec7d7e`). Ningún dibujo simple en `main` deja de serlo ni pierde quiebros; los que cambian según el sentido pasan de 68 a 0; los no simples, de 1 460 a 290. Cambian de piezas, siempre simples, trazos que se pisan o se cierran: toman las que `main` daba en el otro sentido, salvo 7 dibujos con un corte nuevo.
 
+**Arreglos de la 2.ª ronda de la previa r802**
+- **Fallo inicial** (`RoadPlanPiecesTests`): tira de 1 mm entre dos cortes, `Assert.Equal() Failure: Expected: 3 Actual: 2` tiras (2 casos); tira pellizcada en un vértice, `Expected: 6 Actual: 5` vértices distintos (2 casos).
+- **Verde final:** `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2409, Simulation 9528 y 1 omitido; lentas de `Roads` 8. `dotnet format` limpio, premisas sin hallazgos. SimCli no se repite: las piezas no entran en el estado ni en el hash.
+- **Qué eran los dibujos no simples**: el barrido anterior no se guardó y su cuenta de 290 no se puede reconstruir. Uno nuevo (20 000 trazos, contorno a contorno) encuentra en la rama un solo caso, la tira que se toca en un vértice (51 contornos, p. ej. `(104000,108000) → (106003,107998)`, flecha 994, ancho 4 m): `IsPartition` la deja pasar. Arreglado; quedan **0** dibujos con contornos no simples (con `main`, 1 553).
+- **Aparte, piezas que se pisan entre sí** (unos 1 030 planos construibles, también con `main`): no salen del contorno de las tiras sino de que un quiebro junto a un arco no se rechaza. Van a la [068c](historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md).
+
 **Coste** (p95, `RoadPlanPiecesCostTests`, misma máquina, con carga variable)
 
 | Caso | `main` Release | Rama Release | `main` Debug | Rama Debug |
@@ -60,7 +68,7 @@ El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).
 | Zigzag de 1 km | 1,2 ms | 1,0 ms | 2,3 ms | 1,5 ms |
 | Calle con 18 cruces | 5,1 ms | 6,4 ms | 4,2 ms | 4,2 ms |
 
-El arco largo pasa de los 2 ms del fantasma (p50 en Release: 4,8 ms en `main`, 4,6 en la rama): ya lo hacía `main` y la comprobación, hecha una vez por parte, no lo separa del ruido. Queda para la 056.
+El arco largo pasa de los 2 ms del fantasma (p50 en Release: 4,8 ms en `main`, 4,6 en la rama): ya lo hacía `main` y la comprobación, hecha una vez por parte, no lo separa del ruido. Queda para la 056 (CA-H056-7).
 
 ## Cómo ha quedado
 La tira se dibuja como antes y, si su contorno es simple y antihorario, no cambia nada. Si los dos cortes se juntan, no hay tira y los quiebros se quedan. Si no es simple: (1) sin los vértices pegados a un corte; (2) sin los quiebros de sus dos extremos, solo si la parte es simple a escuadra; (3) partida a escuadra por el vértice central, hasta una sola cuerda, que sale a escuadra ignorando el corte del cruce. La comprobación es `JunctionOverlap.IsPartition`, una vez por parte (se repite en las que pierden un quiebro). Las partes de una tira son `StripParts.cs`.
