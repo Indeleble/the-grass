@@ -16,11 +16,12 @@ internal sealed record PlanEndStops(
 /// <summary>
 /// The stop of each end of a plan: the ends that join each other, directly or through others, share one (rule 11,
 /// «Unión de extremos»; story 074). The group takes, in this order: the place the network gives one of its ends; a
-/// new node at a foot on the inside of a section of the plan; a drawn point, that of the section a discarded foot
-/// lay on, else of an end that reaches for no other (story 069). Ties go to the first (section, end) of the plan.
+/// new node at a foot on the inside of a section of the plan, first that of an end that reaches for no other; a
+/// drawn point, that of the section a discarded foot lay on, else of an end that reaches for no other (story 069).
+/// Ties go to the first (section, end) of the plan.
 /// Ends are grouped from the closest pair on. No group holds both ends of a section, and none drags an end through
-/// others further than its join distance, half the sum of the two widths: only the end it reaches for itself takes
-/// it wherever that one goes.
+/// others further than its join distance, half the sum of the two widths: only an end it joins directly takes it
+/// wherever that one goes.
 /// </summary>
 internal static class PlanEndGroups
 {
@@ -123,13 +124,13 @@ internal static class PlanEndGroups
                 && members.All(i => Accepts(i, shared));
         }
 
-        // An end takes what it asked for on its own (stories 069 and 074); anything else, only within its join
-        // distance.
+        // An end takes what it asked for on its own (stories 069 and 074), and the place of an end it joins directly
+        // on one road; anything else, only within its join distance.
         private bool Accepts(int end, Shared shared)
         {
             var own = _ends[end];
             var isItsOwn = own.Network is { } place
-                ? place.Identity == shared.Stop.Identity
+                ? place.Identity == shared.Stop.Identity || AreOneCrossing(end, shared.Giver)
                 : own.JoinedEnd == shared.Giver || (shared.Foot is { } foot && own.Interior == foot);
             var widthMm = _widthsMm[shared.Foot is { } on ? EndIndex(on.Section, false) : shared.Giver];
 
@@ -152,7 +153,10 @@ internal static class PlanEndGroups
                 }
             }
 
-            var feet = members.Select(i => (End: i, _ends[i].Interior)).Where(end => end.Interior is not null).ToList();
+            // The foot of an end that reaches for no other first: the one reaching moves to the one reached for
+            // (story 069), so both accept it whatever the order of the plan.
+            var feet = members.Select(i => (End: i, _ends[i].Interior)).Where(end => end.Interior is not null)
+                .OrderBy(end => _ends[end.End].JoinedEnd is not null).ToList();
             // [PREGUNTA: aplicada la recomendada] Not on a section with an end in the group: that end would be moved
             // back to the middle of its own section, cutting it short. The group takes that end instead.
             var outside = feet.FirstOrDefault(end => members.All(i => SectionOf(i) != end.Interior!.Value.Section));

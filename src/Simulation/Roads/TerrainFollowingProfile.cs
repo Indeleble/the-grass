@@ -343,6 +343,7 @@ internal sealed class RoadPlanElevation
         int index, RoadPlanSection section, RoadSectionTopology topology, IReadOnlyList<bool> reused)
     {
         // A section with both ends on one node has no piece to reject it, and would be confirmed and not built.
+        // The 1 is not millimetres: it is the parameter Ring gives to min_ring, the nodes of the ring.
         if (topology.Axis.Length < 2)
         {
             return [new(RoadPlanReasons.MinRing, 1, 0)];
