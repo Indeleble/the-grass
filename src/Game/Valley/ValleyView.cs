@@ -172,7 +172,7 @@ public partial class ValleyView : Node3D
         var networkTap = new RoadMagnetNetworkTap(
             new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused));
         var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
-        var terrainPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
+        var terrainPlan = new ToolPlan(BaseGameContent.DrawingTool(game.Content).MinTerrainPointSpacingMm);
         var selector = ToolSelectorOf(roadsPlan, terrainPlan, controls);
         var trench = TrenchOptionsOf(game, terrainPlan);
         var capture = CaptureBuilderOf(game);

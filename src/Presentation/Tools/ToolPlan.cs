@@ -20,7 +20,8 @@ public sealed class ToolPlan : IToolPlanSlot
     private readonly PlanHistory _history;
     private readonly long _minSpacingSquared;
 
-    /// <param name="minNodeSpacingMm">The node spacing of the roads data; two points may be exactly this apart.</param>
+    /// <param name="minNodeSpacingMm">The least distance between two points of a stroke, which may be exactly this
+    /// apart: the node spacing of the roads, or the point spacing of the terrain tool.</param>
     public ToolPlan(int minNodeSpacingMm)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minNodeSpacingMm);

@@ -39,6 +39,10 @@
       "default_trench_depth_m": 1,
       "max_trench_depth_m": 5,
 
+      // A point of a terrain stroke closer than this to the one before is not placed. Of its own: the roads have
+      // min_node_spacing_m.
+      "min_terrain_point_spacing_m": 2,
+
       // The smallest area a fill may cover.
       "min_area_m2": 4,
 
