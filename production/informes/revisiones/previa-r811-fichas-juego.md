@@ -1,57 +1,41 @@
-# Revisión previa: r811-fichas-juego (`main...sesion/r811-fichas-juego`, `4e6cfdf5`)
+# Revisión previa: r811-fichas-juego (`main...sesion/r811-fichas-juego`, `896a0c98`)
 
-> **Fecha**: 2026-12-25 · **Sesión**: r812 (solo lectura, sin `dotnet`, Godot ni subagentes) · **Pasada**: 1.ª
+> **Fecha**: 2026-12-25 · **Sesión**: r812 (solo lectura, sin `dotnet`, Godot ni subagentes) · **Pasada**: 2.ª (arreglos y fichas 118 a 120)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 7
-Deuda solucionable pendiente: 1
+Hallazgos abiertos: 3
+Deuda solucionable pendiente: 0
 
-La causa de J2 es correcta y 114 + 115 bastan, sobre el papel, para F3. Los defectos están en los casos de alrededor. La 117 no tiene hallazgos.
+Los 7 hallazgos de la 1.ª pasada están cerrados. Los tres de ahora son criterios que faltan o son ambiguos; se arreglan solo en las fichas.
 
 ## Filtro sin modelo
-- `comprobar-premisas`: sin hallazgos. `comprobar-historia -Rama`: 4 historias, sin problemas. `git merge-tree` con `main`: sin conflictos.
-- `comprobar-deuda` con los archivos de las fichas: EXACTAS TD-495, 497, 502, 508 y 533. La 114 no cita la TD-508 (m1).
+- Sin cambios en `src/`: `comprobar-premisas` no aplica. `comprobar-historia -Rama`: 7 historias, sin problemas. `git merge-tree` con `main`: sin conflictos.
+- `comprobar-deuda`: EXACTAS TD-495, 497, 502, 508 y 533, citadas en las fichas con destino.
 
-## Causa de J2, comprobada en el código
-- **Huella**: `RoadPlanController.CaptureOf` lee la última publicación, sin la cola; `BuildRoadHandler.Validate` recalcula con A en la red y devuelve `ResultChanged`. Los identificadores no entran en la huella (`PlanEvaluation.WriteParts`), así que los provisionales de la 115 valen.
-- **D78**: `CutsOfUnfinishedRoads` rechaza el cruce aunque la huella coincida. Hacen falta las dos historias, y en ese orden.
-- **F3**: A y B se aplican en el mismo paso; A sigue sin empezar, su encargo pasa a Cancelado sin cierres y se puede partir. M1 y M2 no afectan a F3.
-- **D78 y especificación**: la decisión decía «hasta la 011», la 011 la dejó para una historia aparte, y caminos (regla 11) pide partir el tramo en obra. Levantarla es coherente.
+## 1.ª pasada
+- **M1** cerrado: la 114 solo admite A sin empezar (CA-H114-5) y usa encargos reales; el resto es la 118, tras la 014b-4. `CancelWorkOrderHandler` no pasa por Cerrando sin empezar, como pide CA-H114-2.
+- **M2** cerrado: 119 y CA-H115-8. La publicación conserva los tramos `Split` (`RoadNetworkPublisher.Build`), así que la consulta puede leerlos.
+- **m1** (120 y citas en la 114), **m2** (10 pasos), **m3** (citas), **m4** (023c) y **m5** (una sola captura): cerrados.
 
 ## Hallazgos
 
-**M1 (medio, 114): con A empezado, los cierres no los resuelven los cinco archivos.**
-- Cancelar un encargo `Started` lo pasa a `Closing` y encarga taludes (`CancelWorkOrderHandler.Close`). La nota dice «manda lo nuevo», pero caminos (regla 11) dice que esos cierres **no se encargan**.
-- Evitarlo pide `CancelWorkOrderHandler.cs` y seguramente `ClosingBatters.cs`: 6 o 7 archivos. Ya es el alcance de terraformación 014b-4 (CA-88a, CA-50g), que la 114 no cita.
-- Escenario 1: A tiene un relleno a la espera de tierra y B lo cruza. El cierre de A sigue vivo; si se aplica después que el encargo de una parte, cambia la cota de esa parte.
-- Escenario 2: un talud de cierre cae donde B, fuera de las celdas del nodo. `Validate` no conoce ese talud, porque se calcula al cancelar; `RoadWorkOrders.Create` lanza una excepción dentro de `Apply` y se incumple CA-H114-6. La captura tampoco lo puede prever (CA-H114-4).
-- Los tests de edición usan un doble de los encargos (`EditRoadTests.cs`), que no lo enseñaría.
-- **Arreglo**: que la 114 admita solo A sin empezar (encargo `ConfirmedNotStarted` o sin encargo vivo). Con el encargo empezado sigue `unfinished_road` (a CA-H114-5) hasta la 014b-4, con fila o ficha que lo recoja. Ajustar CA-H114-1, CA-H114-2, CA-H114-7 y la frase «ya arregla el caso con el juego corriendo». Pedir en CA-H114-6 encargos reales, no el doble.
+**M1 (medio, 114): ningún criterio comprueba la cota del cruce.**
+- Las notas dan a las partes de A los niveles del encargo viejo (`TryGetFootprint.TargetLevels`), que no conocen la plataforma del nudo nuevo. B sí la pide (`RoadPlanChecks.PiecesOf`), y su cota sale de interpolar entre los extremos de A (`SectionContext.HeightAt`).
+- Escenario: A sigue el terreno en una ladera y en el cruce su cota no coincide con esa interpolación. Las partes de A y los tramos de B quedan con dos niveles para las mismas celdas del nodo; según cuál mande, queda un escalón o B no allana. CA-H114-1 a 8 pasan igual (CA-H114-3 solo mira `Built`).
+- **Arreglo**: un criterio que, con A y B terminados, compare la cota de las celdas de la plataforma con la del nudo (la misma que daría el plano de A y B sobre A ya aplicado), y la regla de las notas que la cumpla (las partes de A toman la plataforma). Si eso pide un sexto archivo, partir.
 
-**M2 (medio, 115): B enganchado con el imán a un tramo que A parte se sigue rechazando.**
-- Escenario: hay un camino S construido. En pausa, A lo corta y B se une a S en otro punto con el imán. El ancla de B es `Segment` con el identificador de S (`RoadMagnet.OnSectionOrNode`). Al aplicar A, S queda `Split`, que es final; `AnchorsStand` (`BuildRoadHandler.cs`) falla y B vuelve con `ResultChanged`, aunque la huella coincida.
-- Es el mismo síntoma de J2 con dos ramales a un camino, un uso normal. Ningún criterio lo cubre.
-- Además, `SectionEnds.Propose` lee el tramo del ancla por su identificador: con los lectores de la 115 leería S ya partido.
-- **Arreglo**: un criterio con ese caso y la regla elegida (por ejemplo, un ancla a un tramo partido vale para la parte que contiene el punto), igual en la consulta y en el dueño. Suma `BuildRoadHandler.cs` y quizá `SectionEnds.cs`: con más de 5 archivos, partir o llevarlo a una ficha propia.
+**m1 (menor, 119): «la parte viva que contiene el punto (la más cercana)» no dice qué pasa si esa parte ya no está.**
+- Escenario: S se parte y después se cancela la parte donde B ancló. Buscando «la viva más cercana», B se engancharía a otra parte, lejos de su punto. CA-H119-4 solo cubre S cancelado entero.
+- **Arreglo**: fijar que si ninguna parte viva contiene el punto es `ResultChanged`, y añadirlo a CA-H119-4.
 
-**m1 (menor, 114): falta la TD-508**, EXACTA sobre `WorkOrders.Roads.cs`, Media y de esfuerzo S. Trata de un tramo cuyas celdas ya planea otro y que nace Terminado; puede dar por construida una parte antes de mover la tierra (CA-H114-3). Pagarla o darle historia. Citar también la TD-496 y la historia 060, cerradas por «inalcanzable» gracias a la D78: la 114 vuelve a hacer alcanzable ese escenario.
-
-**m2 (menor, 114): CA-H114-3 dice «a los pocos pasos».** No es comprobable: fijar el número de pasos y una situación con tierra suficiente.
-
-**m3 (menor, 115): cita ambigua.** «(tiempo, regla 8; CA-27)» y «(regla 8; CA-25g)»: los dos criterios son de `herramientas-de-trazado/pruebas.md`. El CA-27 de tiempo trata de la pausa automática.
-
-**m4 (menor, 115): CA-H115-7 no depende de la render 023c.** Sin ella los caminos construidos no se ven (J1) y la captura no puede demostrar F3. Añadirla a las dependencias.
-
-**m5 (menor, 116): la segunda captura de CA-H116-4 no se puede hacer.** Retirar una orden solo existe en `OrderTracker.TryWithdraw`; nada de `src/Game` lo llama. Dejar solo la captura de los dos caminos y decir que se toma antes de integrar la 115.
+**m2 (menor, 120): CA-H120-4 admite dos resultados** («pide el suyo o se rechaza la cancelación») cuando la `[PREGUNTA]` ya aplica «pide el suyo». **Arreglo**: dejar solo ese en el criterio.
 
 ## Comprobado sin hallazgos
-- **Archivos**: 114, 5 (salvo M1); 115, 5 (previsión creíble, salvo M2); 116, 2; 117, 2.
-- **116**: ningún test de `tests/` busca el texto actual; caminos y terreno comparten la clave.
-- **117**: `TerrainToolFeed.Frame` avisa cuando cambia la cola, también con la herramienta cerrada; `Queued` da `PlanStroke` en las dos herramientas; la clave `tools.mark.queued` existe en los dos idiomas. Arrancar en pausa es lo que pide tiempo.
-
-## Deuda solucionable pendiente
-- TD-508: sin destino en la 114 (m1).
+- **J2 contra el código**: huella (`BuildRoadHandler.Validate`), D78 (`CutsOfUnfinishedRoads`) y ancla (`AnchorsStand`) son como dicen las fichas. 114 + 115 cubren F3; 119, el caso con imán.
+- **F3 y ancho**: la herramienta traza al ancho mínimo (1,5 m) y el radio del nodo es 2 m: las franjas se cruzan dentro del nodo. Los taludes largos se rechazan según CA-H114-6, como pide caminos (regla 6). CA-H115-7 lo comprueba en el juego.
+- **Archivos**: 114, 5; 115, 5 (previsión); 116, 2; 117, 2; 118, 2 (previsión); 119, 2; 120, por contar (Bloqueada).
+- **Dependencias**: 118 → 114 y 014b-4, que entrega la sustitución en `IRoadWorkOrders` (CA-88a); 120 → 114; 115 → 114, 119 y 023c. Sin ciclos.
 
 ## Para la principal
-- El diff de `r691-079b` contra `main` no toca `RoadPlanEvaluator.cs`: en `src/`, solo `Geometry/`. Lo que bloquea la 114 (y la 112) es el reclamo: se puede ceder sin esperar a la rama.
-- Al integrar: filas 114 a 117 en la épica, J2 y J5 en `hallazgos-abiertos.md`, y `epics/caminos.md:116`, que dice que levantar la D78 «no tiene historia».
+- El reclamo de `r691-079b` sobre `RoadPlanEvaluator.cs` se puede ceder a la 114.
+- Al integrar: filas 114 a 120 en la épica, J2 y J5 en `hallazgos-abiertos.md`, TD-508 a «Lista (historia 120)» en `deuda-tecnica.md` y `epics/caminos.md`, que dice que levantar la D78 no tiene historia.
