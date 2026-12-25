@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -15,7 +16,8 @@ public class TrenchMarksTests
 {
     private const int WidthMm = 2000;
     private const long Step = 1;
-    private static readonly GridShape Shape = new(16, 16, 8);
+    private const int MapMm = 256_000;
+    private static readonly GridShape Shape = new(128, 128, 32);
 
     private static TerraformingPlan Plan(int widthMm, params Mm2[][] strokes) =>
         new(
@@ -46,7 +48,7 @@ public class TrenchMarksTests
     [Fact]
     public void AStraightTrench_IsTheBandOfTheStrokeAsWideAsAsked()
     {
-        var set = new TrenchMarks().Of(Plan(2400, Straight(6000)), Buildable()).Pieces;
+        var set = new TrenchMarks(Shape).Of(Plan(2400, Straight(6000)), Buildable()).Pieces;
 
         var piece = Assert.Single(set.Pieces);
         Assert.Equal(PlanMarkClass.Buildable, piece.Class);
@@ -61,8 +63,8 @@ public class TrenchMarksTests
         Mm2[] stroke = [new(3000, 3000), new(11000, 7000), new(11000, 15000)];
         Mm2[] moved = [.. stroke.Select(point => new Mm2(point.X + 700, point.Z + 300))];
 
-        var before = new TrenchMarks().Of(Plan(2400, stroke), Buildable()).Pieces;
-        var after = new TrenchMarks().Of(Plan(2400, moved), Buildable()).Pieces;
+        var before = new TrenchMarks(Shape).Of(Plan(2400, stroke), Buildable()).Pieces;
+        var after = new TrenchMarks(Shape).Of(Plan(2400, moved), Buildable()).Pieces;
 
         Assert.Equal(
             before.Vertices.Select(vertex => new PlanPointMm(vertex.X + 700, vertex.Z + 300)),
@@ -75,9 +77,9 @@ public class TrenchMarksTests
         Mm2[] narrowU = [new(2000, 2000), new(12000, 2000), new(12000, 3000), new(2000, 3000)];
         var result = Result((PlanPartClass.NotBuildable, []));
 
-        var set = new TrenchMarks().Of(Plan(WidthMm, narrowU), result).Pieces;
+        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, narrowU), result).Pieces;
 
-        Assert.Equal(StrokeBand.Outline(narrowU, WidthMm).Length, set.Pieces.Length);
+        Assert.Equal(StrokeBand.Outline(narrowU, WidthMm, Shape).Length, set.Pieces.Length);
         Assert.True(set.Pieces.Length > 1);
         Assert.All(set.Pieces, piece => Assert.Equal(PlanMarkClass.NotBuildable, piece.Class));
     }
@@ -96,19 +98,114 @@ public class TrenchMarksTests
     [MemberData(nameof(DrawnStrokes))]
     public void EveryPieceOfATrench_IsCutIntoTrianglesWhole(string what, int[] xz)
     {
-        Mm2[] stroke = [.. Enumerable.Range(0, xz.Length / 2).Select(i => new Mm2(xz[2 * i], xz[(2 * i) + 1]))];
+        Mm2[] stroke =
+            [.. Enumerable.Range(0, xz.Length / 2).Select(i => new Mm2(xz[2 * i] + 20000, xz[(2 * i) + 1] + 20000))];
 
-        var set = new TrenchMarks().Of(Plan(WidthMm, stroke), Buildable()).Pieces;
+        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, stroke), Buildable()).Pieces;
 
         Assert.NotEmpty(set.Pieces);
         var mesh = PlanPieceMesh.Of(set, GridResolve.CellSizeMm);
         Assert.True(mesh.Failure is null, $"{what}: {mesh.Failure}");
     }
 
+    [Theory]
+    [InlineData(8000)]
+    [InlineData(20000)]
+    public void ANearlyStraightStrokeWithALoop_IsCutIntoTrianglesWhole(int width)
+    {
+        // The stroke of the preview, moved into the map, then a loop so that it is drawn piece by piece.
+        Mm2[] stroke =
+        [
+            new(136619, 30586), new(129506, 33698), new(124250, 35998), new(97256, 47804), new(73779, 57468),
+            new(52983, 66047), new(32768, 74390), new(32768, 110000), new(60000, 110000), new(60000, 40000),
+        ];
+
+        AssertCutWhole(width, stroke);
+    }
+
+    [Fact]
+    public void AnyStrokeOfNearlyStraightBends_IsCutIntoTrianglesWholeInBothDirectionsAndByEveryEdge()
+    {
+        var random = new Random(805);
+        for (var trial = 0; trial < 600; trial++)
+        {
+            var width = random.Next(1, 11) * 2000;
+            var stroke = NearlyStraight(random);
+            if (random.Next(2) == 0)
+            {
+                // Back across itself, so that no single ring will do.
+                stroke.Add(new Mm2(stroke[0].X + 20000, stroke[0].Z + 20000));
+                stroke.Add(new Mm2(stroke[0].X + 20000, Math.Max(0, stroke[0].Z - 20000)));
+            }
+
+            foreach (var toEdge in Edges)
+            {
+                Mm2[] near = [.. stroke.Select(toEdge)];
+                AssertCutWhole(width, near);
+                AssertCutWhole(width, [.. near.Reverse()]);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(10000, 0, 30000, 0)]
+    [InlineData(0, 10000, 0, 30000)]
+    [InlineData(256000, 10000, 256000, 30000)]
+    [InlineData(10000, 256000, 30000, 256000)]
+    public void ATrenchAndItsGhostByAnEdge_StayOnTheMap(int fromX, int fromZ, int toX, int toZ)
+    {
+        var marks = new TrenchMarks(Shape);
+
+        var trench = marks.Of(Plan(20000, new Mm2[] { new(fromX, fromZ), new(toX, toZ) }), Buildable()).Pieces;
+        var ghost = marks.Ghost(Plan(20000, new Mm2[] { new(fromX, fromZ) }), new Mm2(toX, toZ));
+
+        Assert.All(trench.Vertices.Concat(ghost.Vertices), vertex =>
+        {
+            Assert.InRange(vertex.X, 0, MapMm);
+            Assert.InRange(vertex.Z, 0, MapMm);
+        });
+        Assert.NotEmpty(ghost.Vertices);
+    }
+
+    // Each takes a point of a strip along the west edge to the same strip of one of the four edges.
+    private static readonly Func<Mm2, Mm2>[] Edges =
+    [
+        point => point,
+        point => new(MapMm - point.X, point.Z),
+        point => new(point.Z, point.X),
+        point => new(point.Z, MapMm - point.X),
+    ];
+
+    // Some chords down the west edge, each a hair off the one before.
+    private static List<Mm2> NearlyStraight(Random random)
+    {
+        var stroke = new List<Mm2> { new(random.Next(0, 12_000), random.Next(20_000, 60_000)) };
+        var heading = (Math.PI / 2) + ((random.NextDouble() - 0.5) * 0.02);
+        for (var chords = random.Next(2, 7); chords > 0; chords--)
+        {
+            var length = random.Next(1_000, 30_000);
+            stroke.Add(new Mm2(
+                Math.Max(0, stroke[^1].X + (int)Math.Round(length * Math.Cos(heading))),
+                stroke[^1].Z + (int)Math.Round(length * Math.Sin(heading))));
+            heading += (random.NextDouble() - 0.5) * 0.01;
+        }
+
+        return stroke;
+    }
+
+    private static void AssertCutWhole(int width, Mm2[] stroke)
+    {
+        var set = new TrenchMarks(Shape).Of(Plan(width, stroke), Buildable()).Pieces;
+
+        var mesh = PlanPieceMesh.Of(set, GridResolve.CellSizeMm);
+
+        Assert.True(mesh.Failure is null, $"{width}: {string.Join(" → ", stroke)}: {mesh.Failure}");
+    }
+
     [Fact]
     public void TwoStrokes_AreTwoPieces()
     {
-        var set = new TrenchMarks().Of(Plan(WidthMm, Straight(5000), Straight(13000)), Buildable()).Pieces;
+        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000), Straight(13000)), Buildable()).Pieces;
 
         Assert.Equal(2, set.Pieces.Length);
     }
@@ -120,7 +217,7 @@ public class TrenchMarksTests
             (PlanPartClass.Buildable, ["segment_not_excavated"]),
             (PlanPartClass.NotBuildable, ["overlaps_work_order"]));
 
-        var set = new TrenchMarks().Of(Plan(WidthMm, Straight(5000), Straight(13000)), result).Pieces;
+        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000), Straight(13000)), result).Pieces;
 
         Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.NotBuildable], set.Pieces.Select(piece => piece.Class));
     }
@@ -128,7 +225,7 @@ public class TrenchMarksTests
     [Fact]
     public void WithoutAnAnswerOrWithAFailedQuery_ThePiecesAreUnknown()
     {
-        var marks = new TrenchMarks();
+        var marks = new TrenchMarks(Shape);
         var plan = Plan(WidthMm, Straight(5000));
 
         Assert.Equal(PlanMarkClass.Unknown, marks.Of(plan, null).Pieces.Pieces.Single().Class);
@@ -142,7 +239,7 @@ public class TrenchMarksTests
     {
         var result = Result((PlanPartClass.Buildable, ["segment_not_excavated"]));
 
-        var mark = Assert.Single(new TrenchMarks().Of(Plan(WidthMm, Straight(5000)), result).Marks);
+        var mark = Assert.Single(new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000)), result).Marks);
 
         Assert.Equal(PlanMarkClass.Buildable, mark.Class);
         Assert.Contains(mark.Texts, key => key.Value == "tools.terrain_reason.segment_not_excavated");
@@ -154,7 +251,7 @@ public class TrenchMarksTests
     {
         var plan = Plan(WidthMm, new Mm2[] { new(5000, 5000) });
 
-        var ghost = TrenchMarks.Ghost(plan, new Mm2(11000, 5000));
+        var ghost = new TrenchMarks(Shape).Ghost(plan, new Mm2(11000, 5000));
 
         var piece = Assert.Single(ghost.Pieces);
         Assert.Equal(PlanMarkClass.Unknown, piece.Class);
@@ -165,16 +262,16 @@ public class TrenchMarksTests
 
     [Fact]
     public void WithTheCursorOnTheLastPoint_ThereIsNoGhost() =>
-        Assert.Empty(TrenchMarks.Ghost(Plan(WidthMm, new Mm2[] { new(5000, 5000) }), new Mm2(5000, 5000)).Pieces);
+        Assert.Empty(new TrenchMarks(Shape).Ghost(Plan(WidthMm, new Mm2[] { new(5000, 5000) }), new Mm2(5000, 5000)).Pieces);
 
     [Fact]
     public void WithoutAStrokeInProgress_ThereIsNoGhost() =>
-        Assert.Empty(TrenchMarks.Ghost(Plan(WidthMm), new Mm2(11000, 5000)).Pieces);
+        Assert.Empty(new TrenchMarks(Shape).Ghost(Plan(WidthMm), new Mm2(11000, 5000)).Pieces);
 
     [Fact]
     public void WhileNothingChanges_ThePiecesAreTheSameInstance()
     {
-        var marks = new TrenchMarks();
+        var marks = new TrenchMarks(Shape);
         var result = Buildable();
 
         var first = marks.Of(Plan(WidthMm, Straight(5000)), result);

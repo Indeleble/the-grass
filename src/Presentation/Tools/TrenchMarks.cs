@@ -6,6 +6,7 @@ using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -19,7 +20,7 @@ public sealed record TrenchMarkSet(IReadOnlyList<PlanMark> Marks, PlanPieceSet P
 /// two bands overlap, the pieces do too. The same set is given while the plan and the answer do not change, so the
 /// drawing does not ask for the mesh again.
 /// </summary>
-public sealed class TrenchMarks
+public sealed class TrenchMarks(GridShape shape)
 {
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
@@ -44,7 +45,7 @@ public sealed class TrenchMarks
     /// The band from the last point of the last stroke to the cursor, of no known class; none without a stroke in
     /// progress or with the cursor on that point. It is not evaluated (story 088b3).
     /// </summary>
-    public static PlanPieceSet Ghost(TerraformingPlan plan, Mm2 cursor)
+    public PlanPieceSet Ghost(TerraformingPlan plan, Mm2 cursor)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.Strokes.IsDefaultOrEmpty || plan.Strokes[^1].IsDefaultOrEmpty)
@@ -58,7 +59,7 @@ public sealed class TrenchMarks
         return builder.ToSet();
     }
 
-    private static TrenchMarkSet Build(TerraformingPlan plan, PreviewResult? result)
+    private TrenchMarkSet Build(TerraformingPlan plan, PreviewResult? result)
     {
         var strokes = plan.Strokes.IsDefault ? [] : plan.Strokes;
         var marks = new List<PlanMark>(strokes.Length);
@@ -73,8 +74,8 @@ public sealed class TrenchMarks
         return new TrenchMarkSet(marks, builder.ToSet());
     }
 
-    private static Mm2[][] BandOf(ImmutableArray<Mm2> axis, int widthMm) =>
-        widthMm <= 0 || axis.IsDefaultOrEmpty ? [] : StrokeBand.Outline(axis.AsMemory(), widthMm);
+    private Mm2[][] BandOf(ImmutableArray<Mm2> axis, int widthMm) =>
+        widthMm <= 0 || axis.IsDefaultOrEmpty ? [] : StrokeBand.Outline(axis.AsMemory(), widthMm, shape);
 
     // An answer that is missing, or has no part for the stroke, leaves it of no known class.
     private static (PlanMarkClass Class, IReadOnlyList<TextKey> Texts) ClassAndTexts(int part, PreviewResult? result)

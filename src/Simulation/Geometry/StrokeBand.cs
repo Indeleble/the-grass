@@ -37,7 +37,7 @@ public static class StrokeBand
     /// two arms closer than the width), the polygons themselves, one ring each, which may overlap.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>
-    public static Mm2[][] Outline(ReadOnlyMemory<Mm2> axis, int widthMm)
+    public static Mm2[][] Outline(ReadOnlyMemory<Mm2> axis, int widthMm, GridShape shape)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthMm);
         var chords = ChordsOf(WithoutStraightVertices(axis), widthMm / 2).ToArray();

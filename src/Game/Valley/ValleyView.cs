@@ -293,7 +293,7 @@ public partial class ValleyView : Node3D
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var quantities = new QuantityFormatter(
             _texts.Catalogue, _texts.Startup.Metadata, new HashSet<string>(StringComparer.Ordinal) { "m" });
-        var sight = new TrenchSight(selector, tool, _texts.Catalogue, quantities);
+        var sight = new TrenchSight(selector, game.RoadWorld.Shape, tool, _texts.Catalogue, quantities);
         return new TerrainToolSetup(
             _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, selector,
             tool.Plan, tool.Trench, sight, ground, (float)layout.CellSideMetres, _previewWorker!,

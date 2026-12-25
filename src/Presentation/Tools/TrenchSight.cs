@@ -23,7 +23,7 @@ public sealed record TrenchDrawing(
 /// it, its warnings, the ghost up to the cursor and the width and depth next to it. It gives each only when it changes.
 /// </summary>
 public sealed class TrenchSight(
-    ToolSelector selector, TerrainTool tool, ITextCatalogue catalogue, QuantityFormatter quantities)
+    ToolSelector selector, GridShape shape, TerrainTool tool, ITextCatalogue catalogue, QuantityFormatter quantities)
 {
     private readonly ToolSelector _selector = selector;
     // Universal unit conversions, and the decimals the label shows of the width and the depth (story 088c).
@@ -37,7 +37,7 @@ public sealed class TrenchSight(
 
     private static readonly TextKey UndugKey = TerrainRejectionTexts.Of(TerraformingPlanEvaluator.SegmentNotExcavated);
 
-    private readonly TrenchMarks _marks = new();
+    private readonly TrenchMarks _marks = new(shape);
     private PreviewResult? _result;
     private bool _stale = true;
     private int _drawnVersion = -1;
@@ -102,7 +102,7 @@ public sealed class TrenchSight(
 
         _drawnGhost = wanted;
         return wanted is { } ghost
-            ? TrenchMarks.Ghost(PlanOf([tool.Plan.CurrentPlanStroke!]), ghost.Cursor)
+            ? _marks.Ghost(PlanOf([tool.Plan.CurrentPlanStroke!]), ghost.Cursor)
             : PlanPieceSet.Empty;
     }
 

@@ -29,7 +29,7 @@ public class TrenchSightTests
         var trench = new TrenchOptions(_plan, new TrenchLimits(1, 5, 0.5, 2, 0.25, 1, 3));
         var catalogue = Catalogue();
         _sight = new TrenchSight(
-            _selector, new TerrainTool(_plan, trench, _selector.Options(ToolKind.Terrain)), catalogue,
+            _selector, new GridShape(16, 16, 8), new TerrainTool(_plan, trench, _selector.Options(ToolKind.Terrain)), catalogue,
             new QuantityFormatter(catalogue, Languages(), new HashSet<string> { "m" }));
     }
 
