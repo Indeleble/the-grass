@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using TheGrass.Presentation.View;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using Xunit;
@@ -70,5 +72,36 @@ internal sealed class FakeGrid<T>(LayerId layer, int chunkCount)
         }
 
         return chunks;
+    }
+}
+
+/// <summary>Remembers what the road field asked to draw.</summary>
+internal sealed class RecordingRoadTarget : IRoadFieldTarget
+{
+    public List<int> Written { get; } = [];
+
+    public List<int> Removed { get; } = [];
+
+    public Dictionary<int, RoadFieldTile> Tiles { get; } = [];
+
+    public int Commits { get; private set; }
+
+    public int Calls => Written.Count + Removed.Count + Commits;
+
+    public void WriteTile(int chunkIndex, RoadFieldTile tile)
+    {
+        Written.Add(chunkIndex);
+        Tiles[chunkIndex] = tile;
+    }
+
+    public void RemoveTile(int chunkIndex) => Removed.Add(chunkIndex);
+
+    public void CommitTiles() => Commits++;
+
+    public void Clear()
+    {
+        Written.Clear();
+        Removed.Clear();
+        Commits = 0;
     }
 }

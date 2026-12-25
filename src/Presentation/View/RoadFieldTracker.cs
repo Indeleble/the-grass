@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.View;
 
@@ -51,16 +52,33 @@ public sealed class RoadFieldTracker
     private static bool Same(RoadFieldSection left, RoadFieldSection right) =>
         left.WidthMm == right.WidthMm && left.Kind == right.Kind && left.Axis.SequenceEqual(right.Axis);
 
+    // Segment by segment, with the same test as the tiles: the box of a whole road is mostly ground without it, and each
+    // chunk marked in vain would take a place in the capped batch of a frame.
     private void Mark(SortedSet<int> marked, RoadFieldSection section)
     {
-        var reach = section.ReachWith(_settings.MarginMm);
-        var (west, east) = ChunksOf(reach.MinX, reach.MaxX, _chunksX);
-        var (north, south) = ChunksOf(reach.MinZ, reach.MaxZ, _chunksZ);
+        var reach = section.ReachMm(_settings.MarginMm);
+        var axis = section.Axis;
+        var start = axis[0];
+        for (var i = Math.Min(1, axis.Count - 1); i < axis.Count; i++)
+        {
+            MarkSegment(marked, start, axis[i], reach);
+            start = axis[i];
+        }
+    }
+
+    private void MarkSegment(SortedSet<int> marked, Mm2 start, Mm2 end, long reach)
+    {
+        long side = _settings.ChunkSideMm;
+        var (west, east) = ChunksOf(Math.Min(start.X, end.X) - reach, Math.Max(start.X, end.X) + reach, _chunksX);
+        var (north, south) = ChunksOf(Math.Min(start.Z, end.Z) - reach, Math.Max(start.Z, end.Z) + reach, _chunksZ);
         for (var z = north; z <= south; z++)
         {
             for (var x = west; x <= east; x++)
             {
-                marked.Add((z * _chunksX) + x);
+                if (new RoadFieldSquare(x * side, z * side, side).IsReachedBy(start, end, reach))
+                {
+                    marked.Add((z * _chunksX) + x);
+                }
             }
         }
     }
