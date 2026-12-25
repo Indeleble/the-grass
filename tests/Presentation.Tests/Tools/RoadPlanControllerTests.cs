@@ -36,7 +36,7 @@ public class RoadPlanControllerTests
     private static readonly ImmutableArray<int> AllChunksRegion = [.. Enumerable.Range(0, AllChunks)];
 
     private readonly PublisherRegistry _registry = new();
-    private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
+    private CaptureBuilder _capture = new(Shape, Margin, FillDepths);
     private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
     private readonly ScriptedEvaluator _evaluator = new();
     private readonly FakeInbox _inbox = new();
@@ -369,6 +369,66 @@ public class RoadPlanControllerTests
         Assert.Contains(7, interest.ToolRegionChunks);
     }
 
+    // The platform of a T sticks out of the stroke along the joined road, and its banks reach as far as any other.
+    [Fact]
+    public void Declare_HoldsTheBanksOfThePlatformOfAJunction()
+    {
+        AddBuiltRoad(new Mm2(40_000, 40_000), new Mm2(70_000, 40_000));
+        var controller = WithNoMargin(new TestRules(), maxBatterM: 40);
+        _plan.PlacePoint(52, 40);
+        _plan.PlacePoint(52, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The stroke and its own banks stop 1.25 m short of chunk 7; the platform does not.
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
+    // The same between two strokes of one plan, with no road of the network.
+    [Fact]
+    public void Declare_HoldsTheBanksOfThePlatformBetweenTwoStrokes()
+    {
+        var controller = WithNoMargin(new TestRules(), maxBatterM: 40);
+        _plan.PlacePoint(48, 40);
+        _plan.PlacePoint(53, 40);
+        _plan.FinishStroke();
+        _plan.PlacePoint(52, 40);
+        _plan.PlacePoint(52, 56);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        Assert.Contains(7, interest.ToolRegionChunks);
+    }
+
+    // A crossing halfway between two samples of a diagonal is 11.3 m from both, and the nodes may be close.
+    [Fact]
+    public void Declare_FindsACrossingBetweenTwoSamplesOfADiagonal()
+    {
+        AddBuiltRoad(new Mm2(36_000, 124_000), new Mm2(124_000, 36_000));
+        var controller = WithNoMargin(new TestRules { MinNodeSpacingMm = 500 }, maxBatterM: 0);
+        _plan.PlacePoint(56, 56);
+        _plan.PlacePoint(120, 120);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The far ends of the road, in chunks the stroke does not reach.
+        Assert.Contains(7, interest.ToolRegionChunks);
+        Assert.Contains(13, interest.ToolRegionChunks);
+    }
+
+    // The margin of the region would hide what the reach itself has to declare.
+    private RoadPlanController WithNoMargin(IRoadRulesReader rules, double maxBatterM)
+    {
+        _capture = new CaptureBuilder(Shape, marginChunks: 0, FillDepths);
+        Publish(7);
+        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape, maxBatterM);
+
+        return new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+    }
+
     private void AddBuiltRoad(Mm2 from, Mm2 to)
     {
         var stroke = new Stroke([new StrokePoint(from), new StrokePoint(to)], [default(Primitive)]);
@@ -569,7 +629,7 @@ public class RoadPlanControllerTests
 
     private sealed class TestRules : IRoadRulesReader
     {
-        public int MinNodeSpacingMm => 1000;
+        public int MinNodeSpacingMm { get; init; } = 1000;
 
         public int MaxRoadWidthMm => 4000;
 
