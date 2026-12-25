@@ -275,14 +275,12 @@ public sealed class JunctionContinuedBranchTests
         Assert.Throws<ArgumentException>(() => Build(branches));
     }
 
-    // A road of two lines in line that ends on another junction, beside one that ends before it, level or past it.
+    // A road of two lines in line that ends on another junction, beside one that ends before it or level with it.
     [Theory]
     [InlineData(8_000, true)]
     [InlineData(26_000, true)]
-    [InlineData(40_000, true)]
     [InlineData(8_000, false)]
     [InlineData(26_000, false)]
-    [InlineData(40_000, false)]
     public void Merge_ContinuationInLineToAnotherJunction_HasTheSameEdgesInBoth(int otherMm, bool splitIsFirst)
     {
         var stretches = Bent(-90, 12_000, throughAnArc: false, 0, lastMm: 14_000);
@@ -313,6 +311,100 @@ public sealed class JunctionContinuedBranchTests
         Assert.Equal(Describe(Assert.Single(CompoundJunction.Merge(nodes, Shape, Limits))), Describe(junctions[0]));
         Assert.Equal(Describe(Assert.Single(CompoundJunction.Merge([far], Shape, Limits))), Describe(junctions[1]));
     }
+
+    // Two crossings 6.9 m apart, closer than the distance that fuses them, joined by a line, an arc and a line. The road
+    // bends between them, so they stay two while both cuts fit in it, and both draw the same chain.
+    [Theory]
+    [InlineData(TurnDegrees)]
+    [InlineData(-TurnDegrees)]
+    public void Merge_CloseCrossingsJoinedThroughACurve_StayTwoWithTheSameChain(double turnDegrees)
+    {
+        var chain = Bent(-90, FirstLineMm, throughAnArc: true, turnDegrees, lastMm: FirstLineMm);
+        JunctionNode[] nodes = [TeeAt(10, X, 0, chain, Width), FarTee(12, X, chain, Width)];
+        Assert.True(Apart(X, chain) < Limits.MinDistance.Between(Width, Width));
+
+        AssertSameChainFromBothEnds(nodes, X, chain, pastMm: 3_000);
+        Assert.Equal(CompoundJunction.Merge(nodes, Shape, Limits).Select(Describe), Reversed(nodes).Select(Describe));
+    }
+
+    // The same, with less road between them than the two cuts ask for, though each of them fits alone.
+    [Theory]
+    [InlineData(TurnDegrees)]
+    [InlineData(-TurnDegrees)]
+    public void Merge_ChainShorterThanBothCuts_OverlapsInBoth(double turnDegrees)
+    {
+        var chain = Bent(-90, 1_000, throughAnArc: true, turnDegrees, lastMm: 1_000);
+        JunctionNode[] nodes = [TeeAt(10, X, 0, chain, Width), FarTee(12, X, chain, Width)];
+        Assert.All(nodes, node => Assert.Null(Assert.Single(CompoundJunction.Merge([node], Shape, Limits)).Cause));
+
+        var junctions = CompoundJunction.Merge(nodes, Shape, Limits);
+
+        Assert.Equal(2, junctions.Length);
+        Assert.All(junctions, AssertOverlaps);
+        Assert.Equal(junctions.Select(Describe), Reversed(nodes).Select(Describe));
+    }
+
+    // CA-H079b3-4 (guard): the same two crossings as in the first test, joined by one line, are one junction.
+    [Fact]
+    public void Merge_CloseCrossingsJoinedByALine_AreFused()
+    {
+        var apart = Apart(X, Bent(-90, FirstLineMm, throughAnArc: true, TurnDegrees, lastMm: FirstLineMm));
+        JunctionStretch[] line = [new(At(-90, apart))];
+
+        var junction = Assert.Single(CompoundJunction.Merge(
+            [TeeAt(10, X, 0, line, Width), TeeAt(12, line[0].End, 0, [new(X)], Width)], Shape, Limits));
+
+        Assert.Null(junction.Cause);
+    }
+
+    // Two crossings fused by a short road between them, and a chain that goes round from one to the other: the platform
+    // does not cover the chain, so it cannot be left out as the road between them is.
+    [Fact]
+    public void Merge_ChainBetweenNodesFusedByAnotherRoad_Overlaps()
+    {
+        var chain = StretchesOf(PathFrom(-90).Line(6_000).Arc(90).Arc(90).Line(6_000).Build());
+        var other = chain[^1].End;
+        JunctionNode[] nodes =
+        [
+            new(10, X, [new(1, At(180, FarMm), Width), new(2, other, Width), BranchAlong(Bending, chain, Width)]),
+            new(11, other,
+            [
+                new(2, X, Width),
+                new(3, Moved(At(0, FarMm), other), Width),
+                BranchAlong(Bending, Backwards(X, chain), Width),
+            ]),
+        ];
+
+        AssertOverlaps(Assert.Single(CompoundJunction.Merge(nodes, Shape, Limits)));
+    }
+
+    // A straight road ends on another junction; the one beside it goes past that junction and then bends. It would run
+    // through the platform there without joining it, so the pair cannot be drawn.
+    [Theory]
+    [InlineData(TurnDegrees, true)]
+    [InlineData(-TurnDegrees, true)]
+    [InlineData(TurnDegrees, false)]
+    [InlineData(-TurnDegrees, false)]
+    public void Merge_RoadBesideAnotherThatPassesItsFarJunction_Overlaps(double turnDegrees, bool bentIsFirst)
+    {
+        const int StraightMm = 20_000;
+        var nodes = SideBySide(0, bentIsFirst, Bent(-90, 30_000, throughAnArc: true, turnDegrees), StraightMm);
+        var start = nodes[bentIsFirst ? 1 : 0].Position;
+        var end = Moved(At(-90, StraightMm), start);
+        var far = TeeAt(12, end, 0, [new(start)], Widest);
+        far.Branches[^1] = far.Branches[^1] with { SegmentId = Unbent };
+
+        AssertOverlaps(CompoundJunction.Merge([.. nodes, far], Shape, Limits)[0]);
+    }
+
+    private static void AssertOverlaps(CompoundJunction junction)
+    {
+        Assert.Null(junction.Pieces);
+        Assert.Equal(new JunctionCause(JunctionLimits.OverlapReason, 0, 0), junction.Cause);
+    }
+
+    private static int Apart(Mm2 start, JunctionStretch[] chain) =>
+        (int)Math.Sqrt(StrokeNodesTests.DistanceSquared(start, chain[^1].End));
 
     private static JunctionPieces? Build(JunctionBranch[] branches) => JunctionBuilder.Build(Node, X, branches, Shape);
 
@@ -496,7 +588,8 @@ public sealed class JunctionContinuedBranchTests
     }
 
     // The strip of the chain in both junctions follows it and, but for its two square ends, has the same vertices.
-    private static void AssertSameChainFromBothEnds(JunctionNode[] nodes, Mm2 start, JunctionStretch[] chain)
+    private static void AssertSameChainFromBothEnds(
+        JunctionNode[] nodes, Mm2 start, JunctionStretch[] chain, int pastMm = 10_000)
     {
         var junctions = CompoundJunction.Merge(nodes, Shape, Limits);
         Assert.Equal(2, junctions.Length);
@@ -511,7 +604,7 @@ public sealed class JunctionContinuedBranchTests
         Mm2[] Between(CompoundJunction junction) =>
         [
             .. ContourOf(junction.Pieces!, JunctionPieceKind.Strip, Bending)
-                .Where(point => IsPast(start, point) && IsPast(chain[^1].End, point))
+                .Where(point => IsPast(start, point, pastMm) && IsPast(chain[^1].End, point, pastMm))
                 .OrderBy(point => point.Z).ThenBy(point => point.X),
         ];
 
@@ -519,8 +612,9 @@ public sealed class JunctionContinuedBranchTests
         Assert.Equal(Between(junctions[0]), Between(junctions[1]));
     }
 
-    // Past any cut or shared border of the tests, short of the first bend.
-    private static bool IsPast(Mm2 node, Mm2 point) => StrokeNodesTests.DistanceSquared(node, point) > 10_000L * 10_000;
+    // Past any cut or shared border of the test, short of the first bend.
+    private static bool IsPast(Mm2 node, Mm2 point, int pastMm) =>
+        StrokeNodesTests.DistanceSquared(node, point) > (long)pastMm * pastMm;
 
     private static Mm2 At(double headingDegrees, int alongMm) =>
         PathFrom(headingDegrees).Line(alongMm).Build().Points[1].Position;

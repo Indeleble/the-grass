@@ -20,6 +20,9 @@ public class CompoundJunctionTests
     private const int MaxBranches = 5;
     private const int MinNodeSpacingMm = 2_000;
 
+    // What rounding both roads of a pair to the grid may add to their length.
+    private const int PastMm = 3;
+
     // CU-07: two T on opposite sides 3 m apart, 4 m wide.
     [Fact]
     public void Merge_TwoTeesThreeMetresApart_GivesOneJunctionOfFourBranches()
@@ -394,7 +397,6 @@ public class CompoundJunctionTests
     // Whatever the length of the road it shares with, both junctions draw the same strip between their cuts.
     [Theory]
     [InlineData(20_000)]
-    [InlineData(30_000)]
     [InlineData(19_500)]
     [InlineData(12_000)]
     public void Merge_AbsorbedRoadToAnotherJunction_HasTheSameContourInBoth(int partnerLengthMm)
@@ -402,6 +404,21 @@ public class CompoundJunctionTests
         var nodes = Ladder(new(90, 4_000, 3_000, 90, 20_000, partnerLengthMm, PartnerJoins: false));
 
         AssertSameStretch(nodes, segmentId: 100);
+    }
+
+    // The road of the pair goes through the far junction without joining it: that cannot be built (TD-442).
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Merge_PartnerPastTheFarJunction_Overlaps(bool mirrored)
+    {
+        var nodes = Ladder(new(90, 4_000, 3_000, 90, 20_000, 30_000, PartnerJoins: false));
+        if (mirrored)
+        {
+            nodes = [.. nodes.Select(Mirrored)];
+        }
+
+        AssertPartnerOverlaps(nodes);
     }
 
     // CA-GEO018-1: both roads of the pair end on the far junction, which absorbs them too.
@@ -418,7 +435,6 @@ public class CompoundJunctionTests
     // of the other road of the pair is among them.
     [Theory]
     [InlineData(20_000, false)]
-    [InlineData(30_000, false)]
     [InlineData(20_000, true)]
     public void Merge_AbsorbedRoadToAnotherJunction_GivesTheSameCellsInBoth(int partnerLengthMm, bool joins)
     {
@@ -436,7 +452,7 @@ public class CompoundJunctionTests
     }
 
     // CA-GEO018-4: any heading, width, skew and length, with the road of the pair ending free, short of or
-    // past the far junction, or on it.
+    // past the far junction, or on it. Past it there is no strip to draw.
     [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree()
@@ -444,6 +460,7 @@ public class CompoundJunctionTests
         int[] widths = [2_000, 3_000, 4_000];
         var random = new Random(18_018);
         var tried = 0;
+        var past = 0;
 
         while (tried < 600)
         {
@@ -460,11 +477,26 @@ public class CompoundJunctionTests
             var partner = joins || tried % 3 == 1 ? length : random.Next(10_000, 35_000);
             var ladder = new LadderShape(random.Next(0, 360), widthMm, apartMm, skew, length, partner, joins);
 
-            var failure = Record.Exception(() => AssertSameStretch(Ladder(ladder), segmentId: 100));
+            var beyondMm = (apartMm * Math.Cos(skew * Math.PI / 180)) + partner - length;
+            var goesPast = !joins && beyondMm > PastMm;
+            var failure = Record.Exception(() =>
+            {
+                if (goesPast)
+                {
+                    AssertPartnerOverlaps(Ladder(ladder));
+                }
+                else
+                {
+                    AssertSameStretch(Ladder(ladder), segmentId: 100);
+                }
+            });
 
             Assert.True(failure is null, $"{ladder}: {failure?.Message}");
             tried++;
+            past += goesPast ? 1 : 0;
         }
+
+        Assert.InRange(past, 100, 300);
     }
 
     // Determinism with the far junction.
@@ -740,6 +772,28 @@ public class CompoundJunctionTests
 
         return [.. nodes];
     }
+
+    // Only the junction where the pair starts knows that one of its roads goes through the other junction.
+    private static void AssertPartnerOverlaps(JunctionNode[] nodes)
+    {
+        var junction = Merge(nodes)[0];
+
+        Assert.Null(junction.Pieces);
+        Assert.Equal(new JunctionCause("overlap", 0, 0), junction.Cause);
+    }
+
+    // Seen in a mirror along the X axis of the grid: what was on the left is on the right.
+    private static JunctionNode Mirrored(JunctionNode node) => node with
+    {
+        Position = Mirrored(node.Position),
+        Branches = [.. node.Branches.Select(branch => branch with
+        {
+            End = Mirrored(branch.End),
+            SagittaMm = -branch.SagittaMm,
+        })],
+    };
+
+    private static Mm2 Mirrored(Mm2 point) => new((2 * Node.X) - point.X, point.Z);
 
     // Between the cuts of its two junctions the strip of the segment has the very same vertices in both.
     private static void AssertSameStretch(JunctionNode[] nodes, long segmentId)
