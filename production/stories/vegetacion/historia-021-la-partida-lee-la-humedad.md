@@ -24,7 +24,7 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] `ICellMoisture` da la H de la foto del día y dice si hay foto. Sin humedad (partida con agua en GPU hasta hidrología 039c) lo dice: 0 % no se confunde con «no hay dato».
+- [ ] `ICellMoisture` da la H de la foto del día y dice si hay foto. Sin humedad (partida con agua en GPU hasta hidrología 039e) lo dice: 0 % no se confunde con «no hay dato».
 - [ ] `soil_moisture` sale de los sistemas ausentes cuando hay foto.
 - [ ] En el cierre del día d todos leen la foto de d; un doble que la entrega tarde no cambia el hash.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.

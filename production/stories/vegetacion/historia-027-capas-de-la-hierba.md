@@ -1,41 +1,33 @@
 # Historia 027: La hierba de cada celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada (007)
+> **Estado**: Bloqueada (007) — 2 archivos de producción contados contra `4366270e` (r781); Lista en cuanto la 007 esté hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/vegetacion-027-capas-de-la-hierba
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
-**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Condición previa**: ninguna (`src/Simulation/Vegetation/` ya existe y está autorizada).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Reglas 1 y 15; F8
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-40 (rangos de h)
 **Requisitos**: —
 **ADR**: [ADR-0008](../../../docs/40-decisiones/adr-0008-rejilla-del-terreno.md) — rejilla del terreno (estado: aprobado); [ADR-0002](../../../docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md) — bucle, fases, orden y hash (estado: aprobado)
-**Resumen del ADR**: 0008: las capas por celda las posee su sistema, con el trozo de 16 × 16; cada capa densa nueva actualiza la tabla de D9 (tope 128 MB a 4 km); 0002: la vegetación corre en la fase 3 del paso que cierra el día, tras hidrología, con particiones fijas; el cierre entero cabe en 50 ms con 10⁵ plantas.
-**Versión del ADR**: 0008 = 2026-12-01, 0002 = 2026-12-01
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna
-**Reglas del manifiesto (esta capa)**:
-- Obligatorio: determinista; valores en `data/`; escribir solo el estado propio.
-- Prohibido: Godot, `float`, `Random` y fechas del sistema en `Simulation`.
-- Límite: ≤ 5 archivos de producción.
+**Resumen del ADR**: 0008: las capas por celda las posee su sistema, con el trozo de 16 × 16; tope de 128 MB a 4 km (tabla D9); 0002: la vegetación corre en la fase 3, tras hidrología.
+**Ensamblado**: Simulation · **APIs de Godot**: Ninguna
+**Reglas del manifiesto**: determinista; valores en `data/`; escribir solo el estado propio; sin Godot, `float`, `Random` ni fechas del sistema.
 
 ## Criterios de aceptación
-- [ ] Cada celda guarda la cobertura de hierba h, su biomasa seca (regla 15) y su humedad efectiva: tres capas densas `uint16`, 24 MB a 4 km.
-- [ ] h y la seca se guardan en la misma unidad entera, 1/3.000 de una cobertura plena (0,1 g/m² con `biomasa_herb_kg_m2` 0,3): lo que h baja es exactamente lo que la seca sube. Tras 10 años de subidas y bajadas en una celda, la diferencia entre lo agostado y lo guardado es 0.
-- [ ] La seca admite unos 21 agostamientos completos. Lo que ya no cabe se devuelve para entregarlo como materia orgánica (028): nunca se pierde ni da la vuelta.
-- [ ] Con 104 MB ya contados, la rejilla queda en 128 MB a 4 km, justo el tope, como dice la tabla de D9 (fila añadida el 2026-12-24).
-- [ ] El hash incluye las tres capas; un test por capa.
-- [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+- [ ] Cada celda guarda cobertura h, biomasa seca (regla 15) y humedad efectiva en tres capas densas `uint16`; una capa nueva empieza a 0 en todo el mapa.
+- [ ] h y la seca usan la misma unidad entera, 1/3.000 de una cobertura plena (h plena = 3.000): al agostar n unidades, h baja n y la seca sube n. Tras 3.600 subidas y bajadas en una celda con semilla fija, agostado − guardado = 0.
+- [ ] La seca llega a 65.535: tras 21 agostamientos completos (63.000) cabe todo; el 22.º guarda 2.535 y devuelve 465. Nunca da la vuelta.
+- [ ] A 4 km (2.048 × 2.048) las tres capas ocupan 25.165.824 bytes (6 por celda), la cifra de la tabla D9.
+- [ ] El hash incluye las tres capas: un test por capa (cambiar una sola celda cambia el hash).
 
 ## Notas de implementación
-- `[PREGUNTA: aplicada la recomendada]` La unidad 1/3.000 es una constante técnica comentada: da un error de h de 0,0002 por día y no depende de la biomasa de `data/`.
-- No espera al spike de ecología: el reparto del trabajo diario es de la 028 y no cambia qué se guarda.
-- La capa del coeficiente de consumo ya no compite por la memoria: es de la 033, después del MVP. Quien la retome no tiene sitio libre bajo el tope, salvo los 4 MB reservados a las copas.
+- `[PREGUNTA: aplicada la recomendada]` La unidad 1/3.000 es una constante técnica comentada: error de h de 0,0002 por día, independiente de la biomasa de `data/`.
 - La seca se acumula sin pudrirse hasta que haya descomposición (F10, después del MVP).
 
 ## Fuera de alcance
@@ -55,8 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 007.
-- Desbloquea: 028.
+- Depende de: 007. Desbloquea: 028. No comparte archivos con hidrología.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

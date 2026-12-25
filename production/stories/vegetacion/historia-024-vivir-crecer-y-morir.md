@@ -34,7 +34,7 @@
 
 ## Notas de implementación
 - Los valores de sequía son los de la especificación aprobada, provisionales hasta la 025. Con ellos un solo verano no mata un chopo (spike, H6): es lo esperado, no un fallo.
-- En el juego real, con el agua en la GPU, no se nota hasta hidrología 039c.
+- En el juego real, con el agua en la GPU, no se nota hasta hidrología 039e.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
