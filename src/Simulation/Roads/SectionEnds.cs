@@ -182,8 +182,7 @@ internal sealed class SectionEnds
     private PlanFoot? ClosestOnThePlan(StrokePoint point, Touch? startTouch, Func<int, Mm2, bool> isWanted)
     {
         var axes = _section.PlanAxes;
-        return RoadPlanEndJoins.OnThePlan(
-                _section.Plan, axes, _section.Index, _section.Rules, point.Position, isWanted) is { } other
+        return RoadPlanEndJoins.OnThePlan(_section, point.Position, isWanted) is { } other
             && !IsAlongTheStart(new(true, other.Section, other.Foot, axes[other.Section]), startTouch)
                 ? new(other.Section, other.Foot)
                 : null;

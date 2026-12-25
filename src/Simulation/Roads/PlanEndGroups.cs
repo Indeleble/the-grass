@@ -5,13 +5,16 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>
 /// The stop of each end of a plan: the ends that join each other, directly or through others, share one (rule 11,
-/// «Unión de extremos»; story 074). An end the network places stays there. The rest of its group take, in this
-/// order: that place; a new node at a foot on the inside of a section of the plan; a drawn point, of an end that
-/// reaches for no other when there is one (story 069). Ties go to the first (section, end) of the plan.
+/// «Unión de extremos»; story 074). The group takes, in this order: the place the network gives one of its ends; a
+/// new node at a foot on the inside of a section of the plan; a drawn point, of an end that reaches for no other
+/// when there is one (story 069). Ties go to the first (section, end) of the plan. Each end reaches for one other
+/// at most, and one the network places for none, so a group never has two places on the network.
 /// </summary>
 internal static class PlanEndGroups
 {
     public static int EndIndex(int section, bool isItsEnd) => (2 * section) + (isItsEnd ? 1 : 0);
+
+    private static int SectionOf(int endIndex) => endIndex / 2;
 
     /// <returns>
     /// The stops of the start and the end of each section, and the ends moved onto the inside of another one, which
@@ -64,18 +67,19 @@ internal static class PlanEndGroups
         var shared = network ?? SharedNode(ends, members, foot);
         foreach (var i in members)
         {
-            stops[i] = ends[i].Network ?? shared;
+            stops[i] = shared;
             if (foot is { } on)
             {
-                joins.Add(new(i / 2, on.Section, on.Foot));
+                joins.Add(new(SectionOf(i), on.Section, on.Foot));
             }
         }
     }
 
-    // A section with an end in the group cannot also pass through its node: it would cross itself there.
+    // [PREGUNTA: aplicada la recomendada] Not on a section with an end in the group: that end would be moved back
+    // to the middle of its own section, cutting it short.
     private static PlanFoot? FootOfTheGroup(ProposedEnd[] ends, int[] members) =>
         members.Select(i => ends[i].Interior)
-            .FirstOrDefault(foot => foot is { } on && members.All(i => i / 2 != on.Section));
+            .FirstOrDefault(foot => foot is { } on && members.All(i => SectionOf(i) != on.Section));
 
     private static RoadStop SharedNode(ProposedEnd[] ends, int[] members, PlanFoot? foot)
     {
