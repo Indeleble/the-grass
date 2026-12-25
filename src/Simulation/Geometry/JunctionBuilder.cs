@@ -17,7 +17,7 @@ public static class JunctionBuilder
     /// </summary>
     /// <exception cref="ArgumentException">
     /// Fewer than two branches, a width that is not positive, two branches of one segment, a branch ending on
-    /// the node or a sagitta longer than half its chord.
+    /// the node, a stretch ending where it starts or a sagitta longer than half its chord.
     /// </exception>
     public static JunctionPieces? Build(
         long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape) =>
@@ -436,10 +436,15 @@ internal enum BranchSide
     Left = 1,
 }
 
-/// <summary>A branch seen from its node: the way it leaves and its sampled axis, with whole lengths.</summary>
+/// <summary>
+/// A branch seen from its node: the way it leaves and its sampled axis, continuation included, with whole lengths.
+/// </summary>
 internal sealed class BranchAxis
 {
     private readonly Mm2[] _axis;
+
+    // For each chord of the axis, whether it is a whole line and not a part of an arc.
+    private readonly bool[] _isLine;
     private readonly long[] _lengths;
     private Mm2? _sharedRightStart;
     private Border? _rightBorder;
@@ -455,8 +460,7 @@ internal sealed class BranchAxis
         Heading = HeadingOf(node, branch);
         HeadingLength = LengthBetween(node, Heading);
 
-        _axis = new Mm2[ArcSampling.ChordCount(node, branch.End, branch.SagittaMm) + 1];
-        ArcSampling.WriteVertices(node, branch.End, branch.SagittaMm, _axis);
+        (_axis, _isLine) = AxisThrough(node, branch);
         _lengths = new long[_axis.Length];
         for (var i = 1; i < _axis.Length; i++)
         {
@@ -466,6 +470,7 @@ internal sealed class BranchAxis
 
     public Mm2 Node { get; }
 
+    /// <summary>Whether it leaves the node along a line; it may bend further on, in its continuation.</summary>
     public bool IsStraight { get; }
 
     public long SegmentId { get; }
@@ -710,8 +715,8 @@ internal sealed class BranchAxis
 
     private Border? BorderOn(BranchSide side) => side == BranchSide.Right ? _rightBorder : _leftBorder;
 
-    // The way of the road at a vertex of its axis: the tangent at the node, the last chord at the end and the
-    // mean of the two chords that meet at any other.
+    // The way of the road at a vertex of its axis: the tangent at the node, the last chord at the end, the line
+    // where a line meets an arc, so that its edges stay parallel to it, and the mean of the two chords at any other.
     private (double X, double Z) WayAt(int vertex)
     {
         if (vertex == 0)
@@ -726,8 +731,39 @@ internal sealed class BranchAxis
         }
 
         var after = Unit(_axis[vertex], _axis[vertex + 1]);
+        if (_isLine[vertex - 1] != _isLine[vertex])
+        {
+            return _isLine[vertex] ? after : before;
+        }
 
         return Normalised(before.X + after.X, before.Z + after.Z);
+    }
+
+    // The vertices of the first line or arc and of those it goes on through, each joint written once.
+    private static (Mm2[] Axis, bool[] IsLine) AxisThrough(Mm2 node, JunctionBranch branch)
+    {
+        JunctionStretch[] stretches = [new(branch.End, branch.SagittaMm), .. branch.Continuation.Span];
+        var axis = new List<Mm2> { node };
+        var isLine = new List<bool>();
+        foreach (var stretch in stretches)
+        {
+            Predicates.RequireDirection(axis[^1], stretch.End, nameof(branch));
+            foreach (var vertex in Sampled(axis[^1], stretch).AsSpan(1))
+            {
+                axis.Add(vertex);
+                isLine.Add(stretch.SagittaMm == 0);
+            }
+        }
+
+        return ([.. axis], [.. isLine]);
+    }
+
+    private static Mm2[] Sampled(Mm2 start, JunctionStretch stretch)
+    {
+        var vertices = new Mm2[ArcSampling.ChordCount(start, stretch.End, stretch.SagittaMm) + 1];
+        ArcSampling.WriteVertices(start, stretch.End, stretch.SagittaMm, vertices);
+
+        return vertices;
     }
 
     private static Mm2 HeadingOf(Mm2 node, JunctionBranch branch)
