@@ -395,6 +395,29 @@ public class RoadPlanControllerTests
         Assert.Equal(Enumerable.Range(0, 12), interest.ToolRegionChunks);
     }
 
+    // An arc leaves its chord far behind: the region follows the arc.
+    [Fact]
+    public void Declare_HoldsTheChunksUnderAnArc()
+    {
+        var (from, to) = (new Mm2(2_000, 8_000), new Mm2(122_000, 8_000));
+        var sagitta = MiddleOfArc(from, to, 60_000).Z > from.Z ? 60_000 : -60_000;
+        _plan.PlacePoint(2, 8);
+        _plan.PlaceArc(122, 8, new PlanSpan(new Primitive(sagitta)));
+        _plan.FinishStroke();
+
+        var interest = _controller.Declare(ViewInterest.None);
+
+        var middle = Shape.ChunkOf(Shape.CellContaining(MiddleOfArc(from, to, sagitta)));
+        Assert.Contains(middle.Value, interest.ToolRegionChunks);
+    }
+
+    private static Mm2 MiddleOfArc(Mm2 from, Mm2 to, int sagittaMm)
+    {
+        var vertices = new Mm2[ArcSampling.ChordCount(from, to, sagittaMm) + 1];
+        ArcSampling.WriteVertices(from, to, sagittaMm, vertices);
+        return vertices[vertices.Length / 2];
+    }
+
     // The controller asks first for the executor of the view and then for that of the revalidation.
     private RoadPlanController NewController(IRoadRulesReader? rules, bool holdTheView = false)
     {
