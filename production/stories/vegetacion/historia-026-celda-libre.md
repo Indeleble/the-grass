@@ -1,7 +1,7 @@
 # Historia 026: Dónde puede crecer algo
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-24
 
 ## Contexto
-**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Condición previa**: permiso para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (dado por el usuario el 2026-12-24).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Regla 18
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-05 (roca), CA-46
 **Requisitos**: —
@@ -25,7 +25,7 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Una celda no es libre si es de roca, muro, pared, edificio, camino construido, acopio, obra en curso o tiene un montón suelto (CA-46). Al quitar el montón, vuelve a serlo.
+- [ ] Una celda no es libre si es de roca, muro, pared, edificio, camino construido, acopio, obra en curso o tiene un montón suelto (CA-46). Al quitar el montón, vuelve a serlo. Bajo una pasarela la celda es libre (usuario, 2026-12-24: «crece hierba debajo pasarela pero menos si hay menos luz»; la reducción por luz no es de esta historia).
 - [ ] Con agua visible no es libre.
 - [ ] Una celda excavada hasta un fondo sin suelo sí es libre (CA-47).
 - [ ] La respuesta sale de los dueños de cada dato: la vegetación no guarda copia.
@@ -40,6 +40,11 @@
 
 ## Archivos
 - src/Simulation/Vegetation/FreeCells.cs (nuevo)
+- src/Simulation/Roads/RoadSurfaceCells.cs (nuevo, arreglo de la previa r766)
+- src/Simulation/World/Terraforming/Stockpiles.cs
+- src/Simulation/World/Terrain/StrataColumnView.cs
+- src/Simulation/World/Terrain/TerrainPublisher.cs
+- Test: tests/Simulation.Tests/Vegetation/FreeCellsRoadTests.cs (nuevo)
 - Test: tests/Simulation.Tests/Vegetation/FreeCellsTests.cs (nuevo)
 
 ## Casos de prueba
@@ -47,8 +52,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `7ee2a530`, `IsFree` siempre cierto): `IsFree_OfAWalledCell_IsFalse`, `Assert.False() Failure Expected: False Actual: True`, y lo mismo en roca, camino, agua, obra en curso y edificio.
+**Verde final**: `FreeCellsTests` 25/25; rápidas de la solución en verde (Simulation 9402 y 1 omitida, Presentation 2408). CA-05 roca (`…SubstrateOfTheTopLayer`, `…UnderAFill`), CA-46 (`…LoosePile…`), CA-47 (`…DugDownToTheBottom`), muro, agua, camino, acopio, obra y edificio, cada uno con su test.
+**Arreglos de la previa r766**: S1, fallo inicial (commit `50ed9bd5`, `CoversGround` siempre falso) `IsFree_UnderTheWidthOfASection_FollowsWhetherItsWorksStarted` e `IsFree_OnBothPartsOfASplitRoad_IsFalse`, `Assert.Equal() Failure Expected: False Actual: True`. m1, `IsFree_OfAFloodedCell_IsFalse` (cobertura de código ya correcto): con `== Wet` en lugar de `>= Wet` falla solo ese test. Verde: `Vegetation` 104/104.
+
+## Revisión de código
+Autorrevisión (2026-12-24), tras `comprobar-premisas` (sin hallazgos) y `dotnet format --verify-no-changes`. Veredicto: APROBADA.
+- Sin copia: cada respuesta sale del dueño (terreno, agua, montones, acopios, caminos, obras). Un dueño que un mundo no tiene no ocupa nada; los edificios no existen aún y entran por `IRoadObstacleReader`.
+- Muro = subida de obstáculo de la celda (un muro enterrado hasta la coronación ya no cuenta); pared de roca y capa de roca = sustrato a la vista de tipo roca.
+- Camino: solo bajo su ancho y con la obra empezada, leído de la red (`RoadSurfaceCells`), tenga encargo o no; en los taludes sí crece hierba. Bajo pasarela la celda es libre. La red aún no recuerda qué tramo es pasarela: entra por `IRoadDecks` y lo conecta caminos 010d (CA-H010d-R4). Además, `NoSowing` y la celda de una acequia no son libres (ADR-0008, N1).
+- Refactor aparte: `StrataColumnView.SubstrateInSight` (estaba privado en `TerrainPublisher`). `Stockpiles.Covers` evita reservar memoria por celda.
+- Para 028 (criterio de coste): los caminos se resuelven una vez por cambio de la red, pero `WorkOrders.TryGetUnfinishedAt` recorre todos los encargos y `Stockpiles.Covers` todos los acopios en cada celda. La medida lleva caminos, encargos y acopios.
+- Conectar los dueños reales en la raíz es de 028/029.
 
 ## Dependencias
 - Depende de: Ninguna.

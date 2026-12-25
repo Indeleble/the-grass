@@ -1,7 +1,7 @@
 # Historia 002: La hierba y la fertilidad de cada sustrato en datos
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-24
 
 ## Contexto
-**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Condición previa**: permiso para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (dado por el usuario el 2026-12-24).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Parámetros», «Globales»; regla 15; F3 (F de cada sustrato)
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), N/A (datos)
 **Requisitos**: —
@@ -51,8 +51,15 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `759bdb04`): `BaseData_Grass_IsThatOfTheSpecification`, `Assert.Contains() Failure: Item not found in collection … Not found: "vegetation"` (las 31 pruebas en rojo).
+**Verde final**: `VegetationParametersTests` 32/32; rápidas de la solución en verde (Simulation 9402 y 1 omitida, Presentation 2408); lentas de `Content`, `Session` y `SimCli` 438/438. Criterios: valores aprobados (`BaseData_Grass…`), fertilidad por sustrato y sustrato de tierra sin ella o roca con ella (`BaseData_SoilSubstrates…`, `Load_SoilSubstrateWithoutFertility…`, `Load_RockWithFertility…`), rangos seguros (`Load_ValueOutOfItsSafeRange…`, `Load_FertilityOutOfItsRange…`).
+
+## Revisión de código
+Autorrevisión (2026-12-24), tras `comprobar-premisas` (sin hallazgos) y `dotnet format --verify-no-changes`. Veredicto: APROBADA.
+- Restricciones que el esquema no puede escribir, en `VegetationBinding`: `h_min < h_max`, `fert_min < fert_opt`, cada sustrato de tierra con una sola fertilidad y la roca sin ella. Un sustrato desconocido lo rechaza `x-ref`.
+- La clave de un error anidado es la ruta completa (`substrate_fertility.4.substrate`).
+- Un mod que añada un sustrato de tierra no puede darle fertilidad (los mods no cambian archivos de parámetros) y la carga lo rechaza, como ya hace la regla de colores del terreno. Lo resuelve el sistema de suelo, que sustituye esta tabla (nota de la historia). Destino: TD-406, que se dispara con el primer mod o contenido que añada un sustrato de suelo.
+- `[PREGUNTA: aplicada la recomendada: fertilidad fija por sustrato en datos de vegetación hasta que exista el suelo]`.
 
 ## Dependencias
 - Depende de: Ninguna.

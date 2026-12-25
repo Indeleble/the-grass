@@ -96,6 +96,20 @@ public sealed partial class Stockpiles : IHashableState
         return found;
     }
 
+    /// <summary>Whether the cell is of a stockpile. Without allocating: it is asked cell by cell.</summary>
+    public bool Covers(CellIndex cell)
+    {
+        foreach (var row in _table.LiveRows)
+        {
+            if (_cells[row].Contains(cell))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public IReadOnlyList<Lot> LotsOf(StockpileId id) => _contents.LotsOf(new SiteId(_sites[RowOf(id)]));
 
     /// <summary>Everything it holds, set aside or not, in cubic centimetres.</summary>

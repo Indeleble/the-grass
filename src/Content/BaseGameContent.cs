@@ -156,6 +156,7 @@ public static class BaseGameContent
         RoadMovementBinding.Parameters,
         TerraformingBinding.Parameters,
         HydrologyBinding.Parameters,
+        VegetationBinding.Parameters,
     ];
 
     // Those the parameter files bring along are not listed: the loader takes them from their bindings.

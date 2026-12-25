@@ -1,5 +1,5 @@
 # Épica: Vegetación del MVP
-> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 45: 17 en el MVP (6 listas y 11 bloqueadas) y 28 aplazadas
+> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 45: 17 en el MVP (3 implementadas, 3 listas y 11 bloqueadas) y 28 aplazadas
 > **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios pueden cambiar con ella) · **Módulo**: Vegetación (`TheGrass.Simulation.Vegetation`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-24 a petición del usuario, sin usuario delante, sin informe de puerta de fase y sin revisión de `qa-tester` ni de `producer`.
 > **Recortada el 2026-12-24** por decisión del usuario: «Para MVP solo hierba».
@@ -14,7 +14,6 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 ## Qué falta antes de poder programar
 | Qué falta | Qué bloquea | Quién lo cierra |
 |---|---|---|
-| **Permiso P-V**: carpetas `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` | 002, 004, 007 y 026 (la otra lista, la 030b, no lo necesita) | Usuario (pregunta 1) |
 | **Humedad del suelo**: hidrología 032a → 032b → 033a → 033b, y 034a → 034b. `Lista`: las seis; 033a espera además a generación 037 (línea central del cauce). Ninguna hecha | 021, 021b, 038 | Épica de hidrología |
 | **Humedad en la tarjeta gráfica**: hidrología 035 y 039a a 039c. El juego calcula ahí el agua; hasta entonces solo tienen humedad las pruebas y SimCli | Verlo en el juego: 039 | Épica de hidrología |
 
@@ -27,7 +26,7 @@ Fuera del MVP: árboles, arbustos, matas, nopal, semillas, sombra, tala y planta
 ## Fases del MVP
 | Fase | Historias | Qué se nota al acabarla | Espera a |
 |---|---|---|---|
-| Fase 1: Las cuentas de la hierba | 002, 004, 007, 026 | Nada en pantalla: el juego sabe cuánto crece o se seca la hierba de un sitio, y está probado | P-V |
+| Fase 1: Las cuentas de la hierba | 002, 004, 007, 026 | Nada en pantalla: el juego sabe cuánto crece o se seca la hierba de un sitio, y está probado | — |
 | Fase 2: La hierba existe en la partida | 027 a 029 | Nada en pantalla: cada trozo de suelo lleva su hierba, verde y seca, y se guarda | Fase 1 |
 | Fase 3: La hierba se ve | 030 a 032b | El suelo se pinta de verde o de pajizo, con hierba de prueba | Fase 2 (la 030b, a nada) |
 | Fase 4: La hierba sigue al agua de verdad | 034, 021, 021b | En las pruebas, la ribera empieza verde y la hierba sigue al río y a las obras | 034 e hidrología 032a a 034b |
@@ -67,10 +66,10 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 002 | [La hierba y la fertilidad de cada sustrato en datos](../stories/vegetacion/historia-002-parametros-globales-y-fertilidad.md) | Datos | Lista | 0007 |
-| 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Lista | 0004 |
+| 002 | [La hierba y la fertilidad de cada sustrato en datos](../stories/vegetacion/historia-002-parametros-globales-y-fertilidad.md) | Datos | Implementada | 0007 |
+| 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Implementada | 0004 |
 | 007 | [La hierba crece y se agosta en una celda](../stories/vegetacion/historia-007-formula-de-la-hierba.md) | Lógica | Lista | 0004 |
-| 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Lista | 0008 |
+| 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Implementada | 0008 |
 | 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Bloqueada (007) | 0008, 0002 |
 | 028 | [La hierba sigue al agua cada día](../stories/vegetacion/historia-028-paso-diario-de-la-hierba.md) | Lógica | Bloqueada (027) | 0002, 0013 |
 | 029 | [La hierba en la partida: montaje y guardado](../stories/vegetacion/historia-029-hierba-en-la-partida.md) | Integración | Bloqueada (028) | 0029, 0012, 0008 |
@@ -168,7 +167,7 @@ Los ajusta la principal con el usuario (`/propagate-design-change`); aquí no se
 ## Preguntas abiertas
 Del MVP:
 
-1. `[PREGUNTA]` Permiso P-V: ¿se crean `src/Simulation/Vegetation/` y su carpeta de tests? Recomendado: sí.
+1. Resuelta (usuario, 2026-12-24): permiso dado para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/`.
 2. Resuelta (usuario, 2026-12-24: «Si»): cuatro valores fijos en `data/water/hydrology/` hasta que haya clima (4, 7, 3 y 1 mm al día, los de clima). Escrito en la especificación de hidrología, «Parámetros». Los pone la 034.
 3. `[PREGUNTA: aplicada la recomendada]` Fertilidad fija por sustrato en datos (grava 2,5; arena 7,5; limo 20; arcilla 25) hasta que haya sistema de suelo.
 5. Resuelta (usuario, 2026-12-24): «Añade la hierba». Está en la tabla de ADR-0008 D9 y la rejilla queda en 128 de 128 MB. Si se puede subir el límite, ADR-0008 pregunta 11.

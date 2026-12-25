@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/vegetacion-029-hierba-en-la-partida
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
@@ -26,6 +26,7 @@
 
 ## Criterios de aceptación
 - [ ] `GameSession` monta la hierba; SimCli y el juego usan esa misma raíz.
+- [ ] La raíz compone `FreeCells` (historia 026) con todos los dueños reales en `FreeCellSources`: agua, recursos (montones), acopios, caminos (`RoadSurfaceCells`), obras y edificios (`IRoadObstacleReader`). `RoadSurfaceCells` recibe `IRoadDecks` si caminos 010d ya está hecha. Un test en la partida comprueba que la celda bajo un camino empezado no está libre y no le crece hierba: esos dueños son opcionales y sin test uno sin montar no se notaría.
 - [ ] Un proceso diario la actualiza al cerrar el día, después de los de hidrología; la lista dorada de orden lo incluye.
 - [ ] Otro proceso, de cada paso (fase `PerStep`), lee `TerrainChangeSet` y vacía las celdas cambiadas con la operación de la 028. Solo usa los cambios si son del paso en curso. También está en la lista dorada.
 - [ ] CA-33 en la partida: una obra a mediodía deja a 0 la hierba verde y seca de sus celdas y entrega su masa **en ese mismo paso**, sin esperar al cierre del día. El test hace la obra en un paso que no cierra el día, y otro caso la hace en el que lo cierra.
