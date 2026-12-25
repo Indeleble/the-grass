@@ -80,8 +80,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Hecha | 0001, 0004 | P-W |
 | 031 | Estabilidad de la lámina en llano | Lógica | Hecha | 0001 | P-W y `data/water/core/` |
 | 032 | La humedad corre dentro del paso de la gemela (índice) | Integración | Partida | 0013 | P-W |
-| 032a | El subpaso normal de humedad en la gemela (CA-43, 45, 15e) | Integración | Implementada | 0013 | P-W |
-| 032b | Tormenta, factor y sumas de percolación en la gemela (D19) | Integración | Implementada | 0013 | P-W |
+| 032a | El subpaso normal de humedad en la gemela (CA-43, 45, 15e) | Integración | Hecha | 0013 | P-W |
+| 032b | Tormenta, factor y sumas de percolación en la gemela (D19) | Integración | Hecha | 0013 | P-W |
 | 033 | Cierre del día de la humedad y el acuífero, hash y guardado (índice) | Integración | Partida | 0013, 0012 | P-W |
 | 033a | Cierre del día y montaje del suelo en la partida (CA-44) | Integración | Lista | 0013, 0002, 0029 | P-W |
 | 033b | Hash y guardado de la humedad y el acuífero (CA-22a, 22d) | Integración | Lista | 0013, 0012, 0002 | P-W |
@@ -105,7 +105,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 046 | Repartir los subpasos del agua entre fotogramas, con presupuesto de GPU (TD-485; índice) | Integración | Partida | 0001, 0002, 0010 | P-G |
 | 046a | El presupuesto de GPU del solver por fotograma, en datos | Datos | Hecha | 0001, 0007 | — |
 | 046b | Bomba de subpasos entre fotogramas (TD-485; tras render 026) | Integración | Lista | 0001, 0002, 0010 | P-G |
-| 056 | [El subpaso de humedad, repartido entre hilos](../stories/hidrologia/historia-056-subpaso-de-humedad-repartido.md) | Lógica | Implementada | 0013, 0002 | P-W |
+| 056 | [El subpaso de humedad, repartido entre hilos](../stories/hidrologia/historia-056-subpaso-de-humedad-repartido.md) | Lógica | Hecha | 0013, 0002 | P-W |
 | 048 | [Al cargar una partida, el agua ve las obras guardadas (S1 de la revisión r354)](../stories/hidrologia/historia-048-el-agua-ve-las-obras-guardadas.md) | Lógica | Implementada | 0001, 0029 | P-W |
 | 049 | [Dos traslados desde la misma celda no tumban el paso (M1 de r354)](../stories/hidrologia/historia-049-traslados-repetidos-no-tumban-el-paso.md) | Lógica | Implementada | 0001 | P-W |
 | 050 | [Limpieza de hidrología: guardado corrupto y reservas por paso (m1 y m2 de r354)](../stories/hidrologia/historia-050-limpieza-de-carga-y-coste-por-paso.md) | Lógica | Implementada | 0001, 0029 | P-W |

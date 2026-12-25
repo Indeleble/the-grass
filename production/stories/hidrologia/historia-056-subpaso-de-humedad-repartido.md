@@ -1,7 +1,7 @@
 # Historia 056: El subpaso de humedad, repartido entre hilos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -77,3 +77,6 @@ Fecha: 2026-12-24 · Autorrevisión de la sesión `r767-humedad` (falta el repas
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia el hash de la partida.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario pide cerrarlas (2026-12-25); sin parte visible
