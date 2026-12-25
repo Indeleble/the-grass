@@ -31,12 +31,15 @@ No falta ninguna pieza ni hace falta tocar la tarjeta gráfica.
 - [ ] Con varias aguas manda la más cercana; en el borde del mapa y en un mapa que no es cuadrado no falla. Sin agua en el mapa, 10 % en todas las celdas.
 - [ ] Una celda que se queda sin agua deja de contar en la siguiente evaluación, y una que la gana cuenta en ella.
 - [ ] Los cuatro valores están en `data/ecology/vegetation/vegetation.jsonc`, en un bloque propio, `provisional_moisture`, para poder quitarlo entero: `near_water_pct` 60, `full_distance_m` 4, `reach_m` 12 y `dry_ground_pct` 10. Se rechaza al arrancar `full_distance_m` ≥ `reach_m` y `dry_ground_pct` ≥ `near_water_pct`, con el nombre de la clave.
+- [ ] `vegetation.jsonc` pasa a la versión de esquema siguiente (hoy 1, pasa a 2), con su migración registrada en `VegetationBinding`: un archivo de la versión anterior sin `provisional_moisture` la recibe con los cuatro valores de arriba y carga, con un test. Se anota en el informe de la historia (`.claude/rules/data.md`).
 - [ ] No añade estado: ni hash ni guardado. Dos evaluaciones del mismo `CellWaterStates` dan lo mismo, con 1 y con N hilos.
 - [ ] Rendimiento: un banco `Slow` evalúa 2.048 × 2.048 celdas en Release con 8 hilos en ≤ 5 ms, y usa ≤ 8 MB. `[PREGUNTA: aplicada la recomendada: un tercio de los 15 ms del paso de la hierba (028); 8 MB es el sitio reservado a la foto de H en ADR-0008 D9, que aún no existe]`
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada]` La distancia va de centro a centro de celda, como ya miden la generación (`PlantViability.WaterDistanceSquaredM`) y la orilla de hidrología (`ShoreCover`). La especificación dice «al agua más cercana» sin fijar desde qué punto.
 - `SquaredDistances` (generación) no sirve a diario: pide mapas cuadrados y 64 MB. Aquí basta con mirar hasta `reach_m` (6 celdas).
+- Los valores que pone la migración son una constante de la conversión, como en `TerrainViewBinding`: se comentan así en el código.
+- Si la cercanía queda como capa densa, la principal la anota en la tabla de memoria de ADR-0008 D9 (documento aprobado: con OK del usuario). No convive con la foto de H: lo exige la 021.
 - La distancia es en línea recta: no mira desnivel, muros ni roca entre la celda y el agua. Es lo que dice la regla.
 - Se da solo a la hierba (029). `SessionPorts.CellMoisture` sigue vacío, y los estados «seca» y «húmeda» de las celdas no cambian.
 - Cambiar `vegetation.jsonc` cambia la huella del contenido: comprobar el punto de control del soak.

@@ -32,7 +32,7 @@ Parte de la [039](historia-039-nucleo-de-humedad-en-gpu.md), sacada de la 039c. 
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 033a, 033b, 034b, 039c. Desbloquea: vegetación 039.
+- Depende de: 033a, 033b, 034b, 039c. Desbloquea: vegetación 041.
 - Conflictos: `src/WaterGpu/` con 046b; en serie.
 
 ## Definición de hecho (copiada de CLAUDE.md)

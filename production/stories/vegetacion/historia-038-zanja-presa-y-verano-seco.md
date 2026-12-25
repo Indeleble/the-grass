@@ -39,6 +39,7 @@ Los umbrales son la recomendación aplicada, sin medir `[PREGUNTA: aplicada la r
 Con la humedad por cercanía (040), la hierba solo se agosta donde el agua se va. Hoy en la partida nada baja el agua quieta: ni se evapora, ni se filtra, ni la hierba la bebe.
 - **Un embalse, una charca o una zanja llena no bajan en verano.** Su hierba sigue verde siempre, también si el agua quedó aislada del río.
 - **El verano solo se nota en el río,** que baja al 10 % del caudal de primavera. Se agosta la franja de fuera, tan ancha como lo que se retire la lámina.
+- **Es probable que la orilla del río no pierda nada** (estimación de la revisión r819 con Manning, **sin medir**: cauce de 3 × 0,5 m, pendiente de ~0,0006, unos 35 cm de agua en primavera y 9 cm en verano). Los dos calados caben en el cauce y superan los 5 cm visibles, así que la orilla del agua no se movería; solo se retiraría lo que desborde en el pico de 3 días.
 - **También se agosta lo que el jugador deja sin agua:** quitar una presa, vaciar o cortar una zanja.
 - **El erial no se agosta:** nunca tuvo hierba, porque no llueve.
 - **La franja verde es de unos 10 m, no de 2 a 4.** A la hierba le basta un 15 % de humedad, que la regla da hasta 11,2 m del agua; a 12 m ya no crece.

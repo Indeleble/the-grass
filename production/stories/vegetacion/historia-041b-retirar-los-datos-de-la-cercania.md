@@ -16,7 +16,8 @@
 **Ensamblado**: Simulation y Content · **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] `provisional_moisture` no está en los datos, el esquema ni las estructuras, y un archivo que la traiga se rechaza al arrancar.
+- [ ] `provisional_moisture` no está en los datos, el esquema ni las estructuras, y un archivo de la versión nueva que la traiga se rechaza al arrancar.
+- [ ] `vegetation.jsonc` pasa a la versión de esquema siguiente, con su migración registrada en `VegetationBinding`: un archivo de la versión anterior pierde `provisional_moisture` y carga, con un test. Se anota en el informe de la historia (`.claude/rules/data.md`).
 - [ ] El mismo mundo da la misma hierba que antes de quitarla: solo cambia la huella del contenido.
 
 ## Notas de implementación

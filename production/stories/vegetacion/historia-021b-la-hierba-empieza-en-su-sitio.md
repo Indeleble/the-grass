@@ -1,7 +1,7 @@
 # Historia 021b: Al empezar la partida, la ribera ya está verde
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 029 (3 archivos de producción contados contra `4b05e942`, r818, más los que crean la 027 y la 029)
+> **Estado**: Bloqueada — espera a la 029 (4 archivos de producción contados contra `4b05e942`, r818; `HerbaceousLayer.cs` y `SessionVegetation.cs` los crean la 027 y la 029)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -25,12 +25,13 @@
 
 ## Criterios de aceptación
 - [ ] Al crear la partida, tras asentar el agua y antes del primer paso, la H_ef de cada celda es la suya, h es su objetivo (F8) y la biomasa seca es 0 (regla 27).
+- [ ] En una partida sin río (`River = false`, SimCli `--no-river`) también se coloca: sin agua en el mapa, la H_ef de cada celda es la del suelo seco (10 %) y h es su objetivo, 0. Con su test.
 - [ ] Ocurre una sola vez: cargar un guardado no la repite (cargar no pasa por `SettleWater`).
 - [ ] Con una semilla fija, en el paso 0 hay hierba en la ribera y no a 12 m o más del agua. También con el solver de la tarjeta gráfica: el agua asentada la calcula la CPU.
 - [ ] Rendimiento: ≤ el de un paso diario (028).
 
 ## Notas de implementación
-- `SessionWaterSettlement` ya deja los estados de las celdas como al cierre de un día, así que la cercanía (040) da humedad en el paso 0. Se engancha en `GameSession.SettleWater`, después de asentar. No hace falta guardar si ya ocurrió.
+- `SessionWaterSettlement` ya deja los estados de las celdas como al cierre de un día, así que la cercanía (040) da humedad en el paso 0. No se engancha en `GameSession.SettleWater`, que no se llama sin río: `SettlementStep` (`SessionCreationSteps.cs`) lo llama después de asentar, fuera del `if (river)`. No hace falta guardar si ya ocurrió.
 - Cambia la línea base: se renueva con OK del usuario, a la vez que la de la 029 si van en la misma tanda.
 
 ## Fuera de alcance
@@ -40,6 +41,7 @@
 - src/Simulation/Vegetation/HerbaceousLayer.cs
 - src/Simulation/Session/SessionVegetation.cs
 - src/Simulation/Session/GameSession.cs
+- src/Simulation/Session/SessionCreationSteps.cs
 - Test: tests/Simulation.Tests/Vegetation/HerbaceousStartTests.cs (nuevo)
 
 ## Casos de prueba

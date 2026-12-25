@@ -27,11 +27,11 @@
 ## Criterios de aceptación
 - [ ] `GameSession` monta la hierba; SimCli y el juego usan esa misma raíz.
 - [ ] La raíz compone `FreeCells` (historia 026) con todos los dueños reales en `FreeCellSources`: agua, recursos (montones), acopios, caminos (`RoadSurfaceCells`), obras y edificios (`IRoadObstacleReader`). Si [caminos 010d-1](../caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) ya está hecha, `RoadSurfaceCells` recibe su `IRoadDecks` y un test en la partida comprueba que bajo el tablero crece hierba; si no, lo monta [montaje 031a](../montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md). Un test en la partida comprueba que la celda bajo un camino empezado no está libre y no le crece hierba: esos dueños son opcionales y sin test uno sin montar no se notaría.
-- [ ] Un proceso diario la actualiza una vez por día, con cadencia `DeferredDayClose` y después de `water.cell_states`: los dos corren R pasos después del cierre, cuando ya está la foto del agua de ese día. La lista dorada de orden lo incluye.
+- [ ] Un proceso diario la actualiza una vez por día, con cadencia `DayClose`, en el paso que cierra el día (regla 24; `partida/tiempo`, regla 12). Lee los estados de las celdas del día anterior, porque los de este se publican R pasos después (ADR-0002 D5). La lista dorada de orden lo incluye.
 - [ ] Otro proceso, de cada paso (fase `PerStep`), lee `TerrainChangeSet` y vacía las celdas cambiadas con la operación de la 028. Solo usa los cambios si son del paso en curso. También está en la lista dorada.
-- [ ] CA-33 en la partida: una obra a mediodía deja a 0 la hierba verde y seca de sus celdas y entrega su masa **en ese mismo paso**, sin esperar al cierre del día. El test hace la obra en un paso normal, y otro caso la hace en el paso en que corre el proceso diario de la hierba.
-- [ ] La hierba lee la humedad por cercanía al agua (040), montada sobre los `CellWaterStates` de la partida. Si el puerto `SessionPorts.CellMoisture` trae una humedad de verdad, usa esa. Un test por caso.
-- [ ] En la partida, una celda de limo libre a 2 m de un agua nueva empieza a reverdecer en la primera actualización posterior a ese cierre de día; una a 20 m o más del agua sigue en 0.
+- [ ] CA-33 en la partida: una obra a mediodía deja a 0 la hierba verde y seca de sus celdas y entrega su masa **en ese mismo paso**, sin esperar al cierre del día. El test hace la obra en un paso normal, y otro caso la hace en el paso que cierra el día, en el que corre el proceso diario de la hierba.
+- [ ] La hierba lee la humedad por cercanía al agua (040), montada sobre los `CellWaterStates` de la partida. Si el puerto `SessionPorts.CellMoisture` trae una humedad de verdad, usa esa. La cercanía solo se crea si no la trae: con humedad de verdad no se reserva su memoria. Un test por caso.
+- [ ] En la partida, con un agua nueva que ya está al cerrar el día d, una celda de limo libre a 2 m empieza a reverdecer en el cierre del día d + 1; una a 20 m o más del agua sigue en 0.
 - [ ] Con un solver que entrega la lámina tarde, como el de la tarjeta gráfica, el hash es el mismo que con la gemela.
 - [ ] CA-35 con hierba (verde, seca y humedad efectiva): guardar a mitad de año, cargar y seguir da el mismo hash que no parar. Un guardado sin la sección de la hierba se rechaza con su mensaje.
 - [ ] Soak corto (`--seed 1 --days 10`), dos veces, con el mismo hash; línea base renovada con OK del usuario.
@@ -41,7 +41,7 @@
 - Es el cableado pronto de la épica (práctica 4). Antes se apoyaba en la 012 y la 013, que son de plantas y quedan aplazadas: ahora crea ella `SessionVegetation`, como `SessionRoads`.
 - El cambio de terreno no puede esperar al proceso diario: `TerrainChangeSet` solo guarda lo de un paso, así que al cerrar el día la obra de mediodía ya no está. El agua lo lee igual (`WaterProcesses.cs`, `TerrainChanges.Step == step`).
 - Si la obra cae en el paso en que corre el proceso diario, primero se vacía la celda (fase 2) y luego corre el diario (fase 3): la hierba puede empezar a crecer desde 0 en ese mismo paso.
-- Con cadencia `DayClose` leería el agua de ayer, porque `water.cell_states` es un cierre diferido.
+- El día de retraso frente al agua es el que ADR-0002 D5 fija para quien lee esos estados en el cierre, y con 10 días naturales de memoria de humedad no se nota. El primer cierre lee los estados del agua asentada al crear la partida.
 - `SessionPorts.CellMoisture` sigue vacío: `soil_moisture` no sale de los sistemas ausentes y los estados de las celdas no cambian.
 - El guardado va en la misma historia: `SessionStates.RequireSavable` no deja montar un estado del hash que no se pueda guardar.
 - `vegetation` sigue entre los sistemas ausentes: faltan las plantas.
