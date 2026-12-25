@@ -279,6 +279,19 @@ public sealed class RoadPlanPiecesTests
         Assert.Equal(Hash(pieces), Hash(reversed));
     }
 
+    // Story 068: a mod may ask for a road far narrower or far wider than those of data/.
+    [Theory]
+    [InlineData(10)]
+    [InlineData(500)]
+    [InlineData(20_000)]
+    [InlineData(60_000)]
+    public void TightBendsOfAnExtremeWidth_GiveSimpleAnticlockwiseContours(int widthMm)
+    {
+        var plan = Plan(Road(widthMm, PointsMm("100000,100000 120000,100000 106000,110000 126000,110000")));
+
+        AssertContoursSimple(Of(plan));
+    }
+
     internal static void AssertContoursSimple(RoadPieces pieces) =>
         AssertNoEdgesMeet(pieces, mayOverlap: static (_, _) => true);
 
