@@ -68,7 +68,7 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Hecha | 0004 |
 | 007 | [La hierba crece y se agosta en una celda](../stories/vegetacion/historia-007-formula-de-la-hierba.md) | Lógica | Lista | 0004 |
 | 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Hecha | 0008 |
-| 040 | [La hierba nota el agua que tiene cerca](../stories/vegetacion/historia-040-humedad-por-cercania-al-agua.md) | Lógica | Lista | 0007, 0002 |
+| 040 | [La hierba nota el agua que tiene cerca](../stories/vegetacion/historia-040-humedad-por-cercania-al-agua.md) | Lógica | Implementada | 0007, 0002 |
 | 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Bloqueada (007) | 0008, 0002 |
 | 028 | [La hierba sigue al agua cada día](../stories/vegetacion/historia-028-paso-diario-de-la-hierba.md) | Lógica | Bloqueada (027) | 0002, 0013 |
 | 029 | [La hierba en la partida: montaje y guardado](../stories/vegetacion/historia-029-hierba-en-la-partida.md) | Integración | Bloqueada (028, 040) | 0029, 0012, 0008 |
