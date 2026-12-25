@@ -7,10 +7,10 @@
 > **Estimación**: S
 > **Rama**: historia/hidrologia-035-suelo-al-cortar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-25 (r781: 3 archivos de producción contados contra `4366270e`; 007, 017 y 032b hechas; no espera a nada)
 
 ## Contexto
-**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Condición previa**: ninguna (la carpeta `src/Simulation/Water/` ya está autorizada). Va antes de la 033a: sin ella, al cavar la zanja quedaría W > W_max.
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 15
 **Pruebas**: `pruebas.md` (en borrador), CA-19d
 **Requisitos**: TR-agua-011, TR-agua-017
@@ -48,7 +48,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: 007, 017, 032b.
-- Desbloquea: 039c (la GPU repite la regla).
+- Desbloquea: 033a, 039c (la GPU repite la regla).
+- Conflictos: `SoilStep.cs` y `CpuWaterSolver.cs` con 034c.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

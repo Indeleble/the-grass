@@ -1,7 +1,7 @@
 # Historia 028: La hierba sigue al agua cada día
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 027
+> **Estado**: Bloqueada — espera a la 027 (3 archivos de producción contados contra `4366270e`, r781; sin permisos ni decisiones pendientes)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-24
 
 ## Contexto
-**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Condición previa**: ninguna (`src/Simulation/Vegetation/` ya existe y está autorizada).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Reglas 15, 18, 21 y 24; F8
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-17, CA-18, CA-33 (h a 0), CA-40 (rangos)
 **Requisitos**: TR-veg-003
@@ -32,7 +32,7 @@
 - [ ] Una celda que deja de ser libre pierde su hierba poco a poco, y esa masa pasa a seca.
 - [ ] Lo que no cabe en la biomasa seca (027) sale por el mismo puerto de materia orgánica.
 - [ ] Mismo hash con 1 y con N hilos.
-- [ ] Rendimiento: el paso entero ≤ 15 ms a 4 km con 8 hilos, en el peor día (toda la hierba cambia) `[PREGUNTA: aplicada la recomendada: la mitad de los 30 ms que el spike reserva a toda la ecología]`. Se anota también con 1 hilo.
+- [ ] Rendimiento: un banco con la etiqueta `Slow` recorre 2.048 × 2.048 celdas en el peor día (toda la hierba cambia) con 8 hilos y en Release; las cifras con 8 y con 1 hilo quedan en Evidencias y no pasan de 15 ms con 8 `[PREGUNTA: aplicada la recomendada: la mitad de los 30 ms que el spike reserva a toda la ecología]`.
 
 ## Notas de implementación
 - Se recorre todo el mapa cada día, como pide la regla 24. El spike de ecología ya no bloquea: sin plantas, suelo ni copas, lo que quedaba por saber es este coste, y se mide aquí.

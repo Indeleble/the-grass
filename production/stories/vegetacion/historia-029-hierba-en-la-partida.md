@@ -1,7 +1,7 @@
 # Historia 029: La hierba en la partida: montaje y guardado
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 028
+> **Estado**: Bloqueada — espera a la 028 (5 archivos de producción contados contra `4366270e`, r781; `GameSession.cs` está reclamado por r323; la línea base necesita OK del usuario)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-25
 
 ## Contexto
-**Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
+**Condición previa**: ninguna (`src/Simulation/Vegetation/` ya existe y está autorizada).
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Reglas 21 y 24; «Casos límite» (guardado)
 **Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-01, CA-33, CA-35
 **Requisitos**: TR-veg-005, TR-veg-006
@@ -65,7 +65,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: 028.
 - Desbloquea: 021b, 030; después del MVP, 012 y 033.
-- Conflictos: `GameSession.cs` con r323.
+- Conflictos: `GameSession.cs` con r323, hidrología 033a y 034d.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
