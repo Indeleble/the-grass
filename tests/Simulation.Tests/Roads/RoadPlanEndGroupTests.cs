@@ -69,7 +69,7 @@ public sealed class RoadPlanEndGroupTests
         var sections = new RoadPlanSection[3];
         sections[streetAt] = Straight(new(100_000, 100_000), new(120_000, 100_000));
         sections[stemAt] = Straight(new(110_000, 100_500), new(110_000, 110_000));
-        sections[branchAt] = Straight(new(109_000, 101_400), new(100_000, 110_000));
+        sections[branchAt] = Straight(new(109_000, 101_600), new(100_000, 110_000));
         var plan = Plan(sections);
 
         var topology = Resolve(plan);
@@ -115,6 +115,28 @@ public sealed class RoadPlanEndGroupTests
 
         Assert.Equal(new Mm2(100_000, 100_000), topology[joiningAt].Stops[0].Position);
         Assert.Equal(new Mm2(100_000, 100_000), topology[roadAt].Stops[0].Position);
+    }
+
+    // CU-21: two parallel strokes whose ends touch share their start, and the junction angle rejects them; the far
+    // ends, which lie along that start, stay where drawn.
+    [Fact]
+    public void Ends_OfTwoParallelSectionsThatTouch_ShareTheStartAndAreRejectedByTheJunctionAngle()
+    {
+        var plan = Plan(
+            Straight(new(100_000, 100_000), new(140_000, 100_000)),
+            Straight(new(100_000, 101_500), new(140_000, 101_500)));
+
+        var topology = Resolve(plan);
+        var evaluation = new PlanEvaluation();
+        new RoadPlanEvaluator(Rules).Evaluate(plan, new RoadTestWorld(new RoadTestNetwork(), TestTerrain.Flat), evaluation);
+
+        Assert.Equal(topology[0].Stops[0], topology[1].Stops[0]);
+        Assert.All(evaluation.Parts, part =>
+        {
+            var codes = part.Reasons.Select(reason => reason.Code).ToArray();
+            Assert.Contains(RoadPlanReasons.JunctionAngle, codes);
+            Assert.DoesNotContain(RoadPlanReasons.Overlap, codes);
+        });
     }
 
     private static System.Collections.Immutable.ImmutableArray<RoadSectionTopology> Resolve(RoadPlan plan) =>
