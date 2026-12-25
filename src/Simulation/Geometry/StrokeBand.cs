@@ -34,9 +34,9 @@ public static class StrokeBand
     /// <summary>
     /// The band of <see cref="Polygons"/> as it is drawn: one simple ring with the two outer corners and one inner
     /// vertex at each bend. The cross product of the ring is positive, the turn the drawing takes for its pieces: seen
-    /// on the map, where south is +Z, it goes clockwise. Where one ring cannot be simple (an inner vertex that does not fit, a loop,
-    /// two arms closer than the width), the polygons themselves, one ring each, which may overlap. All of it cut to the
-    /// map of <paramref name="shape"/>, and without the pieces too thin to be drawn.
+    /// on the map, where south is +Z, it goes clockwise. Where one ring cannot be simple (an inner vertex that does not
+    /// fit, a loop, two arms closer than the width), the polygons themselves, one ring each, which may overlap. All of
+    /// it cut to the map of <paramref name="shape"/>, and without the pieces too thin to be drawn.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>
     public static Mm2[][] Outline(ReadOnlyMemory<Mm2> axis, int widthMm, GridShape shape)

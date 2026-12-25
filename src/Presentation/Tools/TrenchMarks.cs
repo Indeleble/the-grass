@@ -15,10 +15,10 @@ public sealed record TrenchMarkSet(IReadOnlyList<PlanMark> Marks, PlanPieceSet P
 
 /// <summary>
 /// What the drawing of a trench shows (story 098): the band of each stroke as wide as asked
-/// (<see cref="StrokeBand.Outline"/>), cut to the map, with the class of the part of the stroke. The grid does not show (D37): the
-/// command digs the cells of the band (<see cref="StrokeBand.Cells"/>), which may stick out of it or fall short. Where
-/// two bands overlap, the pieces do too. The same set is given while the plan and the answer do not change, so the
-/// drawing does not ask for the mesh again.
+/// (<see cref="StrokeBand.Outline"/>), cut to the map, with the class of the part of the stroke. The grid does not show
+/// (D37): the command digs the cells of the band (<see cref="StrokeBand.Cells"/>), which may stick out of it or fall
+/// short. Where two bands overlap, the pieces do too. The same set is given while the plan and the answer do not
+/// change, so the drawing does not ask for the mesh again.
 /// </summary>
 public sealed class TrenchMarks(GridShape shape)
 {

@@ -29,7 +29,7 @@ Lo que menos le gusta de las capturas `production/informes/capturas/2026-12-24-0
 - **Lo confirmado y lo excavado.** Fuera: el terreno excavado (prototipo aparte) y las marcas de obra de terreno (no existen aún).
 
 ## Criterios de aceptación
-- [x] CA-H098-1 (`StrokeBandTests`): `StrokeBand.Outline(eje, ancho)` da, para un trazo recto en diagonal de (0, 0) a (20 m, 14 m) y ancho 2 m, un solo anillo de 4 vértices, antihorario, cada uno a 1 m del eje en perpendicular (± 1 mm). Test antes que el cambio (firma que compile primero y devuelva vacío; aserción que falla: el anillo tiene 4 vértices). · StrokeBandTests.Outline_OfADiagonalStroke_…
+- [x] CA-H098-1 (`StrokeBandTests`): `StrokeBand.Outline(eje, ancho)` da, para un trazo recto en diagonal de (0, 0) a (20 m, 14 m) y ancho 2 m, un solo anillo de 4 vértices, horario en el mapa (producto vectorial positivo), cada uno a 1 m del eje en perpendicular (± 1 mm). Test antes que el cambio (firma que compile primero y devuelva vacío; aserción que falla: el anillo tiene 4 vértices). · StrokeBandTests.Outline_OfADiagonalStroke_…
 - [x] CA-H098-2: con un quiebro, un solo anillo simple: en el lado exterior, las dos esquinas de los rectángulos (el mismo triángulo de cierre que `Polygons`); en el lado interior, un único vértice donde se cortan los dos bordes. Su área es la de la unión de `Polygons` (± 1 mm por vértice) y contiene todos sus vértices: lo dibujado es la banda de la que salen las celdas. Cuerdas en línea no añaden vértices; cuerdas de longitud cero se saltan. · Outline_AtABend_…, Outline_SkipsChordsOfNoLength…, Outline_OfAnyStroke_…
 - [x] CA-H098-3 (`StrokeBandTests`, Simulation): `Outline` nunca devuelve un anillo que se cruza a sí mismo; cuando un solo anillo no puede ser simple, da varios anillos simples (por tramo, como `Polygons`). Casos, cada uno con su test que comprueba que ningún par de lados no contiguos de un mismo anillo se corta: (a) el vértice interior no cabe (un tramo más corto que lo que pide el quiebro, o un quiebro de casi 180°); (b) **un lazo**: el trazo pasa sobre sí mismo (por ejemplo (0, 0), (20, 0), (20, 20), (10, 20), (10, −10) con 2 m); (c) **una U estrecha**: dos brazos paralelos más juntos que el ancho ((0, 0), (20, 0), (20, 1), (0, 1) con 2 m), cuyos quiebros son todos correctos por separado. En (b) y (c) las piezas pueden solaparse (historia 101), pero ninguna se cruza. · Outline_WhenOneRingWouldNotBeSimple_…, Outline_OfAnyStroke_…
 - [x] CA-H098-3b (`TrenchMarksTests`, Presentation; `EarCutting` es `internal` de Presentation y no se prueba desde Simulation): para los trazos de CA-H098-2 y de CA-H098-3 (a), (b) y (c), la malla de cada pieza se triangula entera (`PlanMesh.Failure` nulo, o la comprobación equivalente de `PlanPieceMesh`): ninguna zanja se dibuja a medias. · TrenchMarksTests.EveryPieceOfATrench_IsCutIntoTrianglesWhole
@@ -41,14 +41,12 @@ Lo que menos le gusta de las capturas `production/informes/capturas/2026-12-24-0
 - [ ] Captura (la revisa el usuario): la misma escena de `2026-12-24-088c-1-antes-de-confirmar.png` (vertical, diagonal y quiebro, con fantasma), más un trazo no construible. Qué debe mirar: bordes rectos en la diagonal, ancho constante, un solo borde, trama por clase, ninguna casilla.
 
 ## Archivos
-Producción: 6 (tope de 6). Los 4 del plan (recontados contra `9c472de5` tras la previa r745), más `JunctionLimits.cs` y el nuevo `JunctionOverlap.cs` (arreglos de la previa r805). El recorte al mapa vuelve a pasar la forma de la rejilla por `TrenchSight` y `ValleyView`.
+Producción: 5 (tope de 6). Los 4 del plan (recontados contra `9c472de5` tras la previa r745), más `JunctionLimits.cs` y el nuevo `JunctionOverlap.cs` (arreglos de la previa r805). `ValleyView.cs` queda como en `main`.
 - src/Simulation/Geometry/StrokeBand.cs (`Outline`: pura, junto a `Polygons` para compartir las esquinas exactas; no la usa ningún proceso)
-- src/Presentation/Tools/TrenchMarks.cs (piezas desde `Outline`; sin `CellOutline`. Sin celdas, el parámetro `GridShape shape` del constructor primario (`:22`) queda sin leer: CS9113, que `Directory.Build.props:5` convierte en error; se quita)
-- src/Presentation/Tools/TrenchSight.cs (pasa la forma de la rejilla a `TrenchMarks`, que la usa para recortar la banda al mapa)
+- src/Presentation/Tools/TrenchMarks.cs (piezas desde `Outline`; sin `CellOutline`. El parámetro `GridShape shape` del constructor primario se queda: con él se recorta la banda al mapa)
+- src/Presentation/Tools/TrenchSight.cs (solo cambia un comentario)
 - src/Simulation/Geometry/JunctionLimits.cs (pierde `JunctionOverlap`)
 - src/Simulation/Geometry/JunctionOverlap.cs (nuevo: `JunctionOverlap` en su archivo; `Outline` usa `AreClear` para comprobar que el anillo es simple)
-- src/Game/Valley/ValleyView.cs (construcción de `TrenchSight`; con la forma de la rejilla queda como en `main`)
-Si al quitar `shape` saliera un quinto archivo de producción más allá de estos: parar y consultar.
 Tests: `tests/Simulation.Tests/Geometry/StrokeBandTests.cs`, `tests/Presentation.Tests/Tools/TrenchMarksTests.cs` (y `TrenchSightTests.cs` si alguno fija vértices).
 
 ## Fuera de alcance
@@ -63,7 +61,7 @@ En serie también con la 096 (`TrenchSight.cs`) y con 094, 097 y 091 (`ValleyVie
 Desbloquea: 101.
 
 ## Deuda
-Pasar `tools/comprobar-deuda.ps1` al empezar. Saldrá TD-534 (el faldón del mapa) como EXACTA por `src/Game/Valley/ValleyView.cs`: no se paga aquí, la paga [render 041](../render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md); el cambio de esta historia en ese archivo es solo quitar un argumento.
+Pasar `tools/comprobar-deuda.ps1` al empezar. TD-214 la pagan las historias 028 y 029 de geometria-compartida (`sesion/r691-079b`) y TD-244 queda en su historia 030.
 
 ## Qué cambia en el hash, la huella y el soak
 Nada: `Outline` es una función pura que solo usa la presentación; las celdas, el comando y la huella no cambian. Basta el punto del día 1 12:00.
@@ -96,7 +94,7 @@ Nada: `Outline` es una función pura que solo usa la presentación; las celdas, 
 - No se dibuja ninguna pieza de altura media menor de 2 mm + medio ancho / 500 (22 mm con 20 m): no se ve y no se podría triangular.
 - `StrokeBand.cs` pasa de las 300 líneas orientativas: banda, anillo y recorte comparten cuerdas y predicados.
 
-**Deuda** (`comprobar-deuda.ps1 -Rama`): EXACTA TD-213, TD-214 y TD-244 por `JunctionLimits.cs`, que solo cambia de visibilidad. De TD-213 se paga la parte de `JunctionOverlap` (archivo propio); `BranchAxis` y `Between` quedan para `r691-079b`, que los tiene reclamados. TD-214 y TD-244: historia 030 de geometria-compartida (medición). TD-534: render 041. Ninguna CARPETA tiene su disparador cumplido por este cambio.
+**Deuda** (`comprobar-deuda.ps1 -Rama`): EXACTA TD-213, TD-214 y TD-244 por `JunctionLimits.cs`, que pierde `JunctionOverlap`. De TD-213 se paga la parte de `JunctionOverlap` (archivo propio); `BranchAxis` y `Between` quedan para `r691-079b`, que los tiene reclamados. TD-214: historias 028 y 029 de geometria-compartida (`sesion/r691-079b`). TD-244: historia 030 (medición). Ninguna CARPETA tiene su disparador cumplido por este cambio.
 
 ## Revisión de código
 Autorrevisión de la sesión (2026-12-25), sobre `main...sesion/r804-herramientas-098`; la revisión independiente queda pendiente.
