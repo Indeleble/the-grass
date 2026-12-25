@@ -26,12 +26,14 @@ Cifras de `data/`; los tests no las escriben.
 - [x] CA-H050-4: el comando ida y vuelta conserva `LengthMm`, también en un muro de un lote (`Batch`); un pedido de la versión 6 se lee sin él. `CheckWalls` rechaza, con la forma del comando, `LengthMm` menor que el número de celdas (incluye ≤ 0). `Register_DeclaresTerraformingConfirm` pasa a fijar la versión 7; los tests de `WallTests` no cambian. — `Codec_WritesAndReadsBackTheLength_AlsoInABatch`, `Codec_ReadsVersionSixAsWallsWithoutALength`, `CheckShape_ALengthUnderAMillimetrePerCell_IsRejected`, `Register_DeclaresTerraformingConfirm`.
 
 ## Archivos
-Producción: 3 (≤ 5), recontados contra `82291af3` (r776).
+Producción: 5 (≤ 5): los 3 recontados contra `82291af3` (r776) y 2 de los arreglos de la previa (r807).
 - `src/Simulation/World/Terraforming/Walls.cs` (`WallLine`, `PlannedSection`, cara de cada segmento)
 - `src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs` (escritura y lectura del largo)
 - `src/Simulation/World/Terraforming/ConfirmWorkOrder.cs` (ahí se declara `Version: 6` del comando, que pasa a 7; y `CheckWalls` rechaza `LengthMm` menor que el número de celdas)
+- `src/Simulation/World/Terraforming/WorkOrderValidation.cs` (la consulta comparte las comprobaciones de forma)
+- `src/Simulation/Geometry/ChannelResolve.cs` (`ShareOfLength`, el reparto de un largo)
 
-Tests: `WallLineLengthTests.cs` (nuevo) y `ConfirmWorkOrderTests.cs` (la versión 7).
+Tests: `WallLineLengthTests.cs` y `WorkOrderShapeTests.cs` (nuevos), `ConfirmWorkOrderTests.cs` (la versión 7) y `TerraformingPlanEvaluatorTests.cs` (el id `malformed_order`).
 
 No espera a nada. Va antes de la 050b y de la 088d.
 
@@ -52,7 +54,15 @@ Register_DeclaresTerraformingConfirm: Expected: 7   Actual: 6
 ```
 Pasan ya en rojo, como guardas de lo que no debe cambiar: la lectura de la versión 6 y los dos sentidos de una cara.
 
-**Verde final**: rápidas de la solución (`dotnet test TheGrass.sln --no-build -m:1 --filter "Category!=Slow"`), 11.993 pasan, 0 fallan, 1 omitido; después solo se ajustaron los tests nuevos y `World.Terraforming` (rápidas) da 863 pasan, 0 fallan. Lentas de `World.Terraforming`: 1 pasa. Build sin warnings, `dotnet format` limpio en lo tocado. SimCli `--seed 1`, día 1 12:00: `85950f9b58720786`, sin cambios.
+Arreglos de la previa (r807), `--filter "FullyQualifiedName~WorkOrderShapeTests"`, sin cambiar producción:
+```
+Evaluate_WhatTheShapeOfTheCommandRejects_IsNotBuildable("no length"): Expected: ReasonCode { Id = 11 }   Actual: ReasonCode { Id = 0 }
+Evaluate_WhatTheShapeOfTheCommandRejects_IsNotBuildable("a cell in two walls"): Expected: ReasonCode { Id = 12 }   Actual: ReasonCode { Id = 0 }
+EvaluateAll_APartTheShapeRejects_RejectsTheBatch("under a millimetre per cell"): Expected: ReasonCode { Id = 11 }   Actual: ReasonCode { Id = 0 }
+```
+Los demás casos fallaban igual o con excepción (celda repetida, sin orientación, celdas sin asignar, largo negativo).
+
+**Verde final** (tras los arreglos de la previa): rápidas de la solución (`dotnet test TheGrass.sln --no-build -m:1 --filter "Category!=Slow"`), 12.035 pasan (2.451 de presentación y 9.584 de simulación), 0 fallan, 1 omitido. Lentas de `World.Terraforming`: 1 pasa. Build sin warnings, `dotnet format` (`whitespace` y `style`) limpio en lo tocado. SimCli `--seed 1`, día 1 12:00: `85950f9b58720786`, sin cambios.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
@@ -63,6 +73,8 @@ Pasan ya en rojo, como guardas de lo que no debe cambiar: la lectura de la versi
 ## Decisiones propias
 - El mensaje del rechazo de forma: «a wall is shorter than a millimetre per cell» (`ConfirmWorkOrder.cs`, `CheckWalls`).
 - El largo va en el códec tras la coronación plana y antes de las celdas, con su marca de presencia.
+- [PREGUNTA: aplicada la recomendada] La altura 0 o menor y el largo de menos de 1 mm por celda dan `wall_too_low`. El resto de fallos de forma, que ninguna herramienta del juego produce, da un motivo nuevo, `malformed_order` (código 12), sin texto propio: la presentación muestra el general. Ningún motivo existente los describía.
+- El pedido de un camino no exige nada trazado (puede no mover tierra); el resto de comprobaciones de forma sí se le aplican.
 - El reparto sigue el orden de las celdas del pedido, como dice el diseño: la misma línea dibujada al revés tiene los mismos largos en orden inverso, con 1 mm de diferencia como mucho en una celda.
 
 ## Revisión de código
@@ -71,5 +83,5 @@ Autorrevisión de la sesión (2026-12-25); la independiente la reparte la princi
 - Repasado: todos los octantes y sus bordes, los dos sentidos de la cara, reparto entero en 64 bits (determinista), largo por posición en la línea y no por segmento, lotes, lectura de las versiones 1 a 6. Dos ajustes en los tests: se añadieron los ángulos de borde y la tolerancia de la cara pasó a estricta.
 - La huella del pedido no necesita el largo: va en el comando y ya cuenta en el trabajo.
 - El estado guardado no cambia: `WallSection` lleva su largo en la 050b.
-- `Evaluate` no rechaza por sí misma un largo menor que el número de celdas (lo hace la forma del comando, como con las celdas repetidas).
+- Previa r807, corregida: `Evaluate` y los lotes comparten las comprobaciones de forma (`ConfirmWorkOrder.FaultOf`); el reparto del largo es `GridResolve.ShareOfLength`; el glosario dice la versión 7. Falta el repaso del revisor.
 - Refactor: `WallPlan.Of` pasaba de 30 líneas; el plano de cada muro sale a `Plan`.
