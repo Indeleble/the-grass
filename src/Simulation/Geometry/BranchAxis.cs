@@ -60,6 +60,26 @@ internal sealed class BranchAxis
     public long Length => _lengths[^1];
 
     /// <summary>
+    /// How far the road goes before it bends: its first line and those in line with it. A line is in line when it
+    /// is no farther from the prolongation of the first one than rounding the ends of that one may put it.
+    /// </summary>
+    public long StraightLength(int roundingMm)
+    {
+        var last = 0;
+        while (last < _isLine.Length && _isLine[last] && IsAhead(_axis[last + 1], roundingMm))
+        {
+            last++;
+        }
+
+        return _lengths[last];
+    }
+
+    private bool IsAhead(Mm2 vertex, int roundingMm) =>
+        Predicates.Dot(Node, Heading, vertex) > 0
+        && Int128.Abs(Predicates.Cross(Node, Heading, vertex))
+            <= (Int128)roundingMm * Math.Max(HeadingLength, LengthBetween(Node, vertex));
+
+    /// <summary>
     /// How far this junction may shape the road: just short of where the one at its other end cuts it, so that
     /// a step there stays off that cut.
     /// </summary>
@@ -128,6 +148,13 @@ internal sealed class BranchAxis
     public void AddEdge(List<Mm2> ring, long from, long to, BranchSide side)
     {
         ring.Add(PointAt(from, side));
+        AddVertices(ring, from, to, side);
+        ring.Add(PointAt(to, side));
+    }
+
+    // The vertices of the edge strictly between the two distances.
+    private void AddVertices(List<Mm2> ring, long from, long to, BranchSide side)
+    {
         var step = from < to ? 1 : -1;
         for (var i = step > 0 ? 1 : _axis.Length - 2; i > 0 && i < _axis.Length - 1; i += step)
         {
@@ -136,8 +163,6 @@ internal sealed class BranchAxis
                 ring.Add(PointAt(_lengths[i], side));
             }
         }
-
-        ring.Add(PointAt(to, side));
     }
 
     // Where the edge of the previous road meets this one at the node, both name one position: computed twice,
@@ -153,18 +178,18 @@ internal sealed class BranchAxis
     }
 
     /// <summary>
-    /// Gives one side of the strip a border shared with a road on top of this one: these points, from the cut
-    /// outwards, instead of the edge. A road that continues goes on from them to its end.
+    /// Gives one side of the strip a border shared with a road on top of this one: these points, from the cut to
+    /// the end, instead of the edge. A road that continues goes on along its edge from there.
     /// </summary>
-    public void ShareBorder(BranchSide side, long cut, Mm2[] points, bool continues)
+    public void ShareBorder(BranchSide side, (long Cut, long End) stretch, Mm2[] points, bool continues)
     {
         if (side == BranchSide.Right)
         {
-            _rightBorder = new(cut, points, continues, null);
+            _rightBorder = new(stretch.Cut, stretch.End, points, continues, null);
         }
         else
         {
-            _leftBorder = new(cut, points, continues, null);
+            _leftBorder = new(stretch.Cut, stretch.End, points, continues, null);
         }
     }
 
@@ -196,10 +221,11 @@ internal sealed class BranchAxis
             ring.AddRange(border.Points);
             if (border.Continues)
             {
+                AddVertices(ring, border.End, Length, side);
                 ring.Add(PointAt(Length, side));
             }
 
-            border.Follows?.AddBeyond(ring, Opposite(side), continues: true);
+            border.Follows?.AddBeyond(ring, Opposite(side));
         }
         else
         {
@@ -213,15 +239,22 @@ internal sealed class BranchAxis
     private void AddSharedStretch(List<Mm2> ring, long cut, BranchSide side)
     {
         ring.AddRange(OwnPoints(cut, side));
-        AddBeyond(ring, side, BorderOn(side)?.Continues ?? true);
+        AddBeyond(ring, side, cut);
     }
 
-    // What the other junction has on that side, backwards, and the far end of a road that goes on.
-    private void AddBeyond(List<Mm2> ring, BranchSide side, bool continues)
+    // The edge from where this junction leaves it, what the other junction has on that side, backwards, and the far
+    // end of a road that goes on.
+    private void AddBeyond(List<Mm2> ring, BranchSide side, long cut = 0)
     {
         if (_farEnd is not { } far)
         {
             return;
+        }
+
+        var continues = BorderOn(side)?.Continues ?? true;
+        if (continues)
+        {
+            AddVertices(ring, EndOfOwn(cut, side), Length - far.Road.EndOfOwn(far.Cut, Opposite(side)), side);
         }
 
         var theirs = far.Road.OwnPoints(far.Cut, Opposite(side));
@@ -232,9 +265,13 @@ internal sealed class BranchAxis
 
         if (continues && far.Cut > 0)
         {
+            AddVertices(ring, Length - far.Cut, Length, side);
             ring.Add(PointAt(Length, side));
         }
     }
+
+    // Where the points this junction puts on that side end.
+    private long EndOfOwn(long cut, BranchSide side) => BorderOn(side)?.End ?? cut;
 
     private Mm2[] OwnPoints(long cut, BranchSide side) => BorderOn(side)?.Points ?? [PointAt(cut, side)];
 
@@ -278,15 +315,41 @@ internal sealed class BranchAxis
         var from = found >= 0 ? found : ~found - 1;
         var fraction = (double)(distance - _lengths[from]) / (_lengths[from + 1] - _lengths[from]);
         var (a, b) = (_axis[from], _axis[from + 1]);
-        var (before, after) = (WayAt(from), WayAt(from + 1));
-
-        // The way turns evenly along the chord, so that the edge on the inside of a curve never folds back.
-        var way = Normalised(
-            before.X + ((after.X - before.X) * fraction), before.Z + ((after.Z - before.Z) * fraction));
+        var way = _isLine[from]
+            ? WayOnLine(from, distance)
+            : Between(WayAt(from), WayAt(from + 1), fraction);
 
         return Offset(
             (a.X + (((double)b.X - a.X) * fraction), a.Z + (((double)b.Z - a.Z) * fraction)), way, 0, toLeft);
     }
+
+    // Along a line the way is its own, so that a cut is square to it and the edges parallel. Only where the road bends
+    // into another line does it turn, within the stretch the bend moves the inside edge back by, twice over so that
+    // the edge never folds back.
+    private (double X, double Z) WayOnLine(int chord, long distance)
+    {
+        var line = Unit(_axis[chord], _axis[chord + 1]);
+        var (start, end) = (WayAt(chord), WayAt(chord + 1));
+        var (turnAtStart, turnAtEnd) = (TurnLength(line, start), TurnLength(line, end));
+
+        // On a line too short for both turns each takes its share.
+        var share = Math.Min(1, (_lengths[chord + 1] - _lengths[chord]) / Math.Max(turnAtStart + turnAtEnd, 1));
+        var (fromStart, toEnd) = (distance - _lengths[chord], _lengths[chord + 1] - distance);
+        if (fromStart < turnAtStart * share)
+        {
+            return Between(start, line, fromStart / (turnAtStart * share));
+        }
+
+        return toEnd < turnAtEnd * share ? Between(end, line, toEnd / (turnAtEnd * share)) : line;
+    }
+
+    // Twice half a width by the sine of the turn from one way to the other.
+    private double TurnLength((double X, double Z) line, (double X, double Z) way) =>
+        WidthMm * Math.Abs((line.X * way.Z) - (line.Z * way.X));
+
+    // The way turns evenly from one to the other, so that the edge on the inside of a curve never folds back.
+    private static (double X, double Z) Between((double X, double Z) from, (double X, double Z) to, double fraction) =>
+        Normalised(from.X + ((to.X - from.X) * fraction), from.Z + ((to.Z - from.Z) * fraction));
 
     private Border? BorderOn(BranchSide side) => side == BranchSide.Right ? _rightBorder : _leftBorder;
 
@@ -363,7 +426,7 @@ internal sealed class BranchAxis
     private static (double X, double Z) Unit(Mm2 from, Mm2 to) =>
         Normalised((double)to.X - from.X, (double)to.Z - from.Z);
 
-    private readonly record struct Border(long Cut, Mm2[] Points, bool Continues, BranchAxis? Follows);
+    private readonly record struct Border(long Cut, long End, Mm2[] Points, bool Continues, BranchAxis? Follows);
 
     private static (double X, double Z) Normalised(double x, double z)
     {

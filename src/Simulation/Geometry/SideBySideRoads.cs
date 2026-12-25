@@ -78,8 +78,10 @@ internal static class SideBySideRoads
     private static bool ShareBorder(
         BranchAxis axis, BranchAxis next, (long Own, long Next) cuts, int toleranceMm)
     {
-        var band = BandOf(axis, next, RoundingInTolerances * toleranceMm);
-        if (cuts.Own >= axis.Length || cuts.Next >= next.Length || band.End <= cuts.Own)
+        var rounding = RoundingInTolerances * toleranceMm;
+        var band = BandOf(axis, next, rounding);
+        if (cuts.Own >= axis.Length || cuts.Next >= next.Length || band.End <= cuts.Own
+            || !IsStraight(axis, next, band, rounding))
         {
             return false;
         }
@@ -88,8 +90,8 @@ internal static class SideBySideRoads
         if (band.Taken.Own && band.Taken.Next)
         {
             Mm2[] start = [axis.Beside(cuts.Own, band.Middle)];
-            axis.ShareBorder(BranchSide.Left, cuts.Own, start, continues: false);
-            next.ShareBorder(BranchSide.Right, cuts.Next, start, continues: false);
+            axis.ShareBorder(BranchSide.Left, (cuts.Own, band.End), start, continues: false);
+            next.ShareBorder(BranchSide.Right, (cuts.Next, band.End - band.Ahead), start, continues: false);
 
             return true;
         }
@@ -97,6 +99,15 @@ internal static class SideBySideRoads
         StepOut(axis, next, cuts, band);
 
         return true;
+    }
+
+    // The border is drawn along the first line of both roads: neither may bend before it ends, nor before the end of
+    // the road that the other one follows.
+    private static bool IsStraight(BranchAxis axis, BranchAxis next, Band band, int rounding)
+    {
+        var end = band.NextFollows ? axis.Length : band.OwnFollows ? band.Ahead + next.Length : band.End;
+
+        return end <= axis.StraightLength(rounding) && end - band.Ahead <= next.StraightLength(rounding);
     }
 
     private static Band BandOf(BranchAxis axis, BranchAxis next, int rounding)
@@ -124,8 +135,8 @@ internal static class SideBySideRoads
             : [];
         Mm2[] border = [axis.Beside(cuts.Own, band.Middle), axis.Beside(band.End, band.Middle), .. step];
 
-        axis.ShareBorder(BranchSide.Left, cuts.Own, border, ownCarriesOn);
-        next.ShareBorder(BranchSide.Right, cuts.Next, border, nextCarriesOn);
+        axis.ShareBorder(BranchSide.Left, (cuts.Own, band.End), border, ownCarriesOn);
+        next.ShareBorder(BranchSide.Right, (cuts.Next, band.End - band.Ahead), border, nextCarriesOn);
         if (band.NextFollows)
         {
             next.Follow(BranchSide.Right, axis);

@@ -3,6 +3,10 @@ using System;
 namespace TheGrass.Simulation.Geometry;
 
 /// <summary>A road that leaves a node: the line or arc from the node to its other end.</summary>
+/// <param name="SegmentId">
+/// The road that leaves the node. With a continuation it names the whole chain, not its first line or arc: the
+/// junctions at both ends give the chain the same identifier, or neither learns where the other one cuts it.
+/// </param>
 /// <param name="SagittaMm">Of the arc walked from the node to the end, positive to the left; 0 = line.</param>
 public readonly record struct JunctionBranch(long SegmentId, Mm2 End, int WidthMm, int SagittaMm = 0)
 {
