@@ -40,7 +40,8 @@ El pie a 1 mm sobre un tramo propio oblicuo de la 043.
 
 ## Evidencias
 - **Fallo inicial** (`faf99e0d`, `RoadPlanEndGroupTests`, 8 de 12 en rojo por aserción): cruce en X sobre la calle oblicua, `Expected: (… Z = 104563) Actual: (… Z = 104564)` (la calle pasa a 1 mm de donde acaban los trazos); dos extremos a 1 m, cada uno en el punto dibujado del otro (`Expected X = 100000, Actual X = 101000`); rama unida a un extremo que toca la calle, `Expected (110000, 100000) Actual (110000, 100500)`.
-- **Verde final**: rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: Simulation 9486 (1 omitido), Presentation 2409, 0 fallos. Lentas de `Roads`: 4/4. `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos.
+- **Verde final**: rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: Simulation 9487 (1 omitido), Presentation 2409, 0 fallos. Lentas de `Roads`: 4/4. `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos.
+- **Hash del día 1** (semilla 1): 12:00 `85950f9b58720786`, 24:00 `6a4b46b6f363a794`, idénticos con la rama y con `82291af3` (`data_hash` `09525fbc…`). El `b8dd4e089ab7259d` de `sesiones.md` está desfasado.
 
 ## Cambios respecto a la ficha
 - Archivos de producción: 5, no 4: `RoadPlanEndJoins.cs` también, para buscar el pie en el interior de un tramo aunque lo más cercano sea un extremo (sin ello CA-H074-1 falla).
@@ -48,6 +49,14 @@ El pie a 1 mm sobre un tramo propio oblicuo de la 043.
 
 ## Decisiones aplicadas
 - [PREGUNTA: aplicada la recomendada] Entre puntos dibujados gana el de un extremo que no busca a ningún otro, y solo después el menor (sección, extremo): así un extremo que se engancha al final de un camino no mueve ese camino (069, CU-21).
-- [PREGUNTA: aplicada la recomendada] Un extremo que la red sitúa (ancla, eje o contacto) no se mueve, aunque su grupo tenga otra parada de red.
-- [PREGUNTA: aplicada la recomendada] No se toma el pie sobre un tramo que tiene un extremo en el propio grupo (se cruzaría consigo mismo); ese grupo usa el punto dibujado.
+- [PREGUNTA: aplicada la recomendada] No se toma el pie sobre un tramo que tiene un extremo en el propio grupo (ese extremo retrocedería hasta el medio de su propio tramo, recortándolo); ese grupo usa el punto dibujado.
 - Los grupos son transitivos: una cadena de extremos, cada uno al alcance del siguiente, acaba en un solo punto.
+
+## Revisión de código
+Autorrevisión (2026-12-25, sin subagentes) sobre `git diff 82291af3 -- src tests`, tras el filtro sin modelo (`comprobar-premisas.ps1` sin hallazgos, rápidas en verde). No sustituye a la revisión independiente previa a la integración.
+
+- **Arquitectura y determinismo**: solo `src/Simulation/Roads`; sin Godot, azar ni reloj; aritmética entera; grupos nombrados por su extremo de menor índice y recorridos en el orden del plano. Sin números de diseño.
+- **Arreglado en la rama**: `OnThePlan` con 6 parámetros (ahora 3); `i / 2` repetido (`SectionOf`); rama inalcanzable para dos paradas de red en un grupo; la exclusión del pie sobre un tramo propio no tenía test.
+- **Para el revisor**: la igualdad de cuerdas paralelas (1,5 m) deja los extremos lejanos sin unir por la regla «solo se une el arranque» de 069; el plano se rechaza igual.
+
+Veredicto: APROBADA
