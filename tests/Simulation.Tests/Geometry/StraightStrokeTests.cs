@@ -215,6 +215,7 @@ public sealed class StraightStrokeTests
             }
 
             network.Add(Wide, RoadPlanTopology.SampleAxis(stroke));
+            RoadPlanPiecesTests.AssertContoursSimple(RoadPlanPiecesTests.Of(plan));
             var planned = RoadPieces.CanonicalHash(ToleranceMm, [RoadPlanPiecesTests.Of(plan)]);
             var built = RoadPieces.CanonicalHash(ToleranceMm, [RoadPlanPieces.OfNetwork(network, network.All, Rules)]);
             Assert.True(planned == built, $"Plan and network differ for {label}");

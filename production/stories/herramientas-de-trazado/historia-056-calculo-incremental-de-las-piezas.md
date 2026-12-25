@@ -14,6 +14,7 @@
 - [ ] CA-H056-5b: un contador de pares de tramos comparados en detalle no incluye ningún par con cajas envolventes disjuntas.
 - [ ] CA-H056-5c: el p95 de CA-1 se cumple también con el zigzag de `PiecesOfAPlanOf1KmAnd40Nodes_AreMeasured` partido a mano en 39 tramos, moviendo el último punto (sin esperar a la 079).
 - [ ] CA-H056-6: con la misma caché y el mismo plano, si entre dos llamadas cambia la red (se construye, divide o retira un tramo que el plano cruza) o se pasa otro lector u otras reglas, el resultado es el de `RoadPlanPieces.Of` con la red nueva. `[PREGUNTA: aplicada la recomendada: el cambio se detecta comparando por valor los tramos cercanos y sus ejes; exponer la revisión en `IRoadNetworkReader` sería un sexto archivo]`
+- [ ] CA-H056-7 (previa r802 de la 068): un arco es un solo tramo, así que la caché por tramo no lo ayuda cuando es el que se mueve. En el plano de `PiecesOfALongArc_AreMeasured` (semicírculo de 200 m de radio, ancho 4 m), y en otro con un arco que pasa junto a sí mismo (`CutVertex` recorre todas las parejas en cada corte, caso sin medir), se mueve un extremo en 100 posiciones: p95 ≤ 2 ms (ADR-0016 D6), o la historia para y lo dice con los números. Punto de partida (068, Release): 8,1 ms el semicírculo.
 
 ## Archivos
 Producción: **5** (contados contra `main` `82291af3`; es el tope).
