@@ -220,6 +220,13 @@ La fórmula H_ef se define como:
 | τ = `tau_humedad_dias` | float | 1–365 | días naturales | data/ | Memoria de la especie; ≥ 1 (validación: divide) |
 | Δ | float | > 0 | días naturales | partida/tiempo | Días naturales del paso diario |
 
+**Provisional para el MVP (decisión del usuario, 2026-12-25).** Mientras no haya infiltración, la humedad del suelo H no la da la hidrología: se calcula según la distancia d del centro de la celda al agua más cercana (río, estanque o zanja con agua):
+- d ≤ 4 m: H = 60 %;
+- de 4 a 12 m: baja en línea recta de 60 % al 10 %, la humedad del suelo seco;
+- más allá: 10 %.
+
+El agua no se consume. Los valores van en `data/`. Se sustituye por la H de la hidrología cuando entre la infiltración (historia hidrología 033a).
+
 **Rango de salida:** 0 a 100, sin recortes: es una media entre dos valores del rango. Con τ muy alto, H_ef casi no cambia; el mínimo de 1 evita la división por 0. Con `alcance_raiz_m` = 0, la planta solo lee su celda. Con `S_raiz` y no con S, un chopo talado (S vuelve a 0,15) a 10 m del agua sigue leyéndola: con `S_raiz` 0,9, su alcance es 15 × 0,9 = 13,5 m ≥ 10 m; con S = 0,15 habría sido 2,25 m y habría perdido el agua.
 **Ejemplo:** chopo con τ = 60, H_ef = 30, y su raíz solo llega a suelo con H = 10; Δ = 6,0875: 1 − e^(−0,1015) = 0,0965; H_ef = 30 − 20 × 0,0965 = 28,07.
 
