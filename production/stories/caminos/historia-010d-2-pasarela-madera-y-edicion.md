@@ -7,7 +7,7 @@
 
 ## Criterios de aceptación
 - [ ] TD-502: `BuildRoadHandler.Apply` reserva toda la madera de la pasarela o rechaza. Test antes.
-- [ ] CA-H010d-R1 (m7): mover un nodo de una pasarela terminada no la sustituye como a un camino (`EditRoadHandlers.cs:106-108`, `180-199`), coherente con `CanEnd` (`:385-390`). Test antes.
+- CA-H010d-R1 (m7, mover un nodo de una pasarela terminada): pasa a la [029c-3](historia-029c-3-pasarela-construir-fija-los-pilares.md), que lo rechaza con `NotEditable`.
 - [ ] CA-H010d-R2 (m9): el extremo de una pasarela con límite (`FixedGradeProfile.cs:131-138`) no deja con la cota vieja el `adjusted_height` que otro tramo anotó para un nodo compartido. Test antes.
 
 ## Archivos

@@ -1,23 +1,46 @@
-# Historia 088d4: El muro levantado se ve
+# Historia 088d4: Los muros levantados, leídos de la publicación
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (tras la 088d3; falta partirla y contar archivos)
-> **Capa**: Funcionalidad y Presentación · **Tipo**: Visual · **Estimación**: M
-> **Última actualización**: 2026-12-25 (r776: hueco encontrado al recontar la 088d)
+> **Estado**: Bloqueada (espera a terraformación 050c)
+> **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-25 (r796: sigue la línea publicada)
 
 ## Problema
-Un muro terminado es una elevación de obstáculo (`ApplySegmentHandler.cs:208-211`) y la vista solo recibe la superficie (`TerrainPublisher.cs:82`). Ninguna publicación lleva los muros: tras confirmar, la presa **desaparece de la pantalla** aunque el agua se quede detrás. Sin esto no se cumple la meta del MVP («levanto un muro y se embalsa»).
+Un muro terminado es una elevación de obstáculo y la capa del relieve solo lleva la superficie: tras confirmar, la presa **desaparece de la pantalla** aunque el agua se quede detrás. `PublishedEarthworks.Walls` da las secciones terminadas (`StandingWall`) y, desde la [050c](../terraformacion/historia-050c-el-muro-publica-la-linea-dibujada.md), el trozo de línea dibujada de cada una; la vista no las lee.
 
-## Decisión
-Resuelta (usuario, 2026-12-25: «Si a lo del muro»): el muro construido se dibuja igual que el alzado previo, pero sólido. Es decir: la simulación publica las secciones de los muros (celda, base, coronación) y la vista las dibuja con la misma malla del alzado de la [088d3](historia-088d3-muro-libre-en-el-valle.md), siguiendo la línea. Alternativa: publicar la altura efectiva en la capa del relieve; es un cambio pequeño, pero el muro saldría como un lomo de celdas y las vistas previas lo leerían como suelo.
+## Decisión del usuario (2026-12-25)
+El muro construido se dibuja igual que el alzado previo, pero sólido, siguiendo la línea que se dibuja.
 
-## Criterios (borrador)
-- [ ] Tras terminar el muro se ve donde está, de su coronación al suelo, y sigue viéndose al cambiar de herramienta.
-- [ ] Al demolerlo desaparece.
-- [ ] Captura revisada por el usuario.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23 · **ADR**: ADR-0010, ADR-0016 (aprobados) · **APIs de Godot**: ninguna
 
-## Archivos
-Sin contar hasta decidir. Con la opción recomendada salen **más de 5** (publicador, su registro en la raíz, réplica, `ValleyTerrainFeed`, malla y composición): se parte en publicación y dibujo. El registro en la raíz toca `GameSession.cs`, reclamado hoy por `r323-montaje-019c-1a`.
+## Criterios de aceptación
+Cada uno con su test antes que la implementación.
+- [ ] De una lista de `StandingWall` salen recorridos (puntos en metros y coronación) sobre su `Line`, no sobre los centros de las celdas. Lista vacía: ninguno.
+- [ ] Los trozos del mismo encargo, misma coronación y con un extremo común forman un solo recorrido; un quiebro conserva su vértice. Un hueco (demolido o sin sección) parte el recorrido. Un muro a 30° no sale escalonado.
+- [ ] Una sección sin `Line` (guardado anterior) da un recorrido de una celda por su centro, perpendicular a `Facing`.
+- [ ] Una publicación sin una sección demolida ya no la tiene; una sin `PublishedEarthworks` conserva lo anterior; si los muros no cambian, el resultado es el mismo objeto (sin reservar memoria por fotograma).
+- [ ] `ValleyTerrainFeed` entrega cada publicación antes de devolverla, con cualquier herramienta abierta o ninguna.
+
+## Archivos (2)
+`src/Presentation/Tools/BuiltWalls.cs` (nuevo), `src/Presentation/View/ValleyTerrainFeed.cs`.
+Tests: `tests/Presentation.Tests/Tools/BuiltWallsTests.cs` (nuevo) y el de `ValleyTerrainFeed`.
+`tests/Simulation.Tests/Architecture/ArchitectureTests.cs` (test): `BuiltWalls` solo lee valores publicados, sin estado de trabajo; se añaden uno a uno a la lista de lo que puede nombrar Presentation `TheGrass.Simulation.World.Terraforming.StandingWall`, `TheGrass.Simulation.World.Terraforming.WallStretch` y `TheGrass.Simulation.World.Terrain.Elevation`. La sesión que la implemente lo reclama junto con el resto.
+
+## Fuera de alcance
+Dibujar ([088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md)). Muros a medio levantar (no retienen hasta estar terminados).
 
 ## Dependencias
-Depende de la 088d3 (la malla).
+Terraformación [050c](../terraformacion/historia-050c-el-muro-publica-la-linea-dibujada.md).
+En serie con render [023c](../render-del-terreno-y-camara/historia-023c-caminos-de-la-partida-al-terreno.md) (le añade un parámetro al mismo constructor de `ValleyTerrainFeed`), render 042 (si lo toca) y vegetación 031 (`ValleyTerrainFeed.cs`).
+
+## Evidencias
+**Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: se ve en la 088d4b.)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
