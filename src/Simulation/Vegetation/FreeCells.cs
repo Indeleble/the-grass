@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Preview;
@@ -36,27 +37,60 @@ public sealed class FreeCells(FreeCellSources sources)
     // A face with a channel takes up its lower cell for sowing (ADR-0008, N1).
     private const CellOccupancy Closed = CellOccupancy.NoSowing | CellOccupancy.ChannelCell;
 
-    public bool IsFree(CellIndex cell) => IsOpenSoil(cell) && !IsUnderWater(cell) && !IsTaken(cell);
+    public bool IsFree(CellIndex cell) =>
+        IsOpen(cell, out _)
+        && sources.Stockpiles?.Covers(cell) != true
+        && sources.Works?.TryGetUnfinishedAt(cell, out _) != true;
 
-    // A wall raises the obstacle of its cell, and a face of rock stands where rock shows.
-    private bool IsOpenSoil(CellIndex cell)
+    /// <summary>For whoever goes over the whole map: a cell is free if it is open and not marked. The stockpiles and
+    /// the works look through all they have for each cell they are asked about, so they are asked once.</summary>
+    /// <param name="taken">One mark per cell, all of them written anew.</param>
+    /// <remarks>To be called before the threads start, after any change of the owners: the roads work out their cells
+    /// here, and not from several threads at once.</remarks>
+    internal void MarkStoresAndWorks(BitArray taken)
     {
-        var terrain = sources.Terrain;
-        return !sources.Substrates[terrain.Column(cell).SubstrateInSight].IsRock
-            && (terrain.Occupancy(cell) & Closed) == CellOccupancy.None
-            && terrain.Effective(cell) == terrain.Surface(cell);
+        taken.SetAll(false);
+        foreach (var id in sources.Stockpiles?.Ids ?? [])
+        {
+            sources.Stockpiles!.TryGet(id, out var stockpile);
+            foreach (var cell in stockpile.Cells)
+            {
+                taken[cell.Value] = true;
+            }
+        }
+
+        foreach (var order in sources.Works?.OrdersToPublish() ?? [])
+        {
+            foreach (var cell in order.Footprint)
+            {
+                taken[cell] = true;
+            }
+        }
+
+        sources.Roads?.CoversGround(default);
     }
+
+    /// <summary>Whether nothing takes up the cell but, perhaps, a stockpile or a work.</summary>
+    internal bool IsOpen(CellIndex cell, out byte substrateInSight)
+    {
+        substrateInSight = sources.Terrain.Column(cell).SubstrateInSight;
+
+        return !sources.Substrates[substrateInSight].IsRock
+            && HasNoObstacle(cell)
+            && !IsUnderWater(cell)
+            && sources.Resources?.PileAt(cell) is null
+            && !IsBuiltOn(cell);
+    }
+
+    // A wall raises the obstacle of its cell.
+    private bool HasNoObstacle(CellIndex cell) =>
+        (sources.Terrain.Occupancy(cell) & Closed) == CellOccupancy.None
+        && sources.Terrain.Effective(cell) == sources.Terrain.Surface(cell);
 
     private bool IsUnderWater(CellIndex cell) => sources.Water?.At(cell) >= CellWaterState.Wet;
 
-    private bool IsTaken(CellIndex cell) => IsStoredOn(cell) || IsBuiltOn(cell);
-
-    private bool IsStoredOn(CellIndex cell) =>
-        sources.Resources?.PileAt(cell) is not null || sources.Stockpiles?.Covers(cell) == true;
-
     // Only what lies under the width of a road: grass grows on the batters of its earthworks.
     private bool IsBuiltOn(CellIndex cell) =>
-        sources.Works?.TryGetUnfinishedAt(cell, out _) == true
-        || sources.Roads?.CoversGround(cell) == true
+        sources.Roads?.CoversGround(cell) == true
         || (sources.Buildings?.At(cell) ?? DeckObstacle.None) != DeckObstacle.None;
 }

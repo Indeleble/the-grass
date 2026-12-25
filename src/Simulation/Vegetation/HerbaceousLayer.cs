@@ -49,13 +49,49 @@ public sealed partial class HerbaceousLayer
 
     public void SetEffectiveMoisturePct(CellIndex cell, double percent)
     {
-        // Written so that NaN is out of range too.
-        if (!(percent is >= 0 and <= FullMoisturePct))
-        {
-            throw new ArgumentOutOfRangeException(nameof(percent), percent, "A moisture goes from 0 to 100 %.");
-        }
+        ThrowIfNotAMoisture(percent);
 
         _effectiveMoisture[cell.Value] = (ushort)Math.Round(percent * MoistureUnitsPerPercent);
+    }
+
+    /// <summary>Takes the moisture to that of a day, on its way to the one it ends in.</summary>
+    /// <param name="next">Between the one it has and <paramref name="goal"/>.</param>
+    /// <remarks>It always ends at the goal, however slow it goes: see <see cref="Rounded"/>.</remarks>
+    internal void MoveEffectiveMoisturePct(CellIndex cell, double next, double goal)
+    {
+        ThrowIfNotAMoisture(goal);
+
+        _effectiveMoisture[cell.Value] = (ushort)Rounded(
+            _effectiveMoisture[cell.Value], next * MoistureUnitsPerPercent, goal * MoistureUnitsPerPercent);
+    }
+
+    /// <summary>Takes the green cover to that of a day, on its way to the one it ends in. What it loses turns
+    /// dry.</summary>
+    /// <param name="next">From 0 to 1, between the one it has and <paramref name="goal"/>.</param>
+    /// <returns>The units that no longer fit in the dry biomass, as in <see cref="Wither"/>.</returns>
+    /// <remarks>It always ends at the goal, however slow it goes: see <see cref="Rounded"/>.</remarks>
+    internal int MoveCover(CellIndex cell, double next, double goal)
+    {
+        var units = Rounded(CoverAt(cell), next * FullCover, goal * FullCover) - CoverAt(cell);
+        if (units < 0)
+        {
+            return Wither(cell, -units);
+        }
+
+        Grow(cell, units);
+
+        return 0;
+    }
+
+    /// <summary>Leaves the cell without grass, green or dry.</summary>
+    /// <returns>The units there were of both.</returns>
+    internal int Clear(CellIndex cell)
+    {
+        var units = CoverAt(cell) + DryAt(cell);
+        _cover[cell.Value] = 0;
+        _dry[cell.Value] = 0;
+
+        return units;
     }
 
     public void Grow(CellIndex cell, int units)
@@ -78,5 +114,23 @@ public sealed partial class HerbaceousLayer
         _dry[cell.Value] += (ushort)kept;
 
         return units - kept;
+    }
+
+    // To the nearest unit, but never still before the goal: near it, a day is worth less than half a unit, and the
+    // slowest rates of the schema would leave the grass 82 units short for ever.
+    private static int Rounded(int from, double next, double goal)
+    {
+        var to = (int)Math.Round(next);
+
+        return to != from ? to : from + Math.Sign((int)Math.Round(goal) - from);
+    }
+
+    // Written so that NaN is out of range too.
+    private static void ThrowIfNotAMoisture(double percent)
+    {
+        if (!(percent is >= 0 and <= FullMoisturePct))
+        {
+            throw new ArgumentOutOfRangeException(nameof(percent), percent, "A moisture goes from 0 to 100 %.");
+        }
     }
 }

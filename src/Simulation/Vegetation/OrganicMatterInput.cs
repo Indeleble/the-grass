@@ -16,7 +16,5 @@ public sealed class AbsentSoilOrganicMatter : IOrganicMatterInput
 {
     public long TotalUnits { get; private set; }
 
-    public void Add(CellIndex cell, int units)
-    {
-    }
+    public void Add(CellIndex cell, int units) => TotalUnits += units;
 }
