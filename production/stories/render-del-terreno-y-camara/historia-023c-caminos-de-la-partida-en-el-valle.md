@@ -75,7 +75,7 @@ N/A — implementar contra los criterios de aceptación.
 - `Update_LongObliqueRoad_MarksTheChunksWithATileAndNoOther` (2 de 3 casos): `Expected: [0, 1, 40, 41, 42, ···], Actual: [0, 1, 2, 3, 4, ···]`.
 - `Generate_ChunkInTheBoxOfADiagonalFarFromIt_AllocatesNothing`: `Expected: 0, Actual: 21224`.
 - `Generate_ObliqueOverlappingRoads_IsTheFieldOfTheDefinition` (hallazgo 2) nace en verde, porque el código ya era correcto. Se comprobó que falla al estropear `Range` (`Expected: 1825,8772, Actual: 2000`) y el empate de `Offer` (`Expected: Built, Actual: InWorks`).
-**Verde final** (2026-12-25): tests rápidos (`Category!=Slow`) en verde: Presentation 2 482 y Simulation 9 552 (1 omitido), 0 fallan; Simulation se pasó aparte con `--no-build` porque un `testhost` ajeno a la batería bloqueaba una DLL. `dotnet build TheGrass.sln` sin avisos y `dotnet format --verify-no-changes` correcto. Sin tests lentos en lo tocado.
+**Verde final** (2026-12-25, tras los arreglos de r813): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2 487 y Simulation 9 552 (1 omitido), 0 fallan. `dotnet build TheGrass.sln` sin avisos y `dotnet format --verify-no-changes` correcto. Sin tests lentos en lo tocado.
 
 **Tiempo de `Generate`** (CA-H023c-5, una tesela, eje de un punto por metro; `Generate_LongRoad_IsMeasured`, mediana; otra sesión compilando):
 
@@ -83,6 +83,8 @@ N/A — implementar contra los criterios de aceptación.
 |---|---|---|---|
 | 1 000 | 174,5 ms | 0,81 ms | 0,67 ms |
 | 10 000 | 3 085 ms | 1,17 ms | 0,65 ms |
+
+Tras los arreglos de r813, en Debug: 0,45 ms con 1 000 puntos y 0,68 ms con 10 000 (Release no repetido).
 
 Pasaba de 1 ms, pero no hace falta un tope por trabajo: cada segmento recorre solo las muestras que alcanza, con el mismo resultado (`Generate_ObliqueOverlappingRoads_IsTheFieldOfTheDefinition`, contra la definición directa del campo). El coste ya no crece con el largo del camino fuera del trozo, salvo una comparación por punto. El p99 de 2 ms por fotograma en el juego no se ha medido (la máquina no estaba en reposo y la sonda no mide teselas de camino): lo recoge la [023c-2](historia-023c-2-medida-de-las-teselas-de-camino.md), `Lista`.
 
