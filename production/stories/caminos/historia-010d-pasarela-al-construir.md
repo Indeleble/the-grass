@@ -1,7 +1,7 @@
 # Historia 010d: La pasarela al construir
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a las 017, 024, 018 y 010c; sin archivos detallados)
+> **Estado**: Partida (2026-12-25) en [010d-1](historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) (MVP; no espera a la 018, que es de rutas) y [010d-2](historia-010d-2-pasarela-madera-y-edicion.md) (madera y edición, después); no se ejecuta
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M

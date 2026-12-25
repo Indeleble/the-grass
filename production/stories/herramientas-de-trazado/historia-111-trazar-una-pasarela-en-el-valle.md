@@ -1,0 +1,32 @@
+# Historia 111: Trazar una pasarela en el valle
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
+> **Estado**: Bloqueada (espera a la 110 y a montaje 031a)
+> **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
+> **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 11; caminos, regla 9 · **ADR**: ADR-0011 (aprobado)
+
+## Criterios de aceptación
+- [ ] Con la subherramienta Pasarela, el clic y Enter dibujan y confirman un trazo de pasarela. Test antes.
+- [ ] El imán engancha también con Pasarela. Test antes.
+- [ ] `controls.jsonc`: el perfil `roads_footbridge` incluye el contexto `draw`.
+- [ ] Captura (la revisa el usuario), con semilla: el plano de una pasarela sobre un cauce, antes de confirmar.
+
+## [PREGUNTA: aplicada la recomendada]
+Sin guías de alineación en Pasarela (fila PA1 de la épica): quedan para cuando las haya en Trazar.
+
+## Archivos (3)
+`src/Presentation/Tools/RoadToolInput.cs`, `RoadMagnetCursor.cs`, `data/game/controls/controls.jsonc`.
+
+## Dependencias
+110 y [montaje 031a](../montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md) (sin ella la partida no tiene reglas de pasarela, el trazo no se ensambla y la captura es imposible). En serie por `RoadToolInput.cs` con 051 y 051c.
+
+## Evidencias
+**Exigido**: test xUnit antes que la implementación; captura.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

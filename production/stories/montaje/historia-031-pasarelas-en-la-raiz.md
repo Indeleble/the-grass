@@ -1,7 +1,7 @@
 # Historia 031: Las pasarelas en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`); la lanza la épica [pasarelas](../../epics/pasarelas.md)
-> **Estado**: Bloqueada (la épica pasarelas está aplazada; después espera a sus historias y a montaje 019c)
+> **Estado**: Partida (2026-12-25) en [031a](historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md) (reglas y obstáculos, MVP) y [031b](historia-031b-las-rutas-de-la-pasarela-en-la-raiz.md) (rutas); no se ejecuta. Sus criterios siguen aquí como referencia
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M

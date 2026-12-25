@@ -60,7 +60,7 @@ N/A — implementar contra los criterios de aceptación.
 Autorrevisión (2026-12-24), tras `comprobar-premisas` (sin hallazgos) y `dotnet format --verify-no-changes`. Veredicto: APROBADA.
 - Sin copia: cada respuesta sale del dueño (terreno, agua, montones, acopios, caminos, obras). Un dueño que un mundo no tiene no ocupa nada; los edificios no existen aún y entran por `IRoadObstacleReader`.
 - Muro = subida de obstáculo de la celda (un muro enterrado hasta la coronación ya no cuenta); pared de roca y capa de roca = sustrato a la vista de tipo roca.
-- Camino: solo bajo su ancho y con la obra empezada, leído de la red (`RoadSurfaceCells`), tenga encargo o no; en los taludes sí crece hierba. Bajo pasarela la celda es libre. La red aún no recuerda qué tramo es pasarela: entra por `IRoadDecks` y lo conecta caminos 010d (CA-H010d-R4). Además, `NoSowing` y la celda de una acequia no son libres (ADR-0008, N1).
+- Camino: solo bajo su ancho y con la obra empezada, leído de la red (`RoadSurfaceCells`), tenga encargo o no; en los taludes sí crece hierba. Bajo pasarela la celda es libre. La red aún no recuerda qué tramo es pasarela: entra por `IRoadDecks` y lo implementa caminos 010d-1 (CA-H010d-R4). Además, `NoSowing` y la celda de una acequia no son libres (ADR-0008, N1).
 - Refactor aparte: `StrataColumnView.SubstrateInSight` (estaba privado en `TerrainPublisher`). `Stockpiles.Covers` evita reservar memoria por celda.
 - Para 028 (criterio de coste): los caminos se resuelven una vez por cambio de la red, pero `WorkOrders.TryGetUnfinishedAt` recorre todos los encargos y `Stockpiles.Covers` todos los acopios en cada celda. La medida lleva caminos, encargos y acopios.
 - Conectar los dueños reales en la raíz es de 028/029.

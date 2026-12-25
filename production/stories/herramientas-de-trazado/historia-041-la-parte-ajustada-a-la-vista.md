@@ -1,39 +1,35 @@
-# Historia 041: La parte ajustada se ve con su forma original y su motivo
+# Historia 041: La marca de una parte ajustada tiene su clase, su motivo y el trazo original
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 039 y 040)
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
+> **Estado**: Lista
 > **Capa**: Presentación
-> **Tipo**: UI
-> **Estimación**: S
-> **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Tipo**: Lógica
+> **Estimación**: S-M
+> **Última actualización**: 2026-12-25
 
 ## Contexto
-**Origen**: análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md`. Con la 039 la herramienta abre los quiebros al radio mínimo; la regla pide que «lo muestra», y hoy el ajuste del trazo no llega a la vista: el evaluador no sabe qué arcos puso la herramienta (`PlanMarkModel.MarkOf`, `src/Presentation/Tools/PlanMarkModel.cs:117-137`, solo usa las clases de la evaluación).
-**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 3 «Ajustada: se dibuja sobre la forma original del jugador, que queda como silueta discontinua, con una etiqueta que dice qué se ha ajustado y por qué» y Requisitos visuales «Validez sin depender del color»; `logistica/caminos` (aprobada), regla 2 «Radio mínimo» («la herramienta la abre hasta ese radio y lo muestra»).
-**ADR**: ADR-0016 (aprobado) D3 (la parte queda marcada «ajustado»); ADR-0027 (aprobado): textos en `data/locale`.
-**Ensamblado**: Presentation y Game · **APIs de Godot**: `ImmediateMesh` (líneas)
+**Origen**: análisis `analisis-caminos-2026-12-19.md`: con la 039 la herramienta abre los quiebros al radio mínimo y el ajuste no llega a la vista (el evaluador no sabe qué arcos puso la herramienta). **Partida el 2026-12-25** (con la silueta y los textos eran 7 o más archivos): el dibujo es la [041b](historia-041b-la-silueta-de-la-parte-ajustada.md) y el texto la [041c](historia-041c-texto-del-radio-minimo.md).
+**Visto en el código**: `PlanMarkModel.Build` hace una marca por trazo y `PlanMarkBuilder.MarkOf` toma `evaluation.Parts[marks.Count]`; `Parts` va por tramo y `RoadPlanAssembler.RoundedSides` parte un trazo en varios tramos (punto enganchado o compartido). Con eso una marca toma la clase de otro tramo.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 3 · **ADR**: ADR-0016 D3 (aprobado)
 
 ## Criterios de aceptación
-- [ ] CA-H041-1 (`pruebas.md` CA-10): una parte que la 039 (o la 051, en curva) marca como ajustada sale en `PlanMarkModel` con clase «Ajustada» (o la más grave si la evaluación da otra peor: regla 3) y con el motivo `min_radius` (`radio_minimo` en la especificación; glosario, línea 210), aunque la evaluación la dé construible. No se crea un código nuevo: el mismo motivo sirve para Ajustada y para No construible, y la clase dice cuál es. Test antes que la implementación.
-- [ ] CA-H041-2: la marca lleva la polilínea original del jugador (los clics), y `PlanDrawing` la dibuja como silueta discontinua sobre la pieza ajustada.
-- [ ] CA-H041-3: el texto de `tools.reason.min_radius` (hoy «The curve is too tight for this road» / «La curva es demasiado cerrada para este camino», `data/locale/*/tools.po:120-121`) pasa a uno que sirva a las dos clases: «Curve held to this road's minimum radius» / «Curva al radio mínimo de este camino». `[PREGUNTA: aplicada la recomendada: un solo código y un texto neutro; la clase (Ajustada o No construible) ya va con su icono y su texto]`. El validador de idiomas sigue en verde.
-- [ ] CA-H041-4 (captura, la revisa el usuario): un trazo con un quiebro de 90° y otro de 45°, con la semilla anotada.
+- [ ] La marca de un trazo reúne todos sus tramos: la peor clase y todos los motivos. Caso: dos trazos, el primero partido en dos tramos, con el segundo tramo no construible: se marca el primer trazo y no el segundo. Test que hoy falla.
+- [ ] CA-H041-1 (`pruebas.md` CA-10): un trazo con una parte ajustada por la 039 (o por la 051) sale «Ajustada», o la clase peor, con el motivo `min_radius`, aunque la evaluación lo dé construible.
+- [ ] CA-H041-2 (dato): la marca ajustada lleva la polilínea original (los clics).
 
-**Qué debe mirar el usuario en la captura**: que se entiende sin color que la esquina se ha cambiado (silueta discontinua de la esquina que dibujó, curva encima) y que la etiqueta dice por qué.
-
-## Archivos
-Producción: 4, recontados contra `a79dbf7d`.
-- src/Presentation/Tools/PlanMarkModel.cs (clase y motivo del ajuste; polilínea original)
-- src/Game/Tools/PlanDrawing.cs (silueta discontinua)
-- data/locale/en/tools.po (texto de `tools.reason.min_radius`)
-- data/locale/es/tools.po (ídem)
+## Archivos (5)
+`src/Presentation/Tools/RoadPlanAssembler.cs` (trazo de cada tramo), `PieceCutter.cs`, `PlanGhost.cs` (`PlanCut`), `PlanMarkModel.cs`, `PlanMarkBuilder.cs`.
 
 ## Dependencias
-- Depende de: 039 y 040. En serie por `data/locale/*/tools.po` con 017b, 018a-2, 018b-2, 020, 021b-2 y 044.
+039 y 040 (Implementadas). En serie por `PlanMarkBuilder.cs` con 029g, y por `RoadPlanAssembler.cs` con 051b y 110.
+
+## Evidencias
+**Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Es la de la 041b.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
