@@ -1,7 +1,7 @@
 # Historia 075: Reutilizar solo la parte del trazo que va junto a un camino
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras integrar la 079b, la 079 y la 074). CA-H075-0 y P1 a P4 con la recomendada aplicada. Criterios revisados por `qa-tester` (r769, 2026-12-25)
+> **Estado**: Borrador. Depende de la 079b, la 079 y la 074, sin hacer: antes de pasarla a `Lista` se comprueban sus criterios ejecutándolos contra ese código. CA-H075-0 y P1 a P4 con la recomendada aplicada. Criterios revisados por `qa-tester` (r769, 2026-12-25), solo sobre el texto y el código actual
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -26,14 +26,14 @@
 - **T3**: `(0; 11) → (10; 1) → (30; 1) → (40; 11)`. Sus extremos distan 11 m del camino.
 
 - [ ] CA-H075-0 `[PREGUNTA: aplicada la recomendada]` (qué es «ir a lo largo»): solo se reutiliza un tramo continuo del trazo a menos de `s` que contenga una cuerda cuyo ángulo con el camino, en su pie, sea menor que el ángulo mínimo. Una T y una X a 90°, 60°, 45° y al ángulo mínimo exacto conservan sus paradas, posiciones, clase y coste de hoy, sin `reused_road` (test que ya pasa y protege CU-01 y CU-02).
-- [ ] CA-H075-1: T1(1,0) y T1(1,99). El inicio queda en el nodo A (`ExistingNode`): no parte el camino ni crea un nodo (con 1,0 m ya lo hace «Unión de extremos»; con 1,99 m no hay contacto y lo exige P4). La parada de separación es `OnSection` en `(20,999; 0)` con 1,0 m y en `(20,009; 0)` con 1,99 m (pie del último punto junto). El trozo A-parada reutiliza el camino y el posterior no. La clase es `Adjusted` con el único motivo `reused_road` y el coste es el del trozo nuevo. Hoy falla: ningún trozo reutilizado.
+- [ ] CA-H075-1: T1(1,0) y T1(1,99). El inicio queda en el nodo A (`ExistingNode`): no parte el camino ni crea un nodo (con 1,0 m ya lo hace «Unión de extremos»; con 1,99 m no hay contacto y lo exige P4). La parada de separación es `OnSection` en `(20,999; 0)` con 1,0 m y en `(20,009; 0)` con 1,99 m (pie del último punto junto). El trozo A-parada reutiliza el camino y el posterior no. La clase es `Adjusted` con los motivos `joined_node` (por el nodo A) y `reused_road`, y ningún otro, y el coste es el del trozo nuevo. Hoy falla: ningún trozo reutilizado.
 - [ ] CA-H075-2: T1(1,0) y T1(1,99) escritos a mano al revés (empiezan en `(30; y + 10)` y acaban en `(0; y)`) dan las mismas paradas en las mismas posiciones; se reutiliza el último trozo y no el primero.
 - [ ] CA-H075-3: T3 da reutilización [no, sí, no], con dos paradas `OnSection` en `(9,001; 0)` y `(30,999; 0)`. Con el camino partido en un nodo en `(20; 0)`, da [no, sí, sí, no]: los dos tramos del camino salen reutilizados.
 - [ ] CA-H075-4: camino como el del montaje y trazo, ambos de 3 m, el trazo recto de `(-10; y)` a `(90; y)`. Con y = 2 m y con y = 3 m da `overlap` sin `reused_road`; con 3,001 m, `Buildable`; con 1,999 m, `reused_road` sin `overlap`.
 - [ ] CA-H075-5: al construir T1(1,0), el camino queda en 2 tramos y hay 1 tramo nuevo; al construir T3 (sin el nodo intermedio), 3 y 2. Ningún par de nodos tiene dos tramos. El trabajo cobrado es el de la longitud de los trozos nuevos del eje resuelto y coincide con el del plano.
 - [ ] CA-H075-6: en T1(1,0), T1(1,99), T3, los trazos de CA-H075-4 y sus invertidos, las posiciones de las paradas coinciden al milímetro y la clase, los motivos y el coste son iguales.
 - [ ] CA-H075-7: (a) T3 con el camino partido en un nodo en `(32,998; 0)`, a `s − 1` mm del pie `(30,999; 0)`: la parada se une a ese nodo. (b) `(0; 11,999) → (10; 1,999) → (10 + L; 1,999) → (20 + L; 11,999)`: solo los dos vértices del paralelo y lo que hay entre ellos están junto, así que las paradas distan L. Con L = 1,999 m da `node_spacing`; con L = 2 m es construible (`Adjusted`, `reused_road`).
-- [ ] CA-H075-8 (tras la 079): `(0; 10) → (10; 0) → (30; 0) → (40; 10)` escrito como dos secciones del plano que comparten `(20; 0)`, exactamente sobre el eje (así el nodo del plano no se mueve: CA-H079-7b). El tramo reutilizado sale reutilizado en las dos, con un solo nodo en `(20; 0)`, sin duplicarlo al construir.
+- [ ] CA-H075-8 (tras la 079): `(0; 10) → (10; 0) → (30; 0) → (40; 10)` escrito como dos secciones del plano que comparten `(20; 0)`, exactamente sobre el eje (así el nodo del plano no se mueve: CA-H079-7b). El tramo reutilizado sale reutilizado en las dos, con una sola parada en `(20; 0)`, común a las dos secciones. Al construir no se crea ningún nodo en `(20; 0)` ni ningún tramo nuevo sobre el camino.
 - [ ] CA-H075-9: T1(1,0) con tipo pasarela junto al camino no da `reused_road` ni pone paradas sobre el camino.
 
 ## Preguntas abiertas
@@ -72,6 +72,7 @@ N/A — implementar contra los criterios de aceptación (revisados por `qa-teste
 
 ## Dependencias
 - Depende de: 069 (integrada), 079b, 079 y 074 (comparte `SectionResolver.cs` y `RoadPlanTopology.cs`).
+- Antes de `Lista`: con 079b, 079 y 074 integradas, comprobar los criterios ejecutando contra ese código y recontar «Archivos».
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
