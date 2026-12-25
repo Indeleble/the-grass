@@ -6,7 +6,7 @@
 > **Cambia la simulación**: no (solo tras un fallo del dispositivo). Criterios revisados por `qa-tester` (r769, 2026-12-25).
 
 ## Defecto comprobado en el código
-`WaterGpu/GpuWaterSolver.cs:133-160`: `BeginStep` despacha las fuentes (`_sources.Apply`) y después aplica las cotas y empieza el núcleo sin capturar errores. Si algo falla ahí, el solver no queda inválido (`Advance` sí lo hace) y el agua ya se ha tomado sin paso.
+`WaterGpu/GpuWaterSolver.cs:133-166` (vigente en `af97825f`, r789): `BeginStep` despacha las fuentes (`_sources.Apply`) y después aplica las cotas y empieza el núcleo sin capturar errores. Si algo falla ahí, el solver no queda inválido (`Advance` sí lo hace) y el agua ya se ha tomado sin paso.
 
 ## Criterios de aceptación
 El fallo se fuerza con un enganche `internal Action? AfterSources { get; init; }` en `GpuWaterSolver` (como `ComputeEveryChunk`), que se llama justo después de `_sources.Apply`. El arnés `tests/WaterGpu.Harness` ya ve los `internal`.

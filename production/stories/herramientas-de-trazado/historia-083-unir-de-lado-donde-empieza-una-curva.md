@@ -22,6 +22,8 @@ Sin contar todavía. Lo comprobado por r775 contra `main` `82291af3`:
 
 **Por qué no pasa a `Lista`:** sin saber cuál de las dos comprobaciones falla no se pueden contar los archivos ni decir si basta con alargar el brazo. Se resuelve con una medida (un test temporal) después de la tanda T6 (079b-3, 079b, 079).
 
+**Primer paso de esa medida (r789):** la 079b-3 deja que un brazo continúe más allá de su primera recta o arco y la 079b lo usa a través de los nodos de curva. Puede que la causa sea la misma (el brazo de 4,7 m no basta): con la T6 integrada, quitar primero el `Skip` de `CurveNodeCrossTests.Network.cs:188`. Si pasa, esta historia se cierra como cubierta, sin código de producción. Si no, el plano de ese test tiene la curva en un solo tramo (no partido), así que se mide también partido por sus nodos, como lo mandará la 079.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: punto del día 1 sin cambios.

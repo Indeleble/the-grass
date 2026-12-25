@@ -16,8 +16,8 @@
 **ADR** (aprobados): ADR-0017, D6 (cambiado el 2026-12-24): «un faldón, una malla sencilla que prolonga el borde del mapa hacia fuera con la altura del borde, hasta `distancia_vision_m` […]. Se genera al cargar y se rehace cuando cambian la altura o el sustrato de celdas del borde del mapa»; ADR-0010, D4 (réplica por trozos). CA-H020a-5 de la 020a («se construye una vez […] no se reconstruye») describe lo que entregó aquella historia y **queda superado por esta** en lo que toca a la reconstrucción; la 020a no se reescribe.
 **Ensamblados**: Presentation, Game · **APIs de Godot**: `Node.AddChild`, `Node.QueueFree`
 
-### Qué hay hoy (leído en el código, `a4d581b9`)
-- `ValleyView.BuildSkirt` crea el faldón una sola vez y anula `_skirtSource` (`src/Game/Valley/ValleyView.cs:192-201`).
+### Qué hay hoy (leído en el código, `af97825f`, r789)
+- `ValleyView.BuildSkirt` crea el faldón una sola vez y anula `_skirtSource` (`src/Game/Valley/ValleyView.cs:233-243`; la fábrica, `:198-202`). Para sustituirlo hay que conservar la fábrica y la referencia al nodo. La réplica (`mirror`) es local de `Start` (`:137`): la suscripción se hace ahí y se quita en `_ExitTree`.
 - `MapSkirt.Create` lee altura y sustrato de la celda del borde en la réplica (`src/Game/Terrain/MapSkirt.cs:83-95`): volver a llamarlo da el faldón al día.
 - `ViewMirror.ChunkApplied` avisa de cada trozo que entra en la réplica (`src/Presentation/View/ViewMirror.cs:42-60`).
 
@@ -49,7 +49,7 @@ Tests: `tests/Presentation.Tests/View/SkirtStalenessTests.cs` (nuevo). Si `Archi
 Nada en la simulación. Sin soak.
 
 ## Dependencias
-- Depende de: render 020a (integrada); herramientas 088c (para la captura).
+- Depende de: render 020a (integrada); herramientas 088c (para la captura; `Implementada` y en `main`). `ValleyView.cs` sin reclamos a 2026-12-25.
 - En serie con: toda historia que toque `ValleyView.cs` (088c, 091).
 
 ## Evidencias
