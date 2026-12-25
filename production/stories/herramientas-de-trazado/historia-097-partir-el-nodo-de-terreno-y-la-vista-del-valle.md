@@ -6,7 +6,7 @@
 > **Tipo**: Visual (refactor puro)
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24 (r741, de la previa r740)
+> **Última actualización**: 2026-12-25 (r769, recuento contra `f39cc591`)
 
 ## Contexto
 **Origen**: previa r740 de la 088c, menor 1. Medido en `61e283c5`: `TerrainToolNode.cs` tiene 359 líneas y `ValleyView.cs` 333; el umbral orientativo es 300, y la 089b y la 088d añaden al nodo. Con r747 integrada (`f39cc591`) miden 311 y 338: siguen sobre el umbral los dos. El rayo bajo el cursor ya está en `src/Game/Tools/CursorGround.cs`, que usan los dos nodos.

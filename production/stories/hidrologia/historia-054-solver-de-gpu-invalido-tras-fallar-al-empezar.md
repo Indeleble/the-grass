@@ -3,22 +3,34 @@
 > **Épica**: hidrología · **Estado**: Lista (tras la 052, que parte `GpuWaterSolver.cs`; la 052 ya se puede repartir: obras-hidráulicas 002 está en `main`) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A21 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-488 y TD-489
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0001, ADR-0002 (aprobados)
-> **Cambia la simulación**: no (solo tras un fallo del dispositivo).
+> **Cambia la simulación**: no (solo tras un fallo del dispositivo). Criterios revisados por `qa-tester` (r769, 2026-12-25).
 
 ## Defecto comprobado en el código
 `WaterGpu/GpuWaterSolver.cs:133-160`: `BeginStep` despacha las fuentes (`_sources.Apply`) y después aplica las cotas y empieza el núcleo sin capturar errores. Si algo falla ahí, el solver no queda inválido (`Advance` sí lo hace) y el agua ya se ha tomado sin paso.
 
 ## Criterios de aceptación
-- [ ] CA-H054-1: con un fallo forzado después de despachar las fuentes, la llamada siguiente lanza «invalid» en vez de seguir. Hoy falla: sigue. Se prueba en `tests/WaterGpu.Harness`; el arnés necesita una forma de forzar el fallo.
-- [ ] CA-H054-2: tras `Load`, el solver vuelve a funcionar.
-- [ ] CA-H054-3: los rechazos previos a despachar (lluvia de otra región, zanjas, celda fuera del mapa) no lo invalidan.
-- [ ] CA-H054-4 (TD-489): con un fallo forzado justo después de despachar las fuentes en un paso con `ElevationEdits`, tras `Load` el lecho de la GPU tiene las cotas nuevas: el terreno las conserva y la entrada ya se consumió. Hoy falla: las cotas se aplican después de las fuentes y se pierden.
+El fallo se fuerza con un enganche `internal Action? AfterSources { get; init; }` en `GpuWaterSolver` (como `ComputeEveryChunk`), que se llama justo después de `_sources.Apply`. El arnés `tests/WaterGpu.Harness` ya ve los `internal`.
+
+- [ ] CA-H054-1: con `AfterSources` lanzando en el paso N, `BeginStep` lanza la excepción original; después, `BeginStep`, `Advance`, `WaitSummary` y `ExportState` lanzan `InvalidOperationException` cuyo mensaje contiene «Step N» (el que falló, no el anterior) y «Load a state». Hoy falla: el `BeginStep` siguiente se acepta.
+- [ ] CA-H054-2: tras ese fallo (paso sin cotas) y `Load(S)`, un paso da el mismo `ExportState`, bit a bit, que un solver nuevo con `Load(S)` y la misma entrada.
+- [ ] CA-H054-3: lluvia de otra región, zanjas, trabajo del suelo, cota fuera de los 32 bits y celda fuera del mapa en cotas, desagües, extracciones, depósitos, trasvases y entradas de río: cada uno lanza su excepción de hoy. Cada entrada lleva además una cota válida en otra celda. Después, sin `Load`, un paso normal da el mismo estado, bit a bit, que un solver que no recibió el rechazo.
+- [ ] CA-H054-4 (TD-489): con el fallo de CA-H054-1 en un paso que sube una celda junto al agua, tras `Load(S)` un paso sin cotas da el mismo `ExportState`, bit a bit, que un solver nuevo construido con el lecho ya editado, y distinto del de uno con el lecho original. Hoy falla: las cotas se aplican después de las fuentes y se pierden.
+
+## Notas de implementación
+- Las cotas se aplican **antes** de despachar las fuentes, como en la gemela. Envolverlo todo en un `try` no basta: las cotas se seguirían perdiendo.
+- Las celdas de las fuentes se validan hoy dentro de `_sources.Apply`: con las cotas ya aplicadas, una entrada rechazada cambiaría el lecho. Se validan antes, en `ThrowIfBeyondTheMap`; la protección que invalida empieza después.
+- Si falla la subida de las cotas a medias: `_bedUnits` se actualiza entero antes de subir y `Load` vuelve a subir lo pendiente. Sin test propio (pediría un segundo enganche); lo comprueba la revisión.
 
 ## TD-489: qué no se hace
 El lecho sigue al terreno (`CpuWaterSolver.ApplyEdits`), que conserva el cambio aunque el paso falle: `Load` **no** deshace las cotas. La gemela no cambia: las aplica al correr el primer subpaso, sin nada que pueda fallar antes.
 
 ## Archivos (1)
-`WaterGpu/GpuWaterSolver.cs` (aplicar las cotas antes de despachar las fuentes, o dentro de la misma protección). Si forzar el fallo pide otro archivo de producción, son 2.
+`WaterGpu/GpuWaterSolver.cs` (enganche, validación previa, cotas antes de las fuentes y protección). Si la subida pendiente pide tocar `GpuWaterBuffers.cs`, son 2.
+
+## Evidencias
+**Tipo**: Lógica. El arnés no es xUnit y necesita GPU: `dotnet test` no lo cubre. Se anotan los nombres de los casos y la orden `--case <name>` con que se pasan; el **Fallo inicial** es el mensaje del caso, con el enganche ya puesto para que compile.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
 
 ## Dependencias
 052 integrada. La 046b y la 053 también son de hidrología: comprobar solapes al repartir.
