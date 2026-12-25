@@ -38,8 +38,9 @@ internal sealed class TerrainHarness
     private long _step;
 
     // With no batter reach by default, so that the region of a small map says which chunks the band itself takes.
-    public TerrainHarness(bool holdTheView = false, double batterReachM = 0)
+    public TerrainHarness(bool holdTheView = false, double batterReachM = 0, int pointSpacingMm = 1000)
     {
+        Plan = new ToolPlan(pointSpacingMm);
         _registry.Register(new FakePublisher(PublishTheWorld));
         _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
         _registry.Register(new EarthworksPublisher(
@@ -66,7 +67,7 @@ internal sealed class TerrainHarness
 
     public CaptureBuilder Capture { get; } = new(Shape, Margin, FillDepths);
 
-    public ToolPlan Plan { get; } = new(minNodeSpacingMm: 1000);
+    public ToolPlan Plan { get; }
 
     public ToolSelector Selector { get; }
 

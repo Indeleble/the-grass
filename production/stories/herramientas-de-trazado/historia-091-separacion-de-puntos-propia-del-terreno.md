@@ -1,11 +1,11 @@
 # Historia 091: El trazo de terreno tiene su propia separación de puntos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (088c ya está en `main`; no espera a la 089a, ver «Dependencias»)
+> **Estado**: En curso (088c ya está en `main`; no espera a la 089a, ver «Dependencias»)
 > **Capa**: Base y Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r808-herramientas-091
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r725: ficha nueva, cierra el hallazgo 17 de r322)
 
@@ -49,7 +49,16 @@ Nada. Sin soak. Como cambia `data/`, se pasan también las lentas de `Content`, 
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firmas sin comportamiento: el parámetro se carga como 0 y los datos aún no tienen la clave):
+```
+dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Content.Drawing" -m:1
+DrawingTerrainParametersTests.BaseData_DrawingTool_HasTheTerrainPointSpacing
+   Assert.Equal() Failure: Values differ · Expected: 2 · Actual: 0
+DrawingTerrainParametersTests.Load_TerrainPointSpacingInItsRange_IsGivenInMillimetres(0.1, 0.1006, 10)
+   Assert.Empty() Failure: [drawing.default.min_terrain_point_spacing_m] key not allowed
+```
+Los casos de fuera de rango pasaban ya en rojo (la clave entera se rechazaba); solo valen junto con los de dentro de rango, que fallaban.
+Los dos tests de `Presentation.Tests/Tools/TerrainPointSpacingTests.cs` (zanja con puntos a 0,1 m) son de caracterización: el evaluador ya la admitía y no hubo que subir el mínimo.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -38,6 +38,7 @@ public sealed class DrawingToolDataTests : IDisposable
                 DefaultTrenchDepthM: 1,
                 MaxTrenchDepthM: 5,
                 MinAreaM2: 4,
+                MinTerrainPointSpacingM: 2,
                 DefaultWallMaterial: "stone",
                 // The values of these blocks are those of PlanViewDataTests and CursorViewDataTests.
                 PlanView: drawing.PlanView,
@@ -204,6 +205,7 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("default_trench_depth_m", "1")}}
                   {{Field("max_trench_depth_m", "5")}}
                   {{Field("min_area_m2", "4")}}
+                  {{Field("min_terrain_point_spacing_m", "2")}}
                   {{Field("default_wall_material", "\"stone\"")}}
                   "plan_view": {{Block("plan_view")}},
                   "magnet_view": {{Block("magnet_view")}},

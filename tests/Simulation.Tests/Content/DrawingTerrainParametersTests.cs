@@ -107,6 +107,49 @@ public sealed class DrawingTerrainParametersTests : IDisposable
         Assert.Empty(ErrorsAfter(entry => entry["default_wall_material"] = "wood"));
     }
 
+    // Story 091: the points of a terrain stroke have their own spacing, not the node spacing of the roads.
+    [Fact]
+    public void BaseData_DrawingTool_HasTheTerrainPointSpacing()
+    {
+        var parameters = BaseGameContent.DrawingTool(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        Assert.Equal(2, parameters.MinTerrainPointSpacingM);
+        Assert.Equal(2_000, parameters.MinTerrainPointSpacingMm);
+    }
+
+    // Both ends of the range, with what a tool plan takes of them.
+    [Theory]
+    [InlineData("0.1", 100)]
+    [InlineData("0.1006", 101)]
+    [InlineData("10", 10_000)]
+    public void Load_TerrainPointSpacingInItsRange_IsGivenInMillimetres(string metres, int millimetres)
+    {
+        Assert.Empty(ErrorsAfter(entry => entry["min_terrain_point_spacing_m"] = JsonNode.Parse(metres)));
+
+        var parameters = BaseGameContent.DrawingTool(BaseGameContent.LoadWithPresentation(_folder.FullName));
+
+        Assert.Equal(millimetres, parameters.MinTerrainPointSpacingMm);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("0.09")]
+    [InlineData("10.1")]
+    public void Load_TerrainPointSpacingOutOfItsRange_IsRejectedNamingIt(string value)
+    {
+        var errors = ErrorsAfter(entry => entry["min_terrain_point_spacing_m"] = JsonNode.Parse(value));
+
+        Assert.Contains(errors, error => Names(error, "min_terrain_point_spacing_m"));
+    }
+
+    [Fact]
+    public void Load_WithoutTheTerrainPointSpacing_IsRejectedNamingIt()
+    {
+        var errors = ErrorsAfter(entry => entry.Remove("min_terrain_point_spacing_m"));
+
+        Assert.Contains(errors, error => Names(error, "min_terrain_point_spacing_m"));
+    }
+
     // The two tables are presentation data: out of the content set and of its hash.
     [Fact]
     public void BaseData_TheTerrainValues_StayOutOfTheContentSet()
