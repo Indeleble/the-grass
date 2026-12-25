@@ -15,7 +15,7 @@
 ## Criterios de aceptación
 - [x] CA-H074-1: cruce en X con dos trazos sobre una calle nueva oblicua del plano, con el imán activo → una sola parada compartida, plano construible. Test en los dos órdenes de trazos.
 - [x] CA-H074-2: dos extremos del plano a menos de 1,5 m sin imán → una sola parada, construible. Test en los dos órdenes.
-- [x] CA-H074-3: prioridad fija de la parada del grupo: red; después, pie sobre un tramo del plano; después, punto dibujado. En el empate, el menor (sección, extremo).
+- [x] CA-H074-3: prioridad fija de la parada del grupo: red; después, pie sobre un tramo del plano; después, punto dibujado. En el empate, el menor (sección, extremo), con las secciones ordenadas por lo dibujado y no por el orden de los trazos (previa r785, 8).
 - [x] CA-H074-4: el resultado no depende del orden en que se resuelven los tramos; aritmética entera; hash del día 1 sin cambios.
 
 ## Archivos
@@ -68,10 +68,18 @@ El pie a 1 mm sobre un tramo propio oblicuo de la 043.
 - **Fallo inicial** (`55f90d44`, por aserción, 3 de 28): calle construida, las dos paradas distintas (`X = 110000` y `X = 111300`) en ambos órdenes; calle del plano, orden calle, oeste, este: `Expected (111300, 111300)`, `Actual (110000, 111300)`.
 - **Verde final**: rápidas: Simulation 9501 (1 omitido), Presentation 2409, 0 fallos; lentas de `Roads` 1/1; `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos. Sin archivos de producción nuevos.
 
+### Hallazgo 8 (cuarta ronda)
+- **Causa, más amplia que el hallazgo**: todos los empates iban al primer trazo del plano, así que el orden cambiaba qué punto se tomaba y, con él, el veredicto.
+- **Arreglo**: `RoadPlanTopology.Resolve` resuelve los tramos en un orden dado por lo dibujado (puntos, anclas, alturas, arcos y ajustes) y devuelve el resultado en el orden pedido; `PlanEndGroups.SharedBy` toma el primer punto de su clase (red, pie, dibujado) que aceptan todos, y en la red compara cada lugar con el elegido. Sin archivos de producción nuevos.
+- [PREGUNTA: aplicada la recomendada] El desempate deja de ser «el primer trazo del plano» (CA-H074-3 y decisión 2 de la 069, también recomendada aplicada): gana el primero según lo dibujado, en la práctica el que arranca más al oeste (menor X, después menor Z). Cambian los valores esperados de cuatro tests.
+- **Fallo inicial** (`cdcb56e4`, `RoadPlanEndGroupOrderTests`, 6 de 6 en rojo por aserción): en la cadena T, U, W, 16 de 24 órdenes con dos paradas; planos de 300 por familia cuyo veredicto dependía del orden: cadenas 53 (calle del plano) y 133 (construida), abanicos 100 y 103. Con el arreglo, 0 en las cuatro.
+- **Alcance del test**: 2 a 4 trazos rectos junto a una calle recta, terreno llano, un solo tipo, anchos de 1,5 y 3 m, sin imán. No prueba arcos, anclas ni pendientes.
+- **Verde final**: `Roads` 952 (1 omitido), con las lentas; rápidas: Simulation 9503 (1 omitido), Presentation 2409, 0 fallos; `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos.
+
 ## Revisión de código
 Autorrevisión (2026-12-25, sin subagentes) sobre `git diff 82291af3 -- src tests`, tras el filtro sin modelo (`comprobar-premisas.ps1` sin hallazgos, rápidas en verde). No sustituye a la revisión independiente previa a la integración.
 
-- **Arquitectura y determinismo**: solo `src/Simulation/Roads`; sin Godot, azar ni reloj; aritmética entera; grupos nombrados por su extremo de menor índice y recorridos en el orden del plano. Sin números de diseño.
+- **Arquitectura y determinismo**: solo `src/Simulation/Roads`; sin Godot, azar ni reloj; aritmética entera; grupos nombrados por su extremo de menor índice y recorridos en el orden de lo dibujado (hallazgo 8). Sin números de diseño.
 - **Arreglado en la rama**: `OnThePlan` con 6 parámetros (ahora 3); `i / 2` repetido (`SectionOf`); rama inalcanzable para dos paradas de red en un grupo; la exclusión del pie sobre un tramo propio no tenía test.
 - **Para el revisor**: la igualdad de cuerdas paralelas (1,5 m) deja los extremos lejanos sin unir por la regla «solo se une el arranque» de 069; el plano se rechaza igual.
 
