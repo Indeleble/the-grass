@@ -21,7 +21,8 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - [ ] Humedad de partida (regla 16): tras el asentamiento, las celdas con lámina empiezan llenas, las que tienen una celda con lámina a ≤ `radio_orilla_m` empiezan a capacidad de campo y el resto a `initial_soil_moisture_pct`. `[PREGUNTA: aplicada la recomendada; hoy el asentamiento no simula el suelo y sin esto todo arranca a 0 %]`
 - [ ] Con el solver de GPU (`RunsSoilMoisture` falso) no se monta suelo ni cierre y la partida da el mismo hash que antes. `[PREGUNTA: aplicada la recomendada: sin humedad en GPU hasta la 039e]`
 - [ ] Con menos de dos puntos de línea de cauce (mundos de prueba) no se monta el suelo. `[PREGUNTA: aplicada la recomendada]`
-- [ ] Un muro o un corte terminados cambian las caras cerradas en el paso siguiente (cableado real, sin dobles).
+- [ ] Levantar un muro, demolerlo o terminar un corte cambia las caras cerradas en el paso siguiente, también un muro de subida 0 (cableado real, sin dobles).
+- [ ] La partida con suelo registra `hydrology.daily` (fase 3, `DayClose`; 033d) y la lista de procesos de agua de `SessionWaterTests` lo recoge.
 - [ ] Soak corto dos veces con el mismo hash; línea base renovada con OK del usuario.
 
 ## Notas de implementación
@@ -37,7 +38,7 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - src/Simulation/Session/GameSession.cs
 - src/Simulation/Session/SessionWaterSettlement.cs
 - src/Simulation/Water/WaterState.cs
-- Test: tests/Simulation.Tests/Session/SessionSoilTests.cs (nuevo)
+- Test: tests/Simulation.Tests/Session/SessionSoilTests.cs (nuevo), tests/Simulation.Tests/Session/SessionWaterTests.cs
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación y en verde; `/soak-test`.
