@@ -63,15 +63,12 @@ internal static class StripRings
     // The check of a partition lets through a contour that touches itself at one vertex.
     private static bool IsSimple(List<Mm2> ring)
     {
-        if (new HashSet<Mm2>(ring).Count < ring.Count)
-        {
-            return false;
-        }
-
         var vertices = new SharedVertexList();
         var contour = vertices.Contour(ring);
 
-        return JunctionOverlap.IsPartition(vertices.ToArray(), [contour]);
+        // The contour has already merged the repeats in a row: any left is where it comes back to touch itself.
+        return new HashSet<int>(contour).Count == contour.Length
+            && JunctionOverlap.IsPartition(vertices.ToArray(), [contour]);
     }
 
     // Up the right edge from the start, across the end and back down the left edge. A free end is square.
