@@ -1,7 +1,7 @@
 # Historia 088b0: Un ajuste de opción es un paso de deshacer del plano
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -58,3 +58,6 @@ Nada. Sin soak.
 
 ## Revisión de código
 Autorrevisión de la sesión: cambio mínimo en `ToolPlan.cs`; sin Godot. Pendiente la revisión independiente previa a integrar.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)
