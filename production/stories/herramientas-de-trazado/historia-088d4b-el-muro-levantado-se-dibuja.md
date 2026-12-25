@@ -21,6 +21,7 @@ Decisión del usuario (2026-12-25): el muro construido se dibuja igual que el al
 
 ## Dependencias
 [088d3](historia-088d3-muro-libre-en-el-valle.md) (`WallProfile` y la malla) y [088d4](historia-088d4-el-muro-levantado-se-ve.md) (los recorridos). En serie con render 023b-2, 023c y 041 (`ValleyView.cs`).
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `ValleyView.cs`: caminos 038, herramientas 020, 048, 088d3, 091, 097, 098 y 100, obras-hidráulicas 016 y 017, render 020b, 023b-2, 023c y 041, y vegetación 019 y 032b; `ValleyTools.cs`: 088d3 y 097; `WallRibbon.cs`: 088d3.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: captura revisada por el usuario.

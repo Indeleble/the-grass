@@ -38,6 +38,7 @@
 
 ## Dependencias
 Ninguna. En serie por `PlanMarkBuilder.cs` y `tools.po` con 041 y 041c.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `PlanMarkBuilder.cs`: herramientas 041; `tools.po`: herramientas 020, 021b-2, 041c, 048b, 049, 088e, 088e2 y 092, y obras-hidráulicas 015.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.

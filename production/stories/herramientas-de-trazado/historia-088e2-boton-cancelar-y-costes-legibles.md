@@ -48,6 +48,7 @@ Nada en la simulación. Sin soak.
 - Depende de: 088e (`CanCancel` y `Cancel` en `TerrainToolFeed`).
 - Desbloquea: nada; la épica no cierra H3 sin ella.
 - En serie con: cualquier historia que toque `TerrainToolNode.cs`, `ToolPanel.cs` o `data/locale/*/tools.po`.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `ToolPanel.cs`: 048b, 108 y obras-hidráulicas 016; `TerrainToolNode.cs`: 055, 088d3, 089b, 092, 096, 097 y 101; `tools.po`: caminos 029g, 020, 021b-2, 041c, 048b, 049, 088e, 092 y obras-hidráulicas 015.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.

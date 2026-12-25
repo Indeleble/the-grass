@@ -25,6 +25,7 @@
 
 ## Dependencias
 Ninguna sin hacer.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `RoadNetwork.cs`: 032, 035, herramientas 052a y 080; `RoadNetwork.Saving.cs`: 032 y herramientas 052a.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.

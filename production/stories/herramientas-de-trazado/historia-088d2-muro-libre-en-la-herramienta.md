@@ -39,6 +39,7 @@ Montarlo en el valle, teclas y el perfil de la presa en pantalla ([088d3](histor
 ## Dependencias
 - Depende de: [088d](historia-088d-muro-libre-para-embalsar.md), 098, 099, 100 y **100b** (mismos archivos). En serie con 096, 088e y 089b.
 - Desbloquea: 088d3.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `TerrainPlanController.cs`: 088e, 089b, 092, 096, 099, 100, 100b, 104, 105 y 106; `TrenchSight.cs`: 096, 098, 099 y 100b; `TrenchMarks.cs` (si se toca): 089b, 098, 099 y 100b.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.

@@ -58,6 +58,7 @@ Nada en el estado. Punto del día 1 12:00 sin cambio; sin soak.
 - Depende de: terraformación **050** (`WallLine.LengthMm`), **050c** (`WallLine.Line`) y **099** (la forma de los trazos del plano; mismo evaluador), que va tras la 098. 087 y 088d0, Hechas.
 - En serie con 089a (mismo evaluador).
 - Desbloquea: 088d2.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `TerraformingPlanEvaluator.cs`: 037, 089a, 099 y terraformación 021; `WorkOrderValidation.cs`: terraformación 014b-1 a 014b-4, 034, 037, 039 y 046.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.

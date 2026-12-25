@@ -24,6 +24,7 @@
 
 ## Dependencias
 039 y 040 (Implementadas). En serie por `PlanMarkBuilder.cs` con 029g, y por `RoadPlanAssembler.cs` con 051b y 110.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `PlanGhost.cs`: caminos 029c-2 (solo si toca `NoRoadsAround`), 037, 051c, 056, 076, 079 y 110; `PlanMarkModel.cs`: 051c, 076, 079 y 106; `PlanMarkBuilder.cs`: caminos 029g; `RoadPlanAssembler.cs`: 051b, 076, 079 y 110.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.

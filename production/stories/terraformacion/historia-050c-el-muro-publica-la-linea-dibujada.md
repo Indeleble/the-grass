@@ -37,6 +37,7 @@ Quien rellena `Line` desde el plano ([088d](../herramientas-de-trazado/historia-
 
 ## Dependencias
 [050b](historia-050b-el-muro-levantado-conserva-su-largo.md) (`Walls.cs`, `WorkOrders.Saving.cs`, versión 2 de la sección). Va antes de la 088d.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `Walls.cs`: 030-2, 031, 032-2, 033, 034, 037, 038, 050 y 050b; `WallSupport.cs`: 035 y 039; `ConfirmWorkOrder.cs` y su códec: 014b-1, 034 y 050; `WorkOrders.Saving.cs`: 045b y 050b.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):

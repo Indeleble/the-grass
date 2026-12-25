@@ -38,6 +38,7 @@ Hoy **el muro construido no se dibuja**: el terreno publicado es la superficie (
 ## Dependencias
 - Depende de: [088d2](historia-088d2-muro-libre-en-la-herramienta.md) y **097**. En serie con 096 y 088e2 (`TerrainToolNode.cs`).
 - Antes de cerrarla: terraformación 050b.
+**Series por archivo (cruce r796, con las fichas sin cerrar)**: `TerrainToolNode.cs`: 055, 088e2, 089b, 092, 096, 097 y 101; `ValleyTools.cs`: 088d4b y 097; `WallRibbon.cs`: 088d4b; `ValleyView.cs` (solo si la 097 deja ahí la composición): la lista de la 088d4b.
 
 ## Evidencias
 **Tipo**: Lógica (con captura) · **Exigido**: test antes que la implementación y captura revisada por el usuario.
