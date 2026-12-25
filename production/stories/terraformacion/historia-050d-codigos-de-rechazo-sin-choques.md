@@ -29,7 +29,7 @@ AReasonOfExtraction_HasNoIdOfAWorkOrder: 11 -> Actual: "wall_too_low"; 12 -> Act
 ```
 Los de textos (CA-H050d-2) pasan desde que se escriben: fijan lo que ya había, para que un motivo nuevo sin texto falle.
 
-**Verde final**: rápidas de la solución (`dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`), 12.039 pasan (2.452 de presentación y 9.587 de simulación), 0 fallan, 1 omitido. Lentas de `World.Terraforming`: 1 pasa. `dotnet format` (`whitespace` y `style`) limpio en lo tocado.
+**Verde final**: rápidas de la solución (`dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`), 12.039 pasan (2.452 de presentación y 9.587 de simulación), 0 fallan, 1 omitido. Lentas de `World.Terraforming`: 1 pasa. `dotnet format` (`whitespace` y `style`) limpio en lo tocado. SimCli `--seed 1`, día 1 12:00: `85950f9b58720786`, sin cambios.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
