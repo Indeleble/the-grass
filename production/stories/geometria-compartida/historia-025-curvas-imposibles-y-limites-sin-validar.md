@@ -24,7 +24,7 @@ El alcance máximo lo da quien llama (el tamaño del mapa), opcional en `CurveLi
 `src/Simulation/Geometry/CurveModes.cs`. No se toca `ArcFromTangent.cs`, así que TD-162 y TD-163 no saltan.
 
 ## Dependencias
-Ninguna.
+Ninguna. **Va antes de herramientas 051** (modo curva, MVP), que es la primera llamada a estos modos desde `src/` y la que dará el alcance máximo.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

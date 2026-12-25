@@ -1,0 +1,30 @@
+# Historia 048b: El modo curva en el panel y junto al cursor
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
+> **Estado**: Bloqueada (espera a la 048)
+> **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
+> **Origen**: CA-H048-2 y 3 (la marca del gesto) de la [048](historia-048-modo-curva-en-el-valle.md), partida el 2026-12-25.
+> **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2c y 10 · **ADR**: ADR-0027 (aprobado)
+
+## Criterios de aceptación
+- [ ] CA-H048-2: el panel muestra el modo activo con icono y texto y deja cambiarlo con el ratón; `tools.mode.straight`, `tools.mode.curve_tangent`, `tools.mode.curve_three_points` en inglés y español.
+- [ ] CA-H048-3: con el gesto de tres puntos armado, junto al cursor se ve que espera el punto final (`tools.gesture.curve_control_point`).
+- [ ] CA-H048-4 (captura, la revisa el usuario): curva tangente tras una recta, una de tres puntos y una pedida más cerrada que el mínimo; semilla anotada.
+
+**Qué debe mirar el usuario**: curvas sin quiebro donde empiezan; la demasiado cerrada se ve abierta con la silueta de lo pedido; el panel dice el modo sin color.
+
+## Archivos (4)
+`src/Game/Tools/ToolPanel.cs`, `MagnetMarker.cs`, `data/locale/en/tools.po`, `data/locale/es/tools.po`.
+
+## Dependencias
+048.
+
+## Evidencias
+**Exigido**: captura (presentación pura).
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. (Presentación pura: captura.)
+- [ ] Si cambia la simulación: /soak-test. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

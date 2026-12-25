@@ -1,7 +1,7 @@
 # Historia 029d: Pasarela: reglas desde `data/` y obstáculos reales en el plano
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Partida (2026-12-25) en [029d-1](historia-029d-1-pasarela-el-tipo-de-camino-en-datos.md) (datos) y [029d-2](historia-029d-2-pasarela-obstaculos-del-plano.md) (obstáculos); no se ejecuta. Componer las reglas desde `data/` pasa a [montaje 031a](../montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
