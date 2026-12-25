@@ -131,6 +131,14 @@ public sealed class HerbaceousGrowthTests
     }
 
     [Fact]
+    public void Target_DryAndShaded_IsTheLeastOfBothAndNotTheirProduct()
+    {
+        var site = Loam with { EffectiveMoisturePct = 12, CanopyCover = 0.6 };
+
+        Assert.Equal(0.4, HerbaceousGrowth.Target(site, Herb), 1e-12);
+    }
+
+    [Fact]
     public void Target_CellThatIsNotFree_IsBare()
     {
         Assert.Equal(0, HerbaceousGrowth.Target(Loam with { IsFree = false }, Herb));
