@@ -8,151 +8,6 @@ namespace TheGrass.Simulation.Geometry;
 public readonly record struct JunctionNode(long Id, Mm2 Position, JunctionBranch[] Branches);
 
 /// <summary>
-/// Straight roads out of different nodes of a fused junction that run the same way on top of each other. They
-/// make one wider carriageway, split down the middle of what they share so that each segment keeps its strip.
-/// </summary>
-internal static class SideBySideRoads
-{
-    // Technical value: what rounding both ends of two parallel roads to the grid may open between them, in
-    // geometric tolerances.
-    internal const int RoundingInTolerances = 3;
-
-    /// <summary>
-    /// Whether the next road anticlockwise lies on the left of this one, touching or covering part of it, with
-    /// each of the two sticking out on its own side.
-    /// </summary>
-    public static bool AreOnTop(BranchAxis axis, BranchAxis next, int toleranceMm)
-    {
-        if (axis.Node == next.Node || !axis.IsStraight || !next.IsStraight)
-        {
-            return false;
-        }
-
-        var (x, z) = WayOf(axis);
-        var (nextX, nextZ) = WayOf(next);
-        var apart = Int128.Abs(((Int128)x * nextZ) - ((Int128)z * nextX));
-        var parallel = ((Int128)x * nextX) + ((Int128)z * nextZ) > 0
-            && apart <= (Int128)RoundingInTolerances * toleranceMm * Math.Max(axis.HeadingLength, next.HeadingLength);
-        var twiceOffset = 2 * LeftOf(axis, next.Node);
-
-        return parallel
-            && twiceOffset > Math.Abs(axis.WidthMm - next.WidthMm)
-            && twiceOffset <= axis.WidthMm + next.WidthMm;
-    }
-
-    /// <summary>
-    /// Gives each pair of such roads one border, their cuts being level. False when one of a pair ends before
-    /// the other starts.
-    /// </summary>
-    public static bool Join(BranchAxis[] ring, bool[] onTop, long[] cuts, int toleranceMm)
-    {
-        for (var i = 0; i < ring.Length; i++)
-        {
-            var j = (i + 1) % ring.Length;
-            if (onTop[i] && !ShareBorder(ring[i], ring[j], (cuts[i], cuts[j]), toleranceMm))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>Makes the roads of every run start level with the one whose cut is farthest.</summary>
-    // As many passes as roads carry the farthest cut to the end of any run.
-    public static void LevelCuts(BranchAxis[] ring, bool[] onTop, long[] cuts)
-    {
-        for (var pass = 0; pass < ring.Length; pass++)
-        {
-            for (var i = 0; i < ring.Length; i++)
-            {
-                if (onTop[i])
-                {
-                    var j = (i + 1) % ring.Length;
-                    var ahead = AheadOf(ring[i], ring[j].Node);
-                    cuts[i] = Math.Max(cuts[i], ahead + cuts[j]);
-                    cuts[j] = cuts[i] - ahead;
-                }
-            }
-        }
-    }
-
-    // The border runs up the middle of the shared band to where the shorter road ends, or to where the
-    // junction at the far end of one takes it over, then steps over to the edge of the road that carries on at
-    // its own width. Both strips take the very same points.
-    private static bool ShareBorder(
-        BranchAxis axis, BranchAxis next, (long Own, long Next) cuts, int toleranceMm)
-    {
-        var ahead = AheadOf(axis, next.Node);
-        var end = Math.Min(Math.Min(axis.Length, ahead + next.Length), Math.Min(axis.Limit, ahead + next.Limit));
-        if (cuts.Own >= axis.Length || cuts.Next >= next.Length || end <= cuts.Own)
-        {
-            return false;
-        }
-
-        var rounding = RoundingInTolerances * toleranceMm;
-        var taken = (Own: axis.ReachesFarCut(end, rounding), Next: next.ReachesFarCut(end - ahead, rounding));
-        var middle = ((2.0 * LeftOf(axis, next.Node)) + axis.WidthMm - next.WidthMm) / 4;
-
-        // Both taken over: the two junctions meet on the middle line and no road steps out.
-        if (taken.Own && taken.Next)
-        {
-            Mm2[] start = [axis.Beside(cuts.Own, middle)];
-            axis.ShareBorder(BranchSide.Left, cuts.Own, start, continues: false);
-            next.ShareBorder(BranchSide.Right, cuts.Next, start, continues: false);
-
-            return true;
-        }
-
-        var (ownCarriesOn, nextCarriesOn) = CarryingOn(taken, axis.Length - ahead - next.Length, rounding);
-        Mm2[] border = [axis.Beside(cuts.Own, middle), axis.Beside(end, middle)];
-        Mm2[] step = ownCarriesOn ? [axis.PointAt(end, BranchSide.Left)]
-            : nextCarriesOn ? [next.PointAt(end - ahead, BranchSide.Right)]
-            : [];
-        border = [.. border, .. step];
-
-        axis.ShareBorder(BranchSide.Left, cuts.Own, border, ownCarriesOn);
-        next.ShareBorder(BranchSide.Right, cuts.Next, border, nextCarriesOn);
-        FollowTheTakenRoad(axis, next, taken, (axis.Length - ahead - next.Length, rounding));
-
-        return true;
-    }
-
-    private static void FollowTheTakenRoad(
-        BranchAxis axis, BranchAxis next, (bool Own, bool Next) taken, (long OwnExcess, int Rounding) ends)
-    {
-        if (taken.Own && -ends.OwnExcess > ends.Rounding)
-        {
-            next.Follow(BranchSide.Right, axis);
-        }
-        else if (taken.Next && ends.OwnExcess > ends.Rounding)
-        {
-            axis.Follow(BranchSide.Left, next);
-        }
-    }
-
-    // The road the far junction takes over goes on at its own width; with neither, the longer one does.
-    private static (bool Own, bool Next) CarryingOn((bool Own, bool Next) taken, long ownExcess, int rounding) =>
-        taken.Own || taken.Next ? taken : (ownExcess > rounding, -ownExcess > rounding);
-
-    private static (long X, long Z) WayOf(BranchAxis axis) =>
-        ((long)axis.Heading.X - axis.Node.X, (long)axis.Heading.Z - axis.Node.Z);
-
-    // South is +Z, so the left of a way (x, z) is (z, -x).
-    private static long LeftOf(BranchAxis axis, Mm2 point)
-    {
-        var (x, z) = WayOf(axis);
-
-        return (long)Exact.Rounded(
-            ((Int128)(point.X - (long)axis.Node.X) * z) - ((Int128)(point.Z - (long)axis.Node.Z) * x),
-            axis.HeadingLength);
-    }
-
-    private static long AheadOf(BranchAxis axis, Mm2 point) =>
-        (long)Exact.Rounded(Predicates.Dot(axis.Node, axis.Heading, point), axis.HeadingLength);
-}
-
-/// <summary>
 /// One junction of a network: a node, or several fused into one platform because they are close (ADR-0016 D4).
 /// The nodes are kept and the junction takes the lowest of their identifiers. Immutable.
 /// </summary>
@@ -203,7 +58,9 @@ public sealed class CompoundJunction
     /// <summary>
     /// The junctions of the nodes, by identifier. Two junctions joined by a road are one when closer than the
     /// minimum distance for their widths, than the sum of the radii of their drawn cores or than the node
-    /// spacing. Ends of roads give none.
+    /// spacing. A road that bends between them never makes them one. Two that stay apart both say overlap when their
+    /// cuts leave no road between them, unless one is a bend of a road with no other beside it. Ends of roads give
+    /// none.
     /// </summary>
     /// <exception cref="ArgumentException">The branches that <see cref="JunctionBuilder"/> rejects.</exception>
     public static CompoundJunction[] Merge(
@@ -220,7 +77,7 @@ public sealed class CompoundJunction
             }
         }
 
-        JoinFarEnds(plans);
+        var crowded = JoinFarEnds(plans);
 
         // Every border is shared before any junction is drawn: a strip reads the ones at both its ends.
         var shared = plans.ConvertAll(
@@ -228,7 +85,7 @@ public sealed class CompoundJunction
         var junctions = new CompoundJunction[plans.Count];
         for (var i = 0; i < junctions.Length; i++)
         {
-            junctions[i] = Of(plans[i], shared[i], limits);
+            junctions[i] = Of(plans[i], shared[i] && !crowded[i], limits);
         }
 
         return junctions;
@@ -306,10 +163,13 @@ public sealed class CompoundJunction
 
     private static bool AreClose(JunctionNode first, JunctionNode second, long distanceMm) =>
         Predicates.Dot(first.Position, second.Position, second.Position) < (Int128)distanceMm * distanceMm
-        && Array.Exists(first.Branches, branch => Carries(second, branch.SegmentId));
+        && Array.Exists(first.Branches, branch => !GoesOn(branch) && Carries(second, branch.SegmentId));
 
     private static bool Carries(JunctionNode node, long segmentId) =>
-        Array.Exists(node.Branches, branch => branch.SegmentId == segmentId);
+        Array.Exists(node.Branches, branch => branch.SegmentId == segmentId && !GoesOn(branch));
+
+    // One platform is drawn over the straight way between its nodes, not over a road that bends on the way.
+    private static bool GoesOn(JunctionBranch branch) => !branch.Continuation.IsEmpty;
 
     // Every member of both groups takes the lower label, which is the index of its first node.
     private static void Join(int[] group, int first, int second)
@@ -342,34 +202,81 @@ public sealed class CompoundJunction
         return new(Array.ConvertAll(plan.Nodes, node => node.Id), plan.OuterCount, pieces, cause);
     }
 
-    // A road in the rings of two junctions joins them: each learns where the other one cuts it.
-    private static void JoinFarEnds(List<Plan> plans)
+    // A road in the rings of two junctions joins them: each learns where the other one cuts it. Returns which
+    // junctions have a road with no room for the cuts at both its ends: their platforms would meet on it.
+    private static bool[] JoinFarEnds(List<Plan> plans)
     {
+        var crowded = new bool[plans.Count];
+
         // Only looked up, never walked.
-        var seen = new Dictionary<long, (BranchAxis Road, long Cut)>();
-        foreach (var plan in plans)
+        var seen = new Dictionary<long, (RoadEnd End, int Plan)>();
+        for (var p = 0; p < plans.Count; p++)
         {
-            if (plan.Draft is not { } draft)
+            if (plans[p].Draft is not { } draft)
             {
                 continue;
             }
 
             for (var i = 0; i < draft.Ring.Length; i++)
             {
-                var (road, cut) = (draft.Ring[i], draft.Cuts[i]);
-                if (seen.TryGetValue(road.SegmentId, out var far))
+                var end = EndOf(plans[p], draft, i);
+                if (!seen.TryAdd(end.Road.SegmentId, (end, p)))
                 {
-                    var shortMm = SideBySideRoads.RoundingInTolerances * draft.ToleranceMm;
-                    road.JoinFarEnd(far.Road, far.Cut, cut, shortMm);
-                    far.Road.JoinFarEnd(road, cut, far.Cut, shortMm);
-                }
-                else
-                {
-                    seen.Add(road.SegmentId, (road, cut));
+                    var (far, farPlan) = seen[end.Road.SegmentId];
+                    if (!JoinEnds(end, far, draft.ToleranceMm))
+                    {
+                        (crowded[p], crowded[farPlan]) = (true, true);
+                    }
                 }
             }
         }
+
+        return crowded;
     }
+
+    // A road as one of the junctions at its ends sees it: where it cuts it, whether it is a mere bend and whether
+    // another road runs on top of this one there.
+    private readonly record struct RoadEnd(BranchAxis Road, long Cut, bool IsBend, bool IsBeside);
+
+    private static RoadEnd EndOf(Plan plan, JunctionDraft draft, int branch)
+    {
+        var count = draft.Ring.Length;
+
+        return new(
+            draft.Ring[branch],
+            draft.Cuts[branch],
+            IsBend: plan.Nodes.Length == 1 && count < FewestBranchesOfAJunction,
+            IsBeside: draft.OnTop[branch] || draft.OnTop[(branch + count - 1) % count]);
+    }
+
+    // The two ends of one road. False when it has no room for both cuts and that is not allowed.
+    private static bool JoinEnds(RoadEnd end, RoadEnd far, int toleranceMm)
+    {
+        // One that stops before the other junction does not know how long the road is, so it is left alone.
+        if (!end.Road.EndsOn(far.Road) || !far.Road.EndsOn(end.Road))
+        {
+            return true;
+        }
+
+        var shortMm = SideBySideRoads.RoundingInTolerances * toleranceMm;
+        if (!end.Road.HasRoomFor(end.Cut, far.Cut, shortMm) || !far.Road.HasRoomFor(far.Cut, end.Cut, shortMm))
+        {
+            return MayComeClose(end, far);
+        }
+
+        end.Road.JoinFarEnd(far.Road, far.Cut, shortMm);
+        far.Road.JoinFarEnd(end.Road, end.Cut, shortMm);
+
+        return true;
+    }
+
+    // A bend may come this close to a crossing (story herramientas-de-trazado 074), but not through a curve nor with
+    // another road beside this one, which would run on into the bend. Two crossings may not: those whose cores meet
+    // are already fused, but roads on top of each other are cut level, past the core.
+    private static bool MayComeClose(RoadEnd end, RoadEnd far) =>
+        (end.IsBend || far.IsBend)
+        && !end.Road.GoesOn && !far.Road.GoesOn
+        && !end.IsBeside && !far.IsBeside;
 
     private static JunctionCause? FirstNarrowAngle(JunctionNode[] nodes, JunctionLimits limits)
     {
@@ -403,6 +310,12 @@ public sealed class CompoundJunction
         return inner;
     }
 
+    // A road that bends between two nodes fused by another one goes round land the platform does not cover, so
+    // it cannot be left out as an inner road.
+    private static bool HasInnerRoadThatGoesOn(JunctionNode[] nodes, HashSet<long> inner) => Array.Exists(
+        nodes,
+        node => Array.Exists(node.Branches, branch => GoesOn(branch) && inner.Contains(branch.SegmentId)));
+
     private static Plan PlanOf(JunctionNode[] nodes, JunctionShape shape)
     {
         var axes = Array.ConvertAll(
@@ -417,7 +330,7 @@ public sealed class CompoundJunction
         }
 
         var ring = outerCount >= 2 ? OuterRing(axes, inner) : [];
-        if (outerCount < 2 || ring.Length != outerCount)
+        if (outerCount < 2 || ring.Length != outerCount || HasInnerRoadThatGoesOn(nodes, inner))
         {
             return new(nodes, outerCount, null, JunctionLimits.OverlapReason);
         }

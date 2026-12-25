@@ -3,8 +3,24 @@ using System;
 namespace TheGrass.Simulation.Geometry;
 
 /// <summary>A road that leaves a node: the line or arc from the node to its other end.</summary>
+/// <param name="SegmentId">
+/// The road that leaves the node. When its continuation reaches the junction at the other end it names the whole
+/// chain, not its first line or arc: both junctions give the chain the same identifier, or neither learns where the
+/// other one cuts it.
+/// </param>
 /// <param name="SagittaMm">Of the arc walked from the node to the end, positive to the left; 0 = line.</param>
-public readonly record struct JunctionBranch(long SegmentId, Mm2 End, int WidthMm, int SagittaMm = 0);
+public readonly record struct JunctionBranch(long SegmentId, Mm2 End, int WidthMm, int SagittaMm = 0)
+{
+    /// <summary>
+    /// The lines and arcs the road goes on through after <see cref="End"/>, in order; empty when it ends there. The way
+    /// it leaves the node, and so its corners, are read from the first line or arc alone.
+    /// </summary>
+    public ReadOnlyMemory<JunctionStretch> Continuation { get; init; }
+}
+
+/// <summary>A line or arc that goes on from where the one before it ends.</summary>
+/// <param name="SagittaMm">Of the arc walked away from the node, positive to the left; 0 = line.</param>
+public readonly record struct JunctionStretch(Mm2 End, int SagittaMm = 0);
 
 /// <summary>The shape of the corners, taken from data/ and converted to millimetres by the caller.</summary>
 /// <param name="ToleranceMm">The geometric tolerance: what is closer than this is one point or one line.</param>
