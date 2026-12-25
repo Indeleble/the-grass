@@ -19,7 +19,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 
 uniform float draw_offset_m = 0.0;
 
-// The road field (story 023b): Terrain3DRoadField sets all of these from data/game/terrain_view/. None has a default
+// The road field (story 023b): TerrainRoadBinding sets all of these from data/game/terrain_view/. None has a default
 // value; without them road_chunk_side_m is 0 and no road is painted.
 uniform highp sampler2DArray road_layers : filter_nearest, repeat_disable;
 uniform highp sampler2D road_indirection : filter_nearest, repeat_disable;

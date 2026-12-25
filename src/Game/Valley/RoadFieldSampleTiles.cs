@@ -58,6 +58,10 @@ internal static partial class RoadFieldSampleTiles
             RoadFieldSection.Straight(4, PathWidthMm, RoadFieldKind.Built, (x, z + 32000), (x + 16000, z + 24000)),
             RoadFieldSection.Straight(5, PathWidthMm, RoadFieldKind.Built, (x, z + 32000), (x, z + 48000)),
             RoadFieldSection.Straight(6, RoadWidthMm, RoadFieldKind.InWorks, (x + 24000, straightZ), (x + 48000, straightZ)),
+            // Clay is only a narrow ring round a pond in the development seed: no patch holds a sample of its own, so
+            // a built road and one in works cross its dry part.
+            RoadFieldSection.Straight(7, RoadWidthMm, RoadFieldKind.Built, (x + 45500, z + 81700), (x + 58400, z + 91100)),
+            RoadFieldSection.Straight(8, RoadWidthMm, RoadFieldKind.InWorks, (x + 49000, z + 76800), (x + 61900, z + 86200)),
         ];
     }
 
