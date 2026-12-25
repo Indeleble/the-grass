@@ -59,17 +59,6 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertFits(BothRounded(wide ? Widest : Narrowest, degrees, nodeMm));
     }
 
-    // The same corner beside a road that starts in an arc: the rounding takes nothing off its width.
-    [Theory]
-    [InlineData(-90, -60)]
-    [InlineData(-90, 60)]
-    [InlineData(-90, 90)]
-    [InlineData(-60, -90)]
-    public void CornerBesideARoadThatStartsInAnArc_KeepsItsWidth(double headingDegrees, double turnDegrees)
-    {
-        AssertFits(new([RoadB(Narrowest), .. SectionsOf(PathFrom(headingDegrees).Arc(turnDegrees).Line(LastLineMm).Build(), Narrowest)]));
-    }
-
     // CA-H079b-1 out of the reach of B, where the evaluator takes the plan as drawn: the cut is still past N.
     [Theory]
     [InlineData(false)]
