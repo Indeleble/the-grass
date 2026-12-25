@@ -28,7 +28,7 @@ Los dos hallazgos son menores y las dos deudas son esos mismos hallazgos. La fó
 - **Arreglo:** calcular aparte lo que queda tras el paso (`e^(−r_crec × Δ)` y `e^(−r_agost × Δ)`) y pasárselo a `Next`. Decir en ese cálculo que Δ son días naturales. Los tests actuales cubren el resultado.
 
 ### 2. Menor · Ningún test distingue el mínimo del producto cuando limita la humedad
-`tests/Simulation.Tests/Vegetation/HerbaceousGrowthTests.cs:132-145`
+`tests/Simulation.Tests/Vegetation/HerbaceousGrowthTests.cs:118-132`
 
 - F8 y CA-59 piden el mínimo de los tres factores, «no el producto».
 - **Escenario:** si `Target` devolviera `moisture * Math.Min(soil, light)`, pasarían todos los tests. Los que bajan la humedad (12, 10 y 0) tienen fertilidad 25 y ninguna sombra, así que los otros dos factores valen 1. Deducido leyendo los tests, sin ejecutar la mutación.
