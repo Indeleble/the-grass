@@ -374,11 +374,17 @@ public static class JunctionBuilder
             var reach = (long)corners[i].Reach;
             axes[i].AddEdge(ring, (long)previous.NextReach, cuts[i], BranchSide.Right);
             axes[i].AddEdge(ring, cuts[i], reach, BranchSide.Left);
-            AddArc(
-                ring,
+            var arc = Arc(
                 axes[i].PointAt(reach, BranchSide.Left),
                 next.PointAt((long)corners[i].NextReach, BranchSide.Right),
                 corners[i].SagittaMm);
+            if (axes[i].GoesOn || next.GoesOn)
+            {
+                KeepOff(axes[i], reach, BranchSide.Left, arc);
+                KeepOff(next, (long)corners[i].NextReach, BranchSide.Right, arc);
+            }
+
+            ring.AddRange(arc);
         }
 
         return ring;
@@ -396,14 +402,31 @@ public static class JunctionBuilder
         return ring;
     }
 
-    private static void AddArc(List<Mm2> ring, Mm2 start, Mm2 end, int sagittaMm)
+    // The arc of a corner touches the edges of two roads that go straight on. Where one of them bends past a node of a
+    // curve the arc would take a sliver off the width of either, so there the corner follows the edge (story 079b).
+    private static void KeepOff(BranchAxis axis, long reach, BranchSide side, Mm2[] arc)
+    {
+        for (var i = 1; i < arc.Length - 1; i++)
+        {
+            var along = Math.Min(axis.DistanceAlong(arc[i]), reach);
+            var edge = axis.PointAt(along, side);
+            var opposite = axis.PointAt(along, side == BranchSide.Right ? BranchSide.Left : BranchSide.Right);
+            if (along > 0 && Predicates.Dot(opposite, edge, arc[i]) < Predicates.Dot(opposite, edge, edge))
+            {
+                arc[i] = edge;
+            }
+        }
+    }
+
+    private static Mm2[] Arc(Mm2 start, Mm2 end, int sagittaMm)
     {
         // Rounding the ends to the grid may leave the chord a hair short for the sagitta.
         var halfChord = (int)(BranchAxis.LengthBetween(start, end) / 2);
         var sagitta = Math.Clamp(sagittaMm, -halfChord, halfChord);
         var arc = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
         ArcSampling.WriteVertices(start, end, sagitta, arc);
-        ring.AddRange(arc);
+
+        return arc;
     }
 
     private static bool HasArea(List<Mm2> ring)

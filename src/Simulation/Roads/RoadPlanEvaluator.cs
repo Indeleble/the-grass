@@ -362,6 +362,7 @@ internal sealed partial class RoadPlanChecks
         var network = NearPiece(section, piece)
             .Where(near => !ends.Any(end => Shares(end, near.Section)))
             .Where(near => Touch(piece, near.Axis, (long)width + near.Section.WidthMm))
+            .Where(near => TouchPastTheirCuts((section, stop), near.Section.Id))
             .Select(near => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, near.Section.Id.Value));
 
         return network.Concat(PlanOverlaps(section, stop));
@@ -378,9 +379,32 @@ internal sealed partial class RoadPlanChecks
             .Where(other => !ends.Contains(Normal(StopOf(other))) && !ends.Contains(Normal(StopOf(other with { Stop = other.Stop + 1 }))))
             .Where(other => RunOverlaps((section, stop), other, width) is { } overlaps
                 ? overlaps
-                : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
+                : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm)
+                    && TouchPastTheirCuts((section, stop), other))
             .Take(1)
             .Select(_ => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
+    }
+
+    // Roads of one junction only overlap past where its platform ends on each of them (story 079b). A road of the network
+    // is in the set whole or in the parts the plan splits it into; one that is not there is a branch of no junction.
+    private bool TouchPastTheirCuts((int Section, int Stop) piece, RoadSectionId road)
+    {
+        var parts = _set.Edges.Where(edge => edge.ExistingId == road.Value).ToList();
+
+        return EdgeOf(piece) is not { } edge || parts.Count == 0 || parts.Exists(part => _set.Curves.Touch(edge, part));
+    }
+
+    private bool TouchPastTheirCuts((int Section, int Stop) piece, (int Section, int Stop) other) =>
+        EdgeOf(piece) is not { } edge || EdgeOf(other) is not { } second || _set.Curves.Touch(edge, second);
+
+    // The road of a piece among those of the junctions; null for one with a ring of fewer than three nodes.
+    private JunctionEdge? EdgeOf((int Section, int Stop) piece)
+    {
+        var (from, to) = (Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })));
+
+        return _set.Edges.Where(edge => edge.Section == piece.Section && edge.From == from && edge.To == to)
+            .Select(edge => (JunctionEdge?)edge)
+            .FirstOrDefault();
     }
 
     // Pieces in a row joined by nodes of curves are one stroke split by StrokeNodes (story 078): between two of them
@@ -396,7 +420,14 @@ internal sealed partial class RoadPlanChecks
             return null;
         }
 
-        return ScanOf(first, width).Overlaps(from - first, to - first);
+        return ScanOf(first, width).Overlaps(from - first, to - first) && ComesBackPastItsCuts(from, to, width);
+    }
+
+    private bool ComesBackPastItsCuts(int from, int to, int width)
+    {
+        var row = Enumerable.Range(from, to - from + 1).Select(k => EdgeOf(_pieces[k])).ToList();
+
+        return row.Contains(null) || _set.Curves.ComesBackOnItself([.. row.Select(edge => edge!.Value)], width);
     }
 
     // The index in _pieces of the first piece of the row of each piece.
@@ -466,7 +497,7 @@ internal sealed partial class RoadPlanChecks
     };
 
     // Two axes that do not cross are closest at a vertex of one of them.
-    private static bool Touch(ReadOnlyMemory<Mm2> piece, ReadOnlyMemory<Mm2> other, long widthSum)
+    internal static bool Touch(ReadOnlyMemory<Mm2> piece, ReadOnlyMemory<Mm2> other, long widthSum)
     {
         var limit = widthSum * widthSum;
         bool Within(ReadOnlyMemory<Mm2> axis, Mm2 vertex) =>

@@ -149,7 +149,8 @@ public static class RoadPlanPieces
         Partition(new PiecePartition(set, planSections, marksExisting: true), edge => edge.Section >= 0, rings ?? []);
 
     // The junctions with a node of the plan, the roads it asks for and the roads of the network that reach a node
-    // of the plan or of a junction fused with one, whose cut changes with it (ADR-0017 D9).
+    // of the plan or of a junction fused with one, or that its platform reaches past a node of a curve, whose cut
+    // changes with it (ADR-0017 D9).
     private static RoadPieces Partition(
         PiecePartition partition, Func<JunctionEdge, bool> isAsked, IReadOnlyList<PlanEdge> rings)
     {
@@ -158,14 +159,16 @@ public static class RoadPlanPieces
         // Only looked up, never walked.
         var planNodes = set.Nodes.Take(set.PlanNodeCount).ToHashSet();
         var changed = new HashSet<RoadStop>(planNodes);
+        var past = new HashSet<long>();
         foreach (var junction in set.Junctions.Where(junction => junction.NodeIds.ToArray().Any(id => planNodes.Contains(set.NodeOf(id)))))
         {
             partition.AddJunction(junction);
             changed.UnionWith(junction.NodeIds.ToArray().Select(set.NodeOf));
+            past.UnionWith(set.Curves.PastItsNodes(junction).Select(edge => edge.SegmentId));
         }
 
         foreach (var edge in set.Edges.Where(edge => isAsked(edge) || (edge.Section < 0 && partition.MarksExisting
-            && (changed.Contains(edge.From) || changed.Contains(edge.To)))))
+            && (changed.Contains(edge.From) || changed.Contains(edge.To) || past.Contains(edge.SegmentId)))))
         {
             partition.AddStrip(edge);
         }
@@ -250,6 +253,11 @@ internal sealed class PiecePartition
     /// <param name="isOfARing">A piece with a ring of fewer than three nodes is never under a platform.</param>
     public void AddStrip(JunctionEdge edge, bool isOfARing = false)
     {
+        if (!isOfARing && _set.Curves.IsCovered(edge.SegmentId))
+        {
+            return;
+        }
+
         var axis = edge.Axis.ToArray();
         var ends = (CutAt(edge.From, edge.SegmentId), CutAt(edge.To, edge.SegmentId));
         var parts = new StripParts(axis, edge.WidthMm, ends, BendsAlong(edge, axis));
@@ -378,29 +386,8 @@ internal sealed class PiecePartition
         return new([.. _vertices.ToArray()], pieces, [.. edges.Where(edge => !present.Contains(new(edge.To, edge.From)))]);
     }
 
-    // Where the junction at the node starts the strip of the road, if the node has one that can be drawn; at a node
-    // of a curve, the cut both its strips share (story 078).
-    private StripEnd? CutAt(RoadStop node, long segmentId)
-    {
-        if (_set.CurveCutOf(node, segmentId) is { } curve)
-        {
-            return new(curve.Right, curve.Left, 0);
-        }
-
-        if (!_junctionOf.TryGetValue(node, out var junction) || junction.Pieces is not { } pieces)
-        {
-            return null;
-        }
-
-        var position = _set.PositionOf(node);
-        foreach (var branch in pieces.Branches)
-        {
-            if (branch.Axis.SegmentId == segmentId && branch.Axis.Node == position)
-            {
-                return StripEnd.Of(branch);
-            }
-        }
-
-        return null;
-    }
+    // Where a junction starts the strip of the road, at its node or past the nodes of curves its platform covers; at a
+    // node of a curve no platform reaches, the cut both its strips share (story 078).
+    private StripEnd? CutAt(RoadStop node, long segmentId) => _set.Curves.CutAt(node, segmentId)
+        ?? (_set.CurveCutOf(node, segmentId) is { } curve ? new(curve.Right, curve.Left, 0) : null);
 }
