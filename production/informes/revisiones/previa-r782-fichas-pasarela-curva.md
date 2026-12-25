@@ -2,9 +2,12 @@
 
 Alcance: `main...sesion/r782-fichas-pasarela-curva` (`98a8f9e7`, 27 fichas, sin código). Solo lectura, sin `dotnet` ni `validar-docs.ps1` (la rama no está sacada en este worktree).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+## Segundo repaso, `93465b8f` (con `main` traído en `bcfd9b1d`)
+- **2, cerrado.** La 029 cita la 010d-1 y, si está hecha, pasa su `IRoadDecks` y prueba que bajo el tablero crece hierba; si no, lo monta la 031a, que tiene el criterio y el test (`historia-031a-...:12`). Los dos órdenes quedan cubiertos y coinciden con `historia-010d-1-...:23`. La fusión no tuvo conflictos resueltos a mano. Sin hallazgos nuevos.
 
 ## Repaso de `dfbdb8dc` (solo lo cambiado)
 - **1, cerrado.** La 111 depende de la 110 y de montaje 031a, también en su estado.
