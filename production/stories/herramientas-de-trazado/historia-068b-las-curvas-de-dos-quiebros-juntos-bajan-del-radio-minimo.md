@@ -33,13 +33,15 @@ Producción, contada contra `main` en `1827662c` (5):
 4. `src/Simulation/Roads/RoadPlanLimits.cs`: `Clamped`, que ya recibe el plano entero, marca esos arcos (siempre recalculados) y `ReasonsOf` no los rechaza.
 5. `src/Simulation/Roads/RoadPlan.cs`: la marca en `RoadPlanSection`.
 
-**No toca** `RoadPlanEvaluator.cs` (reclamado por `r691-079b`) ni `RoadPlanJunctions.cs` / `RoadPlanTopology.cs` (`r758`): `RoadPlanTopology` ya llama a `Clamped`. Si para CA-H068b-2 o 6 hiciera falta alguno (por ejemplo, un motivo de solape del evaluador), la sesión para y avisa: no cabe en los 5.
+Repaso r788 contra `af97825f` (leído, sin ejecutar): `DropOverlapping` sigue en `StraightStroke.cs:202-212` y los cinco archivos están libres.
+
+**No toca** `RoadPlanEvaluator.cs` (reclamado por `r691-079b`) ni `RoadPlanJunctions.cs` / `RoadPlanTopology.cs` (`r778-caminos-074`, sin integrar): `RoadPlanTopology` ya llama a `Clamped`. Si para CA-H068b-2 o 6 hiciera falta alguno (por ejemplo, un motivo de solape del evaluador), la sesión para y avisa: no cabe en los 5.
 
 ## Fuera de alcance
 Modos curva y libre (`StrokeFitting.cs`), mover un nodo en Editar y la esquina interior (pregunta 19).
 
 ## Dependencias
-- Depende de: 068 (las piezas aguantan quiebros cerrados).
+- Depende de: 068 (las piezas aguantan quiebros cerrados). Tras la 084 (mismos `StraightStroke.cs` y `RoadPlanLimits.cs`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

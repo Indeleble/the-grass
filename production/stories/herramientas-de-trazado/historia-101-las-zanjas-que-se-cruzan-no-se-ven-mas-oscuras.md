@@ -17,7 +17,7 @@
 **Ensamblados**: Game · **APIs de Godot**: `StandardMaterial3D` (plantilla o prioridad de dibujo)
 
 ### Qué hay hoy (leído en el código, `9c472de5`)
-- `PlanDrawing` (`src/Game/Tools/PlanDrawing.cs:54-56`, `:259`, `:297`) dibuja cada clase con un `StandardMaterial3D` translúcido (`Transparency = Alpha`, `NoDepthTest`): dos triángulos sobre el mismo píxel se mezclan dos veces. En caminos no pasa porque la simulación parte el plano en piezas que no se solapan (`RoadPlanPieces`); terreno no tiene esa partición.
+- (r788, contra `af97825f`) Los materiales del plano ya no están en `PlanDrawing` sino en `PlanMaterials` (`src/Game/Tools/PlanMaterials.cs:99-110`; `PlanDrawing.cs:139-146` los aplica): cada clase es un `StandardMaterial3D` translúcido (`Transparency = Alpha`, sin culling): dos triángulos sobre el mismo píxel se mezclan dos veces. En caminos no pasa porque la simulación parte el plano en piezas que no se solapan (`RoadPlanPieces`); terreno no tiene esa partición.
 
 ## Enfoque
 `[PREGUNTA: aplicada la recomendada: por dibujo, no por geometría]` El relleno del plano de terreno se dibuja de modo que cada píxel se mezcla una sola vez (plantilla del material, o la técnica equivalente que proponga `godot-shaders-specialist`), con las clases en orden de gravedad para que gane la más grave. Alternativa: partir las bandas en polígonos sin solape (recorte de polígonos en Presentation o reutilizar la partición de caminos), que es más código y más frágil con bandas casi paralelas.
@@ -30,15 +30,16 @@
 - [ ] Sin ventana no se puede cerrar: se anota en la ficha y queda `Implementada` con «qué debe mirar».
 
 ## Archivos
-Producción: 1-2 (≤ 5).
-- src/Game/Tools/PlanDrawing.cs (el material del relleno, con un parámetro para el plano de terreno)
+Producción: 2-3 (≤ 5).
+- src/Game/Tools/PlanMaterials.cs (el material del relleno)
+- src/Game/Tools/PlanDrawing.cs (un parámetro para el plano de terreno)
 - src/Game/Tools/TerrainToolNode.cs (solo si hay que pasar ese parámetro; tras la 097 puede ser `TrenchOverlay.cs`)
 
 ## Fuera de alcance
 El borde interior del cruce como geometría (un solo contorno de la unión): si la captura lo pide, historia nueva con la alternativa de partir polígonos.
 
 ## Dependencias
-Depende de: 098. En serie con la 095 (`PlanDrawing.cs`; la 096 no toca ese archivo) y, si toca el nodo, con 096, 097, 088e2 y 092 (`TerrainToolNode.cs`): mejor tras 095-097.
+Depende de: 098. La 095 (`PlanDrawing.cs`) ya está en `main`; la 096 no toca ese archivo y, si toca el nodo, con 096, 097, 088e2 y 092 (`TerrainToolNode.cs`): mejor tras 095-097.
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.

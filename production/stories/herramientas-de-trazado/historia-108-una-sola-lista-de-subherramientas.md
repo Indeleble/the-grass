@@ -27,7 +27,8 @@ Producción: **3** (contados contra `main` `82291af3`): `src/Presentation/Tools/
 Cambiar el orden, los textos o los perfiles de entrada.
 
 ## Dependencias
-Ninguna.
+Ninguna. En serie con la 100 (`ToolPlan.cs`): si la 108 va antes, los `TryStepBack(true)` de la 100 se escriben sin parámetro.
+Repaso r788 contra `af97825f` (leído, sin ejecutar): la lista doble (`ToolPanel.cs:60-71`, `ToolSelector.cs:36-39`) y el parámetro (`ToolSelector.cs:123`) siguen ahí; ninguna sesión sin integrar reclama sus archivos.
 
 ## Evidencias
 Fallo inicial de CA-H108-1: firma que compile y devuelva una lista vacía. El paso de quitar el parámetro va en su commit `refactor` aparte.
