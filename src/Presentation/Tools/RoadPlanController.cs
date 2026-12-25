@@ -40,8 +40,8 @@ public sealed class RoadPlanController
     // How far from the line of a stroke a query may read.
     private readonly int _reachMm;
 
-    // How close a section has to come to a stroke for the plan to join it.
-    private readonly int _joinMarginMm;
+    // Where and how far a junction of the plan makes a query read.
+    private readonly JoinReach _join;
 
     // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
@@ -66,15 +66,19 @@ public sealed class RoadPlanController
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
         (_plan, _capture, _world, _orders) = (plan, capture, world, orders);
-        var roadWidthMm = 0;
+        var (roadWidthMm, marginMm, platformMm) = (0, 0, 0);
         if (world.Rules is { Types.IsDefaultOrEmpty: false } rules)
         {
             roadWidthMm = rules.Types[0].MinWidthMm;
-            _joinMarginMm = roadWidthMm + rules.MinNodeSpacingMm;
+            // As the evaluator looks for the roads near a plan.
+            marginMm = Math.Max(rules.MinNodeSpacingMm, (roadWidthMm + rules.MaxRoadWidthMm + 1) / 2);
+            platformMm = ChunkBoxes.PlatformReach(rules);
             _tool = ToolOf(rules, orders);
         }
 
         _reachMm = (roadWidthMm / 2) + (int)Math.Ceiling(world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm;
+        _join = new(marginMm, capture.ReachBeyondMargin(
+            ChunkBoxes.SearchReach(world.Shape, marginMm) + platformMm + _reachMm));
     }
 
     public ToolPlan Plan => _plan;
@@ -218,24 +222,23 @@ public sealed class RoadPlanController
     }
 
     // The chunks along the axis of each stroke, arcs included, widened by all a query may read around it: half the width of the
-    // road, the longest bank and one cell more; and those of the sections the strokes join.
+    // road, the longest bank and one cell more; and those the junctions of the strokes make it read.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
+        var axes = new List<Mm2[]>(strokes.Count);
         foreach (var stroke in strokes)
         {
             var axis = SpanCrosses.AxisOf(stroke);
+            axes.Add(axis);
             for (var index = 0; index < axis.Length; index++)
             {
                 var from = axis[Math.Max(0, index - 1)];
                 ChunkBoxes.AddAlong(chunks, _world.Shape, from, axis[index], _capture.ReachBeyondMargin(_reachMm));
             }
-
-            if (_capture.Roads is { } network)
-            {
-                ChunkBoxes.AddJoined(chunks, _world.Shape, network, axis, _joinMarginMm);
-            }
         }
+
+        ChunkBoxes.AddJoined(chunks, _world.Shape, _capture.Roads, axes, _join);
 
         return [.. chunks];
     }

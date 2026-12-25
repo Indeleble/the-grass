@@ -7,6 +7,11 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>How a plan joins roads.</summary>
+/// <param name="MarginMm">How close an axis has to come to a stroke for the plan to join it.</param>
+/// <param name="JunctionMm">What to declare around a sample of a stroke near a junction.</param>
+internal readonly record struct JoinReach(int MarginMm, int JunctionMm);
+
 /// <summary>The chunks a tool declares around what the player drew, so that its capture holds all a query reads.</summary>
 internal static class ChunkBoxes
 {
@@ -22,26 +27,34 @@ internal static class ChunkBoxes
         }
     }
 
-    /// <summary>Adds the chunks along the whole axis of every section that follows the terrain and comes within
-    /// <paramref name="marginMm"/> of the axis of a stroke: joining it rebuilds its profile from end to end.
-    /// </summary>
+    /// <summary>Adds what the junctions of some strokes make a query read, with the network and between
+    /// themselves: the ground around each place where they may join and the whole axis of every joined section
+    /// that follows the terrain, as joining it rebuilds its profile from end to end.</summary>
     public static void AddJoined(
-        SortedSet<int> chunks, GridShape shape, PublishedRoadNetwork network, ReadOnlySpan<Mm2> stroke, int marginMm)
+        SortedSet<int> chunks, GridShape shape, PublishedRoadNetwork? network, IReadOnlyList<Mm2[]> strokes,
+        JoinReach reach)
     {
         var joined = new SortedSet<long>();
-        // A crossing between two samples is no farther than half a part from one of them.
-        var reach = (PartOf(shape) / 2) + 1 + marginMm;
-        for (var index = 0; index < stroke.Length; index++)
+        var search = SearchReach(shape, reach.MarginMm);
+        for (var stroke = 0; stroke < strokes.Count; stroke++)
         {
-            foreach (var sample in PartsOf(shape, stroke[Math.Max(0, index - 1)], stroke[index]))
+            var axis = strokes[stroke];
+            for (var index = 0; index < axis.Length; index++)
             {
-                AddNear(joined, network, sample, reach);
+                foreach (var sample in PartsOf(shape, axis[Math.Max(0, index - 1)], axis[index]))
+                {
+                    var nearRoad = network is not null && AddNear(joined, network, sample, search);
+                    if (nearRoad || IsNearAnother(strokes, stroke, sample, search))
+                    {
+                        Add(chunks, shape, sample, sample, reach.JunctionMm);
+                    }
+                }
             }
         }
 
         foreach (var section in joined)
         {
-            var axis = network.Axis(section).Span;
+            var axis = network!.Axis(section).Span;
             // The heights of the profile are read on the axis itself: the margin of the region holds the cell beside it.
             for (var index = 1; index < axis.Length; index++)
             {
@@ -50,19 +63,72 @@ internal static class ChunkBoxes
         }
     }
 
-    private static void AddNear(SortedSet<long> joined, PublishedRoadNetwork network, Mm2 at, int reachMm)
+    /// <returns>How far from a sample of a stroke something can be that it joins within
+    /// <paramref name="marginMm"/> of its axis.</returns>
+    // Samples are up to a part apart on each axis, so a crossing is within half its diagonal: under 3/4 of a part.
+    public static int SearchReach(GridShape shape, int marginMm) => (PartOf(shape) * 3 / 4) + 1 + marginMm;
+
+    /// <returns>How far from its node the platform of a buildable junction may reach.</returns>
+    public static int PlatformReach(IRoadRulesReader rules)
     {
+        var angles = rules.JunctionLimits.Angles;
+        var halfWidth = (rules.MaxRoadWidthMm + 1) / 2;
+        var cornerHalfWidths = Math.Max(Cotangent(angles.Minimum), Cotangent(angles.NarrowRoadMinimum));
+
+        // The corner of the sharpest angle, its rounding and the half width beside the branch.
+        return ((cornerHalfWidths + 1) * halfWidth) + rules.JunctionShape.MaxTangentMm;
+    }
+
+    // The cotangent of half the angle, rounded up: a corner reaches that many half widths along its edges.
+    private static int Cotangent(IntegerAngle angle)
+    {
+        // Technical value: long enough for the two ways to be told apart on the grid.
+        const int Across = 1_000;
+        var cotangent = 1;
+        while (angle.CompareBetween(
+            default, new(cotangent * Across, Across), new(cotangent * Across, -Across)) > 0)
+        {
+            cotangent++;
+        }
+
+        return cotangent;
+    }
+
+    private static bool AddNear(SortedSet<long> joined, PublishedRoadNetwork network, Mm2 at, int reachMm)
+    {
+        var found = false;
         var near = network.SectionsNear(new(at.X - reachMm, at.Z - reachMm), new(at.X + reachMm, at.Z + reachMm));
         foreach (var id in near)
         {
             var axis = network.Axis(id);
-            if ((RoadProfileMode)network.Section(id).ProfileMode == RoadProfileMode.FollowTerrain && axis.Length > 1
-                && AxisQueries.ClosestPointOnAxis(at, [new AxisCandidate(id, axis)], reachMm) is not null)
+            if (axis.Length > 1 && IsWithin(at, axis, reachMm))
             {
-                joined.Add(id);
+                found = true;
+                if ((RoadProfileMode)network.Section(id).ProfileMode == RoadProfileMode.FollowTerrain)
+                {
+                    joined.Add(id);
+                }
             }
         }
+
+        return found;
     }
+
+    private static bool IsNearAnother(IReadOnlyList<Mm2[]> strokes, int own, Mm2 at, int reachMm)
+    {
+        for (var other = 0; other < strokes.Count; other++)
+        {
+            if (other != own && strokes[other].Length > 1 && IsWithin(at, strokes[other], reachMm))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsWithin(Mm2 at, ReadOnlyMemory<Mm2> axis, int reachMm) =>
+        AxisQueries.ClosestPointOnAxis(at, [new AxisCandidate(0, axis)], reachMm) is not null;
 
     // The ends of the parts of a segment, none longer than half a chunk; the last one is its end.
     private static IEnumerable<Mm2> PartsOf(GridShape shape, Mm2 from, Mm2 to)
