@@ -501,7 +501,7 @@ public class CompoundJunctionTests
     public void Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree()
     {
         const int Count = 600;
-        const int Threads = 4;
+        const int Threads = 8;
         var random = new Random(18_018);
         var ladders = Enumerable.Range(0, Count).Select(i =>
         {
