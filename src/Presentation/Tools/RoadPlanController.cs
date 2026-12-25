@@ -37,6 +37,9 @@ public sealed class RoadPlanController
     private readonly RoadToolWorld _world;
     private readonly OrderTracker _orders;
 
+    // How far from the line of a stroke a query may read.
+    private readonly int _reachMm;
+
     // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
 
@@ -59,7 +62,14 @@ public sealed class RoadPlanController
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
         (_plan, _capture, _world, _orders) = (plan, capture, world, orders);
-        _tool = world.Rules is { Types.IsDefaultOrEmpty: false } rules ? ToolOf(rules, orders) : null;
+        var roadWidthMm = 0;
+        if (world.Rules is { Types.IsDefaultOrEmpty: false } rules)
+        {
+            roadWidthMm = rules.Types[0].MinWidthMm;
+            _tool = ToolOf(rules, orders);
+        }
+
+        _reachMm = (roadWidthMm / 2) + (int)Math.Ceiling(world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm;
     }
 
     public ToolPlan Plan => _plan;
@@ -202,45 +212,57 @@ public sealed class RoadPlanController
         return _seenChunks;
     }
 
-    // The chunks the strokes pass through, also those in the middle of a long segment.
+    // The chunks of the box of each piece of each stroke, widened by all a query may read around it: half the width of
+    // the road, the longest bank and one cell more. A long segment is cut, so that a diagonal does not take its whole box.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
-        var half = Math.Max(1, _world.Shape.ChunkSideCells * GridResolve.CellSizeMm / 2);
         foreach (var stroke in strokes)
         {
             for (var index = 0; index < stroke.Points.Count; index++)
             {
-                chunks.Add(ChunkOf(stroke.Points[index]));
-                if (index > 0)
-                {
-                    AddBetween(chunks, stroke.Points[index - 1], stroke.Points[index], half);
-                }
+                AddAround(chunks, stroke.Points[Math.Max(0, index - 1)], stroke.Points[index]);
             }
         }
 
         return [.. chunks];
     }
 
-    private void AddBetween(SortedSet<int> chunks, Mm2 from, Mm2 to, int step)
+    private void AddAround(SortedSet<int> chunks, Mm2 from, Mm2 to)
     {
+        var step = Math.Max(1, ChunkSideMm / 2);
         var length = Math.Max(Math.Abs((long)to.X - from.X), Math.Abs((long)to.Z - from.Z));
-        var parts = (int)((length + step - 1) / step);
-        for (var part = 1; part < parts; part++)
+        var parts = (int)Math.Max(1, (length + step - 1) / step);
+        var start = from;
+        for (var part = 1; part <= parts; part++)
         {
-            chunks.Add(ChunkOf(new Mm2(
+            var end = new Mm2(
                 (int)(from.X + ((long)(to.X - from.X) * part / parts)),
-                (int)(from.Z + ((long)(to.Z - from.Z) * part / parts)))));
+                (int)(from.Z + ((long)(to.Z - from.Z) * part / parts)));
+            AddBox(chunks, start, end);
+            start = end;
         }
     }
 
-    private int ChunkOf(Mm2 point)
+    private void AddBox(SortedSet<int> chunks, Mm2 one, Mm2 other)
     {
-        var side = _world.Shape.ChunkSideCells * GridResolve.CellSizeMm;
-        var x = Math.Clamp(point.X / side, 0, _world.Shape.ChunksX - 1);
-        var z = Math.Clamp(point.Z / side, 0, _world.Shape.ChunksZ - 1);
-        return (z * _world.Shape.ChunksX) + x;
+        var shape = _world.Shape;
+        var (firstX, lastX) = Span(Math.Min(one.X, other.X), Math.Max(one.X, other.X), shape.ChunksX);
+        var (firstZ, lastZ) = Span(Math.Min(one.Z, other.Z), Math.Max(one.Z, other.Z), shape.ChunksZ);
+        for (var z = firstZ; z <= lastZ; z++)
+        {
+            for (var x = firstX; x <= lastX; x++)
+            {
+                chunks.Add((z * shape.ChunksX) + x);
+            }
+        }
     }
+
+    private (int First, int Last) Span(int min, int max, int count) =>
+        (Math.Clamp((min - _reachMm) / ChunkSideMm, 0, count - 1),
+            Math.Clamp((max + _reachMm) / ChunkSideMm, 0, count - 1));
+
+    private int ChunkSideMm => _world.Shape.ChunkSideCells * GridResolve.CellSizeMm;
 
     private sealed record RoadTool(RoadPlanAssembler Assembler, PreviewQuery<RoadPlan> Seen, PlanConfirmation Confirmation);
 

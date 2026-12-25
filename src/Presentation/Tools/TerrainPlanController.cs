@@ -346,7 +346,10 @@ internal sealed class TerrainConfirmation(
         {
             _outcome = new(ConfirmationResult.NotSeen, pending.Version);
         }
-        else if (pending.Seen.Fingerprint.Matches(answer.Fingerprint))
+        // The order as a whole too: its footprint or volumes may change with the same parts and totals. With != because
+        // both may be missing.
+        else if (pending.Seen.Fingerprint.Matches(answer.Fingerprint)
+            && pending.Seen.Evaluation!.OrderFingerprint == answer.Evaluation!.OrderFingerprint)
         {
             Send(pending, answer.Evaluation!.OrderFingerprint);
         }

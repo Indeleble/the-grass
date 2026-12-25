@@ -91,20 +91,19 @@ public sealed class RoadToolFeed : ISimulationView
     public bool Frame(bool toolOpen)
     {
         _open = toolOpen;
+        // First, as in the terrain tool: a confirmation under way finishes and a rejected order gives its plan back, also
+        // with the tool closed, so that a returned plan has its region declared before it is asked about.
+        _controller.PollConfirmation();
+
         // The region of the plan as it is now is declared before asking, so that the query waits for its chunks.
         if (_declared is { } declared)
         {
             Declare(declared);
         }
 
-        // A confirmation already under way finishes, and a rejected order gives its plan back, also with the tool closed.
         if (toolOpen)
         {
             _controller.Frame();
-        }
-        else
-        {
-            _controller.PollConfirmation();
         }
 
         return TakeWhatIsShown();
