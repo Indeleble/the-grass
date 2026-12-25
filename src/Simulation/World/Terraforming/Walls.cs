@@ -16,12 +16,15 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// the wall reaches the higher of its sides.</param>
 /// <param name="FlatCrown">The level a free wall with a flat top is crowned at, instead of a height; a cell whose
 /// base reaches it has no section (rule 9a).</param>
+/// <param name="LengthMm">The length of the straight line drawn, that all its cells share out. Without it, as in an
+/// order that comes from no line, each cell measures what its facing says.</param>
 public readonly record struct WallLine(
     ImmutableArray<CellIndex> Cells,
     StepDirection Facing,
     byte Material,
     int? HeightUnits = null,
-    Elevation? FlatCrown = null);
+    Elevation? FlatCrown = null,
+    int? LengthMm = null);
 
 public readonly record struct WallId(long Value) : IEntityId<WallId>
 {
@@ -39,7 +42,11 @@ public readonly record struct WallId(long Value) : IEntityId<WallId>
 }
 
 /// <summary>The part of a wall in one cell, with the levels it goes from and to.</summary>
-public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Elevation Crown);
+public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Elevation Crown)
+{
+    /// <summary>The length of its face along the line of the wall.</summary>
+    public int LengthMm { get; init; }
+}
 
 /// <summary>A wall as it would be built.</summary>
 /// <param name="Cells">The cells of its line.</param>
@@ -302,7 +309,7 @@ internal static class WallPlan
         var planned = new PlannedWall[walls.Length];
         for (var at = 0; at < planned.Length; at++)
         {
-            var (cells, sent, material, asked, flatCrown) = walls[at];
+            var (cells, sent, material, asked, flatCrown, _) = walls[at];
             var facing = WithoutSense(sent);
             var (dx, dz) = StepGeometry.Offset(facing);
             var sections = ImmutableArray.CreateBuilder<PlannedSection>();

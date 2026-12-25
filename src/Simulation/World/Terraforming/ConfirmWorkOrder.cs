@@ -85,7 +85,7 @@ public static class ConfirmWorkOrder
     internal static string? CheckWalls(ImmutableArray<WallLine> walls)
     {
         var seen = new HashSet<CellIndex>();
-        foreach (var (cells, facing, _, height, flatCrown) in walls)
+        foreach (var (cells, facing, _, height, flatCrown, _) in walls)
         {
             if (cells.IsDefaultOrEmpty)
             {

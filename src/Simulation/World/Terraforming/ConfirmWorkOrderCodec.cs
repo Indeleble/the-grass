@@ -79,7 +79,7 @@ public static class ConfirmWorkOrderCodec
             }
 
             writer.WriteCount(walls.Length);
-            foreach (var (cells, facing, material, height, flatCrown) in walls)
+            foreach (var (cells, facing, material, height, flatCrown, _) in walls)
             {
                 writer.Write((byte)facing);
                 writer.Write(material);

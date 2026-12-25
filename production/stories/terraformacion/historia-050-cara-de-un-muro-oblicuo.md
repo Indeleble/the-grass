@@ -1,6 +1,6 @@
 # Historia 050: La cara de un muro oblicuo, en el pedido y en el plano
 
-> **Épica**: terraformacion · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: En curso · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: TD-482 (`production/informes/deuda-tecnica.md`), tanda A1 de `triaje-deuda-y-errores-2026-12-24.md`
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y 9a, F5 · **ADR**: ADR-0016 (aprobado)
 
@@ -39,7 +39,16 @@ El muro ya levantado (subida al estado, demolición y piedra comprometida): [050
 TD-482: se paga entre esta y la 050b.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~WallLineLengthTests|FullyQualifiedName~Register_DeclaresTerraformingConfirm"`, con solo las firmas (`WallLine.LengthMm`, `PlannedSection.LengthMm`). Fallan por su aserción:
+```
+Evaluate_AnObliqueWall_WorksTheFaceOfItsLine(degrees: 30): Assert.Equal() Failure: Collections differ
+  Expected: [33249600 ms, 33249600 ms, 33264000 ms, ...]   Actual: [28800000 ms, 28800000 ms, 28800000 ms, ...]
+Evaluate_ALengthThatDoesNotDivide_IsSharedOutToTheMillimetre(20785): Expected: 20785   Actual: 0
+Evaluate_ACellWithoutASection_KeepsItsShareOfTheLine(4): Expected: [2309, 2310, ...]   Actual: [0, 0, ...]
+Register_DeclaresTerraformingConfirm: Expected: 7   Actual: 6
+```
+Pasan ya en rojo, como guardas de lo que no debe cambiar: la lectura de la versión 6 y los dos sentidos de una cara.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
