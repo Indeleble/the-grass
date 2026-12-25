@@ -1,30 +1,33 @@
 # Revisión previa: r797-herramientas-068
 
-> Sesión r802 · 2026-12-25 · 2.ª ronda: `main...sesion/r797-herramientas-068` (`bd316d95`..`e8f31f0f`) · solo lectura, sin `dotnet`: todo sale de leer el código, nada se ha ejecutado
+> Sesión r802 · 2026-12-25 · 3.ª ronda: `main...sesion/r797-herramientas-068` (`bd316d95`..`0b5d53f7`) · solo lectura, sin `dotnet`
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 2
 
 ## Filtro sin modelo
-`comprobar-historia -Rama`: sin problemas. `comprobar-deuda -Rama`: una EXACTA, TD-497 (`RoadPlanJunctions.cs`), ya con historia (090); la rama solo cambia ahí un comentario. La fusión con `main` no da conflictos. Batería: la de la ficha, sin repetir. `comprobar-premisas`: sin hallazgos en la 1.ª ronda; los archivos nuevos, a ojo.
+`comprobar-historia -Rama` y `comprobar-premisas` (en el worktree de r797): sin hallazgos. `comprobar-deuda -Rama`: una EXACTA, TD-497 (`RoadPlanJunctions.cs`), ya con historia (090); la rama solo cambia ahí un comentario. La fusión con `main` no da conflictos. Batería: la de la ficha, sin repetir.
 
 ## Hallazgos abiertos (líneas de la rama)
-1. **Menor. Una tira válida de 1 mm deja de dibujarse** (`StripRings.cs:35-43`). `Meet` acepta esquinas a ≤ 1 mm y se mira **antes** que `IsSimple`: si entre los dos cortes queda 1 mm, la tira es simple y `main` la dibuja, pero la rama devuelve `[]`. Queda una rendija de 1 mm y, como los quiebros ya no comparten vértices, sus dos aristas pasan a `Border` y se pintan como líneas que cruzan el camino. Contradice CA-H068-3 y la ficha («si su contorno es simple y antihorario, no cambia nada»). Escenario: la U del encaje justo con lado de 8 001 mm y ancho 4 m. Vale igual entre dos cortes de cruce o de nodo de curva. Arreglo: mirar `IsSimple(ring)` primero y `Meet` solo si falla. Test: esa U da 2 quiebros y 3 tiras; la de 8 000 mm sigue con 2 y 2.
-2. **Medio. Quedan 290 dibujos no simples sin explicar** (ficha, «Barrido temporal»: «los no simples, de 1 460 a 290»). CA-H068-1 pide contornos simples y, leyendo el código, no debería quedar ninguno: `Rings` solo entrega anillos comprobados o el rectángulo de una cuerda, y las plataformas pasan por `IsPartition` en `JunctionBuilder.Assemble`. O el barrido cuenta otra cosa (piezas que se pisan entre sí, por ejemplo) o hay un caso que esta lectura no ve. Arreglo: decir en la ficha qué son, con un trazo de ejemplo. Si son contornos no simples, arreglarlos con su test; si no, corregir la frase.
-3. **Menor. El coste del arco largo no tiene destino** (ficha, «Queda para la 056»). La 056 no lo recoge: CA-H056-1 y 5c miden la calle de 18 uniones y el zigzag. Su caché por tramo tampoco ayuda si el arco es el tramo que se mueve. Arreglo: criterio nuevo en la 056 que mida `PiecesOfALongArc_AreMeasured` moviendo un extremo (p95 ≤ 2 ms o parar con los números), y también un arco que se pisa: `CutVertex` recorre ya todas las parejas en cada corte, cuando `Find` paraba en la primera, y ese caso no está medido.
-4. **Menor. «Archivos» de la ficha caducado**: dice 1 archivo de producción y son 5 (`AxisSelfOverlap`, `RoadPlanJunctions`, `RoadPlanPieces`, `StripParts`, `StripRings`), justo el tope. Cita además `SplitsOf`, que ya no existe. Arreglo: poner la lista real.
+1. **Menor. Contornos válidos se dan por no simples** (`StripRings.cs:64-69`, del arreglo `97b7f4c1`). El `HashSet` mira el anillo **antes** de `SharedVertexList.Contour`, que ya funde los vértices repetidos seguidos. Un borde interior con dos puntos que redondean al mismo milímetro se rechaza aunque su contorno sea simple, y la tira se parte. Contradice la ficha («si su contorno es simple y antihorario, no cambia nada»). Calculado aparte, copiando la fórmula de `Beside`, el muestreo y la comprobación, no con el código real:
+   - Eje `(100000,100000) (110000,100000) (110001,100000) (120001,100010)`, ancho 4 m: el contorno es simple, pero hay repetido. Saldrían 2 tiras contiguas en vez de 1. Pasa con desvíos de 6 a 15 mm en esos 10 m (1,5 m de ancho: de 14 a 40 mm).
+   - Arco de 45° y radio 2 000 mm, ancho 4 m: `main` da una sola tira en cuña; la rama la partiría hasta rectángulos por cuerda, que se pisan por dentro y dejan huecos por fuera. No es construible (radio mínimo, 3 m): solo afecta al fantasma.
 
-La deuda solucionable son estos mismos 4, no otros.
+   Arreglo: mirar los repetidos en `contour`, después de `Contour` (`contour.Distinct().Count() < contour.Length`). Tests: los dos ejes de arriba dan 1 tira; los dos de `StripPinchedAtAVertex` siguen pasando.
+2. **Menor. La 068c deja abierta una pregunta que ya tiene respuesta, y choca con la 051b.** Pregunta si el jugador puede dibujar un arco sin tangencia. La 051b (línea 15) dice que sí, al pasar de recta a tres puntos (CA-H051-3), y da por hecho que «lo rechaza el evaluador con `min_radius`». Es falso: `KinkReasonsOf` (`RoadPlanLimits.cs:68`) se salta esos vértices. Si la 051 entra antes, el jugador podrá construir tiras que se pisan. Arreglo en la 068c: quitar la pregunta y citar 051 y 051b; dejar en CA-H068c-1 un solo resultado (hoy admite «no construible o piezas sin solape»); decir qué pasa con la cuerda de 1 mm; contar archivos; ponerla antes de la 051.
 
-## Los 6 de la 1.ª ronda: arreglados
-1 (encaje justo), con el resto del hallazgo 1 de arriba. 2: el anillo se guarda por parte y el coste está medido. 3: los quiebros solo se quitan si la parte es simple a escuadra. 4: `MiddleOf` en el anillo y `CutVertex` simétrico. 5: comentario al día. 6: `StripParts` deja `PiecePartition` y `PartOf` dentro de los umbrales. Con sus tests antes (`4588090b` → `7d48ac8f`).
+La deuda solucionable son estos mismos 2.
+
+## Los 4 de la 2.ª ronda: cerrados
+1 (tira de 1 mm): `IsSimple` va antes que `Meet`, con test previo. 2 (290 no simples): era la tira que se toca en un vértice; el nuevo barrido de la ficha da 0, y el arreglo deja el hallazgo 1. 3 (coste del arco): CA-H056-7. 4 («Archivos»): al día, 5 de producción.
 
 ## Comprobado
-- **Determinismo**: sin azar, reloj ni recorrido de colecciones sin orden. `Between` da el mismo vértice en los dos sentidos y siempre interior, así que los cortes terminan. Las piezas no entran en el estado ni en el hash.
-- **Presupuesto de la vista previa** (2 ms, ADR-0016 D6): lo superan el arco (p95 8,1 ms) y la calle de 18 cruces (6,4 ms), en Release. `main` ya lo superaba (7,5 y 5,1 ms). Las medidas se tomaron con carga variable: no prueban que la rama no empeore, solo que no se distingue del ruido. En una parte que falla, la comprobación cuadrática se repite (con margen, a escuadra y tras quitar quiebros).
-- **Refactors**: `StripRings.cs` y `StripParts.cs` van en commits propios, sin cambio de comportamiento visible al leerlos.
+- **Determinismo**: sin azar, reloj ni recorrido de colecciones sin orden (el `HashSet` nuevo solo se cuenta). Los cortes son siempre interiores, así que terminan. Las piezas no entran en el estado ni en el hash.
+- **Presupuesto de la vista previa** (2 ms, ADR-0016 D6): lo superan el arco largo (p95 8,1 ms) y la calle de 18 cruces (6,4 ms). `main` ya lo superaba (7,5 y 5,1 ms); medidas de la ficha, con carga variable. Destino: 056. El `HashSet` es lineal y no cambia el orden del coste.
+- **Refactor**: `StripRings.cs` y `StripParts.cs` en commits propios, sin cambio de comportamiento al leerlos.
 - **Más allá de la ficha**: se aceptan quitar los dos quiebros, aplicar la regla a los cortes de cruce y retirar la excepción del trazo 149.
+- **Queda apuntado**: los solapes de un quiebro junto a un arco (1 030 planos, también en `main`) van a la 068c; piden tocar `RoadPlanLimits.cs`, sería el sexto archivo.
 
 ## Para la principal
-El hallazgo 3 toca la ficha de la 056: la escribe la principal, o amplía el reclamo de r797. Los demás caben en los archivos que la rama ya toca.
+Fila de la 068c en la épica, por delante de la 051, y corregir la frase de la 051b (línea 15).
