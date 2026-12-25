@@ -62,6 +62,12 @@ El pie a 1 mm sobre un tramo propio oblicuo de la 043.
 - **Cambio de test**: `Ends_WhoseFootLiesOnASectionOfTheirOwnGroup_DoNotCutItShort` ya no arrastra 3,1 m el segundo trazo: se une a la calle donde la toca.
 - **Verde final**: `Roads` 942 (1 omitido); rápidas: Simulation 9497 (1 omitido), Presentation 2409, 0 fallos; `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos. Hash del día 1 (semilla 1) sin cambios: `85950f9b58720786` / `6a4b46b6f363a794`.
 
+### Hallazgos 6 y 7 (repaso r785)
+- **6**: una pareja que se toca sobre la misma calle construida se une (`PlanEndGroups.Accepts`), y en una calle del plano gana el pie del extremo que no busca a ningún otro (`SharedBy`). El plano da la misma parada en los dos órdenes. Con la calle construida se unen en los dos órdenes, pero la posición es el pie del primer trazo del plano (desempate que ya fija la X a mano).
+- **7**: comentario en `TerrainFollowingProfile.cs`: el 1 de `min_ring` es su parámetro, no milímetros.
+- **Fallo inicial** (`55f90d44`, por aserción, 3 de 28): calle construida, las dos paradas distintas (`X = 110000` y `X = 111300`) en ambos órdenes; calle del plano, orden calle, oeste, este: `Expected (111300, 111300)`, `Actual (110000, 111300)`.
+- **Verde final**: rápidas: Simulation 9501 (1 omitido), Presentation 2409, 0 fallos; lentas de `Roads` 1/1; `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos. Sin archivos de producción nuevos.
+
 ## Revisión de código
 Autorrevisión (2026-12-25, sin subagentes) sobre `git diff 82291af3 -- src tests`, tras el filtro sin modelo (`comprobar-premisas.ps1` sin hallazgos, rápidas en verde). No sustituye a la revisión independiente previa a la integración.
 
