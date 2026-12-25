@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -13,8 +14,8 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// time.</summary>
 public readonly record struct StalledSegment(SegmentId Segment, Duration StalledFor);
 
-/// <summary><c>terraforming.release_stalled_earth</c>: the works say which fills are stopped. The result value is
-/// the number of orders whose earth was freed.</summary>
+/// <summary><c>terraforming.release_stalled_earth</c>: the works say which fills and walls are stopped. The result
+/// value is the number of orders whose earth or stone was freed.</summary>
 /// <param name="StallAlertDays">The <c>stall_alert_days</c> of the works.</param>
 public readonly record struct ReleaseStalledEarthCommand(ImmutableArray<StalledSegment> Stalled, int StallAlertDays)
     : ICommand<WorkOrders>
@@ -102,7 +103,8 @@ public static class ReleaseStalledEarthCodec
 }
 
 /// <summary>Frees the earth of an order whose every fill left without earth has been stopped for more than the
-/// days of the works, and has no cut left to wait for (terraforming, rule 4).</summary>
+/// days of the works, and likewise its stone and the walls left without material; only once it has no cut left to
+/// wait for (terraforming, rule 4).</summary>
 public sealed class ReleaseStalledEarthHandler(
     WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
     : ICommandHandler<ReleaseStalledEarthCommand>
@@ -112,7 +114,9 @@ public sealed class ReleaseStalledEarthHandler(
 
     public CommandResult Validate(in ReleaseStalledEarthCommand command, in CommandContext context)
     {
-        var isValid = command.Stalled.All(one => CommittedEarth.IsAwaitingEarth(orders, one.Segment));
+        var isValid = command.Stalled.All(one =>
+            CommittedEarth.IsAwaitingEarth(orders, one.Segment)
+            || CommittedEarth.IsAwaitingMaterial(orders, one.Segment));
         return new CommandResult(isValid, isValid ? ReasonCode.None : SegmentRejections.NotPending);
     }
 
@@ -126,16 +130,36 @@ public sealed class ReleaseStalledEarthHandler(
         var released = 0;
         foreach (var order in stalled.Select(OrderOf).Distinct().OrderBy(id => id.Value))
         {
-            if (!CommittedEarth.HasPendingCut(orders, order)
-                && CommittedEarth.AwaitingFills(orders, order).All(stalled.Contains)
-                && CommittedEarth.Of(orders, order).Any(kept => kept.Variant.ResourceId == materials.EarthId))
+            if (CommittedEarth.HasPendingCut(orders, order))
             {
-                CommittedEarth.Release(orders, order, storage, materials.EarthId);
+                continue;
+            }
+
+            var freedEarth = TryRelease(
+                order, CommittedEarth.AwaitingFills(orders, order), materials.EarthId, stalled);
+            var freedStone = TryRelease(
+                order, CommittedEarth.AwaitingWalls(orders, order), materials.StoneId, stalled);
+            if (freedEarth || freedStone)
+            {
                 released++;
             }
         }
 
         return released;
+    }
+
+    // Frees what is kept of the resource if every segment still waiting for it is stalled.
+    private bool TryRelease(
+        WorkOrderId order, IEnumerable<SegmentId> awaiting, int resourceId, HashSet<SegmentId> stalled)
+    {
+        if (!awaiting.All(stalled.Contains)
+            || !CommittedEarth.Of(orders, order).Any(kept => kept.Variant.ResourceId == resourceId))
+        {
+            return false;
+        }
+
+        CommittedEarth.Release(orders, order, storage, resourceId);
+        return true;
     }
 
     private WorkOrderId OrderOf(SegmentId id)

@@ -193,7 +193,7 @@ public static class CommittedEarth
             Release(orders, order, storage, materials.EarthId);
         }
 
-        if (!LiveSegmentsOfGroup(orders, order).Any(id => IsAwaitingMaterial(orders, id)))
+        if (!AwaitingWalls(orders, order).Any())
         {
             Release(orders, order, storage, materials.StoneId);
         }
@@ -230,6 +230,9 @@ public static class CommittedEarth
 
     internal static IEnumerable<SegmentId> AwaitingFills(WorkOrders orders, WorkOrderId order) =>
         LiveSegmentsOfGroup(orders, order).Where(id => IsAwaitingEarth(orders, id));
+
+    internal static IEnumerable<SegmentId> AwaitingWalls(WorkOrders orders, WorkOrderId order) =>
+        LiveSegmentsOfGroup(orders, order).Where(id => IsAwaitingMaterial(orders, id));
 
     internal static bool HasPendingCut(WorkOrders orders, WorkOrderId order) =>
         LiveSegmentsOfGroup(orders, order).Any(id =>

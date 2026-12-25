@@ -488,7 +488,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
 | confirmar un encargo de terraformación (versión 7: muros de contención, con el largo opcional de la línea de cada uno; en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero; y la huella de lo visto, `WorkOrderFingerprint`, opcional) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1, 019-3 y herramientas 093 y terraformación 050) |
 | colocar un acopio / dar por preparado / recibir material / vaciar / retirar | `terraforming.place_stockpile`, `terraforming.prepare_stockpile`, `terraforming.stockpile_receive`, `terraforming.empty_stockpile`, `terraforming.retire_stockpile` | código |
-| reservar la tierra de los rellenos / liberar la de un relleno parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
+| reservar la tierra de los rellenos / liberar la tierra o la piedra de un tramo parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
 | sistema del estado de los acopios | `world.terraforming.stockpiles` | código |
 | bit de ocupación de una celda cerrada al paso | `NoWalking` (`CellOccupancy`) | código |
 | demoler un muro | `terraforming.demolish_wall` | código (terraformación 012b) |
