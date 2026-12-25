@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
@@ -48,16 +50,23 @@ public sealed class RoadSurfaceCells(RoadNetwork network, GridShape shape, IRoad
                 continue;
             }
 
-            var axis = network.Axis(id);
-
-            // Only the cells matter: the levels the strip is asked for are not used.
-            foreach (var target in RoadPlanSurface.Strip(shape, new(axis, [axis], section.WidthMm), (_, _) => 0))
-            {
-                _covered.Add(target.Cell);
-            }
+            AddStripCells(network.Axis(id), section.WidthMm);
         }
 
         _revision = network.Revision;
+    }
+
+    // The cells of RoadPlanSurface.Strip without its levels, which would look along the whole axis for every
+    // cell. CellsUnder will not do: it leaves out the cells only the axis crosses.
+    private void AddStripCells(ReadOnlyMemory<Mm2> axis, int widthMm)
+    {
+        var runs = PathFootprint.Cells(
+            [.. StrokeBand.Rectangles(axis, widthMm)], [axis.ToArray()], shape.WidthCells, shape.HeightCells);
+
+        foreach (var (cell, _) in RoadPlanSurface.CellsOf(runs, shape))
+        {
+            _covered.Add(cell);
+        }
     }
 
     private static bool IsLaid(RoadSectionCondition condition) =>
