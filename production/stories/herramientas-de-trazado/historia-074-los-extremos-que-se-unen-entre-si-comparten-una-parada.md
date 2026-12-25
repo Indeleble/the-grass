@@ -50,7 +50,17 @@ El pie a 1 mm sobre un tramo propio oblicuo de la 043.
 ## Decisiones aplicadas
 - [PREGUNTA: aplicada la recomendada] Entre puntos dibujados gana el de un extremo que no busca a ningún otro, y solo después el menor (sección, extremo): así un extremo que se engancha al final de un camino no mueve ese camino (069, CU-21).
 - [PREGUNTA: aplicada la recomendada] No se toma el pie sobre un tramo que tiene un extremo en el propio grupo (ese extremo retrocedería hasta el medio de su propio tramo, recortándolo); ese grupo usa el punto dibujado.
-- Los grupos son transitivos: una cadena de extremos, cada uno al alcance del siguiente, acaba en un solo punto.
+- [PREGUNTA: aplicada la recomendada] La transitividad tiene tope (previa r785): los grupos se forman del par más cercano al más lejano; ninguno reúne los dos extremos de un tramo ni arrastra un extremo, a través de otros, más que la distancia de unión (media suma de anchos). La unión **directa** no cambia (069): el extremo sigue al que toca adonde vaya, hasta unos 2,5 m con caminos de 1,5 m, como exige la previa r567 m4.
+- Si se descarta un pie, el grupo usa el punto dibujado del extremo del tramo donde estaba.
+- Dos extremos dibujados a mano, al alcance, que tocan la misma calle con los pies a menos de la separación, comparten el primer pie.
+- Dos tramos de un grupo que se cruzan a menos de la separación de la parada común se cruzan en ella, también si es de la red.
+- Un tramo que se queda sin longitud da `min_ring` (antes hacía caer al evaluador en el perfil que sigue el terreno).
+
+## Arreglos de la previa r785
+- **Archivos**: 6 de producción en total; se añade `TerrainFollowingProfile.cs` (el motivo del tramo sin longitud; `RoadPlanEvaluator.cs` está reclamado por r691-079b).
+- **Fallo inicial** (`518f9bd1`): por aserción en los cinco casos, p. ej. los dos extremos de la calle en el mismo punto (`Expected (100000, 107800)`, `Actual (100000, 100000)`), 3 paradas en vez de 2 en la esquina en L, y el pie propio en vez del primero en la X a mano. El test del tramo sin longitud se corrigió después (sus coordenadas no lo producían) y entonces fallaba con `IndexOutOfRangeException`.
+- **Cambio de test**: `Ends_WhoseFootLiesOnASectionOfTheirOwnGroup_DoNotCutItShort` ya no arrastra 3,1 m el segundo trazo: se une a la calle donde la toca.
+- **Verde final**: `Roads` 942 (1 omitido); rápidas: Simulation 9497 (1 omitido), Presentation 2409, 0 fallos; `dotnet format --verify-no-changes` y `comprobar-premisas.ps1` sin hallazgos. Hash del día 1 (semilla 1) sin cambios: `85950f9b58720786` / `6a4b46b6f363a794`.
 
 ## Revisión de código
 Autorrevisión (2026-12-25, sin subagentes) sobre `git diff 82291af3 -- src tests`, tras el filtro sin modelo (`comprobar-premisas.ps1` sin hallazgos, rápidas en verde). No sustituye a la revisión independiente previa a la integración.
