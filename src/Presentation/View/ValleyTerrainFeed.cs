@@ -27,7 +27,9 @@ public sealed class ValleyTerrainFeed
     private readonly WaterCeilingMirror? _water;
 
     /// <summary>States the interest of the valley: the whole replica once, and no layer or region of a tool.</summary>
-    public ValleyTerrainFeed(ISimulationView view, ViewMirror mirror, ITerrainDraw draw, WaterCeilingMirror? water = null)
+    public ValleyTerrainFeed(
+        ISimulationView view, ViewMirror mirror, ITerrainDraw draw, WaterCeilingMirror? water = null,
+        ValleyRoadField? roads = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(mirror);

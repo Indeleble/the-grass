@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
@@ -8,7 +10,7 @@ using Xunit;
 namespace TheGrass.Presentation.Tests.View;
 
 // Story render-del-terreno-y-camara 022: the distance field of the roads, one tile per chunk.
-public sealed class RoadFieldTests
+public sealed class RoadFieldTests(ITestOutputHelper output)
 {
     private const int ChunkSideMm = 32_000;
     private const int Chunks = 3;
@@ -17,6 +19,8 @@ public sealed class RoadFieldTests
 
     private static readonly RoadFieldSettings Settings = new(ChunkSideMm, 500, 2_000);
     private static readonly RoadFieldSection Road = Section(1, RoadFieldKind.Built, (4_000, Middle), (28_000, Middle));
+
+    private readonly ITestOutputHelper _output = output;
 
     // CA-H022-1
     [Fact]
@@ -230,7 +234,61 @@ public sealed class RoadFieldTests
         Assert.NotEmpty(marked);
     }
 
-    private static RoadFieldTile? Generate(IEnumerable<RoadFieldSection> sections, int chunk) =>
+    // CA-H023c-5
+    [Fact]
+    public void ReachWith_AllocatesNothing()
+    {
+        var road = LongRoad(1_000);
+        var expected = road.ReachWith(Settings.MarginMm);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var reach = road.ReachWith(Settings.MarginMm);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(expected, reach);
+        Assert.Equal(0, allocated);
+    }
+
+    // CA-H023c-5
+    [Fact]
+    public void Generate_ChunkThatNoRoadTouches_AllocatesNothing()
+    {
+        IReadOnlyList<RoadFieldSection> sections = [Road, Road with { Id = 2 }];
+        Assert.Null(Generate(sections, 8));
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var tile = Generate(sections, 8);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Null(tile);
+        Assert.Equal(0, allocated);
+    }
+
+    // CA-H023c-5: a measurement for the record of the story, not a limit.
+    [Theory]
+    [InlineData(1_000)]
+    [InlineData(10_000)]
+    public void Generate_LongRoad_IsMeasured(int axisPoints)
+    {
+        const int Warmups = 5;
+        const int Runs = 21;
+        var road = LongRoad(axisPoints);
+        var times = new List<double>();
+        for (var run = 0; run < Warmups + Runs; run++)
+        {
+            var clock = Stopwatch.StartNew();
+            Assert.NotNull(Generate([road], 0));
+            if (run >= Warmups)
+            {
+                times.Add(clock.Elapsed.TotalMilliseconds);
+            }
+        }
+
+        times.Sort();
+        _output.WriteLine($"{axisPoints} axis points: median {times[Runs / 2]:F3} ms, worst {times[^1]:F3} ms");
+    }
+
+    private static RoadFieldTile? Generate(IReadOnlyList<RoadFieldSection> sections, int chunk) =>
         RoadFieldTile.Generate(Settings, chunk % Chunks, chunk / Chunks, sections);
 
     private static void AssertSameTile(RoadFieldTile? left, RoadFieldTile? right)
@@ -255,6 +313,10 @@ public sealed class RoadFieldTests
         RoadFieldTile.Generate(Settings, chunkX, chunkZ, sections) ?? throw new Xunit.Sdk.XunitException("No tile.");
 
     private static RoadFieldTracker Tracker() => new(Settings, Chunks, Chunks);
+
+    // An axis of points a metre apart that crosses the first chunk and goes on far beyond the map.
+    private static RoadFieldSection LongRoad(int axisPoints) => new(
+        1, Width, RoadFieldKind.Built, [.. Enumerable.Range(0, axisPoints).Select(i => new Mm2(i * 1_000, Middle + (i % 2 * 100)))]);
 
     private static RoadFieldSection Section(long id, RoadFieldKind kind, (int X, int Z) start, (int X, int Z) end) =>
         new(id, Width, kind, [new Mm2(start.X, start.Z), new Mm2(end.X, end.Z)]);

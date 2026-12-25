@@ -1,11 +1,11 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (2026-12-25, sesión r776: 4 archivos de producción recontados contra `main` en `82291af3`; 023b-2 y r747 ya integradas, no espera a nada). En serie con 097 y 041 (`ValleyView.cs`). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario. El color del camino según el suelo (023b-3) queda aplazado y no entra aquí
+> **Estado**: En curso (2026-12-25, sesión r810; antes Lista, sesión r776: 4 archivos de producción recontados contra `main` en `82291af3`; 023b-2 y r747 ya integradas, no espera a nada). En serie con 097 y 041 (`ValleyView.cs`). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario. El color del camino según el suelo (023b-3) queda aplazado y no entra aquí
 > **Capa**: Presentación
 > **Tipo**: Visual (la entrega de la red, con test)
 > **Estimación**: M
-> **Rama**: la que dé la principal
+> **Rama**: sesion/r810-render-023c
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-25
 
@@ -61,7 +61,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: test xUnit antes que la implementación para CA-H023c-1, -2, -3 y -5; capturas con godot-mcp-runtime revisadas por el usuario para CA-H023c-4.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-25): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ValleyRoadField|FullyQualifiedName~RoadField|FullyQualifiedName~ValleyTerrainFeed" -m:1` con solo las firmas de `ValleyRoadField`: 59 tests, 11 en rojo, todos por aserción:
+- `Take_TwoPublicationsWithTheSameNetwork_IsReadOnce`: `Expected: 1, Actual: 2`.
+- `Frame_NetworkWithOneMoreSection_WritesTheTilesOfItsChunks`: `Expected: [0], Actual: []`.
+- `Frame_ManyChunksMarked_UploadsTheCapAndCommitsOncePerFrame`: `Expected: 2, Actual: 0`.
+- `Frame_NetworkBeforeTheTerrainIsBuilt_GoesUpOnlyOnceItIs`: `Expected: [2], Actual: []`.
+- `Frame_WithNoNewPublication_AllocatesNothing`: `Assert.NotEmpty() Failure` (no se subió nada). `Take_TheSameNetworkAgain_AllocatesNothing`: `Expected: False, Actual: True`.
+- `Frame_SectionThatEnds_TakesItsTilesAway` (2 casos): `Expected: [1, 2], Actual: []`. `Frame_SectionRemovedNextToAnother_…`: `Expected: [1], Actual: []`.
+- `ReachWith_AllocatesNothing`: `Expected: 0, Actual: 160`. `Generate_ChunkThatNoRoadTouches_AllocatesNothing`: `Expected: 0, Actual: 480`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

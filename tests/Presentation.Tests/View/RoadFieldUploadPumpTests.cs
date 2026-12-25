@@ -107,34 +107,4 @@ public class RoadFieldUploadPumpTests
 
     private static RoadFieldSection Road(int startX, int z, int endX) =>
         new(1, 1_000, RoadFieldKind.Built, [new Mm2(startX, z), new Mm2(endX, z)]);
-
-    private sealed class RecordingRoadTarget : IRoadFieldTarget
-    {
-        public List<int> Written { get; } = [];
-
-        public List<int> Removed { get; } = [];
-
-        public Dictionary<int, RoadFieldTile> Tiles { get; } = [];
-
-        public int Commits { get; private set; }
-
-        public int Calls => Written.Count + Removed.Count + Commits;
-
-        public void WriteTile(int chunkIndex, RoadFieldTile tile)
-        {
-            Written.Add(chunkIndex);
-            Tiles[chunkIndex] = tile;
-        }
-
-        public void RemoveTile(int chunkIndex) => Removed.Add(chunkIndex);
-
-        public void CommitTiles() => Commits++;
-
-        public void Clear()
-        {
-            Written.Clear();
-            Removed.Clear();
-            Commits = 0;
-        }
-    }
 }
