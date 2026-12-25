@@ -25,6 +25,7 @@ Cada uno con su test antes que la implementación.
 ## Archivos (2)
 `src/Presentation/Tools/BuiltWalls.cs` (nuevo), `src/Presentation/View/ValleyTerrainFeed.cs`.
 Tests: `tests/Presentation.Tests/Tools/BuiltWallsTests.cs` (nuevo) y el de `ValleyTerrainFeed`.
+`tests/Simulation.Tests/Architecture/ArchitectureTests.cs` (test): `BuiltWalls` solo lee valores publicados, sin estado de trabajo; se añaden uno a uno a la lista de lo que puede nombrar Presentation `TheGrass.Simulation.World.Terraforming.StandingWall`, `TheGrass.Simulation.World.Terraforming.WallStretch` y `TheGrass.Simulation.World.Terrain.Elevation`. La sesión que la implemente lo reclama junto con el resto.
 
 ## Fuera de alcance
 Dibujar ([088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md)). Muros a medio levantar (no retienen hasta estar terminados).
