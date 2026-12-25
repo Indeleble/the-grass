@@ -68,6 +68,7 @@ public sealed record VegetationParameters : IContentRecord
     {
         ArgumentNullException.ThrowIfNull(writer);
         Write(writer, Herb);
+        Write(writer, ProvisionalMoisture);
         writer.WriteInteger(Fertility.Length);
         foreach (var entry in Fertility)
         {
@@ -90,5 +91,13 @@ public sealed record VegetationParameters : IContentRecord
         writer.WriteDouble(herb.GrowthPerDay);
         writer.WriteDouble(herb.WitheringPerDay);
         writer.WriteDouble(herb.BiomassKgPerM2);
+    }
+
+    private static void Write(ContentHashWriter writer, ProvisionalMoistureParameters moisture)
+    {
+        writer.WriteDouble(moisture.NearWaterPct);
+        writer.WriteDouble(moisture.FullDistanceM);
+        writer.WriteDouble(moisture.ReachM);
+        writer.WriteDouble(moisture.DryGroundPct);
     }
 }

@@ -3,7 +3,7 @@
 // [PREGUNTA: aplicada la recomendada — fixed fertility per substrate here until the soil system exists]
 {
   "$schema": "vegetation.schema.json",
-  "schema_version": 1,
+  "schema_version": 2,
   "min_soil_factor_herb": 0.05,
   "herb_min_moisture_pct": 15,
   "herb_max_moisture_pct": 100,
@@ -16,6 +16,13 @@
   "herb_growth_per_day": 0.05,
   "herb_withering_per_day": 0.03,
   "herb_biomass_kg_m2": 0.3,
+  // Until there is infiltration, the moisture of the soil by the distance to the nearest visible water (F1).
+  "provisional_moisture": {
+    "near_water_pct": 60,
+    "full_distance_m": 4,
+    "reach_m": 12,
+    "dry_ground_pct": 10,
+  },
   "substrate_fertility": [
     { "substrate": "gravel", "fertility": 2.5 },
     { "substrate": "sand", "fertility": 7.5 },

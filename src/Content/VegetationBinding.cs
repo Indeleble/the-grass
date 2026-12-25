@@ -18,11 +18,39 @@ public static class VegetationBinding
     public const string DataPath = "ecology/vegetation/vegetation.jsonc";
 
     private const string Fertilities = "substrate_fertility";
+    private const string Moisture = "provisional_moisture";
+
+    // What the migration from version 1 writes: the values of the base game when version 2 came, frozen here because
+    // the migration must give the same result whatever data/ says later. The balance is in data/.
+    private static readonly (string Key, decimal Value)[] VersionTwoMoistureValues =
+    [
+        ("near_water_pct", 60m),
+        ("full_distance_m", 4m),
+        ("reach_m", 12m),
+        ("dry_ground_pct", 10m),
+    ];
 
     /// <summary>The file, with its restrictions, which its schema cannot write. They read the substrates.</summary>
     public static ParameterBinding Parameters =>
-        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), Typed)
+        ParameterBinding.Of(Name, DataPath, Migrations(), Typed)
             .CheckedBy(new Restrictions());
+
+    // Version 2 (vegetacion 040): the moisture by the distance to the water arrives, which version 1 did not know.
+    private static SchemaMigrations Migrations()
+    {
+        var migrations = new SchemaMigrations(2);
+        migrations.Register(1, tree =>
+        {
+            var moisture = new JsonObject();
+            foreach (var (key, value) in VersionTwoMoistureValues)
+            {
+                moisture[key] = value;
+            }
+
+            tree[Moisture] = moisture;
+        });
+        return migrations;
+    }
 
     private static VegetationParameters Typed(SourceEntry file, ICollection<ContentError> errors)
     {
@@ -37,6 +65,7 @@ public static class VegetationBinding
         }
 
         double Root(string name) => Real(JsonPointerText.Child(string.Empty, name));
+        double MoistureOf(string name) => Real($"/{Moisture}/{name}");
 
         return new VegetationParameters
         {
@@ -57,10 +86,10 @@ public static class VegetationBinding
             },
             ProvisionalMoisture = new ProvisionalMoistureParameters
             {
-                NearWaterPct = 0,
-                FullDistanceM = 0,
-                ReachM = 0,
-                DryGroundPct = 0,
+                NearWaterPct = MoistureOf("near_water_pct"),
+                FullDistanceM = MoistureOf("full_distance_m"),
+                ReachM = MoistureOf("reach_m"),
+                DryGroundPct = MoistureOf("dry_ground_pct"),
             },
             Fertility = [.. file.Value[Fertilities]!.AsArray().Select((entry, index) => new SubstrateFertility(
                 entry!["substrate"]!.GetValue<string>(),
@@ -96,14 +125,17 @@ public static class VegetationBinding
         private static IEnumerable<(string Pointer, string Reason)> RangesBackwards(JsonNode values) =>
             new[]
             {
-                ("herb_min_moisture_pct", "herb_max_moisture_pct"),
-                ("herb_min_fertility", "herb_optimal_fertility"),
+                (Block: string.Empty, Lower: "herb_min_moisture_pct", Upper: "herb_max_moisture_pct"),
+                (Block: string.Empty, Lower: "herb_min_fertility", Upper: "herb_optimal_fertility"),
+                (Block: $"/{Moisture}", Lower: "full_distance_m", Upper: "reach_m"),
+                (Block: $"/{Moisture}", Lower: "dry_ground_pct", Upper: "near_water_pct"),
             }
-            .Where(pair => Number(values, pair.Item1) >= Number(values, pair.Item2))
-            .Select(pair => (
-                JsonPointerText.Child(string.Empty, pair.Item1),
-                $"{pair.Item1} = {Text(Number(values, pair.Item1))} must be below "
-                    + $"{pair.Item2} = {Text(Number(values, pair.Item2))}"));
+            .Select(range => (Range: range, Node: range.Block.Length == 0 ? values : values[Moisture]!))
+            .Where(at => Number(at.Node, at.Range.Lower) >= Number(at.Node, at.Range.Upper))
+            .Select(at => (
+                JsonPointerText.Child(at.Range.Block, at.Range.Lower),
+                $"{at.Range.Lower} = {Text(Number(at.Node, at.Range.Lower))} must be below "
+                    + $"{at.Range.Upper} = {Text(Number(at.Node, at.Range.Upper))}"));
 
         private static IEnumerable<(string Pointer, string Reason)> SoilWithoutFertility(
             JsonNode values, ImmutableArray<(string Id, bool IsSoil)> substrates)
