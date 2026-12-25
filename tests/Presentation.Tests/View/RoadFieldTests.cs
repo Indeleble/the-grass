@@ -14,6 +14,7 @@ public sealed class RoadFieldTests(ITestOutputHelper output)
 {
     private const int ChunkSideMm = 32_000;
     private const int Chunks = 3;
+    private const int LongMapChunks = 40;
     private const int Width = 3_000;
     private const int Middle = 16_000;
 
@@ -274,6 +275,60 @@ public sealed class RoadFieldTests(ITestOutputHelper output)
         AssertSameTile(Generate([near], 0), Generate([whole], 0));
     }
 
+    // CA-H023c-4: a straight road has an axis of two points, so in diagonal its box is almost all ground without a road.
+    [Theory]
+    [InlineData(715_107, 715_107)]
+    [InlineData(950_000, 300_000)]
+    [InlineData(20_000, 1_000_000)]
+    public void Update_LongObliqueRoad_MarksTheChunksWithATileAndNoOther(int endX, int endZ)
+    {
+        var road = Section(1, RoadFieldKind.Built, (8_000, 8_000), (endX, endZ));
+
+        var marked = new RoadFieldTracker(Settings, LongMapChunks, LongMapChunks).Update([road]);
+
+        var withTile = Enumerable.Range(0, LongMapChunks * LongMapChunks)
+            .Where(chunk => RoadFieldTile.Generate(Settings, chunk % LongMapChunks, chunk / LongMapChunks, [road]) is not null);
+        Assert.Equal(withTile, marked);
+    }
+
+    // CA-H023c-5: a chunk inside the box of a diagonal, but far from its axis.
+    [Fact]
+    public void Generate_ChunkInTheBoxOfADiagonalFarFromIt_AllocatesNothing()
+    {
+        IReadOnlyList<RoadFieldSection> sections = [Section(1, RoadFieldKind.Built, (8_000, 8_000), (715_107, 715_107))];
+        Assert.Null(RoadFieldTile.Generate(Settings, 20, 2, sections));
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var tile = RoadFieldTile.Generate(Settings, 20, 2, sections);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Null(tile);
+        Assert.Equal(0, allocated);
+    }
+
+    // CA-H023c-5: every sample against the plain definition of the field, which visits every segment of every road.
+    [Fact]
+    public void Generate_ObliqueOverlappingRoads_IsTheFieldOfTheDefinition()
+    {
+        RoadFieldSection[] roads =
+        [
+            new(1, 3_000, RoadFieldKind.Built, [new(-5_000, 3_300), new(21_700, 17_900), new(40_100, 9_200)]),
+            new(2, 1_500, RoadFieldKind.InWorks, [new(21_700, 17_900), new(26_300, 47_000)]),
+            new(3, 4_100, RoadFieldKind.InWorks, [new(2_000, 61_000), new(33_000, 30_500), new(70_000, 34_900)]),
+            new(4, 2_000, RoadFieldKind.InWorks, [new(50_250, 12_750)]),
+            new(5, 3_000, RoadFieldKind.InWorks, [new(-5_000, 3_300), new(21_700, 17_900)]),
+            new(6, 9_000, RoadFieldKind.None, [new(0, 0), new(96_000, 96_000)]),
+        ];
+
+        Assert.All(
+            Enumerable.Range(0, Chunks * Chunks),
+            chunk =>
+            {
+                AssertIsTheDefinition(roads, chunk);
+                AssertIsTheDefinition([.. roads.Reverse()], chunk);
+            });
+    }
+
     // CA-H023c-5: at the same distance of both, the built road shows whatever the order of the sections.
     [Fact]
     public void Generate_BuiltAndInWorksAtTheSameDistance_BuiltWinsInAnyOrder()
@@ -327,6 +382,56 @@ public sealed class RoadFieldTests(ITestOutputHelper output)
                 Assert.Equal(left.KindAt(x, z), right.KindAt(x, z));
             }
         }
+    }
+
+    private static void AssertIsTheDefinition(IReadOnlyList<RoadFieldSection> roads, int chunk)
+    {
+        var tile = Generate(roads, chunk);
+        var anyRoad = false;
+        for (var z = 0; z <= ChunkSideMm / Settings.CellMm; z++)
+        {
+            for (var x = 0; x <= ChunkSideMm / Settings.CellMm; x++)
+            {
+                var (distance, kind) = DefinitionAt(
+                    roads, ((chunk % Chunks) * ChunkSideMm) + (x * Settings.CellMm), ((chunk / Chunks) * ChunkSideMm) + (z * Settings.CellMm));
+                anyRoad |= kind != RoadFieldKind.None;
+                Assert.Equal(distance, tile?.DistanceMm(x, z) ?? Settings.MarginMm, 0.01f);
+                Assert.Equal(kind, tile?.KindAt(x, z) ?? RoadFieldKind.None);
+            }
+        }
+
+        Assert.Equal(anyRoad, tile is not null);
+    }
+
+    // The nearest edge of any road, kept within the margin; the built road wins a tie.
+    private static (float DistanceMm, RoadFieldKind Kind) DefinitionAt(IReadOnlyList<RoadFieldSection> roads, int x, int z)
+    {
+        var candidates =
+            from road in roads
+            where road.Kind != RoadFieldKind.None
+            from i in Enumerable.Range(0, Math.Max(1, road.Axis.Count - 1))
+            let edge = (float)(DistanceToSegment(x, z, road.Axis[i], road.Axis[Math.Min(i + 1, road.Axis.Count - 1)]) - (road.WidthMm / 2.0))
+            where edge < Settings.MarginMm
+            orderby edge, road.Kind
+            select (Math.Max(edge, -Settings.MarginMm), road.Kind);
+
+        return candidates.DefaultIfEmpty((Settings.MarginMm, RoadFieldKind.None)).First();
+    }
+
+    // The height over the segment where the point lies beside it, and the distance to the nearest end elsewhere.
+    private static double DistanceToSegment(double x, double z, Mm2 start, Mm2 end)
+    {
+        double dx = end.X - start.X, dz = end.Z - start.Z;
+        var length = Math.Sqrt((dx * dx) + (dz * dz));
+        var along = ((x - start.X) * dx) + ((z - start.Z) * dz);
+        if (length > 0 && along > 0 && along < length * length)
+        {
+            return Math.Abs(((x - start.X) * dz) - ((z - start.Z) * dx)) / length;
+        }
+
+        var toStart = Math.Sqrt(Math.Pow(x - start.X, 2) + Math.Pow(z - start.Z, 2));
+        var toEnd = Math.Sqrt(Math.Pow(x - end.X, 2) + Math.Pow(z - end.Z, 2));
+        return Math.Min(toStart, toEnd);
     }
 
     private static RoadFieldTile Tile(int chunkX, int chunkZ, params RoadFieldSection[] sections) =>
