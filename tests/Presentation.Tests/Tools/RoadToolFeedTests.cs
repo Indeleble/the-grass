@@ -38,7 +38,7 @@ public class RoadToolFeedTests
     private readonly PublisherRegistry _registry = new();
     private readonly RecordingView _view;
     private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
-    private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
+    private readonly ToolPlan _plan = new(minPointSpacingMm: 1000);
     private readonly HeldExecutor _executor = new();
     private readonly SwitchableEvaluator _evaluator = new();
     private readonly RecordingInbox _inbox = new();
