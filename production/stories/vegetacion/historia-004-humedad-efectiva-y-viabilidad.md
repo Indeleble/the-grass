@@ -1,7 +1,7 @@
 # Historia 004: Cuánto le sirven la humedad y el suelo de una celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -66,3 +66,6 @@ Autorrevisión (2026-12-24), tras `comprobar-premisas` (sin hallazgos) y `dotnet
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario pide cerrarlas (2026-12-25); sin parte visible

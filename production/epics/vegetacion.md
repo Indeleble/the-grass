@@ -66,10 +66,10 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 002 | [La hierba y la fertilidad de cada sustrato en datos](../stories/vegetacion/historia-002-parametros-globales-y-fertilidad.md) | Datos | Implementada | 0007 |
-| 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Implementada | 0004 |
+| 002 | [La hierba y la fertilidad de cada sustrato en datos](../stories/vegetacion/historia-002-parametros-globales-y-fertilidad.md) | Datos | Hecha | 0007 |
+| 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Hecha | 0004 |
 | 007 | [La hierba crece y se agosta en una celda](../stories/vegetacion/historia-007-formula-de-la-hierba.md) | Lógica | Lista | 0004 |
-| 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Implementada | 0008 |
+| 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Hecha | 0008 |
 | 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Bloqueada (007) | 0008, 0002 |
 | 028 | [La hierba sigue al agua cada día](../stories/vegetacion/historia-028-paso-diario-de-la-hierba.md) | Lógica | Bloqueada (027) | 0002, 0013 |
 | 029 | [La hierba en la partida: montaje y guardado](../stories/vegetacion/historia-029-hierba-en-la-partida.md) | Integración | Bloqueada (028) | 0029, 0012, 0008 |
