@@ -33,7 +33,7 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Rutas y transporte de colonos](rutas-y-transporte-de-colonos.md) | Núcleo | colonos/transporte (ADR-0014, 0028) | 0 | 0 | 0 | 0 | 0 | Aplazada (H7; MVP sin colonos, D129) |
 | [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 26 | 1 | 4 | 2 | Lista |
 | [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 23 | 10 | 0 | 8 | 5 | Lista |
-| [Vegetación](vegetacion.md) | Núcleo | ecologia/vegetacion (MVP solo hierba) | 45 | 0 | 0 | 5 | 40 | Lista (17 en el MVP, 28 aplazadas) |
+| [Vegetación](vegetacion.md) | Núcleo | ecologia/vegetacion (MVP solo hierba) | 48 | 3 | 0 | 3 | 42 | Lista (16 en el MVP, 32 después) |
 | **Total** | | | **627** | **467** | **3** | **74** | **76** | |
 
 Cifras contadas en las cabeceras de las historias el 2026-12-16 con `tools/contar-historias.ps1`. **Sin cerrar** son las `Implementada` (2, render 016 y 017) y `En curso` (1, montaje 017): su código está en `main` y les falta `/story-done`. El total incluye 7 historias partidas (3 de caminos, 4 de terraformación) que no cuentan en ninguna otra columna, y las 10 de muros-editables figuran en sus Listas y en las de terraformación solo una vez. Si un recuento no cuadra, pasa `tools/comprobar-epicas.ps1`.
@@ -67,7 +67,7 @@ El orden 1 a 8 es el de la cabecera de cada épica; las demás van detrás.
 | 20 | terraformacion | 3–5, 8, 9, 15; caminos (014), hidrologia (017 y 018) | 024 bloqueada: vegetación sin historias |
 | 21 | montaje | 4, 5, 7, 8, 11, 12, 14; 18, 19 y 20 para conectar sus sistemas | 012: ADR del puente |
 | 22 | herramientas-de-trazado | 17, 20 | 002 a 006 (muros): esperan la herramienta de terreno, sin historias |
-| 23 | vegetacion | hidrologia (humedad, 032a a 039c), montaje | 021, 021b y 038: la humedad de hidrología; carpetas `Vegetation` con permiso |
+| 23 | vegetacion | montaje (humedad provisional por cercanía al agua, historia 040) | carpetas `Vegetation` con permiso |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR); las espera la épica aplazada [obras-hidraulicas](obras-hidraulicas.md). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
