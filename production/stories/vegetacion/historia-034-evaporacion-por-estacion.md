@@ -1,7 +1,7 @@
 # Historia 034: Cuánta agua se lleva el aire en cada estación
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos recontados contra `82291af3`, sesión r776). No espera a nada. En serie con hidrología 046b y 033a y con render 042 (`SessionWater.cs`)
+> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos recontados contra `82291af3`, sesión r776). No espera a nada. En serie con hidrología 033e (datos, parámetros y binding de hidrología) y, por `SessionWater.cs`, con hidrología 046b y 033a y con render 042
 > **Capa**: Núcleo
 > **Tipo**: Lógica (datos y código)
 > **Estimación**: S
@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: nada pendiente.
 - Desbloquea: hidrología 033a; después del MVP, 035.
-- Conflictos: `SessionWater.cs` con hidrología 032a, 033a, 034a y 046b y con render 042.
+- Conflictos: con hidrología 033e, `hydrology.jsonc`, su esquema, `HydrologyParameters.cs`, `HydrologyBinding.cs` y `HydrologyParametersTests.cs`; `SessionWater.cs` con hidrología 032a, 033a, 034a y 046b y con render 042. No comparte archivos con hidrología 037 ni 039d.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -1,7 +1,7 @@
 # Historia 033e: Desde qué desnivel una cara no deja pasar humedad
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista (2026-12-25, sesión r781: 4 archivos contados contra `4366270e`). En serie con vegetación 034 (mismos cuatro archivos)
+> **Estado**: Lista (2026-12-25, sesión r781: 4 archivos contados contra `4366270e`). En serie con vegetación 034 (mismos cuatro archivos y `HydrologyParametersTests.cs`)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -34,6 +34,7 @@
 
 ## Dependencias
 - Depende de: 021 (hecha). Desbloquea: 033a.
+- Conflictos: en serie con vegetación 034 (los cuatro archivos de producción y `HydrologyParametersTests.cs`). No comparte archivos con hidrología 037 ni 039d ni con render 042.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -33,6 +33,7 @@
 
 ## Dependencias
 - Depende de: 032b (hecha). Desbloquea: 039a, 039b.
+- Conflictos: `WaterState.cs` con hidrología 033a. No comparte archivos con hidrología 033e ni 037, vegetación 034 ni render 042.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

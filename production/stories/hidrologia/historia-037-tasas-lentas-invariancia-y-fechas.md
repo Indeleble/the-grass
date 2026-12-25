@@ -50,6 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: 009, 010, 012, 014, 022, 033a.
+- Conflictos: no comparte archivos con hidrología 033e ni 039d, vegetación 034 ni render 042.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

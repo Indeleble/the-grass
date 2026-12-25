@@ -37,6 +37,7 @@ El dibujo del agua (026); pedir la lámina con otra cadencia; el techo por trozo
 
 ## Dependencias
 Render 038 y 038b (integradas; no es la hidrología 038). No depende de la 026.
+Conflictos: `SessionWater.cs` con vegetación 034 e hidrología 034a y 033a. No comparte archivos con hidrología 033e, 037 ni 039d.
 
 ## Evidencias
 
