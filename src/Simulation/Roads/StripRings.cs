@@ -60,8 +60,14 @@ internal static class StripRings
     private static bool AreTogether(Mm2 one, Mm2 other) =>
         Math.Abs(one.X - other.X) <= RoundingMm && Math.Abs(one.Z - other.Z) <= RoundingMm;
 
+    // The check of a partition lets through a contour that touches itself at one vertex.
     private static bool IsSimple(List<Mm2> ring)
     {
+        if (new HashSet<Mm2>(ring).Count < ring.Count)
+        {
+            return false;
+        }
+
         var vertices = new SharedVertexList();
         var contour = vertices.Contour(ring);
 
