@@ -112,7 +112,7 @@ public sealed class WorkOrderValidation
     /// <summary>The walls an order plans, whether or not it can be built: a batch counts them before it knows
     /// which of its parts stand only thanks to another. None if the lines cannot be planned at all.</summary>
     internal StandingWall[] PlannedSectionsOf(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls) =>
-        WhyNotPlanned(area, walls) == ReasonCode.None
+        (ConfirmWorkOrder.FaultOf(area, walls)?.Reason ?? WhyNotPlanned(area, walls)) == ReasonCode.None
             ? [.. Sections(WallPlan.Of(_terrain, _parameters, area, walls))]
             : [];
 
@@ -123,7 +123,11 @@ public sealed class WorkOrderValidation
         IReadOnlyList<StandingWall> ofOthers)
     {
         walls = walls.IsDefault ? [] : walls;
-        var unfit = WhyNotPlanned(area, walls);
+        // The order of a road is not sent with this command, and it may move no ground.
+        var fault = road.Group == default
+            ? ConfirmWorkOrder.FaultOf(area, walls)
+            : ConfirmWorkOrder.FaultOfDrawn(area, walls);
+        var unfit = fault?.Reason ?? WhyNotPlanned(area, walls);
         if (unfit != ReasonCode.None)
         {
             return new WorkOrderEvaluation(unfit, [], [], []);
@@ -244,11 +248,8 @@ public sealed class WorkOrderValidation
             return unfit;
         }
 
-        return HasNoHeight(walls) ? WorkOrderRejections.WallTooLow : WhatNoMaterialHolds(walls);
+        return WhatNoMaterialHolds(walls);
     }
-
-    // The shape of the command rejects these too: the query must not offer what would not be sent.
-    private static bool HasNoHeight(ImmutableArray<WallLine> walls) => walls.Any(wall => wall.HeightUnits <= 0);
 
     private ReasonCode WhatNoMaterialHolds(ImmutableArray<WallLine> walls) => walls.Any(
         wall => wall.HeightUnits is { } height && !Holds(wall.Material, height))

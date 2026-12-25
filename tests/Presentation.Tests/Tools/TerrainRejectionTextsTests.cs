@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using TheGrass.Presentation.Tests.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
@@ -11,24 +12,28 @@ namespace TheGrass.Presentation.Tests.Tools;
 /// <summary>CA-76, CA-18 and CA-59c (the text part): why a part of a terrain plan cannot be dug or is dug in part.</summary>
 public class TerrainRejectionTextsTests
 {
-    private const int FirstCode = 1;
-    private const int LastCode = 10;
-
+    // Every reason of the order, so a new one without a text fails; malformed_order has the general one on purpose.
     private static IEnumerable<string> IdsOfTheOrder() =>
-        Enumerable.Range(FirstCode, LastCode)
-            .Select(code => WorkOrderRejections.IdOf(new ReasonCode(code))!);
+        typeof(WorkOrderRejections).GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Select(property => (ReasonCode)property.GetValue(null)!)
+            .Where(reason => reason != WorkOrderRejections.MalformedOrder)
+            .Select(reason => WorkOrderRejections.IdOf(reason)!);
 
     private static IEnumerable<string> AllIds() =>
         IdsOfTheOrder().Concat(
             [
                 TerraformingPlanEvaluator.PlanChangesNothing,
                 TerraformingPlanEvaluator.SegmentNotExcavated,
-                "wall_too_low",
             ]);
 
     [Fact]
-    public void TheIdsOfTheOrder_AreTenAndAllHaveAText() =>
-        Assert.All(IdsOfTheOrder(), id => Assert.NotNull(id));
+    public void EveryReasonOfTheOrder_HasAnId() => Assert.All(IdsOfTheOrder(), id => Assert.NotNull(id));
+
+    [Fact]
+    public void AMalformedOrder_HasTheGeneralText() =>
+        Assert.Equal(
+            "tools.reason.unknown",
+            TerrainRejectionTexts.Of(WorkOrderRejections.IdOf(WorkOrderRejections.MalformedOrder)!).Value);
 
     [Fact]
     public void AnOverlappingOrder_HasItsOwnKey() =>

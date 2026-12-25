@@ -33,6 +33,12 @@ public static partial class GridResolve
             : ShareLength(walker.Faces, length, faces);
     }
 
+    /// <summary>The share of a length of piece <paramref name="index"/> of <paramref name="count"/>, in whole
+    /// millimetres: the shares add up to the length (ADR-0020 D2).</summary>
+    // The product does not fit in 32 bits.
+    internal static long ShareOfLength(int lengthMm, int index, int count) =>
+        ((long)lengthMm * (index + 1) / count) - ((long)lengthMm * index / count);
+
     private static ChannelChain ShareLength(IReadOnlyList<FaceIndex> crossed, int length, IFaceReader reader)
     {
         foreach (var face in crossed)
@@ -52,7 +58,7 @@ public static partial class GridResolve
         var shared = new ResolvedFace[crossed.Count];
         for (var k = 0; k < shared.Length; k++)
         {
-            var share = ((long)length * (k + 1) / shared.Length) - ((long)length * k / shared.Length);
+            var share = ShareOfLength(length, k, shared.Length);
             if (share > ushort.MaxValue)
             {
                 return Faulty(length, ChannelFault.FaceTooLong, crossed[k]);

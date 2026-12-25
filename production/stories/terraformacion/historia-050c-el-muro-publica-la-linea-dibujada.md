@@ -16,7 +16,7 @@ El muro terminado solo publica celda, base, coronación y orientación (`Standin
 ## Criterios de aceptación
 - [ ] CA-H050c-1: un muro en oblicuo terminado publica trozos que, seguidos, van de `From` a `To` sin huecos ni solapes, con una longitud que no divide exacto. Fallo inicial: la aserción del trozo publicado (hoy no hay línea; se dejan primero las firmas).
 - [ ] CA-H050c-2: demoler una sección quita su trozo y no mueve los demás; una celda sin sección (D101) deja su hueco.
-- [ ] CA-H050c-3: el comando ida y vuelta conserva `Line`, también en un lote; un pedido de la versión 7 se lee sin ella. `CheckWalls` rechaza, con la forma del comando, una línea con `From` = `To`. `Register_DeclaresTerraformingConfirm` pasa a la versión 8.
+- [ ] CA-H050c-3: el comando ida y vuelta conserva `Line`, también en un lote; un pedido de la versión 7 se lee sin ella. `ConfirmWorkOrder.FaultOfWall` rechaza, con la forma del comando, una línea con `From` = `To`. `Register_DeclaresTerraformingConfirm` pasa a la versión 8.
 - [ ] CA-H050c-4: guardar y cargar conserva la línea y el hash; un guardado de la versión 2 de la sección (bytes fijados en el test) se lee sin línea. La versión desconocida pasa a 4. El informe dice los dos valores de `The_hash_of_a_state_already_covered_has_not_changed`.
 
 ## Archivos
@@ -24,7 +24,7 @@ Producción: 5 (≤ 5), contados contra `63ec7d7e`; todos en `src/Simulation/Wor
 - `Walls.cs` (`WallStretch`, `WallLine`, `PlannedWall`, `Wall`, columna, escritura y lectura)
 - `WallSupport.cs` (`StandingWall.Line` y el trozo de cada sección)
 - `ConfirmWorkOrderCodec.cs` (versión 8 del comando)
-- `ConfirmWorkOrder.cs` (versión declarada y `CheckWalls`)
+- `ConfirmWorkOrder.cs` (versión declarada y `FaultOfWall`)
 - `WorkOrders.Saving.cs` (versión 3 de la sección; la versión leída llega a `Walls.ReadRows`)
 
 Un sexto archivo: parar y consultar.

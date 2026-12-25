@@ -16,12 +16,15 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// the wall reaches the higher of its sides.</param>
 /// <param name="FlatCrown">The level a free wall with a flat top is crowned at, instead of a height; a cell whose
 /// base reaches it has no section (rule 9a).</param>
+/// <param name="LengthMm">The length of the straight line drawn, that all its cells share out. Without it, as in an
+/// order that comes from no line, each cell measures what its facing says.</param>
 public readonly record struct WallLine(
     ImmutableArray<CellIndex> Cells,
     StepDirection Facing,
     byte Material,
     int? HeightUnits = null,
-    Elevation? FlatCrown = null);
+    Elevation? FlatCrown = null,
+    int? LengthMm = null);
 
 public readonly record struct WallId(long Value) : IEntityId<WallId>
 {
@@ -39,7 +42,11 @@ public readonly record struct WallId(long Value) : IEntityId<WallId>
 }
 
 /// <summary>The part of a wall in one cell, with the levels it goes from and to.</summary>
-public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Elevation Crown);
+public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Elevation Crown)
+{
+    /// <summary>The length of its face along the line of the wall.</summary>
+    public int LengthMm { get; init; }
+}
 
 /// <summary>A wall as it would be built.</summary>
 /// <param name="Cells">The cells of its line.</param>
@@ -302,28 +309,47 @@ internal static class WallPlan
         var planned = new PlannedWall[walls.Length];
         for (var at = 0; at < planned.Length; at++)
         {
-            var (cells, sent, material, asked, flatCrown) = walls[at];
-            var facing = WithoutSense(sent);
-            var (dx, dz) = StepGeometry.Offset(facing);
-            var sections = ImmutableArray.CreateBuilder<PlannedSection>();
-            foreach (var cell in cells)
-            {
-                TryStep(terrain.Shape, cell, (dx, dz), out var one);
-                TryStep(terrain.Shape, cell, (-dx, -dz), out var other);
-                var bottom = levelOf(cell);
-                var drop = Math.Max(levelOf(one).Units, levelOf(other).Units) - bottom.Units;
-                var height = asked ?? WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
-                var crown = flatCrown ?? new Elevation(bottom.Units + height);
-                if (crown.Units > bottom.Units)
-                {
-                    sections.Add(new PlannedSection(cell, bottom, crown));
-                }
-            }
-
-            planned[at] = new PlannedWall(facing, material, cells, sections.ToImmutable()) { FlatCrown = flatCrown };
+            planned[at] = Plan(terrain.Shape, parameters, levelOf, walls[at]);
         }
 
         return planned;
+    }
+
+    private static PlannedWall Plan(
+        GridShape shape, TerraformingParameters parameters, Func<CellIndex, Elevation> levelOf, in WallLine wall)
+    {
+        var (cells, sent, material, asked, flatCrown, _) = wall;
+        var facing = WithoutSense(sent);
+        var (dx, dz) = StepGeometry.Offset(facing);
+        var sections = ImmutableArray.CreateBuilder<PlannedSection>();
+        for (var position = 0; position < cells.Length; position++)
+        {
+            var cell = cells[position];
+            TryStep(shape, cell, (dx, dz), out var one);
+            TryStep(shape, cell, (-dx, -dz), out var other);
+            var bottom = levelOf(cell);
+            var drop = Math.Max(levelOf(one).Units, levelOf(other).Units) - bottom.Units;
+            var height = asked ?? WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
+            var crown = flatCrown ?? new Elevation(bottom.Units + height);
+            if (crown.Units > bottom.Units)
+            {
+                sections.Add(new PlannedSection(cell, bottom, crown) { LengthMm = LengthMmAt(wall, position) });
+            }
+        }
+
+        return new PlannedWall(facing, material, cells, sections.ToImmutable()) { FlatCrown = flatCrown };
+    }
+
+    // Shared out as the faces of a ditch are: a cell without a section keeps its share.
+    private static int LengthMmAt(in WallLine wall, int position)
+    {
+        if (wall.LengthMm is not { } length)
+        {
+            // A line that holds ground on a diagonal runs along the other diagonal of its cells.
+            return StepGeometry.LengthMm(wall.Facing);
+        }
+
+        return (int)GridResolve.ShareOfLength(length, position, wall.Cells.Length);
     }
 
     /// <summary>The level of each cell once the area of the order is done.</summary>
@@ -357,9 +383,7 @@ internal static class WallPlan
     private static SegmentDefinition Segment(
         TerraformingParameters parameters, PlannedWall wall, PlannedSection section)
     {
-        // A line that holds ground on a diagonal runs along the other diagonal of its cells.
-        var area = WallMaterial.FaceAreaCm2(
-            StepGeometry.LengthMm(wall.Facing), section.Crown.Units - section.Base.Units);
+        var area = WallMaterial.FaceAreaCm2(section.LengthMm, section.Crown.Units - section.Base.Units);
         var face = new WallFace(parameters.WallMaterials[wall.Material].ResourceId, area);
         var work = SegmentWork.Of(parameters, new SegmentQuantities { WallsBuilt = [face] }, plantRemovalWork: default);
 
