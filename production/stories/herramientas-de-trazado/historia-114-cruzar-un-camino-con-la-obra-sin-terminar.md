@@ -27,9 +27,11 @@ Tests antes que la implementación, en `tests/Simulation.Tests/Roads/CutUnfinish
 - [ ] CA-H114-6: todo plano que `Validate` acepta se aplica sin excepción: cruces de A y B a varios ángulos y en ladera, con semilla fija. Si el talud de B pisa el encargo de A fuera de las celdas del nodo, `Validate` lo rechaza con `earthworks_rejected`.
 - [ ] CA-H114-7: `Build_CuttingAnUnfinishedSection_IsNotBuildable` (`BuildRoadTests.cs`) se cambia: conserva `UnderConstruction` y `Blocked`.
 - [ ] CA-H114-8: guardar y cargar justo después de aplicar B da el mismo hash N pasos después que la partida sin guardar.
+- [ ] CA-H114-9: en una ladera donde la cota de A en el cruce (siguiendo el terreno) no coincide con la interpolada entre sus extremos, con A y B terminados cada celda de la plataforma del nudo nuevo tiene la cota del plano de esa plataforma que da la evaluación de B con A en la red, en su centro.
 
 ## Notas de implementación
 - **Encargos de las partes.** `IRoadWorkOrders.TryGetFootprint` ya da las celdas y las cotas del encargo de A: cada celda va a la parte cuyo eje tenga más cerca (en empate, la primera). Se lee antes de cancelar. `RoadNetwork.Split` no pasa el encargo a las partes, así que cada una guarda el suyo con `RememberWorkOrder`.
+- **Plataforma del nudo nuevo.** Las cotas del encargo viejo no la conocen. Cada parte de A que llega al nudo se encarga con la plataforma que ya llevan las piezas de B (`PlannedPiece.Surface.Platforms`), que prevalece sobre la franja (`JunctionPlatform.Lay`): así A y B piden el mismo nivel en las mismas celdas.
 - **Orden al aplicar.** Leer el encargo de A, cancelarlo, partir A, encargar sus partes con las celdas del nodo nuevo y, por último, encargar B.
 - **Valoración de B.** El encargo vivo de A no conoce el nodo nuevo, así que hoy solaparía con B. `RoadNodeCells` lleva además el grupo del camino cortado: dentro de las celdas de ese nodo, su encargo va con B. Se identifica por grupo y no por encargo porque la captura no publica el encargo de cada tramo.
 - **Estado del tramo y del encargo.** La vista previa solo ve el estado del tramo; `Validate` comprueba además el del encargo (`TryGetState`) y devuelve `ResultChanged` si ya está Empezado.

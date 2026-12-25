@@ -11,14 +11,14 @@
 ## Contexto
 Hay un camino S construido. En pausa, el jugador confirma A, que lo cruza, y B, que se une a S en otro punto con el imán. El ancla de B es `Segment` con el identificador de S (`src/Presentation/Tools/RoadMagnet.cs:214-224`). Al aplicar A, S queda `Split`, que es un estado final: `AnchorsStand` (`src/Simulation/Roads/BuildRoadHandler.cs:97-104`) falla y B vuelve con `ResultChanged`, aunque su huella coincida. Además `SectionEnds.Propose` lee el eje de S por ese identificador.
 
-`[PREGUNTA: aplicada la recomendada: un ancla a un tramo partido vale para la parte viva del mismo camino que contiene el punto (la más cercana; en empate, la de identificador menor). Un tramo retirado por otra causa sigue rechazando]`
+`[PREGUNTA: aplicada la recomendada: un ancla a un tramo partido vale para la parte viva del mismo camino que contiene el punto (la más cercana; en empate, la de identificador menor). Si ninguna parte viva contiene el punto, o el tramo se retiró por otra causa, se rechaza con `ResultChanged`]`
 
 ## Criterios de aceptación
 Tests antes que la implementación, en `tests/Simulation.Tests/Roads/AnchorOnASplitSectionTests.cs` (nuevo).
 - [ ] CA-H119-1: con S construido, A que lo cruza y B anclado a S en otro punto, evaluado B sin A, al aplicar A y después B en el mismo paso se aplican los dos. (Aserción que falla hoy: B vuelve con `ResultChanged`.) B queda unido a la parte de S que contiene el punto.
 - [ ] CA-H119-2: lo mismo con S partido dos veces antes de aplicar B, y con el ancla en cada una de las tres partes.
 - [ ] CA-H119-3: la consulta y el manejador resuelven el ancla igual: sobre un estado con S ya partido dan la misma huella para B.
-- [ ] CA-H119-4: un ancla a un tramo cancelado o desmantelado sigue dando `ResultChanged` sin cambiar el hash.
+- [ ] CA-H119-4: un ancla a un tramo cancelado o desmantelado sigue dando `ResultChanged` sin cambiar el hash. También la de un tramo partido cuya parte que contenía el punto se ha cancelado o desmantelado, aunque queden vivas otras partes: no se engancha a una que no contiene el punto.
 - [ ] CA-H119-5: si el corte de A cae a menos de la separación mínima del ancla de B, B sale distinto de lo que vio el jugador y se rechaza con `ResultChanged` (con la 115 lo ve antes de confirmar).
 
 ## Notas de implementación

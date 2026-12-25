@@ -16,7 +16,7 @@ Tests antes que la implementación.
 - [ ] CA-H120-1: un tramo cuyas celdas planea entero un encargo sin terminar no está `Built` mientras ese encargo no termine. (Aserción que falla hoy: está `Built` en el primer paso.)
 - [ ] CA-H120-2: cuando termina, el tramo pasa a `Built`.
 - [ ] CA-H120-3: cancelar ese tramo no cancela el encargo del otro.
-- [ ] CA-H120-4: si el encargo del que depende se cancela, el tramo pide el suyo o se rechaza la cancelación; no queda `Built` sobre el terreno sin cambiar. `[PREGUNTA: aplicada la recomendada: pide el suyo]`
+- [ ] CA-H120-4: si el encargo del que depende se cancela, el tramo pide el suyo; no queda `Built` sobre el terreno sin cambiar. `[PREGUNTA: aplicada la recomendada: pide el suyo]`
 - [ ] CA-H120-5: guardar y cargar en medio de la espera da el mismo hash que la partida sin guardar.
 
 ## Archivos (por contar)
