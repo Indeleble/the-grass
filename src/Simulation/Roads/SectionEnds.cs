@@ -167,7 +167,8 @@ internal sealed class SectionEnds
                 return OnTheNetwork(point, anchored.Road, anchored.Foot);
         }
 
-        // Without the magnet, or anchored to a road that is gone (the order is then rejected), an end exactly on an axis joins it too (ADR-0016 D10).
+        // Without the magnet, or anchored to a road that is gone (the order is then rejected),
+        // an end exactly on an axis joins it too (ADR-0016 D10).
         foreach (var near in _section.Near)
         {
             if (RoadPlanTopology.ClosestOn(near.Axis, point.Position).SquaredDistanceMm2 == 0)
