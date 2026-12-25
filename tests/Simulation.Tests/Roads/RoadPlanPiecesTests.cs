@@ -255,9 +255,14 @@ public sealed class RoadPlanPiecesTests
     [InlineData("120000,110000 90000,80000 79998,99997 80000,100000 120002,110000 120000,80000")]
     public void DegenerateStrokes_GiveSimpleAnticlockwiseContours(string road)
     {
-        var pieces = Of(Plan(Road(Wide, PointsMm(road))));
+        Mm2[] points = PointsMm(road);
+
+        var pieces = Of(Plan(Road(Wide, points)));
+        var reversed = Of(Plan(Road(Wide, [.. Enumerable.Reverse(points)])));
 
         AssertContoursSimple(pieces);
+        AssertContoursSimple(reversed);
+        Assert.Equal(Hash(pieces), Hash(reversed));
     }
 
     // CA-H068-1: the bends that do not fit are not drawn, whichever of the two the road reaches first.
