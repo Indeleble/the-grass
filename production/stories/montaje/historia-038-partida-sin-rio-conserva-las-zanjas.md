@@ -1,6 +1,6 @@
 # Historia 038: La partida sin río no pierde las zanjas
 
-> **Épica**: montaje · **Estado**: Lista · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: montaje · **Estado**: Descartada (2026-12-25: ya resuelta por la [hidrología 032a](../hidrologia/historia-032a-humedad-subpaso-normal.md); `RiverlessWaterSolver` usa `WaterStepInput.WithoutRiver()`, un `this with { RiverInflows = [] }` que conserva `ChannelEdits` y cualquier campo nuevo. TD-492 cerrada. No se ejecuta) · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A20 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-492
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0029 (aprobado) D7, ADR-0020 (aprobado) D1
 > **Cambia la simulación**: solo en partidas sin río (tests y SimCli, D104) con zanjas.

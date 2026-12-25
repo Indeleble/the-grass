@@ -1,7 +1,7 @@
 # Historia 104: Las horas de preparar acopios no frenan la confirmación de una zanja
 
 > **Épica**: herramientas-de-trazado
-> **Estado**: Lista
+> **Estado**: Lista (tras la 105; 1 archivo, contado contra `main` `f39cc591` por r769)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -17,11 +17,14 @@ Las horas de preparar acopios salen de la comparación al confirmar («Sacarlas�
 - [ ] CA-H104-2: si cambia el resto del trabajo, la huella o los volúmenes, se sigue pidiendo otra confirmación.
 - [ ] CA-H104-3: el trabajo que se enseña al jugador sigue incluyendo la preparación.
 
+## Qué hay hoy
+`WorkOrderFingerprint` **ya** excluye la preparación de acopios (`WorkOrderFingerprint.cs:29`); quien frena es `TerrainConfirmation.Settle`, que compara `Fingerprint()`, con el total de trabajo (preparación incluida). Con la 105 compara además `OrderFingerprint`, que cubre trabajo, huella, volúmenes y muros: aquí se dejan de comparar los totales de coste y quedan las partes (clase y códigos) y la huella de la orden. La simulación no cambia.
+
 ## Archivos
-Producción: ≤ 3 (`src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs` y el punto de `src/Presentation/Tools/` que compara los costes). Recontar contra `main`.
+Producción: 1 (`src/Presentation/Tools/TerrainPlanController.cs`). Tests: `TerrainPlanControllerTests.cs`.
 
 ## Dependencias
-093b (integrada). Después de la cadena r747, que reclama los tests de `Presentation.Tests/Tools`.
+093b (integrada) y 105. En serie con la 096 (mismo archivo).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

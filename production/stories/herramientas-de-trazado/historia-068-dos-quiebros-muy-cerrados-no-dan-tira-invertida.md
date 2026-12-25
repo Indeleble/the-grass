@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: S-M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25 (r769: recontada contra `main` `f39cc591`: 1 archivo; `RoadPlanEvaluator.cs` sigue reclamado por `r691-079b`, que lo cambia sin integrar)
 
 ## Contexto
 **Origen**: la sesión r505 (arreglo de la previa de 066/067), al exigir contornos simples en los generadores de la 038 y la 039, encontró un defecto **anterior a las historias 066 y 067**: dos quiebros muy cerrados en un tramo corto dan una tira invertida («Strip …904/1 is not anticlockwise») y quiebros solapados, también en trazos sin cruce propio: 14 de 277 y 7 de 279 trazos de los generadores. Caso mínimo (mm): `(100000,100000)→(120000,100000)→(106000,110000)→(126000,110000)`.

@@ -1,7 +1,7 @@
 # Historia 096: Con la herramienta de caminos, la zanja sin confirmar se ve tenue y «pendiente»
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 095)
+> **Estado**: Lista (la 095 está en `main`; recontada contra `f39cc591` por r769: 3 archivos, las premisas siguen y `PlanDrawing.Redraw` ya admite `pending`). En serie tras la 105 y la 104 (`TerrainPlanController.cs`)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: S
