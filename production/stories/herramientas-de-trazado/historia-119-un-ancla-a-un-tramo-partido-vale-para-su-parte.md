@@ -1,7 +1,7 @@
 # Historia 119: Un ancla a un tramo partido vale para la parte que contiene el punto
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: En curso · **Rama**: `sesion/r814-rechazo-116-119`
+> **Estado**: Implementada · **Rama**: `sesion/r814-rechazo-116-119`
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S · **Modelo**: Opus (núcleo)
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md` (revisión previa r812, M2)
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 8; `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4 y 8 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D8
@@ -53,10 +53,22 @@ Build_AnchoredToARoadSplitTwice_JoinsThePartWithThePoint (6 casos)
 Preview_AnchoredToARoadAlreadySplit_IsWhatTheHandlerWorksOut
   Assert.True() Failure: Expected: True, Actual: False   (la orden no se aplica)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-25, sobre `5f8fb1ad` más un cambio de formato en un comentario):
+- `dotnet build TheGrass.sln`: 0 avisos, 0 errores. `dotnet format --verify-no-changes`: sin cambios.
+- Rápidas (`Category!=Slow`): Simulation 9650 superadas y 1 omitida; Presentation 2468 superadas.
+- Lentas: `Roads` 8 superadas; `Content`, `Session` y `SimCli` 438 superadas.
+- SimCli `--seed 1 --days 1` (Release): día 1 12:00 `85950f9b58720786`, sin cambio. El soak de 10 días queda para la tanda.
+
+## Revisión de código
+2026-12-25, autorrevisión (filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos). Sin defectos.
+- La parte viva se busca en un solo sitio (`AnchoredRoad.Of`), que usan `AnchorsStand` y `SectionEnds`.
+- Determinista: `SectionsNear` devuelve los tramos en orden de identificador.
+- `RoundingMm` es un valor técnico, con su comentario.
+- `comprobar-deuda.ps1`: EXACTA TD-495 y TD-502 sobre `BuildRoadHandler.cs`; el cambio no cumple sus disparadores. Las CARPETA tampoco obligan a nada aquí.
+- Falta la revisión independiente previa a la integración.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (pendiente de la tanda)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

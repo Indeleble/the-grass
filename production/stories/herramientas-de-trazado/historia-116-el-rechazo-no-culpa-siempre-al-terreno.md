@@ -1,7 +1,7 @@
 # Historia 116: El rechazo no culpa siempre al terreno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista (2 archivos contados el 2026-12-25 contra `80d341ae`; no espera a nada)
+> **Estado**: Implementada (falta la captura de CA-H116-4) · **Rama**: `sesion/r814-rechazo-116-119`
 > **Capa**: Presentación · **Tipo**: Datos · **Estimación**: XS
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 8 (orden rechazada, con su motivo) · **ADR**: ADR-0027 (textos)
@@ -29,7 +29,14 @@ Ninguna para empezar; va antes que la 115 (CA-H116-4). En serie con cualquier ot
 
 ## Evidencias
 **Exigido**: validador de textos en verde y captura (tipo Datos).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-25): build con 0 avisos; rápidas en verde (Presentation 2468, con los validadores de textos; Simulation 9650 y 1 omitida); lentas de `Content`, `Session` y `SimCli`, 438 superadas.
+
+**Captura pendiente (CA-H116-4)**: no se ha tomado; la confirmación para lanzar el juego se canceló en esta sesión sin usuario. Qué mirar: en pausa, confirmar dos caminos que se cruzan y reanudar; el texto de rechazo debe verse entero dentro del panel, en inglés y en español. Tomarla antes de integrar la 115.
+
+**Archivos**: además de los dos `.po`, `src/Game/Tools/ToolPanel.tscn` (`autowrap_mode` en la etiqueta de estado, para que el texto largo se parta).
+
+## Revisión de código
+2026-12-25, autorrevisión. Sin defectos en el código: la clave no cambia y el ajuste de línea es solo de presentación. Que el texto quepa no está verificado (captura pendiente). Falta la revisión independiente previa a la integración.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde.
