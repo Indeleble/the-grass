@@ -1,7 +1,7 @@
 # Registro de hallazgos de las revisiones independientes
 
 > **Para qué**: ningún hallazgo de una revisión independiente (sesión de solo lectura o agente especialista) se pierde. Cada uno entra aquí con la historia que lo cierra y sale cuando esa historia está `Hecha`. Lo mantiene la sesión principal al integrar el informe de una revisión (`.claude/rules/sesiones.md`, «Revisión independiente y agentes especialistas»). Antes de repartir trabajo nuevo sobre un módulo se mira la columna «Estado»: un hallazgo serio abierto bloquea construir encima.
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-25 (r775: cerrados en el código los hallazgos que ya daban por cerrados sus previas; «comprobado» cita archivo:línea contra `82291af3`, sin ejecutar tests)
 
 ## Cómo se usa
 - Un informe de revisión entra como bloque nuevo. Cada hallazgo: gravedad (serio / medio / menor), historia que lo cierra y estado.
@@ -61,7 +61,7 @@ Informe: `2026-12-19-herramientas-028-033-especialista.md`.
 Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 032, 033, 034, 035 y 036 APROBADAS (lote); 017a con sugerencias (captura); 017b con defectos (hallazgo 14 y capturas); 027b espera que el usuario acepte CA-H027b-2.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); ya ocurre: «Descartar» se activa en cuanto hay plano (r722) | medio | 018b-2c | Abierto |
+| 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); ya ocurre: «Descartar» se activa en cuanto hay plano (r722) | medio | 018b-2c | Cerrado en el código: `DialogInputGuard.cs:31-51`, montado en `ValleyView.cs:194-210`; lo consultan `CameraNode.cs:90,173,207` y `RoadToolNode.cs:201` (018b-2c Implementada: falta que el usuario lo mire) |
 | 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | con el hallazgo 11 de r295 (disparador: el selector de idioma) | Abierto |
 | 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Abierto |
 | 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | herramientas-de-trazado 091 | Abierto |
@@ -212,18 +212,18 @@ Informe: `previa-r434-caminos-038.md` (rama `sesion/r434-caminos-038`, sin integ
 Informe: `previa-r457-caminos-039.md` (rama `sesion/r457-caminos-039`, sin integrar: se arregla en la rama antes de integrar).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| S1 | Un quiebro de ~1,5°-1,7° (tramos de 20 m, radio 3 m) se «redondea» con una curva de flecha 0 marcada como ajustada y el evaluador la rechaza con `min_radius`: la flecha se trunca hacia cero (`ArcFromTangent.cs:190`, `Biarc.cs:124`) y `StraightStroke.cs:103` la acepta sin comprobar. Entrada: `(0;0) → (20 000;0) → (39 993;524)` | serio | arreglo en la rama r457 | Abierto |
-| M1 | El test de propiedad nunca pasa el trazo redondeado por el evaluador y solo genera ángulos de 45° y empujones de mm: no podía ver S1 | medio | arreglo en la rama r457 | Abierto |
-| m1 | Un clic alineado a 2-3 m de una esquina de 90° le quita el sitio al arco y la esquina sale rechazada (cumple la letra de CA-H039-3, no su espíritu) | menor | arreglo o descarte con motivo | Abierto |
-| m2 | El test de CA-8 no exige que el motivo del rechazo sea `overlap` | menor | arreglo en la rama r457 | Abierto |
-| m3 | `Classify` tiene 5 parámetros (la regla pide 4) sin justificación en la ficha | menor | arreglo o justificación escrita | Abierto |
+| S1 | Un quiebro de ~1,5°-1,7° (tramos de 20 m, radio 3 m) se «redondea» con una curva de flecha 0 marcada como ajustada y el evaluador la rechaza con `min_radius`: la flecha se trunca hacia cero (`ArcFromTangent.cs:190`, `Biarc.cs:124`) y `StraightStroke.cs:103` la acepta sin comprobar. Entrada: `(0;0) → (20 000;0) → (39 993;524)` | serio | arreglo en la rama r457 | Cerrado (`StraightStroke.cs:69`, `:103-115`: el giro suave no se redondea) |
+| M1 | El test de propiedad nunca pasa el trazo redondeado por el evaluador y solo genera ángulos de 45° y empujones de mm: no podía ver S1 | medio | arreglo en la rama r457 | Cerrado (`RoadPlanLimitsTests.cs:203`, propiedad `Random(457)`) |
+| m1 | Un clic alineado a 2-3 m de una esquina de 90° le quita el sitio al arco y la esquina sale rechazada (cumple la letra de CA-H039-3, no su espíritu) | menor | arreglo o descarte con motivo | Descartado (repaso r461: cada clic es un nodo, decisión del usuario sobre CA-H039-8) |
+| m2 | El test de CA-8 no exige que el motivo del rechazo sea `overlap` | menor | arreglo en la rama r457 | Cerrado (`RoadPlanLimitsTests.cs:383`) |
+| m3 | `Classify` tiene 5 parámetros (la regla pide 4) sin justificación en la ficha | menor | arreglo o justificación escrita | Cerrado (`StraightStroke.cs:62`, 3 parámetros) |
 
 ### Repaso de caminos 039 (r461, 2026-12-20)
 S1, M1, m2, m3 cerrados en la rama r457; m1 descartado con motivo. Quedan dos menores, a arreglar en la rama r457 antes de integrar.
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| m4 | La propiedad `Random(457)` compara el trazo entero, no cada vértice (un rechazo de más queda tapado por uno correcto) y clasifica contra los clics vecinos, no contra los extremos de arcos ya construidos | menor | arreglo en la rama r457 | Abierto |
-| m5 | Un quiebro suave se decide solo por el ángulo, sin mirar si los tramos alcanzan para el arco: los desvíos pequeños se suman (2,9° a 50 mm del final de otro arco; en órdenes de mod, tramos de 100 mm a 2,9° forman una curva de radio mínimo) | menor | arreglo (tramos que alcancen) o descarte con motivo + deuda en `StraightStroke.cs` | Abierto |
+| m4 | La propiedad `Random(457)` compara el trazo entero, no cada vértice (un rechazo de más queda tapado por uno correcto) y clasifica contra los clics vecinos, no contra los extremos de arcos ya construidos | menor | arreglo en la rama r457 | Cerrado (segundo repaso r461; `RoadPlanLimitsTests.cs:203` y siguientes) |
+| m5 | Un quiebro suave se decide solo por el ángulo, sin mirar si los tramos alcanzan para el arco: los desvíos pequeños se suman (2,9° a 50 mm del final de otro arco; en órdenes de mod, tramos de 100 mm a 2,9° forman una curva de radio mínimo) | menor | arreglo (tramos que alcancen) o descarte con motivo + deuda en `StraightStroke.cs` | Cerrado (`StraightStroke.cs:71`, `:129`, `LeavesRoomForItsArc`; lo que deja el umbral en curvas es TD-529, herramientas 084) |
 | m6 (repaso 2 de r457) | Un clic suave en el punto exacto donde empieza el arco del quiebro vecino se acepta construible sin sitio (`StraightStroke.cs:185`, `RoadPlanLimits.cs:75`); anterior a la 039, casi imposible con la herramienta | menor | **Descartado con motivo** (decisión de la principal, 2026-12-20): hueco previo al cambio, solo alcanzable al milímetro o por órdenes de mod; anotado como TD-529 con archivos exactos | Cerrado (descarte) |
 
 ## Previa de los Destino de S-7 y S-7e (r469, 2026-12-20)
@@ -240,22 +240,22 @@ Informe: `previa-r467-destino-s7.md` (rama `sesion/r467-destino-s7`, sin integra
 Informe: `previa-r464-caminos-040.md` (rama `sesion/r464-caminos-040`, sin integrar: se arregla en la rama).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| M1 | La partición de la simulación corre en `_Process` (hilo principal) sin guardia; si lanza, el error se repite cada fotograma y el plano deja de dibujarse (el evaluador la corre dentro de `PreviewQuery`, que captura el fallo) | medio | arreglo en r464 con test | Abierto |
+| M1 | La partición de la simulación corre en `_Process` (hilo principal) sin guardia; si lanza, el error se repite cada fotograma y el plano deja de dibujarse (el evaluador la corre dentro de `PreviewQuery`, que captura el fallo) | medio | arreglo en r464 con test | Cerrado (`PieceCutter.cs:32-35`) |
 | M2 | `PlanMarkModel` añade una tercera copia de la configuración del ensamblador (TD-527): si el controlador cambia de tipo o anchura, se colorearía una geometría distinta de la evaluada | medio | historia Lista de unificación (≤ 5 archivos, escrita por la principal) + descarte con motivo en la rama | Historia 058 (Lista); descartado en r464 con motivo | Cerrado en la 058 (r491, integrada) |
-| m1 | El orden de gravedad sale del enum; la ficha pone Desconocida como la menos grave | menor | decidir en r464 y corregir ficha o código | Abierto |
-| m2 | El triangulador lanza con contornos vacíos | menor | arreglo en r464 con test | Abierto |
-| m3 | El test de propiedad no cubre aristas partidas (el caso del valle) | menor | arreglo en r464 | Abierto |
-| m4 | `AddVertex` toma la posición local del nodo como si fuera del mundo | menor | arreglo en r464 con test | Abierto |
-| m5 | Cada clic reconstruye la malla dos veces enteras | menor | arreglo o descarte con motivo | Historia 059 (Lista) | Abierto |
-| m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Abierto |
+| m1 | El orden de gravedad sale del enum; la ficha pone Desconocida como la menos grave | menor | decidir en r464 y corregir ficha o código | Cerrado (`PlanMarkClass.cs:7-10`; test `PlanMarkModelTests.cs:380`) |
+| m2 | El triangulador lanza con contornos vacíos | menor | arreglo en r464 con test | Cerrado (`PlanPieceMesh.cs:230-233`) |
+| m3 | El test de propiedad no cubre aristas partidas (el caso del valle) | menor | arreglo en r464 | Cerrado (repaso r475, `PlanPieceMeshTests.cs`) |
+| m4 | `AddVertex` toma la posición local del nodo como si fuera del mundo | menor | arreglo en r464 con test | Cerrado (`PlanDrawing.cs:134`) |
+| m5 | Cada clic reconstruye la malla dos veces enteras | menor | historia 059 | Cerrado (059 integrada: `PlanPieceMesh.cs:85`, `PlanMeshCache`) |
+| m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Descartado (repaso r475: pide otro algoritmo; queda en «qué debe mirar», un cruce en ladera) |
 | r1 (repaso de r464) | El test del corte que falla (`PlanMarkModelTests.cs:322-336`) no comprueba el «una vez por versión» ni el reintento: la segunda lectura sale de la caché del modelo | menor | arreglo solo de test en r464 | Cerrado (4445950e, APROBADA) |
 
 ## Previa de caminos 059 (r479, 2026-12-20)
 Informe: `previa-r478-caminos-059.md` (rama `sesion/r478-caminos-059`, sin integrar; se arregla en la rama).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| M1 | El test de CA-3 mide un clic favorable (20 m colineales al final); un clic que crea un tramo recto de 600 m vuelve a cortar ~1200 vértices sin caché: unos 2 ms, en o por encima del presupuesto | medio | arreglo en r478: añadir ese peor clic al test y anotar la medida; si pasa de 2 ms, CA-3 queda parcial y lo decide el usuario | Abierto |
-| m1 | El test de equivalencia deja fuera las piezas con vértices repetidos | menor | arreglo en r478 | Abierto |
+| M1 | El test de CA-3 mide un clic favorable (20 m colineales al final); un clic que crea un tramo recto de 600 m vuelve a cortar ~1200 vértices sin caché: unos 2 ms, en o por encima del presupuesto | medio | arreglo en r478: añadir ese peor clic al test y anotar la medida; si pasa de 2 ms, CA-3 queda parcial y lo decide el usuario | Cerrado (repaso r483; `PlanTriangulationSpeedTests.cs:97`, que desde la 062 mide el trabajador) |
+| m1 | El test de equivalencia deja fuera las piezas con vértices repetidos | menor | arreglo en r478 | Cerrado (`PlanTriangulationSpeedTests.cs:68`) |
 | d1 | Dónde vive el presupuesto de 2 ms | decisión | Decidido por la principal: constante del test citando ADR-0016 D6; texto de CA-H059-3 corregido | Cerrado |
 
 ## Diagnóstico de escenarios visuales y 065a (2026-12-21)
@@ -281,8 +281,8 @@ Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integ
 |---|---|---|---|---|
 | M1 | `RoadPlanTopology.cs:204`: la edición y el plano dan alturas distintas al mismo punto (C→A→B→F en rasante fija, partir en (105;100): Ground+2500 contra Ground+12500) | medio | arreglo en r459 (+1 archivo, 4 en total) | Cerrado (a5a7aa8a, APROBADA) |
 | m1 | `RoadPlanJunctions.cs:102`: `BuiltStops` cambia lo que ve el evaluador sin test dirigido | menor | arreglo en r459 | Cerrado (a6e40f57, APROBADA) |
-| m2 | `RoadPlanRamps.cs:54-55`: una pieza que acaba donde su tramo ya pasó se queda sin rampa (latente) | menor | historia 061 | Historia 061 (Bloqueada hasta integrar la 057) | Abierto |
-| m3 | `RoadPlanEvaluator.cs`: el control de separación cuenta paradas en las que la construcción ya no pone nodo (anterior a la rama) | menor | historia 061 | Historia 061 | Abierto |
+| m2 | `RoadPlanRamps.cs:54-55`: una pieza que acaba donde su tramo ya pasó se queda sin rampa (latente) | menor | historia 061 | Cerrado (061 Hecha; `RoadPlanRamps.cs:241-248`) |
+| m3 | `RoadPlanEvaluator.cs`: el control de separación cuenta paradas en las que la construcción ya no pone nodo (anterior a la rama) | menor | historia 061 | Cerrado (061 Hecha; `RoadPlanEvaluator.cs:167`, `:298`) |
 | d2 (previa r478) | CA-H059-3 queda PARCIAL: el peor clic de 600 m cuesta 0,93 ms con la máquina libre, 1,8-2,1 ms en uso normal, 2,5 ms con 12 de 24 hilos ocupados | decisión | **Decidido por el usuario (2026-12-20): hacer ya una historia de hilos** → historia 062 (Bloqueada: `[PREGUNTA]` de arquitectura sobre el ADR de hilos). Los tests `Slow` del clic pueden fallar con la máquina cargada hasta entonces | Historia 062 |
 
 ## Previa de caminos 062 (r486, 2026-12-20)
@@ -297,7 +297,7 @@ Informe: `previa-r485-caminos-062.md` (rama `sesion/r485-caminos-062`, sin integ
 Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin integrar; rama `sesion/r489-caminos-018b-1b`, sin integrar).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| M1 | Con el juego en pausa la región de la herramienta nunca llega: nadie vuelve a publicar entre pasos al cambiar el interés (TD-359); todo plano sale «No se pudo comprobar» hasta poner el tiempo en marcha | medio | historia 018 de publicacion-a-la-vista (Lista); la ficha 018b-1b anota la dependencia y la captura se toma con el tiempo en marcha | Historia 018 |
+| M1 | Con el juego en pausa la región de la herramienta nunca llega: nadie vuelve a publicar entre pasos al cambiar el interés (TD-359); todo plano sale «No se pudo comprobar» hasta poner el tiempo en marcha | medio | historia 018 de publicacion-a-la-vista | Cerrado (018 Hecha el 2026-12-25; según su ficha y previa r503) |
 | M2 | Falso «No se pudo comprobar el plano» cada vez que el plano entra en trozos aún no declarados (`RoadToolFeed.cs:81-89`, test que lo da por bueno `RoadToolFeedTests.cs:270-275`) | medio | arreglo en r489 con `RoadPlanController.cs` | Cerrado en r489 (a8330609) |
 | m3 | Con Terreno activo el panel muestra los recuentos del plano de caminos | menor | arreglo en r489 | Cerrado en r489 (bdad8aa9) |
 
@@ -318,6 +318,6 @@ Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
 
 - Previa r730-088b (2026-12-23): los dos de la rama, cerrados e integrados. Fuera de la rama, menor y abierto: `RoadToolFeed` / `RoadPlanController` calculan la región antes de recoger la confirmación (un plano devuelto falla un instante) y no está comprobado que los taludes de caminos quepan en la región; destino: la primera historia que toque `RoadToolFeed.cs`, que comprueba las dos cosas.
 - Previa r566-069: M1, m1-m4 cerrados en la rama (integrada). Riesgo residual de m4 → TD-531, historia herramientas-de-trazado 074 (Lista).
-- Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Se cierra en la propia rama de la 044 antes de integrar.
+- Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Cerrado en la rama de la 044 (línea siguiente).
 - Previa r570-044: M1 y M2 cerrados en la rama (integrada). P3 (medio, abierto): el anuncio en una T o punto del propio plano no lee el trazo ajustado; lo cierra la historia 046 (CA-H046-7).
 - P3 de la previa r570 (anuncio en T del plano): cerrado por la 046b. Previa r587-046b: M1, m1 y m3 cerrados (integrada); m2 → TD-519.
