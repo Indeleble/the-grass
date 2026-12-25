@@ -97,7 +97,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 023b-2 | [Caminos en el sombreador](../stories/render-del-terreno-y-camara/historia-023b-2-caminos-en-el-sombreador.md) | Visual | Implementada | 0017 | P-T, P-S |
 | 023d | [Campo con el contorno de las piezas](../stories/render-del-terreno-y-camara/historia-023d-campo-con-el-contorno-de-las-piezas.md) | Lógica | Bloqueada (052b) | 0017 | P-V |
 | 023b-3 | [El color del camino según el sustrato](../stories/render-del-terreno-y-camara/historia-023b-3-color-del-camino-segun-el-sustrato.md) | Visual | Borrador | 0017 | — |
-| 023c | Los caminos de la partida en el valle | Visual | Lista (tras 023b-2) | 0017, 0010 | P-S (concedido, D128) |
+| 023c | Los caminos de la partida en el valle | Visual | Implementada | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
 | 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
 | 026 | Superficie del agua: malla y sombreador | Visual | Implementada | 0010, 0017, 0001 | P-W, P-S |
