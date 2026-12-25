@@ -1,7 +1,7 @@
 # Historia 068c: Un quiebro junto a un arco no se da por construible con las tiras pisándose
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Borrador (abierta por la sesión r797 desde la previa r802 de la 068; falta contar archivos y `/story-readiness`)
+> **Estado**: Borrador (abierta por la sesión r797 desde la previa r802 de la 068; falta `/story-readiness`)
 > **Capa**: Simulación (evaluación del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -18,14 +18,18 @@
 - ancho 500: `(120000,130000) → (140000,100000) → (110000,120000)`, flechas `-2033, 0`.
 - cuerda de 1 mm, ancho 1 500: `(100000,106000) → (100000,104001) → (100000,104000) → (103999,99997)`, rectas.
 
-`[PREGUNTA]`: ¿puede el jugador dibujar hoy un arco sin tangencia, o solo llega por un mod? Se comprueba antes de poner prioridad.
+**Quién llega**: el jugador, en cuanto exista la [051](historia-051-modo-curva-opciones-y-gesto.md): al pasar de recta a tres puntos (CA-H051-3) el arco no sale tangente, y la [051b](historia-051b-los-quiebros-de-un-trazo-con-arcos.md) no redondea ese quiebro. Por eso va **antes de la 051**.
 
 ## Criterios de aceptación
-- [ ] CA-H068c-1: los ejemplos dan un plano no construible con el motivo que ya tiene el quiebro entre rectas, o piezas sin solape; nunca construible con dos tiras pisándose.
-- [ ] CA-H068c-2: un arco tangente a lo anterior y a lo siguiente (lo que dibujan las herramientas) sigue construible y sus piezas no cambian.
+- [ ] CA-H068c-1: un vértice con un arco y sin tangencia se juzga como el quiebro entre rectas, con las direcciones de las primitivas en el vértice: los dos ejemplos con arco dan un plano no construible con ese motivo (`junction_angle` o `min_radius`).
+- [ ] CA-H068c-2: un arco tangente a lo anterior y a lo siguiente (lo que dibujan las herramientas), con el redondeo al milímetro, sigue construible y sus piezas no cambian.
+- [ ] CA-H068c-3: la cuerda de 1 mm no cambia nada: el ejemplo da el mismo veredicto que el trazo sin el punto `(100000,104001)`, y nunca es construible con dos piezas pisándose. `[PREGUNTA: aplicada la recomendada]` (la causa de estos 2 casos no está analizada; no se descarta la cuerda como válida).
+
+## Archivos (2 como mucho)
+`src/Simulation/Roads/RoadPlanLimits.cs` y, si la dirección del arco en su extremo no sale de lo que ya hay, `src/Simulation/Geometry/ArcFromTangent.cs`.
 
 ## Dependencias
-068 integrada. Los archivos se cuentan al pasar a `Lista`; si entra `RoadPlanEvaluator.cs`, después de `r691-079b`.
+068 integrada. Antes de la 051.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
