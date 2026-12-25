@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.World.Terraforming;
@@ -10,6 +12,8 @@ namespace TheGrass.Presentation.Tests.Tools;
 /// <summary>Story tools 088b: the trench from the points of the plan to the command of the owner.</summary>
 public class TerrainPlanControllerTests
 {
+    private const long HourMs = 3_600_000;
+
     private readonly TerrainHarness _game = new();
 
     private TerrainPlanController Controller => _game.Controller;
@@ -110,6 +114,79 @@ public class TerrainPlanControllerTests
         Assert.Empty(_game.Inbox.Submitted);
         Assert.Equal(ConfirmationResult.Differs, Controller.Outcome!.Result);
         Assert.Equal(PlanState.Planned, _game.Plan.State);
+    }
+
+    // CA-H104-1 and 3: only the room in the stockpiles changes, and with it the hours of preparing them. The work shown
+    // includes them, and the trench is confirmed all the same.
+    [Theory]
+    [InlineData(8, 16)]
+    [InlineData(0, 8)]
+    [InlineData(8, 0)]
+    public void Confirm_WhenOnlyThePreparationOfStockpilesChanged_Sends(int seenHours, int nowHours)
+    {
+        _game.Order = Order(workHours: 1, seenHours);
+        _game.Publish();
+        _game.Draw();
+        Controller.Frame();
+        var shown = Controller.View!.Evaluation!.Costs
+            .Single(cost => cost.ItemId == TerraformingPlanEvaluator.WorkCost).Amount;
+        _game.Order = Order(workHours: 1, nowHours);
+
+        Controller.Confirm();
+        Controller.Frame();
+
+        Assert.Single(_game.Inbox.Submitted);
+        Assert.Equal((1 + seenHours) * HourMs, shown);
+    }
+
+    // CA-H104-2: the rest of the work changes.
+    [Fact]
+    public void Confirm_WhenTheRestOfTheWorkChanged_SendsNothing()
+    {
+        _game.Order = Order(workHours: 1, preparationHours: 8);
+        _game.Publish();
+        _game.Draw();
+        Controller.Frame();
+        _game.Order = Order(workHours: 2, preparationHours: 8);
+
+        Controller.Confirm();
+        Controller.Frame();
+
+        Assert.Empty(_game.Inbox.Submitted);
+        Assert.Equal(ConfirmationResult.Differs, Controller.Outcome!.Result);
+    }
+
+    // CA-H104-2: the volume changes with the same work and footprint, here of earth to fill, which no cost totals.
+    [Fact]
+    public void Confirm_WhenOnlyAVolumeChanged_SendsNothing()
+    {
+        _game.Order = Order(workHours: 1, preparationHours: 0, fillMetres: 1);
+        _game.Publish();
+        _game.Draw();
+        Controller.Frame();
+        _game.Order = Order(workHours: 1, preparationHours: 0, fillMetres: 2);
+
+        Controller.Confirm();
+        Controller.Frame();
+
+        Assert.Empty(_game.Inbox.Submitted);
+        Assert.Equal(ConfirmationResult.Differs, Controller.Outcome!.Result);
+    }
+
+    // An order that fills one cell of the trench and prepares automatic stockpiles for so many hours.
+    private static WorkOrderEvaluation Order(int workHours, int preparationHours, int fillMetres = 1)
+    {
+        const int Cell = (20 * 4 * TerrainHarness.ChunkSide) + 20;
+        var preparation = new Duration(preparationHours * HourMs);
+        var filled = new TargetCell(new CellIndex(Cell), new Elevation(TerrainHarness.Ground + (fillMetres * TerrainHarness.Metre)));
+        List<SegmentDefinition> segments =
+            [new(SegmentTask.Fill, new Duration(workHours * HourMs), [filled])];
+        if (preparationHours > 0)
+        {
+            segments.Add(new(SegmentTask.Relocation, preparation));
+        }
+
+        return new(ReasonCode.None, [filled.Cell], segments, []) { StockpilePreparation = preparation };
     }
 
     // Story 093b: the command carries the fingerprint of the order, so that the owner can turn it down.

@@ -1,7 +1,7 @@
 # Historia 104: Las horas de preparar acopios no frenan la confirmación de una zanja
 
 > **Épica**: herramientas-de-trazado
-> **Estado**: Lista (tras la 105; 1 archivo, contado contra `main` `f39cc591` por r769)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
