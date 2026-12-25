@@ -1,7 +1,7 @@
 # Historia 119: Un ancla a un tramo partido vale para la parte que contiene el punto
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista (2 archivos contados el 2026-12-25 contra `80d341ae`; no espera a nada)
+> **Estado**: En curso · **Rama**: `sesion/r814-rechazo-116-119`
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S · **Modelo**: Opus (núcleo)
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md` (revisión previa r812, M2)
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 8; `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4 y 8 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D8
@@ -43,7 +43,16 @@ El formato del guardado no cambia. Sin anclas a tramos partidos, el hash es el m
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación, con la aserción que falla.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-25): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~AnchorOnASplitSectionTests" -m:1` → 9 fallan, 5 pasan. Pasan ya los rechazos de CA-H119-4 y CA-H119-5, que protegen de engancharse a otra parte.
+```
+Build_AnchoredToARoadThatAnotherPlanSplitsInTheSameStep_JoinsThePartWithThePoint (2 casos)
+  Assert.All() Failure: 1 out of 2 items in the collection did not pass.
+  [1]: Applied = False, Reason = ReasonCode { Id = -1 }   (ResultChanged)
+Build_AnchoredToARoadSplitTwice_JoinsThePartWithThePoint (6 casos)
+  Assert.All() Failure: 1 out of 3 items ... [2]: Applied = False, Reason = ReasonCode { Id = -1 }
+Preview_AnchoredToARoadAlreadySplit_IsWhatTheHandlerWorksOut
+  Assert.True() Failure: Expected: True, Actual: False   (la orden no se aplica)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

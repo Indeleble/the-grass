@@ -79,13 +79,7 @@ internal sealed class CurveNodeGame
     public RoadNodeId NodeAt(Mm2 position) => Live.SelectMany(section => new[] { section.Start, section.End })
         .First(node => Network.Node(node).Position == position);
 
-    public PlanEvaluation Preview(RoadPlan plan)
-    {
-        var evaluation = new PlanEvaluation();
-        new RoadPlanEvaluator(_rules).Evaluate(plan, new RoadStateReaders(Network, _terrain, Orders), evaluation);
-
-        return evaluation;
-    }
+    public PlanEvaluation Preview(RoadPlan plan) => Preview(plan, Network);
 
     /// <summary>The checks the evaluator makes of a plan on this network, to count what they cost.</summary>
     public RoadPlanChecks Checks(RoadPlan plan) => new(plan, new RoadStateReaders(Network, _terrain, Orders), _rules);
@@ -96,6 +90,32 @@ internal sealed class CurveNodeGame
         var modes = plan.Sections.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
 
         return Send(BuildRoads.CommandOf(plan, modes, Preview(plan).Fingerprint()));
+    }
+
+    /// <summary>A plan evaluated over the network as another reader gives it, on the same ground.</summary>
+    public PlanEvaluation Preview(RoadPlan plan, IRoadNetworkReader roads)
+    {
+        var evaluation = new PlanEvaluation();
+        new RoadPlanEvaluator(_rules).Evaluate(plan, new RoadStateReaders(roads, _terrain, Orders), evaluation);
+
+        return evaluation;
+    }
+
+    /// <summary>Plans confirmed in pause, each with what the player saw of it: all of them applied in one step.</summary>
+    public CommandOutcome[] ConfirmInOneStep(params (RoadPlan Plan, PlanFingerprint Seen)[] confirmed)
+    {
+        var tickets = confirmed.Select(_ => new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_sent)).ToArray();
+        for (var i = 0; i < tickets.Length; i++)
+        {
+            var modes = confirmed[i].Plan.Sections.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
+            _queue.Enqueue(tickets[i], BuildRoads.CommandOf(confirmed[i].Plan, modes, confirmed[i].Seen));
+        }
+
+        _queue.ApplyPending(_sent);
+
+        return [.. tickets.Select(ticket => _queue.Outcomes.TryGet(ticket, out var outcome)
+            ? outcome
+            : throw new InvalidOperationException("A confirmed plan had no outcome."))];
     }
 
     public PlanEvaluation PreviewMove(RoadNodeId node, Mm2 to) => _move.Preview(node, to);
