@@ -1,39 +1,36 @@
 # Historia 088d4: Los muros levantados, leídos de la publicación
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: Bloqueada (espera a terraformación 050c)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-25 (r796: partida en 088d4 y 088d4b y contada contra `63ec7d7e`)
+> **Última actualización**: 2026-12-25 (r796: sigue la línea publicada)
 
 ## Problema
-Un muro terminado es una elevación de obstáculo y la capa del relieve solo lleva la superficie: tras confirmar, la presa **desaparece de la pantalla** aunque el agua se quede detrás.
-
-**Corregido (r796):** la ficha decía que ninguna publicación lleva los muros. Sí los lleva: `PublishedEarthworks.Walls` (`EarthworksPublisher`, ya registrado en la partida) da las secciones terminadas (`StandingWall`: celda, base, coronación, orientación, encargo). **No hace falta tocar la simulación** ni `GameSession.cs`; la vista no las lee.
+Un muro terminado es una elevación de obstáculo y la capa del relieve solo lleva la superficie: tras confirmar, la presa **desaparece de la pantalla** aunque el agua se quede detrás. `PublishedEarthworks.Walls` da las secciones terminadas (`StandingWall`) y, desde la [050c](../terraformacion/historia-050c-el-muro-publica-la-linea-dibujada.md), el trozo de línea dibujada de cada una; la vista no las lee.
 
 ## Decisión del usuario (2026-12-25)
-«Si a lo del muro»: el muro construido se dibuja igual que el alzado previo, pero sólido, siguiendo la línea.
+El muro construido se dibuja igual que el alzado previo, pero sólido, siguiendo la línea que se dibuja.
 
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23 · **ADR**: ADR-0010, ADR-0016 (aprobados) · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
 Cada uno con su test antes que la implementación.
-- [ ] De una lista de `StandingWall` salen tramos de `WallStation` (punto en metros, base, coronación), en el orden de la lista. Lista vacía: ningún tramo.
-- [ ] Un tramo agrupa secciones seguidas del mismo encargo y orientación en celdas contiguas (las ocho vecinas). Dos muros separados, o dos con distinta orientación, son dos tramos.
-- [ ] La línea de un tramo es la recta del centro de su primera celda al de la última, con un punto por sección proyectado sobre ella. Un muro a 30° no sale escalonado. `[PREGUNTA: aplicada la recomendada: la publicación no lleva la línea dibujada; puede diferir del alzado previo en hasta una celda. Alternativa: que la simulación publique los extremos]`
-- [ ] Un quiebro no deja hueco: si el primer punto de un tramo es vecino del último del anterior del mismo encargo, los une.
+- [ ] De una lista de `StandingWall` salen recorridos (puntos en metros y coronación) sobre su `Line`, no sobre los centros de las celdas. Lista vacía: ninguno.
+- [ ] Los trozos del mismo encargo, misma coronación y con un extremo común forman un solo recorrido; un quiebro conserva su vértice. Un hueco (demolido o sin sección) parte el recorrido. Un muro a 30° no sale escalonado.
+- [ ] Una sección sin `Line` (guardado anterior) da un recorrido de una celda por su centro, perpendicular a `Facing`.
 - [ ] Una publicación sin una sección demolida ya no la tiene; una sin `PublishedEarthworks` conserva lo anterior; si los muros no cambian, el resultado es el mismo objeto (sin reservar memoria por fotograma).
 - [ ] `ValleyTerrainFeed` entrega cada publicación antes de devolverla, con cualquier herramienta abierta o ninguna.
 
 ## Archivos (2)
-`src/Presentation/Tools/BuiltWalls.cs` (nuevo, con `WallStation`), `src/Presentation/View/ValleyTerrainFeed.cs`.
+`src/Presentation/Tools/BuiltWalls.cs` (nuevo), `src/Presentation/View/ValleyTerrainFeed.cs`.
 Tests: `tests/Presentation.Tests/Tools/BuiltWallsTests.cs` (nuevo) y el de `ValleyTerrainFeed`.
 
 ## Fuera de alcance
 Dibujar ([088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md)). Muros a medio levantar (no retienen hasta estar terminados).
 
 ## Dependencias
-Ninguna sin hacer.
+Terraformación [050c](../terraformacion/historia-050c-el-muro-publica-la-linea-dibujada.md).
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.

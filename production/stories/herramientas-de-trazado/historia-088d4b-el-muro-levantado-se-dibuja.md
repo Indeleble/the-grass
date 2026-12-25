@@ -11,7 +11,7 @@ Decisión del usuario (2026-12-25): el muro construido se dibuja igual que el al
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23 · **ADR**: ADR-0029 (aprobado) · **APIs de Godot**: `ArrayMesh`, `MeshInstance3D`
 
 ## Criterios de aceptación
-- [ ] Tras terminar el muro se ve donde está, sólido, de su coronación a su base, y sigue viéndose al cambiar de herramienta o sin ninguna.
+- [ ] Tras terminar el muro se ve sobre la línea dibujada, sólido, de su coronación recta hasta el suelo y sin huecos debajo, y sigue viéndose al cambiar de herramienta o sin ninguna. Los recorridos de la [088d4](historia-088d4-el-muro-levantado-se-ve.md) se muestrean con la misma función de `WallProfile` y el mismo suelo que el alzado previo: no hay una segunda geometría.
 - [ ] Al demolerlo desaparece.
 - [ ] La malla solo se rehace cuando cambian los muros publicados.
 - [ ] Captura (la revisa el usuario), semilla anotada: el mismo muro antes de confirmar (alzado translúcido) y ya levantado (sólido), y uno en oblicuo. Qué debe mirar: ¿es el mismo muro, apoya en el suelo y el agua queda detrás?
@@ -20,7 +20,7 @@ Decisión del usuario (2026-12-25): el muro construido se dibuja igual que el al
 `src/Game/Tools/BuiltWallsNode.cs` (nuevo), `src/Game/Tools/WallRibbon.cs` (material sólido), `src/Game/Valley/ValleyView.cs` (composición; si la 097 la deja en `ValleyTools.cs`, ese).
 
 ## Dependencias
-[088d3](historia-088d3-muro-libre-en-el-valle.md) (la malla) y [088d4](historia-088d4-el-muro-levantado-se-ve.md) (los tramos). En serie con render 023b-2, 023c y 041 (`ValleyView.cs`).
+[088d3](historia-088d3-muro-libre-en-el-valle.md) (`WallProfile` y la malla) y [088d4](historia-088d4-el-muro-levantado-se-ve.md) (los recorridos). En serie con render 023b-2, 023c y 041 (`ValleyView.cs`).
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: captura revisada por el usuario.
