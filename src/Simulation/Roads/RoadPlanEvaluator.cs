@@ -147,7 +147,6 @@ internal sealed partial class RoadPlanChecks
     private readonly GridShape _shape;
     private readonly ITerrainReader _terrain;
     private readonly IRoadObstacleReader? _obstacles;
-    private readonly CurveNodeEnds _curveEnds;
 
     // Looked up, never iterated.
     private readonly Dictionary<(int First, int Width), RowScan> _rowScans = [];
@@ -172,7 +171,6 @@ internal sealed partial class RoadPlanChecks
         _elevation = new RoadPlanElevation(_plan, _topology, roads, rules, new GroundSurface(world.Terrain));
         _set = new PlanJunctionSet(roads, rules, _graph.Stops, _graph.Edges);
         _junctions = new RoadPlanJunctions(_set, _graph.Stops, _graph.Edges, new(_elevation, _plan.Sections));
-        _curveEnds = new CurveNodeEnds(_pieces, StopOf, IsJoinedByACurveNode);
     }
 
     /// <summary>
@@ -363,11 +361,7 @@ internal sealed partial class RoadPlanChecks
 
         var network = NearPiece(section, piece)
             .Where(near => !ends.Any(end => Shares(end, near.Section)))
-            .Where(near => CurveNodeContact.Touch(
-                piece,
-                near.Axis,
-                (long)width + near.Section.WidthMm,
-                new(_curveEnds.Beside((section, stop), end => Shares(end, near.Section)), AxisEnd.None)))
+            .Where(near => Touch(piece, near.Axis, (long)width + near.Section.WidthMm))
             .Select(near => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, near.Section.Id.Value));
 
         return network.Concat(PlanOverlaps(section, stop));
@@ -384,11 +378,7 @@ internal sealed partial class RoadPlanChecks
             .Where(other => !ends.Contains(Normal(StopOf(other))) && !ends.Contains(Normal(StopOf(other with { Stop = other.Stop + 1 }))))
             .Where(other => RunOverlaps((section, stop), other, width) is { } overlaps
                 ? overlaps
-                : CurveNodeContact.Touch(
-                    piece,
-                    Piece(other.Section, other.Stop),
-                    (long)width + _plan.Sections[other.Section].WidthMm,
-                    _curveEnds.Between((section, stop), other)))
+                : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
             .Take(1)
             .Select(_ => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
     }
@@ -474,6 +464,16 @@ internal sealed partial class RoadPlanChecks
         RoadStopKind.OnSection => stop.EntityId == section.Id.Value,
         _ => false,
     };
+
+    // Two axes that do not cross are closest at a vertex of one of them.
+    private static bool Touch(ReadOnlyMemory<Mm2> piece, ReadOnlyMemory<Mm2> other, long widthSum)
+    {
+        var limit = widthSum * widthSum;
+        bool Within(ReadOnlyMemory<Mm2> axis, Mm2 vertex) =>
+            4 * RoadPlanTopology.ClosestOn(axis, vertex).SquaredDistanceMm2 <= limit;
+
+        return piece.ToArray().Any(vertex => Within(other, vertex)) || other.ToArray().Any(vertex => Within(piece, vertex));
+    }
 
     private ReadOnlyMemory<Mm2> Piece(int section, int stop) => _graph.Piece(section, stop);
 
