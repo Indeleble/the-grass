@@ -469,7 +469,8 @@ float get_height_or(const vec2 index_id, const vec2 offset, float fallback) {
 // Road painting (story 023b-2). The shape of the noise is the one of the approved prototype geometria-uniones: two
 // octaves for the edge (the second three times finer, with less weight) and a tone noise of its own. These ratios are
 // part of the algorithm; the sizes a designer tunes are the uniforms.
-const float ROAD_KIND_NONE = 0.0;
+// The values of RoadFieldKind in the second channel of a tile.
+const float ROAD_KIND_BUILT = 1.0;
 const float ROAD_KIND_IN_WORKS = 2.0;
 const float ROAD_FINE_OCTAVE_RATIO = 3.0;
 const float ROAD_FINE_OCTAVE_WEIGHT = 0.4;
@@ -494,13 +495,15 @@ float road_noise(vec2 world, float wavelength, float footprint) {
  return mix(n, 0.5, clamp(footprint / wavelength, 0.0, 1.0));
 }
 
-// The signed distance to the road edge at a point of the simulation world, its gradient and the kind of the nearest
-// sample. The samples lie on the corners of the road cells (contract point 3) and are read one by one: the filter of
-// the engine would mix the kinds. Without a tile the distance is the margin.
-void road_field(vec2 world, out float distance_m, out vec2 gradient, out float kind) {
+// The signed distance to the road edge at a point of the simulation world, its gradient and how much of the road there
+// is in works (0 to 1), below 0 without a road. The samples lie on the corners of the road cells (contract point 3) and
+// are read one by one: the filter of the engine would mix the kinds. The works share is weighted only over the corners
+// that have a road, so that its half line runs smooth between built and in works instead of in steps of a cell.
+// Without a tile the distance is the margin.
+void road_field(vec2 world, out float distance_m, out vec2 gradient, out float works) {
  distance_m = road_margin_m;
  gradient = vec2(0.0);
- kind = ROAD_KIND_NONE;
+ works = -1.0;
  if (road_chunk_side_m <= 0.0) {
  return;
  }
@@ -519,33 +522,45 @@ void road_field(vec2 world, out float distance_m, out vec2 gradient, out float k
  int last_cell = textureSize(road_layers, 0).x - 2;
  ivec2 corner = clamp(ivec2(floor(local)), ivec2(0), ivec2(last_cell));
  vec2 f = clamp(local - vec2(corner), vec2(0.0), vec2(1.0));
- float d00 = texelFetch(road_layers, ivec3(corner, layer), 0).r;
- float d10 = texelFetch(road_layers, ivec3(corner + ivec2(1, 0), layer), 0).r;
- float d01 = texelFetch(road_layers, ivec3(corner + ivec2(0, 1), layer), 0).r;
- float d11 = texelFetch(road_layers, ivec3(corner + ivec2(1, 1), layer), 0).r;
- distance_m = mix(mix(d00, d10, f.x), mix(d01, d11, f.x), f.y);
- gradient = vec2(mix(d10 - d00, d11 - d01, f.y), mix(d01 - d00, d11 - d10, f.x)) / road_cell_m;
- kind = texelFetch(road_layers, ivec3(corner + ivec2(step(vec2(0.5), f)), layer), 0).g;
+ vec2 s00 = texelFetch(road_layers, ivec3(corner, layer), 0).rg;
+ vec2 s10 = texelFetch(road_layers, ivec3(corner + ivec2(1, 0), layer), 0).rg;
+ vec2 s01 = texelFetch(road_layers, ivec3(corner + ivec2(0, 1), layer), 0).rg;
+ vec2 s11 = texelFetch(road_layers, ivec3(corner + ivec2(1, 1), layer), 0).rg;
+ distance_m = mix(mix(s00.x, s10.x, f.x), mix(s01.x, s11.x, f.x), f.y);
+ gradient = vec2(mix(s10.x - s00.x, s11.x - s01.x, f.y), mix(s01.x - s00.x, s11.x - s10.x, f.x)) / road_cell_m;
+
+ vec4 kinds = vec4(s00.y, s10.y, s01.y, s11.y);
+ vec4 weights = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+ float with_road = dot(weights, step(vec4(ROAD_KIND_BUILT - 0.5), kinds));
+ if (with_road > 0.0) {
+ works = dot(weights, step(vec4(ROAD_KIND_IN_WORKS - 0.5), kinds)) / with_road;
+ }
 }
 
 // The road over the ground colour: a fill with an irregular edge inside its width; in works, the same drawing as a
-// ghost. Coverage is box filtered by the size of the pixel across the edge, never wider than the margin of the field.
+// ghost. Coverage is box filtered by the size of the pixel across the edge, never wider than the margin of the field
+// (it saturates there); past that size the road fades instead, so that it does not flicker far away.
 vec3 paint_road(vec3 ground, vec2 world) {
  float distance_m;
  vec2 gradient;
- float kind;
- road_field(world, distance_m, gradient, kind);
+ float works;
+ road_field(world, distance_m, gradient, works);
  // Derivatives are taken before any branch on the field, for every pixel.
  vec2 world_dx = dFdx(world);
  vec2 world_dy = dFdy(world);
- if (kind == ROAD_KIND_NONE) {
+ if (works < 0.0) {
  return ground;
  }
 
  float pixel_major = max(length(world_dx), length(world_dy));
  float pixel_minor = min(length(world_dx), length(world_dy));
  float across = abs(dot(gradient, world_dx)) + abs(dot(gradient, world_dy));
- float footprint = clamp(max(across, pixel_minor), ROAD_FOOTPRINT_MIN_M, road_margin_m);
+ float pixel_across = max(across, pixel_minor);
+ float footprint = clamp(pixel_across, ROAD_FOOTPRINT_MIN_M, road_margin_m);
+ // Too far from the edge for the noise or the pixel to reach: no noise to compute.
+ if (distance_m >= road_edge_noise_m + 0.5 * footprint) {
+ return ground;
+ }
 
  float coarse = road_noise(world, road_noise_wavelength_m, pixel_major);
  float fine = road_noise(world, road_noise_wavelength_m / ROAD_FINE_OCTAVE_RATIO, pixel_major);
@@ -563,10 +578,10 @@ vec3 paint_road(vec3 ground, vec2 world) {
  vec3 fill = road_built_colour * (1.0 + (tone - 0.5) * road_surface_variation_fraction);
  vec3 road = mix(fill, fill * road_edge_shade_fraction, edge_amount);
 
- float opacity = coverage;
- if (abs(kind - ROAD_KIND_IN_WORKS) < 0.5) {
- opacity *= mix(road_in_works_fill_opacity_fraction, road_in_works_edge_opacity_fraction, edge_amount);
- }
+ // One pixel of soft step on the half line between built and in works.
+ float in_works = clamp(0.5 + (works - 0.5) * road_cell_m / footprint, 0.0, 1.0);
+ float ghost = mix(road_in_works_fill_opacity_fraction, road_in_works_edge_opacity_fraction, edge_amount);
+ float opacity = coverage * mix(1.0, ghost, in_works) * min(1.0, road_margin_m / pixel_across);
  return mix(ground, road, opacity);
 }
 
