@@ -485,7 +485,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | borrar una curva generada entera (provisional) | `roads.delete_curve` | herramientas 080; ADR-0016, nota del 2026-12-22 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
-| confirmar un encargo de terraformación (versión 6: muros de contención; en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero; y la huella de lo visto, `WorkOrderFingerprint`, opcional) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1, 019-3 y herramientas 093) |
+| confirmar un encargo de terraformación (versión 7: muros de contención, con el largo opcional de la línea de cada uno; en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero; y la huella de lo visto, `WorkOrderFingerprint`, opcional) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1, 019-3 y herramientas 093 y terraformación 050) |
 | colocar un acopio / dar por preparado / recibir material / vaciar / retirar | `terraforming.place_stockpile`, `terraforming.prepare_stockpile`, `terraforming.stockpile_receive`, `terraforming.empty_stockpile`, `terraforming.retire_stockpile` | código |
 | reservar la tierra de los rellenos / liberar la de un relleno parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
 | sistema del estado de los acopios | `world.terraforming.stockpiles` | código |
@@ -501,7 +501,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 
 ### Motivos de los evaluadores y rechazos (2026-12-13, del código)
 
-Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 a 7):
+Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 a 12; los 9 a 11, en la tabla siguiente):
 
 | Qué es | Identificador |
 |---|---|
@@ -513,13 +513,14 @@ Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 
 | pendiente excesiva (la misma que la fila `talud` de «Motivos, avisos y notas») | `slope_too_steep` |
 | el material de un muro no existe (`UnknownWallMaterial`, código 7) | `unknown_wall_material` |
 | el encargo quita el apoyo a un muro o una pared de roca (`WallWithoutSupport`, código 8) | `wall_without_support` |
+| el encargo está mal formado y el comando no se puede enviar: nada trazado, celdas repetidas, muro sin celdas u orientación, altura y coronación a la vez (`MalformedOrder`, código 12; sin texto propio) | `malformed_order` |
 
 Motivos de los muros editables y apilados (propuestos, terraformación 027 a 035):
 
 | Qué es | Identificador |
 |---|---|
 | la altura pedida o la de la pila pasa del máximo del material | `wall_too_high` |
-| bajar un muro dejaría algún segmento a 0 (D96, terraformación 032-1) | `wall_too_low` |
+| bajar un muro dejaría algún segmento a 0 (D96, terraformación 032-1); en el encargo, altura 0 o menor, o línea de menos de 1 mm por celda | `wall_too_low` |
 | muro nuevo sobre las celdas de otro | `cell_already_walled` |
 | piedra apilada sobre madera | `stone_over_wood` |
 | editar o demoler un segmento que sostiene otro muro | `wall_carries_load` |
