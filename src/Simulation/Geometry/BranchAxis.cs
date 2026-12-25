@@ -31,6 +31,7 @@ internal sealed class BranchAxis
         Node = node;
         IsStraight = branch.SagittaMm == 0;
         GoesOn = !branch.Continuation.IsEmpty;
+        EndsLoose = branch.EndsLoose;
         SegmentId = branch.SegmentId;
         WidthMm = branch.WidthMm;
         Heading = HeadingOf(node, branch);
@@ -51,6 +52,12 @@ internal sealed class BranchAxis
 
     /// <summary>Whether it has a continuation past its first line or arc.</summary>
     public bool GoesOn { get; }
+
+    /// <summary>Whether no other road joins it at its end.</summary>
+    public bool EndsLoose { get; }
+
+    /// <summary>Whether the platform of its junction takes it up to its loose end, so that it has no strip.</summary>
+    public bool IsTakenWhole { get; private set; }
 
     public long SegmentId { get; }
 
@@ -105,6 +112,9 @@ internal sealed class BranchAxis
     public bool ReachesFarCut(long distance, int toleranceMm) =>
         _farEnd is not null && Limit <= distance + toleranceMm;
 
+    /// <summary>Says that the platform takes the road up to its loose end.</summary>
+    public void TakeWhole() => IsTakenWhole = true;
+
     /// <summary>
     /// How far along the axis from the node the point of it closest to this one is: the whole lengths of the
     /// chords before it, as the cut and the ramp measure, plus the way along its own chord.
@@ -134,6 +144,8 @@ internal sealed class BranchAxis
     /// </summary>
     public bool RunsBeside(BranchAxis other) =>
         Node != other.Node
+        && !IsTakenWhole
+        && !other.IsTakenWhole
         && IsStraight
         && other.IsStraight
         && (((Int128)((long)Heading.X - Node.X) * ((long)other.Heading.X - other.Node.X))

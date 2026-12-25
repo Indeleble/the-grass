@@ -61,6 +61,18 @@ public static class JunctionBuilder
     internal static JunctionDraft? Prepare(
         long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
     {
+        var draft = PrepareWithAStripEach(platformId, ring, shape, innerHalfWidthMm, out reason);
+        if (draft is null && reason == JunctionLimits.OverlapReason && Array.Exists(ring, axis => axis.EndsLoose))
+        {
+            return LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm, out reason);
+        }
+
+        return draft;
+    }
+
+    private static JunctionDraft? PrepareWithAStripEach(
+        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
+    {
         var onTop = new bool[ring.Length];
         for (var i = 0; i < ring.Length; i++)
         {
@@ -111,7 +123,7 @@ public static class JunctionBuilder
 
     // The corner after each branch; null when two of them leave one node the same way. Roads on top of each
     // other only have to clear the road between their nodes.
-    private static Corner[]? CornersOf(
+    internal static Corner[]? CornersOf(
         BranchAxis[] ring, bool[] onTop, JunctionShape shape, int innerHalfWidthMm)
     {
         var corners = new Corner[ring.Length];
@@ -308,18 +320,19 @@ public static class JunctionBuilder
         var radius = (double)tangent * (double)opening.Across / (double)opening.OnePlusCosine;
         var sagitta = GeoRound.ToInt32(radius * (1 - opening.HalfAngleSine));
 
-        return new(sharp.Reach + tangent, sharp.NextReach + tangent, sagitta);
+        return new(sharp.Reach + tangent, sharp.NextReach + tangent, sagitta, tangent);
     }
 
-    // Where each strip starts: past the corners of both its edges. Null when that leaves no strip.
-    private static long[]? Cuts(BranchAxis[] axes, Corner[] corners)
+    // Where each strip starts: past the corners of both its edges. Null when that leaves no strip, but for a loose end
+    // that LooseEnds gives whole to the platform.
+    internal static long[]? Cuts(BranchAxis[] axes, Corner[] corners)
     {
         var cuts = new long[axes.Length];
         for (var i = 0; i < axes.Length; i++)
         {
             var previous = corners[(i + axes.Length - 1) % axes.Length];
             var cut = Int128.Max(0, Int128.Max(previous.NextReach, corners[i].Reach));
-            if (cut >= axes[i].Length)
+            if (cut >= axes[i].Length && !(axes[i].IsTakenWhole && cut == axes[i].Length))
             {
                 return null;
             }
@@ -343,6 +356,11 @@ public static class JunctionBuilder
 
         for (var i = 0; i < axes.Length; i++)
         {
+            if (axes[i].IsTakenWhole)
+            {
+                continue;
+            }
+
             var strip = vertices.Contour(StripRing(axes[i], cuts[i]));
             pieces.Add(new(axes[i].SegmentId, JunctionPieceKind.Strip, strip));
         }
@@ -351,14 +369,19 @@ public static class JunctionBuilder
         var contours = pieces.ConvertAll(static piece => piece.Contour.ToArray());
         var positions = vertices.ToArray();
 
-        var branches = new BranchCut[axes.Length];
+        var branches = new List<BranchCut>(axes.Length);
         for (var i = 0; i < axes.Length; i++)
         {
-            branches[i] = new(axes[i], cuts[i]);
+            branches.Add(new(axes[i], cuts[i]));
+        }
+
+        foreach (var hidden in draft.Hidden)
+        {
+            branches.Add(new(hidden, hidden.Length));
         }
 
         return JunctionOverlap.IsPartition(positions, contours)
-            ? new(positions, [.. pieces], vertices.Border(contours), branches)
+            ? new(positions, [.. pieces], vertices.Border(contours), [.. branches])
             : null;
     }
 
@@ -457,8 +480,13 @@ public static class JunctionBuilder
 }
 
 /// <summary>How far from the node the corner ends on each of its two edges, and the bulge of its arc.</summary>
-internal readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm);
+/// <param name="Tangent">How much of both reaches is the rounding: without it the edges meet.</param>
+internal readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm, Int128 Tangent = default);
 
 /// <summary>A junction whose strips are cut but not yet drawn.</summary>
 internal sealed record JunctionDraft(
-    long PlatformId, BranchAxis[] Ring, bool[] OnTop, Corner[] Corners, long[] Cuts, int ToleranceMm);
+    long PlatformId, BranchAxis[] Ring, bool[] OnTop, Corner[] Corners, long[] Cuts, int ToleranceMm)
+{
+    /// <summary>The roads that end loose inside the others: they are branches with no edge of their own.</summary>
+    public BranchAxis[] Hidden { get; init; } = [];
+}

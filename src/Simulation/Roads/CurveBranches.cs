@@ -46,7 +46,7 @@ internal sealed class BranchChains
         _widestNeedMm = _unions.Select(union => union.NeedMm).DefaultIfEmpty().Max();
     }
 
-    /// <summary>Whether any branch goes on past the end of its road.</summary>
+    /// <summary>Whether any branch goes on past the end of its road, or ends loose before its cut.</summary>
     public bool GoOn { get; private set; }
 
     /// <summary>The nodes that are not in the set and that a branch would go on through.</summary>
@@ -83,17 +83,32 @@ internal sealed class BranchChains
         var extent = ExtentOf(chain, branch);
         var links = chain.Links.GetRange(0, extent.Taken);
         _chains[(_set.PositionOf(node), extent.Name)] = chain with { Links = links };
+        var endsLoose = EndsLoose(chain, extent.Taken);
         if (extent.Taken == 1 && extent.LimitMm == long.MaxValue)
         {
-            return branch with { SegmentId = extent.Name };
+            GoOn |= endsLoose;
+
+            return branch with { SegmentId = extent.Name, EndsLoose = endsLoose };
         }
 
         GoOn = true;
         var stretches = BranchStretches.UpTo(
             _set.PositionOf(node), links.SelectMany(link => _set.StretchesOf(link.Edge, link.Entry)), extent.LimitMm, extent.IsShared);
 
-        return new(extent.Name, stretches[0].End, branch.WidthMm, stretches[0].SagittaMm) { Continuation = stretches.AsMemory(1) };
+        return new(extent.Name, stretches[0].End, branch.WidthMm, stretches[0].SagittaMm) 
+        {
+            Continuation = stretches.AsMemory(1),
+            EndsLoose = endsLoose,
+        };
     }
+
+    // [PREGUNTA: aplicada la recomendada] A built road left alone before the cut of its junction, by deleting the one that
+    // followed it, is drawn as platform up to its end (story 079b-4). A new one that short, or one the plan splits, is
+    // still no road.
+    private bool EndsLoose(CurveChain chain, int taken) =>
+        chain.IsComplete && taken == chain.Links.Count && chain.LengthMm <= NeedAt(chain.Node)
+        && chain.Links[^1].Edge is { ExistingId: not 0 } last && last.SegmentId == last.ExistingId
+        && _set.BranchesAt(chain.End).Length == 1;
 
     // A branch too short for its cut whose road ends at a node that is not in the set may go on there.
     private void AskForTheEndOf(CurveChain chain)
