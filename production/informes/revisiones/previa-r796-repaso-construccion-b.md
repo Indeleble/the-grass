@@ -1,15 +1,13 @@
 # Previa: `sesion/r796-repaso-construccion-b` (fichas, 2026-12-25, sesión r800)
 
-Revisión de `main...sesion/r796-repaso-construccion-b` (14 fichas), solo lectura, sin `dotnet`. Repaso hasta `a3cd0d29`.
+Revisión de `main...sesion/r796-repaso-construccion-b` (14 fichas), solo lectura, sin `dotnet`. Repaso hasta `35261b26`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-## Hallazgos
-1. **Menor.** `production/stories/caminos/historia-029c-3-pasarela-construir-fija-los-pilares.md`, tabla «Operaciones», fila «Partir al construir un plano que lo toca»: cita el motivo `junction_on_deck`, que no existe. El código es `junction_on_crossing` (`FootbridgePlan.cs:29`, donde la constante se llama `JunctionOnDeck`), como en la 029g y el glosario. Escenario: un test escrito desde la tabla espera ese texto y falla. Arreglo: cambiar el identificador.
-
 ## Cerrados
+- Menor (la 029c-3 citaba `junction_on_deck`): en `35261b26`, ahora `junction_on_crossing`, como `FootbridgePlan.cs:29`.
 - Medio (`ArchitectureTests` en la 088d4) y menor (textos `stone`/`wood` en la 088e2): en `9cfba10d`.
 - Medio (mover una pasarela terminada o cortada en la 029c-3) y menor (series de la 088d4): en `a3cd0d29`. Ahora se rechaza con `NotEditable`, con `EditRoadHandlers.cs` entre sus 3 archivos.
 
