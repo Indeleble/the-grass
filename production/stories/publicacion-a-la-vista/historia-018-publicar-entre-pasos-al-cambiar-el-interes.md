@@ -1,7 +1,7 @@
 # Historia 018: Volver a publicar entre pasos cuando cambia el interés de la vista (en pausa)
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Rama**: sesion/r503-publicacion-018
 > **Capa**: Simulación (publicación) · **Tipo**: Lógica · **Estimación**: S-M
 > **Versión del manifiesto**: 2026-12-12b
@@ -86,3 +86,6 @@ Revisión independiente previa (r504, `production/informes/revisiones/previa-r50
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)
