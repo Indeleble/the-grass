@@ -1,21 +1,17 @@
 # Previa de `sesion/r765-hierba-base` (r766, solo lectura)
 
-Vegetación 002, 004 y 026. Primera pasada: `main...b63a7f23`. Repaso: `b63a7f23..bd2ce0f6` (4 commits).
-Filtro del repaso: `comprobar-premisas` sin hallazgos; `comprobar-deuda` con una EXACTA (TD-406, disparador sin cumplir). Sin `dotnet`: el verde es el de la ficha 026 (`Vegetation` 104/104), no repetido aquí.
+Vegetación 002, 004 y 026. Primera pasada: `main...b63a7f23`. Repasos: `b63a7f23..bd2ce0f6` y `bd2ce0f6..9bd8ee84` (2 commits: m4 y m5).
+Filtro del último repaso: `comprobar-premisas` sin hallazgos. Sin `dotnet`: m4 se ha comprobado leyendo el código.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-## Abiertos
-**m4 (menor, 026, nuevo del arreglo). Reconstruir las celdas de camino cuesta mucho más de lo necesario.** `RoadSurfaceCells.Rebuild` (`src/Simulation/Roads/RoadSurfaceCells.cs:52-57`) llama a `RoadPlanSurface.Strip` con `(_, _) => 0`. La función no usa las cotas, pero sus argumentos se calculan igual: `Strip` (`RoadPlanSurface.cs:53-56`) ejecuta `RoadPlanTopology.ClosestOn(axis, cell.Centre)` en cada celda. Eso recorre todo el eje y reserva una lista de candidatos por celda (`RoadPlanTopology.cs:110-111`), y además se monta un `ImmutableArray<TargetCell>` que se tira.
-- Escenario: el coste es celdas × puntos del eje, sobre la red entera, y se repite en la primera consulta tras cualquier cambio de la red (cualquier transición de cualquier tramo). En tramos largos y curvos domina la reconstrucción.
-- Arreglo, solo en `RoadSurfaceCells.cs` (la historia sigue en 5 archivos): `PathFootprint.Cells(StrokeBand.Rectangles(axis, ancho), [eje], …)` y `RoadPlanSurface.CellsOf`, las mismas celdas que `Strip` sin las cotas. No sirve `CellsUnder`: deja fuera las celdas que solo cruza el eje. Es un `refactor(...)`; los tests actuales cubren el resultado.
-- El resto está bien: la consulta por celda es una comparación y un `HashSet`, y la red solo se recorre cuando cambia `Revision`.
+## Cerrados en el último repaso
+- **m4** (`dc3f55aa`): `RoadSurfaceCells.AddStripCells` (`src/Simulation/Roads/RoadSurfaceCells.cs:61-70`) usa los mismos rectángulos, el mismo eje y el mismo `CellsOf` que `RoadPlanSurface.Strip`, así que da las mismas celdas, también las que solo cruza el eje. Ya no busca el punto más cercano del eje ni reserva listas por celda. Va en un `refactor(...)` aparte y solo toca ese archivo.
+- **m5** (`9bd8ee84`): la 029 tiene un criterio que compone `FreeCells` con todos los dueños reales, incluidos `RoadSurfaceCells` e `IRoadDecks` si la 010d ya está hecha, y pide un test en la partida sobre un camino empezado. No añade archivos a la historia.
 
-**m5 (menor, deuda solucionable; se me pasó en la primera pasada). La 029 no recoge en sus criterios el cableado de `FreeCells`.** `historia-029-hierba-en-la-partida.md:28-35` no nombra `FreeCells`, sus dueños ni `RoadSurfaceCells`; hoy el destino es solo una frase de la revisión de la 026. Sin criterio, la hierba puede montarse sin el lector de caminos (es opcional) y crecer sobre ellos. Arreglo: un criterio en la 029 que componga `FreeCells` con todos los dueños reales, incluido `RoadSurfaceCells`, y con `IRoadDecks` si caminos 010d ya está hecha, con un test en la partida sobre un camino.
-
-## Cerrados en el repaso
+## Cerrados antes
 - **S1:** `RoadSurfaceCells` lee la franja de la red, con encargo o sin él, y `RoadFootprints` no cambia. Tests sobre una `RoadNetwork` real: estados, tramo partido y pasarela. `Split`, `Transition`, `SetWaterCut`, borrado y carga suben `Revision`.
 - **Pasarela:** decisión del usuario anotada en la 026; la conexión queda en CA-H010d-R4.
 - **m1:** `IsFree_OfAFloodedCell_IsFalse` produce el estado Inundado y lo comprueba.
@@ -24,10 +20,33 @@ Deuda solucionable pendiente: 2
 - P-V anotado como resuelto en la épica; 002, 004 y 026 ya figuran `Implementada`.
 
 ## Queda apuntado (no se puede cerrar en la rama)
-- Medir el coste en la partida: historias 028 y 029.
-- Saber qué tramo es pasarela: la red no lo guarda aún (caminos 010d, CA-H010d-R4). Hasta entonces bajo una pasarela no crece hierba.
-- Cultivo en curso (CA-64) y especies que germinan en agua (037): esperan a esos sistemas.
-- TD-406: primer mod o contenido con un sustrato de suelo.
+| Qué | Por qué no ahora | Destino |
+|---|---|---|
+| Medir el coste en la partida | La hierba aún no tiene paso diario ni está montada | Criterios de rendimiento de la 028 y la 029 |
+| Saber qué tramo es pasarela; hasta entonces no crece hierba debajo | La red no lo guarda | Caminos 010d, CA-H010d-R4 |
+| Edificios en `FreeCells` | No existen; ningún código de producción implementa `IRoadObstacleReader` | Criterio de la 029 («dueños reales»): si al hacerla siguen sin existir, no se montan |
+| Cultivo en curso (CA-64) y especies que germinan en agua | Faltan esos sistemas | Cultivos y vegetación 037 |
+| TD-406 | Disparador sin cumplir | Primer mod o contenido con un sustrato de suelo |
 
 ## Para la principal
-- Glosario: faltan los identificadores de `vegetation.jsonc` (`herb_*`, `min_soil_factor_herb`, `substrate_fertility`).
+**Verde tras m4, sin constancia.** El último anotado (`Vegetation` 104/104, ficha 026) es anterior a `dc3f55aa`, y ni la ficha ni el commit registran otro. Lo cubre la batería completa al integrar; los tests que miran este código son `FreeCellsRoadTests`.
+
+**Glosario, al integrar.** Faltan estos identificadores de `data/ecology/vegetation/vegetation.jsonc`:
+
+| Español (especificación) | Inglés |
+|---|---|
+| `f_suelo_min_herb` | `min_soil_factor_herb` |
+| `h_min_pct` (herbácea) | `herb_min_moisture_pct` |
+| `h_max_pct` (herbácea) | `herb_max_moisture_pct` |
+| `margen_humedad_pct` (herbácea) | `herb_moisture_margin_pct` |
+| `tau_humedad_dias` (herbácea) | `herb_moisture_memory_days` |
+| `fertilidad_min` (herbácea) | `herb_min_fertility` |
+| `fertilidad_opt` (herbácea) | `herb_optimal_fertility` |
+| `tolerancia_sombra_herb` | `herb_shade_tolerance` |
+| `kc_herb` | `herb_crop_coefficient` |
+| `crecimiento_herb_dia` | `herb_growth_per_day` |
+| `agostamiento_herb_dia` | `herb_withering_per_day` |
+| `biomasa_herb_kg_m2` | `herb_biomass_kg_m2` |
+| fertilidad de cada sustrato (F de F3) | `substrate_fertility`, con `substrate` y `fertility` |
+
+`fertility` ya está en el glosario como la fertilidad por edad de los colonos: conviene distinguir los dos usos.
