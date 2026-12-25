@@ -1,6 +1,6 @@
 # Historia 030: Una unión sobre un tramo en reemplazo se rechaza
 
-> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-25) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo M1 (medio) de `2026-12-19-caminos-revision-independiente.md` (r357): `RoadPlanEvaluator.cs:240-246` (`CutsOfUnfinishedRoads` solo rechaza ConfirmedNotStarted, UnderConstruction y Blocked); `RoadNetwork.cs:230-252` (`Split` copia a las partes el estado y el sustituto); `RoadNetwork.cs:197-209` (`EndReplacementsBy` pasa a Replaced todo lo que espera a ese sustituto).
 > **Especificación**: `caminos` (aprobada), D78 (la T solo sobre lo terminado y estable) · **ADR**: ADR-0001
 
@@ -35,3 +35,6 @@ Depende de: 004, 010b-3, 011 (hechas). Registro: `hallazgos-abiertos.md` (r357).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria-b.md (commit 31efb7c3), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25); Verde final acreditado por r775; bateria 2026-12-25-bateria-b
