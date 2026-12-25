@@ -378,7 +378,7 @@ public static class JunctionBuilder
                 axes[i].PointAt(reach, BranchSide.Left),
                 next.PointAt((long)corners[i].NextReach, BranchSide.Right),
                 corners[i].SagittaMm);
-            if (axes[i].GoesOn || next.GoesOn)
+            if (Bends(axes[i]) || Bends(next))
             {
                 KeepOff(axes[i], reach, BranchSide.Left, arc);
                 KeepOff(next, (long)corners[i].NextReach, BranchSide.Right, arc);
@@ -402,8 +402,11 @@ public static class JunctionBuilder
         return ring;
     }
 
-    // The arc of a corner touches the edges of two roads that go straight on. Where one of them bends past a node of a
-    // curve the arc would take a sliver off the width of either, so there the corner follows the edge (story 079b).
+    // Whether the road may leave its first direction: it starts in an arc or goes on past its first line.
+    private static bool Bends(BranchAxis axis) => !axis.IsStraight || axis.GoesOn;
+
+    // The arc of a corner touches the edges of two roads that go straight on. Where one of them bends the arc would take
+    // a sliver off the width of either, so there the corner follows the edge (story 079b).
     private static void KeepOff(BranchAxis axis, long reach, BranchSide side, Mm2[] arc)
     {
         for (var i = 1; i < arc.Length - 1; i++)
