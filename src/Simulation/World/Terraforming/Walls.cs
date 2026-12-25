@@ -309,32 +309,35 @@ internal static class WallPlan
         var planned = new PlannedWall[walls.Length];
         for (var at = 0; at < planned.Length; at++)
         {
-            var (cells, sent, material, asked, flatCrown, _) = walls[at];
-            var facing = WithoutSense(sent);
-            var (dx, dz) = StepGeometry.Offset(facing);
-            var sections = ImmutableArray.CreateBuilder<PlannedSection>();
-            for (var position = 0; position < cells.Length; position++)
-            {
-                var cell = cells[position];
-                TryStep(terrain.Shape, cell, (dx, dz), out var one);
-                TryStep(terrain.Shape, cell, (-dx, -dz), out var other);
-                var bottom = levelOf(cell);
-                var drop = Math.Max(levelOf(one).Units, levelOf(other).Units) - bottom.Units;
-                var height = asked ?? WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
-                var crown = flatCrown ?? new Elevation(bottom.Units + height);
-                if (crown.Units > bottom.Units)
-                {
-                    sections.Add(new PlannedSection(cell, bottom, crown)
-                    {
-                        LengthMm = LengthMmAt(walls[at], position),
-                    });
-                }
-            }
-
-            planned[at] = new PlannedWall(facing, material, cells, sections.ToImmutable()) { FlatCrown = flatCrown };
+            planned[at] = Plan(terrain.Shape, parameters, levelOf, walls[at]);
         }
 
         return planned;
+    }
+
+    private static PlannedWall Plan(
+        GridShape shape, TerraformingParameters parameters, Func<CellIndex, Elevation> levelOf, in WallLine wall)
+    {
+        var (cells, sent, material, asked, flatCrown, _) = wall;
+        var facing = WithoutSense(sent);
+        var (dx, dz) = StepGeometry.Offset(facing);
+        var sections = ImmutableArray.CreateBuilder<PlannedSection>();
+        for (var position = 0; position < cells.Length; position++)
+        {
+            var cell = cells[position];
+            TryStep(shape, cell, (dx, dz), out var one);
+            TryStep(shape, cell, (-dx, -dz), out var other);
+            var bottom = levelOf(cell);
+            var drop = Math.Max(levelOf(one).Units, levelOf(other).Units) - bottom.Units;
+            var height = asked ?? WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
+            var crown = flatCrown ?? new Elevation(bottom.Units + height);
+            if (crown.Units > bottom.Units)
+            {
+                sections.Add(new PlannedSection(cell, bottom, crown) { LengthMm = LengthMmAt(wall, position) });
+            }
+        }
+
+        return new PlannedWall(facing, material, cells, sections.ToImmutable()) { FlatCrown = flatCrown };
     }
 
     // Shared out as the faces of a ditch are (ADR-0020 D2): it adds up to the line exactly, and a cell without a
