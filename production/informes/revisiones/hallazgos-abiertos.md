@@ -64,7 +64,7 @@ Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 03
 | 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); ya ocurre: «Descartar» se activa en cuanto hay plano (r722) | medio | 018b-2c | Cerrado en el código: `DialogInputGuard.cs:31-51`, montado en `ValleyView.cs:194-210`; lo consultan `CameraNode.cs:90,173,207` y `RoadToolNode.cs:201` (018b-2c Implementada: falta que el usuario lo mire) |
 | 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | con el hallazgo 11 de r295 (disparador: el selector de idioma) | Abierto |
 | 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Abierto |
-| 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | herramientas-de-trazado 091 | Abierto |
+| 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | herramientas-de-trazado 091 | Cerrado (2026-12-25, r808) |
 
 ## Revisión previa de r343 (herramientas 018b-1a; 2026-12-19)
 Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arreglan en ella; aquí queda lo que sale de la rama.
