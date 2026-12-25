@@ -1,31 +1,33 @@
-# Revisión previa: r804-herramientas-098 (`main...sesion/r804-herramientas-098`, `9393409f`)
+# Revisión previa: r804-herramientas-098 (`main...sesion/r804-herramientas-098`, `d05ad6f0`)
 
-> **Fecha**: 2026-12-25 · **Sesión**: r805 (solo lectura, sin `dotnet` ni subagentes) · **Pasada**: 1.ª
+> **Fecha**: 2026-12-25 · **Sesión**: r805 (solo lectura, sin `dotnet` ni subagentes) · **Pasada**: 2.ª (la 1.ª, sobre `9393409f`, dio 4 hallazgos y 2 deudas)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 2
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 0
 
-Método: lectura del código y un port a Python (temporal, fuera del repo) de `Outline`, del troceo de lados y del corte en triángulos, con trazos al azar de 2 a 20 m de ancho. Mide el algoritmo portado, no el binario: cada arreglo empieza por su test en C#.
+El código está bien: los dos hallazgos son menores, de comentarios y fichas, y no cambian ningún comportamiento. Caben en un commit `docs(...)`; el repaso es leer ese diff.
 
-## Hallazgos
-1. **Medio. Un trazo casi recto pierde el anillo único y se dibuja entero por piezas solapadas** (`StrokeBand.cs`, `Fits`). El vértice interior, redondeado a 1 mm, cae a veces una fracción de milímetro antes del inicio de la cuerda, y `onAfter >= 0` no lo tolera. Ejemplo con 2 m: (18450, 44724), (17755, 42646), (9982, 19453), quiebro de 0,035°. Con 2 m falla en torno al 50 % de los quiebros de 0,003°, el 25 % de los de 0,03° y casi ninguno desde 0,1°; con más ancho, menos. Un solo quiebro así oscurece el trazo entero y le pone bordes internos. Incumple CA-H098-2 (ahí un anillo cabe).
-   Arreglo probado en el port: admitir en `onAfter` 2 mm por detrás del inicio (`-2 · longitud`). De 500 trazos casi rectos, los partidos bajan de 185 a 0, todos simples y triangulados enteros. Test: el ejemplo y un barrido de quiebros de 0,002° a 0,6°.
-2. **Medio. En el dibujo por piezas, un triángulo de cierre muy fino no se triangula entero** (`StrokeBand.cs`, `Outline`, filtro `DoubleArea > 0`). Con ancho de más de 4 m sus lados se trocean cada 2 m, los puntos redondeados coinciden y `PlanMesh.Failure` avisa. Ejemplo con 8 m: (36619, 30586), (29506, 33698), (24250, 35998), (-2744, 47804), (-26221, 57468), (-47017, 66047), (-67232, 74390). Falla con esquinas exteriores a 1-2 mm (6 y 10 m de ancho) y hasta 4 mm (20 m). Incumple CA-H098-3b. El arreglo del 1 no lo cierra: basta un quiebro cerrado o un lazo en otro punto del trazo.
-   Arreglo: no dar como pieza los triángulos de cierre finos; el umbral de 2 mm de `AddOuter` no llega para 20 m. Test en `TrenchMarksTests` con quiebro casi recto más lazo, a 8 y 20 m.
-3. **Menor. La banda se sale del mapa** (`TrenchMarks.cs`, `BandOf`). Las celdas se recortaban a la rejilla; `Outline` no. Un trazo junto al borde, o su fantasma, se dibuja hasta medio ancho (10 m con 20 m) fuera del mapa, flotando a la altura de la última celda (`TerrainHeightSampler.HeightAt` satura). La ficha no lo decide.
-   Arreglo: recortar al rectángulo del mapa. Las piezas de `Polygons` son convexas y se recortan sin casos raros, si se admite que ahí se vea por piezas; si no, recortar el anillo.
-4. **Menor. Comentarios que contradicen el código** (`StrokeBand.cs`). `Predicates` define izquierda y antihorario vistos en el mapa, con +Z al sur: producto vectorial negativo. `Outline`, `Anticlockwise`, `DoubleArea`, `Chord.At`, `Chord.Turn`, `SingleRingOf` y los comentarios previos de `Chord` y `BevelTo` llaman así a lo contrario: el anillo del test de la L va en horario en el mapa. El dibujo sale bien porque Presentation usa el signo positivo. Corregir todos a la vez y decir qué signo es. De paso: la línea 35 mide 135 caracteres, y la ficha dice «Producción: 4» y lista 5.
+## Hallazgos abiertos
+1. **Menor. La ficha geometria-compartida 030 repite trabajo que ya tiene historia.** Pide medir y dar veredicto de TD-214, pero en `sesion/r691-079b` (sin integrar) la 028 y la 029 ya la pagan entera sin medir: `CheckAngles` deja de muestrear y `Merge` construye los ejes una vez. Tal cual, la 030 mide código que esas dos quitan.
+   Arreglo: dejarla solo para TD-244 (título, contexto, criterios 1 y 3, cabecera), decir que TD-214 va en 028 y 029, y que depende de ellas. En la ficha 098, «Deuda», el mismo destino para TD-214.
+2. **Menor. Textos desfasados o sin arreglar de la 1.ª pasada.**
+   - `StrokeBand.cs:37` mide 133 caracteres (era el «de paso» del hallazgo 4) y `TrenchMarks.cs:18`, nueva, 131. Repartir las dos líneas.
+   - Ficha 098, «Archivos»: dice 6 de producción y son 5. `ValleyView.cs` ya no cambia frente a `main` y de `TrenchSight.cs` solo cambia un comentario. En `TrenchMarks.cs` aún dice que `shape` se quita, y sigue la nota del «quinto archivo».
+   - Ficha 098, «Deuda» (las dos secciones): TD-534 ya no sale, porque no se toca `ValleyView.cs`; `JunctionLimits.cs` no «solo cambia de visibilidad», pierde `JunctionOverlap`.
+   - Ficha 098, CA-H098-1: «antihorario» es horario en el mapa (producto vectorial positivo), como ya dice el código.
 
-## Deuda solucionable
-- **TD-213, parte de `JunctionOverlap`** (EXACTA, S; su disparador es tocar `JunctionLimits.cs`): merece archivo propio y ahora la usa también `StrokeBand`. La ficha solo justifica `BranchAxis`, que ya saca `r691-079b`; esa rama no toca `JunctionLimits.cs`. Moverla en un `refactor(...)` aparte. Sería el sexto archivo de producción: según «Antes de integrar» 3, va como arreglo en la rama.
-- **`SingleRingOf`** pasa de 30 líneas (lo admite la ficha): sacar el paso de un quiebro a su función.
+## Cerrado de la 1.ª pasada
+- **1 (casi recto)**: margen de 2 mm en `Fits`. **2 (piezas finas)**: filtro `Drawable`, que crece con el ancho. **3 (borde del mapa)**: recorte del anillo, y por piezas si al recortarlo deja de ser simple. **4 (sentido de giro)**: comentarios coherentes con el signo, salvo lo del hallazgo 2.
+- **Deuda**: `JunctionOverlap` en su archivo, sin cambiar el código; el paso de un quiebro, en `Sides.TryBend`.
+- Cada arreglo tiene su test en un commit anterior, con la aserción que falla anotada; el refactor va aparte.
+
+## Cómo se ha comprobado
+Port a Python (temporal, fuera del repo) de `Outline`, el recorte, el filtro, el troceo de lados y el corte en triángulos. Mide el algoritmo portado, no el binario. Unos 6.300 trazos de 2 a 20 m de ancho: al azar junto a los cuatro bordes y en las esquinas, con el borde de la banda a ± 40 mm del límite del mapa, casi rectos con y sin lazo, y quiebros de 0,002° a 0,6°.
+- Todos los anillos simples y triangulados enteros; los 956 quiebros casi rectos, un solo anillo.
+- En 1.229 trazos, lo dibujado cubre lo mismo que `Polygons` dentro del mapa (150 puntos por trazo, sin contar los que caen a menos de 30 mm de un borde).
+- `Cells` y `Polygons` no cambian: comando, huella y hash iguales. `comprobar-premisas` y `comprobar-historia`, limpios. `git merge-tree`, sin conflictos con `main` ni con `r691-079b`. El verde es el que declara la ficha.
 
 ## Queda apuntado (no se puede ahora)
-- Piezas solapadas más oscuras (cruces, lazos, quiebros cerrados, fantasma): historia 101. TD-534: historia render 041. TD-214 y TD-244: piden medir, y aquí no se compila.
-
-## Comprobado y conforme
-- `Cells` y `Polygons` no cambian: comando, huella y hash iguales. `Outline` solo la llama Presentation.
-- En unos 1900 trazos con anillo único del port: siempre simple, triangulado entero y con la misma cobertura que `Polygons`.
-- Clases, marcas, avisos y caché, iguales. `CellOutline` retirado sin restos. Test antes que implementación; refactor aparte.
-- `comprobar-premisas` y `comprobar-historia`, limpios; `git merge-tree` con `main`, sin conflictos. El verde es el que declara la ficha.
+- Piezas solapadas más oscuras: historia 101. TD-244: historia 030, pide medir en reposo. TD-214 y el resto de TD-213 (`BranchAxis`): `r691-079b`, sin integrar, y sus 028 y 029.
+- Para la principal: al integrar, TD-244 pasa a `JunctionOverlap.cs` en el registro, y la 030 entra en la tabla de su épica.
