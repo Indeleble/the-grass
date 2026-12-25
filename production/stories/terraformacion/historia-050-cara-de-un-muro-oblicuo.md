@@ -33,7 +33,7 @@ Producción: 3 (≤ 5), recontados contra `82291af3` (r776).
 No espera a nada. Va antes de la 050b y de la 088d.
 
 ## Fuera de alcance
-El muro ya levantado (subida al estado, demolición y piedra comprometida): [050b](historia-050b-el-muro-levantado-conserva-su-largo.md), que va justo detrás y **antes de cerrar la 088d**. Hasta la 050b, demoler o contar la piedra de un muro oblicuo sigue midiendo por orientación. El largo por tramo al ampliar torciendo (épica muros-editables).
+El muro ya levantado (subida al estado, demolición y piedra comprometida): [050b](historia-050b-el-muro-levantado-conserva-su-largo.md), que va justo detrás y **antes de cerrar la 088d3**. Hasta la 050b, demoler o contar la piedra de un muro oblicuo sigue midiendo por orientación. El largo por tramo al ampliar torciendo (épica muros-editables).
 
 ## Deuda
 TD-482: se paga entre esta y la 050b.

@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: la que dé la principal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red publicada de la partida pasa por `RoadFieldTracker` (022), la bomba `RoadFieldUploadPump` (023a) y el adaptador (023b-1/023b-2) dentro de la escena del valle. Es lo que hace **visible lo que el jugador confirma** con la herramienta (018b-2a).
@@ -52,7 +52,7 @@ Hechos del código (2026-12-22):
 - src/Presentation/View/RoadFieldTile.cs (CA-H023c-5, sin LINQ)
 - src/Game/Valley/ValleyView.cs (de 019a: monta `ValleyRoadField`)
 
-4 archivos de producción, recontados el 2026-12-24 contra `main` en `9b27c417`. `RoadFieldTracker.cs` no se toca: su `Update` asigna, pero ya solo corre una vez por red nueva. `RoadFieldSample.cs` y `ShowSampleRoads` no existen: la muestra es la de la 023b-2. Tests: `tests/Presentation.Tests/View/ValleyRoadFieldTests.cs` (nuevo), `RoadFieldTests.cs`, `ValleyTerrainFeedTests.cs`.
+4 archivos de producción, recontados el 2026-12-25 contra `main` en `82291af3`. `RoadFieldTracker.cs` no se toca: su `Update` asigna, pero ya solo corre una vez por red nueva. `RoadFieldSample.cs` y `ShowSampleRoads` no existen: la muestra es la de la 023b-2. Tests: `tests/Presentation.Tests/View/ValleyRoadFieldTests.cs` (nuevo), `RoadFieldTests.cs`, `ValleyTerrainFeedTests.cs`.
 
 **Lo que falla hoy**: `ValleyTerrainFeed.cs:87-106` aplica cada publicación sin leer `PublishedRoadNetwork`, y nada de `src/` crea `RoadFieldTracker` ni `RoadFieldUploadPump`: el camino confirmado no se pinta.
 

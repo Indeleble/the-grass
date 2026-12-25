@@ -15,9 +15,9 @@ Decisión del usuario (2026-12-24): «mantenga la altura inicial y siempre bajar
 **Ensamblados**: Presentation y Game · **APIs de Godot**: `ArrayMesh`, `MeshInstance3D`
 
 ## Criterios de aceptación
-- [ ] CA-H088d3-1: una función pura (`WallProfile`, test antes que la implementación) da, a lo largo de la línea, los puntos de suelo y la coronación = suelo de la celda del primer punto + altura: cota superior constante, inferior la del suelo, y ningún paño donde el suelo alcanza la coronación. La altura del suelo entra como función; no reserva memoria por fotograma cuando nada cambia.
+- [ ] CA-H088d3-1: una función pura (`WallProfile`, test antes que la implementación) da, a lo largo de todos los trazos, los puntos de suelo y una sola coronación = suelo de la celda del primer punto del primer trazo + altura: cota superior constante, inferior la del suelo, y ningún paño donde el suelo alcanza la coronación. Marca los paños donde coronación − suelo pasa de la altura máxima del material, que recibe como entrada (D100). El test incluye dos trazos con suelos de partida distintos y un paño que pasa del máximo. La altura del suelo entra como función; no reserva memoria por fotograma cuando nada cambia.
 - [ ] CA-H088d3-2: con Muro y antes de confirmar, se ve el muro translúcido en alzado, de la coronación recta hasta el suelo, sin huecos debajo, también con el tramo fantasma hasta el cursor. Junto al cursor, la altura.
-- [ ] CA-H088d3-3: si el plano es No construible, el alzado sale con el color de no construible y el panel dice el motivo.
+- [ ] CA-H088d3-3: si el plano es No construible, el panel dice el motivo y el alzado sale con el color de no construible. Con `wall_too_high`, solo llevan ese color los paños que marca `WallProfile`, para que se vea cuál se pasa (D100).
 - [ ] CA-H088d3-4: AvPág y RePág (las acciones `height_step_up` y `height_step_down`) suben y bajan la altura con Muro; la rueda de ancho no hace nada.
 - [ ] CA-H088d3-5: con un plano de la otra clase (088d2, CA-3), el clic no añade punto.
 - [ ] Captura (la revisa el usuario), semilla anotada: el alzado sobre el cauce antes de confirmar, y el agua embalsada después. Qué debe mirar: ¿se entiende sin explicación hasta dónde llegará el agua y que el muro apoya en el suelo?
