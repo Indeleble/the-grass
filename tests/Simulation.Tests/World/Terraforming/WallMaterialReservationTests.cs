@@ -221,6 +221,22 @@ public class WallMaterialReservationTests
         Assert.Equal(10 * CubicMetre, game.Committed(stockpile));
     }
 
+    // CA-H047-1 and rule 4: the stone is committed with the stone walls only.
+    [Theory]
+    [InlineData(Stone, 0L)]
+    [InlineData(Wood, 10 * CubicMetre)]
+    public void Release_WithStoneAndWoodWalls_OnlyTheStoneWallsHoldTheStone(byte stalledWall, long committed)
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], (Stone, Cell(10, 10)), (Wood, Cell(10, 20)));
+        game.Apply(cuts[0]);
+
+        game.Release(30 * DayMs, walls[stalledWall]);
+
+        Assert.Equal(committed, game.Committed(stockpile));
+    }
+
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
 
     // Cells cut one metre into rock: 4 m3 of stone each.
@@ -319,11 +335,15 @@ public class WallMaterialReservationTests
         }
 
         /// <summary>One order with several cuts and one stone wall in each of the given cells.</summary>
-        public (SegmentId[] Cuts, SegmentId[] Walls) CutsAndWalls(CellIndex[][] cuts, params CellIndex[] walls)
+        public (SegmentId[] Cuts, SegmentId[] Walls) CutsAndWalls(CellIndex[][] cuts, params CellIndex[] walls) =>
+            CutsAndWalls(cuts, [.. walls.Select(cell => (Stone, cell))]);
+
+        public (SegmentId[] Cuts, SegmentId[] Walls) CutsAndWalls(
+            CellIndex[][] cuts, params (byte Material, CellIndex Cell)[] walls)
         {
             var id = _orders.Create(
-                [.. walls.Select(WallSegment), .. cuts.Select(Dig)],
-                walls: [.. walls.Select(cell => Planned(Stone, cell))]);
+                [.. walls.Select(wall => WallSegment(wall.Cell)), .. cuts.Select(Dig)],
+                walls: [.. walls.Select(wall => Planned(wall.Material, wall.Cell))]);
             var segments = _orders.Segments.Of(id).ToArray();
             return (segments[walls.Length..], segments[..walls.Length]);
         }
