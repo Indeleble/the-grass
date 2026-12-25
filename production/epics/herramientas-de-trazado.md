@@ -139,7 +139,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088d3 | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3-muro-libre-en-el-valle.md) | Game | UI | Bloqueada (088d2 y 097) | 088d2, 097 |
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Bloqueada (terraformación 050c) | 050c |
 | 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3, 088d4) | 088d3, 088d4 |
-| 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Lista | 088c |
+| 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Implementada | 088c |
 | 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Lista | 098 |
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Lista | 088c |
 | 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Lista | 099, 100 |
