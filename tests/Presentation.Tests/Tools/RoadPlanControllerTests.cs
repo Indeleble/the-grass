@@ -379,6 +379,22 @@ public class RoadPlanControllerTests
         _network.Transition(section, RoadSectionState.Built);
     }
 
+    // The margin of the region already holds one chunk around the plan: the reach is not added on top of it.
+    [Fact]
+    public void Declare_DoesNotAddTheMarginToTheReachOfTheBanks()
+    {
+        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40);
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        _plan.PlacePoint(2, 40);
+        _plan.PlacePoint(126, 40);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // The banks reach 42.75 m, to row 2 of chunks: row 3 would hold nothing a query reads.
+        Assert.Equal(Enumerable.Range(0, 12), interest.ToolRegionChunks);
+    }
+
     // The controller asks first for the executor of the view and then for that of the revalidation.
     private RoadPlanController NewController(IRoadRulesReader? rules, bool holdTheView = false)
     {
