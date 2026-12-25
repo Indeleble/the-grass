@@ -17,8 +17,10 @@ Los criterios valen igual para un muro de piedra y para uno de madera. Cada caso
 - [ ] CA-H051-5: se saltan el acopio con agua, el que está bajo la huella de un encargo sin terminar (también la del propio encargo de demoler) y el que está sin preparar.
 - [ ] CA-H051-6: la celda del que recibe queda cerrada al paso; un origen automático que se queda sin contenido ni reservas desaparece y sus celdas se abren; uno colocado por el jugador se queda.
 - [ ] CA-H051-7 (conservación): el total de cada material (acopios y existencias) es el mismo antes y después, también demoliendo una parte y luego el resto, y tras dos ciclos de levantar y demoler (CA-05b). Solo se mueve lo demolido: la reserva de las secciones en pie y lo libre o comprometido que ya había en el origen no cambian.
-- [ ] CA-H051-8 (determinismo): dos ejecuciones iguales, con varias fuentes y un empate, dan el mismo contenido por acopio y el mismo hash de estado. Sin demoliciones el hash no cambia.
+- [ ] CA-H051-8 (determinismo): dos ejecuciones iguales, con varias fuentes y un empate, dan el mismo contenido por acopio y el mismo hash de estado. Sin demoliciones, el punto del día 1 12:00 no cambia.
 - [ ] CA-H051-9 (madera): con un muro de madera cuya reserva salió de las existencias de la colonia, toda la madera acaba libre en el acopio con sitio más cercano, también en uno automático si no hay otro; las existencias pierden esa cantidad.
+- [ ] CA-H051-10 (reserva que vino de un corte): con un muro cuya piedra salió de lo comprometido por un corte de su lote, y otro muro del lote aún sin material, demoler el primero deja la piedra libre en el acopio más cercano; lo comprometido por el corte (`Segments.CommittedOf`) no cambia y el otro muro puede reservarla. Fallo inicial: la aserción de la cantidad libre.
+- [ ] CA-H051-11 (origen no admisible): si el acopio de origen está con agua o bajo la huella de un encargo sin terminar, el material recuperado sale igual hacia el más cercano admisible; el resto de su contenido no cambia.
 
 Tests que fijan el comportamiento antiguo y se corrigen en `WallDemolitionTests`: `Run_AWallWithItsStoneReserved_FreesItAndStockpilesNoMore` y `Run_RepeatedCyclesOfReservedWalls_NeverIncreaseTheStone` (esperan la piedra en las existencias y 0 en acopios). Los casos de madera son nuevos.
 
