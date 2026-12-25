@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] `ICellMoisture` da la H de la foto del día y dice si hay foto. Sin humedad (partida con agua en GPU hasta hidrología 039e) lo dice: 0 % no se confunde con «no hay dato».
 - [ ] `soil_moisture` sale de los sistemas ausentes cuando hay foto.
-- [ ] Con foto de H, la partida no retiene la memoria de la cercanía (040): la 029 no la crea y, si la 021b la usa para la hierba inicial, se suelta después. Las dos juntas pasarían del tope de 128 MB (ADR-0008 D9: hasta 8 MB de la cercanía ocupan el sitio de la foto de H). Con un test.
+- [ ] Con foto de H, la partida no retiene la memoria de la cercanía (040): la 029 no la crea (soltarla tras la hierba inicial es de la 021b). Las dos juntas pasarían del tope de 128 MB (ADR-0008 D9: hasta 8 MB de la cercanía ocupan el sitio de la foto de H). Con un test.
 - [ ] En el cierre del día d todos leen la foto de d; un doble que la entrega tarde no cambia el hash.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 

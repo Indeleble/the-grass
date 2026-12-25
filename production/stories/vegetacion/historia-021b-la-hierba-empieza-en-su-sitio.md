@@ -28,6 +28,7 @@
 - [ ] En una partida sin río (`River = false`, SimCli `--no-river`) también se coloca: sin agua en el mapa, la H_ef de cada celda es la del suelo seco (10 %) y h es su objetivo, 0. Con su test.
 - [ ] Ocurre una sola vez: cargar un guardado no la repite (cargar no pasa por `SettleWater`).
 - [ ] Con una semilla fija, en el paso 0 hay hierba en la ribera y no a 12 m o más del agua. También con el solver de la tarjeta gráfica: el agua asentada la calcula la CPU.
+- [ ] Con foto de H, si la hierba inicial usa la cercanía (040), la partida suelta su memoria después de colocarla: las dos juntas pasarían del tope de 128 MB (ADR-0008 D9). Sin foto, la cercanía se conserva. Con un test.
 - [ ] Rendimiento: ≤ el de un paso diario (028).
 
 ## Notas de implementación
