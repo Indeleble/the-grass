@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -186,6 +187,7 @@ public sealed class RoadPlanPiecesTests
 
             network.Add(Wide, points);
 
+            AssertContoursSimple(Of(plan));
             var planned = Hash(Of(plan));
             var built = Hash(RoadPlanPieces.OfNetwork(network, network.All, Rules));
 
@@ -223,6 +225,48 @@ public sealed class RoadPlanPiecesTests
 
         return [.. points];
     }
+
+    // CA-H068-1: two tight bends whose cuts do not fit in the strip between them, as drawn (mm), and one such bend
+    // beside a junction, whichever way the road is walked.
+    [Theory]
+    [InlineData("100000,100000 120000,100000 106000,110000 126000,110000", null)]
+    [InlineData("126000,110000 106000,110000 120000,100000 100000,100000", null)]
+    [InlineData("100000,100000 100000,106000 90000,101000", "80000,100000 120000,100000")]
+    [InlineData("90000,101000 100000,106000 100000,100000", "80000,100000 120000,100000")]
+    public void TightBendsWhoseCutsDoNotFit_GiveSimpleAnticlockwiseContours(string road, string? across)
+    {
+        var sections = new List<RoadPlanSection> { Road(Wide, PointsMm(road)) };
+        if (across is not null)
+        {
+            sections.Add(Road(Wide, PointsMm(across)));
+        }
+
+        var pieces = Of(Plan([.. sections]));
+
+        AssertContoursSimple(pieces);
+    }
+
+    // CA-H068-1: the bends that do not fit are not drawn, whichever of the two the road reaches first.
+    [Fact]
+    public void TightBendsWhoseCutsDoNotFit_AreCutSquareBetweenThem()
+    {
+        Mm2[] points = PointsMm("100000,100000 120000,100000 106000,110000 126000,110000");
+
+        var pieces = Of(Plan(Road(Wide, points)));
+        var reversed = Of(Plan(Road(Wide, [.. Enumerable.Reverse(points)])));
+
+        Assert.DoesNotContain(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Bend);
+        Assert.Equal(3, pieces.Pieces.Length);
+        Assert.Equal(Hash(pieces), Hash(reversed));
+    }
+
+    internal static void AssertContoursSimple(RoadPieces pieces) =>
+        AssertNoEdgesMeet(pieces, mayOverlap: static (_, _) => true);
+
+    private static Mm2[] PointsMm(string points) => [.. points.Split(' ')
+        .Select(point => point.Split(','))
+        .Select(point => new Mm2(
+            int.Parse(point[0], CultureInfo.InvariantCulture), int.Parse(point[1], CultureInfo.InvariantCulture)))];
 
     // CA-H038-2 (I9): the zigzag of caminomal2.png with a path across its first section.
     [Fact]
@@ -631,13 +675,12 @@ public sealed class RoadPlanPiecesTests
     internal static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
 
     // Previa r506 M1: a stroke of a generator that crosses itself is no section with two nodes to build and
-    // compare, but its pieces and its evaluation still go through the code of 066 and 067 without throwing. Their
-    // contours are not asked to be simple here: two tight bends on a short line already overlap in a stroke that
-    // does not cross itself (story 038), and the simple contours of the rings are those of RoadPlanRingPiecesTests.
+    // compare, but its pieces and its evaluation still go through the code of 066 and 067 without throwing, and
+    // every contour is simple (CA-H068-2).
     internal static void AssertDrawsAndEvaluates(RoadPlan plan, string label)
     {
-        var pieces = Record.Exception(() => Of(plan));
-        Assert.True(pieces is null, $"Pieces throw for {label}: {pieces}");
+        var pieces = Record.Exception(() => AssertContoursSimple(Of(plan)));
+        Assert.True(pieces is null, $"Pieces fail for {label}: {pieces}");
         var evaluation = new PlanEvaluation();
         var evaluating = Record.Exception(() =>
             new RoadPlanEvaluator(Rules).Evaluate(plan, new RoadTestWorld(new PieceTestNetwork(), TestTerrain.Flat), evaluation));

@@ -1,7 +1,7 @@
 # Historia 068: Dos quiebros muy cerrados en un tramo corto no dan una tira invertida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2026-12-24, sesión r759: 1 archivo de producción; el primer paso sigue siendo reproducir el caso mínimo, ver «Premisa a verificar»)
+> **Estado**: En curso (sesión r797, rama `sesion/r797-herramientas-068`)
 > **Capa**: Simulación (piezas del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -31,6 +31,13 @@ El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).
 
 ## Dependencias
 - Depende de: 066 y 067 integradas (los generadores).
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanPiecesTests|FullyQualifiedName~StraightStrokeTests" -m:1`): premisa reproducida, 5 fallan y 62 pasan.
+- `TightBendsWhoseCutsDoNotFit_GiveSimpleAnticlockwiseContours` (caso mínimo): `Strip 4611686018427387904/1 is not anticlockwise`.
+- `TightBendsWhoseCutsDoNotFit_AreCutSquareBetweenThem`: `Assert.DoesNotContain() Failure: Filter matched in collection` (se dibujan los dos quiebros).
+- `StrokesWithNeighboursInLineOrTurningBack_NeverThrowAndBuildAsPlanned`: `Strip …/3 is not anticlockwise`.
+- `GridStrokes_RoundWithoutThrowingWithinTheRadius_AndBuildAsPlanned`: `Pieces fail for …: edges … meet`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
