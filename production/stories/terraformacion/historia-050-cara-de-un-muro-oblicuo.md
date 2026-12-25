@@ -1,6 +1,7 @@
 # Historia 050: La cara de un muro oblicuo, en el pedido y en el plano
 
-> **Épica**: terraformacion · **Estado**: En curso · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Rama**: `sesion/r806-terraformacion-050`
 > **Origen**: TD-482 (`production/informes/deuda-tecnica.md`), tanda A1 de `triaje-deuda-y-errores-2026-12-24.md`
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y 9a, F5 · **ADR**: ADR-0016 (aprobado)
 
@@ -19,16 +20,18 @@ La cara de cada celda de muro sale de una de las 8 orientaciones (`Walls.cs`, `S
 
 ## Criterios de aceptación
 Cifras de `data/`; los tests no las escriben.
-- [ ] CA-H050-1: un muro libre recto en oblicuo (30°), de altura constante y con segmento en todas sus celdas, con `LengthMm` = `L`: los largos de `PlannedSection` suman `L`, el trabajo de cada segmento es el de `FaceAreaCm2(su largo, su altura)` y la suma de las caras difiere de `L` × altura en menos de 1 cm² por segmento (truncado de `FaceAreaCm2`). Fallo inicial: la aserción del trabajo, que hoy sale de 2 m o 2,828 m por celda. El material se comprueba en la 050b (`CommittedEarth.WallNeeds`).
-- [ ] CA-H050-2: `L` que no divide exacto entre `n`: las longitudes difieren como mucho en 1 mm y suman `L`. Con coronación plana y una celda sin segmento, los demás miden lo mismo que si lo llevara: suman `L` menos el largo de esa celda. El producto `L·(k+1)` se calcula en 64 bits.
-- [ ] CA-H050-3: sin `LengthMm`, el plano es el de hoy (los tests existentes de muros no cambian).
-- [ ] CA-H050-4: el comando ida y vuelta conserva `LengthMm`, también en un muro de un lote (`Batch`); un pedido de la versión 6 se lee sin él. `CheckWalls` rechaza, con la forma del comando, `LengthMm` menor que el número de celdas (incluye ≤ 0). `Register_DeclaresTerraformingConfirm` pasa a fijar la versión 7; los tests de `WallTests` no cambian.
+- [x] CA-H050-1: un muro libre recto en oblicuo (30°), de altura constante y con segmento en todas sus celdas, con `LengthMm` = `L`: los largos de `PlannedSection` suman `L`, el trabajo de cada segmento es el de `FaceAreaCm2(su largo, su altura)` y la suma de las caras difiere de `L` × altura en menos de 1 cm² por segmento (truncado de `FaceAreaCm2`). Fallo inicial: la aserción del trabajo, que hoy sale de 2 m o 2,828 m por celda. El material se comprueba en la 050b (`CommittedEarth.WallNeeds`). — `Evaluate_AnObliqueWall_WorksTheFaceOfItsLine`, `Evaluate_AnObliqueWall_HasTheLengthAndTheFaceOfItsLine`, en las 16 direcciones cada 30° y 45°.
+- [x] CA-H050-2: `L` que no divide exacto entre `n`: las longitudes difieren como mucho en 1 mm y suman `L`. Con coronación plana y una celda sin segmento, los demás miden lo mismo que si lo llevara: suman `L` menos el largo de esa celda. El producto `L·(k+1)` se calcula en 64 bits. — `Evaluate_ALengthThatDoesNotDivide_IsSharedOutToTheMillimetre` (hasta `int.MaxValue`), `Evaluate_ACellWithoutASection_KeepsItsShareOfTheLine`.
+- [x] CA-H050-3: sin `LengthMm`, el plano es el de hoy (los tests existentes de muros no cambian). — `Evaluate_AWallWithoutALength_MeasuresByItsFacing` y `WallTests` sin tocar.
+- [x] CA-H050-4: el comando ida y vuelta conserva `LengthMm`, también en un muro de un lote (`Batch`); un pedido de la versión 6 se lee sin él. `CheckWalls` rechaza, con la forma del comando, `LengthMm` menor que el número de celdas (incluye ≤ 0). `Register_DeclaresTerraformingConfirm` pasa a fijar la versión 7; los tests de `WallTests` no cambian. — `Codec_WritesAndReadsBackTheLength_AlsoInABatch`, `Codec_ReadsVersionSixAsWallsWithoutALength`, `CheckShape_ALengthUnderAMillimetrePerCell_IsRejected`, `Register_DeclaresTerraformingConfirm`.
 
 ## Archivos
 Producción: 3 (≤ 5), recontados contra `82291af3` (r776).
 - `src/Simulation/World/Terraforming/Walls.cs` (`WallLine`, `PlannedSection`, cara de cada segmento)
 - `src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs` (escritura y lectura del largo)
 - `src/Simulation/World/Terraforming/ConfirmWorkOrder.cs` (ahí se declara `Version: 6` del comando, que pasa a 7; y `CheckWalls` rechaza `LengthMm` menor que el número de celdas)
+
+Tests: `WallLineLengthTests.cs` (nuevo) y `ConfirmWorkOrderTests.cs` (la versión 7).
 
 No espera a nada. Va antes de la 050b y de la 088d.
 
@@ -49,10 +52,24 @@ Register_DeclaresTerraformingConfirm: Expected: 7   Actual: 6
 ```
 Pasan ya en rojo, como guardas de lo que no debe cambiar: la lectura de la versión 6 y los dos sentidos de una cara.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final**: rápidas de la solución (`dotnet test TheGrass.sln --no-build -m:1 --filter "Category!=Slow"`), 11.993 pasan, 0 fallan, 1 omitido; después solo se ajustaron los tests nuevos y `World.Terraforming` (rápidas) da 863 pasan, 0 fallan. Lentas de `World.Terraforming`: 1 pasa. Build sin warnings, `dotnet format` limpio en lo tocado. SimCli `--seed 1`, día 1 12:00: `85950f9b58720786`, sin cambios.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (SimCli no confirma encargos: basta el punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Decisiones propias
+- El mensaje del rechazo de forma: «a wall is shorter than a millimetre per cell» (`ConfirmWorkOrder.cs`, `CheckWalls`).
+- El largo va en el códec tras la coronación plana y antes de las celdas, con su marca de presencia.
+- El reparto sigue el orden de las celdas del pedido, como dice el diseño: la misma línea dibujada al revés tiene los mismos largos en orden inverso, con 1 mm de diferencia como mucho en una celda.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-25); la independiente la reparte la principal antes de integrar.
+- Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos; `comprobar-deuda.ps1`: EXACTA solo TD-482, que se paga entre esta y la 050b.
+- Repasado: todos los octantes y sus bordes, los dos sentidos de la cara, reparto entero en 64 bits (determinista), largo por posición en la línea y no por segmento, lotes, lectura de las versiones 1 a 6. Dos ajustes en los tests: se añadieron los ángulos de borde y la tolerancia de la cara pasó a estricta.
+- La huella del pedido no necesita el largo: va en el comando y ya cuenta en el trabajo.
+- El estado guardado no cambia: `WallSection` lleva su largo en la 050b.
+- `Evaluate` no rechaza por sí misma un largo menor que el número de celdas (lo hace la forma del comando, como con las celdas repetidas).
+- Refactor: `WallPlan.Of` pasaba de 30 líneas; el plano de cada muro sale a `Plan`.
