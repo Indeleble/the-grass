@@ -1,9 +1,9 @@
 # Revisión previa: r775, fichas de cierre (r780, 2026-12-25)
 
-Alcance: `main...sesion/r775-fichas-cierre` (`cfcc760d`, `b38e8d95`; 8 documentos) y repaso de `b81a314f` (4 fichas). Solo lectura, sin `dotnet`: lo comprobado es contra el código de `82291af3` y los informes, no ejecutando tests.
+Alcance: `main...sesion/r775-fichas-cierre` (`cfcc760d`, `b38e8d95`; 8 documentos) y repasos de `b81a314f` (4 fichas) y `2a6c982d` (1 ficha). Solo lectura, sin `dotnet`: lo comprobado es contra el código de `82291af3` y los informes, no ejecutando tests.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
 ## Comprobado sin defectos
@@ -23,8 +23,8 @@ Deuda solucionable pendiente: 0
 3. **056:** se reparte tras integrar la 074 y se recuenta; el reclamo de r778 es cierto.
 4. **042:** dice la relación con la hidrología 038 (estado, CA-18d y archivos, ciertos).
 
-## Hallazgo abierto
-5. **menor · `historia-038-lamina-y-estados-publicados.md`, «Contexto».** La 042 ahora obliga a que «la que se construya segunda reutilice» el camino de la primera, pero la 038 no lo dice. Escenario: la 038 espera permiso, así que la 042 puede ir antes; la sesión de la 038 lee su ficha, no la 042, y publica la cota por un segundo camino. Arreglo: una línea recíproca en la 038 (hay que reclamarla; hoy no la tiene nadie). No lo señalé en la primera pasada.
+## Repaso de `2a6c982d`: el hallazgo 5, cerrado
+5. **menor · `historia-038-lamina-y-estados-publicados.md`, «Contexto».** La 038 no decía que la cota del agua debe publicarse por un solo camino, compartido con la render 042. Ahora lo dice (línea 14), con los mismos términos que la 042 y con el enlace a su ficha, que existe en la rama. El commit no cambia nada más.
 
 ## Nota para la principal
 La ruta de este informe no estaba reclamada; la reclamó la propia sesión r780.
