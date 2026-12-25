@@ -1,21 +1,15 @@
 # Revisión previa: r789 (repaso de fichas de arreglo)
 
-> Sesión r791 · 2026-12-25 · `main...sesion/r789-repaso-fichas-resto` (`b55df942`, 9 fichas) · solo lectura, sin `dotnet`
+> Sesión r791 · 2026-12-25 · `main...sesion/r789-repaso-fichas-resto` (`5414d46f`, 9 fichas) · solo lectura, sin `dotnet`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-## Hallazgos
-**H1 (menor) · `historia-045b-umbral-del-agua-y-carga-de-muros.md`, CA-H045b-1.**
-«Refactor sin cambio de comportamiento … no hay test que pueda fallar antes» no es cierto para cualquier dato. `CellExtractionQuery.cs:26-27` redondea la suma y `Stockpiles.cs:60-61` redondea cada sumando.
-Escenario: un mod pone `visible_min_depth_m` = 0,0504 y `underwater_hysteresis_m` = 0,0204 (los esquemas lo admiten). La extracción usa hoy 71 mm y con la función única usaría 70 mm: con 70 mm de agua pasa de aceptar a rechazar.
-Arreglo: decir que unifica el redondeo (cambia 1 mm con valores de fracción de milímetro, no con los de `data/`) y pedir antes un test con esos valores, que sí falla.
+## Hallazgos de la primera pasada (`b55df942`), cerrados en `5414d46f`
+**H1 (menor) · 045b, CA-H045b-1: cerrado.** La ficha ya dice que unifica el redondeo y pide un test antes. Las cifras son correctas: con 0,0504 y 0,0204, `CellExtractionQuery.cs:26-27` da hoy 71 mm y `Stockpiles.cs:60-61` da 70 mm; con 70 mm de agua la extracción hoy se acepta (`:47`, `>=`) y después se rechazará. Ambos valores entran en los esquemas. CA-H045b-3 queda coherente (M2 y M3 con test antes).
 
-**H2 (menor) · `historia-053-contratos-de-lamina-y-carga-del-solver.md`, CA-H053-2.**
-La lista de llamadores reescrita pierde uno real: `SessionWaterSettlement.cs:20` llama a `water.Simulation.Load` (la versión de `main` sí lo citaba). `SessionWater.cs:117` (`Load`) es un envoltorio del solver, no un punto que decida cuándo se carga.
-Escenario: quien implemente comprueba solo la lista y no verifica la frontera de paso del asentamiento inicial antes de hacer que `Load` lance.
-Arreglo: listar las tres vías de `WaterSimulation.Load`: el constructor, `WaterSaving.cs:59` y `SessionWaterSettlement.cs:20`.
+**H2 (menor) · 053, CA-H053-2: cerrado.** Lista las tres vías de `WaterSimulation.Load`: el constructor (`WaterSimulation.cs:37`), `WaterSaving.cs:59` y `SessionWaterSettlement.cs:20`.
 
 ## Comprobado y correcto
 - **053:** líneas `:199` y `:129-148`; ni la gemela ni la GPU reinician `_step` al cargar; `RequestSheet` pide `_nextStep - 1`. La aclaración «desde la última carga» es necesaria.
