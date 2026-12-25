@@ -47,8 +47,23 @@ El cruce de un trazo consigo mismo (066) y las piezas con anillo (067).
 - `SimCli --seed 1 --days 1` (Release): 12:00 `85950f9b58720786`, 24:00 `6a4b46b6f363a794`.
 - Barrido temporal (no se guarda): 25 semillas × 400 trazos, tal como se dibujan y redondeados, 0 de 20 000 contornos no simples (70 antes de la comprobación final).
 
+**Arreglos de la previa r802**
+- **Fallo inicial** (`RoadPlanPiecesTests`, 7 fallan y 57 pasan): encaje justo, `Assert.Equal() Failure: Expected: 2 Actual: 0` quiebros (ancho 4 m, lado 8 m; 1,5 m, 5,5 m); arco cerrado entre dos quiebros, igual; tres trazos que pasan junto a sí mismos y un anillo sin quiebros dan otro hash al revés.
+- **Verde final:** `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2409, Simulation 9524 y 1 omitido; lentas de `Roads` 5. `dotnet format` limpio, premisas sin hallazgos.
+- **Barrido temporal** (no se guarda): 6 818 trazos (rectas y arcos, abiertos y cerrados, anchos de 0,5 a 8 m), en los dos sentidos, contra `main` (`63ec7d7e`). Ningún dibujo simple en `main` deja de serlo ni pierde quiebros; los que cambian según el sentido pasan de 68 a 0; los no simples, de 1 460 a 290. Cambian de piezas, siempre simples, trazos que se pisan o se cierran: toman las que `main` daba en el otro sentido, salvo 7 dibujos con un corte nuevo.
+
+**Coste** (p95, `RoadPlanPiecesCostTests`, misma máquina, con carga variable)
+
+| Caso | `main` Release | Rama Release | `main` Debug | Rama Debug |
+|---|---|---|---|---|
+| Arco largo (semicírculo, r = 200 m) | 7,5 ms (12,8 en otra pasada) | 8,1 ms | 12,7 ms | 14,2 ms |
+| Zigzag de 1 km | 1,2 ms | 1,0 ms | 2,3 ms | 1,5 ms |
+| Calle con 18 cruces | 5,1 ms | 6,4 ms | 4,2 ms | 4,2 ms |
+
+El arco largo pasa de los 2 ms del fantasma (p50 en Release: 4,8 ms en `main`, 4,6 en la rama): ya lo hacía `main` y la comprobación, hecha una vez por parte, no lo separa del ruido. Queda para la 056.
+
 ## Cómo ha quedado
-La tira se dibuja como antes y, si su contorno es simple y antihorario, no cambia nada. Si no: (1) sin los vértices pegados a un corte; (2) sin los quiebros de sus dos extremos; (3) partida a escuadra por el vértice central, hasta una sola cuerda, que sale a escuadra ignorando el corte del cruce. La comprobación es `JunctionOverlap.IsPartition`.
+La tira se dibuja como antes y, si su contorno es simple y antihorario, no cambia nada. Si los dos cortes se juntan, no hay tira y los quiebros se quedan. Si no es simple: (1) sin los vértices pegados a un corte; (2) sin los quiebros de sus dos extremos, solo si la parte es simple a escuadra; (3) partida a escuadra por el vértice central, hasta una sola cuerda, que sale a escuadra ignorando el corte del cruce. La comprobación es `JunctionOverlap.IsPartition`, una vez por parte (se repite en las que pierden un quiebro). Las partes de una tira son `StripParts.cs`.
 
 ## Decisiones propias
 - `[PREGUNTA: aplicada la recomendada]` Si un extremo no cabe se quitan **los dos** quiebros de la parte, no uno: así no depende del sentido.
@@ -57,7 +72,7 @@ La tira se dibuja como antes y, si su contorno es simple y antihorario, no cambi
 - La geometría de las tiras pasa a `StripRings.cs` (refactor aparte).
 
 ## Revisión de código
-Autorrevisión (commits `bd316d95..9b389b6a`), no sustituye a la independiente. Corregido: la partición central dependía del sentido del camino (`f043739f`); `PiecePartition` crecía por encima de 300 líneas (`19b0e3e6`). Sin medir: coste de la comprobación de contorno (O(n²) en los vértices de cada parte, dos veces por parte) en la vista previa de arcos largos; los tiempos de los tests no suben. Las partes degeneradas pueden solaparse entre sí, como ya admite la 065.
+Autorrevisión (commits `bd316d95..9b389b6a`), no sustituye a la independiente. Corregido: la partición central dependía del sentido del camino (`f043739f`); `PiecePartition` crecía por encima de 300 líneas (`19b0e3e6`). Los 6 hallazgos de `previa-r797-herramientas-068.md` corregidos (coste medido arriba; `PiecePartition` y `PartOf` dentro de los umbrales al pasar las partes a `StripParts`); falta el repaso del revisor. Las partes degeneradas pueden solaparse entre sí, como ya admite la 065.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
