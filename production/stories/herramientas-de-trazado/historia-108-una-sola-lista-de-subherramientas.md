@@ -1,7 +1,8 @@
 # Historia 108: Una sola lista de subherramientas
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (escrita por r775; tanda T17 de `plan-cierre-mvp-2026-12-25.md`)
+> **Estado**: En curso (escrita por r775; tanda T17 de `plan-cierre-mvp-2026-12-25.md`)
+> **Rama**: sesion/r799-herramientas-108
 > **Capa**: Presentación
 > **Tipo**: Lógica (refactor)
 > **Estimación**: S
@@ -32,6 +33,13 @@ Repaso r788 contra `af97825f` (leído, sin ejecutar): la lista doble (`ToolPanel
 
 ## Evidencias
 Fallo inicial de CA-H108-1: firma que compile y devuelva una lista vacía. El paso de quitar el parámetro va en su commit `refactor` aparte.
+
+**Fallo inicial** — `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolSelectorTests" -m:1` (con `SubToolsOf` devolviendo `[]`): 2 fallan, 21 pasan.
+```
+EverySubTool_IsPublishedByExactlyOneTool: Assert.Equal() Failure: Collections differ
+  Expected: [Draw, Edit, Path, Footbridge, Level, ···]  Actual: []
+ChoosingNumberN_ActivatesTheNthSubToolOfThePublishedList: Assert.NotEmpty() Failure: Collection was empty
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

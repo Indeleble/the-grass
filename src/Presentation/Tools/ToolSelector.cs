@@ -71,6 +71,9 @@ public sealed class ToolSelector
     public InputProfile ActiveProfile =>
         _profiles[ActiveSubTool is { } subTool ? ProfileIdOf(subTool) : NoToolProfileId];
 
+    /// <summary>The sub-tools of a tool; the n-th of the list is number n.</summary>
+    public static IReadOnlyList<SubTool> SubToolsOf(ToolKind tool) => [];
+
     public ToolOptions Options(ToolKind tool) => tool == ToolKind.Roads ? _roadOptions : _terrainOptions;
 
     public bool HasPendingPlan(ToolKind tool) => PlanOf(tool).HasContent;
@@ -87,7 +90,7 @@ public sealed class ToolSelector
 
     /// <summary>The condition of "choose sub-tool n", counting from 1.</summary>
     public bool HasSubTool(int number) =>
-        Active is { } tool && number >= 1 && number <= SubToolsOf(tool).Length;
+        Active is { } tool && number >= 1 && number <= ArrayOf(tool).Length;
 
     /// <returns>False if the active tool has no sub-tool with that number.</returns>
     public bool SelectSubTool(int number)
@@ -98,7 +101,7 @@ public sealed class ToolSelector
         }
 
         var tool = Active!.Value;
-        var chosen = SubToolsOf(tool)[number - 1];
+        var chosen = ArrayOf(tool)[number - 1];
         if (chosen != Options(tool).SubTool)
         {
             PlanOf(tool).ReleaseSelectionAndGesture();
@@ -142,7 +145,7 @@ public sealed class ToolSelector
 
     private IToolPlanSlot PlanOf(ToolKind tool) => tool == ToolKind.Roads ? _roads : _terrain;
 
-    private static SubTool[] SubToolsOf(ToolKind tool) => tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
+    private static SubTool[] ArrayOf(ToolKind tool) => tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
 
     // The ids the profiles are declared with in the input data.
     private static string ProfileIdOf(SubTool subTool) => subTool switch
