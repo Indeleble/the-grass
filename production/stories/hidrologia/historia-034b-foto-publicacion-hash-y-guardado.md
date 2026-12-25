@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/hidrologia-034b-publicacion-de-la-foto
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-24
 
 ## Contexto
 Parte de la [034](historia-034-foto-de-la-humedad.md).

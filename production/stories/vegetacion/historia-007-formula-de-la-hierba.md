@@ -11,8 +11,8 @@
 
 ## Contexto
 **Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
-**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), F8; regla 15
-**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-17, CA-18, CA-47, CA-59
+**Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), F8; regla 15; pregunta 33
+**Pruebas**: `docs/10-sistemas/ecologia/vegetacion/pruebas.md` (estado: borrador), CA-17, CA-18, CA-47, CA-59, CA-70
 **Requisitos**: —
 **ADR**: [ADR-0004](../../../docs/40-decisiones/adr-0004-numeros-exactos.md) — números exactos (estado: aprobado)
 **Resumen del ADR**: 0004: sin `float` en `Simulation`; `double` con `DetMath`; lo que se conserva, en enteros.
@@ -30,6 +30,7 @@
 - [ ] CA-18 (en una celda), con H_ef ≤ 10 durante un verano (15 pasos, 91,3 días naturales): desde h = 0 sigue en 0 exacto; desde h = 1 baja a 0,065 ± 0,001 y da 0,281 ± 0,001 kg/m² de masa seca.
 - [ ] CA-47: con fertilidad 0 la hierba tiende a 0,05; con 25, a 1; en grava (2,5), a 0,125.
 - [ ] CA-59, con la cobertura de copas como argumento (en el MVP siempre 0: no hay plantas): bajo una copa de 0,6 el objetivo baja a 0,7 (el mínimo, no el producto).
+- [ ] CA-70, con la sombra del tablero de una pasarela como argumento (`c_tablero`, siempre 0 mientras no haya pasarelas): sin copas y con tolerancia 0,5, con 0,6 el objetivo baja de 1 a 0,7; con 1, a 0,5; con 0 no cambia; con 0,6 y además c_leñ 0,6, a 0,58 (unión de sombras); en grava sigue en 0,125.
 - [ ] En una celda que no es libre el objetivo es 0, y lo que pierde sale como masa seca.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 

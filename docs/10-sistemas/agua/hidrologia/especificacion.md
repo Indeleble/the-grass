@@ -256,7 +256,7 @@ Las fórmulas se definen como:
 **Variables:**
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |----------|------|-------|--------|--------|-------------|
-| ET0[e] = `et0_mm_dia`[e] | float | 0–10 | mm/día | `mundo/clima` | Demanda de evaporación de la estación (clima, regla 5); tasa lenta, por día natural |
+| ET0[e] = `et0_mm_dia`[e] | float | 0–10 | mm/día | `mundo/clima` (provisional: data/ del agua, ver «Parámetros») | Demanda de evaporación de la estación (clima, regla 5); tasa lenta, por día natural |
 | sombra_veg, sombra_orilla | float | 0–0,8 | — | data/ | Cuánto reduce la evaporación la vegetación (dueño: `ecologia/vegetacion`, con los mismos valores) |
 | cobertura | float | 0–1 | — | calculado | Cobertura vegetal del sitio, la que publica vegetación (cultivos según su fase); la de un sitio con agua visible es 0 (F2; `mundo/clima`, regla 11; agua visible: estado Con agua o Inundado del día) |
 | cobertura_orilla | float | 0–1 | — | calculado | Media de la cobertura publicada (con la regla de agua visible ya aplicada: 0 en las celdas con agua visible) en las celdas sin agua visible a `radio_orilla_m` o menos de la celda con lámina (decisión del usuario, 2026-11-27; propuesta de vegetación, pregunta 11). Parámetro de hidrología. Sin celdas sin agua visible en ese radio, vale 0 |
@@ -419,6 +419,14 @@ La validación de datos al arrancar comprueba el rango de cada parámetro, que l
 | `dias_por_estacion` | Se define en `partida/tiempo` (15); aquí no se duplica | 10–90 | Lo fija tiempo | Lo fija tiempo | Las restricciones de validación de arriba; reglas 3 y 4 |
 
 **Parámetros de `mundo/clima` que se enlazan y no se duplican** (propagación del 2026-11-26; pasan a clima con los mismos valores): `prob_anio_seco`, `prob_anio_humedo` y `max_anios_secos_seguidos` (tipo de año, clima F1); `lluvia_mm_estacion`, `tormentas_por_estacion`, `variacion_tormenta`, `factor_lluvia_anio_seco` (0,6) y `factor_lluvia_anio_humedo` (1,4) (tormentas y lluvia de la estación, clima F2), y `et0_mm_dia` (clima, regla 5; aquí, en F3 y F4, como tasa lenta). Sus rangos y su validación son de clima; `tormentas_por_estacion` ≤ `dias_por_estacion` / 2 se comprueba también aquí.
+
+**Evaporación provisional hasta que haya clima** (decisión del usuario, 2026-12-24). Mientras `mundo/clima` no esté programado, los datos del agua (`data/water/hydrology/`) guardan cuatro valores fijos de `et0_mm_dia`, uno por estación, iguales a los aprobados en `mundo/clima` (Parámetros, regla 5):
+
+| Parámetro | Primavera | Verano | Otoño | Invierno | Rango |
+|---|---|---|---|---|---|
+| `et0_mm_dia` (tasa lenta, por día natural) | 4 | 7 | 3 | 1 | 0–10 |
+
+Clima los sustituirá: cuando exista, da la ET0 por un puerto, los valores salen de los datos del agua y F3 y F4 no cambian. El tipo de año no los cambia (clima, regla 5).
 
 ## Requisitos visuales y sonoros
 

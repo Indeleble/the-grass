@@ -32,7 +32,7 @@
 - [ ] Rendimiento: P3 del spike.
 
 ## Notas de implementación
-- La capa `byte` de copas ya está contada en ADR-0008 D9; la del coeficiente no: entra en la misma actualización de la tabla que la 027.
+- La capa `byte` de copas ya está contada en ADR-0008 D9; la del coeficiente no está y ya no cabe bajo el tope (la hierba de la 027 lo llena): antes hay que resolver ADR-0008, pregunta 11.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».

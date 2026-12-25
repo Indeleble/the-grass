@@ -54,8 +54,8 @@ public sealed class WaterChunkSummarizer
     }
 
     /// <summary>
-    /// Keeps the summary of a chunk that stops being computed: only an input changes its water, and an input
-    /// computes it again. Infiltration and evaporation will change it too (hidrología 018, 020, 032).
+    /// Keeps the summary of a chunk that is not computed: when it stops being so, and after each soil substep, which
+    /// changes the water of every chunk (hidrología 032a). An input computes it again.
     /// </summary>
     internal void Still(int chunk, WaterState state) => _still[chunk] = Of(_shape, _bed, chunk, state);
 

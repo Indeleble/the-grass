@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/hidrologia-033b-humedad-hash-y-guardado
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-24
 
 ## Contexto
 Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).

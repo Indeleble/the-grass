@@ -33,6 +33,7 @@ Decisiones o propuestas que la alimentan y todavía no tienen historia (`.claude
 | Id | Pendiente | Decisión o fuente (ruta:ancla) | Spike (Destino) | Disparador |
 |---|---|---|---|---|
 | PA1 | `[PREGUNTA]` Guías de alineación en la herramienta Pasarela: «propuesta sin probar» en la especificación; no hay prueba ni decisión del usuario. Se adopta, se prueba o se descarta con su motivo | `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md`, regla 11 (línea 239) | `prototypes/alineacion-trazado/INFORME.md`, `## Destino`, fila L15a | Primera historia de presentación de la herramienta Pasarela (H8 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`) |
+| PA2 | Criterio pendiente (CA-70): bajo el tablero crece hierba, pero menos. Las celdas bajo tablero siguen libres (no son camino construido) y reciben `c_tablero` = `sombra_pasarela`, clave nueva en `data/` cuyo valor hay que preguntar al usuario. La fórmula la trae vegetación 007; el paso diario (vegetación 028) pasa 0 mientras no haya pasarelas | `docs/10-sistemas/ecologia/vegetacion/especificacion.md`, F8 y pregunta 33 | — | La historia que publique las celdas bajo tablero (029b o 029e) y el montaje 031 |
 
 ## Orden
 029a → 029b → 029e → 018 → 010d; 029c, 029d, 029f y 029g son independientes entre sí (029c y 029d antes de la 010d).

@@ -41,6 +41,8 @@ public sealed class ClosedFaces
         return closed;
     }
 
+    internal GridShape Shape => _terrain.Shape;
+
     /// <summary>Whether nothing goes through the face. Only faces with a cell on both sides are ever closed.</summary>
     public bool IsClosed(FaceIndex face) => _closed[face.Value];
 

@@ -1,7 +1,7 @@
 # Historia 027: La hierba de cada celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — falta la fila de la hierba en la tabla de capas de ADR-0008 D9 (documento aprobado: la escribe la principal con el sí del usuario)
+> **Estado**: Bloqueada (007)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -28,7 +28,7 @@
 - [ ] Cada celda guarda la cobertura de hierba h, su biomasa seca (regla 15) y su humedad efectiva: tres capas densas `uint16`, 24 MB a 4 km.
 - [ ] h y la seca se guardan en la misma unidad entera, 1/3.000 de una cobertura plena (0,1 g/m² con `biomasa_herb_kg_m2` 0,3): lo que h baja es exactamente lo que la seca sube. Tras 10 años de subidas y bajadas en una celda, la diferencia entre lo agostado y lo guardado es 0.
 - [ ] La seca admite unos 21 agostamientos completos. Lo que ya no cabe se devuelve para entregarlo como materia orgánica (028): nunca se pierde ni da la vuelta.
-- [ ] Con 104 MB ya contados, la rejilla queda en 128 MB a 4 km, justo el tope, y la tabla de D9 lo dice.
+- [ ] Con 104 MB ya contados, la rejilla queda en 128 MB a 4 km, justo el tope, como dice la tabla de D9 (fila añadida el 2026-12-24).
 - [ ] El hash incluye las tres capas; un test por capa.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 007; ADR-0008 D9 actualizado y aprobado.
+- Depende de: 007.
 - Desbloquea: 028.
 
 ## Definición de hecho (copiada de CLAUDE.md)

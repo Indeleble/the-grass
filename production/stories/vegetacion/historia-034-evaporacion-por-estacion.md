@@ -1,7 +1,7 @@
 # Historia 034: Cuánta agua se lleva el aire en cada estación
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — sin decidir dónde vive la ET0 (no hay sistema de clima)
+> **Estado**: Lista (decisión del usuario, 2026-12-24: cuatro valores fijos en los datos del agua hasta que haya clima; 5 archivos contados)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -30,9 +30,10 @@
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
-- Hueco que también afecta a hidrología 032a y 033a: usan la ET0 y ninguna ficha dice de dónde sale. Conviene que la haga hidrología **antes** de la 032a; está aquí para que no se pierda.
+- Valores (hidrología, «Parámetros», provisional; `mundo/clima`, aprobada, regla 5): 4 / 7 / 3 / 1 mm por día natural, rango 0–10, tasas (`x-flow: true`). El tipo de año no los cambia.
+- Hidrología 032a no espera a esta historia (recibe la ET0 en la entrada del paso). La 033a sí: la lee de aquí y la mete en cada subpaso. Aquí basta con que `SessionWater` la dé por fecha.
+- Cambiar `hydrology.jsonc` cambia la huella del contenido: comprobar el punto de control del soak.
 - Sigue haciendo falta con solo hierba: sin evaporación el suelo no se seca en verano, y la hierba no se agostaría nunca. Es lo primero de la cadena.
-- La lista de archivos supone la opción recomendada (datos de hidrología).
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -54,9 +55,9 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: Decisión del usuario (épica, pregunta 2).
-- Desbloquea: hidrología 032a (y con ella toda la humedad); después del MVP, 035.
-- Conflictos: `SessionWater.cs` con hidrología 033a, 034a y 046b.
+- Depende de: nada pendiente.
+- Desbloquea: hidrología 033a; después del MVP, 035.
+- Conflictos: `SessionWater.cs` con hidrología 032a, 033a, 034a y 046b.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
