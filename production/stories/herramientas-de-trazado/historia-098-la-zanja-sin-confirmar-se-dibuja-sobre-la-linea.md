@@ -41,16 +41,18 @@ Lo que menos le gusta de las capturas `production/informes/capturas/2026-12-24-0
 - [ ] Captura (la revisa el usuario): la misma escena de `2026-12-24-088c-1-antes-de-confirmar.png` (vertical, diagonal y quiebro, con fantasma), más un trazo no construible. Qué debe mirar: bordes rectos en la diagonal, ancho constante, un solo borde, trama por clase, ninguna casilla.
 
 ## Archivos
-Producción: 4 (≤ 5), recontados contra `9c472de5` tras la previa r745 (M1; m4: la ruta de `ValleyView.cs` corregida, el recuento no cambia).
+Producción: 6 (tope de 6). Los 4 del plan (recontados contra `9c472de5` tras la previa r745), más `JunctionLimits.cs` y el nuevo `JunctionOverlap.cs` (arreglos de la previa r805). El recorte al mapa vuelve a pasar la forma de la rejilla por `TrenchSight` y `ValleyView`.
 - src/Simulation/Geometry/StrokeBand.cs (`Outline`: pura, junto a `Polygons` para compartir las esquinas exactas; no la usa ningún proceso)
 - src/Presentation/Tools/TrenchMarks.cs (piezas desde `Outline`; sin `CellOutline`. Sin celdas, el parámetro `GridShape shape` del constructor primario (`:22`) queda sin leer: CS9113, que `Directory.Build.props:5` convierte en error; se quita)
-- src/Presentation/Tools/TrenchSight.cs (deja de pasar `shape` a `TrenchMarks` (`:40`); su propio `shape` (`:26`) queda también sin leer y se quita)
-- src/Simulation/Geometry/JunctionLimits.cs (quinto, fuera del plan: `JunctionOverlap.AreClear` pasa a `internal` para que `Outline` compruebe que el anillo es simple sin duplicar la prueba de lados; solo visibilidad y comentario)
-- src/Game/Valley/ValleyView.cs (la construcción de `TrenchSight`, `:296` en `af97825f`, sin `shape`; r788: los cuatro archivos y el defecto siguen, leído sin ejecutar, y ninguna sesión sin integrar los reclama)
+- src/Presentation/Tools/TrenchSight.cs (pasa la forma de la rejilla a `TrenchMarks`, que la usa para recortar la banda al mapa)
+- src/Simulation/Geometry/JunctionLimits.cs (pierde `JunctionOverlap`)
+- src/Simulation/Geometry/JunctionOverlap.cs (nuevo: `JunctionOverlap` en su archivo; `Outline` usa `AreClear` para comprobar que el anillo es simple)
+- src/Game/Valley/ValleyView.cs (construcción de `TrenchSight`; con la forma de la rejilla queda como en `main`)
 Si al quitar `shape` saliera un quinto archivo de producción más allá de estos: parar y consultar.
 Tests: `tests/Simulation.Tests/Geometry/StrokeBandTests.cs`, `tests/Presentation.Tests/Tools/TrenchMarksTests.cs` (y `TrenchSightTests.cs` si alguno fija vértices).
 
 ## Fuera de alcance
+- Lo que sobresale del mapa no se dibuja (decisión propia r804, previa r805): la banda y el fantasma se recortan al rectángulo del mapa.
 - Donde dos trazos se cruzan, o uno pasa sobre sí mismo (CA-H098-3 (b) y (c) exigen que ahí haya varias piezas simples), las piezas se solapan y se ven más oscuras (hoy una celda compartida se dibuja una vez): historia 101.
 - El terreno ya excavado y su borde: prototipo aparte, pendiente del usuario.
 
@@ -77,6 +79,12 @@ Nada: `Outline` es una función pura que solo usa la presentación; las celdas, 
 - Lentas: `Simulation.Tests` `~Geometry` 27 en verde; `Presentation.Tests` `~Tools` 4 en verde.
 - `tools/comprobar-premisas.ps1`: sin hallazgos.
 
+**Arreglos de la previa r805** (4 hallazgos y 2 deudas):
+**Fallo inicial** (firmas con la forma de la rejilla, sin usarla):
+- `StrokeBandTests`: 5 con error, 20 en verde. `Outline_OfTheNearlyStraightStroke…`: `Assert.Single() Failure: The collection contained 3 items`; `Outline_OfAnyNearlyStraightBend…`: `3 rings, trial 5, width 16000`; `Outline_AlongOrAcrossAnEdge…`: `Assert.InRange() Failure: Value not in range`.
+- `TrenchMarksTests`: 7 con error, 17 en verde. `ANearlyStraightStrokeWithALoop…` (8 y 20 m) y `AnyStrokeOfNearlyStraightBends…`: `a piece of 7 vertices is not a simple polygon…`; `ATrenchAndItsGhostByAnEdge…`: `Value not in range`.
+**Verde final** (2026-12-25): build sin avisos, `dotnet format` sin cambios; rápidas: Presentación 2465, Simulación 9517 y 1 omitida. Lentas: Simulación `~Geometry` 27 en verde (12 min 37 s), Presentación `~Tools` 4 en verde.
+
 **Captura**: NO TOMADA. `run_project` de godot-mcp-runtime pidió confirmación y, sin usuario delante, se canceló. Pendiente: la escena de `2026-12-24-088c-1-antes-de-confirmar.png` (vertical, diagonal y quiebro, con fantasma) más un trazo no construible. Qué mirar: bordes rectos en la diagonal, ancho constante, un solo borde, trama por clase, ninguna casilla.
 
 **Decisiones propias**:
@@ -84,14 +92,17 @@ Nada: `Outline` es una función pura que solo usa la presentación; las celdas, 
 - El vértice interior exige además que cada cuerda llegue hasta la esquina interior de la otra; si no, el anillo dejaría fuera parte de la banda.
 - Por debajo de 90° el vértice interior sale del inglete de los dos desplazamientos; desde 90°, del cruce de los bordes (estabilidad del redondeo).
 - Dos esquinas exteriores a 2 mm o menos son una (valor técnico).
+- El vértice interior puede quedar hasta 2 mm antes del inicio de la cuerda que sale (redondeo de un quiebro casi nulo).
+- No se dibuja ninguna pieza de altura media menor de 2 mm + medio ancho / 500 (22 mm con 20 m): no se ve y no se podría triangular.
+- `StrokeBand.cs` pasa de las 300 líneas orientativas: banda, anillo y recorte comparten cuerdas y predicados.
 
-**Deuda** (`comprobar-deuda.ps1 -Rama`): EXACTA TD-213, TD-214 y TD-244 por `JunctionLimits.cs`, que solo cambia de visibilidad. TD-213 exige mover `BranchAxis` fuera de `JunctionBuilder.cs`, reclamado por `r691-079b` sin integrar; TD-214 y TD-244 piden medir el coste de las uniones (el disparador de TD-244, la herramienta de caminos, ya se cumple: la principal le pone historia). TD-534: render 041. Ninguna CARPETA tiene su disparador cumplido por este cambio.
+**Deuda** (`comprobar-deuda.ps1 -Rama`): EXACTA TD-213, TD-214 y TD-244 por `JunctionLimits.cs`, que solo cambia de visibilidad. De TD-213 se paga la parte de `JunctionOverlap` (archivo propio); `BranchAxis` y `Between` quedan para `r691-079b`, que los tiene reclamados. TD-214 y TD-244: historia 030 de geometria-compartida (medición). TD-534: render 041. Ninguna CARPETA tiene su disparador cumplido por este cambio.
 
 ## Revisión de código
 Autorrevisión de la sesión (2026-12-25), sobre `main...sesion/r804-herramientas-098`; la revisión independiente queda pendiente.
 - Arquitectura y determinismo: `Outline` es pura y entera, sin Godot; ningún proceso la llama. `Cells` y `Polygons` dan lo mismo que antes (solo se reutilizan `Chord.At` y `Chord.Turn`).
 - Tests: rojo en el commit de tests; un barrido de 300 trazos compara lo cubierto por los anillos con lo cubierto por `Polygons`.
-- Código: `SingleRingOf` pasa de las 30 líneas orientativas (es el recorrido de los quiebros, con su estado). Sin comentarios desfasados: el resumen de `Cells` ya no dice que es lo dibujado.
+- Código: El paso de un quiebro está en `Sides.TryBend`. Sin comentarios desfasados: el resumen de `Cells` ya no dice que es lo dibujado.
 - Sin hallazgos abiertos en el código. Pendiente: la captura.
 
 ## Definición de hecho (copiada de CLAUDE.md)
