@@ -1,13 +1,13 @@
 # Historia 021: La partida lee la humedad publicada
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a hidrología 034b
+> **Estado**: Bloqueada (aplazada; decisión del usuario, 2026-12-25: el MVP usa la cercanía al agua, 040) — espera a hidrología 034b
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: historia/vegetacion-021-la-partida-lee-la-humedad
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Regla 24; F1
@@ -32,6 +32,8 @@
 ## Notas de implementación
 - Hueco encontrado al planificar: hidrología 034b publica la foto, pero deja fuera cambiar `AbsentCellMoisture`. Si la principal prefiere que sea de hidrología, se mueve allí entera.
 - Cambia los estados «seca» y «barro» de las celdas: se renueva la línea base.
+- Desde aquí la hierba lee sola la H publicada donde la hay (elección de la 029); donde no la hay (tarjeta gráfica hasta hidrología 039e) sigue con la cercanía. La cercanía se retira en la 041.
+- La hierba inicial (021b) se coloca al crear la partida: comprobar que a esa hora ya hay H, o que se coloca con la cercanía.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -54,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: Hidrología 034b.
-- Desbloquea: 021b; después del MVP, 024.
+- Desbloquea: 041, 024.
 - Conflictos: `SessionWater.cs` con hidrología 033a, 034a y 046b; `SessionPorts.cs` y `AbsentPorts.cs` con r323.
 
 ## Definición de hecho (copiada de CLAUDE.md)

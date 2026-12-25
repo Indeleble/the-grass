@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/vegetacion-028-paso-diario-de-la-hierba
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25
 
 ## Contexto
 **Condición previa**: ninguna (`src/Simulation/Vegetation/` ya existe y está autorizada).
@@ -38,7 +38,7 @@
 - Se recorre todo el mapa cada día, como pide la regla 24. El spike de ecología ya no bloquea: sin plantas, suelo ni copas, lo que quedaba por saber es este coste, y se mide aquí.
 - Si no cabe en 15 ms, la sesión para y lo dice: el arreglo (solo lo que cambia, por bandas o repartido durante el día, la opción que planteó el usuario) es una historia nueva y puede tocar la regla 24.
 - La operación que vacía celdas no recorre el mapa: su coste es proporcional a las celdas que recibe. Quién la llama, y en qué paso, es de la 029.
-- La humedad entra por `ICellMoisture`, con un doble en las pruebas: no espera a hidrología.
+- La humedad entra por `ICellMoisture`, con un doble en las pruebas: no espera a hidrología. En la partida la dará la cercanía al agua (040).
 - Celda libre = `FreeCells` (026). Los caminos (`RoadSurfaceCells`) se resuelven una vez por cambio de la red, pero `WorkOrders.TryGetUnfinishedAt` recorre todos los encargos y `Stockpiles.Covers` todos los acopios en cada celda: la medida del rendimiento se hace con caminos, encargos y acopios y, si hace falta, esas celdas se piden una vez por paso.
 
 ## Fuera de alcance

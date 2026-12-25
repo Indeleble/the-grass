@@ -23,6 +23,7 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - [ ] Con menos de dos puntos de línea de cauce (mundos de prueba) no se monta el suelo. `[PREGUNTA: aplicada la recomendada]`
 - [ ] Levantar un muro, demolerlo o terminar un corte cambia las caras cerradas en el paso siguiente, también un muro de subida 0 (cableado real, sin dobles).
 - [ ] La partida con suelo registra `hydrology.daily` (fase 3, `DayClose`; 033d) y la lista de procesos de agua de `SessionWaterTests` lo recoge.
+- [ ] Retirada de la regla provisional de la hierba (vegetación F1, 2026-12-25: humedad por cercanía al agua, [vegetación 040](../vegetacion/historia-040-humedad-por-cercania-al-agua.md)). Con el suelo montado, la hierba sigue leyendo solo la cercanía hasta que haya foto de H: un test comprueba que no lee 0 % ni mezcla las dos. Al cerrar esta historia, la retirada tiene su sitio en la cadena: 034b → [vegetación 021](../vegetacion/historia-021-la-partida-lee-la-humedad.md) → 039e → [vegetación 041](../vegetacion/historia-041-la-hierba-deja-la-cercania.md) → [041b](../vegetacion/historia-041b-retirar-los-datos-de-la-cercania.md), y se revisan sus fichas. `[PREGUNTA: aplicada la recomendada: no se retira en esta historia, porque aún no hay foto de H y el juego con ventana no tiene suelo hasta la 039e; quitarla aquí dejaría el juego sin hierba]`
 - [ ] Soak corto dos veces con el mismo hash; línea base renovada con OK del usuario.
 
 ## Notas de implementación
@@ -38,7 +39,7 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 - src/Simulation/Session/GameSession.cs
 - src/Simulation/Session/SessionWaterSettlement.cs
 - src/Simulation/Water/WaterState.cs
-- Test: tests/Simulation.Tests/Session/SessionSoilTests.cs (nuevo), tests/Simulation.Tests/Session/SessionWaterTests.cs
+- Test: tests/Simulation.Tests/Session/SessionSoilTests.cs (nuevo; también la lectura de la hierba), tests/Simulation.Tests/Session/SessionWaterTests.cs
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación y en verde; `/soak-test`.
@@ -47,7 +48,7 @@ Parte de la [033](historia-033-cierre-del-dia-de-la-humedad-hash-y-guardado.md).
 
 ## Dependencias
 - Depende de: 033d, 033e, 035; [vegetación 034](../vegetacion/historia-034-evaporacion-por-estacion.md) (ET0); [generación 037](../generacion-del-mapa/historia-037-linea-central-del-cauce.md); montaje 018.
-- Desbloquea: 033b, 037, 039e, 055.
+- Desbloquea: 033b, 037, 039e, 055; vegetación 041 (con la 021 y la 039e).
 - Conflictos: `SessionWater.cs` con 046b, 034a y vegetación 034 y 021; `GameSession.cs` con r323, 034d y vegetación 029.
 
 ## Definición de hecho (copiada de CLAUDE.md)
