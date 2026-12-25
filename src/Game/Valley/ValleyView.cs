@@ -47,6 +47,7 @@ public partial class ValleyView : Node3D
     private Func<MeshInstance3D>? _skirtSource;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
+    private Action? _writeRoadSample;
 #endif
 
     public override void _Ready()
@@ -104,6 +105,14 @@ public partial class ValleyView : Node3D
         var uploaded = _feed.Frame(in _focus);
         BuildSkirt();
         ShowTheWater();
+#if TOOLS
+        // The sample of the road field goes in once the terrain it is painted on is built (story 023b-2).
+        if (_writeRoadSample is not null && _feed.Built)
+        {
+            _writeRoadSample();
+            _writeRoadSample = null;
+        }
+#endif
         _roadSession?.Frame();
         _terrainTool.Frame();
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
@@ -135,7 +144,15 @@ public partial class ValleyView : Node3D
         var colours = new TerrainColourFeed(
             substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 
-        var source = new TerrainBuildSource(layout, relief, RegionSizeCells) { Colours = colours };
+        var roads = Terrain3DRoadField.SourceFrom(view, layout);
+        var source = new TerrainBuildSource(layout, relief, RegionSizeCells) { Colours = colours, Roads = roads };
+#if TOOLS
+        if (RoadFieldSampleTiles.IsRequested())
+        {
+            _writeRoadSample = () =>
+                RoadFieldSampleTiles.Write(_terrain, roads, layout, colours, game.Session.SubstrateIds);
+        }
+#endif
 
         _uploader = new TerrainUploader(_terrain, mirror, source, limits);
         var water = new WaterCeilingMirror(layout);
