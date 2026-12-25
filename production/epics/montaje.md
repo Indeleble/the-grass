@@ -82,7 +82,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 033 | [Las horas de retirar una planta, en `data/`](../stories/montaje/historia-033-horas-de-retirar-planta-en-datos.md) | Datos | Hecha | normal | — |
 | 034 | [El radio de rescate de los caminos, en `data/`](../stories/montaje/historia-034-radio-de-rescate-en-datos.md) | Datos | Hecha | normal | 032 |
 | 035 | [La cadencia de lectura de la lámina de los caminos, en `data/`](../stories/montaje/historia-035-cadencia-de-la-lamina-de-caminos-en-datos.md) | Datos | Hecha | normal | — |
-| 036 | [Cargar con otro `data/` pregunta o rechaza (M1 de la revisión r396)](../stories/montaje/historia-036-cargar-con-otros-datos-pregunta.md) | Integración | Implementada | normal | 027 |
+| 036 | [Cargar con otro `data/` pregunta o rechaza (M1 de la revisión r396)](../stories/montaje/historia-036-cargar-con-otros-datos-pregunta.md) | Integración | Hecha | normal | 027 |
 | 037 | [Limpieza de la raíz: carga dañada, manejadores exigidos y puertos (m1-m4 de r396)](../stories/montaje/historia-037-limpieza-de-la-raiz-de-composicion.md) | Lógica | Lista | normal | — |
 | 039 | [Una partida cargada en el juego calcula el agua con el solver de GPU](../stories/montaje/historia-039-la-carga-en-game-usa-el-solver-de-gpu.md) | Integración | Bloqueada (`Game` no carga partidas) | normal | — |
 | 040 | [La partida recibe lo que la generación produce además del terreno](../stories/montaje/historia-040-la-partida-recibe-el-mapa-generado.md) | Integración | Bloqueada (sin consumidor) | normal | — |
