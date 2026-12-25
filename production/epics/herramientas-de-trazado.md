@@ -168,7 +168,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 068b | [Las curvas de dos quiebros muy juntos bajan del radio mínimo](../stories/herramientas-de-trazado/historia-068b-las-curvas-de-dos-quiebros-juntos-bajan-del-radio-minimo.md) | Simulation | Lógica | Lista | 068 |
 | 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Implementada | 065a |
 | 074 | [Los extremos del plano que se unen entre sí comparten una parada](../stories/herramientas-de-trazado/historia-074-los-extremos-que-se-unen-entre-si-comparten-una-parada.md) | Simulation | Lógica | Lista | 069 |
-| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Borrador | 069, 079b, 079 |
+| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Borrador | 069, 079b, 079, 074 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Partida | en 018b-2a, 018b-2b y 018b-2c |
 | 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Implementada | 018b-1b |
 | 018b-2b | [Marca «en cola» y motivo del rechazo](../stories/herramientas-de-trazado/historia-018b-2b-marca-en-cola-y-rechazo.md) | Presentation + Game | UI | Partida | en 2b-1, 2b-2 y 2b-3 |
