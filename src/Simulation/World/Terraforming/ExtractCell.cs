@@ -30,14 +30,13 @@ public static class ExtractCell
     }
 }
 
-/// <summary>Why an extraction is refused; the physical reasons are those of <see cref="WorkOrderRejections"/>.
-/// </summary>
+/// <summary>Why an extraction is refused; the physical reasons are those of <see cref="WorkOrderRejections"/>,
+/// so these are numbered apart from them.</summary>
 public static class ExtractionRejections
 {
-    // Above those of WorkOrderRejections, which the query also answers with.
-    public static ReasonCode UnderWater => new(11);
+    public static ReasonCode UnderWater => new(201);
 
-    public static ReasonCode NoDepth => new(12);
+    public static ReasonCode NoDepth => new(202);
 
-    public static ReasonCode NoRoomForMaterial => new(13);
+    public static ReasonCode NoRoomForMaterial => new(203);
 }
