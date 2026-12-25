@@ -16,6 +16,8 @@ El informe de preparación del 2026-12-16 no la dio por lista: tocaba 7 archivos
 
 ## En qué se partió
 - [034a](historia-034a-foto-de-la-humedad-y-puerto.md): foto y puerto en `IWaterSolver`, con decoradores y stub de GPU.
-- [034b](historia-034b-foto-publicacion-hash-y-guardado.md): petición en p − R_h, publicación, capa dispersa, hash y guardado.
+- [034c](historia-034c-la-gemela-toma-la-foto.md): la gemela toma la foto (2026-12-25).
+- [034b](historia-034b-foto-publicacion-hash-y-guardado.md): petición en p − R_h, entrega al cierre, hash y guardado.
+- [034d](historia-034d-capa-humedad-y-aportes-del-dia.md): capa publicada y aportes del día (2026-12-25).
 
 No se implementa nada desde esta ficha.
