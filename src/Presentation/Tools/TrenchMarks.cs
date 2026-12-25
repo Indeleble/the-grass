@@ -10,16 +10,17 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>What is drawn of a trench plan: one mark per stroke and the pieces of what is dug.</summary>
+/// <summary>What is drawn of a trench plan: one mark per stroke and the pieces of its bands.</summary>
 public sealed record TrenchMarkSet(IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces);
 
 /// <summary>
-/// What the drawing of a trench shows (story 088b3): the cells the command digs (<see cref="StrokeBand.Cells"/>), as the
-/// outline of their union, with the class of the part of their stroke. A cell two strokes share is drawn once, with the
-/// first one, so the transparency is constant; no line is drawn between cells (D37). The same set is given while the
-/// plan and the answer do not change, so the drawing does not ask for the mesh again.
+/// What the drawing of a trench shows (story 098): the band of each stroke as wide as asked
+/// (<see cref="StrokeBand.Outline"/>), with the class of the part of the stroke. The grid does not show (D37): the
+/// command digs the cells of the band (<see cref="StrokeBand.Cells"/>), which may stick out of it or fall short. Where
+/// two bands overlap, the pieces do too. The same set is given while the plan and the answer do not change, so the
+/// drawing does not ask for the mesh again.
 /// </summary>
-public sealed class TrenchMarks(GridShape shape)
+public sealed class TrenchMarks
 {
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
@@ -41,10 +42,10 @@ public sealed class TrenchMarks(GridShape shape)
     }
 
     /// <summary>
-    /// The cells from the last point of the last stroke to the cursor, as one piece of no known class; none without a
-    /// stroke in progress. It is not evaluated (story 088b3).
+    /// The band from the last point of the last stroke to the cursor, of no known class; none without a stroke in
+    /// progress or with the cursor on that point. It is not evaluated (story 088b3).
     /// </summary>
-    public PlanPieceSet Ghost(TerraformingPlan plan, Mm2 cursor)
+    public static PlanPieceSet Ghost(TerraformingPlan plan, Mm2 cursor)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.Strokes.IsDefaultOrEmpty || plan.Strokes[^1].IsDefaultOrEmpty)
@@ -53,31 +54,28 @@ public sealed class TrenchMarks(GridShape shape)
         }
 
         var stroke = plan.Strokes[^1];
-        var cells = CellsOf([stroke[^1], cursor], plan.WidthMm);
         var builder = new PieceSetBuilder();
-        builder.Add(shape, cells, PlanMarkClass.Unknown);
+        builder.Add(BandOf([stroke[^1], cursor], plan.WidthMm), PlanMarkClass.Unknown);
         return builder.ToSet();
     }
 
-    private TrenchMarkSet Build(TerraformingPlan plan, PreviewResult? result)
+    private static TrenchMarkSet Build(TerraformingPlan plan, PreviewResult? result)
     {
         var strokes = plan.Strokes.IsDefault ? [] : plan.Strokes;
         var marks = new List<PlanMark>(strokes.Length);
         var builder = new PieceSetBuilder();
-        var claimed = new HashSet<int>();
         for (var part = 0; part < strokes.Length; part++)
         {
             var (markClass, texts) = ClassAndTexts(part, result);
             marks.Add(new PlanMark(markClass, texts, [.. strokes[part].Select(PlanCut.MetresOf)]));
-            var cells = CellsOf(strokes[part], plan.WidthMm).Where(cell => claimed.Add(cell.Value));
-            builder.Add(shape, cells, markClass);
+            builder.Add(BandOf(strokes[part], plan.WidthMm), markClass);
         }
 
         return new TrenchMarkSet(marks, builder.ToSet());
     }
 
-    private CellIndex[] CellsOf(ImmutableArray<Mm2> axis, int widthMm) =>
-        widthMm <= 0 || axis.IsDefaultOrEmpty ? [] : StrokeBand.Cells(axis.AsMemory(), widthMm, shape);
+    private static Mm2[][] BandOf(ImmutableArray<Mm2> axis, int widthMm) =>
+        widthMm <= 0 || axis.IsDefaultOrEmpty ? [] : StrokeBand.Outline(axis.AsMemory(), widthMm);
 
     // An answer that is missing, or has no part for the stroke, leaves it of no known class.
     private static (PlanMarkClass Class, IReadOnlyList<TextKey> Texts) ClassAndTexts(int part, PreviewResult? result)
@@ -109,12 +107,11 @@ internal sealed class PieceSetBuilder
     private readonly Dictionary<PlanPointMm, int> _indexOf = [];
     private readonly List<PlanPiece> _pieces = [];
 
-    public void Add(GridShape shape, IEnumerable<CellIndex> cells, PlanMarkClass markClass)
+    public void Add(Mm2[][] rings, PlanMarkClass markClass)
     {
-        var occupied = cells.Select(cell => shape.CellAt(cell)).ToHashSet();
-        foreach (var ring in CellOutline.Rings(occupied))
+        foreach (var ring in rings)
         {
-            _pieces.Add(new PlanPiece(markClass, [.. ring.Select(IndexOf)]));
+            _pieces.Add(new PlanPiece(markClass, [.. ring.Select(point => IndexOf(new PlanPointMm(point.X, point.Z)))]));
         }
     }
 

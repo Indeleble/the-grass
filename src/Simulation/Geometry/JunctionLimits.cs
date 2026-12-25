@@ -244,7 +244,8 @@ internal static class JunctionOverlap
         return at == start && walked == next.Count;
     }
 
-    private static bool AreClear(ReadOnlySpan<Mm2> vertices, List<(int From, int To)> edges)
+    // Whether no two edges cross or lie over each other; edges that share an end only meet there.
+    internal static bool AreClear(ReadOnlySpan<Mm2> vertices, List<(int From, int To)> edges)
     {
         for (var i = 0; i < edges.Count; i++)
         {

@@ -31,11 +31,27 @@ public static class StrokeBand
         return [.. polygons];
     }
 
-    /// <summary>The outline of the band.</summary>
-    public static Mm2[][] Outline(ReadOnlyMemory<Mm2> axis, int widthMm) => [];
-
-    /// <summary>The cells of the band, in ascending order and without repeats: what is dug and what is drawn.
+    /// <summary>
+    /// The band of <see cref="Polygons"/> as it is drawn: one simple ring, anticlockwise as the pieces are, with the two outer corners
+    /// and one inner vertex at each bend. Where one ring cannot be simple (an inner vertex that does not fit, a loop,
+    /// two arms closer than the width), the polygons themselves, one ring each, which may overlap.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>
+    public static Mm2[][] Outline(ReadOnlyMemory<Mm2> axis, int widthMm)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthMm);
+        var chords = ChordsOf(WithoutStraightVertices(axis), widthMm / 2).ToArray();
+        if (chords.Length == 0)
+        {
+            return [];
+        }
+
+        return SingleRingOf(chords, widthMm / 2) is { } ring
+            ? [ring]
+            : [.. Polygons(axis, widthMm).Select(Anticlockwise).Where(polygon => DoubleArea(polygon) > 0)];
+    }
+
+    /// <summary>The cells of the band, in ascending order and without repeats: what is dug.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A width that is not positive.</exception>
     public static CellIndex[] Cells(ReadOnlyMemory<Mm2> axis, int widthMm, GridShape shape)
     {
@@ -53,6 +69,130 @@ public static class StrokeBand
                 .Select(column => shape.IndexOf(new GridCell(column, run.Row)))),
         ];
     }
+
+    // Without the repeated vertices and those where the axis goes straight on, which bend nothing.
+    private static Mm2[] WithoutStraightVertices(ReadOnlyMemory<Mm2> axis)
+    {
+        var kept = new List<Mm2>(axis.Length);
+        foreach (var vertex in axis.Span)
+        {
+            if (kept.Count > 0 && kept[^1] == vertex)
+            {
+                continue;
+            }
+
+            if (kept.Count > 1 && Predicates.Orientation(kept[^2], kept[^1], vertex) == 0
+                && Predicates.Dot(kept[^1], kept[^2], vertex) < 0)
+            {
+                kept.RemoveAt(kept.Count - 1);
+            }
+
+            kept.Add(vertex);
+        }
+
+        return [.. kept];
+    }
+
+    // The right side of the band from the start to the end and the left one back; null if it is not a simple ring.
+    private static Mm2[]? SingleRingOf(Chord[] chords, int halfMm)
+    {
+        var right = new List<Mm2> { chords[0].At(chords[0].From, -1) };
+        var left = new List<Mm2> { chords[0].At(chords[0].From, 1) };
+
+        // How far the inner vertex of the last bend took up its side of the chord that leaves it.
+        var (takenSide, taken) = (0, Int128.Zero);
+        for (var i = 1; i < chords.Length; i++)
+        {
+            var (before, after) = (chords[i - 1], chords[i]);
+            var turn = before.Turn(after);
+            if (turn == 0)
+            {
+                return null; // The axis turns back on itself: straight vertices are already gone.
+            }
+
+            // Turning to the left, the outer side is the right one, and the other way round.
+            var inner = turn > 0 ? 1 : -1;
+            if (InnerVertex(before, after, inner, halfMm) is not { } vertex
+                || !Fits(before, after, inner, vertex)
+                || (takenSide == inner && before.Along(vertex) < taken))
+            {
+                return null;
+            }
+
+            (takenSide, taken) = (inner, after.Along(vertex));
+            var (innerSide, outerSide) = inner > 0 ? (left, right) : (right, left);
+            innerSide.Add(vertex);
+            AddOuter(outerSide, before.At(before.To, -inner), after.At(after.From, -inner));
+        }
+
+        right.Add(chords[^1].At(chords[^1].To, -1));
+        right.Add(chords[^1].At(chords[^1].To, 1));
+        right.AddRange(Enumerable.Reverse(left));
+
+        Mm2[] ring = [.. right];
+        return IsSimple(ring) ? ring : null;
+    }
+
+    // Where the inner edges of two chords meet; null if the rounding leaves them without a meeting point.
+    private static Mm2? InnerVertex(Chord before, Chord after, int side, int halfMm)
+    {
+        var bend = before.To;
+        var dot = ((long)before.X * after.X) + ((long)before.Z * after.Z);
+        if (dot > 0)
+        {
+            // Under a right angle, the mitre from the two offsets: two nearly parallel edges have no usable
+            // crossing once their ends are rounded to the millimetre.
+            var square = (long)halfMm * halfMm;
+            return new Mm2(
+                bend.X + (side * (int)Exact.Rounded((Int128)(before.X + after.X) * square, square + dot)),
+                bend.Z + (side * (int)Exact.Rounded((Int128)(before.Z + after.Z) * square, square + dot)));
+        }
+
+        var turn = before.Turn(after);
+        var (dx, dz) = ((long)after.To.X - after.From.X, (long)after.To.Z - after.From.Z);
+        var along = (((Int128)side * (after.X - before.X)) * dz) - (((Int128)side * (after.Z - before.Z)) * dx);
+        var x = bend.X + (side * before.X) + Exact.Rounded(along * ((long)before.To.X - before.From.X), turn);
+        var z = bend.Z + (side * before.Z) + Exact.Rounded(along * ((long)before.To.Z - before.From.Z), turn);
+
+        // A turn so close to half a circle throws the crossing far off the map: it fits no chord.
+        return Int128.Abs(x) > int.MaxValue || Int128.Abs(z) > int.MaxValue ? null : new Mm2((int)x, (int)z);
+    }
+
+    // The inner vertex lies along both chords, and each chord reaches as far as the inner corner of the other one:
+    // short of that, the rectangle of the other one sticks out of the ring.
+    private static bool Fits(Chord before, Chord after, int side, Mm2 vertex)
+    {
+        var onAfter = after.Along(vertex);
+
+        return before.Along(vertex) >= 0 && onAfter >= 0 && onAfter <= after.SquaredLength
+            && after.Along(before.At(before.To, side)) <= after.SquaredLength
+            && before.Along(after.At(after.From, side)) >= 0;
+    }
+
+    // Both corners, or one where the rounding leaves them as good as together.
+    private static void AddOuter(List<Mm2> side, Mm2 first, Mm2 second)
+    {
+        // Technical value: the most the rounding of two offsets can set them apart, in millimetres.
+        const int RoundingMm = 2;
+        var together = Math.Abs(first.X - second.X) <= RoundingMm && Math.Abs(first.Z - second.Z) <= RoundingMm;
+        side.Add(first);
+        if (!together)
+        {
+            side.Add(second);
+        }
+    }
+
+    private static bool IsSimple(Mm2[] ring) =>
+        ring.Distinct().Count() == ring.Length
+        && JunctionOverlap.AreClear(ring, [.. Enumerable.Range(0, ring.Length).Select(i => (i, (i + 1) % ring.Length))]);
+
+    private static Mm2[] Anticlockwise(Mm2[] polygon) =>
+        DoubleArea(polygon) < 0 ? [.. Enumerable.Reverse(polygon)] : polygon;
+
+    // Positive for an anticlockwise ring as the pieces of the drawing take it.
+    private static long DoubleArea(Mm2[] polygon) =>
+        Enumerable.Range(0, polygon.Length)
+            .Sum(i => Predicates.Cross(default, polygon[i], polygon[(i + 1) % polygon.Length]));
 
     private static IEnumerable<Chord> ChordsOf(ReadOnlyMemory<Mm2> axis, int halfMm)
     {
@@ -84,18 +224,26 @@ public static class StrokeBand
     // A chord of the axis with its half-width offset (X, Z) towards its left side.
     private readonly record struct Chord(Mm2 From, Mm2 To, int X, int Z)
     {
-        public Mm2[] Rectangle() =>
-        [
-            new(From.X + X, From.Z + Z), new(To.X + X, To.Z + Z),
-            new(To.X - X, To.Z - Z), new(From.X - X, From.Z - Z),
-        ];
+        public long SquaredLength => SquaredDistance(From, To);
+
+        // The point moved by the half width towards the left side (+1) or the right one (-1).
+        public Mm2 At(Mm2 point, int side) => new(point.X + (side * X), point.Z + (side * Z));
+
+        // The cross product of the two directions: positive turning to the left, 0 when they are parallel.
+        public long Turn(Chord next) =>
+            ((long)(To.X - From.X) * (next.To.Z - next.From.Z)) - ((long)(To.Z - From.Z) * (next.To.X - next.From.X));
+
+        // How far along the chord the point projects, in units of its squared length: 0 at From.
+        public Int128 Along(Mm2 point) =>
+            (((Int128)point.X - From.X) * ((long)To.X - From.X)) + (((Int128)point.Z - From.Z) * ((long)To.Z - From.Z));
+
+        public Mm2[] Rectangle() => [At(From, 1), At(To, 1), At(To, -1), At(From, -1)];
 
         // The triangle between the vertex of the bend and the outer corners of both rectangles; null if the
         // two chords are parallel, where the rectangles already meet.
         public Mm2[]? BevelTo(Chord next)
         {
-            var turn = ((long)(To.X - From.X) * (next.To.Z - next.From.Z))
-                - ((long)(To.Z - From.Z) * (next.To.X - next.From.X));
+            var turn = Turn(next);
             if (turn == 0)
             {
                 return null;
@@ -104,7 +252,7 @@ public static class StrokeBand
             // Turning to the left, the outer side is the right one, and the other way round.
             var side = turn > 0 ? -1 : 1;
 
-            return [To, new(To.X + (side * X), To.Z + (side * Z)), new(next.From.X + (side * next.X), next.From.Z + (side * next.Z))];
+            return [To, At(To, side), next.At(next.From, side)];
         }
     }
 }

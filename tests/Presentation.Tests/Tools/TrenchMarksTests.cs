@@ -46,7 +46,7 @@ public class TrenchMarksTests
     [Fact]
     public void AStraightTrench_IsTheBandOfTheStrokeAsWideAsAsked()
     {
-        var set = new TrenchMarks(Shape).Of(Plan(2400, Straight(6000)), Buildable()).Pieces;
+        var set = new TrenchMarks().Of(Plan(2400, Straight(6000)), Buildable()).Pieces;
 
         var piece = Assert.Single(set.Pieces);
         Assert.Equal(PlanMarkClass.Buildable, piece.Class);
@@ -61,8 +61,8 @@ public class TrenchMarksTests
         Mm2[] stroke = [new(3000, 3000), new(11000, 7000), new(11000, 15000)];
         Mm2[] moved = [.. stroke.Select(point => new Mm2(point.X + 700, point.Z + 300))];
 
-        var before = new TrenchMarks(Shape).Of(Plan(2400, stroke), Buildable()).Pieces;
-        var after = new TrenchMarks(Shape).Of(Plan(2400, moved), Buildable()).Pieces;
+        var before = new TrenchMarks().Of(Plan(2400, stroke), Buildable()).Pieces;
+        var after = new TrenchMarks().Of(Plan(2400, moved), Buildable()).Pieces;
 
         Assert.Equal(
             before.Vertices.Select(vertex => new PlanPointMm(vertex.X + 700, vertex.Z + 300)),
@@ -75,7 +75,7 @@ public class TrenchMarksTests
         Mm2[] narrowU = [new(2000, 2000), new(12000, 2000), new(12000, 3000), new(2000, 3000)];
         var result = Result((PlanPartClass.NotBuildable, []));
 
-        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, narrowU), result).Pieces;
+        var set = new TrenchMarks().Of(Plan(WidthMm, narrowU), result).Pieces;
 
         Assert.Equal(StrokeBand.Outline(narrowU, WidthMm).Length, set.Pieces.Length);
         Assert.True(set.Pieces.Length > 1);
@@ -98,7 +98,7 @@ public class TrenchMarksTests
     {
         Mm2[] stroke = [.. Enumerable.Range(0, xz.Length / 2).Select(i => new Mm2(xz[2 * i], xz[(2 * i) + 1]))];
 
-        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, stroke), Buildable()).Pieces;
+        var set = new TrenchMarks().Of(Plan(WidthMm, stroke), Buildable()).Pieces;
 
         Assert.NotEmpty(set.Pieces);
         var mesh = PlanPieceMesh.Of(set, GridResolve.CellSizeMm);
@@ -108,7 +108,7 @@ public class TrenchMarksTests
     [Fact]
     public void TwoStrokes_AreTwoPieces()
     {
-        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000), Straight(13000)), Buildable()).Pieces;
+        var set = new TrenchMarks().Of(Plan(WidthMm, Straight(5000), Straight(13000)), Buildable()).Pieces;
 
         Assert.Equal(2, set.Pieces.Length);
     }
@@ -120,7 +120,7 @@ public class TrenchMarksTests
             (PlanPartClass.Buildable, ["segment_not_excavated"]),
             (PlanPartClass.NotBuildable, ["overlaps_work_order"]));
 
-        var set = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000), Straight(13000)), result).Pieces;
+        var set = new TrenchMarks().Of(Plan(WidthMm, Straight(5000), Straight(13000)), result).Pieces;
 
         Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.NotBuildable], set.Pieces.Select(piece => piece.Class));
     }
@@ -128,7 +128,7 @@ public class TrenchMarksTests
     [Fact]
     public void WithoutAnAnswerOrWithAFailedQuery_ThePiecesAreUnknown()
     {
-        var marks = new TrenchMarks(Shape);
+        var marks = new TrenchMarks();
         var plan = Plan(WidthMm, Straight(5000));
 
         Assert.Equal(PlanMarkClass.Unknown, marks.Of(plan, null).Pieces.Pieces.Single().Class);
@@ -142,7 +142,7 @@ public class TrenchMarksTests
     {
         var result = Result((PlanPartClass.Buildable, ["segment_not_excavated"]));
 
-        var mark = Assert.Single(new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000)), result).Marks);
+        var mark = Assert.Single(new TrenchMarks().Of(Plan(WidthMm, Straight(5000)), result).Marks);
 
         Assert.Equal(PlanMarkClass.Buildable, mark.Class);
         Assert.Contains(mark.Texts, key => key.Value == "tools.terrain_reason.segment_not_excavated");
@@ -154,7 +154,7 @@ public class TrenchMarksTests
     {
         var plan = Plan(WidthMm, new Mm2[] { new(5000, 5000) });
 
-        var ghost = new TrenchMarks(Shape).Ghost(plan, new Mm2(11000, 5000));
+        var ghost = TrenchMarks.Ghost(plan, new Mm2(11000, 5000));
 
         var piece = Assert.Single(ghost.Pieces);
         Assert.Equal(PlanMarkClass.Unknown, piece.Class);
@@ -165,17 +165,16 @@ public class TrenchMarksTests
 
     [Fact]
     public void WithTheCursorOnTheLastPoint_ThereIsNoGhost() =>
-        Assert.Empty(new TrenchMarks(Shape)
-            .Ghost(Plan(WidthMm, new Mm2[] { new(5000, 5000) }), new Mm2(5000, 5000)).Pieces);
+        Assert.Empty(TrenchMarks.Ghost(Plan(WidthMm, new Mm2[] { new(5000, 5000) }), new Mm2(5000, 5000)).Pieces);
 
     [Fact]
     public void WithoutAStrokeInProgress_ThereIsNoGhost() =>
-        Assert.Empty(new TrenchMarks(Shape).Ghost(Plan(WidthMm), new Mm2(11000, 5000)).Pieces);
+        Assert.Empty(TrenchMarks.Ghost(Plan(WidthMm), new Mm2(11000, 5000)).Pieces);
 
     [Fact]
     public void WhileNothingChanges_ThePiecesAreTheSameInstance()
     {
-        var marks = new TrenchMarks(Shape);
+        var marks = new TrenchMarks();
         var result = Buildable();
 
         var first = marks.Of(Plan(WidthMm, Straight(5000)), result);
