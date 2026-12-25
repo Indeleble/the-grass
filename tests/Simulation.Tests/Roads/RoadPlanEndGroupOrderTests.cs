@@ -36,7 +36,7 @@ public sealed class RoadPlanEndGroupOrderTests
             var network = NetworkOf(isBuilt);
             var topology = RoadPlanTopology.Resolve(Plan(order.Select(item => item.Section)), network, Rules);
             var starts = order.Select((item, at) => (item.Original, Stop: topology[at].Stops[0]))
-                .Where(item => item.Original < 2).Select(item => item.Stop.Identity);
+                .Where(item => item.Original < ends.Length).Select(item => item.Stop.Identity);
             Assert.Single(starts.Distinct());
         });
     }
