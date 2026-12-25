@@ -11,7 +11,9 @@ namespace TheGrass.Presentation.Tools;
 /// <param name="MarginMm">How close an axis has to come to a stroke for the plan to join it.</param>
 /// <param name="JunctionMm">What to declare around a sample of a stroke near a junction.</param>
 /// <param name="FusingMm">How far apart two junctions joined by a road may fuse into one.</param>
-internal readonly record struct JoinReach(int MarginMm, int JunctionMm, int FusingMm);
+/// <param name="SpansPlaces">Whether they may fuse farther apart than their drawn cores, as only a mod makes them:
+/// the platform then spans ground that is beside neither of them.</param>
+internal readonly record struct JoinReach(int MarginMm, int JunctionMm, int FusingMm, bool SpansPlaces);
 
 /// <summary>The chunks a tool declares around what the player drew, so that its capture holds all a query reads.</summary>
 internal static class ChunkBoxes
@@ -38,6 +40,7 @@ internal static class ChunkBoxes
     {
         var joined = new SortedSet<long>();
         var fusable = new SortedSet<long>();
+        var places = new List<Mm2>();
         var search = SearchReach(shape, reach.MarginMm);
         for (var stroke = 0; stroke < strokes.Count; stroke++)
         {
@@ -51,6 +54,7 @@ internal static class ChunkBoxes
                     if (nearRoad || IsNearAnother(strokes, stroke, sample, search))
                     {
                         Add(chunks, shape, sample, sample, reach.JunctionMm);
+                        places.Add(sample);
                     }
                 }
             }
@@ -66,7 +70,30 @@ internal static class ChunkBoxes
             }
         }
 
-        AddFused(chunks, shape, network, fusable, reach);
+        AddFused(chunks, shape, network, fusable, (reach, places));
+        if (reach.SpansPlaces)
+        {
+            AddSpan(chunks, shape, places, reach.JunctionMm);
+        }
+    }
+
+    // A fused platform lies between the corners around its nodes, whatever the roads between them do: the box of
+    // every place where a junction may be holds it.
+    private static void AddSpan(SortedSet<int> chunks, GridShape shape, List<Mm2> places, int reachMm)
+    {
+        if (places.Count == 0)
+        {
+            return;
+        }
+
+        var (min, max) = (places[0], places[0]);
+        foreach (var at in places)
+        {
+            min = new(Math.Min(min.X, at.X), Math.Min(min.Z, at.Z));
+            max = new(Math.Max(max.X, at.X), Math.Max(max.Z, at.Z));
+        }
+
+        Add(chunks, shape, min, max, reachMm);
     }
 
     private static bool JoinsRoad(
@@ -107,13 +134,16 @@ internal static class ChunkBoxes
     // A fusion runs on from junction to junction, and its platform is asked for whole.
     // With no network there is nothing fusable, so it is never read.
     private static void AddFused(
-        SortedSet<int> chunks, GridShape shape, PublishedRoadNetwork? network, SortedSet<long> fusable, JoinReach reach)
+        SortedSet<int> chunks, GridShape shape, PublishedRoadNetwork? network, SortedSet<long> fusable,
+        (JoinReach Reach, List<Mm2> Places) join)
     {
+        var (reach, places) = join;
         var pending = new Queue<long>(fusable);
         while (pending.TryDequeue(out var node))
         {
             var at = network!.Node(node).Position;
             Add(chunks, shape, at, at, reach.JunctionMm);
+            places.Add(at);
             foreach (var id in SectionsAt(network, node))
             {
                 var section = network.Section(id);
@@ -153,6 +183,18 @@ internal static class ChunkBoxes
     /// <paramref name="marginMm"/> of its axis.</returns>
     // Samples are up to a part apart on each axis, so a crossing is within half its diagonal: under 3/4 of a part.
     public static int SearchReach(GridShape shape, int marginMm) => (PartOf(shape) * 3 / 4) + 1 + marginMm;
+
+    /// <returns>The farthest apart the distances of data/ fuse two junctions, whatever their widths.</returns>
+    public static int FusingDistanceOfData(JunctionLimits limits)
+    {
+        var distance = limits.MinNodeSpacingMm;
+        foreach (var point in limits.MinDistance.Points)
+        {
+            distance = Math.Max(distance, point.DistanceMm);
+        }
+
+        return distance;
+    }
 
     /// <returns>How far from its node the platform of a buildable junction may reach.</returns>
     public static int PlatformReach(IRoadRulesReader rules)

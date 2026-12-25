@@ -480,6 +480,7 @@ public class RoadPlanControllerTests
             "Footbridge.MaxPierHeightMm",
             "Footbridge.MinClearanceMm",
             "Wading.MaxWadeableDepthMm",
+            "Wading.VisibleMinDepthMm",
             // Pillars stand along the axis of their stroke.
             "Footbridge.MaxPierSpacingMm",
             // Fusion and search: see RoadPlanController and ChunkBoxes.PlatformReach.

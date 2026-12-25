@@ -66,19 +66,25 @@ public sealed class RoadPlanController
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
         (_plan, _capture, _world, _orders) = (plan, capture, world, orders);
-        var (roadWidthMm, marginMm, platformMm) = (0, 0, 0);
+        var (roadWidthMm, marginMm, platformMm, dataMm) = (0, 0, 0, 0);
         if (world.Rules is { Types.IsDefaultOrEmpty: false } rules)
         {
             roadWidthMm = rules.Types[0].MinWidthMm;
             // As the evaluator looks for the roads near a plan.
             marginMm = Math.Max(rules.MinNodeSpacingMm, (roadWidthMm + rules.MaxRoadWidthMm + 1) / 2);
             platformMm = ChunkBoxes.PlatformReach(rules);
+            dataMm = ChunkBoxes.FusingDistanceOfData(rules.JunctionLimits);
             _tool = ToolOf(rules, orders);
         }
 
         _reachMm = (roadWidthMm / 2) + (int)Math.Ceiling(world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm;
-        _join = new(marginMm, capture.ReachBeyondMargin(
-            ChunkBoxes.SearchReach(world.Shape, marginMm) + platformMm + _reachMm), 2 * platformMm);
+        // Junctions fuse within the sum of their drawn cores or within the distances of the data.
+        var coresMm = 2 * platformMm;
+        _join = new(
+            marginMm,
+            capture.ReachBeyondMargin(ChunkBoxes.SearchReach(world.Shape, marginMm) + platformMm + _reachMm),
+            Math.Max(coresMm, dataMm),
+            dataMm > coresMm);
     }
 
     public ToolPlan Plan => _plan;

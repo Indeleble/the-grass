@@ -77,6 +77,11 @@ Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndS
 - **Hallazgo 9** (coste sin medir): los casos con empalmes pasan a CA-H076-8.
 - **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2425 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet test tests/Presentation.Tests` entero, 2438 pasan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK.
 
+## Tercer repaso de la revisión previa (r777, hallazgo 10)
+- **Hallazgo 10** (distancia de fusión de los datos): `FusingMm` es la mayor de los núcleos, la separación mínima y la curva por ancho (`ChunkBoxes.FusingDistanceOfData`). Además, cuando la de los datos supera a la de los núcleos, la región incluye la caja de todos los lugares con empalme posible: la plataforma fundida va de uno a otro y no queda junto a ninguno. Con los datos del juego la región no cambia. Fallo inicial de `Declare_HoldsTheWholePlatformOfJunctionsFusedByTheDistancesOfTheData` (curva y separación): `Not found: 15`, con la región `[0, 1, 4, 5]`.
+- **Clase entera**: `TheDistancesOfTheRules_AreAllKnownToTheRegion` recorre las reglas por reflexión (propiedades `…Mm` y curvas por ancho) y falla si aparece una sin clasificar. No ve las distancias que no estén en `IRoadRulesReader` ni acaben en `Mm` (el talud máximo llega por `RoadToolWorld.MaxBatterWidthM`).
+- **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2428 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet format --verify-no-changes` OK. Sin archivos de producción nuevos.
+
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
 1. La caja ensanchada de chunks estaba repetida en las dos herramientas — Consecuencia: dos sitios que cambiar juntos — Propuesta: arreglado en el commit `refactor(herramientas-105)`.
