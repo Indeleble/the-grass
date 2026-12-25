@@ -94,16 +94,31 @@ public class TerrainPlanControllerTests
         Assert.Equal((PlanState.Empty, ConfirmationResult.Sent), (_game.Plan.State, Controller.Outcome!.Result));
     }
 
-    // Story 093b: the order changes between the view and the confirmation in a way no part or cost shows, so the
-    // command carries the fingerprint of the revalidation and not that of the view.
+    // CA-H105-1: the order changes between the view and the confirmation in a way no part or cost shows, so it is
+    // not what the player saw and nothing is sent.
     [Fact]
-    public void Confirm_SendsTheFingerprintOfTheRevalidatedOrder()
+    public void Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndSaysSo()
     {
         _game.Publish();
         _game.Draw();
         Controller.Frame();
-        var seen = Controller.View!.Evaluation!.OrderFingerprint;
         _game.Order = new(ReasonCode.None, [new CellIndex(0)], [], []);
+
+        Controller.Confirm();
+        Controller.Frame();
+
+        Assert.Empty(_game.Inbox.Submitted);
+        Assert.Equal(ConfirmationResult.Differs, Controller.Outcome!.Result);
+        Assert.Equal(PlanState.Planned, _game.Plan.State);
+    }
+
+    // Story 093b: the command carries the fingerprint of the order, so that the owner can turn it down.
+    [Fact]
+    public void Confirm_SendsTheFingerprintOfTheOrder()
+    {
+        _game.Publish();
+        _game.Draw();
+        Controller.Frame();
 
         Controller.Confirm();
         Controller.Frame();
@@ -111,7 +126,6 @@ public class TerrainPlanControllerTests
         var sent = Assert.IsType<ConfirmWorkOrderCommand>(Assert.Single(_game.Inbox.Submitted));
         Assert.True(sent.Fingerprint.IsValid);
         Assert.Equal(_game.CommandOf(TerrainHarness.Stroke()).Fingerprint, sent.Fingerprint);
-        Assert.NotEqual(seen, sent.Fingerprint);
     }
 
     [Fact]

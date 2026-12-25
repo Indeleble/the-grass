@@ -23,7 +23,7 @@ public class TerrainToolFeedTests
     {
         _view = new RecordingView(_game.View);
         _terrain = new TerrainToolFeed(_view, _game.Controller);
-        var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape);
+        var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape, 0);
         var roads = new RoadPlanController(_roadPlan, _game.Capture, _game.Orders, world);
         _roads = new RoadToolFeed(_terrain, _game.Capture, roads);
 

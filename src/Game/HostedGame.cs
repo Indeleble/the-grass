@@ -36,7 +36,8 @@ public sealed class HostedGame : IDisposable
     {
         (Session, Content, TerrainLayout) = (session, content, terrainLayout);
         var planning = session.RoadPlanning;
-        RoadWorld = new RoadToolWorld(planning.Rules, planning.ReadersOf, planning.Shape);
+        RoadWorld = new RoadToolWorld(
+            planning.Rules, planning.ReadersOf, planning.Shape, planning.MaxBatterWidthM);
         Runner = new ThreadedSimulationRunner(session.World);
         var steps = new StepClock(planner, Runner, host.Time, session.Calendar);
         Clock = new GameClock(steps, Runner, host.CloseRenderThread ?? NoRenderThread);

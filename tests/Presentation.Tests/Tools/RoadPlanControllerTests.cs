@@ -305,11 +305,49 @@ public class RoadPlanControllerTests
         Assert.Equal([0, 1, 2, 4, 5, 6, 8, 9, 10], interest.ToolRegionChunks);
     }
 
+    // CA-H105-3: a bank of 40 m beside a road two metres from the border of its chunk reads ground two chunks away,
+    // beyond the margin of the region.
+    [Fact]
+    public void ALongBankBesideTheRoad_IsReadFromTheCapture()
+    {
+        var reading = new BankReader(new Mm2(45_000, 102_000));
+        var world = new RoadToolWorld(new TestRules(), capture => new CaptureReaders(capture), Shape, 40)
+        {
+            NewExecutor = () => new DeferredExecutor(held: false),
+            EvaluatorFor = _ => reading,
+        };
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        Publish(7);
+        _plan.PlacePoint(InsideChunkFive, 62);
+        _plan.PlacePoint(InsideChunkFive + 10, 62);
+        _plan.FinishStroke();
+
+        controller.Frame();
+
+        Assert.Null(controller.View!.Error);
+    }
+
+    // CA-H105-3: the region also holds the bank beside the middle of a long segment, not only its ends.
+    [Fact]
+    public void Declare_HoldsTheLongestBankAlongTheWholeRoad()
+    {
+        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40);
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+        _plan.PlacePoint(2, 62);
+        _plan.PlacePoint(126, 62);
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        // Rows 0 to 3 of chunks: the road runs in row 1, its banks reach row 3 and the margin holds row 0.
+        Assert.Equal(AllChunksRegion.AsEnumerable(), interest.ToolRegionChunks.AsEnumerable());
+    }
+
     // The controller asks first for the executor of the view and then for that of the revalidation.
     private RoadPlanController NewController(IRoadRulesReader? rules, bool holdTheView = false)
     {
         var asked = 0;
-        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape)
+        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape, 0)
         {
             NewExecutor = () =>
             {
@@ -425,6 +463,16 @@ public class RoadPlanControllerTests
         public IRoadNetworkReader Roads => throw new NotSupportedException();
 
         public ITerrainReader Terrain => throw new NotSupportedException();
+    }
+
+    // Reads one cell of the ground, as the evaluator does at the end of a bank.
+    private sealed class BankReader(Mm2 end) : IPlanEvaluator<RoadPlan>
+    {
+        public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result)
+        {
+            _ = world.Terrain.Surface(world.Terrain.Shape.CellContaining(end));
+            result.AddPart(PlanPartClass.Buildable);
+        }
     }
 
     private sealed class ScriptedEvaluator : IPlanEvaluator<RoadPlan>

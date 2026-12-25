@@ -13,8 +13,10 @@ namespace TheGrass.Presentation.Tools;
 /// <param name="Rules">The rules the owner evaluates with; null if the game has none, and then nothing is evaluated.</param>
 /// <param name="ReadersOf">The readers of a capture.</param>
 /// <param name="Shape">The map, to know which chunks a plan touches.</param>
+/// <param name="MaxBatterWidthM">How far a bank may run from the road before the evaluator gives it up; from the data
+/// of the terraforming.</param>
 public sealed record RoadToolWorld(
-    IRoadRulesReader? Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape)
+    IRoadRulesReader? Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape, double MaxBatterWidthM)
 {
     /// <summary>Where a query runs; each of the two queries of the tool asks for its own.</summary>
     public Func<IPreviewExecutor> NewExecutor { get; init; } = () => new ThreadPreviewExecutor();

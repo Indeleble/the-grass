@@ -1,6 +1,6 @@
 # Historia 105: Confirmar solo lo que se vio, y región suficiente
 
-> **Épica**: herramientas-de-trazado · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado · **Estado**: En curso · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: tanda A3 de `triaje-deuda-y-errores-2026-12-24.md` (S1, S2; r730 en `hallazgos-abiertos.md`). **Paga**: sin TD (hallazgos)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Revalidación» (línea ~180) · **ADR**: ADR-0016 D6 y D7 (aprobado)
 > **Cambia la simulación**: no.
@@ -26,6 +26,19 @@ Recontado contra `main` `f39cc591` (r769): 4; las tres premisas siguen. En CA-H1
 
 ## Dependencias
 Ninguna sin integrar. En serie con la 104 y la 096 (`TerrainPlanController.cs`): orden 105, 104, 096.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~PlanControllerTests|FullyQualifiedName~ToolFeedTests"`: 4 fallan, 69 pasan):
+```
+RoadToolFeedTests.AReturnedPlan_WaitsForItsRegion_AndIsNeverAFailedQuery
+  Assert.Null() Failure: Value is not null — Error = Chunks 0, 1, 2, 4, 5, 6, 8, 9, 10 have not arrived from the publication.
+TerrainPlanControllerTests.Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndSaysSo
+  Assert.Empty() Failure: Collection was not empty
+RoadPlanControllerTests.Declare_HoldsTheLongestBankAlongTheWholeRoad
+  Assert.Equal() Failure: Collections differ — Expected: [···, 10, 11, 12, 13, 14, ···]  Actual: [···, 10, 11]
+RoadPlanControllerTests.ALongBankBesideTheRoad_IsReadFromTheCapture
+  Assert.Null() Failure: "The capture of step 7 does not hold chunk 13."
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
