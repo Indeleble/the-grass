@@ -15,6 +15,9 @@ public sealed class JunctionContinuedBranchTests
 {
     private const long Node = 100;
     private const long Continued = 4;
+    private const long Bending = 100;
+    private const long Unbent = 101;
+    private const int FarMm = 20_000;
     private const int FirstLineMm = 2_000;
     private const int LastLineMm = 10_000;
     private const double TurnDegrees = -60;
@@ -27,6 +30,8 @@ public sealed class JunctionContinuedBranchTests
     private static JunctionShape Shape => RoadRulesOfData.Rules.JunctionShape;
 
     private static int Width => CurveNodeCrossTests.Narrowest;
+
+    private static int Widest => CurveNodeCrossTests.Widest;
 
     // CA-H079b3-1 and 2: the corner needs 2.8 m at 90° (it ends in the arc) and 6 m at 35° (in the last line).
     [Theory]
@@ -61,19 +66,164 @@ public sealed class JunctionContinuedBranchTests
         });
     }
 
-    // CA-H079b3-4 (guard): the corner at 90° ends inside a first line of 8 m.
-    [Fact]
-    public void Build_CutInsideTheFirstLine_KeepsThePlatformAndTheCut()
+    // CA-H079b3-4 (guard): the corner at 90° ends inside a first line of 8 m, whatever comes after it: an arc or
+    // another line that turns as little as a curve node allows.
+    [Theory]
+    [InlineData(true, TurnDegrees)]
+    [InlineData(true, -TurnDegrees)]
+    [InlineData(false, 2)]
+    [InlineData(false, -2)]
+    [InlineData(false, 3)]
+    [InlineData(false, -3)]
+    public void Build_CutInsideTheFirstLine_KeepsThePlatformAndTheCut(bool throughAnArc, double turnDegrees)
     {
         const int LongFirstLineMm = 8_000;
-        var alone = Build(Crossing(90, PathFrom(-90).Line(LongFirstLineMm)));
-        var continued = Build(Crossing(90, PathFrom(-90).Line(LongFirstLineMm).Arc(TurnDegrees).Line(LastLineMm)));
+        foreach (var width in new[] { Width, Widest })
+        {
+            var first = PathFrom(-90).Line(LongFirstLineMm).Build();
+            var alone = Build(Crossing(90, StretchesOf(first), width));
+            var continued = Build(Crossing(90, Bent(-90, LongFirstLineMm, throughAnArc, turnDegrees), width));
 
-        Assert.NotNull(alone);
-        Assert.NotNull(continued);
-        Assert.True(CutOf(alone) < LongFirstLineMm);
-        Assert.Equal(CutOf(alone), CutOf(continued));
-        Assert.Equal(ContourOf(alone, JunctionPieceKind.Platform, Node), ContourOf(continued, JunctionPieceKind.Platform, Node));
+            Assert.NotNull(alone);
+            Assert.NotNull(continued);
+            Assert.True(CutOf(alone) < LongFirstLineMm);
+            Assert.Equal(CutOf(alone), CutOf(continued));
+            Assert.Equal(
+                ContourOf(alone, JunctionPieceKind.Platform, Node), ContourOf(continued, JunctionPieceKind.Platform, Node));
+        }
+    }
+
+    // Wherever the cut falls round a gentle bend between two lines, the edges do not fold back on themselves.
+    [Theory]
+    [InlineData(3)]
+    [InlineData(-3)]
+    public void Build_CutAnywhereRoundAGentleBend_Partitions(double turnDegrees)
+    {
+        foreach (var width in new[] { Width, Widest })
+        {
+            var cut = CutOf(Build(Crossing(90, StretchesOf(PathFrom(-90).Line(8_000).Build()), width))!);
+            for (var beyond = -150; beyond <= 150; beyond += 5)
+            {
+                var pieces = Build(Crossing(90, Bent(-90, (int)cut + beyond, throughAnArc: false, turnDegrees), width));
+
+                Assert.True(pieces is not null, $"width {width}, bend {beyond} mm past the cut");
+                JunctionShapeTests.AssertPartition(pieces);
+            }
+        }
+    }
+
+    // The first stretch may be an arc: into a line, and into the opposite arc.
+    [Theory]
+    [InlineData(TurnDegrees, 0)]
+    [InlineData(-TurnDegrees, 0)]
+    [InlineData(TurnDegrees, -TurnDegrees)]
+    [InlineData(-TurnDegrees, TurnDegrees)]
+    public void Build_FirstStretchAnArc_FollowsTheContinuedAxis(double firstTurn, double secondTurn)
+    {
+        var path = PathFrom(-90).Arc(firstTurn);
+        path = (secondTurn == 0 ? path : path.Arc(secondTurn)).Line(LastLineMm);
+
+        var pieces = Build(Crossing(90, path));
+
+        Assert.NotNull(pieces);
+        JunctionShapeTests.AssertPartition(pieces);
+        AssertStripFollows(pieces, Continued, AxisOf(path.Build()), Width);
+    }
+
+    // The same chain between two junctions, walked from each of its ends: both draw the same edges between the cuts.
+    [Theory]
+    [InlineData(TurnDegrees)]
+    [InlineData(-TurnDegrees)]
+    [InlineData(3)]
+    public void Merge_ChainWalkedFromEitherEnd_HasTheSameEdges(double turnDegrees)
+    {
+        var stretches = Math.Abs(turnDegrees) < 10
+            ? Bent(-90, 12_000, throughAnArc: false, turnDegrees, lastMm: 14_000)
+            : StretchesOf(PathFrom(-90).Line(12_000).Arc(turnDegrees).Arc(-turnDegrees).Line(12_000).Build());
+
+        AssertSameChainFromBothEnds([TeeAt(10, X, 0, stretches, Width), FarTee(12, X, stretches, Width)], X, stretches);
+    }
+
+    // Roads 100 and 101 leave two nodes 3 m apart on top of each other and one of them bends: whatever the length
+    // before the bend, its way, the side the bent road is on and the length of the other, each strip keeps to its own
+    // axis or the junction says overlap. A border along the prolongation of the first line would leave it.
+    [Fact]
+    public void Merge_ParallelRoadsOneOfWhichBends_KeepsEachStripOnItsAxis()
+    {
+        var built = 0;
+        foreach (var heading in new[] { 0, 37, 180 })
+        {
+            foreach (var bentIsFirst in new[] { true, false })
+            {
+                foreach (var firstMm in new[] { FirstLineMm, 4_500, 6_000, 12_000 })
+                {
+                    foreach (var (arc, turn) in new[] { (true, -60.0), (true, 60.0), (false, 3.0), (false, -3.0) })
+                    {
+                        foreach (var straightMm in new[] { 5_500, 10_000, 30_000 })
+                        {
+                            var bent = Bent(heading - 90, firstMm, arc, turn);
+                            var nodes = SideBySide(heading, bentIsFirst, bent, straightMm);
+                            var junction = Assert.Single(CompoundJunction.Merge(nodes, Shape, CompoundJunctionTests.Limits()));
+                            var failure = Record.Exception(() => built += AssertOnItsAxisOrOverlaps(junction, nodes) ? 1 : 0);
+
+                            Assert.True(
+                                failure is null,
+                                $"heading {heading}, bent first {bentIsFirst}, {firstMm} mm, arc {arc}, {turn}°, "
+                                    + $"other {straightMm} mm: {failure?.Message}");
+                            Assert.Equal(Describe(junction), Describe(Assert.Single(Reversed(nodes))));
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(built > 30, $"Only {built} were built.");
+    }
+
+    // The bend comes after the shared border: the border is the one of the same roads without the continuation.
+    [Theory]
+    [InlineData(TurnDegrees, true)]
+    [InlineData(-TurnDegrees, true)]
+    [InlineData(TurnDegrees, false)]
+    [InlineData(-TurnDegrees, false)]
+    public void Merge_BendPastTheSharedBorder_KeepsTheBorder(double turnDegrees, bool bentIsFirst)
+    {
+        const int OtherMm = 8_000;
+        var bent = SideBySide(0, bentIsFirst, Bent(-90, 12_000, throughAnArc: true, turnDegrees), OtherMm);
+        var alone = SideBySide(0, bentIsFirst, StretchesOf(PathFrom(-90).Line(12_000).Build()), OtherMm);
+
+        Assert.Equal(BorderOf(alone), BorderOf(bent));
+    }
+
+    // Two lines of one straight road are one line for the border, however its middle point rounds.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(37)]
+    [InlineData(211)]
+    public void Merge_ContinuationInLine_SharesTheBorderToItsEnd(double heading)
+    {
+        var split = Bent(heading - 90, FirstLineMm, throughAnArc: false, 0);
+        var junction = Assert.Single(CompoundJunction.Merge(
+            SideBySide(heading, bentIsFirst: true, split, 30_000), Shape, CompoundJunctionTests.Limits()));
+
+        Assert.NotNull(junction.Pieces);
+        JunctionShapeTests.AssertPartition(junction.Pieces);
+    }
+
+    // The bent road ends on another junction: both draw the same strip, bend included, past the shared border.
+    [Theory]
+    [InlineData(TurnDegrees, true)]
+    [InlineData(-TurnDegrees, true)]
+    [InlineData(TurnDegrees, false)]
+    [InlineData(-TurnDegrees, false)]
+    public void Merge_SharedRoadThatBendsToAnotherJunction_HasTheSameEdgesInBoth(double turnDegrees, bool bentIsFirst)
+    {
+        var stretches = Bent(-90, 12_000, throughAnArc: true, turnDegrees, lastMm: 14_000);
+        var nodes = SideBySide(0, bentIsFirst, stretches, 8_000);
+        var start = nodes[bentIsFirst ? 0 : 1].Position;
+        var moved = StretchesFrom(start, stretches);
+
+        AssertSameChainFromBothEnds([.. nodes, FarTee(12, start, moved, Widest)], start, moved);
     }
 
     // CA-H079b3-4 (guard): the vertices of a junction with an arc and no continuation, written down before the story.
@@ -133,22 +283,204 @@ public sealed class JunctionContinuedBranchTests
 
     private static JunctionBranch[] Crossing(double degrees, StrokeNodesTests.Path path) => Crossing(degrees, path.Build());
 
-    // B runs east through X; the other road comes in straight and leaves along the path.
-    private static JunctionBranch[] Crossing(double degrees, Stroke path)
+    private static JunctionBranch[] Crossing(double degrees, Stroke path) => Crossing(degrees, StretchesOf(path), Width);
+
+    // B runs east through X; the other road comes in straight and leaves along the stretches.
+    private static JunctionBranch[] Crossing(double degrees, JunctionStretch[] stretches, int width) =>
+    [
+        new(1, At(0, FarMm), width),
+        new(2, At(180, FarMm), width),
+        new(3, At(180 - degrees, FarMm), width),
+        BranchAlong(Continued, stretches, width),
+    ];
+
+    private static JunctionStretch[] StretchesOf(Stroke path) =>
+    [
+        .. Enumerable.Range(0, path.Primitives.Length)
+            .Select(i => new JunctionStretch(path.Points[i + 1].Position, path.Primitives[i].SagittaMm)),
+    ];
+
+    private static JunctionBranch BranchAlong(long id, JunctionStretch[] stretches, int width) =>
+        new(id, stretches[0].End, width, stretches[0].SagittaMm) { Continuation = stretches.AsMemory(1) };
+
+    // From X: a line, a turn (an arc, or none: the next line just leaves another way) and a line.
+    private static JunctionStretch[] Bent(
+        double headingDegrees, int firstMm, bool throughAnArc, double turnDegrees, int lastMm = LastLineMm)
     {
-        const int FarMm = 20_000;
-        var stretches = Enumerable.Range(0, path.Primitives.Length)
-            .Select(i => new JunctionStretch(path.Points[i + 1].Position, path.Primitives[i].SagittaMm))
-            .ToArray();
+        var first = PathFrom(headingDegrees).Line(firstMm);
+        if (throughAnArc)
+        {
+            return StretchesOf(first.Arc(turnDegrees).Line(lastMm).Build());
+        }
+
+        var corner = first.Build().Points[1].Position;
+        var last = new StrokeNodesTests.Path(corner.X, corner.Z, headingDegrees + turnDegrees).Line(lastMm).Build();
+
+        return [new(corner), new(last.Points[1].Position)];
+    }
+
+    private static JunctionStretch[] StretchesFrom(Mm2 start, JunctionStretch[] stretches) =>
+        Array.ConvertAll(stretches, stretch => stretch with { End = Moved(stretch.End, start) });
+
+    private static Mm2 Moved(Mm2 point, Mm2 start) => new(point.X + start.X - X.X, point.Z + start.Z - X.Z);
+
+    // The chain walked from its other end.
+    private static JunctionStretch[] Backwards(Mm2 start, JunctionStretch[] stretches) =>
+    [
+        .. Enumerable.Range(0, stretches.Length).Reverse()
+            .Select(i => new JunctionStretch(i == 0 ? start : stretches[i - 1].End, -stretches[i].SagittaMm)),
+    ];
+
+    // A T on a road along the heading, with the chain off it.
+    private static JunctionNode TeeAt(long id, Mm2 at, double heading, JunctionStretch[] chain, int width) => new(
+        id,
+        at,
+        [
+            new((id * 10) + 1, Moved(At(heading, FarMm), at), width),
+            new((id * 10) + 2, Moved(At(heading + 180, FarMm), at), width),
+            BranchAlong(Bending, chain, width),
+        ]);
+
+    // The T at the end of a chain that starts there, square to its last line.
+    private static JunctionNode FarTee(long id, Mm2 start, JunctionStretch[] chain, int width)
+    {
+        var (before, end) = (chain[^2].End, chain[^1].End);
+        var heading = Math.Atan2(end.Z - before.Z, end.X - before.X) * 180 / Math.PI;
+
+        return TeeAt(id, end, heading + 90, Backwards(start, chain), width);
+    }
+
+    // A T and an X 3 m apart on a road 4 m wide along the heading: the bent road and a straight one leave them side
+    // by side. The stretches are given from X.
+    private static JunctionNode[] SideBySide(double heading, bool bentIsFirst, JunctionStretch[] bent, int straightMm)
+    {
+        var other = At(heading, 3_000);
+        JunctionBranch Off(bool isBent, Mm2 from) => isBent
+            ? BranchAlong(Bending, StretchesFrom(from, bent), Widest)
+            : new(Unbent, Moved(At(heading - 90, straightMm), from), Widest);
 
         return
         [
-            new(1, At(0, FarMm), Width),
-            new(2, At(180, FarMm), Width),
-            new(3, At(180 - degrees, FarMm), Width),
-            new(Continued, stretches[0].End, Width, stretches[0].SagittaMm) { Continuation = stretches.AsMemory(1) },
+            new(10, X, [new(1, At(heading + 180, FarMm), Widest), new(2, other, Widest), Off(bentIsFirst, X)]),
+            new(11, other,
+            [
+                new(2, X, Widest),
+                new(3, Moved(At(heading, FarMm), other), Widest),
+                Off(!bentIsFirst, other),
+                new(102, Moved(At(heading + 90, FarMm), other), Widest),
+            ]),
         ];
     }
+
+    private static CompoundJunction[] Reversed(JunctionNode[] nodes) => CompoundJunction.Merge(
+        [.. nodes.Reverse().Select(node => node with { Branches = [.. node.Branches.Reverse()] })],
+        Shape,
+        CompoundJunctionTests.Limits());
+
+    private static string Describe(CompoundJunction junction) =>
+        $"{junction.Id} {junction.Cause} {(junction.Pieces is { } pieces ? HashOf(pieces) : 0)}";
+
+    // Whether it was built.
+    private static bool AssertOnItsAxisOrOverlaps(CompoundJunction junction, JunctionNode[] nodes)
+    {
+        if (junction.Pieces is not { } pieces)
+        {
+            Assert.Equal(JunctionLimits.OverlapReason, junction.Cause?.Reason);
+
+            return false;
+        }
+
+        JunctionShapeTests.AssertPartition(pieces);
+        foreach (var id in new[] { Bending, Unbent })
+        {
+            var node = nodes.Single(node => node.Branches.Any(branch => branch.SegmentId == id));
+            var branch = node.Branches.Single(branch => branch.SegmentId == id);
+            AssertStripFollows(pieces, id, AxisOf(node.Position, [new(branch.End, branch.SagittaMm), .. branch.Continuation.Span]), Widest);
+        }
+
+        return true;
+    }
+
+    // Every point of the border of the strip is within half a width of the axis, and the axis past the cut is in it.
+    private static void AssertStripFollows(JunctionPieces pieces, long id, Mm2[] axis, int width)
+    {
+        const int StepMm = 200;
+        var contour = ContourOf(pieces, JunctionPieceKind.Strip, id);
+        for (var i = 0; i < contour.Length; i++)
+        {
+            foreach (var point in Along(contour[i], contour[(i + 1) % contour.Length], StepMm))
+            {
+                Assert.InRange(DistanceTo(axis, point), 0, (width / 2.0) + RoundingMm);
+            }
+        }
+
+        var cut = pieces.Branches.ToArray().Single(branch => branch.Axis.SegmentId == id).Cut;
+        var indices = pieces.Pieces.ToArray().Single(piece => piece.Kind == JunctionPieceKind.Strip && piece.Id == id).Contour;
+        double walked = 0;
+        for (var i = 1; i < axis.Length; i++)
+        {
+            foreach (var point in Along(axis[i - 1], axis[i], StepMm))
+            {
+                var at = walked + Math.Sqrt(StrokeNodesTests.DistanceSquared(axis[i - 1], point));
+                if (at > cut + StepMm)
+                {
+                    Assert.True(JunctionOverlap.Contains(pieces.Vertices, indices, point), $"{point} is not in strip {id}");
+                }
+            }
+
+            walked += Math.Sqrt(StrokeNodesTests.DistanceSquared(axis[i - 1], axis[i]));
+        }
+    }
+
+    private static IEnumerable<Mm2> Along(Mm2 from, Mm2 to, int stepMm)
+    {
+        var length = Math.Sqrt(StrokeNodesTests.DistanceSquared(from, to));
+        for (double at = 0; at < length - RoundingMm; at += stepMm)
+        {
+            yield return new(
+                (int)Math.Round(from.X + ((to.X - from.X) * at / length)),
+                (int)Math.Round(from.Z + ((to.Z - from.Z) * at / length)));
+        }
+    }
+
+    // The points the two strips share, in canonical order.
+    private static Mm2[] BorderOf(JunctionNode[] nodes)
+    {
+        var junction = Assert.Single(CompoundJunction.Merge(nodes, Shape, CompoundJunctionTests.Limits()));
+        Assert.NotNull(junction.Pieces);
+        Assert.True(AssertOnItsAxisOrOverlaps(junction, nodes));
+        var shared = ContourOf(junction.Pieces, JunctionPieceKind.Strip, Bending)
+            .Intersect(ContourOf(junction.Pieces, JunctionPieceKind.Strip, Unbent));
+
+        return [.. shared.OrderBy(point => point.Z).ThenBy(point => point.X)];
+    }
+
+    // The strip of the chain in both junctions follows it and, but for its two square ends, has the same vertices.
+    private static void AssertSameChainFromBothEnds(JunctionNode[] nodes, Mm2 start, JunctionStretch[] chain)
+    {
+        var junctions = CompoundJunction.Merge(nodes, Shape, CompoundJunctionTests.Limits());
+        Assert.Equal(2, junctions.Length);
+        Assert.All(junctions, junction => Assert.Null(junction.Cause));
+        var width = nodes[^1].Branches[^1].WidthMm;
+        var axis = AxisOf(start, chain);
+        Assert.All(junctions, junction => JunctionShapeTests.AssertPartition(junction.Pieces!));
+        AssertStripFollows(junctions[0].Pieces!, Bending, axis, width);
+        AssertStripFollows(junctions[1].Pieces!, Bending, [.. axis.Reverse()], width);
+
+        // Without a shared border each strip only lists its own cut, so the corners of both cuts are left out too.
+        Mm2[] Between(CompoundJunction junction) =>
+        [
+            .. ContourOf(junction.Pieces!, JunctionPieceKind.Strip, Bending)
+                .Where(point => IsPast(start, point) && IsPast(chain[^1].End, point))
+                .OrderBy(point => point.Z).ThenBy(point => point.X),
+        ];
+
+        Assert.NotEmpty(Between(junctions[0]));
+        Assert.Equal(Between(junctions[0]), Between(junctions[1]));
+    }
+
+    // Past any cut or shared border of the tests, short of the first bend.
+    private static bool IsPast(Mm2 node, Mm2 point) => StrokeNodesTests.DistanceSquared(node, point) > 10_000L * 10_000;
 
     private static Mm2 At(double headingDegrees, int alongMm) =>
         PathFrom(headingDegrees).Line(alongMm).Build().Points[1].Position;
@@ -170,14 +502,16 @@ public sealed class JunctionContinuedBranchTests
             .Contour.ToArray().Select(index => vertices[index])];
     }
 
-    private static Mm2[] AxisOf(Stroke path, int? upTo = null)
+    private static Mm2[] AxisOf(Stroke path, int? upTo = null) =>
+        AxisOf(path.Points[0].Position, StretchesOf(path)[..(upTo ?? path.Primitives.Length)]);
+
+    private static Mm2[] AxisOf(Mm2 start, JunctionStretch[] stretches)
     {
-        var axis = new List<Mm2> { path.Points[0].Position };
-        for (var i = 0; i < (upTo ?? path.Primitives.Length); i++)
+        var axis = new List<Mm2> { start };
+        foreach (var stretch in stretches)
         {
-            var (from, to, sagitta) = (path.Points[i].Position, path.Points[i + 1].Position, path.Primitives[i].SagittaMm);
-            var part = new Mm2[ArcSampling.ChordCount(from, to, sagitta) + 1];
-            ArcSampling.WriteVertices(from, to, sagitta, part);
+            var part = new Mm2[ArcSampling.ChordCount(axis[^1], stretch.End, stretch.SagittaMm) + 1];
+            ArcSampling.WriteVertices(axis[^1], stretch.End, stretch.SagittaMm, part);
             axis.AddRange(part[1..]);
         }
 
