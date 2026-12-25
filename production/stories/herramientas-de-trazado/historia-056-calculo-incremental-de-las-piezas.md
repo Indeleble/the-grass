@@ -1,6 +1,6 @@
 # Historia 056: Cálculo incremental de las piezas del plano
 
-> **Épica**: herramientas-de-trazado · **Estado**: Lista (5 archivos contados contra `main` `82291af3` por r775) · **Capa**: Núcleo (geometría de caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: M (Opus)
+> **Épica**: herramientas-de-trazado · **Estado**: Lista, en espera de la 074 (r778) y de la 079b integradas; falta `qa-tester` (5 archivos contados contra `main` `82291af3` por r775; sin cambios en ellos hasta `af97825f`, r789) · **Capa**: Núcleo (geometría de caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: M (Opus)
 > **Origen**: M4 de `production/informes/revisiones/previa-r434-caminos-038.md` y CA-H038-10. Con una calle de 1 km cruzada por 17 sendas y dos T fundidas (18 uniones) el p95 de `RoadPlanPieces.Of` es de **4,5 ms** (dos ejecuciones, máquina con otra sesión), más del doble de los 2 ms de ADR-0016 D6; con 38 quiebros y 2 uniones, 2,2 ms. El plano se recalcula entero en cada movimiento del cursor.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 11 («el fantasma sigue el cursor») · **ADR**: ADR-0016 D6 (aprobado)
 
@@ -23,7 +23,7 @@ Producción: **5** (contados contra `main` `82291af3`; es el tope).
 El sitio donde la herramienta guarda la caché (`PlanGhost.cs`) es de la 076, no de esta. `RoadPlanEvaluator.cs` no se toca (lo tiene reclamado r691): lo nuevo en `PlanJunctionSet` y `RoadPlanGraph` es opcional. **Primer paso:** medir qué parte de los 4,5 ms se lleva cada uno de los archivos 3-5; el que no pese se deja fuera. Si hace falta un sexto, o CA-H056-1 no se cumple, la historia para y lo dice con los números.
 
 ## Dependencias
-Depende de: 038 y 078 (integradas). **Se reparte después de integrar la 074** (r778 tiene reclamado `RoadPlanTopology.cs`); entonces se recuentan los archivos y las líneas citadas. Falta la pasada de `qa-tester` sobre los criterios que pide `sesiones.md` para historias de núcleo (r775 no lanza agentes). La 040 puede construirse antes: pinta con el cálculo completo y esta historia lo acelera sin cambiar su resultado.
+Depende de: 038 y 078 (integradas). **Se reparte después de integrar la 074** (r778 tiene reclamado `RoadPlanTopology.cs`); entonces se recuentan los archivos y las líneas citadas. **Y después de la 079b**, que toca `RoadPlanJunctions.cs` y `RoadPlanPieces.cs` (r789): van en serie, nunca a la vez. Falta la pasada de `qa-tester` sobre los criterios que pide `sesiones.md` para historias de núcleo (r775 no lanza agentes). La 040 puede construirse antes: pinta con el cálculo completo y esta historia lo acelera sin cambiar su resultado.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
