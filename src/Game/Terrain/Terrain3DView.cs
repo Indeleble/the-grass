@@ -59,7 +59,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private Node? _terrain;
     private GodotObject? _data;
     private TerrainRenderGrid? _grid;
-    // Only with a build that brings roads (story 023b-1); the shader is given its textures in story 023b-2.
+    // Only with a build that brings roads (story 023b-1); the shader reads its textures (story 023b-2).
     private RoadTileTextures? _roads;
 
     /// <summary>Wraps what the writes to one region need: the engine object and its height and colour maps.</summary>
@@ -78,6 +78,12 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         var roads = source.Roads is { } roadSource ? new RoadTileTextures(source.Layout, roadSource) : null;
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
+        if (roads is not null)
+        {
+            var material = _terrain!.Get("material").As<GodotObject>();
+            TerrainRoadBinding.Bind(material, roads, source.Roads!);
+        }
+
         CreateRegions(_grid);
         for (var chunk = 0; chunk < source.Relief.ChunkCount; chunk++)
         {

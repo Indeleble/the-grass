@@ -25,6 +25,11 @@ public sealed record RoadFieldSection(long Id, int WidthMm, RoadFieldKind Kind, 
 {
     internal double HalfWidthMm => WidthMm / 2.0;
 
+    /// <summary>A straight section between two points in millimetres, for whoever does not name the geometry.</summary>
+    public static RoadFieldSection Straight(
+        long id, int widthMm, RoadFieldKind kind, (int X, int Z) start, (int X, int Z) end) =>
+        new(id, widthMm, kind, [new Mm2(start.X, start.Z), new Mm2(end.X, end.Z)]);
+
     /// <summary>
     /// A road on the ground is drawn: built, in works, or held by the water while it is replaced or dismantled; one
     /// that is still only confirmed, or that has ended, is not (the bridges are meshes, not part of the field).

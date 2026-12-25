@@ -5,6 +5,8 @@
 //  2. the four smooth normals in the `bilerp` branch of fragment(), with four more height reads.
 //  3. (story 020a) with `_background_mode` 0: vertices outside every region are dropped, the blend to `ground_level`
 //     is skipped, and a missing north or west neighbour in the normals takes the height of the opposite neighbour.
+//  4. (story 023b-2) the road uniforms and functions, and the ALBEDO line of fragment(), which paints the road over
+//     the ground colour.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -16,6 +18,22 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx, skip_vertex_transform;
 
 uniform float draw_offset_m = 0.0;
+
+// The road field (story 023b): TerrainRoadBinding sets all of these from data/game/terrain_view/. None has a default
+// value; without them road_chunk_side_m is 0 and no road is painted.
+uniform highp sampler2DArray road_layers : filter_nearest, repeat_disable;
+uniform highp sampler2D road_indirection : filter_nearest, repeat_disable;
+uniform float road_chunk_side_m;
+uniform float road_cell_m;
+uniform float road_margin_m;
+uniform vec3 road_built_colour : source_color;
+uniform float road_edge_width_m;
+uniform float road_edge_shade_fraction;
+uniform float road_in_works_fill_opacity_fraction;
+uniform float road_in_works_edge_opacity_fraction;
+uniform float road_edge_noise_m;
+uniform float road_noise_wavelength_m;
+uniform float road_surface_variation_fraction;
 
 
 
@@ -448,8 +466,127 @@ float get_height_or(const vec2 index_id, const vec2 offset, float fallback) {
 }
 
 
+// Road painting (story 023b-2). The shape of the noise is the one of the approved prototype geometria-uniones: two
+// octaves for the edge (the second three times finer, with less weight) and a tone noise of its own. These ratios are
+// part of the algorithm; the sizes a designer tunes are the uniforms.
+// The values of RoadFieldKind in the second channel of a tile.
+const float ROAD_KIND_BUILT = 1.0;
+const float ROAD_KIND_IN_WORKS = 2.0;
+const float ROAD_FINE_OCTAVE_RATIO = 3.0;
+const float ROAD_FINE_OCTAVE_WEIGHT = 0.4;
+const float ROAD_TONE_OCTAVE_RATIO = 2.0;
+// A technical floor, so that a footprint of zero does not divide by zero.
+const float ROAD_FOOTPRINT_MIN_M = 0.0001;
+
+// Integer hash (no sine: it loses precision kilometres away from the origin).
+float road_hash(ivec2 cell) {
+ uvec2 q = uvec2(cell) * uvec2(1597334673u, 3812015801u);
+ return float((q.x ^ q.y) * 1597334673u) * (1.0 / 4294967295.0);
+}
+
+// Value noise in [0, 1], faded to its mean where a pixel is as wide as its wavelength.
+float road_noise(vec2 world, float wavelength, float footprint) {
+ vec2 p = world / wavelength;
+ ivec2 i = ivec2(floor(p));
+ vec2 f = fract(p);
+ f = f * f * (3.0 - 2.0 * f);
+ float n = mix(mix(road_hash(i), road_hash(i + ivec2(1, 0)), f.x),
+ mix(road_hash(i + ivec2(0, 1)), road_hash(i + ivec2(1, 1)), f.x), f.y);
+ return mix(n, 0.5, clamp(footprint / wavelength, 0.0, 1.0));
+}
+
+// The signed distance to the road edge at a point of the simulation world, its gradient and how much of the road there
+// is in works (0 to 1), below 0 without a road. The samples lie on the corners of the road cells (contract point 3) and
+// are read one by one: the filter of the engine would mix the kinds. The works share is weighted only over the corners
+// that have a road, so that its half line runs smooth between built and in works instead of in steps of a cell.
+// Without a tile the distance is the margin.
+void road_field(vec2 world, out float distance_m, out vec2 gradient, out float works) {
+ distance_m = road_margin_m;
+ gradient = vec2(0.0);
+ works = -1.0;
+ if (road_chunk_side_m <= 0.0) {
+ return;
+ }
+
+ ivec2 chunk = ivec2(floor(world / road_chunk_side_m));
+ if (any(lessThan(chunk, ivec2(0))) || any(greaterThanEqual(chunk, textureSize(road_indirection, 0)))) {
+ return;
+ }
+
+ int layer = int(texelFetch(road_indirection, chunk, 0).r + 0.5) - 1;
+ if (layer < 0) {
+ return;
+ }
+
+ vec2 local = (world - vec2(chunk) * road_chunk_side_m) / road_cell_m;
+ int last_cell = textureSize(road_layers, 0).x - 2;
+ ivec2 corner = clamp(ivec2(floor(local)), ivec2(0), ivec2(last_cell));
+ vec2 f = clamp(local - vec2(corner), vec2(0.0), vec2(1.0));
+ vec2 s00 = texelFetch(road_layers, ivec3(corner, layer), 0).rg;
+ vec2 s10 = texelFetch(road_layers, ivec3(corner + ivec2(1, 0), layer), 0).rg;
+ vec2 s01 = texelFetch(road_layers, ivec3(corner + ivec2(0, 1), layer), 0).rg;
+ vec2 s11 = texelFetch(road_layers, ivec3(corner + ivec2(1, 1), layer), 0).rg;
+ distance_m = mix(mix(s00.x, s10.x, f.x), mix(s01.x, s11.x, f.x), f.y);
+ gradient = vec2(mix(s10.x - s00.x, s11.x - s01.x, f.y), mix(s01.x - s00.x, s11.x - s10.x, f.x)) / road_cell_m;
+
+ vec4 kinds = vec4(s00.y, s10.y, s01.y, s11.y);
+ vec4 weights = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+ float with_road = dot(weights, step(vec4(ROAD_KIND_BUILT - 0.5), kinds));
+ if (with_road > 0.0) {
+ works = dot(weights, step(vec4(ROAD_KIND_IN_WORKS - 0.5), kinds)) / with_road;
+ }
+}
+
+// The road over the ground colour: a fill with an irregular edge inside its width; in works, the same drawing as a
+// ghost. Coverage is box filtered by the size of the pixel across the edge, never wider than the margin of the field
+// (it saturates there); past that size the road fades instead, so that it does not flicker far away.
+vec3 paint_road(vec3 ground, vec2 world) {
+ float distance_m;
+ vec2 gradient;
+ float works;
+ road_field(world, distance_m, gradient, works);
+ // Derivatives are taken before any branch on the field, for every pixel.
+ vec2 world_dx = dFdx(world);
+ vec2 world_dy = dFdy(world);
+ if (works < 0.0) {
+ return ground;
+ }
+
+ float pixel_major = max(length(world_dx), length(world_dy));
+ float pixel_minor = min(length(world_dx), length(world_dy));
+ float across = abs(dot(gradient, world_dx)) + abs(dot(gradient, world_dy));
+ float pixel_across = max(across, pixel_minor);
+ float footprint = clamp(pixel_across, ROAD_FOOTPRINT_MIN_M, road_margin_m);
+ // Too far from the edge for the noise or the pixel to reach: no noise to compute.
+ if (distance_m >= road_edge_noise_m + 0.5 * footprint) {
+ return ground;
+ }
+
+ float coarse = road_noise(world, road_noise_wavelength_m, pixel_major);
+ float fine = road_noise(world, road_noise_wavelength_m / ROAD_FINE_OCTAVE_RATIO, pixel_major);
+ float edge_noise = mix(coarse, fine, ROAD_FINE_OCTAVE_WEIGHT);
+ float noisy_m = distance_m + (edge_noise - 0.5) * 2.0 * road_edge_noise_m;
+
+ float coverage = clamp(0.5 - noisy_m / footprint, 0.0, 1.0);
+ if (coverage <= 0.0) {
+ return ground;
+ }
+ float fill_coverage = clamp(0.5 - (noisy_m + road_edge_width_m) / footprint, 0.0, 1.0);
+ float edge_amount = (coverage - fill_coverage) / coverage;
+
+ float tone = road_noise(world, road_noise_wavelength_m / ROAD_TONE_OCTAVE_RATIO, pixel_major);
+ vec3 fill = road_built_colour * (1.0 + (tone - 0.5) * road_surface_variation_fraction);
+ vec3 road = mix(fill, fill * road_edge_shade_fraction, edge_amount);
+
+ // One pixel of soft step on the half line between built and in works.
+ float in_works = clamp(0.5 + (works - 0.5) * road_cell_m / footprint, 0.0, 1.0);
+ float ghost = mix(road_in_works_fill_opacity_fraction, road_in_works_edge_opacity_fraction, edge_amount);
+ float opacity = coverage * mix(1.0, ghost, in_works) * min(1.0, road_margin_m / pixel_across);
+ return mix(ground, road, opacity);
+}
+
 void fragment() {
- 
+
  vec2 uv = UV;
  vec2 uv2 = UV2;
  
@@ -684,7 +821,7 @@ void fragment() {
  specular = clamp(specular + wetness, 0., 1.);
 
  
- ALBEDO = mat.albedo_height.rgb * color_map.rgb;
+ ALBEDO = paint_road(mat.albedo_height.rgb * color_map.rgb, v_vertex.xz + vec2(draw_offset_m));
  ROUGHNESS = roughness;
  SPECULAR = specular;
  
