@@ -1,7 +1,7 @@
 # Historia 023b-3: Color del camino según el sustrato
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Borrador (falta la decisión del usuario)
+> **Estado**: Borrador (aplazada hasta después del MVP; usuario, 2026-12-25: «después del MVP haremos el shader de los caminos»)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
