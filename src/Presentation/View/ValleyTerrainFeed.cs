@@ -115,7 +115,7 @@ public sealed class ValleyTerrainFeed
         return snapshotArrived;
     }
 
-    // Publications merged into one carry a network each: the last one is the newest.
+    // A merged publication carries only what its newest step shared, so there is one network at most.
     private void TakeRoads(StepPublication publication)
     {
         var networks = publication.Shared<PublishedRoadNetwork>();

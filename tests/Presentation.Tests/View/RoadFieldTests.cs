@@ -237,21 +237,6 @@ public sealed class RoadFieldTests(ITestOutputHelper output)
 
     // CA-H023c-5
     [Fact]
-    public void ReachWith_AllocatesNothing()
-    {
-        var road = LongRoad(1_000);
-        var expected = road.ReachWith(Settings.MarginMm);
-
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        var reach = road.ReachWith(Settings.MarginMm);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-
-        Assert.Equal(expected, reach);
-        Assert.Equal(0, allocated);
-    }
-
-    // CA-H023c-5
-    [Fact]
     public void Generate_ChunkThatNoRoadTouches_AllocatesNothing()
     {
         IReadOnlyList<RoadFieldSection> sections = [Road, Road with { Id = 2 }];

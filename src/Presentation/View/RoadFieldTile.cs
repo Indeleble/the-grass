@@ -16,8 +16,29 @@ public enum RoadFieldKind : byte
 /// <summary>The sizes of the road field, which come from data/game/terrain_view/ (the chunk comes from the map).</summary>
 public readonly record struct RoadFieldSettings(int ChunkSideMm, int CellMm, int MarginMm);
 
-/// <summary>The box that a section can change in the field: its axis, its half width and the margin.</summary>
-public readonly record struct RoadFieldReach(long MinX, long MinZ, long MaxX, long MaxZ);
+/// <summary>The ground of one chunk, its four edges included.</summary>
+internal readonly record struct RoadFieldSquare(long WestMm, long NorthMm, long SideMm)
+{
+    /// <summary>
+    /// Whether a segment comes within a distance of the square: their boxes meet, and so does the band along the
+    /// segment, which leaves out the chunks that only the box of an oblique road covers. It never misses a chunk; next
+    /// to an end of the segment it may accept one that lies slightly beyond the distance.
+    /// </summary>
+    public bool IsReachedBy(Mm2 start, Mm2 end, long distanceMm) =>
+        Math.Max(start.X, end.X) + distanceMm >= WestMm && Math.Min(start.X, end.X) - distanceMm <= WestMm + SideMm
+        && Math.Max(start.Z, end.Z) + distanceMm >= NorthMm && Math.Min(start.Z, end.Z) - distanceMm <= NorthMm + SideMm
+        && IsReachedByBandOf(start, end, distanceMm);
+
+    // Both sides are multiplied by the length of the segment, so that a single point needs no case of its own.
+    private bool IsReachedByBandOf(Mm2 start, Mm2 end, long distanceMm)
+    {
+        double dx = end.X - start.X, dz = end.Z - start.Z;
+        var half = SideMm / 2.0;
+        var centreOffAxis = Math.Abs(((WestMm + half - start.X) * dz) - ((NorthMm + half - start.Z) * dx));
+
+        return centreOffAxis <= (half * (Math.Abs(dx) + Math.Abs(dz))) + (distanceMm * Math.Sqrt((dx * dx) + (dz * dz)));
+    }
+}
 
 /// <summary>A drawn road section, reduced to what the field needs.</summary>
 public sealed record RoadFieldSection(long Id, int WidthMm, RoadFieldKind Kind, IReadOnlyList<Mm2> Axis)
@@ -59,20 +80,6 @@ public sealed record RoadFieldSection(long Id, int WidthMm, RoadFieldKind Kind, 
         }
 
         return drawn;
-    }
-
-    public RoadFieldReach ReachWith(int marginMm)
-    {
-        var (min, max) = (Axis[0], Axis[0]);
-        for (var i = 1; i < Axis.Count; i++)
-        {
-            var point = Axis[i];
-            min = new(Math.Min(min.X, point.X), Math.Min(min.Z, point.Z));
-            max = new(Math.Max(max.X, point.X), Math.Max(max.Z, point.Z));
-        }
-
-        var reach = ReachMm(marginMm);
-        return new(min.X - reach, min.Z - reach, max.X + reach, max.Z + reach);
     }
 
     /// <summary>How far from its axis the road changes the field.</summary>
@@ -133,78 +140,69 @@ public sealed class RoadFieldTile
             (long)chunkX * settings.ChunkSideMm, (long)chunkZ * settings.ChunkSideMm, settings.CellMm,
             (settings.ChunkSideMm / settings.CellMm) + 1);
         RoadFieldTile? tile = null;
-        var anyRoad = false;
         for (var i = 0; i < sections.Count; i++)
         {
             if (sections[i].Kind != RoadFieldKind.None)
             {
-                anyRoad |= AddSection(ref tile, sections[i], settings.MarginMm, in chunk);
+                AddSection(ref tile, sections[i], settings.MarginMm, in chunk);
             }
         }
 
-        if (!anyRoad)
-        {
-            return null;
-        }
-
-        tile!.ClampInside(settings.MarginMm);
+        tile?.ClampInside(settings.MarginMm);
         return tile;
     }
 
     // Each segment only visits the samples it can change: a tile costs what the road inside it does, not what the whole
-    // road does. The tile is made for the first segment that reaches the chunk, so a chunk without roads allocates nothing.
-    private static bool AddSection(ref RoadFieldTile? tile, RoadFieldSection section, int marginMm, in ChunkSamples chunk)
+    // road does.
+    private static void AddSection(ref RoadFieldTile? tile, RoadFieldSection section, int marginMm, in ChunkSamples chunk)
     {
-        var anyRoad = false;
         var reach = section.ReachMm(marginMm);
         var axis = section.Axis;
         var start = axis[0];
         for (var i = Math.Min(1, axis.Count - 1); i < axis.Count; i++)
         {
             var end = axis[i];
-            if (chunk.IsReachedBy(start, end, reach))
+            if (chunk.Square.IsReachedBy(start, end, reach))
             {
-                tile ??= new RoadFieldTile(chunk.PerSide, marginMm);
-                anyRoad |= tile.AddSegment(section, (start, end), reach, in chunk);
+                AddSegment(ref tile, section, (start, end), marginMm, in chunk);
             }
 
             start = end;
         }
-
-        return anyRoad;
     }
 
-    private bool AddSegment(RoadFieldSection section, (Mm2 Start, Mm2 End) segment, long reach, in ChunkSamples chunk)
+    // The tile is made for the first sample with a road within the margin, so a chunk without roads allocates nothing.
+    private static void AddSegment(
+        ref RoadFieldTile? tile, RoadFieldSection section, (Mm2 Start, Mm2 End) segment, int marginMm, in ChunkSamples chunk)
     {
         var (start, end) = segment;
+        var reach = section.ReachMm(marginMm);
         var (west, east) = chunk.Range(Math.Min(start.X, end.X) - reach, Math.Max(start.X, end.X) + reach, chunk.WestMm);
         var (north, south) = chunk.Range(Math.Min(start.Z, end.Z) - reach, Math.Max(start.Z, end.Z) + reach, chunk.NorthMm);
-        var anyRoad = false;
         for (var z = north; z <= south; z++)
         {
             for (var x = west; x <= east; x++)
             {
-                var distance = section.SignedDistanceMm(
+                var distance = (float)section.SignedDistanceMm(
                     chunk.WestMm + ((long)x * chunk.CellMm), chunk.NorthMm + ((long)z * chunk.CellMm), start, end);
-                anyRoad |= Offer((z * SamplesPerSide) + x, (float)distance, section.Kind);
+                if (distance < marginMm)
+                {
+                    tile ??= new RoadFieldTile(chunk.PerSide, marginMm);
+                    tile.Offer((z * chunk.PerSide) + x, distance, section.Kind);
+                }
             }
         }
-
-        return anyRoad;
     }
 
     // Keeps the nearest road of a sample, which starts at the margin and without a road. On a tie the built road wins,
     // whatever the order of the sections, so that a junction does not depend on it.
-    private bool Offer(int sample, float distance, RoadFieldKind kind)
+    private void Offer(int sample, float distance, RoadFieldKind kind)
     {
         var best = _distances[sample];
-        if (distance > best || (distance == best && kind >= _kinds[sample]))
+        if (distance < best || (distance == best && kind < _kinds[sample]))
         {
-            return false;
+            (_distances[sample], _kinds[sample]) = (distance, kind);
         }
-
-        (_distances[sample], _kinds[sample]) = (distance, kind);
-        return true;
     }
 
     private void ClampInside(int marginMm)
@@ -218,12 +216,7 @@ public sealed class RoadFieldTile
     /// <summary>Where the samples of a chunk lie on the map.</summary>
     private readonly record struct ChunkSamples(long WestMm, long NorthMm, int CellMm, int PerSide)
     {
-        private long SideMm => (long)(PerSide - 1) * CellMm;
-
-        /// <summary>The cheap test that most segments of a long road fail.</summary>
-        public bool IsReachedBy(Mm2 start, Mm2 end, long reach) =>
-            Math.Max(start.X, end.X) + reach >= WestMm && Math.Min(start.X, end.X) - reach <= WestMm + SideMm
-            && Math.Max(start.Z, end.Z) + reach >= NorthMm && Math.Min(start.Z, end.Z) - reach <= NorthMm + SideMm;
+        public RoadFieldSquare Square => new(WestMm, NorthMm, (long)(PerSide - 1) * CellMm);
 
         /// <returns>The samples between two positions of one axis; the last is before the first when there are none.</returns>
         public (int First, int Last) Range(long min, long max, long origin) => (
