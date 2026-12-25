@@ -150,7 +150,15 @@ public partial class ValleyView : Node3D
         if (RoadFieldSampleTiles.IsRequested())
         {
             _writeRoadSample = () =>
-                RoadFieldSampleTiles.Write(_terrain, roads, layout, colours, game.Session.SubstrateIds);
+            {
+                var chunks = RoadFieldSampleTiles.Write(_terrain, roads, layout, colours, game.Session.SubstrateIds);
+                if (RoadFieldSampleTiles.GpuMeter.IsRequested())
+                {
+                    var meter = new RoadFieldSampleTiles.GpuMeter();
+                    meter.Attach(_terrain, chunks);
+                    AddChild(meter);
+                }
+            };
         }
 #endif
 

@@ -14,7 +14,7 @@ namespace TheGrass.Game.Valley;
 /// <c>--road-field-sample</c> on the command line, writes them near the centre of the map and prints where each one is.
 /// Only in editor and Debug builds; its sizes are those of the sample, not of the game.
 /// </summary>
-internal static class RoadFieldSampleTiles
+internal static partial class RoadFieldSampleTiles
 {
     private const string Argument = "--road-field-sample";
     private const int RoadWidthMm = 3000;
@@ -26,7 +26,8 @@ internal static class RoadFieldSampleTiles
     public static bool IsRequested() =>
         Array.IndexOf(OS.GetCmdlineArgs(), Argument) >= 0 || Array.IndexOf(OS.GetCmdlineUserArgs(), Argument) >= 0;
 
-    public static void Write(
+    /// <returns>The chunks that got a tile.</returns>
+    public static IReadOnlyList<int> Write(
         IRoadFieldTarget target, TerrainRoadSource roads, TerrainHeightLayout layout, TerrainColourFeed colours,
         IReadOnlyList<string> substrateIds)
     {
@@ -34,7 +35,8 @@ internal static class RoadFieldSampleTiles
         AddOnePerSubstrate(sections, layout, colours.Substrate, substrateIds);
         var written = WriteTiles(target, roads.Field, layout, sections);
         target.CommitTiles();
-        GD.Print($"road field sample: {sections.Count} sections, {written} tiles");
+        GD.Print($"road field sample: {sections.Count} sections, {written.Count} tiles");
+        return written;
     }
 
     // Everything is placed from a corner of chunks next to the centre of the map, so that the diagonal crosses borders.
@@ -121,12 +123,12 @@ internal static class RoadFieldSampleTiles
         return true;
     }
 
-    private static int WriteTiles(
+    private static List<int> WriteTiles(
         IRoadFieldTarget target, RoadFieldSettings field, TerrainHeightLayout layout, List<RoadFieldSection> sections)
     {
         var chunksX = layout.WidthCells / layout.ChunkSideCells;
         var chunksZ = layout.HeightCells / layout.ChunkSideCells;
-        var written = 0;
+        var written = new List<int>();
         for (var z = 0; z < chunksZ; z++)
         {
             for (var x = 0; x < chunksX; x++)
@@ -134,7 +136,7 @@ internal static class RoadFieldSampleTiles
                 if (RoadFieldTile.Generate(field, x, z, sections) is { } tile)
                 {
                     target.WriteTile((z * chunksX) + x, tile);
-                    written++;
+                    written.Add((z * chunksX) + x);
                 }
             }
         }
@@ -148,5 +150,73 @@ internal static class RoadFieldSampleTiles
 
     private static void Print(string what, int xMm, int zMm) => GD.Print(string.Create(
         CultureInfo.InvariantCulture, $"road field sample: {what} at x {xMm / 1000.0} m, z {zMm / 1000.0} m"));
+
+    /// <summary>
+    /// With <c>--road-field-sample-gpu</c> too: prints the GPU time of the whole frame from the first camera of the
+    /// game (at its initial distance) with the tiles and again without them, then quits (CA-H023b2-8).
+    /// </summary>
+    public sealed partial class GpuMeter : Node
+    {
+        private const string MeterArgument = "--road-field-sample-gpu";
+        private const int WarmUpFrames = 600;
+        private const int MeasuredFrames = 600;
+
+        private readonly double[] _times = new double[MeasuredFrames];
+        private IRoadFieldTarget? _target;
+        private IReadOnlyList<int> _chunks = [];
+        private Rid _viewport;
+        private int _frame;
+
+        public static bool IsRequested() =>
+            Array.IndexOf(OS.GetCmdlineUserArgs(), MeterArgument) >= 0 || Array.IndexOf(OS.GetCmdlineArgs(), MeterArgument) >= 0;
+
+        public void Attach(IRoadFieldTarget target, IReadOnlyList<int> chunks) => (_target, _chunks) = (target, chunks);
+
+        public override void _Ready()
+        {
+            _viewport = GetViewport().GetViewportRid();
+            RenderingServer.ViewportSetMeasureRenderTime(_viewport, true);
+        }
+
+        public override void _Process(double delta)
+        {
+            var sample = _frame++ - WarmUpFrames;
+            if (sample < 0)
+            {
+                return;
+            }
+
+            _times[sample] = RenderingServer.ViewportGetMeasuredRenderTimeGpu(_viewport);
+            if (sample < MeasuredFrames - 1)
+            {
+                return;
+            }
+
+            Report();
+            if (_chunks.Count == 0)
+            {
+                GetTree().Quit();
+                return;
+            }
+
+            foreach (var chunk in _chunks)
+            {
+                _target!.RemoveTile(chunk);
+            }
+
+            _target!.CommitTiles();
+            _chunks = [];
+            _frame = 0;
+        }
+
+        private void Report()
+        {
+            Array.Sort(_times);
+            var label = _chunks.Count > 0 ? "with roads" : "without roads";
+            GD.Print(string.Create(
+                CultureInfo.InvariantCulture,
+                $"road field sample: GPU {label}: median {_times[MeasuredFrames / 2]:F3} ms, p99 {_times[MeasuredFrames * 99 / 100]:F3} ms at {GetViewport().GetVisibleRect().Size}"));
+        }
+    }
 }
 #endif
