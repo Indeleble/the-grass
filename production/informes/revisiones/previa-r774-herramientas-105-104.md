@@ -1,17 +1,12 @@
-# Revisión previa: sesion/r774-herramientas-105-104 (8e17974f, herramientas 105 y 104)
+# Revisión previa: sesion/r774-herramientas-105-104 (8787282e, herramientas 105 y 104)
 
-Sesión r777, 2026-12-25, solo lectura, sin subagentes ni `dotnet`. Primera pasada: `main...b508f070`. Segunda: hasta `9771ffd4`. Tercera: hasta `8e6e3198`. Cuarta: hasta `0d3c473e`. Quinta: hasta `7edc244d`. Sexta: `7edc244d..8e17974f` (2 commits, arreglo del 11).
+Sesión r777, 2026-12-25, solo lectura, sin subagentes ni `dotnet`. Primera pasada: `main...b508f070`. Segunda: hasta `9771ffd4`. Tercera: hasta `8e6e3198`. Cuarta: hasta `0d3c473e`. Quinta: hasta `7edc244d`. Sexta: `7edc244d..8e17974f` (2 commits, arreglo del 11). Séptima: `8787282e` (solo la ficha, arreglo del 12).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Los hallazgos 1 y 3 a 11 están arreglados; el 2 queda apuntado con destino válido. En el código no queda ningún defecto abierto. Falta solo un registro en la ficha (12).
-
-## Hallazgos abiertos
-12. **Menor, sin cambio de código. La ficha 105 no recoge el arreglo del 11** (`production/stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md`, acaba en «Tercer repaso», hallazgo 10).
-   - Escenario: `a837eba5` y `8e17974f` no tienen anotado ni el fallo inicial ni el verde. El último verde escrito (2428 y 9473) es anterior a los dos tests nuevos, así que nada acredita que la punta de la rama pase. En esta revisión no se ha podido ejecutar.
-   - Arreglo: pasar las rápidas sobre `8e17974f` y añadir un «Cuarto repaso» con las dos cosas. Si sale verde, basta mirar la ficha para aprobar.
+Los hallazgos 1 y 3 a 12 están arreglados. El 2 queda apuntado porque no se puede solucionar ahora, con destino en la historia 112.
 
 ## Hallazgos cerrados
 1. **Arreglado** (empalme con un camino largo): la región lleva el eje entero de los tramos que siguen el terreno.
@@ -30,6 +25,7 @@ Los hallazgos 1 y 3 a 11 están arreglados; el 2 queda apuntado con destino vál
 11. **Arreglado** (esquinas lejos de los empalmes fundidos): `AddSpan` ensancha la caja, además de `JunctionMm`, en la mayor de la distancia de fusión y el ancho más el fondo de la caja. Eso cubre la separación entre dos nodos cualesquiera de la cadena, y la tangente ya va en `JunctionMm`. El tope es el lado del mapa, que lo cubre entero, y evita desbordar.
    - **Corrección a la quinta pasada**: dije que quedarían fuera dos ramas curvas que salen convergiendo. No es así: si convergen, el giro es de más de media vuelta y `Between` da una esquina en los propios nodos (`JunctionBuilder.cs`, `turn < 0`). No hace falta declarar el mapa entero.
    - Los dos tests piden trozos que, según las cuentas, no salen sin el arreglo: con la región de antes se llega a 59,5 m, y en la cadena a 91,5 m sumando solo una distancia de fusión; el trozo pedido empieza en 96 m. El comentario sobre los máximos de los esquemas está corregido.
+12. **Arreglado** (evidencia en la ficha): el «Cuarto repaso» de la ficha 105 anota el fallo inicial de los dos tests con su aserción (`Not found: 15` y `Not found: 12`) y el verde sobre `8e17974f` (Presentation 2430, los 2428 anteriores más los dos nuevos; Simulation 9473 y 1 omitido). Cifras tomadas de la ficha: aquí no se ejecuta `dotnet`.
 
 ## Comprobado
 - **Sexto archivo de la 105, `CaptureBuilder.cs`: justificado.** Son dos miembros de solo lectura (`ReachBeyondMargin` y `Roads`), y el margen solo lo conoce esa clase. Cumple el tope de 6 de `CLAUDE.md`; pasa en uno el de 5 por arreglos de esta revisión. Ya está en los reclamos de la r774. Las tandas tercera a sexta no añaden archivos de producción.
@@ -38,9 +34,8 @@ Los hallazgos 1 y 3 a 11 están arreglados; el 2 queda apuntado con destino vál
 - `TheDistancesOfTheRules_AreAllKnownToTheRegion` avisa de una distancia nueva en las reglas; sus límites están escritos en la ficha.
 - Con los datos del juego, `SpansPlaces` es falso y la región no cambia con la quinta ni la sexta tanda.
 - `Cotangent` termina siempre: el esquema limita los ángulos a 15-60°.
-- `comprobar-deuda`: sin hallazgos. Árbol de la r774 limpio y fusión con `main` (`63ec7d7e`) sin conflictos. El verde de la ficha (2428 y 9473, rápidas) es de la quinta tanda; el de la sexta falta (12).
+- `comprobar-deuda` sobre la punta: sin deuda abierta. `comprobar-historia -Rama`: 4 historias, sin problemas. Árbol de la r774 limpio y fusión con `main` (`54590f06`) sin conflictos. `r691-079b` sigue con `RoadPlanEvaluator.cs` reclamado y cambiado.
 
 ## Para la principal
-- El 12 lo cierra la r774 con una pasada de las rápidas y unas líneas en la ficha.
 - Al integrar: añadir la 112 a la tabla de la épica (Bloqueada por `r691-079b`) y llevar el hallazgo 2 a `hallazgos-abiertos.md` con ese destino; cerrar la línea 308 solo para la zanja; en la 319, taludes y empalme quedan resueltos; 104 y 105 pasan a `Implementada`.
 - La 096 y la 106 siguen esperando a esta rama.
