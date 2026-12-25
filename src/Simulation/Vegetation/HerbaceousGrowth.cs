@@ -10,6 +10,13 @@ public readonly record struct HerbSite(
 /// <summary>The grass after a step, and the dry biomass that withered in it.</summary>
 public readonly record struct HerbStep(double Cover, double WitheredKgPerM2);
 
+/// <summary>What is left of the way from the cover to its target after a step, growing and withering.</summary>
+public readonly record struct HerbDecay(double Growing, double Withering)
+{
+    /// <remarks>Apart from the step of a cell so that it is computed once a day and not once a cell.</remarks>
+    public static HerbDecay Over(double elapsedNaturalDays, HerbParameters herb) => default;
+}
+
 /// <summary>How the spontaneous grass of one cell grows and withers (vegetation F8).</summary>
 public static class HerbaceousGrowth
 {
@@ -29,11 +36,11 @@ public static class HerbaceousGrowth
         return Math.Min(moisture, Math.Min(soil, Light(site, herb)));
     }
 
-    public static HerbStep Next(double cover, double target, double elapsedDays, HerbParameters herb)
+    public static HerbStep Next(double cover, double target, in HerbDecay decay, HerbParameters herb)
     {
         ArgumentNullException.ThrowIfNull(herb);
-        var rate = target >= cover ? herb.GrowthPerDay : herb.WitheringPerDay;
-        var next = target + ((cover - target) * DetMath.Exp(-rate * elapsedDays));
+        var remaining = target >= cover ? decay.Growing : decay.Withering;
+        var next = target + ((cover - target) * remaining);
         return new HerbStep(next, Math.Max(0, cover - next) * herb.BiomassKgPerM2);
     }
 

@@ -56,9 +56,19 @@ public sealed class HerbaceousGrowthTests
     [InlineData(0.5, 0.5)]
     public void Next_RisingOrStill_WithersNothing(double cover, double target)
     {
-        var step = HerbaceousGrowth.Next(cover, target, DailyStep, Herb);
+        var step = HerbaceousGrowth.Next(cover, target, HerbDecay.Over(DailyStep, Herb), Herb);
 
         Assert.Equal(0, step.WitheredKgPerM2);
+    }
+
+    [Fact]
+    public void Over_DailyStep_LeavesWhatEachRateDoesNotCover()
+    {
+        var decay = HerbDecay.Over(DailyStep, Herb);
+
+        // e^(-0.05 * 6.0875) and e^(-0.03 * 6.0875).
+        Assert.Equal(0.737581, decay.Growing, 1e-6);
+        Assert.Equal(0.833069, decay.Withering, 1e-6);
     }
 
     [Fact]
@@ -68,7 +78,7 @@ public sealed class HerbaceousGrowthTests
         var withered = 0.0;
         for (var i = 0; i < 100; i++)
         {
-            var step = HerbaceousGrowth.Next(cover, 0.1, DailyStep, Herb);
+            var step = HerbaceousGrowth.Next(cover, 0.1, HerbDecay.Over(DailyStep, Herb), Herb);
             cover = step.Cover;
             withered += step.WitheredKgPerM2;
         }
@@ -159,7 +169,8 @@ public sealed class HerbaceousGrowthTests
         var last = new HerbStep(cover, 0);
         for (var i = 0; i < steps; i++)
         {
-            last = HerbaceousGrowth.Next(last.Cover, HerbaceousGrowth.Target(site, Herb), DailyStep, Herb);
+            var target = HerbaceousGrowth.Target(site, Herb);
+            last = HerbaceousGrowth.Next(last.Cover, target, HerbDecay.Over(DailyStep, Herb), Herb);
         }
 
         return last;
