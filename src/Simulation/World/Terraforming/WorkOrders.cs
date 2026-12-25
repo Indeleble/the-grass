@@ -379,10 +379,10 @@ public sealed partial class WorkOrders : IHashableState
 
     /// <summary>False, and nothing changes, if the transition is not in the table. A closing emptying that is given
     /// up takes with it the batters that wait for it, which would otherwise be done over what the stockpile holds.
-    /// </summary>
+    /// Nothing of a blocked order starts or finishes.</summary>
     public bool TryMove(SegmentId id, SegmentState to)
     {
-        if (!Segments.TryMove(id, to))
+        if (WouldAdvanceBlockedOrder(id, to) || !Segments.TryMove(id, to))
         {
             return false;
         }
@@ -396,6 +396,12 @@ public sealed partial class WorkOrders : IHashableState
 
         return true;
     }
+
+    private bool WouldAdvanceBlockedOrder(SegmentId id, SegmentState to) =>
+        to is SegmentState.InProgress or SegmentState.Finished
+        && Segments.TryGet(id, out var segment)
+        && TryGetState(segment.Order, out var state)
+        && state == WorkOrderState.Blocked;
 
     private void GiveUpBattersOver(in Segment emptying)
     {
