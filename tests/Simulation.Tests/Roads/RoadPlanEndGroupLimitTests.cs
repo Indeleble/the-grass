@@ -128,6 +128,45 @@ public sealed class RoadPlanEndGroupLimitTests
         AssertBuildable(plan, network);
     }
 
+    // Previa r785, finding 6: two ends 1.3 m apart, one reaching for the other, whose feet on the street are further
+    // than that from the other end. The one reached for keeps its foot and the other comes to it.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Ends_ThatJoinDirectlyOverASectionOfThePlan_ShareTheFootOfTheOneReachedFor(bool isReversed)
+    {
+        var street = Straight(new(100_000, 100_000), new(120_000, 100_000));
+        var west = Straight(new(110_000, 101_400), new(100_000, 110_000));
+        var east = Straight(new(111_300, 101_300), new(120_000, 110_000));
+        var plan = isReversed ? Plan(street, east, west) : Plan(street, west, east);
+
+        var topology = Resolve(plan);
+
+        Mm2 foot = new(111_300, 100_000);
+        Assert.Equal((foot, foot), (topology[1].Stops[0].Position, topology[2].Stops[0].Position));
+        Assert.Equal(topology[1].Stops[0].Identity, topology[0].Stops[1].Identity);
+        AssertBuildable(plan, new RoadTestNetwork());
+    }
+
+    // The same two ends over the street already built: neither reaches for the other, so the first of the plan wins.
+    [Theory]
+    [InlineData(false, 110_000)]
+    [InlineData(true, 111_300)]
+    public void Ends_ThatJoinDirectlyOverABuiltRoad_ShareItsFirstFoot(bool isReversed, int sharedX)
+    {
+        var network = new RoadTestNetwork();
+        network.AddSection(new(100_000, 100_000), 0, new(120_000, 100_000), 0, 1_500, RoadProfileMode.FixedGrade);
+        var west = Straight(new(110_000, 101_400), new(100_000, 110_000));
+        var east = Straight(new(111_300, 101_300), new(120_000, 110_000));
+        var plan = isReversed ? Plan(east, west) : Plan(west, east);
+
+        var topology = RoadPlanTopology.Resolve(plan, network, Rules);
+
+        Assert.Equal(topology[0].Stops[0], topology[1].Stops[0]);
+        Assert.Equal(new Mm2(sharedX, 100_000), topology[0].Stops[0].Position);
+        AssertBuildable(plan, network);
+    }
+
     private static ImmutableArray<RoadSectionTopology> Resolve(RoadPlan plan) =>
         RoadPlanTopology.Resolve(plan, new RoadTestNetwork(), Rules);
 

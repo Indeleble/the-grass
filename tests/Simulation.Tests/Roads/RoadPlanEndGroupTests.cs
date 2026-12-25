@@ -155,6 +155,7 @@ public sealed class RoadPlanEndGroupTests
         Mm2 end = new(120_000, 100_000);
         Assert.Equal((end, end), (topology[0].Stops[^1].Position, topology[2].Stops[^1].Position));
         Assert.Equal(new Mm2(117_200, 100_000), topology[1].Stops[0].Position);
+        AssertBuildable(plan);
     }
 
     private static ImmutableArray<RoadSectionTopology> Resolve(RoadPlan plan) =>
