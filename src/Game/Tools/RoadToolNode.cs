@@ -85,7 +85,7 @@ public partial class RoadToolNode : Node3D
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
-    /// <summary>While its dialog is open, Enter confirms nothing and no key reaches the magnet (rule 15).</summary>
+    /// <summary>While its dialog is open, Enter accepts it instead of the plan and no key reaches the magnet (rule 15).</summary>
     public DialogInputGuard? DialogGuard { get; set; }
 
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
