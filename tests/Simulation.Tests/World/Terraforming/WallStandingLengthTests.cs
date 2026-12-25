@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -28,6 +29,13 @@ public sealed class WallStandingLengthTests
     private const byte Stone = 0;
     private const byte Wood = 1;
     private const long Stored = 100_000_000;
+
+    // A section without a length would be saved as a wall of 0 mm, which no load accepts.
+    [Theory]
+    [InlineData(typeof(PlannedSection))]
+    [InlineData(typeof(WallSection))]
+    public void A_section_cannot_be_built_without_its_length(Type section) =>
+        Assert.True(section.GetProperty("LengthMm")!.IsDefined(typeof(RequiredMemberAttribute), inherit: false));
 
     // CA-H050b-1
     [Fact]
