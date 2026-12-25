@@ -105,7 +105,7 @@ msgid "tools.rejected.unknown_type"
 msgstr "Rechazado: tipo de camino desconocido"
 
 msgid "tools.rejected.result_changed"
-msgstr "Rechazado: el terreno cambió desde que confirmaste"
+msgstr "Rechazado: el plano ya no sale como lo viste, porque cambió el terreno u otra obra"
 
 #. The order was withdrawn before it was applied.
 msgid "tools.rejected.withdrawn"

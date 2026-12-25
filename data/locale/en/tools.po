@@ -105,7 +105,7 @@ msgid "tools.rejected.unknown_type"
 msgstr "Turned down: unknown road type"
 
 msgid "tools.rejected.result_changed"
-msgstr "Turned down: the ground changed since you confirmed"
+msgstr "Turned down: the plan no longer comes out as you saw it, because the ground or another work changed"
 
 #. The order was withdrawn before it was applied.
 msgid "tools.rejected.withdrawn"
