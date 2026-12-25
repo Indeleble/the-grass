@@ -67,8 +67,8 @@ public sealed class HerbaceousGrowthTests
         var decay = HerbDecay.Over(DailyStep, Herb);
 
         // e^(-0.05 * 6.0875) and e^(-0.03 * 6.0875).
-        Assert.Equal(0.737581, decay.Growing, 1e-6);
-        Assert.Equal(0.833069, decay.Withering, 1e-6);
+        Assert.Equal(0.737584, decay.Growing, 1e-6);
+        Assert.Equal(0.833080, decay.Withering, 1e-6);
     }
 
     [Fact]
