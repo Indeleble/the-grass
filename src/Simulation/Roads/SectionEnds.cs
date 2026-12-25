@@ -79,6 +79,48 @@ internal sealed class SectionContext
     }
 }
 
+/// <summary>The road an end is anchored to, as the network has it now, and the foot of the end on it.</summary>
+internal readonly record struct AnchoredRoad(NearSection Road, Mm2 Foot)
+{
+    // Technical, not of design: the foot and the cuts of a road are rounded to the millimetre, so the axis of a part
+    // is up to 1 mm off that of the road for each time it was cut. Far below the spacing between two nodes.
+    private const int RoundingMm = 5;
+
+    /// <summary>
+    /// The section named by the anchor or, if it was split since, the live part of its road that holds the point:
+    /// the closest one and, of two as close, the one of lower id. None if no live section holds it. The foot stays
+    /// the one on the section the player saw.
+    /// </summary>
+    public static AnchoredRoad? Of(IRoadNetworkReader roads, StrokePoint point)
+    {
+        var id = new RoadSectionId(point.Anchor.EntityId);
+        var named = new NearSection(roads.Section(id), roads.Axis(id));
+        var foot = RoadPlanTopology.ClosestOn(named.Axis, point.Position).Position;
+        var state = named.Section.Condition.State;
+        if (!RoadSectionTransitions.IsFinal(state))
+        {
+            return new(named, foot);
+        }
+
+        return state == RoadSectionState.Split && PartWith(roads, named.Section.Road, foot) is { } part
+            ? new(part, foot)
+            : null;
+    }
+
+    private static NearSection? PartWith(IRoadNetworkReader roads, RoadId road, Mm2 foot)
+    {
+        var parts = roads
+            .SectionsNear(new(foot.X - RoundingMm, foot.Z - RoundingMm), new(foot.X + RoundingMm, foot.Z + RoundingMm))
+            .Where(id => roads.Section(id).Road == road)
+            .Select(id => new AxisCandidate(id.Value, roads.Axis(id)))
+            .ToArray();
+
+        return AxisQueries.ClosestPointOnAxis(foot, parts, RoundingMm) is { } closest
+            ? new(roads.Section(new(closest.SegmentId)), roads.Axis(new(closest.SegmentId)))
+            : null;
+    }
+}
+
 /// <summary>A section of the plan that an end touches, and the foot of the end on its axis.</summary>
 internal readonly record struct PlanFoot(int Section, Mm2 Foot);
 
@@ -121,13 +163,11 @@ internal sealed class SectionEnds
             case AnchorKind.Node:
                 var node = _section.Roads.Node(new RoadNodeId(point.Anchor.EntityId));
                 return new(new(point, SectionContext.Existing(node, isJoinedNearby: false)));
-            case AnchorKind.Segment:
-                var id = new RoadSectionId(point.Anchor.EntityId);
-                var anchored = new NearSection(_section.Roads.Section(id), _section.Roads.Axis(id));
-                return OnTheNetwork(point, anchored, RoadPlanTopology.ClosestOn(anchored.Axis, point.Position).Position);
+            case AnchorKind.Segment when AnchoredRoad.Of(_section.Roads, point) is { } anchored:
+                return OnTheNetwork(point, anchored.Road, anchored.Foot);
         }
 
-        // Without the magnet, an end exactly on an axis joins it too (ADR-0016 D10).
+        // Without the magnet, or anchored to a road that is gone (the order is then rejected), an end exactly on an axis joins it too (ADR-0016 D10).
         foreach (var near in _section.Near)
         {
             if (RoadPlanTopology.ClosestOn(near.Axis, point.Position).SquaredDistanceMm2 == 0)
