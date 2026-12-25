@@ -1,7 +1,7 @@
 # Historia 075: Reutilizar solo la parte del trazo que va junto a un camino
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Borrador — esperan P1 a P3, la revisión de `qa-tester` y que la 079b y la 079 estén integradas
+> **Estado**: Lista (tras integrar la 079b, la 079 y la 074). P1 a P3 con la recomendada aplicada. Antes de repartirla, la pasada de `qa-tester` sobre los criterios (`.claude/rules/sesiones.md`, «Revisión independiente», 2): la sesión r769, sin subagentes, no la ha hecho
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -28,9 +28,9 @@
 - [ ] Rendimiento: sin impacto esperado; no se muestrea el eje a paso fijo.
 
 ## Preguntas abiertas
-- **P1** `[PREGUNTA]` ¿Dónde cae la unión? Recomendado (propuesto en r722, sin aplicar): en el último punto del trazo que aún está a menos de la separación; la parada va en su pie sobre el camino y el tramo nuevo sigue desde ella.
-- **P2** `[PREGUNTA]` ¿Y si desde ese punto el trazo se aparta con un ángulo menor que `union_angulo_min_grados`? Recomendado: No construible por `union_angulo`, como en la unión de extremos.
-- **P3** `[PREGUNTA]` ¿Y si la parte que va junto, o la que queda nueva, mide menos que `separacion_nodos_min_m`? Recomendado: las reglas de nodos de hoy, sin excepción nueva (junto a un nodo se une a él; dos nodos nuevos demasiado juntos dan `separacion_nodos`).
+- **P1** `[PREGUNTA: aplicada la recomendada]` ¿Dónde cae la unión? en el último punto del trazo que aún está a menos de la separación; la parada va en su pie sobre el camino y el tramo nuevo sigue desde ella.
+- **P2** `[PREGUNTA: aplicada la recomendada]` ¿Y si desde ese punto el trazo se aparta con un ángulo menor que `union_angulo_min_grados`? No construible por `union_angulo`, como en la unión de extremos.
+- **P3** `[PREGUNTA: aplicada la recomendada]` ¿Y si la parte que va junto, o la que queda nueva, mide menos que `separacion_nodos_min_m`? las reglas de nodos de hoy, sin excepción nueva (junto a un nodo se une a él; dos nodos nuevos demasiado juntos dan `separacion_nodos`).
 
 ## Notas de implementación
 - La parada nueva es `OnSection` (o el nodo, con `SectionContext.OnSectionOrNode`): con ella `FindReused`, el evaluador, el coste y la construcción ya trabajan por trozo.
@@ -58,7 +58,7 @@ N/A — implementar contra los criterios de aceptación; `qa-tester` antes de `L
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 069, 079b y 079 (integradas); P1 a P3.
+- Depende de: 069 (integrada), 079b, 079 y 074 (comparte `SectionResolver.cs` y `RoadPlanTopology.cs`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

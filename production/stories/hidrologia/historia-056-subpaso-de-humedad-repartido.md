@@ -61,6 +61,7 @@
 
 - El hash de lámina, suelo y restos tras 60 pasos es el mismo antes y después en los dos casos.
 - **Margen escaso** con el 3 %: el p90 roza los 40 ms y alguna vez los pasa. Lo que queda es sobre todo el lateral (unos 19 ms); infiltración 0,5-2,5, evaporación libre 0,4-1,9, cubo 5,3.
+- **Decidido** (usuario, 2026-12-25): vale cumplirlo normalmente (mediana).
 
 **Decisiones propias**:
 - La evaporación lee primero las orillas de todo el mapa y luego seca, en dos pasadas; sin cobertura, la primera no corre ni reserva memoria.

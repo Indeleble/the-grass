@@ -8,7 +8,7 @@
 > **Modelo**: Opus, con revisión aparte (hilos y trabajo de GPU sobre el solver)
 > **Rama**: historia/hidrologia-046b-bomba-de-subpasos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25 (r769: recontados contra `main` `f39cc591`, siguen 3; `RenderThreadWaterSolver`, `WaterProcesses.cs:619` y `SessionHost._Process` como se describen)
 
 ## Contexto
 Parte de la [046](historia-046-repartir-el-paso-del-agua-en-subpasos.md).

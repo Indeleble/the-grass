@@ -20,8 +20,12 @@
 
 `TerrainToolFeed.cs`, de la lista del triaje, no hace falta.
 
+Recontado contra `main` `f39cc591` (r769): 4; las tres premisas siguen. En CA-H105-1 la comparación de `OrderFingerprint` se **añade** a la de `Fingerprint()` (los totales de coste los quita la 104).
+
+**Test que cambia**: `Confirm_SendsTheFingerprintOfTheRevalidatedOrder` (`TerrainPlanControllerTests.cs`, de la 093b) fija hoy lo contrario de CA-H105-1: cambia la huella de la orden y espera que se envíe. Pasa a esperar `Differs`. Los tres tests que construyen `RoadToolWorld` reciben el valor nuevo.
+
 ## Dependencias
-Ninguna sin integrar: r747 no toca estos cuatro archivos. 095 y 096 no la bloquean; si se hacen a la vez, comprobar solapes.
+Ninguna sin integrar. En serie con la 104 y la 096 (`TerrainPlanController.cs`): orden 105, 104, 096.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

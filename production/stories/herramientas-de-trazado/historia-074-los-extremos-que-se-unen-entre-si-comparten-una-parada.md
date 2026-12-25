@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-25 (r769: recontados contra `main` `f39cc591`, siguen 4 y ninguno lo reclama otra sesión; comparte `SectionResolver.cs` y `RoadPlanTopology.cs` con la 075: en serie, la 074 primero)
 
 ## Contexto
 **Origen**: repaso r573 de la previa de la 069 (`production/informes/revisiones/previa-r566-069.md`), riesgo residual de m4; TD-531. Cuando un extremo del plano se une al extremo de otro tramo del plano, y ese otro extremo se une a un tercer tramo del plano (o al primero), se usa el punto dibujado y no la parada resuelta: `separacion_nodos` a 0 m (cruce en X con imán sobre una calle nueva oblicua) o a ~1 m (extremos cercanos sin imán). Rechazo seguro, sin red corrupta.
