@@ -180,12 +180,13 @@ public sealed class TerraformingPlanEvaluatorTests
     [InlineData(9, "wall_too_high")]
     [InlineData(10, "cell_already_walled")]
     [InlineData(11, "wall_too_low")]
+    [InlineData(12, "malformed_order")]
     public void IdOf_EachReasonOfAWorkOrder_IsItsIdInTheGlossary(int code, string id) =>
         Assert.Equal(id, WorkOrderRejections.IdOf(new ReasonCode(code)));
 
     [Theory]
     [InlineData(0)]
-    [InlineData(12)]
+    [InlineData(13)]
     public void IdOf_ACodeThatIsNoReasonOfAWorkOrder_IsNull(int code) =>
         Assert.Null(WorkOrderRejections.IdOf(new ReasonCode(code)));
 
