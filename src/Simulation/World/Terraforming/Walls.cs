@@ -340,8 +340,7 @@ internal static class WallPlan
         return new PlannedWall(facing, material, cells, sections.ToImmutable()) { FlatCrown = flatCrown };
     }
 
-    // Shared out as the faces of a ditch are (ADR-0020 D2): it adds up to the line exactly, and a cell without a
-    // section keeps its share. The product does not fit in 32 bits.
+    // Shared out as the faces of a ditch are: a cell without a section keeps its share.
     private static int LengthMmAt(in WallLine wall, int position)
     {
         if (wall.LengthMm is not { } length)
@@ -350,8 +349,7 @@ internal static class WallPlan
             return StepGeometry.LengthMm(wall.Facing);
         }
 
-        var cells = wall.Cells.Length;
-        return (int)(((long)length * (position + 1) / cells) - ((long)length * position / cells));
+        return (int)GridResolve.ShareOfLength(length, position, wall.Cells.Length);
     }
 
     /// <summary>The level of each cell once the area of the order is done.</summary>
