@@ -144,7 +144,7 @@ public partial class ValleyView : Node3D
         var colours = new TerrainColourFeed(
             substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 
-        var roads = Terrain3DRoadField.SourceFrom(view, layout);
+        var roads = TerrainRoadBinding.SourceFrom(view, layout);
         var source = new TerrainBuildSource(layout, relief, RegionSizeCells) { Colours = colours, Roads = roads };
 #if TOOLS
         if (RoadFieldSampleTiles.IsRequested())

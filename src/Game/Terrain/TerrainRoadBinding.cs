@@ -7,9 +7,9 @@ namespace TheGrass.Game.Terrain;
 
 /// <summary>
 /// Gives the road field to the ground (story 023b-2): turns the data of the terrain view into the road source and sets
-/// the parameters of the surface shader on the material of Terrain3D.
+/// the parameters of the surface shader on the material of the ground.
 /// </summary>
-public static class Terrain3DRoadField
+public static class TerrainRoadBinding
 {
     // A universal unit conversion: the data is in millimetres, the shader works in metres.
     private const float MillimetresPerMetre = 1000f;

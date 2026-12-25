@@ -28,7 +28,7 @@ public sealed record RoadFieldSection(long Id, int WidthMm, RoadFieldKind Kind, 
     /// <summary>A straight section between two points in millimetres, for whoever does not name the geometry.</summary>
     public static RoadFieldSection Straight(
         long id, int widthMm, RoadFieldKind kind, (int X, int Z) start, (int X, int Z) end) =>
-        throw new NotImplementedException();
+        new(id, widthMm, kind, [new Mm2(start.X, start.Z), new Mm2(end.X, end.Z)]);
 
     /// <summary>
     /// A road on the ground is drawn: built, in works, or held by the water while it is replaced or dismantled; one

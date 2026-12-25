@@ -81,7 +81,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         if (roads is not null)
         {
             var material = _terrain!.Get("material").As<GodotObject>();
-            Terrain3DRoadField.Bind(material, roads, source.Roads!);
+            TerrainRoadBinding.Bind(material, roads, source.Roads!);
         }
 
         CreateRegions(_grid);

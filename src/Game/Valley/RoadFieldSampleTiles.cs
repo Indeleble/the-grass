@@ -5,7 +5,6 @@ using System.Globalization;
 using Godot;
 using TheGrass.Game.Terrain;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Game.Valley;
 
@@ -53,12 +52,12 @@ internal static partial class RoadFieldSampleTiles
 
         return
         [
-            Section(1, RoadWidthMm, RoadFieldKind.Built, (x - 24000, straightZ), (x + 24000, straightZ)),
-            Section(2, RoadWidthMm, RoadFieldKind.Built, (x - 20000, z - 30000), (x + 20000, z - 2000)),
-            Section(3, PathWidthMm, RoadFieldKind.Built, (x - 16000, z + 24000), (x, z + 32000)),
-            Section(4, PathWidthMm, RoadFieldKind.Built, (x, z + 32000), (x + 16000, z + 24000)),
-            Section(5, PathWidthMm, RoadFieldKind.Built, (x, z + 32000), (x, z + 48000)),
-            Section(6, RoadWidthMm, RoadFieldKind.InWorks, (x + 24000, straightZ), (x + 48000, straightZ)),
+            RoadFieldSection.Straight(1, RoadWidthMm, RoadFieldKind.Built, (x - 24000, straightZ), (x + 24000, straightZ)),
+            RoadFieldSection.Straight(2, RoadWidthMm, RoadFieldKind.Built, (x - 20000, z - 30000), (x + 20000, z - 2000)),
+            RoadFieldSection.Straight(3, PathWidthMm, RoadFieldKind.Built, (x - 16000, z + 24000), (x, z + 32000)),
+            RoadFieldSection.Straight(4, PathWidthMm, RoadFieldKind.Built, (x, z + 32000), (x + 16000, z + 24000)),
+            RoadFieldSection.Straight(5, PathWidthMm, RoadFieldKind.Built, (x, z + 32000), (x, z + 48000)),
+            RoadFieldSection.Straight(6, RoadWidthMm, RoadFieldKind.InWorks, (x + 24000, straightZ), (x + 48000, straightZ)),
         ];
     }
 
@@ -80,8 +79,8 @@ internal static partial class RoadFieldSampleTiles
             var length = PatchSideCells * cellMm;
             var built = z + (length / 4);
             var inWorks = z + (length * 3 / 4);
-            sections.Add(Section(100 + (2 * id), RoadWidthMm, RoadFieldKind.Built, (x, built), (x + length, built)));
-            sections.Add(Section(101 + (2 * id), RoadWidthMm, RoadFieldKind.InWorks, (x, inWorks), (x + length, inWorks)));
+            sections.Add(RoadFieldSection.Straight(100 + (2 * id), RoadWidthMm, RoadFieldKind.Built, (x, built), (x + length, built)));
+            sections.Add(RoadFieldSection.Straight(101 + (2 * id), RoadWidthMm, RoadFieldKind.InWorks, (x, inWorks), (x + length, inWorks)));
             Print($"patch of {ids[id]}, centre", x + (length / 2), z + (length / 2));
         }
     }
@@ -145,10 +144,6 @@ internal static partial class RoadFieldSampleTiles
 
         return written;
     }
-
-    private static RoadFieldSection Section(
-        long id, int widthMm, RoadFieldKind kind, (int X, int Z) start, (int X, int Z) end) =>
-        new(id, widthMm, kind, [new Mm2(start.X, start.Z), new Mm2(end.X, end.Z)]);
 
     private static void Print(string what, int xMm, int zMm) => GD.Print(string.Create(
         CultureInfo.InvariantCulture, $"road field sample: {what} at x {xMm / (double)MillimetresPerMetre} m, z {zMm / (double)MillimetresPerMetre} m"));
