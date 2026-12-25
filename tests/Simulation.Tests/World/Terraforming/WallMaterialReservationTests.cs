@@ -162,6 +162,58 @@ public class WallMaterialReservationTests
         Assert.Equal((0L, 12 * CubicMetre), (game.Committed(stockpile), game.Free(stockpile)));
     }
 
+    // Rule 4: the stone wall takes its stone from a dry stockpile, so the stone kept in the flooded one is free.
+    [Fact]
+    public void Reserve_TheLastStoneWall_FreesTheStoneThoughAWoodWallIsPending()
+    {
+        var game = new Game();
+        var flooded = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], (Stone, Cell(10, 10)), (Wood, Cell(10, 20)));
+        game.Apply(cuts[0]);
+        Assert.Equal(10 * CubicMetre, game.Committed(flooded));
+        game.Soak(flooded, 300);
+        game.Stockpile(Cell(40, 40), "stone", 10 * CubicMetre);
+
+        game.Reserve(walls[0]);
+
+        Assert.Equal(SegmentState.Pending, game.StateOf(walls[1]));
+        Assert.Equal((0L, 12 * CubicMetre), (game.Committed(flooded), game.Free(flooded)));
+    }
+
+    // Rule 4
+    [Theory]
+    [InlineData(Stone, 0L)]
+    [InlineData(Wood, 10 * CubicMetre)]
+    public void Apply_AWallOfStoneAndWoodWalls_OnlyTheStoneWallsHoldTheStone(byte built, long committed)
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], (Stone, Cell(10, 10)), (Wood, Cell(10, 20)));
+        game.Apply(cuts[0]);
+
+        game.Apply(walls[built]);
+
+        Assert.Equal((committed, (12 * CubicMetre) - committed), (game.Committed(stockpile), game.Free(stockpile)));
+    }
+
+    // Rule 4: a batch shares its stone, but its wood walls do not hold it.
+    [Fact]
+    public void Cancel_TheOrderOfTheStoneWallOfABatch_FreesTheStoneThoughAWoodWallIsPending()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cut, stoneWall) = game.CutAndWall(RockRow(3), Stone, Cell(10, 10));
+        var woodWall = game.Wall(Wood, Cell(10, 20));
+        game.JoinBatch(stoneWall, woodWall);
+        game.Apply(cut);
+        Assert.Equal(2 * CubicMetre, game.Free(stockpile));
+
+        game.CancelOrderOf(stoneWall);
+
+        Assert.Equal(SegmentState.Pending, game.StateOf(woodWall));
+        Assert.Equal(12 * CubicMetre, game.Free(stockpile));
+    }
+
     // CA-H047-1
     [Theory]
     [InlineData(StallDays * DayMs, 10 * CubicMetre)]
@@ -255,6 +307,7 @@ public class WallMaterialReservationTests
         private readonly Stockpiles _stockpiles;
         private readonly WorkOrders _orders = new();
         private readonly CommandQueue _queue;
+        private readonly CancelWorkOrderHandler _cancellation;
         private readonly Water _water = new();
         private long _applied;
 
@@ -288,6 +341,7 @@ public class WallMaterialReservationTests
             _queue = new CommandQueue(types, new EmitterTable([Works], []));
             _queue.RegisterHandler(new ReserveEarthHandler(terrain, _orders, reservations, _storage));
             _queue.RegisterHandler(new ReleaseStalledEarthHandler(_orders, _storage, materials, Parameters));
+            _cancellation = new CancelWorkOrderHandler(_orders, _storage, materials);
             _queue.RegisterHandler(
                 new ApplySegmentHandler(
                     terrain, new TerrainEditor(terrain), _orders, surplus, _storage, Parameters));
@@ -363,6 +417,17 @@ public class WallMaterialReservationTests
 
         public void Reserve(params SegmentId[] segments) => Assert.True(Send(
             _queue.SinkForSystem(Works).Emit(new ReserveEarthCommand([.. segments]))).Applied);
+
+        public void JoinBatch(params SegmentId[] segments) => _orders.JoinBatch([.. segments.Select(OrderOf)]);
+
+        // One order alone, as the port of the roads does.
+        public void CancelOrderOf(SegmentId segment) => _cancellation.Cancel(OrderOf(segment));
+
+        private WorkOrderId OrderOf(SegmentId id)
+        {
+            Assert.True(_orders.Segments.TryGet(id, out var segment));
+            return segment.Order;
+        }
 
         public SegmentState StateOf(SegmentId id)
         {
