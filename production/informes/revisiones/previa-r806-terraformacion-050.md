@@ -1,35 +1,33 @@
-# Revisión previa: r806-terraformacion-050 (`main...sesion/r806-terraformacion-050`, `8f4617ff`)
+# Revisión previa: r806-terraformacion-050 (`main...sesion/r806-terraformacion-050`, `1d90e05a`)
 
-> **Fecha**: 2026-12-25 · **Sesión**: r807 (solo lectura, sin `dotnet` ni subagentes) · **Pasada**: 2.ª (la 1.ª, sobre `6649d712`)
+> **Fecha**: 2026-12-25 · **Sesión**: r807 (solo lectura, sin `dotnet` ni subagentes) · **Pasada**: 3.ª (1.ª sobre `6649d712`, 2.ª sobre `8f4617ff`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3 (los tres hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-El cálculo es correcto y cumple la decisión del usuario: la cara y el trabajo siguen la línea dibujada. Los tres hallazgos de la 1.ª pasada están corregidos. Quedan tres menores, que salen del motivo nuevo `malformed_order` y del cambio de nombres; ninguno cambia lo que ve hoy el jugador.
+El muro oblicuo se mide y se trabaja por la línea dibujada, como decidió el usuario. Los seis hallazgos de las dos pasadas anteriores están corregidos.
 
-## Hallazgos abiertos
-1. **Menor. El código 12 ya estaba ocupado** (`ConfirmWorkOrder.cs`, `MalformedOrder`, y `ExtractCell.cs:37-42`). `ExtractionRejections` usa 11, 12 y 13, y su comentario dice que van «above those of WorkOrderRejections», porque la consulta de extracción responde con las dos familias. `WallTooLow` (11) ya chocaba en `main` desde la 088d0; esta rama añade el choque del 12.
-   - Escenario: una extracción con profundidad 0 devuelve 12 (`NoDepth`). Quien la traduzca con `WorkOrderRejections.IdOf` obtiene `malformed_order`; con agua (11), `wall_too_low`. Hoy no lo hace nadie y la extracción no emite los motivos de muro: por eso es menor.
-   - Arreglo: numerar los de extracción en un rango propio, como `DemolishWallRejections` (101 a 104), por ejemplo 201 a 203, y corregir el comentario. Test antes: `IdOf` da `null` para los tres motivos de extracción.
-2. **Menor. Los textos de rechazo describen la lista antigua** (`TerrainRejectionTexts.cs`, comentario de `KeysById`, y `TerrainRejectionTextsTests.cs`, `LastCode = 10`). El comentario dice que hay un texto por cada código, «1 to 10», y que `wall_too_low` «will give». Ya son 12, y el 12 no tiene texto a propósito. Los tests no lo fijan: un código 13 sin texto pasaría sin aviso.
-   - Arreglo: poner al día el comentario; `LastCode = 11`, sin añadir `wall_too_low` a mano; y un caso que fije que `malformed_order` da el texto general.
-3. **Menor. Las fichas citan `CheckWalls`, que ya no existe**: ahora son `FaultOfWalls` y `FaultOfWall`. Está en la 050 (líneas 26, 32 y 74) y en la 050c, `Lista` (líneas 19 y 27), que manda cambiarlo.
+## Repaso de `8f4617ff..1d90e05a`
+- **Códigos**: extracción pasa a 201–203; encargo 1–12 y demolición 101–104 siguen. No quedan choques entre los motivos que se leen juntos. Nada compara estos códigos por número.
+- **Guardado y hash**: solo se guarda el resultado de las órdenes del jugador (`CommandQueue`, `OrderLog`) y los contadores de rechazo van por id de texto. La extracción la emite el sistema: renumerarla no cambia guardados ni estado.
+- **Textos**: el comentario está al día; los tests recorren por reflexión los motivos del encargo y fijan el texto general de `malformed_order`.
+- **Fichas**: 050 y 050c citan `FaultOfWall`; la 050d recoge los 2 archivos de producción, con fallo inicial de aserción y test antes que arreglo.
 
-Los hallazgos 1 y 2 añaden 2 archivos de producción a los 5 de la ficha y pasan del límite de 6: hace falta una ficha de arreglo en la misma rama. Hay que reclamar `ExtractCell.cs`, `TerrainRejectionTexts.cs` y `TerrainRejectionTextsTests.cs`; ahora no los tiene nadie.
-
-## Corregido desde la 1.ª pasada
-- **Vista previa y envío**: `CheckShape`, `Evaluate`, `PlannedSectionsOf` y los lotes comparten `ConfirmWorkOrder.FaultOf`. Cierra la clase entera: los 12 fallos de forma, solos y en lote, con su test antes.
-- **Reparto**: una sola función, `GridResolve.ShareOfLength`; la acequia conserva su límite de `ushort` sobre el valor en 64 bits.
-- **Glosario**: versión 7, códigos 1 a 12 y `malformed_order`.
-
-## Comprobado y conforme (por lectura)
+## Comprobado en las pasadas anteriores (código sin cambios desde entonces)
 - **Octantes y sentidos**: el largo no depende de la orientación; tests en 16 direcciones y con las caras opuestas. Dibujar al revés invierte el reparto: 1 mm como mucho por celda.
-- **Determinismo**: solo enteros, producto en 64 bits, sin orden de diccionario. El `SinCos` está solo en los tests.
-- **Guardado**: códec simétrico, también en lotes; las versiones 1 a 6 se leen sin largo. El estado y su hash no cambian.
-- **Caminos**: sus encargos pasan ahora por la comprobación de celdas repetidas y no por la de encargo vacío. Sus celdas salen sin repetir (`RoadPlanSurface.Strip`, `JunctionPlatform.Lay`): no aparece ningún rechazo nuevo.
-- **Filtro**: `comprobar-premisas` y `comprobar-historia`, sin problemas. Test antes que arreglo y refactor aparte. Sin conflictos con `main` (`d96ff70d`). Los verdes son los que declara la ficha; no he ejecutado tests.
+- **Determinismo**: solo enteros, producto en 64 bits, sin orden de diccionario.
+- **Guardado del comando**: códec simétrico, también en lotes; las versiones 1 a 6 se leen sin largo.
+- **Forma del encargo**: consulta, envío y lotes comparten `ConfirmWorkOrder.FaultOf`; los caminos no ganan rechazos.
+
+## Filtro
+- `comprobar-historia -Rama`: 3 historias, sin problemas. `git merge-tree` con `main` (`86ca60fc`): sin conflictos. No he ejecutado tests; los verdes son los que declara la 050d.
 
 ## Apuntado, con destino
-- **TD-482** (EXACTA): la demolición y la piedra comprometida aún miden por orientación; lo recoge la 050b, `Lista`. **TD-418** (EXACTA por `ChannelResolve.cs`): son medidas con SimCli, ajenas a este cambio.
-- **Para la principal**: la fila de la 050 en la épica sigue `Lista`; la línea 612 de la especificación (aprobada) se propaga con la 050b; la ficha deja una `[PREGUNTA]` al usuario sobre los motivos.
+- **TD-482** (EXACTA, `Walls.cs`): demolición y piedra comprometida aún miden por orientación; lo recoge la 050b, `Lista`.
+- **TD-418** (EXACTA, `ChannelResolve.cs`): medidas con SimCli, ajenas a este cambio.
+
+## Para la principal
+- Tabla de la épica: la 050 sigue `Lista` y falta la fila de la 050d.
+- La especificación (aprobada, línea 612) se propaga con la 050b.
+- La 050 deja una `[PREGUNTA]` al usuario sobre los motivos `wall_too_low` y `malformed_order`.
