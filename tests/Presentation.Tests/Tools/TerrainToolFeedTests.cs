@@ -44,22 +44,6 @@ public class TerrainToolFeedTests
         Assert.True(Declared.NeedsFullSnapshot);
     }
 
-    // A wide band reaches chunks its axis does not: here the row of chunks beside that of the stroke.
-    [Fact]
-    public void TheDeclaredRegion_CoversTheWidthOfTheBand()
-    {
-        for (var i = 0; i < 9; i++)
-        {
-            _game.Trench.Widen();
-        }
-
-        _game.Draw(z: 62);
-
-        Frame(roads: false, terrain: true);
-
-        Assert.Contains(8, Declared.ToolRegionChunks);
-    }
-
     [Fact]
     public void WithTheRoadsToolOpen_TheRegionIsThatOfTheRoads()
     {

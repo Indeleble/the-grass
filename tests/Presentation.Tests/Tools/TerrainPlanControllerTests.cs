@@ -33,9 +33,6 @@ public class TerrainPlanControllerTests
         Assert.Equal(2, Controller.View!.Evaluation!.Parts.Count);
     }
 
-    // A polyline needs two points: the first click is not yet a plan that digs nothing.
-    // A bank is read as far as it may run: a trench two metres from the border of its chunk, with banks of up to
-    // 50 m, reads ground two chunks away, beyond the margin of the region.
     // A long diagonal declares the chunks along it, not the whole box between its ends.
     [Fact]
     public void TheDeclaredRegion_OfALongDiagonal_FollowsTheTrench()
@@ -61,6 +58,8 @@ public class TerrainPlanControllerTests
         Assert.All(Enumerable.Range(0, Side), along => Assert.Contains((along * Side) + along, region));
     }
 
+    // A bank is read as far as it may run: a trench two metres from the border of its chunk, with banks of up to
+    // 50 m, reads ground two chunks away, beyond the margin of the region.
     [Fact]
     public void TheDeclaredRegion_HoldsTheLongestBatter()
     {
@@ -70,6 +69,33 @@ public class TerrainPlanControllerTests
         Assert.Contains(7, game.Controller.DeclareRegion());
     }
 
+    // A wide band reaches chunks its axis does not: 6 m from the next row of chunks, with 10 m of half width.
+    [Fact]
+    public void TheDeclaredRegion_CoversTheWidthOfTheBand()
+    {
+        var plan = new ToolPlan(1000);
+        var selector = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles());
+        selector.Select(ToolKind.Terrain);
+        var trench = new TrenchOptions(plan, TrenchOptionsTests.Limits);
+        var tool = new TerrainTool(plan, trench, selector.Options(ToolKind.Terrain));
+        var world = new TerrainToolWorld(
+            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0);
+        var controller = new TerrainPlanController(
+            tool, new CaptureBuilder(TerrainHarness.Shape, marginChunks: 0, fillDepths: 2),
+            new OrderTracker(new TerrainHarness.FakeInbox()), world);
+        for (var i = 0; i < 9; i++)
+        {
+            trench.Widen();
+        }
+
+        plan.PlacePoint(40, 58);
+        plan.PlacePoint(50, 58);
+        plan.FinishStroke();
+
+        Assert.Contains(9, controller.DeclareRegion());
+    }
+
+    // A polyline needs two points: the first click is not yet a plan that digs nothing.
     [Fact]
     public void AStrokeOfOnePoint_IsNotEvaluated()
     {
