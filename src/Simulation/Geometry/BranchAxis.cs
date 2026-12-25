@@ -30,6 +30,7 @@ internal sealed class BranchAxis
     {
         Node = node;
         IsStraight = branch.SagittaMm == 0;
+        GoesOn = !branch.Continuation.IsEmpty;
         SegmentId = branch.SegmentId;
         WidthMm = branch.WidthMm;
         Heading = HeadingOf(node, branch);
@@ -47,6 +48,9 @@ internal sealed class BranchAxis
 
     /// <summary>Whether it leaves the node along a line; it may bend further on, in its continuation.</summary>
     public bool IsStraight { get; }
+
+    /// <summary>Whether it has a continuation past its first line or arc.</summary>
+    public bool GoesOn { get; }
 
     public long SegmentId { get; }
 

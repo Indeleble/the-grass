@@ -201,9 +201,9 @@ public sealed class CompoundJunction
         return new(Array.ConvertAll(plan.Nodes, node => node.Id), plan.OuterCount, pieces, cause);
     }
 
-    // A road in the rings of two junctions joins them: each learns where the other one cuts it. One that
-    // stops before the other junction does not know how long the road is, so it is left alone. Returns which
-    // junctions have a road with no room for the cuts at both its ends: their platforms would meet on it.
+    // A road in the rings of two junctions joins them: each learns where the other one cuts it. Returns which
+    // junctions have a road through curves with no room for the cuts at both its ends: their platforms would
+    // meet on it.
     private static bool[] JoinFarEnds(List<Plan> plans)
     {
         var crowded = new bool[plans.Count];
@@ -223,26 +223,38 @@ public sealed class CompoundJunction
                 if (!seen.TryAdd(road.SegmentId, (road, cut, p)))
                 {
                     var far = seen[road.SegmentId];
-                    if (!road.EndsOn(far.Road) || !far.Road.EndsOn(road))
-                    {
-                        continue;
-                    }
-
-                    var shortMm = SideBySideRoads.RoundingInTolerances * draft.ToleranceMm;
-                    if (!road.HasRoomFor(cut, far.Cut, shortMm) || !far.Road.HasRoomFor(far.Cut, cut, shortMm))
+                    if (!JoinEnds((road, cut), (far.Road, far.Cut), draft.ToleranceMm))
                     {
                         (crowded[p], crowded[far.Plan]) = (true, true);
-
-                        continue;
                     }
-
-                    road.JoinFarEnd(far.Road, far.Cut, shortMm);
-                    far.Road.JoinFarEnd(road, cut, shortMm);
                 }
             }
         }
 
         return crowded;
+    }
+
+    // The two ends of one road. False when it goes through curves and has no room for both cuts.
+    private static bool JoinEnds((BranchAxis Road, long Cut) end, (BranchAxis Road, long Cut) far, int toleranceMm)
+    {
+        // One that stops before the other junction does not know how long the road is, so it is left alone.
+        if (!end.Road.EndsOn(far.Road) || !far.Road.EndsOn(end.Road))
+        {
+            return true;
+        }
+
+        var shortMm = SideBySideRoads.RoundingInTolerances * toleranceMm;
+        if (!end.Road.HasRoomFor(end.Cut, far.Cut, shortMm) || !far.Road.HasRoomFor(far.Cut, end.Cut, shortMm))
+        {
+            // On a road of one line or arc it is a bend that comes this close to a crossing, and it may (story
+            // herramientas-de-trazado 074): two crossings would have been fused.
+            return !end.Road.GoesOn && !far.Road.GoesOn;
+        }
+
+        end.Road.JoinFarEnd(far.Road, far.Cut, shortMm);
+        far.Road.JoinFarEnd(end.Road, end.Cut, shortMm);
+
+        return true;
     }
 
     private static JunctionCause? FirstNarrowAngle(JunctionNode[] nodes, JunctionLimits limits)
