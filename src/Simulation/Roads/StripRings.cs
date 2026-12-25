@@ -22,13 +22,21 @@ internal readonly record struct StripEnd(Mm2 Right, Mm2 Left, long CutMm)
 /// <summary>The contour of a strip along part of the axis of a road, between the cuts of its ends.</summary>
 internal static class StripRings
 {
+    // Technical value: the two corners of a cut are each rounded to the millimetre.
+    private const int RoundingMm = 1;
+
     /// <summary>
     /// The ring of a strip if it is simple and anticlockwise, with every vertex past its cuts or else without those
-    /// beside a cut whose edge falls behind it; null when neither is.
+    /// beside a cut whose edge falls behind it; empty when the two cuts meet, with no strip between them; null otherwise.
     /// </summary>
     public static List<Mm2>? Simple(ReadOnlySpan<Mm2> axis, int widthMm, StripEnd? start, StripEnd? end)
     {
         var ring = Of(axis, widthMm, start, end, marginMm: 0);
+        if (start is { } first && end is { } last && ring.Count == 4 && Meet(first, last))
+        {
+            return [];
+        }
+
         if (IsSimple(ring))
         {
             return ring;
@@ -43,6 +51,13 @@ internal static class StripRings
     /// <summary>The ring of a strip square at both ends: for a single chord, always a rectangle.</summary>
     public static List<Mm2> Square(ReadOnlySpan<Mm2> axis, int widthMm) =>
         Of(axis, widthMm, null, null, marginMm: 0);
+
+    // The cut at the far end sees the road the other way round: its left is this right.
+    private static bool Meet(StripEnd first, StripEnd last) =>
+        AreTogether(first.Right, last.Left) && AreTogether(first.Left, last.Right);
+
+    private static bool AreTogether(Mm2 one, Mm2 other) =>
+        Math.Abs(one.X - other.X) <= RoundingMm && Math.Abs(one.Z - other.Z) <= RoundingMm;
 
     private static bool IsSimple(List<Mm2> ring)
     {

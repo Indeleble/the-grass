@@ -27,6 +27,9 @@ internal sealed class StripParts
     private readonly List<int> _at;
     private readonly List<Bend?> _bends;
 
+    // The ring of each part, once looked at: the check of a long ring is quadratic, so it is made only once.
+    private readonly List<PartRing?> _rings;
+
     /// <param name="ends">Where the whole strip is cut at the start and at the end of the road.</param>
     public StripParts(
         Mm2[] axis, int widthMm, (StripEnd? Start, StripEnd? End) ends, IReadOnlyList<(int Vertex, Bend Bend)> bends)
@@ -36,6 +39,7 @@ internal sealed class StripParts
         _ends = ends;
         _at = [.. bends.Select(bend => bend.Vertex)];
         _bends = [.. bends.Select(bend => (Bend?)bend.Bend)];
+        _rings = [.. new PartRing?[_at.Count + 1]];
     }
 
     /// <summary>Whether the road has no cut between its ends.</summary>
@@ -50,7 +54,7 @@ internal sealed class StripParts
     {
         if (IsWhole && _axis.Length > 2)
         {
-            Cut(0, _axis.Length / 2);
+            Cut(0, MiddleOf(_axis));
         }
     }
 
@@ -63,10 +67,10 @@ internal sealed class StripParts
         while (part <= _at.Count)
         {
             var (from, to) = RunOf(part);
-            if (AxisSelfOverlap.Find(_axis.AsSpan(from, to - from + 1), _widthMm) is { } pair)
+            if (AxisSelfOverlap.CutVertex(_axis.AsSpan(from, to - from + 1), _widthMm) is { } cut)
             {
                 // The first of the two halves is looked at again.
-                Cut(part, from + AxisSelfOverlap.Between(pair));
+                Cut(part, from + cut);
                 continue;
             }
 
@@ -76,18 +80,26 @@ internal sealed class StripParts
 
     // Two cuts that do not fit in a part would turn its strip inside out: the bends at both ends of such a part are
     // not drawn, and the strips are cut square there (CA-H068-1). Every part is looked at before any bend is
-    // dropped, so that the result does not hang on the way the road is walked.
+    // dropped, so that the result does not hang on the way the road is walked. A part that is not simple even
+    // square at both ends (an arc tighter than half the width) is no fault of its bends, which are kept.
     public void DropBendsThatDoNotFit()
     {
-        var misfits = Enumerable.Range(0, _at.Count + 1).Where(part => SimpleRingOf(part) is null).ToList();
+        var misfits = Enumerable.Range(0, _at.Count + 1)
+            .Where(part => SimpleRingOf(part) is null && IsSimpleSquare(part))
+            .ToList();
         foreach (var cut in misfits.SelectMany(part => new[] { part - 1, part }).Where(cut => cut >= 0 && cut < _bends.Count))
         {
-            _bends[cut] = null;
+            if (_bends[cut] is not null)
+            {
+                _bends[cut] = null;
+                (_rings[cut], _rings[cut + 1]) = (null, null);
+            }
         }
     }
 
     // A part whose ring is still not simple with its bends gone (the cut of a node, a turn of a few millimetres) is
     // cut square at its middle vertex, with no bend there. A single chord is drawn square: always a rectangle.
+    // A part its two cuts just fill has no strip, and gives no ring.
     public IEnumerable<List<Mm2>> Rings()
     {
         var part = 0;
@@ -102,7 +114,11 @@ internal sealed class StripParts
                 continue;
             }
 
-            yield return ring ?? StripRings.Square(_axis.AsSpan(from, to - from + 1), _widthMm);
+            if (ring is not { Count: 0 })
+            {
+                yield return ring ?? StripRings.Square(_axis.AsSpan(from, to - from + 1), _widthMm);
+            }
+
             part++;
         }
     }
@@ -120,12 +136,23 @@ internal sealed class StripParts
     {
         _at.Insert(part, vertex);
         _bends.Insert(part, null);
+        _rings[part] = null;
+        _rings.Insert(part, null);
     }
 
     private (int From, int To) RunOf(int part) =>
         (part == 0 ? 0 : _at[part - 1], part < _at.Count ? _at[part] : _axis.Length - 1);
 
-    private List<Mm2>? SimpleRingOf(int part)
+    private bool IsSimpleSquare(int part)
+    {
+        var (from, to) = RunOf(part);
+
+        return StripRings.Simple(_axis.AsSpan(from, to - from + 1), _widthMm, null, null) is not null;
+    }
+
+    private List<Mm2>? SimpleRingOf(int part) => (_rings[part] ??= new(Look(part))).Ring;
+
+    private List<Mm2>? Look(int part)
     {
         var (from, to) = RunOf(part);
         var start = part == 0 ? _ends.Start : StripEnd.Of(BranchOf(_bends[part - 1]?.Drawn, AheadOfABend));
@@ -146,4 +173,7 @@ internal sealed class StripParts
 
         return null;
     }
+
+    // What was seen of a part: its simple ring, empty if there is no strip, or null if it has none.
+    private readonly record struct PartRing(List<Mm2>? Ring);
 }
