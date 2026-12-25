@@ -56,6 +56,8 @@ Tests: `TerrainPlanControllerTests.cs`, `TerrainPlanControllerHarness.cs`, `Tren
 ## Dependencias
 Depende de: **099** y **100**. En serie con 096, 088e y 092 (`TerrainPlanController.cs`) y con 096 (`TrenchSight.cs`). Recomendado: tras 096 y 088e. No toca `TerrainToolNode.cs` (compatible con 097 y 088e2).
 
+Repaso r788 contra `af97825f` (leído, sin ejecutar): `TerrainPlanController.cs` lo reclama `r774-herramientas-105-104`, sin integrar, y esa rama reescribe `ChunksOf` (cajas por segmento, `ChunkBoxes.AddAlong` con `_capture.ReachBeyondMargin`): CA-H100b-7 se implementa sobre esa forma.
+
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.
 

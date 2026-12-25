@@ -45,7 +45,7 @@ Producción: 4 (≤ 5), recontados contra `9c472de5` tras la previa r745 (M1; m4
 - src/Simulation/Geometry/StrokeBand.cs (`Outline`: pura, junto a `Polygons` para compartir las esquinas exactas; no la usa ningún proceso)
 - src/Presentation/Tools/TrenchMarks.cs (piezas desde `Outline`; sin `CellOutline`. Sin celdas, el parámetro `GridShape shape` del constructor primario (`:22`) queda sin leer: CS9113, que `Directory.Build.props:5` convierte en error; se quita)
 - src/Presentation/Tools/TrenchSight.cs (deja de pasar `shape` a `TrenchMarks` (`:40`); su propio `shape` (`:26`) queda también sin leer y se quita)
-- src/Game/Valley/ValleyView.cs (la construcción de `TrenchSight`, `:269`, sin `shape`)
+- src/Game/Valley/ValleyView.cs (la construcción de `TrenchSight`, `:296` en `af97825f`, sin `shape`; r788: los cuatro archivos y el defecto siguen, leído sin ejecutar, y ninguna sesión sin integrar los reclama)
 Si al quitar `shape` saliera un quinto archivo de producción más allá de estos: parar y consultar.
 Tests: `tests/Simulation.Tests/Geometry/StrokeBandTests.cs`, `tests/Presentation.Tests/Tools/TrenchMarksTests.cs` (y `TrenchSightTests.cs` si alguno fija vértices).
 

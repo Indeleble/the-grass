@@ -66,6 +66,8 @@ Tests: `ToolPlanTests.cs`, `TrenchOptionsTests.cs` (y `PlanHistory`, si tiene lo
 ## Dependencias
 No depende de la 099 (`Size` es un tipo de Presentation): puede ir en paralelo con ella. En serie con cualquier historia de caminos que toque `PlanHistory.cs` o `PlanStroke.cs` (comprobarlo al repartir). No toca `TerrainPlanController.cs`, `TrenchSight.cs`, `TrenchMarks.cs` ni `TerrainToolNode.cs`.
 Desbloquea: 100b, que se integra junto a esta o justo después (ver arriba).
+En serie con la 108 (`ToolPlan.cs`): si la 108 va antes, `TryStepBack(true)` de CA-H100-6 es `TryStepBack()`.
+Repaso r788 contra `af97825f` (leído, sin ejecutar): los cuatro archivos están libres. Como la 100 sola deja el juego a medias, **no lanzarla mientras la 100b no pueda ir detrás** (su `TerrainPlanController.cs` lo reclama `r774-herramientas-105-104`).
 
 ## Deuda
 Pasar `tools/comprobar-deuda.ps1` al empezar.

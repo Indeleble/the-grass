@@ -1,7 +1,7 @@
 # Historia 068: Dos quiebros muy cerrados en un tramo corto no dan una tira invertida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2026-12-24, sesión r759: 1 archivo de producción, 2 como mucho; el primer paso sigue siendo reproducir el caso mínimo, ver «Premisa a verificar»)
+> **Estado**: Lista (2026-12-24, sesión r759: 1 archivo de producción; el primer paso sigue siendo reproducir el caso mínimo, ver «Premisa a verificar»)
 > **Capa**: Simulación (piezas del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -21,7 +21,8 @@
 ## Archivos
 Producción, contada contra `main` en `9b27c417`:
 - `src/Simulation/Roads/RoadPlanPieces.cs`: `AddStrip` y `SplitsOf` toman los cortes de cada quiebro por separado, sin comprobar que quepan en la parte.
-- `src/Simulation/Roads/RoadPlanEvaluator.cs`, solo si el caso mínimo se evalúa hoy como construible. Lo reclama `r691-079b`: en ese caso la historia espera a que se integre o a que suelte el archivo.
+- `RoadPlanEvaluator.cs` **no hace falta** (r788, leído contra `af97825f`, sin ejecutar): `StraightStroke.DropOverlapping` (`StraightStroke.cs:202-212`) quita los dos arcos que se pisan y `RoadPlanLimits.KinkReasonsOf` (`RoadPlanLimits.cs:61-86`) rechaza esos quiebros (`min_radius`, o el ángulo de unión), así que el caso mínimo no es construible hoy y no hay que cambiar motivos. La historia no depende de `r691-079b`.
+- Premisa leída, sin ejecutar: `SplitsOf` (`RoadPlanPieces.cs:276-292`) sigue sin comprobar que los cortes quepan, y el test sigue sin exigir contornos simples.
 
 **Lo que falla hoy**: lo dice el propio test, `tests/Simulation.Tests/Roads/RoadPlanPiecesTests.cs:633-636`: a los generadores no se les exigen contornos simples porque dos quiebros cerrados en una línea corta ya se pisan.
 

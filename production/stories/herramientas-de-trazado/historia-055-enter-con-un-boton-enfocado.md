@@ -5,7 +5,7 @@
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
 ## Criterios de aceptación
-- [ ] CA-H055-1: con un botón enfocado (por ejemplo «Deshacer» tras pulsarlo con el ratón), Enter y Enter del teclado numérico llegan a la herramienta y cierran el trazo; el botón no se activa. Se decide en un predicado sin Godot, en `Presentation/Input`, sobre los códigos de `KeyCodeMap`, con test: `Enter` y `NumpadEnter` quitan el foco al control; `Space`, `Tab` y las cuatro flechas los consume el adaptador como hoy; otra tecla, ninguna de las dos cosas. **Enter no se marca como gestionado**: las herramientas lo leen en `_UnhandledInput` (`RoadToolNode.cs:226-242`, `TerrainToolNode.cs`), así que añadirlo sin más a `IsNavigationKey` lo perdería. El adaptador llama a `ReleaseFocus()` sobre el control enfocado y deja pasar el evento.
+- [ ] CA-H055-1: con un botón enfocado (por ejemplo «Deshacer» tras pulsarlo con el ratón), Enter y Enter del teclado numérico llegan a la herramienta y cierran el trazo; el botón no se activa. Se decide en un predicado sin Godot, en `Presentation/Input`, sobre los códigos de `KeyCodeMap`, con test: `Enter` y `NumpadEnter` quitan el foco al control; `Space`, `Tab` y las cuatro flechas los consume el adaptador como hoy; otra tecla, ninguna de las dos cosas. **Enter no se marca como gestionado**: las herramientas lo leen en `_UnhandledInput` (`RoadToolNode.cs:243-244`, `TerrainToolNode.cs:151-152`), así que añadirlo sin más a `IsNavigationKey` lo perdería. El adaptador llama a `ReleaseFocus()` sobre el control enfocado y deja pasar el evento.
 - [ ] CA-H055-2: en un campo de texto (`LineEdit`, `TextEdit`) Enter sigue siendo del campo (no cambia).
 - [ ] CA-H055-3 (captura pendiente del usuario): pulsar «Deshacer», hacer dos clics en el valle y pulsar Enter cierra el trazo y no deshace otra vez. La sesión comprueba antes en ejecución si un clic en el valle quita el foco al botón y lo anota en la ficha.
 
@@ -14,7 +14,7 @@ Producción: 2, contados contra `main` en `9b27c417`:
 - `src/Game/Input/GodotInputAdapter.cs`
 - `src/Presentation/Input/FocusedControlKeys.cs` (nuevo: el predicado)
 
-**Lo que falla hoy**: `GodotInputAdapter.cs:111-115` y `:134-135` no tratan Enter, así que el botón enfocado lo usa y la herramienta no lo recibe. Con el diálogo de descartar abierto, Enter sigue sin confirmar nada (`DialogGuard?.Confirm`, ya en `main`: `RoadToolNode.cs:238`, `TerrainToolNode.cs:193`): se comprueba en la captura.
+**Lo que falla hoy**: (comprobado contra `main` `af97825f`, r788, sin ejecutar) `GodotInputAdapter.cs:111-115` y `:134-135` no tratan Enter, así que el botón enfocado lo usa y la herramienta no lo recibe. Con el diálogo de descartar abierto, Enter sigue sin confirmar nada (`DialogGuard?.Confirm`, ya en `main`: `RoadToolNode.cs:244`, `TerrainToolNode.cs:152`): se comprueba en la captura.
 
 ## Dependencias
 Ninguna. Cierra el hallazgo M1 de `hallazgos-abiertos.md`; la 018a-1 no pasa a `Hecha` hasta que se integre.
