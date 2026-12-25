@@ -1,37 +1,36 @@
-# Revisión previa: r691-079b (`main...sesion/r691-079b`, `b5a45966`)
+# Revisión previa: r691-079b (`main...sesion/r691-079b`, `cf0f1fb0`)
 
-> **Fecha**: 2026-12-25 · **Sesión**: r803 (solo lectura, sin `dotnet` ni subagentes) · **Pasada**: 1.ª, 079b-3 y fichas 079b-3 y 079b
+> **Fecha**: 2026-12-25 · **Sesión**: r803 (solo lectura, sin `dotnet` ni subagentes) · **Pasada**: 2.ª, sobre los arreglos de la 1.ª (`b5a45966`) y el diff entero
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
-Deuda solucionable pendiente: 2
+Hallazgos abiertos: 3
+Deuda solucionable pendiente: 1
 
-El eje continuado cumple CA-H079b3-1, 2, 3, 5 y 6 y no cambia ningún plano de hoy (nadie crea ramas continuadas). Los escenarios salen de leer el código; no los he ejecutado.
+Los cinco hallazgos de la 1.ª pasada están cerrados. Los tres de abajo son nuevos; salen de leer el código, no los he ejecutado.
 
 ## Hallazgos
-1. **Medio. Borde compartido por la prolongación de la recta** (`BranchAxis.cs:32`; `CompoundJunction.cs:26`, `:84-119`). En `CompoundJunction.Merge`, dos caminos paralelos que se tocan desde nodos distintos; A es recta de 2 m, arco que se aleja de B y recta; B es una recta más larga. `AreOnTop` da verdadero y `ShareBorder` traza el borde hasta `axis.Length` (cadena entera) sobre la prolongación: la tira de A cubre la cuña entre la curva y B. `IsPartition` no lo ve, porque no hay cruces. `RunsBeside` hereda el error en las cotas.
-   - **CA-H079b-11 no es destino válido**: se prueba y se arregla hoy con `Merge`, sin la 079b.
-   - Arreglo: `BranchAxis` da la longitud de su tramo recto inicial (primera recta y las siguientes alineadas con ella dentro de la tolerancia). `ShareBorder` devuelve `false` (`overlap`) si el borde pasa de ahí en cualquiera de los dos. No basta con que `IsStraight` sea falso si hay continuación: rechazaría caminos que solo giran lejos.
-   - Tests: arco que se aleja, arco que se acerca, y curva más allá del borde compartido (igual que sin continuación). CA-11 queda como guarda en la 079b.
-2. **Medio. CA-H079b3-4 no se cumple entre dos rectas** (`BranchAxis.cs:259`, `:295-315`). La excepción de `WayAt` solo cubre recta con arco. Entre dos rectas usa la media, y `EdgeAt` gira el borde a lo largo de toda la primera: un corte dentro de ella ya no es perpendicular y cambia la plataforma. Dos rectas con giro suave (hasta unos 3°) son nodo de curva (`IsGentleTurn`), así que la 079b lo usará: hasta unos 20 mm con 1,5 m de ancho y 52 mm con 4 m.
-   - Arreglo que cierra la clase: dentro de una cuerda que es recta, `EdgeAt` usa la dirección de la recta; la media queda solo para el vértice. Quizá sobre entonces la excepción de `WayAt`.
-   - Test: el de CA-4 como `Theory`, con recta y arco, y con dos rectas a 2-3°.
-3. **Menor. Casos sin test** (`JunctionContinuedBranchTests.cs`): (a) primer tramo en arco con continuación (arco y recta, arco y arco en S); (b) sentido: la cadena recorrida desde sus dos extremos da los mismos vértices de borde. Por lectura es simétrico, pero ningún test lo protege.
-4. **Medio (ficha 079b). Cadena sin límite ni identidad** (regla 1, línea 21). «Hasta el primer nodo que no lo sea» puede ser un camino curvo entero: `Merge` lo muestrea varias veces por nodo y `AreClear` compara todas las aristas entre sí, en cada fantasma. Además, `JoinFarEnds` empareja por `SegmentId`: si cada extremo nombra la cadena con su propio primer tramo, ninguna unión sabe dónde corta la otra.
-   - Arreglo: la regla dice que solo se añaden tramos hasta que cabe el corte, y cómo se detecta que las dos uniones comparten cadena. Un criterio de coste (cadena larga, aristas acotadas) y ampliar CA-7 con bordes compartidos. El doc de `JunctionBranch.SegmentId` dice a qué tramo nombra en una rama continuada.
-5. **Menor (ficha 079b). Aviso del imán sin destino** (línea 60, `MagnetAnnouncement.cs`): «necesita historia o deuda» no es un destino. Escribir la historia, dependiente de la 079b, y enlazarla.
+1. **Medio. La identidad de la cadena funde dos cruces a través de nodos de curva** (`CompoundJunction.cs:162-167`; ficha 079b, líneas 22, 25, 42 y 65). La regla 1 da el mismo `SegmentId` a la cadena en las dos uniones cuando están cerca. `AreClose` funde dos uniones cercanas que comparten `SegmentId`, sin mirar si hay continuación.
+   - Escenario: dos cruces de 1,5 m a 7 m, unidos por recta, arco y recta. La distancia de fusión es de 8 m (10 m con 4 m de ancho): `Merge` da una sola unión. La ficha deja esa fusión fuera de alcance, y CA-H079b-7 pide `overlap`. Si los dos cortes suman más que la cadena, los radios suman más que la distancia: se funden siempre y CA-7 no se puede cumplir.
+   - Quitar la fusión no basta: `JoinFarEnd` (`BranchAxis.cs:95-101`) ignora en silencio una cadena sin sitio para los dos cortes, y saldrían dos uniones válidas que se pisan.
+   - Arreglo, en esta rama: `AreClose` no funde por una rama con `Continuation`, y `Merge` da `overlap` a las dos uniones si la cadena que las une no deja camino entre los cortes. Marcarlo `[PREGUNTA: aplicada la recomendada]` en la 079b, porque ADR-0016 D4 funde por distancia. Decir también qué pasa si las dos uniones ya se funden por otro camino (`InnerSegments`).
+   - Tests: cadena corta (`overlap`), cadena que cabe a menos de 8 m (dos uniones, misma tira) y la misma distancia en recta (se funden, como hoy).
+2. **Menor. El camino que sigue a su vecino pierde su curva** (`SideBySideRoads.cs:106-111`, `:140-147`; `BranchAxis.cs:222-231`). A y B van pegados; B mide 20 m y acaba en otra unión; A sigue recto hasta 30 m y gira hacia el lado de B. `IsStraight` solo mira hasta el final de B y A no «continúa» (`Continues` falso): su borde salta en línea recta hasta el final de la cadena y la tira cubre la cuña de la curva. Es TD-442 (hoy, un corte en diagonal en rectas), agravada por la continuación, y contradice CA-H079b-11.
+   - Arreglo que cierra la clase y paga TD-442: `ShareBorder` devuelve `false` (`overlap`) si uno de los dos pasa de largo la unión donde acaba el otro (`NextFollows`, `OwnFollows`). Sobran entonces `Follow` y `Border.Follows`.
+   - Tests: `Merge_AbsorbedRoadToAnotherJunction_*` con 30.000 y la batería lenta de 600 casos esperan hoy la diagonal: pasan a esperar `overlap`. Añadir el caso con curva, a los dos lados. Es un cambio de comportamiento: commit `fix`, con su test antes.
+3. **Menor. La ficha 079b-3 dice que no cambia ningún plano** (línea 49), y su punto 6 (línea 78) sí cambia algunos. Hoy la rama de un camino con quiebros acaba en el primer punto de su trazo (`AxisBranch.Of`), así que `JoinFarEnds` emparejaba también ramas del juego actual. Un plano con una unión compuesta de caminos pegados, uno de ellos con quiebros hasta otra unión, puede pasar de `overlap` a construible. El cambio es correcto; falta escribirlo en la ficha.
 
-## Deuda solucionable (TD-213 y TD-247)
-Hecho y correcto: `BranchAxis` a su archivo y `Between` partido, sin cambio de comportamiento. De lo que quedó:
-1. **Cabe en la rama**: mover `SideBySideRoads` a su archivo y partir `ShareBorder`. El hallazgo 1 ya toca `CompoundJunction.cs`; suman 5 archivos de producción. Commit `refactor` aparte. Hay que reclamar los dos (hoy libres).
-2. **No cabe, necesita historia `Lista` ahora** (la tanda B29 del triaje no tiene ficha): `JunctionOverlap` a su archivo, los 5 parámetros de `FromRing` y `Prepare`, `CheckAngles` sin muestrear arcos (TD-214) y los archivos de más de 300 líneas (`BranchAxis.cs` nace con 382; `JunctionBuilder.cs` 438, `CompoundJunction.cs`, `JunctionElevation.cs`). Propuesta: geometria-compartida 027, partida si pasa de 5 archivos.
-
-Apuntado, no solucionable aquí: TD-215 (esfuerzo M, tanda B30) y TD-244 (pide medir; el hallazgo 4 evita agravarla).
+## Deuda
+- **TD-213 y TD-247**: hecho lo que cabía. El resto, con TD-214, tiene historias `Lista` de 5 archivos en orden (geometria-compartida 027, 028 y 029), que cubren todo lo que nombran las tres deudas.
+- **Pendiente (1): TD-442.** Esfuerzo S, en archivos que la rama ya toca, y su historia (caminos 005) está hecha sin cerrarla. Se paga con el hallazgo 2.
+- **Apuntado, no cabe aquí**: TD-215, TD-242 y TD-246 (esfuerzo M), TD-244 (pide medir). Su tanda B30 no tiene ficha: la escribe la principal.
 
 ## Comprobado y conforme
-- **Determinismo**: ramas ordenadas por `SegmentId` único, sin recorrer diccionarios; dobles solo en posiciones derivadas, con `DetMath` y `GeoRound`. `comprobar-premisas` sin hallazgos.
-- **Simetría**: `ArcSampling` calcula desde el extremo menor; longitudes enteras por cuerda; `WayAt` y `Offset` dan lo mismo en los dos sentidos.
-- **Proceso**: `comprobar-historia` sin problemas (2 fichas), test antes que código, exención retirada sin restos en `src` ni `tests`, `git merge-tree` con `main` limpio. El verde es el que declara la ficha.
+- **Hallazgos 1 a 5 de la 1.ª**: el borde compartido no pasa de la recta inicial y la tira sigue la curva tras él; dentro de una recta los bordes van paralelos; hay tests de primer tramo en arco y de los dos sentidos; la 079b limita la cadena; el aviso del imán se descarta con motivo válido.
+- **CA-H079b-11**: la geometría se prueba en la 079b-3 (288 casos en los dos órdenes) y queda como guarda en la 079b. Solo falla en el caso del hallazgo 2.
+- **Determinismo**: nada recorre diccionarios, ramas y nodos ordenados por identificador, dobles solo en posiciones derivadas. `comprobar-premisas` sin hallazgos.
+- **Simetría**: `WayOnLine` reparte igual los giros de los dos extremos, y las longitudes son las mismas en los dos sentidos.
+- **Límites aceptados**: un corte a menos de unos 0,1 m de un quiebro suave no es del todo perpendicular (lo dice la ficha); un giro de menos de 0,09° tras una recta de 2 m cuenta como recta, con un desvío del borde de hasta el 0,15 % del largo, sin huecos.
+- **Proceso**: `comprobar-historia` sin problemas (5 fichas), test antes que cada arreglo, fusión con `main` limpia. El verde es el que declara la ficha.
 
 ## Para la principal al integrar
-Épica: fila de la 079b-3 y título de la 079b. TD-533 y caminos 034 citan `CurveNodeContact.cs`, que ya no existirá: los absorbe la 079b. `RoadPlanJunctions.cs` lo reclama hoy r797, no r758 (línea 4 de la ficha 079b).
+Épicas: filas de la 079b-3 y de geometria-compartida 027 a 029, y título nuevo de la 079b. TD-533 y caminos 034 los absorbe la 079b.
