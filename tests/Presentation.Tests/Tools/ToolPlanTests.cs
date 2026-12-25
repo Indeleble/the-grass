@@ -132,7 +132,7 @@ public class ToolPlanTests
         _plan.PlacePoint(0, 0);
         _plan.PlacePoint(10, 0);
 
-        Assert.True(_plan.TryStepBack(undoesPoints: true));
+        Assert.True(_plan.TryStepBack());
         Assert.Single(_plan.CurrentStroke);
         _plan.Redo();
 
@@ -140,21 +140,11 @@ public class ToolPlanTests
     }
 
     [Fact]
-    public void TheRightClick_UndoesNoPoint()
-    {
-        _plan.PlacePoint(0, 0);
-
-        Assert.False(_plan.TryStepBack(undoesPoints: false));
-
-        Assert.Single(_plan.CurrentStroke);
-    }
-
-    [Fact]
     public void Escape_WithoutPointsInTheStroke_HasNothingToStepBackFrom()
     {
         Draw(0, 10);
 
-        Assert.False(_plan.TryStepBack(undoesPoints: true));
+        Assert.False(_plan.TryStepBack());
         Assert.Equal(PlanState.Planned, _plan.State);
     }
 
@@ -211,7 +201,7 @@ public class ToolPlanTests
         _plan.PlacePoint(0, 0);
         _plan.Return([Stroke(50, 60)]);
 
-        Assert.True(_plan.TryStepBack(undoesPoints: true));
+        Assert.True(_plan.TryStepBack());
 
         Assert.Empty(_plan.CurrentStroke);
         Assert.Single(_plan.Strokes);

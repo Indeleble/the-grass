@@ -11,16 +11,15 @@ public interface IToolPlanSlot
     bool HasContent { get; }
 
     /// <summary>Takes one step of the back chain of rule 2b.</summary>
-    /// <param name="undoesPoints">Whether undoing the last point of the stroke counts as a step.</param>
     /// <returns>False if the plan had nothing to step back from.</returns>
-    bool TryStepBack(bool undoesPoints);
+    bool TryStepBack();
 
     void ReleaseSelectionAndGesture();
 
     void FinishStroke();
 }
 
-/// <summary>What asked to go back: the right click never undoes points and never leaves a tool (rule 2b).</summary>
+/// <summary>What asked to go back: the right click never leaves a tool (rule 2b).</summary>
 public enum BackTrigger
 {
     Escape,
@@ -33,9 +32,10 @@ public sealed class ToolSelector
     /// <summary>The input profile when no tool is open; the camera alone listens with it.</summary>
     public const string NoToolProfileId = "no_tool";
 
-    private static readonly SubTool[] RoadSubTools = [SubTool.Draw, SubTool.Edit, SubTool.Path, SubTool.Footbridge];
+    private static readonly IReadOnlyList<SubTool> RoadSubTools =
+        [SubTool.Draw, SubTool.Edit, SubTool.Path, SubTool.Footbridge];
 
-    private static readonly SubTool[] TerrainSubTools =
+    private static readonly IReadOnlyList<SubTool> TerrainSubTools =
         [SubTool.Level, SubTool.Excavate, SubTool.Fill, SubTool.SlopedPlane, SubTool.Terrace, SubTool.Wall];
 
     private readonly IToolPlanSlot _roads;
@@ -71,6 +71,10 @@ public sealed class ToolSelector
     public InputProfile ActiveProfile =>
         _profiles[ActiveSubTool is { } subTool ? ProfileIdOf(subTool) : NoToolProfileId];
 
+    /// <summary>The sub-tools of a tool; the n-th of the list is number n.</summary>
+    public static IReadOnlyList<SubTool> SubToolsOf(ToolKind tool) =>
+        tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
+
     public ToolOptions Options(ToolKind tool) => tool == ToolKind.Roads ? _roadOptions : _terrainOptions;
 
     public bool HasPendingPlan(ToolKind tool) => PlanOf(tool).HasContent;
@@ -87,7 +91,7 @@ public sealed class ToolSelector
 
     /// <summary>The condition of "choose sub-tool n", counting from 1.</summary>
     public bool HasSubTool(int number) =>
-        Active is { } tool && number >= 1 && number <= SubToolsOf(tool).Length;
+        Active is { } tool && number >= 1 && number <= SubToolsOf(tool).Count;
 
     /// <returns>False if the active tool has no sub-tool with that number.</returns>
     public bool SelectSubTool(int number)
@@ -120,7 +124,7 @@ public sealed class ToolSelector
             return;
         }
 
-        if (!PlanOf(tool).TryStepBack(undoesPoints: true) && trigger == BackTrigger.Escape)
+        if (!PlanOf(tool).TryStepBack() && trigger == BackTrigger.Escape)
         {
             Exit();
         }
@@ -141,8 +145,6 @@ public sealed class ToolSelector
     }
 
     private IToolPlanSlot PlanOf(ToolKind tool) => tool == ToolKind.Roads ? _roads : _terrain;
-
-    private static SubTool[] SubToolsOf(ToolKind tool) => tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
 
     // The ids the profiles are declared with in the input data.
     private static string ProfileIdOf(SubTool subTool) => subTool switch

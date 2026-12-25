@@ -45,6 +45,35 @@ public class ToolSelectorTests
         Assert.Equal("terrain_wall", _selector.ActiveProfile.Id);
     }
 
+    // CA-H108-1: the panel numbers its buttons from this list, so number n must be its n-th entry.
+    [Fact]
+    public void ChoosingNumberN_ActivatesTheNthSubToolOfThePublishedList()
+    {
+        foreach (var tool in Enum.GetValues<ToolKind>())
+        {
+            var published = ToolSelector.SubToolsOf(tool);
+            _selector.Select(tool);
+
+            Assert.NotEmpty(published);
+            for (var number = 1; number <= published.Count; number++)
+            {
+                Assert.True(_selector.SelectSubTool(number));
+                Assert.Equal(published[number - 1], _selector.ActiveSubTool);
+            }
+
+            Assert.False(_selector.HasSubTool(published.Count + 1));
+        }
+    }
+
+    // A sub-tool in no list would have no button; one in two would have two.
+    [Fact]
+    public void EverySubTool_IsPublishedByExactlyOneTool()
+    {
+        var published = Enum.GetValues<ToolKind>().SelectMany(ToolSelector.SubToolsOf);
+
+        Assert.Equal(Enum.GetValues<SubTool>(), published.Order());
+    }
+
     [Fact]
     public void ChangingTool_OrLeaving_KeepsEachPlanAndSaysWhichArePending()
     {
@@ -154,7 +183,7 @@ public class ToolSelectorTests
         _selector.Back(BackTrigger.RightClick);
 
         Assert.Equal(ToolKind.Roads, _selector.Active);
-        Assert.Equal(["back:True"], _roads.Calls);
+        Assert.Equal(["back"], _roads.Calls);
     }
 
     [Fact]
@@ -238,9 +267,9 @@ public class ToolSelectorTests
 
         public bool HasContent { get; set; }
 
-        public bool TryStepBack(bool undoesPoints)
+        public bool TryStepBack()
         {
-            Calls.Add($"back:{undoesPoints}");
+            Calls.Add("back");
             return StepsBack-- > 0;
         }
 
