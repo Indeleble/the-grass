@@ -93,7 +93,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 023b | Caminos en el sombreador del terreno (índice de 023b-0 a 023b-2) | Visual | Partida | 0017 | P-T, P-S (concedido, D128) |
 | 023b-0 | [Datos de los caminos](../stories/render-del-terreno-y-camara/historia-023b-0-datos-del-camino-dibujado.md) | Visual | Hecha | 0017, 0007 | P-T |
 | 023b-1 | [Almacén de teselas de camino](../stories/render-del-terreno-y-camara/historia-023b-1-almacen-de-teselas-de-camino.md) | Visual | Implementada | 0017 | P-T, P-S |
-| 023b-2 | [Caminos en el sombreador](../stories/render-del-terreno-y-camara/historia-023b-2-caminos-en-el-sombreador.md) | Visual | Lista | 0017 | P-T, P-S |
+| 023b-2 | [Caminos en el sombreador](../stories/render-del-terreno-y-camara/historia-023b-2-caminos-en-el-sombreador.md) | Visual | Implementada | 0017 | P-T, P-S |
 | 023d | [Campo con el contorno de las piezas](../stories/render-del-terreno-y-camara/historia-023d-campo-con-el-contorno-de-las-piezas.md) | Lógica | Bloqueada (052b) | 0017 | P-V |
 | 023c | Los caminos de la partida en el valle | Visual | Lista (tras 023b-2) | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
