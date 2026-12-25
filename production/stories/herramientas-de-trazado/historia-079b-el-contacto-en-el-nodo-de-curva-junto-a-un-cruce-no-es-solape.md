@@ -1,7 +1,7 @@
 # Historia 079b: La unión de un cruce sigue la curva más allá del nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de la 079b-3 y de la caminos 033 integrada. `RoadPlanJunctions.cs` y `RoadPlanPieces.cs` los reclama hoy r797 (herramientas 068): esperar a que se integre
+> **Estado**: Lista, en espera de la 079b-3. La caminos 033 y la herramientas 068 ya están en `main` (2026-12-25)
 > **Rama**: sesion/r691-079b
 > **Capa**: Núcleo (evaluación del plano)
 > **Tipo**: Lógica
@@ -19,13 +19,16 @@
 
 ## Regla
 1. **Rama continuada.** La rama de una unión sigue por cada nodo de curva (`IsCurveNode`) y se le añaden tramos solo hasta que cabe el corte (079b-3); nunca pasa del primer nodo que no sea de curva. Lo que pide el corte lo da `CoreRadius`, que no depende de lo larga que sea la rama, más la separación entre los nodos de la unión si es compuesta. Dos casos llevan la cadena entera:
-   - la unión del otro extremo queda a menos de la suma de lo que piden las dos: las dos uniones dan la misma cadena, recorrida en sentidos opuestos;
+   - la unión del otro extremo es otra y queda, medida por la cadena y no en línea recta, a menos de la suma de lo que piden las dos: las dos uniones dan la misma cadena, recorrida en sentidos opuestos;
    - la rama va junto a otra paralela de la misma unión: cortada antes, la vecina se abriría a su ancho encima del camino que sigue.
 
-   **Identidad.** La cadena entera se llama en las dos uniones igual, con el `SegmentId` más bajo de sus tramos: así `JoinFarEnds` las empareja y cada una sabe dónde corta la otra. Una rama que no llega al otro extremo lleva el de su primer tramo; aunque ese nombre coincida con el que usa la otra unión, `JoinFarEnds` no las empareja (hecho y probado en la 079b-3).
+   **Identidad.** Solo si las dos uniones son distintas y las dos llevan la cadena entera, se llama en ambas igual, con el `SegmentId` más bajo de sus tramos: así `JoinFarEnds` las empareja y cada una sabe dónde corta la otra. En cualquier otro caso cada rama lleva el de su primer tramo, también si solo un extremo lleva la cadena entera (la rama junto a otra paralela); aunque ese nombre coincida con el que usa la otra unión, `JoinFarEnds` no las empareja (hecho y probado en la 079b-3).
    `[PREGUNTA: aplicada la recomendada]` Este límite y esta identidad salen de la previa de r691. Vale para tramos del plano y construidos; los vecinos de la cadena entran en el `PlanJunctionSet`.
 
-   **Sin fusión a través de una curva** (hecho y probado en la 079b-3). Dos uniones unidas por una cadena con nodos de curva no se funden, aunque estén más cerca que la distancia mínima: son dos si caben los dos cortes, y `overlap` en las dos si no. Si ya se funden por otro camino, la cadena que las rodea da `overlap`, porque la plataforma no la cubre.
+   **Cadena que vuelve a la misma unión** (un anillo en un cruce, o una vuelta larga entre dos nodos ya fundidos). Sus dos extremos son dos ramas distintas: cada una lleva solo los tramos que pide su corte y el nombre de su primer tramo. Como la cadena tiene al menos un nodo de curva, los dos nombres son distintos. Si los dos cortes suman más que la cadena, `overlap`; nunca una excepción. Con un solo nombre, `AxesOf` lanza en el mismo nodo y la vuelta entre nodos fundidos da `overlap`; con dos, se construye (probado en la 079b-3: `Merge_ChainBackToItsOwnCrossing_NeedsANameForEachEnd` y `Merge_LongWayRoundBetweenFusedNodesWithANameForEachEnd_IsBuilt`). Como qué nodos se funden sale de `Merge`, se decide con las uniones ya fundidas y, si cambia, se vuelve a fundir.
+   `[PREGUNTA: aplicada la recomendada]` Sale de la 3.ª pasada de la previa de r691.
+
+   **Sin fusión a través de una curva** (hecho y probado en la 079b-3). Dos uniones unidas por una cadena con nodos de curva no se funden, aunque estén más cerca que la distancia mínima: son dos si caben los dos cortes, y `overlap` en las dos si no. Si ya se funden por otro camino, vale la regla de la cadena que vuelve a la misma unión; la geometría da `overlap` si aun así recibe un solo nombre, porque la plataforma no la cubre.
    `[PREGUNTA: aplicada la recomendada]` ADR-0016 D4 funde por distancia sin distinguir si el camino que une las uniones gira.
 2. **Hasta donde llega la plataforma.** El corte se mide sobre la cadena. Un tramo entero por debajo del corte no tiene tira; el siguiente empieza en lo que resta. Un nodo cubierto no tiene corte de curva. Las rampas reciben esos cortes repartidos por tramo.
 3. **Solape.** Un tramo cubierto en parte se compara con los demás caminos **de esa unión** solo desde el corte. Contra cualquier otro camino se compara entero.
@@ -48,16 +51,20 @@ Planos escritos a mano, un tramo por par de nodos (no depende de la 079). Anchos
 - [ ] CA-H079b-10: el orden de las secciones no cambia la clase ni los motivos.
 - [ ] CA-H079b-11 (guarda; la geometría la arregla y la prueba la 079b-3): en una unión compuesta, dos caminos paralelos que se tocan, uno con la rama continuada por un arco → piezas sin huecos ni solapes, o `overlap`; nunca un borde compartido por la prolongación de la recta.
 - [ ] CA-H079b-12 (coste): un camino de 200 nodos de curva entre dos cruces lejanos da a cada unión solo los tramos que pide su corte: el número de aristas de sus piezas es el mismo que con 5 nodos de curva.
+- [ ] CA-H079b-13: un camino en anillo con las esquinas redondeadas que empieza y acaba en el mismo cruce, largo → Construible, sin excepción, con dos ramas de nombre distinto.
+- [ ] CA-H079b-14 (en contra): el mismo anillo, más corto que sus dos cortes → `overlap`, sin excepción.
+- [ ] CA-H079b-15 (guarda): dos T ya fundidas por un tramo corto y una vuelta de 100 m con nodos de curva entre ellas → Construible, como hoy.
+- [ ] CA-H079b-16: junto a una rama paralela en un solo extremo, la cadena entera lleva el nombre de su primer tramo, y el otro extremo el del suyo → la misma clase con los tramos numerados en los dos sentidos.
 
 Las cifras de CA-1b no se han medido con la rama continuada. Si tras implementar queda `overlap` más allá del corte, se para y se informa; no se amplía la exención.
 
-## Archivos (4, contados sobre `main` 2026-12-24; recontar tras la 033)
-- `src/Simulation/Roads/RoadPlanJunctions.cs` (`BranchesAt` `:340-360`, vecinos `:118-126` y `:201-212`, `MergeNodes` `:214-229`, `LayPlatform` `:451-485`)
+## Archivos (4, recontados sobre `main` 2026-12-25, con la 033 y la 068 integradas)
+- `src/Simulation/Roads/RoadPlanJunctions.cs` (`BranchesAt` `:343`, vecinos `:115-128`, `:182` y `:305`, `MergeNodes` `:216`, `LayPlatform` `:459`)
 - `src/Simulation/Roads/CurveBranches.cs` (nuevo: la cadena de una rama y lo que cubre cada corte; `RoadPlanJunctions.cs` ya pasa de 550 líneas)
-- `src/Simulation/Roads/RoadPlanPieces.cs` (`AddStrip` `:255-273`, `CutAt` `:418-440`)
-- `src/Simulation/Roads/RoadPlanEvaluator.cs` (`Overlaps` y `PlanOverlaps` `:358-394`)
+- `src/Simulation/Roads/RoadPlanPieces.cs` (`AddStrip` `:251-270`, `CutAt` `:383-406`)
+- `src/Simulation/Roads/RoadPlanEvaluator.cs` (`Overlaps` y `PlanOverlaps` `:356-389`)
 
-`RoadPlanRamps.cs` no cambia (recibe más cortes). Si hiciera falta un sexto archivo de producción, se para.
+`RoadPlanRamps.cs` no cambia (recibe más cortes). Tampoco `StripParts.cs` ni `StripRings.cs`, que salieron de `RoadPlanPieces.cs` con la 068: reciben los extremos ya cortados. Si hiciera falta un sexto archivo de producción, se para.
 
 Tests: `tests/Simulation.Tests/Roads/CurveNodeBesideACrossingTests.cs` (reescrito).
 
@@ -69,7 +76,7 @@ Quitar o mover el nodo; fundir uniones a través de nodos de curva (U2); trazos 
 El aviso antes del clic (`src/Presentation/Tools/MagnetAnnouncement.cs`) no cambia ni necesita historia: solo comprueba el número de ramas y el ángulo (`CheckBranchCount`, `CheckAngles`), que salen de la dirección en el nodo, igual con o sin continuación. Nunca calcula si la plataforma cabe, así que no puede anunciar un `overlap` que el evaluador no da.
 
 ## Dependencias
-- Depende de: 079b-3; caminos 033 integrada (mismo archivo).
+- Depende de: 079b-3. La caminos 033 y la herramientas 068 (mismos archivos) ya están integradas.
 - Desbloquea: 079 (CA-H079-7c), 090 (partir `RoadPlanJunctions.cs`, después) y cierra la caminos 034.
 - Núcleo: la principal decide si los criterios pasan por `qa-tester` antes de repartirla.
 

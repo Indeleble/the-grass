@@ -9,20 +9,20 @@
 > **Última actualización**: 2026-12-25
 
 ## Contexto
-**Origen**: tanda B29 del triaje, previa de r691-079b. Paga lo que queda de TD-213 y parte de TD-247: `JunctionOverlap` vive en `JunctionLimits.cs`, `FromRing` y `Prepare` tienen 5 parámetros y `JunctionBuilder.cs` tiene 438 líneas.
+**Origen**: tanda B29 del triaje, previa de r691-079b. Paga lo que queda de TD-213 y parte de TD-247: `FromRing` y `Prepare` tienen 5 parámetros y `JunctionBuilder.cs` tiene 438 líneas.
 **ADR**: ADR-0016 (aprobado), D4. **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] CA-G027-1: `JunctionOverlap` está en su archivo.
+- CA-G027-1: retirado; `JunctionOverlap` ya está en su archivo en `main` (`9e74310d`).
 - [ ] CA-G027-2: `FromRing` y `Prepare` tienen 4 parámetros como mucho.
 - [ ] CA-G027-3: el cálculo de esquinas (de `Between` a `WithFillet`, `Corner` y `Opening`) sale a su archivo; `JunctionBuilder.cs` baja de 300 líneas.
 - [ ] CA-G027-4 (guarda): los tests de `Junction*`, `CompoundJunction*` y `Roads` pasan sin cambiarlos.
 
 ## Archivos (contados sobre `sesion/r691-079b`, 2026-12-25)
-5 de producción en `src/Simulation/Geometry`: `JunctionBuilder.cs`, `JunctionLimits.cs`, `CompoundJunction.cs` (llama a `Prepare`), `JunctionOverlap.cs` (nuevo), `JunctionCorners.cs` (nuevo).
+3 de producción en `src/Simulation/Geometry`: `JunctionBuilder.cs`, `CompoundJunction.cs` (llama a `Prepare`) y `JunctionCorners.cs` (nuevo).
 
 ## Fuera de alcance
-`BranchAxis.cs` y TD-214 (028); `CompoundJunction.cs` y `JunctionElevation.cs` por tamaño (029); medir `JunctionOverlap` (TD-244, tanda B30).
+`BranchAxis.cs` y TD-214 (028); `CompoundJunction.cs` y `JunctionElevation.cs` por tamaño (029); medir `JunctionOverlap` (TD-244, historia 030).
 
 ## Dependencias
 La rama `sesion/r691-079b` integrada. Antes que la 028 y la 029 (comparten archivos).

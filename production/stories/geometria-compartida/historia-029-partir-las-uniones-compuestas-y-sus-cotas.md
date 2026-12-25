@@ -9,7 +9,7 @@
 > **Última actualización**: 2026-12-25
 
 ## Contexto
-**Origen**: tanda B29 del triaje, previa de r691-079b. Cierra TD-214 y TD-247: `CompoundJunction.cs` tiene 414 líneas, `JunctionElevation.cs` 308, y `Merge` construye los ejes de cada nodo tres veces (`CoreRadius`, `PlanOf` y `CheckAngles`; la última la quita la 028).
+**Origen**: tanda B29 del triaje, previa de r691-079b. Cierra TD-214 y TD-247: `CompoundJunction.cs` tiene 435 líneas, `JunctionElevation.cs` 308, y `Merge` construye los ejes de cada nodo tres veces (`CoreRadius`, `PlanOf` y `CheckAngles`; la última la quita la 028).
 **ADR**: ADR-0016 (aprobado), D4. **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
@@ -21,7 +21,7 @@
 5 de producción en `src/Simulation/Geometry`: `CompoundJunction.cs`, `JunctionElevation.cs`, `JunctionBuilder.cs` (`CoreRadius`), `JunctionGroups.cs` (nuevo), `SharedStretches.cs` (nuevo).
 
 ## Fuera de alcance
-TD-242, TD-244 y TD-246 (tanda B30) y las cotas para la malla (026).
+TD-242 y TD-246 (tanda B30), TD-244 (historia 030, que va después de esta) y las cotas para la malla (026).
 
 ## Dependencias
 027 y 028.
