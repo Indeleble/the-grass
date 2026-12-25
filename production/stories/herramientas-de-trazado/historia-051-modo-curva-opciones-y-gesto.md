@@ -1,6 +1,6 @@
 # Historia 051: Modo curva: opciones, curva tangente y gesto de tres puntos
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí (usuario, 2026-12-24: «incluirlo»)
 > **Estado**: Bloqueada (espera a geometría 025; la 050 está Hecha)
 > **Capa**: Presentación
 > **Tipo**: Lógica

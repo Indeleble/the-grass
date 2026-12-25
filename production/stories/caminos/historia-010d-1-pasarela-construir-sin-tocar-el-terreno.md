@@ -20,7 +20,7 @@ En el MVP la pasarela publica su madera en el plano pero no la reserva: no hay c
 `src/Simulation/Roads/BuildRoadHandler.cs`, `RoadSurfaceCells.cs`.
 
 ## Dependencias
-029d-2, 029c-3. Montar `RoadSurfaceCells` en la partida es del montaje de la vegetación.
+029d-2, 029c-3. Montar `RoadSurfaceCells` en la partida es de vegetación 029. Darle `IRoadDecks` es de la que vaya última: vegetación 029 (si esta historia ya está hecha) o [montaje 031a](../montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md) (si la 029 ya está hecha).
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.

@@ -1,7 +1,7 @@
 # Historia 111: Trazar una pasarela en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 110)
+> **Estado**: Bloqueada (espera a la 110 y a montaje 031a)
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 11; caminos, regla 9 · **ADR**: ADR-0011 (aprobado)
 
@@ -18,7 +18,7 @@ Sin guías de alineación en Pasarela (fila PA1 de la épica): quedan para cuand
 `src/Presentation/Tools/RoadToolInput.cs`, `RoadMagnetCursor.cs`, `data/game/controls/controls.jsonc`.
 
 ## Dependencias
-110. En serie por `RoadToolInput.cs` con 051 y 051c.
+110 y [montaje 031a](../montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md) (sin ella la partida no tiene reglas de pasarela, el trazo no se ensambla y la captura es imposible). En serie por `RoadToolInput.cs` con 051 y 051c.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; captura.

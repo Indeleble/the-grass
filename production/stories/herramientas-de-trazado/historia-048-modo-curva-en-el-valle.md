@@ -1,6 +1,6 @@
 # Historia 048: El modo curva en el valle: teclas, límites y «volver»
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí (usuario, 2026-12-24: «incluirlo»)
 > **Estado**: Bloqueada (espera a la 051)
 > **Capa**: Presentación
 > **Tipo**: Integración

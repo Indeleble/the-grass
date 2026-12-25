@@ -12,6 +12,10 @@
 - [ ] Un trazo de pasarela sale con sus dos extremos a la altura del terreno.
 - [ ] Sin reglas de pasarela, un trazo de pasarela no se ensambla.
 - [ ] La consulta, la confirmación y las piezas usan el mismo ensamblado.
+- [ ] Con una pasarela y un camino en el plano, deshacer todo y rehacer devuelve a cada trazo su clase, aunque la subherramienta activa sea otra. Test antes.
+
+## Nota de implementación
+La clase viaja en `PlanSpan`, que `PointPlaced` ya guarda: `PlanContent.Add` la toma del primer punto del trazo (cuyo tramo hoy se ignora) y `PlanStroke` la conserva al terminar, reabrir e invertir. Así deshacer y rehacer la mantienen sin tocar `PlanHistory.cs`.
 
 ## [PREGUNTA: aplicada la recomendada]
 En el MVP no se elige la altura de cada extremo (F3 permite 0 a `altura_pilar_max_m`): el tablero va de orilla a orilla. El control de altura es una historia posterior.
