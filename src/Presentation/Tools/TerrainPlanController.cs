@@ -338,10 +338,7 @@ internal sealed class TerrainConfirmation(
         {
             _outcome = new(ConfirmationResult.NotSeen, pending.Version);
         }
-        // The order as a whole too: its footprint or volumes may change with the same parts and totals. With != because
-        // both may be missing.
-        else if (pending.Seen.Fingerprint.Matches(answer.Fingerprint)
-            && pending.Seen.Evaluation!.OrderFingerprint == answer.Evaluation!.OrderFingerprint)
+        else if (IsWhatWasSeen(pending.Seen.Evaluation!, answer.Evaluation!))
         {
             Send(pending, answer.Evaluation!.OrderFingerprint);
         }
@@ -391,6 +388,13 @@ internal sealed class TerrainConfirmation(
         }
     }
 
+    // Not the totals of the cost: the work includes preparing stockpiles, which depends on the room left in them (tools
+    // rule 4). The fingerprint of the order holds the rest of the work, the cells, the volumes and the walls; compared
+    // with == because both may be missing.
+    private static bool IsWhatWasSeen(PlanEvaluation seen, PlanEvaluation now) =>
+        FirstDifference(seen, now) is null
+        && seen.OrderFingerprint == now.OrderFingerprint;
+
     private static Mm2? StartOf(TerraformingPlan plan, int part) =>
         part < plan.Strokes.Length ? plan.Strokes[part][0] : null;
 
@@ -398,7 +402,7 @@ internal sealed class TerrainConfirmation(
         Enumerable.Range(0, evaluation.Parts.Count)
             .First(i => evaluation.Parts[i].Class == PlanPartClass.NotBuildable);
 
-    // Class and codes, as the fingerprint reads them; null if only the cost, or the number of parts, differs.
+    // Class and codes, as the fingerprint reads them; null if the parts are the same.
     private static int? FirstDifference(PlanEvaluation before, PlanEvaluation now)
     {
         var shared = Math.Min(before.Parts.Count, now.Parts.Count);
