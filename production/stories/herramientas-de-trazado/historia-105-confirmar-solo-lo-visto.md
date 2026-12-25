@@ -72,6 +72,11 @@ Tests por criterio: CA-H105-1 `Confirm_WhenOnlyTheOrderChanged_SendsNothing_AndS
 - **Coste, sin medir**: la región crece junto a los empalmes (con talud de 50 m, unos 54 m más allá del margen alrededor de cada muestra cercana; un trazo que corre junto a un camino ensancha todo ese tramo). La primera captura ya pasaba de 0,5 ms: entra en CA-H076-8.
 - **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2424 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet test tests/Presentation.Tests` entero, 2437 pasan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-deuda` sin hallazgos.
 
+## Segundo repaso de la revisión previa (r777, hallazgos 8 y 9)
+- **Hallazgo 8** (empalmes que se funden): la región incluye también el entorno de los empalmes existentes, en cadena por tramos, a menos de dos `PlatformReach` (`ChunkBoxes.AddFusable` y `AddFused`). Fallo inicial de `Declare_HoldsThePlatformOfAChainOfJunctionsThatMayFuse`, comprobado con la distancia de fusión a 0: `Not found: 7`.
+- **Hallazgo 9** (coste sin medir): los casos con empalmes pasan a CA-H076-8.
+- **Verde**: `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 2425 pasan, Simulation 9473 pasan y 1 omitido, 0 fallan; `dotnet test tests/Presentation.Tests` entero, 2438 pasan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` OK.
+
 ## Revisión de código
 Fecha: 2026-12-25 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainPlanController, RoadPlanController, RoadToolFeed, HostedGame, ChunkBoxes
 1. La caja ensanchada de chunks estaba repetida en las dos herramientas — Consecuencia: dos sitios que cambiar juntos — Propuesta: arreglado en el commit `refactor(herramientas-105)`.
