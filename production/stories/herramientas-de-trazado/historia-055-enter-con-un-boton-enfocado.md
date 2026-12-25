@@ -59,14 +59,14 @@ Un clic fuera de todo control **no** quita el foco. En esa escena, sin el arregl
 
 En este worktree sin importar, la extensión `Terrain3D` no carga y el terreno no se dibuja; no afecta a la entrada. Sin ventana la sonda no sirve: sin GPU el aviso del agua (`OS.Alert`) bloquea el proceso.
 
-**Deuda**: TD-333 (CARPETA): su disparador (`InvariantGlobalization`) no se ha cumplido. TD-534 (`ValleyView.cs`): ya tiene historia (render 041). **Pendiente**: los comentarios de `RoadToolNode.cs:88` y `TerrainToolNode.cs:56` aún dicen que Enter no hace nada con el diálogo abierto; corregirlos subiría a 7 archivos de producción, por encima del tope de 5 de esta sesión.
+**Deuda**: TD-333 (CARPETA): su disparador (`InvariantGlobalization`) no se ha cumplido. TD-534 (`ValleyView.cs`): ya tiene historia (render 041). **Pendiente**: los comentarios de `RoadToolNode.cs:88` y `TerrainToolNode.cs:56` aún dicen que Enter no hace nada con el diálogo abierto; corregirlos subiría a 7 archivos de producción, por encima del tope de 5 de esta sesión. **Hecho después** en la historia 055b (`d7cae5b8`).
 
 **Capturas** (pendiente del usuario, CA-H055-3): pulsar «Deshacer», hacer dos clics en el valle y pulsar Enter; debe cerrarse el trazo y no deshacerse otra vez. Repetir con Enter del teclado numérico. Con el diálogo de descartar abierto, Enter debe descartar el plano y Esc cerrar el diálogo sin descartarlo.
 
 ## Revisión de código
 Autorrevisión de la sesión r794 sobre `bae0aca0` (la revisión independiente previa a integrar sigue pendiente): sin defectos. Comprobado: los códigos del predicado coinciden con los de `KeyCodeMap`; Espacio, Tab y flechas se consumen como antes y siguen emitiendo `KeyPressed`; `LineEdit`/`TextEdit` (también el interno de un `SpinBox`) conservan todas las teclas; Enter no se marca como gestionado; con modificadores, eco o al soltar se suelta el foco igual, sin efecto si ya no hay control enfocado. Sugerencia pendiente: ninguna.
 
-Tras la previa r798: `DialogInputGuard.Confirm` acepta el diálogo y da la tecla por usada, así que las herramientas la marcan como gestionada y no confirman el trazo; el botón «Descartar» del diálogo y Enter pasan por el mismo `ToolPanel.Accept`; el eco de la tecla sigue ignorado. Queda el repaso del revisor y los dos comentarios de «Pendiente».
+Tras la previa r798: `DialogInputGuard.Confirm` acepta el diálogo y da la tecla por usada, así que las herramientas la marcan como gestionada y no confirman el trazo; el botón «Descartar» del diálogo y Enter pasan por el mismo `ToolPanel.Accept`; el eco de la tecla sigue ignorado. Queda el repaso del revisor; los dos comentarios de «Pendiente» se corrigieron en la 055b.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
