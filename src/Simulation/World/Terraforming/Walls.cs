@@ -313,8 +313,9 @@ internal static class WallPlan
             var facing = WithoutSense(sent);
             var (dx, dz) = StepGeometry.Offset(facing);
             var sections = ImmutableArray.CreateBuilder<PlannedSection>();
-            foreach (var cell in cells)
+            for (var position = 0; position < cells.Length; position++)
             {
+                var cell = cells[position];
                 TryStep(terrain.Shape, cell, (dx, dz), out var one);
                 TryStep(terrain.Shape, cell, (-dx, -dz), out var other);
                 var bottom = levelOf(cell);
@@ -323,7 +324,10 @@ internal static class WallPlan
                 var crown = flatCrown ?? new Elevation(bottom.Units + height);
                 if (crown.Units > bottom.Units)
                 {
-                    sections.Add(new PlannedSection(cell, bottom, crown));
+                    sections.Add(new PlannedSection(cell, bottom, crown)
+                    {
+                        LengthMm = LengthMmAt(walls[at], position),
+                    });
                 }
             }
 
@@ -331,6 +335,20 @@ internal static class WallPlan
         }
 
         return planned;
+    }
+
+    // Shared out as the faces of a ditch are (ADR-0020 D2): it adds up to the line exactly, and a cell without a
+    // section keeps its share. The product does not fit in 32 bits.
+    private static int LengthMmAt(in WallLine wall, int position)
+    {
+        if (wall.LengthMm is not { } length)
+        {
+            // A line that holds ground on a diagonal runs along the other diagonal of its cells.
+            return StepGeometry.LengthMm(wall.Facing);
+        }
+
+        var cells = wall.Cells.Length;
+        return (int)(((long)length * (position + 1) / cells) - ((long)length * position / cells));
     }
 
     /// <summary>The level of each cell once the area of the order is done.</summary>
@@ -364,9 +382,7 @@ internal static class WallPlan
     private static SegmentDefinition Segment(
         TerraformingParameters parameters, PlannedWall wall, PlannedSection section)
     {
-        // A line that holds ground on a diagonal runs along the other diagonal of its cells.
-        var area = WallMaterial.FaceAreaCm2(
-            StepGeometry.LengthMm(wall.Facing), section.Crown.Units - section.Base.Units);
+        var area = WallMaterial.FaceAreaCm2(section.LengthMm, section.Crown.Units - section.Base.Units);
         var face = new WallFace(parameters.WallMaterials[wall.Material].ResourceId, area);
         var work = SegmentWork.Of(parameters, new SegmentQuantities { WallsBuilt = [face] }, plantRemovalWork: default);
 
