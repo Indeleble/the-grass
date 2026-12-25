@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -43,7 +44,7 @@ public sealed class OpenWaterEvaporationTests
         long total = 0;
         for (var step = 0; step < 4; step++)
         {
-            total += evaporation.Run(Quarter, sheet, conditions);
+            total += evaporation.Run(Quarter, sheet, conditions, WaterTestValley.Runner);
         }
 
         return total;
@@ -86,7 +87,7 @@ public sealed class OpenWaterEvaporationTests
         var sheet = new WaterState(Shape);
         sheet.SetWater(Pond, 10);
 
-        var taken = new OpenWaterEvaporation(soil).Run(Quarter / 100, sheet, Conditions(1, 0));
+        var taken = new OpenWaterEvaporation(soil).Run(Quarter / 100, sheet, Conditions(1, 0), WaterTestValley.Runner);
 
         Assert.True(taken is > 0 and < Fine);
         Assert.Equal((10 * Fine) - taken, Held(sheet, soil, Pond));
@@ -102,9 +103,9 @@ public sealed class OpenWaterEvaporationTests
         sheet.SetWater(Pond, UnitsPerMm);
         var conditions = Conditions(8, 0);
 
-        var first = evaporation.Run(Quarter, sheet, conditions);
+        var first = evaporation.Run(Quarter, sheet, conditions, WaterTestValley.Runner);
         sheet.SetWater(Pond, 0);
-        var second = evaporation.Run(Quarter, sheet, conditions);
+        var second = evaporation.Run(Quarter, sheet, conditions, WaterTestValley.Runner);
 
         Assert.True(first > 0);
         Assert.Equal(0, second);
@@ -120,10 +121,62 @@ public sealed class OpenWaterEvaporationTests
         sheet.SetWater(Pond, 20);
         sheet.SetWater(far, 20);
 
-        new OpenWaterEvaporation(soil).Run(Quarter, sheet, Conditions(8, 0));
+        new OpenWaterEvaporation(soil).Run(Quarter, sheet, Conditions(8, 0), WaterTestValley.Runner);
 
         Assert.Equal(Held(sheet, soil, Pond), Held(sheet, soil, far));
         Assert.True(Held(sheet, soil, far) < 20 * Fine);
+    }
+
+    // Hydrology 056: two cells of visible water shade each other as they were at the start, whichever dries first.
+    [Fact]
+    public void Run_ReadsTheShoreOfTheSheetAtItsStart()
+    {
+        var soil = new SoilWater(Shape);
+        var sheet = new WaterState(Shape);
+        var beside = At(6, 5);
+        sheet.SetWater(Pond, 4);
+        sheet.SetWater(beside, 4);
+        var conditions = Conditions(0.2, 0.9, cover: (int)Q16(0.9)) with { VisibleWaterUnits = 4 };
+
+        new OpenWaterEvaporation(soil).Run(Quarter, sheet, conditions, WaterTestValley.Runner);
+
+        Assert.True(sheet.WaterAt(Pond) < 4, "the first cell is no longer visible water when the second dries");
+        Assert.Equal(Held(sheet, soil, Pond), Held(sheet, soil, beside));
+    }
+
+    [Fact]
+    public void Run_SharedOutByRows_DriesTheSameInAnyOrderAndWith1Or16Threads()
+    {
+        var order = new ReversedRunner();
+        var conditions = Conditions(3, 0.9, cover: (int)Q16(0.9)) with { ShoreRadiusCells = 2, VisibleWaterUnits = 30 };
+
+        var one = RunScattered(conditions, new PooledPartitionRunner(1));
+
+        Assert.True(one.Taken > 0);
+        Assert.Equal(one, RunScattered(conditions, order));
+        Assert.Equal(one, RunScattered(conditions, new PooledPartitionRunner(16)));
+        Assert.NotEmpty(order.Sections);
+        Assert.All(order.Sections, partitions => Assert.Equal(Side, partitions));
+    }
+
+    private static (long Taken, string Cells) RunScattered(EvaporationConditions conditions, IPartitionRunner runner)
+    {
+        var soil = new SoilWater(Shape);
+        var sheet = new WaterState(Shape);
+        for (var cell = 0; cell < Cells; cell++)
+        {
+            sheet.SetWater(new CellIndex(cell), cell % 3 == 0 ? 0 : 20 + (cell * 7 % 40));
+        }
+
+        var evaporation = new OpenWaterEvaporation(soil);
+        long taken = 0;
+        for (var substep = 0; substep < 6; substep++)
+        {
+            taken += evaporation.Run(Quarter, sheet, conditions, runner);
+        }
+
+        return (taken, string.Join(
+            ';', Enumerable.Range(0, Cells).Select(cell => Held(sheet, soil, new CellIndex(cell)))));
     }
 
     // CA-13d: the mean of the cover around the cell, water that is visible counting as no cover.

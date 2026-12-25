@@ -58,6 +58,34 @@ public sealed class SoilLayers
         }
     }
 
+    private SoilLayers(SoilLayers source)
+    {
+        _terrain = source._terrain;
+        _substrates = source._substrates;
+        _activeUnits = source._activeUnits;
+        _cells = [.. source._cells];
+        _derivedVersions = [.. source._derivedVersions];
+    }
+
+    /// <summary>The layers a solver works on: they only change by the chunks it takes (ADR-0013 D9).</summary>
+    internal SoilLayers Copy() => new(this);
+
+    /// <summary>Takes a chunk as it stands in the layers this is a copy of.</summary>
+    internal void Take(TerrainChunk chunk, SoilLayers source)
+    {
+        var shape = _terrain.Shape;
+        var first = shape.FirstCellOf(chunk.Value);
+        for (var row = 0; row < shape.ChunkSideCells; row++)
+        {
+            var start = first + (row * shape.WidthCells);
+            Array.Copy(source._cells, start, _cells, start, shape.ChunkSideCells);
+        }
+
+        _derivedVersions[chunk.Value] = source._derivedVersions[chunk.Value];
+    }
+
+    internal GridShape Shape => _terrain.Shape;
+
     public SoilCellLayers At(CellIndex cell) => _cells[cell.Value];
 
     /// <summary>Derives again the chunks whose columns have changed since they were last derived.</summary>
