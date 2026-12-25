@@ -1,5 +1,3 @@
-using System;
-
 namespace TheGrass.Presentation.Input;
 
 /// <summary>What the adapter does with a key while a control of the interface has the focus.</summary>
@@ -19,5 +17,16 @@ public enum FocusedKeyResponse
 public static class FocusedControlKeys
 {
     /// <param name="code">The physical key code, as the bindings name it.</param>
-    public static FocusedKeyResponse For(string code, bool textFieldFocused) => throw new NotImplementedException();
+    /// <param name="textFieldFocused">A text field keeps every key: it writes with them.</param>
+    public static FocusedKeyResponse For(string code, bool textFieldFocused) => code switch
+    {
+        _ when textFieldFocused => FocusedKeyResponse.Leave,
+
+        // Not consumed: the tools read it after the interface, so only the control has to let go.
+        "Enter" or "NumpadEnter" => FocusedKeyResponse.ReleaseFocus,
+
+        // The keys a focused control would otherwise use for itself (camera and controls, edge cases).
+        "Space" or "Tab" or "ArrowUp" or "ArrowDown" or "ArrowLeft" or "ArrowRight" => FocusedKeyResponse.Consume,
+        _ => FocusedKeyResponse.Leave,
+    };
 }
