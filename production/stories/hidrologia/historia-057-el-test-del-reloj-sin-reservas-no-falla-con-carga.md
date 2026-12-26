@@ -16,11 +16,15 @@ Reproducido con una sonda temporal (no está en el repositorio): tantos hilos co
 - Aparecen lecturas sueltas de 2416 a 8024 bytes (8024 es el valor del fallo del 2026-12-22), en fotogramas al azar.
 - Control: el mismo ruido midiendo un bucle gestionado que **no reserva nada** da los mismos valores (2672, 6792, 7056, 7848 bytes). Con `SpinWait` o sin ruido no apareció ninguna.
 - Conclusión: es `GC.GetAllocatedBytesForCurrentThread`, que se mueve unos KB cuando otros hilos reservan; no es `StepClock` ni el JIT. El mecanismo interno del runtime (contexto de asignación y GC) es una inferencia, no está comprobado.
-- Arreglo: la menor de hasta 5 ventanas de 600 fotogramas, parando en la primera limpia. Con ruido, 1474 medidas: una sola ventana dio bytes en 124; la menor de cinco, en 0.
-- Límite: una reserva del reloj que no se repita en cada ventana de 600 fotogramas no se ve.
+- Arreglo: la menor de hasta 5 ventanas de 600 fotogramas, parando en la primera limpia; cada ventana usa un reloj nuevo y recién calentado. Con ruido, 1474 medidas: una sola ventana dio bytes en 124; la menor de cinco, en 0.
+- Previa r846 (M1): como cada ventana empieza de cero, una reserva que se hace una vez por partida aparece en todas (`BytesOfFrames_AReservationMadeOncePerGame_IsReported`).
+- Previa r846 (m1): los dos tests «observados» de `tests/suite-de-regresion.md` miden igual (la bomba, con `AllocationWindows`; `SourceSelectionTests`, con `AllocationProbe`).
 
 ## Archivos
 - tests/Presentation.Tests/Time/StepClockTests.cs
+- tests/Presentation.Tests/Support/AllocationWindows.cs
+- tests/Presentation.Tests/View/TerrainUploadPumpColourTests.cs
+- tests/Simulation.Tests/Settlers/Needs/SourceSelectionTests.cs
 - tests/suite-de-regresion.md
 
 ## Fuera de alcance
@@ -35,20 +39,27 @@ Con error: 1, Superado: 14, Total: 15
 ```
 **Reserva a propósito** (temporal, `GC.KeepAlive(new object())` en el fotograma del test real): los dos casos fallan, `Expected: 0  Actual: 14400` (600 × 24).
 
+**Fallo inicial de M1** (mismo filtro, con un solo reloj para las cinco ventanas):
+```
+BytesOfFrames_AReservationMadeOncePerGame_IsReported [FAIL]
+  Assert.True() Failure  Expected: True  Actual: False
+Con error: 1, Superado: 15, Total: 16
+```
+
 **Verde final**:
 - `dotnet build TheGrass.sln`: 0 advertencias, 0 errores. `dotnet format --verify-no-changes`: sin cambios.
-- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2494 superados; Simulation 9927 superados, 1 omitido; 0 fallos.
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2495 superados; Simulation 9927 superados, 1 omitido; 0 fallos.
 - Sin cambios en simulación ni en `data/`: no hay soak ni lentas que pasar.
 
-**Deuda:** TD-520 pagada. TD-148 y TD-470 son de `tests/Simulation.Tests/`, que no se toca.
+**Deuda:** TD-520 pagada. TD-148, TD-279, TD-326 y TD-470 salen como CARPETA por `SourceSelectionTests.cs`; ningún disparador se cumple (solo cambia cómo se miden las reservas).
 
 ## Revisión de código
 2026-12-26, la propia sesión (la revisión independiente previa a integrar sigue pendiente). Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos; batería rápida en verde.
 - Arquitectura y determinismo: solo código de test; sin Godot, sin tiempo real ni azar nuevos.
 - Valores: el 5 (ventanas) es un valor técnico del test, no de diseño.
-- `using`: sin cambios y todos en uso.
-- TDD: `test(hidrologia-057)` 4ae458b5 antes de `fix(hidrologia-057)` 0b2bcfd2.
-- Hallazgos: ninguno abierto. Veredicto: APROBADA (autorrevisión).
+- `using`: añadidos solo los de `Support`; todos en uso.
+- TDD: `test(hidrologia-057)` 4ae458b5 antes de `fix(hidrologia-057)` 0b2bcfd2; para M1, 8375c5c4 antes de 38f174bf.
+- Hallazgos: ninguno abierto. Veredicto: APROBADA (autorrevisión). M1, m1 y m2 de la previa r846 corregidos; falta su repaso.
 
 ## Definición de hecho
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
