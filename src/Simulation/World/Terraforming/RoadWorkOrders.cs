@@ -49,6 +49,9 @@ public interface IRoadFootprintReader
 {
     /// <summary>The segments whose footprint holds the cell, by ascending id.</summary>
     IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell);
+
+    /// <summary>Whether <see cref="At"/> gives any segment, for whoever asks no more than that.</summary>
+    bool IsRoad(CellIndex cell) => At(cell).Count > 0;
 }
 
 /// <summary>What the order of a road segment takes of the ground. The strip under the width of the road is not

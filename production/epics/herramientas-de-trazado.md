@@ -238,7 +238,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 131 | [En Editar, el clic selecciona lo que hay bajo el cursor](../stories/herramientas-de-trazado/historia-131-editar-que-se-selecciona-bajo-el-cursor.md) | Presentation | Lógica | Implementada | — |
 | 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Borrador (qa-tester) | 079 |
 | 144 | [Publicar qué obra reemplaza a cada tramo](../stories/herramientas-de-trazado/historia-144-publicar-que-obra-reemplaza-a-cada-tramo.md) | Simulation | Integración | Lista | — |
-| 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Lista | — |
+| 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Implementada | — |
 | 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Bloqueada (131, 137, 144) | 131, 137, 144, 079 |
 | 139 | [Datos de Editar: radio y Supr](../stories/herramientas-de-trazado/historia-139-datos-de-editar.md) | Content | Datos | Lista | — |
 | 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Bloqueada (133, 139) | 133, 139 |

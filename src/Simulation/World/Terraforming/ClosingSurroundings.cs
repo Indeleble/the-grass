@@ -18,7 +18,7 @@ internal sealed class ClosingSurroundings(
 {
     private readonly int _entersAtMm = UnderwaterProcess.EntersAtMm(stockpiles, parameters);
 
-    public bool IsRoad(CellIndex cell) => roads.At(cell).Count > 0;
+    public bool IsRoad(CellIndex cell) => roads.IsRoad(cell);
 
     public bool IsOccupied(CellIndex cell) =>
         IsRoad(cell) || obstacles.At(cell) != StockpileObstacle.None || orders.TryGetUnfinishedAt(cell, out _);

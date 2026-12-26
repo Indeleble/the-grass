@@ -24,14 +24,13 @@ public sealed record RoadPlanning(
 /// <summary>
 /// The roads of one game, as the root mounts them (stories montaje-019a-1 and 019a-2): their rules, what of them
 /// goes into the hash and the save, the handlers of their commands and the footprints terraforming reads. It only
-/// connects. Nothing builds a road yet.
+/// connects.
 /// </summary>
 internal sealed class SessionRoads
 {
     private readonly ITerrainReader _terrain;
     private readonly IRoadWorkOrders _orders;
 
-    // The states and the terraforming come here for the 019b, which needs them for the work of the roads.
     private SessionRoads(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming)
     {
         var shape = states.Terrain.Shape;
@@ -43,7 +42,7 @@ internal sealed class SessionRoads
         Planning = PlanningOf(game, states, shape);
         States = [Network];
         Publisher = new RoadNetworkPublisher(Network);
-        Footprints = new RoadFootprints(Network, _orders, _terrain);
+        Footprints = new RoadFootprints(Network, _orders, _terrain, Rules);
         Processes =
         [
             new RoadWorkProcess(
