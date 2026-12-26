@@ -161,6 +161,34 @@ public sealed class WallPublishedLineTests
         Assert.Null(ConfirmWorkOrderCommand.CheckShape(new ConfirmWorkOrderCommand([], [Line(Drawn)])));
     }
 
+    // CA-H050c-3: no published piece is left without a direction.
+    [Theory]
+    [InlineData(CellCount - 1, 0)]
+    [InlineData(0, 1 - CellCount)]
+    [InlineData(CellCount - 1, CellCount - 1)]
+    public void CheckShape_ALineShorterThanAMillimetrePerCell_IsRejected(int dx, int dz)
+    {
+        var line = Line(Short(dx, dz));
+
+        Assert.NotNull(ConfirmWorkOrderCommand.CheckShape(new ConfirmWorkOrderCommand([], [line])));
+    }
+
+    // CA-H050c-3
+    [Theory]
+    [InlineData(CellCount, 0)]
+    [InlineData(0, -CellCount)]
+    [InlineData(-1, CellCount)]
+    public void CheckShape_ALineOfAMillimetrePerCell_IsAcceptedAndNoPieceIsEmpty(int dx, int dz)
+    {
+        var line = Short(dx, dz);
+
+        Assert.Null(ConfirmWorkOrderCommand.CheckShape(new ConfirmWorkOrderCommand([], [Line(line)])));
+        var (orders, order) = Raised(line, Enumerable.Range(0, CellCount));
+        Assert.All(Published(orders, order), wall => Assert.NotEqual(wall.Line!.Value.From, wall.Line.Value.To));
+    }
+
+    private static WallStretch Short(int dx, int dz) => new(new Mm2(4, 4), new Mm2(4 + dx, 4 + dz));
+
     private static WallStretch Piece(int at) => new(PointAt(at), PointAt(at + 1));
 
     private static Mm2 PointAt(int at) => new(

@@ -340,13 +340,17 @@ public sealed class WorkOrdersSavingTests
         Assert.Equal([2_000, 2_309], wall.Sections.Select(section => section.LengthMm));
     }
 
-    [Fact]
-    public void A_line_without_length_is_rejected_and_changes_nothing()
+    // A wall of two cells asks for two millimetres along one of the axes.
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(0, -1)]
+    public void A_line_shorter_than_a_millimetre_per_cell_is_rejected_and_changes_nothing(int dx, int dz)
     {
-        var point = new Mm2(5, 5);
+        var line = new WallStretch(new Mm2(5, 5), new Mm2(5 + dx, 5 + dz));
         var orders = New();
-        orders.Create(
-            [Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22) with { Line = new WallStretch(point, point) }]);
+        var wall = Planned(0, 22) with { Cells = [new CellIndex(22), new CellIndex(23)], Line = line };
+        orders.Create([Define(SegmentTask.Wall, 22)], walls: [wall]);
         var saved = Export(orders);
         var target = New();
         var empty = Hash(target);
