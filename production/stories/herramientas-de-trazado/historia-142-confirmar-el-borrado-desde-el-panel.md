@@ -1,11 +1,11 @@
 # Historia 142: Confirmar el borrado desde el panel, con su diálogo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (141, 143) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (141, 143); preparada el 2026-12-26: pasa a `Lista` al integrarlas · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 4, 6, 7, 15 y Requisitos de interfaz (diálogos) · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game · **Visible**: sí.
 
 ## Criterios de aceptación
-- [ ] CA-H142-1: con marcas, el panel muestra el resumen de la 145 (tramos, metros, uniones) y sus botones.
+- [ ] CA-H142-1: con marcas, el panel muestra el resumen de la 145 (tramos, metros, uniones) y sus botones, en inglés y en español.
 - [ ] CA-H142-2: confirmar (botón o Intro) abre el diálogo que desglosa lo que se destruye (regla 15); aceptar envía, cancelar deja las marcas. Intro se conecta en esta historia, no antes. Con el diálogo abierto, Intro lo acepta y Esc lo cierra, sin llegar a nada de debajo (`DialogInputGuard`).
 - [ ] CA-H142-3: confirmado, el camino borrado deja de dibujarse en el valle. Quitar el ramal de una T sobre un camino recto deja el recto entero, sin marca de unión, y un clic sobre él lo selecciona como un solo tramo (143).
 - [ ] CA-H142-4: una orden rechazada dice su motivo en el panel, en inglés y en español.
@@ -13,11 +13,20 @@
 - [ ] CA-H142-6: capturas en los dos idiomas (panel, diálogo, antes y después) revisadas por el usuario, jugando el flujo entero.
 
 ## Archivos (5)
-`src/Game/Tools/RoadToolSession.cs`, `ToolPanel.cs`, `ToolPanel.tscn` (solo si el desglose no cabe en el diálogo que ya hay), `data/locale/en/tools.po`, `data/locale/es/tools.po`. La lógica está en la 145.
+`src/Game/Tools/RoadToolSession.cs`, `ToolPanel.cs`, `ToolPanel.tscn` (solo si el desglose no cabe en el diálogo que ya hay), `data/locale/en/tools.po`, `data/locale/es/tools.po`. La lógica está en la 145 y los textos del rechazo en la 147. `RoadEditNode.cs` no cambia: ya publica la petición de confirmar (CA-H141-5) y `RoadToolSession` ya lo tiene. Si el desglose cabe en la pregunta del diálogo, son 4.
 Tests: las claves nuevas, en `tests/Presentation.Tests/Locale/ToolPanelTextsTests.cs`.
+
+## Fuera de alcance
+Cambios en el diálogo de descartar el plano de trazos; sonido.
 
 ## Dependencias
 141 y 143.
+
+## Rendimiento
+Sin impacto esperado: el panel se redibuja solo cuando cambia su estado.
+
+## Evidencias
+Texto: test de claves. El resto, capturas revisadas por el usuario (CA-H142-6).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)
