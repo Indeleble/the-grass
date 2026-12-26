@@ -82,7 +82,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Hecha | 0007, 0009 | — |
 | 028 | Datos de las uniones (previa de la 005) | Datos | Hecha | 0016, 0007 | — |
 | 030 | [Una unión sobre un tramo en reemplazo se rechaza (M1 de la revisión r357)](../stories/caminos/historia-030-union-sobre-un-tramo-en-reemplazo.md) | Lógica | Hecha | 0001 | — |
-| 031 | [Dividir un tramo usa la cota del perfil (M2 de r357; TD-480)](../stories/caminos/historia-031-dividir-con-la-cota-del-perfil.md) | Lógica | Implementada | 0001 | — |
+| 031 | [Dividir un tramo usa la cota del perfil (M2 de r357; TD-480)](../stories/caminos/historia-031-dividir-con-la-cota-del-perfil.md) | Lógica | Hecha | 0001 | — |
 | 032 | [Limpieza de la red de caminos (m5, m6 y m8 de r357)](../stories/caminos/historia-032-limpieza-de-la-red-de-caminos.md) | Lógica | Lista | 0001 | — |
 | 033 | [La rampa de unión se mide por el borde, y el giro por su tipo](../stories/caminos/historia-033-medidas-de-union-y-giro.md) | Lógica | Hecha | 0001 | — |
 | 036 | [El giro suave usa el radio mínimo de su tipo](../stories/caminos/historia-036-giro-suave-con-el-radio-de-su-tipo.md) | Lógica | Hecha | 0001 | — |
