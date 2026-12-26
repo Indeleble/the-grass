@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Presentation.Tests.Support;
 using TheGrass.Presentation.Time;
 using Xunit;
 using static TheGrass.Presentation.Tests.Time.ClockRig;
@@ -248,22 +249,11 @@ public class StepClockTests
     }
 
     /// <summary>
-    /// Bytes this thread reserves inside <paramref name="frame"/> over six hundred frames: the smallest of a few
-    /// such windows, stopping at the first clean one. While other threads allocate, the runtime's counter can move
-    /// by a few KB around code that reserves nothing; what the frame does reserve shows in every window.
+    /// Bytes this thread reserves inside <paramref name="frame"/> over six hundred frames of a warmed-up clock, a new
+    /// one for each window of <see cref="AllocationWindows"/>.
     /// </summary>
-    private static long BytesOfFrames(double stepsPerFrame, Action<ClockRig> frame)
-    {
-        var rig = WarmedUp(stepsPerFrame);
-        const int Windows = 5;
-        var smallest = long.MaxValue;
-        for (var window = 0; window < Windows && smallest > 0; window++)
-        {
-            smallest = Math.Min(smallest, BytesOfOneWindow(rig, frame));
-        }
-
-        return smallest;
-    }
+    private static long BytesOfFrames(double stepsPerFrame, Action<ClockRig> frame) =>
+        AllocationWindows.Smallest(() => BytesOfOneWindow(WarmedUp(stepsPerFrame), frame));
 
     private static long BytesOfOneWindow(ClockRig rig, Action<ClockRig> frame)
     {
