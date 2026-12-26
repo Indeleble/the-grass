@@ -16,18 +16,24 @@
 **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Regla
-Solo cambia algo cuando el corte de un cabo suelto no cabe en él. Entonces:
+Cuando el corte de un cabo suelto no cabe en él:
 1. La plataforma es el contorno común de las bandas de los cabos que se quedan sin tira, el arranque de los caminos que siguen, las esquinas que caben entre ellos y la calle entre nodos de una unión fundida.
 2. Cada tira empieza pasado todo lo que la plataforma ocupa en su camino.
-3. Dos caminos de nodos distintos que solo dejan de ser paralelos por el redondeo de sus extremos se tratan como paralelos.
+
+En cualquier unión fundida, tenga o no cabos:
+3. Dos caminos de nodos distintos que solo dejan de ser paralelos por el redondeo de sus extremos se tratan como paralelos: hasta 3 mm entre los dos.
+4. La plataforma cubre entera la calle que une dos nodos fundidos, también cuando los dos caminos vecinos forman ángulo.
 
 ## Criterios de aceptación
 Tests en `CurveNodeBesideACrossingTests` (`.LooseEndSweep.cs` y `.LooseEnds.cs`). Cada barrido toma las combinaciones que las reglas admiten con caminos largos y exige que con cabos se dibujen y cubran lo mismo, salvo 20 mm en los bordes de cada banda.
 - [x] CA-H079b6-1 (M5): de uno a cinco cabos vecinos, de 20° a 90°, con las parejas de anchos de 1,5 y 4 m, de 2 a 4 m de largo, y con cero a tres caminos más. — `AnyNumberOfLooseEnds_ArePartOfThePlatform`
 - [x] CA-H079b6-2: cabos y caminos alternados, cinco en total, con anchos distintos. — `LooseEndsAmongRoads_ArePartOfThePlatform`
-- [x] CA-H079b6-3 (m5): unión fundida de dos nodos, con cualquier reparto de cabos entre sus cuatro caminos. — `LooseEndsOfAFusedJunction_ArePartOfThePlatform`
+- [x] CA-H079b6-3 (m5): unión fundida de dos nodos, con cualquier reparto de cabos entre sus cuatro caminos, también los cuatro (m7). — `LooseEndsOfAFusedJunction_ArePartOfThePlatform`
 - [x] CA-H079b6-4 (m3): el margen `WedgeMm` (70 mm) desaparece; vale el de 20 mm para todos. — `AssertStubsAreCovered`
 - [x] CA-H079b6-5 (m4): el barrido de dos cabos incluye 20° y 25° con 1,5 m. — `TwoLooseEndsSideBySide_ArePartOfThePlatform`
+- [x] CA-H079b6-6 (M6): con bandas casi iguales, el contorno solo gira en vértices de las bandas o donde se cruzan dos de sus bordes. Es lo que distingue un corte único de uno por rondas. — `PlatformOutlineTests`
+- [x] CA-H079b6-7 (m6): sin cabos, dos caminos casi paralelos, abriéndose o cerrándose hasta 3 mm, tienen la esquina de los paralelos (±1 mm). — `Merge_RoadsParallelButForTheRounding_HaveTheCornerOfParallelOnes`
+- [x] CA-H079b6-8 (regla 4): sin cabos y desde 4 mm, abriéndose (hasta 30°) o cerrándose (hasta 2°), la unión se dibuja y cubre la calle entre los nodos. — `Merge_RoadsSideBySideAtAnAngle_CoverTheRoadBetweenTheirNodes`
 
 ## Archivos (6)
 En `src/Simulation/Geometry`: `PlatformOutline.cs` (nuevo), `LooseEnds.cs`, `JunctionBuilder.cs`, `SideBySideRoads.cs`, `BranchAxis.cs` y `CompoundJunction.cs`.
@@ -36,16 +42,21 @@ En `src/Simulation/Geometry`: `PlatformOutline.cs` (nuevo), `LooseEnds.cs`, `Jun
 Depende de la 079b-4, en esta misma rama.
 
 ## Qué cambia en el hash, la huella y el soak
-Solo las piezas de uniones con un cabo corto y las de caminos casi paralelos que salen de nodos distintos (regla 3). El guardado no cambia.
+Solo las piezas de uniones con un cabo corto y las uniones fundidas (reglas 3 y 4). El guardado no cambia.
 
 ## Evidencias
 **Fallo inicial**: la primera sesión se cortó y no dejó anotado el fallo previo a implementar. Con la implementación a medias, tres causas vistas fallar por aserción:
 - `LooseEndsAmongRoads`: `9 of 405 … not drawn`. La esquina y el corte, a 1 mm por redondeo.
 - `LooseEndsOfAFusedJunction`: `137 of 2450 … 80° left out 200 mm along, 730 mm beside` y `not drawn`. Caminos casi paralelos, cortes nivelados más allá del cabo y arranque de un camino sobre la tira de otro.
-- `AnyNumberOfLooseEnds`: `System.OutOfMemoryException` en `PlatformOutline.OuterWalk`. El recorrido no acababa si quedaban aristas superpuestas; es lo que agotó la memoria. Ahora se corta hasta que no queda ninguna, y cada corte deja trozos más cortos, así que termina.
+- `AnyNumberOfLooseEnds`: `System.OutOfMemoryException` en `PlatformOutline.OuterWalk`. El recorrido no acababa si quedaban aristas superpuestas; es lo que agotó la memoria. Ahora se corta hasta que no queda ninguna, y cada corte deja trozos más cortos, así que termina (sustituido en la cuarta previa, abajo).
 
 El margen de 20 mm se aplicó también al arranque de la banda (antes se miraba el punto justo en la línea del nodo).
-**Verde final**: `Roads` y `Geometry` con sus lentas: 1.970 pasan, 5 omitidos. Rápidas de `TheGrass.sln`: 12.256 pasan (9.768 de Simulation y 2.488 de Presentation), 0 fallan, 5 omitidos. Build sin warnings, formato limpio, `comprobar-premisas.ps1` sin hallazgos. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
+**Cuarta previa (M6, m6, m7)**. Fallos iniciales, por aserción:
+- M6, el caso de 318 rondas: `(-1771,1118), one of 356 vertices, is no meeting of two edges`. En vez de un tope de rondas, ya no hay rondas: cada arista se corta una sola vez, por las celdas de la rejilla que atraviesa (*snap rounding*), y los trozos no vuelven a cruzarse. El recorrido lanza `InvalidOperationException` si pasa de dos pasos por arista, en vez de agotar la memoria.
+- Regla 4, defecto anterior a la rama que sacó el test de m6: 9 de 9 fallan. Pasados los 3 mm, la plataforma perdía 75 cm de la calle entre nodos (`500000` donde se espera `499251` o menos), y abriéndose 20° decía `overlap` aunque cabían.
+- m6 y m7 (`<=` en el barrido) son guardas: ya pasaban.
+
+**Verde final** (`fa41a74e`): `Roads` y `Geometry`: 1.947 rápidas y 38 lentas pasan, 5 omitidas. Rápidas de `TheGrass.sln`: 12.271 pasan (9.783 de Simulation y 2.488 de Presentation), 0 fallan, 5 omitidos. Build sin warnings, formato limpio, `comprobar-premisas.ps1` sin hallazgos. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
 
 **Captura:** pendiente; la sesión no tiene ventana. Qué mirar: tres cabos cortos vecinos en un cruce, con la punta del central dibujada.
 
