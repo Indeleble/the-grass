@@ -8,7 +8,7 @@ ADR-0016. La 079b-6 dejó `LooseEnds.cs` en unas 360 líneas, por encima de las 
 
 ## Criterios de aceptación
 - [x] CA-G031-1: `LooseEnds.cs` queda partido por responsabilidad y cada archivo por debajo de 300 líneas. (`LooseEnds.cs`, 259; `LooseEndCorners.cs`, 108.)
-- [ ] CA-G031-2 (guarda): los tests de `Junction*`, `CompoundJunction*`, `PlatformOutline*`, `FusedJunctionCover*` y `Roads` pasan sin cambiarlos. (1531 superados y 5 omitidos, igual antes y después.)
+- [x] CA-G031-2 (guarda): los tests de `Junction*`, `CompoundJunction*`, `PlatformOutline*`, `FusedJunctionCover*` y `Roads` pasan sin cambiarlos. (1531 superados y 5 omitidos, igual antes y después.)
 
 ## Archivos
 - src/Simulation/Geometry/LooseEnds.cs
