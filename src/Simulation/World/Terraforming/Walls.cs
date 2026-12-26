@@ -17,6 +17,11 @@ public readonly record struct WallStretch(Mm2 From, Mm2 To)
     internal WallStretch Share(int position, int cells) =>
         new(PointAt(position, cells), PointAt(position + 1, cells));
 
+    /// <summary>A millimetre per cell along its longer axis: with less, the piece of some cell would have no
+    /// direction.</summary>
+    internal bool HasAPieceForEach(int cells) =>
+        Math.Max(Math.Abs((long)To.X - From.X), Math.Abs((long)To.Z - From.Z)) >= cells;
+
     private Mm2 PointAt(int position, int cells) =>
         new(Between(From.X, To.X, position, cells), Between(From.Z, To.Z, position, cells));
 
@@ -307,7 +312,9 @@ public sealed class Walls
             var hasFlatCrown = reader.ReadBoolean();
             var crown = new Elevation(reader.ReadInt32());
             rows.FlatCrowns[row] = hasFlatCrown ? crown : null;
-            rows.Lines[row] = version >= WorkOrders.FirstVersionWithWallLines ? LoadLine(reader) : null;
+            rows.Lines[row] = version >= WorkOrders.FirstVersionWithWallLines
+                ? LoadLine(reader, rows.Cells[row].Length)
+                : null;
         }
 
         return rows;
@@ -329,11 +336,12 @@ public sealed class Walls
         }
     }
 
-    private static WallStretch? LoadLine(ICanonicalReader reader)
+    private static WallStretch? LoadLine(ICanonicalReader reader, int cells)
     {
         var line = WallStretch.ReadOptional(reader);
         WorkOrderContentReader.Require(
-            line is not { } drawn || drawn.From != drawn.To, "the line of a wall has no length");
+            line is not { } drawn || drawn.HasAPieceForEach(cells),
+            "the line of a wall is shorter than a millimetre per cell");
         return line;
     }
 

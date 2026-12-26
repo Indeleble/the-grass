@@ -139,13 +139,9 @@ public static class ConfirmWorkOrder
             return ShapeFault.Malformed("a wall asks for both a height and a flat crown");
         }
 
-        if (wall.Line is { } line && line.From == line.To)
-        {
-            return ShapeFault.Malformed("the line of a wall has no length");
-        }
-
         // Its cells share out the line in whole millimetres, and none can be left without a length.
-        return lengthMm < cells.Length ? ShapeFault.TooLow("a wall is shorter than a millimetre per cell") : null;
+        var isTooShort = lengthMm < cells.Length || (wall.Line is { } line && !line.HasAPieceForEach(cells.Length));
+        return isTooShort ? ShapeFault.TooLow("a wall is shorter than a millimetre per cell") : null;
     }
 }
 
