@@ -1,6 +1,6 @@
 # Historia 042: Demoler un muro hecho sin material no crea piedra
 
-> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-26) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo H1 (medio) de `2026-12-19-terraformacion-revision-independiente.md` (r353); la revisión cita `ApplySegmentHandler.cs:165-191, 235-238` y el test `WallDemolitionTests.cs:273`, que da el comportamiento por bueno.
 > **Especificación**: `mundo/terraformacion` (aprobada), muros y demolición; Pilar 3, F3 `A_demolido` («el recuperado») · **ADR**: ADR-0001 (aprobado)
 
@@ -37,3 +37,6 @@ Depende de: 012b-2, 027 (hechas). Registro: `hallazgos-abiertos.md` (revisión r
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (punto del día 1 12:00 y soak corto si el hash cambia)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

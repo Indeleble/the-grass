@@ -1,6 +1,6 @@
 # Historia 045b: Una sola fuente para el umbral del agua y carga de muros validada
 
-> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-26) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: menores M2 y M3 de la revisión r353 (`2026-12-19-terraformacion-revision-independiente.md`), que la 045 no pudo hacer: con el código actual tocaban 6 archivos de producción (regla de parar en más de 5). Recuento de la sesión r382.
 > **Especificación**: `mundo/terraformacion` (aprobada) · **ADR**: ADR-0001 (aprobado)
 > **Rama**: sesion/r867-terra-045b · **Última actualización**: 2026-12-26
@@ -47,3 +47,6 @@ WorkOrdersSavingTests.A_wall_section_whose_segment_is_of_another_cell_is_rejecte
 ## Revisión de código
 Fecha: 2026-12-26 · Autorrevisión, falta el repaso de la independiente · Veredicto: APPROVED · Archivos: los 4 previstos
 Sin hallazgos. La conversión a milímetros queda en un solo sitio; la comprobación va antes de `Restore` y usa búsqueda binaria sobre identificadores que `TableImport` exige ascendentes. Deuda: ninguna EXACTA; TD-503 y TD-511 (CARPETA), disparador no cumplido por esta rama.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

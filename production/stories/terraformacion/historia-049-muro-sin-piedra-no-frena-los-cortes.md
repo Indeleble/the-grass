@@ -1,6 +1,6 @@
 # Historia 049: Un muro sin piedra no frena los cortes que la producen
 
-> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A1 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-457
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 3 (con la excepción D36) · **ADR**: ADR-0016 (aprobado), D8
 > **Rama**: sesion/r867-terra-045b · **Última actualización**: 2026-12-26
@@ -66,3 +66,6 @@ ServiceOrder_TheEmptyingsOfABatch_GoBeforeTheWallsOfEveryPart(isWaiting: True | 
 ## Revisión de código
 Fecha: 2026-12-26 · Autorrevisión, falta el repaso de la independiente · Veredicto: APPROVED · Archivos: `SegmentOrder.cs`, `WorkOrders.ServiceOrder.cs`
 1. El comentario de `SegmentOrder` decía que el modo de validación ejecuta esta secuencia, y no tiene llamador de producción — Propuesta: arreglado en el commit de la implementación.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).
