@@ -159,13 +159,7 @@ public class JunctionShapeTests
 
         while (built < 500)
         {
-            var branches = new JunctionBranch[random.Next(2, 6)];
-            for (var i = 0; i < branches.Length; i++)
-            {
-                var id = random.Next(1, 1_000) * 10 + i;
-                branches[i] = Straight(id, random.Next(0, 360), widths[random.Next(widths.Length)], 40_000);
-            }
-
+            var branches = RandomBranches(random, widths);
             if (Limits().CheckAngles(Node, branches) is not null)
             {
                 continue;
@@ -181,6 +175,18 @@ public class JunctionShapeTests
                 Assert.Fail($"{string.Join("; ", branches)}: {failure.Message}");
             }
         }
+    }
+
+    private static JunctionBranch[] RandomBranches(Random random, int[] widths)
+    {
+        var branches = new JunctionBranch[random.Next(2, 6)];
+        for (var i = 0; i < branches.Length; i++)
+        {
+            var id = random.Next(1, 1_000) * 10 + i;
+            branches[i] = Straight(id, random.Next(0, 360), widths[random.Next(widths.Length)], 40_000);
+        }
+
+        return branches;
     }
 
     // 345 and 165 degrees on the grid are in line but for the rounding of their ends.
@@ -292,26 +298,28 @@ public class JunctionShapeTests
             var branches = OnQuarterCircles(radiusMm, curveWidthMm, Straight(3, bearing, sideWidthMm, lengthMm));
             var parts = LastTouchMm(radiusMm, (curveWidthMm + sideWidthMm) / 2, bearing, lengthMm) < 6_000;
 
-            var junction = JunctionBuilder.Build(NodeId, Node, branches, Shape, out var reason);
+            var (junction, reason) = JunctionBuilder.BuildOrReason(NodeId, Node, branches, Shape);
 
-            var failure = Record.Exception(() =>
-            {
-                if (junction is null)
-                {
-                    Assert.False(parts, "The surfaces part early, so the platform fits.");
-                    Assert.Equal("overlap", reason);
-
-                    return;
-                }
-
-                Assert.Null(reason);
-                AssertPartition(junction);
-            });
+            var failure = Record.Exception(() => AssertPartitionOrOverlap(junction, reason, parts));
 
             Assert.True(
                 failure is null,
                 $"r={radiusMm} curve={curveWidthMm} side={sideWidthMm} at {bearing}, {lengthMm}: {failure?.Message}");
         }
+    }
+
+    private static void AssertPartitionOrOverlap(JunctionPieces? junction, string? reason, bool parts)
+    {
+        if (junction is null)
+        {
+            Assert.False(parts, "The surfaces part early, so the platform fits.");
+            Assert.Equal("overlap", reason);
+
+            return;
+        }
+
+        Assert.Null(reason);
+        AssertPartition(junction);
     }
 
     // TD-211.
@@ -322,7 +330,8 @@ public class JunctionShapeTests
     {
         JunctionBranch[] branches = [Straight(1, 0, 2_000), Straight(2, second, 2_000), Straight(3, 180, 2_000)];
 
-        Assert.Null(JunctionBuilder.Build(NodeId, Node, branches, Shape, out var reason));
+        var (junction, reason) = JunctionBuilder.BuildOrReason(NodeId, Node, branches, Shape);
+        Assert.Null(junction);
         Assert.Equal(expected, reason);
     }
 
