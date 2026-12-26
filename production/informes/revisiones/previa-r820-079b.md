@@ -1,43 +1,51 @@
 # Revisión previa de r820-079b (herramientas 079b, 079b-4, 079b-6)
 
-> **Fecha**: 2026-12-26 (quinta ronda; primera, 2026-12-25) · **Revisor**: r827-previa-r820 (solo lectura) · **Revisado hasta**: `e2147bd1` (esta ronda, `2548cf3c`..`e2147bd1`, y de nuevo `PlatformOutline` entero)
+> **Fecha**: 2026-12-26 (sexta ronda; primera, 2026-12-25) · **Revisor**: r827-previa-r820 (solo lectura) · **Revisado hasta**: `dc358d89` (esta ronda, `e2147bd1`..`dc358d89`)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 2
 
 ## Qué se ha comprobado en esta ronda
-- **Sin `dotnet`** (dos sesiones compilando): de build, formato, pruebas y punto del día 1 valen las evidencias de la ficha (12.271 rápidas, 1.947 rápidas y 38 lentas de `Roads` y `Geometry`, `85950f9b58720786`).
-- `comprobar-historia.ps1`: 5 historias, sin problemas. `comprobar-premisas.ps1` sobre `Geometry` y `Roads` de la rama: sin hallazgos. Los tests (`c9a832f4`, `eb0d022b`) van antes que sus arreglos (`8f636ecd`, `fa41a74e`).
+- **Sin `dotnet`** (dos sesiones compilando): de build, formato, pruebas y punto del día 1 valen las evidencias de la ficha (12.280 rápidas, 42 lentas de `Geometry` y `Roads`, `85950f9b58720786`).
+- `comprobar-historia.ps1`: 5 historias, sin problemas. `comprobar-premisas.ps1` sobre `Geometry` y `Roads`: sin hallazgos.
 - **Archivos**: 6 de producción en la 079b-6, los que dice la ficha. En el límite, no lo pasa.
 
 ## ¿Termina siempre `PlatformOutline`? Sí, y con memoria acotada
-- **Corte**: ya no hay rondas. Cada arista se corta una vez, en los vértices y cruces redondeados cuya celda atraviesa. Los trozos no vuelven a cruzarse ni dejan un vértice en medio de otro: si un trozo pasa por el centro de una celda, la arista original pasaba por ella y ya se cortó ahí. La celda de `GoesThrough` y el redondeo de `CellOf` usan los mismos bordes.
-- **Recorrido**: sin trozos superpuestos, cada paso tiene un único anterior y vuelve al inicio en 2 pasos por arista como mucho. Si un cambio futuro lo rompe, lanza `InvalidOperationException` en vez de agotar la memoria.
-- **Memoria**: con E aristas, como mucho E² + 2E puntos de corte, y cada arista se parte solo en los suyos.
-- **Prueba**: corte y recorrido pasados a Python con enteros exactos, 18.354 juegos (bandas casi iguales y contornos al azar en rejilla pequeña): ningún cruce restante, ningún recorrido sin cerrar, 121 trozos como máximo. El caso de 318 rondas queda en 22 trozos y 12 pasos. El tiempo en C# no está medido.
+- El archivo **no ha cambiado** desde la quinta ronda y su garantía no depende de la entrada: vale también ahora que pasan por él todas las uniones fundidas.
+- **Corte**: una sola vez por arista, sin rondas. Con E aristas, como mucho E² + 2E puntos de corte.
+- **Recorrido**: como mucho 2 pasos por trozo; si un cambio futuro lo rompe, lanza `InvalidOperationException` en vez de agotar la memoria.
+- **Prueba** (quinta ronda, en Python con enteros exactos): 18.354 juegos, ninguno sin cerrar, 121 trozos como máximo.
+- El bucle de `LooseEnds.Prepare` también termina: cada vuelta absorbe al menos un cabo o sale.
+- **Coste sin medir**: antes el contorno solo lo pagaban las uniones con cabos; ahora, toda unión fundida del fantasma. Lo tiene que medir la 076 (presupuesto del fantasma), que espera a la 079.
 
-## Hallazgo abierto
+## Hallazgos abiertos
 
-### M7 (medio, deuda solucionable): la plataforma sigue sin cubrir toda la calle entre nodos a partir de unos 40°
-`src/Simulation/Geometry/SideBySideRoads.cs:60-85`, llamado desde `JunctionBuilder.cs:143-145`. La regla 4 y CA-H079b6-8 dicen «entera, también cuando forman ángulo», pero el test solo abre hasta 30° con un camino siempre a 90°.
-- **Causa 1, el arco**: `ClearOfTheRoadBetween` devuelve la esquina tal cual si sus dos extremos pasan el borde de la calle, sin mirar que el arco se hunde entre ellos. Dos T de 1,5 m a 3 m, caminos a 90° y 130°: falta un 15 % de la media calle de ese lado, unos 33 cm de los 75 en el punto peor.
-- **Causa 2, el salto a 45°**: `LevelWithTheRoadBetween` devuelve null si el camino sale a menos de 45° de la calle, y entonces vale la esquina de antes, que puede quedar detrás del nodo. Caminos a 120° y 134°: cubierta. A 120° y 136°: falta un 28 %, y la plataforma se estrecha hasta por debajo del eje de la calle. Al mover el ratón 2° el fantasma da un salto.
-- **De dónde sale**: el defecto es anterior a la rama (sin la regla 4 falta lo mismo o más), pero está en el código que la rama toca y contradice su criterio.
-- **Alcance de la medida**: modelo en Python de `Between`, `WhereEdgesMeet`, `WithFillet` y `PlatformRing` con los valores de `data/` (radio 2 m, tangente 3 m). En él las piezas no se solapan, así que se dibujarían; no se ha ejecutado en C#. No mira los límites de ángulo, pero los ejemplos dejan 40° o más entre caminos de un mismo nodo.
-- **Arreglo**: enderezar la esquina también cuando el arco entra en la calle, y dar nivel a los caminos a menos de 45°, al menos cuando la esquina queda por debajo del borde.
-- **Test**: ampliar `Merge_RoadsSideBySideAtAnAngle_CoverTheRoadBetweenTheirNodes` con esos tres planos (90/130, 120/134, 120/136), mirando la cobertura de la calle y no solo los vértices, y a 4 m entre nodos, donde el modelo da hasta un 60 % (90/135). Si se decide limitar la regla a un ángulo, la ficha tiene que decirlo y dar destino al resto.
+### M8 (medio, deuda solucionable): la plataforma puede sacar una lengüeta por el otro lado de la calle
+`src/Simulation/Geometry/LooseEnds.cs:218-233` (`KeptOffTheFarSide`), de `c819ffef`.
+- **Causa**: los puntos del arco que caen detrás de la calle se llevan a la línea entre los nodos solo si están entre los dos. Los que pasan de un nodo (`along <= 0 || along >= whole`) se dejan donde están, y el contorno los toma como plataforma.
+- **Escenario**: dos T de 1,5 m a 4 m, caminos a 116° (este) y 134° (oeste): sale un pico de 0,25 m² hasta 1,4 m más allá del borde sur, donde no hay camino. A 132° y a 136° no está: al girar el ratón 2° aparece y desaparece. A 7,5 m, 106°/140°: 0,69 m² y 3,2 m. Con calle de 4 m a 9,5 m, 100°/140°: 0,5 m² y 2,8 m.
+- **Frecuencia**: con todo a 1,5 m, 246 de 29.820 planos (cada 2° y 0,5 m, de 2 a 7,5 m).
+- **Por qué no lo ven los tests**: `LeftOut` mira si falta calle y `GroundNearTheRoad` solo el lado de los caminos; nada mira si sobra plataforma. El barrido llega a 6 m, pero los nodos se funden hasta casi 8 m (1,5 m de ancho) y 10 m (4 m). El giro grado a grado no pasa por estos planos: CA-H079b6-9 («la superficie no salta») no se cumple en todos.
+- **Alcance de la medida**: modelo en Python de `WhereEdgesMeet`, `WithFillet`, `Arc` y `SectorOf` con los valores de `data/`; no se ha ejecutado en C#.
+- **Arreglo**: en el extremo del arco con alcance negativo, llevar al nodo también los puntos que lo pasan. No en el otro extremo: si el camino sale hacia ese lado, su esquina está ahí con razón.
+- **Test**: los tres planos de arriba, comprobando que no hay plataforma fuera de las bandas al otro lado de la calle; esa comprobación también en el barrido, hasta la distancia de fusión; y el giro grado a grado a 4 m desde 116°.
 
-- **Relación**: TD-242 (tramo interior no cubierto si es curvo o quebrado) es de la misma familia, pero no recoge este caso, con la calle recta. Su disparador, «el evaluador de caminos», ya existe: la principal debería darle historia.
+### m8 (menor, deuda solucionable): comentarios que ya no son ciertos
+- `JunctionBuilder.cs:491`: `Covered` dice que es null en una unión sin cabos; ahora toda unión fundida lo lleva, con cabos o sin ellos.
+- `LooseEnds.cs:91`: `CoveredBy` dice «because of the loose roads», y se usa también sin cabos.
 
 ## Uniones sin cabos: lo demás es correcto
-- Hasta 3 mm de desvío, la esquina de los paralelos exactos (regla 3), con test a los dos lados del límite, abriéndose y cerrándose.
-- La fórmula de `LevelWithTheRoadBetween` es correcta para los dos lados y con anchos distintos. Con un solo nodo o caminos superpuestos no se aplica.
+- Caminos casi paralelos desde nodos distintos: hasta 3 mm siguen con la esquina de los paralelos (`Between`, regla 3), con test a los dos lados del límite. Pasado el límite, la calle la cubre `BetweenNodes`, sin depender de la esquina.
+- El corte junto a un borde vecino que gira (`6bd41aac`, `IsBeside`) solo puede alargar el corte. Correcto.
+- Quitar `ClearOfTheRoadBetween` y dejar `PrepareWithAStripEach` para un solo nodo es correcto: en un nodo no hay caminos superpuestos.
+- **TD-242** (tramo interior curvo o quebrado sin cubrir) sigue abierta. Su disparador, «el evaluador de caminos», ya existe: la principal debería darle historia.
 
 ## Cerrados
 
 | Hallazgo | Cómo queda |
 |---|---|
+| M7 (medio) | Arreglado, `c819ffef`: toda unión fundida usa el contorno común, que incluye la calle entre nodos. Test antes (`577bed05`), por superficie y con los planos de la quinta ronda. |
 | M6 (medio) | Arreglado, `8f636ecd`: un solo corte por celdas y tope en el recorrido. Test directo con el caso de 318 rondas y 400 al azar. |
 | m6 (menor) | Arreglado, `c9a832f4`: CA-H079b6-7 y test sin cabos; la ficha separa las reglas 3 y 4. |
 | m7 (menor) | Arreglado, `c9a832f4`: `<=`, con los cuatro caminos sueltos. |
