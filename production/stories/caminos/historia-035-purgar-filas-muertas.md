@@ -6,7 +6,7 @@
 > **Cambia la simulación**: sí; el hash y el guardado cambian solo en redes editadas.
 
 ## Defecto comprobado en el código
-`Roads/RoadNetwork.cs`: los tramos en estado final (`Cancelled`, `Split`, `Dismantled`, `Replaced`; `RoadSectionTransitions.IsFinal`) y los nodos huérfanos (`MoveNodeHandler` añade uno nuevo y deja el viejo) siguen en las tablas, y `WriteState` (hacia la línea 270) los mete en el hash y en el guardado. Lo mismo las filas de camino: `BuildRoadHandler.cs:63` crea una con `AddRoad` por orden, `WriteState` escribe `_roads` (línea 271) y nada la quita.
+`Roads/RoadNetwork.cs`: los tramos en estado final (`Cancelled`, `Split`, `Dismantled`, `Replaced`; `RoadSectionTransitions.IsFinal`) y los nodos huérfanos (`MoveNodeHandler` añade uno nuevo y deja el viejo) siguen en las tablas, y `WriteState` (`Roads/RoadNetwork.Saving.cs`, hacia la línea 47) los mete en el hash y en el guardado. Lo mismo las filas de camino: `BuildRoadHandler.cs:63` crea una con `AddRoad` por orden, `WriteState` escribe `_roads` (línea 271) y nada la quita.
 
 ## Criterios de aceptación
 - [ ] CA-H035-1: tras mover un nodo y un paso completo, ni el tramo sustituido ni el nodo viejo están en `WriteState`. Hoy falla.
