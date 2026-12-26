@@ -22,14 +22,16 @@ public sealed class MoveNodeHandler(
     // Technical value: past every node of the network, for the one of a move that is not applied yet.
     private static readonly RoadNodeId ProvisionalNode = new(1L << 62);
 
+    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules);
+
     /// <summary>What the player is shown of the move: one part per section of the node, in id order.</summary>
     public PlanEvaluation Preview(RoadNodeId node, Mm2 to)
     {
         var sections = SectionsAt(node);
         var evaluation = new PlanEvaluation();
-        if (PlanOf(sections, node, to) is { } plan)
+        if (RoadSectionsAgain.PlanOf(sections, new(node, to)) is { } plan)
         {
-            new RoadPlanEvaluator(rules).Evaluate(plan, ReadersWithout(sections), evaluation);
+            new RoadPlanEvaluator(rules).Evaluate(plan, _again.ReadersWithout(sections), evaluation);
         }
 
         return evaluation;
@@ -48,14 +50,14 @@ public sealed class MoveNodeHandler(
             return Rejected(EditRoadRejections.NotEditable);
         }
 
-        if (network.Node(command.Node).Position == command.To
-            || PlanOf(sections, command.Node, command.To) is not { } plan)
+        var move = new NodeMove(command.Node, command.To);
+        if (network.Node(command.Node).Position == command.To || RoadSectionsAgain.PlanOf(sections, move) is not { } plan)
         {
             return Rejected(EditRoadRejections.NotBuildable);
         }
 
         var evaluation = new PlanEvaluation();
-        var readers = ReadersWithout(sections);
+        var readers = _again.ReadersWithout(sections);
         new RoadPlanEvaluator(rules).Evaluate(plan, readers, evaluation);
         if (!command.Fingerprint.Matches(evaluation.Fingerprint()))
         {
@@ -63,8 +65,8 @@ public sealed class MoveNodeHandler(
         }
 
         return RoadPlanLimits.IsConfirmable(evaluation)
-            && PiecesOf(plan, readers, sections, command) is { } pieces
-            && orders.CanReplace([.. RequestsOf(sections, pieces, readers, ProvisionalNode, command.To)
+            && _again.PiecesOf(plan, readers, sections, move) is { } pieces
+            && orders.CanReplace([.. _again.RequestsOf(sections, pieces, readers, ProvisionalNode)
                 .Where(request => !request.Surface.IsEmpty)])
             ? new CommandResult(true, ReasonCode.None)
             : Rejected(EditRoadRejections.NotBuildable);
@@ -73,17 +75,18 @@ public sealed class MoveNodeHandler(
     public long Apply(in MoveNodeCommand command, in CommandContext context)
     {
         var sections = SectionsAt(command.Node);
-        var plan = PlanOf(sections, command.Node, command.To)!;
-        var readers = ReadersWithout(sections);
+        var move = new NodeMove(command.Node, command.To);
+        var plan = RoadSectionsAgain.PlanOf(sections, move)!;
+        var readers = _again.ReadersWithout(sections);
 
         // Worked out whole before the network changes, which the checks read.
         var checks = new RoadPlanChecks(plan, readers, rules);
-        var pieces = PiecesOf(plan, readers, sections, command)!;
+        var pieces = _again.PiecesOf(plan, readers, sections, move)!;
 
         var first = pieces[0];
         var movesItsStart = sections[0].Start == command.Node;
         var node = network.AddNode(command.To, movesItsStart ? first.FromHeightTenthMm : first.ToHeightTenthMm);
-        var requests = RequestsOf(sections, pieces, readers, node, command.To);
+        var requests = _again.RequestsOf(sections, pieces, readers, node);
         for (var i = 0; i < sections.Count; i++)
         {
             var old = sections[i];
@@ -121,76 +124,6 @@ public sealed class MoveNodeHandler(
         section.Condition.State is not (RoadSectionState.BeingReplaced or RoadSectionState.Dismantling)
         && RoadEliminations.CanPlanAgain(network, orders, section.Id);
 
-    // The strokes of the sections with the node elsewhere, held to their other node. None if a stroke cannot
-    // reach the new place.
-    private static RoadPlan? PlanOf(List<RoadSection> sections, RoadNodeId node, Mm2 to)
-    {
-        var planned = ImmutableArray.CreateBuilder<RoadPlanSection>(sections.Count);
-        foreach (var section in sections)
-        {
-            var points = section.Stroke.Points.ToArray();
-            var (moved, held, far) = section.Start == node
-                ? (0, points.Length - 1, section.End)
-                : (points.Length - 1, 0, section.Start);
-            points[moved] = new(to, default, points[moved].HeightTenthMm);
-            points[held] = new(points[held].Position, new Anchor(AnchorKind.Node, far.Value), points[held].HeightTenthMm);
-            try
-            {
-                planned.Add(new(
-                    new Stroke(points, section.Stroke.Primitives), section.WidthMm, section.TypeId,
-                    section.ProfileMode));
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-        }
-
-        return new(planned.ToImmutable()) { Groups = [.. sections.Select(section => new RoadGroupId(section.Road.Value))] };
-    }
-
-    // Nor the sections they were going to replace, which leave the network with them.
-    private RoadStateReaders ReadersWithout(List<RoadSection> sections)
-    {
-        var hidden = sections.Select(section => section.Id).ToHashSet();
-        hidden.UnionWith(network.SectionIds
-            .Where(id => network.ReplacementOf(id) is { } works && hidden.Contains(works))
-            .ToList());
-
-        return new(new NetworkWithout(network, hidden), terrain, orders.InPlaceOf(OrdersOf(sections)));
-    }
-
-    // [PREGUNTA: aplicada la recomendada] One section for each section of the node, between the new node and
-    // the other one: a move that would join, reuse or cut another road is not buildable.
-    private List<PlannedPiece>? PiecesOf(
-        RoadPlan plan, IWorldReaders readers, List<RoadSection> sections, in MoveNodeCommand command)
-    {
-        var checks = new RoadPlanChecks(plan, readers, rules);
-        var pieces = new List<PlannedPiece>(sections.Count);
-        for (var i = 0; i < sections.Count; i++)
-        {
-            var found = checks.PiecesOf(i).ToList();
-            var movesItsStart = sections[i].Start == command.Node;
-            if (found.Count != 1 || !Joins(found[0], sections[i], movesItsStart, command.To))
-            {
-                return null;
-            }
-
-            pieces.Add(found[0]);
-        }
-
-        return pieces;
-    }
-
-    private static bool Joins(PlannedPiece piece, RoadSection section, bool movesItsStart, Mm2 to)
-    {
-        var (moved, held) = movesItsStart ? (piece.From, piece.To) : (piece.To, piece.From);
-        var far = movesItsStart ? section.End : section.Start;
-
-        return moved.Kind == RoadStopKind.NewNode && moved.Position == to
-            && held.Kind == RoadStopKind.ExistingNode && held.EntityId == far.Value;
-    }
-
     private void Retire(RoadSection old, RoadSectionId replacement)
     {
         if (old.Condition.State is RoadSectionState.Built or RoadSectionState.Cut)
@@ -202,55 +135,6 @@ public sealed class MoveNodeHandler(
         // Handed over first: cancelling would give back the sections it was going to replace.
         network.HandOverReplacements(old.Id, replacement);
         RoadEliminations.End(network, orders, old.Id);
-    }
-
-    private ImmutableArray<WorkOrderId> OrdersOf(List<RoadSection> sections) =>
-        [.. sections.Select(section => network.WorkOrderOf(section.Id)).OfType<WorkOrderId>()];
-
-    // One per section, each in its road; those of several roads share the new node as they shared the old one.
-    private List<RoadOrderRequest> RequestsOf(
-        List<RoadSection> sections, List<PlannedPiece> pieces, RoadStateReaders readers, RoadNodeId moved, Mm2 to)
-    {
-        var replaced = OrdersOf(sections);
-
-        return [.. sections.Select((section, i) =>
-        {
-            var surface = pieces[i].Surface;
-            var others = pieces.Where((_, other) => other != i)
-                .SelectMany(piece => piece.Surface.Strip.Select(cell => cell.Cell));
-            var held = pieces[i].From.Kind == RoadStopKind.ExistingNode ? pieces[i].From : pieces[i].To;
-
-            return new RoadOrderRequest(
-                new(section.Road.Value),
-                surface.Strip,
-                surface.Platforms,
-                [
-                    RoadTerraformingRequest.SharedNodeCells(NodeCellsAt(moved.Value, to), surface, others),
-                    RoadTerraformingRequest.JoinedNodeCells(
-                        readers.Roads,
-                        NodeCellsAt(held.EntityId, network.Node(new(held.EntityId)).Position),
-                        terrain.Shape,
-                        surface),
-                ],
-                replaced);
-        })];
-    }
-
-    private RoadNodeCells NodeCellsAt(long id, Mm2 position) =>
-        RoadTerraformingRequest.NodeCells(terrain.Shape, rules.MaxRoadWidthMm / 2, id, position);
-
-    /// <summary>The network as the move will leave it for the plan: without the sections being planned again.
-    /// </summary>
-    private sealed class NetworkWithout(RoadNetwork network, HashSet<RoadSectionId> hidden) : IRoadNetworkReader
-    {
-        public RoadNode Node(RoadNodeId id) => network.Node(id);
-
-        public RoadSection Section(RoadSectionId id) => network.Section(id);
-
-        public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => network.Axis(id);
-
-        public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
-            [.. network.SectionsNear(min, max).Where(id => !hidden.Contains(id))];
     }
 }
 

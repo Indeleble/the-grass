@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Roads;
+
+/// <summary>A node of the network that goes elsewhere with the sections that end at it.</summary>
+internal readonly record struct NodeMove(RoadNodeId Node, Mm2 To);
+
+/// <summary>
+/// Sections of the network planned once more with the strokes they were drawn with, for a command that changes one of their
+/// nodes: what the plan reads, its pieces and the orders that take the place of theirs.
+/// </summary>
+internal sealed class RoadSectionsAgain(
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+{
+    /// <summary>The strokes of the sections held to their nodes, but for the one that moves. None if a stroke cannot reach
+    /// the new place.</summary>
+    public static RoadPlan? PlanOf(IReadOnlyList<RoadSection> sections, NodeMove move)
+    {
+        var planned = ImmutableArray.CreateBuilder<RoadPlanSection>(sections.Count);
+        foreach (var section in sections)
+        {
+            var points = section.Stroke.Points.ToArray();
+            points[0] = EndOf(points[0], section.Start, move);
+            points[^1] = EndOf(points[^1], section.End, move);
+            try
+            {
+                planned.Add(new(
+                    new Stroke(points, section.Stroke.Primitives), section.WidthMm, section.TypeId, section.ProfileMode));
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        return new(planned.ToImmutable()) { Groups = [.. sections.Select(section => new RoadGroupId(section.Road.Value))] };
+    }
+
+    /// <summary>The state without the sections, nor those they were going to replace, which leave the network with them.
+    /// </summary>
+    public RoadStateReaders ReadersWithout(IReadOnlyList<RoadSection> sections)
+    {
+        var hidden = sections.Select(section => section.Id).ToHashSet();
+        hidden.UnionWith(network.SectionIds
+            .Where(id => network.ReplacementOf(id) is { } works && hidden.Contains(works))
+            .ToList());
+
+        return new(new NetworkWithout(network, hidden), terrain, orders.InPlaceOf(OrdersOf(sections)));
+    }
+
+    // [PREGUNTA: aplicada la recomendada] One section for each section of the node, between the new node and
+    // the other one: a move that would join, reuse or cut another road is not buildable.
+    /// <summary>One piece per section, between the same nodes; null if the plan is anything else.</summary>
+    public List<PlannedPiece>? PiecesOf(
+        RoadPlan plan, RoadStateReaders readers, IReadOnlyList<RoadSection> sections, NodeMove move)
+    {
+        var checks = new RoadPlanChecks(plan, readers, rules);
+        var pieces = new List<PlannedPiece>(sections.Count);
+        for (var i = 0; i < sections.Count; i++)
+        {
+            var found = checks.PiecesOf(i).ToList();
+            if (found.Count != 1 || !IsAt(found[0].From, sections[i].Start, move) || !IsAt(found[0].To, sections[i].End, move))
+            {
+                return null;
+            }
+
+            pieces.Add(found[0]);
+        }
+
+        return pieces;
+    }
+
+    /// <summary>One per section, each in its road; those of several roads share the nodes they end at.</summary>
+    /// <param name="moved">The identifier the node that moves has or will have.</param>
+    public List<RoadOrderRequest> RequestsOf(
+        IReadOnlyList<RoadSection> sections, List<PlannedPiece> pieces, RoadStateReaders readers, RoadNodeId moved)
+    {
+        var replaced = OrdersOf(sections);
+
+        return [.. sections.Select((section, i) => new RoadOrderRequest(
+            new(section.Road.Value),
+            pieces[i].Surface.Strip,
+            pieces[i].Surface.Platforms,
+            [NodeCellsOf(pieces[i].From, i, pieces, readers, moved), NodeCellsOf(pieces[i].To, i, pieces, readers, moved)],
+            replaced))];
+    }
+
+    private static StrokePoint EndOf(StrokePoint drawn, RoadNodeId node, NodeMove move) => node == move.Node
+        ? new(move.To, default, drawn.HeightTenthMm)
+        : new(drawn.Position, new Anchor(AnchorKind.Node, node.Value), drawn.HeightTenthMm);
+
+    private static bool IsAt(RoadStop stop, RoadNodeId node, NodeMove move) => node == move.Node
+        ? stop.Kind == RoadStopKind.NewNode && stop.Position == move.To
+        : stop.Kind == RoadStopKind.ExistingNode && stop.EntityId == node.Value;
+
+    private ImmutableArray<WorkOrderId> OrdersOf(IReadOnlyList<RoadSection> sections) =>
+        [.. sections.Select(section => network.WorkOrderOf(section.Id)).OfType<WorkOrderId>()];
+
+    // The cells of the node with those the piece shares there with the other pieces and with the roads that stay.
+    private RoadNodeCells NodeCellsOf(
+        RoadStop stop, int piece, List<PlannedPiece> pieces, RoadStateReaders readers, RoadNodeId moved)
+    {
+        var surface = pieces[piece].Surface;
+        var others = pieces.Where((other, i) => i != piece
+                && (other.From.Identity == stop.Identity || other.To.Identity == stop.Identity))
+            .SelectMany(other => other.Surface.Strip.Select(cell => cell.Cell));
+        var node = stop.Kind == RoadStopKind.ExistingNode
+            ? RoadTerraformingRequest.JoinedNodeCells(
+                readers.Roads, NodeCellsAt(stop.EntityId, network.Node(new(stop.EntityId)).Position), terrain.Shape, surface)
+            : NodeCellsAt(moved.Value, stop.Position);
+
+        return RoadTerraformingRequest.SharedNodeCells(node, surface, others);
+    }
+
+    private RoadNodeCells NodeCellsAt(long id, Mm2 position) =>
+        RoadTerraformingRequest.NodeCells(terrain.Shape, rules.MaxRoadWidthMm / 2, id, position);
+
+    /// <summary>The network as the command will leave it for the plan: without the sections being planned again.</summary>
+    private sealed class NetworkWithout(RoadNetwork network, HashSet<RoadSectionId> hidden) : IRoadNetworkReader
+    {
+        public RoadNode Node(RoadNodeId id) => network.Node(id);
+
+        public RoadSection Section(RoadSectionId id) => network.Section(id);
+
+        public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => network.Axis(id);
+
+        public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
+            [.. network.SectionsNear(min, max).Where(id => !hidden.Contains(id))];
+    }
+}
