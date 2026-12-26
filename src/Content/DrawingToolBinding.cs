@@ -76,7 +76,7 @@ public static class DrawingToolBinding
             Number(values, "snap_distance_px"),
             Number(values, MaxSnapDistanceKey),
             Number(values, "max_layout_m_per_px"),
-            0,
+            Number(values, "min_selection_radius_px"),
             Number(values, "angle_step_deg"),
             Number(values, "guide_distance_step_m"),
             Number(values, "auto_angle_snap_deg"),
