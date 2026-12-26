@@ -51,7 +51,8 @@
               "unknown_colour", "buildable_colour", "adjusted_colour", "not_buildable_colour", "changing_colour",
               "plan_opacity", "border_shade", "pattern_shade", "pattern_tile_m", "ghost_border_opacity",
               "pending_opacity_factor", "label_lift_m", "label_pixel_size_ratio", "label_font_size_px", "label_outline_px",
-              "orbit_mark_colour", "orbit_mark_opacity", "orbit_mark_radius_px", "orbit_mark_thickness_ratio"
+              "orbit_mark_colour", "orbit_mark_opacity", "orbit_mark_radius_px", "orbit_mark_thickness_ratio",
+              "dash_length_m", "dash_gap_m"
             ],
             "properties": {
               "unknown_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
@@ -72,7 +73,9 @@
               "orbit_mark_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
               "orbit_mark_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
               "orbit_mark_radius_px": { "type": "number", "minimum": 4, "maximum": 100, "x-class": "natural" },
-              "orbit_mark_thickness_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" }
+              "orbit_mark_thickness_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "dash_length_m": { "type": "number", "minimum": 0.1, "maximum": 5, "x-class": "natural" },
+              "dash_gap_m": { "type": "number", "minimum": 0.05, "maximum": 5, "x-class": "natural" }
             }
           },
           "magnet_view": {

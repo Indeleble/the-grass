@@ -48,6 +48,6 @@ public sealed record PlanViewParameters(
         Number(values, "orbit_mark_opacity"),
         Number(values, "orbit_mark_radius_px"),
         Number(values, "orbit_mark_thickness_ratio"),
-        0,
-        0);
+        Number(values, "dash_length_m"),
+        Number(values, "dash_gap_m"));
 }

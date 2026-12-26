@@ -22,17 +22,23 @@ public sealed record PlanDrawingSetup(
 /// The plan of a road on the ground (stories 018a-1, 018a-2 and 040): the pieces the simulation partitions the plan
 /// into, as triangles that do not overlap, so the transparency is constant, with one border per edge outside, resting
 /// on the relief. Each piece has the pattern and the colour of the class of its part, and each part a text over it
-/// with its class and its reasons, so validity is never only a colour. It is rebuilt only when the plan or what it
-/// shows changes, never every frame. The triangles are worked out in the worker of the preview (story 062) and taken
+/// with its class and its reasons, so validity is never only a colour; over an adjusted one, what the player drew
+/// stays as a dashed line (story 041b). It is rebuilt only when the plan or what it shows changes, never every frame. The triangles are worked out in the worker of the preview (story 062) and taken
 /// in the frame; while they come, the last mesh stays drawn.
 /// </summary>
 public partial class PlanDrawing : MeshInstance3D
 {
     // Technical value: the plan floats a little over the ground so it does not flicker against it.
     private const float LiftOverGroundM = 0.08f;
+    // Technical value: the silhouette floats over the plan, which it is drawn on.
+    private const float SilhouetteLiftM = 0.12f;
     private const float MillimetresPerMetre = 1000f;
 
     private readonly ImmediateMesh _mesh = new();
+    // Of its own: it follows the marks at once, while the mesh of the pieces comes from the worker. Top level, so
+    // that moving this node to the origin of the pieces leaves it where it is.
+    private readonly ImmediateMesh _silhouetteMesh = new();
+    private MeshInstance3D _silhouette = null!;
     private readonly List<string> _lines = [];
     private readonly List<Label3D> _labels = [];
     private PlanMaterials _materials = null!;
@@ -53,6 +59,8 @@ public partial class PlanDrawing : MeshInstance3D
     {
         Mesh = _mesh;
         CastShadow = ShadowCastingSetting.Off;
+        _silhouette = new MeshInstance3D { Mesh = _silhouetteMesh, CastShadow = ShadowCastingSetting.Off, TopLevel = true };
+        AddChild(_silhouette);
     }
 
     public override void _Process(double delta)
@@ -110,6 +118,38 @@ public partial class PlanDrawing : MeshInstance3D
         {
             ShowLabel(mark);
         }
+
+        DrawSilhouette(marks);
+    }
+
+    // The stroke as the player drew it, dashed, over the adjusted pieces (story 041b). The dashes are short enough to
+    // follow the slope with their two ends.
+    private void DrawSilhouette(IReadOnlyList<PlanMark> marks)
+    {
+        _silhouetteMesh.ClearSurfaces();
+        var dashes = PlanSilhouette.Of(marks, (float)_view.DashLengthM, (float)_view.DashGapM);
+        if (dashes.Count == 0)
+        {
+            return;
+        }
+
+        var origin = dashes[0].From;
+        _silhouette.GlobalPosition = new Vector3(origin.X, 0, origin.Y);
+        _silhouetteMesh.SurfaceBegin(Mesh.PrimitiveType.Lines);
+        foreach (var (from, to) in dashes)
+        {
+            AddSilhouetteVertex(from, origin);
+            AddSilhouetteVertex(to, origin);
+        }
+
+        _silhouetteMesh.SurfaceEnd();
+        _silhouetteMesh.SurfaceSetMaterial(0, _materials.Silhouette);
+    }
+
+    private void AddSilhouetteVertex(System.Numerics.Vector2 metres, System.Numerics.Vector2 origin)
+    {
+        var height = _ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + SilhouetteLiftM;
+        _silhouetteMesh.SurfaceAddVertex(new Vector3(metres.X - origin.X, height, metres.Y - origin.Y));
     }
 
     // The triangles of each piece come from the cache while its geometry does not change (story 059).
@@ -229,6 +269,9 @@ public partial class PlanDrawing : MeshInstance3D
             PixelSize = (float)_view.LabelPixelSizeRatio,
             FontSize = _view.LabelFontSizePx,
             OutlineSize = _view.LabelOutlinePx,
+            // Text and outline over the silhouette.
+            OutlineRenderPriority = PlanMaterials.SilhouettePriority + 1,
+            RenderPriority = PlanMaterials.SilhouettePriority + 2,
             Visible = false,
         };
         AddChild(label);
