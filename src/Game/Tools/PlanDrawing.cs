@@ -23,8 +23,9 @@ public sealed record PlanDrawingSetup(
 /// into, as triangles that do not overlap, so the transparency is constant, with one border per edge outside, resting
 /// on the relief. Each piece has the pattern and the colour of the class of its part, and each part a text over it
 /// with its class and its reasons, so validity is never only a colour; over an adjusted one, what the player drew
-/// stays as a dashed line (story 041b). It is rebuilt only when the plan or what it shows changes, never every frame. The triangles are worked out in the worker of the preview (story 062) and taken
-/// in the frame; while they come, the last mesh stays drawn.
+/// stays as a dashed line (story 041b). It is rebuilt only when the plan or what it shows changes, never every frame.
+/// The triangles are worked out in the worker of the preview (story 062) and taken in the frame; while they come, the
+/// last mesh stays drawn.
 /// </summary>
 public partial class PlanDrawing : MeshInstance3D
 {
@@ -39,6 +40,7 @@ public partial class PlanDrawing : MeshInstance3D
     // that moving this node to the origin of the pieces leaves it where it is.
     private readonly ImmediateMesh _silhouetteMesh = new();
     private MeshInstance3D _silhouette = null!;
+    private PlanSilhouette _dashes = null!;
     private readonly List<string> _lines = [];
     private readonly List<Label3D> _labels = [];
     private PlanMaterials _materials = null!;
@@ -88,6 +90,7 @@ public partial class PlanDrawing : MeshInstance3D
         _catalogue = catalogue;
         _ground = ground;
         _maxEdgeMm = Math.Max(1, (int)Math.Round(stepM * MillimetresPerMetre));
+        _dashes = new PlanSilhouette((float)view.DashLengthM, (float)view.DashGapM, _maxEdgeMm / MillimetresPerMetre);
     }
 
     /// <summary>
@@ -122,12 +125,16 @@ public partial class PlanDrawing : MeshInstance3D
         DrawSilhouette(marks);
     }
 
-    // The stroke as the player drew it, dashed, over the adjusted pieces (story 041b). The dashes are short enough to
-    // follow the slope with their two ends.
+    // The stroke as the player drew it, dashed, over the adjusted pieces (story 041b). It is drawn again only when the
+    // adjusted marks change, not each time the ghost moves.
     private void DrawSilhouette(IReadOnlyList<PlanMark> marks)
     {
+        if (!_dashes.TryRenew(marks, out var dashes))
+        {
+            return;
+        }
+
         _silhouetteMesh.ClearSurfaces();
-        var dashes = PlanSilhouette.Of(marks, (float)_view.DashLengthM, (float)_view.DashGapM, _maxEdgeMm / MillimetresPerMetre);
         if (dashes.Count == 0)
         {
             return;
@@ -269,9 +276,6 @@ public partial class PlanDrawing : MeshInstance3D
             PixelSize = (float)_view.LabelPixelSizeRatio,
             FontSize = _view.LabelFontSizePx,
             OutlineSize = _view.LabelOutlinePx,
-            // Text and outline over the silhouette.
-            OutlineRenderPriority = PlanMaterials.SilhouettePriority + 1,
-            RenderPriority = PlanMaterials.SilhouettePriority + 2,
             Visible = false,
         };
         AddChild(label);

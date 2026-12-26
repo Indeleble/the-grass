@@ -16,8 +16,10 @@ internal sealed class PlanMaterials
     private const int PatternLinePx = 2;
     private const int PatternBlockPx = 4;
 
-    /// <summary>Technical value: the render priority of the silhouette, over the pieces and under the texts.</summary>
-    public const int SilhouettePriority = 1;
+    // Technical values: the plan is drawn before the texts and the magnet, which keep the priorities of the engine
+    // (their outlines take -1), and the silhouette, a mesh of its own, over the pieces.
+    private const int PiecePriority = -3;
+    private const int SilhouettePriority = -2;
 
     private readonly StandardMaterial3D[] _fills = new StandardMaterial3D[4];
     private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
@@ -51,8 +53,7 @@ internal sealed class PlanMaterials
         Changing = MaterialOf(changing, PatternOf((x, _) => x % PatternSizePx < PatternBlockPx));
         _changingBorder = MaterialOf(BorderOf(changing), null);
         _changingGhostBorder = MaterialOf(GhostBorderOf(changing), null);
-        // The dark of the adjusted border, drawn after the pieces: it is a mesh of its own, which the engine could
-        // otherwise paint under them.
+        // The dark of the adjusted border.
         Silhouette = MaterialOf(BorderOf(ColourOf(PlanMarkClass.Adjusted)), null);
         Silhouette.RenderPriority = SilhouettePriority;
         StandardMaterial3D[] all =
@@ -117,6 +118,7 @@ internal sealed class PlanMaterials
         TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        RenderPriority = PiecePriority,
     };
 
     // White with the pixels where 'dark' says darkened: the colour of the class shows through as stripes or blocks.

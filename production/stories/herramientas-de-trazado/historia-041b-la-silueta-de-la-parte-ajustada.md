@@ -13,7 +13,7 @@
 - [x] `PlanDrawing` dibuja la polilínea original de la marca como silueta discontinua sobre la pieza ajustada. (El corte en guiones y qué marcas la llevan: `PlanSilhouetteTests`. El dibujo se ve en la captura.)
 - [ ] CA-H041-4 (captura, la revisa el usuario): quiebros de 90° y 45°, con semilla. **Pendiente**: la sesión no abre el juego.
 
-**Qué debe mirar el usuario**: que se entiende sin color que la esquina se ha cambiado; que la línea (de 1 px, en ámbar oscuro) se ve a la distancia de trabajo, dentro y fuera de la pieza; que no tapa los textos.
+**Qué debe mirar el usuario**: que se entiende sin color que la esquina se ha cambiado; que la línea (de 1 px, en ámbar oscuro) se ve a la distancia de trabajo, dentro y fuera de la pieza; que no tapa los textos; que, junto a una parte ajustada, el texto y el icono del imán quedan encima de los guiones; y, con vista lejana (más de 0,25 m por píxel), si el hueco aún se distingue.
 
 ## [PREGUNTA: aplicada la recomendada]
 Guion de 0,5 m y hueco de 0,25 m.
@@ -25,6 +25,8 @@ Guion de 0,5 m y hueco de 0,25 m.
 - `[PREGUNTA: aplicada la recomendada …]` La silueta sale solo en las marcas de clase «Ajustada». Un trazo «No construible» con un quiebro abierto no la lleva (su representación es rayado e icono, CA-12b).
 - Sale en toda marca «Ajustada», también si el motivo no cambia la forma (ancho o altura): la regla 3 la pide para la clase.
 - La silueta usa el color del borde de «Ajustada», con material propio que se dibuja sobre las piezas y bajo los textos, y se atenúa con el plano pendiente.
+- Las prioridades de dibujo bajan las del plano (piezas -3, silueta -2); los textos y el imán conservan las del motor. Por eso las marcas «en cola» (prioridad 0) se pintan ahora sobre el plano donde se cruzan.
+- Cada guion se parte al paso de muestreo del terreno, y la silueta se vuelve a cortar solo si cambian las marcas «Ajustada».
 - El ritmo de guiones empieza en cada trazo y sigue al doblar las esquinas.
 
 ## Dependencias
@@ -35,7 +37,8 @@ Guion de 0,5 m y hueco de 0,25 m.
 **Fallo inicial**:
 - `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~PlanViewDataTests"`: 1 falla. `BaseData_PlanView_HasTheStartingValues`: Expected `DashLengthM = 0,5, DashGapM = 0,25`, Actual `DashLengthM = 0, DashGapM = 0`.
 - `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanSilhouetteTests"`: 10 de 10 fallan, `NotImplementedException` en `PlanSilhouette.Of`.
-**Verde final**:
+**Fallo inicial de los arreglos de la revisión previa** (M1 y m1): `PlanSilhouetteTests`, 3 de 16 fallan. `ADashLongerThanTheStep_…`: un guion entero (0 a 2 m) donde se esperan dos piezas; `TheSameAdjustedMarks_AreNotCutAgain` (2 casos): Expected False, Actual True.
+**Verde final** (antes de los arreglos; el de después, abajo):
 - `dotnet build TheGrass.sln` sin avisos; `dotnet format --verify-no-changes` limpio.
 - Rápidas (`Category!=Slow`): Presentation 2629/2629; Simulation 10494 (6 omitidos), 0 fallos.
 - Lentas en Release: `Content` 381, `Session` 33, `SimCli` 27, Presentation `Tools` 4; 0 fallos.
