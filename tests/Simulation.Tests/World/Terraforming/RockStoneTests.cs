@@ -107,6 +107,44 @@ public sealed class RockStoneTests
         Assert.Equal(SegmentTask.Wall, TaskOf(orders, served[0]));
     }
 
+    // CA-H049-3: the emptyings are still served first, ahead of the walls and of the cut of stone.
+    [Fact]
+    public void ServiceOrder_AnEmptyingOfAnOrderWithAWaitingWall_GoesFirst()
+    {
+        var orders = new WorkOrders();
+        var order = orders.Create([
+            Segment(SegmentTask.Emptying, 1), Segment(SegmentTask.Wall, 2),
+            Segment(SegmentTask.Wall, 3), Segment(SegmentTask.Cut, 4)]);
+        var segments = orders.Segments.Of(order).ToArray();
+        var (emptying, ready, waiting, cut) = (segments[0], segments[1], segments[2], segments[3]);
+
+        var served = Served(orders, feedsWall: id => id == cut, waitsForStone: id => id == waiting);
+
+        Assert.Equal([emptying, ready, cut, waiting], served);
+    }
+
+    // CA-H049-3 in a batch: the emptyings of every part go before the walls, whether or not one of them waits.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ServiceOrder_TheEmptyingsOfABatch_GoBeforeTheWallsOfEveryPart(bool isWaiting)
+    {
+        var orders = new WorkOrders();
+        var first = orders.Create([Segment(SegmentTask.Emptying, 1), Segment(SegmentTask.Wall, 2)]);
+        var second = orders.Create([Segment(SegmentTask.Emptying, 3), Segment(SegmentTask.Cut, 4)]);
+        orders.JoinBatch([first, second]);
+        var (emptying, wall) = (orders.Segments.Of(first)[0], orders.Segments.Of(first)[1]);
+        var (otherEmptying, cut) = (orders.Segments.Of(second)[0], orders.Segments.Of(second)[1]);
+
+        var served = Served(
+            orders, feedsWall: id => isWaiting && id == cut, waitsForStone: id => isWaiting && id == wall);
+
+        SegmentId[] expected = isWaiting
+            ? [emptying, otherEmptying, cut, wall]
+            : [emptying, otherEmptying, wall, cut];
+        Assert.Equal(expected, served);
+    }
+
     // The order is served in every step, so its cost grows with the orders and not with their square.
     [Fact]
     public void ServiceOrder_ReadsEachOrderAFewTimes_HoweverManyThereAre()
