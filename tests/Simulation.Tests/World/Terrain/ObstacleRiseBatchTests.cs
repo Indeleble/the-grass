@@ -40,6 +40,22 @@ public class ObstacleRiseBatchTests
         Assert.Equal(Cells(1, 4, 8, 9), changed);
     }
 
+    // A finished wall segment raises about 4 cells: its cost must not grow with the rows of the table.
+    [Fact]
+    public void Apply_ASmallBatchAtTheStartOfALargeTable_DoesNotCopyTheRows()
+    {
+        const int rows = 10_000;
+        var table = TableOf(Enumerable.Range(0, rows).Select(cell => On(cell, 1)).ToArray());
+        CellThickness[] batch = [On(0, 2), On(1, 2), On(2, 2), On(3, 2)];
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var changed = table.Apply(batch);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(Cells(0, 1, 2, 3), changed);
+        Assert.InRange(allocated, 0, 1_024);
+    }
+
     // The model is a sorted dictionary of its own, changed one entry at a time.
     [Fact]
     public void Apply_RandomBatches_MatchSettingEveryCellInTurn()
@@ -51,7 +67,8 @@ public class ObstacleRiseBatchTests
         for (var round = 0; round < 500; round++)
         {
             // Few cells and rises, so that repeats, removals and values that stay are all common.
-            var batch = Enumerable.Range(0, random.Next(0, 30))
+            // Up to 100 changes, so that both small and large batches come up.
+            var batch = Enumerable.Range(0, random.Next(0, 100))
                 .Select(_ => On(random.Next(CellRange), random.Next(0, 4)))
                 .OrderBy(change => change.Cell.Value)
                 .ToArray();

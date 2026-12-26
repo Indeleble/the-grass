@@ -53,15 +53,28 @@ public class TerrainEditorArchitectureTests
         Assert.Equal([typeof(Meddler)], CallersOfTheMutators(types));
     }
 
-    private static List<Type> CallersOfTheMutators(IEnumerable<Type> types) =>
-        types.Where(type => Outermost(type) != typeof(TerrainEditor) && Outermost(type) != typeof(TerrainGrid)
-            && CallsAMutator(type)).ToList();
+    // The grid has no internal setter today, so a stand-in with one checks that the search would see it.
+    [Fact]
+    public void TheSearch_FindsAChangeThroughAnInternalSetter()
+    {
+        Type[] types = [typeof(SetterMeddler), typeof(GetterReader)];
 
-    private static bool CallsAMutator(Type type) =>
+        Assert.Equal([typeof(SetterMeddler)], CallersOfTheMutators(types, typeof(FakeGrid)));
+    }
+
+    private static List<Type> CallersOfTheMutators(IEnumerable<Type> types, Type? grid = null)
+    {
+        var guarded = grid ?? typeof(TerrainGrid);
+
+        return types.Where(type => Outermost(type) != typeof(TerrainEditor) && Outermost(type) != guarded
+            && CallsAMutator(type, guarded)).ToList();
+    }
+
+    private static bool CallsAMutator(Type type, Type guarded) =>
         type.GetConstructors(Declared)
             .Cast<MethodBase>()
             .Concat(type.GetMethods(Declared))
-            .Any(method => CalledBy(method).Any(IsAMutator));
+            .Any(method => CalledBy(method).Any(called => IsAMutator(called, guarded)));
 
     private static IEnumerable<MethodBase> CalledBy(MethodBase method) =>
         IlReader.Read(method.GetMethodBody()?.GetILAsByteArray() ?? [])
@@ -72,14 +85,29 @@ public class TerrainEditorArchitectureTests
                 method.IsGenericMethod ? method.GetGenericArguments() : null)!);
 
     // Every internal method of the grid but the one query, so that a new change is watched without listing it.
-    private static bool IsAMutator(MethodBase called) =>
-        called.DeclaringType == typeof(TerrainGrid)
+    private static bool IsAMutator(MethodBase called, Type guarded) =>
+        called.DeclaringType == guarded
         && called is MethodInfo { IsAssembly: true, IsSpecialName: false }
         && called.Name != nameof(TerrainGrid.Separates);
 
     private sealed class Meddler(TerrainGrid grid)
     {
         public void Meddle() => grid.SetRises([]);
+    }
+
+    private sealed class FakeGrid
+    {
+        internal int Level { get; set; }
+    }
+
+    private sealed class SetterMeddler(FakeGrid grid)
+    {
+        public void Meddle() => grid.Level = 1;
+    }
+
+    private sealed class GetterReader(FakeGrid grid)
+    {
+        public int Read() => grid.Level;
     }
 
     private static List<Type> HoldersOfTheEditor(IEnumerable<Type> types) =>
