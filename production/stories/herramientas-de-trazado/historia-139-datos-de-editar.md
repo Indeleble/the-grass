@@ -37,6 +37,11 @@ Ninguna.
 
 **Deuda**: `comprobar-deuda`: ninguna EXACTA; las CARPETA de `src/Content` no ven cumplido su disparador (no se toca validador, componedor ni tipado de necesidades; el esquema tocado ya cierra sus objetos).
 
+## Revisión de código
+Autorrevisión del 2026-12-26 sobre `main...sesion/r882-datos-139`, tras el filtro sin modelo (`comprobar-antes-de-revisar.ps1`): sin hallazgos abiertos. El filtro vio un `using` sin uso en el test nuevo, ya quitado. No sustituye a la revisión independiente previa a la integración.
+- Arquitectura y datos: los valores van a `data/`; `Content` solo lee la clave y el rango lo pone el esquema.
+- Alcance: nadie consume aún `MinSelectionRadiusPx` ni `edit_delete`; los usa la historia 140.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)

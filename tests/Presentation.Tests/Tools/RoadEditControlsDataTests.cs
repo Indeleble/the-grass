@@ -3,7 +3,6 @@ using TheGrass.Content;
 using TheGrass.Game.Valley;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tests.Hosting;
-using TheGrass.Presentation.Tools;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
