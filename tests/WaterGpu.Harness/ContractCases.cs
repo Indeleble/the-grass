@@ -57,8 +57,20 @@ internal static class ContractCases
         }
 
         solver.Load(valley.Start);
+        if (Refused(() => solver.RequestSheet(1)))
+        {
+            return $"{name} refused an earlier step after a load";
+        }
 
-        return Refused(() => solver.RequestSheet(1)) ? $"{name} refused an earlier step after a load" : null;
+        // Step 3 had begun before the load: the one asked for now has not.
+        solver.RequestSheet(3);
+        solver.BeginStep(3, new WaterStepInput(), Substeps);
+        solver.Advance(Substeps);
+        var sheet = solver.WaitSheet(3);
+
+        return sheet.Water.Span.SequenceEqual(CoreValley.Water(solver.ExportState()))
+            ? null
+            : $"{name} gave the loaded water as the sheet of a step not yet begun";
     }
 
     // CA-H053-2: refused and nothing changed, on each against itself without the load.

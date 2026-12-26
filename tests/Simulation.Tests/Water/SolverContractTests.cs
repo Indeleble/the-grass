@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -62,6 +63,25 @@ public class SolverContractTests
         solver.Load(Start());
 
         Assert.Null(Record.Exception(() => solver.RequestSheet(step)));
+    }
+
+    // CA-H053-1: a number begun before the load is not a step that has ended since.
+    [Fact]
+    public void AfterALoad_TheSheetOfAStepNotYetBegun_HoldsTheWaterOfItsEnd()
+    {
+        using var solver = Loaded();
+        Step(solver, 1);
+        Step(solver, 2);
+        solver.Load(Start());
+
+        solver.RequestSheet(2);
+        Step(solver, 2);
+
+        var sheet = solver.WaitSheet(2);
+        var end = solver.ExportState();
+        Assert.Equal(
+            Enumerable.Range(0, Shape.CellCount).Select(i => end.WaterAt(new CellIndex(i))),
+            sheet.Water.ToArray());
     }
 
     // CA-H053-2: refused and nothing changed. The load after a failure is CA-HID041-3.

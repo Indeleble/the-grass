@@ -51,6 +51,24 @@ public class SolverFailureTests
         Assert.Throws<InvalidOperationException>(() => solver.ExportState());
     }
 
+    // Story 053: an invalid solver would take a request that never arrives, or hand over half a step.
+    [Fact]
+    public void FailedAdvance_RefusesSheetsAndSummaries()
+    {
+        var shape = Valley();
+        using var solver = Solver(shape, new FailingRunner(WaterTestValley.Runner, failAtCall: 1));
+        solver.Load(Start(shape));
+        solver.BeginStep(1, Withdrawing(), 4);
+
+        Assert.Throws<InvalidOperationException>(() => solver.Advance(4));
+
+        Assert.Throws<InvalidOperationException>(() => solver.RequestSheet(1));
+        Assert.Throws<InvalidOperationException>(() => solver.TryTakeSheet(out _));
+        Assert.Throws<InvalidOperationException>(() => solver.WaitSheet(1));
+        Assert.Throws<InvalidOperationException>(() => solver.TryTakeSummary(1, out _));
+        Assert.Throws<InvalidOperationException>(() => solver.WaitSummary(1));
+    }
+
     // CA-HID041-3.
     [Fact]
     public void LoadAfterAFailure_RecoversAndRunsBitForBitLikeANewSolver()
