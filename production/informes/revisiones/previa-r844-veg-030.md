@@ -1,61 +1,54 @@
-# Revisión previa: r844-veg-030 (`main...sesion/r844-veg-030`, `5481f051`)
+# Revisión previa: r844-veg-030 (`main...sesion/r844-veg-030`, `f1b73284`)
 
-> **Fecha**: 2026-12-26 · **Sesión**: r848 (solo lectura, sin `dotnet`, juego ni subagentes) · **Pasada**: 2.ª (la 1.ª, sobre `5fda0bcd`: CON DEFECTOS, H1 a H3)
-> **Historias**: vegetación 030 (el verdor de cada celda se publica) y publicación 020 (un día entero cabe en la publicación)
+> **Fecha**: 2026-12-26 · **Sesión**: r848 (solo lectura, sin `dotnet`, juego ni subagentes) · **Pasada**: 3.ª (1.ª sobre `5fda0bcd` y 2.ª sobre `5481f051`: CON DEFECTOS, H1 a H5)
+> **Historias**: vegetación 030 y publicación 019, 020, 021 y 022
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Los tres hallazgos de la 1.ª pasada están cerrados y no hay defectos de comportamiento. Quedan dos menores de una línea y la deuda de los archivos de `Publication/` que la rama toca ahora.
+H4, H5 y la deuda pendiente de la 2.ª pasada están cerrados. En los commits nuevos no he encontrado defectos.
 
 ## Filtro sin modelo
-- `comprobar-premisas.ps1`: sin hallazgos. `comprobar-historia.ps1 -Rama`: 2 historias, sin problemas. `validar-docs.ps1`: 0 errores. `comprobar-deuda.ps1 -Rama`: ver «Deuda».
-- Tests y build: **no los he ejecutado**; las cifras son de las fichas. La batería de rápidas es posterior al arreglo: 1 fallo, `UploadFrame_WithMipmapFramesAmongTheChunkFrames_AllocatesNothingOver600Frames` (subida del terreno, código que la rama no toca; lo trata hidrología 057).
+- `comprobar-premisas.ps1` (`Publication`, `Vegetation`, `Session`): sin hallazgos. `comprobar-historia.ps1 -Rama`: 7 historias, sin problemas. `validar-docs.ps1`: 0 errores. `git diff --check`: limpio.
+- Tests y build: **no los he ejecutado**. Según las fichas: 0 avisos en Debug y Release; rápidas, 9972 y 2492 sin fallos; hash del día 1 igual (`1622e6deff71784a` a las 12:00, el mismo que da la ficha de montaje 041 en `main`).
 
-## Hallazgos abiertos
-
-### H4 (menor). `using System;` sin uso
-- **Dónde:** `tests/Simulation.Tests/Publicacion/ChunkBatchTests.cs:1`. El archivo no nombra ningún tipo de `System`. **Arreglo:** quitarlo.
-- Los demás `.cs` de la rama (10): ninguno sin uso, por lectura.
-
-### H5 (menor). Un comentario dice lo contrario de lo que hace el código
-- **Dónde:** `src/Simulation/Publication/ChunkDeltaSet.cs:253`: «in a reused array that only grows». Desde esta rama, `Trim` lo suelta si pasa de 256 trozos. **Arreglo:** decir que crece durante el uso y se suelta al devolver el búfer.
+## El script compartido `/tmp/ed.py`
+- El que queda (06:49) es el de r844, para la publicación 019. Sus 22 sustituciones están en `90620356`; al final de la rama siguen 21, y la otra la reescribió la 022 a propósito.
+- La rama no toca `Roads`, `World` ni `Preview` de `src/Simulation`, y r847 no toca `Publication` ni `Vegetation`: ni archivos en común ni cambios cruzados. El árbol de r847 está limpio.
+- Los tests que citan las cinco fichas existen.
+- **Límite:** solo queda la última versión del script. Las anteriores no se pueden comprobar así; las cubre la lectura del diff.
 
 ## Hallazgos cerrados
-- **H1 (tiempo del cierre):** `AddChunks` reserva los huecos en un hilo y los rellena en paralelo. Mediana de 5,1 a 9,2 ms en 5 de 6 pasadas y 13,0 en la otra, con otra sesión compilando. Hay test contra 10 ms, que solo corre en Release. Queda la medida en reposo, anotada en la ficha: es de las que se permiten después (regla 3).
-- **H2 (memoria):** al devolver un búfer se vacía y suelta lo que pase de 256 trozos por capa: de 40,9 a 0,5 MB retenidos, con test. En uso, un cierre completo sigue ocupando unos 8 MB por búfer; es su contenido y la ficha lo dice.
-- **H3 (versión tras cargar):** la hierba toma el paso del guardado; lo que siempre estuvo desnudo sigue en 0. `ALoadedGame_SendsItsGrassOnceWithTheStepOfTheSave` comprueba bytes, versión y que el paso siguiente no reenvía nada.
+- **H1 a H3** (tiempo del cierre, memoria retenida, versión tras cargar): cerrados en la 2.ª pasada.
+- **H4** (`using System;` sin uso): quitado en `ChunkBatchTests.cs`. Repasados los `using` de todos los `.cs` de la rama, buscando en cada archivo los tipos de cada espacio de nombres: ninguno sobra.
+- **H5** (comentario al revés): `ChunkDeltaSet.cs:261` dice ya que `Trim` suelta el array grande.
 
-## Comprobado
-- **Huella:** xxHash64 propio, semilla 0, sin `GetHashCode`; fuera del hash y del guardado. Una colisión (1 entre 2⁶⁴ por comparación) solo atrasa el dibujo de ese trozo hasta su próximo cambio.
-- **Hilos:** cada partición escribe solo los huecos de sus trozos; `Fit` agranda el array antes de arrancarlas. El resultado no depende del número de hilos.
-- **Orden de las cabeceras:** el mismo que antes (capa, trozo); solo se ordena si no venían ya en orden.
-- **Fusión:** un paso sin trozos conserva la lista anterior; uno con trozos la rehace. `Clear` reinicia ambas cosas. Con test.
-- **Lote vacío** (obra o cierre sin cambios de escalón): `Run(0)` vuelve sin hacer nada.
-- **Array sin limpiar:** todo hueco se escribe antes de leerse.
-- **Reciclado:** ocurre en `Release`, antes de que el búfer quede libre; nadie más lo alcanza.
-- **Al cargar:** la foto completa lleva todos los trozos. **Al vaciar por obra:** se publican en el mismo paso, con la guarda `_changes.Step == step`.
-- **Memoria propia del publicador:** unos 33 bytes por trozo, 540 KB a 4 km.
-- **Archivos de producción:** 5 en la 030 y 4 en la 020. **TDD:** `5b489800` (test, solo firmas) va antes que `460673d0`.
-- **Fusión con `main`:** limpia en texto; no compilada.
+## Comprobado en lo nuevo
+- **019, filas:** cada tipo de fila tiene dueño hasta que se vacía la columna; en la partida ningún tipo lo escriben dos publicadores. Los sucesos se siguen juntando.
+- **019, publicación completa:** los dos publicadores que envían trozos (terreno y hierba) mandan todos cuando se pide completa, así que la comprobación nueva no salta en una partida sana. Los de región de herramienta no cuentan. Tras cargar empieza vacía.
+- **019, errores:** el modo del escritor se restaura aunque un publicador lance.
+- **019, tipos:** todo lo que hoy se comparte es de un tipo `sealed` o una capa diaria, que es la excepción prevista.
+- **021:** en Debug, el objeto nuevo toma los arrays después de `Release` y antes de que el búfer quede libre. En Release se reutiliza el mismo, sin reservas.
+- **022, hilos:** el cambio de búfer va dentro del cerrojo y solo si no se está escribiendo; `Open` y `Submit` marcan ese tramo en el mismo cerrojo. El orden de pasos se conserva: lo fusionado es siempre lo más nuevo.
+- **022, publicación completa en espera:** seguidos los casos de búfer devuelto antes de mirar si quedó retenido, después y entre dos peticiones. No se pierde ni se repite.
+- **022, consumidores:** los que vacían la cola (`ValleyTerrainFeed`, `PublicationConsumer`) toman en el mismo bucle lo que sale al devolver.
+- **Huella por trozo:** xxHash64 propio con semilla 0, sin `GetHashCode`; fuera del hash y del guardado. Una colisión (1 entre 2⁶⁴ por comparación) solo atrasa el dibujo de ese trozo hasta su próximo cambio.
+- **Al cargar y al vaciar por obra:** `HerbaceousPublisher` no cambia desde la 2.ª pasada, que lo dio por correcto.
+- **Memoria:** 540 KB del publicador a 4 km y 0,5 MB retenidos por los búferes (cifra de la ficha); el registro de trozos enviados añade un byte por trozo y capa.
+- **Archivos de producción por historia:** 5 (030), 5 (019), 4 (020), 3 (021) y 3 (022). **TDD:** el test va antes que la implementación en las cinco.
+- **Fusión con `main` (`485b6648`):** limpia en texto; no compilada. Los números de historia nuevos no chocan con los de `main`.
 
 ## Deuda
-La 020 toca `ChunkDeltaSet.cs`, `StepPublication.cs` y `PublicationWriter.cs`, y su ficha solo habla de TD-339 y TD-362. «Antes de integrar, todo lo solucionable» incluye la deuda de los archivos que se tocan.
-
-**Solucionable pendiente (4):**
-- **TD-334, TD-338 y TD-364** (mezcla de filas, `Share` por tipo declarado, colono duplicado): siguen en el código (`StepPublication.cs:125`, `:152`, `:215`). Las cierra la **publicación 019**, `Lista`, 3 archivos, sin dependencias ni reclamos. Hacerla en esta rama. Su CA-H019-4 tiene que cubrir también `AddChunks`, que no existía al escribirla.
-- **TD-337** (referencia guardada tras `Release`): su disparador, el primer consumidor de `ISimulationView` en `Presentation`, ya se cumplió (`PublicationConsumer.cs`), así que no puede seguir en «Espera». ADR-0010 ya decide el cómo (`Generation`). No tiene historia: escribir la ficha de la tanda B7 y hacerla tras la 019.
-
-**No solucionable ahora:**
-- **TD-437:** esfuerzo M; necesita ids de texto por sistema para los motivos. Tanda B6, tras B5 y A20.
-- **TD-445:** añade una sección al guardado y al hash; cambia el formato y la línea base (OK del usuario). Tanda B35.
-- **TD-367:** no hay todavía ninguna capa diaria real que pase por `Publish`. Tanda B7.
-
-**Pagadas:** TD-446 (con test) y TD-339 (el búfer suelta el diccionario grande). **TD-362:** medida, unos 0,5 ms por capa a 4 km; el triaje (C6) prevé cerrarla con la cifra.
+- **Pagadas:** TD-334, 335, 336, 337, 338, 339, 363, 364, 367 y 446. **TD-362**, medida por la sesión: unos 0,5 ms por capa a 4 km.
+- **No solucionables ahora, con destino escrito en la rama:**
+  - **TD-437:** cada sistema numera sus motivos desde el principio, así que no basta con llenar la tabla; espera a la tanda B5 y a los ids que apruebe el usuario. Destino: montaje 043 (Bloqueada).
+  - **TD-445:** cambia el formato del guardado, el hash y la línea base, y necesita el OK del usuario. Destino: guardado 019 (Bloqueada).
+- De las CARPETA que lista el script (TD-344, 365, 439, 440, 447, 475, 486, 517 y 525), ninguna trata de algo que la rama cambie.
 
 ## Para la principal
-- **Decisión:** la regla pide pagar aquí la 019 y TD-337. Si se prefiere dejarlas en su propia rama, hay que preguntarlo al usuario: `integrar.ps1` parará con esta línea a 4.
-- TD-437, TD-445 y TD-367 solo tienen destino en el triaje, no en una historia viva: escribir sus fichas o ponerlas como criterio de una.
-- Al integrar: cerrar TD-339, TD-362 y TD-446; en `production/epics/`, añadir la 020 a la tabla de publicación y pasar la 030 a «Implementada» en la de vegetación (hoy «Bloqueada»).
-- La medida en reposo de la 020 necesita quien la haga: añadirla a la tanda C6 o a CA-PUB010-2 (publicación 010). Conviene medir ahí todo el cierre junto: la hierba sola ya gasta de 5 a 9 de los 10 ms. El primer cierre del proceso, sin compilar del todo, tarda de 33 a 53 ms.
+- **Al integrar:** cerrar en el registro las 10 pagadas y TD-362; pasar TD-437 y TD-445 de «Espera» a su historia. Las tablas de épicas ya vienen al día en la rama.
+- **ADR-0010 (aprobado) se queda atrás en dos puntos;** proponer al usuario una nota:
+  - «Interfaces», «Pautas» y «Riesgos» piden una `Generation` en Debug; la 021 usa un objeto nuevo por uso, con el mismo efecto.
+  - D2 dice que lo fusionado espera al paso siguiente; con la 022 sale en cuanto la vista devuelve un búfer.
+- **Pendiente, no es defecto:** la medida en reposo de la 020 contra 10 ms. En pasadas aisladas da de 8,1 a 8,3 ms de mediana; con carga, 11,7 y 13,0. Queda poco margen, y conviene medir el cierre entero junto (tanda C6 o CA-PUB010-2).
