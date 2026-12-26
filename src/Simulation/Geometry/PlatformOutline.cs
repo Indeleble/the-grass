@@ -15,14 +15,7 @@ internal static class PlatformOutline
     /// </summary>
     public static List<Mm2> Around(IReadOnlyList<Mm2[]> paths)
     {
-        var edges = Edges(paths);
-
-        // Every cut leaves shorter edges between points of the grid, so the cuts end. Until it does the walk may not: two edges
-        // that leave a vertex the same way are one step for it.
-        while (Split(edges) is { } split)
-        {
-            edges = split;
-        }
+        var edges = Cut(Edges(paths));
 
         return edges.Count == 0 ? [] : LargestLoop(OuterWalk(edges));
     }
@@ -42,11 +35,20 @@ internal static class PlatformOutline
             return null;
         }
 
-        var whole = (Int128)from - to;
+        var whole = Int128.Abs((Int128)from - to);
+        var part = Int128.Abs(from);
 
         return new(
-            Exact.ToGrid(edge.From.X + Exact.Rounded(((Int128)edge.To.X - edge.From.X) * from, whole)),
-            Exact.ToGrid(edge.From.Z + Exact.Rounded(((Int128)edge.To.Z - edge.From.Z) * from, whole)));
+            Exact.ToGrid(edge.From.X + CellOf(((Int128)edge.To.X - edge.From.X) * part, whole)),
+            Exact.ToGrid(edge.From.Z + CellOf(((Int128)edge.To.Z - edge.From.Z) * part, whole)));
+    }
+
+    // The quotient to the nearest integer, ties up whatever its sign: the cell that owns the place (GoesThrough).
+    private static Int128 CellOf(Int128 dividend, Int128 divisor)
+    {
+        var (quotient, remainder) = Int128.DivRem((2 * dividend) + divisor, 2 * divisor);
+
+        return remainder < 0 ? quotient - 1 : quotient;
     }
 
     // Each edge once, whichever way the paths walk it.
@@ -73,73 +75,99 @@ internal static class PlatformOutline
         }
     }
 
-    // The edges cut at every vertex on them and at every crossing; null when nothing was cut. Their number does not
-    // tell: a cut may leave edges that were already there.
-    private static List<(Mm2 From, Mm2 To)>? Split(List<(Mm2 From, Mm2 To)> edges)
+    // The edges cut once, each at every vertex and at every rounded crossing whose cell of the grid it goes through (snap
+    // rounding). The pieces then only meet at their ends, so cutting them again would find nothing. Were each edge cut where it
+    // comes near the others instead, the pieces would cross anew, a millimetre further each time.
+    private static List<(Mm2 From, Mm2 To)> Cut(List<(Mm2 From, Mm2 To)> edges)
     {
-        var split = new List<(Mm2, Mm2)>();
+        var stops = StopsOf(edges);
+        var pieces = new List<(Mm2, Mm2)>();
         var seen = new HashSet<(Mm2, Mm2)>();
-        var wasCut = false;
         foreach (var edge in edges)
         {
-            var stops = StopsOn(edge, edges);
-            wasCut |= stops.Count > 0;
-            var from = edge.From;
-            foreach (var stop in stops)
+            // An edge goes through the cells one step after another along both axes, so no two are level.
+            var own = stops.FindAll(stop => GoesThrough(edge, stop));
+            own.Sort((one, two) =>
+                Predicates.Dot(edge.From, edge.To, one).CompareTo(Predicates.Dot(edge.From, edge.To, two)));
+            for (var i = 1; i < own.Count; i++)
             {
-                // Only on what is left of the edge: the piece between two stops a step apart could be as long as the edge,
-                // and the cuts would never end.
-                if (IsOn((from, edge.To), stop))
-                {
-                    AddOnce(split, seen, from, stop);
-                    from = stop;
-                }
+                AddOnce(pieces, seen, own[i - 1], own[i]);
             }
-
-            AddOnce(split, seen, from, edge.To);
         }
 
-        return wasCut ? split : null;
+        return pieces;
     }
 
-    private static List<Mm2> StopsOn((Mm2 From, Mm2 To) edge, List<(Mm2 From, Mm2 To)> edges)
+    private static List<Mm2> StopsOf(List<(Mm2 From, Mm2 To)> edges)
     {
         var stops = new List<Mm2>();
-        foreach (var other in edges)
+        var seen = new HashSet<Mm2>();
+        for (var i = 0; i < edges.Count; i++)
         {
-            if (other == edge || AreApart(edge, other))
+            AddOnce(stops, seen, edges[i].From);
+            AddOnce(stops, seen, edges[i].To);
+            for (var j = i + 1; j < edges.Count; j++)
             {
-                continue;
-            }
-
-            Mm2?[] meetings = [other.From, other.To, CrossingOf(edge, other)];
-            foreach (var meeting in meetings)
-            {
-                if (meeting is { } stop && IsOn(edge, stop) && !stops.Contains(stop))
+                if (CrossingOf(edges[i], edges[j]) is { } crossing)
                 {
-                    stops.Add(stop);
+                    AddOnce(stops, seen, crossing);
                 }
             }
         }
-
-        stops.Sort((one, two) =>
-        {
-            var byWay = Predicates.Dot(edge.From, edge.To, one).CompareTo(Predicates.Dot(edge.From, edge.To, two));
-
-            return byWay != 0 ? byWay : (one.X, one.Z).CompareTo((two.X, two.Z));
-        });
 
         return stops;
     }
 
-    // Between both ends and less than a millimetre, the step of the grid, to a side.
-    private static bool IsOn((Mm2 From, Mm2 To) edge, Mm2 point)
+    private static void AddOnce(List<Mm2> stops, HashSet<Mm2> seen, Mm2 stop)
     {
-        Int128 squared = Predicates.Dot(edge.From, edge.To, edge.To);
-        Int128 along = Predicates.Dot(edge.From, edge.To, point);
-        Int128 across = Predicates.Cross(edge.From, edge.To, point);
+        if (seen.Add(stop))
+        {
+            stops.Add(stop);
+        }
+    }
 
-        return point != edge.From && point != edge.To && along > 0 && along < squared && across * across < squared;
+    // Whether the edge passes through the cell of the grid round the point. A cell owns its west and north borders and not
+    // the other two, as the rounding of a crossing does: every place is in one cell.
+    private static bool GoesThrough((Mm2 From, Mm2 To) edge, Mm2 point)
+    {
+        if (AreApart(edge, (point, point)))
+        {
+            return false;
+        }
+
+        var part = (Enter: new Bound(0, 1, IsOpen: false), Leave: new Bound(1, 1, IsOpen: false));
+
+        return Narrow(ref part, (long)edge.To.X - edge.From.X, (long)point.X - edge.From.X)
+            && Narrow(ref part, (long)edge.To.Z - edge.From.Z, (long)point.Z - edge.From.Z)
+            && part.Enter.CompareTo(part.Leave) is var order
+            && (order < 0 || (order == 0 && !part.Enter.IsOpen && !part.Leave.IsOpen));
+    }
+
+    // Leaves of the edge the part within half a step of the point on one axis. False when it does not run along the axis
+    // and is elsewhere.
+    private static bool Narrow(ref (Bound Enter, Bound Leave) part, long run, long at)
+    {
+        if (run == 0)
+        {
+            return at == 0;
+        }
+
+        var low = new Bound(Math.Sign(run) * ((2 * at) - 1), 2 * Math.Abs(run), IsOpen: false);
+        var high = new Bound(Math.Sign(run) * ((2 * at) + 1), 2 * Math.Abs(run), IsOpen: true);
+        var (enter, leave) = run > 0 ? (low, high) : (high, low);
+        var (byEnter, byLeave) = (enter.CompareTo(part.Enter), leave.CompareTo(part.Leave));
+        part = (
+            byEnter > 0 || (byEnter == 0 && enter.IsOpen) ? enter : part.Enter,
+            byLeave < 0 || (byLeave == 0 && leave.IsOpen) ? leave : part.Leave);
+
+        return true;
+    }
+
+    // How far along an edge, as a fraction, and whether the place itself is left out.
+    private readonly record struct Bound(long Dividend, long Divisor, bool IsOpen)
+    {
+        public int CompareTo(Bound other) =>
+            ((Int128)Dividend * other.Divisor).CompareTo((Int128)other.Dividend * Divisor);
     }
 
     // Farther than the step of the grid on either axis.
@@ -175,6 +203,12 @@ internal static class PlatformOutline
         var (at, next) = (start, first);
         do
         {
+            // Each edge once each way at most. Without this a mistake in the cuts would take all the memory instead of failing.
+            if (walk.Count == 2 * edges.Count)
+            {
+                throw new InvalidOperationException("The outline of the platform does not close.");
+            }
+
             walk.Add(at);
             (at, next) = (next, FirstAnticlockwise(next, at, neighbours[next]));
         }
