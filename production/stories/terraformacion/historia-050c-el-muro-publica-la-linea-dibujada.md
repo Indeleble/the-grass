@@ -16,7 +16,7 @@ El muro terminado solo publica celda, base, coronación y orientación (`Standin
 ## Criterios de aceptación
 - [x] CA-H050c-1: un muro en oblicuo terminado publica trozos que, seguidos, van de `From` a `To` sin huecos ni solapes, con una longitud que no divide exacto. Fallo inicial: la aserción del trozo publicado (hoy no hay línea; se dejan primero las firmas). — `Finished_AnObliqueWall_…`, `Finished_AVeryLongLine_…`
 - [x] CA-H050c-2: demoler una sección quita su trozo y no mueve los demás; una celda sin sección (D101) deja su hueco. — `Finished_ADemolishedSection_…`, `Finished_ACellWithoutASection_…`
-- [x] CA-H050c-3: el comando ida y vuelta conserva `Line`, también en un lote; un pedido de la versión 7 se lee sin ella. `ConfirmWorkOrder.FaultOfWall` rechaza, con la forma del comando, una línea con `From` = `To`. `Register_DeclaresTerraformingConfirm` pasa a la versión 8. — `Codec_*`, `CheckShape_*`, `WallPlan_CarriesTheLineOfTheOrder`
+- [x] CA-H050c-3: el comando ida y vuelta conserva `Line`, también en un lote; un pedido de la versión 7 se lee sin ella. `ConfirmWorkOrder.FaultOfWall` rechaza, con la forma del comando, una línea que en su eje mayor mide menos de 1 mm por celda (incluye `From` = `To`), y la carga aplica la misma regla: ningún trozo publicado queda sin longitud. `Register_DeclaresTerraformingConfirm` pasa a la versión 8. — `Codec_*`, `CheckShape_*`, `WallPlan_CarriesTheLineOfTheOrder`
 - [x] CA-H050c-4: guardar y cargar conserva la línea y el hash; un guardado de la versión 2 de la sección (bytes fijados en el test) se lee sin línea. La versión desconocida pasa a 4. El informe dice los dos valores de `The_hash_of_a_state_already_covered_has_not_changed`. — `WorkOrdersSavingTests`
 
 ## Archivos
@@ -55,6 +55,10 @@ Quien rellena `Line` desde el plano ([088d](../herramientas-de-trazado/historia-
 
 **Deuda** (`tools/comprobar-deuda.ps1 -Rama`): ninguna EXACTA. De las de carpeta, TD-503 (previsión de horas de acopios) y TD-511 (vaciar un acopio) no cumplen su disparador: la historia no toca acopios. Las demás están cerradas u obsoletas.
 
+**Fallo inicial del arreglo H1** (`7c3286d0`): 5 fallan, 39 pasan. `CheckShape_ALineShorterThanAMillimetrePerCell_IsRejected` (tres casos): `Assert.NotNull() Failure: Value is null`. `A_line_shorter_than_a_millimetre_per_cell_is_rejected_and_changes_nothing` ((1, 1) y (0, −1)): `Assert.Throws() Failure: No exception was thrown`.
+
+**Verde final tras H1**: rápidas de la solución, 12.339 pasan (2.492 de presentación y 9.847 de simulación), 0 fallan, 1 omitido; lentas de `Terraforming`, 13 pasan; `dotnet format --verify-no-changes` limpio. El hash no cambia: el arreglo solo rechaza.
+
 ## Desviaciones
 - Un sexto archivo de test, `WorkOrdersStableHashTests.cs`, reclamado durante la sesión por el valor fijado del guardado.
 - La carga rechaza además un muro cuyas secciones no siguen el orden de sus celdas: el trozo de línea sale de esa posición.
@@ -64,7 +68,7 @@ Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos; batería en verde. Re
 - Determinismo: enteros en 64 bits, sin colecciones sin orden. La línea se escribe igual en el comando y en el guardado.
 - Compatibilidad: el comando v7 y la sección v2 se leen sin línea.
 - Defecto encontrado y corregido: la carga no comprobaba el orden de las secciones (`ea2c53ff`).
-- Nota para la 088d4: con una línea de menos milímetros que celdas (solo posible desde un mod) hay trozos con `From` = `To`; quien dibuja debe aceptarlos.
+- H1 de la previa (`r835`), corregido: una línea de menos milímetros que celdas publicaba trozos con `From` = `To`. `WallStretch.HasAPieceForEach` se comprueba al confirmar (`wall_too_low`) y al cargar.
 - Los muros previstos (`WorkOrderValidation`) no llevan línea: la historia solo publica los terminados.
 
 ## Definición de hecho (copiada de CLAUDE.md)
