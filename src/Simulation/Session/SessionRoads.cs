@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
-using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
@@ -75,8 +73,7 @@ internal sealed class SessionRoads
     // The earthworks of a capture are priced with the substrates in the order of the bytes of the terrain.
     private RoadPlanning PlanningOf(SessionBase game, SessionWorldStates states, GridShape shape)
     {
-        var table = game.Table<Substrate>();
-        var substrates = states.Terrain.SubstrateIds.Select(id => table.Get(table.IdOf(id))).ToArray();
+        var substrates = SessionTerraforming.SubstratesOf(game, states.Terrain);
         var parameters = game.Table<TerraformingParameters>().Get(0);
 
         var catalogue = new SubstrateCatalogue(substrates, states.Terrain.SubstrateIds);

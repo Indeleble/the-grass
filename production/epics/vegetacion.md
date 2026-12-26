@@ -162,6 +162,7 @@ En el MVP, ninguna. Con lo aplazado: TD-079, solo la parte de plantas (009); TD-
 
 ## Después del MVP
 - La humedad de verdad y la retirada de la provisional (034, 021, 041 y 041b).
+- La materia orgánica que la hierba entrega al suelo (`OrganicMatterTally`, historia 029) no se guarda ni entra en el hash: hoy nadie la lee y tras cargar empieza en 0. El sistema de suelo la sustituye por un estado propio, con hash y guardado.
 - Las 28 historias aplazadas: plantas de la semilla, su vida y su dibujo, sombra, semillas, retirar, y el efecto de la vegetación sobre el agua.
 - Plantar, talar, tocones, rebrote y agotamiento de la cepa; la etiqueta del árbol del difunto.
 - Descomposición, hojarasca y todo el sistema de suelo (especificación aprobada, sin épica).

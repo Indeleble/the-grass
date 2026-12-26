@@ -1,13 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
-using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Randomness;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
@@ -296,7 +293,7 @@ public sealed class GameSessionTests
         Assert.Equal(
             [
                 "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
-                "settlers.lifecycle", "settlers.needs", "water", "world.terraforming.outcrops",
+                "settlers.lifecycle", "settlers.needs", "vegetation.herbaceous", "water", "world.terraforming.outcrops",
                 "world.terraforming.sheet_requests", "world.terraforming.stockpiles",
                 "world.terraforming.work_orders", "world.terrain",
             ],

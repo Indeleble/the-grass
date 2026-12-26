@@ -63,6 +63,7 @@ public sealed class GameSession : ICreationWorld
     private readonly ModFailureLog _failures = new();
     private readonly WorldTimeParameters _time;
     private readonly SessionWaterSettlement _settlement;
+    private readonly SessionWorldSystems _systems;
 
     private GameSession(SessionRequest request, IRegistrationOrder order)
     {
@@ -86,20 +87,8 @@ public sealed class GameSession : ICreationWorld
         var states = SessionStates.Build(game, new GameStatePublisher(channel));
 
         // Before the handlers: those of terraforming read the water.
-        var water = SessionWater.Mount(game, states.Terrain);
-        Water = water.Processes;
-        WaterSimulation = water.Simulation;
-        _settlement = new SessionWaterSettlement(game, states.Terrain, water);
-        RoadFootprints = new DeferredRoadFootprints(request.Ports.RoadFootprints);
-        Terraforming = SessionTerraforming.Mount(game, states, Water.Publication, RoadFootprints);
-        Roads = SessionRoads.Mount(game, states, Terraforming);
-
-        // The roads are mounted now; unless a host gave its own, terraforming reads them.
-        if (RoadFootprints.Target is AbsentRoadFootprints)
-        {
-            RoadFootprints.Target = Roads.Footprints;
-        }
-
+        _systems = SessionWorldSystems.Mount(game, states);
+        _settlement = new SessionWaterSettlement(game, states.Terrain, _systems.Water);
         SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
         Roads.Handle(Commands);
         Settlers = states.Settlers;
@@ -114,16 +103,14 @@ public sealed class GameSession : ICreationWorld
         // 7: processes.
         SimulationStep? step = null;
         var processes = SessionProcesses.Build(game, states, Commands, () => step!.StepCount);
-        processes.AddRange(Water.All);
-        processes.AddRange(Terraforming.Processes(Commands));
-        processes.AddRange(Roads.Processes);
+        processes.AddRange(_systems.Processes(Commands));
         processes.Add(ModHost);
         order.Reorder(processes);
         Processes = processes;
 
         // 8: publication.
         var publishers = SessionProcesses.Publishers(game, states, Terraforming, Commands, channel, order);
-        publishers.Register(water.Ceiling);
+        publishers.Register(_systems.Water.Ceiling);
         publishers.Register(Roads.Publisher);
         Publishers = publishers;
         Terrain = states.Terrain;
@@ -131,8 +118,7 @@ public sealed class GameSession : ICreationWorld
 
         // 9 and 10: the world and its saves.
         var hashed = SessionStates.Hashed(states, Terraforming);
-        hashed.Add(Water.State);
-        hashed.AddRange(Roads.States);
+        hashed.AddRange(_systems.States);
         hashed.AddRange(ModHost.SaveSections);
         order.Reorder(hashed);
         SessionStates.RequireSavable(hashed);
@@ -219,9 +205,9 @@ public sealed class GameSession : ICreationWorld
 
     internal TerrainGrid Terrain { get; }
 
-    internal WaterProcesses Water { get; }
+    internal WaterProcesses Water => _systems.Water.Processes;
 
-    internal WaterSimulation WaterSimulation { get; }
+    internal WaterSimulation WaterSimulation => _systems.Water.Simulation;
 
     /// <summary>Fills a game that has not run a step with its settled water (hydrology rule 16).</summary>
     /// <exception cref="InvalidOperationException">The game has run a step.</exception>
@@ -237,15 +223,17 @@ public sealed class GameSession : ICreationWorld
 
     internal RollPurposeRegistry Purposes { get; }
 
-    internal SessionTerraforming Terraforming { get; }
+    internal SessionTerraforming Terraforming => _systems.Terraforming;
 
-    internal SessionRoads Roads { get; }
+    internal SessionRoads Roads => _systems.Roads;
+
+    internal SessionVegetation Vegetation => _systems.Vegetation;
 
     /// <summary>What a view evaluates a roads plan with: the rules of the handlers and the readers of a capture.</summary>
     public RoadPlanning RoadPlanning => Roads.Planning;
 
     /// <summary>What terraforming reads the roads through; whoever mounts them sets its target.</summary>
-    internal DeferredRoadFootprints RoadFootprints { get; }
+    internal DeferredRoadFootprints RoadFootprints => _systems.RoadFootprints;
 
     CommandQueue ICreationWorld.Commands => Commands;
 
