@@ -243,7 +243,7 @@ internal sealed class PlanJunctionSet
         stop.Kind == RoadStopKind.ExistingNode ? _roads.Node(new RoadNodeId(stop.EntityId)).Position : stop.Position;
 
     /// <summary>
-    /// The stops the build makes a node at. A stop that only pieces reusing a road reach splits nothing: the build
+    /// The stops the build makes a node at. A new stop that only pieces reusing a road reach is none of them: the build
     /// makes its nodes at the ends of the pieces it lays (BuildRoadHandler).
     /// </summary>
     public static List<RoadStop> BuiltStops(IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
@@ -251,7 +251,7 @@ internal sealed class PlanJunctionSet
         // Only looked up, never walked.
         var ends = plan.SelectMany(edge => new[] { edge.From, edge.To }).ToHashSet();
 
-        return [.. planStops.Where(stop => stop.Kind != RoadStopKind.OnSection || ends.Contains(RoadPlanJunctions.Normal(stop)))];
+        return [.. planStops.Where(stop => stop.Kind == RoadStopKind.ExistingNode || ends.Contains(RoadPlanJunctions.Normal(stop)))];
     }
 
     // The roads of the network at the nodes of the plan, split where the plan adds a node on them. Returns the
