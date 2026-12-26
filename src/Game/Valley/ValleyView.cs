@@ -45,6 +45,9 @@ public partial class ValleyView : Node3D
     private WaterSurfaceView _water = null!;
     private Action? _attachWater;
     private Func<MeshInstance3D>? _skirtSource;
+    private MeshInstance3D? _skirt;
+    private SkirtStaleness? _skirtStaleness;
+    private ViewMirror? _mirror;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
     private Action? _writeRoadSample;
@@ -123,6 +126,11 @@ public partial class ValleyView : Node3D
 
     public override void _ExitTree()
     {
+        if (_mirror is not null)
+        {
+            _mirror.ChunkApplied -= _skirtStaleness!.Mark;
+        }
+
         _uploader?.Dispose();
         _probe?.Dispose();
 
@@ -163,6 +171,9 @@ public partial class ValleyView : Node3D
 #endif
 
         _uploader = new TerrainUploader(_terrain, mirror, source, limits);
+        _mirror = mirror;
+        _skirtStaleness = new SkirtStaleness(layout);
+        mirror.ChunkApplied += _skirtStaleness.Mark;
         var water = new WaterCeilingMirror(layout);
         var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
         _previewWorker = new PreviewWorker();
@@ -231,16 +242,30 @@ public partial class ValleyView : Node3D
 
     private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
 
-    // Once, after the terrain is built: the skirt copies the edge cells of the replica out to the view distance.
+    // The skirt copies the edge cells of the replica out to the view distance: once the terrain is built, and again when
+    // those cells change. The first build takes the mark left by the full snapshot with it.
     private void BuildSkirt()
     {
-        if (_skirtSource is null || !_feed!.Built)
+        if (!_feed!.Built)
         {
             return;
         }
 
-        AddChild(_skirtSource());
-        _skirtSource = null;
+        var stale = _skirtStaleness!.TakeStale();
+        if (_skirt is not null && !stale)
+        {
+            return;
+        }
+
+        // Out of the tree before the new one goes in: there are never two, and the name stays.
+        if (_skirt is not null)
+        {
+            RemoveChild(_skirt);
+            _skirt.QueueFree();
+        }
+
+        _skirt = _skirtSource!();
+        AddChild(_skirt);
     }
 
     private static CaptureBuilder CaptureBuilderOf(HostedGame game)

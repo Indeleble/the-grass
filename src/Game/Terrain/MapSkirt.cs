@@ -8,7 +8,8 @@ namespace TheGrass.Game.Terrain;
 /// <summary>
 /// The skirt of the map (ADR-0017 D6): flat ground around the drawn terrain, out to the view distance, at the height and
 /// colour of the nearest edge cell. It replaces the engine's plain background, which left a dark wall between the edge and
-/// a floor at height 0. Built once from the replica; it has no simulation, plants or water and is not part of picking.
+/// a floor at height 0. Built from the replica, and again when its edge cells change (see
+/// <see cref="SkirtStaleness"/>); it has no simulation, plants or water and is not part of picking.
 /// </summary>
 public static class MapSkirt
 {
