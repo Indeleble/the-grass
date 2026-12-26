@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
@@ -107,6 +109,90 @@ public sealed class JunctionBranchesTests
 
         // CA-H126-1
         Assert.True(rejected == 0, $"{rejected} rejected of {tried}");
+    }
+
+    // CA-H126-2: the road is moved past others not begun, whose platform changes with it, on steep slopes and at any angle.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void Move_ARoadOfAJunctionAnywhere_IsAppliedWhereverItCouldBeDrawnAfresh()
+    {
+        const int Trials = 400;
+        var results = new ConcurrentBag<(int Trial, bool Fits, bool IsAccepted, bool IsApplied)>();
+        Parallel.For(0, Trials, new() { MaxDegreeOfParallelism = 4 }, trial =>
+        {
+            if (MoveAtRandom(trial) is { } result)
+            {
+                results.Add((trial, result.Fits, result.IsAccepted, result.IsApplied));
+            }
+        });
+
+        var faults = results.Where(result => result.IsAccepted != result.IsApplied || result.Fits != result.IsApplied).Order();
+        Assert.True(!faults.Any(), $"{faults.Count()} of {results.Count}\n{string.Join("\n", faults)}");
+        Assert.InRange(results.Count(result => result.IsApplied), Trials / 20, Trials);
+    }
+
+    // Null if the roads cannot be drawn to begin with.
+    private static (bool Fits, bool IsAccepted, bool IsApplied)? MoveAtRandom(int trial)
+    {
+        var random = new Random(1_260 + trial);
+        var (east, south) = (random.Next(-200, 201), random.Next(-200, 201));
+        int Slope(int x, int z) => (int)(((long)x * east / 100) + ((long)z * south / 100));
+        RoadPlan To(Mm2 end, Mm2 heightAt) =>
+            Sloped(Node, end, Ground + Slope(Node.X, Node.Z), Ground + Slope(heightAt.X, heightAt.Z));
+        Mm2 Anywhere() => new(random.Next(12_000, 54_001), random.Next(12_000, 54_001));
+        var finished = random.Next(0, 3);
+        Mm2[] ends = [.. Enumerable.Range(0, random.Next(3, 5)).Select(_ => Anywhere())];
+        var (moved, to) = (ends[^1], Anywhere());
+        bool Draws(CutUnfinishedRoadGame game, IEnumerable<Mm2> some) => some.All(end => game.Build(To(end, end)).Applied);
+        var (game, afresh) = (new CutUnfinishedRoadGame(Slope), new CutUnfinishedRoadGame(Slope));
+        if (!Draws(game, ends.Take(finished)) || !Draws(afresh, ends.Take(finished)))
+        {
+            return null;
+        }
+
+        game.Run(StepsToBuild);
+        afresh.Run(StepsToBuild);
+
+        // An end close to another road joins it instead.
+        if (!Draws(game, ends.Skip(finished)) || !EndsAt(game, moved))
+        {
+            return null;
+        }
+
+        var fits = Draws(afresh, ends.Skip(finished).SkipLast(1)) && DrawsOne(afresh, To(to, moved), to);
+        var node = game.NodeAt(moved);
+        var isAccepted = RoadPlanLimits.IsConfirmable(game.PreviewMove(node, to));
+
+        return (fits, isAccepted, game.Move(node, to).Applied);
+    }
+
+    // One that would join or cut another road cannot be moved there, though it could be drawn.
+    private static bool DrawsOne(CutUnfinishedRoadGame game, RoadPlan plan, Mm2 end)
+    {
+        var before = game.Live.Count();
+
+        return game.Build(plan).Applied && game.Live.Count() == before + 1 && EndsAt(game, end);
+    }
+
+    private static bool EndsAt(CutUnfinishedRoadGame game, Mm2 at) =>
+        game.Live.Any(section => game.Network.Node(section.End).Position == at);
+
+    // CA-H126-3: past the junction the strip of the other is still in the way.
+    [Theory]
+    [InlineData(12_000, 35_000)]
+    [InlineData(50_000, 53_000)]
+    public void Move_ARoadOntoTheStripOfAnotherNotBegun_IsRejected(int x, int z)
+    {
+        var game = new CutUnfinishedRoadGame(Hillside);
+        Array.ForEach([0, 1, 2], way => game.Lay(PlanOf(way)));
+        game.Lay(Along(new(40_000, 50_000), new(54_000, 38_000)));
+        var before = game.Hash();
+        var node = game.NodeAt(Ways[2].End);
+
+        Assert.False(RoadPlanLimits.IsConfirmable(game.PreviewMove(node, new(x, z))));
+        Assert.False(game.Move(node, new(x, z)).Applied);
+
+        Assert.Equal(before, game.Hash());
     }
 
     // False if a move is rejected, which changes nothing.
