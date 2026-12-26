@@ -7,7 +7,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
-using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Tests.Resources;
