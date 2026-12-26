@@ -1,47 +1,36 @@
-# Revisión previa: r852-hidro-053 (`main...sesion/r852-hidro-053`, `5ccd4e50`)
+# Revisión previa: r852-hidro-053 (`main...sesion/r852-hidro-053`, `23c849ff`)
 
-> **Fecha**: 2026-12-26 · **Sesión**: r853 (solo lectura, sin `dotnet`, arnés ni subagentes) · **Pasada**: 2.ª, completa sobre toda la rama
+> **Fecha**: 2026-12-26 · **Sesión**: r853 (solo lectura, sin `dotnet`, arnés ni subagentes) · **Pasada**: 3.ª, completa sobre toda la rama
 > **Historia**: hidrología 053, contratos de `RequestSheet` y `Load` del solver (TD-426)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-H1 a H5 de la 1.ª pasada (`8eb4dbe8`) están arreglados. Queda un menor, anterior a la rama, que la 1.ª pasada no vio. La deuda pendiente es ese mismo H6.
+H1 a H5 (1.ª pasada) y H6 (2.ª pasada, `using` sin uso en `SolverFailureTests.cs`, quitado en `23c849ff`) están arreglados. No hay hallazgos nuevos.
 
-## Hallazgos
-**H6 (menor, anterior a la rama). `using` sin uso.** `tests/Simulation.Tests/Water/SolverFailureTests.cs:2`, `using TheGrass.Simulation.Geometry;`.
-- El archivo no usa ningún tipo de ese espacio de nombres, que además no tiene métodos de extensión ni hay `global using`. Viene de `3e6ae2ab` (hidrología 041) y la rama toca el archivo.
-- La 1.ª pasada dijo «ninguno» y era un error. La ficha dice «IDE0005 sin avisos»: conviene comprobar que esa pasada incluye `tests/`.
-- Arreglo: quitar la línea, en un commit `refactor(...)`.
-
-## H1 a H5
-- **H1:** gemela y GPU solo copian en el acto si el paso ha empezado desde la carga (`_begunSinceLoad`, `_begunStep`). Con test en la gemela y en `sheet-of-a-past-step`, que comparan el agua.
-- **H2:** los cinco métodos de la gemela lanzan tras un fallo, como la GPU; `FailedAdvance_RefusesSheetsAndSummaries` cubre los cinco.
-- **H3:** `load-after-failure-mid-step` carga con el solver inválido y subpasos pendientes, y comprueba antes que lo está.
-- **H4:** `IWaterSolver` y la ficha, al día. No veo otros comentarios desfasados.
-- **H5:** `AssertSameState` y `Throws<T>` en un solo sitio, en un commit `refactor(...)`.
-
-## Comprobado, sin hallazgos
-- **Contrato:** gemela y GPU rechazan lo mismo (lámina de un paso pasado, `Load` a medias con el solver sano, todo con el solver inválido). `Load` lanza antes de tocar nada.
-- **Llamadores de lámina:** `water.publish` va después de `water.step` y es el único que pide, siempre el paso recién empezado. No puede lanzar.
-- **Lanzamientos nuevos de la gemela:** quien toma resúmenes o lámina (`WaterSimulation`, `WaterPublication`, el guardado) solo llega con un solver sano o con uno en el que la partida ya había lanzado.
-- **Llamadores de `Load`:** el constructor de `WaterSimulation`, el guardado y el asentamiento, en frontera de paso.
-- **Carga tras fallo:** la gemela limpia `_failed`; la GPU admite `Load` con `_failure` puesto y olvida el último paso en `Clear`.
+## Comprobado
+- **Contrato gemela/GPU:** rechazan lo mismo: lámina de un paso pasado desde la última carga, `Load` a medias con el solver sano y, con el solver inválido, avanzar, comenzar, exportar y pedir o tomar resumen y lámina. Las dos copian en el acto solo un paso comenzado desde la carga y terminado. `Load` lanza antes de tocar nada.
+- **Llamadores de lámina:** al solver solo pide `WaterPublication.Publish`, después de `water.step` y por el paso recién comenzado. `water.publish` y `terraforming.sheet_requests` llaman a `WaterPublication.RequestSheet`, que solo marca una bandera. Ninguno puede pedir un paso pasado.
+- **Llamadores de `Load`:** el constructor de `WaterSimulation`, el guardado y el asentamiento, en frontera de paso. `water.step` avanza el paso entero en la misma llamada.
+- **Lanzamientos nuevos por solver inválido:** quien toma resúmenes o lámina solo llega con un solver sano o con uno en el que la partida ya había lanzado.
+- **Carga tras fallo:** la gemela limpia `_failed` y los subpasos pendientes; la GPU admite `Load` con `_failure` puesto y olvida el último paso en `Clear`. Cubierto por `LoadAfterAFailure_...` y `load-after-failure-mid-step`.
 - **Envoltorios:** `RiverlessWaterSolver` y `RenderThreadWaterSolver` delegan sin más.
-- **`using`:** en los otros 11 `.cs` de la rama no veo ninguno sin uso (por lectura).
+- **`using`:** revisados por lectura en los `.cs` de la rama, `tests/` incluido; ninguno sin uso. El `Geometry` de `CpuWaterSolverDeterminismTests.cs` se usa (`GridCell`).
+- **Comentarios:** `IWaterSolver`, las dos implementaciones, los tests y el arnés describen lo que hace el código.
 - **TDD:** `test(...)` antes que `feat(...)` y que `fix(...)`, con fallo inicial de aserción. 4 archivos de producción.
 
 ## Filtro sin modelo y estado
-- `comprobar-premisas.ps1` (`src/Simulation/Water`): sin hallazgos. `comprobar-historia.ps1 -Rama`: sin problemas.
+- `comprobar-premisas.ps1` (worktree de r852) y `comprobar-historia.ps1` (ficha 053): sin problemas.
 - `git merge-tree` con `main`: sin conflictos. Worktree de r852 limpio.
-- **No he ejecutado tests ni el arnés.** Las cifras en verde son las de la ficha.
+- **No he ejecutado tests, build ni arnés.** Las cifras en verde son las de la ficha, anteriores a `23c849ff`, que solo quita esa línea.
 
-## Deuda
-- **TD-426 (EXACTA):** sus tres partes están atendidas. Se cierra al integrar.
-- **TD-434 (EXACTA) y TD-452 (CARPETA):** la rama no cumple sus disparadores (falta el molino y el saldo de agua).
+## Deuda (`comprobar-deuda.ps1 -Rama`, 5 entradas)
+- **TD-426 (EXACTA):** pagada; se cierra al integrar.
+- **TD-434 (EXACTA):** no se puede ahora (no hay molino ni lectura de caudal). Disparador: la historia o épica que traiga el molino.
+- **TD-452 (CARPETA):** disparador no cumplido (la rama no toca el resumen ni el saldo de agua). Destino en el registro: historia 036.
+- **TD-485 y TD-490 (CARPETA):** con destino en la historia 046b.
 
 ## Para la principal
-- Tras quitar el `using`, repaso solo de eso.
-- Al integrar: cerrar TD-426 y pasar la fila 053 de la épica (dice `Lista`) a `Implementada`.
-- Destinos del triaje del 2026-12-24: en la 1.ª pasada, la historia 036 no citaba TD-452 y `obras-hidraulicas` no tenía la fila del molino (TD-434). No lo he vuelto a mirar.
+- Al integrar: cerrar TD-426 y pasar la fila 053 de la épica a `Implementada`.
+- Sin comprobar desde la 1.ª pasada: si la historia 036 cita TD-452 y si `obras-hidraulicas` tiene la fila del molino (TD-434).
