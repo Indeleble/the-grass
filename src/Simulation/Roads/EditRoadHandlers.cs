@@ -99,6 +99,7 @@ public sealed class MoveNodeHandler(
             }
         }
 
+        RoadEliminations.MakeBanksAgain(network, orders, sections);
         return node.Value;
     }
 
@@ -348,7 +349,12 @@ public sealed class DeleteSegmentHandler(RoadNetwork network, IRoadWorkOrders or
 
     public long Apply(in DeleteSegmentCommand command, in CommandContext context)
     {
+        // With the works that were replacing it, which end too.
+        var ended = new[] { command.Section, network.ReplacementOf(command.Section) }.OfType<RoadSectionId>()
+            .Select(network.Section)
+            .ToList();
         RoadEliminations.End(network, orders, command.Section);
+        RoadEliminations.MakeBanksAgain(network, orders, ended);
 
         return 0;
     }
@@ -373,7 +379,8 @@ public sealed class DismantleRoadHandler(RoadNetwork network, IRoadWorkOrders or
 
     public long Apply(in DismantleRoadCommand command, in CommandContext context)
     {
-        foreach (var id in LiveSectionsOf(command.Road))
+        var sections = LiveSectionsOf(command.Road);
+        foreach (var id in sections)
         {
             // Ending one may already have ended another: the works that were replacing it.
             if (network.HasLiveSection(id))
@@ -382,6 +389,7 @@ public sealed class DismantleRoadHandler(RoadNetwork network, IRoadWorkOrders or
             }
         }
 
+        RoadEliminations.MakeBanksAgain(network, orders, [.. sections.Select(network.Section)]);
         return 0;
     }
 
@@ -441,6 +449,29 @@ internal static class RoadEliminations
                 break;
         }
     }
+
+    /// <summary>The sections that share a road or a node with those that ended make the banks they had left to them, if
+    /// their works have not begun. Only after all of them have ended.</summary>
+    public static void MakeBanksAgain(RoadNetwork network, IRoadWorkOrders orders, IReadOnlyList<RoadSection> ended)
+    {
+        ImmutableArray<WorkOrderId> cancelled = [.. ended.Select(section => network.WorkOrderOf(section.Id)).OfType<WorkOrderId>()];
+        var ofTheirRoads = ended.Select(section => section.Road).Distinct()
+            .SelectMany(road => network.SectionsOf(road).ToArray())
+            .Where(network.HasLiveSection);
+        var atTheirNodes = ended.SelectMany(section => new[] { section.Start, section.End }).Distinct()
+            .SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(network, node))
+            .Select(section => section.Id);
+        foreach (var id in ofTheirRoads.Concat(atTheirNodes).Distinct().Order())
+        {
+            if (network.WorkOrderOf(id) is { } order && orders.MakeBanksAgain(order, cancelled, StripOf(network, id)) is { } again)
+            {
+                network.RememberWorkOrder(id, again);
+            }
+        }
+    }
+
+    private static Func<GridShape, IReadOnlyCollection<CellIndex>> StripOf(RoadNetwork network, RoadSectionId id) =>
+        shape => [.. RoadPlanSurface.StripCells(shape, network.Axis(id), network.Section(id).WidthMm)];
 
     private static void Cancel(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id)
     {

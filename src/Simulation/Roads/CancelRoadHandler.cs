@@ -22,7 +22,8 @@ public sealed class CancelRoadHandler(RoadNetwork network, IRoadWorkOrders order
 
     public long Apply(in CancelRoadCommand command, in CommandContext context)
     {
-        foreach (var id in Cancellable(command.Road))
+        var sections = Cancellable(command.Road);
+        foreach (var id in sections)
         {
             if (network.WorkOrderOf(id) is { } order && orders.CanCancel(order))
             {
@@ -32,6 +33,7 @@ public sealed class CancelRoadHandler(RoadNetwork network, IRoadWorkOrders order
             network.Transition(id, RoadSectionState.Cancelled);
         }
 
+        RoadEliminations.MakeBanksAgain(network, orders, [.. sections.Select(network.Section)]);
         return 0;
     }
 
