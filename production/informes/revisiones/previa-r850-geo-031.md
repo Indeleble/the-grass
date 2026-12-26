@@ -1,37 +1,36 @@
 # Revisión previa: r850-geo-031 (geometria-compartida 031 y 027)
 
-Fecha: 2026-12-26 · Revisado: `main...sesion/r850-geo-031` hasta `b7989076`, pasada completa, solo lectura, sin `dotnet`. Sustituye a las anteriores (hasta `bc8d3f97`).
+Fecha: 2026-12-26 · Revisado: `main...sesion/r850-geo-031` hasta `1eea19e7`, solo lectura, sin `dotnet`. Sustituye a las anteriores (hasta `b7989076`).
 
 Veredicto: CON DEFECTOS
 Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1 (m9)
+Deuda solucionable pendiente: 1 (m10)
 
-El código de producción está limpio. Queda un método de 5 parámetros en un test que la rama toca.
+El código y los tests están limpios. Queda una cifra desfasada en una ficha.
 
 ## Hallazgo
-- **m9 · menor** · `tests/Simulation.Tests/Roads/JunctionContinuedBranchTests.cs:481-482` · `Bent(headingDegrees, firstMm, throughAnArc, turnDegrees, lastMm)` tiene 5 parámetros. Es anterior a la rama, pero está en un archivo que la rama toca (`:248`) y cabe en ella (los tests no cuentan para el tope). La pasada anterior dijo que no quedaba ninguno: era un error. Escenario: quien añada otra variante del tramo doblado suma un sexto argumento posicional, y las llamadas como `Bent(-90, 1_000, ..., turnDegrees, lastMm: 1_000)` ya cuestan leer.
-  Arreglo: bajar a 4, por ejemplo juntando `throughAnArc` y `turnDegrees` en un `readonly record struct` privado. En commit `refactor(...)`, sin cambiar valores ni aserciones, y anotado en las fichas como excepción a CA-G031-2 y CA-G027-4.
+- **m10 · menor** · `production/stories/geometria-compartida/historia-027-partir-el-constructor-de-uniones.md:19` · CA-G027-3 dice que `JunctionCorners.cs` tiene 259 líneas; tras `1eea19e7` (`Taper`) tiene 265. Escenario: al cerrar la historia se comprueba el criterio contra una cifra que no es la del archivo.
+  Arreglo: cambiar 259 por 265. Sigue por debajo de 300.
+
+## m9: cerrado en `1eea19e7`
+- `Bent` y las dos `TeeAt` pasan a 4 parámetros (`Bend`, `RoadPoint`); los valores de todas las llamadas son los de antes.
+- `LowestOuter`, `Taper`, `RandomBranches`, `AssertPartitionOrOverlap` y `AssertOnItsAxisFromBothEnds` son extracciones: mismas condiciones, mismas aserciones y mismo orden de llamadas al azar.
 
 ## Comportamiento: sin cambios
-- 031: cuerpos movidos con las mismas condiciones y orden; `Prepare` y `FarthestOn`, partidos, dan los mismos resultados y motivos (`AngleReason`, `OverlapReason`).
-- 027: `Of`, `Between`, `CutsOf`, `CutOf`, `RadiusOf` y `RoundingOf` conservan las condiciones. `OpeningOf` solo adelanta cálculos puros. `BranchesOf` mantiene el orden (anillo y luego tomadas enteras).
-- `FromRing` y `Prepare` devuelven pareja con los mismos motivos; `Build` de 4 parámetros devuelve lo mismo. No quedan llamadas a los miembros movidos ni a la sobrecarga con `out`.
-- Tests: tres llamadas pasan a `BuildOrReason`; las comprobaciones no cambian.
-- Batería, build y hashes: los que anotan las fichas; no se repiten.
+- 031: cuerpos movidos con las mismas condiciones y orden; `Prepare` y `FarthestOn`, partidos, dan los mismos resultados y motivos.
+- 027: `FromRing`, `Prepare` y `BuildOrReason` devuelven pareja con los motivos de antes; las ramas salen en el mismo orden.
+- `comprobar-premisas.ps1` en el worktree de la rama: sin hallazgos. Batería, formato y hashes: los que anotan las fichas; no se repiten. La comprobación con SimCli es anterior a `1eea19e7`, que solo extrae métodos.
 
 ## Lo pedido
-- `FarthestOn`: ya no necesita excepción (`SidesOf`, `FarthestOfSegment`).
-- 5 parámetros: ninguno en producción (`JunctionDraft` y `Round` son registros de datos); en tests, solo m9.
-- Archivos de producción: `JunctionBuilder.cs` 248 líneas, `JunctionCorners.cs` 259, `LooseEnds.cs` 298, `LooseEndCorners.cs` 108. Cinco tocados, dentro del tope.
-- `using` de los siete `.cs`: no veo ninguno sin uso (leídos, sin compilar).
+- `FarthestOn`: no necesita excepción (`SidesOf`, `FarthestOfSegment`).
+- Ningún método de los archivos tocados pasa de 4 parámetros ni, por lectura, de 30 líneas. `JunctionDraft` y `Round` son registros de datos.
+- `using` de los siete `.cs`: ninguno sin uso (leídos, sin compilar).
+- Producción: cinco archivos, dentro del tope. `JunctionBuilder.cs` 248 líneas, `JunctionCorners.cs` 265, `LooseEnds.cs` 298, `LooseEndCorners.cs` 108.
+- Deuda: el cierre de TD-246 se sostiene por lectura; TD-247 ya no cita `JunctionBuilder.cs`.
 
-## Registro de deuda (m7 y m8): cerrados en `b7989076`
-- TD-246: el cierre se sostiene por lectura. `BranchCut` guarda el corte; `RoadPlanEvaluator.Overlaps` y `PlanOverlaps` miran pasado el corte (`CurveBranches.Touch`), y su umbral (media suma de anchos) es el de `SideBySideRoads.AreOnTop`. Ningún test fija este caso.
-- TD-247 ya no cita `JunctionBuilder.cs`; TD-214 lo conserva con razón (la 029 toca `CoreRadius`).
-
-## Queda apuntado (no se puede en esta rama)
-- `CompoundJunction.cs` (más de 300 líneas; `OuterRing` pasa de 30): historia 029 (CA-G029-2). Con esta rama pasaría de 6 archivos.
-- TD-214: historia 028. TD-242: historia 032 (cambia comportamiento). TD-247: historia 029.
+## Queda apuntado (con destino)
+- `CompoundJunction.cs` tiene 440 líneas (más de 300, anterior a la rama): historia 029 (CA-G029-2, TD-247). La 029 depende de esta rama sin integrar y de la 028, que no está hecha.
+- TD-214: historia 028. TD-242: historia 032 (cambia comportamiento).
 
 ## Para el repaso
-Solo el commit de m9 y sus notas en las fichas. Basta la batería filtrada de `JunctionContinuedBranchTests`.
+Solo la cifra de m10. No hace falta ninguna batería.
