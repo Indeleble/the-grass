@@ -233,8 +233,15 @@ public static class WaterSources
         }
     }
 
-    // The edited cells count too: their chunk has to be computed (agua-nucleo §8).
-    private static IEnumerable<CellIndex> Cells(WaterStepInput input)
+    /// <summary>Every cell an entry names, outlets aside: both solvers activate their chunks from it. The edited
+    /// cells count too, as their chunk has to be computed (agua-nucleo §8).</summary>
+    public static IEnumerable<CellIndex> Cells(WaterStepInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return CellsOfEntries(input);
+    }
+
+    private static IEnumerable<CellIndex> CellsOfEntries(WaterStepInput input)
     {
         foreach (var edit in input.ElevationEdits)
         {
