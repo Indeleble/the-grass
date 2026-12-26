@@ -48,7 +48,7 @@ public sealed partial class CurveNodeBesideACrossingTests
     }
 
     // The same line, whole and with a node on it: no chord of it goes beside the road, so no piece of it is that road.
-    [Theory(Skip = WaitsFor079)]
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void StraightBranchWithANodeOnIt_IsNotReused(bool drawnBackwards)

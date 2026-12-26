@@ -1,7 +1,8 @@
 # Historia 079: El plano manda un tramo por cada par de nodos (dos nodos por curva generada)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (041 y 079b-5 integradas el 2026-12-26; recontar antes de empezar: 5 archivos según r863, ver «Archivos»). La 079b, `r774` y `r778` ya están en `main` (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
+> **Rama**: `sesion/r888-079`
+> **Estado**: En curso (041 y 079b-5 integradas el 2026-12-26; recontar antes de empezar: 5 archivos según r863, ver «Archivos»). La 079b, `r774` y `r778` ya están en `main` (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
 > **Capa**: Presentación y Núcleo (CA-7b, `SectionEnds.cs`; previa r619, m3)
 > **Tipo**: Lógica (con captura: cambia lo que se ve en los nodos)
 > **Estimación**: S-M
@@ -53,6 +54,8 @@
 
 La 074 y la 079b ya están en `main`; lo que r789 pedía comprobar al empezar sobre los grupos de la 074 está hecho y escrito en CA-7b. Al empezar se repite solo el recuento, contra el `main` que tenga la 041.
 
+**Recuento de r888 (2026-12-26, contra `main` `d382b854`, con la 041 integrada): 5** (1 a 4 y 7). `PlanGhost.cs`, `PlanMarkModel.cs` y `PlanMarkBuilder.cs` ya reúnen los tramos por trazo y no cambian.
+
 ## Coste (aviso para la 076)
 Partir no abarata el fantasma por sí solo: `RoadPlanPieces.Of` sigue recorriendo el plano entero, y con 39 tramos en vez de 1 el cruce de cada tramo con los demás (`SectionResolver.PlanCrossingsWith`) pasa de unas 18 000 comprobaciones de cuerdas (el trazo consigo mismo) a unas 50 000 (estimación r588, sin medir). La geometría puede salir igual o peor hasta la 056; la malla debería bajar mucho (piezas de unos 14 vértices en vez de una de 380). CA-8 lo mide.
 
@@ -79,6 +82,12 @@ P2, P3 y P6b están en la regla 11 (`especificacion.md:251`, «Cambio admin 2026
 - Depende también de la **041** (r863): sin ella las marcas del plano toman la clase de otro trazo.
 - Depende también de la **079b-5** (antes o a la vez; CA-H079-7d).
 - Desbloquea: 076 y 080. En serie con 051 y 069 por `RoadPlanAssembler.cs` y `RoadPlanController.cs`.
+
+## Evidencias
+**Fallo inicial** (sin tocar `src/`):
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanCurveNodes|FullyQualifiedName~MagnetAnnouncement"`: 9 fallan. CA-1 `AKinkOf90Degrees…` Expected `[[0], [1], [0]]`, Actual `[[0, 1, 0]]` (1 tramo); CA-2 `AnEngagedKink…` Expected 6 tramos, Actual 2; CA-3 `TwoArcsInCurveMode…(2000)` Expected 2, Actual 1; CA-6 `TheGhostOfThePlanOfCA83…` Expected 39 piezas, Actual 1; imán `OnTheLineOfTheStrokeInProgress…(-30,5)` Expected `TJunction`, Actual `CannotJoin`.
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadPlanFromTheTool|FullyQualifiedName~RoadPlanCurveNodeEnd|(FullyQualifiedName~CurveNodeBesideACrossing&Category!=Slow)"`: 25 fallan. CA-7b `NodeOfACurveOnTheAxis…UnderTheSpacing…` Expected `(NewNode, P)`, Actual `(ExistingNode, …)`; `FreeEnd…` Expected `NewNode` en P, Actual `OnSection` en el pie; CA-7d los 8 casos que tenían `Skip` (`overlap`, `min_ring`, `reused_road`); CA-10 `RingDrawnInOneStroke…` `min_ring`; CA-7 y CA-7c sin `node_spacing` o con `min_ring`.
+- Ya pasaban y protegen: CA-7b (e), CA-10 a la inversa, la clase y el eje de CA-4.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

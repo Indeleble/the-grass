@@ -15,15 +15,10 @@ namespace TheGrass.Simulation.Tests.Roads;
 // (rule 11; ADR-0016 D4 and D8). The plans are written by hand and already split, one section per pair of nodes; the
 // widths, the spacing and the shape of the junctions are read from data/. North is −Z, and headings turn from east to
 // south.
-// A node of a curve that touches the road it crosses beside is taken today for a loose end and moved onto that road
-// («Unión de extremos», SectionEnds): CA-H079-7b of story 079 lets it stay. Until then those plans never reach the
-// junctions as drawn, so their tests through the evaluator wait for it, and the same plans are looked at here on the
-// junctions alone (OnTheJunctions).
+// The same plans are looked at through the evaluator, where a node of a curve that touches the road it crosses beside
+// stays where it is (CA-H079-7b), and on the junctions alone (OnTheJunctions).
 public sealed partial class CurveNodeBesideACrossingTests
 {
-    private const string WaitsFor079 =
-        "CA-H079-7b (story 079, SectionEnds): a node of a curve that touches a road is still moved onto it as a loose end.";
-
     private static readonly Mm2 X = new(100_000, 100_000);
 
     private static RoadPlanRules Rules => RoadRulesOfData.Rules;
@@ -79,7 +74,7 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertBuildable(Preview(Crossing(35, OutOfTouchMm, AwayFromB, tee)));
     }
 
-    [Theory(Skip = WaitsFor079)]
+    [Theory]
     [InlineData(false, 0)]
     [InlineData(false, 600)]
     [InlineData(true, 0)]
@@ -89,13 +84,13 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertBuildable(Preview(Crossing(35, TwoMetres + beyondTwoMetresMm, AwayFromB, tee)));
     }
 
-    [Fact(Skip = WaitsFor079)]
+    [Fact]
     public void BothBranchesRounded_AtRightAngles_IsBuildable()
     {
         AssertBuildable(Preview(BothRounded(Widest, 90, 2_500)));
     }
 
-    [Fact(Skip = WaitsFor079)]
+    [Fact]
     public void BothBranchesRounded_At35Degrees_DoesNotOverlap()
     {
         AssertNoOverlap(Preview(BothRounded(Narrowest, 35, TwoMetres)));
@@ -121,7 +116,7 @@ public sealed partial class CurveNodeBesideACrossingTests
     [Fact]
     public void NodeOfACurveBesideABuiltRoad_IsBuilt() => AssertBuiltOverR(OutOfReuseMm);
 
-    [Fact(Skip = WaitsFor079)]
+    [Fact]
     public void NodeOfACurveTwoMetresAlongABuiltRoad_IsBuilt() => AssertBuiltOverR(TwoMetres);
 
     private static void AssertBuiltOverR(double nodeMm)

@@ -314,6 +314,43 @@ public class MagnetAnnouncementTests
         Assert.Equal(expected, announcement?.Join);
     }
 
+    // Story 079: the stroke in progress is split at its curves as well, so a T on one of its spans is read off its
+    // fitted line too.
+    [Theory]
+    [InlineData(-29.5, MagnetJoin.CannotJoin)]
+    [InlineData(-30.5, MagnetJoin.TJunction)]
+    public void OnTheLineOfTheStrokeInProgressNextToARoundedBend_TheAngleIsToTheFittedLine(double fromTheLine, MagnetJoin expected)
+    {
+        foreach (var (x, z) in new[] { (100, 100), (120, 100), BendOf60DegreesFrom(120, 100), (170, 120) })
+        {
+            _plan.PlacePoint(x, z);
+        }
+
+        PlaceAt(FootNextToTheBend, fromTheLine, metres: 12);
+        var foot = new MagnetResult(FootNextToTheBend, default, MagnetTarget.PlanSpan) { PointIndex = -1 };
+
+        var announcement = MagnetAnnouncement.Of(foot, _plan, Publish(), Rules, WithTheClick(foot));
+
+        Assert.Equal(expected, announcement?.Join);
+    }
+
+    // Story 079 (guard): with a rounded bend in the stroke in progress as well, the section the click ends starts at a
+    // node of that curve, and the plan is still read as fitted.
+    [Theory]
+    [InlineData(-29.5, MagnetJoin.CannotJoin)]
+    [InlineData(-30.5, MagnetJoin.TJunction)]
+    public void AfterABendOfTheStrokeInProgress_TheAngleIsStillToTheFittedLine(double fromTheLine, MagnetJoin expected)
+    {
+        var stroke = FinishedStroke((100, 100), (120, 100), BendOf60DegreesFrom(120, 100));
+        var foot = new MagnetResult(FootNextToTheBend, default, MagnetTarget.PlanSpan) { Stroke = stroke, PointIndex = -1 };
+        _plan.PlacePoint(100, 112);
+        PlaceAt(FootNextToTheBend, fromTheLine, metres: 12);
+
+        var announcement = MagnetAnnouncement.Of(foot, _plan, Publish(), Rules, WithTheClick(foot));
+
+        Assert.Equal(expected, announcement?.Join);
+    }
+
     // CA-H046b-5: the new branch is read off the fitted stroke of the click as well, up to the cursor: a join to a
     // middle point of the plan still has its two branches and the new one.
     [Fact]
