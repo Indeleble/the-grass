@@ -3,10 +3,25 @@
 Fecha: 2026-12-27 · Sesión: r897-previa-r888 · Alcance: `git diff main...sesion/r888-079` (`f913071b`..`35009ecb`, 11 commits)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5 (0 serios, 3 medios, 2 menores)
-Deuda solucionable pendiente: 1 (M3)
+Hallazgos abiertos: 1 (0 serios, 0 medios, 1 menor: m6)
+Deuda solucionable pendiente: 1 (m6)
 
-No he encontrado ningún fallo de comportamiento demostrado. Lo que falta es probar CA-H079-4, que está marcado como cumplido sin estarlo, y un recorte de coste que cabe en la rama.
+Repaso del 2026-12-27 (r900-repaso-r888, commits `96a4116f`..`d4e1d5df`): los cinco hallazgos están cerrados y el descarte por caja no cambia resultados. Queda un menor nuevo, m6, que cabe en la vía corta. Leído el diff, sin compilar ni pasar tests; el verde, el hash y las medidas son los de la ficha.
+
+## Repaso de los arreglos
+- **M3, cuerdas (`SectionResolver.cs`, `ChordsThatMayMeet`): mismo resultado.** `Crossing` solo da punto si las dos cuerdas, con sus extremos, se cortan de verdad (signos enteros exactos; las colineales y las de longitud cero dan `null`). Si se cortan, sus cajas comparten ese punto, y `Meets` cuenta los bordes. El redondeo a 1 mm viene después de decidir. El orden de los pares (i, j) es el de antes.
+- **M3, nodos (`SectionEnds.cs`, `StreetAt`): mismo resultado.** Un pie a √2 mm o menos dista como mucho 1 mm en cada eje, y el margen es de 2. No contar el tramo siguiente es correcto: el nodo es su extremo, su pie está a distancia 0 y `JoinedEndAt` ya lo descartaba. Si alguna otra caja contiene el nodo, se hace la búsqueda completa de antes, con el mismo desempate.
+- **M1:** la tabla fija cada cambio de motivos y su número, y el test compara la tabla entera. La he sumado: 97 cambios (86 y 11 construibles), y todos los totales por motivo coinciden con la ficha.
+- **M2:** los 11 están identificados. `RoadPlanContacts` busca los contactos sin usar el evaluador, así que un plano construible con un solape lejos de un nodo hace fallar el test. Límite: si uno de los dos trazos está rechazado, basta con que alguno tenga `overlap`, `self_overlap`, `min_ring` o `junction_angle`, aunque sea por otro sitio. No es hallazgo: ese plano no se puede confirmar.
+- **m4 y m5:** cada uno tiene su test, y m4 está anotado como decisión propia.
+- La ficha dice que la principal aprobó reescribir CA-H079-4; no lo puedo comprobar desde aquí.
+
+### m6 · menor · las cajas del plano se calculan una vez por tramo · ABIERTO
+- `SectionEnds.cs:44` (constructor de `SectionContext`): cada tramo calcula las cajas de todos los ejes, y `RoadPlanTopology.cs:74` crea un contexto por tramo. En el plano de CA-83 son 39 veces las mismas 39 cajas, unas 16 000 visitas a vértices en cada movimiento, cuando bastan unas 400. No cambia resultados, solo gasta parte de lo que M3 ahorra (sin medir).
+- Arreglo: calcularlas una vez en `ResolveInItsOrder`, junto a `axes`, y pasarlas al constructor. De paso, `RoadPlanTopology.Near` puede usar `AxisBox.Of` en vez de repetir el bucle de mínimos y máximos. Toca `RoadPlanTopology.cs`, séptimo archivo de la 079: commit `refactor` aparte.
+
+# Primera revisión (r897-previa-r888)
+Texto original con el estado de cada hallazgo al día; los escenarios y arreglos de los cerrados están en `45aee0d0`.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` y `comprobar-historia.ps1 -Rama` (2 historias): sin hallazgos. Árbol de r888 limpio; `git merge-tree` con `main`, sin conflictos.
@@ -15,31 +30,24 @@ No he encontrado ningún fallo de comportamiento demostrado. Lo que falta es pro
 
 ## Hallazgos
 
-### M1 · medio · el test de CA-H079-4 acepta cualquier cambio de motivo · ABIERTO
+### M1 · medio · el test de CA-H079-4 acepta cualquier cambio de motivo · CERRADO (`96a4116f`)
 - `RoadPlanFromTheToolTests.cs:190`: si un trazo ya estaba rechazado y sigue rechazado, cualquier motivo vale (`RejectedForSomethingElse`). Esos casos no se imprimen (el filtro solo escribe `NowBuildable`, `NowOverlaps` y `Other`) y la aserción final no los mira.
 - El criterio pide los mismos motivos. La ficha lo marca `[x]` con 80 de 139 rechazados que no lo cumplen, y explica la causa («hay más nodos») sin desglose.
-- Escenario: un trazo con `overlap` y `min_ring` pasa a dar solo `node_spacing`. El test sigue verde. Si el `overlap` era real, al separar el nodo el jugador podría construir encima.
-- Arreglo: contar e imprimir cada paso «motivos de antes → de ahora» y fijar en el test los admitidos. Todo `overlap` o `self_overlap` que desaparezca se explica o se arregla. La ficha lleva la tabla, y el criterio se reescribe con el visto bueno de la principal.
 
-### M2 · medio · 5 de los 11 que pasan a construibles no están justificados · ABIERTO
+### M2 · medio · 5 de los 11 que pasan a construibles no están justificados · CERRADO (`96a4116f`)
 - La ficha dice que los 5 de `overlap` son «casi todos» de una unión pegada a una curva: al menos uno queda sin explicar.
 - `CuredByMoreNodes` (`:200`) admite también que desaparezcan `self_overlap` y `node_spacing`, que la ficha no menciona.
-- Escenario: un solape real que se pierde al partir el trazo se construye, y el test lo cuenta como mejora.
-- Arreglo: identificar los 5 (el test ya imprime intento y trazo), decir la causa de cada uno y comprobar en el test que las piezas de todo `NowBuildable` no se pisan. Quitar de `CuredByMoreNodes` los motivos que no salgan.
 
-### M3 · medio · parte del coste nuevo del fantasma se puede quitar aquí · ABIERTO (deuda solucionable)
+### M3 · medio · parte del coste nuevo del fantasma se puede quitar aquí · CERRADO (`506b6e83`)
 - `SectionResolver.cs:128-145`: cada tramo compara todas sus cuerdas con las de todos los demás, sin descartar por caja. Con 39 tramos en vez de 1, la 076 estima de unas 18 000 a unas 50 000 comprobaciones.
 - `SectionEnds.cs:218` (nuevo en esta rama): cada nodo de curva busca su pie en todos los tramos del plano, aunque solo valen los que estén a √2 mm.
-- Arreglo: descartar por caja envolvente en los dos sitios. El resultado no cambia: dos cuerdas con cajas disjuntas no se cruzan. Añade `SectionResolver.cs` (sexto archivo de la 079), así que va en commit `refactor` aparte o en una historia corta de esta rama. Después, repetir CA-H079-8.
 
-### m4 · menor · un trazo cuyo final toca su propio principio ahora se une a él, y la ficha no lo dice · ABIERTO
+### m4 · menor · un trazo cuyo final toca su propio principio ahora se une a él, y la ficha no lo dice · CERRADO (`96a4116f`)
 - Antes era un solo tramo y no podía unirse a sí mismo. Partido, su último tramo ve al primero como «otro tramo» (`RoadPlanEndJoins.cs:40`) y hace una T. Solo lo menciona el comentario del test (`:136`, «an end on its own stroke»).
 - La especificación (regla 11, «Unión de extremos») habla de «otro camino». Me parece lo razonable: es lo que ya pasa con dos trazos.
-- Arreglo: anotarlo como quinta decisión propia, con un test que lo fije.
 
-### m5 · menor · la excepción de los dos niveles no tiene test propio · ABIERTO
+### m5 · menor · la excepción de los dos niveles no tiene test propio · CERRADO (`96a4116f`)
 - `SectionEnds.cs`, `EndThatGoesOnFrom`: una pasarela que sigue recta a un camino no es nodo del plano. No hay ningún caso en `RoadPlanCurveNodeEndTests` ni he encontrado otro test que lo nombre.
-- Arreglo: un caso con pasarela y camino alineados en el mismo punto.
 
 ## Lo que pedía mirar el encargo
 
