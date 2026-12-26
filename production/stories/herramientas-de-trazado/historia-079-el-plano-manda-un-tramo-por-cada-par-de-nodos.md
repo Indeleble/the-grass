@@ -96,18 +96,18 @@ P2, P3 y P6b están en la regla 11 (`especificacion.md:251`, «Cambio admin 2026
 **CA-H079-4, medido** (200 planos con semilla, la mitad con caminos construidos; 315 trazos):
 - Eje: los arcos nuevos quedan a 2 mm o menos de los de antes. Se comparan los arcos y no sus cuerdas: media curva puede llevar menos cuerdas, y el eje muestreado se aparta hasta 7 mm en algún caso. El muestreo ya admite 10 mm por cuerda (`ArcSampling.ToleranceMm`).
 - Clase: los 165 trazos que se podían construir siguen pudiéndose. Las excepciones (1) a (3) no aparecen en esta muestra; el test las admite y las cuenta.
-- 62 siguen rechazados por lo mismo y **77 siguen rechazados, pero por otros motivos** (el criterio pedía los mismos): hay más nodos, y con ellos cambian `min_ring`, `node_spacing` y las uniones.
+- 59 siguen rechazados por lo mismo y **80 siguen rechazados, pero por otros motivos** (el criterio pedía los mismos): hay más nodos, y con ellos cambian `min_ring`, `node_spacing` y las uniones.
 - **11 pasan de rechazados a construibles**: 6 por anillos que daban `min_ring` y ya tienen tres nodos (CA-10), y 5 por `overlap`, casi todos de una unión pegada a una curva que antes no se podía dibujar.
 
 **Medida de CA-H079-8** (Release, plano de CA-83, un solo equipo, con otra sesión abierta): antes, 1 pieza; ahora, 39, con los mismos 380 vértices.
 
-| | Antes p50 / p95 | Ahora p50 / p95 (4 medidas) |
+| | Antes p50 / p95 | Ahora p50 / p95 (5 medidas) |
 |---|---|---|
-| Geometría | 5,0 / 5,8 ms | 5,5-7,1 / 11,1-11,8 ms |
+| Geometría | 5,0 / 5,8 ms | 4,8-7,1 / 11,1-12,4 ms |
 | De ella, ensamblar | 1,4 / 1,6 ms | 0,2-0,6 / 1,5-1,7 ms |
 | Malla | 1,5 / 2,9 ms | 0,5-0,7 / 0,8-0,9 ms |
 
-La geometría empeora, como avisaba «Coste», y la malla mejora. Lo recoge la 076.
+El p95 de la geometría se dobla, como avisaba «Coste», y la malla mejora. Lo recoge la 076.
 
 **Tests anteriores cambiados** (cambia el número de tramos, no la forma): en `RoadPlanAssemblerAnchorTests`, `KinksOnBothSides…` (2 a 6), `KinkOnlyOnItsOwnStroke…` (2 a 4) y `RightAngleWithoutAnchor…` (1 a 3; ahora se llama `…_IsRounded`); en `PlanConfirmationTests`, los dos del quiebro (1 a 3); en `PlanArcsAndAnchorsTests`, `AStrokeWithAnArc…`, `ARoundedStraightStroke…` y `AReversedStroke…`; en `PlanMarkStrokesTests`, los cinco del quiebro, con una parte evaluada por tramo; `TheQueuedAxis_OfAPlanWithAKink…`, `TheAskedPlan…` y `TheGhost_IsCalculating…` (con dos casos: si el clic sigue recto, el tramo anterior también conserva su clase).
 
