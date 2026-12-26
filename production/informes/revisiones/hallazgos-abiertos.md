@@ -73,6 +73,11 @@ Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arre
 | r343-a | `RoadPlanEvaluator.cs:112` da a cada parte la clase más alta de sus razones (`Adjusted` sobre `Buildable`): una parte con razón de aviso y de ajuste sale `Adjusted` y su aviso no se cuenta; choca con la regla 3 de la especificación (con aviso > ajustada). Anterior a la rama | medio | herramientas 037 (Bloqueada: contar archivos antes de pasarla a Lista) | Abierto (historia escrita) |
 | r343-b | ¿Cuentan como «N avisos» las notas del modelo («intransitable ahora»)? Aplicada: no | decisión | 018b-1b (confirmar al verlo en pantalla) | Abierto (`[PREGUNTA: aplicada la recomendada]`) |
 
+## Rótulos del plano (r871, 2026-12-26)
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| — | Rótulos a tamaño fijo que se pisan en tramos cortos vistos de lejos; falta la regla para ocultarlos o apartarlos | decisión | textos-traducibles 028c (CA-H028c-4 abierto, no se cierra sin captura) | Abierto: preguntado al usuario |
+
 ## Revisión independiente retroactiva de terraformación (r353, 2026-12-19)
 Informe: `2026-12-19-terraformacion-revision-independiente.md`. 0 serios, 4 medios, 9 menores. Decisión del usuario: los menores se apuntan y se valora arreglarlos.
 | # | Hallazgo | Gravedad | Historia | Estado |
