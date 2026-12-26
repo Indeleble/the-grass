@@ -10,8 +10,8 @@ using static TheGrass.Simulation.Tests.Roads.CutUnfinishedRoadGame;
 namespace TheGrass.Simulation.Tests.Roads;
 
 /// <summary>
-/// Story herramientas-de-trazado 124: every road at a node, begun or not, ends at the level of its platform, when a
-/// command makes the junction or changes it; over the mounted game of 114.
+/// Stories herramientas-de-trazado 124 and 125: every road at a node, begun or not, ends at the level of its platform, when a
+/// command makes the junction, changes it or undoes it; over the mounted game of 114.
 /// </summary>
 public sealed class NodePlatformTests
 {
@@ -173,6 +173,82 @@ public sealed class NodePlatformTests
         Assert.InRange(moves, Trials * 3 / 4, Trials);
     }
 
+    // CA-H125-1: two roads left at a node are a bend, with no platform.
+    [Theory]
+    [InlineData(Removal.Delete)]
+    [InlineData(Removal.Cancel)]
+    [InlineData(Removal.Dismantle)]
+    public void Remove_TheThirdRoadOfAJunction_LeavesTheLevelsOfTheOthersAlone(Removal removal)
+    {
+        var alone = new CutUnfinishedRoadGame(Southwards);
+        LayAlong(alone, isOneRoad: true);
+        var game = new CutUnfinishedRoadGame(Southwards);
+        LayAlong(game, isOneRoad: true);
+        var third = game.Lay(Along(Node, South));
+
+        Remove(game, third, removal);
+
+        Assert.Equal(LevelsOf(alone), LevelsOf(game));
+    }
+
+    // CA-H125-2: the parts of a road that was cut, once the one that cut it goes.
+    [Fact]
+    public void Cancel_ARoadThatCutAnother_LeavesTheLevelsOfTheOtherAlone()
+    {
+        var alone = new CutUnfinishedRoadGame(Southwards);
+        alone.Lay(Along(West, new(54_000, West.Z)));
+        var game = new CutUnfinishedRoadGame(Southwards);
+        game.Lay(Along(West, new(54_000, West.Z)));
+        var across = new RoadId(game.MustBuild(Along(new(31_300, 14_000), new(31_300, 50_000))).ResultValue);
+
+        Assert.True(game.Cancel(across).Applied);
+
+        Assert.Equal(LevelsOf(alone), LevelsOf(game));
+    }
+
+    // CA-H125-3: at many slopes, and with the two that are left of one road or of two.
+    [Fact]
+    public void Remove_TheThirdRoadOfAJunctionOnManySlopes_LeavesTheLevelsOfTheOthersAlone()
+    {
+        const int Trials = 60;
+        var random = new Random(125);
+        for (var trial = 0; trial < Trials; trial++)
+        {
+            var (east, south) = (random.Next(-100, 101), random.Next(-100, 101));
+            int Slope(int x, int z) => (int)(((long)x * east / 100) + ((long)z * south / 100));
+            var isOneRoad = trial % 2 == 0;
+            var alone = new CutUnfinishedRoadGame(Slope);
+            LayAlong(alone, isOneRoad);
+            var game = new CutUnfinishedRoadGame(Slope);
+            LayAlong(game, isOneRoad);
+            if (game.Build(Along(Node, new(random.Next(18_000, 48_001), 54_000))).Applied)
+            {
+                Remove(game, game.Live.Last().Id, (Removal)(trial % 3));
+            }
+
+            Assert.Equal(LevelsOf(alone), LevelsOf(game));
+        }
+    }
+
+    // CA-H125-4: three of four roads are still a junction, with a platform of its own.
+    [Fact]
+    public void Delete_TheFourthRoadOfAJunction_LeavesThePlatformOfTheOtherThree()
+    {
+        var alone = new CutUnfinishedRoadGame(Southwards);
+        LayAlong(alone, isOneRoad: true);
+        var plan = Along(Node, South);
+        var platform = Assert.Single(alone.Surface(plan).Platforms);
+        var game = new CutUnfinishedRoadGame(Southwards);
+        LayAlong(game, isOneRoad: true);
+        game.MustBuild(plan);
+        var fourth = game.Lay(Along(Node, new(32_000, 12_000)));
+
+        Remove(game, fourth, Removal.Delete);
+
+        AssertBuiltOnItsPlane(game, platform);
+        Assert.DoesNotContain(LevelsOf(game), target => CentreOf(target.Cell).Z < Node.Z - Width);
+    }
+
     private static void LayAlong(CutUnfinishedRoadGame game, bool isOneRoad)
     {
         var (first, second) = (Along(West, Node), Along(Node, East));
@@ -186,6 +262,14 @@ public sealed class NodePlatformTests
         game.MustBuild(second);
     }
 
+    // Where two orders change a cell the later one prevails.
+    private static TargetCell[] LevelsOf(CutUnfinishedRoadGame game) =>
+    [
+        .. game.Live.Select(section => section.Road).Distinct()
+            .SelectMany(game.LevelsOf)
+            .OrderBy(target => target.Cell.Value),
+    ];
+
     private static void AssertBuiltOnItsPlane(CutUnfinishedRoadGame game, JunctionPlatform platform)
     {
         game.Run(StepsToBuild);
@@ -193,5 +277,24 @@ public sealed class NodePlatformTests
         Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
         Assert.All(platform.Cells, cell => Assert.Equal(
             platform.Plane.HeightAt(CentreOf(cell)), game.LevelOf(cell)));
+    }
+
+    private static void Remove(CutUnfinishedRoadGame game, RoadSectionId section, Removal removal)
+    {
+        var road = game.Network.Section(section).Road;
+        var outcome = removal switch
+        {
+            Removal.Delete => game.Delete(section),
+            Removal.Cancel => game.Cancel(road),
+            _ => game.Dismantle(road),
+        };
+        Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id}");
+    }
+
+    public enum Removal
+    {
+        Delete,
+        Cancel,
+        Dismantle,
     }
 }

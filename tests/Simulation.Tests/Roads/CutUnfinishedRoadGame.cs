@@ -46,6 +46,7 @@ internal sealed class CutUnfinishedRoadGame
         _move = new MoveNodeHandler(Network, Port, session.Terrain, Rules);
         _queue.RegisterHandler(_move);
         _queue.RegisterHandler(new DeleteSegmentHandler(Network, Port, Rules));
+        _queue.RegisterHandler(new DismantleRoadHandler(Network, Port, Rules));
         _queue.RegisterHandler(new CancelRoadHandler(Network, Port));
     }
 
@@ -105,6 +106,8 @@ internal sealed class CutUnfinishedRoadGame
     public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
 
     public CommandOutcome Cancel(RoadId road) => Send(new CancelRoadCommand(road));
+
+    public CommandOutcome Dismantle(RoadId road) => Send(new DismantleRoadCommand(road));
 
     public PlanEvaluation PreviewMove(RoadNodeId node, Mm2 to) => _move.Preview(node, to);
 
