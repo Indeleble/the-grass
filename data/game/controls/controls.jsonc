@@ -161,6 +161,7 @@
 
         // Editar: the node or the section that is selected, never the whole road
         { "action": "edit_delete", "context": "edit", "input": "Delete" },
+        { "action": "edit_delete", "context": "edit", "input": "Delete", "modifiers": ["shift"] },
 
         // Tools: a step of height, and the width of the stroke
         { "action": "height_step_up", "context": "tools", "input": "PageUp" },
