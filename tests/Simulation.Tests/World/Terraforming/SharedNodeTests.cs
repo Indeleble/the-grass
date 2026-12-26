@@ -45,10 +45,25 @@ public class SharedNodeTests
         Assert.Contains(Cell(24, 20), other.Footprint);
     }
 
-    // CA-78, outside it: the cells are not of the node, the node is another one or only one road is at it.
+    // CA-H121-1: the platform a road lays at a node the other one already ended at is of the node for both, whichever of
+    // them is asked.
     [Theory]
-    [InlineData(Node, false, Node, true)]
-    [InlineData(Node, true, Node, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Evaluate_ACellOfTheirNodeForOnlyOneOfTheRoads_DoesNotOverlap(bool isFirstAround, bool isSecondAround)
+    {
+        var game = new Game();
+        game.Roads.Create(Road, Strip(20, -Depth), nodes: At(Node, isFirstAround ? Around : Elsewhere));
+
+        var other = game.Roads.Evaluate(
+            OtherRoad, Strip(25, -Depth).AsSpan(), nodes: At(Node, isSecondAround ? Around : Elsewhere));
+
+        Assert.Equal(ReasonCode.None, other.Reason);
+    }
+
+    // CA-78, outside it: the cells are not of the node or the node is another one.
+    [Theory]
+    [InlineData(Node, false, Node, false)]
     [InlineData(Node, true, OtherNode, true)]
     public void Evaluate_OrdersOfTwoRoadsSharingCellsOutsideASharedNode_Overlap(
         long first, bool isFirstAround, long second, bool isSecondAround)
@@ -111,7 +126,7 @@ public class SharedNodeTests
         long node, bool isAround)
     {
         var game = new Game(Stepped);
-        game.BuiltWall(Road, At(Node, Around), isOrderFinished: true);
+        game.BuiltWall(Road, At(Node, isAround ? Around : Elsewhere), isOrderFinished: true);
 
         var cut = game.Roads.Evaluate(
             OtherRoad, CutBesideTheWall().AsSpan(), nodes: At(node, isAround ? Around : Elsewhere));

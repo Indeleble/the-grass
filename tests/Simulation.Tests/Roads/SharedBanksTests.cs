@@ -29,6 +29,9 @@ public sealed class SharedBanksTests
     // A mound of 2.5 m over the node both sections of the road share.
     private static readonly Func<int, int, int> Mound = (x, _) => x is > 28_000 and < 40_000 ? 5 * Metre / 2 : 0;
 
+    // One in ten eastwards and one in twenty southwards.
+    private static readonly Func<int, int, int> Hillside = (x, z) => x + (z / 2);
+
     // CA-H114-2 with a road of two sections: the later one leaves to the first the banks both reach, so that whoever
     // takes over the first has to make them.
     [Theory]
@@ -72,6 +75,56 @@ public sealed class SharedBanksTests
         }
 
         Assert.InRange(cuts, Trials / 2, Trials);
+    }
+
+    // CA-H121-1: at a corner of two roads there is no platform, and their strips share cells past half the widest road.
+    [Fact]
+    public void Build_AtARightAngleFromTheEndOfARoadNotStarted_IsBuiltWhereverTheNodeIsInItsCell()
+    {
+        const int Trials = 60;
+        var random = new Random(121);
+        for (var trial = 0; trial < Trials; trial++)
+        {
+            var (east, south) = (random.Next(-100, 101), random.Next(-100, 101));
+            var game = new CutUnfinishedRoadGame((x, z) => (int)(((long)x * east / 100) + ((long)z * south / 100)));
+            var corner = new Mm2(random.Next(38_000, 40_000), random.Next(31_000, 33_000));
+            game.Lay(Along(new(12_000, corner.Z), corner));
+
+            game.MustBuild(Along(corner, new(corner.X, 50_000)));
+            game.Run(StepsToBuild);
+
+            Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
+        }
+    }
+
+    // CA-H121-1, from the node a cut adds: the platform of the cut goes past half the widest road.
+    [Fact]
+    public void Build_FromTheNodeThatSplitARoadNotStarted_IsBuilt()
+    {
+        var game = new CutUnfinishedRoadGame(Hillside);
+        var first = game.Lay(Along(West, East));
+        game.MustBuild(Along(new(31_300, 14_000), new(31_300, RoadZ)));
+        var node = game.PartsOf(first)[0].End;
+
+        game.MustBuild(Along(game.Network.Node(node).Position, new(45_000, 46_000)));
+
+        Assert.Equal(4, game.Live.Count(section => section.Start == node || section.End == node));
+    }
+
+    // CA-H121-2
+    [Fact]
+    public void Preview_OfARoadFromTheEndOfAnotherOverACapture_GivesTheFingerprintOfTheState()
+    {
+        var game = new CutUnfinishedRoadGame(Hillside);
+        var corner = new Mm2(38_964, 31_305);
+        game.Lay(Along(new(12_000, corner.Z), corner));
+        game.Run(1);
+        var plan = Along(corner, new(corner.X, 50_000));
+
+        var seen = game.PreviewOverACapture(plan).Fingerprint();
+
+        Assert.Equal(game.Preview(plan).Fingerprint(), seen);
+        Assert.True(game.Send(plan, seen).Applied);
     }
 
     // A built road from west to east, another across it that is not begun, and a third one that cuts that far from the
