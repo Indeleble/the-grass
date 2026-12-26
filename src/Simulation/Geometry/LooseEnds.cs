@@ -47,10 +47,7 @@ internal static class LooseEnds
     private static bool TakeWholeTheLoose(BranchAxis[] roads)
     {
         var loose = Array.FindAll(roads, axis => axis.EndsLoose);
-        foreach (var axis in loose)
-        {
-            axis.TakeWhole();
-        }
+        Array.ForEach(loose, axis => axis.TakeWhole());
 
         return loose.Length > 0;
     }
