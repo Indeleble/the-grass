@@ -123,6 +123,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
         _channels.TryGetValue(face.Value, out channel);
 
+    /// <summary>A seam for the tests: the summaries of finished steps that nobody has taken yet.</summary>
+    internal int PendingSummaryCount => _summaries.Count;
+
     /// <summary>What the soil substeps have taken off the map since the last load.</summary>
     internal SoilLosses SoilLosses => _soil.Losses;
 

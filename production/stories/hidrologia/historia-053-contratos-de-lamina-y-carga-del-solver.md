@@ -1,6 +1,6 @@
 # Historia 053: Contratos de `RequestSheet` y `Load` del solver, sin silencios (deuda TD-426)
 
-> **Épica**: hidrología · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: hidrología · **Estado**: En curso · **Rama**: sesion/r852-hidro-053 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: TD-426 (revisión de código de hidrología 002-004, hallazgo 6), vigente en `main` `af97825f` (r789): `CpuWaterSolver.RequestSheet` (`:199`) guarda un paso ya pasado y no lo captura nunca; `Load` (`:129-148`) pone `_pendingSubsteps = 0` y vacía `_summaries` aunque haya un paso a medias; `_summaries` solo se vacía al tomar o cargar.
 > **Especificación**: `agua/hidrologia` (aprobada) · **ADR**: ADR-0001, ADR-0029
 > **Última actualización**: 2026-12-23 (r713: creada)
@@ -33,6 +33,12 @@ Tests: `tests/Simulation.Tests/Water/` (gemela) y el arnés de `WaterGpu` (parid
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
 **Fallo inicial** (lo rellena /dev-story):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SolverContractTests"`: 3 fallan, 4 pasan.
+  - `SheetOfAPastStep_IsRefused`, `HalfWayThroughAStep_OnlyTheSheetsOfPastStepsAreRefused` y `LoadHalfWayThroughAStep_IsRefusedAndChangesNothing`: `Assert.Throws() Failure: No exception was thrown · Expected: typeof(System.InvalidOperationException)`.
+  - En verde de partida: `AfterALoad_TheSheetOfAnEarlierStepIsAdmitted` (no regresión) y `SummariesNotYetUsed_DoNotPileUpInTheSolver` (CA-H053-3, de caracterización: nace en verde).
+- Arnés, `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case sheet-of-a-past-step,load-mid-step` (con ventana):
+  - `case sheet-of-a-past-step: FAIL - the twin took the sheet of a past step, with the last step ended`
+  - `case load-mid-step: FAIL - the twin took a load half way through a step`
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
