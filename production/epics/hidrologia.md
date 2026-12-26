@@ -122,6 +122,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 047 | [La inundación junto al cauce, montada en la partida](../stories/hidrologia/historia-047-inundacion-montada-en-la-partida.md) | Integración | Bloqueada (por generación 037; contar archivos) | 0001, 0029 | P-W |
 | 054 | [El solver de GPU queda inválido si falla al empezar un paso](../stories/hidrologia/historia-054-solver-de-gpu-invalido-tras-fallar-al-empezar.md) | Lógica | Implementada | 0001, 0002 | P-G |
 | 055 | [La carga respeta los subpasos de la partida guardada](../stories/hidrologia/historia-055-la-carga-respeta-los-subpasos-guardados.md) | Integración | Bloqueada (por la 033a) | 0029 | P-W |
+| 057 | [El test de reservas del reloj no falla con la máquina cargada (TD-520)](../stories/hidrologia/historia-057-el-test-del-reloj-sin-reservas-no-falla-con-carga.md) | Lógica | Lista | 0001 | P-W |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
