@@ -141,7 +141,7 @@ Informe: `2026-12-19-montaje-guardado-revision-independiente.md`. 0 serios, 2 me
 | M1 | Cargar con otro `data/` entra sin aviso: `ModSetCheck.AcceptData` solo lo llaman los tests (`SessionLoad.cs:119-137`) | medio | montaje 036 | Cerrado por montaje 036 (integrada 2026-12-19; el texto del rechazo y el decisor del host quedan en TD-525) |
 | M2 | La composición de la partida (río apagado, puertos ausentes) no se guarda: `--no-river` vuelve a tener río al cargar | medio | criterio CA-GUA015-R1 en guardado-y-carga 015 | Abierto (criterio escrito) |
 | m1, m2, m3, m4 | Carga que lanza en vez de «dañado»; puerto muerto `RoadFootprints`; neutros de terraformación sin declarar; sin manejador por comando | menor | montaje 037 (limpieza; partir si pasa de 5 archivos) | Abierto (Lista) |
-| m5 | La raíz crece por encima de los umbrales de tamaño (`GameSession` 312 líneas, constructor de 80) | menor (calidad) | TD-521 (refactor; disparador: montar 019c-1a) | Apuntado en la deuda |
+| m5 | La raíz crece por encima de los umbrales de tamaño (`GameSession` 312 líneas, constructor de 80) | menor (calidad) | TD-521 (refactor; disparador: montar 019c-1a) | Cerrado (vegetación 029, montaje 041/042) |
 | m6 | No hay prueba de guardar, cargar y seguir con todo a la vez | menor (cobertura) | criterio CA-GUA015-R2 en guardado-y-carga 015 | Abierto (criterio escrito) |
 No revisado: cómo se escribe un guardado desde una partida real (no existe hasta 015), el interior de agua, caminos y terraformación, y `src/Game`.
 
