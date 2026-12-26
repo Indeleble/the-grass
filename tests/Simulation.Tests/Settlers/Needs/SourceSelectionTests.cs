@@ -9,6 +9,7 @@ using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Tests.Content;
+using TheGrass.Simulation.Tests.Support;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Settlers.Needs;
@@ -433,15 +434,13 @@ public sealed class SourceSelectionTests
         var choosing = world.Stock.CostQueries;
         world.Steps(At(12, 1), 2);
         var after = world.Stock.CostQueries;
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var step = 3; step < 10; step++)
-        {
-            world.Step(At(12, step));
-        }
+        // The same seven seconds of the day over and over, so that no pass walks into another slot of the schedule.
+        var allocated = AllocationProbe.SteadyStateBytes(7, pass => world.Step(At(12, 3 + (pass % 7))));
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, allocated);
         Assert.InRange(choosing, Settlers, Settlers * (Storages + 1));
         Assert.Equal(choosing, after);
+        Assert.Equal(after, world.Stock.CostQueries);
     }
 
     private static (List<string> Log, ulong Hash) LogOfFiveSettlers(int[] order)
