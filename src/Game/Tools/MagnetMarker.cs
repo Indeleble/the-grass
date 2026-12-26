@@ -181,7 +181,7 @@ public partial class MagnetMarker : Node3D
 
     private void Line(float x1, float y1, float x2, float y2)
     {
-        var side = (float)_look.IconSideM;
+        var side = (float)_look.IconSizeRatio;
         _icon.SurfaceAddVertex(new Vector3(x1 * side, y1 * side, 0));
         _icon.SurfaceAddVertex(new Vector3(x2 * side, y2 * side, 0));
     }

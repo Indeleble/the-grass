@@ -29,12 +29,24 @@ public sealed class CursorViewDataTests : IDisposable
                 IconColour: new TerrainColour(0xff, 0xff, 0xff),
                 RefusedIconColour: new TerrainColour(0xff, 0x73, 0x73),
                 IconLiftM: 3,
-                IconSideM: 1.6,
+                IconSizeRatio: 0.04,
                 LabelPixelSizeRatio: 0.0005,
                 LabelFontSizePx: 48,
                 LabelOutlinePx: 12,
                 LabelOffsetPx: 60),
             Base().MagnetView);
+    }
+
+    // Icon and text keep their size on screen, both in the same unit (a part of the depth), so this holds at any
+    // distance of the camera. The outline of the text reaches back from where it starts.
+    [Fact]
+    public void BaseData_MagnetText_StartsClearOfItsIcon()
+    {
+        var look = Base().MagnetView;
+
+        var textStart = (look.LabelOffsetPx - look.LabelOutlinePx) * look.LabelPixelSizeRatio;
+
+        Assert.InRange(look.IconSizeRatio / 2, 0, textStart);
     }
 
     [Fact]
@@ -54,7 +66,7 @@ public sealed class CursorViewDataTests : IDisposable
     [Theory]
     [InlineData("magnet_view", "ring_width_ratio", "1")]
     [InlineData("magnet_view", "refused_icon_colour", "\"red\"")]
-    [InlineData("magnet_view", "icon_side_m", "0")]
+    [InlineData("magnet_view", "icon_size_ratio", "0")]
     [InlineData("magnet_view", "label_pixel_size_ratio", "0.02")]
     [InlineData("trench_view", "warning_pixel_size_ratio", "0")]
     [InlineData("trench_view", "cursor_outline_px", "2.5")]
