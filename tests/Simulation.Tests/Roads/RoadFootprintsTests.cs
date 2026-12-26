@@ -7,6 +7,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Session;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -276,6 +277,47 @@ public sealed class RoadFootprintsTests
         world.Footprints.At(Cell(25, Row + 10));
         Assert.Equal(4, terrain.ShapeReads);
     }
+
+    // CA-H146-8
+    [Theory]
+    [InlineData(true, 30, Row, true)]
+    [InlineData(true, 30, Row - 2, true)]
+    [InlineData(true, 30, Row + 10, false)]
+    [InlineData(false, 30, Row, true)]
+    [InlineData(false, 30, Row - 2, false)]
+    public void IsRoad_SaysWhetherAtGivesAnySegment(bool withOrder, int x, int z, bool expected)
+    {
+        var world = new World();
+        world.Add(
+            40_000, 80_000, Footprint(Cell(30, Row - 2), Cell(30, Row)), [], withOrder: withOrder,
+            path: [RoadSectionState.UnderConstruction]);
+
+        Assert.Equal(expected, IsRoad(world.Footprints, Cell(x, z)));
+        Assert.Equal(expected, world.Footprints.At(Cell(x, z)).Count > 0);
+    }
+
+    // CA-H146-8: nothing is described to answer, so the strip of a section with an order is not worked out, also
+    // through the port terraforming is mounted with.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IsRoad_OnASectionWithAnOrder_DoesNotWorkOutItsStrip(bool deferred)
+    {
+        var terrain = new CountingTerrain(TestTerrain.Of((_, _) => GroundUnits));
+        var world = new World(terrain);
+        world.Add(40_000, 80_000, Footprint(Cell(30, Row)), [Target(30, Row, 50)]);
+
+        var isRoad = deferred
+            ? IsRoad(new DeferredRoadFootprints(world.Footprints), Cell(30, Row))
+            : IsRoad(world.Footprints, Cell(30, Row));
+
+        Assert.True(isRoad);
+        Assert.Equal(0, terrain.ShapeReads);
+    }
+
+    // Through the port, which is where the question is.
+    private static bool IsRoad<T>(T footprints, CellIndex cell)
+        where T : IRoadFootprintReader => footprints.IsRoad(cell);
 
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
 
