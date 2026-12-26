@@ -503,7 +503,7 @@ internal sealed partial class RoadPlanChecks
         return index;
     }
 
-    private static bool Shares(RoadStop stop, RoadSection section) => stop.Kind switch
+    internal static bool Shares(RoadStop stop, RoadSection section) => stop.Kind switch
     {
         RoadStopKind.ExistingNode => stop.EntityId == section.Start.Value || stop.EntityId == section.End.Value,
         RoadStopKind.OnSection => stop.EntityId == section.Id.Value,
