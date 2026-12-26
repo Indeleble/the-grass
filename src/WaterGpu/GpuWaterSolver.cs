@@ -89,6 +89,9 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// <summary>A seam for the harness: runs once the sources of a step have been dispatched.</summary>
     internal Action? AfterSources { get; init; }
 
+    /// <summary>A seam for the harness: runs before the pending edits of the bed are uploaded.</summary>
+    internal Action? BeforeBedUpload { get; init; }
+
     /// <summary>For the harness only: uploads the buffers without the checks of a <see cref="WaterState"/>, so
     /// that a NaN or a negative water reaches the GPU.</summary>
     internal void LoadUnchecked(int[] water, uint[] flowBits, int[] remainders)
@@ -282,6 +285,15 @@ public sealed class GpuWaterSolver : IWaterSolver
         return water;
     }
 
+    /// <summary>Blocking, for the harness only: the bed on the GPU, which the render reads.</summary>
+    internal int[] ReadBed()
+    {
+        var bed = new int[_shape.CellCount];
+        _buffers.DownloadBed(bed);
+
+        return bed;
+    }
+
     /// <summary>Its asynchronous reads whose callback has not come yet, also once released (TD-514).</summary>
     internal int ReadsOwed => _summaryReads.Owed + _sheet.Owed;
 
@@ -448,6 +460,7 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private void UploadBed()
     {
+        BeforeBedUpload?.Invoke();
         foreach (var cell in _bedToUpload)
         {
             _buffers.UpdateBed(cell, _bedUnits[cell]);

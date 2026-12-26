@@ -93,6 +93,9 @@ internal sealed class GpuWaterBuffers : IDisposable
     /// <summary>The bed of one cell, in water units of depth.</summary>
     public void UpdateBed(int cell, int units) => Update(_bed, new[] { units }, cell);
 
+    /// <summary>One blocking read of the bed, into an array of the length of the map.</summary>
+    public void DownloadBed(int[] units) => Read(_bed, units);
+
     /// <summary>Blocking: the chunks the last refresh left active, ascending.</summary>
     public int[] ActiveChunks()
     {

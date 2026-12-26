@@ -35,6 +35,8 @@ internal static class BeginFailureCases
         ["begin-failure-load"] = LoadAfterFailure,
         ["rejected-keeps-the-bed"] = RejectedKeepsTheBed,
         ["begin-failure-keeps-edits"] = KeepsEdits,
+        ["bed-upload-failure-keeps-edits"] = KeepsEditsNotUploaded,
+        ["load-failure-invalid"] = FailedLoadIsInvalid,
     };
 
     // CA-H054-1: the step that failed is the one named, and nothing goes on without a load.
@@ -52,25 +54,8 @@ internal static class BeginFailureCases
         }
 
         fails = false;
-        var calls = new Dictionary<string, Action>
-        {
-            ["BeginStep"] = () => gpu.BeginStep(FailingStep + 1, new WaterStepInput(), Substeps),
-            ["Advance"] = () => gpu.Advance(Substeps),
-            ["WaitSummary"] = () => gpu.WaitSummary(1),
-            ["ExportState"] = () => gpu.ExportState(),
-        };
-        foreach (var (name, call) in calls)
-        {
-            var thrown = Thrown(call);
-            if (thrown is not InvalidOperationException
-                || !thrown.Message.Contains($"Step {FailingStep} ", StringComparison.Ordinal)
-                || !thrown.Message.Contains("Load a state", StringComparison.Ordinal))
-            {
-                return $"{name} after the failure: {thrown?.Message ?? "accepted"}";
-            }
-        }
 
-        return null;
+        return AcceptedWhileInvalid(gpu, $"Step {FailingStep} ");
     }
 
     // CA-H054-2: a load leaves nothing of the failed step behind.
@@ -80,7 +65,10 @@ internal static class BeginFailureCases
         var fails = true;
         using var gpu = NewGpu(Flat, () => ThrowIf(fails));
         gpu.Load(Start());
-        Thrown(() => gpu.BeginStep(1, input, Substeps));
+        if (Thrown(() => gpu.BeginStep(1, input, Substeps)) is not InjectedFailure)
+        {
+            return "the failing step did not throw the original exception";
+        }
 
         fails = false;
         gpu.Load(Start());
@@ -125,11 +113,57 @@ internal static class BeginFailureCases
     {
         var fails = true;
         using var gpu = NewGpu(Flat, () => ThrowIf(fails));
+
+        return LoadKeepsTheEdit(gpu, () => fails = false);
+    }
+
+    // TD-489 again, when what failed is the upload of the edit itself: the load has to send it.
+    private static string? KeepsEditsNotUploaded()
+    {
+        var fails = false;
+        using var gpu = NewGpu(Flat, beforeBedUpload: () => ThrowIf(fails));
+
+        return LoadKeepsTheEdit(gpu, () => fails = false, () => fails = true);
+    }
+
+    // A load that fails half way leaves no state to go on from (TD-488).
+    private static string? FailedLoadIsInvalid()
+    {
+        var fails = false;
+        using var gpu = NewGpu(Flat, beforeBedUpload: () => ThrowIf(fails));
         gpu.Load(Start());
-        Thrown(() => gpu.BeginStep(1, new WaterStepInput { ElevationEdits = [Raise] }, Substeps));
+
+        fails = true;
+        if (Thrown(() => gpu.Load(Start())) is not InjectedFailure)
+        {
+            return "the failing load did not throw the original exception";
+        }
 
         fails = false;
+
+        return AcceptedWhileInvalid(gpu, "load");
+    }
+
+    private static string? LoadKeepsTheEdit(GpuWaterSolver gpu, Action heal, Action? arm = null)
+    {
         gpu.Load(Start());
+        arm?.Invoke();
+        if (Thrown(() => gpu.BeginStep(1, new WaterStepInput { ElevationEdits = [Raise] }, Substeps))
+            is not InjectedFailure)
+        {
+            return "the failing step did not throw the original exception";
+        }
+
+        heal();
+        gpu.Load(Start());
+
+        // The render reads the bed before any step does.
+        using var edited = NewGpu(Edited());
+        if (!gpu.ReadBed().SequenceEqual(edited.ReadBed()))
+        {
+            return "the load left the bed of the GPU without the edit";
+        }
+
         Step(gpu, FailingStep, new WaterStepInput());
         var actual = gpu.ExportState();
 
@@ -137,6 +171,30 @@ internal static class BeginFailureCases
             ?? (HarnessCases.Difference(StateAfter(Flat, FailingStep, new WaterStepInput()), actual, "bed") is null
                 ? "the state is that of the original bed: the case proves nothing"
                 : null);
+    }
+
+    // The first call an invalid solver accepts, or does not explain with the cause and the way out.
+    private static string? AcceptedWhileInvalid(GpuWaterSolver gpu, string cause)
+    {
+        var calls = new Dictionary<string, Action>
+        {
+            ["BeginStep"] = () => gpu.BeginStep(FailingStep + 1, new WaterStepInput(), Substeps),
+            ["Advance"] = () => gpu.Advance(Substeps),
+            ["WaitSummary"] = () => gpu.WaitSummary(1),
+            ["ExportState"] = () => gpu.ExportState(),
+        };
+        foreach (var (name, call) in calls)
+        {
+            var thrown = Thrown(call);
+            if (thrown is not InvalidOperationException
+                || !thrown.Message.Contains(cause, StringComparison.OrdinalIgnoreCase)
+                || !thrown.Message.Contains("Load a state", StringComparison.Ordinal))
+            {
+                return $"{name} after the failure: {thrown?.Message ?? "accepted"}";
+            }
+        }
+
+        return null;
     }
 
     private static IEnumerable<(string Name, WaterStepInput Input, Type Rejection)> Rejected()
@@ -184,8 +242,9 @@ internal static class BeginFailureCases
         return state;
     }
 
-    private static GpuWaterSolver NewGpu(Elevation[] bed, Action? afterSources = null) =>
-        new(Shape, bed, HarnessCases.Parameters) { AfterSources = afterSources };
+    private static GpuWaterSolver NewGpu(
+        Elevation[] bed, Action? afterSources = null, Action? beforeBedUpload = null) =>
+        new(Shape, bed, HarnessCases.Parameters) { AfterSources = afterSources, BeforeBedUpload = beforeBedUpload };
 
     private static void Step(GpuWaterSolver gpu, long step, WaterStepInput input)
     {
