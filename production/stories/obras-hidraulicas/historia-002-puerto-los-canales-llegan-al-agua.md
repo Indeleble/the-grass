@@ -1,7 +1,7 @@
 # Historia 002: Puerto: los canales de la rejilla llegan al agua (`ChannelEdits`)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1 y OH10
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -98,3 +98,6 @@ Fecha: 2026-12-23 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de r69
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin canales no cambia: basta el punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).
