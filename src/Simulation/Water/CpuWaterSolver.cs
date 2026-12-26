@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
 
