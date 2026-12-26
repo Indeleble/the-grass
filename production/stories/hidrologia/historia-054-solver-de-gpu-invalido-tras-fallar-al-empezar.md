@@ -1,6 +1,6 @@
 # Historia 054: El solver de GPU queda inválido si falla al empezar un paso
 
-> **Épica**: hidrología · **Estado**: Lista (tras la 052, que parte `GpuWaterSolver.cs`; la 052 ya se puede repartir: obras-hidráulicas 002 está en `main`) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: hidrología · **Estado**: En curso (tras la 052, ya en `main`) · **Rama**: sesion/r840-hidro-054 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A21 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-488 y TD-489
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0001, ADR-0002 (aprobados)
 > **Cambia la simulación**: no (solo tras un fallo del dispositivo). Criterios revisados por `qa-tester` (r769, 2026-12-25).
@@ -29,7 +29,14 @@ El lecho sigue al terreno (`CpuWaterSolver.ApplyEdits`), que conserva el cambio 
 
 ## Evidencias
 **Tipo**: Lógica. El arnés no es xUnit y necesita GPU: `dotnet test` no lo cubre. Se anotan los nombres de los casos y la orden `--case <name>` con que se pasan; el **Fallo inicial** es el mensaje del caso, con el enganche ya puesto para que compile. Casos: `begin-failure-invalid` (CA-1), `begin-failure-load` (CA-2), `rejected-keeps-the-bed` (CA-3) y `begin-failure-keeps-edits` (CA-4).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case begin-failure-invalid,begin-failure-load,rejected-keeps-the-bed,begin-failure-keeps-edits` (con ventana), `GpuWaterSolver` solo con el enganche:
+```
+case begin-failure-invalid: FAIL - BeginStep after the failure: accepted
+case begin-failure-load: PASS
+case rejected-keeps-the-bed: PASS
+case begin-failure-keeps-edits: FAIL - edited bed: water 137 is 37, expected 114 (first 3 expected: 0, 0, 0)
+```
+CA-H054-2 y 3 nacen en verde (son guardas).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

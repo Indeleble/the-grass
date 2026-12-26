@@ -83,6 +83,9 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// <summary>A seam for the harness: every chunk is computed, the reference of the activation.</summary>
     internal bool ComputeEveryChunk { get; init; }
 
+    /// <summary>A seam for the harness: runs once the sources of a step have been dispatched.</summary>
+    internal Action? AfterSources { get; init; }
+
     /// <summary>For the harness only: uploads the buffers without the checks of a <see cref="WaterState"/>, so
     /// that a NaN or a negative water reaches the GPU.</summary>
     internal void LoadUnchecked(int[] water, uint[] flowBits, int[] remainders)
@@ -154,6 +157,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         ThrowIfBeyondTheMap(input);
         var edits = input.ElevationEdits.Select(edit => (edit.Cell.Value, Units: BedUnits(edit.Bed))).ToArray();
         _sources.Apply(input, _buffers.Water);
+        AfterSources?.Invoke();
         ApplyElevationEdits(edits);
         _surface?.MarkChanged();
         _core.BeginStep(input, substeps);
