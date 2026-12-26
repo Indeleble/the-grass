@@ -43,7 +43,7 @@ public sealed class ClockTextGate
         _formatter = null;
     }
 
-    /// <summary>The text to show,or null when there is none yet or it is the one already given.</summary>
+    /// <summary>The text to show, or null when there is none yet or it is the one already given.</summary>
     public string? TextToShow()
     {
         if (_readout is null || _catalogue is null || _formatter is null)
