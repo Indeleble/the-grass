@@ -295,7 +295,7 @@ public class ConfirmWorkOrderTests
         ConfirmWorkOrder.Register(types);
 
         var declaration = types.Get("terraforming.confirm").Declaration;
-        Assert.Equal(7, declaration.Version);
+        Assert.Equal(8, declaration.Version);
         Assert.Equal(ApplyStage.General, declaration.Stage);
         Assert.Equal([CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod], declaration.Origins);
     }

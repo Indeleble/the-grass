@@ -13,7 +13,6 @@ using TheGrass.Simulation.Tests.Resources;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
-
 using State = TheGrass.Simulation.World.Terraforming.SegmentState;
 
 namespace TheGrass.Simulation.Tests.World.Terraforming;
@@ -21,8 +20,9 @@ namespace TheGrass.Simulation.Tests.World.Terraforming;
 public sealed class WorkOrdersSavingTests
 {
     // Pins the encoding of the hash (CA-T022a-7). Changed on purpose by story 040, which hashes content by text id,
-    // and by story 050b, which writes the length of each wall section.
-    private const ulong PinnedHash = 8_304_791_397_642_363_678;
+    // by story 050b, which writes the length of each wall section, and by story 050c, which writes the line of
+    // each wall.
+    private const ulong PinnedHash = 12_938_589_065_813_515_063;
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];
@@ -233,7 +233,7 @@ public sealed class WorkOrdersSavingTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(3)]
+    [InlineData(4)]
     public void A_section_of_a_version_it_does_not_know_is_rejected(int version)
     {
         var orders = New();
@@ -298,6 +298,78 @@ public sealed class WorkOrdersSavingTests
     {
         var orders = New();
         orders.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22, lengthMm)]);
+        var saved = Export(orders);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
+    // CA-H050c-4
+    [Fact]
+    public void A_wall_keeps_its_line_through_a_save_and_it_is_part_of_the_hash()
+    {
+        var line = new WallStretch(new Mm2(1_000, -2_000), new Mm2(3_000, 4_000));
+        var orders = New();
+        var order = orders.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22) with { Line = line }]);
+        var other = New();
+        other.Create(
+            [Define(SegmentTask.Wall, 22)],
+            walls: [Planned(0, 22) with { Line = line with { To = new Mm2(3_000, 4_001) } }]);
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(line, WallOf(loaded, order).Line);
+        Assert.Equal(Hash(orders), Hash(loaded));
+        Assert.NotEqual(Hash(orders), Hash(other));
+    }
+
+    // CA-H050c-4: the bytes of version 2, written before the walls kept their line.
+    [Fact]
+    public void A_save_of_version_two_has_walls_without_a_line()
+    {
+        const string VersionTwo = "010000000500000073746F6E650000000002000000000000000100000001000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000020000000100000000000000020000000000000001000000000000000200000604000000000000010000001E000000A6130000000000000001000000000000000200000704000000000000010000001F000000A71300000000000000020000000000000001000000010000000000000001000000000000000300000000020000001E0000001F000000020000001E00000064000000BC0200000100000000000000D00700001F000000C8000000200300000200000000000000050900000000000000";
+        var orders = New();
+
+        orders.ImportState(new CanonicalReader(Convert.FromHexString(VersionTwo)), 2, NewContext());
+
+        var wall = WallOf(orders, new WorkOrderId(1));
+        Assert.Null(wall.Line);
+        Assert.Equal([2_000, 2_309], wall.Sections.Select(section => section.LengthMm));
+    }
+
+    // A wall of two cells asks for two millimetres along one of the axes.
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(0, -1)]
+    public void A_line_shorter_than_a_millimetre_per_cell_is_rejected_and_changes_nothing(int dx, int dz)
+    {
+        var line = new WallStretch(new Mm2(5, 5), new Mm2(5 + dx, 5 + dz));
+        var orders = New();
+        var wall = Planned(0, 22) with { Cells = [new CellIndex(22), new CellIndex(23)], Line = line };
+        orders.Create([Define(SegmentTask.Wall, 22)], walls: [wall]);
+        var saved = Export(orders);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
+    // The piece of the line of a section comes from the place of its cell among those of its wall.
+    [Theory]
+    [InlineData(22, 24)]
+    [InlineData(23, 22)]
+    public void A_wall_whose_sections_do_not_follow_its_cells_is_rejected(int first, int second)
+    {
+        var orders = New();
+        PlannedSection Section(int cell) =>
+            new(new CellIndex(cell), new Elevation(100), new Elevation(900)) { LengthMm = 2_000 };
+        var wall = new PlannedWall(
+            StepDirection.North, 0, [new CellIndex(22), new CellIndex(23)], [Section(first), Section(second)]);
+        orders.Create([Define(SegmentTask.Wall, first), Define(SegmentTask.Wall, second)], walls: [wall]);
         var saved = Export(orders);
         var target = New();
         var empty = Hash(target);

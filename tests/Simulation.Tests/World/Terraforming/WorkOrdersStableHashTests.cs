@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Security.Cryptography;
 using TheGrass.ModApi.Numerics;
@@ -21,8 +19,8 @@ namespace TheGrass.Simulation.Tests.World.Terraforming;
 public sealed class WorkOrdersStableHashTests
 {
     // Pins the bytes of ExportState (CA-T040-7). Changed on purpose by story 050b, which writes the length of each
-    // wall section.
-    private const string PinnedSavedBytes = "8F39FCC6015D2557FF8A8BB5E4FA4E3473A1CCEA4A40FC587311FF5C03B1E8AA";
+    // wall section, and by story 050c, which writes the line of each wall.
+    private const string PinnedSavedBytes = "D9A20E76800DEE16A18F4F6163782AF62987D6B8FDB2F5D32DCA6456F3499DB9";
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];

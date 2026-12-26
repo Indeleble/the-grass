@@ -9,6 +9,45 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
+/// <summary>A straight stretch of the line drawn for a wall.</summary>
+public readonly record struct WallStretch(Mm2 From, Mm2 To)
+{
+    /// <summary>The piece of one cell of a line of so many, all of the same share: neighbouring pieces meet at
+    /// the same point.</summary>
+    internal WallStretch Share(int position, int cells) =>
+        new(PointAt(position, cells), PointAt(position + 1, cells));
+
+    /// <summary>A millimetre per cell along its longer axis: with less, the piece of some cell would have no
+    /// direction.</summary>
+    internal bool HasAPieceForEach(int cells) =>
+        Math.Max(Math.Abs((long)To.X - From.X), Math.Abs((long)To.Z - From.Z)) >= cells;
+
+    private Mm2 PointAt(int position, int cells) =>
+        new(Between(From.X, To.X, position, cells), Between(From.Z, To.Z, position, cells));
+
+    // In 64 bits: the ends may be as far apart as an int allows.
+    private static int Between(int from, int to, int position, int cells) =>
+        (int)(from + (((long)to - from) * position / cells));
+
+    // The encoding of a line, the same in the command and in the save.
+    internal static void WriteOptional(ICanonicalWriter writer, WallStretch? line)
+    {
+        writer.Write(line is not null);
+        if (line is { } present)
+        {
+            writer.Write(present.From.X);
+            writer.Write(present.From.Z);
+            writer.Write(present.To.X);
+            writer.Write(present.To.Z);
+        }
+    }
+
+    internal static WallStretch? ReadOptional(ICanonicalReader reader) => reader.ReadBoolean()
+        ? new WallStretch(
+            new Mm2(reader.ReadInt32(), reader.ReadInt32()), new Mm2(reader.ReadInt32(), reader.ReadInt32()))
+        : null;
+}
+
 /// <summary>A retaining wall as an order asks for it.</summary>
 /// <param name="Facing">The way the face of each cell of the line looks, in either sense.</param>
 /// <param name="Material">The position of the material in the wall materials of the parameters.</param>
@@ -24,7 +63,12 @@ public readonly record struct WallLine(
     byte Material,
     int? HeightUnits = null,
     Elevation? FlatCrown = null,
-    int? LengthMm = null);
+    int? LengthMm = null)
+{
+    /// <summary>The straight line drawn, from the start of the first cell to the end of the last; only the view
+    /// follows it.</summary>
+    public WallStretch? Line { get; init; }
+}
 
 public readonly record struct WallId(long Value) : IEntityId<WallId>
 {
@@ -60,6 +104,9 @@ public sealed record PlannedWall(
 {
     /// <summary>The level of its flat top; none if it does not have one.</summary>
     public Elevation? FlatCrown { get; init; }
+
+    /// <inheritdoc cref="WallLine.Line"/>
+    public WallStretch? Line { get; init; }
 }
 
 public readonly record struct WallSection(CellIndex Cell, Elevation Base, Elevation Crown, SegmentId Segment)
@@ -75,13 +122,19 @@ public readonly record struct Wall(
     byte Material,
     ImmutableArray<CellIndex> Cells,
     ImmutableArray<WallSection> Sections,
-    Elevation? FlatCrown);
+    Elevation? FlatCrown)
+{
+    /// <inheritdoc cref="WallLine.Line"/>
+    public WallStretch? Line { get; init; }
+}
 
 /// <summary>The walls of every work order; only <see cref="WorkOrders"/> writes them.</summary>
 public sealed class Walls
 {
     // A column does not take a nullable type.
     private readonly record struct Top(Elevation? FlatCrown);
+
+    private readonly record struct Drawing(WallStretch? Line);
 
     private readonly EntityTable<WallId> _table = new();
     private readonly OwnerIndex<WallId, WorkOrderId> _orders;
@@ -90,6 +143,7 @@ public sealed class Walls
     private readonly Column<ImmutableArray<CellIndex>> _cells;
     private readonly Column<ImmutableArray<WallSection>> _sections;
     private readonly Column<Top> _tops;
+    private readonly Column<Drawing> _drawings;
 
     internal Walls(string ownerSystemId)
     {
@@ -99,6 +153,7 @@ public sealed class Walls
         _cells = _table.AddColumn<ImmutableArray<CellIndex>>(ownerSystemId);
         _sections = _table.AddColumn<ImmutableArray<WallSection>>(ownerSystemId);
         _tops = _table.AddColumn<Top>(ownerSystemId);
+        _drawings = _table.AddColumn<Drawing>(ownerSystemId);
     }
 
     /// <summary>The walls of an order by ascending id; only valid until a wall is added.</summary>
@@ -116,6 +171,9 @@ public sealed class Walls
                 _cells[row],
                 _sections[row],
                 _tops[row].FlatCrown)
+            {
+                Line = _drawings[row].Line,
+            }
             : default;
         return found;
     }
@@ -130,6 +188,7 @@ public sealed class Walls
         _cells[row] = planned.Cells;
         _sections[row] = sections;
         _tops[row] = new Top(planned.FlatCrown);
+        _drawings[row] = new Drawing(planned.Line);
     }
 
     /// <summary>The sections, of any wall, in a cell with a crown.</summary>
@@ -173,15 +232,18 @@ public sealed class Walls
         byte[] Materials,
         ImmutableArray<CellIndex>[] Cells,
         ImmutableArray<WallSection>[] Sections,
-        Elevation?[] FlatCrowns);
+        Elevation?[] FlatCrowns,
+        WallStretch?[] Lines);
 
     internal SavedRows CopyRows()
     {
         _table.EnsureNoMarkedRows();
         var crowns = new Elevation?[_table.Count];
+        var lines = new WallStretch?[_table.Count];
         for (var row = 0; row < crowns.Length; row++)
         {
             crowns[row] = _tops[row].FlatCrown;
+            lines[row] = _drawings[row].Line;
         }
 
         return new SavedRows(
@@ -191,7 +253,8 @@ public sealed class Walls
             _materials.Rows.ToArray(),
             _cells.Rows.ToArray(),
             _sections.Rows.ToArray(),
-            crowns);
+            crowns,
+            lines);
     }
 
     internal static void WriteRows(ICanonicalWriter writer, SavedRows rows, WorkOrderContentWriter content)
@@ -220,17 +283,19 @@ public sealed class Walls
 
             writer.Write(rows.FlatCrowns[row] is not null);
             writer.Write(rows.FlatCrowns[row]?.Units ?? 0);
+            WallStretch.WriteOptional(writer, rows.Lines[row]);
         }
     }
 
     /// <exception cref="InvalidDataException">No save writes this.</exception>
-    internal static SavedRows ReadRows(ICanonicalReader reader, WorkOrderContentReader content, bool hasLengths)
+    internal static SavedRows ReadRows(ICanonicalReader reader, WorkOrderContentReader content, int version)
     {
         var table = TableImport.ReadOwnedRows<WallId>(reader);
         var count = table.Ids.Length;
         var rows = new SavedRows(
             table, new WorkOrderId[count], new StepDirection[count], new byte[count],
-            new ImmutableArray<CellIndex>[count], new ImmutableArray<WallSection>[count], new Elevation?[count]);
+            new ImmutableArray<CellIndex>[count], new ImmutableArray<WallSection>[count], new Elevation?[count],
+            new WallStretch?[count]);
         for (var row = 0; row < count; row++)
         {
             rows.Owners[row] = new WorkOrderId(reader.ReadInt64());
@@ -239,14 +304,45 @@ public sealed class Walls
                 Enum.IsDefined(rows.Facings[row]), $"wall {table.Ids[row].Value} faces no direction");
             rows.Materials[row] = content.ReadWallMaterial(reader);
             rows.Cells[row] = LoadCells(reader);
-            int? byFacing = hasLengths ? null : StepGeometry.LengthMm(rows.Facings[row]);
+            int? byFacing = version >= WorkOrders.FirstVersionWithWallLengths
+                ? null
+                : StepGeometry.LengthMm(rows.Facings[row]);
             rows.Sections[row] = LoadSections(reader, byFacing);
+            RequireInLineOrder(rows.Cells[row], rows.Sections[row]);
             var hasFlatCrown = reader.ReadBoolean();
             var crown = new Elevation(reader.ReadInt32());
             rows.FlatCrowns[row] = hasFlatCrown ? crown : null;
+            rows.Lines[row] = version >= WorkOrders.FirstVersionWithWallLines
+                ? LoadLine(reader, rows.Cells[row].Length)
+                : null;
         }
 
         return rows;
+    }
+
+    // The piece of the line of each section is found by going along the cells once.
+    private static void RequireInLineOrder(ImmutableArray<CellIndex> cells, ImmutableArray<WallSection> sections)
+    {
+        var position = 0;
+        foreach (var section in sections)
+        {
+            while (position < cells.Length && cells[position] != section.Cell)
+            {
+                position++;
+            }
+
+            WorkOrderContentReader.Require(position < cells.Length, "the sections of a wall do not follow its cells");
+            position++;
+        }
+    }
+
+    private static WallStretch? LoadLine(ICanonicalReader reader, int cells)
+    {
+        var line = WallStretch.ReadOptional(reader);
+        WorkOrderContentReader.Require(
+            line is not { } drawn || drawn.HasAPieceForEach(cells),
+            "the line of a wall is shorter than a millimetre per cell");
+        return line;
     }
 
     private static ImmutableArray<CellIndex> LoadCells(ICanonicalReader reader)
@@ -296,6 +392,7 @@ public sealed class Walls
             _cells[row] = rows.Cells[row];
             _sections[row] = rows.Sections[row];
             _tops[row] = new Top(rows.FlatCrowns[row]);
+            _drawings[row] = new Drawing(rows.Lines[row]);
         }
     }
 }
@@ -346,7 +443,11 @@ internal static class WallPlan
             }
         }
 
-        return new PlannedWall(facing, material, cells, sections.ToImmutable()) { FlatCrown = flatCrown };
+        return new PlannedWall(facing, material, cells, sections.ToImmutable())
+        {
+            FlatCrown = flatCrown,
+            Line = wall.Line,
+        };
     }
 
     // Shared out as the faces of a ditch are: a cell without a section keeps its share.

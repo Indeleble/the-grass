@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -16,6 +15,10 @@ public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Eleva
     /// <summary>A face of rock rather than a built wall: cutting its own rock lowers or removes it, so only a cut
     /// beside it, under its base, takes its support away (rule 7).</summary>
     public bool IsRock { get; init; }
+
+    /// <summary>The piece of the drawn line this section stands on; none for a wall that comes from no line.
+    /// </summary>
+    public WallStretch? Line { get; init; }
 
     /// <summary>The side of the face a cell is on: 1 or -1, or 0 along the line of the wall. Neither is
     /// particular, the wall holds both (rule 9).</summary>
@@ -67,14 +70,18 @@ public sealed class StandingWalls
             foreach (var id in orders.Walls.Of(order).ToArray())
             {
                 orders.Walls.TryGet(id, out var wall);
+                var position = -1;
                 foreach (var section in wall.Sections)
                 {
+                    // The sections go in the order of the line, so each is looked for past the one before.
+                    position = wall.Cells.IndexOf(section.Cell, position + 1);
                     orders.Segments.TryGet(section.Segment, out var segment);
                     if (segment.State == SegmentState.Finished)
                     {
                         yield return new StandingWall(section.Cell, section.Base, section.Crown, wall.Facing)
                         {
                             Order = order,
+                            Line = wall.Line?.Share(position, wall.Cells.Length),
                         };
                     }
                 }

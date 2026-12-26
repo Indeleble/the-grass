@@ -8,7 +8,6 @@ using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -24,9 +23,11 @@ public sealed record WorkOrderSaveContent(
 // The section of the orders, with their segments and their walls inside.
 public sealed partial class WorkOrders : ISavableState
 {
-    // Version 2 writes the length of each wall section; before, it was that of the facing of its wall.
-    private const int CurrentVersion = 2;
-    private const int FirstVersionWithWallLengths = 2;
+    // Version 2 writes the length of each wall section; before, it was that of the facing of its wall. Version 3
+    // writes the line drawn for each wall.
+    private const int CurrentVersion = 3;
+    internal const int FirstVersionWithWallLengths = 2;
+    internal const int FirstVersionWithWallLines = 3;
 
     private readonly WorkOrderSaveContent? _content;
 
@@ -58,7 +59,7 @@ public sealed partial class WorkOrders : ISavableState
         var content = WorkOrderContentReader.Read(reader, context, SaveContent());
         var orders = ReadOrders(reader);
         var segments = Segments.ReadRows(reader, content);
-        var walls = Walls.ReadRows(reader, content, savedStateVersion >= FirstVersionWithWallLengths);
+        var walls = Walls.ReadRows(reader, content, savedStateVersion);
         WorkOrderContentReader.Require(
             segments.Owners.Concat(walls.Owners).All(owner => Array.BinarySearch(orders.Table.Ids, owner) >= 0),
             "a segment or a wall is of no work order");

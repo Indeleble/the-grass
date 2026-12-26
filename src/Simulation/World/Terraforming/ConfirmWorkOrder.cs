@@ -26,7 +26,7 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 7,
+        Version: 8,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
@@ -140,7 +140,8 @@ public static class ConfirmWorkOrder
         }
 
         // Its cells share out the line in whole millimetres, and none can be left without a length.
-        return lengthMm < cells.Length ? ShapeFault.TooLow("a wall is shorter than a millimetre per cell") : null;
+        var isTooShort = lengthMm < cells.Length || (wall.Line is { } line && !line.HasAPieceForEach(cells.Length));
+        return isTooShort ? ShapeFault.TooLow("a wall is shorter than a millimetre per cell") : null;
     }
 }
 
