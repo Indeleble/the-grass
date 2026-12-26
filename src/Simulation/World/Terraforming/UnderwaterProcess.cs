@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Loop;
@@ -21,9 +20,6 @@ public sealed class UnderwaterProcess(
     TerraformingParameters parameters,
     ICommandSink commands) : IStepProcess
 {
-    // A unit of measure, not balance: the hysteresis is in metres and the water in millimetres.
-    private const double MillimetresPerMetre = 1000;
-
     private readonly List<SegmentId> _segments = [];
 
     public ProcessDescriptor Descriptor { get; } =
@@ -32,7 +28,7 @@ public sealed class UnderwaterProcess(
     /// <summary>The depth of water, in millimetres, from which a cell counts as under water: the one the stockpiles
     /// see plus the hysteresis. The closings use the same one.</summary>
     internal static int EntersAtMm(Stockpiles stockpiles, TerraformingParameters parameters) =>
-        stockpiles.VisibleDepthMm + (int)Math.Round(parameters.UnderwaterHysteresisM * MillimetresPerMetre);
+        Stockpiles.EntersWaterAtMm(stockpiles.VisibleDepthMm, parameters);
 
     public void Run(in StepContext context)
     {

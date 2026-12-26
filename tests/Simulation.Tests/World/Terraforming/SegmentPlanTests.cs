@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -148,6 +149,55 @@ public sealed class SegmentPlanTests
 
         Assert.Equal([Wall(3), Wall(7), Segment(0), Segment(1)], order);
     }
+
+    // CA-H049-1 and CA-H049-2: the cut of rock, the wall that waits for its stone, the fill.
+    [Fact]
+    public void A_cut_of_rock_goes_before_the_wall_that_waits_for_its_stone()
+    {
+        var plan = Plan([.. Area(0, 0, 1, 1, Step), .. Area(1, 0, 1, 1, -Step)]);
+
+        var order = SegmentOrder.Of(plan, [3], Waiting([3], [0]));
+
+        Assert.Equal([Segment(0), Wall(3), Segment(1)], order);
+    }
+
+    // CA-H049-3
+    [Fact]
+    public void Only_the_walls_that_wait_for_stone_let_the_cut_of_rock_go_first()
+    {
+        var plan = Plan([.. Area(0, 0, 1, 1, Step), .. Area(1, 0, 1, 1, -Step)])
+            .WithClearings([new ClearingStore(new SiteId(7), [Index(1, 0)])]);
+
+        var order = SegmentOrder.Of(plan, [7, 3, 5], Waiting([3], [0]));
+
+        Assert.Equal(
+            [new OrderStep(OrderStepKind.Emptying, 0), Wall(5), Wall(7), Segment(0), Wall(3), Segment(1)], order);
+    }
+
+    // CA-H049-4: the cut of earth has the lower id, so only the rule puts it after the wall.
+    [Fact]
+    public void A_cut_of_earth_still_waits_for_the_wall_that_waits_for_stone()
+    {
+        var plan = Plan([.. Area(0, 0, 1, 1, -Step), .. Area(2, 0, 1, 1, -Step)]);
+
+        var order = SegmentOrder.Of(plan, [3], Waiting([3], [1]));
+
+        Assert.Equal([Segment(1), Wall(3), Segment(0)], order);
+    }
+
+    // Without a wall that waits, the rock is a cut like any other.
+    [Fact]
+    public void A_cut_of_rock_goes_with_the_other_cuts_when_no_wall_waits_for_stone()
+    {
+        var plan = Plan([.. Area(0, 0, 1, 1, -Step), .. Area(2, 0, 1, 1, -Step)]);
+
+        var order = SegmentOrder.Of(plan, [3], Waiting([], [1]));
+
+        Assert.Equal([Wall(3), Segment(0), Segment(1)], order);
+    }
+
+    private static StoneWait Waiting(int[] walls, int[] rockCuts) =>
+        new(walls.ToHashSet(), rockCuts.ToHashSet());
 
     private static OrderStep Wall(int id) => new(OrderStepKind.Wall, id);
 
