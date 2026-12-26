@@ -20,6 +20,9 @@ public partial class MagnetMarker : Node3D
     private const int RingSides = 48;
     private const int IconCircleSides = 16;
     private const int RenderOverThePlan = 1;
+    // The icon is drawn scaled by its depth, but culled by the box of its unscaled mesh: the box is widened so it does
+    // not vanish while part of it is still on screen.
+    private const float IconCullMarginM = 100f;
     private const float MillimetresPerMetre = 1000f;
 
     private readonly ImmediateMesh _ring = new();
@@ -36,7 +39,12 @@ public partial class MagnetMarker : Node3D
     public override void _Ready()
     {
         AddChild(new MeshInstance3D { Mesh = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        _iconInstance = new MeshInstance3D { Mesh = _icon, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        _iconInstance = new MeshInstance3D
+        {
+            Mesh = _icon,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            ExtraCullMargin = IconCullMarginM,
+        };
         AddChild(_iconInstance);
         _label = new Label3D
         {
@@ -199,8 +207,10 @@ public partial class MagnetMarker : Node3D
     }
 
     // Like every mark of the interface in the world (ADR-0017 D9): no shading and no fog; over the plan.
+    // The icon, the only billboard, keeps its size on screen as the text next to it does, so they never overlap.
     private static StandardMaterial3D MaterialOf(Color colour, bool billboard) => new()
     {
+        FixedSize = billboard,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
         DisableFog = true,
         AlbedoColor = colour,

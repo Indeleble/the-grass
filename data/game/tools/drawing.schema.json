@@ -78,7 +78,7 @@
             "additionalProperties": false,
             "required": [
               "ring_colour", "ring_opacity", "ring_width_ratio", "icon_colour", "refused_icon_colour", "icon_lift_m",
-              "icon_side_m", "label_pixel_size_ratio", "label_font_size_px", "label_outline_px", "label_offset_px"
+              "icon_size_ratio", "label_pixel_size_ratio", "label_font_size_px", "label_outline_px", "label_offset_px"
             ],
             "properties": {
               "ring_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
@@ -87,7 +87,7 @@
               "icon_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
               "refused_icon_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
               "icon_lift_m": { "type": "number", "minimum": 0, "maximum": 20, "x-class": "natural" },
-              "icon_side_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
+              "icon_size_ratio": { "type": "number", "minimum": 0.005, "maximum": 0.2, "x-class": "natural" },
               "label_pixel_size_ratio": { "type": "number", "minimum": 0.0001, "maximum": 0.01, "x-class": "natural" },
               "label_font_size_px": { "type": "integer", "minimum": 8, "maximum": 128, "x-class": "natural" },
               "label_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" },

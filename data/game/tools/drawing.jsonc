@@ -97,7 +97,9 @@
         // Warmer, for what cannot be joined; its shape says it too.
         "refused_icon_colour": "#ff7373",
         "icon_lift_m": 3,
-        "icon_side_m": 1.6,
+        // The side of the icon on screen, as a part of its depth: the unit of the pixel of the text times its pixels.
+        // Its half stays short of where the text starts.
+        "icon_size_ratio": 0.04,
         // As that of the plan: the text keeps its size on the screen.
         "label_pixel_size_ratio": 0.0005,
         "label_font_size_px": 48,
