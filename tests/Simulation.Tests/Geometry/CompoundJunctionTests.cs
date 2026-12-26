@@ -211,6 +211,26 @@ public class CompoundJunctionTests
         }
     }
 
+    // CA-H079b6-8: past that they are two roads at an angle, closing or opening, but the platform still takes the whole
+    // road between their nodes.
+    [Theory]
+    [InlineData(4_000, 4)]
+    [InlineData(4_000, -4)]
+    [InlineData(20_000, 4)]
+    [InlineData(20_000, -4)]
+    [InlineData(20_000, 700)]
+    [InlineData(20_000, -700)]
+    [InlineData(20_000, 3_600)]
+    [InlineData(20_000, 7_300)]
+    [InlineData(20_000, 11_500)]
+    public void Merge_RoadsSideBySideAtAnAngle_CoverTheRoadBetweenTheirNodes(int lengthMm, int offMm)
+    {
+        var between = PlatformBetween(SideBySide(lengthMm, offMm));
+
+        Assert.True(between.Length >= 2, $"{between.Length} vertices");
+        Assert.All(between, point => Assert.InRange(point.Z, Node.Z - 1_500, Node.Z - 749));
+    }
+
     // CU-15: crossroads 6 m apart with 1.5 m branches are one junction, over the maximum of branches.
     [Theory]
     [InlineData(2, 6)]
@@ -670,7 +690,7 @@ public class CompoundJunctionTests
         var platform = pieces.Pieces.ToArray().Single(piece => piece.Kind == JunctionPieceKind.Platform);
 
         return [.. platform.Contour.ToArray().Select(index => pieces.Vertices[index])
-            .Where(point => point.X >= Node.X + 700 && point.X <= Node.X + 2_300 && point.Z <= Node.Z && point.Z >= Node.Z - 1_500)
+            .Where(point => point.X >= Node.X + 700 && point.X <= Node.X + 2_800 && point.Z <= Node.Z && point.Z >= Node.Z - 1_500)
             .OrderBy(point => point.X)];
     }
 
