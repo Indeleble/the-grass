@@ -1,6 +1,6 @@
 # Historia 028c: Los rótulos del plano se leen a cualquier distancia
 
-> **Épica**: textos-traducibles · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Visual · **Estimación**: XS
+> **Épica**: textos-traducibles · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación · **Tipo**: Visual · **Estimación**: XS
 > **Origen**: hallazgo H2 de `previa-r871-textos-028.md` (anterior a la 028). **Paga**: sin TD (hallazgo)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada) · **ADR**: ADR-0027 (aprobado)
 > **Cambia la simulación**: no. **Visible**: sí.
@@ -69,3 +69,6 @@ Autorrevisión (2026-12-26), pendiente el repaso independiente. `comprobar-premi
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).
