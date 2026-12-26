@@ -1,12 +1,12 @@
 # Historia 114: Cruzar un camino con la obra sin empezar lo parte y se construye
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista (5 archivos contados el 2026-12-25 contra `80d341ae`; la principal cede al repartirla el reclamo de `r691-079b` sobre `RoadPlanEvaluator.cs`)
+> **Estado**: En curso (5 archivos, recontados el 2026-12-26 contra `25ae7e96`, con la 079b y la 079b-6 en `main`) · **Rama**: `sesion/r847-herr-114`
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: M · **Modelo**: Opus (núcleo)
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md` (flujo F3 de `tests/visual/flujos-mcp.md`); con la [115](historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) cubre F3
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11; `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 12 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D8
 > **Cambia la simulación**: sí
-> **Última actualización**: 2026-12-25
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 Dos caminos A y B que se cruzan, confirmados en pausa: B se rechaza. Hay dos causas, una detrás de otra (leídas en el código, sin ejecutar):
@@ -57,7 +57,7 @@ Si hace falta un sexto, se para y se parte la historia.
 **Deudas sobre estos archivos**: TD-495 (espera a la 080), TD-497 (historia 090), TD-502 (historia caminos 010d), TD-508 (historia 120) y TD-533 (su disparador no lo cumple esta historia). La TD-496 y la historia caminos 060 se cerraron como inalcanzables por la D78: esta historia vuelve a hacer alcanzable partir un tramo con encargo vivo, y lo resuelve en el manejador (CA-H114-2), sin tocar `RoadNetwork.Split`.
 
 ## Dependencias
-- No depende del código de `r691-079b`: su diff contra `main`, comprobado el 2026-12-25, en `src/` solo toca `Geometry/`. Solo le falta que la principal ceda el reclamo de `RoadPlanEvaluator.cs`.
+- La 079b y la 079b-6 ya están en `main` (2026-12-26). Cambiaron en `RoadPlanEvaluator.cs` los solapes (`TouchPastTheirCuts`), no `CutsOfUnfinishedRoads`: el recuento de archivos no cambia.
 - En serie con la 090 y la 112 (`RoadPlanEvaluator.cs`) y con la 119 (`BuildRoadHandler.cs`).
 - Desbloquea: 115, 118 y 120.
 
@@ -66,7 +66,15 @@ El formato del guardado no cambia. Una partida sin cruces sobre obras da el mism
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación, con la aserción que falla.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-26): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CutUnfinishedRoadTests"`: 15 fallan, 3 pasan (los rechazos que ya existían de CA-H114-5). Los fallos son de aserción, porque hoy el cruce da `unfinished_road`:
+```
+Build_AcrossARoadNotStarted_SplitsItAtTheNewNode(isHillside: True, endZ: 50000)
+  Assert.True() Failure: rejected: 1   (outcome.Applied)
+Build_AcrossARoadWhoseOrderHasBegun_IsRejectedAsChangedAndNothingChanges
+  Assert.Equal() Failure  Expected: ReasonCode { Id = -1 }  Actual: ReasonCode { Id = 1 }
+Build_AcrossRoadsAtManyAnglesAndSlopes_AppliesWhatThePreviewAccepts
+  Assert.InRange() Failure  Range: (40 - 120)  Actual: 0
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

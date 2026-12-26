@@ -137,12 +137,12 @@ public sealed class BuildRoadTests
         Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.OffMap);
     }
 
-    // D78: a T or an X on a section whose works are not over.
+    // D78: a T or an X on a section whose works have begun or are blocked (CA-H114-7).
     [Theory]
-    [InlineData(RoadSectionState.ConfirmedNotStarted, 60_000, 100_000)]
     [InlineData(RoadSectionState.UnderConstruction, 60_000, 100_000)]
     [InlineData(RoadSectionState.Blocked, 60_000, 100_000)]
-    [InlineData(RoadSectionState.ConfirmedNotStarted, 60_000, 120_000)]
+    [InlineData(RoadSectionState.UnderConstruction, 60_000, 120_000)]
+    [InlineData(RoadSectionState.Blocked, 60_000, 120_000)]
     public void Build_CuttingAnUnfinishedSection_IsNotBuildable(RoadSectionState state, int x, int endZ)
     {
         var game = new Game();
