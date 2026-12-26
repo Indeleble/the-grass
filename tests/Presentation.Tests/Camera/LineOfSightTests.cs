@@ -109,7 +109,7 @@ public class LineOfSightTests
         MapSizeM, (x, z) => Math.Max(0, 30 - (Math.Sqrt(Math.Pow(x - (Centre - 100), 2) + Math.Pow(z - Centre, 2)) / 2)), GameCells);
 
     // Whether the straight line from the ground at the pivot to the camera stays over the terrain.
-    private static bool Sees(TerrainHeightSampler ground, CameraRig rig, double pitchDeg)
+    internal static bool Sees(TerrainHeightSampler ground, CameraRig rig, double pitchDeg, double stepM = 0.5)
     {
         var view = rig.Effective;
         var pitch = CameraFormulas.Radians(pitchDeg);
@@ -117,7 +117,7 @@ public class LineOfSightTests
         var back = view.DistanceM * Math.Cos(pitch);
         double from = ground.HeightAt(new WorldPoint((float)view.PivotX, (float)view.PivotZ));
         var to = rig.PivotHeightM + (view.DistanceM * Math.Sin(pitch));
-        for (var along = 0.5; along < back; along += 0.5)
+        for (var along = stepM; along < back; along += stepM)
         {
             var point = new WorldPoint((float)(view.PivotX - (sinYaw * along)), (float)(view.PivotZ + (cosYaw * along)));
             if (ground.HeightAt(point) > from + ((to - from) * along / back) + 0.05)

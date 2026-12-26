@@ -96,6 +96,50 @@ public class LineOfSightEdgeTests
         Assert.Equal(OneMetreWalkDeg(ground, yawDeg, DistanceM, FromDeg), limits.PitchDeg, 1e-6);
     }
 
+    // The skirt is drawn at the height of the edge cell, so a ridge that reaches the edge goes on beyond it.
+    [Theory]
+    [InlineData(20)]
+    [InlineData(30)]
+    [InlineData(45)]
+    public void LeavingTheMapAtAnAngle_TheSkirtNeverCutsTheLineOfSight(double yawDeg)
+    {
+        var ground = CameraFixtures.Relief(512, (_, z) => Math.Max(0, 30 - (Math.Abs(z - 356) / 2)), 256);
+        var rig = Rig(new CameraState(10, 256, 200, yawDeg, 10), ground);
+
+        Assert.True(
+            LineOfSightTests.Sees(ground, rig, rig.Effective.PitchDeg), $"cut at {rig.Effective.PitchDeg} degrees");
+    }
+
+    [Fact]
+    public void WithPivotsByTheFourEdges_TheTerrainNeverCutsTheLineOfSight()
+    {
+        const double SideM = 512;
+        var random = new Random(20261226);
+        var ground = CameraFixtures.Relief(
+            SideM, (x, z) => 20 + (15 * Math.Sin(x / 37)) + (12 * Math.Cos(z / 23)), 256);
+
+        for (var sample = 0; sample < 400; sample++)
+        {
+            var across = random.NextDouble() * 10;
+            var along = random.NextDouble() * SideM;
+            var (x, z) = (sample % 4) switch
+            {
+                0 => (across, along),
+                1 => (SideM - across, along),
+                2 => (along, across),
+                _ => (along, SideM - across),
+            };
+            var view = new CameraState(
+                x, z, 5 + (random.NextDouble() * 300), random.NextDouble() * 360, 5 + (random.NextDouble() * 40));
+            var rig = Rig(view, ground);
+
+            Assert.True(LineOfSightTests.Sees(ground, rig, rig.Effective.PitchDeg), $"{rig.Effective}");
+        }
+    }
+
+    private static CameraRig Rig(CameraState initial, TerrainHeightSampler ground) =>
+        new(CameraFixtures.Initial, new CameraConstraints(CameraFixtures.Initial, ground, new DryGround(), 512), 16.0 / 9, initial);
+
     // The walk as it was before: the pivot on its ground, so that nothing lags behind it.
     private static double OneMetreWalkDeg(TerrainHeightSampler ground, double yawDeg, double distanceM, double fromDeg)
     {
