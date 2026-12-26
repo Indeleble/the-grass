@@ -60,7 +60,7 @@ GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done
 ## Comandos
 - Build: `dotnet build`
 - Tests: `dotnet test TheGrass.sln`
-- Simulación headless: `dotnet run --project tools/SimCli -- --seed <n> --days <n>`
+- Simulación headless: `dotnet run --project tools/SimCli -c Release -- --seed <n> --days <n>` (siempre en Release; ver «Tiempos» en `.claude/rules/sesiones.md`)
 
 ## Idioma
 - Conversación, documentos de diseño, ADR, historias e informes: en español.

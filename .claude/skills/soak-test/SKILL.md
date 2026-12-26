@@ -37,7 +37,7 @@ Busca lo mismo que un soak clásico, pero en la simulación:
 
 ## Fase 2: Ejecutar
 1. `dotnet build` sin warnings.
-2. `dotnet run --project tools/SimCli -- --seed <n> --days <n>` (más las opciones de métricas que exponga SimCli; léelas de su `--help`, no las supongas).
+2. `dotnet run --project tools/SimCli -c Release -- --seed <n> --days <n>`, con `DOTNET_PROCESSOR_COUNT=8` (más las opciones de métricas que exponga SimCli; léelas de su `--help`, no las supongas).
 3. Ejecuta dos veces con la misma semilla. Si los hashes difieren entre sí, es una **ruptura de determinismo**: FAIL inmediato, aunque no haya línea base.
 4. Anota: commit (`git rev-parse HEAD`), hash del conjunto de `data/` (lo imprime SimCli según la regla de datos), mods cargados, sistemas ausentes, semilla y días.
 

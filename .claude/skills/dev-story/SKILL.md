@@ -94,7 +94,7 @@ Si el código tiene duplicación, nombres poco claros o se pasa de los umbrales 
 **La batería completa se pasa una sola vez, aquí,** cuando el código ya no va a cambiar (haya o no refactor): `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no se puede romper lo anterior; en una sesión en paralelo, las rápidas y las lentas de lo tocado, según `.claude/rules/sesiones.md`). Si falla, se corrige, con su commit, y se repite; si no se consigue, **INCOMPLETE**. Con refactor, su commit va aparte y después de este verde: `refactor(<epica>-NNN): …`.
 
 ## Fase 8: Verificaciones según el tipo
-- **Cambia la simulación:** avisa de que hace falta `/soak-test` antes de `/story-done`. Si existe SimCli, haz una ejecución corta con semilla fija para comprobar que arranca y anota el hash; la prueba completa es la de `/soak-test`.
+- **Cambia la simulación:** avisa de que hace falta `/soak-test` antes de `/story-done`. Si existe SimCli, haz una ejecución corta con semilla fija, una sola vez al final y con `-c Release` y `DOTNET_PROCESSOR_COUNT=8` (`sesiones.md`, «Tiempos»), y anota el hash; la prueba completa es la de `/soak-test`. Antes de pedir la revisión, `tools/comprobar-antes-de-revisar.ps1`.
 - **Visual o UI:** captura con godot-mcp-runtime de la escena que toca la historia, en `production/informes/evidencias/<epica>-NNN/`. Ábrela y compárala con los criterios. Si godot-mcp-runtime no está configurado en `.mcp.json`: `Captura: NO VERIFICADA — godot-mcp-runtime sin configurar`. La revisión es del usuario; la skill no la da por hecha.
 - **APIs de Godot:** no se revisan aquí; las revisa `/revisar-codigo` (fase 7).
 

@@ -52,6 +52,12 @@ Las pruebas lentas (más de unos 10 s entre todos sus casos) llevan `[Trait("Cat
 - La batería completa (`dotnet test TheGrass.sln`, sin filtro) la pasa la principal al integrar, una sola vez para todo lo integrado junto. Si falla, la principal busca la rama responsable.
 - Un test nuevo que tarde más de 10 s lleva la etiqueta desde que se escribe.
 
+## Tiempos (decisión del usuario, 2026-12-26)
+Salen de `production/informes/revisiones/tiempos-2026-12-26.md`. Acortan la espera sin quitar ninguna garantía.
+1. **SimCli siempre con `-c Release` y 8 hilos** (`DOTNET_PROCESSOR_COUNT=8`), también en el soak. En Debug tarda casi el triple.
+2. **El hash con río solo si el cambio puede alterarlo** (`src/Simulation`, `src/ModApi`, `src/Content`, `data/` o SimCli), **una vez al final de cada ronda** de desarrollo o de arreglos. Mientras se itera, `--no-river`. En el resto de cambios no se pasa.
+3. **Antes de pedir revisión,** `tools/comprobar-antes-de-revisar.ps1` desde el worktree, tras el último commit (using sin uso, premisas, deuda, fichas, documentos y evidencias atrasadas). Lo que avise se arregla o se explica en el informe. Compila: cuenta como la tanda de compilación de la sesión, sin otro `dotnet` a la vez.
+
 ## Cadenas de historias (decisión del usuario, 2026-12-13)
 Una sesión sin ventana puede hacer varias historias seguidas en su rama:
 - solo del mismo módulo y que no podrían ir en paralelo (comparten archivos o dependen una de otra);
@@ -74,7 +80,7 @@ Una historia no está hecha hasta que `/story-done` la pasa a `Hecha`; las sesio
 El soak de 30 días tarda unos 40 min con la máquina libre y mucho más con carga:
 - **Las dos ejecuciones van a la vez**, no seguidas: el determinismo solo necesita dos ejecuciones con el mismo resultado, no su coste. Solo cuando ninguna sesión compila (si no, se ensucian y se arriesga la memoria). Sin medir coste ni memoria: eso es un dato aparte.
 - **Soak corto por tanda: 10 días** (`--seed 1 --days 10`, unos 15 min), comparado con `tests/Simulation.Tests/soak/baseline-s1-d10.json` (se crea la primera vez que se renueve la línea base de 30 días, con OK del usuario, sacando de la ejecución larga sus diez primeros días). **Los 30 días solo al renovar la línea base** o cuando el soak corto diverge.
-- **Un soak por tanda de varias historias**, y solo si alguna toca el hash o la composición de la partida; si solo hay historias sin montar en la raíz (hash igual), basta el punto del día 1 12:00 (`85950f9b58720786` a 2026-12-25) que ya comprueba cada sesión.
+- **Un soak por tanda de varias historias**, y solo si alguna toca el hash o la composición de la partida; si solo hay historias sin montar en la raíz (hash igual), basta el punto del día 1 12:00 (`1622e6deff71784a` a 2026-12-26) que ya comprueba cada sesión.
 
 ## Prácticas de épica (decisión del usuario, 2026-12-16, tras la retrospectiva de terraformación)
 Salen de `production/informes/retrospectivas/retro-terraformacion-2026-12-16.md`; valen para toda épica nueva y para lo que queda de las abiertas.
