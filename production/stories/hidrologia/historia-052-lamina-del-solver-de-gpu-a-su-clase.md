@@ -1,6 +1,6 @@
 # Historia 052: La lámina del solver de GPU pasa a su propia clase (deuda TD-487)
 
-> **Épica**: hidrología · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
+> **Épica**: hidrología · **Estado**: En curso · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
 > **Origen**: TD-487 (`production/informes/deuda-tecnica.md`). Su disparador («la próxima historia que lo toque») se cumple: la 002 de obras-hidráulicas (ya en `main`) toca `GpuWaterSolver.cs` (469 líneas en `af97825f`, r789) y la 011 de obras-hidráulicas lo vuelve a tocar.
 > **Especificación**: `agua/hidrologia` (aprobada) · **ADR**: ADR-0001, ADR-0029
 > **Última actualización**: 2026-12-23 (r713: creada)
@@ -31,7 +31,10 @@ Tests: `tests/Simulation.Tests/Water/` o `tests/WaterGpu.Harness/` (los de lámi
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case sheet-reads` (con ventana), `GpuWaterSheetReads` solo con firmas; falla el primer supuesto (pedir la lámina del paso terminado):
+```
+case sheet-reads: FAIL - NotImplementedException: TheGrass.WaterGpu.GpuWaterReadback 1
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

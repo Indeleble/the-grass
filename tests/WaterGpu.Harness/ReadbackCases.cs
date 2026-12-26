@@ -30,6 +30,7 @@ internal static class ReadbackCases
         ["summary-served"] = SummaryServed,
         ["summary-films"] = SummaryFilms,
         ["sheet"] = Sheet,
+        ["sheet-reads"] = SheetReads,
         ["late-readback"] = LateReadback,
         ["invalid-nan"] = () => Invalid(NotFinite, "not finite", stepFirst: false),
         ["invalid-negative"] = () => Invalid(Negative, "negative", stepFirst: true),
@@ -162,6 +163,48 @@ internal static class ReadbackCases
             : "a sheet that was not asked for was handed over";
 
         return before ?? after ?? notAsked;
+    }
+
+    // CA-H052: the sheet on its own, over the buffers of a state: the step that has ended is handed over at once, the
+    // one still running only when it ends, and none after starting over.
+    private static string? SheetReads()
+    {
+        var valley = CoreValley.DamBreak();
+        var shape = valley.Shape;
+        var device = RenderingServer.GetRenderingDevice();
+        using var buffers = new GpuWaterBuffers(device, shape, new int[shape.CellCount]);
+        var water = CoreValley.Water(valley.Start);
+        buffers.Upload(water, new uint[shape.FaceCount], new int[shape.FaceCount]);
+        using var sheets = new GpuWaterSheetReads(device, buffers, shape.CellCount);
+
+        sheets.Request(1, finishedStep: 1);
+        var ended = sheets.Wait(1);
+        if (ended.Step != 1 || !ended.Water.Span.SequenceEqual(water))
+        {
+            return "the sheet of the ended step is not the water of its buffer";
+        }
+
+        sheets.Request(2, finishedStep: 1);
+        if (sheets.TryTake(out _) || !Throws<InvalidOperationException>(() => sheets.Wait(2)))
+        {
+            return "the sheet of a step still running was handed over";
+        }
+
+        sheets.StepFinished(2);
+        WaterSheet? arrived = null;
+        Pump(() => sheets.TryTake(out arrived));
+        if (arrived is not { Step: 2 })
+        {
+            return "the sheet of step 2 did not arrive when it ended";
+        }
+
+        sheets.Request(3, finishedStep: 3);
+        sheets.Clear();
+        sheets.StepFinished(3);
+
+        return !sheets.TryTake(out _) && Throws<InvalidOperationException>(() => sheets.Wait(3))
+            ? null
+            : "a sheet survived starting over";
     }
 
     // CA-HID029c-5 [PREGUNTA: aplicada la recomendada: the hash is the simulation's (029f); here, reads taken
