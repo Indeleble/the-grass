@@ -143,7 +143,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088a | [Datos de la herramienta de terreno](../stories/herramientas-de-trazado/historia-088a-datos-de-la-herramienta-de-terreno.md) | Content | Datos | Hecha | — |
 | 088b0 | [Un ajuste de opción es un paso de deshacer](../stories/herramientas-de-trazado/historia-088b0-un-ajuste-de-opcion-es-un-paso-de-deshacer.md) | Presentation | Lógica | Hecha | — |
 | 088b | [Controlador de la zanja](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Implementada | 086, 087, 088a, 088b0 |
-| 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Implementada | 086, 087, 087a |
+| 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Hecha | 086, 087, 087a |
 | 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Hecha | — |
 | 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Implementada | 088b, 088b2, 088b3, render 020a |
 | 088e | [Cancelar el último encargo de terreno, la lógica](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation | Lógica | Lista | 088b, 088c |
@@ -165,7 +165,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Lista | 088c |
 | 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Lista | 099, 100 |
 | 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Lista | 098 |
-| 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Implementada | 093b |
+| 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Hecha | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Implementada | — |
 | 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Lista | r747, 105 |
 | 108 | [Una sola lista de subherramientas](../stories/herramientas-de-trazado/historia-108-una-sola-lista-de-subherramientas.md) | Presentation | Lógica | Implementada | — |
@@ -182,7 +182,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 053 | [Las guías en el valle: líneas cortas, icono, candado y teclas](../stories/herramientas-de-trazado/historia-053-guias-en-el-valle.md) | Game | UI | Bloqueada (049, 045); no prioritaria | 045, 049 |
 | 054 | [El valor escrito de una guía (J y su campo de texto)](../stories/herramientas-de-trazado/historia-054-valor-escrito-de-una-guia.md) | Game | UI | Bloqueada (053); no prioritaria | 053 |
 | 055 | [Enter termina el trazo aunque un botón tenga el foco (M1 de la retro de interfaz)](../stories/herramientas-de-trazado/historia-055-enter-con-un-boton-enfocado.md) | Game | UI | Implementada | — |
-| 055b | [Comentarios de Intro con el diálogo abierto](../stories/herramientas-de-trazado/historia-055b-comentarios-de-intro-con-el-dialogo.md) | Game | Datos | Implementada | 055 |
+| 055b | [Comentarios de Intro con el diálogo abierto](../stories/herramientas-de-trazado/historia-055b-comentarios-de-intro-con-el-dialogo.md) | Game | Datos | Hecha | 055 |
 | 056 | [Cálculo incremental de las piezas del plano (M4 de la previa de la 038: 4,5 ms con 18 uniones)](../stories/herramientas-de-trazado/historia-056-calculo-incremental-de-las-piezas.md) | Simulation | Lógica | Lista | 038 |
 | 057 | [Un trazo que vuelve sobre sí mismo no pierde vértices al construirse (aviso de la 038)](../stories/herramientas-de-trazado/historia-057-trazo-que-vuelve-sobre-si-mismo-en-la-red.md) | Simulation | Lógica | Hecha | 038 |
 | 058 | [Los límites del trazo recto se construyen en un solo sitio (TD-527, M2 de la previa de la 040)](../stories/herramientas-de-trazado/historia-058-limites-del-trazo-recto-en-un-solo-sitio.md) | Presentation + Simulation | Lógica | Implementada | 040 |

@@ -1,7 +1,7 @@
 # Historia 088b3: Textos de los motivos del terreno y lo que se dibuja de la zanja
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -83,3 +83,6 @@ Revisión independiente (`previa-r718-terreno-088b3`), 2 menores descartados con
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es de la 088c)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobadas por el usuario el 2026-12-26; bateria completa 2026-12-26-bateria-b (PASS).

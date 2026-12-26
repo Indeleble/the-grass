@@ -1,6 +1,6 @@
 # Historia 055b: los comentarios dicen lo que hace Intro con el diálogo abierto
 
-> **Épica**: herramientas-de-trazado · **Estado**: Implementada (sesión r794, rama `sesion/r794-herramientas-055`) · **Capa**: Presentación (Game) · **Tipo**: Datos (solo comentarios, sin cambio de comportamiento) · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación (Game) · **Tipo**: Datos (solo comentarios, sin cambio de comportamiento) · **Estimación**: S
 > **Origen**: hallazgo abierto del revisor sobre la [historia 055](historia-055-enter-con-un-boton-enfocado.md): dos comentarios aún decían que Intro no hace nada con el diálogo abierto.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
@@ -28,3 +28,6 @@ Autorrevisión de la sesión r794 sobre `d7cae5b8`: el diff son las dos líneas 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobadas por el usuario el 2026-12-26; bateria completa 2026-12-26-bateria-b (PASS).
