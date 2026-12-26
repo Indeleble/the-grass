@@ -15,7 +15,7 @@ Entrada: la selección de la 131 y la red publicada. Nada se envía hasta confir
 - [ ] CA-H133-1 (tramo): borrar con un tramo seleccionado (recto, o curva que es un tramo propio) raya ese tramo.
 - [ ] CA-H133-2 (nodo): borrar con un nodo de extremo o de unión raya todos los tramos vivos que llegan a él en la red publicada, estén ya rayados o no.
 - [ ] CA-H133-3: con un nodo de dos ramas no raya nada y devuelve el motivo: el jugador lo lee junto al cursor y, si quiere quitar camino, selecciona un tramo y lo borra.
-- [ ] CA-H133-4 (camino): con un camino entero seleccionado raya todos sus tramos vivos.
+- [ ] CA-H133-4 (camino): con un camino entero seleccionado no raya nada y devuelve el motivo: se borra por tramos (decisión del usuario, 2026-12-26).
 - [ ] CA-H133-5 (en reemplazo): un tramo en reemplazo y su obra nueva (144) cuentan como una sola rama del nodo y se rayan juntos. Tests: extremo con un tramo en reemplazo (se raya, no es «de dos ramas»); nodo de dos ramas con una en reemplazo (CA-3, no es una unión).
 - [ ] CA-H133-6 (lo que no se puede): si entre los tramos hay uno `Dismantling` o una pasarela terminada (`Built`, `Cut` o `BeingReplaced`), no se raya ninguno y devuelve el motivo. Una pasarela sin terminar y un tramo en reemplazo que no es pasarela sí se rayan (`RoadEliminations.CanEnd`). Si la orden de un tramo no se puede soltar lo decide la simulación al aplicar (CA-9).
 - [ ] CA-H133-7 (el orden no cuenta): el comando es el mismo en los dos órdenes en: (a) una unión de tres ramas y una de ellas; (b) dos uniones vecinas; (c) los ramales de dos T del mismo camino. Test además con la simulación: misma red final.
@@ -28,7 +28,7 @@ Entrada: la selección de la 131 y la red publicada. Nada se envía hasta confir
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` En este primer corte el plano no mezcla borrados y trazos: «confirma o descarta antes el trazado». Mezclarlos exige evaluar el trazado contra una red sin lo borrado.
 - `[PREGUNTA: aplicada la recomendada]` Las marcas viven en `Presentation`, junto al plano, sin ADR nuevo: son listas de ids.
-- `[PREGUNTA: aplicada la recomendada]` Borrar un camino entero no está en la regla 15, pero la simulación lo admite (`roads.dismantle`) y es la unión de sus tramos. Se ve rayado y pasa por el diálogo.
+- Decidido (usuario, 2026-12-26): por ahora no se borra el camino entero, solo por tramos y nodos (CA-H133-4).
 
 ## Límite conocido
 Una curva de **un solo nodo** comparte cada mitad con el recto de su lado: hasta la 080 (y que la vista sepa cuál es ese nodo), borrar ese tramo quita el recto y la media curva juntos.
