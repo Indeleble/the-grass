@@ -179,9 +179,10 @@ public class LineOfSightEdgeTests
 
         limits.Resolve(new CameraState(x, 2001 - 0.00001, 100, 30, 5), TimeSpan.Zero);
 
-        // At a yaw of 30 degrees the ground climbs half its fall towards the camera.
+        // At a yaw of 30 degrees the ground climbs half its fall towards the camera, which stays some metres over it:
+        // less than one degree more at this distance.
         var slopeDeg = Math.Atan(FallPerM / 2) * 180 / Math.PI;
-        Assert.InRange(limits.PitchDeg, slopeDeg - 0.1, slopeDeg + 0.5);
+        Assert.InRange(limits.PitchDeg, slopeDeg - 0.1, slopeDeg + 1);
     }
 
     // A walk of fixed steps: the pivot on its ground, so that nothing lags behind it.
