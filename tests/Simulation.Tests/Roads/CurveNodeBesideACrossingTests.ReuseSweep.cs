@@ -109,6 +109,54 @@ public sealed partial class CurveNodeBesideACrossingTests
         AssertIsReused(evaluation.Parts[otherFirst ? 1 : 0], evaluation);
     }
 
+    // CA-H079-11: the nodes of a curve stay where they are drawn, so they no longer go to R. Closer to each other than
+    // the spacing, they do not reject what is all that road: the build makes no node of them.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NodesOfAStrokeThatIsAllTheRoad_KeepNoSpacing(bool drawnBackwards)
+    {
+        var path = Beside((true, 25), Spacing - 800, 0, ("stops", 0))!;
+        var plan = drawnBackwards ? FromItsEnd(Split(path, "every")) : Split(path, "every");
+        var game = GameWith(new([RoadB(Narrowest)]));
+
+        var evaluation = game.Preview(plan);
+
+        Assert.All(evaluation.Parts, part => AssertIsReused(part, evaluation));
+        var nodes = game.Nodes.Length;
+        Assert.True(game.Build(plan).Applied);
+        Assert.Equal(nodes, game.Nodes.Length);
+    }
+
+    // CA-H079-11: a stroke that is joined in one section is joined with the nodes the tool gives it.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void AnyStrokeJoinedInOneSection_IsJoinedWithTheNodesOfTheTool()
+    {
+        var plans =
+            from start in Starts
+            from separation in Separations
+            from degrees in Leanings
+            from end in Ends
+            let path = Beside(start, separation, degrees, end)
+            where path is not null
+            from hasANode in EitherWay
+            from drawnBackwards in EitherWay
+            select (path, hasANode, drawnBackwards, Name: $"{start}, {separation} mm, {degrees}°, {end}, node {hasANode}, backwards {drawnBackwards}");
+        Outcome Of(RoadPlan plan, bool hasANode, bool drawnBackwards, StrokeNodesTests.Path path) =>
+            OutcomeOf(drawnBackwards ? FromItsEnd(plan) : plan, hasANode, DrawnEndsOf(path));
+
+        var joined = plans.AsParallel().AsOrdered().WithDegreeOfParallelism(4)
+            .Where(drawn => Of(SplitAt(drawn.path), drawn.hasANode, drawn.drawnBackwards, drawn.path) == Outcome.Joined)
+            .Select(drawn => (drawn.Name, Outcome: Of(
+                CurveNodeCrossTests.Split(drawn.path.Build(), Narrowest), drawn.hasANode, drawn.drawnBackwards, drawn.path)))
+            .ToList();
+
+        var worse = joined.Where(drawn => drawn.Outcome != Outcome.Joined).Select(drawn => $"{drawn.Name}: {drawn.Outcome}").ToList();
+        Assert.True(worse.Count == 0, $"{worse.Count} of {joined.Count}: {string.Join(" | ", worse.Take(8))}");
+        Assert.True(joined.Count > 100);
+    }
+
     [Trait("Category", "Slow")]
     [Fact]
     public void AnyStrokeBesideABuiltRoad_IsNeverBuiltLoose()
