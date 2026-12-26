@@ -10,7 +10,7 @@
 `World/Terrain/ObstacleRiseRow.cs:25-51`: `ObstacleRises.Set` inserta o borra una fila cada vez y desplaza las siguientes. `TerrainGrid.SetRises` (`TerrainGrid.cs:160-169`) la llama celda a celda: una edición de n celdas sobre m subidas puestas cuesta n·m. Las celdas ya llegan ordenadas (`TerrainEditor.InCanonicalOrder`).
 
 ## Criterios de aceptación
-- [x] CA-H014-1: `ObstacleRises` recibe un lote ordenado y lo aplica en una sola pasada sobre la tabla (fusión), y devuelve las celdas cuya subida cambió, en orden de celda. — `ObstacleRiseBatchTests.Apply_ABatch_MergesItAndReturnsTheChangedCellsInOrder`
+- [x] CA-H014-1: `ObstacleRises` recibe un lote ordenado y, si añade o quita más de 8 filas, lo aplica en una sola pasada sobre la tabla (fusión); si no, celda a celda. En los dos casos devuelve las celdas cuya subida cambió, en orden de celda. — `ObstacleRiseBatchTests.Apply_ABatch_MergesItAndReturnsTheChangedCellsInOrder`
 - [x] CA-H014-2 (propiedad, semilla fija): para lotes con altas, cambios, bajas a 0, valores sin cambio y celdas repetidas, la tabla y las celdas cambiadas son las mismas que aplicando `Set` celda a celda (con una celda repetida manda la última, como hoy). La referencia del test es un modelo propio. — `Apply_RandomBatches_MatchSettingEveryCellInTurn`
 - [x] CA-H014-3: un lote vacío o sin cambios no altera la tabla ni anota cambios de relieve. — `Apply_ABatchThatChangesNothing_LeavesTheTableAndReturnsNoCell` y `ObstacleRiseTests.Apply_ARiseThatChangesNothing_PublishesNothing`
 - [x] CA-H014-4: se mide antes y después, y se anota en la ficha, el tiempo de 10 000 altas sobre 10 000 filas intercaladas. Sin umbral en el test. — ver Evidencias
@@ -62,7 +62,7 @@ Ninguna. La carga (`TerrainGridSaving.cs:153-166`) añade en orden y sigue usand
 **Deuda**: TD-346, TD-348 (`6be098ef`) y TD-344 (`79027324`, `7b56b29f`: test de arquitectura sobre IL) pagadas. TD-117 sigue en «Espera» (su disparador, bajar de ~1 ms por compactación, no se ha cumplido y `Compact` no se toca). Carpetas: TD-079, 080, 102, 128, 389 y 517 no se cumplen con esta rama; TD-342 (`FillStrata.cs`, no tocado): su disparador, generacion-del-mapa 020, figura `Hecha`; queda para la principal.
 
 ## Revisión de código
-Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión, sin subagentes; falta la independiente) · Archivos: `ObstacleRiseRow.cs`, `TerrainGrid.cs`, `TerrainGridEditing.cs`, `ColumnStorage.cs` y sus tests
+Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión, sin subagentes; la independiente, en `previa-r874-rejilla-014.md`) · Archivos: `ObstacleRiseRow.cs`, `TerrainGrid.cs`, `TerrainGridEditing.cs`, `ColumnStorage.cs` y sus tests
 1. `Merged` pasaba del umbral de unas 30 líneas. — Arreglado en `7b56b29f` (`SetInTurn`).
 2. El test de TD-344 enumeraba los métodos por nombre y no habría visto uno nuevo. — Arreglado en `7b56b29f`: vigila todo método `internal` de la rejilla salvo `Separates`.
 - Determinismo: el lote llega ordenado por celda y unidades desde `TerrainEditor`; hash y guardado no cambian. La carga sigue usando `Set`.

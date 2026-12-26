@@ -6,7 +6,8 @@ using Xunit;
 
 namespace TheGrass.Simulation.Tests.World.Terrain;
 
-// A batch of rises sorted by cell is merged into the table in one pass.
+// A batch of rises sorted by cell is set cell by cell, or merged into the table in one pass if it adds or
+// removes many rows.
 public class ObstacleRiseBatchTests
 {
     private const int Seed = 14;
@@ -29,15 +30,20 @@ public class ObstacleRiseBatchTests
         return table;
     }
 
+    // Ten rows added or removed, enough to merge; rows 0 and 30 lie before and after the cells of the batch.
     [Fact]
     public void Apply_ABatch_MergesItAndReturnsTheChangedCellsInOrder()
     {
-        var table = TableOf(On(2, 1), On(4, 1), On(6, 1), On(8, 1));
+        var table = TableOf(On(0, 1), On(2, 1), On(4, 1), On(6, 1), On(8, 1), On(30, 1));
+        var added = Enumerable.Range(9, 8).ToArray();
 
-        var changed = table.Apply([On(1, 5), On(4, 0), On(6, 1), On(8, 2), On(9, 3)]);
+        var changed = table.Apply(
+            [On(1, 5), On(4, 0), On(6, 1), On(8, 2), .. added.Select(cell => On(cell, 3))]);
 
-        Assert.Equal([Row(1, 5), Row(2, 1), Row(6, 1), Row(8, 2), Row(9, 3)], table.All.ToArray());
-        Assert.Equal(Cells(1, 4, 8, 9), changed);
+        Assert.Equal(
+            [Row(0, 1), Row(1, 5), Row(2, 1), Row(6, 1), Row(8, 2), .. added.Select(cell => Row(cell, 3)), Row(30, 1)],
+            table.All.ToArray());
+        Assert.Equal(Cells([1, 4, 8, .. added]), changed);
     }
 
     // A batch that adds no row moves none, whatever its size: a finished wall segment raises about 4 cells.
