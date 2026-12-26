@@ -31,12 +31,12 @@ Ninguna.
 
 **Criterios**: CA-H144-1 `Publish_ASectionThatNothingReplaces_GivesNoReplacement`, `Publish_AfterANodeIsMoved_…`, `Publish_AfterTheReplacementsAreHandedOver_…`; CA-H144-2 `Publish_AfterANodeIsMoved_…` y `Publish_AfterTheNewWorksEnd_…`.
 
-**Deuda**: TD-465 (`RoadNetwork.cs`, filas muertas) no se paga aquí: quitar filas cambia el hash y el guardado, fuera de esta historia, y su disparador (medida del guardado o soak largo con ediciones) no se ha cumplido. De las CARPETA, ningún disparador cumplido.
+**Deuda**: TD-465 (`RoadNetwork.cs`, filas muertas) no se paga aquí: quitar filas cambia el hash y el guardado, fuera de esta historia, y su disparador (medida del guardado o soak largo con ediciones) no se ha cumplido. Destino: `production/stories/caminos/historia-035-purgar-filas-muertas.md` (bloqueada por la 032). De las CARPETA, ningún disparador cumplido.
 
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión de la sesión; falta la independiente) · Archivos: los cuatro de arriba y sus tests
 1. `HandOverReplacements` cambiaba lo publicado sin subir la revisión — Consecuencia: publicación atrasada si no le seguía otra transición — Propuesta: arreglado en `6fe37604`.
-2. `RoadNetwork.cs` pasaba de 300 líneas — Propuesta: arreglado en `4e1b994a`.
+2. `RoadNetwork.cs` pasaba de 300 líneas — Propuesta: reducido en `4e1b994a` de 397 a 335 (`RoadNetwork.Saving.cs` pasa de 214 a 276); sigue por encima del umbral orientativo. Excepción: lo que queda es el estado de la red y sus transiciones y reemplazos, que comparten campos privados; partirlo más excede esta historia.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
