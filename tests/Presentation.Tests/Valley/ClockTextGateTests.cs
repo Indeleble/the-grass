@@ -70,6 +70,49 @@ public sealed class ClockTextGateTests
         Assert.Equal("Día 1, Primavera · 06:00\nEn pausa", gate.TextToShow());
     }
 
+    // CA-H028-1: the same readout, another language (the game may stay paused for ever).
+    [Theory]
+    [InlineData("en", "es", "Día 1, Primavera · 06:00\nEn pausa")]
+    [InlineData("es", "en", "Day 1, Spring · 06:00\nPaused")]
+    public void AfterTheLanguageChanges_TheTextIsGivenAgainInTheNewOne(string before, string after, string expected)
+    {
+        var (gate, catalogue) = AttachedTo(new ClockRig(), before);
+        gate.TextToShow();
+
+        catalogue.SelectLanguage(after);
+
+        Assert.Equal(expected, gate.TextToShow());
+        // CA-H028-2: once given, nothing changes until the readout or the language do.
+        Assert.Null(gate.TextToShow());
+    }
+
+    // CA-H028-2: choosing the language already chosen is not a change.
+    [Fact]
+    public void ChoosingTheSameLanguage_GivesNoNewText()
+    {
+        var (gate, catalogue) = AttachedTo(new ClockRig(), "es");
+        gate.TextToShow();
+
+        catalogue.SelectLanguage("es");
+
+        Assert.Null(gate.TextToShow());
+    }
+
+    // Attaching again leaves the previous catalogue behind.
+    [Fact]
+    public void AfterAttachingAgain_ThePreviousCatalogueNoLongerAsksForANewText()
+    {
+        var rig = new ClockRig();
+        var (gate, previous) = AttachedTo(rig, "es");
+        var (_, next) = AttachedTo(rig, "es");
+        gate.Attach(() => rig.Clock.Readout, next);
+        gate.TextToShow();
+
+        previous.SelectLanguage("en");
+
+        Assert.Null(gate.TextToShow());
+    }
+
     private static (ClockTextGate Gate, ITextCatalogue Catalogue) AttachedTo(ClockRig rig, string language)
     {
         var translated = LocaleData.Base().Translated;

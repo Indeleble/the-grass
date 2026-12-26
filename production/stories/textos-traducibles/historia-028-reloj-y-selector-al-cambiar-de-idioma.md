@@ -1,6 +1,6 @@
 # Historia 028: El reloj y el selector cambian sus textos al cambiar de idioma
 
-> **Épica**: textos-traducibles · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
+> **Épica**: textos-traducibles · **Estado**: En curso · **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Origen**: tanda A15 de `triaje-deuda-y-errores-2026-12-24.md` (S5; r295-11, r322-15). **Paga**: sin TD (hallazgos)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada), cambio de idioma · **ADR**: ADR-0027 (aprobado)
 > **Cambia la simulación**: no. **Visible**: sí.
@@ -19,6 +19,18 @@
 
 ## Dependencias
 Ninguna: la 027 (A14) no toca estos archivos.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ClockTextGate"`; 2 fallan, 9 pasan):
+```
+ClockTextGateTests.AfterTheLanguageChanges_TheTextIsGivenAgainInTheNewOne(before: "en", after: "es") [FAIL]
+  Assert.Equal() Failure: Strings differ
+  Expected: "Día 1, Primavera · 06:00\nEn pausa"
+  Actual:   null
+ClockTextGateTests.AfterTheLanguageChanges_TheTextIsGivenAgainInTheNewOne(before: "es", after: "en") [FAIL]
+  Expected: "Day 1, Spring · 06:00\nPaused"
+  Actual:   null
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
