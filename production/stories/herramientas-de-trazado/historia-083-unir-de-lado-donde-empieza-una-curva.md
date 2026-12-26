@@ -1,11 +1,11 @@
 # Historia 083: Unir de lado justo donde empieza una curva cerrada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (por `r847`, que reclama `RoadPlanJunctions.cs`; al integrarse pasa a `Lista`). El primer paso es la medida
+> **Estado**: Bloqueada (por `r863-herr-079`, que reclama `RoadPlanJunctions.cs`; al integrarse pasa a `Lista`). El primer paso es la medida
 > **Capa**: Simulación (geometría de uniones)
 > **Tipo**: Lógica · **Estimación**: M (Opus)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-26 (r856)
+> **Última actualización**: 2026-12-26 (r864: `r847` integrada; contra `07349c36` el `Skip` de `CurveNodeCrossTests.Network.cs:188` sigue puesto, así que el escenario no está medido como resuelto; `JunctionBuilder.cs:77-82` y `:182` no han cambiado de sitio)
 
 ## Contexto
 **Origen**: CA-H078-5 (a+1°) y previa r612. Toda unión de menos de 50° por el lado exterior de un arco de 90° de r = 3 m sale `overlap` (a 1,5 m y 4 m de ancho; medido el 2026-12-22); ya pasaba antes de la 078. Decisión del usuario (2026-12-22): **se permite**, alargando la esquina del cruce dentro de la curva.
@@ -28,7 +28,7 @@ Si CA-H083-1 pasa sin código, la historia se cierra como cubierta, con CA-H083-
 **Se para y se consulta** si la esquina tiene que pasar al tramo siguiente: es diseño de ADR-0016 D4 antes que código.
 
 ## Dependencias
-078, 079b-3 y 079b (en `main`); `r847` integrada.
+078, 079b-3, 079b y `r847` (en `main`); `r863-herr-079` integrada (comparte `RoadPlanJunctions.cs`).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la implementación y en verde.

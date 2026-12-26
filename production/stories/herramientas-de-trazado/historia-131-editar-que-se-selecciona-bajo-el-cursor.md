@@ -1,0 +1,49 @@
+# Historia 131: En Editar, el clic selecciona lo que hay bajo el cursor (la lógica)
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Origen**: r417 H4 (Editar caminos sin historias de pantalla), primer corte
+> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15, «Clic en Editar» · **ADR**: ADR-0016 (aprobado) D2; ADR-0010 (aprobado: la vista solo lee publicaciones)
+> **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna
+> **Cambia la simulación**: no.
+
+## Contexto
+La red tiene comandos de edición (`Roads/EditRoadCommands.cs`) y la pantalla no tiene Editar: `RoadToolInput` solo dibuja con `SubTool.Draw`. `PublishedRoadNetwork` ya da nodos, tramos, ejes, caminos e índice por trozo (`SectionsNear`).
+
+## Criterios de aceptación
+Entradas: la red publicada, el punto del suelo en milímetros, el radio de selección (lo da quien llama), `separacion_nodos_min_m`, el id del tipo pasarela y la selección actual. Solo cuentan los tramos que no están en estado final (`Cancelled`, `Split`, `Dismantled`, `Replaced`) y sus nodos. Gana la primera que se cumpla.
+
+- [ ] CA-H131-1: con un nodo dentro del radio, sale ese nodo; con dos, el más cercano y, a igual distancia, el de id menor.
+- [ ] CA-H131-2: el cursor sobre un tramo, fuera del radio de todo nodo, en un punto del eje (el más cercano al cursor) a menos de `separacion_nodos_min_m` de un nodo cualquiera de la red, selecciona ese nodo; con dos, el más cercano a ese punto y, a igual distancia, el de id menor. A la separación exacta, no.
+- [ ] CA-H131-3: con un camino seleccionado (él, uno de sus tramos o uno de sus nodos), el clic sobre uno de sus tramos selecciona ese tramo, también si es una pasarela de ese camino. Con un nodo compartido por varios caminos, cuentan como seleccionados todos los que tienen un tramo vivo en él: test con una T de dos caminos y clic en un tramo de cada uno, los dos dan el tramo.
+- [ ] CA-H131-4: el clic sobre un tramo de otro camino, o sobre cualquier camino sin selección (el primer clic), selecciona ese camino, no el tramo.
+- [ ] CA-H131-5: una pasarela de otro camino se selecciona como pasarela (su tramo), detrás de 1 a 4.
+- [ ] CA-H131-6: en vacío no queda nada seleccionado.
+- [ ] CA-H131-7: un tramo en estado final bajo el cursor, y sus nodos sin otro tramo vivo, no se seleccionan.
+- [ ] CA-H131-8: dos tramos de la misma categoría bajo el cursor (dos caminos, o dos tramos del seleccionado): gana el de eje más cercano al cursor y, a igual distancia, el de id menor.
+
+- [ ] CA-H131-9 (apuntar para borrar): aparte del clic, otra función da el tramo vivo bajo el cursor con el desempate de CA-8 y **sin** la prioridad del nodo de CA-1 y CA-2. Test: en un tramo de 3 m con `separacion_nodos_min_m` = 2, el clic en el medio da un nodo y esta función da el tramo.
+
+## Preguntas abiertas
+- `[PREGUNTA: aplicada la recomendada]` Con el orden de la regla 15, un tramo de menos del doble de `separacion_nodos_min_m` (muchas curvas generadas) nunca se selecciona con el clic: todo él está cerca de un nodo. La regla 15 pide poder borrarlo «apuntando a una curva»: Supr sin nada seleccionado raya el tramo que hay bajo el cursor (CA-9; 140).
+- `[PREGUNTA: aplicada la recomendada]` «Dentro del radio» de un tramo: la distancia del cursor a su eje es como mucho el radio más la mitad de su ancho.
+- `[PREGUNTA: aplicada la recomendada]` Un camino y una pasarela bajo el cursor: gana el camino (orden de la regla 15).
+
+## Archivos (1)
+- `src/Presentation/Tools/RoadEditSelection.cs` (nuevo: función pura y el tipo de la selección)
+- Test: `tests/Presentation.Tests/Tools/RoadEditSelectionTests.cs` (nuevo)
+
+## Fuera de alcance
+Borrar (133); el clic y el resaltado en el valle (140, 141). La ficha del camino, la selección de nodos del plano y de planos en cola, mover y añadir nodos: épica `edicion-de-caminos`.
+
+## Dependencias
+Ninguna.
+
+## Evidencias
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
