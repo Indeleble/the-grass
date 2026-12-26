@@ -119,12 +119,8 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
             : Create(request.Group, request.Surface, request.Platforms, request.Nodes);
     }
 
-    /// <summary>Asks an order not begun again if it had left banks to those cancelled that nobody makes now. Returns the
-    /// order that takes its place; null if it stays.</summary>
-    /// <param name="stripOn">The cells under the width of its segment.</param>
-    WorkOrderId? MakeBanksAgain(
-        WorkOrderId order, ImmutableArray<WorkOrderId> cancelled, Func<GridShape, IReadOnlyCollection<CellIndex>> stripOn) =>
-        null;
+    /// <summary>Whether an order had left to those cancelled some banks that nobody makes now.</summary>
+    bool HasLeftBanksTo(WorkOrderId order, ImmutableArray<WorkOrderId> cancelled) => false;
 
     /// <summary>Whether the order can be given up: it exists, is not over and is not blocked.</summary>
     bool CanCancel(WorkOrderId order);
@@ -243,36 +239,17 @@ public sealed class RoadWorkOrders(
         cancellation.Cancel(order);
     }
 
-    public WorkOrderId? MakeBanksAgain(
-        WorkOrderId order, ImmutableArray<WorkOrderId> cancelled, Func<GridShape, IReadOnlyCollection<CellIndex>> stripOn)
+    public bool HasLeftBanksTo(WorkOrderId order, ImmutableArray<WorkOrderId> cancelled)
     {
-        // One that closes makes its own banks; what one that finished dug stays.
-        ImmutableArray<WorkOrderId> givenUp = [order, .. cancelled.Where(other => IsIn(other, WorkOrderState.Cancelled))];
-        if (!IsIn(order, WorkOrderState.ConfirmedNotStarted) || !HasLeftBanksTo(givenUp))
-        {
-            return null;
-        }
-
-        var request = AskedOf(order, stripOn(validation.Shape), givenUp.RemoveAt(0)) with { GivenUp = givenUp };
-        if (!CanReplace([request]))
-        {
-            return null;
-        }
-
-        Cancel(order);
-        return Order(request);
-    }
-
-    // The first of them to the others.
-    private bool HasLeftBanksTo(ImmutableArray<WorkOrderId> givenUp)
-    {
-        if (!orders.TryGetRoadFootprint(givenUp[0], out var own))
+        if (!orders.TryGetRoadFootprint(order, out var own))
         {
             return false;
         }
 
-        var site = new RoadSite(orders.RoadGroupOf(givenUp[0]), orders.NodesOf(givenUp[0]), givenUp);
-        var left = givenUp.Skip(1).SelectMany(order => LevelsOf(order)).Select(target => target.Cell).ToHashSet();
+        // One that closes makes its own banks; what one that finished dug stays.
+        ImmutableArray<WorkOrderId> gone = [.. cancelled.Where(other => IsIn(other, WorkOrderState.Cancelled))];
+        var site = new RoadSite(orders.RoadGroupOf(order), orders.NodesOf(order), [order, .. gone]);
+        var left = gone.SelectMany(other => LevelsOf(other)).Select(target => target.Cell).ToHashSet();
         left.IntersectWith(own.Footprint);
         left.ExceptWith(own.TargetLevels.Select(target => target.Cell));
 
@@ -282,12 +259,7 @@ public sealed class RoadWorkOrders(
     private ImmutableArray<TargetCell> LevelsOf(WorkOrderId order) =>
         TryGetFootprint(order, out var footprint) ? footprint.TargetLevels : [];
 
-    public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) => AskedOf(order, strip, []);
-
-    // A level of the strip that one of those cancelled already took to is not among its own. Off the strip, what those took
-    // to may be of their own strips: there the order only makes its banks.
-    private RoadOrderRequest AskedOf(
-        WorkOrderId order, IReadOnlyCollection<CellIndex> strip, ImmutableArray<WorkOrderId> cancelled)
+    public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip)
     {
         if (!orders.TryGetRoadFootprint(order, out var footprint))
         {
@@ -296,10 +268,7 @@ public sealed class RoadWorkOrders(
 
         var site = new RoadSite(orders.RoadGroupOf(order), orders.NodesOf(order), [order]);
         var held = footprint.Footprint.ToHashSet();
-        var levels = footprint.TargetLevels
-            .Concat(cancelled.SelectMany(other => LevelsOf(other)).Where(target => strip.Contains(target.Cell)))
-            .DistinctBy(target => target.Cell)
-            .ToDictionary(target => target.Cell, target => target.Target);
+        var levels = footprint.TargetLevels.ToDictionary(target => target.Cell, target => target.Target);
 
         // A cell of the strip without a level stays as the ground is, unless another order of the road takes it.
         TargetCell[] onTheStrip =

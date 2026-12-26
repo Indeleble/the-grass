@@ -2,15 +2,18 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
 /// <summary>
 /// Applies <see cref="CancelRoadCommand"/>: each section of the road that is not built is cancelled, with its
 /// terraforming order if that is not over. A built section, and what an order already did, stay;
-/// what is left of the road, and the roads that meet it, make the banks they shared with what goes.
+/// what is left of the road, and the roads that meet it, are laid without what goes.
 /// </summary>
-public sealed class CancelRoadHandler(RoadNetwork network, IRoadWorkOrders orders) : ICommandHandler<CancelRoadCommand>
+public sealed class CancelRoadHandler(
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    : ICommandHandler<CancelRoadCommand>
 {
     public CommandResult Validate(in CancelRoadCommand command, in CommandContext context)
     {
@@ -34,7 +37,7 @@ public sealed class CancelRoadHandler(RoadNetwork network, IRoadWorkOrders order
             network.Transition(id, RoadSectionState.Cancelled);
         }
 
-        RoadEliminations.MakeBanksAgain(network, orders, [.. sections.Select(network.Section)]);
+        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours([.. sections.Select(network.Section)]);
         return 0;
     }
 

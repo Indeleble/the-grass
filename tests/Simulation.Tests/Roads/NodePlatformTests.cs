@@ -3,7 +3,6 @@ using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
-using TheGrass.Simulation.World.Terrain;
 using Xunit;
 using static TheGrass.Simulation.Tests.Roads.CutUnfinishedRoadGame;
 
@@ -92,7 +91,7 @@ public sealed class NodePlatformTests
     [Fact]
     public void Build_WhereARoadOnlyChangedTheGroundUnderThePlatform_LeavesItWithNothingToWaitFor()
     {
-        var game = new CutUnfinishedRoadGame((x, z) => x is > 32_000 and < 36_000 && z is > 30_000 and < 34_000 ? 100 : 0);
+        var game = new CutUnfinishedRoadGame((x, z) => x is > 28_000 and < 32_000 && z is > 30_000 and < 32_000 ? 100 : 0);
         LayAlong(game, isOneRoad: false);
         Assert.All(game.Live, section => Assert.NotNull(game.Network.WorkOrderOf(section.Id)));
 

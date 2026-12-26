@@ -17,14 +17,14 @@ internal sealed record PlannedAgain(
 
 /// <summary>
 /// Sections of the network planned once more with the strokes they were drawn with, for a command that changes one of their
-/// nodes: what the plan reads, its pieces and the orders that take the place of theirs.
+/// nodes or the roads there: what the plan reads, its pieces and the orders that take the place of theirs.
 /// </summary>
 internal sealed class RoadSectionsAgain(
     RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
 {
-    /// <summary>The strokes of the sections held to their nodes, but for the one that moves. None if a stroke cannot reach
+    /// <summary>The strokes of the sections held to their nodes, but for the one that moves, if any. None if a stroke cannot reach
     /// the new place.</summary>
-    public static RoadPlan? PlanOf(IReadOnlyList<RoadSection> sections, NodeMove move)
+    public static RoadPlan? PlanOf(IReadOnlyList<RoadSection> sections, NodeMove? move)
     {
         var planned = ImmutableArray.CreateBuilder<RoadPlanSection>(sections.Count);
         foreach (var section in sections)
@@ -79,6 +79,71 @@ internal sealed class RoadSectionsAgain(
         return beside.Count == 0 ? alone : Planned([.. sections, .. beside], move) ?? alone;
     }
 
+    /// <summary>
+    /// The sections not begun that lose with those that ended a road of their junction, or banks they had left to them, are
+    /// laid as if those had never been. One that cannot keeps its order. Only after all of them have ended.
+    /// </summary>
+    /// <param name="laid">Those laid after that, if any.</param>
+    public void LayNeighbours(IReadOnlyList<RoadSection> ended, IReadOnlySet<RoadSectionId>? laid = null)
+    {
+        ImmutableArray<WorkOrderId> cancelled = [.. OrdersOf(ended).Where(order => IsIn(order, WorkOrderState.Cancelled))];
+        var changed = NeighboursOf(ended).Where(road => laid?.Contains(road.Id) != true && CanAskAgain(road))
+            .Where(road => WasAtAJunctionOf(road, ended)
+                || (network.WorkOrderOf(road.Id) is { } order && orders.HasLeftBanksTo(order, cancelled)))
+            .ToList();
+        if (changed.Count > 0 && !TryLay(changed, cancelled))
+        {
+            changed.ForEach(road => TryLay([road], cancelled));
+        }
+    }
+
+    private bool TryLay(IReadOnlyList<RoadSection> sections, ImmutableArray<WorkOrderId> cancelled)
+    {
+        if (Planned(sections, null) is not { } again)
+        {
+            return false;
+        }
+
+        ImmutableArray<WorkOrderId> givenUp = [.. OrdersOf(sections), .. cancelled];
+        var requests = RequestsOf(again, default).ConvertAll(request => request with { GivenUp = givenUp });
+        if (!orders.CanReplace([.. requests.Where(request => !request.Surface.IsEmpty)]))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < sections.Count; i++)
+        {
+            AskAgain(sections[i].Id, requests[i]);
+        }
+
+        return true;
+    }
+
+    // Those of their roads and those at their nodes, by ascending id.
+    private IEnumerable<RoadSection> NeighboursOf(IReadOnlyList<RoadSection> ended)
+    {
+        var ofTheirRoads = ended.Select(section => section.Road).Distinct()
+            .SelectMany(road => network.SectionsOf(road).ToArray())
+            .Where(network.HasLiveSection);
+        var atTheirNodes = NodesOf(ended).SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(network, node))
+            .Select(section => section.Id);
+
+        return ofTheirRoads.Concat(atTheirNodes).Distinct().Order().Select(network.Section);
+    }
+
+    private static IEnumerable<RoadNodeId> NodesOf(IEnumerable<RoadSection> sections) =>
+        sections.SelectMany(section => new[] { section.Start, section.End }).Distinct();
+
+    // With the one that ended there were three roads or more, and so a platform.
+    private bool WasAtAJunctionOf(RoadSection road, IReadOnlyList<RoadSection> ended) => NodesOf([road])
+        .Intersect(NodesOf(ended))
+        .Any(node => RoadTerraformingRequest.SectionsEndingAt(network, node).Count > 1);
+
+    private bool CanAskAgain(RoadSection road) =>
+        RoadTerraformingRequest.AbleToAskAgainAt(network, orders, rules, road.Start).Any(able => able.Id == road.Id);
+
+    private bool IsIn(WorkOrderId order, WorkOrderState state) => orders.TryGetState(order, out var at) && at == state;
+
     /// <summary>The section gives up its order, if it has one, for what is asked now.</summary>
     public void AskAgain(RoadSectionId id, RoadOrderRequest request)
     {
@@ -104,7 +169,7 @@ internal sealed class RoadSectionsAgain(
     // the other one: a move that would join, reuse or cut another road is not buildable.
     /// <summary>One piece per section, between the same nodes; null if the plan is anything else.</summary>
     private List<PlannedPiece>? PiecesOf(
-        RoadPlan plan, RoadStateReaders readers, IReadOnlyList<RoadSection> sections, NodeMove move)
+        RoadPlan plan, RoadStateReaders readers, IReadOnlyList<RoadSection> sections, NodeMove? move)
     {
         var checks = new RoadPlanChecks(plan, readers, rules);
         var pieces = new List<PlannedPiece>(sections.Count);
@@ -137,7 +202,7 @@ internal sealed class RoadSectionsAgain(
             replaced))];
     }
 
-    private PlannedAgain? Planned(IReadOnlyList<RoadSection> sections, NodeMove move)
+    private PlannedAgain? Planned(IReadOnlyList<RoadSection> sections, NodeMove? move)
     {
         if (PlanOf(sections, move) is not { } plan)
         {
@@ -149,12 +214,12 @@ internal sealed class RoadSectionsAgain(
         return PiecesOf(plan, readers, sections, move) is { } pieces ? new(sections, plan, readers, pieces) : null;
     }
 
-    private static StrokePoint EndOf(StrokePoint drawn, RoadNodeId node, NodeMove move) => node == move.Node
-        ? new(move.To, default, drawn.HeightTenthMm)
+    private static StrokePoint EndOf(StrokePoint drawn, RoadNodeId node, NodeMove? move) => node == move?.Node
+        ? new(move.Value.To, default, drawn.HeightTenthMm)
         : new(drawn.Position, new Anchor(AnchorKind.Node, node.Value), drawn.HeightTenthMm);
 
-    private static bool IsAt(RoadStop stop, RoadNodeId node, NodeMove move) => node == move.Node
-        ? stop.Kind == RoadStopKind.NewNode && stop.Position == move.To
+    private static bool IsAt(RoadStop stop, RoadNodeId node, NodeMove? move) => node == move?.Node
+        ? stop.Kind == RoadStopKind.NewNode && stop.Position == move.Value.To
         : stop.Kind == RoadStopKind.ExistingNode && stop.EntityId == node.Value;
 
     private ImmutableArray<WorkOrderId> OrdersOf(IReadOnlyList<RoadSection> sections) =>

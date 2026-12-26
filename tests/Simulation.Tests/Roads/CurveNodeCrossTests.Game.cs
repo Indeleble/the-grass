@@ -67,7 +67,7 @@ internal sealed class CurveNodeGame
         _queue.RegisterHandler(new BuildRoadHandler(Network, Orders, _terrain, _rules));
         _move = new MoveNodeHandler(Network, Orders, _terrain, _rules);
         _queue.RegisterHandler(_move);
-        _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _rules));
+        _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _terrain, _rules));
     }
 
     public RoadNetwork Network { get; }

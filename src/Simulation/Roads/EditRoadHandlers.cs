@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -102,7 +101,7 @@ public sealed class MoveNodeHandler(
             _again.AskAgain(again.Sections[i].Id, requests[i]);
         }
 
-        RoadEliminations.MakeBanksAgain(network, orders, sections, laid);
+        _again.LayNeighbours(sections, laid);
         return node.Value;
     }
 
@@ -215,8 +214,10 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
     }
 }
 
-/// <summary>Applies <see cref="DeleteSegmentCommand"/>. Those that shared banks with the section make them.</summary>
-public sealed class DeleteSegmentHandler(RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules)
+/// <summary>Applies <see cref="DeleteSegmentCommand"/>. Those that shared banks or a junction with the section
+/// are laid without it.</summary>
+public sealed class DeleteSegmentHandler(
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
     : ICommandHandler<DeleteSegmentCommand>
 {
     public CommandResult Validate(in DeleteSegmentCommand command, in CommandContext context)
@@ -238,15 +239,16 @@ public sealed class DeleteSegmentHandler(RoadNetwork network, IRoadWorkOrders or
             .Select(network.Section)
             .ToList();
         RoadEliminations.End(network, orders, command.Section);
-        RoadEliminations.MakeBanksAgain(network, orders, ended);
+        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours(ended);
 
         return 0;
     }
 }
 
-/// <summary>Applies <see cref="DismantleRoadCommand"/>: every section of the road, or none. The other roads make the banks
-/// they shared with it.</summary>
-public sealed class DismantleRoadHandler(RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules)
+/// <summary>Applies <see cref="DismantleRoadCommand"/>: every section of the road, or none. The other roads
+/// that shared banks or a junction with it are laid without it.</summary>
+public sealed class DismantleRoadHandler(
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
     : ICommandHandler<DismantleRoadCommand>
 {
     public CommandResult Validate(in DismantleRoadCommand command, in CommandContext context)
@@ -274,7 +276,7 @@ public sealed class DismantleRoadHandler(RoadNetwork network, IRoadWorkOrders or
             }
         }
 
-        RoadEliminations.MakeBanksAgain(network, orders, [.. sections.Select(network.Section)]);
+        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours([.. sections.Select(network.Section)]);
         return 0;
     }
 
@@ -334,31 +336,6 @@ internal static class RoadEliminations
                 break;
         }
     }
-
-    /// <summary>The sections that share a road or a node with those that ended make the banks they had left to them, if
-    /// their works have not begun. Only after all of them have ended.</summary>
-    /// <param name="laid">Those whose orders were asked for after that, if any, which make them already.</param>
-    public static void MakeBanksAgain(
-        RoadNetwork network, IRoadWorkOrders orders, IReadOnlyList<RoadSection> ended, HashSet<RoadSectionId>? laid = null)
-    {
-        ImmutableArray<WorkOrderId> cancelled = [.. ended.Select(section => network.WorkOrderOf(section.Id)).OfType<WorkOrderId>()];
-        var ofTheirRoads = ended.Select(section => section.Road).Distinct()
-            .SelectMany(road => network.SectionsOf(road).ToArray())
-            .Where(network.HasLiveSection);
-        var atTheirNodes = ended.SelectMany(section => new[] { section.Start, section.End }).Distinct()
-            .SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(network, node))
-            .Select(section => section.Id);
-        foreach (var id in ofTheirRoads.Concat(atTheirNodes).Distinct().Where(id => laid?.Contains(id) != true).Order())
-        {
-            if (network.WorkOrderOf(id) is { } order && orders.MakeBanksAgain(order, cancelled, StripOf(network, id)) is { } again)
-            {
-                network.RememberWorkOrder(id, again);
-            }
-        }
-    }
-
-    private static Func<GridShape, IReadOnlyCollection<CellIndex>> StripOf(RoadNetwork network, RoadSectionId id) =>
-        shape => [.. RoadPlanSurface.StripCells(shape, network.Axis(id), network.Section(id).WidthMm)];
 
     private static void Cancel(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id)
     {
