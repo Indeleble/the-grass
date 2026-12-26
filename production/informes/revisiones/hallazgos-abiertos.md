@@ -333,3 +333,11 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | J3 | medio | Un anillo con curvas da «necesita al menos tres nodos» | herramientas 079b (rama r691) | Cerrado en geometría; falta la 079b (2026-12-25) |
 | J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |
 | J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Caminos cerrado (2026-12-25, 018b-2b-3); falta zanja (117) |
+
+## Pendiente de la principal en `production/epics/herramientas-de-trazado.md` (r856, 2026-12-26)
+La épica estaba reclamada por `r847`. Al liberarse:
+1. Filas nuevas (sin ficha; se escriben antes de repartir):
+   - `| — | Editar un camino en pantalla: mover un nodo (la herramienta reajusta la curva antes de enviar el comando, r357 m10), partir y desmantelar (r417 H4) | Presentation | UI | Por escribir | caminos 011 |`
+   - `| — | Alzado en pantalla: seguir el terreno o rasante fija y ajustes de altura (r417 H4) | Presentation | UI | Por escribir | caminos 006, 007 |`
+   - `| — | Trazar un sendero en pantalla (r417 H4) | Presentation | UI | Por escribir | caminos 014 |`
+2. Estado de filas existentes: 106 → Lista; 117 → Lista (tipo Integración); 085 → Lista (Integración); 083 → Bloqueada (r847); 075 → Bloqueada (079).
