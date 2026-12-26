@@ -53,7 +53,7 @@ internal static class RoadTerraformingRequest
         return new(nodeId, cells.ToImmutable());
     }
 
-    /// <summary>The node with the cells of the platforms laid at it, which every road that ends there takes to the same
+    /// <summary>The node with the cells of the platforms laid at it, which every road of the junction takes to the same
     /// level.</summary>
     public static RoadNodeCells WithPlatforms(RoadNodeCells node, IEnumerable<JunctionPlatform> platforms) => node with
     {
@@ -65,8 +65,8 @@ internal static class RoadTerraformingRequest
         ],
     };
 
-    /// <summary>The cells of a node of the network a new piece ends at, shared with the roads there whose works are not
-    /// over.</summary>
+    /// <summary>The cells of a node of the network a new piece ends at or lays a platform over, shared with the roads
+    /// there whose works are not over.</summary>
     public static RoadNodeCells JoinedNodeCells(
         IRoadNetworkReader roads, RoadNodeCells node, GridShape shape, RoadSectionSurface piece) => SharedNodeCells(
         node,
@@ -76,9 +76,9 @@ internal static class RoadTerraformingRequest
             .SelectMany(road => RoadPlanSurface.StripCells(shape, roads.Axis(road.Id), road.WidthMm)));
 
     /// <summary>
-    /// The cells of a node a piece ends at, for the orders of the roads there: with those of its platform and those under
-    /// both the piece and another road there. At a corner of two roads, which has no platform, their strips meet past half
-    /// the widest road.
+    /// The cells of a node a piece ends at or lays a platform over, for the orders of the roads there: with those of its
+    /// platform and those under both the piece and another road there. At a corner of two roads, which has no platform,
+    /// their strips meet past half the widest road.
     /// </summary>
     public static RoadNodeCells SharedNodeCells(RoadNodeCells node, RoadSectionSurface piece, IEnumerable<CellIndex> others)
     {
@@ -154,17 +154,17 @@ internal static class RoadTerraformingRequest
         Math.Min(cells - 1, (at + radiusMm) / GridResolve.CellSizeMm));
 }
 
-/// <summary>An end of a piece or of a part, by the identifier its node has or will have.</summary>
+/// <summary>A node a piece or a part reaches, by the identifier it has or will have.</summary>
 internal readonly record struct PlannedNode(long Id, Mm2 Position);
 
 /// <summary>What is left of a section between two of the nodes it has once a plan splits it.</summary>
 internal sealed record CutPart(PlannedNode From, PlannedNode To, Mm2[] Axis);
 
 /// <summary>
-/// The orders a build asks for: those of the parts of the roads it splits before their works begin, which take over what
-/// the order of the whole asked for with the platform of the new node; those of the roads not begun at a node of the
-/// network it makes a junction, with its platform; and then its own. The same to know whether they can be confirmed and to
-/// confirm them. It reads the network before it changes.
+/// What a build reads to ask for its orders, before it changes the network: the roads it splits and those not begun at a
+/// node of the network it makes a junction, the orders they give up, and what its own pieces ask for. For the parts of the
+/// first and for the second it also says what they ask if they cannot be planned again over the network the build leaves:
+/// what their orders asked for, with the new platforms.
 /// </summary>
 /// <param name="nodes">The node of each stop a piece ends at. Only looked up, except for the cuts, which are sorted.
 /// </param>
@@ -218,8 +218,9 @@ internal sealed class BuildRequests(
         ];
     }
 
-    /// <summary>What each part of a cut section whose works have not begun asks for, in the order of its parts: every
-    /// level of the order of the whole goes to the part whose axis is closest, the first one in a tie.</summary>
+    /// <summary>What each part of a cut section whose works have not begun asks for if it cannot be planned again, in the
+    /// order of its parts: every level of the order of the whole goes to the part whose axis is closest, the first one in a
+    /// tie.</summary>
     public IReadOnlyList<RoadOrderRequest> OfPartsOf(RoadSectionId id)
     {
         var asked = AskedOf(id);
@@ -237,7 +238,8 @@ internal sealed class BuildRequests(
         })];
     }
 
-    /// <summary>What one of <see cref="Joined"/> asks for: what it had, with the platforms at its ends.</summary>
+    /// <summary>What one of <see cref="Joined"/> asks for if it cannot be planned again: what it had, with the platforms
+    /// at its ends.</summary>
     public RoadOrderRequest OfJoined(RoadSectionId id)
     {
         var section = network.Section(id);
@@ -282,7 +284,8 @@ internal sealed class BuildRequests(
         ];
     }
 
-    // Those under the platforms of the pieces, by ascending id. One that no piece ends at is of the network.
+    // The ends of the pieces and the nodes under their platforms, by ascending id. One that no piece ends at is of the
+    // network.
     private PlannedNode[] UnderOf() =>
     [
         .. pieces.SelectMany(piece => piece.Nodes)

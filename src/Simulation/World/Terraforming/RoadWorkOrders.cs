@@ -62,7 +62,8 @@ public sealed record RoadWorkOrderFootprint(
 /// <param name="Surface">The level of each cell of the strip and, for a part of a segment that is split, of the
 /// platforms its order already had.</param>
 /// <param name="Platforms">Those of the junctions the segment reaches; they prevail over the surface.</param>
-/// <param name="Nodes">The nodes the segment ends at, and those other cuts add under its platforms.</param>
+/// <param name="Nodes">The nodes whose cells the order shares: those the segment ends at, those of the network or added
+/// by other cuts under its platforms, and those its previous order had and it still takes cells of.</param>
 /// <param name="GivenUp">The orders cancelled for this one: it makes the banks they had taken off the others.</param>
 public sealed record RoadOrderRequest(
     RoadGroupId Group,
@@ -156,7 +157,7 @@ public sealed class RoadWorkOrders(
     /// <param name="surface">The level of each cell of the strip.</param>
     /// <param name="platforms">Those of the junctions the segment reaches, if any; they prevail over the
     /// strip.</param>
-    /// <param name="nodes">The nodes the segment ends at.</param>
+    /// <param name="nodes">Those the segment ends at and those under its platforms.</param>
     public WorkOrderEvaluation Evaluate(
         RoadGroupId group,
         ReadOnlySpan<TargetCell> surface,

@@ -8,7 +8,8 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>The road an order is of and the nodes its segment ends at; the default value is no road.</summary>
+/// <summary>The road an order is of and the nodes its segment shares cells at, which are those it ends at and those under
+/// its platforms; the default value is no road.</summary>
 /// <param name="Without">The orders given up for this one, which count as gone already. Only the state knows them: an
 /// order priced over a capture replaces none.</param>
 internal readonly record struct RoadSite(
@@ -34,7 +35,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
 
     IEnumerable<StandingWall> IWorkOrderSites.FinishedWalls() => StandingWalls.Finished(this);
 
-    /// <summary>Records the nodes the order of a road ends at, with their cells.</summary>
+    /// <summary>Records the nodes of the order of a road, with their cells.</summary>
     internal void JoinNodes(WorkOrderId order, ImmutableArray<RoadNodeCells> nodes)
     {
         if (nodes.IsDefaultOrEmpty || !_table.TryGetRow(order, out var row))
@@ -211,7 +212,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
     }
 
     /// <summary>Whether what the order has in a cell does not get in the way of the site: it is of the same
-    /// road, or the cell is of a node both end at. An order of no road goes with nothing.</summary>
+    /// road, or the cell is of a node of both. An order of no road goes with nothing.</summary>
     internal bool GoesWith(WorkOrderId order, CellIndex cell, in RoadSite site) =>
         _table.TryGetRow(order, out var row) && GoesWith(row, cell, site);
 
@@ -299,7 +300,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
                 .ThenBy(cell => cell.Cell),
         ];
 
-        /// <summary>Whether the site is of the same road, or the cell is of a node both end at or where the site cuts
+        /// <summary>Whether the site is of the same road, or the cell is of a node of both or of one where the site cuts
         /// this road. The later of the two may have laid a platform there the other did not know of, so a cell of the node
         /// for one of them is for both. An order of no road goes with nothing.</summary>
         public bool GoesWith(CellIndex cell, in RoadSite site)
@@ -350,7 +351,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
         }
     }
 
-    // A cell of a node the order ends at, sorted by node and then by cell.
+    // A cell of a node of the order, sorted by node and then by cell.
     internal readonly record struct NodeCell(long Node, int Cell)
     {
         public static readonly Comparer<NodeCell> Order = Comparer<NodeCell>.Create(
