@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-26 · Sesión: r892-previa-r889 · Alcance: `git diff main...sesion/r889-144` (`62f4c76f`..`679a6035`, 5 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-26): `d5eac0f7` corrige m1 y m2 en la ficha (solo texto, 2 líneas). Aprobada.
 
 El código está bien. Los dos hallazgos son menores y de texto en la ficha: caben en la vía corta.
 
