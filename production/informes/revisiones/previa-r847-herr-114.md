@@ -1,59 +1,61 @@
-# Revisión previa de r847-herr-114 (herramientas 114, 121, 122 y 123)
+# Revisión previa de r847-herr-114 (herramientas 114 y 121 a 125)
 
-> **Fecha**: 2026-12-26 (segunda ronda) · **Revisor**: r849-previa-r847 (solo lectura) · **Revisado hasta**: `3cf0c009`
+> **Fecha**: 2026-12-26 (tercera ronda) · **Revisor**: r849-previa-r847 (solo lectura) · **Revisado hasta**: `4da19b1b`
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Hallazgos abiertos: 3
 Deuda solucionable pendiente: 3
 
-**Lo que importa**: los 8 hallazgos de la primera ronda están cerrados. Queda uno medio, anterior a la rama: al unirse a un nodo existente con la obra sin empezar, los caminos viejos no ponen la plataforma y el nudo no queda en su plano. Los otros tres son menores.
+**Lo que importa**: los 4 hallazgos de la segunda ronda están cerrados. La 125 deja un caso sin cubrir: al desmantelar un camino terminado que pasaba por un nudo, el ramal que queda conserva la plataforma. Los otros dos son menores; los dos primeros se arreglan en la misma función.
 
 ## Cómo se ha revisado
-- Sin `dotnet`: de build, formato y pruebas valen las evidencias de las fichas (12.554 rápidas y 27 lentas sobre `d884efd2`; después solo hay documentos).
-- `comprobar-premisas.ps1`, `comprobar-historia.ps1` (las cuatro fichas) y `validar-docs.ps1`: sin hallazgos. En las cuatro, el commit del test va antes que el de la implementación.
-- M1 está leído en el código y calculado a mano; no se ha ejecutado.
+- Sin `dotnet`: de build, formato y pruebas valen las evidencias de las fichas 124 y 125 (12.569 rápidas y 56 lentas sobre `5f1847f1`; después solo hay documentos).
+- `comprobar-premisas.ps1` (Roads, Terraforming y Session), `comprobar-historia.ps1` (7 fichas) y `validar-docs.ps1`: sin hallazgos.
+- Los hallazgos están leídos en el código; no se han ejecutado.
 
 ## Hallazgos abiertos
 
-### M1 (medio, anterior a la rama) · La plataforma de un nodo existente no llega a los encargos viejos
-`BuildRoadHandler.cs:64-76`, `RoadTerraformingRequest.cs:205-213`
-- **Escenario**: en pausa, en una ladera del 10 % hacia el sur, un camino de 4 m con un quiebro en N y sus dos tramos sin empezar. C se une a N: ya son tres ramas y hay plataforma.
-- **Qué pasa**: solo C pide la plataforma. Los tramos viejos conservan las cotas de su franja, que es horizontal de lado; la plataforma sigue la ladera. A 1,5 m del eje se llevan unos 15 cm.
-- **Por qué no se corrige solo**: `ApplySegmentHandler.LeftToGo` deja como está lo que ya llegó a la cota o la pasó. En dos desmontes manda el más hondo; en dos rellenos, el más alto; y donde la plataforma coincide con el terreno, C no pide nada. Queda la cota de la franja vieja, con un escalón dentro del nudo.
-- **Alcance**: `main` ya lo hace en las uniones que acepta. La 121 las acepta todas, así que sale más. Además, si después se cruza uno de los tramos viejos lejos de N, sus partes nacen con un encargo posterior al de C (`OfPartsOf` solo añade plataformas en los nodos cortados): donde uno cava y el otro rellena, pasa a mandar la franja vieja. Lo mismo con `MakeBanksAgain`.
-- **Por qué no lo ven los tests**: `Build_FromTheNodeThatSplitARoadNotStarted_IsBuilt` solo cuenta tramos, y los de cotas comparan encargos, no el terreno. CA-H114-9 lo exige, pero solo para el nodo nuevo.
-- **Arreglo propuesto**: al construir o mover, los tramos sin empezar de un nodo existente donde el plano pone plataforma renuncian a su encargo y lo piden otra vez con ella, como las partes de un corte; `Validate` lo ensaya con `CanReplace`. Los tramos sin encargo también la piden.
-- **Test**: el escenario de arriba, terminado, con cada celda de la plataforma en su plano (como CA-H114-9); y otra vez tras cruzar un tramo viejo lejos de N.
-- Con la obra empezada no se puede hasta la 118: ver m3. Si no cabe en la 121, historia de arreglo en esta rama.
+### M1 (medio) · Desmantelar un camino terminado entero deja la plataforma en el ramal que queda
+`RoadSectionsAgain.cs:140-143` (`WasAtAJunctionOf`), llamado desde `EditRoadHandlers.cs:279`
+- **Escenario**: en una ladera, A está terminado. En pausa, C sale en T del medio de A: A se parte en A1 y A2, y C, sin empezar, pide la plataforma. Antes de que empiece C, se desmantela A.
+- **Qué pasa**: para saber si había nudo, se cuentan los tramos que quedan en el nodo y se pide más de uno. Aquí se han ido dos y solo queda C, así que responde que no lo había.
+- **La otra condición tampoco salta**: `HasLeftBanksTo` solo mira encargos cancelados, y A no tiene ninguno.
+- **Resultado**: C construye la plataforma de un nudo que ya no existe. Su final queda inclinado como ella y se mueve tierra fuera de su franja, donde estaba A. Es lo que CA-H125-1 quiere evitar.
+- **Con A sin empezar** suele salir bien, porque C había cedido las celdas de la plataforma a los encargos cancelados de A.
+- **Por qué no lo ven los tests**: todos los de la 125 quitan un solo tramo del nodo.
+- **Arreglo propuesto**: contar los ramales que había antes del comando, los que se van más los que quedan, y pedir tres. Un tramo En reemplazo y su obra nueva cuentan como uno.
+- **Test**: el escenario de arriba, comparando las cotas de C con las de C dibujado solo; y lo mismo con A sin empezar, por `Dismantle` y por `Cancel`.
 
 ### Menores
-- **m1 · `using` sin uso**:
-  - `CutUnfinishedRoadTests.cs:2` (`System.IO`), `:8` (`Simulation.Session`) y `:9` (`Tests.Session`): sobran desde que la partida pasó a su archivo.
-  - `BuildRoadHandler.cs:3` (`System.Collections.Immutable`): el archivo ya no nombra ningún tipo suyo.
-  - Buscados por nombre de tipo: confirmar con el build.
-- **m2 · Regla duplicada** (anterior a la rama, en dos archivos que toca): `CanGiveUpOrder` está igual en `CancelRoadHandler.cs` y en `RoadEliminations` (`EditRoadHandlers.cs:489-492`). Que quede la segunda, en un commit `refactor`.
-- **m3 · Límites remitidos a la 118 que la 118 no recoge**: las fichas 122 y 123 le dejan mover un nodo con la obra empezada y rehacer los taludes de un vecino con el encargo empezado. Sus criterios (CA-H118-1 a 7) solo hablan de cruzar. Añadir un criterio por cada límite, y otro por la plataforma de M1 con la obra empezada; o llevarlos a otra historia si la 118 crece demasiado.
+- **m1 · Mover un ramal rehace el encargo de un vecino en una esquina de dos** (misma función): A y B, sin empezar, se tocan en F, y se mueve el otro extremo de A. En F quedan el A nuevo y B, la cuenta da dos y B se toma por ramal de un nudo.
+  - Su encargo se cancela y se pide otro sin necesidad, posterior al de A, y las celdas compartidas pasan a mandarlas las cotas de A.
+  - Contradice el comentario de la línea 140 y la regla de CA-H123-3 (quien no había cedido nada conserva su encargo).
+  - Arreglo: no contar los tramos de `laid`. Test: mover ese extremo y comprobar que B conserva el identificador de su encargo.
+- **m2 · Filtro repetido**: `LayNeighbours` ya pasa solo encargos cancelados (`RoadSectionsAgain.cs:91`) y `HasLeftBanksTo` los vuelve a filtrar (`RoadWorkOrders.cs:251-252`). Que quede uno, en un commit `refactor`.
 
 ## Deuda solucionable pendiente
-1. **M1**.
-2. **m2**.
-3. **m3** (falta el destino, no el código).
+M1, m1 y m2. Caben en la 125 sin archivos nuevos.
 
-Lo que no se puede ahora y tiene destino: la tierra que mueve entera otro encargo (TD-508), en la 120; cruzar con la obra empezada, en la 118. `comprobar-deuda.ps1`: TD-495, TD-497 y TD-502 ya tienen destino; TD-465 (filas muertas al editar) sigue en Espera y la rama no la cambia.
+Lo que no se puede ahora y tiene destino:
+- Cruzar, mover, quitar o unirse con la obra empezada: 118 (CA-H118-1 a 10).
+- La tierra que mueve entera otro encargo (TD-508): 120.
+- `comprobar-deuda.ps1`, EXACTAS: TD-497 está en la 090. TD-465, TD-495 y TD-502 siguen como estaban; la rama no las agrava.
 
-## Primera ronda: los 8, cerrados
-- **S1**: quien sustituye a un encargo ya no cede una celda a quien solo la tenía cedida al sustituido (`WorkOrders.Roads.cs:113-139`). Test con un camino de dos tramos, cruzando cada uno.
-- **M1 de entonces** (taludes que crecían): fuera de la franja solo se conservan cotas en las celdas de sus nodos y que no sean talud (`RoadWorkOrders.cs:319-332`). Test con 60 casos.
-- **M2**: **unirse a un nodo existente fuera de la rejilla ya no se rechaza**. El nodo incluye su plataforma y las celdas donde se juntan las dos franjas, y basta con que la celda sea del nodo para uno de los dos caminos. 60 posiciones al azar, y vista previa igual sobre la captura.
-- **m1 a m5**: motivo de rechazo, comentarios (`RoadPlanReasons.cs:61` incluido), `using`, constante y aserción, corregidos.
+## Segunda ronda: los 4, cerrados
+- **M1 de entonces** (plataforma de un nodo existente): los tramos sin empezar renuncian a su encargo y lo piden con la plataforma, al construir y al mover. `Validate` ensaya las mismas peticiones y en el mismo orden que `Apply`. Tests sobre el terreno terminado, con 60 laderas al construir y 60 al mover.
+- **m1** (`using` sin uso): quitados. Repasados también los archivos nuevos, por nombre de tipo.
+- **m2** (`CanGiveUpOrder` duplicada): queda una, en `RoadEliminations`.
+- **m3** (límites sin destino): CA-H118-8 a 10.
 
 ## Comprobado y correcto
-- **Cancelación**: solo se sustituyen encargos sin empezar, que pasan directos a Cancelado, sin cierres y con las reservas devueltas. Al mover, un encargo empezado se rechaza porque el tramo nuevo pisa su huella en el nodo que no se mueve.
-- **`Validate` y `Apply`**: piden lo mismo al construir y al mover. `MakeBanksAgain` ensaya antes de cancelar; si lo nuevo no cabe, el vecino conserva su encargo.
-- **`terraforming.cancel` sobre un camino**: el vecino no rehace sus taludes en ese momento, pero sí al borrar o cancelar después el tramo.
-- **Determinismo**: sin azar ni reloj; vecinos, cortes y nodos ordenados por identificador. Los conjuntos solo se consultan o se ordenan antes de usarse.
-- **Guardado**: `Without`, `CutGroup`, `GivenUp` y `Groups` solo viven durante el comando; el formato no cambia.
-- **Vista previa y estado**: mismo `RoadTie`. La captura no sabe qué se sustituye, pero al construir la vista previa tampoco lo usa, y la de mover lee el estado.
+- **Unirse a un nodo existente con la obra sin terminar, fuera de la rejilla**: ya no se rechaza (121). Vale también con la obra empezada; ahí el límite es la plataforma, CA-H118-10.
+- **Cancelación**: solo se sustituyen encargos sin empezar, que pasan a Cancelado sin cierres y con las reservas devueltas. Si lo nuevo no cabe, el vecino conserva el suyo: se ensaya antes de cancelar.
+- **Tramo que se queda sin nada que mover**: olvida el encargo cancelado (`ForgetWorkOrder`) y se construye igual. Con test.
+- **Determinismo**: sin azar ni reloj; vecinos, cortes y tramos unidos por identificador. Los conjuntos solo se consultan o se ordenan antes de usarse.
+- **Guardado**: el formato no cambia. `ForgetWorkOrder` deja el valor de «sin encargo» que ya existía; lo demás solo vive durante el comando.
+- **Vista previa**: cuenta los taludes de la plataforma en los tramos que la van a pedir, y da la misma huella sobre la captura y sobre el estado.
+- **Comentarios**: `RoadPlanReasons.cs:61-63` dice lo que hace el código, y no queda ninguna mención a `MakeBanksAgain` en `src/`.
+- **Acceso de escritura**: `RoadSectionsAgain` solo lee; el manejador le pasa el suyo en cada llamada.
 
 ## Pendiente que no es de la rama
 - Soak corto de la tanda (la principal): cambia la simulación.
