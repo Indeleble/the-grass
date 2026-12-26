@@ -1,11 +1,11 @@
 # Historia 043: Reservas por fotograma del valle en reposo
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (2026-12-26; propuesta por la revisión previa de r860, hallazgo H3)
+> **Estado**: Implementada (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sin asignar
+> **Rama**: sesion/r862-render-039b
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-26
 
@@ -20,22 +20,51 @@ Pistas sin confirmar: 432 = 9 × 48, lo que apunta a una reserva repetida por no
 **Reglas**: en `_Process` no se reserva memoria por fotograma (`.claude/rules/game.md`); la sonda solo existe con la línea de órdenes.
 
 ## Criterios de aceptación
-- [ ] CA-H043-1: localizado el origen apagando `_Process` nodo a nodo, con una tabla de bytes por nodo en Evidencias.
-- [ ] CA-H043-2: la mediana en reposo queda en 48 B o menos, o se escribe por qué lo que quede es del motor.
-- [ ] CA-H043-3: la sonda avisa si la mediana supera ese valor.
+- [x] CA-H043-1: localizado el origen apagando `_Process` nodo a nodo, con una tabla de bytes por nodo en Evidencias.
+- [x] CA-H043-2: la mediana en reposo queda en 48 B o menos, o se escribe por qué lo que quede es del motor.
+- [x] CA-H043-3: la sonda avisa si la mediana supera ese valor.
 
 Los bytes no dependen de la carga: no hace falta la máquina en reposo.
 
 ## Archivos
-- src/Game/Valley/ValleyFrameProbe.cs (el aviso)
-- Los del origen, que se conocen al cumplir CA-H043-1. Si el total pasa de 5, la sesión para y se parte la historia.
+- src/Game/Valley/ValleyFrameProbe.cs (el aviso, y no contar las reservas de su propio informe)
+- src/Presentation/Camera/CameraRig.cs (origen: 384 B)
+- src/WaterGpu/GpuRenderThread.cs (origen: 48 B)
+- Test: tests/Presentation.Tests/Camera/CameraRestAllocationTests.cs
 
 ## Fuera de alcance
 - Las reservas al reconstruir el faldón (041) y las de la simulación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: salida de la sonda antes y después.
-**Fallo inicial** (medido el 2026-12-26, sesión r860): `probe: allocated per frame (rest), main thread: median 432 B, max 528 B, mean 432.2 B` frente a los 48 B o menos de CA-H043-2.
+**Fallo inicial** (medido el 2026-12-26, sesión r860): `probe: allocated per frame (rest), main thread: median 432 B, max 528 B, mean 432.2 B` frente a los 48 B o menos de CA-H043-2. Reproducido en esta sesión antes de tocar nada (mismos 432 B en las tres fases), y en test: `Tick_AtRest_AllocatesNothing`, `Expected: 0 · Actual: 384`.
+
+**Origen (CA-H043-1)**: mediana en reposo apagando el `_Process` de un nodo cada vez (código temporal en la sonda, no commiteado).
+
+| Nodo apagado | Mediana | Reserva de ese nodo |
+|---|---|---|
+| ninguno | 432 B | — |
+| `SessionHost` | 384 B | 48 B |
+| `Camera` (`CameraNode`) | 48 B | 384 B |
+| `ClockLabel`, `RoadToolNode`, `TerrainToolNode`, `ToolSelectorBar`, `ToolPanel`, los 3 `PlanDrawing` (uno a uno) | 432 B | 0 B |
+| todos menos `ValleyView` | 0 B | `ValleyView`: 0 B |
+
+- **384 B**: `CameraRig.Axis` llamaba 8 veces por fotograma a `Enum.HasFlag`, que sin optimizar (compilación Debug) encaja los dos operandos.
+- **48 B**: `GpuRenderThread.Run<T>` creaba al entrar la clausura de la lambda del camino en cola, aunque fuese por el directo. Medido dentro de `SessionHost`: reloj 0 B, `RefreshSurface` 48 B.
+
+**Verde final** (sonda, compilación Debug):
+```
+probe: allocated per frame (rest), main thread: median 0 B, max 96 B, mean 0.2 B
+probe: allocated per frame (camera by keys, no events), main thread: median 0 B, max 2496 B, mean 4.2 B
+probe: allocated per frame (route with wheel events), main thread: median 0 B, max 18640 B, mean 71.2 B
+```
+- El aviso de CA-H043-3 (umbral 48 B, solo en reposo) se comprobó forzando el umbral a -1: `WARNING: probe: a frame at rest reserves 0 B, over the -1 B allowed`.
+- El máximo del tramo por teclas bajó de 19 936 a 2 496 B al dejar de contar el informe de la fase anterior. El máximo de la ruta (18 640 B) es un fotograma suelto con eventos de rueda, fuera de los criterios (mediana en reposo); no se ha localizado.
+- El arreglo de `GpuRenderThread` no tiene test unitario (llama a `RenderingServer`): su evidencia es la sonda. El camino en cola se ha movido sin cambiar.
+
+## Revisión de código
+Fecha: 2026-12-26 · Veredicto: APPROVED · Archivos: CameraRig, GpuRenderThread, ValleyFrameProbe
+Sin cambios obligatorios ni sugerencias. TDD: `1c5a25fe` (test) antes de `5c44e4e7`. Sin `--valley-probe` la sonda no existe; las otras dos correcciones no cambian comportamiento.
 
 ## Dependencias
 - Depende de: 023c-2 integrada.
