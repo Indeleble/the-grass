@@ -42,11 +42,20 @@ public sealed class DeleteSegmentsNeighboursTests
     {
         var (game, sections) = Junction();
 
-        AssertOnlyOneAsksAgain(game, sections[..3], sections[3]);
+        AssertAskAgainOnce(game, sections[..3], sections[3]);
 
         var alone = new CutUnfinishedRoadGame(Hillside);
         var road = game.Network.Section(sections[3]).Road;
         Assert.Equal(alone.LevelsOf(alone.Network.Section(alone.Lay(PlanOf(3))).Road), game.LevelsOf(road));
+    }
+
+    // CA-H137-1: laying them together and then one by one would make each ask twice.
+    [Fact]
+    public void DeleteSegments_TwoOfAJunction_EachOfTheTwoThatStayAsksAgainOnce()
+    {
+        var (game, sections) = Junction();
+
+        AssertAskAgainOnce(game, sections[..2], sections[2..]);
     }
 
     // CA-H137-1, with the banks of the road between two that go.
@@ -57,7 +66,7 @@ public sealed class DeleteSegmentsNeighboursTests
         var road = new RoadId(game.MustBuild(Bent(Along)).ResultValue);
         var sections = game.Live.Select(section => section.Id).ToList();
 
-        AssertOnlyOneAsksAgain(game, [sections[0], sections[2]], sections[1]);
+        AssertAskAgainOnce(game, [sections[0], sections[2]], sections[1]);
 
         var alone = new CutUnfinishedRoadGame(Mounds);
         var left = new RoadId(alone.MustBuild(Bent(Along[1..3])).ResultValue);
@@ -124,20 +133,21 @@ public sealed class DeleteSegmentsNeighboursTests
         Assert.All(games, game => Assert.Equal(played.Hash(), game.Hash()));
     }
 
-    private static void AssertOnlyOneAsksAgain(CutUnfinishedRoadGame game, RoadSectionId[] leaving, RoadSectionId stays)
+    private static void AssertAskAgainOnce(
+        CutUnfinishedRoadGame game, RoadSectionId[] leaving, params RoadSectionId[] stay)
     {
         var before = game.Orders.Count;
-        var orders = leaving.Append(stays).Select(id => Assert.NotNull(game.Network.WorkOrderOf(id))).ToList();
+        var orders = leaving.Concat(stay).Select(id => Assert.NotNull(game.Network.WorkOrderOf(id))).ToList();
 
         Assert.True(game.Delete(leaving).Applied);
 
-        // The ones that go keep the order they had, cancelled; the one created is of the one that stays.
+        // The ones that go keep the order they had, cancelled; those created are one for each that stays.
         Assert.All(leaving, id => Assert.Equal(RoadSectionState.Cancelled, game.StateOf(id)));
-        Assert.Equal(orders[..^1], leaving.Select(id => Assert.NotNull(game.Network.WorkOrderOf(id))));
+        Assert.Equal(orders[..leaving.Length], leaving.Select(id => Assert.NotNull(game.Network.WorkOrderOf(id))));
         Assert.All(orders, order => Assert.Equal(WorkOrderState.Cancelled, game.OrderStateOf(order)));
-        Assert.Equal(before + 1, game.Orders.Count);
-        var now = Assert.NotNull(game.Network.WorkOrderOf(stays));
-        Assert.Equal(WorkOrderState.ConfirmedNotStarted, game.OrderStateOf(now));
+        Assert.Equal(before + stay.Length, game.Orders.Count);
+        Assert.All(stay, id => Assert.Equal(
+            WorkOrderState.ConfirmedNotStarted, game.OrderStateOf(Assert.NotNull(game.Network.WorkOrderOf(id)))));
     }
 
     private static (CutUnfinishedRoadGame Game, RoadSectionId[] Sections) Junction()
