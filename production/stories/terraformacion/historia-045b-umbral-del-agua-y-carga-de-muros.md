@@ -1,8 +1,9 @@
 # Historia 045b: Una sola fuente para el umbral del agua y carga de muros validada
 
-> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Lista (la 045 ya está integrada) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: En curso · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: menores M2 y M3 de la revisión r353 (`2026-12-19-terraformacion-revision-independiente.md`), que la 045 no pudo hacer: con el código actual tocaban 6 archivos de producción (regla de parar en más de 5). Recuento de la sesión r382.
 > **Especificación**: `mundo/terraformacion` (aprobada) · **ADR**: ADR-0001 (aprobado)
+> **Rama**: sesion/r867-terra-045b · **Última actualización**: 2026-12-26
 
 ## Criterios de aceptación
 - [ ] CA-H045b-1 (M2): la fórmula del umbral de entrada al agua vive en un solo sitio, una función estática de `Stockpiles` (milímetros visibles + histéresis en milímetros). La usan `Stockpiles` (`:61`), `UnderwaterProcess.EntersAtMm` (`:34-35`, que conserva su firma; `ClosingSurroundings` sigue llamándola y no cambia) y `CellExtractionQuery` (`:26-27`, que hoy redondea la suma). Unifica el redondeo (cada sumando por separado, como `Stockpiles`): con los valores de `data/` no cambia nada, pero con fracciones de milímetro el umbral de `CellExtractionQuery` cambia 1 mm (con `visible_min_depth_m` = 0,0504 y `underwater_hysteresis_m` = 0,0204, hoy 71 mm y después 70 mm). Test antes con esos valores: con 70 mm de agua la extracción debe rechazarse y hoy se acepta. Los de `Underwater`, `CellExtraction` y `CancelClosing` siguen en verde. No se cambian constructores: quitar `parameters` de esos dos obligaría a tocar `SessionTerraforming.cs` (6.º archivo).
@@ -20,3 +21,12 @@ Después de la 045 (mismos archivos de reservas) integrada, y después de la 050
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WorkOrdersSavingTests|FullyQualifiedName~CellExtractionTests"`: 4 con error, 53 superadas):
+```
+CellExtractionTests.Ask_WithFractionsOfAMillimetreInTheData_EntersTheWaterWhereTheStockpilesDo(depthMm: 70, accepted: False)
+  Assert.Equal() Failure: Values differ. Expected: False, Actual: True
+WorkOrdersSavingTests.A_wall_section_whose_segment_is_not_a_wall_of_its_order_is_rejected_and_changes_nothing(segment: 99 | 2 | 3)
+  Assert.Throws() Failure: No exception was thrown. Expected: typeof(System.IO.InvalidDataException)
+```

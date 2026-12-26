@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
@@ -376,6 +377,50 @@ public sealed class WorkOrdersSavingTests
 
         Assert.Throws<InvalidDataException>(() => Import(target, saved));
         Assert.Equal(empty, Hash(target));
+    }
+
+    // CA-H045b-2: the wall is built by segment 1 of its order, beside a cut, 2; segment 3 is the wall of another.
+    [Theory]
+    [InlineData(99)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void A_wall_section_whose_segment_is_not_a_wall_of_its_order_is_rejected_and_changes_nothing(long segment)
+    {
+        var saved = SaveWithTheSectionOfTheFirstWallOf(segment);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
+    // The save above is damaged by nothing but the segment.
+    [Fact]
+    public void A_wall_section_with_its_own_segment_is_loaded()
+    {
+        var loaded = New();
+
+        Import(loaded, SaveWithTheSectionOfTheFirstWallOf(1));
+
+        Assert.Equal(new SegmentId(1), Assert.Single(WallOf(loaded, new WorkOrderId(1)).Sections).Segment);
+    }
+
+    private static byte[] SaveWithTheSectionOfTheFirstWallOf(long segment)
+    {
+        var orders = New();
+        orders.Create([Define(SegmentTask.Wall, 22), Define(SegmentTask.Cut, 23)], walls: [Planned(0, 22)]);
+        orders.Create([Define(SegmentTask.Wall, 24)], walls: [Planned(0, 24)]);
+        var section = Assert.Single(WallOf(orders, new WorkOrderId(1)).Sections);
+        var saved = Export(orders);
+        var beforeTheSegment = new CanonicalWriter();
+        beforeTheSegment.Write(section.Cell.Value);
+        beforeTheSegment.Write(section.Base.Units);
+        beforeTheSegment.Write(section.Crown.Units);
+        var at = saved.AsSpan().IndexOf(beforeTheSegment.WrittenBytes);
+        Assert.True(at >= 0);
+
+        BinaryPrimitives.WriteInt64LittleEndian(saved.AsSpan(at + beforeTheSegment.WrittenBytes.Length), segment);
+        return saved;
     }
 
     private static Wall WallOf(WorkOrders orders, WorkOrderId order)
