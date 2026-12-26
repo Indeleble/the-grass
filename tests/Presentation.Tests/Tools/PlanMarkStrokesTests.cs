@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Tools;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using Xunit;
@@ -79,6 +80,22 @@ public class PlanMarkStrokesTests
         model.Show(Success(plan, EvaluationOf((PlanPartClass.NotBuildable, [RoadPlanReasons.MinRadius]))));
 
         Assert.Equal(["tools.class.not_buildable", "tools.reason.min_radius"], Keys(model.Marks[0]));
+    }
+
+    // CA-H041-1, the 051 side: the arc the tool itself resolved and adjusted.
+    [Fact]
+    public void AStrokeWithAnArcTheToolAdjusted_IsAdjusted()
+    {
+        var plan = new ToolPlan(NodeSpacingMm);
+        plan.PlacePoint(80, 100);
+        plan.PlaceArc(90, 100, new PlanSpan(new Primitive(2_000), IsAdjusted: true));
+        plan.FinishStroke();
+        var model = ModelOf(plan);
+
+        model.Show(Success(plan, EvaluationOf((PlanPartClass.Buildable, []))));
+
+        Assert.Equal(PlanMarkClass.Adjusted, model.Marks[0].Class);
+        Assert.Equal(["tools.class.adjusted", "tools.reason.min_radius"], Keys(model.Marks[0]));
     }
 
     // CA-H041-2: regression, the mark keeps the clicks and not the rounded axis.
