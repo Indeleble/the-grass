@@ -26,20 +26,7 @@ public sealed class CancelRoadHandler(
 
     public long Apply(in CancelRoadCommand command, in CommandContext context)
     {
-        var sections = Cancellable(command.Road);
-        var again = new RoadSectionsAgain(network, orders, terrain, rules);
-        var leaving = again.Leaving([.. sections.Select(network.Section)]);
-        foreach (var id in sections)
-        {
-            if (network.WorkOrderOf(id) is { } order && orders.CanCancel(order))
-            {
-                orders.Cancel(order);
-            }
-
-            network.Transition(id, RoadSectionState.Cancelled);
-        }
-
-        again.LayNeighbours(orders, leaving);
+        RoadEliminations.EndAll(network, orders, new(network, orders, terrain, rules), Cancellable(command.Road));
         return 0;
     }
 

@@ -24,7 +24,8 @@ Lo que el jugador confirma es un conjunto de tramos rayados, así que se envía 
 - `[PREGUNTA: aplicada la recomendada]` La regla 15 dice qué pasa con dos ramas y con una unión, no con un extremo: borrar un extremo borra su único tramo (lo aplica la 133).
 - `[PREGUNTA: aplicada la recomendada]` La dependencia de la 079 era solo por compartir la carpeta de tests: ningún criterio usa su código y sus reclamos (r888) no tocan estos archivos. Se puede desarrollar ya.
 
-## Archivos (5)
+## Archivos (6)
+Sexto, aprobado al arreglar la previa (m1): `src/Simulation/Roads/CancelRoadHandler.cs`, que pasa a usar `EndAll`.
 `src/Simulation/Roads/EditRoadCommands.cs`, `EditRoadCodecs.cs`, `DeleteSegmentsHandler.cs` (nuevo: `EditRoadHandlers.cs` ya pasa de 300 líneas), `src/Simulation/Session/SessionRoads.cs` y `EditRoadHandlers.cs` (`RoadEliminations.EndAll`, compartido por los tres borrados; no cambia su comportamiento).
 Tests: `tests/Simulation.Tests/Roads/DeleteSegmentsTests.cs` y `DeleteSegmentsNeighboursTests.cs` (nuevos; el segundo, sobre la partida montada, con encargos y taludes reales), `EditRoadGame.cs` (el montaje que estaba dentro de `EditRoadTests`) y `CutUnfinishedRoadGame.cs`. Fijan la lista de comandos y hay que ampliarlos: `Roads/EditRoadTests.cs`, `Session/GameSessionTests.cs`, `Session/SessionRoadsTests.cs`.
 El identificador `roads.delete_segments` lo añade la principal al glosario.
