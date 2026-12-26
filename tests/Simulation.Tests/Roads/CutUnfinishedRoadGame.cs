@@ -99,6 +99,8 @@ internal sealed class CutUnfinishedRoadGame
     public CommandOutcome Send(RoadPlan plan, PlanFingerprint seen) =>
         Send(BuildRoads.CommandOf(plan, [.. plan.Sections.Select(_ => RoadPlanMode.Straight)], seen));
 
+    public PlanEvaluation PreviewMove(RoadNodeId node, Mm2 to) => _move.Preview(node, to);
+
     public CommandOutcome Move(RoadNodeId node, Mm2 to) =>
         Send(new MoveNodeCommand(node, to, _move.Preview(node, to).Fingerprint()));
 
@@ -139,6 +141,10 @@ internal sealed class CutUnfinishedRoadGame
     /// <summary>The orders of the live sections of a road, by ascending id.</summary>
     public IEnumerable<WorkOrderId> OrdersOf(RoadId road) => Live.Where(section => section.Road == road)
         .Select(section => Network.WorkOrderOf(section.Id)).OfType<WorkOrderId>().OrderBy(order => order.Value);
+
+    /// <summary>The node of the live sections at that position.</summary>
+    public RoadNodeId NodeAt(Mm2 position) => Live.SelectMany(section => new[] { section.Start, section.End })
+        .First(node => Network.Node(node).Position == position);
 
     public int HeightAtStart(RoadSectionId id) => Network.Node(Network.Section(id).Start).HeightTenthMm;
 

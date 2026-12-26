@@ -127,6 +127,73 @@ public sealed class SharedBanksTests
         Assert.True(game.Send(plan, seen).Applied);
     }
 
+    // CA-H122-1 and 2: the ground ends as if the road had been drawn there from the start, with the banks the section that
+    // stays had left to the one that is moved.
+    [Theory]
+    [InlineData(true, 26_000)]
+    [InlineData(true, 40_000)]
+    [InlineData(false, 26_000)]
+    [InlineData(false, 40_000)]
+    public void Move_TheEndOfARoadNotStarted_LeavesTheLevelsOfTheRoadDrawnThere(bool movesTheFirst, int z)
+    {
+        var game = new CutUnfinishedRoadGame(Mound);
+        var road = new RoadId(game.MustBuild(Bent(West, Middle, East)).ResultValue);
+        var (old, moved) = movesTheFirst ? (West, new Mm2(West.X, z)) : (East, new Mm2(East.X, z));
+
+        var outcome = game.Move(game.NodeAt(old), moved);
+
+        Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id}");
+        var drawn = new CutUnfinishedRoadGame(Mound);
+        var same = new RoadId(drawn.MustBuild(movesTheFirst ? Bent(moved, Middle, East) : Bent(West, Middle, moved)).ResultValue);
+        Assert.Equal(drawn.LevelsOf(same), game.LevelsOf(road));
+    }
+
+    // CA-H122-3: two roads at the node, whose new sections share it.
+    [Fact]
+    public void Move_ANodeOfTwoRoadsNotStarted_IsAppliedWhenThePreviewAcceptsItAndBuilt()
+    {
+        const int Trials = 60;
+        var random = new Random(122);
+        var moves = 0;
+        for (var trial = 0; trial < Trials; trial++)
+        {
+            var (east, south) = (random.Next(-100, 101), random.Next(-100, 101));
+            var game = new CutUnfinishedRoadGame((x, z) => (int)(((long)x * east / 100) + ((long)z * south / 100)));
+            var corner = new Mm2(random.Next(38_000, 40_000), random.Next(31_000, 33_000));
+            game.Lay(Along(new(12_000, corner.Z), corner));
+            game.MustBuild(Along(corner, new(corner.X, 50_000)));
+            var (node, to) = (game.NodeAt(corner), new Mm2(corner.X + random.Next(-6_000, 6_001), corner.Z + random.Next(-6_000, 6_001)));
+            var isConfirmable = RoadPlanLimits.IsConfirmable(game.PreviewMove(node, to));
+            var before = game.Hash();
+
+            var outcome = game.Move(node, to);
+
+            Assert.True(isConfirmable == outcome.Applied, $"trial {trial}: slopes {east} and {south}, {corner} to {to}: {outcome.Reason.Id}");
+            Assert.True(outcome.Applied || before == game.Hash());
+            moves += outcome.Applied ? 1 : 0;
+            game.Run(StepsToBuild);
+            Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
+        }
+
+        Assert.InRange(moves, Trials * 3 / 4, Trials);
+    }
+
+    // CA-H122-4: replacing works that have begun waits for the closing the new ones absorb (story 118).
+    [Fact]
+    public void Move_TheEndOfARoadWhoseOrderHasBegun_IsRejectedAndNothingChanges()
+    {
+        var game = new CutUnfinishedRoadGame(Mound);
+        var first = game.Lay(Graded(West, Middle, Grade));
+        Assert.True(game.Orders.TryMove(Assert.NotNull(game.Network.WorkOrderOf(first)), WorkOrderState.Started));
+        var before = game.Hash();
+
+        var outcome = game.Move(game.NodeAt(West), new(West.X, 26_000));
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(EditRoadRejections.NotBuildable, outcome.Reason);
+        Assert.Equal(before, game.Hash());
+    }
+
     // A built road from west to east, another across it that is not begun, and a third one that cuts that far from the
     // junction. Returns whether the preview let it.
     private static bool AssertACutLeavesTheSameLevels(RoundMound mound, int east, int width)
