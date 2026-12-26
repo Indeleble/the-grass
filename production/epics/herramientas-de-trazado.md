@@ -236,7 +236,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
 | 131 | [En Editar, el clic selecciona lo que hay bajo el cursor](../stories/herramientas-de-trazado/historia-131-editar-que-se-selecciona-bajo-el-cursor.md) | Presentation | Lógica | Hecha | — |
-| 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Lista | — |
+| 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Implementada | — |
 | 144 | [Publicar qué obra reemplaza a cada tramo](../stories/herramientas-de-trazado/historia-144-publicar-que-obra-reemplaza-a-cada-tramo.md) | Simulation | Integración | Implementada | — |
 | 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Hecha | — |
 | 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Bloqueada (131, 137, 144) | 131, 137, 144, 079 |
