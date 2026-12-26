@@ -18,7 +18,9 @@ public sealed record ValleyProbeSetup(
     ITerrainUploadTarget Target,
     UploadLayout Layout,
     UploadFocus Focus,
-    Vector2 ViewSize);
+    Vector2 ViewSize,
+    RoadTileMeasurement Roads,
+    IRoadFieldTarget RoadTarget);
 
 /// <summary>
 /// Measures the whole frame of the valley along a fixed route of the camera (story 019c) and prints it against the budget
@@ -43,8 +45,6 @@ public sealed class ValleyFrameProbe : IDisposable
     private const int FramesPerWheelStep = 10;
     private const int FramesPerRoutePhase = MeasuredFrames / 2;
     private const int HeightSamples = 12;
-    // Protocol of the measurement: one timed mipmap frame per this many chunk frames (the interval of data/ is 8).
-    private const int MipmapFrameEveryChunkFrames = 8;
     private const double MillisecondsPerSecond = 1000.0;
     private const int AllocationPhases = 3;
     private const string ForwardKey = "KeyW";
@@ -94,8 +94,15 @@ public sealed class ValleyFrameProbe : IDisposable
         Moving,
         Route,
         Uploads,
+        RoadTiles,
         Done,
     }
+
+    /// <summary>
+    /// True while the probe measures what goes to the terrain: the valley must not upload then, or its own pump would
+    /// rebuild the colour mipmaps and the probe would not see the cadence of its frames.
+    /// </summary>
+    public bool OwnsTheTerrainUploads => _phase is Phase.Uploads or Phase.RoadTiles;
 
     public void Dispose()
     {
@@ -153,6 +160,9 @@ public sealed class ValleyFrameProbe : IDisposable
                 break;
             case Phase.Uploads:
                 MeasureUploads();
+                break;
+            case Phase.RoadTiles:
+                MeasureRoadTiles();
                 break;
         }
 
@@ -263,7 +273,7 @@ public sealed class ValleyFrameProbe : IDisposable
         if (!setup.Pump.HasPendingWork)
         {
             PrintUploads();
-            _phase = Phase.Done;
+            _phase = Phase.RoadTiles;
             return;
         }
 
@@ -272,10 +282,10 @@ public sealed class ValleyFrameProbe : IDisposable
         var uploaded = setup.Pump.UploadFrame(in focus, setup.Target);
         var elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         _uploadFrameMs[_uploadFrameCount++] = elapsedMs;
+        // The valley does not upload meanwhile, so the mipmap frames are those the pump itself asks for (CA-H037-2-6).
         if (uploaded > 0)
         {
             _chunkFrameMs[_chunkFrameCount++] = elapsedMs;
-            MeasureMipmapFrameEvery(setup);
         }
         else
         {
@@ -283,22 +293,19 @@ public sealed class ValleyFrameProbe : IDisposable
         }
     }
 
-    // The pump of the valley (the live one) shares the terrain with this probe and rebuilds the pending mipmaps as soon as
-    // it sees them, so the probe's own pump seldom spends a frame on them. The cost of such a frame is timed here, by
-    // calling the port for one region after every few chunk frames: the cost, not the cadence (story 037-2, CA-H037-2-6).
-    private void MeasureMipmapFrameEvery(ValleyProbeSetup setup)
+    private void MeasureRoadTiles()
     {
-        if (setup.Target is not ITerrainColourTarget { HasStaleColourMipmaps: true } colours
-            || _chunkFrameCount % MipmapFrameEveryChunkFrames != 0)
+        var setup = _setup!;
+        if (!setup.Roads.Step(setup.RoadTarget))
         {
             return;
         }
 
-        var start = Stopwatch.GetTimestamp();
-        colours.RefreshColourMipmaps(1);
-        var elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        _uploadFrameMs[_uploadFrameCount++] = elapsedMs;
-        _mipmapFrameMs[_mipmapFrameCount++] = elapsedMs;
+        GD.Print(string.Create(
+            CultureInfo.InvariantCulture,
+            $"probe: road network arrival (marking and first upload): {setup.Roads.ArrivalMs:F3} ms"));
+        PrintUploadSeries("road tiles UploadFrame, 1 km diagonal", setup.Roads.UploadMs.ToArray());
+        _phase = Phase.Done;
     }
 
     private void PrintRoute()
@@ -349,7 +356,7 @@ public sealed class ValleyFrameProbe : IDisposable
 
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
-            $"probe: {label} over {times.Length} frames of a region dirty at once: first {times[0]:F3} ms, p50 {Percentile(times, 0.50):F3} ms, p99 {Percentile(times, 0.99):F3} ms, max {Percentile(times, 1.0):F3} ms"));
+            $"probe: {label} over {times.Length} frames: first {times[0]:F3} ms, p50 {Percentile(times, 0.50):F3} ms, p99 {Percentile(times, 0.99):F3} ms, max {Percentile(times, 1.0):F3} ms"));
     }
 
     private static string Verdict(bool met) => met ? "met" : "NOT met";

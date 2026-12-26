@@ -193,7 +193,8 @@ public partial class ValleyView : Node3D
         var terrainFeed = TerrainToolFeedOf(game, terrain, _previewWorker, networkTap, capture);
         var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, terrainFeed, capture);
         var roadField = new ValleyRoadField(roads.Field, layout, view.RoadTilesPerFrameMax, _terrain);
-        _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water, roadField);
+        var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
+        _feed = new ValleyTerrainFeed(roadsFeed, mirror, draw, water, roadField);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
@@ -378,13 +379,17 @@ public partial class ValleyView : Node3D
             _terrain,
             uploadLayout,
             _focus,
-            GetViewport().GetVisibleRect().Size);
+            GetViewport().GetVisibleRect().Size,
+            new RoadTileMeasurement(
+                source.Roads!.Field, uploadLayout.ChunksX, uploadLayout.ChunksZ, view.RoadTilesPerFrameMax),
+            _terrain);
     }
 
-    private sealed class UploaderDraw(TerrainUploader uploader) : ITerrainDraw
+    // While the probe measures, the uploads are its own: what arrives stays marked and goes up afterwards.
+    private sealed class UploaderDraw(TerrainUploader uploader, Func<bool> isHeld) : ITerrainDraw
     {
         public void UploadSnapshot() => uploader.UploadSnapshot();
 
-        public int UploadFrame(in UploadFocus focus) => uploader.UploadFrame(in focus);
+        public int UploadFrame(in UploadFocus focus) => isHeld() ? 0 : uploader.UploadFrame(in focus);
     }
 }
