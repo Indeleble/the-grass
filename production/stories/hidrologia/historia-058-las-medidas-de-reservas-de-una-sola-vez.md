@@ -10,6 +10,8 @@ La 057 demostró que `GC.GetAllocatedBytesForCurrentThread` se mueve unos KB cua
 - [ ] Las pruebas de «cero reservas» con una sola medida usan la sonda; las que no puedan, lo justifican en un comentario.
 - [ ] Las rápidas pasan.
 
+Antes de repartir: son unos 49 archivos de test, así que se parte por módulo (≤ 5 archivos cada parte). `[PREGUNTA]`: la sonda común no tiene dónde vivir (hay `AllocationWindows` en Presentation y `AllocationProbe` en Simulation y los proyectos de test no comparten código); o proyecto de soporte nuevo o una copia en cada uno.
+
 ## Fuera de alcance
 Cambiar código de producción.
 
