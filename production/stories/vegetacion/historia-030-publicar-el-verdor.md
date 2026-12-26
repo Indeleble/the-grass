@@ -28,7 +28,7 @@
 - [x] Por celda se publican dos datos: el verde (h) y la hierba seca, cada uno en un byte (0 a 255) redondeado a un número fijo de escalones: la vista no necesita saber cuántos son. — `Published_IsAByteOfAFixedNumberOfSteps`, `Published_IsTheValueOfEachCellInItsPlaceOfTheChunk`
 - [x] Los trozos cuya hierba, verde o seca, cambia de escalón se publican al cerrar el día, con su versión; los demás no. — `ADayClose_SendsOnlyTheChunksThatChangedOfStep`, `TheDryGrass_AloneAlsoSendsItsChunk`, `AStepThatClosesNoDay_SendsNothingOfTheGrowth`
 - [x] Los trozos que una obra vacía (029) se publican en ese mismo paso, sin esperar al cierre del día. — `AStepWithAWork_SendsTheChunksItEmptiedAtOnce`, `TheChangesOfAnEarlierStep_AreNotLookedAtAgain`, `TheGame_SendsTheGrassWhenItIsHandedOverAndAsItsDaysClose`
-- [x] Al empezar o cargar se publica todo una vez. — `AFullSnapshot_HasEveryChunkAndWhatItSentIsNotSentAgain`, `AFullSnapshot_KeepsTheStepOfTheLastChangeOfEachChunk`, `TheGame_SendsTheGrassWhenItIsHandedOverAndAsItsDaysClose`
+- [x] Al empezar o cargar se publica todo una vez. — `AFullSnapshot_HasEveryChunkAndWhatItSentIsNotSentAgain`, `AFullSnapshot_KeepsTheStepOfTheLastChangeOfEachChunk`, `AFullSnapshot_OfGrassNeverSent_GivesItTheStepItIsTakenAt`, `ALoadedGame_SendsItsGrassOnceWithTheStepOfTheSave`, `TheGame_SendsTheGrassWhenItIsHandedOverAndAsItsDaysClose`
 - [x] El número de escalones es una constante técnica comentada del publicador `[PREGUNTA: aplicada la recomendada]`, y se anota cuántos trozos salen al día en un año (spike, H4). — `AYearOfSeasons_SendsChunksOnlyOnTheDaysTheirGrassChangesOfStep`; cifras en Evidencias
 - [x] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba. — medido aparte, ver Evidencias
 
@@ -75,10 +75,10 @@ Con error: 19, Superado: 0, Total: 19
 
 **Trozos al día en un año (H4)**, año sintético de 60 días sobre 64 trozos, con el suelo más seco en verano y lejos del río (no es el valle real): 2088 envíos, media 34,8 al día, máximo 64 (todos) en primavera; en invierno la mayoría de días, ninguno.
 
-**Coste** (4 km, 2048 × 2048 celdas, Release, en caliente, sonda no commiteada): cierre sin cambios 1 ms; con todo el valle cambiando, unos 25 ms (primeras veces, sin compilar del todo, unos 70 a 95 ms). Lo cubre el presupuesto de 50 ms del cierre entero de la 039.
+**Coste** (4 km, 2048 × 2048 celdas, Release, en caliente, sonda no commiteada): cierre sin cambios 1 ms; con todo el valle cambiando, unos 25 ms. Eso no cabía en los 10 ms propios de la publicación (ADR-0010, nota del 2026-12-02; no la cubren los 50 ms de simulación del cierre). Lo arregla en esta rama la [historia 020 de publicación](../publicacion-a-la-vista/historia-020-un-dia-entero-cabe-en-la-publicacion.md), con sus cifras y sus tests.
 - Cambios que salen de medirlo: la comparación va en paralelo por filas de trozos y lee las columnas directamente; y de cada trozo se guarda una huella de 64 bits, no una copia, porque dos bytes por celda rompían el tope de 20 MB de la 029 (`Grass_InAGameOfFourKilometres_FitsItsMemory`: 27,3 MB con la copia).
 
-**Deuda:** TD-446 pagada en la rama (`GameSession.WorldStepSeconds`). TD-445 (S, `GameSession.cs`) no se puede pagar aquí: necesita guardar los fallos de mods y su disparador, los avisos, no existe. TD-437 (M) sigue en «Espera» con su disparador. Ningún disparador de las CARPETA se cumple.
+**Deuda:** TD-446 pagada en la rama (`GameSession.WorldStepSeconds`). TD-445 (S, `GameSession.cs`) no se puede pagar aquí: guardar los fallos de mods añade una sección al guardado y al hash, con cambio de formato y de línea base (OK del usuario). TD-437 (M) sigue en «Espera» con su disparador. Ningún disparador de las CARPETA se cumple.
 
 **Decisiones propias:**
 - `[PREGUNTA: aplicada la recomendada]` 15 escalones (16 niveles, de 17 en 17).
@@ -88,6 +88,8 @@ Con error: 19, Superado: 0, Total: 19
 - `[PREGUNTA: aplicada la recomendada]` Huella por trozo en lugar de copia: una colisión (1 entre 2⁶⁴) solo dejaría el dibujo atrasado.
 
 ## Revisión de código
+Revisión independiente (r848, 2026-12-26): CON DEFECTOS, H1 a H3. H1 y H2, en la historia 020 de publicación; H3 (versión 0 tras cargar): la hierba toma el paso del guardado, con su test. Falta el repaso del revisor.
+
 Autorrevisión (2026-12-26), tras `comprobar-premisas` (sin hallazgos) y la batería de arriba. Veredicto: APROBADA (falta la independiente antes de integrar).
 - El publicador no cambia estado de la partida: sus huellas y versiones son de la vista y no entran en el hash ni en el guardado.
 - Con hilos: cada partición es una fila de trozos y solo escribe lo suyo; se escribe en la publicación después, en un hilo y por orden de trozo.
