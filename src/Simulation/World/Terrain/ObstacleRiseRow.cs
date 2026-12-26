@@ -15,6 +15,12 @@ internal sealed class ObstacleRises
     private readonly ColumnStorage<int> _cells = new();
     private readonly ColumnStorage<ObstacleRiseRow> _rows = new();
 
+    // Technical value: it only chooses how a batch is applied, never the result. Set in turn, each row added
+    // or removed moves the rows after it; merged, every row from the first cell of the batch is rewritten
+    // once. With 10 000 rows (story rejilla 014), 4 new values take 0.07 us in turn and 79 us merged, and 8
+    // insertions at the start 109 us and 73 us.
+    private const int MostRowsMovedInTurn = 8;
+
     /// <summary>The rise of the cell; 0 if it has none.</summary>
     public int Of(CellIndex cell) => TryFind(cell, out var at) ? _rows[at].Rise : 0;
 
@@ -51,16 +57,45 @@ internal sealed class ObstacleRises
         return true;
     }
 
-    /// <summary>Sets the rises of a batch sorted by cell in one pass over the table; of a repeated cell the
-    /// last one stands.</summary>
+    /// <summary>Sets the rises of a batch sorted by cell, in one pass over the table if it adds or removes many
+    /// rows; of a repeated cell the last one stands.</summary>
     /// <returns>The cells whose rise changed, in cell order.</returns>
-    public IReadOnlyList<CellIndex> Apply(ReadOnlySpan<CellThickness> batch)
+    public IReadOnlyList<CellIndex> Apply(ReadOnlySpan<CellThickness> batch) =>
+        AddsOrRemovesManyRows(batch) ? Merge(batch) : SetEach(batch);
+
+    // Of a repeated cell every change counts, which can only tip the choice towards merging.
+    private bool AddsOrRemovesManyRows(ReadOnlySpan<CellThickness> batch)
+    {
+        var moved = 0;
+        for (var next = 0; next < batch.Length && moved <= MostRowsMovedInTurn; next++)
+        {
+            if (TryFind(batch[next].Cell, out _) != (batch[next].Units != 0))
+            {
+                moved++;
+            }
+        }
+
+        return moved > MostRowsMovedInTurn;
+    }
+
+    private List<CellIndex> SetEach(ReadOnlySpan<CellThickness> batch)
     {
         var changed = new List<CellIndex>();
-        if (batch.IsEmpty)
+        foreach (var (cell, rise) in batch)
         {
-            return changed;
+            // The batch is sorted, so a repeated cell can only be the last one noted.
+            if (Set(cell, rise) && (changed.Count == 0 || changed[^1] != cell))
+            {
+                changed.Add(cell);
+            }
         }
+
+        return changed;
+    }
+
+    private List<CellIndex> Merge(ReadOnlySpan<CellThickness> batch)
+    {
+        var changed = new List<CellIndex>();
 
         // The rows before the first cell of the batch stay where they are.
         var first = SortedKeys.FirstAtLeast(_cells.Values, batch[0].Cell.Value);
