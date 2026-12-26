@@ -181,17 +181,13 @@ public class StepClockTests
     public void Frame_RunningClock_AllocatesNothingOverSixHundredFrames(double stepsPerFrame)
     {
         // At 2.5 steps per frame the runner is behind the 5 due, so stretches pile up and the cap loses time.
-        var rig = WarmedUp(stepsPerFrame);
-
-        Assert.Equal(0, BytesOfFrames(rig, () => rig.Clock.Frame()));
+        Assert.Equal(0, BytesOfFrames(stepsPerFrame, rig => rig.Clock.Frame()));
     }
 
     [Fact]
     public void BytesOfFrames_AFrameThatReservesMemory_IsReported()
     {
-        var rig = WarmedUp(5.0);
-
-        var bytes = BytesOfFrames(rig, () =>
+        var bytes = BytesOfFrames(5.0, rig =>
         {
             rig.Clock.Frame();
             GC.KeepAlive(new object());
@@ -204,10 +200,9 @@ public class StepClockTests
     [Fact]
     public void BytesOfFrames_AReadingThatDoesNotRepeat_IsNotReported()
     {
-        var rig = WarmedUp(5.0);
         var frames = 0;
 
-        var bytes = BytesOfFrames(rig, () =>
+        var bytes = BytesOfFrames(5.0, rig =>
         {
             rig.Clock.Frame();
             if (frames++ == 0)
@@ -217,6 +212,30 @@ public class StepClockTests
         });
 
         Assert.Equal(0, bytes);
+    }
+
+    // Stands for a list that grows with the game: the clock reserves once, the same number of frames after it starts.
+    [Fact]
+    public void BytesOfFrames_AReservationMadeOncePerGame_IsReported()
+    {
+        ClockRig? game = null;
+        var frames = 0;
+
+        var bytes = BytesOfFrames(5.0, rig =>
+        {
+            if (!ReferenceEquals(rig, game))
+            {
+                (game, frames) = (rig, 0);
+            }
+
+            rig.Clock.Frame();
+            if (++frames == 300)
+            {
+                GC.KeepAlive(new object());
+            }
+        });
+
+        Assert.True(bytes > 0);
     }
 
     private static ClockRig WarmedUp(double stepsPerFrame)
@@ -233,8 +252,9 @@ public class StepClockTests
     /// such windows, stopping at the first clean one. While other threads allocate, the runtime's counter can move
     /// by a few KB around code that reserves nothing; what the frame does reserve shows in every window.
     /// </summary>
-    private static long BytesOfFrames(ClockRig rig, Action frame)
+    private static long BytesOfFrames(double stepsPerFrame, Action<ClockRig> frame)
     {
+        var rig = WarmedUp(stepsPerFrame);
         const int Windows = 5;
         var smallest = long.MaxValue;
         for (var window = 0; window < Windows && smallest > 0; window++)
@@ -245,7 +265,7 @@ public class StepClockTests
         return smallest;
     }
 
-    private static long BytesOfOneWindow(ClockRig rig, Action frame)
+    private static long BytesOfOneWindow(ClockRig rig, Action<ClockRig> frame)
     {
         var allocated = 0L;
         for (var i = 0; i < 600; i++)
@@ -253,7 +273,7 @@ public class StepClockTests
             rig.Time.Now += ClockRig.FrameLength;
             rig.Runner.Work();
             var before = GC.GetAllocatedBytesForCurrentThread();
-            frame();
+            frame(rig);
             allocated += GC.GetAllocatedBytesForCurrentThread() - before;
         }
 
