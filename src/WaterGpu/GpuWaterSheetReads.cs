@@ -17,6 +17,9 @@ internal sealed class GpuWaterSheetReads : IDisposable
     private long? _requestedStep;
     private long? _copiedStep;
 
+    // Null until a step begins after a load: then no step is past.
+    private long? _begunStep;
+
     public GpuWaterSheetReads(RenderingDevice device, GpuWaterBuffers buffers, int cellCount)
     {
         _buffers = buffers;
@@ -27,11 +30,21 @@ internal sealed class GpuWaterSheetReads : IDisposable
     /// <summary>As <see cref="GpuWaterReadback.Owed"/>.</summary>
     public int Owed => _reads.Owed;
 
+    public void StepBegun(long step) => _begunStep = step;
+
     /// <summary>The sheet of a step that has ended is copied now; otherwise when it ends.</summary>
     /// <param name="step">The step asked for.</param>
     /// <param name="finishedStep">The step whose water the buffers hold whole, or null half way through one.</param>
+    /// <exception cref="InvalidOperationException">A later step has begun since the last <see cref="Clear"/>.
+    /// </exception>
     public void Request(long step, long? finishedStep)
     {
+        if (step < _begunStep)
+        {
+            throw new InvalidOperationException(
+                $"No sheet of step {step} can be taken any more: step {_begunStep} has begun since.");
+        }
+
         _requestedStep = step;
         if (step == finishedStep)
         {
@@ -67,6 +80,7 @@ internal sealed class GpuWaterSheetReads : IDisposable
     {
         _requestedStep = null;
         _copiedStep = null;
+        _begunStep = null;
         _reads.Clear();
     }
 

@@ -62,6 +62,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     private int _substeps;
     private int _pendingSubsteps;
     private long _step;
+
+    // False until a step begins after a load: then no step is past.
+    private bool _begunSinceLoad;
     private long? _requestedSheet;
     private WaterSheet? _sheet;
     private bool _failed;
@@ -137,6 +140,11 @@ public sealed class CpuWaterSolver : IWaterSolver
             throw new ArgumentException("The state is of another grid.", nameof(state));
         }
 
+        if (!_failed)
+        {
+            ThrowIfMidStep();
+        }
+
         _soil.Load(state);
         _current.CopyFrom(state);
 
@@ -145,6 +153,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _active.ActivateAll();
         _pendingSubsteps = 0;
         _summaries.Clear();
+        _begunSinceLoad = false;
         _requestedSheet = null;
         _sheet = null;
         _failed = false;
@@ -165,6 +174,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         WaterSources.ThrowIfAnyCellWouldOverflow(_current, reaching);
 
         _step = worldStep;
+        _begunSinceLoad = true;
         _input = input;
         _reaching = reaching;
         _substeps = substeps;
@@ -201,6 +211,12 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     public void RequestSheet(long worldStep)
     {
+        if (_begunSinceLoad && worldStep < _step)
+        {
+            throw new InvalidOperationException(
+                $"No sheet of step {worldStep} can be taken any more: step {_step} has begun since.");
+        }
+
         _requestedSheet = worldStep;
         if (worldStep == _step && _pendingSubsteps == 0)
         {

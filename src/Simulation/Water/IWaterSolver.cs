@@ -13,6 +13,8 @@ public sealed record WaterSheet(long Step, ReadOnlyMemory<int> Water);
 public interface IWaterSolver : IDisposable
 {
     /// <summary>Full upload: new game or load. The only way back after a failed <see cref="Advance"/>.</summary>
+    /// <exception cref="InvalidOperationException">A valid solver with substeps still to run: loading would drop
+    /// half a step without a word, so it changes nothing.</exception>
     void Load(WaterState state);
 
     /// <summary>Starts a world step with a substep count already fixed by the simulation.</summary>
@@ -33,6 +35,8 @@ public interface IWaterSolver : IDisposable
     /// <summary>Blocking fallback: waiting instead of using another summary keeps determinism.</summary>
     WaterChunkSummary WaitSummary(long worldStep);
 
+    /// <exception cref="InvalidOperationException">A later step has begun since the last <see cref="Load"/>: that
+    /// water is gone, and the sheet would never come while its caller waits for it.</exception>
     void RequestSheet(long worldStep);
 
     bool TryTakeSheet(out WaterSheet sheet);
