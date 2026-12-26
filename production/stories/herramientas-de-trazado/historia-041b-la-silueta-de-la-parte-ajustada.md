@@ -44,6 +44,11 @@ Guion de 0,5 m y hueco de 0,25 m.
 - Lentas en Release: `Content` 381, `Session` 33, `SimCli` 27, Presentation `Tools` 4; 0 fallos.
 - Hash con río, semilla 1, día 1 12:00: `1622e6deff71784a` (el de referencia).
 - `comprobar-premisas` sin hallazgos; `comprobar-deuda` sin deudas EXACTAS (17 de carpeta `src/Content`, sin disparador cumplido).
+**Verde final tras los arreglos** (`5e2fee470`):
+- Build sin avisos; `dotnet format --verify-no-changes` limpio.
+- Rápidas: Presentation 2649/2649; Simulation 10592 (1 omitido), 0 fallos. Lentas en Release: Presentation `Tools` 4/4.
+- Sin lentas de simulación ni hash: los arreglos no tocan `data/`, `Content` ni `Simulation`.
+- `comprobar-antes-de-revisar.ps1`: 0 avisos.
 
 ## Revisión de código
 Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la revisión independiente previa a integrar) · Archivos: PlanSilhouette, PlanDrawing, PlanMaterials, PlanViewParameters, drawing.jsonc y esquema, tests
