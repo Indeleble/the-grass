@@ -198,6 +198,10 @@ public class StepClockTests
     }
 
     // Stands for a spurious reading of the counter: bytes that show once and do not come back.
+    // The counter is shared across the allocation windows and is not reset between them, so the
+    // reading lands in the first window only and the rest see zero. The test passes because
+    // AllocationWindows.Smallest takes the minimum over several windows; if it ever stopped at
+    // the first window, this test would fail and the reader would not see why.
     [Fact]
     public void BytesOfFrames_AReadingThatDoesNotRepeat_IsNotReported()
     {
