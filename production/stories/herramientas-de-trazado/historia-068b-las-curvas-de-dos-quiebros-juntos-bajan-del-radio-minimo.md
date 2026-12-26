@@ -25,8 +25,12 @@ Caso mínimo (mm): `(100000,100000)→(120000,100000)→(106000,110000)→(12600
 - [ ] CA-H068b-6: las piezas del caso mínimo y de radios menores que medio ancho tienen contorno simple y antihorario.
 - [ ] CA-H068b-7: los planos construibles de los tests de 038/039/040/057/066/067 no cambian; hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
 
+- [ ] CA-H068b-8 (previa de la 041, 2026-12-26): la etiqueta del plano del caso mínimo sale «Ajustada» **sin** `tools.reason.min_radius`, aunque sus arcos lleven `IsAdjusted` (CA-H068b-2 y `pruebas.md` CU-05): el texto «Curva al radio mínimo» (041c) sería falso, porque quedan por debajo. Una curva abierta al radio mínimo sigue diciéndolo (test en `tests/Presentation.Tests`).
+
+**Antes de desarrollar, contar o partir** (práctica de épica 1): CA-H068b-8 toca al menos `src/Presentation/Tools/PlanMarkBuilder.cs`, que hoy solo sabe de cada tramo si se ajustó (`SectionSource.IsAdjusted`, `PlanGhost.cs`), no si bajó del mínimo. Con los 5 de abajo son 6 o 7: la principal decide si el criterio pasa a una parte de Presentación de esta historia.
+
 ## Archivos
-Producción, contada contra `main` en `1827662c` (5):
+Producción, contada contra `main` en `1827662c` (5, sin CA-H068b-8):
 1. `src/Simulation/Geometry/StraightStroke.cs`: repartir el tramo en vez de `DropOverlapping`.
 2. `src/Simulation/Geometry/Biarc.cs` (`Fillet`): arco con el alcance dado, sin radio mínimo.
 3. `src/Simulation/Roads/TightKinks.cs` (nuevo): qué arcos del plano entran en la excepción.

@@ -11,6 +11,7 @@
 - [ ] CA-H037-2: el resumen («N avisos»), «ir al siguiente problema» y el dibujo del plano cuentan y marcan esa parte como aviso (un solo predicado de aviso, el de `PlanSummary.IsWarning`).
 - [ ] CA-H037-3: una parte solo ajustada sigue siendo «Ajustada» y no cuenta como aviso; una parte sin razones sigue construible.
 - [ ] CA-H037-4: el resultado de la evaluación es determinista y no cambia el hash de la partida (la vista previa no se guarda).
+- [ ] CA-H037-5 (previa de la 041, 2026-12-26): el orden vale también para el ajuste que pone la herramienta (arco abierto al radio mínimo, `IsAdjusted`): una parte con aviso que además se abrió sale «con aviso», con sus dos motivos, en la marca (`PlanMarkBuilder.MarkOfParts`) y en sus piezas (`PlanCut.ClassOfSection`). Hoy sale «Ajustada». Suma `PlanMarkBuilder.cs` y `PlanGhost.cs` a los archivos, y necesita que `PlanMarkClass` tenga aspecto para los avisos o que la historia que lo dé recoja este criterio.
 
 ## Archivos
 Contados contra `main` en `9b27c417`: **1 de producción**, `src/Simulation/Roads/RoadPlanEvaluator.cs` (lo reclama `r691-079b`). `ClassOf` (`:111-112`) aplica el orden de la regla 3 y deja la parte como «Buildable con razón», que `PlanSummary.IsWarning` (`PlanSummary.cs:36`) y `PlanConfirmation.cs:246` ya cuentan como aviso: no hace falta un valor nuevo en `PlanPartClass`.

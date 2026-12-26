@@ -45,6 +45,8 @@
 - Un motivo repetido en varios tramos se dice una vez (`PlanMarkBuilder.MarkOfParts`).
 - Las piezas de un tramo ajustado salen ajustadas, no solo la marca (regla 3); la unidad es el tramo entero (`PlanCut.ClassOfSection`).
 
+**Previa `r879` (2026-12-26)**: M1 cerrado con la [041c](historia-041c-texto-del-radio-minimo.md) en esta rama. m1 cerrado con `AFailedAssemblyOfThePlan_SaysTheQueryFailed` (cubre código ya escrito; quitando la mitad de la condición en `PlanMarkModel.AnswerToDraw` falla: Expected `tools.status.query_failed`, Actual `tools.status.calculating`). Destino de sus notas: CA-H037-5 en la [037](historia-037-clase-de-una-parte-con-aviso-y-ajuste.md) («con aviso» frente al ajuste de la herramienta) y CA-H068b-8 en la [068b](historia-068b-las-curvas-de-dos-quiebros-juntos-bajan-del-radio-minimo.md) (etiqueta sin `min_radius`).
+
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la revisión independiente previa a integrar) · Archivos: RoadPlanAssembler, PieceCutter, PlanGhost, PlanMarkBuilder, PlanMarkModel, PlanMarkStrokesTests
 Sin hallazgos.
