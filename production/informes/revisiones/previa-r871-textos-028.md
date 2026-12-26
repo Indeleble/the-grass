@@ -1,33 +1,30 @@
 # Revisión previa: sesion/r871-textos-028 (historias textos-traducibles 028, 028b y 028c)
 
-Fecha: 2026-12-26 · Revisor: r872-previa-r871 (solo lectura) · Primera pasada: `3b608a1b..beef25ba`. Segunda: `beef25ba..ef6073e7` (8 commits).
+Fecha: 2026-12-26 · Revisor: r872-previa-r871 (solo lectura) · Primera pasada: `3b608a1b..beef25ba`. Segunda: `beef25ba..ef6073e7`. Tercera: `ef6073e7..db856c3f` (3 commits).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-## Filtro sin modelo (segunda pasada)
-- `comprobar-premisas.ps1` (en el worktree del revisor): sin hallazgos. `comprobar-deuda.ps1 -Rama`: solo deudas CARPETA, ninguna EXACTA. `comprobar-historia.ps1` sobre las fichas 028b y 028c: sin problemas.
-- No se ha compilado ni pasado tests (encargo). Lo verde es lo que anotan las fichas: rápidas Presentation 2534 y Simulation 10152, `Content` 2180 y lentas de `Session` y `SimCli`.
+## Filtro sin modelo (tercera pasada)
+- `comprobar-deuda.ps1 -Rama`: solo deudas CARPETA, ninguna EXACTA. `comprobar-historia.ps1 -Rama`: 3 historias, sin problemas.
+- `comprobar-premisas.ps1` no se ha repetido: los 3 commits no tocan `src/Simulation`.
+- No se ha compilado ni pasado tests (encargo). Lo verde es lo que anota la ficha 028c: rápidas Presentation 2534 y Simulation 10153, `Content` 2181.
 
-## Primera pasada: cerrados
-- **H1** (menor, bajas del idioma): cerrado. `LanguageSubscription` con dos tests; las tres herramientas la sueltan en `_ExitTree` (`RoadToolNode` en `Unsubscribe`). Test antes del arreglo.
-- **H2** (medio, rótulos del plano ilegibles): cerrado en código. `FixedSize` y `label_pixel_size_ratio` 0,0005, como el aviso de la zanja; test de datos antes. CA-H028c-3 y 4 esperan la captura del usuario (apuntado, no es hallazgo).
-- **H3** (menor, errata): cerrado.
+## Cerrados
+- **H1** (menor, bajas del idioma), **H2** (medio, rótulos del plano ilegibles) y **H3** (menor, errata): cerrados en la segunda pasada.
+- **H4** (medio, de cerca el texto del imán pisaba su icono): cerrado. El icono pasa a tamaño de pantalla y `icon_side_m` se sustituye por `icon_size_ratio` 0,04. El icono llega a 0,020 de la profundidad y el contorno del texto empieza en (60 − 12) × 0,0005 = 0,024, a cualquier distancia; todas las formas caben en ±0,5 del lado. El anillo sigue en metros. Test antes del arreglo (`cab19e35`, rojo con 0,8) y no quedan usos del nombre antiguo en `src/`, `data/`, `tests/`, `tools/` ni `docs/`. El margen de recorte del icono es un valor técnico, con su porqué.
 
 ## Cambio de `data/`
-`label_pixel_size_m` desaparece de `plan_view` y `magnet_view` sin migración ni subida de `schema_version`. No es hallazgo: es dato de presentación sin archivos publicados, con el mismo precedente (107, caminos 026 y 027, decisión del usuario en ciclo-de-vida 027), y la ficha 028c lo anota. No quedan usos del nombre antiguo en `src/`, `data/`, `tests/`, `tools/` ni `docs/`.
+Los dos campos renombrados (`label_pixel_size_ratio`, `icon_size_ratio`) van sin migración ni subida de `schema_version`. No es hallazgo: dato de presentación sin archivos publicados, con precedente (107, caminos 026 y 027), y la ficha 028c lo anota.
 
-## Hallazgo abierto
+## Solapes entre rótulos en tramos cortos vistos de lejos
+El destino anotado en la ficha 028c **basta**: CA-H028c-4 («los rótulos vecinos no se solapan en la captura») sigue sin marcar en una historia viva, así que no puede pasar a `Hecha` sin la captura o la decisión del usuario; la `[PREGUNTA]` y la tabla de distancias dejan el caso concreto. Dos condiciones, de la principal:
+- al integrar, llevar la `[PREGUNTA]` a los pendientes del usuario (hoy solo está en la ficha);
+- no cerrar la 028c con `-SinCaptura` ni dar CA-H028c-4 por cumplido con una captura sin tramos cortos vistos de lejos.
 
-### H4 (medio, lo introduce la rama) — De cerca, el texto del imán pisa su icono
-`src/Game/Tools/MagnetMarker.cs:45-46` y `:59-62`: el rótulo pasa a tamaño fijo en pantalla, y con él su separación (`Offset` = `label_offset_px` 60), pero el icono sigue en metros (`Line`, `icon_side_m` 1,6).
-Cuenta: el texto empieza ahora a 60 × 0,0005 = 0,03 × profundidad metros del punto; el icono llega a 0,8 m. Se solapan siempre que la cámara esté a menos de unos 27 m. Antes el texto empezaba a 1,2 m a cualquier distancia (0,4 m libres).
-Escenario: el jugador traza un camino con la cámara a 10 m (el mínimo es 5) y el imán anuncia una unión: el texto arranca a 0,3 m del centro, encima de la mitad derecha del icono (en «prolongar», encima de la punta de la flecha). El icono es lo que distingue el tipo de unión sin depender del color (regla 11).
-No depende de la captura: sale de las unidades. El comentario nuevo de `:45` solo habla de la separación, no del icono.
-Arreglo propuesto, con los mismos archivos de la 028c y test de datos primero: el icono también a tamaño de pantalla (`FixedSize` en `_iconMaterial` y `icon_side_m` sustituido por una proporción cuya mitad quede por debajo de 0,03, por ejemplo lado 0,04), con su esquema y `MagnetViewParameters`. El anillo sigue en metros (es el radio real). Añadir a la captura pendiente: imán de cerca (5-10 m) y de lejos.
-Alternativa: dejar el imán como estaba (metros); se pierde la lectura de lejos.
-
-## Apuntado, no es hallazgo
-- CA-H028-3 (cambio en caliente a `en`) y CA-H028c-3 y 4 (rótulos de cerca y de lejos, sin solaparse): capturas pendientes del usuario; las historias siguen `Implementada`.
+## Apuntado, no es hallazgo (no se puede cerrar sin el usuario)
+- Captura de CA-H028-3 (cambio en caliente a `en`) y de CA-H028c-3 y 4: pendientes; las historias siguen `Implementada`.
+- Captura del imán: CA-H028c-5 está marcado por su test de proporción; que el icono mantenga el tamaño en pantalla no se ha visto y debe mirarse de cerca y de lejos antes del cierre. Mirar de paso que ni el icono ni los rótulos desaparezcan de golpe en el borde de la pantalla (no comprobado: el juego no se ha lanzado).
+- Regla para ocultar o apartar rótulos: sin especificar, decisión del usuario.
 - La tabla e índice de la épica (028b y 028c) son de la principal al integrar.
