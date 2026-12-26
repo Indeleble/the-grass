@@ -20,7 +20,8 @@
 - [x] Sin cambio de comportamiento: los tests de `Session` no se tocan y el hash es el de la 029.
 
 ## Fuera de alcance
-- Lo que queda de TD-521: el constructor de `SessionTerraforming` (47 líneas de cableado) y `AbsentPorts.cs` (325 líneas). Los recogen las historias que cambian esos archivos: la 037 (puertos) y la 019c-1a.
+- Lo que quedaba de TD-521 (el constructor de `SessionTerraforming` y `AbsentPorts.cs`) va en [montaje 042](historia-042-neutros-de-colonos-y-constructor-de-terraformacion.md), en la misma rama.
+- El constructor de `GameSession` queda en 66 líneas: excepción justificada, porque es la secuencia numerada de ADR-0029 D3 y partirla escondería el orden de montaje.
 
 ## Archivos
 - src/Simulation/Session/SessionWorldSystems.cs (nuevo)

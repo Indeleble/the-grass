@@ -26,7 +26,7 @@
 
 ## Criterios de aceptación
 - [x] `GameSession` monta la hierba; SimCli y el juego usan esa misma raíz. (`Build_RegistersTheStatesByTheirWrappersAndSavesAtStepZero`; SimCli crea la partida con la misma raíz)
-- [x] La raíz compone `FreeCells` (historia 026) con todos los dueños reales en `FreeCellSources`: agua, recursos (montones), acopios, caminos (`RoadSurfaceCells`), obras y edificios (`IRoadObstacleReader`). Si [caminos 010d-1](../caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) ya está hecha, `RoadSurfaceCells` recibe su `IRoadDecks` y un test en la partida comprueba que bajo el tablero crece hierba; si no, lo monta [montaje 031a](../montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md). Un test en la partida comprueba que la celda bajo un camino empezado no está libre y no le crece hierba: esos dueños son opcionales y sin test uno sin montar no se notaría. (`Grass_DoesNotGrowOnWhatTheOwnersOfTheGameTakeUp`, con los cinco dueños que existen. La 010d-1 no está hecha: los tableros quedan para la 031a. Ningún sistema de edificios existe todavía, así que `Buildings` queda sin dueño)
+- [x] La raíz compone `FreeCells` (historia 026) con todos los dueños reales en `FreeCellSources`: agua, recursos (montones), acopios, caminos (`RoadSurfaceCells`), obras y edificios (`IRoadObstacleReader`). Si [caminos 010d-1](../caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) ya está hecha, `RoadSurfaceCells` recibe su `IRoadDecks` y un test en la partida comprueba que bajo el tablero crece hierba; si no, lo monta [montaje 031a](../montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md). Un test en la partida comprueba que la celda bajo un camino empezado no está libre y no le crece hierba: esos dueños son opcionales y sin test uno sin montar no se notaría. (`Grass_DoesNotGrowOnWhatTheOwnersOfTheGameTakeUp`, con los cinco dueños que existen; `Grass_DoesNotGrowUnderTheBuildingsAndStoragesOfTheObstaclesOfTheGame` para los edificios: `Buildings` lee `SessionPorts.StockpileObstacles`, donde `Building` y `Storage` ocupan y `Footbridge` no. La 010d-1 no está hecha: los tableros quedan para la 031a)
 - [x] Un proceso diario la actualiza una vez por día, con cadencia `DayClose`, en el paso que cierra el día (regla 24; `partida/tiempo`, regla 12). Lee los estados de las celdas del día anterior, porque los de este se publican R pasos después (ADR-0002 D5). La lista dorada de orden lo incluye. (`TheGrass_MovesOnceADayInTheStepThatClosesIt`, `Order_OfTheProcessesOfTheRoot_IsThisOne`)
 - [x] Otro proceso, de cada paso (fase `PerStep`), lee `TerrainChangeSet` y vacía las celdas cambiadas con la operación de la 028. Solo usa los cambios si son del paso en curso. También está en la lista dorada. (`TerrainChanges_AreOnlyUsedInTheirStep`, `Order_OfTheProcessesOfTheRoot_IsThisOne`)
 - [x] CA-33 en la partida: una obra a mediodía deja a 0 la hierba verde y seca de sus celdas y entrega su masa **en ese mismo paso**, sin esperar al cierre del día. El test hace la obra en un paso normal, y otro caso la hace en el paso que cierra el día, en el que corre el proceso diario de la hierba. (`AWork_TakesTheGrassOfItsCellsInItsOwnStep`, los dos casos)
@@ -86,6 +86,8 @@ ASaveWithoutTheGrass_IsRefusedByItsName     Assert.Null() Failure      Expected:
 ```
 **Verde final** (2026-12-26): batería rápida (`Category!=Slow`): Presentation 2492 pasan; Simulation 9878 pasan y 1 omitido; 0 fallan. Lentas de `Session` y `Vegetation`: 34 pasan en Debug (4 bancos de tiempo omitidos) y los bancos de la 028, la 040 y la 029 pasan en Release. `dotnet build TheGrass.sln` sin avisos, `dotnet format --verify-no-changes` sin cambios, `comprobar-premisas` sin hallazgos.
 
+Tras la revisión r839 (2026-12-26): rápidas Presentation 2492 y Simulation 9879 pasan, 1 omitido; lentas de `Session` y `Vegetation`, 34 pasan y 4 bancos omitidos. SimCli no se ha repetido: la partida sin anfitrión usa el puerto neutro, con el que `Buildings` sigue vacío.
+
 **Hash nuevo** (SimCli Release, semilla 1, día 1; no se ha renovado ninguna línea base):
 
 | | `main` (`ece8602e`) | Con la hierba |
@@ -104,7 +106,8 @@ Dos ejecuciones con el mismo hash (antes y después del refactor de la 041). Con
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente antes de integrar) · Archivos: los de «Archivos» y los de montaje 041
 1. Los sustratos en orden de carga se resolvían ya dos veces y aquí se repetían otra. Consecuencia: tres copias de la misma regla. Arreglado en la 041.
 2. El constructor de `GameSession` llegaba a 87 líneas (TD-521). Arreglado en la 041.
-3. Queda apuntado, porque no se puede resolver ahora: `FreeCellSources.Buildings` no tiene dueño hasta que haya edificios (el tablero de la pasarela sí tiene destino: montaje 031a), y `OrganicMatterTally` espera al sistema de suelo.
+3. Queda apuntado, porque no se puede resolver ahora: el tablero de la pasarela (montaje 031a) y `OrganicMatterTally`, que espera al sistema de suelo («Después del MVP» de la épica).
+4. Revisión independiente (r839), H1: la hierba no miraba el puerto de edificios y almacenes. Arreglado con su test antes. Fallo inicial: `Assert.Equal() Failure: Expected [False, False, True] Actual [True, True, True]`. H2 (`using` sin uso), arreglado. H3, en [montaje 042](../montaje/historia-042-neutros-de-colonos-y-constructor-de-terraformacion.md).
 
 ## Dependencias
 - Depende de: 028, 040.
