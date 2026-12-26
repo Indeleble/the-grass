@@ -107,12 +107,19 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
     /// 32 bits (the twin, with long, has no such limit). Nothing changes on the GPU.</exception>
+    /// <exception cref="InvalidOperationException">The step under way still has substeps to run and the solver is
+    /// valid, as the twin. Nothing changes on the GPU.</exception>
     public void Load(WaterState state)
     {
         ArgumentNullException.ThrowIfNull(state);
         if (state.Shape != _shape)
         {
             throw new ArgumentException("The state is of another grid.", nameof(state));
+        }
+
+        if (_failure is null)
+        {
+            ThrowIfMidStep();
         }
 
         var water = new int[_shape.CellCount];
@@ -169,6 +176,7 @@ public sealed class GpuWaterSolver : IWaterSolver
             .ToArray();
         StartOnTheGpu(worldStep, input, substeps, edits);
         _step = worldStep;
+        _sheet.StepBegun(worldStep);
         _substeps = substeps;
         _pendingSubsteps = substeps;
         _riverInflow = input.RiverInflows.Sum(inflow => (long)inflow.Units);
@@ -216,7 +224,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     public void RequestSheet(long worldStep)
     {
         ThrowIfFailed();
-        _sheet.Request(worldStep, _pendingSubsteps == 0 ? _step : null);
+        _sheet.Request(worldStep, _pendingSubsteps == 0 ? _sheet.BegunStep : null);
     }
 
     public bool TryTakeSheet(out WaterSheet sheet)

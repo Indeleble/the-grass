@@ -21,7 +21,7 @@ public partial class GpuHarness : Node
     private static readonly Dictionary<string, Func<string?>> Cases =
         HarnessCases.All.Concat(SourceCases.All).Concat(CoreCases.All).Concat(ActivationCases.All)
             .Concat(ReadbackCases.All).Concat(ExitCases.All).Concat(SurfaceCases.All).Concat(BeginFailureCases.All)
-            .ToDictionary(pair => pair.Key, pair => pair.Value);
+            .Concat(ContractCases.All).ToDictionary(pair => pair.Key, pair => pair.Value);
 
     // Run on a worker while the frames go by, as the simulation thread would.
     private static readonly Dictionary<string, Func<string?>> Threaded =

@@ -212,7 +212,7 @@ public class CpuWaterSolverFlowTests
         Assert.False(parts.TryTakeSummary(1, out _));
         Assert.Throws<InvalidOperationException>(() => parts.ExportState());
         Assert.Equal(0, parts.Advance(33));
-        AssertSameState(whole.ExportState(), parts.ExportState());
+        WaterTestValley.AssertSameState(whole.ExportState(), parts.ExportState());
     }
 
     // Everything the next substep reads is in the exported state (ADR-0001 D16).
@@ -227,7 +227,7 @@ public class CpuWaterSolverFlowTests
         RunStep(original, 2);
         RunStep(resumed, 2);
 
-        AssertSameState(original.ExportState(), resumed.ExportState());
+        WaterTestValley.AssertSameState(original.ExportState(), resumed.ExportState());
     }
 
     [Fact]
@@ -321,20 +321,6 @@ public class CpuWaterSolverFlowTests
     {
         solver.BeginStep(step, new WaterStepInput(), substeps);
         solver.Advance(substeps);
-    }
-
-    private static void AssertSameState(WaterState expected, WaterState actual)
-    {
-        for (var i = 0; i < expected.Shape.CellCount; i++)
-        {
-            Assert.Equal(expected.WaterAt(new CellIndex(i)), actual.WaterAt(new CellIndex(i)));
-        }
-
-        for (var i = 0; i < expected.Shape.FaceCount; i++)
-        {
-            Assert.Equal(expected.FlowAt(new FaceIndex(i)), actual.FlowAt(new FaceIndex(i)));
-            Assert.Equal(expected.RemainderAt(new FaceIndex(i)), actual.RemainderAt(new FaceIndex(i)));
-        }
     }
 
     // Four cells of drain, the left lip, a basin of three cells, the right lip and four more cells of drain.

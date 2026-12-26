@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
 
@@ -62,6 +61,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     private int _substeps;
     private int _pendingSubsteps;
     private long _step;
+
+    // False until a step begins after a load: then no step is past, nor has any ended.
+    private bool _begunSinceLoad;
     private long? _requestedSheet;
     private WaterSheet? _sheet;
     private bool _failed;
@@ -123,6 +125,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
         _channels.TryGetValue(face.Value, out channel);
 
+    /// <summary>A seam for the tests: the summaries of finished steps that nobody has taken yet.</summary>
+    internal int PendingSummaryCount => _summaries.Count;
+
     /// <summary>What the soil substeps have taken off the map since the last load.</summary>
     internal SoilLosses SoilLosses => _soil.Losses;
 
@@ -134,6 +139,11 @@ public sealed class CpuWaterSolver : IWaterSolver
             throw new ArgumentException("The state is of another grid.", nameof(state));
         }
 
+        if (!_failed)
+        {
+            ThrowIfMidStep();
+        }
+
         _soil.Load(state);
         _current.CopyFrom(state);
 
@@ -142,6 +152,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _active.ActivateAll();
         _pendingSubsteps = 0;
         _summaries.Clear();
+        _begunSinceLoad = false;
         _requestedSheet = null;
         _sheet = null;
         _failed = false;
@@ -162,6 +173,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         WaterSources.ThrowIfAnyCellWouldOverflow(_current, reaching);
 
         _step = worldStep;
+        _begunSinceLoad = true;
         _input = input;
         _reaching = reaching;
         _substeps = substeps;
@@ -188,8 +200,12 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
-        _summaries.Remove(worldStep, out summary!);
+    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary)
+    {
+        ThrowIfFailed();
+
+        return _summaries.Remove(worldStep, out summary!);
+    }
 
     public WaterChunkSummary WaitSummary(long worldStep) =>
         TryTakeSummary(worldStep, out var summary)
@@ -198,8 +214,15 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     public void RequestSheet(long worldStep)
     {
+        ThrowIfFailed();
+        if (_begunSinceLoad && worldStep < _step)
+        {
+            throw new InvalidOperationException(
+                $"No sheet of step {worldStep} can be taken any more: step {_step} has begun since.");
+        }
+
         _requestedSheet = worldStep;
-        if (worldStep == _step && _pendingSubsteps == 0)
+        if (_begunSinceLoad && worldStep == _step && _pendingSubsteps == 0)
         {
             CaptureSheet();
         }
@@ -207,6 +230,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     public bool TryTakeSheet(out WaterSheet sheet)
     {
+        ThrowIfFailed();
         sheet = _sheet!;
         _sheet = null;
 
@@ -214,10 +238,14 @@ public sealed class CpuWaterSolver : IWaterSolver
     }
 
     // The twin captures the sheet when its step ends: there is nothing to wait for, only something to hand over.
-    public WaterSheet WaitSheet(long worldStep) =>
-        _sheet?.Step == worldStep && TryTakeSheet(out var sheet)
+    public WaterSheet WaitSheet(long worldStep)
+    {
+        ThrowIfFailed();
+
+        return _sheet?.Step == worldStep && TryTakeSheet(out var sheet)
             ? sheet
             : throw new InvalidOperationException($"No sheet of step {worldStep} was asked for and finished.");
+    }
 
     public WaterState ExportState()
     {
