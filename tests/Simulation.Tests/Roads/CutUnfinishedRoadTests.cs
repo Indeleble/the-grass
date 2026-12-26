@@ -13,6 +13,7 @@ using TheGrass.Simulation.Tests.Session;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
+using static TheGrass.Simulation.Tests.Roads.CutUnfinishedRoadGame;
 
 namespace TheGrass.Simulation.Tests.Roads;
 
@@ -22,7 +23,6 @@ namespace TheGrass.Simulation.Tests.Roads;
 /// </summary>
 public sealed class CutUnfinishedRoadTests
 {
-    private const int Width = 4_000;
     private const int Metre = Elevation.UnitsPerMetre;
     private const int Ground = 100_000;
     private const int AcrossZ = 32_000;
@@ -50,7 +50,7 @@ public sealed class CutUnfinishedRoadTests
     [InlineData(true, AcrossZ)]
     public void Build_AcrossARoadNotStarted_SplitsItAtTheNewNode(bool isHillside, int endZ)
     {
-        var game = new Game(isHillside ? Hillside : Flat);
+        var game = new CutUnfinishedRoadGame(isHillside ? Hillside : Flat);
         var first = game.Lay(Along(West, East));
         Assert.Equal(isHillside, game.Network.WorkOrderOf(first) is not null);
 
@@ -72,7 +72,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossARoadNotStarted_GivesUpItsOrderWithoutClosingAndOrdersItsParts()
     {
-        var game = new Game(Hillside);
+        var game = new CutUnfinishedRoadGame(Hillside);
         var first = game.Lay(Along(West, East));
         var old = Assert.NotNull(game.Network.WorkOrderOf(first));
 
@@ -94,7 +94,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossARoadWithBanks_AsksItsPartsForTheSameLevels()
     {
-        var game = new Game((x, _) => x is > 14_000 and < 24_000 ? 5 * Metre / 2 : 0);
+        var game = new CutUnfinishedRoadGame((x, _) => x is > 14_000 and < 24_000 ? 5 * Metre / 2 : 0);
         var first = game.Lay(Graded(West, East, Ground - (Metre / 10)));
         var before = game.TargetsOf([Assert.NotNull(game.Network.WorkOrderOf(first))]);
         var plan = Graded(new(44_000, 14_000), new(44_000, 50_000), Ground - (Metre / 10));
@@ -103,7 +103,7 @@ public sealed class CutUnfinishedRoadTests
         game.MustBuild(plan);
 
         var after = game.TargetsOf(game.PartsOf(first).Select(part => game.Network.WorkOrderOf(part.Id)).OfType<WorkOrderId>());
-        Assert.Contains(before, target => Math.Abs(Game.CentreOf(target.Cell).Z - AcrossZ) > Width / 2);
+        Assert.Contains(before, target => Math.Abs(CentreOf(target.Cell).Z - AcrossZ) > Width / 2);
         Assert.Equal(
             before.Where(target => !platform.Contains(target.Cell)), after.Where(target => !platform.Contains(target.Cell)));
     }
@@ -112,7 +112,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossARoadNotStarted_IsBuiltInTheValidationMode()
     {
-        var game = new Game(Eastwards);
+        var game = new CutUnfinishedRoadGame(Eastwards);
         var first = game.Lay(Sloped(West, East, Ground + West.X - 1_000, Ground + East.X - 1_000));
 
         game.MustBuild(Graded(new(CrossingX, 14_000), new(CrossingX, 50_000), Ground + CrossingX - 1_000));
@@ -135,7 +135,7 @@ public sealed class CutUnfinishedRoadTests
     [InlineData(AcrossZ)]
     public void Preview_OverACapture_GivesTheFingerprintOfTheState(int endZ)
     {
-        var game = new Game(Hillside);
+        var game = new CutUnfinishedRoadGame(Hillside);
         var first = game.Lay(Along(West, East));
         game.Run(1);
         Assert.Equal(RoadSectionState.ConfirmedNotStarted, game.StateOf(first));
@@ -153,7 +153,7 @@ public sealed class CutUnfinishedRoadTests
     [InlineData(RoadSectionState.Blocked)]
     public void Build_AcrossARoadWhoseWorksAreNotToBegin_IsRejectedAndNothingChanges(RoadSectionState state)
     {
-        var game = new Game(Hillside);
+        var game = new CutUnfinishedRoadGame(Hillside);
         var first = game.Lay(Along(West, East));
         game.Network.Transition(first, state);
 
@@ -164,7 +164,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossARoadWhoseOrderHasBegun_IsRejectedAsChangedAndNothingChanges()
     {
-        var game = new Game(Hillside);
+        var game = new CutUnfinishedRoadGame(Hillside);
         var first = game.Lay(Along(West, East));
         Assert.True(game.Orders.TryMove(Assert.NotNull(game.Network.WorkOrderOf(first)), WorkOrderState.Started));
         var before = game.Hash();
@@ -180,7 +180,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossTheReplacementOfARoad_IsRejectedAndNothingChanges()
     {
-        var game = new Game(Flat);
+        var game = new CutUnfinishedRoadGame(Flat);
         var first = game.Lay(Along(West, East));
         game.Network.Transition(first, RoadSectionState.UnderConstruction);
         game.Network.Transition(first, RoadSectionState.Built);
@@ -202,7 +202,7 @@ public sealed class CutUnfinishedRoadTests
         for (var trial = 0; trial < Trials; trial++)
         {
             var (east, south) = (random.Next(-200, 201), random.Next(-200, 201));
-            var game = new Game((x, z) => (int)(((long)x * east / 100) + ((long)z * south / 100)));
+            var game = new CutUnfinishedRoadGame((x, z) => (int)(((long)x * east / 100) + ((long)z * south / 100)));
             game.Lay(Along(West, East, random.Next(1_500, 4_001)));
             for (var crossing = 0; crossing < 3; crossing++)
             {
@@ -233,7 +233,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_WhoseBanksTreadOnTheOrderOfTheRoadItCrosses_IsRejectedForItsEarthworks()
     {
-        var game = new Game(Flat);
+        var game = new CutUnfinishedRoadGame(Flat);
         const int Trench = Ground - (3 * Metre / 2);
         game.Lay(Graded(West, East, Trench));
         var plan = Graded(new(CrossingX, 14_000), new(CrossingX, 50_000), Trench);
@@ -248,7 +248,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_TwoRoadsAcrossOneNotStarted_SplitsItInThree()
     {
-        var game = new Game(Hillside);
+        var game = new CutUnfinishedRoadGame(Hillside);
         var first = game.Lay(Along(West, East));
 
         game.MustBuild(Along(new(24_700, 14_000), new(24_700, 50_000)));
@@ -263,7 +263,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossTwoRoadsNotStartedBesideTheirNode_SplitsBoth()
     {
-        var game = new Game(Hillside);
+        var game = new CutUnfinishedRoadGame(Hillside);
         var first = game.Lay(Along(West, East));
         var second = new RoadId(game.MustBuild(Along(new(32_000, 14_000), new(32_000, AcrossZ))).ResultValue);
 
@@ -277,7 +277,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossARoadNotStarted_SavedLoadedAndContinued_GivesTheSameHash()
     {
-        var game = new Game(Hillside);
+        var game = new CutUnfinishedRoadGame(Hillside);
         game.Lay(Along(West, East));
         game.MustBuild(Along(new(CrossingX, 14_000), new(CrossingX, 50_000)));
 
@@ -292,7 +292,7 @@ public sealed class CutUnfinishedRoadTests
     [Fact]
     public void Build_AcrossARoadThatFollowsAHollow_LeavesThePlatformOnItsPlane()
     {
-        var game = new Game((x, z) => (int)((long)(x - 28_000) * (x - 28_000) / 80_000) + (z / 20));
+        var game = new CutUnfinishedRoadGame((x, z) => (int)((long)(x - 28_000) * (x - 28_000) / 80_000) + (z / 20));
         var first = game.Lay(Along(West, East));
         var plan = Along(new(CrossingX, 14_000), new(CrossingX, 50_000));
         var platform = Assert.Single(game.Surface(plan).Platforms);
@@ -304,7 +304,7 @@ public sealed class CutUnfinishedRoadTests
 
         Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
         Assert.All(platform.Cells, cell => Assert.Equal(
-            platform.Plane.HeightAt(Game.CentreOf(cell)), game.LevelOf(cell)));
+            platform.Plane.HeightAt(CentreOf(cell)), game.LevelOf(cell)));
     }
 
     private static bool OverlapsAnOrder(PlanEvaluation evaluation) => evaluation.Parts.SelectMany(part => part.Reasons).Any(
@@ -320,216 +320,5 @@ public sealed class CutUnfinishedRoadTests
             at.X + (int)Math.Round(metres * 1_000 * Math.Cos(angle)), at.Z + (int)Math.Round(metres * 1_000 * Math.Sin(angle)));
 
         return Along(Away(-16), random.Next(3) == 0 ? at : Away(16), random.Next(1_500, 4_001));
-    }
-
-    private static RoadPlan Along(Mm2 start, Mm2 end, int width = Width) =>
-        new([new RoadPlanSection(new Stroke([new(start), new(end)], [default(Primitive)]), width)]);
-
-    private static RoadPlan Graded(Mm2 start, Mm2 end, int height) => Sloped(start, end, height, height);
-
-    private static RoadPlan Sloped(Mm2 start, Mm2 end, int from, int to) =>
-        new([new RoadPlanSection(
-            new Stroke([new(start, default, from), new(end, default, to)], [default(Primitive)]), Width,
-            ProfileMode: RoadProfileMode.FixedGrade)]);
-
-    /// <summary>A mounted game whose commands are applied at once, between two of its steps.</summary>
-    private sealed class Game
-    {
-        public const int Side = 32;
-
-        private readonly Func<int, int, int> _lift;
-        private readonly GameSession _session;
-        private readonly CommandQueue _queue;
-        private readonly MoveNodeHandler _move;
-        private long _sent;
-
-        public Game(Func<int, int, int> lift)
-            : this(lift, GameSession.Build(SessionFixture.RequestOverRelief(lift)))
-        {
-        }
-
-        private Game(Func<int, int, int> lift, GameSession session)
-        {
-            (_lift, _session) = (lift, session);
-            var types = new CommandTypeRegistry();
-            BuildRoads.Register(types);
-            EditRoads.Register(types);
-            _queue = new CommandQueue(types, new EmitterTable([], []));
-            _queue.RegisterHandler(new BuildRoadHandler(Network, Port, session.Terrain, Rules));
-            _move = new MoveNodeHandler(Network, Port, session.Terrain, Rules);
-            _queue.RegisterHandler(_move);
-        }
-
-        public RoadNetwork Network => _session.Roads.Network;
-
-        public WorkOrders Orders => _session.Terraforming.Orders;
-
-        public IEnumerable<RoadSection> Live => Network.SectionIds.Select(Network.Section)
-            .Where(section => !RoadSectionTransitions.IsFinal(section.Condition.State));
-
-        private IRoadWorkOrders Port => _session.Terraforming.RoadWorkOrders;
-
-        private RoadPlanRules Rules => _session.Roads.Rules;
-
-        public static Mm2 CentreOf(CellIndex cell) => new(
-            (cell.Value % Side * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2),
-            (cell.Value / Side * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2));
-
-        /// <summary>The only section of a road built where nothing was.</summary>
-        public RoadSectionId Lay(RoadPlan plan)
-        {
-            var outcome = MustBuild(plan);
-
-            return Assert.Single(Network.SectionsOf(new RoadId(outcome.ResultValue)).ToArray());
-        }
-
-        public CommandOutcome MustBuild(RoadPlan plan)
-        {
-            var reasons = Preview(plan).Parts.SelectMany(part => part.Reasons)
-                .Select(reason => $"{reason.Code}({string.Join(",", reason.Parameters)})");
-            var outcome = Build(plan);
-            Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id} {string.Join(" ", reasons)}");
-
-            return outcome;
-        }
-
-        public PlanEvaluation Preview(RoadPlan plan) => Preview(plan, new RoadStateReaders(Network, _session.Terrain, Port));
-
-        public PlanEvaluation PreviewOverACapture(RoadPlan plan) => Preview(plan, _session.RoadPlanning.ReadersOf(Capture()));
-
-        public CommandOutcome Build(RoadPlan plan) => Send(plan, Preview(plan).Fingerprint());
-
-        public CommandOutcome Send(RoadPlan plan, PlanFingerprint seen) =>
-            Send(BuildRoads.CommandOf(plan, [.. plan.Sections.Select(_ => RoadPlanMode.Straight)], seen));
-
-        public CommandOutcome Move(RoadNodeId node, Mm2 to) =>
-            Send(new MoveNodeCommand(node, to, _move.Preview(node, to).Fingerprint()));
-
-        public void AssertRejected(RoadPlan plan, ReasonCode reason, RoadSectionId unfinished)
-        {
-            var before = Hash();
-
-            var evaluation = Preview(plan);
-            var outcome = Build(plan);
-
-            Assert.Contains(
-                evaluation.Parts.SelectMany(part => part.Reasons),
-                cause => cause.Code == RoadPlanReasons.UnfinishedRoad && cause.Parameters[0] == unfinished.Value);
-            Assert.False(outcome.Applied);
-            Assert.Equal(reason, outcome.Reason);
-            Assert.Equal(before, Hash());
-        }
-
-        public RoadSectionSurface Surface(RoadPlan plan) => Assert.Single(
-            new RoadPlanEvaluator(Rules).SurfacesOf(plan, new RoadStateReaders(Network, _session.Terrain, Port)));
-
-        public RoadSectionState StateOf(RoadSectionId id) => Network.Section(id).Condition.State;
-
-        /// <summary>What is left of the road of a split section, by ascending id.</summary>
-        public List<RoadSection> PartsOf(RoadSectionId split) =>
-            [.. Live.Where(section => section.Road == Network.Section(split).Road)];
-
-        public int HeightAtStart(RoadSectionId id) => Network.Node(Network.Section(id).Start).HeightTenthMm;
-
-        public int HeightAtEnd(RoadSectionId id) => Network.Node(Network.Section(id).End).HeightTenthMm;
-
-        public int LevelOf(CellIndex cell) => _session.Terrain.Surface(cell).Units;
-
-        public WorkOrderState OrderStateOf(WorkOrderId order)
-        {
-            Assert.True(Orders.TryGetState(order, out var state));
-            return state;
-        }
-
-        public Segment[] SegmentsOf(WorkOrderId order) => [.. Orders.Segments.Of(order).ToArray().Select(id =>
-        {
-            Assert.True(Orders.Segments.TryGet(id, out var segment));
-            return segment;
-        })];
-
-        public TargetCell[] TargetsOf(IEnumerable<WorkOrderId> orders) => [.. orders.SelectMany(order =>
-        {
-            Assert.True(Port.TryGetFootprint(order, out var footprint));
-            return footprint.TargetLevels.ToArray();
-        }).OrderBy(target => target.Cell.Value)];
-
-        public void Run(int steps) => SessionFixture.Run(_session, steps);
-
-        public ulong Hash() => _session.World.ComputeHash().Total;
-
-        public Game SavedAndLoaded()
-        {
-            var load = SessionLoad.Load(
-                new MemoryStream(SessionContinuityTests.SaveFile(_session)),
-                _ => SessionFixture.RequestOverRelief(_lift),
-                new ContentAliasTable([]));
-            Assert.True(load.Result.Status == LoadStatus.Loaded, $"{load.Result}");
-
-            return new(_lift, load.Session!);
-        }
-
-        private PlanEvaluation Preview(RoadPlan plan, IWorldReaders readers)
-        {
-            var evaluation = new PlanEvaluation();
-            new RoadPlanEvaluator(Rules).Evaluate(plan, readers, evaluation);
-
-            return evaluation;
-        }
-
-        private CommandOutcome Send<T>(T command)
-            where T : struct, ICommand<RoadNetwork>
-        {
-            var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_sent);
-            _queue.Enqueue(ticket, command);
-            _queue.ApplyPending(_sent);
-
-            Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
-            return outcome;
-        }
-
-        // The whole map with what the last step published of the roads and the orders.
-        private WorldCapture Capture()
-        {
-            PublishedRoadNetwork? roads = null;
-            PublishedEarthworks? earthworks = null;
-            while (_session.View.TryTakeNext(out var publication))
-            {
-                roads = Last(publication.Shared<PublishedRoadNetwork>(), roads);
-                earthworks = Last(publication.Shared<PublishedEarthworks>(), earthworks);
-                _session.View.Release(publication);
-            }
-
-            Assert.NotNull(roads);
-            Assert.NotNull(earthworks);
-            var shape = _session.Terrain.Shape;
-            var chunks = Enumerable.Range(0, shape.ChunkCount).Select(chunk => ChunkOf(_session.Terrain, new(chunk)));
-
-            return new(1, shape, [.. chunks], new CapturedObjects(roads, earthworks));
-        }
-
-        private static T? Last<T>(ReadOnlySpan<T> published, T? before)
-            where T : class => published.Length == 0 ? before : published[^1];
-
-        private static CapturedChunk ChunkOf(TerrainGrid terrain, TerrainChunk chunk)
-        {
-            var (shape, side) = (terrain.Shape, terrain.Shape.ChunkSideCells);
-            var first = (chunk.Value / shape.ChunksX * side * shape.WidthCells) + (chunk.Value % shape.ChunksX * side);
-            CellIndex[] cells = [.. Enumerable.Range(0, ChunkDeltaSet.ValuesPerChunk)
-                .Select(slot => new CellIndex(first + (slot / side * shape.WidthCells) + (slot % side)))];
-
-            return new CapturedChunk(
-                chunk,
-                new ChunkGroundLayers(
-                    [.. cells.Select(cell => terrain.Surface(cell).Units)],
-                    [.. cells.Select(cell => (byte)terrain.Occupancy(cell))],
-                    [.. cells.Select(cell => terrain.IsColumnLocked(cell) ? (byte)1 : (byte)0)]),
-                new ChunkColumnLayers(
-                    [.. cells.Select(cell => terrain.Column(cell).TopLayerSubstrate)],
-                    [.. cells.Select(cell => terrain.Column(cell).TopLayerThickness)],
-                    [.. cells.Select(cell => terrain.Column(cell).BottomSubstrate)],
-                    [.. cells.Select(cell => terrain.Column(cell).BottomTop.Units)],
-                    new ushort[cells.Length],
-                    []));
-        }
     }
 }
