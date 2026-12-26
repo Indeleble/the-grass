@@ -88,6 +88,20 @@ public sealed class NodePlatformTests
         Assert.InRange(joined, Trials * 3 / 4, Trials);
     }
 
+    // CA-H124-3: the first road to ask lays the whole platform, and nothing is left for the order of the second.
+    [Fact]
+    public void Build_WhereARoadOnlyChangedTheGroundUnderThePlatform_LeavesItWithNothingToWaitFor()
+    {
+        var game = new CutUnfinishedRoadGame((x, z) => x is > 32_000 and < 36_000 && z is > 30_000 and < 34_000 ? 100 : 0);
+        LayAlong(game, isOneRoad: false);
+        Assert.All(game.Live, section => Assert.NotNull(game.Network.WorkOrderOf(section.Id)));
+
+        game.MustBuild(Along(Node, South));
+        game.Run(StepsToBuild);
+
+        Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
+    }
+
     // CA-H124-4: a preview over what was published says the same as one over the state.
     [Fact]
     public void Preview_FromANodeOfRoadsNotStartedOverACapture_GivesTheFingerprintOfTheState()
@@ -121,6 +135,42 @@ public sealed class NodePlatformTests
 
         Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id}");
         AssertBuiltOnItsPlane(game, platform);
+    }
+
+    // CA-H124-6
+    [Fact]
+    public void Move_TheFarEndOfARoadOfAJunctionOnManySlopes_AppliesWhatThePreviewAcceptsWithThePlatformOnItsPlane()
+    {
+        const int Trials = 60;
+        var random = new Random(1_246);
+        var moves = 0;
+        for (var trial = 0; trial < Trials; trial++)
+        {
+            var (east, south) = (random.Next(-100, 101), random.Next(-100, 101));
+            int Slope(int x, int z) => (int)(((long)x * east / 100) + ((long)z * south / 100));
+            var isOneRoad = trial % 2 == 0;
+            var moved = new Mm2(random.Next(18_000, 48_001), random.Next(46_000, 58_001));
+            var game = new CutUnfinishedRoadGame(Slope);
+            LayAlong(game, isOneRoad);
+            if (!game.Build(Along(Node, South)).Applied)
+            {
+                continue;
+            }
+
+            var isConfirmable = RoadPlanLimits.IsConfirmable(game.PreviewMove(game.NodeAt(South), moved));
+            var outcome = game.Move(game.NodeAt(South), moved);
+
+            Assert.True(isConfirmable == outcome.Applied, $"trial {trial}: slopes {east} and {south}, to {moved}: {outcome.Reason.Id}");
+            if (outcome.Applied)
+            {
+                moves++;
+                var drawn = new CutUnfinishedRoadGame(Slope);
+                LayAlong(drawn, isOneRoad);
+                AssertBuiltOnItsPlane(game, Assert.Single(drawn.Surface(Along(Node, moved)).Platforms));
+            }
+        }
+
+        Assert.InRange(moves, Trials * 3 / 4, Trials);
     }
 
     private static void LayAlong(CutUnfinishedRoadGame game, bool isOneRoad)
