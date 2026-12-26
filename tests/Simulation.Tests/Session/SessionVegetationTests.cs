@@ -145,6 +145,27 @@ public sealed class SessionVegetationTests
         Assert.True(after[5] > before[5], $"{before[5]} -> {after[5]}");
     }
 
+    // Rule 18. The deck of a footbridge passes over its cell, so grass grows under it.
+    [Fact]
+    public void Grass_DoesNotGrowUnderTheBuildingsAndStoragesOfTheObstaclesOfTheGame()
+    {
+        var obstacles = new Obstacles(new()
+        {
+            [Cell(4, 4)] = StockpileObstacle.Building,
+            [Cell(8, 4)] = StockpileObstacle.Storage,
+            [Cell(12, 4)] = StockpileObstacle.Footbridge,
+        });
+        var request = WithMoisture(SessionFixture.Request());
+        var session = GameSession.Build(
+            request with { Ports = request.Ports with { StockpileObstacles = obstacles } });
+        var cells = new[] { Cell(4, 4), Cell(8, 4), Cell(12, 4) };
+
+        SessionFixture.Run(session, FirstClose);
+
+        Assert.Equal([false, false, true], cells.Select(session.Vegetation.FreeCells.IsFree));
+        Assert.Equal([false, false, true], CoverOf(session, cells).Select(cover => cover > 0));
+    }
+
     // The distance to the water takes megabytes, so it is only made when nothing better is known.
     [Fact]
     public void Moisture_RealOne_TakesThePlaceOfTheDistanceToTheWater()
@@ -284,6 +305,11 @@ public sealed class SessionVegetationTests
 
     private static SessionLoadResult Load(byte[] save) =>
         SessionLoad.Load(new MemoryStream(save), _ => PondRequest(), new ContentAliasTable([]));
+
+    private sealed class Obstacles(Dictionary<CellIndex, StockpileObstacle> at) : IStockpileObstacles
+    {
+        public StockpileObstacle At(CellIndex cell) => at.GetValueOrDefault(cell);
+    }
 
     private sealed class EvenMoisture : ICellMoisture
     {
