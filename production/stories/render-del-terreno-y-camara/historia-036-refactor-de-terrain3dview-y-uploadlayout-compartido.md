@@ -1,7 +1,7 @@
 # Historia 036: Refactor de `Terrain3DView`, `UploadLayout` compartido y el caso del pico vertical
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-22, r642-036; CA-H036-3 y la medida de `UploadFrame` pendientes: necesitan el valle en marcha y captura revisada por el usuario). Antes: Bloqueada por la 028b-2, ya integrada y aceptada. 4 archivos de producción contados contra `main` en `ba1dad43` el 2026-12-18; recontados en `916c85e6` el 2026-12-22: 4 más 1 nuevo (`TerrainBlockImages.cs`, el «`ColourBlockWriter` pequeño» del CA-H036-1). Abierta por la revisión independiente de render (r295, hallazgos 13 y 14)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -77,3 +77,6 @@ Autorrevisión de r642-036 (2026-12-22), tras el filtro sin modelo (premisas sin
 - Sin defectos encontrados. `BlitBlock` sin ramas por tipo (recibe el mapa destino y la imagen del bloque, como pedían las notas); `TerrainBlockImages` sin `new` por bloque; `EnsureBuilt` con `[MemberNotNull]` sustituye las tres guardas repetidas.
 - Sugerencia pendiente (decisión de la principal): `Terrain3DView.cs` sigue en 322 líneas; ver la `[PREGUNTA]` de CA-H036-1.
 - `ValleyView.ProbeSetupOf` usa `_uploader!`: el asignador se crea justo antes en `Attach`, el `!` no oculta un nulo posible.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

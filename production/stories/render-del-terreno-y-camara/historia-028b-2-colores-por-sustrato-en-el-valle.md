@@ -1,7 +1,7 @@
 # Historia 028b-2: Colores por sustrato, en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-18, sesión r299; capturas pendientes de revisión del usuario y CA-H028b-6 por encima de los 2 ms: historia de arreglo propuesta). Antes: Lista (019b-3 Hecha; 028b-1 Implementada e integrada el 2026-12-18). Debe verificar con el motor el camino de color que la 028b-1 dejó sin ejercer: propiedad `color_map`, tipo de mapa 2, opacidad 128 de una región en blanco. Ampliada el 2026-12-18 con la revisión independiente de render (r295, hallazgos 1 y 2): textura base blanca y captura a zoom máximo con `generate_mipmaps`. Archivos recontados el 2026-12-18 contra `main` en `ba1dad43`: 4 de producción (≤ 5), sin partición; si el arreglo de mipmaps obliga a tocar un quinto archivo se mantiene y, con un sexto, se parte en 028b-2a/b y la ficha pasa a `Bloqueada`. `ValleyView.cs` lo reclama a la vez la sesión de herramientas 017a: en serie
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -111,3 +111,6 @@ Filtro sin modelo: premisas sin hallazgos y batería rápida en verde (ver Verde
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia la simulación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Capturas hechas; falta la revisión.)
 - [x] /revisar-codigo aprobado (APPROVED WITH SUGGESTIONS).
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

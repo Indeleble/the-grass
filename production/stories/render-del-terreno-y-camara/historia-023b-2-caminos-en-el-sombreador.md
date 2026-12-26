@@ -1,7 +1,7 @@
 # Historia 023b-2: Caminos en el sombreador del terreno
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-25, sesión r770-caminos-visibles; faltan capturas revisadas por el usuario, la grabación y la de noche)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -110,3 +110,6 @@ Veredicto de la autorrevisión: sin defectos abiertos; necesita la revisión ind
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

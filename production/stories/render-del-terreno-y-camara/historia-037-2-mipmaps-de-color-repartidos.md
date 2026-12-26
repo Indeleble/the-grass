@@ -1,7 +1,7 @@
 # Historia 037-2: Mipmaps de color repartidos entre fotogramas
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-19, sesión r317; CA-H037-2-5 sin captura y CA-H037-2-6 medido con la máquina cargada: ver Evidencias). Antes: Lista tras la 037-1 (2026-12-19, sesión r309). Parte 2 de 2 de la [037](historia-037-subida-repartida-entre-fotogramas.md). 4 archivos de producción contados contra `main` en `ee4e98e9` (≤ 5). En serie con la 036 (`Terrain3DView.cs`).
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -105,3 +105,6 @@ Pasada propia tras el filtro (premisas sin hallazgos, batería rápida en verde)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia la simulación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

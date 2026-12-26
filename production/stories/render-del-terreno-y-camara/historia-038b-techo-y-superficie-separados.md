@@ -1,6 +1,6 @@
 # Historia 038b: La cámara separa el techo del agua de la superficie bajo el cursor
 
-> **Épica**: render-del-terreno-y-camara · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: render-del-terreno-y-camara · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: segunda mitad de la 038, partida por el recuento de la sesión r405 (7 archivos de producción contra `main`). Hallazgo 2 (medio) de `2026-12-19-render-hecho-revision-independiente.md` (r363).
 > **Especificación**: `interfaz/camara-y-controles` (aprobada), reglas 1 y 5 · **ADR**: ADR-0017 D12 (aprobado)
 
@@ -30,3 +30,6 @@ Depende de: 038 (alimenta el espejo). Antes de render 026 (lámina). Registro: `
 
 ## Revisión de código
 Autorrevisión (sin subagentes): 4 archivos de producción, el puerto separa dos preguntas distintas y cada consumidor usa la suya (`LineOfSight` el techo, `GroundUnder` la superficie). Sin números de diseño, sin Godot, sin asignaciones nuevas. Hallazgos: ninguno. Falta la revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

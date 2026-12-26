@@ -1,7 +1,7 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-25, sesión r810; arreglados los 4 hallazgos de la revisión r813, repaso aprobado; faltan las capturas revisadas por el usuario; antes Lista, sesión r776: 4 archivos de producción recontados contra `main` en `82291af3`; 023b-2 y r747 ya integradas, no espera a nada). En serie con 097 y 041 (`ValleyView.cs`). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario. El color del camino según el suelo (023b-3) queda aplazado y no entra aquí
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Visual (la entrega de la red, con test)
 > **Estimación**: M
@@ -121,3 +121,6 @@ Fecha: 2026-12-25 · Autorrevisión de la sesión r810 (no sustituye a la indepe
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).
