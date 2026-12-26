@@ -23,6 +23,8 @@ public partial class ToolSelectorBar : Control
     private ToolSlot _roads = null!;
     private ToolSlot _terrain = null!;
     private ToolSelector? _selector;
+    private ITextCatalogue? _catalogue;
+    private bool _textsStale;
 
     public override void _Ready()
     {
@@ -47,24 +49,37 @@ public partial class ToolSelectorBar : Control
         }
 
         _selector = selector;
+        _catalogue = catalogue;
         Panel.Attach(selector, catalogue);
-        _roads.Choose.Text = catalogue.Text(RoadsKey);
-        _terrain.Choose.Text = catalogue.Text(TerrainKey);
-        var pending = catalogue.Text(PendingPlanKey);
-        _roads.PendingText.Text = pending;
-        _terrain.PendingText.Text = pending;
+        catalogue.LanguageChanged += () => _textsStale = true;
+        WriteTexts(catalogue);
         Visible = true;
     }
 
     public override void _Process(double delta)
     {
-        if (_selector is null)
+        if (_selector is null || _catalogue is null)
         {
             return;
         }
 
+        if (_textsStale)
+        {
+            WriteTexts(_catalogue);
+            _textsStale = false;
+        }
+
         _roads.Show(_selector);
         _terrain.Show(_selector);
+    }
+
+    private void WriteTexts(ITextCatalogue catalogue)
+    {
+        _roads.Choose.Text = catalogue.Text(RoadsKey);
+        _terrain.Choose.Text = catalogue.Text(TerrainKey);
+        var pending = catalogue.Text(PendingPlanKey);
+        _roads.PendingText.Text = pending;
+        _terrain.PendingText.Text = pending;
     }
 
     // The nodes of one tool; the button is pressed only while its tool is the active one.
