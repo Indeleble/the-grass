@@ -128,7 +128,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 079b-4 | [El cruce se dibuja hasta un cabo suelto más corto que su corte](../stories/herramientas-de-trazado/historia-079b-4-el-cruce-se-dibuja-hasta-un-cabo-suelto-corto.md) | Simulation | Lógica | Implementada | 079b |
 | 079b-5 | [El trozo que sale de una unión no se reutiliza](../stories/herramientas-de-trazado/historia-079b-5-el-trozo-que-sale-de-una-union-no-se-reutiliza.md) | Simulation | Lógica | Implementada | 079b |
 | 079b-6 | [La plataforma es el contorno de todos los cabos sueltos juntos](../stories/herramientas-de-trazado/historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md) | Simulation | Lógica | Implementada | 079b-4 |
-| 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Lista | 077, 078 |
+| 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Bloqueada | 041, 077, 078, 079b-5 |
 | 080 | [Borrar una curva de nodo único](../stories/herramientas-de-trazado/historia-080-borrar-una-curva-de-nodo-unico.md) | Simulation | Lógica | Borrador (bloqueada) | 079 |
 | 081 | [Confirmar con Intro o segundo clic, y deshacer con el derecho](../stories/herramientas-de-trazado/historia-081-confirmar-con-intro-y-segundo-clic-y-deshacer-con-el-derecho.md) | Presentation + Game | UI | Partida | en 081a y 081b |
 | 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Implementada | 018b-2a |
