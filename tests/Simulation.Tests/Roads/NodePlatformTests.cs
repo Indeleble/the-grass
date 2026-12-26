@@ -3,6 +3,7 @@ using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 using static TheGrass.Simulation.Tests.Roads.CutUnfinishedRoadGame;
 
@@ -247,6 +248,35 @@ public sealed class NodePlatformTests
         AssertBuiltOnItsPlane(game, platform);
         Assert.DoesNotContain(LevelsOf(game), target => CentreOf(target.Cell).Z < Node.Z - Width);
     }
+
+    // CA-H128-1: over a finished road the platform has banks, which the orders of both roads would make.
+    [Fact]
+    public void Build_OppositeARoadNotStartedThatLeavesAFinishedOne_LeavesTheGroundOfBothDrawnAtOnce()
+    {
+        var (north, south) = (new Mm2(29_000, 12_000), new Mm2(29_000, 54_000));
+        var atOnce = WithAFinishedRoad();
+        atOnce.MustBuild(Along(south, north));
+        atOnce.Run(StepsToBuild);
+        var game = WithAFinishedRoad();
+        game.MustBuild(Along(new(29_000, West.Z), south));
+
+        game.MustBuild(Along(new(29_000, West.Z), north));
+
+        game.Run(StepsToBuild);
+        Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
+        Assert.Equal(GroundOf(atOnce), GroundOf(game));
+    }
+
+    private static CutUnfinishedRoadGame WithAFinishedRoad()
+    {
+        var game = new CutUnfinishedRoadGame(Southwards);
+        game.MustBuild(Along(West, new(East.X, West.Z)));
+        game.Run(StepsToBuild);
+        return game;
+    }
+
+    private static int[] GroundOf(CutUnfinishedRoadGame game) =>
+        [.. Enumerable.Range(0, Side * Side).Select(cell => game.LevelOf(new(cell)))];
 
     private static void LayAlong(CutUnfinishedRoadGame game, bool isOneRoad)
     {
