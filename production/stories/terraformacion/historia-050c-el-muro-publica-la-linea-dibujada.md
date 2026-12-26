@@ -1,6 +1,6 @@
 # Historia 050c: El muro guarda y publica la línea dibujada
 
-> **Épica**: terraformacion · **Estado**: En curso · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: decisión del usuario del 2026-12-25 («el muro construido se dibuja igual que el alzado previo, pero sólido», siguiendo la línea; la del 2026-12-24: «Que siga la línea que se dibuja»)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y 9a · **ADR**: ADR-0016, ADR-0010, ADR-0012 (aprobados)
 
@@ -14,10 +14,10 @@ El muro terminado solo publica celda, base, coronación y orientación (`Standin
 - Sin línea (pedido sin ella o guardado anterior), `StandingWall.Line` es nulo.
 
 ## Criterios de aceptación
-- [ ] CA-H050c-1: un muro en oblicuo terminado publica trozos que, seguidos, van de `From` a `To` sin huecos ni solapes, con una longitud que no divide exacto. Fallo inicial: la aserción del trozo publicado (hoy no hay línea; se dejan primero las firmas).
-- [ ] CA-H050c-2: demoler una sección quita su trozo y no mueve los demás; una celda sin sección (D101) deja su hueco.
-- [ ] CA-H050c-3: el comando ida y vuelta conserva `Line`, también en un lote; un pedido de la versión 7 se lee sin ella. `ConfirmWorkOrder.FaultOfWall` rechaza, con la forma del comando, una línea con `From` = `To`. `Register_DeclaresTerraformingConfirm` pasa a la versión 8.
-- [ ] CA-H050c-4: guardar y cargar conserva la línea y el hash; un guardado de la versión 2 de la sección (bytes fijados en el test) se lee sin línea. La versión desconocida pasa a 4. El informe dice los dos valores de `The_hash_of_a_state_already_covered_has_not_changed`.
+- [x] CA-H050c-1: un muro en oblicuo terminado publica trozos que, seguidos, van de `From` a `To` sin huecos ni solapes, con una longitud que no divide exacto. Fallo inicial: la aserción del trozo publicado (hoy no hay línea; se dejan primero las firmas). — `Finished_AnObliqueWall_…`, `Finished_AVeryLongLine_…`
+- [x] CA-H050c-2: demoler una sección quita su trozo y no mueve los demás; una celda sin sección (D101) deja su hueco. — `Finished_ADemolishedSection_…`, `Finished_ACellWithoutASection_…`
+- [x] CA-H050c-3: el comando ida y vuelta conserva `Line`, también en un lote; un pedido de la versión 7 se lee sin ella. `ConfirmWorkOrder.FaultOfWall` rechaza, con la forma del comando, una línea con `From` = `To`. `Register_DeclaresTerraformingConfirm` pasa a la versión 8. — `Codec_*`, `CheckShape_*`, `WallPlan_CarriesTheLineOfTheOrder`
+- [x] CA-H050c-4: guardar y cargar conserva la línea y el hash; un guardado de la versión 2 de la sección (bytes fijados en el test) se lee sin línea. La versión desconocida pasa a 4. El informe dice los dos valores de `The_hash_of_a_state_already_covered_has_not_changed`. — `WorkOrdersSavingTests`
 
 ## Archivos
 Producción: 5 (≤ 5), contados contra `63ec7d7e`; todos en `src/Simulation/World/Terraforming/`.
@@ -46,7 +46,26 @@ Quien rellena `Line` desde el plano ([088d](../herramientas-de-trazado/historia-
 - `WorkOrdersSavingTests.A_wall_keeps_its_line_…`: `Expected: WallStretch {…} Actual: null`.
 - `ConfirmWorkOrderTests.Register_DeclaresTerraformingConfirm`: `Expected: 8 Actual: 7`.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (`ea2c53ff`): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`, 12.331 pasan (2.492 de presentación y 9.839 de simulación), 0 fallan, 1 omitido. Lentas de `Terraforming`: 13 pasan. Build sin warnings y `dotnet format --verify-no-changes` limpio.
+- SimCli `--seed 1`, día 1 12:00: `85950f9b58720786`, sin cambios (la ejecución se paró después de ese punto).
+- `The_hash_of_a_state_already_covered_has_not_changed`: de `8304791397642363678` a `12938589065813515063`.
+- `The_saved_bytes_have_not_changed` (CA-T040-7): de `8F39FCC6…11FF5C03B1E8AA` a `D9A20E76…CA6456F3499DB9`. Los dos cambios son por la marca de línea de cada muro y la versión 3.
+
+**Fallo inicial del arreglo de la carga** (`e1aff7fa`): `A_wall_whose_sections_do_not_follow_its_cells_is_rejected`, dos casos: `Assert.Throws() Failure: No exception was thrown`.
+
+**Deuda** (`tools/comprobar-deuda.ps1 -Rama`): ninguna EXACTA. De las de carpeta, TD-503 (previsión de horas de acopios) y TD-511 (vaciar un acopio) no cumplen su disparador: la historia no toca acopios. Las demás están cerradas u obsoletas.
+
+## Desviaciones
+- Un sexto archivo de test, `WorkOrdersStableHashTests.cs`, reclamado durante la sesión por el valor fijado del guardado.
+- La carga rechaza además un muro cuyas secciones no siguen el orden de sus celdas: el trozo de línea sale de esa posición.
+
+## Revisión de código
+Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos; batería en verde. Revisión propia (la independiente queda pendiente):
+- Determinismo: enteros en 64 bits, sin colecciones sin orden. La línea se escribe igual en el comando y en el guardado.
+- Compatibilidad: el comando v7 y la sección v2 se leen sin línea.
+- Defecto encontrado y corregido: la carga no comprobaba el orden de las secciones (`ea2c53ff`).
+- Nota para la 088d4: con una línea de menos milímetros que celdas (solo posible desde un mod) hay trozos con `From` = `To`; quien dibuja debe aceptarlos.
+- Los muros previstos (`WorkOrderValidation`) no llevan línea: la historia solo publica los terminados.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
