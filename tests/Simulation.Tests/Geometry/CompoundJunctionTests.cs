@@ -24,6 +24,9 @@ public class CompoundJunctionTests
     // What rounding both roads of a pair to the grid may add to their length.
     private const int PastMm = 3;
 
+    // Read from data/ only once: the sweeps build thousands of junctions.
+    private static readonly JunctionLimits LimitsOfData = ReadLimits();
+
     // CU-07: two T on opposite sides 3 m apart, 4 m wide.
     [Fact]
     public void Merge_TwoTeesThreeMetresApart_GivesOneJunctionOfFourBranches()
@@ -619,7 +622,9 @@ public class CompoundJunctionTests
         Assert.Equal(expectedMm, Limits().MinDistance.Between(firstWidthMm, secondWidthMm));
     }
 
-    internal static JunctionLimits Limits() => new(
+    internal static JunctionLimits Limits() => LimitsOfData;
+
+    private static JunctionLimits ReadLimits() => new(
         new(
             IntegerAngle.FromDegrees(new Ratio(30, 1)),
             IntegerAngle.FromDegrees(new Ratio(20, 1)),

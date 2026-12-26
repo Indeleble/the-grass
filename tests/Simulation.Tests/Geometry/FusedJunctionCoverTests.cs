@@ -15,9 +15,6 @@ public class FusedJunctionCoverTests
     private const int Narrow = 1_500;
     private const int Wide = 4_000;
 
-    // Read from data/ only once: the sweep builds thousands of junctions.
-    private static readonly JunctionLimits Limits = CompoundJunctionTests.Limits();
-
     // What rounding to the grid may leave out along an edge.
     private const int MarginMm = 5;
 
@@ -153,7 +150,7 @@ public class FusedJunctionCoverTests
                 ]),
             ],
             Shape,
-            Limits));
+            CompoundJunctionTests.Limits()));
     }
 
     // Points of the road between the nodes that no piece covers, from one node to the other and edge to edge.
