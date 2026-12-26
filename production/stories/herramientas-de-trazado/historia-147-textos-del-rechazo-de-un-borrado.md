@@ -6,9 +6,9 @@
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna · **Cambia la simulación**: no.
 
 ## Criterios de aceptación
-- [ ] CA-H147-1: `RoadRejectionTexts` tiene una función aparte para las órdenes de borrado (los códigos de `EditRoadRejections` y `BuildRoadRejections` usan los mismos números): `no_such_target` da `tools.rejected.erase.no_such_target`, `not_editable` da `tools.rejected.erase.not_editable` y `not_buildable` da `tools.rejected.erase.not_buildable`.
+- [ ] CA-H147-1: `RoadRejectionTexts` tiene una función aparte para las órdenes de borrado (los códigos de `EditRoadRejections` y `BuildRoadRejections` usan los mismos números): `no_such_target` da `tools.rejected.erase.no_such_target` y `not_editable` da `tools.rejected.erase.not_editable`. Ningún borrado rechaza con `not_buildable` (solo mover y partir): cae en `tools.rejected.other`.
 - [ ] CA-H147-2: sin motivo da `tools.rejected.withdrawn`; `ResultChanged`, `tools.rejected.result_changed`; un código desconocido (de un mod), `tools.rejected.other`.
-- [ ] CA-H147-3: las tres claves nuevas existen, con texto, en inglés y en español. La función de construir no cambia.
+- [ ] CA-H147-3: las dos claves nuevas existen, con texto, en inglés y en español. La función de construir no cambia.
 
 ## Archivos (3)
 `src/Presentation/Tools/RoadRejectionTexts.cs`, `data/locale/en/tools.po`, `data/locale/es/tools.po`.

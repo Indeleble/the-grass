@@ -5,7 +5,7 @@
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game · **Visible**: sí.
 
 ## Criterios de aceptación
-- [ ] CA-H142-1: con marcas, el panel muestra el resumen de la 145 (tramos, metros, uniones) y sus botones, en inglés y en español.
+- [ ] CA-H142-1: `RoadToolSession.RoadsState()` toma el estado del panel que compone `RoadToolFeed` (145), en vez de componerlo con el `StatusOf` de construir; con marcas, el panel muestra el resumen de la 145 (tramos, metros, uniones) y sus botones, en inglés y en español.
 - [ ] CA-H142-2: confirmar (botón o Intro) abre el diálogo que desglosa lo que se destruye (regla 15); aceptar envía, cancelar deja las marcas. Intro se conecta en esta historia, no antes. Con el diálogo abierto, Intro lo acepta y Esc lo cierra, sin llegar a nada de debajo (`DialogInputGuard`).
 - [ ] CA-H142-3: confirmado, el camino borrado deja de dibujarse en el valle. Quitar el ramal de una T sobre un camino recto deja el recto entero, sin marca de unión, y un clic sobre él lo selecciona como un solo tramo (143).
 - [ ] CA-H142-4: una orden rechazada dice su motivo en el panel, en inglés y en español.

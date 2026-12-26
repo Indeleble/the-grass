@@ -14,6 +14,8 @@
 - [ ] CA-H145-6: una orden de borrado rechazada deja en el estado del panel la clave de la 147, no la de construir.
 - [ ] CA-H145-7: con la herramienta cerrada no se da nada de esto, como con el plano.
 
+El `PanelPlanState` de caminos, con marcas o sin ellas (CA-2 y CA-6), lo compone `RoadToolFeed`; hoy lo hace `RoadToolSession.RoadsState()` (`src/Game`), que no está en los archivos de esta historia.
+
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` Qué es «una unión que desaparece» y cómo cuenta un reemplazo (CA-2): la especificación no lo fija.
 
@@ -22,7 +24,7 @@
 Tests: `tests/Presentation.Tests/Tools/EraseSummaryTests.cs` (nuevo), `RoadToolFeedTests.cs`, `ActivePanelSourceTests.cs`.
 
 ## Fuera de alcance
-Pintar el panel y el diálogo y sus textos (142); los textos del rechazo (147).
+Conectar el estado en `RoadToolSession.RoadsState()` (142); pintar el panel y el diálogo y sus textos (142); los textos del rechazo (147).
 
 ## Dependencias
 133 y 147.
