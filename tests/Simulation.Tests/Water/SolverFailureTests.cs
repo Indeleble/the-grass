@@ -1,5 +1,4 @@
 using System;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
