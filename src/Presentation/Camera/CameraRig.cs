@@ -243,9 +243,9 @@ public sealed class CameraRig
         CameraFormulas.MinFieldOfViewDeg(_settings.FieldOfViewDeg, ViewAspect),
         _settings.MaxDistanceCapM);
 
-    // Two opposite keys cancel each other out.
+    // Two opposite keys cancel each other out. Masks and not HasFlag: unoptimised builds box it, on every frame.
     private static int Axis(CameraMoves moves, CameraMoves positive, CameraMoves negative) =>
-        (moves.HasFlag(positive) ? 1 : 0) - (moves.HasFlag(negative) ? 1 : 0);
+        ((moves & positive) != 0 ? 1 : 0) - ((moves & negative) != 0 ? 1 : 0);
 
     private static double Wrap(double degrees) => ((degrees % FullTurnDeg) + FullTurnDeg) % FullTurnDeg;
 }
