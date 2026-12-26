@@ -1,26 +1,25 @@
 # Revisión previa de `sesion/r880-borrado-131` (herramientas 131)
 
-Fecha: 2026-12-26 · Sesión: r881-previa-r880 · Alcance: `git diff main...sesion/r880-borrado-131` (`6280c17e`, `5ae21870`, `648eece3`)
+Fecha: 2026-12-26 · Sesión: r881-previa-r880 · Alcance: `git diff main...sesion/r880-borrado-131` (`6280c17e`, `5ae21870`, `648eece3`); repaso: `45a35a83`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
 ## Filtro sin modelo
-- `comprobar-premisas.ps1` (en el worktree de r880): sin hallazgos.
-- `comprobar-historia.ps1` (ficha 131): sin problemas.
-- `comprobar-deuda.ps1` (los dos archivos de código y test): sin deuda abierta.
-- No se ha compilado ni pasado ninguna batería (lo pide el encargo). El verde y el fallo inicial son los que anota la ficha.
+- `comprobar-premisas.ps1` (en el worktree de r880, primera pasada): sin hallazgos.
+- `comprobar-historia.ps1` (ficha 131, primera pasada): sin problemas.
+- `comprobar-deuda.ps1` (repasado con `RoadMagnet.cs` y `RoadEditSelection.cs`): sin deuda abierta.
+- No se ha compilado ni pasado ninguna batería (lo pide el encargo). El verde y el fallo inicial son los que anota la ficha, anteriores a `45a35a83`: el refactor queda sin compilar en esta revisión.
 
 ## Hallazgos
 
-### m1 · menor · distancia al cuadrado repetida
-- `src/Presentation/Tools/RoadEditSelection.cs:135-140` repite `SquaredDistance(Mm2, Mm2)` de `src/Presentation/Tools/RoadMagnet.cs:246-250`: mismo cuerpo, mismo ensamblado.
-- Escenario: un cambio en esa cuenta (por ejemplo, el control de desbordamiento que sí tiene `Predicates.Dot`) se hace en una copia y no en la otra, y el imán y la selección de Editar dejan de medir igual.
-- Arreglo: un solo método `internal static` en `Presentation/Tools` que usen los dos, en un commit `refactor(...)` aparte. Hay que reclamar `RoadMagnet.cs` (hoy sin reclamo de nadie). `Predicates.Dot` es `internal` de Simulation y no sirve desde aquí.
+### m1 · menor · distancia al cuadrado repetida · CORREGIDO (`45a35a83`)
+- `RoadEditSelection` usa `RoadMagnet.SquaredDistance`, ahora `internal static`, y se borra la copia. Mismo cuerpo, así que no cambia el comportamiento; no quedan otras llamadas sin calificar.
+- Commit `refactor(...)` aparte; `RoadMagnet.cs` reclamado por r880.
 
 ## Deuda solucionable pendiente
-- m1. No hay nada que impida arreglarlo en la rama. No queda nada apuntado.
+- Ninguna. No queda nada apuntado.
 
 ## Comprobado y sin hallazgo
 - CA-H131-1 a 9: el código cumple cada uno y tienen casos en `RoadEditSelectionTests`, con sus fronteras (radio, radio + medio ancho, separación exacta, empates por id, cuatro estados finales).
