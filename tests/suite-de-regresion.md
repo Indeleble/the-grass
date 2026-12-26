@@ -26,8 +26,6 @@ Llevan `[Trait("Category", "Slow")]` por fallar con la máquina cargada, no por 
 | Archivo | Método | Motivo | Desde |
 |---|---|---|---|
 | `tests/Presentation.Tests/Text/PatternValidatorTests.cs` | `ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage` | Cota de tiempo medio (50 µs) que se supera con carga | 2026-12-13 |
-| `tests/Presentation.Tests/Time/StepClockTests.cs` | `Frame_RunningClock_AllocatesNothingOverSixHundredFrames` (`5` y `2,5`) | Asignaciones con la solución entera: `5` reservó 8024 bytes una vez (2026-12-22); `2,5` falló una vez (2026-12-26, bytes no conservados). Solos pasan; causa sin identificar | 2026-12-26 |
-
 ### Observados, pendientes de etiquetar
 Fallaron una vez con la solución entera y pasan solos. La próxima sesión que compile Presentation o Simulation les pone la etiqueta (o arregla la causa) y los pasa a la tabla.
 
