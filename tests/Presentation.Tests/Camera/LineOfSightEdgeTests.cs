@@ -167,6 +167,23 @@ public class LineOfSightEdgeTests
             LineOfSightTests.Sees(ground, rig, rig.Effective.PitchDeg, 0.05), $"cut at {rig.Effective.PitchDeg} degrees");
     }
 
+    // With a pivot microns short of a line of centres, the rounding of single precision must not read as a slope.
+    [Fact]
+    public void APivotAgainstALineOfCentres_ThePitchIsThatOfTheSlope()
+    {
+        const double SideM = 2048;
+        const double FallPerM = 0.3;
+        var ground = CameraFixtures.Relief(SideM, (x, _) => FallPerM * (2000 - x), 1024);
+        var limits = new CameraConstraints(CameraFixtures.Initial, ground, new DryGround(), SideM);
+        var x = 2000.5 + Math.Pow(2, -14) + 0.000002;
+
+        limits.Resolve(new CameraState(x, 2001 - 0.00001, 100, 30, 5), TimeSpan.Zero);
+
+        // At a yaw of 30 degrees the ground climbs half its fall towards the camera.
+        var slopeDeg = Math.Atan(FallPerM / 2) * 180 / Math.PI;
+        Assert.InRange(limits.PitchDeg, slopeDeg - 0.1, slopeDeg + 0.5);
+    }
+
     // A walk of fixed steps: the pivot on its ground, so that nothing lags behind it.
     private static double WalkDeg(
         TerrainHeightSampler ground, double yawDeg, double distanceM, double fromDeg, double stepM)
