@@ -34,7 +34,7 @@
 - [x] En la partida, con un agua nueva que ya está al cerrar el día d, una celda de limo libre a 2 m empieza a reverdecer en el cierre del día d + 1; una a 20 m o más del agua sigue en 0. (`GroundBesideNewWater_StartsToGreenAtTheCloseOfTheNextDay`)
 - [x] Con un solver que entrega la lámina tarde, como el de la tarjeta gráfica, el hash es el mismo que con la gemela. (`Days_WithASolverThatHandsItsSheetsLate_GiveTheSameHash`)
 - [x] CA-35 con hierba (verde, seca y humedad efectiva): guardar a mitad de año, cargar y seguir da el mismo hash que no parar. Un guardado sin la sección de la hierba se rechaza con su mensaje. (`SavedInTheMiddleOfAYearAndLoaded_GoesOnWithTheHashOfTheGameNeverSaved`, `ASaveWithoutTheGrass_IsRefusedByItsName`, `HerbaceousSavingTests`)
-- [ ] Soak corto (`--seed 1 --days 10`), dos veces, con el mismo hash; línea base renovada con OK del usuario. **Pendiente**: lo pasa la principal, con el OK del usuario para la línea base y sin otra sesión compilando. Aquí, solo el día 1 (Evidencias).
+- [x] Soak corto (`--seed 1 --days 10`), dos veces, con el mismo hash; línea base renovada con OK del usuario. Hecho el 2026-12-26 por la principal: dos ejecuciones idénticas y `baseline-s1-d10.json` creada (`production/informes/soak/soak-s1-d10-2026-12-26.md`).
 - [x] Rendimiento: el de la 028, medido ahora en la partida. (`ADayOfTheGrass_InAGameOfFourKilometres_FitsItsTime`)
 - [x] Memoria: con un mapa de 4 km, un test mide en la partida lo que añade la hierba sin contar sus tres capas (marcas, tablas, suelo por trozo y sobrante de la 028, más la humedad por cercanía de la 040) y no pasa de 20 MB `[PREGUNTA: aplicada la recomendada: los topes de los bancos de la 028 y la 040, redondeados]`. La cifra queda en Evidencias; si cuenta o no contra los 128 MB de D9 lo decide el usuario (ADR-0008, pregunta 11). (`Grass_InAGameOfFourKilometres_FitsItsMemory`)
 
@@ -116,6 +116,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.

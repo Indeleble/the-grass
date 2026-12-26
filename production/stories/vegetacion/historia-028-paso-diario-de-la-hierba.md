@@ -125,6 +125,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (`production/informes/soak/soak-s1-d10-2026-12-26.md`)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
