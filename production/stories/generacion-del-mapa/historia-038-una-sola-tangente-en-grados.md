@@ -7,10 +7,15 @@
 > **Cambia la simulación**: no debe cambiar ningún resultado.
 
 ## Defecto comprobado en el código (`42b37fe0`)
-La división `DetMath.Sin / DetMath.Cos` de un ángulo en grados está escrita cinco veces: `World/Terraforming/Batter.cs:49-52`, `MapGeneration/WadiSection.cs:66-70`, `Outcrops.cs:67-71`, `ValleyProfile.cs:172-176` y `StartPond.cs:88-92`. Cambiar una y no otra cambia resultados.
+La división `DetMath.Sin / DetMath.Cos` de un ángulo en grados está en ocho sitios de `src/`:
+- Cinco copias sueltas en `src/Simulation`: `World/Terraforming/Batter.cs:49-52`, `MapGeneration/WadiSection.cs:66-70`, `Outcrops.cs:67-71`, `ValleyProfile.cs:172-176` y `StartPond.cs:88-92`. Las quita esta historia.
+- Una en `src/Content/MapGenerationRules.cs:211-215`. La quita la 038b (`Content` no ve los tipos ni los miembros `internal` de `Simulation`).
+- Dos con un factor delante, `factor * Sin / Cos`: `MapGeneration/Drainage.cs:21` y `RockMarking.cs:36`. **Quedan fuera**: pasarlas a `factor * Tangent(...)` cambia el orden de las operaciones y puede cambiar el resultado (CA-H038-2 y 3).
+
+Cambiar una copia y no otra cambia resultados.
 
 ## Criterios de aceptación
-- [ ] CA-H038-1: la fórmula queda solo en `Batter.Tangent`. `WadiSection.Tangent` delega en ella (la usan además `ChunkRelief`, `DryStreams` y `SessionRoadRules`, que no cambian) y las otras tres copias desaparecen. Un test que lee las fuentes de `src/Simulation` exige una sola aparición de la división; hoy falla con cinco.
+- [ ] CA-H038-1: en `src/Simulation` la fórmula suelta queda solo en `Batter.Tangent`. `WadiSection.Tangent` delega en ella (la usan además `ChunkRelief`, `DryStreams` y `SessionRoadRules`, que no cambian) y las otras tres copias desaparecen. Un test que lee las fuentes de `src/Simulation` exige una sola aparición; hoy falla con cinco. El test cuenta `DetMath.Sin(x) / DetMath.Cos(x)` **sin factor delante** (`(?<!\*\s*)DetMath\.Sin\((\w+)\)\s*/\s*DetMath\.Cos\(\1\)`), así que no cuenta `Drainage.cs` ni `RockMarking.cs`.
 - [ ] CA-H038-2: las operaciones conservan su orden (`grados * Math.PI / 180`): los tests de generación y de taludes siguen en verde sin tocar sus valores.
 - [ ] CA-H038-3: el hash del día 1 no cambia.
 
@@ -21,7 +26,7 @@ La división `DetMath.Sin / DetMath.Cos` de un ángulo en grados está escrita c
 Llevar la fórmula a `DetMath`: es `TheGrass.ModApi`, API pública con versión.
 
 ## Dependencias
-En serie con generación 035 (toca `Outcrops.cs`) y con 031 (toca `StartPond.cs`).
+En serie con generación 035 (toca `Outcrops.cs`) y con 031 (toca `StartPond.cs`). La 038b va detrás.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación y en verde.
