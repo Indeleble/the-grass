@@ -26,9 +26,10 @@ public sealed record StoneWait(IReadOnlySet<int> Walls, IReadOnlySet<int> RockCu
 
 /// <summary>The minimum order of the works of an order (terraforming, rule 3).</summary>
 /// <remarks>
-/// One canonical sequence that respects it, the one the validation mode runs: clearings, walls, cuts and
-/// fills, each group by id. It is stricter than the minimum: a wall only has to go before the segments that touch its
-/// line, and a fill only has to wait for the cuts when it waits for their earth.
+/// One canonical sequence that respects it: clearings, walls, cuts and fills, each group by id. While a wall waits
+/// for stone, the cuts that give it go after the walls that have theirs and before the ones that wait (point 2). It is
+/// stricter than the minimum: a wall only has to go before the segments that touch its line, and a fill only has to
+/// wait for the cuts when it waits for their earth.
 /// </remarks>
 public static class SegmentOrder
 {
@@ -43,17 +44,26 @@ public static class SegmentOrder
         int[] walls = [.. wallIds];
         Array.Sort(walls);
 
+        int[] waiting = [.. walls.Where(stone.Walls.Contains)];
+        bool GoesBeforeAWall(PlannedSegment cut) => waiting.Length > 0 && stone.RockCuts.Contains(cut.Id);
+
         return
         [
             .. Enumerable.Range(0, plan.Clearings.Count).Select(id => new OrderStep(OrderStepKind.Emptying, id)),
-            .. walls.Select(id => new OrderStep(OrderStepKind.Wall, id)),
-            .. Steps(plan, SegmentKind.Cut),
-            .. Steps(plan, SegmentKind.Fill),
+            .. Walls(walls.Except(waiting)),
+            .. Steps(plan, SegmentKind.Cut, GoesBeforeAWall),
+            .. Walls(waiting),
+            .. Steps(plan, SegmentKind.Cut, cut => !GoesBeforeAWall(cut)),
+            .. Steps(plan, SegmentKind.Fill, _ => true),
         ];
     }
 
+    private static IEnumerable<OrderStep> Walls(IEnumerable<int> ids) =>
+        ids.Select(id => new OrderStep(OrderStepKind.Wall, id));
+
     // The segments of a plan are already in the order of their ids.
-    private static IEnumerable<OrderStep> Steps(SegmentPlan plan, SegmentKind kind) => plan.Segments
-        .Where(segment => segment.Kind == kind)
+    private static IEnumerable<OrderStep> Steps(
+        SegmentPlan plan, SegmentKind kind, Func<PlannedSegment, bool> isPicked) => plan.Segments
+        .Where(segment => segment.Kind == kind && isPicked(segment))
         .Select(segment => new OrderStep(OrderStepKind.Segment, segment.Id));
 }
