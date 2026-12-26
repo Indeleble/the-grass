@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-26 · Sesión: r894-previa-r890 · Alcance: `git diff main...sesion/r890-fichas-borrado` (`3418acf5`, `34219d55`; 7 fichas); repaso de `1b8d4e9d` (142, 143, 145, 147)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-26): el último commit de `sesion/r890-fichas-borrado` cierra lo que quedaba de M2 (CA-H143-4, trozo de una sola cuerda; solo texto, 3 líneas de ficha). Aprobada.
 
 M1, M3, m1, m2 y m3 quedan cerrados. Queda M2 en parte: la 143 no puede pasar a `Lista` hasta corregir CA-H143-4. La 137 y la 147 están listas para desarrollar. Se arregla con texto en la ficha.
 
