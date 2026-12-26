@@ -113,6 +113,19 @@ public sealed class ClockTextGateTests
         Assert.Null(gate.TextToShow());
     }
 
+    // The label leaving the tree lets go of the catalogue, which outlives it.
+    [Fact]
+    public void AfterDetaching_ALanguageChangeGivesNoText()
+    {
+        var (gate, catalogue) = AttachedTo(new ClockRig(), "es");
+        gate.TextToShow();
+
+        gate.Detach();
+        catalogue.SelectLanguage("en");
+
+        Assert.Null(gate.TextToShow());
+    }
+
     private static (ClockTextGate Gate, ITextCatalogue Catalogue) AttachedTo(ClockRig rig, string language)
     {
         var translated = LocaleData.Base().Translated;

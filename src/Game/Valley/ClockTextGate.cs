@@ -34,7 +34,10 @@ public sealed class ClockTextGate
     // The text given so far no longer counts: the next one is composed whatever the readout says.
     private void Forget() => _hasShown = false;
 
-    /// <summary>The text to show, or null when there is none yet or it is the one already given.</summary>
+    /// <summary>Stops listening to the catalogue.</summary>
+    public void Detach() => throw new NotImplementedException();
+
+    /// <summary>The text to show,or null when there is none yet or it is the one already given.</summary>
     public string? TextToShow()
     {
         if (_readout is null || _catalogue is null || _formatter is null)
