@@ -19,8 +19,7 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
     // A technical value, not a design one: the noise of the arithmetic.
     private const double RoundingM = 1e-6;
 
-    // Half a terrain cell: no patch of the ground is stepped over.
-    private readonly double _sampleSpacingM = ground.Layout.CellSideMetres / 2.0;
+    private readonly double _cellSideM = ground.Layout.CellSideMetres;
     private readonly double _widthM = ground.Layout.WidthCells * (double)ground.Layout.CellSideMetres;
     private readonly double _depthM = ground.Layout.HeightCells * (double)ground.Layout.CellSideMetres;
 
@@ -46,11 +45,12 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
         var pitch = from;
 
         var toStillM = DistanceToStillGroundM(view, -sinYaw, cosYaw);
+        var samples = new Samples(view, -sinYaw, cosYaw, _cellSideM);
 
         // A higher camera reaches less far, so one walk away from the pivot finds the answer.
-        for (var along = _sampleSpacingM;
+        for (var along = samples.Next();
             along < view.DistanceM * Math.Cos(pitch) && along <= toStillM;
-            along += _sampleSpacingM)
+            along = samples.Next())
         {
             var level = LevelAt(view.PivotX - (sinYaw * along), view.PivotZ + (cosYaw * along));
             var slope = Math.Atan2(level - seenM - RoundingM, along);
@@ -73,4 +73,34 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
     // An axis the walk barely moves along never changes the ground: the sine of a half turn is not quite zero.
     private static double DistanceToSideM(double origin, double direction, double sideM) =>
         Math.Abs(direction) <= RoundingM ? 0 : ((direction > 0 ? sideM : 0) - origin) / direction;
+
+    // The distances from the pivot to look at, in order: every half cell, and every line through the cell centres,
+    // where the ground bends and a crest can stand.
+    private struct Samples
+    {
+        private readonly double _spacingM;
+        private readonly double _stepXM;
+        private readonly double _stepZM;
+        private double _halfCellM;
+        private double _lineXM;
+        private double _lineZM;
+
+        public Samples(CameraState view, double directionX, double directionZ, double cellSideM)
+        {
+            _spacingM = cellSideM / 2;
+            _halfCellM = _spacingM;
+            _lineXM = TerrainPicker.NextLine(view.PivotX, directionX, 0, cellSideM, out _stepXM);
+            _lineZM = TerrainPicker.NextLine(view.PivotZ, directionZ, 0, cellSideM, out _stepZM);
+        }
+
+        public double Next()
+        {
+            var next = Math.Min(_halfCellM, Math.Min(_lineXM, _lineZM));
+            _halfCellM += _halfCellM <= next ? _spacingM : 0;
+            _lineXM += _lineXM <= next ? _stepXM : 0;
+            _lineZM += _lineZM <= next ? _stepZM : 0;
+
+            return next;
+        }
+    }
 }
