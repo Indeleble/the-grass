@@ -1,14 +1,20 @@
 # Revisión previa de r820-079b (herramientas 079b, 079b-4, 079b-6)
 
-> **Fecha**: 2026-12-26 (séptima ronda; primera, 2026-12-25) · **Revisor**: r827-previa-r820 (solo lectura) · **Revisado hasta**: `244ce6bd` (esta ronda, `dc358d89`..`244ce6bd`)
+> **Fecha**: 2026-12-26 (octava ronda; primera, 2026-12-25) · **Revisor**: r827-previa-r820 (solo lectura) · **Revisado hasta**: `e4b1ac29`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-**El código está bien: M8 y m8, cerrados.** Los dos hallazgos que quedan son menores y se arreglan solo en la ficha.
+**Sin hallazgos abiertos: m9 y m10, cerrados.** Antes de integrar, la principal tiene que dar historia a la partición de `LooseEnds.cs` (ver «Queda apuntado»).
 
-## Qué se ha comprobado en esta ronda
+## Octava ronda
+- Desde `244ce6bd` solo cambia la ficha de la 079b-6 (`e4b1ac29`); `src/` y `data/` no se han tocado. `comprobar-historia.ps1` sobre la ficha: sin problemas. Sin `dotnet`.
+- **m9**: CA-H079b6-7 y 9 dicen ya lo que comprueban sus tests (casos, ±2 mm, excepción del salto y planos sin dibujar).
+- **Terminación**, releída en el código: `PlatformOutline.Around` corta una sola vez, el recorrido tiene tope (2 pasos por trozo, si no lanza) y todo lo demás son bucles sobre colecciones finitas. El `while (true)` de `LooseEnds.Prepare` avanza siempre: sale, o toma entero al menos un cabo más.
+- **6 archivos** de producción desde `20addfa0`, los declarados.
+
+## Séptima ronda (código, hasta `244ce6bd`)
 - **Sin `dotnet`** (dos sesiones compilando): de build, formato, pruebas y punto del día 1 valen las evidencias de la ficha (12.280 rápidas, 55 lentas de `Geometry` y `Roads`, `85950f9b58720786`).
 - `comprobar-historia.ps1`: 5 historias, sin problemas. `comprobar-premisas.ps1`: sin hallazgos. Árbol de la rama limpio; test antes que implementación.
 - **Archivos**: 6 de producción en la 079b-6, los que dice la ficha. En el límite, no lo pasa.
@@ -28,22 +34,12 @@ Deuda solucionable pendiente: 2
 - **Casi paralelos desde nodos distintos**: hasta 3 mm van como paralelos; pasado ese límite, cada uno conserva su esquina con la calle, así que la forma ya no depende de la del otro.
 - Los tres planos de M8 salen sin lengüeta.
 
-## Hallazgos abiertos
-
-### m9 (menor, deuda solucionable): dos criterios de la ficha dicen más de lo que prueba su test
-`historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md`, «Criterios de aceptación».
-- **CA-H079b6-7** dice «±1 mm»; `CompoundJunctionTests.cs` admite ahora ±2 mm.
-- **CA-H079b6-9** dice que el salto se mira «en cada plano»; `FusedJunctionCoverTests.Opens` lo salta cuando los dos caminos van al mismo lado y se cierran.
-- **Arreglo**: escribir ±2 mm y la excepción, con su motivo. El código no cambia.
-
-### m10 (menor, deuda solucionable): el tamaño de `LooseEnds.cs` queda sin destino
-- Pasa de 257 a 357 líneas en esta ronda. La ficha lo reconoce y no lo parte porque sería el séptimo archivo, pero no dice quién lo recoge; `JunctionBuilder.cs` sí lo tiene (TD-213 y TD-247).
-- **Arreglo**: nombrar en la ficha la historia que lo parte. Encaja en geometria-compartida 027 o 029: las esquinas (`CornersOf`, `PastTheRoadBetween`, `CornersWith`, `RoadBetween`, `Stretched`, `WithLessRounding`) son un bloque aparte.
-
 ## Cerrados
 
 | Hallazgo | Cómo queda |
 |---|---|
+| m9 (menor) | Arreglado, `e4b1ac29`: la ficha escribe ±2 mm y la excepción del salto, con su motivo. |
+| m10 (menor) | Con destino: la ficha remite a geometria-compartida 029 y a la principal; ver «Queda apuntado». |
 | M8 (medio) | Arreglado, `2599c0f8`: cada camino tiene su esquina con la calle y desaparece la proyección que dejaba la lengüeta. Test antes (`6423abce`), con los tres planos y el barrido hasta la distancia de fusión. |
 | m8 (menor) | Arreglado, `2599c0f8`: los comentarios de `Covered` y `CoveredBy` ya son ciertos. |
 | M7 (medio) | Arreglado, `c819ffef`: toda unión fundida usa el contorno común, que incluye la calle entre nodos. Test antes (`577bed05`), por superficie y con los planos de la quinta ronda. |
@@ -67,6 +63,7 @@ Deuda solucionable pendiente: 2
 CA-1, CA-1b y CA-3 (a 2 y 2,6 m) pueden quedar abiertos: los cierran CA-H079-7d y la 079b-5.
 
 ## Queda apuntado (no se puede resolver ahora)
+- **Partir `LooseEnds.cs`** (unas 360 líneas): no cabe en la rama, sería el séptimo archivo de la 079b-6. La ficha lo manda a geometria-compartida 029, pero la 029 ya cuenta 5 archivos y con este y el nuevo serían 7: **la principal debe crear una historia propia** (`LooseEnds.cs` y un archivo nuevo para las esquinas: `CornersOf`, `PastTheRoadBetween`, `CornersWith`, `RoadBetween`, `Stretched`, `WithLessRounding`) en vez de añadirle el criterio.
 - Capturas del cruce a 35°, del cabo tras borrar el arco y de tres cabos vecinos y de dos caminos paralelos a 3 m (sus esquinas pasan de rectas a redondeadas): las mira el usuario; las fichas dicen qué mirar.
 - `[PREGUNTA]` de la 079b-4 (borrar permitido y cabo dibujado) y de la 079b-5: las confirma el usuario.
 - Tamaño de `RoadPlanJunctions.cs` y `RoadPlanEvaluator.cs` (TD-497): historia 090, que espera a esta y a la 079.
