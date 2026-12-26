@@ -31,15 +31,13 @@ public sealed class GpuWaterSolver : IWaterSolver
     private readonly GpuWaterCore _core;
     private readonly GpuWaterSummary _summary;
     private readonly GpuWaterReadback _summaryReads;
-    private readonly GpuWaterReadback _sheetReads;
+    private readonly GpuWaterSheetReads _sheet;
     private readonly GpuWaterSurface? _surface;
 
     private long _step;
     private int _substeps;
     private int _pendingSubsteps;
     private long _riverInflow;
-    private long? _requestedSheet;
-    private long? _sheetStep;
     private bool _disposed;
 
     // Why the solver is invalid until the next Load (D42 and hydrology 041), or null.
@@ -64,7 +62,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         var device = MainDevice();
         _buffers = new GpuWaterBuffers(device, shape, _bedUnits);
         _summaryReads = new GpuWaterReadback(device);
-        _sheetReads = new GpuWaterReadback(device);
+        _sheet = new GpuWaterSheetReads(device, _buffers, shape.CellCount);
         try
         {
             _sources = new GpuWaterSources(device, shape.CellCount);
@@ -207,28 +205,21 @@ public sealed class GpuWaterSolver : IWaterSolver
     public void RequestSheet(long worldStep)
     {
         ThrowIfFailed();
-        _requestedSheet = worldStep;
-        if (worldStep == _step && _pendingSubsteps == 0)
-        {
-            CaptureSheet();
-        }
+        _sheet.Request(worldStep, _pendingSubsteps == 0 ? _step : null);
     }
 
     public bool TryTakeSheet(out WaterSheet sheet)
     {
         ThrowIfFailed();
-        sheet = _sheetStep is { } step && _sheetReads.TryTake(step, out var bytes) ? Sheet(step, bytes) : null!;
 
-        return sheet is not null;
+        return _sheet.TryTake(out sheet);
     }
 
     public WaterSheet WaitSheet(long worldStep)
     {
         ThrowIfFailed();
 
-        return _sheetStep == worldStep
-            ? Sheet(worldStep, _sheetReads.Wait(worldStep))
-            : throw new InvalidOperationException($"No sheet of step {worldStep} was asked for and finished.");
+        return _sheet.Wait(worldStep);
     }
 
     /// <summary>Blocking: one read per buffer, after every summary in flight, so that no invalid state is saved.
@@ -288,7 +279,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     }
 
     /// <summary>Its asynchronous reads whose callback has not come yet, also once released (TD-514).</summary>
-    internal int ReadsOwed => _summaryReads.Owed + _sheetReads.Owed;
+    internal int ReadsOwed => _summaryReads.Owed + _sheet.Owed;
 
     // The surface, the core and the sources first: their uniform sets hold the buffers of the state. A second call does
     // nothing, so that freeing a RID twice writes no error.
@@ -303,7 +294,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         _surface?.Dispose();
         _summary.Dispose();
         _summaryReads.Dispose();
-        _sheetReads.Dispose();
+        _sheet.Dispose();
         _core.Dispose();
         _sources.Dispose();
         _buffers.Dispose();
@@ -333,26 +324,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private void FinishStep()
     {
         _summary.Record(_step, _summaryReads, _sources, _core, _riverInflow);
-        if (_requestedSheet == _step)
-        {
-            CaptureSheet();
-        }
-    }
-
-    private void CaptureSheet()
-    {
-        _sheetReads.RequestCopy(_step, _buffers.Water, _shape.CellCount * sizeof(int));
-        _sheetStep = _step;
-        _requestedSheet = null;
-    }
-
-    private WaterSheet Sheet(long step, byte[] bytes)
-    {
-        var water = new int[_shape.CellCount];
-        Buffer.BlockCopy(bytes, 0, water, 0, Buffer.ByteLength(water));
-        _sheetStep = null;
-
-        return new WaterSheet(step, water);
+        _sheet.StepFinished(_step);
     }
 
     private WaterChunkSummary Valid(long step, byte[] bytes)
@@ -387,10 +359,8 @@ public sealed class GpuWaterSolver : IWaterSolver
         _pendingSubsteps = 0;
         _surface?.MarkChanged();
         _failure = null;
-        _requestedSheet = null;
-        _sheetStep = null;
         _summaryReads.Clear();
-        _sheetReads.Clear();
+        _sheet.Clear();
         _summary.Clear();
     }
 
