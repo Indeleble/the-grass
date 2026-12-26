@@ -49,6 +49,9 @@ Autorrevisión (2026-12-24); falta la independiente. Filtro sin modelo: `comprob
 - El borde exterior se mide con la distancia del eje, que nunca es mayor que la suya.
 - Veredicto: sin defectos serios ni medios conocidos.
 
+## Decisiones del usuario para el cierre (2026-12-26)
+- Excepción de TDD aceptada: el test (`e24e5faf`) entró después de la implementación (`caea4258`).
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Verde en lo tocado; el orden, incumplido: ver «Evidencias».)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Pendiente: por tanda, en la principal.)
