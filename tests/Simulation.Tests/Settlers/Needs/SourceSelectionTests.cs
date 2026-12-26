@@ -434,7 +434,7 @@ public sealed class SourceSelectionTests
         var choosing = world.Stock.CostQueries;
         world.Steps(At(12, 1), 2);
         var after = world.Stock.CostQueries;
-        // The same seven seconds of the day over and over, so that no pass walks into another slot of the schedule.
+        // The same seven instants, 12:03 to 12:09, over and over: the time of day does not advance with the passes.
         var allocated = AllocationProbe.SteadyStateBytes(7, pass => world.Step(At(12, 3 + (pass % 7))));
 
         Assert.Equal(0, allocated);
