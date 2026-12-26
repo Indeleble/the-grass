@@ -41,7 +41,7 @@ La rejilla única de 2 m que leen y escriben el terreno, el agua y casi todos lo
 | 011 | Guardado por trozos editados | Integración | Hecha | ADR-0012, ADR-0008 |
 | 012 | [Las versiones por trozo se guardan](../stories/rejilla-del-terreno/historia-012-versiones-por-trozo-en-el-guardado.md) | Integración | Hecha | ADR-0008, ADR-0012 |
 | 013 | [El cierre al paso de los montones se restaura al cargar (S1 de la retro de núcleo; opción B; cierra TD-390)](../stories/rejilla-del-terreno/historia-013-la-ocupacion-no-derivada-entra-en-hash-y-guardado.md) | Lógica | Hecha | ADR-0008, ADR-0012 |
-| 014 | [Las subidas de cota se aplican por lotes](../stories/rejilla-del-terreno/historia-014-las-subidas-de-cota-por-lotes.md) | Lógica | Implementada | ADR-0008 |
+| 014 | [Las subidas de cota se aplican por lotes](../stories/rejilla-del-terreno/historia-014-las-subidas-de-cota-por-lotes.md) | Lógica | Hecha | ADR-0008 |
 
 ## Dependencias
 - Bucle de pasos, comandos, registro de contenido, guardado y entidades (Base). Desbloquea geometria-compartida 015, recursos 013, generación del mapa y render del terreno.

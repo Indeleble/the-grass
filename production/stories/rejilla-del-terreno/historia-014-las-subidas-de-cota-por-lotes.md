@@ -1,6 +1,6 @@
 # Historia 014: Las subidas de cota se aplican por lotes
 
-> **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`) · **Estado**: Implementada · **Rama**: sesion/r874-rejilla-014 · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`) · **Estado**: Hecha (2026-12-26) · **Rama**: sesion/r874-rejilla-014 · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda T28 de `triaje-cierre-2026-12-26.md`. **Paga**: TD-346
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), cota efectiva · **ADR**: ADR-0008 D6, D7 y D9 (aprobado)
 > **Versión del manifiesto**: 2026-12-12b
@@ -72,3 +72,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión, sin subagentes; la ind
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).
