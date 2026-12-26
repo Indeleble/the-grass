@@ -7,7 +7,10 @@ using Xunit;
 
 namespace TheGrass.Presentation.Tests.Camera;
 
-/// <summary>The walk of the line of sight: it ends at the edge of the map and steps half a terrain cell.</summary>
+/// <summary>
+/// The walk of the line of sight: it ends where the ground stops changing, steps half a terrain cell and looks at every
+/// bend of the ground.
+/// </summary>
 public class LineOfSightEdgeTests
 {
     // 32 cells of 2 m, the cells of the game.
@@ -84,7 +87,7 @@ public class LineOfSightEdgeTests
     [InlineData(225)]
     [InlineData(270)]
     [InlineData(315)]
-    public void InsideTheMap_ThePitchIsThatOfAOneMetreWalk(double yawDeg)
+    public void InsideTheMap_ThePitchIsThatOfAFineWalk(double yawDeg)
     {
         const double DistanceM = 25;
         const double FromDeg = 10;
@@ -93,7 +96,11 @@ public class LineOfSightEdgeTests
 
         limits.Resolve(new CameraState(Centre, Centre, DistanceM, yawDeg, FromDeg), TimeSpan.Zero);
 
-        Assert.Equal(OneMetreWalkDeg(ground, yawDeg, DistanceM, FromDeg), limits.PitchDeg, 1e-6);
+        // Never under the walk of one metre there was before, and next to one too fine to miss a bend.
+        var before = WalkDeg(ground, yawDeg, DistanceM, FromDeg, 1);
+        var fine = WalkDeg(ground, yawDeg, DistanceM, FromDeg, 0.01);
+        Assert.InRange(limits.PitchDeg, before - 1e-6, fine + 1e-3);
+        Assert.Equal(fine, limits.PitchDeg, 0.05);
     }
 
     // The skirt is drawn at the height of the edge cell, so a ridge that reaches the edge goes on beyond it.
@@ -160,14 +167,15 @@ public class LineOfSightEdgeTests
             LineOfSightTests.Sees(ground, rig, rig.Effective.PitchDeg, 0.05), $"cut at {rig.Effective.PitchDeg} degrees");
     }
 
-    // The walk as it was before: the pivot on its ground, so that nothing lags behind it.
-    private static double OneMetreWalkDeg(TerrainHeightSampler ground, double yawDeg, double distanceM, double fromDeg)
+    // A walk of fixed steps: the pivot on its ground, so that nothing lags behind it.
+    private static double WalkDeg(
+        TerrainHeightSampler ground, double yawDeg, double distanceM, double fromDeg, double stepM)
     {
         var (sinYaw, cosYaw) = Math.SinCos(CameraFormulas.Radians(yawDeg));
         double seenM = ground.HeightAt(new WorldPoint((float)Centre, (float)Centre));
         var from = CameraFormulas.Radians(fromDeg);
         var pitch = from;
-        for (var along = 1.0; along < distanceM * Math.Cos(pitch); along++)
+        for (var along = stepM; along < distanceM * Math.Cos(pitch); along += stepM)
         {
             var point = new WorldPoint((float)(Centre - (sinYaw * along)), (float)(Centre + (cosYaw * along)));
             var slope = Math.Atan2(ground.HeightAt(point) - seenM - 1e-6, along);
