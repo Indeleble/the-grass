@@ -1,7 +1,7 @@
 # Registro de hallazgos de las revisiones independientes
 
 > **Para qué**: ningún hallazgo de una revisión independiente (sesión de solo lectura o agente especialista) se pierde. Cada uno entra aquí con la historia que lo cierra y sale cuando esa historia está `Hecha`. Lo mantiene la sesión principal al integrar el informe de una revisión (`.claude/rules/sesiones.md`, «Revisión independiente y agentes especialistas»). Antes de repartir trabajo nuevo sobre un módulo se mira la columna «Estado»: un hallazgo serio abierto bloquea construir encima.
-> **Última actualización**: 2026-12-25 (r775: cerrados en el código los hallazgos que ya daban por cerrados sus previas; «comprobado» cita archivo:línea contra `82291af3`, sin ejecutar tests)
+> **Última actualización**: 2026-12-26 (r856: cierres de la clase CERRAR de `triaje-cierre-2026-12-26.md`, comprobados contra `42b37fe0` sin ejecutar; «Cerrado en el código» = la historia sigue `Implementada`). Antes: 2026-12-25 (r775: cerrados en el código los hallazgos que ya daban por cerrados sus previas; «comprobado» cita archivo:línea contra `82291af3`, sin ejecutar tests)
 
 ## Cómo se usa
 - Un informe de revisión entra como bloque nuevo. Cada hallazgo: gravedad (serio / medio / menor), historia que lo cierra y estado.
@@ -15,23 +15,23 @@
 | 1 | La réplica de región nunca olvida | serio | 029 | Cerrado |
 | 2 | `Take` lanza en `Build`; topes sin origen en `data/` | serio | 030, 031 | Cerrado |
 | 3 | Filtro de versión descarta trozos de región tras la instantánea | serio | 028 | Cerrado |
-| 4-6 | `Declare` devuelve instancia nueva; `PublicationApplied` reevalúa siempre; asignaciones por fotograma | medio | 032 | En curso (Implementada) |
-| 7-9 | `PolylineOf` con eje vacío; comentario obsoleto; `Types[0]` sin guarda | medio | 033 | En curso (Implementada) |
+| 4-6 | `Declare` devuelve instancia nueva; `PublicationApplied` reevalúa siempre; asignaciones por fotograma | medio | 032 | Cerrado (r856: herramientas 032 Hecha) |
+| 7-9 | `PolylineOf` con eje vacío; comentario obsoleto; `Types[0]` sin guarda | medio | 033 | Cerrado (r856: herramientas 033 Hecha) |
 
 ## Revisión r295 (render y valle; 2026-12-18)
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 1 | Sombreador multiplica el color por la textura base | serio | 028b-2 (CA-H028b-9) | En curso (Implementada) |
-| 2 | Mipmaps del mapa de color | serio | 028b-2 (CA-H028b-8) | En curso (Implementada) |
-| 3-4 | Almacenamiento, formato, muestras y trama del campo de caminos | serio | 023b (contrato del campo, aprobado 2026-12-19; camino en obras = fantasma) | Abierto (023b Bloqueada) |
+| 1 | Sombreador multiplica el color por la textura base | serio | 028b-2 (CA-H028b-9) | Cerrado en el código (r856: criterio marcado; falta captura) |
+| 2 | Mipmaps del mapa de color | serio | 028b-2 (CA-H028b-8) | Cerrado en el código (r856: criterio marcado; falta captura) |
+| 3-4 | Almacenamiento, formato, muestras y trama del campo de caminos | serio | 023b (contrato del campo, aprobado 2026-12-19; camino en obras = fantasma) | Cerrado en el código (r856: 023b-1 y 023b-2 Implementadas; faltan capturas y medida) |
 | 5 | `RoadFieldTracker.Update` solo al cambiar la publicación | medio | 023c (CA-H023c-5) | Cerrado (2026-12-25, r810) |
-| 6 | Foco de la subida estático | medio | 032 (render) | En curso (Implementada) |
-| 7 | Teclas de la cámara con un campo de texto | medio | 034 (render) | En curso (Implementada) |
-| 8, 10 | Asignaciones de `StepClock.Frame`; `Effective`/`Clip` repetidos | medio | 033 (render) | En curso (Implementada) |
+| 6 | Foco de la subida estático | medio | 032 (render) | Cerrado (r856: render 032 Hecha) |
+| 7 | Teclas de la cámara con un campo de texto | medio | 034 (render) | Cerrado (r856: render 034 Hecha) |
+| 8, 10 | Asignaciones de `StepClock.Frame`; `Effective`/`Clip` repetidos | medio | 033 (render) | Cerrado (r856: render 033 Hecha) |
 | 9 | Asignaciones de la sonda | menor | 035 (render) | Cerrado (035 Implementada, 2026-12-19: 48 B por fotograma, ni sonda ni cámara reservan; picos de 17-323 KB sin localizar, historia aparte por perfilar) |
-| 11 | Texto del reloj no se recompone al cambiar de idioma | menor (latente) | sugerencia de 027b | Abierto (sin historia: disparador = el selector de idioma) |
+| 11 | Texto del reloj no se recompone al cambiar de idioma | menor (latente) | textos-traducibles 028 | Abierto (Lista) |
 | 12 | `RoadFieldTile.Generate` sin cota y con LINQ | medio | 023c (CA-H023c-6) | Cerrado (2026-12-25, r810) |
-| 13 | Duplicación en `Terrain3DView`/`UploadLayout` | menor | 036 | Abierto (Bloqueada) |
+| 13 | Duplicación en `Terrain3DView`/`UploadLayout` | menor | 036 | Cerrado en el código (r856: CA-H036-1 y 2 marcados; faltan medida y captura) |
 | 14 | Recorte vertical tras picos de +200 m | menor | 036 | Abierto (Bloqueada) |
 
 ## Medidas abiertas de rendimiento (no son revisión, pero bloquean cerrar)
@@ -49,12 +49,12 @@ Informe: `2026-12-19-herramientas-028-033-especialista.md`.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
 | 1 | Sin guarda entre la profundidad de la réplica y la del publicador | medio | 035 (CA-H035-1) | Cerrado (035 Implementada, 2026-12-19; la réplica cuenta las capas llegadas) |
-| 2 | La réplica creada tras la instantánea completa nunca recibe el relieve | medio | 018b-1 (CA-H018b1-5) | Abierto |
-| 3 | Confirmar captura otros trozos que `Declare` | medio | 035 (CA-H035-2) | Ya no se sostenía (`Confirm` llama a `FinishStroke()` antes); test de regresión en 035 |
+| 2 | La réplica creada tras la instantánea completa nunca recibe el relieve | medio | 018b-1 (CA-H018b1-5) | Cerrado en el código (r856: CA-H018b1-5 marcado con test, 018b-1b Implementada) |
+| 3 | Confirmar captura otros trozos que `Declare` | medio | 035 (CA-H035-2) | Cerrado (r856: ya no se sostenía, `Confirm` llama a `FinishStroke()` antes; test de regresión en 035, Hecha) |
 | 4 | `ForgetOutside` reserva memoria en cada `Apply` | menor | 035 (CA-H035-3) | Cerrado (035) |
 | 5 | Sin test de «una sola copia por capa» | menor | 035 (CA-H035-4) | Cerrado (035, comprobado por mutación) |
 | 6 | El test de fusión no fuerza la fusión | medio | 035 (CA-H035-5) | Cerrado (035, comprobado por mutación) |
-| 7 | `Signature` por referencia: un host que republique la red cada paso reevaluaría siempre | menor | 018b-1 (comprobarlo al montar el host) | Abierto |
+| 7 | `Signature` por referencia: un host que republique la red cada paso reevaluaría siempre | menor | 018b-1 (comprobarlo al montar el host) | Cerrado (r856: la red se republica solo si cambia su revisión, `RoadNetworkPublisher.cs:42`) |
 | 8 | Eje degenerado `Start == End`: `CaptureRoadReader.PolylineOf` lanza `ArgumentException` (defecto real, hallado por r312) | medio | 036 (herramientas) | Cerrado (036 Implementada, 2026-12-19) |
 
 ## Revisión independiente de herramientas 017a-036 (r322, 2026-12-19)
@@ -62,8 +62,8 @@ Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 03
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
 | 14 | Con el diálogo de descartar abierto el teclado sigue actuando (CA-H017b-4 sin cumplir); ya ocurre: «Descartar» se activa en cuanto hay plano (r722) | medio | 018b-2c | Cerrado en el código: `DialogInputGuard.cs:31-51`, montado en `ValleyView.cs:194-210`; lo consultan `CameraNode.cs:90,173,207` y `RoadToolNode.cs:201` (018b-2c Implementada: falta que el usuario lo mire) |
-| 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | con el hallazgo 11 de r295 (disparador: el selector de idioma) | Abierto |
-| 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Abierto |
+| 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | textos-traducibles 028 (con el hallazgo 11 de r295) | Abierto (Lista) |
+| 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Cerrado (r856: la profundidad se comprueba una vez por trozo y sin copiarlo, `RegionMirror.cs:97-125`) |
 | 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | herramientas-de-trazado 091 | Cerrado (2026-12-25, r808) |
 
 ## Revisión previa de r343 (herramientas 018b-1a; 2026-12-19)
@@ -107,8 +107,8 @@ Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 
 | m4 | `ChangedThisStep` no siempre ascendente | menor (latente) | criterio CA-H029e-R1 | Abierto (criterio escrito) |
 | m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | Abierto (criterios escritos) |
 | m2, m3 | Coste por paso de `RoadWorkProcess` y `RoadFootprints.At` | menor | disparador de TD-463 y TD-469 (medir antes de tocar) | Abierto (apuntado) |
-| m1 | Deuda colgada de historias cerradas: reapuntar TD-465, 466, 477, 480, 496; cerrar TD-468 | contabilidad | la principal, registro de deuda | Abierto |
-| m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | decidido por el usuario (2026-12-19): la herramienta reajusta la curva antes de enviar el comando; se recoge en la historia de la herramienta de mover nodo | Decidido, falta historia |
+| m1 | Deuda colgada de historias cerradas: reapuntar TD-465, 466, 477, 480, 496; cerrar TD-468 | contabilidad | la principal, registro de deuda | Cerrado (r856: TD-466, 468, 477, 480 y 496 cerradas; TD-465 reescrita, con caminos 035) |
+| m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | decidido por el usuario (2026-12-19): la herramienta reajusta la curva antes de enviar el comando; se recoge en la historia de la herramienta de mover nodo | Decidido, falta historia (r856: fila propuesta para la épica herramientas-de-trazado, reclamada por r847) |
 | m11 | `ConnectivitySectors.ForEachCell` reserva un cierre por llamada | menor | descartado (motivo en el informe) | Descartado |
 
 ## Revisión independiente retroactiva de generación del mapa (r358, 2026-12-19)
@@ -129,9 +129,9 @@ Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios
 | 1 | La cota del agua de la cámara no la alimenta nadie (`CameraNode.cs:44-46`): «nunca bajo el agua» no actúa en el juego | medio | render 038 (antes o junto a render 026) | Cerrado por 038 (integrada 2026-12-19; captura pendiente del usuario) |
 | 2 | `GroundUnder` elige el suelo contra el techo conservador del agua (3×3 trozos), no la superficie bajo el cursor (latente hasta el 1) | medio | render 038 | Cerrado por 038b (integrada 2026-12-19; SurfaceAt nulo hasta tener agua por celda: criterio CA-H026-10; captura pendiente) |
 | 3, 4, 8 | Desplazamiento por bordes sin foco; `LineOfSight` a 1 m fijo y más allá del borde; `"no_tool"` duplicado | menor | render 039 (limpieza) | Abierto (Lista) |
-| 6, 10 | `Free()` inmediato del nodo anterior; dos clases `TerrainRenderGridTests` | menor | criterios CA-H036-R1 y R2 | Abierto (criterios escritos) |
+| 6, 10 | `Free()` inmediato del nodo anterior; dos clases `TerrainRenderGridTests` | menor | criterios CA-H036-R1 y R2 | Cerrado en el código (r856: CA-H036-R1 y R2 marcados, 036 Implementada) |
 | 5 | Cuatro alturas del sombreador por el camino lento (`terrain_surface.gdshader:548-551`) | menor | medir con la sonda antes de decidir; descartar si no se nota | Abierto (apuntado) |
-| 7 | Valores de diseño de la marca de la órbita en el código (`PivotMarker.cs:10-12`) | menor | TD-519 (deuda: llevarlos a `data/` con la historia de colores de la interfaz) | Apuntado en la deuda |
+| 7 | Valores de diseño de la marca de la órbita en el código (`PivotMarker.cs:10-12`) | menor | TD-519 (deuda: llevarlos a `data/` con la historia de colores de la interfaz) | Cerrado (r856: TD-519 cerrada, pagada en herramientas 107) |
 | 9 | Segunda instantánea completa tras `Built` no reconstruye | menor (latente) | descartado hasta que exista la carga en sesión | Descartado |
 
 ## Revisión independiente retroactiva de montaje y guardado (r396, 2026-12-19)
@@ -162,32 +162,32 @@ No revisado a fondo: el interior del cargador (`ContentLoader`, `SchemaValidator
 Informe: `auditoria-spikes-2026-12-19.md`. Dos prototipos con PROCEED (`geometria-uniones`, `alineacion-trazado`) llegaron al ADR y a la especificación pero no a una historia: el dibujo de caminos salió sin curvas, uniones ni imán. Regla nueva: `.claude/rules/spikes.md` y `tools/comprobar-spikes.ps1` (hoy 45 hallazgos heredados, modo aviso).
 | # | Hueco | Gravedad | Historia o destino | Estado |
 |---|---|---|---|---|
-| H1 | Imán, guías A1-A4, curva, trazo libre y fantasma con uniones: ninguna historia de presentación (la geometría 004, 006, 009-012, 020, 021 está hecha) | serio | historias 038-049 de herramientas-de-trazado (sesión r413) | Abierto (r413 escribiéndolas) |
-| H2 | La red no guarda ni publica las piezas de las uniones: render 022 pinta por eje y ancho, sin plataforma ni esquinas redondeadas | serio | 2 historias: publicar las piezas y render 022b (campo de distancias desde ellas) | Abierto (por escribir) |
-| H3 | El aspecto aprobado (borde irregular y textura de tierra, K8) no es criterio de la 023b | medio | criterio nuevo en render 023b | Abierto (por escribir) |
-| H4 | Alzado, Sendero y Editar caminos sin historias de pantalla | medio | herramientas-de-trazado, tras H1 (4-6 historias) | Abierto |
-| H5 | Canales, conductos y compuertas (S-7 a S-7e, ADR-0020) sin épica | medio | épica aplazada `obras-hidraulicas` | Abierto (decisión del usuario: crear carpeta/épica) |
-| H6 | Instancias (ADR-0018) y luz (ADR-0019) sin épica | medio | épicas aplazadas `render-de-instancias` y `luz-y-entorno` | Abierto (idem) |
-| H7 | Rutas a escala sin épica (6 `[PREGUNTA]` con disparador «primera historia de rutas») | menor | épica aplazada `rutas-y-transporte-de-colonos` | Abierto |
+| H1 | Imán, guías A1-A4, curva, trazo libre y fantasma con uniones: ninguna historia de presentación (la geometría 004, 006, 009-012, 020, 021 está hecha) | serio | historias 038-049 de herramientas-de-trazado (sesión r413) | Cerrado (r856: las historias existen y el trabajo se sigue en sus fichas) |
+| H2 | La red no guarda ni publica las piezas de las uniones: render 022 pinta por eje y ancho, sin plataforma ni esquinas redondeadas | serio | 2 historias: herramientas 052a y 052b (publicar las piezas) y render 023d (campo de distancias desde ellas) | Abierto (052a y 052b Lista; 023d Bloqueada) |
+| H3 | El aspecto aprobado (borde irregular y textura de tierra, K8) no es criterio de la 023b | medio | criterio nuevo en render 023b | Cerrado (r856: criterio escrito, CA-H023b2-3 en 023b-2) |
+| H4 | Alzado, Sendero y Editar caminos sin historias de pantalla | medio | herramientas-de-trazado, tras H1 (4-6 historias) | Abierto (r856: fila propuesta para la épica, reclamada por r847) |
+| H5 | Canales, conductos y compuertas (S-7 a S-7e, ADR-0020) sin épica | medio | épica aplazada `obras-hidraulicas` | Cerrado (r856: `production/epics/obras-hidraulicas.md` existe) |
+| H6 | Instancias (ADR-0018) y luz (ADR-0019) sin épica | medio | épicas aplazadas `render-de-instancias` y `luz-y-entorno` | Cerrado (r856: las dos épicas existen) |
+| H7 | Rutas a escala sin épica (6 `[PREGUNTA]` con disparador «primera historia de rutas») | menor | épica aplazada `rutas-y-transporte-de-colonos` | Cerrado (r856: la épica existe) |
 | H8 | Guías en Pasarela y al mover un nodo: «propuesta sin probar» sin destino | menor | pregunta en la épica `pasarelas` o fila D | Abierto |
-| H9 | `vida-de-un-colono/INFORME.md` sigue «PENDIENTE DEL USUARIO» aunque el índice lo da por decidido | menor | anotar la decisión en el informe | Abierto |
-| H10 | `prototypes/indice.md` lista 5 de 38 carpetas | menor | índice completo + tabla `## Destino` por spike | Abierto |
-| H11 | El aspecto de una unión con tramo curvo no se ha visto nunca | menor | captura en CA-H023c-8 (023d) | Abierto (por escribir) |
+| H9 | `vida-de-un-colono/INFORME.md` sigue «PENDIENTE DEL USUARIO» aunque el índice lo da por decidido | menor | anotar la decisión en el informe | Cerrado (r856: `prototypes/vida-de-un-colono/INFORME.md:47-49`) |
+| H10 | `prototypes/indice.md` lista 5 de 38 carpetas | menor | índice completo + tabla `## Destino` por spike | Abierto (r856: el índice ya está completo, pero 23 spikes siguen con «Destino completo: no») |
+| H11 | El aspecto de una unión con tramo curvo no se ha visto nunca | menor | captura en CA-H023c-8 (023d) | Abierto (023d Bloqueada) |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|
-| `TerraformingParameters` sin `required` en las dos claves de la región | 034 (herramientas) | En curso (r311) |
-| Conversión `PreviewResult → PlanSummary` y 4 capturas del panel | 018b-1 (nota) | Abierto |
-| Lista de subherramientas duplicada entre panel y `ToolSelector` | sin historia (limpieza, sugerencia de la 017b) | Abierto |
+| `TerraformingParameters` sin `required` en las dos claves de la región | 034 (herramientas) | Cerrado (r856: herramientas 034 Hecha) |
+| Conversión `PreviewResult → PlanSummary` y 4 capturas del panel | 018b-1 (nota) | Cerrado (r856: `RoadToolFeed.cs:187` usa `PlanSummary.Of`; las capturas son CA-H018b1-4 de la 018b-1b, pendiente del usuario) |
+| Lista de subherramientas duplicada entre panel y `ToolSelector` | herramientas 108 | Cerrado en el código (r856: `ToolPanel.cs:193` usa `ToolSelector.SubToolsOf`; 108 Implementada) |
 | `Publishers` con 6 parámetros (agrupar en un solo parámetro de montaje) | sin historia (deuda con disparador: la próxima historia que añada un publicador) | Abierto |
 
 ## Retro de interfaz (r436, 2026-12-20)
 Informe: `retro-interfaz-2026-12-20.md` (comandos, entidades, textos-traducibles y herramientas 013-018a: 0 serios, 1 medio, 1 menor).
 | # | Hallazgo | Gravedad | Historia o destino | Estado |
 |---|---|---|---|---|
-| M1 | Enter no termina el trazo si un botón tiene el foco (`GodotInputAdapter.cs:112-135`) | medio | herramientas 055 (`Lista`); la 018a-1 no pasa a `Hecha` hasta integrarla | Abierto |
-| m1 | La marca de texto ausente es `[[clave]]` en el código pero `⟦clave⟧` en ADR-0027 D3, la especificación, `pruebas.md`, el manifiesto y la ficha 006 | menor | `/propagate-design-change` de la principal (ADR aprobado; no toca código) | Abierto |
+| M1 | Enter no termina el trazo si un botón tiene el foco (`GodotInputAdapter.cs:112-135`) | medio | herramientas 055 (`Lista`); la 018a-1 no pasa a `Hecha` hasta integrarla | Cerrado en el código (r856: 055 Implementada; falta la captura CA-H055-3) |
+| m1 | La marca de texto ausente es `[[clave]]` en el código pero `⟦clave⟧` en ADR-0027 D3, la especificación, `pruebas.md`, el manifiesto y la ficha 006 | menor | `/propagate-design-change` de la principal (ADR aprobado; no toca código) | Cerrado (r856: ADR-0027 D3 dice `[[clave]]`, `adr-0027-traduccion.md:128`; la marca antigua solo queda en notas históricas) |
 
 ## Retro de núcleo (r435, 2026-12-20)
 Informe: `retro-nucleo-2026-12-20.md` (numeros-exactos, rejilla-del-terreno, geometria-compartida y bucle-y-hash: 1 serio, 0 medios, 1 menor). No leído: `CompoundJunction`, `JunctionLimits`, `ChannelWalker`/`ChannelResolve`, `SharedVertexList`; solo partes de `JunctionBuilder`, `JunctionElevation` y `StrokeFitting`.
@@ -262,7 +262,7 @@ Informe: `previa-r478-caminos-059.md` (rama `sesion/r478-caminos-059`, sin integ
 Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previa-r516-065a.md` (en repaso).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| D1 | Un extremo de trazo solo se une a otro camino si cae en su eje al milímetro; el redondeo de la 039 lo saca del eje y salen `overlap`/`node_spacing` (`end_on_node`, `complex_grid`, `complex_branch`) | medio | historia 069 (Lista, condicionada a ampliar ADR-0016 D10 y regla 11; umbral decidido por el usuario el 2026-12-21: superficies que se tocan) | Abierto |
+| D1 | Un extremo de trazo solo se une a otro camino si cae en su eje al milímetro; el redondeo de la 039 lo saca del eje y salen `overlap`/`node_spacing` (`end_on_node`, `complex_grid`, `complex_branch`) | medio | historia 069 (Lista, condicionada a ampliar ADR-0016 D10 y regla 11; umbral decidido por el usuario el 2026-12-21: superficies que se tocan) | Cerrado en el código (r856: 069 Implementada) |
 | D2 | Una diagonal que cruza dos veces un lazo forma un anillo de dos nodos: se rechaza con `min_ring`, pero sus uniones de cuatro ramas no dibujan plataforma (CA-H065a-4) | menor | Descartado con motivo (decisión del usuario, 2026-12-21): el plano sale rojo y no se puede construir, así que la plataforma que falta no se ve en ningún caso válido | Cerrado |
 | D3 | Las marcas del fantasma dibujan los clics crudos, no el eje redondeado: se separan del camino en cada arco | menor | Se deja por ahora (decisión del usuario, 2026-12-21): las marcas muestran lo que se clicó; se revisa al cerrar el diseño de curvas (nodos al inicio y fin de cada curva) | Aplazado (revisar con las curvas) |
 | F-1 | `tools/comprobar-epicas.ps1` da por aplazada cualquier ficha cuyo número aparece en `pasarelas.md` y no avisa de que falta la fila de `guardado-y-carga` 018 en su tabla (previa r537, 2026-12-21) | menor | arreglo del script (principal; `tools/`) | Abierto |
@@ -271,8 +271,8 @@ Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previ
 Informes: `previa-r556-063.md`, `previa-r543-072.md`, `previa-r553-073.md`, `previa-r545-042.md`, `previa-r549-050.md` (todos APROBADA, 0 abiertos; arreglos hechos en rama).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| P63-1 | `PreviewWorker.Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:20`, vía `HostedGame.RoadWorld`) y en `PlanMarkModel(worker = null)` (`PlanMarkModel.cs:83`): alguien podría volver a dejar un hilo sin dueño sin que un Grep del nombre lo vea | menor | historia S futura que haga obligatorio el trabajador en los dos sitios y que los tests pasen el suyo (2-3 archivos, entre ellos `HostedGame.cs`); sin ficha todavía | Abierto (menor, sin disparador: se escribe al tocar `HostedGame.cs` o `PlanMarkModel.cs`) |
-| P72-1 | La rampa de unión en curva cerrada se mide en los bordes por la distancia del eje (límite conocido de la 073) | menor | TD-530 | Anotado como deuda |
+| P63-1 | `PreviewWorker.Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:20`, vía `HostedGame.RoadWorld`) y en `PlanMarkModel(worker = null)` (`PlanMarkModel.cs:83`): alguien podría volver a dejar un hilo sin dueño sin que un Grep del nombre lo vea | menor | herramientas 106 | Abierto (Lista) |
+| P72-1 | La rampa de unión en curva cerrada se mide en los bordes por la distancia del eje (límite conocido de la 073) | menor | TD-530 | Cerrado (r856: TD-530 cerrada) |
 | P50-1 | Un clic intermedio enganchado a un nodo pierde su ancla al redondearse; el quiebro en modo curva debe redondearse (I6) | medio | CA-H043-5b (043) y CA-H051-7 (051) | Escrito en las fichas |
 
 ## Previa de caminos 057 (r481, 2026-12-20)
@@ -283,7 +283,7 @@ Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integ
 | m1 | `RoadPlanJunctions.cs:102`: `BuiltStops` cambia lo que ve el evaluador sin test dirigido | menor | arreglo en r459 | Cerrado (a6e40f57, APROBADA) |
 | m2 | `RoadPlanRamps.cs:54-55`: una pieza que acaba donde su tramo ya pasó se queda sin rampa (latente) | menor | historia 061 | Cerrado (061 Hecha; `RoadPlanRamps.cs:241-248`) |
 | m3 | `RoadPlanEvaluator.cs`: el control de separación cuenta paradas en las que la construcción ya no pone nodo (anterior a la rama) | menor | historia 061 | Cerrado (061 Hecha; `RoadPlanEvaluator.cs:167`, `:298`) |
-| d2 (previa r478) | CA-H059-3 queda PARCIAL: el peor clic de 600 m cuesta 0,93 ms con la máquina libre, 1,8-2,1 ms en uso normal, 2,5 ms con 12 de 24 hilos ocupados | decisión | **Decidido por el usuario (2026-12-20): hacer ya una historia de hilos** → historia 062 (Bloqueada: `[PREGUNTA]` de arquitectura sobre el ADR de hilos). Los tests `Slow` del clic pueden fallar con la máquina cargada hasta entonces | Historia 062 |
+| d2 (previa r478) | CA-H059-3 queda PARCIAL: el peor clic de 600 m cuesta 0,93 ms con la máquina libre, 1,8-2,1 ms en uso normal, 2,5 ms con 12 de 24 hilos ocupados | decisión | **Decidido por el usuario (2026-12-20): hacer ya una historia de hilos** → historia 062 (Bloqueada: `[PREGUNTA]` de arquitectura sobre el ADR de hilos). Los tests `Slow` del clic pueden fallar con la máquina cargada hasta entonces | Cerrado en el código (r856: 062 Implementada) |
 
 ## Previa de caminos 062 (r486, 2026-12-20)
 Informe: `previa-r485-caminos-062.md` (rama `sesion/r485-caminos-062`, sin integrar).
@@ -291,7 +291,7 @@ Informe: `previa-r485-caminos-062.md` (rama `sesion/r485-caminos-062`, sin integ
 |---|---|---|---|---|
 | M1 | Dos tests lentos de la 059 (`PlanTriangulationSpeedTests.cs:85` y `:120`) exigen 2 ms del fotograma a un trabajo que ya corre en el trabajador; con carga dan 2,1-2,3 ms y dejan roja la batería completa | medio | arreglo en r485: que midan el trabajador contra D7 (p95 < 100 ms) e impriman la cifra | Cerrado en r485 (db63e13d) |
 | m2 | `PreviewWorker.Run` y `ThreadPreviewExecutor.Start` (`:102`, `:221`) no protegen el trabajo: una excepción mata el hilo y cierra el juego (hoy los clientes capturan todo) | menor | arreglo en r485 con test | Cerrado en r485 (d11f45e0) |
-| m3 | Nadie apaga el hilo con la partida; `Join` sin tiempo máximo; carril «calculando» tras `Dispose`; fuga de `CancellationTokenSource` | menor | historia 063 (Bloqueada hasta integrar la 062); ficha 062 deja CA-H062-4 `[x]` solo para herramienta y ejecutor | Historia 063 (Lista) |
+| m3 | Nadie apaga el hilo con la partida; `Join` sin tiempo máximo; carril «calculando» tras `Dispose`; fuga de `CancellationTokenSource` | menor | historia 063 (Bloqueada hasta integrar la 062); ficha 062 deja CA-H062-4 `[x]` solo para herramienta y ejecutor | Cerrado en el código (r856: 063 Implementada) |
 
 ## Previa de caminos 018b-1b (r490, 2026-12-20)
 Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin integrar; rama `sesion/r489-caminos-018b-1b`, sin integrar).
@@ -305,19 +305,19 @@ Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin i
 Informe: `previa-r738-terreno-093b.md` (APROBADA, integrada).
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 1 | Anterior a la rama (087): el trabajo que compara la herramienta al confirmar incluye las horas de preparar acopios; si cambia su sitio libre puede frenar la confirmación por existencias, que la regla 4 excluye | medio (sin reproducir) | herramientas-de-trazado 104 (usuario, 2026-12-24: se sacan de la comparación) | Abierto |
+| 1 | Anterior a la rama (087): el trabajo que compara la herramienta al confirmar incluye las horas de preparar acopios; si cambia su sitio libre puede frenar la confirmación por existencias, que la regla 4 excluye | medio (sin reproducir) | herramientas-de-trazado 104 (usuario, 2026-12-24: se sacan de la comparación) | Cerrado en el código (r856: 104 Implementada, `TerrainPlanController.cs:392-397`) |
 | 2 | Falta un criterio que confirme una zanja en una partida real: si los sustratos del evaluador y los de la validación no son la misma lista, todo se rechazaría con `ResultChanged` | medio (sin reproducir) | comprobado en la previa de la 088c (r740): misma lista, la zanja se confirma | Cerrado |
 
 ## Previa de la 088c (r740, 2026-12-24)
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
 | M1 | Sin herramienta abierta la zanja sin confirmar seguía dibujada | medio | arreglado en la rama | Cerrado |
-| 2 | Anterior a la rama: Caminos deja su plano a la vista sin herramienta, y el plano de la otra herramienta no se atenúa ni se marca «pendiente» (regla 7, CA-03d) | medio | historia nueva (ficha en curso) | Abierto |
+| 2 | Anterior a la rama: Caminos deja su plano a la vista sin herramienta, y el plano de la otra herramienta no se atenúa ni se marca «pendiente» (regla 7, CA-03d) | medio | herramientas 094 y 095 | Cerrado en el código (r856: 094 y 095 Implementadas; faltan capturas) |
 
 ## Previas de la 069 y de la 044 (2026-12-21)
 
 - Previa r774-105/104 (2026-12-25): integradas. Hallazgo 2 (medio, abierto): las horas de preparar acopios frenan la confirmación de un camino; destino: historia herramientas-de-trazado 112 (Bloqueada por la rama r691, caminos 079b). Taludes y empalmes del punto siguiente, resueltos.
-- Previa r730-088b (2026-12-23): los dos de la rama, cerrados e integrados. Fuera de la rama, menor y abierto: `RoadToolFeed` / `RoadPlanController` calculan la región antes de recoger la confirmación (un plano devuelto falla un instante) y no está comprobado que los taludes de caminos quepan en la región; destino: la primera historia que toque `RoadToolFeed.cs`, que comprueba las dos cosas.
+- Previa r730-088b (2026-12-23): los dos de la rama, cerrados e integrados. Fuera de la rama, menor y abierto: `RoadToolFeed` / `RoadPlanController` calculan la región antes de recoger la confirmación (un plano devuelto falla un instante) y no está comprobado que los taludes de caminos quepan en la región; destino: la primera historia que toque `RoadToolFeed.cs`, que comprueba las dos cosas. **Cerrado en el código** (r856: `RoadToolFeed.cs:104-112` recoge la confirmación antes de declarar la región y `RoadPlanController.cs:81` suma el talud máximo a su alcance; 105 Implementada).
 - Previa r566-069: M1, m1-m4 cerrados en la rama (integrada). Riesgo residual de m4 → TD-531, historia herramientas-de-trazado 074 (Lista).
 - Previa r570-044, M1 (medio, abierto): en nodos y T de caminos curvos el anuncio toma la primera cuerda y el evaluador la tangente (`AxisBranch`). Cerrado en la rama de la 044 (línea siguiente).
 - Previa r570-044: M1 y M2 cerrados en la rama (integrada). P3 (medio, abierto): el anuncio en una T o punto del propio plano no lee el trazo ajustado; lo cierra la historia 046 (CA-H046-7).
@@ -333,3 +333,11 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | J3 | medio | Un anillo con curvas da «necesita al menos tres nodos» | herramientas 079b (rama r691) | Cerrado en geometría; falta la 079b (2026-12-25) |
 | J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |
 | J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Caminos cerrado (2026-12-25, 018b-2b-3); falta zanja (117) |
+
+## Pendiente de la principal en `production/epics/herramientas-de-trazado.md` (r856, 2026-12-26)
+La épica estaba reclamada por `r847`. Al liberarse:
+1. Filas nuevas (sin ficha; se escriben antes de repartir):
+   - `| — | Editar un camino en pantalla: mover un nodo (la herramienta reajusta la curva antes de enviar el comando, r357 m10), partir y desmantelar (r417 H4) | Presentation | UI | Por escribir | caminos 011 |`
+   - `| — | Alzado en pantalla: seguir el terreno o rasante fija y ajustes de altura (r417 H4) | Presentation | UI | Por escribir | caminos 006, 007 |`
+   - `| — | Trazar un sendero en pantalla (r417 H4) | Presentation | UI | Por escribir | caminos 014 |`
+2. Estado de filas existentes: 106 → Lista; 117 → Lista (tipo Integración); 085 → Lista (Integración); 083 → Bloqueada (r847); 075 → Bloqueada (079).
