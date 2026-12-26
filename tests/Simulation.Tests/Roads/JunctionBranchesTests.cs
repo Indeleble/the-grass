@@ -111,6 +111,33 @@ public sealed class JunctionBranchesTests
         Assert.True(rejected == 0, $"{rejected} rejected of {tried}");
     }
 
+    // CA-H130-1: a road shorter than the platform is still a road when the others at its node change.
+    [Theory]
+    [InlineData(Edit.Delete)]
+    [InlineData(Edit.Move)]
+    public void Edit_ARoadBesideOneShorterThanThePlatform_LeavesThemAPlatform(Edit edit)
+    {
+        // Drawn first, while its node was no junction.
+        var stub = Along(Node, new(27_759, 30_887));
+        var game = new CutUnfinishedRoadGame(Hillside);
+        game.Lay(stub);
+        game.Lay(PlanOf(3));
+        game.Lay(PlanOf(1));
+        game.Lay(PlanOf(2));
+        var alone = new CutUnfinishedRoadGame(Hillside);
+        alone.Lay(stub);
+        alone.Lay(PlanOf(3));
+        alone.Lay(PlanOf(1));
+        if (edit == Edit.Move)
+        {
+            alone.Lay(PlanOf(2, isMoved: true));
+        }
+
+        Assert.True(Applies(game, 2, edit));
+
+        Assert.Equal(LevelsAsked(alone), LevelsAsked(game));
+    }
+
     // CA-H126-2: the road is moved past others not begun, whose platform changes with it, on steep slopes and at any angle.
     [Fact]
     [Trait("Category", "Slow")]
@@ -153,7 +180,7 @@ public sealed class JunctionBranchesTests
         game.Run(StepsToBuild);
         afresh.Run(StepsToBuild);
 
-        // An end close to another road joins it instead.
+        // One close to another road joins it or goes on along it instead.
         if (!Draws(game, ends.Skip(finished)) || !EndsAt(game, moved))
         {
             return null;
@@ -174,8 +201,8 @@ public sealed class JunctionBranchesTests
         return game.Build(plan).Applied && game.Live.Count() == before + 1 && EndsAt(game, end);
     }
 
-    private static bool EndsAt(CutUnfinishedRoadGame game, Mm2 at) =>
-        game.Live.Any(section => game.Network.Node(section.End).Position == at);
+    private static bool EndsAt(CutUnfinishedRoadGame game, Mm2 at) => game.Live.Any(section =>
+        game.Network.Node(section.Start).Position == Node && game.Network.Node(section.End).Position == at);
 
     // CA-H126-3: past the junction the strip of the other is still in the way.
     [Theory]
@@ -390,7 +417,7 @@ public sealed class JunctionBranchesTests
             .OrderBy(target => target.Cell.Value),
     ];
 
-    private enum Edit
+    public enum Edit
     {
         None,
         Delete,
