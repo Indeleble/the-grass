@@ -40,10 +40,13 @@ internal sealed class CutUnfinishedRoadGame
         var types = new CommandTypeRegistry();
         BuildRoads.Register(types);
         EditRoads.Register(types);
+        CancelRoads.Register(types);
         _queue = new CommandQueue(types, new EmitterTable([], []));
         _queue.RegisterHandler(new BuildRoadHandler(Network, Port, session.Terrain, Rules));
         _move = new MoveNodeHandler(Network, Port, session.Terrain, Rules);
         _queue.RegisterHandler(_move);
+        _queue.RegisterHandler(new DeleteSegmentHandler(Network, Port, Rules));
+        _queue.RegisterHandler(new CancelRoadHandler(Network, Port));
     }
 
     public RoadNetwork Network => _session.Roads.Network;
@@ -98,6 +101,10 @@ internal sealed class CutUnfinishedRoadGame
 
     public CommandOutcome Send(RoadPlan plan, PlanFingerprint seen) =>
         Send(BuildRoads.CommandOf(plan, [.. plan.Sections.Select(_ => RoadPlanMode.Straight)], seen));
+
+    public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
+
+    public CommandOutcome Cancel(RoadId road) => Send(new CancelRoadCommand(road));
 
     public PlanEvaluation PreviewMove(RoadNodeId node, Mm2 to) => _move.Preview(node, to);
 

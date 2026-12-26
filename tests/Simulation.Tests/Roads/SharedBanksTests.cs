@@ -194,6 +194,73 @@ public sealed class SharedBanksTests
         Assert.Equal(before, game.Hash());
     }
 
+    // CA-H123-1: the ground ends as if only what is left had been drawn.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Delete_ASectionThatSharedBanksWithTheNext_LeavesTheLevelsOfTheNextAlone(bool deletesTheFirst)
+    {
+        var game = new CutUnfinishedRoadGame(Mound);
+        var road = new RoadId(game.MustBuild(Bent(West, Middle, East)).ResultValue);
+        var ends = game.Live.ToList();
+
+        Assert.True(game.Delete(ends[deletesTheFirst ? 0 : 1].Id).Applied);
+
+        var alone = new CutUnfinishedRoadGame(Mound);
+        var left = new RoadId(alone.MustBuild(deletesTheFirst ? Bent(Middle, East) : Bent(West, Middle)).ResultValue);
+        Assert.Equal(alone.LevelsOf(left), game.LevelsOf(road));
+    }
+
+    // CA-H123-2: at a node, two roads leave banks to each other as well. Narrow and shallow, or they would tread on the
+    // other one past the node.
+    [Fact]
+    public void Cancel_ARoadThatSharedBanksWithAnother_LeavesTheLevelsOfTheOtherAlone()
+    {
+        static int Low(int x, int z) => Mound(x, z) == 0 ? 0 : 2 * Metre / 5;
+        var node = new Mm2(33_000, 31_000);
+        var next = Graded(node, new(55_000, node.Z), Grade, 1_500);
+        var alone = new CutUnfinishedRoadGame(Low);
+        var expected = alone.LevelsOf(new(alone.MustBuild(next).ResultValue));
+        var game = new CutUnfinishedRoadGame(Low);
+        var first = new RoadId(game.MustBuild(Graded(new(11_000, node.Z), node, Grade, 1_500)).ResultValue);
+        var second = new RoadId(game.MustBuild(next).ResultValue);
+        Assert.NotEqual(expected, game.LevelsOf(second));
+
+        Assert.True(game.Cancel(first).Applied);
+
+        Assert.Equal(expected, game.LevelsOf(second));
+    }
+
+    // CA-H123-3: an order that had left nothing to the one given up keeps its own.
+    [Fact]
+    public void Delete_ASectionThatMadeNoBanksForTheNext_KeepsTheOrderOfTheNext()
+    {
+        var game = new CutUnfinishedRoadGame(Mound);
+        game.MustBuild(Bent(West, Middle, East));
+        var sections = game.Live.ToList();
+        var order = game.Network.WorkOrderOf(sections[0].Id);
+
+        Assert.True(game.Delete(sections[1].Id).Applied);
+
+        Assert.Equal(order, game.Network.WorkOrderOf(sections[0].Id));
+    }
+
+    // CA-H122-2, with the section that is moved gone round the node, away from the banks it made for the other.
+    [Fact]
+    public void Move_TheEndOfARoadToTheOtherSideOfItsNode_LeavesTheLevelsOfTheRoadDrawnThere()
+    {
+        var game = new CutUnfinishedRoadGame(Mound);
+        var road = new RoadId(game.MustBuild(Bent(West, Middle, East)).ResultValue);
+        var moved = new Mm2(44_000, 54_000);
+
+        var outcome = game.Move(game.NodeAt(West), moved);
+
+        Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id}");
+        var drawn = new CutUnfinishedRoadGame(Mound);
+        var same = new RoadId(drawn.MustBuild(Bent(moved, Middle, East)).ResultValue);
+        Assert.Equal(drawn.LevelsOf(same), game.LevelsOf(road));
+    }
+
     // A built road from west to east, another across it that is not begun, and a third one that cuts that far from the
     // junction. Returns whether the preview let it.
     private static bool AssertACutLeavesTheSameLevels(RoundMound mound, int east, int width)
