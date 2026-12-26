@@ -319,6 +319,26 @@ public sealed class CutUnfinishedRoadTests
             platform.Plane.HeightAt(CentreOf(cell)), game.LevelOf(cell)));
     }
 
+    // The end goes into a plateau too high and too wide for the batters of its cut to meet the ground, with no other
+    // order about.
+    [Fact]
+    public void PreviewMove_WhereItsBattersDoNotLand_SaysSoAndNotThatAnOrderIsInTheWay()
+    {
+        var game = new CutUnfinishedRoadGame((x, _) => x >= 8_000 ? 500 * Metre : 0);
+        var road = game.Lay(Graded(new(4_000, 12_000), new(4_000, 52_000), Ground));
+        var end = game.Network.Section(road).End;
+        var to = new Mm2(10_000, 52_000);
+        var before = game.Hash();
+
+        var evaluation = game.PreviewMove(end, to);
+
+        var reason = Assert.Single(
+            Assert.Single(evaluation.Parts).Reasons, cause => cause.Code == RoadPlanReasons.EarthworksRejected);
+        Assert.Equal(WorkOrderRejections.BatterDoesNotLand.Id, reason.Parameters[0]);
+        Assert.Equal(EditRoadRejections.NotBuildable, game.Move(end, to).Reason);
+        Assert.Equal(before, game.Hash());
+    }
+
     private static bool OverlapsAnOrder(PlanEvaluation evaluation) => evaluation.Parts.SelectMany(part => part.Reasons).Any(
         reason => reason.Code == RoadPlanReasons.EarthworksRejected
             && reason.Parameters[0] == WorkOrderRejections.OverlapsWorkOrder.Id);
