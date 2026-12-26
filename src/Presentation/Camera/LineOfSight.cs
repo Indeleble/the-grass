@@ -19,6 +19,10 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
     // A technical value, not a design one: the noise of the arithmetic.
     private const double RoundingM = 1e-6;
 
+    // Technical too: heights are read at single precision, so over a few microns one step of it reads as a cliff. A
+    // centimetre keeps that error to a few per cent, and no crest fits in it.
+    private const double MinAlongM = 0.01;
+
     private readonly double _cellSideM = ground.Layout.CellSideMetres;
     private readonly double _widthM = ground.Layout.WidthCells * (double)ground.Layout.CellSideMetres;
     private readonly double _depthM = ground.Layout.HeightCells * (double)ground.Layout.CellSideMetres;
@@ -89,8 +93,8 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
         {
             _spacingM = cellSideM / 2;
             _halfCellM = _spacingM;
-            _lineXM = TerrainPicker.NextLine(view.PivotX, directionX, 0, cellSideM, out _stepXM);
-            _lineZM = TerrainPicker.NextLine(view.PivotZ, directionZ, 0, cellSideM, out _stepZM);
+            _lineXM = TerrainPicker.NextLine(view.PivotX, directionX, MinAlongM, cellSideM, out _stepXM);
+            _lineZM = TerrainPicker.NextLine(view.PivotZ, directionZ, MinAlongM, cellSideM, out _stepZM);
         }
 
         public double Next()
