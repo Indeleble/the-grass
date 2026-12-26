@@ -12,7 +12,7 @@ public interface IOrganicMatterInput
 }
 
 /// <summary>What takes the organic matter while there is no soil system: it only adds it up.</summary>
-public sealed class AbsentSoilOrganicMatter : IOrganicMatterInput
+public sealed class OrganicMatterTally : IOrganicMatterInput
 {
     public long TotalUnits { get; private set; }
 

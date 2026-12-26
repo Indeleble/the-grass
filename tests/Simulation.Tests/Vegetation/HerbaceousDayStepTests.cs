@@ -318,9 +318,9 @@ public sealed class HerbaceousDayStepTests
     }
 
     [Fact]
-    public void AbsentSoil_AddsUpWhatItIsGiven()
+    public void Tally_AddsUpWhatItIsGiven()
     {
-        var soil = new AbsentSoilOrganicMatter();
+        var soil = new OrganicMatterTally();
 
         soil.Add(Cell, 68_535);
         soil.Add(Other, 5);

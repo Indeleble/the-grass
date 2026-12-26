@@ -98,7 +98,10 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
         Shape,
         new ProvisionalMoistureParameters
         {
-            NearWaterPct = percent, FullDistanceM = 4, ReachM = 12, DryGroundPct = percent,
+            NearWaterPct = percent,
+            FullDistanceM = 4,
+            ReachM = 12,
+            DryGroundPct = percent,
         });
 
     // Loam and clay in patches, with a river and what a big colony leaves on it.
