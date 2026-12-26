@@ -1,7 +1,7 @@
 # Historia 041: Los sistemas del terreno salen del constructor de la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso (sesión r838)
+> **Estado**: Implementada (2026-12-26, sesión r838; 5 archivos de producción)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -15,7 +15,7 @@
 
 ## Criterios de aceptación
 - [x] `SessionWorldSystems` monta agua, terraformación, caminos y vegetación, y da sus procesos y estados; `GameSession` solo la llama. (`ProcessOrderGoldenTests`, `GameSessionTests.Build_RegistersTheStatesByTheirWrappersAndSavesAtStepZero`)
-- [x] El constructor de `GameSession` baja de 88 a 65 líneas y el archivo de 320 a 300.
+- [x] El constructor de `GameSession` baja de 87 a 66 líneas y el archivo de 320 a 300.
 - [x] Los sustratos del mapa en orden de carga se resuelven en un solo sitio (`SessionTerraforming.SubstratesOf`); estaban repetidos en caminos y se iban a repetir en vegetación.
 - [x] Sin cambio de comportamiento: los tests de `Session` no se tocan y el hash es el de la 029.
 
@@ -29,3 +29,20 @@
 - src/Simulation/Session/SessionRoads.cs
 - src/Simulation/Session/SessionVegetation.cs
 
+## Evidencias
+**Tipo**: Lógica (refactor sin cambio de comportamiento).
+**Fallo inicial**: N/A: no hay comportamiento nuevo que probar. Los tests que lo cubren ya existían o son de la vegetación 029 y no se han tocado; `ProcessOrderGoldenTests` y `Build_RegistersTheStatesByTheirWrappers…` fallaban antes de montar la hierba (`Assert.Equal() Failure`, ver la 029).
+**Verde final** (2026-12-26): batería rápida: Presentation 2492 y Simulation 9878 pasan, 1 omitido, 0 fallan; las lentas de `Session` pasan. SimCli, semilla 1, día 1: 12:00 `1622e6deff71784a` y 24:00 `1ba03d3a9faf04ae`, iguales antes y después del refactor.
+
+## Revisión de código
+Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente antes de integrar) · Archivos: los cinco de «Archivos»
+1. Los estados de terraformación siguen entrando por `SessionStates.Hashed`: ese archivo está reclamado por r748 y no se ha tocado. El comentario de `SessionWorldSystems.States` lo dice.
+
+## Dependencias
+- Depende de: vegetación 029 (misma rama).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia el hash; va en el soak de la 029.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
