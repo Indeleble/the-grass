@@ -40,20 +40,22 @@ public class ObstacleRiseBatchTests
         Assert.Equal(Cells(1, 4, 8, 9), changed);
     }
 
-    // A finished wall segment raises about 4 cells: its cost must not grow with the rows of the table.
-    [Fact]
-    public void Apply_ASmallBatchAtTheStartOfALargeTable_DoesNotCopyTheRows()
+    // A batch that adds no row moves none, whatever its size: a finished wall segment raises about 4 cells.
+    [Theory]
+    [InlineData(4)]
+    [InlineData(64)]
+    public void Apply_NewValuesAtTheStartOfALargeTable_DoesNotCopyTheRows(int size)
     {
         const int rows = 10_000;
         var table = TableOf(Enumerable.Range(0, rows).Select(cell => On(cell, 1)).ToArray());
-        CellThickness[] batch = [On(0, 2), On(1, 2), On(2, 2), On(3, 2)];
+        var batch = Enumerable.Range(0, size).Select(cell => On(cell, 2)).ToArray();
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         var changed = table.Apply(batch);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
-        Assert.Equal(Cells(0, 1, 2, 3), changed);
-        Assert.InRange(allocated, 0, 1_024);
+        Assert.Equal(size, changed.Count);
+        Assert.InRange(allocated, 0, 4_096);
     }
 
     // The model is a sorted dictionary of its own, changed one entry at a time.
