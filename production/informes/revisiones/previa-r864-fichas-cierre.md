@@ -1,41 +1,35 @@
 # Revisión previa: r864-fichas-cierre (fichas, sin código)
 
-> **Fecha**: 2026-12-26 · **Sesión**: r865 (solo lectura, sin `dotnet` ni subagentes) · **Segunda pasada**: `673ffcd8..e727c762`
+> **Fecha**: 2026-12-26 · **Sesión**: r865 (solo lectura, sin `dotnet` ni subagentes) · **Tercera pasada**: `e727c762..2e7b2534`
 
 Veredicto: CON DEFECTOS
 
-Hallazgos abiertos: 7
+Hallazgos abiertos: 2
 
 Deuda solucionable pendiente: 0
 
-## Primera pasada: H1 a H11, cerrados
-H1 (excepción del usuario y épica `edicion-de-caminos`), H2 y H3 (134/134b y 135/135b, recuentos correctos), H4, H5, H6 (140 a 142 y filas), H7, H8, H9, H10 (143 y CA-133-5) y H11. `comprobar-epicas.ps1`: sin desfases. Las `[PREGUNTA]` no se cuentan.
+## Pasadas anteriores
+H1 a H11 (primera y segunda) y N1 a N7 (segunda), cerrados: N1 con un comando con la lista (137) y el rayado como unión (133); N2 con la 144 y CA-133-5/6; N3 con CA-143-4; N4 con CA-138-1/2 y CA-143-3; N5 con la 145; N6 con CA-141-4 y CA-142-2/5; N7 con CA-131-3. `comprobar-epicas.ps1`: sin desfases. Las `[PREGUNTA]` no se cuentan.
 
-## Criterios de núcleo (lo que se pide a `qa-tester`)
-137: comprobables salvo N2. 138: falta el resultado esperado (N4). 143: N3 y N4. CA de códec, hash y guardado, bien.
+## El defecto que dice ver la 146: es real
+`RoadFootprints.cs:55-56` solo da huella si el tramo tiene encargo. `Insert` lo deja sin él (`RoadNetwork.cs:346`) y `BuildRoadHandler.cs:241-248` solo vuelve a pedirlo para las partes de `CutsNotStarted`; `SplitSectionHandler` no lo pide nunca. La partida usa ese lector (`SessionWorldSystems.cs:25`), así que un camino construido y cortado desaparece de `At`, y con él de `ClosingSurroundings.IsRoad` y de `IsRoadOrWetPile`. Comprobado leyendo el código, sin ejecutarlo. Está hoy en `main`.
 
 ## Hallazgos nuevos
-**N1 · serio · CA-133-6 y CA-133-8, confirmar en orden de marcas cambia lo que se borra.** CA-6 solo cubre «tramo ya cubierto por un nodo marcado», no el orden inverso ni dos nodos vecinos. Unión con ramas A, B y C: marcar A y después el nodo envía `DeleteSegment(A)` y `DeleteNode`; al llegar este quedan dos tramos, así que se rechaza (CA-137-5) o, con la 138, **une B y C con un recto** en vez de borrarlos, distinto de lo que dijo el diálogo. Igual con dos uniones vecinas marcadas (el tramo común baja el grado de la segunda). Con la 143, además, borrar A funde B y C y sus ids mueren: las marcas siguientes caen en silencio por CA-9.
-Arreglo: criterios de que lo confirmado es exactamente lo rayado, en cualquier orden (p. ej. marcar un nodo absorbe las marcas de sus tramos y los nodos se envían antes, o un solo comando con la lista), con test de los tres casos; contar con la 143.
+**R1 · medio · CA-146-1, las pasarelas entrarían como camino.** Una pasarela nunca pide encargo: su superficie es vacía (`RoadPlanEvaluator.cs:229-232`). El criterio «ha empezado y no tiene encargo» la daría en `At` con toda su franja, y el cauce o la zanja bajo el tablero contarían como camino para el cierre, los acopios y los taludes. El resto del código la excluye del suelo (`RoadSurfaceCells.cs:65`).
+Arreglo: excluir las pasarelas sin encargo en CA-146-1 o 3, con su test. `RoadFootprints` no sabe hoy cuál lo es (necesita `IRoadDecks` o las reglas): recontar archivos (`SessionRoads.cs`, 2).
 
-**N2 · medio · CA-133-5 y CA-137-3, `BeingReplaced` sí se puede eliminar.** `RoadEliminations.CanEnd` (`EditRoadHandlers.cs:336-337`) lo admite salvo pasarela u obra nueva que no suelta su orden, `End` cancela esa obra, y caminos lo dice (`especificacion.md:256`). La 133 cita `CanEnd` como motivo del rechazo y la 137 lo rechaza mientras CA-1 pide «como `DeleteSegment`». Además, el tramo viejo y su obra nueva están vivos a la vez en el mismo nodo: «tramos vivos» clasifica un extremo en reemplazo como nodo de dos ramas, y una unión cuenta de más.
-Arreglo: seguir `CanEnd` (solo se rechaza `Dismantling`, pasarela terminada u orden que no se suelta), decir cómo cuenta un par viejo/obra nueva y añadir criterio con tramo en reemplazo.
+**R2 · medio · CA-138-2 y 138b, una obra que reemplaza a varios tramos.**
+(a) La simulación reconoce una obra de reemplazo porque comparte camino y un extremo con un tramo viejo (`RoadPlanEvaluator.cs:287-290`), y solo así impide cortarla (`:273-274`). En P-N1-N2-Q con tres caminos, si el de id menor es el del medio (se dibujó primero y luego se alargó), el recto P-Q no comparte camino con los viejos de P ni de Q. Una T lo parte antes de terminar la obra, los tres viejos apuntan a un tramo `Split`, y borrar uno lanza excepción en `RoadEliminations.End` (`Split` → `Cancelled`).
+Arreglo: en CA-138-2, el camino del recto es el de id menor **entre los dos tramos extremos de la serie** (no toca más archivos), con test de una T sobre el recto pendiente: `unfinished_road`.
+(b) CA-133-5 define la pareja «un tramo en reemplazo y su obra nueva». Con un recto que reemplaza a dos, marcar P-N puede rayar P-N y P-Q (N-Q vuelve a `Built`, como hace la simulación) o los tres. La ficha no lo dice.
+Arreglo: un criterio en la 138b que lo fije, con su test.
 
-**N3 · medio · CA-143-3, «un nodo de curva no se une» anula CA-143-1.** La única definición en la simulación es geométrica (`RoadPlanJunctions.cs:312-316`: dos ramas del mismo ancho que giran como mucho un giro suave). El caso principal, quitar la rama de una T sobre un camino recto, deja justo un nodo así: CA-1 pide unir y CA-3 lo prohíbe. La especificación (`:296`) no exceptúa las curvas.
-Arreglo: quitar CA-3 o definir «nodo de curva» de forma que no cubra ese caso, con test de ambos.
-
-**N4 · medio · CA-138-1 y CA-143-1, resultado sin definir.** (a) Dos tramos de **caminos distintos** que se tocan extremo con extremo: «del mismo camino» no dice cuál, ni si se unen. (b) El recto de la 138 sigue otro trazado: no dice si nace construido o con orden de obra, quedando los viejos `BeingReplaced` (como `MoveNodeHandler.Retire`). (c) En la 143, un tramo `Built` y otro `Cut`: no dice el estado del unido. Sin eso el test no sabe qué afirmar.
-Arreglo: fijar los tres en criterios (con `[PREGUNTA]` donde sea decisión).
-
-**N5 · medio · 142, faltan archivos de Presentation.** Sus cinco son de `Game` y `.po`. El panel se une a `RoadToolFeed` (`RoadToolSession.cs:22-28`) y su estado pasa por `ActivePanelSource`/`PanelPlanState`. Que en Editar Confirmar, Deshacer, Rehacer, Descartar, los botones activos y la cuenta de tramos salgan de las marcas es lógica de `Presentation` (con test), y ni la 133 (el alimentador solo «le pasa las publicaciones») ni la 140 la recogen. Son al menos 7.
-Arreglo: partir, con una historia de lógica antes de la 142.
-
-**N6 · menor · 141 y 142, confirmaciones.** CA-140-5 hace que Intro confirme las marcas y el diálogo llega en la 142: si la 141 conecta Intro, borra sin diálogo en el estado intermedio. Y CA-142-1 no pide la confirmación de «Descartar» (regla 7).
-Arreglo: Intro se conecta en la 142 (o se integran juntas) y criterio de Descartar.
-
-**N7 · menor · CA-131-3, nodo de dos caminos.** Con un nodo de unión compartido seleccionado, «el camino seleccionado» no está definido: el clic sobre un tramo de cualquiera de ellos puede ser CA-3 o CA-4.
-Arreglo: decir que cuentan todos (o cuál) y su caso de test.
+## Se resuelve en la `/story-readiness` de cada ficha (no cambia lo que se implementa)
+- 138: en CA-138-3, nombrar el cruce con otro camino como `not_buildable` (ya lo implica «como `MoveNodeHandler`»).
+- 143: límite a anotar. Las partes de una curva cortada son cuerdas, que CA-143-4 cuenta como rectas: pueden unirse al recto vecino y la curva ya no se borra sola.
+- 145: en CA-145-2, escribir que «unión que desaparece» es un nodo de 3 ramas o más que queda con menos de 3.
 
 ## Para la principal (fuera de la rama)
+- El defecto de la 146 está en `main`: anotarlo en `hallazgos-abiertos.md` con la 146 como destino (hoy `Borrador`, falta `qa-tester`).
 - `hallazgos-abiertos.md`: r417 H4 y r357 m10 con las fichas nuevas, al integrar.
 - herramientas 112 dice estar bloqueada por `r691-079b`, ya sin reclamo ni worktree: revisarla.
