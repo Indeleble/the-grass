@@ -24,8 +24,8 @@ El fallo se fuerza con un enganche `internal Action? AfterSources { get; init; }
 ## TD-489: qué no se hace
 El lecho sigue al terreno (`CpuWaterSolver.ApplyEdits`), que conserva el cambio aunque el paso falle: `Load` **no** deshace las cotas. La gemela no cambia: las aplica al correr el primer subpaso, sin nada que pueda fallar antes.
 
-## Archivos (4)
-`src/WaterGpu/GpuWaterSolver.cs`, `src/WaterGpu/GpuWaterBed.cs` (nuevo), `src/WaterGpu/GpuWaterBuffers.cs` (`DownloadBed`) y `src/Simulation/Water/WaterSources.cs` (la comprobación de celdas pasa a pública). Del arnés: `BeginFailureCases.cs` (nuevo), `GpuHarness.cs`, `SourceCases.cs`. Además, `StepClockTests.cs` en cuarentena y dos `.cs.uid` borrados.
+## Archivos (5)
+`src/WaterGpu/GpuWaterSolver.cs`, `src/WaterGpu/GpuWaterBed.cs` (nuevo), `src/WaterGpu/GpuWaterBuffers.cs` (`DownloadBed`), `src/Simulation/Water/WaterSources.cs` (la comprobación de celdas y `Cells` pasan a públicas) y `src/WaterGpu/GpuWaterCore.cs` (usa `Cells`; previa r841, H8). Del arnés: `BeginFailureCases.cs` (nuevo), `GpuHarness.cs`, `SourceCases.cs`. Además, `StepClockTests.cs` en cuarentena y dos `.cs.uid` borrados.
 
 ## Evidencias
 **Tipo**: Lógica. El arnés no es xUnit y necesita GPU: `dotnet test` no lo cubre. Se anotan los nombres de los casos y la orden `--case <name>` con que se pasan; el **Fallo inicial** es el mensaje del caso, con el enganche ya puesto para que compile. Casos: `begin-failure-invalid` (CA-1), `begin-failure-load` (CA-2), `rejected-keeps-the-bed` (CA-3) y `begin-failure-keeps-edits` (CA-4).
@@ -44,12 +44,13 @@ Arreglos de la previa r841, mismos pasos:
 - `--case` con los 6 casos de `BeginFailureCases`, `sources-beyond-the-map`, `channels-rejected`, `soil-rejected`, `sources-other-region`, `sources-006`, `sources-p2`, `sources-p9`, `sources-order`, `sources-many-arrivals`, `sources-overflow`, `int64-emulation`, `load-export`, `bed-overflow`, `sheet-reads`, `sheet`, `late-readback`, `owed-on-exit`, `save-gpu-load-cpu`, `summary-equals-twin`, `render-thread`, `invalid-in-game`, `surface-released`: 28 `PASS`.
 - `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` (solución y arnés) limpio.
 - Rápidas (`Category!=Slow`): Simulation 9884 pasan y 1 omitido; Presentation 2490 pasan. Lentas de `Water`: 40 pasan y 2 omitidas. `StepClockTests`: 13 de 13.
-- Sin soak ni punto del día 1: en `Simulation` solo cambia la visibilidad de una comprobación y sus guardas de null.
+- Sin soak ni punto del día 1: en `Simulation` solo cambia la visibilidad de una comprobación y de `Cells`, y sus guardas de null.
+- Tras H8 (refactor): los 63 casos del arnés sin contar los `measure-*` pasan (los tres sin cómputo, con `gl_compatibility`); `dotnet build TheGrass.sln` y arnés sin warnings; formato limpio en los dos archivos; rápidas: Simulation 9884 pasan y 1 omitido, Presentation 2490; lentas de `Water`: 40 pasan y 2 omitidas.
 
 ## Revisión de código
 Autorrevisión tras `comprobar-premisas.ps1` (sin hallazgos). La revisión independiente previa a integrar queda pendiente.
 - Las validaciones van antes de tocar nada; el `try` de `BeginStep` cubre cotas, fuentes, enganche y núcleo. `Load` marca el fallo antes de subir y lo borra al acabar.
-- Previa r841 (H1 a H7): cerrados en la rama; queda el repaso del revisor.
+- Previa r841 (H1 a H8): cerrados en la rama; queda el repaso del revisor sobre H8.
 - La comprobación de celda de `GpuWaterSources.AddGroup` queda como segunda guarda del búfer; desde el solver ya no se llega a ella.
 - `GpuWaterSolver.cs` sigue por encima de las 300 líneas orientativas (es la fachada de `IWaterSolver`); el lecho sale a `GpuWaterBed`.
 - Sin `using` sin uso en los `.cs` cambiados (comprobado leyendo).
