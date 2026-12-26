@@ -70,6 +70,8 @@ public sealed class DeferredRoadFootprints(IRoadFootprintReader target) : IRoadF
     public IRoadFootprintReader Target { get; set; } = target;
 
     public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) => Target.At(cell);
+
+    public bool IsRoad(CellIndex cell) => Target.IsRoad(cell);
 }
 
 /// <summary>
@@ -213,7 +215,7 @@ internal sealed class StoredReservationCarrier(ResourceState resources) : IReser
 public sealed class AutomaticStockpileGround(IRoadFootprintReader roads, Stockpiles stockpiles)
     : IAutomaticStockpileGround
 {
-    public bool IsRoadOrWetPile(CellIndex cell) => roads.At(cell).Count > 0 || IsWetStockpile(cell);
+    public bool IsRoadOrWetPile(CellIndex cell) => roads.IsRoad(cell) || IsWetStockpile(cell);
 
     private bool IsWetStockpile(CellIndex cell) =>
         stockpiles.Ids.Any(id =>

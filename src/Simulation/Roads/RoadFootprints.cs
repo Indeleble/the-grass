@@ -39,6 +39,13 @@ public sealed class RoadFootprints(
         ];
     }
 
+    public bool IsRoad(CellIndex cell)
+    {
+        ForgetStripsOfAnOlderNetwork();
+
+        return LiveOrdered().Any(id => Takes(TakenBy(id).Cells, cell));
+    }
+
     private static bool Takes(ImmutableArray<CellIndex> cells, CellIndex cell) => cells.BinarySearch(cell, ByCell) >= 0;
 
     // [PREGUNTA: aplicada la recomendada — a blocked section keeps what it was, one that is cut is built, and one
