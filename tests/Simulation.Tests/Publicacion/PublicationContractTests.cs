@@ -30,11 +30,12 @@ public class PublicationContractTests
     {
         var steps = new List<long>();
         var registry = new PublisherRegistry();
-        registry.Register(Writing("b.second", 2));
+        registry.Register(new FakePublisher(
+            "b.second", (in PublishContext _, PublicationWriter writer) => writer.AddEvent(2)));
         registry.Register(new FakePublisher("a.first", (in PublishContext context, PublicationWriter writer) =>
         {
             steps.Add(context.StepContext.Step);
-            writer.Add(1);
+            writer.AddEvent(1);
         }));
 
         Step(registry, completedSteps: 41).Run();
@@ -43,7 +44,7 @@ public class PublicationContractTests
         Assert.Equal([42L], steps);
         Assert.Equal(42, publication.Step);
         Assert.Equal(42, publication.FirstStep);
-        Assert.Equal([1, 2], publication.Rows<int>().ToArray());
+        Assert.Equal([1, 2], publication.Events<int>().ToArray());
     }
 
     [Fact]
