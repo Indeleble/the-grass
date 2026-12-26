@@ -1,7 +1,7 @@
 # Historia 018b-1b: La sesión de la herramienta en el valle (consulta en vivo)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-20, sesión r489; pendiente CA-H018b1-4, captura del usuario)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 3 y 4 · **ADR**: ADR-0011, ADR-0016 D7 (aprobados)
 > **Origen**: segunda mitad de la 018b-1 (recuento real, 2026-12-19, sesión r342). Los criterios CA-H018b-1, CA-H018b1-2 a CA-H018b1-5 de la ficha 018b-1 son los de esta historia.
@@ -77,3 +77,6 @@ Revisión independiente previa (r490, `production/informes/revisiones/previa-r48
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

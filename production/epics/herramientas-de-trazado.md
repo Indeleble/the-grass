@@ -64,17 +64,17 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 025 ★ | [Montaje de reglas y evaluador de caminos](../stories/herramientas-de-trazado/historia-025-montaje-de-reglas-y-evaluador-de-caminos.md) | Presentation + Game | Integración | Hecha | 015b-3, 016, montaje 019a-2 |
 | 017 | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Partida | en 017a y 017b |
 | 017p ★ | [Los perfiles de entrada de las herramientas, en datos](../stories/herramientas-de-trazado/historia-017p-perfiles-de-herramienta-en-datos.md) | Content (datos) | Datos | Hecha | 019b-1 (Hecha) |
-| 017a ★ | [Selector de herramientas](../stories/herramientas-de-trazado/historia-017a-selector-de-herramientas.md) | Game | UI | Implementada (capturas CA-H017a-4 pendientes) | 010; render 018 (Hecha), 019a (Implementada); en serie con render 019b |
-| 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Implementada (capturas por revisar; faltan la conversión `PreviewResult → PlanSummary` y 4 capturas con datos, en 018b-1) | 011, 012, 017a |
+| 017a ★ | [Selector de herramientas](../stories/herramientas-de-trazado/historia-017a-selector-de-herramientas.md) | Game | UI | Hecha | 010; render 018 (Hecha), 019a (Implementada); en serie con render 019b |
+| 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Hecha | 011, 012, 017a |
 | 018 | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Partida | en 018a y 018b |
 | 018a | [Trazar y dibujar el plano de un camino](../stories/herramientas-de-trazado/historia-018a-dibujar-el-plano-de-un-camino.md) | Game | UI | Partida | en 018a-1 y 018a-2 |
-| 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Implementada (captura CA-H018a1-3 pendiente) | 017b, render 019b; arreglos 028–031 |
+| 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Hecha | 017b, render 019b; arreglos 028–031 |
 | 018a-2a | [Modelo de marcas del plano (clase y texto de cada parte, sin Godot)](../stories/herramientas-de-trazado/historia-018a-2a-modelo-de-marcas-del-plano.md) | Presentation | Lógica | Hecha | 018a-1 |
-| 018a-2 ★ | [La validez del plano, a la vista](../stories/herramientas-de-trazado/historia-018a-2-validez-del-plano-a-la-vista.md) | Game | UI | Implementada (captura CA-H018a-5 pendiente) | 018a-1, 018a-2a |
+| 018a-2 ★ | [La validez del plano, a la vista](../stories/herramientas-de-trazado/historia-018a-2-validez-del-plano-a-la-vista.md) | Game | UI | Hecha | 018a-1, 018a-2a |
 | 018b | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-confirmar-y-seguir-la-orden.md) | Game | UI | Partida | en 018b-1 y 018b-2 |
 | 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Partida | en 018b-1a y 018b-1b |
 | 018b-1a | [Conversión del resultado de la consulta y réplica sin copias dobles](../stories/herramientas-de-trazado/historia-018b-1a-conversion-y-replica.md) | Presentation | Lógica | Hecha | 017b, 031, 035 |
-| 018b-1b | [La sesión de la herramienta en el valle (consulta en vivo)](../stories/herramientas-de-trazado/historia-018b-1b-sesion-de-la-herramienta-en-el-valle.md) | Game | UI | Implementada | 013b, 018a-2, 024, 025, render 029; 018b-1a |
+| 018b-1b | [La sesión de la herramienta en el valle (consulta en vivo)](../stories/herramientas-de-trazado/historia-018b-1b-sesion-de-la-herramienta-en-el-valle.md) | Game | UI | Hecha | 013b, 018a-2, 024, 025, render 029; 018b-1a |
 | 037 | [Una parte con aviso y con ajuste muestra el aviso](../stories/herramientas-de-trazado/historia-037-clase-de-una-parte-con-aviso-y-ajuste.md) | Simulation + Presentation | Lógica | Bloqueada (contar archivos) | 018b-1a |
 | 028 | [La región de la réplica no pierde trozos de versión vieja](../stories/herramientas-de-trazado/historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md) | Presentation | Lógica | Hecha | 015b-3, render 029 (hechas) |
 | 029 | [La réplica olvida lo que el publicador ya olvidó](../stories/herramientas-de-trazado/historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md) | Simulation + Presentation | Integración | Hecha | 028 |
@@ -87,10 +87,10 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 036 | [Eje degenerado en la lectura de la captura](../stories/herramientas-de-trazado/historia-036-eje-degenerado-en-la-lectura-de-la-captura.md) | Simulation | Lógica | Hecha | 033 |
 | 038 | [Las piezas de un plano de caminos (tramos, quiebros y uniones)](../stories/herramientas-de-trazado/historia-038-piezas-de-un-plano-de-caminos.md) | Simulation | Lógica | Hecha | — (en serie con 039 por `RoadPlanEvaluator.cs`) |
 | 039 | [Los quiebros del modo recto se redondean con el radio mínimo](../stories/herramientas-de-trazado/historia-039-quiebros-redondeados-con-el-radio-minimo.md) | Simulation + Presentation | Lógica | Hecha | — |
-| 040 | [El plano se dibuja con las piezas de la simulación](../stories/herramientas-de-trazado/historia-040-el-plano-se-dibuja-con-las-piezas.md) | Presentation + Game | UI | Implementada | 038, 039 |
-| 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Implementada | 039, 040 |
+| 040 | [El plano se dibuja con las piezas de la simulación](../stories/herramientas-de-trazado/historia-040-el-plano-se-dibuja-con-las-piezas.md) | Presentation + Game | UI | Hecha | 038, 039 |
+| 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Hecha | 039, 040 |
 | 041b | [La silueta discontinua de la parte ajustada](../stories/herramientas-de-trazado/historia-041b-la-silueta-de-la-parte-ajustada.md) | Presentation | UI | Lista | 041 |
-| 041c | [El texto del radio mínimo](../stories/herramientas-de-trazado/historia-041c-texto-del-radio-minimo.md) | Presentation | Datos | Implementada | — |
+| 041c | [El texto del radio mínimo](../stories/herramientas-de-trazado/historia-041c-texto-del-radio-minimo.md) | Presentation | Datos | Hecha | — |
 | 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Bloqueada (048) | 048 |
 | 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Bloqueada (051) | 051 |
 | 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Bloqueada (051) | 051 |
@@ -99,7 +99,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation + Presentation | Lógica | Bloqueada (caminos 079b, rama r691) | 079b |
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | — |
 | 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |
-| 116 | [El rechazo no culpa siempre al terreno](../stories/herramientas-de-trazado/historia-116-el-rechazo-no-culpa-siempre-al-terreno.md) | Presentation | Datos | Implementada | — |
+| 116 | [El rechazo no culpa siempre al terreno](../stories/herramientas-de-trazado/historia-116-el-rechazo-no-culpa-siempre-al-terreno.md) | Presentation | Datos | Hecha | — |
 | 117 | [La zanja en cola se ve en el mundo](../stories/herramientas-de-trazado/historia-117-la-zanja-en-cola-se-ve-en-el-mundo.md) | Presentation | Visual | Lista | 018b-2b-3 |
 | 118 | [Cruzar un camino con la obra empezada](../stories/herramientas-de-trazado/historia-118-cruzar-un-camino-con-la-obra-empezada.md) | Simulation | Integración | Bloqueada (114, terraformación 014b-4) | 114 |
 | 119 | [Un ancla a un tramo partido vale para su parte](../stories/herramientas-de-trazado/historia-119-un-ancla-a-un-tramo-partido-vale-para-su-parte.md) | Simulation | Lógica | Hecha | — |
@@ -117,23 +117,23 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 042 | [Los parámetros del imán y de las guías, en datos](../stories/herramientas-de-trazado/historia-042-parametros-del-trazado-en-datos.md) | Content (datos) | Datos | Hecha | — |
 | 043 | [El imán: punto resuelto y anclas a nodos y tramos](../stories/herramientas-de-trazado/historia-043-iman-punto-resuelto-y-anclas.md) | Presentation | Lógica | Hecha | 042, 050 |
 | 044 | [El anuncio antes del clic](../stories/herramientas-de-trazado/historia-044-anuncio-antes-del-clic.md) | Presentation | Lógica | Hecha | 043 |
-| 045 | [El imán en el valle: anillo del radio real, anuncio y Alt](../stories/herramientas-de-trazado/historia-045-iman-en-el-valle.md) | Game | UI | Implementada | 040, 043, 044 |
-| 046 | [El camino fantasma hasta el cursor, con sus uniones con lo construido](../stories/herramientas-de-trazado/historia-046-fantasma-hasta-el-cursor-y-uniones-con-lo-construido.md) | Presentation + Game | UI | Implementada | 038, 040, 043, 045 |
-| 046b | [El camino fantasma en el valle](../stories/herramientas-de-trazado/historia-046b-el-fantasma-en-el-valle.md) | Presentation + Game | UI | Implementada | 045, 046 |
+| 045 | [El imán en el valle: anillo del radio real, anuncio y Alt](../stories/herramientas-de-trazado/historia-045-iman-en-el-valle.md) | Game | UI | Hecha | 040, 043, 044 |
+| 046 | [El camino fantasma hasta el cursor, con sus uniones con lo construido](../stories/herramientas-de-trazado/historia-046-fantasma-hasta-el-cursor-y-uniones-con-lo-construido.md) | Presentation + Game | UI | Hecha | 038, 040, 043, 045 |
+| 046b | [El camino fantasma en el valle](../stories/herramientas-de-trazado/historia-046b-el-fantasma-en-el-valle.md) | Presentation + Game | UI | Hecha | 045, 046 |
 | 076 | [El coste del camino fantasma cabe en el presupuesto](../stories/herramientas-de-trazado/historia-076-el-coste-del-camino-fantasma-cabe-en-el-presupuesto.md) | Presentation | Lógica | Bloqueada (079 y 056) | 046, 056, 079 |
 | 077 | [Dónde van los nodos de un trazo con curvas](../stories/herramientas-de-trazado/historia-077-los-nodos-de-un-trazo-con-curvas.md) | Simulation | Lógica | Hecha | 039 |
 | 078 | [La red admite nodos de curva](../stories/herramientas-de-trazado/historia-078-la-red-admite-nodos-de-curva.md) | Simulation | Integración | Hecha | 077 |
 | 079b | [El contacto en el nodo de curva junto a un cruce no es solape](../stories/herramientas-de-trazado/historia-079b-el-contacto-en-el-nodo-de-curva-junto-a-un-cruce-no-es-solape.md) | Simulation | Lógica | Hecha | 078 |
 | 079b-3 | [La rama de una unión sigue más allá de su primer arco](../stories/herramientas-de-trazado/historia-079b-3-la-rama-de-una-union-sigue-mas-alla-de-su-primer-arco.md) | Simulation | Lógica | Hecha | — |
-| 079b-4 | [El cruce se dibuja hasta un cabo suelto más corto que su corte](../stories/herramientas-de-trazado/historia-079b-4-el-cruce-se-dibuja-hasta-un-cabo-suelto-corto.md) | Simulation | Lógica | Implementada | 079b |
+| 079b-4 | [El cruce se dibuja hasta un cabo suelto más corto que su corte](../stories/herramientas-de-trazado/historia-079b-4-el-cruce-se-dibuja-hasta-un-cabo-suelto-corto.md) | Simulation | Lógica | Hecha | 079b |
 | 079b-5 | [El trozo que sale de una unión no se reutiliza](../stories/herramientas-de-trazado/historia-079b-5-el-trozo-que-sale-de-una-union-no-se-reutiliza.md) | Simulation | Lógica | Hecha | 079b |
-| 079b-6 | [La plataforma es el contorno de todos los cabos sueltos juntos](../stories/herramientas-de-trazado/historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md) | Simulation | Lógica | Implementada | 079b-4 |
+| 079b-6 | [La plataforma es el contorno de todos los cabos sueltos juntos](../stories/herramientas-de-trazado/historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md) | Simulation | Lógica | Hecha | 079b-4 |
 | 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Lista | 041, 077, 078, 079b-5 |
 | 080 | [Borrar una curva de nodo único](../stories/herramientas-de-trazado/historia-080-borrar-una-curva-de-nodo-unico.md) | Simulation | Lógica | Borrador (bloqueada) | 079 |
 | 081 | [Confirmar con Intro o segundo clic, y deshacer con el derecho](../stories/herramientas-de-trazado/historia-081-confirmar-con-intro-y-segundo-clic-y-deshacer-con-el-derecho.md) | Presentation + Game | UI | Partida | en 081a y 081b |
-| 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Implementada | 018b-2a |
-| 081b | [Volver con Esc y clic derecho en el valle](../stories/herramientas-de-trazado/historia-081b-volver-con-esc-y-clic-derecho-en-el-valle.md) | Presentation + Game | UI | Implementada | 081a |
-| 082 | [Los planos que se cierran o se cruzan se dibujan enteros](../stories/herramientas-de-trazado/historia-082-los-planos-que-se-cruzan-se-dibujan-enteros.md) | Presentation | Lógica | Implementada | 040 |
+| 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Hecha | 018b-2a |
+| 081b | [Volver con Esc y clic derecho en el valle](../stories/herramientas-de-trazado/historia-081b-volver-con-esc-y-clic-derecho-en-el-valle.md) | Presentation + Game | UI | Hecha | 081a |
+| 082 | [Los planos que se cierran o se cruzan se dibujan enteros](../stories/herramientas-de-trazado/historia-082-los-planos-que-se-cruzan-se-dibujan-enteros.md) | Presentation | Lógica | Hecha | 040 |
 | 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Bloqueada | 078, r863 |
 | 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Lista | caminos 079b |
 | 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Lista | 081a |
@@ -145,11 +145,11 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088b | [Controlador de la zanja](../stories/herramientas-de-trazado/historia-088b-controlador-de-la-herramienta-de-terreno.md) | Presentation | Lógica | Hecha | 086, 087, 088a, 088b0 |
 | 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Hecha | 086, 087, 087a |
 | 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Hecha | — |
-| 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Implementada | 088b, 088b2, 088b3, render 020a |
+| 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Hecha | 088b, 088b2, 088b3, render 020a |
 | 088e | [Cancelar el último encargo de terreno, la lógica](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation | Lógica | Lista | 088b, 088c |
 | 088e2 | [Botón de cancelar y costes legibles](../stories/herramientas-de-trazado/historia-088e2-boton-cancelar-y-costes-legibles.md) | Presentation | Lógica | Lista | 088e |
-| 094 | [Sin herramienta abierta no se ve el plano de caminos](../stories/herramientas-de-trazado/historia-094-sin-herramienta-no-se-ve-el-plano-de-caminos.md) | Presentation | Lógica | Implementada | — |
-| 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Implementada | 094 |
+| 094 | [Sin herramienta abierta no se ve el plano de caminos](../stories/herramientas-de-trazado/historia-094-sin-herramienta-no-se-ve-el-plano-de-caminos.md) | Presentation | Lógica | Hecha | — |
+| 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Hecha | 094 |
 | 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Lista | 095 |
 | 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Lista | 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Lista | 087 |
@@ -160,7 +160,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088d3 | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3-muro-libre-en-el-valle.md) | Game | UI | Bloqueada (088d2 y 097) | 088d2, 097 |
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Bloqueada (terraformación 050c) | 050c |
 | 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3, 088d4) | 088d3, 088d4 |
-| 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Implementada | 088c |
+| 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Hecha | 088c |
 | 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Lista | 098 |
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Lista | 088c |
 | 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Lista | 099, 100 |
@@ -170,7 +170,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Lista | r747, 105 |
 | 108 | [Una sola lista de subherramientas](../stories/herramientas-de-trazado/historia-108-una-sola-lista-de-subherramientas.md) | Presentation | Lógica | Hecha | — |
 | 109 | [El arnés visual mira la ladera y las clases](../stories/herramientas-de-trazado/historia-109-el-arnes-visual-mira-la-ladera-y-las-clases.md) | Game | Lógica | Lista | — |
-| 107 | [El aspecto del plano sale de data](../stories/herramientas-de-trazado/historia-107-el-aspecto-del-plano-sale-de-data.md) | Presentation + Game | Datos | Implementada | — |
+| 107 | [El aspecto del plano sale de data](../stories/herramientas-de-trazado/historia-107-el-aspecto-del-plano-sale-de-data.md) | Presentation + Game | Datos | Hecha | — |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
 | 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Bloqueada (051, 040, 041) | 040, 041, 051 |
 | 049 | [Guías de alineación (lógica)](../stories/herramientas-de-trazado/historia-049-guias-de-alineacion-logica.md) | Presentation | Lógica | Bloqueada (042, 043); no prioritaria | 042, 043 |
@@ -181,38 +181,38 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 052b | [Publicar las piezas por trozo](../stories/herramientas-de-trazado/historia-052b-publicar-las-piezas-por-trozo.md) | Simulation | Lógica | Lista | 052a |
 | 053 | [Las guías en el valle: líneas cortas, icono, candado y teclas](../stories/herramientas-de-trazado/historia-053-guias-en-el-valle.md) | Game | UI | Bloqueada (049, 045); no prioritaria | 045, 049 |
 | 054 | [El valor escrito de una guía (J y su campo de texto)](../stories/herramientas-de-trazado/historia-054-valor-escrito-de-una-guia.md) | Game | UI | Bloqueada (053); no prioritaria | 053 |
-| 055 | [Enter termina el trazo aunque un botón tenga el foco (M1 de la retro de interfaz)](../stories/herramientas-de-trazado/historia-055-enter-con-un-boton-enfocado.md) | Game | UI | Implementada | — |
+| 055 | [Enter termina el trazo aunque un botón tenga el foco (M1 de la retro de interfaz)](../stories/herramientas-de-trazado/historia-055-enter-con-un-boton-enfocado.md) | Game | UI | Hecha | — |
 | 055b | [Comentarios de Intro con el diálogo abierto](../stories/herramientas-de-trazado/historia-055b-comentarios-de-intro-con-el-dialogo.md) | Game | Datos | Hecha | 055 |
 | 056 | [Cálculo incremental de las piezas del plano (M4 de la previa de la 038: 4,5 ms con 18 uniones)](../stories/herramientas-de-trazado/historia-056-calculo-incremental-de-las-piezas.md) | Simulation | Lógica | Lista | 038 |
 | 057 | [Un trazo que vuelve sobre sí mismo no pierde vértices al construirse (aviso de la 038)](../stories/herramientas-de-trazado/historia-057-trazo-que-vuelve-sobre-si-mismo-en-la-red.md) | Simulation | Lógica | Hecha | 038 |
 | 058 | [Los límites del trazo recto se construyen en un solo sitio (TD-527, M2 de la previa de la 040)](../stories/herramientas-de-trazado/historia-058-limites-del-trazo-recto-en-un-solo-sitio.md) | Presentation + Simulation | Lógica | Hecha | 040 |
-| 059 | [La triangulación del plano no produce tirones en trazos largos (m5 de la previa de la 040: 160 ms × 2 por clic en 600 m)](../stories/herramientas-de-trazado/historia-059-triangulacion-del-plano-sin-tirones.md) | Presentation + Game | Lógica | Implementada | 040 |
+| 059 | [La triangulación del plano no produce tirones en trazos largos (m5 de la previa de la 040: 160 ms × 2 por clic en 600 m)](../stories/herramientas-de-trazado/historia-059-triangulacion-del-plano-sin-tirones.md) | Presentation + Game | Lógica | Hecha | 040 |
 | 060 | [Partir un tramo conserva su encargo (TD-496, previa de la 057)](../stories/herramientas-de-trazado/historia-060-partir-un-tramo-conserva-su-encargo.md) | Simulation | Lógica | Descartada (TD-496 inalcanzable desde 010b-3, D78) | 057 |
 | 061 | [Tres detalles del plano tras la 057: rampa, separación y rama en arco (m2, m3, TD-478)](../stories/herramientas-de-trazado/historia-061-detalles-del-plano-tras-la-057.md) | Simulation | Lógica | Hecha | 057, 066, 065a (en paralelo con la 065b) |
-| 070 | [Una rama en arco sale de su nodo por la tangente (TD-478)](../stories/herramientas-de-trazado/historia-070-una-rama-en-arco-sale-por-la-tangente.md) | Simulation | Lógica | Implementada | 061 |
+| 070 | [Una rama en arco sale de su nodo por la tangente (TD-478)](../stories/herramientas-de-trazado/historia-070-una-rama-en-arco-sale-por-la-tangente.md) | Simulation | Lógica | Hecha | 061 |
 | 071 | [El coste del plano no cuenta dos veces el área de los cruces (TD-493)](../stories/herramientas-de-trazado/historia-071-el-coste-del-plano-no-cuenta-dos-veces.md) | Simulation | Lógica | Hecha | 061 |
 | 072 | [La rampa de unión respeta la pendiente máxima del tipo (TD-494)](../stories/herramientas-de-trazado/historia-072-la-rampa-de-union-respeta-la-pendiente-maxima.md) | Simulation + Presentation | Lógica | Hecha | 061 |
 | 073 | [La rampa de unión se mide también en los bordes del camino (m1 de la previa de la 072)](../stories/herramientas-de-trazado/historia-073-la-rampa-se-mide-tambien-en-los-bordes.md) | Simulation | Lógica | Hecha | 072 |
-| 062 | [El corte y la triangulación del plano se calculan fuera del hilo principal (CA-3 de la 059, decisión del usuario)](../stories/herramientas-de-trazado/historia-062-plano-calculado-fuera-del-hilo-principal.md) | Presentation + Simulation | Lógica | Implementada | 059, 040 |
+| 062 | [El corte y la triangulación del plano se calculan fuera del hilo principal (CA-3 de la 059, decisión del usuario)](../stories/herramientas-de-trazado/historia-062-plano-calculado-fuera-del-hilo-principal.md) | Presentation + Simulation | Lógica | Hecha | 059, 040 |
 | 063 | [El hilo de trabajo del plano tiene dueño y se apaga con la partida (m3 de la previa de la 062)](../stories/herramientas-de-trazado/historia-063-el-hilo-de-trabajo-tiene-dueno.md) | Game + Presentation | Lógica | Hecha | 062, 065b (y la 065a: en serie por `PlanMarkModel.cs` y `PlanDrawing.cs`) |
-| 064 | [Validación visual automática del trazado de caminos](../stories/herramientas-de-trazado/historia-064-validacion-visual-automatica-de-caminos.md) | Game + herramientas | Visual | Implementada | 018a-2, 040 |
+| 064 | [Validación visual automática del trazado de caminos](../stories/herramientas-de-trazado/historia-064-validacion-visual-automatica-de-caminos.md) | Game + herramientas | Visual | Hecha | 018a-2, 040 |
 | 065a | [Las tiras que pasan junto a sí mismas se parten](../stories/herramientas-de-trazado/historia-065a-las-tiras-que-pasan-junto-a-si-mismas-se-parten.md) (antes 065; partida tras la previa r509, M3) | Simulation + Presentation | Lógica | Hecha | 038, 040, 058, 066, 067 |
 | 065b | [El corte incompleto del plano se avisa](../stories/herramientas-de-trazado/historia-065b-el-corte-incompleto-del-plano-se-avisa.md) (sale de la 065) | Presentation + Game | Lógica + Visual | Hecha | 065a (en serie con la 063 por `PlanDrawing.cs`) |
-| 066 | [Un trazo que se cruza a sí mismo hace nodo](../stories/herramientas-de-trazado/historia-066-un-trazo-que-se-cruza-a-si-mismo-hace-nodo.md) | Simulation | Lógica | Implementada | 038, 058 |
-| 067 | [Nada del plano desaparece del dibujo](../stories/herramientas-de-trazado/historia-067-nada-del-plano-desaparece-del-dibujo.md) | Simulation | Lógica | Implementada | 066 (la 065a va después) |
+| 066 | [Un trazo que se cruza a sí mismo hace nodo](../stories/herramientas-de-trazado/historia-066-un-trazo-que-se-cruza-a-si-mismo-hace-nodo.md) | Simulation | Lógica | Hecha | 038, 058 |
+| 067 | [Nada del plano desaparece del dibujo](../stories/herramientas-de-trazado/historia-067-nada-del-plano-desaparece-del-dibujo.md) | Simulation | Lógica | Hecha | 066 (la 065a va después) |
 | 068 | [Dos quiebros muy cerrados en un tramo corto no dan una tira invertida](../stories/herramientas-de-trazado/historia-068-dos-quiebros-muy-cerrados-no-dan-tira-invertida.md) | Simulation | Lógica | Hecha | 066, 067 |
 | 068b | [Las curvas de dos quiebros muy juntos bajan del radio mínimo](../stories/herramientas-de-trazado/historia-068b-las-curvas-de-dos-quiebros-juntos-bajan-del-radio-minimo.md) | Simulation | Lógica | Lista | 068 |
 | 068c | [Un quiebro junto a un arco no se da por construible](../stories/herramientas-de-trazado/historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md) | Simulation | Lógica | Borrador | 068 |
-| 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Implementada | 065a |
+| 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Hecha | 065a |
 | 074 | [Los extremos del plano que se unen entre sí comparten una parada](../stories/herramientas-de-trazado/historia-074-los-extremos-que-se-unen-entre-si-comparten-una-parada.md) | Simulation | Lógica | Hecha | 069 |
 | 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Bloqueada | 069, 079b, 079, 079b-5, 074 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Partida | en 018b-2a, 018b-2b y 018b-2c |
-| 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Implementada | 018b-1b |
+| 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Hecha | 018b-1b |
 | 018b-2b | [Marca «en cola» y motivo del rechazo](../stories/herramientas-de-trazado/historia-018b-2b-marca-en-cola-y-rechazo.md) | Presentation + Game | UI | Partida | en 2b-1, 2b-2 y 2b-3 |
 | 018b-2b-1 | [Planos en cola y motivo, en la herramienta](../stories/herramientas-de-trazado/historia-018b-2b-1-cola-y-motivo-en-la-herramienta.md) | Presentation | Lógica | Hecha | 018b-2a |
-| 018b-2b-2 | [«En cola» y rechazo en el panel](../stories/herramientas-de-trazado/historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) | Game | UI | Implementada | 018b-2b-1 |
-| 018b-2b-3 | [Marca «en cola» en el mundo](../stories/herramientas-de-trazado/historia-018b-2b-3-marca-en-cola-en-el-mundo.md) | Game | UI | Implementada | 018b-2b-2 |
-| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Implementada | 081b |
+| 018b-2b-2 | [«En cola» y rechazo en el panel](../stories/herramientas-de-trazado/historia-018b-2b-2-en-cola-y-rechazo-en-el-panel.md) | Game | UI | Hecha | 018b-2b-1 |
+| 018b-2b-3 | [Marca «en cola» en el mundo](../stories/herramientas-de-trazado/historia-018b-2b-3-marca-en-cola-en-el-mundo.md) | Game | UI | Hecha | 018b-2b-2 |
+| 018b-2c | [El diálogo de descartar bloquea el teclado](../stories/herramientas-de-trazado/historia-018b-2c-teclado-bloqueado-con-el-dialogo-abierto.md) | Game | UI | Hecha | 081b |
 | 090 | [Partir el evaluador y las uniones del plano (TD-497)](../stories/herramientas-de-trazado/historia-090-partir-el-evaluador-y-las-uniones-del-plano.md) | Simulation | Lógica | Lista (espera 079b y 079) | 079b, 079 |
 | 091 | [El trazo de terreno tiene su propia separación de puntos](../stories/herramientas-de-trazado/historia-091-separacion-de-puntos-propia-del-terreno.md) | Presentation + Game | Lógica | Hecha | 088c, 089a |
 | 092 | [El clic ignorado por mezclar excavar y rellenar dice por qué](../stories/herramientas-de-trazado/historia-092-mensaje-del-clic-ignorado-en-terreno.md) | Presentation + Game | Lógica | Lista (tras 089b y 088d) | 089b, 088d |
@@ -228,7 +228,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 026 ★ | [Pausa y velocidades con el teclado](../stories/herramientas-de-trazado/historia-026-pausa-y-velocidades-con-el-teclado.md) | Presentation + Game | Integración | Hecha | render 019b |
 | 027 ★ | [Reloj y velocidad en pantalla](../stories/herramientas-de-trazado/historia-027-reloj-y-velocidad-en-pantalla.md) | Presentation + Game | UI | Partida | en 027a y 027b |
 | 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Hecha | 007 |
-| 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Implementada | 027a, 026 |
+| 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Hecha | 027a, 026 |
 
 ### Borrar un camino construido (r417 H4; en el MVP por decisión del usuario, 2026-12-26)
 Excepción al alcance congelado admitida por el usuario. Se borra por tramos: borrar un punto de dos tramos (138, 138b) queda aplazado. La 080 (curva de nodo único) completa el borrado de curvas: la regla 15 ya recoge lo que su ficha daba por falta.

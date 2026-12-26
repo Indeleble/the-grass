@@ -1,7 +1,7 @@
 # Historia 107: El aspecto del plano y de la marca de órbita sale de `data/`
 
 > **Épica**: herramientas-de-trazado
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Tipo**: Datos
 > **Origen**: deuda TD-519 (`.claude/rules/sesiones.md`, «Antes de integrar, todo lo solucionable»)
 
@@ -33,3 +33,6 @@
 
 ## Revisión de código
 Autorrevisión sin cambios obligatorios; falta la revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

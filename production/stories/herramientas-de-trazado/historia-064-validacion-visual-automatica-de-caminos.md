@@ -1,7 +1,7 @@
 # Historia 064: Validación visual automática del trazado de caminos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (sesión r498, 2026-12-20; antes Lista por decisión del usuario 2026-12-20: carpeta `tests/visual/` autorizada; objetivo: automatizar lo máximo y que la principal gaste los mínimos tokens)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación (Game, solo de desarrollo) + herramientas
 > **Tipo**: Visual / herramienta
 > **Estimación**: M
@@ -94,3 +94,6 @@ Autorrevisión (2026-12-20, sesión r498, tras el filtro sin modelo: premisas si
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

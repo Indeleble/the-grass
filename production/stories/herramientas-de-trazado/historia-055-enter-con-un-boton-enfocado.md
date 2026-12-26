@@ -1,6 +1,6 @@
 # Historia 055: Enter termina el trazo aunque un botón tenga el foco
 
-> **Épica**: herramientas-de-trazado · **Estado**: Implementada (sesión r794, rama `sesion/r794-herramientas-055`; antes Lista, 2026-12-24, sesión r759: 2 archivos de producción contados contra `main`; la guarda de Enter del diálogo ya está en `main`, no espera a r747) · **Capa**: Presentación (Game) · **Tipo**: UI · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación (Game) · **Tipo**: UI · **Estimación**: S
 > **Origen**: hallazgo M1 de `production/informes/revisiones/retro-interfaz-2026-12-20.md` (revisión retroactiva de la 018a-1). `GodotInputAdapter.cs:112-135` impide que un control enfocado se quede con Espacio, Tab y las flechas (`IsNavigationKey`), pero no con Enter ni con Enter del teclado numérico; `RoadToolNode.cs:97-114` lee Enter en `_UnhandledInput`. Ningún archivo de `src/Game` fija `focus_mode`, así que los botones del selector y del panel se quedan el foco al pulsarlos con el ratón y Enter los activa en vez de cerrar el trazo.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
@@ -73,3 +73,6 @@ Tras la previa r798: `DialogInputGuard.Confirm` acepta el diálogo y da la tecla
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (CA-H055-3, pendiente del usuario)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

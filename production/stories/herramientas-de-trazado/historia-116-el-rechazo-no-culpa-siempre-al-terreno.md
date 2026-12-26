@@ -1,7 +1,7 @@
 # Historia 116: El rechazo no culpa siempre al terreno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada (falta la captura de CA-H116-4) · **Rama**: `sesion/r814-rechazo-116-119`
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación · **Tipo**: Datos · **Estimación**: XS
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 8 (orden rechazada, con su motivo) · **ADR**: ADR-0027 (textos)
@@ -43,3 +43,6 @@ Ninguna para empezar; va antes que la 115 (CA-H116-4). En serie con cualquier ot
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

@@ -1,7 +1,7 @@
 # Historia 018a-2: La validez del plano, a la vista
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (r324, 2026-12-19); captura CA-H018a-5 PENDIENTE (ver «Qué debe mirar el usuario»)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -93,3 +93,6 @@ Revisión independiente previa (`previa-r324-herramientas-018a-2.md`), 7 hallazg
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

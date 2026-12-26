@@ -1,7 +1,7 @@
 # Historia 098: La zanja sin confirmar y su fantasma se dibujan sobre la línea trazada, con bordes rectos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-25; pendiente la captura y su revisión por el usuario)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación (con una función pura de geometría en Simulation)
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -108,3 +108,6 @@ Autorrevisión de la sesión (2026-12-25), sobre `main...sesion/r804-herramienta
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: función pura sin uso en procesos.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

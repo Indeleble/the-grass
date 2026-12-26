@@ -1,7 +1,7 @@
 # Historia 041c: El texto del radio mínimo sirve para Ajustada y para No construible
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Rama**: sesion/r876-marcas-041
 > **Capa**: Presentación · **Tipo**: Datos · **Estimación**: XS
 > **Origen**: CA-H041-3 de la [041](historia-041-la-parte-ajustada-a-la-vista.md), partida el 2026-12-25.
@@ -35,3 +35,6 @@ Sin hallazgos. El código no cambia; la clave es la misma.
 - [ ] Si cambia la simulación: /soak-test. (N/A)
 - [ ] Si cambia lo visible: captura y revisión por el usuario. (Se ve en la de la 041b.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).
