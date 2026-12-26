@@ -51,10 +51,20 @@ public partial class ToolSelectorBar : Control
         _selector = selector;
         _catalogue = catalogue;
         Panel.Attach(selector, catalogue);
-        catalogue.LanguageChanged += () => _textsStale = true;
+        catalogue.LanguageChanged += MarkTextsStale;
         WriteTexts(catalogue);
         Visible = true;
     }
+
+    public override void _ExitTree()
+    {
+        if (_catalogue is not null)
+        {
+            _catalogue.LanguageChanged -= MarkTextsStale;
+        }
+    }
+
+    private void MarkTextsStale() => _textsStale = true;
 
     public override void _Process(double delta)
     {

@@ -19,11 +19,7 @@ public sealed class ClockTextGate
     /// <summary>Starts reading a clock; until this is called there is no text.</summary>
     public void Attach(Func<ClockReadout> readout, ITextCatalogue catalogue)
     {
-        if (_catalogue is not null)
-        {
-            _catalogue.LanguageChanged -= Forget;
-        }
-
+        Detach();
         _readout = readout;
         _catalogue = catalogue;
         _catalogue.LanguageChanged += Forget;
@@ -35,7 +31,17 @@ public sealed class ClockTextGate
     private void Forget() => _hasShown = false;
 
     /// <summary>Stops listening to the catalogue.</summary>
-    public void Detach() => throw new NotImplementedException();
+    public void Detach()
+    {
+        if (_catalogue is not null)
+        {
+            _catalogue.LanguageChanged -= Forget;
+        }
+
+        _readout = null;
+        _catalogue = null;
+        _formatter = null;
+    }
 
     /// <summary>The text to show,or null when there is none yet or it is the one already given.</summary>
     public string? TextToShow()
