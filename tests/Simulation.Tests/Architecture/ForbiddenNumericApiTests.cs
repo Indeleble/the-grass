@@ -10,8 +10,6 @@ public class ForbiddenNumericApiTests
 {
     private const string Float = "System.Single";
 
-    private static readonly Assembly Fixtures = typeof(ForbiddenNumericApiTests).Assembly;
-
     // One scan covers every banned list. ModApi never gets exemptions (control manifest, ModApi).
     [Theory]
     [InlineData("TheGrass.Simulation", true)]
