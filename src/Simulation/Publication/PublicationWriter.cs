@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Settlers.Lifecycle;
 
 namespace TheGrass.Simulation.Publication;
@@ -111,6 +112,14 @@ public sealed class PublicationWriter
             _pool.Writing.AddChunk(layer, chunkIndex, version, values);
         }
     }
+
+    /// <summary>
+    /// Like <see cref="AddChunk{T}"/> for many chunks of one layer, each of them once: <paramref name="fill"/> writes
+    /// them where they stay, shared out by <paramref name="runner"/>. It is not called for what is not kept.
+    /// </summary>
+    public void AddChunks<T>(
+        LayerId layer, ReadOnlyMemory<ChunkEdit> chunks, IPartitionRunner runner, ChunkFill<T> fill)
+        where T : unmanaged => throw new NotImplementedException();
 
     /// <summary>
     /// Like <see cref="AddChunk{T}"/> for a chunk of the region of the open tool, which the view asked for and no step

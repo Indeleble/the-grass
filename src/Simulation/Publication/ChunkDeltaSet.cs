@@ -13,6 +13,13 @@ public readonly record struct LayerId(int Value);
 /// <param name="Version">Step of its last edit (ADR-0008 D7).</param>
 public readonly record struct ChunkHeader(LayerId Layer, int ChunkIndex, long Version);
 
+/// <summary>A chunk to be written and the step of its last edit.</summary>
+public readonly record struct ChunkEdit(int ChunkIndex, long Version);
+
+/// <summary>Writes every value of a chunk. It runs on several threads at once, each with its own chunk.</summary>
+public delegate void ChunkFill<T>(int chunkIndex, Span<T> values)
+    where T : unmanaged;
+
 /// <summary>
 /// The dirty chunks of a publication with their full contents (ADR-0010 D4, shape C). Writing a chunk again replaces
 /// it, so merged steps carry every dirty chunk once, with its newest contents. Its cost and size depend on the dirty

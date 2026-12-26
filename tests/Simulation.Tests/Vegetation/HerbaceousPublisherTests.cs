@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.Publicacion;
 using TheGrass.Simulation.Tests.Session;
@@ -156,12 +158,23 @@ public sealed class HerbaceousPublisherTests(ITestOutputHelper output)
         Assert.Equal((changed, 0L), (whole.Version(0), whole.Version(1)));
     }
 
+    // A game just loaded: its publisher has sent nothing, and the grass is there already.
+    [Fact]
+    public void AFullSnapshot_OfGrassNeverSent_GivesItTheStepItIsTakenAt()
+    {
+        var view = new View(FourChunks);
+        view.Run(closesDay: false);
+        view.Set(First, Full, 0);
+
+        var whole = view.Whole();
+
+        Assert.Equal((view.Step, 0L), (whole.Version(0), whole.Version(1)));
+    }
+
     [Fact]
     public void TheGame_SendsTheGrassWhenItIsHandedOverAndAsItsDaysClose()
     {
-        var request = SessionFixture.Request();
-        var session = GameSession.Build(
-            request with { Ports = request.Ports with { CellMoisture = new EvenMoisture() } });
+        var session = GameSession.Build(OnDampGround());
         session.Deliver();
         Assert.Equal([0, 1, 2, 3], Sent.Of(session.View).Chunks);
 
@@ -181,6 +194,33 @@ public sealed class HerbaceousPublisherTests(ITestOutputHelper output)
         var sent = Sent.Of(session.View);
         Assert.Equal([0], sent.Chunks);
         Assert.Equal(0, sent.Green(0)[0]);
+    }
+
+    [Fact]
+    public void ALoadedGame_SendsItsGrassOnceWithTheStepOfTheSave()
+    {
+        var saved = GameSession.Build(OnDampGround());
+        saved.Deliver();
+        SessionFixture.Run(saved, 1_079);
+        Sent.Of(saved.View);
+        SessionFixture.Run(saved, 1);
+        var before = Sent.Of(saved.View);
+
+        var loaded = SessionLoad.Load(
+            new MemoryStream(SessionContinuityTests.SaveFile(saved)), _ => OnDampGround(), new ContentAliasTable([]))
+            .Session!;
+
+        var sent = Sent.Of(loaded.View);
+        Assert.Equal([0, 1, 2, 3], sent.Chunks);
+        Assert.All(sent.Chunks, chunk =>
+        {
+            Assert.Contains(sent.Green(chunk), green => green > 0);
+            Assert.Equal(before.Green(chunk), sent.Green(chunk));
+            Assert.Equal(before.Dry(chunk), sent.Dry(chunk));
+            Assert.Equal(loaded.World.StepCount, sent.Version(chunk));
+        });
+        SessionFixture.Run(loaded, 1);
+        Assert.Empty(Sent.Of(loaded.View));
     }
 
     // The measure of the spike (H4): how many chunks leave a day. A synthetic year of 60 days on 64 chunks, whose
@@ -210,6 +250,13 @@ public sealed class HerbaceousPublisherTests(ITestOutputHelper output)
 
         Assert.Equal(shape.ChunkCount, perDay.Max());
         Assert.Contains(0, perDay);
+    }
+
+    private static SessionRequest OnDampGround()
+    {
+        var request = SessionFixture.Request();
+
+        return request with { Ports = request.Ports with { CellMoisture = new EvenMoisture() } };
     }
 
     /// <summary>The publisher alone, with the grass and the changes of the terrain set by hand.</summary>
