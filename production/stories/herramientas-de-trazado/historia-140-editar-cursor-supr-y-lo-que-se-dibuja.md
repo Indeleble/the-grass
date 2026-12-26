@@ -7,14 +7,16 @@
 ## Criterios de aceptación
 - [ ] CA-H140-1: con Caminos en Editar, un clic selecciona lo que dice la 131, con el radio en píxeles (139) pasado a metros del suelo; un doble clic cuenta como dos clics.
 - [ ] CA-H140-2: lo que se seleccionaría bajo el cursor se da como resaltado antes del clic (regla 15), distinto de lo seleccionado.
-- [ ] CA-H140-3: Supr marca lo seleccionado (133) o da el motivo para decirlo junto al cursor.
-- [ ] CA-H140-4: lo que se dibuja: ejes y anchos de lo resaltado, de lo seleccionado y de lo marcado (rayado).
-- [ ] CA-H140-5: Intro confirma las marcas; Esc o clic derecho sueltan primero la selección (regla 2b, paso 2).
+- [ ] CA-H140-3: Supr marca lo seleccionado (133); sin selección, el tramo bajo el cursor (CA-H131-9). Si no se puede, o no hay nada, da la clave de texto del motivo para decirlo junto al cursor.
+- [ ] CA-H140-4: lo que se dibuja: ejes y anchos de lo resaltado, de lo seleccionado, de lo marcado (rayado) y de lo borrado que sigue en cola.
+- [ ] CA-H140-5: Intro **pide** confirmar (un evento, como `RoadToolInput.ConfirmRequested`): no envía nada por sí mismo. Esc o clic derecho sueltan primero la selección (regla 2b, paso 2); sin selección, Esc sale y las marcas se conservan.
+- [ ] CA-H140-7: si lo seleccionado deja de estar vivo en una publicación nueva (borrado, o unido por la 143), la selección se suelta.
+- [ ] CA-H140-8: con marcas y sin trazos, el selector señala Caminos como herramienta con plano pendiente (regla 7).
 - [ ] CA-H140-6: cambiar de subherramienta suelta la selección y conserva las marcas; en Trazar, con marcas pendientes, el clic no pone puntos y da el motivo (`[PREGUNTA]` de la 133).
 
-## Archivos (≤ 4)
-`src/Presentation/Tools/`: `RoadEditInput.cs` (nuevo), `RoadEditSight.cs` (nuevo), `RoadToolInput.cs`; `ToolSelector.cs` solo si soltar la selección con Esc lo pide.
-Tests: `tests/Presentation.Tests/Tools/RoadEditInputTests.cs`, `RoadEditSightTests.cs` (nuevos).
+## Archivos (4)
+`src/Presentation/Tools/`: `RoadEditInput.cs` (nuevo), `RoadEditSight.cs` (nuevo), `RoadToolSlot.cs` (nuevo: un `IToolPlanSlot` que junta el plano, la selección y las marcas, así `ToolSelector` no cambia), `RoadToolInput.cs`.
+Tests: `tests/Presentation.Tests/Tools/RoadEditInputTests.cs`, `RoadEditSightTests.cs`, `RoadToolSlotTests.cs` (nuevos).
 
 ## Dependencias
 133 y 139.

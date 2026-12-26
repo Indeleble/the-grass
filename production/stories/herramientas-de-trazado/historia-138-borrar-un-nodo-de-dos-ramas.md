@@ -1,26 +1,33 @@
 # Historia 138: Borrar un nodo de dos ramas une sus vecinos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Borrador (falta `qa-tester`, es núcleo) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
-> **Origen**: regla 15, «borrar un nodo: si tiene dos ramas, sus vecinos se unen con un tramo»
-> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15 · **ADR**: ADR-0003 (aprobado); ADR-0016 (aprobado)
+> **Origen**: regla 15, «borrar un nodo: si tiene dos ramas, sus vecinos se unen con un tramo»; previa r865, N1 y N4
+> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 · **ADR**: ADR-0003 (aprobado); ADR-0016 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **Cambia la simulación**: sí.
 
+## Diseño
+`DeleteSegmentsCommand` (137) lleva además la lista de **nodos que se unen** (versión 2 del comando; la 1 se lee con esa lista vacía). Va en el mismo comando para que el resultado dependa del conjunto y no del orden. El tramo recto sigue otro trazado que los viejos, así que es obra nueva: se trata como en `MoveNodeHandler.Retire`.
+
 ## Criterios de aceptación
-- [ ] CA-H138-1: `DeleteNodeCommand` sobre un nodo con dos tramos terminados del mismo tipo y ancho los elimina y deja un tramo entre sus dos vecinos, del mismo camino, tipo y ancho.
-- [ ] CA-H138-2: si el tramo nuevo no se puede construir (pendiente, solape), se rechaza con `not_buildable` y no cambia nada.
-- [ ] CA-H138-3: con un tramo sin terminar, una pasarela, o tipos o anchos distintos, se rechaza con `not_editable` y no cambia nada.
-- [ ] CA-H138-4: mismo hash en dos ejecuciones y tras guardar y cargar.
+- [ ] CA-H138-1: con un nodo N entre P y Q y sus dos tramos `Built`, del mismo tipo y ancho, nace un tramo recto P-Q de ese tipo y ancho, `ConfirmedNotStarted` y con su orden de obra; los dos viejos quedan `BeingReplaced` por él y se siguen recorriendo. Al terminar la obra pasan a `Replaced`; si se cancela, vuelven a `Built`.
+- [ ] CA-H138-2: el tramo nuevo es del camino de los viejos; si son de dos caminos, del de id menor, y los demás tramos de cada camino no cambian de camino.
+- [ ] CA-H138-3: si el tramo nuevo no se puede construir (pendiente, solape), se rechaza el comando entero con `not_buildable` y no cambia nada.
+- [ ] CA-H138-4: se rechaza entero con `not_editable` si N no tiene exactamente dos tramos vivos, alguno no está `Built`, alguno es una pasarela, o difieren el tipo, el ancho o el modo en alzado.
+- [ ] CA-H138-5 (nodos seguidos): con P-N1-N2-Q y los dos nodos en la lista, nace un solo recto P-Q. Mismo comando y mismo hash en los dos órdenes de marcado.
+- [ ] CA-H138-6 (nodo y tramo): si uno de los tramos de esa serie está también en la lista de borrar, o los dos extremos de la serie son el mismo nodo, la serie entera se elimina sin tramo nuevo.
+- [ ] CA-H138-7: ida y vuelta del códec, una orden guardada con la versión 1 se lee, y mismo hash en dos ejecuciones y tras guardar y cargar.
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` La especificación dice «con un tramo», sin forma: es un recto entre los dos vecinos.
-- `[PREGUNTA: aplicada la recomendada]` Con tipos o anchos distintos no dice qué tramo nace: se rechaza.
+- `[PREGUNTA: aplicada la recomendada]` Con tipos, anchos o alzados distintos no dice qué tramo nace: se rechaza. Con dos caminos distintos, gana el de id menor.
+- `[PREGUNTA: aplicada la recomendada]` El jugador no ve antes de confirmar si el recto es construible (la vista no puede evaluarlo fuera del dueño: 132, «Qué la bloquea», punto 2); se entera por el rechazo, que devuelve las marcas.
 
-## Archivos (≤ 3, recontar tras la 137)
-`src/Simulation/Roads/DeleteNodeHandler.cs`, `RoadSectionsAgain.cs`; `RoadNetwork.cs` si hace falta.
-Tests: `tests/Simulation.Tests/Roads/DeleteNodeTests.cs`.
+## Archivos (5, recontar tras la 137 y la 143)
+`src/Simulation/Roads/EditRoadCommands.cs`, `EditRoadCodecs.cs`, `DeleteSegmentsHandler.cs`, `NodeJoins.cs` (nuevo), `RoadSectionsAgain.cs`.
+Tests: `tests/Simulation.Tests/Roads/NodeJoinsTests.cs` (nuevo).
 
 ## Dependencias
-137.
+137 y 143 (mismo archivo del manejador). En pantalla la usa la 138b.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):

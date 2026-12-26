@@ -236,14 +236,18 @@ Excepción al alcance congelado admitida por el usuario. La 080 (curva de nodo �
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
 | 131 | [En Editar, el clic selecciona lo que hay bajo el cursor](../stories/herramientas-de-trazado/historia-131-editar-que-se-selecciona-bajo-el-cursor.md) | Presentation | Lógica | Lista | — |
-| 137 | [Borrar un nodo de extremo o de unión](../stories/herramientas-de-trazado/historia-137-borrar-un-nodo-de-extremo-o-de-union.md) | Simulation | Lógica | Borrador (qa-tester) | 079 |
-| 138 | [Borrar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138-borrar-un-nodo-de-dos-ramas.md) | Simulation | Lógica | Borrador (qa-tester) | 137 |
-| 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Bloqueada (131, 137) | 131, 137, 079 |
+| 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Borrador (qa-tester) | 079 |
+| 144 | [Publicar qué obra reemplaza a cada tramo](../stories/herramientas-de-trazado/historia-144-publicar-que-obra-reemplaza-a-cada-tramo.md) | Simulation | Integración | Lista | — |
+| 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Borrador (qa-tester) | — |
+| 138 | [Borrar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138-borrar-un-nodo-de-dos-ramas.md) | Simulation | Lógica | Borrador (qa-tester) | 137, 143 |
+| 138b | [Marcar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138b-marcar-un-nodo-de-dos-ramas.md) | Presentation | Lógica | Bloqueada (138, 140) | 138, 140 |
+| 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Bloqueada (131, 137, 144) | 131, 137, 144, 079 |
 | 139 | [Datos de Editar: radio y Supr](../stories/herramientas-de-trazado/historia-139-datos-de-editar.md) | Content | Datos | Lista | — |
 | 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Bloqueada (133, 139) | 133, 139 |
-| 141 | [Editar en el valle](../stories/herramientas-de-trazado/historia-141-editar-en-el-valle.md) | Game | UI | Bloqueada (140) | 140 |
-| 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Bloqueada (141) | 141 |
-| 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Borrador (qa-tester) | 137 |
+| 141 | [Editar en el valle](../stories/herramientas-de-trazado/historia-141-editar-en-el-valle.md) | Game | UI | Bloqueada (140, 145) | 140, 145 |
+| 145 | [El panel con las marcas de borrar](../stories/herramientas-de-trazado/historia-145-el-panel-con-las-marcas-de-borrar.md) | Presentation | Lógica | Bloqueada (133) | 133 |
+| 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Bloqueada (141, 143) | 141, 143 |
+| 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Borrador (qa-tester) | 137, 146 |
 
 ### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
 | # | Historia | Estado | Épica |

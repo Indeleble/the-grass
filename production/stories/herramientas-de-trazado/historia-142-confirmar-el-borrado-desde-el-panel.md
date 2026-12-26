@@ -1,21 +1,23 @@
 # Historia 142: Confirmar el borrado desde el panel, con su diálogo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (141) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (141, 143) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 4, 6, 7, 15 y Requisitos de interfaz (diálogos) · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game · **Visible**: sí.
 
 ## Criterios de aceptación
-- [ ] CA-H142-1: en Editar con marcas, el panel dice cuántos tramos se borran, y Confirmar, Deshacer, Rehacer y Descartar actúan sobre las marcas.
-- [ ] CA-H142-2: confirmar (botón o Intro) abre el diálogo que desglosa lo que se destruye (regla 15); aceptar envía, cancelar deja las marcas.
-- [ ] CA-H142-3: confirmado, el camino borrado deja de dibujarse en el valle.
+- [ ] CA-H142-1: con marcas, el panel muestra el resumen de la 145 (tramos, metros, uniones) y sus botones.
+- [ ] CA-H142-2: confirmar (botón o Intro) abre el diálogo que desglosa lo que se destruye (regla 15); aceptar envía, cancelar deja las marcas. Intro se conecta en esta historia, no antes. Con el diálogo abierto, Intro lo acepta y Esc lo cierra, sin llegar a nada de debajo (`DialogInputGuard`).
+- [ ] CA-H142-3: confirmado, el camino borrado deja de dibujarse en el valle. Quitar el ramal de una T sobre un camino recto deja el recto entero, sin marca de unión, y un clic sobre él lo selecciona como un solo tramo (143).
 - [ ] CA-H142-4: una orden rechazada dice su motivo en el panel, en inglés y en español.
-- [ ] CA-H142-5: capturas en los dos idiomas (panel, diálogo, antes y después) revisadas por el usuario, jugando el flujo entero.
+- [ ] CA-H142-5: Descartar con marcas pregunta antes (regla 7); aceptar las quita y conservar las deja.
+- [ ] CA-H142-6: capturas en los dos idiomas (panel, diálogo, antes y después) revisadas por el usuario, jugando el flujo entero.
 
 ## Archivos (5)
-`src/Game/Tools/RoadToolSession.cs`, `ToolPanel.cs`, `ToolPanel.tscn`, `data/locale/en/tools.po`, `data/locale/es/tools.po`. Si el diálogo pide más, se parte antes.
+`src/Game/Tools/RoadToolSession.cs`, `ToolPanel.cs`, `ToolPanel.tscn` (solo si el desglose no cabe en el diálogo que ya hay), `data/locale/en/tools.po`, `data/locale/es/tools.po`. La lógica está en la 145.
+Tests: las claves nuevas, en `tests/Presentation.Tests/Locale/ToolPanelTextsTests.cs`.
 
 ## Dependencias
-141.
+141 y 143.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)

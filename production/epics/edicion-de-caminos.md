@@ -4,7 +4,7 @@
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-26 por decisión del usuario («borrar entra en el MVP»; el resto de Editar, el alzado y el sendero, fuera).
 
 ## Visión general
-Cambiar un camino sin borrarlo (mover y añadir nodos, ancho, tipo, dividir, reunir), elegir su alzado, convertir un sendero en camino y ver su ficha. Seleccionar y borrar se quedan en `herramientas-de-trazado` (131, 133, 137 a 143).
+Cambiar un camino sin borrarlo (mover y añadir nodos, ancho, tipo, dividir, reunir), elegir su alzado, convertir un sendero en camino y ver su ficha. Seleccionar y borrar se quedan en `herramientas-de-trazado` (131, 133, 137 a 146).
 
 Las historias siguen en `production/stories/herramientas-de-trazado/`.
 
@@ -22,7 +22,7 @@ Las historias siguen en `production/stories/herramientas-de-trazado/`.
 - **Añadir un nodo** (regla 15, Ctrl+clic): `SplitSectionCommand` existe, pero rechaza un tramo sin terminar (D78) y la regla edita también lo confirmado.
 - **Cambiar ancho o tipo, dividir el camino en un nodo y reunir dos nodos sueltos** (regla 15): sin comando en la simulación.
 - **Ficha del camino y sus nodos dibujados** (reglas 15 y 16), con el botón de cancelar si está en obra.
-- **Nodos del plano sin confirmar y planos en cola**: seleccionarlos, y Supr retira el plano en cola (regla 8).
+- **Nodos del plano sin confirmar y planos en cola**: seleccionarlos, y Supr retira el plano en cola (regla 8), también un borrado en cola.
 - **Confirmación aparte al tocar un tramo en obra** (regla 15), también al borrar. Disparador: `construccion/obras` (en el MVP la obra es al instante).
 - **Desmantelar una pasarela terminada** (hoy se rechaza): necesita obras de desmantelamiento.
 - **Guías al mover un nodo** (prototipo `alineacion-trazado`, fila L15b; auditoría de spikes H8): propuesta sin probar; se escribe con la [132](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md).
