@@ -64,10 +64,16 @@ internal sealed class CurveNodeRows
 
     private bool ComesBackPastItsCuts(List<RowPiece> run, int widthMm)
     {
-        var edges = run.Select(piece => _edgeOf(piece.Piece) is { } edge && piece.IsReversed ? Reversed(edge) : _edgeOf(piece.Piece))
-            .ToList();
+        var edges = run.Select(EdgeOf).ToList();
 
         return edges.Contains(null) || _set.Curves.ComesBackOnItself([.. edges.Select(edge => edge!.Value)], widthMm);
+    }
+
+    private JunctionEdge? EdgeOf(RowPiece piece)
+    {
+        var edge = _edgeOf(piece.Piece);
+
+        return edge is { } drawn && piece.IsReversed ? Reversed(drawn) : edge;
     }
 
     private static JunctionEdge Reversed(JunctionEdge edge) =>
