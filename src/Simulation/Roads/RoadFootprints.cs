@@ -101,15 +101,26 @@ public sealed class RoadFootprints(
     {
         var section = network.Section(id);
         var strip = order is null ? BareStripOf(id) : StripOf(id, section.WidthMm);
+        var beside = OrdersBeside(section.Road, id);
         return new RoadSegmentFootprint(
             id.Value,
             new RoadGroupId(section.Road.Value),
             StatusOf(section.Condition),
             order?.Footprint ?? strip,
             strip,
-            [.. strip.Select(cell => new TargetCell(cell, PlannedLevel(id, section.Road, order, cell)))],
+            [.. strip.Select(cell => new TargetCell(cell, PlannedLevel(order, beside, cell)))],
             [section.Start.Value, section.End.Value]);
     }
+
+    // The orders of the other live sections of the road, from the lowest id: asked once for all the strip.
+    private RoadWorkOrderFootprint[] OrdersBeside(RoadId road, RoadSectionId id) =>
+    [
+        .. network.SectionsOf(road).ToArray()
+            .Where(other => other != id && network.HasLiveSection(other))
+            .OrderBy(other => other.Value)
+            .Select(FootprintOf)
+            .OfType<RoadWorkOrderFootprint>(),
+    ];
 
     private ImmutableArray<CellIndex> StripOf(RoadSectionId id, int widthMm)
     {
@@ -120,20 +131,20 @@ public sealed class RoadFootprints(
             .Select(target => target.Cell)];
     }
 
-    // What the order of the section gives the cell, if it has one; else what the order of the lowest section of its road that
-    // plans it gives; else the ground as it is.
-    private Elevation PlannedLevel(RoadSectionId id, RoadId road, RoadWorkOrderFootprint? own, CellIndex cell)
+    // What the order of the section gives the cell, if it has one; else what the first order beside it that plans
+    // the cell gives; else the ground as it is.
+    private Elevation PlannedLevel(RoadWorkOrderFootprint? own, RoadWorkOrderFootprint[] beside, CellIndex cell)
     {
         if (own is not null && TryLevelOf(own, cell, out var level))
         {
             return level;
         }
 
-        foreach (var other in network.SectionsOf(road).ToArray().Where(other => other != id).OrderBy(other => other.Value))
+        foreach (var order in beside)
         {
-            if (network.HasLiveSection(other) && FootprintOf(other) is { } order && TryLevelOf(order, cell, out var found))
+            if (TryLevelOf(order, cell, out level))
             {
-                return found;
+                return level;
             }
         }
 
