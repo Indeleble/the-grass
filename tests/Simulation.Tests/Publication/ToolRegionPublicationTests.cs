@@ -121,9 +121,9 @@ public class ToolRegionPublicationTests
         var held = FillEveryBuffer();
         PublishWithRegion(8, [4]);
         PublishWithRegion(9, [5]);
-        ReleaseAll(held);
-
         PublishWithRegion(10, [6]);
+
+        ReleaseAll(held);
 
         var merged = TakeLast();
         Assert.Equal(10, merged.Step);
@@ -142,7 +142,9 @@ public class ToolRegionPublicationTests
 
         Assert.True(_registry.PublishBetweenSteps());
         ReleaseAll(held);
-        Assert.True(_registry.PublishBetweenSteps());
+
+        // It left with the first buffer given back: there is nothing more to publish.
+        Assert.False(_registry.PublishBetweenSteps());
 
         var merged = TakeLast();
         Assert.Equal([7], merged.ToolRegionChunks);
@@ -167,7 +169,7 @@ public class ToolRegionPublicationTests
         Assert.DoesNotContain(snapshot.Chunks.Headers.ToArray(), header => header.Layer == RegionLayer);
     }
 
-    // Seven steps fill the seven buffers the view can be handed; the next two are written into the eighth.
+    // Seven steps fill the seven buffers the view can be handed; the following ones are merged in the eighth.
     private System.Collections.Generic.List<StepPublication> FillEveryBuffer()
     {
         for (var step = 1; step <= 7; step++)
