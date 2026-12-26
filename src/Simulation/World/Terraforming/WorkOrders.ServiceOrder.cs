@@ -11,8 +11,9 @@ public sealed partial class WorkOrders
 
     internal long OrdersReadByService => _ordersRead;
 
-    /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
-    /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
+    /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The
+    /// emptyings of an order go first (rule 3, point 1). A batch is served where its first order stands, with
+    /// the emptyings and then the walls of all its orders ahead: the cuts of one order may rest on the walls of
     /// another.</summary>
     public void AppendInServiceOrder(List<SegmentId> into) => AppendInServiceOrder(into, _ => false, _ => false);
 
@@ -47,9 +48,13 @@ public sealed partial class WorkOrders
                 }
             }
 
-            AppendPicked(row, id => !(IsWall(id) ? holds || batch != 0 : holds && feedsWall(id)), into);
+            AppendPicked(row, id => !IsServedAhead(id, holds, batch != 0, feedsWall), into);
         }
     }
+
+    // Whether the segment has already gone with what its order or batch serves first.
+    private bool IsServedAhead(SegmentId id, bool holds, bool isBatch, Func<SegmentId, bool> feedsWall) =>
+        IsEmptying(id) || (IsWall(id) ? holds || isBatch : holds && feedsWall(id));
 
     // The rows of each batch, in the order of the table. Gathered once, so that serving a group reads only its
     // own orders.
@@ -86,6 +91,7 @@ public sealed partial class WorkOrders
     {
         bool Waits(SegmentId id) => IsWall(id) && waitsForStone(id);
 
+        AppendWhere(group, IsEmptying, into);
         if (AnyWhere(group, Waits))
         {
             AppendWhere(group, id => IsWall(id) && !waitsForStone(id), into);
@@ -139,5 +145,10 @@ public sealed partial class WorkOrders
         }
     }
 
-    private bool IsWall(SegmentId id) => Segments.TryGet(id, out var segment) && segment.Task == SegmentTask.Wall;
+    private bool IsWall(SegmentId id) => IsOf(id, SegmentTask.Wall);
+
+    private bool IsEmptying(SegmentId id) => IsOf(id, SegmentTask.Emptying);
+
+    private bool IsOf(SegmentId id, SegmentTask task) =>
+        Segments.TryGet(id, out var segment) && segment.Task == task;
 }

@@ -10,8 +10,8 @@ public sealed partial class WorkOrders
     public BatchId BatchOf(WorkOrderId id) =>
         _table.TryGetRow(id, out var row) ? new BatchId(_batches[row]) : default;
 
-    /// <summary>Makes the orders one batch, named after the first. Its walls are served before everything else.
-    /// </summary>
+    /// <summary>Makes the orders one batch, named after the first. Its walls are served before everything but
+    /// its emptyings.</summary>
     internal void JoinBatch(IReadOnlyList<WorkOrderId> members)
     {
         foreach (var member in members)
