@@ -7,6 +7,7 @@ using System.Threading;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Tests.Water;
 using TheGrass.Simulation.Vegetation;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -15,6 +16,7 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Vegetation;
 
 /// <summary>The moisture the grass takes from the water near it, until there is infiltration (vegetacion 040, F1).</summary>
+[Collection(ThreadPoolAlone.Name)]
 public sealed class WaterProximityMoistureTests(ITestOutputHelper output)
 {
     private const int Side = 32;

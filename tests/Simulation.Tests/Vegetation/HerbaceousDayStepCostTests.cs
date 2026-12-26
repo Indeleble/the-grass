@@ -9,6 +9,7 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.Water;
 using TheGrass.Simulation.Tests.World.Terraforming;
 using TheGrass.Simulation.Vegetation;
 using TheGrass.Simulation.Water;
@@ -19,6 +20,7 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Vegetation;
 
 /// <summary>What a day of grass costs on a map of 4 km with roads, works, stockpiles and piles (vegetacion 028).</summary>
+[Collection(ThreadPoolAlone.Name)]
 public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
 {
     private const int Side = 2048;
