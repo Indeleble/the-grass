@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.View;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Camera;
+
+/// <summary>The walk of the line of sight: it ends at the edge of the map and steps half a terrain cell.</summary>
+public class LineOfSightEdgeTests
+{
+    // 32 cells of 2 m, the cells of the game.
+    private const double MapSizeM = 64;
+    private const double Centre = 32;
+
+    private static List<WorldPoint> Queried(TerrainHeightSampler ground, double mapSizeM, CameraState wanted)
+    {
+        var points = new List<WorldPoint>();
+        var water = new FakeWater(point =>
+        {
+            points.Add(point);
+            return null;
+        });
+        var limits = new CameraConstraints(CameraFixtures.Initial, ground, water, mapSizeM);
+
+        limits.Resolve(wanted, TimeSpan.Zero);
+
+        return points;
+    }
+
+    private static TerrainHeightSampler Flat(double mapSizeM) => CameraFixtures.Relief(mapSizeM, (_, _) => 0);
+
+    private static bool IsOutside(WorldPoint point) =>
+        point.X < 0 || point.X > MapSizeM || point.Z < 0 || point.Z > MapSizeM;
+
+    [Theory]
+    [InlineData(90, 4, Centre)]
+    [InlineData(270, 60, Centre)]
+    [InlineData(0, Centre, 60)]
+    [InlineData(180, Centre, 4)]
+    [InlineData(45, 4, 60)]
+    public void TheWalk_EndsAtTheEdgeOfTheMap(double yawDeg, double pivotX, double pivotZ)
+    {
+        var queried = Queried(Flat(MapSizeM), MapSizeM, new CameraState(pivotX, pivotZ, 40, yawDeg, 30));
+
+        // Only what stands under the camera is still asked for beyond the edge.
+        Assert.InRange(queried.Where(IsOutside).Distinct().Count(), 0, 1);
+        Assert.InRange(queried.Count, 1, 20);
+    }
+
+    [Theory]
+    [InlineData(32, 0.5)]
+    [InlineData(64, 1)]
+    [InlineData(512, 8)]
+    public void TheWalk_StepsHalfACell(double mapSizeM, double stepM)
+    {
+        var centre = mapSizeM / 2;
+        var queried = Queried(Flat(mapSizeM), mapSizeM, new CameraState(centre, centre, mapSizeM / 4, 0, 30));
+
+        var nearest = queried.Where(point => point.Z > centre + 1e-3).Min(point => point.Z - centre);
+
+        Assert.Equal(stepM, nearest, 1e-3);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(45)]
+    [InlineData(90)]
+    [InlineData(135)]
+    [InlineData(180)]
+    [InlineData(225)]
+    [InlineData(270)]
+    [InlineData(315)]
+    public void InsideTheMap_ThePitchIsThatOfAOneMetreWalk(double yawDeg)
+    {
+        const double DistanceM = 25;
+        const double FromDeg = 10;
+        var ground = CameraFixtures.Relief(MapSizeM, (x, z) => 4 + (3 * Math.Sin(x / 5)) + (2 * Math.Cos(z / 3)));
+        var limits = new CameraConstraints(CameraFixtures.Initial, ground, new DryGround(), MapSizeM);
+
+        limits.Resolve(new CameraState(Centre, Centre, DistanceM, yawDeg, FromDeg), TimeSpan.Zero);
+
+        Assert.Equal(OneMetreWalkDeg(ground, yawDeg, DistanceM, FromDeg), limits.PitchDeg, 1e-6);
+    }
+
+    // The walk as it was before: the pivot on its ground, so that nothing lags behind it.
+    private static double OneMetreWalkDeg(TerrainHeightSampler ground, double yawDeg, double distanceM, double fromDeg)
+    {
+        var (sinYaw, cosYaw) = Math.SinCos(CameraFormulas.Radians(yawDeg));
+        double seenM = ground.HeightAt(new WorldPoint((float)Centre, (float)Centre));
+        var from = CameraFormulas.Radians(fromDeg);
+        var pitch = from;
+        for (var along = 1.0; along < distanceM * Math.Cos(pitch); along++)
+        {
+            var point = new WorldPoint((float)(Centre - (sinYaw * along)), (float)(Centre + (cosYaw * along)));
+            var slope = Math.Atan2(ground.HeightAt(point) - seenM - 1e-6, along);
+            pitch = Math.Max(pitch, Math.Min(slope, Math.Acos(along / distanceM)));
+        }
+
+        return pitch > from ? pitch * 180 / Math.PI : fromDeg;
+    }
+}
