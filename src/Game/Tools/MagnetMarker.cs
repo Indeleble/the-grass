@@ -54,7 +54,7 @@ public partial class MagnetMarker : Node3D
         (_ground, _catalogue, _look) = (ground, catalogue, look);
         _ringMaterial = MaterialOf(ColourOf(look.RingColour, look.RingOpacity), billboard: false);
         _iconMaterial = MaterialOf(ColourOf(look.IconColour), billboard: true);
-        _label.PixelSize = (float)look.LabelPixelSizeM;
+        _label.PixelSize = (float)look.LabelPixelSizeRatio;
         _label.FontSize = look.LabelFontSizePx;
         _label.OutlineSize = look.LabelOutlinePx;
         _label.Offset = new Vector2(look.LabelOffsetPx, 0);

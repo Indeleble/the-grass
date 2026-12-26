@@ -12,7 +12,7 @@ public sealed record MagnetViewParameters(
     TerrainColour RefusedIconColour,
     double IconLiftM,
     double IconSideM,
-    double LabelPixelSizeM,
+    double LabelPixelSizeRatio,
     int LabelFontSizePx,
     int LabelOutlinePx,
     int LabelOffsetPx)

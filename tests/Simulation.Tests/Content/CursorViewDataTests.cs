@@ -30,7 +30,7 @@ public sealed class CursorViewDataTests : IDisposable
                 RefusedIconColour: new TerrainColour(0xff, 0x73, 0x73),
                 IconLiftM: 3,
                 IconSideM: 1.6,
-                LabelPixelSizeM: 0.02,
+                LabelPixelSizeRatio: 0.0005,
                 LabelFontSizePx: 48,
                 LabelOutlinePx: 12,
                 LabelOffsetPx: 60),
@@ -55,6 +55,7 @@ public sealed class CursorViewDataTests : IDisposable
     [InlineData("magnet_view", "ring_width_ratio", "1")]
     [InlineData("magnet_view", "refused_icon_colour", "\"red\"")]
     [InlineData("magnet_view", "icon_side_m", "0")]
+    [InlineData("magnet_view", "label_pixel_size_ratio", "0.02")]
     [InlineData("trench_view", "warning_pixel_size_ratio", "0")]
     [InlineData("trench_view", "cursor_outline_px", "2.5")]
     public void Load_InvalidViewField_IsRejectedNamingIt(string block, string field, string written)
