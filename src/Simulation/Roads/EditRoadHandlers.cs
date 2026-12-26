@@ -77,6 +77,7 @@ public sealed class MoveNodeHandler(
 
         // Worked out whole before the network changes, which the checks read.
         var again = _again.Of(sections, new(command.Node, command.To))!;
+        var leaving = _again.Leaving(sections);
         var checks = new RoadPlanChecks(again.Plan, again.Readers, rules);
 
         var first = again.Pieces[0];
@@ -101,7 +102,7 @@ public sealed class MoveNodeHandler(
             _again.AskAgain(orders, again.Sections[i].Id, requests[i]);
         }
 
-        _again.LayNeighbours(orders, sections, laid);
+        _again.LayNeighbours(orders, leaving, laid);
         return node.Value;
     }
 
@@ -234,12 +235,16 @@ public sealed class DeleteSegmentHandler(
 
     public long Apply(in DeleteSegmentCommand command, in CommandContext context)
     {
+        var again = new RoadSectionsAgain(network, orders, terrain, rules);
+
         // With the works that were replacing it, which end too.
-        var ended = new[] { command.Section, network.ReplacementOf(command.Section) }.OfType<RoadSectionId>()
-            .Select(network.Section)
-            .ToList();
+        var leaving = again.Leaving(
+        [
+            .. new[] { command.Section, network.ReplacementOf(command.Section) }.OfType<RoadSectionId>()
+                .Select(network.Section),
+        ]);
         RoadEliminations.End(network, orders, command.Section);
-        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours(orders, ended);
+        again.LayNeighbours(orders, leaving);
 
         return 0;
     }
@@ -267,6 +272,8 @@ public sealed class DismantleRoadHandler(
     public long Apply(in DismantleRoadCommand command, in CommandContext context)
     {
         var sections = LiveSectionsOf(command.Road);
+        var again = new RoadSectionsAgain(network, orders, terrain, rules);
+        var leaving = again.Leaving([.. sections.Select(network.Section)]);
         foreach (var id in sections)
         {
             // Ending one may already have ended another: the works that were replacing it.
@@ -276,7 +283,7 @@ public sealed class DismantleRoadHandler(
             }
         }
 
-        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours(orders, [.. sections.Select(network.Section)]);
+        again.LayNeighbours(orders, leaving);
         return 0;
     }
 

@@ -15,6 +15,9 @@ internal readonly record struct NodeMove(RoadNodeId Node, Mm2 To);
 internal sealed record PlannedAgain(
     IReadOnlyList<RoadSection> Sections, RoadPlan Plan, RoadStateReaders Readers, List<PlannedPiece> Pieces);
 
+/// <summary>The sections a command takes from the network, and which of their nodes were junctions with them.</summary>
+internal sealed record LeavingSections(IReadOnlyList<RoadSection> Sections, IReadOnlySet<RoadNodeId> Junctions);
+
 /// <summary>
 /// Sections of the network planned once more with the strokes they were drawn with, for a command that changes one of their
 /// nodes or the roads there: what the plan reads, its pieces and the orders that take the place of theirs. It only reads; the
@@ -80,24 +83,39 @@ internal sealed class RoadSectionsAgain(
         return beside.Count == 0 ? alone : Planned([.. sections, .. beside], move) ?? alone;
     }
 
+    /// <summary>The sections a command is about to end. Only before it changes the network, which says no more what was a
+    /// junction.</summary>
+    public LeavingSections Leaving(IReadOnlyList<RoadSection> sections) => new(
+        sections,
+        NodesOf(sections)
+            .Where(node => RoadTerraformingRequest.BranchesAt(network, node).Count >= RoadTerraformingRequest.JunctionBranches)
+            .ToHashSet());
+
     /// <summary>
-    /// The sections not begun that lose with those that ended a road of their junction, or banks they had left to them, are
+    /// The sections not begun that lose with those that left a road of their junction, or banks they had left to them, are
     /// laid as if those had never been. One that cannot keeps its order. Only after all of them have ended.
     /// </summary>
     /// <param name="laid">Those laid after that, if any.</param>
-    public void LayNeighbours(
-        IRoadWorkOrders works, IReadOnlyList<RoadSection> ended, IReadOnlySet<RoadSectionId>? laid = null)
+    public void LayNeighbours(IRoadWorkOrders works, LeavingSections left, IReadOnlySet<RoadSectionId>? laid = null)
     {
+        var (ended, junctions) = left;
+
+        // One that closes makes its own banks; what one that finished dug stays.
         ImmutableArray<WorkOrderId> cancelled = [.. OrdersOf(ended).Where(order => IsIn(order, WorkOrderState.Cancelled))];
         var changed = NeighboursOf(ended).Where(road => laid?.Contains(road.Id) != true && CanAskAgain(road))
-            .Where(road => WasAtAJunctionOf(road, ended)
-                || (network.WorkOrderOf(road.Id) is { } order && orders.HasLeftBanksTo(order, cancelled)))
+            .Where(road => junctions.Contains(road.Start) || junctions.Contains(road.End)
+                || TakesBackBanks(road, cancelled))
             .ToList();
         if (changed.Count > 0 && !TryLay(works, changed, cancelled))
         {
             changed.ForEach(road => TryLay(works, [road], cancelled));
         }
     }
+
+    private bool TakesBackBanks(RoadSection road, ImmutableArray<WorkOrderId> cancelled) =>
+        network.WorkOrderOf(road.Id) is { } order
+        && Planned([road], null) is { } again
+        && orders.TakesBackBanks(order, RequestsWithout(again, cancelled)[0]);
 
     private bool TryLay(
         IRoadWorkOrders works, IReadOnlyList<RoadSection> sections, ImmutableArray<WorkOrderId> cancelled)
@@ -107,8 +125,7 @@ internal sealed class RoadSectionsAgain(
             return false;
         }
 
-        ImmutableArray<WorkOrderId> givenUp = [.. OrdersOf(sections), .. cancelled];
-        var requests = RequestsOf(again, default).ConvertAll(request => request with { GivenUp = givenUp });
+        var requests = RequestsWithout(again, cancelled);
         if (!orders.CanReplace([.. requests.Where(request => !request.Surface.IsEmpty)]))
         {
             return false;
@@ -120,6 +137,14 @@ internal sealed class RoadSectionsAgain(
         }
 
         return true;
+    }
+
+    // Those of sections that stay, which give up their orders and take on what the ones cancelled made.
+    private List<RoadOrderRequest> RequestsWithout(PlannedAgain again, ImmutableArray<WorkOrderId> cancelled)
+    {
+        ImmutableArray<WorkOrderId> givenUp = [.. OrdersOf(again.Sections), .. cancelled];
+
+        return RequestsOf(again, default).ConvertAll(request => request with { GivenUp = givenUp });
     }
 
     // Those of their roads and those at their nodes, by ascending id.
@@ -136,11 +161,6 @@ internal sealed class RoadSectionsAgain(
 
     private static IEnumerable<RoadNodeId> NodesOf(IEnumerable<RoadSection> sections) =>
         sections.SelectMany(section => new[] { section.Start, section.End }).Distinct();
-
-    // With the one that ended there were three roads or more, and so a platform.
-    private bool WasAtAJunctionOf(RoadSection road, IReadOnlyList<RoadSection> ended) => NodesOf([road])
-        .Intersect(NodesOf(ended))
-        .Any(node => RoadTerraformingRequest.SectionsEndingAt(network, node).Count > 1);
 
     private bool CanAskAgain(RoadSection road) =>
         RoadTerraformingRequest.AbleToAskAgainAt(network, orders, rules, road.Start).Any(able => able.Id == road.Id);

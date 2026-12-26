@@ -460,13 +460,10 @@ internal sealed class PlanJunctionSet
     private int TypeOf(JunctionEdge edge) =>
         edge.Section >= 0 ? _planSections[edge.Section].TypeId : _roads.Section(new(edge.ExistingId)).TypeId;
 
-    private IEnumerable<NearSection> SectionsAt(RoadStop node)
-    {
-        var id = new RoadNodeId(node.EntityId);
-
-        return RoadPlanTopology.Near(_roads, _rules, [PositionOf(node)], 0)
-            .Where(near => near.Section.Start == id || near.Section.End == id);
-    }
+    // Of a node of the network, whose branches are the same for the plan and for whoever changes it later.
+    private IEnumerable<NearSection> SectionsAt(RoadStop node) => RoadTerraformingRequest
+        .BranchesAt(_roads, new(node.EntityId))
+        .Select(road => new NearSection(road, _roads.Axis(road.Id)));
 
     private NearSection Near(long sectionId)
     {

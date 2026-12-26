@@ -94,8 +94,9 @@ public interface IRoadWorkOrderReader
     /// </summary>
     IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced);
 
-    /// <summary>Whether an order had left to those cancelled some banks that nobody makes now.</summary>
-    bool HasLeftBanksTo(WorkOrderId order, ImmutableArray<WorkOrderId> cancelled) => false;
+    /// <summary>Whether what is asked now of the segment of an order makes some of the cells the order had left to the
+    /// others given up with it.</summary>
+    bool TakesBackBanks(WorkOrderId order, RoadOrderRequest request) => false;
 }
 
 /// <summary>How a road asks for the order of one of its segments, or gives it up, inside its own command, so
@@ -241,21 +242,24 @@ public sealed class RoadWorkOrders(
         cancellation.Cancel(order);
     }
 
-    public bool HasLeftBanksTo(WorkOrderId order, ImmutableArray<WorkOrderId> cancelled)
+    public bool TakesBackBanks(WorkOrderId order, RoadOrderRequest request)
     {
         if (!orders.TryGetRoadFootprint(order, out var own))
         {
             return false;
         }
 
-        // One that closes makes its own banks; what one that finished dug stays.
-        ImmutableArray<WorkOrderId> gone = [.. cancelled.Where(other => IsIn(other, WorkOrderState.Cancelled))];
-        var site = new RoadSite(orders.RoadGroupOf(order), orders.NodesOf(order), [order, .. gone]);
-        var left = gone.SelectMany(other => LevelsOf(other)).Select(target => target.Cell).ToHashSet();
+        var left = request.GivenUp.Where(other => other != order)
+            .SelectMany(other => LevelsOf(other))
+            .Select(target => target.Cell)
+            .ToHashSet();
         left.IntersectWith(own.Footprint);
         left.ExceptWith(own.TargetLevels.Select(target => target.Cell));
 
-        return left.Any(cell => !orders.IsOfEarlierSegment(cell, site));
+        // Some of them may need no works, or be of another road by now.
+        return left.Count > 0
+            && EvaluateAt(validation, SiteOf(request), request.Surface.AsSpan(), request.Platforms) is { IsBuildable: true } now
+            && now.Segments.Any(segment => segment.Cells.Any(cell => left.Contains(cell.Cell)));
     }
 
     private ImmutableArray<TargetCell> LevelsOf(WorkOrderId order) =>

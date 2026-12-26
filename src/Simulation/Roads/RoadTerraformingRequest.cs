@@ -24,6 +24,9 @@ internal readonly record struct PlannedPiece(
 
 internal static class RoadTerraformingRequest
 {
+    /// <summary>A constant of the geometry: two roads are a bend, with no platform.</summary>
+    public const int JunctionBranches = 3;
+
     /// <summary>The cells whose centre is no farther from a node than the radius, in ascending order.</summary>
     public static RoadNodeCells NodeCells(GridShape shape, int radiusMm, long nodeId, Mm2 position)
     {
@@ -66,8 +69,7 @@ internal static class RoadTerraformingRequest
         node,
         piece,
         SectionsEndingAt(roads, new(node.NodeId))
-            .Where(road => road.Condition.State is RoadSectionState.ConfirmedNotStarted or RoadSectionState.UnderConstruction
-                or RoadSectionState.Blocked)
+            .Where(road => IsNotOver(road.Condition.State))
             .SelectMany(road => RoadPlanSurface.StripCells(shape, roads.Axis(road.Id), road.WidthMm)));
 
     /// <summary>
@@ -101,6 +103,18 @@ internal static class RoadTerraformingRequest
             .Where(road => road.Start == node || road.End == node)];
     }
 
+    /// <summary>The branches of a node of the network, which is a junction with <see cref="JunctionBranches"/> of them: a
+    /// section being replaced and the works that take its place there are one, that of the works. A capture does not say what
+    /// replaces what, but the works keep the road of the old section.</summary>
+    public static IReadOnlyList<RoadSection> BranchesAt(IRoadNetworkReader roads, RoadNodeId node)
+    {
+        var ending = SectionsEndingAt(roads, node);
+        var ofTheWorks = ending.Where(road => IsNotOver(road.Condition.State)).Select(road => road.Road).ToHashSet();
+
+        return [.. ending.Where(road =>
+            road.Condition.State != RoadSectionState.BeingReplaced || !ofTheWorks.Contains(road.Road))];
+    }
+
     /// <summary>The nodes of the network the pieces end at with a platform.</summary>
     public static IEnumerable<RoadNodeId> JunctionsJoinedBy(
         IReadOnlyList<PlannedPiece> pieces, IRoadNetworkReader roads, GridShape shape, IRoadRulesReader rules) => pieces
@@ -127,6 +141,9 @@ internal static class RoadTerraformingRequest
 
     /// <summary>Whether the platform is the one laid at the node.</summary>
     public static bool Holds(JunctionPlatform platform, RoadNodeCells node) => platform.Cells.Any(node.Cells.Contains);
+
+    private static bool IsNotOver(RoadSectionState state) =>
+        state is RoadSectionState.ConfirmedNotStarted or RoadSectionState.UnderConstruction or RoadSectionState.Blocked;
 
     private static (int First, int Last) Range(int at, int radiusMm, int cells) => (
         Math.Max(0, (at - radiusMm) / GridResolve.CellSizeMm),
