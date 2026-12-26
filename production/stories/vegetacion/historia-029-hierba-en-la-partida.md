@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/vegetacion-029-hierba-en-la-partida
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-25
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 **Condición previa**: ninguna (`src/Simulation/Vegetation/` ya existe y está autorizada).
@@ -36,6 +36,7 @@
 - [ ] CA-35 con hierba (verde, seca y humedad efectiva): guardar a mitad de año, cargar y seguir da el mismo hash que no parar. Un guardado sin la sección de la hierba se rechaza con su mensaje.
 - [ ] Soak corto (`--seed 1 --days 10`), dos veces, con el mismo hash; línea base renovada con OK del usuario.
 - [ ] Rendimiento: el de la 028, medido ahora en la partida.
+- [ ] Memoria: con un mapa de 4 km, un test mide en la partida lo que añade la hierba sin contar sus tres capas (marcas, tablas, suelo por trozo y sobrante de la 028, más la humedad por cercanía de la 040) y no pasa de 20 MB `[PREGUNTA: aplicada la recomendada: los topes de los bancos de la 028 y la 040, redondeados]`. La cifra queda en Evidencias; si cuenta o no contra los 128 MB de D9 lo decide el usuario (ADR-0008, pregunta 11).
 
 ## Notas de implementación
 - Es el cableado pronto de la épica (práctica 4). Antes se apoyaba en la 012 y la 013, que son de plantas y quedan aplazadas: ahora crea ella `SessionVegetation`, como `SessionRoads`.
