@@ -119,7 +119,17 @@ public sealed class PublicationWriter
     /// </summary>
     public void AddChunks<T>(
         LayerId layer, ReadOnlyMemory<ChunkEdit> chunks, IPartitionRunner runner, ChunkFill<T> fill)
-        where T : unmanaged => throw new NotImplementedException();
+        where T : unmanaged
+    {
+        if (WholeLayers is not null)
+        {
+            WholeLayers.PutMany(layer, chunks, runner, fill);
+        }
+        else if (!StateOnly)
+        {
+            _pool.Writing.AddChunks(layer, chunks, runner, fill);
+        }
+    }
 
     /// <summary>
     /// Like <see cref="AddChunk{T}"/> for a chunk of the region of the open tool, which the view asked for and no step

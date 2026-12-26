@@ -1,6 +1,8 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using TheGrass.Simulation.Loop;
 
 namespace TheGrass.Simulation.Publication;
 
@@ -30,17 +32,27 @@ public sealed class ChunkDeltaSet
     /// <summary>16 x 16 cells, the chunk common to every layer (ADR-0008 D5).</summary>
     public const int ValuesPerChunk = 256;
 
+    // Technical, not balance. What a buffer keeps between uses, in chunks: a step edits few, and the day that changes a
+    // whole layer must not leave its size in every buffer.
+    private const int KeptChunks = 256;
+
+    // Technical: enough chunks for a thread to be worth waking.
+    private const int ChunksPerPartition = 128;
+
     private readonly Dictionary<LayerId, IChunkStore> _stores = [];
 
     // Every dirty chunk with the slot of its values in the store of its layer. Its order never shows: the headers are
     // sorted from it.
-    private readonly Dictionary<(LayerId Layer, int ChunkIndex), (long Version, int Slot)> _dirty = [];
+    private Dictionary<(LayerId Layer, int ChunkIndex), (long Version, int Slot)> _dirty = [];
 
     // Only the sets too large to be kept rent their values; the others grow their own arrays.
     private readonly SnapshotArrayPools? _pools;
 
     private ChunkHeader[] _headers = [];
     private int _count;
+
+    // Whether something was written since the headers were listed: merged steps would list a whole map each time.
+    private bool _isUnlisted;
 
     internal ChunkDeltaSet(SnapshotArrayPools? pools = null)
     {
@@ -50,6 +62,9 @@ public sealed class ChunkDeltaSet
     private interface IChunkStore
     {
         void Clear();
+
+        /// <summary>Lets go of an array larger than what a buffer keeps.</summary>
+        void Trim();
 
         void ReturnArray();
     }
@@ -86,14 +101,47 @@ public sealed class ChunkDeltaSet
         }
 
         var store = StoreOf<T>(layer);
-        var slot = _dirty.TryGetValue((layer, chunkIndex), out var chunk) ? chunk.Slot : store.NewSlot();
-        store.Write(slot, values);
-        _dirty[(layer, chunkIndex)] = (version, slot);
+        var slot = SlotFor(store, layer, new ChunkEdit(chunkIndex, version));
+        store.Fit();
+        values.CopyTo(store.Writable(slot));
+    }
+
+    /// <summary>Like <see cref="Put{T}"/> for many chunks, each of them once.</summary>
+    internal void PutMany<T>(
+        LayerId layer, ReadOnlyMemory<ChunkEdit> chunks, IPartitionRunner runner, ChunkFill<T> fill)
+        where T : unmanaged
+    {
+        var store = StoreOf<T>(layer);
+        _dirty.EnsureCapacity(_dirty.Count + chunks.Length);
+        var slots = ArrayPool<int>.Shared.Rent(chunks.Length);
+        for (var at = 0; at < chunks.Length; at++)
+        {
+            slots[at] = SlotFor(store, layer, chunks.Span[at]);
+        }
+
+        // Before the threads start: they write into the array.
+        store.Fit();
+        runner.Run((chunks.Length + ChunksPerPartition - 1) / ChunksPerPartition, partition =>
+        {
+            var edits = chunks.Span;
+            var first = partition * ChunksPerPartition;
+            for (var at = first; at < Math.Min(first + ChunksPerPartition, edits.Length); at++)
+            {
+                fill(edits[at].ChunkIndex, store.Writable(slots[at]));
+            }
+        });
+        ArrayPool<int>.Shared.Return(slots);
     }
 
     /// <summary>Lists the headers in publication order, whatever order the chunks were written in.</summary>
     internal void SortHeaders()
     {
+        if (!_isUnlisted)
+        {
+            return;
+        }
+
+        _isUnlisted = false;
         if (_headers.Length < _dirty.Count)
         {
             _headers = new ChunkHeader[Math.Max(_dirty.Count, _headers.Length * 2)];
@@ -105,17 +153,50 @@ public sealed class ChunkDeltaSet
             _headers[_count++] = new ChunkHeader(layer, chunkIndex, version);
         }
 
-        _headers.AsSpan(0, _count).Sort(static (first, second) =>
-            (first.Layer.Value, first.ChunkIndex).CompareTo((second.Layer.Value, second.ChunkIndex)));
+        // Mostly written in order already, which is far cheaper to check than to sort.
+        var headers = _headers.AsSpan(0, _count);
+        for (var at = 1; at < headers.Length; at++)
+        {
+            if (InOrder(headers[at - 1], headers[at]) > 0)
+            {
+                headers.Sort(InOrder);
+                return;
+            }
+        }
     }
 
     internal void Clear()
     {
         _count = 0;
+        _isUnlisted = false;
         _dirty.Clear();
         foreach (var store in _stores.Values)
         {
             store.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Empties it and lets go of what a day that changed a whole layer made it grow to: a buffer that is not in use
+    /// keeps the size of a common step.
+    /// </summary>
+    internal void Recycle()
+    {
+        Clear();
+        foreach (var store in _stores.Values)
+        {
+            store.Trim();
+        }
+
+        // Asking for no capacity gives the one there is.
+        if (_dirty.EnsureCapacity(0) > 2 * KeptChunks)
+        {
+            _dirty = [];
+        }
+
+        if (_headers.Length > 2 * KeptChunks)
+        {
+            _headers = [];
         }
     }
 
@@ -127,6 +208,25 @@ public sealed class ChunkDeltaSet
         {
             store.ReturnArray();
         }
+    }
+
+    private static int InOrder(ChunkHeader first, ChunkHeader second)
+    {
+        var byLayer = first.Layer.Value.CompareTo(second.Layer.Value);
+
+        return byLayer != 0 ? byLayer : first.ChunkIndex.CompareTo(second.ChunkIndex);
+    }
+
+    // The slot the chunk already had, or a new one.
+    private int SlotFor<T>(ChunkStore<T> store, LayerId layer, ChunkEdit edit)
+        where T : unmanaged
+    {
+        _isUnlisted = true;
+        ref var chunk = ref CollectionsMarshal.GetValueRefOrAddDefault(
+            _dirty, (layer, edit.ChunkIndex), out var exists);
+        chunk = (edit.Version, exists ? chunk.Slot : store.NewSlot());
+
+        return chunk.Slot;
     }
 
     private ChunkStore<T> StoreOf<T>(LayerId layer)
@@ -159,14 +259,25 @@ public sealed class ChunkDeltaSet
 
         public ReadOnlySpan<T> Values(int slot) => new(_values, slot * ValuesPerChunk, ValuesPerChunk);
 
-        public int NewSlot()
-        {
-            if ((_slots + 1) * ValuesPerChunk > _values.Length)
-            {
-                Grow(Math.Max(ValuesPerChunk, _values.Length * 2));
-            }
+        /// <summary>It has no room until <see cref="Fit"/> is called.</summary>
+        public int NewSlot() => _slots++;
 
-            return _slots++;
+        /// <summary>Makes room for every slot.</summary>
+        public void Fit()
+        {
+            var needed = _slots * ValuesPerChunk;
+            if (needed > _values.Length)
+            {
+                Grow(Math.Max(needed, _values.Length * 2));
+            }
+        }
+
+        public void Trim()
+        {
+            if (_values.Length > KeptChunks * ValuesPerChunk)
+            {
+                _values = [];
+            }
         }
 
         public void ReturnArray()
@@ -178,14 +289,9 @@ public sealed class ChunkDeltaSet
 
         private void Grow(int length)
         {
-            if (pool is null)
-            {
-                Array.Resize(ref _values, length);
-                return;
-            }
-
-            var larger = pool.Rent(length);
-            _values.AsSpan(0, _slots * ValuesPerChunk).CopyTo(larger);
+            // Not cleared: every slot is written before it is read.
+            var larger = pool?.Rent(length) ?? GC.AllocateUninitializedArray<T>(length);
+            _values.CopyTo(larger.AsSpan());
             Return(_values);
             _values = larger;
         }
@@ -199,8 +305,7 @@ public sealed class ChunkDeltaSet
             }
         }
 
-        public void Write(int slot, ReadOnlySpan<T> values) =>
-            values.CopyTo(_values.AsSpan(slot * ValuesPerChunk, ValuesPerChunk));
+        public Span<T> Writable(int slot) => _values.AsSpan(slot * ValuesPerChunk, ValuesPerChunk);
 
         public void Clear() => _slots = 0;
     }

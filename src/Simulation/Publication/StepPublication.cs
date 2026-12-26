@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Time;
 
@@ -137,6 +138,14 @@ public sealed class StepPublication
         _chunks.Put(layer, chunkIndex, version, values);
     }
 
+    internal void AddChunks<T>(
+        LayerId layer, ReadOnlyMemory<ChunkEdit> chunks, IPartitionRunner runner, ChunkFill<T> fill)
+        where T : unmanaged
+    {
+        ThrowIfSealed();
+        _chunks.PutMany(layer, chunks, runner, fill);
+    }
+
     internal void Seal()
     {
         _chunks.SortHeaders();
@@ -155,7 +164,8 @@ public sealed class StepPublication
         _released = true;
         _chunks.Released = true;
 
-        // The view is done with the immutable objects: a large one may take its array back now.
+        // The view is done with the chunks and the immutable objects: large arrays are let go of now.
+        _chunks.Recycle();
         Clear(_shared);
     }
 

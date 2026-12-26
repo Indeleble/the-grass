@@ -34,6 +34,7 @@ public sealed class HerbaceousPublisher : IStatePublisher
 
     // Scratch of one publication.
     private readonly bool[] _changed;
+    private readonly ChunkEdit[] _edits;
 
     public HerbaceousPublisher(HerbaceousLayer grass, TerrainChangeSet changes, IPartitionRunner runner)
     {
@@ -47,6 +48,7 @@ public sealed class HerbaceousPublisher : IStatePublisher
         _sent = new ulong[grass.Shape.ChunkCount];
         _version = new long[grass.Shape.ChunkCount];
         _changed = new bool[grass.Shape.ChunkCount];
+        _edits = new ChunkEdit[grass.Shape.ChunkCount];
 
         // A view starts with every cell bare.
         Span<byte> bare = stackalloc byte[BytesPerChunk];
@@ -67,18 +69,21 @@ public sealed class HerbaceousPublisher : IStatePublisher
         }
         else if (_changes.Step == step)
         {
+            var count = 0;
             foreach (var chunk in _changes.ChangedCells.ToArray().Select(_grass.Shape.ChunkOf).Distinct())
             {
                 if (Update(chunk.Value, step))
                 {
-                    Write(chunk.Value, writer);
+                    _edits[count++] = new ChunkEdit(chunk.Value, step);
                 }
             }
+
+            Write(count, writer);
         }
     }
 
-    // A whole snapshot is taken between steps, when nothing has changed that was not sent: a game just created or
-    // loaded has sent nothing yet, so its chunks keep the version 0.
+    // A whole snapshot is taken between steps, when nothing has changed that was not sent, except in a game just loaded:
+    // it has sent nothing, so its grass takes the step of the save. What was always bare keeps the version 0.
     private void PublishTheMap(long step, bool whole, PublicationWriter writer)
     {
         // One partition per row of chunks, each writing only its own chunks; they are sent afterwards, in order.
@@ -87,17 +92,20 @@ public sealed class HerbaceousPublisher : IStatePublisher
         {
             for (var chunk = row * across; chunk < (row + 1) * across; chunk++)
             {
-                _changed[chunk] = Update(chunk, whole ? _version[chunk] : step);
+                _changed[chunk] = Update(chunk, step);
             }
         });
 
+        var count = 0;
         for (var chunk = 0; chunk < _version.Length; chunk++)
         {
             if (whole || _changed[chunk])
             {
-                Write(chunk, writer);
+                _edits[count++] = new ChunkEdit(chunk, _version[chunk]);
             }
         }
+
+        Write(count, writer);
     }
 
     /// <summary>Takes note of how a chunk is now.</summary>
@@ -105,7 +113,8 @@ public sealed class HerbaceousPublisher : IStatePublisher
     private bool Update(int chunk, long version)
     {
         Span<byte> bytes = stackalloc byte[BytesPerChunk];
-        Read(chunk, bytes);
+        ReadGreen(chunk, bytes[..ChunkDeltaSet.ValuesPerChunk]);
+        ReadDry(chunk, bytes[ChunkDeltaSet.ValuesPerChunk..]);
         var print = XxHash64.Hash(bytes, seed: 0);
         if (print == _sent[chunk])
         {
@@ -118,30 +127,34 @@ public sealed class HerbaceousPublisher : IStatePublisher
         return true;
     }
 
-    // Read again, as only the print of a chunk is kept: it costs far less than sending it.
-    private void Write(int chunk, PublicationWriter writer)
+    // Read again, as only the print of a chunk is kept: straight into the publication, it costs less than a copy.
+    private void Write(int count, PublicationWriter writer)
     {
-        Span<byte> bytes = stackalloc byte[BytesPerChunk];
-        Read(chunk, bytes);
-        writer.AddChunk<byte>(
-            VegetationViewLayers.GrassGreen, chunk, _version[chunk], bytes[..ChunkDeltaSet.ValuesPerChunk]);
-        writer.AddChunk<byte>(
-            VegetationViewLayers.GrassDry, chunk, _version[chunk], bytes[ChunkDeltaSet.ValuesPerChunk..]);
+        var edits = _edits.AsMemory(0, count);
+        writer.AddChunks<byte>(VegetationViewLayers.GrassGreen, edits, _runner, ReadGreen);
+        writer.AddChunks<byte>(VegetationViewLayers.GrassDry, edits, _runner, ReadDry);
     }
 
-    // The green of every cell of the chunk and then the dry of every one.
-    private void Read(int chunk, Span<byte> bytes)
+    private void ReadGreen(int chunk, Span<byte> bytes)
     {
-        var shape = _grass.Shape;
-        var side = shape.ChunkSideCells;
-        var first = ChunkCells.FirstOf(shape, new TerrainChunk(chunk));
+        var side = _grass.Shape.ChunkSideCells;
         for (var row = 0; row < side; row++)
         {
-            var start = new CellIndex(first + (row * shape.WidthCells));
-            Quantise(_grass.CoversFrom(start, side), bytes[(row * side)..]);
-            Quantise(_grass.DriesFrom(start, side), bytes[(ChunkDeltaSet.ValuesPerChunk + (row * side))..]);
+            Quantise(_grass.CoversFrom(RowOf(chunk, row), side), bytes[(row * side)..]);
         }
     }
+
+    private void ReadDry(int chunk, Span<byte> bytes)
+    {
+        var side = _grass.Shape.ChunkSideCells;
+        for (var row = 0; row < side; row++)
+        {
+            Quantise(_grass.DriesFrom(RowOf(chunk, row), side), bytes[(row * side)..]);
+        }
+    }
+
+    private CellIndex RowOf(int chunk, int row) =>
+        new(ChunkCells.FirstOf(_grass.Shape, new TerrainChunk(chunk)) + (row * _grass.Shape.WidthCells));
 
     // No more than a whole cover: the dry grass can pile up to many of them.
     private static void Quantise(ReadOnlySpan<ushort> units, Span<byte> bytes)
