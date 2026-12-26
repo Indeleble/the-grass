@@ -9,8 +9,8 @@
 `Roads/RoadPlanJunctions.cs` (`AddCurveCuts`) usa el radio mínimo más grande de todos los tipos. `PlanEdge` no lleva el tipo de su sección y lo crea `Roads/RoadPlanTopology.cs` (`EdgeOf`). Latente: se nota solo con un tipo de `min_curve_radius_m` distinto (datos o mod).
 
 ## Criterios de aceptación
-- [ ] CA-H036-1: con dos tipos de radio mínimo distinto, el corte del giro de cada uno usa el suyo, en secciones del plano y en caminos ya construidos (test con datos de prueba). Si las dos ramas del nodo son de tipos distintos, manda el radio mayor.
-- [ ] CA-H036-2: con todos los tipos a 3 m, ningún plano cambia.
+- [x] CA-H036-1: con dos tipos de radio mínimo distinto, el corte del giro de cada uno usa el suyo, en secciones del plano y en caminos ya construidos (test con datos de prueba). Si las dos ramas del nodo son de tipos distintos, manda el radio mayor. — `RoadPlanJunctionsTests.CurveNodeOfThePlan_TakesTheMinimumRadiusOfItsTypes`, `CurveNodeOfTheNetwork_TakesTheMinimumRadiusOfItsTypes`
+- [x] CA-H036-2: con todos los tipos a 3 m, ningún plano cambia. — tests de `Roads` anteriores sin cambios y el caso `(0, 0)` de los dos de arriba
 
 ## Archivos (2)
 `Roads/RoadPlanJunctions.cs` (`PlanEdge` y `AddCurveCuts`), `Roads/RoadPlanTopology.cs` (`EdgeOf`). El tipo de un camino ya construido no necesita nada nuevo: `JunctionEdge.ExistingId` lo da con `IRoadNetworkReader.Section`, como ya hace `RoadPlanJunctions` para sus plataformas; el de una sección del plano está en `Plan.Sections[...].TypeId`, que `EdgeOf` tiene a mano.

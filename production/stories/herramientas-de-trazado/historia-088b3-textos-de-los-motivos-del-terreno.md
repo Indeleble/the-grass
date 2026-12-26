@@ -23,15 +23,19 @@
 **Ensamblado**: Presentation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] `TerrainRejectionTexts.Of` da una clave distinta para `plan_changes_nothing`, `segment_not_excavated` (su texto lleva el parámetro del motivo, la superficie sin excavar: «tramo sin excavar ({0} m²)»; nunca casillas, D37), cada uno de los 10 ids de `WorkOrderRejections` (recorridos con `IdOf` sobre los códigos 1-10), `wall_too_low` y `wall_too_high`; uno desconocido da la general. Test antes que la implementación (aserción que falla: la clave de `overlaps_work_order`).
-- [ ] Las dos lenguas (`en`, `es`) tienen todas esas claves (el validador de textos de `Presentation` en verde).
-- [ ] `wall_too_low` se comprueba aquí por su clave de texto, no por su código (el código 11 no existe hasta la 088d0, que añade el test por código).
+- [x] `TerrainRejectionTexts.Of` da una clave distinta para `plan_changes_nothing`, `segment_not_excavated` (su texto lleva el parámetro del motivo, la superficie sin excavar: «tramo sin excavar ({0} m²)»; nunca casillas, D37), cada uno de los 10 ids de `WorkOrderRejections` (recorridos con `IdOf` sobre los códigos 1-10), `wall_too_low` y `wall_too_high`; uno desconocido da la general. Test antes que la implementación (aserción que falla: la clave de `overlaps_work_order`).
+- [x] Las dos lenguas (`en`, `es`) tienen todas esas claves (el validador de textos de `Presentation` en verde).
+- [x] `wall_too_low` se comprueba aquí por su clave de texto, no por su código (el código 11 no existe hasta la 088d0, que añade el test por código).
 - [ ] `TrenchMarks.Of(plan, result)` da un `PlanPieceSet` con una pieza por trazo, cuyo contorno es el de la unión de las celdas de `StrokeBand.Cells` (las mismas que el comando), y su borde; la clase de la pieza es la de la parte del trazo en la `PlanEvaluation` (`Buildable`, `NotBuildable`; un aviso no cambia la clase). Si la unión tiene huecos o varias islas, una pieza por componente conexo. Test antes que la implementación (aserción que falla: la pieza de una zanja recta de 2 m alineada con la rejilla tiene los 4 vértices del rectángulo de sus celdas; con el eje desfasado media celda, el rectángulo es el de las dos filas, igual que las celdas del comando).
 - [ ] Lo dibujado es lo excavado: para cualquier plano de los tests, las celdas bajo `ShapeCells` de las piezas son exactamente `StrokeBand.Cells` (test de igualdad de conjuntos).
-- [ ] Sin respuesta, calculando o con la consulta fallida, las piezas son `Unknown` (como en caminos).
-- [ ] Una `PlanMark` por trazo con su clase, los metros del eje y las claves de texto de sus motivos por `TerrainRejectionTexts.Of`: la zanja de CA-59c lleva la de `segment_not_excavated`.
+- [x] Sin respuesta, calculando o con la consulta fallida, las piezas son `Unknown` (como en caminos).
+- [x] Una `PlanMark` por trazo con su clase, los metros del eje y las claves de texto de sus motivos por `TerrainRejectionTexts.Of`: la zanja de CA-59c lleva la de `segment_not_excavated`.
 - [ ] Fantasma (regla 18): `TrenchMarks.Ghost(plan, cursor)` da las celdas del último punto al cursor como pieza `Unknown` aparte (el `ghost: true` de `PlanDrawing` la pinta con el borde más tenue); sin trazo en curso, ninguna. No se evalúa `[PREGUNTA: aplicada la recomendada: el fantasma de caminos sí se evalúa (historia 046); en la zanja, solo se dibuja hasta que lo pida el juego]`.
-- [ ] Mismas piezas mientras no cambian el plano ni la respuesta (la misma instancia, para que `PlanDrawing` no vuelva a pedir la malla, como `PlanMarkModel`).
+- [x] Mismas piezas mientras no cambian el plano ni la respuesta (la misma instancia, para que `PlanDrawing` no vuelva a pedir la malla, como `PlanMarkModel`).
+
+**Tests de los marcados** (precierre 2026-12-26): textos, `TerrainRejectionTextsTests` (`EveryId_HasADifferentKeyThatIsNotTheGeneralOne`, `TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`, `AnUnknownId_HasTheGeneralText`, `EveryKey_IsInEachLanguage`); dibujo, `TrenchMarksTests` (`WithoutAnAnswerOrWithAFailedQuery_ThePiecesAreUnknown`, `AMarkPerStroke_CarriesItsClassItsMetresAndTheKeysOfItsReasons`, `WhileNothingChanges_ThePiecesAreTheSameInstance`).
+
+**Sin marcar:** los tres que piden las celdas de `StrokeBand.Cells` (contorno, «lo dibujado es lo excavado» y fantasma). La historia 098 los cambió a propósito: lo dibujado sigue la banda de la línea trazada (`4762b244`, `40047e5a`).
 
 ## Archivos
 Producción: 4 (≤ 5).

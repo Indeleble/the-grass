@@ -10,9 +10,9 @@
 - `Roads/RoadPlanJunctions.cs:241-250` (`AddCurveCuts`) usa el radio mínimo más grande de todos los tipos (`MaxBy`). Latente: hoy todos son 3 m.
 
 ## Criterios de aceptación
-- [ ] CA-H033-1: una rampa de unión en curva de radio 3 m y camino de 4 m, cuyo borde interior pasa del límite aunque el eje no, no es construible. Hoy falla: se acepta (`RoadPlanRamps.cs:139-154`).
+- [x] CA-H033-1: una rampa de unión en curva de radio 3 m y camino de 4 m, cuyo borde interior pasa del límite aunque el eje no, no es construible. Hoy falla: se acepta (`RoadPlanRamps.cs:139-154`). — `JunctionMeasuresTests.TooSteep_ARampRoundATightCurve_IsMeasuredAlongItsInnerEdge`, `TooSteep_TheAxisOfTheSameCurve_IsNotSteep`
 - [ ] CA-H033-2: con dos tipos de radio mínimo distinto, el corte del giro de cada uno usa el suyo (test con datos de prueba). Hoy falla (`RoadPlanJunctions.cs:241-250`).
-- [ ] CA-H033-3: los planos rectos de hoy no cambian.
+- [x] CA-H033-3: los planos rectos de hoy no cambian. — `JunctionMeasuresTests.TooSteep_AStraightRampOfSeveralChords_IsAsBefore`, `RoadPlanRampSlopeTests`
 
 ## Archivos (2)
 `Roads/RoadPlanRamps.cs`, `Roads/RoadPlanJunctions.cs`. La sección no llega con su tipo en `JunctionBranch`; se toma de las aristas (`_edges`). Si no cabe en los dos archivos, se para y se parte TD-532 aparte.
