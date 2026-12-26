@@ -66,7 +66,7 @@ public sealed class BuildRoadHandler(
         var requests = RequestsOf(pieces, nodes);
         var asked = AskedOf(requests, pieces);
         var road = network.AddRoad();
-        var built = BuiltBy(command, new(checks, pieces, nodes), requests, [], road);
+        var built = BuiltBy(command, new(plan, checks, pieces, nodes), requests, [], road);
         var beside = BesideOf(requests, asked, built)!;
         ReplaceOrders(requests, built, beside);
         foreach (var (section, request) in built.Road.Zip(asked))
@@ -104,7 +104,7 @@ public sealed class BuildRoadHandler(
             return Rejected(RejectionReasons.ResultChanged);
         }
 
-        var built = BuiltBy(command, new(checks, pieces, nodes), requests, added, ProvisionalRoad);
+        var built = BuiltBy(command, new(plan, checks, pieces, nodes), requests, added, ProvisionalRoad);
 
         return states.All(state => state == WorkOrderState.ConfirmedNotStarted)
             && BesideOf(requests, AskedOf(requests, pieces), built) is not null
@@ -155,7 +155,7 @@ public sealed class BuildRoadHandler(
             sections.Add(new(
                 road, new(planned.Nodes[piece.From.Identity].Id), new(planned.Nodes[piece.To.Identity].Id), drawn.TypeId,
                 planned.Checks.WidthOf(section), drawn.PlanMode, drawn.ProfileMode,
-                StrokeOf(BuildRoads.PlanOf(command).Sections[section].Stroke, piece.Axis)));
+                StrokeOf(planned.Plan.Sections[section].Stroke, piece.Axis)));
         }
 
         return new(added, requests.Cuts.ToDictionary(id => id, id => DraftsOf(id, requests.PartsOf(id))), sections);
@@ -278,6 +278,7 @@ public sealed class BuildRoadHandler(
         !request.Surface.IsEmpty || !request.Platforms.IsEmpty;
 
     private sealed record PlannedRoad(
+        RoadPlan Plan,
         RoadPlanChecks Checks,
         List<(int Section, PlannedPiece Piece)> Pieces,
         Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode> Nodes);
