@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Simulation.Roads;
