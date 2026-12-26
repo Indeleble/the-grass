@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TheGrass.Simulation.Entities;
 
 namespace TheGrass.Simulation.World.Terrain;
@@ -49,6 +50,11 @@ internal sealed class ObstacleRises
 
         return true;
     }
+
+    /// <summary>Sets the rises of a batch sorted by cell in one pass over the table; of a repeated cell the
+    /// last one stands.</summary>
+    /// <returns>The cells whose rise changed, in cell order.</returns>
+    public IReadOnlyList<CellIndex> Apply(ReadOnlySpan<CellThickness> batch) => new CellIndex[_rows.Count * 0];
 
     public ChunkRows<ObstacleRiseRow> In(GridShape shape, TerrainChunk chunk) =>
         new(_cells.Values, _rows.Values, shape, chunk);

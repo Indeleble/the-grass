@@ -65,6 +65,9 @@ internal sealed class ColumnStorage<T>
         }
     }
 
+    /// <summary>Makes room for <paramref name="rows"/> more rows without adding them.</summary>
+    public void ReserveRows(int rows) => ReserveRow();
+
     /// <summary>
     /// Inserts one row at <paramref name="row"/>, which may be <see cref="Count"/>; that row and the
     /// following ones move one place up.

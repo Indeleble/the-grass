@@ -1,6 +1,6 @@
 # Historia 014: Las subidas de cota se aplican por lotes
 
-> **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`) · **Estado**: Lista · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`) · **Estado**: En curso · **Rama**: sesion/r874-rejilla-014 · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda T28 de `triaje-cierre-2026-12-26.md`. **Paga**: TD-346
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), cota efectiva · **ADR**: ADR-0008 D6, D7 y D9 (aprobado)
 > **Versión del manifiesto**: 2026-12-12b
@@ -25,7 +25,11 @@ Ninguna. La carga (`TerrainGridSaving.cs:153-166`) añade en orden y sigue usand
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firmas inertes), `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ObstacleRiseBatchTests|FullyQualifiedName~ColumnStorageTests.ReserveRows"`: 3 fallan, 2 pasan (los dos casos de CA-3, que un cuerpo inerte cumple).
+- `ReserveRows_ThenThatManyAppends_GrowsOnlyOnce`: `Assert.Equal() Failure: Values differ. Expected: 1 Actual: 4`
+- `Apply_RandomBatches_MatchSettingEveryCellInTurn`: `Collections differ. Expected: [CellIndex { Value = 37 }] Actual: []`
+- `Apply_ABatch_MergesItAndReturnsTheChangedCellsInOrder`: `Collections differ` (la tabla no cambia).
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
