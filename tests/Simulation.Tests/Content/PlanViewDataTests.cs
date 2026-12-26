@@ -40,7 +40,9 @@ public sealed class PlanViewDataTests : IDisposable
                 OrbitMarkColour: new TerrainColour(0xff, 0xd9, 0x33),
                 OrbitMarkOpacity: 0.9,
                 OrbitMarkRadiusPx: 24,
-                OrbitMarkThicknessRatio: 0.2),
+                OrbitMarkThicknessRatio: 0.2,
+                DashLengthM: 0.5,
+                DashGapM: 0.25),
             drawing.PlanView);
     }
 
@@ -51,6 +53,8 @@ public sealed class PlanViewDataTests : IDisposable
     [InlineData("orbit_mark_radius_px", "3")]
     [InlineData("label_font_size_px", "12.5")]
     [InlineData("label_pixel_size_ratio", "0.02")]
+    [InlineData("dash_length_m", "0")]
+    [InlineData("dash_gap_m", "0")]
     public void Load_InvalidPlanViewField_IsRejectedNamingIt(string field, string written)
     {
         DataCopy.Of(DataFolderTests.Find(), _folder.FullName);

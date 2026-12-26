@@ -16,6 +16,11 @@ internal sealed class PlanMaterials
     private const int PatternLinePx = 2;
     private const int PatternBlockPx = 4;
 
+    // Technical values: the plan is drawn before the texts and the magnet, which keep the priorities of the engine
+    // (their outlines take -1), and the silhouette, a mesh of its own, over the pieces.
+    private const int PiecePriority = -3;
+    private const int SilhouettePriority = -2;
+
     private readonly StandardMaterial3D[] _fills = new StandardMaterial3D[4];
     private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
     private readonly StandardMaterial3D[] _ghostBorders = new StandardMaterial3D[4];
@@ -48,10 +53,16 @@ internal sealed class PlanMaterials
         Changing = MaterialOf(changing, PatternOf((x, _) => x % PatternSizePx < PatternBlockPx));
         _changingBorder = MaterialOf(BorderOf(changing), null);
         _changingGhostBorder = MaterialOf(GhostBorderOf(changing), null);
+        // The dark of the adjusted border.
+        Silhouette = MaterialOf(BorderOf(ColourOf(PlanMarkClass.Adjusted)), null);
+        Silhouette.RenderPriority = SilhouettePriority;
         StandardMaterial3D[] all =
-            [.. _fills, .. _borders, .. _ghostBorders, Changing, _changingBorder, _changingGhostBorder];
+            [.. _fills, .. _borders, .. _ghostBorders, Changing, _changingBorder, _changingGhostBorder, Silhouette];
         _opacities = Array.ConvertAll(all, material => (material, material.AlbedoColor.A));
     }
+
+    /// <summary>The dashed line of what was drawn under an adjusted part (story 041b).</summary>
+    public StandardMaterial3D Silhouette { get; }
 
     /// <summary>The fill of a built road that changes, with no class yet.</summary>
     public StandardMaterial3D Changing { get; }
@@ -107,6 +118,7 @@ internal sealed class PlanMaterials
         TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        RenderPriority = PiecePriority,
     };
 
     // White with the pixels where 'dark' says darkened: the colour of the class shows through as stripes or blocks.
