@@ -14,7 +14,7 @@ Entrada: la selección de la 131 y la red publicada. Nada se envía hasta confir
 
 - [ ] CA-H133-1 (tramo): borrar con un tramo seleccionado (recto, o curva que es un tramo propio) raya ese tramo.
 - [ ] CA-H133-2 (nodo): borrar con un nodo de extremo o de unión raya todos los tramos vivos que llegan a él en la red publicada, estén ya rayados o no.
-- [ ] CA-H133-3: con un nodo de dos ramas no raya nada y devuelve el motivo (lo cambia la 138b).
+- [ ] CA-H133-3: con un nodo de dos ramas no raya nada y devuelve el motivo: el jugador lo lee junto al cursor y, si quiere quitar camino, selecciona un tramo y lo borra.
 - [ ] CA-H133-4 (camino): con un camino entero seleccionado raya todos sus tramos vivos.
 - [ ] CA-H133-5 (en reemplazo): un tramo en reemplazo y su obra nueva (144) cuentan como una sola rama del nodo y se rayan juntos. Tests: extremo con un tramo en reemplazo (se raya, no es «de dos ramas»); nodo de dos ramas con una en reemplazo (CA-3, no es una unión).
 - [ ] CA-H133-6 (lo que no se puede): si entre los tramos hay uno `Dismantling` o una pasarela terminada (`Built`, `Cut` o `BeingReplaced`), no se raya ninguno y devuelve el motivo. Una pasarela sin terminar y un tramo en reemplazo que no es pasarela sí se rayan (`RoadEliminations.CanEnd`). Si la orden de un tramo no se puede soltar lo decide la simulación al aplicar (CA-9).

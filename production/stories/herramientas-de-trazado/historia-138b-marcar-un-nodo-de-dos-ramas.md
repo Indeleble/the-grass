@@ -1,6 +1,6 @@
 # Historia 138b: En Editar, marcar un nodo de dos ramas
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (138, 140) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: edicion-de-caminos (`production/epics/edicion-de-caminos.md`, aplazada) · **Estado**: Aplazada (y tras la 138 y la 140) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: previa r865, N1: la 133 lo rechaza hasta que exista la 138
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15 · **ADR**: ADR-0016 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **Cambia la simulación**: no.

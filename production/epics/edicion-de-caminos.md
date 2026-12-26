@@ -1,10 +1,10 @@
 # Épica: Edición de caminos
-> **Capa**: Presentación · **Estado**: Aplazada (después del MVP) · **Historias**: 6 (132, 134, 134b, 135, 135b, 136)
+> **Capa**: Presentación · **Estado**: Aplazada (después del MVP) · **Historias**: 8 (132, 134, 134b, 135, 135b, 136, 138, 138b)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 12, 14 y 15 · **Módulo**: `TheGrass.Presentation` y `TheGrass.Game`, con piezas de `TheGrass.Simulation.Roads`
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-26 por decisión del usuario («borrar entra en el MVP»; el resto de Editar, el alzado y el sendero, fuera).
 
 ## Visión general
-Cambiar un camino sin borrarlo (mover y añadir nodos, ancho, tipo, dividir, reunir), elegir su alzado, convertir un sendero en camino y ver su ficha. Seleccionar y borrar se quedan en `herramientas-de-trazado` (131, 133, 137 a 146).
+Cambiar un camino sin borrarlo (mover y añadir nodos, ancho, tipo, dividir, reunir), elegir su alzado, convertir un sendero en camino y ver su ficha. Seleccionar y borrar por tramos se quedan en `herramientas-de-trazado` (131, 133, 137 y 139 a 146); borrar un punto de dos tramos uniendo sus vecinos (138, 138b) está aquí por decisión del usuario («por ahora borramos camino por tramos», 2026-12-26).
 
 Las historias siguen en `production/stories/herramientas-de-trazado/`.
 
@@ -17,6 +17,8 @@ Las historias siguen en `production/stories/herramientas-de-trazado/`.
 | 135 | [Los botones de alzado en el panel](../stories/herramientas-de-trazado/historia-135-elegir-el-alzado-en-el-panel.md) | UI | Aplazada | 134b |
 | 135b | [Elegir el alzado en el valle](../stories/herramientas-de-trazado/historia-135b-cablear-el-alzado-en-el-valle.md) | UI | Aplazada | 135 |
 | 136 | [Convertir un sendero en camino](../stories/herramientas-de-trazado/historia-136-trazar-un-sendero.md) | Lógica | Aplazada | `roads.daily` montado, colonos y desgaste publicado |
+| 138 | [Borrar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138-borrar-un-nodo-de-dos-ramas.md) | Lógica | Aplazada | 137, 143; historia previa sin escribir (S1, tras la 144) |
+| 138b | [Marcar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138b-marcar-un-nodo-de-dos-ramas.md) | Lógica | Aplazada | 138, 140 |
 
 ## Para desbloquear (filas pendientes, sin ficha)
 - **Añadir un nodo** (regla 15, Ctrl+clic): `SplitSectionCommand` existe, pero rechaza un tramo sin terminar (D78) y la regla edita también lo confirmado.

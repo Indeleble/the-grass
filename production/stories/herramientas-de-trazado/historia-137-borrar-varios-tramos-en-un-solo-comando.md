@@ -27,7 +27,7 @@ Tests: `tests/Simulation.Tests/Roads/DeleteSegmentsTests.cs` (nuevo).
 El identificador `roads.delete_segments` lo añade la principal al glosario.
 
 ## Fuera de alcance
-Unir lo que queda (143); borrar un nodo de dos ramas (138).
+Unir lo que queda (143); borrar un nodo de dos ramas (138, épica `edicion-de-caminos`).
 
 ## Dependencias
 La 079 integrada (mismo módulo, tests de `Roads/`).

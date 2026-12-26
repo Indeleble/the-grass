@@ -231,7 +231,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Implementada | 027a, 026 |
 
 ### Borrar un camino construido (r417 H4; en el MVP por decisión del usuario, 2026-12-26)
-Excepción al alcance congelado admitida por el usuario. La 080 (curva de nodo único) completa el borrado de curvas: la regla 15 ya recoge lo que su ficha daba por falta.
+Excepción al alcance congelado admitida por el usuario. Se borra por tramos: borrar un punto de dos tramos (138, 138b) queda aplazado. La 080 (curva de nodo único) completa el borrado de curvas: la regla 15 ya recoge lo que su ficha daba por falta.
 
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
@@ -239,8 +239,6 @@ Excepción al alcance congelado admitida por el usuario. La 080 (curva de nodo �
 | 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Borrador (qa-tester) | 079 |
 | 144 | [Publicar qué obra reemplaza a cada tramo](../stories/herramientas-de-trazado/historia-144-publicar-que-obra-reemplaza-a-cada-tramo.md) | Simulation | Integración | Lista | — |
 | 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Borrador (qa-tester) | — |
-| 138 | [Borrar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138-borrar-un-nodo-de-dos-ramas.md) | Simulation | Lógica | Borrador (qa-tester) | 137, 143 |
-| 138b | [Marcar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138b-marcar-un-nodo-de-dos-ramas.md) | Presentation | Lógica | Bloqueada (138, 140) | 138, 140 |
 | 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Bloqueada (131, 137, 144) | 131, 137, 144, 079 |
 | 139 | [Datos de Editar: radio y Supr](../stories/herramientas-de-trazado/historia-139-datos-de-editar.md) | Content | Datos | Lista | — |
 | 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Bloqueada (133, 139) | 133, 139 |
@@ -258,6 +256,8 @@ Excepción al alcance congelado admitida por el usuario. La 080 (curva de nodo �
 | 135 | [Botones de alzado](../stories/herramientas-de-trazado/historia-135-elegir-el-alzado-en-el-panel.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
 | 135b | [Alzado en el valle](../stories/herramientas-de-trazado/historia-135b-cablear-el-alzado-en-el-valle.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
 | 136 | [Sendero](../stories/herramientas-de-trazado/historia-136-trazar-un-sendero.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
+| 138 | [Borrar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138-borrar-un-nodo-de-dos-ramas.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
+| 138b | [Marcar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138b-marcar-un-nodo-de-dos-ramas.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
 
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
@@ -286,6 +286,6 @@ Fuera del camino más corto: la ficha (019, 020, 021a, 021b-1, 021b-2) y los mur
 
 ## Para desbloquear
 - **Cota en las piezas** (fila pendiente; prototipo `geometria-uniones`, fila G6; repaso r427, C1): la 038 y la 052 entregan y publican las piezas solo en planta. Falta adjuntar a cada vértice su altura (ADR-0016 D4 «Cota»): `JunctionElevation.VertexHeights` (geometría 012, Hecha) para las uniones y `RoadPlanElevation` para el plano, con un caso real de `ladera10`. Se escribe cuando la 052 esté hecha. Sin épica aparte.
-- **Editar (salvo borrar), alzado y guías al mover un nodo**: épica aplazada [`edicion-de-caminos`](edicion-de-caminos.md), con la [132](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md) y su bloque «Para desbloquear».
+- **Editar (salvo borrar por tramos), alzado y guías al mover un nodo**: épica aplazada [`edicion-de-caminos`](edicion-de-caminos.md), con la [132](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md) y su bloque «Para desbloquear».
 - **Modo libre en la herramienta de caminos** (fila pendiente, auditoría de spikes y prototipo `alineacion-trazado`, fila L8): el trazo a mano alzada con las guías (paralela sin bloquear no sirve en libre: se bloquea o se escribe antes, A2) no tiene historia; la 049 aplaza CA-H049-5 hasta que exista. Se escribe cuando el modo recto y el modo curva estén en el valle (038 a 051). Sin épica aparte.
 - Muros 002 y 003: además, la herramienta de terreno (086-088d; hito H3 del MVP). Al hacer la 088d se decide cómo queda la 002 (se solapa en el muro libre).

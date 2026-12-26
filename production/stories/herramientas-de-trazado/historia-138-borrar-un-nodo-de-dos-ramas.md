@@ -1,6 +1,6 @@
 # Historia 138: Borrar un nodo de dos ramas une sus vecinos
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Borrador (falta `qa-tester`, es núcleo) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: edicion-de-caminos (`production/epics/edicion-de-caminos.md`, aplazada) · **Estado**: Aplazada (falta historia previa y `qa-tester`, es núcleo) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: regla 15, «borrar un nodo: si tiene dos ramas, sus vecinos se unen con un tramo»; previa r865, N1 y N4
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 · **ADR**: ADR-0003 (aprobado); ADR-0016 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **Cambia la simulación**: sí.
@@ -16,6 +16,11 @@
 - [ ] CA-H138-5 (nodos seguidos): con P-N1-N2-Q y los dos nodos en la lista, nace un solo recto P-Q. Mismo comando y mismo hash en los dos órdenes de marcado.
 - [ ] CA-H138-6 (nodo y tramo): si uno de los tramos de esa serie está también en la lista de borrar, o los dos extremos de la serie son el mismo nodo, la serie entera se elimina sin tramo nuevo.
 - [ ] CA-H138-7: ida y vuelta del códec, una orden guardada con la versión 1 se lee, y mismo hash en dos ejecuciones y tras guardar y cargar.
+
+## Criterio pendiente (previa r865, S1)
+- [ ] CA-H138-8: con P-N de un camino, N-Q de otro y el recto P-Q pendiente, `RoadTerraformingRequest.BranchesAt` cuenta en P y en Q el recto y no el tramo viejo al que reemplaza, aunque sean de caminos distintos. Test: con un tercer camino Q-R, Q da dos ramas (P-Q y Q-R), en la red viva y en su captura.
+
+Necesita una **historia previa** (depende de la 144, y esta depende de ella) que se lleve el criterio: son 3 archivos más (`IRoadNetworkReader`, `CaptureRoadReader` y `RoadTerraformingRequest`) y aquí no caben. Se escribe al recuperar la épica.
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` La especificación dice «con un tramo», sin forma: es un recto entre los dos vecinos.
