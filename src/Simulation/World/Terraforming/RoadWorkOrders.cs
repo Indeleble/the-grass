@@ -103,6 +103,11 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
         ImmutableArray<JunctionPlatform> platforms = default,
         ImmutableArray<RoadNodeCells> nodes = default);
 
+    /// <summary>The earthworks as they are for whoever replaces those orders: the ones not begun count as given up. One
+    /// that has begun is in the way, for its closing is not yet absorbed by the new works (roads, rule 11; story 118).
+    /// </summary>
+    IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) => this;
+
     /// <summary>Confirms what a request asks for; null if it leaves the ground as it is, which needs no order.</summary>
     /// <exception cref="InvalidOperationException">The order cannot be built.</exception>
     WorkOrderId? Order(RoadOrderRequest request)
@@ -133,6 +138,8 @@ public sealed class RoadWorkOrders(
 
     /// <summary>The group of a road not confirmed yet: the last one there is, which no road reaches.</summary>
     internal static readonly RoadGroupId PlannedGroup = new(RoadCommitGroups - 1);
+
+    private WorkOrderValidation Validation => validation;
 
     /// <summary>Whether the order can be built: the validation of any other order, told its group, and the
     /// slope of its platforms.</summary>
@@ -183,6 +190,8 @@ public sealed class RoadWorkOrders(
         ImmutableArray<RoadNodeCells> nodes = default) =>
         Create(group, nodes, Evaluate(group, surface.AsSpan(), platforms, nodes));
 
+    public IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) => new Replacement(this, replaced);
+
     public WorkOrderId? Order(RoadOrderRequest request)
     {
         var evaluation = EvaluateAt(validation, SiteOf(request), request.Surface.AsSpan(), request.Platforms);
@@ -191,6 +200,8 @@ public sealed class RoadWorkOrders(
             ? null
             : Create(request.Group, request.Nodes, evaluation);
     }
+
+    private bool IsIn(WorkOrderId order, WorkOrderState state) => TryGetState(order, out var at) && at == state;
 
     private static RoadSite SiteOf(RoadOrderRequest request) => new(request.Group, request.Nodes, request.GivenUp);
 
@@ -288,4 +299,30 @@ public sealed class RoadWorkOrders(
     }
 
     internal static long CommitGroupOf(RoadGroupId group) => RoadCommitGroups | group.Value;
+
+    private sealed class Replacement(RoadWorkOrders port, ImmutableArray<WorkOrderId> replaced) : IRoadEarthworksReader
+    {
+        private readonly ImmutableArray<WorkOrderId> _givenUp =
+            [.. replaced.Where(order => port.IsIn(order, WorkOrderState.ConfirmedNotStarted))];
+
+        // Those of the road of the site would go with it.
+        private readonly HashSet<CellIndex> _begun =
+        [
+            .. replaced.Where(order => port.IsIn(order, WorkOrderState.Started)).SelectMany(order =>
+                port.TryGetFootprint(order, out var footprint) ? footprint.Footprint : []),
+        ];
+
+        public WorkOrderEvaluation Evaluate(
+            RoadGroupId group,
+            ReadOnlySpan<TargetCell> surface,
+            ImmutableArray<JunctionPlatform> platforms = default,
+            ImmutableArray<RoadNodeCells> nodes = default)
+        {
+            var evaluation = EvaluateAt(port.Validation, new(group, nodes, _givenUp), surface, platforms);
+
+            return evaluation.IsBuildable && evaluation.Footprint.Any(_begun.Contains)
+                ? new WorkOrderEvaluation(WorkOrderRejections.OverlapsWorkOrder, evaluation.Footprint, [], [])
+                : evaluation;
+        }
+    }
 }

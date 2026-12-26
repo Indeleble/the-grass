@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -34,7 +35,14 @@ public sealed record RoadElevationRules(
 public readonly record struct RoadTypeLimits(int MinCurveRadiusMm, int MinWidthMm, int MaxWidthMm);
 
 /// <summary>What a roads plan carries before it is evaluated (ADR-0016 D3): its sections, in drawing order.</summary>
-public sealed record RoadPlan(ImmutableArray<RoadPlanSection> Sections);
+public sealed record RoadPlan(ImmutableArray<RoadPlanSection> Sections)
+{
+    /// <summary>The road of each section, for a plan that lays those of the network again; none if they are of a road yet
+    /// to be.</summary>
+    internal ImmutableArray<RoadGroupId> Groups { get; init; } = [];
+
+    internal RoadGroupId GroupOf(int section) => Groups.IsEmpty ? RoadWorkOrders.PlannedGroup : Groups[section];
+}
 
 /// <summary>The parameters of data/ the roads evaluator reads, already in integer millimetres.</summary>
 public interface IRoadRulesReader

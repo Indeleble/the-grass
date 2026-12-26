@@ -79,11 +79,7 @@ internal static class RoadPlanSurface
 
     /// <summary>The surface by its area, seen from above, and the earthworks by their segments.</summary>
     public static (ReasonCode Rejection, Duration Work) WorkOf(
-        RoadSectionSurface surface, long areaMm2, Duration workPerM2, IRoadEarthworksReader earthworks)
-    {
-        var evaluation = earthworks.Evaluate(RoadWorkOrders.PlannedGroup, surface.Strip.AsSpan(), surface.Platforms);
-
-        return (evaluation.Reason, evaluation.Segments.Aggregate(
+        WorkOrderEvaluation earthworks, long areaMm2, Duration workPerM2) => (
+        earthworks.Reason, earthworks.Segments.Aggregate(
             RoadWorkCost.Surface(areaMm2, workPerM2).Work, (total, segment) => total + segment.Work));
-    }
 }

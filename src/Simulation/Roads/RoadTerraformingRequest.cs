@@ -59,20 +59,26 @@ internal static class RoadTerraformingRequest
         ],
     };
 
-    /// <summary>
-    /// The cells of a node of the network a new piece ends at, for the orders of the roads there: with those of its
-    /// platform and those under both the piece and a road there whose works are not over. At a corner of two roads, which
-    /// has no platform, their strips meet past half the widest road.
-    /// </summary>
+    /// <summary>The cells of a node of the network a new piece ends at, shared with the roads there whose works are not
+    /// over.</summary>
     public static RoadNodeCells JoinedNodeCells(
-        IRoadNetworkReader roads, RoadNodeCells node, GridShape shape, RoadSectionSurface piece)
-    {
-        var joined = WithPlatforms(node, piece.Platforms);
-        var ofTheOthers = SectionsEndingAt(roads, new(node.NodeId))
+        IRoadNetworkReader roads, RoadNodeCells node, GridShape shape, RoadSectionSurface piece) => SharedNodeCells(
+        node,
+        piece,
+        SectionsEndingAt(roads, new(node.NodeId))
             .Where(road => road.Condition.State is RoadSectionState.ConfirmedNotStarted or RoadSectionState.UnderConstruction
                 or RoadSectionState.Blocked)
-            .SelectMany(road => RoadPlanSurface.StripCells(shape, roads.Axis(road.Id), road.WidthMm))
-            .ToHashSet();
+            .SelectMany(road => RoadPlanSurface.StripCells(shape, roads.Axis(road.Id), road.WidthMm)));
+
+    /// <summary>
+    /// The cells of a node a piece ends at, for the orders of the roads there: with those of its platform and those under
+    /// both the piece and another road there. At a corner of two roads, which has no platform, their strips meet past half
+    /// the widest road.
+    /// </summary>
+    public static RoadNodeCells SharedNodeCells(RoadNodeCells node, RoadSectionSurface piece, IEnumerable<CellIndex> others)
+    {
+        var joined = WithPlatforms(node, piece.Platforms);
+        var ofTheOthers = others.ToHashSet();
 
         return joined with
         {
@@ -336,11 +342,10 @@ internal sealed partial class RoadPlanChecks
         var cells = new HashSet<CellIndex>();
         foreach (var piece in PiecesOf(section).Where(piece => !piece.Surface.Strip.IsEmpty))
         {
+            var earthworks = new EarthworksAtNodes(world.Earthworks, SharedNodesOf(piece))
+                .Evaluate(_asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms);
             var (rejection, pieceWork) = RoadPlanSurface.WorkOf(
-                piece.Surface,
-                UnpricedAreaOf(piece, _plan.Sections[section].WidthMm, cells),
-                perM2,
-                new EarthworksAtNodes(world.Earthworks, SharedNodesOf(piece)));
+                earthworks, UnpricedAreaOf(piece, _plan.Sections[section].WidthMm, cells), perM2);
             // A section with no price leaves its cells to the next one.
             if (rejection != ReasonCode.None)
             {

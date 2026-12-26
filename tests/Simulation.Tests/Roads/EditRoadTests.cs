@@ -838,7 +838,7 @@ public sealed class EditRoadTests
             throw new NotSupportedException();
 
         public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) =>
-            throw new NotSupportedException();
+            true;
     }
 
     private sealed class Game
