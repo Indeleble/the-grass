@@ -1,6 +1,6 @@
 # Historia 052: La lámina del solver de GPU pasa a su propia clase (deuda TD-487)
 
-> **Épica**: hidrología · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
+> **Épica**: hidrología · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
 > **Origen**: TD-487 (`production/informes/deuda-tecnica.md`). Su disparador («la próxima historia que lo toque») se cumple: la 002 de obras-hidráulicas (ya en `main`) toca `GpuWaterSolver.cs` (469 líneas en `af97825f`, r789) y la 011 de obras-hidráulicas lo vuelve a tocar.
 > **Especificación**: `agua/hidrologia` (aprobada) · **ADR**: ADR-0001, ADR-0029
 > **Última actualización**: 2026-12-26 (r836: implementada) · **Rama**: sesion/r836-hidro-052
@@ -75,3 +75,6 @@ Autorrevisión, 2026-12-26 (falta la independiente antes de integrar) · Veredic
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Hash igual por construcción: basta el punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

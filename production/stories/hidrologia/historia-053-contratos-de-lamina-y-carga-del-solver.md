@@ -1,6 +1,6 @@
 # Historia 053: Contratos de `RequestSheet` y `Load` del solver, sin silencios (deuda TD-426)
 
-> **Épica**: hidrología · **Estado**: Implementada · **Rama**: sesion/r852-hidro-053 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: hidrología · **Estado**: Hecha (2026-12-26) · **Rama**: sesion/r852-hidro-053 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: TD-426 (revisión de código de hidrología 002-004, hallazgo 6), vigente en `main` `af97825f` (r789): `CpuWaterSolver.RequestSheet` (`:199`) guarda un paso ya pasado y no lo captura nunca; `Load` (`:129-148`) pone `_pendingSubsteps = 0` y vacía `_summaries` aunque haya un paso a medias; `_summaries` solo se vacía al tomar o cargar.
 > **Especificación**: `agua/hidrologia` (aprobada) · **ADR**: ADR-0001, ADR-0029
 > **Última actualización**: 2026-12-23 (r713: creada)
@@ -68,3 +68,6 @@ Autorrevisión de la sesión `r852-hidro-053` sobre el diff de la rama, 2026-12-
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Hash igual: solo lanza donde antes se ignoraba.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

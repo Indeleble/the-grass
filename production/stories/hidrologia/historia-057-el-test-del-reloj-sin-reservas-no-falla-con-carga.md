@@ -1,6 +1,6 @@
 # Historia 057: El test de reservas del reloj no falla con la máquina cargada
 
-> **Épica**: hidrologia · **Estado**: Implementada (2026-12-26) · **Capa**: Presentación · **Tipo**: Lógica (test) · **Estimación**: S
+> **Épica**: hidrologia · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación · **Tipo**: Lógica (test) · **Estimación**: S
 > **Rama**: sesion/r845-hidro-057 · **Última actualización**: 2026-12-26
 
 ## Contexto
@@ -64,3 +64,6 @@ Con error: 1, Superado: 15, Total: 16
 ## Definición de hecho
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio
