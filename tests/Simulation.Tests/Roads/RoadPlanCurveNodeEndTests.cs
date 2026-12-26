@@ -162,6 +162,29 @@ public sealed class RoadPlanCurveNodeEndTests
         Assert.Equal(topology[0].Stops[^1], topology[1].Stops[0]);
     }
 
+    // A footbridge that goes straight on from a path is on another level: the path ends there, and joins the road it touches.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PathThatGoesOnAsAFootbridge_IsTheEndOfAStroke(bool isAFootbridge)
+    {
+        const int Deck = 1;
+        var rules = new RoadPlanRules(
+            Rules.MaxRoadWidthMm, Rules.JunctionShape, Rules.JunctionLimits, Rules.Elevation, Rules.Types, Rules.SurfaceWorkPerM2)
+        {
+            Footbridge = new(Deck, MaxPierHeightMm: 8_000, MaxPierSpacingMm: 3_000, MinClearanceMm: 2_000, default!),
+        };
+        var network = new RoadTestNetwork();
+        network.AddSection(new(P.X - 12_000, P.Z - 1_000), 0, new(P.X + 12_000, P.Z - 1_000), 0, Path, RoadProfileMode.FixedGrade);
+        var next = Line(P, new(P.X, P.Z - 9_000));
+
+        var topology = RoadPlanTopology.Resolve(new([Before, isAFootbridge ? next with { TypeId = Deck } : next]), network, rules);
+
+        Assert.Equal(
+            isAFootbridge ? (RoadStopKind.OnSection, new Mm2(P.X, P.Z - 1_000)) : (RoadStopKind.NewNode, P),
+            (topology[0].Stops[^1].Kind, topology[0].Stops[^1].Position));
+    }
+
     // CA-H043-5c: a point two strokes go through, each split there, beside a built node whose road it touches.
     [Fact]
     public void PointTwoStrokesGoThrough_BesideABuiltNode_IsNodeSpacing_AndTheNetworkDoesNotChange()

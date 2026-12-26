@@ -11,7 +11,7 @@ namespace TheGrass.Simulation.Tests.Roads;
 
 // Story herramientas-de-trazado 079: the plans the tool assembles, one section between each two nodes, evaluated and
 // built with the rules of data/. A turn is towards the south when positive; north is −Z.
-public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
+public sealed partial class RoadPlanFromTheToolTests(ITestOutputHelper output)
 {
     private const int Seed = 79;
     private const int Trials = 200;
@@ -129,76 +129,104 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
         Assert.Contains(RoadPlanReasons.MinRing, CodesOf(new CurveNodeGame().Preview(Assembled(stroke))));
     }
 
-    // CA-H079-4: the split changes no axis, and a section of the plan before it is buildable, or not and for what, as
-    // those that cover it now. Counted apart, as nodes the plan did not have: a node of a curve closer than the spacing
-    // to another node, a true overlap that sharing the crossing hid (both decided by the user), and what was rejected
-    // and is not, a loop of too few nodes (CA-H079-10, CU-11), a junction beside a curve that could not be drawn or an
-    // end on its own stroke, or is for something else.
+    // CA-H079-10, «Unión de extremos»: the stroke has several sections, so its end joins its own start as another road.
     [Fact]
-    public void RandomPlans_KeepTheirAxisAndTheirClass()
+    public void EndThatTouchesTheStartOfItsOwnStroke_MakesATWithIt()
+    {
+        var plan = Assembled(new PlanStroke([new(60_000, 60_000), new(90_000, 60_000), new(90_000, 80_000), new(75_000, 80_000), new(75_000, 60_500)]));
+        var game = new CurveNodeGame();
+
+        AssertBuildable(game.Preview(plan));
+        Assert.True(game.Build(plan).Applied);
+        Assert.Equal(3, game.BranchesAt(new(75_000, 60_000)));
+    }
+
+    // CA-H079-4: the split changes no axis, and what could be built still can. A stroke that could not may change its
+    // reasons, as its plan has more nodes: each change is in the table, with how many strokes make it.
+    [Fact]
+    public void RandomPlans_KeepTheirAxis_AndChangeTheirReasonsOnlyAsInTheTable()
+    {
+        var kept = (Buildable: 0, Rejected: 0);
+        var changes = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        foreach (var plan in RandomPlans())
+        {
+            for (var stroke = 0; stroke < plan.Strokes.Length; stroke++)
+            {
+                var sections = plan.SectionsOf(stroke);
+                AssertSameAxis(plan.Whole.Sections[stroke], [.. sections.Select(i => plan.Split.Sections[i])]);
+                var (old, now) = (RejectionsOf([plan.Before.Parts[stroke]]), RejectionsOf(sections.Select(i => plan.After.Parts[i])));
+                if (old.SetEquals(now))
+                {
+                    kept = old.Count == 0 ? (kept.Buildable + 1, kept.Rejected) : (kept.Buildable, kept.Rejected + 1);
+                    continue;
+                }
+
+                var change = $"{TextOf(old)} → {TextOf(now)}";
+                changes[change] = changes.GetValueOrDefault(change) + 1;
+                output.WriteLine($"Trial {plan.Trial}, stroke {stroke}: {change}");
+            }
+        }
+
+        output.WriteLine($"{kept}{Environment.NewLine}{string.Join(Environment.NewLine, changes.Select(change => $"[\"{change.Key}\"] = {change.Value},"))}");
+        Assert.Equal(AdmittedChanges, changes);
+        Assert.Equal((165, 53), kept);
+    }
+
+    // CA-H079-4: no overlap is lost with the split. Where two surfaces of the plan touch away from a common node, worked
+    // out without the evaluator, one of the two strokes is still rejected for it: that they overlap or, as they share a
+    // node elsewhere, that they make a ring of too few nodes or meet at too sharp an angle.
+    [Fact]
+    public void RandomPlans_WithSurfacesThatTouchAwayFromANode_AreStillRejectedForIt()
+    {
+        var contacts = 0;
+        foreach (var plan in RandomPlans())
+        {
+            foreach (var contact in RoadPlanContacts.AwayFromANode(plan.Split, plan.SectionStrokes, plan.Game.Network, Rules))
+            {
+                contacts++;
+                var sections = plan.SectionsOf(contact.Stroke).Concat(contact.Other is { } other ? plan.SectionsOf(other) : []);
+                var reasons = RejectionsOf(sections.Select(i => plan.After.Parts[i]));
+                Assert.True(reasons.Overlaps(ReasonsOfAContact), $"Trial {plan.Trial}, {contact}: [{string.Join(", ", reasons)}]");
+            }
+        }
+
+        output.WriteLine($"{contacts} contacts");
+        Assert.True(contacts > 0);
+    }
+
+    private static readonly string[] ReasonsOfAContact =
+        [RoadPlanReasons.Overlap, RoadPlanReasons.SelfOverlap, RoadPlanReasons.MinRing, JunctionLimits.AngleReason];
+
+    // The overlap of a junction, whose platform does not fit, names two roads; that of two surfaces, one.
+    private const string JunctionOverlap = "overlap in a junction";
+
+    private static string TextOf(SortedSet<string> reasons) => reasons.Count == 0 ? "buildable" : string.Join(", ", reasons);
+
+    // Half of them over a built road.
+    private static IEnumerable<RandomPlan> RandomPlans()
     {
         var random = new Random(Seed);
-        var kinds = new SortedDictionary<Outcome, int>();
         for (var trial = 0; trial < Trials; trial++)
         {
             PlanStroke[] strokes = [.. Enumerable.Range(0, random.Next(1, 3))
                 .Select(_ => trial % 4 < 2 ? RandomStroke(random) : RandomWay(random))];
             var game = trial % 2 == 0 ? new CurveNodeGame() : GameWith(RandomRoad(random));
             var (whole, split) = (Whole(strokes), Assembler().Assemble(strokes));
-            var (before, after) = (game.Preview(whole), game.Preview(split.Plan));
-            for (var stroke = 0; stroke < strokes.Length; stroke++)
-            {
-                var sections = Enumerable.Range(0, split.Plan.Sections.Length).Where(i => split.SectionStrokes[i] == stroke).ToList();
-                AssertSameAxis(whole.Sections[stroke], [.. sections.Select(i => split.Plan.Sections[i])]);
-                var old = RejectionsOf([before.Parts[stroke]]);
-                var now = RejectionsOf(sections.Select(i => after.Parts[i]));
-                var kind = OutcomeOf(old, now);
-                kinds[kind] = kinds.GetValueOrDefault(kind) + 1;
-                if (kind is Outcome.NowBuildable or Outcome.NowOverlaps or Outcome.Other)
-                {
-                    output.WriteLine($"{kind}, trial {trial}, stroke {stroke}: [{string.Join(", ", old)}] → [{string.Join(", ", now)}]: "
-                        + string.Join(" | ", strokes.Select(drawn => string.Join(" → ", drawn.Points))));
-                }
-            }
-        }
 
-        output.WriteLine(string.Join(", ", kinds));
-        Assert.DoesNotContain(Outcome.Other, kinds.Keys);
-        Assert.True(kinds[Outcome.StillBuildable] > 0 && kinds[Outcome.StillRejected] > 0);
+            yield return new(
+                trial, strokes, game, whole, game.Preview(whole), split.Plan, game.Preview(split.Plan), [.. split.SectionStrokes]);
+        }
     }
 
-    private enum Outcome
+    /// <param name="Whole">The plan as it was sent before the story, a section each stroke, and what it was given.</param>
+    /// <param name="SectionStrokes">The stroke of each section of the plan as it is sent now.</param>
+    private sealed record RandomPlan(
+        int Trial, PlanStroke[] Strokes, CurveNodeGame Game, RoadPlan Whole, PlanEvaluation Before, RoadPlan Split, PlanEvaluation After,
+        int[] SectionStrokes)
     {
-        StillBuildable,
-        StillRejected,
-        NowNodeSpacing,
-        NowOverlaps,
-        NowBuildable,
-        RejectedForSomethingElse,
-        Other,
+        public List<int> SectionsOf(int stroke) =>
+            [.. Enumerable.Range(0, SectionStrokes.Length).Where(section => SectionStrokes[section] == stroke)];
     }
-
-    private static Outcome OutcomeOf(SortedSet<string> old, SortedSet<string> now)
-    {
-        if (old.SetEquals(now))
-        {
-            return old.Count == 0 ? Outcome.StillBuildable : Outcome.StillRejected;
-        }
-
-        if (old.Count > 0)
-        {
-            return now.Count > 0 ? Outcome.RejectedForSomethingElse
-                : old.IsSubsetOf(CuredByMoreNodes) ? Outcome.NowBuildable
-                : Outcome.Other;
-        }
-
-        return !now.IsSubsetOf([RoadPlanReasons.NodeSpacing, RoadPlanReasons.Overlap]) ? Outcome.Other
-            : now.Contains(RoadPlanReasons.Overlap) ? Outcome.NowOverlaps
-            : Outcome.NowNodeSpacing;
-    }
-
-    private static readonly string[] CuredByMoreNodes =
-        [RoadPlanReasons.MinRing, RoadPlanReasons.Overlap, RoadPlanReasons.SelfOverlap, RoadPlanReasons.NodeSpacing];
 
     // CA-H079-4: the strokes with arcs of PlanArcsAndAnchorsTests, as placed.
     [Fact]
@@ -401,7 +429,8 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
     }
 
     private static SortedSet<string> RejectionsOf(IEnumerable<PlanPart> parts) => new(
-        parts.Where(part => part.Class == PlanPartClass.NotBuildable).SelectMany(part => part.Reasons).Select(reason => reason.Code)
+        parts.Where(part => part.Class == PlanPartClass.NotBuildable).SelectMany(part => part.Reasons)
+            .Select(reason => reason.Code == RoadPlanReasons.Overlap && reason.Parameters.Length > 1 ? JunctionOverlap : reason.Code)
             .Where(code => code is not (RoadPlanReasons.JoinedNode or RoadPlanReasons.ReusedRoad)),
         StringComparer.Ordinal);
 
