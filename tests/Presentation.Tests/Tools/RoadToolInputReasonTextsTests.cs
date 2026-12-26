@@ -48,6 +48,17 @@ public class RoadToolInputReasonTextsTests
         AssertHasText($"tools.class.{partClass}");
     }
 
+    // Story 041c: the class goes apart with its own text, so this one has to be true of an adjusted curve too.
+    [Theory]
+    [InlineData("en", "Curve held to this road's minimum radius")]
+    [InlineData("es", "Curva al radio mínimo de este camino")]
+    public void TheMinimumRadiusText_DoesNotSayTheCurveIsStillTooTight(string language, string expected)
+    {
+        var entry = LocaleData.Base().Translated[language].Single(entry => entry.Key == "tools.reason.min_radius");
+
+        Assert.Equal(expected, entry.Text);
+    }
+
     private static IEnumerable<string> CodesOfTheEvaluator() =>
         typeof(RoadPlanReasons)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
