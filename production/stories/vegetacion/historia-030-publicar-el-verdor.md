@@ -1,13 +1,13 @@
 # Historia 030: El verdor de cada celda se publica
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 029
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/vegetacion-030-publicar-el-verdor
+> **Rama**: sesion/r844-veg-030
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 **Condición previa**: permiso del usuario para `src/Simulation/Vegetation/` y `tests/Simulation.Tests/Vegetation/` (carpetas nuevas; P-V en la épica).
@@ -46,13 +46,25 @@
 - src/Simulation/Session/SessionVegetation.cs
 - src/Simulation/Session/GameSession.cs
 - Test: tests/Simulation.Tests/Vegetation/HerbaceousPublisherTests.cs (nuevo)
+- Test: tests/Simulation.Tests/Session/SessionLoadTimeTests.cs (TD-446)
+
+Recuento sobre el código actual (2026-12-26, con la 029 en `main`): 4 de producción. No hay que tocar `SessionLoad`: la carga ya publica todo al entregar la partida.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-26): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~HerbaceousPublisherTests|FullyQualifiedName~GivesTheStepOfTheSave" -m:1` → 19 fallan de 19, solo con firmas:
+
+```
+HerbaceousPublisherTests.ADayClose_SendsOnlyTheChunksThatChangedOfStep
+  System.NotImplementedException : The method or operation is not implemented.
+SessionLoadTimeTests.Load_WithAnotherWorldStepInData_GivesTheStepOfTheSave
+  System.NotImplementedException : The method or operation is not implemented.
+Con error: 19, Superado: 0, Total: 19
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

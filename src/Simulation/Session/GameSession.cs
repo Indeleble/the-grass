@@ -159,6 +159,9 @@ public sealed class GameSession : ICreationWorld
 
     public ISimulationView View { get; }
 
+    /// <summary>The seconds of a world step of this game: those of its save, not of data/, when it was loaded.</summary>
+    public int WorldStepSeconds => throw new NotImplementedException();
+
     /// <summary>The substrate text ids, in the order the published substrate bytes point into.</summary>
     public IReadOnlyList<string> SubstrateIds => Terrain.SubstrateIds;
 
