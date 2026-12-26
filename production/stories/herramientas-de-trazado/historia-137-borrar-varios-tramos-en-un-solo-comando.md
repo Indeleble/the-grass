@@ -47,7 +47,7 @@ Sin impacto esperado: es un comando del jugador, no corre en cada tick.
 - Lentas en Release: `Roads` 26, `Session` 33 y `SimCli` 27 pasan, 0 fallan. `SimCli` falló entera la primera vez y pasó al repetirla después de compilar `tools/SimCli` en Release, sin cambiar código.
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, los de la línea base (SimCli no envía este comando).
 - Criterios: CA-1 `…TheThreeOfAJunction…`, `…TheOneThatStaysAsksAgainOnce`, `…TheSectionAsksAgainOnce`; CA-2 `…WithOneThatCannotEnd…`, `…WithOneThatIsNotThere…`; CA-3 `…OneBeingReplaced…` (dos), `…OnlyTheNewWorks…`; CA-3b `…BothPartsOfTheOldOne…`, `…OnePartOfTheOldOne…`; CA-4 `CheckShape_…`; CA-5 `…IsTheSameAsDeleteSegment` (dos); CA-6 `Codec_…`, `Register_DeclaresTheFiveCommands`, `Build_…` y `RequireCodecs_…` de `Session`; CA-7 `…RepeatedOrSavedAndLoaded…`.
-- Deuda: `comprobar-deuda.ps1` sin ninguna EXACTA; de las de CARPETA, ningún disparador cumplido por esta historia.
+- Deuda: EXACTA, TD-465 (filas muertas al borrar), por tocar `EditRoadHandlers.cs`: ya tiene destino, caminos 035; el comando nuevo deja las mismas filas que los borrados de hoy. De las de CARPETA, ningún disparador cumplido por esta historia.
 
 ## Revisión de código
 Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente) · Archivos: los cinco de producción y los de test
