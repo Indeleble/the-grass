@@ -137,6 +137,85 @@ public sealed partial class CurveNodeBesideACrossingTests
         Assert.Equal(4, game.BranchesAt(crossing));
     }
 
+    // CA-H079b5-1 and 2: a branch of a junction is not along the road it leaves, however close to it its node stays.
+    [Theory]
+    [InlineData(2_700, false, false)]
+    [InlineData(3_000, false, false)]
+    [InlineData(2_700, true, false)]
+    [InlineData(3_000, true, false)]
+    [InlineData(2_700, false, true)]
+    [InlineData(3_000, false, true)]
+    [InlineData(2_700, true, true)]
+    [InlineData(3_000, true, true)]
+    public void ShortPieceThatLeavesAJunctionOnABuiltRoad_IsBuiltAndNotReused(int nodeMm, bool tee, bool drawnBackwards)
+    {
+        var game = GameWith(new([RoadB(Narrowest)]));
+        var trace = new RoadPlan([.. Trace(-35, nodeMm, AwayFromB, tee, Narrowest)]);
+        var node = trace.Sections[1].Stroke.Points[0].Position;
+        var plan = drawnBackwards ? FromItsEnd(trace) : trace;
+
+        AssertBuildable(game.Preview(plan));
+        Assert.DoesNotContain(RoadPlanReasons.ReusedRoad, CodesOf(game.Preview(plan)));
+        Assert.True(game.Build(plan).Applied);
+        Assert.Contains(node, game.Nodes);
+        var crossing = Assert.Single(game.Nodes, position => StrokeNodesTests.DistanceSquared(position, X) <= 4);
+        Assert.Equal(tee ? 3 : 4, game.BranchesAt(crossing));
+    }
+
+    // CA-H079b5-1 where the built road already has a node at the crossing, and its two sections end there.
+    [Fact]
+    public void ShortPieceThatLeavesANodeOfABuiltRoad_IsNotReused()
+    {
+        var game = GameWith(new([Section(Narrowest, new(X.X - 25_000, X.Z), X), Section(Narrowest, X, new(X.X + 25_000, X.Z))]));
+        var evaluation = game.Preview(new([.. Trace(-35, 2_700, AwayFromB, tee: true, Narrowest)]));
+
+        AssertBuildable(evaluation);
+        Assert.DoesNotContain(RoadPlanReasons.ReusedRoad, CodesOf(evaluation));
+    }
+
+    // CA-H079b5-3 (guard): beside the road with no junction on it, and from one point of it to another.
+    [Theory]
+    [InlineData(1_900, 1_900)]
+    [InlineData(0, 0)]
+    public void PieceAlongABuiltRoad_IsStillReused(int startOffMm, int endOffMm)
+    {
+        var game = GameWith(new([RoadB(Narrowest)]));
+        var evaluation = game.Preview(new([
+            Section(Narrowest, new(X.X - 5_000, X.Z - startOffMm), new(X.X + 5_000, X.Z - endOffMm))]));
+
+        Assert.Equal([RoadPlanReasons.ReusedRoad], CodesOf(evaluation));
+    }
+
+    // CA-H079b5-3 (guard): both ends on the road and a bow between them that leaves it at a wide angle.
+    [Fact]
+    public void BowWithBothEndsOnABuiltRoad_IsStillReused()
+    {
+        var game = GameWith(new([RoadB(Narrowest)]));
+        var bow = new Stroke([new(new Mm2(X.X - 2_500, X.Z)), new(new Mm2(X.X + 2_500, X.Z))], [new Primitive(1_000)]);
+        var evaluation = game.Preview(new([new RoadPlanSection(bow, Narrowest)]));
+
+        Assert.Equal([RoadPlanReasons.ReusedRoad], CodesOf(evaluation));
+    }
+
+    // CA-H079b5-4: at the least angle of a junction it is a branch; under it, it is still taken for the road.
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(-1, true)]
+    public void ShortPieceThatLeavesAtTheLeastAngle_IsNotReused(int overTheLeastDegrees, bool isReused)
+    {
+        // Out of touch of the road and closer to it than the spacing, at both angles.
+        const int NodeMm = 5_000;
+        var game = GameWith(new([RoadB(Narrowest)]));
+        var degrees = LeastNarrowDegrees + overTheLeastDegrees;
+        var evaluation = game.Preview(new([.. Trace(-degrees, NodeMm, AwayFromB, tee: true, Narrowest)]));
+
+        Assert.Equal(isReused, CodesOf(evaluation).Contains(RoadPlanReasons.ReusedRoad));
+        if (!isReused)
+        {
+            AssertBuildable(evaluation);
+        }
+    }
+
     // CA-H079b-4 (caminos 034): the road already built has its node of a curve beside X, and a straight road crosses it
     // there. On 1.5 m that road would pass closer than the spacing to the node, and join it (rule 1).
     [Theory]

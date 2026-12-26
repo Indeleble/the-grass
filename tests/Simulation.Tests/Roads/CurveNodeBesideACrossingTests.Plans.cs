@@ -23,6 +23,11 @@ public sealed partial class CurveNodeBesideACrossingTests
     // part of that road (RoadPlanGraph.FindReused, rule 1).
     private const int OutOfReuseMm = 3_500;
 
+    // The least angle of two narrow roads, as data/ has it.
+    private static double LeastNarrowDegrees =>
+        Math.Atan2(Rules.JunctionLimits.Angles.NarrowRoadMinimum.ScaledSine, Rules.JunctionLimits.Angles.NarrowRoadMinimum.ScaledCosine)
+        * 180 / Math.PI;
+
     private static StrokeNodesTests.Path AwayFromB(StrokeNodesTests.Path path) => path.Arc(-60).Line(LastLineMm);
 
     private static StrokeNodesTests.Path TowardsEast(StrokeNodesTests.Path path) => path.Arc(60).Line(LastLineMm);
@@ -160,6 +165,14 @@ public sealed partial class CurveNodeBesideACrossingTests
     private static RoadPlanSection Section(int widthMm, Mm2 from, Mm2 to) => RoadPlanPiecesTests.Road(widthMm, from, to);
 
     private static RoadPlan Backwards(RoadPlan plan) => new([.. plan.Sections.Reverse()]);
+
+    // The same strokes drawn from their other end.
+    private static RoadPlan FromItsEnd(RoadPlan plan) => new([.. plan.Sections.Reverse().Select(section => section with
+    {
+        Stroke = new Stroke(
+            [.. section.Stroke.Points.ToArray().Reverse()],
+            [.. section.Stroke.Primitives.ToArray().Reverse().Select(primitive => new Primitive(-primitive.SagittaMm))]),
+    })]);
 
     private static (double X, double Z) Direction(double headingDegrees)
     {

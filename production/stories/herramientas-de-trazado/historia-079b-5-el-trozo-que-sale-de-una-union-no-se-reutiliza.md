@@ -1,8 +1,8 @@
 # Historia 079b-5: El trozo que sale de una unión no se reutiliza
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
-> **Rama**: historia/herramientas-079b-5-el-trozo-que-sale-de-una-union
+> **Estado**: En curso
+> **Rama**: sesion/r863-herr-079
 > **Capa**: Núcleo (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -44,7 +44,13 @@ La clase y el coste de los planos con un trozo corto que sale de un cruce. El gu
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación, con la aserción que falla.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CurveNodeBesideACrossingTests&FullyQualifiedName~Reused"`: 10 fallan y 4 pasan (las guardas de CA-3 y el caso por debajo del ángulo mínimo).
+```
+ShortPieceThatLeavesAJunctionOnABuiltRoad_IsBuiltAndNotReused (8 casos), ShortPieceThatLeavesANodeOfABuiltRoad_IsNotReused
+  Assert.DoesNotContain() Failure: Item found in set · Set: ["reused_road"]
+ShortPieceThatLeavesAtTheLeastAngle_IsNotReused(0, False)
+  Expected: False · Actual: True
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
