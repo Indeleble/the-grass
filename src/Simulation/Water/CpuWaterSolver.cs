@@ -62,7 +62,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private int _pendingSubsteps;
     private long _step;
 
-    // False until a step begins after a load: then no step is past.
+    // False until a step begins after a load: then no step is past, nor has any ended.
     private bool _begunSinceLoad;
     private long? _requestedSheet;
     private WaterSheet? _sheet;
@@ -200,8 +200,12 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
-        _summaries.Remove(worldStep, out summary!);
+    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary)
+    {
+        ThrowIfFailed();
+
+        return _summaries.Remove(worldStep, out summary!);
+    }
 
     public WaterChunkSummary WaitSummary(long worldStep) =>
         TryTakeSummary(worldStep, out var summary)
@@ -210,6 +214,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     public void RequestSheet(long worldStep)
     {
+        ThrowIfFailed();
         if (_begunSinceLoad && worldStep < _step)
         {
             throw new InvalidOperationException(
@@ -217,7 +222,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
 
         _requestedSheet = worldStep;
-        if (worldStep == _step && _pendingSubsteps == 0)
+        if (_begunSinceLoad && worldStep == _step && _pendingSubsteps == 0)
         {
             CaptureSheet();
         }
@@ -225,6 +230,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     public bool TryTakeSheet(out WaterSheet sheet)
     {
+        ThrowIfFailed();
         sheet = _sheet!;
         _sheet = null;
 
@@ -232,10 +238,14 @@ public sealed class CpuWaterSolver : IWaterSolver
     }
 
     // The twin captures the sheet when its step ends: there is nothing to wait for, only something to hand over.
-    public WaterSheet WaitSheet(long worldStep) =>
-        _sheet?.Step == worldStep && TryTakeSheet(out var sheet)
+    public WaterSheet WaitSheet(long worldStep)
+    {
+        ThrowIfFailed();
+
+        return _sheet?.Step == worldStep && TryTakeSheet(out var sheet)
             ? sheet
             : throw new InvalidOperationException($"No sheet of step {worldStep} was asked for and finished.");
+    }
 
     public WaterState ExportState()
     {

@@ -224,7 +224,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     public void RequestSheet(long worldStep)
     {
         ThrowIfFailed();
-        _sheet.Request(worldStep, _pendingSubsteps == 0 ? _step : null);
+        _sheet.Request(worldStep, _pendingSubsteps == 0 ? _sheet.BegunStep : null);
     }
 
     public bool TryTakeSheet(out WaterSheet sheet)

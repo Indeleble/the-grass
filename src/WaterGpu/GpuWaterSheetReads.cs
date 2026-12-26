@@ -17,7 +17,7 @@ internal sealed class GpuWaterSheetReads : IDisposable
     private long? _requestedStep;
     private long? _copiedStep;
 
-    // Null until a step begins after a load: then no step is past.
+    // Null until a step begins after a load: then no step is past, nor has any ended.
     private long? _begunStep;
 
     public GpuWaterSheetReads(RenderingDevice device, GpuWaterBuffers buffers, int cellCount)
@@ -29,6 +29,9 @@ internal sealed class GpuWaterSheetReads : IDisposable
 
     /// <summary>As <see cref="GpuWaterReadback.Owed"/>.</summary>
     public int Owed => _reads.Owed;
+
+    /// <summary>The last step begun since the last <see cref="Clear"/>, or null.</summary>
+    public long? BegunStep => _begunStep;
 
     public void StepBegun(long step) => _begunStep = step;
 
