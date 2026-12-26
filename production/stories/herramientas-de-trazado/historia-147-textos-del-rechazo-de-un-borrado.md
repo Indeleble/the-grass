@@ -1,0 +1,34 @@
+# Historia 147: El motivo de un borrado rechazado, en los dos idiomas
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Origen**: partida de la 145 (con los textos salía en 6 archivos)
+> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 8 y 15 · **ADR**: ADR-0027 (aprobado)
+> **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna · **Cambia la simulación**: no.
+
+## Criterios de aceptación
+- [ ] CA-H147-1: `RoadRejectionTexts` tiene una función aparte para las órdenes de borrado (los códigos de `EditRoadRejections` y `BuildRoadRejections` usan los mismos números): `no_such_target` da `tools.rejected.erase.no_such_target` y `not_editable` da `tools.rejected.erase.not_editable`. Ningún borrado rechaza con `not_buildable` (solo mover y partir): cae en `tools.rejected.other`.
+- [ ] CA-H147-2: sin motivo da `tools.rejected.withdrawn`; `ResultChanged`, `tools.rejected.result_changed`; un código desconocido (de un mod), `tools.rejected.other`.
+- [ ] CA-H147-3: las dos claves nuevas existen, con texto, en inglés y en español. La función de construir no cambia.
+
+## Archivos (3)
+`src/Presentation/Tools/RoadRejectionTexts.cs`, `data/locale/en/tools.po`, `data/locale/es/tools.po`.
+Tests: `tests/Presentation.Tests/Tools/RoadRejectionTextsTests.cs`.
+
+## Fuera de alcance
+Enseñarlo en el panel (145, 142); los motivos de Editar junto al cursor (140, 141).
+
+## Dependencias
+Ninguna. Comparte los `.po` con la 141 y la 142: se integra antes.
+
+## Rendimiento
+Sin impacto esperado.
+
+## Evidencias
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: se ve en la 142)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
