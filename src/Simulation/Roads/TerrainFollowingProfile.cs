@@ -315,8 +315,6 @@ internal sealed class RoadPlanElevation
     // Rule 3: the profile is sampled every quarter of the node spacing.
     private const int SamplesPerSpacing = 4;
 
-    private const int FewestBranchesOfAJunction = 3;
-
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
     private readonly GroundSurface _ground;
@@ -405,7 +403,7 @@ internal sealed class RoadPlanElevation
         CompoundJunction junction, RoadStop node, int maxRisePpm)
     {
         // A node of fewer branches is a bend or the end of a road, not a junction.
-        if (junction.BranchCount < FewestBranchesOfAJunction || junction.Pieces is not { } pieces)
+        if (junction.BranchCount < CompoundJunction.FewestBranchesOfAJunction || junction.Pieces is not { } pieces)
         {
             return null;
         }

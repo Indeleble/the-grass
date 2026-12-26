@@ -88,7 +88,8 @@ internal sealed class RoadSectionsAgain(
     public LeavingSections Leaving(IReadOnlyList<RoadSection> sections) => new(
         sections,
         NodesOf(sections)
-            .Where(node => RoadTerraformingRequest.BranchesAt(network, node).Count >= RoadTerraformingRequest.JunctionBranches)
+            .Where(node => RoadTerraformingRequest.BranchesAt(network, node).Count
+                >= CompoundJunction.FewestBranchesOfAJunction)
             .ToHashSet());
 
     /// <summary>
