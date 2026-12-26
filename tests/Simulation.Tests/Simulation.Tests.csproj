@@ -24,6 +24,8 @@
     <!-- Loaded only by the architecture test that checks its references. -->
     <ProjectReference Include="..\..\src\Presentation\Presentation.csproj" />
     <ProjectReference Include="..\TestMods\TestMods.csproj" />
+    <!-- Built with the tests, which run it as a process of its own: never a stale one. Its assembly is not used. -->
+    <ProjectReference Include="..\..\tools\SimCli\SimCli.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <!-- SimCli's report is internal to a tool: its source is compiled in rather than opening the tool to the tests. -->
