@@ -175,7 +175,9 @@ public class StepClockTests
         Assert.Contains(true, closes);
     }
 
+    // Slow for being intermittent, not for its duration (tests/suite-de-regresion.md).
     [Theory]
+    [Trait("Category", "Slow")]
     [InlineData(5.0)]
     [InlineData(2.5)]
     public void Frame_RunningClock_AllocatesNothingOverSixHundredFrames(double stepsPerFrame)
