@@ -164,7 +164,9 @@ public sealed class GpuWaterSolver : IWaterSolver
             throw new NotSupportedException("The GPU solver has no soil moisture yet: use the twin for a map with it.");
         }
 
-        ThrowIfBeyondTheMap(input);
+        // Every cell before anything changes, as the twin. Arrivals that overflow a cell are only flagged later, by
+        // the summary of the step (sources-overflow).
+        WaterSources.ThrowIfBeyondTheMap(_shape, input);
         var edits = input.ElevationEdits.Select(edit => (edit.Cell.Value, Units: BedUnits(edit.Bed))).ToArray();
         StartOnTheGpu(worldStep, input, substeps, edits);
         _step = worldStep;
@@ -429,22 +431,6 @@ public sealed class GpuWaterSolver : IWaterSolver
         if (_pendingSubsteps > 0)
         {
             throw new InvalidOperationException($"Step {_step} still has substeps to run.");
-        }
-    }
-
-    // Every cell is checked here, before anything changes, so that the GPU rejects every input the twin rejects and
-    // a rejected one leaves the bed and the solver as they were.
-    private void ThrowIfBeyondTheMap(WaterStepInput input)
-    {
-        var cells = input.ElevationEdits.Select(edit => edit.Cell)
-            .Concat(input.Outlets)
-            .Concat(input.Withdrawals.Select(withdrawal => withdrawal.Cell))
-            .Concat(input.Transfers.Select(transfer => transfer.Source))
-            .Concat(input.Transfers.Select(transfer => transfer.Destination))
-            .Concat(input.Deposits.Concat(input.RiverInflows).Select(deposit => deposit.Cell));
-        foreach (var cell in cells)
-        {
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, _shape.CellCount, nameof(input));
         }
     }
 

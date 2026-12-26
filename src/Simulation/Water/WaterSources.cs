@@ -103,9 +103,13 @@ public static class WaterSources
     // One entry that takes from a cell, with the cell it takes from.
     private readonly record struct Request(int Cell, WaterRequest Entry);
 
+    /// <summary>Every cell an entry or an outlet names, before anything changes: both solvers check with it.
+    /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map.</exception>
-    internal static void ThrowIfBeyondTheMap(GridShape shape, WaterStepInput input)
+    public static void ThrowIfBeyondTheMap(GridShape shape, WaterStepInput input)
     {
+        ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(input);
         foreach (var cell in Cells(input).Concat(input.Outlets))
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, shape.CellCount, nameof(input));
