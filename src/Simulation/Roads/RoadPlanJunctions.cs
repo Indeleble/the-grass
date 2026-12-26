@@ -60,8 +60,10 @@ internal static class AxisWalk
 /// <summary>A piece of a plan section between two of its nodes, which are normalised stops.</summary>
 /// <param name="Stroke">The stroke of its section, whose points say where its lines and arcs meet.</param>
 /// <param name="TypeId">The road type of its section.</param>
+/// <param name="IsOfTheNetwork">Whether its section is a road of the network laid again where it was.</param>
 internal readonly record struct PlanEdge(
-    int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke, int TypeId);
+    int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke, int TypeId,
+    bool IsOfTheNetwork = false);
 
 /// <summary>What the platforms of the junctions of a plan are checked with.</summary>
 /// <param name="Sections">The sections of the plan.</param>
@@ -94,7 +96,7 @@ internal sealed class PlanJunctionSet
     // Only looked up, never walked.
     private readonly Dictionary<RoadStop, long> _newIds;
     private readonly Dictionary<long, RoadStop> _byId = [];
-    private readonly Dictionary<int, (Stroke Stroke, int TypeId)> _planSections = [];
+    private readonly Dictionary<int, (Stroke Stroke, int TypeId, bool IsOfTheNetwork)> _planSections = [];
     private readonly Dictionary<(RoadStop Node, long SegmentId), CurveCut> _curveCuts = [];
     private readonly HashSet<RoadStop> _curveNodes = [];
 
@@ -109,7 +111,7 @@ internal sealed class PlanJunctionSet
         _rules = rules;
         foreach (var edge in plan)
         {
-            _planSections[edge.Section] = (edge.Stroke, edge.TypeId);
+            _planSections[edge.Section] = (edge.Stroke, edge.TypeId, edge.IsOfTheNetwork);
         }
 
         _edges.AddRange(plan.Select((edge, i) => new JunctionEdge(
@@ -173,6 +175,26 @@ internal sealed class PlanJunctionSet
 
     /// <summary>The branches of a node of the set, each up to where its first line or arc ends.</summary>
     public JunctionBranch[] BranchesAt(RoadStop node) => _branches[node];
+
+    /// <summary>The nodes whose roads the platform of a junction reaches: its own, and those of curves it goes past.</summary>
+    public IEnumerable<RoadStop> NodesUnder(CompoundJunction junction) => junction.NodeIds.ToArray().Select(NodeOf)
+        .Concat(Curves.PastItsNodes(junction).SelectMany(edge => new[] { edge.From, edge.To }).Where(IsCurveNode))
+        .Distinct();
+
+    /// <summary>The nodes under a platform with any of these, as the network is.</summary>
+    public static IReadOnlySet<RoadNodeId> JunctionsAt(
+        IRoadNetworkReader roads, IRoadRulesReader rules, IEnumerable<RoadNodeId> nodes)
+    {
+        // Only looked up, never walked.
+        var stops = nodes.Select(node => new RoadStop(RoadStopKind.ExistingNode, default, node.Value, null, false)).ToHashSet();
+        var set = new PlanJunctionSet(roads, rules, [.. stops], []);
+
+        return set.Junctions.Where(junction => junction.BranchCount >= CompoundJunction.FewestBranchesOfAJunction)
+            .Select(set.NodesUnder)
+            .Where(under => under.Any(stops.Contains))
+            .SelectMany(under => under.Select(stop => new RoadNodeId(stop.EntityId)))
+            .ToHashSet();
+    }
 
     /// <summary>The other road at a node of a curve.</summary>
     public JunctionEdge OtherRoadAt(RoadStop curveNode, long segmentId) =>
@@ -452,6 +474,11 @@ internal sealed class PlanJunctionSet
         return [.. stretches];
     }
 
+    /// <summary>Whether the edge is a whole road that was there before the plan, and not one it adds or splits.</summary>
+    public bool WasThere(JunctionEdge edge) => edge.Section >= 0
+        ? _planSections[edge.Section].IsOfTheNetwork
+        : edge.SegmentId == edge.ExistingId;
+
     public JunctionEdge EdgeOf(long segmentId) => _edges.First(edge => edge.SegmentId == segmentId);
 
     private Stroke StrokeOf(JunctionEdge edge) =>
@@ -460,13 +487,10 @@ internal sealed class PlanJunctionSet
     private int TypeOf(JunctionEdge edge) =>
         edge.Section >= 0 ? _planSections[edge.Section].TypeId : _roads.Section(new(edge.ExistingId)).TypeId;
 
-    private IEnumerable<NearSection> SectionsAt(RoadStop node)
-    {
-        var id = new RoadNodeId(node.EntityId);
-
-        return RoadPlanTopology.Near(_roads, _rules, [PositionOf(node)], 0)
-            .Where(near => near.Section.Start == id || near.Section.End == id);
-    }
+    // Of a node of the network, whose branches are the same for the plan and for whoever changes it later.
+    private IEnumerable<NearSection> SectionsAt(RoadStop node) => RoadTerraformingRequest
+        .BranchesAt(_roads, new(node.EntityId))
+        .Select(road => new NearSection(road, _roads.Axis(road.Id)));
 
     private NearSection Near(long sectionId)
     {
@@ -475,6 +499,10 @@ internal sealed class PlanJunctionSet
         return new(_roads.Section(id), _roads.Axis(id));
     }
 }
+
+/// <summary>The platform of a junction and the nodes whose roads it reaches: several, when they are close to each other.
+/// </summary>
+internal sealed record PlatformOverNodes(JunctionPlatform Platform, ImmutableArray<RoadStop> Nodes);
 
 /// <summary>
 /// The limits the junctions of a plan break and the platforms they lay (roads rule 1; ADR-0016 D4), over the
@@ -486,7 +514,7 @@ internal sealed class RoadPlanJunctions
     private readonly IRoadRulesReader _rules;
     private readonly PlanJunctionSet _set;
     private readonly Dictionary<int, List<ClassedReason>> _reasons = [];
-    private readonly Dictionary<int, List<JunctionPlatform>> _platforms = [];
+    private readonly Dictionary<int, List<PlatformOverNodes>> _platforms = [];
     private readonly RoadPlanRamps _ramps;
 
     public RoadPlanJunctions(
@@ -504,7 +532,10 @@ internal sealed class RoadPlanJunctions
 
     /// <summary>The platforms of the junctions this section of the plan is a branch of.</summary>
     public ImmutableArray<JunctionPlatform> PlatformsOf(int section) =>
-        _platforms.TryGetValue(section, out var platforms) ? [.. platforms] : [];
+        [.. PlatformsOverNodesOf(section).Select(over => over.Platform)];
+
+    /// <summary>The same, each with the nodes whose roads it reaches.</summary>
+    public IReadOnlyList<PlatformOverNodes> PlatformsOverNodesOf(int section) => _platforms.GetValueOrDefault(section) ?? [];
 
     /// <summary>The pieces of this section of the plan that leave a platform.</summary>
     public IReadOnlyList<RampedPiece> RampsOf(int section) => _ramps.Of(section);
@@ -573,7 +604,7 @@ internal sealed class RoadPlanJunctions
         }
 
         sections = [.. sections.Concat(past.Where(edge => edge.Section >= 0).Select(edge => edge.Section)).Distinct()];
-        Publish(sections, platform.Published);
+        Publish(sections, new(platform.Published, [.. _set.NodesUnder(junction)]));
         _ramps.Add([.. platform.Cuts.SelectMany(_set.Curves.PerRoad)], platform.Published.Plane);
 
         // [PREGUNTA: aplicada la recomendada] Only a road that follows the terrain binds its platform to the
@@ -589,7 +620,7 @@ internal sealed class RoadPlanJunctions
         }
     }
 
-    private void Publish(IEnumerable<int> sections, JunctionPlatform platform)
+    private void Publish(IEnumerable<int> sections, PlatformOverNodes platform)
     {
         foreach (var section in sections)
         {

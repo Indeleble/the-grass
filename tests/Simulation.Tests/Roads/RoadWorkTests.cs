@@ -6,8 +6,8 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
-using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.Water;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -194,6 +194,12 @@ public sealed class RoadWorkTests
             Cancelled.Add(order.Value);
             States[order.Value] = WorkOrderState.Cancelled;
         }
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FakePlants : IRoadPlants
@@ -220,7 +226,8 @@ public sealed class RoadWorkTests
             var types = new CommandTypeRegistry();
             CancelRoads.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([], []));
-            _queue.RegisterHandler(new CancelRoadHandler(Network, Orders));
+            _queue.RegisterHandler(new CancelRoadHandler(
+                Network, Orders, SoilTestWorld.FlatTerrain(new GridShape(128, 128, chunkSideCells: 32)), RoadRulesOfData.Rules));
             var rates = new RoadWorkRates(new Duration(PlantRemovalMs), default, default, default, default);
             Progress = new RoadWorkProgress(Network, Orders, Plants, rates);
         }

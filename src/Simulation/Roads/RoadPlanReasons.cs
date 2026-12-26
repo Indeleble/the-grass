@@ -58,8 +58,8 @@ public static class RoadPlanReasons
     /// <summary>Adjusted: the stroke runs along an existing road, which it reuses. Parameter: the section id.</summary>
     public const string ReusedRoad = "reused_road";
 
-    /// <summary>Not buildable: a T or an X on a section that is not built yet (confirmed, under construction or
-    /// blocked). Parameter: the section id.</summary>
+    /// <summary>Not buildable: a T or an X on a section whose works have begun (under construction or blocked), or on the
+    /// new works of a section being replaced. Parameter: the section id.</summary>
     public const string UnfinishedRoad = "unfinished_road";
 
     /// <summary>Not buildable: a junction on a section that is going to be replaced, or at a node whose only

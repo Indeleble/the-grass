@@ -77,7 +77,7 @@ public sealed class BuildRoadTests
         var game = new Game();
         var plan = Plan(Along(new(40_000, 100_000), new(80_000, 100_000)));
         var seen = game.Preview(plan).Fingerprint();
-        game.Build(Plan(Along(new(60_000, 80_000), new(60_000, 120_000))));
+        game.Build(Plan(Along(new(40_000, 103_000), new(80_000, 103_000))));
         var before = game.StateHash();
 
         var outcome = game.Send(plan, seen);
@@ -137,12 +137,12 @@ public sealed class BuildRoadTests
         Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.OffMap);
     }
 
-    // D78: a T or an X on a section whose works are not over.
+    // D78: a T or an X on a section whose works have begun or are blocked (CA-H114-7).
     [Theory]
-    [InlineData(RoadSectionState.ConfirmedNotStarted, 60_000, 100_000)]
     [InlineData(RoadSectionState.UnderConstruction, 60_000, 100_000)]
     [InlineData(RoadSectionState.Blocked, 60_000, 100_000)]
-    [InlineData(RoadSectionState.ConfirmedNotStarted, 60_000, 120_000)]
+    [InlineData(RoadSectionState.UnderConstruction, 60_000, 120_000)]
+    [InlineData(RoadSectionState.Blocked, 60_000, 120_000)]
     public void Build_CuttingAnUnfinishedSection_IsNotBuildable(RoadSectionState state, int x, int endZ)
     {
         var game = new Game();
@@ -776,6 +776,12 @@ public sealed class BuildRoadTests
         public bool CanCancel(WorkOrderId order) => port.CanCancel(order);
 
         public void Cancel(WorkOrderId order) => port.Cancel(order);
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            port.AskedOf(order, strip);
+
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            port.RejectionToReplace(requests);
     }
 
     private sealed class Game

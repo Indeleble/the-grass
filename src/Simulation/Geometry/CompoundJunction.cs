@@ -14,8 +14,9 @@ public readonly record struct JunctionNode(long Id, Mm2 Position, JunctionBranch
 /// </summary>
 public sealed class CompoundJunction
 {
-    // A node of fewer branches is a bend, a change of width or the end of a road: it is never fused.
-    private const int FewestBranchesOfAJunction = 3;
+    /// <summary>A constant of the geometry: a node of fewer branches is a bend, a change of width or the end of a road. It is
+    /// never fused and has no platform.</summary>
+    public const int FewestBranchesOfAJunction = 3;
 
     // Technical value: far above any identifier an owner will ever hand out.
     private const long FirstProvisionalId = 1L << 62;

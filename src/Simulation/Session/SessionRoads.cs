@@ -88,10 +88,10 @@ internal sealed class SessionRoads
     public void Handle(CommandQueue queue)
     {
         queue.RegisterHandler(new BuildRoadHandler(Network, _orders, _terrain, Rules));
-        queue.RegisterHandler(new CancelRoadHandler(Network, _orders));
+        queue.RegisterHandler(new CancelRoadHandler(Network, _orders, _terrain, Rules));
         queue.RegisterHandler(new MoveNodeHandler(Network, _orders, _terrain, Rules));
         queue.RegisterHandler(new SplitSectionHandler(Network, _terrain, Rules));
-        queue.RegisterHandler(new DeleteSegmentHandler(Network, _orders, Rules));
-        queue.RegisterHandler(new DismantleRoadHandler(Network, _orders, Rules));
+        queue.RegisterHandler(new DeleteSegmentHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new DismantleRoadHandler(Network, _orders, _terrain, Rules));
     }
 }

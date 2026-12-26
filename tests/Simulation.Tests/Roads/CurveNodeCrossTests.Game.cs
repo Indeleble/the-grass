@@ -67,7 +67,7 @@ internal sealed class CurveNodeGame
         _queue.RegisterHandler(new BuildRoadHandler(Network, Orders, _terrain, _rules));
         _move = new MoveNodeHandler(Network, Orders, _terrain, _rules);
         _queue.RegisterHandler(_move);
-        _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _rules));
+        _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _terrain, _rules));
     }
 
     public RoadNetwork Network { get; }
@@ -133,7 +133,7 @@ internal sealed class CurveNodeGame
 
     public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
 
-    /// <summary>Every section whose works have not started, finished: a plan may only cut a finished road.</summary>
+    /// <summary>Every section whose works have not started, finished: the port of these tests cannot split an order.</summary>
     public void FinishAll()
     {
         foreach (var id in Network.SectionIds.Where(id => Network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted).ToList())
@@ -233,6 +233,12 @@ internal sealed class CurveNodeGame
             _states.TryGetValue(order.Value, out var state) && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
 
         public void Cancel(WorkOrderId order) => _states[order.Value] = WorkOrderState.Cancelled;
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            ReasonCode.None;
     }
 
     private sealed class RoadTypes : IContentTable<int>

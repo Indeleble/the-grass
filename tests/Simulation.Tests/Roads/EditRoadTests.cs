@@ -833,6 +833,12 @@ public sealed class EditRoadTests
             Cancelled.Add(order.Value);
             States[order.Value] = WorkOrderState.Cancelled;
         }
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            ReasonCode.None;
     }
 
     private sealed class Game
@@ -862,9 +868,9 @@ public sealed class EditRoadTests
             _move = new MoveNodeHandler(Network, Orders, _terrain, rules);
             _queue.RegisterHandler(_move);
             _queue.RegisterHandler(new SplitSectionHandler(Network, _terrain, rules));
-            _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, rules));
-            _queue.RegisterHandler(new DismantleRoadHandler(Network, Orders, rules));
-            _queue.RegisterHandler(new CancelRoadHandler(Network, Orders));
+            _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _terrain, rules));
+            _queue.RegisterHandler(new DismantleRoadHandler(Network, Orders, _terrain, rules));
+            _queue.RegisterHandler(new CancelRoadHandler(Network, Orders, _terrain, rules));
         }
 
         public RoadNetwork Network { get; } = new(4, 4, 64_000);

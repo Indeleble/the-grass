@@ -2,11 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
-using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
@@ -30,10 +28,23 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(result);
+        EvaluateFirst(plan.Sections.Length, plan, world, result, null);
+    }
+
+    /// <summary>Only the parts of the first sections of the plan, for a command that lays others with them.</summary>
+    /// <param name="against">Why the command cannot be done as a whole, if it cannot.</param>
+    internal void EvaluateFirst(
+        int count, RoadPlan plan, IWorldReaders world, PlanEvaluation result, ClassedReason? against)
+    {
         var checks = new RoadPlanChecks(plan, world, _rules);
-        for (var i = 0; i < plan.Sections.Length; i++)
+        for (var i = 0; i < count; i++)
         {
             var reasons = checks.ReasonsOf(i);
+            if (against is { } reason && ClassOf(reasons) != PlanPartClass.NotBuildable)
+            {
+                reasons.Add(reason);
+            }
+
             var cost = default(RoadWorkCost);
 
             // Terraforming is only asked about what could otherwise be built. A footbridge asks it nothing.
@@ -249,16 +260,18 @@ internal sealed partial class RoadPlanChecks
         || point.X > (long)_shape.WidthCells * GridResolve.CellSizeMm
         || point.Z > (long)_shape.HeightCells * GridResolve.CellSizeMm;
 
-    // A T or an X on a section whose works are not over, or that is waiting to be replaced, is not built
-    // (D78): splitting it would leave the parts waiting for the replacement and the new road without its junction.
+    // A T or an X on a section whose works have begun, or that is waiting to be replaced, is not built (D78): splitting
+    // it would leave the parts waiting for the replacement and the new road without its junction. One not begun is
+    // split, and its order with it (roads rule 11), unless it is what replaces another section.
+    // [PREGUNTA: aplicada la recomendada] That one stays: which of its parts would retire the old section is not decided.
     private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop)
     {
         var ends = new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] };
         var cuts = ends.Where(end => end.Kind == RoadStopKind.OnSection)
             .Select(end => _roads.Section(new RoadSectionId(end.EntityId)));
 
-        return cuts.Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
-                or RoadSectionState.UnderConstruction or RoadSectionState.Blocked)
+        return cuts.Where(cut => cut.Condition.State is RoadSectionState.UnderConstruction or RoadSectionState.Blocked
+                || (cut.Condition.State == RoadSectionState.ConfirmedNotStarted && IsReplacing(cut)))
             .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value))
             .Concat(JoinsOfReplacedRoads(cuts, ends));
     }
@@ -271,15 +284,16 @@ internal sealed partial class RoadPlanChecks
             .DistinctBy(replaced => replaced.Id)
             .Select(replaced => ClassedReason.NotBuildable(RoadPlanReasons.RoadBeingReplaced, replaced.Id.Value));
 
+    // A capture does not say what replaces what, but a replacement keeps the road and the other node of the old section.
+    private bool IsReplacing(RoadSection works) => new[] { works.Start, works.End }
+        .SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(_roads, node))
+        .Any(road => IsBeingReplaced(road) && road.Road == works.Road);
+
     private static bool IsBeingReplaced(RoadSection road) => road.Condition.State == RoadSectionState.BeingReplaced;
 
     private IEnumerable<RoadSection> OnlyReplacedAt(RoadStop node)
     {
-        var id = new RoadNodeId(node.EntityId);
-        var live = _roads.SectionsNear(new(node.Position.X - 1, node.Position.Z - 1), new(node.Position.X + 1, node.Position.Z + 1))
-            .Select(_roads.Section)
-            .Where(road => road.Start == id || road.End == id)
-            .ToList();
+        var live = RoadTerraformingRequest.SectionsEndingAt(_roads, new(node.EntityId));
 
         return live.All(IsBeingReplaced) ? live : [];
     }

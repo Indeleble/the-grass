@@ -97,6 +97,12 @@ public sealed class WorkOrderValidation
         return new Elevation(wall.Cells.Max(cell => levelOf(cell).Units));
     }
 
+    /// <summary>The cells of an area and of its batters, against the walls already built. The area has to be on the map.
+    /// </summary>
+    internal IReadOnlyList<CellIndex> CellsWithBanks(ReadOnlySpan<TargetCell> area) => TargetSurface.Of(
+        _terrain, _substrates, _parameters.MaxBatterWidthM, area, new StandingWalls(_terrain.Shape, _sites.FinishedWalls()))
+        .Footprint.Cells;
+
     /// <summary>The evaluation of the order of a road, without walls of its own.</summary>
     /// <param name="road">Its other orders, and in their node those of who shares it, do not overlap it.
     /// </param>

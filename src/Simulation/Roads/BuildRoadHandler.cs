@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -12,13 +11,21 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>
 /// Applies <see cref="BuildRoadCommand"/>: a new road with one section between each two nodes of the plan that
-/// reuses none, the built sections it cuts split at its nodes, and the terraforming order of each section that
-/// changes the ground. The result value is the id of the road, or zero for a plan that only reuses roads.
+/// reuses none, the sections it cuts split at its nodes, and the terraforming order of each section that changes the
+/// ground. A section cut before its works begin gives up its order, and its parts ask for theirs (roads rule 11); one that
+/// ends where the plan makes a junction asks again for its own, with the platform (rule 6).
+/// The result value is the id of the road, or zero for a plan that only reuses roads.
 /// </summary>
 public sealed class BuildRoadHandler(
     RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
     : ICommandHandler<BuildRoadCommand>
 {
+    // Technical value: past every node of the network, for the nodes of a plan that is not applied yet.
+    private const long FirstProvisionalNode = 1L << 62;
+
+    // Technical value: past every road, for the one of a plan that is not applied yet.
+    private static readonly RoadId ProvisionalRoad = new(1L << 62);
+
     public CommandResult Validate(in BuildRoadCommand command, in CommandContext context)
     {
         if (command.Sections.Any(section => section.TypeId >= rules.Types.Length))
@@ -39,7 +46,7 @@ public sealed class BuildRoadHandler(
         }
 
         return RoadPlanLimits.IsConfirmable(evaluation)
-            ? new CommandResult(true, ReasonCode.None)
+            ? WhatTheRoadsAllow(command)
             : Rejected(BuildRoadRejections.NotBuildable);
     }
 
@@ -49,30 +56,121 @@ public sealed class BuildRoadHandler(
         var checks = new RoadPlanChecks(plan, Readers(), rules);
 
         // Worked out whole before the network changes, which the checks read.
-        var pieces = Enumerable.Range(0, plan.Sections.Length)
-            .SelectMany(section => checks.PiecesOf(section).Select(piece => (Section: section, Piece: piece)))
-            .ToList();
+        var pieces = PiecesOf(plan, checks);
         if (pieces.Count == 0)
         {
             return 0;
         }
 
-        var nodes = AddNodes(pieces.Select(planned => planned.Piece));
-        SplitRoads(nodes);
-
+        var nodes = NodesOf(pieces, (stop, height) => network.AddNode(stop.Position, height).Value);
+        var requests = RequestsOf(pieces, nodes);
+        var asked = AskedOf(requests, pieces);
         var road = network.AddRoad();
-        foreach (var (section, piece) in pieces)
+        var built = BuiltBy(command, new(plan, checks, pieces, nodes), requests, [], road);
+        var beside = BesideOf(requests, asked, built)!;
+        ReplaceOrders(requests, built, beside);
+        foreach (var (section, request) in built.Road.Zip(asked))
         {
-            var asked = command.Sections[section];
-            var (start, end) = (nodes[piece.From.Identity], nodes[piece.To.Identity]);
-            var id = network.AddSection(new(
-                road, start, end, asked.TypeId, checks.WidthOf(section), asked.PlanMode, asked.ProfileMode,
-                StrokeOf(plan.Sections[section].Stroke, piece.Axis)));
-            Order(id, road, piece.Surface);
+            Order(network.AddSection(section), request with { Group = new(road.Value) });
         }
 
         return road.Value;
     }
+
+    // What the preview cannot see of the roads the plan cuts or joins before their works begin: how far their orders are,
+    // and whether those that take their place fit with the new ones.
+    private CommandResult WhatTheRoadsAllow(in BuildRoadCommand command)
+    {
+        var plan = BuildRoads.PlanOf(command);
+        var checks = new RoadPlanChecks(plan, Readers(), rules);
+        var pieces = PiecesOf(plan, checks);
+        var added = new List<RoadNode>();
+        var nodes = NodesOf(pieces, (stop, height) =>
+        {
+            added.Add(new(new(FirstProvisionalNode + added.Count), stop.Position, height));
+            return added[^1].Id.Value;
+        });
+        var requests = RequestsOf(pieces, nodes);
+        if (requests.CutsNotStarted.Count + requests.Joined.Count == 0)
+        {
+            return new CommandResult(true, ReasonCode.None);
+        }
+
+        // One that began or finished shows in its section at the next step, and with it in the preview; one cancelled or
+        // blocked by itself does not.
+        var states = requests.GivenUp.Select(StateOf).ToList();
+        if (states.Any(state => state is WorkOrderState.Started or WorkOrderState.Finished))
+        {
+            return Rejected(RejectionReasons.ResultChanged);
+        }
+
+        var built = BuiltBy(command, new(plan, checks, pieces, nodes), requests, added, ProvisionalRoad);
+
+        return states.All(state => state == WorkOrderState.ConfirmedNotStarted)
+            && BesideOf(requests, AskedOf(requests, pieces), built) is not null
+            ? new CommandResult(true, ReasonCode.None)
+            : Rejected(BuildRoadRejections.NotBuildable);
+    }
+
+    // What the parts of the roads cut before their works begin and the roads joined ask for, in that order: what they would
+    // if drawn once the new road is there, with the ramps to its platforms, or else what they had asked for. Null if neither
+    // fits with what the new road asks for.
+    private List<RoadOrderRequest>? BesideOf(
+        BuildRequests requests, IReadOnlyList<RoadOrderRequest> asked, BuiltSections built)
+    {
+        if (requests.CutsNotStarted.Count + requests.Joined.Count == 0)
+        {
+            return [];
+        }
+
+        var asBuilt = new NetworkAsBuilt(network, built);
+        List<RoadSection> sections =
+            [.. requests.CutsNotStarted.SelectMany(asBuilt.PartsOf), .. requests.Joined.Select(network.Section)];
+        if (new RoadSectionsAgain(network, orders, terrain, rules, asBuilt).RequestsInPlaceOf(requests.GivenUp, sections)
+            is { } again && CanReplace(again))
+        {
+            return again;
+        }
+
+        List<RoadOrderRequest> before =
+            [.. requests.CutsNotStarted.SelectMany(requests.OfPartsOf), .. requests.Joined.Select(requests.OfJoined)];
+
+        return CanReplace(before) ? before : null;
+
+        bool CanReplace(IEnumerable<RoadOrderRequest> beside) =>
+            orders.CanReplace([.. beside.Concat(asked).Where(AsksForSomething)]);
+    }
+
+    private static List<RoadOrderRequest> AskedOf(
+        BuildRequests requests, IEnumerable<(int Section, PlannedPiece Piece)> pieces) =>
+        [.. pieces.Select(planned => requests.Of(planned.Piece, RoadWorkOrders.PlannedGroup))];
+
+    private BuiltSections BuiltBy(
+        in BuildRoadCommand command, PlannedRoad planned, BuildRequests requests, IReadOnlyList<RoadNode> added, RoadId road)
+    {
+        var sections = new List<RoadSectionDraft>(planned.Pieces.Count);
+        foreach (var (section, piece) in planned.Pieces)
+        {
+            var drawn = command.Sections[section];
+            sections.Add(new(
+                road, new(planned.Nodes[piece.From.Identity].Id), new(planned.Nodes[piece.To.Identity].Id), drawn.TypeId,
+                planned.Checks.WidthOf(section), drawn.PlanMode, drawn.ProfileMode,
+                StrokeOf(planned.Plan.Sections[section].Stroke, piece.Axis)));
+        }
+
+        return new(added, requests.Cuts.ToDictionary(id => id, id => DraftsOf(id, requests.PartsOf(id))), sections);
+    }
+
+    private WorkOrderState? StateOf(WorkOrderId order) => orders.TryGetState(order, out var state) ? state : null;
+
+    private static List<(int Section, PlannedPiece Piece)> PiecesOf(RoadPlan plan, RoadPlanChecks checks) =>
+        [.. Enumerable.Range(0, plan.Sections.Length)
+            .SelectMany(section => checks.PiecesOf(section).Select(piece => (section, piece)))];
+
+    private BuildRequests RequestsOf(
+        List<(int Section, PlannedPiece Piece)> pieces,
+        Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode> nodes) =>
+        new(network, orders, terrain.Shape, rules, [.. pieces.Select(planned => planned.Piece)], nodes);
 
     private static CommandResult Rejected(ReasonCode reason) => new(false, reason);
 
@@ -108,83 +206,80 @@ public sealed class BuildRoadHandler(
         .Select(network.Section)
         .Where(section => !RoadSectionTransitions.IsFinal(section.Condition.State));
 
-    // Every stop a piece ends at, by what makes it one node: those of the network and those it adds. Only
-    // looked up, except for the cuts, which are sorted.
-    private Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), RoadNodeId> AddNodes(
-        IEnumerable<PlannedPiece> pieces)
+    // Every stop a piece ends at, by what makes it one node: those of the network and those it adds.
+    private Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode> NodesOf(
+        IEnumerable<(int Section, PlannedPiece Piece)> pieces, Func<RoadStop, int, long> add)
     {
-        var nodes = new Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), RoadNodeId>();
-        var ends = pieces.SelectMany(piece => new[]
+        var nodes = new Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode>();
+        var ends = pieces.SelectMany(planned => new[]
         {
-            (Stop: piece.From, Height: piece.FromHeightTenthMm), (Stop: piece.To, Height: piece.ToHeightTenthMm),
+            (Stop: planned.Piece.From, Height: planned.Piece.FromHeightTenthMm),
+            (Stop: planned.Piece.To, Height: planned.Piece.ToHeightTenthMm),
         });
         foreach (var (stop, height) in ends)
         {
             if (!nodes.ContainsKey(stop.Identity))
             {
                 nodes[stop.Identity] = stop.Kind == RoadStopKind.ExistingNode
-                    ? new RoadNodeId(stop.EntityId)
-                    : network.AddNode(stop.Position, height);
+                    ? new(stop.EntityId, network.Node(new(stop.EntityId)).Position)
+                    : new(add(stop, height), stop.Position);
             }
         }
 
         return nodes;
     }
 
-    private void SplitRoads(Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), RoadNodeId> nodes)
+    // All the orders are given up before those that take their place are asked for.
+    private void ReplaceOrders(BuildRequests requests, BuiltSections built, IReadOnlyList<RoadOrderRequest> beside)
     {
-        var cuts = nodes.Where(node => node.Key.Kind == RoadStopKind.OnSection)
-            .GroupBy(node => node.Key.EntityId)
-            .OrderBy(group => group.Key);
-        foreach (var cut in cuts)
+        foreach (var order in requests.GivenUp)
         {
-            Split(new RoadSectionId(cut.Key), cut.Select(node => node.Value));
+            orders.Cancel(order);
+        }
+
+        var next = 0;
+        foreach (var id in requests.Cuts)
+        {
+            var added = network.Split(id, [.. built.Parts[id]]);
+            foreach (var part in requests.CutsNotStarted.Contains(id) ? added : [])
+            {
+                Order(part, beside[next++]);
+            }
+        }
+
+        foreach (var id in requests.Joined)
+        {
+            network.ForgetWorkOrder(id);
+            Order(id, beside[next++]);
         }
     }
 
     // [PREGUNTA: aplicada la recomendada] The parts keep the chords of the axis, not its arcs, so that the
-    // road stays exactly where it was. Its vertices go to the parts by walking it, as the plan read them
-    // (AxisWalk); its ends are those of the axis, even where it passes by them again.
-    private void Split(RoadSectionId id, IEnumerable<RoadNodeId> added)
+    // road stays exactly where it was.
+    private IReadOnlyList<RoadSectionDraft> DraftsOf(RoadSectionId id, IReadOnlyList<CutPart> parts)
     {
         var section = network.Section(id);
-        var axis = network.Axis(id);
-        long AlongOf(RoadNodeId node) => AxisWalk.AlongOf(axis, network.Node(node).Position);
-        RoadNodeId[] along = [section.Start, .. added.OrderBy(AlongOf).ThenBy(node => node), section.End];
-        long[] lengths = [0, .. along[1..^1].Select(AlongOf), long.MaxValue];
 
-        var parts = new RoadSectionDraft[along.Length - 1];
-        for (var i = 0; i < parts.Length; i++)
-        {
-            var (from, to) = (network.Node(along[i]).Position, network.Node(along[i + 1]).Position);
-            parts[i] = new(
-                section.Road, along[i], along[i + 1], section.TypeId, section.WidthMm, section.PlanMode,
-                section.ProfileMode, Chords(AxisWalk.Between(axis.Span, from, lengths[i], to, lengths[i + 1])));
-        }
-
-        network.Split(id, parts);
+        return [.. parts.Select(part => new RoadSectionDraft(
+            section.Road, new(part.From.Id), new(part.To.Id), section.TypeId, section.WidthMm, section.PlanMode,
+            section.ProfileMode, Chords(part.Axis)))];
     }
 
     // A section that leaves the ground as it is asks for no order.
-    private void Order(RoadSectionId id, RoadId road, RoadSectionSurface surface)
+    private void Order(RoadSectionId id, RoadOrderRequest request)
     {
-        if (surface.Strip.IsEmpty)
+        if (AsksForSomething(request) && orders.Order(request) is { } order)
         {
-            return;
+            network.RememberWorkOrder(id, order);
         }
-
-        var section = network.Section(id);
-        var group = new RoadGroupId(road.Value);
-        ImmutableArray<RoadNodeCells> cells = [NodeCellsOf(section.Start), NodeCellsOf(section.End)];
-        var evaluation = orders.Evaluate(group, surface.Strip.AsSpan(), surface.Platforms, cells);
-        if (evaluation.IsBuildable && evaluation.Segments.Count == 0)
-        {
-            return;
-        }
-
-        network.RememberWorkOrder(id, orders.Create(group, surface.Strip, surface.Platforms, cells));
     }
 
-    private RoadNodeCells NodeCellsOf(RoadNodeId id) => RoadTerraformingRequest.NodeCells(
-        terrain.Shape, rules.MaxRoadWidthMm / 2, id.Value, network.Node(id).Position);
+    private static bool AsksForSomething(RoadOrderRequest request) =>
+        !request.Surface.IsEmpty || !request.Platforms.IsEmpty;
+
+    private sealed record PlannedRoad(
+        RoadPlan Plan,
+        RoadPlanChecks Checks,
+        List<(int Section, PlannedPiece Piece)> Pieces,
+        Dictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode> Nodes);
 }

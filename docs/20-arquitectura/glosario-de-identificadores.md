@@ -531,7 +531,7 @@ Motivos «no construible» del evaluador de caminos (`RoadPlanReasons`, del cód
 | Qué es | Identificador |
 |---|---|
 | terraformación no admite las obras de tierra del tramo (parámetro: su motivo) | `earthworks_rejected` |
-| unión en T o en X sobre un tramo con la obra sin terminar (parámetro: tramo) | `unfinished_road` |
+| unión en T o en X sobre un tramo con la obra empezada o bloqueada, o sobre la obra nueva de un tramo En reemplazo; sin empezar, se parte (parámetro: tramo) | `unfinished_road` |
 | unión sobre un tramo En reemplazo, o en un nodo cuyo único tramo vivo lo es (parámetro: tramo En reemplazo; texto `tools.reason.road_being_replaced`) | `road_being_replaced` |
 | el eje se sale del mapa | `off_map` |
 
