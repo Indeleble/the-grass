@@ -126,7 +126,7 @@ public sealed class CutUnfinishedRoadTests
         Assert.All(
             game.Network.SectionIds.Select(game.Network.WorkOrderOf).OfType<WorkOrderId>(),
             order => Assert.True(game.OrderStateOf(order) is WorkOrderState.Finished or WorkOrderState.Cancelled));
-        Assert.Contains(game.Network.SectionIds, id => id == first);
+        Assert.Equal(RoadSectionState.Split, game.StateOf(first));
     }
 
     // CA-H114-4
@@ -173,6 +173,24 @@ public sealed class CutUnfinishedRoadTests
 
         Assert.False(outcome.Applied);
         Assert.Equal(RejectionReasons.ResultChanged, outcome.Reason);
+        Assert.Equal(before, game.Hash());
+    }
+
+    // CA-H114-5: an order that will not go on by itself changes nothing the player could wait for.
+    [Theory]
+    [InlineData(WorkOrderState.Cancelled)]
+    [InlineData(WorkOrderState.Blocked)]
+    public void Build_AcrossARoadWhoseOrderDoesNotGoOn_IsRejectedAsNotBuildableAndNothingChanges(WorkOrderState state)
+    {
+        var game = new CutUnfinishedRoadGame(Hillside);
+        var first = game.Lay(Along(West, East));
+        Assert.True(game.Orders.TryMove(Assert.NotNull(game.Network.WorkOrderOf(first)), state));
+        var before = game.Hash();
+
+        var outcome = game.Build(Along(new(CrossingX, 14_000), new(CrossingX, 50_000)));
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(BuildRoadRejections.NotBuildable, outcome.Reason);
         Assert.Equal(before, game.Hash());
     }
 
