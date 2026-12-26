@@ -245,13 +245,8 @@ internal sealed class BuildRequests(
         var (start, end) = (EndOf(section.Start), EndOf(section.End));
         ImmutableArray<JunctionPlatform> platforms = [.. PlatformsAt(start).Concat(PlatformsAt(end)).Distinct()];
 
-        // The platform it had where the plan lays another one goes with its order.
-        var strip = RoadPlanSurface.StripCells(shape, network.Axis(id), section.WidthMm).ToHashSet();
-        var laidAgain = asked.Nodes.Where(old => Known.Any(node => node.Id == old.NodeId)).SelectMany(old => old.Cells).ToHashSet();
-        ImmutableArray<TargetCell> surface =
-            [.. asked.Surface.Where(target => strip.Contains(target.Cell) || !laidAgain.Contains(target.Cell))];
-
-        return new(asked.Group, surface, platforms, NodesOf(start, end, platforms, asked.Nodes, surface), GivenUp);
+        return new(
+            asked.Group, asked.Surface, platforms, NodesOf(start, end, platforms, asked.Nodes, asked.Surface), GivenUp);
     }
 
     public RoadOrderRequest Of(PlannedPiece piece, RoadGroupId group)
@@ -339,7 +334,17 @@ internal sealed class BuildRequests(
             return new(new(section.Road.Value), [], [], []);
         }
 
-        return orders.AskedOf(order, [.. RoadPlanSurface.StripCells(shape, network.Axis(id), section.WidthMm)]);
+        var strip = RoadPlanSurface.StripCells(shape, network.Axis(id), section.WidthMm).ToHashSet();
+        var asked = orders.AskedOf(order, strip);
+
+        // The platform it had where the plan lays another one goes with its order.
+        var laidAgain = asked.Nodes.Where(old => Known.Any(node => node.Id == old.NodeId)).SelectMany(old => old.Cells)
+            .ToHashSet();
+
+        return asked with
+        {
+            Surface = [.. asked.Surface.Where(target => strip.Contains(target.Cell) || !laidAgain.Contains(target.Cell))],
+        };
     }
 
     private static int ClosestTo(Mm2 centre, IReadOnlyList<CutPart> parts) => Enumerable.Range(0, parts.Count)

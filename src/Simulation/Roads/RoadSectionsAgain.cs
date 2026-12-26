@@ -24,9 +24,13 @@ internal sealed record LeavingSections(IReadOnlyList<RoadSection> Sections, IRea
 /// nodes or the roads there: what the plan reads, its pieces and the orders that take the place of theirs. It only reads; the
 /// handler gives its write access to what changes the orders.
 /// </summary>
+/// <param name="asBuilt">The network a build will leave, to plan over it before it changes.</param>
 internal sealed class RoadSectionsAgain(
-    RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain, IRoadRulesReader rules,
+    NetworkAsBuilt? asBuilt = null)
 {
+    private readonly IRoadNetworkReader _seen = asBuilt ?? (IRoadNetworkReader)network;
+
     /// <summary>The strokes of the sections held to their nodes, but for the one that moves, if any. None if a stroke cannot reach
     /// the new place.</summary>
     public static RoadPlan? PlanOf(IReadOnlyList<RoadSection> sections, NodeMove? move)
@@ -60,7 +64,7 @@ internal sealed class RoadSectionsAgain(
             .Where(id => network.ReplacementOf(id) is { } works && hidden.Contains(works))
             .ToList());
 
-        return new(new NetworkWithout(network, hidden), terrain, orders.InPlaceOf(OrdersOf(sections)));
+        return new(new NetworkWithout(_seen, hidden), terrain, orders.InPlaceOf(OrdersOf(sections)));
     }
 
     /// <summary>The sections of a node that moves, and after them those not begun of the junctions at their other ends, whose
@@ -110,16 +114,12 @@ internal sealed class RoadSectionsAgain(
         }
     }
 
-    /// <summary>Those sections not begun are laid with what a command has just built beside them: the ramps to its platforms.
-    /// They keep their orders if they cannot.</summary>
-    public void LayBeside(IRoadWorkOrders works, IEnumerable<RoadSectionId> beside)
-    {
-        List<RoadSection> sections = [.. beside.Distinct().Order().Select(network.Section).Where(CanAskAgain)];
-        if (sections.Count > 0)
-        {
-            TryLay(works, sections, []);
-        }
-    }
+    /// <summary>What the sections ask for when they are laid again in place of those orders; null if they cannot be.
+    /// </summary>
+    public List<RoadOrderRequest>? RequestsInPlaceOf(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadSection> sections) =>
+        Planned(sections, null) is { } again
+            ? RequestsOf(again, default).ConvertAll(request => request with { GivenUp = givenUp })
+            : null;
 
     private bool TakesBackBanks(RoadSection road, ImmutableArray<WorkOrderId> cancelled) =>
         network.WorkOrderOf(road.Id) is { } order
@@ -256,7 +256,10 @@ internal sealed class RoadSectionsAgain(
         : stop.Kind == RoadStopKind.ExistingNode && stop.EntityId == node.Value;
 
     private ImmutableArray<WorkOrderId> OrdersOf(IReadOnlyList<RoadSection> sections) =>
-        [.. sections.Select(section => network.WorkOrderOf(section.Id)).OfType<WorkOrderId>()];
+    [
+        .. sections.Where(section => asBuilt?.IsAdded(section.Id) != true)
+            .Select(section => network.WorkOrderOf(section.Id)).OfType<WorkOrderId>(),
+    ];
 
     // The cells of the node with those the piece shares there with the other pieces and with the roads that stay.
     private RoadNodeCells NodeCellsOf(
@@ -268,7 +271,7 @@ internal sealed class RoadSectionsAgain(
             .SelectMany(other => other.Surface.Strip.Select(cell => cell.Cell));
         var node = stop.Kind == RoadStopKind.ExistingNode
             ? RoadTerraformingRequest.JoinedNodeCells(
-                readers.Roads, NodeCellsAt(stop.EntityId, network.Node(new(stop.EntityId)).Position), terrain.Shape, surface)
+                readers.Roads, NodeCellsAt(stop.EntityId, _seen.Node(new(stop.EntityId)).Position), terrain.Shape, surface)
             : NodeCellsAt(moved.Value, stop.Position);
 
         return RoadTerraformingRequest.SharedNodeCells(node, surface, others);
@@ -278,7 +281,7 @@ internal sealed class RoadSectionsAgain(
         RoadTerraformingRequest.NodeCells(terrain.Shape, rules.MaxRoadWidthMm / 2, id, position);
 
     /// <summary>The network as the command will leave it for the plan: without the sections being planned again.</summary>
-    private sealed class NetworkWithout(RoadNetwork network, HashSet<RoadSectionId> hidden) : IRoadNetworkReader
+    private sealed class NetworkWithout(IRoadNetworkReader network, HashSet<RoadSectionId> hidden) : IRoadNetworkReader
     {
         public RoadNode Node(RoadNodeId id) => network.Node(id);
 
