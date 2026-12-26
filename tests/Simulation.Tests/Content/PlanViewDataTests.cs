@@ -34,7 +34,7 @@ public sealed class PlanViewDataTests : IDisposable
                 GhostBorderOpacity: 0.35,
                 PendingOpacityFactor: 0.45,
                 LabelLiftM: 3,
-                LabelPixelSizeM: 0.02,
+                LabelPixelSizeRatio: 0.0005,
                 LabelFontSizePx: 48,
                 LabelOutlinePx: 12,
                 OrbitMarkColour: new TerrainColour(0xff, 0xd9, 0x33),
@@ -50,6 +50,7 @@ public sealed class PlanViewDataTests : IDisposable
     [InlineData("unknown_colour", "\"grey\"")]
     [InlineData("orbit_mark_radius_px", "3")]
     [InlineData("label_font_size_px", "12.5")]
+    [InlineData("label_pixel_size_ratio", "0.02")]
     public void Load_InvalidPlanViewField_IsRejectedNamingIt(string field, string written)
     {
         DataCopy.Of(DataFolderTests.Find(), _folder.FullName);

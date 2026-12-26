@@ -17,7 +17,7 @@ public sealed record PlanViewParameters(
     double GhostBorderOpacity,
     double PendingOpacityFactor,
     double LabelLiftM,
-    double LabelPixelSizeM,
+    double LabelPixelSizeRatio,
     int LabelFontSizePx,
     int LabelOutlinePx,
     TerrainColour OrbitMarkColour,

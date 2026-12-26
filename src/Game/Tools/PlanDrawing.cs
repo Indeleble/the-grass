@@ -224,7 +224,7 @@ public partial class PlanDrawing : MeshInstance3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
-            PixelSize = (float)_view.LabelPixelSizeM,
+            PixelSize = (float)_view.LabelPixelSizeRatio,
             FontSize = _view.LabelFontSizePx,
             OutlineSize = _view.LabelOutlinePx,
             Visible = false,
