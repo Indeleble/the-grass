@@ -17,6 +17,7 @@ public sealed partial class CurveNodeBesideACrossingTests
 
     // CA-H079b6-1: from one to five loose ends side by side, with every angle, width and length the rules allow, beside
     // no road, one, two or three.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -80,6 +81,7 @@ public sealed partial class CurveNodeBesideACrossingTests
     }
 
     // CA-H079b6-3: two nodes fused into one junction, with one road that goes on or two and the rest loose.
+    [Trait("Category", "Slow")]
     [Fact]
     public void LooseEndsOfAFusedJunction_ArePartOfThePlatform()
     {

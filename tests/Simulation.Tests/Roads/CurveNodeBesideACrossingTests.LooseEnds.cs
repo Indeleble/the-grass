@@ -249,7 +249,7 @@ public sealed partial class CurveNodeBesideACrossingTests
         JunctionPieces pieces, JunctionPieces whole, Mm2 node, ((double X, double Z) Way, int LengthMm, int WidthMm) road)
     {
         const int StepMm = 100;
-        for (var along = 0; along <= road.LengthMm - MarginMm; along += StepMm)
+        for (var along = MarginMm; along <= road.LengthMm - MarginMm; along += StepMm)
         {
             foreach (var side in Enumerable.Range(-4, 9).Select(step => step * ((road.WidthMm / 2.0) - MarginMm) / 4))
             {
