@@ -58,6 +58,13 @@ Salen de `production/informes/revisiones/tiempos-2026-12-26.md`. Acortan la espe
 2. **El hash con río solo si el cambio puede alterarlo** (`src/Simulation`, `src/ModApi`, `src/Content`, `data/` o SimCli), **una vez al final de cada ronda** de desarrollo o de arreglos. Mientras se itera, `--no-river`. En el resto de cambios no se pasa.
 3. **Antes de pedir revisión,** `tools/comprobar-antes-de-revisar.ps1` desde el worktree, tras el último commit (using sin uso, premisas, deuda, fichas, documentos y evidencias atrasadas). Lo que avise se arregla o se explica en el informe. Compila: cuenta como la tanda de compilación de la sesión, sin otro `dotnet` a la vez.
 
+### Vía corta para arreglos pequeños (decisión del usuario, 2026-12-26)
+**Vale** para arreglar hallazgos de una revisión cuando el arreglo es un texto, un comentario, una ficha, un `using`, una tecla u otro dato de presentación, o una limpieza de tests; no más de unas 20 líneas. **No vale** para historias nuevas, para lógica de `src/Simulation` ni para datos que cambien el hash.
+1. La sesión pasa solo las pruebas de lo tocado (test antes si cambia comportamiento). Sin la batería de rápidas, sin las lentas y sin `comprobar-antes-de-revisar.ps1`.
+2. Las lentas las pasa la principal en la batería completa, antes de cerrar la historia.
+3. El repaso lo hace la principal leyendo el diff (no ha escrito ese código): anota en `previa-<nombre>.md` «repaso corto de la principal», el commit y el veredicto. La primera revisión sigue siendo de una sesión independiente.
+4. Ante la duda de si un arreglo es pequeño, se sigue la vía normal.
+
 ## Cadenas de historias (decisión del usuario, 2026-12-13)
 Una sesión sin ventana puede hacer varias historias seguidas en su rama:
 - solo del mismo módulo y que no podrían ir en paralelo (comparten archivos o dependen una de otra);
