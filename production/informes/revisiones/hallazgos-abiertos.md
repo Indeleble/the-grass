@@ -128,7 +128,7 @@ Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios
 |---|---|---|---|---|
 | 1 | La cota del agua de la cámara no la alimenta nadie (`CameraNode.cs:44-46`): «nunca bajo el agua» no actúa en el juego | medio | render 038 (antes o junto a render 026) | Cerrado por 038 (integrada 2026-12-19; captura pendiente del usuario) |
 | 2 | `GroundUnder` elige el suelo contra el techo conservador del agua (3×3 trozos), no la superficie bajo el cursor (latente hasta el 1) | medio | render 038 | Cerrado por 038b (integrada 2026-12-19; SurfaceAt nulo hasta tener agua por celda: criterio CA-H026-10; captura pendiente) |
-| 3, 4, 8 | Desplazamiento por bordes sin foco; `LineOfSight` a 1 m fijo y más allá del borde; `"no_tool"` duplicado | menor | render 039 (limpieza) | Abierto (Lista) |
+| 3, 4, 8 | Desplazamiento por bordes sin foco; `LineOfSight` a 1 m fijo y más allá del borde; `"no_tool"` duplicado | menor | render 039 y 039b | El 4 cerrado con la 039b (2026-12-26, r862); 3 y 8, según la 039 |
 | 6, 10 | `Free()` inmediato del nodo anterior; dos clases `TerrainRenderGridTests` | menor | criterios CA-H036-R1 y R2 | Cerrado en el código (r856: CA-H036-R1 y R2 marcados, 036 Implementada) |
 | 5 | Cuatro alturas del sombreador por el camino lento (`terrain_surface.gdshader:548-551`) | menor | medir con la sonda antes de decidir; descartar si no se nota | Abierto (apuntado) |
 | 7 | Valores de diseño de la marca de la órbita en el código (`PivotMarker.cs:10-12`) | menor | TD-519 (deuda: llevarlos a `data/` con la historia de colores de la interfaz) | Cerrado (r856: TD-519 cerrada, pagada en herramientas 107) |
