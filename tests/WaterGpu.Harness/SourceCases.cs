@@ -124,6 +124,9 @@ internal static class SourceCases
         [
             new() { Withdrawals = [new(beyond, 1, 1, 1)] },
             new() { Deposits = [new(beyond, 1)] },
+            new() { RiverInflows = [new(beyond, 1)] },
+            new() { Transfers = [new(beyond, Pit(0, 0), 1, 1, 1)] },
+            new() { Transfers = [new(Pit(0, 0), beyond, 1, 1, 1)] },
             new() { ElevationEdits = [new(beyond, new Elevation(0))] },
             new() { Outlets = [beyond] },
         ];

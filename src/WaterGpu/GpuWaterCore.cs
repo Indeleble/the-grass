@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using TheGrass.Simulation.Water;
@@ -225,7 +224,7 @@ internal sealed class GpuWaterCore : IDisposable
             Array.Fill(chunks, InputsBit);
         }
 
-        foreach (var cell in InputCells(input))
+        foreach (var cell in WaterSources.Cells(input))
         {
             chunks[_shape.ChunkOf(cell).Value] |= InputsBit;
         }
@@ -237,13 +236,6 @@ internal sealed class GpuWaterCore : IDisposable
 
         return chunks;
     }
-
-    // The cells of WaterSources.Cells: an edited cell counts too, as its chunk has to be computed.
-    private static IEnumerable<CellIndex> InputCells(WaterStepInput input) =>
-        input.ElevationEdits.Select(edit => edit.Cell)
-            .Concat(input.Withdrawals.Select(withdrawal => withdrawal.Cell))
-            .Concat(input.Transfers.SelectMany(transfer => new[] { transfer.Source, transfer.Destination }))
-            .Concat(input.Deposits.Concat(input.RiverInflows).Select(deposit => deposit.Cell));
 
     private void Update(Rid buffer, Array words)
     {

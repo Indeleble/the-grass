@@ -25,7 +25,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private const int ValleyRegion = 0;
 
     private readonly GridShape _shape;
-    private readonly int[] _bedUnits;
+    private readonly GpuWaterBed _bed;
     private readonly GpuWaterBuffers _buffers;
     private readonly GpuWaterSources _sources;
     private readonly GpuWaterCore _core;
@@ -40,7 +40,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private long _riverInflow;
     private bool _disposed;
 
-    // Why the solver is invalid until the next Load (D42 and hydrology 041), or null.
+    // Why the solver is invalid until the next Load (D42, hydrology 041 and 054), or null.
     private string? _failure;
 
     /// <param name="bed">The effective bed of every cell: terrain plus obstacle.</param>
@@ -58,9 +58,9 @@ public sealed class GpuWaterSolver : IWaterSolver
         ThrowIfWaterCouldOutrunTheActiveChunks(shape, parameters);
 
         _shape = shape;
-        _bedUnits = bed.Select(BedUnits).ToArray();
+        _bed = new GpuWaterBed(bed);
         var device = MainDevice();
-        _buffers = new GpuWaterBuffers(device, shape, _bedUnits);
+        _buffers = new GpuWaterBuffers(device, shape, _bed.Units);
         _summaryReads = new GpuWaterReadback(device);
         _sheet = new GpuWaterSheetReads(device, _buffers, shape.CellCount);
         try
@@ -82,6 +82,12 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     /// <summary>A seam for the harness: every chunk is computed, the reference of the activation.</summary>
     internal bool ComputeEveryChunk { get; init; }
+
+    /// <summary>A seam for the harness: runs once the sources of a step have been dispatched.</summary>
+    internal Action? AfterSources { get; init; }
+
+    /// <summary>A seam for the harness: runs before the pending edits of the bed are uploaded.</summary>
+    internal Action? BeforeBedUpload { get; init; }
 
     /// <summary>For the harness only: uploads the buffers without the checks of a <see cref="WaterState"/>, so
     /// that a NaN or a negative water reaches the GPU.</summary>
@@ -113,14 +119,18 @@ public sealed class GpuWaterSolver : IWaterSolver
         var flowBits = new uint[_shape.FaceCount];
         var remainders = new int[_shape.FaceCount];
         state.CopyTo(water, flowBits, remainders);
-        ThrowIfASurfaceOverflows(water);
+        _bed.ThrowIfASurfaceOverflows(water);
+
+        // From here a failure leaves part of each state on the GPU (TD-488); the end of the load clears this.
+        _failure = "A load failed half way. Load a state to go on.";
         _buffers.Upload(water, flowBits, remainders);
         StartOver();
     }
 
     /// <summary>
     /// Applies the edits of the bed and the sources of the step on the GPU, before any substep, as the twin does at
-    /// its first: every extraction, then the arrivals, then the rain.
+    /// its first: every extraction, then the arrivals, then the rain. A rejected input changes nothing; a failure
+    /// after that leaves the solver invalid until the next load, which keeps the edited bed.
     /// </summary>
     /// <exception cref="InvalidOperationException">The step before still has substeps to run, or the solver is
     /// invalid.</exception>
@@ -151,12 +161,13 @@ public sealed class GpuWaterSolver : IWaterSolver
             throw new NotSupportedException("The GPU solver has no soil moisture yet: use the twin for a map with it.");
         }
 
-        ThrowIfBeyondTheMap(input);
-        var edits = input.ElevationEdits.Select(edit => (edit.Cell.Value, Units: BedUnits(edit.Bed))).ToArray();
-        _sources.Apply(input, _buffers.Water);
-        ApplyElevationEdits(edits);
-        _surface?.MarkChanged();
-        _core.BeginStep(input, substeps);
+        // Every cell before anything changes, as the twin. Arrivals that overflow a cell are only flagged later, by
+        // the summary of the step (sources-overflow).
+        WaterSources.ThrowIfBeyondTheMap(_shape, input);
+        var edits = input.ElevationEdits
+            .Select(edit => (edit.Cell.Value, Units: GpuWaterBed.UnitsOf(edit.Bed)))
+            .ToArray();
+        StartOnTheGpu(worldStep, input, substeps, edits);
         _step = worldStep;
         _substeps = substeps;
         _pendingSubsteps = substeps;
@@ -278,6 +289,15 @@ public sealed class GpuWaterSolver : IWaterSolver
         return water;
     }
 
+    /// <summary>Blocking, for the harness only: the bed on the GPU, which the render reads.</summary>
+    internal int[] ReadBed()
+    {
+        var bed = new int[_shape.CellCount];
+        _buffers.DownloadBed(bed);
+
+        return bed;
+    }
+
     /// <summary>Its asynchronous reads whose callback has not come yet, also once released (TD-514).</summary>
     internal int ReadsOwed => _summaryReads.Owed + _sheet.Owed;
 
@@ -303,6 +323,27 @@ public sealed class GpuWaterSolver : IWaterSolver
     private static bool HasSoilWork(WaterStepInput input) =>
         input.SoilGround is not null || input.SoilSubstep is not null || input.Storm is not null
         || input.SoilAdditions.Count > 0 || input.PercolationFactorsQ16.Count > 0;
+
+    // Every rejection of the input has come before. The bed goes first, as in the twin, so that it follows the
+    // terrain whatever happens next (TD-489).
+    private void StartOnTheGpu(long worldStep, WaterStepInput input, int substeps, (int Cell, int Units)[] edits)
+    {
+        try
+        {
+            _bed.Change(edits);
+            UploadBed();
+            _sources.Apply(input, _buffers.Water);
+            AfterSources?.Invoke();
+            _surface?.MarkChanged();
+            _core.BeginStep(input, substeps);
+        }
+        catch (Exception failure)
+        {
+            // Water may have been taken with no step to move it (TD-488).
+            _failure = $"Step {worldStep} failed at its start: {failure.Message} Load a state to go on.";
+            throw;
+        }
+    }
 
     private int Run(int maxSubsteps)
     {
@@ -353,10 +394,17 @@ public sealed class GpuWaterSolver : IWaterSolver
         }
     }
 
+    private void UploadBed()
+    {
+        BeforeBedUpload?.Invoke();
+        _bed.Upload(_buffers);
+    }
+
     // A new state: nothing read before it is of it.
     private void StartOver()
     {
         _pendingSubsteps = 0;
+        UploadBed();
         _surface?.MarkChanged();
         _failure = null;
         _summaryReads.Clear();
@@ -389,51 +437,6 @@ public sealed class GpuWaterSolver : IWaterSolver
         if (_pendingSubsteps > 0)
         {
             throw new InvalidOperationException($"Step {_step} still has substeps to run.");
-        }
-    }
-
-    // The sources check the cells they write; the edits and the outlets are checked here, so that the GPU rejects
-    // every input the twin rejects.
-    private void ThrowIfBeyondTheMap(WaterStepInput input)
-    {
-        foreach (var cell in input.ElevationEdits.Select(edit => edit.Cell).Concat(input.Outlets))
-        {
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, _shape.CellCount, nameof(input));
-        }
-    }
-
-    // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces.
-    private void ApplyElevationEdits((int Cell, int Units)[] edits)
-    {
-        foreach (var (cell, units) in edits)
-        {
-            _bedUnits[cell] = units;
-            _buffers.UpdateBed(cell, units);
-        }
-    }
-
-    private static int BedUnits(Elevation bed)
-    {
-        var units = bed.Units * WaterKernelCoefficients.UnitsPerElevationUnit;
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(units, int.MaxValue, nameof(bed));
-        ArgumentOutOfRangeException.ThrowIfLessThan(units, int.MinValue, nameof(bed));
-
-        return (int)units;
-    }
-
-    // The GPU adds bed and water in int32 (I5 of the equivalence review); water is never negative, so only the
-    // top can overflow.
-    private void ThrowIfASurfaceOverflows(int[] water)
-    {
-        for (var cell = 0; cell < water.Length; cell++)
-        {
-            if ((long)_bedUnits[cell] + water[cell] > int.MaxValue)
-            {
-                throw new ArgumentException(
-                    $"Cell {cell}: bed {_bedUnits[cell]} plus water {water[cell]} does not fit the 32 bits of the "
-                    + "GPU.",
-                    nameof(water));
-            }
         }
     }
 }
