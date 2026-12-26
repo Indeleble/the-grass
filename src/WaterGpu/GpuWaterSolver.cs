@@ -26,6 +26,9 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private readonly GridShape _shape;
     private readonly int[] _bedUnits;
+
+    // Edited cells whose new bed has not reached the GPU yet.
+    private readonly List<int> _bedToUpload = [];
     private readonly GpuWaterBuffers _buffers;
     private readonly GpuWaterSources _sources;
     private readonly GpuWaterCore _core;
@@ -40,7 +43,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private long _riverInflow;
     private bool _disposed;
 
-    // Why the solver is invalid until the next Load (D42 and hydrology 041), or null.
+    // Why the solver is invalid until the next Load (D42, hydrology 041 and 054), or null.
     private string? _failure;
 
     /// <param name="bed">The effective bed of every cell: terrain plus obstacle.</param>
@@ -123,7 +126,8 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     /// <summary>
     /// Applies the edits of the bed and the sources of the step on the GPU, before any substep, as the twin does at
-    /// its first: every extraction, then the arrivals, then the rain.
+    /// its first: every extraction, then the arrivals, then the rain. A rejected input changes nothing; a failure
+    /// after that leaves the solver invalid until the next load, which keeps the edited bed.
     /// </summary>
     /// <exception cref="InvalidOperationException">The step before still has substeps to run, or the solver is
     /// invalid.</exception>
@@ -156,11 +160,7 @@ public sealed class GpuWaterSolver : IWaterSolver
 
         ThrowIfBeyondTheMap(input);
         var edits = input.ElevationEdits.Select(edit => (edit.Cell.Value, Units: BedUnits(edit.Bed))).ToArray();
-        _sources.Apply(input, _buffers.Water);
-        AfterSources?.Invoke();
-        ApplyElevationEdits(edits);
-        _surface?.MarkChanged();
-        _core.BeginStep(input, substeps);
+        StartOnTheGpu(worldStep, input, substeps, edits);
         _step = worldStep;
         _substeps = substeps;
         _pendingSubsteps = substeps;
@@ -308,6 +308,26 @@ public sealed class GpuWaterSolver : IWaterSolver
         input.SoilGround is not null || input.SoilSubstep is not null || input.Storm is not null
         || input.SoilAdditions.Count > 0 || input.PercolationFactorsQ16.Count > 0;
 
+    // Every rejection of the input has come before. The bed goes first, as in the twin, so that it follows the
+    // terrain whatever happens next (TD-489).
+    private void StartOnTheGpu(long worldStep, WaterStepInput input, int substeps, (int Cell, int Units)[] edits)
+    {
+        try
+        {
+            ApplyElevationEdits(edits);
+            _sources.Apply(input, _buffers.Water);
+            AfterSources?.Invoke();
+            _surface?.MarkChanged();
+            _core.BeginStep(input, substeps);
+        }
+        catch (Exception failure)
+        {
+            // Water may have been taken with no step to move it (TD-488).
+            _failure = $"Step {worldStep} failed at its start: {failure.Message} Load a state to go on.";
+            throw;
+        }
+    }
+
     private int Run(int maxSubsteps)
     {
         var run = Math.Min(maxSubsteps, _pendingSubsteps);
@@ -361,6 +381,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private void StartOver()
     {
         _pendingSubsteps = 0;
+        UploadBed();
         _surface?.MarkChanged();
         _failure = null;
         _summaryReads.Clear();
@@ -396,24 +417,43 @@ public sealed class GpuWaterSolver : IWaterSolver
         }
     }
 
-    // The sources check the cells they write; the edits and the outlets are checked here, so that the GPU rejects
-    // every input the twin rejects.
+    // Every cell is checked here, before anything changes, so that the GPU rejects every input the twin rejects and
+    // a rejected one leaves the bed and the solver as they were.
     private void ThrowIfBeyondTheMap(WaterStepInput input)
     {
-        foreach (var cell in input.ElevationEdits.Select(edit => edit.Cell).Concat(input.Outlets))
+        var cells = input.ElevationEdits.Select(edit => edit.Cell)
+            .Concat(input.Outlets)
+            .Concat(input.Withdrawals.Select(withdrawal => withdrawal.Cell))
+            .Concat(input.Transfers.Select(transfer => transfer.Source))
+            .Concat(input.Transfers.Select(transfer => transfer.Destination))
+            .Concat(input.Deposits.Concat(input.RiverInflows).Select(deposit => deposit.Cell));
+        foreach (var cell in cells)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, _shape.CellCount, nameof(input));
         }
     }
 
     // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces.
+    // The whole copy changes before any upload, so that a load can upload what a failure left behind.
     private void ApplyElevationEdits((int Cell, int Units)[] edits)
     {
         foreach (var (cell, units) in edits)
         {
             _bedUnits[cell] = units;
-            _buffers.UpdateBed(cell, units);
+            _bedToUpload.Add(cell);
         }
+
+        UploadBed();
+    }
+
+    private void UploadBed()
+    {
+        foreach (var cell in _bedToUpload)
+        {
+            _buffers.UpdateBed(cell, _bedUnits[cell]);
+        }
+
+        _bedToUpload.Clear();
     }
 
     private static int BedUnits(Elevation bed)
