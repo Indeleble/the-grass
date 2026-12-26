@@ -165,7 +165,6 @@ internal sealed class RoadPlanGraph
 {
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
-    private readonly long _spacingSquared;
 
     // Only looked up, never walked.
     private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
@@ -176,11 +175,11 @@ internal sealed class RoadPlanGraph
         _rules = rules;
         Asked = plan;
         Plan = FootbridgePlan.Normalised(RoadPlanLimits.Clamped(plan, rules), rules);
-        _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         Topology = RoadPlanTopology.Resolve(Plan, roads, rules);
         NewStops = [.. Topology.SelectMany(section => section.Stops).Where(IsNew).DistinctBy(stop => stop.Identity)];
+        var reuse = new RoadReuse(this, rules);
         Reused = [.. Topology.Select((topology, section) =>
-            Enumerable.Range(0, topology.Stops.Length - 1).Select(stop => FindReused(section, stop)).ToArray())];
+            Enumerable.Range(0, topology.Stops.Length - 1).Select(stop => reuse.Of(section, stop)).ToArray())];
         Pieces = [.. NonReusedPieces()];
         foreach (var (section, stop) in Pieces)
         {
@@ -295,86 +294,4 @@ internal sealed class RoadPlanGraph
 
     private static (RoadStopKind, long, int, int) Order(RoadStop stop) =>
         (stop.Kind, stop.EntityId, stop.Position.X, stop.Position.Z);
-
-    // Along an existing road, with every point closer to its axis than the spacing, the piece is that road, unless it
-    // is a branch that leaves it.
-    private RoadSectionId? FindReused(int section, int stop)
-    {
-        var piece = Piece(section, stop);
-        if (piece.Length < 2)
-        {
-            return null;
-        }
-
-        var points = Probes(piece);
-        var reused = NearPiece(section, piece).FirstOrDefault(near => points.All(point =>
-            RoadPlanTopology.ClosestOn(near.Axis, point).SquaredDistanceMm2 < _spacingSquared)
-            && !IsABranchOf(near, section, stop));
-
-        return reused.Axis.IsEmpty ? null : reused.Section.Id;
-    }
-
-    // [PREGUNTA: aplicada la recomendada] A piece that leaves a junction with that road by an angle a junction allows
-    // is not along it, however close to it its other end stays (story 079b-5). With both ends on the road it is.
-    private bool IsABranchOf(NearSection near, int section, int stop)
-    {
-        var (start, end) = (Topology[section].Stops[stop], Topology[section].Stops[stop + 1]);
-        var startsOnIt = RoadPlanChecks.Shares(start, near.Section);
-        if (startsOnIt == RoadPlanChecks.Shares(end, near.Section))
-        {
-            return false;
-        }
-
-        var node = startsOnIt ? start : end;
-        var axis = Piece(section, stop).ToArray();
-        if (!startsOnIt)
-        {
-            Array.Reverse(axis);
-        }
-
-        var planned = Plan.Sections[section];
-        var leaving = AxisBranch.Of(0, axis, planned.WidthMm, AxisBranch.StopsOf(planned.Stroke));
-        var stopsOfTheRoad = AxisBranch.StopsOf(near.Section.Stroke);
-
-        return WaysAlong(near, node)
-            .Select(way => AxisBranch.Of(1, way, near.Section.WidthMm, stopsOfTheRoad))
-            .All(way => _rules.JunctionLimits.CheckAngles(node.Position, [leaving, way]) is null);
-    }
-
-    // The axis of a road from a node on it: one way from each of its ends, both from its middle.
-    private static IEnumerable<Mm2[]> WaysAlong(NearSection near, RoadStop node)
-    {
-        var axis = near.Axis.ToArray();
-        if (node.Kind == RoadStopKind.OnSection)
-        {
-            var along = AxisWalk.AlongOf(near.Axis, node.Position);
-            yield return AxisWalk.Between(axis, node.Position, along, axis[^1], long.MaxValue);
-            yield return [.. AxisWalk.Between(axis, axis[0], 0, node.Position, along).Reverse()];
-            yield break;
-        }
-
-        if (node.EntityId == near.Section.Start.Value)
-        {
-            yield return axis;
-        }
-
-        if (node.EntityId == near.Section.End.Value)
-        {
-            yield return [.. axis.Reverse()];
-        }
-    }
-
-    private static List<Mm2> Probes(ReadOnlyMemory<Mm2> piece)
-    {
-        var vertices = piece.Span;
-        var probes = new List<Mm2> { vertices[0] };
-        for (var i = 1; i < vertices.Length; i++)
-        {
-            var (from, to) = (vertices[i - 1], vertices[i]);
-            probes.Add(new((int)(((long)from.X + to.X) / 2), (int)(((long)from.Z + to.Z) / 2)));
-            probes.Add(to);
-        }
-
-        return probes;
-    }
 }
