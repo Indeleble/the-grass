@@ -5,7 +5,8 @@ using static TheGrass.Content.NeedsJson;
 namespace TheGrass.Content;
 
 /// <summary>
-/// Every substrate has one colour: presentation data reads the simulation's table to check itself.
+/// Every substrate has one colour: presentation data reads the simulation's table to check itself. And the curve of
+/// the grass goes in increasing h, which its schema cannot write.
 /// </summary>
 internal sealed class TerrainViewRules : ICrossValidator
 {
@@ -32,6 +33,19 @@ internal sealed class TerrainViewRules : ICrossValidator
             .Where(colours => colours.Count() > 1)
             .Select(colours => report.At(pointer, $"substrate '{colours.Key}' has {colours.Count()} colours"));
 
-        return missing.Concat(repeated);
+        return missing.Concat(repeated).Concat(UnorderedCurve(view, report));
+    }
+
+    private static IEnumerable<ContentError> UnorderedCurve(ContentFile view, FileReport report)
+    {
+        var points = Objects(Objects(view.Document.Root!, TerrainViewBinding.Name).Single(), TerrainViewBinding.GrassCurve)
+            .Select(point => NumberOf(point, TerrainViewBinding.CurveH))
+            .ToArray();
+
+        return Enumerable.Range(1, System.Math.Max(0, points.Length - 1))
+            .Where(i => points[i] <= points[i - 1])
+            .Select(i => report.At(
+                $"/{TerrainViewBinding.Name}/0/{TerrainViewBinding.GrassCurve}/{i}/{TerrainViewBinding.CurveH}",
+                $"'{TerrainViewBinding.CurveH}' must increase from point to point"));
     }
 }

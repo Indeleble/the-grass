@@ -24,6 +24,7 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="RoadEdgeNoiseMm">How far the irregular edge of a road strays from its line.</param>
 /// <param name="RoadNoiseWavelengthMm">The wavelength of the noise of the edge and of the earth.</param>
 /// <param name="RoadSurfaceVariationFraction">How much the tone of the earth of a road varies.</param>
+/// <param name="Grass">How the grass is painted on the terrain.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -43,11 +44,8 @@ public sealed record TerrainView(
     double RoadEdgeShadeFraction,
     int RoadEdgeNoiseMm,
     int RoadNoiseWavelengthMm,
-    double RoadSurfaceVariationFraction)
-{
-    /// <summary>How the grass is painted on the terrain.</summary>
-    public GrassView Grass => throw new NotImplementedException();
-}
+    double RoadSurfaceVariationFraction,
+    GrassView Grass);
 
 /// <summary>A point of the curve from the green cover of a cell to the strength of its colour.</summary>
 /// <param name="HFraction">The green cover of the cell, h.</param>
@@ -80,6 +78,8 @@ public static class TerrainViewBinding
     public const string EntryId = "default";
 
     internal const string Colours = "substrate_colours";
+    internal const string GrassCurve = "grass_strength_curve";
+    internal const string CurveH = "h_fraction";
 
     // What the migration from version 1 writes: the values of the base game when version 2 came, frozen here because
     // the migration must give the same result whatever data/ says later. Not balance: the look of the roads.
@@ -103,13 +103,13 @@ public static class TerrainViewBinding
 
     // Version 2 (023b-0): a road in works is the ghost of the finished one, so its colour and the pattern go; the
     // values of the drawn road arrive with those of the base game, which a mod of version 1 did not know.
+    // Version 3 (vegetacion 030b): the look of the grass arrives, again with the values of the base game.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(2);
+        var migrations = new SchemaMigrations(3);
         migrations.Register(1, tree =>
         {
-            // Whatever is not the shape of version 1 is left as it is, for validation to name it.
-            foreach (var view in (tree[Name] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var view in ViewsOf(tree))
             {
                 view.Remove("road_in_works_colour");
                 view.Remove("road_pattern_step_mm");
@@ -119,8 +119,36 @@ public static class TerrainViewBinding
                 }
             }
         });
+        migrations.Register(2, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                AddVersionThreeGrass(view);
+            }
+        });
         return migrations;
     }
+
+    // Whatever is not the shape of the old version is left as it is, for validation to name it.
+    private static IEnumerable<JsonObject> ViewsOf(JsonNode tree) =>
+        (tree[Name] as JsonArray ?? []).OfType<JsonObject>();
+
+    // Frozen here for the same reason as the road values of version 2.
+    private static void AddVersionThreeGrass(JsonObject view)
+    {
+        view["grass_green_colour"] = "#5f8a3a";
+        view["grass_parched_colour"] = "#c2ad68";
+        view[GrassCurve] = new JsonArray(
+            VersionThreePoint(0m, 0m),
+            VersionThreePoint(0.12m, 0.45m),
+            VersionThreePoint(0.37m, 0.75m),
+            VersionThreePoint(1m, 1m));
+        view["grass_regions_per_frame_max"] = 2m;
+        view["grass_uploads_per_frame_max"] = 32m;
+    }
+
+    private static JsonObject VersionThreePoint(decimal h, decimal strength) =>
+        new() { [CurveH] = h, ["strength_fraction"] = strength };
 
     private static TerrainView Typed(SourceEntry entry, ICollection<ContentError> errors)
     {
@@ -150,8 +178,20 @@ public static class TerrainViewBinding
             FractionOf(entry.Value, "road_edge_shade_fraction"),
             IntegerOf(entry.Value, "road_edge_noise_mm"),
             IntegerOf(entry.Value, "road_noise_wavelength_mm"),
-            FractionOf(entry.Value, "road_surface_variation_fraction"));
+            FractionOf(entry.Value, "road_surface_variation_fraction"),
+            GrassOf(entry.Value));
     }
+
+    private static GrassView GrassOf(JsonObject values) => new(
+        ColourOf(values["grass_green_colour"]!.GetValue<string>()),
+        ColourOf(values["grass_parched_colour"]!.GetValue<string>()),
+        values[GrassCurve]!.AsArray()
+            .Select(point => point!.AsObject())
+            .Select(point => new GrassStrengthPoint(
+                FractionOf(point, CurveH), FractionOf(point, "strength_fraction")))
+            .ToArray(),
+        IntegerOf(values, "grass_regions_per_frame_max"),
+        IntegerOf(values, "grass_uploads_per_frame_max"));
 
     private static double FractionOf(JsonObject values, string name) => (double)values[name]!.GetValue<decimal>();
 

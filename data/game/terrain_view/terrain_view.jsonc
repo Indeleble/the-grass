@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 2,
+  "schema_version": 3,
   "terrain_view": [
     {
       "id": "default",
@@ -43,6 +43,21 @@
       "road_edge_noise_mm": 120,
       "road_noise_wavelength_mm": 600,
       "road_surface_variation_fraction": 0.2,
+
+      // The herbaceous cover painted on the terrain (vegetacion 030b): the colour of green and of parched grass, and
+      // from h, the green cover of a cell, to how strong the colour is (h increasing; it stresses the thin cover of
+      // sand and gravel). Then its own quota and cap per frame, apart from those above: most regions, and most uploads
+      // in all of them. All provisional: the measure of 031 and the screenshots of 032b fix them.
+      "grass_green_colour": "#5f8a3a",
+      "grass_parched_colour": "#c2ad68",
+      "grass_strength_curve": [
+        { "h_fraction": 0, "strength_fraction": 0 },
+        { "h_fraction": 0.12, "strength_fraction": 0.45 },
+        { "h_fraction": 0.37, "strength_fraction": 0.75 },
+        { "h_fraction": 1, "strength_fraction": 1 },
+      ],
+      "grass_regions_per_frame_max": 2,
+      "grass_uploads_per_frame_max": 32,
 
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [
