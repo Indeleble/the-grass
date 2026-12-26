@@ -27,8 +27,8 @@ Tests: `tests/Simulation.Tests/Water/` o `tests/WaterGpu.Harness/` (los de lámi
 
 ## Dependencias
 - Depende de: 002 de obras-hidráulicas integrada (cumplido). **Debe ir antes de la 011 de obras-hidráulicas** (que toca `GpuWaterSolver.cs`) y de la 012a.
-- Desbloquea: 053; obras-hidráulicas 011.
-- Serie: 052 → 053 → obras-hidráulicas 011 → 012a (todas tocan `GpuWaterSolver.cs`; en serie, nunca en paralelo). La fila de la épica la escribe la principal al integrar.
+- Desbloquea: 054; 053; obras-hidráulicas 011.
+- Serie: 052 → 054 → 053 → obras-hidráulicas 011 → 012a (todas tocan `GpuWaterSolver.cs`; en serie, nunca en paralelo). La fila de la épica la escribe la principal al integrar.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
@@ -51,6 +51,12 @@ case invalid-in-game: PASS
 case surface-released: PASS
 ```
 `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 2492/2492; Simulation 9823 pasan, 1 omitida, 0 fallan. Build sin warnings y `dotnet format --verify-no-changes` OK. No cambia `src/Simulation` ni `data/`: sin lentas ni soak propio.
+
+**Tras la revisión previa (H1, solo test)**: `sheet-reads` pide además una lámina a mitad de paso (`finishedStep: null`), que no se entrega, y reinicia con esa petición pendiente. El código ya era correcto, así que nace en verde; quitando `_requestedStep = null` de `GpuWaterSheetReads.Clear` (solo para comprobarlo, restaurado) falla:
+```
+case sheet-reads: FAIL - a sheet or a request survived starting over
+```
+Con la línea puesta: `--case sheet-reads,sheet,late-readback`, los tres `PASS`.
 
 **Líneas de `GpuWaterSolver.cs`**: 469 antes, 439 después; `GpuWaterSheetReads.cs`, 90.
 
