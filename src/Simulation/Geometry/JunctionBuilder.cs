@@ -214,7 +214,7 @@ public static class JunctionBuilder
     // The corner from the left edge of a branch to the right edge of the next one anticlockwise. The two may
     // leave different nodes of a fused junction, joined by a road of the given half width. Null when they
     // leave one node the same way.
-    private static Corner? Between(BranchAxis axis, BranchAxis next, JunctionShape shape, int innerHalfWidthMm)
+    internal static Corner? Between(BranchAxis axis, BranchAxis next, JunctionShape shape, int innerHalfWidthMm)
     {
         var nextWay = WayFrom(axis, next);
         var turn = Predicates.Orientation(axis.Node, axis.Heading, nextWay);
@@ -488,6 +488,9 @@ internal sealed record JunctionDraft(
     /// <summary>The roads that end loose inside the platform: they are branches with no strip.</summary>
     public BranchAxis[] TakenWhole { get; init; } = [];
 
-    /// <summary>The closed paths the platform covers because of them; null for a junction with none.</summary>
+    /// <summary>
+    /// The closed paths the platform covers besides the start of each strip. Every fused junction has them, with loose
+    /// roads or without; null for a single node whose corners all fit on its roads.
+    /// </summary>
     public IReadOnlyList<Mm2[]>? Covered { get; init; }
 }
