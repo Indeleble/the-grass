@@ -489,7 +489,7 @@ public sealed class TerrainViewDataTests : IDisposable
         string Number(string name, string value) =>
             name == missing ? string.Empty : $"\"{name}\": {(set is { } given && given.Name == name ? given.Value : zeroed == name ? "0" : value)},";
 
-        string RoadColour(string name, string value) =>
+        string ColourField(string name, string value) =>
             name == missing ? string.Empty : $"\"{name}\": \"{(badColour == name ? "grey" : value)}\",";
 
         CopyDependencies();
@@ -501,8 +501,8 @@ public sealed class TerrainViewDataTests : IDisposable
               "terrain_view": [
                 {
                   "id": "default",
-                  {{RoadColour("grass_green_colour", "#5f8a3a")}}
-                  {{RoadColour("grass_parched_colour", "#c2ad68")}}
+                  {{ColourField("grass_green_colour", "#5f8a3a")}}
+                  {{ColourField("grass_parched_colour", "#c2ad68")}}
                   {{Curve()}}
                   {{Number("grass_regions_per_frame_max", "2")}}
                   {{Number("grass_uploads_per_frame_max", "32")}}
@@ -514,7 +514,7 @@ public sealed class TerrainViewDataTests : IDisposable
                   {{Number("road_field_margin_mm", "2000")}}
                   {{Number("frame_rate_median_min_hz", "60")}}
                   {{Number("frame_time_p99_max_ms", "25")}}
-                  {{RoadColour("road_built_colour", "#8a847a")}}
+                  {{ColourField("road_built_colour", "#8a847a")}}
                   {{Number("road_edge_width_mm", "150")}}
                   {{Number("road_tiles_per_frame_max", "2")}}
                   {{Number("road_tiles_resident_max", "1024")}}
