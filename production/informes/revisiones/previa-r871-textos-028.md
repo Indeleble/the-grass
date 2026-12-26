@@ -1,37 +1,33 @@
-# Revisión previa: sesion/r871-textos-028 (historia textos-traducibles 028)
+# Revisión previa: sesion/r871-textos-028 (historias textos-traducibles 028, 028b y 028c)
 
-Fecha: 2026-12-26 · Revisor: r872-previa-r871 (solo lectura) · Diff: `main...sesion/r871-textos-028` (`3b608a1b..beef25ba`, 5 commits).
+Fecha: 2026-12-26 · Revisor: r872-previa-r871 (solo lectura) · Primera pasada: `3b608a1b..beef25ba`. Segunda: `beef25ba..ef6073e7` (8 commits).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 1
 
-## Filtro sin modelo
-- `comprobar-premisas.ps1`: sin hallazgos. `comprobar-deuda.ps1` (3 archivos de la rama y las 3 herramientas de abajo): sin deuda abierta. `comprobar-historia.ps1` sobre la ficha de la rama: sin problemas.
-- No se ha compilado ni pasado tests (encargo de solo lectura). Lo verde es lo que anota la ficha: rápidas antes de la baja (Presentation 2531, Simulation 10150) y `Presentation.Tests` entero después (2545).
+## Filtro sin modelo (segunda pasada)
+- `comprobar-premisas.ps1` (en el worktree del revisor): sin hallazgos. `comprobar-deuda.ps1 -Rama`: solo deudas CARPETA, ninguna EXACTA. `comprobar-historia.ps1` sobre las fichas 028b y 028c: sin problemas.
+- No se ha compilado ni pasado tests (encargo). Lo verde es lo que anotan las fichas: rápidas Presentation 2534 y Simulation 10152, `Content` 2180 y lentas de `Session` y `SimCli`.
 
-## Lo que está bien
-- `ClockTextGate`: `Attach` suelta el catálogo anterior, `Detach` deja la puerta sin texto y el cambio de idioma obliga a recomponer. Los tests cubren CA-H028-1 y 2, el mismo idioma, el re-enganche y la baja, y fallarían sin el código.
-- `ToolSelectorBar`: marca los textos como viejos y los reescribe en `_Process`; sin reserva por fotograma; baja en `_ExitTree`.
-- Historial: `test(...)` antes de cada `feat(...)`. Sin cambios en `Simulation` ni `data/`.
+## Primera pasada: cerrados
+- **H1** (menor, bajas del idioma): cerrado. `LanguageSubscription` con dos tests; las tres herramientas la sueltan en `_ExitTree` (`RoadToolNode` en `Unsubscribe`). Test antes del arreglo.
+- **H2** (medio, rótulos del plano ilegibles): cerrado en código. `FixedSize` y `label_pixel_size_ratio` 0,0005, como el aviso de la zanja; test de datos antes. CA-H028c-3 y 4 esperan la captura del usuario (apuntado, no es hallazgo).
+- **H3** (menor, errata): cerrado.
 
-## Hallazgos
+## Cambio de `data/`
+`label_pixel_size_m` desaparece de `plan_view` y `magnet_view` sin migración ni subida de `schema_version`. No es hallazgo: es dato de presentación sin archivos publicados, con el mismo precedente (107, caminos 026 y 027, decisión del usuario en ciclo-de-vida 027), y la ficha 028c lo anota. No quedan usos del nombre antiguo en `src/`, `data/`, `tests/`, `tools/` ni `docs/`.
 
-### H1 (menor) — Tres herramientas no sueltan la suscripción al idioma
-`src/Game/Tools/ToolPanel.cs:158`, `TerrainToolNode.cs:65`, `RoadToolNode.cs:101`: `LanguageChanged += () => …` con lambda anónima, sin `-=` posible.
-Escenario: la escena del valle se libera (recarga o vuelta a un menú) y `/root/Texts` sigue vivo; el catálogo retiene los nodos liberados y, en el de terreno, cada cambio de idioma llama a `world.Sight.Refresh()` de la partida anterior. Hoy no ocurre porque la escena no se recarga. La propia sesión lo anota en la ficha y es solucionable.
-Arreglo: método con nombre y `-=` en `_ExitTree` (`ToolPanel` no lo tiene; en `RoadToolNode`, dentro de `Unsubscribe`; en `TerrainToolNode`, junto a las bajas de teclas). Con esto la rama llega a 6 archivos de producción: va como historia de arreglo en la misma rama (028b), reclamando los tres (hoy no los reclama nadie). Sin test (nodos de Godot).
+## Hallazgo abierto
 
-### H2 (medio, anterior a la rama) — El rótulo «pendiente» sobre el terreno no se puede leer
-Sí es un defecto. En `selector-es-plano-pendiente.png`, junto al trazo azul, el rótulo mide unos 33 × 8 px: se ve una mancha, no la palabra.
-Causa: `src/Game/Tools/PlanDrawing.cs:223-231` crea el `Label3D` con tamaño en metros (`label_pixel_size_m` 0,02 × 48 px, `data/game/tools/drawing.jsonc:76-79`), así que encoge con la distancia. `drawing.jsonc:71-72` dice que los textos no se atenúan «so that "pending" is read», y no se lee.
-Escenario: con un plano de caminos a medias, el jugador abre «Terreno» y mira desde la altura habitual: el plano queda tenue y su aviso escrito es ilegible. Los rótulos de clase y motivos del plano usan el mismo nodo, y son los que evitan que la validez dependa solo del color. (El selector sí dice «Plano pendiente», pero no cuál es en el terreno.)
-No lo introduce la rama, pero lo ha visto su sesión y es solucionable.
-Arreglo propuesto: tamaño fijo en pantalla, como el aviso de la zanja (`TerrainToolNode.cs:249-262`, que ya razona que un tamaño en metros no se lee desde arriba), con valor propio en `plan_view` (`data/`, esquema, `PlanViewParameters` y su lectura, `PlanDrawing`), test de datos primero y captura de cerca y de lejos para el usuario. Comprobar que los rótulos de varias líneas no se solapen. Historia de arreglo en la misma rama.
-Sin comprobar: `MagnetMarker.cs:57-58` usa también tamaño en metros; no sale en la captura. Mirarlo en la misma captura y arreglarlo si tampoco se lee.
-
-### H3 (menor) — Errata en un comentario nuevo
-`src/Game/Valley/ClockTextGate.cs`, resumen de `TextToShow`: «The text to show,or null» (falta el espacio). Lo introduce la rama.
+### H4 (medio, lo introduce la rama) — De cerca, el texto del imán pisa su icono
+`src/Game/Tools/MagnetMarker.cs:45-46` y `:59-62`: el rótulo pasa a tamaño fijo en pantalla, y con él su separación (`Offset` = `label_offset_px` 60), pero el icono sigue en metros (`Line`, `icon_side_m` 1,6).
+Cuenta: el texto empieza ahora a 60 × 0,0005 = 0,03 × profundidad metros del punto; el icono llega a 0,8 m. Se solapan siempre que la cámara esté a menos de unos 27 m. Antes el texto empezaba a 1,2 m a cualquier distancia (0,4 m libres).
+Escenario: el jugador traza un camino con la cámara a 10 m (el mínimo es 5) y el imán anuncia una unión: el texto arranca a 0,3 m del centro, encima de la mitad derecha del icono (en «prolongar», encima de la punta de la flecha). El icono es lo que distingue el tipo de unión sin depender del color (regla 11).
+No depende de la captura: sale de las unidades. El comentario nuevo de `:45` solo habla de la separación, no del icono.
+Arreglo propuesto, con los mismos archivos de la 028c y test de datos primero: el icono también a tamaño de pantalla (`FixedSize` en `_iconMaterial` y `icon_side_m` sustituido por una proporción cuya mitad quede por debajo de 0,03, por ejemplo lado 0,04), con su esquema y `MagnetViewParameters`. El anillo sigue en metros (es el radio real). Añadir a la captura pendiente: imán de cerca (5-10 m) y de lejos.
+Alternativa: dejar el imán como estaba (metros); se pierde la lectura de lejos.
 
 ## Apuntado, no es hallazgo
-- CA-H028-3 incompleto: falta ver en caliente el cambio a `en` (reloj, dos botones y marca, en pausa). Solo hay captura en español y el juego no tiene control de idioma; el método temporal por `run_script` necesita la confirmación del usuario. La historia sigue `Implementada`; destino: la captura pendiente de su ficha. Por lectura, `WriteTexts` cubre los cuatro textos del selector.
+- CA-H028-3 (cambio en caliente a `en`) y CA-H028c-3 y 4 (rótulos de cerca y de lejos, sin solaparse): capturas pendientes del usuario; las historias siguen `Implementada`.
+- La tabla e índice de la épica (028b y 028c) son de la principal al integrar.
