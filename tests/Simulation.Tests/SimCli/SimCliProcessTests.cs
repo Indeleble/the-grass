@@ -93,7 +93,8 @@ public sealed class SimCliProcessTests
         var first = OneDayOfSeedOne.Value;
         var second = ThreeDaysOfSeedTwo.Value;
 
-        Assert.NotEqual(first.Starting("seed: "), second.Starting("seed: "));
+        // A run that failed prints no line, and no line would differ from one.
+        Assert.NotEqual(Assert.Single(first.Starting("seed: ")), Assert.Single(second.Starting("seed: ")));
     }
 
     // CA-B012-2. One day, as its hash of every step is what costs (D112); the plain run's noon and midnight are in it.
@@ -142,6 +143,7 @@ public sealed class SimCliProcessTests
 
         Assert.Equal((0, string.Empty), (first.ExitCode, first.Error));
         Assert.Equal(first.Starting(HashPrefix), again.Starting(HashPrefix));
+        Assert.Equal((0, string.Empty), (other.ExitCode, other.Error));
         Assert.NotEqual(first.Starting(HashPrefix).Select(Total), other.Starting(HashPrefix).Select(Total));
     }
 
@@ -284,7 +286,7 @@ public sealed class SimCliProcessTests
         File.WriteAllText(time, text.Replace("\"world_step_s\": 60,", "\"world_step_s\": 180,", StringComparison.Ordinal));
     }
 
-    // The solution builds SimCli before the tests: it is run from its own output folder.
+    // The test project's reference to SimCli builds it first: it is run from its own output folder.
     private static SimCliRun Run(params string[] arguments)
     {
         var root = Directory.GetParent(DataFolderTests.Find())!.FullName;
