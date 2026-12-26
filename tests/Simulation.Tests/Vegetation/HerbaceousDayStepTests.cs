@@ -25,9 +25,10 @@ public sealed class HerbaceousDayStepTests
     private const int Seed = 28;
     private const int SummerDays = 15;
     private const int YearDays = 60;
-    private const byte Loam = 0;
+    internal const byte Loam = 0;
     private const byte Gravel = 1;
     private const byte Rock = 2;
+    internal const byte Clay = 3;
 
     // The slowest the schema allows.
     private const double SlowestPerDay = 0.001;
@@ -202,9 +203,31 @@ public sealed class HerbaceousDayStepTests
         Assert.Contains(world.Cells, free.IsFree);
     }
 
+    // The ground of a chunk is only read again when its version says so.
+    [Fact]
+    public void Run_AfterTheGroundChanges_FollowsIt()
+    {
+        var world = new Meadow(Small);
+        world.Settle(30);
+        world.Run(days: 1);
+        var before = world.Layer.CoverAt(Cell);
+
+        world.Change(TerrainEdit.ObstacleRise(new[] { new CellThickness(Cell, 10_000) }), step: 1);
+        world.Run(days: 1);
+        Assert.InRange(world.Layer.CoverAt(Cell), 1, before - 1);
+        Assert.True(world.Layer.CoverAt(Other) > before);
+
+        world.Change(TerrainEdit.ObstacleRise(new[] { new CellThickness(Cell, 0) }), step: 2);
+        world.Change(TerrainEdit.Fill(new[] { new CellThickness(Other, 5_000) }, Rock, hasSoil: false), step: 3);
+        var (freed, covered) = (world.Layer.CoverAt(Cell), world.Layer.CoverAt(Other));
+        world.Run(days: 1);
+        Assert.True(world.Layer.CoverAt(Cell) > freed);
+        Assert.True(world.Layer.CoverAt(Other) < covered);
+    }
+
     // The cells of the roads are worked out at the first question after a change, which two threads must not do at once.
     [Fact]
-    public void Run_AsksTheRoadsBeforeAnyThreadDoes()
+    public void Run_NeverAsksTheRoadsFromTheThreads()
     {
         var world = new Meadow(Small);
         var runner = new WatchedRunner();
@@ -214,8 +237,22 @@ public sealed class HerbaceousDayStepTests
 
         world.Step.Run(HerbaceousGrowthTests.DailyStep, world.Moisture, runner);
 
-        Assert.True(roads.WasAskedBefore);
+        Assert.False(roads.WasAskedFromAThread);
         Assert.True(world.Layer.CoverAt(Cell) > 0);
+    }
+
+    // One value of the byte of a substrate stands for the ground where nothing grows.
+    [Theory]
+    [InlineData(255, false)]
+    [InlineData(256, true)]
+    public void New_WithMoreSubstratesThanFit_Throws(int substrates, bool isRejected)
+    {
+        var world = new Meadow(Small);
+        var sources = world.Sources with { Substrates = [.. Enumerable.Repeat(FreeCellsTests.Soil, substrates)] };
+
+        var error = Record.Exception(() => world.Sources = sources);
+
+        Assert.Equal(isRejected, error is ArgumentException);
     }
 
     [Fact]
@@ -396,7 +433,7 @@ public sealed class HerbaceousDayStepTests
     internal sealed class Meadow
     {
         // Gravel, 0.125 of what the grass wants.
-        private static readonly double[] Fertility = [25, 2.5, 0];
+        private static readonly double[] Fertility = [25, 2.5, 0, 25];
 
         private readonly HerbParameters _herb;
         private FreeCellSources _sources;
@@ -414,7 +451,7 @@ public sealed class HerbaceousDayStepTests
             Moisture = new GroundMoisture(shape);
             Resources = new ResourceState(ResourceFixtures.Catalogue());
             var soil = FreeCellsTests.Soil;
-            _sources = new FreeCellSources(Terrain, [soil, soil, soil with { Type = SubstrateType.Rock }])
+            _sources = new FreeCellSources(Terrain, [soil, soil, soil with { Type = SubstrateType.Rock }, soil])
             {
                 Resources = Resources.Sites,
             };
@@ -452,6 +489,13 @@ public sealed class HerbaceousDayStepTests
         {
             Moisture.Set(cell, percent);
             Layer.SetEffectiveMoisturePct(cell, percent);
+        }
+
+        public void Change(TerrainEdit edit, long step)
+        {
+            new TerrainEditor(Terrain).Apply(edit);
+            var context = default(StepContext) with { Step = step };
+            Terrain.ChangeRecorder.Run(in context);
         }
 
         public void DropPile(CellIndex cell) =>
@@ -499,7 +543,7 @@ public sealed class HerbaceousDayStepTests
             return new TerrainGrid(new InitialTerrain
             {
                 Shape = shape,
-                SubstrateIds = ["loam", "gravel", "rock"],
+                SubstrateIds = ["loam", "gravel", "rock", "clay"],
                 Surface = surface,
                 ReferenceSurface = surface,
                 TopLayerSubstrate = substrates,
@@ -531,6 +575,8 @@ public sealed class HerbaceousDayStepTests
 
     private sealed class OneRoad(CellIndex at) : IRoadSurfaceReader
     {
+        public IReadOnlyCollection<CellIndex> CoveredCells => [at];
+
         public bool CoversGround(CellIndex cell) => cell == at;
     }
 
@@ -552,11 +598,21 @@ public sealed class HerbaceousDayStepTests
 
     private sealed class WatchedRoads(WatchedRunner runner) : IRoadSurfaceReader
     {
-        public bool WasAskedBefore { get; private set; }
+        public bool WasAskedFromAThread { get; private set; }
+
+        public IReadOnlyCollection<CellIndex> CoveredCells
+        {
+            get
+            {
+                WasAskedFromAThread |= runner.IsRunning;
+
+                return [];
+            }
+        }
 
         public bool CoversGround(CellIndex cell)
         {
-            WasAskedBefore |= !runner.IsRunning;
+            WasAskedFromAThread |= runner.IsRunning;
 
             return false;
         }

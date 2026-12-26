@@ -101,11 +101,11 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
             NearWaterPct = percent, FullDistanceM = 4, ReachM = 12, DryGroundPct = percent,
         });
 
-    // Loam everywhere, with a river and what a big colony leaves on it.
+    // Loam and clay in patches, with a river and what a big colony leaves on it.
     private static HerbaceousDayStepTests.Meadow Busy()
     {
         var fills = Square(new GridCell(200, 200), 150).Select(cell => new FillStratumRow(cell, 1, 5_000, HasSoil: true));
-        var world = new HerbaceousDayStepTests.Meadow(Shape, fills: [.. fills]);
+        var world = new HerbaceousDayStepTests.Meadow(Shape, substrateAt: PatchAt, fills: [.. fills]);
         new TerrainEditor(world.Terrain).Apply(TerrainEdit.ObstacleRise(
             Square(new GridCell(600, 100), 50).Select(cell => new CellThickness(cell, 10_000)).ToArray()));
         foreach (var cell in Square(new GridCell(100, 600), 20))
@@ -122,6 +122,14 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
         };
 
         return world;
+    }
+
+    // Slanted patches of about 100 m, so that many chunks have both.
+    private static byte PatchAt(CellIndex cell)
+    {
+        var (x, z) = (cell.Value % Side, cell.Value / Side);
+
+        return (((x + (z / 3)) / 53) + (z / 47)) % 2 == 0 ? HerbaceousDayStepTests.Loam : HerbaceousDayStepTests.Clay;
     }
 
     private static CellIndex[] Square(GridCell corner, int side) =>

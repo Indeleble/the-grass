@@ -8,6 +8,9 @@ namespace TheGrass.Simulation.Roads;
 /// <summary>Which cells the surface of a road takes from the ground.</summary>
 public interface IRoadSurfaceReader
 {
+    /// <summary>All of them, in no particular order, for whoever goes over the whole map.</summary>
+    IReadOnlyCollection<CellIndex> CoveredCells { get; }
+
     bool CoversGround(CellIndex cell);
 }
 
@@ -25,18 +28,32 @@ public interface IRoadDecks
 public sealed class RoadSurfaceCells(RoadNetwork network, GridShape shape, IRoadDecks? decks = null)
     : IRoadSurfaceReader
 {
-    // Only asked whether it holds a cell, so its order never shows.
     private readonly HashSet<CellIndex> _covered = [];
     private long? _revision;
 
+    public IReadOnlyCollection<CellIndex> CoveredCells
+    {
+        get
+        {
+            Refresh();
+
+            return _covered;
+        }
+    }
+
     public bool CoversGround(CellIndex cell)
+    {
+        Refresh();
+
+        return _covered.Contains(cell);
+    }
+
+    private void Refresh()
     {
         if (_revision != network.Revision)
         {
             Rebuild();
         }
-
-        return _covered.Contains(cell);
     }
 
     private void Rebuild()

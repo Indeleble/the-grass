@@ -1,10 +1,10 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
+using ChunkCells = TheGrass.Simulation.World.Terrain.ChunkCells;
 
 namespace TheGrass.Simulation.Vegetation;
 
@@ -17,18 +17,22 @@ public sealed record HerbaceousConditions(
 /// <summary>The grass of the whole map, day after day (vegetation, rules 15, 21 and 24; F8).</summary>
 public sealed class HerbaceousDayStep
 {
-    // Technical: enough bands for the threads to share evenly.
-    private const int BandRows = 32;
+    private const int Moistures = HerbaceousLayer.FullMoisture + 1;
 
     private readonly HerbaceousLayer _layer;
-    private readonly FreeCells _freeCells;
+    private readonly FreeSoilMap _soil;
     private readonly HerbParameters _herb;
-    private readonly double[] _fertility;
     private readonly IOrganicMatterInput _organicMatter;
 
-    // Scratch of one run, not state.
-    private readonly BitArray _taken;
+    // The cover a cell tends to by its substrate and the moisture it feels, both in units of the layer. The first row
+    // is that of a cell which is not free.
+    private readonly ushort[] _goals;
 
+    // Scratch of one run, not state: what a cover moves in the day by what it lacks to its goal, from -FullCover on.
+    private readonly short[] _moves = new short[(2 * HerbaceousLayer.FullCover) + 1];
+
+    /// <remarks>The formulas are worked out here and once a day, and the cells look them up: with one formula per
+    /// cell, a map of 4 km took three times its budget.</remarks>
     public HerbaceousDayStep(HerbaceousLayer layer, HerbaceousConditions conditions, IOrganicMatterInput organicMatter)
     {
         ArgumentNullException.ThrowIfNull(layer);
@@ -36,11 +40,10 @@ public sealed class HerbaceousDayStep
         ArgumentNullException.ThrowIfNull(organicMatter);
 
         _layer = layer;
-        _freeCells = conditions.FreeCells;
+        _soil = conditions.FreeCells.OfWholeMap();
         _herb = conditions.Herb;
-        _fertility = conditions.FertilityBySubstrate.ToArray();
         _organicMatter = organicMatter;
-        _taken = new BitArray(layer.Shape.CellCount);
+        _goals = GoalsOf(conditions);
     }
 
     /// <summary>Moves every cell towards the cover that its place allows today.</summary>
@@ -50,32 +53,24 @@ public sealed class HerbaceousDayStep
         ArgumentNullException.ThrowIfNull(moisture);
         ArgumentNullException.ThrowIfNull(runner);
 
+        FillMoves(HerbDecay.Over(elapsedNaturalDays, _herb));
+        _soil.Refresh(runner);
+
+        // One partition per row of chunks: the count comes from the map, never from the threads, and each one writes
+        // only its own cells. What goes to the soil waits until all have ended, so that its order is always the same.
         var day = new Day(
             moisture,
             EffectiveMoisture.CatchUp(elapsedNaturalDays, _herb.MoistureMemoryDays),
-            HerbDecay.Over(elapsedNaturalDays, _herb));
-        _freeCells.MarkStoresAndWorks(_taken);
-
-        // The bands come from the map, never from the threads, and each one writes only its own cells. What goes to
-        // the soil waits until all have ended, so that it is given in the order of the cells.
-        var bandCells = BandRows * _layer.Shape.WidthCells;
-        var bands = (_layer.Shape.CellCount + bandCells - 1) / bandCells;
-        var surplus = new PartitionBuffers<(CellIndex Cell, int Units)>(bands);
-        runner.Run(bands, band =>
+            new PartitionBuffers<(CellIndex Cell, int Units)>(_layer.Shape.ChunksZ));
+        runner.Run(_layer.Shape.ChunksZ, row =>
         {
-            var end = Math.Min((band + 1) * bandCells, _layer.Shape.CellCount);
-            for (var index = band * bandCells; index < end; index++)
+            for (var chunk = row * _layer.Shape.ChunksX; chunk < (row + 1) * _layer.Shape.ChunksX; chunk++)
             {
-                var cell = new CellIndex(index);
-                var units = Move(cell, day);
-                if (units > 0)
-                {
-                    surplus.Add(band, (cell, units));
-                }
+                RunChunk(new TerrainChunk(chunk), row, day);
             }
         });
 
-        foreach (var (cell, units) in surplus.Combine())
+        foreach (var (cell, units) in day.Surplus.Combine())
         {
             _organicMatter.Add(cell, units);
         }
@@ -97,22 +92,75 @@ public sealed class HerbaceousDayStep
         }
     }
 
-    /// <returns>The units that no longer fit in the dry biomass of the cell.</returns>
-    private int Move(CellIndex cell, in Day day)
+    // No canopies nor footbridges yet, so nothing shades the grass.
+    private static ushort[] GoalsOf(HerbaceousConditions conditions)
     {
-        var ground = day.Moisture.PercentAt(cell);
-        var felt = EffectiveMoisture.Next(_layer.EffectiveMoisturePctAt(cell), ground, day.CatchUp);
-        _layer.MoveEffectiveMoisturePct(cell, felt, ground);
+        var goals = new ushort[(conditions.FertilityBySubstrate.Count + 1) * Moistures];
+        for (var at = Moistures; at < goals.Length; at++)
+        {
+            var site = new HerbSite(
+                IsFree: true,
+                HerbaceousLayer.MoisturePct(at % Moistures),
+                conditions.FertilityBySubstrate[(at / Moistures) - 1],
+                CanopyCover: 0,
+                DeckShade: 0);
+            goals[at] = (ushort)Math.Round(
+                HerbaceousGrowth.Target(site, conditions.Herb) * HerbaceousLayer.FullCover);
+        }
 
-        var isFree = _freeCells.IsOpen(cell, out var substrate) && !_taken[cell.Value];
-        // No canopies nor footbridges yet, so nothing shades the grass.
-        var site = new HerbSite(
-            isFree, _layer.EffectiveMoisturePctAt(cell), _fertility[substrate], CanopyCover: 0, DeckShade: 0);
-        var goal = HerbaceousGrowth.Target(site, _herb);
-        var cover = (double)_layer.CoverAt(cell) / HerbaceousLayer.FullCover;
-
-        return _layer.MoveCover(cell, HerbaceousGrowth.Next(cover, goal, day.Decay, _herb).Cover, goal);
+        return goals;
     }
 
-    private readonly record struct Day(ICellMoisture Moisture, double CatchUp, HerbDecay Decay);
+    // What a cover moves only depends on how far its goal is, so going up starts at 0 and going down ends there.
+    private void FillMoves(in HerbDecay decay)
+    {
+        const int Full = HerbaceousLayer.FullCover;
+        for (var lacking = -Full; lacking <= Full; lacking++)
+        {
+            var (from, goal) = (Math.Max(0, -lacking), Math.Max(0, lacking));
+            var next = HerbaceousGrowth.Next((double)from / Full, (double)goal / Full, decay, _herb).Cover * Full;
+            _moves[lacking + Full] = (short)(HerbaceousLayer.Rounded(from, next, goal) - from);
+        }
+    }
+
+    // Hot loop: one lookup per question, and nothing worked out that is the same for many cells.
+    private void RunChunk(TerrainChunk chunk, int partition, in Day day)
+    {
+        var shape = _layer.Shape;
+        var ground = _soil.GroundOf(chunk);
+        var first = ChunkCells.FirstOf(shape, chunk);
+        var at = 0;
+        for (var row = 0; row < shape.ChunkSideCells; row++)
+        {
+            var start = first + (row * shape.WidthCells);
+            for (var index = start; index < start + shape.ChunkSideCells; index++)
+            {
+                var cell = new CellIndex(index);
+                var felt = _layer.FollowMoisture(cell, day.Moisture.PercentAt(cell), day.CatchUp);
+                var units = MoveCover(cell, _goals[((_soil.SoilAt(cell, ground, at++) + 1) * Moistures) + felt]);
+                if (units > 0)
+                {
+                    day.Surplus.Add(partition, (cell, units));
+                }
+            }
+        }
+    }
+
+    /// <returns>The units that no longer fit in the dry biomass of the cell.</returns>
+    private int MoveCover(CellIndex cell, int goal)
+    {
+        var move = _moves[goal - _layer.CoverAt(cell) + HerbaceousLayer.FullCover];
+        if (move < 0)
+        {
+            return _layer.Wither(cell, -move);
+        }
+
+        _layer.Grow(cell, move);
+
+        return 0;
+    }
+
+    /// <param name="Surplus">What does not fit in the dry biomass of its cell.</param>
+    private readonly record struct Day(
+        ICellMoisture Moisture, double CatchUp, PartitionBuffers<(CellIndex Cell, int Units)> Surplus);
 }

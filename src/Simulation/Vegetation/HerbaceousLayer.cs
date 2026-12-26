@@ -21,7 +21,10 @@ public sealed partial class HerbaceousLayer
     private const double FullMoisturePct = 100;
 
     // Technical: a whole percentage is a whole number of units, and 100 % is 60,000 of the 65,535 that fit.
-    private const double MoistureUnitsPerPercent = 600;
+    private const int MoistureUnitsPerPercent = 600;
+
+    /// <summary>The units of a moisture of 100 %.</summary>
+    internal const int FullMoisture = (int)FullMoisturePct * MoistureUnitsPerPercent;
 
     private readonly ushort[] _cover;
     private readonly ushort[] _dry;
@@ -45,7 +48,7 @@ public sealed partial class HerbaceousLayer
     /// <returns>The dry biomass, in the units of the cover it withered from.</returns>
     public int DryAt(CellIndex cell) => _dry[cell.Value];
 
-    public double EffectiveMoisturePctAt(CellIndex cell) => _effectiveMoisture[cell.Value] / MoistureUnitsPerPercent;
+    public double EffectiveMoisturePctAt(CellIndex cell) => MoisturePct(_effectiveMoisture[cell.Value]);
 
     public void SetEffectiveMoisturePct(CellIndex cell, double percent)
     {
@@ -54,33 +57,21 @@ public sealed partial class HerbaceousLayer
         _effectiveMoisture[cell.Value] = (ushort)Math.Round(percent * MoistureUnitsPerPercent);
     }
 
-    /// <summary>Takes the moisture to that of a day, on its way to the one it ends in.</summary>
-    /// <param name="next">Between the one it has and <paramref name="goal"/>.</param>
-    /// <remarks>It always ends at the goal, however slow it goes: see <see cref="Rounded"/>.</remarks>
-    internal void MoveEffectiveMoisturePct(CellIndex cell, double next, double goal)
+    internal static double MoisturePct(int units) => (double)units / MoistureUnitsPerPercent;
+
+    /// <summary>Takes the moisture that the grass feels to that of a day later, on ground with that moisture.</summary>
+    /// <param name="catchUp">As in <see cref="EffectiveMoisture.Next"/>.</param>
+    /// <returns>The one it ends with, from 0 to <see cref="FullMoisture"/>.</returns>
+    internal int FollowMoisture(CellIndex cell, double groundPct, double catchUp)
     {
-        ThrowIfNotAMoisture(goal);
+        ThrowIfNotAMoisture(groundPct);
 
-        _effectiveMoisture[cell.Value] = (ushort)Rounded(
-            _effectiveMoisture[cell.Value], next * MoistureUnitsPerPercent, goal * MoistureUnitsPerPercent);
-    }
+        var goal = groundPct * MoistureUnitsPerPercent;
+        var felt = _effectiveMoisture[cell.Value];
+        var next = Rounded(felt, EffectiveMoisture.Next(felt, goal, catchUp), goal);
+        _effectiveMoisture[cell.Value] = (ushort)next;
 
-    /// <summary>Takes the green cover to that of a day, on its way to the one it ends in. What it loses turns
-    /// dry.</summary>
-    /// <param name="next">From 0 to 1, between the one it has and <paramref name="goal"/>.</param>
-    /// <returns>The units that no longer fit in the dry biomass, as in <see cref="Wither"/>.</returns>
-    /// <remarks>It always ends at the goal, however slow it goes: see <see cref="Rounded"/>.</remarks>
-    internal int MoveCover(CellIndex cell, double next, double goal)
-    {
-        var units = Rounded(CoverAt(cell), next * FullCover, goal * FullCover) - CoverAt(cell);
-        if (units < 0)
-        {
-            return Wither(cell, -units);
-        }
-
-        Grow(cell, units);
-
-        return 0;
+        return next;
     }
 
     /// <summary>Leaves the cell without grass, green or dry.</summary>
@@ -116,9 +107,11 @@ public sealed partial class HerbaceousLayer
         return units - kept;
     }
 
-    // To the nearest unit, but never still before the goal: near it, a day is worth less than half a unit, and the
-    // slowest rates of the schema would leave the grass 82 units short for ever.
-    private static int Rounded(int from, double next, double goal)
+    /// <summary>The whole units of a day on the way from some to others: the nearest to the exact ones, but never
+    /// still before the goal.</summary>
+    /// <remarks>Near the goal a day is worth less than half a unit: to the nearest alone, the slowest rates of the
+    /// schema would leave the grass 82 units short for ever.</remarks>
+    internal static int Rounded(int from, double next, double goal)
     {
         var to = (int)Math.Round(next);
 

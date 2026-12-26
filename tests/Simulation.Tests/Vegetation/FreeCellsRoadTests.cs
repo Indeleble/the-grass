@@ -1,3 +1,4 @@
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Tests.Roads;
@@ -66,6 +67,20 @@ public sealed class FreeCellsRoadTests
 
         Assert.False(free.IsFree(OnTheRoad));
         Assert.False(free.IsFree(FartherAlong));
+    }
+
+    [Fact]
+    public void CoveredCells_AreThoseThatAnswerOneByOne()
+    {
+        var shape = new GridShape(Side, Side, ChunkSide);
+        var roads = new RoadSurfaceCells(_network, shape);
+        Assert.Empty(roads.CoveredCells);
+
+        Build(AddRoad());
+
+        var oneByOne = Enumerable.Range(0, shape.CellCount).Select(cell => new CellIndex(cell)).Where(roads.CoversGround);
+        Assert.Equal(oneByOne, roads.CoveredCells.OrderBy(cell => cell.Value));
+        Assert.Contains(OnTheRoad, roads.CoveredCells);
     }
 
     // User decision of 2026-12-24: grass grows below a footbridge.
