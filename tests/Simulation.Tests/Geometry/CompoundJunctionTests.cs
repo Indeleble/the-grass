@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
+using System.Threading;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
@@ -91,7 +91,7 @@ public class CompoundJunctionTests
     {
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(7_007);
-        var absorbed = 0;
+        var cases = new List<(int WidthMm, int ApartMm, int Skew, int Heading, int ShortMm, int LongMm)>();
 
         for (var round = 0; round < 1_500; round++)
         {
@@ -107,6 +107,12 @@ public class CompoundJunctionTests
             var heading = random.Next(0, 360);
             var shortMm = random.Next(10_000, 30_000);
             var longMm = random.Next(2) == 0 ? shortMm : random.Next(10_000, 30_000);
+            cases.Add((widthMm, apartMm, skew, heading, shortMm, longMm));
+        }
+
+        Sweep.Check(cases, (drawn, _) =>
+        {
+            var (widthMm, apartMm, skew, heading, shortMm, longMm) = drawn;
             var nodes = TeeAndCross(heading, widthMm, apartMm, skew, (shortMm, longMm));
             var failure = Record.Exception(() =>
             {
@@ -116,14 +122,13 @@ public class CompoundJunctionTests
                 AssertCoversItsNodes(junction, nodes);
             });
 
-            Assert.True(
-                failure is null,
-                $"width {widthMm}, {apartMm} apart, skew {skew}, heading {heading}, lengths {shortMm} {longMm}: "
-                    + failure?.Message);
-            absorbed++;
-        }
+            return failure is null
+                ? null
+                : $"width {widthMm}, {apartMm} apart, skew {skew}, heading {heading}, lengths {shortMm} {longMm}: "
+                    + failure.Message;
+        });
 
-        Assert.True(absorbed > 300, $"Only {absorbed} overlapping pairs were tried.");
+        Assert.True(cases.Count > 300, $"Only {cases.Count} overlapping pairs were tried.");
     }
 
     // Three T in a row with roads of any widths and lengths: a run of roads on top of each other. Whatever
@@ -135,10 +140,11 @@ public class CompoundJunctionTests
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(3_007);
         var absorbed = 0;
+        var cases = new JunctionNode[1_500][];
 
-        for (var round = 0; round < 1_500; round++)
+        for (var round = 0; round < cases.Length; round++)
         {
-            var nodes = Road(
+            var nodes = cases[round] = Road(
                 widths[random.Next(widths.Length)],
                 (0, [90]), (random.Next(2_000, 3_000), [90]), (random.Next(4_000, 6_000), [90]));
             for (var i = 0; i < nodes.Length; i++)
@@ -150,7 +156,10 @@ public class CompoundJunctionTests
                     WidthMm = widths[random.Next(widths.Length)],
                 };
             }
+        }
 
+        Sweep.Check(cases, (nodes, round) =>
+        {
             var failure = Record.Exception(() =>
             {
                 var junction = Assert.Single(Merge(nodes));
@@ -162,11 +171,14 @@ public class CompoundJunctionTests
 
                 AssertOnePlatform(junction, strips: 5);
                 AssertCoversItsNodes(junction, nodes);
-                absorbed += SharesABorder(pieces, 100, 101) || SharesABorder(pieces, 101, 102) ? 1 : 0;
+                if (SharesABorder(pieces, 100, 101) || SharesABorder(pieces, 101, 102))
+                {
+                    Interlocked.Increment(ref absorbed);
+                }
             });
 
-            Assert.True(failure is null, $"round {round}: {failure?.Message}");
-        }
+            return failure is null ? null : $"round {round}: {failure.Message}";
+        });
 
         Assert.True(absorbed > 200, $"Only {absorbed} runs were absorbed.");
     }
@@ -375,8 +387,9 @@ public class CompoundJunctionTests
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(11_011);
         var fused = 0;
+        var cases = new (int WidthMm, (int AtMm, double[] Spurs)[] Stops)[600];
 
-        for (var round = 0; round < 600; round++)
+        for (var round = 0; round < cases.Length; round++)
         {
             var stops = new (int AtMm, double[] Spurs)[random.Next(2, 4)];
             var atMm = 0;
@@ -387,7 +400,12 @@ public class CompoundJunctionTests
                 atMm += random.Next(MinNodeSpacingMm, 9_000);
             }
 
-            var widthMm = widths[random.Next(widths.Length)];
+            cases[round] = (widths[random.Next(widths.Length)], stops);
+        }
+
+        Sweep.Check(cases, (drawn, _) =>
+        {
+            var (widthMm, stops) = drawn;
             var failure = Record.Exception(() =>
             {
                 var nodes = Road(widthMm, stops);
@@ -401,12 +419,15 @@ public class CompoundJunctionTests
 
                     JunctionShapeTests.AssertPartition(pieces);
                     AssertCoversItsNodes(junction, nodes);
-                    fused += junction.NodeIds.Length > 1 ? 1 : 0;
+                    if (junction.NodeIds.Length > 1)
+                    {
+                        Interlocked.Increment(ref fused);
+                    }
                 }
             });
 
-            Assert.True(failure is null, $"width {widthMm}: {Show(stops)}: {failure?.Message}");
-        }
+            return failure is null ? null : $"width {widthMm}: {Show(stops)}: {failure.Message}";
+        });
 
         Assert.True(fused > 200, $"Only {fused} fused junctions were built.");
     }
@@ -549,7 +570,6 @@ public class CompoundJunctionTests
     public void Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree()
     {
         const int Count = 600;
-        const int Threads = 8;
         var random = new Random(18_018);
         var ladders = Enumerable.Range(0, Count).Select(i =>
         {
@@ -558,20 +578,17 @@ public class CompoundJunctionTests
             return (Shape: ladder, Bends: !ladder.PartnerJoins && random.Next(4) == 0);
         }).ToArray();
 
-        // Drawn in order before, so the threads change nothing but the time.
         var fits = new LadderFit?[Count];
-        var failures = new string?[Count];
-        Parallel.For(0, Count, new ParallelOptions { MaxDegreeOfParallelism = Threads }, i =>
+        Sweep.Check(ladders, (ladder, i) =>
         {
-            var nodes = ladders[i].Bends ? WithABend(Ladder(ladders[i].Shape)) : Ladder(ladders[i].Shape);
+            var nodes = ladder.Bends ? WithABend(Ladder(ladder.Shape)) : Ladder(ladder.Shape);
             var junctions = Merge(nodes);
-            fits[i] = FitOf(ladders[i].Shape, nodes, junctions);
+            fits[i] = FitOf(ladder.Shape, nodes, junctions);
             var failure = fits[i] is { } fit ? Record.Exception(() => AssertFits(fit, nodes, junctions)) : null;
-            failures[i] = failure is null ? null : $"{ladders[i]} {fits[i]}: {failure.Message}";
+
+            return failure is null ? null : $"{ladder} {fits[i]}: {failure.Message}";
         });
 
-        var failed = failures.OfType<string>().ToArray();
-        Assert.True(failed.Length == 0, $"{failed.Length}: {string.Join(Environment.NewLine, failed.Take(5))}");
         Assert.All(Enum.GetValues<LadderFit>(), fit => Assert.InRange(fits.Count(other => other == fit), 25, Count));
     }
 

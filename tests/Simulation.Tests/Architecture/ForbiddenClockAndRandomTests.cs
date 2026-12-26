@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Reflection;
 using System.Reflection.Metadata;
 using System.Security.Cryptography;
 using Xunit;
@@ -25,9 +24,6 @@ public class ForbiddenClockAndRandomTests
     private const string PlainInterfaceHash = "System.Collections.IEqualityComparer.GetHashCode";
     private const string TextHolderHash = "GetHashCode of a tuple or record holding text";
 
-    private static readonly Assembly Fixtures = typeof(ForbiddenClockAndRandomTests).Assembly;
-
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(ClockAndRandomFixture.NewRandom), Random)]
     [InlineData(nameof(ClockAndRandomFixture.SharedRandom), Random)]
@@ -62,7 +58,6 @@ public class ForbiddenClockAndRandomTests
     }
 
     // Each fixture method feeds the string to GetHashCode from a different source.
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(StringHashFixture.Parameter))]
     [InlineData(nameof(StringHashFixture.SecondStaticParameter))]
@@ -89,7 +84,6 @@ public class ForbiddenClockAndRandomTests
         AssertReported(typeof(StringHashFixture), method, ForbiddenUseKind.Instruction, StringHash);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(ControlFlowHashFixture.AfterSwitch))]
     [InlineData(nameof(ControlFlowHashFixture.InsideFilter))]
@@ -113,7 +107,6 @@ public class ForbiddenClockAndRandomTests
         Assert.Contains(read, instruction => instruction.OpCode == ILOpCode.Ldloc && instruction.VariableIndex > byte.MaxValue);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(ErasedTextHashFixture.InObjectLocal))]
     [InlineData(nameof(ErasedTextHashFixture.LiteralInObjectLocal))]
@@ -131,7 +124,6 @@ public class ForbiddenClockAndRandomTests
         AssertReported(typeof(ErasedTextHashFixture), method, ForbiddenUseKind.Instruction, StringHash);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(ComparerInterfaceHashFixture.Generic), TextInterfaceHash)]
     [InlineData(nameof(ComparerInterfaceHashFixture.GenericFromAParameter), TextInterfaceHash)]
@@ -144,7 +136,6 @@ public class ForbiddenClockAndRandomTests
         AssertReported(typeof(ComparerInterfaceHashFixture), method, ForbiddenUseKind.Instruction, api);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(TextHolderHashFixture.Tuple))]
     [InlineData(nameof(TextHolderHashFixture.TupleParameter))]
@@ -166,7 +157,6 @@ public class ForbiddenClockAndRandomTests
         AssertReported(typeof(TextHolderHashFixture), method, ForbiddenUseKind.Instruction, TextHolderHash);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(typeof(ErasedNumberHashFixture))]
     [InlineData(typeof(AllowedComparerInterfaceFixture))]
@@ -201,7 +191,6 @@ public class ForbiddenClockAndRandomTests
         AssertReported(typeof(HashingRecordFixture), "get_Key", ForbiddenUseKind.Instruction, StringHash);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("_offset", OffsetType)]
     [InlineData("_stopwatch", StopwatchType)]
@@ -212,7 +201,6 @@ public class ForbiddenClockAndRandomTests
         AssertReported(typeof(OtherClockAndRandomFieldFixture), field, ForbiddenUseKind.Field, api);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(ComparerHashFixture.Ordinal), ComparerHash)]
     [InlineData(nameof(ComparerHashFixture.IgnoringCase), ComparerHash)]
@@ -245,7 +233,6 @@ public class ForbiddenClockAndRandomTests
             typeof(OwnHashRecordFixture), nameof(GetHashCode), ForbiddenUseKind.Instruction, EqualityHash);
     }
 
-    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(HashCodeFixture.Combine))]
     [InlineData(nameof(HashCodeFixture.Accumulate))]
@@ -271,14 +258,14 @@ public class ForbiddenClockAndRandomTests
 
     private static List<ForbiddenUse> FindIn(Type type)
     {
-        return ForbiddenApiScanner.Scan(Fixtures, [])
+        return ForbiddenFixtureScans.With([])
             .Where(use => use.TypeName == type.FullName)
             .ToList();
     }
 
     private static List<ForbiddenUse> FindWithNested(Type type)
     {
-        return ForbiddenApiScanner.Scan(Fixtures, [])
+        return ForbiddenFixtureScans.With([])
             .Where(use => use.TypeName == type.FullName
                 || use.TypeName.StartsWith($"{type.FullName}+", StringComparison.Ordinal))
             .ToList();

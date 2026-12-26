@@ -232,25 +232,32 @@ public class JunctionShapeTests
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(1_208);
 
-        for (var round = 0; round < 3_000; round++)
+        var cases = new JunctionBranch[3_000][];
+        for (var round = 0; round < cases.Length; round++)
         {
-            var branches = new JunctionBranch[random.Next(2, 6)];
+            var branches = cases[round] = new JunctionBranch[random.Next(2, 6)];
             for (var i = 0; i < branches.Length; i++)
             {
                 branches[i] = Straight(
                     i + 1, random.Next(0, 360), widths[random.Next(widths.Length)], random.Next(1_000, 40_000));
             }
-
-            var failure = Record.Exception(() =>
-            {
-                if (JunctionBuilder.Build(NodeId, Node, branches, Shape) is { } junction)
-                {
-                    AssertPartition(junction);
-                }
-            });
-
-            Assert.True(failure is null, $"{string.Join("; ", branches)}: {failure}");
         }
+
+        Sweep.Check(cases, (branches, _) => FailureOfBuilding(branches));
+    }
+
+    // Null when the junction is not built, or its pieces are a partition.
+    private static string? FailureOfBuilding(JunctionBranch[] branches)
+    {
+        var failure = Record.Exception(() =>
+        {
+            if (JunctionBuilder.Build(NodeId, Node, branches, Shape) is { } junction)
+            {
+                AssertPartition(junction);
+            }
+        });
+
+        return failure is null ? null : $"{string.Join("; ", branches)}: {failure}";
     }
 
     // A road across a gentle curve at an angle, on either side of it. Tight curves are only covered at the
@@ -288,24 +295,32 @@ public class JunctionShapeTests
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(210);
 
-        for (var round = 0; round < 900; round++)
+        var cases = new (int RadiusMm, int CurveWidthMm, int SideWidthMm, int Bearing, int LengthMm)[900];
+        for (var round = 0; round < cases.Length; round++)
         {
             var radiusMm = random.Next(5_500, 10_001);
             var curveWidthMm = widths[random.Next(widths.Length)];
             var sideWidthMm = widths[random.Next(widths.Length)];
             var bearing = random.Next(30, 151) + (random.Next(2) * 180);
-            var lengthMm = random.Next(8_000, 20_000);
+            cases[round] = (radiusMm, curveWidthMm, sideWidthMm, bearing, random.Next(8_000, 20_000));
+        }
+
+        Sweep.Check(cases, (drawn, _) =>
+        {
+            var (radiusMm, curveWidthMm, sideWidthMm, bearing, lengthMm) = drawn;
             var branches = OnQuarterCircles(radiusMm, curveWidthMm, Straight(3, bearing, sideWidthMm, lengthMm));
             var parts = LastTouchMm(radiusMm, (curveWidthMm + sideWidthMm) / 2, bearing, lengthMm) < 6_000;
 
-            var (junction, reason) = JunctionBuilder.BuildOrReason(NodeId, Node, branches, Shape);
+            var failure = Record.Exception(() =>
+            {
+                var (junction, reason) = JunctionBuilder.BuildOrReason(NodeId, Node, branches, Shape);
+                AssertPartitionOrOverlap(junction, reason, parts);
+            });
 
-            var failure = Record.Exception(() => AssertPartitionOrOverlap(junction, reason, parts));
-
-            Assert.True(
-                failure is null,
-                $"r={radiusMm} curve={curveWidthMm} side={sideWidthMm} at {bearing}, {lengthMm}: {failure?.Message}");
-        }
+            return failure is null
+                ? null
+                : $"r={radiusMm} curve={curveWidthMm} side={sideWidthMm} at {bearing}, {lengthMm}: {failure.Message}";
+        });
     }
 
     private static void AssertPartitionOrOverlap(JunctionPieces? junction, string? reason, bool parts)
@@ -343,9 +358,10 @@ public class JunctionShapeTests
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(812);
 
-        for (var round = 0; round < 3_000; round++)
+        var cases = new JunctionBranch[3_000][];
+        for (var round = 0; round < cases.Length; round++)
         {
-            var branches = new JunctionBranch[random.Next(2, 6)];
+            var branches = cases[round] = new JunctionBranch[random.Next(2, 6)];
             for (var i = 0; i < branches.Length; i++)
             {
                 var length = random.Next(3_000, 30_000);
@@ -355,17 +371,9 @@ public class JunctionShapeTests
                     widths[random.Next(widths.Length)],
                     random.Next(-length / 5, length / 5));
             }
-
-            var failure = Record.Exception(() =>
-            {
-                if (JunctionBuilder.Build(NodeId, Node, branches, Shape) is { } junction)
-                {
-                    AssertPartition(junction);
-                }
-            });
-
-            Assert.True(failure is null, $"{string.Join("; ", branches)}: {failure}");
         }
+
+        Sweep.Check(cases, (branches, _) => FailureOfBuilding(branches));
     }
 
     // I1: never an exception nor a degenerate shape.

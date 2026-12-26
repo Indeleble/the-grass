@@ -28,12 +28,16 @@ public sealed class SimCliProcessTests
     // From 6:00, the first day closes at 24:00.
     private const int StepsOfTheFirstDay = 1_080;
 
+    // The plain runs that several tests only read: each is one process, however many of them look at it.
+    private static readonly Lazy<SimCliRun> OneDayOfSeedOne = new(() => Run("--seed", "1", "--days", "1", NoRiver));
+    private static readonly Lazy<SimCliRun> TwoDaysOfSeedOne = new(() => Run("--seed", "1", "--days", "2", NoRiver));
+
     // CA-B012-1
     [Trait("Category", "Slow")]
     [Fact]
     public void Run_SameSeedInTwoProcesses_PrintsTheSameComparableLines()
     {
-        var first = Run("--seed", "1", "--days", "2", NoRiver);
+        var first = TwoDaysOfSeedOne.Value;
         var second = Run("--seed", "1", "--days", "2", NoRiver);
 
         Assert.Equal((0, string.Empty), (first.ExitCode, first.Error));
@@ -45,7 +49,7 @@ public sealed class SimCliProcessTests
     [Fact]
     public void Run_TwoDays_PrintsTheHashesOfNoonAndMidnightTheDataHashAndTheMods()
     {
-        var run = Run("--seed", "1", "--days", "2", NoRiver);
+        var run = TwoDaysOfSeedOne.Value;
 
         Assert.Equal(
             ["hash day=1 time=12:00 step=360", "hash day=1 time=24:00 step=1080",
@@ -62,7 +66,7 @@ public sealed class SimCliProcessTests
     [Fact]
     public void Run_OneDay_StopsWhenTheFirstDayCloses()
     {
-        var run = Run("--seed", "1", "--days", "1", NoRiver);
+        var run = OneDayOfSeedOne.Value;
 
         Assert.Equal(2, run.Starting(HashPrefix).Count);
         Assert.StartsWith("hash day=1 time=24:00 step=1080", run.Starting(HashPrefix)[^1], StringComparison.Ordinal);
@@ -85,7 +89,7 @@ public sealed class SimCliProcessTests
     [Fact]
     public void Run_AnotherSeed_PrintsAnotherSeedLine()
     {
-        var first = Run("--seed", "1", "--days", "1", NoRiver);
+        var first = OneDayOfSeedOne.Value;
         var second = Run("--seed", "2", "--days", "1", NoRiver);
 
         Assert.NotEqual(first.Starting("seed: "), second.Starting("seed: "));
@@ -97,7 +101,7 @@ public sealed class SimCliProcessTests
     public void Run_HashEachStep_PrintsOneHashPerStep()
     {
         var run = Run("--seed", "1", "--days", "1", "--hash-each-step", NoRiver);
-        var plain = Run("--seed", "1", "--days", "1", NoRiver);
+        var plain = OneDayOfSeedOne.Value;
 
         var hashes = run.Starting(HashPrefix);
         Assert.Equal(StepsOfTheFirstDay, hashes.Count);
@@ -145,7 +149,7 @@ public sealed class SimCliProcessTests
         var core = ((IContentTable<WaterCoreParameters>)content.Tables[WaterCoreBinding.Name]).Get(0);
         var session = SessionCreation.Create(new NewGameRequest(content, "1", size, core.ReadDelaySteps) { River = false }).Session!;
 
-        var run = Run("--seed", "1", "--days", "1", NoRiver);
+        var run = OneDayOfSeedOne.Value;
 
         Assert.Contains($"absent_systems: {string.Join(", ", session.AbsentSystems)}", run.Lines);
         Assert.Contains("mod_failure: none", run.Lines);
@@ -157,7 +161,7 @@ public sealed class SimCliProcessTests
     [Fact]
     public void Run_WithNoCommandRejected_PrintsThatThereAreNone()
     {
-        var run = Run("--seed", "1", "--days", "1", NoRiver);
+        var run = OneDayOfSeedOne.Value;
 
         Assert.Contains("rejections: none", run.Lines);
     }
@@ -167,7 +171,7 @@ public sealed class SimCliProcessTests
     [Fact]
     public void Run_AnyRun_PrintsTheTimeInTimingLines()
     {
-        var run = Run("--seed", "1", "--days", "1", NoRiver);
+        var run = OneDayOfSeedOne.Value;
 
         var timing = Assert.Single(run.Lines, line => line.StartsWith(TimingPrefix, StringComparison.Ordinal));
         Assert.Contains("total_ms=", timing, StringComparison.Ordinal);
