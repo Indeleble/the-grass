@@ -21,6 +21,7 @@ Pasa igual con un tramo empezado que nunca pidió encargo porque dejaba el terre
 - [x] CA-H146-6 (pasarelas): con reglas que declaran pasarela, una pasarela sin encargo no sale en `At`, tampoco terminada: no toma el suelo bajo el tablero (como en `RoadSurfaceCells`). Un camino construido sin encargo que pasa bajo ella sale solo él. Test: `RoadFootprintsTests`. → `At_AFootbridgeWithoutAnOrder_DoesNotAppearAndTheRoadBelowItDoes`
 
 - [x] CA-H146-7 (coste): las franjas de los tramos sin encargo se calculan una vez por revisión de la red (`RoadNetwork.Revision`), no en cada consulta de `At`. Test (`RoadFootprintsTests`), con un `ITerrainReader` de test que cuenta las lecturas de `Shape` (cada franja calculada lee una) y dos tramos empezados sin encargo: la primera consulta lee `Shape` dos veces; las siguientes, sobre celdas dentro y fuera de las franjas, ninguna; tras un cambio de estado de un tramo (sube la revisión y los dos siguen empezados), la primera consulta vuelve a leer dos y las siguientes ninguna. → `At_TheStripsWithoutAnOrder_AreWorkedOutOncePerRevision`
+- [x] CA-H146-8 (previa D1): quien solo pregunta si hay camino (`ClosingSurroundings`, `AutomaticStockpileGround`) usa `IRoadFootprintReader.IsRoad`, que responde igual que `At(cell).Count > 0` y no describe ningún tramo, tampoco a través de `DeferredRoadFootprints`. Test (`RoadFootprintsTests`): con y sin encargo, dentro y fuera; sobre un tramo con encargo no se lee `Shape`. → `IsRoad_SaysWhetherAtGivesAnySegment`, `IsRoad_OnASectionWithAnOrder_DoesNotWorkOutItsStrip`
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` La huella sin encargo es solo la franja: los taludes que hizo el encargo ya son terreno y no se protegen.
@@ -28,11 +29,11 @@ Pasa igual con un tramo empezado que nunca pidió encargo porque dejaba el terre
 ## Notas
 - La partida aún no declara pasarelas (`SessionRoadRules` no rellena `Footbridge`): el CA-H146-6 solo se puede probar con reglas de test, y en la partida se activa solo cuando se rellene, como en `RoadEliminations.CanEnd`.
 - El comentario XML de `RoadFootprints` («the live sections whose order takes a cell») deja de ser cierto y se actualiza.
-- Coste (CA-H146-7): `At` se llama celda a celda y hoy solo calcula la franja de los tramos cuya huella de encargo contiene la celda. Las franjas sin encargo se guardan dentro de `RoadFootprints`, como hace `RoadSurfaceCells` con la revisión; no son estado (ni hash ni guardado). Se guardan solo las celdas: las cotas se leen en cada consulta, y `RememberWorkOrder` y `ForgetWorkOrder` no suben la revisión, así que si un tramo tiene encargo se mira también en cada consulta. El coste general de `At` sigue apuntado aparte (`hallazgos-abiertos.md`, «m2, m3», TD-463 y TD-469).
+- Coste (CA-H146-7): `At` se llama celda a celda y hoy solo calcula la franja de los tramos cuya huella de encargo contiene la celda. Las franjas sin encargo se guardan dentro de `RoadFootprints`, como hace `RoadSurfaceCells` con la revisión; no son estado (ni hash ni guardado). Se guardan solo las celdas: las cotas se leen en cada consulta, y `RememberWorkOrder` y `ForgetWorkOrder` no suben la revisión, así que si un tramo tiene encargo se mira también en cada consulta. El coste de montar la huella de cada encargo en cada consulta (`TryGetFootprint`) no cambia aquí: se mide en terraformación 023 (CA-COSTE-R1).
 - TDD: para que el **Fallo inicial** sea una aserción, primero se añade el parámetro de reglas al constructor sin cambiar la conducta.
 
-## Archivos (2)
-`src/Simulation/Roads/RoadFootprints.cs` (recibe `IRoadRulesReader`; es pasarela si su tipo es el de `rules.Footbridge`), `src/Simulation/Session/SessionRoads.cs` (le pasa `Rules`; es el único sitio de `src/` que lo construye).
+## Archivos (5)
+`src/Simulation/Roads/RoadFootprints.cs` (recibe `IRoadRulesReader`; es pasarela si su tipo es el de `rules.Footbridge`), `src/Simulation/Session/SessionRoads.cs` (le pasa `Rules`; es el único sitio de `src/` que lo construye). Por CA-H146-8: `src/Simulation/World/Terraforming/RoadWorkOrders.cs` (el puerto), `ClosingSurroundings.cs` y `src/Simulation/Session/SessionTerraformingPorts.cs`.
 Tests: `tests/Simulation.Tests/Roads/RoadFootprintsTests.cs`, `tests/Simulation.Tests/Session/SessionRoadWorkTests.cs`, `tests/Simulation.Tests/World/Terraforming/CancelClosingTests.cs`.
 
 ## Dependencias
@@ -44,6 +45,7 @@ Ninguna.
 - `SessionRoadWorkTests.Build_ATeeOnABuiltRoad_…`: `Assert.All() Failure: 20 out of 28` (`Assert.NotEmpty`: celdas del camino cortado sin tramo).
 - `RoadFootprintsTests.At_TheStripsWithoutAnOrder_AreWorkedOutOncePerRevision`: `Expected: 2, Actual: 0`.
 - `At_ASplitSection_…` y `At_AFootbridgeWithoutAnOrder_…`: `Assert.Equal() Failure` con la colección vacía; igual `At_ABegunSectionWithoutAnOrder_…` (6 casos) y `At_TheGradeOfABegunSection…`.
+**CA-H146-8** (previa D1, 2026-12-26): fallo inicial `IsRoad_OnASectionWithAnOrder_DoesNotWorkOutItsStrip` (2 casos) `Expected: 0, Actual: 1`, con `IsRoad` solo como implementación por defecto del puerto. Verde: rápidas de la solución (Simulation 10.233 pasan, 6 omitidos; Presentation 2.567), lentas de `Roads`, `Terraforming` y `Session` (74 pasan, 1 omitido), 0 fallan; `dotnet format --verify-no-changes` sin cambios.
 **Verde final** (2026-12-26):
 - `dotnet test TheGrass.sln --filter "Category!=Slow"`: Simulation 10.226 pasan (6 omitidos), Presentation 2.567 pasan, 0 fallan (antes del refactor `d60ab2d6`).
 - Tras el refactor: los tests de las tres clases de la historia y las lentas de `Roads`, `Session` y `Terraforming`: 118 pasan, 1 omitido, 0 fallan.
@@ -54,7 +56,7 @@ Ninguna.
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente) · Archivos: RoadFootprints.cs, SessionRoads.cs y los tres de test
 1. Arreglado (`d60ab2d6`): con los tramos sin encargo, cada celda de la franja volvía a ordenar los tramos del camino; ahora se piden una vez por tramo.
-2. Ya apuntado, sin cambio: `At` construye la descripción entera aunque sus dos lectores solo miran si hay alguno (`hallazgos-abiertos.md` «m2, m3», disparador TD-463 y TD-469: medir antes). Cambiarlo toca el puerto y sus lectores, fuera de esta historia.
+2. Arreglado (previa de r883, D1): `At` construía la descripción entera para dos lectores que solo miran si hay alguno; ahora preguntan `IsRoad` (CA-H146-8).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
