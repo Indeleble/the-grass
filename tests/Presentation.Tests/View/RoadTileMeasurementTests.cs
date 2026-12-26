@@ -32,29 +32,49 @@ public class RoadTileMeasurementTests
     }
 
     [Fact]
-    public void Step_TheFirstFrame_UploadsOneBatchAndKeepsTheArrivalApart()
+    public void Step_TheFirstFrame_UploadsOneBatchAndKeepsItOutOfTheSeries()
     {
         var finished = _measurement.Step(_target);
 
         Assert.False(finished);
         Assert.Equal(TilesPerFrameMax, _target.Written.Count);
-        var upload = Assert.Single(_measurement.UploadMs);
-        Assert.True(_measurement.ArrivalMs >= upload);
+        Assert.Empty(_measurement.UploadMs);
+        Assert.True(_measurement.ColdFirstUploadMs > 0);
+        Assert.True(_measurement.ArrivalMs >= _measurement.ColdFirstUploadMs);
     }
 
     [Fact]
-    public void Step_UntilItFinishes_TimesEveryFrameThatUploaded()
+    public void Step_TheColdLap_EndsWithoutFinishingAndAddsNothingToTheSeries()
     {
-        var steps = 0;
-        while (!_measurement.Step(_target))
+        var finished = false;
+        while (!finished && _target.Removed.Count == 0)
         {
-            steps++;
-            Assert.True(_target.Written.Count <= steps * TilesPerFrameMax);
+            finished = _measurement.Step(_target);
         }
 
-        Assert.True(steps > 1);
-        Assert.Equal(steps, _measurement.UploadMs.Count);
-        Assert.Equal((_target.Written.Count + TilesPerFrameMax - 1) / TilesPerFrameMax, steps);
+        Assert.False(finished);
+        Assert.Empty(_measurement.UploadMs);
+    }
+
+    [Fact]
+    public void Step_UntilItFinishes_TimesEveryFrameOfTheWarmLaps()
+    {
+        var warmFrames = 0;
+        var finished = false;
+        while (!finished)
+        {
+            var (written, coldLapDone) = (_target.Written.Count, _target.Removed.Count > 0);
+            finished = _measurement.Step(_target);
+            var uploaded = _target.Written.Count - written;
+            Assert.InRange(uploaded, 0, TilesPerFrameMax);
+            if (coldLapDone && uploaded > 0)
+            {
+                warmFrames++;
+            }
+        }
+
+        Assert.True(warmFrames >= RoadTileMeasurement.WarmFramesMin);
+        Assert.Equal(warmFrames, _measurement.UploadMs.Count);
     }
 
     [Fact]

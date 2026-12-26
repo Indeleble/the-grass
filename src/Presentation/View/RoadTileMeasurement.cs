@@ -21,6 +21,12 @@ public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX,
     private readonly List<double> _uploadMs = [];
     private bool _arrived;
 
+    /// <summary>The frames of warm laps the series gathers before the phase ends.</summary>
+    public const int WarmFramesMin = 300;
+
+    /// <summary>The milliseconds of the first upload, cold.</summary>
+    public double ColdFirstUploadMs { get; private set; }
+
     /// <summary>The road the phase draws.</summary>
     public RoadFieldSection Sample { get; } = DiagonalIn(settings.ChunkSideMm, chunksX, chunksZ);
 
