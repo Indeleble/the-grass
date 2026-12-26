@@ -20,12 +20,15 @@ Pasa igual con un tramo empezado que nunca pidió encargo porque dejaba el terre
 - [ ] CA-H146-5 (cierre): un encargo de terraformación con la fila 0 terminada y la fila 1 sin hacer, y un camino construido, partido en dos y sin encargo, cuya franja cubre la fila 1 y no la 0. Al cancelar el encargo, ningún talud de cierre toca la fila 1, sus cotas no cambian y queda un escalón abierto `Treads`. Test: `CancelClosingTests`, con `RoadFootprints` y `RoadNetwork` reales en lugar de `NoRoads` (con un doble de `IRoadFootprintReader` pasaría ya hoy y no probaría nada).
 - [ ] CA-H146-6 (pasarelas): con reglas que declaran pasarela, una pasarela sin encargo no sale en `At`, tampoco terminada: no toma el suelo bajo el tablero (como en `RoadSurfaceCells`). Un camino construido sin encargo que pasa bajo ella sale solo él. Test: `RoadFootprintsTests`.
 
+- [ ] CA-H146-7 (coste): las franjas de los tramos sin encargo se calculan una vez por revisión de la red (`RoadNetwork.Revision`), no en cada consulta de `At`. Test (`RoadFootprintsTests`), con un `ITerrainReader` de test que cuenta las lecturas de `Shape` (cada franja calculada lee una) y dos tramos empezados sin encargo: la primera consulta lee `Shape` dos veces; las siguientes, sobre celdas dentro y fuera de las franjas, ninguna; tras un cambio de estado de un tramo (sube la revisión y los dos siguen empezados), la primera consulta vuelve a leer dos y las siguientes ninguna.
+
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` La huella sin encargo es solo la franja: los taludes que hizo el encargo ya son terreno y no se protegen.
 
 ## Notas
 - La partida aún no declara pasarelas (`SessionRoadRules` no rellena `Footbridge`): el CA-H146-6 solo se puede probar con reglas de test, y en la partida se activa solo cuando se rellene, como en `RoadEliminations.CanEnd`.
 - El comentario XML de `RoadFootprints` («the live sections whose order takes a cell») deja de ser cierto y se actualiza.
+- Coste (CA-H146-7): `At` se llama celda a celda y hoy solo calcula la franja de los tramos cuya huella de encargo contiene la celda. Las franjas sin encargo se guardan dentro de `RoadFootprints`, como hace `RoadSurfaceCells` con la revisión; no son estado (ni hash ni guardado). Se guardan solo las celdas: las cotas se leen en cada consulta, y `RememberWorkOrder` y `ForgetWorkOrder` no suben la revisión, así que si un tramo tiene encargo se mira también en cada consulta. El coste general de `At` sigue apuntado aparte (`hallazgos-abiertos.md`, «m2, m3», TD-463 y TD-469).
 - TDD: para que el **Fallo inicial** sea una aserción, primero se añade el parámetro de reglas al constructor sin cambiar la conducta.
 
 ## Archivos (2)
