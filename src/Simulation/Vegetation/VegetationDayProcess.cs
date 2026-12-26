@@ -19,6 +19,10 @@ public sealed class VegetationDayProcess(
 
     public void Run(in StepContext context)
     {
-        _ = (grass, moistureToday, runner);
+        var closed = context.Announcement
+            ?? throw new InvalidOperationException($"Step {context.Step} closes no day for the grass.");
+        var naturalDays = (double)closed.NaturalDays.Numerator / closed.NaturalDays.Denominator;
+
+        grass.Run(naturalDays, moistureToday(runner), runner);
     }
 }

@@ -14,6 +14,9 @@ public sealed class VegetationTerrainChangeProcess(HerbaceousDayStep grass, Terr
 
     public void Run(in StepContext context)
     {
-        _ = (grass, changes);
+        if (changes.Step == context.Step)
+        {
+            grass.Clear(changes.ChangedCells.ToArray());
+        }
     }
 }

@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
 
@@ -16,16 +19,67 @@ public sealed partial class HerbaceousLayer : ISavableState
     {
         ArgumentNullException.ThrowIfNull(writer);
 
-        writer.WriteCount(_cover.Length);
-        writer.WriteBlock<ushort>(_cover);
-        writer.WriteBlock<ushort>(_dry);
-        writer.WriteBlock<ushort>(_effectiveMoisture);
+        Write(writer, _cover, _dry, _effectiveMoisture);
     }
 
-    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => throw new NotImplementedException();
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena)
+    {
+        ArgumentNullException.ThrowIfNull(arena);
 
-    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context) =>
-        throw new NotImplementedException();
+        return new Snapshot(
+            arena.Copy<ushort>(_cover), arena.Copy<ushort>(_dry), arena.Copy<ushort>(_effectiveMoisture));
+    }
 
-    public void RebuildDerived(ILoadContext context) => throw new NotImplementedException();
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        this.ThrowIfUnreadable(savedStateVersion, StateVersion);
+        var cells = reader.ReadCount();
+        if (cells != Shape.CellCount)
+        {
+            throw new InvalidDataException(
+                $"System '{SystemId}' cannot load {cells} cells on a map of {Shape.CellCount}.");
+        }
+
+        var cover = ReadLayer(reader, FullCover, "cover");
+        var dry = ReadLayer(reader, ushort.MaxValue, "dry biomass");
+        var moisture = ReadLayer(reader, FullMoisture, "moisture");
+
+        // Last, so that a load that fails changes nothing.
+        cover.CopyTo(_cover, 0);
+        dry.CopyTo(_dry, 0);
+        moisture.CopyTo(_effectiveMoisture, 0);
+    }
+
+    // The layers are all there is.
+    public void RebuildDerived(ILoadContext context)
+    {
+    }
+
+    private static void Write(
+        ICanonicalWriter writer, ReadOnlySpan<ushort> cover, ReadOnlySpan<ushort> dry, ReadOnlySpan<ushort> moisture)
+    {
+        writer.WriteCount(cover.Length);
+        writer.WriteBlock(cover);
+        writer.WriteBlock(dry);
+        writer.WriteBlock(moisture);
+    }
+
+    // As WriteBlock wrote it, which refuses any machine whose memory is not little-endian.
+    private ushort[] ReadLayer(ICanonicalReader reader, int most, string what)
+    {
+        var layer = new ushort[Shape.CellCount];
+        reader.ReadBytes(MemoryMarshal.AsBytes(layer.AsSpan()));
+        var worst = layer.Max();
+
+        return worst <= most
+            ? layer
+            : throw new InvalidDataException($"System '{SystemId}' cannot load a {what} of {worst} units.");
+    }
+
+    private sealed class Snapshot(
+        ReadOnlyMemory<ushort> cover, ReadOnlyMemory<ushort> dry, ReadOnlyMemory<ushort> moisture) : ISaveSnapshot
+    {
+        public void WriteState(ICanonicalWriter writer) => Write(writer, cover.Span, dry.Span, moisture.Span);
+    }
 }
