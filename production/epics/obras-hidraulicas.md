@@ -72,3 +72,6 @@ Una fila por decisión, condición o spike que alimenta la épica. Las fichas de
 - `[PREGUNTA: aplicada la recomendada]` Capa de la épica: Núcleo.
 - `[PREGUNTA: aplicada la recomendada]` Disparador: tras el hito D129 y la gemela de hidrología.
 - `[PREGUNTA]` Carpeta nueva bajo `data/water/`, propuesta `data/water/hydraulic_works/` (OH8): se pregunta al usuario al escribir la historia (CLAUDE.md, «Roles»).
+
+## Pendiente sin historia
+- Molino que lee el caudal de una celda (CA-15g de hidrología, TD-434): historia cuando entre el molino.
