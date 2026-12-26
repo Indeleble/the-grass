@@ -1,7 +1,7 @@
 # Historia 079b-5: El trozo que sale de una unión no se reutiliza
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r863-herr-079
 > **Capa**: Núcleo (topología del plano)
 > **Tipo**: Lógica
@@ -21,14 +21,15 @@
 
 ## Criterios de aceptación
 `s` y los ángulos se leen de `data/`. Camino R de 1,5 m; trazo de `CurveNodeBesideACrossingTests` (`Trace`).
-- [ ] CA-H079b5-1: a 35°, con N a 2,7 y a 3 m de X → Construible, sin `reused_road`. Al construirlo, X tiene 4 ramas y N está en la red.
-- [ ] CA-H079b5-2: lo mismo con una T que nace en R en X (3 ramas), y con el trazo escrito al revés.
-- [ ] CA-H079b5-3 (guarda): un trozo paralelo a R a menos de `s`, con sus dos extremos en R o sin unión con R, se reutiliza como hoy.
-- [ ] CA-H079b5-4 (frontera): con el ángulo mínimo de unión exacto no se reutiliza; por debajo de él, la clase y los motivos son los de hoy.
-- [ ] CA-H079b5-5: `NodeOfACurveTwoMetresAlongABuiltRoad_IsBuilt` (N a 2 m) y el mismo caso a 2,6 m pasan sin `Skip`. Necesita también CA-H079-7b: lo cierra la segunda de las dos historias que se haga.
+- [x] CA-H079b5-1 (`ShortPieceThatLeavesAJunctionOnABuiltRoad_IsBuiltAndNotReused`, `ShortPieceThatLeavesANodeOfABuiltRoad_IsNotReused`): a 35°, con N a 2,7 y a 3 m de X → Construible, sin `reused_road`. Al construirlo, X tiene 4 ramas y N está en la red.
+- [x] CA-H079b5-2 (el mismo test, `tee` y `drawnBackwards`): lo mismo con una T que nace en R en X (3 ramas), y con el trazo escrito al revés.
+- [x] CA-H079b5-3 (guarda; `PieceAlongABuiltRoad_IsStillReused`, `BowWithBothEndsOnABuiltRoad_IsStillReused`): un trozo paralelo a R a menos de `s`, con sus dos extremos en R o sin unión con R, se reutiliza como hoy.
+- [x] CA-H079b5-4 (frontera; `ShortPieceThatLeavesAtTheLeastAngle_IsNotReused`): con el ángulo mínimo de unión exacto no se reutiliza; por debajo de él, la clase y los motivos son los de hoy.
+- [ ] CA-H079b5-5: `NodeOfACurveTwoMetresAlongABuiltRoad_IsBuilt` (N a 2 m) y el mismo caso a 2,6 m pasan sin `Skip`. Necesita también CA-H079-7b: lo cierra la segunda de las dos historias que se haga: **queda para la 079** (CA-H079-7d).
 
-## Archivos (1)
+## Archivos (2)
 - `src/Simulation/Roads/RoadPlanTopology.cs` (`RoadPlanGraph.FindReused`)
+- `src/Simulation/Roads/RoadPlanEvaluator.cs` (`Shares` pasa de `private` a `internal`, para no copiarla)
 
 Tests: `tests/Simulation.Tests/Roads/CurveNodeBesideACrossingTests.cs`.
 
@@ -51,10 +52,16 @@ ShortPieceThatLeavesAJunctionOnABuiltRoad_IsBuiltAndNotReused (8 casos), ShortPi
 ShortPieceThatLeavesAtTheLeastAngle_IsNotReused(0, False)
   Expected: False · Actual: True
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-26): los 14 casos nuevos pasan. Rápidas de `TheGrass.sln`: 12.691 pasan (10.164 de Simulation y 2.527 de Presentation), 0 fallan, 5 omitidas (4 esperan a la 079). Lentas de `Roads`: 24 pasan. Build sin warnings, `dotnet format` limpio en lo tocado, `comprobar-premisas.ps1` sin hallazgos. SimCli Release, semilla 1, día 1 12:00: `1622e6deff71784a`, el de `baseline-s1-d10.json`; sin cambios (el `85950f9b58720786` de `sesiones.md` es anterior a esa línea base).
+
+## Revisión de código
+Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente) · Archivos: `RoadPlanTopology.cs`, `RoadPlanEvaluator.cs`
+- El ángulo se lee como en las uniones (`AxisBranch`, `JunctionLimits.CheckAngles`), así que la frontera es la misma que la de `junction_angle`, con su tolerancia de 1 mm. Sin valores nuevos ni iteración sin orden.
+- Decisión propia: con los **dos** extremos en el camino se reutiliza como hoy, aunque salga con un ángulo ancho (CA-H079b5-3).
+- Deuda: EXACTA TD-467 (historia 075) y TD-497 (historia 090), ambas ya `Lista` o con historia y de esfuerzo M. Ningún disparador de las de CARPETA se cumple con este cambio.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

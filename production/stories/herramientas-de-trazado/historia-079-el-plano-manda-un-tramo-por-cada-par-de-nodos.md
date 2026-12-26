@@ -1,12 +1,12 @@
 # Historia 079: El plano manda un tramo por cada par de nodos (dos nodos por curva generada)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista, en espera de que la 079b y las ramas `r774` (`RoadPlanController.cs`) y `r778` (074, `SectionEnds.cs`) estén integradas y limpias (la 078 ya lo está; repaso r789, 2026-12-25) (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
+> **Estado**: Bloqueada por la 041 (recuento de r863, 2026-12-26: 6 archivos hoy, 4 con la 041 integrada; ver «Archivos»). La 079b, `r774` y `r778` ya están en `main` y la 079b-5 está `Implementada` en `sesion/r863-herr-079` (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
 > **Capa**: Presentación y Núcleo (CA-7b, `SectionEnds.cs`; previa r619, m3)
 > **Tipo**: Lógica (con captura: cambia lo que se ve en los nodos)
 > **Estimación**: S-M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-22
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 **Origen**: C1 del informe de impacto del 2026-12-21 y punto 5 de su revisión técnica («C1 va en el comando»). Hoy `RoadPlanAssembler.RoundedSides` (`src/Presentation/Tools/RoadPlanAssembler.cs:85-102`) manda un tramo por cada lado entre puntos anclados, con todos sus arcos dentro, y `AsPlaced` (`:58-66`) un tramo por trazo del modo curva. Con esta historia el ensamblador pasa cada uno por `StrokeNodes.Split` (077) y manda **un `RoadPlanSection` por tramo entre nodos**. Como el comando lleva esos tramos, el manejador no deduce nada: repetir una orden no depende del algoritmo.
@@ -38,6 +38,15 @@
 - [ ] CA-H079-10 (anillo; hallazgo del usuario del 2026-12-23, `anillos.png`; r681): un trazo que termina en su propio nodo de inicio («Cerrar anillo»), con al menos tres nodos distintos tras partirlo (p. ej. tres quiebros de 90° redondeados), se ensambla en tramos con pares de nodos distintos y es **Construible**, sin `min_ring`. A la inversa, si tras partirlo quedan menos de tres nodos distintos sigue dando `min_ring`. Test antes que la implementación (aserción que falla hoy: `min_ring`). El anillo entra también en la captura de CA-H079-9. Si con la 079 hecha sigue fallando, mirar el nodo de cierre en `RoadPlanTopology.cs` (5.º archivo).
 
 ## Archivos
+**Recuento de r863 (2026-12-26, contra `main` `07349c36`; sustituye a la lista de abajo): 6, más de los 5 permitidos, así que no se ha empezado.**
+1. `src/Presentation/Tools/RoadPlanAssembler.cs`: parte cada trazo. La separación ya le llega en `limits.Junctions.MinNodeSpacingMm` (es la misma que `IRoadRulesReader.MinNodeSpacingMm`), así que **`PlanGhost.cs` y `RoadPlanController.cs` no cambian**.
+2. `src/Simulation/Roads/SectionEnds.cs`: CA-7b.
+3. `src/Simulation/Roads/RoadPlanJunctions.cs`: la tangente de `TangentBranch` pasa a un sitio común con CA-7b.
+4. `src/Presentation/Tools/FittedPlan.cs` (no estaba contado): `Of` e `IsASideOf` suponen que cada tramo empieza y acaba en un clic. Con el trazo partido, tras un quiebro redondeado el último tramo empieza en un nodo generado, `Of` devuelve `null` y el anuncio del imán vuelve a leer el trazo sin ajustar (rompe CA-H046b-5).
+5. y 6. `PlanMarkModel.cs` y `PlanMarkBuilder.cs` (no estaban contados): la marca del trazo `n` lee `Parts[n]`, que va por tramo. Con cada quiebro partido, casi todas las marcas tomarían la clase y los motivos de otro trazo. Es el defecto que ya arregla la [041](historia-041-la-parte-ajustada-a-la-vista.md), `Lista`.
+
+`[PREGUNTA: recomendada]` Hacer antes la 041: esta queda en 4 archivos (1 a 4), sin partirla. La alternativa es sacar CA-7 y CA-7b a una historia de Simulación propia (2 archivos), pero la 041 seguiría haciendo falta antes. Lista anterior, como referencia:
+
 Producción: 4, contados por r617 contra `main` `da82bcff` (antes 3, contra `ca494cb0`).
 - src/Presentation/Tools/RoadPlanAssembler.cs (`Rounded`, `:106-127`, y `AsPlaced`, `:58-66`, pasan por `StrokeNodes.Split(stroke, StrokeNodeLimits)`; un `AssembledStroke` por tramo; la separación llega de `IRoadRulesReader.MinNodeSpacingMm`)
 - src/Presentation/Tools/PlanGhost.cs (`PlanCut.AssemblerOf`, `:208-209`, pasa la separación al ensamblador)
@@ -70,6 +79,7 @@ P2, P3 y P6b están en la regla 11 (`especificacion.md:251`, «Cambio admin 2026
 ## Dependencias
 - Depende de: 077 y **078 integrada y limpia** (no se manda a la red lo que no está probado en ella); 043, 046a y 050 (integradas); 018b-2a integrada (comparten `RoadPlanController.cs`). No depende de la 082 (otro archivo).
 - Depende también de la **079b** (integrada y limpia antes de empezar esta; regla 6 de «Revisión independiente antes de integrar»): sin ella la 079 traería `overlap` a los cruces de menos de unos 48° junto a un nodo generado. El `node_spacing` de un nodo generado a menos de `s` de un cruce se queda (decisión del usuario).
+- Depende también de la **041** (r863): sin ella las marcas del plano toman la clase de otro trazo.
 - Depende también de la **079b-5** (antes o a la vez; CA-H079-7d).
 - Desbloquea: 076 y 080. En serie con 051 y 069 por `RoadPlanAssembler.cs` y `RoadPlanController.cs`.
 
