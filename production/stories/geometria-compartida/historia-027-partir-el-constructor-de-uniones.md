@@ -17,7 +17,7 @@
 - CA-G027-1: retirado; `JunctionOverlap` ya está en su archivo en `main` (`9e74310d`).
 - [x] CA-G027-2: `FromRing` y `Prepare` tienen 4 parámetros como mucho. (También la sobrecarga pública de `Build` con `out reason`, que pasa a `BuildOrReason` y devuelve `(Pieces, Reason)`.)
 - [x] CA-G027-3: el cálculo de esquinas (de `Between` a `WithFillet`, `Corner` y `Opening`) sale a su archivo; `JunctionBuilder.cs` baja de 300 líneas. (`JunctionBuilder.cs`, 248; `JunctionCorners.cs`, 259.)
-- [x] CA-G027-4 (guarda): los tests de `Junction*`, `CompoundJunction*` y `Roads` pasan sin cambiarlos. (Excepción: las 3 llamadas a la sobrecarga de 5 parámetros, por encargo de la principal; las comprobaciones no cambian.)
+- [x] CA-G027-4 (guarda): los tests de `Junction*`, `CompoundJunction*` y `Roads` pasan sin cambiarlos. (Excepción: las 3 llamadas a la sobrecarga de 5 parámetros, por encargo de la principal; las comprobaciones no cambian. Segunda excepción, m9 de la previa: ayudantes de test partidos o con menos parámetros; valores y comprobaciones iguales.)
 
 ## Archivos
 Tocados: los 3 previstos más `LooseEnds.cs` y `LooseEndCorners.cs`, que llamaban a los miembros movidos; en tests, `JunctionShapeTests.cs` y `JunctionContinuedBranchTests.cs`.
@@ -53,3 +53,8 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso indepe
 - Código movido con el mismo orden y las mismas condiciones. `PlatformRing` y `CoreRadius` delegan en `JunctionCorners` (`RoundingOf` y `RadiusOf`), porque con solo las esquinas el archivo se quedaba en unas 375 líneas.
 - `Between` y `Assemble` bajan de 30 líneas (`OpeningOf`, `BranchesOf`); las ramas salen en el mismo orden: las del anillo y luego las tomadas enteras.
 - `using` de todos los `.cs` de la rama comprobados leyendo: `JunctionBuilder.cs` pierde `TheGrass.ModApi.Numerics` y gana `System.Linq`.
+- m9 de la previa (2026-12-26), con todos los `.cs` de la rama medidos:
+  - Parámetros: `Bent` y las dos `TeeAt` de `JunctionContinuedBranchTests.cs` pasan de 5 a 4 (`Bend`, `RoadPoint`).
+  - Más de 30 líneas: `OuterRing` (saca `LowestOuter`; `CompoundJunction.cs` gana `System.Linq`), `Between` (saca `Taper`) y tres tests (`Merge_ParallelRoadsOneOfWhichBends…`, `Build_AnyJunctionWithinTheLimits…`, `Build_RoadAtAnAngleOnATightCurve…`).
+  - Quedan los `record` de datos `JunctionDraft` (6 campos) y `Round` (5), que no son métodos.
+  - Verificación: filtro `Junction`, `PlatformOutline`, `LooseEnd`, `FusedJunctionCover` y `Roads`, 1531 superados, 0 fallan, 5 omitidos; `dotnet format --verify-no-changes` limpio. No se repiten la batería entera, las lentas ni SimCli.

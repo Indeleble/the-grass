@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TheGrass.Simulation.Geometry;
 
@@ -344,21 +345,8 @@ public sealed class CompoundJunction
     // one from the same road. It starts at the outer branch of the lowest segment.
     private static BranchAxis[] OuterRing(BranchAxis[][] axes, HashSet<long> inner)
     {
-        var start = (Node: -1, Branch: -1);
-        var total = 0;
-        for (var n = 0; n < axes.Length; n++)
-        {
-            total += axes[n].Length;
-            for (var b = 0; b < axes[n].Length; b++)
-            {
-                var id = axes[n][b].SegmentId;
-                if (!inner.Contains(id) && (start.Node < 0 || id < axes[start.Node][start.Branch].SegmentId))
-                {
-                    start = (n, b);
-                }
-            }
-        }
-
+        var start = LowestOuter(axes, inner);
+        var total = axes.Sum(node => node.Length);
         var ring = new List<BranchAxis>();
         var at = start;
         for (var step = 0; step < total; step++)
@@ -381,6 +369,24 @@ public sealed class CompoundJunction
         }
 
         return [.. ring];
+    }
+
+    private static (int Node, int Branch) LowestOuter(BranchAxis[][] axes, HashSet<long> inner)
+    {
+        var lowest = (Node: -1, Branch: -1);
+        for (var n = 0; n < axes.Length; n++)
+        {
+            for (var b = 0; b < axes[n].Length; b++)
+            {
+                var id = axes[n][b].SegmentId;
+                if (!inner.Contains(id) && (lowest.Node < 0 || id < axes[lowest.Node][lowest.Branch].SegmentId))
+                {
+                    lowest = (n, b);
+                }
+            }
+        }
+
+        return lowest;
     }
 
     private static (int Node, int Branch) FarEnd(BranchAxis[][] axes, int from, long segmentId)

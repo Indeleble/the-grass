@@ -8,7 +8,7 @@ ADR-0016. La 079b-6 dejó `LooseEnds.cs` en unas 360 líneas, por encima de las 
 
 ## Criterios de aceptación
 - [x] CA-G031-1: `LooseEnds.cs` queda partido por responsabilidad y cada archivo por debajo de 300 líneas. (`LooseEnds.cs`, 298; `LooseEndCorners.cs`, 108.)
-- [x] CA-G031-2 (guarda): los tests de `Junction*`, `CompoundJunction*`, `PlatformOutline*`, `FusedJunctionCover*` y `Roads` pasan sin cambiarlos. (1531 superados y 5 omitidos, igual antes y después.)
+- [x] CA-G031-2 (guarda): los tests de `Junction*`, `CompoundJunction*`, `PlatformOutline*`, `FusedJunctionCover*` y `Roads` pasan sin cambiarlos. (1531 superados y 5 omitidos, igual antes y después. Excepción: el m9 de la previa cambia firmas y ayudantes de `JunctionContinuedBranchTests.cs` y `JunctionShapeTests.cs`; los valores y las comprobaciones no cambian.)
 
 ## Archivos
 - src/Simulation/Geometry/LooseEnds.cs
@@ -41,3 +41,4 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso del re
 - Sin cambio de comportamiento: mismo orden y mismas condiciones, mismos motivos (`AngleReason` si fallan las esquinas, `OverlapReason` si no cabe sin cabos), mismos recuentos y hashes. `using` de los tres `.cs` comprobados leyendo.
 - Previa `previa-r850-geo-031.md`: m1, `FarthestOn` se parte en `SidesOf` y `FarthestOfSegment`; m2, los cinco métodos quedan en 4 parámetros como mucho (`AddStartsOnTop` pasa a `StartsOnTop`, que devuelve los trazados); m3, `Prepare` se parte en `RoundOf`, `DraftOf` y `TakeWholeTheLoose` y devuelve `(Draft, Reason)`; m4, recuentos y esta sección.
 - `JunctionBuilder.cs` (501 líneas; `FromRing` y `Prepare` con 5 parámetros) era anterior a la rama; m5 y m6 lo cierran aquí con la historia 027 (CA-G027-2 y CA-G027-3).
+- m9 (2026-12-26): medidos todos los `.cs` de la rama, ningún método pasa de 4 parámetros ni de 30 líneas (detalle en la ficha 027). Guarda filtrada: 1531 superados, 0 fallan, 5 omitidos.

@@ -105,8 +105,7 @@ internal static class JunctionCorners
         }
 
         // In line, or so nearly that the edges only meet far behind the node: one width tapers into the other.
-        var taper = Math.Abs(axis.WidthMm - next.WidthMm) / 2;
-        var straight = new Corner(taper, taper, 0);
+        var straight = Taper(axis.WidthMm, next.WidthMm);
         if (IsInLine(opening, Math.Max(axis.WidthMm, next.WidthMm), shape))
         {
             return straight;
@@ -118,6 +117,13 @@ internal static class JunctionCorners
         }
 
         return WhereEdgesMeet(axis, next, opening, shape) ?? straight;
+    }
+
+    private static Corner Taper(int widthMm, int nextWidthMm)
+    {
+        var taper = Math.Abs(widthMm - nextWidthMm) / 2;
+
+        return new(taper, taper, 0);
     }
 
     private static Opening OpeningOf(BranchAxis axis, BranchAxis next)
