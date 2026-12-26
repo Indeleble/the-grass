@@ -98,7 +98,7 @@ public static class RoadEditSelection
     private static long? NearestNode(PublishedRoadNetwork network, Mm2 point, int reachMm, long maxSquared) =>
         Around(network, point, reachMm)
             .SelectMany(id => new[] { network.Section(id).Start, network.Section(id).End })
-            .Select(id => (Distance: SquaredDistance(point, network.Node(id).Position), Id: id))
+            .Select(id => (Distance: RoadMagnet.SquaredDistance(point, network.Node(id).Position), Id: id))
             .Where(found => found.Distance <= maxSquared)
             .Order()
             .Select(found => (long?)found.Id)
@@ -131,13 +131,6 @@ public static class RoadEditSelection
             .FirstOrDefault();
 
     private static long Squared(int millimetres) => (long)millimetres * millimetres;
-
-    private static long SquaredDistance(Mm2 first, Mm2 second)
-    {
-        var (x, z) = ((long)first.X - second.X, (long)first.Z - second.Z);
-
-        return (x * x) + (z * z);
-    }
 
     // A live section under the cursor and the point of its axis closest to it.
     private readonly record struct Under(PublishedRoadSection Section, Mm2 Foot, long SquaredDistance);
