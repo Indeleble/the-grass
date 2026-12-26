@@ -12,7 +12,7 @@
 - [x] CA-H028c-1: `label_pixel_size_ratio` de `plan_view` y de `magnet_view` se lee de `data/`. (`BaseData_PlanView_HasTheStartingValues`, `BaseData_MagnetView_HasTheStartingValues`)
 - [x] CA-H028c-2: un valor fuera de rango se rechaza nombrando el campo. (`Load_InvalidPlanViewField_IsRejectedNamingIt`, `Load_InvalidViewField_IsRejectedNamingIt`)
 - [ ] CA-H028c-3: los rótulos del plano mantienen su tamaño en pantalla y se leen de cerca y de lejos. Sin test (nodo de Godot): captura.
-- [ ] CA-H028c-4: las líneas de un rótulo y los rótulos vecinos no se solapan en la captura.
+- [ ] CA-H028c-4: las líneas de un rótulo no se solapan en la captura. Los rótulos vecinos pasan a la [029](historia-029-rotulos-del-plano-que-no-se-pisan.md), después del MVP (decisión del usuario, 2026-12-26).
 
 - [x] CA-H028c-5: el icono del imán mantiene su tamaño en pantalla y su mitad no llega a donde empieza el texto, a ninguna distancia. (`BaseData_MagnetText_StartsClearOfItsIcon`; hallazgo H4 de la revisión previa)
 
@@ -40,7 +40,7 @@ Todo lo de tamaño fijo se mide en partes de la profundidad `d`; con 50° de cam
 | 500 m | L < 280 m | L < 139 m | L < 45 m |
 
   Dos rótulos «Se puede construir» vecinos, separados `S` metros en horizontal, se pisan si `S < 0,24 d` (36 m a 150 m). El icono del imán se dibuja encima de los rótulos del plano (prioridad 1); los dos textos tienen la misma.
-- `[PREGUNTA]` Evitarlo pide una regla para ocultar o apartar rótulos, que no está especificada. No se ha aplicado ninguna.
+- Evitarlo pide una regla para ocultar o apartar rótulos: aplazada a la 029, después del MVP (usuario, 2026-12-26).
 
 ## Evidencias
 **Fallo inicial** (con el campo renombrado y aún leyendo metros):

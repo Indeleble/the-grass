@@ -71,6 +71,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 028 | [El reloj y el selector cambian sus textos al cambiar de idioma](../stories/textos-traducibles/historia-028-reloj-y-selector-al-cambiar-de-idioma.md) | Integración | Implementada | 0027 |
 | 028b | [Las herramientas sueltan la suscripción al idioma](../stories/textos-traducibles/historia-028b-bajas-del-idioma-en-las-herramientas.md) | Integración | Implementada | 0027 |
 | 028c | [Los rótulos del plano a tamaño de pantalla](../stories/textos-traducibles/historia-028c-rotulos-del-plano-a-tamano-de-pantalla.md) | Visual | Implementada | 0027 |
+| 029 | [Los rótulos del plano no se pisan entre sí](../stories/textos-traducibles/historia-029-rotulos-del-plano-que-no-se-pisan.md) (después del MVP) | Visual | Borrador | 0027 |
 
 ### Cobertura de `pruebas.md`
 | CA | Historia | CA | Historia |

@@ -76,7 +76,7 @@ Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arre
 ## Rótulos del plano (r871, 2026-12-26)
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| — | Rótulos a tamaño fijo que se pisan en tramos cortos vistos de lejos; falta la regla para ocultarlos o apartarlos | decisión | textos-traducibles 028c (CA-H028c-4 abierto, no se cierra sin captura) | Abierto: preguntado al usuario |
+| — | Rótulos a tamaño fijo que se pisan en tramos cortos vistos de lejos; falta la regla para ocultarlos o apartarlos | decisión | textos-traducibles 029 (Borrador) | Aplazado a después del MVP (usuario, 2026-12-26) |
 
 ## Revisión independiente retroactiva de terraformación (r353, 2026-12-19)
 Informe: `2026-12-19-terraformacion-revision-independiente.md`. 0 serios, 4 medios, 9 menores. Decisión del usuario: los menores se apuntan y se valora arreglarlos.
