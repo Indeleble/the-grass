@@ -374,7 +374,7 @@ public class ForbiddenNumericApiTests
 
     private static List<ForbiddenUse> FindIn(Type type, IReadOnlyCollection<string> exemptions)
     {
-        return ForbiddenApiScanner.Scan(Fixtures, exemptions)
+        return ForbiddenFixtureScans.With(exemptions)
             .Where(use => use.TypeName == type.FullName)
             .ToList();
     }

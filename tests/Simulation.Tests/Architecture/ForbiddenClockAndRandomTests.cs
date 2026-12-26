@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Reflection;
 using System.Reflection.Metadata;
 using System.Security.Cryptography;
 using Xunit;
@@ -24,8 +23,6 @@ public class ForbiddenClockAndRandomTests
     private const string TextInterfaceHash = "System.Collections.Generic.IEqualityComparer<System.String>.GetHashCode";
     private const string PlainInterfaceHash = "System.Collections.IEqualityComparer.GetHashCode";
     private const string TextHolderHash = "GetHashCode of a tuple or record holding text";
-
-    private static readonly Assembly Fixtures = typeof(ForbiddenClockAndRandomTests).Assembly;
 
     [Trait("Category", "Slow")]
     [Theory]
@@ -271,14 +268,14 @@ public class ForbiddenClockAndRandomTests
 
     private static List<ForbiddenUse> FindIn(Type type)
     {
-        return ForbiddenApiScanner.Scan(Fixtures, [])
+        return ForbiddenFixtureScans.With([])
             .Where(use => use.TypeName == type.FullName)
             .ToList();
     }
 
     private static List<ForbiddenUse> FindWithNested(Type type)
     {
-        return ForbiddenApiScanner.Scan(Fixtures, [])
+        return ForbiddenFixtureScans.With([])
             .Where(use => use.TypeName == type.FullName
                 || use.TypeName.StartsWith($"{type.FullName}+", StringComparison.Ordinal))
             .ToList();
