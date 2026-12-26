@@ -314,6 +314,155 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Equal(cap, error.Key.Split('.').Last());
     }
 
+    // CA-030b-1
+    [Fact]
+    public void BaseData_TerrainView_HasTheLookOfTheGrass()
+    {
+        var grass = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find())).Grass;
+
+        Assert.Equal(new TerrainColour(0x5f, 0x8a, 0x3a), grass.GreenColour);
+        Assert.Equal(new TerrainColour(0xc2, 0xad, 0x68), grass.ParchedColour);
+        Assert.Equal(
+            [new(0, 0), new(0.12, 0.45), new(0.37, 0.75), new GrassStrengthPoint(1, 1)],
+            grass.StrengthCurve);
+        Assert.Equal(2, grass.RegionsPerFrameMax);
+        Assert.Equal(32, grass.UploadsPerFrameMax);
+    }
+
+    // CA-030b-1: its own quota and cap, apart from those of the relief and the substrate.
+    [Fact]
+    public void Load_GrassQuotaAndCap_AreReadApartFromThoseOfTheRelief()
+    {
+        Write(set: ("grass_regions_per_frame_max", "3"));
+        var regions = BaseGameContent.TerrainView(LoadWithPresentation());
+        Write(set: ("grass_uploads_per_frame_max", "7"));
+        var uploads = BaseGameContent.TerrainView(LoadWithPresentation());
+
+        Assert.Equal((3, 2), (regions.Grass.RegionsPerFrameMax, regions.RegionsPerFrameMax));
+        Assert.Equal((7, 32), (uploads.Grass.UploadsPerFrameMax, uploads.UploadsPerFrameMax));
+    }
+
+    // CA-030b-2
+    [Theory]
+    [InlineData("grass_green_colour")]
+    [InlineData("grass_parched_colour")]
+    public void Load_GrassColourBadlyWritten_IsRejectedNamingFileAndField(string name)
+    {
+        var error = Assert.Single(Failure(Write(badColour: name)).Errors);
+
+        AssertNames(error, name);
+    }
+
+    // CA-030b-2
+    [Theory]
+    [InlineData("grass_regions_per_frame_max", "0")]
+    [InlineData("grass_uploads_per_frame_max", "0")]
+    public void Load_GrassCapOutOfRange_IsRejectedNamingFileAndField(string name, string value)
+    {
+        var error = Assert.Single(Failure(Write(set: (name, value))).Errors);
+
+        AssertNames(error, name);
+    }
+
+    // CA-030b-2
+    [Theory]
+    [InlineData("h_fraction", "[[0, 0], [1.5, 1]]")]
+    [InlineData("h_fraction", "[[-0.1, 0], [1, 1]]")]
+    [InlineData("strength_fraction", "[[0, 0], [1, 1.5]]")]
+    [InlineData("strength_fraction", "[[0, -0.1], [1, 1]]")]
+    [InlineData("grass_strength_curve", "[[0, 0]]")]
+    [InlineData("grass_strength_curve", "[]")]
+    public void Load_GrassCurveOutOfShape_IsRejectedNamingFileAndField(string field, string points)
+    {
+        var error = Assert.Single(Failure(Write(curve: points)).Errors);
+
+        AssertNames(error, field);
+    }
+
+    // CA-030b-2: the order, which the schema cannot write, is checked on load.
+    [Theory]
+    [InlineData("[[0.5, 0], [0.2, 1]]")]
+    [InlineData("[[0.5, 0], [0.5, 1]]")]
+    [InlineData("[[0, 0], [0.8, 0.5], [0.3, 1]]")]
+    public void Load_GrassCurveOutOfOrder_IsRejectedNamingFileAndField(string points)
+    {
+        var error = Assert.Single(Failure(Write(curve: points)).Errors);
+
+        AssertNames(error, "h_fraction");
+        Assert.Contains("increase", error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-030b-2: the bounds themselves, and a curve of two points, are allowed.
+    [Fact]
+    public void Load_GrassCurveOfTwoPointsAtTheBounds_IsAccepted()
+    {
+        Write(curve: "[[0, 0], [1, 1]]");
+
+        var grass = BaseGameContent.TerrainView(LoadWithPresentation()).Grass;
+
+        Assert.Equal([new(0, 0), new GrassStrengthPoint(1, 1)], grass.StrengthCurve);
+    }
+
+    // CA-030b-2
+    [Theory]
+    [InlineData("grass_green_colour")]
+    [InlineData("grass_parched_colour")]
+    [InlineData("grass_strength_curve")]
+    [InlineData("grass_regions_per_frame_max")]
+    [InlineData("grass_uploads_per_frame_max")]
+    public void Load_GrassValueThatIsMissing_IsRejectedNamingIt(string name)
+    {
+        var error = Assert.Single(Failure(Write(missing: name)).Errors);
+
+        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-030b-3: a file of version 2, as the base game shipped it before 030b, gets the grass 030b shipped with. Literals,
+    // and not what data/ says, because the migration stays as it is when the look of the grass is tuned later.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Load_EarlierVersion_IsMigratedWithTheGrassOfTheBaseGame(int version)
+    {
+        if (version == 1)
+        {
+            WriteVersionOne();
+        }
+        else
+        {
+            WriteVersionTwo();
+        }
+
+        var migrated = BaseGameContent.TerrainView(LoadWithPresentation()).Grass;
+
+        Assert.Equal(new TerrainColour(0x5f, 0x8a, 0x3a), migrated.GreenColour);
+        Assert.Equal(new TerrainColour(0xc2, 0xad, 0x68), migrated.ParchedColour);
+        Assert.Equal(
+            [new(0, 0), new(0.12, 0.45), new(0.37, 0.75), new GrassStrengthPoint(1, 1)],
+            migrated.StrengthCurve);
+        Assert.Equal(2, migrated.RegionsPerFrameMax);
+        Assert.Equal(32, migrated.UploadsPerFrameMax);
+    }
+
+    // CA-030b-4
+    [Fact]
+    public void Load_GrassChangedInData_DoesNotChangeTheHashOfTheContent()
+    {
+        Write();
+        var before = LoadWithPresentation().Content.Hash;
+        Write(set: ("grass_uploads_per_frame_max", "7"), curve: "[[0, 0], [1, 0.5]]");
+        var after = LoadWithPresentation();
+
+        Assert.Equal(before, after.Content.Hash);
+        Assert.Equal(7, BaseGameContent.TerrainView(after).Grass.UploadsPerFrameMax);
+    }
+
+    private static void AssertNames(ContentError error, string field)
+    {
+        Assert.EndsWith("terrain_view.jsonc", error.File, StringComparison.Ordinal);
+        Assert.Contains(field, error.Key.Split('.').Last(), StringComparison.Ordinal);
+    }
+
     private ContentLoadException Failure(string _) =>
         Assert.Throws<ContentLoadException>(() => Load());
 
@@ -330,12 +479,17 @@ public sealed class TerrainViewDataTests : IDisposable
     private static string Colours(System.Collections.Generic.IEnumerable<string> ids) =>
         string.Join(",", ids.Select(id => $$"""{ "substrate": "{{id}}", "colour": "#808080" }"""));
 
-    private string Write(string? colours = null, string? zeroed = null, string? missing = null, string? badColour = null, (string Name, int Value)? mipmapOverride = null, (string Name, string Value)? set = null, (string Name, string Value)? extra = null)
+    private string Write(string? colours = null, string? zeroed = null, string? missing = null, string? badColour = null, (string Name, int Value)? mipmapOverride = null, (string Name, string Value)? set = null, (string Name, string Value)? extra = null, string? curve = null)
     {
+        string Curve() =>
+            missing == "grass_strength_curve"
+                ? string.Empty
+                : $"\"grass_strength_curve\": {CurveJson(curve ?? "[[0, 0], [1, 1]]")},";
+
         string Number(string name, string value) =>
             name == missing ? string.Empty : $"\"{name}\": {(set is { } given && given.Name == name ? given.Value : zeroed == name ? "0" : value)},";
 
-        string RoadColour(string name, string value) =>
+        string ColourField(string name, string value) =>
             name == missing ? string.Empty : $"\"{name}\": \"{(badColour == name ? "grey" : value)}\",";
 
         CopyDependencies();
@@ -343,10 +497,15 @@ public sealed class TerrainViewDataTests : IDisposable
             $$"""
             {
               "$schema": "terrain_view.schema.json",
-              "schema_version": 2,
+              "schema_version": 3,
               "terrain_view": [
                 {
                   "id": "default",
+                  {{ColourField("grass_green_colour", "#5f8a3a")}}
+                  {{ColourField("grass_parched_colour", "#c2ad68")}}
+                  {{Curve()}}
+                  {{Number("grass_regions_per_frame_max", "2")}}
+                  {{Number("grass_uploads_per_frame_max", "32")}}
                   {{Number("regions_per_frame_max", "2")}}
                   {{Number("uploads_per_frame_max", "32")}}
                   {{Pace(mipmapOverride, "colour_mipmap_interval_frames", 8)}}
@@ -355,7 +514,7 @@ public sealed class TerrainViewDataTests : IDisposable
                   {{Number("road_field_margin_mm", "2000")}}
                   {{Number("frame_rate_median_min_hz", "60")}}
                   {{Number("frame_time_p99_max_ms", "25")}}
-                  {{RoadColour("road_built_colour", "#8a847a")}}
+                  {{ColourField("road_built_colour", "#8a847a")}}
                   {{Number("road_edge_width_mm", "150")}}
                   {{Number("road_tiles_per_frame_max", "2")}}
                   {{Number("road_tiles_resident_max", "1024")}}
@@ -404,6 +563,48 @@ public sealed class TerrainViewDataTests : IDisposable
             }
             """);
     }
+
+    // The file of version 2, as the base game shipped it before 030b.
+    private void WriteVersionTwo()
+    {
+        CopyDependencies();
+        WriteData(
+            $$"""
+            {
+              "$schema": "terrain_view.schema.json",
+              "schema_version": 2,
+              "terrain_view": [
+                {
+                  "id": "default",
+                  "regions_per_frame_max": 2,
+                  "uploads_per_frame_max": 32,
+                  "colour_mipmap_interval_frames": 8,
+                  "colour_mipmap_regions_per_frame_max": 1,
+                  "road_field_cell_mm": 500,
+                  "road_field_margin_mm": 2000,
+                  "frame_rate_median_min_hz": 60,
+                  "frame_time_p99_max_ms": 25,
+                  "road_built_colour": "#8a847a",
+                  "road_edge_width_mm": 150,
+                  "road_tiles_per_frame_max": 2,
+                  "road_tiles_resident_max": 1024,
+                  "road_in_works_fill_opacity_fraction": 0.35,
+                  "road_in_works_edge_opacity_fraction": 0.75,
+                  "road_edge_shade_fraction": 0.75,
+                  "road_edge_noise_mm": 120,
+                  "road_noise_wavelength_mm": 600,
+                  "road_surface_variation_fraction": 0.2,
+                  "substrate_colours": [{{Colours(Substrates)}}]
+                }
+              ]
+            }
+            """);
+    }
+
+    // Each pair is [h, strength].
+    private static string CurveJson(string pairs) =>
+        "[" + string.Join(",", System.Text.Json.JsonSerializer.Deserialize<decimal[][]>(pairs)!
+            .Select(pair => FormattableString.Invariant($$"""{ "h_fraction": {{pair[0]}}, "strength_fraction": {{pair[1]}} }"""))) + "]";
 
     private void CopyDependencies()
     {
