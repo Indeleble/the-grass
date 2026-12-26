@@ -12,7 +12,7 @@ using TheGrass.Simulation.World.Terraforming;
 namespace TheGrass.Simulation.Roads;
 
 /// <summary>
-/// The way back from <see cref="WriteState{TContent}"/> (ADR-0012 D1). Axes, the chunk index and the sections
+/// The canonical export of the network and the way back from it (ADR-0012 D1). Axes, the chunk index and the sections
 /// of each road are derived and are not saved.
 /// </summary>
 public sealed partial class RoadNetwork : ISavableState
@@ -41,6 +41,68 @@ public sealed partial class RoadNetwork : ISavableState
         var write = _writeState
             ?? throw new InvalidOperationException("A network without its road types cannot name them: use Create.");
         write(writer);
+    }
+
+    /// <summary>The canonical export: tables in a fixed order, rows by id, no derived index.</summary>
+    public void WriteState<TContent>(ICanonicalWriter writer, IContentTable<TContent> types)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        TableExport.WriteOwnedRows(writer, _roads);
+        TableExport.WriteOwnedRows(writer, _nodes);
+        foreach (var node in _nodeData.Rows)
+        {
+            writer.Write(node.Position.X);
+            writer.Write(node.Position.Z);
+            writer.Write(node.HeightTenthMm);
+        }
+
+        TableExport.WriteOwnedRows(writer, _sections);
+        var typeIds = new int[_sections.Count];
+        for (var row = 0; row < typeIds.Length; row++)
+        {
+            typeIds[row] = _sectionData[row].TypeId;
+        }
+
+        ContentRefColumn.Write(writer, typeIds, types);
+        for (var row = 0; row < _sections.Count; row++)
+        {
+            Write(writer, _sectionData[row], _conditions[row]);
+            writer.Write(_workOrders[row].Value);
+            writer.Write(_replacements[row].Value);
+        }
+    }
+
+    private static void Write(ICanonicalWriter writer, in RoadSectionDraft data, RoadSectionCondition condition)
+    {
+        writer.Write(data.Road.Value);
+        writer.Write(data.Start.Value);
+        writer.Write(data.End.Value);
+        writer.Write(data.WidthMm);
+        writer.Write((byte)data.PlanMode);
+        writer.Write((byte)data.ProfileMode);
+        writer.Write((byte)condition.State);
+        writer.Write(condition.HasStarted);
+        writer.Write(condition.IsCut);
+        Write(writer, data.Stroke);
+    }
+
+    private static void Write(ICanonicalWriter writer, Stroke stroke)
+    {
+        writer.WriteCount(stroke.Points.Length);
+        foreach (var point in stroke.Points)
+        {
+            writer.Write(point.Position.X);
+            writer.Write(point.Position.Z);
+            writer.Write((byte)point.Anchor.Kind);
+            writer.Write(point.Anchor.EntityId);
+            writer.Write(point.HeightTenthMm.HasValue);
+            writer.Write(point.HeightTenthMm.GetValueOrDefault());
+        }
+
+        foreach (var primitive in stroke.Primitives)
+        {
+            writer.Write(primitive.SagittaMm);
+        }
     }
 
     public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);

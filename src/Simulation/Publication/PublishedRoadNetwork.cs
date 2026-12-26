@@ -52,7 +52,11 @@ public readonly record struct PublishedRoadSection(
     PublishedRoadProfileMode ProfileMode,
     PublishedRoadSectionState State,
     bool HasStarted,
-    bool IsCut);
+    bool IsCut)
+{
+    /// <summary>The id of the section whose works will replace this one; null unless it is being replaced.</summary>
+    public long? ReplacedBy { get; init; }
+}
 
 /// <summary>
 /// The road network of one step, shared by reference (ADR-0010, note of 2026-12-02). Nodes and sections are in
