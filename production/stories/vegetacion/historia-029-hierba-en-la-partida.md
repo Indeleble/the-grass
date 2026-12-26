@@ -1,11 +1,11 @@
 # Historia 029: La hierba en la partida: montaje y guardado
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 028 y la 040 (5 archivos de producción contados contra `4366270e`, r781; `GameSession.cs` está reclamado por r323; la línea base necesita OK del usuario)
+> **Estado**: En curso (sesión r838)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/vegetacion-029-hierba-en-la-partida
+> **Rama**: sesion/r838-veg-029
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-26
 
@@ -64,7 +64,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**:
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionVegetation|FullyQualifiedName~HerbaceousSavingTests|FullyQualifiedName~ProcessOrderGoldenTests|FullyQualifiedName~GameSessionTests.Build_Registers"`, 2026-12-26, con las firmas vacías: 21 fallan y pasa 1 (`AbsentSystems_StillNameVegetationAndTheMoisture`, que pide que nada cambie). Por ejemplo:
+
+```
+GroundBesideNewWater_StartsToGreen...       Assert.NotEqual() Failure  Expected: Not 0            Actual: 0
+TheGrass_MovesOnceADayInTheStep...          Assert.Equal() Failure     Expected: 18,327129146614375  Actual: 0
+AWork_TakesTheGrassOfItsCellsInItsOwnStep   Assert.Equal() Failure     Expected: (0, 0)           Actual: (2600, 400)
+Order_OfTheProcessesOfTheRoot_IsThisOne     Assert.Equal() Failure     Expected: "PerStep: vegetation.terrain_changes"  Actual: "PerStep: water.inputs"
+Build_RegistersTheStatesByTheirWrappers...  Assert.Equal() Failure     Expected: "vegetation.herbaceous"  Actual: "water"
+ASaveWithoutTheGrass_IsRefusedByItsName     Assert.Null() Failure      Expected: null             Actual: GameSession
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

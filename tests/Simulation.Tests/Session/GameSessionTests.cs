@@ -296,7 +296,7 @@ public sealed class GameSessionTests
         Assert.Equal(
             [
                 "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
-                "settlers.lifecycle", "settlers.needs", "water", "world.terraforming.outcrops",
+                "settlers.lifecycle", "settlers.needs", "vegetation.herbaceous", "water", "world.terraforming.outcrops",
                 "world.terraforming.sheet_requests", "world.terraforming.stockpiles",
                 "world.terraforming.work_orders", "world.terrain",
             ],

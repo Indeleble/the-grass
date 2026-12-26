@@ -100,6 +100,10 @@ public sealed class GameSession : ICreationWorld
             RoadFootprints.Target = Roads.Footprints;
         }
 
+        Vegetation = SessionVegetation.Mount(
+            game,
+            new CellOwners(states.Terrain, states.Resources.Sites, Water.CellStates, Terraforming) { Roads = Roads });
+
         SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
         Roads.Handle(Commands);
         Settlers = states.Settlers;
@@ -117,6 +121,7 @@ public sealed class GameSession : ICreationWorld
         processes.AddRange(Water.All);
         processes.AddRange(Terraforming.Processes(Commands));
         processes.AddRange(Roads.Processes);
+        processes.AddRange(Vegetation.Processes);
         processes.Add(ModHost);
         order.Reorder(processes);
         Processes = processes;
@@ -133,6 +138,7 @@ public sealed class GameSession : ICreationWorld
         var hashed = SessionStates.Hashed(states, Terraforming);
         hashed.Add(Water.State);
         hashed.AddRange(Roads.States);
+        hashed.AddRange(Vegetation.States);
         hashed.AddRange(ModHost.SaveSections);
         order.Reorder(hashed);
         SessionStates.RequireSavable(hashed);
@@ -240,6 +246,8 @@ public sealed class GameSession : ICreationWorld
     internal SessionTerraforming Terraforming { get; }
 
     internal SessionRoads Roads { get; }
+
+    internal SessionVegetation Vegetation { get; }
 
     /// <summary>What a view evaluates a roads plan with: the rules of the handlers and the readers of a capture.</summary>
     public RoadPlanning RoadPlanning => Roads.Planning;
