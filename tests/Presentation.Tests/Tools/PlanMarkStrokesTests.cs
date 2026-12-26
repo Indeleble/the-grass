@@ -175,6 +175,24 @@ public class PlanMarkStrokesTests
         Assert.NotNull(model.PiecesFailure);
     }
 
+    // Without the sections no mark can take a class: they say the query failed, not that it is still calculating.
+    [Fact]
+    public void AFailedAssemblyOfThePlan_SaysTheQueryFailed()
+    {
+        // A plan given back is taken as it is, and no stroke can be made of an arc longer than half a circle.
+        var plan = new ToolPlan(NodeSpacingMm);
+        plan.Return([new PlanStroke(
+            [new Mm2(80_000, 100_000), new Mm2(90_000, 100_000)],
+            [default, default],
+            [new PlanSpan(new Primitive(20_000))])]);
+        var model = ModelOf(plan);
+
+        model.Show(Success(plan, EvaluationOf((PlanPartClass.Buildable, []))));
+
+        Assert.Equal(["tools.status.query_failed"], Keys(model.Marks[0]));
+        Assert.NotNull(model.PiecesFailure);
+    }
+
     private static PlanMarkModel ModelOf(ToolPlan plan) => new(plan, new PieceRules(), InlinePreviewWorker.Instance);
 
     private static ToolPlan PlanOf(params (double X, double Z)[][] strokes)
