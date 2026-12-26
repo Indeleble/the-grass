@@ -43,7 +43,7 @@ Autorrevisión (2026-12-26), no sustituye a la revisión independiente previa a 
 - Presentación pura: no toca `Simulation` ni `data/`; textos por clave; sin reserva de memoria por fotograma nueva (el selector solo reescribe tras un cambio de idioma).
 - El selector marca los textos como viejos y los reescribe en `_Process`, como `ToolPanel`.
 - TDD: `test(...)` antes de cada `feat(...)`. La parte de `ToolSelectorBar` y `ClockLabel` va sin test (nodos de Godot).
-- Fuera de la rama: `ToolPanel`, `TerrainToolNode` y `RoadToolNode` se suscriben a `LanguageChanged` sin baja. Sin efecto hoy (la escena del valle no se recarga).
+- Fuera de la rama: `ToolPanel`, `TerrainToolNode` y `RoadToolNode` se suscriben a `LanguageChanged` sin baja. Sin efecto hoy (la escena del valle no se recarga). Arreglado después en la 028b.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
