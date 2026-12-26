@@ -15,6 +15,7 @@ internal static class ContractCases
     {
         ["sheet-of-a-past-step"] = SheetOfAPastStep,
         ["load-mid-step"] = LoadMidStep,
+        ["load-after-failure-mid-step"] = LoadAfterFailureMidStep,
     };
 
     // CA-H053-1.
@@ -104,6 +105,31 @@ internal static class ContractCases
         untouched.Advance(Substeps);
 
         return HarnessCases.Difference(untouched.ExportState(), solver.ExportState(), $"{name}, after a refused load");
+    }
+
+    // CA-H053-2: a failed solver takes a load although substeps are still to run, its way back. The summary of step
+    // 1 says it is invalid and is only read half way through step 2.
+    private static string? LoadAfterFailureMidStep()
+    {
+        var valley = CoreValley.DamBreak();
+        using var gpu = valley.NewGpu();
+        gpu.Load(valley.Start);
+        var overflowing = new WaterStepInput { Deposits = [new(valley.Cell(2, 2), int.MaxValue)] };
+        gpu.BeginStep(1, overflowing, Substeps);
+        gpu.Advance(Substeps);
+        gpu.BeginStep(2, new WaterStepInput(), Substeps);
+        gpu.Advance(1);
+        if (!Refused(() => gpu.WaitSummary(1)))
+        {
+            return "the invalid summary of step 1 was accepted: the case proves nothing";
+        }
+
+        gpu.Load(valley.Start);
+        gpu.BeginStep(3, new WaterStepInput(), Substeps);
+        gpu.Advance(Substeps);
+        gpu.WaitSummary(3);
+
+        return null;
     }
 
     private static bool Refused(Action run)
