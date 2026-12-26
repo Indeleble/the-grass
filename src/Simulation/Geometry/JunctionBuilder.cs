@@ -140,7 +140,9 @@ public static class JunctionBuilder
                 return null;
             }
 
-            corners[i] = corner;
+            corners[i] = onTop[i] || ring[i].Node == next.Node
+                ? corner
+                : SideBySideRoads.ClearOfTheRoadBetween(corner, ring[i], next, innerHalfWidthMm);
             if (ring[i].Node == next.Node && corner.Reach == 0 && corner.NextReach == 0)
             {
                 next.ShareRightEdgeStart(ring[i], shape.ToleranceMm);

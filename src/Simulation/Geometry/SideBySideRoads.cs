@@ -54,6 +54,37 @@ internal static class SideBySideRoads
     }
 
     /// <summary>
+    /// The corner of two roads out of different nodes, no nearer to them than the edge of the road between the nodes: the
+    /// platform takes that road whole. Where the corner has to move out it goes straight across.
+    /// </summary>
+    public static Corner ClearOfTheRoadBetween(Corner corner, BranchAxis axis, BranchAxis next, int innerHalfWidthMm)
+    {
+        var way = ((long)next.Node.X - axis.Node.X, (long)next.Node.Z - axis.Node.Z);
+        var length = BranchAxis.LengthBetween(axis.Node, next.Node);
+        var reach = LevelWithTheRoadBetween(axis, BranchSide.Left, way, length, innerHalfWidthMm) ?? corner.Reach;
+        var nextReach = LevelWithTheRoadBetween(next, BranchSide.Right, way, length, innerHalfWidthMm) ?? corner.NextReach;
+
+        return corner.Reach >= reach && corner.NextReach >= nextReach
+            ? corner
+            : new(Int128.Max(corner.Reach, reach), Int128.Max(corner.NextReach, nextReach), 0);
+    }
+
+    // How far along the road its edge gets past the edge of the one between the nodes, which has the corner on its right.
+    // Null when the road leaves it at less than half a right angle: there it runs beside it rather than off it.
+    private static Int128? LevelWithTheRoadBetween(
+        BranchAxis road, BranchSide side, (long X, long Z) way, long length, int innerHalfWidthMm)
+    {
+        var (x, z) = WayOf(road);
+        var along = ((Int128)x * way.X) + ((Int128)z * way.Z);
+        var off = ((Int128)z * way.X) - ((Int128)x * way.Z);
+        var tilt = (side == BranchSide.Left ? along : -along) * road.WidthMm;
+
+        return off <= Int128.Abs(along)
+            ? null
+            : Exact.Rounded((2 * (Int128)innerHalfWidthMm * road.HeadingLength * length) + tilt, 2 * off);
+    }
+
+    /// <summary>
     /// Gives each pair of such roads one border, their cuts being level. False when one of a pair ends before
     /// the other starts, bends within the border or goes past the junction where the other one ends.
     /// </summary>
