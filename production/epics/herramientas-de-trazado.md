@@ -100,7 +100,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Implementada | — |
 | 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |
 | 116 | [El rechazo no culpa siempre al terreno](../stories/herramientas-de-trazado/historia-116-el-rechazo-no-culpa-siempre-al-terreno.md) | Presentation | Datos | Implementada | — |
-| 117 | [La zanja en cola se ve en el mundo](../stories/herramientas-de-trazado/historia-117-la-zanja-en-cola-se-ve-en-el-mundo.md) | Presentation | Visual | Bloqueada (018b-2b-3) | 018b-2b-3 |
+| 117 | [La zanja en cola se ve en el mundo](../stories/herramientas-de-trazado/historia-117-la-zanja-en-cola-se-ve-en-el-mundo.md) | Presentation | Visual | Lista | 018b-2b-3 |
 | 118 | [Cruzar un camino con la obra empezada](../stories/herramientas-de-trazado/historia-118-cruzar-un-camino-con-la-obra-empezada.md) | Simulation | Integración | Bloqueada (114, terraformación 014b-4) | 114 |
 | 119 | [Un ancla a un tramo partido vale para su parte](../stories/herramientas-de-trazado/historia-119-un-ancla-a-un-tramo-partido-vale-para-su-parte.md) | Simulation | Lógica | Implementada | — |
 | 120 | [Un tramo no nace construido con la tierra de otro sin mover](../stories/herramientas-de-trazado/historia-120-un-tramo-no-nace-construido-con-la-tierra-de-otro-sin-mover.md) | Simulation | Lógica | Bloqueada (114) | 114 |
@@ -134,9 +134,9 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Implementada | 018b-2a |
 | 081b | [Volver con Esc y clic derecho en el valle](../stories/herramientas-de-trazado/historia-081b-volver-con-esc-y-clic-derecho-en-el-valle.md) | Presentation + Game | UI | Implementada | 081a |
 | 082 | [Los planos que se cierran o se cruzan se dibujan enteros](../stories/herramientas-de-trazado/historia-082-los-planos-que-se-cruzan-se-dibujan-enteros.md) | Presentation | Lógica | Implementada | 040 |
-| 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Borrador | 078 |
+| 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Bloqueada | 078 |
 | 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Lista | caminos 079b |
-| 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Borrador | 081a |
+| 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Lista | 081a |
 | 086 | [Puerto del plano de terreno](../stories/herramientas-de-trazado/historia-086-puerto-del-plano-de-terreno.md) | Simulation | Integración | Hecha | — |
 | 087a | [La banda de un trazo con ancho](../stories/herramientas-de-trazado/historia-087a-banda-de-un-trazo-con-ancho.md) | Simulation | Lógica | Hecha | — |
 | 087 | [Evaluador del plano de la zanja](../stories/herramientas-de-trazado/historia-087-evaluador-del-plano-de-area.md) | Simulation | Lógica | Hecha | 086, 087a |
@@ -167,7 +167,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Lista | 098 |
 | 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Implementada | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Implementada | — |
-| 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Bloqueada (r747 y 105) | r747, 105 |
+| 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Lista | r747, 105 |
 | 108 | [Una sola lista de subherramientas](../stories/herramientas-de-trazado/historia-108-una-sola-lista-de-subherramientas.md) | Presentation | Lógica | Implementada | — |
 | 109 | [El arnés visual mira la ladera y las clases](../stories/herramientas-de-trazado/historia-109-el-arnes-visual-mira-la-ladera-y-las-clases.md) | Game | Lógica | Lista | — |
 | 107 | [El aspecto del plano sale de data](../stories/herramientas-de-trazado/historia-107-el-aspecto-del-plano-sale-de-data.md) | Presentation + Game | Datos | Implementada | — |
@@ -205,7 +205,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 068c | [Un quiebro junto a un arco no se da por construible](../stories/herramientas-de-trazado/historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md) | Simulation | Lógica | Borrador | 068 |
 | 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Implementada | 065a |
 | 074 | [Los extremos del plano que se unen entre sí comparten una parada](../stories/herramientas-de-trazado/historia-074-los-extremos-que-se-unen-entre-si-comparten-una-parada.md) | Simulation | Lógica | Implementada | 069 |
-| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Borrador | 069, 079b, 079, 074 |
+| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Bloqueada | 069, 079b, 079, 074 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Partida | en 018b-2a, 018b-2b y 018b-2c |
 | 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Implementada | 018b-1b |
 | 018b-2b | [Marca «en cola» y motivo del rechazo](../stories/herramientas-de-trazado/historia-018b-2b-marca-en-cola-y-rechazo.md) | Presentation + Game | UI | Partida | en 2b-1, 2b-2 y 2b-3 |
