@@ -54,6 +54,11 @@ Sin impacto esperado: es un comando del jugador, no corre en cada tick.
 Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente) · Archivos: los cinco de producción y los de test
 1. Arreglado (`1fd3e9d3`): el borrado de uno, de varios y de un camino repetían el mismo cuerpo; ahora comparten `RoadEliminations.EndAll`.
 
+Arreglos de la previa (2026-12-27):
+- m1 (`970d586a`): `CancelRoadHandler` usa `RoadEliminations.EndAll`.
+- m2 (`ea7e43c0`): test con dos tramos de la unión borrados y dos vecinos que rehacer. Es cobertura de un comportamiento que ya había, así que no tiene fallo inicial.
+- Verde sobre `970d586a`: `Roads` rápidas en Debug 1.317 pasan (6 omitidos); lentas en Release 29 pasan.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
