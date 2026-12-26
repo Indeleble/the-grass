@@ -80,7 +80,7 @@ public sealed partial class CurveNodeBesideACrossingTests
         sweep.AssertAllCovered(atLeast: 100);
     }
 
-    // CA-H079b6-3: two nodes fused into one junction, with one road that goes on or two and the rest loose.
+    // CA-H079b6-3: two nodes fused into one junction, with any of its four roads loose, also all of them.
     [Trait("Category", "Slow")]
     [Fact]
     public void LooseEndsOfAFusedJunction_ArePartOfThePlatform()
@@ -94,7 +94,7 @@ public sealed partial class CurveNodeBesideACrossingTests
                 {
                     foreach (var (third, fourth) in new[] { (0, 90), (-60, 60), (-30, 40), (20, -80), (-120, 80) })
                     {
-                        for (var loose = 0b0001; loose < 0b1111; loose++)
+                        for (var loose = 0b0001; loose <= 0b1111; loose++)
                         {
                             Arm Of(int i, int degrees) => (loose & (1 << i)) != 0
                                 ? new(degrees, 2_000 + (i * 200), widths[i % widths.Length], IsLoose: true)

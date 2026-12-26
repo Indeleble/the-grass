@@ -189,6 +189,28 @@ public class CompoundJunctionTests
         }
     }
 
+    // Story herramientas-de-trazado 079b-6 (CA-H079b6-7), with no loose end: rounding both ends may turn two parallel
+    // roads by 3 mm in all, and they still have the corner of the parallel ones, opening or closing.
+    [Theory]
+    [InlineData(4_000, 1)]
+    [InlineData(4_000, 3)]
+    [InlineData(20_000, 3)]
+    public void Merge_RoadsParallelButForTheRounding_HaveTheCornerOfParallelOnes(int lengthMm, int offMm)
+    {
+        var parallel = PlatformBetween(SideBySide(lengthMm, 0));
+
+        Assert.Equal([new(Node.X + 750, Node.Z - 750), new(Node.X + 2_250, Node.Z - 750)], parallel);
+        foreach (var off in new[] { -offMm, offMm })
+        {
+            var corner = PlatformBetween(SideBySide(lengthMm, off));
+
+            Assert.Equal(parallel[0], corner[0]);
+            Assert.Equal(2, corner.Length);
+            Assert.InRange(corner[1].X - parallel[1].X, -1, 1);
+            Assert.InRange(corner[1].Z - parallel[1].Z, -1, 1);
+        }
+    }
+
     // CU-15: crossroads 6 m apart with 1.5 m branches are one junction, over the maximum of branches.
     [Theory]
     [InlineData(2, 6)]
@@ -623,6 +645,33 @@ public class CompoundJunctionTests
         }
 
         return nodes;
+    }
+
+    // Two T of 1.5 m, 3 m apart, whose roads run north side by side: the one of the east ends that much farther east.
+    private static JunctionNode[] SideBySide(int lengthMm, int offMm)
+    {
+        var nodes = Road(1_500, (0, [90]), (3_000, [90]));
+        for (var i = 0; i < nodes.Length; i++)
+        {
+            var end = new Mm2(nodes[i].Position.X + (i * offMm), Node.Z - lengthMm);
+            nodes[i].Branches[^1] = nodes[i].Branches[^1] with { End = end };
+        }
+
+        return nodes;
+    }
+
+    // The vertices of the platform between the inner edges of the two roads, from west to east.
+    private static Mm2[] PlatformBetween(JunctionNode[] nodes)
+    {
+        var junction = Assert.Single(Merge(nodes));
+        Assert.Null(junction.Cause);
+        AssertOnePlatform(junction, strips: 4);
+        var pieces = junction.Pieces!;
+        var platform = pieces.Pieces.ToArray().Single(piece => piece.Kind == JunctionPieceKind.Platform);
+
+        return [.. platform.Contour.ToArray().Select(index => pieces.Vertices[index])
+            .Where(point => point.X >= Node.X + 700 && point.X <= Node.X + 2_300 && point.Z <= Node.Z && point.Z >= Node.Z - 1_500)
+            .OrderBy(point => point.X)];
     }
 
     // A T (node 10) and an X (node 11) further along a main road that runs along the heading, with roads at
