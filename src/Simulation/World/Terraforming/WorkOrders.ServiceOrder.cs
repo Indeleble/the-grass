@@ -27,19 +27,23 @@ public sealed partial class WorkOrders
         ArgumentNullException.ThrowIfNull(into);
         ArgumentNullException.ThrowIfNull(feedsWall);
         ArgumentNullException.ThrowIfNull(waitsForStone);
-        // Each batch once, where its first order stands, with whether any of its walls waits.
-        var batches = new Dictionary<long, bool>();
+        var members = RowsByBatch();
+        var holding = new HashSet<long>();
+        var alone = new int[1];
         foreach (var row in _table.LiveRows)
         {
             _ordersRead++;
             var batch = _batches[row];
-            if (batch == 0 || !batches.TryGetValue(batch, out var holds))
+            alone[0] = row;
+            IReadOnlyList<int> group = batch == 0 ? alone : members[batch];
+            // Each order or batch once, where its first order stands.
+            var holds = batch != 0 && holding.Contains(batch);
+            if (group[0] == row)
             {
-                Func<int, bool> isInGroup = batch == 0 ? other => other == row : other => _batches[other] == batch;
-                holds = AppendFirstOfGroup(isInGroup, batch != 0, feedsWall, waitsForStone, into);
-                if (batch != 0)
+                holds = AppendFirstOfGroup(group, batch != 0, feedsWall, waitsForStone, into);
+                if (holds && batch != 0)
                 {
-                    batches.Add(batch, holds);
+                    holding.Add(batch);
                 }
             }
 
@@ -47,9 +51,34 @@ public sealed partial class WorkOrders
         }
     }
 
+    // The rows of each batch, in the order of the table. Gathered once, so that serving a group reads only its
+    // own orders.
+    private Dictionary<long, List<int>> RowsByBatch()
+    {
+        var members = new Dictionary<long, List<int>>();
+        foreach (var row in _table.LiveRows)
+        {
+            _ordersRead++;
+            var batch = _batches[row];
+            if (batch == 0)
+            {
+                continue;
+            }
+
+            if (!members.TryGetValue(batch, out var rows))
+            {
+                members.Add(batch, rows = []);
+            }
+
+            rows.Add(row);
+        }
+
+        return members;
+    }
+
     // What an order or a batch serves ahead of the rest of its segments; true if one of its walls waits.
     private bool AppendFirstOfGroup(
-        Func<int, bool> isInGroup,
+        IReadOnlyList<int> group,
         bool isBatch,
         Func<SegmentId, bool> feedsWall,
         Func<SegmentId, bool> waitsForStone,
@@ -57,32 +86,27 @@ public sealed partial class WorkOrders
     {
         bool Waits(SegmentId id) => IsWall(id) && waitsForStone(id);
 
-        if (AnyWhere(isInGroup, Waits))
+        if (AnyWhere(group, Waits))
         {
-            AppendWhere(isInGroup, id => IsWall(id) && !waitsForStone(id), into);
-            AppendWhere(isInGroup, feedsWall, into);
-            AppendWhere(isInGroup, Waits, into);
+            AppendWhere(group, id => IsWall(id) && !waitsForStone(id), into);
+            AppendWhere(group, feedsWall, into);
+            AppendWhere(group, Waits, into);
             return true;
         }
 
         if (isBatch)
         {
-            AppendWhere(isInGroup, IsWall, into);
+            AppendWhere(group, IsWall, into);
         }
 
         return false;
     }
 
-    private bool AnyWhere(Func<int, bool> isInGroup, Func<SegmentId, bool> isPicked)
+    private bool AnyWhere(IReadOnlyList<int> group, Func<SegmentId, bool> isPicked)
     {
-        foreach (var row in _table.LiveRows)
+        foreach (var row in group)
         {
             _ordersRead++;
-            if (!isInGroup(row))
-            {
-                continue;
-            }
-
             foreach (var segment in Segments.Of(_table.IdAt(row)))
             {
                 if (isPicked(segment))
@@ -95,15 +119,12 @@ public sealed partial class WorkOrders
         return false;
     }
 
-    private void AppendWhere(Func<int, bool> isInGroup, Func<SegmentId, bool> isPicked, List<SegmentId> into)
+    private void AppendWhere(IReadOnlyList<int> group, Func<SegmentId, bool> isPicked, List<SegmentId> into)
     {
-        foreach (var row in _table.LiveRows)
+        foreach (var row in group)
         {
             _ordersRead++;
-            if (isInGroup(row))
-            {
-                AppendPicked(row, isPicked, into);
-            }
+            AppendPicked(row, isPicked, into);
         }
     }
 
