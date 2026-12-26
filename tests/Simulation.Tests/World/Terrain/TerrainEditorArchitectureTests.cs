@@ -84,10 +84,12 @@ public class TerrainEditorArchitectureTests
                 method.DeclaringType!.GetGenericArguments(),
                 method.IsGenericMethod ? method.GetGenericArguments() : null)!);
 
-    // Every internal method of the grid but the one query, so that a new change is watched without listing it.
+    // Every internal method of the grid but the getters and the one query, so that a new change is watched
+    // without listing it.
     private static bool IsAMutator(MethodBase called, Type guarded) =>
         called.DeclaringType == guarded
-        && called is MethodInfo { IsAssembly: true, IsSpecialName: false }
+        && called is MethodInfo { IsAssembly: true }
+        && !(called.IsSpecialName && called.Name.StartsWith("get_", StringComparison.Ordinal))
         && called.Name != nameof(TerrainGrid.Separates);
 
     private sealed class Meddler(TerrainGrid grid)
