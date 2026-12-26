@@ -37,10 +37,6 @@ internal readonly record struct StripSource(
 /// <summary>The cells and the price of a plan section (roads rule 6 and F5). Pure.</summary>
 internal static class RoadPlanSurface
 {
-    // A road not yet confirmed has no group: the last one the port takes, which no road reaches. A technical
-    // value.
-    private static readonly RoadGroupId PlannedGroup = new((1L << 62) - 1);
-
     /// <summary>Every cell under the width, level across: each one at the height of the axis beside it.</summary>
     public static ImmutableArray<TargetCell> Strip(GridShape shape, StripSource source, Func<Mm2, long, int> levelAt)
     {
@@ -56,6 +52,10 @@ internal static class RoadPlanSurface
                     cell.Centre, RoadPlanTopology.ClosestOn(source.Axis, cell.Centre).LengthAlongMm)))),
         ];
     }
+
+    /// <summary>The cells of the strip of a section already in the network, in ascending order.</summary>
+    public static IEnumerable<CellIndex> StripCells(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm) =>
+        Strip(shape, new(axis, [axis], widthMm), (_, _) => 0).Select(cell => cell.Cell);
 
     /// <summary>The cells whose centre is under the width of the axis: where its area lies, without those only
     /// its axis crosses so that a narrow road has no gaps. In ascending order.</summary>
@@ -81,10 +81,9 @@ internal static class RoadPlanSurface
     public static (ReasonCode Rejection, Duration Work) WorkOf(
         RoadSectionSurface surface, long areaMm2, Duration workPerM2, IRoadEarthworksReader earthworks)
     {
-        var evaluation = earthworks.Evaluate(PlannedGroup, surface.Strip.AsSpan(), surface.Platforms);
+        var evaluation = earthworks.Evaluate(RoadWorkOrders.PlannedGroup, surface.Strip.AsSpan(), surface.Platforms);
 
         return (evaluation.Reason, evaluation.Segments.Aggregate(
             RoadWorkCost.Surface(areaMm2, workPerM2).Work, (total, segment) => total + segment.Work));
     }
-
 }

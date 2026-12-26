@@ -274,25 +274,17 @@ internal sealed partial class RoadPlanChecks
             .Select(replaced => ClassedReason.NotBuildable(RoadPlanReasons.RoadBeingReplaced, replaced.Id.Value));
 
     // A capture does not say what replaces what, but a replacement keeps the road and the other node of the old section.
-    private bool IsReplacing(RoadSection works) => new[] { works.Start, works.End }.Any(node => LiveAt(node).Any(
-        road => IsBeingReplaced(road) && road.Road == works.Road));
+    private bool IsReplacing(RoadSection works) => new[] { works.Start, works.End }
+        .SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(_roads, node))
+        .Any(road => IsBeingReplaced(road) && road.Road == works.Road);
 
     private static bool IsBeingReplaced(RoadSection road) => road.Condition.State == RoadSectionState.BeingReplaced;
 
     private IEnumerable<RoadSection> OnlyReplacedAt(RoadStop node)
     {
-        var live = LiveAt(new(node.EntityId));
+        var live = RoadTerraformingRequest.SectionsEndingAt(_roads, new(node.EntityId));
 
         return live.All(IsBeingReplaced) ? live : [];
-    }
-
-    private List<RoadSection> LiveAt(RoadNodeId node)
-    {
-        var at = _roads.Node(node).Position;
-
-        return [.. _roads.SectionsNear(new(at.X - 1, at.Z - 1), new(at.X + 1, at.Z + 1))
-            .Select(_roads.Section)
-            .Where(road => road.Start == node || road.End == node)];
     }
 
     private StripSource StripSourceOf(int section) => new(

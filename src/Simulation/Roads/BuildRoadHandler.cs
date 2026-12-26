@@ -61,17 +61,18 @@ public sealed class BuildRoadHandler(
 
         var nodes = NodesOf(pieces, (stop, height) => network.AddNode(stop.Position, height).Value);
         var requests = RequestsOf(pieces, nodes);
+        var asked = pieces.Select(planned => requests.Of(planned.Piece, RoadWorkOrders.PlannedGroup)).ToList();
         SplitRoads(requests);
 
         var road = network.AddRoad();
-        foreach (var (section, piece) in pieces)
+        foreach (var ((section, piece), request) in pieces.Zip(asked))
         {
-            var asked = command.Sections[section];
+            var drawn = command.Sections[section];
             var (start, end) = (new RoadNodeId(nodes[piece.From.Identity].Id), new RoadNodeId(nodes[piece.To.Identity].Id));
             var id = network.AddSection(new(
-                road, start, end, asked.TypeId, checks.WidthOf(section), asked.PlanMode, asked.ProfileMode,
+                road, start, end, drawn.TypeId, checks.WidthOf(section), drawn.PlanMode, drawn.ProfileMode,
                 StrokeOf(plan.Sections[section].Stroke, piece.Axis)));
-            Order(id, requests.Of(piece, new(road.Value)));
+            Order(id, request with { Group = new(road.Value) });
         }
 
         return road.Value;

@@ -300,7 +300,8 @@ public sealed partial class WorkOrders : IWorkOrderSites
         ];
 
         /// <summary>Whether the site is of the same road, or the cell is of a node both end at or where the site cuts
-        /// this road. An order of no road goes with nothing.</summary>
+        /// this road. The later of the two may have laid a platform there the other did not know of, so a cell of the node
+        /// for one of them is for both. An order of no road goes with nothing.</summary>
         public bool GoesWith(CellIndex cell, in RoadSite site)
         {
             if (site.Group == default || Group == 0)
@@ -320,7 +321,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
 
             foreach (var node in site.Nodes)
             {
-                if (node.Cells.Contains(cell) && (node.CutGroup.Value == Group || EndsAt(node.NodeId, cell)))
+                if (IsAt(node, cell))
                 {
                     return true;
                 }
@@ -329,8 +330,24 @@ public sealed partial class WorkOrders : IWorkOrderSites
             return false;
         }
 
-        private bool EndsAt(long node, CellIndex cell) =>
+        private bool IsAt(in RoadNodeCells node, CellIndex cell) => node.Cells.Contains(cell)
+            ? node.CutGroup.Value == Group || EndsAt(node.NodeId)
+            : Has(node.NodeId, cell);
+
+        private bool Has(long node, CellIndex cell) =>
             !NodeCells.IsDefault && NodeCells.BinarySearch(new NodeCell(node, cell.Value), NodeCell.Order) >= 0;
+
+        private bool EndsAt(long node)
+        {
+            if (NodeCells.IsDefault)
+            {
+                return false;
+            }
+
+            // Before every cell of the node, so what is searched for is never found but where it would go.
+            var first = ~NodeCells.BinarySearch(new NodeCell(node, -1), NodeCell.Order);
+            return first < NodeCells.Length && NodeCells[first].Node == node;
+        }
     }
 
     // A cell of a node the order ends at, sorted by node and then by cell.
