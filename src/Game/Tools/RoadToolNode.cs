@@ -76,6 +76,7 @@ public partial class RoadToolNode : Node3D
     private IReadOnlyList<PlanMark>? _drawnMarks;
     private PlanGhost? _drawnGhost;
     private bool _languageChanged;
+    private LanguageSubscription? _language;
     private string? _reportedFailure;
     private string? _reportedGhostFailure;
 
@@ -98,7 +99,7 @@ public partial class RoadToolNode : Node3D
     {
         (_camera, _picker, _reachM, _plan) = (world.Camera, world.Picker, world.ReachM, world.Plan);
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
-        _catalogue.LanguageChanged += () => _languageChanged = true;
+        _language = new LanguageSubscription(_catalogue, () => _languageChanged = true);
         _marks = world.Marks;
         _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look));
         _marker.Attach(world.Ground, _catalogue, world.MagnetLook);
@@ -203,6 +204,7 @@ public partial class RoadToolNode : Node3D
             return;
         }
 
+        _language?.Dispose();
         _keys.KeyPressed -= OnKeyPressed;
         _keys.KeyReleased -= OnKeyReleased;
         _keys.FocusLost -= OnFocusLost;
