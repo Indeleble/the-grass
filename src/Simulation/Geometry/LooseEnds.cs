@@ -140,7 +140,8 @@ internal static class LooseEnds
         return cuts;
     }
 
-    // How far along the road any of the paths gets on it: at one of their vertices or where they cross one of its edges.
+    // How far along the road any of the paths gets on it: at one of their vertices, where they cross one of its edges or, for
+    // one that runs along an edge, up to where the road bends off it.
     private static long FarthestOn(BranchAxis road, List<Mm2[]> paths, int marginMm)
     {
         var sides = new List<Mm2>[] { [], [] };
@@ -160,6 +161,11 @@ internal static class LooseEnds
                 {
                     for (var k = 1; k < side.Count; k++)
                     {
+                        if (k < side.Count - 1 && IsBeside(side[k], path[i], path[(i + 1) % path.Length], marginMm))
+                        {
+                            farthest = Math.Max(farthest, road.DistanceAlong(side[k]));
+                        }
+
                         if (PlatformOutline.CrossingOf((path[i], path[(i + 1) % path.Length]), (side[k - 1], side[k])) is { } crossing)
                         {
                             farthest = Math.Max(farthest, road.DistanceAlong(crossing));
@@ -171,6 +177,9 @@ internal static class LooseEnds
 
         return farthest;
     }
+
+    private static bool IsBeside(Mm2 point, Mm2 from, Mm2 to, int marginMm) =>
+        AxisQueries.ClosestPointOnAxis(point, [new(0, new[] { from, to })], marginMm) is not null;
 
     // The road from its node to that distance. It passes through the node, so that every path of the platform joins there.
     private static Mm2[] BandOf(BranchAxis axis, long lengthMm)
