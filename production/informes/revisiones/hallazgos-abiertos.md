@@ -338,6 +338,6 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 
 | Id | Gravedad | Hallazgo | Destino | Estado |
 |---|---|---|---|---|
-| F146 | medio | Al cortar un camino ya construido, sus partes se quedan sin encargo y `RoadFootprints.cs:55-56` deja de verlas: terraformación puede recortar el camino (comprobado leyendo el código) | herramientas 146 | Abierto (146 en Borrador: falta `qa-tester`) |
+| F146 | medio | Al cortar un camino ya construido, sus partes se quedan sin encargo y `RoadFootprints.cs:55-56` deja de verlas: terraformación puede recortar el camino y nacer un montón automático sobre él (comprobado leyendo el código) | herramientas 146 | Abierto (146 en Lista, 2026-12-26) |
 | r417 H4 | medio | Editar, Alzado y Sendero sin pantalla | herramientas 131 a 145 (borrar, MVP); el resto en `production/epics/edicion-de-caminos.md` | Con historia o épica aplazada |
 | r357 m10 | menor | Mover un nodo: la decisión de reajustar la curva la sustituye la regla 15 | `edicion-de-caminos` (132) | Aplazado |
