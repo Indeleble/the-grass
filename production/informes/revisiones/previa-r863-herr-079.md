@@ -1,58 +1,51 @@
-# Revisión previa: r863-herr-079 (`main...sesion/r863-herr-079`, `9e5467f4`)
+# Revisión previa: r863-herr-079 (`main...sesion/r863-herr-079`, `6c313448`)
 
-> **Fecha**: 2026-12-26 · **Sesión**: r868 (solo lectura, sin compilar ni subagentes) · **Pasadas**: 1.ª completa (`05ae099d`), 2.ª sobre los arreglos (`9e5467f4`)
+> **Fecha**: 2026-12-26 · **Sesión**: r868 (solo lectura, sin compilar ni subagentes) · **Pasadas**: 1.ª completa (`05ae099d`), 2.ª (`9e5467f4`) y 3.ª (`6c313448`) sobre los arreglos
 > **Historias**: herramientas 079b-5 (el trozo que sale de una unión no se reutiliza) y ficha de la 079 (recuento y bloqueo)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-H1, H2 y H3 están arreglados. Quedan H4 (etiqueta de la ficha, bloquea `integrar.ps1`) y H5, que es la deuda: ya pasa en `main`, pero es el defecto que esta historia quiere quitar y se arregla en el archivo que crea.
+H4 y H5 están arreglados y la 3.ª pasada no encuentra defectos nuevos.
 
 ## Filtro sin modelo (worktree de la rama)
-- `comprobar-premisas.ps1`, sin hallazgos; `validar-docs.ps1`, 0 errores y 0 avisos; `comprobar-historia.ps1 -Rama`, **1 problema** (H4).
-- `comprobar-deuda.ps1`: EXACTAS TD-467 (historia 075) y TD-497 (historia 090), ambas M y con historia.
-- El test va antes que el arreglo (`c91cf407`, `6d7715ba`) y el refactor en su commit (`1ac9a913`).
-- He pasado los tests ya compilados de `CurveNodeBesideACrossingTests`: 108 pasan, 0 fallan, 5 omitidos (esperan a la 079). El resto de la batería, según la ficha.
-
-## Hallazgos abiertos
-
-### H4 · menor · abierto: la ficha de la 079b-5 no pasa `comprobar-historia.ps1`
-`historia-079b-5-…md`, «Evidencias»: las etiquetas son «**Verde final de los arreglos**» y «**Verde final de la primera entrega**», y el script busca `Verde final**`. Dice «Evidencias sin "Verde final" rellenado», y con eso `integrar.ps1` para. Arreglo: una etiqueta `**Verde final**` exacta, con lo demás detrás.
-
-De paso, en la ficha de la 079, CA-7b cita `RoadPlanJunctions.AddCurveCuts`, `:235-257`; hoy está en `:316`. Mejor sin líneas.
-
-### H5 · medio · abierto: se reutiliza el tramo junto al camino y lo que sigue se construye suelto, sin aviso
-`src/Simulation/Roads/RoadReuse.cs:128-139` (`IsABranch`). La cadena de trozos seguidos termina donde el siguiente se aparta del camino. Si alguna de sus cuerdas va a lo largo, se reutiliza entera, y el trozo que se aparta empieza en un nodo nuevo que no toca nada.
-
-Ejecutado con los ensamblados compilados. Camino R recto y trazo de 1,5 m desde X, en mitad de R: recto, arco de 3 m de radio hasta quedar a pocos grados de R, y 15 m rectos. Un tramo por primitiva, como los mandará la 079:
-
-| Trazo | Resultado en la rama y en `main` | El mismo en un solo tramo |
-|---|---|---|
-| 3 m a 25°, arco hasta 5°, 15 m | se aplica; camino nuevo suelto, empieza a 1,54 m de R | `NotBuildable`, `overlap` |
-| 2,2 m a 35°, arco hasta 10°, 15 m | se aplica; suelto, a 1,76 m | `NotBuildable`, `overlap` |
-| 1,5 m a 45°, arco hasta 5°, 15 m | se aplica; suelto, a 1,93 m | `NotBuildable`, `overlap` |
-
-- Las clases son `Adjusted: reused_road`, `Adjusted: reused_road` y `Buildable`: el jugador ve un trazo válido y obtiene un camino sin unir al cruce.
-- No es una regresión: la rama lo reduce. En los 124 planos partidos comunes de los barridos A y B, `main` deja 21 sueltos y la rama 11, todos ya sueltos en `main`.
-- Hoy la herramienta manda el trazo entero y sale en rojo. Al integrar la 079 pasaría a aceptarse mal, y la 075, que parte la reutilización, va después. Ninguno de sus criterios cubre este caso.
-
-**Arreglo propuesto** (sin ejecutar), en `RoadReuse.cs` y con test antes: una cadena no se reutiliza si uno de sus extremos es un nodo nuevo fuera del camino en el que sigue otro trozo del plano que se aparta. Los tres casos deberían dar `overlap`, como el trazo entero, o ser construibles si no tocan R. La misma regla vale para la cadena sin ningún extremo en R (un trazo que se arrima, va paralelo y se aparta). Tests: las tres filas, en los dos sentidos, y ese último caso; CA-3 y CA-6 siguen en verde.
+- `comprobar-premisas.ps1`, sin hallazgos; `validar-docs.ps1`, 0 errores y 0 avisos; `comprobar-historia.ps1 -Rama`, 2 historias sin problemas.
+- Los tests van antes que el arreglo (`7619c0b9` y `30f0a611`, después `7295a9cb`).
+- He pasado los tests ya compilados de `CurveNodeBesideACrossingTests`, con los dos barridos: 120 pasan, 0 fallan, 5 omitidos (esperan a la 079). El resto de la batería y SimCli, según la ficha.
 
 ## Hallazgos cerrados
-- **H1 (medio), arreglado.** `HasAChordAlong` aplica el criterio de CA-H075-0 y `RunBeside` decide la cadena como una. Las cinco filas de la 1.ª pasada salen `reused_road` y se aplican, también escritas al revés.
-- **H2 (menor), arreglado.** CA-H079b5-4 compara la clase y el conjunto exacto de motivos de los tres tramos.
-- **H3 (menor), arreglado.** CA-7b usa `Propose`, `OnThePlan` y `PlanEndGroups`; la lista antigua de archivos ya no está y el hash es el vigente.
+- **H1 (medio), H2 y H3 (menores)**: cerrados en la 2.ª pasada.
+- **H4 (menor), arreglado.** La ficha tiene su «**Verde final**» y la 079 ya no cita líneas.
+- **H5 (medio), arreglado.** Si de un nodo nuevo de un trozo reutilizado sale otro que se construye y no llega a la red junto al camino, el reutilizado también se construye y deciden las reglas de siempre (`RoadReuse.BuildWhatHoldsALooseRest`). Las tres filas de la 2.ª pasada y el trazo que solo pasa junto a R tienen test en los dos sentidos.
 
-## Comprobado en el código nuevo
-- **Frente a `main`**: ningún trazo de un solo tramo cambia (64 comparados). Los 10 planos partidos que `main` aceptaba y la rama rechaza dejaban un camino suelto en `main`: es una mejora.
-- **Recorrido de la cadena**: termina siempre, también en un anillo o en un trozo que se cierra sobre sí mismo. Se corta en los nodos con más de dos trozos y en el cambio a pasarela. Los diccionarios no se recorren, así que el orden no influye.
-- **Refactor**: `FindReused`, `WaysAlong` y `Probes` pasan a `RoadReuse` sin cambio de comportamiento.
+## Corrección de mi 2.ª pasada
+Dije que ningún trazo de un solo tramo cambiaba frente a `main`. No era cierto: el barrido de la rama encontró 94 planos, algunos de un solo tramo, que `main` unía y la rama rechazaba, por quedar movidos a un nodo de R. Está arreglado: cuentan también las cuerdas dibujadas (`HasAChordAlong`).
+
+## Comprobado en la 3.ª pasada
+Ejecutado con ensamblados ya compilados; como `main`, un `TheGrass.Simulation.dll` cuyo `Roads`, `Geometry` y `data/` son idénticos a los de `main`.
+
+| Barrido | `main` | Rama |
+|---|---|---|
+| El de la rama, 4.480 planos | 1.612 unidos, 692 sueltos, 2.176 rechazados | 0 sueltos; los 1.612 siguen unidos |
+| Otro mío, 384 planos con ángulos, separaciones y finales distintos | 82 unidos, 12 sueltos, 290 rechazados | 85 unidos, 0 sueltos, 299 rechazados; ninguno empeora |
+
+- **La tabla del test es fiel**: `JoinedBefore` coincide con `main` en los 4.480 planos.
+- **Termina y no depende del orden**: cada vuelta quita al menos una reutilización y ninguna se repone; las de una vuelta se buscan todas antes de cambiar nada. Los diccionarios no se recorren.
+- **Coste** de la vista previa (Debug, mediana de 15): con 15 trozos seguidos junto a R y uno que se aparta, 9,6 ms frente a 6,1 en `main`; con 4 y 8 trozos, 2,5 y 4,3 ms frente a 2,9 y 3,4. No es un problema.
+- **Trazo paralelo a R sin tocarlo que después se aparta** (a 1,8 m, 1,5 m de ancho): partido en tramos sale Construible como camino propio, de extremo a extremo de lo dibujado. Es lo previsto en H5 para lo que no toca R.
+- **`RoadReuse.cs`, 316 líneas**: una sola responsabilidad; no pide partirse.
+
+## Lo que queda apuntado, con destino
+- Un trazo que va junto a R y después se aparta se rechaza (`overlap` o `junction_angle`) si toca R, en vez de reutilizar la parte común: **historia 075** (TD-467, `Lista`).
+- `RoadPlanEvaluator.cs` pasa de 400 líneas (TD-497): **historia 090**.
+- CA-H079b5-5 y los 5 tests omitidos: **historia 079** (CA-H079-7d).
+- Dos decisiones `[PREGUNTA: aplicada la recomendada]` en la ficha (qué es una rama; lo que sigue no queda suelto): para el usuario al cerrar la historia.
 
 ## Recuento de la 079: 7 archivos hoy y 5 con la 041, correcto
-Corrige mi 1.ª pasada, que daba 6 y 4. `PlanEndGroups.cs` sí hace falta: sin sitio en la red ni pie, `Candidates` ordena los puntos dibujados solo por si llevan `JoinedEnd`, y un nodo del plano puede acabar en el extremo libre que lo alcanza. Hacer antes la 041 sigue siendo lo correcto. Si CA-10 pide `RoadPlanTopology.cs`, pasa a su propia historia, como dice la ficha.
+`PlanEndGroups.cs` sí hace falta: un nodo del plano puede acabar en el extremo libre que lo alcanza. Si CA-10 pide `RoadPlanTopology.cs`, pasa a su propia historia, como dice la ficha.
 
 ## Para la principal
-- Orden: H4 y H5 en la rama, repaso, integrar la 079b-5, después la 041 y después la 079.
+- Orden: integrar este informe, la 079b-5, después la 041 y después la 079.
 - Tabla de la épica al integrar: 079b-5 `Implementada`; 079 `Bloqueada (041)`, con la 041 y la 079b-5 en sus dependencias.
-- La 075 debe recontarse: su ficha cita `FindReused` en `RoadPlanTopology.cs:300-313`, que ahora es `RoadReuse.Of`.
+- La 075 debe recontarse: su ficha cita `FindReused` en `RoadPlanTopology.cs:300-313`, que ahora es `RoadReuse.Of`, y debe contar con `BuildWhatHoldsALooseRest`.
