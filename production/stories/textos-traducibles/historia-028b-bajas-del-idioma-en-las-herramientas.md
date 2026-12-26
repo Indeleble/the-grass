@@ -1,6 +1,6 @@
 # Historia 028b: Las herramientas sueltan la suscripción al idioma
 
-> **Épica**: textos-traducibles · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Integración · **Estimación**: XS
+> **Épica**: textos-traducibles · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación · **Tipo**: Integración · **Estimación**: XS
 > **Origen**: hallazgos H1 y H3 de `previa-r871-textos-028.md` (arreglo de la 028). **Paga**: sin TD (hallazgos)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada), cambio de idioma · **ADR**: ADR-0027 (aprobado)
 > **Cambia la simulación**: no. **Visible**: no (el comportamiento en pantalla no cambia).
@@ -35,3 +35,6 @@ Autorrevisión (2026-12-26), pendiente el repaso independiente. `comprobar-premi
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

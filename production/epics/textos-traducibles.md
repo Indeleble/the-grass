@@ -69,7 +69,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 026 | [Un nombre descartado de un mod no deja su género](../stories/textos-traducibles/historia-026-deuda-de-textos-de-mods.md) · deuda (TD-217, 218, 219) | Lógica | Lista | 0027 |
 | 027 | [Los fallos de textos se ven en el registro y un texto con género no bloquea el arranque](../stories/textos-traducibles/historia-027-fallos-de-textos-al-registro-y-arranque-con-genero.md) | Integración | Lista | 0027 |
 | 028 | [El reloj y el selector cambian sus textos al cambiar de idioma](../stories/textos-traducibles/historia-028-reloj-y-selector-al-cambiar-de-idioma.md) | Integración | Implementada | 0027 |
-| 028b | [Las herramientas sueltan la suscripción al idioma](../stories/textos-traducibles/historia-028b-bajas-del-idioma-en-las-herramientas.md) | Integración | Implementada | 0027 |
+| 028b | [Las herramientas sueltan la suscripción al idioma](../stories/textos-traducibles/historia-028b-bajas-del-idioma-en-las-herramientas.md) | Integración | Hecha | 0027 |
 | 028c | [Los rótulos del plano a tamaño de pantalla](../stories/textos-traducibles/historia-028c-rotulos-del-plano-a-tamano-de-pantalla.md) | Visual | Implementada | 0027 |
 | 029 | [Los rótulos del plano no se pisan entre sí](../stories/textos-traducibles/historia-029-rotulos-del-plano-que-no-se-pisan.md) (después del MVP) | Visual | Borrador | 0027 |
 
