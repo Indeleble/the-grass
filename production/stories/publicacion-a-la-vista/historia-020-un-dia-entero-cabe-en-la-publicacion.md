@@ -65,7 +65,7 @@ Los 4 de `ChunkBatchTests` fallan solo por la firma sin implementar. El de tiemp
 - `dotnet build` 0 avisos; `dotnet format --verify-no-changes` sin cambios.
 - SimCli `--seed 1 --days 1`: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`; el hash no cambia.
 
-**Deuda:** TD-339 pagada. TD-362, medida de paso: meter 16.384 trozos en el diccionario cuesta unos 0,5 ms por capa.
+**Deuda:** TD-339 pagada. TD-362, medida de paso: meter 16.384 trozos en el diccionario cuesta unos 0,5 ms por capa. El resto de la deuda de los archivos que toca la pagan en esta rama la 019 (TD-334, 335, 338, 363, 364 y 367), la 021 (TD-337) y la 022 (TD-336).
 
 **Pendiente:** repetir la medida de tiempo con la máquina en reposo. La pasada de 13,0 ms coincide con la otra sesión compilando, pero no se ha comprobado que esa sea la causa.
 

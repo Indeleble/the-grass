@@ -78,7 +78,7 @@ Con error: 19, Superado: 0, Total: 19
 **Coste** (4 km, 2048 × 2048 celdas, Release, en caliente, sonda no commiteada): cierre sin cambios 1 ms; con todo el valle cambiando, unos 25 ms. Eso no cabía en los 10 ms propios de la publicación (ADR-0010, nota del 2026-12-02; no la cubren los 50 ms de simulación del cierre). Lo arregla en esta rama la [historia 020 de publicación](../publicacion-a-la-vista/historia-020-un-dia-entero-cabe-en-la-publicacion.md), con sus cifras y sus tests.
 - Cambios que salen de medirlo: la comparación va en paralelo por filas de trozos y lee las columnas directamente; y de cada trozo se guarda una huella de 64 bits, no una copia, porque dos bytes por celda rompían el tope de 20 MB de la 029 (`Grass_InAGameOfFourKilometres_FitsItsMemory`: 27,3 MB con la copia).
 
-**Deuda:** TD-446 pagada en la rama (`GameSession.WorldStepSeconds`). TD-445 (S, `GameSession.cs`) no se puede pagar aquí: guardar los fallos de mods añade una sección al guardado y al hash, con cambio de formato y de línea base (OK del usuario). TD-437 (M) sigue en «Espera» con su disparador. Ningún disparador de las CARPETA se cumple.
+**Deuda:** TD-446 pagada en la rama (`GameSession.WorldStepSeconds`). TD-445 (S, `GameSession.cs`) no se puede pagar aquí: guardar los fallos de mods añade una sección al guardado y al hash, con cambio de formato y de línea base (OK del usuario). TD-437 (M) sigue en «Espera» con su disparador. Ningún disparador de las CARPETA se cumple. Destinos: TD-437, [montaje 043](../montaje/historia-043-motivos-de-rechazo-con-id-de-texto.md); TD-445, [guardado 019](../guardado-y-carga/historia-019-los-fallos-de-mods-se-guardan.md).
 
 **Decisiones propias:**
 - `[PREGUNTA: aplicada la recomendada]` 15 escalones (16 niveles, de 17 en 17).
