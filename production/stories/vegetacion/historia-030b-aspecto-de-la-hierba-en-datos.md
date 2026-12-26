@@ -1,11 +1,11 @@
 # Historia 030b: El aspecto de la hierba, en datos
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/vegetacion-030b-aspecto-de-la-hierba-en-datos
+> **Rama**: sesion/r842-veg-030b
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24
 
@@ -49,7 +49,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit de carga, de rechazo y de migración, en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-26): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BaseData_TerrainView_HasTheLookOfTheGrass|FullyQualifiedName~Load_GrassCurveOutOfOrder" -m:1` → 4 fallan de 4:
+
+```
+Load_GrassCurveOutOfOrder_IsRejectedNamingFileAndField (3 casos)
+  Assert.Contains() Failure: Sub-string not found
+  String:    "schema_version"
+  Not found: "h_fraction"
+BaseData_TerrainView_HasTheLookOfTheGrass
+  System.NotImplementedException (TerrainView.get_Grass, solo firma)
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

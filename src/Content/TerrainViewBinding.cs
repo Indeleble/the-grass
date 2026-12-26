@@ -43,7 +43,29 @@ public sealed record TerrainView(
     double RoadEdgeShadeFraction,
     int RoadEdgeNoiseMm,
     int RoadNoiseWavelengthMm,
-    double RoadSurfaceVariationFraction);
+    double RoadSurfaceVariationFraction)
+{
+    /// <summary>How the grass is painted on the terrain.</summary>
+    public GrassView Grass => throw new NotImplementedException();
+}
+
+/// <summary>A point of the curve from the green cover of a cell to the strength of its colour.</summary>
+/// <param name="HFraction">The green cover of the cell, h.</param>
+/// <param name="StrengthFraction">How strong the grass colour is at that cover.</param>
+public sealed record GrassStrengthPoint(double HFraction, double StrengthFraction);
+
+/// <summary>How the grass is painted on the terrain.</summary>
+/// <param name="GreenColour">The colour of green grass.</param>
+/// <param name="ParchedColour">The colour of parched grass.</param>
+/// <param name="StrengthCurve">From h to the strength of the colour, in increasing h.</param>
+/// <param name="RegionsPerFrameMax">Most regions whose greenness one frame sends to the terrain.</param>
+/// <param name="UploadsPerFrameMax">Most greenness uploads in all of them that one frame makes.</param>
+public sealed record GrassView(
+    TerrainColour GreenColour,
+    TerrainColour ParchedColour,
+    IReadOnlyList<GrassStrengthPoint> StrengthCurve,
+    int RegionsPerFrameMax,
+    int UploadsPerFrameMax);
 
 /// <summary>How the parameters of the drawn terrain are loaded from data/.</summary>
 public static class TerrainViewBinding
