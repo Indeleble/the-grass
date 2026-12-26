@@ -46,7 +46,7 @@ La rama `sesion/r691-079b` integrada. Antes que la 028 y la 029 (comparten archi
 - Lentas de `Geometry` y `Roads`: 55 superados, 0 fallan. Con las rápidas cubren toda la guarda, que tras el primer commit (`caadaa64`) se pasó además aparte: 1531 superados, 5 omitidos.
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, sin infracciones; iguales que en la 031.
 
-**Deuda**: cerradas TD-213 (`BranchAxis` y `JunctionOverlap` ya tenían archivo, `Absorb` ya no existe, `Between` baja de 30 líneas) y TD-215 (su escenario ya no se da). TD-214, TD-242 y TD-247 siguen en las historias 028, 032 y 029. TD-246 (`CompoundJunction.cs`, M, «Espera») tiene un disparador, el evaluador de caminos, que parece cumplido: destino a decidir por la principal.
+**Deuda**: cerradas TD-213 (`BranchAxis` y `JunctionOverlap` ya tenían archivo, `Absorb` ya no existe, `Between` baja de 30 líneas) y TD-215 (su escenario ya no se da). TD-214, TD-242 y TD-247 siguen en las historias 028, 032 y 029. TD-246 cerrada (m7 de la previa): su escenario ya no se da con el evaluador de caminos (motivo en el registro; comprobado por lectura). TD-247 deja de citar `JunctionBuilder.cs` (m8); TD-214 lo conserva, porque la 029 toca ahí `CoreRadius`.
 
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso independiente) · Archivos: los 5 de producción y los 2 de tests
