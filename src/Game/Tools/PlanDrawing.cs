@@ -220,11 +220,13 @@ public partial class PlanDrawing : MeshInstance3D
 
     private Label3D NewLabel()
     {
+        // It keeps its size on screen, as the warnings of the trench: a plan is looked at from high up (story 028c).
         var label = new Label3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
-            PixelSize = (float)_view.LabelPixelSizeM,
+            FixedSize = true,
+            PixelSize = (float)_view.LabelPixelSizeRatio,
             FontSize = _view.LabelFontSizePx,
             OutlineSize = _view.LabelOutlinePx,
             Visible = false,

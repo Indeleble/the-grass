@@ -92,6 +92,7 @@ public partial class ToolPanel : Control, IModalDialog
     private Control _costs = null!;
     private ToolSelector? _selector;
     private ITextCatalogue? _catalogue;
+    private LanguageSubscription? _language;
     private ToolPanelState _state = ToolPanelState.Empty;
     private ToolPanelState? _drawnState;
     private ToolKind? _drawnTool;
@@ -155,9 +156,11 @@ public partial class ToolPanel : Control, IModalDialog
 
         _selector = selector;
         _catalogue = catalogue;
-        catalogue.LanguageChanged += () => _textsStale = true;
+        _language = new LanguageSubscription(catalogue, () => _textsStale = true);
         Visible = true;
     }
+
+    public override void _ExitTree() => _language?.Dispose();
 
     /// <summary>What the panel shows of the plan from now on.</summary>
     public void SetPlanState(ToolPanelState state) => _state = state;

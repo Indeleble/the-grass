@@ -38,6 +38,7 @@ public partial class TerrainToolNode : Node3D
     private float _wheelSteps;
     private string? _written;
     private bool _ruledPanel;
+    private LanguageSubscription? _language;
 
     public override void _Ready()
     {
@@ -62,11 +63,11 @@ public partial class TerrainToolNode : Node3D
         _world = world;
         _cursor.AddThemeConstantOverride("outline_size", world.TextLook.CursorOutlinePx);
         var catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
-        catalogue.LanguageChanged += () =>
+        _language = new LanguageSubscription(catalogue, () =>
         {
             world.Sight.Refresh();
             _written = null;
-        };
+        });
         _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
         _ghostDrawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
         _input = new RoadToolInput(
@@ -120,6 +121,7 @@ public partial class TerrainToolNode : Node3D
             return;
         }
 
+        _language?.Dispose();
         _keys.KeyPressed -= OnKeyPressed;
         _keys.WheelTurned -= OnWheelTurned;
         _keys.PointerLeft -= OnPointerLeft;

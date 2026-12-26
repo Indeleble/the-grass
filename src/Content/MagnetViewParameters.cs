@@ -11,8 +11,8 @@ public sealed record MagnetViewParameters(
     TerrainColour IconColour,
     TerrainColour RefusedIconColour,
     double IconLiftM,
-    double IconSideM,
-    double LabelPixelSizeM,
+    double IconSizeRatio,
+    double LabelPixelSizeRatio,
     int LabelFontSizePx,
     int LabelOutlinePx,
     int LabelOffsetPx)
@@ -24,8 +24,8 @@ public sealed record MagnetViewParameters(
         Colour(values, "icon_colour"),
         Colour(values, "refused_icon_colour"),
         Number(values, "icon_lift_m"),
-        Number(values, "icon_side_m"),
-        Number(values, "label_pixel_size_m"),
+        Number(values, "icon_size_ratio"),
+        Number(values, "label_pixel_size_ratio"),
         Whole(values, "label_font_size_px"),
         Whole(values, "label_outline_px"),
         Whole(values, "label_offset_px"));
