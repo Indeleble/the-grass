@@ -50,7 +50,7 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 | 017 | [Bit de tablero en el marco del colono](../stories/publicacion-a-la-vista/historia-017-bit-de-tablero-en-el-marco-del-colono.md) | Lógica | Bloqueada (007) | 0010, 0014, 0018 |
 | 018 | [Volver a publicar entre pasos al cambiar el interés de la vista (en pausa)](../stories/publicacion-a-la-vista/historia-018-publicar-entre-pasos-al-cambiar-el-interes.md) | Lógica | Hecha | 018b-1b (herramientas), TD-359 |
 | 019 | [Un publicador defectuoso da error en vez de publicar mal](../stories/publicacion-a-la-vista/historia-019-un-publicador-defectuoso-da-error.md) | Lógica | Hecha | 0010 |
-| 020 | [Un día que cambia todo el mapa cabe en la publicación](../stories/publicacion-a-la-vista/historia-020-un-dia-entero-cabe-en-la-publicacion.md) | Integración | Implementada | 0010 |
+| 020 | [Un día que cambia todo el mapa cabe en la publicación](../stories/publicacion-a-la-vista/historia-020-un-dia-entero-cabe-en-la-publicacion.md) | Integración | Hecha | 0010 |
 | 021 | [Una publicación devuelta no se vuelve a leer](../stories/publicacion-a-la-vista/historia-021-una-publicacion-devuelta-no-se-vuelve-a-leer.md) | Lógica | Hecha | 0010 |
 | 022 | [Lo fusionado llega a la vista sin esperar otro paso](../stories/publicacion-a-la-vista/historia-022-lo-fusionado-llega-sin-otro-paso.md) | Lógica | Hecha | 0010 |
 
