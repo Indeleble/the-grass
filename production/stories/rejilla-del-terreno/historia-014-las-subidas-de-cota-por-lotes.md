@@ -40,6 +40,25 @@ Ninguna. La carga (`TerrainGridSaving.cs:153-166`) añade en orden y sigue usand
 - Tras el último cambio (`7b56b29f`): rápidas de `World`, `Entities` y `Architecture`, 1796 pasan; `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos.
 - SimCli (`79027324`, semilla 1, `DOTNET_PROCESSOR_COUNT=8`): día 1 12:00 `1622e6deff71784a`, el mismo que dan las fichas de `main`. La ejecución se paró después; el punto de las 24:00 no se ha comprobado. Soak corto de la tanda: pendiente de la principal.
 
+**Arreglos de `previa-r874-rejilla-014.md`** (H1, H2, H3):
+- **Fallo inicial**: `Apply_ASmallBatchAtTheStartOfALargeTable_DoesNotCopyTheRows` (`Range: (0 - 1024) Actual: 80160`), `Apply_ALargeBatchThatAddsNoRow_DoesNotCopyTheRows`, 64 valores (`Range: (0 - 4096) Actual: 81216`), y `TheSearch_FindsAChangeThroughAnInternalSetter` (`Expected: [SetterMeddler] Actual: []`). Los dos primeros quedan en la teoría `Apply_NewValuesAtTheStartOfALargeTable_DoesNotCopyTheRows`.
+- **H1**: un lote que añade o quita hasta 8 filas se aplica celda a celda, como antes; por encima se fusiona. Release, `DOTNET_TieredCompilation=0`, 10 000 filas, cambios al principio, µs por lote (celda a celda, que es lo de antes → `Apply`):
+
+| Lote | Antes del arreglo | Después |
+|---|---|---|
+| 4 valores nuevos | 0,07 → 79 | 0,08 → 0,14 |
+| 4 sin cambio | 0,07 → 5,4 | 0,07 → 0,12 |
+| 4 altas y bajas | 60 → 74 | 55 → 54 |
+| 16 valores nuevos | 0,33 → 74 | 0,30 → 0,63 |
+| 16 altas y bajas | 219 → 74 | 217 → 70 |
+| 128 altas y bajas | 1725 → 73 | 1715 → 71 |
+| 10 000 altas sobre tabla vacía (ms) | 0,35 → 0,12 | 0,33 → 0,11 |
+
+  Sin filas añadidas ni quitadas, `Apply` busca cada celda dos veces (contar y escribir): cuesta unas 2 veces lo de antes, menos de 3 µs de más con 128 celdas.
+- **H2**: `ReserveRow` recupera el cuerpo de `main`; `ReserveRows` comparte `Grow`. `TablePerformanceTests`, sobrecoste de `Append` sobre la escritura directa (tope 10 %): `bool` 14,6 % (fallaba) → −3,4 %; `Id` 0,3 % → 1,9 %.
+- **H3**: el test solo excluye los `get_`.
+- **Verde final**: rápidas de `TheGrass.sln`, 10 178 de Simulation (5 omitidas) y 2560 de Presentation, 0 fallan; lentas de `Entities`, 5 pasan; `dotnet format --verify-no-changes` limpio.
+
 **Deuda**: TD-346, TD-348 (`6be098ef`) y TD-344 (`79027324`, `7b56b29f`: test de arquitectura sobre IL) pagadas. TD-117 sigue en «Espera» (su disparador, bajar de ~1 ms por compactación, no se ha cumplido y `Compact` no se toca). Carpetas: TD-079, 080, 102, 128, 389 y 517 no se cumplen con esta rama; TD-342 (`FillStrata.cs`, no tocado): su disparador, generacion-del-mapa 020, figura `Hecha`; queda para la principal.
 
 ## Revisión de código
