@@ -93,9 +93,8 @@ public class ColonistInterpolationTests
             registry.Publish(ContextOf(step));
         }
 
-        var publication = LastOf(registry);
+        var publication = TakeMerged(registry.View);
 
-        Assert.True(publication.FirstStep < publication.Step);
         Assert.Equal(new WorldPoint(10, 10), PositionAt(publication, 0.25));
     }
 
@@ -144,18 +143,6 @@ public class ColonistInterpolationTests
     {
         var registry = Registry(Settler(path, flags));
         registry.Publish(ContextOf(1));
-        return Take(registry.View);
-    }
-
-    // With no buffer left, the later steps are merged into the one that stays; publishing again sends it.
-    private static StepPublication LastOf(PublisherRegistry registry)
-    {
-        while (registry.View.TryTakeNext(out var sent))
-        {
-            registry.View.Release(sent);
-        }
-
-        registry.PublishBetweenSteps();
         return Take(registry.View);
     }
 }

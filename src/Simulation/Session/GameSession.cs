@@ -112,6 +112,7 @@ public sealed class GameSession : ICreationWorld
         var publishers = SessionProcesses.Publishers(game, states, Terraforming, Commands, channel, order);
         publishers.Register(_systems.Water.Ceiling);
         publishers.Register(Roads.Publisher);
+        publishers.Register(Vegetation.Publisher);
         Publishers = publishers;
         Terrain = states.Terrain;
         View = publishers.View;
@@ -158,6 +159,9 @@ public sealed class GameSession : ICreationWorld
     public Calendar Calendar { get; }
 
     public ISimulationView View { get; }
+
+    /// <summary>The seconds of a world step of this game: those of its save, not of data/, when it was loaded.</summary>
+    public int WorldStepSeconds => _time.WorldStepSeconds;
 
     /// <summary>The substrate text ids, in the order the published substrate bytes point into.</summary>
     public IReadOnlyList<string> SubstrateIds => Terrain.SubstrateIds;

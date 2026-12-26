@@ -111,7 +111,6 @@ public class CalendarInterpolationTests
         var phase = StepInterpolation.Calendar(merged, merged, 0.25);
         var fromBefore = StepInterpolation.Calendar(previous: merged, current: merged, fraction: 0);
 
-        Assert.True(merged.FirstStep < merged.Step);
         Assert.Equal(PhaseOf(calendar.DateAt(13)), phase);
         Assert.Equal(phase, fromBefore);
     }
@@ -207,13 +206,7 @@ public class CalendarInterpolationTests
                 Publish(step);
             }
 
-            while (View.TryTakeNext(out var sent))
-            {
-                View.Release(sent);
-            }
-
-            _registry.PublishBetweenSteps();
-            return Take(View);
+            return TakeMerged(View);
         }
 
         private void Publish(long step) =>

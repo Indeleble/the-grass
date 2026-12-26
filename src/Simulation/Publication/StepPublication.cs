@@ -1,29 +1,38 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Time;
 
 namespace TheGrass.Simulation.Publication;
 
 /// <summary>
-/// What the view reads of one step, or of several merged ones (ADR-0010 D1 and D2). It is sealed after phase 7: from
-/// then on nobody writes it until the view gives it back, and after that nobody reads it until it is taken again.
+/// What the view reads of one step, or of several merged ones (ADR-0010 D1 and D2). It is sealed after phase 7:
+/// only the simulation opens it again, to merge a later step, while it has not left for the view. Nobody writes one
+/// that has left until the view gives it back, and after that nobody reads it until it is taken again.
 /// </summary>
 public sealed class StepPublication
 {
+    // ADR-0010 checks the use after a release in Debug. The check needs a new object for each use, which allocates.
+#if DEBUG
+    private static bool ReplacesReleased => true;
+#else
+    private static bool ReplacesReleased => false;
+#endif
+
     // One column per row type, so that a new section needs no change here and its values are always copies. State and
     // events are kept apart because merging replaces the first and keeps the second.
-    private readonly Dictionary<Type, IPublicationColumn> _state = [];
-    private readonly Dictionary<Type, IPublicationColumn> _events = [];
+    private readonly Dictionary<Type, IPublicationColumn> _state;
+    private readonly Dictionary<Type, IPublicationColumn> _events;
 
     // References to immutable objects are state too; the dirty chunks are united instead.
-    private readonly Dictionary<Type, IPublicationColumn> _shared = [];
-    private readonly ChunkDeltaSet _chunks = new();
+    private readonly Dictionary<Type, IPublicationColumn> _shared;
+    private readonly ChunkDeltaSet _chunks;
 
     // Settlers have their own columns: they are sorted and their paths are sliced.
-    private readonly PublicationColumn<ColonistFrame> _colonists = new();
-    private readonly PublicationColumn<PathVertex> _pathVertices = new();
+    private readonly PublicationColumn<ColonistFrame> _colonists;
+    private readonly PublicationColumn<PathVertex> _pathVertices;
 
     // Closed until a step opens it, so that nothing is written outside phase 7.
     private bool _sealed = true;
@@ -36,6 +45,16 @@ public sealed class StepPublication
 
     internal StepPublication()
     {
+        (_state, _events, _shared) = ([], [], []);
+        (_chunks, _colonists, _pathVertices) = (new(), new(), new());
+    }
+
+    // Takes the arrays of one that can no longer be read.
+    private StepPublication(StepPublication released)
+    {
+        (_state, _events, _shared) = (released._state, released._events, released._shared);
+        _chunks = new ChunkDeltaSet(released._chunks);
+        (_colonists, _pathVertices) = (released._colonists, released._pathVertices);
     }
 
     /// <summary>Newest step in it.</summary>
@@ -100,11 +119,17 @@ public sealed class StepPublication
         _sealed = false;
     }
 
-    internal void Add<T>(in T row)
-        where T : unmanaged => Append(_state, in row);
+    /// <summary>Throws if another publisher has written rows of the same type in it.</summary>
+    internal void Add<T>(in T row, string publisherId)
+        where T : unmanaged
+    {
+        var column = Writable<T>(_state);
+        column.Claim(publisherId);
+        column.Add(in row);
+    }
 
     internal void AddEvent<T>(in T row)
-        where T : unmanaged => Append(_events, in row);
+        where T : unmanaged => Writable<T>(_events).Add(in row);
 
     internal void AddColonist(SettlerId id, ReadOnlySpan<PathVertex> path, ColonistFrameFlags flags)
     {
@@ -121,6 +146,7 @@ public sealed class StepPublication
         where TSnapshot : SharedSnapshot
     {
         ThrowIfSealed();
+        ThrowIfUnreadable(snapshot);
         if (!_shared.TryGetValue(typeof(TSnapshot), out var column))
         {
             column = new SharedColumn<TSnapshot>();
@@ -137,10 +163,20 @@ public sealed class StepPublication
         _chunks.Put(layer, chunkIndex, version, values);
     }
 
+    internal void AddChunks<T>(
+        LayerId layer, ReadOnlyMemory<ChunkEdit> chunks, IPartitionRunner runner, ChunkFill<T> fill)
+        where T : unmanaged
+    {
+        ThrowIfSealed();
+        _chunks.PutMany(layer, chunks, runner, fill);
+    }
+
+    /// <summary>Throws <see cref="InvalidOperationException"/> if a settler is in it twice.</summary>
     internal void Seal()
     {
         _chunks.SortHeaders();
         _colonists.Writable.Sort(static (first, second) => first.Id.CompareTo(second.Id));
+        ThrowIfRepeated(_colonists.Rows);
         _sealed = true;
     }
 
@@ -155,9 +191,17 @@ public sealed class StepPublication
         _released = true;
         _chunks.Released = true;
 
-        // The view is done with the immutable objects: a large one may take its array back now.
+        // The view is done with the chunks and the immutable objects: large arrays are let go of now.
+        _chunks.Recycle();
         Clear(_shared);
     }
+
+    /// <summary>
+    /// The publication to write next in the buffer of this one, which has been released: itself or, where uses after
+    /// the release are checked, another one with its arrays. Whoever kept this one, or its chunks, then goes on
+    /// getting an error instead of the contents of another step.
+    /// </summary>
+    internal StepPublication Reused() => ReplacesReleased ? new StepPublication(this) : this;
 
     private static void Check(ReadOnlySpan<PathVertex> path)
     {
@@ -180,6 +224,32 @@ public sealed class StepPublication
         }
     }
 
+    // Sorted by id.
+    private static void ThrowIfRepeated(ReadOnlySpan<ColonistFrame> colonists)
+    {
+        for (var row = 1; row < colonists.Length; row++)
+        {
+            if (colonists[row].Id == colonists[row - 1].Id)
+            {
+                throw new InvalidOperationException(
+                    $"Settler {colonists[row].Id.Value} was published twice in the same step.");
+            }
+        }
+    }
+
+    // Snapshots are found by the type they were shared as. Daily layers are the exception: the view reads them all
+    // as the base type and tells them apart by their layer.
+    private static void ThrowIfUnreadable<TSnapshot>(TSnapshot snapshot)
+        where TSnapshot : SharedSnapshot
+    {
+        if (snapshot.GetType() != typeof(TSnapshot) && typeof(TSnapshot) != typeof(LayerSnapshot))
+        {
+            throw new ArgumentException(
+                $"A {snapshot.GetType().Name} was shared as {typeof(TSnapshot).Name}: nobody would find it by its type.",
+                nameof(snapshot));
+        }
+    }
+
     private static void Clear(Dictionary<Type, IPublicationColumn> columns)
     {
         foreach (var column in columns.Values)
@@ -198,7 +268,7 @@ public sealed class StepPublication
             ? throw new InvalidOperationException("The publication was released and cannot be read.")
             : value;
 
-    private void Append<T>(Dictionary<Type, IPublicationColumn> columns, in T row)
+    private PublicationColumn<T> Writable<T>(Dictionary<Type, IPublicationColumn> columns)
         where T : unmanaged
     {
         ThrowIfSealed();
@@ -208,7 +278,7 @@ public sealed class StepPublication
             columns.Add(typeof(T), column);
         }
 
-        ((PublicationColumn<T>)column).Add(in row);
+        return (PublicationColumn<T>)column;
     }
 
     // Checked in every build: it costs one branch and a write into a sealed publication is always a defect.

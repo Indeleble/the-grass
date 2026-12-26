@@ -1,4 +1,3 @@
-using System;
 using System.Buffers;
 
 namespace TheGrass.Simulation.Publication;
@@ -40,6 +39,9 @@ internal sealed class FullSnapshotRequest
     // True from the moment a request is met until the view stops asking.
     private bool _met;
 
+    // Whether the pending one is in a buffer that has not left for the view.
+    private bool _isWaiting;
+
     public FullSnapshot? Pending { get; private set; }
 
     /// <summary>True if a snapshot has to be built for <paramref name="interest"/>.</summary>
@@ -54,6 +56,7 @@ internal sealed class FullSnapshotRequest
         // The view asked again before the previous one reached it: that one is of no use.
         Pending?.Retire();
         Pending = snapshot;
+        _isWaiting = false;
         _met = true;
     }
 
@@ -61,5 +64,17 @@ internal sealed class FullSnapshotRequest
     {
         Pending?.Retire();
         Pending = null;
+        _isWaiting = false;
+    }
+
+    public void Waits() => _isWaiting = Pending is not null;
+
+    /// <summary>The last buffer written has left, now or before: a snapshot that was waiting in it went too.</summary>
+    public void BufferLeft()
+    {
+        if (_isWaiting)
+        {
+            Delivered();
+        }
     }
 }

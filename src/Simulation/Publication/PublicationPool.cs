@@ -10,7 +10,7 @@ namespace TheGrass.Simulation.Publication;
 /// <summary>
 /// The fixed set of publication buffers shared by the simulation and the view (ADR-0010 D2). A buffer is free, being
 /// written, ready or held by the view. The simulation always owns the one it writes, so it never waits: with no free
-/// buffer to take next, it keeps its own and merges the following step into it.
+/// buffer to take next, it keeps its own and merges the following step into it, unless the view gives one back before.
 /// </summary>
 /// <remarks>
 /// <see cref="Open"/> and <see cref="Submit"/> belong to the simulation thread; the view side may run on another one.
@@ -27,8 +27,11 @@ internal sealed class PublicationPool : ISimulationView
     private readonly Stack<StepPublication> _free = new(BufferCount);
     private readonly HashSet<StepPublication> _held = new(BufferCount);
 
-    // True while the buffer being written holds steps the view cannot get yet.
+    // True while the buffer of the simulation holds steps the view cannot get yet.
     private bool _merging;
+
+    // True from the moment a step is opened until it is whole: the view cannot be given the buffer meanwhile.
+    private bool _isBeingWritten;
 
     private readonly GameStateChannel _gameState;
 
@@ -50,13 +53,32 @@ internal sealed class PublicationPool : ISimulationView
 
     public GameStatePublication GameState => _gameState.Current;
 
-    /// <summary>True if the buffer being written holds something the view has not been given.</summary>
-    public bool HoldsUnsent => _merging;
-
-    /// <summary>Opens the buffer being written for <paramref name="step"/>.</summary>
-    public void Open(long step, WorldDate date, ImmutableArray<int> toolRegion)
+    /// <summary>True if the buffer of the simulation holds something the view has not been given.</summary>
+    public bool HoldsUnsent
     {
-        if (_merging)
+        get
+        {
+            lock (_gate)
+            {
+                return _merging;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Opens the buffer of the simulation for <paramref name="step"/>. Returns true if it still holds earlier steps,
+    /// which this one is merged into.
+    /// </summary>
+    public bool Open(long step, WorldDate date, ImmutableArray<int> toolRegion)
+    {
+        bool merges;
+        lock (_gate)
+        {
+            _isBeingWritten = true;
+            merges = _merging;
+        }
+
+        if (merges)
         {
             Writing.Merge(step, date, toolRegion);
         }
@@ -64,6 +86,8 @@ internal sealed class PublicationPool : ISimulationView
         {
             Writing.Open(step, date, toolRegion);
         }
+
+        return merges;
     }
 
     /// <summary>Closes the step and hands the buffer over to the view, if there is another one to write next.</summary>
@@ -72,6 +96,7 @@ internal sealed class PublicationPool : ISimulationView
         lock (_gate)
         {
             Writing.Seal();
+            _isBeingWritten = false;
             _merging = !_free.TryPop(out var next);
             if (next is not null)
             {
@@ -113,7 +138,18 @@ internal sealed class PublicationPool : ISimulationView
         publication.ForbidReading();
         lock (_gate)
         {
-            _free.Push(publication);
+            var reused = publication.Reused();
+            if (_merging && !_isBeingWritten)
+            {
+                // It was only waiting for this: in a pause no other step would come to send it.
+                _ready.Enqueue(Writing);
+                Writing = reused;
+                _merging = false;
+            }
+            else
+            {
+                _free.Push(reused);
+            }
         }
     }
 }

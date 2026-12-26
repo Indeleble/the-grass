@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Loop;
@@ -28,6 +27,19 @@ internal static class ViewFakes
         var registry = new PublisherRegistry();
         registry.Register(new FakePublisher(body));
         return registry;
+    }
+
+    /// <summary>Gives back what comes before the first publication of several steps, and takes that one.</summary>
+    public static StepPublication TakeMerged(ISimulationView view)
+    {
+        var publication = Take(view);
+        while (publication.FirstStep == publication.Step)
+        {
+            view.Release(publication);
+            publication = Take(view);
+        }
+
+        return publication;
     }
 
     public static StepPublication Take(ISimulationView view)

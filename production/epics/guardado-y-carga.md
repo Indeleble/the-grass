@@ -56,6 +56,7 @@ El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult
 | 016 | [Gancho de estado de mod](../stories/guardado-y-carga/historia-016-gancho-de-estado-de-mod.md) · vertical slice | Integración | Hecha | 0021, 0012 |
 | 017 | [Carpeta de usuario propia y barrido de temporales al arrancar](../stories/guardado-y-carga/historia-017-carpeta-de-usuario-y-barrido-al-arrancar.md) · `Game` | Integración | Hecha | 0025, 0012 |
 | 018 | [La cabecera y las secciones se validan enteras](../stories/guardado-y-carga/historia-018-cabecera-y-secciones-se-validan-enteras.md) · deuda (TD-372, 373, 403) | Lógica | Lista | 0012 (antes o junto a la 015) |
+| 019 | [Los fallos de mods se guardan con la partida](../stories/guardado-y-carga/historia-019-los-fallos-de-mods-se-guardan.md) · deuda (TD-445) | Integración | Bloqueada (cambia formato y hash: OK del usuario) | 0029, 0012 |
 
 Sin historia (vertical slice o de otra épica): compresión Deflate, 4 hilos y filtro F (D8); guardado en segundo plano G-2 y parada ≤ 50 ms; presupuestos completos de TR-guardado-004 con partida real (validación 6 a 8 de ADR-0012); instantánea del terreno y cambio de generador (D6, validación 9, épica del terreno); lectura del agua al guardar en el hilo principal (épica del agua); lectores de versiones anteriores y guardados de muestra (validación 11); recarga de mods de código (cargador, vertical slice).
 

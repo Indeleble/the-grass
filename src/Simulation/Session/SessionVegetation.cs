@@ -49,7 +49,11 @@ internal sealed class SessionVegetation
                 runner => MoistureToday(runner, owners.Water, game.Request.Ports.CellMoisture),
                 SessionWater.CpuPartitions()),
         ];
+        Publisher = new HerbaceousPublisher(
+            Grass, owners.Terrain.ChangeRecorder.Changes, SessionWater.CpuPartitions());
     }
+
+    public HerbaceousPublisher Publisher { get; }
 
     public HerbaceousLayer Grass { get; }
 
