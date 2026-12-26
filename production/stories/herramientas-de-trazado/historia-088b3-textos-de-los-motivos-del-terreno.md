@@ -29,13 +29,15 @@
 - [ ] `TrenchMarks.Of(plan, result)` da un `PlanPieceSet` con una pieza por trazo, cuyo contorno es el de la unión de las celdas de `StrokeBand.Cells` (las mismas que el comando), y su borde; la clase de la pieza es la de la parte del trazo en la `PlanEvaluation` (`Buildable`, `NotBuildable`; un aviso no cambia la clase). Si la unión tiene huecos o varias islas, una pieza por componente conexo. Test antes que la implementación (aserción que falla: la pieza de una zanja recta de 2 m alineada con la rejilla tiene los 4 vértices del rectángulo de sus celdas; con el eje desfasado media celda, el rectángulo es el de las dos filas, igual que las celdas del comando).
 - [ ] Lo dibujado es lo excavado: para cualquier plano de los tests, las celdas bajo `ShapeCells` de las piezas son exactamente `StrokeBand.Cells` (test de igualdad de conjuntos).
 - [x] Sin respuesta, calculando o con la consulta fallida, las piezas son `Unknown` (como en caminos).
-- [x] Una `PlanMark` por trazo con su clase, los metros del eje y las claves de texto de sus motivos por `TerrainRejectionTexts.Of`: la zanja de CA-59c lleva la de `segment_not_excavated`.
+- [ ] Una `PlanMark` por trazo con su clase, los metros del eje y las claves de texto de sus motivos por `TerrainRejectionTexts.Of`: la zanja de CA-59c lleva la de `segment_not_excavated`.
 - [ ] Fantasma (regla 18): `TrenchMarks.Ghost(plan, cursor)` da las celdas del último punto al cursor como pieza `Unknown` aparte (el `ghost: true` de `PlanDrawing` la pinta con el borde más tenue); sin trazo en curso, ninguna. No se evalúa `[PREGUNTA: aplicada la recomendada: el fantasma de caminos sí se evalúa (historia 046); en la zanja, solo se dibuja hasta que lo pida el juego]`.
 - [x] Mismas piezas mientras no cambian el plano ni la respuesta (la misma instancia, para que `PlanDrawing` no vuelva a pedir la malla, como `PlanMarkModel`).
 
-**Tests de los marcados** (precierre 2026-12-26): textos, `TerrainRejectionTextsTests` (`EveryId_HasADifferentKeyThatIsNotTheGeneralOne`, `TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`, `AnUnknownId_HasTheGeneralText`, `EveryKey_IsInEachLanguage`); dibujo, `TrenchMarksTests` (`WithoutAnAnswerOrWithAFailedQuery_ThePiecesAreUnknown`, `AMarkPerStroke_CarriesItsClassItsMetresAndTheKeysOfItsReasons`, `WhileNothingChanges_ThePiecesAreTheSameInstance`).
+**Tests de los marcados** (precierre 2026-12-26): textos, `TerrainRejectionTextsTests` (`EveryId_HasADifferentKeyThatIsNotTheGeneralOne`, `TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`, `AnUnknownId_HasTheGeneralText`, `EveryKey_IsInEachLanguage`); dibujo, `TrenchMarksTests` (`WithoutAnAnswerOrWithAFailedQuery_ThePiecesAreUnknown`, `WhileNothingChanges_ThePiecesAreTheSameInstance`).
 
 **Sin marcar:** los tres que piden las celdas de `StrokeBand.Cells` (contorno, «lo dibujado es lo excavado» y fantasma). La historia 098 los cambió a propósito: lo dibujado sigue la banda de la línea trazada (`4762b244`, `40047e5a`).
+
+**Sin marcar, además:** «una `PlanMark` por trazo» (M1 de `previa-r855-precierre`). El test que se citaba, `AMarkPerStroke_CarriesItsClassItsMetresAndTheKeysOfItsReasons`, usa un solo trazo, y los de dos trazos solo miran `Pieces`: ninguno comprueba el «por trazo». El código de hoy es correcto; falta un test que mire las dos `Marks` (clase y textos de cada una).
 
 ## Archivos
 Producción: 4 (≤ 5).
