@@ -148,7 +148,10 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         var withTheClick = new PlanStroke(
             [.. current.Points, click.Point], [.. current.Anchors, click.Anchor], [.. current.Spans, default(PlanSpan)]);
         var assembled = _assembler.Assemble([.. plan.Strokes, withTheClick]);
-        var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules));
+        var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules)) with
+        {
+            Sections = SectionSource.Of(assembled),
+        };
         var mark = new PlanMark(
             PlanMarkClass.Unknown, [CalculatingKey], [PlanCut.MetresOf(current.Points[^1]), PlanCut.MetresOf(click.Point)]);
         return new GhostCut(cut, mark, SectionsKept(plan, assembled.Plan), assembled.Plan);
@@ -263,10 +266,18 @@ internal sealed record PlanCut(
     };
 
     // The part a piece belongs to gives its class; a piece of no part of the plan, or of one with no answer, has none.
-    private static PlanMarkClass ClassOfSection(int section, PlanEvaluation? evaluation) =>
-        evaluation is not null && section >= 0 && section < evaluation.Parts.Count
-            ? ClassOf(evaluation.Parts[section].Class)
-            : PlanMarkClass.Unknown;
+    // What the tool opened is adjusted even if the evaluator gives it as built, as its mark says (story 041).
+    private PlanMarkClass ClassOfSection(int section, PlanEvaluation? evaluation)
+    {
+        if (evaluation is null || section < 0 || section >= evaluation.Parts.Count)
+        {
+            return PlanMarkClass.Unknown;
+        }
+
+        var evaluated = ClassOf(evaluation.Parts[section].Class);
+        var isAdjusted = !Sections.IsDefault && section < Sections.Length && Sections[section].IsAdjusted;
+        return isAdjusted && evaluated < PlanMarkClass.Adjusted ? PlanMarkClass.Adjusted : evaluated;
+    }
 
     // A junction takes the gravest class of the parts that reach it: those of the pieces that share a vertex with
     // it. [PREGUNTA: aplicada la recomendada — rule 3 gives the junction a state of its own, but the evaluator
