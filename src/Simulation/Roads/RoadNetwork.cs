@@ -156,6 +156,8 @@ public sealed partial class RoadNetwork
                 _replacements[row] = to;
             }
         }
+
+        Revision++;
     }
 
     /// <summary>The sections a road groups, in ascending id order.</summary>
