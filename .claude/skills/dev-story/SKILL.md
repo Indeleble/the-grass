@@ -93,6 +93,15 @@ Si el código tiene duplicación, nombres poco claros o se pasa de los umbrales 
 
 **La batería completa se pasa una sola vez, aquí,** cuando el código ya no va a cambiar (haya o no refactor): `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no se puede romper lo anterior; en una sesión en paralelo, las rápidas y las lentas de lo tocado, según `.claude/rules/sesiones.md`). Si falla, se corrige, con su commit, y se repite; si no se consigue, **INCOMPLETE**. Con refactor, su commit va aparte y después de este verde: `refactor(<epica>-NNN): …`.
 
+## Fase 7b: Lo que las revisiones devuelven más
+Repásalo sobre tu diff antes de cerrar; cada punto ha costado vueltas enteras de revisión.
+- **Textos atrasados:** comentarios, `<summary>`, criterios, cifras y «Evidencias» de la ficha que ya no describen el código final. Tras cualquier cambio posterior, vuelve a leerlos.
+- **Casos límite del mundo real:** el valor exacto del límite, los dos sentidos, el caso normal además del extremo (lotes de 4, no solo de 10.000), tras guardar y cargar, y con dos objetos vecinos.
+- **Regresión frente a `main`:** lo que antes funcionaba sigue funcionando, también en el caso que la historia no menciona.
+- **Mensajes al jugador:** cada texto es cierto en todas las situaciones en que puede salir.
+- **Especificación aprobada:** teclas, valores y nombres que pide, completos, no solo los que cita la ficha.
+- **Condiciones siempre ciertas, código muerto y métodos repetidos** que ya existían en otra clase.
+
 ## Fase 8: Verificaciones según el tipo
 - **Cambia la simulación:** avisa de que hace falta `/soak-test` antes de `/story-done`. Si existe SimCli, haz una ejecución corta con semilla fija, una sola vez al final y con `-c Release` y `DOTNET_PROCESSOR_COUNT=8` (`sesiones.md`, «Tiempos»), y anota el hash; la prueba completa es la de `/soak-test`. Antes de pedir la revisión, `tools/comprobar-antes-de-revisar.ps1`.
 - **Visual o UI:** captura con godot-mcp-runtime de la escena que toca la historia, en `production/informes/evidencias/<epica>-NNN/`. Ábrela y compárala con los criterios. Si godot-mcp-runtime no está configurado en `.mcp.json`: `Captura: NO VERIFICADA — godot-mcp-runtime sin configurar`. La revisión es del usuario; la skill no la da por hecha.
