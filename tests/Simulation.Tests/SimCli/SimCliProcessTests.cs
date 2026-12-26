@@ -208,53 +208,35 @@ public sealed class SimCliProcessTests
     // CA-B012-3
     [Trait("Category", "Slow")]
     [Fact]
-    public void Run_DataThatIsNotValid_ListsEveryErrorAndFails()
+    public void Run_DataThatIsNotValid_ListsEveryErrorAndFails() => WithDataCopy(data =>
     {
-        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
-        try
-        {
-            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
-            File.WriteAllText(Path.Combine(folder.FullName, "game", "time", "time.jsonc"), "{");
-            File.WriteAllText(Path.Combine(folder.FullName, "water", "core", "core.jsonc"), "[");
+        File.WriteAllText(Path.Combine(data, "game", "time", "time.jsonc"), "{");
+        File.WriteAllText(Path.Combine(data, "water", "core", "core.jsonc"), "[");
 
-            var run = Run("--seed", "1", "--days", "1", "--data", folder.FullName);
+        var run = Run("--seed", "1", "--days", "1", "--data", data);
 
-            Assert.NotEqual(0, run.ExitCode);
-            Assert.Contains("game/time/time.jsonc", run.Error, StringComparison.Ordinal);
-            Assert.Contains("water/core/core.jsonc", run.Error, StringComparison.Ordinal);
-            Assert.Empty(run.Lines);
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
-    }
+        Assert.NotEqual(0, run.ExitCode);
+        Assert.Contains("game/time/time.jsonc", run.Error, StringComparison.Ordinal);
+        Assert.Contains("water/core/core.jsonc", run.Error, StringComparison.Ordinal);
+        Assert.Empty(run.Lines);
+    });
 
     // CA-MON004-4: the list is one, so SimCli rejects what the game rejects, and with the same words.
     [Fact]
-    public void Run_ScheduleOffTheDayBands_FailsWithTheErrorOfTheBaseGameList()
+    public void Run_ScheduleOffTheDayBands_FailsWithTheErrorOfTheBaseGameList() => WithDataCopy(data =>
     {
-        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
-        try
-        {
-            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
-            var schedule = Path.Combine(folder.FullName, NeedsDefinitionValidator.ScheduleDataPath);
-            File.WriteAllText(schedule, File.ReadAllText(schedule).Replace("17:00", "16:00", StringComparison.Ordinal));
+        var schedule = Path.Combine(data, NeedsDefinitionValidator.ScheduleDataPath);
+        File.WriteAllText(schedule, File.ReadAllText(schedule).Replace("17:00", "16:00", StringComparison.Ordinal));
 
-            var expected = Assert.Throws<ContentLoadException>(() => BaseGameContent.Load(folder.FullName));
-            var run = Run("--seed", "1", "--days", "1", "--data", folder.FullName);
+        var expected = Assert.Throws<ContentLoadException>(() => BaseGameContent.Load(data));
+        var run = Run("--seed", "1", "--days", "1", "--data", data);
 
-            Assert.All(expected.Errors, error => Assert.Equal(DayBandsBinding.DataPath, error.File));
-            Assert.Equal(
-                expected.Errors.Select(error => $"error: {error}"),
-                run.Error.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')));
-            Assert.NotEqual(0, run.ExitCode);
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
-    }
+        Assert.All(expected.Errors, error => Assert.Equal(DayBandsBinding.DataPath, error.File));
+        Assert.Equal(
+            expected.Errors.Select(error => $"error: {error}"),
+            run.Error.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')));
+        Assert.NotEqual(0, run.ExitCode);
+    });
 
     [Fact]
     public void Run_Help_PrintsEveryOptionAndSucceeds()
@@ -273,6 +255,20 @@ public sealed class SimCliProcessTests
 
     private static string Total(string hashLine) =>
         hashLine[hashLine.IndexOf(" total=", StringComparison.Ordinal)..];
+
+    private static void WithDataCopy(Action<string> test)
+    {
+        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
+        try
+        {
+            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
+            test(folder.FullName);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
 
     // The solution builds SimCli before the tests: it is run from its own output folder.
     private static SimCliRun Run(params string[] arguments)
