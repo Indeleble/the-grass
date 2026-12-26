@@ -61,17 +61,22 @@ public static class JunctionBuilder
     internal static JunctionDraft? Prepare(
         long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
     {
+        JunctionDraft? draft;
         // Only the outline of everything together covers the road between fused nodes whatever the angles of the others.
         if (Array.Exists(ring, axis => axis.Node != ring[0].Node))
         {
-            return LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm, out reason);
+            (draft, reason) = LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm);
+
+            return draft;
         }
 
-        var draft = PrepareWithAStripEach(platformId, ring, shape, out reason);
+        draft = PrepareWithAStripEach(platformId, ring, shape, out reason);
+        if (reason == JunctionLimits.OverlapReason && Array.Exists(ring, axis => axis.EndsLoose))
+        {
+            (draft, reason) = LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm);
+        }
 
-        return reason == JunctionLimits.OverlapReason && Array.Exists(ring, axis => axis.EndsLoose)
-            ? LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm, out reason)
-            : draft;
+        return draft;
     }
 
     // Round a single node, where no road runs on top of another.

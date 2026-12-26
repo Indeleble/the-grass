@@ -16,7 +16,7 @@ internal static class LooseEndCorners
             var next = ring[(i + 1) % ring.Length];
             if (ring[i].Node != next.Node && corners[i].Tangent > 0)
             {
-                corners[i] = PastTheRoadBetween(corners[i], ring[i], next, shape, innerHalfWidthMm);
+                corners[i] = PastTheRoadBetween(corners[i], (ring[i], next), shape, innerHalfWidthMm);
             }
         }
 
@@ -27,10 +27,10 @@ internal static class LooseEndCorners
     // the road between the nodes: each has its own with that road. Where a road turns away from it at the node, the corner
     // is no more rounded than it is past the bend.
     private static Corner PastTheRoadBetween(
-        Corner corner, BranchAxis axis, BranchAxis next, JunctionShape shape, int halfWidthMm)
+        Corner corner, (BranchAxis Axis, BranchAxis Next) roads, JunctionShape shape, int halfWidthMm)
     {
-        var (way, back) = RoadBetween(axis.Node, next.Node, halfWidthMm);
-        var (own, other) = CornersWith(way, back, axis, next, shape);
+        var (axis, next) = roads;
+        var (own, other) = CornersWith(RoadBetween(axis.Node, next.Node, halfWidthMm), axis, next, shape);
         if (corner.Reach < own.Reach - own.Tangent || corner.NextReach < other.NextReach - other.Tangent)
         {
             return default;
@@ -64,9 +64,9 @@ internal static class LooseEndCorners
         new(to, new(0, from, 2 * halfWidthMm) { EndsLoose = true }));
 
     public static (Corner Own, Corner Other) CornersWith(
-        BranchAxis way, BranchAxis back, BranchAxis axis, BranchAxis next, JunctionShape shape) => (
-        JunctionBuilder.Between(axis, way, shape, innerHalfWidthMm: 0) ?? default,
-        JunctionBuilder.Between(back, next, shape, innerHalfWidthMm: 0) ?? default);
+        (BranchAxis Way, BranchAxis Back) road, BranchAxis axis, BranchAxis next, JunctionShape shape) => (
+        JunctionBuilder.Between(axis, road.Way, shape, innerHalfWidthMm: 0) ?? default,
+        JunctionBuilder.Between(road.Back, next, shape, innerHalfWidthMm: 0) ?? default);
 
     // The road at the other end may leave the edge of this one past its node: up to there it has room for a corner.
     public static BranchAxis Stretched(BranchAxis road, Int128 byMm)

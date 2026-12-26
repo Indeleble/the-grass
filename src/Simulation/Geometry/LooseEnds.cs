@@ -11,50 +11,34 @@ namespace TheGrass.Simulation.Geometry;
 /// </summary>
 internal static class LooseEnds
 {
-    public static JunctionDraft? Prepare(
-        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
+    private sealed record Round(
+        BranchAxis[] Strips, bool[] OnTop, Corner[] Corners, long[] Cuts, List<Mm2[]> Covered);
+
+    public static (JunctionDraft? Draft, string? Reason) Prepare(
+        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm)
     {
-        reason = JunctionLimits.AngleReason;
         if (CornersOf(ring, new bool[ring.Length], shape, innerHalfWidthMm) is not { } corners)
         {
-            return null;
+            return (null, JunctionLimits.AngleReason);
         }
 
         while (true)
         {
-            var strips = Array.FindAll(ring, axis => !axis.IsTakenWhole);
-            var onTop = SideBySideRoads.OnTopOf(strips, shape.ToleranceMm);
-            var stripCorners = strips.Length < 2
-                ? new Corner[strips.Length]
-                : CornersOf(strips, onTop, shape, innerHalfWidthMm);
-            if (stripCorners is null)
+            if (RoundOf(ring, corners, shape, innerHalfWidthMm) is not { } round)
             {
-                return null;
+                return (null, JunctionLimits.AngleReason);
             }
 
-            var covered = CoveredBy(ring, corners, shape, innerHalfWidthMm);
-            var cuts = CutsOf(strips, stripCorners, covered, shape.ToleranceMm);
-            SideBySideRoads.LevelCuts(strips, onTop, cuts);
-
-            var tooShort = Array.FindAll(strips, axis => cuts[Array.IndexOf(strips, axis)] >= axis.Length);
+            var tooShort = Array.FindAll(
+                round.Strips, axis => round.Cuts[Array.IndexOf(round.Strips, axis)] >= axis.Length);
             if (tooShort.Length == 0)
             {
-                reason = null;
-                DropThoseOverARoad(stripCorners, strips, onTop, ring);
-                AddStartsOnTop(covered, strips, onTop, cuts, shape.ToleranceMm);
-
-                return new(platformId, strips, onTop, stripCorners, cuts, shape.ToleranceMm)
-                {
-                    TakenWhole = Array.FindAll(ring, axis => axis.IsTakenWhole),
-                    Covered = covered,
-                };
+                return (DraftOf(platformId, ring, round, shape.ToleranceMm), null);
             }
 
             if (!Array.Exists(tooShort, axis => axis.EndsLoose))
             {
-                reason = JunctionLimits.OverlapReason;
-
-                return null;
+                return (null, JunctionLimits.OverlapReason);
             }
 
             // Without them the corners of the rest may be others.
@@ -63,6 +47,39 @@ internal static class LooseEnds
                 axis.TakeWhole();
             }
         }
+    }
+
+    // The strips that are left with those taken whole so far, or null when their corners cannot be drawn.
+    private static Round? RoundOf(BranchAxis[] ring, Corner[] corners, JunctionShape shape, int innerHalfWidthMm)
+    {
+        var strips = Array.FindAll(ring, axis => !axis.IsTakenWhole);
+        var onTop = SideBySideRoads.OnTopOf(strips, shape.ToleranceMm);
+        var stripCorners = strips.Length < 2
+            ? new Corner[strips.Length]
+            : CornersOf(strips, onTop, shape, innerHalfWidthMm);
+        if (stripCorners is null)
+        {
+            return null;
+        }
+
+        var covered = CoveredBy(ring, corners, shape, innerHalfWidthMm);
+        var cuts = CutsOf(strips, stripCorners, covered, shape.ToleranceMm);
+        SideBySideRoads.LevelCuts(strips, onTop, cuts);
+
+        return new(strips, onTop, stripCorners, cuts, covered);
+    }
+
+    private static JunctionDraft DraftOf(long platformId, BranchAxis[] ring, Round round, int toleranceMm)
+    {
+        var (strips, onTop, stripCorners, cuts, covered) = round;
+        DropThoseOverARoad(stripCorners, strips, onTop, ring);
+        covered.AddRange(StartsOnTop(strips, onTop, cuts, toleranceMm));
+
+        return new(platformId, strips, onTop, stripCorners, cuts, toleranceMm)
+        {
+            TakenWhole = Array.FindAll(ring, axis => axis.IsTakenWhole),
+            Covered = covered,
+        };
     }
 
     /// <summary>The border of the platform, anticlockwise.</summary>
@@ -124,7 +141,7 @@ internal static class LooseEnds
 
             if (ring[i].Node != next.Node)
             {
-                AddBetweenNodes(paths, ring[i], next, shape, innerHalfWidthMm);
+                AddBetweenNodes(paths, (ring[i], next), shape, innerHalfWidthMm);
             }
         }
 
@@ -133,17 +150,19 @@ internal static class LooseEnds
 
     // A road on top of another gives way to it along the border they share, also before the other one starts: there
     // the platform takes all of it. It ends short of the cut, off the start of the other strip.
-    private static void AddStartsOnTop(
-        List<Mm2[]> covered, BranchAxis[] strips, bool[] onTop, long[] cuts, int toleranceMm)
+    private static List<Mm2[]> StartsOnTop(BranchAxis[] strips, bool[] onTop, long[] cuts, int toleranceMm)
     {
         var clearance = SideBySideRoads.RoundingInTolerances * toleranceMm;
+        var starts = new List<Mm2[]>();
         for (var i = 0; i < strips.Length; i++)
         {
             if ((onTop[i] || onTop[(i + strips.Length - 1) % strips.Length]) && cuts[i] > clearance)
             {
-                covered.Add(BandOf(strips[i], cuts[i] - clearance));
+                starts.Add(BandOf(strips[i], cuts[i] - clearance));
             }
         }
+
+        return starts;
     }
 
     // Where each strip starts: past its corners and past all that the platform takes on the road, also of the other ones.
@@ -173,34 +192,48 @@ internal static class LooseEnds
     // end or, for one that runs along an edge, up to where the road bends off it.
     private static long FarthestOn(BranchAxis road, List<Mm2[]> paths, int marginMm)
     {
-        var sides = new List<Mm2>[] { [], [], [] };
-        road.AddEdge(sides[0], 0, road.Length, BranchSide.Right);
-        road.AddEdge(sides[1], 0, road.Length, BranchSide.Left);
-        sides[2].AddRange([road.PointAt(road.Length, BranchSide.Right), road.PointAt(road.Length, BranchSide.Left)]);
+        var sides = SidesOf(road);
         long farthest = 0;
         foreach (var path in paths)
         {
             for (var i = 0; i < path.Length; i++)
             {
-                if (road.Covers(path[i], marginMm))
+                var segment = (path[i], path[(i + 1) % path.Length]);
+                farthest = Math.Max(farthest, FarthestOfSegment(road, sides, segment, marginMm));
+            }
+        }
+
+        return farthest;
+    }
+
+    // Both edges of the road, from its node, and its end.
+    private static List<Mm2>[] SidesOf(BranchAxis road)
+    {
+        var sides = new List<Mm2>[] { [], [], [] };
+        road.AddEdge(sides[0], 0, road.Length, BranchSide.Right);
+        road.AddEdge(sides[1], 0, road.Length, BranchSide.Left);
+        sides[2].AddRange([road.PointAt(road.Length, BranchSide.Right), road.PointAt(road.Length, BranchSide.Left)]);
+
+        return sides;
+    }
+
+    // The same for one segment of a path: its start, what runs beside it and what crosses it.
+    private static long FarthestOfSegment(BranchAxis road, List<Mm2>[] sides, (Mm2 From, Mm2 To) segment, int marginMm)
+    {
+        var (from, to) = segment;
+        var farthest = road.Covers(from, marginMm) ? road.DistanceAlong(from) : 0;
+        foreach (var side in sides)
+        {
+            for (var k = 1; k < side.Count; k++)
+            {
+                if (k < side.Count - 1 && IsBeside(side[k], from, to, marginMm))
                 {
-                    farthest = Math.Max(farthest, road.DistanceAlong(path[i]));
+                    farthest = Math.Max(farthest, road.DistanceAlong(side[k]));
                 }
 
-                foreach (var side in sides)
+                if (PlatformOutline.CrossingOf(segment, (side[k - 1], side[k])) is { } crossing)
                 {
-                    for (var k = 1; k < side.Count; k++)
-                    {
-                        if (k < side.Count - 1 && IsBeside(side[k], path[i], path[(i + 1) % path.Length], marginMm))
-                        {
-                            farthest = Math.Max(farthest, road.DistanceAlong(side[k]));
-                        }
-
-                        if (PlatformOutline.CrossingOf((path[i], path[(i + 1) % path.Length]), (side[k - 1], side[k])) is { } crossing)
-                        {
-                            farthest = Math.Max(farthest, road.DistanceAlong(crossing));
-                        }
-                    }
+                    farthest = Math.Max(farthest, road.DistanceAlong(crossing));
                 }
             }
         }
@@ -240,11 +273,13 @@ internal static class LooseEnds
     // The road between two nodes and the corner that each of the two roads makes with it, as at any other node. So a road
     // keeps its corner whatever the other one does.
     private static void AddBetweenNodes(
-        List<Mm2[]> paths, BranchAxis axis, BranchAxis next, JunctionShape shape, int halfWidthMm)
+        List<Mm2[]> paths, (BranchAxis Axis, BranchAxis Next) roads, JunctionShape shape, int halfWidthMm)
     {
-        var (way, back) = RoadBetween(axis.Node, next.Node, halfWidthMm);
+        var (axis, next) = roads;
+        var between = RoadBetween(axis.Node, next.Node, halfWidthMm);
+        var (way, back) = between;
         paths.Add([.. BandOf(way, way.Length), next.Node]);
-        var (own, other) = CornersWith(way, back, axis, next, shape);
+        var (own, other) = CornersWith(between, axis, next, shape);
         AddRounded(paths, axis, Stretched(way, other.Tangent - other.Reach), own);
         AddRounded(paths, Stretched(back, own.Tangent - own.NextReach), next, other);
     }
