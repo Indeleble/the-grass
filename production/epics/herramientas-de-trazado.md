@@ -107,6 +107,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 121 | [Unirse a un nodo con la obra sin terminar se construye en cualquier punto de la rejilla](../stories/herramientas-de-trazado/historia-121-unirse-a-un-nodo-con-la-obra-sin-terminar.md) | Simulation | Lógica | Implementada | 114 |
 | 122 | [Mover un nodo con la obra sin empezar replanifica su encargo](../stories/herramientas-de-trazado/historia-122-mover-un-nodo-con-la-obra-sin-empezar.md) | Simulation | Lógica | Implementada | 114 |
 | 123 | [Quitar un tramo no deja a su vecino sin taludes](../stories/herramientas-de-trazado/historia-123-quitar-un-tramo-no-deja-a-su-vecino-sin-taludes.md) | Simulation | Lógica | Implementada | 114 |
+| 124 | [El nudo queda en el plano de su plataforma para todos sus tramos](../stories/herramientas-de-trazado/historia-124-el-nudo-queda-en-el-plano-de-su-plataforma.md) | Simulation | Lógica | Implementada | 121, 122 |
+| 125 | [Quitar un ramal deja a los demás del nudo con sus propias cotas](../stories/herramientas-de-trazado/historia-125-quitar-un-ramal-deja-a-los-demas-con-sus-cotas.md) | Simulation | Lógica | Implementada | 124 |
 | 042 | [Los parámetros del imán y de las guías, en datos](../stories/herramientas-de-trazado/historia-042-parametros-del-trazado-en-datos.md) | Content (datos) | Datos | Hecha | — |
 | 043 | [El imán: punto resuelto y anclas a nodos y tramos](../stories/herramientas-de-trazado/historia-043-iman-punto-resuelto-y-anclas.md) | Presentation | Lógica | Hecha | 042, 050 |
 | 044 | [El anuncio antes del clic](../stories/herramientas-de-trazado/historia-044-anuncio-antes-del-clic.md) | Presentation | Lógica | Hecha | 043 |

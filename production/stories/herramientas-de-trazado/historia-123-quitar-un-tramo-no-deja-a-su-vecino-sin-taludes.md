@@ -18,8 +18,8 @@ Tests en `tests/Simulation.Tests/Roads/SharedBanksTests.cs`, con los encargos re
 - [x] CA-H123-3: el encargo de quien no había cedido nada no cambia. — `Delete_ASectionThatMadeNoBanksForTheNext_KeepsTheOrderOfTheNext`
 
 ## Notas y decisiones
-- El vecino sin empezar cancela su encargo y pide otro con lo mismo más esos taludes, en el mismo comando (`MakeBanksAgain`). Vale para borrar, desmantelar, cancelar y mover.
-- **Límites**: si el encargo del vecino ya ha empezado no se puede sustituir hasta la [118](historia-118-cruzar-un-camino-con-la-obra-empezada.md); se queda como estaba. Si el nuevo no fuera construible, conserva el suyo.
+- El vecino sin empezar cancela su encargo y pide otro con lo mismo más esos taludes, en el mismo comando (`MakeBanksAgain`; desde la [125](historia-125-quitar-un-ramal-deja-a-los-demas-con-sus-cotas.md), `RoadSectionsAgain.LayNeighbours`). Vale para borrar, desmantelar, cancelar y mover.
+- **Límites**: si el encargo del vecino ya ha empezado no se puede sustituir hasta la [118](historia-118-cruzar-un-camino-con-la-obra-empezada.md) (CA-H118-9); se queda como estaba. Si el nuevo no fuera construible, conserva el suyo.
 - Cancelar directamente el encargo de un camino con `terraforming.cancel` no pasa por aquí: deja el tramo sin encargo, como antes.
 
 ## Archivos (3 de producción)

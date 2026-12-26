@@ -20,7 +20,7 @@ Tests en `tests/Simulation.Tests/Roads/SharedBanksTests.cs`, con los encargos re
 
 ## Notas y decisiones
 - El plano de un movimiento lleva el camino de cada tramo (`RoadPlan.Groups`) y se valora sin los encargos que sustituye (`IRoadWorkOrders.InPlaceOf`). `Validate` ensaya los encargos con `CanReplace`, como al construir.
-- **Con la obra empezada** no cambia nada: hoy ya se rechaza. Hace falta absorber los cierres, que es la [118](historia-118-cruzar-un-camino-con-la-obra-empezada.md) y terraformación 014b-4.
+- **Con la obra empezada** no cambia nada: hoy ya se rechaza. Hace falta absorber los cierres, que es la [118](historia-118-cruzar-un-camino-con-la-obra-empezada.md) (CA-H118-8) y terraformación 014b-4.
 
 ## Archivos (5 de producción)
 - src/Simulation/Roads/EditRoadHandlers.cs
