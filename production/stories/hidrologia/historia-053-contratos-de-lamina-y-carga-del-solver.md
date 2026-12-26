@@ -28,7 +28,7 @@ Tests: `tests/Simulation.Tests/Water/` (gemela) y el arnés de `WaterGpu` (parid
 ## Dependencias
 - Depende de: 002 de obras-hidráulicas integrada (cumplido), 052 (mismos archivos de la GPU). En serie con la 054 (`GpuWaterSolver.cs`).
 - Conviene antes de la 010 de obras-hidráulicas (toca `CpuWaterSolver.cs`).
-- Serie: 052 → 053 → obras-hidráulicas 011 → 012a (comparten `GpuWaterSolver.cs`; en serie, nunca en paralelo). La fila de la épica la escribe la principal al integrar.
+- Serie: 052 → 054 → 053 → obras-hidráulicas 011 → 012a (comparten `GpuWaterSolver.cs`; en serie, nunca en paralelo). La fila de la épica la escribe la principal al integrar.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
