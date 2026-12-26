@@ -1,6 +1,6 @@
 # Historia 136: Convertir un sendero en camino
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Borrador (bloqueada, ver abajo) · **Capa**: Presentación · **Tipo**: Lógica
+> **Épica**: edicion-de-caminos (`production/epics/edicion-de-caminos.md`, aplazada) · **Estado**: Aplazada (y bloqueada, ver abajo) · **Capa**: Presentación · **Tipo**: Lógica
 > **Origen**: r417 H4 (Sendero sin historia de pantalla)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 10 y 14 y Casos límite · **ADR**: ADR-0014 (aprobado); ADR-0010 (aprobado)
 > **Manifiesto de control**: 2026-12-12b

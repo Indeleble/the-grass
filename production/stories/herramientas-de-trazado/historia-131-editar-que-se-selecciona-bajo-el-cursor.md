@@ -13,12 +13,13 @@ La red tiene comandos de edición (`Roads/EditRoadCommands.cs`) y la pantalla no
 Entradas: la red publicada, el punto del suelo en milímetros, el radio de selección (lo da quien llama), `separacion_nodos_min_m`, el id del tipo pasarela y la selección actual. Solo cuentan los tramos que no están en estado final (`Cancelled`, `Split`, `Dismantled`, `Replaced`) y sus nodos. Gana la primera que se cumpla.
 
 - [ ] CA-H131-1: con un nodo dentro del radio, sale ese nodo; con dos, el más cercano y, a igual distancia, el de id menor.
-- [ ] CA-H131-2: el cursor sobre un tramo, fuera del radio de todo nodo, en un punto del eje a menos de `separacion_nodos_min_m` de un nodo, selecciona el nodo. A la separación exacta, no.
-- [ ] CA-H131-3: con un camino seleccionado (él, uno de sus tramos o uno de sus nodos), el clic sobre uno de sus tramos selecciona ese tramo.
-- [ ] CA-H131-4: el clic sobre un tramo de otro camino selecciona ese camino, no el tramo.
-- [ ] CA-H131-5: una pasarela se selecciona como pasarela (su tramo), detrás de 1 a 4.
+- [ ] CA-H131-2: el cursor sobre un tramo, fuera del radio de todo nodo, en un punto del eje (el más cercano al cursor) a menos de `separacion_nodos_min_m` de un nodo cualquiera de la red, selecciona ese nodo; con dos, el más cercano a ese punto y, a igual distancia, el de id menor. A la separación exacta, no.
+- [ ] CA-H131-3: con un camino seleccionado (él, uno de sus tramos o uno de sus nodos), el clic sobre uno de sus tramos selecciona ese tramo, también si es una pasarela de ese camino.
+- [ ] CA-H131-4: el clic sobre un tramo de otro camino, o sobre cualquier camino sin selección (el primer clic), selecciona ese camino, no el tramo.
+- [ ] CA-H131-5: una pasarela de otro camino se selecciona como pasarela (su tramo), detrás de 1 a 4.
 - [ ] CA-H131-6: en vacío no queda nada seleccionado.
 - [ ] CA-H131-7: un tramo en estado final bajo el cursor, y sus nodos sin otro tramo vivo, no se seleccionan.
+- [ ] CA-H131-8: dos tramos de la misma categoría bajo el cursor (dos caminos, o dos tramos del seleccionado): gana el de eje más cercano al cursor y, a igual distancia, el de id menor.
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` «Dentro del radio» de un tramo: la distancia del cursor a su eje es como mucho el radio más la mitad de su ancho.
@@ -29,7 +30,7 @@ Entradas: la red publicada, el punto del suelo en milímetros, el radio de selec
 - Test: `tests/Presentation.Tests/Tools/RoadEditSelectionTests.cs` (nuevo)
 
 ## Fuera de alcance
-El clic en el valle, el resaltado y la ficha del camino; la selección de nodos del plano y de planos en cola; mover, partir y borrar (132 y 133).
+Borrar (133); el clic y el resaltado en el valle (140, 141). La ficha del camino, la selección de nodos del plano y de planos en cola, mover y añadir nodos: épica `edicion-de-caminos`.
 
 ## Dependencias
 Ninguna.

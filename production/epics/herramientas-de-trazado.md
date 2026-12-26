@@ -134,7 +134,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Implementada | 018b-2a |
 | 081b | [Volver con Esc y clic derecho en el valle](../stories/herramientas-de-trazado/historia-081b-volver-con-esc-y-clic-derecho-en-el-valle.md) | Presentation + Game | UI | Implementada | 081a |
 | 082 | [Los planos que se cierran o se cruzan se dibujan enteros](../stories/herramientas-de-trazado/historia-082-los-planos-que-se-cruzan-se-dibujan-enteros.md) | Presentation | Lógica | Implementada | 040 |
-| 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Bloqueada | 078 |
+| 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Bloqueada | 078, r863 |
 | 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Lista | caminos 079b |
 | 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Lista | 081a |
 | 086 | [Puerto del plano de terreno](../stories/herramientas-de-trazado/historia-086-puerto-del-plano-de-terreno.md) | Simulation | Integración | Hecha | — |
@@ -205,7 +205,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 068c | [Un quiebro junto a un arco no se da por construible](../stories/herramientas-de-trazado/historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md) | Simulation | Lógica | Borrador | 068 |
 | 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Implementada | 065a |
 | 074 | [Los extremos del plano que se unen entre sí comparten una parada](../stories/herramientas-de-trazado/historia-074-los-extremos-que-se-unen-entre-si-comparten-una-parada.md) | Simulation | Lógica | Implementada | 069 |
-| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Bloqueada | 069, 079b, 079, 074 |
+| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Bloqueada | 069, 079b, 079, 079b-5, 074 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Partida | en 018b-2a, 018b-2b y 018b-2c |
 | 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Implementada | 018b-1b |
 | 018b-2b | [Marca «en cola» y motivo del rechazo](../stories/herramientas-de-trazado/historia-018b-2b-marca-en-cola-y-rechazo.md) | Presentation + Game | UI | Partida | en 2b-1, 2b-2 y 2b-3 |
@@ -230,15 +230,30 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Hecha | 007 |
 | 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Implementada | 027a, 026 |
 
-### Editar, Alzado y Sendero en pantalla (r417 H4, r357 m10)
+### Borrar un camino construido (r417 H4; en el MVP por decisión del usuario, 2026-12-26)
+Excepción al alcance congelado admitida por el usuario. La 080 (curva de nodo único) completa el borrado de curvas: la regla 15 ya recoge lo que su ficha daba por falta.
+
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
 | 131 | [En Editar, el clic selecciona lo que hay bajo el cursor](../stories/herramientas-de-trazado/historia-131-editar-que-se-selecciona-bajo-el-cursor.md) | Presentation | Lógica | Lista | — |
-| 132 | [En Editar, mover un nodo (r357 m10)](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md) | Presentation | Lógica | Borrador (bloqueada) | 131; ediciones acumuladas y puerto de la vista previa |
-| 133 | [En Editar, añadir un nodo, borrar y desmantelar](../stories/herramientas-de-trazado/historia-133-editar-partir-y-borrar.md) | Presentation | Lógica | Borrador (bloqueada) | 131; ediciones acumuladas |
-| 134 | [El modo en alzado y el límite de pendiente entran en el plano](../stories/herramientas-de-trazado/historia-134-el-modo-en-alzado-entra-en-el-plano.md) | Presentation | Lógica | Bloqueada (079, 100) | 079, 100 |
-| 135 | [Elegir el alzado en el panel](../stories/herramientas-de-trazado/historia-135-elegir-el-alzado-en-el-panel.md) | Game | UI | Bloqueada (134) | 134 |
-| 136 | [Convertir un sendero en camino](../stories/herramientas-de-trazado/historia-136-trazar-un-sendero.md) | Presentation | Lógica | Borrador (bloqueada) | `roads.daily` montado y desgaste publicado |
+| 137 | [Borrar un nodo de extremo o de unión](../stories/herramientas-de-trazado/historia-137-borrar-un-nodo-de-extremo-o-de-union.md) | Simulation | Lógica | Borrador (qa-tester) | 079 |
+| 138 | [Borrar un nodo de dos ramas](../stories/herramientas-de-trazado/historia-138-borrar-un-nodo-de-dos-ramas.md) | Simulation | Lógica | Borrador (qa-tester) | 137 |
+| 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Bloqueada (131, 137) | 131, 137, 079 |
+| 139 | [Datos de Editar: radio y Supr](../stories/herramientas-de-trazado/historia-139-datos-de-editar.md) | Content | Datos | Lista | — |
+| 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Bloqueada (133, 139) | 133, 139 |
+| 141 | [Editar en el valle](../stories/herramientas-de-trazado/historia-141-editar-en-el-valle.md) | Game | UI | Bloqueada (140) | 140 |
+| 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Bloqueada (141) | 141 |
+| 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Borrador (qa-tester) | 137 |
+
+### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
+| # | Historia | Estado | Épica |
+|---|---|---|---|
+| 132 | [Mover un nodo](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
+| 134 | [Alzado en el plano](../stories/herramientas-de-trazado/historia-134-el-modo-en-alzado-entra-en-el-plano.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
+| 134b | [Alzado en el montaje](../stories/herramientas-de-trazado/historia-134b-el-alzado-llega-al-montaje-y-al-fantasma.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
+| 135 | [Botones de alzado](../stories/herramientas-de-trazado/historia-135-elegir-el-alzado-en-el-panel.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
+| 135b | [Alzado en el valle](../stories/herramientas-de-trazado/historia-135b-cablear-el-alzado-en-el-valle.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
+| 136 | [Sendero](../stories/herramientas-de-trazado/historia-136-trazar-un-sendero.md) | Aplazada | [edicion-de-caminos](edicion-de-caminos.md) |
 
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
@@ -267,8 +282,6 @@ Fuera del camino más corto: la ficha (019, 020, 021a, 021b-1, 021b-2) y los mur
 
 ## Para desbloquear
 - **Cota en las piezas** (fila pendiente; prototipo `geometria-uniones`, fila G6; repaso r427, C1): la 038 y la 052 entregan y publican las piezas solo en planta. Falta adjuntar a cada vértice su altura (ADR-0016 D4 «Cota»): `JunctionElevation.VertexHeights` (geometría 012, Hecha) para las uniones y `RoadPlanElevation` para el plano, con un caso real de `ladera10`. Se escribe cuando la 052 esté hecha. Sin épica aparte.
-- **Guías al mover un nodo** (fila pendiente; prototipo `alineacion-trazado`, fila L15b; auditoría de spikes H8): las guías de la regla 11 al mover un nodo con Editar son una «propuesta sin probar», sin historia. Se escribe cuando exista la herramienta de editar nodos. Sin épica aparte.
+- **Editar (salvo borrar), alzado y guías al mover un nodo**: épica aplazada [`edicion-de-caminos`](edicion-de-caminos.md), con la [132](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md) y su bloque «Para desbloquear».
 - **Modo libre en la herramienta de caminos** (fila pendiente, auditoría de spikes y prototipo `alineacion-trazado`, fila L8): el trazo a mano alzada con las guías (paralela sin bloquear no sirve en libre: se bloquea o se escribe antes, A2) no tiene historia; la 049 aplaza CA-H049-5 hasta que exista. Se escribe cuando el modo recto y el modo curva estén en el valle (038 a 051). Sin épica aparte.
-- **Resto del alzado** (fila pendiente, regla 12; sale de la 134): teclas y rueda del límite de pendiente, altura de un nodo escrita o con cuentagotas (pide la 131) y pendiente de cada tramo en pantalla. Se escribe cuando la 135 esté hecha.
-- **Ediciones acumuladas** (132 y 133): falta decidir cómo guarda y confirma el plano varias ediciones (la regla 15 lo exige; `RoadPlan` solo lleva tramos).
 - Muros 002 y 003: además, la herramienta de terreno (086-088d; hito H3 del MVP). Al hacer la 088d se decide cómo queda la 002 (se solapa en el muro libre).
