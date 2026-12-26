@@ -199,12 +199,20 @@ internal static class ReadbackCases
         }
 
         sheets.Request(3, finishedStep: 3);
-        sheets.Clear();
-        sheets.StepFinished(3);
+        sheets.Request(4, finishedStep: null);
+        if (!Throws<InvalidOperationException>(() => sheets.Wait(4)))
+        {
+            return "a sheet asked for half way through a step was handed over";
+        }
 
-        return !sheets.TryTake(out _) && Throws<InvalidOperationException>(() => sheets.Wait(3))
-            ? null
-            : "a sheet survived starting over";
+        sheets.Clear();
+        sheets.StepFinished(4);
+
+        return !sheets.TryTake(out _)
+            && Throws<InvalidOperationException>(() => sheets.Wait(3))
+            && Throws<InvalidOperationException>(() => sheets.Wait(4))
+                ? null
+                : "a sheet or a request survived starting over";
     }
 
     // CA-HID029c-5 [PREGUNTA: aplicada la recomendada: the hash is the simulation's (029f); here, reads taken
