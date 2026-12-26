@@ -2,13 +2,19 @@
 
 Fecha: 2026-12-26 · Revisado: `main...sesion/r850-geo-031` en `d9c275d2`, solo lectura, sin `dotnet`. Sustituye a la pasada anterior (hasta `1eea19e7`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-El código no cambia comportamiento y las fichas están al día. Queda un hallazgo menor, pedido para arreglar en la rama.
+El código no cambia comportamiento y las fichas están al día. El único hallazgo que quedaba (m1) se descarta.
 
-## Hallazgo
+## m1 descartado (sesión r851, 2026-12-26)
+Motivo: no incumple ninguna norma escrita.
+- El umbral de «no más de 4 parámetros» está en `.claude/rules/codigo.md:11`, entre los umbrales orientativos de métodos, clases y complejidad. La lista de miembros de un registro posicional de datos (`JunctionDraft`, `Round`) no es la de un método.
+- `CLAUDE.md` («Calidad de código») no fija un número de parámetros. `.editorconfig` y `CodeMetricsConfig.txt` solo limitan la complejidad ciclomática (CA1502).
+- No se pide el `StripPlan` propuesto. El apartado «Hallazgo» queda como constancia; «Para el repaso» deja de aplicar.
+
+## Hallazgo (descartado)
 - **m1 · menor** · `src/Simulation/Geometry/JunctionBuilder.cs:237` (`JunctionDraft`, 6 parámetros) y `src/Simulation/Geometry/LooseEnds.cs:14` (`Round`, 5). Son registros posicionales, no métodos, así que no rompen la letra de la ficha (≤ 4 parámetros por método). Pero son las dos listas largas que quedan en la rama. Escenario: añadir un campo a `JunctionDraft` obliga a tocar `Prepare`, `DraftOf` y las construcciones de `CompoundJunction`.
   Arreglo pedido, en la rama: agrupar `OnTop`, `Corners` y `Cuts` en un registro (p. ej. `StripPlan`), con su test antes (la partición de `JunctionShapeTests` ya cubre el resultado). Así `JunctionDraft` queda en 4 y `Round` en 3–4. Sin cambio de valores.
 
@@ -21,7 +27,7 @@ El código no cambia comportamiento y las fichas están al día. Queda un hallaz
 ### Métodos de 5 parámetros: ninguno
 - Búsqueda en Geometry de la rama: ningún método con 5 o más parámetros. Las dos coincidencias de `git grep` (`StrokeBand.cs:109`, `StrokeNodes.cs:97`) son de archivos que la rama no toca.
 - La sobrecarga `Build(..., out string? reason)` ya no existe. Las tres llamadas que la ficha 027 (CA-G027-4) cita como excepción usan `BuildOrReason` (`JunctionShapeTests.cs:301` y `:333`, `JunctionContinuedBranchTests.cs:256`). La excepción de la ficha es histórica; no hay nada que pedir por ahí.
-- Lo único pendiente son los registros de m1.
+- Los registros de m1 no son métodos (ver «m1 descartado»).
 
 ### `using` sin uso (los 7 `.cs` de la rama)
 - `JunctionBuilder.cs`: `System`, `Generic` (`List`), `Linq` (`Select` en `BranchesOf`). Quitar `ModApi.Numerics` es correcto: `Mm2`, `Exact` y `GeoRound` son de `TheGrass.Simulation.Geometry`.
@@ -47,4 +53,4 @@ El código no cambia comportamiento y las fichas están al día. Queda un hallaz
 - CA-G027-3: `JunctionCorners.cs` tiene 265 líneas, igual que el diff stat.
 
 ## Para el repaso
-- Solo m1. Tras el arreglo, el revisor repasa lo cambiado y pone `Hallazgos abiertos: 0`. Batería rápida y registro: los pasa la sesión (sin `dotnet` aquí).
+- Sin repaso: m1 descartado, no hay cambios de código. Batería rápida y registro: según la sesión de la rama (sin `dotnet` aquí).
