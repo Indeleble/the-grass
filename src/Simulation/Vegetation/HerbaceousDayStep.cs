@@ -9,8 +9,8 @@ using ChunkCells = TheGrass.Simulation.World.Terrain.ChunkCells;
 namespace TheGrass.Simulation.Vegetation;
 
 /// <summary>What the grass of a map lives on.</summary>
-/// <param name="FertilityBySubstrate">In load order, as the columns of the terrain number the substrates. That of a
-/// rock is never read.</param>
+/// <param name="FertilityBySubstrate">One per substrate, in load order, as the columns of the terrain number them.
+/// That of a rock is never read.</param>
 public sealed record HerbaceousConditions(
     FreeCells FreeCells, IReadOnlyList<double> FertilityBySubstrate, HerbParameters Herb);
 
@@ -18,6 +18,10 @@ public sealed record HerbaceousConditions(
 public sealed class HerbaceousDayStep
 {
     private const int Moistures = HerbaceousLayer.FullMoisture + 1;
+
+    // Technical: the rows of chunks that run before the soil is given what they have for it. All at once, a map of
+    // 4 km whose dry grass is full would need 33 MB for it, and these need 4.
+    private const int RowsPerRound = 16;
 
     private readonly HerbaceousLayer _layer;
     private readonly FreeSoilMap _soil;
@@ -31,8 +35,15 @@ public sealed class HerbaceousDayStep
     // Scratch of one run, not state: what a cover moves in the day by what it lacks to its goal, from -FullCover on.
     private readonly short[] _moves = new short[(2 * HerbaceousLayer.FullCover) + 1];
 
+    // Scratch too: what does not fit in the dry biomass of its cell, by row of chunks of a round. Kept so as not to
+    // ask for the memory again every day.
+    private readonly (CellIndex Cell, int Units)[][] _surplus;
+    private readonly int[] _surplusCount;
+
     /// <remarks>The formulas are worked out here and once a day, and the cells look them up: with one formula per
     /// cell, a map of 4 km took three times its budget.</remarks>
+    /// <exception cref="ArgumentException">The layer is not of the shape of the ground, or there is not one fertility
+    /// per substrate.</exception>
     public HerbaceousDayStep(HerbaceousLayer layer, HerbaceousConditions conditions, IOrganicMatterInput organicMatter)
     {
         ArgumentNullException.ThrowIfNull(layer);
@@ -41,38 +52,42 @@ public sealed class HerbaceousDayStep
 
         _layer = layer;
         _soil = conditions.FreeCells.OfWholeMap();
+        ThrowIfNotOfTheGround(layer, conditions, _soil);
+
+        _surplusCount = new int[Math.Min(RowsPerRound, layer.Shape.ChunksZ)];
+        _surplus = new (CellIndex, int)[_surplusCount.Length][];
+        Array.Fill(_surplus, []);
         _herb = conditions.Herb;
         _organicMatter = organicMatter;
         _goals = GoalsOf(conditions);
     }
 
     /// <summary>Moves every cell towards the cover that its place allows today.</summary>
-    /// <param name="elapsedNaturalDays">Of the step, which on the first day are fewer.</param>
+    /// <param name="elapsedNaturalDays">Of the step, which on the first day are fewer, but never none.</param>
+    /// <param name="moisture">Asked from several threads at once: its answers must not change anything in it, not even
+    /// a cache filled at the first question.</param>
     public void Run(double elapsedNaturalDays, ICellMoisture moisture, IPartitionRunner runner)
     {
         ArgumentNullException.ThrowIfNull(moisture);
         ArgumentNullException.ThrowIfNull(runner);
+        if (!(elapsedNaturalDays > 0 && double.IsFinite(elapsedNaturalDays)))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(elapsedNaturalDays), elapsedNaturalDays, "A step takes some time.");
+        }
 
         FillMoves(HerbDecay.Over(elapsedNaturalDays, _herb));
         _soil.Refresh(runner);
 
         // One partition per row of chunks: the count comes from the map, never from the threads, and each one writes
-        // only its own cells. What goes to the soil waits until all have ended, so that its order is always the same.
-        var day = new Day(
-            moisture,
-            EffectiveMoisture.CatchUp(elapsedNaturalDays, _herb.MoistureMemoryDays),
-            new PartitionBuffers<(CellIndex Cell, int Units)>(_layer.Shape.ChunksZ));
-        runner.Run(_layer.Shape.ChunksZ, row =>
+        // only its own cells. What goes to the soil waits until its round has ended, so that it always goes by cell.
+        var day = new Day(moisture, EffectiveMoisture.CatchUp(elapsedNaturalDays, _herb.MoistureMemoryDays));
+        for (var first = 0; first < _layer.Shape.ChunksZ; first += RowsPerRound)
         {
-            for (var chunk = row * _layer.Shape.ChunksX; chunk < (row + 1) * _layer.Shape.ChunksX; chunk++)
-            {
-                RunChunk(new TerrainChunk(chunk), row, day);
-            }
-        });
-
-        foreach (var (cell, units) in day.Surplus.Combine())
-        {
-            _organicMatter.Add(cell, units);
+            var firstRow = first;
+            var rows = Math.Min(RowsPerRound, _layer.Shape.ChunksZ - firstRow);
+            runner.Run(rows, row => _surplusCount[row] = RunRowOfChunks(firstRow + row, ref _surplus[row], day));
+            GiveSurplus(rows);
         }
     }
 
@@ -89,6 +104,22 @@ public sealed class HerbaceousDayStep
             {
                 _organicMatter.Add(cell, units);
             }
+        }
+    }
+
+    private static void ThrowIfNotOfTheGround(
+        HerbaceousLayer layer, HerbaceousConditions conditions, FreeSoilMap soil)
+    {
+        if (layer.Shape != soil.Shape)
+        {
+            throw new ArgumentException($"The grass is of {layer.Shape} and the ground of {soil.Shape}.", nameof(layer));
+        }
+
+        var fertilities = conditions.FertilityBySubstrate.Count;
+        if (fertilities != soil.SubstrateCount)
+        {
+            throw new ArgumentException(
+                $"There are {fertilities} fertilities for {soil.SubstrateCount} substrates.", nameof(conditions));
         }
     }
 
@@ -123,25 +154,58 @@ public sealed class HerbaceousDayStep
         }
     }
 
-    // Hot loop: one lookup per question, and nothing worked out that is the same for many cells.
-    private void RunChunk(TerrainChunk chunk, int partition, in Day day)
+    private void GiveSurplus(int rows)
     {
+        for (var row = 0; row < rows; row++)
+        {
+            foreach (var (cell, units) in _surplus[row].AsSpan(0, _surplusCount[row]))
+            {
+                _organicMatter.Add(cell, units);
+            }
+        }
+    }
+
+    // By rows of cells and not chunk by chunk, so that the surplus comes out by growing cell (ADR-0008).
+    // The count is a local one: with one list per row, the threads wrote side by side in memory and eight took as long
+    // as one.
+    /// <returns>How many cells have a surplus.</returns>
+    private int RunRowOfChunks(int chunkRow, ref (CellIndex Cell, int Units)[] surplus, in Day day)
+    {
+        var count = 0;
         var shape = _layer.Shape;
-        var ground = _soil.GroundOf(chunk);
-        var first = ChunkCells.FirstOf(shape, chunk);
-        var at = 0;
+        var firstChunk = chunkRow * shape.ChunksX;
         for (var row = 0; row < shape.ChunkSideCells; row++)
         {
-            var start = first + (row * shape.WidthCells);
-            for (var index = start; index < start + shape.ChunkSideCells; index++)
+            for (var chunk = firstChunk; chunk < firstChunk + shape.ChunksX; chunk++)
             {
-                var cell = new CellIndex(index);
-                var felt = _layer.FollowMoisture(cell, day.Moisture.PercentAt(cell), day.CatchUp);
-                var units = MoveCover(cell, _goals[((_soil.SoilAt(cell, ground, at++) + 1) * Moistures) + felt]);
-                if (units > 0)
+                RunRowOfCells(new TerrainChunk(chunk), row, ref surplus, ref count, day);
+            }
+        }
+
+        return count;
+    }
+
+    // Hot loop: one lookup per question, and nothing worked out that is the same for many cells.
+    private void RunRowOfCells(
+        TerrainChunk chunk, int row, ref (CellIndex Cell, int Units)[] surplus, ref int count, in Day day)
+    {
+        var side = _layer.Shape.ChunkSideCells;
+        var ground = _soil.GroundOf(chunk);
+        var start = ChunkCells.FirstOf(_layer.Shape, chunk) + (row * _layer.Shape.WidthCells);
+        for (var column = 0; column < side; column++)
+        {
+            var cell = new CellIndex(start + column);
+            var felt = _layer.FollowMoisture(cell, day.Moisture.PercentAt(cell), day.CatchUp);
+            var soil = _soil.SoilAt(cell, ground, (row * side) + column);
+            var units = MoveCover(cell, _goals[((soil + 1) * Moistures) + felt]);
+            if (units > 0)
+            {
+                if (count == surplus.Length)
                 {
-                    day.Surplus.Add(partition, (cell, units));
+                    Array.Resize(ref surplus, Math.Max(side * side, 2 * count));
                 }
+
+                surplus[count++] = (cell, units);
             }
         }
     }
@@ -160,7 +224,5 @@ public sealed class HerbaceousDayStep
         return 0;
     }
 
-    /// <param name="Surplus">What does not fit in the dry biomass of its cell.</param>
-    private readonly record struct Day(
-        ICellMoisture Moisture, double CatchUp, PartitionBuffers<(CellIndex Cell, int Units)> Surplus);
+    private readonly record struct Day(ICellMoisture Moisture, double CatchUp);
 }

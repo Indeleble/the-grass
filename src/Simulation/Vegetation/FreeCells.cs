@@ -32,6 +32,8 @@ public sealed record FreeCellSources(ITerrainReader Terrain, IReadOnlyList<Subst
 
     public WorkOrders? Works { get; init; }
 
+    /// <summary>Asked cell by cell from several threads at once: its answers must not change anything in it, not even
+    /// a cache filled at the first question.</summary>
     public IRoadObstacleReader? Buildings { get; init; }
 }
 
@@ -116,6 +118,10 @@ internal sealed class FreeSoilMap
         _versionOfChunk = new long[_shape.ChunkCount];
         Array.Fill(_versionOfChunk, NeverRead);
     }
+
+    public GridShape Shape => _shape;
+
+    public int SubstrateCount => _sources.Substrates.Count;
 
     /// <summary>To be called after any change of the owners and before asking.</summary>
     public void Refresh(IPartitionRunner runner)
