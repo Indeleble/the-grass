@@ -1,39 +1,34 @@
-# Revisión previa de r855-precierre (2026-12-26, segunda pasada completa)
+# Revisión previa de r855-precierre (2026-12-26, pasada de r857)
 
-Diff `main...sesion/r855-precierre` (`55b051fb`): casillas de 033, 036, 088b3 y 119, y el informe `precierre-2026-12-26.md`. Sin `dotnet`: se han leído tests, código, `.po`, fichas e historial; no se ha ejecutado nada.
+Diff `main...sesion/r855-precierre` (`ee73fb02`): casillas de 033, 036, 088b3 y 119, y el informe `precierre-2026-12-26.md`. Sin `dotnet`: se han leído tests, código, fichas e historial; no se ha ejecutado nada.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 2
 
-El hallazgo M1 de la primera pasada (`PlanMark` por trazo) queda cerrado: la casilla está desmarcada, con el motivo escrito en la ficha y en el informe.
+Las casillas y el informe son correctos. **La rama no se puede integrar todavía** por las dos deudas de abajo.
 
-## Hallazgo
-**M2 (menor). 088b3, primera casilla: el test citado no comprueba que el texto lleve el parámetro.**
-- El criterio pide que el texto de `segment_not_excavated` «lleva el parámetro del motivo, la superficie sin excavar».
-- `TerrainRejectionTextsTests.TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres` (`:71-83`) solo mira que contenga «m²» y que no diga «cell» ni «casilla».
-- Escenario: si `data/locale/es/tools.po:200` quedara en «Tramo sin excavar (m²)», sin `{surface, number}`, el test seguiría en verde y el jugador no vería la cifra. `TrenchSightTests` usa un catálogo propio, así que no lo cubre.
-- Los dos `.po` de hoy sí llevan el parámetro: el código y los datos son correctos; falta la prueba.
-- Arreglo en la rama: añadir `Assert.Contains("{surface, number}", text)` a ese test. La otra salida es desmarcar la casilla y decir por qué.
-
-## Casillas comprobadas
+## Casillas marcadas
 | Ficha | Marcadas | Resultado |
 |---|---|---|
-| 033 | CA-1, CA-3 | Los tests existen y comprueban el criterio. |
-| 036 | CA-1, CA-2 | Correcto, en plano y en red. El radio solo decide el giro suave (`RoadPlanJunctions.cs:305-309`). CA-2 se apoya en el caso `(0, 0)` y en la batería. |
-| 088b3 | 5 | Cuatro correctas; la de los textos, M2. |
-| 119 | CA-2 a CA-5 | Correcto. CA-4 prueba la parte desmantelada; la cancelada sigue el mismo camino (`SectionEnds.cs:94-121`). |
+| 033 | CA-1, CA-3 | Los tests existen y comprueban el criterio; un fallo de `TooSteep` llega como no construible (`RoadPlanEvaluator.cs:235-245`). |
+| 036 | CA-1, CA-2 | Correcto, en plano y en red (`RoadPlanJunctions.cs:305-309`). CA-2: caso `(0, 0)`. |
+| 088b3 | 4 | Correctas. Las claves incluyen `wall_too_low` y `wall_too_high` (por reflexión sobre `WorkOrderRejections`). |
+| 119 | CA-2 a CA-5 | Correcto. En CA-4, la parte que se quita es desmantelada, no cancelada. |
 
-Las casillas sin marcar (033 CA-2, 088b3 las tres de celdas y la de marcas, 119 CA-1) coinciden con el informe.
+Las desmarcadas coinciden con el informe. M1 y M2 de las pasadas anteriores quedan cerrados como hallazgos: ninguna casilla afirma ya lo que su test no prueba.
 
-## Muestra de cinco filas LIMPIA (distintas de las de la primera pasada)
-| Historia | Comprobado | Resultado |
-|---|---|---|
-| publicación 021 | Tests `A_released_publication_*`; test antes (`ec32c36d` → `b000eb3a`); previa r844 APROBADA, 0 | Correcta |
-| terraformación 047 | Tests en `WallMaterialReservationTests`; test antes (`521d6204` → `0df5fa14`); previa r825 APROBADA, 0 | Correcta |
-| hidrología 050 | Tests citados; test antes (`bbe63091` → `131e11f9`); previa r401 APROBADA, 0; el hash sin cambio consta en `hallazgos-abiertos.md:96` | Correcta |
-| vegetación 030b | Tests en `TerrainViewDataTests`; test antes (`8d5f8747` → `2799f9cc`); previa r842 APROBADA, 0 | Correcta |
-| montaje 042 | `AbsentPorts.cs` 126 líneas; constructor de `SessionTerraforming` 30; previa r838 APROBADA, 0 | Correcta |
+## Muestra de cinco filas LIMPIA
+Publicación 019, terraformación 050c, vegetación 040, herramientas 104 e hidrología 057: los tests citados existen, el commit `test` va antes que la implementación y la previa (r844, r834, r822, r774, r845) dice APROBADA con 0. **Correctas las cinco.**
 
-## Deuda solucionable pendiente
-M2. No hay nada más apuntado por esta revisión.
+## Deuda solucionable pendiente (088b3)
+Las encontraron las revisiones anteriores; desmarcar la casilla lo deja escrito, pero no añade la prueba. La regla «Antes de integrar, todo lo solucionable» las cuenta aunque sean menores y el código de hoy sea correcto.
+1. **Textos:** `TerrainRejectionTextsTests.cs:80` no exige el parámetro. Añadir `Assert.Contains("{surface, number}", text)`.
+2. **Una marca por trazo:** `TrenchMarksTests.cs:238` usa un solo trazo. Añadir un test con dos trazos que mire la clase y los textos de cada `Mark`.
+
+Las dos caben en esta rama (dos archivos de test), con `dotnet`; después se vuelven a marcar las dos casillas. La pasada anterior daba por buena la salida de desmarcar; esta no, para la deuda. Si la principal prefiere integrar solo las fichas, necesita el sí del usuario (`-SinRevision`).
+
+## Apuntado y que no se puede cerrar ahora
+- 119 CA-1 en terreno ondulado: historia 115 (CA-H115-8).
+- 033 (excepción de TDD) y 088b3 (criterios de celdas sustituidos por la 098): decisión del usuario.
+- Vegetación 029: soak de 10 días y línea base, con el OK del usuario.
