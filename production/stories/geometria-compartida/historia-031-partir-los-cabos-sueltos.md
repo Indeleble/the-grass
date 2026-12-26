@@ -14,6 +14,7 @@ ADR-0016. La 079b-6 dejó `LooseEnds.cs` en unas 360 líneas, por encima de las 
 - src/Simulation/Geometry/LooseEnds.cs
 - src/Simulation/Geometry/LooseEndCorners.cs (nuevo)
 - src/Simulation/Geometry/JunctionBuilder.cs (las dos llamadas a `LooseEnds.Prepare`, por la previa, m3)
+- Los de la 027, que se hace en esta misma rama por los hallazgos m5 y m6 de la previa.
 
 ## Dependencias
 En serie con la 027 y la 029 (mismos tipos).
@@ -33,10 +34,10 @@ En serie con la 027 y la 029 (mismos tipos).
 - Lentas de `Geometry`: 44 superados, 0 fallan.
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, sin infracciones; los mismos que anota montaje-041 el 2026-12-26.
 
-**Deuda** (`comprobar-deuda.ps1`): 4 EXACTA, todas de `JunctionBuilder.cs`, donde solo cambian las dos llamadas de `Prepare`. TD-213, TD-214 y TD-247 ya tienen historia (027, 028 y 029). TD-215 sigue en «Espera» con un disparador (la red de caminos como estado) que parece cumplido: lo comprueba la principal. Las de carpeta no se refieren al código movido.
+**Deuda** (`comprobar-deuda.ps1`): 4 EXACTA, todas de `JunctionBuilder.cs`, donde solo cambian las dos llamadas de `Prepare`. TD-213, TD-214 y TD-247 ya tienen historia (027, 028 y 029). TD-213 y TD-215 quedan cerradas en esta rama (ficha 027). Las de carpeta no se refieren al código movido.
 
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso del revisor independiente) · Archivos: `LooseEnds.cs`, `LooseEndCorners.cs`, `JunctionBuilder.cs`
 - Sin cambio de comportamiento: mismo orden y mismas condiciones, mismos motivos (`AngleReason` si fallan las esquinas, `OverlapReason` si no cabe sin cabos), mismos recuentos y hashes. `using` de los tres `.cs` comprobados leyendo.
 - Previa `previa-r850-geo-031.md`: m1, `FarthestOn` se parte en `SidesOf` y `FarthestOfSegment`; m2, los cinco métodos quedan en 4 parámetros como mucho (`AddStartsOnTop` pasa a `StartsOnTop`, que devuelve los trazados); m3, `Prepare` se parte en `RoundOf`, `DraftOf` y `TakeWholeTheLoose` y devuelve `(Draft, Reason)`; m4, recuentos y esta sección.
-- `JunctionBuilder.cs` (501 líneas; `FromRing` y `Prepare` con 5 parámetros) es anterior a la rama y lo recoge la historia 027 (CA-G027-2 y CA-G027-3).
+- `JunctionBuilder.cs` (501 líneas; `FromRing` y `Prepare` con 5 parámetros) era anterior a la rama; m5 y m6 lo cierran aquí con la historia 027 (CA-G027-2 y CA-G027-3).
