@@ -38,11 +38,11 @@ Sesión `r855-precierre`, sobre `42b37fe0`. Sin `dotnet` ni partida: se ha compr
 | vegetación 030b | LIMPIA | |
 | vegetación 040 | LIMPIA | |
 | herramientas 055b | LIMPIA | Solo comentarios. |
-| herramientas 088b3 | **NO** | Tres criterios (contorno de celdas, «lo dibujado es lo excavado», fantasma) ya no se cumplen: la 098 los cambió. Lo resuelve anotarlos como sustituidos por la 098, con el sí del usuario. Además, «una `PlanMark` por trazo» queda sin marcar: el test citado solo usa un trazo; lo resuelve un test que compruebe las marcas de dos trazos. También queda sin marcar el criterio de los textos (M2 de la previa): antes de cerrar hay que añadir `Assert.Contains("{surface, number}", text)` en `TerrainRejectionTextsTests.TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`. |
+| herramientas 088b3 | **NO** | Tres criterios (contorno de celdas, «lo dibujado es lo excavado», fantasma) ya no se cumplen: la 098 los cambió. Lo resuelve anotarlos como sustituidos por la 098, con el sí del usuario. Los criterios de los textos y de «una `PlanMark` por trazo» (M1 y M2 de la previa) quedan cubiertos y marcados: añadidas las dos pruebas, que pasan. |
 | herramientas 104 | LIMPIA | |
 | herramientas 119 | **NO** | CA-H119-1 solo vale en llano: en terreno ondulado B puede rechazarse (`ResultChanged`; J2 sigue «Parcial»). Lo cierra la 115 (CA-H115-8). CA-2 a 5 marcados hoy. |
 
 ## Para la principal
-- Fichas con criterios marcados hoy: 033 (CA-1 y 3), 036 (CA-1 y 2), 088b3 (cuatro) y 119 (CA-2 a 5).
+- Fichas con criterios marcados hoy: 033 (CA-1 y 3), 036 (CA-1 y 2), 088b3 (seis) y 119 (CA-2 a 5).
 - Las casillas de «Definición de hecho» no se han tocado: las rellena el cierre.
 - Las `[PREGUNTA: aplicada la recomendada]` de estas fichas quedan aprobadas con el sí del cierre solo si se le enseñan al usuario (apartado 5 del triaje).
