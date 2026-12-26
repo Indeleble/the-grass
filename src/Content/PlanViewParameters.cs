@@ -23,7 +23,9 @@ public sealed record PlanViewParameters(
     TerrainColour OrbitMarkColour,
     double OrbitMarkOpacity,
     double OrbitMarkRadiusPx,
-    double OrbitMarkThicknessRatio)
+    double OrbitMarkThicknessRatio,
+    double DashLengthM,
+    double DashGapM)
 {
     // The 'plan_view' block of the drawing tools data, whose schema has already checked every field.
     internal static PlanViewParameters Typed(JsonObject values) => new(
@@ -45,5 +47,7 @@ public sealed record PlanViewParameters(
         Colour(values, "orbit_mark_colour"),
         Number(values, "orbit_mark_opacity"),
         Number(values, "orbit_mark_radius_px"),
-        Number(values, "orbit_mark_thickness_ratio"));
+        Number(values, "orbit_mark_thickness_ratio"),
+        0,
+        0);
 }
