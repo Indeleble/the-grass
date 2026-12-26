@@ -417,7 +417,8 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
     }
 
-    // CA-030b-3: a file of version 2, as the base game shipped it before 030b, gets the grass of today.
+    // CA-030b-3: a file of version 2, as the base game shipped it before 030b, gets the grass 030b shipped with. Literals,
+    // and not what data/ says, because the migration stays as it is when the look of the grass is tuned later.
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -433,13 +434,14 @@ public sealed class TerrainViewDataTests : IDisposable
         }
 
         var migrated = BaseGameContent.TerrainView(LoadWithPresentation()).Grass;
-        var current = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find())).Grass;
 
-        Assert.Equal(current.GreenColour, migrated.GreenColour);
-        Assert.Equal(current.ParchedColour, migrated.ParchedColour);
-        Assert.Equal(current.StrengthCurve, migrated.StrengthCurve);
-        Assert.Equal(current.RegionsPerFrameMax, migrated.RegionsPerFrameMax);
-        Assert.Equal(current.UploadsPerFrameMax, migrated.UploadsPerFrameMax);
+        Assert.Equal(new TerrainColour(0x5f, 0x8a, 0x3a), migrated.GreenColour);
+        Assert.Equal(new TerrainColour(0xc2, 0xad, 0x68), migrated.ParchedColour);
+        Assert.Equal(
+            [new(0, 0), new(0.12, 0.45), new(0.37, 0.75), new GrassStrengthPoint(1, 1)],
+            migrated.StrengthCurve);
+        Assert.Equal(2, migrated.RegionsPerFrameMax);
+        Assert.Equal(32, migrated.UploadsPerFrameMax);
     }
 
     // CA-030b-4
