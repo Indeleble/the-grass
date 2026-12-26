@@ -159,12 +159,9 @@ public sealed partial class TerrainGrid : ITerrainReader
 
     internal void SetRises(ReadOnlySpan<CellThickness> rises)
     {
-        foreach (var (cell, rise) in rises)
+        foreach (var cell in _obstacleRises.Apply(rises))
         {
-            if (_obstacleRises.Set(cell, rise))
-            {
-                ChangeRecorder.ReliefChanged(cell);
-            }
+            ChangeRecorder.ReliefChanged(cell);
         }
     }
 

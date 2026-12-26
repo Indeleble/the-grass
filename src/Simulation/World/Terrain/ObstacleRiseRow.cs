@@ -54,7 +54,77 @@ internal sealed class ObstacleRises
     /// <summary>Sets the rises of a batch sorted by cell in one pass over the table; of a repeated cell the
     /// last one stands.</summary>
     /// <returns>The cells whose rise changed, in cell order.</returns>
-    public IReadOnlyList<CellIndex> Apply(ReadOnlySpan<CellThickness> batch) => new CellIndex[_rows.Count * 0];
+    public IReadOnlyList<CellIndex> Apply(ReadOnlySpan<CellThickness> batch)
+    {
+        var changed = new List<CellIndex>();
+        if (batch.IsEmpty)
+        {
+            return changed;
+        }
+
+        // The rows before the first cell of the batch stay where they are.
+        var first = SortedKeys.FirstAtLeast(_cells.Values, batch[0].Cell.Value);
+        var merged = Merged(_rows.Values[first..], batch, changed);
+        if (changed.Count > 0)
+        {
+            ReplaceFrom(first, merged);
+        }
+
+        return changed;
+    }
+
+    private static List<ObstacleRiseRow> Merged(
+        ReadOnlySpan<ObstacleRiseRow> rows, ReadOnlySpan<CellThickness> batch, List<CellIndex> changed)
+    {
+        var merged = new List<ObstacleRiseRow>(rows.Length + batch.Length);
+        var row = 0;
+        var next = 0;
+        while (next < batch.Length)
+        {
+            var cell = batch[next].Cell;
+            while (row < rows.Length && rows[row].Cell.Value < cell.Value)
+            {
+                merged.Add(rows[row++]);
+            }
+
+            var rise = row < rows.Length && rows[row].Cell == cell ? rows[row++].Rise : 0;
+            var hasChanged = false;
+            for (; next < batch.Length && batch[next].Cell == cell; next++)
+            {
+                hasChanged |= batch[next].Units != rise;
+                rise = batch[next].Units;
+            }
+
+            if (rise != 0)
+            {
+                merged.Add(new ObstacleRiseRow(cell, rise));
+            }
+
+            if (hasChanged)
+            {
+                changed.Add(cell);
+            }
+        }
+
+        merged.AddRange(rows[row..]);
+
+        return merged;
+    }
+
+    private void ReplaceFrom(int first, List<ObstacleRiseRow> rows)
+    {
+        var replaced = _rows.Count - first;
+        var added = Math.Max(0, rows.Count - replaced);
+        _cells.ReserveRows(added);
+        _rows.ReserveRows(added);
+        _cells.RemoveRange(first, replaced);
+        _rows.RemoveRange(first, replaced);
+        foreach (var row in rows)
+        {
+            _cells.Append(row.Cell.Value);
+            _rows.Append(row);
+        }
+    }
 
     public ChunkRows<ObstacleRiseRow> In(GridShape shape, TerrainChunk chunk) =>
         new(_cells.Values, _rows.Values, shape, chunk);

@@ -30,6 +30,7 @@ Ninguna. La carga (`TerrainGridSaving.cs:153-166`) añade en orden y sigue usand
 - `Apply_RandomBatches_MatchSettingEveryCellInTurn`: `Collections differ. Expected: [CellIndex { Value = 37 }] Actual: []`
 - `Apply_ABatch_MergesItAndReturnsTheChangedCellsInOrder`: `Collections differ` (la tabla no cambia).
 
+**Medida (CA-H014-4)**: 10 000 altas intercaladas sobre 10 000 filas, mapa de 256×256, Release, `TerrainEditor.Apply` entero (ordenar incluido), mediana de 7 pasadas en el mismo proceso, con la prueba temporal que no se confirma: antes 11,2 ms · después 5,2 ms.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -55,18 +55,19 @@ internal sealed class ColumnStorage<T>
     /// Makes room for one more row without adding it. Whoever writes several storages at once
     /// reserves in all of them first, so that a failed allocation leaves none of them changed.
     /// </summary>
-    public void ReserveRow()
+    public void ReserveRow() => ReserveRows(1);
+
+    /// <summary>Makes room for <paramref name="rows"/> more rows without adding them.</summary>
+    public void ReserveRows(int rows)
     {
-        if (Count * Width == _values.Length)
+        var needed = checked(Count + rows);
+        if (checked(needed * Width) > _values.Length)
         {
             _beforeGrowth?.Invoke();
-            var capacityRows = Math.Max(InitialCapacityRows, checked(Count * 2));
+            var capacityRows = Math.Max(needed, Math.Max(InitialCapacityRows, checked(Count * 2)));
             Array.Resize(ref _values, checked(capacityRows * Width));
         }
     }
-
-    /// <summary>Makes room for <paramref name="rows"/> more rows without adding them.</summary>
-    public void ReserveRows(int rows) => ReserveRow();
 
     /// <summary>
     /// Inserts one row at <paramref name="row"/>, which may be <see cref="Count"/>; that row and the
