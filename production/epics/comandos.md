@@ -56,6 +56,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 018 | [La variante de lote es un valor](../stories/comandos/historia-018-la-variante-de-lote-es-un-valor.md) · M | Lógica | Hecha | 0003 |
 | 019 | [Entradas y salidas de recursos sin texto ni clases](../stories/comandos/historia-019-entradas-y-salidas-sin-texto-ni-clases.md) · M | Lógica | Hecha | 0003 |
 | 020 | [La repetición del registro es fiel y el cierre diferido no se pierde al cargar](../stories/comandos/historia-020-repeticion-del-registro-y-cierre-diferido-al-cargar.md) · M | Lógica | Lista | 0002, 0003 |
+| 021 | [La huella del plano tiene versión y no genera basura](../stories/comandos/historia-021-huella-del-plano-con-version-y-sin-basura.md) · S | Lógica | Bloqueada (herramientas 112) | 0003, 0016, 0002 |
 
 Notas de la división (2026-12-03):
 - Las historias 012 y 013 esperan a la 001 de bucle-y-hash (escritor canónico); la 014, al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`); la 015, a numeros-exactos 011.
