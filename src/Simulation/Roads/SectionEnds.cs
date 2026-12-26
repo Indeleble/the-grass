@@ -5,6 +5,32 @@ using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
 
+/// <summary>The smallest box of the map that holds an axis, to leave out what cannot meet it. Its sides are part of it.</summary>
+internal readonly record struct AxisBox(int MinX, int MinZ, int MaxX, int MaxZ)
+{
+    public static AxisBox Of(ReadOnlySpan<Mm2> axis)
+    {
+        var box = Of(axis[0], axis[^1]);
+        foreach (var vertex in axis)
+        {
+            box = new(
+                Math.Min(box.MinX, vertex.X), Math.Min(box.MinZ, vertex.Z), Math.Max(box.MaxX, vertex.X), Math.Max(box.MaxZ, vertex.Z));
+        }
+
+        return box;
+    }
+
+    public static AxisBox Of(Mm2 from, Mm2 to) =>
+        new(Math.Min(from.X, to.X), Math.Min(from.Z, to.Z), Math.Max(from.X, to.X), Math.Max(from.Z, to.Z));
+
+    public bool Meets(AxisBox other) =>
+        MinX <= other.MaxX && other.MinX <= MaxX && MinZ <= other.MaxZ && other.MinZ <= MaxZ;
+
+    public bool IsWithin(Mm2 point, int distanceMm) =>
+        point.X >= (long)MinX - distanceMm && point.X <= (long)MaxX + distanceMm
+        && point.Z >= (long)MinZ - distanceMm && point.Z <= (long)MaxZ + distanceMm;
+}
+
 /// <summary>A plan section and what it is resolved against: the network, the rules and the other sections of the plan.</summary>
 internal sealed class SectionContext
 {
@@ -15,6 +41,7 @@ internal sealed class SectionContext
         Rules = rules;
         Plan = plan;
         PlanAxes = planAxes;
+        PlanBoxes = [.. planAxes.Select(axis => AxisBox.Of(axis))];
         Index = index;
         Section = plan.Sections[index];
         Axis = planAxes[index];
@@ -31,6 +58,9 @@ internal sealed class SectionContext
 
     /// <summary>The sampled axes of every section of the plan.</summary>
     public Mm2[][] PlanAxes { get; }
+
+    /// <summary>The box of each of <see cref="PlanAxes"/>.</summary>
+    public AxisBox[] PlanBoxes { get; }
 
     /// <summary>The index of this section in the plan.</summary>
     public int Index { get; }
@@ -144,6 +174,9 @@ internal sealed class SectionEnds
     // leave it (the magnet) go on from each other up to that far off the road they cross.
     private const int OnAStreetSquaredMm2 = 2;
 
+    // No less than the root of OnAStreetSquaredMm2.
+    private const int OnAStreetMm = 2;
+
     private readonly SectionContext _section;
 
     public SectionEnds(SectionContext section)
@@ -215,13 +248,25 @@ internal sealed class SectionEnds
             }
         }
 
-        var street = RoadPlanEndJoins.OnThePlan(
-            _section,
-            point.Position,
-            (other, foot) => RoadPlanTopology.SquaredDistance(point.Position, foot) <= OnAStreetSquaredMm2 && JoinedEndAt(other, foot) is null);
-
         return new(new(
-            point, JoinedEnd: next, Interior: street is { } road ? new(road.Section, point.Position) : null, IsPlanNode: true));
+            point, JoinedEnd: next, Interior: StreetAt(point.Position, next) is { } street ? new(street, point.Position) : null, IsPlanNode: true));
+    }
+
+    // The other section of the plan that passes through a node of it. Most nodes are in the box of none but the two that
+    // meet there, whose ends are no street.
+    private int? StreetAt(Mm2 node, int next)
+    {
+        var boxes = _section.PlanBoxes;
+        if (!Enumerable.Range(0, boxes.Length).Any(other =>
+            other != _section.Index && other != next / 2 && boxes[other].IsWithin(node, OnAStreetMm)))
+        {
+            return null;
+        }
+
+        return RoadPlanEndJoins.OnThePlan(
+            _section,
+            node,
+            (other, foot) => RoadPlanTopology.SquaredDistance(node, foot) <= OnAStreetSquaredMm2 && JoinedEndAt(other, foot) is null)?.Section;
     }
 
     private Proposal Propose(StrokePoint point, Touch? startTouch)
