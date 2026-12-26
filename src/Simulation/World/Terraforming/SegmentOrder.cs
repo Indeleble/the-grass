@@ -16,6 +16,14 @@ public enum OrderStepKind
 /// <param name="Id">The wall or the segment, according to the kind.</param>
 public readonly record struct OrderStep(OrderStepKind Kind, int Id);
 
+/// <summary>The walls of an order that wait for stone, and the cuts of the order that give it.</summary>
+/// <param name="Walls">Ids of walls.</param>
+/// <param name="RockCuts">Ids of cut segments, whether or not they give all the stone the walls ask for.</param>
+public sealed record StoneWait(IReadOnlySet<int> Walls, IReadOnlySet<int> RockCuts)
+{
+    public static StoneWait None { get; } = new(new HashSet<int>(), new HashSet<int>());
+}
+
 /// <summary>The minimum order of the works of an order (terraforming, rule 3).</summary>
 /// <remarks>
 /// One canonical sequence that respects it, the one the validation mode runs: clearings, walls, cuts and
@@ -24,9 +32,13 @@ public readonly record struct OrderStep(OrderStepKind Kind, int Id);
 /// </remarks>
 public static class SegmentOrder
 {
-    public static IReadOnlyList<OrderStep> Of(SegmentPlan plan, ReadOnlySpan<int> wallIds)
+    public static IReadOnlyList<OrderStep> Of(SegmentPlan plan, ReadOnlySpan<int> wallIds) =>
+        Of(plan, wallIds, StoneWait.None);
+
+    public static IReadOnlyList<OrderStep> Of(SegmentPlan plan, ReadOnlySpan<int> wallIds, StoneWait stone)
     {
         ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(stone);
 
         int[] walls = [.. wallIds];
         Array.Sort(walls);
