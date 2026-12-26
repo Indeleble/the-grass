@@ -29,6 +29,13 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
     private const int BudgetThreads = 8;
     private const double BudgetMs = 15;
 
+    // Derived memory, on the dearest ground: two substrates in every chunk.
+    private const long BudgetBytes = 7_000_000;
+
+    // On top of it, once some dry layer is full. It is kept from one day to the next.
+    private const long SurplusBudgetBytes = 9_000_000;
+    private const long LaterDayBudgetBytes = 100_000;
+
     private const int Rounds = 11;
     private const int WarmUpPasses = 4;
     private static readonly TimeSpan PromotionPause = TimeSpan.FromMilliseconds(250);
@@ -56,9 +63,68 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
         var many = Measure(world, moist, dry, pool, Rounds);
         var one = Measure(world, moist, dry, new PooledPartitionRunner(1), Rounds);
 
+        // Years later, when no cell can take more dry grass and all that withers goes to the soil.
+        Array.ForEach(world.Cells, cell => FillDry(world.Layer, cell));
+        Measure(world, moist, dry, pool, rounds: WarmUpPasses);
+        var manyFull = Measure(world, moist, dry, pool, Rounds);
+        var oneFull = Measure(world, moist, dry, new PooledPartitionRunner(1), Rounds);
+
         output.WriteLine($"8 threads: growing_ms={many.Growing:F2} withering_ms={many.Withering:F2}");
         output.WriteLine($"1 thread: growing_ms={one.Growing:F2} withering_ms={one.Withering:F2}");
+        output.WriteLine($"withering_with_the_dry_full_ms: 8 threads={manyFull.Withering:F2} 1={oneFull.Withering:F2}");
         Assert.InRange(Math.Max(many.Growing, many.Withering), 0, BudgetMs);
+        Assert.InRange(manyFull.Withering, 0, BudgetMs);
+    }
+
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void WholeMap_FitsItsMemory()
+    {
+        var world = new HerbaceousDayStepTests.Meadow(
+            Shape,
+            substrateAt: cell => cell.Value % 2 == 0 ? HerbaceousDayStepTests.Loam : HerbaceousDayStepTests.Clay,
+            organicMatter: new OrganicMatterTally());
+        var dry = Everywhere(10);
+        using var runner = new PartitionRunner(1);
+
+        // Setting the sources makes the step anew.
+        var derived = AllocatedIn(() =>
+        {
+            world.Sources = world.Sources with { };
+            world.Step.Run(HerbaceousGrowthTests.DailyStep, dry, runner);
+        });
+        foreach (var cell in world.Cells)
+        {
+            FillDry(world.Layer, cell);
+            world.Layer.Grow(cell, HerbaceousLayer.FullCover - world.Layer.CoverAt(cell));
+        }
+
+        var firstSurplus = AllocatedIn(() => world.Step.Run(HerbaceousGrowthTests.DailyStep, dry, runner));
+        var laterSurplus = AllocatedIn(() => world.Step.Run(HerbaceousGrowthTests.DailyStep, dry, runner));
+
+        output.WriteLine($"derived_bytes={derived} first_surplus_bytes={firstSurplus} later_bytes={laterSurplus}");
+        Assert.InRange(derived, 0, BudgetBytes);
+        Assert.InRange(firstSurplus, 0, SurplusBudgetBytes);
+        Assert.InRange(laterSurplus, 0, LaterDayBudgetBytes);
+    }
+
+    private static long AllocatedIn(Action action)
+    {
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        action();
+
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    // Whatever cover it had goes too.
+    private static void FillDry(HerbaceousLayer layer, CellIndex cell)
+    {
+        layer.Wither(cell, layer.CoverAt(cell));
+        while (layer.DryAt(cell) < ushort.MaxValue)
+        {
+            layer.Grow(cell, HerbaceousLayer.FullCover);
+            layer.Wither(cell, HerbaceousLayer.FullCover);
+        }
     }
 
     // Days that green and days that wither by turns, so that every cell changes in all of them.
@@ -108,7 +174,7 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
     private static HerbaceousDayStepTests.Meadow Busy()
     {
         var fills = Square(new GridCell(200, 200), 150).Select(cell => new FillStratumRow(cell, 1, 5_000, HasSoil: true));
-        var world = new HerbaceousDayStepTests.Meadow(Shape, substrateAt: PatchAt, fills: [.. fills]);
+        var world = new HerbaceousDayStepTests.Meadow(Shape, substrateAt: PatchAt, fills: [.. fills], organicMatter: new OrganicMatterTally());
         new TerrainEditor(world.Terrain).Apply(TerrainEdit.ObstacleRise(
             Square(new GridCell(600, 100), 50).Select(cell => new CellThickness(cell, 10_000)).ToArray()));
         foreach (var cell in Square(new GridCell(100, 600), 20))

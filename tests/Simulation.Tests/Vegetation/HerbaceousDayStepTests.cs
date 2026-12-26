@@ -38,6 +38,9 @@ public sealed class HerbaceousDayStepTests
 
     private static readonly GridShape Small = new(Side, Side, Side);
 
+    // Several chunks each way, and not as many of one as of the other.
+    private static readonly GridShape Chunked = new(4 * Side, 3 * Side, Side);
+
     private static readonly CellIndex Cell = new(37);
     private static readonly CellIndex Other = new(38);
 
@@ -153,6 +156,46 @@ public sealed class HerbaceousDayStepTests
         Assert.Throws<ArgumentOutOfRangeException>(() => world.Run(days: 1));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void Run_OfNoRealTime_ThrowsAndMovesNothing(double elapsedNaturalDays)
+    {
+        var world = new Meadow(Small);
+        world.Settle(30);
+        world.Layer.Grow(Cell, 5);
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => world.Step.Run(elapsedNaturalDays, world.Moisture, new WatchedRunner()));
+
+        Assert.Equal((5, 0), (world.Layer.CoverAt(Cell), world.Layer.CoverAt(Other)));
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void New_WithoutOneFertilityPerSubstrate_Throws(int fertilities)
+    {
+        var world = new Meadow(Small);
+        var conditions = new HerbaceousConditions(
+            new FreeCells(world.Sources), [.. Enumerable.Repeat(25.0, fertilities)], Herb);
+
+        Assert.Throws<ArgumentException>(() => new HerbaceousDayStep(world.Layer, conditions, world.Soil));
+    }
+
+    // As many cells, so that only the shape tells them apart.
+    [Fact]
+    public void New_WithALayerOfAnotherShape_Throws()
+    {
+        var world = new Meadow(Chunked);
+        var conditions = new HerbaceousConditions(new FreeCells(world.Sources), [25, 25, 0, 25], Herb);
+        var layer = new HerbaceousLayer(new GridShape(Chunked.HeightCells, Chunked.WidthCells, Side));
+
+        Assert.Throws<ArgumentException>(() => new HerbaceousDayStep(layer, conditions, world.Soil));
+    }
+
     [Fact]
     public void Run_OnEachSubstrate_TendsToWhatItsFertilityAllows()
     {
@@ -197,10 +240,13 @@ public sealed class HerbaceousDayStepTests
 
         world.Run(days: 1, threads);
 
+        // A day covers 1 - e^(-0.05 * 6.0875) of the way to 3000 on loam and to 375 on gravel.
         var free = new FreeCells(world.Sources);
         Assert.All(taken, cell => Assert.False(free.IsFree(cell)));
-        Assert.All(world.Cells, cell => Assert.Equal(free.IsFree(cell), world.Layer.CoverAt(cell) > 0));
-        Assert.Contains(world.Cells, free.IsFree);
+        Assert.All(world.Cells, cell => Assert.Equal(
+            !free.IsFree(cell) ? 0 : PatchAt(cell) == Gravel ? 98 : 787, world.Layer.CoverAt(cell)));
+        Assert.Equal(
+            Chunked.ChunkCount, world.Cells.Where(free.IsFree).Select(cell => Chunked.ChunkOf(cell)).Distinct().Count());
     }
 
     // The ground of a chunk is only read again when its version says so.
@@ -285,6 +331,30 @@ public sealed class HerbaceousDayStepTests
         var lost = HerbaceousLayer.FullCover - world.Layer.CoverAt(Cell);
         Assert.Equal(ushort.MaxValue, world.Layer.DryAt(Cell));
         Assert.Equal([(Cell, lost - 100)], world.Soil.Received);
+    }
+
+    // The rows of chunks go in several rounds, and each has more than one chunk (ADR-0008: whatever makes a list for
+    // another system goes by growing cell).
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public void Run_WithNoRoomForMoreDryGrassAnywhere_GivesItToTheSoilByCell(int threads)
+    {
+        var world = new Meadow(new GridShape(8, 160, 4));
+        world.Settle(10);
+        foreach (var cell in world.Cells)
+        {
+            world.FillDry(cell, room: 0);
+            world.Layer.Grow(cell, HerbaceousLayer.FullCover);
+        }
+
+        world.Run(days: 1, threads);
+        world.Run(days: 1, threads);
+
+        Assert.Equal([.. world.Cells, .. world.Cells], world.Soil.Received.Select(given => given.Cell));
+        Assert.Equal(
+            world.Cells.Sum(cell => HerbaceousLayer.FullCover - world.Layer.CoverAt(cell)),
+            world.Soil.Received.Sum(given => given.Units));
     }
 
     [Fact]
@@ -400,30 +470,41 @@ public sealed class HerbaceousDayStepTests
     private static WorkOrderId Work(WorkOrders works, CellIndex cell) => works.Create(
         [new SegmentDefinition(SegmentTask.Cut, new Duration(1), [new TargetCell(cell, new Elevation(0))])], [cell]);
 
-    // One cell for each owner, and rock.
+    // Patches that change within a chunk and from one to the next, rock among them.
+    private static byte PatchAt(CellIndex cell)
+    {
+        var (x, z) = (cell.Value % Chunked.WidthCells, cell.Value / Chunked.WidthCells);
+
+        return (byte)(((x / 7) + (z / 5)) % 3);
+    }
+
+    // One cell for each owner, in as many chunks, on ground where grass would grow.
     private static (Meadow World, CellIndex[] Taken) WithEveryOwner()
     {
-        CellIndex[] taken = [new(3), new(20), new(40), new(60), new(80), new(100), new(120), new(140)];
-        var world = new Meadow(Small, substrateAt: cell => cell == taken[0] ? Rock : Loam);
-        world.DropPile(taken[1]);
+        var world = new Meadow(Chunked, substrateAt: PatchAt);
+        var taken = Enumerable.Range(2, 7)
+            .Select(chunk => world.Cells.Last(
+                cell => Chunked.ChunkOf(cell).Value == chunk && PatchAt(cell) == Loam))
+            .ToArray();
+        world.DropPile(taken[0]);
         var stockpiles = new Stockpiles(
             world.Resources.Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
-        stockpiles.Add([taken[2]], world.Resources.Sites.Create(SiteKind.Storage));
+        stockpiles.Add([taken[1]], world.Resources.Sites.Create(SiteKind.Storage));
         var works = new WorkOrders();
-        Work(works, taken[3]);
-        var water = new CellWaterStates(Small, visibleMinDepthM: 0.05, dryMaxMoisturePct: 15, mudStripDays: 10);
-        var sheet = new int[Small.CellCount];
-        sheet[taken[4].Value] = CellWaterStates.VisibleUnits(0.05);
-        water.Evaluate(new WaterSheet(1, sheet), new GroundMoisture(Small));
+        Work(works, taken[2]);
+        var water = new CellWaterStates(Chunked, visibleMinDepthM: 0.05, dryMaxMoisturePct: 15, mudStripDays: 10);
+        var sheet = new int[Chunked.CellCount];
+        sheet[taken[3].Value] = CellWaterStates.VisibleUnits(0.05);
+        water.Evaluate(new WaterSheet(1, sheet), new GroundMoisture(Chunked));
         new TerrainEditor(world.Terrain).Apply(
-            TerrainEdit.ObstacleRise(new[] { new CellThickness(taken[5], 10_000) }));
+            TerrainEdit.ObstacleRise(new[] { new CellThickness(taken[4], 10_000) }));
         world.Sources = world.Sources with
         {
             Stockpiles = stockpiles,
             Works = works,
             Water = water,
-            Roads = new OneRoad(taken[6]),
-            Buildings = new OneBuilding(taken[7]),
+            Roads = new OneRoad(taken[5]),
+            Buildings = new OneBuilding(taken[6]),
         };
 
         return (world, taken);
@@ -436,15 +517,18 @@ public sealed class HerbaceousDayStepTests
         private static readonly double[] Fertility = [25, 2.5, 0, 25];
 
         private readonly HerbParameters _herb;
+        private readonly IOrganicMatterInput _organicMatter;
         private FreeCellSources _sources;
 
         public Meadow(
             GridShape shape,
             HerbParameters? herb = null,
             Func<CellIndex, byte>? substrateAt = null,
-            IReadOnlyList<FillStratumRow>? fills = null)
+            IReadOnlyList<FillStratumRow>? fills = null,
+            IOrganicMatterInput? organicMatter = null)
         {
             _herb = herb ?? Herb;
+            _organicMatter = organicMatter ?? Soil;
             Cells = [.. Enumerable.Range(0, shape.CellCount).Select(cell => new CellIndex(cell))];
             Terrain = TerrainOf(shape, substrateAt ?? (_ => Loam), fills ?? []);
             Layer = new HerbaceousLayer(shape);
@@ -468,6 +552,7 @@ public sealed class HerbaceousDayStepTests
 
         public ResourceState Resources { get; }
 
+        /// <summary>Gets nothing if the test gives another one.</summary>
         public RecordingSoil Soil { get; } = new();
 
         public HerbaceousDayStep Step { get; private set; }
@@ -529,8 +614,13 @@ public sealed class HerbaceousDayStepTests
             return Cells.Sum(cell => (long)Math.Max(0, before[cell.Value] - Layer.CoverAt(cell)));
         }
 
-        private HerbaceousDayStep StepOf(FreeCellSources sources) =>
-            new(Layer, new HerbaceousConditions(new FreeCells(sources), Fertility, _herb), Soil);
+        // The substrates that a test adds are as poor as rock.
+        private HerbaceousDayStep StepOf(FreeCellSources sources)
+        {
+            var fertility = sources.Substrates.Select((_, at) => Fertility.ElementAtOrDefault(at)).ToArray();
+
+            return new(Layer, new HerbaceousConditions(new FreeCells(sources), fertility, _herb), _organicMatter);
+        }
 
         private static TerrainGrid TerrainOf(
             GridShape shape, Func<CellIndex, byte> substrateAt, IReadOnlyList<FillStratumRow> fills)
