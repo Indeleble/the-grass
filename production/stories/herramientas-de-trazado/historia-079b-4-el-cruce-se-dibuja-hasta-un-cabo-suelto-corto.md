@@ -34,8 +34,7 @@ Tests en `CurveNodeBesideACrossingTests` (`.LooseEnds.cs`).
 En `src/Simulation/Geometry`: `JunctionPieces.cs`, `JunctionBuilder.cs`, `BranchAxis.cs` y `LooseEnds.cs` (nuevo). En `src/Simulation/Roads`: `CurveBranches.cs`.
 
 ## Límite conocido
-- **Tres cabos vecinos** de 3 o 4 m de ancho y 2 a 3 m de largo: si los dos de fuera tapan al central, falta su punta (10 de 75 combinaciones medidas; ninguna con 1,5 m). La unión se dibuja. El arreglo pide el contorno de la unión de todas las bandas, no de dos en dos. `[PREGUNTA]`: historia propia o aceptarlo.
-- **Cuña de hasta 6 cm** junto al nodo, donde asoma la base de un cabo oculto entre un camino ancho y uno estrecho. El test la admite solo con anchos distintos (`WedgeMm`).
+Ninguno. Los tres cabos vecinos y la cuña junto al nodo los resuelve la [079b-6](historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md), en esta misma rama, que sustituye también el modo de unir los cabos de la regla 2.
 
 ## Dependencias
 Depende de la 079b, en esta misma rama.
