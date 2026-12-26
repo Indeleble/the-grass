@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -213,5 +214,11 @@ public sealed class RoadFootprintsTests
 
         public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
             Footprints.TryGetValue(order, out footprint);
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests) =>
+            throw new NotSupportedException();
     }
 }

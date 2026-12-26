@@ -76,6 +76,14 @@ public interface IRoadWorkOrderReader
 
     /// <summary>The footprint and the target levels of the order; false if there is no such order.</summary>
     bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint);
+
+    /// <summary>What an order that has not begun was asked for, to ask it again of the parts of its segment: its
+    /// levels without its banks, which whoever takes them on makes again.</summary>
+    /// <param name="strip">The cells under the width of the segment.</param>
+    RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip);
+
+    /// <summary>Whether the requests can be confirmed one after another once those orders are given up.</summary>
+    bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests);
 }
 
 /// <summary>How a road asks for the order of one of its segments, or gives it up, inside its own command, so
@@ -98,14 +106,6 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
     /// </summary>
     /// <exception cref="InvalidOperationException">The order cannot be cancelled.</exception>
     void Cancel(WorkOrderId order);
-
-    /// <summary>What an order that has not begun was asked for, to ask it again of the parts of its segment: its
-    /// levels without its banks, which whoever takes them on makes again.</summary>
-    /// <param name="strip">The cells under the width of the segment.</param>
-    RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip);
-
-    /// <summary>Whether the requests can be confirmed one after another once those orders are given up.</summary>
-    bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests);
 }
 
 /// <summary>The port of <see cref="IRoadWorkOrders"/>.</summary>

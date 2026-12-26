@@ -115,7 +115,7 @@ internal sealed record CutPart(PlannedNode From, PlannedNode To, Mm2[] Axis);
 /// <param name="nodes">The node of each stop a piece ends at. Only looked up, except for the cuts, which are sorted.
 /// </param>
 internal sealed class BuildRequests(
-    RoadNetwork network, IRoadWorkOrders orders, GridShape shape, IRoadRulesReader rules, IReadOnlyList<PlannedPiece> pieces,
+    RoadNetwork network, IRoadWorkOrderReader orders, GridShape shape, IRoadRulesReader rules, IReadOnlyList<PlannedPiece> pieces,
     IReadOnlyDictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode> nodes)
 {
     /// <summary>The sections the pieces cut, by ascending id.</summary>
