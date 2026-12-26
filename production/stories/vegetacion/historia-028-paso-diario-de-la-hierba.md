@@ -50,7 +50,8 @@
 
 **Decisiones propias**
 - `[PREGUNTA: aplicada la recomendada]` El puerto recibe la masa en unidades enteras de la capa (3.000 = la biomasa de una cobertura plena), no en kg: así la conservación es exacta. El sistema de suelo hará la conversión con `herb_biomass_kg_m2`.
-- `[PREGUNTA: aplicada la recomendada]` Memoria derivada en un mapa de 4 km: 0,5 MB de marcas, 0,6 MB de tablas y, por trozo, 1 byte si su suelo es uniforme o 256 si no (más unos 40 de cabecera y versión). El peor caso, todos los trozos mezclados, son unos 5 MB; se mide en la partida en la 029.
+- `[PREGUNTA: aplicada la recomendada]` Memoria derivada en un mapa de 4 km: 0,5 MB de marcas, 0,72 MB de tablas (con 5 sustratos) y, por trozo, 1 byte si su suelo es uniforme o 256 si no (más unos 40 de cabecera y versión). Medido en `WholeMap_FitsItsMemory` con todos los trozos mezclados (el peor caso, 4 sustratos): 6,0 MB. Cuando alguna seca se llena, hasta 4,2 MB más, que se conservan de un día a otro (8,4 MB reservados el primer día, 2 KB los siguientes; antes, 134 MB cada día). La 029 lo mide en la partida. Si cuenta o no contra los 128 MB de D9 lo decide el usuario (ADR-0008, pregunta 11).
+- `[PREGUNTA: aplicada la recomendada]` Con la seca llena, el tope de 15 ms se exige con un cuarto del mapa lleno (las orillas de un río son menos del 1 %); con el mapa entero, irreal, solo se anota: 16 ms.
 - Vaciar una celda no toca su humedad efectiva: es del suelo, no de la hierba.
 - Un mundo con más de 255 sustratos se rechaza al crear el paso (un byte hace de «aquí no crece nada»); hoy hay 5.
 
@@ -64,7 +65,7 @@
 - src/Simulation/Vegetation/OrganicMatterInput.cs (nuevo; el puerto y su neutro)
 - src/Simulation/Vegetation/FreeCells.cs (recontado el 2026-12-26: `FreeSoilMap`)
 - src/Simulation/Roads/RoadSurfaceCells.cs (recontado el 2026-12-26: dar todas sus celdas de una vez)
-- Test: tests/Simulation.Tests/Vegetation/HerbaceousDayStepTests.cs (nuevo), HerbaceousDayStepCostTests.cs (nuevo), HerbaceousGrowthTests.cs y FreeCellsRoadTests.cs
+- Test: tests/Simulation.Tests/Vegetation/HerbaceousDayStepTests.cs (nuevo), HerbaceousDayStepCostTests.cs (nuevo), HerbaceousGrowthTests.cs y FreeCellsRoadTests.cs; WaterProximityMoistureTests.cs (su banco corre solo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -81,7 +82,7 @@ Run_DrySummer_...                    Assert.Equal() Failure: not within toleranc
 Run_ForLongEnough_ReachesItsTarget.. Assert.Equal() Failure                              Expected: 3000    Actual: 0
 Clear_OfACell_GivesAllItsMass...     Assert.Equal() Failure                              Expected: (0, 0)  Actual: (1300, 700)
 Run_WithNoRoomForMoreDryGrass_...    Assert.Equal() Failure                              Expected: 65535   Actual: 65435
-Run_AsksTheRoadsBeforeAnyThreadDoes  Assert.True() Failure                               Expected: True    Actual: False
+Run_NeverAsksTheRoadsFromTheThreads  Assert.True() Failure                               Expected: True    Actual: False
 ```
 
 El banco también falló primero, con la fórmula entera en cada celda (commit `74c03142`): `Assert.InRange() Failure, Range: (0 - 15), Actual: 49,34`.
@@ -97,10 +98,26 @@ El banco también falló primero, con la fórmula entera en cada celda (commit `
 
 Entre paréntesis, lo mejor y lo peor de las seis medidas del código final. Con la CPU saturada, una medida anterior llegó a 50 ms: el banco solo vale con la máquina sin otra carga fuerte.
 
+Tras la revisión previa (r833), con la misma carga y la seca llena, 8 hilos: 10 ms con un cuarto del mapa y 16 ms con el mapa entero; los días normales, 7 ms al crecer y 7 al agostarse (28 y 30 con 1 hilo).
+
+**Arreglos de la previa** (2026-12-26). Fallo inicial (commit `4904778a`, 7 fallan):
+
+```
+Run_WithNoRoomForMoreDryGrassAnywhere_...  Assert.Equal() Failure: Collections differ (pos 4)  Expected: 4  Actual: 8
+Run_OfNoRealTime_...(0)                    Assert.Throws() Failure: No exception was thrown
+New_WithoutOneFertilityPerSubstrate_...    Assert.Throws() Failure: No exception was thrown
+New_WithALayerOfAnotherShape_...           Assert.Throws() Failure: No exception was thrown
+WholeMap_FitsItsMemory                     Assert.InRange() Failure  Range: (0 - 9000000)  Actual: 134000952
+```
+
+`Run_WithEveryOwnerOnTheMap_GreensOnlyTheFreeCells`, ahora en 4 × 3 trozos con sustratos mezclados, pasaba ya (el código era correcto); con un fallo puesto a propósito en la primera celda del trozo, falla.
+**Verde final de los arreglos**: rápidas, Presentation 2492 y Simulation 9831 pasan, 1 omitido, 0 fallan; las 16 lentas de `Vegetation` en Release pasan. Los bancos de la 028 y la 040 corrían a la vez, cada uno con 8 hilos, y se hacían fallar: ahora van solos (`ThreadPoolAlone`). Con otra sesión compilando, el de la 028 aún puede pasarse: una de las dos últimas rondas dio 23 ms, con el de 1 hilo a 2,5 veces lo normal.
+
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente antes de integrar) · Archivos: `HerbaceousDayStep.cs`, `HerbaceousLayer.cs`, `FreeCells.cs`, `OrganicMatterInput.cs`, `RoadSurfaceCells.cs` y sus tests
 1. El puerto neutro se llamaba `Absent…`, nombre reservado a los neutros sin estado de la sesión: lo detectó `AbsentPortsTests`. Consecuencia: batería en rojo. Arreglado: `OrganicMatterTally`.
 2. `RoadSurfaceCells` rehace sus celdas a la primera pregunta tras un cambio, y varios hilos a la vez la habrían corrompido. Arreglado: se pregunta antes de repartir (`Run_NeverAsksTheRoadsFromTheThreads`).
+3. Previa independiente (r833, `previa-r832-veg-028.md`): siete hallazgos, H1 a H7, todos arreglados en la rama; falta su repaso.
 
 ## Dependencias
 - Depende de: 007, 026, 027.
