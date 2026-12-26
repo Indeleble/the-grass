@@ -1,6 +1,6 @@
 # Historia 139: Los datos de Editar (radio de selección y la tecla Supr)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista · **Capa**: Contenido · **Tipo**: Datos · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso · **Rama**: sesion/r882-datos-139 · **Última actualización**: 2026-12-26 · **Capa**: Contenido · **Tipo**: Datos · **Estimación**: S
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 15; `interfaz/camara-y-controles` (aprobada), reglas 12, 15 y 19 · **ADR**: ADR-0027 (aprobado) no aplica: sin textos
 > **Manifiesto de control**: 2026-12-12b · **Cambia la simulación**: no.
 
@@ -20,6 +20,10 @@ Tests: los de contenido de herramientas y controles.
 Ninguna.
 
 ## Evidencias
+**Fallo inicial** (firmas: `MinSelectionRadiusPx` entregado como 0, sin clave en datos ni esquema):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DrawingToolDataTests"`: `BaseData_DrawingTool_HasTheValuesOfTheSpecification` → `Assert.Equal() Failure: Values differ` (`MinSelectionRadiusPx = 8` esperado, `0` real); `Load_ValueThatIsMissing_IsRejectedNamingIt("min_selection_radius_px")` → `Assert.Throws() Failure: No exception was thrown`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadEditControlsDataTests"`: `BaseData_DeleteKeyInEditar_ResolvesTheDeleteAction` → `Assert.True() Failure: Expected True, Actual False`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
