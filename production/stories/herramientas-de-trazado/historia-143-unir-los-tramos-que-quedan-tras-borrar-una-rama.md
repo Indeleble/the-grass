@@ -1,6 +1,6 @@
 # Historia 143: Al borrar una rama, los dos tramos que quedan se unen
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (137 integrada el 2026-12-27; `qa-tester` del 2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso (137 integrada el 2026-12-27; `qa-tester` del 2026-12-26) · **Rama**: sesion/r903-143 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: previa r865, H10, N3 y N4: `DeleteSegmentHandler` no lo hace
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15 («Si al borrar una rama un nodo queda con dos ramas…»); `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 2, 4 y 11 · **ADR**: ADR-0003, ADR-0016 (aprobados)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **Cambia la simulación**: sí.
@@ -52,7 +52,7 @@ Unir al borrar un punto de dos tramos (138).
 Sin impacto esperado: solo mira los nodos tocados por un comando del jugador.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-27): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NodeMergeTests"`: 46 fallan y 26 pasan. Los 46 son los de «se unen», por aserción: `Assert.Single() Failure: The collection contained 2 items` (CA-1, 2, 4, 5, 6 y 8), `The collection contained 3 items` (CA-7 y las dos T de CA-4 y CA-5), `Assert.Equal() Failure · Expected: 1 · Actual: 2` (CA-3, 4 y 5). Los 26 que ya pasan son los de «el nodo se queda» (CA-3, 4, 5, 8 y 9): sin unión no pueden fallar, y guardan la implementación.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
