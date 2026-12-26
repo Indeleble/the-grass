@@ -1,11 +1,12 @@
 # Estado del proyecto
 
-Fuente única y corta del estado actual. La actualiza la sesión principal al integrar (`/integrar`). Los detalles están en los documentos enlazados: aquí solo hay punteros y cifras. Última actualización: **2026-12-16**.
+Fuente única y corta del estado actual. La actualiza la sesión principal al integrar (`/integrar`). Los detalles están en los documentos enlazados: aquí solo hay punteros y cifras. Última actualización: **2026-12-26**.
 
 ## Dónde estamos
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
 - **Foco (2026-12-11):** completar la base del juego: terreno, hidrología y caminos.
-- **Historias:** 621: 468 hechas, 4 sin cerrar (render 016, 017, 027 y 028a), 78 listas (10 en muros-editables y 8 en pasarelas, aplazadas), 48 bloqueadas y 23 partidas (`tools/contar-historias.ps1`, 2026-12-16, tras partir muchas fichas). Soak del 2026-12-16 PASS WITH CONCERNS y línea base renovada con el agua montada (`production/informes/soak/soak-s1-d30-2026-12-16.md`). El 2026-12-16 se cerraron 218 en lote (`/story-done lote`, `tools/cerrar-lote.ps1`); regla y tope de 20 en `.claude/rules/sesiones.md`. Batería completa PASS: 10.371 (`production/informes/baterias/`). Por épica: `production/epics/indice.md`.
+- **Cierre del 2026-12-26:** 999 historias: 595 hechas, 76 sin cerrar (implementadas), 135 listas, 141 bloqueadas y 47 partidas (`tools/contar-historias.ps1`). 22 cerradas hoy con el sí del usuario; quedan por cerrar tras integrar r847 las herramientas 055b, 088b3 y 104, y tras el soak vegetación 028 y 029. Plan para el resto: `production/informes/revisiones/triaje-cierre-2026-12-26.md`.
+- **Historias (foto antigua):** 621: 468 hechas, 4 sin cerrar (render 016, 017, 027 y 028a), 78 listas (10 en muros-editables y 8 en pasarelas, aplazadas), 48 bloqueadas y 23 partidas (`tools/contar-historias.ps1`, 2026-12-16, tras partir muchas fichas). Soak del 2026-12-16 PASS WITH CONCERNS y línea base renovada con el agua montada (`production/informes/soak/soak-s1-d30-2026-12-16.md`). El 2026-12-16 se cerraron 218 en lote (`/story-done lote`, `tools/cerrar-lote.ps1`); regla y tope de 20 en `.claude/rules/sesiones.md`. Batería completa PASS: 10.371 (`production/informes/baterias/`). Por épica: `production/epics/indice.md`.
 - **Del 2026-12-14, ya en `main`:**
   - Agua: solver de GPU (hidrología 029 a 029f y 041) montado en `Game`; el agua en la raíz (montaje 018), con la gemela multinúcleo y optimizada y la partida sin río (`SimCli --no-river`).
   - Caminos: 010a, 010b-1 a 010b-3 (`roads.build`), 016 (rejilla de rutas) y 017 (validación de la pasarela).
