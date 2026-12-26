@@ -25,6 +25,7 @@ public sealed class DrawingToolDataTests : IDisposable
                 SnapDistancePx: 12,
                 MaxSnapDistanceM: 5,
                 MaxLayoutMPerPx: 1,
+                MinSelectionRadiusPx: 8,
                 AngleStepDeg: 15,
                 GuideDistanceStepM: 1,
                 AutoAngleSnapDeg: 4,
@@ -73,6 +74,9 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("auto_angle_snap_deg", "11")]
     [InlineData("guide_visible_length_m", "9")]
     [InlineData("guide_visible_length_m", "101")]
+    // CA-H139-3: radio_seleccion_min_px of camera and controls, from 4 to 20.
+    [InlineData("min_selection_radius_px", "3")]
+    [InlineData("min_selection_radius_px", "21")]
     public void Load_ValueOutOfItsRange_IsRejectedNamingIt(string name, string value)
     {
         Write(overridden: (name, value));
@@ -98,6 +102,8 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("auto_angle_snap_deg", "10")]
     [InlineData("guide_visible_length_m", "10")]
     [InlineData("guide_visible_length_m", "100")]
+    [InlineData("min_selection_radius_px", "4")]
+    [InlineData("min_selection_radius_px", "20")]
     public void Load_ValueAtTheEndOfItsRange_Loads(string name, string value)
     {
         Write(overridden: (name, value));
@@ -112,6 +118,7 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("auto_perpendicular_enabled")]
     [InlineData("snap_distance_px")]
     [InlineData("guide_visible_length_m")]
+    [InlineData("min_selection_radius_px")]
     public void Load_ValueThatIsMissing_IsRejectedNamingIt(string name)
     {
         Write(missing: name);
@@ -157,6 +164,15 @@ public sealed class DrawingToolDataTests : IDisposable
         Assert.Equal(20, table.Get(table.IdOf(DrawingToolBinding.EntryId)).SnapDistancePx);
     }
 
+    // CA-H139-1
+    [Fact]
+    public void Load_SelectionRadiusChangedInData_IsWhatTheParametersCarry()
+    {
+        Write(overridden: ("min_selection_radius_px", "15"));
+
+        Assert.Equal(15, BaseGameContent.DrawingTool(Load()).MinSelectionRadiusPx);
+    }
+
     private LoadedContent Load() => BaseGameContent.LoadWithPresentation(_folder.FullName);
 
     // The whole base data, with the file of the drawing tool and the limits of the roads written by the test.
@@ -192,6 +208,7 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("snap_distance_px", "12")}}
                   {{Field("max_snap_distance_m", "5")}}
                   {{Field("max_layout_m_per_px", "1")}}
+                  {{Field("min_selection_radius_px", "8")}}
                   {{Field("angle_step_deg", "15")}}
                   {{Field("guide_distance_step_m", "1")}}
                   {{Field("auto_angle_snap_deg", "4")}}

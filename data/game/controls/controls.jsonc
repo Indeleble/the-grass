@@ -40,6 +40,8 @@
         { "id": "tools", "level": 3 },
         // The sub-tool Trazar of the roads tool (herramientas-de-trazado, rule 2).
         { "id": "draw", "level": 4 },
+        // The sub-tool Editar of the roads tool (rule 2).
+        { "id": "edit", "level": 4 },
       ],
 
       // Contexts that act together. Selection joins 'no_tool' when its system adds it. Each sub-tool has its
@@ -48,7 +50,7 @@
       "profiles": [
         { "id": "no_tool", "contexts": ["global", "camera"] },
         { "id": "roads_draw", "contexts": ["global", "camera", "draw"] },
-        { "id": "roads_edit", "contexts": ["global", "camera"] },
+        { "id": "roads_edit", "contexts": ["global", "camera", "edit"] },
         { "id": "roads_path", "contexts": ["global", "camera"] },
         { "id": "roads_footbridge", "contexts": ["global", "camera"] },
         { "id": "terrain_level", "contexts": ["global", "camera"] },
@@ -97,6 +99,8 @@
         // The magnet of Trazar (rule 11): toggling it is the alternative to holding "suspend" (rule 18).
         { "id": "magnet_toggle" },
         { "id": "magnet_suspend" },
+        // Editar (herramientas-de-trazado, rules 2 and 15): deletes the selected node or section.
+        { "id": "edit_delete" },
         // The tools that adjust a height or a width (herramientas-de-trazado, rules 9, 18 and 19).
         { "id": "height_step_up" },
         { "id": "height_step_down" },
@@ -154,6 +158,10 @@
         { "action": "magnet_toggle", "context": "draw", "input": "KeyI" },
         { "action": "magnet_suspend", "context": "draw", "input": "AltLeft", "gesture": "hold" },
         { "action": "magnet_suspend", "context": "draw", "input": "AltRight", "gesture": "hold" },
+
+        // Editar: the node or the section that is selected, never the whole road
+        { "action": "edit_delete", "context": "edit", "input": "Delete" },
+        { "action": "edit_delete", "context": "edit", "input": "Delete", "modifiers": ["shift"] },
 
         // Tools: a step of height, and the width of the stroke
         { "action": "height_step_up", "context": "tools", "input": "PageUp" },

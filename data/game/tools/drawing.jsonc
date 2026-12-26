@@ -18,6 +18,10 @@
       // Provisional (F3 of camara-y-controles): beyond this many metres per pixel the snap does not join.
       "max_layout_m_per_px": 1,
 
+      // Editar (rule 15): what is this close to the cursor is selected, however small it looks. It is
+      // radio_seleccion_min_px of camara-y-controles, here while there is no general selection.
+      "min_selection_radius_px": 8,
+
       // The guides: steps of the angle and of the distance of a parallel.
       "angle_step_deg": 15,
       "guide_distance_step_m": 1,

@@ -400,6 +400,9 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `activacion_automatica_perpendicular` | `auto_perpendicular_enabled` | T, E |
 | `umbral_arrastre_px` (de cámara y controles) | `drag_threshold_px` | T |
 | `area_min_m2` | `min_area_m2` | T, E |
+| `radio_seleccion_min_px` (de cámara y controles; 139) | `min_selection_radius_px` | T, E |
+| contexto de controles de Editar (139) | `edit` | T |
+| acción de borrar el nodo o el tramo seleccionado (139) | `edit_delete` | T |
 
 **Retirados por las especificaciones, no usar ni traducir:** `profundidad_hondonada_min_m`, `luz_pasarela_max_m`, `longitud_vado_max_m`, `altura_pasarela_min_m` y `altura_pasarela_max_m`.
 

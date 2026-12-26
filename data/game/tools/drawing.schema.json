@@ -16,7 +16,8 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id", "snap_distance_px", "max_snap_distance_m", "max_layout_m_per_px", "angle_step_deg",
+          "id", "snap_distance_px", "max_snap_distance_m", "max_layout_m_per_px", "min_selection_radius_px",
+          "angle_step_deg",
           "guide_distance_step_m", "auto_angle_snap_deg", "guide_visible_length_m", "auto_perpendicular_enabled",
           "height_step_m", "min_stroke_width_m", "max_stroke_width_m", "stroke_width_step_m",
           "default_trench_width_m", "default_trench_depth_m", "max_trench_depth_m", "min_area_m2",
@@ -27,6 +28,7 @@
           "snap_distance_px": { "type": "number", "minimum": 4, "maximum": 40, "x-class": "natural" },
           "max_snap_distance_m": { "type": "number", "minimum": 2, "maximum": 20, "x-class": "natural" },
           "max_layout_m_per_px": { "type": "number", "minimum": 0.2, "maximum": 5, "x-class": "natural" },
+          "min_selection_radius_px": { "type": "number", "minimum": 4, "maximum": 20, "x-class": "natural" },
           "angle_step_deg": { "type": "number", "minimum": 1, "maximum": 45, "x-class": "natural" },
           "guide_distance_step_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
           "auto_angle_snap_deg": { "type": "number", "minimum": 0, "maximum": 10, "x-class": "natural" },
