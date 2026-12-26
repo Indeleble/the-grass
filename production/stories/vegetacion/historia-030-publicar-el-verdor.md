@@ -1,7 +1,7 @@
 # Historia 030: El verdor de cada celda se publica
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -25,12 +25,12 @@
 - Límite: ≤ 5 archivos de producción.
 
 ## Criterios de aceptación
-- [ ] Por celda se publican dos datos: el verde (h) y la hierba seca, cada uno en un byte (0 a 255) redondeado a un número fijo de escalones: la vista no necesita saber cuántos son.
-- [ ] Los trozos cuya hierba, verde o seca, cambia de escalón se publican al cerrar el día, con su versión; los demás no.
-- [ ] Los trozos que una obra vacía (029) se publican en ese mismo paso, sin esperar al cierre del día.
-- [ ] Al empezar o cargar se publica todo una vez.
-- [ ] El número de escalones es una constante técnica comentada del publicador `[PREGUNTA: aplicada la recomendada]`, y se anota cuántos trozos salen al día en un año (spike, H4).
-- [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
+- [x] Por celda se publican dos datos: el verde (h) y la hierba seca, cada uno en un byte (0 a 255) redondeado a un número fijo de escalones: la vista no necesita saber cuántos son. — `Published_IsAByteOfAFixedNumberOfSteps`, `Published_IsTheValueOfEachCellInItsPlaceOfTheChunk`
+- [x] Los trozos cuya hierba, verde o seca, cambia de escalón se publican al cerrar el día, con su versión; los demás no. — `ADayClose_SendsOnlyTheChunksThatChangedOfStep`, `TheDryGrass_AloneAlsoSendsItsChunk`, `AStepThatClosesNoDay_SendsNothingOfTheGrowth`
+- [x] Los trozos que una obra vacía (029) se publican en ese mismo paso, sin esperar al cierre del día. — `AStepWithAWork_SendsTheChunksItEmptiedAtOnce`, `TheChangesOfAnEarlierStep_AreNotLookedAtAgain`, `TheGame_SendsTheGrassWhenItIsHandedOverAndAsItsDaysClose`
+- [x] Al empezar o cargar se publica todo una vez. — `AFullSnapshot_HasEveryChunkAndWhatItSentIsNotSentAgain`, `AFullSnapshot_KeepsTheStepOfTheLastChangeOfEachChunk`, `TheGame_SendsTheGrassWhenItIsHandedOverAndAsItsDaysClose`
+- [x] El número de escalones es una constante técnica comentada del publicador `[PREGUNTA: aplicada la recomendada]`, y se anota cuántos trozos salen al día en un año (spike, H4). — `AYearOfSeasons_SendsChunksOnlyOnTheDaysTheirGrassChangesOfStep`; cifras en Evidencias
+- [x] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba. — medido aparte, ver Evidencias
 
 ## Notas de implementación
 - Los escalones no van en datos de presentación: la simulación no los lee (quedan fuera del contenido y de su hash, ADR-0007 decisión 11). Es la precisión con que se envía el dato, no balance ni aspecto; el aspecto está en la 030b.
@@ -45,10 +45,11 @@
 - src/Simulation/Vegetation/VegetationViewLayers.cs (nuevo)
 - src/Simulation/Session/SessionVegetation.cs
 - src/Simulation/Session/GameSession.cs
+- src/Simulation/Vegetation/HerbaceousLayer.cs (lectura por filas, por el coste)
 - Test: tests/Simulation.Tests/Vegetation/HerbaceousPublisherTests.cs (nuevo)
 - Test: tests/Simulation.Tests/Session/SessionLoadTimeTests.cs (TD-446)
 
-Recuento sobre el código actual (2026-12-26, con la 029 en `main`): 4 de producción. No hay que tocar `SessionLoad`: la carga ya publica todo al entregar la partida.
+Recuento sobre el código actual (2026-12-26, con la 029 en `main`): 5 de producción. No hay que tocar `SessionLoad`: la carga ya publica todo al entregar la partida.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -65,7 +66,33 @@ SessionLoadTimeTests.Load_WithAnotherWorldStepInData_GivesTheStepOfTheSave
 Con error: 19, Superado: 0, Total: 19
 ```
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-26):
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2492 de 2492; Simulation 9946, 0 fallan, 1 omitido.
+- Lentas de `Vegetation` y `Session` (con la versión final del publicador): 34 pasan, 4 omitidas (presupuestos de tiempo, solo en Release). `SessionVegetationCostTests` en Release: 2 de 2.
+- `dotnet build` 0 avisos; `dotnet format --verify-no-changes` sin cambios. La batería de rápidas es anterior a la huella por trozo; lo tocado después se cubre con las lentas y las del publicador y `SessionVegetation` (33 pasan, 1 omitida).
+
+**SimCli** (`--seed 1 --days 1`, Release): 12:00 `1622e6deff71784a` y 24:00 `1ba03d3a9faf04ae`, los mismos de la 029 y de la montaje 041: el hash no cambia. No se toca ninguna línea base.
+
+**Trozos al día en un año (H4)**, año sintético de 60 días sobre 64 trozos, con el suelo más seco en verano y lejos del río (no es el valle real): 2088 envíos, media 34,8 al día, máximo 64 (todos) en primavera; en invierno la mayoría de días, ninguno.
+
+**Coste** (4 km, 2048 × 2048 celdas, Release, en caliente, sonda no commiteada): cierre sin cambios 1 ms; con todo el valle cambiando, unos 25 ms (primeras veces, sin compilar del todo, unos 70 a 95 ms). Lo cubre el presupuesto de 50 ms del cierre entero de la 039.
+- Cambios que salen de medirlo: la comparación va en paralelo por filas de trozos y lee las columnas directamente; y de cada trozo se guarda una huella de 64 bits, no una copia, porque dos bytes por celda rompían el tope de 20 MB de la 029 (`Grass_InAGameOfFourKilometres_FitsItsMemory`: 27,3 MB con la copia).
+
+**Deuda:** TD-446 pagada en la rama (`GameSession.WorldStepSeconds`). TD-445 (S, `GameSession.cs`) no se puede pagar aquí: necesita guardar los fallos de mods y su disparador, los avisos, no existe. TD-437 (M) sigue en «Espera» con su disparador. Ningún disparador de las CARPETA se cumple.
+
+**Decisiones propias:**
+- `[PREGUNTA: aplicada la recomendada]` 15 escalones (16 niveles, de 17 en 17).
+- `[PREGUNTA: aplicada la recomendada]` La hierba seca se envía sobre una cobertura plena: 255 es eso o más.
+- `[PREGUNTA: aplicada la recomendada]` Un trozo que cambia manda sus dos capas, con la misma versión.
+- `[PREGUNTA: aplicada la recomendada]` Capas 8 (verde) y 9 (seca); el terreno usa 1, 2 y de 16 en adelante.
+- `[PREGUNTA: aplicada la recomendada]` Huella por trozo en lugar de copia: una colisión (1 entre 2⁶⁴) solo dejaría el dibujo atrasado.
+
+## Revisión de código
+Autorrevisión (2026-12-26), tras `comprobar-premisas` (sin hallazgos) y la batería de arriba. Veredicto: APROBADA (falta la independiente antes de integrar).
+- El publicador no cambia estado de la partida: sus huellas y versiones son de la vista y no entran en el hash ni en el guardado.
+- Con hilos: cada partición es una fila de trozos y solo escribe lo suyo; se escribe en la publicación después, en un hilo y por orden de trozo.
+- Depende de que una foto completa se tome sin cambios pendientes de enviar, que es así entre pasos (lo dice el comentario).
+- `using` revisados leyendo: se quitó uno del test.
 
 ## Dependencias
 - Depende de: 029.
