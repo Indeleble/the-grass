@@ -56,10 +56,11 @@ Los bytes no dependen de la carga: no hace falta la máquina en reposo.
 ```
 probe: allocated per frame (rest), main thread: median 0 B, max 96 B, mean 0.2 B
 probe: allocated per frame (camera by keys, no events), main thread: median 0 B, max 2496 B, mean 4.2 B
-probe: allocated per frame (route with wheel events), main thread: median 0 B, max 18640 B, mean 71.2 B
+probe: allocated per frame (route with wheel events), main thread: median 0 B, max 3192 B, mean 45.4 B
 ```
 - El aviso de CA-H043-3 (umbral 48 B, solo en reposo) se comprobó forzando el umbral a -1: `WARNING: probe: a frame at rest reserves 0 B, over the -1 B allowed`.
-- El máximo del tramo por teclas bajó de 19 936 a 2 496 B al dejar de contar el informe de la fase anterior. El máximo de la ruta (18 640 B) es un fotograma suelto con eventos de rueda, fuera de los criterios (mediana en reposo); no se ha localizado.
+- El máximo del tramo por teclas bajó de 19 936 a 2 496 B al dejar de contar el informe de la fase anterior. El máximo de la ruta era de 18 640 B (H3 de la revisión r866) y queda en 3 192 B.
+- **Fotograma de 18 640 B, localizado** midiendo alrededor de `ParseInputEvent` y de `_Input`/`_UnhandledInput` de `GodotInputAdapter` (código temporal): era el primero con rueda del proceso. 15 448 B son la primera llamada a `Godot.Input.ParseInputEvent`, que solo hace la sonda (ahora no los cuenta). Unos 2 800 B son la primera vez de la rueda en el adaptador (una por proceso, no se repite). 408 B se repiten en cada muesca y se reservan antes de entrar en nuestro código: es el envoltorio C# que el motor crea para cada `InputEvent` nuevo. Ninguno ocurre en reposo.
 - El arreglo de `GpuRenderThread` no tiene test unitario (llama a `RenderingServer`): su evidencia es la sonda. El camino en cola se ha movido sin cambiar.
 
 ## Revisión de código

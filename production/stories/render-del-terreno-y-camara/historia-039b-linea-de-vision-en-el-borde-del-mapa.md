@@ -5,14 +5,14 @@
 > **Especificación**: `interfaz/camara-y-controles` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
 ## Criterios de aceptación
-- [x] CA-H039b-1: `LineOfSight` corta el recorrido en el borde del mapa (como `TerrainPicker.ClipToSide`) y deriva el paso de `CellSideMetres / 2` en vez de 1 m fijo. Tests: `TheWalk_EndsAtTheEdgeOfTheMap`, `TheWalk_StepsHalfACell`, `AlongAnEdgeOfTheMap_TheWalkGoesOn`.
-- [x] CA-H039b-2: el resultado dentro del mapa es el mismo que antes (test de equivalencia en varios ángulos) y el número de muestras baja fuera del borde. Tests: `InsideTheMap_ThePitchIsThatOfAOneMetreWalk` (8 ángulos), `TheWalk_EndsAtTheEdgeOfTheMap`.
+- [x] CA-H039b-1: `LineOfSight` deja de muestrear donde el suelo ya no cambia (fuera del mapa en los dos ejes; el faldón sigue las celdas del borde al salir en oblicuo, así que allí se sigue mirando). Muestrea cada `CellSideMetres / 2` y en cada línea de centros de celda, donde se dobla el suelo. Tests: `TheWalk_EndsAtTheEdgeOfTheMap`, `TheWalk_StepsHalfACell`, `AlongAnEdgeOfTheMap_TheWalkGoesOn`, `ARidgeOneCellWide_DoesNotSlipBetweenTwoSamples`.
+- [x] CA-H039b-2: la regla 5 se cumple también junto a los bordes: ni el faldón ni el terreno cortan la línea de visión. Dentro del mapa la inclinación nunca es menor que la del recorrido de 1 m de antes y coincide con la de uno muy fino (0,05°). Tests: `LeavingTheMapAtAnAngle_TheSkirtNeverCutsTheLineOfSight`, `WithPivotsByTheFourEdges_TheTerrainNeverCutsTheLineOfSight`, `InsideTheMap_ThePitchIsThatOfAFineWalk`.
 - [x] CA-H039b-3: el lado de la celda llega a `LineOfSight` por `CameraConstraints` desde el `TerrainHeightLayout` (hoy `CameraConstraints` tiene `mapSizeM` pero no el lado de celda, y `TerrainHeightSampler` no expone el layout); sin números de diseño nuevos en el código. Test: `TheWalk_StepsHalfACell`.
 
 ## Archivos
 Producción: 3 (`src/Presentation/Camera/LineOfSight.cs`, `CameraConstraints.cs`, `src/Presentation/View/TerrainHeightSampler.cs`; busca las rutas reales). Los tests no cuentan. Recontar contra `main`.
 
-Reales (4): `LineOfSight.cs`, `CameraConstraints.cs`, `TerrainHeightSampler.cs` (expone `Layout`, interno) y `TerrainPicker.cs` (`ClipToSide` pasa a interno para no duplicarlo). Tests: `LineOfSightEdgeTests.cs` (nuevo), `LineOfSightTests.cs` y `CameraFixtures.cs`.
+Reales (4): `LineOfSight.cs`, `CameraConstraints.cs`, `TerrainHeightSampler.cs` (expone `Layout`, interno) y `TerrainPicker.cs` (`NextLine` pasa a interno para no duplicarlo). Tests: `LineOfSightEdgeTests.cs` (nuevo), `LineOfSightTests.cs` y `CameraFixtures.cs`.
 
 ## Dependencias
 Depende de: 039 (para no pisar `CameraController`/`CameraNode`). Registro: `hallazgos-abiertos.md` (r363, menor 4).
@@ -27,15 +27,21 @@ TheWalk_StepsHalfACell(32, 0,5): Expected: 0,5 · Actual: 1
 
 **Verde final** (2026-12-26): `dotnet test tests/Presentation.Tests`: 2559 pasan, 0 fallan; `dotnet build src/Game` sin warnings; `dotnet format --verify-no-changes` en Presentation y sus tests.
 
-**Cambio en tests existentes:** los dos `Ca12` de `LineOfSightTests` pasan de celdas de 16 m a las de 2 m del juego (misma tolerancia). Con 16 m, media celda son 8 m y su oráculo de 0,5 m veía cortes entre muestras.
+**Arreglos de la revisión previa (r866), Fallo inicial** (2026-12-26, `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~LineOfSight"`):
+```
+H1: LeavingTheMapAtAnAngle_TheSkirtNeverCutsTheLineOfSight(20, 30, 45): cut at 10 degrees; WithPivotsByTheFourEdges_...: falla (4 fallan, 33 pasan)
+H2: ARidgeOneCellWide_DoesNotSlipBetweenTwoSamples (6 de 8 casos): cut at 5,06-6,24 degrees
+```
+**Verde final** (2026-12-26): rápidas de la solución, 2559 (Presentation) y 10077 (Simulation) pasan, 0 fallan.
+
+**Cambios en tests existentes:** los dos `Ca12` de `LineOfSightTests` pasan de celdas de 16 m a las de 2 m del juego (misma tolerancia). La equivalencia con el recorrido de 1 m pasa a compararse con uno fino: a 225° el de antes daba 15,12° y ahora 15,22°, porque se saltaba un doblez.
 
 ## Desviaciones y pendientes
-- `[PREGUNTA: aplicada la recomendada: se cumple CA-H039b-1 tal cual]` La premisa del hallazgo r363 («fuera del mapa las muestras no cambian nada») no vale en salidas oblicuas, y desde el 2026-12-23 el faldón (020a) dibuja ese suelo con la altura de la celda del borde. Con la cámara fuera del mapa, mirando en oblicuo y con poca inclinación, un borde que sube puede ahora tapar el pivote (regla 5). En salidas perpendiculares no cambia nada. Alternativa: seguir el recorrido mientras la celda del borde bajo él cambie (cortar solo en perpendicular o pasada la esquina), que ahorra menos y cambia el criterio. **La decide el usuario antes de integrar.**
-- El paso de media celda (1 m con celdas de 2 m, como antes) puede dejar pasar entre dos muestras una arista de hasta unos decímetros. No cambia respecto a lo anterior.
+- El coste por fotograma del recorrido no se ha medido. Por metro hay hasta 1,7 veces las muestras de antes en diagonal, y el recorrido acaba donde el suelo deja de cambiar. Sigue sin reservar memoria (`CameraRestAllocationTests`).
 
 ## Revisión de código
-Fecha: 2026-12-26 · Veredicto: APPROVED WITH SUGGESTIONS (1 pregunta de diseño abierta) · Archivos: LineOfSight, TerrainPicker, CameraConstraints, TerrainHeightSampler
-1. El corte en el borde no ve el faldón en salidas oblicuas (`LineOfSight.cs`, `DistanceToEdgeM`) — Consecuencia: con poca inclinación cerca del borde, el faldón puede tapar el pivote — Propuesta: `[PREGUNTA]` de arriba.
+Fecha: 2026-12-26 · Veredicto: APPROVED · Archivos: LineOfSight, TerrainPicker, CameraConstraints, TerrainHeightSampler
+H1 y H2 de la revisión previa r866, corregidos en la rama; pendiente el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
