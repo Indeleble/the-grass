@@ -31,20 +31,26 @@ internal readonly record struct AxisBox(int MinX, int MinZ, int MaxX, int MaxZ)
         && point.Z >= (long)MinZ - distanceMm && point.Z <= (long)MaxZ + distanceMm;
 }
 
+/// <summary>The sampled axis of every section of a plan and its box, made once for all its sections.</summary>
+internal readonly record struct SampledPlan(Mm2[][] Axes, AxisBox[] Boxes)
+{
+    public static SampledPlan Of(Mm2[][] axes) => new(axes, [.. axes.Select(axis => AxisBox.Of(axis))]);
+}
+
 /// <summary>A plan section and what it is resolved against: the network, the rules and the other sections of the plan.</summary>
 internal sealed class SectionContext
 {
-    /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
-    public SectionContext(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, Mm2[][] planAxes, int index)
+    /// <param name="sampled">Every section of the plan sampled, this one at <paramref name="index"/>.</param>
+    public SectionContext(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, SampledPlan sampled, int index)
     {
         Roads = roads;
         Rules = rules;
         Plan = plan;
-        PlanAxes = planAxes;
-        PlanBoxes = [.. planAxes.Select(axis => AxisBox.Of(axis))];
+        PlanAxes = sampled.Axes;
+        PlanBoxes = sampled.Boxes;
         Index = index;
         Section = plan.Sections[index];
-        Axis = planAxes[index];
+        Axis = sampled.Axes[index];
         SpacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         Near = RoadPlanTopology.Near(roads, rules, Axis, Section.WidthMm);
         OnItsLevel = [.. Near.Where(near => !FootbridgePlan.AreOnTwoLevels(rules, Section.TypeId, near.Section.TypeId))];
