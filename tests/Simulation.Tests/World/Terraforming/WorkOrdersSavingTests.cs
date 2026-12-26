@@ -6,15 +6,14 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Tests.Resources;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
-
 using State = TheGrass.Simulation.World.Terraforming.SegmentState;
 
 namespace TheGrass.Simulation.Tests.World.Terraforming;
@@ -22,8 +21,9 @@ namespace TheGrass.Simulation.Tests.World.Terraforming;
 public sealed class WorkOrdersSavingTests
 {
     // Pins the encoding of the hash (CA-T022a-7). Changed on purpose by story 040, which hashes content by text id,
-    // and by story 050b, which writes the length of each wall section.
-    private const ulong PinnedHash = 8_304_791_397_642_363_678;
+    // by story 050b, which writes the length of each wall section, and by story 050c, which writes the line of
+    // each wall.
+    private const ulong PinnedHash = 12_938_589_065_813_515_063;
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];

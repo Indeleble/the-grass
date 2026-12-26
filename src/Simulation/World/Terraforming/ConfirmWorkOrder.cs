@@ -26,7 +26,7 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 7,
+        Version: 8,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
@@ -137,6 +137,11 @@ public static class ConfirmWorkOrder
         if (height is not null && flatCrown is not null)
         {
             return ShapeFault.Malformed("a wall asks for both a height and a flat crown");
+        }
+
+        if (wall.Line is { } line && line.From == line.To)
+        {
+            return ShapeFault.Malformed("the line of a wall has no length");
         }
 
         // Its cells share out the line in whole millimetres, and none can be left without a length.

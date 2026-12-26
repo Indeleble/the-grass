@@ -71,14 +71,18 @@ public sealed class StandingWalls
             foreach (var id in orders.Walls.Of(order).ToArray())
             {
                 orders.Walls.TryGet(id, out var wall);
+                var position = -1;
                 foreach (var section in wall.Sections)
                 {
+                    // The sections go in the order of the line, so each is looked for past the one before.
+                    position = wall.Cells.IndexOf(section.Cell, position + 1);
                     orders.Segments.TryGet(section.Segment, out var segment);
                     if (segment.State == SegmentState.Finished)
                     {
                         yield return new StandingWall(section.Cell, section.Base, section.Crown, wall.Facing)
                         {
                             Order = order,
+                            Line = wall.Line?.Share(position, wall.Cells.Length),
                         };
                     }
                 }
