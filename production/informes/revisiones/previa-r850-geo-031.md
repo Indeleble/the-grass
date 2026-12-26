@@ -1,32 +1,41 @@
 # Revisión previa: r850-geo-031 (geometria-compartida 031)
 
-Fecha: 2026-12-26 · Revisado: `main...sesion/r850-geo-031` (`6fc73b2c`..`6bf3c537`), solo lectura, sin `dotnet`.
+Fecha: 2026-12-26 · Revisado: `main...sesion/r850-geo-031` (`6fc73b2c`..`d58aa786`), solo lectura, sin `dotnet`. Sustituye a la primera pasada (hasta `6bf3c537`).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4 (m1 a m4)
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 2 (m5 y m6)
 
 ## Comportamiento: sin cambios
-- Los nueve métodos movidos (`CornersOf`, `PastTheRoadBetween`, `TurnsAway`, `IsBetween`, `LevelWithCuts`, `RoadBetween`, `CornersWith`, `Stretched` y las dos `WithLessRounding`, diez firmas) son iguales línea a línea; solo cambia la visibilidad de los que usa `LooseEnds`.
-- `using static LooseEndCorners` no crea ambigüedad: `LooseEnds` no conserva miembros con esos nombres y `JunctionBuilder.CornersOf` va cualificado. No hay estado ni inicialización estática.
-- Fuera de la clase solo se usan `LooseEnds.Prepare` y `PlatformOf` (`JunctionBuilder.cs:67,73,354`), intactos.
-- `using`: todos en uso. `LooseEnds.cs`: `System` (`Array`, `Math`, `Int128`), `Generic` (`List`) y el `static`. `LooseEndCorners.cs`: `System` (`Int128`). La rama no tiene más `.cs`.
-- `comprobar-premisas.ps1`: sin hallazgos. `comprobar-historia.ps1`: sin problemas. `comprobar-deuda.ps1`: ninguna EXACTA. La batería y SimCli son los que anota la ficha; no se repiten.
+- `LooseEndCorners.cs`: cuerpos movidos sin cambios; las tuplas `roads` y `between` pasan los mismos valores en el mismo orden.
+- `LooseEnds.Prepare` partido: mismo orden (esquinas, franjas, cubierto, cortes, `LevelCuts`, cabos) y mismos motivos. `StartsOnTop` + `AddRange` deja los trazados en el mismo orden.
+- `FarthestOn` partido: solo cambia el agrupamiento de los máximos, que no depende del orden.
+- `JunctionBuilder.Prepare`: mismas dos condiciones y mismos resultados. Nadie más usa los miembros movidos.
+- `using` de los tres `.cs` de la rama: todos en uso.
+- Batería, build y hashes: los que anota la ficha; no se repiten.
 
-## Hallazgos (todos menores; anteriores a la rama, en los archivos que toca, y se arreglan en ella)
-La excepción de la ficha no se admite: se puede arreglar en los dos archivos (tres con m3), dentro del tope, y «Antes de integrar, todo lo solucionable» no deja aceptarlo. Todo en un commit `refactor(...)`, sin cambiar orden ni condiciones.
+## Primera pasada: cerrados
+- m1: la excepción de `FarthestOn` ya no existe (`SidesOf`, `FarthestOfSegment`); no queda ninguna que admitir.
+- m2, m3: en `LooseEnds.cs` y `LooseEndCorners.cs` no queda ningún método con más de 4 parámetros. `Round` es un registro de datos, no un método.
+- m4: recuentos correctos (298 y 108).
 
-- **m1 · menor** · `LooseEnds.cs:174-209` · `FarthestOn`, 36 líneas y tres bucles anidados. La razón dada («recorre en un solo sitio trazados, bordes y segmentos») no impide partirlo. Arreglo: `SidesOf(road)` (líneas 176-179) y `FarthestOfSegment(road, sides, (from, to), marginMm)` (líneas 185-204), y `FarthestOn` se queda con el máximo de todo. El máximo no depende del orden.
-- **m2 · menor** · cinco métodos con 5 parámetros; la ficha solo cita tres. Arreglo:
-  - `LooseEndCorners.cs:66` `CornersWith`: recibir la tupla que ya devuelve `RoadBetween` en vez de `way, back` (4).
-  - `LooseEndCorners.cs:29` `PastTheRoadBetween` y `LooseEnds.cs:242` `AddBetweenNodes`: pasar el par `(BranchAxis Axis, BranchAxis Next)` (4).
-  - `LooseEnds.cs:136` `AddStartsOnTop` (no citado): devolver los trazados (`StartsOnTop(strips, onTop, cuts, toleranceMm)`) y que quien llama haga `AddRange`, en el mismo orden (4).
-  - `LooseEnds.cs:14` `Prepare` (no citado; 5 con el `out reason`): ver m3.
-- **m3 · menor** · `LooseEnds.cs:14-66` · `Prepare` tiene 53 líneas, casi el doble del umbral, y la ficha no lo menciona. Arreglo: sacar el cálculo de una vuelta (franjas, `onTop`, esquinas, cubierto y cortes) y el cierre del borrador a métodos propios. Para los 4 parámetros, devolver `(JunctionDraft?, string? Reason)` y adaptar las dos llamadas de `JunctionBuilder.cs:67,73` (tercer archivo). Los motivos deben quedar igual: `AngleReason` si fallan las esquinas y `OverlapReason` si no cabe sin cabos.
-- **m4 · menor** · ficha, CA-G031-1 y «Revisión de código» · dice 259 líneas y son 260 (357 − 98 + 1), y declara como excepciones solo cuatro métodos. Arreglo: actualizar recuentos y sección tras m1-m3.
+## Hallazgos (menores, anteriores a la rama, en un archivo que toca)
+La ficha los deja para la 027, pero se pueden arreglar ahora y la rama queda en 5 archivos de producción, dentro del tope («Antes de integrar, todo lo solucionable», 1 a 3). En commits `refactor(...)`, sin tocar tests.
 
-## Queda apuntado
-Nada. Las deudas de carpeta que salen (entre ellas TD-242 y TD-247, de `CompoundJunction`) no tocan el código movido.
+- **m5 · menor** · `JunctionBuilder.cs:42-43` y `61-62` · `FromRing` y `Prepare` tienen 5 parámetros (CA-G027-2). Arreglo: devolver `(JunctionPieces?, string? Reason)` y `(JunctionDraft?, string? Reason)`, como `LooseEnds.Prepare`; adaptar `:36`, `:45` y `CompoundJunction.cs:338` (cuarto archivo). `Prepare` queda además en dos `return`.
+- **m6 · menor** · `JunctionBuilder.cs` · 501 líneas. Arreglo (CA-G027-3): sacar a `JunctionCorners.cs` (quinto archivo) de `Between` a `WithFillet`, con `Corner` y `Opening`; el resultado debe bajar de 300. Si arrastra llamadas en más archivos, parar y avisar.
+
+Al arreglarlos, anotar en las fichas 031 y 027 que CA-G027-2 y 027-3 quedan hechos aquí (la principal cierra o retira la 027).
+
+## Descartado
+- `JunctionBuilder.Build(..., out reason)` (`:31`) tiene 5 parámetros: es la entrada que usan los tests (`out var reason`) y cambiarla rompe la guarda CA-G031-2. No lo pide la 027.
+
+## Queda apuntado (no cabe: la rama llega a 5 archivos)
+- `CompoundJunction.cs` por tamaño (435 líneas): historia 029. TD-242: historia 032 (cambia comportamiento).
+- TD-213 queda pagada con m5 y m6; TD-214: historia 028; TD-247: historia 029.
+
+## Para la principal
+- TD-215 (`JunctionBuilder.cs`, «Espera»): su disparador, la red de caminos como estado, parece cumplido. Comprobar si el escenario aún se da y darle destino al integrar; es M y no entra en un refactor puro.
 
 ## Para el repaso
-Guarda (`Junction`, `PlatformOutline`, `Roads`) con el mismo recuento (1531 y 5 omitidos), build sin warnings y los dos hashes de SimCli sin cambio.
+Guarda (`Junction`, `CompoundJunction`, `PlatformOutline`, `Roads`), build sin warnings, `using` de `JunctionBuilder.cs`, `JunctionCorners.cs` y `CompoundJunction.cs`, y los dos hashes de SimCli sin cambio.
