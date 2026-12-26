@@ -140,6 +140,26 @@ public class LineOfSightEdgeTests
     private static CameraRig Rig(CameraState initial, TerrainHeightSampler ground) =>
         new(CameraFixtures.Initial, new CameraConstraints(CameraFixtures.Initial, ground, new DryGround(), 512), 16.0 / 9, initial);
 
+    // A ridge one cell wide, whose crest a walk of fixed steps passes by.
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 0.25)]
+    [InlineData(0, 0.5)]
+    [InlineData(0, 0.75)]
+    [InlineData(27, 0)]
+    [InlineData(27, 0.25)]
+    [InlineData(27, 0.5)]
+    [InlineData(27, 0.75)]
+    public void ARidgeOneCellWide_DoesNotSlipBetweenTwoSamples(double yawDeg, double shiftM)
+    {
+        // The cell whose centre is at z = 297, some 40 m ahead of the pivot.
+        var ground = CameraFixtures.Relief(512, (_, z) => Math.Abs(z - 297) < 0.5 ? 5 : 0, 256);
+        var rig = Rig(new CameraState(256, 256 + shiftM, 200, yawDeg, 5), ground);
+
+        Assert.True(
+            LineOfSightTests.Sees(ground, rig, rig.Effective.PitchDeg, 0.05), $"cut at {rig.Effective.PitchDeg} degrees");
+    }
+
     // The walk as it was before: the pivot on its ground, so that nothing lags behind it.
     private static double OneMetreWalkDeg(TerrainHeightSampler ground, double yawDeg, double distanceM, double fromDeg)
     {
