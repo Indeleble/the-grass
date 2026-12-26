@@ -67,27 +67,19 @@ public static class JunctionBuilder
             return LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm, out reason);
         }
 
-        var draft = PrepareWithAStripEach(platformId, ring, shape, innerHalfWidthMm, out reason);
-        var hasNoRoom = draft is null
-            ? reason == JunctionLimits.OverlapReason
-            : LeavesALooseEndNoStrip(draft);
-        if (hasNoRoom && Array.Exists(ring, axis => axis.EndsLoose))
-        {
-            return LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm, out reason);
-        }
+        var draft = PrepareWithAStripEach(platformId, ring, shape, out reason);
 
-        return draft;
+        return reason == JunctionLimits.OverlapReason && Array.Exists(ring, axis => axis.EndsLoose)
+            ? LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm, out reason)
+            : draft;
     }
 
-    // Levelling the cuts of two roads on top of each other may take the one of a loose end past it.
-    private static bool LeavesALooseEndNoStrip(JunctionDraft draft) => Array.Exists(
-        draft.Ring, axis => axis.EndsLoose && draft.Cuts[Array.IndexOf(draft.Ring, axis)] >= axis.Length);
-
+    // Round a single node, where no road runs on top of another.
     private static JunctionDraft? PrepareWithAStripEach(
-        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
+        long platformId, BranchAxis[] ring, JunctionShape shape, out string? reason)
     {
-        var onTop = SideBySideRoads.OnTopOf(ring, shape.ToleranceMm);
-        if (CornersOf(ring, onTop, shape, innerHalfWidthMm) is not { } corners)
+        var onTop = new bool[ring.Length];
+        if (CornersOf(ring, onTop, shape, innerHalfWidthMm: 0) is not { } corners)
         {
             reason = JunctionLimits.AngleReason;
 
@@ -96,14 +88,8 @@ public static class JunctionBuilder
 
         var cuts = Cuts(ring, corners);
         reason = cuts is null ? JunctionLimits.OverlapReason : null;
-        if (cuts is null)
-        {
-            return null;
-        }
 
-        SideBySideRoads.LevelCuts(ring, onTop, cuts);
-
-        return new(platformId, ring, onTop, corners, cuts, shape.ToleranceMm);
+        return cuts is null ? null : new(platformId, ring, onTop, corners, cuts, shape.ToleranceMm);
     }
 
     /// <summary>
