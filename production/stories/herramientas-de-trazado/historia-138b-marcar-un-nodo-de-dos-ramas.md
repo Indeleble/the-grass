@@ -10,6 +10,10 @@
 - [ ] CA-H138b-2: lo que se dibuja y lo que se envía salen del mismo conjunto, con las reglas de CA-H138-5 y 6: si después se marca uno de sus tramos, el recto deja de darse y los dos tramos siguen rayados. El resultado es el mismo marcando en el orden contrario.
 - [ ] CA-H138b-3: lo que la 138 rechaza por `not_editable` no se marca y devuelve el motivo.
 - [ ] CA-H138b-4: confirmar manda tramos y nodos en un solo comando; un rechazo `not_buildable` devuelve las marcas con su motivo.
+- [ ] CA-H138b-5 (una obra que reemplaza a varios): con un recto P-Q pendiente que reemplaza a P-N y N-Q, marcar P-N raya P-N y P-Q, y N-Q no: al confirmar vuelve a `Built`, como hace la simulación al cancelar la obra. Marcar P-Q raya los tres. Precisa CA-H133-5, que con un solo tramo viejo no cambia. Test de los dos casos, el primero también con la simulación: lo no rayado es lo que queda vivo.
+
+## Preguntas abiertas
+- `[PREGUNTA: aplicada la recomendada]` La especificación no dice qué se borra cuando una obra reemplaza a varios tramos: marcar uno viejo borra ese y la obra; marcar la obra los borra todos, como en CA-H133-5.
 
 ## Archivos (3)
 `src/Presentation/Tools/RoadEditMarks.cs`, `RoadEditController.cs`, `RoadEditSight.cs`.

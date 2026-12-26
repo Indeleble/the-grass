@@ -10,7 +10,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-H138-1: con un nodo N entre P y Q y sus dos tramos `Built`, del mismo tipo y ancho, nace un tramo recto P-Q de ese tipo y ancho, `ConfirmedNotStarted` y con su orden de obra; los dos viejos quedan `BeingReplaced` por él y se siguen recorriendo. Al terminar la obra pasan a `Replaced`; si se cancela, vuelven a `Built`.
-- [ ] CA-H138-2: el tramo nuevo es del camino de los viejos; si son de dos caminos, del de id menor, y los demás tramos de cada camino no cambian de camino.
+- [ ] CA-H138-2: el tramo nuevo es del camino de los viejos; si son de varios, del de id menor **entre los dos tramos extremos de la serie** (los que llegan a P y a Q), nunca del de uno del medio. Los demás tramos de cada camino no cambian de camino. La simulación reconoce una obra de reemplazo porque comparte camino y un extremo con un tramo viejo (`RoadPlanEvaluator.IsReplacing`). Test: P-N1-N2-Q de tres caminos, con el de id menor en el medio; una T sobre el recto P-Q pendiente se rechaza con `unfinished_road` y la red no cambia.
 - [ ] CA-H138-3: si el tramo nuevo no se puede construir (pendiente, solape), se rechaza el comando entero con `not_buildable` y no cambia nada.
 - [ ] CA-H138-4: se rechaza entero con `not_editable` si N no tiene exactamente dos tramos vivos, alguno no está `Built`, alguno es una pasarela, o difieren el tipo, el ancho o el modo en alzado.
 - [ ] CA-H138-5 (nodos seguidos): con P-N1-N2-Q y los dos nodos en la lista, nace un solo recto P-Q. Mismo comando y mismo hash en los dos órdenes de marcado.
@@ -19,7 +19,7 @@
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` La especificación dice «con un tramo», sin forma: es un recto entre los dos vecinos.
-- `[PREGUNTA: aplicada la recomendada]` Con tipos, anchos o alzados distintos no dice qué tramo nace: se rechaza. Con dos caminos distintos, gana el de id menor.
+- `[PREGUNTA: aplicada la recomendada]` Con tipos, anchos o alzados distintos no dice qué tramo nace: se rechaza. Con caminos distintos, gana el de id menor de los dos tramos extremos.
 - `[PREGUNTA: aplicada la recomendada]` El jugador no ve antes de confirmar si el recto es construible (la vista no puede evaluarlo fuera del dueño: 132, «Qué la bloquea», punto 2); se entera por el rechazo, que devuelve las marcas.
 
 ## Archivos (5, recontar tras la 137 y la 143)
