@@ -25,10 +25,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private const int ValleyRegion = 0;
 
     private readonly GridShape _shape;
-    private readonly int[] _bedUnits;
-
-    // Edited cells whose new bed has not reached the GPU yet.
-    private readonly List<int> _bedToUpload = [];
+    private readonly GpuWaterBed _bed;
     private readonly GpuWaterBuffers _buffers;
     private readonly GpuWaterSources _sources;
     private readonly GpuWaterCore _core;
@@ -61,9 +58,9 @@ public sealed class GpuWaterSolver : IWaterSolver
         ThrowIfWaterCouldOutrunTheActiveChunks(shape, parameters);
 
         _shape = shape;
-        _bedUnits = bed.Select(BedUnits).ToArray();
+        _bed = new GpuWaterBed(bed);
         var device = MainDevice();
-        _buffers = new GpuWaterBuffers(device, shape, _bedUnits);
+        _buffers = new GpuWaterBuffers(device, shape, _bed.Units);
         _summaryReads = new GpuWaterReadback(device);
         _sheet = new GpuWaterSheetReads(device, _buffers, shape.CellCount);
         try
@@ -122,7 +119,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         var flowBits = new uint[_shape.FaceCount];
         var remainders = new int[_shape.FaceCount];
         state.CopyTo(water, flowBits, remainders);
-        ThrowIfASurfaceOverflows(water);
+        _bed.ThrowIfASurfaceOverflows(water);
 
         // From here a failure leaves part of each state on the GPU (TD-488); the end of the load clears this.
         _failure = "A load failed half way. Load a state to go on.";
@@ -167,7 +164,9 @@ public sealed class GpuWaterSolver : IWaterSolver
         // Every cell before anything changes, as the twin. Arrivals that overflow a cell are only flagged later, by
         // the summary of the step (sources-overflow).
         WaterSources.ThrowIfBeyondTheMap(_shape, input);
-        var edits = input.ElevationEdits.Select(edit => (edit.Cell.Value, Units: BedUnits(edit.Bed))).ToArray();
+        var edits = input.ElevationEdits
+            .Select(edit => (edit.Cell.Value, Units: GpuWaterBed.UnitsOf(edit.Bed)))
+            .ToArray();
         StartOnTheGpu(worldStep, input, substeps, edits);
         _step = worldStep;
         _substeps = substeps;
@@ -331,7 +330,8 @@ public sealed class GpuWaterSolver : IWaterSolver
     {
         try
         {
-            ApplyElevationEdits(edits);
+            _bed.Change(edits);
+            UploadBed();
             _sources.Apply(input, _buffers.Water);
             AfterSources?.Invoke();
             _surface?.MarkChanged();
@@ -394,6 +394,12 @@ public sealed class GpuWaterSolver : IWaterSolver
         }
     }
 
+    private void UploadBed()
+    {
+        BeforeBedUpload?.Invoke();
+        _bed.Upload(_buffers);
+    }
+
     // A new state: nothing read before it is of it.
     private void StartOver()
     {
@@ -431,55 +437,6 @@ public sealed class GpuWaterSolver : IWaterSolver
         if (_pendingSubsteps > 0)
         {
             throw new InvalidOperationException($"Step {_step} still has substeps to run.");
-        }
-    }
-
-    // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces.
-    // The whole copy changes before any upload, so that a load can upload what a failure left behind.
-    private void ApplyElevationEdits((int Cell, int Units)[] edits)
-    {
-        foreach (var (cell, units) in edits)
-        {
-            _bedUnits[cell] = units;
-            _bedToUpload.Add(cell);
-        }
-
-        UploadBed();
-    }
-
-    private void UploadBed()
-    {
-        BeforeBedUpload?.Invoke();
-        foreach (var cell in _bedToUpload)
-        {
-            _buffers.UpdateBed(cell, _bedUnits[cell]);
-        }
-
-        _bedToUpload.Clear();
-    }
-
-    private static int BedUnits(Elevation bed)
-    {
-        var units = bed.Units * WaterKernelCoefficients.UnitsPerElevationUnit;
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(units, int.MaxValue, nameof(bed));
-        ArgumentOutOfRangeException.ThrowIfLessThan(units, int.MinValue, nameof(bed));
-
-        return (int)units;
-    }
-
-    // The GPU adds bed and water in int32 (I5 of the equivalence review); water is never negative, so only the
-    // top can overflow.
-    private void ThrowIfASurfaceOverflows(int[] water)
-    {
-        for (var cell = 0; cell < water.Length; cell++)
-        {
-            if ((long)_bedUnits[cell] + water[cell] > int.MaxValue)
-            {
-                throw new ArgumentException(
-                    $"Cell {cell}: bed {_bedUnits[cell]} plus water {water[cell]} does not fit the 32 bits of the "
-                    + "GPU.",
-                    nameof(water));
-            }
         }
     }
 }
