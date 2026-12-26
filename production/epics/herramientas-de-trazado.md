@@ -109,7 +109,11 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 123 | [Quitar un tramo no deja a su vecino sin taludes](../stories/herramientas-de-trazado/historia-123-quitar-un-tramo-no-deja-a-su-vecino-sin-taludes.md) | Simulation | Lógica | Implementada | 114 |
 | 124 | [El nudo queda en el plano de su plataforma para todos sus tramos](../stories/herramientas-de-trazado/historia-124-el-nudo-queda-en-el-plano-de-su-plataforma.md) | Simulation | Lógica | Implementada | 121, 122 |
 | 125 | [Quitar un ramal deja a los demás del nudo con sus propias cotas](../stories/herramientas-de-trazado/historia-125-quitar-un-ramal-deja-a-los-demas-con-sus-cotas.md) | Simulation | Lógica | Implementada | 124 |
-| 126 | [Mover un ramal no choca con la plataforma que se va a rehacer](../stories/herramientas-de-trazado/historia-126-mover-un-ramal-no-choca-con-la-plataforma-que-se-va-a-rehacer.md) | Simulation | Lógica | Borrador | 125 |
+| 126 | [Mover un ramal no choca con la plataforma que se va a rehacer](../stories/herramientas-de-trazado/historia-126-mover-un-ramal-no-choca-con-la-plataforma-que-se-va-a-rehacer.md) | Simulation | Lógica | Implementada | 128 |
+| 127 | [Dos nudos cercanos son uno también para los encargos](../stories/herramientas-de-trazado/historia-127-dos-nudos-cercanos-son-uno-tambien-para-los-encargos.md) | Simulation | Lógica | Implementada | 125 |
+| 128 | [Los taludes de la plataforma son del nudo](../stories/herramientas-de-trazado/historia-128-los-taludes-de-la-plataforma-son-del-nudo.md) | Simulation | Lógica | Implementada | 127 |
+| 129 | [Los vecinos de un camino nuevo toman la rampa de su plataforma](../stories/herramientas-de-trazado/historia-129-los-vecinos-de-un-camino-nuevo-toman-su-rampa.md) | Simulation | Lógica | Implementada | 127, 128 |
+| 130 | [Un ramal más corto que la plataforma sigue siendo un camino al rehacer su nudo](../stories/herramientas-de-trazado/historia-130-un-ramal-corto-sigue-siendo-un-camino.md) | Simulation | Lógica | Implementada | 126 |
 | 042 | [Los parámetros del imán y de las guías, en datos](../stories/herramientas-de-trazado/historia-042-parametros-del-trazado-en-datos.md) | Content (datos) | Datos | Hecha | — |
 | 043 | [El imán: punto resuelto y anclas a nodos y tramos](../stories/herramientas-de-trazado/historia-043-iman-punto-resuelto-y-anclas.md) | Presentation | Lógica | Hecha | 042, 050 |
 | 044 | [El anuncio antes del clic](../stories/herramientas-de-trazado/historia-044-anuncio-antes-del-clic.md) | Presentation | Lógica | Hecha | 043 |
