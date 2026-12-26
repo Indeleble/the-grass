@@ -57,12 +57,29 @@ internal sealed class ColumnStorage<T>
     /// </summary>
     public void ReserveRow()
     {
+        // Not ReserveRows(1): its checked arithmetic made an append of a flag about 15 % dearer than the
+        // direct write (measured in story rejilla 014).
         if (Count * Width == _values.Length)
         {
-            _beforeGrowth?.Invoke();
-            var capacityRows = Math.Max(InitialCapacityRows, checked(Count * 2));
-            Array.Resize(ref _values, checked(capacityRows * Width));
+            Grow(checked(Count + 1));
         }
+    }
+
+    /// <summary>Makes room for <paramref name="rows"/> more rows without adding them.</summary>
+    public void ReserveRows(int rows)
+    {
+        var needed = checked(Count + rows);
+        if (checked(needed * Width) > _values.Length)
+        {
+            Grow(needed);
+        }
+    }
+
+    private void Grow(int neededRows)
+    {
+        _beforeGrowth?.Invoke();
+        var capacityRows = Math.Max(neededRows, Math.Max(InitialCapacityRows, checked(Count * 2)));
+        Array.Resize(ref _values, checked(capacityRows * Width));
     }
 
     /// <summary>
