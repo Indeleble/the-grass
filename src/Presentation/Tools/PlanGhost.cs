@@ -204,6 +204,12 @@ internal sealed record PlanCut(
 
     public string? Failure { get; init; }
 
+    /// <summary>
+    /// Where each section of the plan comes from, for the marks of its strokes; default when the plan of this version
+    /// was not assembled.
+    /// </summary>
+    public ImmutableArray<SectionSource> Sections { get; init; }
+
     // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table, as the controller does]
     public static RoadPlanAssembler AssemblerOf(IRoadRulesReader rules) =>
         new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
@@ -294,6 +300,14 @@ internal sealed record PlanCut(
         var branches = piece.Contour.SelectMany(vertex => sectionsAt.GetValueOrDefault(vertex) ?? []);
         return [.. branches.Append(piece.Section).Distinct().Order()];
     }
+}
+
+/// <summary>The stroke a section of the assembled plan comes from, and whether the tool opened any part of it.</summary>
+internal readonly record struct SectionSource(int Stroke, bool IsAdjusted)
+{
+    public static ImmutableArray<SectionSource> Of(AssembledRoadPlan assembled) =>
+        [.. assembled.SectionStrokes.Select(
+            (stroke, section) => new SectionSource(stroke, assembled.AdjustedParts[section].Contains(true)))];
 }
 
 /// <summary>The network before the first publication: the plan joins nothing built.</summary>

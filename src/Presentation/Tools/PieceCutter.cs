@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Threading;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
@@ -20,19 +21,26 @@ internal sealed class PieceCutter(IRoadRulesReader rules)
     public PlanCut CutOf(
         int version, IReadOnlyList<PlanStroke> strokes, PublishedRoadNetwork? network, CancellationToken cancel)
     {
+        ImmutableArray<SectionSource> sections = default;
         try
         {
             var assembled = _assembler.Assemble(strokes);
+            sections = SectionSource.Of(assembled);
             cancel.ThrowIfCancellationRequested();
             var pieces = RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules);
             cancel.ThrowIfCancellationRequested();
-            return PlanCut.Of(version, pieces);
+            return PlanCut.Of(version, pieces) with { Sections = sections };
         }
 #pragma warning disable CA1031 // Any failure of the cut is a state of the drawing, as a failure of an evaluator is one of the preview.
         catch (Exception exception) when (exception is not OperationCanceledException)
 #pragma warning restore CA1031
         {
-            return PlanCut.Empty with { Version = version, Failure = PlanCut.FailureOf(exception) };
+            return PlanCut.Empty with
+            {
+                Version = version,
+                Failure = PlanCut.FailureOf(exception),
+                Sections = sections,
+            };
         }
     }
 }

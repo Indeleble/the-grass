@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
@@ -7,16 +10,16 @@ using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>The mark of one stroke of the plan: its class and the keys of its texts, from the evaluation.</summary>
+/// <summary>The mark of one stroke of the plan: its class and the keys of its texts, from all its sections.</summary>
 internal static class PlanMarkBuilder
 {
     private static readonly TextKey UnknownReasonKey = new("tools.reason.unknown");
 
-    private static readonly Dictionary<PlanPartClass, TextKey> ClassKeys = new()
+    private static readonly Dictionary<PlanMarkClass, TextKey> ClassKeys = new()
     {
-        [PlanPartClass.Buildable] = new("tools.class.buildable"),
-        [PlanPartClass.Adjusted] = new("tools.class.adjusted"),
-        [PlanPartClass.NotBuildable] = new("tools.class.not_buildable"),
+        [PlanMarkClass.Buildable] = new("tools.class.buildable"),
+        [PlanMarkClass.Adjusted] = new("tools.class.adjusted"),
+        [PlanMarkClass.NotBuildable] = new("tools.class.not_buildable"),
     };
 
     private static readonly Dictionary<string, TextKey> ReasonKeys = new()
@@ -42,7 +45,7 @@ internal static class PlanMarkBuilder
     };
 
     // A stroke with fewer than two points draws no road and is no part of the plan.
-    public static void Add(List<PlanMark> marks, IReadOnlyList<Mm2> points, PlanEvaluation? evaluation, TextKey status)
+    public static void Add(List<PlanMark> marks, IReadOnlyList<Mm2> points, MarkAnswer answer)
     {
         if (points.Count < PlanMarkModel.MinPointsOfAPart)
         {
@@ -55,28 +58,49 @@ internal static class PlanMarkBuilder
             metres.Add(PlanCut.MetresOf(point));
         }
 
-        marks.Add(MarkOf(marks.Count, metres, evaluation, status));
+        marks.Add(MarkOf(marks.Count, metres, answer));
     }
 
-    private static PlanMark MarkOf(int part, List<Vector2> metres, PlanEvaluation? evaluation, TextKey status)
+    private static PlanMark MarkOf(int stroke, List<Vector2> metres, MarkAnswer answer)
     {
-        if (evaluation is null)
+        if (answer.Evaluation is not { } evaluation || answer.Sections.IsDefault)
         {
-            return new PlanMark(PlanMarkClass.Unknown, [status], metres);
+            return new PlanMark(PlanMarkClass.Unknown, [answer.Status], metres);
         }
 
-        if (part >= evaluation.Parts.Count)
+        var sections = Enumerable.Range(0, answer.Sections.Length)
+            .Where(section => answer.Sections[section].Stroke == stroke)
+            .ToList();
+        if (sections.Count == 0 || sections[^1] >= evaluation.Parts.Count)
         {
             return new PlanMark(PlanMarkClass.Unknown, [], metres);
         }
 
-        var planPart = evaluation.Parts[part];
-        var texts = new List<TextKey> { ClassKeys[planPart.Class] };
-        foreach (var reason in planPart.Reasons)
+        var parts = sections.Select(section => evaluation.Parts[section]).ToList();
+        var adjusted = sections.Any(section => answer.Sections[section].IsAdjusted);
+        return MarkOfParts(parts, adjusted, metres);
+    }
+
+    // The worst class of the sections and all their reasons, each said once. What the tool opened to the minimum
+    // radius is adjusted even if the evaluator, which does not know, gives it as built (CA-H041-1).
+    private static PlanMark MarkOfParts(List<PlanPart> parts, bool adjusted, List<Vector2> metres)
+    {
+        var worst = parts.Max(part => PlanCut.ClassOf(part.Class));
+        var reasons = parts.SelectMany(part => part.Reasons)
+            .Select(reason => ReasonKeys.GetValueOrDefault(reason.Code, UnknownReasonKey));
+        if (adjusted)
         {
-            texts.Add(ReasonKeys.GetValueOrDefault(reason.Code, UnknownReasonKey));
+            worst = (PlanMarkClass)Math.Max((int)worst, (int)PlanMarkClass.Adjusted);
+            reasons = reasons.Append(ReasonKeys[RoadPlanReasons.MinRadius]);
         }
 
-        return new PlanMark(PlanCut.ClassOf(planPart.Class), texts, metres);
+        return new PlanMark(worst, [ClassKeys[worst], .. reasons.Distinct()], metres);
     }
 }
+
+/// <summary>What the marks are made from.</summary>
+/// <param name="Evaluation">The answer to the version of the plan drawn, or null.</param>
+/// <param name="Sections">Which stroke each part of the answer is of; default when it is not known.</param>
+/// <param name="Status">What a mark says without them.</param>
+internal readonly record struct MarkAnswer(
+    PlanEvaluation? Evaluation, ImmutableArray<SectionSource> Sections, TextKey Status);
