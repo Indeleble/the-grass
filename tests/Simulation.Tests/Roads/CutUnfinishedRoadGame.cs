@@ -46,6 +46,7 @@ internal sealed class CutUnfinishedRoadGame
         _move = new MoveNodeHandler(Network, Port, session.Terrain, Rules);
         _queue.RegisterHandler(_move);
         _queue.RegisterHandler(new DeleteSegmentHandler(Network, Port, session.Terrain, Rules));
+        _queue.RegisterHandler(new DeleteSegmentsHandler(Network, Port, session.Terrain, Rules));
         _queue.RegisterHandler(new DismantleRoadHandler(Network, Port, session.Terrain, Rules));
         _queue.RegisterHandler(new CancelRoadHandler(Network, Port, session.Terrain, Rules));
     }
@@ -104,6 +105,9 @@ internal sealed class CutUnfinishedRoadGame
         Send(BuildRoads.CommandOf(plan, [.. plan.Sections.Select(_ => RoadPlanMode.Straight)], seen));
 
     public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
+
+    /// <summary>All at once, or none, by ascending id.</summary>
+    public CommandOutcome Delete(params RoadSectionId[] sections) => Send(new DeleteSegmentsCommand([.. sections]));
 
     public CommandOutcome Cancel(RoadId road) => Send(new CancelRoadCommand(road));
 

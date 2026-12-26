@@ -48,6 +48,7 @@ public sealed class SessionRoadsTests
         Sendable(new MoveNodeCommand(new RoadNodeId(1), new Mm2(0, 0), new PlanFingerprint(1)));
         Sendable(new SplitSectionCommand(section, new Mm2(0, 0)));
         Sendable(new DeleteSegmentCommand(section));
+        Sendable(new DeleteSegmentsCommand([section]));
         Sendable(new DismantleRoadCommand(road));
 
         Assert.Empty(missing);
@@ -60,6 +61,7 @@ public sealed class SessionRoadsTests
     [InlineData("roads.move_node")]
     [InlineData("roads.split_section")]
     [InlineData("roads.delete_segment")]
+    [InlineData("roads.delete_segments")]
     [InlineData("roads.dismantle")]
     public void RequireCodecs_WithoutThoseOfRoads_NamesTheCommand(string textId)
     {
