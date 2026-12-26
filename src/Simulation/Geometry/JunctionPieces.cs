@@ -16,6 +16,12 @@ public readonly record struct JunctionBranch(long SegmentId, Mm2 End, int WidthM
     /// it leaves the node, and so its corners, are read from the first line or arc alone.
     /// </summary>
     public ReadOnlyMemory<JunctionStretch> Continuation { get; init; }
+
+    /// <summary>
+    /// Whether the road ends there with no other one: when its corners need more than its length the platform takes it
+    /// whole, up to its end, instead of leaving the junction without one.
+    /// </summary>
+    public bool EndsLoose { get; init; }
 }
 
 /// <summary>A line or arc that goes on from where the one before it ends.</summary>

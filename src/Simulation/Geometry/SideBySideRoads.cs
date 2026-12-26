@@ -12,6 +12,18 @@ internal static class SideBySideRoads
     // geometric tolerances.
     internal const int RoundingInTolerances = 3;
 
+    /// <summary>For each road of the ring, whether the next one is on top of it.</summary>
+    public static bool[] OnTopOf(BranchAxis[] ring, int toleranceMm)
+    {
+        var onTop = new bool[ring.Length];
+        for (var i = 0; i < ring.Length; i++)
+        {
+            onTop[i] = AreOnTop(ring[i], ring[(i + 1) % ring.Length], toleranceMm);
+        }
+
+        return onTop;
+    }
+
     /// <summary>
     /// Whether the next road anticlockwise lies on the left of this one, touching or covering part of it, with
     /// each of the two sticking out on its own side.
@@ -23,16 +35,22 @@ internal static class SideBySideRoads
             return false;
         }
 
+        var twiceOffset = 2 * LeftOf(axis, next.Node);
+
+        return AreParallel(axis, next, toleranceMm)
+            && twiceOffset > Math.Abs(axis.WidthMm - next.WidthMm)
+            && twiceOffset <= axis.WidthMm + next.WidthMm;
+    }
+
+    /// <summary>Whether both leave their nodes the same way, but for the rounding of their ends to the grid.</summary>
+    public static bool AreParallel(BranchAxis axis, BranchAxis next, int toleranceMm)
+    {
         var (x, z) = WayOf(axis);
         var (nextX, nextZ) = WayOf(next);
         var apart = Int128.Abs(((Int128)x * nextZ) - ((Int128)z * nextX));
-        var parallel = ((Int128)x * nextX) + ((Int128)z * nextZ) > 0
-            && apart <= (Int128)RoundingInTolerances * toleranceMm * Math.Max(axis.HeadingLength, next.HeadingLength);
-        var twiceOffset = 2 * LeftOf(axis, next.Node);
 
-        return parallel
-            && twiceOffset > Math.Abs(axis.WidthMm - next.WidthMm)
-            && twiceOffset <= axis.WidthMm + next.WidthMm;
+        return ((Int128)x * nextX) + ((Int128)z * nextZ) > 0
+            && apart <= (Int128)RoundingInTolerances * toleranceMm * Math.Max(axis.HeadingLength, next.HeadingLength);
     }
 
     /// <summary>

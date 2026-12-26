@@ -227,14 +227,15 @@ public sealed class JunctionContinuedBranchTests
         AssertSameChainFromBothEnds([.. nodes, FarTee(12, start, moved, Widest)], start, moved);
     }
 
-    // CA-H079b3-4 (guard): the vertices of a junction with an arc and no continuation, written down before the story.
+    // CA-H079b3-4 (guard): the vertices of a junction of lines with no continuation, written down before the corners
+    // beside an arc kept its width (story 079b).
     [Fact]
     public void Build_WithoutContinuation_GivesTheVerticesOfBeforeTheStory()
     {
-        var pieces = Build(Crossing(90, PathFrom(-90).Arc(TurnDegrees)));
+        var pieces = Build(Crossing(90, PathFrom(-90).Line(LastLineMm)));
 
         Assert.NotNull(pieces);
-        Assert.Equal(834_858_646_838_579_501UL, HashOf(pieces));
+        Assert.Equal(9_882_254_429_106_433_984UL, HashOf(pieces));
     }
 
     // CA-H079b3-5: the line and the arc are 5.1 m, less than the corner at 35°.
