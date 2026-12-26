@@ -1,6 +1,6 @@
 # Historia 039b: La línea de visión corta en el borde del mapa y deriva su paso de la celda
 
-> **Épica**: render-del-terreno-y-camara · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: render-del-terreno-y-camara · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: criterio CA-H039-2 (menor 4 de `2026-12-19-render-hecho-revision-independiente.md`, r363), que la 039 no pudo hacer: con el código actual tocaba 7 archivos de producción en total (recuento de la sesión r423). `LineOfSight` (`:20`, `:45-54`) recorre a 1 m fijo y no corta en el borde del mapa.
 > **Especificación**: `interfaz/camara-y-controles` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
@@ -58,3 +58,6 @@ H1, H2 y H4 de la revisión previa r866, corregidos en la rama; pendiente el rep
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: la equivalencia se prueba con tests)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

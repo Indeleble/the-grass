@@ -1,7 +1,7 @@
 # Historia 023c-2: Medida de las teselas de camino en la sonda del valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-26, sesión r860; CA-H023c2-3 pendiente de medir en reposo). Antes: Lista (2026-12-25, sesión r810: 2 archivos de producción contados contra `sesion/r810-render-023c`). Nace del hallazgo 4 de la revisión r813 de la [023c](historia-023c-caminos-de-la-partida-en-el-valle.md). Espera a que la 023c esté integrada; en serie con la [041](historia-041-el-faldon-sigue-al-terreno-del-borde.md) y la [020b](historia-020b-niebla-y-gpu-del-terreno.md) (`ValleyView.cs`). La medida pide la máquina en reposo
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -72,3 +72,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; la independiente es de
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).
