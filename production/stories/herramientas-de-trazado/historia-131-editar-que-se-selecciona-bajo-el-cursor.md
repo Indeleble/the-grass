@@ -1,6 +1,6 @@
 # Historia 131: En Editar, el clic selecciona lo que hay bajo el cursor (la lógica)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso · **Rama**: sesion/r880-borrado-131 · **Última actualización**: 2026-12-26 · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: r417 H4 (Editar caminos sin historias de pantalla), primer corte
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15, «Clic en Editar» · **ADR**: ADR-0016 (aprobado) D2; ADR-0010 (aprobado: la vista solo lee publicaciones)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna
@@ -39,7 +39,17 @@ Borrar (133); el clic y el resaltado en el valle (140, 141). La ficha del camino
 Ninguna.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firmas que devuelven `default` y `null`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadEditSelectionTests"` — 34 pruebas, 28 fallan y 6 pasan (los casos en que no debe salir nada: CA-6, los cuatro estados finales de CA-7 y el 1501 mm de CA-9).
+
+```
+APointOfTheAxisCloserThanTheSpacingToANode_SelectsTheNode(along: 1999, aside: 0, isNode: True)
+   Assert.Equal() Failure: Values differ
+   Expected: RoadSelection { Kind = Node, Id = 1 }   Actual: RoadSelection { Kind = None, Id = 0 }
+PointingBetweenARoadAndAFootbridge_GivesTheNearer
+   Assert.Equal() Failure: Values differ
+   Expected: 1   Actual: null
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
