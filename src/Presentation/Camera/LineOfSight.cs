@@ -34,7 +34,7 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
 
     /// <summary>
     /// The smallest pitch, from a given one, at which nothing between them cuts the line from the ground at the pivot
-    /// to the camera. Beyond the edge of the map there is no ground to look across.
+    /// to the camera. Beyond the edge of the map the ground goes on at the height of the edge cell.
     /// </summary>
     /// <param name="view">Its pivot, yaw and distance; the pitch is not read.</param>
     /// <param name="pivotHeightM">The height the camera turns around, that may lag behind the ground.</param>
@@ -45,11 +45,11 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
         var from = CameraFormulas.Radians(fromDeg);
         var pitch = from;
 
-        var toEdgeM = DistanceToEdgeM(view, -sinYaw, cosYaw);
+        var toStillM = DistanceToStillGroundM(view, -sinYaw, cosYaw);
 
         // A higher camera reaches less far, so one walk away from the pivot finds the answer.
         for (var along = _sampleSpacingM;
-            along < view.DistanceM * Math.Cos(pitch) && along <= toEdgeM;
+            along < view.DistanceM * Math.Cos(pitch) && along <= toStillM;
             along += _sampleSpacingM)
         {
             var level = LevelAt(view.PivotX - (sinYaw * along), view.PivotZ + (cosYaw * along));
@@ -65,14 +65,12 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
         return pitch > from ? pitch * 180 / Math.PI : fromDeg;
     }
 
-    // How far from the pivot the walk leaves the map. The sides are widened by the noise, or a walk along one of them
-    // would leave it at once: the sine of a half turn is not quite zero.
-    private double DistanceToEdgeM(CameraState view, double directionX, double directionZ)
-    {
-        var (from, to) = (0.0, double.PositiveInfinity);
-        TerrainPicker.ClipToSide(view.PivotX + RoundingM, directionX, _widthM + (2 * RoundingM), ref from, ref to);
-        TerrainPicker.ClipToSide(view.PivotZ + RoundingM, directionZ, _depthM + (2 * RoundingM), ref from, ref to);
+    // How far from the pivot the ground under the walk stops changing: once it has left the map along both axes. Past
+    // the first one it still changes, since the skirt follows the edge cells.
+    private double DistanceToStillGroundM(CameraState view, double directionX, double directionZ) => Math.Max(
+        DistanceToSideM(view.PivotX, directionX, _widthM), DistanceToSideM(view.PivotZ, directionZ, _depthM));
 
-        return to;
-    }
+    // An axis the walk barely moves along never changes the ground: the sine of a half turn is not quite zero.
+    private static double DistanceToSideM(double origin, double direction, double sideM) =>
+        Math.Abs(direction) <= RoundingM ? 0 : ((direction > 0 ? sideM : 0) - origin) / direction;
 }
