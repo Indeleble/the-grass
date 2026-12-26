@@ -1,10 +1,16 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.Roads;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -86,6 +92,26 @@ public sealed class CancelClosingTests
         Assert.All(
             undone.Where(cell => !closingCells.Contains(cell)),
             cell => Assert.False(game.Orders.TryGetUnfinishedAt(cell, out _)));
+    }
+
+    // CA-H146-5: a built road whose parts have no order is not cut by the closing either.
+    [Fact]
+    public void Cancel_BesideARoadSplitWithoutOrders_LeavesAStepAndDoesNotCutIt()
+    {
+        var game = new ClosingGame(SplitRoadOverRowOne);
+        var (order, _, undone) = game.StartedOrder();
+
+        game.Cancel(order);
+
+        var closing = game.ClosingSegments(order);
+        Assert.All(undone, cell => Assert.DoesNotContain(closing, id => game.Touches(id, cell)));
+        Assert.Contains(game.Orders.OpenStepsOf(order), step => step.Cause == OpenStepCause.Treads);
+        foreach (var id in closing)
+        {
+            game.Apply(id);
+        }
+
+        Assert.All(undone, cell => Assert.Equal(Ground, game.Terrain.Surface(cell).Units));
     }
 
     // CA-93i: with 69 mm of water the closing is ordered; with 70 mm the border stays open because of the water
@@ -451,9 +477,47 @@ public sealed class CancelClosingTests
         }
     }
 
+    // A built road along row 1, clear of row 0, and split in two: neither part has an order.
+    private static RoadFootprints SplitRoadOverRowOne(ITerrainReader terrain)
+    {
+        const int AxisZ = 3_000;
+        const int WidthMm = 1_500;
+        var network = new RoadNetwork(4, 4, 32_000);
+        var road = network.AddRoad();
+        var (west, middle, east) = (new Mm2(0, AxisZ), new Mm2(6_000, AxisZ), new Mm2(12_000, AxisZ));
+        var (start, cut, end) = (network.AddNode(west, 0), network.AddNode(middle, 0), network.AddNode(east, 0));
+
+        RoadSectionDraft Draft(RoadNodeId from, Mm2 at, RoadNodeId to, Mm2 until) => new(
+            road, from, to, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+            new Stroke([new(at), new(until)], [default(Primitive)]));
+
+        var whole = network.AddSection(Draft(start, west, end, east));
+        network.Transition(whole, RoadSectionState.UnderConstruction);
+        network.Transition(whole, RoadSectionState.Built);
+        network.Split(whole, [Draft(start, west, cut, middle), Draft(cut, middle, end, east)]);
+
+        return new RoadFootprints(network, new NoRoadOrders(), terrain, RoadRulesOfData.Rules);
+    }
+
     private sealed class NoRoads : IRoadFootprintReader
     {
         public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) => [];
+    }
+
+    private sealed class NoRoadOrders : IRoadWorkOrderReader
+    {
+        public IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) => throw new NotSupportedException();
+
+        public bool TryGetState(WorkOrderId order, out WorkOrderState state) => throw new NotSupportedException();
+
+        public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
+            throw new NotSupportedException();
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            throw new NotSupportedException();
     }
 
     private sealed class NoObstacles : IStockpileObstacles
@@ -482,7 +546,7 @@ public sealed class CancelClosingTests
         private readonly UnderwaterProcess _underwater;
         private long _applied;
 
-        public ClosingGame()
+        public ClosingGame(Func<ITerrainReader, IRoadFootprintReader>? roads = null)
         {
             var surface = Enumerable.Repeat(Ground, Side * Side).ToArray();
             Terrain = new TerrainGrid(new InitialTerrain
@@ -505,7 +569,7 @@ public sealed class CancelClosingTests
                 SurplusDoubles.Catalogue, Substrates, SubstrateIds, new SurplusDoubles.FixedSoil());
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, stockpiles, SubstrateIds, Substrates, Side);
             var around = new ClosingSurroundings(
-                new NoRoads(), new NoObstacles(), Orders, stockpiles, Water, TerraformingSamples.Parameters);
+                roads?.Invoke(Terrain) ?? new NoRoads(), new NoObstacles(), Orders, stockpiles, Water, TerraformingSamples.Parameters);
             var closing = new ClosingBatters(Terrain, Substrates, TerraformingSamples.Parameters, around);
             var types = new CommandTypeRegistry();
             ApplySegment.Register(types);

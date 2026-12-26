@@ -1,6 +1,6 @@
 # Historia 146: Terraformación ve un camino construido aunque su tramo no tenga encargo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (criterios revisados como `qa-tester` por r873, sin agente aparte) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso (criterios revisados como `qa-tester` por r873, sin agente aparte) · **Rama**: sesion/r878-huella-146 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: recorrido del borrado contra el código (r864, 2026-12-26). Defecto que ya existe y que la 143 extendería
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 12 («El talud de cierre de un encargo cancelado nunca recorta un tramo de camino construido ni en obra») · **ADR**: ADR-0016 (aprobado) D8
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **Cambia la simulación**: sí.
@@ -39,7 +39,11 @@ Tests: `tests/Simulation.Tests/Roads/RoadFootprintsTests.cs`, `tests/Simulation.
 Ninguna.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-26): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadFootprintsTests|FullyQualifiedName~SessionRoadWorkTests|FullyQualifiedName~CancelClosingTests"` → `Con error: 12, Superado: 47`, con `RoadFootprints` recibiendo ya las reglas y sin cambiar la conducta.
+- `CancelClosingTests.Cancel_BesideARoadSplitWithoutOrders_…`: `Assert.All() Failure: 6 out of 6` (los taludes de cierre tocan la fila 1).
+- `SessionRoadWorkTests.Build_ATeeOnABuiltRoad_…`: `Assert.All() Failure: 20 out of 28` (`Assert.NotEmpty`: celdas del camino cortado sin tramo).
+- `RoadFootprintsTests.At_TheStripsWithoutAnOrder_AreWorkedOutOncePerRevision`: `Expected: 2, Actual: 0`.
+- `At_ASplitSection_…` y `At_AFootbridgeWithoutAnOrder_…`: `Assert.Equal() Failure` con la colección vacía; igual `At_ABegunSectionWithoutAnOrder_…` (6 casos) y `At_TheGradeOfABegunSection…`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

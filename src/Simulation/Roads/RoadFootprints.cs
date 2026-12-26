@@ -11,9 +11,12 @@ namespace TheGrass.Simulation.Roads;
 /// The roads as terraforming reads them (ADR-0016 D8): the live sections whose order takes a cell. Nothing here is
 /// state: the strip comes from the axis and width the network keeps, and the levels from the order of the section.
 /// </summary>
-public sealed class RoadFootprints(RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain)
+public sealed class RoadFootprints(
+    RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain, IRoadRulesReader rules)
     : IRoadFootprintReader
 {
+    private readonly IRoadRulesReader _rules = rules;
+
     private static readonly Comparer<CellIndex> ByCell = Comparer<CellIndex>.Create(
         (left, right) => left.Value.CompareTo(right.Value));
 

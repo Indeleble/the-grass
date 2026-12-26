@@ -43,7 +43,7 @@ internal sealed class SessionRoads
         Planning = PlanningOf(game, states, shape);
         States = [Network];
         Publisher = new RoadNetworkPublisher(Network);
-        Footprints = new RoadFootprints(Network, _orders, _terrain);
+        Footprints = new RoadFootprints(Network, _orders, _terrain, Rules);
         Processes =
         [
             new RoadWorkProcess(

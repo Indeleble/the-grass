@@ -82,6 +82,27 @@ public sealed class SessionRoadWorkTests
         }
     }
 
+    // CA-H146-4: cutting a built road with a T leaves its parts without an order, and they are still seen.
+    [Fact]
+    public void Build_ATeeOnABuiltRoad_StillSeesEveryCellOfTheRoadThatWasCut()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        Confirm(session);
+        SessionFixture.Run(session, StepsToBuild);
+        var network = session.Roads.Network;
+        var whole = Assert.Single(network.SectionIds);
+        var strip = session.RoadFootprints.At(new CellIndex((RoadZ / 2_000 * Side) + 16)).Single().Strip;
+
+        Emit(session, BuildCommand(session, new(32_000, 44_000), new(32_000, RoadZ)));
+        SessionFixture.Run(session, 1);
+
+        var road = network.Section(whole).Road;
+        var parts = network.SectionsOf(road).ToArray().Where(network.HasLiveSection).ToArray();
+        Assert.Equal(2, parts.Length);
+        Assert.All(parts, part => Assert.Null(network.WorkOrderOf(part)));
+        Assert.All(strip, cell => Assert.NotEmpty(session.RoadFootprints.At(cell)));
+    }
+
     // CA-MON019b-7
     [Fact]
     public void Cancel_BeforeTheOrderEnds_DoesNotLeaveTheSectionBuilt()
@@ -138,11 +159,14 @@ public sealed class SessionRoadWorkTests
     private static void Emit(GameSession session, BuildRoadCommand command) =>
         session.Commands.SinkForSystem(SessionFixture.Creation).Emit(command);
 
-    private static BuildRoadCommand BuildCommand(GameSession session)
+    private static BuildRoadCommand BuildCommand(GameSession session) =>
+        BuildCommand(session, new(20_000, RoadZ), new(44_000, RoadZ));
+
+    private static BuildRoadCommand BuildCommand(GameSession session, Mm2 from, Mm2 to)
     {
         var plan = new RoadPlan([new RoadPlanSection(
             new Stroke(
-                [new(new(20_000, RoadZ), default, RoadLevel), new(new(44_000, RoadZ), default, RoadLevel)],
+                [new(from, default, RoadLevel), new(to, default, RoadLevel)],
                 [default(Primitive)]),
             RoadWidthMm,
             ProfileMode: RoadProfileMode.FixedGrade)]);

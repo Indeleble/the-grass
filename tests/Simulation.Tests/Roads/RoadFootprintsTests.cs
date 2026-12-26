@@ -21,6 +21,7 @@ public sealed class RoadFootprintsTests
     private const int Row = 49;
     private const int GroundUnits = 700;
     private const int RoadWidthMm = 4_000;
+    private const int Deck = 1;
 
     // CA-MON019a2-4
     [Fact]
@@ -163,6 +164,119 @@ public sealed class RoadFootprintsTests
         Assert.Equal(expected, Assert.Single(world.Footprints.At(Cell(30, Row))).Status);
     }
 
+    // CA-H146-1: a section that has begun its works is seen without any order, over its strip.
+    [Theory]
+    [InlineData(new[] { RoadSectionState.UnderConstruction }, RoadSegmentStatus.UnderConstruction)]
+    [InlineData(new[] { RoadSectionState.UnderConstruction, RoadSectionState.Built }, RoadSegmentStatus.Built)]
+    [InlineData(new[] { RoadSectionState.UnderConstruction, RoadSectionState.Built, RoadSectionState.Cut }, RoadSegmentStatus.Built)]
+    [InlineData(new[] { RoadSectionState.UnderConstruction, RoadSectionState.Built, RoadSectionState.BeingReplaced }, RoadSegmentStatus.Replacing)]
+    [InlineData(new[] { RoadSectionState.UnderConstruction, RoadSectionState.Built, RoadSectionState.Dismantling }, RoadSegmentStatus.Replacing)]
+    [InlineData(new[] { RoadSectionState.UnderConstruction, RoadSectionState.Blocked }, RoadSegmentStatus.UnderConstruction)]
+    public void At_ABegunSectionWithoutAnOrder_GivesItsStripAsFootprintAndStrip(
+        RoadSectionState[] path, RoadSegmentStatus expected)
+    {
+        var world = new World();
+        var id = world.Add(40_000, 80_000, Footprint(), [], withOrder: false, path: path);
+
+        var found = Assert.Single(world.Footprints.At(Cell(30, Row)));
+
+        var section = world.Network.Section(id);
+        Assert.Equal(id.Value, found.SegmentId);
+        Assert.Equal(new RoadGroupId(section.Road.Value), found.Group);
+        Assert.Equal(expected, found.Status);
+        Assert.Contains(Cell(30, Row + 1), found.Strip);
+        Assert.Equal(found.Strip, found.Footprint);
+        Assert.Equal(found.Strip, found.PlannedGrade.Select(grade => grade.Cell));
+        Assert.Equal([section.Start.Value, section.End.Value], found.Nodes);
+    }
+
+    // CA-H146-2: the level of each cell is the one another section of the road plans, else the ground.
+    [Fact]
+    public void At_TheGradeOfABegunSectionWithoutAnOrder_IsTheOneOfItsRoadElseTheGround()
+    {
+        var world = new World();
+        var bare = world.Add(40_000, 60_000, Footprint(), [], withOrder: false, path: [RoadSectionState.UnderConstruction]);
+        world.Add(60_000, 80_000, Footprint(Cell(29, Row)), [Target(29, Row, 60)], sameRoad: true);
+        world.Add(70_000, 80_000, Footprint(Cell(29, Row)), [Target(29, Row, 90)], sameRoad: true);
+
+        var found = world.Footprints.At(Cell(29, Row)).Single(segment => segment.SegmentId == bare.Value);
+
+        Assert.Equal(new Elevation(60), Assert.Single(found.PlannedGrade, grade => grade.Cell == Cell(29, Row)).Target);
+        Assert.Equal(
+            new Elevation(GroundUnits), Assert.Single(found.PlannedGrade, grade => grade.Cell == Cell(25, Row)).Target);
+    }
+
+    // CA-H146-3
+    [Theory]
+    [InlineData(new RoadSectionState[0])]
+    [InlineData(new[] { RoadSectionState.Blocked })]
+    [InlineData(new[] { RoadSectionState.UnderConstruction, RoadSectionState.Cancelled })]
+    public void At_ASectionWithoutAnOrderNotBegunOrEnded_DoesNotAppear(RoadSectionState[] path)
+    {
+        var world = new World();
+        world.Add(40_000, 80_000, Footprint(), [], withOrder: false, path: path);
+
+        Assert.Empty(world.Footprints.At(Cell(30, Row)));
+    }
+
+    // CA-H146-3: a section that was split is in a final state.
+    [Fact]
+    public void At_ASplitSection_DoesNotAppear()
+    {
+        var world = new World();
+        var id = world.Add(
+            40_000, 80_000, Footprint(), [], withOrder: false,
+            path: [RoadSectionState.UnderConstruction, RoadSectionState.Built]);
+        var section = world.Network.Section(id);
+        var middle = world.Network.AddNode(new Mm2(60_000, (Row * 2_000) + 2_000), 0);
+        var parts = world.Network.Split(id, [
+            World.Draft(section.Road, section.Start, middle, 40_000, 60_000),
+            World.Draft(section.Road, middle, section.End, 60_000, 80_000),
+        ]);
+
+        var found = world.Footprints.At(Cell(24, Row));
+
+        Assert.Equal([parts[0].Value], found.Select(segment => segment.SegmentId));
+    }
+
+    // CA-H146-6: a footbridge takes no ground below its deck; the road passing under it does.
+    [Fact]
+    public void At_AFootbridgeWithoutAnOrder_DoesNotAppearAndTheRoadBelowItDoes()
+    {
+        var world = new World();
+        RoadSectionState[] built = [RoadSectionState.UnderConstruction, RoadSectionState.Built];
+        var road = world.Add(40_000, 80_000, Footprint(), [], withOrder: false, path: built);
+        world.Add(40_000, 80_000, Footprint(), [], withOrder: false, path: built, typeId: Deck);
+
+        var found = world.Footprints.At(Cell(30, Row));
+
+        Assert.Equal([road.Value], found.Select(segment => segment.SegmentId));
+    }
+
+    // CA-H146-7: the strips of the sections without an order are worked out once per revision of the network.
+    [Fact]
+    public void At_TheStripsWithoutAnOrder_AreWorkedOutOncePerRevision()
+    {
+        var terrain = new CountingTerrain(TestTerrain.Of((_, _) => GroundUnits));
+        var world = new World(terrain);
+        RoadSectionState[] begun = [RoadSectionState.UnderConstruction];
+        var first = world.Add(40_000, 60_000, Footprint(), [], withOrder: false, path: begun);
+        world.Add(70_000, 80_000, Footprint(), [], withOrder: false, path: begun);
+
+        world.Footprints.At(Cell(25, Row + 10));
+        Assert.Equal(2, terrain.ShapeReads);
+        world.Footprints.At(Cell(25, Row));
+        world.Footprints.At(Cell(25, Row + 10));
+        Assert.Equal(2, terrain.ShapeReads);
+
+        world.Network.Transition(first, RoadSectionState.Built);
+        world.Footprints.At(Cell(25, Row));
+        Assert.Equal(4, terrain.ShapeReads);
+        world.Footprints.At(Cell(36, Row));
+        world.Footprints.At(Cell(25, Row + 10));
+        Assert.Equal(4, terrain.ShapeReads);
+    }
+
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
 
     private static TargetCell Target(int x, int z, int units) => new(Cell(x, z), new Elevation(units));
@@ -175,24 +289,35 @@ public sealed class RoadFootprintsTests
         private RoadId _road;
         private long _nextOrder;
 
-        public World() => Footprints = new RoadFootprints(Network, _orders, TestTerrain.Of((_, _) => GroundUnits));
+        public World(ITerrainReader? terrain = null)
+        {
+            var data = RoadRulesOfData.Rules;
+            var rules = new RoadPlanRules(
+                data.MaxRoadWidthMm, data.JunctionShape, data.JunctionLimits, data.Elevation, data.Types,
+                data.SurfaceWorkPerM2)
+            {
+                Footbridge = new(Deck, MaxPierHeightMm: 8_000, MaxPierSpacingMm: 3_000, MinClearanceMm: 2_000, default!),
+            };
+            Footprints = new RoadFootprints(
+                Network, _orders, terrain ?? TestTerrain.Of((_, _) => GroundUnits), rules);
+        }
 
         public RoadNetwork Network { get; } = new(4, 4, 64_000);
 
         public RoadFootprints Footprints { get; }
 
         public RoadSectionId Add(
-            int fromX, int toX, ImmutableArray<CellIndex> footprint, TargetCell[] levels, bool sameRoad = false, bool withOrder = true)
+            int fromX, int toX, ImmutableArray<CellIndex> footprint, TargetCell[] levels, bool sameRoad = false,
+            bool withOrder = true, RoadSectionState[]? path = null, int typeId = 0)
         {
-            var (start, end) = (new Mm2(fromX, (Row * 2_000) + 2_000), new Mm2(toX, (Row * 2_000) + 2_000));
+            var (start, end) = (At(fromX), At(toX));
             if (!sameRoad || _road == default)
             {
                 _road = Network.AddRoad();
             }
 
-            var id = Network.AddSection(new(
-                _road, Network.AddNode(start, 0), Network.AddNode(end, 0), 0, RoadWidthMm, RoadPlanMode.Straight,
-                RoadProfileMode.FollowTerrain, new Stroke([new(start), new(end)], [default(Primitive)])));
+            var id = Network.AddSection(
+                Draft(_road, Network.AddNode(start, 0), Network.AddNode(end, 0), fromX, toX, typeId));
             if (withOrder)
             {
                 var order = new WorkOrderId(++_nextOrder);
@@ -200,8 +325,59 @@ public sealed class RoadFootprintsTests
                 Network.RememberWorkOrder(id, order);
             }
 
+            foreach (var state in path ?? [])
+            {
+                Network.Transition(id, state);
+            }
+
             return id;
         }
+
+        public static RoadSectionDraft Draft(
+            RoadId road, RoadNodeId startNode, RoadNodeId endNode, int fromX, int toX, int typeId = 0) => new(
+            road, startNode, endNode, typeId, RoadWidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+            new Stroke([new(At(fromX)), new(At(toX))], [default(Primitive)]));
+
+        private static Mm2 At(int x) => new(x, (Row * 2_000) + 2_000);
+    }
+
+    private sealed class CountingTerrain(ITerrainReader terrain) : ITerrainReader
+    {
+        public int ShapeReads { get; private set; }
+
+        public GridShape Shape
+        {
+            get
+            {
+                ShapeReads++;
+                return terrain.Shape;
+            }
+        }
+
+        public Elevation Surface(CellIndex cell) => terrain.Surface(cell);
+
+        public CellOccupancy Occupancy(CellIndex cell) => throw new NotSupportedException();
+
+        public Elevation Effective(CellIndex cell) => throw new NotSupportedException();
+
+        public bool TryGetChannel(FaceIndex face, out FaceChannelRow channel) => throw new NotSupportedException();
+
+        public bool IsColumnLocked(CellIndex cell) => throw new NotSupportedException();
+
+        public ChunkRows<FaceChannelRow> Channels(TerrainChunk chunk) => throw new NotSupportedException();
+
+        public ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk) => throw new NotSupportedException();
+
+        public StrataColumnView Column(CellIndex cell) => throw new NotSupportedException();
+
+        public ReadOnlySpan<FootprintOwner> EntitiesIn(TerrainChunk chunk) => throw new NotSupportedException();
+
+        public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) => throw new NotSupportedException();
+
+        public ChunkRows<FillStratumRow> FillStrata(TerrainChunk chunk) => throw new NotSupportedException();
+
+        public void CopyChunk<T>(TerrainChunk chunk, DenseLayer<T> layer, Span<T> destination)
+            where T : unmanaged => throw new NotSupportedException();
     }
 
     private sealed class Orders : IRoadWorkOrderReader
