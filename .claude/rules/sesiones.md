@@ -47,9 +47,9 @@ La sesión principal lanza las sesiones sin ventana con `powershell -NoProfile -
 Las pruebas lentas (más de unos 10 s entre todos sus casos) llevan `[Trait("Category", "Slow")]`.
 - Una sesión en paralelo, también al cerrar una historia y aunque una skill pida la batería completa, pasa:
   1. las rápidas: `dotnet test TheGrass.sln --filter "Category!=Slow"`;
-  2. las lentas de lo que haya tocado: `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~<Carpeta>"`, una vez por carpeta. Si ha cambiado `data/`, también las de `Content`, `Session` y `SimCli`.
+  2. las lentas de lo que haya tocado, en Release (decisión del usuario, 2026-12-26): `dotnet test tests/Simulation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~<Carpeta>"`, una vez por carpeta. Si ha cambiado `data/`, también las de `Content`, `Session` y `SimCli`.
 - **Memoria (decisión del usuario, 2026-12-19, tras cuatro cortes por memoria con dos sesiones compilando):** mientras se itera, se pasa solo lo que se toca: `dotnet test tests/<Proyecto>.Tests --filter "FullyQualifiedName~<Clase o carpeta>" -m:1`, sin `TheGrass.sln`. La solución entera con el filtro de rápidas se pasa una sola vez, al final, antes del informe; y `dotnet build-server shutdown` en llamada propia tras cada tanda. Un solo `dotnet` a la vez por sesión.
-- La batería completa (`dotnet test TheGrass.sln`, sin filtro) la pasa la principal al integrar, una sola vez para todo lo integrado junto. Si falla, la principal busca la rama responsable.
+- La batería completa (`tools/registrar-bateria.ps1`: rápidas en Debug y lentas en Release; las rápidas siguen en Debug porque solo ahí `StepPublication` comprueba que no se reutilice un búfer ya soltado) la pasa la principal al integrar, una sola vez para todo lo integrado junto. Si falla, la principal busca la rama responsable.
 - Un test nuevo que tarde más de 10 s lleva la etiqueta desde que se escribe.
 
 ## Tiempos (decisión del usuario, 2026-12-26)
