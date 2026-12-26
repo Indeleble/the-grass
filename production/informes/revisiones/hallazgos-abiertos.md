@@ -111,7 +111,7 @@ Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 
 | m5, m6, m8 | Carga de la red sin validar; `RemoveSection` sin uso; separación al dividir | menor | caminos 032 (limpieza) | Abierto (Lista) |
 | m4 | `ChangedThisStep` no siempre ascendente | menor (latente) | criterio CA-H029e-R1 | Abierto (criterio escrito) |
 | m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | Abierto (criterios escritos) |
-| m2, m3 | Coste por paso de `RoadWorkProcess` y `RoadFootprints.At` | menor | disparador de TD-463 y TD-469 (medir antes de tocar) | Abierto (apuntado) |
+| m2, m3 | Coste por paso de `RoadWorkProcess` y `RoadFootprints.At` | menor | terraformación 023, CA-COSTE-R1 (medir antes de tocar) | Abierto (criterio escrito). La parte de `At` que describía el tramo para responder sí o no, resuelta en herramientas 146 (`IsRoad`) |
 | m1 | Deuda colgada de historias cerradas: reapuntar TD-465, 466, 477, 480, 496; cerrar TD-468 | contabilidad | la principal, registro de deuda | Cerrado (r856: TD-466, 468, 477, 480 y 496 cerradas; TD-465 reescrita, con caminos 035) |
 | m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | decidido por el usuario (2026-12-19): la herramienta reajusta la curva antes de enviar el comando; se recoge en la historia de la herramienta de mover nodo | Decidido, falta historia (r856: fila propuesta para la épica herramientas-de-trazado, reclamada por r847) |
 | m11 | `ConnectivitySectors.ForEachCell` reserva un cierre por llamada | menor | descartado (motivo en el informe) | Descartado |
