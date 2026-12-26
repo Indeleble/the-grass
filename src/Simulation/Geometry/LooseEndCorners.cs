@@ -10,7 +10,7 @@ internal static class LooseEndCorners
 {
     public static Corner[]? CornersOf(BranchAxis[] ring, bool[] onTop, JunctionShape shape, int innerHalfWidthMm)
     {
-        var corners = JunctionBuilder.CornersOf(ring, onTop, shape, innerHalfWidthMm);
+        var corners = JunctionCorners.Of(ring, onTop, shape, innerHalfWidthMm);
         for (var i = 0; i < corners?.Length; i++)
         {
             var next = ring[(i + 1) % ring.Length];
@@ -65,8 +65,8 @@ internal static class LooseEndCorners
 
     public static (Corner Own, Corner Other) CornersWith(
         (BranchAxis Way, BranchAxis Back) road, BranchAxis axis, BranchAxis next, JunctionShape shape) => (
-        JunctionBuilder.Between(axis, road.Way, shape, innerHalfWidthMm: 0) ?? default,
-        JunctionBuilder.Between(road.Back, next, shape, innerHalfWidthMm: 0) ?? default);
+        JunctionCorners.Between(axis, road.Way, shape, innerHalfWidthMm: 0) ?? default,
+        JunctionCorners.Between(road.Back, next, shape, innerHalfWidthMm: 0) ?? default);
 
     // The road at the other end may leave the edge of this one past its node: up to there it has room for a corner.
     public static BranchAxis Stretched(BranchAxis road, Int128 byMm)

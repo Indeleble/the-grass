@@ -181,11 +181,11 @@ internal static class LooseEnds
             {
                 if (j != i)
                 {
-                    taken.Add(BandOf(strips[j], JunctionBuilder.CutOf(corners, j)));
+                    taken.Add(BandOf(strips[j], JunctionCorners.CutOf(corners, j)));
                 }
             }
 
-            cuts[i] = Math.Max(JunctionBuilder.CutOf(corners, i), FarthestOn(strips[i], taken, clearance) + clearance);
+            cuts[i] = Math.Max(JunctionCorners.CutOf(corners, i), FarthestOn(strips[i], taken, clearance) + clearance);
         }
 
         return cuts;
@@ -261,7 +261,7 @@ internal static class LooseEnds
     private static Mm2[] SectorOf(BranchAxis axis, BranchAxis next, Corner corner)
     {
         var (reach, nextReach) = ((long)corner.Reach, (long)corner.NextReach);
-        var arc = JunctionBuilder.Arc(
+        var arc = JunctionCorners.Arc(
             axis.PointAt(reach, BranchSide.Left), next.PointAt(nextReach, BranchSide.Right), corner.SagittaMm);
 
         var sector = new List<Mm2> { axis.Node };
