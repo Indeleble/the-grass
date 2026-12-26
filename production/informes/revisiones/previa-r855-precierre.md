@@ -1,39 +1,37 @@
-# Revisión previa de r855-precierre (2026-12-26, segunda pasada completa)
+# Revisión previa de r855-precierre (2026-12-26, pasada completa de r857)
 
-Diff `main...sesion/r855-precierre` (`55b051fb`): casillas de 033, 036, 088b3 y 119, y el informe `precierre-2026-12-26.md`. Sin `dotnet`: se han leído tests, código, `.po`, fichas e historial; no se ha ejecutado nada.
+Diff `main...sesion/r855-precierre` (`0b69f4e6`): casillas de 033, 036, 088b3 y 119, el informe `precierre-2026-12-26.md` y tres archivos de test. Sin `dotnet`: se han leído tests, código, fichas e historial; que los tests pasan no está comprobado aquí.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-El hallazgo M1 de la primera pasada (`PlanMark` por trazo) queda cerrado: la casilla está desmarcada, con el motivo escrito en la ficha y en el informe.
+Sustituye a la pasada anterior (`ee73fb02`): sus dos deudas de 088b3 están pagadas.
 
-## Hallazgo
-**M2 (menor). 088b3, primera casilla: el test citado no comprueba que el texto lleve el parámetro.**
-- El criterio pide que el texto de `segment_not_excavated` «lleva el parámetro del motivo, la superficie sin excavar».
-- `TerrainRejectionTextsTests.TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres` (`:71-83`) solo mira que contenga «m²» y que no diga «cell» ni «casilla».
-- Escenario: si `data/locale/es/tools.po:200` quedara en «Tramo sin excavar (m²)», sin `{surface, number}`, el test seguiría en verde y el jugador no vería la cifra. `TrenchSightTests` usa un catálogo propio, así que no lo cubre.
-- Los dos `.po` de hoy sí llevan el parámetro: el código y los datos son correctos; falta la prueba.
-- Arreglo en la rama: añadir `Assert.Contains("{surface, number}", text)` a ese test. La otra salida es desmarcar la casilla y decir por qué.
-
-## Casillas comprobadas
+## Casillas marcadas
 | Ficha | Marcadas | Resultado |
 |---|---|---|
-| 033 | CA-1, CA-3 | Los tests existen y comprueban el criterio. |
-| 036 | CA-1, CA-2 | Correcto, en plano y en red. El radio solo decide el giro suave (`RoadPlanJunctions.cs:305-309`). CA-2 se apoya en el caso `(0, 0)` y en la batería. |
-| 088b3 | 5 | Cuatro correctas; la de los textos, M2. |
-| 119 | CA-2 a CA-5 | Correcto. CA-4 prueba la parte desmantelada; la cancelada sigue el mismo camino (`SectionEnds.cs:94-121`). |
+| 033 | CA-1, CA-3 | Los tests citados existen y comprueban el criterio; un fallo de `TooSteep` llega como no construible (`RoadPlanEvaluator.cs:235-245`). |
+| 036 | CA-1, CA-2 | Correcto, en plano y en red; CA-2 es el caso `(0, 0)`. |
+| 088b3 | 6 | Correctas. Las claves cubren los códigos 1-11, con `wall_too_low`; `{surface, number}` se exige en `en` y `es`; dos trazos comprueban clase, textos y metros de cada marca. |
+| 119 | CA-2 a CA-5 | Correcto. En CA-4, la parte que se quita está terminada (desmantelada); lo cancelado lo cubre el caso del camino entero. |
 
-Las casillas sin marcar (033 CA-2, 088b3 las tres de celdas y la de marcas, 119 CA-1) coinciden con el informe.
+Las desmarcadas coinciden con el informe.
 
-## Muestra de cinco filas LIMPIA (distintas de las de la primera pasada)
-| Historia | Comprobado | Resultado |
-|---|---|---|
-| publicación 021 | Tests `A_released_publication_*`; test antes (`ec32c36d` → `b000eb3a`); previa r844 APROBADA, 0 | Correcta |
-| terraformación 047 | Tests en `WallMaterialReservationTests`; test antes (`521d6204` → `0df5fa14`); previa r825 APROBADA, 0 | Correcta |
-| hidrología 050 | Tests citados; test antes (`bbe63091` → `131e11f9`); previa r401 APROBADA, 0; el hash sin cambio consta en `hallazgos-abiertos.md:96` | Correcta |
-| vegetación 030b | Tests en `TerrainViewDataTests`; test antes (`8d5f8747` → `2799f9cc`); previa r842 APROBADA, 0 | Correcta |
-| montaje 042 | `AbsentPorts.cs` 126 líneas; constructor de `SessionTerraforming` 30; previa r838 APROBADA, 0 | Correcta |
+## Tests cambiados
+- `TerrainRejectionTextsTests.cs:80` y `TrenchMarksTests.cs:250`: aserciones nuevas sobre producción sin cambios.
+- `PlanTriangulationSpeedTests.cs:189`: el mínimo de 30 ejecuciones alternadas sigue midiendo el crecimiento por vértice (un coste cuadrático también sube el mínimo), con el mismo tope de 1,5. No quedan usos de `MedianMs` ni `Runs`.
 
-## Deuda solucionable pendiente
-M2. No hay nada más apuntado por esta revisión.
+## Muestra de cinco filas LIMPIA (distintas de las de la pasada anterior)
+| Fila | Tests | Test antes | Previa |
+|---|---|---|---|
+| montaje 042 | `AbsentPortsTests` existe (refactor, sin test nuevo); `AbsentPorts.cs` tiene 126 líneas | N/A | r838: APROBADA, 0 |
+| publicación 021 | existen | `ec32c36d` antes de `b000eb3a` | r844: APROBADA, 0 |
+| terraformación 047 | existen | `521d6204` antes de `0df5fa14` | r825: APROBADA, 0 |
+| vegetación 027 | existen | `135a8cef` antes de `534f4c10` | r830: APROBADA, 0 |
+| hidrología 050 | existen | `bbe63091` antes de `131e11f9` | r401: APROBADA, 0 |
+
+## Apuntado y que no se puede cerrar ahora
+- 119 CA-1 en terreno ondulado: historia 115 (CA-H115-8).
+- 033 (excepción de TDD) y 088b3 (criterios de celdas sustituidos por la 098): decisión del usuario.
+- Vegetación 029: soak de 10 días y línea base, con el OK del usuario.
