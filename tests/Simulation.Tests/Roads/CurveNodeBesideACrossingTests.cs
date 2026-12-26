@@ -121,7 +121,7 @@ public sealed partial class CurveNodeBesideACrossingTests
     [Fact]
     public void NodeOfACurveBesideABuiltRoad_IsBuilt() => AssertBuiltOverR(OutOfReuseMm);
 
-    [Fact(Skip = WaitsFor079 + " And the piece from X to N, within the spacing of R, is taken for a part of R (FindReused): story 079b-5.")]
+    [Fact(Skip = WaitsFor079)]
     public void NodeOfACurveTwoMetresAlongABuiltRoad_IsBuilt() => AssertBuiltOverR(TwoMetres);
 
     private static void AssertBuiltOverR(double nodeMm)
