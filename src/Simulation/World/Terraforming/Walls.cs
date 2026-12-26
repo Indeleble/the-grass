@@ -303,6 +303,7 @@ public sealed class Walls
                 ? null
                 : StepGeometry.LengthMm(rows.Facings[row]);
             rows.Sections[row] = LoadSections(reader, byFacing);
+            RequireInLineOrder(rows.Cells[row], rows.Sections[row]);
             var hasFlatCrown = reader.ReadBoolean();
             var crown = new Elevation(reader.ReadInt32());
             rows.FlatCrowns[row] = hasFlatCrown ? crown : null;
@@ -310,6 +311,22 @@ public sealed class Walls
         }
 
         return rows;
+    }
+
+    // The piece of the line of each section is found by going along the cells once.
+    private static void RequireInLineOrder(ImmutableArray<CellIndex> cells, ImmutableArray<WallSection> sections)
+    {
+        var position = 0;
+        foreach (var section in sections)
+        {
+            while (position < cells.Length && cells[position] != section.Cell)
+            {
+                position++;
+            }
+
+            WorkOrderContentReader.Require(position < cells.Length, "the sections of a wall do not follow its cells");
+            position++;
+        }
     }
 
     private static WallStretch? LoadLine(ICanonicalReader reader)
