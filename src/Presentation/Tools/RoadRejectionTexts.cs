@@ -12,6 +12,8 @@ public static class RoadRejectionTexts
     private static readonly TextKey UnknownType = new("tools.rejected.unknown_type");
     private static readonly TextKey ResultChanged = new("tools.rejected.result_changed");
     private static readonly TextKey Other = new("tools.rejected.other");
+    private static readonly TextKey EraseNoSuchTarget = new("tools.rejected.erase.no_such_target");
+    private static readonly TextKey EraseNotEditable = new("tools.rejected.erase.not_editable");
     private static readonly TextKey PlanChanged = new("tools.status.plan_changed");
     private static readonly TextKey NotReady = new("tools.status.not_ready");
     private static readonly TextKey QueryFailed = new("tools.status.query_failed");
@@ -39,7 +41,25 @@ public static class RoadRejectionTexts
     }
 
     /// <returns>The key of a reason of an order that erases roads.</returns>
-    public static TextKey OfErase(ReasonCode reason) => throw new System.NotImplementedException();
+    public static TextKey OfErase(ReasonCode reason)
+    {
+        if (reason == EditRoadRejections.NoSuchTarget)
+        {
+            return EraseNoSuchTarget;
+        }
+
+        if (reason == EditRoadRejections.NotEditable)
+        {
+            return EraseNotEditable;
+        }
+
+        if (reason == ReasonCode.None)
+        {
+            return Withdrawn;
+        }
+
+        return reason == RejectionReasons.ResultChanged ? ResultChanged : Other;
+    }
 
     /// <returns>The key of what the status of the panel says of the last confirmation; null if nothing.</returns>
     /// <remarks>[PREGUNTA: aplicada la recomendada] A confirmation that sent nothing because the preview changed, was
