@@ -1,36 +1,37 @@
 # Revisión previa: sesion/r845-hidro-057 (hidrología 057, solo test)
 
-> 2026-12-26 · sesión r846-previa-r845 · solo lectura · `main...sesion/r845-hidro-057` (4ae458b5..44dc240a) · sin `dotnet`.
+> 2026-12-26 · sesión r846-previa-r845 · solo lectura · repaso de `44dc240a..000cd988` · sin `dotnet` ni filtro de premisas (solo cambian tests y documentos).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 2 (m1 y m2)
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 2 (m3 y m4)
 
-## Qué está bien
-- Una reserva que ocurre en cada fotograma, o al menos una vez en cada ventana de 600, se sigue detectando: todas las ventanas dan bytes y la menor también. Lo cubre `BytesOfFrames_AFrameThatReservesMemory_IsReported`.
-- Solo cambian tests y documentos; `test(...)` va antes que el arreglo. Salir de `Slow` y de la cuarentena es coherente.
-- La evidencia (rojo, verde, reserva a propósito) es la de la ficha; aquí no se ha ejecutado nada.
+## Hallazgos anteriores: cerrados
+- **M1** (un solo reloj para cinco ventanas): cerrado. `BytesOfFrames` crea y calienta un reloj por ventana. `BytesOfFrames_AReservationMadeOncePerGame_IsReported` cubre el escenario; `test` 8375c5c4 va antes que `fix` 38f174bf.
+- **m1** (los dos «observados»): cerrado. La bomba usa `AllocationWindows` con una instancia nueva por ventana, en los dos tests; `SourceSelectionTests` usa `AllocationProbe` y conserva las comprobaciones de `CostQueries`.
+- **m2** (línea en blanco): desaparece con la sección «Observados».
 
-## Hallazgos
+## ¿Sigue detectando una reserva real?
+Sí, por lectura del código y por las evidencias de la ficha (aquí no se ha ejecutado nada):
+- se ve lo que se reserva en cada fotograma o paso, y lo que se reserva una vez por reloj o por bomba tras el calentamiento;
+- no se ve lo que se reserva una sola vez por proceso (caché estática): solo sale en la primera ventana y no se distingue del ruido;
+- `SourceSelectionTests` mide ahora el régimen estable (200 pasos sin medir): una reserva de una vez en los primeros pasos ya no cuenta. Es lo que hace la sonda común del proyecto y lo que pide el test; no es hallazgo.
 
-### M1 · medio · una reserva real que no se repite ya no se ve
-`tests/Presentation.Tests/Time/StepClockTests.cs`, `BytesOfFrames` / `BytesOfOneWindow`.
-Las cinco ventanas usan el mismo `rig`, que sigue avanzando. Escenario: `StepClock` llena una lista o cola que se duplica en el fotograma 300 tras el calentamiento (crecimiento por partida, no por fotograma). La ventana 1 da bytes, la 2 da 0 y el test pasa; antes fallaba. La ficha lo llama «Límite», pero se puede quitar.
-**Arreglo:** un `rig` recién calentado por ventana (`BytesOfFrames(stepsPerFrame, Action<ClockRig>)`). Lo que reserva el reloj se repite entonces en el mismo fotograma de cada ventana; el ruido del contador, no.
-**Test antes:** una reserva en el fotograma N de cada `rig` (contador por `rig`) se notifica; hoy da 0. `AReadingThatDoesNotRepeat` sigue valiendo (una sola vez en todo el test).
+## Hallazgos abiertos
 
-### m1 · menor · quedan sin tratar los dos «observados» del archivo que la rama toca
-`tests/suite-de-regresion.md` dice que la próxima sesión que compile Presentation o Simulation los etiqueta o arregla la causa. r845 compiló los dos y no lo hizo. Los dos tienen una sola medida y es solucionable ya:
-- `SourceSelectionTests.Claim_FiveHundredSettlers_…` (≈ línea 436): usar `AllocationProbe.SteadyStateBytes`, que ya existe en `tests/Simulation.Tests/Support/` (menor de 3 intentos), sin perder las comprobaciones de `CostQueries`.
-- `TerrainUploadPumpColourTests` (líneas 148 y 265): misma medida por ventanas. «`UploadFrame_WithMipmapFrames…`» casa con dos tests; el que mide reservas es el de 265. El de 148 mide un solo fotograma y está en el mismo archivo.
-Con M1 en cuenta: en la bomba, estado nuevo por ventana. Después, quitar las dos filas. Si alguno no se arregla, etiqueta `Slow` y a la tabla.
+### m3 · menor · `suite-de-regresion.md` se queda sin salto de línea final
+`tests/suite-de-regresion.md:28`. El diff marca `\ No newline at end of file`; antes lo tenía y `.editorconfig` pide `insert_final_newline = true`.
+**Arreglo:** reponerlo.
 
-### m2 · menor · formato de `suite-de-regresion.md`
-Al borrar la fila se borró también la línea en blanco: «### Observados» queda pegado a la tabla. Reponerla (o se resuelve con m1).
+### m4 · menor · la ficha atribuye al arreglo actual una medida del anterior
+Ficha 057, «Causa», viñeta «Arreglo». Las cifras «1474 medidas… 124… 0» ya estaban antes de M1, con un reloj compartido por las cinco ventanas; ahora siguen a «cada ventana usa un reloj nuevo» y no consta que se repitiera la sonda.
+**Arreglo:** decir que se midieron con el reloj compartido (o repetir la medida, si se quiere la cifra actual).
 
-## Los demás tests con una sola medida: otra historia
-Hay `GetAllocatedBytesForCurrentThread` en unos 50 archivos de `tests/`; muchos miden una sola vez (p. ej. `CameraGesturesTests`, ya a la vista en su línea 379). No han fallado, la rama no los toca ni los empeora y migrarlos es un trabajo propio: **no** se arreglan aquí.
-Destino propuesto para la principal (ficha `Lista`, antes de integrar esta rama para que no quede sin recoger): «las pruebas de reservas miden con la sonda estable»: inventariar las medidas únicas, sonda equivalente en `Presentation.Tests` (reutilizando la del reloj) y migración por carpetas. La causa de la ficha 057 (el contador se mueve con otros hilos reservando) les afecta a todas; el mecanismo interno sigue siendo inferencia.
+## Los demás tests con una sola medida: otra historia (ya creada)
+- Van en la **historia 058** de hidrología (`Lista`, en `main`, 3cc4bf5b), no en esta rama.
+- Motivo: la rama no los introduce ni los toca, ninguno de los archivos que toca conserva una medida única, no se les ha registrado aquí ningún fallo, y son unos 50 archivos.
+- La regla «el tamaño no lo convierte en deuda» podría leerse en contra; la leo aplicada a lo que la rama introduce, toca o ve fallar. Tienen destino seguro y no cuentan como deuda pendiente de la rama.
 
 ## Para la principal (no es de la rama)
-- TD-520 (`deuda-tecnica.md:526`) sigue `Abierta` y dice «la causa sigue sin conocerse»: cerrarla al integrar.
+- TD-520 (`production/informes/deuda-tecnica.md:526`): cerrarla al integrar.
+- La tabla de la épica sigue con la 057 en `Lista`.
