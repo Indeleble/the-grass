@@ -162,7 +162,7 @@ msgid "tools.reason.terrain_adjustment"
 msgstr "Demasiado lejos del suelo"
 
 msgid "tools.reason.min_radius"
-msgstr "Curva al radio mínimo de este camino"
+msgstr "Limitada por el radio mínimo de este camino"
 
 msgid "tools.reason.earthworks_rejected"
 msgstr "No se pueden hacer los movimientos de tierra que necesita"
