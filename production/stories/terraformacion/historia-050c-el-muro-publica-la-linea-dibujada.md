@@ -1,6 +1,6 @@
 # Historia 050c: El muro guarda y publica la línea dibujada
 
-> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: decisión del usuario del 2026-12-25 («el muro construido se dibuja igual que el alzado previo, pero sólido», siguiendo la línea; la del 2026-12-24: «Que siga la línea que se dibuja»)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y 9a · **ADR**: ADR-0016, ADR-0010, ADR-0012 (aprobados)
 
@@ -76,3 +76,6 @@ Filtro sin modelo: `comprobar-premisas.ps1` sin hallazgos; batería en verde. Re
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

@@ -1,6 +1,6 @@
 # Historia 050b: El muro levantado conserva el largo de su línea
 
-> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: TD-482, segunda parte de la [050](historia-050-cara-de-un-muro-oblicuo.md) (decisión del usuario del 2026-12-24: el muro sigue la línea que se dibuja)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y «Demoler», F3 y F5 · **ADR**: ADR-0016 (aprobado)
 
@@ -66,3 +66,6 @@ Autorrevisión de la sesión (2026-12-25), tras `comprobar-premisas.ps1` (sin ha
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

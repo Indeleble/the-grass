@@ -1,6 +1,6 @@
 # Historia 050d: Los códigos de rechazo de terraformación, sin choques
 
-> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: XS
+> **Épica**: terraformacion · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: XS
 > **Rama**: `sesion/r806-terraformacion-050`
 > **Origen**: hallazgos 1 y 2 de la previa r807 de la 050
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 8 y 9 · **ADR**: ADR-0016 (aprobado)
@@ -43,3 +43,6 @@ Los de textos (CA-H050d-2) pasan desde que se escriben: fijan lo que ya había, 
 
 ## Revisión de código
 Autorrevisión (2026-12-25): los códigos de extracción solo se usan por nombre (`CellExtractionQuery`, `ExtractCellHandler`) y ningún test ni texto los fijaba por número. Falta el repaso del revisor.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

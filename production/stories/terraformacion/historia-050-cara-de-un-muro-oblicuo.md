@@ -1,6 +1,6 @@
 # Historia 050: La cara de un muro oblicuo, en el pedido y en el plano
 
-> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Rama**: `sesion/r806-terraformacion-050`
 > **Origen**: TD-482 (`production/informes/deuda-tecnica.md`), tanda A1 de `triaje-deuda-y-errores-2026-12-24.md`
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y 9a, F5 · **ADR**: ADR-0016 (aprobado)
@@ -86,3 +86,6 @@ Autorrevisión de la sesión (2026-12-25); la independiente la reparte la princi
 - Previa r807, corregida: `Evaluate` y los lotes comparten las comprobaciones de forma (`ConfirmWorkOrder.FaultOf`); el reparto del largo es `GridResolve.ShareOfLength`; el glosario dice la versión 7. Falta el repaso del revisor.
 - Segunda pasada de la previa: los tres menores, en la [050d](historia-050d-codigos-de-rechazo-sin-choques.md) (códigos y textos, con sus evidencias) y en el nombre `FaultOfWall` de esta ficha y de la 050c. El **Verde final** de la rama es el de la 050d.
 - Refactor: `WallPlan.Of` pasaba de 30 líneas; el plano de cada muro sale a `Plan`.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

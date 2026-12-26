@@ -1,6 +1,6 @@
 # Historia 047: La piedra de un muro parado se libera
 
-> **Épica**: terraformacion · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A2 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-505, TD-510
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 4 · **ADR**: ADR-0016 (aprobado), D8
 > **Cambia la simulación**: solo al emitir el comando, que hoy nadie emite (latente).
@@ -58,3 +58,6 @@ Autorrevisión de la sesión (2026-12-26), tras `comprobar-premisas.ps1` (sin ha
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio
