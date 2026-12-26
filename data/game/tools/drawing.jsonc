@@ -74,7 +74,9 @@
 
         // The texts over each part of the plan.
         "label_lift_m": 3,
-        "label_pixel_size_m": 0.02,
+        // They keep their size on the screen at any distance: the size of one of their pixels at that fixed scale of
+        // the engine.
+        "label_pixel_size_ratio": 0.0005,
         "label_font_size_px": 48,
         "label_outline_px": 12,
 
@@ -96,7 +98,8 @@
         "refused_icon_colour": "#ff7373",
         "icon_lift_m": 3,
         "icon_side_m": 1.6,
-        "label_pixel_size_m": 0.02,
+        // As that of the plan: the text keeps its size on the screen.
+        "label_pixel_size_ratio": 0.0005,
         "label_font_size_px": 48,
         "label_outline_px": 12,
         // From the point to the start of the text.

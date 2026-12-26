@@ -39,7 +39,7 @@ public sealed record PlanViewParameters(
         Number(values, "ghost_border_opacity"),
         Number(values, "pending_opacity_factor"),
         Number(values, "label_lift_m"),
-        Number(values, "label_pixel_size_m"),
+        Number(values, "label_pixel_size_ratio"),
         Whole(values, "label_font_size_px"),
         Whole(values, "label_outline_px"),
         Colour(values, "orbit_mark_colour"),

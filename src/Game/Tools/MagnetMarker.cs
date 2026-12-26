@@ -42,6 +42,8 @@ public partial class MagnetMarker : Node3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
+            // As the texts of the plan (story 028c): its offset, in pixels of the text, keeps on screen with it.
+            FixedSize = true,
             HorizontalAlignment = HorizontalAlignment.Left,
         };
         AddChild(_label);
