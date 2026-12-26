@@ -115,6 +115,10 @@ internal sealed class BranchAxis
     /// <summary>Says that the platform takes the road up to its loose end.</summary>
     public void TakeWhole() => IsTakenWhole = true;
 
+    /// <summary>Whether the point is on the road, or no farther than the margin from its edges.</summary>
+    public bool Covers(Mm2 point, int marginMm) => AxisQueries.ClosestPointOnAxis(
+        point, [new(SegmentId, _axis)], (WidthMm / 2) + marginMm) is not null;
+
     /// <summary>
     /// How far along the axis from the node the point of it closest to this one is: the whole lengths of the
     /// chords before it, as the cut and the ramp measure, plus the way along its own chord.

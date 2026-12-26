@@ -245,7 +245,7 @@ public sealed class CompoundJunction
         return new(
             draft.Ring[branch],
             draft.Cuts[branch],
-            IsBend: plan.Nodes.Length == 1 && count < FewestBranchesOfAJunction,
+            IsBend: plan.Nodes.Length == 1 && plan.OuterCount < FewestBranchesOfAJunction,
             IsBeside: draft.OnTop[branch] || draft.OnTop[(branch + count - 1) % count]);
     }
 
