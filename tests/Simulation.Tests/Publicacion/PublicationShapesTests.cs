@@ -311,7 +311,7 @@ public class PublicationShapesTests
             view.Release(publication!);
         });
 
-        Assert.Equal(0, bytes);
+        AssertAllocatesNoArrays(bytes, releases: 100);
     }
 
     private static PublisherRegistry Registry(Action<PublicationWriter> publish)

@@ -133,6 +133,48 @@ public class PublicationPoolTests
         Assert.Throws<InvalidOperationException>(() => stale.Step);
     }
 
+    // CA-H021-1 and CA-H021-2
+    [Fact]
+    public void A_released_publication_is_still_unreadable_when_its_buffer_is_read_again()
+    {
+        RequireDebug();
+        var registry = Recording();
+        registry.Publish(ContextOf(1));
+        var stale = Take(registry.View);
+        var staleChunks = stale.Chunks;
+        registry.View.Release(stale);
+        var held = new List<StepPublication>();
+
+        // One per buffer, so that the released one is among them.
+        for (var step = 2; step <= QueueCapacity + 1; step++)
+        {
+            registry.Publish(ContextOf(step));
+            held.Add(Take(registry.View));
+        }
+
+        Assert.Equal(Range(2, QueueCapacity + 1), held.ConvertAll(publication => publication.Step));
+        Assert.Throws<InvalidOperationException>(() => stale.Step);
+        Assert.Throws<InvalidOperationException>(() => staleChunks.Headers.Length);
+    }
+
+    // CA-H021-1
+    [Fact]
+    public void A_released_publication_cannot_be_released_again_when_its_buffer_is_read_again()
+    {
+        RequireDebug();
+        var registry = Recording();
+        registry.Publish(ContextOf(1));
+        var stale = Take(registry.View);
+        registry.View.Release(stale);
+        for (var step = 2; step <= QueueCapacity + 1; step++)
+        {
+            registry.Publish(ContextOf(step));
+            Take(registry.View);
+        }
+
+        Assert.Throws<InvalidOperationException>(() => registry.View.Release(stale));
+    }
+
     [Fact]
     public void Releasing_twice_throws()
     {
@@ -213,7 +255,14 @@ public class PublicationPoolTests
             view.Release(publication!);
         });
 
-        Assert.Equal(0, bytes);
+        AssertAllocatesNoArrays(bytes, releases: 100);
+    }
+
+    private static void RequireDebug()
+    {
+#if !DEBUG
+        Assert.Skip("Only Debug tells a publication from the one that takes its buffer (ADR-0010).");
+#endif
     }
 
     // Writes the step number both as state and as an event, so that each publication tells what went into it.
