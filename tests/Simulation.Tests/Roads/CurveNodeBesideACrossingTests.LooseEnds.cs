@@ -74,7 +74,9 @@ public sealed partial class CurveNodeBesideACrossingTests
     {
         foreach (var (width, nextWidth) in new[] { (Narrowest, Narrowest), (Widest, Widest), (Widest, Narrowest), (Narrowest, Widest) })
         {
-            foreach (var degrees in Enumerable.Range(0, 12).Select(step => 30 + (step * 5)))
+            // Two narrow roads may leave a node from 20 degrees; with a wide one, from 30.
+            var sharpest = width == Narrowest && nextWidth == Narrowest ? 20 : 30;
+            foreach (var degrees in Enumerable.Range(0, 18).Select(step => step * 5).Where(degrees => degrees >= sharpest))
             {
                 foreach (var (first, second) in new[] { (2_000, 2_000), (2_000, 2_400), (2_600, 2_000), (3_000, 3_000), (2_000, 9_000), (4_000, 4_100) })
                 {
@@ -210,9 +212,6 @@ public sealed partial class CurveNodeBesideACrossingTests
             game.Pieces(), [.. game.Live.Select(section => new DrawnRoad(game.Network.Axis(section.Id).ToArray(), section.WidthMm))]);
     }
 
-    // Between a wide road and a narrow one the start of the hidden one leaves a wedge of up to 62 mm that no piece takes.
-    private const int WedgeMm = 70;
-
     private const int MarginMm = 20;
 
     private static void AssertStubsAreCovered((double Degrees, int LengthMm, int WidthMm)[] stubs, JunctionBranch road)
@@ -233,27 +232,38 @@ public sealed partial class CurveNodeBesideACrossingTests
         Assert.True(pieces is not null, label);
         foreach (var (degrees, length, width) in stubs)
         {
-            AssertCovers(pieces, whole, (Direction(degrees), length, width), label, stubs.Any(stub => stub.WidthMm != road.WidthMm) ? WedgeMm : MarginMm);
+            AssertCovers(pieces, whole, (Direction(degrees), length, width), label);
         }
     }
 
-    // Every point of the band of the loose road that a longer one would cover, but for its very edges, is on a piece.
     private static void AssertCovers(
-        JunctionPieces pieces, JunctionPieces whole, ((double X, double Z) Way, int LengthMm, int WidthMm) road, string label, int marginMm = MarginMm)
+        JunctionPieces pieces, JunctionPieces whole, ((double X, double Z) Way, int LengthMm, int WidthMm) road, string label)
+    {
+        var point = FirstPointLeftOut(pieces, whole, X, road);
+
+        Assert.True(point is null, $"{label}: {point}");
+    }
+
+    // Every point of the band of the loose road that a longer one would cover, but for its very edges, is on a piece.
+    private static string? FirstPointLeftOut(
+        JunctionPieces pieces, JunctionPieces whole, Mm2 node, ((double X, double Z) Way, int LengthMm, int WidthMm) road)
     {
         const int StepMm = 100;
-        for (var along = 0; along <= road.LengthMm - marginMm; along += StepMm)
+        for (var along = 0; along <= road.LengthMm - MarginMm; along += StepMm)
         {
-            foreach (var side in Enumerable.Range(-4, 9).Select(step => step * ((road.WidthMm / 2.0) - marginMm) / 4))
+            foreach (var side in Enumerable.Range(-4, 9).Select(step => step * ((road.WidthMm / 2.0) - MarginMm) / 4))
             {
                 var point = new Mm2(
-                    (int)Math.Round(X.X + (road.Way.X * along) - (road.Way.Z * side)),
-                    (int)Math.Round(X.Z + (road.Way.Z * along) + (road.Way.X * side)));
-                Assert.True(
-                    JunctionOverlap.Contains(pieces.Vertices, pieces.Outline, point)
-                        || !JunctionOverlap.Contains(whole.Vertices, whole.Outline, point),
-                    $"{label}: {along} mm along, {side} mm beside");
+                    (int)Math.Round(node.X + (road.Way.X * along) - (road.Way.Z * side)),
+                    (int)Math.Round(node.Z + (road.Way.Z * along) + (road.Way.X * side)));
+                if (!JunctionOverlap.Contains(pieces.Vertices, pieces.Outline, point)
+                    && JunctionOverlap.Contains(whole.Vertices, whole.Outline, point))
+                {
+                    return $"{along} mm along, {side} mm beside";
+                }
             }
         }
+
+        return null;
     }
 }
