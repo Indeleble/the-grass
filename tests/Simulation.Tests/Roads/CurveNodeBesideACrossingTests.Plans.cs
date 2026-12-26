@@ -20,7 +20,7 @@ public sealed partial class CurveNodeBesideACrossingTests
     private const int OutOfTouchMm = 2_700;
 
     // At 35° N this far from X is the spacing away from a built road, so that the piece from X to N is not taken for a
-    // part of that road (RoadPlanGraph.FindReused, rule 1).
+    // part of that road (RoadReuse, rule 1).
     private const int OutOfReuseMm = 3_500;
 
     // The least angle of two narrow roads, as data/ has it.
