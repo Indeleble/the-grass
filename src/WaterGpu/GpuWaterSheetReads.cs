@@ -37,7 +37,8 @@ internal sealed class GpuWaterSheetReads : IDisposable
 
     /// <summary>The sheet of a step that has ended is copied now; otherwise when it ends.</summary>
     /// <param name="step">The step asked for.</param>
-    /// <param name="finishedStep">The step whose water the buffers hold whole, or null half way through one.</param>
+    /// <param name="finishedStep">The step whose water the buffers hold whole, or null half way through one and
+    /// before any step since a load.</param>
     /// <exception cref="InvalidOperationException">A later step has begun since the last <see cref="Clear"/>.
     /// </exception>
     public void Request(long step, long? finishedStep)

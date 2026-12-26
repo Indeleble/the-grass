@@ -51,10 +51,17 @@ Llamadores de `Load` comprobados (`PREGUNTA` de CA-H053-2): el constructor de `W
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a` y 24:00 `1ba03d3a9faf04ae`, los mismos que anota la historia 041 de montaje; sin infracciones de conservación.
 - Deuda: TD-426 pagada. TD-434 (`IWaterSolver.cs`): disparador no cumplido (no hay molino ni lectura de caudal). TD-452: no se cumple (no se toca el resumen). TD-485 y TD-490 ya tienen la historia 046b.
 
+**Arreglos de la previa (H1 a H5)**, 2026-12-26:
+- Fallo inicial H1: `AfterALoad_TheSheetOfAStepNotYetBegun_HoldsTheWaterOfItsEnd`, `Assert.Equal() Failure: Collections differ` (la lámina traía el agua cargada). Arnés `sheet-of-a-past-step`: `the twin gave the loaded water as the sheet of a step not yet begun` y, arreglada solo la gemela, lo mismo de `the GPU`.
+- Fallo inicial H2: `FailedAdvance_RefusesSheetsAndSummaries`, `Assert.Throws() Failure: No exception was thrown`.
+- H3 (caracterización, nace en verde): arnés `load-after-failure-mid-step`; quitando a mano el `if (_failure is null)` de `Load` falla con `Step 2 still has substeps to run`.
+- Verde final: rápidas de `TheGrass.sln` 2495 y 10032 (5 omitidos, 0 fallan); `.Water.` con las lentas 667; arnés `WaterGpu` con ventana, todos PASS salvo `measure-*` y los `no-compute*`/`surface-no-compute`, que no se pasan; solución y arnés en Release sin warnings; `dotnet format --verify-no-changes` limpio e IDE0005 sin avisos; premisas sin hallazgos; SimCli Release, semilla 1, día 1, mismos hashes que arriba.
+
 ## Revisión de código
 Autorrevisión de la sesión `r852-hidro-053` sobre el diff de la rama, 2026-12-26, tras el filtro sin modelo. No sustituye la revisión independiente previa a integrar.
 - **Veredicto:** APROBADA, sin hallazgos.
-- Comprobado: `Load` rechaza antes de tocar nada; tras un fallo (`_failed`, `_failure`) sigue admitido; la GPU olvida el último paso en `Clear`, que corre en cada carga; un `BeginStep` rechazado no cambia el último paso; los dos llamadores de `WaterSimulation.RequestSheet` piden el paso último comenzado.
+- Comprobado: `Load` rechaza antes de tocar nada; tras un fallo (`_failed`, `_failure`) sigue admitido; la GPU olvida el último paso en `Clear`, que corre en cada carga; un `BeginStep` rechazado no cambia el último paso; el único llamador de `WaterSimulation.RequestSheet` (`WaterPublication.Publish`) pide el paso último comenzado.
+- La revisión previa (r853) encontró después cinco menores, H1 a H5, arreglados en la rama; queda su repaso.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
