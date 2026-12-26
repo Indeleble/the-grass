@@ -2,11 +2,20 @@
 
 Fecha: 2026-12-27 · Sesión: r902-previa-r899 · Alcance: `git diff main...sesion/r899-041b` (`fa62893f`..`87dd8cf5`, 3 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-Los cuatro (2 medios, 2 menores) se arreglan en la rama. No los cuento además como deuda.
+Los cuatro (2 medios, 2 menores) quedan arreglados en la rama (ver «Repaso»). Los hallazgos de abajo describen el código anterior a los arreglos.
+
+## Repaso de los arreglos (r905-repaso-r899, 2026-12-27)
+Commits `a8a69af66`, `5e2fee470` y `79d333aa3`. Solo lectura, sin compilar: el verde es el que anota la ficha.
+- **M1, cerrado.** `PlanSilhouette.TryRenew` compara por referencia solo las marcas «Ajustada», sin asignar, y `DrawSilhouette` sale si son las mismas. La marca del fantasma es siempre «Sin evaluar» (`PlanGhost.cs`, `CutWith`), así que mover el cursor no vuelve a cortar la silueta. Con tests en `Presentation`: mismas marcas, otra marca y marca quitada.
+- **M2, cerrado.** Piezas en -3 y silueta en -2; los textos vuelven a las prioridades de Godot (0 y -1) y el imán sigue en 1. El agua (`RenderPriorityMin`) queda debajo.
+- **m1, cerrado.** Cada guion se parte en trozos no mayores que el paso de muestreo, con test.
+- **m2, cerrado.** Párrafo vuelto a partir.
+- **TDD.** El test va antes (`a8a69af66`), con firmas y fallo anotado en la ficha (3 de 16, por aserción).
+- **Marcas «en cola» sobre el plano: aceptable.** Con prioridad 0 pasan a pintarse siempre encima de piezas y silueta; antes, con la misma prioridad que las piezas, el orden dependía de la distancia a la cámara. Son una banda discontinua y translúcida de medio azulejo, solo coinciden en los cruces con un plano ya confirmado y los textos del plano (sin profundidad) no dependen de ellas. La especificación consultada no fija el orden. El marcador del pivote (`PivotMarker.cs`, prioridad 0) queda igual, encima del plano.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` y `comprobar-historia.ps1 -Rama`: sin hallazgos. `comprobar-deuda.ps1 -Rama`: 17 de CARPETA (`src/Content`), ninguna EXACTA. `git merge-tree` con `main`: sin conflictos.
@@ -50,4 +59,4 @@ Los cuatro (2 medios, 2 menores) se arreglan en la rama. No los cuento además c
 - **TDD.** Test (`fa62893f`) antes que implementación (`45bb6850`), con firmas que compilan. En los datos falla una aserción; en `PlanSilhouetteTests`, los diez por `NotImplementedException`, no por aserción.
 
 ## Pendiente del usuario (no es un hallazgo)
-- Captura CA-H041-4: quiebros de 90° y 45°, de cerca y de lejos, y con el imán junto a la parte ajustada (M2).
+- Captura CA-H041-4: quiebros de 90° y 45°, de cerca y de lejos, y con el imán junto a la parte ajustada (M2). Conviene mirar también un cruce con un plano «en cola».
