@@ -5,19 +5,52 @@ using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
 
+/// <summary>The smallest box of the map that holds an axis, to leave out what cannot meet it. Its sides are part of it.</summary>
+internal readonly record struct AxisBox(int MinX, int MinZ, int MaxX, int MaxZ)
+{
+    public static AxisBox Of(ReadOnlySpan<Mm2> axis)
+    {
+        var box = Of(axis[0], axis[^1]);
+        foreach (var vertex in axis)
+        {
+            box = new(
+                Math.Min(box.MinX, vertex.X), Math.Min(box.MinZ, vertex.Z), Math.Max(box.MaxX, vertex.X), Math.Max(box.MaxZ, vertex.Z));
+        }
+
+        return box;
+    }
+
+    public static AxisBox Of(Mm2 from, Mm2 to) =>
+        new(Math.Min(from.X, to.X), Math.Min(from.Z, to.Z), Math.Max(from.X, to.X), Math.Max(from.Z, to.Z));
+
+    public bool Meets(AxisBox other) =>
+        MinX <= other.MaxX && other.MinX <= MaxX && MinZ <= other.MaxZ && other.MinZ <= MaxZ;
+
+    public bool IsWithin(Mm2 point, int distanceMm) =>
+        point.X >= (long)MinX - distanceMm && point.X <= (long)MaxX + distanceMm
+        && point.Z >= (long)MinZ - distanceMm && point.Z <= (long)MaxZ + distanceMm;
+}
+
+/// <summary>The sampled axis of every section of a plan and its box, made once for all its sections.</summary>
+internal readonly record struct SampledPlan(Mm2[][] Axes, AxisBox[] Boxes)
+{
+    public static SampledPlan Of(Mm2[][] axes) => new(axes, [.. axes.Select(axis => AxisBox.Of(axis))]);
+}
+
 /// <summary>A plan section and what it is resolved against: the network, the rules and the other sections of the plan.</summary>
 internal sealed class SectionContext
 {
-    /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
-    public SectionContext(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, Mm2[][] planAxes, int index)
+    /// <param name="sampled">Every section of the plan sampled, this one at <paramref name="index"/>.</param>
+    public SectionContext(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, SampledPlan sampled, int index)
     {
         Roads = roads;
         Rules = rules;
         Plan = plan;
-        PlanAxes = planAxes;
+        PlanAxes = sampled.Axes;
+        PlanBoxes = sampled.Boxes;
         Index = index;
         Section = plan.Sections[index];
-        Axis = planAxes[index];
+        Axis = sampled.Axes[index];
         SpacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         Near = RoadPlanTopology.Near(roads, rules, Axis, Section.WidthMm);
         OnItsLevel = [.. Near.Where(near => !FootbridgePlan.AreOnTwoLevels(rules, Section.TypeId, near.Section.TypeId))];
@@ -31,6 +64,9 @@ internal sealed class SectionContext
 
     /// <summary>The sampled axes of every section of the plan.</summary>
     public Mm2[][] PlanAxes { get; }
+
+    /// <summary>The box of each of <see cref="PlanAxes"/>.</summary>
+    public AxisBox[] PlanBoxes { get; }
 
     /// <summary>The index of this section in the plan.</summary>
     public int Index { get; }
@@ -129,8 +165,9 @@ internal readonly record struct PlanFoot(int Section, Mm2 Foot);
 /// <param name="Network">Where the network puts the end: its anchor, its axis or contact with it.</param>
 /// <param name="JoinedEnd">The end of another section it joins (PlanEndGroups.EndIndex).</param>
 /// <param name="Interior">The foot it has on another section of the plan, away from the ends of that one.</param>
+/// <param name="IsPlanNode">A node of the plan (CA-H079-7b): it stays at its point, and those that join it go there.</param>
 internal readonly record struct ProposedEnd(
-    StrokePoint Point, RoadStop? Network = null, int? JoinedEnd = null, PlanFoot? Interior = null);
+    StrokePoint Point, RoadStop? Network = null, int? JoinedEnd = null, PlanFoot? Interior = null, bool IsPlanNode = false);
 
 /// <summary>
 /// What the two ends of a plan section join: the node or the section they are anchored to, an axis they lie on, a
@@ -139,15 +176,21 @@ internal readonly record struct ProposedEnd(
 /// </summary>
 internal sealed class SectionEnds
 {
+    // Technical, not of design: a foot on an oblique road is rounded to the millimetre in x and in z, so two strokes that
+    // leave it (the magnet) go on from each other up to that far off the road they cross.
+    private const int OnAStreetSquaredMm2 = 2;
+
+    // No less than the root of OnAStreetSquaredMm2.
+    private const int OnAStreetMm = 2;
+
     private readonly SectionContext _section;
 
     public SectionEnds(SectionContext section)
     {
         _section = section;
-        var points = section.Section.Stroke.Points;
-        var start = Propose(points[0], startTouch: null);
+        var start = ProposeEnd(isItsEnd: false, startTouch: null);
         Start = start.End;
-        End = Propose(points[^1], start.Touch).End;
+        End = ProposeEnd(isItsEnd: true, start.Touch).End;
     }
 
     public int WidthMm => _section.Section.WidthMm;
@@ -155,6 +198,82 @@ internal sealed class SectionEnds
     public ProposedEnd Start { get; }
 
     public ProposedEnd End { get; }
+
+    private Proposal ProposeEnd(bool isItsEnd, Touch? startTouch)
+    {
+        var point = PointAt(_section.Section.Stroke, isItsEnd);
+
+        return point.Anchor.Kind == AnchorKind.None && EndThatGoesOnFrom(point.Position, isItsEnd) is { } next
+            ? AtANodeOfThePlan(point, next)
+            : Propose(point, startTouch);
+    }
+
+    private static StrokePoint PointAt(Stroke stroke, bool isItsEnd) => isItsEnd ? stroke.Points[^1] : stroke.Points[0];
+
+    // Where a stroke is split, at its curves or at a click with no turn, one section goes on smoothly from the other: it
+    // is a node of the plan and not the end of a stroke, which «Unión de extremos» would move onto the road it touches.
+    // [PREGUNTA: aplicada la recomendada] A stroke that starts exactly where another ends, with no turn, is the same drawing.
+    private int? EndThatGoesOnFrom(Mm2 point, bool isItsEnd)
+    {
+        var sections = _section.Plan.Sections;
+        for (var end = 0; end < 2 * sections.Length; end++)
+        {
+            var (other, isTheOthersEnd) = (sections[end / 2], end == PlanEndGroups.EndIndex(end / 2, isItsEnd: true));
+            if (end / 2 != _section.Index
+                && PointAt(other.Stroke, isTheOthersEnd).Position == point
+                && !FootbridgePlan.AreOnTwoLevels(_section.Rules, _section.Section.TypeId, other.TypeId)
+                && SmoothJoin.IsOne(
+                    point,
+                    (HeadingOf(_section.Section, isItsEnd), HeadingOf(other, isTheOthersEnd)),
+                    _section.Rules,
+                    _section.Section.TypeId,
+                    other.TypeId))
+            {
+                return end;
+            }
+        }
+
+        return null;
+    }
+
+    private static Mm2 HeadingOf(RoadPlanSection section, bool isItsEnd) => new BranchAxis(
+        PointAt(section.Stroke, isItsEnd).Position,
+        SmoothJoin.Along(new JunctionBranch(0, default, section.WidthMm), section.Stroke, isItsEnd)).Heading;
+
+    // Exactly on the axis of a road it is their crossing, unless that would move it to a node of the road close by: then
+    // it stays, and the spacing rejects it (decision of the user, P3). On another section of the plan, that one passes
+    // through it.
+    private Proposal AtANodeOfThePlan(StrokePoint point, int next)
+    {
+        foreach (var near in _section.Near)
+        {
+            if (RoadPlanTopology.ClosestOn(near.Axis, point.Position).SquaredDistanceMm2 == 0
+                && OnTheNetwork(point, near, point.Position) is var on && on.End.Network?.Position == point.Position)
+            {
+                return on with { End = on.End with { JoinedEnd = next, IsPlanNode = true } };
+            }
+        }
+
+        return new(new(
+            point, JoinedEnd: next, Interior: StreetAt(point.Position, next) is { } street ? new(street, point.Position) : null, IsPlanNode: true));
+    }
+
+    // The other section of the plan that passes through a node of it. Most nodes are in the box of none but the two that
+    // meet there, whose ends are no street.
+    private int? StreetAt(Mm2 node, int next)
+    {
+        var boxes = _section.PlanBoxes;
+        if (!Enumerable.Range(0, boxes.Length).Any(other =>
+            other != _section.Index && other != next / 2 && boxes[other].IsWithin(node, OnAStreetMm)))
+        {
+            return null;
+        }
+
+        return RoadPlanEndJoins.OnThePlan(
+            _section,
+            node,
+            (other, foot) => RoadPlanTopology.SquaredDistance(node, foot) <= OnAStreetSquaredMm2 && JoinedEndAt(other, foot) is null)?.Section;
+    }
 
     private Proposal Propose(StrokePoint point, Touch? startTouch)
     {

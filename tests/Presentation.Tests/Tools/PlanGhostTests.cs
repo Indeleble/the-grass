@@ -178,9 +178,12 @@ public sealed class PlanGhostTests
         Assert.Equal(4, _model.GhostCuts);
     }
 
-    // CA-H046-5: the new geometry is "calculating", with no reasons on it, while what it does not change keeps its class.
-    [Fact]
-    public void TheGhost_IsCalculating_AndWhatItDoesNotChangeKeepsItsClass()
+    // CA-H046-5: the new geometry is "calculating", with no reasons on it, while what it does not change keeps its class:
+    // the other stroke and, where the click goes straight on, the section up to its node (story 079).
+    [Theory]
+    [InlineData(40_000, 1)]
+    [InlineData(30_000, 2)]
+    public void TheGhost_IsCalculating_AndWhatItDoesNotChangeKeepsItsClass(int cursorZMm, int unchanged)
     {
         _plan.PlacePoint(0, 60);
         _plan.PlacePoint(20, 60);
@@ -192,11 +195,10 @@ public sealed class PlanGhostTests
         evaluation.AddPart(PlanPartClass.Buildable);
         _model.Show(PreviewResult.Success(PlanId, _plan.Version, 0, evaluation));
 
-        _model.Follow(Free(60_000, 30_000), null);
+        _model.Follow(Free(60_000, cursorZMm), null);
 
         var ghost = TheGhost();
         Assert.Equal(["tools.status.calculating"], ghost.Mark.Texts.Select(key => key.Value));
-        var unchanged = PiecesOf([_plan.Strokes[0]], new NoNetwork()).Pieces.Length;
         Assert.Equal(unchanged, ghost.Pieces.Pieces.Count(piece => piece.Class == PlanMarkClass.Buildable));
         Assert.Equal(ghost.Pieces.Pieces.Length - unchanged, ghost.Pieces.Pieces.Count(piece => piece.Class == PlanMarkClass.Unknown));
     }
