@@ -129,6 +129,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 079b-5 | [El trozo que sale de una unión no se reutiliza](../stories/herramientas-de-trazado/historia-079b-5-el-trozo-que-sale-de-una-union-no-se-reutiliza.md) | Simulation | Lógica | Hecha | 079b |
 | 079b-6 | [La plataforma es el contorno de todos los cabos sueltos juntos](../stories/herramientas-de-trazado/historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md) | Simulation | Lógica | Hecha | 079b-4 |
 | 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Implementada | 041, 077, 078, 079b-5 |
+| 079c | [Las filas de tramos no dependen del orden](../stories/herramientas-de-trazado/historia-079c-las-filas-de-tramos-no-dependen-del-orden.md) | Simulation | Lógica | Implementada | 079 |
 | 080 | [Borrar una curva de nodo único](../stories/herramientas-de-trazado/historia-080-borrar-una-curva-de-nodo-unico.md) | Simulation | Lógica | Borrador (bloqueada) | 079 |
 | 081 | [Confirmar con Intro o segundo clic, y deshacer con el derecho](../stories/herramientas-de-trazado/historia-081-confirmar-con-intro-y-segundo-clic-y-deshacer-con-el-derecho.md) | Presentation + Game | UI | Partida | en 081a y 081b |
 | 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Hecha | 018b-2a |
@@ -239,7 +240,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Implementada | — |
 | 144 | [Publicar qué obra reemplaza a cada tramo](../stories/herramientas-de-trazado/historia-144-publicar-que-obra-reemplaza-a-cada-tramo.md) | Simulation | Integración | Implementada | — |
 | 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Hecha | — |
-| 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Bloqueada (131, 137, 144) | 131, 137, 144, 079 |
+| 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Lista | 131, 137, 144, 079 |
 | 139 | [Datos de Editar: radio y Supr](../stories/herramientas-de-trazado/historia-139-datos-de-editar.md) | Content | Datos | Hecha | — |
 | 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Bloqueada (133, 139) | 133, 139 |
 | 141 | [Editar en el valle](../stories/herramientas-de-trazado/historia-141-editar-en-el-valle.md) | Game | UI | Bloqueada (140, 145) | 140, 145 |
