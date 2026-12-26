@@ -7,7 +7,7 @@
 > **Tipo**: Lógica (con captura: cambia lo que se ve en los nodos)
 > **Estimación**: S-M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-26
+> **Última actualización**: 2026-12-27
 
 ## Contexto
 **Origen**: C1 del informe de impacto del 2026-12-21 y punto 5 de su revisión técnica («C1 va en el comando»). Hoy `RoadPlanAssembler.RoundedSides` (`src/Presentation/Tools/RoadPlanAssembler.cs:85-102`) manda un tramo por cada lado entre puntos anclados, con todos sus arcos dentro, y `AsPlaced` (`:58-66`) un tramo por trazo del modo curva. Con esta historia el ensamblador pasa cada uno por `StrokeNodes.Split` (077) y manda **un `RoadPlanSection` por tramo entre nodos**. Como el comando lleva esos tramos, el manejador no deduce nada: repetir una orden no depende del algoritmo.
@@ -20,7 +20,10 @@
 - [x] CA-H079-1 (CU-05): un trazo recto con un quiebro de 90° se ensambla en 3 tramos (recta, arco, recta) y uno de 30° en 2 (unidos en el punto medio del arco); `AdjustedParts` marca solo los arcos; `SectionStarts` y `PlanModes` tienen una entrada por tramo, en el orden del trazo. Test antes que la implementación (aserción que falla hoy: 1 tramo). — `AKinkOf90Degrees…`, `AKinkOf30Degrees…`, `SeveralStrokes_KeepTheirOrder…` (`PlanCurveNodesTests`)
 - [x] CA-H079-2 (quiebro enganchado, CA-H043-5b): un clic intermedio anclado sigue partiendo el redondeo; cada lado se parte además en sus nodos de curva; el ancla vuelve solo al punto de su posición y los nodos generados no llevan ancla. — `AnEngagedKink_KeepsItsAnchor…`
 - [x] CA-H079-3 (modo curva y libre, P9): un trazo con arcos (`AsPlaced`) se manda partido por la misma función, en modo `Curve`. El biarco de tres puntos (dos arcos que se tocan; sus extremos son nodos de clic) se fija con dos casos, según las reglas 3a-3c de la 077: (a) el punto donde se tocan dista `s` o más de los dos extremos del trazo: es nodo y salen 2 tramos, un arco cada uno; (b) dista menos de `s` de alguno de los dos extremos: no es nodo y sale 1 tramo con los dos arcos (el nodo de clic manda, 3c). Los tests de la 050 (`AStrokeWithAnArc_IsSentAsPlacedInCurveMode_WithItsAnchors`, `ARoadEndingOnAPointOfAnArc_MakesACleanJunction`) se revisan uno a uno: cambian el número de tramos, no la forma. — `TwoArcsInCurveMode_AreSplitWhereTheyMeet…`
-- [x] CA-H079-4 (misma forma): para los trazos de `PlanArcsAndAnchorsTests` y 200 generados con semilla fija, el eje muestreado de los tramos concatenados es el del ensamblado anterior salvo en los arcos partidos por el punto medio (≤ `tolerancia_geometrica_m` + 1 mm). La evaluación se compara **por tramo del ensamblado anterior**: cada tramo antiguo es Construible si y solo si lo son todos los tramos nuevos que lo cubren, y si no, el conjunto de motivos de esos tramos nuevos es el mismo que tenía el antiguo. Tres excepciones, que el test cuenta aparte y anota en vez de ocultar: (1) los planos con un nodo generado a menos de `s` de un nodo de la red (CA-H079-7) y (2) los de un nodo generado a menos de `s` de un cruce del plano o de la red (CA-H079-7c; `NodeSpacing`, `RoadPlanEvaluator.cs:329-343`, compara también con los nodos nuevos del plano, `_builtNewStops`), que pasan a `node_spacing` por decisión del usuario; y (3) los que pasan a `overlap` por un solape real que antes ocultaba compartir el cruce: el tramo antiguo compartía X con la rama cruzada y no se comparaba, y ahora el tramo que sale del nodo de curva vuelve hacia ella dentro de su ancho en un vértice no eximido (CA-H079b-4 y 4b). Ninguno pasa a `overlap` por el solo contacto en el nodo generado junto a un cruce: lo evita la 079b, integrada antes; el que pasa es el solape real de (3), y el de un camino construido redondeado junto al cruce (fuera de alcance de la 079b, con su deuda), que el test cuenta también en (3) con su nota. Las cadenas de curvas muy juntas (CA-H077-4b) ya no lo son: sus nodos se juntan (P6b) y el plano conserva su clase. — `RandomPlans_KeepTheirAxisAndTheirClass`, `StrokesWithArcs_KeepTheirAxis`. **Con dos diferencias sobre lo escrito**: ver «CA-H079-4, medido»
+- [x] CA-H079-4 (misma forma; reescrito el 2026-12-27 con la aprobación de la principal, previa r897 M1 y M2): para los trazos de `PlanArcsAndAnchorsTests` y 200 planos generados con semilla fija:
+  - **Eje**: los arcos de los tramos concatenados son los del ensamblado anterior (≤ `tolerancia_geometrica_m` + 1 mm). — `StrokesWithArcs_KeepTheirAxis` y el test siguiente
+  - **Clase y motivos**, por cada trazo (un tramo del ensamblado anterior): el que era Construible lo sigue siendo en todos sus tramos, salvo que un nodo nuevo quede a menos de `s` de otro (CA-H079-7 y 7c, `node_spacing`) o aflore un solape real que ocultaba compartir el cruce (CA-H079b-4 y 4b). El que ya estaba rechazado puede cambiar de motivos, porque su plano tiene más nodos, pero **solo como fija la tabla del test** (motivos de antes → de ahora, con su número de trazos). — `RandomPlans_KeepTheirAxis_AndChangeTheirReasonsOnlyAsInTheTable`
+  - **Ningún solape real se pierde**: donde dos superficies del plano se tocan lejos de un nodo común, medido sin el evaluador, alguno de los dos trazos sigue rechazado por ello. Todo `overlap` o `self_overlap` que desaparece queda explicado en «CA-H079-4, medido». — `RandomPlans_WithSurfacesThatTouchAwayFromANode_AreStillRejectedForIt`
 - [x] CA-H079-5 (lo que se ve es lo que se confirma): la consulta, el fantasma y la orden llevan exactamente los mismos tramos (`WhatIsSeenWhileDrawing_IsWhatIsConfirmed` y `TheGhostPieces_AreThoseOfThePlanWithTheClick_OverTheBuiltNetwork` en verde); al confirmar, la red tiene los nodos de CA-H078-1. — los dos citados, `WhatIsSeenWhileDrawing_HasTheSections…` y `AKink_IsBuiltWithTheNodesOfItsCurve`
 - [x] CA-H079-6 (fantasma): `PlanGhostCutter.SectionsKept` cuenta ahora tramos entre nodos: en el plano de CA-83 con el cursor en movimiento, los tramos que no son los 2-3 últimos conservan su clase (test con el número exacto de tramos conservados). `Reopen` por el inicio (CA-H050-6) da los mismos nodos que el trazo sin invertir. — `TheGhostOfThePlanOfCA83_KeepsTheClass…` (37 de 39) y `AStrokeReopenedByItsStart_HasTheSameNodes`
 - [x] CA-H079-7 (P3, decisión del usuario, 2026-12-22: nodo generado junto a un nodo de la red): si un nodo de curva queda a menos de `s` (`separacion_nodos_min_m`, `d² < s²`) de un nodo ya construido que no es el suyo, el plano es **No construible con `node_spacing`** y el anuncio dice ese motivo. No se une en silencio a ese nodo, no se quita ni se mueve el nodo generado. Tests: nodo de inicio de curva, punto medio y nodo de frontera (el único nodo entre dos curvas seguidas separadas por un recto de menos de `s`, regla 3b de la 077: está en un extremo de ese recto, así que es a la vez el fin de una curva y el inicio de la otra; no es el nodo de inicio de una curva suelta) a `s − 1` mm de un nodo construido (rechazado) y a `s` mm (Construible); la red no cambia al confirmar el rechazado. Lo que el propio trazo hace al pasar junto a un nodo (regla 11, uniones especiales: se une y se desvía) no cambia: esto solo habla del nodo generado. — `NodeOfACurveBesideABuiltNode_IsNodeSpacingUnderTheSpacing`
@@ -55,7 +58,7 @@
 
 La 074 y la 079b ya están en `main`; lo que r789 pedía comprobar al empezar sobre los grupos de la 074 está hecho y escrito en CA-7b. Al empezar se repite solo el recuento, contra el `main` que tenga la 041.
 
-**Recuento de r888 (2026-12-26, contra `main` `d382b854`, con la 041 integrada): 5** (1 a 4 y 7). `PlanGhost.cs`, `PlanMarkModel.cs` y `PlanMarkBuilder.cs` ya reúnen los tramos por trazo y no cambian. Tocados: esos 5. El evaluador va aparte, en la [079c](historia-079c-las-filas-de-tramos-no-dependen-del-orden.md) (2 archivos), en esta misma rama.
+**Recuento de r888 (2026-12-26, contra `main` `d382b854`, con la 041 integrada): 5** (1 a 4 y 7). `PlanGhost.cs`, `PlanMarkModel.cs` y `PlanMarkBuilder.cs` ya reúnen los tramos por trazo y no cambian. Tocados: esos 5. Con la previa se añade `SectionResolver.cs` (6), en un commit `refactor` aparte. El evaluador va aparte, en la [079c](historia-079c-las-filas-de-tramos-no-dependen-del-orden.md) (2 archivos), en esta misma rama.
 
 ## Coste (aviso para la 076)
 Partir no abarata el fantasma por sí solo: `RoadPlanPieces.Of` sigue recorriendo el plano entero, y con 39 tramos en vez de 1 el cruce de cada tramo con los demás (`SectionResolver.PlanCrossingsWith`) pasa de unas 18 000 comprobaciones de cuerdas (el trazo consigo mismo) a unas 50 000 (estimación r588, sin medir). La geometría puede salir igual o peor hasta la 056; la malla debería bajar mucho (piezas de unos 14 vértices en vez de una de 380). CA-8 lo mide.
@@ -91,13 +94,31 @@ P2, P3 y P6b están en la regla 11 (`especificacion.md:251`, «Cambio admin 2026
 - CA-11 (con la historia ya implementada; lo encontró el barrido lento de la 079b-5): `AnyStrokeJoinedBeforeTheStory…` `164 of 4480: … Rejected`; `NodesOfAStrokeThatIsAllTheRoad…` Expected `reused_road`, Actual `node_spacing`. La herramienta no manda esos planos (son curvas cortas partidas a mano en sus dos extremos), pero un mod sí puede.
 - Ya pasaban y protegen: CA-7b (e), CA-10 a la inversa, la clase y el eje de CA-4.
 
-**Verde final**: rápidas de `TheGrass.sln`, 13.164 pasan (10.531 de Simulation y 2.633 de Presentation), 0 fallan, 1 omitida (no es de la 079). Lentas: `Roads` 27, `Tools` 4, `Session` y `SimCli` 59 (1 omitida), 0 fallan. `dotnet format` limpio. SimCli Release, semilla 1, día 1 12:00: `1622e6deff71784a`, y 24:00 `1ba03d3a9faf04ae`, sin cambios.
+**Verde final** (2026-12-27, tras los arreglos de la previa): rápidas de `TheGrass.sln`, 13.173 pasan (10.540 de Simulation y 2.633 de Presentation), 0 fallan, 1 omitida (no es de la 079). En Release, con sus lentas: `Roads` 1.264 (1 omitida) y `Tools` 749; lentas de `Session` y `SimCli`, 60; 0 fallan. `dotnet format` limpio. SimCli Release con río, semilla 1, día 1 12:00: `1622e6deff71784a`, y 24:00 `1ba03d3a9faf04ae`, sin cambios.
 
 **CA-H079-4, medido** (200 planos con semilla, la mitad con caminos construidos; 315 trazos):
 - Eje: los arcos nuevos quedan a 2 mm o menos de los de antes. Se comparan los arcos y no sus cuerdas: media curva puede llevar menos cuerdas, y el eje muestreado se aparta hasta 7 mm en algún caso. El muestreo ya admite 10 mm por cuerda (`ArcSampling.ToleranceMm`).
-- Clase: los 165 trazos que se podían construir siguen pudiéndose. Las excepciones (1) a (3) no aparecen en esta muestra; el test las admite y las cuenta.
-- 59 siguen rechazados por lo mismo y **80 siguen rechazados, pero por otros motivos** (el criterio pedía los mismos): hay más nodos, y con ellos cambian `min_ring`, `node_spacing` y las uniones.
-- **11 pasan de rechazados a construibles**: 6 por anillos que daban `min_ring` y ya tienen tres nodos (CA-10), y 5 por `overlap`, casi todos de una unión pegada a una curva que antes no se podía dibujar.
+- Clase: los 165 trazos que se podían construir siguen pudiéndose; en esta muestra no aparece ninguna de las dos excepciones.
+- Motivos: el test separa el `overlap` de una unión cuya plataforma no cabe (parámetros `0/0`) del de dos superficies que se pisan. Así, de los 150 rechazados, 53 siguen por lo mismo, 86 cambian de motivos y 11 pasan a construibles. La tabla completa está en `RoadPlanFromTheToolTests.Changes.cs`; por motivo (trazos):
+
+| Motivo | Desaparece | Aparece |
+|---|---|---|
+| `min_ring` | 49 | 0 |
+| `overlap` de una unión | 46 | 6 |
+| `overlap` de superficies | **0** | 33 |
+| `self_overlap` | 1 | 0 |
+| `node_spacing` | 2 | 48 |
+| `junction_angle` | 7 | 2 |
+| `junction_branches` | 0 | 18 |
+
+- **Los `overlap` que desaparecen (46) son todos de una unión**, ninguno de superficies: la unión ya sigue por la curva (079b) o se hace en otro nodo. En 22 el plano da ahora el de superficies, en 18 otro motivo, y 6 pasan a construibles.
+- **El `self_overlap` que desaparece** (plano 124): el final del trazo tocaba su propio tercer lado y ahora se une a él en un nodo. Sigue rechazado por `junction_angle`.
+- **Solapes reales**: los 200 planos tienen 90 contactos lejos de un nodo común, y los 90 siguen rechazados (`overlap`, `self_overlap`, `min_ring` o `junction_angle`). Un contacto junto a un nodo solo se admite hasta donde se tocan dos ramas con el ángulo mínimo.
+- **Los 11 que pasan a construibles**: 5 solo tenían `min_ring` y ya tienen tres nodos (CA-10; planos 4, 40, 64, 108 y 165). Los otros 6 tenían el `overlap` de una unión (la ficha decía 5: el del plano 177 tenía además `min_ring`):
+  - Plano 42 (los dos trazos) y 43 (trazo 0, que tenía además `node_spacing`): un trazo empieza junto a una curva suave del otro. La T quedaba a 1,2 m del nodo de esa curva y ahora se hace en él.
+  - Plano 101 (los dos trazos): T a 3,2 m de una curva. El corte de la plataforma llega a la curva y ahora sigue por ella.
+  - Plano 177 (trazo 0): cruces con `min_ring`, resueltos con los nodos nuevos. El trazo 1 sigue rechazado, así que el plano no se puede confirmar.
+  - El plano 4 tampoco se puede confirmar: su trazo 1 sigue rechazado por `junction_angle`, por el mismo contacto de antes.
 
 **Medida de CA-H079-8** (Release, plano de CA-83, un solo equipo, con otra sesión abierta): antes, 1 pieza; ahora, 39, con los mismos 380 vértices.
 
@@ -107,21 +128,26 @@ P2, P3 y P6b están en la regla 11 (`especificacion.md:251`, «Cambio admin 2026
 | De ella, ensamblar | 1,4 / 1,6 ms | 0,2-0,6 / 1,5-1,7 ms |
 | Malla | 1,5 / 2,9 ms | 0,5-0,7 / 0,8-0,9 ms |
 
-El p95 de la geometría se dobla, como avisaba «Coste», y la malla mejora. Lo recoge la 076.
+El p95 de la geometría se dobla, como avisaba «Coste», y la malla mejora.
+
+**Repetida tras descartar por caja** (previa r897, M3; 2026-12-27, medidas alternadas en el mismo equipo, sin garantía de reposo): el p95 de la geometría pasa de 11,0-12,0 ms (y una medida de 22,1) a 7,0-9,0 ms (y una de 13,5); el p50, de 4,2-8,0 a 4,6-6,3 ms. Sigue por encima de los 2 ms de ADR-0016 D6, que ya se incumplían antes: el resto es rehacer el plano entero en cada movimiento, y lo recogen la 056 y la 076.
 
 **Tests anteriores cambiados** (cambia el número de tramos, no la forma): en `RoadPlanAssemblerAnchorTests`, `KinksOnBothSides…` (2 a 6), `KinkOnlyOnItsOwnStroke…` (2 a 4) y `RightAngleWithoutAnchor…` (1 a 3; ahora se llama `…_IsRounded`); en `PlanConfirmationTests`, los dos del quiebro (1 a 3); en `PlanArcsAndAnchorsTests`, `AStrokeWithAnArc…`, `ARoundedStraightStroke…` y `AReversedStroke…`; en `PlanMarkStrokesTests`, los cinco del quiebro, con una parte evaluada por tramo; `TheQueuedAxis_OfAPlanWithAKink…`, `TheAskedPlan…` y `TheGhost_IsCalculating…` (con dos casos: si el clic sigue recto, el tramo anterior también conserva su clase).
 
 **Decisiones propias** `[PREGUNTA: aplicada la recomendada …]`:
 - El nodo del plano fija el sitio de su grupo de extremos: los demás van a él o se quedan fuera (`PlanEndGroups.Candidates`).
-- Un trazo que empieza justo donde acaba otro y lo sigue sin girar es el mismo dibujo (`SectionEnds.EndThatGoesOnFrom`), pero no si están a dos niveles (una pasarela y un camino).
+- Un trazo que empieza justo donde acaba otro y lo sigue sin girar es el mismo dibujo (`SectionEnds.EndThatGoesOnFrom`), pero no si están a dos niveles (una pasarela y un camino; `PathThatGoesOnAsAFootbridge_IsTheEndOfAStroke`).
 - Si el nodo cae sobre otra calle del mismo plano, salvo el redondeo a 1 mm, esa calle pasa por él.
 - El imán lee también el trazo en curso ya redondeado, no el dibujado (`FittedPlan.AlongTheClosest`).
+- Un trazo cuyo final toca su propio principio se une a él con una T, como a otro camino: ya son tramos distintos (`EndThatTouchesTheStartOfItsOwnStroke_MakesATWithIt`). La regla 11, «Unión de extremos», habla de «otro camino».
 
 **Captura pendiente (CA-H079-9)**: no se ha abierto el juego. Qué debe mirar el usuario está en el criterio.
 
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la revisión independiente previa a integrar) · Archivos: FittedPlan, RoadPlanAssembler, PlanEndGroups, RoadPlanJunctions, SectionEnds
 Corregido durante la sesión: dos trazos que salen en sentidos opuestos del pie del imán sobre una calle oblicua del plano dejaban a la calle sin nodo (`Cross_OverAnObliqueSectionOfThePlan…`), y CA-H079-11. Sin hallazgos abiertos.
+
+Arreglos de la previa `previa-r888-079.md` (2026-12-27): M1 y M2, tabla fija de motivos y comprobación de contactos sin el evaluador (`RoadPlanContacts`), sin ningún solape real perdido; M3, descarte por caja; m4, decisión propia con su test; m5, test de la excepción, que falla si se quita. Falta el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
