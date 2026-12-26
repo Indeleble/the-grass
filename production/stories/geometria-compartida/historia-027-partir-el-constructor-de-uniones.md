@@ -1,7 +1,7 @@
 # Historia 027: Partir el constructor de uniones
 
 > **Épica**: geometria-compartida
-> **Estado**: Implementada (2026-12-26)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Base (geometría)
 > **Tipo**: Lógica (refactor)
 > **Estimación**: S
@@ -58,3 +58,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso indepe
   - Más de 30 líneas: `OuterRing` (saca `LowestOuter`; `CompoundJunction.cs` gana `System.Linq`), `Between` (saca `Taper`) y tres tests (`Merge_ParallelRoadsOneOfWhichBends…`, `Build_AnyJunctionWithinTheLimits…`, `Build_RoadAtAnAngleOnATightCurve…`).
   - Quedan los `record` de datos `JunctionDraft` (6 campos) y `Round` (5), que no son métodos.
   - Verificación: filtro `Junction`, `PlatformOutline`, `LooseEnd`, `FusedJunctionCover` y `Roads`, 1531 superados, 0 fallan, 5 omitidos; `dotnet format --verify-no-changes` limpio. No se repiten la batería entera, las lentas ni SimCli.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

@@ -1,6 +1,6 @@
 # Historia 031: Partir `LooseEnds.cs`
 
-> **Épica**: geometria-compartida · **Estado**: Implementada (2026-12-26; contar archivos al repartir: 2 previstos) · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
+> **Épica**: geometria-compartida · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
 > **Rama**: sesion/r850-geo-031 · **Última actualización**: 2026-12-26
 
 ## Contexto
@@ -42,3 +42,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso del re
 - Previa `previa-r850-geo-031.md`: m1, `FarthestOn` se parte en `SidesOf` y `FarthestOfSegment`; m2, los cinco métodos quedan en 4 parámetros como mucho (`AddStartsOnTop` pasa a `StartsOnTop`, que devuelve los trazados); m3, `Prepare` se parte en `RoundOf`, `DraftOf` y `TakeWholeTheLoose` y devuelve `(Draft, Reason)`; m4, recuentos y esta sección.
 - `JunctionBuilder.cs` (501 líneas; `FromRing` y `Prepare` con 5 parámetros) era anterior a la rama; m5 y m6 lo cierran aquí con la historia 027 (CA-G027-2 y CA-G027-3).
 - m9 (2026-12-26): medidos todos los `.cs` de la rama, ningún método pasa de 4 parámetros ni de 30 líneas (detalle en la ficha 027). Guarda filtrada: 1531 superados, 0 fallan, 5 omitidos.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).
