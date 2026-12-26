@@ -25,26 +25,7 @@ public sealed class DeleteSegmentsHandler(
 
     public long Apply(in DeleteSegmentsCommand command, in CommandContext context)
     {
-        var again = new RoadSectionsAgain(network, orders, terrain, rules);
-
-        // With the works that were replacing them, which end too, in the list or not.
-        var leaving = again.Leaving(
-        [
-            .. command.Sections
-                .SelectMany(id => new[] { id, network.ReplacementOf(id) }.OfType<RoadSectionId>())
-                .Distinct()
-                .Select(network.Section),
-        ]);
-        foreach (var id in command.Sections)
-        {
-            // Ending one may already have ended another: the works that were replacing it.
-            if (network.HasLiveSection(id))
-            {
-                RoadEliminations.End(network, orders, id);
-            }
-        }
-
-        again.LayNeighbours(orders, leaving);
+        RoadEliminations.EndAll(network, orders, new(network, orders, terrain, rules), command.Sections);
         return 0;
     }
 }
