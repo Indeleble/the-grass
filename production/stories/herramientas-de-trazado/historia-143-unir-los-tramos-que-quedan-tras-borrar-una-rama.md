@@ -1,6 +1,6 @@
 # Historia 143: Al borrar una rama, los dos tramos que quedan se unen
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (137); preparada, con `qa-tester` del 2026-12-26: pasa a `Lista` al integrar la 137 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (137 integrada el 2026-12-27; `qa-tester` del 2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: previa r865, H10, N3 y N4: `DeleteSegmentHandler` no lo hace
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15 («Si al borrar una rama un nodo queda con dos ramas…»); `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 2, 4 y 11 · **ADR**: ADR-0003, ADR-0016 (aprobados)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **Cambia la simulación**: sí.
