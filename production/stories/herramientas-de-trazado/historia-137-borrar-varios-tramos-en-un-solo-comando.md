@@ -1,6 +1,6 @@
 # Historia 137: Borrar varios tramos en un solo comando, todos o ninguno
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (criterios revisados por `qa-tester` el 2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso (criterios revisados por `qa-tester` el 2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: regla 15, «borrar un nodo»; previa r865, N1 y N2
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4 y 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 y «Estados y transiciones» · **ADR**: ADR-0003 (aprobado); ADR-0016 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **APIs de Godot**: ninguna
@@ -39,7 +39,9 @@ Ninguna sin cerrar.
 Sin impacto esperado: es un comando del jugador, no corre en cada tick.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-27): dos pasos, con firmas que compilan y no hacen nada.
+1. Comando sin registrar. `dotnet test tests/Simulation.Tests --filter "…Register_DeclaresTheFiveCommands|…Build_ClosesTheRegistryAndGivesEveryCommandACodec|…RequireCodecs_WithoutThoseOfRoads…"`: 3 fallos. `Assert.Equal() Failure: Collections differ at index 18 · Expected: "roads.delete_segments" · Actual: "roads.dismantle"`; `Assert.Contains() Failure · Not found: "'roads.delete_segments'"`.
+2. Registrado, con forma, códec y manejador vacíos. `--filter "FullyQualifiedName~DeleteSegments"`: fallan todos menos los dos casos de `CheckShape` que se aceptan. `Expected: Dismantled · Actual: Built` (CA-1); `Assert.False() Failure` en `outcome.Applied` (CA-2); `Expected: Dismantled · Actual: BeingReplaced` (CA-3 y 3b); `CheckShape` acepta las siete listas malas (CA-4); hash distinto del de `DeleteSegment` (CA-5); la lista leída está sin asignar (CA-6); `Assert.Single() Failure: The collection contained 4 items` (CA-7).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

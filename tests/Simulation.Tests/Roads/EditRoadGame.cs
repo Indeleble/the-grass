@@ -50,6 +50,7 @@ internal sealed class EditRoadGame
         _queue.RegisterHandler(_move);
         _queue.RegisterHandler(new SplitSectionHandler(Network, _terrain, rules));
         _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _terrain, rules));
+        _queue.RegisterHandler(new DeleteSegmentsHandler());
         _queue.RegisterHandler(new DismantleRoadHandler(Network, Orders, _terrain, rules));
         _queue.RegisterHandler(new CancelRoadHandler(Network, Orders, _terrain, rules));
     }

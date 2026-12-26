@@ -16,6 +16,7 @@ public static class EditRoadCodecs
         codecs.Add(new MoveNode());
         codecs.Add(new SplitSection());
         codecs.Add(new DeleteSegment());
+        codecs.Add(new DeleteSegments());
         codecs.Add(new DismantleRoad());
     }
 
@@ -74,6 +75,15 @@ public static class EditRoadCodecs
             writer.Write(command.Section.Value);
 
         public DeleteSegmentCommand Read(ICanonicalReader reader, int version) => new(new RoadSectionId(ReadId(reader)));
+    }
+
+    private sealed class DeleteSegments : ICommandCodec<DeleteSegmentsCommand>
+    {
+        public void Write(in DeleteSegmentsCommand command, ICanonicalWriter writer)
+        {
+        }
+
+        public DeleteSegmentsCommand Read(ICanonicalReader reader, int version) => default;
     }
 
     private sealed class DismantleRoad : ICommandCodec<DismantleRoadCommand>

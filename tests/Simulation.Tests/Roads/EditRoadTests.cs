@@ -761,14 +761,17 @@ public sealed class EditRoadTests
     }
 
     [Fact]
-    public void Register_DeclaresTheFourCommands()
+    public void Register_DeclaresTheFiveCommands()
     {
         var types = new CommandTypeRegistry();
 
         EditRoads.Register(types);
 
         Assert.Equal(
-            ["roads.delete_segment", "roads.dismantle", "roads.move_node", "roads.split_section"],
+            [
+                "roads.delete_segment", "roads.delete_segments", "roads.dismantle", "roads.move_node",
+                "roads.split_section",
+            ],
             types.Registrations.Select(command => command.Declaration.TextId).Order(StringComparer.Ordinal));
     }
 
