@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
@@ -204,6 +205,8 @@ public sealed class RoadFootprintsTests
 
     private sealed class Orders : IRoadWorkOrderReader
     {
+        public IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) => throw new NotSupportedException();
+
         public Dictionary<WorkOrderId, RoadWorkOrderFootprint> Footprints { get; } = [];
 
         public bool TryGetState(WorkOrderId order, out WorkOrderState state)

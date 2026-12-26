@@ -17,10 +17,11 @@ internal sealed record PlannedAgain(
 
 /// <summary>
 /// Sections of the network planned once more with the strokes they were drawn with, for a command that changes one of their
-/// nodes or the roads there: what the plan reads, its pieces and the orders that take the place of theirs.
+/// nodes or the roads there: what the plan reads, its pieces and the orders that take the place of theirs. It only reads; the
+/// handler gives its write access to what changes the orders.
 /// </summary>
 internal sealed class RoadSectionsAgain(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain, IRoadRulesReader rules)
 {
     /// <summary>The strokes of the sections held to their nodes, but for the one that moves, if any. None if a stroke cannot reach
     /// the new place.</summary>
@@ -84,20 +85,22 @@ internal sealed class RoadSectionsAgain(
     /// laid as if those had never been. One that cannot keeps its order. Only after all of them have ended.
     /// </summary>
     /// <param name="laid">Those laid after that, if any.</param>
-    public void LayNeighbours(IReadOnlyList<RoadSection> ended, IReadOnlySet<RoadSectionId>? laid = null)
+    public void LayNeighbours(
+        IRoadWorkOrders works, IReadOnlyList<RoadSection> ended, IReadOnlySet<RoadSectionId>? laid = null)
     {
         ImmutableArray<WorkOrderId> cancelled = [.. OrdersOf(ended).Where(order => IsIn(order, WorkOrderState.Cancelled))];
         var changed = NeighboursOf(ended).Where(road => laid?.Contains(road.Id) != true && CanAskAgain(road))
             .Where(road => WasAtAJunctionOf(road, ended)
                 || (network.WorkOrderOf(road.Id) is { } order && orders.HasLeftBanksTo(order, cancelled)))
             .ToList();
-        if (changed.Count > 0 && !TryLay(changed, cancelled))
+        if (changed.Count > 0 && !TryLay(works, changed, cancelled))
         {
-            changed.ForEach(road => TryLay([road], cancelled));
+            changed.ForEach(road => TryLay(works, [road], cancelled));
         }
     }
 
-    private bool TryLay(IReadOnlyList<RoadSection> sections, ImmutableArray<WorkOrderId> cancelled)
+    private bool TryLay(
+        IRoadWorkOrders works, IReadOnlyList<RoadSection> sections, ImmutableArray<WorkOrderId> cancelled)
     {
         if (Planned(sections, null) is not { } again)
         {
@@ -113,7 +116,7 @@ internal sealed class RoadSectionsAgain(
 
         for (var i = 0; i < sections.Count; i++)
         {
-            AskAgain(sections[i].Id, requests[i]);
+            AskAgain(works, sections[i].Id, requests[i]);
         }
 
         return true;
@@ -145,21 +148,21 @@ internal sealed class RoadSectionsAgain(
     private bool IsIn(WorkOrderId order, WorkOrderState state) => orders.TryGetState(order, out var at) && at == state;
 
     /// <summary>The section gives up its order, if it has one, for what is asked now.</summary>
-    public void AskAgain(RoadSectionId id, RoadOrderRequest request)
+    public void AskAgain(IRoadWorkOrders works, RoadSectionId id, RoadOrderRequest request)
     {
         if (network.WorkOrderOf(id) is { } old)
         {
-            orders.Cancel(old);
+            works.Cancel(old);
             network.ForgetWorkOrder(id);
         }
 
-        Ask(id, request);
+        Ask(works, id, request);
     }
 
     /// <summary>The order of a section that has none. One that leaves the ground as it is asks for none.</summary>
-    public void Ask(RoadSectionId id, RoadOrderRequest request)
+    public void Ask(IRoadWorkOrders works, RoadSectionId id, RoadOrderRequest request)
     {
-        if (!request.Surface.IsEmpty && orders.Order(request) is { } order)
+        if (!request.Surface.IsEmpty && works.Order(request) is { } order)
         {
             network.RememberWorkOrder(id, order);
         }

@@ -37,7 +37,7 @@ public sealed class CancelRoadHandler(
             network.Transition(id, RoadSectionState.Cancelled);
         }
 
-        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours([.. sections.Select(network.Section)]);
+        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours(orders, [.. sections.Select(network.Section)]);
         return 0;
     }
 

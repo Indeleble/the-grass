@@ -88,6 +88,14 @@ public interface IRoadWorkOrderReader
     /// <summary>Whether the requests can be confirmed one after another once the orders they replace are given up.
     /// </summary>
     bool CanReplace(IReadOnlyList<RoadOrderRequest> requests);
+
+    /// <summary>The earthworks as they are for whoever replaces those orders: the ones not begun count as given up. One
+    /// that has begun is in the way, for its closing is not yet absorbed by the new works (roads, rule 11; story 118).
+    /// </summary>
+    IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced);
+
+    /// <summary>Whether an order had left to those cancelled some banks that nobody makes now.</summary>
+    bool HasLeftBanksTo(WorkOrderId order, ImmutableArray<WorkOrderId> cancelled) => false;
 }
 
 /// <summary>How a road asks for the order of one of its segments, or gives it up, inside its own command, so
@@ -103,10 +111,7 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
         ImmutableArray<JunctionPlatform> platforms = default,
         ImmutableArray<RoadNodeCells> nodes = default);
 
-    /// <summary>The earthworks as they are for whoever replaces those orders: the ones not begun count as given up. One
-    /// that has begun is in the way, for its closing is not yet absorbed by the new works (roads, rule 11; story 118).
-    /// </summary>
-    IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) => this;
+    IRoadEarthworksReader IRoadWorkOrderReader.InPlaceOf(ImmutableArray<WorkOrderId> replaced) => this;
 
     /// <summary>Confirms what a request asks for; null if it leaves the ground as it is, which needs no order.</summary>
     /// <exception cref="InvalidOperationException">The order cannot be built.</exception>
@@ -118,9 +123,6 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
             ? null
             : Create(request.Group, request.Surface, request.Platforms, request.Nodes);
     }
-
-    /// <summary>Whether an order had left to those cancelled some banks that nobody makes now.</summary>
-    bool HasLeftBanksTo(WorkOrderId order, ImmutableArray<WorkOrderId> cancelled) => false;
 
     /// <summary>Whether the order can be given up: it exists, is not over and is not blocked.</summary>
     bool CanCancel(WorkOrderId order);

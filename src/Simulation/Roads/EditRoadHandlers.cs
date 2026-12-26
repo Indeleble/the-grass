@@ -92,16 +92,16 @@ public sealed class MoveNodeHandler(
                 old.Road, start, end, old.TypeId, checks.WidthOf(i), old.PlanMode, old.ProfileMode,
                 Unanchored(again.Plan.Sections[i].Stroke)));
             Retire(old, id);
-            _again.Ask(id, requests[i]);
+            _again.Ask(orders, id, requests[i]);
             laid.Add(id);
         }
 
         for (var i = sections.Count; i < again.Sections.Count; i++)
         {
-            _again.AskAgain(again.Sections[i].Id, requests[i]);
+            _again.AskAgain(orders, again.Sections[i].Id, requests[i]);
         }
 
-        _again.LayNeighbours(sections, laid);
+        _again.LayNeighbours(orders, sections, laid);
         return node.Value;
     }
 
@@ -239,7 +239,7 @@ public sealed class DeleteSegmentHandler(
             .Select(network.Section)
             .ToList();
         RoadEliminations.End(network, orders, command.Section);
-        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours(ended);
+        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours(orders, ended);
 
         return 0;
     }
@@ -276,7 +276,7 @@ public sealed class DismantleRoadHandler(
             }
         }
 
-        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours([.. sections.Select(network.Section)]);
+        new RoadSectionsAgain(network, orders, terrain, rules).LayNeighbours(orders, [.. sections.Select(network.Section)]);
         return 0;
     }
 
