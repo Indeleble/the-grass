@@ -28,7 +28,7 @@ En `plan_view` y `magnet_view`, `label_pixel_size_m` (0,02, metros) se sustituye
 PlanViewDataTests.BaseData_PlanView_HasTheStartingValues [FAIL] Assert.Equal()  Expected: LabelPixelSizeRatio = 0,0005  Actual: 0,02
 CursorViewDataTests.BaseData_MagnetView_HasTheStartingValues [FAIL] (la misma diferencia)
 ```
-**Verde final**: rápidas de la solución, Presentation 2534 y Simulation 10152 pasan, 0 fallan, 5 omitidos.
+**Verde final**: rápidas de la solución, Presentation 2534 y Simulation 10152 pasan, 0 fallan, 5 omitidos. Por el cambio en `data/`: `Content` entera 2180 pasan; lentas de `Session` 32 pasan (1 omitido) y de `SimCli` 27 pasan.
 
 **Captura** (CA-H028c-3 y 4, **pendiente**): el MCP canceló la confirmación para lanzar el juego al no haber usuario. Qué mirar: con un plano de caminos pendiente y la herramienta «Terreno» abierta, de cerca y de lejos, que «pendiente» se lea y no tape el plano; al trazar, los rótulos de clase y motivos (varios a la vez, sin solaparse) y el del imán, a la derecha del punto.
 
