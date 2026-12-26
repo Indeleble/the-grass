@@ -11,6 +11,10 @@ public sealed partial class WorkOrders
     /// another.</summary>
     public void AppendInServiceOrder(List<SegmentId> into) => AppendInServiceOrder(into, _ => false);
 
+    public void AppendInServiceOrder(
+        List<SegmentId> into, Func<SegmentId, bool> feedsWall, Func<SegmentId, bool> waitsForStone) =>
+        AppendInServiceOrder(into, feedsWall);
+
     /// <summary>The same order, except that the cuts that give stone to a wall that waits for it go before the
     /// walls of their order or batch, whether or not they give all of it (rule 3, point 2).</summary>
     /// <param name="feedsWall">Whether the segment is such a cut: the caller knows the rock and the walls.</param>

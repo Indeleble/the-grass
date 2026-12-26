@@ -37,9 +37,40 @@ public sealed class RockStoneTests
         var order = orders.Create([Segment(SegmentTask.Wall, 1), Segment(SegmentTask.Cut, 2)]);
         var (wall, cut) = (orders.Segments.Of(order)[0], orders.Segments.Of(order)[1]);
 
-        var served = Served(orders, feedsWall: id => id == cut);
+        var served = Served(orders, feedsWall: id => id == cut, waitsForStone: id => id == wall);
 
         Assert.Equal([cut, wall], served);
+    }
+
+    // CA-H049-3: only the wall that waits for stone goes after the cut that gives it.
+    [Fact]
+    public void ServiceOrder_AWallWithItsStone_GoesBeforeTheCutOfStone()
+    {
+        var orders = new WorkOrders();
+        var order = orders.Create(
+            [Segment(SegmentTask.Wall, 1), Segment(SegmentTask.Wall, 2), Segment(SegmentTask.Cut, 3)]);
+        var (ready, waiting, cut) =
+            (orders.Segments.Of(order)[0], orders.Segments.Of(order)[1], orders.Segments.Of(order)[2]);
+
+        var served = Served(orders, feedsWall: id => id == cut, waitsForStone: id => id == waiting);
+
+        Assert.Equal([ready, cut, waiting], served);
+    }
+
+    // CA-H049-3 in a batch: the walls with their stone of every part go before the cut of stone.
+    [Fact]
+    public void ServiceOrder_AWallWithItsStoneInABatch_GoesBeforeTheCutOfStone()
+    {
+        var orders = new WorkOrders();
+        var first = orders.Create([Segment(SegmentTask.Wall, 1), Segment(SegmentTask.Cut, 2)]);
+        var second = orders.Create([Segment(SegmentTask.Wall, 3), Segment(SegmentTask.Cut, 4)]);
+        orders.JoinBatch([first, second]);
+        var (waiting, plainCut) = (orders.Segments.Of(first)[0], orders.Segments.Of(first)[1]);
+        var (ready, stoneCut) = (orders.Segments.Of(second)[0], orders.Segments.Of(second)[1]);
+
+        var served = Served(orders, feedsWall: id => id == stoneCut, waitsForStone: id => id == waiting);
+
+        Assert.Equal([ready, stoneCut, waiting, plainCut], served);
     }
 
     // CA-46: also when the cut is of another part of the same batch, which would otherwise come after the walls.
@@ -54,7 +85,7 @@ public sealed class RockStoneTests
         var wall = orders.Segments.Of(second)[0];
         var stoneCut = orders.Segments.Of(second)[1];
 
-        var served = Served(orders, feedsWall: id => id == stoneCut);
+        var served = Served(orders, feedsWall: id => id == stoneCut, waitsForStone: id => id == wall);
 
         Assert.Equal([stoneCut, wall, ownCut], served);
     }
@@ -68,7 +99,7 @@ public sealed class RockStoneTests
         var second = orders.Create([Segment(SegmentTask.Wall, 2), Segment(SegmentTask.Cut, 3)]);
         orders.JoinBatch([first, second]);
 
-        var served = Served(orders, feedsWall: _ => false);
+        var served = Served(orders, feedsWall: _ => false, waitsForStone: _ => false);
 
         var plain = new List<SegmentId>();
         orders.AppendInServiceOrder(plain);
@@ -76,10 +107,11 @@ public sealed class RockStoneTests
         Assert.Equal(SegmentTask.Wall, TaskOf(orders, served[0]));
     }
 
-    private static List<SegmentId> Served(WorkOrders orders, System.Func<SegmentId, bool> feedsWall)
+    private static List<SegmentId> Served(
+        WorkOrders orders, System.Func<SegmentId, bool> feedsWall, System.Func<SegmentId, bool> waitsForStone)
     {
         var served = new List<SegmentId>();
-        orders.AppendInServiceOrder(served, feedsWall);
+        orders.AppendInServiceOrder(served, feedsWall, waitsForStone);
         return served;
     }
 

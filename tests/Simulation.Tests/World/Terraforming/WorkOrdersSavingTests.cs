@@ -405,6 +405,43 @@ public sealed class WorkOrdersSavingTests
         Assert.Equal(new SegmentId(1), Assert.Single(WallOf(loaded, new WorkOrderId(1)).Sections).Segment);
     }
 
+    // Two walls in one cell, each with its own segment there: only the repetition is wrong.
+    [Fact]
+    public void A_segment_of_two_wall_sections_is_rejected_and_changes_nothing()
+    {
+        var orders = New();
+        orders.Create(
+            [Define(SegmentTask.Wall, 22), Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22), Planned(1, 22)]);
+        var section = WallOf(orders, new WorkOrderId(1), at: 0).Sections[0];
+        var saved = Export(orders);
+        var last = saved.AsSpan().LastIndexOf(BytesBeforeTheSegment(section));
+        Assert.True(last >= 0);
+        BinaryPrimitives.WriteInt64LittleEndian(saved.AsSpan(last + BytesBeforeTheSegment(section).Length), 1);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
+    // The wall is in cell 22; segment 2 is of its order and of a wall, but in cell 24 and of no section.
+    [Fact]
+    public void A_wall_section_whose_segment_is_of_another_cell_is_rejected_and_changes_nothing()
+    {
+        var orders = New();
+        orders.Create([Define(SegmentTask.Wall, 22), Define(SegmentTask.Wall, 24)], walls: [Planned(0, 22)]);
+        var section = Assert.Single(WallOf(orders, new WorkOrderId(1)).Sections);
+        var saved = Export(orders);
+        var at = saved.AsSpan().IndexOf(BytesBeforeTheSegment(section));
+        Assert.True(at >= 0);
+        BinaryPrimitives.WriteInt64LittleEndian(saved.AsSpan(at + BytesBeforeTheSegment(section).Length), 2);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
     private static byte[] SaveWithTheSectionOfTheFirstWallOf(long segment)
     {
         var orders = New();
@@ -412,20 +449,32 @@ public sealed class WorkOrdersSavingTests
         orders.Create([Define(SegmentTask.Wall, 24)], walls: [Planned(0, 24)]);
         var section = Assert.Single(WallOf(orders, new WorkOrderId(1)).Sections);
         var saved = Export(orders);
-        var beforeTheSegment = new CanonicalWriter();
-        beforeTheSegment.Write(section.Cell.Value);
-        beforeTheSegment.Write(section.Base.Units);
-        beforeTheSegment.Write(section.Crown.Units);
-        var at = saved.AsSpan().IndexOf(beforeTheSegment.WrittenBytes);
+        var beforeTheSegment = BytesBeforeTheSegment(section);
+        var at = saved.AsSpan().IndexOf(beforeTheSegment);
         Assert.True(at >= 0);
 
-        BinaryPrimitives.WriteInt64LittleEndian(saved.AsSpan(at + beforeTheSegment.WrittenBytes.Length), segment);
+        BinaryPrimitives.WriteInt64LittleEndian(saved.AsSpan(at + beforeTheSegment.Length), segment);
         return saved;
+    }
+
+    private static byte[] BytesBeforeTheSegment(WallSection section)
+    {
+        var writer = new CanonicalWriter();
+        writer.Write(section.Cell.Value);
+        writer.Write(section.Base.Units);
+        writer.Write(section.Crown.Units);
+        return writer.WrittenBytes.ToArray();
     }
 
     private static Wall WallOf(WorkOrders orders, WorkOrderId order)
     {
-        Assert.True(orders.Walls.TryGet(Assert.Single(orders.Walls.Of(order).ToArray()), out var wall));
+        Assert.Single(orders.Walls.Of(order).ToArray());
+        return WallOf(orders, order, at: 0);
+    }
+
+    private static Wall WallOf(WorkOrders orders, WorkOrderId order, int at)
+    {
+        Assert.True(orders.Walls.TryGet(orders.Walls.Of(order)[at], out var wall));
         return wall;
     }
 
