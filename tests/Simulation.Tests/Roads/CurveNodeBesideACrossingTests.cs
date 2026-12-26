@@ -210,7 +210,11 @@ public sealed partial class CurveNodeBesideACrossingTests
         var evaluation = game.Preview(new([.. Trace(-degrees, NodeMm, AwayFromB, tee: true, Narrowest)]));
 
         Assert.Equal(isReused, CodesOf(evaluation).Contains(RoadPlanReasons.ReusedRoad));
-        if (!isReused)
+        if (isReused)
+        {
+            Assert.Equal($"Adjusted: {RoadPlanReasons.ReusedRoad} | Buildable:  | Buildable: ", Summary(evaluation));
+        }
+        else
         {
             AssertBuildable(evaluation);
         }
