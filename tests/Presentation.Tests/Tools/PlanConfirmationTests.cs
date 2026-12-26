@@ -74,11 +74,11 @@ public class PlanConfirmationTests
 
         var assembled = new RoadPlanAssembler(WidthMm, DirtType, TestStrokeLimits.Dirt).Assemble(strokes);
 
-        var kink = assembled.Plan.Sections[0].Stroke;
-        Assert.Equal([0, 1, 0], kink.Primitives.ToArray().Select(primitive => primitive.SagittaMm != 0 ? 1 : 0));
-        Assert.Equal([false, true, false], assembled.AdjustedParts[0]);
-        Assert.Equal([false], assembled.AdjustedParts[1]);
-        Assert.Equal([new Mm2(0, 0), new Mm2(0, 20_000)], assembled.SectionStarts);
+        // The line, the arc and the line of the kink, each in its section (story 079), and the other stroke.
+        Assert.Equal([0, 1, 0, 0], assembled.Plan.Sections.Select(
+            section => Assert.Single(section.Stroke.Primitives.ToArray()).SagittaMm != 0 ? 1 : 0));
+        Assert.Equal([[false], [true], [false], [false]], assembled.AdjustedParts.Select(parts => parts.ToArray()));
+        Assert.Equal((new Mm2(0, 0), new Mm2(0, 20_000)), (assembled.SectionStarts[0], assembled.SectionStarts[3]));
     }
 
     // CA-H039-5: what is confirmed carries the same arcs as what was seen.
@@ -89,16 +89,21 @@ public class PlanConfirmationTests
         _plan.PlacePoint(10, 0);
         _plan.PlacePoint(10, 10);
         _plan.FinishStroke();
-        var seen = Assemble().Sections[0].Stroke;
+        var seen = Assemble().Sections;
         Seen();
 
         _confirmation.Confirm();
         _confirmation.Poll();
 
         var command = Assert.IsType<BuildRoadCommand>(Assert.Single(_inbox.Submitted));
-        Assert.Equal(seen.Primitives.ToArray(), command.Sections[0].Primitives);
-        Assert.Equal(seen.Points.ToArray(), command.Sections[0].Points);
-        Assert.Contains(command.Sections[0].Primitives, primitive => primitive.SagittaMm != 0);
+        Assert.Equal(3, command.Sections.Length);
+        for (var i = 0; i < seen.Length; i++)
+        {
+            Assert.Equal(seen[i].Stroke.Primitives.ToArray(), command.Sections[i].Primitives);
+            Assert.Equal(seen[i].Stroke.Points.ToArray(), command.Sections[i].Points);
+        }
+
+        Assert.Contains(command.Sections[1].Primitives, primitive => primitive.SagittaMm != 0);
     }
 
     [Fact]

@@ -29,7 +29,8 @@ public class PlanCurveNodesTests
         Assert.Equal([[0], [1], [0]], ArcsOf(assembled));
         Assert.Equal([[false], [true], [false]], assembled.AdjustedParts.Select(parts => parts.ToArray()));
         Assert.Equal([RoadPlanMode.Straight, RoadPlanMode.Straight, RoadPlanMode.Straight], assembled.PlanModes);
-        Assert.Equal([new Mm2(0, 0), new Mm2(17_000, 0), new Mm2(20_000, 3_000)], assembled.SectionStarts);
+        // The arc of radius 3 m, a millimetre longer so that its rounded sagitta is not under the minimum radius.
+        Assert.Equal([new Mm2(0, 0), new Mm2(16_999, 0), new Mm2(20_000, 3_001)], assembled.SectionStarts);
         Assert.Equal([0, 0, 0], assembled.SectionStrokes);
         AssertInARow(assembled);
     }
@@ -143,7 +144,8 @@ public class PlanCurveNodesTests
 
             var pieces = Assert.IsType<PlanGhost>(model.Ghost).Pieces.Pieces;
             Assert.Equal(Clicks, pieces.Length);
-            Assert.Equal(Clicks - 2, pieces.Count(piece => piece.Class == PlanMarkClass.Buildable));
+            // Each has half an arc the tool opened to the minimum radius.
+            Assert.Equal(Clicks - 2, pieces.Count(piece => piece.Class == PlanMarkClass.Adjusted));
             Assert.Equal(2, pieces.Count(piece => piece.Class == PlanMarkClass.Unknown));
         }
     }

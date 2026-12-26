@@ -432,12 +432,15 @@ public class RoadToolFeedTests
             _plan.FinishStroke();
         });
 
-        var axis = Assert.Single(Assert.Single(_feed.QueuedAxes()));
+        // The line, the arc and the line, one axis for each section of the plan (story 079).
+        var axes = Assert.Single(_feed.QueuedAxes());
 
-        Assert.DoesNotContain(new System.Numerics.Vector2(60, 40), axis);
-        Assert.True(axis.Count > 3, "The kink is drawn as an arc, sampled.");
-        Assert.Equal(new System.Numerics.Vector2(40, 40), axis[0]);
-        Assert.Equal(new System.Numerics.Vector2(60, 60), axis[^1]);
+        Assert.Equal(3, axes.Count);
+        Assert.DoesNotContain(new System.Numerics.Vector2(60, 40), axes.SelectMany(axis => axis));
+        Assert.True(axes[1].Count > 3, "The kink is drawn as an arc, sampled.");
+        Assert.Equal(new System.Numerics.Vector2(40, 40), axes[0][0]);
+        Assert.Equal((axes[0][^1], axes[1][^1]), (axes[1][0], axes[2][0]));
+        Assert.Equal(new System.Numerics.Vector2(60, 60), axes[2][^1]);
     }
 
     // CA-H018b2b3-2: the text goes over the first point of the first line, so a lone point must not be one. The plan

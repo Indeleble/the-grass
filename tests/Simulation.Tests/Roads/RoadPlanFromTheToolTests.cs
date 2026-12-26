@@ -55,7 +55,12 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
         var node = plan.Sections[which == "between two curves" ? 1 : 0].Stroke.Points[^1].Position;
 
         // On the outside of the curve and tilted towards its arc, so that the node is the closest point of the trace.
-        var tilt = which == "between two curves" ? 0.7 : 0;
+        var tilt = which switch
+        {
+            "start of a curve" => -0.7,
+            "between two curves" => 0.7,
+            _ => 0,
+        };
         var outside = heading - 90 - tilt;
         foreach (var isUnder in new[] { true, false })
         {
@@ -76,15 +81,15 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
         }
     }
 
-    // CA-H079-7c, CU-11: a loop that crosses itself with a curve that starts 2 m past the crossing. At 35° the points
-    // are rounded, and three millimetres more keep the node from falling under the spacing.
+    // CA-H079-7c, CU-11: a loop that crosses itself with a curve that starts 2 m past the crossing, as close as the
+    // rounded points let it be.
     [Theory]
-    [InlineData(90, 0, true)]
-    [InlineData(35, 3, true)]
-    [InlineData(90, -1, false)]
-    public void LoopWithACurveBesideItsCrossing_IsBuildableFromTheSpacing(double degrees, int overTheSpacingMm, bool isBuildable)
+    [InlineData(90, true)]
+    [InlineData(35, true)]
+    [InlineData(90, false)]
+    public void LoopWithACurveBesideItsCrossing_IsBuildableFromTheSpacing(double degrees, bool isBuildable)
     {
-        var plan = Assembled(Loop(degrees, Spacing + overTheSpacingMm));
+        var plan = LoopAtTheSpacing(degrees, isUnder: !isBuildable);
         var game = new CurveNodeGame();
         var evaluation = game.Preview(plan);
 
@@ -125,8 +130,10 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
     }
 
     // CA-H079-4: the split changes no axis, and a section of the plan before it is buildable, or not and for what, as
-    // those that cover it now. Two kinds of plans the user decided on are counted apart: a node of a curve closer than
-    // the spacing to another node, and a true overlap that sharing the crossing hid.
+    // those that cover it now. Counted apart, as nodes the plan did not have: a node of a curve closer than the spacing
+    // to another node, a true overlap that sharing the crossing hid (both decided by the user), and what was rejected
+    // and is not, a loop of too few nodes (CA-H079-10, CU-11), a junction beside a curve that could not be drawn or an
+    // end on its own stroke, or is for something else.
     [Fact]
     public void RandomPlans_KeepTheirAxisAndTheirClass()
     {
@@ -134,8 +141,9 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
         var kinds = new SortedDictionary<Outcome, int>();
         for (var trial = 0; trial < Trials; trial++)
         {
-            PlanStroke[] strokes = [.. Enumerable.Range(0, random.Next(1, 3)).Select(_ => RandomStroke(random))];
-            var game = trial % 2 == 0 ? new CurveNodeGame() : GameWith(RandomPoint(random), RandomPoint(random));
+            PlanStroke[] strokes = [.. Enumerable.Range(0, random.Next(1, 3))
+                .Select(_ => trial % 4 < 2 ? RandomStroke(random) : RandomWay(random))];
+            var game = trial % 2 == 0 ? new CurveNodeGame() : GameWith(RandomRoad(random));
             var (whole, split) = (Whole(strokes), Assembler().Assemble(strokes));
             var (before, after) = (game.Preview(whole), game.Preview(split.Plan));
             for (var stroke = 0; stroke < strokes.Length; stroke++)
@@ -146,7 +154,7 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
                 var now = RejectionsOf(sections.Select(i => after.Parts[i]));
                 var kind = OutcomeOf(old, now);
                 kinds[kind] = kinds.GetValueOrDefault(kind) + 1;
-                if (kind is Outcome.NowOverlaps or Outcome.Other)
+                if (kind is Outcome.NowBuildable or Outcome.NowOverlaps or Outcome.Other)
                 {
                     output.WriteLine($"{kind}, trial {trial}, stroke {stroke}: [{string.Join(", ", old)}] → [{string.Join(", ", now)}]: "
                         + string.Join(" | ", strokes.Select(drawn => string.Join(" → ", drawn.Points))));
@@ -165,6 +173,8 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
         StillRejected,
         NowNodeSpacing,
         NowOverlaps,
+        NowBuildable,
+        RejectedForSomethingElse,
         Other,
     }
 
@@ -175,14 +185,20 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
             return old.Count == 0 ? Outcome.StillBuildable : Outcome.StillRejected;
         }
 
-        string[] added = [.. now.Except(old)];
-        var isOneOfTheTwo = old.IsSubsetOf(now)
-            && added.All(code => code is RoadPlanReasons.NodeSpacing or RoadPlanReasons.Overlap);
+        if (old.Count > 0)
+        {
+            return now.Count > 0 ? Outcome.RejectedForSomethingElse
+                : old.IsSubsetOf(CuredByMoreNodes) ? Outcome.NowBuildable
+                : Outcome.Other;
+        }
 
-        return !isOneOfTheTwo ? Outcome.Other
-            : added.Contains(RoadPlanReasons.Overlap) ? Outcome.NowOverlaps
+        return !now.IsSubsetOf([RoadPlanReasons.NodeSpacing, RoadPlanReasons.Overlap]) ? Outcome.Other
+            : now.Contains(RoadPlanReasons.Overlap) ? Outcome.NowOverlaps
             : Outcome.NowNodeSpacing;
     }
+
+    private static readonly string[] CuredByMoreNodes =
+        [RoadPlanReasons.MinRing, RoadPlanReasons.Overlap, RoadPlanReasons.SelfOverlap, RoadPlanReasons.NodeSpacing];
 
     // CA-H079-4: the strokes with arcs of PlanArcsAndAnchorsTests, as placed.
     [Fact]
@@ -222,6 +238,18 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
         return new(points);
     }
 
+    private static RoadPlan LoopAtTheSpacing(double degrees, bool isUnder)
+    {
+        var spacing = (long)Spacing * Spacing;
+        var plans = Enumerable.Range(-6, 13).Select(more => Assembled(Loop(degrees, Spacing + more)))
+            .Select(plan => (Plan: plan, Squared: RoadPlanTopology.SquaredDistance(plan.Sections[^2].Stroke.Points[0].Position, Crossing)))
+            .ToList();
+
+        return isUnder
+            ? plans.Where(plan => plan.Squared < spacing).MaxBy(plan => plan.Squared).Plan
+            : plans.Where(plan => plan.Squared >= spacing).MinBy(plan => plan.Squared).Plan;
+    }
+
     private static PlanStroke Turning(double degrees)
     {
         var corner = new Mm2(100_000, 100_000);
@@ -243,6 +271,28 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
 
     private static PlanStroke RandomStroke(Random random) =>
         new(Enumerable.Range(0, random.Next(3, 6)).Select(_ => RandomPoint(random)));
+
+    // One that goes on without going back on itself: turns of up to 80° and sides with room for them.
+    private static PlanStroke RandomWay(Random random)
+    {
+        var (at, heading) = (new Mm2(random.Next(90_000, 130_000), random.Next(90_000, 130_000)), random.Next(360));
+        var points = new List<Mm2> { at };
+        for (var side = random.Next(2, 5); side > 0; side--)
+        {
+            at = At(at, heading, random.Next(5_000, 20_000));
+            points.Add(at);
+            heading += random.Next(-80, 81);
+        }
+
+        return new(points);
+    }
+
+    private static RoadPlan RandomRoad(Random random)
+    {
+        var from = RandomPoint(random);
+
+        return new([RoadPlanPiecesTests.Road(WidthMm, from, At(from, random.Next(360), random.Next(10_000, 40_000)))]);
+    }
 
     private static Mm2 RandomPoint(Random random) => new(random.Next(80_000, 140_000), random.Next(80_000, 140_000));
 
@@ -277,29 +327,78 @@ public sealed class RoadPlanFromTheToolTests(ITestOutputHelper output)
 
     private static RoadPlan Assembled(params PlanStroke[] strokes) => Assembler().Assemble(strokes).Plan;
 
-    private static CurveNodeGame GameWith(Mm2 from, Mm2 to)
+    private static CurveNodeGame GameWith(Mm2 from, Mm2 to) => GameWith(new([RoadPlanPiecesTests.Road(WidthMm, from, to)]));
+
+    private static CurveNodeGame GameWith(RoadPlan built)
     {
         var game = new CurveNodeGame();
-        Assert.True(game.Build(new([RoadPlanPiecesTests.Road(WidthMm, from, to)])).Applied);
+        Assert.True(game.Build(built).Applied);
         game.FinishAll();
 
         return game;
     }
 
+    // The arcs themselves, not their chords: half an arc may take fewer chords than its half of the whole one, and a chord
+    // strays up to a centimetre from its arc (ArcSampling).
     private static void AssertSameAxis(RoadPlanSection whole, List<RoadPlanSection> split)
     {
         var toleranceMm = Limits.Curve.ToleranceMm + 1;
-        var before = RoadPlanTopology.SampleAxis(whole.Stroke);
-        Mm2[] after = [before[0], .. split.SelectMany(section => RoadPlanTopology.SampleAxis(section.Stroke).Skip(1))];
+        var before = Fine(whole.Stroke);
+        (double X, double Z)[] after = [before[0], .. split.SelectMany(section => Fine(section.Stroke).Skip(1))];
 
-        Assert.Equal((before[0], before[^1]), (split[0].Stroke.Points[0].Position, after[^1]));
+        Assert.Equal((before[0], before[^1]), (after[0], after[^1]));
         Assert.All(split.Zip(split.Skip(1)), pair => Assert.Equal(pair.First.Stroke.Points[^1], pair.Second.Stroke.Points[0]));
         AssertBeside(before, after, toleranceMm);
         AssertBeside(after, before, toleranceMm);
     }
 
-    private static void AssertBeside(Mm2[] axis, Mm2[] other, int toleranceMm) => Assert.All(
-        axis, vertex => Assert.True(RoadPlanTopology.ClosestOn(other, vertex).SquaredDistanceMm2 <= (long)toleranceMm * toleranceMm));
+    private static void AssertBeside((double X, double Z)[] axis, (double X, double Z)[] other, int toleranceMm)
+    {
+        var (distance, furthest) = axis.Max(point => (other.Zip(other.Skip(1)).Min(chord => DistanceTo(point, chord)), point));
+
+        Assert.True(distance <= toleranceMm, $"{distance:0.00} mm off at {furthest}");
+    }
+
+    private static double DistanceTo((double X, double Z) point, ((double X, double Z) From, (double X, double Z) To) chord)
+    {
+        var (x, z) = (chord.To.X - chord.From.X, chord.To.Z - chord.From.Z);
+        var along = Math.Clamp((((point.X - chord.From.X) * x) + ((point.Z - chord.From.Z) * z)) / ((x * x) + (z * z)), 0, 1);
+
+        return Math.Sqrt(Math.Pow(point.X - chord.From.X - (along * x), 2) + Math.Pow(point.Z - chord.From.Z - (along * z), 2));
+    }
+
+    // The axis of a stroke with 32 chords an arc, a tenth of a millimetre from it, and its ends as they are.
+    private static (double X, double Z)[] Fine(Stroke stroke)
+    {
+        const int Chords = 32;
+        var points = new List<(double X, double Z)> { (stroke.Points[0].Position.X, stroke.Points[0].Position.Z) };
+        for (var i = 0; i < stroke.Primitives.Length; i++)
+        {
+            var (from, to) = (stroke.Points[i].Position, stroke.Points[i + 1].Position);
+            if (stroke.Primitives[i].SagittaMm is not 0 and var sagitta)
+            {
+                points.AddRange(Enumerable.Range(1, Chords - 1).Select(k => OnTheArc(from, to, sagitta, (double)k / Chords)));
+            }
+
+            points.Add((to.X, to.Z));
+        }
+
+        return [.. points];
+    }
+
+    // The sagitta is positive to the left of the way, which then turns right: from east to south, a positive angle.
+    private static (double X, double Z) OnTheArc(Mm2 from, Mm2 to, int sagittaMm, double part)
+    {
+        var (x, z) = ((double)to.X - from.X, (double)to.Z - from.Z);
+        var chord = Math.Sqrt((x * x) + (z * z));
+        var radius = ((chord * chord / 4) + ((double)sagittaMm * sagittaMm)) / (2 * sagittaMm);
+        var (centreX, centreZ) = (
+            from.X + (x / 2) + (z / chord * (sagittaMm - radius)), from.Z + (z / 2) - (x / chord * (sagittaMm - radius)));
+        var (sin, cos) = Math.SinCos(4 * Math.Atan(2 * sagittaMm / chord) * part);
+        var (fromX, fromZ) = (from.X - centreX, from.Z - centreZ);
+
+        return (centreX + (fromX * cos) - (fromZ * sin), centreZ + (fromX * sin) + (fromZ * cos));
+    }
 
     private static SortedSet<string> RejectionsOf(IEnumerable<PlanPart> parts) => new(
         parts.Where(part => part.Class == PlanPartClass.NotBuildable).SelectMany(part => part.Reasons).Select(reason => reason.Code)

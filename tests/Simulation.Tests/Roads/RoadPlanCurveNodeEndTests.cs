@@ -34,7 +34,7 @@ public sealed class RoadPlanCurveNodeEndTests
     public void NodeOfACurveBesideABuiltNodeWhoseRoadItTouches_IsNodeSpacing_AndTheNetworkDoesNotChange()
     {
         var built = new Mm2(P.X + Spacing - 1, P.Z);
-        var game = GameWith(Line(built, new(P.X - 12_000, P.Z - 7_000)));
+        var game = GameWith(Line(built, new(P.X - 12_000, P.Z - 4_000)));
         Assert.True(DistanceTo(game, P) < Path / 2);
         var before = game.StateHash();
         RoadPlan plan = new([Before, Curve, After]);
@@ -67,12 +67,24 @@ public sealed class RoadPlanCurveNodeEndTests
     [Fact]
     public void NodeOfACurveOnTheAxisOfABuiltRoad_IsTheirCrossing()
     {
-        var game = GameWith(Line(new(P.X - 10_000, P.Z), new(P.X + Spacing, P.Z)));
+        var game = GameWith(Line(new(P.X - 10_000, P.Z), new(P.X + 10_000, P.Z)));
         RoadPlan plan = new([Before, Curve, After]);
 
         AssertBuildable(game.Preview(plan));
         Assert.True(game.Build(plan).Applied);
         Assert.Equal(4, game.BranchesAt(P));
+    }
+
+    [Fact]
+    public void NodeOfACurveOnTheAxisOfABuiltRoad_AtTheSpacingFromItsNode_IsOnThatRoad()
+    {
+        var game = GameWith(Line(new(P.X - 10_000, P.Z), new(P.X + Spacing, P.Z)));
+        RoadPlan plan = new([Before, Curve, After]);
+
+        var topology = RoadPlanTopology.Resolve(plan, game.Network, Rules);
+
+        Assert.Equal((RoadStopKind.OnSection, P), (topology[0].Stops[^1].Kind, topology[0].Stops[^1].Position));
+        Assert.DoesNotContain(RoadPlanReasons.NodeSpacing, CodesOf(game.Preview(plan)));
     }
 
     [Fact]
@@ -155,7 +167,7 @@ public sealed class RoadPlanCurveNodeEndTests
     public void PointTwoStrokesGoThrough_BesideABuiltNode_IsNodeSpacing_AndTheNetworkDoesNotChange()
     {
         var node = new Mm2(P.X + Spacing - 1, P.Z);
-        var game = GameWith(Line(node, new(P.X - 12_000, P.Z - 7_000)));
+        var game = GameWith(Line(node, new(P.X - 12_000, P.Z - 4_000)));
         var before = game.StateHash();
         RoadPlan plan = new([
             Line(new(P.X, P.Z + 9_000), P), Line(P, new(P.X, P.Z - 9_000)),
