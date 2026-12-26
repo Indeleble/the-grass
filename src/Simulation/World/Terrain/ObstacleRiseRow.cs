@@ -88,27 +88,34 @@ internal sealed class ObstacleRises
             }
 
             var rise = row < rows.Length && rows[row].Cell == cell ? rows[row++].Rise : 0;
-            var hasChanged = false;
-            for (; next < batch.Length && batch[next].Cell == cell; next++)
+            if (SetInTurn(batch, ref next, ref rise))
             {
-                hasChanged |= batch[next].Units != rise;
-                rise = batch[next].Units;
+                changed.Add(cell);
             }
 
             if (rise != 0)
             {
                 merged.Add(new ObstacleRiseRow(cell, rise));
             }
-
-            if (hasChanged)
-            {
-                changed.Add(cell);
-            }
         }
 
         merged.AddRange(rows[row..]);
 
         return merged;
+    }
+
+    // Takes every change of the batch to one cell, leaving the rise it ends with.
+    private static bool SetInTurn(ReadOnlySpan<CellThickness> batch, ref int next, ref int rise)
+    {
+        var cell = batch[next].Cell;
+        var hasChanged = false;
+        for (; next < batch.Length && batch[next].Cell == cell; next++)
+        {
+            hasChanged |= batch[next].Units != rise;
+            rise = batch[next].Units;
+        }
+
+        return hasChanged;
     }
 
     private void ReplaceFrom(int first, List<ObstacleRiseRow> rows)
