@@ -1,13 +1,14 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Vegetation;
 using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Session;
@@ -29,7 +30,7 @@ internal sealed class SessionVegetation
     {
         var parameters = game.Table<VegetationParameters>().Get(0);
         var substrates = SessionTerraforming.SubstratesOf(game, owners.Terrain);
-        FreeCells = new FreeCells(SourcesOf(owners, substrates));
+        FreeCells = new FreeCells(SourcesOf(owners, substrates, game.Request.Ports.StockpileObstacles));
         Grass = new HerbaceousLayer(owners.Terrain.Shape);
         States = [Grass];
         if (game.Request.Ports.CellMoisture is AbsentCellMoisture)
@@ -80,10 +81,13 @@ internal sealed class SessionVegetation
         return Proximity;
     }
 
-    // There are no buildings nor decks of footbridges yet: whoever brings them hands them over here (montaje 031a).
-    private static FreeCellSources SourcesOf(CellOwners owners, Substrate[] substrates) =>
+    // There are no decks of footbridges yet: whoever brings them hands them over here (montaje 031a).
+    private static FreeCellSources SourcesOf(
+        CellOwners owners, Substrate[] substrates, IStockpileObstacles obstacles) =>
         new(owners.Terrain, substrates)
         {
+            // Without anything in the way, not asking spares a call per cell and day.
+            Buildings = obstacles is AbsentStockpileObstacles ? null : new BuildingsOnCells(obstacles),
             Water = owners.Water,
             Resources = owners.Resources,
             Stockpiles = owners.Terraforming.Stockpiles,
@@ -97,4 +101,13 @@ internal sealed class SessionVegetation
         [.. ids.Select((id, at) => substrates[at].IsRock
             ? 0
             : parameters.Fertility.Single(entry => entry.SubstrateId == id).Fertility)];
+
+    // A footbridge takes nothing: its deck passes over the cell and grass grows under it.
+    private sealed class BuildingsOnCells(IStockpileObstacles obstacles) : IRoadObstacleReader
+    {
+        public DeckObstacle At(CellIndex cell) =>
+            obstacles.At(cell) is StockpileObstacle.Building or StockpileObstacle.Storage
+                ? DeckObstacle.Building
+                : DeckObstacle.None;
+    }
 }
