@@ -36,6 +36,14 @@ Tests: CA-1, `Ask_WithFractionsOfAMillimetreInTheData_EntersTheWaterWhereTheStoc
 
 Decisión propia: la función recibe la profundidad visible ya en milímetros (`Stockpiles.EntersWaterAtMm(int, TerraformingParameters)`), porque `UnderwaterProcess` solo tiene ese valor; `Stockpiles.Millimetres` pasa a `internal` para que `CellExtractionQuery` convierta igual.
 
+**Arreglo H1 de la previa r869** (CA-H045b-2): la carga exige además que cada tramo sea de una sola sección y de la celda de esta. **Fallo inicial** (`--filter "FullyQualifiedName~WorkOrdersSavingTests|FullyQualifiedName~RockStoneTests"`: 4 con error, 2 de ellos de H1, 35 superadas):
+```
+WorkOrdersSavingTests.A_segment_of_two_wall_sections_is_rejected_and_changes_nothing
+WorkOrdersSavingTests.A_wall_section_whose_segment_is_of_another_cell_is_rejected_and_changes_nothing
+  Assert.Throws() Failure: No exception was thrown. Expected: typeof(System.IO.InvalidDataException)
+```
+**Verde final** (vale también para H2): `World.Terraforming` entera, 961 superadas; rápidas de la solución, 12 691 superadas, 0 con error y 5 omitidas; `dotnet format --verify-no-changes` sin cambios; día 1 12:00 = `1622e6deff71784a`.
+
 ## Revisión de código
-Fecha: 2026-12-26 · Autorrevisión, falta la independiente · Veredicto: APPROVED · Archivos: los 4 previstos
+Fecha: 2026-12-26 · Autorrevisión, falta el repaso de la independiente · Veredicto: APPROVED · Archivos: los 4 previstos
 Sin hallazgos. La conversión a milímetros queda en un solo sitio; la comprobación va antes de `Restore` y usa búsqueda binaria sobre identificadores que `TableImport` exige ascendentes. Deuda: ninguna EXACTA; TD-503 y TD-511 (CARPETA), disparador no cumplido por esta rama.

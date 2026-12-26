@@ -15,8 +15,8 @@
 - [x] CA-H049-3: los muros con piedra siguen antes que los cortes; los vaciados siguen primero.
 - [x] CA-H049-4: con un corte de roca y un corte de tierra junto a la línea de un muro que espera piedra, el orden es corte de roca, muro, corte de tierra (regla 3, punto 2: solo se exceptúa el corte de roca).
 
-## Archivos (1)
-`World/Terraforming/SegmentOrder.cs`.
+## Archivos (2)
+`World/Terraforming/SegmentOrder.cs` y, por H2 de la previa r869, `World/Terraforming/WorkOrders.ServiceOrder.cs`.
 
 ## Dependencias
 Ninguna. Antes de la historia de obras con colonos, que será su primer llamador.
@@ -43,6 +43,15 @@ Tests (`SegmentPlanTests`): CA-1 y CA-2, `A_cut_of_rock_goes_before_the_wall_tha
 
 Decisión propia: el parámetro es un tipo nuevo, `StoneWait` (muros que esperan y cortes que dan roca), en el mismo archivo; `Of` sin él conserva el orden de antes.
 
+**Arreglo H2 de la previa r869** (CA-H049-3): `WorkOrders.AppendInServiceOrder` recibe también qué muros esperan piedra y sirve antes los que no esperan, en el encargo y en el lote; sin muros que esperen el orden no cambia. **Fallo inicial** (`RockStoneTests`, con el parámetro nuevo ignorado; `Assert.Equal() Failure: Collections differ`):
+```
+ServiceOrder_AWallWithItsStone_GoesBeforeTheCutOfStone
+  Expected: 1, 3, 2 · Actual: 3, 1, 2
+ServiceOrder_AWallWithItsStoneInABatch_GoesBeforeTheCutOfStone
+  Expected: 3, 4, 1, 2 · Actual: 4, 1, 3, 2
+```
+**Verde final**: el del arreglo H1, en la ficha de la 045b (961 de terraformación y 12 691 rápidas, 0 con error).
+
 ## Revisión de código
-Fecha: 2026-12-26 · Autorrevisión, falta la independiente · Veredicto: APPROVED · Archivos: `SegmentOrder.cs`
+Fecha: 2026-12-26 · Autorrevisión, falta el repaso de la independiente · Veredicto: APPROVED · Archivos: `SegmentOrder.cs`, `WorkOrders.ServiceOrder.cs`
 1. El comentario de `SegmentOrder` decía que el modo de validación ejecuta esta secuencia, y no tiene llamador de producción — Propuesta: arreglado en el commit de la implementación.
