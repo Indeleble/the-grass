@@ -71,8 +71,8 @@ public sealed class TerrainPicker
 
     private double? FirstCut(CameraRay ray, double from, double to)
     {
-        var nextX = NextLine(ray.Origin.X, ray.Direction.X, from, out var stepX);
-        var nextZ = NextLine(ray.Origin.Z, ray.Direction.Z, from, out var stepZ);
+        var nextX = NextLine(ray.Origin.X, ray.Direction.X, from, _cellSideM, out var stepX);
+        var nextZ = NextLine(ray.Origin.Z, ray.Direction.Z, from, _cellSideM, out var stepZ);
         var start = from;
         var atStart = Clearance(ray, start);
 
@@ -98,7 +98,7 @@ public sealed class TerrainPicker
     }
 
     // The ground bends at the lines through the cell centres: the distance to the next one ahead, and between two.
-    private double NextLine(double origin, double direction, double from, out double step)
+    internal static double NextLine(double origin, double direction, double from, double cellSideM, out double step)
     {
         if (direction == 0)
         {
@@ -106,11 +106,11 @@ public sealed class TerrainPicker
             return double.PositiveInfinity;
         }
 
-        step = _cellSideM / Math.Abs(direction);
-        var position = ((origin + (direction * from)) / _cellSideM) - 0.5;
+        step = cellSideM / Math.Abs(direction);
+        var position = ((origin + (direction * from)) / cellSideM) - 0.5;
         var line = direction > 0 ? Math.Floor(position) + 1 : Math.Ceiling(position) - 1;
 
-        return from + ((line - position) * _cellSideM / direction);
+        return from + ((line - position) * cellSideM / direction);
     }
 
     // Along a straight line a bilinear patch is a parabola, so three samples give it exactly. The result is the first

@@ -46,6 +46,8 @@ public sealed class ValleyFrameProbe : IDisposable
     private const int FramesPerRoutePhase = MeasuredFrames / 2;
     private const int HeightSamples = 12;
     private const double MillisecondsPerSecond = 1000.0;
+    // What a frame at rest may reserve (CA-H043-2): more than this and the probe warns.
+    private const long RestMedianMaxBytes = 48;
     private const int AllocationPhases = 3;
     private const string ForwardKey = "KeyW";
     private const string BackKey = "KeyS";
@@ -235,7 +237,10 @@ public sealed class ValleyFrameProbe : IDisposable
 
         if (_frame % FramesPerWheelStep == 0)
         {
+            // What sending the event reserves is the probe's: the game never calls this, and the first call costs some 15 KB.
+            var before = GC.GetAllocatedBytesForCurrentThread();
             Godot.Input.ParseInputEvent(_frame < FramesPerRoutePhase ? _zoomOut : _zoomIn);
+            _lastAllocated += GC.GetAllocatedBytesForCurrentThread() - before;
         }
 
         if (++_frame < MeasuredFrames)
@@ -333,9 +338,19 @@ public sealed class ValleyFrameProbe : IDisposable
     {
         var bytes = _allocated[(int)phase];
         var sorted = bytes.OrderBy(b => b).ToArray();
+        var median = sorted[sorted.Length / 2];
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
-            $"probe: allocated per frame ({label}), main thread: median {sorted[sorted.Length / 2]} B, max {sorted[^1]} B, mean {bytes.Average():F1} B"));
+            $"probe: allocated per frame ({label}), main thread: median {median} B, max {sorted[^1]} B, mean {bytes.Average():F1} B"));
+        if (phase == AllocationPhase.Idle && median > RestMedianMaxBytes)
+        {
+            GD.PushWarning(string.Create(
+                CultureInfo.InvariantCulture,
+                $"probe: a frame at rest reserves {median} B, over the {RestMedianMaxBytes} B allowed"));
+        }
+
+        // What the report itself reserves is not part of the first frame of the next phase.
+        _lastAllocated = GC.GetAllocatedBytesForCurrentThread();
     }
 
     private void PrintUploads()
