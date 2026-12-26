@@ -1,37 +1,44 @@
 # Revisión previa: sesion/r845-hidro-057 (hidrología 057, solo test)
 
-> 2026-12-26 · sesión r846-previa-r845 · solo lectura · repaso de `44dc240a..000cd988` · sin `dotnet` ni filtro de premisas (solo cambian tests y documentos).
+> 2026-12-26 · sesión r846-previa-r845 · solo lectura · revisa `main...sesion/r845-hidro-057` (cabeza `a11134e3`) · sin `dotnet`, sin subagentes.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2 (m3 y m4)
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 0
 
-## Hallazgos anteriores: cerrados
-- **M1** (un solo reloj para cinco ventanas): cerrado. `BytesOfFrames` crea y calienta un reloj por ventana. `BytesOfFrames_AReservationMadeOncePerGame_IsReported` cubre el escenario; `test` 8375c5c4 va antes que `fix` 38f174bf.
-- **m1** (los dos «observados»): cerrado. La bomba usa `AllocationWindows` con una instancia nueva por ventana, en los dos tests; `SourceSelectionTests` usa `AllocationProbe` y conserva las comprobaciones de `CostQueries`.
+## Repaso de la previa anterior
+- **M1** (un reloj para cinco ventanas): cerrado. `BytesOfFrames` crea y calienta un reloj por ventana; cubierto por `BytesOfFrames_AReservationMadeOncePerGame_IsReported`.
+- **m1** (los dos «observados»): cerrado en el código. La bomba usa `AllocationWindows` con instancia nueva por ventana; `SourceSelectionTests` usa `AllocationProbe` y conserva `CostQueries`.
 - **m2** (línea en blanco): desaparece con la sección «Observados».
+- **m3** (sin salto de línea final en `suite-de-regresion.md`): cerrado en `a11134e3`; el archivo termina en `\n`.
+- **m4** (cifras de la ficha 057 atribuidas al arreglo actual): cerrado en `a11134e3`; la ficha dice ahora que las cifras son del reloj compartido.
 
 ## ¿Sigue detectando una reserva real?
-Sí, por lectura del código y por las evidencias de la ficha (aquí no se ha ejecutado nada):
-- se ve lo que se reserva en cada fotograma o paso, y lo que se reserva una vez por reloj o por bomba tras el calentamiento;
-- no se ve lo que se reserva una sola vez por proceso (caché estática): solo sale en la primera ventana y no se distingue del ruido;
-- `SourceSelectionTests` mide ahora el régimen estable (200 pasos sin medir): una reserva de una vez en los primeros pasos ya no cuenta. Es lo que hace la sonda común del proyecto y lo que pide el test; no es hallazgo.
+Sí.
+- Un fotograma que reserva en cada llamada da `600 × bytes` en cada ventana, así que el mínimo de las cinco lo muestra. La ficha lo verificó: con `GC.KeepAlive(new object())` puesto a propósito, los dos casos dieron `Expected: 0 Actual: 14400` (600 × 24).
+- Una reserva única por reloj aparece en todas las ventanas, porque cada ventana crea su reloj (`AReservationMadeOncePerGame`).
+- El ruido de otros hilos solo suma, así que el mínimo no lo tapa una reserva real que aparezca en todas las ventanas. Lo que solo aparece en alguna ventana sí se pierde; no es el caso de ninguna reserva por fotograma o por reloj.
+- Riesgo que no se ha comprobado aquí: que el JIT no elimine `new object()` por escape. La ficha lo cubre con la medida 14400, así que no es hallazgo.
 
 ## Hallazgos abiertos
 
-### m3 · menor · `suite-de-regresion.md` se queda sin salto de línea final
-`tests/suite-de-regresion.md:28`. El diff marca `\ No newline at end of file`; antes lo tenía y `.editorconfig` pide `insert_final_newline = true`.
-**Arreglo:** reponerlo.
+### m5 · menor · el test «reserva que no se repite» depende del contador compartido entre ventanas
+`tests/Presentation.Tests/Time/StepClockTests.cs` (`BytesOfFrames_AReadingThatDoesNotRepeat_IsNotReported`, con `frames` capturada fuera de la lambda). `BytesOfFrames` no reinicia `frames` entre ventanas: la reserva cae en la ventana 1 y las siguientes salen a cero, y el test pasa porque `Smallest` devuelve el mínimo. Funciona, pero el comentario («bytes that show once and do not come back») no dice que el contador abarca las ventanas. Si alguien cambia `Smallest` para que pare en la primera lectura, el test fallará sin explicación.
+**Escenario:** cambio futuro de `AllocationWindows.Smallest` → el test falla por una razón que el lector no ve.
+**Arreglo:** aclarar en el comentario que `frames` cuenta a lo largo de las ventanas y que el test depende del mínimo de varias; o capturar el contador de forma explícita por ventana.
 
-### m4 · menor · la ficha atribuye al arreglo actual una medida del anterior
-Ficha 057, «Causa», viñeta «Arreglo». Las cifras «1474 medidas… 124… 0» ya estaban antes de M1, con un reloj compartido por las cinco ventanas; ahora siguen a «cada ventana usa un reloj nuevo» y no consta que se repitiera la sonda.
-**Arreglo:** decir que se midieron con el reloj compartido (o repetir la medida, si se quiere la cifra actual).
+## Los demás tests con una sola medida
+- **En los archivos que toca la rama:** ninguno queda con medida única. `StepClockTests.cs`: la única medida está en `BytesOfOneWindow`. `TerrainUploadPumpColourTests.cs`: las dos medidas están en `BytesOfASteadyFrame` y `BytesOfMixedFrames`, ambas dentro de `AllocationWindows`. `SourceSelectionTests.cs`: usa `AllocationProbe.SteadyStateBytes`.
+- **Fuera de la rama:** unos 50 tests de otros archivos (`git grep GetAllocatedBytesForCurrentThread -- tests`) siguen con una sola medida. La rama no los introduce, no los toca y no hay fallo registrado para ellos. Quedan en la historia 058 de hidrología (`Lista`, en `main`, `3cc4bf5b`), que es el destino seguro. Lo acepto para esta rama. La 058 es M con más de 5 archivos: sale de esta rama, no se hace aquí, y no se da por deuda de la 057.
+- **Tests de la rama sin confirmar bajo carga:** los dos «observados» (`SourceSelectionTests` y `TerrainUploadPumpColourTests.UploadFrame_WithMipmapFrames…`) se sacan de la lista sin una medida con carga después del cambio. Anotado como nota, no como hallazgo: la ficha no pide esa medida para ellos.
 
-## Los demás tests con una sola medida: otra historia (ya creada)
-- Van en la **historia 058** de hidrología (`Lista`, en `main`, 3cc4bf5b), no en esta rama.
-- Motivo: la rama no los introduce ni los toca, ninguno de los archivos que toca conserva una medida única, no se les ha registrado aquí ningún fallo, y son unos 50 archivos.
-- La regla «el tamaño no lo convierte en deuda» podría leerse en contra; la leo aplicada a lo que la rama introduce, toca o ve fallar. Tienen destino seguro y no cuentan como deuda pendiente de la rama.
+## Otras comprobaciones
+- TDD en el historial: `4ae458b5` (test) va antes que `0b2bcfd2` (fix); `8375c5c4` (test) antes que `38f174bf` (fix); `b3d41d1a` cambia los dos tests observados sin fix separado, es un cambio de test.
+- `using` y namespaces: `Support` coincide con `TheGrass.Presentation.Tests.Support`; todos los `using` nuevos se usan.
+- `StepClockTests` deja de llevar `Slow`. La ficha no registra su duración; a juzgar por el código (unos 3.600 fotogramas por caso) parece rápido, pero no está medido.
+- Sin cambios en `src/` ni en `data/`: no hay soak ni revisión de simulación.
 
 ## Para la principal (no es de la rama)
-- TD-520 (`production/informes/deuda-tecnica.md:526`): cerrarla al integrar.
+- `TD-520` (`production/informes/deuda-tecnica.md:526`) sigue en `Lista (historia 057)`: cerrarla al integrar.
+- La ficha 057 tiene `/revisar-codigo` sin marcar; la revisión independiente de esta previa cuenta como esa revisión cuando se integre la rama.
 - La tabla de la épica sigue con la 057 en `Lista`.
