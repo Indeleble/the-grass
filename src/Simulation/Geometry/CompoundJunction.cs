@@ -335,8 +335,7 @@ public sealed class CompoundJunction
             return new(nodes, outerCount, null, JunctionLimits.OverlapReason);
         }
 
-        var draft = JunctionBuilder.Prepare(
-            nodes[0].Id, ring, shape, InnerHalfWidth(axes, inner), out var failure);
+        var (draft, failure) = JunctionBuilder.Prepare(nodes[0].Id, ring, shape, InnerHalfWidth(axes, inner));
 
         return new(nodes, outerCount, draft, failure);
     }

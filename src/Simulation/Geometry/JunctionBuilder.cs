@@ -21,80 +21,67 @@ public static class JunctionBuilder
     /// </exception>
     public static JunctionPieces? Build(
         long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape) =>
-        Build(nodeId, node, branches, shape, out _);
+        BuildOrReason(nodeId, node, branches, shape).Pieces;
 
     /// <summary>
     /// The same, also saying why there are no pieces: <see cref="JunctionLimits.AngleReason"/> when two
     /// branches leave the same way, and <see cref="JunctionLimits.OverlapReason"/> when a corner reaches the
     /// end of a branch or the pieces would cover each other.
     /// </summary>
-    public static JunctionPieces? Build(
-        long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape, out string? reason)
-    {
-        var axes = AnticlockwiseFromLowest(node, AxesOf(node, branches));
-
-        return FromRing(nodeId, axes, shape, innerHalfWidthMm: 0, out reason);
-    }
+    public static (JunctionPieces? Pieces, string? Reason) BuildOrReason(
+        long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape) =>
+        FromRing(nodeId, AnticlockwiseFromLowest(node, AxesOf(node, branches)), shape, innerHalfWidthMm: 0);
 
     /// <summary>
     /// The pieces round branches given anticlockwise, each from its own node: one platform and a strip each.
     /// </summary>
-    internal static JunctionPieces? FromRing(
-        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
+    internal static (JunctionPieces? Pieces, string? Reason) FromRing(
+        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm)
     {
-        var draft = Prepare(platformId, ring, shape, innerHalfWidthMm, out reason);
+        var (draft, reason) = Prepare(platformId, ring, shape, innerHalfWidthMm);
         if (draft is null)
         {
-            return null;
+            return (null, reason);
         }
 
         var pieces = ShareBorders(draft) ? Assemble(draft) : null;
-        reason = pieces is null ? JunctionLimits.OverlapReason : null;
 
-        return pieces;
+        return (pieces, pieces is null ? JunctionLimits.OverlapReason : null);
     }
 
     /// <summary>
     /// The first half of <see cref="FromRing"/>: the corners and where each strip starts. A network needs the
     /// cuts of every junction before the roads that join two of them can be drawn.
     /// </summary>
-    internal static JunctionDraft? Prepare(
-        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
+    internal static (JunctionDraft? Draft, string? Reason) Prepare(
+        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm)
     {
-        JunctionDraft? draft;
         // Only the outline of everything together covers the road between fused nodes whatever the angles of the others.
         if (Array.Exists(ring, axis => axis.Node != ring[0].Node))
         {
-            (draft, reason) = LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm);
-
-            return draft;
+            return LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm);
         }
 
-        draft = PrepareWithAStripEach(platformId, ring, shape, out reason);
-        if (reason == JunctionLimits.OverlapReason && Array.Exists(ring, axis => axis.EndsLoose))
-        {
-            (draft, reason) = LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm);
-        }
+        var prepared = PrepareWithAStripEach(platformId, ring, shape);
 
-        return draft;
+        return prepared.Reason == JunctionLimits.OverlapReason && Array.Exists(ring, axis => axis.EndsLoose)
+            ? LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm)
+            : prepared;
     }
 
     // Round a single node, where no road runs on top of another.
-    private static JunctionDraft? PrepareWithAStripEach(
-        long platformId, BranchAxis[] ring, JunctionShape shape, out string? reason)
+    private static (JunctionDraft? Draft, string? Reason) PrepareWithAStripEach(
+        long platformId, BranchAxis[] ring, JunctionShape shape)
     {
         var onTop = new bool[ring.Length];
         if (CornersOf(ring, onTop, shape, innerHalfWidthMm: 0) is not { } corners)
         {
-            reason = JunctionLimits.AngleReason;
-
-            return null;
+            return (null, JunctionLimits.AngleReason);
         }
 
-        var cuts = Cuts(ring, corners);
-        reason = cuts is null ? JunctionLimits.OverlapReason : null;
-
-        return cuts is null ? null : new(platformId, ring, onTop, corners, cuts, shape.ToleranceMm);
+        return Cuts(ring, corners) is { } cuts
+            ? (new(platformId, ring, onTop, corners, cuts, shape.ToleranceMm), null)
+            : (null, JunctionLimits.OverlapReason);
     }
 
     /// <summary>

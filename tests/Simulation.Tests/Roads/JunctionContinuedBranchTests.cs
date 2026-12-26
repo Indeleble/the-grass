@@ -245,8 +245,7 @@ public sealed class JunctionContinuedBranchTests
         var branches = Crossing(35, Away(35));
 
         Assert.Null(Build(branches));
-        JunctionBuilder.Build(Node, X, branches, Shape, out var reason);
-        Assert.Equal(JunctionLimits.OverlapReason, reason);
+        Assert.Equal(JunctionLimits.OverlapReason, JunctionBuilder.BuildOrReason(Node, X, branches, Shape).Reason);
     }
 
     // CA-H079b3-6.

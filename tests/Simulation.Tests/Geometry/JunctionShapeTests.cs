@@ -292,7 +292,7 @@ public class JunctionShapeTests
             var branches = OnQuarterCircles(radiusMm, curveWidthMm, Straight(3, bearing, sideWidthMm, lengthMm));
             var parts = LastTouchMm(radiusMm, (curveWidthMm + sideWidthMm) / 2, bearing, lengthMm) < 6_000;
 
-            var junction = JunctionBuilder.Build(NodeId, Node, branches, Shape, out var reason);
+            var (junction, reason) = JunctionBuilder.BuildOrReason(NodeId, Node, branches, Shape);
 
             var failure = Record.Exception(() =>
             {
@@ -322,7 +322,8 @@ public class JunctionShapeTests
     {
         JunctionBranch[] branches = [Straight(1, 0, 2_000), Straight(2, second, 2_000), Straight(3, 180, 2_000)];
 
-        Assert.Null(JunctionBuilder.Build(NodeId, Node, branches, Shape, out var reason));
+        var (junction, reason) = JunctionBuilder.BuildOrReason(NodeId, Node, branches, Shape);
+        Assert.Null(junction);
         Assert.Equal(expected, reason);
     }
 
