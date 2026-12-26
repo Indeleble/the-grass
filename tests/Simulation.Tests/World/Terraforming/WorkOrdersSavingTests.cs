@@ -355,6 +355,26 @@ public sealed class WorkOrdersSavingTests
         Assert.Equal(empty, Hash(target));
     }
 
+    // The piece of the line of a section comes from the place of its cell among those of its wall.
+    [Theory]
+    [InlineData(22, 24)]
+    [InlineData(23, 22)]
+    public void A_wall_whose_sections_do_not_follow_its_cells_is_rejected(int first, int second)
+    {
+        var orders = New();
+        PlannedSection Section(int cell) =>
+            new(new CellIndex(cell), new Elevation(100), new Elevation(900)) { LengthMm = 2_000 };
+        var wall = new PlannedWall(
+            StepDirection.North, 0, [new CellIndex(22), new CellIndex(23)], [Section(first), Section(second)]);
+        orders.Create([Define(SegmentTask.Wall, first), Define(SegmentTask.Wall, second)], walls: [wall]);
+        var saved = Export(orders);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
     private static Wall WallOf(WorkOrders orders, WorkOrderId order)
     {
         Assert.True(orders.Walls.TryGet(Assert.Single(orders.Walls.Of(order).ToArray()), out var wall));
