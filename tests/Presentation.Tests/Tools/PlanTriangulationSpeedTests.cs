@@ -33,9 +33,9 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     // Only a limit so a broken worker fails instead of hanging; no measure waits for it.
     private static readonly TimeSpan WorkerDeadline = TimeSpan.FromSeconds(60);
 
-    // Medians of several runs, after a warm one, so one slow run does not decide. The measures of time go with the
-    // slow tests, which run alone: under the whole fast suite in parallel a click of 1 ms was measured over 2 ms.
-    private const int Runs = 7;
+    // The measures of time go with the slow tests: under the whole fast suite in parallel a click of 1 ms was measured
+    // over 2 ms. Runs of each plan of the measure of growth, enough for one of them to go undisturbed.
+    private const int GrowthRuns = 30;
 
     // Technical tolerance of the measure: a cost that grows linearly stays near 1 (noise and the crossing, which does
     // not double, aside); one that walks the ring for each ear doubles with it.
@@ -112,7 +112,7 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     [Trait("Category", "Slow")]
     public void CuttingTheWholePlan_CostsTheSamePerVertex_WhenThePlanIsTwiceAsLong()
     {
-        var (shorter, longer) = (CostPerVertex(Plan600M(), "600 m"), CostPerVertex(Plan1200M(), "1200 m"));
+        var (shorter, longer) = CostsPerVertex(Plan600M(), Plan1200M());
 
         Assert.True(longer < shorter * GrowthPerVertex, $"Per vertex {longer:F5} ms against {shorter:F5} ms: it grows with the plan");
     }
@@ -184,15 +184,26 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         [new(175_000, 80_000), new(175_000, 120_000)],
     ];
 
-    private double CostPerVertex(Mm2[][] strokes, string name)
+    // The fastest of runs taken in turns: the load of the other tests only ever adds time, and a spell of it falls on
+    // both plans alike. With the median of each plan measured one after the other it failed in the whole suite.
+    private (double Shorter, double Longer) CostsPerVertex(Mm2[][] shorter, Mm2[][] longer)
     {
-        var pieces = PlanPieceMeshTests.PiecesOf(WideMm, strokes);
-        var vertices = PlanPieceMesh.Of(pieces, CellMm).VerticesMm.Length;
+        var plans = new[] { PlanPieceMeshTests.PiecesOf(WideMm, shorter), PlanPieceMeshTests.PiecesOf(WideMm, longer) };
+        var vertices = plans.Select(pieces => PlanPieceMesh.Of(pieces, CellMm).VerticesMm.Length).ToArray();
+        var fastest = new[] { double.MaxValue, double.MaxValue };
+        for (var run = 0; run < GrowthRuns; run++)
+        {
+            for (var at = 0; at < plans.Length; at++)
+            {
+                var start = Stopwatch.GetTimestamp();
+                new PlanMeshCache().Of(plans[at], CellMm);
 
-        var median = MedianMs(() => new PlanMeshCache().Of(pieces, CellMm));
+                fastest[at] = Math.Min(fastest[at], Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            }
+        }
 
-        output.WriteLine($"Plan of {name}: {pieces.Pieces.Length} pieces, {vertices} vertices, {median:F2} ms");
-        return median / vertices;
+        output.WriteLine($"Plans of {vertices[0]} and {vertices[1]} vertices: {fastest[0]:F2} and {fastest[1]:F2} ms");
+        return (fastest[0] / vertices[0], fastest[1] / vertices[1]);
     }
 
     // The piece alone, with one vertex per position of its contour: the mesh keeps a point that is twice in the contour
@@ -212,20 +223,6 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         var actual = mesh.Parts.SelectMany(part => part.Triangles).ToList();
         Assert.True(expected.SequenceEqual(actual), $"Other ears than story 040 for {label}");
         return 1;
-    }
-
-    private static double MedianMs(Action run) => MedianMs(() =>
-    {
-        var start = Stopwatch.GetTimestamp();
-        run();
-        return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-    });
-
-    private static double MedianMs(Func<double> run)
-    {
-        run();
-        var times = Enumerable.Range(0, Runs).Select(_ => run()).Order().ToList();
-        return times[Runs / 2];
     }
 
     /// <summary>The cut of story 040 as it was (`PlanPieceMesh.cs` at 516c23ec), the reference of the new one.</summary>

@@ -77,6 +77,7 @@ public class TerrainRejectionTextsTests
         var key = TerrainRejectionTexts.Of(TerraformingPlanEvaluator.SegmentNotExcavated).Value;
         var text = LocaleData.Base().Translated[language].Single(entry => entry.Key == key).Text;
 
+        Assert.Contains("{surface, number}", text);
         Assert.Contains("m²", text);
         Assert.DoesNotContain("cell", text, System.StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("casilla", text, System.StringComparison.OrdinalIgnoreCase);
