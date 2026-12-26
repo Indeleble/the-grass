@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Presentation.Tests.Support;
 using TheGrass.Presentation.Time;
 using Xunit;
 using static TheGrass.Presentation.Tests.Time.ClockRig;
@@ -175,30 +176,104 @@ public class StepClockTests
         Assert.Contains(true, closes);
     }
 
-    // Slow for being intermittent, not for its duration (tests/suite-de-regresion.md).
+    // Where the deliberate reservations go: an object stored in a static field escapes the frame, so it needs the heap.
+    private static object? _sink;
+
     [Theory]
-    [Trait("Category", "Slow")]
     [InlineData(5.0)]
     [InlineData(2.5)]
     public void Frame_RunningClock_AllocatesNothingOverSixHundredFrames(double stepsPerFrame)
     {
         // At 2.5 steps per frame the runner is behind the 5 due, so stretches pile up and the cap loses time.
+        Assert.Equal(0, BytesOfFrames(stepsPerFrame, rig => rig.Clock.Frame()));
+    }
+
+    [Fact]
+    public void BytesOfFrames_AFrameThatReservesMemory_IsReported()
+    {
+        var bytes = BytesOfFrames(5.0, rig =>
+        {
+            rig.Clock.Frame();
+            _sink = new object();
+        });
+
+        Assert.True(bytes > 0);
+    }
+
+    // Stands for a spurious reading of the counter: bytes that show once and do not come back.
+    // `frames` is not reset between allocation windows, so only the first window reserves and the
+    // rest read zero. The test depends on AllocationWindows.Smallest going on to another window:
+    // if it stopped at the first one, this would fail.
+    [Fact]
+    public void BytesOfFrames_AReadingThatDoesNotRepeat_IsNotReported()
+    {
+        var frames = 0;
+
+        var bytes = BytesOfFrames(5.0, rig =>
+        {
+            rig.Clock.Frame();
+            if (frames++ == 0)
+            {
+                _sink = new object();
+            }
+        });
+
+        Assert.Equal(0, bytes);
+    }
+
+    // Stands for a list that grows with the game: the clock reserves once, the same number of frames after it starts.
+    [Fact]
+    public void BytesOfFrames_AReservationMadeOncePerGame_IsReported()
+    {
+        ClockRig? game = null;
+        var frames = 0;
+
+        var bytes = BytesOfFrames(5.0, rig =>
+        {
+            if (!ReferenceEquals(rig, game))
+            {
+                (game, frames) = (rig, 0);
+            }
+
+            rig.Clock.Frame();
+            if (++frames == 300)
+            {
+                _sink = new object();
+            }
+        });
+
+        Assert.True(bytes > 0);
+    }
+
+    private static ClockRig WarmedUp(double stepsPerFrame)
+    {
         var rig = new ClockRig(ShortDay);
         rig.Resume(FiftyTimes);
         rig.Runner.StepsPerFrame = stepsPerFrame;
         rig.Frames(120);
+        return rig;
+    }
 
+    /// <summary>
+    /// Bytes the runtime counts for this thread inside <paramref name="frame"/> over six hundred frames of a warmed-up
+    /// clock: the smallest reading of <see cref="AllocationWindows"/>, with a new clock for each window.
+    /// </summary>
+    private static long BytesOfFrames(double stepsPerFrame, Action<ClockRig> frame) =>
+        AllocationWindows.Smallest(() => BytesOfOneWindow(WarmedUp(stepsPerFrame), frame));
+
+    private static long BytesOfOneWindow(ClockRig rig, Action<ClockRig> frame)
+    {
         var allocated = 0L;
-        for (var frame = 0; frame < 600; frame++)
+        for (var i = 0; i < 600; i++)
         {
             rig.Time.Now += ClockRig.FrameLength;
             rig.Runner.Work();
             var before = GC.GetAllocatedBytesForCurrentThread();
-            rig.Clock.Frame();
+            frame(rig);
             allocated += GC.GetAllocatedBytesForCurrentThread() - before;
         }
 
-        Assert.Equal(0, allocated);
+        return allocated;
     }
 
     [Fact]

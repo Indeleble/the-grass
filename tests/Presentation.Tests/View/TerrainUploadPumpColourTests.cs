@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Presentation.Tests.Support;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
 using Xunit;
@@ -147,20 +148,7 @@ public class TerrainUploadPumpColourTests
     [Fact]
     public void UploadFrame_InTheSteadyState_AllocatesNothing()
     {
-        _target.Silent = true;
-        for (var frame = 0; frame < 3; frame++)
-        {
-            _pump.OnChunkApplied(Substrates, 0);
-            _pump.UploadFrame(Focus, _target);
-        }
-
-        _pump.OnChunkApplied(Substrates, 0);
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        var uploaded = _pump.UploadFrame(Focus, _target);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-
-        Assert.Equal(1, uploaded);
-        Assert.Equal(0, allocated);
+        Assert.Equal(0, AllocationWindows.Smallest(() => new TerrainUploadPumpColourTests().BytesOfASteadyFrame()));
     }
 
     [Fact]
@@ -264,6 +252,29 @@ public class TerrainUploadPumpColourTests
     [Fact]
     public void UploadFrame_WithMipmapFramesAmongTheChunkFrames_AllocatesNothingOver600Frames()
     {
+        Assert.Equal(0, AllocationWindows.Smallest(() => new TerrainUploadPumpColourTests().BytesOfMixedFrames()));
+    }
+
+    private long BytesOfASteadyFrame()
+    {
+        _target.Silent = true;
+        for (var frame = 0; frame < 3; frame++)
+        {
+            _pump.OnChunkApplied(Substrates, 0);
+            _pump.UploadFrame(Focus, _target);
+        }
+
+        _pump.OnChunkApplied(Substrates, 0);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var uploaded = _pump.UploadFrame(Focus, _target);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(1, uploaded);
+        return allocated;
+    }
+
+    private long BytesOfMixedFrames()
+    {
         _target.Silent = true;
         for (var warm = 0; warm < 20; warm++)
         {
@@ -278,7 +289,7 @@ public class TerrainUploadPumpColourTests
             _pump.UploadFrame(Focus, _target);
         }
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 
     private void MarkAllDirty()
