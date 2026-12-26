@@ -47,26 +47,43 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
         var seenM = LevelAt(view.PivotX, view.PivotZ);
         var from = CameraFormulas.Radians(fromDeg);
         var pitch = from;
+        var lagM = seenM - pivotHeightM;
+        var line = new SightLine(view.DistanceM, lagM, from);
 
         var toStillM = DistanceToStillGroundM(view, -sinYaw, cosYaw);
         var samples = new Samples(view, -sinYaw, cosYaw, _cellSideM);
 
         // A higher camera reaches less far, so one walk away from the pivot finds the answer.
-        for (var along = samples.Next();
-            along < view.DistanceM * Math.Cos(pitch) && along <= toStillM;
-            along = samples.Next())
+        for (var along = samples.Next(); along < line.BackM && along <= toStillM; along = samples.Next())
         {
-            var level = LevelAt(view.PivotX - (sinYaw * along), view.PivotZ + (cosYaw * along));
-            var slope = Math.Atan2(level - seenM - RoundingM, along);
-            var lag = Math.Clamp((seenM - pivotHeightM) * Math.Cos(slope) / view.DistanceM, -1, 1);
+            var riseM = LevelAt(view.PivotX - (sinYaw * along), view.PivotZ + (cosYaw * along)) - seenM - RoundingM;
 
-            // Past the pitch that puts the camera right over the sample, the sample is behind it.
-            var needed = Math.Min(slope + Math.Asin(lag), Math.Acos(along / view.DistanceM));
-            pitch = Math.Max(pitch, needed);
+            // Nearly every sample passes under the line: it is told without trigonometry, that costs more than the rest.
+            if (line.ClearsOver(along, riseM))
+            {
+                continue;
+            }
+
+            var needed = PitchOverRad(along, riseM, view.DistanceM, lagM);
+            if (needed > pitch)
+            {
+                pitch = needed;
+                line = new SightLine(view.DistanceM, lagM, pitch);
+            }
         }
 
         // Unchanged when nothing cuts, so that the trip through radians never reads as a limit.
         return pitch > from ? pitch * 180 / Math.PI : fromDeg;
+    }
+
+    // The pitch, in radians, at which the line to the camera passes over one point.
+    private static double PitchOverRad(double alongM, double riseM, double distanceM, double lagM)
+    {
+        var slope = Math.Atan2(riseM, alongM);
+        var lag = Math.Clamp(lagM * Math.Cos(slope) / distanceM, -1, 1);
+
+        // Past the pitch that puts the camera right over the point, the point is behind it.
+        return Math.Min(slope + Math.Asin(lag), Math.Acos(alongM / distanceM));
     }
 
     // How far from the pivot the ground under the walk stops changing: once it has left the map along both axes. Past
@@ -77,6 +94,29 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
     // An axis the walk barely moves along never changes the ground: the sine of a half turn is not quite zero.
     private static double DistanceToSideM(double origin, double direction, double sideM) =>
         Math.Abs(direction) <= RoundingM ? 0 : ((direction > 0 ? sideM : 0) - origin) / direction;
+
+    // The line from the ground seen at the pivot to the camera at one pitch.
+    private readonly struct SightLine
+    {
+        private readonly double _riseM;
+        private readonly bool _bounds;
+
+        public SightLine(double distanceM, double lagM, double pitch)
+        {
+            var (sin, cos) = Math.SinCos(pitch);
+            BackM = distanceM * cos;
+            _riseM = (distanceM * sin) - lagM;
+
+            // With the ground at the pivot further from its height than the camera is, pitch and slope part ways.
+            _bounds = Math.Abs(lagM) < distanceM;
+        }
+
+        /// <summary>How far behind the pivot, in plan, the camera stands.</summary>
+        public double BackM { get; }
+
+        /// <returns>Whether a point that far back and that high over the ground seen stays under the line.</returns>
+        public bool ClearsOver(double alongM, double riseM) => _bounds && riseM * BackM <= alongM * _riseM;
+    }
 
     // The distances from the pivot to look at, in order: every half cell, and every line through the cell centres,
     // where the ground bends and a crest can stand.
