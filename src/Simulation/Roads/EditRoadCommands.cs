@@ -43,7 +43,26 @@ public readonly record struct DeleteSegmentsCommand(ImmutableArray<RoadSectionId
 {
     public static CommandDeclaration Declaration { get; } = EditRoads.DeclarationOf("roads.delete_segments");
 
-    public static string? CheckShape(in DeleteSegmentsCommand command) => null;
+    public static string? CheckShape(in DeleteSegmentsCommand command)
+    {
+        if (command.Sections.IsDefaultOrEmpty)
+        {
+            return "it names no sections";
+        }
+
+        var last = 0L;
+        foreach (var section in command.Sections)
+        {
+            if (section.Value <= last)
+            {
+                return "its sections are not by ascending id, from 1 and without repeats";
+            }
+
+            last = section.Value;
+        }
+
+        return null;
+    }
 }
 
 /// <summary><c>roads.dismantle</c>: eliminates every section of a road.</summary>

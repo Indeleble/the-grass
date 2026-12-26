@@ -145,7 +145,7 @@ public sealed class DeleteSegmentsTests
     [Theory]
     [InlineData(new long[0], false)]
     [InlineData(new long[] { 0 }, false)]
-    [InlineData(new long[] { -1, 2 }, false)]
+    [InlineData(new long[] { 0, 2 }, false)]
     [InlineData(new long[] { 3, 3 }, false)]
     [InlineData(new long[] { 1, 3, 3 }, false)]
     [InlineData(new long[] { 4, 3 }, false)]

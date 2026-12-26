@@ -46,7 +46,7 @@ internal sealed class CutUnfinishedRoadGame
         _move = new MoveNodeHandler(Network, Port, session.Terrain, Rules);
         _queue.RegisterHandler(_move);
         _queue.RegisterHandler(new DeleteSegmentHandler(Network, Port, session.Terrain, Rules));
-        _queue.RegisterHandler(new DeleteSegmentsHandler());
+        _queue.RegisterHandler(new DeleteSegmentsHandler(Network, Port, session.Terrain, Rules));
         _queue.RegisterHandler(new DismantleRoadHandler(Network, Port, session.Terrain, Rules));
         _queue.RegisterHandler(new CancelRoadHandler(Network, Port, session.Terrain, Rules));
     }

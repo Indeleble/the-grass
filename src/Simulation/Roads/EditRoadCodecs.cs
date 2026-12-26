@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.IO;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -81,9 +82,26 @@ public static class EditRoadCodecs
     {
         public void Write(in DeleteSegmentsCommand command, ICanonicalWriter writer)
         {
+            writer.WriteCount(command.Sections.Length);
+            foreach (var section in command.Sections)
+            {
+                writer.Write(section.Value);
+            }
         }
 
-        public DeleteSegmentsCommand Read(ICanonicalReader reader, int version) => default;
+        public DeleteSegmentsCommand Read(ICanonicalReader reader, int version)
+        {
+            var count = reader.ReadCount();
+
+            // Without a capacity: a corrupt count must not reserve memory.
+            var sections = ImmutableArray.CreateBuilder<RoadSectionId>();
+            for (var at = 0; at < count; at++)
+            {
+                sections.Add(new(ReadId(reader)));
+            }
+
+            return new(sections.ToImmutable());
+        }
     }
 
     private sealed class DismantleRoad : ICommandCodec<DismantleRoadCommand>
