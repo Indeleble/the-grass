@@ -6,6 +6,7 @@
 # .NET
 bin/
 obj/
+TestResults/
 *.user
 
 # Godot (.godot/mono is regenerated; the rest of .godot is cache)
