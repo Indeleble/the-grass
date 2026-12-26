@@ -79,6 +79,34 @@ internal readonly record struct JunctionEdge(
 internal readonly record struct CurveCut(Mm2 Right, Mm2 Left);
 
 /// <summary>
+/// When a road goes on smoothly from another at a node: a node of a curve (story 078), in the network and among the ends
+/// of a plan alike (CA-H079-7b).
+/// </summary>
+internal static class SmoothJoin
+{
+    /// <summary>
+    /// The branch along the line or arc of a stroke at one of its ends. The half of a short arc that StrokeNodes cuts is
+    /// sampled as one chord, a line to <see cref="AxisBranch"/>, which leaves the node by half the turn of that half.
+    /// </summary>
+    public static JunctionBranch Along(JunctionBranch branch, Stroke stroke, bool fromItsEnd) => fromItsEnd
+        // Walked from its end, an arc bulges to the other side.
+        ? branch with { End = stroke.Points[^2].Position, SagittaMm = -stroke.Primitives[^1].SagittaMm }
+        : branch with { End = stroke.Points[1].Position, SagittaMm = stroke.Primitives[0].SagittaMm };
+
+    /// <summary>
+    /// Whether the tangents of two branches turn at the node no more than a gentle turn of StraightStroke (CA-H077-2b).
+    /// Decided in integers on the tangents (TD-478), with the minimum radius of the type of each branch; where they
+    /// differ, the larger one, the strictest bound (CA-H036-1).
+    /// </summary>
+    public static bool IsOne(Mm2 node, (Mm2 First, Mm2 Second) headings, IRoadRulesReader rules, params int[] types)
+    {
+        var strictest = types.MaxBy(type => rules.Types[type].MinCurveRadiusMm);
+
+        return StraightStroke.IsGentleTurn(new(headings.First, node, headings.Second), rules.StrokeLimitsOf(strictest).Curve);
+    }
+}
+
+/// <summary>
 /// The junctions a plan makes or changes (roads rule 1; ADR-0016 D4): its nodes, the existing nodes at the other
 /// end of the roads it splits or joins, and every road at them, fused by <see cref="CompoundJunction.Merge"/>.
 /// The evaluator and the pieces of the plan take them from here (ADR-0016 D8). Pure.
@@ -309,10 +337,8 @@ internal sealed class PlanJunctionSet
         while (beyond.Count > 0);
     }
 
-    // A node of two branches of one width whose tangents turn no more than a gentle turn of StraightStroke (CA-H077-2b)
-    // is a node of a curve: it gets the cut its strips share instead of a junction. Decided in integers on the
-    // tangents (TD-478), with the minimum radius of the type of each branch; where they differ, the larger one, the
-    // strictest bound (CA-H036-1).
+    // A node of two branches of one width that go on smoothly from each other is a node of a curve: it gets the cut its
+    // strips share instead of a junction.
     private bool AddCurveCuts(RoadStop node, JunctionBranch[] branches)
     {
         if (branches.Length != 2 || branches[0].WidthMm != branches[1].WidthMm)
@@ -324,10 +350,8 @@ internal sealed class PlanJunctionSet
         var (first, second) = (
             new BranchAxis(position, TangentBranch(branches[0], position)),
             new BranchAxis(position, TangentBranch(branches[1], position)));
-        var strictest = branches.Select(branch => TypeOf(EdgeOf(branch.SegmentId)))
-            .MaxBy(type => _rules.Types[type].MinCurveRadiusMm);
-        var curve = _rules.StrokeLimitsOf(strictest).Curve;
-        if (!StraightStroke.IsGentleTurn(new(first.Heading, position, second.Heading), curve))
+        var types = branches.Select(branch => TypeOf(EdgeOf(branch.SegmentId))).ToArray();
+        if (!SmoothJoin.IsOne(position, (first.Heading, second.Heading), _rules, types))
         {
             return false;
         }
@@ -339,21 +363,14 @@ internal sealed class PlanJunctionSet
         return true;
     }
 
-    // The branch along the line or arc of its stroke that ends at the node. The half of a short arc that StrokeNodes
-    // cuts is sampled as one chord, a line to AxisBranch, which leaves the node by half the turn of that half.
+    // The branch along the line or arc of its stroke that ends at the node, or as it is when the stroke does not end there.
     private JunctionBranch TangentBranch(JunctionBranch branch, Mm2 position)
     {
         var stroke = StrokeOf(EdgeOf(branch.SegmentId));
-        var points = stroke.Points;
-        var primitives = stroke.Primitives;
-        if (points[0].Position == position)
-        {
-            return branch with { End = points[1].Position, SagittaMm = primitives[0].SagittaMm };
-        }
+        var startsHere = stroke.Points[0].Position == position;
 
-        // Walked from its end, an arc bulges to the other side.
-        return points[^1].Position == position
-            ? branch with { End = points[^2].Position, SagittaMm = -primitives[^1].SagittaMm }
+        return startsHere || stroke.Points[^1].Position == position
+            ? SmoothJoin.Along(branch, stroke, fromItsEnd: !startsHere)
             : branch;
     }
 

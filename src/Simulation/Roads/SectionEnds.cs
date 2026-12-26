@@ -129,8 +129,9 @@ internal readonly record struct PlanFoot(int Section, Mm2 Foot);
 /// <param name="Network">Where the network puts the end: its anchor, its axis or contact with it.</param>
 /// <param name="JoinedEnd">The end of another section it joins (PlanEndGroups.EndIndex).</param>
 /// <param name="Interior">The foot it has on another section of the plan, away from the ends of that one.</param>
+/// <param name="IsPlanNode">A node of the plan (CA-H079-7b): it stays at its point, and those that join it go there.</param>
 internal readonly record struct ProposedEnd(
-    StrokePoint Point, RoadStop? Network = null, int? JoinedEnd = null, PlanFoot? Interior = null);
+    StrokePoint Point, RoadStop? Network = null, int? JoinedEnd = null, PlanFoot? Interior = null, bool IsPlanNode = false);
 
 /// <summary>
 /// What the two ends of a plan section join: the node or the section they are anchored to, an axis they lie on, a
@@ -139,15 +140,18 @@ internal readonly record struct ProposedEnd(
 /// </summary>
 internal sealed class SectionEnds
 {
+    // Technical, not of design: a foot on an oblique road is rounded to the millimetre in x and in z, so two strokes that
+    // leave it (the magnet) go on from each other up to that far off the road they cross.
+    private const int OnAStreetSquaredMm2 = 2;
+
     private readonly SectionContext _section;
 
     public SectionEnds(SectionContext section)
     {
         _section = section;
-        var points = section.Section.Stroke.Points;
-        var start = Propose(points[0], startTouch: null);
+        var start = ProposeEnd(isItsEnd: false, startTouch: null);
         Start = start.End;
-        End = Propose(points[^1], start.Touch).End;
+        End = ProposeEnd(isItsEnd: true, start.Touch).End;
     }
 
     public int WidthMm => _section.Section.WidthMm;
@@ -155,6 +159,70 @@ internal sealed class SectionEnds
     public ProposedEnd Start { get; }
 
     public ProposedEnd End { get; }
+
+    private Proposal ProposeEnd(bool isItsEnd, Touch? startTouch)
+    {
+        var point = PointAt(_section.Section.Stroke, isItsEnd);
+
+        return point.Anchor.Kind == AnchorKind.None && EndThatGoesOnFrom(point.Position, isItsEnd) is { } next
+            ? AtANodeOfThePlan(point, next)
+            : Propose(point, startTouch);
+    }
+
+    private static StrokePoint PointAt(Stroke stroke, bool isItsEnd) => isItsEnd ? stroke.Points[^1] : stroke.Points[0];
+
+    // Where a stroke is split, at its curves or at a click with no turn, one section goes on smoothly from the other: it
+    // is a node of the plan and not the end of a stroke, which «Unión de extremos» would move onto the road it touches.
+    // [PREGUNTA: aplicada la recomendada] A stroke that starts exactly where another ends, with no turn, is the same drawing.
+    private int? EndThatGoesOnFrom(Mm2 point, bool isItsEnd)
+    {
+        var sections = _section.Plan.Sections;
+        for (var end = 0; end < 2 * sections.Length; end++)
+        {
+            var (other, isTheOthersEnd) = (sections[end / 2], end == PlanEndGroups.EndIndex(end / 2, isItsEnd: true));
+            if (end / 2 != _section.Index
+                && PointAt(other.Stroke, isTheOthersEnd).Position == point
+                && !FootbridgePlan.AreOnTwoLevels(_section.Rules, _section.Section.TypeId, other.TypeId)
+                && SmoothJoin.IsOne(
+                    point,
+                    (HeadingOf(_section.Section, isItsEnd), HeadingOf(other, isTheOthersEnd)),
+                    _section.Rules,
+                    _section.Section.TypeId,
+                    other.TypeId))
+            {
+                return end;
+            }
+        }
+
+        return null;
+    }
+
+    private static Mm2 HeadingOf(RoadPlanSection section, bool isItsEnd) => new BranchAxis(
+        PointAt(section.Stroke, isItsEnd).Position,
+        SmoothJoin.Along(new JunctionBranch(0, default, section.WidthMm), section.Stroke, isItsEnd)).Heading;
+
+    // Exactly on the axis of a road it is their crossing, unless that would move it to a node of the road close by: then
+    // it stays, and the spacing rejects it (decision of the user, P3). On another section of the plan, that one passes
+    // through it.
+    private Proposal AtANodeOfThePlan(StrokePoint point, int next)
+    {
+        foreach (var near in _section.Near)
+        {
+            if (RoadPlanTopology.ClosestOn(near.Axis, point.Position).SquaredDistanceMm2 == 0
+                && OnTheNetwork(point, near, point.Position) is var on && on.End.Network?.Position == point.Position)
+            {
+                return on with { End = on.End with { JoinedEnd = next, IsPlanNode = true } };
+            }
+        }
+
+        var street = RoadPlanEndJoins.OnThePlan(
+            _section,
+            point.Position,
+            (other, foot) => RoadPlanTopology.SquaredDistance(point.Position, foot) <= OnAStreetSquaredMm2 && JoinedEndAt(other, foot) is null);
+
+        return new(new(
+            point, JoinedEnd: next, Interior: street is { } road ? new(road.Section, point.Position) : null, IsPlanNode: true));
+    }
 
     private Proposal Propose(StrokePoint point, Touch? startTouch)
     {
