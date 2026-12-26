@@ -22,7 +22,7 @@ Cuando el corte de un cabo suelto no cabe en él:
 
 En cualquier unión fundida, tenga o no cabos:
 3. Dos caminos de nodos distintos que solo dejan de ser paralelos por el redondeo de sus extremos se tratan como paralelos: hasta 3 mm entre los dos.
-4. La plataforma cubre entera la calle que une dos nodos fundidos, también cuando los dos caminos vecinos forman ángulo.
+4. La plataforma cubre entera la calle que une dos nodos fundidos, con cualquier ángulo, ancho y distancia: es siempre el contorno común de la regla 1, tenga o no cabos.
 
 ## Criterios de aceptación
 Tests en `CurveNodeBesideACrossingTests` (`.LooseEndSweep.cs` y `.LooseEnds.cs`). Cada barrido toma las combinaciones que las reglas admiten con caminos largos y exige que con cabos se dibujen y cubran lo mismo, salvo 20 mm en los bordes de cada banda.
@@ -34,6 +34,7 @@ Tests en `CurveNodeBesideACrossingTests` (`.LooseEndSweep.cs` y `.LooseEnds.cs`)
 - [x] CA-H079b6-6 (M6): con bandas casi iguales, el contorno solo gira en vértices de las bandas o donde se cruzan dos de sus bordes. Es lo que distingue un corte único de uno por rondas. — `PlatformOutlineTests`
 - [x] CA-H079b6-7 (m6): sin cabos, dos caminos casi paralelos, abriéndose o cerrándose hasta 3 mm, tienen la esquina de los paralelos (±1 mm). — `Merge_RoadsParallelButForTheRounding_HaveTheCornerOfParallelOnes`
 - [x] CA-H079b6-8 (regla 4): sin cabos y desde 4 mm, abriéndose (hasta 30°) o cerrándose (hasta 2°), la unión se dibuja y cubre la calle entre los nodos. — `Merge_RoadsSideBySideAtAnAngle_CoverTheRoadBetweenTheirNodes`
+- [x] CA-H079b6-9 (M7): dos T fundidas de 2 a 6 m, con todas las parejas de ángulos de 30° a 150° (cada 8°, al mismo lado y a lados opuestos) y de anchos de 1,5 y 4 m: lo que se dibuja cubre la calle entera (muestreo de la superficie, 5 mm de margen en los bordes) y, si los caminos se abren y caben, se dibuja. Al girar un camino grado a grado la superficie no salta. — `FusedJunctionCoverTests`
 
 ## Archivos (6)
 En `src/Simulation/Geometry`: `PlatformOutline.cs` (nuevo), `LooseEnds.cs`, `JunctionBuilder.cs`, `SideBySideRoads.cs`, `BranchAxis.cs` y `CompoundJunction.cs`.
@@ -56,11 +57,18 @@ El margen de 20 mm se aplicó también al arranque de la banda (antes se miraba 
 - Regla 4, defecto anterior a la rama que sacó el test de m6: 9 de 9 fallan. Pasados los 3 mm, la plataforma perdía 75 cm de la calle entre nodos (`500000` donde se espera `499251` o menos), y abriéndose 20° decía `overlap` aunque cabían.
 - m6 y m7 (`<=` en el barrido) son guardas: ya pasaban.
 
-**Verde final** (`fa41a74e`): `Roads` y `Geometry`: 1.947 rápidas y 38 lentas pasan, 5 omitidas. Rápidas de `TheGrass.sln`: 12.271 pasan (9.783 de Simulation y 2.488 de Presentation), 0 fallan, 5 omitidos. Build sin warnings, formato limpio, `comprobar-premisas.ps1` sin hallazgos. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
+**Quinta previa (M7)**. Fallos iniciales, por aserción (`FusedJunctionCoverTests`, 11 de 13): 90°/130° a 3 m, `Expected: 0, Actual: 39` puntos sin cubrir; 120°/136°, 62; 90°/135° a 4 m, 165. En el barrido fallan 95, 228, 260 y 422 planos (a 2, 3, 4 y 6 m), algunos por `not drawn` con sitio de sobra. En vez de ampliar la regla de la esquina a más ángulos, se quita (`ClearOfTheRoadBetween`): toda unión fundida usa el contorno común, que ya incluye la calle entre nodos. La esquina de dos caminos que se abren, que se cruzan por detrás de la calle, no pasa de la línea entre los nodos.
+
+**Verde final de la cuarta previa** (`fa41a74e`): `Roads` y `Geometry`: 1.947 rápidas y 38 lentas pasan, 5 omitidas. Rápidas de `TheGrass.sln`: 12.271 pasan (9.783 de Simulation y 2.488 de Presentation), 0 fallan, 5 omitidos. Build sin warnings, formato limpio, `comprobar-premisas.ps1` sin hallazgos. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
+
+La batería sacó además un contacto que el corte no veía, `ParallelRoadsOneOfWhichBends_ArePartitionedOrOverlap`: `edges … (101224,95426)-(100928,93743) and (101040,94378)-(101043,94397) meet`. Dos caminos pegados, uno de los cuales gira: ahora el corte llega hasta donde se separan.
+
+**Verde final** (`cb8381a0`): lentas de `Geometry` y `Roads`, 42 pasan (en `6bd41aac`; las 22 de uniones, repetidas en `cb8381a0`). Rápidas de `TheGrass.sln`: 12.280 pasan (9.792 de Simulation y 2.488 de Presentation), 0 fallan, 5 omitidas. Build sin warnings, formato limpio en `Geometry`, `comprobar-premisas.ps1` sin hallazgos. SimCli Release, semilla 1, día 1 12:00: `85950f9b58720786`, sin cambios.
 
 **Captura:** pendiente; la sesión no tiene ventana. Qué mirar: tres cabos cortos vecinos en un cruce, con la punta del central dibujada.
 
 ## Revisión de código
+Quinta previa: el arreglo quita más reglas de las que añade; la decisión sigue en enteros.
 Autorrevisión (2026-12-26); falta el repaso del revisor independiente. Todo se decide en enteros (`Predicates`, `Exact`) y el diccionario de `OuterWalk` solo se consulta, no se recorre. `JunctionOverlap.IsPartition` sigue comprobando el resultado.
 
 ## Definición de hecho (copiada de CLAUDE.md)
