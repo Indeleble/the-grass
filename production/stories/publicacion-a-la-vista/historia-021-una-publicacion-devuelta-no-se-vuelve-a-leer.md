@@ -1,6 +1,6 @@
 # Historia 021: Una publicación devuelta no se vuelve a leer
 
-> **Épica**: publicacion-a-la-vista · **Estado**: Implementada · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: publicacion-a-la-vista · **Estado**: Hecha (2026-12-26) · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Rama**: sesion/r844-veg-030 · **Última actualización**: 2026-12-26
 > **Origen**: tanda B7 de `triaje-deuda-y-errores-2026-12-24.md` y previa de `r844-veg-030`. **Paga**: TD-337.
 > **ADR**: [ADR-0010](../../../docs/40-decisiones/adr-0010-publicacion-a-la-vista.md) (aprobado), «Pautas» y «Riesgos»: uso tras `Release`
@@ -45,3 +45,6 @@ Autorrevisión (2026-12-26). Veredicto: APROBADA (falta la independiente).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

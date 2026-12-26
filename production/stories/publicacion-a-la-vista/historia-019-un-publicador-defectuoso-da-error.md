@@ -1,6 +1,6 @@
 # Historia 019: Un publicador defectuoso da error en vez de publicar mal
 
-> **Épica**: publicacion-a-la-vista · **Estado**: Implementada · **Capa**: Base · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: publicacion-a-la-vista · **Estado**: Hecha (2026-12-26) · **Capa**: Base · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: tanda A19 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-334, TD-335, TD-338, TD-363, TD-364, TD-367.
 > **Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md` (aprobada) · **ADR**: ADR-0010 D1 a D5 (aprobado)
 > **Hash**: no cambia. Nada visible.
@@ -54,3 +54,6 @@ Ninguna. Le siguen la 021 y la 022 (tanda B7).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (mismo hash).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio
