@@ -59,8 +59,8 @@ public sealed partial class CurveNodeBesideACrossingTests
 
     private static readonly bool[] EitherWay = [false, true];
 
-    // Every combination, looked at once for all the tests.
-    private static readonly Lazy<List<(string Name, Outcome Outcome)>> Swept = new(() => [.. SweptPlans().Select(swept =>
+    // Every combination, looked at once for all the tests; each on a game of its own, so several at a time.
+    private static readonly Lazy<List<(string Name, Outcome Outcome)>> Swept = new(() => [.. SweptPlans().AsParallel().AsOrdered().WithDegreeOfParallelism(4).Select(swept =>
         (swept.Name, OutcomeOf(swept.Plan, swept.HasANode, swept.DrawnEnds)))]);
 
     // The three rows of the review: straight, an arc until nearly beside R, and on until away from it, as the 079 sends
@@ -86,8 +86,8 @@ public sealed partial class CurveNodeBesideACrossingTests
     [InlineData(true)]
     public void StrokeThatOnlyPassesBesideTheRoad_IsNotLeftLoose(bool drawnBackwards)
     {
-        var path = new StrokeNodesTests.Path(X.X - 10_000, X.Z - 8_000, 30)
-            .Line((8_000 - 1_800 - (RadiusMm * (1 - Math.Cos(Math.PI / 6)))) * 2).Arc(-30).Line(BesideMm).Arc(-30).Line(LastLineMm);
+        var path = new StrokeNodesTests.Path(X.X - 10_000, X.Z - 8_000, 60)
+            .Line((8_000 - 1_800 - (RadiusMm * (1 - Cos(60)))) / Sin(60)).Arc(-60).Line(BesideMm).Arc(-60).Line(LastLineMm);
         var plan = drawnBackwards ? FromItsEnd(SplitAt(path, 1, 2, 3, 4)) : SplitAt(path, 1, 2, 3, 4);
 
         Assert.NotEqual(Outcome.Loose, OutcomeOf(plan, hasANode: false, DrawnEndsOf(path)));
@@ -101,7 +101,7 @@ public sealed partial class CurveNodeBesideACrossingTests
     public void StrokeBesideTheRoadCrossedByABranch_IsStillReused(bool otherFirst)
     {
         var beside = Section(Narrowest, new(X.X - 6_000, X.Z - 1_800), new(X.X + 6_000, X.Z - 1_800));
-        var branch = Section(Narrowest, new(X.X, X.Z - LastLineMm), X);
+        var branch = Section(Narrowest, At(X, Direction(-40), LastLineMm), X);
         var game = GameWith(new([RoadB(Narrowest)]));
         var evaluation = game.Preview(new(otherFirst ? [branch, beside] : [beside, branch]));
 

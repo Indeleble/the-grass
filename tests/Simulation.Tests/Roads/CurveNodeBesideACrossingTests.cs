@@ -197,11 +197,12 @@ public sealed partial class CurveNodeBesideACrossingTests
         Assert.Equal([RoadPlanReasons.ReusedRoad], CodesOf(evaluation));
     }
 
-    // CA-H079b5-4: at the least angle of a junction it is a branch; under it, it is still taken for the road.
+    // CA-H079b5-4: at the least angle of a junction it is a branch. Under it, it goes along the road, but what goes on
+    // from its node leaves the road: taken for it, that rest would be built loose, so the angle is what is wrong.
     [Theory]
     [InlineData(0, false)]
     [InlineData(-1, true)]
-    public void ShortPieceThatLeavesAtTheLeastAngle_IsNotReused(int overTheLeastDegrees, bool isReused)
+    public void ShortPieceThatLeavesAtTheLeastAngle_IsNotReused(int overTheLeastDegrees, bool isTooSharp)
     {
         // Out of touch of the road and closer to it than the spacing, at both angles.
         const int NodeMm = 5_000;
@@ -209,10 +210,10 @@ public sealed partial class CurveNodeBesideACrossingTests
         var degrees = LeastNarrowDegrees + overTheLeastDegrees;
         var evaluation = game.Preview(new([.. Trace(-degrees, NodeMm, AwayFromB, tee: true, Narrowest)]));
 
-        Assert.Equal(isReused, CodesOf(evaluation).Contains(RoadPlanReasons.ReusedRoad));
-        if (isReused)
+        Assert.DoesNotContain(RoadPlanReasons.ReusedRoad, CodesOf(evaluation));
+        if (isTooSharp)
         {
-            Assert.Equal($"Adjusted: {RoadPlanReasons.ReusedRoad} | Buildable:  | Buildable: ", Summary(evaluation));
+            Assert.Equal([RoadPlanReasons.JunctionAngle], CodesOf(evaluation));
         }
         else
         {
