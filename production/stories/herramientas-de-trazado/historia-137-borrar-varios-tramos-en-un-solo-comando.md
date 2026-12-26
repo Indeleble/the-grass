@@ -1,6 +1,6 @@
 # Historia 137: Borrar varios tramos en un solo comando, todos o ninguno
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Borrador (falta `qa-tester`, es núcleo) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (criterios revisados por `qa-tester` el 2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: regla 15, «borrar un nodo»; previa r865, N1 y N2
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4 y 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 y «Estados y transiciones» · **ADR**: ADR-0003 (aprobado); ADR-0016 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **APIs de Godot**: ninguna
@@ -11,26 +11,32 @@ Lo que el jugador confirma es un conjunto de tramos rayados, así que se envía 
 `roads.delete_segment` y `roads.dismantle` se quedan como están (los usan los mods).
 
 ## Criterios de aceptación
-- [ ] CA-H137-1: con la lista de los tres tramos de una unión, los tres se eliminan como con `DeleteSegment` (lo terminado queda `Dismantled`; lo que no, `Cancelled` con su orden) y los vecinos que compartían bordes o unión se rehacen una sola vez, sin ellos.
-- [ ] CA-H137-2 (todo o nada): si uno de la lista no cumple `RoadEliminations.CanEnd` (`Dismantling`, pasarela terminada también si está `BeingReplaced`, u orden que no se puede soltar), se rechaza con `not_editable`; si uno no existe o está en estado final, con `no_such_target`. En los dos casos red, órdenes y hash no cambian.
-- [ ] CA-H137-3 (en reemplazo): un tramo `BeingReplaced` que no es pasarela se elimina y su obra nueva se cancela. Da la misma red con la lista {viejo}, {viejo, obra nueva} y estando la obra nueva antes que el viejo. Con solo la obra nueva en la lista, esta se cancela y el viejo vuelve a `Built`, como hoy.
-- [ ] CA-H137-4 (el orden no cuenta): dos uniones vecinas con un tramo común, marcadas en los dos órdenes, producen el mismo comando (lista ascendente, sin repetidos) y el mismo hash. `CheckShape` rechaza una lista vacía, con repetidos o sin ordenar.
+- [ ] CA-H137-1: con la lista de los tres tramos de una unión, los tres se eliminan como con `DeleteSegment` (lo terminado queda `Dismantled`; lo que no, `Cancelled` con su orden). Cada vecino que compartía bordes o unión se rehace sin ellos: cancela como mucho una orden y pide como mucho una (se cuentan las creadas y las canceladas). Ningún tramo de la lista pide orden.
+- [ ] CA-H137-2 (todo o nada): si uno de la lista no cumple `RoadEliminations.CanEnd` (`Dismantling`, pasarela terminada también si está `BeingReplaced`, u orden que no se puede soltar), se rechaza con `not_editable`; si uno no existe o está en estado final, con `no_such_target`. Si hay de los dos, gana `no_such_target` esté donde esté. En todos los casos red, órdenes y hash no cambian.
+- [ ] CA-H137-3 (en reemplazo): un tramo `BeingReplaced` que no es pasarela se elimina y su obra nueva se cancela. Da los mismos estados, órdenes y hash con la lista {viejo} y con {viejo, obra nueva}. Con solo la obra nueva, esta se cancela y el viejo vuelve a `Built` (o a `Cut`), como hoy.
+- [ ] CA-H137-3b (obra con id menor que el viejo): se monta con `RoadNetwork.Split` sobre el viejo en reemplazo. Con las dos partes y la obra en la lista, las partes quedan `Dismantled` y la obra `Cancelled`, sin excepción. Con una sola parte, la otra vuelve a `Built` (o a `Cut`).
+- [ ] CA-H137-4: `CheckShape` rechaza una lista sin asignar (`default`), vacía, con ids de 0 o menos, con repetidos o sin ordenar de menor a mayor. (Que dos órdenes de marcado den el mismo comando lo prueba CA-H133-7.)
 - [ ] CA-H137-5: una lista de un solo tramo deja la misma red y las mismas órdenes que `DeleteSegmentCommand`.
-- [ ] CA-H137-6: ida y vuelta exacta del códec; mismo hash en dos ejecuciones y tras guardar y cargar.
+- [ ] CA-H137-6: ida y vuelta del códec, comparada elemento a elemento, con 1 y con 3 tramos (la igualdad del `record` no mira dentro de la lista); un id de 0 o menos en el flujo da `InvalidDataException`. `roads.delete_segments` sale en el registro de comandos de la partida, con códec y manejador.
+- [ ] CA-H137-7: mismo hash en dos ejecuciones y tras guardar y cargar.
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` La regla 15 dice qué pasa con dos ramas y con una unión, no con un extremo: borrar un extremo borra su único tramo (lo aplica la 133).
+- `[PREGUNTA: aplicada la recomendada]` La dependencia de la 079 era solo por compartir la carpeta de tests: ningún criterio usa su código y sus reclamos (r888) no tocan estos archivos. Se puede desarrollar ya.
 
 ## Archivos (4)
 `src/Simulation/Roads/EditRoadCommands.cs`, `EditRoadCodecs.cs`, `DeleteSegmentsHandler.cs` (nuevo: `EditRoadHandlers.cs` ya pasa de 300 líneas), `src/Simulation/Session/SessionRoads.cs`.
-Tests: `tests/Simulation.Tests/Roads/DeleteSegmentsTests.cs` (nuevo).
+Tests: `tests/Simulation.Tests/Roads/DeleteSegmentsTests.cs` (nuevo). Fijan la lista de comandos y hay que ampliarlos: `Roads/EditRoadTests.cs`, `Session/GameSessionTests.cs`, `Session/SessionRoadsTests.cs`.
 El identificador `roads.delete_segments` lo añade la principal al glosario.
 
 ## Fuera de alcance
 Unir lo que queda (143); borrar un nodo de dos ramas (138, épica `edicion-de-caminos`).
 
 ## Dependencias
-La 079 integrada (mismo módulo, tests de `Roads/`).
+Ninguna sin cerrar.
+
+## Rendimiento
+Sin impacto esperado: es un comando del jugador, no corre en cada tick.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
