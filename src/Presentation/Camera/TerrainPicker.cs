@@ -52,7 +52,7 @@ public sealed class TerrainPicker
     }
 
     // Keeps the part of the ray between the two edges of the map along one axis.
-    internal static void ClipToSide(double origin, double direction, double sideM, ref double from, ref double to)
+    private static void ClipToSide(double origin, double direction, double sideM, ref double from, ref double to)
     {
         if (direction == 0)
         {

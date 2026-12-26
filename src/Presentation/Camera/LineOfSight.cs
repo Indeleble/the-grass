@@ -14,15 +14,15 @@ public interface IViewCeiling
 /// What the camera stands over and looks across: the ground or the water above it, and whether it gets between the
 /// camera and the pivot (rule 5). It allocates nothing.
 /// </summary>
-internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView water, TerrainHeightLayout layout)
+internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView water)
 {
     // A technical value, not a design one: the noise of the arithmetic.
     private const double RoundingM = 1e-6;
 
     // Half a terrain cell: no patch of the ground is stepped over.
-    private readonly double _sampleSpacingM = layout.CellSideMetres / 2.0;
-    private readonly double _widthM = layout.WidthCells * (double)layout.CellSideMetres;
-    private readonly double _depthM = layout.HeightCells * (double)layout.CellSideMetres;
+    private readonly double _sampleSpacingM = ground.Layout.CellSideMetres / 2.0;
+    private readonly double _widthM = ground.Layout.WidthCells * (double)ground.Layout.CellSideMetres;
+    private readonly double _depthM = ground.Layout.HeightCells * (double)ground.Layout.CellSideMetres;
 
     public double LevelAt(double x, double z)
     {
