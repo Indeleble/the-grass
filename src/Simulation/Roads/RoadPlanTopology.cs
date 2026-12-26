@@ -165,7 +165,6 @@ internal sealed class RoadPlanGraph
 {
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
-    private readonly long _spacingSquared;
 
     // Only looked up, never walked.
     private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
@@ -176,11 +175,9 @@ internal sealed class RoadPlanGraph
         _rules = rules;
         Asked = plan;
         Plan = FootbridgePlan.Normalised(RoadPlanLimits.Clamped(plan, rules), rules);
-        _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         Topology = RoadPlanTopology.Resolve(Plan, roads, rules);
         NewStops = [.. Topology.SelectMany(section => section.Stops).Where(IsNew).DistinctBy(stop => stop.Identity)];
-        Reused = [.. Topology.Select((topology, section) =>
-            Enumerable.Range(0, topology.Stops.Length - 1).Select(stop => FindReused(section, stop)).ToArray())];
+        Reused = RoadReuse.Of(this, rules);
         Pieces = [.. NonReusedPieces()];
         foreach (var (section, stop) in Pieces)
         {
@@ -295,34 +292,4 @@ internal sealed class RoadPlanGraph
 
     private static (RoadStopKind, long, int, int) Order(RoadStop stop) =>
         (stop.Kind, stop.EntityId, stop.Position.X, stop.Position.Z);
-
-    // Along an existing road, with every point closer to its axis than the spacing, the piece is that road.
-    private RoadSectionId? FindReused(int section, int stop)
-    {
-        var piece = Piece(section, stop);
-        if (piece.Length < 2)
-        {
-            return null;
-        }
-
-        var points = Probes(piece);
-        var reused = NearPiece(section, piece).FirstOrDefault(near => points.All(point =>
-            RoadPlanTopology.ClosestOn(near.Axis, point).SquaredDistanceMm2 < _spacingSquared));
-
-        return reused.Axis.IsEmpty ? null : reused.Section.Id;
-    }
-
-    private static List<Mm2> Probes(ReadOnlyMemory<Mm2> piece)
-    {
-        var vertices = piece.Span;
-        var probes = new List<Mm2> { vertices[0] };
-        for (var i = 1; i < vertices.Length; i++)
-        {
-            var (from, to) = (vertices[i - 1], vertices[i]);
-            probes.Add(new((int)(((long)from.X + to.X) / 2), (int)(((long)from.Z + to.Z) / 2)));
-            probes.Add(to);
-        }
-
-        return probes;
-    }
 }
