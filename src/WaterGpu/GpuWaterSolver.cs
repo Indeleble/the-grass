@@ -123,6 +123,9 @@ public sealed class GpuWaterSolver : IWaterSolver
         var remainders = new int[_shape.FaceCount];
         state.CopyTo(water, flowBits, remainders);
         ThrowIfASurfaceOverflows(water);
+
+        // From here a failure leaves part of each state on the GPU (TD-488); the end of the load clears this.
+        _failure = "A load failed half way. Load a state to go on.";
         _buffers.Upload(water, flowBits, remainders);
         StartOver();
     }
