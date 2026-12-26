@@ -5,7 +5,7 @@
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: la que dé la principal
+> **Rama**: sesion/r860-render-041
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-25
 
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: salida de la sonda e informe de rendimiento.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con firmas que compilan): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadTileMeasurementTests"` → 4 fallan de 4; p. ej. `Sample_IsABuiltDiagonalOfAKilometre…`: `Assert.Equal() Failure · Expected: Built · Actual: None`; `Step_TheFirstFrame…`: `Assert.False() Failure · Expected: False · Actual: True`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
