@@ -99,8 +99,9 @@ public sealed class ValleyFrameProbe : IDisposable
     }
 
     /// <summary>
-    /// True while the probe measures what goes to the terrain: the valley must not upload then, or its own pump would
-    /// rebuild the colour mipmaps and the probe would not see the cadence of its frames.
+    /// True while the probe measures what goes to the terrain: the valley holds back the chunks of its terrain then, or
+    /// its own pump would rebuild the colour mipmaps and the probe would not see the cadence of its frames. The road
+    /// tiles are not held back: the measurement needs a game without roads, as the one it starts, paused.
     /// </summary>
     public bool OwnsTheTerrainUploads => _phase is Phase.Uploads or Phase.RoadTiles;
 
@@ -303,8 +304,8 @@ public sealed class ValleyFrameProbe : IDisposable
 
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
-            $"probe: road network arrival (marking and first upload): {setup.Roads.ArrivalMs:F3} ms"));
-        PrintUploadSeries("road tiles UploadFrame, 1 km diagonal", setup.Roads.UploadMs.ToArray());
+            $"probe: road tiles cold lap: network arrival (marking and first upload) {setup.Roads.ArrivalMs:F3} ms, first upload {setup.Roads.ColdFirstUploadMs:F3} ms"));
+        PrintUploadSeries("road tiles UploadFrame, 1 km diagonal, warm laps", setup.Roads.UploadMs.ToArray());
         _phase = Phase.Done;
     }
 

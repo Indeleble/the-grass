@@ -6,8 +6,10 @@ namespace TheGrass.Presentation.View;
 
 /// <summary>
 /// The road tiles phase of the probe of the valley (story 023c-2): a built diagonal of 1 km, marked by a tracker and
-/// taken to the drawn terrain by a pump of its own, one frame per call, with the time of each. It takes its tiles away
-/// when it finishes, so it must not run over a game that already has roads there.
+/// taken to the drawn terrain by a pump of its own, one frame per call, with the time of each. The first lap runs cold
+/// (the code is not compiled yet), so it is kept apart; the diagonal then goes up and is taken away again until the
+/// series has <see cref="WarmFramesMin"/> frames. No tile is left at the end, so it must not run over a game that
+/// already has roads there.
 /// </summary>
 public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX, int chunksZ, int tilesPerFrameMax)
 {
@@ -19,7 +21,8 @@ public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX,
     private readonly RoadFieldTracker _tracker = new(settings, chunksX, chunksZ);
     private readonly RoadFieldUploadPump _pump = new(settings, chunksX, chunksZ, tilesPerFrameMax);
     private readonly List<double> _uploadMs = [];
-    private bool _arrived;
+    private bool _inLap;
+    private bool _coldLapDone;
 
     /// <summary>The frames of warm laps the series gathers before the phase ends.</summary>
     public const int WarmFramesMin = 300;
@@ -30,23 +33,23 @@ public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX,
     /// <summary>The road the phase draws.</summary>
     public RoadFieldSection Sample { get; } = DiagonalIn(settings.ChunkSideMm, chunksX, chunksZ);
 
-    /// <summary>The milliseconds of each frame that uploaded tiles.</summary>
+    /// <summary>The milliseconds of each frame of the warm laps that uploaded tiles.</summary>
     public IReadOnlyList<double> UploadMs => _uploadMs;
 
-    /// <summary>The milliseconds of the frame the network arrived in: the marking and the first upload.</summary>
+    /// <summary>The milliseconds of the frame the network arrived in, cold: the marking and the first upload.</summary>
     public double ArrivalMs { get; private set; }
 
     /// <summary>Spends one frame of the phase.</summary>
-    /// <returns>True when the queue is empty and the sample has been taken away.</returns>
+    /// <returns>True when the series is complete and the sample has been taken away.</returns>
     public bool Step(IRoadFieldTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        var arriving = !_arrived;
+        var arriving = !_inLap;
         var arrival = Stopwatch.GetTimestamp();
         if (arriving)
         {
             _pump.Mark(_tracker.Update([Sample]));
-            _arrived = true;
+            _inLap = true;
         }
 
         var start = Stopwatch.GetTimestamp();
@@ -54,17 +57,29 @@ public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX,
         var end = Stopwatch.GetTimestamp();
         if (uploaded == 0)
         {
-            Withdraw(target);
-            return true;
+            return EndLap(target);
         }
 
-        _uploadMs.Add(Stopwatch.GetElapsedTime(start, end).TotalMilliseconds);
-        if (arriving)
+        var uploadMs = Stopwatch.GetElapsedTime(start, end).TotalMilliseconds;
+        if (_coldLapDone)
         {
+            _uploadMs.Add(uploadMs);
+        }
+        else if (arriving)
+        {
+            ColdFirstUploadMs = uploadMs;
             ArrivalMs = Stopwatch.GetElapsedTime(arrival, end).TotalMilliseconds;
         }
 
         return false;
+    }
+
+    private bool EndLap(IRoadFieldTarget target)
+    {
+        Withdraw(target);
+        _inLap = false;
+        _coldLapDone = true;
+        return _uploadMs.Count >= WarmFramesMin;
     }
 
     // Not timed: it is the clean-up, not part of the measurement.

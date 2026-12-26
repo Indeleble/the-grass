@@ -385,7 +385,7 @@ public partial class ValleyView : Node3D
             _terrain);
     }
 
-    // While the probe measures, the uploads are its own: what arrives stays marked and goes up afterwards.
+    // While the probe measures, the chunks of the terrain are its own: what arrives stays marked and goes up afterwards.
     private sealed class UploaderDraw(TerrainUploader uploader, Func<bool> isHeld) : ITerrainDraw
     {
         public void UploadSnapshot() => uploader.UploadSnapshot();
