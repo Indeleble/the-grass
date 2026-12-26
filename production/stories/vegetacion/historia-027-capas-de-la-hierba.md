@@ -1,7 +1,7 @@
 # Historia 027: La hierba de cada celda
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Implementada (2026-12-26, sesión r830; 2 archivos de producción)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -74,3 +74,6 @@ Sin hallazgos con consecuencia: aritmética entera sin vueltas, cada operación 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

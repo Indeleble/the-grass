@@ -66,14 +66,14 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 |---|---|---|---|---|
 | 002 | [La hierba y la fertilidad de cada sustrato en datos](../stories/vegetacion/historia-002-parametros-globales-y-fertilidad.md) | Datos | Hecha | 0007 |
 | 004 | [Cuánto le sirven la humedad y el suelo de una celda](../stories/vegetacion/historia-004-humedad-efectiva-y-viabilidad.md) | Lógica | Hecha | 0004 |
-| 007 | [La hierba crece y se agosta en una celda](../stories/vegetacion/historia-007-formula-de-la-hierba.md) | Lógica | Implementada | 0004 |
+| 007 | [La hierba crece y se agosta en una celda](../stories/vegetacion/historia-007-formula-de-la-hierba.md) | Lógica | Hecha | 0004 |
 | 026 | [Dónde puede crecer algo](../stories/vegetacion/historia-026-celda-libre.md) | Lógica | Hecha | 0008 |
-| 040 | [La hierba nota el agua que tiene cerca](../stories/vegetacion/historia-040-humedad-por-cercania-al-agua.md) | Lógica | Implementada | 0007, 0002 |
-| 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Implementada | 0008, 0002 |
+| 040 | [La hierba nota el agua que tiene cerca](../stories/vegetacion/historia-040-humedad-por-cercania-al-agua.md) | Lógica | Hecha | 0007, 0002 |
+| 027 | [La hierba de cada celda](../stories/vegetacion/historia-027-capas-de-la-hierba.md) | Lógica | Hecha | 0008, 0002 |
 | 028 | [La hierba sigue al agua cada día](../stories/vegetacion/historia-028-paso-diario-de-la-hierba.md) | Lógica | Implementada | 0002, 0013 |
 | 029 | [La hierba en la partida: montaje y guardado](../stories/vegetacion/historia-029-hierba-en-la-partida.md) | Integración | Implementada | 0029, 0012, 0008 |
-| 030 | [El verdor de cada celda se publica](../stories/vegetacion/historia-030-publicar-el-verdor.md) | Integración | Implementada | 0010 |
-| 030b | [El aspecto de la hierba, en datos](../stories/vegetacion/historia-030b-aspecto-de-la-hierba-en-datos.md) | Datos | Implementada | 0017, 0007 |
+| 030 | [El verdor de cada celda se publica](../stories/vegetacion/historia-030-publicar-el-verdor.md) | Integración | Hecha | 0010 |
+| 030b | [El aspecto de la hierba, en datos](../stories/vegetacion/historia-030b-aspecto-de-la-hierba-en-datos.md) | Datos | Hecha | 0017, 0007 |
 | 031 | [El verde llega al terreno por partes](../stories/vegetacion/historia-031-cola-del-tinte-verde.md) | Lógica | Bloqueada (030, 030b) | 0017 |
 | 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Bloqueada (031) | 0017 |
 | 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Bloqueada (030b, 032) | 0017 |
