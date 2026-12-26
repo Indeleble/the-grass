@@ -223,7 +223,8 @@ internal sealed class RoadSectionsAgain(
         return pieces;
     }
 
-    /// <summary>One per section, each in its road; those of several roads share the nodes they end at.</summary>
+    /// <summary>One per section, each in its road; those of several roads share the nodes they end at or lay a
+    /// platform over.</summary>
     /// <param name="moved">The identifier the node that moves has or will have.</param>
     public List<RoadOrderRequest> RequestsOf(PlannedAgain planned, RoadNodeId moved)
     {
