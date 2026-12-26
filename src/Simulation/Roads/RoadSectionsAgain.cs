@@ -15,7 +15,8 @@ internal readonly record struct NodeMove(RoadNodeId Node, Mm2 To);
 internal sealed record PlannedAgain(
     IReadOnlyList<RoadSection> Sections, RoadPlan Plan, RoadStateReaders Readers, List<PlannedPiece> Pieces);
 
-/// <summary>The sections a command takes from the network, and which of their nodes were junctions with them.</summary>
+/// <summary>The sections a command takes from the network, and the nodes under a platform with theirs, which were one
+/// junction with them.</summary>
 internal sealed record LeavingSections(IReadOnlyList<RoadSection> Sections, IReadOnlySet<RoadNodeId> Junctions);
 
 /// <summary>
@@ -86,11 +87,7 @@ internal sealed class RoadSectionsAgain(
     /// <summary>The sections a command is about to end. Only before it changes the network, which says no more what was a
     /// junction.</summary>
     public LeavingSections Leaving(IReadOnlyList<RoadSection> sections) => new(
-        sections,
-        NodesOf(sections)
-            .Where(node => RoadTerraformingRequest.BranchesAt(network, node).Count
-                >= CompoundJunction.FewestBranchesOfAJunction)
-            .ToHashSet());
+        sections, PlanJunctionSet.JunctionsAt(network, rules, NodesOf(sections)));
 
     /// <summary>
     /// The sections not begun that lose with those that left a road of their junction, or banks they had left to them, are
@@ -103,7 +100,7 @@ internal sealed class RoadSectionsAgain(
 
         // One that closes makes its own banks; what one that finished dug stays.
         ImmutableArray<WorkOrderId> cancelled = [.. OrdersOf(ended).Where(order => IsIn(order, WorkOrderState.Cancelled))];
-        var changed = NeighboursOf(ended).Where(road => laid?.Contains(road.Id) != true && CanAskAgain(road))
+        var changed = NeighboursOf(left).Where(road => laid?.Contains(road.Id) != true && CanAskAgain(road))
             .Where(road => junctions.Contains(road.Start) || junctions.Contains(road.End)
                 || TakesBackBanks(road, cancelled))
             .ToList();
@@ -148,13 +145,14 @@ internal sealed class RoadSectionsAgain(
         return RequestsOf(again, default).ConvertAll(request => request with { GivenUp = givenUp });
     }
 
-    // Those of their roads and those at their nodes, by ascending id.
-    private IEnumerable<RoadSection> NeighboursOf(IReadOnlyList<RoadSection> ended)
+    // Those of their roads and those at their nodes and at the ones close to them, by ascending id.
+    private IEnumerable<RoadSection> NeighboursOf(LeavingSections left)
     {
+        var (ended, junctions) = left;
         var ofTheirRoads = ended.Select(section => section.Road).Distinct()
             .SelectMany(road => network.SectionsOf(road).ToArray())
             .Where(network.HasLiveSection);
-        var atTheirNodes = NodesOf(ended).SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(network, node))
+        var atTheirNodes = NodesOf(ended).Concat(junctions).SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(network, node))
             .Select(section => section.Id);
 
         return ofTheirRoads.Concat(atTheirNodes).Distinct().Order().Select(network.Section);
@@ -222,7 +220,7 @@ internal sealed class RoadSectionsAgain(
             new(section.Road.Value),
             pieces[i].Surface.Strip,
             pieces[i].Surface.Platforms,
-            [NodeCellsOf(pieces[i].From, i, pieces, readers, moved), NodeCellsOf(pieces[i].To, i, pieces, readers, moved)],
+            [.. pieces[i].Nodes.Select(stop => NodeCellsOf(stop, i, pieces, readers, moved))],
             replaced))];
     }
 

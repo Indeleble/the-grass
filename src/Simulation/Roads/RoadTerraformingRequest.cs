@@ -13,6 +13,7 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>A future section of the network: what a plan builds between two of its nodes, and what it asks of
 /// terraforming for it (roads rule 6).</summary>
+/// <param name="Under">The nodes under its platforms, which its own ends may not be: close junctions are one.</param>
 internal readonly record struct PlannedPiece(
     RoadStop From,
     RoadStop To,
@@ -20,7 +21,12 @@ internal readonly record struct PlannedPiece(
     int FromHeightTenthMm,
     int ToHeightTenthMm,
     RoadSectionSurface Surface,
-    long AreaMm2);
+    long AreaMm2,
+    ImmutableArray<RoadStop> Under)
+{
+    /// <summary>Its ends, and after them the other nodes whose roads its order goes with.</summary>
+    public IEnumerable<RoadStop> Nodes => new[] { From, To }.Concat(Under).DistinctBy(stop => stop.Identity);
+}
 
 internal static class RoadTerraformingRequest
 {
@@ -113,10 +119,10 @@ internal static class RoadTerraformingRequest
             road.Condition.State != RoadSectionState.BeingReplaced || !ofTheWorks.Contains(road.Road))];
     }
 
-    /// <summary>The nodes of the network the pieces end at with a platform.</summary>
+    /// <summary>The nodes of the network the pieces lay a platform at: those they end at and those close to them.</summary>
     public static IEnumerable<RoadNodeId> JunctionsJoinedBy(
         IReadOnlyList<PlannedPiece> pieces, IRoadNetworkReader roads, GridShape shape, IRoadRulesReader rules) => pieces
-        .SelectMany(piece => new[] { piece.From, piece.To }
+        .SelectMany(piece => piece.Nodes
             .Where(stop => stop.Kind == RoadStopKind.ExistingNode)
             .Select(stop => (Node: new RoadNodeId(stop.EntityId), piece.Surface.Platforms)))
         .Where(end => !end.Platforms.IsEmpty)
@@ -203,6 +209,8 @@ internal sealed class BuildRequests(
     RoadNetwork network, IRoadWorkOrderReader orders, GridShape shape, IRoadRulesReader rules, IReadOnlyList<PlannedPiece> pieces,
     IReadOnlyDictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode> nodes)
 {
+    private PlannedNode[]? _known;
+
     /// <summary>The sections the pieces cut, by ascending id.</summary>
     public IReadOnlyList<RoadSectionId> Cuts { get; } = CutsOf(nodes.Keys);
 
@@ -259,7 +267,8 @@ internal sealed class BuildRequests(
                 [.. new[] { part.From, part.To }.SelectMany(PlatformsAt).Distinct()];
 
             return new RoadOrderRequest(
-                asked.Group, [.. surfaces[i]], platforms, NodesOf(part.From, part.To, platforms, asked.Nodes), GivenUp);
+                asked.Group, [.. surfaces[i]], platforms,
+                NodesOf(part.From, part.To, platforms, asked.Nodes, surfaces[i]), GivenUp);
         })];
     }
 
@@ -271,33 +280,56 @@ internal sealed class BuildRequests(
         var (start, end) = (EndOf(section.Start), EndOf(section.End));
         ImmutableArray<JunctionPlatform> platforms = [.. PlatformsAt(start).Concat(PlatformsAt(end)).Distinct()];
 
-        return new(asked.Group, asked.Surface, platforms, NodesOf(start, end, platforms, asked.Nodes), GivenUp);
+        return new(
+            asked.Group, asked.Surface, platforms, NodesOf(start, end, platforms, asked.Nodes, asked.Surface), GivenUp);
     }
 
     public RoadOrderRequest Of(PlannedPiece piece, RoadGroupId group)
     {
         ImmutableArray<RoadNodeCells> joined =
         [
-            .. new[] { piece.From, piece.To }.Where(stop => stop.Kind == RoadStopKind.ExistingNode)
+            .. piece.Nodes.Where(stop => stop.Kind == RoadStopKind.ExistingNode)
                 .Select(stop => RoadTerraformingRequest.JoinedNodeCells(
-                    network, NearestCellsOf(nodes[stop.Identity]), shape, piece.Surface)),
+                    network, NearestCellsOf(EndOf(new(stop.EntityId))), shape, piece.Surface)),
         ];
 
         return new(
             group, piece.Surface.Strip, piece.Surface.Platforms,
-            NodesOf(nodes[piece.From.Identity], nodes[piece.To.Identity], piece.Surface.Platforms, joined), GivenUp);
+            NodesOf(
+                nodes[piece.From.Identity], nodes[piece.To.Identity], piece.Surface.Platforms, joined, piece.Surface.Strip),
+            GivenUp);
     }
 
-    // The ends and the other cuts under the platforms: cuts of several roads close to each other are one junction, whose
-    // platform every piece and part that reaches it lays.
+    // The ends and the other nodes under the platforms, which every piece, part and road that reaches them lays; and those
+    // of the order it had whose cells it still takes, for the platform of another junction close by.
     private ImmutableArray<RoadNodeCells> NodesOf(
-        PlannedNode from, PlannedNode to, ImmutableArray<JunctionPlatform> platforms, ImmutableArray<RoadNodeCells> known)
+        PlannedNode from, PlannedNode to, ImmutableArray<JunctionPlatform> platforms, ImmutableArray<RoadNodeCells> known,
+        IEnumerable<TargetCell> surface)
     {
-        var others = nodes.Values.Where(node => CutAt(node) is not null && PlatformsAt(node).Any(platforms.Contains))
-            .OrderBy(node => node.Id);
+        var others = (_known ??= UnderOf()).Where(node => PlatformsAt(node).Any(platforms.Contains));
+        PlannedNode[] joined = [.. new[] { from, to }.Concat(others).Distinct()];
+        var taken = surface.Select(target => target.Cell).ToHashSet();
 
-        return [.. new[] { from, to }.Concat(others).Distinct().Select(node => CellsOf(node, known))];
+        return
+        [
+            .. joined.Select(node => CellsOf(node, known)),
+            .. known.Where(old => Array.TrueForAll(joined, node => node.Id != old.NodeId) && old.Cells.Any(taken.Contains)),
+        ];
     }
+
+    // Those under the platforms of the pieces, by ascending id. One that no piece ends at is of the network.
+    private PlannedNode[] UnderOf() =>
+    [
+        .. pieces.SelectMany(piece => piece.Nodes)
+            .Select(NodeOf)
+            .OfType<PlannedNode>()
+            .Distinct()
+            .OrderBy(node => node.Id),
+    ];
+
+    private PlannedNode? NodeOf(RoadStop stop) => nodes.TryGetValue(stop.Identity, out var node) ? node
+        : stop.Kind == RoadStopKind.ExistingNode ? EndOf(new(stop.EntityId))
+        : null;
 
     private static RoadSectionId[] CutsOf(IEnumerable<(RoadStopKind Kind, long EntityId, Mm2 Position)> stops) =>
     [
@@ -370,7 +402,7 @@ internal sealed class BuildRequests(
 
     // The platform the pieces of the plan already lay at one of its nodes.
     private IEnumerable<JunctionPlatform> PlatformsAt(PlannedNode node) => pieces
-        .Where(piece => nodes[piece.From.Identity] == node || nodes[piece.To.Identity] == node)
+        .Where(piece => piece.Nodes.Any(stop => NodeOf(stop) == node))
         .SelectMany(piece => piece.Surface.Platforms)
         .Where(platform => RoadTerraformingRequest.Holds(platform, NearestCellsOf(node)))
         .Distinct();
@@ -388,7 +420,7 @@ internal sealed partial class RoadPlanChecks
         var lengths = TerrainFollowingProfile.LengthsOf(topology.Axis.AsSpan());
         var heightAt = _elevation.HeightsAlong(section, _plan.Sections[section], topology);
         var levelAt = LevelAt(section);
-        var platforms = _junctions.PlatformsOf(section);
+        var platforms = _junctions.PlatformsOverNodesOf(section);
         for (var stop = 0; stop + 1 < topology.Stops.Length; stop++)
         {
             var axis = Piece(section, stop);
@@ -400,6 +432,7 @@ internal sealed partial class RoadPlanChecks
             var source = new StripSource(topology.Axis.AsMemory(), [axis], _plan.Sections[section].WidthMm);
             var strip = RoadPlanSurface.Strip(_shape, source, levelAt);
             var cells = strip.Select(cell => cell.Cell).ToHashSet();
+            var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
 
             yield return new(
                 topology.Stops[stop],
@@ -407,8 +440,9 @@ internal sealed partial class RoadPlanChecks
                 axis,
                 heightAt(lengths[topology.StopVertices[stop]]),
                 heightAt(lengths[topology.StopVertices[stop + 1]]),
-                new(strip, [.. platforms.Where(platform => platform.Cells.Any(cells.Contains))]),
-                source.BuiltLengthMm * source.WidthMm);
+                new(strip, [.. reached.Select(over => over.Platform)]),
+                source.BuiltLengthMm * source.WidthMm,
+                [.. reached.SelectMany(over => over.Nodes)]);
         }
     }
 
@@ -454,7 +488,7 @@ internal sealed partial class RoadPlanChecks
     private ImmutableArray<RoadNodeCells> SharedNodesOf(PlannedPiece piece)
     {
         var platforms = piece.Surface.Platforms;
-        var existing = new[] { piece.From, piece.To }.Where(stop => stop.Kind == RoadStopKind.ExistingNode)
+        var existing = piece.Nodes.Where(stop => stop.Kind == RoadStopKind.ExistingNode)
             .Select(stop => RoadTerraformingRequest.JoinedNodeCells(
                 _roads, NodeCellsOf(stop, stop.EntityId), _shape, piece.Surface));
         var cuts = _builtNewStops.Where(stop => stop.Kind == RoadStopKind.OnSection)
