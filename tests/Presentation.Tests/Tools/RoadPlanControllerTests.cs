@@ -9,7 +9,6 @@ using TheGrass.Presentation.Tests.View;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Resources;
@@ -83,10 +82,11 @@ public class RoadPlanControllerTests
 
         _controller.Frame();
 
-        var stroke = Assert.Single(Assert.Single(_evaluator.PlansAsked).Sections).Stroke;
-        var arc = Assert.Single(Enumerable.Range(0, stroke.Primitives.Length), i => stroke.Primitives[i].SagittaMm != 0);
+        // The arc is a section of its own (story 079).
+        var arc = Assert.Single(
+            Assert.Single(_evaluator.PlansAsked).Sections, section => section.Stroke.Primitives[0].SagittaMm != 0).Stroke;
         Assert.True(ArcRadius.IsAtLeast(
-            stroke.Points[arc].Position, stroke.Points[arc + 1].Position, stroke.Primitives[arc].SagittaMm, TestStrokeLimits.MinRadiusMm));
+            arc.Points[0].Position, arc.Points[1].Position, arc.Primitives[0].SagittaMm, TestStrokeLimits.MinRadiusMm));
     }
 
     // CA-H025-2: a stroke being drawn is part of what the view evaluates (debt of the review of 016).

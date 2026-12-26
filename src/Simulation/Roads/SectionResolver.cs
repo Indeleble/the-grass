@@ -130,16 +130,36 @@ internal sealed class SectionResolver
     private IEnumerable<InteriorStop> PlanCrossingsWith(int otherIndex, IReadOnlyList<PlanEndJoin> meetings)
     {
         var other = _section.PlanAxes[otherIndex];
+        foreach (var (i, j) in ChordsThatMayMeet(otherIndex))
+        {
+            var point = SameFromEitherSide(_axis[i], _axis[i + 1], other[j], other[j + 1]);
+            if (point is { } at && at != _axis[0] && at != _axis[^1] && !IsOnTheNetwork(at)
+                && !IsAJoinedEnd(at, otherIndex, meetings))
+            {
+                var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
+                yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
+            }
+        }
+    }
+
+    // The chords of this section and of another one whose boxes meet, in order: any others do not cross. A stroke is
+    // split into many sections (story 079), and most of them are away from each other.
+    private IEnumerable<(int Chord, int Other)> ChordsThatMayMeet(int otherIndex)
+    {
+        var (other, box) = (_section.PlanAxes[otherIndex], _section.PlanBoxes[otherIndex]);
+        if (!_section.PlanBoxes[_section.Index].Meets(box))
+        {
+            yield break;
+        }
+
         for (var i = 0; i + 1 < _axis.Length; i++)
         {
-            for (var j = 0; j + 1 < other.Length; j++)
+            var chord = AxisBox.Of(_axis[i], _axis[i + 1]);
+            for (var j = 0; j + 1 < other.Length && chord.Meets(box); j++)
             {
-                var point = SameFromEitherSide(_axis[i], _axis[i + 1], other[j], other[j + 1]);
-                if (point is { } at && at != _axis[0] && at != _axis[^1] && !IsOnTheNetwork(at)
-                    && !IsAJoinedEnd(at, otherIndex, meetings))
+                if (chord.Meets(AxisBox.Of(other[j], other[j + 1])))
                 {
-                    var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
-                    yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
+                    yield return (i, j);
                 }
             }
         }

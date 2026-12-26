@@ -150,7 +150,8 @@ public class PlanArcsAndAnchorsTests
         Assert.Equal([AdjustedArc], current.Spans);
     }
 
-    // CA-H050-5: a stroke with an arc goes as it was placed, in curve mode, with the anchor of each point.
+    // CA-H050-5: a stroke with an arc goes as it was placed, in curve mode, with the anchor of each point; the arc and
+    // the line that follows it, each in its section (story 079).
     [Fact]
     public void AStrokeWithAnArc_IsSentAsPlacedInCurveMode_WithItsAnchors()
     {
@@ -164,13 +165,14 @@ public class PlanArcsAndAnchorsTests
 
         var assembled = Assembler().Assemble(_plan.Strokes);
 
-        Assert.Equal([RoadPlanMode.Curve, RoadPlanMode.Straight], assembled.PlanModes);
-        var curve = assembled.Plan.Sections[0].Stroke;
-        Assert.Equal([new Primitive(2_000), default], curve.Primitives.ToArray());
-        Assert.Equal([NodeSeven, default, SegmentNine], curve.Points.ToArray().Select(point => point.Anchor));
-        Assert.Equal([true, false], assembled.AdjustedParts[0]);
+        Assert.Equal([RoadPlanMode.Curve, RoadPlanMode.Curve, RoadPlanMode.Straight], assembled.PlanModes);
+        var (arc, line) = (assembled.Plan.Sections[0].Stroke, assembled.Plan.Sections[1].Stroke);
+        Assert.Equal((new Primitive(2_000), default), (Assert.Single(arc.Primitives.ToArray()), Assert.Single(line.Primitives.ToArray())));
+        Assert.Equal([NodeSeven, default], arc.Points.ToArray().Select(point => point.Anchor));
+        Assert.Equal([default, SegmentNine], line.Points.ToArray().Select(point => point.Anchor));
+        Assert.Equal([[true], [false], [false]], assembled.AdjustedParts.Select(parts => parts.ToArray()));
         Assert.Equal(
-            [NodeSeven, SegmentNine], assembled.Plan.Sections[1].Stroke.Points.ToArray().Select(point => point.Anchor));
+            [NodeSeven, SegmentNine], assembled.Plan.Sections[2].Stroke.Points.ToArray().Select(point => point.Anchor));
     }
 
     // CA-H050-5: rounding a straight stroke keeps the anchors of the points that stay.
@@ -182,11 +184,11 @@ public class PlanArcsAndAnchorsTests
         _plan.PlacePoint(10, 10, SegmentNine);
         _plan.FinishStroke();
 
-        var stroke = Assembler().Assemble(_plan.Strokes).Plan.Sections[0].Stroke;
+        var sections = Assembler().Assemble(_plan.Strokes).Plan.Sections;
 
-        Assert.Contains(stroke.Primitives.ToArray(), primitive => primitive.SagittaMm != 0);
-        Assert.Equal(NodeSeven, stroke.Points[0].Anchor);
-        Assert.Equal(SegmentNine, stroke.Points[^1].Anchor);
+        Assert.Contains(sections, section => section.Stroke.Primitives.ToArray().Any(primitive => primitive.SagittaMm != 0));
+        Assert.Equal(NodeSeven, sections[0].Stroke.Points[0].Anchor);
+        Assert.Equal(SegmentNine, sections[^1].Stroke.Points[^1].Anchor);
     }
 
     // CA-H050-5: the query and the confirmation carry the same strokes, arcs and anchors included.
@@ -264,14 +266,14 @@ public class PlanArcsAndAnchorsTests
     public void AReversedStroke_HasTheSameFootprint()
     {
         var stroke = LineArcLine();
-        var before = Assembler().Assemble(_plan.Strokes).Plan.Sections[0].Stroke;
+        var before = Assembler().Assemble(_plan.Strokes).Plan;
 
         _plan.Reopen(stroke, StrokeEnd.Start);
         _plan.FinishStroke();
 
-        var after = Assembler().Assemble(_plan.Strokes).Plan.Sections[0].Stroke;
-        var forwards = Axis(before);
-        var backwards = Enumerable.Reverse(Axis(after)).ToList();
+        var after = Assembler().Assemble(_plan.Strokes).Plan;
+        var forwards = before.Sections.SelectMany(section => Axis(section.Stroke)).ToList();
+        var backwards = after.Sections.SelectMany(section => Axis(section.Stroke)).Reverse().ToList();
         Assert.Equal(forwards.Count, backwards.Count);
         for (var i = 0; i < forwards.Count; i++)
         {

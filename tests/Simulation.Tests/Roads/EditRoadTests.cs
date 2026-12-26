@@ -1,11 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Preview;
@@ -19,10 +15,8 @@ namespace TheGrass.Simulation.Tests.Roads;
 // Story caminos 011: editing and dismantling the network.
 public sealed class EditRoadTests
 {
-    private const int Width = 4_000;
-    private const int Side = 128;
     private const int Metre = Elevation.UnitsPerMetre;
-    private const int Ground = 200 * Metre;
+    private const int Ground = EditRoadGame.Ground;
 
     private static readonly Mm2 West = new(60_000, 100_000);
     private static readonly Mm2 Centre = new(100_000, 100_000);
@@ -40,7 +34,7 @@ public sealed class EditRoadTests
     [InlineData(3)]
     public void MoveNode_ReplacesOnlyTheSectionsOfTheNode(int branches)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var touching = new[] { West, East, South }.Take(branches)
             .Select(far => game.Built(game.Node(far), centre)).ToList();
@@ -68,7 +62,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_TheReplacementKeepsTheRoadTheFarNodeAndTheWidth()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var (west, centre) = (game.Node(West), game.Node(Centre));
         var old = game.Built(west, centre);
 
@@ -85,7 +79,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_TheStartOfASection_MovesThatEnd()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var (centre, east) = (game.Node(Centre), game.Node(East));
         var old = game.Built(centre, east);
 
@@ -99,7 +93,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_WithTheFingerprintOfAnotherState_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         game.Built(game.Node(West), centre);
         var before = game.StateHash();
@@ -118,7 +112,7 @@ public sealed class EditRoadTests
     [InlineData(140_000, 200_000)]
     public void MoveNode_WhereItCannotBeBuilt_IsRejectedAndNothingChanges(int x, int z)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         game.Built(game.Node(West), centre);
         game.Built(game.Node(new(60_000, 200_000)), game.Node(new(140_000, 200_000)));
@@ -134,7 +128,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_ToWhereItAlreadyIs_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         game.Built(game.Node(West), centre);
         var before = game.StateHash();
@@ -149,7 +143,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_ANodeWithoutSections_IsRejected()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var alone = game.Node(Centre);
 
         var outcome = game.Send(new MoveNodeCommand(alone, Moved, new PlanFingerprint(1)));
@@ -160,7 +154,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_ANodeThatDoesNotExist_IsRejected()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
 
         var outcome = game.Send(new MoveNodeCommand(new RoadNodeId(99), Moved, new PlanFingerprint(1)));
 
@@ -170,7 +164,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_OfASectionAlreadyBeingReplaced_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         game.Built(game.Node(West), centre);
         game.Move(centre, Moved);
@@ -186,7 +180,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_OfASectionUnderConstruction_CancelsItAndGivesUpItsOrder()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var begun = game.UnderConstruction(game.Node(West), centre, out var order);
 
@@ -200,7 +194,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_OfASectionWhoseOrderCannotBeGivenUp_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         game.UnderConstruction(game.Node(West), centre, out var order);
         game.Orders.States[order.Value] = WorkOrderState.Blocked;
@@ -215,7 +209,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_OfAReplacementNotBuiltYet_HandsTheReplacementOver()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         var first = new RoadNodeId(game.Move(centre, Moved).ResultValue);
@@ -234,7 +228,7 @@ public sealed class EditRoadTests
     [Fact]
     public void MoveNode_ThatAdjustsTheGround_AsksAnOrderInTheGroupOfTheRoad()
     {
-        var game = new Game(Bed);
+        var game = new EditRoadGame(Bed);
         var (west, east) = (game.Node(new(76_000, 100_000)), game.Node(new(124_000, 100_000)));
         var old = game.Built(west, east, RoadProfileMode.FixedGrade);
 
@@ -250,7 +244,7 @@ public sealed class EditRoadTests
     [Fact]
     public void AReplacedSection_StaysUntilItsReplacementIsBuilt()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         game.Move(centre, Moved);
@@ -270,7 +264,7 @@ public sealed class EditRoadTests
     [Fact]
     public void CancellingTheNewWorks_ReturnsTheSectionToBuilt()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         game.Move(centre, Moved);
@@ -294,7 +288,7 @@ public sealed class EditRoadTests
     public void CancellingTheNewWorks_ReturnsTheSectionAsTheWaterHasIt(
         bool cutBefore, bool cutAfter, RoadSectionState expected)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         if (cutBefore)
@@ -313,7 +307,7 @@ public sealed class EditRoadTests
     [Fact]
     public void SplittingASectionBeingReplaced_KeepsItsReplacementInBothParts()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var (west, centre) = (game.Node(West), game.Node(Centre));
         var old = game.Built(west, centre);
         game.Move(centre, Moved);
@@ -321,7 +315,7 @@ public sealed class EditRoadTests
         var middle = game.Node(new(80_000, 100_000));
         var road = game.Network.Section(old).Road;
 
-        var parts = game.Network.Split(old, [Game.Draft(game, road, west, middle), Game.Draft(game, road, middle, centre)]);
+        var parts = game.Network.Split(old, [EditRoadGame.Draft(game, road, west, middle), EditRoadGame.Draft(game, road, middle, centre)]);
 
         Assert.All(parts, part => Assert.Equal(replacement, game.Network.ReplacementOf(part)));
         game.Network.Transition(replacement, RoadSectionState.Cancelled);
@@ -331,16 +325,16 @@ public sealed class EditRoadTests
     [Fact]
     public void TheExport_SaysWhichSectionReplacesWhich()
     {
-        var linked = new Game();
+        var linked = new EditRoadGame();
         var centre = linked.Node(Centre);
         linked.Built(linked.Node(West), centre);
         linked.Move(centre, Moved);
 
-        var unlinked = new Game();
+        var unlinked = new EditRoadGame();
         var (other, west) = (unlinked.Node(Centre), unlinked.Node(West));
         var old = unlinked.Built(west, other);
         var moved = unlinked.Node(Moved);
-        unlinked.Network.AddSection(Game.Draft(unlinked, unlinked.Network.Section(old).Road, west, moved));
+        unlinked.Network.AddSection(EditRoadGame.Draft(unlinked, unlinked.Network.Section(old).Road, west, moved));
         unlinked.Network.Transition(old, RoadSectionState.BeingReplaced);
 
         Assert.NotEqual(unlinked.StateHash(), linked.StateHash());
@@ -350,7 +344,7 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_AddsANodeAndTwoBuiltParts_AndChangesNoOtherSection()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var divided = game.Built(game.Node(West), centre);
         var other = game.Built(centre, game.Node(East));
@@ -376,7 +370,7 @@ public sealed class EditRoadTests
     [MemberData(nameof(TurningBackCuts))]
     public void SplitSection_WhereAStrokeTurnsBackOntoItself_KeepsEveryVertexInItsParts(Mm2[] stroke, Mm2 cut)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var divided = game.Laid(stroke);
 
         var outcome = game.Send(new SplitSectionCommand(divided, cut));
@@ -400,7 +394,7 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_OnAFixedGrade_TheNodeTakesTheLinearHeight()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var divided = game.Built(
             game.Node(West, Ground), game.Node(Centre, Ground + 4_000), RoadProfileMode.FixedGrade);
 
@@ -414,7 +408,7 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_OnAFixedGradeThatEndsWhereItFirstPassed_TheNodeTakesTheHeightOfTheWalkedLength()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         Mm2[] stroke = [new(80_000, 100_000), Centre, new(110_000, 100_000), new(90_000, 100_000)];
         var divided = game.Laid(stroke, RoadProfileMode.FixedGrade, endHeight: Ground + 5_000);
 
@@ -432,7 +426,7 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_OnASectionFollowingTheTerrain_TheNodeTakesTheHeightOfTheProfile()
     {
-        var game = new Game(Ridge);
+        var game = new EditRoadGame(Ridge);
         var divided = game.Built(game.Node(West), game.Node(Centre));
 
         var outcome = game.Send(new SplitSectionCommand(divided, new(80_000, 100_000)));
@@ -450,14 +444,14 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_AtTheCrestOfARidge_TheNodeIsOnTheGroundAndAJoinNeedsNoAdjustment()
     {
-        var game = new Game(FlatCrest);
+        var game = new EditRoadGame(FlatCrest);
         var divided = game.Built(game.Node(West), game.Node(Centre));
         var outcome = game.Send(new SplitSectionCommand(divided, new(80_000, 100_000)));
         var node = new RoadNodeId(outcome.ResultValue);
         var join = new RoadPlan([new RoadPlanSection(
             new Stroke([new(new(80_000, 70_000)), new(new(80_000, 100_000), new Anchor(AnchorKind.Node, node.Value))],
                 [default(Primitive)]),
-            Width)]);
+            EditRoadGame.Width)]);
 
         var evaluation = game.Preview(join);
 
@@ -472,13 +466,13 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_ThenJoinToTheNewNode_TheJoinIsNotRefusedAsARoadBeingReplaced()
     {
-        var game = new Game(FlatCrest);
+        var game = new EditRoadGame(FlatCrest);
         var divided = game.Built(game.Node(West), game.Node(Centre));
         var node = new RoadNodeId(game.Send(new SplitSectionCommand(divided, new(80_000, 100_000))).ResultValue);
         var join = new RoadPlan([new RoadPlanSection(
             new Stroke([new(new(80_000, 70_000)), new(new(80_000, 100_000), new Anchor(AnchorKind.Node, node.Value))],
                 [default(Primitive)]),
-            Width)]);
+            EditRoadGame.Width)]);
 
         var part = Assert.Single(game.Preview(join).Parts);
 
@@ -493,7 +487,7 @@ public sealed class EditRoadTests
     [InlineData(80_000, 102_001)]
     public void SplitSection_TooCloseToANodeOrOffTheRoad_IsRejectedAndNothingChanges(int x, int z)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var divided = game.Built(game.Node(West), game.Node(Centre));
         var before = game.StateHash();
 
@@ -510,7 +504,7 @@ public sealed class EditRoadTests
     [InlineData(80_000, 102_000)]
     public void SplitSection_AtTheLimits_IsApplied(int x, int z)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var divided = game.Built(game.Node(West), game.Node(Centre));
 
         Assert.True(game.Send(new SplitSectionCommand(divided, new(x, z))).Applied);
@@ -520,7 +514,7 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_WhoseWorksAreNotOver_IsRejected()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var section = game.UnderConstruction(game.Node(West), game.Node(Centre), out _);
         var before = game.StateHash();
 
@@ -534,8 +528,8 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_OfAFootbridge_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
-        var footbridge = game.Built(game.Node(West), game.Node(Centre), typeId: Game.FootbridgeType);
+        var game = new EditRoadGame();
+        var footbridge = game.Built(game.Node(West), game.Node(Centre), typeId: EditRoadGame.FootbridgeType);
         var before = game.StateHash();
 
         var outcome = game.Send(new SplitSectionCommand(footbridge, new(80_000, 100_000)));
@@ -547,7 +541,7 @@ public sealed class EditRoadTests
     [Fact]
     public void SplitSection_ThatDoesNotExistOrIsOver_IsRejected()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var over = game.Built(game.Node(West), game.Node(Centre));
         game.Network.Transition(over, RoadSectionState.Dismantled);
 
@@ -564,7 +558,7 @@ public sealed class EditRoadTests
     [InlineData(true)]
     public void DeleteSegment_OfABuiltOrCutSection_DismantlesItAndChangesNoOtherSection(bool isCut)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var deleted = game.Built(game.Node(West), centre);
         if (isCut)
@@ -587,7 +581,7 @@ public sealed class EditRoadTests
     [Fact]
     public void DeleteSegment_UnderConstruction_CancelsItAndGivesUpItsOrder()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var section = game.UnderConstruction(game.Node(West), game.Node(Centre), out var order);
 
         var outcome = game.Send(new DeleteSegmentCommand(section));
@@ -602,7 +596,7 @@ public sealed class EditRoadTests
     [InlineData(WorkOrderState.Cancelled)]
     public void DeleteSegment_WhoseOrderIsOver_CancelsItAndLeavesTheOrder(WorkOrderState state)
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var section = game.UnderConstruction(game.Node(West), game.Node(Centre), out var order);
         game.Orders.States[order.Value] = state;
 
@@ -616,7 +610,7 @@ public sealed class EditRoadTests
     [Fact]
     public void DeleteSegment_BeingReplaced_DismantlesItAndCancelsItsNewWorks()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         game.Move(centre, Moved);
@@ -634,7 +628,7 @@ public sealed class EditRoadTests
     [Fact]
     public void DeleteSegment_BeingReplacedByWorksThatCannotBeGivenUp_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         game.Move(centre, Moved);
@@ -651,7 +645,7 @@ public sealed class EditRoadTests
     [Fact]
     public void DeleteSegment_OfTheReplacement_ReturnsTheSectionToBuilt()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         game.Move(centre, Moved);
@@ -666,8 +660,8 @@ public sealed class EditRoadTests
     [Fact]
     public void DeleteSegment_OfAFinishedFootbridge_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
-        var footbridge = game.Built(game.Node(West), game.Node(Centre), typeId: Game.FootbridgeType);
+        var game = new EditRoadGame();
+        var footbridge = game.Built(game.Node(West), game.Node(Centre), typeId: EditRoadGame.FootbridgeType);
         var before = game.StateHash();
 
         var outcome = game.Send(new DeleteSegmentCommand(footbridge));
@@ -679,7 +673,7 @@ public sealed class EditRoadTests
     [Fact]
     public void DeleteSegment_ThatDoesNotExist_IsRejected()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
 
         var outcome = game.Send(new DeleteSegmentCommand(new RoadSectionId(99)));
 
@@ -689,7 +683,7 @@ public sealed class EditRoadTests
     [Fact]
     public void Dismantle_EndsEverySectionOfTheRoad_AndNoneOfAnother()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var (west, centre, east) = (game.Node(West), game.Node(Centre), game.Node(East));
         var built = game.Built(west, centre);
         var road = game.Network.Section(built).Road;
@@ -709,7 +703,7 @@ public sealed class EditRoadTests
     [Fact]
     public void Dismantle_ARoadBeingReplaced_DismantlesTheOldAndCancelsTheNew()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var centre = game.Node(Centre);
         var old = game.Built(game.Node(West), centre);
         game.Move(centre, Moved);
@@ -725,7 +719,7 @@ public sealed class EditRoadTests
     [Fact]
     public void Dismantle_WithOneSectionThatCannotBeEnded_IsRejectedAndNothingChanges()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var (west, centre, east) = (game.Node(West), game.Node(Centre), game.Node(East));
         var built = game.Built(west, centre);
         var road = game.Network.Section(built).Road;
@@ -742,7 +736,7 @@ public sealed class EditRoadTests
     [Fact]
     public void Dismantle_ARoadWithNothingLeft_IsRejected()
     {
-        var game = new Game();
+        var game = new EditRoadGame();
         var section = game.Built(game.Node(West), game.Node(Centre));
         game.Network.Transition(section, RoadSectionState.Dismantled);
 
@@ -766,14 +760,17 @@ public sealed class EditRoadTests
     }
 
     [Fact]
-    public void Register_DeclaresTheFourCommands()
+    public void Register_DeclaresTheFiveCommands()
     {
         var types = new CommandTypeRegistry();
 
         EditRoads.Register(types);
 
         Assert.Equal(
-            ["roads.delete_segment", "roads.dismantle", "roads.move_node", "roads.split_section"],
+            [
+                "roads.delete_segment", "roads.delete_segments", "roads.dismantle", "roads.move_node",
+                "roads.split_section",
+            ],
             types.Registrations.Select(command => command.Declaration.TextId).Order(StringComparer.Ordinal));
     }
 
@@ -783,259 +780,5 @@ public sealed class EditRoadTests
         var writer = new CanonicalWriter();
         codecs.Write(in command, writer);
         Assert.Equal(command, (T)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray())));
-    }
-
-    private sealed class FakeOrders : IRoadWorkOrders
-    {
-        public Dictionary<long, WorkOrderState> States { get; } = [];
-
-        public List<long> Cancelled { get; } = [];
-
-        public List<(RoadGroupId Group, WorkOrderId Order)> Created { get; } = [];
-
-        public WorkOrderId Add(WorkOrderState state)
-        {
-            var order = new WorkOrderId(States.Count + 1);
-            States[order.Value] = state;
-            return order;
-        }
-
-        public WorkOrderEvaluation Evaluate(
-            RoadGroupId group,
-            ReadOnlySpan<TargetCell> surface,
-            ImmutableArray<JunctionPlatform> platforms = default,
-            ImmutableArray<RoadNodeCells> nodes = default) =>
-            new(ReasonCode.None, [], [new SegmentDefinition(SegmentTask.Cut, new Duration(1_000))], []);
-
-        public WorkOrderId Create(
-            RoadGroupId group,
-            ImmutableArray<TargetCell> surface,
-            ImmutableArray<JunctionPlatform> platforms = default,
-            ImmutableArray<RoadNodeCells> nodes = default)
-        {
-            var order = Add(WorkOrderState.ConfirmedNotStarted);
-            Created.Add((group, order));
-            return order;
-        }
-
-        public bool TryGetState(WorkOrderId order, out WorkOrderState state) =>
-            States.TryGetValue(order.Value, out state);
-
-        public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
-            throw new NotSupportedException();
-
-        public bool CanCancel(WorkOrderId order) =>
-            States.TryGetValue(order.Value, out var state)
-            && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
-
-        public void Cancel(WorkOrderId order)
-        {
-            Cancelled.Add(order.Value);
-            States[order.Value] = WorkOrderState.Cancelled;
-        }
-
-        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
-            throw new NotSupportedException();
-
-        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
-            ReasonCode.None;
-    }
-
-    private sealed class Game
-    {
-        public const int FootbridgeType = 1;
-
-        private readonly TerrainGrid _terrain;
-        private readonly CommandQueue _queue;
-        private readonly MoveNodeHandler _move;
-        private long _sent;
-
-        public Game(Func<int, int, int>? heightAt = null)
-        {
-            _terrain = Terrain(heightAt ?? ((_, _) => 0));
-            var data = RoadRulesOfData.Rules;
-            var rules = new RoadPlanRules(
-                data.MaxRoadWidthMm, data.JunctionShape, data.JunctionLimits, data.Elevation, data.Types,
-                data.SurfaceWorkPerM2)
-            {
-                Footbridge = new(FootbridgeType, 8_000, 3_000, 2_000, default!),
-            };
-
-            var types = new CommandTypeRegistry();
-            EditRoads.Register(types);
-            CancelRoads.Register(types);
-            _queue = new CommandQueue(types, new EmitterTable([], []));
-            _move = new MoveNodeHandler(Network, Orders, _terrain, rules);
-            _queue.RegisterHandler(_move);
-            _queue.RegisterHandler(new SplitSectionHandler(Network, _terrain, rules));
-            _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _terrain, rules));
-            _queue.RegisterHandler(new DismantleRoadHandler(Network, Orders, _terrain, rules));
-            _queue.RegisterHandler(new CancelRoadHandler(Network, Orders, _terrain, rules));
-        }
-
-        public RoadNetwork Network { get; } = new(4, 4, 64_000);
-
-        public FakeOrders Orders { get; } = new();
-
-        public PlanEvaluation Preview(RoadPlan plan)
-        {
-            var evaluation = new PlanEvaluation();
-            new RoadPlanEvaluator(RoadRulesOfData.Rules)
-                .Evaluate(plan, new RoadStateReaders(Network, _terrain, Orders), evaluation);
-            return evaluation;
-        }
-
-        public static RoadSectionDraft Draft(
-            Game game, RoadId road, RoadNodeId start, RoadNodeId end,
-            RoadProfileMode profile = RoadProfileMode.FollowTerrain, int typeId = 0)
-        {
-            var (from, to) = (game.Network.Node(start), game.Network.Node(end));
-            var isFixed = profile == RoadProfileMode.FixedGrade;
-            var stroke = new Stroke(
-                [
-                    new(from.Position, default, isFixed ? from.HeightTenthMm : null),
-                    new(to.Position, default, isFixed ? to.HeightTenthMm : null),
-                ],
-                [default(Primitive)]);
-
-            return new(road, start, end, typeId, Width, RoadPlanMode.Straight, profile, stroke);
-        }
-
-        public RoadNodeId Node(Mm2 position, int heightTenthMm = Ground) => Network.AddNode(position, heightTenthMm);
-
-        public RoadSectionId Built(
-            RoadNodeId start, RoadNodeId end, RoadProfileMode profile = RoadProfileMode.FollowTerrain, int typeId = 0)
-        {
-            var id = Network.AddSection(Draft(this, Network.AddRoad(), start, end, profile, typeId));
-            Network.Transition(id, RoadSectionState.UnderConstruction);
-            Network.Transition(id, RoadSectionState.Built);
-            return id;
-        }
-
-        // A built section straight between each two points, on a road of its own.
-        public RoadSectionId Laid(
-            Mm2[] points, RoadProfileMode profile = RoadProfileMode.FollowTerrain, int endHeight = Ground)
-        {
-            int? HeightOf(int i) =>
-                profile != RoadProfileMode.FixedGrade ? null : i == 0 ? Ground : i == points.Length - 1 ? endHeight : null;
-            var stroke = new Stroke(
-                [.. points.Select((point, i) => new StrokePoint(point, default, HeightOf(i)))],
-                new Primitive[points.Length - 1]);
-            var id = Network.AddSection(new(
-                Network.AddRoad(), Node(points[0]), Node(points[^1], endHeight), 0, Width, RoadPlanMode.Straight,
-                profile, stroke));
-            Network.Transition(id, RoadSectionState.UnderConstruction);
-            Network.Transition(id, RoadSectionState.Built);
-            return id;
-        }
-
-        public RoadSectionId UnderConstruction(
-            RoadNodeId start, RoadNodeId end, out WorkOrderId order, RoadId? road = null)
-        {
-            var id = Network.AddSection(Draft(this, road ?? Network.AddRoad(), start, end));
-            order = Begin(id);
-            return id;
-        }
-
-        public WorkOrderId Begin(RoadSectionId id)
-        {
-            Network.Transition(id, RoadSectionState.UnderConstruction);
-            var order = Orders.Add(WorkOrderState.Started);
-            Network.RememberWorkOrder(id, order);
-            return order;
-        }
-
-        public RoadSectionState StateOf(RoadSectionId id) => Network.Section(id).Condition.State;
-
-        // What a player does: look at the edit and confirm what was seen.
-        public CommandOutcome Move(RoadNodeId node, Mm2 to) =>
-            Send(new MoveNodeCommand(node, to, _move.Preview(node, to).Fingerprint()));
-
-        public CommandOutcome Send<T>(T command)
-            where T : struct, ICommand<RoadNetwork>
-        {
-            var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_sent);
-            _queue.Enqueue(ticket, command);
-            _queue.ApplyPending(_sent);
-
-            Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
-            return outcome;
-        }
-
-        // What the network says of one section and of its nodes.
-        public ulong HashOf(RoadSectionId id)
-        {
-            var writer = new CanonicalWriter();
-            var section = Network.Section(id);
-            writer.Write(section.Road.Value);
-            writer.Write(section.WidthMm);
-            writer.Write((byte)section.Condition.State);
-            foreach (var node in new[] { section.Start, section.End })
-            {
-                writer.Write(node.Value);
-                writer.Write(Network.Node(node).Position.X);
-                writer.Write(Network.Node(node).Position.Z);
-                writer.Write(Network.Node(node).HeightTenthMm);
-            }
-
-            foreach (var vertex in Network.Axis(id).Span)
-            {
-                writer.Write(vertex.X);
-                writer.Write(vertex.Z);
-            }
-
-            writer.Write(Network.WorkOrderOf(id)?.Value ?? 0);
-            return writer.ComputeHash();
-        }
-
-        public ulong StateHash()
-        {
-            var writer = new CanonicalWriter();
-            Network.WriteState(writer, new RoadTypes());
-            foreach (var (order, state) in Orders.States)
-            {
-                writer.Write(order);
-                writer.Write((byte)state);
-            }
-
-            return writer.ComputeHash();
-        }
-
-        private static TerrainGrid Terrain(Func<int, int, int> heightAt)
-        {
-            const int CellMm = 2_000;
-            var shape = new GridShape(Side, Side, chunkSideCells: 32);
-            var surface = Enumerable.Range(0, shape.CellCount)
-                .Select(cell => Ground + heightAt(
-                    (cell % Side * CellMm) + (CellMm / 2), (cell / Side * CellMm) + (CellMm / 2)))
-                .ToArray();
-
-            return new TerrainGrid(new InitialTerrain
-            {
-                Shape = shape,
-                SubstrateIds = ["silt"],
-                Surface = surface,
-                ReferenceSurface = surface,
-                TopLayerSubstrate = new byte[shape.CellCount],
-                BottomSubstrate = new byte[shape.CellCount],
-                BottomTop = surface.Select(level => level - (10 * Metre)).ToArray(),
-                Occupancy = new byte[shape.CellCount],
-            });
-        }
-    }
-
-    private sealed class RoadTypes : IContentTable<int>
-    {
-        public int Count => 2;
-
-        public bool Contains(int id) => id is 0 or 1;
-
-        public int IdOf(string textId) => 0;
-
-        public int Get(int id) => id;
-
-        public string TextIdOf(int id) => id == 0 ? "dirt_road" : "footbridge";
-
-        public string OriginOf(int id) => "base";
     }
 }
