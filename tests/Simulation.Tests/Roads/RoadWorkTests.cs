@@ -198,7 +198,7 @@ public sealed class RoadWorkTests
         public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
             throw new NotSupportedException();
 
-        public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
             throw new NotSupportedException();
     }
 

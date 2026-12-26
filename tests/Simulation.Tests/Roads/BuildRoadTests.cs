@@ -780,8 +780,8 @@ public sealed class BuildRoadTests
         public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
             port.AskedOf(order, strip);
 
-        public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) =>
-            port.CanReplace(requests);
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            port.RejectionToReplace(requests);
     }
 
     private sealed class Game

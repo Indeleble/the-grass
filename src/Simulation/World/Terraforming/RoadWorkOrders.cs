@@ -85,9 +85,12 @@ public interface IRoadWorkOrderReader
     /// <param name="strip">The cells under the width of the segment.</param>
     RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip);
 
-    /// <summary>Whether the requests can be confirmed one after another once the orders they replace are given up.
-    /// </summary>
-    bool CanReplace(IReadOnlyList<RoadOrderRequest> requests);
+    /// <summary>Why the requests cannot be confirmed one after another once the orders they replace are given up;
+    /// <see cref="ReasonCode.None"/> if they can.</summary>
+    ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests);
+
+    /// <summary>Whether <see cref="RejectionToReplace"/> finds nothing.</summary>
+    bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) => RejectionToReplace(requests) == ReasonCode.None;
 
     /// <summary>The earthworks as they are for whoever replaces those orders: the ones not begun count as given up. One
     /// that has begun is in the way, for its closing is not yet absorbed by the new works (roads, rule 11; story 118).
@@ -338,7 +341,7 @@ public sealed class RoadWorkOrders(
             atNodes.Contains(level.Cell) && !drawn.Contains(level.Cell) && !laid.Contains(level));
     }
 
-    public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests)
+    public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests)
     {
         // The other orders are only in the way by their cells, so what each request takes is all the later ones need.
         var taken = new List<(WorkOrders.RoadTie Road, HashSet<CellIndex> Cells)>();
@@ -346,17 +349,22 @@ public sealed class RoadWorkOrders(
         {
             var evaluation = EvaluateAt(
                 validation, SiteOf(request), request.Surface.AsSpan(), request.Platforms, out var site);
-            if (!evaluation.IsBuildable || taken.Exists(earlier => evaluation.Footprint.Any(
+            if (!evaluation.IsBuildable)
+            {
+                return evaluation.Reason;
+            }
+
+            if (taken.Exists(earlier => evaluation.Footprint.Any(
                 cell => earlier.Cells.Contains(cell) && !earlier.Road.GoesWith(cell, site))))
             {
-                return false;
+                return WorkOrderRejections.OverlapsWorkOrder;
             }
 
             taken.Add((
                 new(request.Group.Value, WorkOrders.RoadTie.CellsOf(request.Nodes)), [.. evaluation.Footprint]));
         }
 
-        return true;
+        return ReasonCode.None;
     }
 
     internal static long CommitGroupOf(RoadGroupId group) => RoadCommitGroups | group.Value;

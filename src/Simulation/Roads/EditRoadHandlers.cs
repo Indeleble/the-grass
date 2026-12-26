@@ -32,12 +32,18 @@ public sealed class MoveNodeHandler(
         var move = new NodeMove(node, to);
         if (_again.Of(sections, move) is { } again)
         {
-            // With the roads beside them that give up their orders, which are not in the way of the new ones.
-            var fits = orders.CanReplace(
-                [.. _again.RequestsOf(again, ProvisionalNode).Where(request => !request.Surface.IsEmpty)]);
-            evaluator.EvaluateFirst(
-                sections.Count, again.Plan, again.Readers, evaluation, fits ? null : ClassedReason.NotBuildable(
-                    RoadPlanReasons.EarthworksRejected, WorkOrderRejections.OverlapsWorkOrder.Id));
+            evaluator.EvaluateFirst(sections.Count, again.Plan, again.Readers, evaluation, null);
+
+            // Each part that cannot be built says why. Only if all can is the move rehearsed as a whole, with the
+            // roads beside them that give up their orders, which are not in the way of the new ones.
+            if (RoadPlanLimits.IsConfirmable(evaluation) && RejectionOf(again) is var rejection
+                && rejection != ReasonCode.None)
+            {
+                evaluation = new PlanEvaluation();
+                evaluator.EvaluateFirst(
+                    sections.Count, again.Plan, again.Readers, evaluation,
+                    ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
+            }
         }
         else if (RoadSectionsAgain.PlanOf(sections, move) is { } plan)
         {
@@ -49,6 +55,9 @@ public sealed class MoveNodeHandler(
 
         return evaluation;
     }
+
+    private ReasonCode RejectionOf(PlannedAgain again) => orders.RejectionToReplace(
+        [.. _again.RequestsOf(again, ProvisionalNode).Where(request => !request.Surface.IsEmpty)]);
 
     public CommandResult Validate(in MoveNodeCommand command, in CommandContext context)
     {

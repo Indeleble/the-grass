@@ -837,8 +837,8 @@ public sealed class EditRoadTests
         public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
             throw new NotSupportedException();
 
-        public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) =>
-            true;
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            ReasonCode.None;
     }
 
     private sealed class Game

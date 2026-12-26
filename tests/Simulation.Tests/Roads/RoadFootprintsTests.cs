@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
@@ -221,7 +222,7 @@ public sealed class RoadFootprintsTests
         public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
             throw new NotSupportedException();
 
-        public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
             throw new NotSupportedException();
     }
 }
