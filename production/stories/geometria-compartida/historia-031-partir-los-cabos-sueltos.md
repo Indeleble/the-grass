@@ -1,6 +1,7 @@
 # Historia 031: Partir `LooseEnds.cs`
 
-> **Épica**: geometria-compartida · **Estado**: Lista (2026-12-26; contar archivos al repartir: 2 previstos) · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
+> **Épica**: geometria-compartida · **Estado**: En curso (2026-12-26; contar archivos al repartir: 2 previstos) · **Capa**: Núcleo · **Tipo**: Lógica (refactor sin cambio de comportamiento) · **Estimación**: S
+> **Rama**: sesion/r850-geo-031 · **Última actualización**: 2026-12-26
 
 ## Contexto
 ADR-0016. La 079b-6 dejó `LooseEnds.cs` en unas 360 líneas, por encima de las 300 orientativas (revisión previa de la 079b, m10). No cabe en la 029.
