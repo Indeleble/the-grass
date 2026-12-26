@@ -50,6 +50,11 @@ public sealed partial class HerbaceousLayer
 
     public double EffectiveMoisturePctAt(CellIndex cell) => MoisturePct(_effectiveMoisture[cell.Value]);
 
+    // For whoever reads the whole map: one question per cell costs too much there.
+    internal ReadOnlySpan<ushort> CoversFrom(CellIndex first, int count) => _cover.AsSpan(first.Value, count);
+
+    internal ReadOnlySpan<ushort> DriesFrom(CellIndex first, int count) => _dry.AsSpan(first.Value, count);
+
     public void SetEffectiveMoisturePct(CellIndex cell, double percent)
     {
         ThrowIfNotAMoisture(percent);

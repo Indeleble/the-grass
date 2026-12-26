@@ -222,7 +222,7 @@ public sealed class HerbaceousPublisherTests(ITestOutputHelper output)
         public View(GridShape shape, HerbaceousLayer? layer = null)
         {
             Layer = layer ?? new HerbaceousLayer(shape);
-            _registry.Register(new HerbaceousPublisher(Layer, _changes));
+            _registry.Register(new HerbaceousPublisher(Layer, _changes, new PooledPartitionRunner(4)));
         }
 
         public HerbaceousLayer Layer { get; }
@@ -261,6 +261,8 @@ public sealed class HerbaceousPublisherTests(ITestOutputHelper output)
 
         public Sent Whole()
         {
+            // As a game handed over does: it may not have run a step.
+            _registry.StandAt(PublicationFakes.ContextOf(Step));
             _registry.View.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
             Assert.True(_registry.PublishBetweenSteps());
             var publication = PublicationFakes.Take(_registry.View);
