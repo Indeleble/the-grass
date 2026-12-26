@@ -33,7 +33,7 @@ En serie con la 027 y la 029 (mismos tipos).
 - Lentas de `Geometry`: 44 superados, 0 fallan.
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, sin infracciones; los mismos que anota montaje-041 el 2026-12-26.
 
-**Deuda** (`comprobar-deuda.ps1`): ninguna EXACTA; las 30 de carpeta no se refieren al código movido.
+**Deuda** (`comprobar-deuda.ps1`): 4 EXACTA, todas de `JunctionBuilder.cs`, donde solo cambian las dos llamadas de `Prepare`. TD-213, TD-214 y TD-247 ya tienen historia (027, 028 y 029). TD-215 sigue en «Espera» con un disparador (la red de caminos como estado) que parece cumplido: lo comprueba la principal. Las de carpeta no se refieren al código movido.
 
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso del revisor independiente) · Archivos: `LooseEnds.cs`, `LooseEndCorners.cs`, `JunctionBuilder.cs`
