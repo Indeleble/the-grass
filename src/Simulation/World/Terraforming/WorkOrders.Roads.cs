@@ -9,7 +9,12 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>The road an order is of and the nodes its segment ends at; the default value is no road.</summary>
-internal readonly record struct RoadSite(RoadGroupId Group, ImmutableArray<RoadNodeCells> Nodes = default);
+/// <param name="Without">The orders given up for this one, which count as gone already.</param>
+internal readonly record struct RoadSite(
+    RoadGroupId Group, ImmutableArray<RoadNodeCells> Nodes = default, ImmutableArray<WorkOrderId> Without = default)
+{
+    public bool Counts(WorkOrderId order) => Without.IsDefaultOrEmpty || !Without.Contains(order);
+}
 
 // What the orders say to each other: overlap, the groups of the roads and the nodes they share
 // (terraforming, rules 9 and 11; roads, rule 6).
@@ -36,14 +41,15 @@ public sealed partial class WorkOrders : IWorkOrderSites
             return;
         }
 
-        _nodeCells[row] =
-        [
-            .. nodes.SelectMany(node => node.Cells.Select(cell => new NodeCell(node.NodeId, cell.Value)))
-                .Distinct()
-                .OrderBy(cell => cell.Node)
-                .ThenBy(cell => cell.Cell),
-        ];
+        _nodeCells[row] = RoadTie.CellsOf(nodes);
     }
+
+    /// <summary>The nodes the order of a road was recorded with; none if there is no such order.</summary>
+    internal ImmutableArray<RoadNodeCells> NodesOf(WorkOrderId order) =>
+        _table.TryGetRow(order, out var row) && !_nodeCells[row].IsDefaultOrEmpty
+            ? [.. _nodeCells[row].GroupBy(cell => cell.Node)
+                .Select(node => new RoadNodeCells(node.Key, [.. node.Select(cell => new CellIndex(cell.Cell))]))]
+            : [];
 
     /// <summary>The cells of the order and the levels its own cuts and fills take them to. An emptying has the
     /// surface as it is and a wall or a demolition a crown, which are no levels of the ground; what closes a
@@ -91,7 +97,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
     {
         foreach (var row in _table.LiveRows)
         {
-            if (IsUnfinishedAt(row, cell) && !GoesWith(row, cell, site))
+            if (IsInTheWayAt(row, cell, site) && !GoesWith(row, cell, site))
             {
                 return true;
             }
@@ -106,7 +112,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
     {
         foreach (var row in _table.LiveRows)
         {
-            if (IsUnfinishedAt(row, cell) && GoesWith(row, cell, site))
+            if (IsInTheWayAt(row, cell, site) && GoesWith(row, cell, site))
             {
                 return true;
             }
@@ -121,7 +127,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
     {
         foreach (var row in _table.LiveRows)
         {
-            if (!IsUnfinishedAt(row, planned.Cell) || !GoesWith(row, planned.Cell, site))
+            if (!IsInTheWayAt(row, planned.Cell, site) || !GoesWith(row, planned.Cell, site))
             {
                 continue;
             }
@@ -163,6 +169,9 @@ public sealed partial class WorkOrders : IWorkOrderSites
     /// road, or the cell is of a node both end at. An order of no road goes with nothing.</summary>
     internal bool GoesWith(WorkOrderId order, CellIndex cell, in RoadSite site) =>
         _table.TryGetRow(order, out var row) && GoesWith(row, cell, site);
+
+    private bool IsInTheWayAt(int row, CellIndex cell, in RoadSite site) =>
+        IsUnfinishedAt(row, cell) && site.Counts(_table.IdAt(row));
 
     private bool GoesWith(int row, CellIndex cell, in RoadSite site) => TieAt(row).GoesWith(cell, site);
 
@@ -236,8 +245,17 @@ public sealed partial class WorkOrders : IWorkOrderSites
     /// whether asked of the state or of what was published.</summary>
     internal readonly record struct RoadTie(long Group, ImmutableArray<NodeCell> NodeCells)
     {
-        /// <summary>Whether the site is of the same road, or the cell is of a node both end at. An order of no road
-        /// goes with nothing.</summary>
+        /// <summary>The cells of some nodes, sorted as a tie keeps them.</summary>
+        public static ImmutableArray<NodeCell> CellsOf(ImmutableArray<RoadNodeCells> nodes) =>
+        [
+            .. nodes.SelectMany(node => node.Cells.Select(cell => new NodeCell(node.NodeId, cell.Value)))
+                .Distinct()
+                .OrderBy(cell => cell.Node)
+                .ThenBy(cell => cell.Cell),
+        ];
+
+        /// <summary>Whether the site is of the same road, or the cell is of a node both end at or where the site cuts
+        /// this road. An order of no road goes with nothing.</summary>
         public bool GoesWith(CellIndex cell, in RoadSite site)
         {
             if (site.Group == default || Group == 0)
@@ -250,15 +268,14 @@ public sealed partial class WorkOrders : IWorkOrderSites
                 return true;
             }
 
-            if (site.Nodes.IsDefault || NodeCells.IsDefault)
+            if (site.Nodes.IsDefault)
             {
                 return false;
             }
 
             foreach (var node in site.Nodes)
             {
-                if (node.Cells.Contains(cell)
-                    && NodeCells.BinarySearch(new NodeCell(node.NodeId, cell.Value), NodeCell.Order) >= 0)
+                if (node.Cells.Contains(cell) && (node.CutGroup.Value == Group || EndsAt(node.NodeId, cell)))
                 {
                     return true;
                 }
@@ -266,6 +283,9 @@ public sealed partial class WorkOrders : IWorkOrderSites
 
             return false;
         }
+
+        private bool EndsAt(long node, CellIndex cell) =>
+            !NodeCells.IsDefault && NodeCells.BinarySearch(new NodeCell(node, cell.Value), NodeCell.Order) >= 0;
     }
 
     // A cell of a node the order ends at, sorted by node and then by cell.

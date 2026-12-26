@@ -15,7 +15,10 @@ public readonly record struct RoadGroupId(long Value);
 
 /// <summary>The cells of a node of the roads: those within half the widest road of it (roads, rule 6).
 /// </summary>
-public readonly record struct RoadNodeCells(long NodeId, ImmutableArray<CellIndex> Cells);
+/// <param name="CutGroup">For a node that splits a road whose works have not begun, that road: its orders go with those
+/// of the node in its cells, although they were confirmed without it. The default value for any other node.</param>
+public readonly record struct RoadNodeCells(
+    long NodeId, ImmutableArray<CellIndex> Cells, RoadGroupId CutGroup = default);
 
 /// <summary>What terraforming needs to know of how far a road segment is. A blocked one keeps what it
 /// was.</summary>
@@ -55,6 +58,16 @@ public interface IRoadFootprintReader
 public sealed record RoadWorkOrderFootprint(
     ImmutableArray<CellIndex> Footprint, ImmutableArray<TargetCell> TargetLevels);
 
+/// <summary>What a road asks of the order of one of its segments.</summary>
+/// <param name="Surface">The level of each cell of the strip.</param>
+/// <param name="Platforms">Those of the junctions the segment reaches; they prevail over the strip.</param>
+/// <param name="Nodes">The nodes the segment ends at.</param>
+public sealed record RoadOrderRequest(
+    RoadGroupId Group,
+    ImmutableArray<TargetCell> Surface,
+    ImmutableArray<JunctionPlatform> Platforms,
+    ImmutableArray<RoadNodeCells> Nodes);
+
 /// <summary>What whoever only reads may ask of the order of a road segment.</summary>
 public interface IRoadWorkOrderReader
 {
@@ -85,6 +98,14 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
     /// </summary>
     /// <exception cref="InvalidOperationException">The order cannot be cancelled.</exception>
     void Cancel(WorkOrderId order);
+
+    /// <summary>What an order that has not begun was asked for, to ask it again of the parts of its segment: its
+    /// levels without its banks, which whoever takes them on makes again.</summary>
+    /// <param name="strip">The cells under the width of the segment.</param>
+    RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip);
+
+    /// <summary>Whether the requests can be confirmed one after another once those orders are given up.</summary>
+    bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests);
 }
 
 /// <summary>The port of <see cref="IRoadWorkOrders"/>.</summary>
@@ -94,6 +115,9 @@ public sealed class RoadWorkOrders(
     // Commit groups are numbered by work order, so the groups of the roads take the upper half: a technical
     // value, never reached by either count.
     private const long RoadCommitGroups = 1L << 62;
+
+    /// <summary>The group of a road not confirmed yet: the last one there is, which no road reaches.</summary>
+    internal static readonly RoadGroupId PlannedGroup = new(RoadCommitGroups - 1);
 
     /// <summary>Whether the order can be built: the validation of any other order, told its group, and the
     /// slope of its platforms.</summary>
@@ -116,12 +140,19 @@ public sealed class RoadWorkOrders(
         RoadGroupId group,
         ReadOnlySpan<TargetCell> surface,
         ImmutableArray<JunctionPlatform> platforms = default,
-        ImmutableArray<RoadNodeCells> nodes = default)
+        ImmutableArray<RoadNodeCells> nodes = default) =>
+        EvaluateAt(validation, new RoadSite(group, nodes), surface, platforms);
+
+    private static WorkOrderEvaluation EvaluateAt(
+        WorkOrderValidation validation,
+        in RoadSite site,
+        ReadOnlySpan<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(group.Value, nameof(group));
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(group.Value, RoadCommitGroups, nameof(group));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(site.Group.Value, nameof(site));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(site.Group.Value, RoadCommitGroups, nameof(site));
         var area = JunctionPlatform.Lay(surface, platforms, validation.Shape);
-        var evaluation = validation.Evaluate(area, road: new RoadSite(group, nodes));
+        var evaluation = validation.Evaluate(area, road: site);
 
         // What is in the way comes before what the shape of the order lacks.
         var isTooSteep = !platforms.IsDefault && platforms.Any(platform => platform.IsTooSteep);
@@ -164,6 +195,64 @@ public sealed class RoadWorkOrders(
         }
 
         cancellation.Cancel(order);
+    }
+
+    public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip)
+    {
+        if (!orders.TryGetRoadFootprint(order, out var footprint))
+        {
+            throw new InvalidOperationException($"There is no work order {order.Value}.");
+        }
+
+        var site = new RoadSite(orders.RoadGroupOf(order), orders.NodesOf(order), [order]);
+        var held = footprint.Footprint.ToHashSet();
+        var levels = footprint.TargetLevels.ToDictionary(target => target.Cell, target => target.Target);
+
+        // A cell of the strip without a level stays as the ground is, unless another order of the road takes it.
+        TargetCell[] onTheStrip =
+        [
+            .. strip.Where(cell => held.Contains(cell)
+                    && (levels.ContainsKey(cell) || !orders.IsOfEarlierSegment(cell, site)))
+                .Select(cell => new TargetCell(cell, levels.GetValueOrDefault(cell, validation.Terrain.Surface(cell)))),
+        ];
+        var platforms = LevelsBeyond(onTheStrip, footprint.TargetLevels);
+
+        return new(
+            site.Group, [.. onTheStrip.Concat(platforms).OrderBy(target => target.Cell.Value)], [], site.Nodes);
+    }
+
+    // The levels off the strip that are not its banks: those of the junctions the segment already reached.
+    private IEnumerable<TargetCell> LevelsBeyond(TargetCell[] strip, ImmutableArray<TargetCell> levels)
+    {
+        var walls = new StandingWalls(validation.Shape, StandingWalls.Finished(orders));
+        var laid = TargetSurface.Of(
+                validation.Terrain, validation.Substrates, validation.Parameters.MaxBatterWidthM, strip, walls)
+            .Cells.Select(planned => new TargetCell(planned.Cell, planned.Target))
+            .ToHashSet();
+        var drawn = strip.Select(target => target.Cell).ToHashSet();
+
+        return levels.Where(level => !drawn.Contains(level.Cell) && !laid.Contains(level));
+    }
+
+    public bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests)
+    {
+        // The other orders are only in the way by their cells, so what each request takes is all the later ones need.
+        var taken = new List<(WorkOrders.RoadTie Road, HashSet<CellIndex> Cells)>();
+        foreach (var request in requests)
+        {
+            var site = new RoadSite(request.Group, request.Nodes, givenUp);
+            var evaluation = EvaluateAt(validation, site, request.Surface.AsSpan(), request.Platforms);
+            if (!evaluation.IsBuildable || taken.Exists(earlier => evaluation.Footprint.Any(
+                cell => earlier.Cells.Contains(cell) && !earlier.Road.GoesWith(cell, site))))
+            {
+                return false;
+            }
+
+            taken.Add((
+                new(request.Group.Value, WorkOrders.RoadTie.CellsOf(request.Nodes)), [.. evaluation.Footprint]));
+        }
+
+        return true;
     }
 
     internal static long CommitGroupOf(RoadGroupId group) => RoadCommitGroups | group.Value;

@@ -77,7 +77,7 @@ public sealed class BuildRoadTests
         var game = new Game();
         var plan = Plan(Along(new(40_000, 100_000), new(80_000, 100_000)));
         var seen = game.Preview(plan).Fingerprint();
-        game.Build(Plan(Along(new(60_000, 80_000), new(60_000, 120_000))));
+        game.Build(Plan(Along(new(40_000, 103_000), new(80_000, 103_000))));
         var before = game.StateHash();
 
         var outcome = game.Send(plan, seen);
@@ -776,6 +776,12 @@ public sealed class BuildRoadTests
         public bool CanCancel(WorkOrderId order) => port.CanCancel(order);
 
         public void Cancel(WorkOrderId order) => port.Cancel(order);
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            port.AskedOf(order, strip);
+
+        public bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests) =>
+            port.CanReplace(givenUp, requests);
     }
 
     private sealed class Game

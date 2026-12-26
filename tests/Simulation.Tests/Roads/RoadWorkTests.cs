@@ -194,6 +194,12 @@ public sealed class RoadWorkTests
             Cancelled.Add(order.Value);
             States[order.Value] = WorkOrderState.Cancelled;
         }
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FakePlants : IRoadPlants

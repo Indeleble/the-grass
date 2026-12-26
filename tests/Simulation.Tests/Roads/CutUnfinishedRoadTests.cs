@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Commands;
@@ -55,9 +54,8 @@ public sealed class CutUnfinishedRoadTests
         var first = game.Lay(Along(West, East));
         Assert.Equal(isHillside, game.Network.WorkOrderOf(first) is not null);
 
-        var outcome = game.Build(Along(new(CrossingX, 14_000), new(CrossingX, endZ)));
+        var outcome = game.MustBuild(Along(new(CrossingX, 14_000), new(CrossingX, endZ)));
 
-        Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id}");
         Assert.Equal(RoadSectionState.Split, game.StateOf(first));
         var parts = game.PartsOf(first);
         Assert.Equal(2, parts.Count);
@@ -78,7 +76,7 @@ public sealed class CutUnfinishedRoadTests
         var first = game.Lay(Along(West, East));
         var old = Assert.NotNull(game.Network.WorkOrderOf(first));
 
-        Assert.True(game.Build(Along(new(CrossingX, 14_000), new(CrossingX, 50_000))).Applied);
+        game.MustBuild(Along(new(CrossingX, 14_000), new(CrossingX, 50_000)));
 
         Assert.Equal(WorkOrderState.Cancelled, game.OrderStateOf(old));
         Assert.DoesNotContain(game.SegmentsOf(old), segment => segment.IsClosing);
@@ -99,12 +97,15 @@ public sealed class CutUnfinishedRoadTests
         var game = new Game((x, _) => x is > 14_000 and < 24_000 ? 5 * Metre / 2 : 0);
         var first = game.Lay(Graded(West, East, Ground - (Metre / 10)));
         var before = game.TargetsOf([Assert.NotNull(game.Network.WorkOrderOf(first))]);
+        var plan = Graded(new(44_000, 14_000), new(44_000, 50_000), Ground - (Metre / 10));
+        var platform = Assert.Single(game.Surface(plan).Platforms).Cells;
 
-        Assert.True(game.Build(Graded(new(44_000, 14_000), new(44_000, 50_000), Ground - (Metre / 10))).Applied);
+        game.MustBuild(plan);
 
         var after = game.TargetsOf(game.PartsOf(first).Select(part => game.Network.WorkOrderOf(part.Id)).OfType<WorkOrderId>());
-        Assert.Contains(before, target => Math.Abs((target.Cell.Value / Game.Side * 2_000) + 1_000 - AcrossZ) > Width / 2);
-        Assert.Equal(before, after);
+        Assert.Contains(before, target => Math.Abs(Game.CentreOf(target.Cell).Z - AcrossZ) > Width / 2);
+        Assert.Equal(
+            before.Where(target => !platform.Contains(target.Cell)), after.Where(target => !platform.Contains(target.Cell)));
     }
 
     // CA-H114-3
@@ -112,9 +113,9 @@ public sealed class CutUnfinishedRoadTests
     public void Build_AcrossARoadNotStarted_IsBuiltInTheValidationMode()
     {
         var game = new Game(Eastwards);
-        var first = game.Lay(Sloped(West, East, Ground + West.X - 3_000, Ground + East.X - 3_000));
+        var first = game.Lay(Sloped(West, East, Ground + West.X - 1_000, Ground + East.X - 1_000));
 
-        Assert.True(game.Build(Graded(new(CrossingX, 14_000), new(CrossingX, 50_000), Ground + CrossingX - 3_000)).Applied);
+        game.MustBuild(Graded(new(CrossingX, 14_000), new(CrossingX, 50_000), Ground + CrossingX - 1_000));
         Assert.All(
             game.Live.Select(section => game.Network.WorkOrderOf(section.Id)).OfType<WorkOrderId>(),
             order => Assert.All(game.SegmentsOf(order), segment => Assert.Equal(SegmentTask.Cut, segment.Task)));
@@ -190,34 +191,42 @@ public sealed class CutUnfinishedRoadTests
             Along(new(46_000, 37_000), new(46_000, 56_000)), BuildRoadRejections.NotBuildable, replacement);
     }
 
-    // CA-H114-6: whatever is confirmable is applied without an exception, and what is not is said by the preview.
+    // CA-H114-6: whatever is confirmable is applied without an exception, and what is not is said by the preview. Up to
+    // three roads across the same one, so that some cut its parts and each other.
     [Fact]
     public void Build_AcrossRoadsAtManyAnglesAndSlopes_AppliesWhatThePreviewAccepts()
     {
+        const int Trials = 100;
         var random = new Random(114);
-        var (applied, overlapped) = (0, 0);
-        for (var trial = 0; trial < 120; trial++)
+        var (firstCuts, laterCuts, overlapped) = (0, 0, 0);
+        for (var trial = 0; trial < Trials; trial++)
         {
             var (east, south) = (random.Next(-200, 201), random.Next(-200, 201));
             var game = new Game((x, z) => (int)(((long)x * east / 100) + ((long)z * south / 100)));
-            var first = game.Lay(Along(West, East, random.Next(1_500, 4_001)));
-            var plan = CrossingOf(random);
-            var evaluation = game.Preview(plan);
-            var isConfirmable = RoadPlanLimits.IsConfirmable(evaluation);
-            var before = game.Hash();
+            game.Lay(Along(West, East, random.Next(1_500, 4_001)));
+            for (var crossing = 0; crossing < 3; crossing++)
+            {
+                var plan = CrossingOf(random);
+                var evaluation = game.Preview(plan);
+                var before = game.Hash();
 
-            var outcome = game.Build(plan);
+                var outcome = game.Build(plan);
 
-            var described = $"trial {trial}: slopes {east} and {south}, {string.Join(" ", plan.Sections[0].Stroke.Points.ToArray())}";
-            Assert.True(isConfirmable == outcome.Applied, $"{described}: {outcome.Reason.Id}");
-            Assert.True(outcome.Applied || before == game.Hash(), described);
-            applied += outcome.Applied && game.StateOf(first) == RoadSectionState.Split ? 1 : 0;
-            overlapped += OverlapsAnOrder(evaluation) ? 1 : 0;
+                var described = $"trial {trial}.{crossing}: slopes {east} and {south}, {string.Join(" ", plan.Sections[0].Stroke.Points.ToArray())}";
+                Assert.True(RoadPlanLimits.IsConfirmable(evaluation) == outcome.Applied, $"{described}: {outcome.Reason.Id}");
+                Assert.True(outcome.Applied || before == game.Hash(), described);
+                overlapped += OverlapsAnOrder(evaluation) ? 1 : 0;
+                if (outcome.Applied)
+                {
+                    _ = crossing == 0 ? firstCuts++ : laterCuts++;
+                }
+            }
         }
 
-        // Not an empty check: most of them can be built.
-        Assert.InRange(applied, 40, 120);
-        Assert.InRange(overlapped, 0, 40);
+        // Not an empty check: most of the first crossings can be built, and some of the later ones.
+        Assert.InRange(firstCuts, Trials / 2, Trials);
+        Assert.InRange(laterCuts, Trials / 10, 2 * Trials);
+        Assert.InRange(overlapped, 1, 3 * Trials);
     }
 
     // CA-H114-6: the banks of a deep trench reach the strip of the road it crosses, outside the cells of the node.
@@ -242,11 +251,26 @@ public sealed class CutUnfinishedRoadTests
         var game = new Game(Hillside);
         var first = game.Lay(Along(West, East));
 
-        Assert.True(game.Build(Along(new(24_700, 14_000), new(24_700, 50_000))).Applied);
-        Assert.True(game.Build(Along(new(39_300, 14_000), new(39_300, 50_000))).Applied);
+        game.MustBuild(Along(new(24_700, 14_000), new(24_700, 50_000)));
+        game.MustBuild(Along(new(39_300, 14_000), new(39_300, 50_000)));
 
         Assert.Equal(3, game.PartsOf(first).Count);
         Assert.Equal(7, game.Live.Count());
+    }
+
+    // CA-H114-6: a road that cuts two not begun beside their node makes one junction of the three, and the parts of
+    // each of them lay its platform over the parts of the other.
+    [Fact]
+    public void Build_AcrossTwoRoadsNotStartedBesideTheirNode_SplitsBoth()
+    {
+        var game = new Game(Hillside);
+        var first = game.Lay(Along(West, East));
+        var second = new RoadId(game.MustBuild(Along(new(32_000, 14_000), new(32_000, AcrossZ))).ResultValue);
+
+        game.MustBuild(Along(new(20_000, 16_000), new(48_000, 44_000)));
+
+        Assert.Equal(3, game.PartsOf(first).Count);
+        Assert.Equal(2, game.Live.Count(section => section.Road == second));
     }
 
     // CA-H114-8
@@ -255,7 +279,7 @@ public sealed class CutUnfinishedRoadTests
     {
         var game = new Game(Hillside);
         game.Lay(Along(West, East));
-        Assert.True(game.Build(Along(new(CrossingX, 14_000), new(CrossingX, 50_000))).Applied);
+        game.MustBuild(Along(new(CrossingX, 14_000), new(CrossingX, 50_000)));
 
         var loaded = game.SavedAndLoaded();
         game.Run(StepsToBuild);
@@ -275,7 +299,7 @@ public sealed class CutUnfinishedRoadTests
         var middle = (game.HeightAtStart(first) + game.HeightAtEnd(first)) / 2;
         Assert.True(Math.Abs(platform.Plane.HeightAt(new(CrossingX, AcrossZ)) - middle) > Metre / 10);
 
-        Assert.True(game.Build(plan).Applied);
+        game.MustBuild(plan);
         game.Run(StepsToBuild);
 
         Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
@@ -354,10 +378,19 @@ public sealed class CutUnfinishedRoadTests
         /// <summary>The only section of a road built where nothing was.</summary>
         public RoadSectionId Lay(RoadPlan plan)
         {
-            var outcome = Build(plan);
-            Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id}");
+            var outcome = MustBuild(plan);
 
             return Assert.Single(Network.SectionsOf(new RoadId(outcome.ResultValue)).ToArray());
+        }
+
+        public CommandOutcome MustBuild(RoadPlan plan)
+        {
+            var reasons = Preview(plan).Parts.SelectMany(part => part.Reasons)
+                .Select(reason => $"{reason.Code}({string.Join(",", reason.Parameters)})");
+            var outcome = Build(plan);
+            Assert.True(outcome.Applied, $"rejected: {outcome.Reason.Id} {string.Join(" ", reasons)}");
+
+            return outcome;
         }
 
         public PlanEvaluation Preview(RoadPlan plan) => Preview(plan, new RoadStateReaders(Network, _session.Terrain, Port));

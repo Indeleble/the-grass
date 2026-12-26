@@ -249,16 +249,18 @@ internal sealed partial class RoadPlanChecks
         || point.X > (long)_shape.WidthCells * GridResolve.CellSizeMm
         || point.Z > (long)_shape.HeightCells * GridResolve.CellSizeMm;
 
-    // A T or an X on a section whose works are not over, or that is waiting to be replaced, is not built
-    // (D78): splitting it would leave the parts waiting for the replacement and the new road without its junction.
+    // A T or an X on a section whose works have begun, or that is waiting to be replaced, is not built (D78): splitting
+    // it would leave the parts waiting for the replacement and the new road without its junction. One not begun is
+    // split, and its order with it (roads rule 11), unless it is what replaces another section.
+    // [PREGUNTA: aplicada la recomendada] That one stays: which of its parts would retire the old section is not decided.
     private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop)
     {
         var ends = new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] };
         var cuts = ends.Where(end => end.Kind == RoadStopKind.OnSection)
             .Select(end => _roads.Section(new RoadSectionId(end.EntityId)));
 
-        return cuts.Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
-                or RoadSectionState.UnderConstruction or RoadSectionState.Blocked)
+        return cuts.Where(cut => cut.Condition.State is RoadSectionState.UnderConstruction or RoadSectionState.Blocked
+                || (cut.Condition.State == RoadSectionState.ConfirmedNotStarted && IsReplacing(cut)))
             .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value))
             .Concat(JoinsOfReplacedRoads(cuts, ends));
     }
@@ -271,17 +273,26 @@ internal sealed partial class RoadPlanChecks
             .DistinctBy(replaced => replaced.Id)
             .Select(replaced => ClassedReason.NotBuildable(RoadPlanReasons.RoadBeingReplaced, replaced.Id.Value));
 
+    // A capture does not say what replaces what, but a replacement keeps the road and the other node of the old section.
+    private bool IsReplacing(RoadSection works) => new[] { works.Start, works.End }.Any(node => LiveAt(node).Any(
+        road => IsBeingReplaced(road) && road.Road == works.Road));
+
     private static bool IsBeingReplaced(RoadSection road) => road.Condition.State == RoadSectionState.BeingReplaced;
 
     private IEnumerable<RoadSection> OnlyReplacedAt(RoadStop node)
     {
-        var id = new RoadNodeId(node.EntityId);
-        var live = _roads.SectionsNear(new(node.Position.X - 1, node.Position.Z - 1), new(node.Position.X + 1, node.Position.Z + 1))
-            .Select(_roads.Section)
-            .Where(road => road.Start == id || road.End == id)
-            .ToList();
+        var live = LiveAt(new(node.EntityId));
 
         return live.All(IsBeingReplaced) ? live : [];
+    }
+
+    private List<RoadSection> LiveAt(RoadNodeId node)
+    {
+        var at = _roads.Node(node).Position;
+
+        return [.. _roads.SectionsNear(new(at.X - 1, at.Z - 1), new(at.X + 1, at.Z + 1))
+            .Select(_roads.Section)
+            .Where(road => road.Start == node || road.End == node)];
     }
 
     private StripSource StripSourceOf(int section) => new(

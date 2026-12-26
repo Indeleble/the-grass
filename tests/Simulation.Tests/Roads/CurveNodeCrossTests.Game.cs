@@ -133,7 +133,7 @@ internal sealed class CurveNodeGame
 
     public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
 
-    /// <summary>Every section whose works have not started, finished: a plan may only cut a finished road.</summary>
+    /// <summary>Every section whose works have not started, finished: the port of these tests cannot split an order.</summary>
     public void FinishAll()
     {
         foreach (var id in Network.SectionIds.Where(id => Network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted).ToList())
@@ -233,6 +233,12 @@ internal sealed class CurveNodeGame
             _states.TryGetValue(order.Value, out var state) && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
 
         public void Cancel(WorkOrderId order) => _states[order.Value] = WorkOrderState.Cancelled;
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests) =>
+            throw new NotSupportedException();
     }
 
     private sealed class RoadTypes : IContentTable<int>
