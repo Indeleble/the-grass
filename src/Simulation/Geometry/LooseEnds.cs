@@ -4,9 +4,9 @@ using System.Collections.Generic;
 namespace TheGrass.Simulation.Geometry;
 
 /// <summary>
-/// A junction with roads that end loose before their corners do (stories herramientas-de-trazado 079b-4 and 079b-6). The
-/// platform takes them whole: it is the outline of the bands of all of them, of the start of the roads that go on and of
-/// the corners that fit between them, however many there are.
+/// A junction of fused nodes, or with roads that end loose before their corners do (stories herramientas-de-trazado 079b-4
+/// and 079b-6). The platform is the outline of all it takes together, whatever the angles and however many there are: the
+/// loose roads whole, the start of the ones that go on, the corners that fit between them and the road between the nodes.
 /// </summary>
 internal static class LooseEnds
 {
@@ -185,15 +185,42 @@ internal static class LooseEnds
     // The corner and all there is between it and the nodes.
     private static Mm2[] SectorOf(BranchAxis axis, BranchAxis next, Corner corner)
     {
-        var sector = new List<Mm2> { axis.Node };
         var (reach, nextReach) = ((long)corner.Reach, (long)corner.NextReach);
-        axis.AddEdge(sector, 0, reach, BranchSide.Left);
-        sector.AddRange(JunctionBuilder.Arc(
-            axis.PointAt(reach, BranchSide.Left), next.PointAt(nextReach, BranchSide.Right), corner.SagittaMm));
-        next.AddEdge(sector, nextReach, 0, BranchSide.Right);
+        var arc = JunctionBuilder.Arc(
+            axis.PointAt(reach, BranchSide.Left), next.PointAt(nextReach, BranchSide.Right), corner.SagittaMm);
+
+        // An end of the arc from the node outwards is on its road, which the platform takes anyway.
+        for (var i = reach < 0 ? 0 : 1; i < (nextReach < 0 ? arc.Length : arc.Length - 1); i++)
+        {
+            arc[i] = KeptOffTheFarSide(arc[i], axis.Node, next.Node);
+        }
+
+        var sector = new List<Mm2> { axis.Node };
+        axis.AddEdge(sector, 0, Math.Max(reach, 0), BranchSide.Left);
+        sector.AddRange(arc);
+        next.AddEdge(sector, Math.Max(nextReach, 0), 0, BranchSide.Right);
         sector.Add(next.Node);
 
         return [.. sector];
+    }
+
+    // Roads that open meet behind the road between their nodes, and there a corner may dip past it: between the nodes it
+    // stays on this side, their right, and no further than the line that joins them.
+    private static Mm2 KeptOffTheFarSide(Mm2 point, Mm2 from, Mm2 to)
+    {
+        if (from == to || Predicates.Orientation(from, to, point) <= 0)
+        {
+            return point;
+        }
+
+        Int128 along = Predicates.Dot(from, to, point);
+        Int128 whole = Predicates.Dot(from, to, to);
+
+        return along <= 0 || along >= whole
+            ? point
+            : new(
+                Exact.ToGrid(from.X + Exact.Rounded(((Int128)to.X - from.X) * along, whole)),
+                Exact.ToGrid(from.Z + Exact.Rounded(((Int128)to.Z - from.Z) * along, whole)));
     }
 
     private static Mm2[] BetweenNodes(Mm2 from, Mm2 to, int halfWidthMm)

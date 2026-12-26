@@ -61,6 +61,12 @@ public static class JunctionBuilder
     internal static JunctionDraft? Prepare(
         long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
     {
+        // Only the outline of everything together covers the road between fused nodes whatever the angles of the others.
+        if (Array.Exists(ring, axis => axis.Node != ring[0].Node))
+        {
+            return LooseEnds.Prepare(platformId, ring, shape, innerHalfWidthMm, out reason);
+        }
+
         var draft = PrepareWithAStripEach(platformId, ring, shape, innerHalfWidthMm, out reason);
         var hasNoRoom = draft is null
             ? reason == JunctionLimits.OverlapReason
@@ -140,9 +146,7 @@ public static class JunctionBuilder
                 return null;
             }
 
-            corners[i] = onTop[i] || ring[i].Node == next.Node
-                ? corner
-                : SideBySideRoads.ClearOfTheRoadBetween(corner, ring[i], next, innerHalfWidthMm);
+            corners[i] = corner;
             if (ring[i].Node == next.Node && corner.Reach == 0 && corner.NextReach == 0)
             {
                 next.ShareRightEdgeStart(ring[i], shape.ToleranceMm);
