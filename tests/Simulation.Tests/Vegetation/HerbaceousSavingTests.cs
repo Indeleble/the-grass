@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Hashing;
@@ -120,7 +121,7 @@ public sealed class HerbaceousSavingTests
     {
         public SaveHeader Header => throw new NotSupportedException();
 
-        public int[] ResolveContentIds(string table, System.Collections.Generic.IReadOnlyList<string> savedTextIds) =>
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds) =>
             throw new NotSupportedException();
     }
 }
