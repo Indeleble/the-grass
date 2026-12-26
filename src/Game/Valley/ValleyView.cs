@@ -44,7 +44,10 @@ public partial class ValleyView : Node3D
     private PlanMarkModel? _planMarks;
     private WaterSurfaceView _water = null!;
     private Action? _attachWater;
-    private Func<MeshInstance3D>? _skirtSource;
+    private Func<MapSkirt>? _skirtSource;
+    private MapSkirt? _skirt;
+    private SkirtStaleness? _skirtStaleness;
+    private ViewMirror? _mirror;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
     private Action? _writeRoadSample;
@@ -123,7 +126,13 @@ public partial class ValleyView : Node3D
 
     public override void _ExitTree()
     {
+        if (_mirror is not null)
+        {
+            _mirror.ChunkApplied -= _skirtStaleness!.Mark;
+        }
+
         _uploader?.Dispose();
+        _skirt?.Dispose();
         _probe?.Dispose();
 
         // The worker of the plan is the game's (story 063): its lanes are closed and its thread stops with it.
@@ -163,6 +172,9 @@ public partial class ValleyView : Node3D
 #endif
 
         _uploader = new TerrainUploader(_terrain, mirror, source, limits);
+        _mirror = mirror;
+        _skirtStaleness = new SkirtStaleness(layout);
+        mirror.ChunkApplied += _skirtStaleness.Mark;
         var water = new WaterCeilingMirror(layout);
         var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
         _previewWorker = new PreviewWorker();
@@ -182,7 +194,8 @@ public partial class ValleyView : Node3D
         var terrainFeed = TerrainToolFeedOf(game, terrain, _previewWorker, networkTap, capture);
         var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, terrainFeed, capture);
         var roadField = new ValleyRoadField(roads.Field, layout, view.RoadTilesPerFrameMax, _terrain);
-        _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water, roadField);
+        var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
+        _feed = new ValleyTerrainFeed(roadsFeed, mirror, draw, water, roadField);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
@@ -231,16 +244,25 @@ public partial class ValleyView : Node3D
 
     private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
 
-    // Once, after the terrain is built: the skirt copies the edge cells of the replica out to the view distance.
+    // The skirt copies the edge cells of the replica out to the view distance: once the terrain is built, and again when
+    // those cells change. The first build takes the mark left by the full snapshot with it.
     private void BuildSkirt()
     {
-        if (_skirtSource is null || !_feed!.Built)
+        if (!_feed!.Built)
         {
             return;
         }
 
-        AddChild(_skirtSource());
-        _skirtSource = null;
+        var stale = _skirtStaleness!.TakeStale();
+        if (_skirt is null)
+        {
+            _skirt = _skirtSource!();
+            AddChild(_skirt.Node);
+        }
+        else if (stale)
+        {
+            _skirt.Rebuild();
+        }
     }
 
     private static CaptureBuilder CaptureBuilderOf(HostedGame game)
@@ -353,13 +375,17 @@ public partial class ValleyView : Node3D
             _terrain,
             uploadLayout,
             _focus,
-            GetViewport().GetVisibleRect().Size);
+            GetViewport().GetVisibleRect().Size,
+            new RoadTileMeasurement(
+                source.Roads!.Field, uploadLayout.ChunksX, uploadLayout.ChunksZ, view.RoadTilesPerFrameMax),
+            _terrain);
     }
 
-    private sealed class UploaderDraw(TerrainUploader uploader) : ITerrainDraw
+    // While the probe measures, the chunks of the terrain are its own: what arrives stays marked and goes up afterwards.
+    private sealed class UploaderDraw(TerrainUploader uploader, Func<bool> isHeld) : ITerrainDraw
     {
         public void UploadSnapshot() => uploader.UploadSnapshot();
 
-        public int UploadFrame(in UploadFocus focus) => uploader.UploadFrame(in focus);
+        public int UploadFrame(in UploadFocus focus) => isHeld() ? 0 : uploader.UploadFrame(in focus);
     }
 }
