@@ -1,7 +1,7 @@
 # Historia 042: Los neutros de los colonos y el constructor de terraformación
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada (2026-12-26, sesión r838; 3 archivos de producción)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -40,3 +40,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso de r83
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia el hash; va en el soak de la 029.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio
