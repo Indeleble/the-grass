@@ -163,7 +163,7 @@ Informe: `auditoria-spikes-2026-12-19.md`. Dos prototipos con PROCEED (`geometri
 | # | Hueco | Gravedad | Historia o destino | Estado |
 |---|---|---|---|---|
 | H1 | Imán, guías A1-A4, curva, trazo libre y fantasma con uniones: ninguna historia de presentación (la geometría 004, 006, 009-012, 020, 021 está hecha) | serio | historias 038-049 de herramientas-de-trazado (sesión r413) | Cerrado (r856: las historias existen y el trabajo se sigue en sus fichas) |
-| H2 | La red no guarda ni publica las piezas de las uniones: render 022 pinta por eje y ancho, sin plataforma ni esquinas redondeadas | serio | 2 historias: publicar las piezas y render 022b (campo de distancias desde ellas) | Abierto (por escribir) |
+| H2 | La red no guarda ni publica las piezas de las uniones: render 022 pinta por eje y ancho, sin plataforma ni esquinas redondeadas | serio | 2 historias: herramientas 052a y 052b (publicar las piezas) y render 023d (campo de distancias desde ellas) | Abierto (052a y 052b Lista; 023d Bloqueada) |
 | H3 | El aspecto aprobado (borde irregular y textura de tierra, K8) no es criterio de la 023b | medio | criterio nuevo en render 023b | Cerrado (r856: criterio escrito, CA-H023b2-3 en 023b-2) |
 | H4 | Alzado, Sendero y Editar caminos sin historias de pantalla | medio | herramientas-de-trazado, tras H1 (4-6 historias) | Abierto (r856: fila propuesta para la épica, reclamada por r847) |
 | H5 | Canales, conductos y compuertas (S-7 a S-7e, ADR-0020) sin épica | medio | épica aplazada `obras-hidraulicas` | Cerrado (r856: `production/epics/obras-hidraulicas.md` existe) |
@@ -172,7 +172,7 @@ Informe: `auditoria-spikes-2026-12-19.md`. Dos prototipos con PROCEED (`geometri
 | H8 | Guías en Pasarela y al mover un nodo: «propuesta sin probar» sin destino | menor | pregunta en la épica `pasarelas` o fila D | Abierto |
 | H9 | `vida-de-un-colono/INFORME.md` sigue «PENDIENTE DEL USUARIO» aunque el índice lo da por decidido | menor | anotar la decisión en el informe | Cerrado (r856: `prototypes/vida-de-un-colono/INFORME.md:47-49`) |
 | H10 | `prototypes/indice.md` lista 5 de 38 carpetas | menor | índice completo + tabla `## Destino` por spike | Abierto (r856: el índice ya está completo, pero 23 spikes siguen con «Destino completo: no») |
-| H11 | El aspecto de una unión con tramo curvo no se ha visto nunca | menor | captura en CA-H023c-8 (023d) | Abierto (por escribir) |
+| H11 | El aspecto de una unión con tramo curvo no se ha visto nunca | menor | captura en CA-H023c-8 (023d) | Abierto (023d Bloqueada) |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
@@ -271,7 +271,7 @@ Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previ
 Informes: `previa-r556-063.md`, `previa-r543-072.md`, `previa-r553-073.md`, `previa-r545-042.md`, `previa-r549-050.md` (todos APROBADA, 0 abiertos; arreglos hechos en rama).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| P63-1 | `PreviewWorker.Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:20`, vía `HostedGame.RoadWorld`) y en `PlanMarkModel(worker = null)` (`PlanMarkModel.cs:83`): alguien podría volver a dejar un hilo sin dueño sin que un Grep del nombre lo vea | menor | historia S futura que haga obligatorio el trabajador en los dos sitios y que los tests pasen el suyo (2-3 archivos, entre ellos `HostedGame.cs`); sin ficha todavía | Abierto (menor, sin disparador: se escribe al tocar `HostedGame.cs` o `PlanMarkModel.cs`) |
+| P63-1 | `PreviewWorker.Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:20`, vía `HostedGame.RoadWorld`) y en `PlanMarkModel(worker = null)` (`PlanMarkModel.cs:83`): alguien podría volver a dejar un hilo sin dueño sin que un Grep del nombre lo vea | menor | herramientas 106 | Abierto (Lista) |
 | P72-1 | La rampa de unión en curva cerrada se mide en los bordes por la distancia del eje (límite conocido de la 073) | menor | TD-530 | Cerrado (r856: TD-530 cerrada) |
 | P50-1 | Un clic intermedio enganchado a un nodo pierde su ancla al redondearse; el quiebro en modo curva debe redondearse (I6) | medio | CA-H043-5b (043) y CA-H051-7 (051) | Escrito en las fichas |
 
