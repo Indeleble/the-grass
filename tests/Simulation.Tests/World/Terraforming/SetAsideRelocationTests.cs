@@ -279,7 +279,8 @@ public class SetAsideRelocationTests
         public void Cancel(SegmentId segment)
         {
             _orders.Segments.TryGet(segment, out var found);
-            new CancelWorkOrderHandler(_orders, Storage, SurplusMaterials()).Cancel(found.Order);
+            new CancelWorkOrderHandler(_orders, Storage, SurplusMaterials(), TerraformingSamples.Parameters)
+                .Cancel(found.Order);
         }
 
         public void Empty(StockpileId stockpile)

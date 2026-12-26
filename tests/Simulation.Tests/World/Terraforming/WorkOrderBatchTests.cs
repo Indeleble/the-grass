@@ -107,8 +107,8 @@ public class WorkOrderBatchTests
             Stone,
             [first, second],
             [
-                new PlannedSection(first, new Elevation(Ground), new Elevation(Ground + Metre)),
-                new PlannedSection(second, new Elevation(Ground), new Elevation(Ground + Metre)),
+                new PlannedSection(first, new Elevation(Ground), new Elevation(Ground + Metre)) { LengthMm = 2_000 },
+                new PlannedSection(second, new Elevation(Ground), new Elevation(Ground + Metre)) { LengthMm = 2_000 },
             ]);
 
         var order = orders.Create(

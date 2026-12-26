@@ -66,7 +66,7 @@ public sealed class EarthworksPublisherTests
             StepDirection.North,
             0,
             [OfWall],
-            [new PlannedSection(OfWall, new Elevation(Ground), new Elevation(Ground + 100))]);
+            [new PlannedSection(OfWall, new Elevation(Ground), new Elevation(Ground + 100)) { LengthMm = 2_000 }]);
         _walled = _orders.Create(
             [new SegmentDefinition(SegmentTask.Wall, new Duration(1))], [OfWall], [wall], ThirdRoad);
         _orders.JoinNodes(_walled, [new RoadNodeCells(OtherNode, [OfWall])]);

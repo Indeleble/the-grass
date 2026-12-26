@@ -336,7 +336,8 @@ public class RoadWorkOrderTests
             ReleaseStalledEarth.Register(types);
             ApplySegment.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([Works], []));
-            _queue.RegisterHandler(new ReleaseStalledEarthHandler(Orders, _storage, materials));
+            _queue.RegisterHandler(new ReleaseStalledEarthHandler(
+                Orders, _storage, materials, TerraformingSamples.Parameters));
             _queue.RegisterHandler(new ReserveEarthHandler(
                 Terrain,
                 Orders,
@@ -390,7 +391,7 @@ public class RoadWorkOrderTests
             const int stallDays = 1;
             var stalled = new Duration(2 * 86_400_000L);
             _queue.SinkForSystem(Works).Emit(new ReleaseStalledEarthCommand(
-                [.. FillsOf(order).Select(id => new StalledFill(id, stalled))], stallDays));
+                [.. FillsOf(order).Select(id => new StalledSegment(id, stalled))], stallDays));
             _queue.ApplyPending(++_applied);
         }
 

@@ -106,7 +106,8 @@ public sealed class ReserveEarthHandler(
                 orders.Segments.Reserve(segment, reservation);
                 orders.TryMove(segment, SegmentState.Pending);
                 CommittedEarth.Take(orders.Segments, reservation);
-                CommittedEarth.ReleaseIfUnwanted(orders, found.Order, storage, reservations.Materials);
+                CommittedEarth.ReleaseIfUnwanted(
+                    orders, reservations.Parameters, found.Order, storage, reservations.Materials);
                 served++;
             }
             else

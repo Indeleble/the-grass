@@ -20,8 +20,9 @@ namespace TheGrass.Simulation.Tests.World.Terraforming;
 
 public sealed class WorkOrdersSavingTests
 {
-    // Pins the encoding of the hash (CA-T022a-7). Changed on purpose by story 040, which hashes content by text id.
-    private const ulong PinnedHash = 2_317_444_176_730_949_288;
+    // Pins the encoding of the hash (CA-T022a-7). Changed on purpose by story 040, which hashes content by text id,
+    // and by story 050b, which writes the length of each wall section.
+    private const ulong PinnedHash = 8_304_791_397_642_363_678;
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];
@@ -232,7 +233,7 @@ public sealed class WorkOrdersSavingTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(2)]
+    [InlineData(3)]
     public void A_section_of_a_version_it_does_not_know_is_rejected(int version)
     {
         var orders = New();
@@ -250,6 +251,65 @@ public sealed class WorkOrdersSavingTests
         WallsAndAnOpenStep(orders);
 
         Assert.Equal(PinnedHash, Hash(orders));
+    }
+
+    [Fact]
+    public void A_section_keeps_its_length_through_a_save()
+    {
+        var orders = New();
+        var order = orders.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22, lengthMm: 2_309)]);
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(2_309, Assert.Single(WallOf(loaded, order).Sections).LengthMm);
+        Assert.Equal(Hash(orders), Hash(loaded));
+    }
+
+    [Fact]
+    public void The_length_of_a_section_is_part_of_the_hash()
+    {
+        var one = New();
+        one.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22, lengthMm: 2_309)]);
+        var other = New();
+        other.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22, lengthMm: 2_310)]);
+
+        Assert.NotEqual(Hash(one), Hash(other));
+    }
+
+    // The bytes of version 1, written before the sections had a length: two wooden sections facing north-east.
+    [Fact]
+    public void A_save_of_version_one_measures_its_sections_by_their_facing()
+    {
+        const string VersionOne = "0100000004000000776F6F64000000000200000000000000010000000100000000000000000000000000000000000000000000000000000000000000000000000000030000000000000002000000010000000000000002000000000000000100000000000000020000FE0300000000000001000000160000009E13000000000000000100000000000000020000FF0300000000000001000000170000009F130000000000000002000000000000000100000001000000000000000100000000000000020000000002000000160000001700000002000000160000006400000084030000010000000000000017000000640000008403000002000000000000000000000000";
+        var orders = New();
+
+        orders.ImportState(new CanonicalReader(Convert.FromHexString(VersionOne)), 1, NewContext());
+
+        Assert.Equal(
+            [StepGeometry.LengthMm(StepDirection.NorthEast), StepGeometry.LengthMm(StepDirection.NorthEast)],
+            WallOf(orders, new WorkOrderId(1)).Sections.Select(section => section.LengthMm));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void A_section_without_a_length_is_rejected_and_changes_nothing(int lengthMm)
+    {
+        var orders = New();
+        orders.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22, lengthMm)]);
+        var saved = Export(orders);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
+    private static Wall WallOf(WorkOrders orders, WorkOrderId order)
+    {
+        Assert.True(orders.Walls.TryGet(Assert.Single(orders.Walls.Of(order).ToArray()), out var wall));
+        return wall;
     }
 
     private static WorkOrders New() =>
@@ -283,11 +343,11 @@ public sealed class WorkOrdersSavingTests
     private static SegmentDefinition Define(SegmentTask task, int cell) => new(
         task, new Duration(1_000 + cell), [new TargetCell(new CellIndex(cell), new Elevation(5_000 + cell))]);
 
-    private static PlannedWall Planned(byte material, int cell) => new(
+    private static PlannedWall Planned(byte material, int cell, int lengthMm = 2_000) => new(
         StepDirection.North,
         material,
         [new CellIndex(cell)],
-        [new PlannedSection(new CellIndex(cell), new Elevation(100), new Elevation(900))])
+        [new PlannedSection(new CellIndex(cell), new Elevation(100), new Elevation(900)) { LengthMm = lengthMm }])
     {
         FlatCrown = material == 1 ? new Elevation(900) : null,
     };
@@ -366,8 +426,8 @@ public sealed class WorkOrdersSavingTests
             0,
             [new CellIndex(30), new CellIndex(31)],
             [
-                new PlannedSection(new CellIndex(30), new Elevation(100), new Elevation(700)),
-                new PlannedSection(new CellIndex(31), new Elevation(200), new Elevation(800)),
+                new PlannedSection(new CellIndex(30), new Elevation(100), new Elevation(700)) { LengthMm = 2_000 },
+                new PlannedSection(new CellIndex(31), new Elevation(200), new Elevation(800)) { LengthMm = 2_309 },
             ]);
         var half = orders.Create([Define(SegmentTask.Wall, 30), Define(SegmentTask.Wall, 31)], walls: [two]);
         Move(orders, orders.Segments.Of(half)[0], State.InProgress, State.Finished);

@@ -49,7 +49,7 @@ public sealed class SessionTerraformingTests
         Sendable(new CancelWorkOrderCommand(new WorkOrderId(1)));
         Sendable(new ReserveEarthCommand([new SegmentId(1)]));
         Sendable(new ReleaseEndedOrderCommand(new WorkOrderId(1)));
-        Sendable(new ReleaseStalledEarthCommand([new StalledFill(new SegmentId(1), default)], 1));
+        Sendable(new ReleaseStalledEarthCommand([new StalledSegment(new SegmentId(1), default)], 1));
         Sendable(new DemolishWallCommand(new WallId(1)));
         Sendable(new PlaceStockpileCommand([Cell(3, 3)]));
         Sendable(new PrepareStockpileCommand(new StockpileId(1)));
