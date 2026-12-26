@@ -36,17 +36,23 @@ internal static class LooseEnds
                 return (DraftOf(platformId, ring, round, shape.ToleranceMm), null);
             }
 
-            if (!Array.Exists(tooShort, axis => axis.EndsLoose))
+            if (!TakeWholeTheLoose(tooShort))
             {
                 return (null, JunctionLimits.OverlapReason);
             }
-
-            // Without them the corners of the rest may be others.
-            foreach (var axis in Array.FindAll(tooShort, axis => axis.EndsLoose))
-            {
-                axis.TakeWhole();
-            }
         }
+    }
+
+    // Without them the corners of the rest may be others. False when none of the roads ends loose.
+    private static bool TakeWholeTheLoose(BranchAxis[] roads)
+    {
+        var loose = Array.FindAll(roads, axis => axis.EndsLoose);
+        foreach (var axis in loose)
+        {
+            axis.TakeWhole();
+        }
+
+        return loose.Length > 0;
     }
 
     // The strips that are left with those taken whole so far, or null when their corners cannot be drawn.
