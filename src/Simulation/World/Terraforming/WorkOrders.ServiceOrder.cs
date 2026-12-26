@@ -6,6 +6,11 @@ namespace TheGrass.Simulation.World.Terraforming;
 // The order in which the segments are served.
 public sealed partial class WorkOrders
 {
+    // Not state: only so that a test can hold the cost of the order, which is paid in every step.
+    private long _ordersRead;
+
+    internal long OrdersReadByService => _ordersRead;
+
     /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
     /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
     /// another.</summary>
@@ -26,6 +31,7 @@ public sealed partial class WorkOrders
         var batches = new Dictionary<long, bool>();
         foreach (var row in _table.LiveRows)
         {
+            _ordersRead++;
             var batch = _batches[row];
             if (batch == 0 || !batches.TryGetValue(batch, out var holds))
             {
@@ -71,6 +77,7 @@ public sealed partial class WorkOrders
     {
         foreach (var row in _table.LiveRows)
         {
+            _ordersRead++;
             if (!isInGroup(row))
             {
                 continue;
@@ -92,6 +99,7 @@ public sealed partial class WorkOrders
     {
         foreach (var row in _table.LiveRows)
         {
+            _ordersRead++;
             if (isInGroup(row))
             {
                 AppendPicked(row, isPicked, into);

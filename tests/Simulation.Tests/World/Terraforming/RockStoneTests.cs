@@ -107,6 +107,20 @@ public sealed class RockStoneTests
         Assert.Equal(SegmentTask.Wall, TaskOf(orders, served[0]));
     }
 
+    // The order is served in every step, so its cost grows with the orders and not with their square.
+    [Fact]
+    public void ServiceOrder_ReadsEachOrderAFewTimes_HoweverManyThereAre()
+    {
+        var orders = new WorkOrders();
+        var ids = Enumerable.Range(1, 40).Select(x => orders.Create([Segment(SegmentTask.Wall, x)])).ToArray();
+        orders.JoinBatch([ids[0], ids[39]]);
+        var before = orders.OrdersReadByService;
+
+        Served(orders, feedsWall: _ => false, waitsForStone: _ => true);
+
+        Assert.InRange(orders.OrdersReadByService - before, orders.Count, 8 * orders.Count);
+    }
+
     private static List<SegmentId> Served(
         WorkOrders orders, System.Func<SegmentId, bool> feedsWall, System.Func<SegmentId, bool> waitsForStone)
     {
