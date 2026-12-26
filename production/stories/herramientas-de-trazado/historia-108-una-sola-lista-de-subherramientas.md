@@ -1,7 +1,7 @@
 # Historia 108: Una sola lista de subherramientas
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (escrita por r775; tanda T17 de `plan-cierre-mvp-2026-12-25.md`)
+> **Estado**: Hecha (2026-12-26)
 > **Rama**: sesion/r799-herramientas-108
 > **Capa**: Presentación
 > **Tipo**: Lógica (refactor)
@@ -56,3 +56,6 @@ Fecha: 2026-12-25 · Veredicto: APPROVED (repaso propio de la sesión; falta la 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia: CA-H108-4; se mira con la de la 017b.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

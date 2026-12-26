@@ -1,7 +1,7 @@
 # Historia 079b: La unión de un cruce sigue la curva más allá del nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Rama**: sesion/r820-079b
 > **Capa**: Núcleo (evaluación del plano)
 > **Tipo**: Lógica
@@ -127,3 +127,6 @@ Autorrevisión de la sesión (2026-12-25), tras `tools/comprobar-premisas.ps1` s
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Se ve el cruce junto a una curva: captura.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

@@ -1,7 +1,7 @@
 # Historia 078: La red, las piezas y la edición admiten nodos de curva (tests de cruce)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (r610, 2026-12-22; CA-H078-5 `a + 1°` pendiente, ver «Desviaciones»; diseñada por r588; P4 decidida por el usuario el 2026-12-22; huecos de `qa-tester` cerrados por r600 el 2026-12-22)
+> **Estado**: Hecha (2026-12-26)
 > **Rama**: sesion/r610-078
 > **Capa**: Núcleo (`Simulation.Roads`, sin Godot)
 > **Tipo**: Integración (tests de cruce, con un arreglo previsto en las piezas: CA-H078-2)
@@ -122,3 +122,6 @@ Revisión independiente previa (r612, 2026-12-22, `previa-r610-078.md`): CON DEF
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A aquí; la captura es de la 079.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

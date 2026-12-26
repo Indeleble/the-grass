@@ -1,6 +1,6 @@
 # Historia 146: Terraformación ve un camino construido aunque su tramo no tenga encargo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (criterios revisados como `qa-tester` por r873, sin agente aparte) · **Rama**: sesion/r878-huella-146 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-26) · **Rama**: sesion/r878-huella-146 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: recorrido del borrado contra el código (r864, 2026-12-26). Defecto que ya existe y que la 143 extendería
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 12 («El talud de cierre de un encargo cancelado nunca recorta un tramo de camino construido ni en obra») · **ADR**: ADR-0016 (aprobado) D8
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **Cambia la simulación**: sí.
@@ -63,3 +63,6 @@ Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la independiente
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

@@ -1,6 +1,6 @@
 # Historia 131: En Editar, el clic selecciona lo que hay bajo el cursor (la lógica)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada · **Rama**: sesion/r880-borrado-131 · **Última actualización**: 2026-12-26 · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-26) · **Rama**: sesion/r880-borrado-131 · **Última actualización**: 2026-12-26 · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: r417 H4 (Editar caminos sin historias de pantalla), primer corte
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15, «Clic en Editar» · **ADR**: ADR-0016 (aprobado) D2; ADR-0010 (aprobado: la vista solo lee publicaciones)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna
@@ -69,3 +69,6 @@ Revisión de la propia sesión (ADR-0010 y ADR-0016: cumple; arquitectura, TDD y
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

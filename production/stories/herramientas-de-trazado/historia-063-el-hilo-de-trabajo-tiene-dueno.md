@@ -1,7 +1,7 @@
 # Historia 063: El hilo de trabajo del plano tiene dueño y se apaga con la partida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Rama**: sesion/r556-063
 > **Capa**: Presentación / Game
 > **Tipo**: Lógica + UI
@@ -107,3 +107,6 @@ Cancelar la validación de la vista previa (los evaluadores no reciben token).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible: el recuento de hilos queda pendiente del usuario.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

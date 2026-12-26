@@ -1,7 +1,7 @@
 # Historia 119: Un ancla a un tramo partido vale para la parte que contiene el punto
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: `sesion/r814-rechazo-116-119`
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S · **Modelo**: Opus (núcleo)
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md` (revisión previa r812, M2)
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 8; `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4 y 8 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D8
@@ -74,3 +74,6 @@ Preview_AnchoredToARoadAlreadySplit_IsWhatTheHandlerWorksOut
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (pendiente de la tanda)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

@@ -1,7 +1,7 @@
 # Historia 114: Cruzar un camino con la obra sin empezar lo parte y se construye
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada (5 archivos, recontados el 2026-12-26 contra `25ae7e96`, con la 079b y la 079b-6 en `main`) · **Rama**: `sesion/r847-herr-114`
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: M · **Modelo**: Opus (núcleo)
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md` (flujo F3 de `tests/visual/flujos-mcp.md`); con la [115](historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) cubre F3
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11; `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 12 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D8
@@ -113,3 +113,6 @@ Autorrevisión de la sesión (2026-12-26); falta la independiente previa a la in
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

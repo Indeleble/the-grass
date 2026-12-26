@@ -1,7 +1,7 @@
 # Historia 126: Mover un ramal no choca con la plataforma que se va a rehacer
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: `sesion/r847-herr-114`
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: M · **Modelo**: Opus (núcleo)
 > **Origen**: encontrado por el barrido de la [125](historia-125-quitar-un-ramal-deja-a-los-demas-con-sus-cotas.md); hallazgo m2 de `production/informes/revisiones/previa-r847-herr-114.md`, cuarta ronda
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 1, 6 y 11 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D4 y D8
@@ -62,3 +62,6 @@ Autorrevisión de la sesión (2026-12-26); falta el repaso independiente de `pre
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

@@ -1,7 +1,7 @@
 # Historia 074: Los extremos del plano que se unen entre sí comparten una parada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-25, sesión r778; falta la revisión independiente previa a la integración)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -85,3 +85,6 @@ Autorrevisión (2026-12-25, sin subagentes) sobre `git diff 82291af3 -- src test
 - **Para el revisor**: la igualdad de cuerdas paralelas (1,5 m) deja los extremos lejanos sin unir por la regla «solo se une el arranque» de 069; el plano se rechaza igual.
 
 Veredicto: APROBADA
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

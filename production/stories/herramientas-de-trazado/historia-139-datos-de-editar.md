@@ -1,6 +1,6 @@
 # Historia 139: Los datos de Editar (radio de selección y la tecla Supr)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada · **Rama**: sesion/r882-datos-139 · **Última actualización**: 2026-12-26 · **Capa**: Contenido · **Tipo**: Datos · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-26) · **Rama**: sesion/r882-datos-139 · **Última actualización**: 2026-12-26 · **Capa**: Contenido · **Tipo**: Datos · **Estimación**: S
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 15; `interfaz/camara-y-controles` (aprobada), reglas 12, 15 y 19 · **ADR**: ADR-0027 (aprobado) no aplica: sin textos
 > **Manifiesto de control**: 2026-12-12b · **Cambia la simulación**: no.
 
@@ -49,3 +49,6 @@ Autorrevisión del 2026-12-26 sobre `main...sesion/r882-datos-139`, tras el filt
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

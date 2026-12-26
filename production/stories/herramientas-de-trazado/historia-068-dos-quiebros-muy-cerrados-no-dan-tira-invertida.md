@@ -1,7 +1,7 @@
 # Historia 068: Dos quiebros muy cerrados en un tramo corto no dan una tira invertida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-25, sesión r797, rama `sesion/r797-herramientas-068`)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Simulación (piezas del plano)
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -90,3 +90,6 @@ Autorrevisión (commits `bd316d95..9b389b6a`), no sustituye a la independiente. 
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).
