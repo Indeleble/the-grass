@@ -175,30 +175,73 @@ public class StepClockTests
         Assert.Contains(true, closes);
     }
 
-    // Slow for being intermittent, not for its duration (tests/suite-de-regresion.md).
     [Theory]
-    [Trait("Category", "Slow")]
     [InlineData(5.0)]
     [InlineData(2.5)]
     public void Frame_RunningClock_AllocatesNothingOverSixHundredFrames(double stepsPerFrame)
     {
         // At 2.5 steps per frame the runner is behind the 5 due, so stretches pile up and the cap loses time.
+        var rig = WarmedUp(stepsPerFrame);
+
+        Assert.Equal(0, BytesOfFrames(rig, () => rig.Clock.Frame()));
+    }
+
+    [Fact]
+    public void BytesOfFrames_AFrameThatReservesMemory_IsReported()
+    {
+        var rig = WarmedUp(5.0);
+
+        var bytes = BytesOfFrames(rig, () =>
+        {
+            rig.Clock.Frame();
+            GC.KeepAlive(new object());
+        });
+
+        Assert.True(bytes > 0);
+    }
+
+    // Stands for a spurious reading of the counter: bytes that show once and do not come back.
+    [Fact]
+    public void BytesOfFrames_AReadingThatDoesNotRepeat_IsNotReported()
+    {
+        var rig = WarmedUp(5.0);
+        var frames = 0;
+
+        var bytes = BytesOfFrames(rig, () =>
+        {
+            rig.Clock.Frame();
+            if (frames++ == 0)
+            {
+                GC.KeepAlive(new object());
+            }
+        });
+
+        Assert.Equal(0, bytes);
+    }
+
+    private static ClockRig WarmedUp(double stepsPerFrame)
+    {
         var rig = new ClockRig(ShortDay);
         rig.Resume(FiftyTimes);
         rig.Runner.StepsPerFrame = stepsPerFrame;
         rig.Frames(120);
+        return rig;
+    }
 
+    /// <summary>Bytes this thread reserves inside <paramref name="frame"/> over six hundred frames.</summary>
+    private static long BytesOfFrames(ClockRig rig, Action frame)
+    {
         var allocated = 0L;
-        for (var frame = 0; frame < 600; frame++)
+        for (var i = 0; i < 600; i++)
         {
             rig.Time.Now += ClockRig.FrameLength;
             rig.Runner.Work();
             var before = GC.GetAllocatedBytesForCurrentThread();
-            rig.Clock.Frame();
+            frame();
             allocated += GC.GetAllocatedBytesForCurrentThread() - before;
         }
 
-        Assert.Equal(0, allocated);
+        return allocated;
     }
 
     [Fact]
