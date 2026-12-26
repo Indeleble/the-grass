@@ -27,19 +27,29 @@ public sealed class RoadEditControlsDataTests
         Assert.Equal(DeleteActionId, action);
     }
 
-    // CA-H139-2: with any other profile the key does nothing.
+    // CA-H139-2: Shift+Delete deletes too (camara-y-controles, rule 19).
     [Fact]
-    public void BaseData_DeleteKeyInAnyOtherProfile_DoesNothing()
+    public void BaseData_ShiftDeleteInEditar_ResolvesTheDeleteAction()
+    {
+        Assert.True(Resolver.TryResolve(Profile(EditProfileId), Delete(KeyModifiers.Shift), InputGesture.Press, Always.Met, out var action));
+        Assert.Equal(DeleteActionId, action);
+    }
+
+    // CA-H139-2: with any other profile the keys do nothing.
+    [Theory]
+    [InlineData(KeyModifiers.None)]
+    [InlineData(KeyModifiers.Shift)]
+    public void BaseData_DeleteKeyInAnyOtherProfile_DoesNothing(KeyModifiers modifiers)
     {
         var others = Controls.Catalogue.Profiles.Where(profile => profile.Id != EditProfileId).ToList();
 
         Assert.NotEmpty(others);
         Assert.All(
             others,
-            profile => Assert.False(Resolver.TryResolve(profile, Delete(), InputGesture.Press, Always.Met, out _), profile.Id));
+            profile => Assert.False(Resolver.TryResolve(profile, Delete(modifiers), InputGesture.Press, Always.Met, out _), profile.Id));
     }
 
-    private static KeyPress Delete() => new("Delete", string.Empty);
+    private static KeyPress Delete(KeyModifiers modifiers = KeyModifiers.None) => new("Delete", string.Empty, modifiers);
 
     private static InputProfile Profile(string id) => Controls.Catalogue.Profiles.Single(profile => profile.Id == id);
 
