@@ -247,6 +247,31 @@ public class TrenchMarksTests
     }
 
     [Fact]
+    public void TwoStrokes_HaveAMarkEachWithItsOwnClassMetresAndReasons()
+    {
+        var result = Result(
+            (PlanPartClass.Buildable, ["segment_not_excavated"]),
+            (PlanPartClass.NotBuildable, ["overlaps_work_order"]));
+
+        var marks = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000), Straight(13000)), result).Marks;
+
+        Assert.Collection(
+            marks,
+            mark =>
+            {
+                Assert.Equal(PlanMarkClass.Buildable, mark.Class);
+                Assert.Equal(["tools.terrain_reason.segment_not_excavated"], mark.Texts.Select(key => key.Value));
+                Assert.Equal([new System.Numerics.Vector2(5f, 5f), new System.Numerics.Vector2(11f, 5f)], mark.Metres);
+            },
+            mark =>
+            {
+                Assert.Equal(PlanMarkClass.NotBuildable, mark.Class);
+                Assert.Equal(["tools.terrain_reason.overlaps_work_order"], mark.Texts.Select(key => key.Value));
+                Assert.Equal([new System.Numerics.Vector2(5f, 13f), new System.Numerics.Vector2(11f, 13f)], mark.Metres);
+            });
+    }
+
+    [Fact]
     public void TheGhost_IsTheBandFromTheLastPointToTheCursorAndUnknown()
     {
         var plan = Plan(WidthMm, new Mm2[] { new(5000, 5000) });
