@@ -176,6 +176,9 @@ public class StepClockTests
         Assert.Contains(true, closes);
     }
 
+    // Where the deliberate reservations go: an object stored in a static field escapes the frame, so it needs the heap.
+    private static object? _sink;
+
     [Theory]
     [InlineData(5.0)]
     [InlineData(2.5)]
@@ -191,17 +194,16 @@ public class StepClockTests
         var bytes = BytesOfFrames(5.0, rig =>
         {
             rig.Clock.Frame();
-            GC.KeepAlive(new object());
+            _sink = new object();
         });
 
         Assert.True(bytes > 0);
     }
 
     // Stands for a spurious reading of the counter: bytes that show once and do not come back.
-    // The counter is shared across the allocation windows and is not reset between them, so the
-    // reading lands in the first window only and the rest see zero. The test passes because
-    // AllocationWindows.Smallest takes the minimum over several windows; if it ever stopped at
-    // the first window, this test would fail and the reader would not see why.
+    // `frames` is not reset between allocation windows, so only the first window reserves and the
+    // rest read zero. The test depends on AllocationWindows.Smallest going on to another window:
+    // if it stopped at the first one, this would fail.
     [Fact]
     public void BytesOfFrames_AReadingThatDoesNotRepeat_IsNotReported()
     {
@@ -212,7 +214,7 @@ public class StepClockTests
             rig.Clock.Frame();
             if (frames++ == 0)
             {
-                GC.KeepAlive(new object());
+                _sink = new object();
             }
         });
 
@@ -236,7 +238,7 @@ public class StepClockTests
             rig.Clock.Frame();
             if (++frames == 300)
             {
-                GC.KeepAlive(new object());
+                _sink = new object();
             }
         });
 
@@ -253,8 +255,8 @@ public class StepClockTests
     }
 
     /// <summary>
-    /// Bytes this thread reserves inside <paramref name="frame"/> over six hundred frames of a warmed-up clock, a new
-    /// one for each window of <see cref="AllocationWindows"/>.
+    /// Bytes the runtime counts for this thread inside <paramref name="frame"/> over six hundred frames of a warmed-up
+    /// clock: the smallest reading of <see cref="AllocationWindows"/>, with a new clock for each window.
     /// </summary>
     private static long BytesOfFrames(double stepsPerFrame, Action<ClockRig> frame) =>
         AllocationWindows.Smallest(() => BytesOfOneWindow(WarmedUp(stepsPerFrame), frame));

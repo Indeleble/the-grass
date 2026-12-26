@@ -15,7 +15,7 @@ TD-520. `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames`
 Reproducido con una sonda temporal (no está en el repositorio): tantos hilos como núcleos reservando memoria mientras se miden fotogramas.
 - Aparecen lecturas sueltas de 2416 a 8024 bytes (8024 es el valor del fallo del 2026-12-22), en fotogramas al azar.
 - Control: el mismo ruido midiendo un bucle gestionado que **no reserva nada** da los mismos valores (2672, 6792, 7056, 7848 bytes). Con `SpinWait` o sin ruido no apareció ninguna.
-- Conclusión: es `GC.GetAllocatedBytesForCurrentThread`, que se mueve unos KB cuando otros hilos reservan; no es `StepClock` ni el JIT. El mecanismo interno del runtime (contexto de asignación y GC) es una inferencia, no está comprobado.
+- Inferencia, no comprobada: las lecturas sueltas vienen de `GC.GetAllocatedBytesForCurrentThread` cuando otros hilos reservan (contexto de asignación y GC), no de `StepClock` ni del JIT. Lo medido es que aparecen también en un bucle que no reserva.
 - Arreglo: la menor de hasta 5 ventanas de 600 fotogramas, parando en la primera limpia; cada ventana usa un reloj nuevo y recién calentado. Con ruido, 1474 medidas: una sola ventana dio bytes en 124; la menor de cinco, en 0. Esas cifras son de la versión con un solo reloj compartido por las cinco ventanas, anterior a «cada ventana usa un reloj nuevo»; con el reloj nuevo no se han repetido.
 - Previa r846 (M1): como cada ventana empieza de cero, una reserva que se hace una vez por partida aparece en todas (`BytesOfFrames_AReservationMadeOncePerGame_IsReported`).
 - Previa r846 (m1): los dos tests «observados» de `tests/suite-de-regresion.md` miden igual (la bomba, con `AllocationWindows`; `SourceSelectionTests`, con `AllocationProbe`).
@@ -37,7 +37,7 @@ BytesOfFrames_AReadingThatDoesNotRepeat_IsNotReported [FAIL]
   Assert.Equal() Failure: Values differ  Expected: 0  Actual: 24
 Con error: 1, Superado: 14, Total: 15
 ```
-**Reserva a propósito** (temporal, `GC.KeepAlive(new object())` en el fotograma del test real): los dos casos fallan, `Expected: 0  Actual: 14400` (600 × 24).
+**Reserva a propósito** (temporal, `_sink = new object()` en el fotograma del test real, rehecha tras H2 de la previa r846): los dos casos fallan, `Expected: 0  Actual: 14400` (600 × 24); al quitarla, 16 de 16 en verde (solo `StepClockTests`).
 
 **Fallo inicial de M1** (mismo filtro, con un solo reloj para las cinco ventanas):
 ```
@@ -59,7 +59,7 @@ Con error: 1, Superado: 15, Total: 16
 - Valores: el 5 (ventanas) es un valor técnico del test, no de diseño.
 - `using`: añadidos solo los de `Support`; todos en uso.
 - TDD: `test(hidrologia-057)` 4ae458b5 antes de `fix(hidrologia-057)` 0b2bcfd2; para M1, 8375c5c4 antes de 38f174bf.
-- Hallazgos: ninguno abierto. Veredicto: APROBADA (autorrevisión). M1, m1 y m2 de la previa r846 corregidos; falta su repaso.
+- Hallazgos: ninguno abierto. Veredicto: APROBADA (autorrevisión). M1, m1, m2, H1 y H2 de la previa r846 corregidos; falta su repaso.
 
 ## Definición de hecho
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
