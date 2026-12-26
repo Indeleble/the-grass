@@ -44,8 +44,8 @@ public partial class ValleyView : Node3D
     private PlanMarkModel? _planMarks;
     private WaterSurfaceView _water = null!;
     private Action? _attachWater;
-    private Func<MeshInstance3D>? _skirtSource;
-    private MeshInstance3D? _skirt;
+    private Func<MapSkirt>? _skirtSource;
+    private MapSkirt? _skirt;
     private SkirtStaleness? _skirtStaleness;
     private ViewMirror? _mirror;
 #if TOOLS
@@ -132,6 +132,7 @@ public partial class ValleyView : Node3D
         }
 
         _uploader?.Dispose();
+        _skirt?.Dispose();
         _probe?.Dispose();
 
         // The worker of the plan is the game's (story 063): its lanes are closed and its thread stops with it.
@@ -253,20 +254,15 @@ public partial class ValleyView : Node3D
         }
 
         var stale = _skirtStaleness!.TakeStale();
-        if (_skirt is not null && !stale)
+        if (_skirt is null)
         {
-            return;
+            _skirt = _skirtSource!();
+            AddChild(_skirt.Node);
         }
-
-        // Out of the tree before the new one goes in: there are never two, and the name stays.
-        if (_skirt is not null)
+        else if (stale)
         {
-            RemoveChild(_skirt);
-            _skirt.QueueFree();
+            _skirt.Rebuild();
         }
-
-        _skirt = _skirtSource!();
-        AddChild(_skirt);
     }
 
     private static CaptureBuilder CaptureBuilderOf(HostedGame game)
