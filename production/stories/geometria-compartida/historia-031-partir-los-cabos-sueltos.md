@@ -7,12 +7,13 @@
 ADR-0016. La 079b-6 dejó `LooseEnds.cs` en unas 360 líneas, por encima de las 300 orientativas (revisión previa de la 079b, m10). No cabe en la 029.
 
 ## Criterios de aceptación
-- [x] CA-G031-1: `LooseEnds.cs` queda partido por responsabilidad y cada archivo por debajo de 300 líneas. (`LooseEnds.cs`, 259; `LooseEndCorners.cs`, 108.)
+- [x] CA-G031-1: `LooseEnds.cs` queda partido por responsabilidad y cada archivo por debajo de 300 líneas. (`LooseEnds.cs`, 298; `LooseEndCorners.cs`, 108.)
 - [x] CA-G031-2 (guarda): los tests de `Junction*`, `CompoundJunction*`, `PlatformOutline*`, `FusedJunctionCover*` y `Roads` pasan sin cambiarlos. (1531 superados y 5 omitidos, igual antes y después.)
 
 ## Archivos
 - src/Simulation/Geometry/LooseEnds.cs
 - src/Simulation/Geometry/LooseEndCorners.cs (nuevo)
+- src/Simulation/Geometry/JunctionBuilder.cs (las dos llamadas a `LooseEnds.Prepare`, por la previa, m3)
 
 ## Dependencias
 En serie con la 027 y la 029 (mismos tipos).
@@ -25,7 +26,7 @@ En serie con la 027 y la 029 (mismos tipos).
 ## Evidencias
 **Fallo inicial**: es un refactor sin cambio de comportamiento, así que no hay test nuevo en rojo. El incumplimiento de partida de CA-G031-1 es la longitud: `LooseEnds.cs` tenía 357 líneas (expected: menos de 300). La guarda de CA-G031-2 se pasó antes del cambio: 1531 superados, 0 fallan, 5 omitidos.
 
-**Verde final** (2026-12-26, commit `6fc73b2c`):
+**Verde final** (2026-12-26, commit `4aa97dc2`):
 - `dotnet build TheGrass.sln`: 0 warnings. `dotnet format --verify-no-changes`: limpio. `comprobar-premisas.ps1`: sin hallazgos.
 - Guarda (`Junction`, `PlatformOutline`, `Roads`): 1531 superados, 0 fallan, 5 omitidos.
 - Rápidas de `TheGrass.sln`: Presentation 2490 y Simulation 10023 superados, 0 fallan, 5 omitidos.
@@ -35,6 +36,7 @@ En serie con la 027 y la 029 (mismos tipos).
 **Deuda** (`comprobar-deuda.ps1`): ninguna EXACTA; las 30 de carpeta no se refieren al código movido.
 
 ## Revisión de código
-Fecha: 2026-12-26 · Veredicto: APPROVED · Archivos: `LooseEnds.cs`, `LooseEndCorners.cs`
-- El código movido es el mismo; solo cambian la visibilidad de lo que usa `LooseEnds` y un `using static`. `using` comprobados leyendo.
-- Excepciones a los umbrales orientativos, anteriores y sin cambio: `FarthestOn` (unas 36 líneas) recorre en un solo sitio trazados, bordes y segmentos; `PastTheRoadBetween`, `CornersWith` y `AddBetweenNodes` tienen 5 parámetros (los dos caminos, la forma y el ancho), y agruparlos solo para ellos no aclara nada.
+Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta el repaso del revisor independiente) · Archivos: `LooseEnds.cs`, `LooseEndCorners.cs`, `JunctionBuilder.cs`
+- Sin cambio de comportamiento: mismo orden y mismas condiciones, mismos motivos (`AngleReason` si fallan las esquinas, `OverlapReason` si no cabe sin cabos), mismos recuentos y hashes. `using` de los tres `.cs` comprobados leyendo.
+- Previa `previa-r850-geo-031.md`: m1, `FarthestOn` se parte en `SidesOf` y `FarthestOfSegment`; m2, los cinco métodos quedan en 4 parámetros como mucho (`AddStartsOnTop` pasa a `StartsOnTop`, que devuelve los trazados); m3, `Prepare` se parte en `RoundOf`, `DraftOf` y `TakeWholeTheLoose` y devuelve `(Draft, Reason)`; m4, recuentos y esta sección.
+- `JunctionBuilder.cs` (501 líneas; `FromRing` y `Prepare` con 5 parámetros) es anterior a la rama y lo recoge la historia 027 (CA-G027-2 y CA-G027-3).
