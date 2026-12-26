@@ -69,6 +69,8 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 035 | [Limpieza de la generación: punto de inicio y paso de las polilíneas (m1 y m2 de r358)](../stories/generacion-del-mapa/historia-035-limpieza-de-la-generacion.md) | Lógica | Lista | ADR-0009 |
 | 036 | [El ruido no hunde la orilla de las ramblas y el drenaje respeta la altura máxima](../stories/generacion-del-mapa/historia-036-drenaje-y-ramblas-sin-excesos.md) | Lógica | Lista | ADR-0009 |
 | 037 | [La generación entrega la línea central del cauce con su orilla](../stories/generacion-del-mapa/historia-037-linea-central-del-cauce.md) | Lógica | Lista | ADR-0009 |
+| 038 | [Una sola tangente en grados (TD-456)](../stories/generacion-del-mapa/historia-038-una-sola-tangente-en-grados.md) | Lógica | Lista | ADR-0002, ADR-0009 |
+| 038b | [La tangente en grados de Content (TD-456)](../stories/generacion-del-mapa/historia-038b-la-tangente-en-grados-de-content.md) | Lógica | Lista | ADR-0002, ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).

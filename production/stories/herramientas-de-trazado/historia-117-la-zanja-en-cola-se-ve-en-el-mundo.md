@@ -1,8 +1,8 @@
 # Historia 117: La zanja en cola se ve en el mundo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la [018b-2b-3](historia-018b-2b-3-marca-en-cola-en-el-mundo.md), que crea la marca)
-> **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
+> **Estado**: Lista (r856, 2026-12-26: la 018b-2b-3 ya está en `main` y `QueuedPlanMarks` existe; que falte su captura no frena esta)
+> **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Origen**: hallazgo J5 de `production/informes/revisiones/hallazgos-abiertos.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 8 y requisitos visuales («Plano confirmado», «Marcas de obra, no del mundo», «Sin sombreado»); `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 8
 > **Requisitos**: TR-trazado-007, TR-trazado-008 · **ADR**: los de la 018b-2
@@ -15,34 +15,35 @@ Que el juego arranque en pausa es correcto: «Al terminar, la partida queda En p
 Para los **caminos** ya hay ficha, la 018b-2b-3 (`Lista`). Para las **zanjas** no había ninguna: `TerrainToolFeed.Queued` ya entrega los trazos en cola (`src/Presentation/Tools/TerrainToolFeed.cs:51`), pero `TerrainToolNode` solo usa su número para el panel (`src/Game/Tools/TerrainToolNode.cs`, `StateOf`).
 
 ## Criterios de aceptación
+- [ ] CA-H117-0: `TerrainToolFeed` da, para cada orden en cola, la línea de cada trazo en metros del mapa (sus puntos: la zanja solo tiene rectas) y la versión de la cola, también con la herramienta cerrada. Tras confirmar, la versión cambia y la orden está; al aplicarse, retirarse o rechazarse, cambia y deja de estar. Test en `Presentation.Tests`; hoy falla porque no existen.
 - [ ] CA-H117-1: cada zanja confirmada y en cola se dibuja sobre el relieve siguiendo sus trazos, con el texto `tools.mark.queued` sobre su primer punto. Se ve con la herramienta de terreno abierta, con la de caminos abierta y sin ninguna.
 - [ ] CA-H117-2: usa la misma marca que los caminos (trazo discontinuo y texto, sin sombreado y con oclusión). No se copia el código de dibujo.
 - [ ] CA-H117-3: la marca desaparece en el fotograma en que la orden sale de la cola, y se redibuja solo cuando cambia la cola, sin reservas por fotograma con la cola quieta.
 - [ ] CA-H117-4: captura revisada por el usuario, con semilla: una zanja y un camino confirmados en pausa, los dos «en cola»; y el mismo sitio tras reanudar, sin marcas.
 
 ## Notas de implementación
-- `QueuedPlanMarks` (de la 018b-2b-3) recibe trazos `PlanStroke`, el mismo tipo en las dos herramientas: `TerrainToolNode` crea la suya y le pasa `world.Feed.Queued`.
-- Se actualiza en `Frame`, fuera de la condición de herramienta abierta.
-- Si la 018b-2b-3 se está haciendo, conviene avisar de que la clase debe servir para las dos herramientas.
+- `QueuedPlanMarks.Draw` recibe líneas en metros, no trazos `PlanStroke`, y sirve tal cual: `TerrainToolNode` crea la suya y le pasa las líneas del feed, como hace caminos con `RoadToolFeed.QueuedAxes`.
+- Se actualiza en `Frame`, fuera de la condición de herramienta abierta, solo si cambia la versión de la cola; `Retext` en el `LanguageChanged` que el nodo ya escucha.
 
 ## Fuera de alcance
 - La marca «confirmado, sin empezar»: hoy la obra se aplica sola en el modo de validación; llega con `construccion/obras`.
 - Retirar la orden desde la marca o desde el contador.
 
 ## Archivos (2)
+- src/Presentation/Tools/TerrainToolFeed.cs
 - src/Game/Tools/TerrainToolNode.cs
-- src/Game/Tools/QueuedPlanMarks.cs (solo si hay que ajustarla para las dos herramientas)
+- `QueuedPlanMarks.cs` no cambia.
 
 ## Dependencias
 [018b-2b-3](historia-018b-2b-3-marca-en-cola-en-el-mundo.md). En serie con las historias que tocan `TerrainToolNode.cs`.
 
 ## Evidencias
-**Exigido**: captura con godot-mcp-runtime revisada por el usuario (presentación pura, sin test previo).
-**Fallo inicial**: N/A (presentación pura)
+**Exigido**: test antes que la implementación para CA-H117-0, y captura con godot-mcp-runtime revisada por el usuario para el dibujo.
+**Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. (Presentación pura: captura.)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
