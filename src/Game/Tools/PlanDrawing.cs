@@ -127,7 +127,7 @@ public partial class PlanDrawing : MeshInstance3D
     private void DrawSilhouette(IReadOnlyList<PlanMark> marks)
     {
         _silhouetteMesh.ClearSurfaces();
-        var dashes = PlanSilhouette.Of(marks, (float)_view.DashLengthM, (float)_view.DashGapM);
+        var dashes = PlanSilhouette.Of(marks, (float)_view.DashLengthM, (float)_view.DashGapM, _maxEdgeMm / MillimetresPerMetre);
         if (dashes.Count == 0)
         {
             return;
