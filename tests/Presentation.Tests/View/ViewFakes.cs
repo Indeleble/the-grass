@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Loop;

@@ -8,8 +8,9 @@ using TheGrass.Simulation.Time;
 namespace TheGrass.Simulation.Publication;
 
 /// <summary>
-/// What the view reads of one step, or of several merged ones (ADR-0010 D1 and D2). It is sealed after phase 7: from
-/// then on nobody writes it until the view gives it back, and after that nobody reads it until it is taken again.
+/// What the view reads of one step, or of several merged ones (ADR-0010 D1 and D2). It is sealed after phase 7:
+/// only the simulation opens it again, to merge a later step, while it has not left for the view. Nobody writes one
+/// that has left until the view gives it back, and after that nobody reads it until it is taken again.
 /// </summary>
 public sealed class StepPublication
 {

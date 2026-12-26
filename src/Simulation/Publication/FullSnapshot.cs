@@ -1,4 +1,3 @@
-using System;
 using System.Buffers;
 
 namespace TheGrass.Simulation.Publication;
