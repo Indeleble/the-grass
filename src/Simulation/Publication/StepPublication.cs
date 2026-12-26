@@ -101,11 +101,17 @@ public sealed class StepPublication
         _sealed = false;
     }
 
-    internal void Add<T>(in T row)
-        where T : unmanaged => Append(_state, in row);
+    /// <summary>Throws if another publisher has written rows of the same type in it.</summary>
+    internal void Add<T>(in T row, string publisherId)
+        where T : unmanaged
+    {
+        var column = Writable<T>(_state);
+        column.Claim(publisherId);
+        column.Add(in row);
+    }
 
     internal void AddEvent<T>(in T row)
-        where T : unmanaged => Append(_events, in row);
+        where T : unmanaged => Writable<T>(_events).Add(in row);
 
     internal void AddColonist(SettlerId id, ReadOnlySpan<PathVertex> path, ColonistFrameFlags flags)
     {
@@ -122,6 +128,7 @@ public sealed class StepPublication
         where TSnapshot : SharedSnapshot
     {
         ThrowIfSealed();
+        ThrowIfUnreadable(snapshot);
         if (!_shared.TryGetValue(typeof(TSnapshot), out var column))
         {
             column = new SharedColumn<TSnapshot>();
@@ -146,10 +153,12 @@ public sealed class StepPublication
         _chunks.PutMany(layer, chunks, runner, fill);
     }
 
+    /// <summary>Throws <see cref="InvalidOperationException"/> if a settler is in it twice.</summary>
     internal void Seal()
     {
         _chunks.SortHeaders();
         _colonists.Writable.Sort(static (first, second) => first.Id.CompareTo(second.Id));
+        ThrowIfRepeated(_colonists.Rows);
         _sealed = true;
     }
 
@@ -190,6 +199,32 @@ public sealed class StepPublication
         }
     }
 
+    // Sorted by id.
+    private static void ThrowIfRepeated(ReadOnlySpan<ColonistFrame> colonists)
+    {
+        for (var row = 1; row < colonists.Length; row++)
+        {
+            if (colonists[row].Id == colonists[row - 1].Id)
+            {
+                throw new InvalidOperationException(
+                    $"Settler {colonists[row].Id.Value} was published twice in the same step.");
+            }
+        }
+    }
+
+    // Snapshots are found by the type they were shared as. Daily layers are the exception: the view reads them all
+    // as the base type and tells them apart by their layer.
+    private static void ThrowIfUnreadable<TSnapshot>(TSnapshot snapshot)
+        where TSnapshot : SharedSnapshot
+    {
+        if (snapshot.GetType() != typeof(TSnapshot) && typeof(TSnapshot) != typeof(LayerSnapshot))
+        {
+            throw new ArgumentException(
+                $"A {snapshot.GetType().Name} was shared as {typeof(TSnapshot).Name}: nobody would find it by its type.",
+                nameof(snapshot));
+        }
+    }
+
     private static void Clear(Dictionary<Type, IPublicationColumn> columns)
     {
         foreach (var column in columns.Values)
@@ -208,7 +243,7 @@ public sealed class StepPublication
             ? throw new InvalidOperationException("The publication was released and cannot be read.")
             : value;
 
-    private void Append<T>(Dictionary<Type, IPublicationColumn> columns, in T row)
+    private PublicationColumn<T> Writable<T>(Dictionary<Type, IPublicationColumn> columns)
         where T : unmanaged
     {
         ThrowIfSealed();
@@ -218,7 +253,7 @@ public sealed class StepPublication
             columns.Add(typeof(T), column);
         }
 
-        ((PublicationColumn<T>)column).Add(in row);
+        return (PublicationColumn<T>)column;
     }
 
     // Checked in every build: it costs one branch and a write into a sealed publication is always a defect.

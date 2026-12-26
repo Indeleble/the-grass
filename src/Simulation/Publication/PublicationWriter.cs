@@ -14,6 +14,12 @@ public sealed class PublicationWriter
 
     internal PublicationWriter(PublicationPool pool) => _pool = pool;
 
+    /// <summary>The publisher that is writing.</summary>
+    internal string PublisherId { get; set; } = string.Empty;
+
+    /// <summary>What the steps have published, which every full snapshot must have.</summary>
+    internal SentChunks Sent { get; } = new();
+
     // Set while a step is published again: its events and chunks have already been delivered.
     internal bool StateOnly { get; set; }
 
@@ -22,26 +28,31 @@ public sealed class PublicationWriter
 
     /// <summary>
     /// Appends a copy of <paramref name="row"/> to the state rows of its type. Throws
-    /// <see cref="InvalidOperationException"/> if the publication is sealed.
+    /// <see cref="InvalidOperationException"/> if the publication is sealed or another publisher has written rows of
+    /// that type in it.
     /// </summary>
     public void Add<T>(in T row)
         where T : unmanaged
     {
         if (WholeLayers is null)
         {
-            _pool.Writing.Add(in row);
+            _pool.Writing.Add(in row, PublisherId);
         }
     }
 
     /// <summary>
     /// Publishes a datum in the form its declared cadence asks for: a daily one by reference, and one of every step by
-    /// copy. Throws <see cref="InvalidOperationException"/> if no cadence is declared.
+    /// copy. Throws <see cref="InvalidOperationException"/> if no cadence is declared, or if it is a daily layer: those
+    /// are registered as an <see cref="IDailyLayerSource"/>, which builds only the ones being looked at.
     /// </summary>
     public void Publish<TSnapshot>(PublicationCadence cadence, ICadencedDatum<TSnapshot> datum)
         where TSnapshot : SharedSnapshot
     {
         switch (cadence)
         {
+            case PublicationCadence.Daily when typeof(TSnapshot).IsAssignableTo(typeof(LayerSnapshot)):
+                throw new InvalidOperationException(
+                    $"{typeof(TSnapshot).Name} is a daily layer: register its {nameof(IDailyLayerSource)} instead.");
             case PublicationCadence.Daily:
                 Share(datum.DailySnapshot);
                 break;
@@ -83,7 +94,8 @@ public sealed class PublicationWriter
     /// <summary>
     /// References an immutable object without copying it. Like a row, it is state: the next step replaces it, so it is
     /// shared again in every step that has it. Throws <see cref="InvalidOperationException"/> if the publication is
-    /// sealed or the owner has retired the object.
+    /// sealed or the owner has retired the object, and <see cref="ArgumentException"/> if
+    /// <typeparamref name="TSnapshot"/> is not its own type, which is the one it is read by.
     /// </summary>
     public void Share<TSnapshot>(TSnapshot snapshot)
         where TSnapshot : SharedSnapshot
@@ -110,6 +122,7 @@ public sealed class PublicationWriter
         else if (!StateOnly)
         {
             _pool.Writing.AddChunk(layer, chunkIndex, version, values);
+            Sent.Add(layer, chunkIndex);
         }
     }
 
@@ -128,6 +141,7 @@ public sealed class PublicationWriter
         else if (!StateOnly)
         {
             _pool.Writing.AddChunks(layer, chunks, runner, fill);
+            Sent.Add(layer, chunks.Span);
         }
     }
 
