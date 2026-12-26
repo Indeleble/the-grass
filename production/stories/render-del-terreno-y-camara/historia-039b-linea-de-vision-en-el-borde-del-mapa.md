@@ -34,14 +34,24 @@ H2: ARidgeOneCellWide_DoesNotSlipBetweenTwoSamples (6 de 8 casos): cut at 5,06-6
 ```
 **Verde final** (2026-12-26): rápidas de la solución, 2559 (Presentation) y 10077 (Simulation) pasan, 0 fallan.
 
+**H4 de la revisión previa (r866), Fallo inicial** (2026-12-26, `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~APivotAgainstALineOfCentres"`):
+```
+APivotAgainstALineOfCentres_ThePitchIsThatOfTheSlope: Assert.InRange() Failure · Range: (8,43 - 9,03) · Actual: 72,04
+```
+La cota superior pasó después a pendiente + 1°: la cámara queda además 1,5 m sobre el suelo (9,38° a 100 m).
+
+**Verde final tras H4** (2026-12-26): rápidas de la solución, 2560 (Presentation) y 10077 (Simulation) pasan, 0 fallan.
+
 **Cambios en tests existentes:** los dos `Ca12` de `LineOfSightTests` pasan de celdas de 16 m a las de 2 m del juego (misma tolerancia). La equivalencia con el recorrido de 1 m pasa a compararse con uno fino: a 225° el de antes daba 15,12° y ahora 15,22°, porque se saltaba un doblez.
 
 ## Desviaciones y pendientes
-- El coste por fotograma del recorrido no se ha medido. Por metro hay hasta 1,7 veces las muestras de antes en diagonal, y el recorrido acaba donde el suelo deja de cambiar. Sigue sin reservar memoria (`CameraRestAllocationTests`).
+- **Pendiente de medir en reposo:** el coste por fotograma del recorrido. Peor caso según la revisión r866: unas 9640 muestras (antes 5650), el doble con el pivote tras una loma. Desde entonces solo las muestras que cortan hacen trigonometría (no cambia el número de muestras ni el resultado; ganancia sin medir). Sigue sin reservar memoria (`CameraRestAllocationTests`).
+  - **Receta:** en Release, 1000 llamadas a `ClearPitchDeg` con `Stopwatch`; relieve de 2048² celdas de 2 m y `WaterCeilingMirror` real; pivote en (0, 0), rumbo 315°, `MaxDistanceM`, 30°. Repetir con el pivote en el centro y en `main`. En el juego, el mismo encuadre con el perfilador.
+  - **Referencia propuesta** (ADR-0011 no fija cifra de cámara): ≤ 0,5 ms. Si se pasa: quitar las muestras de media celda y calcular el máximo de cada tramo entre líneas, que es una parábola.
 
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED · Archivos: LineOfSight, TerrainPicker, CameraConstraints, TerrainHeightSampler
-H1 y H2 de la revisión previa r866, corregidos en la rama; pendiente el repaso del revisor.
+H1, H2 y H4 de la revisión previa r866, corregidos en la rama; pendiente el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
