@@ -162,7 +162,7 @@ msgid "tools.reason.terrain_adjustment"
 msgstr "Too far from the ground"
 
 msgid "tools.reason.min_radius"
-msgstr "The curve is too tight for this road"
+msgstr "Limited by this road's minimum radius"
 
 msgid "tools.reason.earthworks_rejected"
 msgstr "The earthworks it needs cannot be done"

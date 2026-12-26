@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Text;
@@ -245,17 +246,31 @@ public sealed class PlanMarkModel
 
     private List<PlanMark> Build()
     {
-        var evaluation = CurrentEvaluation();
-        var status = _result is { Succeeded: false } && _result.Version == _plan.Version ? QueryFailedKey : CalculatingKey;
+        var answer = AnswerToDraw();
         var marks = new List<PlanMark>();
         foreach (var stroke in _plan.Strokes)
         {
-            PlanMarkBuilder.Add(marks, stroke.Points, evaluation, status);
+            PlanMarkBuilder.Add(marks, stroke.Points, answer);
         }
 
-        PlanMarkBuilder.Add(marks, _plan.CurrentStroke, evaluation, status);
+        PlanMarkBuilder.Add(marks, _plan.CurrentStroke, answer);
         return marks;
     }
+
+    // The answer goes by section and the marks by stroke: without the cut of this version, which says which sections
+    // are of each stroke, no mark takes a class. Without rules there is no cut, and each stroke is taken as a section.
+    private MarkAnswer AnswerToDraw()
+    {
+        var evaluation = CurrentEvaluation();
+        var isCut = _cut.Version == _plan.Version;
+        var failed = (_result is { Succeeded: false } && _result.Version == _plan.Version)
+            || (evaluation is not null && isCut && _cut.Sections.IsDefault && _cut.Failure is not null);
+        var sections = _cuts is null ? SectionPerStroke(evaluation) : isCut ? _cut.Sections : default;
+        return new MarkAnswer(evaluation, sections, failed ? QueryFailedKey : CalculatingKey);
+    }
+
+    private static ImmutableArray<SectionSource> SectionPerStroke(PlanEvaluation? evaluation) =>
+        [.. Enumerable.Range(0, evaluation?.Parts.Count ?? 0).Select(part => new SectionSource(part, false))];
 
     // An answer for another version of the plan counts as none.
     private PlanEvaluation? CurrentEvaluation() => EvaluationOf(_plan.Version);

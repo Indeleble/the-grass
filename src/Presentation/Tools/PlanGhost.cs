@@ -148,7 +148,10 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         var withTheClick = new PlanStroke(
             [.. current.Points, click.Point], [.. current.Anchors, click.Anchor], [.. current.Spans, default(PlanSpan)]);
         var assembled = _assembler.Assemble([.. plan.Strokes, withTheClick]);
-        var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules));
+        var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules)) with
+        {
+            Sections = SectionSource.Of(assembled),
+        };
         var mark = new PlanMark(
             PlanMarkClass.Unknown, [CalculatingKey], [PlanCut.MetresOf(current.Points[^1]), PlanCut.MetresOf(click.Point)]);
         return new GhostCut(cut, mark, SectionsKept(plan, assembled.Plan), assembled.Plan);
@@ -204,6 +207,12 @@ internal sealed record PlanCut(
 
     public string? Failure { get; init; }
 
+    /// <summary>
+    /// Where each section of the plan comes from, for the marks of its strokes; default when the plan of this version
+    /// was not assembled.
+    /// </summary>
+    public ImmutableArray<SectionSource> Sections { get; init; }
+
     // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table, as the controller does]
     public static RoadPlanAssembler AssemblerOf(IRoadRulesReader rules) =>
         new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
@@ -257,10 +266,18 @@ internal sealed record PlanCut(
     };
 
     // The part a piece belongs to gives its class; a piece of no part of the plan, or of one with no answer, has none.
-    private static PlanMarkClass ClassOfSection(int section, PlanEvaluation? evaluation) =>
-        evaluation is not null && section >= 0 && section < evaluation.Parts.Count
-            ? ClassOf(evaluation.Parts[section].Class)
-            : PlanMarkClass.Unknown;
+    // What the tool opened is adjusted even if the evaluator gives it as built, as its mark says (story 041).
+    private PlanMarkClass ClassOfSection(int section, PlanEvaluation? evaluation)
+    {
+        if (evaluation is null || section < 0 || section >= evaluation.Parts.Count)
+        {
+            return PlanMarkClass.Unknown;
+        }
+
+        var evaluated = ClassOf(evaluation.Parts[section].Class);
+        var isAdjusted = !Sections.IsDefault && section < Sections.Length && Sections[section].IsAdjusted;
+        return isAdjusted && evaluated < PlanMarkClass.Adjusted ? PlanMarkClass.Adjusted : evaluated;
+    }
 
     // A junction takes the gravest class of the parts that reach it: those of the pieces that share a vertex with
     // it. [PREGUNTA: aplicada la recomendada — rule 3 gives the junction a state of its own, but the evaluator
@@ -294,6 +311,14 @@ internal sealed record PlanCut(
         var branches = piece.Contour.SelectMany(vertex => sectionsAt.GetValueOrDefault(vertex) ?? []);
         return [.. branches.Append(piece.Section).Distinct().Order()];
     }
+}
+
+/// <summary>The stroke a section of the assembled plan comes from, and whether the tool opened any part of it.</summary>
+internal readonly record struct SectionSource(int Stroke, bool IsAdjusted)
+{
+    public static ImmutableArray<SectionSource> Of(AssembledRoadPlan assembled) =>
+        [.. assembled.SectionStrokes.Select(
+            (stroke, section) => new SectionSource(stroke, assembled.AdjustedParts[section].Contains(true)))];
 }
 
 /// <summary>The network before the first publication: the plan joins nothing built.</summary>

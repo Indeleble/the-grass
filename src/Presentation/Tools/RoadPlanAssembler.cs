@@ -17,7 +17,14 @@ public sealed record AssembledRoadPlan(
     RoadPlan Plan,
     ImmutableArray<RoadPlanMode> PlanModes,
     ImmutableArray<Mm2> SectionStarts,
-    ImmutableArray<ImmutableArray<bool>> AdjustedParts);
+    ImmutableArray<ImmutableArray<bool>> AdjustedParts)
+{
+    /// <summary>
+    /// For each section, the stroke it comes from, counted among those with a road in them: a stroke may give several
+    /// sections, or none.
+    /// </summary>
+    public ImmutableArray<int> SectionStrokes { get; init; } = [];
+}
 
 /// <summary>Turns the strokes of the plan of the tool into a roads plan of the simulation (ADR-0016 D2 and D3).</summary>
 /// <param name="widthMm">The width of a dirt road, from the data of the roads.</param>
@@ -43,15 +50,21 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         var withRoad = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection).ToList();
         var strokesThrough = StrokesThroughEachPoint(withRoad);
         var drawn = withRoad
-            .SelectMany(stroke => stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke, strokesThrough))
+            .SelectMany((stroke, index) => SidesOf(stroke, strokesThrough).Select(side => (Stroke: index, Side: side)))
             .ToList();
 
         return new(
-            new RoadPlan([.. drawn.Select(stroke => SectionOf(stroke.Stroke))]),
-            [.. drawn.Select(stroke => stroke.Mode)],
-            [.. drawn.Select(stroke => stroke.Start)],
-            [.. drawn.Select(stroke => stroke.Adjusted)]);
+            new RoadPlan([.. drawn.Select(section => SectionOf(section.Side.Stroke))]),
+            [.. drawn.Select(section => section.Side.Mode)],
+            [.. drawn.Select(section => section.Side.Start)],
+            [.. drawn.Select(section => section.Side.Adjusted)])
+        {
+            SectionStrokes = [.. drawn.Select(section => section.Stroke)],
+        };
     }
+
+    private IEnumerable<AssembledStroke> SidesOf(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough) =>
+        stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke, strokesThrough);
 
     // [PREGUNTA: aplicada la recomendada] The lines between the arcs of a stroke are sent as they are, kinks and all:
     // the arcs were resolved by the tool (051), and rounding the kinks of that stroke would move them.
