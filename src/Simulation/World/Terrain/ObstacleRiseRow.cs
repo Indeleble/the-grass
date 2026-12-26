@@ -63,7 +63,6 @@ internal sealed class ObstacleRises
     public IReadOnlyList<CellIndex> Apply(ReadOnlySpan<CellThickness> batch) =>
         AddsOrRemovesManyRows(batch) ? Merge(batch) : SetEach(batch);
 
-    // Of a repeated cell every change counts, which can only tip the choice towards merging.
     private bool AddsOrRemovesManyRows(ReadOnlySpan<CellThickness> batch)
     {
         var moved = 0;
@@ -99,11 +98,7 @@ internal sealed class ObstacleRises
 
         // The rows before the first cell of the batch stay where they are.
         var first = SortedKeys.FirstAtLeast(_cells.Values, batch[0].Cell.Value);
-        var merged = Merged(_rows.Values[first..], batch, changed);
-        if (changed.Count > 0)
-        {
-            ReplaceFrom(first, merged);
-        }
+        ReplaceFrom(first, Merged(_rows.Values[first..], batch, changed));
 
         return changed;
     }
