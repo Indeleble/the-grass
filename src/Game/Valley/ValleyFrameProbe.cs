@@ -237,7 +237,10 @@ public sealed class ValleyFrameProbe : IDisposable
 
         if (_frame % FramesPerWheelStep == 0)
         {
+            // What sending the event reserves is the probe's: the game never calls this, and the first call costs some 15 KB.
+            var before = GC.GetAllocatedBytesForCurrentThread();
             Godot.Input.ParseInputEvent(_frame < FramesPerRoutePhase ? _zoomOut : _zoomIn);
+            _lastAllocated += GC.GetAllocatedBytesForCurrentThread() - before;
         }
 
         if (++_frame < MeasuredFrames)
