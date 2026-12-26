@@ -25,6 +25,7 @@ Tests en `tests/Simulation.Tests/Roads/NodePlatformTests.cs`, con los encargos r
 - **Al mover**, esos tramos se planean otra vez junto a los que se mueven, así que la plataforma vieja no deja restos.
 - **`MakeBanksAgain` pisaba la plataforma**: volvía a pedir los tramos recién encargados con cotas del encargo cancelado. Lo destapó CA-H124-6; ahora no toca los recién encargados.
 - **Encargo que se queda sin nada que mover**: el tramo olvida el cancelado (`RoadNetwork.ForgetWorkOrder`); si no, lo esperaba para siempre. Pasaba en 44 de 400 terrenos de prueba.
+- **Ampliada por la [129](historia-129-los-vecinos-de-un-camino-nuevo-toman-su-rampa.md)**: esos tramos toman además la rampa de la plataforma.
 - **Límite**: un tramo viejo con la obra empezada conserva su encargo; es CA-H118-10.
 
 ## Archivos (5 de producción)

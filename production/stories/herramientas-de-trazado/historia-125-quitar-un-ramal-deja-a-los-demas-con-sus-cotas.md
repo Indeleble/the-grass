@@ -31,7 +31,7 @@ De la tercera ronda de la revisión previa (M1 y m1), en `tests/Simulation.Tests
 - Consecuencia: ya se puede mover un segundo tramo terminado de un nudo con otro En reemplazo. Antes se rechazaba, porque el viejo y su obra nueva contaban como dos ramas con un ángulo demasiado cerrado.
 - **Taludes cedidos** (m2): `TakesBackBanks` sustituye a `HasLeftBanksTo`. En una esquina, un encargo solo se rehace si el nuevo va a hacer celdas que había cedido; los cancelados se filtran una sola vez, en `LayNeighbours`.
 - **En un nudo de tres o más**, todos los tramos sin empezar piden de nuevo su encargo si cambia una rama, aunque alguno acabe con las mismas cotas: la plataforma la pone entera el primero que la pide, y sustituir solo algunos dejaría celdas sin dueño.
-- **Límite**: en 11 de las 495 combinaciones de cuatro ramas, mover una se rechaza aunque cabría. La vista previa lo dice y no cambia nada. Es la [126](historia-126-mover-un-ramal-no-choca-con-la-plataforma-que-se-va-a-rehacer.md).
+- Los rechazos de más que quedaban al mover un ramal los quitó la [126](historia-126-mover-un-ramal-no-choca-con-la-plataforma-que-se-va-a-rehacer.md), y los nudos fundidos con otro cercano, la [127](historia-127-dos-nudos-cercanos-son-uno-tambien-para-los-encargos.md).
 - **Límite**: un vecino con la obra empezada se queda como estaba; es CA-H118-9.
 
 ## Archivos (7 de producción: 5 en la primera entrega; la tercera ronda toca 6)

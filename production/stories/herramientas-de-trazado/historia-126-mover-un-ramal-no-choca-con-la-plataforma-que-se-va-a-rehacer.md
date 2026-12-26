@@ -1,29 +1,52 @@
 # Historia 126: Mover un ramal no choca con la plataforma que se va a rehacer
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Borrador
+> **Estado**: Implementada · **Rama**: `sesion/r847-herr-114`
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: M · **Modelo**: Opus (núcleo)
-> **Origen**: encontrado por el barrido de la [125](historia-125-quitar-un-ramal-deja-a-los-demas-con-sus-cotas.md) (CA-H125-7)
-> **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 1, 6 y 11 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D8
+> **Origen**: encontrado por el barrido de la [125](historia-125-quitar-un-ramal-deja-a-los-demas-con-sus-cotas.md); hallazgo m2 de `production/informes/revisiones/previa-r847-herr-114.md`, cuarta ronda
+> **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 1, 6 y 11 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D4 y D8
 > **Cambia la simulación**: sí
 > **Última actualización**: 2026-12-26
 
 ## Contexto
-Al mover el extremo de un ramal, los vecinos sin empezar del nudo renuncian a su encargo y piden otro con la plataforma nueva (124). La vista previa solo da por cancelados los encargos de lo que se mueve: si el ramal pisa celdas del encargo de un vecino que no son del nudo, responde `earthworks_rejected` (solape), aunque ese encargo se fuera a sustituir. No cambia nada, pero el jugador no puede hacer un movimiento que cabe.
-
-Sale en 11 de las 495 combinaciones de cuatro ramas del barrido, por ejemplo con dos terminadas y dos sin empezar, al mover una de estas.
+Al mover un ramal, los vecinos sin empezar renuncian a su encargo y piden otro. La vista previa no contaba con ello: rechazaba movimientos que cabían y aceptaba otros que el comando rechazaba después.
 
 ## Criterios de aceptación
-- [ ] CA-H126-1: esas 11 combinaciones se aplican, y el barrido `EditAnyRoadsOfANode_…` no admite ningún rechazo. (Aserción que falla hoy: `rejected` no es 0.)
-- [ ] CA-H126-2: lo que acepta la vista previa del movimiento se aplica siempre, y lo que rechaza no se aplica (CA-H124-6 sigue en verde).
-- [ ] CA-H126-3: un ramal que pisa la franja de un vecino fuera del nudo sigue rechazado.
+Tests en `tests/Simulation.Tests/Roads/JunctionBranchesTests.cs`.
+- [x] CA-H126-1: el barrido `EditAnyRoadsOfANode_…` (705 combinaciones) no admite ningún rechazo.
+- [x] CA-H126-2: con ramales, laderas y destinos al azar, lo que acepta la vista previa del movimiento se aplica, lo que rechaza no, y se acepta todo lo que cabría dibujado de nuevo. — `Move_ARoadOfAJunctionAnywhere_…` (400 intentos, lento)
+- [x] CA-H126-3: un ramal que se une a otro vecino o lo pisa fuera del nudo sigue rechazado, también en la vista previa. — `Move_ARoadOntoTheStripOfAnotherNotBegun_IsRejected` (2 casos)
 
-## Notas
-- No basta con ocultar los encargos de los vecinos en la vista previa: tiene que contar lo que van a pedir después, franja y taludes incluidos, o aceptaría movimientos que `Validate` rechaza.
+## Notas y decisiones
+- `Validate` ya no hace comprobaciones propias: usa el resultado de `Preview`, que planea juntos los tramos que se mueven y los vecinos y ensaya sus encargos.
+- Los 24 rechazos de CA-H126-1 los quitó la [128](historia-128-los-taludes-de-la-plataforma-son-del-nudo.md); los de CA-H126-2, esta historia y la [130](historia-130-un-ramal-corto-sigue-siendo-un-camino.md).
+- `[PREGUNTA: aplicada la recomendada]` Un movimiento que uniría, cortaría o reutilizaría otro camino se rechaza con el motivo «solape», que ya tiene texto.
 
-## Archivos (por contar antes de `Lista`)
+## Archivos (2 de producción)
 - src/Simulation/Roads/EditRoadHandlers.cs
-- src/Simulation/Roads/RoadSectionsAgain.cs
+- src/Simulation/Roads/RoadPlanEvaluator.cs
 
 ## Dependencias
-- [125](historia-125-quitar-un-ramal-deja-a-los-demas-con-sus-cotas.md)
+- [128](historia-128-los-taludes-de-la-plataforma-son-del-nudo.md)
+
+## Evidencias
+**Exigido**: test xUnit antes que la implementación, con la aserción que falla.
+**Fallo inicial** (2026-12-26):
+```
+Move_ARoadOfAJunctionAnywhere_IsAppliedWhereverItCouldBeDrawnAfresh
+  27 of 136 (cabe, vista previa, aplicado): 20 aceptados sin caber y 7 que cabían, ninguno aplicado
+Move_ARoadOntoTheStripOfAnotherNotBegun_IsRejected(x: 12000, z: 35000)
+  Assert.False() Failure (Expected: False, Actual: True)
+```
+**Verde final**: sobre `51a6a95e`, rápidas de `TheGrass.sln`: 12.585 pasan (10.095 de Simulation y 2.490 de Presentation), 0 fallan, 5 omitidas. Lentas de `Roads`, `Terraforming`, `Session` y `Geometry`: 101 pasan, 0 fallan, 1 omitida. Build sin warnings en Debug y en Release, `comprobar-premisas.ps1` sin hallazgos, formato limpio y ningún `using` sin uso en lo tocado. SimCli (Release), semilla 1, día 1: 12:00 `1622e6deff71784a` y 24:00 `1ba03d3a9faf04ae`, sin cambios. Falta el soak corto de la tanda.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-26); falta el repaso independiente de `previa-r847-herr-114.md`.
+- La vista previa y el comando comparten el cálculo entero; no queda una segunda regla.
+- Veredicto: APPROVED.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
