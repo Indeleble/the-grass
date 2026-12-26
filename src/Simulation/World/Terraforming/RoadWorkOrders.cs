@@ -175,18 +175,50 @@ public sealed class RoadWorkOrders(
         WorkOrderValidation validation,
         in RoadSite site,
         ReadOnlySpan<TargetCell> surface,
-        ImmutableArray<JunctionPlatform> platforms)
+        ImmutableArray<JunctionPlatform> platforms) => EvaluateAt(validation, site, surface, platforms, out _);
+
+    /// <param name="joined">The site with the banks of what it lays at its nodes.</param>
+    private static WorkOrderEvaluation EvaluateAt(
+        WorkOrderValidation validation,
+        in RoadSite site,
+        ReadOnlySpan<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms,
+        out RoadSite joined)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(site.Group.Value, nameof(site));
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(site.Group.Value, RoadCommitGroups, nameof(site));
         var area = JunctionPlatform.Lay(surface, platforms, validation.Shape);
-        var evaluation = validation.Evaluate(area, road: site);
+        joined = WithBanks(validation, site, area);
+        var evaluation = validation.Evaluate(area, road: joined);
 
         // What is in the way comes before what the shape of the order lacks.
         var isTooSteep = !platforms.IsDefault && platforms.Any(platform => platform.IsTooSteep);
         return evaluation.IsBuildable && isTooSteep
             ? new WorkOrderEvaluation(WorkOrderRejections.SlopeTooSteep, evaluation.Footprint, [], [])
             : evaluation;
+    }
+
+    // Every road at a node lays its platform, and with it the same banks: they are of the node as the platform is, and the
+    // first order makes them. They are not recorded with the order, whose nodes tell what it was asked for (AskedOf).
+    private static RoadSite WithBanks(WorkOrderValidation validation, in RoadSite site, TargetCell[] area)
+    {
+        if (site.Nodes.IsDefaultOrEmpty || Array.Exists(area, target => target.Cell.Value >= validation.Shape.CellCount))
+        {
+            return site;
+        }
+
+        return site with { Nodes = [.. site.Nodes.Select(node => WithBanks(validation, node, area))] };
+    }
+
+    private static RoadNodeCells WithBanks(WorkOrderValidation validation, RoadNodeCells node, TargetCell[] area)
+    {
+        var cells = node.Cells.ToHashSet();
+        TargetCell[] laid = [.. area.Where(target => cells.Contains(target.Cell))];
+
+        return node with
+        {
+            Cells = [.. node.Cells.Union(validation.CellsWithBanks(laid)).OrderBy(cell => cell.Value)],
+        };
     }
 
     public WorkOrderId Create(
@@ -312,8 +344,8 @@ public sealed class RoadWorkOrders(
         var taken = new List<(WorkOrders.RoadTie Road, HashSet<CellIndex> Cells)>();
         foreach (var request in requests)
         {
-            var site = SiteOf(request);
-            var evaluation = EvaluateAt(validation, site, request.Surface.AsSpan(), request.Platforms);
+            var evaluation = EvaluateAt(
+                validation, SiteOf(request), request.Surface.AsSpan(), request.Platforms, out var site);
             if (!evaluation.IsBuildable || taken.Exists(earlier => evaluation.Footprint.Any(
                 cell => earlier.Cells.Contains(cell) && !earlier.Road.GoesWith(cell, site))))
             {

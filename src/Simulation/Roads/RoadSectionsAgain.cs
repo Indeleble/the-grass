@@ -110,6 +110,17 @@ internal sealed class RoadSectionsAgain(
         }
     }
 
+    /// <summary>Those sections not begun are laid with what a command has just built beside them: the ramps to its platforms.
+    /// They keep their orders if they cannot.</summary>
+    public void LayBeside(IRoadWorkOrders works, IEnumerable<RoadSectionId> beside)
+    {
+        List<RoadSection> sections = [.. beside.Distinct().Order().Select(network.Section).Where(CanAskAgain)];
+        if (sections.Count > 0)
+        {
+            TryLay(works, sections, []);
+        }
+    }
+
     private bool TakesBackBanks(RoadSection road, ImmutableArray<WorkOrderId> cancelled) =>
         network.WorkOrderOf(road.Id) is { } order
         && Planned([road], null) is { } again

@@ -154,43 +154,6 @@ internal static class RoadTerraformingRequest
         Math.Min(cells - 1, (at + radiusMm) / GridResolve.CellSizeMm));
 }
 
-/// <summary>The earthworks of a segment as asked with the cells of its nodes.</summary>
-/// <param name="unbegun">The roads whose works have not begun at each node, which ask again for theirs.</param>
-internal sealed class EarthworksAtNodes(
-    IRoadEarthworksReader earthworks, ImmutableArray<RoadNodeCells> nodes,
-    IReadOnlyList<(RoadNodeCells Node, RoadGroupId Group)> unbegun)
-    : IRoadEarthworksReader
-{
-    public WorkOrderEvaluation Evaluate(
-        RoadGroupId group,
-        ReadOnlySpan<TargetCell> surface,
-        ImmutableArray<JunctionPlatform> platforms = default,
-        ImmutableArray<RoadNodeCells> ignored = default)
-    {
-        var evaluation = earthworks.Evaluate(group, surface, platforms, nodes);
-
-        return evaluation.IsBuildable && unbegun.Any(road => IsHeldBy(road, platforms, evaluation.Footprint))
-            ? new WorkOrderEvaluation(WorkOrderRejections.OverlapsWorkOrder, evaluation.Footprint, [], [])
-            : evaluation;
-    }
-
-    // It takes the platform of the node too, with its banks: past the cells of the node they would be in the way.
-    private bool IsHeldBy(
-        (RoadNodeCells Node, RoadGroupId Group) road, ImmutableArray<JunctionPlatform> platforms,
-        IReadOnlyList<CellIndex> footprint)
-    {
-        if (platforms.IsDefaultOrEmpty)
-        {
-            return false;
-        }
-
-        var ofTheRoad = earthworks.Evaluate(
-            road.Group, [], [.. platforms.Where(platform => RoadTerraformingRequest.Holds(platform, road.Node))], nodes);
-
-        return ofTheRoad.Footprint.Except(road.Node.Cells).Intersect(footprint).Any();
-    }
-}
-
 /// <summary>An end of a piece or of a part, by the identifier its node has or will have.</summary>
 internal readonly record struct PlannedNode(long Id, Mm2 Position);
 
@@ -210,6 +173,8 @@ internal sealed class BuildRequests(
     IReadOnlyDictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode> nodes)
 {
     private PlannedNode[]? _known;
+
+    private PlannedNode[] Known => _known ??= UnderOf();
 
     /// <summary>The sections the pieces cut, by ascending id.</summary>
     public IReadOnlyList<RoadSectionId> Cuts { get; } = CutsOf(nodes.Keys);
@@ -280,8 +245,13 @@ internal sealed class BuildRequests(
         var (start, end) = (EndOf(section.Start), EndOf(section.End));
         ImmutableArray<JunctionPlatform> platforms = [.. PlatformsAt(start).Concat(PlatformsAt(end)).Distinct()];
 
-        return new(
-            asked.Group, asked.Surface, platforms, NodesOf(start, end, platforms, asked.Nodes, asked.Surface), GivenUp);
+        // The platform it had where the plan lays another one goes with its order.
+        var strip = RoadPlanSurface.StripCells(shape, network.Axis(id), section.WidthMm).ToHashSet();
+        var laidAgain = asked.Nodes.Where(old => Known.Any(node => node.Id == old.NodeId)).SelectMany(old => old.Cells).ToHashSet();
+        ImmutableArray<TargetCell> surface =
+            [.. asked.Surface.Where(target => strip.Contains(target.Cell) || !laidAgain.Contains(target.Cell))];
+
+        return new(asked.Group, surface, platforms, NodesOf(start, end, platforms, asked.Nodes, surface), GivenUp);
     }
 
     public RoadOrderRequest Of(PlannedPiece piece, RoadGroupId group)
@@ -306,7 +276,7 @@ internal sealed class BuildRequests(
         PlannedNode from, PlannedNode to, ImmutableArray<JunctionPlatform> platforms, ImmutableArray<RoadNodeCells> known,
         IEnumerable<TargetCell> surface)
     {
-        var others = (_known ??= UnderOf()).Where(node => PlatformsAt(node).Any(platforms.Contains));
+        var others = Known.Where(node => PlatformsAt(node).Any(platforms.Contains));
         PlannedNode[] joined = [.. new[] { from, to }.Concat(others).Distinct()];
         var taken = surface.Select(target => target.Cell).ToHashSet();
 
@@ -455,9 +425,8 @@ internal sealed partial class RoadPlanChecks
         var cells = new HashSet<CellIndex>();
         foreach (var piece in PiecesOf(section).Where(piece => !piece.Surface.Strip.IsEmpty))
         {
-            var nodes = SharedNodesOf(piece);
-            var earthworks = new EarthworksAtNodes(world.Earthworks, nodes, [.. nodes.SelectMany(UnbegunAt)])
-                .Evaluate(_asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms);
+            var earthworks = world.Earthworks.Evaluate(
+                _asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece));
             var (rejection, pieceWork) = RoadPlanSurface.WorkOf(
                 earthworks, UnpricedAreaOf(piece, _plan.Sections[section].WidthMm, cells), perM2);
             // A section with no price leaves its cells to the next one.
@@ -499,12 +468,6 @@ internal sealed partial class RoadPlanChecks
 
         return [.. existing, .. cuts];
     }
-
-    private IEnumerable<(RoadNodeCells Node, RoadGroupId Group)> UnbegunAt(RoadNodeCells node) => node.CutGroup != default
-        ? [(node, node.CutGroup)]
-        : RoadTerraformingRequest.UnbegunAt(_roads, _rules, new(node.NodeId))
-            .Select(road => (node, new RoadGroupId(road.Road.Value)))
-            .Distinct();
 
     private RoadNodeCells NodeCellsOf(RoadStop stop, long id) =>
         RoadTerraformingRequest.NodeCells(_shape, _rules.MaxRoadWidthMm / 2, id, PositionOf(stop));

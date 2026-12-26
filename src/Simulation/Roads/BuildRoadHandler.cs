@@ -62,7 +62,7 @@ public sealed class BuildRoadHandler(
         var nodes = NodesOf(pieces, (stop, height) => network.AddNode(stop.Position, height).Value);
         var requests = RequestsOf(pieces, nodes);
         var asked = pieces.Select(planned => requests.Of(planned.Piece, RoadWorkOrders.PlannedGroup)).ToList();
-        ReplaceOrders(requests);
+        var beside = ReplaceOrders(requests);
 
         var road = network.AddRoad();
         foreach (var ((section, piece), request) in pieces.Zip(asked))
@@ -75,6 +75,7 @@ public sealed class BuildRoadHandler(
             Order(id, request with { Group = new(road.Value) });
         }
 
+        new RoadSectionsAgain(network, orders, terrain, rules).LayBeside(orders, beside);
         return road.Value;
     }
 
@@ -179,8 +180,8 @@ public sealed class BuildRoadHandler(
     }
 
     // The orders of the sections not begun are read before any is given up, and all of them are given up before those that
-    // take their place are asked for.
-    private void ReplaceOrders(BuildRequests requests)
+    // take their place are asked for. Returns those that ask for one again.
+    private List<RoadSectionId> ReplaceOrders(BuildRequests requests)
     {
         var joined = requests.Joined.Select(id => (Id: id, Request: requests.OfJoined(id))).ToList();
         var asked = requests.CutsNotStarted.ToDictionary(id => id, requests.OfPartsOf);
@@ -190,6 +191,7 @@ public sealed class BuildRoadHandler(
         }
 
         // Worked out before the first split, which would end the sections it reads.
+        List<RoadSectionId> beside = [.. requests.Joined];
         var cuts = requests.Cuts.Select(id => (Id: id, Parts: requests.PartsOf(id))).ToList();
         foreach (var (id, parts) in cuts)
         {
@@ -200,6 +202,8 @@ public sealed class BuildRoadHandler(
                 {
                     Order(added[i], ofItsParts[i]);
                 }
+
+                beside.AddRange(added);
             }
         }
 
@@ -208,6 +212,8 @@ public sealed class BuildRoadHandler(
             network.ForgetWorkOrder(id);
             Order(id, request);
         }
+
+        return beside;
     }
 
     // [PREGUNTA: aplicada la recomendada] The parts keep the chords of the axis, not its arcs, so that the
