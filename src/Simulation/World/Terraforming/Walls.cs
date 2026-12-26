@@ -9,6 +9,9 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
+/// <summary>A straight stretch of the line drawn for a wall.</summary>
+public readonly record struct WallStretch(Mm2 From, Mm2 To);
+
 /// <summary>A retaining wall as an order asks for it.</summary>
 /// <param name="Facing">The way the face of each cell of the line looks, in either sense.</param>
 /// <param name="Material">The position of the material in the wall materials of the parameters.</param>
@@ -24,7 +27,12 @@ public readonly record struct WallLine(
     byte Material,
     int? HeightUnits = null,
     Elevation? FlatCrown = null,
-    int? LengthMm = null);
+    int? LengthMm = null)
+{
+    /// <summary>The straight line drawn, from the start of the first cell to the end of the last; only the view
+    /// follows it.</summary>
+    public WallStretch? Line { get; init; }
+}
 
 public readonly record struct WallId(long Value) : IEntityId<WallId>
 {
@@ -60,6 +68,9 @@ public sealed record PlannedWall(
 {
     /// <summary>The level of its flat top; none if it does not have one.</summary>
     public Elevation? FlatCrown { get; init; }
+
+    /// <inheritdoc cref="WallLine.Line"/>
+    public WallStretch? Line { get; init; }
 }
 
 public readonly record struct WallSection(CellIndex Cell, Elevation Base, Elevation Crown, SegmentId Segment)
@@ -75,7 +86,11 @@ public readonly record struct Wall(
     byte Material,
     ImmutableArray<CellIndex> Cells,
     ImmutableArray<WallSection> Sections,
-    Elevation? FlatCrown);
+    Elevation? FlatCrown)
+{
+    /// <inheritdoc cref="WallLine.Line"/>
+    public WallStretch? Line { get; init; }
+}
 
 /// <summary>The walls of every work order; only <see cref="WorkOrders"/> writes them.</summary>
 public sealed class Walls

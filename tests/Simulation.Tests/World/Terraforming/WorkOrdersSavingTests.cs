@@ -6,6 +6,7 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
@@ -233,7 +234,7 @@ public sealed class WorkOrdersSavingTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(3)]
+    [InlineData(4)]
     public void A_section_of_a_version_it_does_not_know_is_rejected(int version)
     {
         var orders = New();
@@ -298,6 +299,54 @@ public sealed class WorkOrdersSavingTests
     {
         var orders = New();
         orders.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22, lengthMm)]);
+        var saved = Export(orders);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, saved));
+        Assert.Equal(empty, Hash(target));
+    }
+
+    // CA-H050c-4
+    [Fact]
+    public void A_wall_keeps_its_line_through_a_save_and_it_is_part_of_the_hash()
+    {
+        var line = new WallStretch(new Mm2(1_000, -2_000), new Mm2(3_000, 4_000));
+        var orders = New();
+        var order = orders.Create([Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22) with { Line = line }]);
+        var other = New();
+        other.Create(
+            [Define(SegmentTask.Wall, 22)],
+            walls: [Planned(0, 22) with { Line = line with { To = new Mm2(3_000, 4_001) } }]);
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(line, WallOf(loaded, order).Line);
+        Assert.Equal(Hash(orders), Hash(loaded));
+        Assert.NotEqual(Hash(orders), Hash(other));
+    }
+
+    // CA-H050c-4: the bytes of version 2, written before the walls kept their line.
+    [Fact]
+    public void A_save_of_version_two_has_walls_without_a_line()
+    {
+        const string VersionTwo = "010000000500000073746F6E650000000002000000000000000100000001000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000020000000100000000000000020000000000000001000000000000000200000604000000000000010000001E000000A6130000000000000001000000000000000200000704000000000000010000001F000000A71300000000000000020000000000000001000000010000000000000001000000000000000300000000020000001E0000001F000000020000001E00000064000000BC0200000100000000000000D00700001F000000C8000000200300000200000000000000050900000000000000";
+        var orders = New();
+
+        orders.ImportState(new CanonicalReader(Convert.FromHexString(VersionTwo)), 2, NewContext());
+
+        var wall = WallOf(orders, new WorkOrderId(1));
+        Assert.Null(wall.Line);
+        Assert.Equal([2_000, 2_309], wall.Sections.Select(section => section.LengthMm));
+    }
+
+    [Fact]
+    public void A_line_without_length_is_rejected_and_changes_nothing()
+    {
+        var point = new Mm2(5, 5);
+        var orders = New();
+        orders.Create(
+            [Define(SegmentTask.Wall, 22)], walls: [Planned(0, 22) with { Line = new WallStretch(point, point) }]);
         var saved = Export(orders);
         var target = New();
         var empty = Hash(target);

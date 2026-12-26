@@ -17,6 +17,10 @@ public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Eleva
     /// beside it, under its base, takes its support away (rule 7).</summary>
     public bool IsRock { get; init; }
 
+    /// <summary>The piece of the drawn line this section stands on; none for a wall that comes from no line.
+    /// </summary>
+    public WallStretch? Line { get; init; }
+
     /// <summary>The side of the face a cell is on: 1 or -1, or 0 along the line of the wall. Neither is
     /// particular, the wall holds both (rule 9).</summary>
     public int SideOf(GridCell wall, GridCell other)

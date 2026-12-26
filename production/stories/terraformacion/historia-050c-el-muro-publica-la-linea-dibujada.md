@@ -1,6 +1,6 @@
 # Historia 050c: El muro guarda y publica la línea dibujada
 
-> **Épica**: terraformacion · **Estado**: Lista (tras 050b) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion · **Estado**: En curso · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: decisión del usuario del 2026-12-25 («el muro construido se dibuja igual que el alzado previo, pero sólido», siguiendo la línea; la del 2026-12-24: «Que siga la línea que se dibuja»)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 9 y 9a · **ADR**: ADR-0016, ADR-0010, ADR-0012 (aprobados)
 
@@ -40,7 +40,12 @@ Quien rellena `Line` desde el plano ([088d](../herramientas-de-trazado/historia-
 **Series por archivo (cruce r796, con las fichas sin cerrar)**: `Walls.cs`: 030-2, 031, 032-2, 033, 034, 037, 038, 050 y 050b; `WallSupport.cs`: 035 y 039; `ConfirmWorkOrder.cs` y su códec: 014b-1, 034 y 050; `WorkOrders.Saving.cs`: 045b y 050b.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firmas sin comportamiento; `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WallPublishedLineTests|FullyQualifiedName~WorkOrdersSavingTests|FullyQualifiedName~ConfirmWorkOrderTests" -m:1`): 12 fallan, 51 pasan. Aserciones:
+- `WallPublishedLineTests.Finished_AnObliqueWall_…`, `…ACellWithoutASection…`, `…ADemolishedSection…`: `Assert.Equal() Failure: Collections differ` (se esperaban los trozos; salen `null`).
+- `CheckShape_ALineWhoseEndsAreTheSamePoint_IsRejected`: `Assert.NotNull() Failure: Value is null`.
+- `WorkOrdersSavingTests.A_wall_keeps_its_line_…`: `Expected: WallStretch {…} Actual: null`.
+- `ConfirmWorkOrderTests.Register_DeclaresTerraformingConfirm`: `Expected: 8 Actual: 7`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
