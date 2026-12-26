@@ -334,10 +334,10 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |
 | J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Caminos cerrado (2026-12-25, 018b-2b-3); falta zanja (117) |
 
-## Pendiente de la principal en `production/epics/herramientas-de-trazado.md` (r856, 2026-12-26)
-La épica estaba reclamada por `r847`. Al liberarse:
-1. Filas nuevas (sin ficha; se escriben antes de repartir):
-   - `| — | Editar un camino en pantalla: mover un nodo (la herramienta reajusta la curva antes de enviar el comando, r357 m10), partir y desmantelar (r417 H4) | Presentation | UI | Por escribir | caminos 011 |`
-   - `| — | Alzado en pantalla: seguir el terreno o rasante fija y ajustes de altura (r417 H4) | Presentation | UI | Por escribir | caminos 006, 007 |`
-   - `| — | Trazar un sendero en pantalla (r417 H4) | Presentation | UI | Por escribir | caminos 014 |`
-2. Estado de filas existentes: 106 → Lista; 117 → Lista (tipo Integración); 085 → Lista (Integración); 083 → Bloqueada (r847); 075 → Bloqueada (079).
+## Borrado de caminos (r864, 2026-12-26)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| F146 | medio | Al cortar un camino ya construido, sus partes se quedan sin encargo y `RoadFootprints.cs:55-56` deja de verlas: terraformación puede recortar el camino (comprobado leyendo el código) | herramientas 146 | Abierto (146 en Borrador: falta `qa-tester`) |
+| r417 H4 | medio | Editar, Alzado y Sendero sin pantalla | herramientas 131 a 145 (borrar, MVP); el resto en `production/epics/edicion-de-caminos.md` | Con historia o épica aplazada |
+| r357 m10 | menor | Mover un nodo: la decisión de reajustar la curva la sustituye la regla 15 | `edicion-de-caminos` (132) | Aplazado |
