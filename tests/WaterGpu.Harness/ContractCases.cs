@@ -132,16 +132,5 @@ internal static class ContractCases
         return null;
     }
 
-    private static bool Refused(Action run)
-    {
-        try
-        {
-            run();
-            return false;
-        }
-        catch (InvalidOperationException)
-        {
-            return true;
-        }
-    }
+    private static bool Refused(Action run) => ReadbackCases.Throws<InvalidOperationException>(run);
 }

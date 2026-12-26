@@ -89,7 +89,7 @@ public class SolverFailureTests
             Assert.Equal(expected.ServedWithdrawals, recovered.ServedWithdrawals);
         }
 
-        AssertSameState(fresh.ExportState(), failed.ExportState());
+        WaterTestValley.AssertSameState(fresh.ExportState(), failed.ExportState());
     }
 
     private static WaterStepInput Overflowing(int entry) => entry switch
@@ -147,20 +147,6 @@ public class SolverFailureTests
     }
 
     private static int Water(CpuWaterSolver solver, int cell) => solver.ExportState().WaterAt(new CellIndex(cell));
-
-    private static void AssertSameState(WaterState expected, WaterState actual)
-    {
-        for (var i = 0; i < expected.Shape.CellCount; i++)
-        {
-            Assert.Equal(expected.WaterAt(new CellIndex(i)), actual.WaterAt(new CellIndex(i)));
-        }
-
-        for (var i = 0; i < expected.Shape.FaceCount; i++)
-        {
-            Assert.Equal(expected.FlowAt(new FaceIndex(i)), actual.FlowAt(new FaceIndex(i)));
-            Assert.Equal(expected.RemainderAt(new FaceIndex(i)), actual.RemainderAt(new FaceIndex(i)));
-        }
-    }
 
     // Runs every call through the inner runner, and throws after the given one (0-based) has written its part.
     private sealed class FailingRunner(IPartitionRunner inner, int failAtCall) : IPartitionRunner

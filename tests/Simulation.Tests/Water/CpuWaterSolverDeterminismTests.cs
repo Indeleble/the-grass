@@ -92,7 +92,7 @@ public class CpuWaterSolverDeterminismTests
         {
             Run(sparse, step, substeps: 21);
             Run(dense, step, substeps: 21);
-            AssertSameState(dense.ExportState(), sparse.ExportState());
+            WaterTestValley.AssertSameState(dense.ExportState(), sparse.ExportState());
         }
 
         Assert.InRange(runner.Counts.Max(), 1, sparseShape.ChunkCount - 1);
@@ -116,7 +116,7 @@ public class CpuWaterSolverDeterminismTests
             runner.Counts.Clear();
             Run(used, step, substeps: 9);
             Run(fresh, step, substeps: 9);
-            AssertSameState(fresh.ExportState(), used.ExportState());
+            WaterTestValley.AssertSameState(fresh.ExportState(), used.ExportState());
         }
 
         Assert.InRange(runner.Counts.Max(), 1, 16);
@@ -138,7 +138,7 @@ public class CpuWaterSolverDeterminismTests
             Run(sixteen, step, substeps: 20);
         }
 
-        AssertSameState(one.ExportState(), sixteen.ExportState());
+        WaterTestValley.AssertSameState(one.ExportState(), sixteen.ExportState());
         Assert.True(counting.Counts.DefaultIfEmpty().Max() > 1);
     }
 
@@ -163,7 +163,7 @@ public class CpuWaterSolverDeterminismTests
             Assert.Equal(left, cut.Advance(slice));
         }
 
-        AssertSameState(whole.ExportState(), cut.ExportState());
+        WaterTestValley.AssertSameState(whole.ExportState(), cut.ExportState());
     }
 
     [Fact]
@@ -210,20 +210,6 @@ public class CpuWaterSolverDeterminismTests
     {
         solver.BeginStep(step, new WaterStepInput(), substeps);
         solver.Advance(substeps);
-    }
-
-    private static void AssertSameState(WaterState expected, WaterState actual)
-    {
-        for (var i = 0; i < expected.Shape.CellCount; i++)
-        {
-            Assert.Equal(expected.WaterAt(new CellIndex(i)), actual.WaterAt(new CellIndex(i)));
-        }
-
-        for (var i = 0; i < expected.Shape.FaceCount; i++)
-        {
-            Assert.Equal(expected.FlowAt(new FaceIndex(i)), actual.FlowAt(new FaceIndex(i)));
-            Assert.Equal(expected.RemainderAt(new FaceIndex(i)), actual.RemainderAt(new FaceIndex(i)));
-        }
     }
 
     // Keeps the partition count of every section; runs them in order unless given a runner.

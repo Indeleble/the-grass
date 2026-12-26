@@ -479,7 +479,7 @@ internal static class ReadbackCases
         : sheet.Water.Span.SequenceEqual(CoreValley.Water(state)) ? null
         : $"the sheet of step {step} is not the water of the state";
 
-    private static bool Throws<T>(Action run)
+    internal static bool Throws<T>(Action run)
         where T : Exception
     {
         try
