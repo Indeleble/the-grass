@@ -238,7 +238,7 @@ internal sealed class CurveNodeGame
             throw new NotSupportedException();
 
         public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) =>
-            throw new NotSupportedException();
+            true;
     }
 
     private sealed class RoadTypes : IContentTable<int>

@@ -13,8 +13,8 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// earth (roads, rule 6). The default value is no road.</summary>
 public readonly record struct RoadGroupId(long Value);
 
-/// <summary>The cells of a node of the roads: those within half the widest road of it (roads, rule 6) and those of the
-/// platform laid there, if any.</summary>
+/// <summary>The cells of a node of the roads: those within half the widest road of it (roads, rule 6), those of the
+/// platform laid there, if any, and those where the strips of two roads that end there meet.</summary>
 /// <param name="CutGroup">For a node that splits a road whose works have not begun, that road: its orders go with those
 /// of the node in its cells, although they were confirmed without it. The default value for any other node.</param>
 public readonly record struct RoadNodeCells(

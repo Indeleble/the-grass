@@ -12,7 +12,8 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>
 /// Applies <see cref="MoveNodeCommand"/>: a new node and, for each section of the old one, a section that ends
-/// at the new node. A finished section is replaced by its new one; one whose works are not over is cancelled.
+/// at the new node. A finished section is replaced by its new one; one whose works are not over is cancelled, and the
+/// order of the new one takes the place of its own.
 /// </summary>
 public sealed class MoveNodeHandler(
     RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
@@ -265,8 +266,8 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        // The order of a section whose works are not over cannot be split in two (D78), and nothing joins a
-        // footbridge on its deck (rule 9).
+        // This command does not ask the parts for orders of their own, as building a road across does, so it takes no
+        // section whose works are not over (D78); and nothing joins a footbridge on its deck (rule 9).
         var section = network.Section(command.Section);
         if (section.Condition.State is not (RoadSectionState.Built or RoadSectionState.Cut)
             || section.TypeId == rules.Footbridge?.TypeId)
@@ -331,7 +332,7 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
     }
 }
 
-/// <summary>Applies <see cref="DeleteSegmentCommand"/>.</summary>
+/// <summary>Applies <see cref="DeleteSegmentCommand"/>. Those that shared banks with the section make them.</summary>
 public sealed class DeleteSegmentHandler(RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules)
     : ICommandHandler<DeleteSegmentCommand>
 {
@@ -360,7 +361,8 @@ public sealed class DeleteSegmentHandler(RoadNetwork network, IRoadWorkOrders or
     }
 }
 
-/// <summary>Applies <see cref="DismantleRoadCommand"/>: every section of the road, or none.</summary>
+/// <summary>Applies <see cref="DismantleRoadCommand"/>: every section of the road, or none. The other roads make the banks
+/// they shared with it.</summary>
 public sealed class DismantleRoadHandler(RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules)
     : ICommandHandler<DismantleRoadCommand>
 {

@@ -11,8 +11,8 @@ using static TheGrass.Simulation.Tests.Roads.CutUnfinishedRoadGame;
 namespace TheGrass.Simulation.Tests.Roads;
 
 /// <summary>
-/// Stories herramientas-de-trazado 114 and 121: the banks and platforms the sections of the roads share when one of
-/// them gives up its order, over the mounted game of 114.
+/// Stories herramientas-de-trazado 114 and 121 to 123: what the orders of the roads share, their banks, platforms and nodes,
+/// when a road joins them or one of them is cut, moved or taken away; over the mounted game of 114.
 /// </summary>
 public sealed class SharedBanksTests
 {

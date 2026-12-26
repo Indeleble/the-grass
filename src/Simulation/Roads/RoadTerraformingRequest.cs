@@ -165,13 +165,11 @@ internal sealed class BuildRequests(
 
     /// <summary>Those of <see cref="Cuts"/> whose works have not begun, as the plan found them: splitting them changes
     /// their state.</summary>
-    public IReadOnlyList<RoadSectionId> CutsNotStarted { get; } =
-        [.. CutsOf(nodes.Keys).Where(id => network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted)];
+    public IReadOnlyList<RoadSectionId> CutsNotStarted { get; } = [.. NotStarted(network, CutsOf(nodes.Keys))];
 
     /// <summary>The orders of <see cref="CutsNotStarted"/>, which the ones asked for replace.</summary>
     public ImmutableArray<WorkOrderId> GivenUp { get; } =
-        [.. CutsOf(nodes.Keys).Where(id => network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted)
-            .Select(network.WorkOrderOf).OfType<WorkOrderId>()];
+        [.. NotStarted(network, CutsOf(nodes.Keys)).Select(network.WorkOrderOf).OfType<WorkOrderId>()];
 
     /// <summary>The parts of a cut section from its start to its end. Its vertices go to them by walking its axis, as the
     /// plan read them (AxisWalk); its ends are those of the axis, even where it passes by them again.</summary>
@@ -246,6 +244,9 @@ internal sealed class BuildRequests(
             .Distinct()
             .Order(),
     ];
+
+    private static IEnumerable<RoadSectionId> NotStarted(RoadNetwork network, IEnumerable<RoadSectionId> cuts) =>
+        cuts.Where(id => network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted);
 
     private PlannedNode EndOf(RoadNodeId id) => new(id.Value, network.Node(id).Position);
 
