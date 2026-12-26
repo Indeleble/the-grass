@@ -54,14 +54,13 @@ public sealed class ChunkBatchTests
             _registry.Publish(PublicationFakes.ContextOf(step));
         }
 
-        while (_registry.View.TryTakeNext(out var earlier))
+        StepPublication? merged;
+        while (_registry.View.TryTakeNext(out merged) && merged.Step < LastStep)
         {
-            _registry.View.Release(earlier);
+            _registry.View.Release(merged);
         }
 
-        _registry.Publish(PublicationFakes.ContextOf(LastStep + 1));
-
-        var chunks = PublicationFakes.Take(_registry.View).Chunks;
+        var chunks = merged!.Chunks;
         var headers = chunks.Headers.ToArray();
         Assert.Equal((2 * BatchSize) + 1, headers.Length);
         Assert.Equal(new ChunkHeader(Lower, BatchSize, LastStep - 1), headers[BatchSize]);
