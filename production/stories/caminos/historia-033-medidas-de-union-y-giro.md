@@ -1,6 +1,6 @@
 # Historia 033: La rampa de unión se mide por el borde, y el giro por su tipo
 
-> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-26) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A10 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-530 (TD-532: historia 036)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 2 y 4 (F2) · **ADR**: ADR-0016 (aprobado), D2 y D3
 > **Cambia la simulación**: sí (algún plano en curva cerrada pasa a no construible).
@@ -57,3 +57,6 @@ Autorrevisión (2026-12-24); falta la independiente. Filtro sin modelo: `comprob
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Pendiente: por tanda, en la principal.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio; en la 033 acepta la excepción del orden de TDD
