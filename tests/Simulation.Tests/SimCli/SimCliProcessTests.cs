@@ -25,12 +25,13 @@ public sealed class SimCliProcessTests
     // A run with its river takes far longer, and what these tests look at is not the water (D104).
     private const string NoRiver = "--no-river";
 
-    // From 6:00, the first day closes at 24:00.
-    private const int StepsOfTheFirstDay = 1_080;
+    // From 6:00, the first day closes at 24:00: 18 hours in steps of 3 minutes.
+    private const int LongStepsOfTheFirstDay = 360;
 
     // The plain runs that several tests only read: each is one process, however many of them look at it.
     private static readonly Lazy<SimCliRun> OneDayOfSeedOne = new(() => Run("--seed", "1", "--days", "1", NoRiver));
     private static readonly Lazy<SimCliRun> TwoDaysOfSeedOne = new(() => Run("--seed", "1", "--days", "2", NoRiver));
+    private static readonly Lazy<SimCliRun> ThreeDaysOfSeedTwo = new(() => Run("--seed", "2", "--days", "3", NoRiver));
 
     // CA-B012-1
     [Trait("Category", "Slow")]
@@ -90,25 +91,30 @@ public sealed class SimCliProcessTests
     public void Run_AnotherSeed_PrintsAnotherSeedLine()
     {
         var first = OneDayOfSeedOne.Value;
-        var second = Run("--seed", "2", "--days", "1", NoRiver);
+        var second = ThreeDaysOfSeedTwo.Value;
 
         Assert.NotEqual(first.Starting("seed: "), second.Starting("seed: "));
     }
 
     // CA-B012-2. One day, as its hash of every step is what costs (D112); the plain run's noon and midnight are in it.
+    // Each hash reads the whole world, so the day is run on a copy of data/ with longer steps, and so fewer of them.
     [Trait("Category", "Slow")]
     [Fact]
-    public void Run_HashEachStep_PrintsOneHashPerStep()
+    public void Run_HashEachStep_PrintsOneHashPerStep() => WithDataCopy(data =>
     {
-        var run = Run("--seed", "1", "--days", "1", "--hash-each-step", NoRiver);
-        var plain = OneDayOfSeedOne.Value;
+        LengthenTheWorldStep(data);
 
+        var run = Run("--seed", "1", "--days", "1", "--data", data, "--hash-each-step", NoRiver);
+        var plain = Run("--seed", "1", "--days", "1", "--data", data, NoRiver);
+
+        Assert.Equal((0, string.Empty), (run.ExitCode, run.Error));
         var hashes = run.Starting(HashPrefix);
-        Assert.Equal(StepsOfTheFirstDay, hashes.Count);
-        Assert.StartsWith("hash day=1 time=06:01 step=1 total=", hashes[0], StringComparison.Ordinal);
-        Assert.StartsWith("hash day=1 time=24:00 step=1080 total=", hashes[^1], StringComparison.Ordinal);
+        Assert.Equal(LongStepsOfTheFirstDay, hashes.Count);
+        Assert.StartsWith("hash day=1 time=06:03 step=1 total=", hashes[0], StringComparison.Ordinal);
+        Assert.StartsWith("hash day=1 time=24:00 step=360 total=", hashes[^1], StringComparison.Ordinal);
+        Assert.Equal(2, plain.Starting(HashPrefix).Count);
         Assert.Subset(hashes.ToHashSet(), plain.Starting(HashPrefix).ToHashSet());
-    }
+    });
 
     // CA-B012-2
     [Trait("Category", "Slow")]
@@ -132,7 +138,7 @@ public sealed class SimCliProcessTests
     {
         var first = Run("--seed", "1", "--days", "3", NoRiver);
         var again = Run("--seed", "1", "--days", "3", NoRiver);
-        var other = Run("--seed", "2", "--days", "3", NoRiver);
+        var other = ThreeDaysOfSeedTwo.Value;
 
         Assert.Equal((0, string.Empty), (first.ExitCode, first.Error));
         Assert.Equal(first.Starting(HashPrefix), again.Starting(HashPrefix));
@@ -268,6 +274,14 @@ public sealed class SimCliProcessTests
         {
             folder.Delete(recursive: true);
         }
+    }
+
+    // 180 s is the longest step that every duration and time of day of the base data is still a multiple of.
+    private static void LengthenTheWorldStep(string data)
+    {
+        var time = Path.Combine(data, "game", "time", "time.jsonc");
+        var text = File.ReadAllText(time);
+        File.WriteAllText(time, text.Replace("\"world_step_s\": 60,", "\"world_step_s\": 180,", StringComparison.Ordinal));
     }
 
     // The solution builds SimCli before the tests: it is run from its own output folder.
