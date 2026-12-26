@@ -20,9 +20,6 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{541C9A73-AF7D-4942-9813-92FE8571B536}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Simulation.Tests", "tests\Simulation.Tests\Simulation.Tests.csproj", "{405F8748-1937-4868-97A6-67CA7DE49180}"
-	ProjectSection(ProjectDependencies) = postProject
-		{B7C3E915-4A2D-4E86-8F1B-6D0A9C25E347} = {B7C3E915-4A2D-4E86-8F1B-6D0A9C25E347}
-	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{E4A19C72-0D58-4B3F-A6C4-12F7B8D90E5A}"
 EndProject

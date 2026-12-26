@@ -25,12 +25,13 @@ public sealed class SimCliProcessTests
     // A run with its river takes far longer, and what these tests look at is not the water (D104).
     private const string NoRiver = "--no-river";
 
-    // From 6:00, the first day closes at 24:00.
-    private const int StepsOfTheFirstDay = 1_080;
+    // From 6:00, the first day closes at 24:00: 18 hours in steps of 3 minutes.
+    private const int LongStepsOfTheFirstDay = 360;
 
     // The plain runs that several tests only read: each is one process, however many of them look at it.
     private static readonly Lazy<SimCliRun> OneDayOfSeedOne = new(() => Run("--seed", "1", "--days", "1", NoRiver));
     private static readonly Lazy<SimCliRun> TwoDaysOfSeedOne = new(() => Run("--seed", "1", "--days", "2", NoRiver));
+    private static readonly Lazy<SimCliRun> ThreeDaysOfSeedTwo = new(() => Run("--seed", "2", "--days", "3", NoRiver));
 
     // CA-B012-1
     [Trait("Category", "Slow")]
@@ -90,25 +91,31 @@ public sealed class SimCliProcessTests
     public void Run_AnotherSeed_PrintsAnotherSeedLine()
     {
         var first = OneDayOfSeedOne.Value;
-        var second = Run("--seed", "2", "--days", "1", NoRiver);
+        var second = ThreeDaysOfSeedTwo.Value;
 
-        Assert.NotEqual(first.Starting("seed: "), second.Starting("seed: "));
+        // A run that failed prints no line, and no line would differ from one.
+        Assert.NotEqual(Assert.Single(first.Starting("seed: ")), Assert.Single(second.Starting("seed: ")));
     }
 
     // CA-B012-2. One day, as its hash of every step is what costs (D112); the plain run's noon and midnight are in it.
+    // Each hash reads the whole world, so the day is run on a copy of data/ with longer steps, and so fewer of them.
     [Trait("Category", "Slow")]
     [Fact]
-    public void Run_HashEachStep_PrintsOneHashPerStep()
+    public void Run_HashEachStep_PrintsOneHashPerStep() => WithDataCopy(data =>
     {
-        var run = Run("--seed", "1", "--days", "1", "--hash-each-step", NoRiver);
-        var plain = OneDayOfSeedOne.Value;
+        LengthenTheWorldStep(data);
 
+        var run = Run("--seed", "1", "--days", "1", "--data", data, "--hash-each-step", NoRiver);
+        var plain = Run("--seed", "1", "--days", "1", "--data", data, NoRiver);
+
+        Assert.Equal((0, string.Empty), (run.ExitCode, run.Error));
         var hashes = run.Starting(HashPrefix);
-        Assert.Equal(StepsOfTheFirstDay, hashes.Count);
-        Assert.StartsWith("hash day=1 time=06:01 step=1 total=", hashes[0], StringComparison.Ordinal);
-        Assert.StartsWith("hash day=1 time=24:00 step=1080 total=", hashes[^1], StringComparison.Ordinal);
+        Assert.Equal(LongStepsOfTheFirstDay, hashes.Count);
+        Assert.StartsWith("hash day=1 time=06:03 step=1 total=", hashes[0], StringComparison.Ordinal);
+        Assert.StartsWith("hash day=1 time=24:00 step=360 total=", hashes[^1], StringComparison.Ordinal);
+        Assert.Equal(2, plain.Starting(HashPrefix).Count);
         Assert.Subset(hashes.ToHashSet(), plain.Starting(HashPrefix).ToHashSet());
-    }
+    });
 
     // CA-B012-2
     [Trait("Category", "Slow")]
@@ -132,10 +139,11 @@ public sealed class SimCliProcessTests
     {
         var first = Run("--seed", "1", "--days", "3", NoRiver);
         var again = Run("--seed", "1", "--days", "3", NoRiver);
-        var other = Run("--seed", "2", "--days", "3", NoRiver);
+        var other = ThreeDaysOfSeedTwo.Value;
 
         Assert.Equal((0, string.Empty), (first.ExitCode, first.Error));
         Assert.Equal(first.Starting(HashPrefix), again.Starting(HashPrefix));
+        Assert.Equal((0, string.Empty), (other.ExitCode, other.Error));
         Assert.NotEqual(first.Starting(HashPrefix).Select(Total), other.Starting(HashPrefix).Select(Total));
     }
 
@@ -208,53 +216,35 @@ public sealed class SimCliProcessTests
     // CA-B012-3
     [Trait("Category", "Slow")]
     [Fact]
-    public void Run_DataThatIsNotValid_ListsEveryErrorAndFails()
+    public void Run_DataThatIsNotValid_ListsEveryErrorAndFails() => WithDataCopy(data =>
     {
-        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
-        try
-        {
-            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
-            File.WriteAllText(Path.Combine(folder.FullName, "game", "time", "time.jsonc"), "{");
-            File.WriteAllText(Path.Combine(folder.FullName, "water", "core", "core.jsonc"), "[");
+        File.WriteAllText(Path.Combine(data, "game", "time", "time.jsonc"), "{");
+        File.WriteAllText(Path.Combine(data, "water", "core", "core.jsonc"), "[");
 
-            var run = Run("--seed", "1", "--days", "1", "--data", folder.FullName);
+        var run = Run("--seed", "1", "--days", "1", "--data", data);
 
-            Assert.NotEqual(0, run.ExitCode);
-            Assert.Contains("game/time/time.jsonc", run.Error, StringComparison.Ordinal);
-            Assert.Contains("water/core/core.jsonc", run.Error, StringComparison.Ordinal);
-            Assert.Empty(run.Lines);
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
-    }
+        Assert.NotEqual(0, run.ExitCode);
+        Assert.Contains("game/time/time.jsonc", run.Error, StringComparison.Ordinal);
+        Assert.Contains("water/core/core.jsonc", run.Error, StringComparison.Ordinal);
+        Assert.Empty(run.Lines);
+    });
 
     // CA-MON004-4: the list is one, so SimCli rejects what the game rejects, and with the same words.
     [Fact]
-    public void Run_ScheduleOffTheDayBands_FailsWithTheErrorOfTheBaseGameList()
+    public void Run_ScheduleOffTheDayBands_FailsWithTheErrorOfTheBaseGameList() => WithDataCopy(data =>
     {
-        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
-        try
-        {
-            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
-            var schedule = Path.Combine(folder.FullName, NeedsDefinitionValidator.ScheduleDataPath);
-            File.WriteAllText(schedule, File.ReadAllText(schedule).Replace("17:00", "16:00", StringComparison.Ordinal));
+        var schedule = Path.Combine(data, NeedsDefinitionValidator.ScheduleDataPath);
+        File.WriteAllText(schedule, File.ReadAllText(schedule).Replace("17:00", "16:00", StringComparison.Ordinal));
 
-            var expected = Assert.Throws<ContentLoadException>(() => BaseGameContent.Load(folder.FullName));
-            var run = Run("--seed", "1", "--days", "1", "--data", folder.FullName);
+        var expected = Assert.Throws<ContentLoadException>(() => BaseGameContent.Load(data));
+        var run = Run("--seed", "1", "--days", "1", "--data", data);
 
-            Assert.All(expected.Errors, error => Assert.Equal(DayBandsBinding.DataPath, error.File));
-            Assert.Equal(
-                expected.Errors.Select(error => $"error: {error}"),
-                run.Error.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')));
-            Assert.NotEqual(0, run.ExitCode);
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
-    }
+        Assert.All(expected.Errors, error => Assert.Equal(DayBandsBinding.DataPath, error.File));
+        Assert.Equal(
+            expected.Errors.Select(error => $"error: {error}"),
+            run.Error.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')));
+        Assert.NotEqual(0, run.ExitCode);
+    });
 
     [Fact]
     public void Run_Help_PrintsEveryOptionAndSucceeds()
@@ -274,7 +264,29 @@ public sealed class SimCliProcessTests
     private static string Total(string hashLine) =>
         hashLine[hashLine.IndexOf(" total=", StringComparison.Ordinal)..];
 
-    // The solution builds SimCli before the tests: it is run from its own output folder.
+    private static void WithDataCopy(Action<string> test)
+    {
+        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
+        try
+        {
+            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
+            test(folder.FullName);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    // 180 s is the longest step that every duration and time of day of the base data is still a multiple of.
+    private static void LengthenTheWorldStep(string data)
+    {
+        var time = Path.Combine(data, "game", "time", "time.jsonc");
+        var text = File.ReadAllText(time);
+        File.WriteAllText(time, text.Replace("\"world_step_s\": 60,", "\"world_step_s\": 180,", StringComparison.Ordinal));
+    }
+
+    // The test project's reference to SimCli builds it first: it is run from its own output folder.
     private static SimCliRun Run(params string[] arguments)
     {
         var root = Directory.GetParent(DataFolderTests.Find())!.FullName;
