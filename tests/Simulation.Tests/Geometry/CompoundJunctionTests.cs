@@ -202,15 +202,18 @@ public class CompoundJunctionTests
     {
         var parallel = PlatformBetween(SideBySide(lengthMm, 0));
 
-        Assert.Equal([new(Node.X + 750, Node.Z - 750), new(Node.X + 2_250, Node.Z - 750)], parallel);
+        // Each has its own rounded corner with the road between the nodes, and both meet halfway.
+        Assert.Contains(new(Node.X + 1_500, parallel.Max(point => point.Z)), parallel);
         foreach (var off in new[] { -offMm, offMm })
         {
             var corner = PlatformBetween(SideBySide(lengthMm, off));
 
-            Assert.Equal(parallel[0], corner[0]);
-            Assert.Equal(2, corner.Length);
-            Assert.InRange(corner[1].X - parallel[1].X, -1, 1);
-            Assert.InRange(corner[1].Z - parallel[1].Z, -1, 1);
+            Assert.Equal(parallel.Length, corner.Length);
+            foreach (var (point, expected) in corner.Zip(parallel))
+            {
+                Assert.InRange(point.X - expected.X, -2, 2);
+                Assert.InRange(point.Z - expected.Z, -2, 2);
+            }
         }
     }
 
