@@ -28,7 +28,7 @@ internal sealed class SessionVegetation
     private SessionVegetation(SessionBase game, CellOwners owners)
     {
         var parameters = game.Table<VegetationParameters>().Get(0);
-        var substrates = SubstratesOf(game, owners.Terrain);
+        var substrates = SessionTerraforming.SubstratesOf(game, owners.Terrain);
         FreeCells = new FreeCells(SourcesOf(owners, substrates));
         Grass = new HerbaceousLayer(owners.Terrain.Shape);
         States = [Grass];
@@ -90,13 +90,6 @@ internal sealed class SessionVegetation
             Roads = new RoadSurfaceCells(owners.Roads.Network, owners.Terrain.Shape),
             Works = owners.Terraforming.Orders,
         };
-
-    // In the order of the substrate bytes of the terrain.
-    private static Substrate[] SubstratesOf(SessionBase game, TerrainGrid terrain)
-    {
-        var table = game.Table<Substrate>();
-        return [.. terrain.SubstrateIds.Select(id => table.Get(table.IdOf(id)))];
-    }
 
     // Rock has none in data/, and that of a rock is never read.
     private static double[] FertilityOf(

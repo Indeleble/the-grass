@@ -164,8 +164,8 @@ internal sealed class SessionTerraforming
     private CancelWorkOrderHandler CancelHandler() =>
         new(Orders, new StorageSites(_resources), _reservations, _batters, _clearing);
 
-    // In the order of the substrate bytes of the terrain.
-    private static Substrate[] SubstratesOf(SessionBase game, TerrainGrid terrain)
+    /// <summary>In the order of the substrate bytes of the terrain.</summary>
+    internal static Substrate[] SubstratesOf(SessionBase game, TerrainGrid terrain)
     {
         var table = game.Table<Substrate>();
         return [.. terrain.SubstrateIds.Select(id => table.Get(table.IdOf(id)))];
