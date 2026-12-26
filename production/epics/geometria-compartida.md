@@ -66,6 +66,8 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 028 | [El límite de ángulo no muestrea arcos](../stories/geometria-compartida/historia-028-el-limite-de-angulo-no-muestrea-arcos.md) | Lógica | Lista | 0016 |
 | 029 | [Partir las uniones compuestas y sus cotas](../stories/geometria-compartida/historia-029-partir-las-uniones-compuestas-y-sus-cotas.md) | Lógica | Lista | 0016 |
 | 030 | [Medir el coste de las uniones](../stories/geometria-compartida/historia-030-medir-el-coste-de-las-uniones.md) | Lógica | Lista | 0016 |
+| 031 | [Partir `LooseEnds.cs`](../stories/geometria-compartida/historia-031-partir-los-cabos-sueltos.md) | Lógica | Lista | 0016 |
+| 032 | [La plataforma cubre un tramo interior curvo (TD-242)](../stories/geometria-compartida/historia-032-la-plataforma-cubre-un-tramo-interior-curvo.md) | Lógica | Lista | 0016 |
 
 Sin historia: enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (su historia es de obras hidráulicas; S-7e hecho); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
 

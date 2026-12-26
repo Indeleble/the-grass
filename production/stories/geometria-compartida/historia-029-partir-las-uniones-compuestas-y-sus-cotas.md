@@ -15,7 +15,6 @@
 ## Criterios de aceptación
 - [ ] CA-G029-1: `Merge` construye los ejes de cada nodo una sola vez y los comparten el radio del núcleo y el plano.
 - [ ] CA-G029-2: el agrupamiento de nodos y el anillo exterior salen de `CompoundJunction.cs`, y los tramos compartidos de `JunctionElevation.cs`; ambos bajan de 300 líneas.
-- [ ] CA-G029-4: `LooseEnds.cs` (unas 360 líneas tras la 079b-6) queda partido por responsabilidad, por debajo de 300 (revisión de la 079b, m10). Si no cabe en 5 archivos, se separa en otra historia antes de repartir esta.
 - [ ] CA-G029-3 (guarda): los tests de `Junction*`, `CompoundJunction*` y `Roads` pasan sin cambiarlos.
 
 ## Archivos (contados sobre `sesion/r691-079b`, 2026-12-25)
