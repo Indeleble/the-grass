@@ -198,7 +198,7 @@ public sealed class RoadWorkTests
         public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
             throw new NotSupportedException();
 
-        public bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests) =>
+        public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests) =>
             throw new NotSupportedException();
     }
 

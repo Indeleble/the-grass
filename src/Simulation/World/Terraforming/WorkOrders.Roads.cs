@@ -9,7 +9,8 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>The road an order is of and the nodes its segment ends at; the default value is no road.</summary>
-/// <param name="Without">The orders given up for this one, which count as gone already.</param>
+/// <param name="Without">The orders given up for this one, which count as gone already. Only the state knows them: an
+/// order priced over a capture replaces none.</param>
 internal readonly record struct RoadSite(
     RoadGroupId Group, ImmutableArray<RoadNodeCells> Nodes = default, ImmutableArray<WorkOrderId> Without = default)
 {
@@ -107,12 +108,56 @@ public sealed partial class WorkOrders : IWorkOrderSites
     }
 
     /// <summary>Whether an unfinished order that goes with the site already holds the cell, which is then its
-    /// own to change: the order with the lower id (roads, rule 6).</summary>
+    /// own to change: the order with the lower id (roads, rule 6). One that left the cell to an order given up for the
+    /// site does not count, or nobody would change it.</summary>
     internal bool IsOfEarlierSegment(CellIndex cell, in RoadSite site)
     {
         foreach (var row in _table.LiveRows)
         {
-            if (IsInTheWayAt(row, cell, site) && GoesWith(row, cell, site))
+            if (IsInTheWayAt(row, cell, site) && GoesWith(row, cell, site)
+                && (Changes(_table.IdAt(row), cell) || !WasChangedByOneGivenUp(cell, site)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // A cancelled order keeps its segments, so it is the same before and after giving it up.
+    private bool WasChangedByOneGivenUp(CellIndex cell, in RoadSite site)
+    {
+        foreach (var order in site.Without.IsDefault ? [] : site.Without)
+        {
+            if (Changes(order, cell))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // By digging or filling: emptying a stockpile leaves the ground as it is.
+    private bool Changes(WorkOrderId order, CellIndex cell)
+    {
+        foreach (var id in Segments.Of(order))
+        {
+            Segments.TryGet(id, out var segment);
+            if (segment.Task is SegmentTask.Cut or SegmentTask.Fill && HasCell(id, cell))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool HasCell(SegmentId segment, CellIndex cell)
+    {
+        foreach (var target in Segments.CellsOf(segment))
+        {
+            if (target.Cell == cell)
             {
                 return true;
             }

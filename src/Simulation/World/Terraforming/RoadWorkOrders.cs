@@ -13,8 +13,8 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// earth (roads, rule 6). The default value is no road.</summary>
 public readonly record struct RoadGroupId(long Value);
 
-/// <summary>The cells of a node of the roads: those within half the widest road of it (roads, rule 6).
-/// </summary>
+/// <summary>The cells of a node of the roads: those within half the widest road of it (roads, rule 6) and those of the
+/// platform laid there, if any.</summary>
 /// <param name="CutGroup">For a node that splits a road whose works have not begun, that road: its orders go with those
 /// of the node in its cells, although they were confirmed without it. The default value for any other node.</param>
 public readonly record struct RoadNodeCells(
@@ -59,14 +59,17 @@ public sealed record RoadWorkOrderFootprint(
     ImmutableArray<CellIndex> Footprint, ImmutableArray<TargetCell> TargetLevels);
 
 /// <summary>What a road asks of the order of one of its segments.</summary>
-/// <param name="Surface">The level of each cell of the strip.</param>
-/// <param name="Platforms">Those of the junctions the segment reaches; they prevail over the strip.</param>
-/// <param name="Nodes">The nodes the segment ends at.</param>
+/// <param name="Surface">The level of each cell of the strip and, for a part of a segment that is split, of the
+/// platforms its order already had.</param>
+/// <param name="Platforms">Those of the junctions the segment reaches; they prevail over the surface.</param>
+/// <param name="Nodes">The nodes the segment ends at, and those other cuts add under its platforms.</param>
+/// <param name="GivenUp">The orders cancelled for this one: it makes the banks they had taken off the others.</param>
 public sealed record RoadOrderRequest(
     RoadGroupId Group,
     ImmutableArray<TargetCell> Surface,
     ImmutableArray<JunctionPlatform> Platforms,
-    ImmutableArray<RoadNodeCells> Nodes);
+    ImmutableArray<RoadNodeCells> Nodes,
+    ImmutableArray<WorkOrderId> GivenUp = default);
 
 /// <summary>What whoever only reads may ask of the order of a road segment.</summary>
 public interface IRoadWorkOrderReader
@@ -82,8 +85,9 @@ public interface IRoadWorkOrderReader
     /// <param name="strip">The cells under the width of the segment.</param>
     RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip);
 
-    /// <summary>Whether the requests can be confirmed one after another once those orders are given up.</summary>
-    bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests);
+    /// <summary>Whether the requests can be confirmed one after another once the orders they replace are given up.
+    /// </summary>
+    bool CanReplace(IReadOnlyList<RoadOrderRequest> requests);
 }
 
 /// <summary>How a road asks for the order of one of its segments, or gives it up, inside its own command, so
@@ -98,6 +102,17 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
         ImmutableArray<TargetCell> surface,
         ImmutableArray<JunctionPlatform> platforms = default,
         ImmutableArray<RoadNodeCells> nodes = default);
+
+    /// <summary>Confirms what a request asks for; null if it leaves the ground as it is, which needs no order.</summary>
+    /// <exception cref="InvalidOperationException">The order cannot be built.</exception>
+    WorkOrderId? Order(RoadOrderRequest request)
+    {
+        var evaluation = Evaluate(request.Group, request.Surface.AsSpan(), request.Platforms, request.Nodes);
+
+        return evaluation.IsBuildable && evaluation.Segments.Count == 0
+            ? null
+            : Create(request.Group, request.Surface, request.Platforms, request.Nodes);
+    }
 
     /// <summary>Whether the order can be given up: it exists, is not over and is not blocked.</summary>
     bool CanCancel(WorkOrderId order);
@@ -165,9 +180,22 @@ public sealed class RoadWorkOrders(
         RoadGroupId group,
         ImmutableArray<TargetCell> surface,
         ImmutableArray<JunctionPlatform> platforms = default,
-        ImmutableArray<RoadNodeCells> nodes = default)
+        ImmutableArray<RoadNodeCells> nodes = default) =>
+        Create(group, nodes, Evaluate(group, surface.AsSpan(), platforms, nodes));
+
+    public WorkOrderId? Order(RoadOrderRequest request)
     {
-        var evaluation = Evaluate(group, surface.AsSpan(), platforms, nodes);
+        var evaluation = EvaluateAt(validation, SiteOf(request), request.Surface.AsSpan(), request.Platforms);
+
+        return evaluation.IsBuildable && evaluation.Segments.Count == 0
+            ? null
+            : Create(request.Group, request.Nodes, evaluation);
+    }
+
+    private static RoadSite SiteOf(RoadOrderRequest request) => new(request.Group, request.Nodes, request.GivenUp);
+
+    private WorkOrderId Create(RoadGroupId group, ImmutableArray<RoadNodeCells> nodes, WorkOrderEvaluation evaluation)
+    {
         if (!evaluation.IsBuildable)
         {
             throw new InvalidOperationException(
@@ -215,15 +243,18 @@ public sealed class RoadWorkOrders(
                     && (levels.ContainsKey(cell) || !orders.IsOfEarlierSegment(cell, site)))
                 .Select(cell => new TargetCell(cell, levels.GetValueOrDefault(cell, validation.Terrain.Surface(cell)))),
         ];
-        var platforms = LevelsBeyond(onTheStrip, footprint.TargetLevels);
+        var platforms = LevelsBeyond(onTheStrip, footprint.TargetLevels, site.Nodes);
 
         return new(
             site.Group, [.. onTheStrip.Concat(platforms).OrderBy(target => target.Cell.Value)], [], site.Nodes);
     }
 
-    // The levels off the strip that are not its banks: those of the junctions the segment already reached.
-    private IEnumerable<TargetCell> LevelsBeyond(TargetCell[] strip, ImmutableArray<TargetCell> levels)
+    // The levels off the strip that are not banks: those of the platforms the segment already reached, which are in the
+    // cells of their nodes. The banks of the strip may be there too; those of a platform start past its cells.
+    private IEnumerable<TargetCell> LevelsBeyond(
+        TargetCell[] strip, ImmutableArray<TargetCell> levels, ImmutableArray<RoadNodeCells> nodes)
     {
+        var atNodes = nodes.SelectMany(node => node.Cells).ToHashSet();
         var walls = new StandingWalls(validation.Shape, StandingWalls.Finished(orders));
         var laid = TargetSurface.Of(
                 validation.Terrain, validation.Substrates, validation.Parameters.MaxBatterWidthM, strip, walls)
@@ -231,16 +262,17 @@ public sealed class RoadWorkOrders(
             .ToHashSet();
         var drawn = strip.Select(target => target.Cell).ToHashSet();
 
-        return levels.Where(level => !drawn.Contains(level.Cell) && !laid.Contains(level));
+        return levels.Where(level =>
+            atNodes.Contains(level.Cell) && !drawn.Contains(level.Cell) && !laid.Contains(level));
     }
 
-    public bool CanReplace(ImmutableArray<WorkOrderId> givenUp, IReadOnlyList<RoadOrderRequest> requests)
+    public bool CanReplace(IReadOnlyList<RoadOrderRequest> requests)
     {
         // The other orders are only in the way by their cells, so what each request takes is all the later ones need.
         var taken = new List<(WorkOrders.RoadTie Road, HashSet<CellIndex> Cells)>();
         foreach (var request in requests)
         {
-            var site = new RoadSite(request.Group, request.Nodes, givenUp);
+            var site = SiteOf(request);
             var evaluation = EvaluateAt(validation, site, request.Surface.AsSpan(), request.Platforms);
             if (!evaluation.IsBuildable || taken.Exists(earlier => evaluation.Footprint.Any(
                 cell => earlier.Cells.Contains(cell) && !earlier.Road.GoesWith(cell, site))))

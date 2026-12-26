@@ -90,14 +90,15 @@ public sealed class BuildRoadHandler(
             return new CommandResult(true, ReasonCode.None);
         }
 
-        var givenUp = cuts.Select(network.WorkOrderOf).OfType<WorkOrderId>().ToImmutableArray();
-        if (!givenUp.All(HasNotBegun))
+        // One that began or finished shows in its section at the next step, and with it in the preview; one cancelled or
+        // blocked by itself does not.
+        var states = requests.GivenUp.Select(StateOf).ToList();
+        if (states.Any(state => state is WorkOrderState.Started or WorkOrderState.Finished))
         {
             return Rejected(RejectionReasons.ResultChanged);
         }
 
-        return orders.CanReplace(
-            givenUp,
+        return states.All(state => state == WorkOrderState.ConfirmedNotStarted) && orders.CanReplace(
             [
                 .. cuts.SelectMany(requests.OfPartsOf)
                     .Concat(pieces.Select(planned => requests.Of(planned.Piece, RoadWorkOrders.PlannedGroup)))
@@ -107,8 +108,7 @@ public sealed class BuildRoadHandler(
             : Rejected(BuildRoadRejections.NotBuildable);
     }
 
-    private bool HasNotBegun(WorkOrderId order) =>
-        orders.TryGetState(order, out var state) && state == WorkOrderState.ConfirmedNotStarted;
+    private WorkOrderState? StateOf(WorkOrderId order) => orders.TryGetState(order, out var state) ? state : null;
 
     private static List<(int Section, PlannedPiece Piece)> PiecesOf(RoadPlan plan, RoadPlanChecks checks) =>
         [.. Enumerable.Range(0, plan.Sections.Length)
@@ -181,7 +181,7 @@ public sealed class BuildRoadHandler(
     private void SplitRoads(BuildRequests requests)
     {
         var asked = requests.CutsNotStarted.ToDictionary(id => id, requests.OfPartsOf);
-        foreach (var order in requests.CutsNotStarted.Select(network.WorkOrderOf).OfType<WorkOrderId>())
+        foreach (var order in requests.GivenUp)
         {
             orders.Cancel(order);
         }
@@ -215,19 +215,10 @@ public sealed class BuildRoadHandler(
     // A section that leaves the ground as it is asks for no order.
     private void Order(RoadSectionId id, RoadOrderRequest request)
     {
-        if (!AsksForSomething(request))
+        if (AsksForSomething(request) && orders.Order(request) is { } order)
         {
-            return;
+            network.RememberWorkOrder(id, order);
         }
-
-        var evaluation = orders.Evaluate(request.Group, request.Surface.AsSpan(), request.Platforms, request.Nodes);
-        if (evaluation.IsBuildable && evaluation.Segments.Count == 0)
-        {
-            return;
-        }
-
-        network.RememberWorkOrder(
-            id, orders.Create(request.Group, request.Surface, request.Platforms, request.Nodes));
     }
 
     private static bool AsksForSomething(RoadOrderRequest request) =>

@@ -47,17 +47,17 @@ internal static class RoadTerraformingRequest
         return new(nodeId, cells.ToImmutable());
     }
 
-    /// <summary>The cells of a node that splits a road whose works have not begun: those of any node and those of its
-    /// platforms, which that road and the one across it take to the same level.</summary>
-    public static RoadNodeCells CutNodeCells(
-        RoadNodeCells node, RoadGroupId cut, IEnumerable<JunctionPlatform> platforms) => new(
-        node.NodeId,
+    /// <summary>The node with the cells of the platforms laid at it, which every road that ends there takes to the same
+    /// level.</summary>
+    public static RoadNodeCells WithPlatforms(RoadNodeCells node, IEnumerable<JunctionPlatform> platforms) => node with
+    {
+        Cells =
         [
             .. node.Cells.Concat(platforms.Where(platform => Holds(platform, node)).SelectMany(platform => platform.Cells))
                 .Distinct()
                 .OrderBy(cell => cell.Value),
         ],
-        cut);
+    };
 
     /// <summary>Whether the platform is the one laid at the node.</summary>
     public static bool Holds(JunctionPlatform platform, RoadNodeCells node) => platform.Cells.Any(node.Cells.Contains);
@@ -126,6 +126,11 @@ internal sealed class BuildRequests(
     public IReadOnlyList<RoadSectionId> CutsNotStarted { get; } =
         [.. CutsOf(nodes.Keys).Where(id => network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted)];
 
+    /// <summary>The orders of <see cref="CutsNotStarted"/>, which the ones asked for replace.</summary>
+    public ImmutableArray<WorkOrderId> GivenUp { get; } =
+        [.. CutsOf(nodes.Keys).Where(id => network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted)
+            .Select(network.WorkOrderOf).OfType<WorkOrderId>()];
+
     /// <summary>The parts of a cut section from its start to its end. Its vertices go to them by walking its axis, as the
     /// plan read them (AxisWalk); its ends are those of the axis, even where it passes by them again.</summary>
     public IReadOnlyList<CutPart> PartsOf(RoadSectionId id)
@@ -159,23 +164,25 @@ internal sealed class BuildRequests(
 
         return [.. parts.Select((part, i) =>
         {
-            ImmutableArray<JunctionPlatform> platforms = [.. new[] { part.From, part.To }.SelectMany(PlatformsAt).Distinct()];
+            ImmutableArray<JunctionPlatform> platforms =
+                [.. new[] { part.From, part.To }.Where(node => CutAt(node) is not null).SelectMany(PlatformsAt).Distinct()];
 
             return new RoadOrderRequest(
-                asked.Group, [.. surfaces[i]], platforms, NodesOf(part.From, part.To, platforms, asked.Nodes));
+                asked.Group, [.. surfaces[i]], platforms, NodesOf(part.From, part.To, platforms, asked.Nodes), GivenUp);
         })];
     }
 
     public RoadOrderRequest Of(PlannedPiece piece, RoadGroupId group) => new(
         group, piece.Surface.Strip, piece.Surface.Platforms,
-        NodesOf(nodes[piece.From.Identity], nodes[piece.To.Identity], piece.Surface.Platforms, []));
+        NodesOf(nodes[piece.From.Identity], nodes[piece.To.Identity], piece.Surface.Platforms, []), GivenUp);
 
     // The ends and the other cuts under the platforms: cuts of several roads close to each other are one junction, whose
     // platform every piece and part that reaches it lays.
     private ImmutableArray<RoadNodeCells> NodesOf(
         PlannedNode from, PlannedNode to, ImmutableArray<JunctionPlatform> platforms, ImmutableArray<RoadNodeCells> kept)
     {
-        var others = nodes.Values.Where(node => PlatformsAt(node).Any(platforms.Contains)).OrderBy(node => node.Id);
+        var others = nodes.Values.Where(node => CutAt(node) is not null && PlatformsAt(node).Any(platforms.Contains))
+            .OrderBy(node => node.Id);
 
         return [.. new[] { from, to }.Concat(others).Distinct().Select(node => CellsOf(node, kept))];
     }
@@ -216,16 +223,13 @@ internal sealed class BuildRequests(
         return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
     }
 
-    // The nodes a part keeps are as its order had them: one of an earlier cut has the cells of its platform.
+    // The nodes a part keeps are as its order had them, with the cells of the platform it already reached there.
     private RoadNodeCells CellsOf(PlannedNode node, ImmutableArray<RoadNodeCells> kept)
     {
-        var cells = NearestCellsOf(node);
-        if (CutAt(node) is { } cut)
-        {
-            return RoadTerraformingRequest.CutNodeCells(cells, new(network.Section(cut).Road.Value), PlatformsAt(node));
-        }
+        var cells = kept.Where(old => old.NodeId == node.Id).Append(NearestCellsOf(node)).First();
+        var cut = CutAt(node) is { } id ? new RoadGroupId(network.Section(id).Road.Value) : default;
 
-        return kept.Where(old => old.NodeId == node.Id).Append(cells).First();
+        return RoadTerraformingRequest.WithPlatforms(cells, PlatformsAt(node)) with { CutGroup = cut };
     }
 
     private RoadNodeCells NearestCellsOf(PlannedNode node) =>
@@ -236,13 +240,12 @@ internal sealed class BuildRequests(
         .Select(stop => (RoadSectionId?)new RoadSectionId(stop.Key.EntityId))
         .FirstOrDefault(cut => CutsNotStarted.Contains(cut!.Value));
 
-    // The platform the pieces of the plan already lay at a node it adds on a road not begun.
-    private IEnumerable<JunctionPlatform> PlatformsAt(PlannedNode node) => CutAt(node) is null
-        ? []
-        : pieces.Where(piece => nodes[piece.From.Identity] == node || nodes[piece.To.Identity] == node)
-            .SelectMany(piece => piece.Surface.Platforms)
-            .Where(platform => RoadTerraformingRequest.Holds(platform, NearestCellsOf(node)))
-            .Distinct();
+    // The platform the pieces of the plan already lay at one of its nodes.
+    private IEnumerable<JunctionPlatform> PlatformsAt(PlannedNode node) => pieces
+        .Where(piece => nodes[piece.From.Identity] == node || nodes[piece.To.Identity] == node)
+        .SelectMany(piece => piece.Surface.Platforms)
+        .Where(platform => RoadTerraformingRequest.Holds(platform, NearestCellsOf(node)))
+        .Distinct();
 }
 
 // What each section of a plan asks of terraforming, the same for its price and for its orders.
@@ -329,7 +332,7 @@ internal sealed partial class RoadPlanChecks
             .Select(stop => (Node: NodeCellsOf(stop, 0), Road: _roads.Section(new(stop.EntityId))))
             .Where(cut => cut.Road.Condition.State == RoadSectionState.ConfirmedNotStarted
                 && platforms.Any(platform => RoadTerraformingRequest.Holds(platform, cut.Node)))
-            .Select(cut => RoadTerraformingRequest.CutNodeCells(cut.Node, new(cut.Road.Road.Value), platforms));
+            .Select(cut => RoadTerraformingRequest.WithPlatforms(cut.Node, platforms) with { CutGroup = new(cut.Road.Road.Value) });
 
         return [.. existing, .. cuts];
     }
