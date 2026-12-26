@@ -15,9 +15,9 @@ public sealed class StepPublication
 {
     // ADR-0010 checks the use after a release in Debug. The check needs a new object for each use, which allocates.
 #if DEBUG
-    private static readonly bool ReplacesReleased = true;
+    private static bool ReplacesReleased => true;
 #else
-    private static readonly bool ReplacesReleased = false;
+    private static bool ReplacesReleased => false;
 #endif
 
     // One column per row type, so that a new section needs no change here and its values are always copies. State and
