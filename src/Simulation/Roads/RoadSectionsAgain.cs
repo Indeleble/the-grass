@@ -11,6 +11,10 @@ namespace TheGrass.Simulation.Roads;
 /// <summary>A node of the network that goes elsewhere with the sections that end at it.</summary>
 internal readonly record struct NodeMove(RoadNodeId Node, Mm2 To);
 
+/// <summary>What a command lays again: the sections, first those of the node that moves, and their pieces.</summary>
+internal sealed record PlannedAgain(
+    IReadOnlyList<RoadSection> Sections, RoadPlan Plan, RoadStateReaders Readers, List<PlannedPiece> Pieces);
+
 /// <summary>
 /// Sections of the network planned once more with the strokes they were drawn with, for a command that changes one of their
 /// nodes: what the plan reads, its pieces and the orders that take the place of theirs.
@@ -54,10 +58,52 @@ internal sealed class RoadSectionsAgain(
         return new(new NetworkWithout(network, hidden), terrain, orders.InPlaceOf(OrdersOf(sections)));
     }
 
+    /// <summary>The sections of a node that moves, and after them those not begun of the junctions at their other ends, whose
+    /// platforms change with them. Null if the first ones cannot be laid; the others keep their orders if they cannot.
+    /// </summary>
+    public PlannedAgain? Of(IReadOnlyList<RoadSection> sections, NodeMove move)
+    {
+        if (Planned(sections, move) is not { } alone)
+        {
+            return null;
+        }
+
+        var known = sections.Select(section => section.Id).ToHashSet();
+        var beside = RoadTerraformingRequest.JunctionsJoinedBy(alone.Pieces, network, terrain.Shape, rules)
+            .SelectMany(node => RoadTerraformingRequest.AbleToAskAgainAt(network, orders, rules, node))
+            .Where(road => !known.Contains(road.Id))
+            .DistinctBy(road => road.Id)
+            .OrderBy(road => road.Id)
+            .ToList();
+
+        return beside.Count == 0 ? alone : Planned([.. sections, .. beside], move) ?? alone;
+    }
+
+    /// <summary>The section gives up its order, if it has one, for what is asked now.</summary>
+    public void AskAgain(RoadSectionId id, RoadOrderRequest request)
+    {
+        if (network.WorkOrderOf(id) is { } old)
+        {
+            orders.Cancel(old);
+            network.ForgetWorkOrder(id);
+        }
+
+        Ask(id, request);
+    }
+
+    /// <summary>The order of a section that has none. One that leaves the ground as it is asks for none.</summary>
+    public void Ask(RoadSectionId id, RoadOrderRequest request)
+    {
+        if (!request.Surface.IsEmpty && orders.Order(request) is { } order)
+        {
+            network.RememberWorkOrder(id, order);
+        }
+    }
+
     // [PREGUNTA: aplicada la recomendada] One section for each section of the node, between the new node and
     // the other one: a move that would join, reuse or cut another road is not buildable.
     /// <summary>One piece per section, between the same nodes; null if the plan is anything else.</summary>
-    public List<PlannedPiece>? PiecesOf(
+    private List<PlannedPiece>? PiecesOf(
         RoadPlan plan, RoadStateReaders readers, IReadOnlyList<RoadSection> sections, NodeMove move)
     {
         var checks = new RoadPlanChecks(plan, readers, rules);
@@ -78,9 +124,9 @@ internal sealed class RoadSectionsAgain(
 
     /// <summary>One per section, each in its road; those of several roads share the nodes they end at.</summary>
     /// <param name="moved">The identifier the node that moves has or will have.</param>
-    public List<RoadOrderRequest> RequestsOf(
-        IReadOnlyList<RoadSection> sections, List<PlannedPiece> pieces, RoadStateReaders readers, RoadNodeId moved)
+    public List<RoadOrderRequest> RequestsOf(PlannedAgain planned, RoadNodeId moved)
     {
+        var (sections, _, readers, pieces) = planned;
         var replaced = OrdersOf(sections);
 
         return [.. sections.Select((section, i) => new RoadOrderRequest(
@@ -89,6 +135,18 @@ internal sealed class RoadSectionsAgain(
             pieces[i].Surface.Platforms,
             [NodeCellsOf(pieces[i].From, i, pieces, readers, moved), NodeCellsOf(pieces[i].To, i, pieces, readers, moved)],
             replaced))];
+    }
+
+    private PlannedAgain? Planned(IReadOnlyList<RoadSection> sections, NodeMove move)
+    {
+        if (PlanOf(sections, move) is not { } plan)
+        {
+            return null;
+        }
+
+        var readers = ReadersWithout(sections);
+
+        return PiecesOf(plan, readers, sections, move) is { } pieces ? new(sections, plan, readers, pieces) : null;
     }
 
     private static StrokePoint EndOf(StrokePoint drawn, RoadNodeId node, NodeMove move) => node == move.Node

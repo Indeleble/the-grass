@@ -117,6 +117,9 @@ public sealed partial class RoadNetwork
         _workOrders[RowOf(_sections, id)] = order;
     }
 
+    /// <summary>The section leaves the ground as it is, or as the orders of others take it.</summary>
+    public void ForgetWorkOrder(RoadSectionId id) => _workOrders[RowOf(_sections, id)] = default;
+
     /// <summary>Whether there is such a section and it is not in a final state.</summary>
     public bool HasLiveSection(RoadSectionId id) =>
         _sections.TryGetRow(id, out var row) && !RoadSectionTransitions.IsFinal(_conditions[row].State);

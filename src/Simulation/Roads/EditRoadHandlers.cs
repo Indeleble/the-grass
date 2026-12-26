@@ -13,7 +13,7 @@ namespace TheGrass.Simulation.Roads;
 /// <summary>
 /// Applies <see cref="MoveNodeCommand"/>: a new node and, for each section of the old one, a section that ends
 /// at the new node. A finished section is replaced by its new one; one whose works are not over is cancelled, and the
-/// order of the new one takes the place of its own.
+/// order of the new one takes the place of its own. Those not begun that share a junction with them ask again for theirs.
 /// </summary>
 public sealed class MoveNodeHandler(
     RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
@@ -65,8 +65,8 @@ public sealed class MoveNodeHandler(
         }
 
         return RoadPlanLimits.IsConfirmable(evaluation)
-            && _again.PiecesOf(plan, readers, sections, move) is { } pieces
-            && orders.CanReplace([.. _again.RequestsOf(sections, pieces, readers, ProvisionalNode)
+            && _again.Of(sections, move) is { } again
+            && orders.CanReplace([.. _again.RequestsOf(again, ProvisionalNode)
                 .Where(request => !request.Surface.IsEmpty)])
             ? new CommandResult(true, ReasonCode.None)
             : Rejected(EditRoadRejections.NotBuildable);
@@ -75,35 +75,34 @@ public sealed class MoveNodeHandler(
     public long Apply(in MoveNodeCommand command, in CommandContext context)
     {
         var sections = SectionsAt(command.Node);
-        var move = new NodeMove(command.Node, command.To);
-        var plan = RoadSectionsAgain.PlanOf(sections, move)!;
-        var readers = _again.ReadersWithout(sections);
 
         // Worked out whole before the network changes, which the checks read.
-        var checks = new RoadPlanChecks(plan, readers, rules);
-        var pieces = _again.PiecesOf(plan, readers, sections, move)!;
+        var again = _again.Of(sections, new(command.Node, command.To))!;
+        var checks = new RoadPlanChecks(again.Plan, again.Readers, rules);
 
-        var first = pieces[0];
+        var first = again.Pieces[0];
         var movesItsStart = sections[0].Start == command.Node;
         var node = network.AddNode(command.To, movesItsStart ? first.FromHeightTenthMm : first.ToHeightTenthMm);
-        var requests = _again.RequestsOf(sections, pieces, readers, node);
+        var requests = _again.RequestsOf(again, node);
+        var laid = again.Sections.Skip(sections.Count).Select(section => section.Id).ToHashSet();
         for (var i = 0; i < sections.Count; i++)
         {
             var old = sections[i];
             var (start, end) = old.Start == command.Node ? (node, old.End) : (old.Start, node);
             var id = network.AddSection(new(
                 old.Road, start, end, old.TypeId, checks.WidthOf(i), old.PlanMode, old.ProfileMode,
-                Unanchored(plan.Sections[i].Stroke)));
+                Unanchored(again.Plan.Sections[i].Stroke)));
             Retire(old, id);
-
-            // A section that leaves the ground as it is asks for no order.
-            if (!requests[i].Surface.IsEmpty && orders.Order(requests[i]) is { } order)
-            {
-                network.RememberWorkOrder(id, order);
-            }
+            _again.Ask(id, requests[i]);
+            laid.Add(id);
         }
 
-        RoadEliminations.MakeBanksAgain(network, orders, sections);
+        for (var i = sections.Count; i < again.Sections.Count; i++)
+        {
+            _again.AskAgain(again.Sections[i].Id, requests[i]);
+        }
+
+        RoadEliminations.MakeBanksAgain(network, orders, sections, laid);
         return node.Value;
     }
 
@@ -338,7 +337,9 @@ internal static class RoadEliminations
 
     /// <summary>The sections that share a road or a node with those that ended make the banks they had left to them, if
     /// their works have not begun. Only after all of them have ended.</summary>
-    public static void MakeBanksAgain(RoadNetwork network, IRoadWorkOrders orders, IReadOnlyList<RoadSection> ended)
+    /// <param name="laid">Those whose orders were asked for after that, if any, which make them already.</param>
+    public static void MakeBanksAgain(
+        RoadNetwork network, IRoadWorkOrders orders, IReadOnlyList<RoadSection> ended, HashSet<RoadSectionId>? laid = null)
     {
         ImmutableArray<WorkOrderId> cancelled = [.. ended.Select(section => network.WorkOrderOf(section.Id)).OfType<WorkOrderId>()];
         var ofTheirRoads = ended.Select(section => section.Road).Distinct()
@@ -347,7 +348,7 @@ internal static class RoadEliminations
         var atTheirNodes = ended.SelectMany(section => new[] { section.Start, section.End }).Distinct()
             .SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(network, node))
             .Select(section => section.Id);
-        foreach (var id in ofTheirRoads.Concat(atTheirNodes).Distinct().Order())
+        foreach (var id in ofTheirRoads.Concat(atTheirNodes).Distinct().Where(id => laid?.Contains(id) != true).Order())
         {
             if (network.WorkOrderOf(id) is { } order && orders.MakeBanksAgain(order, cancelled, StripOf(network, id)) is { } again)
             {

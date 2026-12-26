@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -13,7 +12,8 @@ namespace TheGrass.Simulation.Roads;
 /// <summary>
 /// Applies <see cref="BuildRoadCommand"/>: a new road with one section between each two nodes of the plan that
 /// reuses none, the sections it cuts split at its nodes, and the terraforming order of each section that changes the
-/// ground. A section cut before its works begin gives up its order, and its parts ask for theirs (roads rule 11).
+/// ground. A section cut before its works begin gives up its order, and its parts ask for theirs (roads rule 11); one that
+/// ends where the plan makes a junction asks again for its own, with the platform (rule 6).
 /// The result value is the id of the road, or zero for a plan that only reuses roads.
 /// </summary>
 public sealed class BuildRoadHandler(
@@ -43,7 +43,7 @@ public sealed class BuildRoadHandler(
         }
 
         return RoadPlanLimits.IsConfirmable(evaluation)
-            ? WhatTheCutsAllow(BuildRoads.PlanOf(command))
+            ? WhatTheRoadsAllow(BuildRoads.PlanOf(command))
             : Rejected(BuildRoadRejections.NotBuildable);
     }
 
@@ -62,7 +62,7 @@ public sealed class BuildRoadHandler(
         var nodes = NodesOf(pieces, (stop, height) => network.AddNode(stop.Position, height).Value);
         var requests = RequestsOf(pieces, nodes);
         var asked = pieces.Select(planned => requests.Of(planned.Piece, RoadWorkOrders.PlannedGroup)).ToList();
-        SplitRoads(requests);
+        ReplaceOrders(requests);
 
         var road = network.AddRoad();
         foreach (var ((section, piece), request) in pieces.Zip(asked))
@@ -78,15 +78,15 @@ public sealed class BuildRoadHandler(
         return road.Value;
     }
 
-    // What the preview cannot see of the roads the plan cuts before their works begin: how far their orders are, and
-    // whether those of their parts fit with the new ones.
-    private CommandResult WhatTheCutsAllow(RoadPlan plan)
+    // What the preview cannot see of the roads the plan cuts or joins before their works begin: how far their orders are,
+    // and whether those that take their place fit with the new ones.
+    private CommandResult WhatTheRoadsAllow(RoadPlan plan)
     {
         var pieces = PiecesOf(plan, new RoadPlanChecks(plan, Readers(), rules));
         var added = 0;
         var requests = RequestsOf(pieces, NodesOf(pieces, (_, _) => FirstProvisionalNode + added++));
         var cuts = requests.CutsNotStarted.ToList();
-        if (cuts.Count == 0)
+        if (cuts.Count + requests.Joined.Count == 0)
         {
             return new CommandResult(true, ReasonCode.None);
         }
@@ -102,6 +102,7 @@ public sealed class BuildRoadHandler(
         return states.All(state => state == WorkOrderState.ConfirmedNotStarted) && orders.CanReplace(
             [
                 .. cuts.SelectMany(requests.OfPartsOf)
+                    .Concat(requests.Joined.Select(requests.OfJoined))
                     .Concat(pieces.Select(planned => requests.Of(planned.Piece, RoadWorkOrders.PlannedGroup)))
                     .Where(AsksForSomething),
             ])
@@ -177,10 +178,11 @@ public sealed class BuildRoadHandler(
         return nodes;
     }
 
-    // The orders of the sections not begun are read before any is given up, and all of them are given up before their
-    // parts ask for theirs.
-    private void SplitRoads(BuildRequests requests)
+    // The orders of the sections not begun are read before any is given up, and all of them are given up before those that
+    // take their place are asked for.
+    private void ReplaceOrders(BuildRequests requests)
     {
+        var joined = requests.Joined.Select(id => (Id: id, Request: requests.OfJoined(id))).ToList();
         var asked = requests.CutsNotStarted.ToDictionary(id => id, requests.OfPartsOf);
         foreach (var order in requests.GivenUp)
         {
@@ -199,6 +201,12 @@ public sealed class BuildRoadHandler(
                     Order(added[i], ofItsParts[i]);
                 }
             }
+        }
+
+        foreach (var (id, request) in joined)
+        {
+            network.ForgetWorkOrder(id);
+            Order(id, request);
         }
     }
 
