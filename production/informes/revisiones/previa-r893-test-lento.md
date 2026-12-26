@@ -2,9 +2,11 @@
 
 Diff `main...sesion/r893-test-lento` (hasta `ccd0321b`, 3 commits, 2 archivos, solo tests). Sesión `r895-previa-r893`, solo lectura, 2026-12-27. **No se ha compilado ni ejecutado ningún test.** Líneas citadas de la rama.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `66189298` cierra los hallazgos 1 y 2 (comprobación de la semilla 2, comentario y dependencia de `TheGrass.sln`; 7 líneas). `SimCliProcessTests` 29/29 en Release según la sesión. Aprobada.
 
 Los dos son menores, y son también la deuda contada. Caben en la vía corta. Lo principal, bajar de 1.080 a 360 pasos, es correcto.
 
