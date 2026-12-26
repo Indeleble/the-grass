@@ -63,11 +63,29 @@ public sealed partial class WorkOrders : ISavableState
         WorkOrderContentReader.Require(
             segments.Owners.Concat(walls.Owners).All(owner => Array.BinarySearch(orders.Table.Ids, owner) >= 0),
             "a segment or a wall is of no work order");
+        RequireWallSegments(segments, walls);
 
         // Last, so that a load that fails changes nothing.
         Restore(orders);
         Segments.Restore(segments);
         Walls.Restore(walls);
+    }
+
+    // Whatever takes a section down or reads its state goes by its segment.
+    private static void RequireWallSegments(Segments.SavedRows segments, Walls.SavedRows walls)
+    {
+        for (var wall = 0; wall < walls.Owners.Length; wall++)
+        {
+            foreach (var section in walls.Sections[wall])
+            {
+                var row = Array.BinarySearch(segments.Table.Ids, section.Segment);
+                WorkOrderContentReader.Require(
+                    row >= 0
+                        && segments.Tasks[row] == SegmentTask.Wall
+                        && segments.Owners[row] == walls.Owners[wall],
+                    $"segment {section.Segment.Value} of a wall section is not a wall segment of its order");
+            }
+        }
     }
 
     // The owner indexes follow the restored rows; there is nothing else derived.

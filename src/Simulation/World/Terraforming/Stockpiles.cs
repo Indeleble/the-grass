@@ -58,7 +58,7 @@ public sealed partial class Stockpiles : IHashableState
         (_contents, _closures) = (sites, closures);
         _preparation = parameters.StockpilePreparation;
         _leavesWaterBelowMm = Millimetres(visibleMinDepthM);
-        _entersWaterAtMm = _leavesWaterBelowMm + Millimetres(parameters.UnderwaterHysteresisM);
+        _entersWaterAtMm = EntersWaterAtMm(_leavesWaterBelowMm, parameters);
         Capacity = parameters.StockpileCapacity;
         _cells = _table.AddColumn<ImmutableArray<CellIndex>>(Id);
         _sites = _table.AddColumn<long>(Id);
@@ -202,7 +202,12 @@ public sealed partial class Stockpiles : IHashableState
         }
     }
 
-    private static int Millimetres(double metres) => (int)Math.Round(metres * MillimetresPerMetre);
+    /// <summary>The depth of water, in millimetres, from which a cell counts as under water: what is seen as water
+    /// plus the hysteresis (rule 14), each rounded on its own.</summary>
+    internal static int EntersWaterAtMm(int visibleDepthMm, TerraformingParameters parameters) =>
+        visibleDepthMm + Millimetres(parameters.UnderwaterHysteresisM);
+
+    internal static int Millimetres(double metres) => (int)Math.Round(metres * MillimetresPerMetre);
 
     private int RowOf(StockpileId id) =>
         _table.TryGetRow(id, out var row)
