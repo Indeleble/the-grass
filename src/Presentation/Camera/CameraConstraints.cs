@@ -36,7 +36,7 @@ public sealed class CameraConstraints
         ArgumentNullException.ThrowIfNull(water);
 
         _settings = settings;
-        _sight = new LineOfSight(ground, water);
+        _sight = new LineOfSight(ground, water, ground.Layout);
         MapSizeM = mapSizeM;
     }
 

@@ -19,6 +19,9 @@ public class LineOfSightTests
     private const double Wide = 16.0 / 9;
     private const double Tall = 9.0 / 16;
 
+    // Cells of 2 m, those of the game: the walk of the line of sight steps half of one.
+    private const int GameCells = 256;
+
     private static readonly TimeSpan Frame = TimeSpan.FromMilliseconds(16);
 
     private static CameraRig Rig(
@@ -103,7 +106,7 @@ public class LineOfSightTests
 
     // A cone of 30 m, 100 m west of the pivot: the camera passes behind it half way through a turn of 180 degrees.
     private static TerrainHeightSampler Hill() => CameraFixtures.Relief(
-        MapSizeM, (x, z) => Math.Max(0, 30 - (Math.Sqrt(Math.Pow(x - (Centre - 100), 2) + Math.Pow(z - Centre, 2)) / 2)));
+        MapSizeM, (x, z) => Math.Max(0, 30 - (Math.Sqrt(Math.Pow(x - (Centre - 100), 2) + Math.Pow(z - Centre, 2)) / 2)), GameCells);
 
     // Whether the straight line from the ground at the pivot to the camera stays over the terrain.
     private static bool Sees(TerrainHeightSampler ground, CameraRig rig, double pitchDeg)
@@ -161,7 +164,8 @@ public class LineOfSightTests
     public void Ca12_WithRandomMovesOverRelief_TheTerrainNeverCutsTheLineOfSight()
     {
         var random = new Random(20261214);
-        var ground = CameraFixtures.Relief(MapSizeM, (x, z) => 20 + (15 * Math.Sin(x / 37)) + (12 * Math.Cos(z / 23)));
+        var ground = CameraFixtures.Relief(
+            MapSizeM, (x, z) => 20 + (15 * Math.Sin(x / 37)) + (12 * Math.Cos(z / 23)), GameCells);
 
         for (var sequence = 0; sequence < 100; sequence++)
         {

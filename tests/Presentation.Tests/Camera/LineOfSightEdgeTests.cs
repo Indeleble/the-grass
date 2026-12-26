@@ -63,6 +63,18 @@ public class LineOfSightEdgeTests
         Assert.Equal(stepM, nearest, 1e-3);
     }
 
+    // The sine of a half turn is not quite zero, and must not read as leaving the map at once.
+    [Theory]
+    [InlineData(0, 180)]
+    [InlineData(0, 360)]
+    [InlineData(64, 180)]
+    public void AlongAnEdgeOfTheMap_TheWalkGoesOn(double pivotX, double yawDeg)
+    {
+        var queried = Queried(Flat(MapSizeM), MapSizeM, new CameraState(pivotX, Centre, 40, yawDeg, 30));
+
+        Assert.InRange(queried.Count, 25, int.MaxValue);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(45)]
