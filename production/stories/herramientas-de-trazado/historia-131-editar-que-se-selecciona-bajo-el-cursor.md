@@ -1,0 +1,45 @@
+# Historia 131: En Editar, el clic selecciona lo que hay bajo el cursor (la lógica)
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Origen**: r417 H4 (Editar caminos sin historias de pantalla), primer corte
+> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15, «Clic en Editar» · **ADR**: ADR-0016 (aprobado) D2; ADR-0010 (aprobado: la vista solo lee publicaciones)
+> **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna
+> **Cambia la simulación**: no.
+
+## Contexto
+La red tiene comandos de edición (`Roads/EditRoadCommands.cs`) y la pantalla no tiene Editar: `RoadToolInput` solo dibuja con `SubTool.Draw`. `PublishedRoadNetwork` ya da nodos, tramos, ejes, caminos e índice por trozo (`SectionsNear`).
+
+## Criterios de aceptación
+Entradas: la red publicada, el punto del suelo en milímetros, el radio de selección (lo da quien llama), `separacion_nodos_min_m`, el id del tipo pasarela y la selección actual. Solo cuentan los tramos que no están en estado final (`Cancelled`, `Split`, `Dismantled`, `Replaced`) y sus nodos. Gana la primera que se cumpla.
+
+- [ ] CA-H131-1: con un nodo dentro del radio, sale ese nodo; con dos, el más cercano y, a igual distancia, el de id menor.
+- [ ] CA-H131-2: el cursor sobre un tramo, fuera del radio de todo nodo, en un punto del eje a menos de `separacion_nodos_min_m` de un nodo, selecciona el nodo. A la separación exacta, no.
+- [ ] CA-H131-3: con un camino seleccionado (él, uno de sus tramos o uno de sus nodos), el clic sobre uno de sus tramos selecciona ese tramo.
+- [ ] CA-H131-4: el clic sobre un tramo de otro camino selecciona ese camino, no el tramo.
+- [ ] CA-H131-5: una pasarela se selecciona como pasarela (su tramo), detrás de 1 a 4.
+- [ ] CA-H131-6: en vacío no queda nada seleccionado.
+- [ ] CA-H131-7: un tramo en estado final bajo el cursor, y sus nodos sin otro tramo vivo, no se seleccionan.
+
+## Preguntas abiertas
+- `[PREGUNTA: aplicada la recomendada]` «Dentro del radio» de un tramo: la distancia del cursor a su eje es como mucho el radio más la mitad de su ancho.
+- `[PREGUNTA: aplicada la recomendada]` Un camino y una pasarela bajo el cursor: gana el camino (orden de la regla 15).
+
+## Archivos (1)
+- `src/Presentation/Tools/RoadEditSelection.cs` (nuevo: función pura y el tipo de la selección)
+- Test: `tests/Presentation.Tests/Tools/RoadEditSelectionTests.cs` (nuevo)
+
+## Fuera de alcance
+El clic en el valle, el resaltado y la ficha del camino; la selección de nodos del plano y de planos en cola; mover, partir y borrar (132 y 133).
+
+## Dependencias
+Ninguna.
+
+## Evidencias
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

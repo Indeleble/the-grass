@@ -1,7 +1,7 @@
 # Historia 075: Reutilizar solo la parte del trazo que va junto a un camino
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (por la 079; la 079b y la 074 ya están en `main`). Ficha completa: al integrarse la 079 se comprueban sus criterios ejecutándolos contra ese código y pasa a `Lista`. CA-H075-0 y P1 a P4 con la recomendada aplicada. Criterios revisados por `qa-tester` (r769, 2026-12-25), solo sobre el texto y el código actual
+> **Estado**: Bloqueada (por la 079 y la 079b-5, en curso en `r863-herr-079`, que reclama `RoadPlanTopology.cs` y `SectionEnds.cs`; la 079b, la 074 y `r847` ya están en `main`). Ficha completa: al integrarse la 079 se comprueban sus criterios ejecutándolos contra ese código y pasa a `Lista`. CA-H075-0 y P1 a P4 con la recomendada aplicada. Criterios revisados por `qa-tester` (r769, 2026-12-25), solo sobre el texto y el código actual
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -55,7 +55,7 @@
 - La diferencia de ancho: `FindReused` no lo mira y no cambia (un trazo de otro ancho junto al camino reutiliza el camino tal como está).
 
 ## Archivos
-Producción: 4, contados contra `main` `124e3655` y recontados por r856 contra `42b37fe0` (con la 079b y la 074: `FindReused` sigue en `RoadPlanTopology.cs:300-313`, con la misma condición; `SectionResolver.cs` 298 líneas). Recontar tras la 079. En serie con la 079b-5 (`RoadPlanTopology.cs`, `SectionEnds.cs`).
+Producción: 4, contados contra `main` `124e3655` y recontados por r856 contra `42b37fe0` (con la 079b y la 074: `FindReused` sigue en `RoadPlanTopology.cs:300-313`, con la misma condición; `SectionResolver.cs` 298 líneas). Recontado por r864 contra `07349c36` (con `r847`): siguen siendo 4; `FindReused` sigue en `RoadPlanTopology.cs:300`, `SectionResolver.cs` 298 líneas y `SectionEnds.cs` 279. Recontar tras la 079. En serie con la 079b-5 (`RoadPlanTopology.cs`, `SectionEnds.cs`).
 - src/Simulation/Roads/ReuseBoundaries.cs (nuevo: dónde el trazo se arrima o se aparta)
 - src/Simulation/Roads/SectionResolver.cs (añade esas paradas)
 - src/Simulation/Roads/SectionEnds.cs (P4: el extremo de una parte reutilizada va a su pie)

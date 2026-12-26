@@ -230,6 +230,16 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Hecha | 007 |
 | 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Implementada | 027a, 026 |
 
+### Editar, Alzado y Sendero en pantalla (r417 H4, r357 m10)
+| # | Historia | Ensamblado | Tipo | Estado | Depende de |
+|---|---|---|---|---|---|
+| 131 | [En Editar, el clic selecciona lo que hay bajo el cursor](../stories/herramientas-de-trazado/historia-131-editar-que-se-selecciona-bajo-el-cursor.md) | Presentation | Lógica | Lista | — |
+| 132 | [En Editar, mover un nodo (r357 m10)](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md) | Presentation | Lógica | Borrador (bloqueada) | 131; ediciones acumuladas y puerto de la vista previa |
+| 133 | [En Editar, añadir un nodo, borrar y desmantelar](../stories/herramientas-de-trazado/historia-133-editar-partir-y-borrar.md) | Presentation | Lógica | Borrador (bloqueada) | 131; ediciones acumuladas |
+| 134 | [El modo en alzado y el límite de pendiente entran en el plano](../stories/herramientas-de-trazado/historia-134-el-modo-en-alzado-entra-en-el-plano.md) | Presentation | Lógica | Bloqueada (079, 100) | 079, 100 |
+| 135 | [Elegir el alzado en el panel](../stories/herramientas-de-trazado/historia-135-elegir-el-alzado-en-el-panel.md) | Game | UI | Bloqueada (134) | 134 |
+| 136 | [Convertir un sendero en camino](../stories/herramientas-de-trazado/historia-136-trazar-un-sendero.md) | Presentation | Lógica | Borrador (bloqueada) | `roads.daily` montado y desgaste publicado |
+
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
 |---|---|---|---|---|
@@ -259,4 +269,6 @@ Fuera del camino más corto: la ficha (019, 020, 021a, 021b-1, 021b-2) y los mur
 - **Cota en las piezas** (fila pendiente; prototipo `geometria-uniones`, fila G6; repaso r427, C1): la 038 y la 052 entregan y publican las piezas solo en planta. Falta adjuntar a cada vértice su altura (ADR-0016 D4 «Cota»): `JunctionElevation.VertexHeights` (geometría 012, Hecha) para las uniones y `RoadPlanElevation` para el plano, con un caso real de `ladera10`. Se escribe cuando la 052 esté hecha. Sin épica aparte.
 - **Guías al mover un nodo** (fila pendiente; prototipo `alineacion-trazado`, fila L15b; auditoría de spikes H8): las guías de la regla 11 al mover un nodo con Editar son una «propuesta sin probar», sin historia. Se escribe cuando exista la herramienta de editar nodos. Sin épica aparte.
 - **Modo libre en la herramienta de caminos** (fila pendiente, auditoría de spikes y prototipo `alineacion-trazado`, fila L8): el trazo a mano alzada con las guías (paralela sin bloquear no sirve en libre: se bloquea o se escribe antes, A2) no tiene historia; la 049 aplaza CA-H049-5 hasta que exista. Se escribe cuando el modo recto y el modo curva estén en el valle (038 a 051). Sin épica aparte.
+- **Resto del alzado** (fila pendiente, regla 12; sale de la 134): teclas y rueda del límite de pendiente, altura de un nodo escrita o con cuentagotas (pide la 131) y pendiente de cada tramo en pantalla. Se escribe cuando la 135 esté hecha.
+- **Ediciones acumuladas** (132 y 133): falta decidir cómo guarda y confirma el plano varias ediciones (la regla 15 lo exige; `RoadPlan` solo lleva tramos).
 - Muros 002 y 003: además, la herramienta de terreno (086-088d; hito H3 del MVP). Al hacer la 088d se decide cómo queda la 002 (se solapa en el muro libre).
