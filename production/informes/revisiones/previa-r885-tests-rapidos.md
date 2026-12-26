@@ -1,32 +1,27 @@
 # Revisión previa: r885-tests-rapidos
 
-Diff `main...sesion/r885-tests-rapidos` (hasta `e7dd1846`, 8 archivos, solo tests). Sesión `r887-previa-r885`, solo lectura, 2026-12-26. **No se ha compilado ni ejecutado ningún test.**
+Diff `main...sesion/r885-tests-rapidos` (hasta `c3e38c1a`, 8 archivos, solo tests). Sesión `r887-previa-r885`, solo lectura, 2026-12-26. Primera pasada hasta `e7dd1846`; repaso de `ae82a173` y `c3e38c1a`. **No se ha compilado ni ejecutado ningún test.**
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-Nada apuntado para más tarde: los dos hallazgos se arreglan en la rama.
+Nada apuntado para más tarde.
 
-## Hallazgos
+## Hallazgos (cerrados)
 
-### 1. Medio: las etiquetas `Slow` de `Architecture` han quedado mal
-`ForbiddenClockAndRandomTests.cs` (líneas 27, 62, 89, 113, 131, 144, 166, 201, 212, 245), `ForbiddenNumericApiTests.cs` (26, 56, 76, 116, 174, 189, 207, 219, 229, 249, 268, 293, 325, 340, 356) y `ForbiddenTextHashTests.cs` (17, 55, 68, 81, 90, 110).
+### 1. Medio: las etiquetas `Slow` de `Architecture` habían quedado mal. Arreglado en `ae82a173`
+Con un escaneo por lista de excepciones, esas pruebas ya no llegan al umbral de `sesiones.md` y seguían fuera de la batería rápida. El commit quita las 31 etiquetas (10 en `ForbiddenClockAndRandomTests`, 15 en `ForbiddenNumericApiTests`, 6 en `ForbiddenTextHashTests`) y nada más. No queda ninguna `Slow` en `Architecture`.
 
-Las 31 etiquetas existían porque cada caso escaneaba el ensamblado. Ahora se escanea una vez por lista de excepciones y, según `b0b4963f`, la carpeta entera (469 casos) baja de 303 s a 9 s. Ningún test llega a los «más de unos 10 s entre todos sus casos» de `sesiones.md`.
+### 2. Menor: el reparto en hilos estaba escrito dos veces. Arreglado en `c3e38c1a`
+`Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree` usa `Sweep.Check`. Salen la constante `Threads`, el `Parallel.For` y `using System.Threading.Tasks`.
+- Los casos se sortean igual y antes de los hilos; `fits[i]` se rellena dentro de la comprobación y el recuento por `LadderFit` no cambia.
+- El fallo pasa a informar solo del primer caso sorteado, sin el total ni los cinco primeros. Es lo previsto en el arreglo propuesto y no afecta a qué falla.
+- `System.Threading` sigue en uso (`Interlocked`); no queda otro `Parallel` en el archivo.
 
-Escenario: un cambio en `ForbiddenApiScanner` que deje de ver `DateTime` o `float` pasa la batería rápida en verde, porque los casos que lo detectarían siguen excluidos con `Category!=Slow`.
-
-Arreglo: quitar las 31 etiquetas.
-
-### 2. Menor: el reparto en hilos queda escrito dos veces
-`Geometry/CompoundJunctionTests.cs:573-595` (`Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree`) conserva su `Parallel.For`, su constante `Threads = 8` y el mismo comentario que ahora recoge `Geometry/Sweep.cs`. El código ya estaba; la rama añade el ayudante común y deja esta copia en un archivo que toca.
-
-Arreglo: usar `Sweep.Check`, rellenando `fits[i]` dentro de la comprobación. El mensaje de fallo pasaría a ser el del primer caso, en vez del recuento y los cinco primeros; si se quiere conservar eso, se descarta con ese motivo.
-
-## Comprobado y correcto
+## Comprobado y correcto (primera pasada)
 - **Casos y aserciones:** no se quita ningún `InlineData`, test ni aserción.
-- **Sorteos:** en los cinco barridos convertidos, las llamadas a `Random` van en el mismo orden y ninguna queda dentro de los hilos. Las semillas y los filtros (`continue`) no cambian.
+- **Sorteos:** en los barridos convertidos, las llamadas a `Random` van en el mismo orden y ninguna queda dentro de los hilos. Las semillas y los filtros (`continue`) no cambian.
 - **Recuentos:** `absorbed` y `fused` usan `Interlocked`. `cases.Count > 300` equivale al recuento anterior, porque cualquier fallo corta antes en `Sweep.Check`.
 - **Fallo informado:** sigue siendo el del primer caso sorteado. Ahora se ejecutan todos los casos aunque uno falle. En el barrido de curva cerrada, `BuildOrReason` queda además dentro de `Record.Exception`.
 - **Estado compartido:** no he visto estado mutable estático en `src/Simulation/Geometry` ni en `JunctionCatalog` (su diccionario solo se lee).
@@ -37,4 +32,4 @@ Arreglo: usar `Sweep.Check`, rellenando `fits[i]` dentro de la comprobación. El
 
 ## Sin verificar
 - Que compile y las pruebas pasen: los commits no traen la salida de ninguna ejecución.
-- La duración de los barridos de `Geometry` y de `SimCliProcessTests` tras el cambio: no hay medida, así que no juzgo sus etiquetas `Slow`.
+- La duración de las pruebas de `Architecture` sin etiqueta (la cifra de 9 s es la de `b0b4963f`), la de los barridos de `Geometry` y la de `SimCliProcessTests`: no hay medida propia.
