@@ -1,7 +1,7 @@
 # Historia 114: Cruzar un camino con la obra sin empezar lo parte y se construye
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: En curso (5 archivos, recontados el 2026-12-26 contra `25ae7e96`, con la 079b y la 079b-6 en `main`) · **Rama**: `sesion/r847-herr-114`
+> **Estado**: Implementada (5 archivos, recontados el 2026-12-26 contra `25ae7e96`, con la 079b y la 079b-6 en `main`) · **Rama**: `sesion/r847-herr-114`
 > **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: M · **Modelo**: Opus (núcleo)
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md` (flujo F3 de `tests/visual/flujos-mcp.md`); con la [115](historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) cubre F3
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11; `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 12 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D8
@@ -19,15 +19,15 @@ Con A **empezado** hay que sustituir su encargo sin encargar los cierres que cub
 
 ## Criterios de aceptación
 Tests antes que la implementación, en `tests/Simulation.Tests/Roads/CutUnfinishedRoadTests.cs` (nuevo). Usan los encargos reales (`RoadWorkOrders`, `WorkOrders`, `CancelWorkOrderHandler`), no el doble de `EditRoadTests.cs`.
-- [ ] CA-H114-1: con A `ConfirmedNotStarted`, con encargo sin empezar o sin encargo, un plano B que lo corta en X o en T es construible y `roads.build` se aplica. (Aserción que falla hoy: `Applied` es falso.) La red queda con A partido en dos tramos vivos y B unido al nodo nuevo.
-- [ ] CA-H114-2: el encargo de A pasa a Cancelado sin pasar por Cerrando y sin tramos de cierre, y cada parte que cambia el terreno recibe el suyo, en el grupo de A.
-- [ ] CA-H114-3: en el modo de validación, sobre una ladera donde los dos caminos solo piden desmontes, 10 pasos después de aplicar B las partes de A y los tramos de B están `Built` y no queda ningún encargo vivo de esos caminos.
-- [ ] CA-H114-4: la vista previa sobre la captura y la validación sobre el estado dan la misma huella para ese B (ADR-0016 D8).
-- [ ] CA-H114-5: se sigue rechazando, sin cambiar el hash ni lanzar excepciones: A `UnderConstruction`, A `Blocked`, A cuyo encargo ya está Empezado aunque el tramo aún figure `ConfirmedNotStarted`, y A que es la obra nueva de un tramo En reemplazo. `[PREGUNTA: aplicada la recomendada: el último caso sigue rechazado, porque partir la obra nueva obliga a decidir cuál de sus partes retira el tramo viejo]`
-- [ ] CA-H114-6: todo plano que `Validate` acepta se aplica sin excepción: cruces de A y B a varios ángulos y en ladera, con semilla fija. Si el talud de B pisa el encargo de A fuera de las celdas del nodo, `Validate` lo rechaza con `earthworks_rejected`.
-- [ ] CA-H114-7: `Build_CuttingAnUnfinishedSection_IsNotBuildable` (`BuildRoadTests.cs`) se cambia: conserva `UnderConstruction` y `Blocked`.
-- [ ] CA-H114-8: guardar y cargar justo después de aplicar B da el mismo hash N pasos después que la partida sin guardar.
-- [ ] CA-H114-9: en una ladera donde la cota de A en el cruce (siguiendo el terreno) no coincide con la interpolada entre sus extremos, con A y B terminados cada celda de la plataforma del nudo nuevo tiene la cota del plano de esa plataforma que da la evaluación de B con A en la red, en su centro.
+- [x] CA-H114-1: con A `ConfirmedNotStarted`, con encargo sin empezar o sin encargo, un plano B que lo corta en X o en T es construible y `roads.build` se aplica. (Aserción que falla hoy: `Applied` es falso.) La red queda con A partido en dos tramos vivos y B unido al nodo nuevo. — `Build_AcrossARoadNotStarted_SplitsItAtTheNewNode`
+- [x] CA-H114-2: el encargo de A pasa a Cancelado sin pasar por Cerrando y sin tramos de cierre, y cada parte que cambia el terreno recibe el suyo, en el grupo de A. — `…_GivesUpItsOrderWithoutClosingAndOrdersItsParts`, `Build_AcrossARoadWithBanks_AsksItsPartsForTheSameLevels`
+- [x] CA-H114-3: en el modo de validación, sobre una ladera donde los dos caminos solo piden desmontes, 10 pasos después de aplicar B las partes de A y los tramos de B están `Built` y no queda ningún encargo vivo de esos caminos. — `…_IsBuiltInTheValidationMode`
+- [x] CA-H114-4: la vista previa sobre la captura y la validación sobre el estado dan la misma huella para ese B (ADR-0016 D8). — `Preview_OverACapture_GivesTheFingerprintOfTheState`
+- [x] CA-H114-5: se sigue rechazando, sin cambiar el hash ni lanzar excepciones: A `UnderConstruction`, A `Blocked`, A cuyo encargo ya está Empezado aunque el tramo aún figure `ConfirmedNotStarted`, y A que es la obra nueva de un tramo En reemplazo. `[PREGUNTA: aplicada la recomendada: el último caso sigue rechazado, porque partir la obra nueva obliga a decidir cuál de sus partes retira el tramo viejo]` — `Build_AcrossARoadWhoseWorksAreNotToBegin_…`, `…WhoseOrderHasBegun_…`, `Build_AcrossTheReplacementOfARoad_…`
+- [x] CA-H114-6: todo plano que `Validate` acepta se aplica sin excepción: cruces de A y B a varios ángulos y en ladera, con semilla fija. Si el talud de B pisa el encargo de A fuera de las celdas del nodo, `Validate` lo rechaza con `earthworks_rejected`. — `Build_AcrossRoadsAtManyAnglesAndSlopes_…`, `Build_WhoseBanksTreadOnTheOrder…`, `Build_TwoRoadsAcrossOneNotStarted_…`, `Build_AcrossTwoRoadsNotStartedBesideTheirNode_…`
+- [x] CA-H114-7: `Build_CuttingAnUnfinishedSection_IsNotBuildable` (`BuildRoadTests.cs`) se cambia: conserva `UnderConstruction` y `Blocked`. — `Build_CuttingAnUnfinishedSection_IsNotBuildable`
+- [x] CA-H114-8: guardar y cargar justo después de aplicar B da el mismo hash N pasos después que la partida sin guardar. — `…_SavedLoadedAndContinued_GivesTheSameHash`
+- [x] CA-H114-9: en una ladera donde la cota de A en el cruce (siguiendo el terreno) no coincide con la interpolada entre sus extremos, con A y B terminados cada celda de la plataforma del nudo nuevo tiene la cota del plano de esa plataforma que da la evaluación de B con A en la red, en su centro. — `Build_AcrossARoadThatFollowsAHollow_LeavesThePlatformOnItsPlane`
 
 ## Notas de implementación
 - **Encargos de las partes.** `IRoadWorkOrders.TryGetFootprint` ya da las celdas y las cotas del encargo de A: cada celda va a la parte cuyo eje tenga más cerca (en empate, la primera). Se lee antes de cancelar. `RoadNetwork.Split` no pasa el encargo a las partes, así que cada una guarda el suyo con `RememberWorkOrder`.
@@ -38,14 +38,24 @@ Tests antes que la implementación, en `tests/Simulation.Tests/Roads/CutUnfinish
 - **A que sustituye a otro tramo.** Se reconoce por un tramo `BeingReplaced` del mismo camino que comparte un nodo con A; se puede leer también de la captura.
 - **Otros manejadores.** `MoveNodeHandler` usa el mismo evaluador, pero ya rechaza todo movimiento que corte (`PiecesOf` pide una sola pieza): no cambia.
 
+## Decisiones propias
+- **Celdas del nodo nuevo**: las de siempre (a media anchura del camino más ancho) más las de su plataforma. Solo con el radio de 2 m, un cruce de dos caminos de 4 m fuera de la rejilla de celdas se rechazaba siempre que A tuviera encargo. Vale solo para el nodo que parte un camino sin empezar; los demás no cambian.
+- **Uniones fundidas**: si el plano corta dos caminos sin empezar junto a su nodo, cada parte y cada tramo lleva todos los cortes de la plataforma que pone.
+- **Taludes del encargo de A**: no se reparten como cotas pedidas, porque las partes los vuelven a calcular; repartirlos los haría crecer en cada corte. Lo separa `AskedOf`.
+- **`Validate` ensaya los encargos** (`CanReplace`) antes de aceptar. En 600 partidas al azar con tres cruces cada una, la vista previa y el comando coincidieron siempre.
+- **A con encargo bloqueado o cancelado** y el tramo sin empezar: `ResultChanged`, como el Empezado.
+- `[PREGUNTA: aplicada la recomendada: la obra nueva de un tramo En reemplazo sigue sin poder cortarse (CA-H114-5)]`
+
+**Cuándo se rechaza por taludes**: en 900 cruces al azar, ninguno con la pendiente máxima por debajo del 12,5 % en cada eje; entre 15 y 20 %, del 13 al 29 %, con `earthworks_rejected`.
+
 ## Fuera de alcance
 - A con la obra empezada: [118](historia-118-cruzar-un-camino-con-la-obra-empezada.md).
-- Que la vista previa cuente lo que está en cola: [115](historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md). Sin ella, F3 sigue fallando por la huella.
+- Que la vista previa cuente lo que está en cola: [115](historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md). Sin ella, F3 sigue fallando por la huella donde cruzar A cambie lo que se ve de B; en llano la huella es la misma y B ya se construye (visto en `BuildRoadTests`).
 - El tramo cuya tierra mueve entera otro encargo (TD-508): [120](historia-120-un-tramo-no-nace-construido-con-la-tierra-de-otro-sin-mover.md).
 - `SplitSectionHandler` y borrar una curva, que siguen con su regla.
 - La confirmación al editar un tramo en obra (CA-48 de caminos), que necesita `construccion/obras`.
 
-## Archivos (5 de producción, contados el 2026-12-25 contra `80d341ae`)
+## Archivos (5 de producción, los previstos)
 - src/Simulation/Roads/RoadPlanEvaluator.cs
 - src/Simulation/Roads/RoadTerraformingRequest.cs
 - src/Simulation/Roads/BuildRoadHandler.cs
@@ -75,10 +85,18 @@ Build_AcrossARoadWhoseOrderHasBegun_IsRejectedAsChangedAndNothingChanges
 Build_AcrossRoadsAtManyAnglesAndSlopes_AppliesWhatThePreviewAccepts
   Assert.InRange() Failure  Range: (40 - 120)  Actual: 0
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (`f5478e45`, Release): rápidas de `TheGrass.sln`: 12.532 pasan (10.042 de Simulation y 2.490 de Presentation), 0 fallan, 5 omitidas que ya lo estaban. Lentas de `Roads` y `Terraforming`: 27 pasan. Build sin warnings, formato limpio en lo tocado, `comprobar-premisas.ps1` sin hallazgos. SimCli, semilla 1, día 1: 12:00 `1622e6deff71784a` y 24:00 `1ba03d3a9faf04ae`, los de `main` desde vegetación 029. Falta el soak corto de la tanda.
+
+**Tests cambiados aparte de CA-H114-7**: `Build_WithTheFingerprintOfAnotherState_…` usa ahora un camino paralelo que solapa: cruzar uno sin empezar en llano ya no cambia la huella.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-26); falta la independiente previa a la integración.
+- Comprobaciones automáticas: OK. ADR-0003 y ADR-0016: COMPLIANT (el mismo evaluador sobre el estado y la captura). Arquitectura: CLEAN (`BuildRequests` solo recibe la interfaz de lectura de los encargos). TDD: OK, test (`c43011f1`) antes que implementación (`e2baf333`).
+- Pendiente fuera de los 5 archivos: el comentario de `RoadPlanReasons.UnfinishedRoad` (`src/Simulation/Roads/RoadPlanReasons.cs:61`) aún dice «confirmed».
+- Veredicto: APPROVED WITH SUGGESTIONS.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
