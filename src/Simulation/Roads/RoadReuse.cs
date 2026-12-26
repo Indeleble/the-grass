@@ -15,16 +15,19 @@ internal sealed class RoadReuse
     private readonly IRoadRulesReader _rules;
     private readonly long _spacingSquared;
 
+    private readonly List<PlanPiece> _pieces = [];
+    private readonly RoadSectionId?[][] _roads;
+
     // Only looked up, never walked.
     private readonly Dictionary<RoadStop, List<PlanPiece>> _piecesAt = [];
     private readonly Dictionary<(PlanPiece Piece, RoadSectionId Road), bool> _branches = [];
 
-    /// <param name="graph">The plan, with its topology already resolved: only that and its pieces are read.</param>
-    public RoadReuse(RoadPlanGraph graph, IRoadRulesReader rules)
+    private RoadReuse(RoadPlanGraph graph, IRoadRulesReader rules)
     {
         _graph = graph;
         _rules = rules;
         _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
+        _roads = [.. graph.Topology.Select(topology => new RoadSectionId?[topology.Stops.Length - 1])];
         for (var section = 0; section < graph.Topology.Length; section++)
         {
             for (var stop = 0; stop + 1 < graph.Topology[section].Stops.Length; stop++)
@@ -35,22 +38,84 @@ internal sealed class RoadReuse
     }
 
     /// <summary>
-    /// The road a piece is, if any. Along an existing road, with every point closer to its axis than the spacing, the
-    /// piece is that road, unless it is a branch that leaves it.
+    /// The road each piece of each section is, if any. Along an existing road, with every point closer to its axis than
+    /// the spacing, a piece is that road, unless it is a branch that leaves it or what goes on from it would be built
+    /// loose.
     /// </summary>
-    public RoadSectionId? Of(int section, int stop)
+    /// <param name="graph">The plan, with its topology already resolved: only that and its pieces are read.</param>
+    public static RoadSectionId?[][] Of(RoadPlanGraph graph, IRoadRulesReader rules)
     {
-        var piece = new PlanPiece(section, stop);
-        if (AxisOf(piece).Length < 2)
+        var reuse = new RoadReuse(graph, rules);
+        foreach (var piece in reuse._pieces)
         {
-            return null;
+            reuse._roads[piece.Section][piece.Stop] = reuse.RoadOf(piece);
         }
 
-        var reused = _graph.NearPiece(section, AxisOf(piece))
+        reuse.BuildWhatHoldsALooseRest();
+
+        return reuse._roads;
+    }
+
+    private RoadSectionId? RoadOf(PlanPiece piece)
+    {
+        var reused = _graph.NearPiece(piece.Section, AxisOf(piece))
             .FirstOrDefault(near => StaysBeside(near, piece) && !IsOfABranch(near, piece));
 
         return reused.Axis.IsEmpty ? null : reused.Section.Id;
     }
+
+    // [PREGUNTA: aplicada la recomendada] The nodes of a reused piece are not built, so a piece built from one of them
+    // would start in the middle of nowhere: the reused one is then built too, and the rules of any road say whether it
+    // can be. All those of a round are found before any is changed, so the order of the pieces does not matter.
+    private void BuildWhatHoldsALooseRest()
+    {
+        List<PlanPiece> holding;
+        do
+        {
+            holding = [.. _pieces.Where(piece => IsReused(piece) && (LeavesARestLoose(StartOf(piece)) || LeavesARestLoose(EndOf(piece))))];
+            foreach (var piece in holding)
+            {
+                _roads[piece.Section][piece.Stop] = null;
+            }
+        }
+        while (holding.Count > 0);
+    }
+
+    private bool LeavesARestLoose(RoadStop stop)
+    {
+        var node = Normal(stop);
+
+        return node.Kind == RoadStopKind.NewNode && _piecesAt[node].Exists(piece => !IsReused(piece)) && !ReachesTheNetwork(node);
+    }
+
+    // Whether what is built from a new node joins the network beside it: through pieces that stay beside a road.
+    private bool ReachesTheNetwork(RoadStop from)
+    {
+        var seen = new HashSet<RoadStop> { from };
+        var pending = new Queue<RoadStop>([from]);
+        while (pending.TryDequeue(out var node))
+        {
+            if (node.Kind != RoadStopKind.NewNode)
+            {
+                return true;
+            }
+
+            foreach (var piece in _piecesAt[node].Where(piece => !IsReused(piece) && StaysBesideARoad(piece)))
+            {
+                foreach (var next in new[] { Normal(StartOf(piece)), Normal(EndOf(piece)) }.Where(seen.Add))
+                {
+                    pending.Enqueue(next);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool StaysBesideARoad(PlanPiece piece) =>
+        _graph.NearPiece(piece.Section, AxisOf(piece)).Exists(near => StaysBeside(near, piece));
+
+    private bool IsReused(PlanPiece piece) => _roads[piece.Section][piece.Stop] is not null;
 
     private void AddToItsNodes(PlanPiece piece)
     {
@@ -59,6 +124,7 @@ internal sealed class RoadReuse
             return;
         }
 
+        _pieces.Add(piece);
         foreach (var node in new[] { Normal(StartOf(piece)), Normal(EndOf(piece)) })
         {
             if (!_piecesAt.TryGetValue(node, out var pieces))
@@ -156,12 +222,23 @@ internal sealed class RoadReuse
             .All(way => _rules.JunctionLimits.CheckAngles(node.Position, [leaving, way]) is null);
     }
 
-    private bool HasAChordAlong(NearSection near, PlanPiece piece)
-    {
-        var axis = AxisOf(piece).ToArray();
-        var widthMm = _graph.Plan.Sections[piece.Section].WidthMm;
+    // What goes beside the road and is moved onto a node of it leaves that node by an angle nobody drew: the chords
+    // drawn count too.
+    private bool HasAChordAlong(NearSection near, PlanPiece piece) =>
+        HasAChordAlong(near, piece, AxisOf(piece).ToArray())
+        || ((StartOf(piece).IsJoinedNearby || EndOf(piece).IsJoinedNearby) && HasAChordAlong(near, piece, DrawnAxisOf(piece)));
 
-        return axis.Zip(axis.Skip(1)).Any(chord => GoesAlong(near, chord.First, chord.Second, widthMm));
+    private bool HasAChordAlong(NearSection near, PlanPiece piece, Mm2[] axis) => axis.Zip(axis.Skip(1))
+        .Any(chord => GoesAlong(near, chord.First, chord.Second, _graph.Plan.Sections[piece.Section].WidthMm));
+
+    // The stroke between the points of it closest to the two nodes of the piece.
+    private Mm2[] DrawnAxisOf(PlanPiece piece)
+    {
+        var axis = RoadPlanTopology.SampleAxis(_graph.Plan.Sections[piece.Section].Stroke);
+        var from = RoadPlanTopology.ClosestOn(axis, StartOf(piece).Position);
+        var to = RoadPlanTopology.ClosestOn(axis, EndOf(piece).Position);
+
+        return AxisWalk.Between(axis, from.Position, from.LengthAlongMm, to.Position, to.LengthAlongMm);
     }
 
     // Whether a chord makes less than the least angle of a junction with the road beside its middle, either way.

@@ -177,9 +177,7 @@ internal sealed class RoadPlanGraph
         Plan = FootbridgePlan.Normalised(RoadPlanLimits.Clamped(plan, rules), rules);
         Topology = RoadPlanTopology.Resolve(Plan, roads, rules);
         NewStops = [.. Topology.SelectMany(section => section.Stops).Where(IsNew).DistinctBy(stop => stop.Identity)];
-        var reuse = new RoadReuse(this, rules);
-        Reused = [.. Topology.Select((topology, section) =>
-            Enumerable.Range(0, topology.Stops.Length - 1).Select(stop => reuse.Of(section, stop)).ToArray())];
+        Reused = RoadReuse.Of(this, rules);
         Pieces = [.. NonReusedPieces()];
         foreach (var (section, stop) in Pieces)
         {
