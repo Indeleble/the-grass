@@ -1,11 +1,11 @@
 # Historia 041: El faldón sigue al terreno cuando cambian las celdas del borde
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r860-render-041
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24 (decisión del usuario: el faldón se rehace; ADR-0017 D6 cambiado)
 
@@ -54,7 +54,7 @@ Nada en la simulación. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica (con captura) · **Exigido**: test xUnit escrito antes que la implementación y en verde; captura revisada por el usuario.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con firmas vacías que compilan): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~SkirtStalenessTests"` → 22 fallan, 4 pasan (los negativos); p. ej. `Mark_AReliefChunkOnTheEdge_LeavesTheSkirtStale(chunk: 1)`: `Assert.True() Failure · Expected: True · Actual: False`.
 **Verde final** (lo rellena /dev-story):
 **Capturas**:
 **Coste de una reconstrucción** (lo rellena /dev-story):
