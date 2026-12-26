@@ -1,7 +1,8 @@
 # Historia 041: La marca de una parte ajustada tiene su clase, su motivo y el trazo original
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r876-marcas-041
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S-M
@@ -28,7 +29,11 @@
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMarkStrokesTests"`): 6 fallan, 2 pasan (CA-H041-2, de regresión, y el motivo ya dado por el evaluador, una sola vez).
+- `AMark_TakesTheWorstClassOfAllTheSectionsOfItsStroke…` y `AFailedCutOfThePieces…`: Expected `[NotBuildable, Buildable]`, Actual `[Buildable, NotBuildable]`.
+- `AMark_GathersTheReasonsOfItsSections_EachOnce`: Expected `tools.class.not_buildable`, Actual `tools.class.adjusted`.
+- `AStrokeWithAKinkOpenedToTheMinimumRadius…`: Expected `Adjusted`, Actual `Buildable`; y sin `tools.reason.min_radius`.
+- `WithoutTheCutOfThisVersion…`: Expected `tools.status.calculating`, Actual `tools.class.buildable`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
