@@ -1,7 +1,7 @@
 # Historia 079c: Las filas de tramos unidos por nodos de curva no dependen del orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada (2026-12-26)
 > **Rama**: `sesion/r888-079`
 > **Capa**: Núcleo
 > **Tipo**: Lógica
@@ -29,3 +29,14 @@ Nada: con los tramos en orden, las filas son las de antes. SimCli no construye c
 
 ## Evidencias
 **Fallo inicial**: 4 fallan. CA-2 (3 casos): Expected `[0, 7]`, Actual `[0, 5, 7]`; CA-3: Expected `1`, Actual `0` (ninguna fila reconocida). CA-1 es una guarda: con esa escalera ya pasaba.
+**Verde final**: el de la 079, que pasa las dos juntas (rápidas, lentas de lo tocado y SimCli).
+
+## Revisión de código
+Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la revisión independiente previa a integrar) · Archivos: CurveNodeRows, RoadPlanEvaluator
+Sin hallazgos. `RoadPlanEvaluator.cs` baja unas 80 líneas.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Punto del día 1 12:00: SimCli no construye caminos.)
+- [x] Si cambia lo visible: captura y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
