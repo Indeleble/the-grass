@@ -3,6 +3,7 @@ using TheGrass.Content;
 using TheGrass.Game.Valley;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tests.Hosting;
+using TheGrass.Presentation.Tests.Support;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
@@ -50,11 +51,4 @@ public sealed class TerrainToolControlsDataTests
     }
 
     private static InputProfile Profile(string id) => Controls.Catalogue.Profiles.Single(profile => profile.Id == id);
-
-    private sealed class Always : IActionConditions
-    {
-        public static readonly Always Met = new();
-
-        public bool IsMet(string action) => true;
-    }
 }
