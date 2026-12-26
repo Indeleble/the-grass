@@ -39,16 +39,16 @@ public sealed class ChunkDeltaSet
     // Technical: enough chunks for a thread to be worth waking.
     private const int ChunksPerPartition = 128;
 
-    private readonly Dictionary<LayerId, IChunkStore> _stores = [];
+    private readonly Dictionary<LayerId, IChunkStore> _stores;
 
     // Every dirty chunk with the slot of its values in the store of its layer. Its order never shows: the headers are
     // sorted from it.
-    private Dictionary<(LayerId Layer, int ChunkIndex), (long Version, int Slot)> _dirty = [];
+    private Dictionary<(LayerId Layer, int ChunkIndex), (long Version, int Slot)> _dirty;
 
     // Only the sets too large to be kept rent their values; the others grow their own arrays.
     private readonly SnapshotArrayPools? _pools;
 
-    private ChunkHeader[] _headers = [];
+    private ChunkHeader[] _headers;
     private int _count;
 
     // Whether something was written since the headers were listed: merged steps would list a whole map each time.
@@ -57,6 +57,14 @@ public sealed class ChunkDeltaSet
     internal ChunkDeltaSet(SnapshotArrayPools? pools = null)
     {
         _pools = pools;
+        (_stores, _dirty, _headers) = ([], [], []);
+    }
+
+    /// <summary>Takes the arrays of one that was recycled and can no longer be read.</summary>
+    internal ChunkDeltaSet(ChunkDeltaSet released)
+    {
+        _pools = released._pools;
+        (_stores, _dirty, _headers) = (released._stores, released._dirty, released._headers);
     }
 
     private interface IChunkStore
@@ -250,7 +258,8 @@ public sealed class ChunkDeltaSet
         }
     }
 
-    // Chunk contents of one layer, in a reused array that only grows.
+    // Chunk contents of one layer, in a reused array: it grows while it is written, and Trim lets go of a large one when
+    // the view gives the buffer back.
     private sealed class ChunkStore<T>(ArrayPool<T>? pool) : IChunkStore
         where T : unmanaged
     {

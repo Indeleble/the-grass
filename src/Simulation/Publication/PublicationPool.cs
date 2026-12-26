@@ -113,7 +113,7 @@ internal sealed class PublicationPool : ISimulationView
         publication.ForbidReading();
         lock (_gate)
         {
-            _free.Push(publication);
+            _free.Push(publication.Reused());
         }
     }
 }

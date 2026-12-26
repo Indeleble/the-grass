@@ -135,7 +135,7 @@ public sealed class ColonistFramesTests
             _registry.View.Release(Publish(step));
         }
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        PublicationFakes.AssertAllocatesNoArrays(GC.GetAllocatedBytesForCurrentThread() - before, releases: 20);
     }
 
     private static PathVertex[] PathOf(int count) =>

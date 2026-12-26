@@ -13,18 +13,25 @@ namespace TheGrass.Simulation.Publication;
 /// </summary>
 public sealed class StepPublication
 {
+    // ADR-0010 checks the use after a release in Debug. The check needs a new object for each use, which allocates.
+#if DEBUG
+    private static readonly bool ReplacesReleased = true;
+#else
+    private static readonly bool ReplacesReleased = false;
+#endif
+
     // One column per row type, so that a new section needs no change here and its values are always copies. State and
     // events are kept apart because merging replaces the first and keeps the second.
-    private readonly Dictionary<Type, IPublicationColumn> _state = [];
-    private readonly Dictionary<Type, IPublicationColumn> _events = [];
+    private readonly Dictionary<Type, IPublicationColumn> _state;
+    private readonly Dictionary<Type, IPublicationColumn> _events;
 
     // References to immutable objects are state too; the dirty chunks are united instead.
-    private readonly Dictionary<Type, IPublicationColumn> _shared = [];
-    private readonly ChunkDeltaSet _chunks = new();
+    private readonly Dictionary<Type, IPublicationColumn> _shared;
+    private readonly ChunkDeltaSet _chunks;
 
     // Settlers have their own columns: they are sorted and their paths are sliced.
-    private readonly PublicationColumn<ColonistFrame> _colonists = new();
-    private readonly PublicationColumn<PathVertex> _pathVertices = new();
+    private readonly PublicationColumn<ColonistFrame> _colonists;
+    private readonly PublicationColumn<PathVertex> _pathVertices;
 
     // Closed until a step opens it, so that nothing is written outside phase 7.
     private bool _sealed = true;
@@ -37,6 +44,16 @@ public sealed class StepPublication
 
     internal StepPublication()
     {
+        (_state, _events, _shared) = ([], [], []);
+        (_chunks, _colonists, _pathVertices) = (new(), new(), new());
+    }
+
+    // Takes the arrays of one that can no longer be read.
+    private StepPublication(StepPublication released)
+    {
+        (_state, _events, _shared) = (released._state, released._events, released._shared);
+        _chunks = new ChunkDeltaSet(released._chunks);
+        (_colonists, _pathVertices) = (released._colonists, released._pathVertices);
     }
 
     /// <summary>Newest step in it.</summary>
@@ -177,6 +194,13 @@ public sealed class StepPublication
         _chunks.Recycle();
         Clear(_shared);
     }
+
+    /// <summary>
+    /// The publication to write next in the buffer of this one, which has been released: itself or, where uses after
+    /// the release are checked, another one with its arrays. Whoever kept this one, or its chunks, then goes on
+    /// getting an error instead of the contents of another step.
+    /// </summary>
+    internal StepPublication Reused() => ReplacesReleased ? new StepPublication(this) : this;
 
     private static void Check(ReadOnlySpan<PathVertex> path)
     {
