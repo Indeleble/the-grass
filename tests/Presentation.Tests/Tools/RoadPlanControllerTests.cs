@@ -9,7 +9,6 @@ using TheGrass.Presentation.Tests.View;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Resources;
