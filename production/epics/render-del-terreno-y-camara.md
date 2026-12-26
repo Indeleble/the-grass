@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 38 ejecutables y 3 partidas (019, 023 y 028b, que quedan como índice); 029 añadida y 028b partida el 2026-12-17; 030 añadida el 2026-12-18; 031 añadida el 2026-12-18 (abierta por la medida de la 019c)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 39 ejecutables (043 añadida el 2026-12-26) y 3 partidas (019, 023 y 028b, que quedan como índice); 029 añadida y 028b partida el 2026-12-17; 030 añadida el 2026-12-18; 031 añadida el 2026-12-18 (abierta por la medida de la 019c)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-12b (las fichas anteriores conservan la versión con la que se escribieron) · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11. 027 añadida, 019 y 023 partidas y 028a-028b añadidas el 2026-12-16.
@@ -83,6 +83,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 040 | [El agua no sale del terreno dibujado en el borde del mapa](../stories/render-del-terreno-y-camara/historia-040-el-agua-no-sale-del-terreno-dibujado.md) | Visual | Implementada | 0010, 0017 | P-C |
 | 041 | [El faldón sigue al terreno cuando cambian las celdas del borde](../stories/render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md) | Lógica | Implementada | 0010, 0017 | P-C |
 | 042 | [El cursor coge la superficie del agua](../stories/render-del-terreno-y-camara/historia-042-el-cursor-coge-la-superficie-del-agua.md) | Lógica | Lista | 0010 | — |
+| 043 | [Reservas por fotograma del valle en reposo](../stories/render-del-terreno-y-camara/historia-043-reservas-por-fotograma-del-valle-en-reposo.md) | Integración | Lista | 0017 | — |
 | 037-3 | [Cola de regiones obsoletas en Presentation, con sus tests](../stories/render-del-terreno-y-camara/historia-037-3-cola-de-regiones-obsoletas-con-tests.md) | Lógica | Hecha | 037-2 | P-T, P-S |
 | 020 | Faldón, niebla y capturas (índice de 020a y 020b) | Visual | Partida | 0017 | P-T, P-S |
 | 020a | [Faldón y borde del mapa](../stories/render-del-terreno-y-camara/historia-020a-faldon-y-borde-del-mapa.md) | Visual | Implementada | 0017 | P-T, P-S |

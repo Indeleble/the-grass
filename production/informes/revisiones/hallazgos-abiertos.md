@@ -38,8 +38,8 @@
 | Criterio | Dato | Historia | Estado |
 |---|---|---|---|
 | CA-H031-4 (render) | p99 `UploadFrame` 3,7–4,6 ms con 4096 sucios | 037-1 | Implementada (p99 0,69 ms con carga, cumple; falta remedir en reposo y cerrar. Primer fotograma 4,3-5,9 ms, una vez por obra) |
-| CA-H028b-6 (render) | p99 ≈ 7 ms con color y mipmaps | 037-2 | Implementada (p99 ≈ 1,09 ms con carga, cumple; remedir en reposo; captura CA-H037-2-5 pendiente: el MCP no enlazó; el usuario no ha visto la valle sin blanco a mip alto) |
-| Cadencia real de los mips en la sonda | La bomba viva de `ValleyView` refresca los mips a la vez que la de la sonda, que mide el coste llamándola cada 8 fotogramas | pendiente: historia pequeña en `ValleyView.cs` | Abierto (menor; la principal la escribe tras la 018a-1) |
+| CA-H028b-6 (render) | p99 ≈ 7 ms con color y mipmaps | 037-2 | Implementada (p99 ≈ 1,09 ms con carga; con la cadencia real de los mips (023c-2) puede no cumplir: decide la medida en reposo; captura CA-H037-2-5 pendiente: el MCP no enlazó; el usuario no ha visto la valle sin blanco a mip alto) |
+| Cadencia real de los mips en la sonda | La bomba viva de `ValleyView` refresca los mips a la vez que la de la sonda, que mide el coste llamándola cada 8 fotogramas | 023c-2 | Cerrado (2026-12-26, r860) |
 | Pasada `godot-csharp-specialist` del grupo de la subida (render 032-037) | Pregunta de la 037-2: ¿bajar la marca `edited` tras cada refresco pierde una subida de altura pendiente? | r341 (2026-12-19) | Cerrada: no, hoy no se pierde (todo fotograma de trozos acaba en `CommitUploads`; `_pending` vacío al refrescar mipmaps). Detalle y hallazgos en `2026-12-19-render-subida-revision-independiente.md` |
 | r341 medio (037-2) | La cola de regiones obsoletas (`Terrain3DView.cs:163-204`) está en Game sin test; CA-H037-2-3 y CA-H037-2-4 sin test | 037-3 | Cerrado: 037-3 Implementada e integrada (cola en Presentation con 10 tests) |
 | r341 menor (037-2) | `RefreshColourMipmaps` baja `edited` sin comprobar `_pending` vacío | 037-3 | Cerrado en 037-3 (excepción si quedan escrituras; comprobar en la sonda en reposo que no salta) |
