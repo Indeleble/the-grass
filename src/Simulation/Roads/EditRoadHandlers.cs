@@ -370,8 +370,8 @@ internal static class RoadEliminations
         network.Transition(id, RoadSectionState.Cancelled);
     }
 
-    // An order that is over stays as it is; one that is neither over nor cancellable is blocked.
-    private static bool CanGiveUpOrder(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id) =>
+    /// <summary>An order that is over stays as it is; one that is neither over nor cancellable is blocked.</summary>
+    public static bool CanGiveUpOrder(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id) =>
         network.WorkOrderOf(id) is not { } order
         || orders.CanCancel(order)
         || (orders.TryGetState(order, out var state) && state is WorkOrderState.Finished or WorkOrderState.Cancelled);

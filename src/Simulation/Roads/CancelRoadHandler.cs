@@ -16,7 +16,7 @@ public sealed class CancelRoadHandler(RoadNetwork network, IRoadWorkOrders order
     {
         var sections = Cancellable(command.Road);
 
-        return sections.Count > 0 && sections.All(CanGiveUpOrder)
+        return sections.Count > 0 && sections.All(id => RoadEliminations.CanGiveUpOrder(network, orders, id))
             ? new CommandResult(true, ReasonCode.None)
             : new CommandResult(false, CancelRoadRejections.NotCancellable);
     }
@@ -43,10 +43,4 @@ public sealed class CancelRoadHandler(RoadNetwork network, IRoadWorkOrders order
         .. network.SectionsOf(road).ToArray().Where(id => network.Section(id).Condition.State is
             RoadSectionState.ConfirmedNotStarted or RoadSectionState.UnderConstruction or RoadSectionState.Blocked),
     ];
-
-    // An order that is over stays as it is; one that is neither over nor cancellable is blocked.
-    private bool CanGiveUpOrder(RoadSectionId id) =>
-        network.WorkOrderOf(id) is not { } order
-        || orders.CanCancel(order)
-        || (orders.TryGetState(order, out var state) && state is WorkOrderState.Finished or WorkOrderState.Cancelled);
 }
