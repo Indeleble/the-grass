@@ -60,8 +60,10 @@ internal static class AxisWalk
 /// <summary>A piece of a plan section between two of its nodes, which are normalised stops.</summary>
 /// <param name="Stroke">The stroke of its section, whose points say where its lines and arcs meet.</param>
 /// <param name="TypeId">The road type of its section.</param>
+/// <param name="IsOfTheNetwork">Whether its section is a road of the network laid again where it was.</param>
 internal readonly record struct PlanEdge(
-    int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke, int TypeId);
+    int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke, int TypeId,
+    bool IsOfTheNetwork = false);
 
 /// <summary>What the platforms of the junctions of a plan are checked with.</summary>
 /// <param name="Sections">The sections of the plan.</param>
@@ -94,7 +96,7 @@ internal sealed class PlanJunctionSet
     // Only looked up, never walked.
     private readonly Dictionary<RoadStop, long> _newIds;
     private readonly Dictionary<long, RoadStop> _byId = [];
-    private readonly Dictionary<int, (Stroke Stroke, int TypeId)> _planSections = [];
+    private readonly Dictionary<int, (Stroke Stroke, int TypeId, bool IsOfTheNetwork)> _planSections = [];
     private readonly Dictionary<(RoadStop Node, long SegmentId), CurveCut> _curveCuts = [];
     private readonly HashSet<RoadStop> _curveNodes = [];
 
@@ -109,7 +111,7 @@ internal sealed class PlanJunctionSet
         _rules = rules;
         foreach (var edge in plan)
         {
-            _planSections[edge.Section] = (edge.Stroke, edge.TypeId);
+            _planSections[edge.Section] = (edge.Stroke, edge.TypeId, edge.IsOfTheNetwork);
         }
 
         _edges.AddRange(plan.Select((edge, i) => new JunctionEdge(
@@ -471,6 +473,11 @@ internal sealed class PlanJunctionSet
 
         return [.. stretches];
     }
+
+    /// <summary>Whether the edge is a whole road that was there before the plan, and not one it adds or splits.</summary>
+    public bool WasThere(JunctionEdge edge) => edge.Section >= 0
+        ? _planSections[edge.Section].IsOfTheNetwork
+        : edge.SegmentId == edge.ExistingId;
 
     public JunctionEdge EdgeOf(long segmentId) => _edges.First(edge => edge.SegmentId == segmentId);
 

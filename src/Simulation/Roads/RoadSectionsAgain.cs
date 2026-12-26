@@ -44,7 +44,10 @@ internal sealed class RoadSectionsAgain(
             try
             {
                 planned.Add(new(
-                    new Stroke(points, section.Stroke.Primitives), section.WidthMm, section.TypeId, section.ProfileMode));
+                    new Stroke(points, section.Stroke.Primitives), section.WidthMm, section.TypeId, section.ProfileMode)
+                {
+                    IsOfTheNetwork = section.Start != move?.Node && section.End != move?.Node,
+                });
             }
             catch (ArgumentException)
             {

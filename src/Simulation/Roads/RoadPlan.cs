@@ -18,6 +18,9 @@ public readonly record struct RoadPlanSection(
 {
     // Set by the evaluator, never by who draws the plan: a footbridge deck (roads rule 9).
     internal bool IsDeck { get; init; }
+
+    // Set by the commands that lay a road of the network again where it was: what a road already there may be, it still may.
+    internal bool IsOfTheNetwork { get; init; }
 }
 
 /// <summary>The parameters of the heights of a road, in integer millimetres and millionths.</summary>

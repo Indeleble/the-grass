@@ -107,7 +107,7 @@ internal sealed class BranchChains
     // still no road.
     private bool EndsLoose(CurveChain chain, int taken) =>
         chain.IsComplete && taken == chain.Links.Count && chain.LengthMm <= NeedAt(chain.Node)
-        && chain.Links[^1].Edge is { ExistingId: not 0 } last && last.SegmentId == last.ExistingId
+        && _set.WasThere(chain.Links[^1].Edge)
         && _set.BranchesAt(chain.End).Length == 1;
 
     // A branch too short for its cut whose road ends at a node that is not in the set may go on there.
