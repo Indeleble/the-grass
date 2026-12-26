@@ -43,7 +43,7 @@
 - **P4** `[PREGUNTA: aplicada la recomendada]` ¿Y si el trazo empieza o acaba junto al camino, en una parte reutilizada, sin que su superficie lo toque (entre la semisuma de anchos y `s`)? Aplicado: el extremo va a su pie sobre el camino (o al nodo a menos de `s`, `OnSectionOrNode`), como la parada de P1; fuera de una parte reutilizada, «Unión de extremos» no cambia.
 
 ## Notas de implementación
-- La parada nueva es `OnSection` (o el nodo, con `SectionContext.OnSectionOrNode`): con ella `FindReused`, el evaluador, el coste y la construcción ya trabajan por trozo.
+- La parada nueva es `OnSection` (o el nodo, con `SectionContext.OnSectionOrNode`): con ella `RoadReuse.Of`, el evaluador, el coste y la construcción ya trabajan por trozo.
 - Un recto tiene cuerdas largas: el punto de separación se busca a lo largo de la cuerda, no solo en los vértices, y en enteros.
 - `SectionResolver.cs` ya pasa de 300 líneas: la búsqueda va en su propia clase.
 - Las pasarelas no reutilizan caminos ni al revés (regla 9).
@@ -52,14 +52,14 @@
 ## Fuera de alcance
 - La edición del camino existente cuando el ancho o el tipo difieren (segunda frase de la regla).
 - La reutilización entre tramos del propio plano.
-- La diferencia de ancho: `FindReused` no lo mira y no cambia (un trazo de otro ancho junto al camino reutiliza el camino tal como está).
+- La diferencia de ancho: `RoadReuse.Of` no lo mira y no cambia (un trazo de otro ancho junto al camino reutiliza el camino tal como está).
 
 ## Archivos
 Producción: 4, contados contra `main` `124e3655` y recontados por r856 contra `42b37fe0` (con la 079b y la 074: `FindReused` sigue en `RoadPlanTopology.cs:300-313`, con la misma condición; `SectionResolver.cs` 298 líneas). Recontado por r864 contra `07349c36` (con `r847`): siguen siendo 4; `FindReused` sigue en `RoadPlanTopology.cs:300`, `SectionResolver.cs` 298 líneas y `SectionEnds.cs` 279. Recontar tras la 079. En serie con la 079b-5 (`RoadPlanTopology.cs`, `SectionEnds.cs`).
 - src/Simulation/Roads/ReuseBoundaries.cs (nuevo: dónde el trazo se arrima o se aparta)
 - src/Simulation/Roads/SectionResolver.cs (añade esas paradas)
 - src/Simulation/Roads/SectionEnds.cs (P4: el extremo de una parte reutilizada va a su pie)
-- src/Simulation/Roads/RoadPlanTopology.cs (`FindReused`, solo si el trozo cortado no sale reutilizado tal como está)
+- src/Simulation/Roads/RoadReuse.cs (solo si el trozo cortado no sale reutilizado tal como está; antes `FindReused` en `RoadPlanTopology.cs`, movido por la 079b-5, que además rechaza hoy el trazo que va junto y se aparta)
 - Test: tests/Simulation.Tests/Roads/PartialReuseTests.cs (nuevo)
 
 ## Casos de prueba
