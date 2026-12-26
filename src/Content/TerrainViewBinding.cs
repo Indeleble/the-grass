@@ -10,6 +10,8 @@ namespace TheGrass.Content;
 public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 
 /// <summary>How the terrain is drawn, which only the presentation reads.</summary>
+/// <param name="RegionsPerFrameMax">Most regions of relief and substrate that one frame sends to the terrain.</param>
+/// <param name="UploadsPerFrameMax">Most uploads in all of those regions that one frame makes.</param>
 /// <param name="SubstrateColours">The colour of each substrate, by its id.</param>
 /// <param name="RoadFieldCellMm">The distance between two samples of the road field.</param>
 /// <param name="RoadFieldMarginMm">How far from the edge of a road the field keeps its distance.</param>
@@ -17,6 +19,9 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="ColourMipmapRegionsPerFrameMax">Most regions whose colour mipmaps one such frame rebuilds.</param>
 /// <param name="FrameRateMedianMinHz">The median frame rate the valley on screen must reach.</param>
 /// <param name="FrameTimeP99MaxMs">The longest frame, at the 99th percentile, the valley on screen may take.</param>
+/// <param name="RoadBuiltColour">The colour of a built road.</param>
+/// <param name="RoadEdgeWidthMm">The width of the edge of a road.</param>
+/// <param name="RoadTilesPerFrameMax">Most road tiles one frame uploads.</param>
 /// <param name="RoadTilesResidentMax">Most road tiles kept on the graphics card at once.</param>
 /// <param name="RoadInWorksFillOpacityFraction">How opaque the fill of a road in works is: the ghost of the finished one.</param>
 /// <param name="RoadInWorksEdgeOpacityFraction">How opaque the edge of a road in works is.</param>

@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/r842-veg-030b
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Requisitos visuales»
@@ -64,6 +64,11 @@ BaseData_TerrainView_HasTheLookOfTheGrass
 - `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2492 de 2492; Simulation 9908, 0 fallan, 1 omitido.
 - Lentas (`data/` cambió): `Content` 381 de 381, `Session` 30 de 30, `SimCli` 27 de 27.
 - `dotnet format --verify-no-changes` sin cambios. Sin soak: datos de presentación, fuera del hash.
+
+**Tras la revisión previa** (2026-12-26):
+- H1: el test de migración compara con literales. Falla en sus 2 casos al cambiar en la migración el verde `#5f8a3a` por `#5f8a3b` (`Expected: Blue = 58 · Actual: Blue = 59`); valor restaurado.
+- H2: `RoadColour` pasa a `ColourField`. H3: `<param>` que faltaban en `TerrainView` y cabecera de la ficha.
+- Verde: rápidas, Presentation 2492 de 2492 y Simulation 9908, 0 fallan, 1 omitido; lentas de `Content` 381 de 381; `dotnet format` sin cambios.
 
 **Cambio de esquema:** `terrain_view` 2 → 3, con migración (la 1 encadena 1 → 2 → 3).
 
