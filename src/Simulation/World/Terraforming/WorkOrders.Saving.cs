@@ -71,9 +71,10 @@ public sealed partial class WorkOrders : ISavableState
         Walls.Restore(walls);
     }
 
-    // Whatever takes a section down or reads its state goes by its segment.
+    // Whatever takes a section down or reads its state goes by its segment, and raises it in the cell of that one.
     private static void RequireWallSegments(Segments.SavedRows segments, Walls.SavedRows walls)
     {
+        var built = new HashSet<SegmentId>();
         for (var wall = 0; wall < walls.Owners.Length; wall++)
         {
             foreach (var section in walls.Sections[wall])
@@ -84,6 +85,9 @@ public sealed partial class WorkOrders : ISavableState
                         && segments.Tasks[row] == SegmentTask.Wall
                         && segments.Owners[row] == walls.Owners[wall],
                     $"segment {section.Segment.Value} of a wall section is not a wall segment of its order");
+                WorkOrderContentReader.Require(
+                    segments.Cells[row] is [var target] && target.Cell == section.Cell && built.Add(section.Segment),
+                    $"segment {section.Segment.Value} is not the one of the cell of its wall section alone");
             }
         }
     }

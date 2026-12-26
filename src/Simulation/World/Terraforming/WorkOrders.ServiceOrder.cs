@@ -9,41 +9,83 @@ public sealed partial class WorkOrders
     /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
     /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
     /// another.</summary>
-    public void AppendInServiceOrder(List<SegmentId> into) => AppendInServiceOrder(into, _ => false);
+    public void AppendInServiceOrder(List<SegmentId> into) => AppendInServiceOrder(into, _ => false, _ => false);
 
-    public void AppendInServiceOrder(
-        List<SegmentId> into, Func<SegmentId, bool> feedsWall, Func<SegmentId, bool> waitsForStone) =>
-        AppendInServiceOrder(into, feedsWall);
-
-    /// <summary>The same order, except that the cuts that give stone to a wall that waits for it go before the
-    /// walls of their order or batch, whether or not they give all of it (rule 3, point 2).</summary>
+    /// <summary>The same order, except that in an order or batch with a wall that waits for stone, the cuts that
+    /// give it go after the walls that have theirs and before the ones that wait, whether or not they give all of
+    /// it (rule 3, point 2).</summary>
     /// <param name="feedsWall">Whether the segment is such a cut: the caller knows the rock and the walls.</param>
-    public void AppendInServiceOrder(List<SegmentId> into, Func<SegmentId, bool> feedsWall)
+    /// <param name="waitsForStone">Whether the segment is of a wall that still lacks its stone.</param>
+    public void AppendInServiceOrder(
+        List<SegmentId> into, Func<SegmentId, bool> feedsWall, Func<SegmentId, bool> waitsForStone)
     {
         ArgumentNullException.ThrowIfNull(into);
         ArgumentNullException.ThrowIfNull(feedsWall);
-        var batchesDone = new HashSet<long>();
+        ArgumentNullException.ThrowIfNull(waitsForStone);
+        // Each batch once, where its first order stands, with whether any of its walls waits.
+        var batches = new Dictionary<long, bool>();
         foreach (var row in _table.LiveRows)
         {
             var batch = _batches[row];
-            if (batch == 0)
+            if (batch == 0 || !batches.TryGetValue(batch, out var holds))
             {
-                AppendPicked(row, feedsWall, into);
+                Func<int, bool> isInGroup = batch == 0 ? other => other == row : other => _batches[other] == batch;
+                holds = AppendFirstOfGroup(isInGroup, batch != 0, feedsWall, waitsForStone, into);
+                if (batch != 0)
+                {
+                    batches.Add(batch, holds);
+                }
             }
-            else if (batchesDone.Add(batch))
+
+            AppendPicked(row, id => !(IsWall(id) ? holds || batch != 0 : holds && feedsWall(id)), into);
+        }
+    }
+
+    // What an order or a batch serves ahead of the rest of its segments; true if one of its walls waits.
+    private bool AppendFirstOfGroup(
+        Func<int, bool> isInGroup,
+        bool isBatch,
+        Func<SegmentId, bool> feedsWall,
+        Func<SegmentId, bool> waitsForStone,
+        List<SegmentId> into)
+    {
+        bool Waits(SegmentId id) => IsWall(id) && waitsForStone(id);
+
+        if (AnyWhere(isInGroup, Waits))
+        {
+            AppendWhere(isInGroup, id => IsWall(id) && !waitsForStone(id), into);
+            AppendWhere(isInGroup, feedsWall, into);
+            AppendWhere(isInGroup, Waits, into);
+            return true;
+        }
+
+        if (isBatch)
+        {
+            AppendWhere(isInGroup, IsWall, into);
+        }
+
+        return false;
+    }
+
+    private bool AnyWhere(Func<int, bool> isInGroup, Func<SegmentId, bool> isPicked)
+    {
+        foreach (var row in _table.LiveRows)
+        {
+            if (!isInGroup(row))
             {
-                AppendWhere(other => _batches[other] == batch, feedsWall, into);
-                AppendWhere(other => _batches[other] == batch, IsWall, into);
+                continue;
             }
 
             foreach (var segment in Segments.Of(_table.IdAt(row)))
             {
-                if (!feedsWall(segment) && (batch == 0 || !IsWall(segment)))
+                if (isPicked(segment))
                 {
-                    into.Add(segment);
+                    return true;
                 }
             }
         }
+
+        return false;
     }
 
     private void AppendWhere(Func<int, bool> isInGroup, Func<SegmentId, bool> isPicked, List<SegmentId> into)
