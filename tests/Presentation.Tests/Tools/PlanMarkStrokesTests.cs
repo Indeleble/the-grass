@@ -98,6 +98,38 @@ public class PlanMarkStrokesTests
         Assert.Equal(["tools.class.adjusted", "tools.reason.min_radius"], Keys(model.Marks[0]));
     }
 
+    // Rule 3: what is adjusted is drawn in that state, so its pieces say what its mark says.
+    [Fact]
+    public void ThePiecesOfAnAdjustedSection_AreAdjusted_AndThoseOfAnotherAreNot()
+    {
+        var plan = PlanOf([(80, 100), (90, 100), (90, 110)], [(80, 130), (90, 130)]);
+        var model = ModelOf(plan);
+
+        model.Show(Success(plan, EvaluationOf((PlanPartClass.Buildable, []), (PlanPartClass.Buildable, []))));
+
+        var classes = model.Pieces.Pieces.Select(piece => piece.Class).ToList();
+        Assert.Contains(PlanMarkClass.Adjusted, classes);
+        Assert.Contains(PlanMarkClass.Buildable, classes);
+    }
+
+    [Fact]
+    public void WithTheGhost_ThePlacedAdjustedSection_StaysAdjusted()
+    {
+        var plan = PlanOf([(80, 100), (90, 100), (90, 110)]);
+        plan.PlacePoint(80, 130);
+        var model = ModelOf(plan);
+        model.Show(Success(plan, EvaluationOf((PlanPartClass.Buildable, []))));
+
+        model.Follow(new MagnetResult(new Mm2(90_000, 130_000), default, MagnetTarget.None) { PointIndex = -1 }, null);
+
+        var classed = model.Ghost!.Pieces.Pieces
+            .Select(piece => piece.Class)
+            .Where(pieceClass => pieceClass != PlanMarkClass.Unknown)
+            .ToList();
+        Assert.NotEmpty(classed);
+        Assert.All(classed, pieceClass => Assert.Equal(PlanMarkClass.Adjusted, pieceClass));
+    }
+
     // CA-H041-2: regression, the mark keeps the clicks and not the rounded axis.
     [Fact]
     public void AnAdjustedMark_CoversTheOriginalStroke()
