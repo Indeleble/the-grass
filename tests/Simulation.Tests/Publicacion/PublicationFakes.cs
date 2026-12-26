@@ -58,6 +58,19 @@ internal static class PublicationFakes
     public static void AssertAllocatesNoArrays(long bytes, int releases) =>
         Assert.InRange(bytes, 0, (long)releases * HandleBytes);
 
+    /// <summary>Gives back what comes before the first publication of several steps, and takes that one.</summary>
+    public static StepPublication TakeMerged(ISimulationView view)
+    {
+        var publication = Take(view);
+        while (publication.FirstStep == publication.Step)
+        {
+            view.Release(publication);
+            publication = Take(view);
+        }
+
+        return publication;
+    }
+
     public static StepPublication Take(ISimulationView view)
     {
         Assert.True(view.TryTakeNext(out var publication));

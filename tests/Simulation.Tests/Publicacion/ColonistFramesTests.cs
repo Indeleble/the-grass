@@ -91,17 +91,10 @@ public sealed class ColonistFramesTests
             _registry.Publish(PublicationFakes.ContextOf(step));
         }
 
-        while (_registry.View.TryTakeNext(out var older))
-        {
-            _registry.View.Release(older);
-        }
+        var merged = PublicationFakes.TakeMerged(_registry.View);
 
-        _registry.Publish(PublicationFakes.ContextOf(Steps + 1));
-        var merged = PublicationFakes.Take(_registry.View);
-
-        Assert.True(merged.FirstStep < merged.Step);
         Assert.Equal(1, merged.Colonists.Length);
-        Assert.Equal(Steps + 1, Assert.Single(merged.PathVertices.ToArray()).X);
+        Assert.Equal(Steps, Assert.Single(merged.PathVertices.ToArray()).X);
     }
 
     [Fact]

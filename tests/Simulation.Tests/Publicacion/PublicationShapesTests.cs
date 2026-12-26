@@ -128,9 +128,7 @@ public class PublicationShapesTests
         layer.Edit(chunk: 5, step: 9, value: 200);
         layer.Edit(chunk: 1, step: 9, value: 300);
         registry.Publish(ContextOf(9));
-        ReleaseAll(registry.View);
-        registry.Publish(ContextOf(10));
-        var merged = Take(registry.View);
+        var merged = TakeMerged(registry.View);
 
         Assert.Equal(8, merged.FirstStep);
         Assert.Equal(

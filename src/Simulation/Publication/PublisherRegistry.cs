@@ -116,7 +116,11 @@ public sealed class PublisherRegistry : IStepPublisher
     private void Write(in StepContext context, ViewInterest interest)
     {
         var publish = new PublishContext(context, ToolRegionChunks: interest.ToolRegionChunks);
-        _pool.Open(context.Step, context.Date, interest.ToolRegionChunks);
+        if (!_pool.Open(context.Step, context.Date, interest.ToolRegionChunks))
+        {
+            _full.BufferLeft();
+        }
+
         CallPublishers(in publish);
 
         _layers.Share(interest, context.Step, _writer);
@@ -128,8 +132,12 @@ public sealed class PublisherRegistry : IStepPublisher
         _publishedInterest = interest;
         _pool.Submit();
 
-        // A buffer that stays loses what it shares when the next step is merged into it: share it again then.
-        if (!_pool.HoldsUnsent)
+        // A buffer that stays loses what it shares if the next step is merged into it: share it again then.
+        if (_pool.HoldsUnsent)
+        {
+            _full.Waits();
+        }
+        else
         {
             _full.Delivered();
         }
