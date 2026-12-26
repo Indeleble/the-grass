@@ -7,6 +7,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 using static TheGrass.Simulation.Tests.Roads.CutUnfinishedRoadGame;
 
@@ -20,6 +21,7 @@ public sealed class JunctionSweepTests
 {
     private const int StepsToBuild = 10;
     private const int StepsToEnd = 40;
+    private const int BendReachMm = 5_500;
     private const int Ground = 100_000;
 
     private static readonly Func<int, int, int> Hillside = (x, z) => x + (z / 2);
@@ -91,6 +93,7 @@ public sealed class JunctionSweepTests
 
     private static string FaultOnceBuilt(CutUnfinishedRoadGame game, CutUnfinishedRoadGame? afresh)
     {
+        var ground = GroundOf(game);
         game.Run(StepsToEnd);
         if (game.Live.Any(section => section.Condition.State != RoadSectionState.Built))
         {
@@ -104,19 +107,29 @@ public sealed class JunctionSweepTests
 
         afresh.Run(StepsToEnd);
         var differ = Enumerable.Range(0, Side * Side)
-            .Where(cell => game.LevelOf(new(cell)) != afresh.LevelOf(new(cell)) && !IsAtABend(game, CentreOf(new(cell))))
+            .Where(cell => game.LevelOf(new(cell)) != afresh.LevelOf(new(cell)) && !IsAtABend(game, new(cell)))
+            .Where(cell => IsUnderARoad(game, new(cell)) || game.LevelOf(new(cell)) == ground[cell])
             .Select(cell => $"({cell % Side},{cell / Side}) {game.LevelOf(new(cell)) - afresh.LevelOf(new(cell))}")
             .ToList();
 
         return differ.Count == 0 ? "" : $"{differ.Count} cells differ: {string.Join(" ", differ.Take(12))}";
     }
 
-    // Under both roads of a corner the later order prevails, whichever that is.
-    private static bool IsAtABend(CutUnfinishedRoadGame game, Mm2 at) => game.Live
+    private static int[] GroundOf(CutUnfinishedRoadGame game) =>
+        [.. Enumerable.Range(0, Side * Side).Select(cell => game.LevelOf(new(cell)))];
+
+    // Past the roads there are only banks, which the first order makes: they may differ, but somebody makes them.
+    private static bool IsUnderARoad(CutUnfinishedRoadGame game, CellIndex cell) => game.Live.Any(section =>
+        4 * RoadPlanTopology.ClosestOn(game.Network.Axis(section.Id), CentreOf(cell)).SquaredDistanceMm2
+            < (long)section.WidthMm * section.WidthMm);
+
+    // Under both roads of a corner the later order prevails, whichever that is; and a ramp close to it ends at its node, which
+    // a road that was cut keeps when what cut it goes.
+    private static bool IsAtABend(CutUnfinishedRoadGame game, CellIndex cell) => game.Live
         .SelectMany(section => new[] { section.Start, section.End })
         .GroupBy(node => node)
         .Where(node => node.Count() == 2)
-        .Any(node => Predicates.Dot(game.Network.Node(node.Key).Position, at, at) <= (Int128)Width * Width);
+        .Any(node => RoadPlanTopology.SquaredDistance(game.Network.Node(node.Key).Position, CentreOf(cell)) <= (long)BendReachMm * BendReachMm);
 
     // The order of a road that is not there, or one that still goes with a node where no road ends.
     private static string? OrphanOf(CutUnfinishedRoadGame game)

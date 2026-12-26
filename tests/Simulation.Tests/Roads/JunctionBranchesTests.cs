@@ -105,8 +105,8 @@ public sealed class JunctionBranchesTests
 
         Assert.True(wrong.Count == 0, $"{wrong.Count}\n{string.Join("\n", wrong)}");
 
-        // The preview of a move still counts the banks of the platform the others are about to give up (story 126).
-        Assert.InRange(rejected, 0, tried / 20);
+        // CA-H126-1
+        Assert.True(rejected == 0, $"{rejected} rejected of {tried}");
     }
 
     // False if a move is rejected, which changes nothing.

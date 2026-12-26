@@ -20,6 +20,9 @@ public sealed class SharedBanksTests
     private const int Ground = 100_000;
     private const int Grade = Ground - (Metre / 10);
     private const int RoadZ = 32_000;
+    // `junction_ramp_m`, and a cell for the banks beside the ramp.
+    private const int RampReachMm = 8_000 + (2 * GridResolve.CellSizeMm);
+
     private const int StepsToBuild = 10;
 
     private static readonly Mm2 West = new(12_000, RoadZ);
@@ -281,7 +284,11 @@ public sealed class SharedBanksTests
         var platforms = game.Surface(plan).Platforms.SelectMany(platform => platform.Cells).ToList();
         game.MustBuild(plan);
 
-        AssertSameOutside(platforms, before, game.LevelsOf(road));
+        // The parts take a ramp to the new platform (CA-H129-1), so they are only the same past it.
+        var ramps = before.Concat(game.LevelsOf(road)).Select(target => target.Cell)
+            .Where(cell => platforms.Exists(laid =>
+                RoadPlanTopology.SquaredDistance(CentreOf(laid), CentreOf(cell)) <= (long)RampReachMm * RampReachMm));
+        AssertSameOutside(platforms.Concat(ramps), before, game.LevelsOf(road));
         return true;
     }
 

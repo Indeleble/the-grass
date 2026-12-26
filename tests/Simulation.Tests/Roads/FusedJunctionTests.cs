@@ -62,6 +62,46 @@ public sealed class FusedJunctionTests
         Assert.All(platform.Cells, cell => Assert.Equal(platform.Plane.HeightAt(CentreOf(cell)), game.LevelOf(cell)));
     }
 
+    // CA-H129-1: the road that was there takes a ramp to the new platform, as if it had been drawn after it.
+    [Fact]
+    public void Build_AThirdRoadAtABendNotStarted_LeavesTheGroundOfTheOtherOrder()
+    {
+        var bend = new Mm2(36_000, 32_000);
+        RoadPlan[] roads = [Along(bend, West), Along(bend, new(36_000, 54_000)), Along(bend, new(36_000, 12_000))];
+        var expected = GroundOnceBuilt([roads[0], roads[2], roads[1]]);
+
+        Assert.Equal(expected, GroundOnceBuilt(roads));
+    }
+
+    // CA-H129-2: without the ramp, the road not begun would be too steep beside the platform of both.
+    [Fact]
+    public void Build_AThirdRoadAtABendCloseToARoadNotStarted_IsAppliedAsThePreviewSays()
+    {
+        static int Hillside(int x, int z) => x + (z / 2);
+        static RoadPlan Drawn(Mm2 from, Mm2 to) =>
+            Sloped(from, to, 100_000 + Hillside(from.X, from.Z), 100_000 + Hillside(to.X, to.Z));
+        var bend = new Mm2(36_000, 32_000);
+        var game = new CutUnfinishedRoadGame(Hillside);
+        game.MustBuild(Drawn(bend, West));
+        game.MustBuild(Drawn(bend, new(36_000, 54_000)));
+        game.Run(StepsToBuild);
+        game.MustBuild(Drawn(new(29_000, 32_000), new(29_000, 54_000)));
+        var plan = Drawn(bend, new(36_000, 12_000));
+        Assert.True(RoadPlanLimits.IsConfirmable(game.Preview(plan)));
+
+        Assert.True(game.Build(plan).Applied);
+    }
+
+    private static int[] GroundOnceBuilt(RoadPlan[] roads)
+    {
+        var game = new CutUnfinishedRoadGame(Southwards);
+        Array.ForEach(roads, road => game.MustBuild(road));
+        game.Run(StepsToBuild);
+        Assert.All(game.Live, section => Assert.Equal(RoadSectionState.Built, section.Condition.State));
+
+        return [.. Enumerable.Range(0, Side * Side).Select(cell => game.LevelOf(new(cell)))];
+    }
+
     private static (CutUnfinishedRoadGame Game, RoadSectionId Third) Started(bool isFinished)
     {
         var game = new CutUnfinishedRoadGame(Southwards);
