@@ -1,7 +1,7 @@
 # Historia 079: El plano manda un tramo por cada par de nodos (dos nodos por curva generada)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada por la 041 (recuento de r863, 2026-12-26: 7 archivos hoy, 5 con la 041 integrada; ver «Archivos»). La 079b, `r774` y `r778` ya están en `main` y la 079b-5 está `Implementada` en `sesion/r863-herr-079` (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
+> **Estado**: Lista (041 y 079b-5 integradas el 2026-12-26; recontar antes de empezar: 5 archivos según r863, ver «Archivos»). La 079b, `r774` y `r778` ya están en `main` (diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617 contra `main` `da82bcff` y la rama de la 078; CA-7b y CA-7c cerrados tras qa-tester por r624; la 7c resuelta en la simulación por la 079b, «la alternativa simple», decisión del usuario del 2026-12-22)
 > **Capa**: Presentación y Núcleo (CA-7b, `SectionEnds.cs`; previa r619, m3)
 > **Tipo**: Lógica (con captura: cambia lo que se ve en los nodos)
 > **Estimación**: S-M

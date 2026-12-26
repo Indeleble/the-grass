@@ -89,7 +89,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 039 | [Los quiebros del modo recto se redondean con el radio mínimo](../stories/herramientas-de-trazado/historia-039-quiebros-redondeados-con-el-radio-minimo.md) | Simulation + Presentation | Lógica | Implementada | — |
 | 040 | [El plano se dibuja con las piezas de la simulación](../stories/herramientas-de-trazado/historia-040-el-plano-se-dibuja-con-las-piezas.md) | Presentation + Game | UI | Implementada | 038, 039 |
 | 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Implementada | 039, 040 |
-| 041b | [La silueta discontinua de la parte ajustada](../stories/herramientas-de-trazado/historia-041b-la-silueta-de-la-parte-ajustada.md) | Presentation | UI | Bloqueada (041) | 041 |
+| 041b | [La silueta discontinua de la parte ajustada](../stories/herramientas-de-trazado/historia-041b-la-silueta-de-la-parte-ajustada.md) | Presentation | UI | Lista | 041 |
 | 041c | [El texto del radio mínimo](../stories/herramientas-de-trazado/historia-041c-texto-del-radio-minimo.md) | Presentation | Datos | Implementada | — |
 | 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Bloqueada (048) | 048 |
 | 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Bloqueada (051) | 051 |
@@ -128,7 +128,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 079b-4 | [El cruce se dibuja hasta un cabo suelto más corto que su corte](../stories/herramientas-de-trazado/historia-079b-4-el-cruce-se-dibuja-hasta-un-cabo-suelto-corto.md) | Simulation | Lógica | Implementada | 079b |
 | 079b-5 | [El trozo que sale de una unión no se reutiliza](../stories/herramientas-de-trazado/historia-079b-5-el-trozo-que-sale-de-una-union-no-se-reutiliza.md) | Simulation | Lógica | Implementada | 079b |
 | 079b-6 | [La plataforma es el contorno de todos los cabos sueltos juntos](../stories/herramientas-de-trazado/historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md) | Simulation | Lógica | Implementada | 079b-4 |
-| 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Bloqueada | 041, 077, 078, 079b-5 |
+| 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Lista | 041, 077, 078, 079b-5 |
 | 080 | [Borrar una curva de nodo único](../stories/herramientas-de-trazado/historia-080-borrar-una-curva-de-nodo-unico.md) | Simulation | Lógica | Borrador (bloqueada) | 079 |
 | 081 | [Confirmar con Intro o segundo clic, y deshacer con el derecho](../stories/herramientas-de-trazado/historia-081-confirmar-con-intro-y-segundo-clic-y-deshacer-con-el-derecho.md) | Presentation + Game | UI | Partida | en 081a y 081b |
 | 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Implementada | 018b-2a |

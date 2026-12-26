@@ -1,7 +1,7 @@
 # Historia 041b: La silueta discontinua de la parte ajustada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 041)
+> **Estado**: Lista (041 integrada el 2026-12-26; recontar antes de empezar)
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Origen**: CA-H041-2 y 4 de la [041](historia-041-la-parte-ajustada-a-la-vista.md), partida el 2026-12-25. `PlanDrawing` no sabe hacer líneas discontinuas y el largo del guion es un valor de diseño.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 3 · **ADR**: ADR-0007, ADR-0017 (aprobados)
