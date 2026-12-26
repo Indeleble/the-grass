@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using System.Threading.Tasks;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
@@ -571,7 +570,6 @@ public class CompoundJunctionTests
     public void Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree()
     {
         const int Count = 600;
-        const int Threads = 8;
         var random = new Random(18_018);
         var ladders = Enumerable.Range(0, Count).Select(i =>
         {
@@ -580,20 +578,17 @@ public class CompoundJunctionTests
             return (Shape: ladder, Bends: !ladder.PartnerJoins && random.Next(4) == 0);
         }).ToArray();
 
-        // Drawn in order before, so the threads change nothing but the time.
         var fits = new LadderFit?[Count];
-        var failures = new string?[Count];
-        Parallel.For(0, Count, new ParallelOptions { MaxDegreeOfParallelism = Threads }, i =>
+        Sweep.Check(ladders, (ladder, i) =>
         {
-            var nodes = ladders[i].Bends ? WithABend(Ladder(ladders[i].Shape)) : Ladder(ladders[i].Shape);
+            var nodes = ladder.Bends ? WithABend(Ladder(ladder.Shape)) : Ladder(ladder.Shape);
             var junctions = Merge(nodes);
-            fits[i] = FitOf(ladders[i].Shape, nodes, junctions);
+            fits[i] = FitOf(ladder.Shape, nodes, junctions);
             var failure = fits[i] is { } fit ? Record.Exception(() => AssertFits(fit, nodes, junctions)) : null;
-            failures[i] = failure is null ? null : $"{ladders[i]} {fits[i]}: {failure.Message}";
+
+            return failure is null ? null : $"{ladder} {fits[i]}: {failure.Message}";
         });
 
-        var failed = failures.OfType<string>().ToArray();
-        Assert.True(failed.Length == 0, $"{failed.Length}: {string.Join(Environment.NewLine, failed.Take(5))}");
         Assert.All(Enum.GetValues<LadderFit>(), fit => Assert.InRange(fits.Count(other => other == fit), 25, Count));
     }
 
