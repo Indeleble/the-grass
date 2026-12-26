@@ -16,7 +16,7 @@
 ## Criterios de aceptación
 - CA-G027-1: retirado; `JunctionOverlap` ya está en su archivo en `main` (`9e74310d`).
 - [x] CA-G027-2: `FromRing` y `Prepare` tienen 4 parámetros como mucho. (También la sobrecarga pública de `Build` con `out reason`, que pasa a `BuildOrReason` y devuelve `(Pieces, Reason)`.)
-- [x] CA-G027-3: el cálculo de esquinas (de `Between` a `WithFillet`, `Corner` y `Opening`) sale a su archivo; `JunctionBuilder.cs` baja de 300 líneas. (`JunctionBuilder.cs`, 248; `JunctionCorners.cs`, 259.)
+- [x] CA-G027-3: el cálculo de esquinas (de `Between` a `WithFillet`, `Corner` y `Opening`) sale a su archivo; `JunctionBuilder.cs` baja de 300 líneas. (`JunctionBuilder.cs`, 248; `JunctionCorners.cs`, 265.)
 - [x] CA-G027-4 (guarda): los tests de `Junction*`, `CompoundJunction*` y `Roads` pasan sin cambiarlos. (Excepción: las 3 llamadas a la sobrecarga de 5 parámetros, por encargo de la principal; las comprobaciones no cambian. Segunda excepción, m9 de la previa: ayudantes de test partidos o con menos parámetros; valores y comprobaciones iguales.)
 
 ## Archivos
