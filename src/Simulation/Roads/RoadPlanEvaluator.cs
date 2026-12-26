@@ -28,10 +28,23 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(result);
+        EvaluateFirst(plan.Sections.Length, plan, world, result, null);
+    }
+
+    /// <summary>Only the parts of the first sections of the plan, for a command that lays others with them.</summary>
+    /// <param name="against">Why the command cannot be done as a whole, if it cannot.</param>
+    internal void EvaluateFirst(
+        int count, RoadPlan plan, IWorldReaders world, PlanEvaluation result, ClassedReason? against)
+    {
         var checks = new RoadPlanChecks(plan, world, _rules);
-        for (var i = 0; i < plan.Sections.Length; i++)
+        for (var i = 0; i < count; i++)
         {
             var reasons = checks.ReasonsOf(i);
+            if (against is { } reason && ClassOf(reasons) != PlanPartClass.NotBuildable)
+            {
+                reasons.Add(reason);
+            }
+
             var cost = default(RoadWorkCost);
 
             // Terraforming is only asked about what could otherwise be built. A footbridge asks it nothing.

@@ -27,10 +27,24 @@ public sealed class MoveNodeHandler(
     public PlanEvaluation Preview(RoadNodeId node, Mm2 to)
     {
         var sections = SectionsAt(node);
+        var evaluator = new RoadPlanEvaluator(rules);
         var evaluation = new PlanEvaluation();
-        if (RoadSectionsAgain.PlanOf(sections, new(node, to)) is { } plan)
+        var move = new NodeMove(node, to);
+        if (_again.Of(sections, move) is { } again)
         {
-            new RoadPlanEvaluator(rules).Evaluate(plan, _again.ReadersWithout(sections), evaluation);
+            // With the roads beside them that give up their orders, which are not in the way of the new ones.
+            var fits = orders.CanReplace(
+                [.. _again.RequestsOf(again, ProvisionalNode).Where(request => !request.Surface.IsEmpty)]);
+            evaluator.EvaluateFirst(
+                sections.Count, again.Plan, again.Readers, evaluation, fits ? null : ClassedReason.NotBuildable(
+                    RoadPlanReasons.EarthworksRejected, WorkOrderRejections.OverlapsWorkOrder.Id));
+        }
+        else if (RoadSectionsAgain.PlanOf(sections, move) is { } plan)
+        {
+            // A move keeps its sections whole: it neither joins nor cuts another road.
+            evaluator.EvaluateFirst(
+                sections.Count, plan, _again.ReadersWithout(sections), evaluation,
+                ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
         }
 
         return evaluation;
@@ -49,24 +63,19 @@ public sealed class MoveNodeHandler(
             return Rejected(EditRoadRejections.NotEditable);
         }
 
-        var move = new NodeMove(command.Node, command.To);
-        if (network.Node(command.Node).Position == command.To || RoadSectionsAgain.PlanOf(sections, move) is not { } plan)
+        if (network.Node(command.Node).Position == command.To
+            || RoadSectionsAgain.PlanOf(sections, new(command.Node, command.To)) is null)
         {
             return Rejected(EditRoadRejections.NotBuildable);
         }
 
-        var evaluation = new PlanEvaluation();
-        var readers = _again.ReadersWithout(sections);
-        new RoadPlanEvaluator(rules).Evaluate(plan, readers, evaluation);
+        var evaluation = Preview(command.Node, command.To);
         if (!command.Fingerprint.Matches(evaluation.Fingerprint()))
         {
             return Rejected(RejectionReasons.ResultChanged);
         }
 
         return RoadPlanLimits.IsConfirmable(evaluation)
-            && _again.Of(sections, move) is { } again
-            && orders.CanReplace([.. _again.RequestsOf(again, ProvisionalNode)
-                .Where(request => !request.Surface.IsEmpty)])
             ? new CommandResult(true, ReasonCode.None)
             : Rejected(EditRoadRejections.NotBuildable);
     }
