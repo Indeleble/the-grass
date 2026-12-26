@@ -5,7 +5,6 @@ using TheGrass.ModApi;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Loop;
-using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Randomness;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;

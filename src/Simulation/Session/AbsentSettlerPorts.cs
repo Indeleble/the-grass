@@ -1,9 +1,7 @@
 using System;
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
-using WaterWithdrawal = TheGrass.Simulation.Settlers.Needs.WaterWithdrawal;
 
 namespace TheGrass.Simulation.Session;
 
