@@ -23,7 +23,7 @@ Deuda solucionable pendiente: 2
 
 ## Uniones sin cabos: correcto
 - **Planos al azar fuera del barrido de los tests** (11.086): tres nodos, dos ramales por nodo, cabos con caminos anchos, calle doblada hasta 60° con anchos distintos, anchos de 1,5 a 4 m de 5 en 5 cm y distancias al milímetro. Con caminos que no se tocan, ninguno deja suelo sin cubrir, saca plataforma de más, entra en una tira ni queda sin dibujar.
-- **Caminos que se tocan más allá de la unión** (2.488 de esos planos): la plataforma entra en una tira o el corte no cabe, y el código responde `overlap`, que es lo que debe pasar. El rechazo lo hace `JunctionOverlap.IsPartition`, leído y no portado al modelo.
+- **Caminos que se tocan más allá de la unión** (2.488 de esos planos): la plataforma entra en una tira o el corte no cabe, y el código responde `overlap`, que es lo que debe pasar. El rechazo lo hace `JunctionOverlap.IsPartition`, que no ha cambiado y no está en el modelo.
 - **Giro grado a grado** (10.285 planos, distancias cada 5 cm y cualquier ángulo entero): ningún salto de más de 0,15 m².
 - **Casi paralelos desde nodos distintos**: hasta 3 mm van como paralelos; pasado ese límite, cada uno conserva su esquina con la calle, así que la forma ya no depende de la del otro.
 - Los tres planos de M8 salen sin lengüeta.
