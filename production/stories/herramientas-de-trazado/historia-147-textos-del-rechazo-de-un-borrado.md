@@ -1,6 +1,6 @@
 # Historia 147: El motivo de un borrado rechazado, en los dos idiomas
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: partida de la 145 (con los textos salía en 6 archivos)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 8 y 15 · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna · **Cambia la simulación**: no.
@@ -24,7 +24,10 @@ Ninguna. Comparte los `.po` con la 141 y la 142: se integra antes.
 Sin impacto esperado.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadRejectionTexts" -m:1` con `OfErase` sin implementar y sin las claves: 8 fallan, 21 pasan.
+- Los seis `AnErasing…`: `System.NotImplementedException : The method or operation is not implemented.`
+- `EveryTextOfTheQueueAndTheRejection_IsInEachLanguage` con las dos claves nuevas: `'tools.rejected.erase.no_such_target' has no text in 'en'.` y la misma aserción para `…erase.not_editable`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

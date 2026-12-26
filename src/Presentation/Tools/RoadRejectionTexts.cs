@@ -38,6 +38,9 @@ public static class RoadRejectionTexts
         return reason == RejectionReasons.ResultChanged ? ResultChanged : Other;
     }
 
+    /// <returns>The key of a reason of an order that erases roads.</returns>
+    public static TextKey OfErase(ReasonCode reason) => throw new System.NotImplementedException();
+
     /// <returns>The key of what the status of the panel says of the last confirmation; null if nothing.</returns>
     /// <remarks>[PREGUNTA: aplicada la recomendada] A confirmation that sent nothing because the preview changed, was
     /// not ready or could not be checked says so; one that was sent, or that the counts of problems explain, says
