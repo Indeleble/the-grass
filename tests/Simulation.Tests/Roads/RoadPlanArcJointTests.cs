@@ -121,6 +121,23 @@ public sealed class RoadPlanArcJointTests
         }
     }
 
+    // CA-H084-3, freehand: its joints are the ones the grid turns the most (1.94 mm of sagitta in 60 000 strokes).
+    [Fact]
+    public void FreehandStrokes_AreTangentWholeAndSplit()
+    {
+        var random = new Random(840);
+        for (var trial = 0; trial < 1_000; trial++)
+        {
+            var (bend, noise) = (random.Next(3, 60) / 2.0, random.Next(0, 500));
+            Mm2[] samples =
+            [
+                .. Enumerable.Range(0, 80).Select(i => new Mm2(
+                    60_000 + (i * 500), 100_000 + (int)(8_000 * Math.Sin(i / bend)) + random.Next(-noise, noise + 1))),
+            ];
+            AssertTangent(StrokeFitting.Fit(samples, new(Limits.Curve, StrokeToleranceMm: 500))?.Stroke);
+        }
+    }
+
     // Rule 2 of the tool, Edit: moving a node of a curve does not make the curve again, and only an arc under the minimum
     // radius rejects the move.
     [Fact]
@@ -149,12 +166,18 @@ public sealed class RoadPlanArcJointTests
 
         foreach (var sections in new[] { [stroke], StrokeNodes.Split(stroke, NodeLimits).ToArray() })
         {
-            var parts = PartsOf(sections);
+            var plan = new RoadPlan([.. sections.Select(section => new RoadPlanSection(section, Width))]);
+            var rejected = sections.Where((section, i) => RoadPlanLimits.ReasonsOf(plan, plan, i, RoadRulesOfData.Rules)
+                .Any(reason => !IsBetweenTwoLines(section, reason.Reason.Parameters[0])));
             Assert.True(
-                parts.All(part => part.Reasons.All(reason => reason.Code != RoadPlanReasons.MinRadius)),
+                !rejected.Any(),
                 $"{sections.Length} sections: {string.Join(" → ", stroke.Points.ToArray().Select(point => point.Position))}, {string.Join(", ", stroke.Primitives.ToArray())}");
         }
     }
+
+    // A freehand stroke may have two lines at a turn too short for its arc: a kink of story 039, and no joint of an arc.
+    private static bool IsBetweenTwoLines(Stroke section, int primitive) => primitive + 1 < section.Primitives.Length
+        && section.Primitives[primitive].SagittaMm == 0 && section.Primitives[primitive + 1].SagittaMm == 0;
 
     private static Stroke? Curve(Mm2 before, Mm2 at, Mm2 end)
     {

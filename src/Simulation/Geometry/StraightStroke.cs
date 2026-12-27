@@ -11,6 +11,31 @@ public readonly record struct StraightStrokeLimits(CurveLimits Curve, JunctionLi
 /// <summary>A vertex of a straight stroke and the points before and after it.</summary>
 public readonly record struct StraightCorner(Mm2 Before, Mm2 At, Mm2 After);
 
+/// <summary>A line or an arc of a stroke, walked towards the joint where it meets the next one.</summary>
+/// <param name="SagittaMm">Of that way of walking it: the other way round it is the opposite.</param>
+internal readonly record struct JointWay(Mm2 From, Mm2 Joint, int SagittaMm)
+{
+    /// <summary>
+    /// How it arrives at the joint, in fractions of a millimetre: a line whole; an arc along its tangent and a quarter of
+    /// its chord long, for a turn times that is the sagitta it amounts to (<see cref="Biarc.ArrivesAlong"/>).
+    /// </summary>
+    public Leg Arriving()
+    {
+        var chord = SubMmVector.Between(From, Joint);
+        if (SagittaMm == 0)
+        {
+            return new(chord.X, chord.Z);
+        }
+
+        var tangent = Tangent.AtEndOf(From, Joint, SagittaMm);
+        var reach = chord.Length() / 4;
+
+        return new(Along(new(1, 0)), Along(new(0, 1)));
+
+        long Along(SubMmVector axis) => (long)Exact.Rounded(tangent.Ahead(axis) * reach, tangent.Length());
+    }
+}
+
 /// <summary>What a vertex between two lines of a straight stroke is.</summary>
 public enum StraightVertex
 {
@@ -34,6 +59,10 @@ public enum StraightVertex
 /// <summary>Rounds the kinks of a straight stroke with the minimum radius (roads rule 2; ADR-0016 D3).</summary>
 public static class StraightStroke
 {
+    // Technical value: what rounding to the grid turns a joint, as the sagitta it amounts to, past the tolerance of a
+    // curve. Kinks, tangent curves and freehand strokes, whole or split at their nodes, strayed 1.94 mm at most.
+    private const int JointRoundingMm = 2;
+
     /// <summary>
     /// The stroke through the points with an arc of the minimum radius at each kink, marked as adjusted, or null
     /// when the points draw none. Its ends never move.
@@ -76,23 +105,50 @@ public static class StraightStroke
         return limits.Junctions.CheckAngles(corner.At, branches) is null ? StraightVertex.Kink : StraightVertex.TooSharp;
     }
 
-    // Off the chord of its neighbours by the tolerance at most, |chord × offset| <= tolerance |chord|, and on the
-    // way from one to the other rather than past it.
-    private static bool IsAligned(StraightCorner corner, int toleranceMm)
+    /// <summary>
+    /// Whether a line and an arc go on from each other along the tangent of the arc, within the tolerance of a curve and
+    /// what rounding them to the grid turns them.
+    /// </summary>
+    internal static bool AreTangent(JointWay one, JointWay other, CurveLimits curve)
     {
-        var (before, at, after) = corner;
-        var (arriving, leaving) = (Leg.Between(before, at), Leg.Between(at, after));
+        var (arriving, leaving) = LegsOf(one, other);
+
+        return IsAligned(arriving, leaving, (curve.ToleranceMm + JointRoundingMm) * SubMmVector.Unit);
+    }
+
+    /// <summary>Whether the turn from one to the other where they meet is a gentle one.</summary>
+    internal static bool IsGentleTurn(JointWay one, JointWay other, CurveLimits curve)
+    {
+        var (arriving, leaving) = LegsOf(one, other);
+
+        return IsGentleTurn(arriving, leaving, curve);
+    }
+
+    private static (Leg Arriving, Leg Leaving) LegsOf(JointWay one, JointWay other)
+    {
+        var back = other.Arriving();
+
+        return (one.Arriving(), new(-back.X, -back.Z));
+    }
+
+    private static bool IsAligned(StraightCorner corner, int toleranceMm) =>
+        IsAligned(Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After), toleranceMm);
+
+    // Off the chord of its neighbours by the tolerance at most, |chord × offset| <= tolerance |chord|, and on the
+    // way from one to the other rather than past it. The tolerance is in the unit of the legs.
+    private static bool IsAligned(Leg arriving, Leg leaving, long tolerance)
+    {
         if (((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z) <= 0)
         {
             return false;
         }
 
-        var chord = Leg.Between(before, after);
+        var chord = new Leg(arriving.X + leaving.X, arriving.Z + leaving.Z);
         var across = ((Int128)chord.X * arriving.Z) - ((Int128)chord.Z * arriving.X);
 
         var offSquared = UInt256.Product((UInt128)Int128.Abs(across), (UInt128)Int128.Abs(across));
 
-        return !UInt256.Product((UInt128)((Int128)toleranceMm * toleranceMm), (UInt128)chord.LengthSquared)
+        return !UInt256.Product((UInt128)((Int128)tolerance * tolerance), (UInt128)chord.LengthSquared)
             .IsLessThan(offSquared);
     }
 
@@ -100,9 +156,11 @@ public static class StraightStroke
     // cos θ > k / R² with k = 2 (R - t)² - R². With cos θ = a·b / |a||b|, squared to stay in integers. A turn of a
     // right angle or more is never gentle: its sagitta is 0.29 R at least, far over any tolerance of data/.
     // Also the bound under which a node of two branches is a node of a curve, with one cut (story 078).
-    internal static bool IsGentleTurn(StraightCorner corner, CurveLimits curve)
+    internal static bool IsGentleTurn(StraightCorner corner, CurveLimits curve) =>
+        IsGentleTurn(Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After), curve);
+
+    private static bool IsGentleTurn(Leg arriving, Leg leaving, CurveLimits curve)
     {
-        var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
         var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
         if (along <= 0)
         {
