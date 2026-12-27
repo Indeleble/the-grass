@@ -92,3 +92,5 @@ Autorrevisión de la sesión sobre el `feat(herramientas-100b)` (no sustituye a 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+**Captura aceptada por el usuario el 2026-12-27** (`01-ensanchada-2-a-4-en-quiebro-con-fantasma`).
