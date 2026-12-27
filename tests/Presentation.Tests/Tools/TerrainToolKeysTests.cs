@@ -83,6 +83,43 @@ public class TerrainToolKeysTests
         Assert.Equal((version, level, width), (_plan.Version, _fill.Level, _trench.WidthMm));
     }
 
+    // CA-H088d3-4
+    [Fact]
+    public void Walling_TheHeightKeysRaiseAndLowerTheWall_AndTheWidthKeysDoNothing()
+    {
+        var (keys, wall) = WithAWall();
+        var (height, width) = (wall.Height, _trench.WidthMm);
+
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+        var raised = wall.Height;
+        keys.Apply(TerrainToolKeys.HeightStepDown);
+        keys.Apply(TerrainToolKeys.WidthUp);
+        keys.Apply(TerrainToolKeys.WidthDown);
+
+        Assert.True(keys.Listens);
+        Assert.Equal((height + (2 * QuarterMetre), height + QuarterMetre), (raised, wall.Height));
+        Assert.Equal(width, _trench.WidthMm);
+    }
+
+    // CA-H088d3-4: without the options of the wall there is nothing to change.
+    [Fact]
+    public void Walling_WithoutWallOptions_TheKeysAreNotListenedTo()
+    {
+        _selector.Options(ToolKind.Terrain).SubTool = SubTool.Wall;
+
+        Assert.False(_keys.Listens);
+    }
+
+    private (TerrainToolKeys Keys, WallOptions Wall) WithAWall()
+    {
+        var options = _selector.Options(ToolKind.Terrain);
+        var wall = new WallOptions(_plan, WallOptionsTests.Limits, () => options.SubTool);
+        options.SubTool = SubTool.Wall;
+        var tool = new TerrainTool(_plan, _trench, options) { Wall = wall };
+        return (new TerrainToolKeys(_selector, tool), wall);
+    }
+
     // CA-H089b-1: nothing changes while excavating.
     [Fact]
     public void Excavating_TheKeysMoveTheDepthAndTheWidthOfTheTrench()

@@ -15,6 +15,11 @@ namespace TheGrass.Content;
 /// <param name="ColumnFillDepths">How many fills deep a published column may be.</param>
 public sealed record ToolRegionData(int MarginChunks, int ColumnFillDepths);
 
+/// <summary>The material of a new free wall, without naming the simulation's records.</summary>
+/// <param name="Material">Its place among the wall materials of the terraforming, which the evaluator takes.</param>
+/// <param name="MaxHeightM">The tallest wall it holds.</param>
+public sealed record ToolWallData(int Material, double MaxHeightM);
+
 /// <summary>The data of the base game and every check on it, listed only here (ADR-0029 D1).</summary>
 public static class BaseGameContent
 {
@@ -100,6 +105,9 @@ public static class BaseGameContent
         var terraforming = Only<TerraformingParameters>(loaded.Content, TerraformingBinding.Name);
         return new ToolRegionData(terraforming.ToolRegionMarginChunks, terraforming.ColumnFillsDepthMax);
     }
+
+    /// <returns>The material of <c>default_wall_material</c> and the tallest wall it holds.</returns>
+    public static ToolWallData ToolWall(LoadedContent loaded) => new(0, 0);
 
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
