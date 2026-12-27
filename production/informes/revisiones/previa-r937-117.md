@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r939-previa-r937 (solo lectura) · Alcance: `git diff main...sesion/r937-117`, `8058cff8d`..`63e30dc95`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (2026-12-27): `6df159a87` añade la línea «en cola» a CA-H149-1 y cierra el hallazgo y la deuda; la rama no cambia. Aprobada.
 
 **El código no tiene defectos.** El único hallazgo es una línea de la ficha 149, que está en `main`: la puede cerrar la principal por la vía corta, sin tocar la rama.
 
