@@ -1,8 +1,10 @@
+using System;
+
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>
 /// What the keys of height and width of the terrain tool change, by sub-tool (stories 088c and 089b): the depth and the
-/// width of the trench while it excavates, the target level while it fills.
+/// width of the trench while it excavates, the target level while it fills, the height while it raises a wall.
 /// </summary>
 public sealed class TerrainToolKeys(ToolSelector selector, TerrainTool tool)
 {
@@ -13,7 +15,8 @@ public sealed class TerrainToolKeys(ToolSelector selector, TerrainTool tool)
     public const string WidthDown = "stroke_width_down";
 
     /// <summary>Whether the terrain tool is open with a sub-tool these keys change something of.</summary>
-    public bool Listens => selector is { Active: ToolKind.Terrain, ActiveSubTool: SubTool.Excavate or SubTool.Fill };
+    public bool Listens => selector is { Active: ToolKind.Terrain, ActiveSubTool: SubTool.Excavate or SubTool.Fill }
+        || (tool.Wall is not null && selector is { Active: ToolKind.Terrain, ActiveSubTool: SubTool.Wall });
 
     public void Apply(string action)
     {
@@ -22,26 +25,30 @@ public sealed class TerrainToolKeys(ToolSelector selector, TerrainTool tool)
             return;
         }
 
-        if (selector.ActiveSubTool == SubTool.Fill)
+        switch (selector.ActiveSubTool)
         {
-            ChangeLevel(action);
-        }
-        else
-        {
-            ChangeTrench(action);
+            case SubTool.Fill:
+                ChangeHeight(action, () => tool.Fill?.Raise(), () => tool.Fill?.Lower());
+                break;
+            case SubTool.Wall:
+                ChangeHeight(action, () => tool.Wall?.Raise(), () => tool.Wall?.Lower());
+                break;
+            default:
+                ChangeTrench(action);
+                break;
         }
     }
 
-    // An area has no width to change.
-    private void ChangeLevel(string action)
+    // Neither an area nor a wall has a width to change.
+    private static void ChangeHeight(string action, Action raise, Action lower)
     {
         if (action == HeightStepUp)
         {
-            tool.Fill?.Raise();
+            raise();
         }
         else if (action == HeightStepDown)
         {
-            tool.Fill?.Lower();
+            lower();
         }
     }
 
