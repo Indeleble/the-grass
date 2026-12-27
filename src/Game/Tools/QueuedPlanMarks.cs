@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using TheGrass.Content;
+using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Text;
+using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
@@ -10,7 +12,8 @@ namespace TheGrass.Game.Tools;
 /// <summary>
 /// The "queued" mark of the confirmed plans in the world (story 018b-2b-3): a dashed line along the sections of each plan
 /// and a text over its first point, so it differs from a plan not yet confirmed without depending on colour. No shading
-/// and no fog, and the ground hides it. It is built again only when the queue or the language changes.
+/// and no fog, and the ground hides it. From far away the line is wider and its dashes longer, so it keeps a size on the
+/// screen (story 149): its mesh is built again only when the queue or that step of scale changes.
 /// </summary>
 internal sealed partial class QueuedPlanMarks : MeshInstance3D
 {
@@ -30,6 +33,8 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     private TrenchViewParameters _textLook = null!;
     private StandardMaterial3D _material = null!;
     private float _stepM;
+    private IReadOnlyList<IReadOnlyList<IReadOnlyList<System.Numerics.Vector2>>> _plans = [];
+    private double _scale = 1;
 
     public override void _Ready()
     {
@@ -49,29 +54,34 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     /// <param name="plans">The line of each section of each plan, in metres of the map.</param>
     public void Draw(IReadOnlyList<IReadOnlyList<IReadOnlyList<System.Numerics.Vector2>>> plans)
     {
-        _mesh.ClearSurfaces();
+        _plans = plans;
         foreach (var label in _labels)
         {
             label.Visible = false;
         }
 
-        if (plans.Count == 0)
+        for (var plan = 0; plan < plans.Count; plan++)
+        {
+            ShowLabel(plan, ToGodot(plans[plan][0][0]));
+        }
+
+        _scale = ScreenScale();
+        BuildLines();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_plans.Count == 0)
         {
             return;
         }
 
-        _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Triangles, _material);
-        for (var plan = 0; plan < plans.Count; plan++)
+        var scale = ScreenScale();
+        if (scale != _scale)
         {
-            foreach (var stroke in plans[plan])
-            {
-                AddStroke(stroke);
-            }
-
-            ShowLabel(plan, ToGodot(plans[plan][0][0]));
+            _scale = scale;
+            BuildLines();
         }
-
-        _mesh.SurfaceEnd();
     }
 
     public void Retext()
@@ -81,6 +91,51 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
             label.Text = _catalogue.Text(QueuedText);
         }
     }
+
+    private void BuildLines()
+    {
+        _mesh.ClearSurfaces();
+        if (_plans.Count == 0)
+        {
+            return;
+        }
+
+        _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Triangles, _material);
+        foreach (var plan in _plans)
+        {
+            foreach (var stroke in plan)
+            {
+                AddStroke(stroke);
+            }
+        }
+
+        _mesh.SurfaceEnd();
+    }
+
+    // One scale for the whole screen, that of the ground at the centre of the view.
+    private double ScreenScale()
+    {
+        var viewport = GetViewport();
+        if (viewport.GetCamera3D() is not { } camera)
+        {
+            return _scale;
+        }
+
+        var from = camera.GlobalPosition;
+        var ahead = -camera.GlobalBasis.Z;
+        var distance = DistanceToGround(camera, from, ahead, from);
+        // Once more with the height where that looks, which over a relief is not that under the camera.
+        distance = DistanceToGround(camera, from, ahead, from + (ahead * (float)distance));
+        var metresPerPixel = CameraProjection.MetresPerPixel(distance, camera.Fov, (int)viewport.GetVisibleRect().Size.Y);
+        return ScreenPattern.Scale(metresPerPixel, _look.PatternTileM, _look.PatternMinTilePx);
+    }
+
+    private double DistanceToGround(Camera3D camera, Vector3 from, Vector3 ahead, Vector3 heightUnder) =>
+        ScreenPattern.ViewDistanceM(
+            new System.Numerics.Vector3(from.X, from.Y, from.Z),
+            new System.Numerics.Vector3(ahead.X, ahead.Y, ahead.Z),
+            _ground.HeightAt(new WorldPoint(heightUnder.X, heightUnder.Z)),
+            camera.Far);
 
     // The dashes run on along the whole stroke: the length travelled is the U of the pattern.
     private void AddStroke(IReadOnlyList<System.Numerics.Vector2> axis)
@@ -96,8 +151,9 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     {
         var length = from.DistanceTo(to);
         var pieces = Math.Max(1, Mathf.CeilToInt(length / _stepM));
-        var aside = (to - from).Normalized().Orthogonal() * (HalfWidthInTiles * (float)_look.PatternTileM);
-        var period = TilesPerDashAndGap * (float)_look.PatternTileM;
+        var tileM = (float)(_look.PatternTileM * _scale);
+        var aside = (to - from).Normalized().Orthogonal() * (HalfWidthInTiles * tileM);
+        var period = TilesPerDashAndGap * tileM;
         for (var piece = 0; piece < pieces; piece++)
         {
             var (near, far) = (from.Lerp(to, (float)piece / pieces), from.Lerp(to, (piece + 1f) / pieces));

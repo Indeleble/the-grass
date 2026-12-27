@@ -51,5 +51,5 @@ public sealed record PlanViewParameters(
         Number(values, "orbit_mark_thickness_ratio"),
         Number(values, "dash_length_m"),
         Number(values, "dash_gap_m"),
-        PatternMinTilePx: 0);
+        Number(values, "pattern_min_tile_px"));
 }
