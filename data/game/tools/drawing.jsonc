@@ -89,6 +89,10 @@
         "orbit_mark_opacity": 0.9,
         "orbit_mark_radius_px": 24,
         "orbit_mark_thickness_ratio": 0.2,
+
+        // The dashed line of what was drawn under an adjusted part (rule 3), in metres of the map.
+        "dash_length_m": 0.5,
+        "dash_gap_m": 0.25,
       },
 
       // The mark of the magnet (rule 11): the ring with its real radius, the icon of the join and its text.

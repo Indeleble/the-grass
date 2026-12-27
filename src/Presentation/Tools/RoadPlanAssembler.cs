@@ -35,14 +35,16 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // A stroke of a single point is a start that was never continued: it draws no road.
     private const int MinPointsOfASection = 2;
 
-    // A stroke as it goes in the plan: where it begins, its canonical form, how it was drawn and what was opened.
-    private sealed record AssembledStroke(Mm2 Start, Stroke Stroke, RoadPlanMode Mode, ImmutableArray<bool> Adjusted);
+    private readonly StrokeNodeLimits _nodeLimits = new(limits.Junctions.MinNodeSpacingMm, widthMm, limits);
+
+    // A stroke or a part of it as it goes in the plan: its canonical form, how it was drawn and what was opened.
+    private sealed record AssembledStroke(Stroke Stroke, RoadPlanMode Mode, ImmutableArray<bool> Adjusted);
 
     /// <summary>
     /// The sections of the strokes with a road in them, following the terrain: a stroke with arcs as it was placed,
     /// in curve mode (CA-H050-5), and a straight one as a polyline with each kink rounded with the minimum radius
-    /// (CA-H039-5), one section between each two of its points engaged to the network (CA-H043-5b). Each point keeps
-    /// its anchor.
+    /// (CA-H039-5), split at its points engaged to the network (CA-H043-5b). There is one section between each two nodes,
+    /// those where a curve starts and ends included (rule 11, CA-H079-1). Each point keeps its anchor.
     /// </summary>
     public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
     {
@@ -56,7 +58,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         return new(
             new RoadPlan([.. drawn.Select(section => SectionOf(section.Side.Stroke))]),
             [.. drawn.Select(section => section.Side.Mode)],
-            [.. drawn.Select(section => section.Side.Start)],
+            [.. drawn.Select(section => section.Side.Stroke.Points[0].Position)],
             [.. drawn.Select(section => section.Side.Adjusted)])
         {
             SectionStrokes = [.. drawn.Select(section => section.Stroke)],
@@ -64,7 +66,28 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     }
 
     private IEnumerable<AssembledStroke> SidesOf(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough) =>
-        stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke, strokesThrough);
+        (stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke, strokesThrough)).SelectMany(BetweenNodes);
+
+    // The nodes go in the plan as its own, so that the simulation deduces none and an order repeated does not depend on
+    // how they are found (ADR-0016 D3). The two halves of an arc opened to the minimum radius are both adjusted.
+    private IEnumerable<AssembledStroke> BetweenNodes(AssembledStroke whole)
+    {
+        var primitive = 0;
+        foreach (var part in StrokeNodes.Split(whole.Stroke, _nodeLimits))
+        {
+            var adjusted = ImmutableArray.CreateBuilder<bool>(part.Primitives.Length);
+            for (var i = 0; i < part.Primitives.Length; i++)
+            {
+                adjusted.Add(whole.Adjusted[primitive]);
+                if (part.Points[i + 1].Position == whole.Stroke.Points[primitive + 1].Position)
+                {
+                    primitive++;
+                }
+            }
+
+            yield return new(part, whole.Mode, adjusted.MoveToImmutable());
+        }
+    }
 
     // [PREGUNTA: aplicada la recomendada] The lines between the arcs of a stroke are sent as they are, kinks and all:
     // the arcs were resolved by the tool (051), and rounding the kinks of that stroke would move them.
@@ -74,8 +97,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         var primitives = stroke.Spans.Select(span => span.Primitive).ToArray();
 
         return new(
-            stroke.Points[0], new Stroke(points, primitives), RoadPlanMode.Curve,
-            [.. stroke.Spans.Select(span => span.IsAdjusted)]);
+            new Stroke(points, primitives), RoadPlanMode.Curve, [.. stroke.Spans.Select(span => span.IsAdjusted)]);
     }
 
     // How many strokes of the plan have a point at each position: only looked up, never iterated.
@@ -92,7 +114,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
 
     // A middle point engaged to a node or a section, or on a point of another stroke of the plan (CA-H043-5c), is
     // where the road meets it: the rounding would take the road off it, so each side is rounded apart (rule 11,
-    // "Quiebro enganchado"). Each side is a section of its own, because a corner inside one section is a kink the
+    // "Quiebro enganchado"). Each side has sections of its own, because a corner inside one section is a kink the
     // evaluator rejects with the minimum radius, and because it resolves the anchors and joins the plan at the ends
     // of a section only.
     private IEnumerable<AssembledStroke> RoundedSides(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough)
@@ -135,8 +157,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             .ToArray();
         var adjusted = Enumerable.Range(0, fitted.Stroke.Primitives.Length).Select(fitted.IsAdjusted);
 
-        return new(
-            stroke.Points[first], new Stroke(points, fitted.Stroke.Primitives), RoadPlanMode.Straight, [.. adjusted]);
+        return new(new Stroke(points, fitted.Stroke.Primitives), RoadPlanMode.Straight, [.. adjusted]);
     }
 
     private RoadPlanSection SectionOf(Stroke stroke) =>

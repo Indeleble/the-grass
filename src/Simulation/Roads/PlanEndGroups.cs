@@ -15,9 +15,10 @@ internal sealed record PlanEndStops(
 
 /// <summary>
 /// The stop of each end of a plan: the ends that join each other, directly or through others, share one (rule 11,
-/// «Unión de extremos»; story 074). The group takes, in this order: the place the network gives one of its ends; a
-/// new node at a foot on the inside of a section of the plan, first that of an end that reaches for no other; a
-/// drawn point, that of the section a discarded foot lay on, else of an end that reaches for no other (story 069).
+/// «Unión de extremos»; story 074). With a node of the plan in it, the group takes its point (CA-H079-7b). Otherwise it
+/// takes, in this order: the place the network gives one of its ends; a new node at a foot on the inside of a section
+/// of the plan, first that of an end that reaches for no other; a drawn point, that of the section a discarded foot lay
+/// on, else of an end that reaches for no other (story 069).
 /// Of each kind, the first one every end accepts; ties go to the first (section, end), in the order the plan is
 /// resolved in (RoadPlanTopology.Resolve).
 /// Ends are grouped from the closest pair on. No group holds both ends of a section, and none drags an end through
@@ -123,6 +124,11 @@ internal static class PlanEndGroups
         private bool Accepts(int end, Shared shared)
         {
             var own = _ends[end];
+            if (own.IsPlanNode)
+            {
+                return own.Point.Position == shared.Stop.Position;
+            }
+
             var isItsOwn = own.Network is { } place
                 ? place.Identity == shared.Stop.Identity || AreOneCrossing(end, shared.Giver)
                 : own.JoinedEnd == shared.Giver || (shared.Foot is { } foot && own.Interior == foot);
@@ -155,6 +161,17 @@ internal static class PlanEndGroups
         // a drawn point. Never of a lower kind because none of the higher one suits every member.
         private IEnumerable<Shared> Candidates(int[] members)
         {
+            // [PREGUNTA: aplicada la recomendada] A node of the plan never moves: the others go to it or stay out. Each
+            // of its ends gives the same place, so that an end finds the one it joins among them. A section of the plan
+            // it lies on passes through it, unless that one ends there too.
+            var planNodes = members.Where(i => _ends[i].IsPlanNode).ToList();
+            if (planNodes.Count > 0)
+            {
+                return planNodes.Select(i => _ends[i].Network is { } on
+                    ? new Shared(on, i, null)
+                    : NewNodeAt(i, _ends[i].Point.Position, StreetOf(i, members)));
+            }
+
             var places = members.Where(i => _ends[i].Network is not null)
                 .Select(i => new Shared(_ends[i].Network!.Value, i, null)).ToList();
             if (places.Count > 0)
@@ -182,6 +199,9 @@ internal static class PlanEndGroups
 
             return drawn.Select(i => NewNodeAt(i, _ends[i].Point.Position, null));
         }
+
+        private PlanFoot? StreetOf(int planNode, int[] members) =>
+            _ends[planNode].Interior is { } street && members.All(i => SectionOf(i) != street.Section) ? street : null;
 
         private Shared NewNodeAt(int giver, Mm2 at, PlanFoot? foot) =>
             new(new(RoadStopKind.NewNode, at, 0, _ends[giver].Point.HeightTenthMm, false), giver, foot);

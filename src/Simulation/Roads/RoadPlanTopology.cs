@@ -70,8 +70,8 @@ public static class RoadPlanTopology
     private static RoadSectionTopology[] ResolveInItsOrder(
         RoadPlan plan, IRoadNetworkReader roads, IRoadRulesReader rules)
     {
-        var axes = plan.Sections.Select(section => SampleAxis(section.Stroke)).ToArray();
-        var sections = plan.Sections.Select((_, i) => new SectionContext(roads, rules, plan, axes, i)).ToArray();
+        var sampled = SampledPlan.Of([.. plan.Sections.Select(section => SampleAxis(section.Stroke))]);
+        var sections = plan.Sections.Select((_, i) => new SectionContext(roads, rules, plan, sampled, i)).ToArray();
         // Every end first: the joined ones agree on a stop, and a section passes through those that join it.
         var spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         var stops = PlanEndGroups.Resolve([.. sections.Select(section => new SectionEnds(section))], spacingSquared);
@@ -132,13 +132,7 @@ public static class RoadPlanTopology
         IRoadNetworkReader roads, IRoadRulesReader rules, ReadOnlySpan<Mm2> axis, int widthMm)
     {
         var margin = Math.Max(rules.MinNodeSpacingMm, (widthMm + rules.MaxRoadWidthMm + 1) / 2);
-        var (minX, minZ, maxX, maxZ) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
-        foreach (var vertex in axis)
-        {
-            (minX, minZ) = (Math.Min(minX, vertex.X), Math.Min(minZ, vertex.Z));
-            (maxX, maxZ) = (Math.Max(maxX, vertex.X), Math.Max(maxZ, vertex.Z));
-        }
-
+        var (minX, minZ, maxX, maxZ) = AxisBox.Of(axis);
         var ids = roads.SectionsNear(new(minX - margin, minZ - margin), new(maxX + margin, maxZ + margin));
 
         return [.. ids.Select(id => new NearSection(roads.Section(id), roads.Axis(id)))];

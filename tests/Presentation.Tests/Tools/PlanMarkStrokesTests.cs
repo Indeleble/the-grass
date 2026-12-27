@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -19,6 +20,9 @@ public class PlanMarkStrokesTests
     // The first stroke passes through a point of the second, so it is two sections (CA-H043-5c).
     private static readonly (double, double)[] SplitStroke = [(80, 100), (100, 100), (120, 100)];
     private static readonly (double, double)[] OtherStroke = [(100, 100), (100, 130)];
+
+    // A right angle is a line, the arc the tool opens and a line, each in its section (story 079).
+    private static readonly (double, double)[] Kink = [(80, 100), (90, 100), (90, 110)];
 
     [Fact]
     public void AMark_TakesTheWorstClassOfAllTheSectionsOfItsStroke_AndNotThoseOfAnother()
@@ -61,10 +65,11 @@ public class PlanMarkStrokesTests
     public void AStrokeWithAKinkOpenedToTheMinimumRadius_IsAdjustedOrWorse(
         PlanPartClass evaluated, PlanMarkClass expected, string classKey)
     {
-        var plan = PlanOf([(80, 100), (90, 100), (90, 110)], [(80, 130), (90, 130)]);
+        var plan = PlanOf(Kink, [(80, 130), (90, 130)]);
         var model = ModelOf(plan);
 
-        model.Show(Success(plan, EvaluationOf((evaluated, []), (PlanPartClass.Buildable, []))));
+        model.Show(Success(plan, EvaluationOf(
+            (PlanPartClass.Buildable, []), (evaluated, []), (PlanPartClass.Buildable, []), (PlanPartClass.Buildable, []))));
 
         Assert.Equal(expected, model.Marks[0].Class);
         Assert.Equal([classKey, "tools.reason.min_radius"], Keys(model.Marks[0]));
@@ -74,10 +79,11 @@ public class PlanMarkStrokesTests
     [Fact]
     public void TheMinimumRadiusTheEvaluatorAlreadyGives_IsSaidOnce()
     {
-        var plan = PlanOf([(80, 100), (90, 100), (90, 110)]);
+        var plan = PlanOf(Kink);
         var model = ModelOf(plan);
 
-        model.Show(Success(plan, EvaluationOf((PlanPartClass.NotBuildable, [RoadPlanReasons.MinRadius]))));
+        model.Show(Success(plan, EvaluationOf(
+            (PlanPartClass.Buildable, []), (PlanPartClass.NotBuildable, [RoadPlanReasons.MinRadius]), (PlanPartClass.Buildable, []))));
 
         Assert.Equal(["tools.class.not_buildable", "tools.reason.min_radius"], Keys(model.Marks[0]));
     }
@@ -102,23 +108,23 @@ public class PlanMarkStrokesTests
     [Fact]
     public void ThePiecesOfAnAdjustedSection_AreAdjusted_AndThoseOfAnotherAreNot()
     {
-        var plan = PlanOf([(80, 100), (90, 100), (90, 110)], [(80, 130), (90, 130)]);
+        var plan = PlanOf(Kink, [(80, 130), (90, 130)]);
         var model = ModelOf(plan);
 
-        model.Show(Success(plan, EvaluationOf((PlanPartClass.Buildable, []), (PlanPartClass.Buildable, []))));
+        model.Show(Success(plan, AllBuildable(4)));
 
-        var classes = model.Pieces.Pieces.Select(piece => piece.Class).ToList();
-        Assert.Contains(PlanMarkClass.Adjusted, classes);
-        Assert.Contains(PlanMarkClass.Buildable, classes);
+        Assert.Equal(
+            [PlanMarkClass.Buildable, PlanMarkClass.Buildable, PlanMarkClass.Buildable, PlanMarkClass.Adjusted],
+            model.Pieces.Pieces.Select(piece => piece.Class).Order());
     }
 
     [Fact]
     public void WithTheGhost_ThePlacedAdjustedSection_StaysAdjusted()
     {
-        var plan = PlanOf([(80, 100), (90, 100), (90, 110)]);
+        var plan = PlanOf(Kink);
         plan.PlacePoint(80, 130);
         var model = ModelOf(plan);
-        model.Show(Success(plan, EvaluationOf((PlanPartClass.Buildable, []))));
+        model.Show(Success(plan, AllBuildable(3)));
 
         model.Follow(new MagnetResult(new Mm2(90_000, 130_000), default, MagnetTarget.None) { PointIndex = -1 }, null);
 
@@ -126,18 +132,17 @@ public class PlanMarkStrokesTests
             .Select(piece => piece.Class)
             .Where(pieceClass => pieceClass != PlanMarkClass.Unknown)
             .ToList();
-        Assert.NotEmpty(classed);
-        Assert.All(classed, pieceClass => Assert.Equal(PlanMarkClass.Adjusted, pieceClass));
+        Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.Buildable, PlanMarkClass.Adjusted], classed.Order());
     }
 
     // CA-H041-2: regression, the mark keeps the clicks and not the rounded axis.
     [Fact]
     public void AnAdjustedMark_CoversTheOriginalStroke()
     {
-        var plan = PlanOf([(80, 100), (90, 100), (90, 110)]);
+        var plan = PlanOf(Kink);
         var model = ModelOf(plan);
 
-        model.Show(Success(plan, EvaluationOf((PlanPartClass.Buildable, []))));
+        model.Show(Success(plan, AllBuildable(3)));
 
         Assert.Equal([new Vector2(80, 100), new Vector2(90, 100), new Vector2(90, 110)], model.Marks[0].Metres);
     }
@@ -210,6 +215,9 @@ public class PlanMarkStrokesTests
 
         return plan;
     }
+
+    private static PlanEvaluation AllBuildable(int sections) =>
+        EvaluationOf([.. Enumerable.Repeat((PlanPartClass.Buildable, Array.Empty<string>()), sections)]);
 
     private static PlanEvaluation EvaluationOf(params (PlanPartClass Class, string[] Reasons)[] parts)
     {

@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r897-previa-r888 · Alcance: `git diff main...sesion/r888-079` (`f913071b`..`35009ecb`, 11 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1 (0 serios, 0 medios, 1 menor: m6)
-Deuda solucionable pendiente: 1 (m6)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Segundo repaso del 2026-12-27 (r904-repaso-r888, commit `d2f6b581`, único desde el anterior): m6 cerrado. Leído el diff, sin compilar ni pasar tests.
 
 Repaso del 2026-12-27 (r900-repaso-r888, commits `96a4116f`..`d4e1d5df`): los cinco hallazgos están cerrados y el descarte por caja no cambia resultados. Queda un menor nuevo, m6, que cabe en la vía corta. Leído el diff, sin compilar ni pasar tests; el verde, el hash y las medidas son los de la ficha.
 
@@ -14,9 +16,10 @@ Repaso del 2026-12-27 (r900-repaso-r888, commits `96a4116f`..`d4e1d5df`): los ci
 - **M1:** la tabla fija cada cambio de motivos y su número, y el test compara la tabla entera. La he sumado: 97 cambios (86 y 11 construibles), y todos los totales por motivo coinciden con la ficha.
 - **M2:** los 11 están identificados. `RoadPlanContacts` busca los contactos sin usar el evaluador, así que un plano construible con un solape lejos de un nodo hace fallar el test. Límite: si uno de los dos trazos está rechazado, basta con que alguno tenga `overlap`, `self_overlap`, `min_ring` o `junction_angle`, aunque sea por otro sitio. No es hallazgo: ese plano no se puede confirmar.
 - **m4 y m5:** cada uno tiene su test, y m4 está anotado como decisión propia.
-- La ficha dice que la principal aprobó reescribir CA-H079-4; no lo puedo comprobar desde aquí.
+- La principal confirma que aprobó reescribir CA-H079-4.
 
-### m6 · menor · las cajas del plano se calculan una vez por tramo · ABIERTO
+### m6 · menor · las cajas del plano se calculan una vez por tramo · CERRADO (`d2f6b581`)
+- `SampledPlan.Of` calcula ejes y cajas una sola vez en `ResolveInItsOrder` y todos los `SectionContext` las comparten; nadie las modifica. `Near` usa `AxisBox.Of` con las mismas cajas que el bucle anterior: sus llamadas nunca pasan un eje vacío, que es el único caso en que diferirían. Refactor en commit aparte, sin cambio de comportamiento.
 - `SectionEnds.cs:44` (constructor de `SectionContext`): cada tramo calcula las cajas de todos los ejes, y `RoadPlanTopology.cs:74` crea un contexto por tramo. En el plano de CA-83 son 39 veces las mismas 39 cajas, unas 16 000 visitas a vértices en cada movimiento, cuando bastan unas 400. No cambia resultados, solo gasta parte de lo que M3 ahorra (sin medir).
 - Arreglo: calcularlas una vez en `ResolveInItsOrder`, junto a `axes`, y pasarlas al constructor. De paso, `RoadPlanTopology.Near` puede usar `AxisBox.Of` en vez de repetir el bucle de mínimos y máximos. Toca `RoadPlanTopology.cs`, séptimo archivo de la 079: commit `refactor` aparte.
 
