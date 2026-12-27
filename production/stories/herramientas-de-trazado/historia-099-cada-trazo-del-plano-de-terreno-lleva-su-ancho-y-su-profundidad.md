@@ -81,7 +81,10 @@ Nada: `TerraformingPlan` no entra en el estado ni en el guardado; el comando y l
 **Deuda**: ninguna EXACTA; TD-479, TD-503 y TD-511 (misma carpeta) siguen sin cumplir su disparador.
 
 ## Revisión de código
-Pendiente de la revisión independiente (`previa-r928-099.md`), obligatoria antes de integrar. Esta sesión solo ha pasado los filtros sin modelo.
+Revisión independiente (`previa-r928-099.md`, sesión r931, 2026-12-27, sobre `450464755`..`110b4f2e4`): **CON DEFECTOS**, 1 hallazgo, deuda solucionable pendiente 0. Comportamiento correcto y sin choque con la 100.
+- m1 (menor): la clase auxiliar de `TerraformingPlan.cs` se llamaba `StableHash`, como la de la ADR-0005. Arreglado por la vía corta: ahora es `PlanHash` (`25b879eae`, sin cambio de comportamiento ni test nuevo). Build y 50 tests de `TerraformingPlan` en verde.
+
+Pendiente: repaso corto del diff para que `previa-r928-099.md` diga `APROBADA` y `Hallazgos abiertos: 0`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
