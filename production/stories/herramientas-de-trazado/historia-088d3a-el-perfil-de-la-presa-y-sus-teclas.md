@@ -1,7 +1,7 @@
 # Historia 088d3a: El perfil de la presa, su altura con las teclas y el material del muro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (espera a la 088d2 integrada)
+> **Estado**: Lista (2026-12-27: 088d2 y 088d2b integradas)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
