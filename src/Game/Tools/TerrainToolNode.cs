@@ -11,8 +11,8 @@ namespace TheGrass.Game.Tools;
 /// <summary>
 /// The terrain tool in the valley while it excavates or fills (stories 088c and 089b): forwards the click and the Enter
 /// key to <see cref="RoadToolInput"/>, its other keys to <see cref="TerrainToolKeys"/>, draws what
-/// <see cref="TrenchSight"/> gives (also with another tool open, story 096) and, while the terrain tool rules the panel,
-/// writes the state of its plan in it. No rules here.
+/// <see cref="TrenchSight"/> and <see cref="WallSight"/> give (also with another tool open, story 096) and, while the
+/// terrain tool rules the panel, writes the state of its plan in it. No rules here.
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
@@ -25,6 +25,7 @@ public partial class TerrainToolNode : Node3D
     private long _drawnQueue;
     private int _planVersion;
     private TrenchOverlay _overlay = null!;
+    private WallPlanDrawing _walls = null!;
     private GodotInputAdapter _keys = null!;
     private TerrainToolSetup? _world;
     private RoadToolInput _input = null!;
@@ -40,6 +41,8 @@ public partial class TerrainToolNode : Node3D
         AddChild(_drawing);
         _overlay = new TrenchOverlay();
         AddChild(_overlay);
+        _walls = new WallPlanDrawing();
+        AddChild(_walls);
         _queued = new QueuedPlanMarks();
         AddChild(_queued);
         _keys = GetNode<GodotInputAdapter>("../Input");
@@ -66,9 +69,10 @@ public partial class TerrainToolNode : Node3D
         };
         _drawing.Attach(drawing);
         _overlay.Attach(drawing, world.TextLook);
+        _walls.Attach(world.Ground, world.Look);
         _input = new RoadToolInput(
             world.Selector, world.Plan, GroundUnder,
-            target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate, SubTool.Fill]));
+            target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate, SubTool.Fill, SubTool.Wall]));
         _input.ConfirmRequested += world.Feed.Confirm;
         // The feed ignores them while its tool is closed, as that of the roads does.
         world.Panel.UndoPressed += world.Feed.Undo;
@@ -98,6 +102,7 @@ public partial class TerrainToolNode : Node3D
         if (changed)
         {
             world.Sight.ShowResult(world.Feed.Result);
+            world.Walls.ShowResult(world.Feed.Result);
         }
 
         // The mark of the queue does not depend on which tool is open (story 117).
@@ -163,6 +168,7 @@ public partial class TerrainToolNode : Node3D
         // collected apart and may arrive in different ones.
         FollowCursor(_world);
         DrawPlan(_world);
+        DrawWall(_world);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -243,6 +249,14 @@ public partial class TerrainToolNode : Node3D
         _overlay.ShowWarnings(drawing.Warnings);
     }
 
+    private void DrawWall(TerrainToolSetup world)
+    {
+        if (world.Walls.TakeDrawing() is { } elevation)
+        {
+            _walls.Draw(elevation);
+        }
+    }
+
     // The label and the ghost follow the cursor while it is over the ground, not over the interface.
     private void FollowCursor(TerrainToolSetup world)
     {
@@ -261,6 +275,11 @@ public partial class TerrainToolNode : Node3D
         if (world.Sight.TakeGhost(ground) is { } ghost)
         {
             _overlay.DrawGhost(ghost);
+        }
+
+        if (world.Walls.TakeGhost(ground) is { } wallGhost)
+        {
+            _walls.DrawGhost(wallGhost);
         }
     }
 

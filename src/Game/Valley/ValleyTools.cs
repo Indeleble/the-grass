@@ -13,9 +13,10 @@ using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
 
-/// <summary>The tools once mounted: the session of each frame of the roads, the marks of its plan and the feed of the
-/// terrain.</summary>
-internal sealed record MountedTools(RoadToolSession Session, PlanMarkModel Marks, TerrainToolFeed Terrain);
+/// <summary>The tools once mounted: the session of each frame of the roads, the marks of its plan, the feed of the
+/// terrain and what is shown of a wall plan.</summary>
+internal sealed record MountedTools(
+    RoadToolSession Session, PlanMarkModel Marks, TerrainToolFeed Terrain, WallSight Walls);
 
 /// <summary>
 /// Mounts the drawing tools of the valley (story 097): their plans, feeds and selector on construction, then what their
@@ -68,7 +69,11 @@ internal sealed class ValleyTools
 
         // The terrain feed goes under the roads one, which applies each publication to the capture both share.
         var options = Selector.Options(ToolKind.Terrain);
-        _terrain = new TerrainTool(terrainPlan, trench, options) { Fill = FillOptionsOf(terrainPlan, options) };
+        _terrain = new TerrainTool(terrainPlan, trench, options)
+        {
+            Fill = FillOptionsOf(terrainPlan, options),
+            Wall = WallOptionsOf(terrainPlan, options),
+        };
         _terrainFeed = TerrainToolFeedOf(capture);
         RoadsFeed = RoadToolFeedOf(capture);
     }
@@ -103,9 +108,10 @@ internal sealed class ValleyTools
         editNode.DialogGuard = dialogGuard;
         var session = new RoadToolSession(RoadsFeed, Selector, roadNode, editNode, _toolBar.Panel);
         _ground = ground;
-        terrainNode.Attach(TerrainToolSetupOf(ground));
+        var terrain = TerrainToolSetupOf(ground);
+        terrainNode.Attach(terrain);
         terrainNode.DialogGuard = dialogGuard;
-        return new MountedTools(session, road.Marks, _terrainFeed);
+        return new MountedTools(session, road.Marks, _terrainFeed, terrain.Walls);
     }
 
     private ActionResolver KeyResolver() => new(_controls.Catalogue, _controls.Bindings, _controls.MovementKeys);
@@ -154,6 +160,15 @@ internal sealed class ValleyTools
             () => options.SubTool);
     }
 
+    // The wall is raised by the step of the drawing tools data, built of their material (story 088d2).
+    private WallOptions WallOptionsOf(ToolPlan plan, ToolOptions options)
+    {
+        var wall = BaseGameContent.ToolWall(_game.Content);
+        var limits = new WallLimits(
+            BaseGameContent.DrawingTool(_game.Content).HeightStepM, wall.Material, wall.MaxHeightM);
+        return new WallOptions(plan, limits, () => options.SubTool);
+    }
+
     private TerrainToolFeed TerrainToolFeedOf(CaptureBuilder capture)
     {
         var planning = _game.Session.RoadPlanning;
@@ -173,9 +188,12 @@ internal sealed class ValleyTools
         var quantities = new QuantityFormatter(
             _texts.Catalogue, _texts.Startup.Metadata, new HashSet<string>(StringComparer.Ordinal) { "m" });
         var sight = new TrenchSight(Selector, _game.RoadWorld.Shape, _terrain, _texts.Catalogue, quantities);
+        // The sampler answers both: asked at the centre of a cell it gives the ground of the cell.
+        var walls = new WallSight(Selector, _terrain, new WallGround(ground.HeightAt, ground.HeightAt));
         return new TerrainToolSetup(
             _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, Selector,
-            _terrain.Plan, new TerrainToolKeys(Selector, _terrain), sight, ground, (float)layout.CellSideMetres, _worker,
+            _terrain.Plan, new TerrainToolKeys(Selector, _terrain), sight, walls, ground, (float)layout.CellSideMetres,
+            _worker,
             KeyResolver(), _toolBar.Panel, _terrainFeed,
             _toolBar.Panel, PlanViewOf(), BaseGameContent.DrawingTool(_game.Content).TrenchView);
     }

@@ -15,6 +15,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Plan">The plan of the terrain tool.</param>
 /// <param name="Keys">What the keys of height and width change with each sub-tool.</param>
 /// <param name="Sight">What is shown of the plan.</param>
+/// <param name="Walls">What is shown of the elevation of a wall plan.</param>
 /// <param name="Ground">The relief the plan is drawn on.</param>
 /// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
 /// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley.</param>
@@ -32,6 +33,7 @@ public sealed record TerrainToolSetup(
     ToolPlan Plan,
     TerrainToolKeys Keys,
     TrenchSight Sight,
+    WallSight Walls,
     TerrainHeightSampler Ground,
     float SampleStepM,
     PreviewWorker Worker,
