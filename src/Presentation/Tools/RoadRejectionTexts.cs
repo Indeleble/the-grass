@@ -22,25 +22,17 @@ public static class RoadRejectionTexts
     /// with none; the general one for a code this tool does not know, such as one of a mod.</returns>
     public static TextKey Of(ReasonCode reason)
     {
-        if (reason == ReasonCode.None)
-        {
-            return Withdrawn;
-        }
-
         if (reason == BuildRoadRejections.NotBuildable)
         {
             return NotBuildable;
         }
 
-        if (reason == BuildRoadRejections.UnknownType)
-        {
-            return UnknownType;
-        }
-
-        return reason == RejectionReasons.ResultChanged ? ResultChanged : Other;
+        return reason == BuildRoadRejections.UnknownType ? UnknownType : OfAnyOrder(reason);
     }
 
-    /// <returns>The key of a reason of an order that erases roads.</returns>
+    /// <returns>The key of a reason of an order that erases roads (<c>roads.delete_segment</c>,
+    /// <c>roads.delete_segments</c> and <c>roads.dismantle</c>), whose codes have the numbers of those of
+    /// <c>roads.build</c>; withdrawn and the general one as in <see cref="Of"/>.</returns>
     public static TextKey OfErase(ReasonCode reason)
     {
         if (reason == EditRoadRejections.NoSuchTarget)
@@ -48,11 +40,12 @@ public static class RoadRejectionTexts
             return EraseNoSuchTarget;
         }
 
-        if (reason == EditRoadRejections.NotEditable)
-        {
-            return EraseNotEditable;
-        }
+        return reason == EditRoadRejections.NotEditable ? EraseNotEditable : OfAnyOrder(reason);
+    }
 
+    // The reasons that mean the same whatever the order.
+    private static TextKey OfAnyOrder(ReasonCode reason)
+    {
         if (reason == ReasonCode.None)
         {
             return Withdrawn;
