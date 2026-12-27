@@ -154,7 +154,11 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Implementada | 095 |
 | 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Lista | 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Implementada | 087 |
-| 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Presentation + Game | Lógica | Bloqueada (tras 098 y 100b) | 089a, 088c, 088a, 097, 098, 100b |
+| 089b0 | [Un área cruzada se parte en piezas simples](../stories/herramientas-de-trazado/historia-089b0-un-area-cruzada-se-parte-en-piezas-simples.md) | Simulation | Lógica | Lista | — |
+| 089b1 | [Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno](../stories/herramientas-de-trazado/historia-089b1-cada-trazo-de-terreno-sabe-con-que-se-dibujo.md) | Presentation | Lógica | Lista | 089b0 |
+| 089b2 | [El relleno se evalúa y se confirma](../stories/herramientas-de-trazado/historia-089b2-el-relleno-se-evalua-y-se-confirma.md) | Presentation | Lógica | Lista | 089a, 089b1 |
+| 089b3 | [El área a rellenar se dibuja con la forma trazada](../stories/herramientas-de-trazado/historia-089b3-el-area-a-rellenar-se-dibuja.md) | Presentation | Lógica | Lista | 089b0, 089b1, 089b2 |
+| 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Game | Visual | Lista | 097, 089b3 |
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Hecha | 087 |
 | 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Bloqueada (tras 098 y 100b) | 088a, 087, 088c, 088d0, 097, 098, 100b |
 | 088d2 | [La subherramienta Muro arma, evalúa y confirma la presa](../stories/herramientas-de-trazado/historia-088d2-muro-libre-en-la-herramienta.md) | Presentation | Lógica | Bloqueada (088d y 100b) | 088d, 100b |
