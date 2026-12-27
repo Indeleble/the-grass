@@ -186,6 +186,7 @@ public sealed partial class RoadNetwork
 
         _conditions[row] = next;
         Revision++;
+        _pieces?.Edit(id, _sectionData[row].Start, _sectionData[row].End);
         if (next.State != RoadSectionState.BeingReplaced)
         {
             _replacements[row] = default;
@@ -262,6 +263,7 @@ public sealed partial class RoadNetwork
             _chunks.Remove(id.Value);
         }
 
+        _pieces?.Edit(id, _sectionData[row].Start, _sectionData[row].End);
         _sections.MarkRemoved(row);
         _sections.Compact();
         Revision++;
@@ -285,6 +287,7 @@ public sealed partial class RoadNetwork
         _replacements[row] = default;
         _chunks.Add(id.Value, axis);
         Revision++;
+        _pieces?.Edit(id, draft.Start, draft.End);
 
         return id;
     }

@@ -12,8 +12,8 @@ using TheGrass.Simulation.World.Terraforming;
 namespace TheGrass.Simulation.Roads;
 
 /// <summary>
-/// The canonical export of the network and the way back from it (ADR-0012 D1). Axes, the chunk index and the sections
-/// of each road are derived and are not saved.
+/// The canonical export of the network and the way back from it (ADR-0012 D1). Axes, the chunk index, the sections
+/// of each road and the pieces are derived and are not saved.
 /// </summary>
 public sealed partial class RoadNetwork : ISavableState
 {
@@ -36,6 +36,7 @@ public sealed partial class RoadNetwork : ISavableState
         ArgumentNullException.ThrowIfNull(rules);
         var network = new RoadNetwork(chunksX, chunksZ, chunkSideMm);
         network._writeState = writer => network.WriteState(writer, types);
+        network._pieces = new(network, rules);
 
         return network;
     }
@@ -152,6 +153,8 @@ public sealed partial class RoadNetwork : ISavableState
                 _chunks.Add(_sections.Ids[row].Value, axis);
             }
         }
+
+        _pieces?.Restart();
     }
 
     private NodeData[] ReadNodes(ICanonicalReader reader, int count)
