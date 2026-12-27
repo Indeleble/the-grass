@@ -16,7 +16,7 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.World.Terraforming;
 
 // Story herramientas-de-trazado 087: the trench, dug along a stroke with a width and a level bottom.
-public sealed class TerraformingPlanEvaluatorTests
+public sealed partial class TerraformingPlanEvaluatorTests
 {
     private const int Side = 64;
     private const int Metre = Elevation.UnitsPerMetre;
