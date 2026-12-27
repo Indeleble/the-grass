@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
@@ -23,9 +22,9 @@ public class TrenchMarksTests
         new(
             TerraformingAction.Excavate,
             TerraformingForm.Line,
-            [.. strokes.Select(stroke => ImmutableArray.Create(stroke))],
-            widthMm,
-            1000);
+            [.. strokes.Select(points => Stroke(widthMm, points))]);
+
+    private static TerraformingStroke Stroke(int widthMm, params Mm2[] points) => new([.. points], widthMm, Level: 1000);
 
     private static Mm2[] Straight(int z) => [new(5000, z), new(11000, z)];
 
@@ -208,6 +207,31 @@ public class TrenchMarksTests
         var set = new TrenchMarks(Shape).Of(Plan(WidthMm, Straight(5000), Straight(13000)), Buildable()).Pieces;
 
         Assert.Equal(2, set.Pieces.Length);
+    }
+
+    // Story 099
+    [Fact]
+    public void TwoStrokesOfDifferentWidth_AreEachTheBandOfItsOwn()
+    {
+        var plan = Plan(WidthMm, Straight(5000));
+        plan = plan with { Strokes = plan.Strokes.Add(Stroke(4000, Straight(13000))) };
+
+        var set = new TrenchMarks(Shape).Of(plan, Buildable()).Pieces;
+
+        Assert.Equal([new(5000, 4000), new(11000, 4000), new(11000, 6000), new(5000, 6000)], Contour(set, 0));
+        Assert.Equal([new(5000, 11000), new(11000, 11000), new(11000, 15000), new(5000, 15000)], Contour(set, 1));
+    }
+
+    // Story 099
+    [Fact]
+    public void TheGhost_IsAsWideAsTheLastStroke()
+    {
+        var plan = Plan(WidthMm, Straight(13000));
+        plan = plan with { Strokes = plan.Strokes.Add(Stroke(4000, new Mm2(5000, 5000))) };
+
+        var ghost = new TrenchMarks(Shape).Ghost(plan, new Mm2(11000, 5000));
+
+        Assert.Equal([new(5000, 3000), new(11000, 3000), new(11000, 7000), new(5000, 7000)], Contour(ghost, 0));
     }
 
     [Fact]

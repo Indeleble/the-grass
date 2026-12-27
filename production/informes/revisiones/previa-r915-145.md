@@ -2,11 +2,26 @@
 
 Fecha: 2026-12-27 · Sesión: r917-previa-r915 · Alcance: `git diff main...sesion/r915-145` (`7591a64d5`..`1dbfc8d0e`, 6 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Dos medios y tres menores, ninguno serio. Los siete criterios están implementados y con test; los fallos están en casos que los criterios no nombran.
+Los dos medios y los tres menores de la primera pasada están arreglados (ver «Repaso»). Lo que sigue a esa sección es la primera pasada, como quedó.
+
+## Repaso (r920, 2026-12-27): `1dbfc8d0e`..`26e6cccbf`
+Solo lectura de `92af8f821` (test), `e65692cd2` (arreglo) y `26e6cccbf` (ficha). Sin compilar ni pasar tests: el verde es el que anota la ficha. `comprobar-historia.ps1` y `comprobar-deuda.ps1` sobre la rama: sin hallazgos.
+
+- **M1, cerrado.** `LostMarks` está en `PanelPlanState` y en `ShownMarks`, y vale 0 con la herramienta cerrada. Con test. La 142 ya lo recoge (CA-H142-7).
+- **M2, cerrado.** Sin marcas, el motivo dura lo que la versión del plano con la que llegó (`PlanVersionAtRejection`); con marcas devueltas, se queda con ellas. Tests en las dos subherramientas.
+- **m1, cerrado.** `AcceptErase` y `AskToErase` miran `_edit.Marked` y `SummaryOfMarks`, no quién tiene los botones. Con test. El diálogo de descartar va en CA-H142-8.
+- **m2, cerrado.** La cola sale de las ramas de antes y de después, y entra en lo que invalida la caché. Con test de la T y del cruce.
+- **m3, cerrado.**
+- **`RoadEditController.cs`, quinto archivo:** justificado y reclamado. Solo añade `PlanVersionAtRejection`, puesto junto a `Rejection`; marcar, deshacer, enviar y devolver no cambian. Sigue dentro del tope de la ficha.
+- **TDD:** el commit de test va antes; en `src/` solo lleva las firmas para que compile y el paso de `Queued`.
+
+**Choque con la 140 y la 148 (ya en `main`):** ninguno. `git merge-tree` con `main` sale limpio y no comparten archivos de `src/`, tests ni `.po`. `RoadEditInput`, `RoadEditSight` y `RoadToolSlot` usan `Mark`, `Marked` y `Queued`, que no cambian; nadie más llama a `EraseSummary.Of`. `RoadEditInput` aún no se monta en `src/Game`. Sin compilar: la batería sobre las dos juntas lo confirma.
+
+**Para la 142 (no es un defecto de esta rama):** `LostMarks` se olvida al actuar sobre las marcas. Si se pierden todas y el jugador pasa a Trazar, el estado sigue contándolas sobre los planos nuevos. Nadie lo dibuja todavía; la 142 decide cuánto dura el aviso (CA-H142-7 no lo dice).
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` (en el worktree de la rama), `comprobar-historia.ps1 -Rama` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. Árbol limpio.

@@ -67,9 +67,13 @@ public sealed class TerrainPlanController
         _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
         var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
         _confirmation = new TerrainConfirmation(this, _seen, revalidation, world.Evaluator);
+        Cancellation = new TerrainOrderCancel(orders, () => _confirmation.IsRevalidating);
     }
 
     public ToolPlan Plan => _tool.Plan;
+
+    /// <summary>The way out of the last order accepted.</summary>
+    public TerrainOrderCancel Cancellation { get; }
 
     internal OrderTracker Orders { get; }
 
@@ -115,7 +119,11 @@ public sealed class TerrainPlanController
 
     /// <summary>Takes the revalidation of a confirmed plan and the orders that came back: what the frame of a closed
     /// tool still does.</summary>
-    public void PollConfirmation() => _confirmation.Poll();
+    public void PollConfirmation()
+    {
+        _confirmation.Poll();
+        Cancellation.Poll(Plan.Version);
+    }
 
     /// <summary>The view took a publication: what the plan is evaluated against may have changed.</summary>
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
@@ -126,10 +134,15 @@ public sealed class TerrainPlanController
     }
 
     /// <summary>What the orders of the player became; every publication, also with the tool closed.</summary>
-    public void ReadOrders(StepPublication publication) => Orders.Read(publication);
+    public void ReadOrders(StepPublication publication)
+    {
+        Orders.Read(publication);
+        Cancellation.Read(publication);
+    }
 
     public void Confirm()
     {
+        Cancellation.Forget();
         if (Excavates)
         {
             _confirmation.Confirm();
@@ -153,7 +166,9 @@ public sealed class TerrainPlanController
         return strokes.IsEmpty
             ? null
             : new TerraformingPlan(
-                TerraformingAction.Excavate, TerraformingForm.Line, strokes, _tool.Trench.WidthMm, _tool.Trench.Depth);
+                TerraformingAction.Excavate,
+                TerraformingForm.Line,
+                [.. strokes.Select(points => new TerraformingStroke(points, _tool.Trench.WidthMm, _tool.Trench.Depth))]);
     }
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
@@ -262,6 +277,8 @@ internal sealed class TerrainConfirmation(
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _queued;
 
     public long QueuedVersion { get; private set; }
+
+    public bool IsRevalidating => _pending is not null;
 
     public ConfirmationOutcome? Outcome => _outcome is { } outcome && outcome.PlanVersion == Plan.Version ? outcome : null;
 
@@ -381,6 +398,7 @@ internal sealed class TerrainConfirmation(
             QueuedVersion++;
             if (order.State == OrderState.Applied)
             {
+                controller.Cancellation.Remember(order.ResultValue);
                 continue;
             }
 
@@ -397,7 +415,7 @@ internal sealed class TerrainConfirmation(
         && seen.OrderFingerprint == now.OrderFingerprint;
 
     private static Mm2? StartOf(TerraformingPlan plan, int part) =>
-        part < plan.Strokes.Length ? plan.Strokes[part][0] : null;
+        part < plan.Strokes.Length ? plan.Strokes[part].Points[0] : null;
 
     private static int FirstProblem(PlanEvaluation evaluation) =>
         Enumerable.Range(0, evaluation.Parts.Count)

@@ -82,6 +82,7 @@ public partial class ArchitectureTests
     private static readonly string[] ConfirmsATerraformingPlan =
     [
         "TheGrass.Simulation.World.Terraforming.TerraformingPlan",
+        "TheGrass.Simulation.World.Terraforming.TerraformingStroke",
         "TheGrass.Simulation.World.Terraforming.TerraformingAction",
         "TheGrass.Simulation.World.Terraforming.TerraformingForm",
         "TheGrass.Simulation.World.Terraforming.TerraformingPlanEvaluator",
@@ -94,6 +95,10 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terraforming.TargetCell",
         "TheGrass.Simulation.World.Terraforming.WorkOrderPart",
         "TheGrass.Simulation.World.Terraforming.WorkOrderRejections",
+
+        // The order that cancels the last terrain order and the id it names (herramientas 088e). Values only.
+        "TheGrass.Simulation.World.Terraforming.CancelWorkOrderCommand",
+        "TheGrass.Simulation.World.Terraforming.WorkOrderId",
 
         // The cells of a band, as the command digs them, are what the drawing of the trench shows (088b3): a plain
         // index of the grid.

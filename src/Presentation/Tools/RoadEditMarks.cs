@@ -131,17 +131,22 @@ public sealed class RoadEditMarks(int? footbridgeTypeId)
     {
         var sections = _live.Values.Where(section => section.Start == node || section.End == node).ToList();
 
-        // The works that replace a section of the node are the same branch as it. A road closed on the node has two.
-        var replacing = sections.Select(section => section.ReplacedBy).ToHashSet();
-        var branches = sections.Where(section => !replacing.Contains(section.Id))
-            .Sum(section => (section.Start == node ? 1 : 0) + (section.End == node ? 1 : 0));
-
-        return (sections, branches switch
+        return (sections, BranchesAt(node, sections) switch
         {
             0 => EraseRefusal.NothingThere,
             BranchesOfAPlainNode => EraseRefusal.TwoBranchNode,
             _ => EraseRefusal.None,
         });
+    }
+
+    /// <summary>How many branches leave a node, among the live sections that touch it.</summary>
+    internal static int BranchesAt(long node, IEnumerable<PublishedRoadSection> sections)
+    {
+        // The works that replace a section of the node are the same branch as it. A road closed on the node has two.
+        var replacing = sections.Select(section => section.ReplacedBy).ToHashSet();
+
+        return sections.Where(section => !replacing.Contains(section.Id))
+            .Sum(section => (section.Start == node ? 1 : 0) + (section.End == node ? 1 : 0));
     }
 
     // Works are erased with every section they were going to replace.
@@ -161,7 +166,7 @@ public sealed class RoadEditMarks(int? footbridgeTypeId)
         _ => true,
     };
 
-    private static bool IsLive(PublishedRoadSection section) => section.State is not (
+    internal static bool IsLive(PublishedRoadSection section) => section.State is not (
         PublishedRoadSectionState.Cancelled or PublishedRoadSectionState.Split
         or PublishedRoadSectionState.Dismantled or PublishedRoadSectionState.Replaced);
 

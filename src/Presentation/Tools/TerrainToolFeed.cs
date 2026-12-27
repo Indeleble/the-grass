@@ -29,6 +29,7 @@ public sealed class TerrainToolFeed : ISimulationView
     private bool _open;
     private (bool Open, int Version, bool Evaluated, PreviewResult? Result, ConfirmationOutcome? Outcome, long Queued)
         _shown = (false, -1, false, null, null, 0);
+    private (bool CanCancel, TextKey? Rejection) _shownCancel;
     private PlanSummary? _summary;
 
     public TerrainToolFeed(ISimulationView view, TerrainPlanController controller)
@@ -53,10 +54,15 @@ public sealed class TerrainToolFeed : ISimulationView
     /// <summary>What the last confirmation gave; none with the tool closed.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 
-    /// <summary>The key of what the status of the panel says of the last confirmation; null if nothing.</summary>
+    /// <summary>The key of what the status of the panel says of the last cancellation or confirmation; null if
+    /// nothing.</summary>
     /// <remarks>[PREGUNTA: aplicada la recomendada] The codes of a work order are not those of a road order, so a
     /// returned one reads the texts of the terrain; everything else is said as with the roads.</remarks>
-    public TextKey? Status =>
+    public TextKey? Status => CancelRejection ?? ConfirmationStatus;
+
+    private TextKey? CancelRejection => _open ? _controller.Cancellation.StatusOf(Plan.Version) : null;
+
+    private TextKey? ConfirmationStatus =>
         Outcome is { Result: ConfirmationResult.Returned } returned
         && WorkOrderRejections.IdOf(returned.Reason) is { } id
             ? TerrainRejectionTexts.Of(id)
@@ -70,6 +76,18 @@ public sealed class TerrainToolFeed : ISimulationView
     public bool CanUndo => _open && Plan.CanUndo;
 
     public bool CanRedo => _open && Plan.CanRedo;
+
+    /// <summary>Whether the last terrain order accepted can still be cancelled; false with the tool closed.</summary>
+    public bool CanCancel => _open && _controller.Cancellation.CanCancel;
+
+    /// <summary>The player cancels it at once, with no dialog; what is already dug stays.</summary>
+    public void Cancel()
+    {
+        if (_open)
+        {
+            _controller.Cancellation.Cancel();
+        }
+    }
 
     private ToolPlan Plan => _controller.Plan;
 
@@ -176,14 +194,15 @@ public sealed class TerrainToolFeed : ISimulationView
     private bool TakeWhatIsShown()
     {
         var now = (_open, Plan.Version, _controller.HasEvaluatedPlan, Result, Outcome, _controller.QueuedVersion);
+        var cancel = (CanCancel, CancelRejection);
         if (_shown.Open == now._open && _shown.Version == now.Version && _shown.Evaluated == now.HasEvaluatedPlan
             && ReferenceEquals(_shown.Result, now.Result) && ReferenceEquals(_shown.Outcome, now.Outcome)
-            && _shown.Queued == now.QueuedVersion)
+            && _shown.Queued == now.QueuedVersion && _shownCancel == cancel)
         {
             return false;
         }
 
-        _shown = now;
+        (_shown, _shownCancel) = (now, cancel);
         // With nothing to evaluate there is no previous answer: the next plan starts without the old summary.
         if (!_controller.HasEvaluatedPlan)
         {
