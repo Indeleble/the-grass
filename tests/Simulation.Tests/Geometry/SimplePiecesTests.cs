@@ -118,6 +118,39 @@ public class SimplePiecesTests
         }
     }
 
+    // A few millimetres across, the rounding of a crossing is as large as the shape and bends sides into others.
+    [Fact]
+    public void Traces_of_a_few_millimetres_still_give_well_formed_pieces()
+    {
+        var random = new Random(8_955);
+        for (var round = 0; round < 2_000; round++)
+        {
+            var shape = Enumerable.Range(0, random.Next(3, 13))
+                .Select(_ => new Mm2(random.Next(8), random.Next(8)))
+                .ToArray();
+
+            AssertWellFormed(SimplePieces.Of(shape));
+        }
+    }
+
+    // As long as the map and crossing itself hundreds of times.
+    [Fact]
+    public void Long_tangled_traces_are_covered_by_well_formed_pieces()
+    {
+        var random = new Random(8_956);
+        for (var round = 0; round < 3; round++)
+        {
+            var shape = Enumerable.Range(0, 30)
+                .Select(_ => new Mm2(random.Next(4_000_001), random.Next(4_000_001)))
+                .ToArray();
+
+            var pieces = SimplePieces.Of(shape);
+
+            AssertWellFormed(pieces);
+            AssertCovers(shape, pieces, 97_777);
+        }
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("0 0")]
