@@ -1,7 +1,8 @@
 # Historia 068b-2: La etiqueta no dice «radio mínimo» en las curvas que bajan de él
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2026-12-27, r974; 3 archivos de producción)
+> **Estado**: Implementada (2026-12-27, r974; 3 archivos de producción)
+> **Rama**: sesion/r974-068b
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -15,9 +16,9 @@
 **Cómo está**: con la 068b las curvas de dos quiebros sin sitio salen con `IsAdjusted`, y `PlanMarkBuilder.MarkOfParts` añade `tools.reason.min_radius` a todo lo ajustado. La etiqueta dice «Limitada por el radio mínimo de este camino», y es falso: esas curvas quedan por debajo. Es solo el texto: el plano se construye bien.
 
 ## Criterios de aceptación
-- [ ] CA-H068b2-1 (era CA-H068b-8): la etiqueta del plano del caso mínimo de la 068b sale «Ajustada» sin `tools.reason.min_radius` (test en `tests/Presentation.Tests`; fallo inicial: sale el motivo).
-- [ ] CA-H068b2-2: un quiebro solo, abierto al radio mínimo, sigue diciendo `tools.reason.min_radius`; también si el mismo trazo tiene además dos quiebros juntos.
-- [ ] CA-H068b2-3: si el evaluador da `min_radius`, la etiqueta lo dice como hoy.
+- [x] CA-H068b2-1 (era CA-H068b-8): la etiqueta del plano del caso mínimo de la 068b sale «Ajustada» sin `tools.reason.min_radius` (test en `tests/Presentation.Tests`; fallo inicial: sale el motivo). — `AStrokeWithTwoKinksTooCloseForTheMinimumRadius_IsAdjusted_AndDoesNotNameTheRadius`
+- [x] CA-H068b2-2: un quiebro solo, abierto al radio mínimo, sigue diciendo `tools.reason.min_radius`; también si el mismo trazo tiene además dos quiebros juntos. — `AStrokeWithAKinkOpenedToTheMinimumRadius_IsAdjustedOrWorse`, `AStrokeWithAKinkAtTheMinimumRadiusBesideTwoWithoutRoom_StillNamesTheRadius`
+- [x] CA-H068b2-3: si el evaluador da `min_radius`, la etiqueta lo dice como hoy. — `TheMinimumRadiusTheEvaluatorGivesForKinksWithoutRoom_IsStillSaid`
 
 ## Archivos (3)
 - `src/Presentation/Tools/RoadPlanAssembler.cs`: conoce el radio mínimo; dice de cada parte ajustada si quedó por debajo (`ArcRadius.IsAtLeast`).
@@ -30,3 +31,21 @@
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMarkStrokesTests"`: 1 falla, 14 pasan):
+```
+AStrokeWithTwoKinksTooCloseForTheMinimumRadius_IsAdjusted_AndDoesNotNameTheRadius: Assert.Equal() Failure: Collections differ
+Expected: ["tools.class.adjusted"]
+Actual:   ["tools.class.adjusted", "tools.reason.min_radius"]
+```
+
+**Verde final** (código en su último commit):
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3.062 y Simulation 10.844 (1 omitido); 0 fallan.
+- Lentas de `Tools` de Presentation en Release: 4, 0 fallan.
+- Sin cambios en `src/Simulation`, `src/Content` ni `data/`: no se pasan SimCli ni el hash.
+
+**Archivos:** los 3 previstos. Sin deuda abierta en ellos (`comprobar-deuda.ps1`).
+
+## Revisión de código
+Pendiente de la revisión independiente previa a la integración.
