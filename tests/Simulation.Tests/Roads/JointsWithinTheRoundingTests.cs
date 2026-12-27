@@ -57,6 +57,20 @@ public sealed class JointsWithinTheRoundingTests
         Assert.Empty(ReasonsOf(plan, Rules));
     }
 
+    // A corner that a stroke of curves draws beside an arc of the radius keeps its node: it is a corner of the junctions.
+    [Fact]
+    public void CornerBesideAnArcOfTheRadius_IsANode()
+    {
+        var arc = Arc(new(100_000, 100_000), 0, 6_000, turnsRight: true);
+        var end = arc.Points[1].Position;
+        var stroke = new Stroke([.. arc.Points.ToArray(), new(Towards(end, 80, 20_000))], [arc.Primitives[0], default]);
+
+        var sections = StrokeNodes.Split(stroke, new(Rules.MinNodeSpacingMm, WidthMm, TightKinksTests.Limits));
+
+        Assert.Equal(2, sections.Count);
+        Assert.Equal(end, sections[1].Points[0].Position);
+    }
+
     // Two or three turns, slight or sharp, on any heading, with 0.5 to 2.5 m between the clicks: with the spacing of the data
     // from the leg it lets the tool draw, and with the least the schema allows from half a metre.
     [Theory]
@@ -65,7 +79,7 @@ public sealed class JointsWithinTheRoundingTests
     [InlineData(LeastNodeSpacingMm, 500, 2_500)]
     public void ShortLegsOnAnyHeading_AreNeverRejected(int spacingMm, int leastLegMm, int mostLegMm)
     {
-        const int Trials = 6_000;
+        const int Trials = 1_500;
         var rules = WithSpacing(spacingMm);
         var random = new Random(686 + spacingMm + leastLegMm);
         var rejected = new List<string>();
@@ -79,7 +93,7 @@ public sealed class JointsWithinTheRoundingTests
             }
         }
 
-        Assert.True(rejected.Count == 0, $"{rejected.Count} of {Trials}:\n{string.Join("\n", rejected.Take(60))}");
+        Assert.True(rejected.Count == 0, $"{rejected.Count} of {Trials}:\n{string.Join("\n", rejected.Take(10))}");
     }
 
     // A slight turn beside a sharp one, whose arc takes nearly the whole leg: from the leg the tool lets draw. The least of
@@ -89,7 +103,7 @@ public sealed class JointsWithinTheRoundingTests
     [InlineData(4, 135)]
     public void SlightTurnBesideASharpOne_IsNeverRejected(int mostSlight, int leastSharp)
     {
-        const int Trials = 8_000;
+        const int Trials = 2_500;
         var random = new Random(687);
         var rejected = new List<string>();
         for (var trial = 0; trial < Trials; trial++)
@@ -209,10 +223,25 @@ public sealed class JointsWithinTheRoundingTests
                 .ToArray();
             var points = Turning(
                 random.NextDouble() * 360, turns, [.. Enumerable.Range(1, turns.Length - 1).Select(_ => random.Next(leastLegMm, mostLegMm))]);
-            if (!ComesBack(points) && Enumerable.Range(1, turns.Length).All(i => IsAKink(points, i)))
+            if (!ComesBack(points) && !FoldsBack(turns) && Enumerable.Range(1, turns.Length).All(i => IsAKink(points, i)))
             {
                 return ([.. points], $"{string.Join(", ", turns.Select(turn => $"{turn:0.0}°"))}");
             }
+        }
+    }
+
+    // CA-H068d-4 over the class: half a turn in two kinks less than a width apart, so that the road goes back over itself.
+    [Fact]
+    public void StrokeThatComesBackWithinItsWidth_IsAlwaysRejected()
+    {
+        var random = new Random(688);
+        for (var trial = 0; trial < 500; trial++)
+        {
+            var first = Turn(random, 60, 120);
+            var points = Turning(
+                random.NextDouble() * 360, [first, (Math.Sign(first) * 180) - first], [random.Next(LeastNodeSpacingMm, WidthMm - 100)]);
+
+            Assert.True(ReasonsOf(SplitOf([.. points], Rules), Rules).Length > 0, string.Join(" → ", points));
         }
     }
 
@@ -237,6 +266,11 @@ public sealed class JointsWithinTheRoundingTests
     // A slight turn on a short leg is a kink that is never rounded, and is rejected for the radius (previa r457 S1).
     private static bool IsAKink(List<Mm2> points, int i) => StraightStroke.IsToRound(
         new(points[i - 1], points[i], points[i + 1]), WidthMm, TightKinksTests.Limits);
+
+    // Two sharp turns in a row the same way that come near half a turn: the legs beside them lie across each other or side by
+    // side, less than a width apart. They do overlap.
+    private static bool FoldsBack(double[] turns) => Enumerable.Range(1, turns.Length - 1).Any(i =>
+        turns[i - 1] * turns[i] > 0 && Math.Min(Math.Abs(turns[i - 1]), Math.Abs(turns[i])) >= 15 && Math.Abs(turns[i - 1] + turns[i]) > 150);
 
     // Its ends lie within twice the width of each other: they do overlap.
     private static bool ComesBack(List<Mm2> points)

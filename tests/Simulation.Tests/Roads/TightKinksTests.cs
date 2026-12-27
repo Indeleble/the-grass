@@ -114,7 +114,7 @@ public sealed class TightKinksTests
     }
 
     // With the nodes as close as the schema of the limits lets them be, a leg that short gives no reason of any other kind,
-    // but for a slight turn beside a sharp one: up to 1.95 m it may give overlap (story 068b, «Límites conocidos»).
+    // nor a slight turn beside a sharp one (story 068d).
     [Theory]
     [InlineData(90, -90)]
     [InlineData(60, 60)]
@@ -122,6 +122,8 @@ public sealed class TightKinksTests
     [InlineData(120, -5)]
     [InlineData(120, -120)]
     [InlineData(4, -140)]
+    [InlineData(4, 140)]
+    [InlineData(5, 120)]
     [InlineData(30, 30)]
     public void LegAsShortAsTheDataAllow_IsBuilt(int firstDegrees, int secondDegrees)
     {
