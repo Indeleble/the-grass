@@ -26,7 +26,7 @@ public sealed class PausedRoadToolFeedTests
         var capture = new CaptureBuilder(shape, region.MarginChunks, region.ColumnFillDepths);
         var plan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
         var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), game.RoadWorld);
-        // Composed as ValleyView composes it.
+        // Composed as ValleyTools composes it.
         var view = new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused);
         var feed = new RoadToolFeed(view, capture, controller);
 
