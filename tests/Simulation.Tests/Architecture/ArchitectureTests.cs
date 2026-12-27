@@ -194,8 +194,7 @@ public partial class ArchitectureTests
     [Fact]
     public void Game_NamesNoWorkingStateOfTheSimulation()
     {
-        var found = Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}"))
+        var found = GameSources()
             .SelectMany(path => WorkingStateNamespaces(File.ReadAllText(path)))
             .Except(MountsTheGame);
 
@@ -278,8 +277,7 @@ public partial class ArchitectureTests
     [Fact]
     public void Game_NeverWaitsForTheSimulation()
     {
-        var found = Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}"))
+        var found = GameSources()
             .SelectMany(path => Waits(File.ReadAllText(path)).Select(call => $"{Path.GetFileName(path)}: {call}"));
 
         Assert.Empty(found);
