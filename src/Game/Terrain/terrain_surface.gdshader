@@ -618,16 +618,18 @@ const float GRASS_STRAW_TONE_CONTRAST = 0.8;
 const float GRASS_SHADE = 0.35;
 // Where a pixel is wider than a cell the cover is averaged over it, in full from this width on.
 const float GRASS_FAR_CELLS = 2.0;
+// The span of the strand noise over which straw goes from gap to strand.
+const vec2 GRASS_STRAW_EDGE = vec2(0.4, 0.6);
 
-// The strength of the green (x) and of the straw (y) of a cell. Where a cell has green, the green rules: its straw is
-// not drawn.
+// The strength of the green (x) and of the straw (y) of a cell. Both are read as they are: the green is painted over
+// the straw, so it rules by its cover, and the straw shows where the green leaves room.
 vec2 grass_cell(ivec2 cell) {
  int side = int(_region_size);
  ivec2 inside = clamp(cell, ivec2(0), grass_regions * side - 1);
  ivec2 region = inside / side;
  vec2 cover = texelFetch(grass_layers, ivec3(inside - region * side, region.y * grass_regions.x + region.x), 0).rg;
  float green = grass_strength[int(cover.r * 255.0 + 0.5)];
- float dry = cover.r > 0.0 ? 0.0 : grass_strength[int(cover.g * 255.0 + 0.5)];
+ float dry = grass_strength[int(cover.g * 255.0 + 0.5)];
  return vec2(green, dry);
 }
 
@@ -687,7 +689,7 @@ vec3 paint_grass(vec3 ground, vec2 cell_uv, vec2 world) {
  float strand = mix(road_noise(strands, 1.0, strand_footprint),
  road_noise(strands * GRASS_STRAW_FINE_RATIO, 1.0, strand_footprint * GRASS_STRAW_FINE_RATIO),
  GRASS_STRAW_FINE_WEIGHT);
- float straw_mask = smoothstep(0.4, 0.6, strand);
+ float straw_mask = smoothstep(GRASS_STRAW_EDGE.x, GRASS_STRAW_EDGE.y, strand);
  float straw_cover = amount.y * mix(GRASS_STRAW_GAP, 1.0, straw_mask);
  // The raggedness stays within the room on both sides, so the mean cover is the same near and far.
  float room = min(amount.x, 1.0 - amount.x);
