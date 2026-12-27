@@ -87,10 +87,18 @@ public sealed class ProblemViewTests
         Assert.Equal(2, _flights.Count);
     }
 
+    // CA-H085-4: tools rule 4, "Revalidation" (CA-15 and CA-17b): the view goes to the first difference.
+    [Fact]
+    public void APlanThatDiffers_FliesToTheFirstDifference()
+    {
+        _view.Frame(new ConfirmationOutcome(ConfirmationResult.Differs, 3) { Position = new Mm2(40_000, 41_500) });
+
+        Assert.Equal([(40.0, 41.5)], _flights);
+    }
+
     // CA-H085-4
     [Theory]
     [InlineData(ConfirmationResult.Sent)]
-    [InlineData(ConfirmationResult.Differs)]
     [InlineData(ConfirmationResult.NotSeen)]
     [InlineData(ConfirmationResult.QueryFailed)]
     [InlineData(ConfirmationResult.Returned)]

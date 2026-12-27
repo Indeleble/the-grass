@@ -409,6 +409,52 @@ public sealed class CameraControllerTests
         Assert.NotEqual(left, Desired);
     }
 
+    // Story tools 085 (previa r986): a request to take the view somewhere is ignored while a drag lasts.
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void FlyTo_InTheMiddleOfADrag_IsIgnoredAlsoAfterTheRelease(PointerButton button)
+    {
+        var to = new ScreenPoint(900, 450);
+        Drag(button, Middle, to);
+        var left = Desired;
+
+        _controller.FlyTo(500, 500, reduceMotion: true);
+
+        Assert.Equal(left, Desired);
+
+        _controller.ButtonChanged(button, new ScreenPoint(to.X + 1, to.Y), KeyModifiers.None, down: false);
+        _controller.Tick(Second);
+
+        Assert.Equal(left.PivotX, Desired.PivotX);
+        Assert.Equal(left.PivotZ, Desired.PivotZ);
+    }
+
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void FlyTo_AfterADragIsReleased_Flies(PointerButton button)
+    {
+        Drag(button, Middle, new ScreenPoint(900, 450));
+        _controller.ButtonChanged(button, new ScreenPoint(901, 450), KeyModifiers.None, down: false);
+
+        _controller.FlyTo(500, 500, reduceMotion: true);
+
+        Assert.Equal(500, Desired.PivotX);
+        Assert.Equal(500, Desired.PivotZ);
+    }
+
+    // A button held that has not moved is not a drag yet.
+    [Fact]
+    public void FlyTo_WithAButtonDownThatHasNotMoved_Flies()
+    {
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true);
+
+        _controller.FlyTo(500, 500, reduceMotion: true);
+
+        Assert.Equal(500, Desired.PivotX);
+    }
+
     [Fact]
     public void EffectiveAndClip_ComeFromTheRigAndTheClippingOfItsDistance()
     {
