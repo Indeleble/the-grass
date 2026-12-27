@@ -1,8 +1,6 @@
-using System;
 using System.Linq;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
