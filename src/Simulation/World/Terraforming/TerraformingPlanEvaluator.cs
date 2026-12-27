@@ -126,11 +126,7 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
             result.AddCost(CutCostPrefix + _catalogue.Ids[material.Substrate], material.Volume.CubicCentimetres);
         }
 
-        // A trench always says its stone, none included; a fill only if its batters cut any.
-        if (action == TerraformingAction.Excavate || volumes.Rock.CubicCentimetres > 0)
-        {
-            result.AddCost(StoneCost, volumes.Rock.CubicCentimetres);
-        }
+        result.AddCost(StoneCost, volumes.Rock.CubicCentimetres);
 
         if (action == TerraformingAction.Fill)
         {

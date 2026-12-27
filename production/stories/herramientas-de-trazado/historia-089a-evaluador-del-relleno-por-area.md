@@ -62,7 +62,6 @@ Nada en el estado. Sin soak.
 **Decisiones propias**
 - `[PREGUNTA: aplicada la recomendada: donde dos polígonos comparten una celda con cotas distintas, gana la más alta (como en la zanja gana el fondo más bajo)]`
 - `[PREGUNTA: aplicada la recomendada: rellenar no avisa de las celdas que ya están a la cota o por encima; el glosario solo tiene `segment_not_excavated`, de la zanja]`
-- `[PREGUNTA: aplicada la recomendada: un relleno solo lista piedra si sus taludes cortan roca; la zanja la sigue listando aunque sea 0]`
 
 ## Revisión de código
 Autorrevisión de la sesión que implementa (2026-12-27); la revisión independiente antes de integrar sigue pendiente.

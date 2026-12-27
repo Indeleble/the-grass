@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Presentation.Text;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Presentation.Tools;
@@ -22,8 +23,8 @@ public sealed class CostTexts
     // The costs with a text of their own: the id, its text and how many base units make the unit shown.
     private static readonly Dictionary<string, (TextKey Text, decimal UnitSize)> KnownCosts = new(StringComparer.Ordinal)
     {
-        ["road_work"] = (new("tools.summary.cost.road_work"), MillisecondsPerHour),
-        ["road_wood"] = (new("tools.summary.cost.road_wood"), CubicCentimetresPerCubicMetre),
+        [RoadPlanCosts.Work] = (new("tools.summary.cost.road_work"), MillisecondsPerHour),
+        [FootbridgePlan.WoodCost] = (new("tools.summary.cost.road_wood"), CubicCentimetresPerCubicMetre),
         [TerraformingPlanEvaluator.WorkCost] = (new("tools.summary.cost.terraforming_work"), MillisecondsPerHour),
         [TerraformingPlanEvaluator.FillCost] = (new("tools.summary.cost.terraforming_fill"), CubicCentimetresPerCubicMetre),
         [TerraformingPlanEvaluator.StoneCost] =
