@@ -6,8 +6,8 @@ namespace TheGrass.Simulation.Geometry;
 /// <param name="MinRadiusMm">From data/.</param>
 /// <param name="ToleranceMm">From data/.</param>
 /// <param name="MaxReachMm">
-/// How far from the start the split of a curve of over half a turn may be, such as the size of the map. Null for no
-/// bound.
+/// How far from the start the split of a curve of over half a turn may be, such as the size of the map. Measured on
+/// the curve asked for, before an arc tighter than the minimum radius is opened. Null for no bound.
 /// </param>
 public readonly record struct CurveLimits(int MinRadiusMm, int ToleranceMm, int? MaxReachMm = null)
 {
