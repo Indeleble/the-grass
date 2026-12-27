@@ -46,6 +46,12 @@ ATrenchInRed_FliesToItsStroke(withEnter: False): Expected: [Tuple (40, 41)]  Act
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: 3106 de Presentation y 10804 de Simulation (1 omitido), 0 fallos. `dotnet build` sin avisos y `dotnet format --verify-no-changes` limpio. Sin cambios en simulación ni datos: no hay lentas ni soak.
 **Captura** (2026-12-27, juego real con el MCP): un camino que se pisa a sí mismo («1 problema»), cámara alejada con el teclado (`1-antes-mirando-lejos.png`) e Intro (`2-intro-la-vista-va-al-problema.png`): el inicio del camino queda en el centro. No se probó en el juego el segundo clic ni la zanja en rojo (no salió una en rojo); los cubren los tests.
 
+## Revisión de código
+Autorrevisión de la sesión sobre `a08b8cf32..f711119aa` (no sustituye a la revisión independiente previa a la integración, pendiente). Veredicto: APROBADA, sin hallazgos.
+- Solo `Presentation` y `Game`; la simulación, `data/` y el guardado no cambian.
+- `ProblemView` no reserva memoria por fotograma; el delegado de `ValleyView` se crea una vez al montar.
+- TDD: el commit de tests precede al de la implementación; `8411c361b` corrige un test que no elegía la subherramienta Excavar.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
