@@ -1,13 +1,13 @@
 # Historia 088e: Cancelar el último encargo de terreno, la lógica (que no se quede sin salida)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (va tras 088c)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r921-088e
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24 (partida: el botón y los costes pasan a la 088e2)
+> **Última actualización**: 2026-12-27 (implementada; antes, 2026-12-24: el botón y los costes pasan a la 088e2)
 
 ## Decisión tomada (usuario, 2026-12-24)
 En H3 (modo de validación, sin colonos) **sí se puede cancelar una zanja confirmada**. Se cancela solo el último encargo de la herramienta y solo mientras siga sin terminar, aunque haya empezado; se cancela al pulsar, sin diálogo; lo hecho se queda (no se rellena solo); un encargo terminado no se cancela. Acequias y edificios no cambian, y con obras y colonos no cambia nada. Motivo: una zanja que se mete en el agua se quedaba a medias para siempre y no dejaba volver a excavar en ese sitio.
@@ -27,13 +27,13 @@ En H3 (modo de validación, sin colonos) **sí se puede cancelar una zanja confi
 - `TerrainPlanController.cs` tiene 424 líneas: la lógica nueva va a `TerrainOrderCancel.cs`; en el controlador solo se enlaza.
 
 ## Criterios de aceptación
-- [ ] `TerrainOrderCancel` recuerda el último encargo confirmado y aceptado: solo su `ResultValue`. Test antes que la implementación (aserción que falla: tras una confirmación aceptada, `CanCancel` sigue en `false`).
-- [ ] `CanCancel` es `true` mientras ese encargo salga como sin terminar en la publicación más reciente, y `false` si ya no sale así, no hay encargo o ya se pidió cancelar. La publicación no distingue el cierre: en ese paso el dueño rechaza.
-- [ ] `Cancel()` envía exactamente un `CancelWorkOrderCommand` por `OrderTracker` con un id de herramienta propio (`terrain_cancel`), nombrando ese encargo, y deja `CanCancel` en `false`; si no se puede cancelar, no envía nada.
-- [ ] Un rechazo del dueño deja en el estado de `TerrainToolFeed` la clave `tools.cancel.rejected` (en `en` y `es`) hasta la siguiente confirmación o el siguiente cambio del plano.
-- [ ] `TerrainToolFeed` expone `CanCancel` y `Cancel` con la herramienta abierta (`false` y nada con ella cerrada), y `Frame` devuelve `true` cuando cambia `CanCancel` o el rechazo aunque el plano no cambie.
-- [ ] `CancelWorkOrderCommand` y `WorkOrderId` se añaden a la lista de `ArchitectureTests.cs` en el commit del test que los nombra.
-- [ ] Cruce (práctica 5; test de caracterización en `Simulation.Tests`, con agua real): una zanja con un corte Bajo agua se cancela, pasan los pasos del cierre y las mismas celdas vuelven a ser construibles (sin `overlaps_work_order`). Incluye un plano de dos trazos en un solo encargo, con los tramos de uno terminados y los del otro no, cancelado con ese único id.
+- [x] `TerrainOrderCancel` recuerda el último encargo confirmado y aceptado: solo su `ResultValue`. Test antes que la implementación (aserción que falla: tras una confirmación aceptada, `CanCancel` sigue en `false`). — `AnAcceptedConfirmation_CanBeCancelled`, `TheLastAcceptedConfirmation_IsTheOneCancelled`, `ARejectedConfirmation_LeavesTheOneAcceptedBefore`
+- [x] `CanCancel` es `true` mientras ese encargo salga como sin terminar en la publicación más reciente, y `false` si ya no sale así, no hay encargo, ya se pidió cancelar o hay otra confirmación revalidándose o en cola (regla 6: ese ya no es el último; si se rechaza, vuelve a `true`). — `WithAnotherOrderQueued_…`, `WhileAConfirmationIsRevalidated_…` La publicación no distingue el cierre: en ese paso el dueño rechaza. — `AnOrderThatIsNoLongerUnfinished_CannotBeCancelled`, `WithNothingConfirmed_ThereIsNothingToCancel`, `Cancel_SendsOneCommandWithAToolIdOfItsOwn`
+- [x] `Cancel()` envía exactamente un `CancelWorkOrderCommand` por `OrderTracker` con un id de herramienta propio (`terrain_cancel`), nombrando ese encargo, y deja `CanCancel` en `false`; si no se puede cancelar, no envía nada. — `Cancel_SendsOneCommandWithAToolIdOfItsOwn`
+- [x] Un rechazo del dueño deja en el estado de `TerrainToolFeed` la clave `tools.cancel.rejected` (en `en` y `es`) hasta la siguiente confirmación o el siguiente cambio del plano. — `ARejectedCancel_IsSaidInTheStatus`, `TheRejectionOfACancel_GoesWithTheNext…` (2), `TheTextOfARejectedCancel_IsInEachLanguage`
+- [x] `TerrainToolFeed` expone `CanCancel` y `Cancel` con la herramienta abierta (`false` y nada con ella cerrada), y `Frame` devuelve `true` cuando cambia `CanCancel` o el rechazo aunque el plano no cambie. — `WithTheToolClosed_NothingIsCancelled`, `ARejectedCancel_IsSaidInTheStatus`
+- [x] `CancelWorkOrderCommand` y `WorkOrderId` se añaden a la lista de `ArchitectureTests.cs` en el commit del test que los nombra. — `Presentation_ReadsNoWorkingStateOfTheSimulation`
+- [x] Cruce (práctica 5; test de caracterización en `Simulation.Tests`, con agua real): una zanja con un corte Bajo agua se cancela, pasan los pasos del cierre y las mismas celdas vuelven a ser construibles (sin `overlaps_work_order`). Incluye un plano de dos trazos en un solo encargo, con los tramos de uno terminados y los del otro no, cancelado con ese único id. — `CancelTrenchFromTheRiverTests` (lento)
 
 ## Archivos
 Producción: 5 (contados contra `a39f5a14`).
@@ -64,8 +64,32 @@ Nada en la simulación: el comando de cancelar ya existe. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainOrderCancel" -m:1` — 12 de 12 fallan, con las firmas vacías:
+- `AnAcceptedConfirmation_CanBeCancelled`: `Assert.True() Failure · Expected: True · Actual: False`.
+- Los que cancelan: `System.NotImplementedException` en `TerrainToolFeed.Cancel()`.
+- `TheTextOfARejectedCancel_IsInEachLanguage(en, es)`: `'tools.cancel.rejected' has no text`.
+
+El de cruce (`CancelTrenchFromTheRiverTests`) es de caracterización: no tiene fallo inicial.
+**Verde final** (2026-12-27):
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: presentación 2785 de 2785; simulación 10694 superados, 1 omitido, 0 fallos (este proyecto, en una segunda llamada: la primera no pudo compilarlo porque el `testhost` del hook tenía la carpeta bloqueada).
+- `-c Release`: `Category=Slow&FullyQualifiedName~Tools` (presentación) 4 de 4; `CancelTrenchFromTheRiverTests` y las de arquitectura, en verde.
+- `dotnet format --verify-no-changes`: sin cambios. `comprobar-premisas`: sin hallazgos. Sin cambios en `src/Simulation` ni en datos que entren en el hash: sin soak.
+- Tras el último commit de tests (usings y un comentario): los 12 de `TerrainOrderCancel` y el de cruce, en verde.
+
+**Arreglos de la previa (M1 y m1)**, 2026-12-27:
+- Fallo inicial: 3 de 15 en `TerrainOrderCancelTests`. Los dos de M1, `Assert.DoesNotContain() Failure` (se enviaba `CancelWorkOrderCommand`); el de m1, `Expected: tools.terrain_reason.overlaps_work_order · Actual: tools.cancel.rejected`.
+- Verde final: `FullyQualifiedName~Presentation.Tests.Tools`, 924 de 924.
+
+**Decisiones propias**:
+- El rechazo de una cancelación pedida antes de la última confirmación no se muestra nunca.
+- Con la cancelación ya pedida, `CanCancel` sigue en `false` aunque el dueño la rechace (no hay reintento; el único motivo de rechazo es que ya no se puede).
+- El rechazo de la cancelación tiene preferencia en `Status` sobre lo que diga la última confirmación, y se quita al pulsar «Confirmar» aunque no se envíe nada.
+- Textos: «Not cancelled: that work can no longer be cancelled» / «No cancelado: esa obra ya no se puede cancelar».
+
+**Deuda**: `comprobar-deuda -Rama` solo señala TD-479 (CARPETA, `tests/Simulation.Tests/Architecture`); su disparador no se cumple: no se toca la regla de los lectores ni se añade ninguno.
+
+## Revisión de código
+Pendiente de la revisión independiente (`previa-r921-088e.md`), obligatoria antes de integrar. Esta sesión solo ha pasado los filtros sin modelo de «Verde final».
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
