@@ -47,6 +47,10 @@ public sealed class TerrainPlanController
     private long _askedVersion = -1;
     private CaptureSignature _askedSignature;
     private bool _stale;
+    private TerraformingPlan? _askedPlan;
+
+    // The last answer of an older version looked at, and what it is worth for the plan of Version.
+    private (int Version, PreviewResult? Answer, PreviewResult? Carried) _carried;
 
     // The region declared for the plan and the one the last publication taken was built for.
     private ImmutableArray<int> _region = [];
@@ -88,7 +92,7 @@ public sealed class TerrainPlanController
     /// <summary>The answer to the plan as it is now, with any sub-tool: the plan is drawn also outside the excavation,
     /// where it is not asked about again. Null while it is not here.</summary>
     public PreviewResult? View =>
-        !Strokes().IsEmpty && _seen.Current is { } answer && answer.Version == Plan.Version ? answer : null;
+        !Strokes().IsEmpty && _seen.Current is { } answer ? OfThePlanNow(answer) : null;
 
     /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
     public ConfirmationOutcome? Outcome => _confirmation.Outcome;
@@ -187,7 +191,27 @@ public sealed class TerrainPlanController
     {
         _askedVersion = Plan.Version;
         _askedSignature = _capture.Signature(_chunks.AsSpan());
-        _seen.Request(ToolId, Plan.Version, Assemble()!, LatestCapture());
+        _askedPlan = Assemble()!;
+        _seen.Request(ToolId, Plan.Version, _askedPlan, LatestCapture());
+    }
+
+    // Leaving a sub-tool ends the stroke in progress: a new version of the plan that asks for the same work, and outside
+    // the excavation nothing asks again. Its answer is given for the version it is now; the same one while nothing
+    // changes, so that nothing is drawn again.
+    private PreviewResult? OfThePlanNow(PreviewResult answer)
+    {
+        if (answer.Version == Plan.Version)
+        {
+            return answer;
+        }
+
+        if (_carried.Version != Plan.Version || !ReferenceEquals(_carried.Answer, answer))
+        {
+            var sameWork = answer.Version == _askedVersion && _askedPlan is { } asked && asked.Equals(Assemble());
+            _carried = (Plan.Version, answer, sameWork ? answer.ForVersion(Plan.Version) : null);
+        }
+
+        return _carried.Carried;
     }
 
     private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
@@ -222,6 +246,12 @@ public sealed class TerrainPlanController
             _strokes = [.. seen.Where(stroke => stroke.Points.Count > 1)];
             _chunks = ChunksOf(seen);
             _strokesVersion = Plan.Version;
+
+            // A plan that was emptied, as when it is sent, is calculated again if it comes back.
+            if (_strokes.IsEmpty)
+            {
+                _askedPlan = null;
+            }
         }
 
         return _strokes;

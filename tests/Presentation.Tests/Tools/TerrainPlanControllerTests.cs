@@ -145,11 +145,10 @@ public partial class TerrainPlanControllerTests
     {
         _game.Publish();
         _game.Draw();
-        _game.Draw(z: 61);
         Controller.Frame();
         _game.ChooseSubTool(SubTool.Fill);
 
-        _game.Plan.Undo();
+        _game.Draw(z: 61);
         Controller.Frame();
 
         Assert.Null(Controller.View);
