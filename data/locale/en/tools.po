@@ -362,14 +362,14 @@ msgid "tools.discard_marks.title"
 msgstr "Remove the deletion marks"
 
 msgid "tools.discard_marks.question"
-msgstr "The sections will no longer be marked. No road will be deleted."
+msgstr "The marked sections will lose their mark and stay as they are."
 
 msgid "tools.discard_marks.keep"
 msgstr "Keep marks"
 
 #. Something marked to be deleted lost its mark on its own. 'count' is the number of sections.
 msgid "tools.status.lost_marks"
-msgstr "{count, plural, one {{count, number} section is no longer marked: it is gone or cannot be removed now} other {{count, number} sections are no longer marked: they are gone or cannot be removed now}}"
+msgstr "{count, plural, one {{count, number} section lost its deletion mark because it changed} other {{count, number} sections lost their deletion mark because they changed}}"
 
 #. Names of the earths and of the wall materials, as the cost gives them.
 msgid "substrates.gravel.name"

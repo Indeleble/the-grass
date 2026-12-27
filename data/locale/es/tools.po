@@ -362,14 +362,14 @@ msgid "tools.discard_marks.title"
 msgstr "Quitar las marcas de borrar"
 
 msgid "tools.discard_marks.question"
-msgstr "Los tramos dejarán de estar marcados. No se borrará ningún camino."
+msgstr "Los tramos marcados perderán la marca y se quedarán como están."
 
 msgid "tools.discard_marks.keep"
 msgstr "Conservar marcas"
 
 #. Algo de lo marcado para borrar perdió la marca solo. 'count' es el número de tramos.
 msgid "tools.status.lost_marks"
-msgstr "{count, plural, one {{count, number} tramo ya no está marcado: no existe o ahora no se puede quitar} other {{count, number} tramos ya no están marcados: no existen o ahora no se pueden quitar}}"
+msgstr "{count, plural, one {{count, number} tramo ha perdido la marca de borrar porque ha cambiado} other {{count, number} tramos han perdido la marca de borrar porque han cambiado}}"
 
 #. Nombres de las tierras y de los materiales de muro, como los da el coste.
 msgid "substrates.gravel.name"
