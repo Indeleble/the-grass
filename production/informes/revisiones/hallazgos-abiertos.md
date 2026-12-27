@@ -351,4 +351,4 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 
 | Id | Gravedad | Hallazgo | Destino | Estado |
 |---|---|---|---|---|
-| Z1 | medio (sin reproducir) | `TrenchSight.Refresh()` solo se llama al cambiar de idioma: si una obra cambia el terreno con el plano de zanja y el cursor quietos, la banda conservaría el suelo anterior (visto en el código, sin probar en el juego) | Probar en el juego al montar la 088d3b (que ya conecta esa señal para el muro); si se confirma, historia de arreglo | Abierto |
+| Z1 | medio (sin reproducir) | `TrenchSight.Refresh()` solo se llama al cambiar de idioma: si una obra cambia el terreno con el plano de zanja y el cursor quietos, la banda conservaría el suelo anterior (visto en el código, sin probar en el juego) | Herramientas 088d3b2: probar en el juego y, si se confirma, arreglar en la misma rama | Abierto |
