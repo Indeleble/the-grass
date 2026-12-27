@@ -42,6 +42,10 @@ public sealed record PreviewResult
 
     public bool Succeeded => Error is null;
 
+    /// <summary>The same answer for a later version of the plan that asks for the same work.</summary>
+    public PreviewResult ForVersion(long version) =>
+        new(PlanId, version, CaptureStep, Evaluation, Fingerprint, Error);
+
     public static PreviewResult Success(string planId, long version, long captureStep, PlanEvaluation evaluation)
     {
         ArgumentNullException.ThrowIfNull(evaluation);

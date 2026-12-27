@@ -4,7 +4,6 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Text;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
@@ -187,17 +186,21 @@ public sealed class PlanMarkModel
         }
     }
 
-    // The marks of a pending plan keep their class and place; only the first says anything. Made again when the marks
-    // they come from are.
+    // Made again when the marks they come from are.
     private IReadOnlyList<PlanMark> PendingMarks()
     {
         if (!ReferenceEquals(_pending.Of, _marks))
         {
-            _pending = (_marks, [.. _marks.Select((mark, index) => mark with { Texts = index == 0 ? PendingTexts : [] })]);
+            _pending = (_marks, AsPending(_marks));
         }
 
         return _pending.Marks;
     }
+
+    /// <summary>The marks of a pending plan, of any tool: they keep their class and place, and only the first says
+    /// anything.</summary>
+    internal static IReadOnlyList<PlanMark> AsPending(IReadOnlyList<PlanMark> marks) =>
+        [.. marks.Select((mark, index) => mark with { Texts = index == 0 ? PendingTexts : [] })];
 
     private void Refresh()
     {

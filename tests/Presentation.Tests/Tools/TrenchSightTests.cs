@@ -66,17 +66,134 @@ public class TrenchSightTests
         Assert.DoesNotContain(UndugKey, drawing.Marks.SelectMany(mark => mark.Texts));
     }
 
+    // CA-H096-2: the plan of the open tool is seen as a plan with every sub-tool (rule 7).
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void WithAnotherSubTool_ThePlanStays_WithItsClassAndWarnings(int subTool)
+    {
+        TraceUndug();
+        _sight.TakeDrawing();
+
+        _selector.SelectSubTool(subTool);
+        _sight.ShowResult(UndugAnswer());
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.False(drawing.IsPending);
+        Assert.Equal(PlanMarkClass.Buildable, Assert.Single(drawing.Marks).Class);
+        Assert.NotEmpty(drawing.Pieces.Pieces);
+        Assert.Single(drawing.Warnings);
+    }
+
+    // CA-H096-2: the ghost is only of the excavation.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void WithAnotherSubTool_TheGhostGoes(int subTool)
+    {
+        _plan.PlacePoint(5, 5);
+        var cursor = new Vector3(11f, 0f, 5f);
+        _sight.TakeGhost(cursor);
+
+        _selector.SelectSubTool(subTool);
+
+        Assert.Empty(_sight.TakeGhost(cursor)!.Pieces);
+    }
+
+    // Nothing is calculated outside the excavation: a plan that changed there is not said to be calculating.
     [Fact]
-    public void WithAnotherSubTool_NothingIsDrawn()
+    public void WithAnotherSubTool_AChangedPlanHasNoClassAndSaysNothing()
+    {
+        Trace();
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        _plan.FinishStroke();
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, new PlanEvaluation()));
+        _selector.SelectSubTool(3);
+
+        _plan.Undo();
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.All(drawing.Marks, mark => Assert.Equal(PlanMarkClass.Unknown, mark.Class));
+        Assert.Empty(drawing.Marks.SelectMany(mark => mark.Texts));
+    }
+
+    // CA-H096-1, and CA-H096-2: whatever the last sub-tool of the terrain was.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void FromTheRoads_TheTrenchIsPending_WithItsClassOneTextAndNoWarnings(int lastSubTool)
+    {
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        _plan.FinishStroke();
+        Trace();
+        var evaluation = new PlanEvaluation();
+        var undug = new PlanReason(TerraformingPlanEvaluator.SegmentNotExcavated, 116);
+        evaluation.AddPart(PlanPartClass.Buildable, undug);
+        evaluation.AddPart(PlanPartClass.NotBuildable, undug);
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
+        _selector.SelectSubTool(lastSubTool);
+        _sight.TakeDrawing();
+
+        _selector.Select(ToolKind.Roads);
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.True(drawing.IsPending);
+        Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.NotBuildable], drawing.Marks.Select(mark => mark.Class));
+        Assert.Equal([new TextKey("tools.mark.pending_plan")], drawing.Marks.SelectMany(mark => mark.Texts));
+        Assert.NotEmpty(drawing.Marks[0].Texts);
+        Assert.NotEmpty(drawing.Pieces.Pieces);
+        Assert.Empty(drawing.Warnings);
+    }
+
+    // CA-H096-1
+    [Fact]
+    public void FromTheRoads_ThereIsNoGhost()
+    {
+        _plan.PlacePoint(5, 5);
+        var cursor = new Vector3(11f, 0f, 5f);
+        _sight.TakeGhost(cursor);
+
+        _selector.Select(ToolKind.Roads);
+        var gone = _sight.TakeGhost(cursor);
+
+        Assert.NotNull(gone);
+        Assert.Empty(gone.Pieces);
+    }
+
+    // CA-H096-3
+    [Fact]
+    public void GoingToTheRoadsAndBack_GivesANewDrawingEachTime()
     {
         Trace();
         _sight.TakeDrawing();
 
-        _selector.SelectSubTool(1);
-        var drawing = _sight.TakeDrawing();
+        _selector.Select(ToolKind.Roads);
+        var faint = _sight.TakeDrawing();
+        var unchanged = _sight.TakeDrawing();
+        _selector.Select(ToolKind.Terrain);
+        var back = _sight.TakeDrawing();
 
-        Assert.NotNull(drawing);
-        Assert.Empty(drawing.Marks);
+        Assert.NotNull(faint);
+        Assert.True(faint.IsPending);
+        Assert.Null(unchanged);
+        Assert.NotNull(back);
+        Assert.False(back.IsPending);
+        Assert.Null(_sight.TakeDrawing());
+    }
+
+    // CA-H096-4
+    [Fact]
+    public void FromTheRoads_WithNothingTraced_ThereIsNoMark()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        Assert.Empty(_sight.TakeDrawing()!.Marks);
     }
 
     // Rule 7 of the layout tools: with no tool open, no unconfirmed plan is seen.
@@ -201,10 +318,15 @@ public class TrenchSightTests
     private void TraceUndug()
     {
         Trace();
+        _sight.ShowResult(UndugAnswer());
+    }
+
+    private PreviewResult UndugAnswer()
+    {
         var evaluation = new PlanEvaluation();
         evaluation.AddPart(
             PlanPartClass.Buildable, new PlanReason(TerraformingPlanEvaluator.SegmentNotExcavated, 116));
-        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
+        return PreviewResult.Success("trench", _plan.Version, 1, evaluation);
     }
 
     private void Trace()

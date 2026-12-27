@@ -43,7 +43,8 @@ public sealed class TerrainToolFeed : ISimulationView
 
     public GameStatePublication GameState => _view.GameState;
 
-    /// <summary>The answer to the plan as it is now, for the drawing; null while it calculates.</summary>
+    /// <summary>The answer to the plan as it is now, for the drawing; null while it calculates, and outside the
+    /// excavation also if the plan changed, when nothing calculates.</summary>
     public PreviewResult? Result => _controller.View;
 
     /// <summary>The last answer the panel shows; while calculating, the previous one stays. None with the tool closed.

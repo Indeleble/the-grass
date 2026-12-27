@@ -14,11 +14,16 @@ public sealed record TrenchWarning(Vector2 Metres, string Text);
 
 /// <summary>What is drawn of the trench plan: its marks, the pieces of its bands and its warnings.</summary>
 public sealed record TrenchDrawing(
-    IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, IReadOnlyList<TrenchWarning> Warnings);
+    IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, IReadOnlyList<TrenchWarning> Warnings)
+{
+    /// <summary>The plan is that of another tool than the open one: all but its text is drawn faint.</summary>
+    public bool IsPending { get; init; }
+}
 
 /// <summary>
-/// What the terrain tool shows of a trench while it excavates (story 088c): the plan as <see cref="TrenchMarks"/> draws
-/// it, its warnings, the ghost up to the cursor and the width and depth next to it. It gives each only when it changes.
+/// What is shown of a trench plan (story 088c): the plan as <see cref="TrenchMarks"/> draws it and its warnings while the
+/// terrain tool is open, faint and pending while another is (story 096); and, while it excavates, the ghost up to the
+/// cursor and the width and depth next to it. It gives each only when it changes.
 /// </summary>
 public sealed class TrenchSight(
     ToolSelector selector, GridShape shape, TerrainTool tool, ITextCatalogue catalogue, QuantityFormatter quantities)
@@ -38,7 +43,7 @@ public sealed class TrenchSight(
     private readonly TrenchMarks _marks = new(shape);
     private PreviewResult? _result;
     private bool _stale = true;
-    private int _drawnVersion = -1;
+    private (int Version, bool Pending) _drawn = (-1, false);
     private (int Version, Mm2 Cursor)? _drawnGhost;
     private (int WidthMm, int Depth, string Text)? _size;
 
@@ -60,7 +65,12 @@ public sealed class TrenchSight(
     }
 
     // With no tool open no unconfirmed plan is seen (layout tools, rule 7); the plan itself stays.
-    private bool Excavates => _selector.Active is not null && tool.Options.SubTool == SubTool.Excavate;
+    private bool Seen => _selector.Active is not null;
+
+    // Rule 7 too: the plan of another tool than the open one is faint and only says that it is pending.
+    private bool Pending => _selector.Active is { } active && active != ToolKind.Terrain;
+
+    private bool Excavates => _selector.Active == ToolKind.Terrain && tool.Options.SubTool == SubTool.Excavate;
 
     /// <summary>What the preview answered for the plan; null while it calculates.</summary>
     public void ShowResult(PreviewResult? result) => (_result, _stale) = (result, true);
@@ -68,23 +78,33 @@ public sealed class TrenchSight(
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _size) = (true, null);
 
-    /// <summary>The plan to draw, empty with another sub-tool; null while what is drawn is still right.</summary>
+    /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right.</summary>
     public TrenchDrawing? TakeDrawing()
     {
-        var version = Excavates ? tool.Plan.Version : -1;
-        if (!_stale && version == _drawnVersion)
+        var wanted = (Version: Seen ? tool.Plan.Version : -1, Pending);
+        if (!_stale && wanted == _drawn)
         {
             return null;
         }
 
-        (_stale, _drawnVersion) = (false, version);
-        IEnumerable<PlanStroke> strokes = Excavates ? PlanConfirmation.StrokesSeen(tool.Plan) : [];
-        var result = _result?.Version == version ? _result : null;
+        (_stale, _drawn) = (false, wanted);
+        IEnumerable<PlanStroke> strokes = Seen ? PlanConfirmation.StrokesSeen(tool.Plan) : [];
+        var result = _result?.Version == wanted.Version ? _result : null;
         var set = _marks.Of(PlanOf(strokes.Where(stroke => stroke.Points.Count > 1)), result);
+        return wanted.Pending
+            ? new TrenchDrawing(PlanMarkModel.AsPending(set.Marks), set.Pieces, []) { IsPending = true }
+            : new TrenchDrawing(MarksOf(set.Marks, result), set.Pieces, WarningsOf(set.Marks, result));
+    }
 
-        // The warning of an undug stretch carries a number, which the text of a mark cannot take: it goes apart.
-        var marks = set.Marks.Select(mark => mark with { Texts = [.. mark.Texts.Where(key => key != UndugKey)] });
-        return new TrenchDrawing([.. marks], set.Pieces, WarningsOf(set.Marks, result));
+    // The warning of an undug stretch carries a number, which the text of a mark cannot take: it goes apart. And with no
+    // answer outside the excavation nothing is calculating it, so nothing says so.
+    private List<PlanMark> MarksOf(IReadOnlyList<PlanMark> marks, PreviewResult? result)
+    {
+        var silent = result is null && !Excavates;
+        return [.. marks.Select(mark => mark with
+        {
+            Texts = silent ? [] : [.. mark.Texts.Where(key => key != UndugKey)],
+        })];
     }
 
     /// <summary>The ghost from the last point to the ground under the cursor; null while it does not change.</summary>

@@ -111,10 +111,64 @@ public partial class TerrainPlanControllerTests
         Controller.Confirm();
         Controller.Frame();
 
-        Assert.Null(Controller.View);
+        // CA-H096-2: the answer to the plan stays for its drawing.
+        Assert.NotNull(Controller.View);
+        Assert.False(Controller.HasEvaluatedPlan);
         Assert.Null(Controller.Outcome);
         Assert.Empty(_game.Inbox.Submitted);
         Assert.Equal(PlanState.Planned, _game.Plan.State);
+    }
+
+    // CA-H096-2: leaving the excavation ends the stroke in progress, which is a new version of the same work.
+    [Fact]
+    public void LeavingWithAStrokeInProgress_KeepsTheAnswer_ForTheVersionItIsNow()
+    {
+        _game.Publish();
+        _game.Plan.PlacePoint(40, 41);
+        _game.Plan.PlacePoint(50, 41);
+        Controller.Frame();
+        var asked = Controller.View!;
+
+        _game.ChooseSubTool(SubTool.Fill);
+        Controller.Frame();
+
+        Assert.True(_game.Plan.Version > asked.Version);
+        Assert.NotNull(Controller.View);
+        Assert.Equal(_game.Plan.Version, Controller.View.Version);
+        Assert.Same(asked.Evaluation, Controller.View.Evaluation);
+        Assert.Same(Controller.View, Controller.View);
+    }
+
+    // CA-H096-2: a plan that asks for other work has no class until it is asked about again.
+    [Fact]
+    public void ChangedOutsideTheExcavation_HasNoAnswer()
+    {
+        _game.Publish();
+        _game.Draw();
+        Controller.Frame();
+        _game.ChooseSubTool(SubTool.Fill);
+
+        _game.Draw(z: 61);
+        Controller.Frame();
+
+        Assert.Null(Controller.View);
+    }
+
+    // CA-H096-2: an answer on its way when the player leaves is taken by the frame of a closed tool.
+    [Fact]
+    public void AnAnswerThatArrivesWithTheToolClosed_IsKeptForTheDrawing()
+    {
+        var game = new TerrainHarness(holdTheView: true);
+        game.Publish();
+        game.Draw();
+        game.Controller.Frame();
+        Assert.Null(game.Controller.View);
+
+        game.Selector.Select(ToolKind.Roads);
+        game.FinishTheHeldQuery();
+        game.Controller.PollConfirmation();
+
+        Assert.NotNull(game.Controller.View);
     }
 
     // CA-14 (terrain): the literal command of the revalidated capture, here over ground that rose one metre.
