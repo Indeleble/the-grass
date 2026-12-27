@@ -258,7 +258,7 @@ public sealed class RoadNetworkPublisherTests
     public void Publish_AfterALoad_SharesTheLoadedNetwork()
     {
         var types = new RoadTypes();
-        var loaded = RoadNetwork.Create(Chunks, Chunks, ChunkSideMm, types);
+        var loaded = RoadNetwork.Create(Chunks, Chunks, ChunkSideMm, types, RoadRulesOfData.Rules);
         var registry = new PublisherRegistry();
         registry.Register(new RoadNetworkPublisher(loaded));
         Assert.Empty(PublishOn(registry).Sections);
