@@ -1,12 +1,13 @@
 # Historia 068b: Las curvas de dos quiebros muy juntos bajan del radio mínimo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2026-12-24; 5 archivos de producción)
+> **Estado**: En curso (2026-12-27, r974)
+> **Rama**: sesion/r974-068b
 > **Capa**: Simulación (redondeo y evaluador de caminos)
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-27
 
 ## Contexto
 **Decisión del usuario (2026-12-24): «Curvas sin limite»** (`interfaz/herramientas-de-trazado`, regla 11, «Dos quiebros muy juntos»; `logistica/caminos`, regla 2): si las curvas de radio mínimo de dos quiebros seguidos no caben en el tramo que comparten, las dos bajan del radio mínimo lo que haga falta, sin tope, y el plano se puede construir. Solo en ese caso.
@@ -51,3 +52,11 @@ Modos curva y libre (`StrokeFitting.cs`), mover un nodo en Editar y la esquina i
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Evidencias
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TightKinksTests|FullyQualifiedName~TightStraight|FullyQualifiedName~StraightStrokeTests|FullyQualifiedName~RoadPlanLimitsTests" -m:1`: 30 fallan, 66 pasan.
+```
+TwoKinksWithoutRoom_ShareTheLegWithArcsOfOneRadius: Expected: [False, True, True, False], Actual: [False, False, False]
+KinksWithoutRoomForTheirArcs_AreBuiltHoweverThePlanIsWritten(name: "smallest"): Assert.Empty() Failure: Collection: ["min_radius", "min_radius"]
+TwoKinksCloserThanTheirCuts_AreBuilt(offsetMm: -10): Expected: Buildable, Actual: NotBuildable
+```

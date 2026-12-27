@@ -159,19 +159,20 @@ public sealed class RoadPlanLimitsTests
         Assert.Equal(PlanPartClass.Buildable, part.Class);
     }
 
-    // CA-H039-8: two right turns closer than the sum of the reaches of their arcs are left as drawn and rejected.
+    // CA-H039-8 and story 068b: two right turns closer than the sum of the reaches of their arcs share the leg between
+    // them, with arcs under the minimum radius, and are built.
     [Theory]
-    [InlineData(0, PlanPartClass.Buildable)]
-    [InlineData(-1, PlanPartClass.NotBuildable)]
-    public void TwoKinksCloserThanTheirCuts_AreRejected(int offsetMm, PlanPartClass expected)
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(-10)]
+    public void TwoKinksCloserThanTheirCuts_AreBuilt(int offsetMm)
     {
         var apart = (2 * StraightStrokeTests.ReachOfARightTurn()) + offsetMm;
         Mm2[] points = [new(80_000, 100_000), new(100_000, 100_000), new(100_000, 100_000 + apart), new(120_000, 100_000 + apart)];
 
         var part = Single(new RoadPlanSection(StraightStroke.Round(points, Wide, StrokeLimits)!.Stroke, Wide));
 
-        Assert.Equal(expected, part.Class);
-        Assert.All(part.Reasons, reason => Assert.Equal(RoadPlanReasons.MinRadius, reason.Code));
+        Assert.Equal(PlanPartClass.Buildable, part.Class);
     }
 
     // Previa r457 S1: turns of 1.0° to 3.0°, by tenths, between legs of 20 m: what the rounding gives always builds,
