@@ -4,9 +4,11 @@
 > Diff: `main...sesion/r946-089a`, `6eff37d22`..`b3107ff53` (5 commits, 5 archivos; producción 2)
 > Sin compilar ni pasar tests, por encargo: todo sale de leer el código. El verde es el que declara la ficha.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 1 (el hallazgo 2)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `94d13bec3` cierra los dos; 120 tests de `Simulation` y 24 de `CostTexts` según la sesión. Aprobada.
 
 La regla del relleno está bien. Lo que falla es la decisión de la piedra, que describe algo que el código no hace, y unos literales duplicados. Los dos arreglos son pequeños.
 
