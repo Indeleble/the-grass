@@ -3,10 +3,23 @@
 Revisor: r963, solo lectura, 2026-12-27. Diff `main...sesion/r962-089b1`, punta `28d76b83c`. Sin compilar ni pasar tests: build, formato y baterías son los que declara la ficha. Los escenarios salen de seguir el código a mano, no de ejecutarlo.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 0 (aparte de los tres hallazgos, que se arreglan en la rama)
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 0 (aparte del hallazgo 4, que se arregla en la rama)
 
-## Hallazgos
+## Repaso de los arreglos (r966, 2026-12-27)
+Solo lectura, `28d76b83c..3fab585b7` (`806370eb9` test, `3fab585b7` arreglo). Sin compilar, sin pasar tests ni scripts: los resultados son los que declara la ficha y los escenarios salen de leer el código.
+- **1, cerrado.** `Return` sobre un plano vacío pone la cota de su última área, y deshacer y rehacer la llevan. La variante del vértice quitado por debajo también da la cota de A. Los dos escenarios tienen test. Queda el caso 4.
+- **2, cerrado.** Un cambio de cota solo actúa sobre el paso que puso la cota en vigor (`_origin`): deshacerlo tras «volver» ya no da el salto. Con test, también al rehacer.
+- **3, cerrado.** Hay test de deshacer y rehacer una reapertura y del corte de una zanja.
+
+4. **Menor, abierto. Tras quitar el primer vértice por debajo de un plano que volvió, deshacer esa vuelta deja su cota en vigor** (`FillOptions.cs`, `Becoming` con `LevelLeftInPlan`; `ToolPlan.Return`, que no lleva opción si hay contenido). Lo introduce el arreglo del 1: «volver» pone la cota del área devuelta, pero ningún paso la quita cuando esa área se va.
+   - **Escenario a**: C, a 70 m, tiene solo su primer vértice; vuelven A (120 m) y después B (90 m), en dos `Return`. «Volver» quita el vértice y la cota pasa a 90. Deshacer quita B: queda solo A, pero la cota sigue en 90 y la siguiente área nace a 90 m, no a 120 (CA-H089b1-5).
+   - **Escenario b**: un área de un vértice a 90 m se termina y se descarta por pequeña; se pone el primer vértice de otra, a 70 m; vuelve A (120 m); «volver» y deshacer dos veces. El área descartada reaparece a 120 m, no a 90. Antes del arreglo daba 90.
+   - **Alcance**: aún no se da en el juego, porque nadie crea `FillOptions`; sí al montarla, solo con teclas y planos rechazados.
+   - **Arreglo**: al deshacer un `Return`, la cota en vigor tiene que ser la de lo que queda en el plano (a) o la que había antes del vértice quitado (b); rehacerlo tiene que devolver la del área que vuelve. No basta con recuperar la cota al deshacer `StrokeFinished`: no cubre (a) ni el rehacer.
+   - **Test antes**: los dos escenarios, comprobando `Level` y la cota del área siguiente o recuperada, y rehaciendo hasta el final.
+
+## Hallazgos de la primera revisión (cerrados)
 1. **Medio. Un relleno que vuelve no pone su cota en vigor** (`src/Presentation/Tools/ToolPlan.cs:149`, `Return`; `PlanHistory.cs`, `PlanReturned`).
    - **Qué pasa**: `Reopen` pone en vigor la cota del área, pero `Return` solo añade los trazos. `FillOptions.Level` sigue dando la última cota usada, aunque sea de un plano que ya no está.
    - **Escenario**: en pausa, se confirma el área A a 120 m y después la B a 90 m. Al reanudar, la simulación rechaza A y aplica B. A vuelve a un plano vacío: `Level` da 90 m con un plano que solo tiene un área a 120 m, y la siguiente área nace a 90 m, porque `FirstPoint` no lee el suelo si hay contenido.
@@ -46,4 +59,4 @@ Deuda solucionable pendiente: 0 (aparte de los tres hallazgos, que se arreglan e
 - Un plano que vuelve puede mezclar zanja y relleno. Lo recoge la 089b2 (CA-H089b2-7) y hoy no se alcanza.
 
 ## Para la principal
-- El arreglo del 1 es lógica nueva: vía normal, en `r962-089b1`, dentro de sus archivos ya reclamados. La 089b2 espera a que esta rama esté limpia e integrada.
+- El arreglo del 4 es lógica: vía normal, con otro repaso, en `r962-089b1`, dentro de sus archivos ya reclamados. La 089b2 espera a que esta rama esté limpia e integrada.
