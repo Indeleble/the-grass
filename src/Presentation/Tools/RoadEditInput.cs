@@ -18,8 +18,7 @@ public sealed record RoadEditPicking(
     int? FootbridgeTypeId);
 
 /// <summary>
-/// Why something could not be done, to be said next to the cursor: the ids of the texts, which story 141 adds to the
-/// languages.
+/// Why something could not be done, to be said next to the cursor: the ids of the texts.
 /// </summary>
 public static class RoadEditReasons
 {
