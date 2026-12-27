@@ -92,50 +92,21 @@ public sealed class ToolPlan : IToolPlanSlot
     // A point already in the millimetres of the plan.
     internal string? PlacePoint(Mm2 point, Anchor anchor) => Place(point, anchor, default);
 
-    /// <summary>
-    /// Adds an arc from the last point to the resolved end, which is rounded to millimetres here and never again: one
-    /// click, and one step.
-    /// </summary>
-    /// <param name="span">The arc, with its sagitta in millimetres and whether it was opened to the minimum radius.</param>
-    /// <returns>Null, or the id of the reason why the arc was not placed.</returns>
-    /// <exception cref="InvalidOperationException">There is no stroke in progress for the arc to start from.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// An arc over half a turn, which has to be split before it is placed (ADR-0016 D3).
-    /// </exception>
-    public string? PlaceArc(double endXMetres, double endZMetres, PlanSpan span, Anchor anchor = default)
+    // The one or two parts of a curve mode from the last point, which the click added as a single step. The join of
+    // two arcs is not a click: the node spacing is asked of the end alone.
+    internal string? PlaceCurve(FittedPart first, FittedPart? second, Anchor endAnchor)
     {
-        if (_content.Current.Count == 0)
-        {
-            throw new InvalidOperationException("An arc starts at the last point of the stroke in progress.");
-        }
-
-        var end = ToMillimetres(endXMetres, endZMetres);
-        if (IsTooClose(_content.Current[^1], end))
-        {
-            return JunctionLimits.NodeSpacingReason;
-        }
-
-        // Called for its check alone: the limit of half the chord is written only there.
-        _ = ArcSampling.ChordCount(_content.Current[^1], end, span.Primitive.SagittaMm);
-
-        return Place(end, anchor, span);
-    }
-
-    // The parts of a curve mode from the last point, which the click added as a single step. The join of two arcs is
-    // not a click: the node spacing is asked of the end alone.
-    internal string? PlaceCurve(CurveFit curve, Anchor endAnchor)
-    {
-        var end = curve[curve.Count - 1].End;
+        var end = second?.End ?? first.End;
         if (RefusalOf(end) is { } reason)
         {
             return reason;
         }
 
-        var first = StepTo(curve[0].End, curve.Count == 1 ? endAnchor : default, SpanOf(curve[0]));
-        Do(curve.Count == 1
-            ? first
-            : new TwoArcsPlaced(
-                first, new PointPlaced(end, endAnchor, SpanOf(curve[1])) { SubTool = _content.CurrentSubTool }));
+        var step = StepTo(first.End, second is null ? endAnchor : default, SpanOf(first));
+        Do(second is { } last
+            ? new TwoArcsPlaced(
+                step, new PointPlaced(end, endAnchor, SpanOf(last)) { SubTool = _content.CurrentSubTool })
+            : step);
         return null;
     }
 

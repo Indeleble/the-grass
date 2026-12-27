@@ -294,6 +294,25 @@ public class RoadToolInputCurveTests
         Assert.Null(_roads.ArmedControl);
     }
 
+    // CA-H051-3: a change of mode drops the gesture, and undoing it gives back the mode but not the control.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ChangingTheModeDropsTheGestureForGood(bool toStraight)
+    {
+        DrawStartInThreePoints();
+        ClickAt(30, 0);
+
+        Assert.True(toStraight ? _input.ToggleCurve() : _input.ToggleThreePoints());
+        var changed = (_roads.ArmedControl, _roads.CurrentStroke.Count);
+        _roads.Undo();
+
+        Assert.Equal((null, 1), changed);
+        Assert.Equal((PlanShape.Curve, CurveGesture.ThreePoints), (Options.Shape, Options.Gesture));
+        Assert.Null(_roads.ArmedControl);
+        Assert.Single(_roads.CurrentStroke);
+    }
+
     // CA-H051-3: the armed click is the gesture's, not the confirmation on the last point.
     [Fact]
     public void WithTheGestureArmedAClickOnTheLastPointDoesNotConfirm()

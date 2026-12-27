@@ -187,7 +187,7 @@ public sealed class RoadToolInput(
     {
         if (fit.HasSolution)
         {
-            plan.PlaceCurve(fit, fit[fit.Count - 1].End == asked ? anchor : default);
+            plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, fit[fit.Count - 1].End == asked ? anchor : default);
         }
     }
 
