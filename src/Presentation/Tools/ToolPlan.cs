@@ -47,9 +47,12 @@ public sealed class ToolPlan : IToolPlanSlot
     public void FollowSubTool(Func<SubTool> active) => _rules.Follow = active;
 
     /// <summary>The sub-tool of what the plan holds; null while it is empty.</summary>
-    public SubTool? SubTool => _content.Current.Count > 0 ? _content.CurrentSubTool
-        : _content.Strokes.Count > 0 ? _content.Strokes[0].SubTool
-        : null;
+    public SubTool? SubTool => _history.Drawn;
+
+    /// <summary>Makes an option of a sub-tool go with its plan: undoing the plan to nothing and doing it again gives the
+    /// option the value it had, not the one chosen meanwhile.</summary>
+    /// <param name="hold">Holds the value as it is, and returns what puts it back.</param>
+    internal void Keep(SubTool subTool, Func<Action> hold) => _history.Keep(subTool, hold);
 
     /// <summary>Whether finishing the stroke would keep it in the plan.</summary>
     public bool WouldKeep(PlanStroke stroke)

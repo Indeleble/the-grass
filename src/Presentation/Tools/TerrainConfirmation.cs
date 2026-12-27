@@ -174,20 +174,23 @@ internal sealed class TerrainConfirmation(
 
     // An order has a single action, so a plan turned down does not join one of another sub-tool in the tool: it waits
     // until the tool is empty. That departs from tools rule 8 only then (user decision, 2026-12-27).
+    // [PREGUNTA: aplicada la recomendada] A wall waits for an empty tool also with a wall in it: a plan has one height and
+    // one crown, so joining would change those of one of the two.
     private void ReturnWaiting()
     {
         var index = 0;
         while (index < _waiting.Count)
         {
             var (strokes, wallHeight, reason) = _waiting[index];
-            if (Plan.HasContent && Plan.SubTool != strokes[0].SubTool)
+            var isWall = strokes[0].SubTool == SubTool.Wall;
+            if (Plan.HasContent && (isWall || Plan.SubTool != strokes[0].SubTool))
             {
                 index++;
                 continue;
             }
 
             _waiting.RemoveAt(index);
-            if (!Plan.HasContent && strokes[0].SubTool == SubTool.Wall)
+            if (isWall)
             {
                 RecallWall(wallHeight);
             }
@@ -197,7 +200,7 @@ internal sealed class TerrainConfirmation(
         }
     }
 
-    // A wall that comes back alone brings its height and its sub-tool; one that joins the wall of the player takes theirs.
+    // A wall comes back alone, with its height and its sub-tool.
     // [PREGUNTA: aplicada la recomendada] Only the wall chooses its sub-tool: a fill or a trench that comes back leaves
     // that of the player, as story 089b2 asks.
     private void RecallWall(int height)

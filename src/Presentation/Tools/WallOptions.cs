@@ -13,7 +13,7 @@ namespace TheGrass.Presentation.Tools;
 public sealed record WallLimits(double HeightStepM, int Material, double MaxHeightM);
 
 /// <summary>
-/// The height of the free wall (stories 088d2), one for the whole plan, and what its strokes are drawn like. Each change
+/// The height of the free wall (story 088d2), one for the whole plan, and what its strokes are drawn like. Each change
 /// of height is a step of the plan (rule 6) and it outlasts the plan. It belongs to the view thread.
 /// </summary>
 public sealed class WallOptions
@@ -38,6 +38,7 @@ public sealed class WallOptions
         // No size and no area: a wall is a line, and its width is that of a cell.
         plan.Register(new StrokeRule(SubTool.Wall));
         plan.FollowSubTool(activeSubTool);
+        plan.Keep(SubTool.Wall, HoldHeight);
     }
 
     /// <summary>The place of the material of the wall among those of the terraforming.</summary>
@@ -59,6 +60,12 @@ public sealed class WallOptions
 
     /// <summary>The stroke to terraform for a stroke of the plan.</summary>
     internal static TerraformingStroke StrokeOf(PlanStroke stroke) => new([.. stroke.Points], GridResolve.CellSizeMm, 0);
+
+    private Action HoldHeight()
+    {
+        var held = Height;
+        return () => Height = held;
+    }
 
     // With a plan of another sub-tool the keys of the wall do nothing to it (rule 6).
     private void SetHeight(int next)
