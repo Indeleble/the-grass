@@ -135,6 +135,48 @@ public class RoadEditControllerTests
         Assert.Equal(EditRoadRejections.NoSuchTarget, _edit.Rejection);
     }
 
+    // CA-H133-9: a footbridge finished with the order in the queue has it turned down, and does not come back.
+    [Fact]
+    public void AnOrderTurnedDown_DoesNotGiveBackWhatCanNoLongerEnd()
+    {
+        var tee = _world.Tee();
+        var deck = _world.Planned(tee.Centre, _world.Node(50, 40), Footbridge);
+        Mark(NodeOf(tee.Centre));
+        _edit.Confirm();
+        _world.Build(deck);
+
+        Publish(TurnedDown(EditRoadRejections.NotEditable));
+
+        Assert.Equal(Ids(tee.West, tee.East, tee.South), _edit.Marked);
+    }
+
+    // CA-H133-10: works in the queue are not marked again when the network changes.
+    [Fact]
+    public void WorksInTheQueue_AreNotMarkedAgainWithAnotherSectionTheyReplace()
+    {
+        var (first, second) = ConfirmTheFirstOfTwoReplaced();
+        Mark(SectionOf(second));
+
+        _world.Built(_world.Node(10, 90), _world.Node(20, 90));
+        Publish();
+
+        Assert.Equal(Ids(second), _edit.Marked);
+        Assert.Equal(0, _edit.LostMarks);
+    }
+
+    // CA-H133-10: nor when another order comes back.
+    [Fact]
+    public void AnOrderTurnedDown_DoesNotGiveBackWorksThatAreInTheQueue()
+    {
+        var (_, second) = ConfirmTheFirstOfTwoReplaced();
+        Mark(SectionOf(second));
+        _edit.Confirm();
+
+        Publish(new CommandOutcome(FakeInbox.TicketOf(2), false, EditRoadRejections.NotEditable, 0));
+
+        Assert.Equal(Ids(second), _edit.Marked);
+    }
+
     // CA-H133-11: the notice stays until the player does something with the marks.
     [Fact]
     public void AMarkedSectionThatIsOver_IsCountedAsLost_UntilThePlayerChangesTheMarks()
@@ -229,6 +271,19 @@ public class RoadEditControllerTests
     }
 
     private static CommandOutcome TurnedDown(ReasonCode reason) => new(FakeInbox.TicketOf(1), false, reason, 0);
+
+    // Works that replace two sections: the order of the first one carries them.
+    private (RoadSectionId First, RoadSectionId Second) ConfirmTheFirstOfTwoReplaced()
+    {
+        var (start, middle, end) = (_world.Node(10, 10), _world.Node(20, 10), _world.Node(30, 10));
+        var (first, second) = (_world.Built(start, middle), _world.Built(middle, end));
+        var works = _world.Works(first, start, end);
+        _world.Network.Replace(second, works);
+        Mark(SectionOf(first));
+        _edit.Confirm();
+        Assert.Equal(Ids(first, works), _edit.Queued);
+        return (first, second);
+    }
 
     private (RoadSelection First, RoadSelection Second, long[] Expected) SelectionsOf(Marking which)
     {

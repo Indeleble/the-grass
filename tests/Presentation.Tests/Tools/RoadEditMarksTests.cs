@@ -379,6 +379,88 @@ public class RoadEditMarksTests
         Assert.Empty(_marks.Marked);
     }
 
+    // CA-H133-11: what can no longer be erased would have the whole order turned down.
+    [Theory]
+    [InlineData(Footbridge)]
+    [InlineData(Path)]
+    public void AMarkedSectionThatCanNoLongerEnd_LosesItsMark_AndIsCounted(int type)
+    {
+        var tee = _world.Tee();
+        var deck = _world.Planned(tee.Centre, _world.Node(50, 40), type);
+        Mark(NodeOf(tee.Centre));
+        _world.Build(deck);
+        if (type == Path)
+        {
+            _world.Network.Transition(deck, RoadSectionState.Dismantling);
+        }
+
+        Assert.Equal(1, TakeNetwork());
+
+        Assert.Equal(Ids(tee.West, tee.East, tee.South), _marks.Marked);
+    }
+
+    // CA-H133-11
+    [Fact]
+    public void AnUndoneStepThatCanNoLongerEnd_IsGone()
+    {
+        var deck = _world.Planned(_world.Node(10, 10), _world.Node(20, 10), Footbridge);
+        Mark(SectionOf(deck));
+        _marks.Undo();
+        _world.Build(deck);
+
+        Assert.Equal(0, TakeNetwork());
+
+        Assert.False(_marks.CanRedo);
+    }
+
+    // CA-H133-11: a section and its works are one thing to the player.
+    [Fact]
+    public void ASectionAndItsWorksThatAreBothOver_CountAsOneLostMark()
+    {
+        var (old, works) = MarkedReplacement();
+        _world.Network.Transition(works, RoadSectionState.Cancelled);
+        _world.Network.Transition(old, RoadSectionState.Dismantled);
+
+        Assert.Equal(1, TakeNetwork());
+
+        Assert.Empty(_marks.Marked);
+    }
+
+    // CA-H133-11: the section stays marked, so nothing of what the player marked is lost.
+    [Fact]
+    public void WorksThatAreCancelled_WhileTheirSectionStaysMarked_AreNotALostMark()
+    {
+        var (old, works) = MarkedReplacement();
+        _world.Network.Transition(works, RoadSectionState.Cancelled);
+
+        Assert.Equal(0, TakeNetwork());
+
+        Assert.Equal(Ids(old), _marks.Marked);
+    }
+
+    // CA-H133-11: the new works are marked in the place of the old ones.
+    [Fact]
+    public void WorksThatHandOverToOthers_AreNotALostMark()
+    {
+        var (old, works) = MarkedReplacement();
+        var next = _world.Planned(_world.Network.Section(old).Start, _world.Node(20, 30));
+        _world.Network.HandOverReplacements(works, next);
+        _world.Network.Transition(works, RoadSectionState.Cancelled);
+
+        Assert.Equal(0, TakeNetwork());
+
+        Assert.Equal(Ids(old, next), _marks.Marked);
+    }
+
+    private (RoadSectionId Old, RoadSectionId Works) MarkedReplacement()
+    {
+        var start = _world.Node(10, 10);
+        var old = _world.Built(start, _world.Node(20, 10));
+        var works = _world.Works(old, start, _world.Node(20, 20));
+        Mark(SectionOf(old));
+        return (old, works);
+    }
+
     private void AssertRefused(EraseRefusal expected, RoadSelection selection)
     {
         Assert.Equal(expected, Mark(selection));
