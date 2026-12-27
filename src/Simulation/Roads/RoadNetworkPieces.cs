@@ -61,7 +61,7 @@ internal sealed class RoadNetworkPieces(RoadNetwork network, IRoadRulesReader ru
 
     public long Calculations { get; private set; }
 
-    /// <summary>Notes that a section is added, taken out or in another state.</summary>
+    /// <summary>Notes that a section is added, taken out or in a state that is drawn otherwise.</summary>
     public void Edit(RoadSectionId section, RoadNodeId start, RoadNodeId end)
     {
         _editedSections.Add(section);
@@ -101,6 +101,8 @@ internal sealed class RoadNetworkPieces(RoadNetwork network, IRoadRulesReader ru
     }
 
     // The junctions of the edited nodes, as they were and as they are, and the strips of their roads are made again.
+    // The far ends of those roads are looked at from the start: they always have to be, and working the pieces out is
+    // what costs.
     // Where a junction cuts a road may change what is at its other end, or further on through the nodes of curves: what
     // is there is looked at too, step by step while something changes, and made again only if it is not the same.
     private void Refresh()
@@ -112,7 +114,7 @@ internal sealed class RoadNetworkPieces(RoadNetwork network, IRoadRulesReader ru
 
         var edited = WithTheirJunctions(_editedNodes);
         var isEdited = EditedOwners(edited);
-        var looked = edited;
+        var looked = WithTheirJunctions(edited.Union(isEdited.SelectMany(NodesOf)));
         while (true)
         {
             var near = ReachedFrom(looked);
