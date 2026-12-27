@@ -16,6 +16,16 @@ public interface ITerrainDraw
     int UploadFrame(in UploadFocus focus);
 }
 
+/// <summary>Who else, besides the drawn terrain, takes what the valley takes. Each one is optional.</summary>
+public readonly record struct ValleyConsumers
+{
+    public WaterCeilingMirror? Water { get; init; }
+
+    public ValleyRoadField? Roads { get; init; }
+
+    public BuiltWalls? Walls { get; init; }
+}
+
 /// <summary>
 /// What the valley does with the publications once per frame: takes them, applies them to the replica, gives each
 /// one back and keeps the drawn terrain up to date. It has no engine types: the view only calls it.
@@ -25,19 +35,16 @@ public sealed class ValleyTerrainFeed
     private readonly ISimulationView _view;
     private readonly ViewMirror _mirror;
     private readonly ITerrainDraw _draw;
-    private readonly WaterCeilingMirror? _water;
-    private readonly ValleyRoadField? _roads;
-    private readonly BuiltWalls? _walls;
+    private readonly ValleyConsumers _consumers;
 
     /// <summary>States the interest of the valley: the whole replica once, and no layer or region of a tool.</summary>
     public ValleyTerrainFeed(
-        ISimulationView view, ViewMirror mirror, ITerrainDraw draw, WaterCeilingMirror? water = null,
-        ValleyRoadField? roads = null, BuiltWalls? walls = null)
+        ISimulationView view, ViewMirror mirror, ITerrainDraw draw, ValleyConsumers consumers = default)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(draw);
-        (_view, _mirror, _draw, _water, _roads, _walls) = (view, mirror, draw, water, roads, walls);
+        (_view, _mirror, _draw, _consumers) = (view, mirror, draw, consumers);
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
     }
 
@@ -91,7 +98,7 @@ public sealed class ValleyTerrainFeed
             return 0;
         }
 
-        _roads?.UploadFrame();
+        _consumers.Roads?.UploadFrame();
         return _draw.UploadFrame(in focus);
     }
 
@@ -103,8 +110,8 @@ public sealed class ValleyTerrainFeed
             try
             {
                 _mirror.Apply(publication);
-                _water?.Apply(publication);
-                _walls?.Apply(publication);
+                _consumers.Water?.Apply(publication);
+                _consumers.Walls?.Apply(publication);
                 TakeRoads(publication);
                 snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
             }
@@ -122,9 +129,9 @@ public sealed class ValleyTerrainFeed
     private void TakeRoads(StepPublication publication)
     {
         var networks = publication.Shared<PublishedRoadNetwork>();
-        if (_roads is not null && networks.Length > 0)
+        if (networks.Length > 0)
         {
-            _roads.Take(networks[^1]);
+            _consumers.Roads?.Take(networks[^1]);
         }
     }
 }

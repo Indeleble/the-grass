@@ -151,7 +151,7 @@ public class ValleyTerrainFeedTests
     public void Frame_APublicationWithWater_ReachesTheWaterMirrorOfTheCamera()
     {
         var water = new WaterCeilingMirror(new TerrainHeightLayout(48, 32, 16, 1f));
-        var feed = new ValleyTerrainFeed(_view, _mirror, new LoggingDraw(_log), water);
+        var feed = new ValleyTerrainFeed(_view, _mirror, new LoggingDraw(_log), new ValleyConsumers { Water = water });
         PublishWhole();
 
         feed.Frame(in Focus);
@@ -169,7 +169,7 @@ public class ValleyTerrainFeedTests
         var runsAtRelease = new List<int>();
         var view = new CountingView(harness.View) { Releasing = () => runsAtRelease.Add(walls.Runs.Count) };
         var mirror = new ViewMirror(new MirrorLayer<int>(Relief, 16));
-        var feed = new ValleyTerrainFeed(view, mirror, new LoggingDraw(_log), walls: walls);
+        var feed = new ValleyTerrainFeed(view, mirror, new LoggingDraw(_log), new ValleyConsumers { Walls = walls });
         harness.PublishStep();
 
         feed.Frame(in Focus);

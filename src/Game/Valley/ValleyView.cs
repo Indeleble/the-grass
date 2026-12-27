@@ -182,7 +182,7 @@ public partial class ValleyView : Node3D
         var selector = tools.Selector;
         var roadField = new ValleyRoadField(roads.Field, layout, view.RoadTilesPerFrameMax, _terrain);
         var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
-        _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, water, roadField);
+        _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, new ValleyConsumers { Water = water, Roads = roadField });
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
