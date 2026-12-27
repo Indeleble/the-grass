@@ -2,9 +2,10 @@
 
 Revisor: r981, solo lectura, 2026-12-27. Diff `main...sesion/r980-106`, punta `429da8aa2`. Sin compilar ni pasar tests: build y baterías son los que declara la ficha. Pasados: `comprobar-historia.ps1` (sin problemas) y `comprobar-deuda.ps1` (ninguna EXACTA; CARPETA TD-479, que no aplica). No pasados: `comprobar-premisas.ps1` ni `comprobar-antes-de-revisar.ps1` (este compila); la ficha tampoco dice que la sesión los pasara.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 1 (hallazgo 1)
+Veredicto: APROBADA
+Repaso corto de la principal (vía corta, 2026-12-27): leídos `fb73cf7e0` (las dos guardas usan `GameSources()`, 61/61 en verde) y `c76863b99` (ficha). Los dos hallazgos quedan cerrados.
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
 El código de producción es correcto. Los dos hallazgos son menores, de un test y de la ficha, y caben en la vía corta.
 
