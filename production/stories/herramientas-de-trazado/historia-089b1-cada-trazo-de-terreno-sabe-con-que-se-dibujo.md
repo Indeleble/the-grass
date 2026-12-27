@@ -1,11 +1,11 @@
 # Historia 089b1: Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 089b0)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r962-089b1
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r952: ficha nueva, primera parte de la 089b)
 
@@ -62,7 +62,12 @@ Nada. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~FillOptionsTests|FullyQualifiedName~ToolPlanTests|FullyQualifiedName~TrenchOptionsTests"`, con firmas sin comportamiento. Fallan los de `FillOptionsTests` por aserción:
+- `AStroke_KeepsTheSubToolOfItsFirstPoint_ThroughEverythingThatMovesIt`: `Expected: Fill, Actual: null`.
+- `AFillStroke_HasNoSize_AndItsLevelNeverCutsIt`: `Expected: null, Actual: StrokeSize { WidthMm = 2000, Depth = 10000 }`.
+- `AnArea_IsKeptFromTheMinimumArea(1,999)`: `Expected: False, Actual: True`.
+- `WithAFillPending_TheTrenchKeysDoNothing`: `Expected: (2000, 10000, 4), Actual: (4000, 12500, 6)`.
+- `RaisingThreeTimesAndLoweringThree_…`: `Expected: 1207500, Actual: null`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

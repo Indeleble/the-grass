@@ -26,6 +26,27 @@ public enum StrokeEnd
 /// <param name="Depth">In units of elevation.</param>
 public readonly record struct StrokeSize(int WidthMm, int Depth);
 
+/// <summary>A change of an option of the tool, and how to take it back.</summary>
+public sealed record PlanOption(Action Apply, Action Revert);
+
+/// <summary>What the strokes of a sub-tool that draws areas have.</summary>
+/// <param name="MinAreaSquareMm">An area that covers less than this is not kept.</param>
+/// <param name="Level">The absolute target level in force, in units of elevation.</param>
+/// <param name="LevelFromGround">What the first vertex of an empty plan does to the level.</param>
+/// <param name="LevelOf">What opening again an area of that level does to the level.</param>
+public sealed record AreaRule(
+    long MinAreaSquareMm, Func<int?> Level, Func<Mm2, PlanOption> LevelFromGround, Func<int, PlanOption> LevelOf);
+
+/// <summary>What a sub-tool gives the strokes drawn with it.</summary>
+public sealed record StrokeRule(SubTool SubTool)
+{
+    /// <summary>The size of what is drawn next, which cuts the stroke when it changes; null when it has none.</summary>
+    public Func<StrokeSize>? Size { get; init; }
+
+    /// <summary>Null when the sub-tool draws lines.</summary>
+    public AreaRule? Area { get; init; }
+}
+
 /// <summary>A finished stroke of a plan, in whole millimetres (ADR-0016 D2).</summary>
 /// <remarks>Compared by reference: two equal strokes of a plan are still two.</remarks>
 public sealed class PlanStroke
@@ -62,6 +83,12 @@ public sealed class PlanStroke
 
     /// <summary>Null when the tool of the plan gives no size, and in a stroke of a single point.</summary>
     public StrokeSize? Size { get; init; }
+
+    /// <summary>The sub-tool the stroke was drawn with; null in a plan whose tool has a single way to draw.</summary>
+    public SubTool? SubTool { get; init; }
+
+    /// <summary>The absolute target level of an area, in units of elevation; null in a line.</summary>
+    public int? Level { get; init; }
 
     public bool HasArcs => Spans.Any(span => span.IsArc);
 

@@ -1,3 +1,4 @@
+#pragma warning disable CA1822 // Signatures without behaviour, for the failing tests.
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Geometry;
@@ -32,10 +33,22 @@ public sealed class ToolPlan : IToolPlanSlot
         CurrentStroke = _content.Current.AsReadOnly();
     }
 
-    /// <summary>
-    /// Gives the plan where to read the size of what is drawn next. A plan without one never sizes nor cuts a stroke.
-    /// </summary>
-    public void SizeStrokesWith(Func<StrokeSize> source) => _sizeSource = source;
+    /// <summary>The id of the reason why a click is ignored: the plan holds strokes of another sub-tool.</summary>
+    public const string OtherSubToolReason = "plan_of_another_sub_tool";
+
+    /// <summary>Gives the plan what a sub-tool draws like. A plan without one never sizes nor cuts a stroke.</summary>
+    public void Register(StrokeRule rule) => _sizeSource = rule.Size ?? _sizeSource;
+
+    /// <summary>Gives the plan who says which sub-tool is active; without it, the first one registered is.</summary>
+    public void FollowSubTool(Func<SubTool> active)
+    {
+    }
+
+    /// <summary>The sub-tool of what the plan holds; null while it is empty.</summary>
+    public SubTool? SubTool => null;
+
+    /// <summary>Whether finishing the stroke would keep it in the plan.</summary>
+    public bool WouldKeep(PlanStroke stroke) => true;
 
     public IReadOnlyList<PlanStroke> Strokes { get; }
 
