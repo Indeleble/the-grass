@@ -40,7 +40,9 @@ internal sealed class TerrainHarness
     private DeferredExecutor? _held;
 
     // With no batter reach by default, so that the region of a small map says which chunks the band itself takes.
-    public TerrainHarness(bool holdTheView = false, double batterReachM = 0, int pointSpacingMm = 1000, bool fill = false)
+    public TerrainHarness(
+        bool holdTheView = false, double batterReachM = 0, int pointSpacingMm = 1000, bool fill = false,
+        bool wall = false)
     {
         Plan = new ToolPlan(pointSpacingMm);
         _registry.Register(new FakePublisher(PublishTheWorld));
@@ -72,7 +74,8 @@ internal sealed class TerrainHarness
         Fill = fill
             ? new FillOptions(Plan, FillLimits, _ => Level / (double)Elevation.UnitsPerMetre, () => options.SubTool)
             : null;
-        var tool = new TerrainTool(Plan, Trench, options) { Fill = Fill };
+        Wall = wall ? new WallOptions(Plan, WallOptionsTests.Limits, () => options.SubTool) : null;
+        var tool = new TerrainTool(Plan, Trench, options) { Fill = Fill, Wall = Wall };
         Controller = new TerrainPlanController(tool, Capture, Orders, world);
     }
 
@@ -80,6 +83,9 @@ internal sealed class TerrainHarness
 
     /// <summary>Null unless the harness was asked to mount the fill.</summary>
     public FillOptions? Fill { get; }
+
+    /// <summary>Null unless the harness was asked to mount the wall.</summary>
+    public WallOptions? Wall { get; }
 
     public CaptureBuilder Capture { get; } = new(Shape, Margin, FillDepths);
 
@@ -123,8 +129,32 @@ internal sealed class TerrainHarness
     // With holdTheView: the query of the view answers now.
     public void FinishTheHeldQuery() => _held!.Finish();
 
-    public void ChooseSubTool(SubTool subTool) =>
+    // The selector does not offer the wall until the game mounts it, so it is chosen as the selector would.
+    public void ChooseSubTool(SubTool subTool)
+    {
+        if (subTool == SubTool.Wall)
+        {
+            Plan.FinishStroke();
+            Selector.Options(ToolKind.Terrain).SubTool = subTool;
+            return;
+        }
+
         Assert.True(Selector.SelectSubTool(subTool == SubTool.Excavate ? 2 : 3));
+    }
+
+    /// <summary>The command a wall over that line would give over the capture last asked about.</summary>
+    public ConfirmWorkOrderCommand CommandOfWall(WallOptions wall, ImmutableArray<Mm2> points)
+    {
+        var plan = new TerraformingPlan(
+            TerraformingAction.FreeWall,
+            TerraformingForm.Line,
+            [new TerraformingStroke(points, GridResolve.CellSizeMm, 0)],
+            wall.Material,
+            wall.Height);
+        var evaluation = new PlanEvaluation();
+        Evaluator.Evaluate(plan, LastReaders!, evaluation);
+        return Evaluator.CommandOf(plan, LastReaders!, evaluation.OrderFingerprint);
+    }
 
     // A trench along the middle of the row of cells 20, in chunk five.
     public void Draw(double fromX = 40, double z = 41)

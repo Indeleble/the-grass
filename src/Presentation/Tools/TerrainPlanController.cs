@@ -32,6 +32,9 @@ public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOption
     /// <summary>The options of the areas to fill; null while the game has not mounted them.</summary>
     public FillOptions? Fill { get; init; }
 
+    /// <summary>The options of the free wall; null while the game has not mounted them.</summary>
+    public WallOptions? Wall { get; init; }
+
     /// <summary>The plan of some strokes, all of one sub-tool: a fill of areas or an excavation of lines; null with
     /// none.</summary>
     internal TerraformingPlan? PlanOf(IReadOnlyList<PlanStroke> strokes)
@@ -105,6 +108,8 @@ public sealed class TerrainPlanController
     internal OrderTracker Orders { get; }
 
     public bool HasEvaluatedPlan => !Strokes().IsEmpty;
+
+    public SubTool PlanSubTool { get; }
 
     /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>

@@ -1,11 +1,11 @@
 # Historia 088d2: La subherramienta Muro arma, evalúa y confirma la presa
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (2026-12-27: 088d integrada; la sesión recuenta los archivos al empezar; la 100b está Hecha. Contrastada por r1003 el 2026-12-27 contra `main` `5ca75e99c`: 4 archivos, 5 si hace falta `TrenchMarks.cs`; recontar al integrar la 088d)
+> **Estado**: En curso (sesión r1010-088d2; recuento del 2026-12-27: 4 archivos de producción, `TrenchMarks.cs` no hace falta)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1010-088d2
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-25 (r776: parte 2 de 3 de la 088d)
 
@@ -45,7 +45,10 @@ Montarlo en el valle, teclas y el perfil de la presa en pantalla ([088d3](histor
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Wall" -m:1`, con firmas inertes. 18 fallan, 24 pasan (los que ya valían). Las aserciones:
+- `TheClicks_AreAnOpenLine_AndThePlanIsAFreeWall`: `Assert.Equal() Failure: Expected: Tuple (FreeWall, Line) Actual: Tuple (Excavate, Line)` (CA-1).
+- `ItTakesTheDefaultMaterialAndItsTallestWall`: `Expected: Tuple (1, 30000) Actual: Tuple (0, 0)`.
+- `TheHeight_GoesUpAndDownByTheStep`: `Expected: 5000 Actual: 0` (CA-2).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
