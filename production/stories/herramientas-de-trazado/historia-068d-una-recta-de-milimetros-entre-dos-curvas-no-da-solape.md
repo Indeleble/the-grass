@@ -22,14 +22,19 @@ Caso (mm): `(80000,100000) → (100000,100000) → (101275,102208) → (101275,1
 - [x] CA-H068d-3: las piezas de esos planos tienen contorno simple. — `PiecesWithAMillimetreLineBetweenTwoCurves_HaveSimpleContours`
 - [x] CA-H068d-4: un solape real se sigue rechazando con `overlap`: otro camino pegado a esas curvas sin nodo común, y el propio trazo que vuelve junto a sí mismo. — `RoadBesideTheCurves_StillOverlaps`, `StrokeThatComesBackBesideItself_StillOverlaps`
 - [x] CA-H068d-5: una esquina de verdad entre una recta y un arco sigue siendo una unión, no un nodo de curva. — `CornerBetweenALineAndAnArc_IsANodeOfACurveOnlyWithinTheRounding`
+- [x] CA-H068d-7 (previa r985, D1 y D3): el nodo entre dos arcos o entre dos rectas que solo gira el redondeo es de curva; una esquina de verdad entre ellos, no. — `NodeThatOnlyTheRoundingTurns_IsBuilt`, `CornerBetweenTwoArcs_IsAJunction`, `NodeBetweenTwoLines_IsOfACurveOnlyIfItIsAligned`
+- [x] CA-H068d-8 (previa r985, D2): una recta de milímetros no esconde una esquina, en un tramo, en dos o en tres, ni si la recta ya está construida. — `CornerHiddenInALineOfMillimetres_IsRejected`, `CornerOfTwoLinesHiddenInAThird_IsRejected`, `CornerHiddenInALineOfTheNetwork_IsRejected`
+- [x] CA-H068d-9 (regla 4 de los nodos): un quiebro que se quedó sin arco no es un nodo, aunque ahí arranque otro arco o parezca alineado; una esquina junto a un arco de radio completo lo sigue siendo. — `KinkWithNoArcWhereAnotherArcStarts_IsNoNode`, `CornerBesideAnArcOfTheRadius_IsANode`
+- [x] CA-H068d-10: barrido con semilla, cualquier rumbo, dos o tres giros de 3° a 145° y tramos de 0,5 a 2,5 m: ningún motivo, con la separación de nodos de `data/` y con la mínima del esquema; y un trazo que vuelve sobre sí a menos de su ancho se rechaza siempre. — `ShortLegsOnAnyHeading_AreNeverRejected`, `SlightTurnBesideASharpOne_IsNeverRejected`, `StrokeThatComesBackWithinItsWidth_IsAlwaysRejected`
 - [x] CA-H068d-6: hash del día 1 sin cambios (12:00, `1622e6deff71784a`). — medido, igual
 
-## Archivos (2)
-- `src/Simulation/Roads/RoadPlanJunctions.cs`: `SmoothJoin` cuenta el redondeo, y el corte del nodo toma el rumbo del lado más largo.
+## Archivos (6)
+- `src/Simulation/Geometry/StraightStroke.cs`: el criterio único: `GoOn` (qué giro es redondeo), `HidesACorner` (una recta de milímetros que tapa una esquina) y `TurnsAt`.
+- `src/Simulation/Geometry/StrokeNodes.cs`: no corta en un quiebro que se quedó sin arco.
+- `src/Simulation/Geometry/JointWay.cs`: `Of`, sacado de `RoadPlanLimits` (refactor).
+- `src/Simulation/Roads/RoadPlanJunctions.cs`: `SmoothJoin` usa ese criterio, y el corte del nodo toma el rumbo del lado más largo.
+- `src/Simulation/Roads/RoadPlanLimits.cs`: rechaza la esquina escondida dentro de un tramo.
 - `src/Simulation/Roads/SectionEnds.cs`: usa el mismo criterio.
-
-## Fuera de alcance
-Los clics a menos de 2 m, que la herramienta no deja poner (068b, «Límites conocidos»).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
@@ -50,9 +55,24 @@ Los tests del solape real pasaban antes y siguen pasando.
 - Lentas en Release: `Geometry` 44 y `Roads` 30; 0 fallan.
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, los de la línea base.
 
-**Límite conocido**: con clics a menos de 2 m, un giro suave (4° a 15°) junto a uno cerrado sigue dando `overlap`. Medido tras el arreglo, tramos de 0,5 a 2,5 m cada 5 cm: el peor es 4° y 140°, hasta 1,95 m. La herramienta separa los clics 2 m, así que no llega. Va al registro de deuda.
+**Arreglos de la previa `r985`** (D1, D2, D3 y la deuda de los clics a menos de 2 m). Fallo inicial:
+```
+NodeThatOnlyTheRoundingTurns_IsBuilt("two arcs", False): Assert.Empty() Failure: Collection: ["overlap", "overlap"]
+CornerHiddenInALineOfMillimetres_IsRejected (los 5 casos): Assert.All() Failure: 3 out of 4 items in the collection did not pass
+NodeBetweenTwoLines_IsOfACurveOnlyIfItIsAligned(12, 1): Expected: True, Actual: False
+KinkWithNoArcWhereAnotherArcStarts_IsNoNode: Assert.DoesNotContain() Failure: Item found in collection
+SlightTurnBesideASharpOne_IsNeverRejected(4, 135): 17 of 8000
+```
+- **D3**: el plano exacto del informe ya se construía antes del arreglo; el defecto se reproduce con `NodeBetweenTwoLines_…(12, 1)`.
+- **Dos causas, no una.** La primera es la del informe: `SmoothJoin` solo admitía una recta con un arco. La segunda la encontró el barrido: con giros de 3,0° a 3,3° junto a otros de más de 142°, el quiebro suave se queda sin arco y `StrokeNodes` ponía el nodo justo en él. También llegaba con clics a 2 m o más.
+- **Barrido grande** (una vez, con otras semillas y el código final): 21.000 trazos de `ShortLegs…` y 18.000 de `SlightTurn…`, 0 rechazados. En los tests quedan 1.500 y 2.500 por caso, para que sean rápidos.
+- **Fuera del barrido**: dos giros cerrados seguidos hacia el mismo lado que suman más de 150°. El camino se cruza o queda a menos de su ancho.
 
-**Decisiones propias**: ninguna de diseño. El criterio de tangencia es el que `RoadPlanLimits` ya aplicaba.
+**Verde final de los arreglos**: rápidas de la solución, Simulation 10.901 (1 omitido) y Presentation 3.093, 0 fallan; lentas de `Geometry` y `Roads` en Release, 71, 0 fallan; SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, sin cambios.
+
+**Límites conocidos**: ninguno por debajo ni por encima de 2 m en lo barrido. Se corrige lo que decía esta ficha: el `overlap` de un giro suave junto a uno cerrado sí llegaba con la herramienta.
+
+**Decisiones propias**: ninguna de diseño. Una esquina junto a un arco que cumple el radio mínimo sigue siendo un nodo (modo curva); solo los arcos por debajo del mínimo, que vienen de dos quiebros juntos, señalan un quiebro sin arco.
 
 **Deuda**: TD-497 (EXACTA, M) ya tiene historia, la 090.
 
