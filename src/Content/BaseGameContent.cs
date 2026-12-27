@@ -107,7 +107,16 @@ public static class BaseGameContent
     }
 
     /// <returns>The material of <c>default_wall_material</c> and the tallest wall it holds.</returns>
-    public static ToolWallData ToolWall(LoadedContent loaded) => new(0, 0);
+    public static ToolWallData ToolWall(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var materials = Only<TerraformingParameters>(loaded.Content, TerraformingBinding.Name).WallMaterials;
+
+        // The cross check of the drawing tools has already turned down a material that is none of these.
+        var wanted = DrawingTool(loaded).DefaultWallMaterial;
+        var (material, index) = materials.Select((wall, place) => (wall, place)).Single(m => m.wall.ResourceId == wanted);
+        return new ToolWallData(index, material.MaxWallHeightM);
+    }
 
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
