@@ -122,6 +122,10 @@ msgstr "Retirado"
 msgid "tools.rejected.other"
 msgstr "Rechazado"
 
+#. The last terrain order could not be cancelled: it had already ended or was ending.
+msgid "tools.cancel.rejected"
+msgstr "No cancelado: esa obra ya no se puede cancelar"
+
 #. Written over a confirmed road waiting in the queue.
 msgid "tools.mark.queued"
 msgstr "En cola"

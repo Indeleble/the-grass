@@ -122,6 +122,10 @@ msgstr "Withdrawn"
 msgid "tools.rejected.other"
 msgstr "Turned down"
 
+#. The last terrain order could not be cancelled: it had already ended or was ending.
+msgid "tools.cancel.rejected"
+msgstr "Not cancelled: that work can no longer be cancelled"
+
 #. Written over a confirmed road waiting in the queue.
 msgid "tools.mark.queued"
 msgstr "Queued"

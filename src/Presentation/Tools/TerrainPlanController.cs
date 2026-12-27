@@ -67,9 +67,13 @@ public sealed class TerrainPlanController
         _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
         var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
         _confirmation = new TerrainConfirmation(this, _seen, revalidation, world.Evaluator);
+        Cancellation = new TerrainOrderCancel(orders);
     }
 
     public ToolPlan Plan => _tool.Plan;
+
+    /// <summary>The way out of the last order accepted.</summary>
+    public TerrainOrderCancel Cancellation { get; }
 
     internal OrderTracker Orders { get; }
 
@@ -115,7 +119,11 @@ public sealed class TerrainPlanController
 
     /// <summary>Takes the revalidation of a confirmed plan and the orders that came back: what the frame of a closed
     /// tool still does.</summary>
-    public void PollConfirmation() => _confirmation.Poll();
+    public void PollConfirmation()
+    {
+        _confirmation.Poll();
+        Cancellation.Poll(Plan.Version);
+    }
 
     /// <summary>The view took a publication: what the plan is evaluated against may have changed.</summary>
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
@@ -126,10 +134,15 @@ public sealed class TerrainPlanController
     }
 
     /// <summary>What the orders of the player became; every publication, also with the tool closed.</summary>
-    public void ReadOrders(StepPublication publication) => Orders.Read(publication);
+    public void ReadOrders(StepPublication publication)
+    {
+        Orders.Read(publication);
+        Cancellation.Read(publication);
+    }
 
     public void Confirm()
     {
+        Cancellation.Forget();
         if (Excavates)
         {
             _confirmation.Confirm();
@@ -381,6 +394,7 @@ internal sealed class TerrainConfirmation(
             QueuedVersion++;
             if (order.State == OrderState.Applied)
             {
+                controller.Cancellation.Remember(order.ResultValue);
                 continue;
             }
 
