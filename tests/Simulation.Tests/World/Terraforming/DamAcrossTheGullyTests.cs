@@ -27,6 +27,12 @@ public sealed class DamAcrossTheGullyTests(ITestOutputHelper output)
     private const int UnitsPerMm = Elevation.UnitsPerMetre / 1_000;
     private const int StepsBetweenSheets = 30;
 
+    // [PREGUNTA: aplicada la recomendada — the water has settled when no level moves more than this over this many
+    // sheets in a row, looked at from a minimum of steps on and within a day]
+    private const int SettledMm = 1;
+    private const int SettledSheets = 4;
+    private const int MinSteps = 360;
+
     // The river is taken as filled when its wet surface grows by less than one part in this between two sheets.
     private const int FilledGrowth = 200;
 
@@ -50,15 +56,21 @@ public sealed class DamAcrossTheGullyTests(ITestOutputHelper output)
         var dams = new[] { new Dam(straight, isOblique: false), new Dam(oblique, isOblique: true) };
         SessionFixture.Run(free.Session, 1);
 
-        for (var steps = StepsBetweenSheets; steps <= free.Session.Calendar.StepsPerDay; steps += StepsBetweenSheets)
+        var isSettled = false;
+        for (var steps = StepsBetweenSheets;
+            !isSettled && steps <= free.Session.Calendar.StepsPerDay;
+            steps += StepsBetweenSheets)
         {
             Parallel.Invoke(free.RunToSheet, straight.RunToSheet, oblique.RunToSheet);
             foreach (var dam in dams)
             {
                 output.WriteLine($"step {steps}: {dam.Watch(free)}");
             }
+
+            isSettled = steps >= MinSteps && dams.All(dam => dam.IsSettled);
         }
 
+        Assert.True(isSettled, "the water does not settle in a day");
         Assert.All(dams, dam => dam.AssertHolds(free));
     }
 
@@ -70,6 +82,7 @@ public sealed class DamAcrossTheGullyTests(ITestOutputHelper output)
         private CellIndex[] _downstream;
         private bool _isFlowKnown;
         private readonly int _crownMm;
+        private readonly List<int[]> _levels = [];
         private int _deepestInTheWall;
         private int _highest;
         private int _largestDrop;
@@ -84,6 +97,17 @@ public sealed class DamAcrossTheGullyTests(ITestOutputHelper output)
             _crownMm = line.FlatCrown!.Value.Units / UnitsPerMm;
         }
 
+        /// <summary>Whether neither side of the wall, nor the river without it, has moved over the last sheets.</summary>
+        public bool IsSettled
+        {
+            get
+            {
+                var last = _levels.TakeLast(SettledSheets + 1).ToList();
+                return last.Count > SettledSheets && Enumerable.Range(0, last[0].Length)
+                    .All(at => last.Max(levels => levels[at]) - last.Min(levels => levels[at]) <= SettledMm);
+            }
+        }
+
         public string Watch(RiverGame free)
         {
             // The river is too flat to tell where it comes from by its level: the wall has just cut it, so the water
@@ -95,11 +119,13 @@ public sealed class DamAcrossTheGullyTests(ITestOutputHelper output)
 
             _isFlowKnown = true;
             var (above, below) = (_game.Level(_upstream), _game.Level(_downstream));
+            var (freeAbove, freeBelow) = (free.Level(_upstream), free.Level(_downstream));
+            _levels.Add([above, below, freeAbove, freeBelow]);
             _highest = Math.Max(_highest, above);
             _largestDrop = Math.Max(_largestDrop, above - below);
             _deepestInTheWall = Math.Max(_deepestInTheWall, _wall.Max(_game.DepthMm));
-            return $"above {above} (without a wall {free.Level(_upstream)}), below {below} "
-                + $"(without a wall {free.Level(_downstream)}), crown {_crownMm}, in the wall {_deepestInTheWall}";
+            return $"above {above} (without a wall {freeAbove}), below {below} "
+                + $"(without a wall {freeBelow}), crown {_crownMm}, in the wall {_deepestInTheWall}";
         }
 
         public void AssertHolds(RiverGame free)
