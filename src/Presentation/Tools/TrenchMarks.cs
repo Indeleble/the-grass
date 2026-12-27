@@ -55,7 +55,7 @@ public sealed class TrenchMarks(GridShape shape)
 
         var stroke = plan.Strokes[^1];
         var builder = new PieceSetBuilder();
-        builder.Add(BandOf(stroke with { Points = [stroke.Points[^1], cursor], WidthMm = plan.Strokes[0].WidthMm }), PlanMarkClass.Unknown);
+        builder.Add(BandOf(stroke with { Points = [stroke.Points[^1], cursor] }), PlanMarkClass.Unknown);
         return builder.ToSet();
     }
 
@@ -68,7 +68,7 @@ public sealed class TrenchMarks(GridShape shape)
         {
             var (markClass, texts) = ClassAndTexts(part, result);
             marks.Add(new PlanMark(markClass, texts, [.. strokes[part].Points.Select(PlanCut.MetresOf)]));
-            builder.Add(BandOf(strokes[part] with { WidthMm = strokes[0].WidthMm }), markClass);
+            builder.Add(BandOf(strokes[part]), markClass);
         }
 
         return new TrenchMarkSet(marks, builder.ToSet());

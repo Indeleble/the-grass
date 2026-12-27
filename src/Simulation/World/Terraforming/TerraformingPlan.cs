@@ -34,11 +34,12 @@ public enum TerraformingForm
 public readonly record struct TerraformingStroke(ImmutableArray<Mm2> Points, int WidthMm, int Level)
 {
     // Records compare an immutable array by its backing array, so the points are compared by element.
-    public bool Equals(TerraformingStroke other) => Points.AsSpan().SequenceEqual(other.Points.AsSpan());
+    public bool Equals(TerraformingStroke other) =>
+        WidthMm == other.WidthMm && Level == other.Level && Points.AsSpan().SequenceEqual(other.Points.AsSpan());
 
     public override int GetHashCode()
     {
-        var hash = 0;
+        var hash = StableHash.Combine(WidthMm, Level);
         foreach (var point in Points.AsSpan())
         {
             hash = StableHash.Combine(hash, StableHash.Combine(point.X, point.Z));
@@ -53,6 +54,7 @@ public readonly record struct TerraformingStroke(ImmutableArray<Mm2> Points, int
 /// are plain <see cref="int"/> units of <c>Elevation</c>, as in the crown height of a road, so that the
 /// presentation need not name the terrain.
 /// </summary>
+/// <param name="Strokes">Each with its own width and level.</param>
 /// <param name="WallMaterial">Index of the material of a free wall; 0 for the other actions.</param>
 /// <param name="WallHeight">Height of a free wall; 0 for the other actions.</param>
 public sealed record TerraformingPlan(

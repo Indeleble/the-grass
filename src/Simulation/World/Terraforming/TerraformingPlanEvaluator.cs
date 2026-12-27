@@ -159,8 +159,8 @@ public sealed record SubstrateCatalogue : ISubstrateCatalogueReader
 /// leaves as they are.</summary>
 internal readonly record struct TrenchStroke(string? Fault, int UndugCells);
 
-/// <summary>A trench plan resolved to cells: each stroke from its own first point, the lowest bottom where two
-/// meet.</summary>
+/// <summary>A trench plan resolved to cells: each stroke with its own width and depth, from its own first point; the
+/// lowest bottom where two meet.</summary>
 internal sealed class TrenchPlan
 {
     private TrenchPlan(IReadOnlyList<TrenchStroke> strokes, ImmutableArray<TargetCell> area) =>
@@ -185,7 +185,7 @@ internal sealed class TrenchPlan
 
         var lowest = new SortedDictionary<int, int>();
         var strokes = (plan.Strokes.IsDefault ? [] : plan.Strokes)
-            .Select(stroke => Dig(stroke with { WidthMm = plan.Strokes[0].WidthMm, Level = plan.Strokes[0].Level }, terrain, lowest))
+            .Select(stroke => Dig(stroke, terrain, lowest))
             .ToList();
 
         return new(strokes, [.. lowest.Select(cell => new TargetCell(new CellIndex(cell.Key), new Elevation(cell.Value)))]);
@@ -193,8 +193,7 @@ internal sealed class TrenchPlan
 
     // The bottom is the ground of the cell of the first point less the depth, the same along the whole stroke;
     // a cell of the band already there or below is not dug (only down, interface rule 19).
-    private static TrenchStroke Dig(
-        TerraformingStroke stroke, ITerrainReader terrain, SortedDictionary<int, int> lowest)
+    private static TrenchStroke Dig(TerraformingStroke stroke, ITerrainReader terrain, SortedDictionary<int, int> lowest)
     {
         var axis = stroke.Points;
         var shape = terrain.Shape;

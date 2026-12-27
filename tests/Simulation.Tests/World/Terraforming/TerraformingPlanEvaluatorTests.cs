@@ -394,7 +394,8 @@ public sealed class TerraformingPlanEvaluatorTests
         var start = stroke.Points[0];
         var first = Cell(start.X / CellMm, start.Z / CellMm);
         var bottom = new Elevation(world.Terrain.Surface(first).Units - stroke.Level);
-        return [.. StrokeBand.Cells(stroke.Points.AsMemory(), stroke.WidthMm, Shape).Select(cell => new TargetCell(cell, bottom))];
+        var band = StrokeBand.Cells(stroke.Points.AsMemory(), stroke.WidthMm, Shape);
+        return [.. band.Select(cell => new TargetCell(cell, bottom))];
     }
 
     private static long CostOf(PlanEvaluation evaluation, string item) =>
