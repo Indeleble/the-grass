@@ -67,7 +67,7 @@ TwoKinksCloserThanTheirCuts_AreBuilt(offsetMm: -10): Expected: Buildable, Actual
 - `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Simulation 10.844 (1 omitido) y Presentation 3.045; 0 fallan. Build sin warnings y `dotnet format` limpio.
 - Lentas de `Geometry` y `Roads` en Release: 71, 0 fallan.
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, los de la línea base.
-- Sonda temporal (borrada): 120.000 trazos al azar de 2 a 4 quiebros con tramos de 1 mm a 15 m, enteros, partidos y al revés: ninguno da `min_radius`.
+- Sonda temporal (borrada; anterior al último `fix`, que repite el barrido de 20.000 del test): 120.000 trazos al azar de 2 a 4 quiebros con tramos de 1 mm a 15 m, enteros, partidos y al revés: ninguno da `min_radius`.
 
 **Segundo fallo inicial** (visto al releer el código): dos curvas que caben justas bajaban del radio mínimo por 1 mm de flecha. `KinksWithJustTheRoomOfTheirArcs_KeepTheMinimumRadius`: `Assert.All() Failure: 1 out of 4 items in the collection did not pass`.
 
