@@ -8,7 +8,6 @@ namespace TheGrass.Presentation.Tests.Tools;
 public class TerrainToolKeysTests
 {
     private const int SpacingMm = 500;
-    private const int LevelSubTool = 1;
     private const int ExcavateSubTool = 2;
     private const int FillSubTool = 3;
     private const int QuarterMetre = Elevation.UnitsPerMetre / 4;
@@ -32,12 +31,13 @@ public class TerrainToolKeysTests
 
     // CA-H089b-1 and CA-H089b-2
     [Theory]
-    [InlineData(LevelSubTool, false)]
-    [InlineData(ExcavateSubTool, true)]
-    [InlineData(FillSubTool, true)]
-    public void TheKeys_AreOfTheSubToolsThatTrace(int subTool, bool listens)
+    [InlineData(SubTool.Level, false)]
+    [InlineData(SubTool.Excavate, true)]
+    [InlineData(SubTool.Fill, true)]
+    public void TheKeys_AreOfTheSubToolsThatTrace(SubTool subTool, bool listens)
     {
-        Assert.True(_selector.SelectSubTool(subTool));
+        // Set directly: a sub-tool that is not made yet cannot be chosen through SelectSubTool.
+        _selector.Options(ToolKind.Terrain).SubTool = subTool;
 
         Assert.Equal(listens, _keys.Listens);
     }
