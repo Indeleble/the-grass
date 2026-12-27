@@ -18,6 +18,7 @@ public sealed class RoadToolFeed : ISimulationView
     private readonly ISimulationView _view;
     private readonly CaptureBuilder _capture;
     private readonly RoadPlanController _controller;
+    private readonly RoadEditController? _edit;
 
     // The interest last given to the simulation; null until the valley states its own, which is never replaced.
     private ViewInterest? _declared;
@@ -29,12 +30,14 @@ public sealed class RoadToolFeed : ISimulationView
     private long _shownQueued;
     private PlanSummary? _summary;
 
-    public RoadToolFeed(ISimulationView view, CaptureBuilder capture, RoadPlanController controller)
+    /// <param name="edit">What erases in Edit; none while the host does not offer it.</param>
+    public RoadToolFeed(
+        ISimulationView view, CaptureBuilder capture, RoadPlanController controller, RoadEditController? edit = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(controller);
-        (_view, _capture, _controller) = (view, capture, controller);
+        (_view, _capture, _controller, _edit) = (view, capture, controller, edit);
     }
 
     public GameStatePublication GameState => _view.GameState;

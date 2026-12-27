@@ -1,6 +1,6 @@
 # Historia 133: En Editar, borrar lo seleccionado (la lógica: marcas, confirmar y deshacer)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (131, 137, 144 y 079 integradas el 2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso (rama `sesion/r908-133`) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: r417 H4; decisión del usuario, 2026-12-26: borrar un camino construido entra en el MVP
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4, 6, 8 («Plano que vuelve») y 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 y «Estados y transiciones» · **ADR**: ADR-0016 (aprobado); ADR-0003 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna
@@ -44,7 +44,9 @@ El clic, el resaltado y el rayado (140, 141); los botones y el diálogo (145, 14
 131, 137 y 144. La 079 integrada (un tramo por cada par de nodos).
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-27, con firmas que compilan y no hacen nada):
+- `dotnet test tests/Presentation.Tests --filter "…RoadEditMarks|…RoadEditController|…ReachesTheMarksOfEdit"`: 54 casos, 52 fallan. CA-1 `Expected: [2] · Actual: []`; CA-2 `Expected: [1, 2, 3] · Actual: []`; CA-3 `Expected: TwoBranchNode · Actual: None`; CA-9 `Expected: ReasonCode { Id = 1 } · Actual: null`; CA-11 `Expected: 1 · Actual: 0`; CA-12 `Expected: PendingStrokes · Actual: None`. Los 2 que pasan son guardas de «no hace nada» (deshacer sin pasos, confirmar sin marcas).
+- `dotnet test tests/Simulation.Tests --filter "…RoadEditMarksOverTheNetwork"`: 3 fallan. CA-7 `Expected: 3 · Actual: 0` (tramos marcados antes de enviar).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

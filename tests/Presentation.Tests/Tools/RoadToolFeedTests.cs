@@ -38,19 +38,21 @@ public class RoadToolFeedTests
     private readonly PublisherRegistry _registry = new();
     private readonly RecordingView _view;
     private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
+    private readonly RoadNetwork _network = new(4, 4, ChunkSide * GridResolve.CellSizeMm);
     private readonly ToolPlan _plan = new(minPointSpacingMm: 1000);
     private readonly HeldExecutor _executor = new();
     private readonly SwitchableEvaluator _evaluator = new();
     private readonly RecordingInbox _inbox = new();
     private readonly OrderTracker _orders;
     private readonly RoadToolFeed _feed;
+    private readonly RoadEditController _edit;
     private readonly List<CommandOutcome> _outcomes = [];
     private long _step = ReliefEditedAt;
 
     public RoadToolFeedTests()
     {
         _registry.Register(new FakePublisher(PublishTheWorld));
-        _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
+        _registry.Register(new RoadNetworkPublisher(_network));
         _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
         _view = new RecordingView(_registry.View);
         var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape, 0)
@@ -60,7 +62,8 @@ public class RoadToolFeedTests
         };
         _orders = new OrderTracker(_inbox);
         var controller = new RoadPlanController(_plan, _capture, _orders, world);
-        _feed = new RoadToolFeed(_view, _capture, controller);
+        _edit = new RoadEditController(_plan, _inbox, footbridgeTypeId: null);
+        _feed = new RoadToolFeed(_view, _capture, controller, _edit);
 
         // As the valley does when it is built: it asks for the whole replica once.
         _feed.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
@@ -360,6 +363,29 @@ public class RoadToolFeedTests
 
         Assert.Empty(_orders.Queued);
         Assert.Equal(OrderState.Applied, Assert.Single(_orders.TakeSettled(PlanConfirmation.ToolId)).State);
+    }
+
+    // CA-H133-9 and 11: Edit reads the network and what became of its orders in every publication, as the tracker of the
+    // plan does.
+    [Fact]
+    public void EveryPublication_ReachesTheMarksOfEdit_AlsoWithTheToolClosed()
+    {
+        Mm2[] ends = [new(10_000, 10_000), new(20_000, 10_000)];
+        var section = _network.AddSection(new RoadSectionDraft(
+            _network.AddRoad(), _network.AddNode(ends[0], 0), _network.AddNode(ends[1], 0), 0, 2_000,
+            RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+            new Stroke([new StrokePoint(ends[0]), new StrokePoint(ends[1])], [default])));
+        StartTheValley();
+        _feed.Frame(toolOpen: false);
+
+        Assert.Equal(EraseRefusal.None, _edit.Mark(new(RoadSelectionKind.Section, section.Value)));
+        _edit.Confirm();
+        Assert.Equal([section.Value], _edit.Queued);
+        _outcomes.Add(new CommandOutcome(new(CommandOrigin.Player, default, 1), false, EditRoadRejections.NotEditable, 0));
+        PublishAndTake();
+
+        Assert.Equal([section.Value], _edit.Marked);
+        Assert.Equal(EditRoadRejections.NotEditable, _edit.Rejection);
     }
 
     // CA-H018b2b1-2: the queue is of the work, so it is there with the tool closed; the outcome is of the open tool.
