@@ -47,7 +47,7 @@ public sealed class ValleyTerrainFeed
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(draw);
         (_view, _mirror, _draw, _consumers) = (view, mirror, draw, consumers);
-        // Before anything is applied: the grass of the full snapshot is queued too, not drawn with the terrain.
+        // Before anything is applied, so no change of grass is missed; Frame drops what the build has already drawn.
         if (consumers.Greenery is { } greenery)
         {
             mirror.ChunkApplied += greenery.OnChunkApplied;
@@ -108,6 +108,8 @@ public sealed class ValleyTerrainFeed
         if (snapshotArrived && !Built)
         {
             _draw.UploadSnapshot();
+            // Applied and built in this same call: what the snapshot queued is on the card already (story 032c).
+            _consumers.Greenery?.Clear();
             Built = true;
         }
 
