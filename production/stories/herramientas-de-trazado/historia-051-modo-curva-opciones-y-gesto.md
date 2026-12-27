@@ -1,7 +1,7 @@
 # Historia 051: Modo curva: opciones, curva tangente y gesto de tres puntos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí (usuario, 2026-12-24: «incluirlo»)
-> **Estado**: Lista (2026-12-27: geometría 025 integrada; la 050 está Hecha)
+> **Estado**: En curso (2026-12-27: geometría 025 integrada; la 050 está Hecha)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -32,7 +32,12 @@ Geometría 025. Antes, la 068c (un quiebro junto a un arco). En serie por `ToolP
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firmas vacías; `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadToolInputCurveTests|FullyQualifiedName~Declare_HoldsTheChunksAnArcRunsThrough"`: 18 con error, 7 superados):
+- `TheTangentCurveContinuesThePreviousPart`: `Assert.Equal()`, esperado `SagittaMm = 2928, IsArc = True`, real `SagittaMm = 0, IsArc = False`.
+- `InThreePointsTheFirstClickArmsAndTheSecondEnds`: esperado `(30000,0), 1`, real `(null, 2)`.
+- `TogglingTheCurveAlternatesStraightAndCurve`: `Assert.True()` falla.
+- `Declare_HoldsTheChunksAnArcRunsThrough` (CA-H051-5) ya pasaba: `ChunksOf` muestrea el arco (`SpanCrosses.AxisOf`). Comprobado que detecta el fallo: con `stroke.Points` en vez del eje, `Assert.Contains()` no encuentra el trozo 13 (`[8, 9, 10]`); la mutación se deshizo.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

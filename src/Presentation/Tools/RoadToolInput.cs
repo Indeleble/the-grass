@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Input;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -26,8 +27,15 @@ public sealed class RoadToolInput(
     ToolPlan plan,
     Func<ScreenPoint, Vector3?> groundUnder,
     Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null,
-    DrawingTarget? target = null)
+    DrawingTarget? target = null,
+    CurveLimits? curve = null)
 {
+    public bool ToggleCurve() => curve is not null && IsDrawing && !IsDrawing;
+
+    public bool ToggleThreePoints() => IsDrawing && !IsDrawing;
+
+    public bool TryCancelGesture() => IsDrawing && !IsDrawing;
+
     private DrawingTarget Target { get; } = target ?? DrawingTarget.Roads;
 
     // Universal: the resolved point is in the millimetres of ADR-0016 D2, and the plan takes metres.

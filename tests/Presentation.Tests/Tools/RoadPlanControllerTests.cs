@@ -349,6 +349,21 @@ public class RoadPlanControllerTests
         Assert.Equal(AllChunksRegion.AsEnumerable(), interest.ToolRegionChunks.AsEnumerable());
     }
 
+    // CA-H051-5: the arc runs into a row of chunks that its chord, however wide its banks, does not reach.
+    [Fact]
+    public void Declare_HoldsTheChunksAnArcRunsThrough()
+    {
+        const int beyondTheChord = 13;
+        var controller = WithNoMargin(new TestRules(), maxBatterM: 0);
+        _plan.PlacePoint(34, 86);
+        _plan.PlaceArc(62, 86, new PlanSpan(new Primitive(-14_000)));
+        _plan.FinishStroke();
+
+        var interest = controller.Declare(ViewInterest.None);
+
+        Assert.Contains(beyondTheChord, interest.ToolRegionChunks);
+    }
+
     // CA-H105-3: joining a road that follows the ground rebuilds its whole profile, also far beyond the plan.
     [Fact]
     public void ABranchFromALongRoad_ReadsTheWholeRoadFromTheCapture()

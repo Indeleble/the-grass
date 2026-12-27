@@ -65,6 +65,10 @@ public sealed class ToolPlan : IToolPlanSlot
 
     public IReadOnlyList<Mm2> CurrentStroke { get; }
 
+    /// <summary>The control point of a curve of three points that waits for its end; null with no gesture armed.
+    /// </summary>
+    public Mm2? ArmedControl { get; private set; }
+
     public PlanState State => _content.Current.Count > 0 ? PlanState.Drawing
         : _content.Strokes.Count > 0 ? PlanState.Planned
         : PlanState.Empty;
