@@ -65,6 +65,12 @@ public sealed class ToolPlan : IToolPlanSlot
 
     public IReadOnlyList<Mm2> CurrentStroke { get; }
 
+    /// <summary>The control point of a curve of three points that waits for its end; null with no gesture armed.
+    /// </summary>
+    public Mm2? ArmedControl { get; private set; }
+
+    internal void Arm(Mm2 control) => ArmedControl = control;
+
     public PlanState State => _content.Current.Count > 0 ? PlanState.Drawing
         : _content.Strokes.Count > 0 ? PlanState.Planned
         : PlanState.Empty;
@@ -83,33 +89,37 @@ public sealed class ToolPlan : IToolPlanSlot
     public string? PlacePoint(double xMetres, double zMetres, Anchor anchor = default) =>
         Place(ToMillimetres(xMetres, zMetres), anchor, default);
 
-    /// <summary>
-    /// Adds an arc from the last point to the resolved end, which is rounded to millimetres here and never again: one
-    /// click, and one step.
-    /// </summary>
-    /// <param name="span">The arc, with its sagitta in millimetres and whether it was opened to the minimum radius.</param>
-    /// <returns>Null, or the id of the reason why the arc was not placed.</returns>
-    /// <exception cref="InvalidOperationException">There is no stroke in progress for the arc to start from.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// An arc over half a turn, which has to be split before it is placed (ADR-0016 D3).
-    /// </exception>
-    public string? PlaceArc(double endXMetres, double endZMetres, PlanSpan span, Anchor anchor = default)
+    // A point already in the millimetres of the plan.
+    internal string? PlacePoint(Mm2 point, Anchor anchor) => Place(point, anchor, default);
+
+    // The one or two parts of a curve mode from the last point, which the click added as a single step. The join of
+    // two arcs is not a click: the node spacing is asked of the end alone. An arc over half a turn has to be split
+    // before it gets here (ADR-0016 D3).
+    internal string? PlaceCurve(FittedPart first, FittedPart? second, Anchor endAnchor)
     {
         if (_content.Current.Count == 0)
         {
-            throw new InvalidOperationException("An arc starts at the last point of the stroke in progress.");
+            throw new InvalidOperationException("A curve starts at the last point of the stroke in progress.");
         }
 
-        var end = ToMillimetres(endXMetres, endZMetres);
-        if (IsTooClose(_content.Current[^1], end))
+        var end = second?.End ?? first.End;
+        if (RefusalOf(end) is { } reason)
         {
-            return JunctionLimits.NodeSpacingReason;
+            return reason;
         }
 
-        // Called for its check alone: the limit of half the chord is written only there.
-        _ = ArcSampling.ChordCount(_content.Current[^1], end, span.Primitive.SagittaMm);
+        CheckHalfTurn(_content.Current[^1], first);
+        if (second is { } next)
+        {
+            CheckHalfTurn(first.End, next);
+        }
 
-        return Place(end, anchor, span);
+        var step = StepTo(first.End, second is null ? endAnchor : default, SpanOf(first));
+        Do(second is { } last
+            ? new TwoArcsPlaced(
+                step, new PointPlaced(end, endAnchor, SpanOf(last)) { SubTool = _content.CurrentSubTool })
+            : step);
+        return null;
     }
 
     /// <summary>The stroke in progress, with its anchors and spans; null when there is none.</summary>
@@ -192,20 +202,26 @@ public sealed class ToolPlan : IToolPlanSlot
         Version++;
     }
 
-    public void Undo() => RaiseIf(_history.Undo());
+    public void Undo() => Changed(_history.Undo());
 
-    public void Redo() => RaiseIf(_history.Redo());
+    public void Redo() => Changed(_history.Redo());
 
     public bool TryStepBack()
     {
         var undone = _history.UndoLastPoint();
-        RaiseIf(undone);
+        Changed(undone);
         return undone;
     }
 
-    // Selection and armed gestures arrive with the sub-tools that have them.
-    public void ReleaseSelectionAndGesture()
+    // The selection arrives with the sub-tools that have it.
+    public void ReleaseSelectionAndGesture() => ArmedControl = null;
+
+    /// <returns>True if there was a gesture armed, which is dropped.</returns>
+    internal bool TryCancelGesture()
     {
+        var armed = ArmedControl is not null;
+        ArmedControl = null;
+        return armed;
     }
 
     /// <summary>Empties the plan and its history; discarding is not a step.</summary>
@@ -217,7 +233,7 @@ public sealed class ToolPlan : IToolPlanSlot
             return false;
         }
 
-        RaiseIf(HasContent);
+        Changed(HasContent);
         _content.Strokes.Clear();
         _content.ClearCurrent();
         _history.Clear();
@@ -226,19 +242,32 @@ public sealed class ToolPlan : IToolPlanSlot
 
     private string? Place(Mm2 point, Anchor anchor, PlanSpan span)
     {
-        if (SubTool is { } drawn && drawn != _rules.Active)
+        if (RefusalOf(point) is { } reason)
         {
-            return OtherSubToolReason;
-        }
-
-        if (_content.Current.Count > 0 && IsTooClose(_content.Current[^1], point))
-        {
-            return JunctionLimits.NodeSpacingReason;
+            return reason;
         }
 
         Do(StepTo(point, anchor, span));
         return null;
     }
+
+    private string? RefusalOf(Mm2 point)
+    {
+        if (SubTool is { } drawn && drawn != _rules.Active)
+        {
+            return OtherSubToolReason;
+        }
+
+        return _content.Current.Count > 0 && IsTooClose(_content.Current[^1], point)
+            ? JunctionLimits.NodeSpacingReason
+            : null;
+    }
+
+    private static PlanSpan SpanOf(FittedPart part) => new(part.Primitive, part.IsAdjusted);
+
+    // Called for its check alone: the limit of half the chord is written only there.
+    private static void CheckHalfTurn(Mm2 start, FittedPart part) =>
+        _ = ArcSampling.ChordCount(start, part.End, part.Primitive.SagittaMm);
 
     // The stroke in progress as it is: an area has the level in force until it is finished.
     private PlanStroke Current()
@@ -278,10 +307,21 @@ public sealed class ToolPlan : IToolPlanSlot
     private void Do(IPlanStep step)
     {
         _history.Do(step);
+
+        // A plan that comes back leaves the stroke in progress, and so its gesture, as they were (rule 8).
+        ArmedControl = step is PlanReturned ? ArmedControl : null;
         Version++;
     }
 
-    private void RaiseIf(bool changed) => Version += changed ? 1 : 0;
+    // What was armed hung from the stroke as it was.
+    private void Changed(bool changed)
+    {
+        if (changed)
+        {
+            ArmedControl = null;
+            Version++;
+        }
+    }
 
     private bool IsTooClose(Mm2 last, Mm2 point)
     {
@@ -290,7 +330,7 @@ public sealed class ToolPlan : IToolPlanSlot
         return (x * x) + (z * z) < _minSpacingSquared;
     }
 
-    private static Mm2 ToMillimetres(double xMetres, double zMetres) =>
+    internal static Mm2 ToMillimetres(double xMetres, double zMetres) =>
         new(ToMillimetres(xMetres), ToMillimetres(zMetres));
 
     private static int ToMillimetres(double metres) =>

@@ -92,6 +92,22 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
     }
 }
 
+/// <summary>A curve of two arcs, which one click placed: a single step (rule 6).</summary>
+internal sealed class TwoArcsPlaced(IPlanStep first, PointPlaced second) : IPlanStep
+{
+    public void Apply(PlanContent content)
+    {
+        first.Apply(content);
+        second.Apply(content);
+    }
+
+    public void Revert(PlanContent content)
+    {
+        second.Revert(content);
+        first.Revert(content);
+    }
+}
+
 /// <summary>A finished stroke opened again as the stroke in progress, maybe reversed; it goes back to its place.</summary>
 internal sealed class StrokeReopened(PlanStroke stroke, PlanStroke reopened, int index) : ILevelStep
 {
@@ -243,7 +259,8 @@ internal sealed class PlanHistory(PlanContent content)
     // A plan that came back after the point does not depend on it, so the point can be taken from under it. A
     // reopened stroke was the last click of the stroke in progress: no point placed before it can go first.
     public bool UndoLastPoint() =>
-        content.Current.Count > 0 && TakeBack(_done.FindLastIndex(step => step is PointPlaced or StrokeCut or StrokeReopened));
+        content.Current.Count > 0 && TakeBack(_done.FindLastIndex(
+            step => step is PointPlaced or TwoArcsPlaced or StrokeCut or StrokeReopened));
 
     public bool Redo()
     {
