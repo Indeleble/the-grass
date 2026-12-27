@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r933-previa-r930 (`8856d015f`..`d0b41a805`) y repaso r935-repaso-r930 (`f4a96fd93`..`f3b900f61`, sin el merge de `main`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `1ca1b1e8e` cierra m4 (un espacio). Aprobada.
 
 M1, m1, m2 y m3 quedan cerrados. Solo queda m4, un espacio que falta en un test (vía corta).
 
