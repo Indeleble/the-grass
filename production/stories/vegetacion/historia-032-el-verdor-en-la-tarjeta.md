@@ -1,7 +1,7 @@
 # Historia 032: El verdor llega a la tarjeta gráfica
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 031
+> **Estado**: Bloqueada — espera a la 031 (única dependencia; contrastada por r1003, 2026-12-27: 4 archivos; pasa a Lista al integrarla)
 > **Capa**: Presentación
 > **Tipo**: Integración (el reparto en la textura, con test sin motor; el camino del motor se ve en la 032b)
 > **Estimación**: M
@@ -34,6 +34,7 @@
 ## Notas de implementación
 - Sigue la forma de `RoadTileTextures` (render 023b-1). Ningún tipo de Terrain3D sale del adaptador (`Terrain3DIsolationTests`).
 - `godot-shaders-specialist` revisa la 032 y la 032b juntas, antes de `Implementada` la segunda.
+- `Presentation.Tests` compila `TerrainBuildSource.cs` enlazado: lo que se le añada solo puede usar tipos de `Presentation`.
 
 ## Fuera de alcance
 - Pintar el suelo de verde: 032b.
@@ -57,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: 031.
 - Desbloquea: 032b.
-- Conflictos: en serie con render 023b-2 y 023c (`Terrain3DView.cs`).
+- Conflictos: ninguno abierto (render 023b-2 y 023c, Hechas).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
