@@ -121,7 +121,7 @@ internal static class JunctionOverlap
     }
 
     // Crossing, or an end of one inside the other. Sharing an end is how edges meet.
-    private static bool Meet(Mm2 a, Mm2 b, Mm2 c, Mm2 d)
+    internal static bool Meet(Mm2 a, Mm2 b, Mm2 c, Mm2 d)
     {
         // Most pairs are far apart, and this is far cheaper than the products.
         if (AreApart(a.X, b.X, c.X, d.X) || AreApart(a.Z, b.Z, c.Z, d.Z))

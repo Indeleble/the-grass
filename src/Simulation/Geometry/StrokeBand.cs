@@ -244,7 +244,7 @@ public static class StrokeBand
         DoubleArea(polygon) < 0 ? [.. Enumerable.Reverse(polygon)] : polygon;
 
     // Twice the area, positive for a ring turned as the pieces of the drawing are: clockwise on the map.
-    private static long DoubleArea(Mm2[] polygon) =>
+    internal static long DoubleArea(Mm2[] polygon) =>
         Enumerable.Range(0, polygon.Length)
             .Sum(i => Predicates.Cross(default, polygon[i], polygon[(i + 1) % polygon.Length]));
 
