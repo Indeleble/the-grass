@@ -313,12 +313,14 @@ internal sealed record PlanCut(
     }
 }
 
-/// <summary>The stroke a section of the assembled plan comes from, and whether the tool opened any part of it.</summary>
-internal readonly record struct SectionSource(int Stroke, bool IsAdjusted)
+/// <summary>The stroke a section of the assembled plan comes from, and whether the tool adjusted any part of it.</summary>
+/// <param name="IsLimitedByRadius">Some adjusted part keeps the minimum radius, so it is what limits it.</param>
+internal readonly record struct SectionSource(int Stroke, bool IsAdjusted, bool IsLimitedByRadius = false)
 {
     public static ImmutableArray<SectionSource> Of(AssembledRoadPlan assembled) =>
         [.. assembled.SectionStrokes.Select(
-            (stroke, section) => new SectionSource(stroke, assembled.AdjustedParts[section].Contains(true)))];
+            (stroke, section) => new SectionSource(
+                stroke, assembled.AdjustedParts[section].Contains(true), assembled.SectionsAtMinRadius[section]))];
 }
 
 /// <summary>The network before the first publication: the plan joins nothing built.</summary>
