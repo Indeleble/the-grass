@@ -225,6 +225,13 @@ public sealed class GameSession : ICreationWorld
         _settlement.Settle();
     }
 
+    /// <summary>Gives a game that has not run a step its first grass, on the water it has (vegetation rule 27).</summary>
+    /// <exception cref="InvalidOperationException">The game has run a step.</exception>
+    internal void StartGrass()
+    {
+        _ = World;
+    }
+
     internal RollPurposeRegistry Purposes { get; }
 
     internal SessionTerraforming Terraforming => _systems.Terraforming;

@@ -1,13 +1,13 @@
 # Historia 021b: Al empezar la partida, la ribera ya está verde
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (r1003, 2026-12-27, contra `main` en `5ca75e99c`: 029 y 040 Hechas; 4 archivos de producción)
+> **Estado**: En curso (r1041; lista desde r1003, 2026-12-27, contra `main` en `5ca75e99c`: 029 y 040 Hechas; 4 archivos de producción)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/vegetacion-021b-la-hierba-empieza-en-su-sitio
+> **Rama**: sesion/r1041-veg021b
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-25
+> **Última actualización**: 2026-12-27
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), Regla 27
@@ -52,7 +52,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -c Release -m:1 --filter "FullyQualifiedName~HerbaceousStartTests|FullyQualifiedName~VegetationStart|FullyQualifiedName~Start_OfTheWholeMap"`, con solo las firmas (`Start` y `StartGrass` vacíos): 18 fallan y 1 pasa (el suelo a 0 %, cuyo resultado es 0).
+- `ANewGame_StartsGreenByTheWaterItHasAndNotFarFromIt`: `Assert.Equal() Failure` · `Expected: Tuple (60, 3000, 0)` · `Actual: Tuple (0, 0, 0)`.
+- `ANewGameWithoutItsRiver_FeelsDryGroundEverywhereAndIsBare`: `Expected: [Tuple (10, 0, 0)]` · `Actual: [Tuple (0, 0, 0)]`.
+- `ACreatedGame_IsGreenByTheWaterAndBareFromTwelveMetresOnAtStep0`: `Assert.NotEmpty() Failure: Collection was empty`.
+- `StartingTheGrassOfAGameThatHasRunAStep_IsRefusedAndChangesNothing`: `Assert.IsType() Failure: Value is null`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

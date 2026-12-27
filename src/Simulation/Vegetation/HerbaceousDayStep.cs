@@ -61,6 +61,16 @@ public sealed class HerbaceousDayStep
         _goals = GoalsOf(conditions);
     }
 
+    /// <summary>Leaves every cell as if its ground had always been as it is now: the moisture it feels is that of the
+    /// ground, its cover is its target and it has no dry grass (rule 27).</summary>
+    /// <param name="moisture">Asked as in <see cref="Run"/>.</param>
+    public void Start(ICellMoisture moisture, IPartitionRunner runner)
+    {
+        ArgumentNullException.ThrowIfNull(moisture);
+        ArgumentNullException.ThrowIfNull(runner);
+        _ = _layer;
+    }
+
     /// <summary>Moves every cell towards the cover that its place allows today.</summary>
     /// <param name="elapsedNaturalDays">Of the step, which on the first day are fewer, but never none.</param>
     /// <param name="moisture">Asked from several threads at once: its answers must not change anything in it, not even
