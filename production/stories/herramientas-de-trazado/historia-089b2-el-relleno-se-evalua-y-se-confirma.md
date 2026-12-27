@@ -65,7 +65,7 @@ Nada. Sin soak.
 - CA-4 `TheDeclaredRegion_HoldsTheInsideOfAnArea`: `Assert.Contains() Failure: Item not found in collection`.
 - CA-7 `AWaitingPlanOfAnotherClass_DoesNotHoldBackOneOfTheSame`: `Expected: [Fill, Fill] / Actual: [Fill, Fill, Excavate]`.
 - CA-8 `AQueuedArea_GivesItsClosedOutline`: `Assert.Single() Failure: The collection was empty`.
-**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3059 pasan; Simulation 10776 pasan, 1 omitido. Sin lentas: no cambia Simulation ni `data/`, y `Presentation.Tests` no tiene carpeta lenta que tocar. `dotnet format --verify-no-changes` sin avisos.
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3059 pasan; Simulation 10776 pasan, 1 omitido. Sin lentas: no cambia Simulation ni `data/`, y `Presentation.Tests` no tiene carpeta lenta que tocar. `dotnet format --verify-no-changes` sin avisos. Tras quitar dos `using` sin uso, las 72 del controlador y el feed del terreno siguen en verde y `comprobar-antes-de-revisar.ps1` no da avisos de código.
 
 **Decisiones propias**
 - Un plano que espera de la misma clase que el de la herramienta vuelve aunque delante espere otro de otra clase; dentro de una clase se mantiene el orden de aplicación.
