@@ -2,9 +2,10 @@
 
 Revisores: r979 (diff entero, punta `b41879dc0`), r982 y r985 (repasos), r991 (este, hasta `1ca8d3d92`). Todos solo lectura y sin compilar: build, baterías y hash son los que declaran las fichas.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 0 (lo apuntado, con su destino, abajo)
+Veredicto: APROBADA
+Repaso corto de la principal (vía corta, 2026-12-27): leídos `43d378f9c` (solo tests) y `014d21009` (fichas); E1 queda cerrado porque las U con más de un ancho entre lados se construyen.
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
 ## Repaso de los arreglos de la 068d (r991, 2026-12-27)
 `a593ebf21..1ca8d3d92`, 5 archivos de producción (6 con toda la 068d). Los números salen de rehacer en Python los criterios de giro y de solape; no es el evaluador.

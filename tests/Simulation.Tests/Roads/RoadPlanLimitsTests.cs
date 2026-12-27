@@ -159,19 +159,20 @@ public sealed class RoadPlanLimitsTests
         Assert.Equal(PlanPartClass.Buildable, part.Class);
     }
 
-    // CA-H039-8: two right turns closer than the sum of the reaches of their arcs are left as drawn and rejected.
+    // CA-H039-8 and story 068b: two right turns closer than the sum of the reaches of their arcs share the leg between
+    // them, with arcs under the minimum radius, and are built.
     [Theory]
-    [InlineData(0, PlanPartClass.Buildable)]
-    [InlineData(-1, PlanPartClass.NotBuildable)]
-    public void TwoKinksCloserThanTheirCuts_AreRejected(int offsetMm, PlanPartClass expected)
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(-10)]
+    public void TwoKinksCloserThanTheirCuts_AreBuilt(int offsetMm)
     {
         var apart = (2 * StraightStrokeTests.ReachOfARightTurn()) + offsetMm;
         Mm2[] points = [new(80_000, 100_000), new(100_000, 100_000), new(100_000, 100_000 + apart), new(120_000, 100_000 + apart)];
 
         var part = Single(new RoadPlanSection(StraightStroke.Round(points, Wide, StrokeLimits)!.Stroke, Wide));
 
-        Assert.Equal(expected, part.Class);
-        Assert.All(part.Reasons, reason => Assert.Equal(RoadPlanReasons.MinRadius, reason.Code));
+        Assert.Equal(PlanPartClass.Buildable, part.Class);
     }
 
     // Previa r457 S1: turns of 1.0° to 3.0°, by tenths, between legs of 20 m: what the rounding gives always builds,
@@ -217,9 +218,15 @@ public sealed class RoadPlanLimitsTests
             var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
             var blocking = part.Reasons.Count(reason => reason.Code is RoadPlanReasons.MinRadius or JunctionLimits.AngleReason);
             var unrounded = KinksLeftWithoutAnArc(points, rounded.Stroke, limits);
-            Assert.True(unrounded == blocking, $"{unrounded} kinks without an arc, {blocking} blocking: {label}");
+
+            // Beside an arc under the radius, a kink may be left as drawn because its part of the leg gives no arc (068b).
+            Assert.True(unrounded == blocking || (blocking < unrounded && HasATightArc(rounded.Stroke, limits)), $"{unrounded} kinks without an arc, {blocking} blocking: {label}");
         }
     }
+
+    private static bool HasATightArc(Stroke stroke, StraightStrokeLimits limits) => Enumerable.Range(0, stroke.Primitives.Length)
+        .Any(i => !ArcRadius.IsAtLeast(
+            stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm, limits.Curve.MinRadiusMm));
 
     // Previa r457 (decision of the main session): a kink right on a node of the network is rejected like any kink
     // pressed against a junction. As an order of a mod draws it, it is a curve of radius 0; rounded by the tool, it

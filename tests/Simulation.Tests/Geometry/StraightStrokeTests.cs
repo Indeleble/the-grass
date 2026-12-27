@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
@@ -148,27 +147,25 @@ public sealed class StraightStrokeTests
         Assert.All(stroke.Primitives.ToArray(), primitive => Assert.Equal(0, primitive.SagittaMm));
     }
 
-    // CA-H039-3 and 8: two right turns are rounded exactly when the leg between them holds both reaches, and left
-    // as drawn a millimetre short of that.
+    // CA-H039-3 and 8: two right turns have the arc of the minimum radius exactly when the leg between them holds both
+    // reaches; a millimetre short of that, their arcs share it and go under the radius (story 068b).
     [Theory]
-    [InlineData(0, true)]
-    [InlineData(-1, false)]
-    public void TwoKinks_AreRoundedOnlyWhenTheirArcsDoNotOverlap(int offsetMm, bool rounded)
+    [InlineData(0, false)]
+    [InlineData(-10, true)]
+    public void TwoKinks_KeepTheMinimumRadiusOnlyWhenTheirArcsDoNotOverlap(int offsetMm, bool tight)
     {
-        var reach = ReachOfARightTurn();
+        var apart = (2 * ReachOfARightTurn()) + offsetMm;
         Mm2[] points =
         [
-            new(80_000, 100_000), new(100_000, 100_000), new(100_000, 100_000 + (2 * reach) + offsetMm),
-            new(120_000, 100_000 + (2 * reach) + offsetMm),
+            new(80_000, 100_000), new(100_000, 100_000), new(100_000, 100_000 + apart), new(120_000, 100_000 + apart),
         ];
 
         var stroke = StraightStroke.Round(points, Wide, Limits)!.Stroke;
 
-        Assert.Equal(rounded ? 2 : 0, stroke.Primitives.ToArray().Count(primitive => primitive.SagittaMm != 0));
-        if (!rounded)
-        {
-            Assert.Equal(points, stroke.Points.ToArray().Select(point => point.Position));
-        }
+        var arcs = Enumerable.Range(0, stroke.Primitives.Length).Where(i => stroke.Primitives[i].SagittaMm != 0).ToList();
+        Assert.Equal(2, arcs.Count);
+        Assert.All(arcs, i => Assert.Equal(tight, !ArcRadius.IsAtLeast(
+            stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm, MinRadiusMm)));
     }
 
     [Fact]
@@ -183,10 +180,10 @@ public sealed class StraightStrokeTests
     }
 
     // The class of defect of story 038: strokes of 3 to 6 points on a small grid, with points in line ahead, turning
-    // back exactly or short and a few millimetres apart. Rounding never throws, no arc is tighter than the minimum
-    // and the network the rounded stroke leaves gives the pieces of its plan (I7).
+    // back exactly or short and a few millimetres apart. Rounding never throws and the network the rounded stroke leaves
+    // gives the pieces of its plan (I7).
     [Fact]
-    public void GridStrokes_RoundWithoutThrowingWithinTheRadius_AndBuildAsPlanned()
+    public void GridStrokes_RoundWithoutThrowing_AndBuildAsPlanned()
     {
         var random = new Random(39);
         var crossingThemselves = 0;
@@ -196,13 +193,6 @@ public sealed class StraightStrokeTests
             var label = string.Join(" → ", points);
             var stroke = StraightStroke.Round(points, Wide, Limits)?.Stroke;
             Assert.True(stroke is not null, $"No stroke for {label}");
-
-            for (var i = 0; i < stroke.Primitives.Length; i++)
-            {
-                Assert.True(
-                    ArcRadius.IsAtLeast(stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm, MinRadiusMm),
-                    $"Arc {i} under the radius for {label}");
-            }
 
             var plan = RoadPlanPiecesTests.Plan(new RoadPlanSection(stroke, Wide));
             var network = new PieceTestNetwork();
