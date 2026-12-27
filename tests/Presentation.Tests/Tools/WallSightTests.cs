@@ -188,8 +188,11 @@ public class WallSightTests
 
         Assert.True(_selector.SelectSubTool(2));
 
+        var drawing = _sight.TakeDrawing()!;
+
+        Assert.False(drawing.IsPending);
+        Assert.Single(drawing.Spans);
         Assert.Empty(_sight.TakeGhost(cursor)!.Spans);
-        Assert.Null(_sight.TakeDrawing());
     }
 
     [Fact]

@@ -59,14 +59,16 @@ public static class WallProfile
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(ground);
+        var panels = PanelsOf(line);
+        var owned = panels.SelectMany(panel => CellsAt((panel.From + panel.To) / 2)).ToHashSet();
         var runs = new Runs();
-        for (var index = 1; index < line.Count; index++)
+        foreach (var (from, to) in panels)
         {
-            var points = SplitAtHalfCells(line[index - 1], line[index]);
-            for (var piece = 1; piece < points.Count; piece++)
-            {
-                AddPanel(runs, (points[piece - 1], points[piece]), new Wall(crown, maxHeight, ground));
-            }
+            // Besides its own cells, those a panel only touches at an end and no other panel shows.
+            var cells = CellsAt((from + to) / 2)
+                .Concat(CellsAt(from).Concat(CellsAt(to)).Where(cell => !owned.Contains(cell)));
+            var cellGround = cells.Min(cell => GroundOf(cell, ground));
+            AddPanel(runs, (from, to), cellGround, new Wall(crown, maxHeight, ground));
         }
 
         return runs.Close();
@@ -74,14 +76,24 @@ public static class WallProfile
 
     private sealed record Wall(int Crown, int MaxHeight, WallGround Ground);
 
-    private static void AddPanel(Runs runs, (Vector2 From, Vector2 To) ends, Wall wall)
+    // The pieces of a polyline between two half cells, in millimetres.
+    private static List<(Vector2 From, Vector2 To)> PanelsOf(IReadOnlyList<Mm2> line)
     {
-        var (from, to) = ends;
-        var middle = (from + to) / 2;
-        var cellGround = CellGroundOf((int)MathF.Floor(middle.X), (int)MathF.Floor(middle.Y), wall.Ground);
+        List<(Vector2 From, Vector2 To)> panels = [];
+        for (var index = 1; index < line.Count; index++)
+        {
+            var points = SplitAtHalfCells(line[index - 1], line[index]);
+            panels.AddRange(points.Zip(points.Skip(1)).Where(panel => panel.First != panel.Second));
+        }
+
+        return panels;
+    }
+
+    private static void AddPanel(Runs runs, (Vector2 From, Vector2 To) ends, int cellGround, Wall wall)
+    {
         var tooHigh = (long)wall.Crown - cellGround > wall.MaxHeight;
-        var first = StationAt(from, wall);
-        var last = StationAt(to, wall);
+        var first = StationAt(ends.From, wall);
+        var last = StationAt(ends.To, wall);
 
         // No wall where the ground of the cell reaches the crown, nor where nothing of a low one would be seen.
         var hidden = !tooHigh && first.GroundM >= first.CrownM && last.GroundM >= last.CrownM;
@@ -103,14 +115,31 @@ public static class WallProfile
         return new(metres, Math.Min(groundM, crownM), crownM);
     }
 
-    private static int CellGroundOf(int xMm, int zMm, WallGround ground)
+    private static int CellGroundOf(int xMm, int zMm, WallGround ground) =>
+        GroundOf((xMm / GridResolve.CellSizeMm, zMm / GridResolve.CellSizeMm), ground);
+
+    private static int GroundOf((int X, int Z) cell, WallGround ground)
     {
-        var centre = new WorldPoint(CentreM(xMm), CentreM(zMm));
+        var centre = new WorldPoint(CentreM(cell.X), CentreM(cell.Z));
         return (int)Math.Round((double)ground.CellHeightAt(centre) * Elevation.UnitsPerMetre);
     }
 
-    private static float CentreM(int millimetres) =>
-        ((millimetres / GridResolve.CellSizeMm) + 0.5f) * GridResolve.CellSizeMm / MillimetresPerMetre;
+    private static float CentreM(int cell) => (cell + 0.5f) * GridResolve.CellSizeMm / MillimetresPerMetre;
+
+    // The cells whose closed square holds a point, as the simulation takes them (ADR-0016 D5): both sides of an edge.
+    private static IEnumerable<(int X, int Z)> CellsAt(Vector2 millimetres) =>
+        CellsAlong(millimetres.X).SelectMany(x => CellsAlong(millimetres.Y).Select(z => (x, z)));
+
+    private static IEnumerable<int> CellsAlong(float millimetres)
+    {
+        var cell = (int)MathF.Floor(millimetres / GridResolve.CellSizeMm);
+        if (cell * GridResolve.CellSizeMm == millimetres)
+        {
+            yield return cell - 1;
+        }
+
+        yield return cell;
+    }
 
     // The ends of the stretch and where it crosses a multiple of half a cell on either axis, in order, in millimetres.
     private static List<Vector2> SplitAtHalfCells(Mm2 from, Mm2 to)
