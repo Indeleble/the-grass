@@ -53,7 +53,8 @@ public sealed record RoadMagnetSetup(
     RoadMagnetParameters Parameters, Func<PublishedRoadNetwork?> Network, MagnetJoinRules Rules, ActionResolver Resolver);
 
 /// <summary>
-/// The roads tool in the valley (story 018a-1): forwards the click and the Enter key to <see cref="RoadToolInput"/>, tells
+/// The roads tool in the valley (story 018a-1): forwards the click, the Enter key, the keys of the curves and "back" to
+/// <see cref="RoadToolInput"/>, tells
 /// when they ask to confirm (story 081a) and
 /// draws the plan it builds. The point under the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
 /// the relief, and the magnet sticks it to what is near (story 045): <see cref="RoadMagnetCursor"/> decides, the
@@ -74,6 +75,7 @@ public partial class RoadToolNode : Node3D
     private PlanMarkModel _marks = null!;
     private Func<bool> _erasuresPending = null!;
     private RoadToolInput? _input;
+    private ActionResolver _resolver = null!;
     private ITextCatalogue _catalogue = null!;
     private IReadOnlyList<PlanMark>? _drawnMarks;
     private PlanGhost? _drawnGhost;
@@ -96,6 +98,22 @@ public partial class RoadToolNode : Node3D
     /// <summary>While its dialog is open, Enter accepts it instead of the plan and no key reaches the magnet (rule 15).</summary>
     public DialogInputGuard? DialogGuard { get; set; }
 
+    /// <summary>The curves of the map, to be set before <see cref="Attach"/>; without them the curve mode is not offered.
+    /// </summary>
+    public RoadCurves? Curves { get; set; }
+
+    /// <summary>"Back" for the gesture of a curve first, and only without one for <paramref name="otherwise"/>.</summary>
+    public void Back(BackTrigger trigger, Action<BackTrigger> otherwise)
+    {
+        if (_input is null)
+        {
+            otherwise(trigger);
+            return;
+        }
+
+        _input.Back(trigger, otherwise);
+    }
+
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
     public void Attach(RoadToolSetup world)
     {
@@ -111,9 +129,11 @@ public partial class RoadToolNode : Node3D
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
             new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground)), world.Marks));
-        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt)
+        _resolver = magnet.Resolver;
+        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt, curve: Curves?.Limits)
         {
             ErasuresPending = world.ErasuresPending,
+            Area = Curves?.Area,
         };
         _input.Refused += reason => Refused?.Invoke(reason);
         _input.ConfirmRequested += () => ConfirmRequested?.Invoke();
@@ -229,6 +249,7 @@ public partial class RoadToolNode : Node3D
         if (!_keys.TextFieldHasFocus && DialogGuard?.Delivers(down: true) != false)
         {
             _magnet!.KeyChanged(press, down: true);
+            _input!.KeyPressed(press, _resolver);
         }
     }
 

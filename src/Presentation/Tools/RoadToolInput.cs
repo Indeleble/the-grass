@@ -45,11 +45,32 @@ public sealed class RoadToolInput(
     public CurveArea? Area { get; init; }
 
     /// <returns>True if the press was one of the two of the curves and changed the mode.</returns>
-    public bool KeyPressed(KeyPress press, ActionResolver keys) => IsDrawing && press.PhysicalKey.Length == 0;
+    public bool KeyPressed(KeyPress press, ActionResolver keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (!IsDrawing
+            || !keys.TryResolve(selector.ActiveProfile, press, InputGesture.Press, Unconditioned.Instance, out var action))
+        {
+            return false;
+        }
+
+        return action switch
+        {
+            CurveModeAction => ToggleCurve(),
+            ThreePointsAction => ToggleThreePoints(),
+            _ => false,
+        };
+    }
 
     /// <summary>"Back": an armed gesture is dropped and nothing else happens; without one, what "back" does.</summary>
-    public void Back(BackTrigger trigger, Action<BackTrigger> otherwise) =>
-        otherwise(IsDrawing ? trigger : trigger);
+    public void Back(BackTrigger trigger, Action<BackTrigger> otherwise)
+    {
+        ArgumentNullException.ThrowIfNull(otherwise);
+        if (!TryCancelGesture())
+        {
+            otherwise(trigger);
+        }
+    }
 
     /// <summary>Why a click placed nothing, to be said next to the cursor.</summary>
     public event Action<string>? Refused;
@@ -196,10 +217,11 @@ public sealed class RoadToolInput(
         return CurveModes.FromTangent(stroke.Points[^1], departure, end, limits);
     }
 
-    // With no solution nothing is placed. An end moved by the minimum radius is no longer on what was clicked.
+    // With no solution, or off the map, nothing is placed. An end moved by the minimum radius is no longer on what was
+    // clicked.
     private void PlaceCurve(CurveFit fit, Mm2 asked, Anchor anchor)
     {
-        if (fit.HasSolution)
+        if (fit.HasSolution && Area?.Holds(plan.CurrentStroke[^1], fit) != false)
         {
             plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, fit[fit.Count - 1].End == asked ? anchor : default);
         }
