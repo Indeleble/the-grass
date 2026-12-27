@@ -9,7 +9,7 @@ namespace TheGrass.Simulation.Roads;
 /// <summary>
 /// Applies <see cref="CancelRoadCommand"/>: each section of the road that is not built is cancelled, with its
 /// terraforming order if that is not over. A built section, and what an order already did, stay;
-/// what is left of the road, and the roads that meet it, are laid without what goes.
+/// what is left of the road, and the roads that meet it, are laid without what goes, as when it is deleted.
 /// </summary>
 public sealed class CancelRoadHandler(
     RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
@@ -26,7 +26,7 @@ public sealed class CancelRoadHandler(
 
     public long Apply(in CancelRoadCommand command, in CommandContext context)
     {
-        RoadEliminations.EndAll(network, orders, new(network, orders, terrain, rules), Cancellable(command.Road));
+        new SectionRemoval(network, terrain, rules).EndAll(orders, Cancellable(command.Road));
         return 0;
     }
 
