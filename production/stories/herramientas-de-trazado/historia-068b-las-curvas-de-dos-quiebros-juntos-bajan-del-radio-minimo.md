@@ -71,20 +71,30 @@ TwoKinksCloserThanTheirCuts_AreBuilt(offsetMm: -10): Expected: Buildable, Actual
 
 **Segundo fallo inicial** (visto al releer el código): dos curvas que caben justas bajaban del radio mínimo por 1 mm de flecha. `KinksWithJustTheRoomOfTheirArcs_KeepTheMinimumRadius`: `Assert.All() Failure: 1 out of 4 items in the collection did not pass`.
 
+**Arreglos de la previa `r979`** (hallazgos 1 a 4). Fallo inicial, `TightKinksTests`: 7 fallan, 46 pasan.
+```
+RingWithTwoKinksWithoutRoom_IsBuiltWhereverItStarts: Assert.Empty() Failure: Collection: ["min_radius"]
+RingWithAKinkWithoutRoomBeforeItsClosingCorner_IsStillRejectedWhereverItStarts: Assert.Contains() Failure: Not found: "min_radius"
+ArcUnderTheRadiusBesideACornerBetweenSections_IsStillRejected: Assert.Contains() Failure: Not found: "min_radius"
+LegAsShortAsTheDataAllow_IsBuilt(5, 120): Assert.Empty() Failure: Collection: ["overlap", "overlap"]
+```
+El último no se arregla aquí: es el primer `overlap` de «Límites conocidos», y el caso sale del test. Verde final: rápidas de la solución, Simulation 10.857 (1 omitido) y Presentation 3.088, 0 fallan; lentas de `Geometry` y `Roads` en Release, 71, 0 fallan; hash del día 1 igual (12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`); `dotnet format` limpio.
+
 **Tests anteriores que cambian**: `TwoKinks_…` (039) y `TwoKinksCloserThanTheirCuts_…` (caminos 008) fijaban el rechazo que la decisión del usuario quita; `GridStrokes_…` ya no exige el radio mínimo; `RoundedStrokes_…` admite quiebros sin arco junto a uno cerrado. Dos recuentos medidos: 829 → 846 rectas cortas entre curvas (077) y la tabla de motivos de la 079 (165, 53 → 164, 50). En esa tabla aparece un trazo «construible → `junction_branches`»: antes se rechazaba por `min_radius`, y cruza otro trazo que ya se rechazaba.
 
 **Cómo se reconoce**: `TightKinks` une los tramos en trazos, deduce los clics desde los arcos y comprueba la misma regla que `StraightStroke`, con el error que mete el milímetro. Nada en la orden lo pide.
 
 **Límites conocidos**:
-- Dos arcos cerrados y seguidos escritos a mano que equivalgan a dos quiebros juntos se aceptan: son lo mismo que dibuja la herramienta. Un arco suelto o partido por la mitad se rechaza. Para que dos quiebros iguales no se confundan con un arco partido, la herramienta sube 1 mm la flecha de uno.
-- Con clics a unos 20 cm o menos, el nodo entre curvas puede dar `overlap` o `node_spacing`. Solo llega en una orden escrita a mano (`ToolPlan` separa los clics 2 m). El arreglo estaría en `RoadPlanJunctions`, fuera de esta historia.
+- Dos arcos cerrados y seguidos escritos a mano que equivalgan a dos quiebros juntos se aceptan: son lo mismo que dibuja la herramienta. Un arco suelto, entero o partido por la mitad, se rechaza; partido fuera de la mitad o en tres se acepta, porque cada trozo cumple el reparto y no se distingue de dos quiebros. Para que dos quiebros iguales no se confundan con un arco partido, la herramienta sube 1 mm la flecha de uno.
+- Con clics a menos de 2 m, un quiebro suave junto a uno cerrado puede dar `overlap`: medido hasta 1,95 m (4° y 140°) y 0,8 m (5° y 120°). Hoy solo llega en una orden escrita a mano (`ToolPlan` separa los clics 2 m), pero el esquema deja bajar `min_node_spacing_m` hasta 0,5 m. `LegAsShortAsTheDataAllow_IsBuilt` fija siete casos que sí pasan a 0,5 m. Para el registro de deuda: disparador «bajar `min_node_spacing_m`», archivo `src/Simulation/Roads/RoadPlanJunctions.cs`.
+- **Aparte de esta historia, y sí llega con la herramienta**: si entre dos curvas de radio completo queda una recta de pocos milímetros (medido: de 2 a 16), el plano puede dar `overlap`. Caso (mm): `(80000,100000) → (100000,100000) → (101275,102208) → (101275,122208)`, tramo de 2,55 m; con 2,525 y 2,575 m se construye. Aquí no hay curvas cerradas. Causa sin confirmar, probablemente el contacto en el nodo de curva (079b): `RoadPlanEvaluator.cs`, `CurveNodeContact.cs` o `RoadPlanJunctions.cs`, sin reclamar en esta sesión. Necesita historia.
 - Un trazo en U muy estrecho sigue dando `min_ring` o `overlap`: los caminos se pisan o sus extremos se juntan.
 
 **Decisiones propias**
 `[PREGUNTA: aplicada la recomendada: por debajo de 10 mm de alcance no se hace arco (`Fillet.LeastReachMm`): el redondeo al milímetro lo gira tanto como el propio arco]`
 `[PREGUNTA: aplicada la recomendada: un clic alineado entre dos quiebros cuenta como nodo, no como quiebro: no hay tramo compartido y se rechaza como antes]`
 
-**Deuda**: TD-528 y TD-529 (EXACTAS) ya las pagó la 084; siguen abiertas en el registro. TD-171 (EXACTA, M) trata del trazo libre, que no cambia. Ninguna CARPETA trata de lo que cambia aquí.
+**Deuda**: TD-528 y TD-529 (EXACTAS) las pagó la 084 y constan cerradas. TD-171 (EXACTA, M) trata del trazo libre, que no cambia. Ninguna CARPETA trata de lo que cambia aquí.
 
 ## Revisión de código
 Pendiente de la revisión independiente previa a la integración. `StraightStroke.cs` (unas 370 líneas) y `Biarc.cs` (unas 340) pasan del umbral orientativo de 300; partirlos subiría a más de 6 archivos.
