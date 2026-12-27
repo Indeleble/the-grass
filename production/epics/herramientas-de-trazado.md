@@ -153,7 +153,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Hecha | 094 |
 | 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Lista | 095 |
 | 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Lista | 088c |
-| 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Lista | 087 |
+| 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Implementada | 087 |
 | 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Presentation + Game | Lógica | Bloqueada (tras 098 y 100b) | 089a, 088c, 088a, 097, 098, 100b |
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Hecha | 087 |
 | 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Bloqueada (tras 098 y 100b) | 088a, 087, 088c, 088d0, 097, 098, 100b |
