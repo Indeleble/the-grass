@@ -192,7 +192,10 @@ public partial class TerrainPlanControllerTests
         var trench = new TrenchOptions(plan, TrenchOptionsTests.Limits);
         var tool = new TerrainTool(plan, trench, selector.Options(ToolKind.Terrain));
         var world = new TerrainToolWorld(
-            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0);
+            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0)
+        {
+            NewExecutor = () => new InlinePreviewExecutor(),
+        };
         var controller = new TerrainPlanController(
             tool, new CaptureBuilder(TerrainHarness.Shape, marginChunks: 0, fillDepths: 2),
             new OrderTracker(new TerrainHarness.FakeInbox()), world);

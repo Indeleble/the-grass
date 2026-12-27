@@ -334,7 +334,10 @@ public class RoadPlanControllerTests
     [Fact]
     public void Declare_HoldsTheLongestBankAlongTheWholeRoad()
     {
-        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40);
+        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40)
+        {
+            NewExecutor = () => new InlinePreviewExecutor(),
+        };
         var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
         _plan.PlacePoint(2, 62);
         _plan.PlacePoint(126, 62);
@@ -610,7 +613,10 @@ public class RoadPlanControllerTests
     {
         _capture = new CaptureBuilder(Shape, marginChunks: 0, FillDepths);
         Publish(7);
-        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape, maxBatterM);
+        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape, maxBatterM)
+        {
+            NewExecutor = () => new InlinePreviewExecutor(),
+        };
 
         return new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
     }
@@ -635,7 +641,10 @@ public class RoadPlanControllerTests
     [Fact]
     public void Declare_DoesNotAddTheMarginToTheReachOfTheBanks()
     {
-        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40);
+        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40)
+        {
+            NewExecutor = () => new InlinePreviewExecutor(),
+        };
         var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
         _plan.PlacePoint(2, 40);
         _plan.PlacePoint(126, 40);
@@ -668,6 +677,29 @@ public class RoadPlanControllerTests
         var vertices = new Mm2[ArcSampling.ChordCount(from, to, sagittaMm) + 1];
         ArcSampling.WriteVertices(from, to, sagittaMm, vertices);
         return vertices[vertices.Length / 2];
+    }
+
+    // CA-H106-2: a world with rules says where its queries run; no thread is taken by default.
+    [Fact]
+    public void AWorldWithRoadTypesAndNoExecutor_IsRefused()
+    {
+        var world = new RoadToolWorld(new TestRules(), capture => new StepReaders(capture.Step), Shape, 40);
+
+        var refused = Assert.Throws<ArgumentException>(
+            () => new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world));
+
+        Assert.Equal("world", refused.ParamName);
+    }
+
+    // CA-H106-2: with no rules nothing is asked, so no executor is needed.
+    [Fact]
+    public void AWorldWithNoRulesAndNoExecutor_IsTaken()
+    {
+        var world = new RoadToolWorld(null, capture => new StepReaders(capture.Step), Shape, 40);
+
+        var controller = new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+
+        Assert.False(controller.HasSections);
     }
 
     // The controller asks first for the executor of the view and then for that of the revalidation.

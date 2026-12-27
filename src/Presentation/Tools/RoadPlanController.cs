@@ -19,8 +19,9 @@ namespace TheGrass.Presentation.Tools;
 public sealed record RoadToolWorld(
     IRoadRulesReader? Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape, double MaxBatterWidthM)
 {
-    /// <summary>Where a query runs; each of the two queries of the tool asks for its own.</summary>
-    public Func<IPreviewExecutor> NewExecutor { get; init; } = () => new ThreadPreviewExecutor();
+    /// <summary>Where a query runs; each of the two queries of the tool asks for its own. The controller needs it
+    /// when the rules have road types; the game adds it where it owns the worker.</summary>
+    public Func<IPreviewExecutor>? NewExecutor { get; init; }
 
     public Func<IRoadRulesReader, IPlanEvaluator<RoadPlan>> EvaluatorFor { get; init; } =
         rules => new RoadPlanEvaluator(rules);
@@ -79,7 +80,9 @@ public sealed class RoadPlanController
             marginMm = Math.Max(rules.MinNodeSpacingMm, (roadWidthMm + rules.MaxRoadWidthMm + 1) / 2);
             platformMm = ChunkBoxes.PlatformReach(rules);
             dataMm = ChunkBoxes.FusingDistanceOfData(rules.JunctionLimits);
-            _tool = ToolOf(rules, orders);
+            var newExecutor = world.NewExecutor
+                ?? throw new ArgumentException("A world with road types needs an executor.", nameof(world));
+            _tool = ToolOf(rules, orders, newExecutor);
         }
 
         _reachMm = (roadWidthMm / 2) + (int)Math.Ceiling(world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm;
@@ -177,15 +180,14 @@ public sealed class RoadPlanController
     public ViewInterest Declare(ViewInterest current) =>
         _capture.Declare(SeenChunks().AsSpan(), current);
 
-    private RoadTool ToolOf(IRoadRulesReader rules, OrderTracker orders)
+    private RoadTool ToolOf(IRoadRulesReader rules, OrderTracker orders, Func<IPreviewExecutor> newExecutor)
     {
         // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table (the dirt road), at its
         // minimum width, until the tools offer the types]
         // The limits the evaluator checks the kinks with, from the rules themselves.
         var assembler = new RoadPlanAssembler(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
-        var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
-        var revalidation = new PreviewQuery<RoadPlan>(
-            new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
+        var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), newExecutor());
+        var revalidation = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), newExecutor());
         var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));
 
         return new RoadTool(assembler, seen, new PlanConfirmation(_plan, assembler, ports, orders));
