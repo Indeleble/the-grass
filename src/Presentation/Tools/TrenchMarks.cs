@@ -48,14 +48,14 @@ public sealed class TrenchMarks(GridShape shape)
     public PlanPieceSet Ghost(TerraformingPlan plan, Mm2 cursor)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        if (plan.Strokes.IsDefaultOrEmpty || plan.Strokes[^1].IsDefaultOrEmpty)
+        if (plan.Strokes.IsDefaultOrEmpty || plan.Strokes[^1].Points.IsDefaultOrEmpty)
         {
             return PlanPieceSet.Empty;
         }
 
         var stroke = plan.Strokes[^1];
         var builder = new PieceSetBuilder();
-        builder.Add(BandOf([stroke[^1], cursor], plan.WidthMm), PlanMarkClass.Unknown);
+        builder.Add(BandOf(stroke with { Points = [stroke.Points[^1], cursor], WidthMm = plan.Strokes[0].WidthMm }), PlanMarkClass.Unknown);
         return builder.ToSet();
     }
 
@@ -67,15 +67,16 @@ public sealed class TrenchMarks(GridShape shape)
         for (var part = 0; part < strokes.Length; part++)
         {
             var (markClass, texts) = ClassAndTexts(part, result);
-            marks.Add(new PlanMark(markClass, texts, [.. strokes[part].Select(PlanCut.MetresOf)]));
-            builder.Add(BandOf(strokes[part], plan.WidthMm), markClass);
+            marks.Add(new PlanMark(markClass, texts, [.. strokes[part].Points.Select(PlanCut.MetresOf)]));
+            builder.Add(BandOf(strokes[part] with { WidthMm = strokes[0].WidthMm }), markClass);
         }
 
         return new TrenchMarkSet(marks, builder.ToSet());
     }
 
-    private Mm2[][] BandOf(ImmutableArray<Mm2> axis, int widthMm) =>
-        widthMm <= 0 || axis.IsDefaultOrEmpty ? [] : StrokeBand.Outline(axis.AsMemory(), widthMm, shape);
+    private Mm2[][] BandOf(TerraformingStroke stroke) => stroke.WidthMm <= 0 || stroke.Points.IsDefaultOrEmpty
+        ? []
+        : StrokeBand.Outline(stroke.Points.AsMemory(), stroke.WidthMm, shape);
 
     // An answer that is missing, or has no part for the stroke, leaves it of no known class.
     private static (PlanMarkClass Class, IReadOnlyList<TextKey> Texts) ClassAndTexts(int part, PreviewResult? result)

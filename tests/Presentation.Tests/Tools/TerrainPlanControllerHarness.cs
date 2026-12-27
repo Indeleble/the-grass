@@ -138,7 +138,9 @@ internal sealed class TerrainHarness
     public ConfirmWorkOrderCommand CommandOf(params ImmutableArray<Mm2>[] strokes)
     {
         var plan = new TerraformingPlan(
-            TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes], Trench.WidthMm, Trench.Depth);
+            TerraformingAction.Excavate,
+            TerraformingForm.Line,
+            [.. strokes.Select(points => new TerraformingStroke(points, Trench.WidthMm, Trench.Depth))]);
         var evaluation = new PlanEvaluation();
         Evaluator.Evaluate(plan, LastReaders!, evaluation);
         return Evaluator.CommandOf(plan, LastReaders!, evaluation.OrderFingerprint);

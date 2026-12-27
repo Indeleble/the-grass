@@ -23,78 +23,72 @@ public enum TerraformingForm
 }
 
 /// <summary>
+/// One stroke of a terraforming plan, with its own size: a change of the width or the depth of the tool is for what is
+/// drawn from then on (interface rule 6).
+/// </summary>
+/// <param name="Points">A polyline in <see cref="TerraformingForm.Line"/>, a polygon in
+/// <see cref="TerraformingForm.Area"/>.</param>
+/// <param name="WidthMm">Only for <see cref="TerraformingForm.Line"/>.</param>
+/// <param name="Level">In a line, the depth under the ground at the first point of the stroke; in an area, the
+/// absolute target level.</param>
+public readonly record struct TerraformingStroke(ImmutableArray<Mm2> Points, int WidthMm, int Level)
+{
+    // Records compare an immutable array by its backing array, so the points are compared by element.
+    public bool Equals(TerraformingStroke other) => Points.AsSpan().SequenceEqual(other.Points.AsSpan());
+
+    public override int GetHashCode()
+    {
+        var hash = 0;
+        foreach (var point in Points.AsSpan())
+        {
+            hash = StableHash.Combine(hash, StableHash.Combine(point.X, point.Z));
+        }
+
+        return StableHash.Combine(hash, Points.AsSpan().Length);
+    }
+}
+
+/// <summary>
 /// A terraforming plan as the tools draw it, before it is resolved to cells (interface rules 17 to 19, 23). Levels
 /// are plain <see cref="int"/> units of <c>Elevation</c>, as in the crown height of a road, so that the
 /// presentation need not name the terrain.
 /// </summary>
-/// <param name="Strokes">A polyline per stroke in <see cref="TerraformingForm.Line"/>, a polygon in
-/// <see cref="TerraformingForm.Area"/>.</param>
-/// <param name="WidthMm">Only for <see cref="TerraformingForm.Line"/>.</param>
-/// <param name="Level">In a line, the depth under the ground at the first point of each stroke; in an area, the
-/// absolute target level.</param>
 /// <param name="WallMaterial">Index of the material of a free wall; 0 for the other actions.</param>
 /// <param name="WallHeight">Height of a free wall; 0 for the other actions.</param>
 public sealed record TerraformingPlan(
     TerraformingAction Action,
     TerraformingForm Form,
-    ImmutableArray<ImmutableArray<Mm2>> Strokes,
-    int WidthMm,
-    int Level,
+    ImmutableArray<TerraformingStroke> Strokes,
     int WallMaterial = 0,
     int WallHeight = 0)
 {
-    private const int HashPrime = 31; // a technical constant of the hash, not a design value
-
     // Records compare an immutable array by its backing array, so the strokes are compared by element.
     public bool Equals(TerraformingPlan? other) =>
         other is not null
         && Action == other.Action
         && Form == other.Form
-        && WidthMm == other.WidthMm
-        && Level == other.Level
         && WallMaterial == other.WallMaterial
         && WallHeight == other.WallHeight
-        && StrokesEqual(Strokes, other.Strokes);
+        && Strokes.IsDefault == other.Strokes.IsDefault
+        && Strokes.AsSpan().SequenceEqual(other.Strokes.AsSpan());
 
     public override int GetHashCode()
     {
-        // Not System.HashCode: it is seeded per process, and nothing in the simulation may depend on that.
-        var hash = Combine(Combine(Combine((int)Action, (int)Form), Combine(WidthMm, Level)), Combine(WallMaterial, WallHeight));
-        foreach (var stroke in Strokes.IsDefault ? [] : Strokes)
+        var hash = StableHash.Combine(StableHash.Combine((int)Action, (int)Form), StableHash.Combine(WallMaterial, WallHeight));
+        foreach (var stroke in Strokes.AsSpan())
         {
-            foreach (var point in stroke.IsDefault ? [] : stroke)
-            {
-                hash = Combine(hash, Combine(point.X, point.Z));
-            }
-
-            hash = Combine(hash, stroke.IsDefault ? 0 : stroke.Length);
+            hash = StableHash.Combine(hash, stroke.GetHashCode());
         }
 
         return hash;
     }
+}
 
-    private static int Combine(int seed, int value) => unchecked((seed * HashPrime) + value);
+/// <summary>Not <see cref="HashCode"/>: it is seeded per process, and nothing in the simulation may depend on
+/// that.</summary>
+file static class StableHash
+{
+    private const int Prime = 31; // a technical constant of the hash, not a design value
 
-    private static bool StrokesEqual(ImmutableArray<ImmutableArray<Mm2>> left, ImmutableArray<ImmutableArray<Mm2>> right)
-    {
-        if (left.IsDefault || right.IsDefault)
-        {
-            return left.IsDefault == right.IsDefault;
-        }
-
-        if (left.Length != right.Length)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < left.Length; i++)
-        {
-            if (!left[i].AsSpan().SequenceEqual(right[i].AsSpan()))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    public static int Combine(int seed, int value) => unchecked((seed * Prime) + value);
 }

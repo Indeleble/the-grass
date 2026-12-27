@@ -40,7 +40,7 @@ public sealed class SessionTerrainPlanningTests
         var capture = CaptureAround(session, chunkX, chunkZ);
         var plan = new TerraformingPlan(
             TerraformingAction.Excavate, TerraformingForm.Line,
-            [[first, new Mm2(first.X + (4 * GridResolve.CellSizeMm), first.Z)]], 2_000, Elevation.UnitsPerMetre / 4);
+            [new([first, new Mm2(first.X + (4 * GridResolve.CellSizeMm), first.Z)], 2_000, Elevation.UnitsPerMetre / 4)]);
         var result = new PlanEvaluation();
 
         session.RoadPlanning.Terraforming.Evaluate(plan, session.RoadPlanning.ReadersOf(capture), result);

@@ -166,7 +166,9 @@ public sealed class TerrainPlanController
         return strokes.IsEmpty
             ? null
             : new TerraformingPlan(
-                TerraformingAction.Excavate, TerraformingForm.Line, strokes, _tool.Trench.WidthMm, _tool.Trench.Depth);
+                TerraformingAction.Excavate,
+                TerraformingForm.Line,
+                [.. strokes.Select(points => new TerraformingStroke(points, _tool.Trench.WidthMm, _tool.Trench.Depth))]);
     }
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
@@ -413,7 +415,7 @@ internal sealed class TerrainConfirmation(
         && seen.OrderFingerprint == now.OrderFingerprint;
 
     private static Mm2? StartOf(TerraformingPlan plan, int part) =>
-        part < plan.Strokes.Length ? plan.Strokes[part][0] : null;
+        part < plan.Strokes.Length ? plan.Strokes[part].Points[0] : null;
 
     private static int FirstProblem(PlanEvaluation evaluation) =>
         Enumerable.Range(0, evaluation.Parts.Count)

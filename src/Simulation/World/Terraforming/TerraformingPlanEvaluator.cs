@@ -185,7 +185,7 @@ internal sealed class TrenchPlan
 
         var lowest = new SortedDictionary<int, int>();
         var strokes = (plan.Strokes.IsDefault ? [] : plan.Strokes)
-            .Select(axis => Dig(axis, plan, terrain, lowest))
+            .Select(stroke => Dig(stroke with { WidthMm = plan.Strokes[0].WidthMm, Level = plan.Strokes[0].Level }, terrain, lowest))
             .ToList();
 
         return new(strokes, [.. lowest.Select(cell => new TargetCell(new CellIndex(cell.Key), new Elevation(cell.Value)))]);
@@ -194,10 +194,11 @@ internal sealed class TrenchPlan
     // The bottom is the ground of the cell of the first point less the depth, the same along the whole stroke;
     // a cell of the band already there or below is not dug (only down, interface rule 19).
     private static TrenchStroke Dig(
-        ImmutableArray<Mm2> axis, TerraformingPlan plan, ITerrainReader terrain, SortedDictionary<int, int> lowest)
+        TerraformingStroke stroke, ITerrainReader terrain, SortedDictionary<int, int> lowest)
     {
+        var axis = stroke.Points;
         var shape = terrain.Shape;
-        if (plan.WidthMm <= 0 || axis.IsDefaultOrEmpty)
+        if (stroke.WidthMm <= 0 || axis.IsDefaultOrEmpty)
         {
             return new(TerraformingPlanEvaluator.PlanChangesNothing, 0);
         }
@@ -207,9 +208,9 @@ internal sealed class TrenchPlan
             return new(WorkOrderRejections.IdOf(WorkOrderRejections.NotOnMap), 0);
         }
 
-        var bottom = checked(terrain.Surface(shape.CellContaining(axis[0])).Units - plan.Level);
+        var bottom = checked(terrain.Surface(shape.CellContaining(axis[0])).Units - stroke.Level);
         var (dug, undug) = (0, 0);
-        foreach (var cell in StrokeBand.Cells(axis.AsMemory(), plan.WidthMm, shape))
+        foreach (var cell in StrokeBand.Cells(axis.AsMemory(), stroke.WidthMm, shape))
         {
             if (terrain.Surface(cell).Units <= bottom)
             {

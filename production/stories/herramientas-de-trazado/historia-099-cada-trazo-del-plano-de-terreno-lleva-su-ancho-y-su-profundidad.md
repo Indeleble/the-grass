@@ -1,12 +1,13 @@
 # Historia 099: Cada trazo del plano de terreno lleva su ancho y su profundidad (el puerto)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo (Simulation) y Presentación (solo para seguir compilando)
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24 (r743)
+> **Última actualización**: 2026-12-27 (r928)
+> **Rama**: `sesion/r928-099`
 
 ## Decisión tomada (usuario, 2026-12-24)
 Cambiar el ancho o la profundidad solo afecta a lo que se dibuje a partir de ahí (regla 6). Cierra la `[PREGUNTA]` de la 088b (`historia-088b-...md:77`). Parte 1 de 3: el plano admite un valor por trazo; la 100 hace que la herramienta los guarde y corte el trazo en curso cuando cambia la opción («solo lo nuevo»), y la 100b los usa en la consulta, el comando y el dibujo.
@@ -65,7 +66,11 @@ Nada: `TerraformingPlan` no entra en el estado ni en el guardado; el comando y l
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con la forma nueva ya compilando y todos los trazos leyendo todavía el valor del primero): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerraformingPlan"`, 8 fallan y 42 pasan; `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TrenchMarks"`, 2 fallan y 25 pasan.
+- CA-H099-1, `Equals_PlansThatDifferInTheWidthOrTheLevelOfOneStroke_AreNotEqualNorIsTheirHash` (2 casos): `Assert.NotEqual() Failure: Values are equal`.
+- CA-H099-2, `CommandOf_TwoStrokesOfDifferentSize_DigsTheBandOfEachToItsOwnBottom`: `Assert.Equal() Failure: Collections differ` (el segundo trazo sale de 2 m y a 1 m: cota 1025000 en vez de 1015000).
+- CA-H099-3, `CommandOf_StrokesOfDifferentDepthThatCross_KeepTheLowestBottomOnce` (2 casos): `Collections differ`; `Evaluate_TwoStrokesAcrossAHollow_WarnsOnlyOfTheOneThatDoesNotReachIt`: `Assert.Single() Failure: The collection was empty`; `Evaluate_AStrokeWithoutWidthOrDepth_ChangesNothingAndLeavesTheOtherAsItWas` (2 casos): esperado `[NotBuildable, Buildable]`, sale `[NotBuildable, NotBuildable]`.
+- Dibujo, `TwoStrokesOfDifferentWidth_AreEachTheBandOfItsOwn` y `TheGhost_IsAsWideAsTheLastStroke`: `Collections differ` (banda de 2 m en vez de 4 m).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

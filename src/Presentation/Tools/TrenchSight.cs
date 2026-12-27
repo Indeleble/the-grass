@@ -112,8 +112,9 @@ public sealed class TrenchSight(
         Vector2.Lerp(points[(points.Count - 1) / 2], points[points.Count / 2], 0.5f);
 
     private TerraformingPlan PlanOf(IEnumerable<PlanStroke> strokes) => new(
-        TerraformingAction.Excavate, TerraformingForm.Line,
-        [.. strokes.Select(stroke => stroke.Points.ToImmutableArray())], tool.Trench.WidthMm, tool.Trench.Depth);
+        TerraformingAction.Excavate,
+        TerraformingForm.Line,
+        [.. strokes.Select(stroke => new TerraformingStroke([.. stroke.Points], tool.Trench.WidthMm, tool.Trench.Depth))]);
 
     // The parts of the answer are those of the strokes of the plan, in their order.
     private List<TrenchWarning> WarningsOf(IReadOnlyList<PlanMark> marks, PreviewResult? result)

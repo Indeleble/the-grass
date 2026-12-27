@@ -51,9 +51,7 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
         var plan = new TerraformingPlan(
             TerraformingAction.Excavate,
             TerraformingForm.Line,
-            [[game.Centre(bank), game.Centre(game.Step(bank, outward, TrenchCells))]],
-            TrenchWidthMm,
-            depth);
+            [new([game.Centre(bank), game.Centre(game.Step(bank, outward, TrenchCells))], TrenchWidthMm, depth)]);
 
         var command = game.Confirm(plan);
         var far = command.Area.MaxBy(target => game.Distance(bank, target.Cell)).Cell;

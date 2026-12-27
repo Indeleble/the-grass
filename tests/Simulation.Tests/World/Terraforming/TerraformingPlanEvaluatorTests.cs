@@ -90,11 +90,11 @@ public sealed class TerraformingPlanEvaluatorTests
 
     private static readonly Dictionary<string, TerraformingPlan> NothingPlans = new()
     {
-        ["no strokes"] = new(TerraformingAction.Excavate, TerraformingForm.Line, [], 2_000, Metre),
-        ["one point"] = new(TerraformingAction.Excavate, TerraformingForm.Line, [[Centre(10, Row)]], 2_000, Metre),
+        ["no strokes"] = new(TerraformingAction.Excavate, TerraformingForm.Line, []),
+        ["one point"] = Trench(new TerraformingStroke([Centre(10, Row)], 2_000, Metre)),
         ["two equal points"] = Trench(Centre(10, Row), Centre(10, Row), depth: Metre),
-        ["no width"] = Trench(Centre(10, Row), Centre(20, Row), depth: Metre) with { WidthMm = 0 },
-        ["negative width"] = Trench(Centre(10, Row), Centre(20, Row), depth: Metre) with { WidthMm = -2_000 },
+        ["no width"] = Trench(Line(10, 20, Row, widthMm: 0, Metre)),
+        ["negative width"] = Trench(Line(10, 20, Row, widthMm: -2_000, Metre)),
     };
 
     // CA-18 (for the trench), invariant I1: never an exception.
@@ -249,12 +249,9 @@ public sealed class TerraformingPlanEvaluatorTests
     public void CommandOf_TwoStrokesThatCross_KeepsTheLowerBottomAtTheCrossing()
     {
         var world = new World((x, _) => (122 * Metre) - (x * (Metre / 5)));
-        var plan = new TerraformingPlan(
-            TerraformingAction.Excavate,
-            TerraformingForm.Line,
-            [[Centre(10, Row), Centre(14, Row)], [Centre(12, Row - 5), Centre(12, Row + 5)]],
-            2_000,
-            Metre);
+        var plan = Trench(
+            Line(10, 14, Row, 2_000, Metre),
+            new TerraformingStroke([Centre(12, Row - 5), Centre(12, Row + 5)], 2_000, Metre));
 
         var (evaluation, command) = (world.Evaluate(plan), world.CommandOf(plan));
 
@@ -262,6 +259,72 @@ public sealed class TerraformingPlanEvaluatorTests
         var crossing = Assert.Single(command.Area, target => target.Cell == Cell(12, Row));
         Assert.Equal(world.Terrain.Surface(Cell(12, Row - 5)).Units - Metre, crossing.Target.Units);
         Assert.Equal(command.Area.Length, command.Area.Select(target => target.Cell).Distinct().Count());
+    }
+
+    // CA-H099-2
+    [Fact]
+    public void CommandOf_TwoStrokesOfDifferentSize_DigsTheBandOfEachToItsOwnBottom()
+    {
+        var world = new World((_, z) => Ground + (z * (Metre / 10)));
+        var (narrow, wide) = (Line(10, 20, Row, 2_000, Metre), Line(10, 20, Row + 15, 4_000, 2 * Metre));
+
+        var area = world.CommandOf(Trench(narrow, wide)).Area;
+
+        var expected = TargetsOf(narrow, world).Concat(TargetsOf(wide, world)).OrderBy(target => target.Cell.Value);
+        Assert.Equal(expected, area);
+    }
+
+    // CA-H099-3
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CommandOf_StrokesOfDifferentDepthThatCross_KeepTheLowestBottomOnce(bool deepFirst)
+    {
+        var world = new World((_, _) => Ground);
+        var shallow = Line(10, 20, Row, 2_000, Metre);
+        var deep = new TerraformingStroke([Centre(15, Row - 5), Centre(15, Row + 5)], 4_000, 2 * Metre);
+
+        var area = world.CommandOf(deepFirst ? Trench(deep, shallow) : Trench(shallow, deep)).Area;
+
+        var deepCells = TargetsOf(deep, world);
+        var onlyShallow = TargetsOf(shallow, world).Where(target => deepCells.All(cell => cell.Cell != target.Cell)).ToList();
+        Assert.InRange(onlyShallow.Count, 1, TargetsOf(shallow, world).Count - 1);
+        Assert.Equal(deepCells.Concat(onlyShallow).OrderBy(target => target.Cell.Value), area);
+    }
+
+    // CA-H099-3: the hollow is under the bottom of the shallow stroke and over that of the deep one.
+    [Fact]
+    public void Evaluate_TwoStrokesAcrossAHollow_WarnsOnlyOfTheOneThatDoesNotReachIt()
+    {
+        static bool InTheHollow(int x) => x is >= 18 and <= 21;
+        var world = new World((x, _) => InTheHollow(x) ? Ground - (3 * Metre / 2) : Ground);
+        var (deep, shallow) = (Line(10, 30, Row, 2_000, 2 * Metre), Line(10, 30, Row + 20, 4_000, Metre));
+
+        var parts = world.Evaluate(Trench(deep, shallow)).Parts;
+
+        Assert.Equal([PlanPartClass.Buildable, PlanPartClass.Buildable], parts.Select(part => part.Class));
+        Assert.Empty(parts[0].Reasons);
+        var undug = StrokeBand.Cells(shallow.Points.AsMemory(), shallow.WidthMm, Shape).Count(cell => InTheHollow(X(cell)));
+        var warning = Assert.Single(parts[1].Reasons);
+        Assert.Equal(TerraformingPlanEvaluator.SegmentNotExcavated, warning.Code);
+        Assert.Equal([undug * CellAreaM2], warning.Parameters);
+    }
+
+    // CA-H099-3
+    [Theory]
+    [InlineData(0, Metre)]
+    [InlineData(2_000, 0)]
+    public void Evaluate_AStrokeWithoutWidthOrDepth_ChangesNothingAndLeavesTheOtherAsItWas(int widthMm, int depth)
+    {
+        var world = new World((_, _) => Ground);
+        var (nothing, digs) = (Line(10, 20, Row, widthMm, depth), Line(10, 20, Row + 15, 2_000, Metre));
+
+        var parts = world.Evaluate(Trench(nothing, digs)).Parts;
+
+        Assert.Equal([PlanPartClass.NotBuildable, PlanPartClass.Buildable], parts.Select(part => part.Class));
+        Assert.Equal(TerraformingPlanEvaluator.PlanChangesNothing, Assert.Single(parts[0].Reasons).Code);
+        Assert.Empty(parts[1].Reasons);
+        Assert.Equal(world.CommandOf(Trench(digs)).Area.AsEnumerable(), world.CommandOf(Trench(nothing, digs)).Area);
     }
 
     // Story herramientas-de-trazado 093b: the command carries what was seen of its order.
@@ -317,7 +380,22 @@ public sealed class TerraformingPlanEvaluatorTests
     }
 
     private static TerraformingPlan Trench(Mm2 from, Mm2 to, int depth) =>
-        new(TerraformingAction.Excavate, TerraformingForm.Line, [[from, to]], 2_000, depth);
+        Trench(new TerraformingStroke([from, to], 2_000, depth));
+
+    private static TerraformingPlan Trench(params TerraformingStroke[] strokes) =>
+        new(TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes]);
+
+    private static TerraformingStroke Line(int fromX, int toX, int z, int widthMm, int depth) =>
+        new([Centre(fromX, z), Centre(toX, z)], widthMm, depth);
+
+    // The whole band of a stroke at the ground of its first point less its depth.
+    private static List<TargetCell> TargetsOf(TerraformingStroke stroke, World world)
+    {
+        var start = stroke.Points[0];
+        var first = Cell(start.X / CellMm, start.Z / CellMm);
+        var bottom = new Elevation(world.Terrain.Surface(first).Units - stroke.Level);
+        return [.. StrokeBand.Cells(stroke.Points.AsMemory(), stroke.WidthMm, Shape).Select(cell => new TargetCell(cell, bottom))];
+    }
 
     private static long CostOf(PlanEvaluation evaluation, string item) =>
         evaluation.Costs.Single(cost => cost.ItemId == item).Amount;
