@@ -3,16 +3,42 @@
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1045-previa-r1044 (solo lectura, Opus) · **Diff**: `main...sesion/r1044-051c` (`21f3ac8b9` test → `844942a8a` test → `25b74f7d0` feat → `654411240` test → `21fc1e34f` docs)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 2
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 1
 
-El arco sale bien: clic y fantasma lo piden a la misma función. Fallan dos cosas alrededor: el fantasma junto al último punto y el anuncio del imán. La deuda son los hallazgos 2 y 4.
+Tras el repaso de `d9b0bdc08..e0c9597b0`, los hallazgos 1 a 4 están cerrados. Queda abierto el 5, que es también la deuda pendiente: es anterior a la rama y no lo vi en la primera pasada.
+
+## Repaso de los arreglos (2026-12-27)
+Leído el diff, sin compilar ni pasar tests (el verde es el de la ficha). Árbol limpio; el test (`d9b0bdc08`) va antes que el arreglo (`3e138ba33`).
+
+| Hallazgo | Estado | Comprobado |
+|---|---|---|
+| 1. Fantasma sobre el último punto | Cerrado | `PlanGhost.cs:139-143`: misma condición que `RoadToolInput.cs:205`, también en recto. Con el gesto armado el fantasma sigue. |
+| 2. Anuncio del imán en curva | Cerrado | `RoadMagnetCursor.cs:257-268`: solo anuncia si el fantasma acaba en el punto del imán. El cruce se busca sobre el eje de lo añadido, con tests en los dos sentidos. |
+| 3. Final ajustado y ancla sin comparar | Cerrado | El final movido se compara con el plano del clic, con ancla y sin ella; el ancla conservada también. Los casos cercanos exigen que no haya fantasma. |
+| 4. Muestreo repetido | Cerrado | `PlanGhost.cs:185` usa `SpanCrosses.AxisOf`; `ClickAddition` desaparece. |
+
+**Lo que la sesión hizo de más: correcto.**
+- **Al poner el punto de control**: `Add` lo arma sin ancla, así que anunciar una unión era falso. Tampoco sale «acércate para unir»: ese clic no se rechaza por lejanía (`RoadToolInput.cs:212`).
+- **Sobre el último punto, en recto**: el clic confirma y no une nada.
+- **Anillo visible**: marca a qué se ha pegado el imán, como ya decidía `RoadMagnet.Resolve`. Sin anuncio, `MagnetMarker` borra icono y texto.
+
+**Hallazgo abierto**
+
+5. **[MENOR, deuda anterior a la rama] En un tramo oblicuo, una unión en T se anuncia a veces como «cruce en X».**
+   - **Dónde**: `MagnetAnnouncement.cs:277-290` (`SpanCrosses.Crosses`), con el pie que da `AxisQueries`, redondeado al milímetro.
+   - **Escenario**: tramo de (50, 40) a (80, 50), último punto en (60, 60) y cursor en (55,274, 43,091). El pie redondeado es (55,674, 41,891), una fracción de milímetro al otro lado del eje. El tramo nuevo «cruza» el camino al que se une y sale «cruce en X».
+   - **Frecuencia**: he repetido las cuentas de `Foot` y `Crosses` fuera del juego, en recto: 48 de 146 posiciones a lo largo de ese tramo. En curva la última cuerda pasa por la misma prueba.
+   - **Al salir de una T** debería pasar lo mismo, porque el último punto es otro pie redondeado; esto no lo he calculado.
+   - **Por qué no lo ven los tests**: los de unión en T usan tramos alineados con los ejes o pies que son vértices exactos.
+   - **Por qué cuenta aquí**: la rama reescribe `SpanCrosses` y se arregla en un archivo que ya toca («Antes de integrar, todo lo solucionable»). El camino que se construye no cambia, solo el icono y el texto.
+   - **Arreglo**: no contar como cruce el contacto a un milímetro o menos de los extremos de lo añadido, en el plano y en la red. Test antes: una T en un tramo oblicuo con el pie al otro lado, otra saliendo de ese pie, y un cruce de verdad que siga siendo X.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1`, `comprobar-historia.ps1 -Rama` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. Árbol limpio y fusión con `main` sin conflictos.
 - No he compilado ni pasado tests (otra sesión compila). El verde es el de la ficha; lo de abajo sale de leer el código.
 
-## Hallazgos
+## Hallazgos de la primera pasada (cerrados; ver el repaso)
 1. **[MEDIO] Junto al último punto se ve un arco, pero el clic confirma el plano.**
    - **Dónde**: `src/Presentation/Tools/PlanGhost.cs:135-156` (`PlacesARoad` no mira `OnLastPoint`), frente a `RoadToolInput.cs:205`.
    - **Escenario**: curva tangente, trazo (20, 30) → (40, 30), cursor en (40,5, 31), a 1,1 m del último punto. El imán da `OnLastPoint` (menos de 2 m, `RoadMagnet.cs:106`), así que el clic pide confirmar y no pone nada. El fantasma abre el arco al radio mínimo de 3 m y dibuja uno de unos 5,4 m, hasta (42,4, 34,8).
@@ -32,7 +58,7 @@ El arco sale bien: clic y fantasma lo piden a la misma función. Fallan dos cosa
    - **Arreglo**: un ajustado alcanzable, como (41, 32,5), con `AssertSameAsThePlan`; otro con ancla; y los dos casos cercanos con `OnLastPoint`, sin fantasma.
 4. **[MENOR, deuda] El eje del arco se muestrea con código repetido.** `PlanGhost.cs:215-222` rehace lo que ya hace `SpanCrosses.AxisOf(PlanStroke)` (`MagnetAnnouncement.cs:239`), interno del mismo ensamblado. **Arreglo**: llamarlo con el tramo añadido.
 
-## Criterios
+## Criterios (primera pasada; los fallos por los hallazgos 1 y 2 ya están arreglados)
 | Criterio | Resultado |
 |---|---|
 | Tangente: mismo arco, o dos | Cumple lejos del último punto. Falla junto a él (hallazgo 1). |
@@ -45,7 +71,6 @@ El arco sale bien: clic y fantasma lo piden a la misma función. Fallan dos cosa
 ## Memoria por fotograma
 - **Cursor quieto**: `Frame` compara una estructura y vuelve antes de `Follow`. No reserva nada nuevo.
 - **Cursor en movimiento, en curva**: una copia más del trazo (`CurrentPlanStroke` en `FitTo`) y los vértices del arco dos veces (borde del mapa y marca). Un arco de 500 m de radio son como mucho unos cientos de vértices, pocos KB: poco frente a ensamblar y cortar el plano entero, que ya se hacía. Sin hallazgo; no lo he medido.
-- **En recto**: `FitTo` sale antes de copiar el trazo.
 
 ## Cambio de test tras el corte (`844942a8a`)
 No rebaja el criterio. Exigir flecha 0 en todo el plano era incorrecto: el ensamblador redondea la esquina. Ahora exige que la marca sea la recta exacta y que el plano sea idéntico al de poner ese punto, que es más estricto. Va antes que la implementación. Matiz: con la versión corregida ese caso ya pasaría sin implementar nada, así que de los «11 de 11» fallos iniciales, 10 valen como prueba; conviene decirlo en la ficha.
