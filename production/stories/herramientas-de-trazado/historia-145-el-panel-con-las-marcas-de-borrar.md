@@ -42,7 +42,7 @@ Sin impacto esperado: el resumen se calcula solo cuando cambian las marcas o la 
 
 ## Decisiones propias
 - **Resumen** (`EraseSummary`): los metros son los del eje de los caminos viejos; una unión desaparece si hoy tiene 3 ramas vivas o más y sin lo marcado menos de 3. Lo que ya está en cola cuenta como vivo `[PREGUNTA: aplicada la recomendada]`.
-- **Con marcas y sin trazos pendientes del plano** manda CA-1 al pie de la letra: en Editar, con un plano devuelto y deshecho entero, «Rehacer» actúa sobre las marcas y el plano se recupera al volver a Trazar `[PREGUNTA: aplicada la recomendada]`.
+- **Sin marcas ni trazos** manda CA-1 al pie de la letra: en Editar, con un plano devuelto y deshecho entero, «Rehacer» actúa sobre las marcas y el plano se recupera al volver a Trazar `[PREGUNTA: aplicada la recomendada]`.
 - **Estado con marcas:** no lleva el resumen ni el estado de la confirmación del plano; `Erase` es el de las marcas. El rechazo de un borrado sale también sin marcas si el plano no tiene nada que decir.
 - **Diálogo:** se vuelve a pedir si cambian las marcas o el resumen; sin nada marcado, aceptar no hace nada; cerrar la herramienta lo descarta.
 - **Cola:** `Queued` del panel sigue contando solo órdenes de construir; ningún criterio pide contar las de borrar.
