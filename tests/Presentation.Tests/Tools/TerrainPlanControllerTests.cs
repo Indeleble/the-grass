@@ -111,10 +111,29 @@ public partial class TerrainPlanControllerTests
         Controller.Confirm();
         Controller.Frame();
 
-        Assert.Null(Controller.View);
+        // CA-H096-2: the answer to the plan stays for its drawing.
+        Assert.NotNull(Controller.View);
+        Assert.False(Controller.HasEvaluatedPlan);
         Assert.Null(Controller.Outcome);
         Assert.Empty(_game.Inbox.Submitted);
         Assert.Equal(PlanState.Planned, _game.Plan.State);
+    }
+
+    // CA-H096-2: an answer on its way when the player leaves is taken by the frame of a closed tool.
+    [Fact]
+    public void AnAnswerThatArrivesWithTheToolClosed_IsKeptForTheDrawing()
+    {
+        var game = new TerrainHarness(holdTheView: true);
+        game.Publish();
+        game.Draw();
+        game.Controller.Frame();
+        Assert.Null(game.Controller.View);
+
+        game.Selector.Select(ToolKind.Roads);
+        game.FinishTheHeldQuery();
+        game.Controller.PollConfirmation();
+
+        Assert.NotNull(game.Controller.View);
     }
 
     // CA-14 (terrain): the literal command of the revalidated capture, here over ground that rose one metre.

@@ -14,7 +14,11 @@ public sealed record TrenchWarning(Vector2 Metres, string Text);
 
 /// <summary>What is drawn of the trench plan: its marks, the pieces of its bands and its warnings.</summary>
 public sealed record TrenchDrawing(
-    IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, IReadOnlyList<TrenchWarning> Warnings);
+    IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, IReadOnlyList<TrenchWarning> Warnings)
+{
+    /// <summary>The plan is that of another tool than the open one: all but its text is drawn faint.</summary>
+    public bool IsPending { get; init; }
+}
 
 /// <summary>
 /// What the terrain tool shows of a trench while it excavates (story 088c): the plan as <see cref="TrenchMarks"/> draws
