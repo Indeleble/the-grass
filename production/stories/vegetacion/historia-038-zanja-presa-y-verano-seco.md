@@ -1,7 +1,7 @@
 # Historia 038: Zanja, presa y verano seco, comprobados
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 021b
+> **Estado**: Bloqueada — espera a la 021b (contrastada por r1003, 2026-12-27: solo tests; pasa a Lista al integrarla)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -26,12 +26,12 @@
 ## Criterios de aceptación
 Los umbrales son la recomendación aplicada, sin medir `[PREGUNTA: aplicada la recomendada]`. «Máximo del sitio» es el objetivo de F8 con agua de sobra: 1 en limo y arcilla, 0,375 en arena y 0,125 en grava.
 - [ ] Zanja: con agua en la zanja, al final del primer verano las celdas a 2 m o menos tienen al menos el 80 % de su máximo, y el erial a 20 m o más, h ≤ 0,1.
-- [ ] Presa: el mismo valle, con la misma semilla, con presa y sin ella. Al final del verano, la orilla del embalse tiene al menos el 80 % de su máximo; esas mismas celdas sin presa, el 25 % o menos.
-- [ ] Las celdas de la presa que se comparan están a 12 m o más del agua en el valle sin presa: más cerca, el río ya las tiene verdes.
+- [ ] Presa: el mismo mapa pequeño de prueba (un cauce de pocas celdas), con la misma semilla, con un muro y sin él; el agua de cada caso la da el solver de la CPU. Al final del verano, la orilla del embalse tiene al menos el 80 % de su máximo; esas mismas celdas sin muro, el 25 % o menos.
+- [ ] Las celdas de la presa que se comparan están a 12 m o más del agua en el mapa sin muro: más cerca, el río ya las tiene verdes.
 - [ ] Verano sin tocar nada: se mide y se anota cuántos metros de franja verde pierde la orilla del río entre el final de la primavera y el del verano. Es un dato para el usuario, sin umbral.
 - [ ] Verano seco: donde se retira el agua la hierba se agosta, y su masa sigue en la celda como hierba seca (diferencia 0 en la unidad mínima). Cuando vuelve el agua, reverdece.
 - [ ] CA-38 (hierba): una franja regada de forma constante tiene h > 0,3 a las 2 estaciones, en limo.
-- [ ] Sin tocar nada: al final de la primavera del año 10, la superficie con hierba de la ribera es al menos el 90 % de la del año 2, y mayor que 0.
+- [ ] Sin tocar nada, en el cauce de prueba de 3 × 0,5 m: el test calcula una vez la foto de agua de cada estación (solver de la CPU con el caudal de esa estación, distinta en primavera y verano) y las repite cada año. Al final de la primavera del año 10, la superficie con hierba de la ribera es al menos el 90 % de la del año 2, y mayor que 0. Solo comprueba que la hierba no deriva con un río que se repite; que el río del valle real se mantenga no se ve aquí: lo recoge la 039.
 - [ ] CA-40 (hierba): en 5 años, h, la seca y H_ef no salen de su rango.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
@@ -47,7 +47,10 @@ Con la humedad por cercanía (040), la hierba solo se agosta donde el agua se va
 No se añade ninguna regla para simular el verano: lo decide el usuario (épica, preguntas 17 y 18).
 
 ## Notas de implementación
-- Llevan `[Trait("Category", "Slow")]`. No cambia código de producción: si un umbral falla, el dato va al usuario para calibrar; no se ajusta el umbral.
+- **Escenarios sobre mapas pequeños de prueba, no sobre la partida entera** `[PREGUNTA: aplicada la recomendada]`: 10 años son 600 días de juego (15 por estación) y la partida completa tarda unos 40 min en 30. Se montan la capa de hierba, la cercanía (040) y el paso diario con sus datos de `data/`. El agua es una foto fijada por el test (zanja y verano seco), una foto por estación repetida cada año (CA-40 y año 10) o el solver de la CPU sobre un cauce y un muro de pocas celdas (presa). El dato de la franja del río usa el cauce de 3 × 0,5 m con el caudal de cada estación. Si un escenario pide código de producción, la historia para y lo dice.
+- **Diferencia con `pruebas.md` (borrador):** CA-40 pide la semilla `veg-01` sobre la partida y CA-38 un aporte de agua por SimCli; aquí son mapas de prueba con semilla fija del test y sin SimCli. CA-40 no comprueba así los rangos sobre el valle real; CA-38 se cubre solo en su parte de herbácea.
+- Al nacer en verde, el **Fallo inicial** es la aserción del umbral ejecutada sin la zanja o sin la presa.
+- Llevan `[Trait("Category", "Slow")]` si pasan de 10 s. No cambia código de producción: si un umbral falla, el dato va al usuario para calibrar; no se ajusta el umbral.
 - Hoy en la partida no llueve (`AbsentRain`): el único verde sale del río, la zanja y la presa. Las pruebas se hacen así.
 - Con los caudales aprobados el río baja en verano al 10 % del de primavera, pero no se seca. Si por eso la orilla sin presa sigue verde, es un dato para el usuario (spike de ecología, pregunta 5).
 - El hueco de los árboles (CA-36, CA-39 y las leñosas de CA-38) es de después del MVP.

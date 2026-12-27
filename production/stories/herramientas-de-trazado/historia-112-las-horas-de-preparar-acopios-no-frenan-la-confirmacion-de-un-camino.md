@@ -1,12 +1,12 @@
 # Historia 112: Las horas de preparar acopios no frenan la confirmación de un camino
 
-> **Épica**: herramientas-de-trazado · **Estado**: Bloqueada (`RoadPlanEvaluator.cs` reclamado por `r691-079b`, con cambios sin integrar) · **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: Lista (r1003, 2026-12-27, contra `main` `5ca75e99c`: la rama `r691` ya está integrada; 4 archivos) · **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo 2 de `production/informes/revisiones/previa-r774-herramientas-105-104.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 4 · **ADR**: ADR-0016 (aprobado) D7 y D8
 > **Cambia la simulación**: sí (lo que comparan la vista y el dueño; ni el estado ni las órdenes).
 
 ## Contexto
-El coste `road_work` suma `segment.Work`, que en los desmontes incluye preparar los acopios automáticos previstos (`WorkOrderValidation.cs:382`). `PlanEvaluation.Fingerprint()` mezcla ese total, y lo comparan `PlanConfirmation.Settle` y `BuildRoadHandler` / `EditRoadHandlers`. Si cambia el sitio libre en los acopios, el camino da `Differs` o el dueño lo rechaza. La zanja ya está resuelta (historia 104).
+El coste `road_work` suma `segment.Work`, que en los desmontes incluye preparar los acopios automáticos previstos (`WorkOrderValidation.cs:366` y `:389`; lo suma `RoadPlanSurface.WorkOf`, `:80-83`). `PlanEvaluation.Fingerprint()` mezcla ese total, y lo comparan `PlanConfirmation.Settle` y `BuildRoadHandler` / `EditRoadHandlers`. Si cambia el sitio libre en los acopios, el camino da `Differs` o el dueño lo rechaza. La zanja ya está resuelta (historia 104).
 
 ## Criterios de aceptación
 - [ ] CA-H112-1: un camino visto con otra previsión de acopios (de 0 a 8 h, de 8 a 16 h y de 8 a 0 h) lo acepta `BuildRoadHandler.Validate`.
@@ -25,7 +25,7 @@ La vista y los dos manejadores no cambian: comparan `Fingerprint()`.
 Los cuatro de arriba. Tests: `tests/Simulation.Tests/Roads/RoadStockpilePreparationTests.cs` (nuevo), con un `IRoadWorkOrders` de prueba cuyo `Evaluate` da un desmonte con `StockpilePreparation` (validar no pide nada más del puerto).
 
 ## Dependencias
-Reclamo de `r691-079b` sobre `RoadPlanEvaluator.cs`: integrar o cerrar esa rama, o que la principal ceda el archivo. Los dos cambios tocan zonas distintas (aquí líneas 35-80).
+Ninguna abierta. Sitios: `PlanEvaluation.cs:78-121`; `RoadTerraformingRequest.cs:429-451` (`RoadPlanChecks.WorkOf`); `RoadPlanEvaluator.cs:40-91`. En serie con las historias de caminos que toquen `RoadTerraformingRequest.cs` o `RoadPlanEvaluator.cs`.
 
 ## Qué cambia en el hash y el soak
 El estado no cambia: punto del día 1 12:00 y batería de `Roads` y `Preview` con lentas. La huella de un `BuildRoadCommand` en cola cambia solo si hay preparación prevista.

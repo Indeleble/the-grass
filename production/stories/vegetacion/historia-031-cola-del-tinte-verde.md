@@ -1,7 +1,7 @@
 # Historia 031: El verde llega al terreno por partes
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 030 y la 030b
+> **Estado**: Lista (r1003, 2026-12-27, contra `main` en `5ca75e99c`: 030 y 030b Hechas; 3 archivos de producción)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -26,13 +26,18 @@
 ## Criterios de aceptación
 - [ ] La réplica de la vista (`ValleyTerrainFeed.NewMirror`) incluye las dos capas de la 030, verde y seca; un test comprueba que sus identificadores son los que publica la simulación.
 - [ ] El verde y la hierba seca viajan juntos en cada trozo.
-- [ ] El verdor tiene su propia cuota y tope por fotograma, aparte de relieve y sustrato (R21): los de `terrain_view.jsonc` (030b), con el valor medido aquí.
-- [ ] Un día que cambia todo el mapa se reparte en varios fotogramas, primero lo cercano, sin dejar trozos atrás al llegar el día siguiente.
+- [ ] El verdor tiene su propia cuota y tope por fotograma, aparte de relieve y sustrato (R21): los de `TerrainView.Grass` (`grass_regions_per_frame_max` y `grass_uploads_per_frame_max`, 030b). Esta historia no cambia los valores: se miden en la 032b.
+- [ ] Con todos los trozos pendientes, cada fotograma sube primero lo cercano y nunca más que la cuota. Un trozo que vuelve a cambiar mientras espera sube una vez, con su dato nuevo.
+- [ ] Vaciado, sin dejar trozos atrás al llegar el día siguiente: en un mapa de 4 km (125 × 125 trozos, regiones de 64 de lado) con todos los trozos pendientes y la cuota de `data/`, la cola queda vacía en como mucho `techo(trozos / cuota)` fotogramas más uno por región, y ese número es menor que los fotogramas de un día a 50x (`presentation.jsonc`, a 60 fps). Con 32 por fotograma: 489 + 4 = 493, frente a 720. El test lee la cuota de `data/`, no la repite, y anota los fotogramas que salen.
+- [ ] Nada de verdor sube antes de que el terreno esté construido (`ValleyTerrainFeed.Built`).
 - [ ] Excavar sigue llegando a pantalla igual de rápido mientras se sube verdor.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
-- ADR-0017 pide medir y fijar aquí las cifras de la cuota y la cuantización. Cuenta previa del ADR: 15.625 trozos a 32 por fotograma son unos 8 s.
+- La cuantización ya la fija la publicación (`HerbaceousPublisher`, 15 pasos). Cuenta previa del ADR: 15.625 trozos a 32 por fotograma son unos 8 s.
+- A 8 km la cola no se vacía a 50x (62.500 trozos, unos 32 s; ADR-0017, nota del 2026-12-07, H2). El criterio de vaciado solo cubre 4 km; se reabre cuando el juego ofrezca mapas de 8 km.
+- Las capas son `VegetationViewLayers.GrassGreen` (8) y `GrassDry` (9), de `byte`. La vista las repite como `LayerId`, igual que `ReliefLayer` (`ValleyTerrainFeed.cs:50-51`). `SkirtStaleness` ya las ignora.
+- El reparto puede reutilizar `UploadScheduler` con los dos topes del verdor. `ValleyTerrainFeed` recibe la cola como parámetro opcional; quien la crea en el valle es la 032b.
 
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
@@ -41,7 +46,6 @@
 - src/Presentation/View/GreeneryFeed.cs (nuevo)
 - src/Presentation/View/IGreeneryTarget.cs (nuevo)
 - src/Presentation/View/ValleyTerrainFeed.cs
-- data/game/terrain_view/terrain_view.jsonc (solo las cifras de cuota y tope)
 - Test: tests/Presentation.Tests/View/GreeneryFeedTests.cs (nuevo)
 
 ## Casos de prueba
@@ -53,7 +57,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 030, 030b.
+- Depende de: 030, 030b (Hechas).
 - Desbloquea: 032.
 
 ## Definición de hecho (copiada de CLAUDE.md)
