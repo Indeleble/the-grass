@@ -64,6 +64,40 @@ public class PlanPieceMeshInteriorTests
         Assert.InRange(triangles, 2 * squareMetres, 6 * squareMetres);
     }
 
+    // A piece that could not be cut whole has faces that overlap or are missing: halving its sides may never end.
+    [Fact]
+    public void APieceThatIsNotSimple_IsLeftAsItsEars()
+    {
+        var bowTie = new PlanPieceSet(
+            [new(0, 0), new(10_000, 10_000), new(10_000, 0), new(0, 10_000)],
+            [new PlanPiece(PlanMarkClass.Buildable, [0, 1, 2, 3])],
+            []);
+
+        var mesh = PlanPieceMesh.Of(bowTie, CellMm);
+
+        Assert.NotNull(mesh.Failure);
+        Assert.Equal(PlanPieceMesh.EarsOnly(bowTie, CellMm).Parts[0].Triangles, mesh.Parts[0].Triangles);
+    }
+
+    // Narrow and oblique bands give slivers that the rounding of a new point to the millimetre can flatten.
+    [Fact]
+    public void BandsOfAnyWidth_AreRefinedToTheEnd()
+    {
+        var random = new Random(39);
+        for (var trial = 0; trial < 200; trial++)
+        {
+            var points = PlanPieceMeshTests.GridStroke(random);
+            var pieces = PlanPieceMeshTests.PiecesOf(random.Next(100, 8_000), [points]);
+
+            var mesh = PlanPieceMesh.Of(pieces, CellMm);
+
+            if (mesh.Failure is null)
+            {
+                Assert.All(Sides(mesh), side => Assert.True(Length(side) <= CellMm + RoundingMm, $"Side {side} is longer than a cell"));
+            }
+        }
+    }
+
     private static PlanPieceSet PiecesNamed(string name) => name == "square"
         ? Square(10_000)
         : PlanPieceMeshTests.PiecesOf(4_000, PlanPieceMeshTests.Scenario(name));
