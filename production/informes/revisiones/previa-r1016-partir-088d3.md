@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1018-previa-r1016 (solo lectura, Opus) · **Diff**: `main...sesion/r1016-partir-088d3` (`1b8322c18`, 4 fichas), contrastado con `sesion/r1010-088d2` (`32d7defdc`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-27): los tres hallazgos están corregidos en las fichas (suelo de la celda en el CA-1, `ToolSelectorTextsTests` en la 088d3b y series al día en la 088d4b).
 
 La partición es correcta. Los tres hallazgos son menores, de redacción de las fichas, y se arreglan en la rama (vía corta); son también la deuda contada. `validar-docs.ps1` en su worktree: 0 errores y 0 avisos. `git diff --check` y árbol, limpios. No se ha compilado nada.
 
