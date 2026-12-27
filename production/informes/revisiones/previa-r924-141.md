@@ -43,7 +43,6 @@ Las demás repiten lo mismo: 08 (motivo con trazos), 11 y 12 (inglés), 13 (moti
 
 ### Para la principal
 - La tabla de la épica no tiene fila para la 141b y deja la 141 en `Lista`.
-- Los patrones de lejos ya tienen historia: la 149.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. Árbol limpio.
@@ -62,7 +61,7 @@ Las demás repiten lo mismo: 08 (motivo con trazos), 11 y 12 (inglés), 13 (moti
 
 **Seis archivos frente a cuatro.** Justificado. `RoadEditMarksDrawing.cs` separa dibujo y entrada; `RoadShapePieces.cs` lo exige la prueba de arquitectura (`Game` no nombra geometría de la simulación). Seis es el tope de `CLAUDE.md`, no lo pasa, y la ficha explica los dos.
 
-**Orden de los commits.** El primer `feat` (`a7d9aa49a`) no era solo presentación: llevaba el cálculo de las piezas (bandas, disco, borde) y la regla de m4. El resto es dibujo y cableado, exento. Las piezas se corrigieron bien: `41a343393` trae el test con firmas y fallo por aserción, y `4490aebec` la implementación. Queda m4. El historial no se reescribe: `comprobar-historia.ps1` seguirá fallando y, para integrar, `-SinEvidencias` lo decide la principal.
+**Orden de los commits.** El primer `feat` (`a7d9aa49a`) no era solo presentación: llevaba el cálculo de las piezas (bandas, disco, borde) y la regla de m4. El resto es dibujo y cableado, exento. Las piezas se corrigieron bien: `41a343393` trae el test con firmas y fallo por aserción, y `4490aebec` la implementación. m4 se cerró con la 141b. El historial no se reescribe: `comprobar-historia.ps1` seguirá fallando y, para integrar, `-SinEvidencias` lo decide la principal.
 
 **Capturas.** Las 01, 03, 04, 05 y 06, que no se han repetido, muestran lo que dicen. En la 05 la atenuación se nota poco: lo distingue el texto «pendiente».
 
@@ -72,5 +71,5 @@ Las demás repiten lo mismo: 08 (motivo con trazos), 11 y 12 (inglés), 13 (moti
 - Las mallas solo se rehacen al cambiar su lista; las suscripciones al teclado y al idioma se sueltan en `_ExitTree`. `HeightAt` recorta fuera del mapa: el disco de un nodo del borde no falla.
 
 ## Para la principal (fuera de la rama)
-- Los patrones van en metros del mapa y de lejos se vuelven un tinte liso (se intuye en la 12). La especificación («Patrones a escala de pantalla») pide un mínimo en píxeles y, de lejos, contorno grueso e icono. Afecta también a `PlanMaterials` y a la 041b, y no cabe aquí. No he encontrado historia que lo recoja: conviene una en la épica.
+- Los patrones van en metros del mapa y de lejos se vuelven un tinte liso (se intuye en la 12). La especificación («Patrones a escala de pantalla») pide un mínimo en píxeles y, de lejos, contorno grueso e icono. Afecta también a `PlanMaterials` y a la 041b, y no cabe aquí. Lo recoge la historia 149.
 - Las capturas siguen pendientes de que las revise el usuario (CA-H141-6).
