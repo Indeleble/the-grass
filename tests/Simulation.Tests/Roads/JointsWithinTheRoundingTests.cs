@@ -84,7 +84,7 @@ public sealed class JointsWithinTheRoundingTests
         var rejected = new List<string>();
         for (var trial = 0; trial < Trials; trial++)
         {
-            var (points, label) = RandomStroke(random, leastLegMm, mostLegMm);
+            var (points, label) = RandomStroke(random, spacingMm, leastLegMm, mostLegMm);
             var reasons = ReasonsOf(SplitOf(points, rules), rules);
             if (reasons.Length > 0)
             {
@@ -117,6 +117,60 @@ public sealed class JointsWithinTheRoundingTests
 
         Assert.True(rejected.Count == 0, $"{rejected.Count} of {Trials}:\n{string.Join("\n", rejected.Take(10))}");
     }
+
+    // Previa r991, E1: a square U of 2 m leaves half a metre between its sides.
+    [Theory]
+    [InlineData(2_000, false)]
+    [InlineData(2_000, true)]
+    [InlineData(2_500, false)]
+    [InlineData(2_500, true)]
+    public void SquareUWiderThanTheRoad_IsBuilt(int legMm, bool reversed)
+    {
+        Mm2[] points = [new(80_000, 100_000), new(100_000, 100_000), new(100_000, 100_000 + legMm), new(80_000, 100_000 + legMm)];
+        var plan = SplitOf(reversed ? [.. points.Reverse()] : points, Rules);
+
+        Assert.Empty(ReasonsOf(plan, Rules));
+        Assert.True(new CurveNodeGame().Build(plan).Applied);
+    }
+
+    // The same with any two sharp turns that add up to 150° to 180°, on any heading.
+    [Fact]
+    public void UWithItsSidesMoreThanAWidthApart_IsNeverRejected()
+    {
+        const int Trials = 2_500;
+        var random = new Random(689);
+        var rejected = new List<string>();
+        var built = 0;
+        for (var trial = 0; trial < Trials; trial++)
+        {
+            var side = random.Next(2) == 0 ? 1 : -1;
+            var sum = 150 + (30 * random.NextDouble());
+            var first = sum - 145 + ((290 - sum) * random.NextDouble());
+            double[] turns = [side * first, side * (sum - first)];
+            var points = Turning(random.NextDouble() * 360, turns, [random.Next(2_000, 2_500)]);
+            if (FoldsBack(points, turns) || !IsAKink(points, 1) || !IsAKink(points, 2))
+            {
+                continue;
+            }
+
+            built++;
+            if (ReasonsOf(SplitOf([.. points], Rules), Rules) is { Length: > 0 } reasons)
+            {
+                rejected.Add($"{first:0.0}°, {sum - first:0.0}°: {string.Join(" → ", points)}: {string.Join(", ", reasons)}");
+            }
+        }
+
+        Assert.True(built > Trials / 2, $"only {built} of {Trials} are wide enough");
+        Assert.True(rejected.Count == 0, $"{rejected.Count} of {built}:\n{string.Join("\n", rejected.Take(10))}");
+    }
+
+    // A narrower one is rejected for its ends, two nodes closer than the data allow, or for closing on itself.
+    [Theory]
+    [InlineData(1_800, RoadPlanReasons.NodeSpacing)]
+    [InlineData(1_400, RoadPlanReasons.MinRing)]
+    public void NarrowerSquareU_IsRejected(int legMm, string reason) => Assert.Equal(
+        [reason],
+        ReasonsOf(SplitOf([new(80_000, 100_000), new(100_000, 100_000), new(100_000, 100_000 + legMm), new(80_000, 100_000 + legMm)], Rules), Rules).Distinct());
 
     // A corner of 10° between two arcs of 6 m, far over what the grid turns them, is a junction; without it, no node of one.
     [Theory]
@@ -213,7 +267,7 @@ public sealed class JointsWithinTheRoundingTests
         return new([new(from), new(Towards(from, headingDegrees + (side * 30), radiusMm))], [new(side * sagitta)]);
     }
 
-    private static (Mm2[] Points, string Label) RandomStroke(Random random, int leastLegMm, int mostLegMm)
+    private static (Mm2[] Points, string Label) RandomStroke(Random random, int spacingMm, int leastLegMm, int mostLegMm)
     {
         while (true)
         {
@@ -222,7 +276,7 @@ public sealed class JointsWithinTheRoundingTests
                 .ToArray();
             var points = Turning(
                 random.NextDouble() * 360, turns, [.. Enumerable.Range(1, turns.Length - 1).Select(_ => random.Next(leastLegMm, mostLegMm))]);
-            if (!ComesBack(points) && !FoldsBack(turns) && Enumerable.Range(1, turns.Length).All(i => IsAKink(points, i)))
+            if (!ComesBack(points) && !EndsNear(points, spacingMm) && !FoldsBack(points, turns) && Enumerable.Range(1, turns.Length).All(i => IsAKink(points, i)))
             {
                 return ([.. points], $"{string.Join(", ", turns.Select(turn => $"{turn:0.0}°"))}");
             }
@@ -266,28 +320,40 @@ public sealed class JointsWithinTheRoundingTests
     private static bool IsAKink(List<Mm2> points, int i) => StraightStroke.IsToRound(
         new(points[i - 1], points[i], points[i + 1]), WidthMm, TightKinksTests.Limits);
 
-    // Two sharp turns in a row the same way that come near half a turn: the legs beside them lie across each other or side by
-    // side, less than a width apart. They do overlap.
-    private static bool FoldsBack(double[] turns) => Enumerable.Range(1, turns.Length - 1).Any(i =>
-        turns[i - 1] * turns[i] > 0 && Math.Min(Math.Abs(turns[i - 1]), Math.Abs(turns[i])) >= 15 && Math.Abs(turns[i - 1] + turns[i]) > 150);
+    // Two sharp turns in a row the same way that come near half a turn, with less than a width between the legs beside them:
+    // they may overlap. With more between them they are a U the player may draw (previa r991, E1).
+    private static bool FoldsBack(List<Mm2> points, double[] turns) => Enumerable.Range(1, turns.Length - 1).Any(i =>
+        turns[i - 1] * turns[i] > 0 && Math.Min(Math.Abs(turns[i - 1]), Math.Abs(turns[i])) >= 15 && Math.Abs(turns[i - 1] + turns[i]) > 150
+        && GapBetween((points[i - 1], points[i]), (points[i + 1], points[i + 2])) < WidthMm);
 
-    // Its ends lie within twice the width of each other: they do overlap.
-    private static bool ComesBack(List<Mm2> points)
+    // Its ends cross or lie within a width of each other: they may overlap. Two kinks alone are for FoldsBack to say.
+    private static bool ComesBack(List<Mm2> points) =>
+        points.Count > 4 && GapBetween((points[0], points[1]), (points[^2], points[^1])) < WidthMm;
+
+    // Its ends, which are nodes, are closer than two nodes may be: node_spacing, whatever is between them.
+    private static bool EndsNear(List<Mm2> points, int spacingMm) =>
+        Math.Sqrt(Math.Pow((double)points[^1].X - points[0].X, 2) + Math.Pow((double)points[^1].Z - points[0].Z, 2)) < spacingMm;
+
+    // The least distance between two legs, none if they cross.
+    private static double GapBetween((Mm2 From, Mm2 To) one, (Mm2 From, Mm2 To) other) =>
+        AreAcross(one, other) && AreAcross(other, one)
+            ? 0
+            : new[] { Gap(one.From, other), Gap(one.To, other), Gap(other.From, one), Gap(other.To, one) }.Min();
+
+    // Whether the ends of the second lie on both sides of the line of the first.
+    private static bool AreAcross((Mm2 From, Mm2 To) line, (Mm2 From, Mm2 To) ends) =>
+        Math.Sign(Side(line, ends.From)) * Math.Sign(Side(line, ends.To)) < 0;
+
+    private static long Side((Mm2 From, Mm2 To) line, Mm2 point) =>
+        (((long)line.To.X - line.From.X) * ((long)point.Z - line.From.Z)) - (((long)line.To.Z - line.From.Z) * ((long)point.X - line.From.X));
+
+    private static double Gap(Mm2 point, (Mm2 From, Mm2 To) leg)
     {
-        var (first, last) = (new[] { points[0], points[1] }, new[] { points[^2], points[^1] });
-        var near = 4.0 * WidthMm * WidthMm;
+        var (x, z) = ((double)leg.To.X - leg.From.X, (double)leg.To.Z - leg.From.Z);
+        var at = Math.Clamp((((point.X - leg.From.X) * x) + ((point.Z - leg.From.Z) * z)) / ((x * x) + (z * z)), 0, 1);
 
-        return Enumerable.Range(0, 200).Any(i => Enumerable.Range(0, 200).Any(j =>
-        {
-            var (one, other) = (Between(first, i / 199.0), Between(last, j / 199.0));
-            var (x, z) = (one.X - other.X, one.Z - other.Z);
-
-            return i < 180 && j > 20 && (x * x) + (z * z) < near;
-        }));
+        return Math.Sqrt(Math.Pow(point.X - leg.From.X - (at * x), 2) + Math.Pow(point.Z - leg.From.Z - (at * z), 2));
     }
-
-    private static (double X, double Z) Between(Mm2[] leg, double at) =>
-        (leg[0].X + ((leg[1].X - leg[0].X) * at), leg[0].Z + ((leg[1].Z - leg[0].Z) * at));
 
     private static bool IsCurveNode(RoadPlan plan, Mm2 position)
     {
