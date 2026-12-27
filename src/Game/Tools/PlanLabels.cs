@@ -47,7 +47,7 @@ internal sealed class PlanLabels(
         }
 
         var label = _labels[_used++];
-        var middle = MiddleOf(mark.Metres);
+        var middle = mark.LabelMetres is { } inside ? ToGodot(inside) : MiddleOf(mark.Metres);
         label.Text = TextOf(mark);
         label.Modulate = materials.ColourOf(mark.Class);
         var heightM = ground.HeightAt(new WorldPoint(middle.X, middle.Y)) + (float)view.LabelLiftM;

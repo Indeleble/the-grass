@@ -159,8 +159,8 @@ public partial class TerrainToolNode : Node3D
             return;
         }
 
-        // The ghost first: what it takes the place of is asked for in the same frame, so neither shows doubled or
-        // missing for a frame.
+        // The ghost first, so that it and what it takes the place of are asked for in the same frame. Their meshes are
+        // collected apart and may arrive in different ones.
         FollowCursor(_world);
         DrawPlan(_world);
     }

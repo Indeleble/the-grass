@@ -103,10 +103,14 @@ public sealed class TrenchMarks(GridShape shape)
         for (var part = 0; part < strokes.Length; part++)
         {
             var (markClass, texts) = ClassAndTexts(part, result);
-            marks.Add(new PlanMark(markClass, texts, [.. strokes[part].Points.Select(PlanCut.MetresOf)]));
+            var rings = RingsOf(plan.Form, strokes[part]);
+            marks.Add(new PlanMark(markClass, texts, [.. strokes[part].Points.Select(PlanCut.MetresOf)])
+            {
+                LabelMetres = plan.Form == TerraformingForm.Area ? AreaLabelPoint.Of(rings) : null,
+            });
             if (part != withoutPiecesOf)
             {
-                builder.Add(RingsOf(plan.Form, strokes[part]), markClass);
+                builder.Add(rings, markClass);
             }
         }
 
