@@ -101,9 +101,9 @@ public class TrenchSightTests
         Assert.Empty(_sight.TakeGhost(cursor)!.Pieces);
     }
 
-    // Nothing is calculated outside the excavation: a plan that changed there is not said to be calculating.
+    // CA-H089b3-6: the pending plan is evaluated with any sub-tool (089b2), so it is said as in its own.
     [Fact]
-    public void WithAnotherSubTool_AChangedPlanHasNoClassAndSaysNothing()
+    public void WithAnotherSubTool_AChangedPlanHasNoClassAndSaysItIsCalculating()
     {
         Trace();
         _plan.PlacePoint(5, 10);
@@ -117,7 +117,7 @@ public class TrenchSightTests
 
         Assert.NotNull(drawing);
         Assert.All(drawing.Marks, mark => Assert.Equal(PlanMarkClass.Unknown, mark.Class));
-        Assert.Empty(drawing.Marks.SelectMany(mark => mark.Texts));
+        Assert.All(drawing.Marks, mark => Assert.Equal([new TextKey("tools.status.calculating")], mark.Texts));
     }
 
     // CA-H096-1, and CA-H096-2: whatever the last sub-tool of the terrain was.

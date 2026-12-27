@@ -1,11 +1,11 @@
 # Historia 089b3: El área a rellenar se dibuja con la forma trazada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 089b2)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r975-089b3
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r952: ficha nueva, tercera parte de la 089b)
 
@@ -51,7 +51,7 @@ Nada. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~AreaMarksTests|FullyQualifiedName~AreaSightTests|FullyQualifiedName~TrenchSightTests|FullyQualifiedName~TrenchMarksTests" -m:1` → 19 fallan, 52 pasan. `AreaMarksTests.AnArea_HasThePiecesOfItsShapeAndAMarkWithItsClassAndReasons`: `Assert.Single() Failure: The collection was empty`; `TheHoleOfAnArea_IsNotDrawn`: `Expected: 1 Actual: 0`; `AreaSightTests.AnArea_IsDrawnWithItsShape`: `Expected: 3 Actual: 7` (el área se dibujaba como banda de zanja); `TrenchSightTests.WithAnotherSubTool_AChangedPlanHasNoClassAndSaysItIsCalculating`: sin textos, esperado `tools.status.calculating`; `LevelText`: `NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

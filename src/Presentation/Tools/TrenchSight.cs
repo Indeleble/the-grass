@@ -64,6 +64,9 @@ public sealed class TrenchSight(
         }
     }
 
+    /// <summary>The target level written next to the cursor while filling; null when there is none to write.</summary>
+    public string? LevelText(Vector3 ground) => throw new NotImplementedException();
+
     // With no tool open no unconfirmed plan is seen (layout tools, rule 7); the plan itself stays.
     private bool Seen => _selector.Active is not null;
 

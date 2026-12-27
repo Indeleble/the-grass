@@ -44,7 +44,8 @@ public sealed class TrenchMarks(GridShape shape)
     /// The band from the last point of the last stroke to the cursor, of no known class; none without a stroke in
     /// progress or with the cursor on that point. It is not evaluated (story 088b3).
     /// </summary>
-    public PlanPieceSet Ghost(TerraformingPlan plan, Mm2 cursor)
+    public PlanPieceSet Ghost(
+        TerraformingPlan plan, Mm2 cursor, PlanMarkClass markClass = PlanMarkClass.Unknown, int firstSideWidthMm = 0)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.Strokes.IsDefaultOrEmpty || plan.Strokes[^1].Points.IsDefaultOrEmpty)
