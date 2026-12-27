@@ -1,11 +1,11 @@
 # Historia 031: El verde llega al terreno por partes
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (r1003, 2026-12-27, contra `main` en `5ca75e99c`: 030 y 030b Hechas; 3 archivos de producción)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/vegetacion-031-cola-del-tinte-verde
+> **Rama**: sesion/r1006-veg031
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24
 
@@ -53,7 +53,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~GreeneryFeedTests" -m:1`, con firmas inertes (la cola no sube nada y `NewMirror` no replica la hierba): 13 de 13 fallan por aserción. Entre ellas:
+- `NewMirror_ReplicatesTheTwoLayersOfGrass…`: `Expected: LayerId { Value = 8 }` / `Actual: LayerId { Value = 0 }`.
+- `Frame_WithTheWholeSnapshot_PaintsTheGrass…`: `Expected: ["snapshot", "terrain 0", "greenery 4"]` / `Actual: ["snapshot", "terrain 0"]`.
+- `UploadFrame_AWholeMapOfFourKilometres_DrainsWithinADay…`: `Expected: 15625` / `Actual: 0`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

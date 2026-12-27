@@ -24,6 +24,8 @@ public readonly record struct ValleyConsumers
     public ValleyRoadField? Roads { get; init; }
 
     public BuiltWalls? Walls { get; init; }
+
+    public GreeneryFeed? Greenery { get; init; }
 }
 
 /// <summary>
@@ -77,6 +79,15 @@ public sealed class ValleyTerrainFeed
         relief = new MirrorLayer<int>(ReliefLayer, chunks);
         substrate = new MirrorLayer<byte>(SubstrateLayer, chunks);
         return new ViewMirror(relief, substrate);
+    }
+
+    /// <returns>The replica of what the valley draws, with its relief, its substrate and its grass.</returns>
+    public static ViewMirror NewMirror(
+        TerrainHeightLayout layout, out MirrorLayer<int> relief, out MirrorLayer<byte> substrate,
+        out GreeneryReplica greenery)
+    {
+        greenery = new(new MirrorLayer<byte>(default, 1), new MirrorLayer<byte>(default, 1));
+        return NewMirror(layout, out relief, out substrate);
     }
 
     /// <summary>True once the terrain has been built from the full snapshot.</summary>
