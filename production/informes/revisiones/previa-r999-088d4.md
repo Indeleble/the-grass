@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1000-previa-r999 (solo lectura, Opus) · **Diff**: `main...sesion/r999-088d4` (`18071f2c5` test → `a41b89e99` feat → `5656079d0` test → `c14b0698c` docs)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-27, commit `a8dd87733`): el hallazgo 1 queda arreglado; el diff solo toca `BuiltWalls.Take` y la ficha, sin cambio observable, con los 18 tests de `BuiltWalls` en verde.
 
 El único hallazgo es menor, de una línea, y cabe en la vía corta. Es el mismo punto que cuenta como deuda solucionable.
 
