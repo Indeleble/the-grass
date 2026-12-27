@@ -12,8 +12,8 @@ namespace TheGrass.Presentation.Tools;
 /// <summary>
 /// The roads tool between the valley and the publication (story 018b-1b): every publication the valley takes reaches
 /// the replica of the tool first, the region of the open tool is added to the interest of the valley, and the plan, its
-/// answer and what the panel shows, of the plan or of the marks of Edit, are worked out once per frame. No engine types: the session of the valley only
-/// hands its results to the nodes. It belongs to the view thread.
+/// answer and what the panel shows, of the plan or of the marks of Edit, are worked out once per frame. No engine
+/// types: the session of the valley only hands its results to the nodes. It belongs to the view thread.
 /// </summary>
 public sealed class RoadToolFeed : ISimulationView
 {
@@ -33,9 +33,10 @@ public sealed class RoadToolFeed : ISimulationView
     private long _shownQueued;
     private PlanSummary? _summary;
 
-    // The summary of the marks, kept for the marks and the network it was worked out for.
+    // The summary of the marks, kept for the marks, the queue and the network it was worked out for.
     private EraseSummary? _erase;
     private IReadOnlyList<long>? _eraseOf;
+    private IReadOnlyList<long>? _eraseBehind;
     private PublishedRoadNetwork? _eraseIn;
 
     // What the open dialog said; null with none.
@@ -99,6 +100,7 @@ public sealed class RoadToolFeed : ISimulationView
         Queued = Queued.Count,
         Outcome = (Marks is null ? RoadRejectionTexts.StatusOf(Outcome) : null) ?? EraseOutcome,
         Erase = Erase,
+        LostMarks = LostMarks,
     };
 
     private ToolPlan Plan => _controller.Plan;
@@ -119,25 +121,34 @@ public sealed class RoadToolFeed : ISimulationView
         }
     }
 
+    // With no marks back there is nothing left to act on, so the reason goes with the plan it arrived over, as that of
+    // building does.
     private TextKey? EraseOutcome =>
-        _open && _edit?.Rejection is { } reason ? RoadRejectionTexts.OfErase(reason) : null;
+        _open && _edit is { Rejection: { } reason } edit
+        && (edit.Marked.Count > 0 || Plan.Version == edit.PlanVersionAtRejection)
+            ? RoadRejectionTexts.OfErase(reason)
+            : null;
 
-    private EraseSummary? Erase
+    private int LostMarks => _open ? _edit?.LostMarks ?? 0 : 0;
+
+    private EraseSummary? Erase => Marks is null ? null : SummaryOfMarks();
+
+    // Whoever has the buttons: a dialog already asked is still about the marks.
+    private EraseSummary? SummaryOfMarks()
     {
-        get
+        if (!_open || _edit is not { Marked.Count: > 0 } edit || _capture.Roads is not { } network)
         {
-            if (!_open || Marks is not { Marked.Count: > 0 } marks || _capture.Roads is not { } network)
-            {
-                return null;
-            }
-
-            if (!ReferenceEquals(_eraseOf, marks.Marked) || !ReferenceEquals(_eraseIn, network))
-            {
-                (_eraseOf, _eraseIn, _erase) = (marks.Marked, network, EraseSummary.Of(network, marks.Marked, marks.Queued));
-            }
-
-            return _erase;
+            return null;
         }
+
+        if (!ReferenceEquals(_eraseOf, edit.Marked) || !ReferenceEquals(_eraseBehind, edit.Queued)
+            || !ReferenceEquals(_eraseIn, network))
+        {
+            (_eraseOf, _eraseBehind, _eraseIn) = (edit.Marked, edit.Queued, network);
+            _erase = EraseSummary.Of(network, edit.Marked, edit.Queued);
+        }
+
+        return _erase;
     }
 
     /// <summary>The replica of the tool takes every publication, also with the tool closed: the relief comes once, in
@@ -275,14 +286,14 @@ public sealed class RoadToolFeed : ISimulationView
         }
 
         CancelErase();
-        if (!_open || Marks is not { Marked.Count: > 0 } marks)
+        if (!_open || _edit is not { Marked.Count: > 0 } edit)
         {
             return;
         }
 
-        if (ReferenceEquals(asked.Marked, marks.Marked) && asked.Summary == Erase)
+        if (ReferenceEquals(asked.Marked, edit.Marked) && asked.Summary == SummaryOfMarks())
         {
-            marks.Confirm();
+            edit.Confirm();
         }
         else
         {
@@ -295,7 +306,7 @@ public sealed class RoadToolFeed : ISimulationView
 
     private void AskToErase()
     {
-        if (_edit is { } edit && Erase is { } summary)
+        if (_edit is { } edit && SummaryOfMarks() is { } summary)
         {
             _asked = (edit.Marked, summary);
             EraseConfirmationRequested?.Invoke(summary);
@@ -342,10 +353,11 @@ public sealed class RoadToolFeed : ISimulationView
 
     private ShownMarks MarksShown() =>
         _open && _edit is { } edit
-            ? new(Marks is not null, edit.Marked, edit.CanUndo, edit.CanRedo, edit.Rejection, Erase)
+            ? new(Marks is not null, edit.Marked, edit.CanUndo, edit.CanRedo, edit.Rejection, LostMarks, Erase)
             : default;
 
     // What the panel shows that comes from the marks, to tell whether a frame changed it.
     private readonly record struct ShownMarks(
-        bool Rules, IReadOnlyList<long> Marked, bool CanUndo, bool CanRedo, ReasonCode? Rejection, EraseSummary? Erase);
+        bool Rules, IReadOnlyList<long> Marked, bool CanUndo, bool CanRedo, ReasonCode? Rejection, int LostMarks,
+        EraseSummary? Erase);
 }

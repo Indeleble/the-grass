@@ -20,6 +20,7 @@ public sealed record EraseSummary(int Sections, double LengthM, int Junctions)
     {
         ArgumentNullException.ThrowIfNull(network);
         ArgumentNullException.ThrowIfNull(marked);
+        ArgumentNullException.ThrowIfNull(queued);
         var sections = marked.Select(network.Section).ToList();
 
         // [PREGUNTA: aplicada la recomendada] The works that replace a marked road are not a section of their own.
@@ -29,14 +30,16 @@ public sealed record EraseSummary(int Sections, double LengthM, int Junctions)
         return new(
             roads.Count,
             roads.Sum(road => LengthOf(network.Axis(road.Id).Span)) / MillimetresPerMetre,
-            JunctionsTakenAway(network, sections));
+            JunctionsTakenAway(network, sections, queued));
     }
 
     // [PREGUNTA: aplicada la recomendada] A junction is taken away if it has three live branches or more now and fewer
-    // than three without what is marked; what is already in the queue counts as live.
-    private static int JunctionsTakenAway(PublishedRoadNetwork network, List<PublishedRoadSection> erased)
+    // than three without what is marked; what is already in the queue counts as gone.
+    private static int JunctionsTakenAway(
+        PublishedRoadNetwork network, List<PublishedRoadSection> erased, IReadOnlyList<long> queued)
     {
-        var atNode = network.Sections.Where(RoadEditMarks.IsLive)
+        var leaving = queued.ToHashSet();
+        var atNode = network.Sections.Where(section => RoadEditMarks.IsLive(section) && !leaving.Contains(section.Id))
             .SelectMany(section => EndsOf(section), (section, node) => (Node: node, Section: section))
             .ToLookup(end => end.Node, end => end.Section);
         var gone = erased.Select(section => section.Id).ToHashSet();
