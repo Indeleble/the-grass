@@ -3,16 +3,28 @@
 Fecha: 2026-12-27 · Sesión: r914-previa-r913 · Alcance: `git diff main...sesion/r913-140` (`4d800967c`..`0bc59647f`, 4 commits)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 1
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 0
 
-Un medio, que es de fichas y no de código (M1), y tres menores. Los ocho criterios están implementados y con test; ningún hallazgo serio.
+Primera revisión: un medio, que era de fichas y no de código (M1), y tres menores. Los ocho criterios están implementados y con test; ningún hallazgo serio. Los cuatro están cerrados; el repaso deja uno menor nuevo (m4, un comentario).
+
+## Repaso de los arreglos
+Fecha: 2026-12-27 · Sesión: r919-repaso · Commits: `5dbdeec48` (tests), `bdfa77212` (arreglo), `b7bba70f4` (ficha). Leído el código, sin compilar ni pasar tests; el verde (`Tools` 865/865) es el que anota la ficha. Premisas, ficha y deuda, sin avisos; sin conflictos con `main`.
+- **M1, cerrado.** La 141 tiene el criterio (CA-H141-7), `RoadToolNode.cs` y `MetresPerPixelAt` compartido, y queda en 4 archivos; los textos son de la 148.
+- **m1, cerrado.** Cada lista se conserva por separado: `Highlight` y `Select` solo sueltan la suya, y `Marked` y `Queued` se rehacen si el controlador da otra lista. Una red nueva las rehace todas, como debe. Dos tests comprueban que las otras tres son la misma instancia.
+- **m2, cerrado.** `Place` pide confirmar en el último punto antes de mirar las marcas; después, las marcas frenan reabrir un trazo y poner un punto, con imán y sin él. Tests de los dos casos.
+- **m3, cerrado.** El comentario ya dice lo que hace la escena.
+
+### m4 · menor · abierto · se sigue diciendo que los textos los pone la 141
+- `RoadEditInput.cs:21`, resumen de `RoadEditReasons`: «which story 141 adds to the languages». Desde el arreglo de M1 los añade la 148.
+- En la ficha de la 140, lo mismo en CA-H140-3, «Fuera de alcance» y la primera decisión propia; y «Para la 141» aún dice que `RoadToolNode` no está en los archivos de la 141.
+- Arreglo: quitar la historia del comentario («the ids of the texts») y corregir esas líneas de la ficha. Cabe en la vía corta; no necesita test.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` (en el worktree de la rama), `comprobar-historia.ps1 -Rama` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. `git merge-tree` con `main`: sin conflictos. Árbol de la rama limpio.
 - No he compilado, pasado tests ni abierto el juego (lo pide el encargo). El verde es el que anota la ficha; los escenarios salen de leer el código.
 
-## Hallazgos
+## Hallazgos de la primera revisión
 
 ### M1 · medio · el freno de Trazar con marcas pendientes no lo cablea ninguna historia
 - `RoadToolInput.ErasuresPending` (línea 37) vale `false` por defecto y es `init`: solo se puede dar donde se construye, en `src/Game/Tools/RoadToolNode.cs:111`. Lo mismo su evento `Refused`: `_input` es privado del nodo.
@@ -59,4 +71,4 @@ Las 2 y 3 se notan al jugar: quedan para el visto bueno del usuario al cerrar.
 - Intro y Supr pasan por `DialogInputGuard` y por «hay un campo de texto con el teclado», como en `RoadToolNode`.
 
 ## Deuda
-Pendiente 1: el destino de lo que la 140 deja a la 141 (M1). Se puede solucionar ahora escribiendo la ficha. Nada más queda apuntado.
+Ninguna. El destino de lo que la 140 deja a la 141 (M1) ya está en las fichas 141 y 148.
