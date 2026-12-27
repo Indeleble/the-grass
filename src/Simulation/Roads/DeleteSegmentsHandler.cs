@@ -26,19 +26,19 @@ public sealed class DeleteSegmentsHandler(
 
     public long Apply(in DeleteSegmentsCommand command, in CommandContext context)
     {
-        new SectionRemoval(network, orders, terrain, rules).EndAll(command.Sections);
+        new SectionRemoval(network, terrain, rules).EndAll(orders, command.Sections);
         return 0;
     }
 }
 
 /// <summary>How the sections of a command leave the network, for every command that ends any: together, and what stays is
 /// put right once.</summary>
-internal sealed class SectionRemoval(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+internal sealed class SectionRemoval(RoadNetwork network, ITerrainReader terrain, IRoadRulesReader rules)
 {
     /// <summary>Ends the sections, merges what is left at their nodes and lays once those that shared banks or a junction
     /// with them. Only after <see cref="RoadEliminations.CanEnd"/> accepts every one.</summary>
-    public void EndAll(IReadOnlyList<RoadSectionId> ids)
+    /// <param name="orders">The write access of the handler, which only gives it for this.</param>
+    public void EndAll(IRoadWorkOrders orders, IReadOnlyList<RoadSectionId> ids)
     {
         var again = new RoadSectionsAgain(network, orders, terrain, rules);
 

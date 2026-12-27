@@ -26,7 +26,7 @@ public sealed class CancelRoadHandler(
 
     public long Apply(in CancelRoadCommand command, in CommandContext context)
     {
-        new SectionRemoval(network, orders, terrain, rules).EndAll(Cancellable(command.Road));
+        new SectionRemoval(network, terrain, rules).EndAll(orders, Cancellable(command.Road));
         return 0;
     }
 

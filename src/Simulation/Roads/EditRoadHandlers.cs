@@ -253,7 +253,7 @@ public sealed class DeleteSegmentHandler(
 
     public long Apply(in DeleteSegmentCommand command, in CommandContext context)
     {
-        new SectionRemoval(network, orders, terrain, rules).EndAll([command.Section]);
+        new SectionRemoval(network, terrain, rules).EndAll(orders, [command.Section]);
         return 0;
     }
 }
@@ -279,7 +279,7 @@ public sealed class DismantleRoadHandler(
 
     public long Apply(in DismantleRoadCommand command, in CommandContext context)
     {
-        new SectionRemoval(network, orders, terrain, rules).EndAll(LiveSectionsOf(command.Road));
+        new SectionRemoval(network, terrain, rules).EndAll(orders, LiveSectionsOf(command.Road));
         return 0;
     }
 
