@@ -17,9 +17,17 @@ internal interface IPlanStep
 /// step keeps it, so that doing it again does not take the size chosen by then.</param>
 internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, StrokeSize? size = null) : IPlanStep
 {
+    /// <summary>The sub-tool it was clicked with.</summary>
+    public SubTool? SubTool { get; init; }
+
+    /// <summary>What it does to an option of the tool, if anything.</summary>
+    public PlanOption? Option { get; init; }
+
     public void Apply(PlanContent content)
     {
+        Option?.Apply();
         content.Add(point, anchor, span);
+        content.CurrentSubTool ??= SubTool;
         content.CurrentSize = size ?? content.CurrentSize;
     }
 
@@ -30,6 +38,13 @@ internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, Strok
         {
             content.CurrentSize = null;
         }
+
+        if (content.Current.Count == 0)
+        {
+            content.CurrentSubTool = null;
+        }
+
+        Option?.Revert();
     }
 }
 
@@ -58,8 +73,12 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
 /// <summary>A finished stroke opened again as the stroke in progress, maybe reversed; it goes back to its place.</summary>
 internal sealed class StrokeReopened(PlanStroke stroke, PlanStroke reopened, int index) : IPlanStep
 {
+    /// <summary>What it does to an option of the tool, if anything.</summary>
+    public PlanOption? Option { get; init; }
+
     public void Apply(PlanContent content)
     {
+        Option?.Apply();
         content.Strokes.RemoveAt(index);
         content.Load(reopened);
     }
@@ -68,18 +87,17 @@ internal sealed class StrokeReopened(PlanStroke stroke, PlanStroke reopened, int
     {
         content.ClearCurrent();
         content.Strokes.Insert(index, stroke);
+        Option?.Revert();
     }
 }
 
-/// <summary>A stroke of a single point is not kept, but ending it is a step all the same.</summary>
-internal sealed class StrokeFinished(PlanStroke stroke) : IPlanStep
+/// <summary>A stroke too small to keep is dropped, but ending it is a step all the same.</summary>
+internal sealed class StrokeFinished(PlanStroke stroke, bool isKept) : IPlanStep
 {
-    private const int FewestPoints = 2;
-
     public void Apply(PlanContent content)
     {
         content.ClearCurrent();
-        if (stroke.Points.Count >= FewestPoints)
+        if (isKept)
         {
             content.Strokes.Add(stroke);
         }

@@ -1,4 +1,3 @@
-#pragma warning disable CA1822 // Signatures without behaviour, for the failing tests.
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Geometry;
@@ -20,7 +19,7 @@ public sealed class ToolPlan : IToolPlanSlot
     private readonly PlanContent _content = new();
     private readonly PlanHistory _history;
     private readonly long _minSpacingSquared;
-    private Func<StrokeSize>? _sizeSource;
+    private readonly StrokeRules _rules = new();
 
     /// <param name="minPointSpacingMm">The least distance between two points of a stroke, which may be exactly this
     /// apart: the node spacing of the roads, or the point spacing of the terrain tool.</param>
@@ -36,19 +35,27 @@ public sealed class ToolPlan : IToolPlanSlot
     /// <summary>The id of the reason why a click is ignored: the plan holds strokes of another sub-tool.</summary>
     public const string OtherSubToolReason = "plan_of_another_sub_tool";
 
-    /// <summary>Gives the plan what a sub-tool draws like. A plan without one never sizes nor cuts a stroke.</summary>
-    public void Register(StrokeRule rule) => _sizeSource = rule.Size ?? _sizeSource;
-
-    /// <summary>Gives the plan who says which sub-tool is active; without it, the first one registered is.</summary>
-    public void FollowSubTool(Func<SubTool> active)
+    /// <summary>Gives the plan what a sub-tool draws like. A plan without rules never sizes nor cuts a stroke.</summary>
+    public void Register(StrokeRule rule)
     {
+        ArgumentNullException.ThrowIfNull(rule);
+        _rules.Register(rule);
     }
 
+    /// <summary>Gives the plan who says which sub-tool is active; without it, the first one registered is.</summary>
+    public void FollowSubTool(Func<SubTool> active) => _rules.Follow = active;
+
     /// <summary>The sub-tool of what the plan holds; null while it is empty.</summary>
-    public SubTool? SubTool => null;
+    public SubTool? SubTool => _content.Current.Count > 0 ? _content.CurrentSubTool
+        : _content.Strokes.Count > 0 ? _content.Strokes[0].SubTool
+        : null;
 
     /// <summary>Whether finishing the stroke would keep it in the plan.</summary>
-    public bool WouldKeep(PlanStroke stroke) => true;
+    public bool WouldKeep(PlanStroke stroke)
+    {
+        ArgumentNullException.ThrowIfNull(stroke);
+        return _rules.Keeps(stroke);
+    }
 
     public IReadOnlyList<PlanStroke> Strokes { get; }
 
@@ -102,7 +109,7 @@ public sealed class ToolPlan : IToolPlanSlot
     }
 
     /// <summary>The stroke in progress, with its anchors and spans; null when there is none.</summary>
-    public PlanStroke? CurrentPlanStroke => _content.Current.Count > 0 ? _content.CurrentStroke() : null;
+    public PlanStroke? CurrentPlanStroke => _content.Current.Count > 0 ? Current() : null;
 
     /// <summary>
     /// Opens a finished stroke again as the stroke in progress, to be continued from one of its ends (rule 11): from
@@ -124,14 +131,17 @@ public sealed class ToolPlan : IToolPlanSlot
             throw new InvalidOperationException("A stroke is in progress: it has to be finished first.");
         }
 
-        Do(new StrokeReopened(stroke, end == StrokeEnd.Start ? stroke.Reversed() : stroke, index));
+        var reopened = end == StrokeEnd.Start ? stroke.Reversed() : stroke;
+        var option = stroke.Level is { } level ? _rules.Of(stroke.SubTool)?.Area?.LevelOf(level) : null;
+        Do(new StrokeReopened(stroke, reopened, index) { Option = option });
     }
 
     public void FinishStroke()
     {
         if (_content.Current.Count > 0)
         {
-            Do(new StrokeFinished(_content.CurrentStroke()));
+            var stroke = Current();
+            Do(new StrokeFinished(stroke, _rules.Keeps(stroke)));
         }
     }
 
@@ -197,6 +207,11 @@ public sealed class ToolPlan : IToolPlanSlot
 
     private string? Place(Mm2 point, Anchor anchor, PlanSpan span)
     {
+        if (SubTool is { } drawn && drawn != _rules.Active)
+        {
+            return OtherSubToolReason;
+        }
+
         if (_content.Current.Count > 0 && IsTooClose(_content.Current[^1], point))
         {
             return JunctionLimits.NodeSpacingReason;
@@ -206,18 +221,39 @@ public sealed class ToolPlan : IToolPlanSlot
         return null;
     }
 
+    // The stroke in progress as it is: an area has the level in force until it is finished.
+    private PlanStroke Current()
+    {
+        var stroke = _content.CurrentStroke();
+        return _rules.Of(stroke.SubTool)?.Area is { } area ? stroke.WithLevel(area.Level()) : stroke;
+    }
+
     // The second point of a stroke fixes its size; a later one under another size cuts it (rule 6). The cut waits for
     // the click, so that changing an option alone never leaves a stroke of one point.
     private IPlanStep StepTo(Mm2 point, Anchor anchor, PlanSpan span)
     {
-        var size = _content.Current.Count > 0 ? _sizeSource?.Invoke() : null;
-        if (size is null || size == _content.CurrentSize)
+        if (_content.Current.Count == 0)
         {
-            return new PointPlaced(point, anchor, span);
+            return FirstPoint(point, anchor);
         }
 
-        var sized = new PointPlaced(point, anchor, span, size);
-        return _content.Current.Count == 1 ? sized : new StrokeCut(_content.CurrentStroke(), sized);
+        var subTool = _content.CurrentSubTool;
+        var size = _rules.Of(subTool)?.Size?.Invoke();
+        if (size is null || size == _content.CurrentSize)
+        {
+            return new PointPlaced(point, anchor, span) { SubTool = subTool };
+        }
+
+        var sized = new PointPlaced(point, anchor, span, size) { SubTool = subTool };
+        return _content.Current.Count == 1 ? sized : new StrokeCut(Current(), sized);
+    }
+
+    // The first point of an empty plan also puts the level of an area.
+    private PointPlaced FirstPoint(Mm2 point, Anchor anchor)
+    {
+        var subTool = _rules.Active;
+        var option = HasContent ? null : _rules.Of(subTool)?.Area?.LevelFromGround(point);
+        return new(point, anchor, default) { SubTool = subTool, Option = option };
     }
 
     private void Do(IPlanStep step)

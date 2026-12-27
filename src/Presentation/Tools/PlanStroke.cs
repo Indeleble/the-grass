@@ -47,6 +47,33 @@ public sealed record StrokeRule(SubTool SubTool)
     public AreaRule? Area { get; init; }
 }
 
+/// <summary>The rules of the sub-tools that draw on a plan, and which of them is active.</summary>
+internal sealed class StrokeRules
+{
+    private const int FewestPointsOfALine = 2;
+
+    private readonly Dictionary<SubTool, StrokeRule> _rules = [];
+    private SubTool? _first;
+
+    public Func<SubTool>? Follow { get; set; }
+
+    /// <summary>Null in a plan without rules.</summary>
+    public SubTool? Active => Follow?.Invoke() ?? _first;
+
+    public void Register(StrokeRule rule)
+    {
+        _first ??= rule.SubTool;
+        _rules[rule.SubTool] = rule;
+    }
+
+    public StrokeRule? Of(SubTool? subTool) => subTool is { } known ? _rules.GetValueOrDefault(known) : null;
+
+    /// <summary>Whether finishing the stroke keeps it: a line needs a part, an area enough ground.</summary>
+    public bool Keeps(PlanStroke stroke) => Of(stroke.SubTool)?.Area is { } area
+        ? SimplePieces.AreaSquareMm([.. stroke.Points]) >= area.MinAreaSquareMm
+        : stroke.Points.Count >= FewestPointsOfALine;
+}
+
 /// <summary>A finished stroke of a plan, in whole millimetres (ADR-0016 D2).</summary>
 /// <remarks>Compared by reference: two equal strokes of a plan are still two.</remarks>
 public sealed class PlanStroke
@@ -92,9 +119,18 @@ public sealed class PlanStroke
 
     public bool HasArcs => Spans.Any(span => span.IsArc);
 
+    /// <summary>The same stroke with that level.</summary>
+    internal PlanStroke WithLevel(int? level) =>
+        new(Points, Anchors, Spans) { Size = Size, SubTool = SubTool, Level = level };
+
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
     public PlanStroke Reversed() =>
-        new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed())) { Size = Size };
+        new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed()))
+        {
+            Size = Size,
+            SubTool = SubTool,
+            Level = Level,
+        };
 }
 
 /// <summary>What the steps of a plan change: the finished strokes, and the one in progress with its anchors and spans.</summary>
@@ -109,6 +145,9 @@ internal sealed class PlanContent
 
     /// <summary>The size of the stroke in progress, fixed once it has a part.</summary>
     public StrokeSize? CurrentSize { get; set; }
+
+    /// <summary>The sub-tool of the first point of the stroke in progress.</summary>
+    public SubTool? CurrentSubTool { get; set; }
 
     /// <param name="span">The part from the last point; ignored for the first point of a stroke.</param>
     public void Add(Mm2 point, Anchor anchor, PlanSpan span)
@@ -138,6 +177,7 @@ internal sealed class PlanContent
         _anchors.AddRange(stroke.Anchors);
         _spans.AddRange(stroke.Spans);
         CurrentSize = stroke.Size;
+        CurrentSubTool = stroke.SubTool;
     }
 
     public void ClearCurrent()
@@ -146,7 +186,8 @@ internal sealed class PlanContent
         _anchors.Clear();
         _spans.Clear();
         CurrentSize = null;
+        CurrentSubTool = null;
     }
 
-    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans) { Size = CurrentSize };
+    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans) { Size = CurrentSize, SubTool = CurrentSubTool };
 }

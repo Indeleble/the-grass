@@ -63,11 +63,14 @@ public sealed class TrenchOptions
         return new([.. stroke.Points], size.WidthMm, size.Depth);
     }
 
+    // With a plan of another sub-tool the keys of the trench do nothing to it (rule 6).
+    private bool HasAnotherPlan => _plan.SubTool is { } drawn && drawn != SubTool.Excavate;
+
     // At a limit there is nothing to change, and no step to undo.
     private void SetWidth(int next)
     {
         var previous = WidthMm;
-        if (next != previous)
+        if (next != previous && !HasAnotherPlan)
         {
             _plan.Adjust(() => WidthMm = next, () => WidthMm = previous);
         }
@@ -76,7 +79,7 @@ public sealed class TrenchOptions
     private void SetDepth(int next)
     {
         var previous = Depth;
-        if (next != previous)
+        if (next != previous && !HasAnotherPlan)
         {
             _plan.Adjust(() => Depth = next, () => Depth = previous);
         }
