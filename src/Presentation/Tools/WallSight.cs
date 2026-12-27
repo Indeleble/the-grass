@@ -43,8 +43,16 @@ public sealed class WallSight(ToolSelector selector, TerrainTool tool, WallGroun
     /// <summary>What the preview answered for the plan; null while it calculates.</summary>
     public void ShowResult(PreviewResult? result) => (_result, _stale) = (result, true);
 
-    /// <summary>The elevation up to the ground under the cursor; null while what is drawn is still right.</summary>
-    public WallElevation? Take(Vector3? cursor)
+    /// <summary>The ground has changed: what is drawn has to be measured again.</summary>
+    public void Refresh() => _ = _stale;
+
+    /// <summary>The ghost up to the ground under the cursor; null while what is drawn is still right.</summary>
+    public WallElevation? TakeGhost(Vector3? cursor) => _stale && cursor is null ? null : null;
+
+    /// <summary>The strokes of the plan; null while what is drawn is still right.</summary>
+    public WallElevation? TakeDrawing() => Take(null);
+
+    private WallElevation? Take(Vector3? cursor)
     {
         // With no tool open no unconfirmed plan is seen (layout tools, rule 7).
         var version = _selector.Active is null ? -1 : _tool.Plan.Version;

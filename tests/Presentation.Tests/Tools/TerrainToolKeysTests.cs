@@ -89,6 +89,7 @@ public class TerrainToolKeysTests
     {
         var (keys, wall) = WithAWall();
         var (height, width) = (wall.Height, _trench.WidthMm);
+        var (depth, level) = (_trench.Depth, _fill.Level);
 
         keys.Apply(TerrainToolKeys.HeightStepUp);
         keys.Apply(TerrainToolKeys.HeightStepUp);
@@ -99,7 +100,23 @@ public class TerrainToolKeysTests
 
         Assert.True(keys.Listens);
         Assert.Equal((height + (2 * QuarterMetre), height + QuarterMetre), (raised, wall.Height));
-        Assert.Equal(width, _trench.WidthMm);
+        Assert.Equal((width, depth, level), (_trench.WidthMm, _trench.Depth, _fill.Level));
+    }
+
+    // CA-H088d3-4: the options of the wall mounted, the other sub-tools leave its height alone.
+    [Theory]
+    [InlineData(SubTool.Excavate)]
+    [InlineData(SubTool.Fill)]
+    public void DiggingOrFilling_TheKeysLeaveTheWallAlone(SubTool subTool)
+    {
+        var (keys, wall) = WithAWall();
+        _selector.Options(ToolKind.Terrain).SubTool = subTool;
+        var height = wall.Height;
+
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+
+        Assert.True(keys.Listens);
+        Assert.Equal(height, wall.Height);
     }
 
     // CA-H088d3-4: without the options of the wall there is nothing to change.
@@ -116,7 +133,7 @@ public class TerrainToolKeysTests
         var options = _selector.Options(ToolKind.Terrain);
         var wall = new WallOptions(_plan, WallOptionsTests.Limits, () => options.SubTool);
         options.SubTool = SubTool.Wall;
-        var tool = new TerrainTool(_plan, _trench, options) { Wall = wall };
+        var tool = new TerrainTool(_plan, _trench, options) { Fill = _fill, Wall = wall };
         return (new TerrainToolKeys(_selector, tool), wall);
     }
 
