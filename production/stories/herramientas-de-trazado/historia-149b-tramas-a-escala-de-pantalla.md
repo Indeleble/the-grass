@@ -60,3 +60,7 @@ Los bordes de las piezas y los trazos de la silueta siguen siendo líneas de 1 p
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Añadido por la previa r949-149
+- [ ] Los contornos y la silueta ensanchados no se hunden en el terreno convexo: la altura sobre el suelo crece con la escala (como se arregla en la 149).
+- [ ] Los textos de las marcas de Editar (`RoadEditMarksDrawing`) se apoyan en su punto por abajo y de lejos no salen cortados por el suelo.
