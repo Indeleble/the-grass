@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r925-previa-r924 · Alcance: `git diff main...sesion/r924-141` (`a7d9aa49a`..`c85411230`, 7 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `9950dee12` cierra m6 (el motivo usa `Cursor`, nulo sobre la interfaz). Compila; sin probar en el juego. Aprobada.
 
 Primera pasada: un medio y cinco menores, los seis arreglados. El repaso (abajo) deja abierto uno menor nuevo, m6, que trae el arreglo de M1.
 
