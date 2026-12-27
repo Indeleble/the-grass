@@ -67,7 +67,7 @@ N/A — implementar contra los criterios de aceptación.
 - Es `ValleyTerrainFeed` quien suscribe la cola a `ViewMirror.ChunkApplied`; la 032b solo la crea y la pasa.
 - El verdor sube en el mismo fotograma que el lote de relieve y después de él, sin turnarse; `Frame` sigue devolviendo solo los trozos de terreno. Su coste en el motor se mide en la 032b.
 
-**Para la 032b:** en `ValleyView.Start`, `NewMirror(layout, out relief, out substrate, out var greenery)`, crear `GreeneryFeed` con `TerrainView.Grass` y pasarla en `ValleyConsumers { Greenery = … }`; implementar `IGreeneryTarget`. La sonda (`ValleyFrameProbe`) no da el calentamiento por terminado hasta que `GreeneryFeed.HasPendingWork` sea falso: la cola inicial del verde dura unos 489 fotogramas.
+**Para la 032b:** en `ValleyView.Start`, `NewMirror(layout, out relief, out substrate, out var greenery)`, crear `GreeneryFeed` con `TerrainView.Grass` y pasarla en `ValleyConsumers { Greenery = … }`; implementar `IGreeneryTarget`. La sonda (`ValleyFrameProbe`) no da el calentamiento por terminado hasta que `GreeneryFeed.HasPendingWork` sea falso: la cola inicial del verde dura unos 489 fotogramas. *(Ya no vale desde la [032c](historia-032c-la-cola-del-verde-no-repite.md): la construcción del terreno pinta el verde inicial y la cola se vacía.)*
 
 ## Revisión de código
 Autorrevisión de la sesión r1006-veg031 sobre `13d3815f7..5a613a46e` (2026-12-27); **falta la revisión independiente** antes de integrar.
