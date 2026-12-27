@@ -11,7 +11,7 @@
 - [x] CA-H141-3: sin herramienta, o en Trazar, no se ve resaltado ni selección de Editar.
 - [x] CA-H141-4: lo rayado se ve con Caminos en cualquier subherramienta y, tenue, con Terreno; sin herramienta, no (regla 7). Lo que está en cola se ve también sin herramienta (regla 8).
 - [x] CA-H141-5: Intro en Editar no hace nada todavía: el nodo publica la petición de confirmar y nadie la escucha hasta la 142. En esta historia no se puede enviar ningún borrado (el botón Confirmar tampoco: CA-H145-3).
-- [ ] CA-H141-6: capturas (resaltado, seleccionado, marcado, motivo, rayado tenue) revisadas por el usuario.
+- [x] CA-H141-6: capturas (resaltado, seleccionado, marcado, motivo, rayado tenue) revisadas por el usuario. **Aceptadas por el usuario el 2026-12-27** (02, 09, 07, 14 y 10).
 - [x] CA-H141-7: en Trazar con marcas pendientes el clic no pone puntos, sale el aviso de marcas pendientes (`RoadToolInput.ErasuresPending` y `Refused`, historia 140) y el fantasma del imán no anuncia un punto que el clic va a rechazar.
 
 ## Preguntas abiertas
