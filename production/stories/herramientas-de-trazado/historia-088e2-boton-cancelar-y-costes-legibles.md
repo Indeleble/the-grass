@@ -20,7 +20,7 @@
 
 ## Criterios de aceptación
 - [x] `CostTexts` (Presentation) da para cada `CostLine` su clave y sus argumentos: los dos de caminos como hasta ahora, el trabajo en horas, la tierra excavada **por sustrato** (una línea por cada `terraforming_cut:<sustrato>`, con el nombre del sustrato; regla 5), la tierra necesaria para rellenar (`terraforming_fill`, de la 089a, total), la piedra (`terraforming_stone`) y el material de un muro (`terraforming_wall:<recurso>`, de la [088d](historia-088d-muro-libre-para-embalsar.md), con el nombre del recurso), en m³ y sin ids internos. Un sustrato sin texto (de un mod) y un coste desconocido salen con su id. Test antes que la implementación. `[PREGUNTA: aplicada la recomendada: los textos de coste van aquí porque tocan el mismo panel y los mismos idiomas]`
-- [ ] Cableado (captura, con la de H3 de la 088c): el panel de terreno, y no el de caminos, muestra «Cancelar el último encargo», activo o gris (con un motivo único, no uno por causa: `CanCancel` no las distingue; previa r921-088e) según `CanCancel`, y se actualiza cuando el encargo termina aunque el plano no cambie; al pulsarlo se puede trazar de nuevo sobre esas celdas. Sin casillas ni rejilla (D37). Texto del motivo del gris: «No hay ningún encargo de terreno que se pueda cancelar ahora», en los dos idiomas. Sin diálogo de confirmación. `[PREGUNTA: aplicada la recomendada: el nombre no dice «zanja» porque valdrá también para rellenos y muros]`
+- [x] Cableado (captura, con la de H3 de la 088c): el panel de terreno, y no el de caminos, muestra «Cancelar el último encargo», activo o gris (con un motivo único, no uno por causa: `CanCancel` no las distingue; previa r921-088e) según `CanCancel`, y se actualiza cuando el encargo termina aunque el plano no cambie; al pulsarlo se puede trazar de nuevo sobre esas celdas. Sin casillas ni rejilla (D37). Texto del motivo del gris: «No hay ningún encargo de terreno que se pueda cancelar ahora», en los dos idiomas. Sin diálogo de confirmación. `[PREGUNTA: aplicada la recomendada: el nombre no dice «zanja» porque valdrá también para rellenos y muros]`
 - [ ] Captura de los costes legibles en el panel de terreno.
 - [x] Textos del botón, de su motivo, de los costes, de los nombres de los sustratos de tierra (`gravel`, `sand`, `silt`, `clay`) y de los recursos de muro (`stone`, `wood`) en `en` y `es`.
 
@@ -67,7 +67,15 @@ ToolPanelTextsTests.EveryKeyOfThePanel_HasANonEmptyTextInEachLanguage(key: "tool
 - `boton-activo.png`: botón activo, en pausa, con un encargo aceptado y aún sin ejecutar.
 - `costes-legibles.png`: «Limo: 199.8 m³ a excavar», «Trabajo: 407.5 h» (el punto decimal es el de `es/language.po`).
 
-**Jugado y no logrado**: cancelar con éxito. En el modo de validación cada segmento se aplica en el paso siguiente al de la aceptación, así que en una zanja seca el botón solo está activo ese paso y al pulsarlo sale «No cancelado: esa obra ya no se puede cancelar» (la aplicación va antes que la cancelación). Un encargo se queda sin terminar si el agua lo para, y no se consiguió reproducir con el agua del arranque. El «se puede trazar de nuevo» queda sin ver en el juego.
+**Arreglos de la revisión previa** (2026-12-27): U+00A0 entre número y unidad en `tools.po` (en y es, también los textos de caminos y de tramo sin excavar) y punto decimal en el `es` de `CostTextsTests`. Fallo inicial de su test: 20 de 85, p. ej. `Expected: "Work: 2\u00A0h" Actual: "Work: 2 h"` y `Not found: "}\u00A0m²"`. Verde final: build sin warnings, `dotnet format --verify-no-changes` y las rápidas de Presentation (2897, 0 fallos).
+
+**Cancelar en el juego, con el río lleno** (semilla `1`, excavar 2,0 m × 1,00 m desde el agua del meandro hacia la orilla sur, día 2 a las 17:13):
+- `rio-1-zanja-parada-boton-activo.png`: a las 22:44, la zanja sigue sin terminar y el botón está activo.
+- `rio-2-se-solapa-antes-de-cancelar.png`: el mismo trazo, «Se solapa con una obra ya encargada».
+- `rio-3-cancelada-plano-sobre-las-mismas-celdas.png`: cancelada; el plano sobre esas celdas ya no se solapa (aviso «Tramo sin excavar (132 m²)») y el botón está gris.
+- `rio-4-zanja-nueva-aceptada.png`: la zanja nueva, aceptada sobre esas celdas; el botón vuelve a estar activo.
+
+En una zanja seca el botón solo está activo el paso de la aceptación (la aplicación va antes que la cancelación); ver la revisión previa. En pausa, el plano pendiente no se recalcula hasta que pasa el paso que aplica la cancelación.
 
 **Decisiones propias**:
 - El botón no toma el foco: un Intro posterior, pensado para confirmar, no puede cancelar sin diálogo.
