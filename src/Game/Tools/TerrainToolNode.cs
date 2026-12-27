@@ -5,7 +5,6 @@ using TheGrass.Game.Text;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
-using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
 

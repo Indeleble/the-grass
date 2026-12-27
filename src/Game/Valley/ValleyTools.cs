@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TheGrass.Content;
 using TheGrass.Game.Input;
-using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
 using TheGrass.Presentation.Camera;
