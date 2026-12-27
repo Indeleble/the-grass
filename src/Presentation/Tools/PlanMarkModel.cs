@@ -11,7 +11,12 @@ using TheGrass.Simulation.Roads;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>One part of the plan as it is drawn: its class, the keys of its texts, and the stroke it covers in metres.</summary>
-public sealed record PlanMark(PlanMarkClass Class, IReadOnlyList<TextKey> Texts, IReadOnlyList<Vector2> Metres);
+public sealed record PlanMark(PlanMarkClass Class, IReadOnlyList<TextKey> Texts, IReadOnlyList<Vector2> Metres)
+{
+    /// <summary>Where its text is written when the middle of <see cref="Metres"/> is not on what it marks, as in an
+    /// area; null otherwise.</summary>
+    public Vector2? LabelMetres { get; init; }
+}
 
 /// <summary>
 /// What the drawing of the plan shows (stories 018a-2a, 040, 062 and 046): one mark per stroke that makes a road, with
