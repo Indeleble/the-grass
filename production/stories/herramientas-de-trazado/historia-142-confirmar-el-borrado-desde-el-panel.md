@@ -65,6 +65,7 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente
 - TDD: `33917f669` (test) antes de `eab0efd52` (implementación).
 - Encontrado al jugar y arreglado: dos textos que no siempre eran ciertos («no existe», «no se borrará ningún camino»).
 - `ToolPanel.cs` llegó a 441 líneas: el diálogo pasa a su clase en la 142b (358; antes de la historia, 344).
+- Previa r938: m1 (un plano de caminos que volvía cerraba el diálogo de Terreno; no jugado), m2 (motivo del rechazo, capturas `06` y `12` rehechas) y m3 (líneas largas) arreglados. Después: build sin avisos y `Presentation.Tests` de `Locale` y `Tools` sin las lentas, 1147 pasan.
 - Terreno tiene el mismo hueco que CA-8 cierra en Caminos: historia 142c, porque `TerrainToolNode.cs` lo tiene reclamado la sesión de la 117.
 
 ## Definición de hecho (copiada de CLAUDE.md)
