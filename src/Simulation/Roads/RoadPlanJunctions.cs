@@ -94,16 +94,38 @@ internal static class SmoothJoin
         : branch with { End = stroke.Points[1].Position, SagittaMm = stroke.Primitives[0].SagittaMm };
 
     /// <summary>
-    /// Whether the tangents of two branches turn at the node no more than a gentle turn of StraightStroke (CA-H077-2b).
+    /// The ways two branches leave the node by if they go on smoothly from each other, or null: if their tangents turn no
+    /// more than a gentle turn of StraightStroke (CA-H077-2b), or if one is a line and the other an arc, as tangent as
+    /// <see cref="RoadPlanLimits"/> asks of them. The grid turns a line of a few millimetres more than a gentle turn: then
+    /// the longer of the two says the way of both (story 068d).
     /// Decided in integers on the tangents (TD-478), with the minimum radius of the type of each branch; where they
     /// differ, the larger one, the strictest bound (CA-H036-1).
     /// </summary>
-    public static bool IsOne(Mm2 node, (Mm2 First, Mm2 Second) headings, IRoadRulesReader rules, params int[] types)
+    public static (Mm2 First, Mm2 Second)? HeadingsAt(
+        Mm2 node, (JunctionBranch First, JunctionBranch Second) branches, IRoadRulesReader rules, params int[] types)
     {
-        var strictest = types.MaxBy(type => rules.Types[type].MinCurveRadiusMm);
+        var curve = rules.StrokeLimitsOf(types.MaxBy(type => rules.Types[type].MinCurveRadiusMm)).Curve;
+        var (first, second) = (new BranchAxis(node, branches.First).Heading, new BranchAxis(node, branches.Second).Heading);
+        if (StraightStroke.IsGentleTurn(new(first, node, second), curve))
+        {
+            return (first, second);
+        }
 
-        return StraightStroke.IsGentleTurn(new(headings.First, node, headings.Second), rules.StrokeLimitsOf(strictest).Curve);
+        var (one, other) = (WayTo(node, branches.First), WayTo(node, branches.Second));
+        if ((one.SagittaMm == 0) == (other.SagittaMm == 0) || !StraightStroke.AreTangent(one, other, curve))
+        {
+            return null;
+        }
+
+        return one.Arriving().LengthSquared > other.Arriving().LengthSquared
+            ? (first, Across(node, first))
+            : (Across(node, second), second);
     }
+
+    // Walked towards the node, an arc bulges to the other side.
+    private static JointWay WayTo(Mm2 node, JunctionBranch branch) => new(branch.End, node, -branch.SagittaMm);
+
+    private static Mm2 Across(Mm2 node, Mm2 heading) => new((2 * node.X) - heading.X, (2 * node.Z) - heading.Z);
 }
 
 /// <summary>
@@ -347,16 +369,14 @@ internal sealed class PlanJunctionSet
         }
 
         var position = PositionOf(node);
-        var (first, second) = (
-            new BranchAxis(position, TangentBranch(branches[0], position)),
-            new BranchAxis(position, TangentBranch(branches[1], position)));
         var types = branches.Select(branch => TypeOf(EdgeOf(branch.SegmentId))).ToArray();
-        if (!SmoothJoin.IsOne(position, (first.Heading, second.Heading), _rules, types))
+        var tangent = (TangentBranch(branches[0], position), TangentBranch(branches[1], position));
+        if (SmoothJoin.HeadingsAt(position, tangent, _rules, types) is not { } headings)
         {
             return false;
         }
 
-        var cut = Mitre(position, first.Heading, second.Heading, branches[0].WidthMm);
+        var cut = Mitre(position, headings.First, headings.Second, branches[0].WidthMm);
         _curveCuts[(node, branches[0].SegmentId)] = cut;
         _curveCuts[(node, branches[1].SegmentId)] = new(cut.Left, cut.Right);
 
