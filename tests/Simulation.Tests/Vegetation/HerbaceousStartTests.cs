@@ -23,12 +23,12 @@ public sealed class HerbaceousStartTests
     private static readonly CellIndex Cell = new(37);
     private static readonly CellIndex Other = new(38);
 
-    // On loam, from 15 % (nothing) to 20 % (all) as F8 says.
+    // On loam, from 10 % (nothing) to 15 % (all) as F8 says.
     [Theory]
     [InlineData(0, 0)]
     [InlineData(10, 0)]
-    [InlineData(15, 0)]
-    [InlineData(30, 1)]
+    [InlineData(12, 0.4)]
+    [InlineData(15, 1)]
     [InlineData(100, 1)]
     public void Start_OnLoam_FeelsTheGroundWholeAndIsAtItsTarget(double moisturePct, double cover)
     {
@@ -88,13 +88,13 @@ public sealed class HerbaceousStartTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Start(world));
     }
 
-    // Loam, gravel and rock, with every whole moisture.
+    // Loam, gravel and rock, with moistures from 0 to 20 %, on both sides of where the grass begins.
     private static Meadow OnEveryGround(GridShape shape)
     {
         var world = new Meadow(shape, substrateAt: cell => (byte)(cell.Value % Substrates));
         foreach (var cell in world.Cells)
         {
-            world.Moisture.Set(cell, cell.Value % 101);
+            world.Moisture.Set(cell, cell.Value % 101 / 5.0);
         }
 
         return world;
