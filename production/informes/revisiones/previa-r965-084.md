@@ -2,8 +2,9 @@
 
 Revisor: r969, solo lectura, 2026-12-27. Diff `main...sesion/r965-084`, punta `c932b031c`. Sin compilar ni pasar tests: build, formato, baterías y hash son los que declara la ficha. Pasados sin modelo: `comprobar-historia.ps1` (sin problemas) y `comprobar-deuda.ps1`. No se ha pasado `comprobar-premisas.ps1`; en el diff no hay Godot, reloj ni azar en `src/`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Repaso corto de la principal (vía corta, 2026-12-27): leídos `09bbe02a4` (mueve `JointWay` sin cambios y parte el comentario) y `853146534` (ficha). Los dos hallazgos quedan cerrados.
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0 (aparte de los dos hallazgos, que se arreglan en la rama)
 
 Los dos son menores, de texto y limpieza. No he encontrado ningún error de comportamiento.
