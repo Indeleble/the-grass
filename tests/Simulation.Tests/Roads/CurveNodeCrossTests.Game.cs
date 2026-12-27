@@ -130,7 +130,10 @@ internal sealed class CurveNodeGame
 
     public PlanEvaluation PreviewMove(RoadNodeId node, Mm2 to) => _move.Preview(node, to);
 
-    public CommandOutcome Move(RoadNodeId node, Mm2 to) => Send(new MoveNodeCommand(node, to, _move.Preview(node, to).Fingerprint()));
+    public CommandOutcome Move(RoadNodeId node, Mm2 to) => Move(node, to, _move.Preview(node, to).Fingerprint());
+
+    /// <summary>A move confirmed with what the player saw of it before.</summary>
+    public CommandOutcome Move(RoadNodeId node, Mm2 to, PlanFingerprint seen) => Send(new MoveNodeCommand(node, to, seen));
 
     public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
 
