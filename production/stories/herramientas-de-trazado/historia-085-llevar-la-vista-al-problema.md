@@ -45,6 +45,7 @@ ARoadInRed_ConfirmedEitherWay_FliesToItsFirstSection(way: Button): Expected: [Tu
 ATrenchInRed_FliesToItsStroke(withEnter: False): Expected: [Tuple (40, 41)]  Actual: []
 ```
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: 3106 de Presentation y 10804 de Simulation (1 omitido), 0 fallos. `dotnet build` sin avisos y `dotnet format --verify-no-changes` limpio. Sin cambios en simulación ni datos: no hay lentas ni soak.
+**Arreglos de la previa r986**: fallo inicial, 3 aserciones (`APlanThatDiffers_…`: `Actual: []`; `FlyTo_InTheMiddleOfADrag_…` con los dos botones: el pivote acaba en 500,500). Verde final: rápidas de la solución con 3111 de Presentation y 10804 de Simulation (1 omitido), 0 fallos; `dotnet build` y `dotnet format` limpios. No probados en el juego.
 **Captura** (2026-12-27, juego real con el MCP): un camino que se pisa a sí mismo («1 problema»), cámara alejada con el teclado (`1-antes-mirando-lejos.png`) e Intro (`2-intro-la-vista-va-al-problema.png`): el inicio del camino queda en el centro. No se probó en el juego el segundo clic ni la zanja en rojo (no salió una en rojo); los cubren los tests.
 
 ## Revisión de código
