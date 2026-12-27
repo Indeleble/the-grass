@@ -326,6 +326,8 @@ public partial class PlanDrawing : MeshInstance3D
             FontSize = _view.LabelFontSizePx,
             OutlineSize = _view.LabelOutlinePx,
             Visible = false,
+            // Its place is a point of the map: it stays when the mesh arrives and moves this node to its origin.
+            TopLevel = true,
         };
         AddChild(label);
         return label;

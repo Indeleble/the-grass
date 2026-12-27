@@ -159,8 +159,10 @@ public partial class TerrainToolNode : Node3D
             return;
         }
 
-        DrawPlan(_world);
+        // The ghost first: what it takes the place of is asked for in the same frame, so neither shows doubled or
+        // missing for a frame.
         FollowCursor(_world);
+        DrawPlan(_world);
     }
 
     public override void _UnhandledInput(InputEvent @event)
