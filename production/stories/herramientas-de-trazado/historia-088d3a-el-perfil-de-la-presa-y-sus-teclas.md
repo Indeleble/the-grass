@@ -1,11 +1,11 @@
 # Historia 088d3a: El perfil de la presa, su altura con las teclas y el material del muro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (2026-12-27: 088d2 y 088d2b integradas)
+> **Estado**: Implementada (2026-12-27)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: `sesion/r1026-088d3a`
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r1016: parte 1 de 2 de la [088d3](historia-088d3-muro-libre-en-el-valle.md))
 
@@ -42,8 +42,22 @@ La malla, montarlo en el valle, el clic, encender el botón y la captura ([088d3
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (`08ecfb2c5`, con firmas que compilan): 22 de 83 en Presentation y 2 de 2 en Content. `APanelOverTheTallestWall_IsMarked`: `Expected: [False, True] / Actual: []`; `Walling_TheHeightKeys…`: `Assert.True() Failure, Expected: True, Actual: False`; `ToolWall_OfTheBaseGame…`: `Expected: { Material = 0, MaxHeightM = 3 } / Actual: { Material = 0, MaxHeightM = 0 }`. Los de `WallSight` fallaban porque `Take` no daba alzado.
+**Verde final** (`8db4a8384`): rápidas de la solución en verde (Presentation 3262, Simulation 11023 y 1 omitida); lentas en Release: Content 381, Session 33, SimCli 27. Hash con río (semilla 1, día 1 12:00): `1622e6deff71784a`, sin cambios. `comprobar-antes-de-revisar.ps1`: 0 using sin uso, sin premisas; 17 deudas de CARPETA en `src/Content`, de validadores y bindings que la rama no toca (ningún disparador cumplido: el único cambio es el método `ToolWall`).
+
+### Decisiones aplicadas
+- `[PREGUNTA: aplicada la recomendada]` El alzado sigue la visibilidad de la banda de la zanja (regla 7).
+- `[PREGUNTA: aplicada la recomendada]` Con `wall_too_high` y otro motivo a la vez, todo el muro sale no construible.
+- `[PREGUNTA: aplicada la recomendada]` El tramo fantasma no está evaluado: sale sin clase, salvo lo que pasa de la altura máxima, que ya sale no construible.
+- `[PREGUNTA: aplicada la recomendada]` No hay paño si el suelo de la celda alcanza la coronación, ni si el suelo que se ve la alcanza en sus dos extremos (salvo que esté marcado como demasiado alto).
+
+### Para la 088d3b
+- `WallGround(CellHeightAt, DrawnHeightAt)`: el primero se pregunta en el centro de la celda, así que los dos pueden ser `TerrainHeightSampler.HeightAt`.
+- `WallSight` necesita `ShowResult` cuando cambie la respuesta, como `TrenchSight`, y `Take(cursor)` cada fotograma.
+- `BaseGameContent.ToolWall` da índice y altura máxima para `WallLimits`.
+
+## Revisión de código
+Repaso propio de la sesión que la escribió (no es la revisión independiente, que queda pendiente), commits `08ecfb2c5`..`8db4a8384`. Comprobado: la coronación y la marca usan el suelo de la celda con la misma cuenta en unidades enteras que el evaluador; `WallSight` no reserva memoria si nada cambia (test); 4 archivos de producción; `Presentation` no nombra los parámetros de la terraformación. Sin defectos abiertos conocidos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
