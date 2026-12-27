@@ -12,7 +12,7 @@ using static TheGrass.Presentation.Tests.View.ViewFakes;
 namespace TheGrass.Presentation.Tests.View;
 
 // Story 031: the green and the dry grass reach the terrain through a queue of their own, a capped batch per frame.
-public class GreeneryFeedTests
+public class GreeneryFeedTests(ITestOutputHelper output)
 {
     private const int ChunkSideCells = 16;
     private const float ChunkSideMetres = 32f;
@@ -162,8 +162,30 @@ public class GreeneryFeedTests
         Assert.True(frames <= bound, $"{frames} frames, more than {bound}.");
         Assert.True(bound < framesOfADay, $"{bound} frames, not fewer than the {framesOfADay} of a day.");
 
-        // Noted in the story: with 32 per frame.
-        Assert.Equal((489, 720), (frames, (int)framesOfADay));
+        // Noted, not asserted: both figures follow data/.
+        output.WriteLine(
+            $"{frames} frames at {grass.UploadsPerFrameMax} chunks each (bound {bound}); a day lasts {framesOfADay} frames.");
+    }
+
+    [Fact]
+    public void UploadFrame_MarkingAndUploadingOnceWarm_AllocatesNothing()
+    {
+        var target = new CountingGreenery();
+        var queue = new Queue(chunksPerSide: 4, new UploadLimits(2, 4, 0, 0), target: target);
+        queue.MarkAll();
+        while (queue.Feed.UploadFrame(in Focus) > 0)
+        {
+        }
+
+        var warmUploads = target.Uploads;
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        queue.MarkAll();
+        while (queue.Feed.UploadFrame(in Focus) > 0)
+        {
+        }
+
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+        Assert.Equal(2 * warmUploads, target.Uploads);
     }
 
     [Fact]
@@ -244,7 +266,7 @@ public class GreeneryFeedTests
         private readonly ViewMirror _mirror;
         private long _step;
 
-        public Queue(int chunksPerSide, UploadLimits limits, int regionSideChunks = 64)
+        public Queue(int chunksPerSide, UploadLimits limits, int regionSideChunks = 64, IGreeneryTarget? target = null)
         {
             _chunks = chunksPerSide * chunksPerSide;
             var replica = new GreeneryReplica(
@@ -252,7 +274,7 @@ public class GreeneryFeedTests
                 new MirrorLayer<byte>(VegetationViewLayers.GrassDry, _chunks));
             _mirror = new ViewMirror(replica.Green, replica.Dry);
             var layout = new UploadLayout(chunksPerSide, chunksPerSide, regionSideChunks, ChunkSideMetres);
-            Feed = new GreeneryFeed(replica, limits, layout, Target);
+            Feed = new GreeneryFeed(replica, limits, layout, target ?? Target);
         }
 
         public GreeneryFeed Feed { get; }
@@ -354,6 +376,18 @@ public class GreeneryFeedTests
         }
 
         public void CommitUploads()
+        {
+        }
+    }
+
+    // Keeps nothing, so that only the queue can allocate.
+    private sealed class CountingGreenery : IGreeneryTarget
+    {
+        public int Uploads { get; private set; }
+
+        public void UploadGreenery(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry) => Uploads++;
+
+        public void CommitGreenery()
         {
         }
     }
