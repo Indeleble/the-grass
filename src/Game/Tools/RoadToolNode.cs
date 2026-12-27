@@ -54,9 +54,8 @@ public sealed record RoadMagnetSetup(
 
 /// <summary>
 /// The roads tool in the valley (story 018a-1): forwards the click, the Enter key, the keys of the curves and "back" to
-/// <see cref="RoadToolInput"/>, tells
-/// when they ask to confirm (story 081a) and
-/// draws the plan it builds. The point under the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
+/// <see cref="RoadToolInput"/>, tells when they ask to confirm (story 081a) and draws the plan it builds. The point under
+/// the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
 /// the relief, and the magnet sticks it to what is near (story 045): <see cref="RoadMagnetCursor"/> decides, the
 /// <see cref="MagnetMarker"/> draws. No rules here.
 /// </summary>
