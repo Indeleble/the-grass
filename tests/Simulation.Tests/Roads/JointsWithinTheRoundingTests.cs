@@ -42,6 +42,21 @@ public sealed class JointsWithinTheRoundingTests
         Assert.True(game.Build(plan).Applied);
     }
 
+    // Rule 4 of the nodes (ADR-0016 D3): a kink left with no arc is no point of cut, though the arc of the next one starts there.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void KinkWithNoArcWhereAnotherArcStarts_IsNoNode(bool reversed)
+    {
+        // 3.3°, 107.4° and 13.4°, with 0.8 and 2.4 m between them.
+        Mm2[] points = [new(81_283, 92_952), new(100_000, 100_000), new(100_773, 100_343), new(101_040, 98_007), new(98_655, 78_150)];
+        var plan = SplitOf(reversed ? [.. points.Reverse()] : points, Rules);
+
+        Assert.DoesNotContain(points[1], plan.Sections.Select(section => section.Stroke.Points[0].Position));
+        Assert.DoesNotContain(points[1], plan.Sections.Select(section => section.Stroke.Points[^1].Position));
+        Assert.Empty(ReasonsOf(plan, Rules));
+    }
+
     // Two or three turns, slight or sharp, on any heading, with 0.5 to 2.5 m between the clicks: with the spacing of the data
     // from the leg it lets the tool draw, and with the least the schema allows from half a metre.
     [Theory]
@@ -65,6 +80,29 @@ public sealed class JointsWithinTheRoundingTests
         }
 
         Assert.True(rejected.Count == 0, $"{rejected.Count} of {Trials}:\n{string.Join("\n", rejected.Take(60))}");
+    }
+
+    // A slight turn beside a sharp one, whose arc takes nearly the whole leg: from the leg the tool lets draw. The least of
+    // them are left with no arc, and the arc of the sharp one starts there.
+    [Theory]
+    [InlineData(15, 60)]
+    [InlineData(4, 135)]
+    public void SlightTurnBesideASharpOne_IsNeverRejected(int mostSlight, int leastSharp)
+    {
+        const int Trials = 8_000;
+        var random = new Random(687);
+        var rejected = new List<string>();
+        for (var trial = 0; trial < Trials; trial++)
+        {
+            var (slight, sharp) = (Turn(random, 3, mostSlight), Turn(random, leastSharp, 145));
+            var points = Turning(random.NextDouble() * 360, random.Next(2) == 0 ? [slight, sharp] : [sharp, slight], [random.Next(2_000, 2_500)]);
+            if (IsAKink(points, 1) && IsAKink(points, 2) && ReasonsOf(SplitOf([.. points], Rules), Rules) is { Length: > 0 } reasons)
+            {
+                rejected.Add($"{slight:0.0}°, {sharp:0.0}°: {string.Join(" → ", points)}: {string.Join(", ", reasons)}");
+            }
+        }
+
+        Assert.True(rejected.Count == 0, $"{rejected.Count} of {Trials}:\n{string.Join("\n", rejected.Take(10))}");
     }
 
     // A corner of 10° between two arcs of 6 m, far over what the grid turns them, is a junction; without it, no node of one.
@@ -119,6 +157,17 @@ public sealed class JointsWithinTheRoundingTests
         });
     }
 
+    // The same between two lines: 45° at each end of a line of a millimetre, which an aligned click may be off by.
+    [Fact]
+    public void CornerOfTwoLinesHiddenInAThird_IsRejected()
+    {
+        var stroke = new Stroke(
+            [new(new(80_000, 100_000)), new(new(100_000, 100_000)), new(new(100_001, 100_001)), new(new(100_001, 120_000))],
+            [default, default, default]);
+
+        Assert.NotEmpty(ReasonsOf(PlanOf(stroke), Rules));
+    }
+
     // The same corner with the line and its arc already built: the arc of the plan starts at the free end of the line.
     [Fact]
     public void CornerHiddenInALineOfTheNetwork_IsRejected()
@@ -127,7 +176,9 @@ public sealed class JointsWithinTheRoundingTests
         var game = new CurveNodeGame();
         Assert.True(game.Build(PlanOf(Part(stroke, 0, 2))).Applied);
 
-        Assert.NotEmpty(game.Preview(PlanOf(Part(stroke, 2, 3))).Parts.SelectMany(part => part.Reasons));
+        Assert.Contains(
+            RoadPlanReasons.Overlap,
+            game.Preview(PlanOf(Part(stroke, 2, 3))).Parts.SelectMany(part => part.Reasons).Select(reason => reason.Code));
     }
 
     private static Stroke ArcsAcrossALine(int lineMm, int halfTurnDegrees)
@@ -154,22 +205,33 @@ public sealed class JointsWithinTheRoundingTests
         while (true)
         {
             var turns = Enumerable.Range(0, random.Next(2, 4))
-                .Select(_ => (random.Next(2) == 0 ? 1 : -1) * (random.Next(2) == 0 ? 3 + (12 * random.NextDouble()) : 15 + (130 * random.NextDouble())))
+                .Select(_ => random.Next(2) == 0 ? Turn(random, 3, 15) : Turn(random, 15, 145))
                 .ToArray();
-            var heading = random.NextDouble() * 360;
-            var kink = new Mm2(100_000, 100_000);
-            var points = new List<Mm2> { Towards(kink, heading, -20_000), kink };
-            for (var i = 0; i < turns.Length; i++)
-            {
-                heading += turns[i];
-                points.Add(Towards(points[^1], heading, i == turns.Length - 1 ? 20_000 : random.Next(leastLegMm, mostLegMm)));
-            }
-
+            var points = Turning(
+                random.NextDouble() * 360, turns, [.. Enumerable.Range(1, turns.Length - 1).Select(_ => random.Next(leastLegMm, mostLegMm))]);
             if (!ComesBack(points) && Enumerable.Range(1, turns.Length).All(i => IsAKink(points, i)))
             {
                 return ([.. points], $"{string.Join(", ", turns.Select(turn => $"{turn:0.0}°"))}");
             }
         }
+    }
+
+    // Either way, in degrees.
+    private static double Turn(Random random, int least, int most) =>
+        (random.Next(2) == 0 ? 1 : -1) * (least + ((most - least) * random.NextDouble()));
+
+    // Those legs between ends of 20 m.
+    private static List<Mm2> Turning(double headingDegrees, double[] turns, int[] legsMm)
+    {
+        var points = new List<Mm2> { new(100_000, 100_000) };
+        points.Insert(0, Towards(points[0], headingDegrees, -20_000));
+        foreach (var (turn, leg) in turns.Zip([.. legsMm, 20_000]))
+        {
+            headingDegrees += turn;
+            points.Add(Towards(points[^1], headingDegrees, leg));
+        }
+
+        return points;
     }
 
     // A slight turn on a short leg is a kink that is never rounded, and is rejected for the radius (previa r457 S1).
