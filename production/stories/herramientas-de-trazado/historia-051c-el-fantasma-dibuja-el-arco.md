@@ -1,7 +1,7 @@
 # Historia 051c: El fantasma dibuja el arco que pondrá el clic
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r1044-051c
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S-M
 > **Origen**: la 048 suponía que la 046 ya daba el arco hasta el cursor; no: `PlanGhostCutter.CutWith` (`PlanGhost.cs`) añade siempre un tramo recto (`default(PlanSpan)`).
@@ -31,7 +31,15 @@ ACurveThatLeavesTheMap_HasNoGhost: Assert.Null() Failure: Value is not null
 TheGhostIsThere_…(40500,31000): Assert.Equal() Failure: Expected: True, Actual: False
 Con error: 11, Superado: 0
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-27): `PlanGhost*` 23 de 23 (11 de `PlanGhostCurveTests`); rápidas de `TheGrass.sln` en verde (Presentation 3341, Simulation 11037 y 1 omitida); build de la solución con 0 advertencias. La prueba de «tres puntos sin control» se corrigió en un commit de test posterior: el ensamblador redondea la esquina de un plano recto, así que se compara con el plano y no con sagita 0.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-27); falta la independiente previa a integrar.
+- Arquitectura: `Presentation` y el cableado de `ValleyTools`; el clic y el fantasma piden los arcos a la misma `CurveDrawing.FitTo`. Sin números de diseño.
+- Regresión: en recto el fantasma añade el mismo tramo de siempre; los tests de `PlanGhostTests` no cambian.
+- CA-5: armar o soltar entra en las entradas del cursor y del fantasma (`ArmedControl`); el cambio de modo sube además `ToolPlan.Version` a través de `ToolPlan.Adjust`.
+- TDD: test antes que implementación.
+- 5 archivos de producción; `RoadCurves` no se unifica en `RoadToolSetup` (no cabía).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
