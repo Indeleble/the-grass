@@ -171,7 +171,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Hecha | 099, 100 |
 | 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Implementada | 098 |
 | 101b | [El relleno del plano sigue el relieve por dentro](../stories/herramientas-de-trazado/historia-101b-el-relleno-del-plano-sigue-el-relieve-por-dentro.md) | Presentation + Game | Lógica | Implementada | 101 |
-| 152 | [Los botones de herramientas sin hacer se apagan con motivo](../stories/herramientas-de-trazado/historia-152-los-botones-sin-efecto-se-apagan-con-motivo.md) | Presentation + Game | Lógica | Lista | — |
+| 152 | [Los botones de herramientas sin hacer se apagan con motivo](../stories/herramientas-de-trazado/historia-152-los-botones-sin-efecto-se-apagan-con-motivo.md) | Presentation + Game | Lógica | Implementada | — |
 | 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Hecha | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Hecha | — |
 | 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Implementada | r747, 105 |
