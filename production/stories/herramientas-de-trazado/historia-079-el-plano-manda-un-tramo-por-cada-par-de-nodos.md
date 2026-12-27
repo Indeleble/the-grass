@@ -2,7 +2,7 @@
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
 > **Rama**: `sesion/r888-079`
-> **Estado**: Implementada (2026-12-26, r888; falta la captura de CA-H079-9, que revisa el usuario). Diseñada por r588; P3 y P6b decididas por el usuario el 2026-12-22; premisas revisadas por r617, r624 y r863
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Presentación y Núcleo (CA-7b, `SectionEnds.cs`; previa r619, m3)
 > **Tipo**: Lógica (con captura: cambia lo que se ve en los nodos)
 > **Estimación**: S-M
@@ -164,3 +164,6 @@ Arreglos de la previa `previa-r888-079.md` (2026-12-27): M1 y M2, tabla fija de 
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 **Capturas aceptadas por el usuario el 2026-12-27** (`01-plano` y `03-construido-curvas-cerca`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta las capturas 01 y 03 el 2026-12-27.
