@@ -346,3 +346,9 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | F146 | medio | Al cortar un camino ya construido, sus partes se quedan sin encargo y `RoadFootprints.cs:55-56` deja de verlas: terraformación puede recortar el camino y nacer un montón automático sobre él (comprobado leyendo el código) | herramientas 146 | Cerrado (r878 integrada el 2026-12-26) |
 | r417 H4 | medio | Editar, Alzado y Sendero sin pantalla | herramientas 131 a 145 (borrar, MVP); el resto en `production/epics/edicion-de-caminos.md` | Con historia o épica aplazada |
 | r357 m10 | menor | Mover un nodo: la decisión de reajustar la curva la sustituye la regla 15 | `edicion-de-caminos` (132) | Aplazado |
+
+## Montaje del muro (r1026, 2026-12-27)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| Z1 | medio (sin reproducir) | `TrenchSight.Refresh()` solo se llama al cambiar de idioma: si una obra cambia el terreno con el plano de zanja y el cursor quietos, la banda conservaría el suelo anterior (visto en el código, sin probar en el juego) | Probar en el juego al montar la 088d3b (que ya conecta esa señal para el muro); si se confirma, historia de arreglo | Abierto |

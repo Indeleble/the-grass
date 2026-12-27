@@ -83,6 +83,75 @@ public class TerrainToolKeysTests
         Assert.Equal((version, level, width), (_plan.Version, _fill.Level, _trench.WidthMm));
     }
 
+    // CA-H088d3-4
+    [Fact]
+    public void Walling_TheHeightKeysRaiseAndLowerTheWall_AndTheWidthKeysDoNothing()
+    {
+        var (keys, wall) = WithAWall();
+        var (height, width) = (wall.Height, _trench.WidthMm);
+        var (depth, level) = (_trench.Depth, _fill.Level);
+
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+        var raised = wall.Height;
+        keys.Apply(TerrainToolKeys.HeightStepDown);
+        keys.Apply(TerrainToolKeys.WidthUp);
+        keys.Apply(TerrainToolKeys.WidthDown);
+
+        Assert.True(keys.Listens);
+        Assert.Equal((height + (2 * QuarterMetre), height + QuarterMetre), (raised, wall.Height));
+        Assert.Equal((width, depth, level), (_trench.WidthMm, _trench.Depth, _fill.Level));
+    }
+
+    // CA-H088d3-4: with a fill waiting, the keys of the wall move neither its level nor the height of the wall.
+    [Fact]
+    public void Walling_WithAPendingFill_TheHeightKeysLeaveItsLevelAlone()
+    {
+        Assert.True(_selector.SelectSubTool(FillSubTool));
+        Assert.Null(_plan.PlacePoint(10, 10));
+        var (keys, wall) = WithAWall();
+        var (level, height) = (_fill.Level, wall.Height);
+
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+
+        Assert.NotNull(level);
+        Assert.Equal((level, height), (_fill.Level, wall.Height));
+    }
+
+    // CA-H088d3-4: the options of the wall mounted, the other sub-tools leave its height alone.
+    [Theory]
+    [InlineData(SubTool.Excavate)]
+    [InlineData(SubTool.Fill)]
+    public void DiggingOrFilling_TheKeysLeaveTheWallAlone(SubTool subTool)
+    {
+        var (keys, wall) = WithAWall();
+        _selector.Options(ToolKind.Terrain).SubTool = subTool;
+        var height = wall.Height;
+
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+
+        Assert.True(keys.Listens);
+        Assert.Equal(height, wall.Height);
+    }
+
+    // CA-H088d3-4: without the options of the wall there is nothing to change.
+    [Fact]
+    public void Walling_WithoutWallOptions_TheKeysAreNotListenedTo()
+    {
+        _selector.Options(ToolKind.Terrain).SubTool = SubTool.Wall;
+
+        Assert.False(_keys.Listens);
+    }
+
+    private (TerrainToolKeys Keys, WallOptions Wall) WithAWall()
+    {
+        var options = _selector.Options(ToolKind.Terrain);
+        var wall = new WallOptions(_plan, WallOptionsTests.Limits, () => options.SubTool);
+        options.SubTool = SubTool.Wall;
+        var tool = new TerrainTool(_plan, _trench, options) { Fill = _fill, Wall = wall };
+        return (new TerrainToolKeys(_selector, tool), wall);
+    }
+
     // CA-H089b-1: nothing changes while excavating.
     [Fact]
     public void Excavating_TheKeysMoveTheDepthAndTheWidthOfTheTrench()

@@ -1,11 +1,11 @@
 # Historia 088d3a: El perfil de la presa, su altura con las teclas y el material del muro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (2026-12-27: 088d2 y 088d2b integradas)
+> **Estado**: Implementada (2026-12-27)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: `sesion/r1026-088d3a`
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r1016: parte 1 de 2 de la [088d3](historia-088d3-muro-libre-en-el-valle.md))
 
@@ -42,8 +42,32 @@ La malla, montarlo en el valle, el clic, encender el botón y la captura ([088d3
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (`08ecfb2c5`, con firmas que compilan): 22 de 83 en Presentation y 2 de 2 en Content. `APanelOverTheTallestWall_IsMarked`: `Expected: [False, True] / Actual: []`; `Walling_TheHeightKeys…`: `Assert.True() Failure, Expected: True, Actual: False`; `ToolWall_OfTheBaseGame…`: `Expected: { Material = 0, MaxHeightM = 3 } / Actual: { Material = 0, MaxHeightM = 0 }`. Los de `WallSight` fallaban porque `Take` no daba alzado.
+**Verde final** (`8db4a8384`): rápidas de la solución en verde (Presentation 3262, Simulation 11023 y 1 omitida); lentas en Release: Content 381, Session 33, SimCli 27. Hash con río (semilla 1, día 1 12:00): `1622e6deff71784a`, sin cambios. `comprobar-antes-de-revisar.ps1`: 0 using sin uso, sin premisas; 17 deudas de CARPETA en `src/Content`, de validadores y bindings que la rama no toca (ningún disparador cumplido: el único cambio es el método `ToolWall`).
+
+### Decisiones aplicadas
+- `[PREGUNTA: aplicada la recomendada]` El alzado sigue la visibilidad de la banda de la zanja (regla 7).
+- `[PREGUNTA: aplicada la recomendada]` Con `wall_too_high` y otro motivo a la vez, todo el muro sale no construible.
+- `[PREGUNTA: aplicada la recomendada]` El tramo fantasma no está evaluado: sale sin clase, salvo lo que pasa de la altura máxima, que ya sale no construible.
+- `[PREGUNTA: aplicada la recomendada]` No hay paño si el suelo de la celda alcanza la coronación, ni si el suelo que se ve la alcanza en sus dos extremos (salvo que esté marcado como demasiado alto).
+
+### Arreglos de la revisión previa (`previa-r1026-088d3a.md`)
+1. `WallSight` usa `WallProfile.Of`; test de dos trazos con suelos distintos y una coronación.
+2. `TakeDrawing()` y `TakeGhost(cursor)` por separado.
+3. El perfil mira todas las celdas que toca el muro (a lo largo de un borde, extremo en un borde y esquina), como la simulación.
+4. y 6. Tests de cobertura (suelo visto sobre la coronación, borde inferior recortado, teclas que no deben cambiar nada); pasaban con el código que había.
+5. `WallSight.Refresh()` cuando cambia el suelo.
+
+**Fallo inicial de los arreglos**: 10 de 59 (hallazgos 2, 3 y 5), p. ej. `AStretchEndingOnAnEdge_IsMarkedByTheCellBeyond`: `Expected: [False, True] / Actual: [False]`; los de `TakeGhost`, `NullReferenceException` sobre la firma vacía.
+
+**Repaso (`a71c579d1`, tras `git merge main`)**: dos tests más, de la coronación del fantasma y de las teclas de Muro con un relleno pendiente. Como el código ya era correcto, su fallo se comprobó rompiendo `src/` de forma temporal: `TheGhost_KeepsTheCrownOfTheFirstStroke`, `Expected: 0,25 / Actual: -3,75`; `Walling_WithAPendingFill…`, `Expected: (1200000, 2500) / Actual: (1202500, 2500)`.
+**Verde final de los arreglos** (`a71c579d1`): `WallProfileTests`, `WallSightTests` y `TerrainToolKeysTests`, 48 de 48. Solo lo tocado (vía corta); `src/` de la rama sin cambios desde `772c53b68`, así que el hash no se vuelve a pasar.
+
+### Para la 088d3b
+Anotado en la [ficha de la 088d3b](historia-088d3b-muro-libre-en-el-valle.md#para-la-088d3b-lo-que-el-montaje-debe-llamar).
+
+## Revisión de código
+Repaso propio de la sesión que la escribió (no es la revisión independiente, que queda pendiente), commits `08ecfb2c5`..`8db4a8384`. Comprobado: la coronación y la marca usan el suelo de la celda con la misma cuenta en unidades enteras que el evaluador; `WallSight` no reserva memoria si nada cambia (test); 4 archivos de producción; `Presentation` no nombra los parámetros de la terraformación. Sin defectos abiertos conocidos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
