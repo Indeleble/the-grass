@@ -39,11 +39,12 @@ Sin impacto esperado: el resumen se calcula solo cuando cambian las marcas o la 
 - `Discard_WithMarks_RemovesThemAll`: `Assert.True() Failure` (`HasPlan` falso).
 - `EraseSummaryTests` y las que leen `State` o aceptan el diálogo: `NotImplementedException`.
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2755 y Simulation 10604 pasan (1 omitido), 0 fallan; lentas de Presentation en Release: 13 pasan; `dotnet build` 0 warnings; `dotnet format --verify-no-changes` sin cambios; `comprobar-antes-de-revisar.ps1` sin using ni premisas ni deuda. Después solo cambiaron dos `<summary>` (`f7a290f69`), con los 170 tests de la carpeta tocada en verde.
+**Arreglos de la revisión previa** (M1, M2, m1-m3): **fallo inicial** 8 de 864 tests de `Tools` con aserción (p. ej. `WithAnErasureInTheQueue`: `Expected [1, 0]`, `Actual [1, 1]`); **verde final** 864 de `Tools`, rápidas de la solución (Presentation 2764, Simulation 10694, 1 omitido) y `dotnet format` sin cambios. Cambia además `RoadEditController.cs` (quinto archivo).
 
 ## Decisiones propias
-- **Resumen** (`EraseSummary`): los metros son los del eje de los caminos viejos; una unión desaparece si hoy tiene 3 ramas vivas o más y sin lo marcado menos de 3. Lo que ya está en cola cuenta como vivo `[PREGUNTA: aplicada la recomendada]`.
+- **Resumen** (`EraseSummary`): los metros son los del eje de los caminos viejos; una unión desaparece si hoy tiene 3 ramas vivas o más y sin lo marcado menos de 3. Lo que ya está en cola cuenta como ya borrado.
 - **Sin marcas ni trazos** manda CA-1 al pie de la letra: en Editar, con un plano devuelto y deshecho entero, «Rehacer» actúa sobre las marcas y el plano se recupera al volver a Trazar `[PREGUNTA: aplicada la recomendada]`.
-- **Estado con marcas:** no lleva el resumen ni el estado de la confirmación del plano; `Erase` es el de las marcas. El rechazo de un borrado sale también sin marcas si el plano no tiene nada que decir.
+- **Estado con marcas:** no lleva el resumen ni el estado de la confirmación del plano; `Erase` es el de las marcas. El rechazo de un borrado sale también sin marcas si el plano no tiene nada que decir, y sin marcas dura lo que dure ese plano.
 - **Diálogo:** se vuelve a pedir si cambian las marcas o el resumen; sin nada marcado, aceptar no hace nada; cerrar la herramienta lo descarta.
 - **Cola:** `Queued` del panel sigue contando solo órdenes de construir; ningún criterio pide contar las de borrar.
 - **Cuarto archivo:** `RoadEditMarks.cs` (reclamado por la sesión) da `IsLive` y `BranchesAt` al resumen, para no repetirlos.
