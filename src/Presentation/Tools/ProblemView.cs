@@ -19,7 +19,7 @@ public sealed class ProblemView(Action<double, double> flyTo)
         }
 
         _seen = outcome;
-        if (outcome is { Result: ConfirmationResult.Problems, Position: { } position })
+        if (outcome is { Result: ConfirmationResult.Problems or ConfirmationResult.Differs, Position: { } position })
         {
             var metres = PlanCut.MetresOf(position);
             flyTo(metres.X, metres.Y);

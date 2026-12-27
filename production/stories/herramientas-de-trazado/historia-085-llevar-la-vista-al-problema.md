@@ -18,18 +18,19 @@
 - [x] CA-H085-1: con un resultado `Problems` con posición, la vista vuela a ese punto, en metros del mapa. `AProblemWithAPosition_FliesThere_InMetresOfTheMap`, `WithARig_ThePivotEndsOnTheProblem`.
 - [x] CA-H085-2: cada confirmación rechazada mueve la vista una sola vez: el mismo resultado leído en fotogramas siguientes no la vuelve a mover (el jugador puede seguir moviéndose); confirmar otra vez sí. `TheSameOutcomeInLaterFrames_…`, `AnOutcomeHiddenAndShownAgain_…`, `ConfirmingAgain_FliesAgain`; en el juego, moverse tras el vuelo se respeta y el botón vuela otra vez.
 - [x] CA-H085-3: vale para caminos y para zanja, con botón, Intro y segundo clic (los tres acaban en el mismo resultado). `ARoadInRed_ConfirmedEitherWay_…` (los tres) y `ATrenchInRed_FliesToItsStroke` (botón e Intro: la zanja no tiene segundo clic, aplazado en la 088c).
-- [x] CA-H085-4: con otros resultados, o sin posición, la vista no se mueve. `AnotherResult_DoesNotMoveTheView`, `WithNoPositionOrNoOutcome_…`.
+- [x] CA-H085-4: con un resultado `Differs` con posición (al revalidar, el plano cambió), la vista va a la primera diferencia (regla 4, «Revalidación»; CA-15 y CA-17b). Con otros resultados, o sin posición, no se mueve. Marcar la diferencia queda fuera (fila pendiente de la épica). `APlanThatDiffers_FliesToTheFirstDifference`, `AnotherResult_DoesNotMoveTheView`, `WithNoPositionOrNoOutcome_…`.
+- [x] CA-H085-6: mientras dura un arrastre de la cámara, la petición de llevar la vista se ignora, también después de soltar (especificación de cámara, regla 7). `FlyTo_InTheMiddleOfADrag_IsIgnoredAlsoAfterTheRelease`, `FlyTo_AfterADragIsReleased_Flies`, `FlyTo_WithAButtonDownThatHasNotMoved_Flies`.
 - [ ] CA-H085-5: captura o vídeo revisado por el usuario: confirmar un plano en rojo mirando lejos de él. Capturas en `production/informes/evidencias/herramientas-de-trazado-085/`, **pendientes del usuario**.
 
 `[PREGUNTA: aplicada la recomendada: se vuela (con transición) y no se salta; todavía no hay ajuste de «reducir movimiento» en la partida]`
-`[PREGUNTA: aplicada la recomendada: con `Differs` la vista no se mueve, como dice CA-H085-4, aunque trae posición y la tabla de estados de la especificación dice «va al problema o marca la diferencia»]`
-
-## Archivos (4)
+## Archivos (6)
 - `src/Presentation/Tools/ProblemView.cs` (nuevo: de un resultado de confirmar a un vuelo, una vez)
 - `src/Game/Valley/CameraNode.cs` (expone el vuelo)
 - `src/Game/Valley/ValleyTools.cs` (entrega el feed del terreno al montar)
 - `src/Game/Valley/ValleyView.cs` (pasa los resultados de las dos herramientas después de sus fotogramas)
-- Tests: `tests/Presentation.Tests/Tools/ProblemViewTests.cs`, `RoadToolFeedTests.ProblemView.cs`
+- `src/Game/Valley/CameraController.cs` (ofrece el vuelo y lo ignora durante un arrastre)
+- `src/Presentation/Input/GestureRecognizer.cs` (dice si hay un arrastre)
+- Tests: `tests/Presentation.Tests/Tools/ProblemViewTests.cs`, `RoadToolFeedTests.ProblemView.cs`, `Valley/CameraControllerTests.cs`
 
 ## Dependencias
 081a (en `main`). En serie con las historias que tocan `ValleyView.cs` (097, 115).

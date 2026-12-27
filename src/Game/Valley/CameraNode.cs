@@ -75,7 +75,7 @@ public partial class CameraNode : Camera3D
     /// Flies to a point of the map, in metres (rule 7 of the camera). No setting of reduced motion exists in the game
     /// yet, so it always flies.
     /// </summary>
-    public void FlyTo(double x, double z) => _controller!.Rig.FlyTo(x, z, reduceMotion: false);
+    public void FlyTo(double x, double z) => _controller!.FlyTo(x, z, reduceMotion: false);
 
     /// <summary>
     /// Presses or releases a physical key of the camera straight into the controller, as the player's keyboard would but

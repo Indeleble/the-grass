@@ -85,8 +85,17 @@ public sealed class CameraController
         Rig.ViewAspect = AspectOf(_viewport);
     }
 
-    /// <summary>Takes the view to a point of the map, in metres (rule 7 of the camera).</summary>
-    public void FlyTo(double x, double z, bool reduceMotion) => Rig.FlyTo(x, z, reduceMotion);
+    /// <summary>
+    /// Takes the view to a point of the map, in metres (rule 7 of the camera). Ignored while a drag lasts: the drag
+    /// would bring the grabbed point back under the cursor.
+    /// </summary>
+    public void FlyTo(double x, double z, bool reduceMotion)
+    {
+        if (!_recognizer.IsDragging)
+        {
+            Rig.FlyTo(x, z, reduceMotion);
+        }
+    }
 
     /// <summary>A key goes down or up; the engine's repeat events of a key held must not be forwarded (each one would zoom).</summary>
     public void KeyChanged(KeyPress press, bool down, bool textFieldFocused = false)
