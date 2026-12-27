@@ -102,6 +102,21 @@ public class GreeneryFeedTests(ITestOutputHelper output)
         Assert.Equal(1, queue.Feed.UploadFrame(in Focus));
     }
 
+    [Fact]
+    public void HasPendingWork_FromTheMarkUntilTheLastChunkGoesUp_IsTrue()
+    {
+        var queue = new Queue(chunksPerSide: 2, new UploadLimits(1, 1, 0, 0));
+        Assert.False(queue.Feed.HasPendingWork);
+
+        queue.Mark(0);
+        queue.Mark(3);
+        queue.Feed.UploadFrame(in Focus);
+        Assert.True(queue.Feed.HasPendingWork);
+
+        queue.Feed.UploadFrame(in Focus);
+        Assert.False(queue.Feed.HasPendingWork);
+    }
+
     // With the whole of one region pending, each frame takes what is nearest, and never more than the quota.
     [Fact]
     public void UploadFrame_EverythingPending_TakesTheNearestFirstAndNeverMoreThanTheQuota()
