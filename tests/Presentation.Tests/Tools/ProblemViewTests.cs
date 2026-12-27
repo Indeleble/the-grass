@@ -119,7 +119,9 @@ public sealed class ProblemViewTests
     {
         var game = new TerrainHarness { Order = TerrainHarness.Answer(WorkOrderRejections.OverlapsWorkOrder) };
         var feed = new TerrainToolFeed(game.View, game.Controller);
-        var input = EnterOf(game.Plan, feed.Confirm);
+        var input = new RoadToolInput(
+            game.Selector, game.Plan, _ => null, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
+        input.ConfirmRequested += feed.Confirm;
         game.Publish();
         game.Draw();
         game.Controller.Frame();
@@ -138,15 +140,5 @@ public sealed class ProblemViewTests
         _view.Frame(feed.Outcome);
 
         Assert.Equal([(40.0, 41.0)], _flights);
-    }
-
-    private static RoadToolInput EnterOf(ToolPlan plan, Action confirm)
-    {
-        var selector = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles());
-        selector.Select(ToolKind.Terrain);
-        var input = new RoadToolInput(
-            selector, plan, _ => null, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
-        input.ConfirmRequested += confirm;
-        return input;
     }
 }
