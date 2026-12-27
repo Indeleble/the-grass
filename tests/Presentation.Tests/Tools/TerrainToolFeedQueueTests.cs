@@ -87,6 +87,20 @@ public class TerrainToolFeedQueueTests
         Assert.Empty(_feed.QueuedAxes());
     }
 
+    [Fact]
+    public void AWithdrawnOrder_ChangesTheVersion_AndIsNoLongerGiven()
+    {
+        Confirm(() => _game.Draw());
+        var queued = _feed.QueuedVersion;
+        _game.Inbox.Withdrawable = true;
+
+        Assert.True(_game.Orders.TryWithdraw(Assert.Single(_game.Orders.Queued).Ticket));
+        _feed.Frame(toolOpen: false);
+
+        Assert.NotEqual(queued, _feed.QueuedVersion);
+        Assert.Empty(_feed.QueuedAxes());
+    }
+
     private void Confirm(System.Action draw)
     {
         draw();
