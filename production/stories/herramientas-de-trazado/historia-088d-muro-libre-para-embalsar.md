@@ -74,6 +74,8 @@ Evaluate_AFreeWallOverADeepHollow_…(100, "wall_too_high"): Expected: "wall_too
 ```
 **Verde final**: sobre `ed44e3cdd`. `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: 14.113 pasan (3.157 de presentación y 10.956 de simulación), 0 fallan, 1 omitido. Lentas en Release, `Category=Slow&FullyQualifiedName~Terraforming`: 15 pasan en 11 min (el test de cruce, 10 min 58 s). Build sin warnings y `dotnet format --verify-no-changes` limpio.
 
+**Hash con río** (`SimCli --seed 1`, Release): día 1 12:00 `1622e6deff71784a`, igual que la referencia; se paró ahí.
+
 **Medida del cruce** (semilla `1`, un día entero, 1.440 pasos; tres partidas iguales: sin muro, con muro recto y con muro en diagonal, de unos 80 m). Cotas en mm:
 
 | Muro | Coronación | Aguas arriba, 60 pasos | Aguas arriba, 1 día | Sin muro, 1 día | Agua dentro del muro |
