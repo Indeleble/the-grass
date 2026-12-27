@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -20,16 +21,17 @@ public class TrenchSightTests
     private readonly ToolPlan _plan = new(SpacingMm);
     private readonly ToolSelector _selector;
     private readonly TrenchSight _sight;
+    private readonly TrenchOptions _trench;
 
     public TrenchSightTests()
     {
         _selector = new ToolSelector(new ToolPlan(SpacingMm), _plan, RoadToolInputTests.Profiles());
         _selector.Select(ToolKind.Terrain);
         Assert.True(_selector.SelectSubTool(2));
-        var trench = new TrenchOptions(_plan, new TrenchLimits(1, 5, 0.5, 2, 0.25, 1, 3));
+        _trench = new TrenchOptions(_plan, new TrenchLimits(1, 5, 0.5, 2, 0.25, 1, 3));
         var catalogue = Catalogue();
         _sight = new TrenchSight(
-            _selector, new GridShape(16, 16, 8), new TerrainTool(_plan, trench, _selector.Options(ToolKind.Terrain)), catalogue,
+            _selector, new GridShape(16, 16, 8), new TerrainTool(_plan, _trench, _selector.Options(ToolKind.Terrain)), catalogue,
             new QuantityFormatter(catalogue, Languages(), new HashSet<string> { "m" }));
     }
 
@@ -128,6 +130,73 @@ public class TrenchSightTests
         Assert.NotNull(gone);
         Assert.Empty(gone.Pieces);
     }
+
+    // CA-H100b-8: each stroke is drawn as wide as it was placed, whatever the option says now.
+    [Fact]
+    public void EachStroke_IsDrawnWithItsOwnWidth_AlsoAfterTheOptionChanges()
+    {
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        Widen(4);
+        _plan.PlacePoint(17, 10);
+        var drawn = _sight.TakeDrawing()!.Pieces;
+
+        Assert.Equal(1000, HalfWidthOf(drawn.Vertices.Where(vertex => vertex.X < 11_000)));
+        Assert.Equal(2000, HalfWidthOf(drawn.Vertices.Where(vertex => vertex.X > 11_000)));
+
+        Widen(1);
+
+        Assert.Equal(drawn.Vertices.AsEnumerable(), _sight.TakeDrawing()!.Pieces.Vertices.AsEnumerable());
+    }
+
+    // CA-H100b-8: the ghost is what is about to be drawn, also when the stroke in progress has another width.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void TheGhost_HasTheWidthOfTheOption(int pointsPlaced)
+    {
+        _plan.PlacePoint(5, 10);
+        if (pointsPlaced == 2)
+        {
+            _plan.PlacePoint(11, 10);
+        }
+
+        Widen(4);
+
+        var ghost = _sight.TakeGhost(new Vector3(23f, 0f, 10f));
+
+        Assert.Equal(2000, HalfWidthOf(ghost!.Vertices));
+    }
+
+    // CA-H100b-9
+    [Fact]
+    public void AStrokeCutByTheOption_HasAMarkOfItsOwnClassForEachPart()
+    {
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        Widen(1);
+        _plan.PlacePoint(17, 10);
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.Buildable);
+        evaluation.AddPart(PlanPartClass.NotBuildable);
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
+
+        var marks = _sight.TakeDrawing()!.Marks;
+
+        Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.NotBuildable], marks.Select(mark => mark.Class));
+    }
+
+    private void Widen(int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            _trench.Widen();
+        }
+    }
+
+    // Of a trench along z = 10 m.
+    private static int HalfWidthOf(IEnumerable<PlanPointMm> vertices) =>
+        vertices.Max(vertex => Math.Abs(vertex.Z - 10_000));
 
     private void TraceUndug()
     {

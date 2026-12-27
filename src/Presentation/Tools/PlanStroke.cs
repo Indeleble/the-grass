@@ -22,6 +22,10 @@ public enum StrokeEnd
     End,
 }
 
+/// <summary>The width and depth a stroke was drawn with, when its tool gives them.</summary>
+/// <param name="Depth">In units of elevation.</param>
+public readonly record struct StrokeSize(int WidthMm, int Depth);
+
 /// <summary>A finished stroke of a plan, in whole millimetres (ADR-0016 D2).</summary>
 /// <remarks>Compared by reference: two equal strokes of a plan are still two.</remarks>
 public sealed class PlanStroke
@@ -56,11 +60,14 @@ public sealed class PlanStroke
     /// <summary>One fewer than <see cref="Points"/> (none for a single point).</summary>
     public IReadOnlyList<PlanSpan> Spans { get; }
 
+    /// <summary>Null when the tool of the plan gives no size, and in a stroke of a single point.</summary>
+    public StrokeSize? Size { get; init; }
+
     public bool HasArcs => Spans.Any(span => span.IsArc);
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
     public PlanStroke Reversed() =>
-        new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed()));
+        new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed())) { Size = Size };
 }
 
 /// <summary>What the steps of a plan change: the finished strokes, and the one in progress with its anchors and spans.</summary>
@@ -72,6 +79,9 @@ internal sealed class PlanContent
     public List<PlanStroke> Strokes { get; } = [];
 
     public List<Mm2> Current { get; } = [];
+
+    /// <summary>The size of the stroke in progress, fixed once it has a part.</summary>
+    public StrokeSize? CurrentSize { get; set; }
 
     /// <param name="span">The part from the last point; ignored for the first point of a stroke.</param>
     public void Add(Mm2 point, Anchor anchor, PlanSpan span)
@@ -100,6 +110,7 @@ internal sealed class PlanContent
         Current.AddRange(stroke.Points);
         _anchors.AddRange(stroke.Anchors);
         _spans.AddRange(stroke.Spans);
+        CurrentSize = stroke.Size;
     }
 
     public void ClearCurrent()
@@ -107,7 +118,8 @@ internal sealed class PlanContent
         Current.Clear();
         _anchors.Clear();
         _spans.Clear();
+        CurrentSize = null;
     }
 
-    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans);
+    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans) { Size = CurrentSize };
 }

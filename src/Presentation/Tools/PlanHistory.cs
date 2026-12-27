@@ -13,11 +13,46 @@ internal interface IPlanStep
 }
 
 /// <summary>One click: a point, with the line or the whole arc that reaches it (rule 6).</summary>
-internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span) : IPlanStep
+/// <param name="size">The size this point gives the stroke: only the point that makes its first part has one. The
+/// step keeps it, so that doing it again does not take the size chosen by then.</param>
+internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, StrokeSize? size = null) : IPlanStep
 {
-    public void Apply(PlanContent content) => content.Add(point, anchor, span);
+    public void Apply(PlanContent content)
+    {
+        content.Add(point, anchor, span);
+        content.CurrentSize = size ?? content.CurrentSize;
+    }
 
-    public void Revert(PlanContent content) => content.RemoveLast();
+    public void Revert(PlanContent content)
+    {
+        content.RemoveLast();
+        if (size is not null)
+        {
+            content.CurrentSize = null;
+        }
+    }
+}
+
+/// <summary>A click after the size changed: it ends the stroke in progress at its last point and starts another
+/// there, which the click goes on. One step (rule 6).</summary>
+/// <param name="ended">The stroke in progress as it was, with its size.</param>
+/// <param name="next">The click, with the size of the new stroke.</param>
+internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
+{
+    public void Apply(PlanContent content)
+    {
+        content.ClearCurrent();
+        content.Strokes.Add(ended);
+        content.Add(ended.Points[^1], ended.Anchors[^1], default);
+        next.Apply(content);
+    }
+
+    public void Revert(PlanContent content)
+    {
+        content.ClearCurrent();
+        content.Strokes.Remove(ended);
+        content.Load(ended);
+    }
 }
 
 /// <summary>A finished stroke opened again as the stroke in progress, maybe reversed; it goes back to its place.</summary>
@@ -101,7 +136,7 @@ internal sealed class PlanHistory(PlanContent content)
     // A plan that came back after the point does not depend on it, so the point can be taken from under it. A
     // reopened stroke was the last click of the stroke in progress: no point placed before it can go first.
     public bool UndoLastPoint() =>
-        content.Current.Count > 0 && TakeBack(_done.FindLastIndex(step => step is PointPlaced or StrokeReopened));
+        content.Current.Count > 0 && TakeBack(_done.FindLastIndex(step => step is PointPlaced or StrokeCut or StrokeReopened));
 
     public bool Redo()
     {

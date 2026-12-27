@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
@@ -35,6 +36,7 @@ public sealed class TrenchOptions
         _width = (Millimetres(limits.MinWidthM), Millimetres(limits.MaxWidthM), Millimetres(limits.WidthStepM));
         _depth = (Units(limits.HeightStepM), Units(limits.MaxDepthM), Units(limits.HeightStepM));
         (WidthMm, Depth) = (Millimetres(limits.DefaultWidthM), Units(limits.DefaultDepthM));
+        plan.SizeStrokesWith(() => new StrokeSize(WidthMm, Depth));
     }
 
     public int WidthMm { get; private set; }
@@ -50,6 +52,16 @@ public sealed class TrenchOptions
 
     /// <summary>Raises the bottom: a trench less deep.</summary>
     public void Shallow() => SetDepth(Math.Max(_depth.Min, Depth - _depth.Step));
+
+    /// <summary>
+    /// The stroke to terraform for a stroke of the plan: with the size it was placed with, and with the one in force
+    /// while it has none, which is what is about to be drawn.
+    /// </summary>
+    internal TerraformingStroke StrokeOf(PlanStroke stroke)
+    {
+        var size = stroke.Size ?? new StrokeSize(WidthMm, Depth);
+        return new([.. stroke.Points], size.WidthMm, size.Depth);
+    }
 
     // At a limit there is nothing to change, and no step to undo.
     private void SetWidth(int next)

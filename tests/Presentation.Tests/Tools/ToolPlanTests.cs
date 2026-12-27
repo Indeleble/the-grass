@@ -5,7 +5,7 @@ using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
-public class ToolPlanTests
+public partial class ToolPlanTests
 {
     private const int MinSpacingMm = 2000;
 

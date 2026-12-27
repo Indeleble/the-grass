@@ -4,7 +4,6 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -12,7 +11,7 @@ using Xunit;
 namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>Story tools 088b: the trench from the points of the plan to the command of the owner.</summary>
-public class TerrainPlanControllerTests
+public partial class TerrainPlanControllerTests
 {
     private const long HourMs = 3_600_000;
 
@@ -73,16 +72,7 @@ public class TerrainPlanControllerTests
     [Fact]
     public void TheDeclaredRegion_CoversTheWidthOfTheBand()
     {
-        var plan = new ToolPlan(1000);
-        var selector = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles());
-        selector.Select(ToolKind.Terrain);
-        var trench = new TrenchOptions(plan, TrenchOptionsTests.Limits);
-        var tool = new TerrainTool(plan, trench, selector.Options(ToolKind.Terrain));
-        var world = new TerrainToolWorld(
-            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0);
-        var controller = new TerrainPlanController(
-            tool, new CaptureBuilder(TerrainHarness.Shape, marginChunks: 0, fillDepths: 2),
-            new OrderTracker(new TerrainHarness.FakeInbox()), world);
+        var (plan, trench, controller) = RegionScene();
         for (var i = 0; i < 9; i++)
         {
             trench.Widen();
@@ -380,9 +370,9 @@ public class TerrainPlanControllerTests
     public void AfterConfirmingAndAfterDiscarding_TheNextTrenchKeepsTheOptions()
     {
         _game.Publish();
-        _game.Draw();
         _game.Trench.Widen();
         _game.Trench.Deepen();
+        _game.Draw();
         Controller.Frame();
 
         Controller.Confirm();

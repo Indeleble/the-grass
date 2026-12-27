@@ -54,7 +54,7 @@ public sealed class TerrainPlanController
 
     // The strokes of the plan and their chunks, kept for the version they were worked out for.
     private int _strokesVersion = -1;
-    private ImmutableArray<ImmutableArray<Mm2>> _strokes = [];
+    private ImmutableArray<PlanStroke> _strokes = [];
     private ImmutableArray<int> _chunks = [];
 
     public TerrainPlanController(TerrainTool tool, CaptureBuilder capture, OrderTracker orders, TerrainToolWorld world)
@@ -168,7 +168,7 @@ public sealed class TerrainPlanController
             : new TerraformingPlan(
                 TerraformingAction.Excavate,
                 TerraformingForm.Line,
-                [.. strokes.Select(points => new TerraformingStroke(points, _tool.Trench.WidthMm, _tool.Trench.Depth))]);
+                [.. strokes.Select(_tool.Trench.StrokeOf)]);
     }
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
@@ -212,12 +212,12 @@ public sealed class TerrainPlanController
 
     // [PREGUNTA: aplicada la recomendada] A stroke of one point is not yet a polyline: it is not evaluated, so the
     // first click does not show a plan that digs nothing. Its chunks are declared, to have them when the second comes.
-    private ImmutableArray<ImmutableArray<Mm2>> Strokes()
+    private ImmutableArray<PlanStroke> Strokes()
     {
         if (_strokesVersion != Plan.Version)
         {
             var seen = PlanConfirmation.StrokesSeen(Plan);
-            _strokes = [.. seen.Where(stroke => stroke.Points.Count > 1).Select(stroke => stroke.Points.ToImmutableArray())];
+            _strokes = [.. seen.Where(stroke => stroke.Points.Count > 1)];
             _chunks = ChunksOf(seen);
             _strokesVersion = Plan.Version;
         }
@@ -225,12 +225,14 @@ public sealed class TerrainPlanController
         return _strokes;
     }
 
-    // The chunks along each segment of each stroke, widened by all a query may read around it: half the width of the band,
-    // the widest bank and one cell more, as the evaluator reads a cell before it sees that it is too far.
+    // The chunks along each segment of each stroke, widened by all a query may read around it: half the width of the
+    // widest band, of a stroke or of what is about to be drawn, the widest bank and one cell more, as the evaluator reads
+    // a cell before it sees that it is too far.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
-        var reach = _capture.ReachBeyondMargin((_tool.Trench.WidthMm / 2)
+        var widthMm = strokes.Max(stroke => stroke.Size?.WidthMm) ?? 0;
+        var reach = _capture.ReachBeyondMargin((Math.Max(widthMm, _tool.Trench.WidthMm) / 2)
             + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm);
         foreach (var points in strokes.Select(stroke => stroke.Points))
         {
