@@ -40,6 +40,33 @@ public sealed class TightStraightStrokeTests
         AssertTangent(stroke, "smallest");
     }
 
+    // Two kinks that turn the same way with room for their arcs, just: they keep the minimum radius, also where the two
+    // meet as the halves of one arc would.
+    [Fact]
+    public void KinksWithJustTheRoomOfTheirArcs_KeepTheMinimumRadius()
+    {
+        for (var turn = 10; turn <= 120; turn++)
+        {
+            var before = new Mm2(80_000, 100_000);
+            var first = new Mm2(100_000, 100_000);
+            var alone = StraightStroke.Round([before, first, Towards(first, turn, 40_000)], Width, Limits)!.Stroke;
+            var reach = first.X - alone.Points[1].Position.X;
+            for (var more = 0; more < 4; more++)
+            {
+                var second = Towards(first, turn, (2 * reach) + more);
+                var stroke = StraightStroke.Round([before, first, second, Towards(second, 2 * turn, 40_000)], Width, Limits)!.Stroke;
+                var tight = Enumerable.Range(0, stroke.Primitives.Length).Count(i => !ArcRadius.IsAtLeast(
+                    stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm, Limits.Curve.MinRadiusMm));
+                Assert.True(tight is 0 or 2, $"{turn}°, {more} mm: {tight} of two arcs under the radius");
+                Assert.True(tight == 0 || more < 3, $"{turn}°, {more} mm: under the radius with room for it");
+            }
+        }
+    }
+
+    private static Mm2 Towards(Mm2 from, double degrees, int distanceMm) => new(
+        from.X + (int)Math.Round(distanceMm * Math.Cos(degrees * Math.PI / 180)),
+        from.Z + (int)Math.Round(distanceMm * Math.Sin(degrees * Math.PI / 180)));
+
     // Preguntas abiertas, 22: each takes of the leg in proportion to what it would take with the minimum radius.
     [Fact]
     public void TwoUnevenKinks_HaveTheSameRadius()
