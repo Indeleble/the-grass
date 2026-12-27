@@ -6,11 +6,11 @@
 > **Tipo**: Visual
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24 (r743)
+> **Última actualización**: 2026-12-27 (r970, arreglos de la revisión previa r972)
 
 ## Contexto
 **Origen**: la 098 dibuja una pieza por trazo sobre la línea. Hoy una celda que comparten dos trazos se dibuja una sola vez (`TrenchMarks.cs:67-73`, `claimed`); con bandas exactas, donde dos trazos se cruzan, uno pasa sobre sí mismo o el fantasma monta sobre el final del plano, las piezas se solapan y la transparencia se suma.
-**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), «Plano sobre el terreno» (transparencia constante, un solo borde) y «Cortes y rellenos» («si se superponen patrones, gana el de la clase más grave»).
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), «Plano sobre el terreno» (en caminos: transparencia constante y «un solo borde por polígono») y «Cortes y rellenos» («si se superponen patrones, gana el de la clase más grave»).
 **Pruebas**: CA-97 (captura).
 **Requisitos**: TR-trazado-007.
 **ADR**: ADR-0017 (aprobado), D9.
@@ -25,7 +25,8 @@
 ## Criterios de aceptación
 - [ ] Antes de escribir código se comprueba en la documentación de Godot 4.7 (context7) que la técnica existe en `StandardMaterial3D` y no cambia el dibujo de caminos; si no, la sesión para y lo dice (no se improvisa la alternativa).
 - [ ] Captura (la revisa el usuario): dos zanjas que se cruzan en X, una que se cruza a sí misma, el fantasma en un quiebro cerrado y, si la 100b está integrada, una zanja ensanchada a mitad (dos trazos que comparten el punto de unión, con las piezas solapadas junto a él). Qué debe mirar: el cruce tiene el mismo tono que el resto, sin borde interior; si una es no construible, en el cruce se ve su rayado.
-- [ ] El plano de caminos y su fantasma se ven igual que antes (captura de comparación) y `PlanDrawing` no reconstruye la malla más veces que hoy.
+- [ ] Captura (la revisa el usuario): el contorno del plano de terreno se ve entero, sin que lo tape el relleno.
+- [ ] El plano de caminos y su fantasma se ven igual que antes (captura de comparación, con el plano ya evaluado y tomada antes de cambiar nada) y `PlanDrawing` no reconstruye la malla más veces que hoy.
 - [ ] Revisión de `godot-shaders-specialist` antes de pasar a `Implementada` (`.claude/rules/sesiones.md`, «Sombreadores y materiales»).
 - [ ] Sin ventana no se puede cerrar: se anota en la ficha y queda `Implementada` con «qué debe mirar».
 
@@ -50,19 +51,28 @@ Nada: solo dibujo.
 ## Evidencias
 **Tipo**: Visual · **Exigido**: capturas revisadas por el usuario y revisión del especialista.
 
-**El defecto sigue** (r970, sobre `89f7eb284`, con 097, 149 y 149b integradas): `production/informes/evidencias/herramientas-de-trazado-101/00-antes-zanjas.png` (zanjas de 8 m: cruce en X, trazo que se cruza a sí mismo y fantasma sobre el plano). El relleno solapado pasa de RGB 91,157,226 a 89,165,240, y el fantasma monta su trama sobre el plano. `00-antes-caminos.png` es la referencia de caminos.
+**El defecto sigue** (r970, sobre `89f7eb284`, con 097, 149 y 149b integradas): `production/informes/evidencias/herramientas-de-trazado-101/00-antes-zanjas.png` (zanjas de 8 m: cruce en X, trazo que se cruza a sí mismo y fantasma sobre el plano). El relleno solapado pasa de RGB 91,157,226 a 89,165,240, y el fantasma monta su trama sobre el plano. No hay todavía referencia de caminos: quien retome la historia la toma antes de cambiar nada, con el plano ya evaluado (sin «Calculando...»).
 
 ## Bloqueo (r970)
-El criterio 1 no se cumple: `BaseMaterial3D` no permite **leer y escribir** la plantilla en el mismo material. `set_stencil_flags` de Godot 4.7 se queda con uno de los dos (`scene/resources/material.cpp`, rama `4.7-stable`; el texto de esa función se leyó resumido, no literal). Probado en el juego: con `Read | Write`, `NotEqual` y referencia 1, los píxeles de muestra son idénticos a los de «antes». El cambio se descartó.
+El criterio 1 no se cumple: `BaseMaterial3D` no permite **leer y escribir** la plantilla en el mismo material. si se piden los dos, `set_stencil_flags` de Godot 4.7 deja solo leer (`scene/resources/material.cpp:3237-3240`, rama `4.7-stable`), y las líneas 3227-3235 impiden añadir uno después del otro. Probado en el juego: con `Read | Write`, `NotEqual` y referencia 1, los píxeles de muestra son idénticos a los de «antes». El cambio se descartó.
 
 `[PREGUNTA]` Qué técnica usar (recomendada: A):
 - **A. `ShaderMaterial` para los rellenos del plano de terreno**, con `stencil_mode read, write, compare_not_equal, 1;` y las clases por `render_priority` (no construible primero). El pipeline de Forward+ admite las dos máscaras a la vez (leído en `scene_shader_forward_clustered.cpp`); **no probado**. Tiene que reproducir color, trama, escala de UV (149b) y atenuado. Producción: 3 archivos y un `.gdshader`.
 - **B. Partir las bandas en polígonos sin solape** (la alternativa del «Enfoque»).
 - **C. No hacerla** y aceptar el tono en los cruces.
 
+Al elegir la opción se reescriben «APIs de Godot», el criterio 1 (que piden `StandardMaterial3D`) y «Archivos» (falta el `.gdshader`).
+
+Cuánto se nota el defecto, para valorar C:
+- En `00-antes-zanjas.png` el cruce no sale más oscuro, sino algo más claro y azul: se nota poco.
+- Se notará más con el plano pendiente de otra herramienta: calculado con `drawing.jsonc:67` y `:79` (sin captura), la opacidad en el cruce pasa de 0,38 a 0,62, frente a 0,85 → 0,98 con la herramienta abierta.
+- No se ha capturado el cruce con una zanja no construible, donde se mezclan los patrones y la especificación (`:607`) pide que gane la clase más grave. Con C, ese requisito queda sin cumplir.
+
+`[PREGUNTA]` ¿Se admite el borde interior en los cruces y quiebros? El criterio de captura pide «sin borde interior», «Fuera de alcance» deja la unión de contornos para otra historia y la especificación no lo prohíbe entre dos zanjas. Decidirlo antes de repartir la historia.
+
 **Para quien la retome:**
-- Hoy el contorno del plano de terreno queda casi todo tapado por el relleno (los dos a prioridad -3): en `00-antes-zanjas.png`, la fila y=200 tiene un solo píxel de borde; con los rellenos a -4..-7 salen cuatro. La especificación pide «un solo borde».
-- Al dibujar los rellenos antes que los contornos se ven los **bordes interiores** en los cruces y quiebros. El criterio de captura pide «sin borde interior» y «Fuera de alcance» deja la unión de contornos para otra historia: hay que decidirlo antes de repartirla.
+- Hoy el contorno del plano de terreno queda casi todo tapado por el relleno (los dos a prioridad -3): en `00-antes-zanjas.png`, la fila y=200 tiene un solo píxel de borde; con los rellenos a -4..-7 salen cuatro. Es un defecto que ya se ve hoy (lo recoge el criterio del contorno entero).
+- Al dibujar los rellenos antes que los contornos se ven los **bordes interiores** en los cruces y quiebros (ver la `[PREGUNTA]`).
 - El fantasma, de clase desconocida, quedaría por debajo del plano donde se solapan (solo se vería su contorno).
 
 ## Definición de hecho (copiada de CLAUDE.md)
