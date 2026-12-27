@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using TheGrass.Presentation.Input;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -40,6 +41,9 @@ public sealed class RoadEditInput(
     // Universal: the ground is in metres and the network in the millimetres of ADR-0016 D2.
     private const double MillimetresPerMetre = 1000;
 
+    // What the highlight was asked with and what it gave.
+    private (Query? Query, RoadSelection Result) _hovered;
+
     /// <summary>Why deleting marked nothing.</summary>
     public event Action<string>? Refused;
 
@@ -57,18 +61,32 @@ public sealed class RoadEditInput(
             return false;
         }
 
-        if (Under(point) is { } selection)
+        if (QueryAt(point) is { } query)
         {
-            sight.Select(selection);
+            sight.Select(Answer(query));
         }
 
         return true;
     }
 
-    /// <summary>Highlights what a click would select.</summary>
+    /// <summary>Highlights what a click would select. Called every frame, so it only asks again when what it asks
+    /// with changes.</summary>
     /// <param name="cursor">Null when the cursor is over the interface or out of the window.</param>
-    public void Hover(ScreenPoint? cursor) =>
-        sight.Highlight(IsEditing && cursor is { } point ? Under(point) ?? default : default);
+    public void Hover(ScreenPoint? cursor)
+    {
+        if (!IsEditing || cursor is not { } point || QueryAt(point) is not { } query)
+        {
+            sight.Highlight(default);
+            return;
+        }
+
+        // The highlight is compared too: the sight lets it go on its own.
+        if (query != _hovered.Query || sight.Highlighted != _hovered.Result)
+        {
+            _hovered = (query, Answer(query));
+            sight.Highlight(_hovered.Result);
+        }
+    }
 
     /// <summary>Marks what is selected to be erased; with nothing selected, the section under the cursor.</summary>
     /// <returns>True if the key was the tool's.</returns>
@@ -105,14 +123,17 @@ public sealed class RoadEditInput(
     }
 
     // Null with no network or no ground under the point.
-    private RoadSelection? Under(ScreenPoint point) =>
+    private Query? QueryAt(ScreenPoint point) =>
         sight.Network is { } network && picking.GroundUnder(point) is { } ground
-            ? RoadEditSelection.Click(
-                network,
-                ToMillimetres(ground),
-                new(RadiusMmAt(ground), picking.MinNodeSpacingMm, picking.FootbridgeTypeId),
-                sight.Selected)
+            ? new(network, ToMillimetres(ground), RadiusMmAt(ground), sight.Selected)
             : null;
+
+    private RoadSelection Answer(Query query) =>
+        RoadEditSelection.Click(
+            query.Network,
+            query.Ground,
+            new(query.RadiusMm, picking.MinNodeSpacingMm, picking.FootbridgeTypeId),
+            query.Selected);
 
     private RoadSelection SectionAt(ScreenPoint? cursor) =>
         cursor is { } point
@@ -139,4 +160,8 @@ public sealed class RoadEditInput(
         EraseRefusal.NotErasable => RoadEditReasons.NotErasable,
         _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, "Unknown refusal."),
     };
+
+    // What is asked about what is under the cursor; the network is compared by reference.
+    private readonly record struct Query(
+        PublishedRoadNetwork Network, Mm2 Ground, int RadiusMm, RoadSelection Selected);
 }

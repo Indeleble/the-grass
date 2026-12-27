@@ -101,6 +101,25 @@ public class RoadEditInputTests
         Assert.Equal(default, _scene.Sight.Highlighted);
     }
 
+    // CA-H140-2: with the cursor still, the highlight comes back after being let go and follows the network.
+    [Fact]
+    public void Hover_WithTheCursorStill_FollowsWhatChangesUnderIt()
+    {
+        var section = _scene.World.Planned(_scene.World.Node(30, 50), _scene.World.Node(50, 50));
+        _scene.Publish();
+        _scene.Input.Hover(new(40, 50));
+        _scene.Sight.TryRelease();
+
+        _scene.Input.Hover(new(40, 50));
+        Assert.Equal(RoadSelectionKind.Road, _scene.Sight.Highlighted.Kind);
+
+        _scene.World.Network.Transition(section, RoadSectionState.Cancelled);
+        _scene.Publish();
+        _scene.Input.Hover(new(40, 50));
+
+        Assert.Equal(default, _scene.Sight.Highlighted);
+    }
+
     // CA-H140-3
     [Fact]
     public void Delete_MarksWhatIsSelected_AndNotWhatIsUnderTheCursor()
