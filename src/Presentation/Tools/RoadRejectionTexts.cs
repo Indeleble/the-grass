@@ -12,6 +12,8 @@ public static class RoadRejectionTexts
     private static readonly TextKey UnknownType = new("tools.rejected.unknown_type");
     private static readonly TextKey ResultChanged = new("tools.rejected.result_changed");
     private static readonly TextKey Other = new("tools.rejected.other");
+    private static readonly TextKey EraseNoSuchTarget = new("tools.rejected.erase.no_such_target");
+    private static readonly TextKey EraseNotEditable = new("tools.rejected.erase.not_editable");
     private static readonly TextKey PlanChanged = new("tools.status.plan_changed");
     private static readonly TextKey NotReady = new("tools.status.not_ready");
     private static readonly TextKey QueryFailed = new("tools.status.query_failed");
@@ -20,19 +22,33 @@ public static class RoadRejectionTexts
     /// with none; the general one for a code this tool does not know, such as one of a mod.</returns>
     public static TextKey Of(ReasonCode reason)
     {
-        if (reason == ReasonCode.None)
-        {
-            return Withdrawn;
-        }
-
         if (reason == BuildRoadRejections.NotBuildable)
         {
             return NotBuildable;
         }
 
-        if (reason == BuildRoadRejections.UnknownType)
+        return reason == BuildRoadRejections.UnknownType ? UnknownType : OfAnyOrder(reason);
+    }
+
+    /// <returns>The key of a reason of an order that erases roads (<c>roads.delete_segment</c>,
+    /// <c>roads.delete_segments</c> and <c>roads.dismantle</c>), whose codes have the numbers of those of
+    /// <c>roads.build</c>; withdrawn and the general one as in <see cref="Of"/>.</returns>
+    public static TextKey OfErase(ReasonCode reason)
+    {
+        if (reason == EditRoadRejections.NoSuchTarget)
         {
-            return UnknownType;
+            return EraseNoSuchTarget;
+        }
+
+        return reason == EditRoadRejections.NotEditable ? EraseNotEditable : OfAnyOrder(reason);
+    }
+
+    // The reasons that mean the same whatever the order.
+    private static TextKey OfAnyOrder(ReasonCode reason)
+    {
+        if (reason == ReasonCode.None)
+        {
+            return Withdrawn;
         }
 
         return reason == RejectionReasons.ResultChanged ? ResultChanged : Other;
