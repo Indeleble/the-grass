@@ -32,6 +32,23 @@ public partial class TerrainPlanControllerTests
         Assert.Equal(2, Controller.View!.Evaluation!.Parts.Count);
     }
 
+    // CA-H106-2: a world says where its queries run; no thread is taken by default.
+    [Fact]
+    public void AWorldWithNoExecutor_IsRefused()
+    {
+        var world = new TerrainToolWorld(
+            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0);
+        var plan = new ToolPlan(1000);
+        var options = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles()).Options(ToolKind.Terrain);
+        var tool = new TerrainTool(plan, new TrenchOptions(plan, TrenchOptionsTests.Limits), options);
+
+        var refused = Assert.Throws<ArgumentException>(() => new TerrainPlanController(
+            tool, new CaptureBuilder(TerrainHarness.Shape, marginChunks: 0, fillDepths: 2),
+            new OrderTracker(new TerrainHarness.FakeInbox()), world));
+
+        Assert.Equal("world", refused.ParamName);
+    }
+
     // A long diagonal declares the chunks along it, not the whole box between its ends.
     [Fact]
     public void TheDeclaredRegion_OfALongDiagonal_FollowsTheTrench()
@@ -43,7 +60,10 @@ public partial class TerrainPlanControllerTests
         selector.Select(ToolKind.Terrain);
         var tool = new TerrainTool(plan, new TrenchOptions(plan, TrenchOptionsTests.Limits), selector.Options(ToolKind.Terrain));
         var world = new TerrainToolWorld(
-            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, shape, 0);
+            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, shape, 0)
+        {
+            NewExecutor = () => new InlinePreviewExecutor(),
+        };
         var controller = new TerrainPlanController(
             tool, new CaptureBuilder(shape, marginChunks: 0, fillDepths: 2), new OrderTracker(new TerrainHarness.FakeInbox()), world);
         plan.PlacePoint(2, 2);
