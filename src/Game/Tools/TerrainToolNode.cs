@@ -25,12 +25,12 @@ public partial class TerrainToolNode : Node3D
     private const string WidthWheelAction = "stroke_width_wheel";
     private const string WheelInput = "mouse_wheel";
 
-    private readonly AlwaysMet _conditions = new();
     private readonly List<Label3D> _warnings = [];
     private PlanDrawing _drawing = null!;
     private PlanDrawing _ghostDrawing = null!;
     private QueuedPlanMarks _queued = null!;
     private long _drawnQueue;
+    private int _planVersion;
     private Label _cursor = null!;
     private GodotInputAdapter _keys = null!;
     private TerrainToolSetup? _world;
@@ -126,6 +126,25 @@ public partial class TerrainToolNode : Node3D
         }
 
         _ruledPanel = open;
+        DropStaleDiscard(world, open);
+    }
+
+    // What the player was asked about discarding is not what would be discarded now: a turned down plan came back.
+    // The version is noted also while closed, so that opening the tool later closes nothing.
+    private void DropStaleDiscard(TerrainToolSetup world, bool open)
+    {
+        if (world.Plan.Version == _planVersion)
+        {
+            return;
+        }
+
+        _planVersion = world.Plan.Version;
+
+        // The dialog is shared: while another tool rules, the question on it is that tool's.
+        if (open)
+        {
+            world.Panel.CloseDiscard();
+        }
     }
 
     public override void _ExitTree()
@@ -219,7 +238,7 @@ public partial class TerrainToolNode : Node3D
     {
         action = string.Empty;
         return Excavates && !_world!.Dialog.IsOpen
-            && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, _conditions, out action);
+            && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out action);
     }
 
     private void Adjust(string action)
@@ -318,10 +337,4 @@ public partial class TerrainToolNode : Node3D
     private void OnPointerLeft() => _pointer = null;
 
     private void OnPointerMoved(ScreenPoint point) => _pointer = new Vector2(point.X, point.Y);
-
-    // Depth and width have no condition of their own: what resolves can act.
-    private sealed class AlwaysMet : IActionConditions
-    {
-        public bool IsMet(string action) => true;
-    }
 }

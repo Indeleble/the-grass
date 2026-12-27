@@ -41,7 +41,6 @@ public sealed class CameraActions : IGestureContext
     private readonly InputProfile _profile;
     private readonly IReadOnlyList<InputBinding> _bindings;
     private readonly Dictionary<string, KeyPress> _held = new(StringComparer.Ordinal);
-    private readonly AlwaysMet _conditions = new();
 
     public CameraActions(ConvertedControls controls, string profileId)
     {
@@ -77,7 +76,7 @@ public sealed class CameraActions : IGestureContext
         var moves = CameraMoves.None;
         foreach (var press in _held.Values)
         {
-            if (_resolver.TryResolve(_profile, press, InputGesture.Hold, _conditions, out var action)
+            if (_resolver.TryResolve(_profile, press, InputGesture.Hold, Unconditioned.Instance, out var action)
                 && MoveOfAction.TryGetValue(action, out var move))
             {
                 moves |= move;
@@ -89,14 +88,14 @@ public sealed class CameraActions : IGestureContext
 
     /// <returns>Zoom steps of a key press: positive comes closer. Zero if the key is not a zoom.</returns>
     public double ZoomOfPress(KeyPress press) =>
-        _resolver.TryResolve(_profile, press, InputGesture.Press, _conditions, out var action)
+        _resolver.TryResolve(_profile, press, InputGesture.Press, Unconditioned.Instance, out var action)
         && StepsOfAction.TryGetValue(action, out var steps)
             ? steps
             : 0;
 
     /// <returns>Zoom steps of the wheel, fractions included; zero if nothing zooms with these modifiers.</returns>
     public double ZoomOfWheel(KeyModifiers modifiers, float amount) =>
-        _resolver.TryResolve(_profile, new KeyPress(WheelInput, WheelInput, modifiers), InputGesture.Wheel, _conditions, out var action)
+        _resolver.TryResolve(_profile, new KeyPress(WheelInput, WheelInput, modifiers), InputGesture.Wheel, Unconditioned.Instance, out var action)
         && action == ZoomWheel
             ? amount
             : 0;
@@ -114,7 +113,7 @@ public sealed class CameraActions : IGestureContext
     public bool IsBackClick(PointerButton button, KeyModifiers modifiers)
     {
         var input = InputOf(button);
-        return _resolver.TryResolve(_profile, new KeyPress(input, input, modifiers), InputGesture.Click, _conditions, out var action)
+        return _resolver.TryResolve(_profile, new KeyPress(input, input, modifiers), InputGesture.Click, Unconditioned.Instance, out var action)
             && action == BackAction;
     }
 
@@ -124,10 +123,4 @@ public sealed class CameraActions : IGestureContext
         PointerButton.Right => "mouse_right",
         _ => "mouse_middle",
     };
-
-    // The camera has no conditions of its own: what it does it always can.
-    private sealed class AlwaysMet : IActionConditions
-    {
-        public bool IsMet(string action) => true;
-    }
 }
