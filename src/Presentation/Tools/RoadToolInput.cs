@@ -51,20 +51,16 @@ public sealed class RoadToolInput(
         {
             plan.FinishStroke();
         }
-        else if (ErasuresPending())
-        {
-            Refused?.Invoke(RoadEditReasons.MarksPending);
-        }
         else if (groundUnder(point) is { } ground)
         {
-            if (resolvePoint is null)
+            if (resolvePoint is not null)
+            {
+                Place(resolvePoint(point, ground));
+            }
+            else if (!RefusedByMarks())
             {
                 // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
                 plan.PlacePoint(ground.X, ground.Z);
-            }
-            else
-            {
-                Place(resolvePoint(point, ground));
             }
         }
 
@@ -100,7 +96,7 @@ public sealed class RoadToolInput(
             return;
         }
 
-        if (resolved.MustComeCloser)
+        if (RefusedByMarks() || resolved.MustComeCloser)
         {
             return;
         }
@@ -113,6 +109,18 @@ public sealed class RoadToolInput(
 
         plan.PlacePoint(
             (double)resolved.Point.X / MillimetresPerMetre, (double)resolved.Point.Z / MillimetresPerMetre, resolved.Anchor);
+    }
+
+    // Marks stop new points and the reopening of a stroke, not the confirmation on the last point (CA-H140-6).
+    private bool RefusedByMarks()
+    {
+        if (!ErasuresPending())
+        {
+            return false;
+        }
+
+        Refused?.Invoke(RoadEditReasons.MarksPending);
+        return true;
     }
 
     private static StrokeEnd? EndOf(MagnetResult resolved) => resolved switch

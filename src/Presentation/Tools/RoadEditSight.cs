@@ -28,8 +28,13 @@ public sealed class RoadEditSight(RoadEditController edit)
     private Dictionary<long, PublishedRoadSection> _live = [];
     private RoadEditDrawing? _drawing;
 
-    // What the drawing was made of: the lists of the controller are new ones whenever they change.
-    private (IReadOnlyList<long> Marked, IReadOnlyList<long> Queued) _drawn;
+    // Each list is kept while what it is made of does not change: the drawing remakes only what is a new instance.
+    private IReadOnlyList<RoadShape>? _highlightedShapes;
+    private IReadOnlyList<RoadShape>? _selectedShapes;
+
+    // The lists of the controller are new ones whenever they change.
+    private (IReadOnlyList<long>? Ids, IReadOnlyList<RoadShape> Shapes) _marked;
+    private (IReadOnlyList<long>? Ids, IReadOnlyList<RoadShape> Shapes) _queued;
 
     /// <summary>The network of the last publication taken; null before the first.</summary>
     public PublishedRoadNetwork? Network { get; private set; }
@@ -43,14 +48,13 @@ public sealed class RoadEditSight(RoadEditController edit)
     {
         get
         {
-            var lists = (edit.Marked, edit.Queued);
-            if (_drawing is null || !ReferenceEquals(lists.Marked, _drawn.Marked) || !ReferenceEquals(lists.Queued, _drawn.Queued))
-            {
-                _drawn = lists;
-                _drawing = new(ShapesOf(Highlighted), ShapesOf(Selected), ShapesOf(edit.Marked), ShapesOf(edit.Queued));
-            }
-
-            return _drawing;
+            Follow(ref _marked, edit.Marked);
+            Follow(ref _queued, edit.Queued);
+            return _drawing ??= new(
+                _highlightedShapes ??= ShapesOf(Highlighted),
+                _selectedShapes ??= ShapesOf(Selected),
+                _marked.Shapes,
+                _queued.Shapes);
         }
     }
 
@@ -68,7 +72,7 @@ public sealed class RoadEditSight(RoadEditController edit)
             .ToDictionary(section => section.Id);
         Selected = StillLive(Selected);
         Highlighted = StillLive(Highlighted);
-        _drawing = null;
+        (_highlightedShapes, _selectedShapes, _marked, _queued, _drawing) = (null, null, default, default, null);
     }
 
     public void Select(RoadSelection selection)
@@ -76,7 +80,7 @@ public sealed class RoadEditSight(RoadEditController edit)
         if (selection != Selected)
         {
             Selected = selection;
-            _drawing = null;
+            (_selectedShapes, _drawing) = (null, null);
         }
     }
 
@@ -85,7 +89,7 @@ public sealed class RoadEditSight(RoadEditController edit)
         if (selection != Highlighted)
         {
             Highlighted = selection;
-            _drawing = null;
+            (_highlightedShapes, _drawing) = (null, null);
         }
     }
 
@@ -97,6 +101,16 @@ public sealed class RoadEditSight(RoadEditController edit)
         Select(default);
         Highlight(default);
         return had;
+    }
+
+    private void Follow(
+        ref (IReadOnlyList<long>? Ids, IReadOnlyList<RoadShape> Shapes) list, IReadOnlyList<long> ids)
+    {
+        if (!ReferenceEquals(list.Ids, ids))
+        {
+            list = (ids, ShapesOf(ids));
+            _drawing = null;
+        }
     }
 
     private RoadSelection StillLive(RoadSelection selection) =>
