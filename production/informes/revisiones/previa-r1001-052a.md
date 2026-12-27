@@ -1,10 +1,30 @@
 # Revisión previa: sesion/r1001-052a (historia herramientas 052a, la red guarda sus piezas)
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1007-previa-r1001 (solo lectura, Opus) · **Diff**: `main...sesion/r1001-052a` (`282764a7b` test → `76e1cc410` test → `b7d02d530` feat → `44e7f414d` docs)
+> **Repaso**: 2026-12-27, sesión r1011-repaso-r1001 (solo lectura, Opus), solo `8e4a3fd3a..a7b3b9f17` y el propio `8e4a3fd3a` (sus tests)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+## Repaso de los arreglos
+Sin compilar ni medir: los tests, el hash y los tiempos son los de la ficha. Premisas, historia, `validar-docs.ps1` y `git diff --check`: limpios.
+
+1. **Cálculo único: arreglado.** `Refresh` empieza con `WithTheirJunctions(edited ∪ NodesOf(dueños editados))`.
+   - **Mira al menos los mismos nodos que antes.** La vuelta que se ahorra solo servía para llegar a ese conjunto, porque los dueños editados están siempre en `changed`. Lo que esa vuelta encontraba cambiado más allá se compara ahora en la primera, cuyo alcance contiene al anterior.
+   - **El bucle sigue** si algo cambia más lejos, y los dueños que se rehacen siempre son los mismos (`isEdited` se calcula antes de ampliar).
+   - **Uniones que cambian de nodo menor**: sus miembros de antes siguen en `looked`, así que las piezas del dueño antiguo se quitan.
+2. **`Transition` sin edición: arreglado, sin piezas viejas.**
+   - **Lo que las piezas leen del estado** es solo si el tramo es final (`HasLiveSection` y el índice por trozo) y lo que mira `BranchesAt`: `BeingReplaced` y obras sin acabar. `PlanJunctionSet` y `RoadPlanPieces` no leen nada más; tampoco `IsCut`, `HasStarted` ni `ReplacementOf`.
+   - **Recorrida la tabla de transiciones**, solo se saltan las que van entre `ConfirmedNotStarted`, `UnderConstruction` y `Blocked`, y entre `Built`, `Cut` y `Dismantling`. Entrar o salir de `BeingReplaced`, acabar la obra y todo estado final siguen anotando la edición, también desde `EndReplacementsBy` y `Split`.
+   - `Revision` sube siempre: el publicador sigue viendo el estado nuevo.
+3. **Coste en la 052b: arreglado.** CA-H052b-2 mide los tres pasos contra los 0,3 ms y dice qué se hace si no caben.
+4. **Carga sobre una red usada: arreglado.** El test compara la red entera y cada trozo. Cubre los cinco índices de piezas; los otros dos `Clear()` de `Restart` (ediciones sin leer) no los ejercita. No lo cuento como hallazgo: el código es correcto y una partida carga siempre sobre una red recién creada, sin nada pendiente.
+
+Queda apuntado, porque no se puede solucionar aquí: TD-465 (filas muertas), en caminos 035, que ahora exige que las piezas olviden lo purgado (CA-H035-6); y el coste por paso, en la 052b, que es quien leerá las piezas.
+
+# Primera revisión (r1007)
+Veredicto de entonces: con defectos, 4 hallazgos, todos arreglados arriba.
 
 No he encontrado ningún caso en que las piezas salgan mal. Los defectos son de coste (1 y 2), de destino (3) y de cobertura (4). Los cuatro se arreglan en la rama y son los mismos que cuentan como deuda solucionable.
 
