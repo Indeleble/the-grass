@@ -64,7 +64,10 @@ public partial class TerrainToolNode : Node3D
             _overlay.Retext();
         });
         _queued.Attach(world.Ground, catalogue, world.Look, world.TextLook, world.SampleStepM);
-        var drawing = new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look);
+        var drawing = new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look)
+        {
+            FillsBlendOnce = true,
+        };
         _drawing.Attach(drawing);
         _overlay.Attach(drawing, world.TextLook);
         _input = new RoadToolInput(

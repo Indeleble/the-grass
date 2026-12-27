@@ -105,6 +105,23 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         Assert.True(percentile < WorkerBudgetMs, $"{percentile:F2} ms for the worst click in the worker, over {WorkerBudgetMs} ms");
     }
 
+    // Story 101b: the ghost of an area is its whole shape up to the cursor, a new piece on each movement, so nothing
+    // kept helps: a square of 100 m is cut and refined within the objective of the worker.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void ALargeAreaOf100M_IsMeshedInTheWorker_WithinItsObjective()
+    {
+        var area = new PlanPieceSet(
+            [new(0, 0), new(100_000, 0), new(100_000, 100_000), new(0, 100_000)],
+            [new PlanPiece(PlanMarkClass.Buildable, [0, 1, 2, 3])],
+            []);
+
+        var percentile = PercentileOnTheWorkerMs(() => ClickMs(PlanPieceSet.Empty, area));
+
+        output.WriteLine($"A square area of 100 m, in the worker: {percentile:F2} ms (percentile 95 of {WorkerRuns})");
+        Assert.True(percentile < WorkerBudgetMs, $"{percentile:F2} ms for a large area in the worker, over {WorkerBudgetMs} ms");
+    }
+
     // CA-H059-1: the plan of 600 m the session of story 040 measured (160 ms per triangulation, twice per click), cut
     // whole into ears with nothing kept, costs per vertex about what the same plan twice as long costs: the search of
     // the ears does not walk the whole ring for each triangle (story 040 did, and its cost per vertex doubled).
@@ -215,10 +232,12 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         new([.. ring], [new PlanPiece(markClass, [.. Enumerable.Range(0, ring.Length)])], []);
 
     private static int AssertSameEarsUnsplitAndSplit(PlanPieceSet ring, string label) =>
-        AssertSameEars(PlanPieceMesh.Of(ring, Unsplit), label) + AssertSameEars(PlanPieceMesh.Of(ring, CellMm), label);
+        AssertSameEars(ring, Unsplit, label) + AssertSameEars(ring, CellMm, label);
 
-    private static int AssertSameEars(PlanMesh mesh, string label)
+    // The ears as they are cut, before the inside of the piece is refined (story 101b).
+    private static int AssertSameEars(PlanPieceSet ring, int maxEdgeMm, string label)
     {
+        var mesh = PlanPieceMesh.EarsOnly(ring, maxEdgeMm);
         var expected = Story040EarCutting.Cut(mesh.VerticesMm);
         var actual = mesh.Parts.SelectMany(part => part.Triangles).ToList();
         Assert.True(expected.SequenceEqual(actual), $"Other ears than story 040 for {label}");

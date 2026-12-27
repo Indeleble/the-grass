@@ -50,6 +50,21 @@ public class PlanMeshCacheTests
         Assert.Equal(pieces.Pieces.Length + 1, cache.Triangulations);
     }
 
+    // Story 101b: the inside of a piece depends only on its ring and the step, so it is refined once.
+    [Fact]
+    public void TheSamePieces_AreNotRefinedAgain()
+    {
+        var cache = new PlanMeshCache();
+        var pieces = PlanPieceMeshTests.PiecesOf(WideMm, PlanPieceMeshTests.Scenario("crossing"));
+
+        cache.Of(pieces, CellMm);
+        cache.Of(pieces, CellMm);
+        Assert.Equal(pieces.Pieces.Length, cache.Refinements);
+
+        cache.Of(pieces, 2 * CellMm);
+        Assert.Equal(2 * pieces.Pieces.Length, cache.Refinements);
+    }
+
     // The mesh through the cache is the one built anew.
     [Theory]
     [InlineData("crossing")]
