@@ -48,6 +48,17 @@ public partial class RoadEditNode : Node3D
     // Technical value: the id of behaviour of the action, which key gives it is data.
     private const string DeleteAction = "edit_delete";
 
+    // Written here so that the texts test checks that each one exists.
+    private static readonly Dictionary<string, TextKey> ReasonKeys = new()
+    {
+        [RoadEditReasons.TwoBranchNode] = new("tools.edit.two_branch_node"),
+        [RoadEditReasons.WholeRoad] = new("tools.edit.whole_road"),
+        [RoadEditReasons.NotErasable] = new("tools.edit.not_erasable"),
+        [RoadEditReasons.PendingStrokes] = new("tools.edit.pending_strokes"),
+        [RoadEditReasons.MarksPending] = new("tools.edit.marks_pending"),
+        [RoadEditReasons.NothingThere] = new("tools.edit.nothing_there"),
+    };
+
     private readonly AlwaysMet _conditions = new();
     private RoadEditMarksDrawing _drawing = null!;
     private Label _reason = null!;
@@ -136,10 +147,10 @@ public partial class RoadEditNode : Node3D
     }
 
     /// <summary>Says a reason next to the cursor, until what it was said of changes.</summary>
-    /// <param name="reason">The id of its text.</param>
+    /// <param name="reason">One of <see cref="RoadEditReasons"/>.</param>
     public void Say(string reason)
     {
-        _said = (new TextKey(reason), CircumstancesOf(_world!));
+        _said = (ReasonKeys[reason], CircumstancesOf(_world!));
         WriteReason();
     }
 
