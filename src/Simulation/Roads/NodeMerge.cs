@@ -44,7 +44,7 @@ internal sealed class NodeMerge(RoadNetwork network, IRoadRulesReader rules)
 
     private bool MergeOne(RoadNodeId node, HashSet<RoadNodeId> asked, SortedSet<RoadNodeId> pending)
     {
-        // A node nobody asked for may be that of a click on a straight, which stays: only the cut of a curve goes.
+        // A node nobody asked for may be one the drawing put, which stays: only what is surely the cut of a curve goes.
         if (!TryMerge(node, isOnlyAsAnArc: !asked.Contains(node), out var ends))
         {
             return false;
@@ -129,8 +129,10 @@ internal sealed class NodeMerge(RoadNetwork network, IRoadRulesReader rules)
             return isOnlyAsAnArc ? Joint.None : Joint.Vertex;
         }
 
+        Mm2[] vertices = [.. arriving.Axis, .. leaving.Axis[1..]];
+        var atNode = arriving.Axis.Length - 1;
         if ((before.SagittaMm == 0 && after.SagittaMm == 0)
-            || !SharedArc.Holds([.. arriving.Axis, .. leaving.Axis[1..]], arriving.Axis.Length - 1))
+            || !(isOnlyAsAnArc ? SharedArc.HoldsToOneSide(vertices, atNode) : SharedArc.Holds(vertices, atNode)))
         {
             return Joint.None;
         }
@@ -242,7 +244,7 @@ internal static class SharedArc
                 for (var k = j + 1; k < telling.Length; k++)
                 {
                     if (Circle.Through(vertices[telling[i]], vertices[telling[j]], vertices[telling[k]]) is { } circle
-                        && KeepTo(circle, vertices, node))
+                        && KeepTo(circle, vertices, node, ArcSampling.ToleranceMm))
                     {
                         return true;
                     }
@@ -253,6 +255,19 @@ internal static class SharedArc
         return false;
     }
 
+    /// <summary>
+    /// Whether the vertices of one side alone tell an arc that the rest keeps to. A short line tangent to a curve is as near
+    /// to it as the cut of a chord, so it has no say in which arc it is; and a line is outside, where no chord is.
+    /// </summary>
+    public static bool HoldsToOneSide(Mm2[] vertices, int node) =>
+        HoldsToThoseBetween(vertices, node, 0, node) || HoldsToThoseBetween(vertices, node, node, vertices.Length - 1);
+
+    // The ends of a side may be cuts, so they do not tell the arc: three others must.
+    private static bool HoldsToThoseBetween(Mm2[] vertices, int node, int from, int to) =>
+        to - from > 3
+        && Circle.Through(vertices[from + 1], vertices[(from + to) / 2], vertices[to - 1]) is { } circle
+        && KeepTo(circle, vertices, node, AxisBranch.RoundingMm);
+
     /// <summary>Whether a point is no further than that from the line through two others, in exact integers.</summary>
     public static bool IsNearLine(Mm2 point, (Mm2 From, Mm2 To) line, int toleranceMm)
     {
@@ -262,12 +277,16 @@ internal static class SharedArc
         return across * across <= (Int128)toleranceMm * toleranceMm * lengthSquared;
     }
 
-    private static bool KeepTo(Circle circle, Mm2[] vertices, int node)
+    // How far outside the arc the node and the ends may be is for the caller to say: a cut chord is inside.
+    private static bool KeepTo(Circle circle, Mm2[] vertices, int node, int outsideMm)
     {
         for (var i = 0; i < vertices.Length; i++)
         {
-            var toleranceMm = i == 0 || i == node || i == vertices.Length - 1 ? ArcSampling.ToleranceMm : AxisBranch.RoundingMm;
-            if (circle.Off(vertices[i]) > toleranceMm || (i > 0 && !circle.HasChord(vertices[i - 1], vertices[i])))
+            var (insideMm, toleranceMm) = i == 0 || i == node || i == vertices.Length - 1
+                ? (ArcSampling.ToleranceMm, outsideMm)
+                : (AxisBranch.RoundingMm, AxisBranch.RoundingMm);
+            var outside = circle.Outside(vertices[i]);
+            if (outside > toleranceMm || outside < -insideMm || (i > 0 && !circle.HasChord(vertices[i - 1], vertices[i])))
             {
                 return false;
             }
@@ -298,14 +317,14 @@ internal static class SharedArc
             return new(first, x, z, DetMath.Sqrt((x * x) + (z * z)), Math.Sign(cross));
         }
 
-        /// <summary>How far off it a point is: (d² - R²) / (d + R), which loses no digits when the radius is huge.</summary>
-        public double Off(Mm2 point)
+        /// <summary>How far outside it a point is, negative inside: (d² - R²) / (d + R), which loses no digits when the radius is huge.</summary>
+        public double Outside(Mm2 point)
         {
             var (x, z) = ((double)point.X - Origin.X, (double)point.Z - Origin.Z);
             var (fromCentreX, fromCentreZ) = (x - CentreX, z - CentreZ);
             var distance = DetMath.Sqrt((fromCentreX * fromCentreX) + (fromCentreZ * fromCentreZ));
 
-            return Math.Abs((x * x) + (z * z) - (2 * ((x * CentreX) + (z * CentreZ)))) / (distance + Radius);
+            return ((x * x) + (z * z) - (2 * ((x * CentreX) + (z * CentreZ)))) / (distance + Radius);
         }
 
         /// <summary>Whether the line from one point to the next is as one of the chords of an arc of it is sampled in.</summary>

@@ -145,12 +145,12 @@ public sealed partial class NodeMergeTests
         Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live).Id));
     }
 
-    // The same when the other one is merged as a line, for its two sides are that short: a road that stays cuts the curve
-    // just before it.
+    // An accepted exception: a road that stays cuts the curve just before, and what is left tells no curve without the last
+    // chord. A node that did not go when its road did may be one the drawing put, so it stays.
     [Theory]
-    [InlineData(0, 1)]
-    [InlineData(1, 0)]
-    public void ANodeWhoseCurveIsToldByAMergeAsALine_GoesInEitherOrder(int first, int second)
+    [InlineData(0, 1, false)]
+    [InlineData(1, 0, true)]
+    public void ANodeBesideTooFewVerticesToTellTheCurve_GoesOnlyWithItsRoad(int first, int second, bool stays)
     {
         const int Chord = 5_000;
         const int Before = 2_100;
@@ -165,7 +165,8 @@ public sealed partial class NodeMergeTests
         game.Delete(branches[second]);
 
         var beyond = Assert.Single(game.Live, section => section.Id != kept.Branch && section.Start == kept.Node);
-        Assert.Equal(axis[6..], game.AxisOf(beyond.Id)[1..]);
+        Assert.Equal(stays ? axis[6..8] : axis[6..], game.AxisOf(beyond.Id)[1..]);
+        Assert.Equal(stays ? 1 : 0, game.Live.Count(section => section.Start == beyond.End));
     }
 
     // A short line hardly leaves the curve it is tangent to, so it may pass for a part of it. Nobody touches the node between
