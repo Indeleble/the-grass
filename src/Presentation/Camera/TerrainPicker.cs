@@ -31,6 +31,12 @@ public sealed class TerrainPicker
         _minGrazingSine = Math.Sin(CameraFormulas.Radians(minGrazingAngleDeg));
     }
 
+    /// <summary>A picker of the first cut whatever its angle, for what needs a distance and not a point to click on.</summary>
+    public TerrainPicker(TerrainHeightSampler ground)
+        : this(ground, ground.Layout, minGrazingAngleDeg: 0)
+    {
+    }
+
     /// <param name="reachM">How far along the ray the ground is looked for.</param>
     /// <returns>
     /// The first point where the ray meets the ground; null for "outside the map": the sky, beyond the map or the reach,

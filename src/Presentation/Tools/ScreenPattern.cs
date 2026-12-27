@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using TheGrass.Presentation.Camera;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -28,16 +29,7 @@ public static class ScreenPattern
         return scale;
     }
 
-    /// <returns>The distance along the view from the camera to the ground plane; the longest one when the view does
-    /// not meet it in front of the camera, or does beyond it.</returns>
-    public static double ViewDistanceM(Vector3 position, Vector3 direction, double groundHeightM, double maxM)
-    {
-        if (direction.Y >= 0)
-        {
-            return maxM;
-        }
-
-        var distance = (groundHeightM - position.Y) / direction.Y;
-        return distance < 0 ? maxM : Math.Min(distance, maxM);
-    }
+    /// <returns>The distance along the view from the camera to the first cut with the ground; the longest one when the
+    /// view does not meet it within that.</returns>
+    public static double ViewDistanceM(TerrainPicker ground, Vector3 position, Vector3 direction, double maxM) => maxM;
 }

@@ -1,5 +1,7 @@
 using System;
 using System.Numerics;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Tests.Camera;
 using TheGrass.Presentation.Tools;
 using Xunit;
 
@@ -13,6 +15,10 @@ public sealed class ScreenPatternTests
 
     // Metres per pixel at which a tile covers exactly the smallest size.
     private const double LimitMpp = TileM / MinTilePx;
+
+    // A map of 640 m with cells of 2 m.
+    private const double MapSizeM = 640;
+    private const int Cells = 320;
 
     [Theory]
     [InlineData(LimitMpp / 100, 1)]
@@ -52,27 +58,48 @@ public sealed class ScreenPatternTests
     {
         var direction = Vector3.Normalize(new Vector3(0, -1, -1));
 
-        var distance = ScreenPattern.ViewDistanceM(new Vector3(5, 30, 7), direction, 10, 1000);
+        var distance = ScreenPattern.ViewDistanceM(FlatGround(10), new Vector3(320, 30, 320), direction, 1000);
 
         Assert.Equal(20 * Math.Sqrt(2), distance, 3);
+    }
+
+    // A hillside that rises ahead, steeper than the view or nearly as steep: the distance is that to the pivot, where the
+    // view first cuts the ground, and not that of the flat ground at some other height.
+    [Theory]
+    [InlineData(14, 10)]
+    [InlineData(15, 20)]
+    public void ViewDistance_LookingUpAHillside_IsThatToTheFirstCut(double slopeDeg, double pitchDeg)
+    {
+        double HeightAt(double z) => (MapSizeM - z) * Math.Tan(slopeDeg * Math.PI / 180);
+        var ground = new TerrainPicker(CameraFixtures.Relief(MapSizeM, (_, z) => HeightAt(z), Cells));
+        var pitch = (float)(pitchDeg * Math.PI / 180);
+        var direction = new Vector3(0, -MathF.Sin(pitch), -MathF.Cos(pitch));
+        var pivot = new Vector3(320, (float)HeightAt(300), 300);
+
+        var distance = ScreenPattern.ViewDistanceM(ground, pivot - (direction * 20), direction, 20_000);
+
+        Assert.Equal(20, distance, 1);
     }
 
     [Theory]
     [InlineData(0f)]
     [InlineData(0.5f)]
-    public void ViewDistance_LookingLevelOrUp_IsTheLongest(float up)
+    public void ViewDistance_LookingLevelOrUpOverFlatGround_IsTheLongest(float up)
     {
         var direction = Vector3.Normalize(new Vector3(0, up, -1));
 
-        Assert.Equal(1000, ScreenPattern.ViewDistanceM(new Vector3(0, 30, 0), direction, 10, 1000));
+        Assert.Equal(1000, ScreenPattern.ViewDistanceM(FlatGround(10), new Vector3(320, 30, 320), direction, 1000));
     }
 
     [Fact]
     public void ViewDistance_BeyondTheLongest_IsTheLongest() =>
-        Assert.Equal(100, ScreenPattern.ViewDistanceM(new Vector3(0, 500, 0), -Vector3.UnitY, 0, 100));
+        Assert.Equal(100, ScreenPattern.ViewDistanceM(FlatGround(0), new Vector3(320, 500, 320), -Vector3.UnitY, 100));
 
     // The ground is behind a camera under it that looks down.
     [Fact]
     public void ViewDistance_WithTheGroundBehind_IsTheLongest() =>
-        Assert.Equal(100, ScreenPattern.ViewDistanceM(new Vector3(0, 5, 0), -Vector3.UnitY, 10, 100));
+        Assert.Equal(100, ScreenPattern.ViewDistanceM(FlatGround(10), new Vector3(320, 5, 320), -Vector3.UnitY, 100));
+
+    private static TerrainPicker FlatGround(double heightM) =>
+        new(CameraFixtures.Relief(MapSizeM, (_, _) => heightM, Cells));
 }
