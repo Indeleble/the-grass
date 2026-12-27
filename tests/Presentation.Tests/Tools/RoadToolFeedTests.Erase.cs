@@ -333,6 +333,89 @@ public partial class RoadToolFeedTests
         Assert.Equal(0, _feed.State.LostMarks);
     }
 
+    // CA-H142-7: with nothing marked left, the notice lasts as long as the plan it arrived over.
+    [Theory]
+    [InlineData(SubTool.Edit)]
+    [InlineData(SubTool.Draw)]
+    public void TheLostMarks_WithNoneLeft_AreForgottenWhenThePlanChanges(SubTool subTool)
+    {
+        _subTool = subTool;
+        var tee = MarkedTee();
+        Lose(tee.South);
+        _feed.Frame(toolOpen: true);
+        Assert.Equal(1, _feed.State.LostMarks);
+
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Equal(0, _feed.State.LostMarks);
+    }
+
+    // CA-H142-7: with marks left, the notice stays with them.
+    [Fact]
+    public void TheLostMarks_WithOthersLeft_AreStillSaidWhenAPlanComesBack()
+    {
+        var tee = MarkedTee(wholeJunction: true);
+        Lose(tee.South);
+
+        Draw();
+        _feed.Frame(toolOpen: true);
+
+        Assert.Equal(1, _feed.State.LostMarks);
+    }
+
+    // CA-H142-8: a plan that comes back takes the buttons, so discarding would empty it.
+    [Fact]
+    public void WhatIsDiscarded_ChangesWhenAPlanComesBackOverTheMarks()
+    {
+        MarkedTee();
+        _subTool = SubTool.Draw;
+        var asked = _feed.Discardable;
+
+        Draw();
+
+        Assert.NotEqual(asked, _feed.Discardable);
+    }
+
+    // CA-H142-8
+    [Fact]
+    public void WhatIsDiscarded_ChangesWithThePlan()
+    {
+        StartTheValley();
+        Draw();
+        var asked = _feed.Discardable;
+
+        Draw();
+
+        Assert.NotEqual(asked, _feed.Discardable);
+    }
+
+    // CA-H142-8
+    [Fact]
+    public void WhatIsDiscarded_ChangesWithTheMarks_AndNotWithThePlanBelow()
+    {
+        var tee = MarkedTee(wholeJunction: true);
+        var asked = _feed.Discardable;
+
+        Draw();
+        Assert.Equal(asked, _feed.Discardable);
+        Lose(tee.South);
+
+        Assert.NotEqual(asked, _feed.Discardable);
+    }
+
+    // CA-H142-8: a publication that changes nothing marked does not close the dialog.
+    [Fact]
+    public void WhatIsDiscarded_StaysWithAPublicationThatLeavesTheMarks()
+    {
+        var tee = MarkedTee();
+        var asked = _feed.Discardable;
+
+        Lose(tee.West);
+
+        Assert.Equal(asked, _feed.Discardable);
+    }
+
     // CA-H145-6: with nothing marked again, the reason lasts as long as the plan it arrived over.
     [Theory]
     [InlineData(SubTool.Edit)]
@@ -404,6 +487,12 @@ public partial class RoadToolFeedTests
         _feed.Confirm();
 
         Assert.Equal([first, second], _asked.Select(summary => summary.Junctions));
+    }
+
+    private void Lose(RoadSectionId section)
+    {
+        _network.Transition(section, RoadSectionState.Dismantled);
+        PublishAndTake();
     }
 
     private void TurnDownTheErase()

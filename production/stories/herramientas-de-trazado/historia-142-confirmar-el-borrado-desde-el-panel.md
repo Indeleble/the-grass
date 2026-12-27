@@ -1,6 +1,6 @@
 # Historia 142: Confirmar el borrado desde el panel, con su diálogo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (141, 143); preparada el 2026-12-26: pasa a `Lista` al integrarlas · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso (2026-12-27; 141 y 143 integradas) · **Rama**: sesion/r936-142 · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 4, 6, 7, 15 y Requisitos de interfaz (diálogos) · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game · **Visible**: sí.
 
@@ -28,7 +28,10 @@ Cambios en el diálogo de descartar el plano de trazos; sonido.
 Sin impacto esperado: el panel se redibuja solo cuando cambia su estado.
 
 ## Evidencias
-Texto: test de claves. El resto, capturas revisadas por el usuario (CA-H142-6).
+**Fallo inicial** (solo firmas): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadToolFeedTests|FullyQualifiedName~ToolPanelTexts" -m:1` — 21 fallan y 125 pasan, por aserción:
+- `TheLostMarks_WithNoneLeft_AreForgottenWhenThePlanChanges`: `Assert.Equal() Failure: Values differ` (el aviso seguía sobre el plano nuevo).
+- `WhatIsDiscarded_ChangesWithThePlan` y otras dos: `Assert.NotEqual() Failure: Values are equal`.
+- Textos nuevos: sin texto en `en` ni `es`; `Assert.Contains() Failure: Sub-string not found`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)
