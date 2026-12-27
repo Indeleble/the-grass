@@ -33,6 +33,14 @@ public sealed class RoadToolInput(
     // Universal: the resolved point is in the millimetres of ADR-0016 D2, and the plan takes metres.
     private const double MillimetresPerMetre = 1000;
 
+    /// <summary>Whether Edit has marks not confirmed, which the plan does not mix with strokes.</summary>
+    public Func<bool> ErasuresPending { get; init; } = () => false;
+
+    /// <summary>Why a click placed nothing, to be said next to the cursor.</summary>
+#pragma warning disable CS0067 // Signature only: the tests go first.
+    public event Action<TheGrass.Presentation.Text.TextKey>? Refused;
+#pragma warning restore CS0067
+
     /// <returns>True if the click was the tool's: the roads tool drawing is active.</returns>
     public bool Click(ScreenPoint point, bool doubleClick)
     {

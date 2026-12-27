@@ -320,7 +320,7 @@ public class RoadEditControllerTests
         TwoBranchesOfOneRoad,
     }
 
-    private sealed class FakeInbox : IPlayerCommandInbox
+    internal sealed class FakeInbox : IPlayerCommandInbox
     {
         public List<object> Submitted { get; } = [];
 

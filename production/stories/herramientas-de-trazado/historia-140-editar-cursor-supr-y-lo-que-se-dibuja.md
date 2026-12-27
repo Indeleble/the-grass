@@ -31,7 +31,10 @@ Cablearlo en el valle y los textos (141); el panel y el diálogo (145, 142).
 Sin impacto esperado: la consulta bajo el cursor usa el índice por trozos de la red, como el imán.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (antes de implementar, con solo firmas): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadEditInputTests|FullyQualifiedName~RoadEditSightTests|FullyQualifiedName~RoadToolSlotTests" -m:1`
+- `RoadEditInputTests.Delete_OnAWholeRoad_SaysWhy [FAIL]` — `System.NotImplementedException`
+- `RoadEditSightTests.ASelectedNode_IsDrawnAsAPointAsWideAsItsWidestSection [FAIL]` — `System.NotImplementedException`
+- `RoadToolSlotTests.Strokes_AreStillAPendingPlan [FAIL]` — `System.NotImplementedException`
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
