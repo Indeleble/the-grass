@@ -8,7 +8,8 @@ public readonly record struct GreeneryBlock(int Layer, int CellX, int CellZ);
 /// <summary>
 /// Where the grass of each cell sits in the textures of the card (story 032): one square layer for each region of the
 /// drawn grid, row by row, with the green cover and then the dry one in each texel. The margin past the map repeats the
-/// nearest edge cell, as the heights do (D125). The layers are kept here and sized once, so writing never allocates.
+/// nearest edge cell, as the heights do (D125). It hands out one block at a time, in a buffer made once, so writing
+/// never allocates; the layers themselves live on the engine side.
 /// </summary>
 public sealed class GreeneryTextureSlots
 {
@@ -16,9 +17,6 @@ public sealed class GreeneryTextureSlots
     public const int BytesPerTexel = 2;
 
     private readonly TerrainRenderGrid _grid;
-    private readonly int _chunkSide;
-    private readonly int _chunkCount;
-    private readonly byte[][] _layers;
     private readonly bool[] _changed;
     private readonly byte[] _scratchGreen;
     private readonly byte[] _scratchDry;
@@ -27,73 +25,70 @@ public sealed class GreeneryTextureSlots
     public GreeneryTextureSlots(TerrainHeightLayout layout, int regionSizeCells)
     {
         _grid = new TerrainRenderGrid(layout, regionSizeCells);
-        _chunkSide = layout.ChunkSideCells;
-        _chunkCount = (layout.WidthCells / _chunkSide) * (layout.HeightCells / _chunkSide);
+        BlockSideCells = layout.ChunkSideCells;
+        ChunkCount = (layout.WidthCells / BlockSideCells) * (layout.HeightCells / BlockSideCells);
         RegionSizeCells = regionSizeCells;
-        _layers = new byte[_grid.RegionsX * _grid.RegionsZ][];
-        for (var layer = 0; layer < _layers.Length; layer++)
-        {
-            _layers[layer] = new byte[regionSizeCells * regionSizeCells * BytesPerTexel];
-        }
-
-        _changed = new bool[_layers.Length];
-        _scratchGreen = new byte[_chunkSide * _chunkSide];
-        _scratchDry = new byte[_chunkSide * _chunkSide];
+        _changed = new bool[_grid.RegionsX * _grid.RegionsZ];
+        _scratchGreen = new byte[BlockSideCells * BlockSideCells];
+        _scratchDry = new byte[BlockSideCells * BlockSideCells];
+        BlockTexels = new byte[BlockSideCells * BlockSideCells * BytesPerTexel];
     }
 
     /// <summary>One layer for each region, in row-major order of regions.</summary>
-    public int LayerCount => _layers.Length;
+    public int LayerCount => _changed.Length;
 
     /// <summary>The side of a layer, in texels: one for each cell of the region.</summary>
     public int RegionSizeCells { get; }
 
-    public int ChunkCount => throw new NotImplementedException();
+    /// <summary>The chunks of the map.</summary>
+    public int ChunkCount { get; }
 
-    public int BlockSideCells => throw new NotImplementedException();
+    /// <summary>The side of a block, in texels: that of a chunk.</summary>
+    public int BlockSideCells { get; }
 
-    public byte[] BlockTexels => throw new NotImplementedException();
+    /// <summary>The texels of the last block asked for, row by row; owned by this object.</summary>
+    public byte[] BlockTexels { get; }
 
-    public int BlockCountOf(int chunkIndex) => throw new NotImplementedException();
-
-    public GreeneryBlock BlockOf(int chunkIndex, int ordinal, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry) =>
-        throw new NotImplementedException();
-
-    public void RequireSameMap(GreeneryReplica replica) => throw new NotImplementedException();
-
-    /// <summary>Puts the two grasses of a chunk (row by row) in their texels.</summary>
-    public void Write(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry)
+    /// <summary>How many blocks take their grass from the chunk: its own and, on the far edges, those of the margin.</summary>
+    public int BlockCountOf(int chunkIndex)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(chunkIndex);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunkIndex, _chunkCount);
+        CheckChunk(chunkIndex);
+        return _grid.BlockCountOf(chunkIndex);
+    }
+
+    /// <summary>
+    /// Puts the two grasses of a chunk (row by row) for one of its blocks in <see cref="BlockTexels"/>, and notes its
+    /// layer as written.
+    /// </summary>
+    /// <param name="ordinal">From 0 to <see cref="BlockCountOf"/>, excluded.</param>
+    public GreeneryBlock BlockOf(int chunkIndex, int ordinal, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry)
+    {
+        CheckChunk(chunkIndex);
         CheckCells(green.Length, nameof(green));
         CheckCells(dry.Length, nameof(dry));
 
-        for (var ordinal = 0; ordinal < _grid.BlockCountOf(chunkIndex); ordinal++)
+        var block = _grid.BlockOf(chunkIndex, ordinal);
+        _grid.FillBlock<byte>(chunkIndex, in block, green, _scratchGreen);
+        _grid.FillBlock<byte>(chunkIndex, in block, dry, _scratchDry);
+        for (var cell = 0; cell < _scratchGreen.Length; cell++)
         {
-            var block = _grid.BlockOf(chunkIndex, ordinal);
-            _grid.FillBlock<byte>(chunkIndex, in block, green, _scratchGreen);
-            _grid.FillBlock<byte>(chunkIndex, in block, dry, _scratchDry);
-            CopyBlock(in block);
+            BlockTexels[cell * BytesPerTexel] = _scratchGreen[cell];
+            BlockTexels[(cell * BytesPerTexel) + 1] = _scratchDry[cell];
         }
+
+        var layer = (block.RegionZ * _grid.RegionsX) + block.RegionX;
+        _changed[layer] = true;
+        return new GreeneryBlock(layer, block.CellX, block.CellZ);
     }
 
-    /// <summary>Writes every chunk the replica holds, as a build does: the grass it already has stays on screen.</summary>
     /// <exception cref="ArgumentException">The replica is not of this map.</exception>
-    public void WriteAll(GreeneryReplica replica)
+    public void RequireSameMap(GreeneryReplica replica)
     {
-        if (replica.Green.ChunkCount != _chunkCount || replica.Dry.ChunkCount != _chunkCount)
+        if (replica.Green.ChunkCount != ChunkCount || replica.Dry.ChunkCount != ChunkCount)
         {
-            throw new ArgumentException($"The layers of grass do not have the {_chunkCount} chunks of the map.", nameof(replica));
-        }
-
-        for (var chunk = 0; chunk < _chunkCount; chunk++)
-        {
-            Write(chunk, replica.Green.Chunk(chunk), replica.Dry.Chunk(chunk));
+            throw new ArgumentException($"The layers of grass do not have the {ChunkCount} chunks of the map.", nameof(replica));
         }
     }
-
-    /// <summary>The texels of a layer, owned by this object.</summary>
-    public byte[] TexelsOf(int layer) => _layers[layer];
 
     /// <summary>Whether the layer was written since the last time it was asked about.</summary>
     public bool TakeChanged(int layer)
@@ -108,21 +103,10 @@ public sealed class GreeneryTextureSlots
         ? new("The terrain view was built without greenery: give TerrainBuildSource.Greenery to write it.")
         : new("The terrain view has not been built.");
 
-    private void CopyBlock(in RenderBlock block)
+    private void CheckChunk(int chunkIndex)
     {
-        var layer = (block.RegionZ * _grid.RegionsX) + block.RegionX;
-        var texels = _layers[layer];
-        for (var z = 0; z < _chunkSide; z++)
-        {
-            var offset = (((block.CellZ + z) * RegionSizeCells) + block.CellX) * BytesPerTexel;
-            for (var x = 0; x < _chunkSide; x++)
-            {
-                texels[offset + (x * BytesPerTexel)] = _scratchGreen[(z * _chunkSide) + x];
-                texels[offset + (x * BytesPerTexel) + 1] = _scratchDry[(z * _chunkSide) + x];
-            }
-        }
-
-        _changed[layer] = true;
+        ArgumentOutOfRangeException.ThrowIfNegative(chunkIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunkIndex, ChunkCount);
     }
 
     private void CheckCells(int length, string name)

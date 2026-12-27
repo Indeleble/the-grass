@@ -78,7 +78,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
         // Made first: a source the textures refuse leaves the old ground as it was.
         var roads = source.Roads is { } roadSource ? new RoadTileTextures(source.Layout, roadSource) : null;
-        var greenery = source.Greenery is { } grass ? new GreeneryTextures(source.Layout, source.RegionSizeCells, grass) : null;
+        var greenery = GreeneryFor(source, roads);
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
         if (roads is not null)
@@ -105,6 +105,20 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _roads = roads;
         _greenery?.Dispose();
         _greenery = greenery;
+    }
+
+    // The road textures are already made: if the grass cannot be, nothing else would free them.
+    private static GreeneryTextures? GreeneryFor(TerrainBuildSource source, RoadTileTextures? roads)
+    {
+        try
+        {
+            return source.Greenery is { } grass ? new GreeneryTextures(source.Layout, source.RegionSizeCells, grass) : null;
+        }
+        catch
+        {
+            roads?.Dispose();
+            throw;
+        }
     }
 
     public void WriteTile(int chunkIndex, RoadFieldTile tile) => RoadsBuilt().WriteTile(chunkIndex, tile);
