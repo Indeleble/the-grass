@@ -212,12 +212,21 @@ internal sealed class CurveNodeGame
     {
         private readonly Dictionary<long, WorkOrderState> _states = [];
 
+        /// <summary>The work of the earthworks of every piece, without preparing stockpiles.</summary>
+        public Duration Earthworks { get; set; } = new(1_000);
+
+        /// <summary>The preparing of the stockpiles forecast, part of the work of every piece.</summary>
+        public Duration StockpilePreparation { get; set; }
+
         public WorkOrderEvaluation Evaluate(
             RoadGroupId group,
             ReadOnlySpan<TargetCell> surface,
             ImmutableArray<JunctionPlatform> platforms = default,
             ImmutableArray<RoadNodeCells> nodes = default) =>
-            new(ReasonCode.None, [], [new SegmentDefinition(SegmentTask.Cut, new Duration(1_000))], []);
+            new(ReasonCode.None, [], [new SegmentDefinition(SegmentTask.Cut, Earthworks + StockpilePreparation)], [])
+            {
+                StockpilePreparation = StockpilePreparation,
+            };
 
         public WorkOrderId Create(
             RoadGroupId group,

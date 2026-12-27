@@ -1,6 +1,6 @@
 # Historia 112: Las horas de preparar acopios no frenan la confirmación de un camino
 
-> **Épica**: herramientas-de-trazado · **Estado**: Lista (r1003, 2026-12-27, contra `main` `5ca75e99c`: la rama `r691` ya está integrada; 4 archivos) · **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: En curso (r1017, 2026-12-27; rama `sesion/r1017-112`; 4 archivos) · **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo 2 de `production/informes/revisiones/previa-r774-herramientas-105-104.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 4 · **ADR**: ADR-0016 (aprobado) D7 y D8
 > **Cambia la simulación**: sí (lo que comparan la vista y el dueño; ni el estado ni las órdenes).
@@ -29,6 +29,18 @@ Ninguna abierta. Sitios: `PlanEvaluation.cs:78-121`; `RoadTerraformingRequest.cs
 
 ## Qué cambia en el hash y el soak
 El estado no cambia: punto del día 1 12:00 y batería de `Roads` y `Preview` con lentas. La huella de un `BuildRoadCommand` en cola cambia solo si hay preparación prevista.
+
+## Evidencias
+### Fallo inicial
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadStockpilePreparationTests" -m:1`
+```
+Build_SeenWithAnotherForecastOfStockpiles_IsAccepted (0→8, 8→16, 8→0) [FAIL]
+   Assert.True() Failure
+   Expected: True
+   Actual:   False
+Con error: 3, Superado: 2, Total: 5
+```
+Los dos que ya pasaban (CA-H112-2 y CA-H112-3) fijan lo que no debe cambiar.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
