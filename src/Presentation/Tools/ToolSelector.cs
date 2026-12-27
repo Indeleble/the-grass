@@ -27,7 +27,7 @@ public enum BackTrigger
 }
 
 /// <summary>Which tool and sub-tool are active, and with them which input profile (rules 2, 7 and 9).</summary>
-public sealed class ToolSelector : IActionConditions
+public sealed class ToolSelector
 {
     /// <summary>The input profile when no tool is open; the camera alone listens with it.</summary>
     public const string NoToolProfileId = "no_tool";
@@ -101,7 +101,9 @@ public sealed class ToolSelector : IActionConditions
     public bool OpenByKey(ActionResolver keys, KeyPress press, bool keyboardTaken)
     {
         ArgumentNullException.ThrowIfNull(keys);
-        if (keyboardTaken || !keys.TryResolve(ActiveProfile, press, InputGesture.Press, this, out var action))
+        // Choosing a tool has no condition (table of rule 2), and whatever else could win the key is left to win it.
+        if (keyboardTaken
+            || !keys.TryResolve(ActiveProfile, press, InputGesture.Press, Unconditioned.Instance, out var action))
         {
             return false;
         }
@@ -174,9 +176,6 @@ public sealed class ToolSelector : IActionConditions
         _terrainOptions.RestoreSafeguards();
         Active = null;
     }
-
-    // Choosing a tool has no condition (table of rule 2), and whatever else could win the key is left to win it.
-    bool IActionConditions.IsMet(string action) => true;
 
     private IToolPlanSlot PlanOf(ToolKind tool) => tool == ToolKind.Roads ? _roads : _terrain;
 
