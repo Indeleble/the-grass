@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1008-previa-r1006 (solo lectura, Opus) · **Diff**: `main...sesion/r1006-veg031` (`13d3815f7` refactor → `2294815ae` test → `5a613a46e` feat → `23f9ac50b` docs)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-27, commit `36b8cd056`): los tres hallazgos quedan arreglados. El test de vaciado anota las cifras sin exigirlas, hay test de cero reservas y `HasPendingWork` tiene su test y su línea para la 032b. En producción solo se añade esa propiedad; pasan los 25 tests de `Greenery` y `ValleyTerrainFeed`.
 
 Un hallazgo medio y dos menores. Son los mismos tres puntos que cuentan como deuda solucionable. El código de producción no tiene ningún fallo de comportamiento; el medio está en un test.
 
