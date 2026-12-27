@@ -60,7 +60,7 @@ public sealed partial class TerraformingPlanEvaluatorTests
         Assert.Equal(PlanPartClass.Buildable, part.Class);
         Assert.Empty(part.Reasons);
         Assert.Equal(
-            [TerraformingPlanEvaluator.WorkCost, TerraformingPlanEvaluator.FillCost],
+            [TerraformingPlanEvaluator.FillCost, TerraformingPlanEvaluator.WorkCost],
             evaluation.Costs.Select(cost => cost.ItemId));
         Assert.True(CostOf(evaluation, TerraformingPlanEvaluator.WorkCost) > 0);
         Assert.Equal(1_000_000, CostOf(evaluation, TerraformingPlanEvaluator.FillCost));
