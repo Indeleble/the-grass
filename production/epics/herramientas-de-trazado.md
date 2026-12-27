@@ -100,7 +100,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | — |
 | 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |
 | 116 | [El rechazo no culpa siempre al terreno](../stories/herramientas-de-trazado/historia-116-el-rechazo-no-culpa-siempre-al-terreno.md) | Presentation | Datos | Hecha | — |
-| 117 | [La zanja en cola se ve en el mundo](../stories/herramientas-de-trazado/historia-117-la-zanja-en-cola-se-ve-en-el-mundo.md) | Presentation | Visual | Implementada | 018b-2b-3 |
+| 117 | [La zanja en cola se ve en el mundo](../stories/herramientas-de-trazado/historia-117-la-zanja-en-cola-se-ve-en-el-mundo.md) | Presentation | Visual | Hecha | 018b-2b-3 |
 | 118 | [Cruzar un camino con la obra empezada](../stories/herramientas-de-trazado/historia-118-cruzar-un-camino-con-la-obra-empezada.md) | Simulation | Integración | Bloqueada (114, terraformación 014b-4) | 114 |
 | 119 | [Un ancla a un tramo partido vale para su parte](../stories/herramientas-de-trazado/historia-119-un-ancla-a-un-tramo-partido-vale-para-su-parte.md) | Simulation | Lógica | Hecha | — |
 | 120 | [Un tramo no nace construido con la tierra de otro sin mover](../stories/herramientas-de-trazado/historia-120-un-tramo-no-nace-construido-con-la-tierra-de-otro-sin-mover.md) | Simulation | Lógica | Bloqueada (114) | 114 |

@@ -1,7 +1,7 @@
 # Historia 117: La zanja en cola se ve en el mundo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Origen**: hallazgo J5 de `production/informes/revisiones/hallazgos-abiertos.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 8 y requisitos visuales («Plano confirmado», «Marcas de obra, no del mundo», «Sin sombreado»); `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 8
@@ -72,3 +72,6 @@ Autorrevisión, 2026-12-27 (la independiente previa a la integración queda pend
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 **Capturas aceptadas por el usuario el 2026-12-27** (`01` y `04`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta las capturas 01 y 04 el 2026-12-27.
