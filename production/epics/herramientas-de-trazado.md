@@ -256,7 +256,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Hecha | — |
 | 147 | [El motivo de un borrado rechazado](../stories/herramientas-de-trazado/historia-147-textos-del-rechazo-de-un-borrado.md) | Presentation | Lógica | Hecha | — |
 | 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Hecha | 140 |
-| 149 | [De lejos, la línea «en cola» se sigue leyendo](../stories/herramientas-de-trazado/historia-149-patrones-a-escala-de-pantalla.md) | Presentation + Game + Content | Visual | Lista | 141, 117 |
+| 149 | [De lejos, la línea «en cola» se sigue leyendo](../stories/herramientas-de-trazado/historia-149-patrones-a-escala-de-pantalla.md) | Presentation + Game + Content | Visual | Implementada | 141, 117 |
 | 149b | [De lejos, las tramas, los contornos y la silueta no encogen](../stories/herramientas-de-trazado/historia-149b-tramas-a-escala-de-pantalla.md) | Presentation + Game | Visual | Lista | 149 |
 | 149c | [De muy lejos, contorno grueso e icono](../stories/herramientas-de-trazado/historia-149c-contorno-grueso-e-icono-de-lejos.md) | Game | Visual | Borrador (bloqueada) | 149b |
 | 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Hecha | — |
