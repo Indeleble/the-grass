@@ -36,7 +36,7 @@ internal static class TightKinks
         {
             foreach (var row in new PlanRows(plan, rules).All())
             {
-                var section = plan.Sections[row[0].Section];
+                var section = plan.Sections[row.Steps[0].Section];
                 Mark(new KinkRow(row, section.WidthMm, rules.StrokeLimitsOf(section.TypeId)), marks);
             }
         }
@@ -107,14 +107,19 @@ internal sealed class KinkRow
     private const double PointErrorMm = 1;
     private const double LengthErrorMm = 3;
 
+    // Towards the click before and towards the one after.
+    private static readonly int[] Ways = [-1, 1];
+
     private readonly List<RowStep> _steps;
+    private readonly bool _isClosed;
     private readonly int _widthMm;
     private readonly StraightStrokeLimits _limits;
     private readonly List<RowKink> _kinks = [];
 
-    public KinkRow(List<RowStep> steps, int widthMm, StraightStrokeLimits limits)
+    public KinkRow(PlanRow row, int widthMm, StraightStrokeLimits limits)
     {
-        (_steps, _widthMm, _limits) = (steps, widthMm, limits);
+        (_isClosed, _widthMm, _limits) = (row.IsClosed, widthMm, limits);
+        _steps = row.IsClosed ? FromTheStartOfAnArcOrLine(row.Steps) : row.Steps;
         AddArcsAndPoints();
         for (var i = 0; i < _kinks.Count; i++)
         {
@@ -129,13 +134,22 @@ internal sealed class KinkRow
 
     public IEnumerable<RowKink> Excused() => Enumerable.Range(0, _kinks.Count).Where(IsExcused).Select(i => _kinks[i]);
 
+    // A ring may be written from the node in the middle of an arc: its halves would be at both ends of the row.
+    private static List<RowStep> FromTheStartOfAnArcOrLine(List<RowStep> ring)
+    {
+        var first = Math.Max(0, Enumerable.Range(0, ring.Count).ToList().FindIndex(i => WholeOf(ring[i == 0 ? ^1 : i - 1], ring[i]) is null));
+
+        return [.. ring[first..], .. ring[..first]];
+    }
+
     private void AddArcsAndPoints()
     {
         for (var i = 0; i < _steps.Count; i++)
         {
-            if (i > 0 && !GoesOnAlongTheTangent(_steps[i - 1], _steps[i]))
+            RowStep? before = i > 0 ? _steps[i - 1] : _isClosed ? _steps[^1] : null;
+            if (before is { } arriving && !GoesOnAlongTheTangent(arriving, _steps[i]))
             {
-                _kinks.Add(new([], _steps[i - 1], _steps[i], (_steps[i].Start.X, _steps[i].Start.Z), 0, 0, 0, 0));
+                _kinks.Add(new([], arriving, _steps[i], (_steps[i].Start.X, _steps[i].Start.Z), 0, 0, 0, 0));
             }
 
             if (_steps[i].SagittaMm == 0)
@@ -143,7 +157,7 @@ internal sealed class KinkRow
                 continue;
             }
 
-            if (i + 1 < _steps.Count && Biarc.WholeOf(_steps[i].Start, PartOf(_steps[i]), PartOf(_steps[i + 1])) is { } whole)
+            if (i + 1 < _steps.Count && WholeOf(_steps[i], _steps[i + 1]) is { } whole)
             {
                 AddArc([_steps[i], _steps[i + 1]], whole);
                 i++;
@@ -157,6 +171,10 @@ internal sealed class KinkRow
 
     private bool GoesOnAlongTheTangent(RowStep one, RowStep other) =>
         (one.SagittaMm != 0 || other.SagittaMm != 0) && StraightStroke.AreTangent(one.AtItsEnd, other.AtItsStart, _limits.Curve);
+
+    // Two that go out and come back to the same point, as in a ring of two sections, have no chord to be halves over.
+    private static int? WholeOf(RowStep one, RowStep other) =>
+        one.Start == other.End ? null : Biarc.WholeOf(one.Start, PartOf(one), PartOf(other));
 
     private static FittedPart PartOf(RowStep step) => new(step.End, new(step.SagittaMm), false);
 
@@ -205,13 +223,13 @@ internal sealed class KinkRow
         return _kinks[i] with { Slope = slope, SlopeError = turnError * (1 + (slope * slope)) / 2 };
     }
 
-    // The click beside that one or, past the last, the end of the row.
-    private ((double X, double Z) At, double Error, RowKink? Kink) Neighbour(int i, int way)
+    // The click beside that one or, past the last of a row that is not a ring, the end of the row.
+    private ((double X, double Z) At, double Error, int? Kink) Neighbour(int i, int way)
     {
-        var next = i + way;
+        var next = _isClosed && _kinks.Count > 1 ? (i + way + _kinks.Count) % _kinks.Count : i + way;
         if (next >= 0 && next < _kinks.Count)
         {
-            return (_kinks[next].At, _kinks[next].AtError, _kinks[next]);
+            return (_kinks[next].At, _kinks[next].AtError, next);
         }
 
         var end = way < 0 ? _steps[0].Start : _steps[^1].End;
@@ -224,22 +242,39 @@ internal sealed class KinkRow
     private bool IsExcused(int i)
     {
         var kink = _kinks[i];
-        double? share = null;
-        foreach (var way in new[] { -1, 1 })
+        foreach (var way in Ways)
         {
             var (at, _, neighbour) = Neighbour(i, way);
-            var (x, z) = (at.X - kink.At.X, at.Z - kink.At.Z);
-            var leg = DetMath.Sqrt((x * x) + (z * z));
-            if (neighbour is not { } other || !IsToRound(other))
+            if ((neighbour is not { } other || !SharesItsLegs(other))
+                && Distance(kink.At, at) + LengthErrorMm + (MinRadiusMm * kink.SlopeError) < MinRadiusMm * kink.Slope)
             {
-                if (leg + LengthErrorMm + (MinRadiusMm * kink.SlopeError) < MinRadiusMm * kink.Slope)
-                {
-                    return false;
-                }
+                return false;
+            }
+        }
 
+        return IsToRound(kink) && LeastShareOf(i, SharesItsLegs) is { } least
+            && (kink.Arc.IsEmpty ? HasNoArc(kink, least) : kink.Reach >= least);
+    }
+
+    // A point only shares its legs if the arc of its part is lost in the grid: any other, such as a corner between two
+    // sections, has no arc that takes room.
+    private bool SharesItsLegs(int i) => IsToRound(_kinks[i])
+        && (!_kinks[i].Arc.IsEmpty || (LeastShareOf(i, other => IsToRound(_kinks[other])) is { } least && HasNoArc(_kinks[i], least)));
+
+    // The least of its parts of the legs without room for both arcs of the minimum radius; null if there is none.
+    private double? LeastShareOf(int i, Func<int, bool> isShared)
+    {
+        var kink = _kinks[i];
+        double? share = null;
+        foreach (var way in Ways)
+        {
+            var (at, _, neighbour) = Neighbour(i, way);
+            if (neighbour is not { } next || !isShared(next))
+            {
                 continue;
             }
 
+            var (leg, other) = (Distance(kink.At, at), _kinks[next]);
             var (slopes, errors) = (kink.Slope + other.Slope, kink.SlopeError + other.SlopeError);
             if ((MinRadiusMm * (slopes + errors)) + LengthErrorMm > leg)
             {
@@ -249,7 +284,14 @@ internal sealed class KinkRow
             }
         }
 
-        return share is { } least && IsToRound(kink) && (kink.Arc.IsEmpty ? HasNoArc(kink, least) : kink.Reach >= least);
+        return share;
+    }
+
+    private static double Distance((double X, double Z) one, (double X, double Z) other)
+    {
+        var (x, z) = (other.X - one.X, other.Z - one.Z);
+
+        return DetMath.Sqrt((x * x) + (z * z));
     }
 
     // A point between two others left as drawn is as StraightStroke finds it. Beside an arc, one that may be a kink is: as in

@@ -18,6 +18,9 @@ internal readonly record struct RowStep(int Section, int Primitive, bool IsForwa
     public JointWay AtItsStart => new(End, Start, -SagittaMm);
 }
 
+/// <summary>The lines and arcs of a row. In a closed one, a ring, the first goes on from the last.</summary>
+internal readonly record struct PlanRow(List<RowStep> Steps, bool IsClosed);
+
 /// <summary>The sections of a plan put back in the strokes they were cut from at their nodes (story 079).</summary>
 internal sealed class PlanRows
 {
@@ -38,7 +41,7 @@ internal sealed class PlanRows
     }
 
     /// <summary>Every section in one row, which has one at least. A ring starts at the first of its sections.</summary>
-    public IEnumerable<List<RowStep>> All()
+    public IEnumerable<PlanRow> All()
     {
         var known = new HashSet<int>();
         for (var i = 0; i < _plan.Sections.Length; i++)
@@ -48,13 +51,17 @@ internal sealed class PlanRows
                 continue;
             }
 
-            var before = Walk(new(i, false), known);
-            before.Reverse();
-            var row = before.ConvertAll(way => way with { IsForward = !way.IsForward });
-            row.Add(new(i, true));
-            row.AddRange(Walk(new(i, true), known));
+            var first = new Way(i, true);
+            List<Way> row = [first, .. Walk(first, known)];
+            var isClosed = After(row[^1]) == first;
+            if (!isClosed)
+            {
+                var before = Walk(new(i, false), known);
+                before.Reverse();
+                row.InsertRange(0, before.ConvertAll(way => way with { IsForward = !way.IsForward }));
+            }
 
-            yield return [.. row.SelectMany(StepsOf)];
+            yield return new([.. row.SelectMany(StepsOf)], isClosed);
         }
     }
 
