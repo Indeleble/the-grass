@@ -109,14 +109,20 @@ public sealed class RoadNetworkPiecesTests
         Assert.Equal(Drawn(roads.Network.Pieces()), Drawn(loaded.Pieces()));
     }
 
-    // CA-H052-2: loading over a network whose pieces were read leaves none of them, neither whole nor by chunk.
+    // CA-H052-2: loading over a network whose pieces were read leaves none of them, neither whole nor by chunk. The save
+    // has other roads under the same ids, fewer nodes than those of the fused junction, and a road that starts where
+    // one ended, whose square ends would hide each other from the border.
     [Fact]
     public void LoadingOverANetworkWithPieces_LeavesOnlyThoseOfTheSave()
     {
         var saved = new DrawnNetwork();
-        saved.Add(M(0, 90), M(20, 90));
+        saved.Add(M(20, 90), M(40, 90));
+        saved.Add(M(40, 90), M(60, 90));
+        saved.Add(M(40, 90), M(40, 70));
         var roads = new DrawnNetwork();
-        AddTeeAndCross(roads);
+        roads.SplitAt(AddTeeAndCross(roads), M(36, 40));
+        roads.Add(M(36, 40), M(36, 10));
+        roads.Add(M(0, 90), M(20, 90));
         Assert.NotEmpty(roads.Network.Pieces().Pieces);
 
         saved.Game.LoadInto(roads.Network);
