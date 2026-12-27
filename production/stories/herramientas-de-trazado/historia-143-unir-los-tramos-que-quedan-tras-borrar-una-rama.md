@@ -58,7 +58,7 @@ Sin impacto esperado: solo mira los nodos tocados por un comando del jugador.
 
 ## Evidencias
 **Fallo inicial** (2026-12-27): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NodeMergeTests"`: 46 fallan y 26 pasan. Los 46 son los de «se unen», por aserción: `Assert.Single() Failure: The collection contained 2 items` (CA-1, 2, 4, 5, 6 y 8), `The collection contained 3 items` (CA-7 y las dos T de CA-4 y CA-5), `Assert.Equal() Failure · Expected: 1 · Actual: 2` (CA-3, 4 y 5). Los 26 que ya pasan son los de «el nodo se queda» (CA-3, 4, 5, 8 y 9): sin unión no pueden fallar, y guardan la implementación.
-**Verde final** (2026-12-27, sobre `46caf8f7f`):
+**Verde final** (2026-12-27, sobre `46caf8f7f`; después solo se quitaron tres `using` de los tests, con los suyos en verde):
 - `dotnet test TheGrass.sln --filter "Category!=Slow"`: Simulation 10.610 pasan (6 omitidos), Presentation 2.619 pasan, 0 fallan. Build sin warnings; `dotnet format --verify-no-changes` sin cambios.
 - Lentas en Release de `Roads`, `Session` y `SimCli`: 86 pasan, 0 fallan.
 - SimCli Release, semilla 1, día 1: 12:00 `1622e6deff71784a`, 24:00 `1ba03d3a9faf04ae`, los de la línea base (SimCli no envía estos comandos).
