@@ -221,7 +221,8 @@ internal static class SharedArc
 {
     /// <summary>
     /// Whether there is an arc the vertices keep to, in order: the node and both ends, which may be where chords were cut, as
-    /// far off it as a chord strays from its arc, and the others but for their rounding.
+    /// far off it as a chord strays from its arc, and the others but for their rounding. Nor may a chord stray further
+    /// from it than those of an arc do: two sides that make a corner have their few vertices on some arc.
     /// </summary>
     /// <remarks>
     /// The arcs tried are those through three of the vertices that tell it best: the ends, the node, the ones beside them and
@@ -266,7 +267,7 @@ internal static class SharedArc
         for (var i = 0; i < vertices.Length; i++)
         {
             var toleranceMm = i == 0 || i == node || i == vertices.Length - 1 ? ArcSampling.ToleranceMm : AxisBranch.RoundingMm;
-            if (circle.Off(vertices[i]) > toleranceMm || (i > 0 && !circle.GoesOn(vertices[i - 1], vertices[i])))
+            if (circle.Off(vertices[i]) > toleranceMm || (i > 0 && !circle.HasChord(vertices[i - 1], vertices[i])))
             {
                 return false;
             }
@@ -307,8 +308,17 @@ internal static class SharedArc
             return Math.Abs((x * x) + (z * z) - (2 * ((x * CentreX) + (z * CentreZ)))) / (distance + Radius);
         }
 
+        /// <summary>Whether the line from one point to the next is as one of the chords of an arc of it is sampled in.</summary>
+        public bool HasChord(Mm2 from, Mm2 to)
+        {
+            // The sagitta of a chord is c² / 8R, and its ends are rounded.
+            double lengthSquared = Predicates.Dot(from, to, to);
+
+            return lengthSquared <= 8 * Radius * (ArcSampling.ToleranceMm + AxisBranch.RoundingMm) && GoesOn(from, to);
+        }
+
         /// <summary>Whether the way from one point to the next goes round it as the three points it was made from.</summary>
-        public bool GoesOn(Mm2 from, Mm2 to)
+        private bool GoesOn(Mm2 from, Mm2 to)
         {
             var (x, z) = ((double)from.X - Origin.X - CentreX, (double)from.Z - Origin.Z - CentreZ);
 
