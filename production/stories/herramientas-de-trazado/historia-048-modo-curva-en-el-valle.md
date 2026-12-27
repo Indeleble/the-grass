@@ -1,7 +1,8 @@
 # Historia 048: El modo curva en el valle: teclas, límites y «volver»
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí (usuario, 2026-12-24: «incluirlo»)
-> **Estado**: Lista (2026-12-27: 051 integrada)
+> **Estado**: En curso (2026-12-27)
+> **Rama**: sesion/r1039-048
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -25,6 +26,12 @@
 
 ## Evidencias
 **Exigido**: captura (cableado en `Game`); si el orden de «volver» se resuelve en `Presentation`, su test antes.
+**Fallo inicial** (firmas vacías; `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadCurveValleyTests" -m:1`: 11 con error, 3 superados, que son los controles de «no pasa nada»):
+- `ACurveThatLeavesTheMapPlacesNothing` (4 casos) y `AnArcOpenedOffTheMapPlacesNothing`: `Assert.Equal()`, esperado 2, real 3.
+- `TheLimitsAreThoseOfTheRoadAndTheReachThatOfTheMap`: esperado `MinRadiusMm = 3000, ToleranceMm = 1, MaxReachMm = 56569`, real `0, 0, (nulo)`.
+- `TheKeyMAlternatesStraightAndCurve` y `TheKeyXAlternatesTheTwoCurvesOnlyInCurveMode`: `Assert.True()`, real `False`.
+- `BackDropsTheGestureBeforeAnythingElse` (Esc y clic derecho): `Assert.Single()`, la colección está vacía.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

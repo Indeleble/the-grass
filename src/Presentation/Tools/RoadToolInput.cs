@@ -37,6 +37,20 @@ public sealed class RoadToolInput(
     /// <summary>Whether Edit has marks not confirmed, which the plan does not mix with strokes.</summary>
     public Func<bool> ErasuresPending { get; init; } = () => false;
 
+    // The ids of behaviour of the actions; which keys give them is data.
+    public const string CurveModeAction = "plan_mode_toggle";
+    public const string ThreePointsAction = "curve_three_points_toggle";
+
+    /// <summary>The map no curve may leave; without it nothing bounds them.</summary>
+    public CurveArea? Area { get; init; }
+
+    /// <returns>True if the press was one of the two of the curves and changed the mode.</returns>
+    public bool KeyPressed(KeyPress press, ActionResolver keys) => IsDrawing && press.PhysicalKey.Length == 0;
+
+    /// <summary>"Back": an armed gesture is dropped and nothing else happens; without one, what "back" does.</summary>
+    public void Back(BackTrigger trigger, Action<BackTrigger> otherwise) =>
+        otherwise(IsDrawing ? trigger : trigger);
+
     /// <summary>Why a click placed nothing, to be said next to the cursor.</summary>
     public event Action<string>? Refused;
 
