@@ -299,7 +299,7 @@ public partial class ToolPlanTests
 
     private void PlaceSized(params int[] xMetres)
     {
-        _plan.SizeStrokesWith(() => _size);
+        _plan.Register(new StrokeRule(SubTool.Excavate) { Size = () => _size });
         foreach (var x in xMetres)
         {
             _plan.PlacePoint(x, 0);

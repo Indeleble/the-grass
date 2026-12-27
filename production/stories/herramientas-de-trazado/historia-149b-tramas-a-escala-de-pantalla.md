@@ -90,3 +90,5 @@ Repaso propio de la sesión (2026-12-27, sin subagente); no sustituye a la revis
 ## Añadido por la previa r949-149
 - [ ] Los contornos ensanchados no se hunden en el terreno convexo: la altura sobre el suelo crece con la escala (como se arregla en la 149). La silueta, sin anchura, va a altura fija (H1 de la previa r960-149b).
 - [ ] Los textos de las marcas de Editar (`RoadEditMarksDrawing`) se apoyan en su punto por abajo y de lejos no salen cortados por el suelo.
+
+**Captura aceptada por el usuario el 2026-12-27** (`05-editar-150m`).
