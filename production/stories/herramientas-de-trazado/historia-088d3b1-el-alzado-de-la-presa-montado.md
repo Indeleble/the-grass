@@ -1,11 +1,11 @@
 # Historia 088d3b1: El alzado de la presa, montado en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Visual (la captura se toma en la [088d3b2](historia-088d3b2-el-boton-muro-se-enciende.md))
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1037-088d3b1
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r1035: parte 1 de 2 de la [088d3b](historia-088d3b-muro-libre-en-el-valle.md))
 
@@ -15,10 +15,10 @@ Decisión del usuario (2026-12-24): «mantenga la altura inicial y siempre bajar
 **Ensamblados**: Game · **APIs de Godot**: `ArrayMesh`, `MeshInstance3D`
 
 ## Criterios de aceptación
-- [ ] CA-H088d3-1 (la malla): `WallRibbon` recibe los tramos de `WallStation` de `WallProfile` y su material, sin calcular geometría de muro propia; la [088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md) la reutiliza.
-- [ ] CA-H088d3-2 (el montaje): `TerrainToolNode` dibuja en dos mallas translúcidas lo colocado (`TakeDrawing()`) y el fantasma (`TakeGhost(cursor)`), y pasa a `WallSight.ShowResult` cada respuesta nueva de la previsualización.
-- [ ] CA-H088d3-3 (el color): cada paño se pinta con el material de la clase que trae su `WallSpan`; con el plano de otra herramienta abierta (`IsPending`), tenue.
-- [ ] CA-H088d3-5 (el código): Muro entra en el `DrawingTarget` del nodo.
+- [x] CA-H088d3-1 (la malla): `WallRibbon` recibe los tramos de `WallStation` de `WallProfile` y su material, sin calcular geometría de muro propia; la [088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md) la reutiliza.
+- [x] CA-H088d3-2 (el montaje): `TerrainToolNode` dibuja en dos mallas translúcidas lo colocado (`TakeDrawing()`) y el fantasma (`TakeGhost(cursor)`), y pasa a `WallSight.ShowResult` cada respuesta nueva de la previsualización.
+- [x] CA-H088d3-3 (el color): cada paño se pinta con el material de la clase que trae su `WallSpan`; con el plano de otra herramienta abierta (`IsPending`), tenue.
+- [x] CA-H088d3-5 (el código): Muro entra en el `DrawingTarget` del nodo.
 - [ ] El botón Muro sigue apagado. En el juego (MCP), excavar y rellenar se comportan como antes y no sale ningún error en la salida.
 
 ## Lo que el montaje debe llamar
@@ -28,7 +28,7 @@ Decisión del usuario (2026-12-24): «mantenga la altura inicial y siempre bajar
 - `BaseGameContent.ToolWall` da índice y altura máxima para `WallLimits`.
 
 ## Archivos
-Producción: 4 (≤ 5), contados contra `main` (`996d3f915`).
+Producción: 5 (≤ 5), recontados contra `main` (`ac46b58c3`): los 4 previstos y `src/Game/Tools/WallPlanDrawing.cs` (las dos mallas y sus materiales), aparte para que `WallRibbon` sirva tal cual a la 088d4b y `TerrainToolNode` no pase de unas 300 líneas.
 - src/Game/Tools/WallRibbon.cs (nuevo: la malla del alzado; usa los materiales de `PlanMaterials` sin cambiarlos)
 - src/Game/Tools/TerrainToolNode.cs (las dos mallas, `ShowResult` y Muro en el `DrawingTarget`)
 - src/Game/Tools/TerrainToolSetup.cs (entrega el `WallSight`)
@@ -47,6 +47,16 @@ Encender el botón, la señal de suelo cambiado (`ValleyView.cs`), la comprobaci
 ## Evidencias
 **Tipo**: Visual · **Exigido**: build sin warnings, tests en verde y el juego sin errores; la captura es de la 088d3b2.
 **Capturas**: en la 088d3b2. Esta historia no se cierra antes que ella.
+**Verde final** (2026-12-27, commit `5f68f65bb`): build con 0 avisos; rápidas en verde (Presentation 3285, Simulation 11037 y 1 omitido).
+**Juego (Godot headless, no el MCP)**: arranca y libera la partida sin errores, con el único aviso del agua en CPU. Con Muro encendido en local y un plano sembrado desde el código (cambios temporales, revertidos y sin commit), la malla de lo colocado salió con 4 superficies y la del fantasma con 2, sin errores.
+**Pendiente para la 088d3b2** (el MCP pide confirmación para arrancar el juego y sin usuario delante se cancela): ver el muro dibujado; jugar excavar y rellenar y comprobar que siguen como antes; mirar cómo se lee el alzado sobre la banda plana que `TrenchSight` ya dibuja para un plano de muro.
+
+## Decisiones de la sesión
+- [PREGUNTA: aplicada la recomendada] Los patrones del muro se ensanchan de lejos como los del resto del plano (historia 149b).
+- [PREGUNTA: aplicada la recomendada] Cada paño lleva el borde de su clase en la coronación, el pie y los extremos; el fantasma sin clase, el borde tenue.
+
+## Revisión de código
+Repaso propio de la sesión que la escribió (no es la revisión independiente, que queda pendiente), commit `5f68f65bb`. Comprobado: `WallRibbon` no calcula geometría del muro, solo levanta la lámina entre las estaciones; agrupa por material, así que un muro largo no agota las superficies de la malla; lo colocado y el fantasma tienen materiales propios, para que atenuar un plano pendiente no deje tenue el fantasma siguiente; la malla solo se rehace cuando `WallSight` da algo; `Game` no añade reglas. Sin defectos abiertos conocidos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Sin tests nuevos: presentación pura.)
