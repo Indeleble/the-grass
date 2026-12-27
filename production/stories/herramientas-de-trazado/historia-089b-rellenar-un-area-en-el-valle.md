@@ -25,6 +25,8 @@
 - [ ] Dibujo: `TrenchMarks` (088b3) da para un área sus celdas (`GridResolve.ShapeCells`, no la banda de `TrenchMarks.cs:79-80`), cerrado hasta el cursor mientras se dibuja; con uno o dos vértices no falla (test en `Presentation.Tests`).
 - [ ] Cableado y captura (la revisa el usuario): con Rellenar, el clic coloca vértices, AvPág y RePág mueven la cota y junto al cursor se ve la cota absoluta («120,75 m»); un relleno en la orilla, confirmado, sube el terreno en el paso siguiente. **Qué debe mirar el usuario**: el relleno sale con el primer sustrato del mapa (`SessionTerraforming.cs:174`, `[PREGUNTA]` ya aplicada en terraformación), así que su color puede no ser el del suelo de alrededor; no es un defecto de la herramienta.
 
+- [ ] CA-H089b-100 (previa r922-100): los trazos del relleno no nacen con el ancho ni la profundidad de la zanja: el plano de terreno dice qué fuente de valor usa con cada subherramienta (`SizeStrokesWith`, historia 100).
+
 ## Pendientes al rehacer
 - El área y el muro se dibujan sobre la forma trazada, nunca en celdas (D37).
 - M4, cerrado: el corte es solo lineal; con Rellenar el área no se parte al cambiar la cota.
