@@ -89,6 +89,9 @@ public sealed class ToolSelector
         Active = tool;
     }
 
+    public bool OpenByKey(ActionResolver keys, KeyPress press, bool keyboardTaken) =>
+        Active is not null && keys is null;
+
     /// <summary>The condition of "choose sub-tool n", counting from 1.</summary>
     public bool HasSubTool(int number) =>
         Active is { } tool && number >= 1 && number <= SubToolsOf(tool).Count;
