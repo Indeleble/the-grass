@@ -53,6 +53,9 @@ public sealed class GestureRecognizer
         Ignored,
     }
 
+    /// <summary>A drag is under way: a button held that has not moved yet, or whose drag counts for nothing, is not one.</summary>
+    public bool IsDragging => _phase == Phase.Dragging;
+
     /// <summary>A press over a control of the interface belongs to the control and gives no gesture.</summary>
     public GestureEvent Press(
         PointerButton button, ScreenPoint point, KeyModifiers modifiers, bool overInterface = false)
