@@ -12,12 +12,13 @@
 - [ ] CA-H141-4: lo rayado se ve con Caminos en cualquier subherramienta y, tenue, con Terreno; sin herramienta, no (regla 7). Lo que está en cola se ve también sin herramienta (regla 8).
 - [ ] CA-H141-5: Intro en Editar no hace nada todavía: el nodo publica la petición de confirmar y nadie la escucha hasta la 142. En esta historia no se puede enviar ningún borrado (el botón Confirmar tampoco: CA-H145-3).
 - [ ] CA-H141-6: capturas (resaltado, seleccionado, marcado, motivo, rayado tenue) revisadas por el usuario.
+- [ ] CA-H141-7: en Trazar con marcas pendientes el clic no pone puntos, sale el aviso de marcas pendientes (`RoadToolInput.ErasuresPending` y `Refused`, historia 140) y el fantasma del imán no anuncia un punto que el clic va a rechazar.
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` Sin colores nuevos en `data/`: resaltado y selección usan `changing_colour` y lo marcado `not_buildable_colour`, de `data/game/tools/drawing.jsonc`. La forma (contorno, relleno, rayado diagonal) es la que distingue.
 
-## Archivos (5)
-`src/Game/Tools/RoadEditNode.cs` (nuevo: oye clic y Supr, resuelve la acción `edit_delete` y dibuja), `src/Game/Tools/RoadToolSession.cs` (le da cada fotograma lo que dibuja, también cuando el plano no ha cambiado), `src/Game/Valley/ValleyView.cs` (monta el controlador de la 133, el `RoadToolSlot` de la 140 en el selector y el aviso de subherramienta de la 145), `data/locale/en/tools.po`, `data/locale/es/tools.po`.
+## Archivos (6)
+`src/Game/Tools/RoadEditNode.cs` (nuevo: oye clic y Supr, resuelve la acción `edit_delete` y dibuja), `src/Game/Tools/RoadToolSession.cs` (le da cada fotograma lo que dibuja, también cuando el plano no ha cambiado), `src/Game/Valley/ValleyView.cs` (monta el controlador de la 133, el `RoadToolSlot` de la 140 en el selector y el aviso de subherramienta de la 145), `src/Game/Tools/RoadToolNode.cs` (cablea el aviso de marcas pendientes en Trazar), `data/locale/en/tools.po`, `data/locale/es/tools.po`.
 Tests: las claves `tools.edit.*`, en `tests/Presentation.Tests/Locale/ToolPanelTextsTests.cs`.
 
 ## Fuera de alcance

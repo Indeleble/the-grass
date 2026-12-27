@@ -1,6 +1,6 @@
 # Historia 145: Lo que el panel muestra y hace con las marcas de borrar (sin Godot)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (133, 147); preparada el 2026-12-26: pasa a `Lista` al integrarlas · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (133 y 147 integradas el 2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: previa r865, N5: era lógica de `Presentation` que no recogía ninguna ficha
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4, 6, 7, 8 y 15 · **ADR**: ADR-0016 (aprobado); ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **Cambia la simulación**: no.

@@ -71,6 +71,9 @@ public partial class ArchitectureTests
 
         // Those of the orders that erase, for the same (herramientas 147). Plain codes too.
         "TheGrass.Simulation.Roads.EditRoadRejections",
+
+        // What deleting in Edit mode arms (herramientas 133): the ids of the segments, and nothing else.
+        "TheGrass.Simulation.Roads.DeleteSegmentsCommand",
     ];
 
     // What the view needs to confirm a terraforming plan (herramientas 087, ADR-0016 D7 and D8): the plan, the
