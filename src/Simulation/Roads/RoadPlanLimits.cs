@@ -10,17 +10,21 @@ namespace TheGrass.Simulation.Roads;
 /// </summary>
 public static class RoadPlanLimits
 {
-    /// <summary>The plan as it would be built, with every width within the range of its type.</summary>
+    /// <summary>The plan as it would be built, with every width within the range of its type and its tight kinks marked, but
+    /// for one that lays roads of the network again: moving a node of a tight curve is rejected as any other.</summary>
     public static RoadPlan Clamped(RoadPlan plan, IRoadRulesReader rules)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(rules);
 
-        return new([.. plan.Sections.Select(section => section with
+        var clamped = new RoadPlan([.. plan.Sections.Select(section => section with
         {
+            Tight = default,
             WidthMm = Math.Clamp(
                 section.WidthMm, rules.Types[section.TypeId].MinWidthMm, rules.Types[section.TypeId].MaxWidthMm),
         })]);
+
+        return plan.Groups.IsEmpty ? TightKinks.Marked(clamped, rules) : clamped;
     }
 
     /// <summary>Adjustments never block; any part that is not buildable does (rule 5).</summary>
@@ -47,7 +51,7 @@ public static class RoadPlanLimits
         for (var i = 0; i < stroke.Primitives.Length; i++)
         {
             var (start, end) = (stroke.Points[i].Position, stroke.Points[i + 1].Position);
-            if (!ArcRadius.IsAtLeast(start, end, stroke.Primitives[i].SagittaMm, minRadiusMm))
+            if (!used.Tight.HasArc(i) && !ArcRadius.IsAtLeast(start, end, stroke.Primitives[i].SagittaMm, minRadiusMm))
             {
                 yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, minRadiusMm);
             }
@@ -63,7 +67,9 @@ public static class RoadPlanLimits
         // [PREGUNTA: aplicada la recomendada]
         if (askedPlan.Groups.IsEmpty)
         {
-            foreach (var reason in ArcJointReasonsOf(used, rules).Concat(EndJointReasonsOf(usedPlan, section, rules)))
+            foreach (var reason in ArcJointReasonsOf(used, rules)
+                .Concat(HiddenCornerReasonsOf(used, rules))
+                .Concat(EndJointReasonsOf(usedPlan, section, rules)))
             {
                 yield return reason;
             }
@@ -76,24 +82,43 @@ public static class RoadPlanLimits
         var curve = rules.StrokeLimitsOf(section.TypeId).Curve;
         for (var i = 0; i + 1 < section.Stroke.Primitives.Length; i++)
         {
-            var (arriving, leaving) = (WayOf(section.Stroke, i, toItsEnd: true), WayOf(section.Stroke, i + 1, toItsEnd: false));
-            if (IsLineAndArc(arriving, leaving) && !StraightStroke.AreTangent(arriving, leaving, curve))
+            var (arriving, leaving) = (JointWay.Of(section.Stroke, i, toItsEnd: true), JointWay.Of(section.Stroke, i + 1, toItsEnd: false));
+            if (IsLineAndArc(arriving, leaving) && !section.Tight.HasPoint(i + 1) && !StraightStroke.AreTangent(arriving, leaving, curve))
             {
                 yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, curve.MinRadiusMm);
             }
         }
     }
 
-    // The same between two sections, for a stroke comes split where its arcs start and end (story 079): where exactly two
-    // sections of the plan end and the turn is gentle, a node of a curve. Any other turn is a corner of the junctions.
+    // A corner with a line of a few millimetres in its middle turns half at each end of it, where the grid could turn the line
+    // that much: it is a corner all the same.
+    private static IEnumerable<ClassedReason> HiddenCornerReasonsOf(RoadPlanSection section, IRoadRulesReader rules)
+    {
+        var (stroke, curve) = (section.Stroke, rules.StrokeLimitsOf(section.TypeId).Curve);
+        for (var i = 1; i + 1 < stroke.Primitives.Length; i++)
+        {
+            var (before, after) = (JointWay.Of(stroke, i - 1, toItsEnd: true), JointWay.Of(stroke, i + 1, toItsEnd: false));
+            if (!section.Tight.HasPoint(i) && !section.Tight.HasPoint(i + 1)
+                && (StraightStroke.HidesACorner(before, JointWay.Of(stroke, i, toItsEnd: true), after, curve)
+                    || StraightStroke.HidesACorner(after, JointWay.Of(stroke, i, toItsEnd: false), before, curve)))
+            {
+                yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, curve.MinRadiusMm);
+            }
+        }
+    }
+
+    // A line and an arc that are not tangent, of two sections, for a stroke comes split where its arcs start and end (story
+    // 079): where exactly two sections of the plan end and the turn is gentle, a node of a curve. Any other turn is a corner
+    // of the junctions.
     private static IEnumerable<ClassedReason> EndJointReasonsOf(RoadPlan plan, int section, IRoadRulesReader rules)
     {
         var stroke = plan.Sections[section].Stroke;
         foreach (var toItsEnd in new[] { false, true })
         {
             var primitive = toItsEnd ? stroke.Primitives.Length - 1 : 0;
-            var way = WayOf(stroke, primitive, toItsEnd);
-            if (OnlyOtherEndAt(plan, section, way.Joint) is not { } other || !IsLineAndArc(way, other.Way))
+            var way = JointWay.Of(stroke, primitive, toItsEnd);
+            if (plan.Sections[section].Tight.HasPoint(toItsEnd ? primitive + 1 : 0)
+                || OnlyOtherEndAt(plan, section, way.Joint) is not { } other || !IsLineAndArc(way, other.Way))
             {
                 continue;
             }
@@ -115,8 +140,8 @@ public static class RoadPlanLimits
                 ? []
                 : new[]
                 {
-                    (Way: WayOf(other.Stroke, 0, toItsEnd: false), other.TypeId),
-                    (Way: WayOf(other.Stroke, other.Stroke.Primitives.Length - 1, toItsEnd: true), other.TypeId),
+                    (Way: JointWay.Of(other.Stroke, 0, toItsEnd: false), other.TypeId),
+                    (Way: JointWay.Of(other.Stroke, other.Stroke.Primitives.Length - 1, toItsEnd: true), other.TypeId),
                 })
             .Where(end => end.Way.Joint == joint)
             .Take(2)
@@ -126,15 +151,6 @@ public static class RoadPlanLimits
     }
 
     private static bool IsLineAndArc(JointWay one, JointWay other) => (one.SagittaMm == 0) != (other.SagittaMm == 0);
-
-    // A line or arc of a stroke walked towards its end or, the other way round, towards its start.
-    private static JointWay WayOf(Stroke stroke, int primitive, bool toItsEnd)
-    {
-        var (start, end) = (stroke.Points[primitive].Position, stroke.Points[primitive + 1].Position);
-        var sagitta = stroke.Primitives[primitive].SagittaMm;
-
-        return toItsEnd ? new(start, end, sagitta) : new(end, start, -sagitta);
-    }
 
     private static List<ClassedReason> KinkReasonsOf(RoadPlanSection section, StraightStrokeLimits limits)
     {
@@ -154,7 +170,7 @@ public static class RoadPlanLimits
             {
                 reasons.Add(ClassedReason.NotBuildable(JunctionLimits.AngleReason, i, i + 1));
             }
-            else if (vertex == StraightVertex.Kink)
+            else if (vertex == StraightVertex.Kink && !section.Tight.HasPoint(i + 1))
             {
                 reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, limits.Curve.MinRadiusMm));
             }

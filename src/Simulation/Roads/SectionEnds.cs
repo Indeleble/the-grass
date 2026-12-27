@@ -222,12 +222,12 @@ internal sealed class SectionEnds
             if (end / 2 != _section.Index
                 && PointAt(other.Stroke, isTheOthersEnd).Position == point
                 && !FootbridgePlan.AreOnTwoLevels(_section.Rules, _section.Section.TypeId, other.TypeId)
-                && SmoothJoin.IsOne(
+                && SmoothJoin.HeadingsAt(
                     point,
-                    (HeadingOf(_section.Section, isItsEnd), HeadingOf(other, isTheOthersEnd)),
+                    (BranchOf(_section.Section, isItsEnd), BranchOf(other, isTheOthersEnd)),
                     _section.Rules,
                     _section.Section.TypeId,
-                    other.TypeId))
+                    other.TypeId) is not null)
             {
                 return end;
             }
@@ -236,9 +236,8 @@ internal sealed class SectionEnds
         return null;
     }
 
-    private static Mm2 HeadingOf(RoadPlanSection section, bool isItsEnd) => new BranchAxis(
-        PointAt(section.Stroke, isItsEnd).Position,
-        SmoothJoin.Along(new JunctionBranch(0, default, section.WidthMm), section.Stroke, isItsEnd)).Heading;
+    private static RoadEnd BranchOf(RoadPlanSection section, bool isItsEnd) =>
+        SmoothJoin.Along(new JunctionBranch(0, default, section.WidthMm), section.Stroke, isItsEnd);
 
     // Exactly on the axis of a road it is their crossing, unless that would move it to a node of the road close by: then
     // it stays, and the spacing rejects it (decision of the user, P3). On another section of the plan, that one passes

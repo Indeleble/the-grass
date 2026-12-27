@@ -77,20 +77,24 @@ internal static class PlanMarkBuilder
         }
 
         var parts = sections.Select(section => evaluation.Parts[section]).ToList();
-        var adjusted = sections.Any(section => answer.Sections[section].IsAdjusted);
-        return MarkOfParts(parts, adjusted, metres);
+        return MarkOfParts(parts, [.. sections.Select(section => answer.Sections[section])], metres);
     }
 
-    // The worst class of the sections and all their reasons, each said once. What the tool opened to the minimum
-    // radius is adjusted even if the evaluator, which does not know, gives it as built (CA-H041-1).
-    private static PlanMark MarkOfParts(List<PlanPart> parts, bool adjusted, List<Vector2> metres)
+    // The worst class of the sections and all their reasons, each said once. What the tool adjusted is adjusted even if
+    // the evaluator, which does not know, gives it as built (CA-H041-1). The radius is named only where it limits: the
+    // arcs of two kinks with no room go under it (rule 11).
+    private static PlanMark MarkOfParts(List<PlanPart> parts, List<SectionSource> sources, List<Vector2> metres)
     {
         var worst = parts.Max(part => PlanCut.ClassOf(part.Class));
         var reasons = parts.SelectMany(part => part.Reasons)
             .Select(reason => ReasonKeys.GetValueOrDefault(reason.Code, UnknownReasonKey));
-        if (adjusted)
+        if (sources.Any(source => source.IsAdjusted))
         {
             worst = (PlanMarkClass)Math.Max((int)worst, (int)PlanMarkClass.Adjusted);
+        }
+
+        if (sources.Any(source => source.IsLimitedByRadius))
+        {
             reasons = reasons.Append(ReasonKeys[RoadPlanReasons.MinRadius]);
         }
 

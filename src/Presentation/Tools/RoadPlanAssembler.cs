@@ -24,6 +24,12 @@ public sealed record AssembledRoadPlan(
     /// sections, or none.
     /// </summary>
     public ImmutableArray<int> SectionStrokes { get; init; } = [];
+
+    /// <summary>
+    /// For each section, whether some part of it was opened and keeps the minimum radius. The arcs of two kinks with no
+    /// room are adjusted too, but go under it (rule 11, "Dos quiebros muy juntos").
+    /// </summary>
+    public ImmutableArray<bool> SectionsAtMinRadius { get; init; } = [];
 }
 
 /// <summary>Turns the strokes of the plan of the tool into a roads plan of the simulation (ADR-0016 D2 and D3).</summary>
@@ -37,8 +43,16 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
 
     private readonly StrokeNodeLimits _nodeLimits = new(limits.Junctions.MinNodeSpacingMm, widthMm, limits);
 
+    // What the tool did to a line or arc: nothing, or adjusted it keeping the minimum radius, or going under it.
+    private enum Opening
+    {
+        None,
+        KeepingMinRadius,
+        UnderMinRadius,
+    }
+
     // A stroke or a part of it as it goes in the plan: its canonical form, how it was drawn and what was opened.
-    private sealed record AssembledStroke(Stroke Stroke, RoadPlanMode Mode, ImmutableArray<bool> Adjusted);
+    private sealed record AssembledStroke(Stroke Stroke, RoadPlanMode Mode, ImmutableArray<Opening> Openings);
 
     /// <summary>
     /// The sections of the strokes with a road in them, following the terrain: a stroke with arcs as it was placed,
@@ -59,45 +73,59 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             new RoadPlan([.. drawn.Select(section => SectionOf(section.Side.Stroke))]),
             [.. drawn.Select(section => section.Side.Mode)],
             [.. drawn.Select(section => section.Side.Stroke.Points[0].Position)],
-            [.. drawn.Select(section => section.Side.Adjusted)])
+            [.. drawn.Select(section => AdjustedOf(section.Side))])
         {
             SectionStrokes = [.. drawn.Select(section => section.Stroke)],
+            SectionsAtMinRadius = [.. drawn.Select(section => section.Side.Openings.Contains(Opening.KeepingMinRadius))],
         };
     }
 
     private IEnumerable<AssembledStroke> SidesOf(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough) =>
         (stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke, strokesThrough)).SelectMany(BetweenNodes);
 
+    private static ImmutableArray<bool> AdjustedOf(AssembledStroke side) =>
+        [.. side.Openings.Select(opening => opening != Opening.None)];
+
+    // Asked of the whole line or arc, before the nodes cut it: the rounding of its halves must not change the answer.
+    private ImmutableArray<Opening> OpeningsOf(Stroke stroke, Func<int, bool> isAdjusted) =>
+        [.. stroke.Primitives.ToArray().Select((primitive, i) => !isAdjusted(i)
+            ? Opening.None
+            : ArcRadius.IsAtLeast(
+                stroke.Points[i].Position, stroke.Points[i + 1].Position, primitive.SagittaMm, limits.Curve.MinRadiusMm)
+                ? Opening.KeepingMinRadius
+                : Opening.UnderMinRadius)];
+
     // The nodes go in the plan as its own, so that the simulation deduces none and an order repeated does not depend on
-    // how they are found (ADR-0016 D3). The two halves of an arc opened to the minimum radius are both adjusted.
+    // how they are found (ADR-0016 D3). The two halves of an adjusted arc are both adjusted.
     private IEnumerable<AssembledStroke> BetweenNodes(AssembledStroke whole)
     {
         var primitive = 0;
         foreach (var part in StrokeNodes.Split(whole.Stroke, _nodeLimits))
         {
-            var adjusted = ImmutableArray.CreateBuilder<bool>(part.Primitives.Length);
+            var openings = ImmutableArray.CreateBuilder<Opening>(part.Primitives.Length);
             for (var i = 0; i < part.Primitives.Length; i++)
             {
-                adjusted.Add(whole.Adjusted[primitive]);
+                openings.Add(whole.Openings[primitive]);
                 if (part.Points[i + 1].Position == whole.Stroke.Points[primitive + 1].Position)
                 {
                     primitive++;
                 }
             }
 
-            yield return new(part, whole.Mode, adjusted.MoveToImmutable());
+            yield return new(part, whole.Mode, openings.MoveToImmutable());
         }
     }
 
     // [PREGUNTA: aplicada la recomendada] The lines between the arcs of a stroke are sent as they are, kinks and all:
     // the arcs were resolved by the tool (051), and rounding the kinks of that stroke would move them.
-    private static AssembledStroke AsPlaced(PlanStroke stroke)
+    private AssembledStroke AsPlaced(PlanStroke stroke)
     {
         var points = stroke.Points.Select((point, i) => new StrokePoint(point, stroke.Anchors[i])).ToArray();
         var primitives = stroke.Spans.Select(span => span.Primitive).ToArray();
 
-        return new(
-            new Stroke(points, primitives), RoadPlanMode.Curve, [.. stroke.Spans.Select(span => span.IsAdjusted)]);
+        var placed = new Stroke(points, primitives);
+
+        return new(placed, RoadPlanMode.Curve, OpeningsOf(placed, i => stroke.Spans[i].IsAdjusted));
     }
 
     // How many strokes of the plan have a point at each position: only looked up, never iterated.
@@ -155,9 +183,9 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         var points = fitted.Stroke.Points.ToArray()
             .Select(point => point with { Anchor = anchors.GetValueOrDefault(point.Position) })
             .ToArray();
-        var adjusted = Enumerable.Range(0, fitted.Stroke.Primitives.Length).Select(fitted.IsAdjusted);
+        var rounded = new Stroke(points, fitted.Stroke.Primitives);
 
-        return new(new Stroke(points, fitted.Stroke.Primitives), RoadPlanMode.Straight, [.. adjusted]);
+        return new(rounded, RoadPlanMode.Straight, OpeningsOf(rounded, fitted.IsAdjusted));
     }
 
     private RoadPlanSection SectionOf(Stroke stroke) =>
