@@ -57,9 +57,16 @@ public static class PlanPieceMesh
     /// <param name="maxEdgeMm">Longer edges are split so the drawing can follow the relief.</param>
     public static PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) => Of(pieces, maxEdgeMm, EarCutting.Of);
 
+    /// <summary>
+    /// The mesh with the ears of each contour as they are cut, before the inside of the pieces is refined (story
+    /// 101b): what the measure of the cut of story 059 looks at.
+    /// </summary>
+    public static PlanMesh EarsOnly(PlanPieceSet pieces, int maxEdgeMm) =>
+        Of(pieces, maxEdgeMm, EarCutting.Of, refinesInside: false);
+
     /// <param name="earsOf">The triangles of a ring, three of its positions each, and whether they cover it all.</param>
     internal static PlanMesh Of(
-        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf)
+        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf, bool refinesInside = true)
     {
         ArgumentNullException.ThrowIfNull(pieces);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxEdgeMm);
@@ -68,7 +75,7 @@ public static class PlanPieceMesh
             return PlanMesh.Empty;
         }
 
-        var builder = new PlanMeshBuilder(pieces, maxEdgeMm, earsOf);
+        var builder = new PlanMeshBuilder(pieces, maxEdgeMm, earsOf) { RefinesInside = refinesInside };
         foreach (var piece in pieces.Pieces)
         {
             builder.Add(piece);
@@ -165,6 +172,10 @@ internal sealed class PlanMeshBuilder
     // Technical value: a metre in millimetres, the unit of the drawing.
     private const float MillimetresPerMetre = 1000f;
 
+    // Technical value: a part of a split edge may pass the step by the rounding of its ends to the millimetre, and no
+    // side that long is halved inside a piece.
+    private const int RoundingMm = 2;
+
     private static readonly int ClassCount = Enum.GetValues<PlanMarkClass>().Length;
 
     private readonly PlanPieceSet _pieces;
@@ -179,12 +190,15 @@ internal sealed class PlanMeshBuilder
     private readonly List<int>[] _triangles;
     private readonly List<int>[] _lines;
     private readonly List<int> _ring = [];
+    private readonly List<int> _ears = [];
+    private readonly PlanRefinement _refinement;
     private readonly Func<ImmutableArray<PlanPointMm>, PlanEars> _earsOf;
     private string? _failure;
 
     public PlanMeshBuilder(PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf)
     {
         (_pieces, _maxEdgeMm, _earsOf) = (pieces, maxEdgeMm, earsOf);
+        _refinement = new PlanRefinement(_vertices, (long)maxEdgeMm + RoundingMm);
         _ofVertex = new int[pieces.Vertices.Length];
         Array.Fill(_ofVertex, -1);
         foreach (var edge in pieces.Border)
@@ -195,6 +209,9 @@ internal sealed class PlanMeshBuilder
         _triangles = [.. Enumerable.Range(0, ClassCount).Select(_ => new List<int>())];
         _lines = [.. Enumerable.Range(0, ClassCount).Select(_ => new List<int>())];
     }
+
+    /// <summary>False to keep the ears as they are cut, with nothing added inside the pieces.</summary>
+    public bool RefinesInside { get; init; } = true;
 
     public void Add(PlanPiece piece)
     {
@@ -211,11 +228,21 @@ internal sealed class PlanMeshBuilder
             points.Add(_vertices[vertex]);
         }
 
-        var triangles = _triangles[(int)piece.Class];
         var ears = _earsOf(points.MoveToImmutable());
+        _ears.Clear();
         foreach (var position in ears.Triangles)
         {
-            triangles.Add(_ring[position]);
+            _ears.Add(_ring[position]);
+        }
+
+        // A piece not cut whole has faces that overlap or are missing, and halving their sides may never end.
+        if (RefinesInside && ears.Complete)
+        {
+            _refinement.Refine(_ears, _triangles[(int)piece.Class]);
+        }
+        else
+        {
+            _triangles[(int)piece.Class].AddRange(_ears);
         }
 
         // The first piece that fails is told: one is enough to know the plan is not drawn whole.

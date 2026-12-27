@@ -215,10 +215,12 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         new([.. ring], [new PlanPiece(markClass, [.. Enumerable.Range(0, ring.Length)])], []);
 
     private static int AssertSameEarsUnsplitAndSplit(PlanPieceSet ring, string label) =>
-        AssertSameEars(PlanPieceMesh.Of(ring, Unsplit), label) + AssertSameEars(PlanPieceMesh.Of(ring, CellMm), label);
+        AssertSameEars(ring, Unsplit, label) + AssertSameEars(ring, CellMm, label);
 
-    private static int AssertSameEars(PlanMesh mesh, string label)
+    // The ears as they are cut, before the inside of the piece is refined (story 101b).
+    private static int AssertSameEars(PlanPieceSet ring, int maxEdgeMm, string label)
     {
+        var mesh = PlanPieceMesh.EarsOnly(ring, maxEdgeMm);
         var expected = Story040EarCutting.Cut(mesh.VerticesMm);
         var actual = mesh.Parts.SelectMany(part => part.Triangles).ToList();
         Assert.True(expected.SequenceEqual(actual), $"Other ears than story 040 for {label}");
