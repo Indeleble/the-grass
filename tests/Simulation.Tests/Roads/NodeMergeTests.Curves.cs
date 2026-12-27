@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using Xunit;
@@ -126,6 +127,120 @@ public sealed partial class NodeMergeTests
         game.Delete(lowest.Branch, other.Branch);
 
         Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live, section => section.Road.Value == 1).Id));
+    }
+
+    // The first to go may stay, between two sides of two vertices, until the other one tells its curve.
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    public void TwoTeesOneChordApart_GiveTheCurveBackInEitherOrder(int first, int second)
+    {
+        var game = new NodeMergeGame();
+        var axis = game.AxisOf(game.Add(new TangentWalk(100_000, 100_000, 20).Chords(Flat, FlatChord, 8)));
+        RoadSectionId[] branches = [game.Tee(axis[7]).Branch, game.Tee(Halfway(axis[6], axis[7])).Branch];
+
+        game.Delete(branches[first]);
+        game.Delete(branches[second]);
+
+        Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live).Id));
+    }
+
+    // The same when the other one is merged as a line, for its two sides are that short: a road that stays cuts the curve
+    // just before it.
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    public void ANodeWhoseCurveIsToldByAMergeAsALine_GoesInEitherOrder(int first, int second)
+    {
+        const int Chord = 5_000;
+        const int Before = 2_100;
+        var game = new NodeMergeGame();
+        var axis = game.AxisOf(game.Add(new TangentWalk(100_000, 100_000, 20).Chords(Flat, Chord, 8)));
+        Assert.Equal(9, axis.Length);
+        var (from, to) = (axis[6], axis[5]);
+        var kept = game.Tee(new(from.X + ((to.X - from.X) * Before / Chord), from.Z + ((to.Z - from.Z) * Before / Chord)));
+        RoadSectionId[] branches = [game.Tee(axis[6]).Branch, game.Tee(axis[7]).Branch];
+
+        game.Delete(branches[first]);
+        game.Delete(branches[second]);
+
+        var beyond = Assert.Single(game.Live, section => section.Id != kept.Branch && section.Start == kept.Node);
+        Assert.Equal(axis[6..], game.AxisOf(beyond.Id)[1..]);
+    }
+
+    // What is looked at again must not take the nodes of the clicks of a straight, where nothing was deleted.
+    [Fact]
+    public void TheNodesOfClicksBesideAMerge_Stay()
+    {
+        var game = new NodeMergeGame();
+        var nodes = Enumerable.Range(0, 4).Select(i => game.Node(new(40_000 + (i * 30_000), 100_000))).ToList();
+        foreach (var i in Enumerable.Range(0, 3))
+        {
+            game.Add(nodes[i], nodes[i + 1]);
+        }
+
+        game.Delete(game.Branch(nodes[2]));
+
+        Assert.Equal([(nodes[0], nodes[1]), (nodes[1], nodes[3])], game.Live.Select(section => (section.Start, section.End)));
+    }
+
+    // A corner of 12°, between 150 m of road and a side of 4 m whose vertex, off its line by the rounding, reads as an arc.
+    [Fact]
+    public void ACornerBesideAVertexOffItsLine_KeepsItsNode()
+    {
+        var game = new NodeMergeGame();
+        var corner = new Mm2(156_962, 62_630);
+        var (near, far) = (new Mm2(160_000, 60_000), new Mm2(25_659, 135_153));
+        var node = game.Node(corner);
+        game.Add(game.Node(near), node, new(Stroke: NodeMergeGame.Lines(near, new(158_482, 61_315), corner)));
+        game.Add(node, game.Node(far));
+
+        game.Delete(game.Branch(node));
+
+        Assert.Equal(2, game.BranchesAt(node));
+    }
+
+    // Story 079: a line, a curve and a line are three sections, as the tool sends them. A road joins the curve and another
+    // the node where it starts.
+    [Theory]
+    [InlineData(null)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheCurveOfAPlanOfTheTool_IsOneSectionAgain_AndKeepsItsNodes(bool? isTheCurveFirst)
+    {
+        var limits = ((IRoadRulesReader)RoadRulesOfData.Rules).StrokeLimitsOf(0);
+        var plan = new RoadPlanAssembler(EditRoadGame.Width, typeId: 0, limits)
+            .Assemble([new PlanStroke([new(60_000, 100_000), new(100_000, 100_000), new(100_000, 140_000)])]).Plan;
+        Assert.Equal(3, plan.Sections.Length);
+        var game = new NodeMergeGame();
+        var road = game.Network.AddRoad();
+        var start = game.Node(plan.Sections[0].Stroke.Points[0].Position);
+        foreach (var stroke in plan.Sections.Select(section => section.Stroke))
+        {
+            var end = game.Node(stroke.Points[^1].Position);
+            game.Add(start, end, new(road, stroke));
+            start = end;
+        }
+
+        var before = game.Live.Select(section => (section.Start, section.End)).ToList();
+        var axes = game.Live.Select(section => game.AxisOf(section.Id)).ToList();
+        var ofTheNode = game.Branch(before[1].Start, (0, -12_000));
+        var ofTheCurve = game.Tee(axes[1][axes[1].Length / 2]).Branch;
+        Assert.Equal(6, game.Live.Count);
+
+        if (isTheCurveFirst is { } curveFirst)
+        {
+            game.Delete(curveFirst ? ofTheCurve : ofTheNode);
+            game.Delete(curveFirst ? ofTheNode : ofTheCurve);
+        }
+        else
+        {
+            game.Delete(ofTheCurve, ofTheNode);
+        }
+
+        var left = before.Select(ends => Assert.Single(game.Live, section => (section.Start, section.End) == ends)).ToList();
+        Assert.Equal(3, game.Live.Count);
+        Assert.Equal(axes, left.Select(section => game.AxisOf(section.Id)));
     }
 
     [Fact]
