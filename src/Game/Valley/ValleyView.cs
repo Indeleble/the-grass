@@ -6,7 +6,6 @@ using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
 using TheGrass.Game.Water;
-using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
