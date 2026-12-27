@@ -2,9 +2,11 @@
 
 Revisor: r955, solo lectura, 2026-12-27. Diff `main...sesion/r951-097`, punta `8f962cd04`. Sin compilar ni pasar tests: build, formato y batería rápida son los que declara la ficha.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4 (los mismos cuatro hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso de la principal (2026-12-27): leído `411ba1b74`, refactor mecánico que cierra los cuatro; «Editar» e idioma probados jugando según la sesión; rápidas en verde. Aprobada. El «Calculando…» con un solo punto va a la historia 151.
 
 No hay ningún defecto de comportamiento: los cuatro son menores.
 
