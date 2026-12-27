@@ -58,7 +58,7 @@ Nada: solo dibujo.
 **Qué debe mirar el usuario** (en `production/informes/evidencias/herramientas-de-trazado-101/`):
 | Captura | Qué mirar |
 |---|---|
-| `03-despues-zanjas.png` | cruces en X, trazo que se cruza y trazo ensanchado a mitad: un solo tono; contorno entero (las líneas de borde interiores están admitidas) |
+| `03-despues-zanjas.png` | repetida tras la 101b: cruces en X, trazo que se cruza, trazo ensanchado a mitad y fantasma: un solo tono; contorno entero (las líneas de borde interiores están admitidas); el relleno llega entero, también junto a la orilla (antes faltaban trozos porque el suelo convexo lo tapaba) |
 | `04-despues-fantasma-sobre-el-plano.png` | el fantasma cruza el plano sin sumar transparencia; se ve sobre lo construible |
 | `05-despues-cruce-con-no-construible-forzada.png` | en el cruce gana el rayado de «no construible» |
 | `08-despues-plano-pendiente-atenuado.png` | el plano pendiente sigue atenuado (también con la clase forzada) |
@@ -66,7 +66,7 @@ Nada: solo dibujo.
 | `01`/`06` y `02`/`07` | caminos antes y después, sin fantasma y con él: idénticas byte a byte |
 
 - `05` y `08` se tomaron con un cambio temporal, no confirmado, que marcaba la última banda como no construible: jugando no se consiguió esa clase (río, afloramiento y zanja en cola salían construibles).
-- `03`, `04`, `05` y `08` son de antes de bajar las prioridades de los rellenos (`b024db47b`), que no cambia el orden entre ellos ni respecto a los contornos.
+- `04`, `05` y `08` son de antes de bajar las prioridades de los rellenos (`b024db47b`), que no cambia el orden entre ellos ni respecto a los contornos.
 - `PlanDrawing` no reconstruye la malla más veces que antes: `Redraw` y `AskForTheMesh` no cambian.
 
 **Decisiones propias**
