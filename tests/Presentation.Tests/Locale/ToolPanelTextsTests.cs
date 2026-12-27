@@ -18,6 +18,9 @@ public class ToolPanelTextsTests
         "tools.status.calculating", "tools.status.query_failed",
         "tools.summary.cost.road_work", "tools.summary.cost.road_wood", "tools.summary.cost.other",
         "tools.discard.title", "tools.discard.question", "tools.discard.confirm", "tools.discard.keep",
+        // CA-H148-1: why Edit could not do something.
+        "tools.edit.two_branch_node", "tools.edit.whole_road", "tools.edit.not_erasable",
+        "tools.edit.pending_strokes", "tools.edit.marks_pending", "tools.edit.nothing_there",
     ];
 
     [Theory]
@@ -32,6 +35,20 @@ public class ToolPanelTextsTests
 
             Assert.False(string.IsNullOrWhiteSpace(text), $"'{key}' has no text in '{language}'.");
         }
+    }
+
+    // CA-H148-2 and CA-H141-2: a whole road is deleted section by section, and another click picks the section.
+    [Theory]
+    [InlineData("en", "section", "click")]
+    [InlineData("es", "tramo", "clic")]
+    public void TheReasonOfAWholeRoad_SaysSectionBySectionAndToClick(string language, string section, string click)
+    {
+        var data = LocaleData.Base();
+
+        var text = data.Translated[language].SingleOrDefault(entry => entry.Key == "tools.edit.whole_road")?.Text ?? "";
+
+        Assert.Contains(section, text, System.StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(click, text, System.StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]

@@ -273,6 +273,25 @@ msgstr "Wood: needs {amount, number} m³"
 msgid "tools.summary.cost.other"
 msgstr "{item}: needs {amount, number}"
 
+#. Said next to the cursor when something cannot be done while editing roads.
+msgid "tools.edit.two_branch_node"
+msgstr "This node only joins two sections: select one of them to delete it"
+
+msgid "tools.edit.whole_road"
+msgstr "Roads are deleted section by section: click again to select a section"
+
+msgid "tools.edit.not_erasable"
+msgstr "Cannot delete this: it includes a finished footbridge or a section being dismantled"
+
+msgid "tools.edit.pending_strokes"
+msgstr "Confirm or discard what you have drawn before deleting"
+
+msgid "tools.edit.marks_pending"
+msgstr "Confirm or discard the deletions marked in Edit before drawing"
+
+msgid "tools.edit.nothing_there"
+msgstr "There is nothing to delete here: point at a section of road"
+
 #. Dialog for discarding the plan.
 msgid "tools.discard.title"
 msgstr "Discard plan"
