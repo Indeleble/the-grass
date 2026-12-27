@@ -3,44 +3,60 @@
 Fecha: 2026-12-27 · Sesión: r925-previa-r924 · Alcance: `git diff main...sesion/r924-141` (`a7d9aa49a`..`c85411230`, 7 commits)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
 
-Un medio y cinco menores, todos con arreglo en la rama; no hay deuda solucionable aparte de ellos. El resto del cableado está bien por lectura.
+Primera pasada: un medio y cinco menores, los seis arreglados. El repaso (abajo) deja abierto uno menor nuevo, m6, que trae el arreglo de M1.
+
+## Repaso de los arreglos (2026-12-27, sesión r929-repaso-r924)
+
+Alcance: `afce430c1`..`3b0873aca` (5 commits, con la historia 141b). Por lectura y capturas: no he compilado ni abierto el juego. `comprobar-deuda.ps1`: nada. `comprobar-historia.ps1`: sigue fallando por el primer `feat` de la 141, como estaba previsto; la 141b sí lleva el test antes.
+
+| Hallazgo | Estado |
+|---|---|
+| M1 | Cerrado: capa 2 y fondo negro; la 13 lo enseña entero sobre el panel. Trae m6 |
+| m1 | Cerrado: el margen del fondo deja sitio al contorno (07) |
+| m2 | Cerrado por lectura: `GroundHidesText` en la cola, como `QueuedPlanMarks`. Sin probar tras una ladera (la ficha lo dice) |
+| m3 | Cerrado: un texto por tramo (10 y 14) |
+| m4 | Cerrado: `RoadEditReason`, en `Presentation`, compara el tramo sobre el que actúa Supr; tests de los tres criterios |
+| m5 | Cerrado: 08 repetida, sin la raya de la unión |
+
+### m6 · menor · ABIERTO · el motivo tapa los botones del panel
+- `RoadEditNode.FollowCursor` lo enseña mientras hay puntero, también sobre la interfaz. Ahora va por encima y con fondo opaco, así que tapa lo que tiene debajo.
+- Escenario (ventana de 1280, medidas de la 07): en Trazar con marcas, un clic dice «Confirma o descarta los borrados…». Se va al panel: con el cursor en «Confirmar» (1044, 345), el texto ocupa de y = 365 a 400 y tapa la fila de «Descartar», el botón que pide pulsar. Los clics pasan, pero no se ve.
+- Arreglo: no enseñarlo con el cursor sobre la interfaz (la propiedad `Cursor` ya da `null` ahí), como hace la etiqueta de la zanja (`TerrainToolNode.FollowCursor`). Vuelve al salir, si sigue vigente. La 13 sigue valiendo: su cursor está fuera del panel. Cabe en la vía corta.
+
+### Capturas nuevas
+Abiertas la 02 y las 07 a 14: todas muestran lo que dice la ficha. En la 02, el recuadro de la mitad izquierda es el resaltado del tramo bajo el cursor, no un fallo.
+
+Para el móvil, estas cinco:
+
+| Captura | Qué mirar |
+|---|---|
+| 02 | ¿Se ve que está elegido el camino entero? ¿Se entiende el motivo? ¿Estorba el recuadro del tramo bajo el cursor? |
+| 09 | ¿Se distingue el nodo elegido (disco morado)? ¿Se entiende el motivo? |
+| 07 | ¿El rayado rojo dice «esto se va a borrar»? ¿Gusta el texto con fondo negro? |
+| 14 | Con Terreno: ¿se ve tenue y basta «pendiente» en cada tramo? ¿Molesta el cruce de contornos en la unión? |
+| 10 | Sin herramienta, en inglés: ¿se distingue «en cola» (rayas sin contorno y «Queued») de lo marcado en la 07? |
+
+Las demás repiten lo mismo: 08 (motivo con trazos), 11 y 12 (inglés), 13 (motivo sobre el panel).
+
+### Para la principal
+- La tabla de la épica no tiene fila para la 141b y deja la 141 en `Lista`.
+- Los patrones de lejos ya tienen historia: la 149.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. Árbol limpio.
 - `comprobar-historia.ps1 -Rama`: **falla**, «el historial no muestra un commit test(...) antes del primer feat/fix» (ver «Orden de los commits»).
 - No he compilado, pasado tests ni abierto el juego (lo pide el encargo). El verde es el que anota la ficha; los escenarios salen de leer el código y las capturas.
 
-## Hallazgos
-
-### M1 · medio · el panel tapa el motivo
-- `RoadEditNode._Ready` crea un `CanvasLayer` con la capa por defecto, la misma que la del panel (`ValleyView._Ready`), que va después en el árbol y se dibuja encima.
-- Escenario: ventana de 1280, cursor en (700, 300), Supr sobre un nodo de dos ramas. El motivo mide unos 530 px, va de 720 a 1250, y el panel ocupa desde 1000: se pierde casi la mitad. CA-H141-2 pide que se vea junto al cursor. Ninguna captura lo enseña: en todas el texto cae fuera del panel.
-- Arreglo: capa del motivo por encima de la del panel, y una captura con el cursor junto al panel. Es por lectura: confirmarlo en el juego.
-
-### m1 · menor · el borde del texto se corta en el filo de la ventana
-- `RoadEditNode.FollowCursor`: `GetMinimumSize` no cuenta el contorno (`cursor_outline_px`). Se ve en la 07: la «r» de «trazar» acaba en el filo y su borde queda fuera. La ficha dice que no se sale de la ventana.
-- Arreglo: dejar margen para el contorno en los cuatro lados.
-
-### m2 · menor · «En cola» se ve a través del terreno
-- `RoadEditMarksDrawing.cs`, `NewLabel`: `NoDepthTest = true` también para la capa de la cola. La especificación deja las marcas de obra con oclusión («Sin sombreado», nombra «en cola») y `QueuedPlanMarks` lo hace así a propósito.
-- Escenario: sin herramienta, un borrado en cola detrás de una ladera: su texto flota sobre ella y el rayado no se ve.
-- Arreglo: el texto de la cola, con prueba de profundidad, como el de `QueuedPlanMarks`.
-
-### m3 · menor · un solo «En cola» para todas las órdenes
-- `Layer.ShowText` pone el texto sobre la primera forma. Dos borrados en cola en puntas opuestas del valle: el segundo solo lleva rayas. La regla 8 pide la marca en cada plano en cola, y los requisitos visuales, con texto. Con «pendiente» pasa lo mismo si lo marcado está repartido.
-- La cola no se alcanza hasta la 142, pero se arregla aquí: un texto por forma, en el mismo archivo. Está en «Decisiones propias»; si se quiere mantener, lo decide el usuario.
-
-### m4 · menor · cuánto dura el motivo es una regla, está en `Game` y no tiene test
-- `RoadEditNode.cs`, `Circumstances` y `CircumstancesOf`: deciden cuándo se retira el motivo. El comentario de la clase dice «No rules here», y las decisiones van en `Presentation` (ADR-0011).
-- Escenario estrecho: sin nada seleccionado, Supr actúa sobre el **tramo** bajo el cursor, pero el motivo se compara con lo **resaltado**, que es el camino entero. Supr sobre un tramo en desmontaje y se mueve el cursor a otro tramo del mismo camino: sigue diciendo que no se puede borrar.
-- Arreglo: pasar la regla a `Presentation`, con su test antes. Sería el séptimo archivo: historia de arreglo en esta misma rama, o consulta a la principal.
-
-### m5 · menor · la captura 08 es de un dibujo que ya no existe
-- En la unión se ve una raya vertical entre los dos tramos del camino resaltado (x ≈ 603). En la 01, ya con `4490aebec`, no está: ese commit quitó el borde entre tramos contiguos (`PieceSetBuilder`). La ficha avisa de la fecha de las 06 a 12, no de que el dibujo cambió.
-- Arreglo: repetir la 08 y decirlo en la ficha.
+## Hallazgos de la primera pasada (cerrados; detalle en `5f7d62e27`)
+- **M1 · medio**: el panel, en la misma capa, tapaba el final del motivo.
+- **m1 · menor**: el contorno del texto se cortaba en el filo de la ventana.
+- **m2 · menor**: el texto «En cola» se veía a través del terreno.
+- **m3 · menor**: un solo «En cola» o «pendiente» para todos los tramos.
+- **m4 · menor**: cuánto dura el motivo se decidía en `Game`, sin test, y miraba el camino entero en vez del tramo.
+- **m5 · menor**: la captura 08 era de un dibujo anterior.
 
 ## Lo que pedía el encargo
 
@@ -48,20 +64,7 @@ Un medio y cinco menores, todos con arreglo en la rama; no hay deuda solucionabl
 
 **Orden de los commits.** El primer `feat` (`a7d9aa49a`) no era solo presentación: llevaba el cálculo de las piezas (bandas, disco, borde) y la regla de m4. El resto es dibujo y cableado, exento. Las piezas se corrigieron bien: `41a343393` trae el test con firmas y fallo por aserción, y `4490aebec` la implementación. Queda m4. El historial no se reescribe: `comprobar-historia.ps1` seguirá fallando y, para integrar, `-SinEvidencias` lo decide la principal.
 
-**Capturas** (abiertas las 12):
-
-| Captura | ¿Muestra lo que dice? |
-|---|---|
-| 01, 02, 03, 04 | Sí. En 01 y 02 el contorno del ramal entra en el camino recto y las líneas se cruzan en la unión: que lo mire el usuario |
-| 05 | Sí. La atenuación se nota poco frente a la 07; lo distingue el texto «pendiente» |
-| 06 | Sí |
-| 07 | Sí, con el borde del texto cortado (m1) |
-| 08 | El motivo, sí; el resaltado está anticuado (m5) |
-| 09, 10 | Sí. La 10, con el parche temporal que declara la ficha |
-| 11 | A medias: el texto en inglés, sí; que sea el camino entero no se aprecia, está muy lejos y es un solo trazo |
-| 12 | El texto, sí; el rayado casi no se distingue a esa distancia |
-
-De las 06 a 12 solo hay que repetir la 08: en las demás no hay bordes entre tramos contiguos que cambien con `4490aebec`. Faltan el motivo de no borrable (la ficha lo dice) y el caso de M1.
+**Capturas.** Las 01, 03, 04, 05 y 06, que no se han repetido, muestran lo que dicen. En la 05 la atenuación se nota poco: lo distingue el texto «pendiente».
 
 ## Comprobado sin hallazgo (por lectura)
 - Intro: los dos nodos pasan por `DialogInputGuard` y el que lo usa lo marca como atendido; con el diálogo abierto se acepta una vez. En Editar publica la petición y nadie la escucha (CA-H141-5).
