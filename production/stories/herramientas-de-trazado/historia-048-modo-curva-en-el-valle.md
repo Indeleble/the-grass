@@ -14,6 +14,7 @@
 ## Criterios de aceptación
 - [ ] CA-H048-1: `controls.jsonc` añade al contexto `draw` las acciones del modo en planta (M) y de la curva de tres puntos (X). M alterna recto y curva; X, en curva, alterna tangente y tres puntos.
 - [ ] CA-H048-5: `RoadToolInput` recibe los límites de curva (`CurveLimits` con radio mínimo, tolerancia y alcance máximo, de las reglas de la partida); sin ellos el modo curva no se ofrece.
+- [ ] CA-H048-6 (previa r1025 de la geometría 025): una curva que se sale de los límites del mapa no se ofrece ni se confirma. El alcance máximo solo acota el punto de partición y el arco puede alejarse hasta 1,41 veces ese valor.
 - [ ] CA-H048-3 (tecla): Esc o clic derecho llaman primero a `RoadToolInput.TryCancelGesture()` y solo sin gesto siguen la cadena de «volver».
 
 ## Archivos (3; 4 con `DialogInputGuard.cs`)
