@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Text;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -42,10 +43,18 @@ public sealed class ToolSelector
     private static readonly IReadOnlyList<SubTool> TerrainSubTools =
         [SubTool.Level, SubTool.Excavate, SubTool.Fill, SubTool.SlopedPlane, SubTool.Terrace, SubTool.Wall];
 
+    // The one place that says which sub-tools do nothing yet (story 152): whoever makes one takes it out of here.
+    private static readonly HashSet<SubTool> NotMadeYet = new HashSet<SubTool>
+    {
+        SubTool.Path, SubTool.Footbridge, SubTool.Level, SubTool.SlopedPlane, SubTool.Terrace, SubTool.Wall,
+    };
+
+    private static readonly TextKey NotMadeYetKey = new("tools.disabled.not_available_yet");
+
     private readonly IToolPlanSlot _roads;
     private readonly IToolPlanSlot _terrain;
-    private readonly ToolOptions _roadOptions = new(RoadSubTools[0]);
-    private readonly ToolOptions _terrainOptions = new(TerrainSubTools[0]);
+    private readonly ToolOptions _roadOptions = new(FirstAvailableOf(RoadSubTools));
+    private readonly ToolOptions _terrainOptions = new(FirstAvailableOf(TerrainSubTools));
     private readonly Dictionary<string, InputProfile> _profiles;
 
     /// <param name="profiles">The profiles of the input catalogue; every one a tool can need must be there.</param>
@@ -78,6 +87,9 @@ public sealed class ToolSelector
     /// <summary>The sub-tools of a tool; the n-th of the list is number n.</summary>
     public static IReadOnlyList<SubTool> SubToolsOf(ToolKind tool) =>
         tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
+
+    /// <summary>Why the sub-tool cannot be chosen; null if it can.</summary>
+    public static TextKey? DisabledReasonOf(SubTool subTool) => NotMadeYet.Contains(subTool) ? NotMadeYetKey : null;
 
     public ToolOptions Options(ToolKind tool) => tool == ToolKind.Roads ? _roadOptions : _terrainOptions;
 
@@ -122,11 +134,14 @@ public sealed class ToolSelector
         return tool is not null;
     }
 
-    /// <summary>The condition of "choose sub-tool n", counting from 1.</summary>
+    /// <summary>
+    /// The condition of "choose sub-tool n", counting from 1: the active tool has it and it can be chosen.
+    /// </summary>
     public bool HasSubTool(int number) =>
-        Active is { } tool && number >= 1 && number <= SubToolsOf(tool).Count;
+        Active is { } tool && number >= 1 && number <= SubToolsOf(tool).Count
+        && DisabledReasonOf(SubToolsOf(tool)[number - 1]) is null;
 
-    /// <returns>False if the active tool has no sub-tool with that number.</returns>
+    /// <returns>False if the active tool has no sub-tool with that number that can be chosen.</returns>
     public bool SelectSubTool(int number)
     {
         if (!HasSubTool(number))
@@ -178,6 +193,9 @@ public sealed class ToolSelector
     }
 
     private IToolPlanSlot PlanOf(ToolKind tool) => tool == ToolKind.Roads ? _roads : _terrain;
+
+    private static SubTool FirstAvailableOf(IReadOnlyList<SubTool> subTools) =>
+        subTools.First(subTool => DisabledReasonOf(subTool) is null);
 
     // The ids the profiles are declared with in the input data.
     private static string ProfileIdOf(SubTool subTool) => subTool switch

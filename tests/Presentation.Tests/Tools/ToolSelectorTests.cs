@@ -24,7 +24,7 @@ public class ToolSelectorTests
 
     [Theory]
     [InlineData(ToolKind.Roads, SubTool.Draw, "roads_draw")]
-    [InlineData(ToolKind.Terrain, SubTool.Level, "terrain_level")]
+    [InlineData(ToolKind.Terrain, SubTool.Excavate, "terrain_excavate")]
     public void ChoosingATool_ActivatesItsDefaultSubToolAndProfile(ToolKind tool, SubTool expected, string profile)
     {
         _selector.Select(tool);
@@ -39,10 +39,45 @@ public class ToolSelectorTests
     {
         _selector.Select(ToolKind.Terrain);
 
-        Assert.True(_selector.SelectSubTool(6));
+        Assert.True(_selector.SelectSubTool(3));
 
-        Assert.Equal(SubTool.Wall, _selector.ActiveSubTool);
-        Assert.Equal("terrain_wall", _selector.ActiveProfile.Id);
+        Assert.Equal(SubTool.Fill, _selector.ActiveSubTool);
+        Assert.Equal("terrain_fill", _selector.ActiveProfile.Id);
+    }
+
+    // CA-H152-1 and CA-H152-3: the only place that says it is the selector.
+    [Theory]
+    [InlineData(SubTool.Draw, true)]
+    [InlineData(SubTool.Edit, true)]
+    [InlineData(SubTool.Path, false)]
+    [InlineData(SubTool.Footbridge, false)]
+    [InlineData(SubTool.Level, false)]
+    [InlineData(SubTool.Excavate, true)]
+    [InlineData(SubTool.Fill, true)]
+    [InlineData(SubTool.SlopedPlane, false)]
+    [InlineData(SubTool.Terrace, false)]
+    [InlineData(SubTool.Wall, false)]
+    public void ASubToolNotMadeYet_HasAReasonAndCannotBeChosen(SubTool subTool, bool available)
+    {
+        var tool = Enum.GetValues<ToolKind>().Single(kind => ToolSelector.SubToolsOf(kind).Contains(subTool));
+        var number = ToolSelector.SubToolsOf(tool).ToList().IndexOf(subTool) + 1;
+        _selector.Select(tool);
+        var before = _selector.ActiveSubTool;
+
+        Assert.Equal(available, ToolSelector.DisabledReasonOf(subTool) is null);
+        Assert.Equal(available, _selector.HasSubTool(number));
+        Assert.Equal(available, _selector.SelectSubTool(number));
+        Assert.Equal(available ? subTool : before, _selector.ActiveSubTool);
+    }
+
+    [Fact]
+    public void ChoosingASubToolNotMadeYet_TouchesNothing()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        _selector.SelectSubTool(3);
+
+        Assert.Empty(_roads.Calls);
     }
 
     // CA-H108-1: the panel numbers its buttons from this list, so number n must be its n-th entry.
@@ -57,8 +92,11 @@ public class ToolSelectorTests
             Assert.NotEmpty(published);
             for (var number = 1; number <= published.Count; number++)
             {
-                Assert.True(_selector.SelectSubTool(number));
-                Assert.Equal(published[number - 1], _selector.ActiveSubTool);
+                if (ToolSelector.DisabledReasonOf(published[number - 1]) is null)
+                {
+                    Assert.True(_selector.SelectSubTool(number));
+                    Assert.Equal(published[number - 1], _selector.ActiveSubTool);
+                }
             }
 
             Assert.False(_selector.HasSubTool(published.Count + 1));
@@ -197,9 +235,9 @@ public class ToolSelectorTests
     }
 
     [Theory]
-    [InlineData(ToolKind.Roads, 4, true)]
+    [InlineData(ToolKind.Roads, 2, true)]
     [InlineData(ToolKind.Roads, 5, false)]
-    [InlineData(ToolKind.Terrain, 6, true)]
+    [InlineData(ToolKind.Terrain, 3, true)]
     [InlineData(ToolKind.Terrain, 7, false)]
     [InlineData(ToolKind.Terrain, 0, false)]
     public void ASubToolExists_OnlyWithinTheActiveTool(ToolKind tool, int number, bool exists)

@@ -269,7 +269,8 @@ public class AreaSightTests
     [Fact]
     public void NextToTheCursor_ASubToolThatDrawsNothing_WritesNothing()
     {
-        Assert.True(_selector.SelectSubTool(1));
+        // Level is not made yet, so it cannot be chosen through SelectSubTool.
+        _selector.Options(ToolKind.Terrain).SubTool = SubTool.Level;
 
         Assert.Null(_sight.CursorText(At(20, 20)));
     }
