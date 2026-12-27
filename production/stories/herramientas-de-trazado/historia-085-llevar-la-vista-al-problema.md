@@ -40,3 +40,5 @@
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+**Captura aceptada por el usuario el 2026-12-27** (`2-intro-la-vista-va-al-problema`, CA-H085-5).
