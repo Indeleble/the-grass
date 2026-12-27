@@ -11,8 +11,9 @@ namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>
 /// The rules of a terraforming plan, the same for the preview and for the confirmation (ADR-0016 D8). For now the
-/// trench, an excavation along a stroke with a width and a level bottom, and the fill of an area, a polygon with one
-/// target level (interface rules 18 and 19). One part per stroke, in its order; the whole plan is one work order.
+/// trench, an excavation along a stroke with a width and a level bottom, the fill of an area, a polygon with one
+/// target level (interface rules 18 and 19), and the free wall with a flat crown along its strokes (rule 23). One
+/// part per stroke, in its order; the whole plan is one work order.
 /// </summary>
 public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
 {
@@ -62,7 +63,9 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
             return;
         }
 
-        var order = resolved.Area.IsEmpty ? null : world.Terraforming.Evaluate(resolved.Area.AsSpan());
+        var order = resolved.Area.IsEmpty && resolved.Walls.IsEmpty
+            ? null
+            : world.Terraforming.Evaluate(resolved.Area.AsSpan(), resolved.Walls);
         if (order is not null)
         {
             // Here and not when confirming: this runs on the thread of the query (ADR-0016 D9).
@@ -80,7 +83,7 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
         }
     }
 
-    /// <summary>The command that orders the plan, with the cells and levels <see cref="Evaluate"/> read. It only
+    /// <summary>The command that orders the plan, with the cells, levels and walls <see cref="Evaluate"/> read. It only
     /// resolves cells, so that the view can arm it without pricing the order again.</summary>
     /// <param name="seen">The <see cref="PlanEvaluation.OrderFingerprint"/> of the evaluation being confirmed.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -90,7 +93,8 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     public ConfirmWorkOrderCommand CommandOf(in TerraformingPlan plan, IWorldReaders world, PlanFingerprint seen)
     {
         ArgumentNullException.ThrowIfNull(world);
-        return new(ResolvedPlan.Of(plan, world.Terrain).Area, Fingerprint: seen);
+        var resolved = ResolvedPlan.Of(plan, world.Terrain);
+        return new(resolved.Area, resolved.Walls, Fingerprint: seen);
     }
 
     // The order is one for the whole plan: what turns it down turns down every stroke that changes something.
@@ -122,7 +126,17 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
         TerraformingAction action, WorkOrderEvaluation order, ITerrainReader terrain, PlanEvaluation result)
     {
         result.AddCost(WorkCost, order.Work.Milliseconds);
-        TargetCell[] cells = [.. order.Segments.SelectMany(segment => segment.Cells.IsDefault ? [] : segment.Cells)];
+        foreach (var material in order.WallMaterials)
+        {
+            result.AddCost(WallCostPrefix + material.ResourceId, material.Volume.CubicCentimetres);
+        }
+
+        // The level of a wall segment is its crown, not ground to move.
+        TargetCell[] cells =
+        [
+            .. order.Segments.Where(segment => segment.Task != SegmentTask.Wall)
+                .SelectMany(segment => segment.Cells.IsDefault ? [] : segment.Cells),
+        ];
         var volumes = SegmentVolumes.Of(terrain, _catalogue.Substrates, cells);
         foreach (var material in volumes.Soil)
         {
@@ -173,36 +187,108 @@ public sealed record SubstrateCatalogue : ISubstrateCatalogueReader
 internal readonly record struct ResolvedStroke(string? Fault, int UndugCells);
 
 /// <summary>A plan resolved to cells. In a trench each stroke has its own width and depth, from its own first point, and the
-/// lowest bottom holds where two meet; in a fill the highest level does.</summary>
+/// lowest bottom holds where two meet; in a fill the highest level does. A free wall has one crown for all its strokes.
+/// </summary>
 internal sealed class ResolvedPlan
 {
-    private ResolvedPlan(IReadOnlyList<ResolvedStroke> strokes, ImmutableArray<TargetCell> area) =>
-        (Strokes, Area) = (strokes, area);
+    private ResolvedPlan(
+        IReadOnlyList<ResolvedStroke> strokes, ImmutableArray<TargetCell> area, ImmutableArray<WallLine> walls) =>
+        (Strokes, Area, Walls) = (strokes, area, walls);
 
     public IReadOnlyList<ResolvedStroke> Strokes { get; }
 
     /// <summary>The cells to change, in ascending order, each once.</summary>
     public ImmutableArray<TargetCell> Area { get; }
 
+    /// <summary>The walls to raise, stroke by stroke.</summary>
+    public ImmutableArray<WallLine> Walls { get; }
+
     public static ResolvedPlan Of(TerraformingPlan plan, ITerrainReader terrain)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(terrain);
+
+        var strokes = plan.Strokes.IsDefault ? [] : plan.Strokes;
+        if (plan is { Action: TerraformingAction.FreeWall, Form: TerraformingForm.Line })
+        {
+            return OfFreeWall(plan, strokes, terrain);
+        }
 
         var levels = new SortedDictionary<int, int>();
         Func<TerraformingStroke, ResolvedStroke> resolve = (plan.Action, plan.Form) switch
         {
             (TerraformingAction.Excavate, TerraformingForm.Line) => stroke => Dig(stroke, terrain, levels),
             (TerraformingAction.Fill, TerraformingForm.Area) => stroke => Raise(stroke, terrain, levels),
-            (TerraformingAction.FreeWall, TerraformingForm.Line) => _ => new(TerraformingPlanEvaluator.PlanChangesNothing, 0),
 
-            // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (088d
+            // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (002
             // and later); until then they are not evaluated]
             _ => throw new NotSupportedException($"{plan.Action} by {plan.Form} is not evaluated yet."),
         };
-        var strokes = (plan.Strokes.IsDefault ? [] : plan.Strokes).Select(resolve).ToList();
+        var resolved = strokes.Select(resolve).ToList();
+        ImmutableArray<TargetCell> area =
+            [.. levels.Select(cell => new TargetCell(new CellIndex(cell.Key), new Elevation(cell.Value)))];
 
-        return new(strokes, [.. levels.Select(cell => new TargetCell(new CellIndex(cell.Key), new Elevation(cell.Value)))]);
+        return new(resolved, area, []);
+    }
+
+    private static ResolvedPlan OfFreeWall(
+        TerraformingPlan plan, ImmutableArray<TerraformingStroke> strokes, ITerrainReader terrain)
+    {
+        var walls = ImmutableArray.CreateBuilder<WallLine>();
+        var taken = new HashSet<CellIndex>();
+        var fault = FaultOfFreeWall(plan, strokes, terrain, out var crown);
+        var resolved = strokes.Select(stroke => new ResolvedStroke(fault ?? Wall(stroke), 0)).ToList();
+
+        return new(resolved, [], walls.ToImmutable());
+
+        // A stretch over the crown all along has nothing to raise, so it is no wall of the order.
+        string? Wall(TerraformingStroke stroke)
+        {
+            if (!stroke.Points.IsDefault && stroke.Points.Any(point => !IsOnTheMap(point, terrain.Shape)))
+            {
+                return WorkOrderRejections.IdOf(WorkOrderRejections.NotOnMap);
+            }
+
+            var before = walls.Count;
+            walls.AddRange(FreeWallLines.Of(stroke.Points, terrain.Shape, (byte)plan.WallMaterial, crown, taken)
+                .Where(line => line.Cells.Any(cell => terrain.Surface(cell).Units < crown.Units)));
+
+            return walls.Count == before ? TerraformingPlanEvaluator.PlanChangesNothing : null;
+        }
+    }
+
+    // What keeps the whole wall from being planned. The crown is the ground of the cell of the first point drawn plus
+    // the height, the same for every stroke (terraforming, rule 9a).
+    private static string? FaultOfFreeWall(
+        TerraformingPlan plan, ImmutableArray<TerraformingStroke> strokes, ITerrainReader terrain, out Elevation crown)
+    {
+        crown = default;
+        if (plan.WallHeight <= 0)
+        {
+            return WorkOrderRejections.IdOf(WorkOrderRejections.WallTooLow);
+        }
+
+        // One that is no byte is of no wall line; the validation knows how many there are.
+        if (plan.WallMaterial is < byte.MinValue or > byte.MaxValue)
+        {
+            return WorkOrderRejections.IdOf(WorkOrderRejections.UnknownWallMaterial);
+        }
+
+        var drawn = strokes.FirstOrDefault(stroke => !stroke.Points.IsDefaultOrEmpty).Points;
+        if (drawn.IsDefault)
+        {
+            return TerraformingPlanEvaluator.PlanChangesNothing;
+        }
+
+        if (!IsOnTheMap(drawn[0], terrain.Shape))
+        {
+            return WorkOrderRejections.IdOf(WorkOrderRejections.NotOnMap);
+        }
+
+        // A height past the last level is still too high for any material.
+        var ground = terrain.Surface(terrain.Shape.CellContaining(drawn[0])).Units;
+        crown = new Elevation((int)Math.Min(int.MaxValue, (long)ground + plan.WallHeight));
+        return null;
     }
 
     // The level of an area is absolute: a cell already there or above is left as it is (only up, interface rule
