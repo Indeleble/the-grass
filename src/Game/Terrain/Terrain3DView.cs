@@ -12,7 +12,7 @@ namespace TheGrass.Game.Terrain;
 /// shows: a build without colours leaves the engine's blank white map. The extension is reached by name, so no engine
 /// type leaks out.
 /// </summary>
-public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColourTarget
+public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColourTarget, IGreeneryTarget
 {
     private const string NodeClass = "Terrain3D";
     private const string TextureClass = "Terrain3DTextureAsset";
@@ -61,6 +61,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private TerrainRenderGrid? _grid;
     // Only with a build that brings roads (story 023b-1); the shader reads its textures (story 023b-2).
     private RoadTileTextures? _roads;
+    // Only with a build that brings greenery (story 032); the shader reads it from story 032b.
+    private GreeneryTextures? _greenery;
 
     /// <summary>Wraps what the writes to one region need: the engine object and its height and colour maps.</summary>
     private readonly record struct RegionImage(GodotObject Region, Image Heights, Image Colours);
@@ -74,8 +76,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             throw new InvalidOperationException("The terrain view must be in the scene tree before it builds.");
         }
 
-        // Made first: a road source the textures refuse leaves the old ground as it was.
+        // Made first: a source the textures refuse leaves the old ground as it was.
         var roads = source.Roads is { } roadSource ? new RoadTileTextures(source.Layout, roadSource) : null;
+        var greenery = GreeneryFor(source, roads);
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
         if (roads is not null)
@@ -100,6 +103,22 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _stale.Clear();
         _roads?.Dispose();
         _roads = roads;
+        _greenery?.Dispose();
+        _greenery = greenery;
+    }
+
+    // The road textures are already made: if the grass cannot be, nothing else would free them.
+    private static GreeneryTextures? GreeneryFor(TerrainBuildSource source, RoadTileTextures? roads)
+    {
+        try
+        {
+            return source.Greenery is { } grass ? new GreeneryTextures(source.Layout, source.RegionSizeCells, grass) : null;
+        }
+        catch
+        {
+            roads?.Dispose();
+            throw;
+        }
     }
 
     public void WriteTile(int chunkIndex, RoadFieldTile tile) => RoadsBuilt().WriteTile(chunkIndex, tile);
@@ -109,6 +128,14 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     public void CommitTiles() => RoadsBuilt().CommitTiles();
 
     private RoadTileTextures RoadsBuilt() => _roads ?? throw RoadTileSlots.NotBuiltError(viewBuilt: _data is not null);
+
+    public void UploadGreenery(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry) =>
+        GreeneryBuilt().Write(chunkIndex, green, dry);
+
+    public void CommitGreenery() => GreeneryBuilt().Commit();
+
+    private GreeneryTextures GreeneryBuilt() =>
+        _greenery ?? throw GreeneryTextureSlots.NotBuiltError(viewBuilt: _data is not null);
 
     public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
     {

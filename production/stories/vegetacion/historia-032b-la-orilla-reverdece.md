@@ -42,6 +42,8 @@
 - El test enlaza `GreeneryLookConversion.cs` en `Presentation.Tests.csproj`, como `SubstratePaletteConversion.cs`.
 - La curva entre h y el color (030b) es lo que permite que una hierba rala se note sin tocar la simulación.
 
+- De la 032c (2026-12-27): `ValleyView` debe dar **las dos cosas**, `ValleyConsumers.Greenery` y `TerrainBuildSource.Greenery`; sin la segunda no se pinta el verde inicial. Las texturas de la 032 no se han ejecutado todavía en el motor: esta historia las ejecuta y mide la subida.
+
 ## Fuera de alcance
 - Lo que la épica lista en «Después del MVP».
 

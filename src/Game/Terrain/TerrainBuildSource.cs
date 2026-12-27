@@ -10,6 +10,9 @@ public sealed record TerrainBuildSource(TerrainHeightLayout Layout, MirrorLayer<
 
     /// <summary>The road field and how the roads look; without it the view keeps no road tiles.</summary>
     public TerrainRoadSource? Roads { get; init; }
+
+    /// <summary>The replica of the grass (story 032); without it the view keeps no greenery textures.</summary>
+    public GreeneryReplica? Greenery { get; init; }
 }
 
 /// <summary>What the road field of the ground needs, from data/game/terrain_view/ (story 023b).</summary>

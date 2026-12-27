@@ -22,9 +22,9 @@ public sealed record TrenchDrawing(
 
 /// <summary>
 /// What is shown of a terrain plan (stories 088c and 089b3): the plan as <see cref="TrenchMarks"/> draws it and its
-/// warnings while the terrain tool is open, faint and pending while another is (story 096); while it excavates or fills,
-/// the ghost up to the cursor; and the width and depth of the trench or the level of the fill next to it. It gives each
-/// only when it changes.
+/// warnings while the terrain tool is open, faint and pending while another is (story 096); while it excavates, fills
+/// or raises a wall, the ghost up to the cursor; and next to it the width and depth of the trench, the level of the fill
+/// or the height of the wall (story 088d2). It gives each only when it changes.
 /// </summary>
 public sealed class TrenchSight(
     ToolSelector selector, GridShape shape, TerrainTool tool, ITextCatalogue catalogue, QuantityFormatter quantities)
@@ -35,6 +35,7 @@ public sealed class TrenchSight(
     private const int WidthDecimals = 1;
     private const int DepthDecimals = 2;
     private const int LevelDecimals = 2;
+    private const int HeightDecimals = 2;
     private const string MetreSymbol = "m";
 
     // A separator of two quantities, the same in every language: it is not a text of the player.
@@ -49,6 +50,7 @@ public sealed class TrenchSight(
     private (int Version, Mm2? Cursor, PlanMarkClass Class)? _drawnGhost;
     private (int WidthMm, int Depth, string Text)? _size;
     private (int Level, string Text)? _level;
+    private (int Height, string Text)? _height;
 
     // The class of the last answer about the area in progress, which its ghost keeps while the next one is calculated.
     private PlanMarkClass _areaClass = PlanMarkClass.Unknown;
@@ -93,7 +95,24 @@ public sealed class TrenchSight(
     }
 
     /// <summary>What is written next to the cursor over this ground; null when there is nothing to write.</summary>
-    public string? CursorText(Vector3 ground) => LevelText(ground) ?? (Excavates ? SizeText : null);
+    public string? CursorText(Vector3 ground) =>
+        LevelText(ground) ?? (Excavates ? SizeText : RaisesWall ? HeightText : null);
+
+    // The height of the wall, written once while it does not change.
+    private string HeightText
+    {
+        get
+        {
+            var height = tool.Wall!.Height;
+            if (_height is not { } written || written.Height != height)
+            {
+                var metres = new Quantity((decimal)height / Elevation.UnitsPerMetre, MetreSymbol, HeightDecimals);
+                _height = (height, quantities.Format(metres));
+            }
+
+            return _height.Value.Text;
+        }
+    }
 
     // With no tool open no unconfirmed plan is seen (layout tools, rule 7); the plan itself stays.
     private bool Seen => _selector.Active is not null;
@@ -105,6 +124,8 @@ public sealed class TrenchSight(
 
     private bool Fills => tool.Fill is not null && Draws(SubTool.Fill);
 
+    private bool RaisesWall => tool.Wall is not null && Draws(SubTool.Wall);
+
     // With a pending plan of the other sub-tool the clicks are ignored: nothing is about to be drawn.
     private bool Draws(SubTool subTool) => _selector.Active == ToolKind.Terrain && tool.Options.SubTool == subTool
         && (tool.Plan.SubTool ?? subTool) == subTool;
@@ -113,7 +134,7 @@ public sealed class TrenchSight(
     public void ShowResult(PreviewResult? result) => (_result, _stale) = (result, true);
 
     /// <summary>Everything written has to be written again: the language changed.</summary>
-    public void Refresh() => (_stale, _size, _level) = (true, null, null);
+    public void Refresh() => (_stale, _size, _level, _height) = (true, null, null, null);
 
     /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right.</summary>
     public TrenchDrawing? TakeDrawing()
@@ -180,7 +201,7 @@ public sealed class TrenchSight(
 
     private (int Version, Mm2? Cursor, PlanMarkClass Class)? WantedGhost(Vector3? ground, bool fills)
     {
-        if ((!fills && !Excavates) || tool.Plan.CurrentStroke.Count == 0)
+        if ((!fills && !Excavates && !RaisesWall) || tool.Plan.CurrentStroke.Count == 0)
         {
             return null;
         }
@@ -195,10 +216,13 @@ public sealed class TrenchSight(
     private bool HasUnkeptSides() =>
         tool.Plan.CurrentStroke.Count > 1 && !tool.Plan.WouldKeep(tool.Plan.CurrentPlanStroke!);
 
-    // A trench is drawn from a stroke of the last point alone, so it takes the size in force; an area, from all of it.
+    // A line is drawn from a stroke of the last point alone, so a trench takes the size in force; an area, from all of
+    // it.
     private PlanPieceSet GhostTo(Mm2? cursor, PlanMarkClass markClass)
     {
-        var stroke = Fills ? tool.Plan.CurrentPlanStroke! : new PlanStroke([tool.Plan.CurrentStroke[^1]]);
+        var stroke = Fills
+            ? tool.Plan.CurrentPlanStroke!
+            : new PlanStroke([tool.Plan.CurrentStroke[^1]]) { SubTool = tool.Plan.SubTool };
         var plan = tool.PlanOf([stroke])!;
         var areaWidthMm = tool.Fill?.MinWidthMm ?? 0;
         return cursor is { } end

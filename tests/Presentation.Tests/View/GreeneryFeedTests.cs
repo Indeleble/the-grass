@@ -215,25 +215,41 @@ public class GreeneryFeedTests(ITestOutputHelper output)
         Assert.Empty(valley.Log);
         Assert.Empty(valley.Target.Uploads);
 
-        // It was only waiting: with the terrain built it goes up.
+        // The build takes what waits with it: nothing of it goes up again (story 032c).
         valley.PublishWhole();
         valley.Feed.Frame(in Focus);
-        Assert.NotEmpty(valley.Target.Uploads);
+        Assert.False(valley.Greenery.HasPendingWork);
+        Assert.Empty(valley.Target.Uploads);
     }
 
+    // The build paints the grass of the whole snapshot with the ground, so the queue has nothing to send again.
     [Fact]
-    public void Frame_WithTheWholeSnapshot_PaintsTheGrassOfEveryChunkAfterTheTerrain()
+    public void Frame_WithTheWholeSnapshot_LeavesNoGrassWaiting()
     {
         var valley = new Valley();
         valley.Green.Edit(3, chunk: 2, cell: 7, value: 17);
-        valley.Dry.Edit(3, chunk: 2, cell: 7, value: 34);
         valley.PublishWhole();
 
         valley.Feed.Frame(in Focus);
 
-        Assert.Equal(["snapshot", "terrain 0", "greenery 4"], valley.Log);
-        var upload = valley.Target.Uploads.Single(found => found.Chunk == 2);
-        Assert.Equal((17, 34), (upload.Green[7], upload.Dry[7]));
+        Assert.Equal(["snapshot", "terrain 0"], valley.Log);
+        Assert.False(valley.Greenery.HasPendingWork);
+    }
+
+    [Fact]
+    public void Frame_AGrassChunkThatChangesAfterTheBuild_GoesUp()
+    {
+        var valley = new Valley();
+        valley.PublishWhole();
+        valley.Feed.Frame(in Focus);
+
+        valley.Green.Edit(StandingStep + 1, chunk: 2, cell: 7, value: 17);
+        valley.Dry.Edit(StandingStep + 1, chunk: 2, cell: 7, value: 34);
+        valley.Registry.Publish(ContextOf(StandingStep + 1));
+        valley.Feed.Frame(in Focus);
+
+        var upload = Assert.Single(valley.Target.Uploads);
+        Assert.Equal((2, (byte)17, (byte)34), (upload.Chunk, upload.Green[7], upload.Dry[7]));
     }
 
     // The relief of an excavation goes up in the frame it arrives, however much green waits.
@@ -243,7 +259,10 @@ public class GreeneryFeedTests(ITestOutputHelper output)
         var valley = new Valley(new UploadLimits(1, 1, 0, 0));
         valley.PublishWhole();
         valley.Feed.Frame(in Focus);
-        var greenBefore = valley.Target.Uploads.Count;
+        for (var chunk = 0; chunk < 4; chunk++)
+        {
+            valley.Greenery.OnChunkApplied(VegetationViewLayers.GrassGreen, chunk);
+        }
 
         valley.Relief.Edit(StandingStep + 1, chunk: 3, cell: 0, value: 55);
         valley.Registry.Publish(ContextOf(StandingStep + 1));
@@ -251,7 +270,7 @@ public class GreeneryFeedTests(ITestOutputHelper output)
         valley.Feed.Frame(in Focus);
 
         Assert.Equal(["terrain 1", "greenery 1"], valley.Log);
-        Assert.Equal(1, greenBefore);
+        Assert.True(valley.Greenery.HasPendingWork);
     }
 
     [Theory]
