@@ -1,7 +1,7 @@
 # Historia 051b: Los quiebros rectos de un trazo con arcos se redondean
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 051)
+> **Estado**: Lista (2026-12-27: 051 integrada)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: CA-H051-7 de la [051](historia-051-modo-curva-opciones-y-gesto.md), partida el 2026-12-25 (con ella eran 6 archivos).
 > **Especificación**: caminos (aprobada), regla 2; `pruebas.md:293` (I6) · **ADR**: ADR-0016 D3 (aprobado)
