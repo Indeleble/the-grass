@@ -130,7 +130,10 @@ internal sealed class CurveNodeGame
 
     public PlanEvaluation PreviewMove(RoadNodeId node, Mm2 to) => _move.Preview(node, to);
 
-    public CommandOutcome Move(RoadNodeId node, Mm2 to) => Send(new MoveNodeCommand(node, to, _move.Preview(node, to).Fingerprint()));
+    public CommandOutcome Move(RoadNodeId node, Mm2 to) => Move(node, to, _move.Preview(node, to).Fingerprint());
+
+    /// <summary>A move confirmed with what the player saw of it before.</summary>
+    public CommandOutcome Move(RoadNodeId node, Mm2 to, PlanFingerprint seen) => Send(new MoveNodeCommand(node, to, seen));
 
     public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
 
@@ -212,12 +215,21 @@ internal sealed class CurveNodeGame
     {
         private readonly Dictionary<long, WorkOrderState> _states = [];
 
+        /// <summary>The work of the earthworks of every piece, without preparing stockpiles.</summary>
+        public Duration Earthworks { get; set; } = new(1_000);
+
+        /// <summary>The preparing of the stockpiles forecast, part of the work of every piece.</summary>
+        public Duration StockpilePreparation { get; set; }
+
         public WorkOrderEvaluation Evaluate(
             RoadGroupId group,
             ReadOnlySpan<TargetCell> surface,
             ImmutableArray<JunctionPlatform> platforms = default,
             ImmutableArray<RoadNodeCells> nodes = default) =>
-            new(ReasonCode.None, [], [new SegmentDefinition(SegmentTask.Cut, new Duration(1_000))], []);
+            new(ReasonCode.None, [], [new SegmentDefinition(SegmentTask.Cut, Earthworks + StockpilePreparation)], [])
+            {
+                StockpilePreparation = StockpilePreparation,
+            };
 
         public WorkOrderId Create(
             RoadGroupId group,

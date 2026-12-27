@@ -433,28 +433,31 @@ internal sealed partial class RoadPlanChecks
 
     /// <summary>The price of a section, or why terraforming cannot do one of its pieces. Asked in the order of
     /// the sections: the surface of a cell an earlier piece prices is not priced again (TD-493).</summary>
-    public (ReasonCode Rejection, Duration Work) WorkOf(int section, IWorldReaders world)
+    /// <remarks>The preparing of stockpiles forecast is part of the work, and is given apart as well.</remarks>
+    public (ReasonCode Rejection, Duration Work, Duration StockpilePreparation) WorkOf(int section, IWorldReaders world)
     {
         var work = default(Duration);
+        var preparation = default(Duration);
         var perM2 = _rules.SurfaceWorkPerM2[_plan.Sections[section].TypeId];
         var cells = new HashSet<CellIndex>();
         foreach (var piece in PiecesOf(section).Where(piece => !piece.Surface.Strip.IsEmpty))
         {
             var earthworks = world.Earthworks.Evaluate(
                 _asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece));
-            var (rejection, pieceWork) = RoadPlanSurface.WorkOf(
+            var (rejection, pieceWork, piecePreparation) = RoadPlanSurface.WorkOf(
                 earthworks, UnpricedAreaOf(piece, _plan.Sections[section].WidthMm, cells), perM2);
             // A section with no price leaves its cells to the next one.
             if (rejection != ReasonCode.None)
             {
-                return (rejection, default);
+                return (rejection, default, default);
             }
 
             work += pieceWork;
+            preparation += piecePreparation;
         }
 
         _priced.UnionWith(cells);
-        return (ReasonCode.None, work);
+        return (ReasonCode.None, work, preparation);
     }
 
     // Its area less that of the cells under its width that the pieces before it noted as theirs.
