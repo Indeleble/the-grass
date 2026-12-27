@@ -214,7 +214,10 @@ public partial class ArchitectureTests
         Assert.Equal([name], SimulationUsings(project));
     }
 
-    private static IEnumerable<string> SimulationUsings(XDocument project) => [];
+    private static IEnumerable<string> SimulationUsings(XDocument project) =>
+        project.Descendants("Using")
+            .Select(item => (string?)item.Attribute("Include") ?? string.Empty)
+            .Where(name => name.StartsWith("TheGrass.Simulation", StringComparison.Ordinal));
 
     // CA-H007-3 (herramientas 007): the main thread never waits for the simulation.
     [Fact]
