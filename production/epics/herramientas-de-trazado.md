@@ -248,7 +248,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Bloqueada (141, 143) | 141, 143 |
 | 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Implementada | — |
 | 147 | [El motivo de un borrado rechazado](../stories/herramientas-de-trazado/historia-147-textos-del-rechazo-de-un-borrado.md) | Presentation | Lógica | Implementada | — |
-| 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Lista | 140 |
+| 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Implementada | 140 |
 
 ### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
 | # | Historia | Estado | Épica |
