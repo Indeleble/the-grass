@@ -6,10 +6,11 @@ namespace TheGrass.Simulation.Geometry;
 
 /// <summary>What a closed stroke covers by the even-odd rule, cut into simple rings. Pure.</summary>
 /// <remarks>
-/// The sides are split wherever they meet, those walked an even number of times are dropped, and the faces left
-/// inside are cut where one ring would pass twice through a point or has a hole. Cost: quadratic in the sides to
-/// find where they meet, and about as much for each cut (cubic at worst, tying a part that stands apart); the
-/// sides come from the clicks of the player, so they are few.
+/// The sides are split once wherever they meet, those walked an even number of times are dropped, and the faces left
+/// inside are cut where one ring would pass twice through a point or has a hole. Cost: each side against every vertex
+/// and crossing to split them, so quadratic in the sides unless most of them cross (then cubic); after that, about
+/// quadratic in the split sides for each cut (cubic at worst, tying a part that stands apart). The sides come from the
+/// clicks of the player, so they are few.
 /// </remarks>
 public static class SimplePieces
 {
@@ -20,7 +21,7 @@ public static class SimplePieces
     /// </summary>
     public static Mm2[][] Of(ReadOnlySpan<Mm2> polygon)
     {
-        var boundary = WalkedAnOddNumberOfTimes(SplitWhereTheyMeet(SidesOf(polygon)));
+        var boundary = WalkedAnOddNumberOfTimes(PlatformOutline.CutWhereTheyMeet(SidesOf(polygon)));
 
         return boundary.Count == 0 ? [] : new Plane(boundary).Pieces();
     }
@@ -41,88 +42,6 @@ public static class SimplePieces
         }
 
         return sides;
-    }
-
-    // Again and again until no two sides cross or end inside one another: rounding a crossing to the millimetre
-    // bends its sides, which may then meet a third one.
-    private static List<(Mm2 From, Mm2 To)> SplitWhereTheyMeet(List<(Mm2 From, Mm2 To)> sides)
-    {
-        while (true)
-        {
-            var cuts = sides.Select(_ => new List<Mm2>()).ToArray();
-            for (var i = 0; i < sides.Count; i++)
-            {
-                for (var j = i + 1; j < sides.Count; j++)
-                {
-                    AddMeetings(sides[i], cuts[i], sides[j], cuts[j]);
-                }
-            }
-
-            if (cuts.All(points => points.Count == 0))
-            {
-                return sides;
-            }
-
-            sides = [.. sides.SelectMany((side, i) => Split(side, cuts[i]))];
-        }
-    }
-
-    private static void AddMeetings(
-        (Mm2 From, Mm2 To) first, List<Mm2> firstCuts, (Mm2 From, Mm2 To) second, List<Mm2> secondCuts)
-    {
-        if (JunctionOverlap.Crossing(first.From, first.To, second.From, second.To))
-        {
-            var crossing = CrossingPoint(first, second);
-            AddUnlessAnEnd(first, firstCuts, crossing);
-            AddUnlessAnEnd(second, secondCuts, crossing);
-            return;
-        }
-
-        AddEndsInside(first, firstCuts, second);
-        AddEndsInside(second, secondCuts, first);
-    }
-
-    private static void AddUnlessAnEnd((Mm2 From, Mm2 To) side, List<Mm2> cuts, Mm2 point)
-    {
-        if (point != side.From && point != side.To)
-        {
-            cuts.Add(point);
-        }
-    }
-
-    private static void AddEndsInside((Mm2 From, Mm2 To) side, List<Mm2> cuts, (Mm2 From, Mm2 To) other)
-    {
-        foreach (var end in (ReadOnlySpan<Mm2>)[other.From, other.To])
-        {
-            if (JunctionOverlap.IsInside(end, side.From, side.To))
-            {
-                cuts.Add(end);
-            }
-        }
-    }
-
-    private static Mm2 CrossingPoint((Mm2 From, Mm2 To) first, (Mm2 From, Mm2 To) second)
-    {
-        var fromStart = Predicates.Cross(second.From, second.To, first.From);
-        var fromEnd = Predicates.Cross(second.From, second.To, first.To);
-        var (part, whole) = ((Int128)fromStart, (Int128)fromStart - fromEnd);
-
-        return new Mm2(
-            first.From.X + (int)Exact.Rounded(((long)first.To.X - first.From.X) * part, whole),
-            first.From.Z + (int)Exact.Rounded(((long)first.To.Z - first.From.Z) * part, whole));
-    }
-
-    private static IEnumerable<(Mm2 From, Mm2 To)> Split((Mm2 From, Mm2 To) side, List<Mm2> cuts)
-    {
-        var from = side.From;
-        foreach (var to in cuts.OrderBy(point => Predicates.Dot(side.From, side.To, point)).Append(side.To))
-        {
-            if (to != from)
-            {
-                yield return (from, to);
-                from = to;
-            }
-        }
     }
 
     // What the even-odd rule sees as boundary: a side walked there and back parts nothing.
