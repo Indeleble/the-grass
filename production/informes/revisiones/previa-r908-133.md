@@ -2,17 +2,24 @@
 
 Fecha: 2026-12-27 · Sesión: r910-previa-r908 · Alcance: `git diff main...sesion/r908-133` (`6f4c1ebb9`..`1170449ca`, 7 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-Un medio y dos menores, los tres con arreglo en la rama (`RoadEditMarks.cs`, `RoadEditController.cs` y sus tests). El resto de la historia cumple.
+Primera pasada: un medio y dos menores. Los tres quedan cerrados en el repaso (abajo).
+
+## Repaso (2026-12-27, r912-repaso-r908): `47a5b9cfc` y `f3671e773`
+Solo lectura del diff y de los dos archivos de producción; sin compilar ni pasar tests. El test va antes que el arreglo; los fallos y el verde son los que anota la ficha.
+- **M1, cerrado.** `Take`, los pasos de deshacer y rehacer y `Return` filtran con `IsStillErasable` (vivo y `CanEnd`). Lo que pierde la marca así se cuenta en `LostMarks`. Con test: marcada, paso deshecho y orden rechazada. CA-9 y CA-11 precisados en la ficha.
+- **m1, cerrado.** `Take` y `Return` reciben `Queued` y no añaden obras en cola. `Settle` saca antes la orden que vuelve, así que solo se excluyen las demás. Con los dos tests.
+- **m2, cerrado.** No se cuentan las obras de un tramo que estaba marcado, tomadas de la red anterior. Con test: mueren los dos (1), solo la obra (0) y W pasa a W' (0). `_live[id]` existe para todo lo marcado, porque `Mark`, `Return` y `Take` solo guardan lo vivo.
+- Sin hallazgos nuevos.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` y `comprobar-historia.ps1 -Rama`: sin hallazgos. `comprobar-deuda.ps1 -Rama`: solo TD-479, de CARPETA (la historia no toca `ReadOnlyReadersTests.cs`). `git merge-tree` con `main`: sin conflictos. Árbol de la rama limpio.
 - No he compilado, pasado tests ni abierto el juego (lo pide el encargo). El verde es el que anota la ficha; los escenarios salen de leer el código.
 
-## Hallazgos
+## Hallazgos de la primera pasada (cerrados)
 
 ### M1 · medio · una pasarela marcada que se termina bloquea el borrado entero
 - `RoadEditMarks.Take` (línea 93) y `StillLive` (184) solo miran si el tramo sigue vivo (`_live`). `CanEnd` (146) solo se consulta al marcar (66). Un tramo marcado que deja de poder borrarse conserva su marca, sin aviso.
@@ -53,4 +60,4 @@ Un medio y dos menores, los tres con arreglo en la rama (`RoadEditMarks.cs`, `Ro
 Ninguna contradice la especificación aprobada. Quedan para el visto bueno del usuario al cerrar.
 
 ## Deuda
-Nada queda apuntado como deuda: los tres hallazgos se arreglan en la rama. La copia parcial de `CanEnd` en la vista está justificada, porque las órdenes de obra no se publican y la simulación vuelve a validar.
+Nada queda apuntado como deuda: los tres hallazgos se han arreglado en la rama. La copia parcial de `CanEnd` en la vista está justificada, porque las órdenes de obra no se publican y la simulación vuelve a validar.
