@@ -64,16 +64,16 @@ public class CostTextsTests
     }
 
     [Theory]
-    [InlineData("en", "terraforming_cut:silt", "Silt", "2.5 m³")]
-    [InlineData("es", "terraforming_cut:silt", "Limo", "2,5 m³")]
-    [InlineData("es", "terraforming_cut:gravel", "Grava", "2,5 m³")]
-    [InlineData("es", "terraforming_cut:sand", "Arena", "2,5 m³")]
-    [InlineData("es", "terraforming_cut:clay", "Arcilla", "2,5 m³")]
-    [InlineData("en", "terraforming_wall:wood", "Wood", "2.5 m³")]
-    [InlineData("es", "terraforming_wall:wood", "Madera", "2,5 m³")]
-    [InlineData("es", "terraforming_wall:stone", "Piedra", "2,5 m³")]
-    [InlineData("es", "terraforming_stone", "Piedra", "2,5 m³")]
-    [InlineData("es", "terraforming_fill", "relleno", "2,5 m³")]
+    [InlineData("en", "terraforming_cut:silt", "Silt", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_cut:silt", "Limo", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_cut:gravel", "Grava", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_cut:sand", "Arena", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_cut:clay", "Arcilla", "2.5\u00A0m³")]
+    [InlineData("en", "terraforming_wall:wood", "Wood", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_wall:wood", "Madera", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_wall:stone", "Piedra", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_stone", "Piedra", "2.5\u00A0m³")]
+    [InlineData("es", "terraforming_fill", "relleno", "2.5\u00A0m³")]
     public void WithTheTextsOfTheGame_ItReadsWithoutInternalIds(string language, string item, string name, string amount)
     {
         var costs = new CostTexts(BaseCatalogue(language));
@@ -87,8 +87,8 @@ public class CostTextsTests
     }
 
     [Theory]
-    [InlineData("en", "Work: 2 h")]
-    [InlineData("es", "Trabajo: 2 h")]
+    [InlineData("en", "Work: 2\u00A0h")]
+    [InlineData("es", "Trabajo: 2\u00A0h")]
     public void WithTheTextsOfTheGame_TheWorkOfATrenchReadsInHours(string language, string expected)
     {
         var costs = new CostTexts(BaseCatalogue(language));
@@ -113,7 +113,7 @@ public class CostTextsTests
             LocaleData.Base().Translated,
             [
                 new LanguageMetadata("en", "en", null, '.', ',', ["none"], ["one", "other"]),
-                new LanguageMetadata("es", "es", "en", ',', '.', ["masculine", "feminine"], ["one", "other"]),
+                new LanguageMetadata("es", "es", "en", '.', ',',["masculine", "feminine"], ["one", "other"]),
             ]);
         catalogue.SelectLanguage(language);
         return catalogue;

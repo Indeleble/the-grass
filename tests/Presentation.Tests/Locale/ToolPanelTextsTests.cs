@@ -71,6 +71,28 @@ public class ToolPanelTextsTests
         Assert.Equal(expected, text);
     }
 
+    // Text rule 6 (CA-19): the space between a number and its unit does not break.
+    [Theory]
+    [InlineData("tools.terrain_reason.segment_not_excavated", "m²")]
+    [InlineData("tools.summary.cost.road_work", "h")]
+    [InlineData("tools.summary.cost.road_wood", "m³")]
+    [InlineData("tools.summary.cost.terraforming_work", "h")]
+    [InlineData("tools.summary.cost.terraforming_cut", "m³")]
+    [InlineData("tools.summary.cost.terraforming_fill", "m³")]
+    [InlineData("tools.summary.cost.terraforming_stone", "m³")]
+    [InlineData("tools.summary.cost.terraforming_wall", "m³")]
+    public void TheUnitAfterANumber_IsJoinedWithANoBreakSpace(string key, string unit)
+    {
+        var data = LocaleData.Base();
+
+        foreach (var language in new[] { "en", "es" })
+        {
+            var text = data.Translated[language].Single(entry => entry.Key == key).Text;
+
+            Assert.Contains("}\u00A0" + unit, text, System.StringComparison.Ordinal);
+        }
+    }
+
     [Theory]
     [InlineData("tools.confirm.problems")]
     [InlineData("tools.confirm.warnings")]
