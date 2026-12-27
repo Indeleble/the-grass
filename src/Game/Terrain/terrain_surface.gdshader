@@ -596,17 +596,28 @@ vec3 paint_road(vec3 ground, vec2 world) {
 
 // Grass painting (story 032b). The sizes and contrasts of the two drawings (tufts of green, strands of straw) are part
 // of how they are drawn, as the octave ratios of the road; colours and strength by cover come from data/. The sizes are
-// such that the clumps still show at the normal height of play (about 0.3 m a pixel); finer detail fades with distance.
+// such that the clumps still show at the normal height of play; the finer octaves fade with distance.
 const float GRASS_CLUMP_M = 1.8;
 const float GRASS_TUFT_M = 0.6;
+const float GRASS_BLADE_M = 0.2;
 const float GRASS_TUFT_WEIGHT = 0.45;
+const float GRASS_BLADE_WEIGHT = 0.3;
+// Value noise is soft: this much contrast gives the tufts an edge.
+const float GRASS_SHARPNESS = 2.0;
 const float GRASS_TUFT_RAGGEDNESS = 1.4;
 const float GRASS_TONE_CONTRAST = 1.1;
 // Straw lies in strands: long and thin, turned away from the grid.
-const vec2 GRASS_STRAW_M = vec2(2.8, 0.7);
+const vec2 GRASS_STRAW_M = vec2(1.8, 0.45);
+const float GRASS_STRAW_FINE_RATIO = 3.0;
+const float GRASS_STRAW_FINE_WEIGHT = 0.35;
 const vec2 GRASS_STRAW_TURN = vec2(0.866, 0.5);
 const float GRASS_STRAW_GAP = 0.3;
 const float GRASS_STRAW_TONE_CONTRAST = 0.8;
+// How much the ground between tufts and strands is shaded: it keeps the texture on a ground of the same colour or grey,
+// as straw on sand.
+const float GRASS_SHADE = 0.35;
+// Where a pixel is wider than a cell the cover is averaged over it, in full from this width on.
+const float GRASS_FAR_CELLS = 2.0;
 
 // The strength of the green (x) and of the straw (y) of a cell. Where a cell has green, the green rules: its straw is
 // not drawn.
@@ -620,8 +631,39 @@ vec2 grass_cell(ivec2 cell) {
  return vec2(green, dry);
 }
 
-// The grass over the ground colour. The cover of the four cells around is blended like the colour map, so that the edge
-// of a green strip has no steps.
+// The cover around a point, by a quadratic B-spline over the nine cells nearest to it: a diagonal strip one or two
+// cells wide keeps straight edges, where the plain blend of four cells draws beads and steps.
+vec2 grass_amount(vec2 cell_uv) {
+ ivec2 centre = ivec2(floor(cell_uv + 0.5));
+ vec2 t = cell_uv - vec2(centre);
+ vec2 before = 0.5 * (0.5 - t) * (0.5 - t);
+ vec2 middle = 0.75 - t * t;
+ vec2 after = 0.5 * (0.5 + t) * (0.5 + t);
+ vec3 across = vec3(before.x, middle.x, after.x);
+ vec3 down = vec3(before.y, middle.y, after.y);
+ vec2 amount = vec2(0.0);
+ for (int row = 0; row < 3; row++) {
+ for (int column = 0; column < 3; column++) {
+ amount += grass_cell(centre + ivec2(column - 1, row - 1)) * across[column] * down[row];
+ }
+ }
+ return amount;
+}
+
+// Far away a pixel spans several cells: four spreads over it keep thin strips from flickering.
+vec2 grass_amount_over(vec2 cell_uv, float cells_per_pixel) {
+ float far = clamp((cells_per_pixel - 1.0) / (GRASS_FAR_CELLS - 1.0), 0.0, 1.0);
+ if (far <= 0.0) {
+ return grass_amount(cell_uv);
+ }
+
+ float spread = 0.25 * cells_per_pixel;
+ vec2 averaged = 0.25 * (grass_amount(cell_uv + vec2(spread, spread)) + grass_amount(cell_uv + vec2(-spread, spread))
+ + grass_amount(cell_uv + vec2(spread, -spread)) + grass_amount(cell_uv - vec2(spread, spread)));
+ return far < 1.0 ? mix(grass_amount(cell_uv), averaged, far) : averaged;
+}
+
+// The grass over the ground colour.
 vec3 paint_grass(vec3 ground, vec2 cell_uv, vec2 world) {
  // Derivatives are taken before any branch, for every pixel.
  float footprint = max(length(dFdx(world)), length(dFdy(world)));
@@ -629,24 +671,32 @@ vec3 paint_grass(vec3 ground, vec2 cell_uv, vec2 world) {
  return ground;
  }
 
- ivec2 base = ivec2(floor(cell_uv));
- vec2 f = fract(cell_uv);
- vec2 amount = mix(mix(grass_cell(base), grass_cell(base + ivec2(1, 0)), f.x),
- mix(grass_cell(base + ivec2(0, 1)), grass_cell(base + ivec2(1, 1)), f.x), f.y);
+ vec2 amount = grass_amount_over(cell_uv, footprint * _vertex_density);
  if (amount.x + amount.y <= 0.0) {
  return ground;
  }
 
- float tuft = mix(road_noise(world, GRASS_CLUMP_M, footprint), road_noise(world, GRASS_TUFT_M, footprint),
- GRASS_TUFT_WEIGHT) - 0.5;
+ float clumps = mix(road_noise(world, GRASS_CLUMP_M, footprint), road_noise(world, GRASS_TUFT_M, footprint),
+ GRASS_TUFT_WEIGHT);
+ float tuft = mix(clumps, road_noise(world, GRASS_BLADE_M, footprint), GRASS_BLADE_WEIGHT) - 0.5;
+ tuft = clamp(tuft * GRASS_SHARPNESS, -0.5, 0.5);
+
  vec2 turned = vec2(dot(world, GRASS_STRAW_TURN), dot(world, vec2(-GRASS_STRAW_TURN.y, GRASS_STRAW_TURN.x)));
- float strand = road_noise(turned / GRASS_STRAW_M, 1.0, footprint / GRASS_STRAW_M.y);
- float straw_cover = amount.y * mix(GRASS_STRAW_GAP, 1.0, smoothstep(0.35, 0.65, strand));
- float green_cover = clamp(amount.x * (1.0 + tuft * GRASS_TUFT_RAGGEDNESS), 0.0, 1.0);
+ vec2 strands = turned / GRASS_STRAW_M;
+ float strand_footprint = footprint / GRASS_STRAW_M.y;
+ float strand = mix(road_noise(strands, 1.0, strand_footprint),
+ road_noise(strands * GRASS_STRAW_FINE_RATIO, 1.0, strand_footprint * GRASS_STRAW_FINE_RATIO),
+ GRASS_STRAW_FINE_WEIGHT);
+ float straw_mask = smoothstep(0.4, 0.6, strand);
+ float straw_cover = amount.y * mix(GRASS_STRAW_GAP, 1.0, straw_mask);
+ // The raggedness stays within the room on both sides, so the mean cover is the same near and far.
+ float room = min(amount.x, 1.0 - amount.x);
+ float green_cover = clamp(amount.x + tuft * GRASS_TUFT_RAGGEDNESS * room, 0.0, 1.0);
 
  vec3 straw = grass_parched_colour * (1.0 + (strand - 0.5) * GRASS_STRAW_TONE_CONTRAST);
  vec3 green = grass_green_colour * (1.0 + tuft * GRASS_TONE_CONTRAST);
- return mix(mix(ground, straw, straw_cover), green, green_cover);
+ float shade = GRASS_SHADE * (amount.x * (0.5 - tuft) + amount.y * (1.0 - straw_mask));
+ return mix(mix(ground * (1.0 - shade), straw, straw_cover), green, green_cover);
 }
 
 void fragment() {
