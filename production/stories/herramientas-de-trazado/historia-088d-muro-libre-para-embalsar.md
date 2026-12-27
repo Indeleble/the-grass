@@ -37,6 +37,8 @@
 - [ ] `CommandOf` da el mismo muro que se evaluó; aplicado en modo de validación, sale con las celdas, la cara y la coronación evaluadas.
 - [ ] **Test de cruce** (práctica 5): en la partida de prueba de la 087, un muro de piedra de 2 m que cruza el cauce aguas abajo de un tramo con agua, tras 1 día de juego `[PREGUNTA: aplicada la recomendada]`, deja aguas arriba más nivel que sin muro y no pasa de la coronación sin rebosar por ella (tolerancia de `pruebas.md` de hidrología). Con una línea en diagonal, que el agua no se cuele entre celdas. `[Trait("Category", "Slow")]`. Si no se estabiliza, la sesión para y lo dice.
 
+- [ ] (previa r946-089a) El prefijo `terraforming_wall:` es una constante del evaluador y `CostTexts` usa esa constante, no un literal.
+
 ## Archivos
 Producción: 3 (≤ 5), recontados contra `63ec7d7e` (r796).
 - src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs (rama del muro libre y línea de coste)
