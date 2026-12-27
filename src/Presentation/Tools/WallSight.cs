@@ -109,14 +109,7 @@ public sealed class WallSight(ToolSelector selector, TerrainTool tool, WallGroun
             return [];
         }
 
-        var strokes = PlacedStrokes();
-        if (strokes.Count == 0)
-        {
-            return [];
-        }
-
-        var crown = WallProfile.CrownOf(strokes[0][0], wall.Height, _ground);
-        var runs = strokes.SelectMany(stroke => WallProfile.Sample(stroke, crown, _ground, wall.MaxHeight));
+        var runs = WallProfile.Of(PlacedStrokes(), wall.Height, wall.MaxHeight, _ground);
         var classOf = ClassOfAnswer();
         return [.. runs.Select(run => new WallSpan(classOf(run.IsTooHigh), run.Stations))];
     }
