@@ -1,6 +1,6 @@
 # Historia 142: Confirmar el borrado desde el panel, con su diálogo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (2026-12-27; capturas pendientes de que las revise el usuario) · **Rama**: sesion/r936-142 · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (2026-12-27; capturas aceptadas por el usuario) · **Rama**: sesion/r936-142 · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 4, 6, 7, 15 y Requisitos de interfaz (diálogos) · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game, Presentation · **Visible**: sí.
 
@@ -73,3 +73,5 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+**Capturas aceptadas por el usuario el 2026-12-27** (`02`, `03`, `04` y `05`).

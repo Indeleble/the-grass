@@ -53,6 +53,8 @@ if ($rama -like 'sesion/*') {
     & (Join-Path $PSScriptRoot 'comprobar-historia.ps1') -Rama $rama -Raiz $Raiz
     if ($LASTEXITCODE -ne 0) { $avisos++ }
 }
+# validar-docs solo fija el codigo de salida si hay errores: sin esto se hereda el del comprobador anterior.
+$global:LASTEXITCODE = 0
 & (Join-Path $PSScriptRoot 'validar-docs.ps1')
 if ($LASTEXITCODE -ne 0) { $avisos++ }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using TheGrass.Content;
+using TheGrass.Game.Input;
 using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
@@ -216,6 +217,7 @@ public partial class ValleyView : Node3D
         var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
         _camera.BackRequested += dialogGuard.Back;
         _camera.DialogGuard = dialogGuard;
+        OpenToolsByKey(selector, controls, dialogGuard);
         var ground = new TerrainHeightSampler(relief, layout);
         var palette = SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds);
         var viewDistance = (float)CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content)).ViewDistanceM;
@@ -237,6 +239,15 @@ public partial class ValleyView : Node3D
         var feed = _feed;
         _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsPlan, roadsFeed, roadTool.Marks, () => feed.Built));
 #endif
+    }
+
+    // Never unsubscribed: the adapter is a child of the valley and leaves the tree with it.
+    private void OpenToolsByKey(ToolSelector selector, ConvertedControls controls, DialogInputGuard dialogGuard)
+    {
+        var input = GetNode<GodotInputAdapter>("Input");
+        var keys = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
+        input.KeyPressed += press =>
+            selector.OpenByKey(keys, press, keyboardTaken: input.TextFieldHasFocus || dialogGuard.Blocks);
     }
 
     // The blocks of the water are bounded by the ground, so they wait for it; the texture is asked for every frame, so
