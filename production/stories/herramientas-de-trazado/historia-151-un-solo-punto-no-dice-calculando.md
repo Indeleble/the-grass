@@ -21,7 +21,7 @@ Con error: 2, Superado: 3, Total: 5
 ```
 CA-H151-3: `TerrainToolFeedTests.APlanOfASinglePoint_IsNotCalculating_AndHasNoSummary` pasa sin cambiar código: Terreno no tiene el caso (`TerrainPlanController.HasEvaluatedPlan` ya exige dos puntos).
 
-**Verde final** (commit `fc6179c7a`): `dotnet build TheGrass.sln` 0 advertencias; `dotnet format --verify-no-changes` sin cambios; `dotnet test tests/Presentation.Tests` (todas) 3020 pasan, 0 fallan; `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3007 y Simulation 10730 pasan, 1 omitida, 0 fallan. Sin cambios en simulación ni `data/`: sin soak.
+**Verde final** (commit `fc6179c7a`): `dotnet build TheGrass.sln` 0 advertencias; `dotnet format --verify-no-changes` sin cambios; `dotnet test tests/Presentation.Tests` (todas) 3020 pasan, 0 fallan; `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3007 y Simulation 10730 pasan, 1 omitida, 0 fallan. Sin cambios en simulación ni `data/`: sin soak. Después, `ea83a23eb` quita un `using` sin uso de `TerrainToolFeedTests` (sus 16 tests pasan).
 
 **Decisión propia:** `[PREGUNTA: aplicada la recomendada]` sin reglas de caminos no se evalúa nada, así que el panel tampoco dice «Calculando…» (`RoadPlanController.HasSections`).
 
