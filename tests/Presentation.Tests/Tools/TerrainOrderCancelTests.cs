@@ -3,7 +3,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tests.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
@@ -111,7 +110,7 @@ public sealed class CancelTrenchFromTheRiverTests(ITestOutputHelper output)
             return (river, DryAfter(river, 1) <= DryAfter(river, -1) ? 1 : -1);
         }
 
-        // The first stroke starts in the water; the second is that many cells inland.
+        // The centre of the cell that many cells inland of another, along x.
         public Mm2 Centre(CellIndex from, int cells, int inland) => new(
             (((from.Value % _shape.WidthCells) + (cells * inland)) * CellMm) + (CellMm / 2),
             (from.Value / _shape.WidthCells * CellMm) + (CellMm / 2));
