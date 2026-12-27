@@ -1,7 +1,7 @@
 # Historia 032b: La orilla reverdece en pantalla
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 032
+> **Estado**: Bloqueada — espera a la 032 (contrastada por r1003, 2026-12-27: 4 archivos, 5 si hay que bajar la cuota; pasa a Lista al integrarla)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -36,7 +36,10 @@
 ## Notas de implementación
 - `godot-shaders-specialist` revisa antes de `Implementada`.
 - Hierba con volumen (briznas): después del MVP.
-- Las capturas de esta historia se hacen con datos de hierba de prueba; la escena real con agua es de la 039. Así no espera a hidrología.
+- Las capturas de esta historia se hacen con datos de hierba de prueba, escritos en el juego en marcha con `run_script` del MCP (sin archivo de producción para ello); la escena real con agua es de la 039. Así no espera a hidrología.
+- Aquí se crea la cola de la 031 en `ValleyView.Start` y se pasa a `ValleyTerrainFeed`. El aspecto llega a `Terrain3DView` por un método, con el tipo declarado en `GreeneryLookConversion.cs`, sin tocar `TerrainBuildSource.cs`.
+- `Terrain3DView.cs` tiene 349 líneas: el enlace con el sombreador va como `TerrainRoadBinding` si crece; contarlo entonces.
+- El test enlaza `GreeneryLookConversion.cs` en `Presentation.Tests.csproj`, como `SubstratePaletteConversion.cs`.
 - La curva entre h y el color (030b) es lo que permite que una hierba rala se note sin tocar la simulación.
 
 ## Fuera de alcance
@@ -61,7 +64,7 @@ Preparación: partida con la semilla de prueba y la escena de los criterios. Qu�
 ## Dependencias
 - Depende de: 030b, 032.
 - Desbloquea: 039.
-- Conflictos: En serie con render 023b-2 y 023c y con r747 (`ValleyView.cs`).
+- Conflictos: `ValleyView.cs` con herramientas 088d4b y 048 y caminos 038; `terrain_view.jsonc` con caminos 037.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
