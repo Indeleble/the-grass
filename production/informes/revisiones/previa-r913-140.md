@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r914-previa-r913 · Alcance: `git diff main...sesion/r913-140` (`4d800967c`..`0bc59647f`, 4 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `e49f870ac` cierra m4 (un comentario y la ficha). Aprobada.
 
 Primera revisión: un medio, que era de fichas y no de código (M1), y tres menores. Los ocho criterios están implementados y con test; ningún hallazgo serio. Los cuatro están cerrados; el repaso deja uno menor nuevo (m4, un comentario).
 
