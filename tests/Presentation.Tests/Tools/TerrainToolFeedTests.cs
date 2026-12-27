@@ -214,7 +214,14 @@ public class TerrainToolFeedTests
     [Fact]
     public void BackInTheExcavation_CalculatesUntilItsRegionArrives()
     {
-        Answered();
+        _game.Plan.PlacePoint(40, 41);
+        _game.Plan.PlacePoint(50, 41);
+        Frame(roads: false, terrain: true);
+        _game.PublishStep();
+        TakeAll();
+        Frame(roads: false, terrain: true);
+        Frame(roads: false, terrain: true);
+        Assert.NotNull(_terrain.Result);
         _game.ChooseSubTool(SubTool.Fill);
         Frame(roads: false, terrain: true);
         _game.PublishStep();
