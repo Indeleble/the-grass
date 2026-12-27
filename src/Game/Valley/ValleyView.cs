@@ -37,6 +37,7 @@ public partial class ValleyView : Node3D
     private RoadEditNode _roadEdit = null!;
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
+    private Action? _showProblems;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
     private WaterSurfaceView _water = null!;
@@ -117,6 +118,7 @@ public partial class ValleyView : Node3D
 #endif
         _roadSession?.Frame();
         _terrainTool.Frame();
+        _showProblems?.Invoke();
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
         {
             GetTree().Quit();
@@ -204,12 +206,25 @@ public partial class ValleyView : Node3D
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
         _planMarks = mounted.Marks;
         _roadSession = mounted.Session;
+        _showProblems = ProblemsOf(tools.RoadsFeed, mounted.Terrain);
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
 #if TOOLS
         var feed = _feed;
         _scenarios?.Attach(new RoadScenarioSetup(
             game, _camera, ground, selector, tools.RoadsPlan, tools.RoadsFeed, mounted.Marks, () => feed.Built));
 #endif
+    }
+
+    // A confirmation of either tool that found problems takes the camera to the first one (story tools 085).
+    private Action ProblemsOf(RoadToolFeed roads, TerrainToolFeed terrain)
+    {
+        var ofRoads = new ProblemView(_camera.FlyTo);
+        var ofTerrain = new ProblemView(_camera.FlyTo);
+        return () =>
+        {
+            ofRoads.Frame(roads.Outcome);
+            ofTerrain.Frame(terrain.Outcome);
+        };
     }
 
     // The blocks of the water are bounded by the ground, so they wait for it; the texture is asked for every frame, so
