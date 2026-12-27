@@ -227,7 +227,8 @@ public partial class ArchitectureTests
 
     private static IEnumerable<string> SimulationUsings(XDocument project) =>
         project.Descendants("Using")
-            .Select(item => (string?)item.Attribute("Include") ?? string.Empty)
+            .SelectMany(item => ((string?)item.Attribute("Include") ?? string.Empty).Split(';'))
+            .Select(name => name.Trim().Replace("global::", string.Empty, StringComparison.Ordinal))
             .Where(name => name.StartsWith("TheGrass.Simulation", StringComparison.Ordinal));
 
     // CA-H007-3 (herramientas 007): the main thread never waits for the simulation.
@@ -283,7 +284,11 @@ public partial class ArchitectureTests
     public void ViewNamespace_IsNotMarked(string source) => Assert.Empty(WorkingStateNamespaces(source));
 
     private static IEnumerable<string> WorkingStateNamespaces(string source) =>
-        SimulationName().Matches(source).Select(match => match.Value).Where(name => !IsViewName(name));
+        SimulationName().Matches(source).Select(match => FullName(match.Value)).Where(name => !IsViewName(name));
+
+    // Inside a TheGrass namespace, C# resolves Simulation.X with no using.
+    private static string FullName(string name) =>
+        name.StartsWith("TheGrass.", StringComparison.Ordinal) ? name : $"TheGrass.{name}";
 
     private static bool IsViewName(string name) =>
         ViewNamespaces.Any(allowed => name == allowed || name.StartsWith($"{allowed}.", StringComparison.Ordinal));
@@ -343,6 +348,7 @@ public partial class ArchitectureTests
         return Path.Combine([directory.FullName, .. parts]);
     }
 
-    [GeneratedRegex(@"TheGrass\.Simulation(\.[A-Z]\w*)+")]
+    // The full name, down to the root; or the partial one, when no other name precedes it.
+    [GeneratedRegex(@"TheGrass\.Simulation\b(\.[A-Z]\w*)*|(?<![\w.])Simulation(\.[A-Z]\w*)+")]
     private static partial Regex SimulationName();
 }

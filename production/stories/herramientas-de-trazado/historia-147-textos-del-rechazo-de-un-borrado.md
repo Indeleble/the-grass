@@ -35,7 +35,7 @@ Sin impacto esperado.
 
 **Fuera de la ficha:** `tests/Simulation.Tests/Architecture/ArchitectureTests.cs`, reclamado por la sesión.
 - `Presentation_ReadsNoWorkingStateOfTheSimulation` falló con `OfErase`: `EditRoadRejections` se añade a la lista, como ya estaba `BuildRoadRejections` (códigos sin estado).
-- TD-368 pagada (la deuda está en ese archivo): prueba de que ni el proyecto de Game ni `Directory.Build.props` declaran un `<Using>` de la Simulación. Fallo inicial: `AUsingOfTheSimulation_IsDetectedInAProject`, `Assert.Equal() Failure: Collections differ`, `Actual: []` (2 casos). Un `global using` escrito en un fuente ya lo veía la prueba de antes. El otro caso anotado (un nombre escrito con su `using` en vez de con alias) sigue fallando a propósito.
+- TD-368 pagada (la deuda está en ese archivo): prueba de que ni el proyecto de Game ni `Directory.Build.props` declaran un `<Using>` de la Simulación. Fallo inicial: `AUsingOfTheSimulation_IsDetectedInAProject`, `Assert.Equal() Failure: Collections differ`, `Actual: []` (2 casos). La prueba de antes solo veía un `global using` de un fuente si nombraba algo por debajo de la raíz; tras la revisión previa (m1 y m2) ve también la raíz sola y el nombre parcial `Simulation.X`, y la del proyecto las listas con `;` y `global::`. Fallo inicial de ese arreglo: 4 casos, `Assert.Equal() Failure: Collections differ`, `Actual: []`; verde: `ArchitectureTests`, 54 de 54. El otro caso anotado (un nombre escrito con su `using` en vez de con alias) sigue fallando a propósito.
 
 
 ## Revisión de código
