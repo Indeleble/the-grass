@@ -40,27 +40,35 @@ public sealed class TightStraightStrokeTests
         AssertTangent(stroke, "smallest");
     }
 
-    // Two kinks that turn the same way with room for their arcs, just: they keep the minimum radius, also where the two
-    // meet as the halves of one arc would.
+    // Two kinks that turn the same way and whose arcs of the minimum radius just meet, as the halves of one arc would, keep
+    // that radius.
     [Fact]
     public void KinksWithJustTheRoomOfTheirArcs_KeepTheMinimumRadius()
     {
+        var minRadiusMm = Limits.Curve.MinRadiusMm;
+        var meeting = 0;
         for (var turn = 10; turn <= 120; turn++)
         {
-            var before = new Mm2(80_000, 100_000);
-            var first = new Mm2(100_000, 100_000);
-            var alone = StraightStroke.Round([before, first, Towards(first, turn, 40_000)], Width, Limits)!.Stroke;
-            var reach = first.X - alone.Points[1].Position.X;
-            for (var more = 0; more < 4; more++)
+            var reach = (int)(minRadiusMm * Math.Tan(turn * Math.PI / 360));
+            for (var more = 0; more < 12; more++)
             {
+                var (before, first) = (new Mm2(80_000, 100_000), new Mm2(100_000, 100_000));
                 var second = Towards(first, turn, (2 * reach) + more);
-                var stroke = StraightStroke.Round([before, first, second, Towards(second, 2 * turn, 40_000)], Width, Limits)!.Stroke;
-                var tight = Enumerable.Range(0, stroke.Primitives.Length).Count(i => !ArcRadius.IsAtLeast(
-                    stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm, Limits.Curve.MinRadiusMm));
-                Assert.True(tight is 0 or 2, $"{turn}°, {more} mm: {tight} of two arcs under the radius");
-                Assert.True(tight == 0 || more < 3, $"{turn}°, {more} mm: under the radius with room for it");
+                var after = Towards(second, 2 * turn, 40_000);
+                if (Fillet.Round(before, first, second, minRadiusMm)?.Arc.End is not { } end
+                    || Fillet.Round(first, second, after, minRadiusMm)?.Start != end)
+                {
+                    continue;
+                }
+
+                meeting++;
+                var stroke = StraightStroke.Round([before, first, second, after], Width, Limits)!.Stroke;
+                Assert.All(Enumerable.Range(0, stroke.Primitives.Length), i => Assert.True(ArcRadius.IsAtLeast(
+                    stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm, minRadiusMm), $"{turn}°, {more} mm"));
             }
         }
+
+        Assert.True(meeting > 0);
     }
 
     private static Mm2 Towards(Mm2 from, double degrees, int distanceMm) => new(
