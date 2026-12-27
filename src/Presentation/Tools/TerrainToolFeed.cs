@@ -59,10 +59,7 @@ public sealed class TerrainToolFeed : ISimulationView
     /// <summary>The line of each stroke of each order of <see cref="Queued"/>, in metres of the map: a trench has only
     /// straight ones. It is built on each call: ask for it only when <see cref="QueuedVersion"/> changes.</summary>
     public IReadOnlyList<IReadOnlyList<IReadOnlyList<Vector2>>> QueuedAxes() =>
-        [.. Queued.Select(order => order
-            .Where(stroke => stroke.Points.Count > 1)
-            .Select(stroke => stroke.Points.Select(PlanCut.MetresOf).ToArray())
-            .ToArray())];
+        [.. Queued.Select(order => order.Select(stroke => stroke.Points.Select(PlanCut.MetresOf).ToArray()).ToArray())];
 
     /// <summary>What the last confirmation gave; none with the tool closed.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
