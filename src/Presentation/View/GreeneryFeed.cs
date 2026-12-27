@@ -15,7 +15,9 @@ public sealed class GreeneryFeed
 {
     private readonly GreeneryReplica _replica;
     private readonly IGreeneryTarget _target;
-    private readonly UploadScheduler _scheduler;
+    private readonly UploadLimits _limits;
+    private readonly UploadLayout _layout;
+    private UploadScheduler _scheduler;
 
     /// <param name="replica">The replica the chunks are read from.</param>
     /// <param name="limits">The caps of the green; those of the colour mipmaps play no part.</param>
@@ -34,12 +36,15 @@ public sealed class GreeneryFeed
                 nameof(replica));
         }
 
-        (_replica, _target) = (replica, target);
+        (_replica, _target, _limits, _layout) = (replica, target, limits, layout);
         _scheduler = new UploadScheduler(limits, layout);
     }
 
     /// <summary>Whether any chunk still waits to go up.</summary>
     public bool HasPendingWork => _scheduler.DirtyCount > 0;
+
+    /// <summary>Forgets what waits: for when the whole replica has just been drawn, outside the cap.</summary>
+    public void Clear() => _scheduler = new UploadScheduler(_limits, _layout);
 
     /// <summary>The handler of <see cref="ViewMirror.ChunkApplied"/>; chunks of other layers are not the queue's.</summary>
     public void OnChunkApplied(LayerId layer, int chunkIndex)
