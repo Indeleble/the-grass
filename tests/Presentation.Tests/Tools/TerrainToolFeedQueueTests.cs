@@ -9,7 +9,7 @@ namespace TheGrass.Presentation.Tests.Tools;
 /// <summary>Story tools 117: the lines of the queued trenches, for their mark in the world.</summary>
 public class TerrainToolFeedQueueTests
 {
-    private readonly TerrainHarness _game = new();
+    private readonly TerrainHarness _game = new(fill: true);
     private readonly TerrainToolFeed _feed;
 
     public TerrainToolFeedQueueTests()
@@ -65,6 +65,19 @@ public class TerrainToolFeedQueueTests
         });
 
         Assert.Single(Assert.Single(_feed.QueuedAxes()));
+    }
+
+    // CA-H089b2-8: an area is marked with its closed outline, a trench with its open line.
+    [Fact]
+    public void AQueuedArea_GivesItsClosedOutline()
+    {
+        _game.ChooseSubTool(SubTool.Fill);
+
+        Confirm(() => _game.DrawArea());
+
+        Assert.Equal(
+            new Vector2[] { new(40, 41), new(50, 41), new(50, 51), new(40, 51), new(40, 41) },
+            Assert.Single(Assert.Single(_feed.QueuedAxes())));
     }
 
     // Applied, or turned down: in both cases the order leaves the queue.

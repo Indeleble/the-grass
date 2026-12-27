@@ -43,8 +43,7 @@ public sealed class TerrainToolFeed : ISimulationView
 
     public GameStatePublication GameState => _view.GameState;
 
-    /// <summary>The answer to the plan as it is now, for the drawing; null while it calculates, and outside the
-    /// excavation also if the plan changed, when nothing calculates.</summary>
+    /// <summary>The answer to the plan as it is now, for the drawing; null while it calculates.</summary>
     public PreviewResult? Result => _controller.View;
 
     /// <summary>The last answer the panel shows; while calculating, the previous one stays. None with the tool closed.
@@ -57,10 +56,17 @@ public sealed class TerrainToolFeed : ISimulationView
     /// <summary>Changes only when an order joins the queue or leaves it.</summary>
     public long QueuedVersion => _controller.QueuedVersion;
 
-    /// <summary>The line of each stroke of each order of <see cref="Queued"/>, in metres of the map: a trench has only
-    /// straight ones. It is built on each call: ask for it only when <see cref="QueuedVersion"/> changes.</summary>
+    /// <summary>The line of each stroke of each order of <see cref="Queued"/>, in metres of the map: the open line of a
+    /// trench or the closed outline of an area, with only straight parts. It is built on each call: ask for it only when
+    /// <see cref="QueuedVersion"/> changes.</summary>
     public IReadOnlyList<IReadOnlyList<IReadOnlyList<Vector2>>> QueuedAxes() =>
-        [.. Queued.Select(order => order.Select(stroke => stroke.Points.Select(PlanCut.MetresOf).ToArray()).ToArray())];
+        [.. Queued.Select(order => order.Select(LineOf).ToArray())];
+
+    private static Vector2[] LineOf(PlanStroke stroke)
+    {
+        var points = TerrainTool.IsArea(stroke) ? stroke.Points.Append(stroke.Points[0]) : stroke.Points;
+        return [.. points.Select(PlanCut.MetresOf)];
+    }
 
     /// <summary>What the last confirmation gave; none with the tool closed.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
@@ -181,7 +187,7 @@ public sealed class TerrainToolFeed : ISimulationView
     // Worked out again only when the plan changes, so that an idle frame reserves nothing.
     private void RefreshRegion()
     {
-        var stamp = _open ? _controller.PlanStamp : -1;
+        var stamp = _open ? Plan.Version : -1;
         if (stamp != _regionStamp)
         {
             _regionStamp = stamp;

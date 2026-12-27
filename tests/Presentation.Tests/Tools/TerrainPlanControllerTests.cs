@@ -98,30 +98,27 @@ public partial class TerrainPlanControllerTests
         Assert.Null(Controller.View);
     }
 
+    // CA-H089b2-5: the button acts on the plan that is seen, whatever the sub-tool.
     [Fact]
-    public void WithAnotherSubTool_ThereIsNoPlan_AndConfirmSendsNothing()
+    public void WithAnotherSubTool_ThePlanIsStillEvaluated_AndConfirmSendsIt()
     {
         _game.Publish();
         _game.Draw();
         Controller.Frame();
-        Assert.NotNull(Controller.View);
 
         _game.ChooseSubTool(SubTool.Fill);
         Controller.Frame();
+
+        Assert.True(Controller.HasEvaluatedPlan);
         Controller.Confirm();
         Controller.Frame();
-
-        // CA-H096-2: the answer to the plan stays for its drawing.
-        Assert.NotNull(Controller.View);
-        Assert.False(Controller.HasEvaluatedPlan);
-        Assert.Null(Controller.Outcome);
-        Assert.Empty(_game.Inbox.Submitted);
-        Assert.Equal(PlanState.Planned, _game.Plan.State);
+        Assert.Single(_game.Inbox.Submitted);
+        Assert.Equal(ConfirmationResult.Sent, Controller.Outcome!.Result);
     }
 
-    // CA-H096-2: leaving the excavation ends the stroke in progress, which is a new version of the same work.
+    // CA-H089b2-5: ending the stroke in progress is a new version of the plan, which is asked about.
     [Fact]
-    public void LeavingWithAStrokeInProgress_KeepsTheAnswer_ForTheVersionItIsNow()
+    public void LeavingWithAStrokeInProgress_AsksAgain_ForTheVersionItIsNow()
     {
         _game.Publish();
         _game.Plan.PlacePoint(40, 41);
@@ -133,15 +130,12 @@ public partial class TerrainPlanControllerTests
         Controller.Frame();
 
         Assert.True(_game.Plan.Version > asked.Version);
-        Assert.NotNull(Controller.View);
-        Assert.Equal(_game.Plan.Version, Controller.View.Version);
-        Assert.Same(asked.Evaluation, Controller.View.Evaluation);
-        Assert.Same(Controller.View, Controller.View);
+        Assert.Equal(_game.Plan.Version, Controller.View?.Version);
     }
 
-    // CA-H096-2: a plan that asks for other work has no class until it is asked about again.
+    // CA-H089b2-5: a plan changed with another sub-tool chosen is asked about too.
     [Fact]
-    public void ChangedOutsideTheExcavation_HasNoAnswer()
+    public void ChangedWithAnotherSubTool_IsAskedAgain()
     {
         _game.Publish();
         _game.Draw();
@@ -151,7 +145,7 @@ public partial class TerrainPlanControllerTests
         _game.Draw(z: 61);
         Controller.Frame();
 
-        Assert.Null(Controller.View);
+        Assert.Equal(2, Controller.View?.Evaluation!.Parts.Count);
     }
 
     // CA-H096-2: an answer on its way when the player leaves is taken by the frame of a closed tool.
