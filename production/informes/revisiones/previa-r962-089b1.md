@@ -2,9 +2,19 @@
 
 Revisor: r963, solo lectura, 2026-12-27. Diff `main...sesion/r962-089b1`, punta `28d76b83c`. Sin compilar ni pasar tests: build, formato y baterías son los que declara la ficha. Los escenarios salen de seguir el código a mano, no de ejecutarlo.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 0 (aparte del hallazgo 4, que se arregla en la rama)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+## Segundo repaso (r968, 2026-12-27)
+Solo lectura, `3fab585b7..c5517d5e5` (`8f5c4bcd5` test, `c5517d5e5` arreglo). Sin compilar: con los binarios Debug ya compilados en `r962-089b1` he pasado los tests de relleno, zanja y plano, 89 de 89. La batería y el formato son los que declara la ficha.
+- **4, cerrado.** La cota ya no se guarda: `PlanHistory.WorkOutLevels` la recalcula con los pasos que siguen hechos. Los escenarios a y b dan lo pedido, también al rehacer, y tienen test.
+- **`ToolPlan.ChangeLevel`**: el cambio queda ligado al paso que puso la cota; sin ese paso no hace nada, y rehacerlo devuelve la cota ya cambiada (`TakeBack`). Sin cota en vigor no crea paso. `FillOptions` solo lo llama con un plano de relleno.
+- **Descartar un área** deja la misma cota que «volver»: la de lo que queda sin ella (`Settled`), o ninguna si el plano se vacía. Con test bajo un área devuelta.
+- **Coste**: una pasada por los pasos hechos en cada clic, deshacer o rehacer, no por fotograma; leer la cota no recalcula. Sin importancia con cientos de pasos.
+- **Zanja y caminos no cambian**: sus pasos no llevan cota, y `Adjust`, el corte y el tamaño no se tocan. Los tests de zanja y de plano no cambian.
+- **Test de combinaciones**: recorre las secuencias de hasta 7 acciones en 3 s; no necesita la etiqueta de lenta. Solo usa relleno; la zanja bajo un área devuelta tiene test propio.
+- **Descartado**: (i) con una zanja en curso, si vuelven dos rellenos y se quita la zanja, manda la cota del primero, igual que al volver los dos a un plano vacío; (ii) un área reabierta que se encoge hasta descartarse, con otra devuelta encima, deja la cota que había antes de reabrirla. Las dos salen de leer el código, son coherentes al deshacer y hoy no se alcanzan en el juego.
 
 ## Repaso de los arreglos (r966, 2026-12-27)
 Solo lectura, `28d76b83c..3fab585b7` (`806370eb9` test, `3fab585b7` arreglo). Sin compilar, sin pasar tests ni scripts: los resultados son los que declara la ficha y los escenarios salen de leer el código.
@@ -12,7 +22,7 @@ Solo lectura, `28d76b83c..3fab585b7` (`806370eb9` test, `3fab585b7` arreglo). Si
 - **2, cerrado.** Un cambio de cota solo actúa sobre el paso que puso la cota en vigor (`_origin`): deshacerlo tras «volver» ya no da el salto. Con test, también al rehacer.
 - **3, cerrado.** Hay test de deshacer y rehacer una reapertura y del corte de una zanja.
 
-4. **Menor, abierto. Tras quitar el primer vértice por debajo de un plano que volvió, deshacer esa vuelta deja su cota en vigor** (`FillOptions.cs`, `Becoming` con `LevelLeftInPlan`; `ToolPlan.Return`, que no lleva opción si hay contenido). Lo introduce el arreglo del 1: «volver» pone la cota del área devuelta, pero ningún paso la quita cuando esa área se va.
+4. **Menor, cerrado en el segundo repaso. Tras quitar el primer vértice por debajo de un plano que volvió, deshacer esa vuelta deja su cota en vigor** (`FillOptions.cs`, `Becoming` con `LevelLeftInPlan`; `ToolPlan.Return`, que no lleva opción si hay contenido). Lo introduce el arreglo del 1: «volver» pone la cota del área devuelta, pero ningún paso la quita cuando esa área se va.
    - **Escenario a**: C, a 70 m, tiene solo su primer vértice; vuelven A (120 m) y después B (90 m), en dos `Return`. «Volver» quita el vértice y la cota pasa a 90. Deshacer quita B: queda solo A, pero la cota sigue en 90 y la siguiente área nace a 90 m, no a 120 (CA-H089b1-5).
    - **Escenario b**: un área de un vértice a 90 m se termina y se descarta por pequeña; se pone el primer vértice de otra, a 70 m; vuelve A (120 m); «volver» y deshacer dos veces. El área descartada reaparece a 120 m, no a 90. Antes del arreglo daba 90.
    - **Alcance**: aún no se da en el juego, porque nadie crea `FillOptions`; sí al montarla, solo con teclas y planos rechazados.
@@ -59,4 +69,4 @@ Solo lectura, `28d76b83c..3fab585b7` (`806370eb9` test, `3fab585b7` arreglo). Si
 - Un plano que vuelve puede mezclar zanja y relleno. Lo recoge la 089b2 (CA-H089b2-7) y hoy no se alcanza.
 
 ## Para la principal
-- El arreglo del 4 es lógica: vía normal, con otro repaso, en `r962-089b1`, dentro de sus archivos ya reclamados. La 089b2 espera a que esta rama esté limpia e integrada.
+- La rama se puede integrar, después de la de este informe. La 089b2 espera a que esté integrada.
