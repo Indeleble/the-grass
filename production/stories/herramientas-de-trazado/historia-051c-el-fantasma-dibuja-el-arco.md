@@ -1,7 +1,8 @@
 # Historia 051c: El fantasma dibuja el arco que pondrá el clic
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista (2026-12-27: 051 y 048 integradas)
+> **Estado**: En curso
+> **Rama**: sesion/r1044-051c
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S-M
 > **Origen**: la 048 suponía que la 046 ya daba el arco hasta el cursor; no: `PlanGhostCutter.CutWith` (`PlanGhost.cs`) añade siempre un tramo recto (`default(PlanSpan)`).
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 11 · **ADR**: ADR-0016 D6 (aprobado)
@@ -22,7 +23,14 @@
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanGhostCurveTests"`): 11 de 11 fallan por aserción, con el fantasma siempre recto.
+```
+InTangentCurve_…(60000,50000): Assert.Equal sobre Stroke.Points: el fantasma es (…40000,30000)-(60000,50000), el clic pone arcos
+InThreePoints_ArmingWithTheCursorStill_…: Assert.Equal() Failure: Expected: 2, Actual: 1
+ACurveThatLeavesTheMap_HasNoGhost: Assert.Null() Failure: Value is not null
+TheGhostIsThere_…(40500,31000): Assert.Equal() Failure: Expected: True, Actual: False
+Con error: 11, Superado: 0
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

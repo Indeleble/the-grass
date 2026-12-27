@@ -71,6 +71,9 @@ public sealed class PlanMarkModel
         }
     }
 
+    /// <summary>The curves of the map, those the click uses; without them the ghost is only ever straight.</summary>
+    public RoadCurves? Curves { get; init; }
+
     /// <summary>
     /// Closing the tool or the game: the cut asked is dropped and the one that runs is cancelled; the version it was
     /// for is asked again if the model is read once more.
