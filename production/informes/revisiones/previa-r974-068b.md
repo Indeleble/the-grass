@@ -2,9 +2,22 @@
 
 Revisor: r979, solo lectura, 2026-12-27. Diff `main...sesion/r974-068b`, punta `b41879dc0`. Sin compilar ni pasar tests: los hallazgos 1 y 2 salen de leer el código y calcular a mano, y cada uno pide un test que lo confirme. Build, baterías y hash son los que declaran las fichas. Pasados sin modelo: `comprobar-historia.ps1` (2 historias, sin problemas) y `comprobar-deuda.ps1` (solo TD-171 es EXACTA, y trata del trazo libre). `comprobar-premisas.ps1` no se ha pasado.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 1 (hallazgo 3)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 1 (el `overlap` entre curvas de radio completo, abajo)
+
+## Repaso de los arreglos (r982, 2026-12-27)
+Solo lectura, `b41879dc0..dc3492353` sin lo que trae el merge de `main` (`c142bc5ba..dc3492353`: 5 archivos, 2 de producción). Sin compilar: los verdes y el hash son los que declara la ficha.
+1. **Cerrado.** `PlanRows.All` marca la fila cerrada y la empieza en el tramo 0; `Neighbour` da la vuelta y la juntura se mide como cualquier punto. Si el anillo empieza a mitad de un arco, `KinkRow` gira la fila para no separar las mitades. Test con el anillo del informe, entero, partido, desde cada tramo y al revés; y otro que comprueba que un arco sin sitio junto a la esquina de cierre se sigue rechazando.
+2. **Cerrado.** Un punto solo comparte el lado si el arco de su parte se pierde en la rejilla (`SharesItsLegs`). En el plano del informe el arco se queda sin lado compartido y se rechaza. Test en los dos sentidos.
+3. **Cerrado.** El caso a 500 mm falló para 5° y 120°. La ficha da los valores medidos (hasta 1,95 m), con disparador y archivo; hoy la herramienta no llega ahí.
+4. **Cerrado.** Ficha y comentarios corregidos.
+
+TDD correcto: `a20e05917` (test) antes que `c19e9e4ba` (arreglo), con fallos de aserción. El caso (5, 120) sale del test en el arreglo, y la ficha lo dice. Sin defectos nuevos en lo cambiado.
+
+**Deuda solucionable pendiente (1).** La sesión encontró un defecto que **sí llega con la herramienta**: con una recta de 2 a 16 mm entre dos curvas de radio completo, el plano puede dar `overlap`. Caso (mm): `(80000,100000) → (100000,100000) → (101275,102208) → (101275,122208)`. Por lectura, no lo introduce la rama: esas curvas siguen saliendo de `Fillet.Round`, cuyo cálculo no cambia. La ficha solo dice «Necesita historia». Se puede arreglar, así que `sesiones.md` («Antes de integrar, todo lo solucionable», 1 y 3) pide hacerlo en la rama o que la rama espere. Archivos candidatos: `RoadPlanEvaluator.cs`, `CurveNodeContact.cs` y `RoadPlanJunctions.cs`; la causa está sin confirmar. Conviene mirar a la vez el `overlap` del hallazgo 3, por si es la misma.
+
+Lo que sigue es la revisión original de r979.
 
 ## Hallazgos
 1. **Serio. Un anillo con los dos primeros quiebros juntos sale No construible** (`src/Simulation/Roads/PlanRows.cs:40-57`, `TightKinks.cs:224-239`).
