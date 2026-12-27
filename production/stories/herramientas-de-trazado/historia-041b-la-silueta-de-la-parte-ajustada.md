@@ -1,7 +1,7 @@
 # Historia 041b: La silueta discontinua de la parte ajustada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: sesion/r899-041b
 > **Última actualización**: 2026-12-27
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
@@ -67,3 +67,6 @@ Sin hallazgos.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 **Captura aceptada por el usuario el 2026-12-27** (`02-quiebro-90-cerca`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta la captura 02 el 2026-12-27.
