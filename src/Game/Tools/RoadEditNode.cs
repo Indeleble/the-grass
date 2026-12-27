@@ -101,6 +101,7 @@ public partial class RoadEditNode : Node3D
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _language = new LanguageSubscription(_catalogue, () => _languageChanged = true);
         _reason.AddThemeConstantOverride("outline_size", world.TextLook.CursorOutlinePx);
+        _reason.AddThemeStyleboxOverride("normal", BackingOf(world.TextLook.CursorOutlinePx));
         _drawing.Attach(new RoadEditDrawingSetup(world.Ground, world.Pieces, world.SampleStepM, world.Look, _catalogue));
         world.Input.Refused += Say;
         world.Input.ConfirmRequested += () => ConfirmRequested?.Invoke();
@@ -204,16 +205,24 @@ public partial class RoadEditNode : Node3D
         }
     }
 
-    // Kept whole inside the window, with its outline, which the size of the label does not count: the reasons are long.
+    // Over the panel the reason would mix with the texts of the buttons. Its margin leaves room for the outline, which
+    // the size of the label does not count.
+    private static StyleBoxFlat BackingOf(int marginPx)
+    {
+        var backing = new StyleBoxFlat { BgColor = Colors.Black };
+        backing.SetContentMarginAll(marginPx);
+        return backing;
+    }
+
+    // Kept whole inside the window: the reasons are long.
     private void FollowCursor(TrenchViewParameters look)
     {
         _reason.Visible = _written is not null && _pointer is not null;
         if (_reason.Visible)
         {
             _reason.Size = _reason.GetMinimumSize();
-            var outline = Vector2.One * look.CursorOutlinePx;
-            var room = GetViewport().GetVisibleRect().Size - _reason.Size - outline;
-            _reason.Position = (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(room).Max(outline);
+            var room = GetViewport().GetVisibleRect().Size - _reason.Size;
+            _reason.Position = (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(room).Max(Vector2.Zero);
         }
     }
 
