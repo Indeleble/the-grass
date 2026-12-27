@@ -1,12 +1,27 @@
 # Revisión previa: sesion/r1012-veg032 (historia vegetación 032, el verdor en la tarjeta)
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1013-previa-r1012 (solo lectura, Opus) · **Diff**: `main...sesion/r1012-veg032` (`f2bd943a7` test → `e5ad52b5c` feat → `6cca81e4f` docs)
+> **Repaso**: 2026-12-27, sesión r1020-repaso-r1012 (solo lectura, Opus), commits `9a089f3f8..ab9f8f1b5` sin la fusión de `main`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Dos hallazgos medios y dos menores; los cuatro se pueden arreglar ahora. El reparto de celdas es correcto y las llamadas a Godot son válidas. Los medios son de coste: hoy no se notan porque nadie da `TerrainBuildSource.Greenery`, pero saldrían en la 032b, que es la que mide.
+## Repaso de los arreglos
+| Hallazgo | Estado | Comprobación |
+|---|---|---|
+| 1 (2 MB por región) | **Cerrado** (`a5ed11eda`) | Una `Image` por capa, conservada; cada bloque pasa por `SetData` (512 bytes) y `BlitRect`. Origen, destino y array son `Rg8` sin mipmaps, y el bloque cae siempre entero dentro de su capa. `UpdateLayer` recibe la imagen de esa misma capa, con el lado de la creación. Sobran las copias `byte[]`. |
+| 2 (doble subida inicial) | **Cerrado** (032c: `9a089f3f8` test, `1b1ec3b7d` fix) | `Frame` vacía la cola justo tras `UploadSnapshot()`. |
+| 3 (imágenes sin liberar) | **Cerrado** | `Dispose` libera la textura, las imágenes de capa y la del bloque. `Array<Image>` no es `IDisposable`; la conversión a `Array` devuelve el array interno, no una copia (visto en el IL de `GodotSharp.dll` 4.7.2), así que el `using` suelta de verdad las referencias. |
+| 4 (fallo a medias) | **Cerrado** | La réplica se comprueba antes de crear nada en el motor. Si falla `CreateFromImages`, se liberan `layers` y las imágenes, incluso con capas sin crear; si falla el verde, `GreeneryFor` libera los caminos y relanza. |
+
+- **Vaciar la cola no pierde cambios**: `TakeEverythingReady` aplica a la réplica todas las publicaciones listas, y `Build` lee esa misma réplica, en la misma llamada. Lo que llega después marca la cola nueva (`Frame_AGrassChunkThatChangesAfterTheBuild_GoesUp`). `Clear` cambia el planificador, no la suscripción. Si `Build` lanza, la cola no se vacía.
+- **Tests y fichas**: los tests van antes que cada arreglo. El del reparto sigue recorriendo todos los texeles, margen incluido. La ficha 032c cumple su plantilla y sus criterios tienen test. `comprobar-historia.ps1` y `comprobar-deuda.ps1` sin avisos, `git diff --check` limpio y fusión con `main` sin conflictos. No se ha compilado ni ejecutado nada: el verde final es el que anota la ficha.
+- **Descartado, con motivo**: si `Build` falla más tarde (por ejemplo, falta el sombreador), las texturas nuevas de caminos y verde esperan al recolector. Ya pasaba con los caminos. El suelo viejo ya se ha retirado y `Frame` no reintenta la construcción, así que es una sola vez y con el valle ya sin dibujar: no se acumula.
+- **Para la 032b**: `ValleyView` debe dar `TerrainBuildSource.Greenery` además de `ValleyConsumers.Greenery`; si falta, la primera subida de verde da un error que lo dice. Su ficha aún no lo cita; la 032c, sí.
+- **Para la principal**: falta la fila de la 032c en `production/epics/vegetacion.md`.
+
+Lo que sigue es la primera revisión, sobre `6cca81e4f`; sus archivos y líneas son los de entonces.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1`, `comprobar-deuda.ps1 -Rama` y `comprobar-historia.ps1 -Rama`: sin hallazgos. `git diff --check`: limpio. La fusión con `main` no da conflictos.
