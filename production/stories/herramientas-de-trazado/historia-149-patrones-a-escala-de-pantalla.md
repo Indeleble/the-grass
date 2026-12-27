@@ -1,12 +1,72 @@
-# Historia 149: De lejos, los patrones de las marcas se siguen leyendo
+# Historia 149: De lejos, la línea «en cola» se sigue leyendo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Borrador · **Capa**: Presentación · **Tipo**: Visual
-> **Origen**: previa r924-141 (2026-12-27): los patrones van en metros del mapa y de lejos se vuelven un tinte liso
-> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Patrones a escala de pantalla»
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
+> **Estado**: Lista
+> **Capa**: Presentación · **Tipo**: Visual (con tests de la escala y del dato) · **Estimación**: S
+> **Origen**: previas r924-141 y r937-117 (2026-12-27): lo que va en metros del mapa no llega a un píxel de lejos
+> **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Requisitos visuales y sonoros», «Patrones a escala de pantalla» (tamaño y grosor mínimos en píxeles) y «Plano confirmado»
+> **Requisitos**: TR-trazado-007 · **ADR**: ADR-0017 (marcas de interfaz en el mundo, D9; aprobado)
+> **Cambia la simulación**: no
+> **Última actualización**: 2026-12-27
+
+## Contexto
+La sección de la especificación se reparte en tres historias: **149** (la escala de pantalla y la línea «en cola»), [149b](historia-149b-tramas-a-escala-de-pantalla.md) (tramas, contornos y silueta) y [149c](historia-149c-contorno-grueso-e-icono-de-lejos.md) (contorno grueso e icono cuando la trama no cabe). Hoy `QueuedPlanMarks` dibuja una línea de `0,25 × pattern_tile_m` a cada lado y un guion de `pattern_tile_m` (0,5 m y 1 m), sea cual sea el zoom.
+
+## Regla
+- Una sola escala para toda la pantalla: `f` = la menor potencia de 2, y nunca menor que 1, con `f × pattern_tile_m / mpp ≥ pattern_min_tile_px`, donde `mpp` son los metros por píxel en el suelo del centro de la vista (`CameraProjection.MetresPerPixel`). A potencias de 2 para que la trama no resbale al mover la cámara y solo se rehaga la malla al cambiar de escalón. [PREGUNTA: aplicada la recomendada — una escala por pantalla, no una por marca.]
+- Si la vista no corta el suelo delante de la cámara, se usa como distancia el plano lejano (`Camera3D.Far`). Es la guarda contra una escala infinita.
+- Solo cambia el grosor y el ritmo en pantalla; el eje dibujado no cambia («se ensancha el trazo en pantalla, no la geometría»).
+
+## Valor que va a data/
+| Clave (`data/game/tools/drawing.jsonc`, bloque `plan_view`) | Valor | Rango del esquema |
+|---|---|---|
+| `pattern_min_tile_px` | 12 [PREGUNTA: aplicada la recomendada — 12 px: línea «en cola» de 6 px, guion y hueco de 12 px] | 4–64 |
+
+Con 12 px y `pattern_tile_m` = 1, la escala sigue en 1 hasta que un píxel cubre más de 1/12 m: a 1080 px de alto y 50° de campo, unos 97 m. A la distancia inicial (150 m) ya vale 2, y a 1000 m vale 16. El dato es de presentación (`drawing*`): no entra en el hash.
 
 ## Criterios de aceptación
-- [ ] CA-H149-1: el rayado y los demás patrones de las marcas (plano, borrado, parte ajustada) tienen un tamaño mínimo en píxeles; de lejos, contorno grueso e icono, como pide la especificación. Incluye la línea «en cola» de caminos y zanjas, de ancho fijo de 0,5 m (`QueuedPlanMarks.cs`), que de lejos no llega a un píxel (previa r937-117).
-- [ ] CA-H149-2: capturas de cerca y de lejos revisadas por el usuario.
+**Con test**
+- [ ] CA-H149-1: la función de escala de `Presentation` da 1 con `pattern_min_tile_px × mpp ≤ pattern_tile_m` (también en el valor exacto); 2 justo por encima; 4 justo por encima del doble. En todos los casos con `f > 1`, el lado en pantalla queda en `[mín, 2 × mín)`.
+- [ ] CA-H149-2: la distancia al suelo del centro de la vista sale de la posición y la dirección de la cámara, la altura del suelo y una distancia máxima; si la dirección es horizontal o hacia arriba, o la distancia pasa de la máxima, da la máxima.
+- [ ] CA-H149-3: `pattern_min_tile_px` se carga de `drawing.jsonc` a `PlanViewParameters.PatternMinTilePx`; el esquema rechaza que falte, 3 y 65.
 
-## Pendiente para pasar a Lista
-Contar los archivos (afecta al menos a `PlanMaterials.cs`, `QueuedPlanMarks.cs`, la silueta de la 041b y `RoadEditMarksDrawing.cs` de la 141) y revisar la sección de la especificación. Espera a que la 141 esté integrada.
+**Con captura** (semilla 1, las mismas escenas de las capturas de la 117)
+- [ ] CA-H149-4: con una zanja y un camino confirmados en pausa, a distancia inicial (150 m) y muy alejada (unos 1000 m), la línea «en cola» se ve entera en las dos, y discontinua en los trazos de al menos tres guiones de largo; se compara con `05-vista-lejana-linea-fina.png` de la 117.
+- [ ] CA-H149-5: de cerca (unos 20 m) la línea mide lo de hoy (0,5 m de ancho, guiones de 1 m).
+
+**Sin test ni captura propia (lo comprueba la revisión)**
+- [ ] CA-H149-6: con la cola y el escalón quietos no se rehace la malla ni se reserva memoria por fotograma; la malla se rehace al cambiar la cola o el escalón, con o sin herramienta abierta.
+
+## Notas de implementación
+- `QueuedPlanMarks` guarda las líneas del último `Draw`, mira la cámara en `_Process` (`GetViewport().GetCamera3D()`) y redibuja si cambia `f`. `RoadToolNode` y `TerrainToolNode` no cambian.
+- La altura del suelo sale del `TerrainHeightSampler` que ya recibe en `Attach`; `CameraNode` ya fija `Far` en cada fotograma. No hay cableado nuevo.
+- La función de escala es la que reutilizan la 149b y la 149c.
+
+## Fuera de alcance
+- Tramas del plano, marcas de Editar y silueta (149b); contorno grueso e icono (149c).
+- Chevrones, punteados de relleno, rayado de corte y de "respetar caminos": aún no se dibujan; quien los dibuje usa la misma escala.
+
+## Archivos (5 de producción)
+- `src/Presentation/Tools/ScreenPattern.cs` (nuevo: escala y distancia al suelo)
+- `src/Game/Tools/QueuedPlanMarks.cs`
+- `src/Content/PlanViewParameters.cs`
+- `data/game/tools/drawing.jsonc`
+- `data/game/tools/drawing.schema.json`
+- Tests: `ScreenPatternTests.cs` (nuevo, `Presentation.Tests`) y `PlanViewDataTests.cs`.
+
+## Dependencias
+141 y 117, `Hecha`. Antes que 149b y 149c.
+
+## Evidencias
+**Exigido**: test antes que la implementación (CA-H149-1 a 3) y capturas revisadas por el usuario (CA-H149-4 y 5).
+**Fallo inicial**: —
+**Verde final**: —
+
+## Revisión de código
+—
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
