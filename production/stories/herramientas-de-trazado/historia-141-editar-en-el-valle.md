@@ -1,6 +1,6 @@
 # Historia 141: En el valle: clic, resaltado, Supr y lo marcado rayado
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (140, 145); preparada el 2026-12-26: pasa a `Lista` al integrarlas · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (140, 145 y 148 integradas el 2026-12-27) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Origen**: r417 H4 (pantalla de Editar)
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 3, 15 y Requisitos visuales · **ADR**: ADR-0017 (aprobado); ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game · **Visible**: sí.
