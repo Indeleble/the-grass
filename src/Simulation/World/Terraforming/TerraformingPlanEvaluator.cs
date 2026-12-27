@@ -220,8 +220,8 @@ internal sealed class ResolvedPlan
             (TerraformingAction.Excavate, TerraformingForm.Line) => stroke => Dig(stroke, terrain, levels),
             (TerraformingAction.Fill, TerraformingForm.Area) => stroke => Raise(stroke, terrain, levels),
 
-            // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (002
-            // and later); until then they are not evaluated]
+            // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own
+            // stories; until then they are not evaluated]
             _ => throw new NotSupportedException($"{plan.Action} by {plan.Form} is not evaluated yet."),
         };
         var resolved = strokes.Select(resolve).ToList();
