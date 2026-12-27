@@ -40,7 +40,7 @@ internal sealed class TerrainHarness
     private DeferredExecutor? _held;
 
     // With no batter reach by default, so that the region of a small map says which chunks the band itself takes.
-    public TerrainHarness(bool holdTheView = false, double batterReachM = 0, int pointSpacingMm = 1000)
+    public TerrainHarness(bool holdTheView = false, double batterReachM = 0, int pointSpacingMm = 1000, bool fill = false)
     {
         Plan = new ToolPlan(pointSpacingMm);
         _registry.Register(new FakePublisher(PublishTheWorld));
@@ -68,9 +68,18 @@ internal sealed class TerrainHarness
                 return executor;
             },
         };
-        var tool = new TerrainTool(Plan, Trench, Selector.Options(ToolKind.Terrain));
+        var options = Selector.Options(ToolKind.Terrain);
+        Fill = fill
+            ? new FillOptions(Plan, FillLimits, _ => Level / (double)Elevation.UnitsPerMetre, () => options.SubTool)
+            : null;
+        var tool = new TerrainTool(Plan, Trench, options) { Fill = Fill };
         Controller = new TerrainPlanController(tool, Capture, Orders, world);
     }
+
+    public static FillLimits FillLimits { get; } = new(HeightStepM: 0.01, MinAreaM2: 16, MinWidthM: 4);
+
+    /// <summary>Null unless the harness was asked to mount the fill.</summary>
+    public FillOptions? Fill { get; }
 
     public CaptureBuilder Capture { get; } = new(Shape, Margin, FillDepths);
 
@@ -125,6 +134,24 @@ internal sealed class TerrainHarness
         Plan.FinishStroke();
     }
 
+    // A square of 10 m; with `raise` steps of a centimetre over the level it starts with.
+    public void DrawArea(double fromX = 40, double z = 41, int raise = 1, bool finish = true)
+    {
+        Plan.PlacePoint(fromX, z);
+        Plan.PlacePoint(fromX + 10, z);
+        Plan.PlacePoint(fromX + 10, z + 10);
+        Plan.PlacePoint(fromX, z + 10);
+        for (var step = 0; step < raise; step++)
+        {
+            Fill!.Raise();
+        }
+
+        if (finish)
+        {
+            Plan.FinishStroke();
+        }
+    }
+
     public void Publish()
     {
         _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = AllChunksRegion });
@@ -155,6 +182,26 @@ internal sealed class TerrainHarness
         Evaluator.Evaluate(plan, LastReaders!, evaluation);
         return Evaluator.CommandOf(plan, LastReaders!, evaluation.OrderFingerprint);
     }
+
+    /// <summary>The command a fill of those areas would give over the capture last asked about.</summary>
+    public ConfirmWorkOrderCommand CommandOfAreas(params (ImmutableArray<Mm2> Points, int Level)[] areas)
+    {
+        var plan = new TerraformingPlan(
+            TerraformingAction.Fill,
+            TerraformingForm.Area,
+            [.. areas.Select(area => new TerraformingStroke(area.Points, 0, area.Level))]);
+        var evaluation = new PlanEvaluation();
+        Evaluator.Evaluate(plan, LastReaders!, evaluation);
+        return Evaluator.CommandOf(plan, LastReaders!, evaluation.OrderFingerprint);
+    }
+
+    public static ImmutableArray<Mm2> Square(int fromXMm = 40_000, int zMm = 41_000) =>
+    [
+        new Mm2(fromXMm, zMm),
+        new Mm2(fromXMm + 10_000, zMm),
+        new Mm2(fromXMm + 10_000, zMm + 10_000),
+        new Mm2(fromXMm, zMm + 10_000),
+    ];
 
     public static ImmutableArray<Mm2> Stroke(int fromXMm = 40_000, int zMm = 41_000) =>
         [new Mm2(fromXMm, zMm), new Mm2(fromXMm + 10_000, zMm)];

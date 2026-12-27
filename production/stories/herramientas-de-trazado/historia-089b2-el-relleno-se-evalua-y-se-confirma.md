@@ -1,11 +1,11 @@
 # Historia 089b2: El relleno se evalúa y se confirma, y el plano pendiente también desde otra subherramienta
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 089b1)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r971-089b2
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r952: ficha nueva, segunda parte de la 089b)
 
@@ -58,7 +58,12 @@ Nada. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Tools.TerrainPlanController|FullyQualifiedName~Tools.TerrainToolFeed"`, con solo la firma `TerrainTool.Fill`: 17 con error, 55 superados.
+- CA-1 `TwoAreas_AreSentAsOneFill_EachWithItsLevel`: `Assert.True() Failure / Expected: True / Actual: False` (`HasEvaluatedPlan` con un área).
+- CA-5 `ChangedWithAnotherSubTool_IsAskedAgain`: `Expected: 2 / Actual: null`.
+- CA-4 `TheDeclaredRegion_HoldsTheInsideOfAnArea`: `Assert.Contains() Failure: Item not found in collection`.
+- CA-7 `AWaitingPlanOfAnotherClass_DoesNotHoldBackOneOfTheSame`: `Expected: [Fill, Fill] / Actual: [Fill, Fill, Excavate]`.
+- CA-8 `AQueuedArea_GivesItsClosedOutline`: `Assert.Single() Failure: The collection was empty`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

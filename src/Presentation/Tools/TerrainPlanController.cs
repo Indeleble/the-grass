@@ -26,7 +26,11 @@ public sealed record TerrainToolWorld(
 }
 
 /// <summary>What the terrain tool holds of the player: the plan, the trench options and the sub-tool.</summary>
-public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOptions Options);
+public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOptions Options)
+{
+    /// <summary>The options of the areas to fill; null while the game has not mounted them.</summary>
+    public FillOptions? Fill { get; init; }
+}
 
 /// <summary>
 /// Joins what the terrain tool needs to show and confirm a trench (story 088b): it turns the strokes of the plan into a
