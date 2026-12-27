@@ -1,0 +1,63 @@
+# Historia 089b0: Un área que se cruza a sí misma se parte en piezas simples
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Lista
+> **Capa**: Base (función pura de geometría)
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-27 (r952: recupera la 102, retirada el 2026-12-24, contra `5ef472044`)
+
+## Contexto
+**Origen**: M5 y M6 de `production/informes/revisiones/previa-r743-fichas-rejilla.md`. El área de Rellenar se dibuja como la forma trazada (D37) y un área cruzada se admite: hay que saber qué trozos cubre y cuánto mide. La usan la [089b1](historia-089b1-cada-trazo-de-terreno-sabe-con-que-se-dibujo.md) (superficie mínima) y la [089b3](historia-089b3-el-area-a-rellenar-se-dibuja.md) (dibujo).
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 18 y «La rejilla nunca se ve» (D37). Sin CA propio en `pruebas.md`.
+**Requisitos**: TR-trazado-007. **ADR**: ADR-0016 (aprobado), D2 y D5.
+**Ensamblado**: Simulation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (`5ef472044`)
+- `GridResolve.ShapeCells` (`src/Simulation/Geometry/GridResolve.cs:26`) rellena con la regla par-impar, «also for a polygon that crosses itself» (`:20-21`). `Predicates.Locate` (`src/Simulation/Geometry/Predicates.cs:38`) usa la misma regla: es la referencia de «dentro».
+- `EarCutting` solo corta anillos simples (`src/Presentation/Tools/PlanPieceMesh.cs:320-325`); si no lo son, `PlanMesh.Failure` lo dice.
+- `PieceSetBuilder.BorderOf` (`src/Presentation/Tools/TrenchMarks.cs:134-139`) quita del borde el lado que dos piezas recorren en sentidos opuestos.
+- No hay ninguna función que parta un polígono por sus cruces.
+
+## Criterios de aceptación
+`SimplePieces.Of(polígono)` (nombre orientativo) devuelve anillos de `Mm2` que cubren exactamente lo que da la regla par-impar. Cada anillo es simple y gira como los de `StrokeBand.Outline` (producto vectorial positivo, `StrokeBand.cs:36`). Dos piezas no se solapan: se tocan en un punto o comparten lados enteros, con los mismos dos vértices y en sentidos opuestos. Los cortes van entre vértices del trazo o cruces.
+- [ ] CA-H089b0-1: un cuadrado y una L, en los dos sentidos, dan un anillo con los mismos vértices y el giro pedido. Test antes (la firma compila y devuelve vacío; falla `Assert.Single(pieces)`).
+- [ ] CA-H089b0-2 (pajarita): (0, 0), (20 m, 0), (0, 20 m), (20 m, 20 m) da dos triángulos que solo comparten (10 m, 10 m); suman 200 m².
+- [ ] CA-H089b0-3 (estrella de cinco puntas de un tirón): cinco triángulos; el pentágono central no está en ninguna pieza.
+- [ ] CA-H089b0-4 (hueco): (0, 0), (30 m, 0), (15 m, 40 m), (10 m, 5 m), (20 m, 5 m), (20 m, 15 m). Un solo cruce, en (10,4 m, 7,8 m). (16 m, 8 m) no está en ninguna pieza; (16 m, 3 m) está en exactamente una; las áreas suman 388,5 m² (450,5 − 62); todo lado que no está sobre el trazo lo tiene también otra pieza, en sentido opuesto.
+- [ ] CA-H089b0-5 (propiedad, sobre los casos 1 a 4): en una malla de puntos cada 500 mm, un punto a más de 2 mm de todo lado está en exactamente una pieza si `Predicates.Locate` lo da dentro, y en ninguna si fuera (los cruces se redondean al milímetro).
+- [ ] CA-H089b0-6 (degenerados): menos de tres vértices, todos en línea, vértices repetidos o un lado que vuelve sobre el anterior no lanzan excepción ni dan piezas de área cero.
+- [ ] CA-H089b0-7 (superficie): una segunda función da la superficie par-impar en mm² (`long`), suma de las piezas: 200 m² en la pajarita, donde la fórmula del polígono daría 0, y 388,5 m² en el caso del hueco.
+- [ ] CA-H089b0-8 (determinismo): la misma entrada da las mismas piezas en el mismo orden; ningún orden sale de recorrer un `Dictionary` o un `HashSet`.
+- [ ] El coste puede ser cuadrático en los lados (son clics del jugador); un comentario lo dice.
+
+## Archivos
+Producción: 1 (≤ 5).
+- src/Simulation/Geometry/SimplePieces.cs (nuevo)
+
+Tests: `tests/Simulation.Tests/Geometry/SimplePiecesTests.cs` (nuevo).
+
+## Fuera de alcance
+Usarla; cambiar `ShapeCells`; unir áreas que se solapan (101).
+
+## Deuda
+`comprobar-deuda.ps1` (r952): ninguna EXACTA. CARPETA `src/Simulation/Geometry/`: varias en «Espera», ninguna de partir polígonos; se repasa al empezar.
+
+## Qué cambia en el hash, la huella y el soak
+Nada: ningún proceso de la simulación la usa. Sin soak. Al tocar `src/Simulation`, el punto del día 1 12:00.
+
+## Dependencias
+Ninguna; puede ir en paralelo con todas. Desbloquea: 089b1 y 089b3.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
