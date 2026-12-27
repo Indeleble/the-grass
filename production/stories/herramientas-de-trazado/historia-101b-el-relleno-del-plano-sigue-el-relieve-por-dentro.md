@@ -1,7 +1,7 @@
 # Historia 101b: El relleno del plano sigue el relieve también por dentro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-27; captura pendiente de la revisión del usuario)
+> **Estado**: Implementada (2026-12-27; captura `03` aceptada; pendiente el repaso de la revisión)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -16,14 +16,16 @@
 **Ensamblados**: Presentation.
 
 ## Criterios de aceptación
-- [ ] Ningún lado de un triángulo de la malla del plano es mayor que el paso de partición (más el redondeo al milímetro).
+- [ ] Ningún lado de un triángulo de la malla del plano es mayor que el paso de partición (más el redondeo al milímetro). En una pieza de más de unos 2 000 m² el paso interior crece con el área; el del contorno no.
 - [ ] La malla sigue sin solapes ni vértices colgados, también entre piezas vecinas, y el borde no cambia.
-- [ ] Una superficie grande (100 × 100 m) tiene entre 2 y 6 triángulos por m²: el coste crece con el área.
-- [ ] Captura `03` de la 101 repetida (la revisa el usuario): el relleno llega entero junto a la orilla.
+- [ ] Una pieza grande (100 × 100 m o 300 × 300 m) no pasa de unos 10 000 triángulos más los de su contorno (H2), y se calcula en el hilo de la vista previa en menos de 100 ms.
+- [ ] El refinado de una pieza tiene tope de puntos nuevos y se puede cancelar a medias (H4).
+- [x] Captura `03` de la 101 repetida (la revisa el usuario): el relleno llega entero junto a la orilla.
 
 ## Archivos
 - src/Presentation/Tools/PlanPieceMesh.cs
 - src/Presentation/Tools/PlanRefinement.cs (nuevo)
+- src/Game/Tools/RoadEditMarksDrawing.cs (H3)
 
 ## Fuera de alcance
 La altura a la que flota el plano (`PlanDrawing`).
@@ -40,9 +42,11 @@ Nada: solo dibujo.
 
 **Verde final** (r976, `c3169cc91`): build sin warnings, `dotnet format --verify-no-changes` limpio, rápidas 3101 + 10804 superadas, 0 fallos, 1 omitida. Lentas de `Tools` en Release en verde.
 
-**Coste** (Release, hilo de la vista previa): clic de 600 m, 48 ms (objetivo 100); clic sobre el plano de 600 m, 17 ms; área de 100 × 100 m, unos 220 ms la prueba entera. El refinado no se guarda en `PlanMeshCache`: se repite en cada trabajo para todas las piezas.
+**Coste** (Release, hilo de la vista previa): clic de 600 m, 48 ms (objetivo 100); clic sobre el plano de 600 m, 17 ms (medidas de antes de los arreglos). El área de 100 × 100 m, que daba 111 ms y 47 806 triángulos, queda bajo el objetivo (`ALargeAreaOf100M_IsMeshedInTheWorker_WithinItsObjective`). `PlanMeshCache` guarda el refinado de cada pieza. No está medida la subida en el fotograma.
 
-**Captura**: `production/informes/evidencias/herramientas-de-trazado-101/03-despues-zanjas.png`, repetida. Pendiente de la revisión del usuario: el relleno llega entero en todas las bandas, también junto a la orilla.
+**Arreglos H2-H4** (r976, `previa-r976-101.md`). Fallo inicial: tope, `Assert.False() Failure` (`PastItsCap`) y `No exception was thrown` (`ACancelledRefinement`); con un contorno de lados largos, `OutOfMemoryException` (no terminaba nunca). Áreas: `Range: (2500 - 10400) Actual: 47806`, `111,11 ms ... over 100 ms` y `TheSamePieces_AreNotRefinedAgain`: `Expected: 5 Actual: 0`. H3 es dibujo puro en `src/Game`, sin test. Verde final (`3053e3102`): build sin warnings, formato limpio, rápidas 3106 + 10804 (0 fallos, 1 omitida), lentas de `Tools` en Release 5 de 5.
+
+**Captura**: `production/informes/evidencias/herramientas-de-trazado-101/03-despues-zanjas.png`. Captura `03` aceptada por el usuario el 2026-12-27. No se repite: sus piezas son mucho menores de 2 000 m², y su malla no cambia con los arreglos.
 
 ## Revisión de código
 Pendiente de la revisión previa independiente.

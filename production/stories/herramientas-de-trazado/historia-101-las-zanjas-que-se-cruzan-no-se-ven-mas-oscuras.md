@@ -55,6 +55,8 @@ Nada: solo dibujo.
 
 **Verde final** (r976, `b024db47b`): `dotnet build` sin warnings, `dotnet format --verify-no-changes` limpio, `dotnet test TheGrass.sln --filter "Category!=Slow"`: 3059 + 10797 superadas, 0 fallos, 1 omitida. Sin lentas ni soak: solo dibujo en `src/Game`.
 
+**Captura `03` aceptada por el usuario el 2026-12-27.**
+
 **Qué debe mirar el usuario** (en `production/informes/evidencias/herramientas-de-trazado-101/`):
 | Captura | Qué mirar |
 |---|---|
