@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Tests.Water;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terraforming;
