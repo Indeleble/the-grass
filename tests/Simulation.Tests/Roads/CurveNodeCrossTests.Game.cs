@@ -45,7 +45,8 @@ internal sealed class CurveNodeGame
         Func<int, int, int>? heightAt = null,
         IRoadRulesReader? rules = null,
         Func<TerrainGrid, IRoadWorkOrders>? ordersOn = null)
-        : this(RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types), heightAt, rules, ordersOn)
+        : this(
+            RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, rules ?? RoadRulesOfData.Rules), heightAt, rules, ordersOn)
     {
     }
 
@@ -158,14 +159,20 @@ internal sealed class CurveNodeGame
     /// <summary>The network saved and loaded into a new game on the same ground (CU-19).</summary>
     public CurveNodeGame SavedAndLoaded()
     {
-        var writer = new CanonicalWriter();
-        ((ISavableState)Network).ExportState(writer);
-        var loaded = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types);
-        var context = new TypesLoadContext(Types);
-        ((ISavableState)loaded).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 1, context);
-        ((ISavableState)loaded).RebuildDerived(context);
+        var loaded = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, _rules);
+        LoadInto(loaded);
 
         return new(loaded, _heightAt, _rules, ordersOn: null);
+    }
+
+    /// <summary>The network saved and loaded over another one, which may have roads of its own.</summary>
+    public void LoadInto(RoadNetwork other)
+    {
+        var writer = new CanonicalWriter();
+        ((ISavableState)Network).ExportState(writer);
+        var context = new TypesLoadContext(Types);
+        ((ISavableState)other).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 1, context);
+        ((ISavableState)other).RebuildDerived(context);
     }
 
     private CommandOutcome Send<T>(T command)

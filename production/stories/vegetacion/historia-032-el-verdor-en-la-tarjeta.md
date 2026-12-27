@@ -1,7 +1,7 @@
 # Historia 032: El verdor llega a la tarjeta gráfica
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 031 (única dependencia; contrastada por r1003, 2026-12-27: 4 archivos; pasa a Lista al integrarla)
+> **Estado**: Lista (2026-12-27: 031 integrada; contrastada por r1003: 4 archivos)
 > **Capa**: Presentación
 > **Tipo**: Integración (el reparto en la textura, con test sin motor; el camino del motor se ve en la 032b)
 > **Estimación**: M

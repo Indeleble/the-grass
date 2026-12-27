@@ -28,7 +28,7 @@ Producción: 0. Tests: `tests/Simulation.Tests/Geometry/JunctionCostTests.cs`.
 - Las tablas de la épica y del registro de deuda: las actualiza la principal.
 
 ## Dependencias
-Depende de las historias 028 y 029 (`sesion/r691-079b`), que cambian la construcción de uniones que se mide: va después de integrarlas.
+Depende de las historias 028 y 029 (`sesion/r691-079b`), que cambian la construcción de uniones que se mide: va después de integrarlas. Tampoco se reparte antes de la [056b de herramientas](../herramientas-de-trazado/historia-056b-el-coste-de-las-piezas-de-un-arco.md) (previa r1019, 2026-12-27): la 056b toca `JunctionOverlap.cs`, que esta mide.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
