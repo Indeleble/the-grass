@@ -380,9 +380,9 @@ public partial class TerrainPlanControllerTests
     public void AfterConfirmingAndAfterDiscarding_TheNextTrenchKeepsTheOptions()
     {
         _game.Publish();
-        _game.Draw();
         _game.Trench.Widen();
         _game.Trench.Deepen();
+        _game.Draw();
         Controller.Frame();
 
         Controller.Confirm();
