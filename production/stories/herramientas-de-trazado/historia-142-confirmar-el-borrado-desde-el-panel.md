@@ -11,6 +11,8 @@
 - [ ] CA-H142-4: una orden rechazada dice su motivo en el panel, en inglés y en español.
 - [ ] CA-H142-5: Descartar con marcas pregunta antes (regla 7); aceptar las quita y conservar las deja.
 - [ ] CA-H142-6: capturas en los dos idiomas (panel, diálogo, antes y después) revisadas por el usuario, jugando el flujo entero.
+- [ ] CA-H142-7: si un tramo marcado pierde la marca, el panel lo avisa con cuántos (`PanelPlanState.LostMarks`, 145), en inglés y en español (CA-H133-11).
+- [ ] CA-H142-8: si cambia lo que se descarta mientras el diálogo de descartar está abierto (vuelve un plano o unas marcas), el diálogo se cierra sin descartar nada (previa r915-145, m1).
 
 ## Archivos (5)
 `src/Game/Tools/RoadToolSession.cs`, `ToolPanel.cs`, `ToolPanel.tscn` (solo si el desglose no cabe en el diálogo que ya hay), `data/locale/en/tools.po`, `data/locale/es/tools.po`. La lógica está en la 145 y los textos del rechazo en la 147. `RoadEditNode.cs` no cambia: ya publica la petición de confirmar (CA-H141-5) y `RoadToolSession` ya lo tiene. Si el desglose cabe en la pregunta del diálogo, son 4.
