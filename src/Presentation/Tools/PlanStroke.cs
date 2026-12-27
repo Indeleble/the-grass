@@ -22,6 +22,10 @@ public enum StrokeEnd
     End,
 }
 
+/// <summary>The width and depth a stroke was drawn with, when its tool gives them.</summary>
+/// <param name="Depth">In units of elevation.</param>
+public readonly record struct StrokeSize(int WidthMm, int Depth);
+
 /// <summary>A finished stroke of a plan, in whole millimetres (ADR-0016 D2).</summary>
 /// <remarks>Compared by reference: two equal strokes of a plan are still two.</remarks>
 public sealed class PlanStroke
@@ -55,6 +59,9 @@ public sealed class PlanStroke
 
     /// <summary>One fewer than <see cref="Points"/> (none for a single point).</summary>
     public IReadOnlyList<PlanSpan> Spans { get; }
+
+    /// <summary>Null when the tool of the plan gives no size, and in a stroke of a single point.</summary>
+    public StrokeSize? Size { get; init; }
 
     public bool HasArcs => Spans.Any(span => span.IsArc);
 

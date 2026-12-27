@@ -1,7 +1,8 @@
 # Historia 100: Cambiar el ancho o la profundidad solo afecta a lo que se dibuja después (el plano)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r922-100
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -77,7 +78,9 @@ Hash y soak: nada (solo presentación; el soak no dibuja planos). El comando que
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con firmas que compilan y sin comportamiento): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolPlanTests|FullyQualifiedName~TrenchOptionsTests"` → 20 con error, 33 correctos. Por aserción, p. ej.:
+- `ToolPlanTests.APointWithTheSameSize_GoesOnTheStroke`: `Expected: StrokeSize { WidthMm = 2000, Depth = 10000 }  Actual: null`.
+- `TrenchOptionsTests.TheValuesInForce_SizeWhatIsDrawn`: `Assert.Single() Failure: The collection was empty` (no hay corte).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

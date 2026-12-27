@@ -19,6 +19,7 @@ public sealed class ToolPlan : IToolPlanSlot
     private readonly PlanContent _content = new();
     private readonly PlanHistory _history;
     private readonly long _minSpacingSquared;
+    private Func<StrokeSize>? _sizeSource;
 
     /// <param name="minPointSpacingMm">The least distance between two points of a stroke, which may be exactly this
     /// apart: the node spacing of the roads, or the point spacing of the terrain tool.</param>
@@ -30,6 +31,11 @@ public sealed class ToolPlan : IToolPlanSlot
         Strokes = _content.Strokes.AsReadOnly();
         CurrentStroke = _content.Current.AsReadOnly();
     }
+
+    /// <summary>
+    /// Gives the plan where to read the size of what is drawn next. A plan without one never sizes nor cuts a stroke.
+    /// </summary>
+    public void SizeStrokesWith(Func<StrokeSize> source) => _sizeSource = source;
 
     public IReadOnlyList<PlanStroke> Strokes { get; }
 
