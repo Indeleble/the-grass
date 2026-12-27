@@ -1,0 +1,56 @@
+# Historia 088d3b2: La presa se entiende antes de confirmarla (el botón Muro se enciende)
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Bloqueada (espera a la 088d3b1)
+> **Capa**: Presentación
+> **Tipo**: UI (con captura)
+> **Estimación**: S
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-27 (r1035: parte 2 de 2 de la [088d3b](historia-088d3b-muro-libre-en-el-valle.md))
+
+## Contexto
+La [088d3b1](historia-088d3b1-el-alzado-de-la-presa-montado.md) deja el alzado montado y el botón apagado. Aquí, **con todo ya usable**, se enciende Muro, se vuelve a medir el alzado cuando cambia el suelo, y se comprueba en el juego.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23. **Requisitos**: TR-terra-011, TR-trazado-010.
+**Ensamblados**: Game y Presentation (`ToolSelector`) · **APIs de Godot**: ninguna nueva
+
+## Criterios de aceptación
+- [ ] CA-H088d3-4 (en el juego): el botón Muro está encendido, AvPág y RePág cambian el alzado y la etiqueta, y la rueda de ancho no hace nada. Test antes: `ToolSelector` ya no da motivo de apagado para Muro.
+- [ ] CA-H088d3-2 (en el juego): con Muro y antes de confirmar, se ve el muro translúcido en alzado, de la coronación recta hasta el suelo, sin huecos debajo, también con el tramo fantasma hasta el cursor. Junto al cursor, la altura. Si una obra cambia el terreno con el plano y el cursor quietos, el alzado se vuelve a medir: `ValleyView` llama a `WallSight.Refresh()` cuando `ViewMirror.ChunkApplied` trae la capa `relief.Id`.
+- [ ] CA-H088d3-3 (en el juego): si el plano es No construible, el panel dice el motivo y el alzado sale con el color de no construible. Con `wall_too_high`, solo llevan ese color los paños que marca `WallProfile`, para que se vea cuál se pasa (D100).
+- [ ] CA-H088d3-5 (en el juego): con un plano de la otra clase (088d2, CA-3), el clic no añade punto, en los dos sentidos (plano de zanja con Muro y plano de muro con Excavar).
+- [ ] Hallazgo Z1 de [hallazgos-abiertos](../../informes/revisiones/hallazgos-abiertos.md) (en el juego): con el plano y el cursor quietos, una obra cambia el terreno bajo la banda (`TrenchSight`) y se mira si la banda sigue el suelo nuevo. Se prueba con un plano de zanja evaluado (dos puntos o más), con un solo punto colocado y con otra herramienta abierta. Se anota en Evidencias «confirmado» o «no reproducido», con los pasos. Si se confirma, se arregla en la misma rama, con test antes en Presentation. Llamar a `TrenchSight.Refresh()` no basta: con el mismo plano y la misma respuesta, `TrenchMarks.Of` da el mismo conjunto y `PlanDrawing.Redraw` no rehace la malla de unas piezas que son el mismo objeto; `Refresh()` tampoco vuelve a dar el fantasma. `TrenchSight` necesita un aviso de suelo cambiado, distinto del de idioma, tras el que `TakeDrawing()` da piezas nuevas (`TrenchMarks` olvida su último conjunto) y `TakeGhost` vuelve a dar el fantasma con el cursor quieto. `ValleyTools.cs` entrega el `TrenchSight` en `MountedTools` y `ValleyView.cs` lo avisa con la misma señal. Se comprueba en el juego que la banda y el fantasma se redibujan.
+- [ ] Captura (la revisa el usuario), semilla anotada: el alzado sobre el cauce antes de confirmar, y el agua embalsada después. Qué debe mirar: ¿se entiende sin explicación hasta dónde llegará el agua y que el muro apoya en el suelo?
+
+## La señal de suelo cambiado
+- Sin `WallSight.Refresh()` el alzado conserva el suelo anterior. `ValleyView.Start` tiene la réplica (`mirror` y `relief`): se suscribe a `mirror.ChunkApplied` después de `tools.Mount` y llama cuando la capa es `relief.Id` (como hace `SkirtStaleness`; es la misma réplica de la que mide `WallGround`). `Refresh()` solo levanta dos marcas, así que puede llamarse una vez por chunk; el `WallSight` llega en `MountedTools`. `TrenchSight.Refresh()` no sirve de modelo para la señal: `TerrainToolNode` solo lo llama al cambiar de idioma.
+- En la captura: al hacer clic, un paño demasiado alto del fantasma pasa a sin clase hasta que llega la respuesta.
+
+## Archivos
+Producción: 2 (5 si Z1 se confirma; ≤ 5), contados contra `main` (`996d3f915`) más los de la 088d3b1.
+- src/Game/Valley/ValleyView.cs (llama a `WallSight.Refresh()` con la capa de relieve de `ChunkApplied`)
+- src/Presentation/Tools/ToolSelector.cs (quita `Wall` de `NotMadeYet`)
+- Solo si Z1 se confirma: src/Game/Valley/ValleyTools.cs, src/Presentation/Tools/TrenchSight.cs y src/Presentation/Tools/TrenchMarks.cs (`PlanDrawing.cs` no cambia: ya rehace la malla con piezas nuevas)
+
+Si la comprobación en el juego pide cambiar la malla o el nodo de la 088d3b1, se arregla aquí mientras no pase de 5; con Z1 confirmado ya no queda margen y va en historia aparte. Tests: `ToolSelectorTests.cs` y `ToolSelectorTextsTests.cs` (usa `SubTool.Wall` como ejemplo de subherramienta apagada: cambiarlo por otra que siga apagada, `Terrace`); con Z1, además `TrenchSightTests.cs`.
+
+## Aviso
+Hoy **el muro construido no se dibuja**: el terreno publicado es la superficie (`TerrainPublisher.cs:82`) y el muro es una elevación aparte que solo lee la altura efectiva (el agua sí lo nota). La captura posterior a confirmar solo enseña el agua hasta que exista la 088d4b.
+
+## Dependencias
+- Depende de: [088d3b1](historia-088d3b1-el-alzado-de-la-presa-montado.md).
+- En serie con las que tocan `ValleyView.cs` (088d4b, herramientas 048, caminos 038).
+- Desbloquea: 088d4b.
+
+## Evidencias
+**Tipo**: UI (con captura) · **Exigido**: test antes en `ToolSelector` y captura revisada por el usuario.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+**Z1**:
+**Capturas**:
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
