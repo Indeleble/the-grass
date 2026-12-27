@@ -1,7 +1,7 @@
 # Historia 052a: La red de caminos guarda las piezas de sus uniones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (criterios revisados como `qa-tester` por r507, 2026-12-20; archivos y líneas recontados contra `main` en `9b27c417` por r759, 2026-12-24)
+> **Estado**: En curso (criterios revisados como `qa-tester` por r507, 2026-12-20; archivos y líneas recontados contra `main` en `9b27c417` por r759, 2026-12-24)
 > **Capa**: Base (estado derivado de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus: núcleo de caminos)
@@ -58,6 +58,8 @@ Publicarlas por trozo (052b); usarlas en el campo de distancias (023c); la cota;
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla (práctica 7) y **Verde final**.
+
+**Fallo inicial** (2026-12-27, con firmas vacías): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadNetworkPiecesTests" -m:1` → 24 con error, 5 superados. Fallan por aserción: `PiecesKeptByRandomEdits… seed 1, edit 2: missing Strip 1/0 …`, `PiecesInChunk… Assert.Single() Failure: The collection was empty`. Los 5 que ya pasan son los estados finales de CA-H052-1, que piden cero piezas.
 
 ## Dependencias
 - Depende de: 038 (Implementada, en `main`); 013a y 013b (Hechas). No espera a ninguna otra historia (la 060 está descartada). Criterios de núcleo revisados como `qa-tester` (r507).

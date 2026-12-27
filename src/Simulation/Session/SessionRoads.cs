@@ -38,7 +38,7 @@ internal sealed class SessionRoads
         _orders = terraforming.RoadWorkOrders;
         Rules = SessionRoadRules.From(game);
         Network = RoadNetwork.Create(
-            shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>());
+            shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>(), Rules);
         Planning = PlanningOf(game, states, shape);
         States = [Network];
         Publisher = new RoadNetworkPublisher(Network);

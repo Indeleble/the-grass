@@ -45,7 +45,8 @@ internal sealed class CurveNodeGame
         Func<int, int, int>? heightAt = null,
         IRoadRulesReader? rules = null,
         Func<TerrainGrid, IRoadWorkOrders>? ordersOn = null)
-        : this(RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types), heightAt, rules, ordersOn)
+        : this(
+            RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, rules ?? RoadRulesOfData.Rules), heightAt, rules, ordersOn)
     {
     }
 
@@ -160,7 +161,7 @@ internal sealed class CurveNodeGame
     {
         var writer = new CanonicalWriter();
         ((ISavableState)Network).ExportState(writer);
-        var loaded = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types);
+        var loaded = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, _rules);
         var context = new TypesLoadContext(Types);
         ((ISavableState)loaded).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 1, context);
         ((ISavableState)loaded).RebuildDerived(context);
