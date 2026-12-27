@@ -72,16 +72,7 @@ public partial class TerrainPlanControllerTests
     [Fact]
     public void TheDeclaredRegion_CoversTheWidthOfTheBand()
     {
-        var plan = new ToolPlan(1000);
-        var selector = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles());
-        selector.Select(ToolKind.Terrain);
-        var trench = new TrenchOptions(plan, TrenchOptionsTests.Limits);
-        var tool = new TerrainTool(plan, trench, selector.Options(ToolKind.Terrain));
-        var world = new TerrainToolWorld(
-            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0);
-        var controller = new TerrainPlanController(
-            tool, new CaptureBuilder(TerrainHarness.Shape, marginChunks: 0, fillDepths: 2),
-            new OrderTracker(new TerrainHarness.FakeInbox()), world);
+        var (plan, trench, controller) = RegionScene();
         for (var i = 0; i < 9; i++)
         {
             trench.Widen();

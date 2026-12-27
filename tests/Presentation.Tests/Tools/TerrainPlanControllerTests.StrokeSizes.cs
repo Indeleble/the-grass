@@ -141,6 +141,7 @@ public partial class TerrainPlanControllerTests
         Controller.Frame();
         var again = Send();
 
+        Assert.Equal(2, _game.Inbox.Submitted.Count);
         Assert.Equal(sent.Area.AsEnumerable(), again.Area.AsEnumerable());
         Assert.Equal(sent.Fingerprint, again.Fingerprint);
     }
@@ -149,16 +150,7 @@ public partial class TerrainPlanControllerTests
     [Fact]
     public void TheDeclaredRegion_HoldsAStrokeWiderThanTheOption()
     {
-        var plan = new ToolPlan(1000);
-        var selector = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles());
-        selector.Select(ToolKind.Terrain);
-        var trench = new TrenchOptions(plan, TrenchOptionsTests.Limits);
-        var tool = new TerrainTool(plan, trench, selector.Options(ToolKind.Terrain));
-        var world = new TerrainToolWorld(
-            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0);
-        var controller = new TerrainPlanController(
-            tool, new CaptureBuilder(TerrainHarness.Shape, marginChunks: 0, fillDepths: 2),
-            new OrderTracker(new TerrainHarness.FakeInbox()), world);
+        var (plan, trench, controller) = RegionScene();
         for (var i = 0; i < 9; i++)
         {
             trench.Widen();
@@ -173,6 +165,38 @@ public partial class TerrainPlanControllerTests
         }
 
         Assert.Contains(9, controller.DeclareRegion());
+    }
+
+    // CA-H100b-7: the region also holds the current width, for what is about to be drawn.
+    [Fact]
+    public void TheDeclaredRegion_HoldsTheCurrentWidth_WiderThanEveryStroke()
+    {
+        var (plan, trench, controller) = RegionScene();
+        plan.PlacePoint(40, 58);
+        plan.PlacePoint(50, 58);
+        plan.FinishStroke();
+
+        for (var i = 0; i < 9; i++)
+        {
+            trench.Widen();
+        }
+
+        Assert.Contains(9, controller.DeclareRegion());
+    }
+
+    private static (ToolPlan Plan, TrenchOptions Trench, TerrainPlanController Controller) RegionScene()
+    {
+        var plan = new ToolPlan(1000);
+        var selector = new ToolSelector(new ToolPlan(1000), plan, RoadToolInputTests.Profiles());
+        selector.Select(ToolKind.Terrain);
+        var trench = new TrenchOptions(plan, TrenchOptionsTests.Limits);
+        var tool = new TerrainTool(plan, trench, selector.Options(ToolKind.Terrain));
+        var world = new TerrainToolWorld(
+            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, TerrainHarness.Shape, 0);
+        var controller = new TerrainPlanController(
+            tool, new CaptureBuilder(TerrainHarness.Shape, marginChunks: 0, fillDepths: 2),
+            new OrderTracker(new TerrainHarness.FakeInbox()), world);
+        return (plan, trench, controller);
     }
 
     // CA-H100b-9
