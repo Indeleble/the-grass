@@ -87,6 +87,7 @@ public sealed class RoadToolFeed : ISimulationView
         _capture.Apply(publication);
         _controller.ReadOrders(publication);
         _controller.PublicationApplied(publication.ToolRegionChunks);
+        _edit?.PublicationApplied(publication, _capture.Roads);
         return true;
     }
 
