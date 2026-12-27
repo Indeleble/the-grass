@@ -1,63 +1,59 @@
 # Revisión previa de `sesion/r903-143` (herramientas 143)
 
-Fecha: 2026-12-27 · Sesión: r909-previa-r903 · Alcance: `git diff main...sesion/r903-143` (`ba76439ce`..`7efddce04`, 6 commits)
+Fecha: 2026-12-27 · Primera ronda: r909-previa-r903 (`ba76439ce`..`7efddce04`) · Repaso: r911-repaso-r903 (`c7de14a19`..`cbcb1ffa1`, 4 commits)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 2
 Deuda solucionable pendiente: 0
 
-El caso normal (T en un recto o en una curva, un comando) está bien. Los dos medios son casos límite de la geometría de `NodeMerge.cs`; el menor es de la ficha.
+M1 y M2 están arreglados en sus escenarios. El arreglo de M1 (que propuso la primera ronda) abre un caso nuevo, M4, y la decisión de CA-7 está escrita como más estrecha de lo que es, m5.
 
-## Filtro sin modelo
-- `comprobar-premisas.ps1` (en su worktree) y `comprobar-historia.ps1 -Rama`: sin hallazgos. `git merge-tree` con `main`: sin conflictos. Árbol limpio.
-- No he compilado ni pasado tests (lo pide el encargo). M1 y M2 salen de leer el código y de calcular aparte, en Python, una copia de `JointOf`, `NodeSide`, `AxisBranch.Of` y `SharedArc.Holds`. Falta verlos fallar en un test de C#.
+## Cómo se ha comprobado
+- Sin compilar (lo pide el encargo). El verde es el que anota la ficha: `NodeMergeTests` 82, `Roads` y rápidas de la solución, con `main` fusionada (`4a4bebcf2`).
+- `comprobar-historia.ps1 -Rama`: sin problemas. `git merge-tree` con `main`: sin conflictos. Test antes que los arreglos: sí.
+- La geometría se ha calculado con una copia en Python de `MergeAt`, `JointOf`, `NodeSide`, `AxisBranch.Of` y `SharedArc.Holds`. Reproduce M1 y M2 ya arreglados. M4 y m5 salen de ella: falta verlos fallar en C#.
 
-## Hallazgos
+## Hallazgos de la primera ronda
+- **M1 · medio · cerrado.** Tras una unión se repasan los dos extremos del tramo unido, y los que no pidió el comando solo se unen como arco. Su escenario deja un tramo en los dos órdenes. El bucle termina: cada vuelta quita un nodo.
+- **M2 · medio · cerrado.** `HasChord` limita la flecha de cada cuerda a 13 mm. El caso de la previa ya no se une, y en 24.000 esquinas al azar de 4° a 25° (lado corto de 4 a 5 m; el otro de 20, 60, 150 y 300 m) no hay ninguna unión falsa.
+- **m3 · menor · cerrado** en CA-4, paso 4, y en las excepciones de modo y sentido de CA-7. Lo que falta de CA-7 pasa a m5.
 
-### M1 · medio · en una curva, el orden de dos borrados decide si queda un nodo de más
-- `src/Simulation/Roads/NodeMerge.cs:31-40` (`MergeAt`): solo se repasan los nodos del comando, no los extremos del tramo recién unido.
-- Escenario: la curva de `TwoTeesOnACurve_InOneCommand_…` (1 km de radio, 8 cuerdas de 8 m), con una T en `axis[7]` y otra a media cuerda entre 6 y 7, borradas en **dos** comandos:
-  - primero la de `axis[7]`: sus dos lados tienen dos vértices y N queda a unos 21 mm de la recta: el nodo se queda. Después la otra: se une, pero nadie vuelve a mirar `axis[7]`. Quedan **dos** tramos;
-  - en el orden contrario queda **uno**.
-- Incumple CA-7 («en dos comandos, en los dos órdenes, coinciden […] nodos extremos») y desmiente la `[PREGUNTA]` 1, que dice que «el eje y los nodos no» dependen del orden. El nodo sobra para siempre: ningún borrado posterior lo mira, salvo que otra rama llegue a él y se borre.
-- Los tests no lo ven: el de dos órdenes en curva usa cortes separados por varias cuerdas; el de cortes contiguos usa un solo comando.
-- Arreglo: tras una unión **como partes de un mismo arco**, añadir a los pendientes los dos extremos del tramo unido, y unir allí solo si también son partes del mismo arco. Así no se quitan nodos de clic de un recto que nadie ha tocado. Test antes: ese escenario en los dos órdenes.
+## Hallazgos abiertos
 
-### M2 · medio · una esquina puede unirse como si fuera un arco
-- `NodeMerge.cs:110-114` (`JointOf`) y `SharedArc.Holds` (`KeepTo`): con dos ramas rectas que hacen esquina, si una tiene un vértice intermedio redondeado (`AxisBranch.Of` le lee una flecha de 1 mm), no se para en «esquina» y prueba el arco. `Holds` mira los vértices, pero no que las **cuerdas** sigan al arco.
-- Escenario calculado: T=(500000, 500000), P=(498482, 501315), N=(496962, 502630), X=(365659, 575153). Tramo T-P-N de 4 m (P lo dejó una T ya borrada) y tramo N-X de 150 m, con una esquina de unos 12° en N. Al borrar la rama de N, `Holds` acepta un arco de 375 m de radio y los une. Una cuerda de 150 m se separa unos 7,5 m de ese arco; el muestreo admite 10 mm.
-- En un sorteo de lados cortos de 4 a 5 m y esquinas de 4° a 25° salieron uniones falsas con el otro lado de 150 m (hasta 12°) y de 300 m (hasta 24°); con 60 y 100 m, ninguna. Es raro, pero posible en el juego.
-- Incumple CA-4, paso 2 («se queda si hacen esquina»). La esquina queda dentro de un tramo: `RoadPlanLimits.KinkReasonsOf` la da por `min_radius`, así que mover después un extremo de ese tramo se rechaza siempre, y ya no se puede borrar un solo lado.
-- Arreglo: que `KeepTo` exija además que cada cuerda se separe del arco `ArcSampling.ToleranceMm` como mucho (cuerda² / 8R, con el margen del redondeo). Test antes con esas coordenadas; los de T en curva deben seguir en verde.
+### M4 · medio · el repaso de extremos quita el nodo entre un recto corto y una curva, que nadie ha tocado
+- `src/Simulation/Roads/NodeMerge.cs:46-59` (`MergeOne`) y `SharedArc.KeepTo`. Un recto de longitud a, tangente a un arco de radio R, acaba a a²/2R del arco. Si son 10 mm o menos, pasa por ser parte de él.
+- Escenario: recto de (160000, 200000) a N=(200000, 200000); curva desde N de 1 km de radio, 8 cuerdas de 8 m, hacia +Z; una T en el recto en Q=(197000, 200000) y otra en la curva en P=(231995, 200512). Nadie toca N.
+  - Borrar P y después Q: N desaparece y quedan 160000-**Q** y **Q**-final de la curva. Q ya no se une.
+  - Borrar Q y después P, o los dos a la vez: quedan 160000-**N** y **N**-final, que es lo correcto.
+- Sin T en el recto también pasa: un recto suelto de 3 m antes de la curva queda dentro de ella al borrar P.
+- Alcance calculado: con el lado recto de 2,1 m (el mínimo entre nodos es 2 m), algunas orientaciones desde 200 m de radio y todas desde 300 m; con 3 m, desde 400 y 600 m; con 4,4 m, a 1 km.
+- Incumple CA-4 (el nodo entre recto y curva se queda y la curva se borra sola) y CA-7. Antes de `af0311dc7` no pasaba: N no se miraba.
+- Arreglo: en un nodo que no pidió el comando, exigir que el extremo del lado de dos vértices no quede **por fuera** del arco más que el redondeo (3 mm). El corte a media cuerda cae siempre por dentro y el recto tangente siempre por fuera, así que M1 sigue arreglado (comprobado en su escenario). Eso lo reduce, no lo elimina: con 2,1 m aún pasa a veces a 400 m y casi siempre desde 600 m; con 3 m, a veces desde 600 m. Para acotarlo más, medir contra el arco ajustado solo con los vértices del otro lado. Lo que quede por debajo del redondeo se escribe como excepción en CA-4 y CA-7.
+- Test antes: ese escenario en los dos órdenes y en un comando, y el recto suelto de 3 m.
 
-### m3 · menor · la ficha da por cumplido lo que las `[PREGUNTA]` exceptúan
-- CA-4 está marcado con «dos arcos tangentes distintos, en S […] ya cortados […] (se quedan los cuatro casos)», y la `[PREGUNTA]` 2 admite que algunos se unen. No es solo «radio parecido»: con una cuerda de unos 10 mm de flecha a cada lado, se unen hasta una relación de radios de unas 2,8 veces (sale igual de la fórmula y del cálculo).
-- CA-7 está marcado con «coinciden […] sentido […] modo en planta», y la `[PREGUNTA]` 1 lo exceptúa.
-- Arreglo: escribir las dos excepciones dentro de CA-4 y CA-7, corregir «radio parecido» y, tras M1, revisar la frase sobre los nodos.
+### m5 · menor · CA-7 y su `[PREGUNTA]` dicen que el orden solo cuenta en un recto con quiebro, y no es así
+La frase «en una curva el eje y los nodos no dependen del orden» es falsa, aparte de M4:
+1. **S o dos radios (CA-4, paso 4).** Con T en N y a una cuerda a cada lado (Q y P): si se borra primero la de N, N se une y **se quedan Q y P** para siempre; si se borran antes Q y P, se queda solo N. En una S pasa en todas las orientaciones probadas (radios de 100 y 100, 150 o 250 m, y de 300 y 300 m). También al borrar las tres en un comando cuando N tiene el id menor. Por eso «se pierde poder borrar cada curva sola» se queda corto: sobran dos nodos y los límites de las curvas se mueven una cuerda.
+2. **Recto y curva con una T a media primera cuerda.** Mismo efecto con 600 m (cuerdas de 5 mm de flecha) y 1 km (3 y 5 mm). El paso 4 no lo cita: habla de T en las dos curvas.
+3. **El propio recto.** El texto da un solo sentido («se queda si algún lado tiene dos vértices»). También ocurre el contrario: quiebro de 0,1° con lados de 50 m y otra T a 2,1 m; si se borra primero la del quiebro, se une (los extremos están cerca y N queda a menos de 10 mm de su recta); si se borra después, se queda.
 
-## Las cinco `[PREGUNTA]`
-1. **CA-7, modo y sentido:** aceptable. El resultado es determinista y el modo en planta no cambia la geometría. Lo que dice de los nodos es falso hoy (M1).
-2. **Curvas en S:** aceptable con el límite bien escrito (m3). Con radios iguales los tres puntos están alineados: esos dos tramos solos no permiten distinguirla de un recto. Hace falta una T a una cuerda de N a **cada** lado y otra en N. El trazado no cambia; se pierde poder borrar cada curva sola en ese punto.
-3. **«Los otros dos extremos» son los de las ramas:** correcta; con los de los tramos, un arco lejano impediría unir un recto, contra CA-2.
-4. **Recto en diagonal a 3 mm:** correcta para el recto, pero no se aplica a la esquina: es la entrada de M2.
-5. **Repasar mientras alguno se una:** correcta y termina siempre (cada vuelta quita al menos un nodo). Se queda corta entre comandos (M1).
+Arreglo: escribir los tres casos en CA-7, en CA-4 (paso 4) y en la `[PREGUNTA]`. Basta el texto: ver el juicio siguiente.
+
+## Juicio de la decisión de CA-7
+**La regla es aceptable; su descripción, no.** No volver a mirar un nodo de recto con quiebro suave es correcto: la red no guarda si alguien lo puso con un clic, y unirlo al repasar quitaría nodos que el jugador no ha tocado (`TheNodesOfClicksBesideAMerge_Stay` lo guarda). El resultado es determinista, el trazado no cambia y lo peor es un nodo de más o de menos. Los casos 1 y 2 de m5 tienen la misma causa: con cuerdas (TD-495) no se distingue un recto de una curva. Se aceptan igual si están escritos. M4 no entra en esta decisión, porque quita un nodo que puso el trazado.
+
+## Las otras `[PREGUNTA]`
+- Extremos de las ramas, recto en diagonal a 3 mm y repaso mientras alguno se una: correctas.
+- Que se una el nodo entre dos arcos iguales y tangentes ya en cuerdas: correcta, son un solo arco.
 
 ## Determinismo, guardado y hash
-- **Determinismo:** nodos por id ascendente; `ToLookup` y conjuntos solo se consultan; raíz por `DetMath`, distancias a la recta en `Int128`. Sin azar ni reloj.
-- **Guardado:** no hay columnas ni formato nuevos. El unido usa `AddSection`, `Replace` y `Transition`; los viejos quedan `Replaced` y sin reemplazo apuntado. `AMerge_RepeatedOrSavedAndLoaded_…` guarda antes y después de unir.
-- **Hash:** cambia solo tras borrar o cancelar, como se espera. SimCli no envía esos comandos: el del día 1 a las 12:00 sigue en `1622e6deff71784a` según la ficha. No hace falta renovar la línea base.
-- **Orden de `Apply`:** la unión va antes de `LayNeighbours`, y `Leaving` se calcula antes de tocar la red. El unido nace `Built`, así que no pide encargo.
-
-## Choque con `main` (079, 079c, 041b)
-- **De texto, ninguno. De comportamiento, no veo ninguno,** pero hay que comprobarlo. La 079 hace que el plano mande un tramo por cada par de nodos: sus nodos de curva conservan la flecha en el trazo y el paso 1 de CA-4 los respeta. Un nodo de clic en un recto se une al borrar su rama, como pide CA-1.
-- La rama no usa lo que cambió la 079 en `RoadPlanTopology` y `RoadPlanJunctions`, salvo a través de `LayNeighbours`. La 041b es solo de presentación.
-- **Sí hay que hacer `git merge main` en la rama y probar, antes de integrar:** `CurveNodeBesideACrossingTests.LooseEnds.cs` (cambiado aquí) pasa por el evaluador nuevo de `main`, y su verde es del código anterior. Pasar `Roads` (rápidas, y lentas en Release) y las rápidas de la solución.
-- Conviene un test nuevo con el plano de la 079: recto, curva y recto, una T en la curva y otra en su nodo inicial; al borrar las dos, quedan tres tramos.
+- `SortedSet` por id y `asked` solo para consultar; sin azar ni reloj; la raíz sigue en `DetMath`. Sin columnas nuevas.
+- El hash solo cambia tras borrar o cancelar. Según la ficha, SimCli sigue en `1622e6deff71784a` (día 1, 12:00) y `1ba03d3a9faf04ae` (24:00). No hace falta renovar la línea base.
 
 ## Deuda
-- TD-465 (EXACTA, filas muertas) no se puede pagar aquí: su destino es caminos 035, bloqueada por la 032. Esta historia añade dos filas muertas por unión; subir su prioridad al desbloquearla.
-- TD-495 (CARPETA, cuerdas en vez de arcos) es la causa de fondo de M1, M2 y la S. La rama no la introduce; añadir esta consecuencia a su entrada.
+- TD-465 (EXACTA, filas muertas): no se puede pagar aquí; su destino es caminos 035, bloqueada por la 032. Esta historia añade dos filas muertas por unión.
+- TD-495 (CARPETA, cuerdas en vez de arcos): causa de fondo de M4, m5 y la S. La rama no la introduce; la principal debe añadir esta consecuencia a su entrada.
 
 ## Para la principal
-- Editar todavía no borra en pantalla (133 pendiente): el jugador no llega hoy a estos casos. En la 133, una unión cambia el id de tramos que el jugador no marcó; CA-H133-11 ya cubre sus marcas.
-- La 138 depende de esta: que espere a que quede limpia.
+- M4 cambia lógica de `src/Simulation`: vía normal, no la corta. m5 es solo texto y puede ir en la misma ronda.
+- La 133 sigue pendiente: el jugador no llega hoy a estos casos. La 138 depende de esta: que espere a que quede limpia.
