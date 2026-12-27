@@ -13,7 +13,7 @@ namespace TheGrass.Game.Tools;
 /// <summary>
 /// The terrain tool in the valley while it excavates (story 088c): forwards the click and the Enter key to
 /// <see cref="RoadToolInput"/>, changes the depth and the width with their keys, draws what <see cref="TrenchSight"/>
-/// gives and, while the terrain tool rules the panel, writes the state of its plan in it. No rules here.
+/// gives (also with another tool open, story 096) and, while the terrain tool rules the panel, writes the state of its plan in it. No rules here.
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
@@ -268,7 +268,7 @@ public partial class TerrainToolNode : Node3D
             return;
         }
 
-        _drawing.Redraw([.. drawing.Marks], drawing.Pieces, ghost: false);
+        _drawing.Redraw([.. drawing.Marks], drawing.Pieces, ghost: false, drawing.IsPending);
         for (var index = 0; index < drawing.Warnings.Count; index++)
         {
             ShowWarning(world, index, drawing.Warnings[index]);

@@ -85,9 +85,10 @@ public sealed class TerrainPlanController
 
     public bool HasEvaluatedPlan => Excavates && !Strokes().IsEmpty;
 
-    /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
+    /// <summary>The answer to the plan as it is now, with any sub-tool: the plan is drawn also outside the excavation,
+    /// where it is not asked about again. Null while it is not here.</summary>
     public PreviewResult? View =>
-        HasEvaluatedPlan && _seen.Current is { } answer && answer.Version == Plan.Version ? answer : null;
+        !Strokes().IsEmpty && _seen.Current is { } answer && answer.Version == Plan.Version ? answer : null;
 
     /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
     public ConfirmationOutcome? Outcome => _confirmation.Outcome;
@@ -117,10 +118,11 @@ public sealed class TerrainPlanController
         _seen.Collect();
     }
 
-    /// <summary>Takes the revalidation of a confirmed plan and the orders that came back: what the frame of a closed
-    /// tool still does.</summary>
+    /// <summary>Takes the revalidation of a confirmed plan, the orders that came back and an answer on its way when the
+    /// tool was left: what the frame of a closed tool still does.</summary>
     public void PollConfirmation()
     {
+        _seen.Collect();
         _confirmation.Poll();
         Cancellation.Poll(Plan.Version);
     }
