@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/vegetacion-032b-la-orilla-reverdece
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-24
+> **Última actualización**: 2026-12-27
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), «Requisitos visuales»; «Fantasía del jugador»
@@ -71,7 +71,7 @@ LookOf_NoView_IsRefused
    Assert.Throws() Failure: No exception was thrown
    Expected: typeof(System.ArgumentNullException)
 ```
-**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3245 pasan; Simulation 11035 pasan y 1 omitido; 0 fallan. `dotnet format --verify-no-changes` limpio. Sin cambios en `src/Simulation`, `src/Content` ni `data/`: sin lentas, hash ni soak.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3285 pasan; Simulation 11037 pasan y 1 omitido; 0 fallan (tras los arreglos de la revisión previa y el `git merge main`). `dotnet format --verify-no-changes` limpio. Sin cambios en `src/Simulation`, `src/Content` ni `data/`: sin lentas, hash ni soak.
 
 **Cómo se han tomado las capturas** (rehechas todas tras la revisión previa, 2026-12-27). Godot desde la línea de órdenes (`--path src/Game --resolution 1920x1080 --disable-vsync -s <guion temporal>`), con cámara propia a 45° y celda de 2 m. Dos series: **camino real** (partida de la semilla `development` a 50x durante 150 s, hasta el día 4; la hierba sale por publicación → réplica → cola → textura) y **hierba de prueba** (partida en pausa, escrita directamente en las texturas de la tarjeta).
 
