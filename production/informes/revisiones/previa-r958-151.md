@@ -2,9 +2,11 @@
 
 Revisor: r959, solo lectura, 2026-12-27. Diff `main...sesion/r958-151`, punta `4301d896a`. Sin compilar ni pasar tests: build, formato y pruebas son los que declara la ficha.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `7fcc318ed` añade la aserción; 29 tests en verde según la sesión. Aprobada.
 
 El arreglo es correcto y cumple los tres criterios. Lo único abierto es un test que falta (una línea; cabe en la vía corta).
 
