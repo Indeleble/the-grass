@@ -1,7 +1,7 @@
 # Historia 032b: La orilla reverdece en pantalla
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 032 (contrastada por r1003, 2026-12-27: 4 archivos, 5 si hay que bajar la cuota; pasa a Lista al integrarla)
+> **Estado**: Lista (2026-12-27: 032 y 032c integradas; contrastada por r1003: 4 archivos, 5 si hay que bajar la cuota)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
