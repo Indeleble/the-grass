@@ -1,7 +1,7 @@
 # Historia 085: Al intentar confirmar un plano en rojo, la vista va al problema
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r983-085
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
@@ -15,18 +15,21 @@
 **Hoy**: `PlanConfirmation.Confirm` (`:103-112`) ya da `ConfirmationResult.Problems` con la posición de la primera parte en rojo (`Position`), y `TerrainPlanController` lo mismo (`StartOf`). Nadie usa esa posición. `CameraRig.FlyTo` existe (`Camera/CameraRig.cs:82`) y en `Game` solo se llama al montar la cámara (`CameraNode.cs:51`).
 
 ## Criterios de aceptación
-- [ ] CA-H085-1: con un resultado `Problems` con posición, la vista vuela a ese punto, en metros del mapa. Test en `Presentation.Tests` con un `CameraRig` o un destino falso; hoy falla.
-- [ ] CA-H085-2: cada confirmación rechazada mueve la vista una sola vez: el mismo resultado leído en fotogramas siguientes no la vuelve a mover (el jugador puede seguir moviéndose); confirmar otra vez sí.
-- [ ] CA-H085-3: vale para caminos y para zanja, con botón, Intro y segundo clic (los tres acaban en el mismo resultado).
-- [ ] CA-H085-4: con otros resultados, o sin posición, la vista no se mueve.
-- [ ] CA-H085-5: captura o vídeo revisado por el usuario: confirmar un plano en rojo mirando lejos de él.
+- [x] CA-H085-1: con un resultado `Problems` con posición, la vista vuela a ese punto, en metros del mapa. `AProblemWithAPosition_FliesThere_InMetresOfTheMap`, `WithARig_ThePivotEndsOnTheProblem`.
+- [x] CA-H085-2: cada confirmación rechazada mueve la vista una sola vez: el mismo resultado leído en fotogramas siguientes no la vuelve a mover (el jugador puede seguir moviéndose); confirmar otra vez sí. `TheSameOutcomeInLaterFrames_…`, `AnOutcomeHiddenAndShownAgain_…`, `ConfirmingAgain_FliesAgain`; en el juego, moverse tras el vuelo se respeta y el botón vuela otra vez.
+- [x] CA-H085-3: vale para caminos y para zanja, con botón, Intro y segundo clic (los tres acaban en el mismo resultado). `ARoadInRed_ConfirmedEitherWay_…` (los tres) y `ATrenchInRed_FliesToItsStroke` (botón e Intro: la zanja no tiene segundo clic, aplazado en la 088c).
+- [x] CA-H085-4: con otros resultados, o sin posición, la vista no se mueve. `AnotherResult_DoesNotMoveTheView`, `WithNoPositionOrNoOutcome_…`.
+- [ ] CA-H085-5: captura o vídeo revisado por el usuario: confirmar un plano en rojo mirando lejos de él. Capturas en `production/informes/evidencias/herramientas-de-trazado-085/`, **pendientes del usuario**.
 
 `[PREGUNTA: aplicada la recomendada: se vuela (con transición) y no se salta; todavía no hay ajuste de «reducir movimiento» en la partida]`
+`[PREGUNTA: aplicada la recomendada: con `Differs` la vista no se mueve, como dice CA-H085-4, aunque trae posición y la tabla de estados de la especificación dice «va al problema o marca la diferencia»]`
 
-## Archivos (3)
+## Archivos (4)
 - `src/Presentation/Tools/ProblemView.cs` (nuevo: de un resultado de confirmar a un vuelo, una vez)
 - `src/Game/Valley/CameraNode.cs` (expone el vuelo)
-- `src/Game/Valley/ValleyView.cs` (le pasa los resultados de las dos herramientas después de sus fotogramas, `:116-117`)
+- `src/Game/Valley/ValleyTools.cs` (entrega el feed del terreno al montar)
+- `src/Game/Valley/ValleyView.cs` (pasa los resultados de las dos herramientas después de sus fotogramas)
+- Tests: `tests/Presentation.Tests/Tools/ProblemViewTests.cs`, `RoadToolFeedTests.ProblemView.cs`
 
 ## Dependencias
 081a (en `main`). En serie con las historias que tocan `ValleyView.cs` (097, 115).
@@ -40,7 +43,8 @@ ConfirmingAgain_FliesAgain: Expected: 2  Actual: 0
 ARoadInRed_ConfirmedEitherWay_FliesToItsFirstSection(way: Button): Expected: [Tuple (40, 40)]  Actual: []
 ATrenchInRed_FliesToItsStroke(withEnter: False): Expected: [Tuple (40, 41)]  Actual: []
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: 3106 de Presentation y 10804 de Simulation (1 omitido), 0 fallos. `dotnet build` sin avisos y `dotnet format --verify-no-changes` limpio. Sin cambios en simulación ni datos: no hay lentas ni soak.
+**Captura** (2026-12-27, juego real con el MCP): un camino que se pisa a sí mismo («1 problema»), cámara alejada con el teclado (`1-antes-mirando-lejos.png`) e Intro (`2-intro-la-vista-va-al-problema.png`): el inicio del camino queda en el centro. No se probó en el juego el segundo clic ni la zanja en rojo (no salió una en rojo); los cubren los tests.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
