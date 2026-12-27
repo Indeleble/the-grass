@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1046-previa-r1041 (solo lectura, Opus) · **Diff**: `main...sesion/r1041-veg021b` (`c0b0d080e` y `9af7c19ca` test → `5e5253c0e` feat → `d700924b3` docs → `2d55bde4e` using → `f8ba5af65` docs)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-27, `c8e8852d3`): comentario del publicador corregido; coste anotado (arranque 6,52 ms, límite 15); el hallazgo 3 corregido en la ficha 021.
 
 Los tres hallazgos son menores, de texto o de evidencia, y caben en la vía corta. No he encontrado errores de comportamiento.
 
