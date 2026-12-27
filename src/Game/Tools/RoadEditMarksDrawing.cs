@@ -93,7 +93,12 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
     /// another than the roads. What is in the queue is always seen.</param>
     public void Show(RoadEditDrawing drawing, ToolKind? tool)
     {
-        FollowScale();
+        // With nothing to draw the ray of the scale is not cast. Before drawing, so nothing comes out with an old one.
+        if (drawing.Highlighted.Count + drawing.Selected.Count + drawing.Marked.Count + drawing.Queued.Count > 0)
+        {
+            FollowScale();
+        }
+
         _highlighted.Draw(drawing.Highlighted);
         _selected.Draw(drawing.Selected);
         _marked.Draw(drawing.Marked);
@@ -252,12 +257,16 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         {
             _mesh.ClearSurfaces();
             var mesh = PlanPieceMesh.Of(_setup.Pieces.Of(_drawn), _maxEdgeMm);
+            // Lifted more as the outlines widen: with vertices only at its edges, a wide band would sink into convex
+            // ground. The fill goes at their height, or from a slanted camera the outline would show on one side only.
+            // With no outline nothing is rebuilt on a new scale, so the height is the fixed one.
+            var liftM = (float)(LiftOverGroundM * (_outlines.Length > 0 ? _scale : 1));
             foreach (var part in mesh.Parts)
             {
-                DrawFill(mesh, part.Triangles);
+                DrawFill(mesh, part.Triangles, liftM);
                 foreach (var (widthM, material) in _outlines)
                 {
-                    DrawOutline(mesh, part.BorderLines, (float)(widthM * _scale), material);
+                    DrawOutline(mesh, part.BorderLines, (float)(widthM * _scale), liftM, material);
                 }
             }
         }
@@ -270,7 +279,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
         }
 
-        private void DrawFill(PlanMesh mesh, ImmutableArray<int> triangles)
+        private void DrawFill(PlanMesh mesh, ImmutableArray<int> triangles, float liftM)
         {
             if (_fill is null || triangles.IsEmpty)
             {
@@ -280,22 +289,21 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Triangles, _fill);
             foreach (var index in triangles)
             {
-                AddVertex(PointOf(mesh, index), LiftOverGroundM);
+                AddVertex(PointOf(mesh, index), liftM);
             }
 
             _mesh.SurfaceEnd();
         }
 
         // A band along the border, and a line in it so that it is seen from any distance.
-        private void DrawOutline(PlanMesh mesh, ImmutableArray<int> lines, float widthM, StandardMaterial3D material)
+        private void DrawOutline(
+            PlanMesh mesh, ImmutableArray<int> lines, float widthM, float liftM, StandardMaterial3D material)
         {
             if (lines.IsEmpty)
             {
                 return;
             }
 
-            // Lifted more as it widens: with vertices only at its edges, a wide band would sink into convex ground.
-            var liftM = (float)(LiftOverGroundM * _scale);
             _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Triangles, material);
             for (var at = 0; at < lines.Length; at += 2)
             {

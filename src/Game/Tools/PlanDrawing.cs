@@ -83,8 +83,14 @@ public partial class PlanDrawing : MeshInstance3D
             DrawMesh(mesh);
         }
 
-        FollowScale();
+        // With nothing drawn the ray of the scale is not cast.
+        if (!IsBlank)
+        {
+            FollowScale();
+        }
     }
+
+    private bool IsBlank => _marks.Count == 0 && _mesh.GetSurfaceCount() == 0;
 
     // Closing the tool or the game: what is asked is dropped, what runs is cancelled between its pieces and its token
     // source let go (story 063); back in the tree, the pieces are asked for again.
@@ -136,7 +142,14 @@ public partial class PlanDrawing : MeshInstance3D
             ShowLabel(mark);
         }
 
+        var wasBlank = IsBlank;
         _marks = marks;
+        // The scale was not followed while blank: it is taken before anything is drawn with an old one.
+        if (wasBlank && !IsBlank)
+        {
+            FollowScale();
+        }
+
         DrawSilhouette();
     }
 
@@ -183,8 +196,7 @@ public partial class PlanDrawing : MeshInstance3D
 
     private void AddSilhouetteVertex(System.Numerics.Vector2 metres, System.Numerics.Vector2 origin)
     {
-        // Lifted more as the dashes lengthen, so they do not sink into convex ground.
-        var height = _ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + (float)(SilhouetteLiftM * _scale);
+        var height = _ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + SilhouetteLiftM;
         _silhouetteMesh.SurfaceAddVertex(new Vector3(metres.X - origin.X, height, metres.Y - origin.Y));
     }
 
