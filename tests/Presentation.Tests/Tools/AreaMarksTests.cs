@@ -117,19 +117,33 @@ public class AreaMarksTests
             piece.Contour.Select(index => ghost.Vertices[index]));
     }
 
-    // CA-H089b3-4: the cursor on the vertex, or on the line of the two there are.
-    [Theory]
-    [InlineData(1, 5000)]
-    [InlineData(2, 9000)]
-    [InlineData(2, 5000)]
-    public void AGhostThatCoversNothing_IsEmpty(int vertices, int cursorX)
+    // CA-H089b3-4: the cursor on the only vertex.
+    [Fact]
+    public void AGhostOfOneVertexThatCoversNothing_IsEmpty()
     {
-        Mm2[] placed = [new(5000, 5000), new(15_000, 5000)];
-
         var ghost = new TrenchMarks(Shape).Ghost(
-            Fill([.. placed.Take(vertices)]), new Mm2(cursorX, 5000), PlanMarkClass.Unknown, FirstSideWidthMm);
+            Fill([Square[0]]), Square[0], PlanMarkClass.Unknown, FirstSideWidthMm);
 
         Assert.Empty(ghost.Pieces);
+    }
+
+    // CA-H089b3-4: what is traced does not go when the cursor is on a vertex, or on the line of the two there are.
+    [Theory]
+    [InlineData(15_000)]
+    [InlineData(9000)]
+    [InlineData(5000)]
+    public void AGhostOfTwoVerticesThatCoversNothing_IsABandOfTheLeastWidthByThem(int cursorX)
+    {
+        var ghost = new TrenchMarks(Shape).Ghost(
+            Fill([new Mm2(5000, 5000), new Mm2(15_000, 5000)]),
+            new Mm2(cursorX, 5000),
+            PlanMarkClass.Unknown,
+            FirstSideWidthMm);
+
+        var piece = Assert.Single(ghost.Pieces);
+        Assert.Equal(
+            [new(5000, 4000), new(15_000, 4000), new(15_000, 6000), new(5000, 6000)],
+            piece.Contour.Select(index => ghost.Vertices[index]));
     }
 
     // Within the millimetre the split points are rounded to.

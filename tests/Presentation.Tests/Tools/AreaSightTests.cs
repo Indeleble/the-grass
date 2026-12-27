@@ -167,6 +167,33 @@ public class AreaSightTests
         Assert.Empty(_sight.TakeGhost(At(10, 10))!.Pieces);
     }
 
+    // CA-H089b3-4: off the ground there is no cursor, and two vertices cover nothing yet.
+    [Fact]
+    public void WithoutCursor_AnAreaOfTwoVerticesStaysAsABandOfTheLeastWidth()
+    {
+        TraceTriangle(2);
+
+        var resting = _sight.TakeGhost(null);
+
+        Assert.NotNull(resting);
+        Assert.Equal(10_000, resting.Vertices.Max(vertex => vertex.X) - resting.Vertices.Min(vertex => vertex.X));
+        Assert.Equal(
+            _fill.MinWidthMm,
+            resting.Vertices.Max(vertex => vertex.Z) - resting.Vertices.Min(vertex => vertex.Z));
+        Assert.Null(_sight.TakeGhost(null));
+        _plan.Undo();
+        Assert.Empty(_sight.TakeGhost(null)!.Pieces);
+    }
+
+    // CA-H089b3-4: an area that is kept is drawn by its pieces, not by the ghost.
+    [Fact]
+    public void WithoutCursor_AnAreaThatIsKeptHasNoGhost()
+    {
+        TraceTriangle(3);
+
+        Assert.Null(_sight.TakeGhost(null));
+    }
+
     // CA-H089b3-5
     [Fact]
     public void WithAnEmptyPlan_TheTextIsTheLevelOfTheGroundUnderTheCursor()
