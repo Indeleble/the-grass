@@ -2,11 +2,21 @@
 
 Revisor: r993, solo lectura, 2026-12-27. Diff `main...sesion/r992-089b`, punta `0a771acda`. Sin compilar ni pasar tests: build, formato y pruebas son los que declara la ficha. Pasados sin modelo: `comprobar-historia.ps1` y `comprobar-deuda.ps1`, sin hallazgos. Abiertas las 7 capturas.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-El relleno funciona según el código y las capturas. Falta colocar bien el motivo de un área, corregir dos textos y estabilizar un test.
+El relleno funciona según el código y las capturas. Los tres hallazgos y la deuda de la primera pasada están cerrados en la rama.
+
+## Repaso (r995, 2026-12-27, punta `0b7499a67`)
+Solo lectura, sin compilar: el verde final es el que declara la ficha. Leído solo lo cambiado desde `0a771acda`, sin lo que llega de `main`.
+- **Hallazgo 1, cerrado** (`39dd9249b` test, `dfcb0b2fb` arreglo). `AreaLabelPoint` da un punto interior del mayor anillo simple del área; los tests cubren rectángulo, cóncava, cruzada y con hueco. Si el área no cubre nada, no hay punto y se usa el de antes. Zanja y caminos no cambian. En la captura 06 el motivo sale centrado en el área; en la 05, a 20 m, ya se lee dentro de la pantalla.
+- **Hallazgo 2, cerrado.** El comentario de `_Process` solo dice que se piden en el mismo fotograma y que las mallas pueden llegar en distintos; «Desviaciones» no da el parpadeo por resuelto.
+- **Hallazgo 3, cerrado.** El punto 4 de «Capturas» cita `suavizado-del-terreno` (S1 y S2) y aclara que «sin casillas» vale para el plano, no para lo construido.
+- **Deuda, cerrada** (`3bafda86b`). Los tres tests deciden con la pasada más rápida y siguen escribiendo el percentil 95; el tope sigue en 100 ms.
+- Son 10 archivos de producción: los tres nuevos son el arreglo del hallazgo 1 y la ficha lo declara. Sin hallazgos nuevos.
+
+Lo que sigue es la primera pasada, tal como se escribió.
 
 ## Hallazgos
 1. **Menor. El motivo de un área se escribe en un lado, no sobre ella** (`src/Game/Tools/PlanLabels.cs:89`, `MiddleOf`).
@@ -27,7 +37,7 @@ El relleno funciona según el código y las capturas. Falta colocar bien el moti
 - **Borde dentado: no se puede solucionar ahora.** Es el terreno construido por casillas, igual que en las zanjas; el plano sin confirmar sale recto. Lo recoge la épica `suavizado-del-terreno`, aplazada: necesita antes un spike sobre Terrain3D, una nota o ADR sobre el ADR-0017 y un cambio de especificación.
 - **Test de tiempo: sí es deuda solucionable** (abajo).
 
-## Deuda solucionable pendiente
+## Deuda solucionable de la primera pasada (cerrada)
 - `tests/Presentation.Tests/Tools/PlanTriangulationSpeedTests.cs`, `AClickThatDrawsAStraightStrokeOf600M_…`: 129,94 ms contra 100 ms con otra sesión compilando. Ya falló en `2026-12-27-bateria-c.md` (47,8 ms a solas), que pedía anotarlo si se repetía.
   - **Arreglo**: decidir con la pasada más rápida, como ya hace `CostsPerVertex` en el mismo archivo (la carga solo suma tiempo), y seguir escribiendo el percentil 95. Vale para los tres tests que usan `PercentileOnTheWorkerMs`. No subir el tope de 100 ms, que es el de ADR-0016 D7. Es solo un archivo de test.
 
