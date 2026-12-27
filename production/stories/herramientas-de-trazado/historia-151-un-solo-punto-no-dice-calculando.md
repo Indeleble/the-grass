@@ -26,7 +26,7 @@ CA-H151-3: `TerrainToolFeedTests.APlanOfASinglePoint_IsNotCalculating_AndHasNoSu
 **Decisión propia:** `[PREGUNTA: aplicada la recomendada]` sin reglas de caminos no se evalúa nada, así que el panel tampoco dice «Calculando…» (`RoadPlanController.HasSections`).
 
 ## Revisión de código
-Autorrevisión sobre `fc6179c7a` (la revisión independiente queda pendiente): **APROBADA**, sin hallazgos. Solo presentación; `HasSections` usa el mismo ensamblado que la consulta, guardado por versión del plano (un fotograma sin cambios sigue sin reservar memoria: `AFrameWithNothingNew_ChangesNothing_AndAllocatesNothing`).
+Autorrevisión sobre `fc6179c7a`: **APROBADA**, sin hallazgos. Revisión independiente r959 (`previa-r958-151.md`, punta `4301d896a`): CON DEFECTOS, un hallazgo menor (sin test para «sin reglas no se calcula»); arreglado por la vía corta con `Assert.False(HasSections)` en `Confirm_WithNoRules_IsAFailedQuery_AndSendsNothing` (`RoadPlanControllerTests`, 29 pasan). El repaso queda pendiente. Solo presentación; `HasSections` usa el mismo ensamblado que la consulta, guardado por versión del plano (un fotograma sin cambios sigue sin reservar memoria: `AFrameWithNothingNew_ChangesNothing_AndAllocatesNothing`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
