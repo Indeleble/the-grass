@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Vegetation;
