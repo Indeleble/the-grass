@@ -4,21 +4,22 @@ namespace TheGrass.Game.Tools;
 
 /// <summary>
 /// Joins the roads tool of the valley frame by frame (story 018b-1b): the answer to the plan goes to the drawing and
-/// the state of the plan to the panel, whose undo, redo, discard and confirm act on the plan (story 018b-2a). No rules
-/// here: they are those of <see cref="RoadToolFeed"/>.
+/// the state of the plan to the panel, whose undo, redo, discard and confirm act on the plan (story 018b-2a). It also
+/// gives Edit its frame (story 141). No rules here: they are those of <see cref="RoadToolFeed"/>.
 /// </summary>
 public sealed class RoadToolSession
 {
     private readonly RoadToolFeed _feed;
     private readonly ToolSelector _selector;
     private readonly RoadToolNode _node;
+    private readonly RoadEditNode _edit;
     private readonly ToolPanel _panel;
     private bool _ruledPanel;
     private long _drawnQueue;
 
-    public RoadToolSession(RoadToolFeed feed, ToolSelector selector, RoadToolNode node, ToolPanel panel)
+    public RoadToolSession(RoadToolFeed feed, ToolSelector selector, RoadToolNode node, RoadEditNode edit, ToolPanel panel)
     {
-        (_feed, _selector, _node, _panel) = (feed, selector, node, panel);
+        (_feed, _selector, _node, _edit, _panel) = (feed, selector, node, edit, panel);
         panel.UndoPressed += feed.Undo;
         panel.RedoPressed += feed.Redo;
         panel.DiscardConfirmed += feed.Discard;
@@ -26,11 +27,16 @@ public sealed class RoadToolSession
 
         // Enter and the click on the last point confirm as the button does (story 081a).
         node.ConfirmRequested += feed.Confirm;
+
+        // There is one text next to the cursor for the whole tool, whichever the sub-tool that refuses.
+        node.Refused += edit.Say;
     }
 
     /// <summary>Called every frame, after the valley took the publications; it builds nothing while nothing changes.</summary>
     public void Frame()
     {
+        // Always: what is under the cursor changes with the plan as it is.
+        _edit.Frame();
         if (!_feed.Frame(_selector.Active == ToolKind.Roads))
         {
             return;
