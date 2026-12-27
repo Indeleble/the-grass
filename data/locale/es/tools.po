@@ -60,6 +60,10 @@ msgstr "Deshacer"
 msgid "tools.action.redo"
 msgstr "Rehacer"
 
+#. Botón del panel de terreno: deja sin hacer el último encargo de obra de tierra al momento, sin diálogo.
+msgid "tools.action.cancel_order"
+msgstr "Cancelar el último encargo"
+
 #. Counts shown with the confirm button. 'count' is the number of parts that cannot be built.
 msgid "tools.confirm.problems"
 msgstr "{count, plural, one {{count, number} problema} other {{count, number} problemas}}"
@@ -77,6 +81,9 @@ msgstr "No hay nada que rehacer"
 
 msgid "tools.disabled.discard"
 msgstr "No hay plano que descartar"
+
+msgid "tools.disabled.cancel_order"
+msgstr "No hay ningún encargo de terreno que se pueda cancelar ahora"
 
 #. State of the plan summary.
 msgid "tools.status.calculating"
@@ -208,7 +215,7 @@ msgstr "El plano no cambia el terreno"
 
 #. 'surface' is the surface left as it is, in square metres.
 msgid "tools.terrain_reason.segment_not_excavated"
-msgstr "Tramo sin excavar ({surface, number} m²)"
+msgstr "Tramo sin excavar ({surface, number} m²)"
 
 msgid "tools.terrain_reason.not_on_map"
 msgstr "Sale del mapa"
@@ -269,10 +276,28 @@ msgstr "Acércate para unir"
 
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
-msgstr "Trabajo: {amount, number} h"
+msgstr "Trabajo: {amount, number} h"
 
 msgid "tools.summary.cost.road_wood"
-msgstr "Madera: necesita {amount, number} m³"
+msgstr "Madera: necesita {amount, number} m³"
+
+#. Coste de un plano de terreno. 'amount' ya viene redondeado.
+msgid "tools.summary.cost.terraforming_work"
+msgstr "Trabajo: {amount, number} h"
+
+#. 'substrate' es el nombre de la tierra excavada.
+msgid "tools.summary.cost.terraforming_cut"
+msgstr "{substrate}: {amount, number} m³ a excavar"
+
+msgid "tools.summary.cost.terraforming_fill"
+msgstr "Tierra para el relleno: hacen falta {amount, number} m³"
+
+msgid "tools.summary.cost.terraforming_stone"
+msgstr "Piedra: {amount, number} m³ a excavar"
+
+#. 'resource' es el nombre del material del muro.
+msgid "tools.summary.cost.terraforming_wall"
+msgstr "Muro ({resource}): hacen falta {amount, number} m³"
 
 msgid "tools.summary.cost.other"
 msgstr "{item}: necesita {amount, number}"
@@ -308,3 +333,40 @@ msgstr "Descartar"
 
 msgid "tools.discard.keep"
 msgstr "Conservar plano"
+
+#. Nombres de las tierras y de los materiales de muro, como los da el coste.
+msgid "substrates.gravel.name"
+msgstr "Grava"
+
+msgid "substrates.gravel.name.gender"
+msgstr "feminine"
+
+msgid "substrates.sand.name"
+msgstr "Arena"
+
+msgid "substrates.sand.name.gender"
+msgstr "feminine"
+
+msgid "substrates.silt.name"
+msgstr "Limo"
+
+msgid "substrates.silt.name.gender"
+msgstr "masculine"
+
+msgid "substrates.clay.name"
+msgstr "Arcilla"
+
+msgid "substrates.clay.name.gender"
+msgstr "feminine"
+
+msgid "resources.stone.name"
+msgstr "Piedra"
+
+msgid "resources.stone.name.gender"
+msgstr "feminine"
+
+msgid "resources.wood.name"
+msgstr "Madera"
+
+msgid "resources.wood.name.gender"
+msgstr "feminine"
