@@ -17,7 +17,7 @@ public sealed class PlanSilhouette(float dashM, float gapM, float stepM)
     /// The dashes of the marks, only when their adjusted ones are not those of the last call: the list is another one
     /// each time the ghost moves, so it is the marks that are compared, one by one.
     /// </summary>
-    public bool TryRenew(IReadOnlyList<PlanMark> marks, out IReadOnlyList<(Vector2 From, Vector2 To)> dashes)
+    public bool TryRenew(IReadOnlyList<PlanMark> marks, double scale, out IReadOnlyList<(Vector2 From, Vector2 To)> dashes)
     {
         if (AreTheDrawnOnes(marks))
         {

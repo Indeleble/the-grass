@@ -129,7 +129,7 @@ public partial class PlanDrawing : MeshInstance3D
     // adjusted marks change, not each time the ghost moves.
     private void DrawSilhouette(IReadOnlyList<PlanMark> marks)
     {
-        if (!_dashes.TryRenew(marks, out var dashes))
+        if (!_dashes.TryRenew(marks, 1, out var dashes))
         {
             return;
         }

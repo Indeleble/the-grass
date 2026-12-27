@@ -1,7 +1,7 @@
 # Historia 149b: De lejos, las tramas, los contornos y la silueta no encogen
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación · **Tipo**: Visual (con test de la silueta) · **Estimación**: M
 > **Origen**: partida de la [149](historia-149-patrones-a-escala-de-pantalla.md)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Requisitos visuales y sonoros», «Patrones a escala de pantalla» y «Validez sin depender del color»
@@ -49,7 +49,9 @@ Los bordes de las piezas y los trazos de la silueta siguen siendo líneas de 1 p
 
 ## Evidencias
 **Exigido**: test antes que la implementación (CA-H149b-1) y capturas revisadas por el usuario (CA-H149b-2 a 5).
-**Fallo inicial**: —
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanSilhouetteTests" -m:1`, con la firma que acepta la escala y no la usa:
+- `AnotherScale_CutsTheSameMarksAgain_WithDashAndGapMultiplied`: `Assert.True() Failure · Expected: True · Actual: False`.
+- 18 pasan, 1 falla (los otros dos casos nuevos son guardas: ya se cumplen sin implementación).
 **Verde final**: —
 
 ## Revisión de código
