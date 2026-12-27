@@ -1,7 +1,7 @@
 # Historia 100b: La zanja se evalúa, se envía y se dibuja con el ancho y la profundidad de cada trazo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 099 y la 100; se integra junto a la 100 o justo después, sin capturas ni partida entre medias: la 100 sola deja la consulta, el comando y el dibujo en un estado intermedio incorrecto)
+> **Estado**: En curso (rama `sesion/r922-100`; se integra junto a la 100: la 100 sola deja la consulta, el comando y el dibujo en un estado intermedio incorrecto)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -66,7 +66,15 @@ Nada: solo presentación; el comando sigue llevando celdas.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests antes que el cambio y captura.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainPlanControllerTests|FullyQualifiedName~TrenchSightTests"`: 7 fallan, 35 pasan, todos por aserción.
+- `AStrokeWidenedHalfway_KeepsItsWidthUpToTheJunction`: Expected `[20]`, Actual `[19, 20, 21]` (el primer trazo lleva el ancho nuevo).
+- `ChangingAnOptionWithoutANewPoint_LeavesTheStrokeInProgressAsItWas`: igual.
+- `ADeeperStretch_DigsTheSharedCellsAtTheLowerBottom_EachOnce`: Expected 990000, Actual 980000.
+- `WideningOnASlope_…`: la fila 19 entra en el primer trazo con el ancho nuevo.
+- `APlanRejected_ComesBackWithTheSizeOfEachStroke`: el área reenviada lleva otro fondo (982500 frente a 980000).
+- `TheDeclaredRegion_HoldsAStrokeWiderThanTheOption`: no contiene el trozo 9.
+- `TrenchSightTests.EachStroke_IsDrawnWithItsOwnWidth_AlsoAfterTheOptionChanges`: Expected 1000, Actual 2000.
+- CA-H100b-8 (fantasma) y CA-H100b-9 ya pasaban: quedan como caracterización.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

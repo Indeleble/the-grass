@@ -12,7 +12,7 @@ using Xunit;
 namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>Story tools 088b: the trench from the points of the plan to the command of the owner.</summary>
-public class TerrainPlanControllerTests
+public partial class TerrainPlanControllerTests
 {
     private const long HourMs = 3_600_000;
 
