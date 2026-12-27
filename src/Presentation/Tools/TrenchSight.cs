@@ -46,7 +46,7 @@ public sealed class TrenchSight(
     private PreviewResult? _result;
     private bool _stale = true;
     private (int Version, bool Pending) _drawn = (-1, false);
-    private (int Version, Mm2 Cursor, PlanMarkClass Class)? _drawnGhost;
+    private (int Version, Mm2? Cursor, PlanMarkClass Class)? _drawnGhost;
     private (int WidthMm, int Depth, string Text)? _size;
     private (int Level, string Text)? _level;
 
@@ -157,15 +157,12 @@ public sealed class TrenchSight(
     private static List<PlanMark> WithoutUndug(IReadOnlyList<PlanMark> marks) =>
         [.. marks.Select(mark => mark with { Texts = [.. mark.Texts.Where(key => key != UndugKey)] })];
 
-    /// <summary>The ghost up to the ground under the cursor (<see cref="TrenchMarks.Ghost"/>); null while it does not
-    /// change.</summary>
+    /// <summary>The ghost up to the ground under the cursor (<see cref="TrenchMarks.Ghost"/>), or without cursor the
+    /// sides of an area that is not drawn otherwise; null while it does not change.</summary>
     public PlanPieceSet? TakeGhost(Vector3? ground)
     {
         var fills = Fills;
-        (int Version, Mm2 Cursor, PlanMarkClass Class)? wanted =
-            (fills || Excavates) && ground is { } point && tool.Plan.CurrentStroke.Count > 0
-                ? (tool.Plan.Version, CursorOf(point), fills ? _areaClass : PlanMarkClass.Unknown)
-                : null;
+        var wanted = WantedGhost(ground, fills);
         if (wanted == _drawnGhost)
         {
             return null;
@@ -178,11 +175,32 @@ public sealed class TrenchSight(
         return pieces;
     }
 
+    private (int Version, Mm2? Cursor, PlanMarkClass Class)? WantedGhost(Vector3? ground, bool fills)
+    {
+        if ((!fills && !Excavates) || tool.Plan.CurrentStroke.Count == 0)
+        {
+            return null;
+        }
+
+        Mm2? cursor = ground is { } point ? CursorOf(point) : null;
+        return cursor is null && !(fills && HasUnkeptSides())
+            ? null
+            : (tool.Plan.Version, cursor, fills ? _areaClass : PlanMarkClass.Unknown);
+    }
+
+    // An area with sides that the drawing leaves out, as it would not be kept.
+    private bool HasUnkeptSides() =>
+        tool.Plan.CurrentStroke.Count > 1 && !tool.Plan.WouldKeep(tool.Plan.CurrentPlanStroke!);
+
     // A trench is drawn from a stroke of the last point alone, so it takes the size in force; an area, from all of it.
-    private PlanPieceSet GhostTo(Mm2 cursor, PlanMarkClass markClass)
+    private PlanPieceSet GhostTo(Mm2? cursor, PlanMarkClass markClass)
     {
         var stroke = Fills ? tool.Plan.CurrentPlanStroke! : new PlanStroke([tool.Plan.CurrentStroke[^1]]);
-        return _marks.Ghost(tool.PlanOf([stroke])!, cursor, markClass, tool.Fill?.MinWidthMm ?? 0);
+        var plan = tool.PlanOf([stroke])!;
+        var areaWidthMm = tool.Fill?.MinWidthMm ?? 0;
+        return cursor is { } end
+            ? _marks.Ghost(plan, end, markClass, areaWidthMm)
+            : _marks.TracedSides(plan, markClass, areaWidthMm);
     }
 
     private static Mm2 CursorOf(Vector3 ground) => new(ToMillimetres(ground.X), ToMillimetres(ground.Z));

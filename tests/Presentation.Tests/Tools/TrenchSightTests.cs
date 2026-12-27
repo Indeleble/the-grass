@@ -86,7 +86,7 @@ public class TrenchSightTests
         Assert.Single(drawing.Warnings);
     }
 
-    // CA-H096-2: the ghost is only of the excavation.
+    // CA-H096-2: the ghost of a trench goes with another sub-tool.
     [Theory]
     [InlineData(1)]
     [InlineData(3)]

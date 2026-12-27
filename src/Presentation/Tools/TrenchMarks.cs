@@ -49,7 +49,8 @@ public sealed class TrenchMarks(GridShape shape)
     /// <summary>
     /// What the cursor would add to the last stroke, which is not evaluated: in a trench the band from its last point
     /// (story 088b3); in an area the whole shape closed up to the cursor, or with a single vertex the band up to it
-    /// (story 089b3). Empty without a stroke in progress or when it covers nothing.
+    /// (story 089b3). Empty without a stroke in progress or when it covers nothing; an area of two vertices or more that
+    /// covers nothing shows the sides traced instead (<see cref="TracedSides"/>), as they must not go.
     /// </summary>
     /// <param name="firstSideWidthMm">The width of the first side of an area; a trench has its own.</param>
     public PlanPieceSet Ghost(
@@ -63,16 +64,34 @@ public sealed class TrenchMarks(GridShape shape)
 
         var stroke = plan.Strokes[^1];
         var isArea = plan.Form == TerraformingForm.Area;
+        if (isArea && stroke.Points.Length > 1)
+        {
+            var shapeToCursor = SimplePieces.Of([.. stroke.Points, cursor]);
+            return shapeToCursor.Length > 0
+                ? SetOf(shapeToCursor, markClass)
+                : TracedSides(plan, markClass, firstSideWidthMm);
+        }
+
+        var side = stroke with
+        {
+            Points = [stroke.Points[^1], cursor],
+            WidthMm = isArea ? firstSideWidthMm : stroke.WidthMm,
+        };
+        return SetOf(BandOf(side), markClass);
+    }
+
+    /// <summary>The band of the given width by the vertices of the last stroke, for an area that covers nothing yet.
+    /// </summary>
+    public PlanPieceSet TracedSides(TerraformingPlan plan, PlanMarkClass markClass, int widthMm)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return SetOf(BandOf(plan.Strokes[^1] with { WidthMm = widthMm }), markClass);
+    }
+
+    private static PlanPieceSet SetOf(Mm2[][] rings, PlanMarkClass markClass)
+    {
         var builder = new PieceSetBuilder();
-        builder.Add(
-            isArea && stroke.Points.Length > 1
-                ? SimplePieces.Of([.. stroke.Points, cursor])
-                : BandOf(stroke with
-                {
-                    Points = [stroke.Points[^1], cursor],
-                    WidthMm = isArea ? firstSideWidthMm : stroke.WidthMm,
-                }),
-            markClass);
+        builder.Add(rings, markClass);
         return builder.ToSet();
     }
 
