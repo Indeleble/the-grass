@@ -1,18 +1,18 @@
 # Historia 140: En Editar, el clic, Supr y lo que hay que dibujar (sin Godot)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (133 integrada el 2026-12-27; 139 hecha) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2, 2b, 4, 10 y 15 · **ADR**: ADR-0016 (aprobado); ADR-0010 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **Cambia la simulación**: no.
 
 ## Criterios de aceptación
-- [ ] CA-H140-1: con Caminos en Editar, un clic selecciona lo que dice la 131 (`RoadEditSelection.Click`, con la selección actual), con el radio en píxeles (`min_selection_radius_px`, 139) pasado a metros del suelo; un doble clic cuenta como dos clics.
-- [ ] CA-H140-2: lo que se seleccionaría bajo el cursor se da como resaltado antes del clic (regla 15), aparte de lo seleccionado.
-- [ ] CA-H140-3: Supr marca lo seleccionado (133); sin selección, el tramo bajo el cursor (`RoadEditSelection.SectionUnder`, CA-H131-9). Si no se puede, o no hay nada, da la clave de texto del motivo para decirlo junto al cursor. Un test por motivo (claves `tools.edit.*`, una distinta por cada uno: nodo de dos ramas, camino entero, no se puede borrar, hay trazos sin confirmar, marcas pendientes, nada bajo el cursor). Los textos en los idiomas los pone la 141.
-- [ ] CA-H140-4: lo que se dibuja: ejes y anchos de lo resaltado, de lo seleccionado, de lo marcado (rayado) y de lo borrado que sigue en cola.
-- [ ] CA-H140-5: Intro **pide** confirmar (un evento, como `RoadToolInput.ConfirmRequested`): no envía nada por sí mismo. Esc o clic derecho sueltan primero la selección (regla 2b, paso 2); sin selección ni trazos, Esc sale y las marcas se conservan (no son un escalón de Esc).
-- [ ] CA-H140-6: cambiar de subherramienta suelta la selección y conserva las marcas; en Trazar, con marcas pendientes, el clic no pone puntos y da el motivo.
-- [ ] CA-H140-7: si lo seleccionado deja de estar vivo en una publicación nueva (borrado, o unido por la 143), la selección se suelta.
-- [ ] CA-H140-8: con marcas y sin trazos, el selector señala Caminos como herramienta con plano pendiente (regla 7).
+- [x] CA-H140-1: con Caminos en Editar, un clic selecciona lo que dice la 131 (`RoadEditSelection.Click`, con la selección actual), con el radio en píxeles (`min_selection_radius_px`, 139) pasado a metros del suelo; un doble clic cuenta como dos clics.
+- [x] CA-H140-2: lo que se seleccionaría bajo el cursor se da como resaltado antes del clic (regla 15), aparte de lo seleccionado.
+- [x] CA-H140-3: Supr marca lo seleccionado (133); sin selección, el tramo bajo el cursor (`RoadEditSelection.SectionUnder`, CA-H131-9). Si no se puede, o no hay nada, da la clave de texto del motivo para decirlo junto al cursor. Un test por motivo (claves `tools.edit.*`, una distinta por cada uno: nodo de dos ramas, camino entero, no se puede borrar, hay trazos sin confirmar, marcas pendientes, nada bajo el cursor). Los textos en los idiomas los pone la 141.
+- [x] CA-H140-4: lo que se dibuja: ejes y anchos de lo resaltado, de lo seleccionado, de lo marcado (rayado) y de lo borrado que sigue en cola.
+- [x] CA-H140-5: Intro **pide** confirmar (un evento, como `RoadToolInput.ConfirmRequested`): no envía nada por sí mismo. Esc o clic derecho sueltan primero la selección (regla 2b, paso 2); sin selección ni trazos, Esc sale y las marcas se conservan (no son un escalón de Esc).
+- [x] CA-H140-6: cambiar de subherramienta suelta la selección y conserva las marcas; en Trazar, con marcas pendientes, el clic no pone puntos y da el motivo.
+- [x] CA-H140-7: si lo seleccionado deja de estar vivo en una publicación nueva (borrado, o unido por la 143), la selección se suelta.
+- [x] CA-H140-8: con marcas y sin trazos, el selector señala Caminos como herramienta con plano pendiente (regla 7).
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` En Trazar con marcas pendientes no se ponen puntos (el plano no mezcla borrados y trazos, como en la 133).
@@ -35,10 +35,28 @@ Sin impacto esperado: la consulta bajo el cursor usa el índice por trozos de la
 - `RoadEditInputTests.Delete_OnAWholeRoad_SaysWhy [FAIL]` — `System.NotImplementedException`
 - `RoadEditSightTests.ASelectedNode_IsDrawnAsAPointAsWideAsItsWidestSection [FAIL]` — `System.NotImplementedException`
 - `RoadToolSlotTests.Strokes_AreStillAPendingPlan [FAIL]` — `System.NotImplementedException`
-**Verde final** (lo rellena /dev-story):
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 2761/2761 y Simulation 10604 (1 omitido), 0 fallos, sin warnings. `dotnet test tests/Presentation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~Tools"` → 4/4. Tras quitar un `using` de un test: `RoadEdit*` y `RoadToolSlot*` 141/141 y formato de `Presentation.Tests` correcto.
+
+**Criterios cubiertos** (`tests/Presentation.Tests/Tools/`): CA-1 `Click_*`, `TwoClicksOnARoad_*`; CA-2 `Hover_*`; CA-3 `Delete_*`, `DrawWithMarksPending_*`; CA-4 `RoadEditSightTests`; CA-5 `Enter_*`, `GoingBack_*`, `WithNeitherSelectionNorStrokes_*`; CA-6 `ChangingSubTool_*`, `DrawWith*Marks*`; CA-7 `WhatIsNoLongerLive_IsLetGo`, `WhatIsStillLive_StaysSelected`; CA-8 `MarksWithoutStrokes_*`, `Strokes_AreStillAPendingPlan`.
+
+## Desviaciones y decisiones propias
+- El motivo se da como id de texto (`RoadEditReasons`, cadenas constantes) y no como `TextKey`: `Ca23` rechaza un `TextKey` que no esté en los idiomas, y esos textos son de la 141. Las seis claves: `tools.edit.two_branch_node`, `whole_road`, `not_erasable`, `pending_strokes`, `marks_pending`, `nothing_there`.
+- Tras marcar con Supr, la selección se conserva.
+- Sin suelo bajo el cursor, el clic no cambia la selección.
+- Un nodo seleccionado o resaltado se dibuja como un eje de un punto, con el ancho de su tramo más ancho.
+- Con marcas pendientes, el doble clic de Trazar sigue terminando el trazo en curso (no pone puntos).
+- Archivos de test fuera de la lista: `RoadEditScene.cs` (andamio) y `RoadEditControllerTests.cs` (su `FakeInbox` pasa a `internal`).
+
+## Para la 141 (cableado)
+- `RoadToolInput.ErasuresPending` y su evento `Refused` se cablean en `RoadToolNode`, que no está en los archivos de la 141. Sin eso, CA-H140-6 no se cumple en el juego.
+- Crear `RoadToolSlot` para el selector, llamar a `RoadEditSight.Take` después de `RoadEditController.PublicationApplied` y a `RoadEditInput.Hover` cada fotograma.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Revisión de código
+Fecha: 2026-12-27 · Veredicto: APPROVED (revisión de la propia sesión; falta la independiente) · Archivos: `RoadEditInput.cs`, `RoadEditSight.cs`, `RoadToolSlot.cs`, `RoadToolInput.cs`
+1. El resaltado volvía a consultar y reservar memoria en cada fotograma — Consecuencia: basura por fotograma en Editar — Arreglado en 5706e5c29.
