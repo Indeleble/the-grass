@@ -31,14 +31,14 @@
 - [ ] La franja de 2 a 4 m junto a una zanja con agua se distingue con la cámara a la altura normal de juego, sin dientes de sierra.
 - [ ] La hierba se distingue también en gris, por la textura y no solo por el color.
 - [ ] Los colores y la curva entre h y el color son los de `data/` (030b): cambiarlos allí cambia lo que se ve, sin tocar el código. Capturas sin hierba, verde y agostada, revisadas por el usuario.
-- [ ] Rendimiento: se mide y se anota cuánto tarda en subir la cuota de verdor de un fotograma; si con la cifra de la 031 no cabe en los 2 ms de subida de ADR-0017, se baja la cuota.
+- [ ] Rendimiento: se mide y se anota cuánto tarda en subir la cuota de verdor de un fotograma; si con la cuota de la 030b (`grass_uploads_per_frame_max`, 32) no cabe en los 2 ms de subida de ADR-0017, se baja la cuota. Con la cuota bajada, el test de vaciado de la 031 sigue en verde (a 4 km la cola se vacía antes de un día a 50x, unos 22 trozos por fotograma como mínimo); si la cuota que cabe en 2 ms no lo cumple, la historia para y lo dice con los números.
 
 ## Notas de implementación
 - `godot-shaders-specialist` revisa antes de `Implementada`.
 - Hierba con volumen (briznas): después del MVP.
 - Las capturas de esta historia se hacen con datos de hierba de prueba, escritos en el juego en marcha con `run_script` del MCP (sin archivo de producción para ello); la escena real con agua es de la 039. Así no espera a hidrología.
 - Aquí se crea la cola de la 031 en `ValleyView.Start` y se pasa a `ValleyTerrainFeed`. El aspecto llega a `Terrain3DView` por un método, con el tipo declarado en `GreeneryLookConversion.cs`, sin tocar `TerrainBuildSource.cs`.
-- `Terrain3DView.cs` tiene 349 líneas: el enlace con el sombreador va como `TerrainRoadBinding` si crece; contarlo entonces.
+- `Terrain3DView.cs` tiene 349 líneas: el enlace con el sombreador va como `TerrainRoadBinding` si crece, en un archivo propio. Ese archivo es el quinto de producción; si además hay que bajar la cuota (`terrain_view.jsonc`) serían 6: la historia para, lo dice y se parte.
 - El test enlaza `GreeneryLookConversion.cs` en `Presentation.Tests.csproj`, como `SubstratePaletteConversion.cs`.
 - La curva entre h y el color (030b) es lo que permite que una hierba rala se note sin tocar la simulación.
 

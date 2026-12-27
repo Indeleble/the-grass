@@ -27,13 +27,15 @@
 - [ ] La réplica de la vista (`ValleyTerrainFeed.NewMirror`) incluye las dos capas de la 030, verde y seca; un test comprueba que sus identificadores son los que publica la simulación.
 - [ ] El verde y la hierba seca viajan juntos en cada trozo.
 - [ ] El verdor tiene su propia cuota y tope por fotograma, aparte de relieve y sustrato (R21): los de `TerrainView.Grass` (`grass_regions_per_frame_max` y `grass_uploads_per_frame_max`, 030b). Esta historia no cambia los valores: se miden en la 032b.
-- [ ] Con todos los trozos pendientes, cada fotograma sube primero lo cercano, nunca más que la cuota, y todos han subido en como mucho tantos fotogramas como trozos había. Un trozo que vuelve a cambiar mientras espera sube una vez, con su dato nuevo. Se anota cuántos fotogramas pide un cambio de todo el mapa.
+- [ ] Con todos los trozos pendientes, cada fotograma sube primero lo cercano y nunca más que la cuota. Un trozo que vuelve a cambiar mientras espera sube una vez, con su dato nuevo.
+- [ ] Vaciado, sin dejar trozos atrás al llegar el día siguiente: en un mapa de 4 km (125 × 125 trozos, regiones de 64 de lado) con todos los trozos pendientes y la cuota de `data/`, la cola queda vacía en como mucho `techo(trozos / cuota)` fotogramas más uno por región, y ese número es menor que los fotogramas de un día a 50x (`presentation.jsonc`, a 60 fps). Con 32 por fotograma: 489 + 4 = 493, frente a 720. El test lee la cuota de `data/`, no la repite, y anota los fotogramas que salen.
 - [ ] Nada de verdor sube antes de que el terreno esté construido (`ValleyTerrainFeed.Built`).
 - [ ] Excavar sigue llegando a pantalla igual de rápido mientras se sube verdor.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
 - La cuantización ya la fija la publicación (`HerbaceousPublisher`, 15 pasos). Cuenta previa del ADR: 15.625 trozos a 32 por fotograma son unos 8 s.
+- A 8 km la cola no se vacía a 50x (62.500 trozos, unos 32 s; ADR-0017, nota del 2026-12-07, H2). El criterio de vaciado solo cubre 4 km; se reabre cuando el juego ofrezca mapas de 8 km.
 - Las capas son `VegetationViewLayers.GrassGreen` (8) y `GrassDry` (9), de `byte`. La vista las repite como `LayerId`, igual que `ReliefLayer` (`ValleyTerrainFeed.cs:50-51`). `SkirtStaleness` ya las ignora.
 - El reparto puede reutilizar `UploadScheduler` con los dos topes del verdor. `ValleyTerrainFeed` recibe la cola como parámetro opcional; quien la crea en el valle es la 032b.
 
