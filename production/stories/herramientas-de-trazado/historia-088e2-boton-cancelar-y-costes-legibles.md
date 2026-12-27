@@ -1,11 +1,11 @@
 # Historia 088e2: El botón de cancelar el último encargo de terreno y los costes legibles
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (va tras 088e)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica (la captura va con la de H3 de la 088c)
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r930-088e2
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24 (sale de partir la 088e)
 
@@ -52,7 +52,14 @@ Nada en la simulación. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CostTextsTests|FullyQualifiedName~ToolPanelTextsTests" -m:1`
+```
+CostTextsTests.ACostOfAMaterial_NamesItWithItsContentName(item: "terraforming_cut:silt", …)
+  Expected: "tools.summary.cost.terraforming_cut"   Actual: "tools.summary.cost.other"
+CostTextsTests.WithTheTextsOfTheGame_TheWorkOfATrenchReadsInHours(language: "es", …)
+  Expected: "Trabajo: 2 h"   Actual: "terraforming_work: necesita 7.200.000"
+ToolPanelTextsTests.EveryKeyOfThePanel_HasANonEmptyTextInEachLanguage(key: "tools.action.cancel_order")  (sin texto)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

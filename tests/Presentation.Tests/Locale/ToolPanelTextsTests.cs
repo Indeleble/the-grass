@@ -21,6 +21,13 @@ public class ToolPanelTextsTests
         // CA-H148-1: why Edit could not do something.
         "tools.edit.two_branch_node", "tools.edit.whole_road", "tools.edit.not_erasable",
         "tools.edit.pending_strokes", "tools.edit.marks_pending", "tools.edit.nothing_there",
+        // Story 088e2: cancelling the last terrain order, and the costs of a terrain plan.
+        "tools.action.cancel_order", "tools.disabled.cancel_order",
+        "tools.summary.cost.terraforming_work", "tools.summary.cost.terraforming_cut",
+        "tools.summary.cost.terraforming_fill", "tools.summary.cost.terraforming_stone",
+        "tools.summary.cost.terraforming_wall",
+        "substrates.gravel.name", "substrates.sand.name", "substrates.silt.name", "substrates.clay.name",
+        "resources.stone.name", "resources.wood.name",
     ];
 
     [Theory]
@@ -49,6 +56,19 @@ public class ToolPanelTextsTests
 
         Assert.Contains(section, text, System.StringComparison.OrdinalIgnoreCase);
         Assert.Contains(click, text, System.StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Story 088e2: one reason for the grey button, the same whatever the cause.
+    [Theory]
+    [InlineData("es", "No hay ningún encargo de terreno que se pueda cancelar ahora")]
+    [InlineData("en", "There is no terrain order that can be cancelled now")]
+    public void TheReasonOfTheGreyCancelButton_IsTheAgreedOne(string language, string expected)
+    {
+        var data = LocaleData.Base();
+
+        var text = data.Translated[language].SingleOrDefault(entry => entry.Key == "tools.disabled.cancel_order")?.Text;
+
+        Assert.Equal(expected, text);
     }
 
     [Theory]
