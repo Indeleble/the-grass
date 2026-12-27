@@ -181,18 +181,15 @@ public static class StraightStroke
             .IsLessThan(UInt256.Product(cosine, cosine));
     }
 
-    // A gentle turn is within the tolerance of its arc only if that arc fits: it reaches R tan(θ/2) along each leg,
-    // across / (lengths + along) times R. Each turn claims half of each leg at most, so that the slight turns of a
+    // A gentle turn is within the tolerance of its arc only if that arc fits along each leg. Each turn claims half of each leg at most, so that the slight turns of a
     // chain of short legs, which add up to a curve tighter than R, never pass for one (previa r457 m5).
     private static bool LeavesRoomForItsArc(StraightCorner corner, int radiusMm)
     {
         var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
-        var across = Int128.Abs(((Int128)arriving.X * leaving.Z) - ((Int128)arriving.Z * leaving.X));
-        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
-        var lengths = (Int128)Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared));
+        var (across, divisor) = TurnReach.Between(arriving, leaving);
         var shorter = Math.Min(arriving.Length(), leaving.Length());
 
-        return 2 * radiusMm * across <= shorter * (lengths + along);
+        return 2 * radiusMm * across <= shorter * divisor;
     }
 
     private static List<Mm2> Distinct(ReadOnlySpan<Mm2> points)
