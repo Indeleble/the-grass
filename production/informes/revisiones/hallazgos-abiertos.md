@@ -276,7 +276,7 @@ Informes: `previa-r515-diagnostico-escenarios.md` (APROBADA, integrada) y `previ
 Informes: `previa-r556-063.md`, `previa-r543-072.md`, `previa-r553-073.md`, `previa-r545-042.md`, `previa-r549-050.md` (todos APROBADA, 0 abiertos; arreglos hechos en rama).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| P63-1 | `PreviewWorker.Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:20`, vía `HostedGame.RoadWorld`) y en `PlanMarkModel(worker = null)` (`PlanMarkModel.cs:83`): alguien podría volver a dejar un hilo sin dueño sin que un Grep del nombre lo vea | menor | herramientas 106 | Abierto (Lista) |
+| P63-1 | `PreviewWorker.Shared` sigue como valor por defecto implícito en `RoadToolWorld.NewExecutor` (`RoadPlanController.cs:20`, vía `HostedGame.RoadWorld`) y en `PlanMarkModel(worker = null)` (`PlanMarkModel.cs:83`): alguien podría volver a dejar un hilo sin dueño sin que un Grep del nombre lo vea | menor | herramientas 106 | Cerrado (106, 2026-12-27) |
 | P72-1 | La rampa de unión en curva cerrada se mide en los bordes por la distancia del eje (límite conocido de la 073) | menor | TD-530 | Cerrado (r856: TD-530 cerrada) |
 | P50-1 | Un clic intermedio enganchado a un nodo pierde su ancla al redondearse; el quiebro en modo curva debe redondearse (I6) | medio | CA-H043-5b (043) y CA-H051-7 (051) | Escrito en las fichas |
 
