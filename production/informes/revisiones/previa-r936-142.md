@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r938-previa-r936 · Diff: `main...547a0274c` (5 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `e84f7dd7c` cierra m1 y m2 y `ab5ae3e8f` m3; 1147/1147 de `Locale` y `Tools` según la sesión; m1 sin jugar. Aprobada.
 
 Tres menores, todos en archivos de la rama. Ninguno envía un borrado sin permiso ni pierde un plano. Caben en la vía corta, salvo que la principal considere que m1 es lógica (son unas 3 líneas de `Game`).
 
