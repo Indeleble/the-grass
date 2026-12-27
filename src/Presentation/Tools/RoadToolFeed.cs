@@ -133,7 +133,7 @@ public sealed class RoadToolFeed : ISimulationView
 
             if (!ReferenceEquals(_eraseOf, marks.Marked) || !ReferenceEquals(_eraseIn, network))
             {
-                (_eraseOf, _eraseIn, _erase) = (marks.Marked, network, EraseSummary.Of(network, marks.Marked));
+                (_eraseOf, _eraseIn, _erase) = (marks.Marked, network, EraseSummary.Of(network, marks.Marked, marks.Queued));
             }
 
             return _erase;

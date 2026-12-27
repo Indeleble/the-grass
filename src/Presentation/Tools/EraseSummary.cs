@@ -15,7 +15,8 @@ public sealed record EraseSummary(int Sections, double LengthM, int Junctions)
     private const double MillimetresPerMetre = 1000;
 
     /// <param name="marked">The sections marked, the same that are sent, all of them live in the network.</param>
-    public static EraseSummary Of(PublishedRoadNetwork network, IReadOnlyList<long> marked)
+    /// <param name="queued">The sections of the orders in the queue, which are already as good as gone.</param>
+    public static EraseSummary Of(PublishedRoadNetwork network, IReadOnlyList<long> marked, IReadOnlyList<long> queued)
     {
         ArgumentNullException.ThrowIfNull(network);
         ArgumentNullException.ThrowIfNull(marked);

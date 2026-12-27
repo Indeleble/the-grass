@@ -14,6 +14,9 @@ public sealed record PanelPlanState(
     /// <summary>What is marked to be erased; null while the panel does not act on the marks or there are none.</summary>
     public EraseSummary? Erase { get; init; }
 
+    /// <summary>How many marks were lost on their own since the player last acted on the marks.</summary>
+    public int LostMarks { get; init; }
+
     public static PanelPlanState Empty { get; } = new(null, false, false, false, false);
 }
 

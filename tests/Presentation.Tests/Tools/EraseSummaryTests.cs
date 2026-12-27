@@ -13,6 +13,7 @@ public class EraseSummaryTests
     private readonly RoadEditNetwork _world = new();
     private readonly RoadEditMarks _marks = new(Footbridge);
     private PublishedRoadNetwork? _network;
+    private long[] _queued = [];
 
     [Fact]
     public void OneLoneSection_IsCountedWithItsMetres_AndNoJunction()
@@ -106,15 +107,35 @@ public class EraseSummaryTests
         Assert.Equal(new EraseSummary(1, 10, 0), Summary(SectionOf(tee.South)));
     }
 
+    // What is in the queue is as good as gone: the junction goes with the order that leaves it with two branches.
+    [Fact]
+    public void WithABranchOfFourInTheQueue_ErasingAnother_TakesTheJunctionAway()
+    {
+        var tee = _world.Tee();
+        var north = _world.Built(tee.Centre, _world.Node(50, 40));
+        _queued = Ids(north);
+
+        Assert.Equal(new EraseSummary(1, 10, 1), Summary(SectionOf(tee.South)));
+    }
+
+    [Fact]
+    public void WithABranchOfThreeInTheQueue_TheJunctionIsNotTakenAwayTwice()
+    {
+        var tee = _world.Tee();
+        _queued = Ids(tee.South);
+
+        Assert.Equal(new EraseSummary(1, 10, 0), Summary(SectionOf(tee.West)));
+    }
+
     private EraseSummary Summary(params RoadSelection[] selections)
     {
         _world.Publish((_, network) => _network = network);
-        _marks.Take(_network!, []);
+        _marks.Take(_network!, _queued);
         foreach (var selection in selections)
         {
-            Assert.Equal(EraseRefusal.None, _marks.Mark(selection, []));
+            Assert.Equal(EraseRefusal.None, _marks.Mark(selection, _queued));
         }
 
-        return EraseSummary.Of(_network!, _marks.Marked);
+        return EraseSummary.Of(_network!, _marks.Marked, _queued);
     }
 }

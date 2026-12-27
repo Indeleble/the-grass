@@ -316,6 +316,103 @@ public partial class RoadToolFeedTests
         Assert.Empty(_inbox.Submitted);
     }
 
+    // CA-H133-11: a mark lost on its own is never lost in silence.
+    [Fact]
+    public void AMarkLostOnItsOwn_IsInTheState_WhileTheToolIsOpen()
+    {
+        var tee = MarkedTee(wholeJunction: true);
+        _feed.Frame(toolOpen: true);
+        Assert.Equal(0, _feed.State.LostMarks);
+
+        _network.Transition(tee.South, RoadSectionState.Dismantled);
+        PublishAndTake();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Equal(1, _feed.State.LostMarks);
+        _feed.Frame(toolOpen: false);
+        Assert.Equal(0, _feed.State.LostMarks);
+    }
+
+    // CA-H145-6: with nothing marked again, the reason lasts as long as the plan it arrived over.
+    [Theory]
+    [InlineData(SubTool.Edit)]
+    [InlineData(SubTool.Draw)]
+    public void AnEraseTurnedDown_WithNothingBack_IsForgottenWhenThePlanChanges(SubTool subTool)
+    {
+        _subTool = subTool;
+        var tee = MarkedTee();
+        _feed.Confirm();
+        _feed.AcceptErase();
+        _network.Transition(tee.South, RoadSectionState.Dismantled);
+        TurnDownTheErase();
+        _feed.Frame(toolOpen: true);
+        Assert.NotNull(_feed.State.Outcome);
+
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.Null(_feed.State.Outcome);
+    }
+
+    // CA-H145-6: with the marks back, the reason stays with them.
+    [Fact]
+    public void AnEraseTurnedDown_WithTheMarksBack_IsStillSaidWhenThePlanChanges()
+    {
+        MarkedTee();
+        _feed.Confirm();
+        _feed.AcceptErase();
+        TurnDownTheErase();
+
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+        _feed.Frame(toolOpen: true);
+
+        Assert.Equal(new TextKey("tools.rejected.erase.not_editable"), _feed.State.Outcome);
+    }
+
+    // CA-H145-3: the dialog was about the marks, whoever has the buttons when it is accepted.
+    [Fact]
+    public void IfThePlanTakesTheButtons_WithTheDialogOpen_AcceptingStillSendsTheMarks()
+    {
+        var tee = MarkedTee();
+        _subTool = SubTool.Draw;
+        _feed.Confirm();
+        Draw();
+
+        _feed.AcceptErase();
+
+        var sent = Assert.IsType<DeleteSegmentsCommand>(Assert.Single(_inbox.Submitted));
+        Assert.Equal(Ids(tee.South), sent.Sections.Select(section => section.Value));
+        Assert.Single(_asked);
+    }
+
+    // CA-H145-2: with an erasure in the queue, the next dialog counts the junction once, when it goes.
+    [Theory]
+    [InlineData(false, 1, 0)]
+    [InlineData(true, 0, 1)]
+    public void WithAnErasureInTheQueue_TheNextDialog_CountsTheJunctionsLeft(bool cross, int first, int second)
+    {
+        var tee = MarkedTee();
+        if (cross)
+        {
+            Built(_network.Section(tee.South).Start, Node(50, 40));
+            PublishAndTake();
+        }
+
+        _feed.Confirm();
+        _feed.AcceptErase();
+        _edit.Mark(new(RoadSelectionKind.Section, tee.West.Value));
+        _feed.Confirm();
+
+        Assert.Equal([first, second], _asked.Select(summary => summary.Junctions));
+    }
+
+    private void TurnDownTheErase()
+    {
+        _outcomes.Add(new CommandOutcome(
+            new(CommandOrigin.Player, default, 1), false, EditRoadRejections.NotEditable, 0));
+        PublishAndTake();
+    }
+
     private (bool HasPlan, bool CanUndo, bool CanRedo) Buttons() => (_feed.HasPlan, _feed.CanUndo, _feed.CanRedo);
 
     private int Points() => _plan.Strokes.Sum(stroke => stroke.Points.Count);
