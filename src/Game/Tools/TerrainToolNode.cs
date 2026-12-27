@@ -9,7 +9,7 @@ using TheGrass.Presentation.Tools;
 namespace TheGrass.Game.Tools;
 
 /// <summary>
-/// The terrain tool in the valley while it excavates or fills (stories 088c and 089b): forwards the click and the Enter
+/// The terrain tool in the valley while it excavates, fills or raises a wall (stories 088c, 089b and 088d3b1): forwards the click and the Enter
 /// key to <see cref="RoadToolInput"/>, its other keys to <see cref="TerrainToolKeys"/>, draws what
 /// <see cref="TrenchSight"/> and <see cref="WallSight"/> give (also with another tool open, story 096) and, while the
 /// terrain tool rules the panel, writes the state of its plan in it. No rules here.

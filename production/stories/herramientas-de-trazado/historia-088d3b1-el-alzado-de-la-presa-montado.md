@@ -12,7 +12,7 @@
 ## Contexto
 Decisión del usuario (2026-12-24): «mantenga la altura inicial y siempre bajar hasta el suelo. Que sea sencillo al jugador y entender a primera vista como va a funcionar la presa». El perfil, las teclas y el material llegan de la [088d3a](historia-088d3a-el-perfil-de-la-presa-y-sus-teclas.md). Aquí se monta el dibujo en el valle **con el botón Muro todavía apagado** (`ToolSelector.NotMadeYet`); lo enciende la 088d3b2, que comprueba todo en el juego.
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23. **Requisitos**: TR-terra-011, TR-trazado-010.
-**Ensamblados**: Game · **APIs de Godot**: `ArrayMesh`, `MeshInstance3D`
+**Ensamblados**: Game · **APIs de Godot**: `ImmediateMesh`, `MeshInstance3D`
 
 ## Criterios de aceptación
 - [x] CA-H088d3-1 (la malla): `WallRibbon` recibe los tramos de `WallStation` de `WallProfile` y su material, sin calcular geometría de muro propia; la [088d4b](historia-088d4b-el-muro-levantado-se-dibuja.md) la reutiliza.
