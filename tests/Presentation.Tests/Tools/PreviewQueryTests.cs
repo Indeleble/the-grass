@@ -12,13 +12,24 @@ using Xunit;
 namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>Story tools 012: the query of the preview, off the main thread (ADR-0016 D7).</summary>
-public class PreviewQueryTests
+public sealed class PreviewQueryTests : IDisposable
 {
     private const string Wood = "wood";
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(10);
 
     private readonly CostEvaluator _evaluator = new();
     private readonly PreviewCapture _capture = new(new NoReaders(), 42);
+    private readonly PreviewWorker _worker = new();
+
+    public void Dispose() => _worker.Dispose();
+
+    // CA-H106-3: the thread of the preview always has an owner who disposes of it.
+    [Fact]
+    public void NoWorker_IsSharedByDefault()
+    {
+        Assert.Null(typeof(PreviewWorker).GetProperty("Shared"));
+        Assert.Null(typeof(ThreadPreviewExecutor).GetConstructor(Type.EmptyTypes));
+    }
 
     private static PlanFingerprint FingerprintOf(int plan)
     {
@@ -181,7 +192,8 @@ public class PreviewQueryTests
     public void AnExceptionWithAnEmptyMessage_IsAnErrorStateNamingItsType(bool threaded)
     {
         _evaluator.FailWith = new InvalidOperationException(string.Empty);
-        var query = new PreviewQuery<int>(_evaluator, threaded ? new ThreadPreviewExecutor() : new InlinePreviewExecutor());
+        IPreviewExecutor executor = threaded ? new ThreadPreviewExecutor(_worker) : new InlinePreviewExecutor();
+        var query = new PreviewQuery<int>(_evaluator, executor);
 
         query.Request("road", 1, 1, _capture);
         Settle(query);
@@ -197,7 +209,7 @@ public class PreviewQueryTests
     public void TheThreadExecutor_AnswersLikeTheInlineOne_ForTheSameRequests()
     {
         var inline = Answers(new InlinePreviewExecutor());
-        var threaded = Answers(new ThreadPreviewExecutor());
+        var threaded = Answers(new ThreadPreviewExecutor(_worker));
 
         Assert.Equal(inline, threaded);
         Assert.Equal(("road", 5L, FingerprintOf(5).Value), threaded);
@@ -206,7 +218,7 @@ public class PreviewQueryTests
     [Fact]
     public void TheThreadExecutor_EvaluatesOffTheCallingThread_AndOnlyDeliversOnCollect()
     {
-        var query = new PreviewQuery<int>(_evaluator, new ThreadPreviewExecutor());
+        var query = new PreviewQuery<int>(_evaluator, new ThreadPreviewExecutor(_worker));
 
         query.Request("road", 1, 1, _capture);
         Settle(query);
@@ -218,7 +230,7 @@ public class PreviewQueryTests
     [Fact]
     public void TheThreadExecutor_KeepsTheResultUntilCollected()
     {
-        var executor = new ThreadPreviewExecutor();
+        var executor = new ThreadPreviewExecutor(_worker);
         executor.Start(() => PreviewResult.Failure("road", 1, 0, "late"));
 
         Assert.True(SpinWait.SpinUntil(() => executor.TryTake(out _), Deadline));
