@@ -214,10 +214,11 @@ public partial class RoadEditNode : Node3D
         return backing;
     }
 
-    // Kept whole inside the window: the reasons are long.
+    // Kept whole inside the window: the reasons are long. Hidden over the interface, where it would cover the very
+    // buttons it asks to press.
     private void FollowCursor(TrenchViewParameters look)
     {
-        _reason.Visible = _written is not null && _pointer is not null;
+        _reason.Visible = _written is not null && Cursor is not null;
         if (_reason.Visible)
         {
             _reason.Size = _reason.GetMinimumSize();
