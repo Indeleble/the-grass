@@ -32,6 +32,10 @@ public sealed class ToolSelector
     /// <summary>The input profile when no tool is open; the camera alone listens with it.</summary>
     public const string NoToolProfileId = "no_tool";
 
+    // The ids of behaviour of the keys that open a tool, as the controls of data/ declare them.
+    private const string RoadsAction = "tool_roads";
+    private const string TerrainAction = "tool_terrain";
+
     private static readonly IReadOnlyList<SubTool> RoadSubTools =
         [SubTool.Draw, SubTool.Edit, SubTool.Path, SubTool.Footbridge];
 
@@ -87,6 +91,35 @@ public sealed class ToolSelector
         }
 
         Active = tool;
+    }
+
+    /// <summary>
+    /// Opens the tool whose key this is, as its button does; which key that is belongs to the controls of data/.
+    /// </summary>
+    /// <param name="keyboardTaken">A dialog is open or a text field has the keyboard (camera and controls, rule 15).</param>
+    /// <returns>Whether the press opened a tool, or kept open the one it names.</returns>
+    public bool OpenByKey(ActionResolver keys, KeyPress press, bool keyboardTaken)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        // Choosing a tool has no condition (table of rule 2), and whatever else could win the key is left to win it.
+        if (keyboardTaken
+            || !keys.TryResolve(ActiveProfile, press, InputGesture.Press, Unconditioned.Instance, out var action))
+        {
+            return false;
+        }
+
+        ToolKind? tool = action switch
+        {
+            RoadsAction => ToolKind.Roads,
+            TerrainAction => ToolKind.Terrain,
+            _ => null,
+        };
+        if (tool is { } opened)
+        {
+            Select(opened);
+        }
+
+        return tool is not null;
     }
 
     /// <summary>The condition of "choose sub-tool n", counting from 1.</summary>

@@ -255,12 +255,4 @@ public sealed class RoadMagnetCursor
     // What the resolved point depends on; the network by reference, as each publication brings a new one.
     private readonly record struct FrameInputs(
         ScreenPoint? Cursor, MagnetCameraPose Camera, int PlanVersion, PublishedRoadNetwork? Network, bool IsOn);
-
-    // The two actions of the magnet have no condition (rule 2).
-    private sealed class Unconditioned : IActionConditions
-    {
-        public static readonly Unconditioned Instance = new();
-
-        public bool IsMet(string action) => true;
-    }
 }
