@@ -64,6 +64,13 @@ Nada en el estado. Sin soak.
 - `[PREGUNTA: aplicada la recomendada: rellenar no avisa de las celdas que ya están a la cota o por encima; el glosario solo tiene `segment_not_excavated`, de la zanja]`
 - `[PREGUNTA: aplicada la recomendada: un relleno solo lista piedra si sus taludes cortan roca; la zanja la sigue listando aunque sea 0]`
 
+## Revisión de código
+Autorrevisión de la sesión que implementa (2026-12-27); la revisión independiente antes de integrar sigue pendiente.
+- Arquitectura y determinismo: solo `Simulation` pura; celdas en `SortedDictionary`; sin valores de diseño nuevos. `tools/comprobar-premisas.ps1` (dentro de `comprobar-antes-de-revisar.ps1`): sin hallazgos.
+- Arreglado en la sesión: un `using` sin uso en los tests nuevos; el literal `terraforming_fill` de `CostTexts`; los nombres `TrenchPlan`/`TrenchStroke`, que ya no describían lo que son.
+- Apuntado, no solucionable aquí: `CostTexts` tiene el literal `terraforming_wall:` porque ningún evaluador da aún ese coste; destino: historia 088d (mismo evaluador, muro).
+- Deuda de carpeta: TD-503 y TD-511, disparador no cumplido (no se tocan muros demolidos ni acopios).
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
