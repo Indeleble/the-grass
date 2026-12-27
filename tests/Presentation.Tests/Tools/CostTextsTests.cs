@@ -113,7 +113,7 @@ public class CostTextsTests
             LocaleData.Base().Translated,
             [
                 new LanguageMetadata("en", "en", null, '.', ',', ["none"], ["one", "other"]),
-                new LanguageMetadata("es", "es", "en", '.', ',',["masculine", "feminine"], ["one", "other"]),
+                new LanguageMetadata("es", "es", "en", '.', ',', ["masculine", "feminine"], ["one", "other"]),
             ]);
         catalogue.SelectLanguage(language);
         return catalogue;
