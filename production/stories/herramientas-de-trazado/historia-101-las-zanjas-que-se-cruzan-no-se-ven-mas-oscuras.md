@@ -1,7 +1,7 @@
 # Historia 101: Donde dos zanjas sin confirmar se cruzan, el plano no se ve más oscuro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (tras la 098; solo si su captura muestra el solape)
+> **Estado**: Bloqueada (r970: `StandardMaterial3D` no permite la técnica; falta elegir otra, ver «Bloqueo»)
 > **Capa**: Presentación (Game)
 > **Tipo**: Visual
 > **Estimación**: S
@@ -49,6 +49,21 @@ Nada: solo dibujo.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: capturas revisadas por el usuario y revisión del especialista.
+
+**El defecto sigue** (r970, sobre `89f7eb284`, con 097, 149 y 149b integradas): `production/informes/evidencias/herramientas-de-trazado-101/00-antes-zanjas.png` (zanjas de 8 m: cruce en X, trazo que se cruza a sí mismo y fantasma sobre el plano). El relleno solapado pasa de RGB 91,157,226 a 89,165,240, y el fantasma monta su trama sobre el plano. `00-antes-caminos.png` es la referencia de caminos.
+
+## Bloqueo (r970)
+El criterio 1 no se cumple: `BaseMaterial3D` no permite **leer y escribir** la plantilla en el mismo material. `set_stencil_flags` de Godot 4.7 se queda con uno de los dos (`scene/resources/material.cpp`, rama `4.7-stable`; el texto de esa función se leyó resumido, no literal). Probado en el juego: con `Read | Write`, `NotEqual` y referencia 1, los píxeles de muestra son idénticos a los de «antes». El cambio se descartó.
+
+`[PREGUNTA]` Qué técnica usar (recomendada: A):
+- **A. `ShaderMaterial` para los rellenos del plano de terreno**, con `stencil_mode read, write, compare_not_equal, 1;` y las clases por `render_priority` (no construible primero). El pipeline de Forward+ admite las dos máscaras a la vez (leído en `scene_shader_forward_clustered.cpp`); **no probado**. Tiene que reproducir color, trama, escala de UV (149b) y atenuado. Producción: 3 archivos y un `.gdshader`.
+- **B. Partir las bandas en polígonos sin solape** (la alternativa del «Enfoque»).
+- **C. No hacerla** y aceptar el tono en los cruces.
+
+**Para quien la retome:**
+- Hoy el contorno del plano de terreno queda casi todo tapado por el relleno (los dos a prioridad -3): en `00-antes-zanjas.png`, la fila y=200 tiene un solo píxel de borde; con los rellenos a -4..-7 salen cuatro. La especificación pide «un solo borde».
+- Al dibujar los rellenos antes que los contornos se ven los **bordes interiores** en los cruces y quiebros. El criterio de captura pide «sin borde interior» y «Fuera de alcance» deja la unión de contornos para otra historia: hay que decidirlo antes de repartirla.
+- El fantasma, de clase desconocida, quedaría por debajo del plano donde se solapan (solo se vería su contorno).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: se verifica con captura.)
