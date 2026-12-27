@@ -60,6 +60,10 @@ public sealed class RoadPlanController
     private ImmutableArray<int> _seenChunks = [];
     private ConfirmationOutcome? _unavailable;
 
+    // The strokes of the plan as the view sees them, assembled once per version.
+    private int _assembledVersion = -1;
+    private AssembledRoadPlan? _assembled;
+
     public RoadPlanController(ToolPlan plan, CaptureBuilder capture, OrderTracker orders, RoadToolWorld world)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -89,6 +93,10 @@ public sealed class RoadPlanController
     }
 
     public ToolPlan Plan => _plan;
+
+    /// <summary>Whether the plan as it is now has a road to ask about: a single point draws none. False with no rules.
+    /// </summary>
+    public bool HasSections => _tool is { } tool && !Assembled(tool).Plan.Sections.IsEmpty;
 
     /// <summary>The answer to the plan as it is now; null while it is not here or with no rules.</summary>
     public PreviewResult? View =>
@@ -210,11 +218,21 @@ public sealed class RoadPlanController
         _askedVersion = _plan.Version;
         var chunks = SeenChunks();
         _askedSignature = _capture.Signature(chunks.AsSpan());
-        var assembled = tool.Assembler.Assemble(PlanConfirmation.StrokesSeen(_plan));
-        if (!assembled.Plan.Sections.IsEmpty)
+        if (HasSections)
         {
-            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, assembled.Plan, CaptureOf(chunks));
+            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, Assembled(tool).Plan, CaptureOf(chunks));
         }
+    }
+
+    private AssembledRoadPlan Assembled(RoadTool tool)
+    {
+        if (_assembled is null || _assembledVersion != _plan.Version)
+        {
+            _assembled = tool.Assembler.Assemble(PlanConfirmation.StrokesSeen(_plan));
+            _assembledVersion = _plan.Version;
+        }
+
+        return _assembled;
     }
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.

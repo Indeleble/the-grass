@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Publication;
@@ -114,6 +113,29 @@ public class TerrainToolFeedTests
         Assert.True(_terrain.Result!.Succeeded);
         Assert.Equal(0, _terrain.Summary!.Problems);
         Assert.Equal((true, true, false), (_terrain.HasPlan, _terrain.CanUndo, _terrain.IsCalculating));
+    }
+
+    // CA-H151-3: the terrain tool already leaves a single point unevaluated, placed or left by undoing.
+    [Fact]
+    public void APlanOfASinglePoint_IsNotCalculating_AndHasNoSummary()
+    {
+        _game.Plan.PlacePoint(40, 41);
+        Frame(roads: false, terrain: true);
+        Assert.Equal((true, false), (_terrain.HasPlan, _terrain.IsCalculating));
+
+        _game.Plan.PlacePoint(50, 41);
+        Frame(roads: false, terrain: true);
+        _game.PublishStep();
+        TakeAll();
+        Frame(roads: false, terrain: true);
+        Frame(roads: false, terrain: true);
+        Assert.NotNull(_terrain.Summary);
+
+        _terrain.Undo();
+        Frame(roads: false, terrain: true);
+
+        Assert.False(_terrain.IsCalculating);
+        Assert.Null(_terrain.Summary);
     }
 
     // CA-19: 5 points, two undone and one redone.

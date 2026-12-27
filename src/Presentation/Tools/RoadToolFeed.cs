@@ -89,7 +89,7 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 
-    public bool IsCalculating => _open && Marks is null && Plan.HasContent && Result is null;
+    public bool IsCalculating => _open && Marks is null && _controller.HasSections && Result is null;
 
     /// <summary>Whether the open tool has a plan or marks, whichever the buttons of the panel act on; false with the
     /// tool closed, as are undo and redo.</summary>
@@ -351,8 +351,8 @@ public sealed class RoadToolFeed : ISimulationView
 
         (_shownOpen, _shownVersion, _shownResult) = (_open, Plan.Version, result);
         (_shownOutcome, _shownQueued, _shownMarks) = (outcome, queued, marks);
-        // An empty plan has no previous answer: the next plan starts without the summary of the one discarded.
-        if (!Plan.HasContent)
+        // With no road to ask about there is no previous answer: the next plan starts without the old summary.
+        if (!_controller.HasSections)
         {
             _summary = null;
         }

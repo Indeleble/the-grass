@@ -166,6 +166,45 @@ public partial class RoadToolFeedTests
         Assert.Equal((_plan.Version, true), (_feed.Result!.Version, _feed.Result.Succeeded));
     }
 
+    // CA-H151-1: a single point draws no road, so nothing is asked and nothing calculates.
+    [Fact]
+    public void APlanOfASinglePoint_IsNotCalculating_AndHasNoSummary_UntilTheSecondPoint()
+    {
+        StartTheValley();
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+        _feed.Frame(toolOpen: true);
+        Assert.False(_feed.IsCalculating);
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+
+        Assert.False(_feed.State.IsCalculating);
+        Assert.Null(_feed.State.Summary);
+        Assert.True(_feed.HasPlan);
+
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+        _feed.Frame(toolOpen: true);
+
+        Assert.True(_feed.IsCalculating);
+    }
+
+    // CA-H151-2
+    [Fact]
+    public void APlanUndoneToASinglePoint_IsNotCalculating_AndLosesItsSummary()
+    {
+        AnsweredPlan(() =>
+        {
+            _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+            _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+        });
+        Assert.NotNull(_feed.Summary);
+
+        _feed.Undo();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.False(_feed.IsCalculating);
+        Assert.Null(_feed.Summary);
+    }
+
     // CA-H018b1-3
     [Fact]
     public void AFrameWithNothingNew_ChangesNothing_AndAllocatesNothing()
