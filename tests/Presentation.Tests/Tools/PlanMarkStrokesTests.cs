@@ -104,6 +104,45 @@ public class PlanMarkStrokesTests
         Assert.Equal(["tools.class.adjusted", "tools.reason.min_radius"], Keys(model.Marks[0]));
     }
 
+    // CA-H068b2-1: the smallest case of the 068b, two kinks with no room: both arcs go under the minimum radius, so the
+    // radius is not what limits them and the label must not say it.
+    [Fact]
+    public void AStrokeWithTwoKinksTooCloseForTheMinimumRadius_IsAdjusted_AndDoesNotNameTheRadius()
+    {
+        var plan = PlanOf([(100, 100), (120, 100), (106, 110), (126, 110)]);
+        var model = ModelOf(plan);
+
+        model.Show(Success(plan, AllBuildable(8)));
+
+        Assert.Equal(PlanMarkClass.Adjusted, model.Marks[0].Class);
+        Assert.Equal(["tools.class.adjusted"], Keys(model.Marks[0]));
+    }
+
+    // CA-H068b2-2: the first kink has room and is opened to the minimum radius, though the next two do not.
+    [Fact]
+    public void AStrokeWithAKinkAtTheMinimumRadiusBesideTwoWithoutRoom_StillNamesTheRadius()
+    {
+        var plan = PlanOf([(100, 80), (100, 100), (120, 100), (106, 110), (126, 110)]);
+        var model = ModelOf(plan);
+
+        model.Show(Success(plan, AllBuildable(10)));
+
+        Assert.Equal(["tools.class.adjusted", "tools.reason.min_radius"], Keys(model.Marks[0]));
+    }
+
+    // CA-H068b2-3: what the evaluator says is said, whatever the tool did.
+    [Fact]
+    public void TheMinimumRadiusTheEvaluatorGivesForKinksWithoutRoom_IsStillSaid()
+    {
+        var plan = PlanOf([(100, 100), (120, 100), (106, 110), (126, 110)]);
+        var model = ModelOf(plan);
+        var parts = Enumerable.Repeat((PlanPartClass.NotBuildable, new[] { RoadPlanReasons.MinRadius }), 8);
+
+        model.Show(Success(plan, EvaluationOf([.. parts])));
+
+        Assert.Equal(["tools.class.not_buildable", "tools.reason.min_radius"], Keys(model.Marks[0]));
+    }
+
     // Rule 3: what is adjusted is drawn in that state, so its pieces say what its mark says.
     [Fact]
     public void ThePiecesOfAnAdjustedSection_AreAdjusted_AndThoseOfAnotherAreNot()
