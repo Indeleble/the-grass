@@ -280,6 +280,23 @@ public partial class ToolPlanTests
         Assert.False(_plan.CanRedo);
     }
 
+    // CA-H100-1 and CA-H100-5: the point shared by both strokes stays anchored.
+    [Fact]
+    public void ACut_KeepsTheAnchorOfTheJoint_OnBothStrokesAndAfterUndoingIt()
+    {
+        var joint = new Anchor(AnchorKind.Node, 7);
+        PlaceSized(0);
+        _plan.PlacePoint(10, 0, joint);
+        Choose(Wide);
+
+        _plan.PlacePoint(20, 0);
+
+        Assert.Equal(joint, Assert.Single(_plan.Strokes).Anchors[^1]);
+        Assert.Equal(joint, _plan.CurrentPlanStroke!.Anchors[0]);
+        _plan.Undo();
+        Assert.Equal(joint, _plan.CurrentPlanStroke!.Anchors[^1]);
+    }
+
     private void PlaceSized(params int[] xMetres)
     {
         _plan.SizeStrokesWith(() => _size);
