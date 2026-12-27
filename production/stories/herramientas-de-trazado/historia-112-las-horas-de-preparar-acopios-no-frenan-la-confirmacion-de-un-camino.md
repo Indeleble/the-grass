@@ -53,7 +53,11 @@ Los dos que ya pasaban (CA-H112-2 y CA-H112-3) fijan lo que no debe cambiar.
 Autorrevisión de la sesión r1017 (2026-12-27) sobre el commit `c3bb5c185` y el test posterior; la revisión independiente previa a integrar queda pendiente. **Sin cambios obligatorios ni sugerencias.**
 - `notCompared` nunca supera el importe: `WorkOrderValidation.SegmentsOf` suma a los tramos de desmonte la misma preparación que declara en `StockpilePreparation`, y una pieza rechazada no tiene precio.
 - Con `notCompared` 0 la huella no cambia (`ConfirmationFingerprintTests` en verde). El diccionario nuevo solo se consulta por clave, no se recorre.
-- Construir y editar comparten `EvaluateFirst`, así que mover y borrar quedan cubiertos por el mismo cambio. La zanja compara `OrderFingerprint` y no se toca.
+- Construir y mover un nodo comparten `EvaluateFirst`, así que quedan cubiertos por el mismo cambio; borrar no compara huella. La zanja compara `OrderFingerprint` y no se toca.
+
+**Hallazgo 1 de `previa-r1017-112.md` (2026-12-27):** tests añadidos para dos tramos, dos tramos cruzados (cada uno partido en dos piezas) y mover un nodo con otra previsión (`RoadStockpilePreparationTests`, 11 casos). El código ya cumplía; se comprobó que fallan con dos mutaciones temporales: `preparation =` en `RoadPlanChecks.WorkOf` (falla el de cruce) y sin acumular `notCompared` en `AddCost` (fallan el de dos tramos y el de cruce).
+
+**Cambio posterior en la rama:** la historia comandos 021 pone versión a la huella, así que el vector fijado cambia después de esta historia (la frase «el vector fijado sigue igual» vale para los commits de la 112).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
