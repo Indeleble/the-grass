@@ -46,14 +46,18 @@ internal sealed class RoadEditNetwork
 
     public RoadSectionId Planned(RoadNodeId start, RoadNodeId end, int type = Path)
     {
-        var stroke = new Stroke(
-            [new StrokePoint(Network.Node(start).Position), new StrokePoint(Network.Node(end).Position)], [default]);
+        var stroke = StraightOf(Network.Node(start).Position, Network.Node(end).Position);
         return Add(start, end, stroke, type);
     }
 
+    private static Stroke StraightOf(Mm2 from, Mm2 to) => new([new StrokePoint(from), new StrokePoint(to)], [default]);
+
     public RoadSectionId Add(RoadNodeId start, RoadNodeId end, Stroke stroke, int type = Path) =>
+        Add(Network.AddRoad(), start, end, stroke, type);
+
+    private RoadSectionId Add(RoadId road, RoadNodeId start, RoadNodeId end, Stroke stroke, int type) =>
         Network.AddSection(new RoadSectionDraft(
-            Network.AddRoad(), start, end, type, 2_000, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
+            road, start, end, type, 2_000, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
 
     public RoadSectionId Built(RoadNodeId start, RoadNodeId end, int type = Path)
     {
@@ -66,6 +70,18 @@ internal sealed class RoadEditNetwork
     {
         Network.Transition(id, RoadSectionState.UnderConstruction);
         Network.Transition(id, RoadSectionState.Built);
+    }
+
+    /// <summary>A built road along z = 50 of two sections that meet at x = 50.</summary>
+    public (RoadSectionId West, RoadSectionId East) RoadOfTwoSections()
+    {
+        var road = Network.AddRoad();
+        var middle = Node(50, 50);
+        var west = Add(road, Node(30, 50), middle, StraightOf(new(30_000, 50_000), new(50_000, 50_000)), Path);
+        var east = Add(road, middle, Node(70, 50), StraightOf(new(50_000, 50_000), new(70_000, 50_000)), Path);
+        Build(west);
+        Build(east);
+        return (west, east);
     }
 
     /// <summary>The works that will replace a built section, between two nodes.</summary>
