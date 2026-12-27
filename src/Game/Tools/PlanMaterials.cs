@@ -75,6 +75,18 @@ internal sealed class PlanMaterials
 
     public StandardMaterial3D ChangingBorder(bool faint) => faint ? _changingGhostBorder : _changingBorder;
 
+    /// <summary>
+    /// Widens the patterns that many times (story 149b): through the UV of the materials, so no mesh is cut again.
+    /// </summary>
+    public void Widen(double scale)
+    {
+        var uvScale = Vector3.One / (float)scale;
+        foreach (var (material, _) in _opacities)
+        {
+            material.Uv1Scale = uvScale;
+        }
+    }
+
     /// <summary>Fades the plan while it is that of another tool than the open one (rule 7).</summary>
     public void Fade(bool pending)
     {

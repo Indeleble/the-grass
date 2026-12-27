@@ -25,7 +25,8 @@ public sealed record PlanDrawingSetup(
 /// with its class and its reasons, so validity is never only a colour; over an adjusted one, what the player drew
 /// stays as a dashed line (story 041b). It is rebuilt only when the plan or what it shows changes, never every frame.
 /// The triangles are worked out in the worker of the preview (story 062) and taken in the frame; while they come, the
-/// last mesh stays drawn.
+/// last mesh stays drawn. From far away the patterns and the dashes widen (story 149b): the texture through the
+/// materials, without cutting the mesh again.
 /// </summary>
 public partial class PlanDrawing : MeshInstance3D
 {
@@ -41,6 +42,10 @@ public partial class PlanDrawing : MeshInstance3D
     private readonly ImmediateMesh _silhouetteMesh = new();
     private MeshInstance3D _silhouette = null!;
     private PlanSilhouette _dashes = null!;
+    private ViewScreenScale _screen = null!;
+    private double _scale = 1;
+    // Those of the last drawing, to dash them again when only the scale changes.
+    private IReadOnlyList<PlanMark> _marks = [];
     private readonly List<string> _lines = [];
     private readonly List<Label3D> _labels = [];
     private PlanMaterials _materials = null!;
@@ -67,11 +72,25 @@ public partial class PlanDrawing : MeshInstance3D
 
     public override void _Process(double delta)
     {
-        if (_meshes is not null && _meshes.TryCollect(out var mesh))
+        // Not attached yet: there is nothing drawn to take or to widen.
+        if (_meshes is null)
+        {
+            return;
+        }
+
+        if (_meshes.TryCollect(out var mesh))
         {
             DrawMesh(mesh);
         }
+
+        // With nothing drawn the ray of the scale is not cast.
+        if (!IsBlank)
+        {
+            FollowScale();
+        }
     }
+
+    private bool IsBlank => _marks.Count == 0 && _mesh.GetSurfaceCount() == 0;
 
     // Closing the tool or the game: what is asked is dropped, what runs is cancelled between its pieces and its token
     // source let go (story 063); back in the tree, the pieces are asked for again.
@@ -89,6 +108,7 @@ public partial class PlanDrawing : MeshInstance3D
         _meshes = new PreviewLane<DrawnMeshes>(worker);
         _catalogue = catalogue;
         _ground = ground;
+        _screen = new ViewScreenScale(ground, view);
         _maxEdgeMm = Math.Max(1, (int)Math.Round(stepM * MillimetresPerMetre));
         _dashes = new PlanSilhouette((float)view.DashLengthM, (float)view.DashGapM, _maxEdgeMm / MillimetresPerMetre);
     }
@@ -122,14 +142,35 @@ public partial class PlanDrawing : MeshInstance3D
             ShowLabel(mark);
         }
 
-        DrawSilhouette(marks);
+        var wasBlank = IsBlank;
+        _marks = marks;
+        // The scale was not followed while blank: it is taken before anything is drawn with an old one.
+        if (wasBlank && !IsBlank)
+        {
+            FollowScale();
+        }
+
+        DrawSilhouette();
+    }
+
+    private void FollowScale()
+    {
+        var scale = _screen.Of(this, _scale);
+        if (scale == _scale)
+        {
+            return;
+        }
+
+        _scale = scale;
+        _materials.Widen(scale);
+        DrawSilhouette();
     }
 
     // The stroke as the player drew it, dashed, over the adjusted pieces (story 041b). It is drawn again only when the
-    // adjusted marks change, not each time the ghost moves.
-    private void DrawSilhouette(IReadOnlyList<PlanMark> marks)
+    // adjusted marks or the scale change, not each time the ghost moves.
+    private void DrawSilhouette()
     {
-        if (!_dashes.TryRenew(marks, out var dashes))
+        if (!_dashes.TryRenew(_marks, _scale, out var dashes))
         {
             return;
         }

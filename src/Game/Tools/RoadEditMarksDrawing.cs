@@ -22,7 +22,8 @@ public sealed record RoadEditDrawingSetup(
 /// What Edit draws over the roads (drawing tools, rules 3, 7, 8 and 15). Each look has its own shape, so none is told by
 /// its colour: only an outline for what is under the cursor, filled and outlined for what is selected, diagonal stripes
 /// for what is marked, and stripes with no outline and the text "queued" for what waits in the queue. Each is built
-/// again only when its list changes.
+/// again only when its list changes or, for an outline, when the step of the scale does: from far away the outlines
+/// and the stripes widen (story 149b).
 /// </summary>
 internal sealed partial class RoadEditMarksDrawing : Node3D
 {
@@ -43,6 +44,9 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
     private Layer _selected = null!;
     private Layer _marked = null!;
     private Layer _queued = null!;
+    private Layer[] _layers = [];
+    private ViewScreenScale _screen = null!;
+    private double _scale = 1;
     private StandardMaterial3D[] _ofMarked = [];
     private float[] _alphaOfMarked = [];
     private float _pendingFactor;
@@ -51,6 +55,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
     public void Attach(RoadEditDrawingSetup setup)
     {
         var look = setup.Look;
+        _screen = new ViewScreenScale(setup.Ground, look);
         var (changing, erased) = (
             PlanMaterials.ColourOf(look.ChangingColour, 1), PlanMaterials.ColourOf(look.NotBuildableColour, 1));
         var dark = Darkened(changing, (float)look.BorderShade);
@@ -71,7 +76,8 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
                 (EdgeInTiles * tile, MaterialOf(dark, HighlightEdgePriority)),
                 (OutlineInTiles * tile, MaterialOf(changing, HighlightPriority)),
             ]);
-        foreach (var layer in new[] { _selected, _marked, _queued, _highlighted })
+        _layers = [_selected, _marked, _queued, _highlighted];
+        foreach (var layer in _layers)
         {
             AddChild(layer);
         }
@@ -87,6 +93,12 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
     /// another than the roads. What is in the queue is always seen.</param>
     public void Show(RoadEditDrawing drawing, ToolKind? tool)
     {
+        // With nothing to draw the ray of the scale is not cast. Before drawing, so nothing comes out with an old one.
+        if (drawing.Highlighted.Count + drawing.Selected.Count + drawing.Marked.Count + drawing.Queued.Count > 0)
+        {
+            FollowScale();
+        }
+
         _highlighted.Draw(drawing.Highlighted);
         _selected.Draw(drawing.Selected);
         _marked.Draw(drawing.Marked);
@@ -111,6 +123,21 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
     {
         _marked.Retext();
         _queued.Retext();
+    }
+
+    private void FollowScale()
+    {
+        var scale = _screen.Of(this, _scale);
+        if (scale == _scale)
+        {
+            return;
+        }
+
+        _scale = scale;
+        foreach (var layer in _layers)
+        {
+            layer.Widen(scale);
+        }
     }
 
     private static Color Darkened(Color colour, float shade) => new(colour.R * shade, colour.G * shade, colour.B * shade);
@@ -168,6 +195,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private readonly int _maxEdgeMm;
         private IReadOnlyList<RoadShape> _drawn = [];
         private bool _textVisible;
+        private double _scale = 1;
 
         public Layer(
             RoadEditDrawingSetup setup, StandardMaterial3D? fill,
@@ -204,18 +232,43 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
 
             _drawn = shapes;
-            _mesh.ClearSurfaces();
-            var mesh = PlanPieceMesh.Of(_setup.Pieces.Of(shapes), _maxEdgeMm);
-            foreach (var part in mesh.Parts)
+            BuildMesh();
+            PlaceTexts();
+        }
+
+        /// <summary>
+        /// The stripes widen through the UV of their material; the outlines are built again that many times wider.
+        /// </summary>
+        public void Widen(double scale)
+        {
+            _scale = scale;
+            foreach (var material in Materials)
             {
-                DrawFill(mesh, part.Triangles);
-                foreach (var (widthM, material) in _outlines)
-                {
-                    DrawOutline(mesh, part.BorderLines, widthM, material);
-                }
+                material.Uv1Scale = Vector3.One / (float)scale;
             }
 
-            PlaceTexts();
+            if (_outlines.Length > 0 && _drawn.Count > 0)
+            {
+                BuildMesh();
+            }
+        }
+
+        private void BuildMesh()
+        {
+            _mesh.ClearSurfaces();
+            var mesh = PlanPieceMesh.Of(_setup.Pieces.Of(_drawn), _maxEdgeMm);
+            // Lifted more as the outlines widen: with vertices only at its edges, a wide band would sink into convex
+            // ground. The fill goes at their height, or from a slanted camera the outline would show on one side only.
+            // With no outline nothing is rebuilt on a new scale, so the height is the fixed one.
+            var liftM = (float)(LiftOverGroundM * (_outlines.Length > 0 ? _scale : 1));
+            foreach (var part in mesh.Parts)
+            {
+                DrawFill(mesh, part.Triangles, liftM);
+                foreach (var (widthM, material) in _outlines)
+                {
+                    DrawOutline(mesh, part.BorderLines, (float)(widthM * _scale), liftM, material);
+                }
+            }
         }
 
         public void Retext()
@@ -226,7 +279,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
         }
 
-        private void DrawFill(PlanMesh mesh, ImmutableArray<int> triangles)
+        private void DrawFill(PlanMesh mesh, ImmutableArray<int> triangles, float liftM)
         {
             if (_fill is null || triangles.IsEmpty)
             {
@@ -236,14 +289,15 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Triangles, _fill);
             foreach (var index in triangles)
             {
-                AddVertex(PointOf(mesh, index));
+                AddVertex(PointOf(mesh, index), liftM);
             }
 
             _mesh.SurfaceEnd();
         }
 
         // A band along the border, and a line in it so that it is seen from any distance.
-        private void DrawOutline(PlanMesh mesh, ImmutableArray<int> lines, float widthM, StandardMaterial3D material)
+        private void DrawOutline(
+            PlanMesh mesh, ImmutableArray<int> lines, float widthM, float liftM, StandardMaterial3D material)
         {
             if (lines.IsEmpty)
             {
@@ -255,19 +309,19 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             {
                 var (from, to) = (PointOf(mesh, lines[at]), PointOf(mesh, lines[at + 1]));
                 var aside = (to - from).Normalized().Orthogonal() * (widthM / 2);
-                AddVertex(from - aside);
-                AddVertex(to - aside);
-                AddVertex(to + aside);
-                AddVertex(from - aside);
-                AddVertex(to + aside);
-                AddVertex(from + aside);
+                AddVertex(from - aside, liftM);
+                AddVertex(to - aside, liftM);
+                AddVertex(to + aside, liftM);
+                AddVertex(from - aside, liftM);
+                AddVertex(to + aside, liftM);
+                AddVertex(from + aside, liftM);
             }
 
             _mesh.SurfaceEnd();
             _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Lines, material);
             foreach (var index in lines)
             {
-                AddVertex(PointOf(mesh, index));
+                AddVertex(PointOf(mesh, index), liftM);
             }
 
             _mesh.SurfaceEnd();
@@ -277,10 +331,10 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             new(mesh.VerticesMm[index].X / MillimetresPerMetre, mesh.VerticesMm[index].Z / MillimetresPerMetre);
 
         // The stripes are laid in metres of the map, so neighbouring sections continue them without a seam.
-        private void AddVertex(Vector2 metres)
+        private void AddVertex(Vector2 metres, float liftM)
         {
             _mesh.SurfaceSetUV(metres / (float)_setup.Look.PatternTileM);
-            _mesh.SurfaceAddVertex(OnGround(metres, LiftOverGroundM));
+            _mesh.SurfaceAddVertex(OnGround(metres, liftM));
         }
 
         private Vector3 OnGround(Vector2 metres, float liftM) =>
@@ -327,6 +381,8 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             PixelSize = (float)_setup.Look.LabelPixelSizeRatio,
             FontSize = _setup.Look.LabelFontSizePx,
             OutlineSize = _setup.Look.LabelOutlinePx,
+            // It stands on its point, so the ground does not hide half of it.
+            VerticalAlignment = VerticalAlignment.Bottom,
         };
     }
 }
