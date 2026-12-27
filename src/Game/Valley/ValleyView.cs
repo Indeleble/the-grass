@@ -379,8 +379,9 @@ public partial class ValleyView : Node3D
             BaseGameContent.DrawingTool(game.Content).MinSelectionRadiusPx,
             game.Session.RoadPlanning.Rules.MinNodeSpacingMm,
             footbridgeTypeId);
+        var input = new RoadEditInput(tool.Selector, sight, edit, picking);
         return new RoadEditSetup(
-            new RoadEditInput(tool.Selector, sight, edit, picking), sight, edit, tool.Selector, tool.Plan,
+            input, sight, new RoadEditReason(tool.Selector, tool.Plan, edit, input), tool.Selector,
             tool.Magnet.Network, tool.Magnet.Resolver, tool.Ground, new RoadShapePieces(game.RoadWorld.Shape),
             tool.SampleStepM, tool.Look, tool.TextLook);
     }

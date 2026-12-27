@@ -43,14 +43,40 @@ public sealed class RoadEditInput(
     // What the highlight was asked with and what it gave.
     private (Query? Query, RoadSelection Result) _hovered;
 
+    // What was last under the cursor, and the section there, looked for only when the target is asked for.
+    private Query? _under;
+    private (Query? Query, RoadSelection Section) _pointed;
+
     /// <summary>Why deleting marked nothing.</summary>
     public event Action<string>? Refused;
 
     /// <summary>Asks to confirm: nothing is sent from here.</summary>
     public event Action? ConfirmRequested;
 
-    /// <summary>What the delete key would act on, at the last cursor told.</summary>
-    public RoadSelection Target { get; private set; }
+    /// <summary>What the delete key acts on: what is selected or, with nothing selected, the section under the last
+    /// cursor told. None outside Edit.</summary>
+    public RoadSelection Target
+    {
+        get
+        {
+            if (!IsEditing)
+            {
+                return default;
+            }
+
+            if (sight.Selected.Kind != RoadSelectionKind.None)
+            {
+                return sight.Selected;
+            }
+
+            if (_under != _pointed.Query)
+            {
+                _pointed = (_under, SectionAt(_under));
+            }
+
+            return _pointed.Section;
+        }
+    }
 
     private bool IsEditing => selector.Active == ToolKind.Roads && selector.ActiveSubTool == SubTool.Edit;
 
@@ -76,7 +102,8 @@ public sealed class RoadEditInput(
     /// <param name="cursor">Null when the cursor is over the interface or out of the window.</param>
     public void Hover(ScreenPoint? cursor)
     {
-        if (!IsEditing || cursor is not { } point || QueryAt(point) is not { } query)
+        _under = IsEditing ? QueryAt(cursor) : null;
+        if (_under is not { } query)
         {
             sight.Highlight(default);
             return;
@@ -99,10 +126,12 @@ public sealed class RoadEditInput(
             return false;
         }
 
-        var selection = sight.Selected.Kind != RoadSelectionKind.None ? sight.Selected : SectionAt(cursor);
-        var reason = selection.Kind == RoadSelectionKind.None
+        // The cursor may have moved since the last frame.
+        _under = QueryAt(cursor);
+        var target = Target;
+        var reason = target.Kind == RoadSelectionKind.None
             ? RoadEditReasons.NothingThere
-            : ReasonOf(edit.Mark(selection));
+            : ReasonOf(edit.Mark(target));
         if (reason is { } told)
         {
             Refused?.Invoke(told);
@@ -124,9 +153,9 @@ public sealed class RoadEditInput(
         return true;
     }
 
-    // Null with no network or no ground under the point.
-    private Query? QueryAt(ScreenPoint point) =>
-        sight.Network is { } network && picking.GroundUnder(point) is { } ground
+    // Null with no cursor, no network or no ground under it.
+    private Query? QueryAt(ScreenPoint? cursor) =>
+        cursor is { } point && sight.Network is { } network && picking.GroundUnder(point) is { } ground
             ? new(network, ToMillimetres(ground), RadiusMmAt(ground), sight.Selected)
             : null;
 
@@ -137,11 +166,8 @@ public sealed class RoadEditInput(
             new(query.RadiusMm, picking.MinNodeSpacingMm, picking.FootbridgeTypeId),
             query.Selected);
 
-    private RoadSelection SectionAt(ScreenPoint? cursor) =>
-        cursor is { } point
-        && sight.Network is { } network
-        && picking.GroundUnder(point) is { } ground
-        && RoadEditSelection.SectionUnder(network, ToMillimetres(ground), RadiusMmAt(ground)) is { } section
+    private static RoadSelection SectionAt(Query? under) =>
+        under is { } query && RoadEditSelection.SectionUnder(query.Network, query.Ground, query.RadiusMm) is { } section
             ? new(RoadSelectionKind.Section, section)
             : default;
 

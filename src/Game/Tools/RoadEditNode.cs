@@ -15,8 +15,7 @@ namespace TheGrass.Game.Tools;
 /// <summary>What the Edit node needs of the valley.</summary>
 /// <param name="Input">What the click, the cursor and the keys do.</param>
 /// <param name="Sight">What is selected and under the cursor, and what is drawn of it.</param>
-/// <param name="Edit">What is marked to be erased.</param>
-/// <param name="Plan">The strokes of the roads tool.</param>
+/// <param name="Reason">What is said next to the cursor, and until when.</param>
 /// <param name="Network">The network of the last publication the valley took; null before the first.</param>
 /// <param name="Resolver">Resolves the delete key with the profile of the active sub-tool.</param>
 /// <param name="Ground">The relief the roads rest on.</param>
@@ -27,9 +26,8 @@ namespace TheGrass.Game.Tools;
 public sealed record RoadEditSetup(
     RoadEditInput Input,
     RoadEditSight Sight,
-    RoadEditController Edit,
+    RoadEditReason Reason,
     ToolSelector Selector,
-    ToolPlan Plan,
     Func<PublishedRoadNetwork?> Network,
     ActionResolver Resolver,
     TerrainHeightSampler Ground,
@@ -47,6 +45,10 @@ public partial class RoadEditNode : Node3D
 {
     // Technical value: the id of behaviour of the action, which key gives it is data.
     private const string DeleteAction = "edit_delete";
+
+    // Technical value: over the interface, which has the layers up to the default one of the engine: the panel hid the
+    // end of a long reason.
+    private const int ReasonLayer = 2;
 
     // Written here so that the texts test checks that each one exists.
     private static readonly Dictionary<string, TextKey> ReasonKeys = new()
@@ -71,14 +73,14 @@ public partial class RoadEditNode : Node3D
     // Null before the first movement and while the pointer is out of the window.
     private Vector2? _pointer;
 
-    // The reason said and what it was said of; none while nothing is said.
-    private (TextKey Text, Circumstances Of)? _said;
+    // The reason written in the label; none while nothing is said.
+    private string? _written;
 
     public override void _Ready()
     {
         _drawing = new RoadEditMarksDrawing();
         AddChild(_drawing);
-        var layer = new CanvasLayer();
+        var layer = new CanvasLayer { Layer = ReasonLayer };
         AddChild(layer);
         _reason = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
         _reason.AddThemeColorOverride("font_outline_color", Colors.Black);
@@ -140,19 +142,16 @@ public partial class RoadEditNode : Node3D
         {
             _languageChanged = false;
             _drawing.Retext();
-            WriteReason();
+            _written = null;
         }
 
-        FollowCursor(world);
+        WriteReason(world.Reason.Frame());
+        FollowCursor(world.TextLook);
     }
 
     /// <summary>Says a reason next to the cursor, until what it was said of changes.</summary>
     /// <param name="reason">One of <see cref="RoadEditReasons"/>.</param>
-    public void Say(string reason)
-    {
-        _said = (ReasonKeys[reason], CircumstancesOf(_world!));
-        WriteReason();
-    }
+    public void Say(string reason) => _world!.Reason.Say(reason);
 
     public override void _UnhandledInput(InputEvent @event)
     {
@@ -180,14 +179,6 @@ public partial class RoadEditNode : Node3D
         ? new ScreenPoint(over.X, over.Y)
         : null;
 
-    // What a reason speaks of: with something selected, that; with nothing, what is under the cursor.
-    private static Circumstances CircumstancesOf(RoadEditSetup world) => new(
-        world.Selector.ActiveSubTool,
-        world.Plan.Version,
-        world.Edit.Marked,
-        world.Sight.Selected,
-        world.Sight.Selected.Kind == RoadSelectionKind.None ? world.Sight.Highlighted : default);
-
     private void OnKeyPressed(KeyPress press)
     {
         if (!_keys.TextFieldHasFocus
@@ -204,34 +195,27 @@ public partial class RoadEditNode : Node3D
 
     private void OnPointerMoved(ScreenPoint point) => _pointer = new Vector2(point.X, point.Y);
 
-    private void WriteReason()
+    private void WriteReason(string? reason)
     {
-        if (_said is { } said)
+        if (reason != _written)
         {
-            _reason.Text = _catalogue.Text(said.Text);
+            _written = reason;
+            _reason.Text = reason is null ? string.Empty : _catalogue.Text(ReasonKeys[reason]);
         }
     }
 
-    // Kept whole inside the window: the reasons are long.
-    private void FollowCursor(RoadEditSetup world)
+    // Kept whole inside the window, with its outline, which the size of the label does not count: the reasons are long.
+    private void FollowCursor(TrenchViewParameters look)
     {
-        if (_said is { } said && said.Of != CircumstancesOf(world))
-        {
-            _said = null;
-        }
-
-        _reason.Visible = _said is not null && _pointer is not null;
+        _reason.Visible = _written is not null && _pointer is not null;
         if (_reason.Visible)
         {
             _reason.Size = _reason.GetMinimumSize();
-            var room = GetViewport().GetVisibleRect().Size - _reason.Size;
-            _reason.Position = (_pointer!.Value + (Vector2.One * world.TextLook.CursorOffsetPx)).Min(room).Max(Vector2.Zero);
+            var outline = Vector2.One * look.CursorOutlinePx;
+            var room = GetViewport().GetVisibleRect().Size - _reason.Size - outline;
+            _reason.Position = (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(room).Max(outline);
         }
     }
-
-    // The lists of the controller are new ones whenever they change, so they are compared by reference.
-    private readonly record struct Circumstances(
-        SubTool? SubTool, int PlanVersion, IReadOnlyList<long> Marked, RoadSelection Selected, RoadSelection UnderCursor);
 
     // Deleting has no condition of its own: with nothing to delete, it says so.
     private sealed class AlwaysMet : IActionConditions
