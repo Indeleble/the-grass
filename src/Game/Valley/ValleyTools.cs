@@ -9,7 +9,6 @@ using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
@@ -146,11 +145,14 @@ internal sealed class ValleyTools
     {
         var drawing = BaseGameContent.DrawingTool(_game.Content);
         var limits = new FillLimits(drawing.HeightStepM, drawing.MinAreaM2, drawing.MinStrokeWidthM);
-        return new FillOptions(plan, limits, GroundHeightM, () => options.SubTool);
-    }
 
-    private double GroundHeightM(Mm2 point) =>
-        _ground!.HeightAt(new WorldPoint(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre));
+        // The point is a type of the simulation, which Game does not name: it is only read, as the delegate gives it.
+        return new FillOptions(
+            plan,
+            limits,
+            point => _ground!.HeightAt(new WorldPoint(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre)),
+            () => options.SubTool);
+    }
 
     private TerrainToolFeed TerrainToolFeedOf(CaptureBuilder capture)
     {
