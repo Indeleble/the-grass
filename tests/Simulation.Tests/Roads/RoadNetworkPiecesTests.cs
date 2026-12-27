@@ -110,12 +110,13 @@ public sealed class RoadNetworkPiecesTests
     }
 
     // CA-H052-2, the class of defect: streets of short sections with loose ends, nodes of curves, junctions closer than
-    // the distance they fuse at and works that replace others, edited at random.
+    // the distance they fuse at and works that replace others, edited at random. In these seeds an edit changes what is
+    // past the junctions it touches: only looking at those leaves pieces as they were.
     [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
+    [InlineData(457)]
+    [InlineData(465)]
+    [InlineData(475)]
+    [InlineData(481)]
     public void PiecesKeptByRandomEdits_AreThoseOfTheWholeNetwork(int seed)
     {
         const int Edits = 90;
