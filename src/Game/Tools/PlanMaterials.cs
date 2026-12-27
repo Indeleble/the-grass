@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Presentation.Tools;
@@ -7,7 +9,8 @@ namespace TheGrass.Game.Tools;
 
 /// <summary>
 /// The materials of the drawn plan: each class its colour and its own pattern, so validity is never only a colour
-/// (rule 3 of the tools), with the borders of what is placed and of the ghost. How they look is data.
+/// (rule 3 of the tools), with the borders of what is placed and of the ghost. How they look is data. The fills of a
+/// plan whose triangles overlap, that of the terrain, blend each pixel only once (story 101).
 /// </summary>
 internal sealed class PlanMaterials
 {
@@ -20,8 +23,19 @@ internal sealed class PlanMaterials
     // (their outlines take -1), and the silhouette, a mesh of its own, over the pieces.
     private const int PiecePriority = -3;
     private const int SilhouettePriority = -2;
+    // Technical values: the order of the fills that blend once, by class (unknown, buildable, adjusted and not
+    // buildable). The first drawn is the one seen, so the gravest goes first; unknown, the ghost's, goes before
+    // buildable so that it still shows over it. All of them before the borders, which they must not hide.
+    private static readonly int[] SingleFillPriorities = [-5, -4, -6, -7];
 
-    private readonly StandardMaterial3D[] _fills = new StandardMaterial3D[4];
+    private const string SingleFillShaderPath = "res://Tools/plan_fill.gdshader";
+    private static readonly StringName AlbedoUniform = "albedo";
+    private static readonly StringName PatternUniform = "pattern";
+    private static readonly StringName UvScaleUniform = "uv_scale";
+
+    private readonly Material[] _fills = new Material[4];
+    // Those of the fills that blend once, with their colour while not pending; empty for a plan without overlaps.
+    private readonly List<(ShaderMaterial Material, Color Colour)> _singleFills = [];
     private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
     private readonly StandardMaterial3D[] _ghostBorders = new StandardMaterial3D[4];
     private readonly StandardMaterial3D _changingBorder;
@@ -31,16 +45,11 @@ internal sealed class PlanMaterials
     // Every material of the plan with its alpha while it is not pending.
     private readonly (StandardMaterial3D Material, float Alpha)[] _opacities;
 
-    public PlanMaterials(PlanViewParameters view)
+    /// <param name="fillsBlendOnce">Where two fills overlap, only that of the gravest class is seen.</param>
+    public PlanMaterials(PlanViewParameters view, bool fillsBlendOnce)
     {
         _view = view;
-        // Dots for unknown, plain for buildable, stripes for adjusted and crossed diagonals for not buildable.
-        _fills[0] = FillOf(PlanMarkClass.Unknown, (x, y) => x % PatternBlockPx < PatternLinePx && y % PatternBlockPx < PatternLinePx);
-        _fills[1] = FillOf(PlanMarkClass.Buildable, null);
-        _fills[2] = FillOf(PlanMarkClass.Adjusted, (_, y) => y % PatternBlockPx < PatternLinePx);
-        _fills[3] = FillOf(
-            PlanMarkClass.NotBuildable,
-            (x, y) => (x + y) % PatternSizePx < PatternLinePx || (x - y + PatternSizePx) % PatternSizePx < PatternLinePx);
+        BuildFills(fillsBlendOnce);
         for (var index = 0; index < _borders.Length; index++)
         {
             var colour = ColourOf((PlanMarkClass)index);
@@ -57,7 +66,10 @@ internal sealed class PlanMaterials
         Silhouette = MaterialOf(BorderOf(ColourOf(PlanMarkClass.Adjusted)), null);
         Silhouette.RenderPriority = SilhouettePriority;
         StandardMaterial3D[] all =
-            [.. _fills, .. _borders, .. _ghostBorders, Changing, _changingBorder, _changingGhostBorder, Silhouette];
+        [
+            .. _fills.OfType<StandardMaterial3D>(), .. _borders, .. _ghostBorders,
+            Changing, _changingBorder, _changingGhostBorder, Silhouette,
+        ];
         _opacities = Array.ConvertAll(all, material => (material, material.AlbedoColor.A));
     }
 
@@ -67,7 +79,7 @@ internal sealed class PlanMaterials
     /// <summary>The fill of a built road that changes, with no class yet.</summary>
     public StandardMaterial3D Changing { get; }
 
-    public StandardMaterial3D Fill(PlanMarkClass markClass) => _fills[(int)markClass];
+    public Material Fill(PlanMarkClass markClass) => _fills[(int)markClass];
 
     /// <param name="faint">The border is that of the ghost.</param>
     public StandardMaterial3D Border(PlanMarkClass markClass, bool faint) =>
@@ -85,6 +97,11 @@ internal sealed class PlanMaterials
         {
             material.Uv1Scale = uvScale;
         }
+
+        foreach (var (material, _) in _singleFills)
+        {
+            material.SetShaderParameter(UvScaleUniform, uvScale.X);
+        }
     }
 
     /// <summary>Fades the plan while it is that of another tool than the open one (rule 7).</summary>
@@ -94,6 +111,11 @@ internal sealed class PlanMaterials
         foreach (var (material, alpha) in _opacities)
         {
             material.AlbedoColor = material.AlbedoColor with { A = alpha * factor };
+        }
+
+        foreach (var (material, colour) in _singleFills)
+        {
+            material.SetShaderParameter(AlbedoUniform, colour with { A = colour.A * factor });
         }
     }
 
@@ -119,8 +141,39 @@ internal sealed class PlanMaterials
 
     private Color GhostBorderOf(Color colour) => BorderOf(colour) with { A = (float)_view.GhostBorderOpacity };
 
-    private StandardMaterial3D FillOf(PlanMarkClass markClass, Func<int, int, bool>? dark) =>
-        MaterialOf(ColourOf(markClass), dark is null ? null : PatternOf(dark));
+    // Dots for unknown, plain for buildable, stripes for adjusted and crossed diagonals for not buildable.
+    private void BuildFills(bool blendOnce)
+    {
+        ImageTexture?[] patterns =
+        [
+            PatternOf((x, y) => x % PatternBlockPx < PatternLinePx && y % PatternBlockPx < PatternLinePx),
+            null,
+            PatternOf((_, y) => y % PatternBlockPx < PatternLinePx),
+            PatternOf((x, y) =>
+                (x + y) % PatternSizePx < PatternLinePx || (x - y + PatternSizePx) % PatternSizePx < PatternLinePx),
+        ];
+        var shader = blendOnce ? GD.Load<Shader>(SingleFillShaderPath) : null;
+        for (var index = 0; index < _fills.Length; index++)
+        {
+            var colour = ColourOf((PlanMarkClass)index);
+            _fills[index] = shader is null
+                ? MaterialOf(colour, patterns[index])
+                : SingleFillOf(shader, colour, patterns[index], SingleFillPriorities[index]);
+        }
+    }
+
+    private ShaderMaterial SingleFillOf(Shader shader, Color colour, Texture2D? pattern, int priority)
+    {
+        var material = new ShaderMaterial { Shader = shader, RenderPriority = priority };
+        material.SetShaderParameter(AlbedoUniform, colour);
+        if (pattern is not null)
+        {
+            material.SetShaderParameter(PatternUniform, pattern);
+        }
+
+        _singleFills.Add((material, colour));
+        return material;
+    }
 
     private static StandardMaterial3D MaterialOf(Color colour, Texture2D? pattern) => new()
     {
