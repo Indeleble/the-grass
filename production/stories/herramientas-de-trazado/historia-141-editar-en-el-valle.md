@@ -45,22 +45,29 @@ El dibujo y la entrada en `Game` son presentación pura, sin test propio (la ló
 | `07-trazar-con-marcas-pendientes` | CA-7: no pone punto, sale el aviso y no hay fantasma ni imán |
 | `08-supr-con-trazos-sin-confirmar` | CA-2: el motivo con trazos pendientes |
 | `09-nodo-de-dos-ramas` | CA-1 y CA-2: nodo seleccionado y su motivo |
-| `10-en-cola-sin-herramienta` | CA-4: borrado en cola, sin herramienta |
-| `11-en-motivo-camino-entero`, `12-en-trazar-con-marcas` | CA-2 y CA-7 en inglés |
+| `10-en-cola-sin-herramienta` | CA-4: dos borrados en cola, sin herramienta, cada tramo con su texto (en inglés) |
+| `11-en-motivo-camino-entero`, `12-en-trazar-con-marcas` | CA-2 y CA-7 en inglés, de cerca: el camino entero relleno (el ramal no) y el rayado |
+| `13-motivo-junto-al-panel` | CA-2: con el cursor junto al panel, el motivo se lee entero por encima |
+| `14-pendiente-en-varios-tramos` | CA-4: con Terreno, «pendiente» en cada tramo marcado |
 
-- **La 10 necesitó un parche temporal** (sin commit y ya retirado) que enviaba el borrado con Intro: en esta historia no se puede enviar ninguno. Las 11 y 12, otro que forzaba el inglés, porque el juego toma el idioma del sistema.
+- **Las 10, 11 y 12 necesitaron un parche temporal** (sin commit y ya retirado): enviaba el borrado con Intro, porque en esta historia no se puede enviar ninguno, y forzaba el inglés, porque el juego toma el idioma del sistema.
 - CA-5: con un tramo marcado, Intro y el botón Confirmar no envían nada; la marca sigue ahí.
-- No probado en el juego: el motivo de pasarela terminada o tramo en desmontaje (`tools.edit.not_erasable`), que usa el mismo camino que los demás; y Supr e Intro con un campo de texto con el teclado. Con el diálogo de descartar abierto, Supr no marca nada e Intro responde al diálogo.
-- Las capturas 01 a 05 son del código de `4490aebec`; las 06 a 12, de antes de mover las piezas a `Presentation`. El último commit de código (`32e952be7`, los motivos como claves escritas) no se ha vuelto a jugar: lo cubre `NoLiteralsInCodeTests`.
+- **«No se puede borrar» no se puede provocar hoy en el juego**, ni con el parche: no hay ningún tipo de camino que sea pasarela en `data/`, y un camino de tierra se borra al instante, sin pasar por «en desmontaje». Lo cubre `RoadEditInputTests.Delete_OnWhatCannotBeErased_SaysWhy`; se podrá ver cuando se construyan pasarelas.
+- No probado en el juego: Supr e Intro con un campo de texto con el teclado; y que una ladera tape el texto «En cola» (m2). Con el diálogo de descartar abierto, Supr no marca nada e Intro responde al diálogo.
+- Las capturas 01, 03, 04, 05 y 06 son anteriores a los arreglos de la revisión, que no cambian lo que enseñan (no llevan motivo y la 05 solo tiene un tramo marcado). Las 02 y 07 a 14 son del código de `63f5d7f8e` (10 a 12, más el parche).
+
+**Arreglos de la revisión** (`previa-r924-141.md`): M1, confirmado en el juego: el panel tapaba la mitad del motivo; ahora va en una capa por encima y con fondo negro, porque sin él se mezclaba con los textos de los botones. m1: el margen del fondo deja sitio al contorno. m2: el terreno tapa el texto «En cola». m3: un texto por tramo. m4: historia 141b. m5: capturas repetidas.
 
 **Fallo inicial** (`41a343393`, solo firmas): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadShapePieces" -m:1` — 7 fallan y 1 pasa, por aserción: `Assert.Equal() Failure: Values differ`, `Assert.Single() Failure: The collection was empty`. El primer commit de la historia, el dibujo, es anterior a este test.
+
+**Verde final tras los arreglos** (`63f5d7f8e`): el de la historia 141b.
 
 **Verde final** (`32e952be7`): build sin avisos y formato correcto. Rápidas: `Presentation.Tests` 2825 pasan, 0 fallan. `Simulation.Tests` 10694 pasan, 1 omitida, 0 fallan, sobre `4490aebec`; el último commit solo toca `RoadEditNode.cs` y se repitieron las 506 de arquitectura. Lentas de `Presentation.Tests` en `Tools`, en Release: 4 pasan. Lentas de simulación y hash con río: no se pasan, no cambian ni la simulación ni `data/`.
 
 ## Decisiones propias
-- El motivo sigue al cursor hasta que cambia aquello de lo que habla: subherramienta, plano, marcas o selección; sin nada seleccionado, también lo que hay bajo el cursor. No se sale de la ventana.
-- Con Terreno, lo marcado lleva además el texto «pendiente» (regla 7).
-- Lo que está en cola va rayado sin contorno y con el texto «En cola» (regla 8), uno solo aunque haya varias órdenes.
+- El motivo sigue al cursor hasta que cambia aquello de lo que habla (historia 141b). No se sale de la ventana y lleva fondo negro.
+- Con Terreno, lo marcado lleva además el texto «pendiente» en cada tramo (regla 7).
+- Lo que está en cola va rayado sin contorno y con el texto «En cola» en cada tramo (regla 8); el terreno tapa las dos cosas.
 - El resaltado lleva un borde oscuro, para que se vea sobre lo ya seleccionado. El disco de un nodo es 1,6 veces el ancho de su camino.
 - Con marcas pendientes, Trazar no muestra ni el imán ni el fantasma. El clic en el último punto sigue confirmando (CA-H140-6), sin anuncio.
 
@@ -69,7 +76,8 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente
 - Arquitectura: `Game` solo reenvía la entrada y dibuja; no envía órdenes ni nombra la geometría de la simulación.
 - TDD: `41a343393` (test) antes de `4490aebec` (piezas). `a7d9aa49a` y `af8820c64` son dibujo y cableado sin test; las piezas estaban ahí y se sacaron al fallar la prueba de arquitectura.
 - Encontrado por las pruebas y arreglado: geometría en `Game`, y una clave de texto creada desde una variable.
-- `RoadEditMarksDrawing.cs` tiene 317 líneas (orientativo, 300), con la capa anidada que solo usa él. Sin hallazgos abiertos.
+- Tras la revisión independiente (`previa-r924-141.md`, 6 hallazgos): arreglados todos, commits `e95addb37` y `63f5d7f8e`; falta el repaso.
+- `RoadEditMarksDrawing.cs` tiene 332 líneas (orientativo, 300), con la capa anidada que solo usa él.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)
