@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terraforming;
@@ -50,6 +51,10 @@ public sealed class TerrainToolFeed : ISimulationView
 
     /// <summary>The strokes of each order of the tool still queued, also with the tool closed.</summary>
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _controller.Queued;
+
+    public long QueuedVersion => throw new NotImplementedException();
+
+    public IReadOnlyList<IReadOnlyList<IReadOnlyList<Vector2>>> QueuedAxes() => throw new NotImplementedException();
 
     /// <summary>What the last confirmation gave; none with the tool closed.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;

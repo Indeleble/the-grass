@@ -1,13 +1,14 @@
 # Historia 117: La zanja en cola se ve en el mundo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista (r856, 2026-12-26: la 018b-2b-3 ya está en `main` y `QueuedPlanMarks` existe; que falte su captura no frena esta)
+> **Estado**: En curso
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Origen**: hallazgo J5 de `production/informes/revisiones/hallazgos-abiertos.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 8 y requisitos visuales («Plano confirmado», «Marcas de obra, no del mundo», «Sin sombreado»); `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 8
 > **Requisitos**: TR-trazado-007, TR-trazado-008 · **ADR**: los de la 018b-2
 > **Cambia la simulación**: no
-> **Última actualización**: 2026-12-25
+> **Última actualización**: 2026-12-27
+> **Rama**: sesion/r937-117
 
 ## Contexto
 Que el juego arranque en pausa es correcto: «Al terminar, la partida queda En pausa y el jugador la pone en marcha» (tiempo). Lo que incumple es que el plano confirmado desaparezca: la especificación pide que se vea en el mundo con la marca «en cola» hasta que la orden se aplica, se retira o se rechaza, con o sin herramienta abierta (regla 8; CA-25, CA-25m y CA-27).
@@ -39,7 +40,12 @@ Para los **caminos** ya hay ficha, la 018b-2b-3 (`Lista`). Para las **zanjas** n
 
 ## Evidencias
 **Exigido**: test antes que la implementación para CA-H117-0, y captura con godot-mcp-runtime revisada por el usuario para el dibujo.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainToolFeedQueueTests" -m:1`, 6 de 6 fallan con las firmas vacías:
+```
+WithNothingConfirmed_ThereAreNoQueuedLines: System.NotImplementedException (TerrainToolFeed.QueuedAxes)
+AConfirmedPlan_GivesTheLineOfEachStrokeInMetres_AndChangesTheVersion: System.NotImplementedException (get_QueuedVersion)
+Con error! - Con error: 6, Superado: 0
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
