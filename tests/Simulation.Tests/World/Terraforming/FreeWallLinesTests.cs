@@ -146,6 +146,30 @@ public class FreeWallLinesTests
         Assert.Equal(3, lines.Length);
     }
 
+    // Whatever is drawn, the walls are never longer than the line, and no cell of it stays open.
+    [Fact]
+    public void Of_AnyStrokes_WallEveryCellWithoutMeasuringMoreThanWasDrawn()
+    {
+        var random = new Random(88);
+        for (var plan = 0; plan < 500; plan++)
+        {
+            var taken = new HashSet<CellIndex>();
+            var lines = new List<WallLine>();
+            for (var stroke = 0; stroke < 3; stroke++)
+            {
+                Mm2[] points = [.. Enumerable.Range(0, 3).Select(_ => new Mm2(random.Next(20_000), random.Next(20_000)))];
+                var own = Of([.. points], taken);
+                lines.AddRange(own);
+
+                var drawn = points.Zip(points.Skip(1), (from, to) => BranchAxis.LengthBetween(from, to)).Sum();
+                Assert.InRange(own.Sum(line => (long)line.LengthMm!.Value), 0, drawn + (own.Length * 2));
+                Assert.All(GridResolve.PolylineCells(points, Side, Side), cell => Assert.Contains(Shape.IndexOf(cell), taken));
+            }
+
+            AssertCanBeSent([.. lines]);
+        }
+    }
+
     // Under a millimetre per cell there is no line to share out.
     [Theory]
     [InlineData]
