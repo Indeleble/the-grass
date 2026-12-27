@@ -168,6 +168,62 @@ public sealed partial class NodeMergeTests
         Assert.Equal(axis[6..], game.AxisOf(beyond.Id)[1..]);
     }
 
+    // A short line hardly leaves the curve it is tangent to, so it may pass for a part of it. Nobody touches the node between
+    // them: roads go from the line and from the curve, in either order or at once.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public void TheNodeOfALineCutShortBesideACurve_StaysInEitherOrder(bool? isTheCurveFirst)
+    {
+        var walk = new TangentWalk(60_000, 160_000, 0);
+        var (line, curve) = (walk.Line(40_000), walk.Chords(Flat, FlatChord, 8));
+        var game = new NodeMergeGame();
+        var node = game.Node(line.Points[1].Position);
+        var start = line.Points[0].Position;
+        game.Add(game.Node(start), node, new(Stroke: line));
+        var after = game.AxisOf(game.Add(node, game.Node(curve.Points[1].Position), new(Stroke: curve)));
+        var cut = new Mm2(97_000, 160_000);
+        var ofTheLine = game.Tee(cut).Branch;
+        var ofTheCurve = game.Tee(after[4]).Branch;
+
+        if (isTheCurveFirst is { } curveFirst)
+        {
+            game.Delete(curveFirst ? ofTheCurve : ofTheLine);
+            game.Delete(curveFirst ? ofTheLine : ofTheCurve);
+        }
+        else
+        {
+            game.Delete(ofTheLine, ofTheCurve);
+        }
+
+        Assert.Equal(2, game.Live.Count);
+        Assert.Equal([start, cut, after[0]], game.AxisOf(Assert.Single(game.Live, section => section.End == node).Id));
+        Assert.Equal(after, game.AxisOf(Assert.Single(game.Live, section => section.Start == node).Id));
+    }
+
+    // The same with a line that short, which nothing cut, whichever way the curve goes.
+    [Theory]
+    [InlineData(3_000, Flat, FlatChord, 8)]
+    [InlineData(3_000, -Flat, FlatChord, 16)]
+    [InlineData(3_000, 600_000, 6_000, 8)]
+    [InlineData(2_100, 300_000, 4_500, 8)]
+    [InlineData(4_400, Flat, FlatChord, 4)]
+    public void TheNodeOfAShortLineBesideACurve_Stays(int length, int radius, int chord, int chords)
+    {
+        var walk = new TangentWalk(60_000, 160_000, 0);
+        var (line, curve) = (walk.Line(length), walk.Chords(radius, chord, chords));
+        var game = new NodeMergeGame();
+        var node = game.Node(line.Points[1].Position);
+        game.Add(game.Node(line.Points[0].Position), node, new(Stroke: line));
+        var axis = game.AxisOf(game.Add(node, game.Node(curve.Points[1].Position), new(Stroke: curve)));
+
+        game.Delete(game.Tee(axis[chords / 2]).Branch);
+
+        Assert.Equal(2, game.Live.Count);
+        Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live, section => section.Start == node).Id));
+    }
+
     // What is looked at again must not take the nodes of the clicks of a straight, where nothing was deleted.
     [Fact]
     public void TheNodesOfClicksBesideAMerge_Stay()
