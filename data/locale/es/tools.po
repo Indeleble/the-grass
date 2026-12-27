@@ -215,7 +215,7 @@ msgstr "El plano no cambia el terreno"
 
 #. 'surface' is the surface left as it is, in square metres.
 msgid "tools.terrain_reason.segment_not_excavated"
-msgstr "Tramo sin excavar ({surface, number} m²)"
+msgstr "Tramo sin excavar ({surface, number} m²)"
 
 msgid "tools.terrain_reason.not_on_map"
 msgstr "Sale del mapa"
@@ -276,28 +276,28 @@ msgstr "Acércate para unir"
 
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
-msgstr "Trabajo: {amount, number} h"
+msgstr "Trabajo: {amount, number} h"
 
 msgid "tools.summary.cost.road_wood"
-msgstr "Madera: necesita {amount, number} m³"
+msgstr "Madera: necesita {amount, number} m³"
 
 #. Coste de un plano de terreno. 'amount' ya viene redondeado.
 msgid "tools.summary.cost.terraforming_work"
-msgstr "Trabajo: {amount, number} h"
+msgstr "Trabajo: {amount, number} h"
 
 #. 'substrate' es el nombre de la tierra excavada.
 msgid "tools.summary.cost.terraforming_cut"
-msgstr "{substrate}: {amount, number} m³ a excavar"
+msgstr "{substrate}: {amount, number} m³ a excavar"
 
 msgid "tools.summary.cost.terraforming_fill"
-msgstr "Tierra para el relleno: hacen falta {amount, number} m³"
+msgstr "Tierra para el relleno: hacen falta {amount, number} m³"
 
 msgid "tools.summary.cost.terraforming_stone"
-msgstr "Piedra: {amount, number} m³ a excavar"
+msgstr "Piedra: {amount, number} m³ a excavar"
 
 #. 'resource' es el nombre del material del muro.
 msgid "tools.summary.cost.terraforming_wall"
-msgstr "Muro ({resource}): hacen falta {amount, number} m³"
+msgstr "Muro ({resource}): hacen falta {amount, number} m³"
 
 msgid "tools.summary.cost.other"
 msgstr "{item}: necesita {amount, number}"

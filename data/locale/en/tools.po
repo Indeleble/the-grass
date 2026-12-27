@@ -215,7 +215,7 @@ msgstr "The plan does not change the ground"
 
 #. 'surface' is the surface left as it is, in square metres.
 msgid "tools.terrain_reason.segment_not_excavated"
-msgstr "Segment not excavated ({surface, number} m²)"
+msgstr "Segment not excavated ({surface, number} m²)"
 
 msgid "tools.terrain_reason.not_on_map"
 msgstr "It leaves the map"
@@ -276,28 +276,28 @@ msgstr "Zoom in to join"
 
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
-msgstr "Work: {amount, number} h"
+msgstr "Work: {amount, number} h"
 
 msgid "tools.summary.cost.road_wood"
-msgstr "Wood: needs {amount, number} m³"
+msgstr "Wood: needs {amount, number} m³"
 
 #. Cost of a terrain plan. 'amount' is already rounded.
 msgid "tools.summary.cost.terraforming_work"
-msgstr "Work: {amount, number} h"
+msgstr "Work: {amount, number} h"
 
 #. 'substrate' is the name of the earth dug.
 msgid "tools.summary.cost.terraforming_cut"
-msgstr "{substrate}: {amount, number} m³ to dig out"
+msgstr "{substrate}: {amount, number} m³ to dig out"
 
 msgid "tools.summary.cost.terraforming_fill"
-msgstr "Earth for filling: needs {amount, number} m³"
+msgstr "Earth for filling: needs {amount, number} m³"
 
 msgid "tools.summary.cost.terraforming_stone"
-msgstr "Stone: {amount, number} m³ to dig out"
+msgstr "Stone: {amount, number} m³ to dig out"
 
 #. 'resource' is the name of the material of the wall.
 msgid "tools.summary.cost.terraforming_wall"
-msgstr "Wall ({resource}): needs {amount, number} m³"
+msgstr "Wall ({resource}): needs {amount, number} m³"
 
 msgid "tools.summary.cost.other"
 msgstr "{item}: needs {amount, number}"
