@@ -27,10 +27,10 @@ Producción: 5 (≤ 5), contados contra `sesion/r1010-088d2` (`32d7defdc`) más 
 - src/Game/Tools/WallRibbon.cs (nuevo: la malla del alzado; usa los materiales de `PlanMaterials` sin cambiarlos)
 - src/Game/Tools/TerrainToolNode.cs (Muro como destino del clic y alzado; las teclas y la etiqueta ya le llegan por `TerrainToolKeys` y `TrenchSight`)
 - src/Game/Tools/TerrainToolSetup.cs (entrega el `WallSight`, que lleva las `WallOptions`)
-- src/Game/Valley/ValleyTools.cs (monta `WallOptions` con el material de `BaseGameContent` y `height_step_m`, y el `WallSight` con el suelo)
+- src/Game/Valley/ValleyTools.cs (monta `WallOptions` con el material de `BaseGameContent` y `height_step_m`, y el `WallSight` con el suelo de celda y el que se ve, CA-H088d3-1 de la 088d3a)
 - src/Presentation/Tools/ToolSelector.cs (quita `Wall` de `NotMadeYet`)
 
-Un sexto archivo (por ejemplo, `PlanMaterials.cs` o un dato nuevo de aspecto): parar y consultar. Tests: `ToolSelectorTests.cs`. El resto es presentación: se verifica con captura.
+Un sexto archivo (por ejemplo, `PlanMaterials.cs` o un dato nuevo de aspecto): parar y consultar. Tests: `ToolSelectorTests.cs` y `ToolSelectorTextsTests.cs` (usa `SubTool.Wall` como ejemplo de subherramienta apagada: cambiarlo por otra que siga apagada, `Terrace`). El resto es presentación: se verifica con captura.
 
 ## Aviso
 Hoy **el muro construido no se dibuja**: el terreno publicado es la superficie (`TerrainPublisher.cs:82`) y el muro es una elevación aparte que solo lee la altura efectiva (el agua sí lo nota). La captura posterior a confirmar solo enseña el agua hasta que exista la 088d4b.
