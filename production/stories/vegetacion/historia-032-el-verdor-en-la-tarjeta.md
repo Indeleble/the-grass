@@ -1,11 +1,11 @@
 # Historia 032: El verdor llega a la tarjeta gráfica
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (2026-12-27: 031 integrada; contrastada por r1003: 4 archivos)
+> **Estado**: En curso (2026-12-27: 031 integrada; contrastada por r1003: 4 archivos)
 > **Capa**: Presentación
 > **Tipo**: Integración (el reparto en la textura, con test sin motor; el camino del motor se ve en la 032b)
 > **Estimación**: M
-> **Rama**: historia/vegetacion-032-el-verdor-en-la-tarjeta
+> **Rama**: sesion/r1012-veg032
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24
 
@@ -52,7 +52,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde para lo que no necesita el motor; captura del suelo sin cambios en `production/informes/evidencias/vegetacion-032/`.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~GreeneryTextureSlotsTests" -m:1`, con firmas que solo lanzan `NotImplementedException`: 16 de 16 fallan. Entre ellas, por aserción:
+
+```
+Write_AChunkOfAnotherSize_SaysHowManyCellsItHas(greenCells: 256, dryCells: 257)
+   Assert.Throws() Failure: Exception type was not an exact match
+   Expected: typeof(System.ArgumentException)
+   Actual:   typeof(System.NotImplementedException)
+Write_AChunkOutsideTheMap_IsRefused(chunk: 9)
+   Expected: typeof(System.ArgumentOutOfRangeException)
+   Actual:   typeof(System.NotImplementedException)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
