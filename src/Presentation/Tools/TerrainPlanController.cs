@@ -197,7 +197,8 @@ public sealed class TerrainPlanController
 
     // Leaving a sub-tool ends the stroke in progress: a new version of the plan that asks for the same work, and outside
     // the excavation nothing asks again. Its answer is given for the version it is now; the same one while nothing
-    // changes, so that nothing is drawn again.
+    // changes, so that nothing is drawn again. In the excavation an older answer is not given: confirming would not
+    // accept it.
     private PreviewResult? OfThePlanNow(PreviewResult answer)
     {
         if (answer.Version == Plan.Version)
@@ -205,9 +206,14 @@ public sealed class TerrainPlanController
             return answer;
         }
 
+        if (Excavates)
+        {
+            return null;
+        }
+
         if (_carried.Version != Plan.Version || !ReferenceEquals(_carried.Answer, answer))
         {
-            var sameWork = answer.Version == _askedVersion && _askedPlan is { } asked && asked.Equals(Assemble());
+            var sameWork = _askedPlan is { } asked && asked.Equals(Assemble());
             _carried = (Plan.Version, answer, sameWork ? answer.ForVersion(Plan.Version) : null);
         }
 
