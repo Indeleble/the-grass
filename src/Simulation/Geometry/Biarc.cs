@@ -36,6 +36,24 @@ internal readonly record struct TurnReach(Int128 Across, Int128 Divisor)
 
         return new(across, Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared)) + along);
     }
+
+    // Rounding the root down makes it zero for the sharpest turns between legs of a millimetre or two.
+    private Int128 LeastDivisor => Int128.Max(1, Divisor);
+
+    /// <summary>How far the arc of that radius reaches, rounded up.</summary>
+    public Int128 Of(long radiusMm) => ((radiusMm * Across) + LeastDivisor - 1) / LeastDivisor;
+
+    /// <summary>
+    /// How much of a leg between this turn and another is of this one when the arcs of both take all of it with the same
+    /// radius: at least a millimetre for each.
+    /// </summary>
+    /// <remarks>The products stay under 2^127 for legs of up to 30 km, far over the side of a map.</remarks>
+    public long ShareOf(long lengthMm, TurnReach other)
+    {
+        var (mine, theirs) = (Across * other.LeastDivisor, other.Across * LeastDivisor);
+
+        return Math.Clamp((long)Exact.Rounded(lengthMm * mine, mine + theirs), 1, Math.Max(1, lengthMm - 1));
+    }
 }
 
 /// <summary>The arc that rounds a kink, from a point of one leg to a point of the next.</summary>
@@ -47,16 +65,20 @@ internal readonly record struct Fillet(long Reach, Mm2 Start, FittedPart Arc)
     private const int GridMarginMm = 1;
     private const int GrowthShift = 9;
 
+    /// <summary>Technical value: under this reach, in millimetres, rounding to the grid turns the ends of an arc as much as
+    /// the arc does, and none is made.</summary>
+    public const int LeastReachMm = 10;
+
     /// <summary>The arc of the minimum radius that rounds the kink, or null when the legs are too short.</summary>
     public static Fillet? Round(Mm2 before, Mm2 kink, Mm2 after, int minRadiusMm)
     {
         var (arriving, leaving) = (Leg.Between(before, kink), Leg.Between(kink, after));
-        var (across, divisor) = TurnReach.Between(arriving, leaving);
+        var turn = TurnReach.Between(arriving, leaving);
         var room = Math.Min(arriving.Length(), leaving.Length());
         var (departure, arrival) = (arriving.Heading(), leaving.Heading());
-        for (long radius = minRadiusMm + GridMarginMm; divisor > 0; radius += Math.Max(1, radius >> GrowthShift))
+        for (long radius = minRadiusMm + GridMarginMm; turn.Divisor > 0; radius += Math.Max(1, radius >> GrowthShift))
         {
-            var reach = ((radius * across) + divisor - 1) / divisor;
+            var reach = turn.Of(radius);
             if (reach > room || reach == 0)
             {
                 break;
@@ -73,6 +95,24 @@ internal readonly record struct Fillet(long Reach, Mm2 Start, FittedPart Arc)
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The arc that rounds the kink from that far along each leg, however tight, or null when none comes out in
+    /// millimetres.
+    /// </summary>
+    /// <remarks>Where it starts is measured from the start of its leg, as the arc of the kink before measures where it ends:
+    /// two that share a leg whole meet at the very same point.</remarks>
+    public static Fillet? Within(StraightCorner corner, long reach)
+    {
+        var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
+        var start = arriving.Along(corner.Before, arriving.Length() - reach);
+        var end = leaving.Along(corner.At, reach);
+
+        return reach >= LeastReachMm && Biarc.Arc(start, end, arriving.Heading(), minRadiusMm: 0) is { } arc
+            && arc.Primitive.SagittaMm != 0
+                ? new Fillet(reach, start, arc with { IsAdjusted = true })
+                : null;
     }
 }
 
@@ -110,6 +150,35 @@ internal static class Biarc
     /// <summary>The same arc walked from its end to its start.</summary>
     public static FittedPart Backwards(Mm2 start, in FittedPart part) =>
         new(start, new Primitive(-part.Primitive.SagittaMm), part.IsAdjusted);
+
+    /// <summary>
+    /// Whether two arcs that meet are one cut in halves by a node, as <see cref="ArcSampling.Halve"/> cuts it; null, or the
+    /// sagitta of the whole arc.
+    /// </summary>
+    public static int? WholeOf(Mm2 start, in FittedPart first, in FittedPart second)
+    {
+        if (Math.Sign(first.Primitive.SagittaMm) != Math.Sign(second.Primitive.SagittaMm))
+        {
+            return null;
+        }
+
+        // The middle of the arc is a sagitta away from that of its chord, but for the rounding of both to the grid.
+        var middle = first.End;
+        var toItsStart = Leg.Between(start, middle);
+        var toItsEnd = Leg.Between(middle, second.End);
+        var twice = new Leg(toItsStart.X - toItsEnd.X, toItsStart.Z - toItsEnd.Z).Length();
+        for (var size = Math.Max(1, (twice / 2) - 1); size <= (twice / 2) + 2; size++)
+        {
+            var whole = Exact.ToGrid(Math.Sign(first.Primitive.SagittaMm) * size);
+            if (ArcSampling.FitsItsChord(start, second.End, whole)
+                && ArcSampling.Halve(start, second.End, whole, minRadiusMm: 0) == new ArcHalves(middle, first.Primitive, second.Primitive))
+            {
+                return whole;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// The arc that leaves the start along the tangent and ends at the end, with its sagitta to the nearest

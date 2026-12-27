@@ -43,9 +43,11 @@ public static class StraightStroke
     /// when the points draw none. Its ends never move.
     /// </summary>
     /// <remarks>
-    /// [PREGUNTA: aplicada la recomendada] A kink with no room for its arc, or two whose arcs would overlap, is
-    /// left as drawn and not dropped as in a free stroke: each click is a node the player put. The evaluator
-    /// then rejects it with the minimum radius.
+    /// Two kinks in a row whose arcs have no room on the leg between them share it with arcs of one radius, under the
+    /// minimum as much as it takes (rule 11 of the tool, story 068b).
+    /// [PREGUNTA: aplicada la recomendada] A kink with no room for its arc on a leg it shares with no other is left
+    /// as drawn and not dropped as in a free stroke: each click is a node the player put. The evaluator then rejects it
+    /// with the minimum radius.
     /// </remarks>
     public static FittedStroke? Round(ReadOnlySpan<Mm2> points, int widthMm, StraightStrokeLimits limits)
     {
@@ -56,7 +58,6 @@ public static class StraightStroke
         }
 
         var fillets = FilletsOf(distinct, widthMm, limits);
-        DropOverlapping(distinct, fillets);
         RoundWhatTheArcsBend(distinct, fillets, widthMm, limits);
 
         return Built(distinct, fillets);
@@ -79,6 +80,14 @@ public static class StraightStroke
 
         return limits.Junctions.CheckAngles(corner.At, branches) is null ? StraightVertex.Kink : StraightVertex.TooSharp;
     }
+
+    /// <summary>
+    /// Whether the vertex is a kink to round. A gentle turn without room is a kink, but never rounded: its arc would have a
+    /// sagitta under the tolerance, which the grid makes a line marked as adjusted (previa r457 S1). It is left as drawn,
+    /// and rejected.
+    /// </summary>
+    internal static bool IsToRound(StraightCorner corner, int widthMm, StraightStrokeLimits limits) =>
+        Classify(corner, widthMm, limits) == StraightVertex.Kink && !IsGentleTurn(corner, limits.Curve);
 
     /// <summary>
     /// Whether a line and an arc go on from each other along the tangent of the arc, within the tolerance of a curve and
@@ -187,16 +196,109 @@ public static class StraightStroke
         var fillets = new Fillet?[points.Count];
         for (var i = 1; i < points.Count - 1; i++)
         {
-            fillets[i] = FilletOf(new(points[i - 1], points[i], points[i + 1]), widthMm, limits);
+            fillets[i] = FilletOf(CornerAt(points, i), widthMm, limits);
         }
+
+        var turns = KinksWithRoom(points, widthMm, limits);
+        var shares = SharesOf(points, fillets, turns, limits.Curve.MinRadiusMm);
+        for (var i = 1; i < points.Count - 1; i++)
+        {
+            if (shares[i] is { } share)
+            {
+                fillets[i] = Fillet.Within(CornerAt(points, i), share);
+            }
+        }
+
+        TellApartFromHalves(fillets);
 
         return fillets;
     }
 
-    // A gentle turn without room is a kink, but never rounded: its arc would have a sagitta under the tolerance,
-    // which the grid makes a line marked as adjusted (previa r457 S1). It is left as drawn, and rejected.
+    private static StraightCorner CornerAt(List<Mm2> points, int i) => new(points[i - 1], points[i], points[i + 1]);
+
+    // The turn of each kink to round, but for those whose arc has no room on a leg they share with no other: they get none,
+    // and then the leg to them is shared no more.
+    private static TurnReach?[] KinksWithRoom(List<Mm2> points, int widthMm, StraightStrokeLimits limits)
+    {
+        var turns = new TurnReach?[points.Count];
+        for (var i = 1; i < points.Count - 1; i++)
+        {
+            turns[i] = IsToRound(CornerAt(points, i), widthMm, limits)
+                ? TurnReach.Between(Leg.Between(points[i - 1], points[i]), Leg.Between(points[i], points[i + 1]))
+                : null;
+        }
+
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            for (var i = 1; i < points.Count - 1; i++)
+            {
+                if (turns[i] is { } turn && turn.Of(limits.Curve.MinRadiusMm) > RoomBeside(points, turns, i))
+                {
+                    turns[i] = null;
+                    changed = true;
+                }
+            }
+        }
+
+        return turns;
+    }
+
+    // What the legs of a kink that it shares with no other leave for its arc.
+    private static long RoomBeside(List<Mm2> points, TurnReach?[] turns, int i) => Math.Min(
+        turns[i - 1] is null ? Leg.Between(points[i - 1], points[i]).Length() : long.MaxValue,
+        turns[i + 1] is null ? Leg.Between(points[i], points[i + 1]).Length() : long.MaxValue);
+
+    // How far along its legs the arc of each kink goes when it shares one with another and both arcs of the minimum radius
+    // have no room there; null for the rest. Of two such legs, the one that gives the lesser radius.
+    private static long?[] SharesOf(List<Mm2> points, Fillet?[] fillets, TurnReach?[] turns, int minRadiusMm)
+    {
+        var shares = new long?[points.Count];
+        for (var i = 1; i < points.Count - 2; i++)
+        {
+            var leg = Leg.Between(points[i], points[i + 1]);
+            if (turns[i] is { } first && turns[i + 1] is { } second
+                && (first.Of(minRadiusMm) + second.Of(minRadiusMm) > leg.Length() || AreOverlapping(fillets[i], fillets[i + 1], leg)))
+            {
+                var share = first.ShareOf(leg.Length(), second);
+                shares[i] = Math.Min(shares[i] ?? share, share);
+                shares[i + 1] = leg.Length() - share;
+            }
+        }
+
+        return shares;
+    }
+
+    // Two arcs on one leg must end and start in that order, or at the same point.
+    private static bool AreOverlapping(Fillet? one, Fillet? other, Leg leg)
+    {
+        if (one is not { } first || other is not { } second || first.Arc.End == second.Start)
+        {
+            return false;
+        }
+
+        var between = Leg.Between(first.Arc.End, second.Start);
+
+        return ((Int128)between.X * leg.X) + ((Int128)between.Z * leg.Z) <= 0;
+    }
+
+    // Two arcs that turn the same way and meet may be, to the millimetre, one arc cut in halves by a node, which is not two
+    // kinks for the evaluator. Halves are rounded towards the line: one of these is rounded away from it.
+    private static void TellApartFromHalves(Fillet?[] fillets)
+    {
+        for (var i = 1; i < fillets.Length - 1; i++)
+        {
+            if (fillets[i] is { } first && fillets[i + 1] is { } second && first.Arc.End == second.Start
+                && Biarc.WholeOf(first.Start, first.Arc, second.Arc) is not null)
+            {
+                var sagitta = first.Arc.Primitive.SagittaMm;
+                fillets[i] = first with { Arc = first.Arc with { Primitive = new(sagitta + Math.Sign(sagitta)) } };
+            }
+        }
+    }
+
     private static Fillet? FilletOf(StraightCorner corner, int widthMm, StraightStrokeLimits limits) =>
-        Classify(corner, widthMm, limits) == StraightVertex.Kink && !IsGentleTurn(corner, limits.Curve)
+        IsToRound(corner, widthMm, limits)
             ? Fillet.Round(corner.Before, corner.At, corner.After, limits.Curve.MinRadiusMm)
             : null;
 
@@ -213,7 +315,7 @@ public static class StraightStroke
                 var built = BuiltCorner(points, fillets, i);
 
                 // Only when an arc took the place of a neighbour: otherwise the point was already measured.
-                if (fillets[i] is null && built != new StraightCorner(points[i - 1], points[i], points[i + 1])
+                if (fillets[i] is null && built != CornerAt(points, i)
                     && built.Before != built.At && built.After != built.At
                     && FilletOf(built, widthMm, limits) is { } fillet)
                 {
@@ -227,27 +329,6 @@ public static class StraightStroke
     // The vertex between the lines it is built with: from the end of the arc before, to the start of the next.
     private static StraightCorner BuiltCorner(List<Mm2> points, Fillet?[] fillets, int i) =>
         new(fillets[i - 1]?.Arc.End ?? points[i - 1], points[i], fillets[i + 1]?.Start ?? points[i + 1]);
-
-    // Two arcs on one leg must end and start in that order, or at the same point. Neither is kept otherwise:
-    // dropping one would round a kink the other leaves too close.
-    private static void DropOverlapping(List<Mm2> points, Fillet?[] fillets)
-    {
-        for (var i = 1; i < points.Count - 2; i++)
-        {
-            if (fillets[i] is { } first && fillets[i + 1] is { } second
-                && !AreInOrder(first.Arc.End, second.Start, Leg.Between(points[i], points[i + 1])))
-            {
-                (fillets[i], fillets[i + 1]) = (null, null);
-            }
-        }
-    }
-
-    private static bool AreInOrder(Mm2 end, Mm2 start, Leg leg)
-    {
-        var between = Leg.Between(end, start);
-
-        return end == start || ((Int128)between.X * leg.X) + ((Int128)between.Z * leg.Z) > 0;
-    }
 
     private static FittedStroke Built(List<Mm2> points, Fillet?[] fillets)
     {

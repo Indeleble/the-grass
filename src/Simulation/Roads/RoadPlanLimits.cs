@@ -10,17 +10,21 @@ namespace TheGrass.Simulation.Roads;
 /// </summary>
 public static class RoadPlanLimits
 {
-    /// <summary>The plan as it would be built, with every width within the range of its type.</summary>
+    /// <summary>The plan as it would be built, with every width within the range of its type and its tight kinks marked, but
+    /// for one that lays roads of the network again: moving a node of a tight curve is rejected as any other.</summary>
     public static RoadPlan Clamped(RoadPlan plan, IRoadRulesReader rules)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(rules);
 
-        return new([.. plan.Sections.Select(section => section with
+        var clamped = new RoadPlan([.. plan.Sections.Select(section => section with
         {
+            Tight = default,
             WidthMm = Math.Clamp(
                 section.WidthMm, rules.Types[section.TypeId].MinWidthMm, rules.Types[section.TypeId].MaxWidthMm),
         })]);
+
+        return plan.Groups.IsEmpty ? TightKinks.Marked(clamped, rules) : clamped;
     }
 
     /// <summary>Adjustments never block; any part that is not buildable does (rule 5).</summary>
@@ -47,7 +51,7 @@ public static class RoadPlanLimits
         for (var i = 0; i < stroke.Primitives.Length; i++)
         {
             var (start, end) = (stroke.Points[i].Position, stroke.Points[i + 1].Position);
-            if (!ArcRadius.IsAtLeast(start, end, stroke.Primitives[i].SagittaMm, minRadiusMm))
+            if (!used.Tight.HasArc(i) && !ArcRadius.IsAtLeast(start, end, stroke.Primitives[i].SagittaMm, minRadiusMm))
             {
                 yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, minRadiusMm);
             }
@@ -77,7 +81,7 @@ public static class RoadPlanLimits
         for (var i = 0; i + 1 < section.Stroke.Primitives.Length; i++)
         {
             var (arriving, leaving) = (WayOf(section.Stroke, i, toItsEnd: true), WayOf(section.Stroke, i + 1, toItsEnd: false));
-            if (IsLineAndArc(arriving, leaving) && !StraightStroke.AreTangent(arriving, leaving, curve))
+            if (IsLineAndArc(arriving, leaving) && !section.Tight.HasPoint(i + 1) && !StraightStroke.AreTangent(arriving, leaving, curve))
             {
                 yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, curve.MinRadiusMm);
             }
@@ -93,7 +97,8 @@ public static class RoadPlanLimits
         {
             var primitive = toItsEnd ? stroke.Primitives.Length - 1 : 0;
             var way = WayOf(stroke, primitive, toItsEnd);
-            if (OnlyOtherEndAt(plan, section, way.Joint) is not { } other || !IsLineAndArc(way, other.Way))
+            if (plan.Sections[section].Tight.HasPoint(toItsEnd ? primitive + 1 : 0)
+                || OnlyOtherEndAt(plan, section, way.Joint) is not { } other || !IsLineAndArc(way, other.Way))
             {
                 continue;
             }
@@ -154,7 +159,7 @@ public static class RoadPlanLimits
             {
                 reasons.Add(ClassedReason.NotBuildable(JunctionLimits.AngleReason, i, i + 1));
             }
-            else if (vertex == StraightVertex.Kink)
+            else if (vertex == StraightVertex.Kink && !section.Tight.HasPoint(i + 1))
             {
                 reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, limits.Curve.MinRadiusMm));
             }

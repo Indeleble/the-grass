@@ -84,6 +84,10 @@ public sealed class TightKinksTests
     [InlineData(90, -90, 3)]
     [InlineData(5, 120, 20)]
     [InlineData(120, -5, 200)]
+    [InlineData(90, -90, 2_000)]
+    [InlineData(60, 60, 2_000)]
+    [InlineData(120, -5, 2_000)]
+    [InlineData(120, -120, 2_000)]
     [InlineData(4, 140, 5_000)]
     [InlineData(4, -140, 5_000)]
     [InlineData(90, 90, 100)]
@@ -94,7 +98,13 @@ public sealed class TightKinksTests
 
         AssertNoMinRadius(PlanOf(stroke), $"{firstDegrees}°, {secondDegrees}°, {legMm} mm");
         AssertNoMinRadius(SplitPlan(stroke), $"{firstDegrees}°, {secondDegrees}°, {legMm} mm, split");
-        Assert.True(new CurveNodeGame().Build(SplitPlan(stroke)).Applied);
+
+        // The tool keeps its clicks as far apart as two nodes. Closer ones only come in an order written by hand, and a
+        // node may then be too close to its curve: a reason of its own, which the exception does not take away.
+        if (legMm >= Rules.MinNodeSpacingMm)
+        {
+            AssertWithoutReasons(Evaluate(SplitPlan(stroke)));
+        }
     }
 
     // CA-H068b-4, written by hand: the arc of the second kink takes the whole leg and reaches the vertex of the first, left
@@ -102,10 +112,10 @@ public sealed class TightKinksTests
     [Fact]
     public void ArcThatReachesAKinkLeftAsDrawn_IsBuilt()
     {
-        // 4° at (100; 100), then a leg of 40 mm and a right turn, whose arc starts at the vertex.
+        // 20° at (100; 100), then a leg of 40 mm and a right turn, whose arc starts at the vertex.
         var kink = new Mm2(100_000, 100_000);
         var stroke = new Stroke(
-            [new(new(80_000, 101_399)), new(kink), new(new(100_040, 100_040)), new(new(100_040, 120_000))], [default, new(12), default]);
+            [new(new(80_000, 107_279)), new(kink), new(new(100_040, 100_040)), new(new(100_040, 120_000))], [default, new(12), default]);
         var split = new[] { Part(stroke, 0, 1), Part(stroke, 1, 3) };
 
         AssertNoMinRadius(PlanOf(stroke), "whole");
@@ -146,6 +156,35 @@ public sealed class TightKinksTests
         AssertRejected(PlanOf(
             new Stroke([stroke.Points[0], stroke.Points[1], new(halves.Middle)], [default, halves.First]),
             new Stroke([new(halves.Middle), stroke.Points[2], stroke.Points[3]], [halves.Second, default])));
+    }
+
+    // Any radius from 100 mm to 2.5 m (closer to the minimum, the halves of a slight arc round to it), any turn from 10° to 145° and any heading, whole and with a node in its middle.
+    [Fact]
+    public void ArcsUnderTheRadiusOnTheirOwn_AreAlwaysRejected()
+    {
+        const int LeastSagittaOfAHalfMm = 5;
+        var random = new Random(688);
+        for (var trial = 0; trial < 3_000; trial++)
+        {
+            var (radius, turn) = (random.Next(100, 2_500), 10 + (135 * random.NextDouble()));
+            var kink = Turning(new(100_000, 100_000), [turn], [40_000, 40_000], random.NextDouble() * 360);
+            var arc = Fillet.Within(new(kink[0], kink[1], kink[2]), (long)(radius * Math.Tan(turn * Math.PI / 360)));
+            if (arc is not { } alone || ArcRadius.IsAtLeast(alone.Start, alone.Arc.End, alone.Arc.Primitive.SagittaMm, MinRadiusMm))
+            {
+                continue;
+            }
+
+            var halves = ArcSampling.Halve(alone.Start, alone.Arc.End, alone.Arc.Primitive.SagittaMm, MinRadiusMm);
+            var label = $"{trial}: {radius} mm, {turn:0.0}°";
+            Assert.True(MinRadiusOf(PlanOf(new Stroke(
+                [new(kink[0]), new(alone.Start), new(alone.Arc.End), new(kink[2])], [default, alone.Arc.Primitive, default]))) > 0, label);
+            if (Math.Min(Math.Abs(halves.First.SagittaMm), Math.Abs(halves.Second.SagittaMm)) >= LeastSagittaOfAHalfMm)
+            {
+                Assert.True(MinRadiusOf(PlanOf(
+                    new Stroke([new(kink[0]), new(alone.Start), new(halves.Middle)], [default, halves.First]),
+                    new Stroke([new(halves.Middle), new(alone.Arc.End), new(kink[2])], [halves.Second, default]))) > 0, label + " halved");
+            }
+        }
     }
 
     [Fact]
@@ -214,6 +253,14 @@ public sealed class TightKinksTests
             points[0] = new(
                 points[1].X + (int)Math.Round((points[0].X - points[1].X) * end), points[1].Z + (int)Math.Round((points[0].Z - points[1].Z) * end));
             var stroke = Rounded(points);
+
+            // The arc of the next kink, with all its radius, may start a few millimetres from this one: a point that near an
+            // arc is taken as aligned (what story 084 leaves to the rule of the aligned point).
+            var next = stroke.Points.ToArray().Select(point => point.Position).SkipWhile(point => point != points[1]).ElementAtOrDefault(1);
+            if (RoadPlanTopology.SquaredDistance(next, points[1]) < 100)
+            {
+                continue;
+            }
 
             Assert.True(MinRadiusOf(PlanOf(stroke)) > 0, label);
             Assert.True(MinRadiusOf(SplitPlan(stroke)) > 0, label + " split");

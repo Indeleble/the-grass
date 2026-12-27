@@ -21,6 +21,10 @@ public readonly record struct RoadPlanSection(
 
     // Set by the commands that lay a road of the network again where it was: what a road already there may be, it still may.
     internal bool IsOfTheNetwork { get; init; }
+
+    // Worked out again each time from the geometry of the plan, never by who draws it: what may go under the minimum radius
+    // because two kinks have no room between them (rule 11 of the tool).
+    internal TightMarks Tight { get; init; }
 }
 
 /// <summary>The parameters of the heights of a road, in integer millimetres and millionths.</summary>

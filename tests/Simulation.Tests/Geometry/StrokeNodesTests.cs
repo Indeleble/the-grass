@@ -323,9 +323,9 @@ public sealed class StrokeNodesTests
             CheckProperties(Round(RandomChain(chainRandom)), tally);
         }
 
-        // Measured with seeds 77 and 177 on 2026-12-22: 829 short lines between two curves, and 29 of them with no
+        // Measured with seeds 77 and 177 on 2026-12-27, with the tight curves of story 068b: 846 short lines between two curves, and 29 of them with no
         // node between the curves, by 3c or by 3d. A change of either count is a change of the rules.
-        Assert.Equal(829, tally.ShortLinesBetweenCurves);
+        Assert.Equal(846, tally.ShortLinesBetweenCurves);
         Assert.Equal(29, tally.WithNoNodeBetweenCurves);
     }
 

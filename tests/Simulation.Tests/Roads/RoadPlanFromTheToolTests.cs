@@ -169,7 +169,7 @@ public sealed partial class RoadPlanFromTheToolTests(ITestOutputHelper output)
 
         output.WriteLine($"{kept}{Environment.NewLine}{string.Join(Environment.NewLine, changes.Select(change => $"[\"{change.Key}\"] = {change.Value},"))}");
         Assert.Equal(AdmittedChanges, changes);
-        Assert.Equal((165, 53), kept);
+        Assert.Equal((164, 50), kept);
     }
 
     // CA-H079-4: no overlap is lost with the split. Where two surfaces of the plan touch away from a common node, worked

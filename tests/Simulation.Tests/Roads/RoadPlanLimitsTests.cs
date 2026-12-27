@@ -218,9 +218,15 @@ public sealed class RoadPlanLimitsTests
             var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
             var blocking = part.Reasons.Count(reason => reason.Code is RoadPlanReasons.MinRadius or JunctionLimits.AngleReason);
             var unrounded = KinksLeftWithoutAnArc(points, rounded.Stroke, limits);
-            Assert.True(unrounded == blocking, $"{unrounded} kinks without an arc, {blocking} blocking: {label}");
+
+            // Beside an arc under the radius, a kink may be left as drawn because its part of the leg gives no arc (068b).
+            Assert.True(unrounded == blocking || (blocking < unrounded && HasATightArc(rounded.Stroke, limits)), $"{unrounded} kinks without an arc, {blocking} blocking: {label}");
         }
     }
+
+    private static bool HasATightArc(Stroke stroke, StraightStrokeLimits limits) => Enumerable.Range(0, stroke.Primitives.Length)
+        .Any(i => !ArcRadius.IsAtLeast(
+            stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm, limits.Curve.MinRadiusMm));
 
     // Previa r457 (decision of the main session): a kink right on a node of the network is rejected like any kink
     // pressed against a junction. As an order of a mod draws it, it is a curve of radius 0; rounded by the tool, it

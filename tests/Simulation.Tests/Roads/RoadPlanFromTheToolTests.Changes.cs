@@ -5,17 +5,18 @@ namespace TheGrass.Simulation.Tests.Roads;
 
 public sealed partial class RoadPlanFromTheToolTests
 {
-    // How many of the random strokes that could not be built change their reasons each way. None that could be built is
-    // here. No overlap of two surfaces is lost: only the overlaps in a junction, whose platform did not fit beside a curve,
-    // or was measured with other nodes, and one self_overlap, of an end that now joins its own stroke.
+    // How many of the random strokes that could not be built change their reasons each way. One that could be built is here,
+    // over another stroke that was already rejected: with no minimum radius against it since story 068b, it says what that
+    // one says of their common node. No overlap of two surfaces is lost: only the overlaps in a junction, whose platform did
+    // not fit beside a curve, or was measured with other nodes, and one self_overlap, of an end that now joins its own stroke.
     private static readonly SortedDictionary<string, int> AdmittedChanges = new(StringComparer.Ordinal)
     {
+        ["buildable → junction_branches"] = 1,
         ["junction_angle → junction_branches"] = 1,
         ["junction_angle → junction_branches, overlap"] = 1,
-        ["junction_angle, junction_branches, min_radius, min_ring → junction_angle, junction_branches, min_radius"] = 1,
+        ["junction_angle, junction_branches, min_ring → junction_angle, junction_branches"] = 1,
         ["junction_angle, junction_branches, min_ring → junction_angle, junction_branches, min_ring, overlap in a junction"] = 1,
         ["junction_angle, junction_branches, min_ring, node_spacing, overlap → junction_branches, node_spacing, overlap"] = 2,
-        ["junction_angle, min_radius, min_ring, overlap in a junction → junction_branches, min_radius"] = 1,
         ["junction_angle, min_ring → junction_angle"] = 2,
         ["junction_angle, min_ring → junction_angle, junction_branches"] = 1,
         ["junction_angle, min_ring → junction_angle, min_ring, node_spacing, overlap"] = 1,
@@ -34,6 +35,7 @@ public sealed partial class RoadPlanFromTheToolTests
         ["junction_angle, min_ring, overlap in a junction → junction_angle, min_ring, overlap"] = 1,
         ["junction_angle, min_ring, overlap in a junction → junction_angle, node_spacing"] = 2,
         ["junction_angle, min_ring, overlap in a junction → junction_angle, overlap in a junction"] = 1,
+        ["junction_angle, min_ring, overlap in a junction → junction_branches"] = 1,
         ["junction_angle, min_ring, overlap in a junction → junction_branches, node_spacing, overlap"] = 2,
         ["junction_angle, min_ring, overlap in a junction, self_overlap → junction_angle, node_spacing, overlap, self_overlap"] = 1,
         ["junction_angle, min_ring, overlap → junction_angle, junction_branches, min_ring, node_spacing, overlap"] = 2,
@@ -42,18 +44,16 @@ public sealed partial class RoadPlanFromTheToolTests
         ["junction_angle, overlap in a junction, self_overlap → junction_angle, node_spacing, overlap, self_overlap"] = 1,
         ["junction_angle, overlap in a junction, self_overlap → junction_angle, overlap, self_overlap"] = 1,
         ["junction_angle, self_overlap → junction_angle"] = 1,
-        ["junction_angle, self_overlap → junction_angle, overlap, self_overlap"] = 1,
+        ["junction_angle, self_overlap → junction_angle, overlap, self_overlap"] = 2,
         ["junction_branches → junction_branches, node_spacing, overlap"] = 1,
         ["junction_branches, min_ring → junction_branches, node_spacing, overlap"] = 1,
-        ["min_radius, min_ring → min_radius"] = 1,
-        ["min_radius, min_ring, overlap in a junction → min_radius, min_ring, node_spacing, overlap"] = 1,
         ["min_radius, overlap in a junction → junction_branches, min_radius, overlap in a junction"] = 1,
-        ["min_radius, overlap in a junction → min_radius"] = 1,
         ["min_ring → buildable"] = 5,
         ["min_ring → junction_angle, node_spacing"] = 1,
         ["min_ring → junction_branches"] = 1,
+        ["min_ring → junction_branches, node_spacing"] = 3,
         ["min_ring → node_spacing"] = 1,
-        ["min_ring → overlap in a junction"] = 1,
+        ["min_ring → overlap in a junction"] = 2,
         ["min_ring, node_spacing, overlap → junction_branches, node_spacing, overlap"] = 1,
         ["min_ring, overlap in a junction → buildable"] = 1,
         ["min_ring, overlap in a junction → junction_branches, node_spacing, overlap, overlap in a junction"] = 1,
@@ -68,7 +68,7 @@ public sealed partial class RoadPlanFromTheToolTests
         ["min_ring, overlap → min_ring, node_spacing, overlap, overlap in a junction"] = 1,
         ["node_spacing, overlap in a junction → buildable"] = 1,
         ["node_spacing, overlap in a junction → node_spacing"] = 1,
-        ["overlap in a junction → buildable"] = 4,
+        ["overlap in a junction → buildable"] = 5,
         ["overlap in a junction → node_spacing"] = 3,
         ["overlap in a junction → node_spacing, overlap"] = 10,
         ["overlap in a junction → node_spacing, overlap in a junction"] = 1,
