@@ -2,8 +2,9 @@
 
 Revisor: r972, solo lectura, 2026-12-27. Diff `main...sesion/r970-101`, punta `d07ee6074`: la ficha y dos capturas, sin código. Sin compilar ni pasar tests. `comprobar-deuda.ps1` sobre `PlanMaterials.cs` y `PlanDrawing.cs`: nada abierto.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Repaso corto de la principal (vía corta, 2026-12-27): leído `ea935eddb`; los cuatro hallazgos de la ficha quedan cerrados.
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0 (aparte de los hallazgos, que se arreglan en la rama)
 
 **El bloqueo es correcto** y parar era lo que mandaba el criterio 1. Los cuatro hallazgos son menores y de texto en la ficha: valen por la vía corta.
