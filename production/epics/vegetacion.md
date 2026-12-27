@@ -75,7 +75,7 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 030 | [El verdor de cada celda se publica](../stories/vegetacion/historia-030-publicar-el-verdor.md) | Integración | Hecha | 0010 |
 | 030b | [El aspecto de la hierba, en datos](../stories/vegetacion/historia-030b-aspecto-de-la-hierba-en-datos.md) | Datos | Hecha | 0017, 0007 |
 | 031 | [El verde llega al terreno por partes](../stories/vegetacion/historia-031-cola-del-tinte-verde.md) | Lógica | Implementada | 0017 |
-| 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Bloqueada (031) | 0017 |
+| 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Lista | 0017 |
 | 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Bloqueada (030b, 032) | 0017 |
 | 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Lista | 0013, 0029 |
 | 038 | [Zanja, presa y verano seco, comprobados](../stories/vegetacion/historia-038-zanja-presa-y-verano-seco.md) | Integración | Bloqueada (021b) | 0002, 0013 |
