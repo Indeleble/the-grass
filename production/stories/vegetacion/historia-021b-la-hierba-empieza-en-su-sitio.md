@@ -64,6 +64,7 @@ N/A — implementar contra los criterios de aceptación.
 - Rápidas de `TheGrass.sln` (Debug): Presentation 3316 pasan; Simulation 11.052 pasan y 1 omitido; 0 fallan.
 - Lentas en Release: `Session`, 36 pasan; `Vegetation`, 8, con una salvedad; `SimCli` y `Content`, 408 pasan. `dotnet format --verify-no-changes` de las carpetas tocadas, sin cambios.
 - La salvedad: en la primera pasada de `Vegetation`, con otra sesión compilando, dos bancos se pasaron del límite de 15 ms: el del paso diario de la 028 (20,6 ms) y el nuevo del arranque (15,8 ms). En tres repeticiones seguidas pasaron los dos. Es el efecto de la carga que ya anota la 028.
+- Tras quitar un `using` sin uso de `VegetationStartTests.cs`, los `VegetationStart*` vuelven a pasar (Release).
 - `SessionVegetationTests` no ha necesitado cambios: montan la partida sin pasar por la creación.
 
 **Hash nuevo** (SimCli Release, 8 hilos, semilla 1, día 1, con río; una ejecución):
