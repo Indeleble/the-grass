@@ -11,31 +11,6 @@ public readonly record struct StraightStrokeLimits(CurveLimits Curve, JunctionLi
 /// <summary>A vertex of a straight stroke and the points before and after it.</summary>
 public readonly record struct StraightCorner(Mm2 Before, Mm2 At, Mm2 After);
 
-/// <summary>A line or an arc of a stroke, walked towards the joint where it meets the next one.</summary>
-/// <param name="SagittaMm">Of that way of walking it: the other way round it is the opposite.</param>
-internal readonly record struct JointWay(Mm2 From, Mm2 Joint, int SagittaMm)
-{
-    /// <summary>
-    /// How it arrives at the joint, in fractions of a millimetre: a line whole; an arc along its tangent and a quarter of
-    /// its chord long, for a turn times that is the sagitta it amounts to (<see cref="Biarc.ArrivesAlong"/>).
-    /// </summary>
-    public Leg Arriving()
-    {
-        var chord = SubMmVector.Between(From, Joint);
-        if (SagittaMm == 0)
-        {
-            return new(chord.X, chord.Z);
-        }
-
-        var tangent = Tangent.AtEndOf(From, Joint, SagittaMm);
-        var reach = chord.Length() / 4;
-
-        return new(Along(new(1, 0)), Along(new(0, 1)));
-
-        long Along(SubMmVector axis) => (long)Exact.Rounded(tangent.Ahead(axis) * reach, tangent.Length());
-    }
-}
-
 /// <summary>What a vertex between two lines of a straight stroke is.</summary>
 public enum StraightVertex
 {
@@ -181,8 +156,9 @@ public static class StraightStroke
             .IsLessThan(UInt256.Product(cosine, cosine));
     }
 
-    // A gentle turn is within the tolerance of its arc only if that arc fits along each leg. Each turn claims half of each leg at most, so that the slight turns of a
-    // chain of short legs, which add up to a curve tighter than R, never pass for one (previa r457 m5).
+    // A gentle turn is within the tolerance of its arc only if that arc fits along each leg. Each turn claims half of
+    // each leg at most, so that the slight turns of a chain of short legs, which add up to a curve tighter than R, never
+    // pass for one (previa r457 m5).
     private static bool LeavesRoomForItsArc(StraightCorner corner, int radiusMm)
     {
         var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
