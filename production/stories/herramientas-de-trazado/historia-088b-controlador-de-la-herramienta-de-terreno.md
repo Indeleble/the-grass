@@ -73,8 +73,8 @@ Nada en la simulación. Sin soak.
 - `[PREGUNTA: aplicada la recomendada]` AvPág «sube» el fondo (menos hondo); la profundidad mínima es un paso (`height_step_m`).
 - `[PREGUNTA: aplicada la recomendada]` Un trazo de un solo punto no se evalúa (el primer clic no enseña un plano que no cava).
 - `[PREGUNTA: aplicada la recomendada]` Un encargo devuelto dice el motivo con `TerrainRejectionTexts` y no con `StatusOf`: los códigos de terraformación (1 a 10) chocan con los de caminos y `not_on_map` se leería «no se puede construir» del camino. Lo demás usa `StatusOf`, como pide el criterio.
-- `[PREGUNTA: aplicada la recomendada]` El plano devuelto vuelve con el ancho y la profundidad actuales, no con los que se enviaron (los trazos no los guardan, como en caminos).
-- `[PREGUNTA]` La regla 6 de la especificación dice que «una opción se aplica a lo que se dibuja desde ese momento», pero `TerraformingPlan` da un solo ancho y profundidad a todo el plano: cambiarlos afecta también a los trazos ya dibujados (y al plano devuelto). ¿Para todo el plano o solo para lo nuevo? Decisión del usuario. **Decidido (2026-12-24): solo para lo nuevo**, como dice la regla 6; falta historia.
+- `[PREGUNTA: aplicada la recomendada]` El plano devuelto vuelve con el ancho y la profundidad actuales, no con los que se enviaron (los trazos no los guardan, como en caminos). **Sustituido por las historias 099 y 100b (2026-12-27): cada trazo guarda los suyos y vuelve con ellos.**
+- `[PREGUNTA]` La regla 6 de la especificación dice que «una opción se aplica a lo que se dibuja desde ese momento», pero `TerraformingPlan` da un solo ancho y profundidad a todo el plano: cambiarlos afecta también a los trazos ya dibujados (y al plano devuelto). ¿Para todo el plano o solo para lo nuevo? Decisión del usuario. **Decidido (2026-12-24): solo para lo nuevo**, como dice la regla 6; falta historia. (Hecho en 099, 100 y 100b.)
 
 ## Revisión de código
 Autorrevisión de la sesión (sin subagentes, por norma), tras el filtro sin modelo. Revisión independiente r730 (`previa-r720-terreno-088b.md`): CON DEFECTOS, dos hallazgos corregidos; pendiente el repaso del revisor.
