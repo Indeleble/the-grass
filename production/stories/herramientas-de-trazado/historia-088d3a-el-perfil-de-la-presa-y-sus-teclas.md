@@ -60,6 +60,9 @@ La malla, montarlo en el valle, el clic, encender el botón y la captura ([088d3
 
 **Fallo inicial de los arreglos**: 10 de 59 (hallazgos 2, 3 y 5), p. ej. `AStretchEndingOnAnEdge_IsMarkedByTheCellBeyond`: `Expected: [False, True] / Actual: [False]`; los de `TakeGhost`, `NullReferenceException` sobre la firma vacía.
 
+**Repaso (`a71c579d1`, tras `git merge main`)**: dos tests más, de la coronación del fantasma y de las teclas de Muro con un relleno pendiente. Como el código ya era correcto, su fallo se comprobó rompiendo `src/` de forma temporal: `TheGhost_KeepsTheCrownOfTheFirstStroke`, `Expected: 0,25 / Actual: -3,75`; `Walling_WithAPendingFill…`, `Expected: (1200000, 2500) / Actual: (1202500, 2500)`.
+**Verde final de los arreglos** (`a71c579d1`): `WallProfileTests`, `WallSightTests` y `TerrainToolKeysTests`, 48 de 48. Solo lo tocado (vía corta); `src/` de la rama sin cambios desde `772c53b68`, así que el hash no se vuelve a pasar.
+
 ### Para la 088d3b
 Anotado en la [ficha de la 088d3b](historia-088d3b-muro-libre-en-el-valle.md#para-la-088d3b-lo-que-el-montaje-debe-llamar).
 
