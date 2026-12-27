@@ -85,6 +85,10 @@ msgstr "There is no plan to discard"
 msgid "tools.disabled.cancel_order"
 msgstr "There is no terrain order that can be cancelled now"
 
+#. Why the button of a sub-tool that does nothing yet is disabled.
+msgid "tools.disabled.not_available_yet"
+msgstr "Not available yet"
+
 #. State of the plan summary.
 msgid "tools.status.calculating"
 msgstr "Calculating…"

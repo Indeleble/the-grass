@@ -85,6 +85,10 @@ msgstr "No hay plano que descartar"
 msgid "tools.disabled.cancel_order"
 msgstr "No hay ningún encargo de terreno que se pueda cancelar ahora"
 
+#. Why the button of a sub-tool that does nothing yet is disabled.
+msgid "tools.disabled.not_available_yet"
+msgstr "Aún no disponible"
+
 #. State of the plan summary.
 msgid "tools.status.calculating"
 msgstr "Calculando…"

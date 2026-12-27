@@ -219,7 +219,7 @@ public partial class ToolPanel : Control, IModalDialog
                     throw new InvalidOperationException($"Sub-tool {sub} has no text key.");
                 }
 
-                var button = new Button { ToggleMode = true };
+                var button = new Button { ToggleMode = true, Disabled = ToolSelector.DisabledReasonOf(sub) is not null };
                 var chosen = ++number;
                 button.Pressed += () => _selector?.SelectSubTool(chosen);
                 row.AddChild(button);
@@ -241,9 +241,10 @@ public partial class ToolPanel : Control, IModalDialog
     private void Redraw(ITextCatalogue catalogue)
     {
         var state = _state;
-        foreach (var (button, _, _, name) in _subTools)
+        foreach (var (button, _, sub, name) in _subTools)
         {
             button.Text = catalogue.Text(name);
+            button.TooltipText = ToolSelector.DisabledReasonOf(sub) is { } reason ? catalogue.Text(reason) : string.Empty;
         }
 
         _confirm.Text = catalogue.Text(ConfirmKey);
