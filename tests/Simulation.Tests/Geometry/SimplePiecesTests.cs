@@ -157,14 +157,18 @@ public class SimplePiecesTests
         }
     }
 
+    // Four clicks, two at each end of a line of 20 m: its sides lie over each other two by two once rounded.
+    [Fact]
+    public async Task A_line_there_and_back_thinner_than_a_millimetre_gives_nothing_in_time() =>
+        Assert.Empty(await PiecesInTime(Points("6 6 20000 8 7 7 20015 8")));
+
     // Sides nearly level with each other: a crossing rounded to the millimetre bends them into a new one further on.
-    [Theory]
-    [InlineData("6 6 20000 8 7 7 20015 8")]
-    [InlineData("857 544 20972 938 9 229 20141 64 16 892 20140 328 935 590 20086 529 "
-        + "552 267 20199 407 8 556 20286 360 265 555 20394 894 413 542 20541 546")]
-    public async Task A_long_and_narrow_trace_is_cut_in_time(string millimetres)
+    [Fact]
+    public async Task A_long_and_narrow_zigzag_is_cut_in_time()
     {
-        var shape = Points(millimetres);
+        var shape = Points(
+            "857 544 20972 938 9 229 20141 64 16 892 20140 328 935 590 20086 529 "
+            + "552 267 20199 407 8 556 20286 360 265 555 20394 894 413 542 20541 546");
 
         var pieces = await PiecesInTime(shape);
 
@@ -180,7 +184,7 @@ public class SimplePiecesTests
     public async Task Random_zigzags_along_a_narrow_strip_are_covered_by_well_formed_pieces(int widthMm)
     {
         var random = new Random(8_957);
-        for (var round = 0; round < 20; round++)
+        for (var round = 0; round < 100; round++)
         {
             var shape = Enumerable.Range(0, random.Next(4, 17))
                 .Select(i => new Mm2(((i % 2) * 20_000) + random.Next(1_000), random.Next(widthMm)))
