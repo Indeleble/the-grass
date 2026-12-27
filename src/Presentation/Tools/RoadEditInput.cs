@@ -49,6 +49,9 @@ public sealed class RoadEditInput(
     /// <summary>Asks to confirm: nothing is sent from here.</summary>
     public event Action? ConfirmRequested;
 
+    /// <summary>What the delete key would act on, at the last cursor told.</summary>
+    public RoadSelection Target { get; private set; }
+
     private bool IsEditing => selector.Active == ToolKind.Roads && selector.ActiveSubTool == SubTool.Edit;
 
     /// <summary>Selects what is under the point. A double click is two of these.</summary>
