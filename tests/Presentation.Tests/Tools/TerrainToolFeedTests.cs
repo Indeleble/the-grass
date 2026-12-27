@@ -209,6 +209,23 @@ public class TerrainToolFeedTests
         Assert.Null(_terrain.Summary);
     }
 
+    // Leaving the excavation ends the stroke: back in it, the plan is another version that confirming would not accept
+    // as seen until it is checked again.
+    [Fact]
+    public void BackInTheExcavation_CalculatesUntilItsRegionArrives()
+    {
+        Answered();
+        _game.ChooseSubTool(SubTool.Fill);
+        Frame(roads: false, terrain: true);
+        _game.PublishStep();
+        TakeAll();
+
+        _game.ChooseSubTool(SubTool.Excavate);
+        Frame(roads: false, terrain: true);
+
+        Assert.True(_terrain.IsCalculating);
+    }
+
     private ViewInterest Declared => _view.Interests[^1];
 
     // As the valley does each frame: the publications first, then each tool.
