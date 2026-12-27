@@ -78,7 +78,7 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Implementada | 0017 |
 | 032c | [La cola del verde no repite lo ya subido](../stories/vegetacion/historia-032c-la-cola-del-verde-no-repite.md) | Lógica | Implementada | 0017 |
 | 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Implementada | 0017 |
-| 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Lista | 0013, 0029 |
+| 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Implementada | 0013, 0029 |
 | 038 | [Zanja, presa y verano seco, comprobados](../stories/vegetacion/historia-038-zanja-presa-y-verano-seco.md) | Integración | Bloqueada (021b) | 0002, 0013 |
 | 039 | [Coste con el valle verde y revisión final](../stories/vegetacion/historia-039-coste-y-revision-final.md) | Integración | Bloqueada (032b, 038) | 0002, 0017 |
 
