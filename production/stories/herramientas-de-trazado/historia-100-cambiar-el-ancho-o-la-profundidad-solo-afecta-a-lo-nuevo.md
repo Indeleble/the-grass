@@ -1,7 +1,7 @@
 # Historia 100: Cambiar el ancho o la profundidad solo afecta a lo que se dibuja después (el plano)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r922-100
 > **Capa**: Presentación
 > **Tipo**: Lógica
@@ -38,17 +38,17 @@ Parte 2 de 3: aquí, el plano guarda el valor de cada trazo y lo parte; la 099 e
 
 ## Criterios de aceptación
 Notación: P1, P2… son clics; 2 m y 4 m, anchos; la profundidad sigue las mismas reglas (un test por cada una donde se indica).
-- [ ] CA-H100-1 (`ToolPlanTests`, el corte): P1, P2 con 2 m; ensanchar a 4 m; P3. Queda un trazo terminado (P1, P2) con `Size` de 2 m y el trazo en curso (P2, P3) con `Size` de 4 m. Antes de P3, tras ensanchar: ningún trazo terminado y el trazo en curso sigue siendo (P1, P2) con 2 m. Lo mismo ahondando. Test antes que el cambio (firmas que compilen primero; aserción que falla: hay un trazo terminado con 2 m).
-- [ ] CA-H100-2 (sin corte): con el mismo valor, P3 se añade al trazo en curso (ningún trazo terminado). Ensanchar a 4 m y estrechar a 2 m antes de P3: tampoco hay corte, y quedan los dos pasos de opción.
-- [ ] CA-H100-3 (un solo punto): P1 con 2 m; ensanchar a 4 m; P2. Queda un trazo en curso (P1, P2) con 4 m y ningún trazo terminado. Ninguna secuencia de cambios de opción, sola o seguida de `FinishStroke`, añade un trazo de menos de dos puntos a `Strokes`.
-- [ ] CA-H100-4 (terminar): `FinishStroke` deja el trazo con el `Size` que tenía en curso, no con el vigente: P1, P2 con 2 m; ensanchar; terminar → el trazo terminado tiene 2 m. Ensanchar o ahondar después no cambia el `Size` de ningún trazo terminado.
-- [ ] CA-H100-5 (deshacer, regla 6): tras CA-H100-1 hay cuatro pasos (P1, P2, opción, P3). Deshacer una vez: ningún trazo terminado, en curso (P1, P2) con 2 m, opción en 4 m. Otra: opción en 2 m. Rehacer dos veces: el estado de CA-H100-1, con los mismos puntos y valores. Un paso nuevo tras deshacer borra lo rehacible, como hoy.
-- [ ] CA-H100-6 (Esc, regla 2): tras CA-H100-1, `TryStepBack(true)` deshace el corte entero: vuelve (P1, P2) con 2 m en curso, sin trazos terminados y con la opción en 4 m; otro Esc quita P2. Con un plano devuelto (`Return`) después de P3, Esc sigue deshaciendo el corte y no toca los trazos devueltos.
-- [ ] CA-H100-7 (deshacer «terminar trazo»): el trazo vuelve a estar en curso con su `Size`, no con el vigente; si la opción es otra, el clic siguiente corta como en CA-H100-1. Rehacer lo devuelve terminado con su valor.
-- [ ] CA-H100-8: `PlanStroke.Reversed()` conserva `Size`. `ToolPlan.Return` devuelve los trazos con el `Size` que traen.
-- [ ] CA-H100-9 (caminos): un `ToolPlan` al que ninguna herramienta da valores no corta nunca y sus trazos llevan `Size` nulo; `ToolPlanTests`, `PlanArcsAndAnchorsTests` y los de `Reopen` siguen en verde sin tocar aserciones. `PlaceArc` no cambia.
-- [ ] CA-H100-10 (`TrenchOptionsTests`): `TrenchOptions` da al plano el valor vigente (se registra como fuente en su constructor); en el límite no hay paso ni corte (como hoy).
-- [ ] CA-H100-11 (rehacer tras Esc; el paso guarda su valor): tras CA-H100-6 completo (Esc, Esc: queda P1 en curso, la opción en 4 m y, por delante de lo rehacible, P2 y el corte), (a) rehacer, rehacer devuelve el estado de CA-H100-1: (P1, P2) terminado con **2 m**, no con el vigente, y (P2, P3) en curso con 4 m; (b) en vez de rehacer, un P2 nuevo: el trazo en curso (P1, P2) nace con 4 m, sin trazos terminados, y lo rehacible se borra. Dos tests.
+- [x] CA-H100-1 (`ToolPlanTests`, el corte): P1, P2 con 2 m; ensanchar a 4 m; P3. Queda un trazo terminado (P1, P2) con `Size` de 2 m y el trazo en curso (P2, P3) con `Size` de 4 m. Antes de P3, tras ensanchar: ningún trazo terminado y el trazo en curso sigue siendo (P1, P2) con 2 m. Lo mismo ahondando. Test antes que el cambio (firmas que compilen primero; aserción que falla: hay un trazo terminado con 2 m).
+- [x] CA-H100-2 (sin corte): con el mismo valor, P3 se añade al trazo en curso (ningún trazo terminado). Ensanchar a 4 m y estrechar a 2 m antes de P3: tampoco hay corte, y quedan los dos pasos de opción.
+- [x] CA-H100-3 (un solo punto): P1 con 2 m; ensanchar a 4 m; P2. Queda un trazo en curso (P1, P2) con 4 m y ningún trazo terminado. Ninguna secuencia de cambios de opción, sola o seguida de `FinishStroke`, añade un trazo de menos de dos puntos a `Strokes`.
+- [x] CA-H100-4 (terminar): `FinishStroke` deja el trazo con el `Size` que tenía en curso, no con el vigente: P1, P2 con 2 m; ensanchar; terminar → el trazo terminado tiene 2 m. Ensanchar o ahondar después no cambia el `Size` de ningún trazo terminado.
+- [x] CA-H100-5 (deshacer, regla 6): tras CA-H100-1 hay cuatro pasos (P1, P2, opción, P3). Deshacer una vez: ningún trazo terminado, en curso (P1, P2) con 2 m, opción en 4 m. Otra: opción en 2 m. Rehacer dos veces: el estado de CA-H100-1, con los mismos puntos y valores. Un paso nuevo tras deshacer borra lo rehacible, como hoy.
+- [x] CA-H100-6 (Esc, regla 2): tras CA-H100-1, `TryStepBack(true)` deshace el corte entero: vuelve (P1, P2) con 2 m en curso, sin trazos terminados y con la opción en 4 m; otro Esc quita P2. Con un plano devuelto (`Return`) después de P3, Esc sigue deshaciendo el corte y no toca los trazos devueltos.
+- [x] CA-H100-7 (deshacer «terminar trazo»): el trazo vuelve a estar en curso con su `Size`, no con el vigente; si la opción es otra, el clic siguiente corta como en CA-H100-1. Rehacer lo devuelve terminado con su valor.
+- [x] CA-H100-8: `PlanStroke.Reversed()` conserva `Size`. `ToolPlan.Return` devuelve los trazos con el `Size` que traen.
+- [x] CA-H100-9 (caminos): un `ToolPlan` al que ninguna herramienta da valores no corta nunca y sus trazos llevan `Size` nulo; `ToolPlanTests`, `PlanArcsAndAnchorsTests` y los de `Reopen` siguen en verde sin tocar aserciones. `PlaceArc` no cambia.
+- [x] CA-H100-10 (`TrenchOptionsTests`): `TrenchOptions` da al plano el valor vigente (se registra como fuente en su constructor); en el límite no hay paso ni corte (como hoy).
+- [x] CA-H100-11 (rehacer tras Esc; el paso guarda su valor): tras CA-H100-6 completo (Esc, Esc: queda P1 en curso, la opción en 4 m y, por delante de lo rehacible, P2 y el corte), (a) rehacer, rehacer devuelve el estado de CA-H100-1: (P1, P2) terminado con **2 m**, no con el vigente, y (P2, P3) en curso con 4 m; (b) en vez de rehacer, un P2 nuevo: el trazo en curso (P1, P2) nace con 4 m, sin trazos terminados, y lo rehacible se borra. Dos tests.
 
 ## Archivos
 Producción: 4 (≤ 5), contados contra `9c472de5`.
@@ -81,7 +81,16 @@ Hash y soak: nada (solo presentación; el soak no dibuja planos). El comando que
 **Fallo inicial** (con firmas que compilan y sin comportamiento): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolPlanTests|FullyQualifiedName~TrenchOptionsTests"` → 20 con error, 33 correctos. Por aserción, p. ej.:
 - `ToolPlanTests.APointWithTheSameSize_GoesOnTheStroke`: `Expected: StrokeSize { WidthMm = 2000, Depth = 10000 }  Actual: null`.
 - `TrenchOptionsTests.TheValuesInForce_SizeWhatIsDrawn`: `Assert.Single() Failure: The collection was empty` (no hay corte).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (`da9054fb8`): `dotnet build` 0 avisos; `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"` → Presentation 2794/2794, Simulation 10694 (1 omitida que ya lo estaba), 0 con error; lentas de `tests/Presentation.Tests` en `Tools`, en Release → 4/4. Deuda: `comprobar-deuda` sin deuda abierta en los archivos.
+
+Criterios cubiertos (`ToolPlanTests.StrokeSizes.cs`, salvo CA-10): CA-1 `APointAfterANewSize_…`; CA-2 `APointWithTheSameSize_…`, `ANewSizeTakenBack…`; CA-3 `ANewSizeWithOnePoint_…`, `ChangingTheSizeAndFinishing_…`; CA-4 `AFinishedStroke_KeepsItsSize`; CA-5 `UndoAndRedo_WalkTheCut…`, `ANewStepAfterUndoingTheCut_…`; CA-6 `Escape_UndoesTheWholeCut_…`, `Escape_AfterAPlanCameBack_UndoesTheCut…`, `Escape_WithAPointAfterTheCut_…`; CA-7 `UndoingTheEndOfAStroke_…`; CA-8 `AStrokeReversedOrReturned_…`, `AReopenedStroke_…`; CA-9 `APlanWithoutSizes_NeverCuts` y las suites anteriores sin tocar aserciones; CA-10 `TrenchOptionsTests.TheValuesInForce_…`, `AChangeAtALimit_DoesNotCut`; CA-11 `RedoingAfterTwoEscapes_…`, `ANewPointAfterTwoEscapes_…`.
+
+**Decisiones propias:** la fuente se registra con `ToolPlan.SizeStrokesWith`; el valor es `StrokeSize(WidthMm, Depth)` en `PlanStroke.Size`. Un arco (`PlaceArc`) en un plano con fuente cortaría igual que un punto (hoy el terreno no dibuja arcos).
+
+**Deja a la 100b:** cada `PlanStroke` de `PlanConfirmation.StrokesSeen` y de `Queued` lleva ya su `Size` (nulo solo en un trazo de un punto, o sin fuente); consulta, comando, región y dibujo siguen usando el valor vigente.
+
+## Revisión de código
+Autorrevisión de la sesión sobre `da9054fb8` (no sustituye a la independiente, `previa-r922-100.md`). Sin defectos encontrados en esta historia: solo Presentation, sin números de diseño, test antes que el cambio, 4 archivos de producción. El estado intermedio de la consulta, el comando y el dibujo es el previsto y lo cierra la 100b.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
