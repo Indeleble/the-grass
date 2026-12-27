@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r950-previa-r945 (solo lectura) · Alcance: `git diff main...sesion/r945-096`, `eb6bc00a4`..`94d07a2b4`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2 (son los mismos m1 y m2)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (2026-12-27): leído `3df33db5a`; cierra m1 (test `c4fd486c5` y `ef932bedb` antes) y m2; 1039 tests de `Tools` según la sesión. Aprobada.
 
 El comportamiento pedido está bien y cumple los cuatro criterios. Quedan dos menores en la misma rama; los dos caben en la vía corta.
 
