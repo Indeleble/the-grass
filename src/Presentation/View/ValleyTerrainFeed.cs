@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
@@ -26,16 +27,17 @@ public sealed class ValleyTerrainFeed
     private readonly ITerrainDraw _draw;
     private readonly WaterCeilingMirror? _water;
     private readonly ValleyRoadField? _roads;
+    private readonly BuiltWalls? _walls;
 
     /// <summary>States the interest of the valley: the whole replica once, and no layer or region of a tool.</summary>
     public ValleyTerrainFeed(
         ISimulationView view, ViewMirror mirror, ITerrainDraw draw, WaterCeilingMirror? water = null,
-        ValleyRoadField? roads = null)
+        ValleyRoadField? roads = null, BuiltWalls? walls = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(draw);
-        (_view, _mirror, _draw, _water, _roads) = (view, mirror, draw, water, roads);
+        (_view, _mirror, _draw, _water, _roads, _walls) = (view, mirror, draw, water, roads, walls);
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
     }
 
@@ -102,6 +104,7 @@ public sealed class ValleyTerrainFeed
             {
                 _mirror.Apply(publication);
                 _water?.Apply(publication);
+                _walls?.Apply(publication);
                 TakeRoads(publication);
                 snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
             }

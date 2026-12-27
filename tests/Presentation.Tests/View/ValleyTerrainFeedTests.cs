@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using TheGrass.Presentation.Tests.Tools;
+using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
@@ -157,6 +160,23 @@ public class ValleyTerrainFeedTests
         Assert.Equal(0.0005f, water.CeilingAt(chunkTwoCentre));
     }
 
+    // CA-H088d4-5: no tool takes part, and the walls are read before the publication goes back.
+    [Fact]
+    public void Frame_APublicationWithWalls_HandsItToTheBuiltWallsBeforeReleasingIt()
+    {
+        var harness = BuiltWallsTests.HarnessWith(positions: [0, 1]);
+        var walls = new BuiltWalls(new TerrainHeightLayout(64, 64, 16, 2f));
+        var runsAtRelease = new List<int>();
+        var view = new CountingView(harness.View) { Releasing = () => runsAtRelease.Add(walls.Runs.Count) };
+        var mirror = new ViewMirror(new MirrorLayer<int>(Relief, 16));
+        var feed = new ValleyTerrainFeed(view, mirror, new LoggingDraw(_log), walls: walls);
+        harness.PublishStep();
+
+        feed.Frame(in Focus);
+
+        Assert.Equal([1], runsAtRelease);
+    }
+
     private void PublishWhole()
     {
         // The feed has stated its interest on creation: the whole replica and no layer of the tool.
@@ -191,8 +211,11 @@ public class ValleyTerrainFeedTests
             return found;
         }
 
+        public Action? Releasing { get; init; }
+
         public void Release(StepPublication publication)
         {
+            Releasing?.Invoke();
             Released++;
             inner.Release(publication);
         }
