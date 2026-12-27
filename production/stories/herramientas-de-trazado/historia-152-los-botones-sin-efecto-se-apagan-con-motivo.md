@@ -35,6 +35,7 @@ Nada: solo interfaz y textos.
 - `BaseData_Profiles_BuildTheSelectorAndGiveEveryToolItsProfile`: `Expected: "terrain_excavate" Actual: "terrain_level"`.
 - `ASubToolNotMadeYet_HasAReasonAndCannotBeChosen` y `TheReasonOfASubToolNotMadeYet_IsSaidInEachLanguage`: `NotImplementedException` en `ToolSelector.DisabledReasonOf`.
 **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 3140/3140, Simulation 10908 (1 omitido), 0 fallos. `dotnet build` 0 warnings y `dotnet format --verify-no-changes` OK. Sin lentas: los únicos datos tocados son `data/locale/**` (`sesiones.md`, «Cuándo no hacen falta las lentas»).
+**Tras el hallazgo de la revisión previa** (con `main` y la 089b juntadas): `dotnet test tests/Presentation.Tests -m:1` → 3170/3171 en tres pasadas. La roja es la prueba de tiempos `PlanTriangulationSpeedTests.AClickThatDrawsAStraightStrokeOf600M_…` (114-121 ms frente a 100); a solas, 6/6. Es la que el usuario da por buena por carga del PC (`production/informes/baterias/2026-12-27-bateria-d.md`).
 **Capturas** (las revisa el usuario): `production/informes/evidencias/herramientas-de-trazado-152/barra-caminos-motivo.png` y `barra-terreno-motivo.png`.
 
 ## Decisiones propias
@@ -47,6 +48,10 @@ Nada: solo interfaz y textos.
 
 ## Integración
 Rellenar queda encendido (orden del reparto): en esta rama sola no hace nada todavía, así que se integra después de la 089b (`sesion/r992-089b`) o junto con ella.
+
+## Revisión de código
+Revisión independiente `r996-previa-r994` (2026-12-27, `production/informes/revisiones/previa-r994-152.md`): **CON DEFECTOS**, un hallazgo medio y ninguna deuda.
+- M1 (dos tests de la 089b elegían Nivelar, ahora apagado): arreglado poniendo la subherramienta directamente en `AreaSightTests` y `TerrainToolKeysTests`. Pendiente del repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
