@@ -41,6 +41,9 @@ public sealed class RoadEditController(ToolPlan plan, IPlayerCommandInbox inbox,
     /// <summary>How many marks were lost on their own since the player last acted on the marks.</summary>
     public int LostMarks { get; private set; }
 
+    /// <summary>The version the plan had when the last of <see cref="LostMarks"/> was lost.</summary>
+    public int PlanVersionAtLoss { get; private set; }
+
     /// <summary>Marks what is selected.</summary>
     /// <returns>Why nothing could be marked; none also if it was all marked or in the queue already.</returns>
     public EraseRefusal Mark(RoadSelection selection)
@@ -102,9 +105,10 @@ public sealed class RoadEditController(ToolPlan plan, IPlayerCommandInbox inbox,
         ArgumentNullException.ThrowIfNull(publication);
 
         // The network first: what an order gives back is what is live after it.
-        if (network is not null)
+        if (network is not null && _marks.Take(network, Queued) is > 0 and var lost)
         {
-            LostMarks += _marks.Take(network, Queued);
+            LostMarks += lost;
+            PlanVersionAtLoss = plan.Version;
         }
 
         _orders.Read(publication);

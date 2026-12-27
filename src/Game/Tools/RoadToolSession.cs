@@ -4,8 +4,9 @@ namespace TheGrass.Game.Tools;
 
 /// <summary>
 /// Joins the roads tool of the valley frame by frame (story 018b-1b): the answer to the plan goes to the drawing and
-/// the state of the plan to the panel, whose undo, redo, discard and confirm act on the plan (story 018b-2a). It also
-/// gives Edit its frame (story 141). No rules here: they are those of <see cref="RoadToolFeed"/>.
+/// the state of the plan to the panel, whose undo, redo, discard and confirm act on the plan (story 018b-2a) or on the
+/// marks of Edit, with the dialog of erasing them (story 142). It also gives Edit its frame (story 141). No rules here:
+/// they are those of <see cref="RoadToolFeed"/>.
 /// </summary>
 public sealed class RoadToolSession
 {
@@ -16,6 +17,7 @@ public sealed class RoadToolSession
     private readonly ToolPanel _panel;
     private bool _ruledPanel;
     private long _drawnQueue;
+    private DiscardableContent _discardable;
 
     public RoadToolSession(RoadToolFeed feed, ToolSelector selector, RoadToolNode node, RoadEditNode edit, ToolPanel panel)
     {
@@ -25,8 +27,14 @@ public sealed class RoadToolSession
         panel.DiscardConfirmed += feed.Discard;
         panel.ConfirmPressed += feed.Confirm;
 
-        // Enter and the click on the last point confirm as the button does (story 081a).
+        // With marks, confirming only asks: what sends them is accepting the dialog.
+        feed.EraseConfirmationRequested += panel.AskToErase;
+        panel.EraseConfirmed += feed.AcceptErase;
+        panel.EraseCancelled += feed.CancelErase;
+
+        // Enter and the click on the last point confirm as the button does (story 081a), and so does Enter in Edit.
         node.ConfirmRequested += feed.Confirm;
+        edit.ConfirmRequested += feed.Confirm;
 
         // There is one text next to the cursor for the whole tool, whichever the sub-tool that refuses.
         node.Refused += edit.Say;
@@ -45,6 +53,7 @@ public sealed class RoadToolSession
         _node.ShowResult(_feed.Result);
         ShowQueued();
         WritePanel();
+        DropStaleDiscard();
     }
 
     private void ShowQueued()
@@ -56,11 +65,29 @@ public sealed class RoadToolSession
         }
     }
 
+    // What the player was asked about discarding is not what would be discarded now: a plan or some marks came back.
+    private void DropStaleDiscard()
+    {
+        var discardable = _feed.Discardable;
+        if (discardable == _discardable)
+        {
+            return;
+        }
+
+        _discardable = discardable;
+
+        // The dialog is shared: while another tool rules, the question on it is that tool's.
+        if (_selector.Active == ToolKind.Roads)
+        {
+            _panel.CloseDiscard();
+        }
+    }
+
     // The panel is shared: it is written only while roads rule it, and once more on losing it so that nothing of the
     // roads plan stays in sight (story 088b2). The mark of the queue in the world does not depend on this (2b-3).
     private void WritePanel()
     {
-        var turn = ActivePanelSource.Of(_selector.Active, RoadsState(), terrain: null);
+        var turn = ActivePanelSource.Of(_selector.Active, _feed.State, terrain: null);
         var rules = turn.Buttons == ToolKind.Roads;
         if (rules || _ruledPanel)
         {
@@ -70,17 +97,12 @@ public sealed class RoadToolSession
         _ruledPanel = rules;
     }
 
-    private PanelPlanState RoadsState() =>
-        new(_feed.Summary, _feed.IsCalculating, _feed.HasPlan, _feed.CanUndo, _feed.CanRedo)
-        {
-            Queued = _feed.Queued.Count,
-            Outcome = RoadRejectionTexts.StatusOf(_feed.Outcome),
-        };
-
     private static ToolPanelState Shown(PanelPlanState state) =>
         new(state.Summary, state.IsCalculating, state.HasPlan, state.CanUndo, state.CanRedo)
         {
             Queued = state.Queued,
             Outcome = state.Outcome,
+            Erase = state.Erase,
+            LostMarks = state.LostMarks,
         };
 }

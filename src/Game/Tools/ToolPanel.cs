@@ -22,6 +22,12 @@ public sealed record ToolPanelState(
     /// <summary>What the last confirmation gave, such as why a plan came back; none if nothing to say.</summary>
     public TextKey? Outcome { get; init; }
 
+    /// <summary>What is marked to be erased, shown instead of a plan; null with no marks.</summary>
+    public EraseSummary? Erase { get; init; }
+
+    /// <summary>How many marks were lost on their own, to be said.</summary>
+    public int LostMarks { get; init; }
+
     /// <summary>Whether the last terrain order can still be cancelled; only the terrain tool shows it.</summary>
     public bool CanCancel { get; init; }
 
@@ -31,9 +37,9 @@ public sealed record ToolPanelState(
 
 /// <summary>
 /// The panel of the active tool (story 017b, tools rules 2, 4 and 5): sub-tools, confirm with its counts, discard,
-/// undo, redo, cancel of the last terrain order and the summary of the plan. It runs no query and changes no plan:
-/// it tells the selector the sub-tool and raises the actions for its owner. Only its own controls and the dialog take
-/// the mouse.
+/// undo, redo, cancel of the last terrain order and the summary of the plan or of what is marked to be erased. Its
+/// dialog is <see cref="ToolPanelDialog"/>. It runs no query and changes no plan: it tells the selector the sub-tool
+/// and raises the actions for its owner. Only its own controls and the dialog take the mouse.
 /// </summary>
 public partial class ToolPanel : Control, IModalDialog
 {
@@ -51,10 +57,7 @@ public partial class ToolPanel : Control, IModalDialog
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
     private static readonly TextKey QueuedKey = new("tools.status.queued");
-    private static readonly TextKey DialogTitleKey = new("tools.discard.title");
-    private static readonly TextKey DialogQuestionKey = new("tools.discard.question");
-    private static readonly TextKey DialogConfirmKey = new("tools.discard.confirm");
-    private static readonly TextKey DialogKeepKey = new("tools.discard.keep");
+    private static readonly TextKey LostMarksKey = new("tools.status.lost_marks");
 
     // Only the text of each sub-tool; which tool has it and in what order is the selector's.
     private static readonly Dictionary<SubTool, TextKey> SubToolNames = new()
@@ -74,7 +77,7 @@ public partial class ToolPanel : Control, IModalDialog
     private readonly List<(Button Button, ToolKind Tool, SubTool Sub, TextKey Name)> _subTools = [];
     private readonly List<Label> _costLines = [];
     private Control _panel = null!;
-    private Control _dialog = null!;
+    private ToolPanelDialog _dialog = null!;
     private Button _confirm = null!;
     private Button _undo = null!;
     private Button _redo = null!;
@@ -100,31 +103,35 @@ public partial class ToolPanel : Control, IModalDialog
 
     public event Action? RedoPressed;
 
-    /// <summary>The player accepted the dialog: the owner discards the plan.</summary>
+    /// <summary>The player accepted the dialog: the owner discards the plan or the marks.</summary>
     public event Action? DiscardConfirmed;
+
+    /// <summary>The player accepted the dialog of <see cref="AskToErase"/>.</summary>
+    public event Action? EraseConfirmed;
+
+    /// <summary>The player closed it: nothing is erased.</summary>
+    public event Action? EraseCancelled;
 
     /// <summary>The player asked to give up the last terrain order: at once, with no dialog.</summary>
     public event Action? CancelOrderPressed;
 
+    /// <summary>Opens the dialog that breaks down what will be destroyed (tools rule 15).</summary>
+    public void AskToErase(EraseSummary summary) => _dialog.AskToErase(_catalogue!, summary);
+
+    /// <summary>Closes the dialog of discarding, if it is open, with nothing discarded.</summary>
+    public void CloseDiscard() => _dialog.CloseDiscard();
+
     /// <summary>While the dialog is open nothing below it acts (CA-H017b-4): the owners of the input read this.</summary>
-    public bool IsDialogOpen => _dialog.Visible;
+    bool IModalDialog.IsOpen => _dialog.IsOpen;
 
-    bool IModalDialog.IsOpen => IsDialogOpen;
+    void IModalDialog.Accept() => _dialog.Accept();
 
-    /// <summary>As "discard" (camera and controls, rule 15).</summary>
-    public void Accept()
-    {
-        _dialog.Visible = false;
-        DiscardConfirmed?.Invoke();
-    }
-
-    /// <summary>As "keep": the plan stays (camera and controls, rule 15).</summary>
-    public void Close() => _dialog.Visible = false;
+    void IModalDialog.Close() => _dialog.Close();
 
     public override void _Ready()
     {
         _panel = GetNode<Control>("Panel");
-        _dialog = GetNode<Control>("Dialog");
+        _dialog = new ToolPanelDialog(GetNode<Control>("Dialog"));
         _confirm = GetNode<Button>("Panel/Box/ConfirmRow/Confirm");
         _counts = GetNode<Label>("Panel/Box/ConfirmRow/Counts");
         _undo = GetNode<Button>("Panel/Box/EditRow/Undo");
@@ -141,10 +148,11 @@ public partial class ToolPanel : Control, IModalDialog
         _confirm.Pressed += () => ConfirmPressed?.Invoke();
         _undo.Pressed += () => UndoPressed?.Invoke();
         _redo.Pressed += () => RedoPressed?.Invoke();
-        _discard.Pressed += () => _dialog.Visible = true;
+        _discard.Pressed += () => _dialog.AskToDiscard(_catalogue!, marks: _state.Erase is not null);
         _cancelOrder.Pressed += () => CancelOrderPressed?.Invoke();
-        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Discard").Pressed += Accept;
-        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Keep").Pressed += () => _dialog.Visible = false;
+        _dialog.DiscardConfirmed += () => DiscardConfirmed?.Invoke();
+        _dialog.EraseConfirmed += () => EraseConfirmed?.Invoke();
+        _dialog.EraseCancelled += () => EraseCancelled?.Invoke();
         Visible = false;
     }
 
@@ -179,7 +187,7 @@ public partial class ToolPanel : Control, IModalDialog
         _panel.Visible = active is not null;
         if (active is null)
         {
-            _dialog.Visible = false;
+            CloseDialog();
             return;
         }
 
@@ -188,6 +196,14 @@ public partial class ToolPanel : Control, IModalDialog
         {
             Redraw(_catalogue);
             (_textsStale, _drawnState, _drawnTool) = (false, _state, active);
+        }
+    }
+
+    private void CloseDialog()
+    {
+        if (_dialog.IsOpen)
+        {
+            _dialog.Close();
         }
     }
 
@@ -245,7 +261,7 @@ public partial class ToolPanel : Control, IModalDialog
             .Select(b => b.TooltipText));
         _reasons.Visible = _reasons.Text.Length > 0;
         ShowSummary(catalogue, state);
-        SetDialogTexts(catalogue);
+        _dialog.Retext(catalogue);
     }
 
     // A control whose condition fails is disabled and says why, in its tooltip and in the line under the buttons.
@@ -253,14 +269,6 @@ public partial class ToolPanel : Control, IModalDialog
     {
         button.Disabled = !condition;
         button.TooltipText = condition ? string.Empty : catalogue.Text(reason);
-    }
-
-    private void SetDialogTexts(ITextCatalogue catalogue)
-    {
-        GetNode<Label>("Dialog/Center/Window/Box/Title").Text = catalogue.Text(DialogTitleKey);
-        GetNode<Label>("Dialog/Center/Window/Box/Question").Text = catalogue.Text(DialogQuestionKey);
-        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Discard").Text = catalogue.Text(DialogConfirmKey);
-        GetNode<Button>("Dialog/Center/Window/Box/Buttons/Keep").Text = catalogue.Text(DialogKeepKey);
     }
 
     private static string CountsText(ITextCatalogue catalogue, PlanSummary? summary)
@@ -297,13 +305,16 @@ public partial class ToolPanel : Control, IModalDialog
             : null;
         _status.Text = StatusText(catalogue, state, plan);
         _status.Visible = _status.Text.Length > 0;
-        ShowCosts(costs);
+        ShowLines(state.Erase is { } erase
+            ? ToolPanelDialog.LinesOf(catalogue, erase)
+            : [.. costs.Select(_costTexts!.TextOf)]);
     }
 
-    // The queue, then the state of the plan, then what the last confirmation gave (tools rule 8).
+    // The queue, then the state of the plan, the marks lost on their own and what the last confirmation gave (tools
+    // rule 8).
     private static string StatusText(ITextCatalogue catalogue, ToolPanelState state, string? plan)
     {
-        var lines = new List<string>(3);
+        var lines = new List<string>(4);
         if (state.Queued > 0)
         {
             lines.Add(catalogue.Format(QueuedKey, TextArguments.Of(("count", state.Queued))));
@@ -312,6 +323,11 @@ public partial class ToolPanel : Control, IModalDialog
         if (plan is not null)
         {
             lines.Add(plan);
+        }
+
+        if (state.LostMarks > 0)
+        {
+            lines.Add(catalogue.Format(LostMarksKey, TextArguments.Of(("count", state.LostMarks))));
         }
 
         // A revalidation that failed over a preview that failed too says it once.
@@ -323,9 +339,9 @@ public partial class ToolPanel : Control, IModalDialog
         return string.Join('\n', lines);
     }
 
-    private void ShowCosts(IReadOnlyList<CostLine> costs)
+    private void ShowLines(IReadOnlyList<string> lines)
     {
-        while (_costLines.Count < costs.Count)
+        while (_costLines.Count < lines.Count)
         {
             var line = new Label();
             _costs.AddChild(line);
@@ -334,10 +350,10 @@ public partial class ToolPanel : Control, IModalDialog
 
         for (var i = 0; i < _costLines.Count; i++)
         {
-            _costLines[i].Visible = i < costs.Count;
-            if (i < costs.Count)
+            _costLines[i].Visible = i < lines.Count;
+            if (i < lines.Count)
             {
-                _costLines[i].Text = _costTexts!.TextOf(costs[i]);
+                _costLines[i].Text = lines[i];
             }
         }
     }

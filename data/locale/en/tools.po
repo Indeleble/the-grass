@@ -116,7 +116,7 @@ msgstr "Turned down: the plan no longer comes out as you saw it, because the gro
 
 #. Why an order that erases roads was turned down; nothing of it was erased.
 msgid "tools.rejected.erase.no_such_target"
-msgstr "Turned down: something you wanted to delete is no longer there"
+msgstr "Turned down: something you wanted to delete has changed or is no longer there"
 
 msgid "tools.rejected.erase.not_editable"
 msgstr "Turned down: something you wanted to delete cannot be removed now"
@@ -333,6 +333,43 @@ msgstr "Discard"
 
 msgid "tools.discard.keep"
 msgstr "Keep plan"
+
+#. What will be deleted, in the panel and in its dialog. 'count' is the number of sections.
+msgid "tools.erase.sections"
+msgstr "{count, plural, one {{count, number} section will be deleted} other {{count, number} sections will be deleted}}"
+
+#. 'amount' is the length of those sections, already rounded.
+msgid "tools.erase.length"
+msgstr "Length: {amount, number} m"
+
+#. 'count' is the number of junctions that stop being so; with none it is not said.
+msgid "tools.erase.junctions"
+msgstr "{count, plural, one {{count, number} junction will disappear} other {{count, number} junctions will disappear}}"
+
+#. Dialog for confirming the deletion.
+msgid "tools.erase.title"
+msgstr "Delete road sections"
+
+msgid "tools.erase.confirm"
+msgstr "Delete"
+
+#. Closes the dialog without deleting: the sections stay marked.
+msgid "tools.erase.cancel"
+msgstr "Cancel"
+
+#. Dialog for discarding what is marked to be deleted.
+msgid "tools.discard_marks.title"
+msgstr "Remove the deletion marks"
+
+msgid "tools.discard_marks.question"
+msgstr "The marked sections will lose their mark and stay as they are."
+
+msgid "tools.discard_marks.keep"
+msgstr "Keep marks"
+
+#. Something marked to be deleted lost its mark on its own. 'count' is the number of sections.
+msgid "tools.status.lost_marks"
+msgstr "{count, plural, one {{count, number} section lost its deletion mark because it changed} other {{count, number} sections lost their deletion mark because they changed}}"
 
 #. Names of the earths and of the wall materials, as the cost gives them.
 msgid "substrates.gravel.name"

@@ -116,7 +116,7 @@ msgstr "Rechazado: el plano ya no sale como lo viste, porque cambió el terreno 
 
 #. Why an order that erases roads was turned down; nothing of it was erased.
 msgid "tools.rejected.erase.no_such_target"
-msgstr "Rechazado: algo de lo que querías borrar ya no existe"
+msgstr "Rechazado: algo de lo que querías borrar ha cambiado o ya no existe"
 
 msgid "tools.rejected.erase.not_editable"
 msgstr "Rechazado: algo de lo que querías borrar no se puede quitar ahora"
@@ -333,6 +333,43 @@ msgstr "Descartar"
 
 msgid "tools.discard.keep"
 msgstr "Conservar plano"
+
+#. Lo que se borrará, en el panel y en su diálogo. 'count' es el número de tramos.
+msgid "tools.erase.sections"
+msgstr "{count, plural, one {Se borrará {count, number} tramo} other {Se borrarán {count, number} tramos}}"
+
+#. 'amount' es la longitud de esos tramos, ya redondeada.
+msgid "tools.erase.length"
+msgstr "Longitud: {amount, number} m"
+
+#. 'count' es el número de uniones que dejan de serlo; sin ninguna no se dice.
+msgid "tools.erase.junctions"
+msgstr "{count, plural, one {Desaparecerá {count, number} unión} other {Desaparecerán {count, number} uniones}}"
+
+#. Diálogo de confirmar el borrado.
+msgid "tools.erase.title"
+msgstr "Borrar tramos de camino"
+
+msgid "tools.erase.confirm"
+msgstr "Borrar"
+
+#. Cierra el diálogo sin borrar: los tramos siguen marcados.
+msgid "tools.erase.cancel"
+msgstr "Cancelar"
+
+#. Diálogo de descartar lo marcado para borrar.
+msgid "tools.discard_marks.title"
+msgstr "Quitar las marcas de borrar"
+
+msgid "tools.discard_marks.question"
+msgstr "Los tramos marcados perderán la marca y se quedarán como están."
+
+msgid "tools.discard_marks.keep"
+msgstr "Conservar marcas"
+
+#. Algo de lo marcado para borrar perdió la marca solo. 'count' es el número de tramos.
+msgid "tools.status.lost_marks"
+msgstr "{count, plural, one {{count, number} tramo ha perdido la marca de borrar porque ha cambiado} other {{count, number} tramos han perdido la marca de borrar porque han cambiado}}"
 
 #. Nombres de las tierras y de los materiales de muro, como los da el coste.
 msgid "substrates.gravel.name"

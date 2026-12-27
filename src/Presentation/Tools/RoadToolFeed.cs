@@ -9,6 +9,12 @@ using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>What the player would lose by discarding: the marks or else the plan, as they are. Equal while nothing of it
+/// changes.</summary>
+/// <param name="PlanVersion">Null if the marks are what is discarded.</param>
+/// <param name="Marks">Compared by reference: it is a new list whenever it changes.</param>
+public readonly record struct DiscardableContent(int? PlanVersion, IReadOnlyList<long>? Marks);
+
 /// <summary>
 /// The roads tool between the valley and the publication (story 018b-1b): every publication the valley takes reaches
 /// the replica of the tool first, the region of the open tool is added to the interest of the valley, and the plan, its
@@ -89,6 +95,11 @@ public sealed class RoadToolFeed : ISimulationView
     /// tool closed, as are undo and redo.</summary>
     public bool HasPlan => _open && (Marks is { } marks ? marks.Marked.Count > 0 : Plan.HasContent);
 
+    /// <summary>What <see cref="Discard"/> would empty now. While the dialog that asks is open, another one means that
+    /// the player was not asked about it.</summary>
+    public DiscardableContent Discardable =>
+        Marks is { } marks ? new(null, marks.Marked) : new(Plan.Version, null);
+
     public bool CanUndo => _open && (Marks?.CanUndo ?? Plan.CanUndo);
 
     public bool CanRedo => _open && (Marks?.CanRedo ?? Plan.CanRedo);
@@ -121,15 +132,17 @@ public sealed class RoadToolFeed : ISimulationView
         }
     }
 
-    // With no marks back there is nothing left to act on, so the reason goes with the plan it arrived over, as that of
-    // building does.
     private TextKey? EraseOutcome =>
-        _open && _edit is { Rejection: { } reason } edit
-        && (edit.Marked.Count > 0 || Plan.Version == edit.PlanVersionAtRejection)
+        _open && _edit is { Rejection: { } reason } edit && IsStillSaid(edit, edit.PlanVersionAtRejection)
             ? RoadRejectionTexts.OfErase(reason)
             : null;
 
-    private int LostMarks => _open ? _edit?.LostMarks ?? 0 : 0;
+    private int LostMarks => _open && _edit is { } edit && IsStillSaid(edit, edit.PlanVersionAtLoss) ? edit.LostMarks : 0;
+
+    // With no marks left there is nothing to act on, so a notice of theirs goes with the plan it arrived over, as that
+    // of building does.
+    private bool IsStillSaid(RoadEditController edit, int planVersionThen) =>
+        edit.Marked.Count > 0 || Plan.Version == planVersionThen;
 
     private EraseSummary? Erase => Marks is null ? null : SummaryOfMarks();
 

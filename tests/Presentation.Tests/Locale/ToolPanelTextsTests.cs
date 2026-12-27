@@ -21,6 +21,11 @@ public class ToolPanelTextsTests
         // CA-H148-1: why Edit could not do something.
         "tools.edit.two_branch_node", "tools.edit.whole_road", "tools.edit.not_erasable",
         "tools.edit.pending_strokes", "tools.edit.marks_pending", "tools.edit.nothing_there",
+        // Story 142: what is marked to be erased, its dialog, discarding it and the marks lost on their own.
+        "tools.erase.sections", "tools.erase.length", "tools.erase.junctions",
+        "tools.erase.title", "tools.erase.confirm", "tools.erase.cancel",
+        "tools.discard_marks.title", "tools.discard_marks.question", "tools.discard_marks.keep",
+        "tools.status.lost_marks",
         // Story 088e2: cancelling the last terrain order, and the costs of a terrain plan.
         "tools.action.cancel_order", "tools.disabled.cancel_order",
         "tools.summary.cost.terraforming_work", "tools.summary.cost.terraforming_cut",
@@ -58,6 +63,20 @@ public class ToolPanelTextsTests
         Assert.Contains(click, text, System.StringComparison.OrdinalIgnoreCase);
     }
 
+    // CA-H142-5: with marks there is no drawn plan to lose.
+    [Theory]
+    [InlineData("en", "plan")]
+    [InlineData("es", "plano")]
+    public void DiscardingMarks_DoesNotTalkOfThePlan(string language, string plan)
+    {
+        var texts = LocaleData.Base().Translated[language]
+            .Where(entry => entry.Key.StartsWith("tools.discard_marks.", System.StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(texts);
+        Assert.All(texts, entry => Assert.DoesNotContain(plan, entry.Text, System.StringComparison.OrdinalIgnoreCase));
+    }
+
     // Story 088e2: one reason for the grey button, the same whatever the cause.
     [Theory]
     [InlineData("es", "No hay ningún encargo de terreno que se pueda cancelar ahora")]
@@ -74,6 +93,7 @@ public class ToolPanelTextsTests
     // Text rule 6 (CA-19): the space between a number and its unit does not break.
     [Theory]
     [InlineData("tools.terrain_reason.segment_not_excavated", "m²")]
+    [InlineData("tools.erase.length", "m")]
     [InlineData("tools.summary.cost.road_work", "h")]
     [InlineData("tools.summary.cost.road_wood", "m³")]
     [InlineData("tools.summary.cost.terraforming_work", "h")]
@@ -87,7 +107,7 @@ public class ToolPanelTextsTests
 
         foreach (var language in new[] { "en", "es" })
         {
-            var text = data.Translated[language].Single(entry => entry.Key == key).Text;
+            var text = data.Translated[language].SingleOrDefault(entry => entry.Key == key)?.Text ?? "";
 
             Assert.Contains("}\u00A0" + unit, text, System.StringComparison.Ordinal);
         }
@@ -96,13 +116,16 @@ public class ToolPanelTextsTests
     [Theory]
     [InlineData("tools.confirm.problems")]
     [InlineData("tools.confirm.warnings")]
-    public void TheCountsOfTheConfirmButton_UseThePluralForm(string key)
+    [InlineData("tools.erase.sections")]
+    [InlineData("tools.erase.junctions")]
+    [InlineData("tools.status.lost_marks")]
+    public void TheTextsWithACount_UseThePluralForm(string key)
     {
         var data = LocaleData.Base();
 
         foreach (var language in new[] { "en", "es" })
         {
-            var text = data.Translated[language].Single(entry => entry.Key == key).Text;
+            var text = data.Translated[language].SingleOrDefault(entry => entry.Key == key)?.Text ?? "";
 
             Assert.Contains("plural", text, System.StringComparison.Ordinal);
         }
