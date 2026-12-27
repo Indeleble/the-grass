@@ -119,6 +119,13 @@ internal static class RoadTerraformingRequest
             road.Condition.State != RoadSectionState.BeingReplaced || !ofTheWorks.Contains(road.Road))];
     }
 
+    /// <summary>Whether a section is drawn the same in both states, and so is what is around it: all that
+    /// <see cref="BranchesAt"/> reads of a state.</summary>
+    public static bool AreDrawnTheSame(RoadSectionState one, RoadSectionState other) =>
+        RoadSectionTransitions.IsFinal(one) == RoadSectionTransitions.IsFinal(other)
+        && (one == RoadSectionState.BeingReplaced) == (other == RoadSectionState.BeingReplaced)
+        && IsNotOver(one) == IsNotOver(other);
+
     /// <summary>The nodes of the network the pieces lay a platform at: those they end at and those close to them.</summary>
     public static IEnumerable<RoadNodeId> JunctionsJoinedBy(
         IReadOnlyList<PlannedPiece> pieces, IRoadNetworkReader roads, GridShape shape, IRoadRulesReader rules) => pieces

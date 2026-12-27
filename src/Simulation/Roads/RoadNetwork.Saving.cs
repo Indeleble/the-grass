@@ -12,8 +12,8 @@ using TheGrass.Simulation.World.Terraforming;
 namespace TheGrass.Simulation.Roads;
 
 /// <summary>
-/// The canonical export of the network and the way back from it (ADR-0012 D1). Axes, the chunk index and the sections
-/// of each road are derived and are not saved.
+/// The canonical export of the network and the way back from it (ADR-0012 D1). Axes, the chunk index, the sections
+/// of each road and the pieces are derived and are not saved.
 /// </summary>
 public sealed partial class RoadNetwork : ISavableState
 {
@@ -26,12 +26,17 @@ public sealed partial class RoadNetwork : ISavableState
 
     public int StateVersion => 1;
 
-    /// <summary>A network that hashes and saves itself, naming its road types by <paramref name="types"/>.</summary>
+    /// <summary>
+    /// A network that hashes and saves itself, naming its road types by <paramref name="types"/>, and keeps the
+    /// pieces its roads are drawn with by <paramref name="rules"/>.
+    /// </summary>
     public static RoadNetwork Create<TContent>(
-        int chunksX, int chunksZ, int chunkSideMm, IContentTable<TContent> types)
+        int chunksX, int chunksZ, int chunkSideMm, IContentTable<TContent> types, IRoadRulesReader rules)
     {
+        ArgumentNullException.ThrowIfNull(rules);
         var network = new RoadNetwork(chunksX, chunksZ, chunkSideMm);
         network._writeState = writer => network.WriteState(writer, types);
+        network._pieces = new(network, rules);
 
         return network;
     }
@@ -148,6 +153,8 @@ public sealed partial class RoadNetwork : ISavableState
                 _chunks.Add(_sections.Ids[row].Value, axis);
             }
         }
+
+        _pieces?.Restart();
     }
 
     private NodeData[] ReadNodes(ICanonicalReader reader, int count)

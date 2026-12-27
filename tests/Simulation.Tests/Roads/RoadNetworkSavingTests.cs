@@ -185,7 +185,7 @@ public sealed class RoadNetworkSavingTests
     {
         var (network, sections) = Scene();
         var renamed = new RoadTypes("dirt_road", "stone_road");
-        var target = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, renamed);
+        var target = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, renamed, RoadRulesOfData.Rules);
         var context = new ResolvingLoadContext(
             renamed, new ContentAlias("road_types", "gravel_road", "stone_road"));
 
@@ -335,7 +335,8 @@ public sealed class RoadNetworkSavingTests
         road, start, end, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
         new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]));
 
-    private static RoadNetwork Empty() => RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types);
+    private static RoadNetwork Empty() =>
+        RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, RoadRulesOfData.Rules);
 
     private static byte[] Hashed(RoadNetwork network)
     {
