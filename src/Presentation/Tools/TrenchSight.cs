@@ -39,7 +39,6 @@ public sealed class TrenchSight(
     private const string SizeSeparator = " · ";
 
     private static readonly TextKey UndugKey = TerrainRejectionTexts.Of(TerraformingPlanEvaluator.SegmentNotExcavated);
-    private static readonly IReadOnlyList<TextKey> PendingTexts = [new("tools.mark.pending_plan")];
 
     private readonly TrenchMarks _marks = new(shape);
     private PreviewResult? _result;
@@ -93,13 +92,9 @@ public sealed class TrenchSight(
         var result = _result?.Version == wanted.Version ? _result : null;
         var set = _marks.Of(PlanOf(strokes.Where(stroke => stroke.Points.Count > 1)), result);
         return wanted.Pending
-            ? new TrenchDrawing(PendingMarks(set.Marks), set.Pieces, []) { IsPending = true }
+            ? new TrenchDrawing(PlanMarkModel.AsPending(set.Marks), set.Pieces, []) { IsPending = true }
             : new TrenchDrawing(MarksOf(set.Marks, result), set.Pieces, WarningsOf(set.Marks, result));
     }
-
-    // Only the first says anything.
-    private static List<PlanMark> PendingMarks(IReadOnlyList<PlanMark> marks) =>
-        [.. marks.Select((mark, index) => mark with { Texts = index == 0 ? PendingTexts : [] })];
 
     // The warning of an undug stretch carries a number, which the text of a mark cannot take: it goes apart. And with no
     // answer outside the excavation nothing is calculating it, so nothing says so.
