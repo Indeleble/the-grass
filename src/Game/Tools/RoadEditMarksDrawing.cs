@@ -155,10 +155,11 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
     // One look: the mesh of its shapes and, if it has one, a text over the first of them.
     private sealed partial class Layer : MeshInstance3D
     {
-        // Technical values: it floats over the ground, and a little over the plan, so that it does not flicker; and the
-        // sides of the disc of a node.
+        // Technical values: it floats over the ground, and a little over the plan, so that it does not flicker; the
+        // sides of the disc of a node, and how much wider than its road it is, so that it stands out on it.
         private const float LiftOverGroundM = 0.1f;
         private const int DiscSides = 32;
+        private const float DiscOverRoad = 1.6f;
         private const float MillimetresPerMetre = 1000f;
 
         private readonly ImmediateMesh _mesh = new();
@@ -250,10 +251,10 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         }
 
         private Mm2[][] RingsOf(RoadShape shape) => shape.Axis.Length == 1
-            ? [DiscOf(shape.Axis.Span[0], shape.WidthMm / 2)]
+            ? [DiscOf(shape.Axis.Span[0], DiscOverRoad * shape.WidthMm / 2)]
             : StrokeBand.Outline(shape.Axis, shape.WidthMm, _setup.Shape);
 
-        private static Mm2[] DiscOf(Mm2 centre, int radiusMm) =>
+        private static Mm2[] DiscOf(Mm2 centre, float radiusMm) =>
             [.. Enumerable.Range(0, DiscSides).Select(side => Vector2.FromAngle(Mathf.Tau * side / DiscSides) * radiusMm)
                 .Select(offset => new Mm2(centre.X + Mathf.RoundToInt(offset.X), centre.Z + Mathf.RoundToInt(offset.Y)))];
 
@@ -328,11 +329,12 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             if (_drawn.Count > 0)
             {
                 var axis = _drawn[0].Axis.Span;
-                var middle = axis[axis.Length / 2];
-                _label.Position = OnGround(
-                    new Vector2(middle.X / MillimetresPerMetre, middle.Z / MillimetresPerMetre), (float)_setup.Look.LabelLiftM);
+                var middle = MetresOf(axis[(axis.Length - 1) / 2]).Lerp(MetresOf(axis[axis.Length / 2]), 0.5f);
+                _label.Position = OnGround(middle, (float)_setup.Look.LabelLiftM);
             }
         }
+
+        private static Vector2 MetresOf(Mm2 point) => new(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre);
 
         // As the texts of the plan: it keeps its size on the screen.
         private static Label3D NewLabel(PlanViewParameters look) => new()
