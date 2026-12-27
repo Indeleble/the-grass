@@ -79,10 +79,19 @@ Los casos 3 y 65 ya pasaban en rojo (el esquema rechazaba la clave entera): son 
 
 **Captura** (2026-12-27, semilla 1, jugando con el MCP, ventana de 1152 × 648; en `production/informes/evidencias/herramientas-de-trazado-149/`; **pendiente de revisión del usuario**, CA-H149-4 y 5):
 - `01-distancia-inicial-150m.png`: zanja de dos tramos y camino, «En cola», en pausa; líneas enteras y discontinuas.
-- `02-vista-alejada-1100m.png`: **qué mirar**: el mismo sitio a unos 1100 m; se ven los guiones de las dos (comparar con `05-vista-lejana-linea-fina.png` de la 117). El camino tiene menos de tres guiones de largo y el texto tapa su principio.
+- `02-vista-alejada-1100m.png`: **qué mirar**: el mismo sitio a unos 1100 m; se ven los guiones de las dos (comparar con `05-vista-lejana-linea-fina.png` de la 117). El camino (el trazo recto) tiene menos de tres guiones de largo. Los dos textos «En cola» se apoyan sobre su punto, enteros, y la línea no los pisa (repetida tras la previa; 01 y 03 son de antes y en ellas el texto va centrado en su punto).
 - `03-de-cerca-20m.png`: guiones de 1 m, como antes.
 - `04-alejada-sin-herramienta.png`: lo mismo que la 02 sin herramienta abierta.
 - A 648 px de alto el escalón a 1100 m es 32 (la ficha da 16 a 1000 m con 1080 px): sale de la misma fórmula.
+
+**Tras la previa r953** (2026-12-27). Fallo inicial de H1 (commit `test(...)`, firma que devolvía la distancia máxima):
+```
+dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ScreenPatternTests" -m:1
+ViewDistance_LookingUpAHillside_IsThatToTheFirstCut(14, 10) y (15, 20): Expected 20, Actual 20000
+ViewDistance_LookingDown_...: Expected 28,284, Actual 1000
+Con error: 3, Superado: 15
+```
+Verde: `Presentation` sin lentas 3004 pasan, 0 fallan; `dotnet build TheGrass.sln` sin warnings. H2 (altura sobre el suelo en proporción a la escala) no tiene captura sobre un borde de escarpe.
 
 ## Revisión de código
 Autorrevisión, 2026-12-27, sobre el `feat` (la independiente previa a la integración queda pendiente).
