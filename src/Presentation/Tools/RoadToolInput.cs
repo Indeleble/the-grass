@@ -37,9 +37,7 @@ public sealed class RoadToolInput(
     public Func<bool> ErasuresPending { get; init; } = () => false;
 
     /// <summary>Why a click placed nothing, to be said next to the cursor.</summary>
-#pragma warning disable CS0067 // Signature only: the tests go first.
-    public event Action<TheGrass.Presentation.Text.TextKey>? Refused;
-#pragma warning restore CS0067
+    public event Action<string>? Refused;
 
     /// <returns>True if the click was the tool's: the roads tool drawing is active.</returns>
     public bool Click(ScreenPoint point, bool doubleClick)
@@ -52,6 +50,10 @@ public sealed class RoadToolInput(
         if (doubleClick)
         {
             plan.FinishStroke();
+        }
+        else if (ErasuresPending())
+        {
+            Refused?.Invoke(RoadEditReasons.MarksPending);
         }
         else if (groundUnder(point) is { } ground)
         {

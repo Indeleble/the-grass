@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
 using TheGrass.Presentation.Input;
-using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Roads;
 using Xunit;
@@ -259,13 +258,13 @@ public class RoadEditInputTests
         Assert.Empty(refusals);
     }
 
-    private RoadToolInput Draw(out List<TextKey> refusals)
+    private RoadToolInput Draw(out List<string> refusals)
     {
         var draw = new RoadToolInput(_scene.Selector, _scene.Plan, point => new Vector3(point.X, 0, point.Y))
         {
             ErasuresPending = () => _scene.Edit.Marked.Count > 0,
         };
-        var told = new List<TextKey>();
+        var told = new List<string>();
         draw.Refused += told.Add;
         refusals = told;
         return draw;

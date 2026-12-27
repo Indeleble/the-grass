@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Numerics;
-using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Roads;
 
@@ -42,7 +41,7 @@ internal sealed class RoadEditScene
 
     public RoadEditInput Input { get; }
 
-    public List<TextKey> Refusals { get; } = [];
+    public List<string> Refusals { get; } = [];
 
     public double MetresPerPixel { get; set; } = 0.5;
 
