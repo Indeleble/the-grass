@@ -47,6 +47,12 @@ public sealed class ValleyTerrainFeed
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(draw);
         (_view, _mirror, _draw, _consumers) = (view, mirror, draw, consumers);
+        // Before anything is applied: the grass of the full snapshot is queued too, not drawn with the terrain.
+        if (consumers.Greenery is { } greenery)
+        {
+            mirror.ChunkApplied += greenery.OnChunkApplied;
+        }
+
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
     }
 
@@ -54,10 +60,12 @@ public sealed class ValleyTerrainFeed
     private const int MillimetresPerMetre = 1_000;
     private const int PublishedChunkSideCells = 16;
 
-    // The ids of the terrain layers as the simulation publishes them: the view may not name its type
-    // (ArchitectureTests), so a test holds them equal to TerrainViewLayers.
+    // The ids of the layers as the simulation publishes them: the view may not name its types
+    // (ArchitectureTests), so tests hold them equal to TerrainViewLayers and VegetationViewLayers.
     internal static readonly LayerId ReliefLayer = new(1);
     internal static readonly LayerId SubstrateLayer = new(2);
+    private static readonly LayerId GrassGreenLayer = new(8);
+    private static readonly LayerId GrassDryLayer = new(9);
 
     /// <returns>The layout of the square map that the game draws, from the side of its map in metres.</returns>
     public static TerrainHeightLayout LayoutOf(int mapSizeM)
@@ -73,28 +81,27 @@ public sealed class ValleyTerrainFeed
 
     /// <returns>The replica of what the valley draws, with its relief and its substrate, which come out too.</returns>
     public static ViewMirror NewMirror(
-        TerrainHeightLayout layout, out MirrorLayer<int> relief, out MirrorLayer<byte> substrate)
-    {
-        var chunks = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
-        relief = new MirrorLayer<int>(ReliefLayer, chunks);
-        substrate = new MirrorLayer<byte>(SubstrateLayer, chunks);
-        return new ViewMirror(relief, substrate);
-    }
+        TerrainHeightLayout layout, out MirrorLayer<int> relief, out MirrorLayer<byte> substrate) =>
+        NewMirror(layout, out relief, out substrate, out _);
 
     /// <returns>The replica of what the valley draws, with its relief, its substrate and its grass.</returns>
     public static ViewMirror NewMirror(
         TerrainHeightLayout layout, out MirrorLayer<int> relief, out MirrorLayer<byte> substrate,
         out GreeneryReplica greenery)
     {
-        greenery = new(new MirrorLayer<byte>(default, 1), new MirrorLayer<byte>(default, 1));
-        return NewMirror(layout, out relief, out substrate);
+        var chunks = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
+        relief = new MirrorLayer<int>(ReliefLayer, chunks);
+        substrate = new MirrorLayer<byte>(SubstrateLayer, chunks);
+        greenery = new(
+            new MirrorLayer<byte>(GrassGreenLayer, chunks), new MirrorLayer<byte>(GrassDryLayer, chunks));
+        return new ViewMirror(relief, substrate, greenery.Green, greenery.Dry);
     }
 
     /// <summary>True once the terrain has been built from the full snapshot.</summary>
     public bool Built { get; private set; }
 
     /// <summary>Takes what is ready, then builds the terrain if its snapshot has arrived, or uploads the frame's batch.</summary>
-    /// <returns>How many chunks went up this frame, without the tiles of the roads.</returns>
+    /// <returns>How many chunks of terrain went up this frame, without the tiles of the roads or the grass.</returns>
     public int Frame(in UploadFocus focus)
     {
         var snapshotArrived = TakeEverythingReady();
@@ -110,7 +117,9 @@ public sealed class ValleyTerrainFeed
         }
 
         _consumers.Roads?.UploadFrame();
-        return _draw.UploadFrame(in focus);
+        var uploaded = _draw.UploadFrame(in focus);
+        _consumers.Greenery?.UploadFrame(in focus);
+        return uploaded;
     }
 
     private bool TakeEverythingReady()
