@@ -4,7 +4,6 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
