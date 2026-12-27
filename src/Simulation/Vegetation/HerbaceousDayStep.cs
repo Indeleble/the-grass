@@ -68,7 +68,16 @@ public sealed class HerbaceousDayStep
     {
         ArgumentNullException.ThrowIfNull(moisture);
         ArgumentNullException.ThrowIfNull(runner);
-        _ = _layer;
+
+        _soil.Refresh(runner);
+        runner.Run(_layer.Shape.ChunksZ, row =>
+        {
+            var across = _layer.Shape.ChunksX;
+            for (var chunk = row * across; chunk < (row + 1) * across; chunk++)
+            {
+                StartChunk(new TerrainChunk(chunk), moisture);
+            }
+        });
     }
 
     /// <summary>Moves every cell towards the cover that its place allows today.</summary>
@@ -151,6 +160,30 @@ public sealed class HerbaceousDayStep
         return goals;
     }
 
+    // Hot loop too, as that of a day.
+    private void StartChunk(TerrainChunk chunk, ICellMoisture moisture)
+    {
+        // The whole way to the moisture of the ground at once.
+        const double WholeWay = 1;
+        var side = _layer.Shape.ChunkSideCells;
+        var ground = _soil.GroundOf(chunk);
+        var first = ChunkCells.FirstOf(_layer.Shape, chunk);
+        for (var row = 0; row < side; row++)
+        {
+            var start = first + (row * _layer.Shape.WidthCells);
+            for (var column = 0; column < side; column++)
+            {
+                var cell = new CellIndex(start + column);
+                var felt = _layer.FollowMoisture(cell, moisture.PercentAt(cell), WholeWay);
+                var soil = _soil.SoilAt(cell, ground, (row * side) + column);
+                _layer.Clear(cell);
+                _layer.Grow(cell, GoalOf(soil, felt));
+            }
+        }
+    }
+
+    private int GoalOf(int soil, int felt) => _goals[((soil + 1) * Moistures) + felt];
+
     // What a cover moves only depends on how far its goal is, so going up starts at 0 and going down ends there.
     private void FillMoves(in HerbDecay decay)
     {
@@ -206,7 +239,7 @@ public sealed class HerbaceousDayStep
             var cell = new CellIndex(start + column);
             var felt = _layer.FollowMoisture(cell, day.Moisture.PercentAt(cell), day.CatchUp);
             var soil = _soil.SoilAt(cell, ground, (row * side) + column);
-            var units = MoveCover(cell, _goals[((soil + 1) * Moistures) + felt]);
+            var units = MoveCover(cell, GoalOf(soil, felt));
             if (units > 0)
             {
                 if (count == surplus.Length)

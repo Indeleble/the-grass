@@ -26,6 +26,10 @@ internal sealed record CellOwners(
 /// </summary>
 internal sealed class SessionVegetation
 {
+    private readonly HerbaceousDayStep _day;
+    private readonly CellWaterStates _water;
+    private readonly ICellMoisture _realMoisture;
+
     private SessionVegetation(SessionBase game, CellOwners owners)
     {
         var parameters = game.Table<VegetationParameters>().Get(0);
@@ -33,21 +37,20 @@ internal sealed class SessionVegetation
         FreeCells = new FreeCells(SourcesOf(owners, substrates, game.Request.Ports.StockpileObstacles));
         Grass = new HerbaceousLayer(owners.Terrain.Shape);
         States = [Grass];
-        if (game.Request.Ports.CellMoisture is AbsentCellMoisture)
+        _water = owners.Water;
+        _realMoisture = game.Request.Ports.CellMoisture;
+        if (_realMoisture is AbsentCellMoisture)
         {
             Proximity = new WaterProximityMoisture(owners.Terrain.Shape, parameters.ProvisionalMoisture);
         }
 
         var fertility = FertilityOf(owners.Terrain.SubstrateIds, substrates, parameters);
-        var day = new HerbaceousDayStep(
+        _day = new HerbaceousDayStep(
             Grass, new HerbaceousConditions(FreeCells, fertility, parameters.Herb), OrganicMatter);
         Processes =
         [
-            new VegetationTerrainChangeProcess(day, owners.Terrain.ChangeRecorder.Changes),
-            new VegetationDayProcess(
-                day,
-                runner => MoistureToday(runner, owners.Water, game.Request.Ports.CellMoisture),
-                SessionWater.CpuPartitions()),
+            new VegetationTerrainChangeProcess(_day, owners.Terrain.ChangeRecorder.Changes),
+            new VegetationDayProcess(_day, MoistureToday, SessionWater.CpuPartitions()),
         ];
         Publisher = new HerbaceousPublisher(
             Grass, owners.Terrain.ChangeRecorder.Changes, SessionWater.CpuPartitions());
@@ -73,14 +76,21 @@ internal sealed class SessionVegetation
 
     public static SessionVegetation Mount(SessionBase game, CellOwners owners) => new(game, owners);
 
-    private ICellMoisture MoistureToday(IPartitionRunner runner, CellWaterStates water, ICellMoisture real)
+    /// <summary>Puts every cell where the water of the game, already settled, takes its grass (rule 27).</summary>
+    public void Start()
+    {
+        var runner = SessionWater.CpuPartitions();
+        _day.Start(MoistureToday(runner), runner);
+    }
+
+    private ICellMoisture MoistureToday(IPartitionRunner runner)
     {
         if (Proximity is null)
         {
-            return real;
+            return _realMoisture;
         }
 
-        Proximity.Evaluate(water, runner);
+        Proximity.Evaluate(_water, runner);
 
         return Proximity;
     }

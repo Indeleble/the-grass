@@ -217,11 +217,7 @@ public sealed class GameSession : ICreationWorld
     /// <exception cref="InvalidOperationException">The game has run a step.</exception>
     internal void SettleWater()
     {
-        if (World.StepCount != 0)
-        {
-            throw new InvalidOperationException($"A game at step {World.StepCount} cannot settle its water.");
-        }
-
+        ThrowIfItHasRunAStep("settle its water");
         _settlement.Settle();
     }
 
@@ -229,7 +225,16 @@ public sealed class GameSession : ICreationWorld
     /// <exception cref="InvalidOperationException">The game has run a step.</exception>
     internal void StartGrass()
     {
-        _ = World;
+        ThrowIfItHasRunAStep("start its grass");
+        Vegetation.Start();
+    }
+
+    private void ThrowIfItHasRunAStep(string purpose)
+    {
+        if (World.StepCount != 0)
+        {
+            throw new InvalidOperationException($"A game at step {World.StepCount} cannot {purpose}.");
+        }
     }
 
     internal RollPurposeRegistry Purposes { get; }
