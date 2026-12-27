@@ -1,13 +1,13 @@
 # Historia 088d: El plano de la presa (muro libre evaluado desde la línea)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (2026-12-27: 050, 050c y 099 Hechas)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r998-088d
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-25 (r776: la 088d tocaba 8 archivos; partida en 088d, 088d2 y 088d3)
+> **Última actualización**: 2026-12-27 (r998: desarrollo) · 2026-12-25 (r776: la 088d tocaba 8 archivos; partida en 088d, 088d2 y 088d3)
 
 ## Contexto
 **Origen**: plan del MVP, H3: «levanto un muro y se embalsa». La presa del MVP es un muro de terraformación sin compuerta (`obras-hidraulicas`, regla 12). Parte mínima de la 002: solo coronación plana y una altura; «sigue el terreno» y la pipeta siguen en la 002 y la 003.
@@ -64,7 +64,13 @@ Nada en el estado. Punto del día 1 12:00 sin cambio; sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~TerraformingPlanEvaluatorTests|FullyQualifiedName~FreeWallLinesTests"`, con firmas que devuelven un plano y unas líneas vacíos. 41 fallan, 73 pasan. Aserciones:
+```
+Evaluate_AFreeWallOnFlatGround_IsOneOrderWithTheWallItsMaterialAndItsWork: Assert.Single() Failure: The collection was empty
+Of_AnL_LeavesTheCornerToItsFirstStretch: Assert.Equal() Failure   Expected: 2   Actual: 0
+Evaluate_AFreeWallNoOneCanBuild_SaysWhyInEveryStroke(0, 0, "wall_too_low"): Expected: "wall_too_low"   Actual: "plan_changes_nothing"
+Evaluate_AFreeWallOverADeepHollow_…(100, "wall_too_high"): Expected: "wall_too_high"   Actual: "plan_changes_nothing"
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

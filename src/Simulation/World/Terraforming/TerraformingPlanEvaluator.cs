@@ -28,6 +28,9 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     /// <summary>The earth an area to fill needs, in cm³, whatever substrate it turns out to be.</summary>
     public const string FillCost = "terraforming_fill";
 
+    /// <summary>Followed by the id of the resource a wall is built of: how much of it the walls take, in cm³.</summary>
+    public const string WallCostPrefix = "terraforming_wall:";
+
     /// <summary>A warning: part of the band is already at the bottom or below, and is left as it is. Its parameter
     /// is that surface in m².</summary>
     public const string SegmentNotExcavated = "segment_not_excavated";
@@ -191,6 +194,7 @@ internal sealed class ResolvedPlan
         {
             (TerraformingAction.Excavate, TerraformingForm.Line) => stroke => Dig(stroke, terrain, levels),
             (TerraformingAction.Fill, TerraformingForm.Area) => stroke => Raise(stroke, terrain, levels),
+            (TerraformingAction.FreeWall, TerraformingForm.Line) => _ => new(TerraformingPlanEvaluator.PlanChangesNothing, 0),
 
             // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (088d
             // and later); until then they are not evaluated]
