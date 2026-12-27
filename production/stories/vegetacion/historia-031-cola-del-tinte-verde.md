@@ -67,7 +67,7 @@ N/A — implementar contra los criterios de aceptación.
 - Es `ValleyTerrainFeed` quien suscribe la cola a `ViewMirror.ChunkApplied`; la 032b solo la crea y la pasa.
 - El verdor sube en el mismo fotograma que el lote de relieve y después de él, sin turnarse; `Frame` sigue devolviendo solo los trozos de terreno. Su coste en el motor se mide en la 032b.
 
-**Para la 032b:** en `ValleyView.Start`, `NewMirror(layout, out relief, out substrate, out var greenery)`, crear `GreeneryFeed` con `TerrainView.Grass` y pasarla en `ValleyConsumers { Greenery = … }`; implementar `IGreeneryTarget`.
+**Para la 032b:** en `ValleyView.Start`, `NewMirror(layout, out relief, out substrate, out var greenery)`, crear `GreeneryFeed` con `TerrainView.Grass` y pasarla en `ValleyConsumers { Greenery = … }`; implementar `IGreeneryTarget`. La sonda (`ValleyFrameProbe`) no da el calentamiento por terminado hasta que `GreeneryFeed.HasPendingWork` sea falso: la cola inicial del verde dura unos 489 fotogramas.
 
 ## Revisión de código
 Autorrevisión de la sesión r1006-veg031 sobre `13d3815f7..5a613a46e` (2026-12-27); **falta la revisión independiente** antes de integrar.
@@ -75,6 +75,7 @@ Autorrevisión de la sesión r1006-veg031 sobre `13d3815f7..5a613a46e` (2026-12-
 - Arquitectura: la vista solo lee lo publicado; no nombra tipos de `Simulation.Vegetation` (ids repetidos y atados por test). Sin azar ni números de diseño.
 - Sin reservas de memoria por fotograma: el lote es el búfer de `UploadScheduler` y los trozos se leen de la réplica.
 - Veredicto: APROBADA, sin defectos ni sugerencias pendientes.
+- Revisión previa (`production/informes/revisiones/previa-r1006-veg031.md`): 3 hallazgos arreglados. El test de vaciado anota los fotogramas sin exigirlos; `UploadFrame_MarkingAndUploadingOnceWarm_AllocatesNothing` vigila las reservas (pasa desde el principio: el código ya cumplía); `HasPendingWork` se añadió con su test antes (fallo inicial: `Expected: True` / `Actual: False`). Pendiente el repaso.
 
 ## Dependencias
 - Depende de: 030, 030b (Hechas).

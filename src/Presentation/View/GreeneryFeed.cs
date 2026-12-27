@@ -39,7 +39,7 @@ public sealed class GreeneryFeed
     }
 
     /// <summary>Whether any chunk still waits to go up.</summary>
-    public bool HasPendingWork => _scheduler.DirtyCount < 0;
+    public bool HasPendingWork => _scheduler.DirtyCount > 0;
 
     /// <summary>The handler of <see cref="ViewMirror.ChunkApplied"/>; chunks of other layers are not the queue's.</summary>
     public void OnChunkApplied(LayerId layer, int chunkIndex)
