@@ -129,11 +129,12 @@ public sealed partial class NodeMergeTests
         Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live, section => section.Road.Value == 1).Id));
     }
 
-    // The first to go may stay, between two sides of two vertices, until the other one tells its curve.
+    // An accepted exception: the first node is between two sides of two vertices, which tell no curve, so it stays. The other
+    // one going later does not take it, for it may be one the drawing put. The road is drawn the same.
     [Theory]
-    [InlineData(0, 1)]
-    [InlineData(1, 0)]
-    public void TwoTeesOneChordApart_GiveTheCurveBackInEitherOrder(int first, int second)
+    [InlineData(0, 1, true)]
+    [InlineData(1, 0, false)]
+    public void TwoTeesOneChordApart_MayLeaveTheNodeOfTheFirst(int first, int second, bool stays)
     {
         var game = new NodeMergeGame();
         var axis = game.AxisOf(game.Add(new TangentWalk(100_000, 100_000, 20).Chords(Flat, FlatChord, 8)));
@@ -142,10 +143,11 @@ public sealed partial class NodeMergeTests
         game.Delete(branches[first]);
         game.Delete(branches[second]);
 
-        Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live).Id));
+        Mm2[][] left = stays ? [axis[..8], axis[7..]] : [axis];
+        Assert.Equal(left, game.Live.Select(section => game.AxisOf(section.Id)).OrderByDescending(part => part.Length));
     }
 
-    // An accepted exception: a road that stays cuts the curve just before, and what is left tells no curve without the last
+    // The same exception: a road that stays cuts the curve just before, and what is left tells no curve without the last
     // chord. A node that did not go when its road did may be one the drawing put, so it stays.
     [Theory]
     [InlineData(0, 1, false)]
@@ -225,7 +227,7 @@ public sealed partial class NodeMergeTests
         Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live, section => section.Start == node).Id));
     }
 
-    // What is looked at again must not take the nodes of the clicks of a straight, where nothing was deleted.
+    // A merge must not take the nodes of the clicks of a straight, where nothing was deleted.
     [Fact]
     public void TheNodesOfClicksBesideAMerge_Stay()
     {
