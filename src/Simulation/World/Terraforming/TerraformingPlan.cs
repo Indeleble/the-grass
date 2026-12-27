@@ -39,13 +39,13 @@ public readonly record struct TerraformingStroke(ImmutableArray<Mm2> Points, int
 
     public override int GetHashCode()
     {
-        var hash = StableHash.Combine(WidthMm, Level);
+        var hash = PlanHash.Combine(WidthMm, Level);
         foreach (var point in Points.AsSpan())
         {
-            hash = StableHash.Combine(hash, StableHash.Combine(point.X, point.Z));
+            hash = PlanHash.Combine(hash, PlanHash.Combine(point.X, point.Z));
         }
 
-        return StableHash.Combine(hash, Points.AsSpan().Length);
+        return PlanHash.Combine(hash, Points.AsSpan().Length);
     }
 }
 
@@ -76,10 +76,10 @@ public sealed record TerraformingPlan(
 
     public override int GetHashCode()
     {
-        var hash = StableHash.Combine(StableHash.Combine((int)Action, (int)Form), StableHash.Combine(WallMaterial, WallHeight));
+        var hash = PlanHash.Combine(PlanHash.Combine((int)Action, (int)Form), PlanHash.Combine(WallMaterial, WallHeight));
         foreach (var stroke in Strokes.AsSpan())
         {
-            hash = StableHash.Combine(hash, stroke.GetHashCode()); // premisas-ok: the stable hash of the stroke, above
+            hash = PlanHash.Combine(hash, stroke.GetHashCode()); // premisas-ok: the stable hash of the stroke, above
         }
 
         return hash;
@@ -88,7 +88,7 @@ public sealed record TerraformingPlan(
 
 /// <summary>Not <see cref="HashCode"/>: it is seeded per process, and nothing in the simulation may depend on
 /// that.</summary>
-file static class StableHash
+file static class PlanHash
 {
     private const int Prime = 31; // a technical constant of the hash, not a design value
 
