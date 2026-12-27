@@ -173,7 +173,7 @@ public partial class CameraNode : Camera3D
         if (DialogGuard?.Delivers(down: true) != false)
         {
             _controller!.KeyChanged(press, down: true, textFieldFocused);
-            if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+            if (_resolver.TryResolve(_profile, press, InputGesture.Press, Unconditioned.Instance, out var action))
             {
                 _timeActions.Handle(action, textFieldFocused);
             }
@@ -182,7 +182,7 @@ public partial class CameraNode : Camera3D
         // With a text field active, Escape is the field's (CA-H081b-3).
         var profile = ActiveProfile?.Invoke() ?? _profile;
         if (!textFieldFocused
-            && _resolver.TryResolve(profile, press, InputGesture.Press, AlwaysMet.Instance, out var back)
+            && _resolver.TryResolve(profile, press, InputGesture.Press, Unconditioned.Instance, out var back)
             && back == BackAction)
         {
             BackRequested?.Invoke(BackTrigger.Escape);
@@ -226,13 +226,5 @@ public partial class CameraNode : Camera3D
     {
         var size = GetViewport().GetVisibleRect().Size;
         _controller!.Resize((int)size.X, (int)size.Y);
-    }
-
-    // Nothing in the MVP conditions the actions of the clock: the one that resolves can act.
-    private sealed class AlwaysMet : IActionConditions
-    {
-        public static readonly AlwaysMet Instance = new();
-
-        public bool IsMet(string action) => true;
     }
 }

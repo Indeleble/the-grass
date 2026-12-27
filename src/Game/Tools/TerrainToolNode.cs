@@ -25,7 +25,6 @@ public partial class TerrainToolNode : Node3D
     private const string WidthWheelAction = "stroke_width_wheel";
     private const string WheelInput = "mouse_wheel";
 
-    private readonly AlwaysMet _conditions = new();
     private readonly List<Label3D> _warnings = [];
     private PlanDrawing _drawing = null!;
     private PlanDrawing _ghostDrawing = null!;
@@ -239,7 +238,7 @@ public partial class TerrainToolNode : Node3D
     {
         action = string.Empty;
         return Excavates && !_world!.Dialog.IsOpen
-            && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, _conditions, out action);
+            && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out action);
     }
 
     private void Adjust(string action)
@@ -338,10 +337,4 @@ public partial class TerrainToolNode : Node3D
     private void OnPointerLeft() => _pointer = null;
 
     private void OnPointerMoved(ScreenPoint point) => _pointer = new Vector2(point.X, point.Y);
-
-    // Depth and width have no condition of their own: what resolves can act.
-    private sealed class AlwaysMet : IActionConditions
-    {
-        public bool IsMet(string action) => true;
-    }
 }

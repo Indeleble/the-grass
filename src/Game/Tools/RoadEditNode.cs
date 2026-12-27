@@ -61,7 +61,6 @@ public partial class RoadEditNode : Node3D
         [RoadEditReasons.NothingThere] = new("tools.edit.nothing_there"),
     };
 
-    private readonly AlwaysMet _conditions = new();
     private RoadEditMarksDrawing _drawing = null!;
     private Label _reason = null!;
     private GodotInputAdapter _keys = null!;
@@ -185,7 +184,7 @@ public partial class RoadEditNode : Node3D
         if (!_keys.TextFieldHasFocus
             && DialogGuard?.Delivers(down: true) != false
             && _world!.Resolver.TryResolve(
-                _world.Selector.ActiveProfile, press, InputGesture.Press, _conditions, out var action)
+                _world.Selector.ActiveProfile, press, InputGesture.Press, Unconditioned.Instance, out var action)
             && action == DeleteAction)
         {
             _world.Input.Delete(Cursor);
@@ -225,11 +224,5 @@ public partial class RoadEditNode : Node3D
             var room = GetViewport().GetVisibleRect().Size - _reason.Size;
             _reason.Position = (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(room).Max(Vector2.Zero);
         }
-    }
-
-    // Deleting has no condition of its own: with nothing to delete, it says so.
-    private sealed class AlwaysMet : IActionConditions
-    {
-        public bool IsMet(string action) => true;
     }
 }
