@@ -30,8 +30,10 @@ public sealed class PlanGhostCurveTests
         _selector = new ToolSelector(_plan, new ToolPlan(SpacingMm), RoadToolInputTests.Profiles());
         _selector.Select(ToolKind.Roads);
         _model = new PlanMarkModel(_plan, new PieceRules(), InlinePreviewWorker.Instance, _selector) { Curves = Curves };
-        _input = new RoadToolInput(
-            _selector, _plan, _ => Vector3.Zero, (_, _) => _resolved, curve: Curves.Limits) { Area = Curves.Area };
+        _input = new RoadToolInput(_selector, _plan, _ => Vector3.Zero, (_, _) => _resolved, curve: Curves.Limits)
+        {
+            Area = Curves.Area,
+        };
     }
 
     // CA-H051c-1 and CA-H051c-4: one arc, and two when the turn is over half a turn.
@@ -79,9 +81,10 @@ public sealed class PlanGhostCurveTests
 
         var ghost = GhostAt(60_000, 50_000);
 
-        Assert.All(ghost.WithTheClick.Sections.SelectMany(section => section.Stroke.Primitives.ToArray()),
-            primitive => Assert.Equal(0, primitive.SagittaMm));
+        // The assembler rounds the corner of a straight plan, so it is the plan that says what the straight line is.
         Assert.Equal([new Vector2(40, 30), new Vector2(60, 50)], ghost.Mark.Metres);
+        _plan.PlacePoint(60, 50);
+        AssertSameAsThePlan(ghost);
     }
 
     // CA-H051c-2, CA-H051c-5 (armed): the arcs up to the cursor, cut again although the cursor is still.
