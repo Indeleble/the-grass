@@ -24,6 +24,20 @@ internal readonly record struct Leg(long X, long Z)
     }
 }
 
+/// <summary>How far an arc that rounds a turn reaches along each leg: its radius times the tangent of half the turn.</summary>
+/// <remarks>As a fraction, across / (lengths + along), so that whoever compares it stays in integers.</remarks>
+internal readonly record struct TurnReach(Int128 Across, Int128 Divisor)
+{
+    /// <summary>Of the turn from one leg to the next. The divisor is zero when it goes straight back.</summary>
+    public static TurnReach Between(Leg arriving, Leg leaving)
+    {
+        var across = Int128.Abs(((Int128)arriving.X * leaving.Z) - ((Int128)arriving.Z * leaving.X));
+        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
+
+        return new(across, Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared)) + along);
+    }
+}
+
 /// <summary>The arc that rounds a kink, from a point of one leg to a point of the next.</summary>
 /// <param name="Reach">How far from the kink it starts and ends, along each leg.</param>
 internal readonly record struct Fillet(long Reach, Mm2 Start, FittedPart Arc)
@@ -37,11 +51,7 @@ internal readonly record struct Fillet(long Reach, Mm2 Start, FittedPart Arc)
     public static Fillet? Round(Mm2 before, Mm2 kink, Mm2 after, int minRadiusMm)
     {
         var (arriving, leaving) = (Leg.Between(before, kink), Leg.Between(kink, after));
-        var across = Int128.Abs(((Int128)arriving.X * leaving.Z) - ((Int128)arriving.Z * leaving.X));
-        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
-
-        // The reach is the radius times the tangent of half the turn: across / (lengths + along).
-        var divisor = Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared)) + along;
+        var (across, divisor) = TurnReach.Between(arriving, leaving);
         var room = Math.Min(arriving.Length(), leaving.Length());
         var (departure, arrival) = (arriving.Heading(), leaving.Heading());
         for (long radius = minRadiusMm + GridMarginMm; divisor > 0; radius += Math.Max(1, radius >> GrowthShift))
