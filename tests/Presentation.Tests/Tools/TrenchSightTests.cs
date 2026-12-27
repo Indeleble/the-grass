@@ -67,15 +67,13 @@ public class TrenchSightTests
     }
 
     // CA-H096-2: the plan of the open tool is seen as a plan with every sub-tool (rule 7).
-    [Theory]
-    [InlineData(1)]
-    [InlineData(3)]
-    public void WithAnotherSubTool_ThePlanStays_WithItsClassAndWarnings(int subTool)
+    [Fact]
+    public void WithAnotherSubTool_ThePlanStays_WithItsClassAndWarnings()
     {
         TraceUndug();
         _sight.TakeDrawing();
 
-        _selector.SelectSubTool(subTool);
+        Assert.True(_selector.SelectSubTool(3));
         _sight.ShowResult(UndugAnswer());
         var drawing = _sight.TakeDrawing();
 
@@ -87,16 +85,14 @@ public class TrenchSightTests
     }
 
     // CA-H096-2: the ghost of a trench goes with another sub-tool.
-    [Theory]
-    [InlineData(1)]
-    [InlineData(3)]
-    public void WithAnotherSubTool_TheGhostGoes(int subTool)
+    [Fact]
+    public void WithAnotherSubTool_TheGhostGoes()
     {
         _plan.PlacePoint(5, 5);
         var cursor = new Vector3(11f, 0f, 5f);
         _sight.TakeGhost(cursor);
 
-        _selector.SelectSubTool(subTool);
+        Assert.True(_selector.SelectSubTool(3));
 
         Assert.Empty(_sight.TakeGhost(cursor)!.Pieces);
     }
@@ -122,7 +118,6 @@ public class TrenchSightTests
 
     // CA-H096-1, and CA-H096-2: whatever the last sub-tool of the terrain was.
     [Theory]
-    [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
     public void FromTheRoads_TheTrenchIsPending_WithItsClassOneTextAndNoWarnings(int lastSubTool)

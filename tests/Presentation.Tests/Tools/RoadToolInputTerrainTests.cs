@@ -42,6 +42,7 @@ public class RoadToolInputTerrainTests
     public void ClickWithAnotherSubToolOfTheTerrain_DoesNothing()
     {
         _selector.Select(ToolKind.Terrain);
+        Assert.True(_selector.SelectSubTool(3));
 
         var acted = _input.Click(Anywhere, doubleClick: false);
 
