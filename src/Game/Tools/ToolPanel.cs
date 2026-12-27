@@ -305,7 +305,9 @@ public partial class ToolPanel : Control, IModalDialog
             : null;
         _status.Text = StatusText(catalogue, state, plan);
         _status.Visible = _status.Text.Length > 0;
-        ShowLines(state.Erase is { } erase ? ToolPanelDialog.LinesOf(catalogue, erase) : [.. costs.Select(_costTexts!.TextOf)]);
+        ShowLines(state.Erase is { } erase
+            ? ToolPanelDialog.LinesOf(catalogue, erase)
+            : [.. costs.Select(_costTexts!.TextOf)]);
     }
 
     // The queue, then the state of the plan, the marks lost on their own and what the last confirmation gave (tools

@@ -4,8 +4,9 @@ namespace TheGrass.Game.Tools;
 
 /// <summary>
 /// Joins the roads tool of the valley frame by frame (story 018b-1b): the answer to the plan goes to the drawing and
-/// the state of the plan to the panel, whose undo, redo, discard and confirm act on the plan (story 018b-2a) or on the marks of
-/// Edit, with the dialog of erasing them (story 142). It also gives Edit its frame (story 141). No rules here: they are those of <see cref="RoadToolFeed"/>.
+/// the state of the plan to the panel, whose undo, redo, discard and confirm act on the plan (story 018b-2a) or on the
+/// marks of Edit, with the dialog of erasing them (story 142). It also gives Edit its frame (story 141). No rules here:
+/// they are those of <see cref="RoadToolFeed"/>.
 /// </summary>
 public sealed class RoadToolSession
 {
