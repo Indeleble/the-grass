@@ -243,6 +243,37 @@ public class AreaSightTests
         Assert.Null(_sight.LevelText(At(20, 20)));
     }
 
+    // CA-H089b-2: what the node writes next to the cursor.
+    [Fact]
+    public void NextToTheCursor_FillWritesTheLevel_AndExcavateTheSizeOfTheTrench()
+    {
+        var filling = _sight.CursorText(At(10, 10));
+        Assert.True(_selector.SelectSubTool(ExcavateSubTool));
+        var excavating = _sight.CursorText(At(10, 10));
+
+        Assert.Equal("120,75\u00a0m", filling);
+        Assert.Equal(_sight.SizeText, excavating);
+    }
+
+    // Review of 089b3 (r977): with a pending fill, Excavate writes neither width nor depth.
+    [Fact]
+    public void NextToTheCursor_ExcavateWithAPendingFill_WritesNothing()
+    {
+        TraceTriangle(3);
+        Assert.True(_selector.SelectSubTool(ExcavateSubTool));
+
+        Assert.Null(_sight.CursorText(At(20, 20)));
+    }
+
+    // CA-H089b-1
+    [Fact]
+    public void NextToTheCursor_ASubToolThatDrawsNothing_WritesNothing()
+    {
+        Assert.True(_selector.SelectSubTool(1));
+
+        Assert.Null(_sight.CursorText(At(20, 20)));
+    }
+
     // CA-H089b3-6
     [Fact]
     public void WithAnotherSubTool_APendingAreaSaysItIsBeingCalculated()
