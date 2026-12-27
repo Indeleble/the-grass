@@ -73,28 +73,33 @@ LookOf_NoView_IsRefused
 ```
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3245 pasan; Simulation 11035 pasan y 1 omitido; 0 fallan. `dotnet format --verify-no-changes` limpio. Sin cambios en `src/Simulation`, `src/Content` ni `data/`: sin lentas, hash ni soak.
 
-**Cómo se han tomado las capturas.** `run_project` de godot-mcp-runtime pide una confirmación que sin usuario se cancela; no se ha desactivado. Se lanzó Godot desde la línea de órdenes (`--path src/Game --resolution 1920x1080 -s <guion temporal>`, fuera del repositorio), como las sondas de rendimiento y montaje 013. El guion escribe hierba de prueba **directamente en las texturas de la tarjeta** (no en la réplica) y usa una cámara propia a 45°. Celda de 2 m.
+**Cómo se han tomado las capturas** (rehechas todas tras la revisión previa, 2026-12-27). Godot desde la línea de órdenes (`--path src/Game --resolution 1920x1080 --disable-vsync -s <guion temporal>`), con cámara propia a 45° y celda de 2 m. Dos series: **camino real** (partida de la semilla `development` a 50x durante 150 s, hasta el día 4; la hierba sale por publicación → réplica → cola → textura) y **hierba de prueba** (partida en pausa, escrita directamente en las texturas de la tarjeta).
 
-**Qué debe mirar el usuario** (`production/informes/evidencias/vegetacion-032b/`). En las vistas con hierba: arriba a la izquierda verde, arriba a la derecha agostada, abajo a la izquierda verde rala (40 %), abajo a la derecha verde sobre seca, y a la derecha una franja diagonal de 3 m.
+**Qué debe mirar el usuario** (`production/informes/evidencias/vegetacion-032b/`). Las cinco manchas en fila (o en columna en arena y grava) son, en este orden, verde/seca: 1/0 · 0,5/0,5 · 0,13/0,87 · 0,07/0,93 · 0/1. Junto a ellas, verde rala (40 %) y una franja diagonal de 3 m.
 | Captura | Qué mirar |
 |---|---|
-| `limo-150m-sin-hierba`, `limo-150m` | Altura normal: sin hierba se ve como antes; verde, agostada y desnudo se distinguen; la franja no hace dientes de sierra (criterios 1, 3 y 5) |
-| `limo-35m`, `cerca-10m` | De cerca: si los mechones y las hebras convencen o se ven borrosos o a cuadros |
-| `limo-150m-gris`, `arena-150m-gris`, `grava-150m-gris` | En gris, la hierba se distingue por la textura (criterio 6); en la grava es lo más débil |
-| `arena-150m`, `arena-40m`, `arena-150m-sin-hierba` | Arena (h 0,375): se reconoce el verde; la paja sobre arena es sutil (criterios 3 y 4) |
-| `grava-150m`, `grava-150m-sin-hierba` | Grava (h 0,125): se ve, muy tenue, sobre todo la rala (criterio 4, «se anota») |
-| `lejos-400m`, `lejos-3000m` | De lejos: la paja pasa a color plano; a 3 km la hierba de prueba son unos píxeles |
+| `real-orilla-40m`, `-150m`, `-400m`, `-150m-sin-hierba` | La orilla reverdecida por la partida: franja continua y sin dientes de sierra (criterio 5, en el río). **Sobre grava (h 1/15) es muy tenue**; sobre limo, viva |
+| `limo-150m-sin-hierba`, `limo-150m`, `limo-35m-mezclas` | Al agostarse, la paja asoma poco a poco bajo el verde (criterio 3) |
+| `cerca-10m` | **A 10 m los mechones se ven borrosos y a cuadros**: decidir si vale |
+| `limo-150m-gris`, `arena-150m-gris`, `grava-150m-gris`, `real-orilla-150m-gris` | En gris se distinguen por la textura (criterio 6) |
+| `arena-150m`, `arena-40m`, `arena-150m-sin-hierba` | Arena: se reconoce el verde; la paja sola es sutil (criterios 3 y 4) |
+| `grava-150m`, `grava-150m-sin-hierba` | Grava: las mezclas se leen con hierba densa de prueba; la de la partida es la de `real-orilla` |
+| `lejos-400m`, `lejos-3000m` | De lejos la paja pasa a color plano; a 3 km la hierba de prueba son unos píxeles |
+| `llenas-150m`, `-400m`, `-3000m` | Escenas de la medida de GPU: todas las capas llenas (0,5/0,5). El faldón no copia la hierba (mirar en la 039) |
+| `movimiento-150m`, `movimiento-400m` | 8 fotogramas seguidos, en gris, con la cámara deslizándose |
+
+**Parpadeo en movimiento.** La cámara avanza 0,37 píxeles por fotograma durante 16 fotogramas; cada uno se compara con la misma vista dibujada al doble de resolución, y se mide cuánto cambia ese error de un fotograma al siguiente (recorte de 800×420, niveles de 0 a 255). A 150 m: media 0,18 con hierba y 0,001 sin ella; ningún píxel salta más de 12. A 400 m: 0,06 y 0,006; 0,0001 % de píxeles sobre 12. No se ve hervor en las series. El ruido que se desvanece tarde se queda como está.
 
 **Sin verificar:**
-- Una zanja real con agua (criterio 5): la franja está pintada a mano; la escena real es la 039.
-- Parpadeo con la cámara en movimiento: solo hay imágenes fijas.
+- Una zanja cavada por el jugador (criterio 5): la orilla comprobada es la del río y el brazo muerto; la escena de la zanja es la 039.
+- El movimiento visto por una persona en el juego: solo está medido y en series.
+- Una agostada salida de la partida (haría falta que el agua se retirara): la mezcla se comprueba con hierba de prueba.
 - Arcilla: no había un parche cerca; es el mismo caso que el limo (h 1).
 - Criterio 7 (cambiar `data/` cambia lo que se ve): cubierto por el test de la conversión y el cableado; no se ha probado editando el dato en el juego.
 
-**Medidas** (RTX 4070 Laptop, binario del editor, 1920×1080, con otras sesiones abiertas):
-- Subida de un fotograma, en el hilo principal (32 bloques y `update_layer` de 2 capas de 2 MiB, imitado desde GDScript): mediana 0,20-0,22 ms, máximo 0,77 ms. Cabe en los 2 ms: **no se baja la cuota**. No mide la transferencia en el hilo de render ni el camino C# (`UploadGreenery`/`CommitGreenery`); en el juego, el de C# solo se ha ejecutado al construir.
-- Coste del pintado en GPU (mediana sin → con): 35 m 1,05 → 1,18 ms; 150 m 1,21 → 1,34 ms; 400 m 1,45 → 1,61 ms; 3 km 1,86 → 2,29 ms.
-- Las texturas de la 032 (`Texture2DArray` `Rg8`) se crean y se leen en el motor sin errores.
+**Medidas** (RTX 4070 Laptop, binario del editor, 1920×1080, sin vsync):
+- **Subida real** (cronómetro temporal en `Terrain3DView`, no commiteado), 20 fotogramas con subida, 17 de ellos con los 32 trozos: escribir 0,15 ms de mediana (máximo 0,22); `CommitGreenery` 0,26 ms (máximo 0,61); juntos 0,44 ms (máximo 0,79). Fotograma entero al subir: mediana 3,0 ms y máximo 9,0, frente a 2,0 de los de alrededor; GPU sin cambio (1,59 y 1,60 ms). Cabe en los 2 ms: **no se baja la cuota**.
+- **Coste en GPU** (mediana de 3 × 240 fotogramas), sin pintado / capas a cero / **capas llenas**: 150 m 1,16 / 1,27 / 1,33 ms; 400 m 1,43 / 1,57 / 1,65 ms; 3 km 1,91 / 2,34 / 2,42 ms. Peor caso +0,51 ms, casi todo lecturas de textura. En la GPU mínima de ADR-0017 (≈ 0,45 veces) serían unos 1,1 ms, estimado y no medido.
 
 **Revisión de `godot-shaders-specialist`** (032 y 032b juntas): ningún serio; 2 medios y 2 menores.
 - Cobertura sin filtrar de lejos (medio): con un píxel de más de una celda se promedian cuatro tomas.
@@ -103,7 +108,7 @@ LookOf_NoView_IsRefused
 - El ruido se desvanece tarde (menor): sin cambios; en las imágenes fijas no se ve moteado. Depende de la comprobación en movimiento de «Sin verificar».
 
 **Decisiones propias** (`[PREGUNTA: aplicada la recomendada]`):
-- «Manda el verde» es por celda: una celda con algo de verde no dibuja su paja.
+- «Manda el verde» es por cobertura: el verde se pinta encima de la paja, así que la paja asoma en la parte que el verde deja libre (con verde pleno, nada). No se multiplica además la paja por (1 − verde): la atenuaría dos veces.
 - La cobertura se suaviza con una B-spline de 3×3 celdas: la franja en diagonal sale recta, y una de una sola celda pierde algo de intensidad en el centro.
 - Los tamaños y contrastes de los dos dibujos son constantes del sombreador, como las proporciones del ruido del camino. Colores y curva vienen de `data/`. Si se quieren en `data/`, es otra historia (esquema, migración y enlace).
 - Una sombra bajo mechones y hebras, para que la paja se vea sobre arena sin tocar los colores de `data/`.
@@ -113,7 +118,8 @@ Autorrevisión de `b5627fb30` (2026-12-27), tras `comprobar-antes-de-revisar.ps1
 - Capas: la conversión no usa Godot y tiene test; el enlace con el motor va en `TerrainGreeneryBinding`; la vista solo lee la réplica.
 - Sin reservas por fotograma: la tabla y la cola se crean al empezar.
 - `Terrain3DView` y `ValleyView.Start` siguen por encima de los umbrales orientativos (ya lo estaban).
-- Sombreador: con la B-spline son 9 lecturas por píxel de suelo, 36 de lejos, haya o no hierba; medido arriba.
+- Sombreador: con la B-spline son 9 lecturas por píxel de suelo, 45 con píxeles de entre 1 y 2 celdas (cuatro tomas y la central) y 36 de más lejos, haya o no hierba; medido arriba.
+- Revisión previa (`previa-r1029-veg032b.md`): los seis hallazgos, arreglados o medidos en esta rama; falta el repaso del revisor.
 
 ## Dependencias
 - Depende de: 030b, 032.
