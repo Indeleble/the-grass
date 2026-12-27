@@ -1,11 +1,11 @@
 # Historia 089b0: Un área que se cruza a sí misma se parte en piezas simples
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base (función pura de geometría)
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r954-089b0
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r952: recupera la 102, retirada el 2026-12-24, contra `5ef472044`)
 
@@ -53,7 +53,13 @@ Ninguna; puede ir en paralelo con todas. Desbloquea: 089b1 y 089b3.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SimplePiecesTests"` con la firma devolviendo vacío:
+```
+A_simple_area_is_one_ring_with_the_same_vertices_turned_as_the_drawing(name: "square", reversed: False) [FAIL]
+   Assert.Single() Failure: The collection was empty
+A_bow_tie_is_two_triangles_that_share_only_the_crossing [FAIL]
+   Assert.Equal() Failure: Values differ  Expected: 2  Actual: 0
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
