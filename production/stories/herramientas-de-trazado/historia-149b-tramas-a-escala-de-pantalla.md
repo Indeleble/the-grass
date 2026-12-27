@@ -66,7 +66,7 @@ Los bordes de las piezas y los trazos de la silueta siguen siendo líneas de 1 p
 - `10-rayados-150m.png` y `11-rayados-20m.png`: camino con una parte no construible (rayado cruzado) y otra ajustada (de una dirección); en la 11 se ven contiguas. En la 10 la ajustada es pequeña y la tapa en parte el texto.
 - A 648 px de alto el escalón a 1100 m es 32.
 
-**Pendiente, CA-H149b-2**: hoy ninguna herramienta dibuja un relleno de Terreno (solo Excavar traza; Rellenar llega con las historias 089b3 y 089b), así que no hay un área de 40 m que capturar, y tampoco se ha capturado el rayado cruzado. Destino propuesto a la principal: la captura a 20, 150 y 1000 m pasa a la [089b](historia-089b-rellenar-un-area-en-el-valle.md). El código ya la cubre: la escala va en los materiales de `PlanDrawing`, comunes a todo plano.
+**Pendiente, CA-H149b-2**: hoy ninguna herramienta dibuja un relleno de Terreno (solo Excavar traza; Rellenar llega con las historias 089b3 y 089b), así que no hay un área de 40 m que capturar. La [089b](historia-089b-rellenar-un-area-en-el-valle.md) ya recoge en sus criterios la captura de esa área a 20, 150 y 1000 m. El código ya la cubre: la escala va en los materiales de `PlanDrawing`, comunes a todo plano.
 
 **Arreglos de la previa r960-149b** (2026-12-27, `fd395a6d1`): H1 silueta a altura fija; H2 el relleno sube con su contorno; H3 sin nada dibujado no se lanza el rayo de la escala; H4 capturas 09 a 11. Son presentación pura: sin test nuevo (no hay proyecto de tests de `src/Game`). Verde: rápidas, `Presentation` 3010 y `Simulation` 10776 pasan, 1 omitido.
 
