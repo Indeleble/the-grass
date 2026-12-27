@@ -54,8 +54,7 @@ public partial class PlanDrawing : MeshInstance3D
     private double _scale = 1;
     // Those of the last drawing, to dash them again when only the scale changes.
     private IReadOnlyList<PlanMark> _marks = [];
-    private readonly List<string> _lines = [];
-    private readonly List<Label3D> _labels = [];
+    private PlanLabels _labels = null!;
     private PlanMaterials _materials = null!;
     private PlanViewParameters _view = null!;
     // Only the jobs of the lane use the cache, one after another.
@@ -64,10 +63,8 @@ public partial class PlanDrawing : MeshInstance3D
     private PlanPieceSet? _drawnPieces;
     private long _meshAsked;
     private string? _reportedFailure;
-    private ITextCatalogue _catalogue = null!;
     private TerrainHeightSampler _ground = null!;
     private int _maxEdgeMm;
-    private int _labelsUsed;
     private Vector2 _originM;
 
     public override void _Ready()
@@ -114,7 +111,7 @@ public partial class PlanDrawing : MeshInstance3D
         _view = view;
         _materials = new PlanMaterials(view, setup.FillsBlendOnce);
         _meshes = new PreviewLane<DrawnMeshes>(worker);
-        _catalogue = catalogue;
+        _labels = new PlanLabels(this, catalogue, ground, view, _materials);
         _ground = ground;
         _screen = new ViewScreenScale(ground, view);
         _maxEdgeMm = Math.Max(1, (int)Math.Round(stepM * MillimetresPerMetre));
@@ -139,16 +136,7 @@ public partial class PlanDrawing : MeshInstance3D
             AskForTheMesh(pieces, ghost);
         }
 
-        foreach (var label in _labels)
-        {
-            label.Visible = false;
-        }
-
-        _labelsUsed = 0;
-        foreach (var mark in marks)
-        {
-            ShowLabel(mark);
-        }
+        _labels.Show(marks);
 
         var wasBlank = IsBlank;
         _marks = marks;
@@ -282,65 +270,6 @@ public partial class PlanDrawing : MeshInstance3D
         _mesh.SurfaceSetUV(new Vector2(x, z) / (float)_view.PatternTileM);
         _mesh.SurfaceAddVertex(new Vector3(metres.X, _ground.HeightAt(new WorldPoint(x, z)) + LiftOverGroundM, metres.Y));
     }
-
-    private void ShowLabel(PlanMark mark)
-    {
-        if (mark.Texts.Count == 0)
-        {
-            return;
-        }
-
-        if (_labelsUsed == _labels.Count)
-        {
-            _labels.Add(NewLabel());
-        }
-
-        var label = _labels[_labelsUsed++];
-        var middle = MiddleOf(mark.Metres);
-        label.Text = TextOf(mark);
-        label.Modulate = _materials.ColourOf(mark.Class);
-        label.GlobalPosition = new Vector3(middle.X, _ground.HeightAt(new WorldPoint(middle.X, middle.Y)) + (float)_view.LabelLiftM, middle.Y);
-        label.Visible = true;
-    }
-
-    private string TextOf(PlanMark mark)
-    {
-        _lines.Clear();
-        foreach (var key in mark.Texts)
-        {
-            _lines.Add(_catalogue.Text(key));
-        }
-
-        return string.Join('\n', _lines);
-    }
-
-    private Label3D NewLabel()
-    {
-        // It keeps its size on screen, as the warnings of the trench: a plan is looked at from high up (story 028c).
-        var label = new Label3D
-        {
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
-            FixedSize = true,
-            PixelSize = (float)_view.LabelPixelSizeRatio,
-            FontSize = _view.LabelFontSizePx,
-            OutlineSize = _view.LabelOutlinePx,
-            Visible = false,
-            // Its place is a point of the map: it stays when the mesh arrives and moves this node to its origin.
-            TopLevel = true,
-        };
-        AddChild(label);
-        return label;
-    }
-
-    // The middle point of a stroke, or the middle of its middle line.
-    private static Vector2 MiddleOf(IReadOnlyList<System.Numerics.Vector2> points)
-    {
-        var (before, after) = (ToGodot(points[(points.Count - 1) / 2]), ToGodot(points[points.Count / 2]));
-        return before.Lerp(after, 0.5f);
-    }
-
-    private static Vector2 ToGodot(System.Numerics.Vector2 metres) => new(metres.X, metres.Y);
 
     // The meshes worked out in the worker, with whether they were the ghost's when asked.
     private sealed record DrawnMeshes(PlanMeshPair Meshes, bool Ghost);
