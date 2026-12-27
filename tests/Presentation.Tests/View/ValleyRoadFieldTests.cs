@@ -39,7 +39,7 @@ public class ValleyRoadFieldTests
         _registry.StandAt(ContextOf(StandingStep));
         _field = new ValleyRoadField(Settings, Layout, TilesPerFrameMax, _target);
         var mirror = ValleyTerrainFeed.NewMirror(Layout, out _);
-        _feed = new ValleyTerrainFeed(_registry.View, mirror, new NoDraw(), roads: _field);
+        _feed = new ValleyTerrainFeed(_registry.View, mirror, new NoDraw(), new ValleyConsumers { Roads = _field });
     }
 
     // CA-H023c-1: the publisher shares one object while the network does not change, and it is read once.
