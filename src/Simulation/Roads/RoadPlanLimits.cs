@@ -80,7 +80,7 @@ public static class RoadPlanLimits
         var curve = rules.StrokeLimitsOf(section.TypeId).Curve;
         for (var i = 0; i + 1 < section.Stroke.Primitives.Length; i++)
         {
-            var (arriving, leaving) = (WayOf(section.Stroke, i, toItsEnd: true), WayOf(section.Stroke, i + 1, toItsEnd: false));
+            var (arriving, leaving) = (JointWay.Of(section.Stroke, i, toItsEnd: true), JointWay.Of(section.Stroke, i + 1, toItsEnd: false));
             if (IsLineAndArc(arriving, leaving) && !section.Tight.HasPoint(i + 1) && !StraightStroke.AreTangent(arriving, leaving, curve))
             {
                 yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, curve.MinRadiusMm);
@@ -96,7 +96,7 @@ public static class RoadPlanLimits
         foreach (var toItsEnd in new[] { false, true })
         {
             var primitive = toItsEnd ? stroke.Primitives.Length - 1 : 0;
-            var way = WayOf(stroke, primitive, toItsEnd);
+            var way = JointWay.Of(stroke, primitive, toItsEnd);
             if (plan.Sections[section].Tight.HasPoint(toItsEnd ? primitive + 1 : 0)
                 || OnlyOtherEndAt(plan, section, way.Joint) is not { } other || !IsLineAndArc(way, other.Way))
             {
@@ -120,8 +120,8 @@ public static class RoadPlanLimits
                 ? []
                 : new[]
                 {
-                    (Way: WayOf(other.Stroke, 0, toItsEnd: false), other.TypeId),
-                    (Way: WayOf(other.Stroke, other.Stroke.Primitives.Length - 1, toItsEnd: true), other.TypeId),
+                    (Way: JointWay.Of(other.Stroke, 0, toItsEnd: false), other.TypeId),
+                    (Way: JointWay.Of(other.Stroke, other.Stroke.Primitives.Length - 1, toItsEnd: true), other.TypeId),
                 })
             .Where(end => end.Way.Joint == joint)
             .Take(2)
@@ -131,15 +131,6 @@ public static class RoadPlanLimits
     }
 
     private static bool IsLineAndArc(JointWay one, JointWay other) => (one.SagittaMm == 0) != (other.SagittaMm == 0);
-
-    // A line or arc of a stroke walked towards its end or, the other way round, towards its start.
-    private static JointWay WayOf(Stroke stroke, int primitive, bool toItsEnd)
-    {
-        var (start, end) = (stroke.Points[primitive].Position, stroke.Points[primitive + 1].Position);
-        var sagitta = stroke.Primitives[primitive].SagittaMm;
-
-        return toItsEnd ? new(start, end, sagitta) : new(end, start, -sagitta);
-    }
 
     private static List<ClassedReason> KinkReasonsOf(RoadPlanSection section, StraightStrokeLimits limits)
     {
