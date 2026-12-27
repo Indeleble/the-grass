@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using TheGrass.Presentation.Tools;
 using Xunit;
 
@@ -50,18 +51,25 @@ public class PlanPieceMeshInteriorTests
         Assert.All(border, segment => Assert.Contains(segment, uses.Keys));
     }
 
-    // The cost of a large fill grows with its area, not faster: a few triangles per square metre.
-    [Fact]
-    public void ALargeArea_HasAFewTrianglesPerSquareMetre()
+    // The inside of a large piece takes a longer step, so what it costs to build and to upload has a ceiling; its
+    // contour keeps the step of its neighbours, a triangle at least per part of it.
+    [Theory]
+    [InlineData(100_000)]
+    [InlineData(300_000)]
+    public void ALargeArea_HasNoMoreTrianglesThanItsCeiling(int sideMm)
     {
-        const int sideMm = 100_000;
-        var pieces = Square(sideMm);
+        const int ceiling = 10_000;
+        var contour = 4 * (sideMm / CellMm);
 
-        var mesh = PlanPieceMesh.Of(pieces, CellMm);
+        var mesh = PlanPieceMesh.Of(Square(sideMm), CellMm);
 
         var triangles = mesh.Parts.Sum(part => part.Triangles.Length / 3);
-        var squareMetres = (sideMm / CellMm) * (sideMm / CellMm);
-        Assert.InRange(triangles, 2 * squareMetres, 6 * squareMetres);
+        Assert.Null(mesh.Failure);
+        Assert.InRange(triangles, ceiling / 4, ceiling + contour);
+        Assert.All(
+            mesh.Parts.SelectMany(part => part.BorderLines.Chunk(2)),
+            line => Assert.True(
+                Vector2.Distance(mesh.Metres[line[0]], mesh.Metres[line[1]]) * CellMm <= CellMm + RoundingMm));
     }
 
     // A piece that could not be cut whole has faces that overlap or are missing: halving its sides may never end.

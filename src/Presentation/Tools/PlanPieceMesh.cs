@@ -105,6 +105,9 @@ public sealed class PlanMeshCache
     /// <summary>How many rings of pieces have been cut into ears.</summary>
     public int Triangulations { get; private set; }
 
+    /// <summary>How many rings of pieces have had their inside refined.</summary>
+    public int Refinements { get; private set; }
+
     /// <inheritdoc cref="PlanPieceMesh.Of(PlanPieceSet, int)"/>
     public PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) => OfCancellable(pieces, maxEdgeMm, CancellationToken.None);
 
