@@ -35,6 +35,7 @@ public sealed class TrenchOptions
         _width = (Millimetres(limits.MinWidthM), Millimetres(limits.MaxWidthM), Millimetres(limits.WidthStepM));
         _depth = (Units(limits.HeightStepM), Units(limits.MaxDepthM), Units(limits.HeightStepM));
         (WidthMm, Depth) = (Millimetres(limits.DefaultWidthM), Units(limits.DefaultDepthM));
+        plan.SizeStrokesWith(() => new StrokeSize(WidthMm, Depth));
     }
 
     public int WidthMm { get; private set; }

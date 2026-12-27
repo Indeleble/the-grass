@@ -67,7 +67,7 @@ public sealed class PlanStroke
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
     public PlanStroke Reversed() =>
-        new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed()));
+        new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed())) { Size = Size };
 }
 
 /// <summary>What the steps of a plan change: the finished strokes, and the one in progress with its anchors and spans.</summary>
@@ -79,6 +79,9 @@ internal sealed class PlanContent
     public List<PlanStroke> Strokes { get; } = [];
 
     public List<Mm2> Current { get; } = [];
+
+    /// <summary>The size of the stroke in progress, fixed once it has a part.</summary>
+    public StrokeSize? CurrentSize { get; set; }
 
     /// <param name="span">The part from the last point; ignored for the first point of a stroke.</param>
     public void Add(Mm2 point, Anchor anchor, PlanSpan span)
@@ -107,6 +110,7 @@ internal sealed class PlanContent
         Current.AddRange(stroke.Points);
         _anchors.AddRange(stroke.Anchors);
         _spans.AddRange(stroke.Spans);
+        CurrentSize = stroke.Size;
     }
 
     public void ClearCurrent()
@@ -114,7 +118,8 @@ internal sealed class PlanContent
         Current.Clear();
         _anchors.Clear();
         _spans.Clear();
+        CurrentSize = null;
     }
 
-    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans);
+    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans) { Size = CurrentSize };
 }
