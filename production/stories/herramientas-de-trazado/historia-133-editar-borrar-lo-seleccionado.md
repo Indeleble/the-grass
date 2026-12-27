@@ -1,6 +1,6 @@
 # Historia 133: En Editar, borrar lo seleccionado (la lógica: marcas, confirmar y deshacer)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso (rama `sesion/r908-133`) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: r417 H4; decisión del usuario, 2026-12-26: borrar un camino construido entra en el MVP
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4, 6, 8 («Plano que vuelve») y 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 y «Estados y transiciones» · **ADR**: ADR-0016 (aprobado); ADR-0003 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna
@@ -40,7 +40,7 @@ Una curva de **un solo nodo** comparte cada mitad con el recto de su lado: hasta
 ## Archivos (3)
 `src/Presentation/Tools/`: `RoadEditMarks.cs` (nuevo), `RoadEditController.cs` (nuevo, con su propio `OrderTracker`), `RoadToolFeed.cs` (le pasa las publicaciones; el controlador entra como parámetro opcional, así `ValleyView` no cambia hasta la 141).
 Tests: `tests/Presentation.Tests/Tools/RoadEditMarksTests.cs`, `RoadEditControllerTests.cs`, `RoadEditNetwork.cs` (montaje común) y `tests/Simulation.Tests/Roads/RoadEditMarksOverTheNetworkTests.cs` (nuevos); `RoadToolFeedTests.cs`.
-Falta, reclamado por la 147: `tests/Simulation.Tests/Architecture/ArchitectureTests.cs`, una línea en `ConfirmsARoadsPlan`: `"TheGrass.Simulation.Roads.DeleteSegmentsCommand",`.
+Además, con la 147 ya integrada: `tests/Simulation.Tests/Architecture/ArchitectureTests.cs` (`DeleteSegmentsCommand` en `ConfirmsARoadsPlan`).
 
 ## Fuera de alcance
 El clic, el resaltado y el rayado (140, 141); los botones y el diálogo (145, 142); añadir y mover nodos, nodos del plano y planos en cola (épica `edicion-de-caminos`).
@@ -52,15 +52,15 @@ El clic, el resaltado y el rayado (140, 141); los botones y el diálogo (145, 14
 **Fallo inicial** (2026-12-27, con firmas que compilan y no hacen nada):
 - `dotnet test tests/Presentation.Tests --filter "…RoadEditMarks|…RoadEditController|…ReachesTheMarksOfEdit"`: 54 casos, 52 fallan. CA-1 `Expected: [2] · Actual: []`; CA-2 `Expected: [1, 2, 3] · Actual: []`; CA-3 `Expected: TwoBranchNode · Actual: None`; CA-9 `Expected: ReasonCode { Id = 1 } · Actual: null`; CA-11 `Expected: 1 · Actual: 0`; CA-12 `Expected: PendingStrokes · Actual: None`. Los 2 que pasan son guardas de «no hace nada» (deshacer sin pasos, confirmar sin marcas).
 - `dotnet test tests/Simulation.Tests --filter "…RoadEditMarksOverTheNetwork"`: 3 fallan. CA-7 `Expected: 3 · Actual: 0` (tramos marcados antes de enviar).
-**Verde final** (2026-12-27) — **falta un test**:
-- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2.703 pasan; Simulation 10.594 pasan, 1 omitido y **1 falla**: `ArchitectureTests.Presentation_ReadsNoWorkingStateOfTheSimulation`, `Collection: ["TheGrass.Simulation.Roads.DeleteSegmentsCommand"]`. Se arregla con la línea de «Archivos», que la principal ha aplazado hasta integrar la 147. La historia sigue `En curso` hasta entonces.
+**Verde final** (2026-12-27, con `main` fusionada):
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 2.711 pasan; Simulation 10.604 pasan y 1 omitido; ningún fallo. `ArchitectureTests`: 54 pasan.
 - Lentas en Release de lo tocado (`Tools` y `PausedRoadToolFeed` de Presentation): 5 pasan. Las de simulación no hacen falta: no cambian `src/Simulation` ni `data/`.
 - Build sin avisos; `dotnet format --verify-no-changes` limpio en los archivos de la historia.
 - Criterios, en `RoadEditMarksTests` salvo que se diga: CA-1 `ASection_…`; CA-2 `AnEndNode_…`, `AJunction_…`; CA-3 `ANodeOfTwoBranches_…`; CA-4 `AWholeRoad_…`; CA-5 `AnEndWithASectionBeingReplaced_…`, `ANodeOfTwoBranchesWithOneBeingReplaced_…`, `ASectionBeingReplacedAndItsWorks_…`; CA-6 `ASectionThatCannotEnd_…`, `AFootbridgeNotFinished_…`; CA-7 `RoadEditControllerTests.TheCommand_…` y `RoadEditMarksOverTheNetworkTests`; CA-8 `EachMarkThatAddsSomething_…`, `AMarkThatAddsNothing_…`, `Clear_…`; CA-9 `RoadEditControllerTests.Confirm_…`, `AnOrderTurnedDown_…`; CA-10 `WhatIsInTheQueue_…`, `RoadEditControllerTests.WhileTheOrderIsQueued_…`; CA-11 `AMarkedSectionThatIsOver_…`, `ANewSectionAtAMarkedNode_…`; CA-12 `RoadEditControllerTests.WithStrokesNotConfirmed_…`.
 - Deuda: ninguna abierta en los archivos tocados (`comprobar-deuda.ps1`).
 
 ## Revisión de código
-Fecha: 2026-12-27 · Veredicto: autorrevisión sin defectos abiertos salvo el test de arquitectura en rojo; falta la independiente · Archivos: los tres de producción y los de test
+Fecha: 2026-12-27 · Veredicto: autorrevisión sin defectos abiertos; falta la independiente · Archivos: los tres de producción y los de test
 1. `RoadEditMarks.CanEnd` repite en lo publicado la parte de `RoadEliminations.CanEnd` que no depende de las órdenes: la vista no puede leer el estado de la simulación. Si las dos se separan, la simulación rechaza la orden y las marcas vuelven con su motivo.
 
 ## Definición de hecho (copiada de CLAUDE.md)
