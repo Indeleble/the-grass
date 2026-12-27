@@ -334,6 +334,43 @@ msgstr "Discard"
 msgid "tools.discard.keep"
 msgstr "Keep plan"
 
+#. What will be deleted, in the panel and in its dialog. 'count' is the number of sections.
+msgid "tools.erase.sections"
+msgstr "{count, plural, one {{count, number} section will be deleted} other {{count, number} sections will be deleted}}"
+
+#. 'amount' is the length of those sections, already rounded.
+msgid "tools.erase.length"
+msgstr "Length: {amount, number} m"
+
+#. 'count' is the number of junctions that stop being so; with none it is not said.
+msgid "tools.erase.junctions"
+msgstr "{count, plural, one {{count, number} junction will disappear} other {{count, number} junctions will disappear}}"
+
+#. Dialog for confirming the deletion.
+msgid "tools.erase.title"
+msgstr "Delete road sections"
+
+msgid "tools.erase.confirm"
+msgstr "Delete"
+
+#. Closes the dialog without deleting: the sections stay marked.
+msgid "tools.erase.cancel"
+msgstr "Cancel"
+
+#. Dialog for discarding what is marked to be deleted.
+msgid "tools.discard_marks.title"
+msgstr "Remove the deletion marks"
+
+msgid "tools.discard_marks.question"
+msgstr "The sections will no longer be marked. No road will be deleted."
+
+msgid "tools.discard_marks.keep"
+msgstr "Keep marks"
+
+#. Something marked to be deleted lost its mark on its own. 'count' is the number of sections.
+msgid "tools.status.lost_marks"
+msgstr "{count, plural, one {{count, number} section is no longer marked: it is gone or cannot be removed now} other {{count, number} sections are no longer marked: they are gone or cannot be removed now}}"
+
 #. Names of the earths and of the wall materials, as the cost gives them.
 msgid "substrates.gravel.name"
 msgstr "Gravel"

@@ -97,7 +97,8 @@ public sealed class RoadToolFeed : ISimulationView
 
     /// <summary>What <see cref="Discard"/> would empty now. While the dialog that asks is open, another one means that
     /// the player was not asked about it.</summary>
-    public DiscardableContent Discardable => _open ? new(0, null) : default;
+    public DiscardableContent Discardable =>
+        Marks is { } marks ? new(null, marks.Marked) : new(Plan.Version, null);
 
     public bool CanUndo => _open && (Marks?.CanUndo ?? Plan.CanUndo);
 
@@ -131,15 +132,17 @@ public sealed class RoadToolFeed : ISimulationView
         }
     }
 
-    // With no marks back there is nothing left to act on, so the reason goes with the plan it arrived over, as that of
-    // building does.
     private TextKey? EraseOutcome =>
-        _open && _edit is { Rejection: { } reason } edit
-        && (edit.Marked.Count > 0 || Plan.Version == edit.PlanVersionAtRejection)
+        _open && _edit is { Rejection: { } reason } edit && IsStillSaid(edit, edit.PlanVersionAtRejection)
             ? RoadRejectionTexts.OfErase(reason)
             : null;
 
-    private int LostMarks => _open ? _edit?.LostMarks ?? 0 : 0;
+    private int LostMarks => _open && _edit is { } edit && IsStillSaid(edit, edit.PlanVersionAtLoss) ? edit.LostMarks : 0;
+
+    // With no marks left there is nothing to act on, so a notice of theirs goes with the plan it arrived over, as that
+    // of building does.
+    private bool IsStillSaid(RoadEditController edit, int planVersionThen) =>
+        edit.Marked.Count > 0 || Plan.Version == planVersionThen;
 
     private EraseSummary? Erase => Marks is null ? null : SummaryOfMarks();
 
