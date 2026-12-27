@@ -78,6 +78,7 @@ public partial class TerrainToolNode : Node3D
         world.Panel.RedoPressed += world.Feed.Redo;
         world.Panel.DiscardConfirmed += world.Feed.Discard;
         world.Panel.ConfirmPressed += world.Feed.Confirm;
+        world.Panel.CancelOrderPressed += world.Feed.Cancel;
         _keys.KeyPressed += OnKeyPressed;
         _keys.WheelTurned += OnWheelTurned;
         _keys.PointerLeft += OnPointerLeft;
@@ -108,7 +109,7 @@ public partial class TerrainToolNode : Node3D
             || (!open && _ruledPanel && world.Selector.Active != ToolKind.Roads))
         {
             var state = ActivePanelSource.Of(world.Selector.Active, roads: null, StateOf(world.Feed)).State;
-            world.Panel.SetPlanState(Shown(state));
+            world.Panel.SetPlanState(Shown(state) with { CanCancel = world.Feed.CanCancel });
         }
 
         _ruledPanel = open;

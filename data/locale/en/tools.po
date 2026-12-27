@@ -60,6 +60,10 @@ msgstr "Undo"
 msgid "tools.action.redo"
 msgstr "Redo"
 
+#. Button of the terrain panel: gives up the last earthworks order at once, with no dialog.
+msgid "tools.action.cancel_order"
+msgstr "Cancel the last order"
+
 #. Counts shown with the confirm button. 'count' is the number of parts that cannot be built.
 msgid "tools.confirm.problems"
 msgstr "{count, plural, one {{count, number} problem} other {{count, number} problems}}"
@@ -77,6 +81,9 @@ msgstr "Nothing to redo"
 
 msgid "tools.disabled.discard"
 msgstr "There is no plan to discard"
+
+msgid "tools.disabled.cancel_order"
+msgstr "There is no terrain order that can be cancelled now"
 
 #. State of the plan summary.
 msgid "tools.status.calculating"
@@ -274,6 +281,24 @@ msgstr "Work: {amount, number} h"
 msgid "tools.summary.cost.road_wood"
 msgstr "Wood: needs {amount, number} m³"
 
+#. Cost of a terrain plan. 'amount' is already rounded.
+msgid "tools.summary.cost.terraforming_work"
+msgstr "Work: {amount, number} h"
+
+#. 'substrate' is the name of the earth dug.
+msgid "tools.summary.cost.terraforming_cut"
+msgstr "{substrate}: {amount, number} m³ to dig out"
+
+msgid "tools.summary.cost.terraforming_fill"
+msgstr "Earth for filling: needs {amount, number} m³"
+
+msgid "tools.summary.cost.terraforming_stone"
+msgstr "Stone: {amount, number} m³ to dig out"
+
+#. 'resource' is the name of the material of the wall.
+msgid "tools.summary.cost.terraforming_wall"
+msgstr "Wall ({resource}): needs {amount, number} m³"
+
 msgid "tools.summary.cost.other"
 msgstr "{item}: needs {amount, number}"
 
@@ -308,3 +333,22 @@ msgstr "Discard"
 
 msgid "tools.discard.keep"
 msgstr "Keep plan"
+
+#. Names of the earths and of the wall materials, as the cost gives them.
+msgid "substrates.gravel.name"
+msgstr "Gravel"
+
+msgid "substrates.sand.name"
+msgstr "Sand"
+
+msgid "substrates.silt.name"
+msgstr "Silt"
+
+msgid "substrates.clay.name"
+msgstr "Clay"
+
+msgid "resources.stone.name"
+msgstr "Stone"
+
+msgid "resources.wood.name"
+msgstr "Wood"
