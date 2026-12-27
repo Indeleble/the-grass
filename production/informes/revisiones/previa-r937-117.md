@@ -45,4 +45,4 @@ Enseñar **01 y 04**: son el antes y el después que pide CA-H117-4, con el mism
 ## Para la principal
 - Cerrar m1 en `main` y anotar aquí el repaso corto.
 - Al integrar: J5 de `hallazgos-abiertos.md` queda cerrado también para zanjas.
-- El worktree de r937 tiene sin seguimiento los `.uid` que genera Godot, un `.svg.import` y `src/Game/.gitignore` (del MCP). No están en los commits; hay que limpiarlos si `integrar.ps1` para por ellos.
+- El worktree de r937 tiene sin seguimiento los `.uid` que genera Godot, un `.svg.import` y `src/Game/.gitignore` (del MCP). No están en los commits; hay que limpiarlos antes, porque `integrar.ps1` para si el worktree no está limpio (línea 53).
