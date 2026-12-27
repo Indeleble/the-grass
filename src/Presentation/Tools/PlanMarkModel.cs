@@ -49,7 +49,7 @@ public sealed class PlanMarkModel
     private (IReadOnlyList<PlanMark> Of, IReadOnlyList<PlanMark> Marks) _pending = (NoMarks, NoMarks);
 
     /// <param name="rules">The rules of the roads the pieces are cut with; without them there are no pieces.</param>
-    /// <param name="worker">Where the pieces are cut; the one the tools of the game share if none.</param>
+    /// <param name="worker">Where the pieces are cut; needed with rules, and whoever gives it disposes of it.</param>
     /// <param name="selector">Says whether a tool is open; without it the plan is always shown.</param>
     public PlanMarkModel(
         ToolPlan plan, IRoadRulesReader? rules = null, IPreviewWorker? worker = null, ToolSelector? selector = null)
@@ -59,8 +59,9 @@ public sealed class PlanMarkModel
         _selector = selector;
         if (rules is { Types.IsDefaultOrEmpty: false })
         {
+            ArgumentNullException.ThrowIfNull(worker);
             _cutter = new PieceCutter(rules);
-            _cuts = new PreviewLane<PlanCut>(worker ?? PreviewWorker.Shared);
+            _cuts = new PreviewLane<PlanCut>(worker);
             _ghostCutter = new PlanGhostCutter(rules);
         }
     }

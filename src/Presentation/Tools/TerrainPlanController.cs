@@ -21,8 +21,9 @@ public sealed record TerrainToolWorld(
     TerraformingPlanEvaluator Evaluator, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape,
     double MaxBatterWidthM)
 {
-    /// <summary>Where a query runs; each of the two queries of the tool asks for its own.</summary>
-    public Func<IPreviewExecutor> NewExecutor { get; init; } = () => new ThreadPreviewExecutor();
+    /// <summary>Where a query runs; each of the two queries of the tool asks for its own. The controller needs it.
+    /// </summary>
+    public Func<IPreviewExecutor>? NewExecutor { get; init; }
 }
 
 /// <summary>What the terrain tool holds of the player: the plan, the trench options and the sub-tool.</summary>
@@ -87,9 +88,11 @@ public sealed class TerrainPlanController
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
+        var newExecutor = world.NewExecutor
+            ?? throw new ArgumentException("The terrain world needs an executor.", nameof(world));
         (_tool, _capture, _world, Orders) = (tool, capture, world, orders);
-        _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
-        var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
+        _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, newExecutor());
+        var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, newExecutor());
         _confirmation = new TerrainConfirmation(this, _seen, revalidation, world.Evaluator);
         Cancellation = new TerrainOrderCancel(orders, () => _confirmation.IsRevalidating);
     }
