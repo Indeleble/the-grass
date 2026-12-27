@@ -273,6 +273,25 @@ msgstr "Madera: necesita {amount, number} m³"
 msgid "tools.summary.cost.other"
 msgstr "{item}: necesita {amount, number}"
 
+#. Said next to the cursor when something cannot be done while editing roads.
+msgid "tools.edit.two_branch_node"
+msgstr "Este nodo solo une dos tramos: selecciona uno de ellos para borrarlo"
+
+msgid "tools.edit.whole_road"
+msgstr "Los caminos se borran por tramos: haz otro clic para elegir el tramo"
+
+msgid "tools.edit.not_erasable"
+msgstr "No se puede borrar: incluye una pasarela terminada o un tramo que se está desmontando"
+
+msgid "tools.edit.pending_strokes"
+msgstr "Confirma o descarta lo que has trazado antes de borrar"
+
+msgid "tools.edit.marks_pending"
+msgstr "Confirma o descarta los borrados marcados en Editar antes de trazar"
+
+msgid "tools.edit.nothing_there"
+msgstr "Aquí no hay nada que borrar: apunta a un tramo de camino"
+
 #. Dialog for discarding the plan.
 msgid "tools.discard.title"
 msgstr "Descartar plano"
