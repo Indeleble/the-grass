@@ -113,7 +113,14 @@ internal sealed class StrokeFinished(PlanStroke stroke, bool isKept) : IPlanStep
 /// <summary>A withdrawn or rejected plan coming back: it never touches the stroke in progress (rule 8).</summary>
 internal sealed class PlanReturned(IReadOnlyList<PlanStroke> strokes) : IPlanStep
 {
-    public void Apply(PlanContent content) => content.Strokes.AddRange(strokes);
+    /// <summary>What it does to an option of the tool, if anything.</summary>
+    public PlanOption? Option { get; init; }
+
+    public void Apply(PlanContent content)
+    {
+        Option?.Apply();
+        content.Strokes.AddRange(strokes);
+    }
 
     public void Revert(PlanContent content)
     {
@@ -121,6 +128,8 @@ internal sealed class PlanReturned(IReadOnlyList<PlanStroke> strokes) : IPlanSte
         {
             content.Strokes.Remove(stroke);
         }
+
+        Option?.Revert();
     }
 }
 

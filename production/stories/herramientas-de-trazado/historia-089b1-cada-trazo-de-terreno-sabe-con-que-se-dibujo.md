@@ -70,11 +70,14 @@ Nada. Sin soak.
 - `RaisingThreeTimesAndLoweringThree_…`: `Expected: 1207500, Actual: null`.
 **Verde final** (2026-12-27): `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3031 y Simulation 10776 pasan, 1 omitido, 0 fallan. Lentas de `Tools` en Release: 4 de 4. `dotnet format --verify-no-changes` sin avisos.
 
+**Arreglos de `previa-r962-089b1.md`** (2026-12-27): fallo inicial en `FillOptionsTests.History.cs`: `Expected: 1200000, Actual: 900000` (área que vuelve, y vértice quitado bajo ella) y `Expected: 1300000, Actual: 1200000` (deshacer la cota tras reabrir). Los dos tests del hallazgo 3 son de cobertura y nacieron en verde. Verde final: rápidas de `TheGrass.sln`, Presentation 3036 y Simulation 10776 pasan, 1 omitido; `Presentation.Tests` entera, 3049; `dotnet format --verify-no-changes` sin avisos.
+
 ## Decisiones propias
 - El id del clic rechazado es `plan_of_another_sub_tool` (`ToolPlan.OtherSubToolReason`).
 - Quién dice la subherramienta activa lo recibe `FillOptions` en su constructor, así el montaje (089b) no puede olvidarlo. Sin ella, vale la primera registrada (Excavar), que es lo de hoy.
 - `ToolPlan.SizeStrokesWith` se sustituye por `ToolPlan.Register(StrokeRule)`. En `ToolPlanTests.StrokeSizes.cs` solo cambia esa línea de preparación.
 - Reabrir un área terminada pone en vigor su cota, para que no cambie sola (CA-7).
+- Un plano que vuelve a uno vacío pone en vigor la cota de su última área. Un cambio de cota cuyo vértice o reapertura se quitó con «volver» no hace nada al deshacerlo ni al rehacerlo por sí solo.
 - Quitar con «volver» el primer vértice y rehacerlo devuelve la cota que tenía, aunque se hubiera cambiado después.
 - No hay comprobación aparte de «menos de tres vértices»: su superficie es cero y `min_area_m2` es como mínimo 1.
 - Con un plano de zanja no hay cota (`FillOptions.Level` es nulo).

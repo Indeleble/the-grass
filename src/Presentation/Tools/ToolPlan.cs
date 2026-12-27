@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.Tools;
@@ -132,8 +133,7 @@ public sealed class ToolPlan : IToolPlanSlot
         }
 
         var reopened = end == StrokeEnd.Start ? stroke.Reversed() : stroke;
-        var option = stroke.Level is { } level ? _rules.Of(stroke.SubTool)?.Area?.LevelOf(level) : null;
-        Do(new StrokeReopened(stroke, reopened, index) { Option = option });
+        Do(new StrokeReopened(stroke, reopened, index) { Option = LevelOf(stroke) });
     }
 
     public void FinishStroke()
@@ -151,9 +151,15 @@ public sealed class ToolPlan : IToolPlanSlot
         ArgumentNullException.ThrowIfNull(strokes);
         if (strokes.Count > 0)
         {
-            Do(new PlanReturned([.. strokes]));
+            // What comes back to an empty plan also puts its level, that of its last area.
+            var option = HasContent ? null : LevelOf(strokes.LastOrDefault(stroke => stroke.Level is not null));
+            Do(new PlanReturned([.. strokes]) { Option = option });
         }
     }
+
+    // What putting an area back under the player's hand does to the level; nothing for a line.
+    private PlanOption? LevelOf(PlanStroke? stroke) =>
+        stroke?.Level is { } level ? _rules.Of(stroke.SubTool)?.Area?.LevelOf(level) : null;
 
     /// <summary>
     /// Applies a change of option of the tool. With points in the plan it is also a step (rule 6), in order with them;
