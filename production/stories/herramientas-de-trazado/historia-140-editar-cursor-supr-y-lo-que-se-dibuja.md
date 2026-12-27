@@ -1,6 +1,6 @@
 # Historia 140: En Editar, el clic, Supr y lo que hay que dibujar (sin Godot)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Bloqueada (133); preparada el 2026-12-26 (139 hecha): pasa a `Lista` al integrar la 133 · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (133 integrada el 2026-12-27; 139 hecha) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2, 2b, 4, 10 y 15 · **ADR**: ADR-0016 (aprobado); ADR-0010 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **Cambia la simulación**: no.
 
