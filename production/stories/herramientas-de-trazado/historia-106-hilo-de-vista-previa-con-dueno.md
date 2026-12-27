@@ -1,7 +1,7 @@
 # Historia 106: El hilo de la vista previa tiene dueño obligatorio
 
 > **Épica**: herramientas-de-trazado · **Estado**: Implementada (r980-106; r856: 105 y r747 en `main`; en serie con 079b-5, que también toca `RoadPlanController.cs`) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
-> **Origen**: tanda A4 de `triaje-deuda-y-errores-2026-12-24.md` (S3, P63-1). **Paga**: sin TD (hallazgo S3, P63-1); de TD-368, solo la parte del `global using` (CA-H106-4). TD-368 sigue `Abierta` en «Espera», con el falso fallo por un `using` como único disparador
+> **Origen**: tanda A4 de `triaje-deuda-y-errores-2026-12-24.md` (S3, P63-1). **Paga**: sin TD (hallazgo S3, P63-1); de TD-368, solo la parte del `global using` (CA-H106-4). TD-368 está `Cerrada` (la pagó la 147); CA-H106-4 se mantiene como norma: prohíbe todo `global using` en `Game`, no solo los de la Simulación
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Consulta de la vista previa» · **ADR**: ADR-0016 (aprobado), D7
 > **Cambia la simulación**: no.
 
