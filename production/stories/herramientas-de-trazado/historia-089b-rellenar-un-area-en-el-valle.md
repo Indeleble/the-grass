@@ -1,11 +1,11 @@
 # Historia 089b: Rellenar un área en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (tras 097 y 089b3)
+> **Estado**: En curso
 > **Capa**: Presentación (Game)
 > **Tipo**: Visual
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r992-089b
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r952: rehecha contra `5ef472044` y partida en 089b0, 089b1, 089b2, 089b3 y esta)
 
@@ -57,7 +57,7 @@ Nada. Sin soak.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: partida jugada con el MCP y capturas revisadas por el usuario; las rápidas en verde.
-**Fallo inicial**: N/A (solo conexión; los tests van en 089b0 a 089b3)
+**Fallo inicial**: la conexión no tiene test (no hay `Game.Tests`), pero las teclas y el texto junto al cursor van a Presentation y sí. `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainToolKeysTests|FullyQualifiedName~AreaSightTests"`: 11 fallan, 15 pasan; `Assert.Equal(listens, _keys.Listens)` cae con `NotImplementedException` en `get_Listens`, y `Assert.Equal("120,75 m", filling)` en `TrenchSight.CursorText`.
 **Verde final** (lo rellena /dev-story):
 **Capturas**:
 

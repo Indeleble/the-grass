@@ -92,6 +92,9 @@ public sealed class TrenchSight(
         return _level.Value.Text;
     }
 
+    /// <summary>What is written next to the cursor over this ground; null when there is nothing to write.</summary>
+    public string? CursorText(Vector3 ground) => throw new NotImplementedException();
+
     // With no tool open no unconfirmed plan is seen (layout tools, rule 7); the plan itself stays.
     private bool Seen => _selector.Active is not null;
 
