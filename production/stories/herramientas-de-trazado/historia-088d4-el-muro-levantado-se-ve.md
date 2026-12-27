@@ -56,6 +56,7 @@ Autorrevisión de la sesión r999 (2026-12-27), tras `comprobar-antes-de-revisar
 - **Excepción a los umbrales**: el constructor de `ValleyTerrainFeed` pasa a 6 parámetros. Se justifica: los tres opcionales son consumidores independientes de la publicación, con el mismo patrón que ya había; agruparlos obliga a tocar `ValleyView.cs`, fuera de esta historia.
 - **Para la 088d4b**: crear `BuiltWalls` en la composición del valle y pasarlo al `ValleyTerrainFeed` (`walls:`).
 - Sin defectos abiertos.
+- Arreglo corto (2026-12-27), menor de la revisión previa: `BuiltWalls.Take` guarda el array nuevo aunque su contenido sea igual, para recuperar el atajo por referencia; sin cambio observable (commit `refactor`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

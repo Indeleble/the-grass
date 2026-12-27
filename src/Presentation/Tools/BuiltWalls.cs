@@ -40,12 +40,20 @@ public sealed class BuiltWalls(TerrainHeightLayout layout)
     public void Take(ImmutableArray<StandingWall> walls)
     {
         // The earthworks are published anew when a stockpile changes too, with the same walls.
-        if (walls == _walls || walls.AsSpan().SequenceEqual(_walls.AsSpan()))
+        if (walls == _walls)
         {
             return;
         }
 
+        var unchanged = walls.AsSpan().SequenceEqual(_walls.AsSpan());
+
+        // Keeping the newest array lets the next publication that shares it skip the comparison.
         _walls = walls;
+        if (unchanged)
+        {
+            return;
+        }
+
         _runs = [.. walls.GroupBy(wall => (wall.Order, wall.Crown)).SelectMany(RunsOf)];
     }
 
