@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
@@ -10,9 +13,37 @@ namespace TheGrass.Presentation.Tools;
 /// </summary>
 public sealed class RoadShapePieces(GridShape shape)
 {
+    // Technical values: the sides of the disc of a node, and how much wider than its road it is, to stand out on it.
+    private const int DiscSides = 32;
+    private const double DiscOverRoad = 1.6;
+
     /// <summary>The border goes round each piece, but not where two sections meet side to side.</summary>
-    public PlanPieceSet Of(IReadOnlyList<RoadShape> shapes) => shape is null ? null! : PlanPieceSet.Empty;
+    public PlanPieceSet Of(IReadOnlyList<RoadShape> shapes)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        var builder = new PieceSetBuilder();
+        foreach (var road in shapes)
+        {
+            builder.Add(RingsOf(road), PlanMarkClass.Unknown);
+        }
+
+        return builder.ToSet();
+    }
 
     /// <summary>Where the text of a shape goes: the middle of its axis, in metres of the map.</summary>
-    public static Vector2 MiddleOf(RoadShape shape) => default;
+    public static Vector2 MiddleOf(RoadShape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        var axis = shape.Axis.Span;
+
+        return Vector2.Lerp(PlanCut.MetresOf(axis[(axis.Length - 1) / 2]), PlanCut.MetresOf(axis[axis.Length / 2]), 0.5f);
+    }
+
+    private Mm2[][] RingsOf(RoadShape road) => road.Axis.Length == 1
+        ? [DiscOf(road.Axis.Span[0], DiscOverRoad * road.WidthMm / 2)]
+        : StrokeBand.Outline(road.Axis, road.WidthMm, shape);
+
+    private static Mm2[] DiscOf(Mm2 centre, double radiusMm) =>
+        [.. Enumerable.Range(0, DiscSides).Select(side => Math.Tau * side / DiscSides).Select(angle => new Mm2(
+            centre.X + (int)Math.Round(radiusMm * Math.Cos(angle)), centre.Z + (int)Math.Round(radiusMm * Math.Sin(angle))))];
 }

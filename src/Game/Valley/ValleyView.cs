@@ -381,8 +381,8 @@ public partial class ValleyView : Node3D
             footbridgeTypeId);
         return new RoadEditSetup(
             new RoadEditInput(tool.Selector, sight, edit, picking), sight, edit, tool.Selector, tool.Plan,
-            tool.Magnet.Network, tool.Magnet.Resolver, tool.Ground, game.RoadWorld.Shape, tool.SampleStepM, tool.Look,
-            tool.TextLook);
+            tool.Magnet.Network, tool.Magnet.Resolver, tool.Ground, new RoadShapePieces(game.RoadWorld.Shape),
+            tool.SampleStepM, tool.Look, tool.TextLook);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;

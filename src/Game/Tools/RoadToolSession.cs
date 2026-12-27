@@ -35,7 +35,7 @@ public sealed class RoadToolSession
     /// <summary>Called every frame, after the valley took the publications; it builds nothing while nothing changes.</summary>
     public void Frame()
     {
-        // Always: what is under the cursor changes with the plan as it is.
+        // Before the feed, which stops here while the plan is the same: the cursor moves all the same.
         _edit.Frame();
         if (!_feed.Frame(_selector.Active == ToolKind.Roads))
         {

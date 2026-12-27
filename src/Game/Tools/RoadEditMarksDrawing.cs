@@ -7,18 +7,16 @@ using TheGrass.Content;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Game.Tools;
 
 /// <summary>What the drawing of Edit needs.</summary>
 /// <param name="Ground">The relief the roads rest on.</param>
-/// <param name="Shape">The map the bands are cut to.</param>
+/// <param name="Pieces">Gives the pieces of each shape.</param>
 /// <param name="StepM">The longest edge of a triangle, so the drawing follows the relief.</param>
 /// <param name="Look">How what the tools draw looks, from data/.</param>
 public sealed record RoadEditDrawingSetup(
-    TerrainHeightSampler Ground, GridShape Shape, float StepM, PlanViewParameters Look, ITextCatalogue Catalogue);
+    TerrainHeightSampler Ground, RoadShapePieces Pieces, float StepM, PlanViewParameters Look, ITextCatalogue Catalogue);
 
 /// <summary>
 /// What Edit draws over the roads (drawing tools, rules 3, 7, 8 and 15). Each look has its own shape, so none is told by
@@ -155,11 +153,8 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
     // One look: the mesh of its shapes and, if it has one, a text over the first of them.
     private sealed partial class Layer : MeshInstance3D
     {
-        // Technical values: it floats over the ground, and a little over the plan, so that it does not flicker; the
-        // sides of the disc of a node, and how much wider than its road it is, so that it stands out on it.
+        // Technical value: it floats over the ground, and a little over the plan, so that it does not flicker.
         private const float LiftOverGroundM = 0.1f;
-        private const int DiscSides = 32;
-        private const float DiscOverRoad = 1.6f;
         private const float MillimetresPerMetre = 1000f;
 
         private readonly ImmediateMesh _mesh = new();
@@ -211,7 +206,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
 
             _drawn = shapes;
             _mesh.ClearSurfaces();
-            var mesh = PlanPieceMesh.Of(PiecesOf(shapes), _maxEdgeMm);
+            var mesh = PlanPieceMesh.Of(_setup.Pieces.Of(shapes), _maxEdgeMm);
             foreach (var part in mesh.Parts)
             {
                 DrawFill(mesh, part.Triangles);
@@ -231,32 +226,6 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
                 _label.Text = _setup.Catalogue.Text(text);
             }
         }
-
-        // A piece and its whole border per ring: a section shows where it ends, as it is what a click selects.
-        private PlanPieceSet PiecesOf(IReadOnlyList<RoadShape> shapes)
-        {
-            var vertices = ImmutableArray.CreateBuilder<PlanPointMm>();
-            var pieces = ImmutableArray.CreateBuilder<PlanPiece>();
-            var border = ImmutableArray.CreateBuilder<PlanEdge>();
-            foreach (var ring in shapes.SelectMany(RingsOf))
-            {
-                var first = vertices.Count;
-                vertices.AddRange(ring.Select(point => new PlanPointMm(point.X, point.Z)));
-                pieces.Add(new PlanPiece(PlanMarkClass.Unknown, [.. Enumerable.Range(first, ring.Length)]));
-                border.AddRange(Enumerable.Range(0, ring.Length)
-                    .Select(side => new PlanEdge(first + side, first + ((side + 1) % ring.Length))));
-            }
-
-            return new PlanPieceSet(vertices.ToImmutable(), pieces.ToImmutable(), border.ToImmutable());
-        }
-
-        private Mm2[][] RingsOf(RoadShape shape) => shape.Axis.Length == 1
-            ? [DiscOf(shape.Axis.Span[0], DiscOverRoad * shape.WidthMm / 2)]
-            : StrokeBand.Outline(shape.Axis, shape.WidthMm, _setup.Shape);
-
-        private static Mm2[] DiscOf(Mm2 centre, float radiusMm) =>
-            [.. Enumerable.Range(0, DiscSides).Select(side => Vector2.FromAngle(Mathf.Tau * side / DiscSides) * radiusMm)
-                .Select(offset => new Mm2(centre.X + Mathf.RoundToInt(offset.X), centre.Z + Mathf.RoundToInt(offset.Y)))];
 
         private void DrawFill(PlanMesh mesh, ImmutableArray<int> triangles)
         {
@@ -328,13 +297,10 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             _label.Visible = TextVisible && _drawn.Count > 0;
             if (_drawn.Count > 0)
             {
-                var axis = _drawn[0].Axis.Span;
-                var middle = MetresOf(axis[(axis.Length - 1) / 2]).Lerp(MetresOf(axis[axis.Length / 2]), 0.5f);
-                _label.Position = OnGround(middle, (float)_setup.Look.LabelLiftM);
+                var middle = RoadShapePieces.MiddleOf(_drawn[0]);
+                _label.Position = OnGround(new Vector2(middle.X, middle.Y), (float)_setup.Look.LabelLiftM);
             }
         }
-
-        private static Vector2 MetresOf(Mm2 point) => new(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre);
 
         // As the texts of the plan: it keeps its size on the screen.
         private static Label3D NewLabel(PlanViewParameters look) => new()

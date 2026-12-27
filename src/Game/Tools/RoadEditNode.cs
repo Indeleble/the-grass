@@ -9,7 +9,6 @@ using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Game.Tools;
 
@@ -21,7 +20,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Network">The network of the last publication the valley took; null before the first.</param>
 /// <param name="Resolver">Resolves the delete key with the profile of the active sub-tool.</param>
 /// <param name="Ground">The relief the roads rest on.</param>
-/// <param name="Shape">The map the drawing is cut to.</param>
+/// <param name="Pieces">Gives the pieces of what is drawn.</param>
 /// <param name="SampleStepM">The longest edge of the triangles of the drawing, so they follow the relief.</param>
 /// <param name="Look">How what the tools draw looks, as data/ says.</param>
 /// <param name="TextLook">How a text next to the cursor looks, as data/ says.</param>
@@ -34,7 +33,7 @@ public sealed record RoadEditSetup(
     Func<PublishedRoadNetwork?> Network,
     ActionResolver Resolver,
     TerrainHeightSampler Ground,
-    GridShape Shape,
+    RoadShapePieces Pieces,
     float SampleStepM,
     PlanViewParameters Look,
     TrenchViewParameters TextLook);
@@ -89,7 +88,7 @@ public partial class RoadEditNode : Node3D
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _language = new LanguageSubscription(_catalogue, () => _languageChanged = true);
         _reason.AddThemeConstantOverride("outline_size", world.TextLook.CursorOutlinePx);
-        _drawing.Attach(new RoadEditDrawingSetup(world.Ground, world.Shape, world.SampleStepM, world.Look, _catalogue));
+        _drawing.Attach(new RoadEditDrawingSetup(world.Ground, world.Pieces, world.SampleStepM, world.Look, _catalogue));
         world.Input.Refused += Say;
         world.Input.ConfirmRequested += () => ConfirmRequested?.Invoke();
         _keys.KeyPressed += OnKeyPressed;
