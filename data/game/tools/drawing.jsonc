@@ -70,6 +70,8 @@
         "pattern_shade": 0.55,
         // Metres of the map over which a pattern repeats.
         "pattern_tile_m": 1,
+        // The fewest pixels a tile covers on screen: from far away the lines are drawn wider, their axis the same.
+        "pattern_min_tile_px": 12,
         // The border of the ghost, fainter than that of what is placed.
         "ghost_border_opacity": 0.35,
         // What is left of the opacity of the pieces and their borders while the plan is that of another tool. The texts

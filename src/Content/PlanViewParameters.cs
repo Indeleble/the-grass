@@ -25,7 +25,8 @@ public sealed record PlanViewParameters(
     double OrbitMarkRadiusPx,
     double OrbitMarkThicknessRatio,
     double DashLengthM,
-    double DashGapM)
+    double DashGapM,
+    double PatternMinTilePx)
 {
     // The 'plan_view' block of the drawing tools data, whose schema has already checked every field.
     internal static PlanViewParameters Typed(JsonObject values) => new(
@@ -49,5 +50,6 @@ public sealed record PlanViewParameters(
         Number(values, "orbit_mark_radius_px"),
         Number(values, "orbit_mark_thickness_ratio"),
         Number(values, "dash_length_m"),
-        Number(values, "dash_gap_m"));
+        Number(values, "dash_gap_m"),
+        Number(values, "pattern_min_tile_px"));
 }

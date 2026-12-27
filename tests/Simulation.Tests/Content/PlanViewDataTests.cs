@@ -42,8 +42,29 @@ public sealed class PlanViewDataTests : IDisposable
                 OrbitMarkRadiusPx: 24,
                 OrbitMarkThicknessRatio: 0.2,
                 DashLengthM: 0.5,
-                DashGapM: 0.25),
+                DashGapM: 0.25,
+                PatternMinTilePx: 12),
             drawing.PlanView);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(64)]
+    public void Load_PatternMinTilePxAtAnEndOfItsRange_IsTaken(int written)
+    {
+        CopyWithPlanView(view => view["pattern_min_tile_px"] = written);
+
+        var drawing = BaseGameContent.DrawingTool(BaseGameContent.LoadWithPresentation(_folder.FullName));
+
+        Assert.Equal(written, drawing.PlanView.PatternMinTilePx);
+    }
+
+    [Fact]
+    public void Load_MissingPatternMinTilePx_IsRejectedNamingIt()
+    {
+        CopyWithPlanView(view => view.Remove("pattern_min_tile_px"));
+
+        AssertRejectedNaming("pattern_min_tile_px");
     }
 
     [Theory]
@@ -55,7 +76,16 @@ public sealed class PlanViewDataTests : IDisposable
     [InlineData("label_pixel_size_ratio", "0.02")]
     [InlineData("dash_length_m", "0")]
     [InlineData("dash_gap_m", "0")]
+    [InlineData("pattern_min_tile_px", "3")]
+    [InlineData("pattern_min_tile_px", "65")]
     public void Load_InvalidPlanViewField_IsRejectedNamingIt(string field, string written)
+    {
+        CopyWithPlanView(view => view[field] = JsonNode.Parse(written));
+
+        AssertRejectedNaming(field);
+    }
+
+    private void CopyWithPlanView(Action<JsonObject> change)
     {
         DataCopy.Of(DataFolderTests.Find(), _folder.FullName);
         var path = Path.Combine(_folder.FullName, DrawingToolBinding.DataPath);
@@ -63,9 +93,12 @@ public sealed class PlanViewDataTests : IDisposable
         var root = JsonNode.Parse(File.ReadAllText(path), null, options)!.AsObject();
         var view = root["drawing"]![0]!["plan_view"]?.AsObject();
         Assert.NotNull(view);
-        view[field] = JsonNode.Parse(written);
+        change(view);
         File.WriteAllText(path, root.ToJsonString());
+    }
 
+    private void AssertRejectedNaming(string field)
+    {
         var errors = Assert.Throws<ContentLoadException>(
             () => BaseGameContent.LoadWithPresentation(_folder.FullName)).Errors;
 
