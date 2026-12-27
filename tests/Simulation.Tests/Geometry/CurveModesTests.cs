@@ -279,6 +279,17 @@ public class CurveModesTests
         Assert.Equal(parts, fit.Count);
     }
 
+    // The arc to (-2100, 7200) is split at (3750, 5000), exactly 6250 mm away.
+    [Theory]
+    [InlineData(6_249, 0)]
+    [InlineData(6_250, 2)]
+    public void ASplitExactlyAtTheReach_IsWithinIt(int reachMm, int parts)
+    {
+        var fit = CurveModes.FromTangent(Origin, East, new Mm2(-2_100, 7_200), Limits with { MaxReachMm = reachMm });
+
+        Assert.Equal(parts, fit.Count);
+    }
+
     // CA-H025-2
     [Fact]
     public void FromTangent_WithNoReachDeclared_IsNotBoundedByOne()
