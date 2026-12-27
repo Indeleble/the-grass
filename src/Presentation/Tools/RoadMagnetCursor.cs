@@ -242,12 +242,29 @@ public sealed class RoadMagnetCursor
             return null;
         }
 
-        var announcement = MagnetAnnouncement.Of(
-            result, _setup.Plan, network, _setup.Rules, _setup.Marks?.Ghost?.WithTheClick);
+        var ghost = _setup.Marks?.Ghost;
+        var announcement = TheClickCanJoin(result, ghost)
+            ? MagnetAnnouncement.Of(result, _setup.Plan, network, _setup.Rules, ghost?.WithTheClick, ghost?.Added)
+            : null;
         double? ring = result.MustComeCloser
             ? null
             : RingRadiusM(_setup.Parameters, _setup.Screen.MetresPerPixelAt(result.Point));
         return new MagnetMark(result.Point, ring, announcement);
+    }
+
+    // The announcement only promises what the click does (rule 11): nothing where it confirms or arms a control point,
+    // and in curve mode only where its arcs end on the point (story 051c).
+    private bool TheClickCanJoin(MagnetResult result, PlanGhost? ghost)
+    {
+        var plan = _setup.Plan;
+        var isCurving = Options.Shape == PlanShape.Curve && plan.CurrentStroke.Count > 0;
+        var armsAControl = isCurving && Options.Gesture == CurveGesture.ThreePoints;
+        if (plan.ArmedControl is null && (result.OnLastPoint || armsAControl))
+        {
+            return false;
+        }
+
+        return !isCurving || result.MustComeCloser || ghost?.Added.Points[^1] == result.Point;
     }
 
     private bool Resolves(KeyPress press, InputGesture gesture, string action) =>

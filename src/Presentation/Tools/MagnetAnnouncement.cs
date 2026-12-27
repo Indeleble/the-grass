@@ -58,8 +58,13 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
     /// The plan as the click on <paramref name="result"/> would leave it, fitted as the evaluator reads it (the plan of
     /// the ghost, story 046b); null when there is none.
     /// </param>
+    /// <param name="added">
+    /// What the click adds, whose axis is the one that may cross (story 051c); null for the straight line from the last
+    /// point of the stroke in progress.
+    /// </param>
     public static MagnetAnnouncement? Of(
-        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules, RoadPlan? withTheClick = null)
+        MagnetResult result, ToolPlan plan, PublishedRoadNetwork? network, MagnetJoinRules rules,
+        RoadPlan? withTheClick = null, PlanStroke? added = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(rules);
@@ -82,9 +87,12 @@ public sealed record MagnetAnnouncement(MagnetJoin Join, TextKey Text, TextKey? 
             return new(MagnetJoin.CannotJoin, Texts[MagnetJoin.CannotJoin], ReasonKey(reason), before, after);
         }
 
-        var crosses = from is { } start && SpanCrosses.AnyOf(start, result.Point, plan, network);
+        var crosses = from is { } start && Crosses(start, result.Point, added, plan, network);
         return Plain(crosses ? MagnetJoin.Crossing : site.Join, before, after);
     }
+
+    private static bool Crosses(Mm2 start, Mm2 end, PlanStroke? added, ToolPlan plan, PublishedRoadNetwork? network) =>
+        SpanCrosses.AnyOf(added is null ? [start, end] : SpanCrosses.AxisOf(added), plan, network);
 
     private static MagnetAnnouncement Plain(MagnetJoin join, int before, int after) => new(join, Texts[join], null, before, after);
 
@@ -220,19 +228,21 @@ internal sealed record JoinSite(MagnetJoin Join, JunctionBranch[] Branches, bool
     }
 }
 
-/// <summary>Whether the new span crosses a section of the network or a span of the plan away from their ends.</summary>
+/// <summary>Whether the new road crosses a section of the network or a span of the plan away from their ends.</summary>
 internal static class SpanCrosses
 {
-    public static bool AnyOf(Mm2 from, Mm2 to, ToolPlan plan, PublishedRoadNetwork? network)
+    /// <param name="added">The axis of the new road: its two ends for a line.</param>
+    public static bool AnyOf(Mm2[] added, ToolPlan plan, PublishedRoadNetwork? network)
     {
         var strokes = plan.CurrentPlanStroke is { } current ? plan.Strokes.Append(current) : plan.Strokes;
-        if (strokes.Any(stroke => Crosses(from, to, AxisOf(stroke))))
+        if (strokes.Any(stroke => Crosses(added, AxisOf(stroke))))
         {
             return true;
         }
 
-        var (min, max) = (new Mm2(Math.Min(from.X, to.X), Math.Min(from.Z, to.Z)), new Mm2(Math.Max(from.X, to.X), Math.Max(from.Z, to.Z)));
-        return network is not null && network.SectionsNear(min, max).Any(id => Crosses(from, to, network.Axis(id).Span));
+        var min = new Mm2(added.Min(vertex => vertex.X), added.Min(vertex => vertex.Z));
+        var max = new Mm2(added.Max(vertex => vertex.X), added.Max(vertex => vertex.Z));
+        return network is not null && network.SectionsNear(min, max).Any(id => Crosses(added, network.Axis(id).Span));
     }
 
     /// <summary>The axis of a stroke of the plan sampled as the evaluator samples its arcs.</summary>
@@ -248,6 +258,19 @@ internal static class SpanCrosses
         }
 
         return [.. axis];
+    }
+
+    private static bool Crosses(Mm2[] added, ReadOnlySpan<Mm2> axis)
+    {
+        for (var i = 0; i + 1 < added.Length; i++)
+        {
+            if (Crosses(added[i], added[i + 1], axis))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Each strictly on the two sides of the other: touching at an end, as a span that leaves a point, is no crossing.
