@@ -4,8 +4,9 @@ Fecha: 2026-12-27 · Sesión: r964-previa-r960 (solo lectura) · Alcance: `git d
 
 Repaso: 2026-12-27 · Sesión: r967-repaso-r960 (solo lectura, sin compilar) · Alcance: `fd395a6d1` y `4b70a9cc5`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Repaso corto de la principal (vía corta, 2026-12-27): H5 es texto de la ficha y la sesión r960 lo corrigió. Aprobada.
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
 H1 a H4, cerrados. Queda H5, menor: una frase atrasada de la ficha. No toca código: cabe en la vía corta y la principal puede cerrarlo leyendo el diff.
