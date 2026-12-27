@@ -1,7 +1,7 @@
 # Historia 088d3b2: La presa se entiende antes de confirmarla (el botón Muro se enciende)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (espera a la 088d3b1)
+> **Estado**: Lista (2026-12-27: 088d3b1 integrada)
 > **Capa**: Presentación
 > **Tipo**: UI (con captura)
 > **Estimación**: S
