@@ -28,7 +28,10 @@
 - [ ] Capturas (las revisa el usuario): área a medias con el cursor, área cruzada con hueco, y relleno antes y después de confirmar. **Qué debe mirar**: que el área siga la forma dibujada sin casillas, que se lea la cota, y que el relleno llegue a ella. El color de la tierra puede no ser el de alrededor: sale con el primer sustrato del mapa que no es roca (`SessionTerraforming.cs:193-197`, `[PREGUNTA]` de terraformación); no es un defecto de esta herramienta. **Tomadas, pendientes de su revisión.**
 
 ## Archivos
-Producción: 7.
+Producción: 10 (los tres últimos, por la previa r993).
+- src/Presentation/Tools/PlanMarkModel.cs (`PlanMark.LabelMetres`)
+- src/Presentation/Tools/TrenchMarks.cs (lo da a las áreas)
+- src/Presentation/Tools/AreaLabelPoint.cs (nuevo)
 - src/Game/Tools/TerrainToolNode.cs (Rellenar como destino del clic; teclas y texto; el cursor se sigue antes de dibujar el plano)
 - src/Game/Tools/TerrainToolSetup.cs (entrega `TerrainToolKeys`)
 - src/Game/Valley/ValleyTools.cs (monta `FillOptions`)
@@ -59,21 +62,26 @@ Nada. Sin soak.
 ## Evidencias
 **Tipo**: Visual · **Exigido**: partida jugada con el MCP y capturas revisadas por el usuario; las rápidas en verde.
 **Fallo inicial**: la conexión no tiene test (no hay `Game.Tests`), pero las teclas y el texto junto al cursor van a Presentation y sí. `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainToolKeysTests|FullyQualifiedName~AreaSightTests"`: 11 fallan, 15 pasan; `Assert.Equal(listens, _keys.Listens)` cae con `NotImplementedException` en `get_Listens`, y `Assert.Equal("120,75 m", filling)` en `TrenchSight.CursorText`.
-**Verde final** (`26b414fb0`): `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3138 pasan, Simulation 10804 pasan y 1 omitido, 0 fallan; `dotnet test tests/Presentation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~Tools"`: 5 pasan. Sin cambios en `Simulation` ni en `data/`: sin hash ni soak. En una pasada anterior con la otra sesión compilando, `PlanTriangulationSpeedTests` (recta de 600 m) dio 129,94 ms contra 100 ms; es una medida de tiempo de código que esta rama no toca.
-La última pasada jugada es anterior a `26b414fb0`, que solo cambia cómo se escribe la función de altura del suelo en `ValleyTools.cs`.
+**Verde final tras los arreglos de la previa** (`3bafda86b`, más el `using` retirado del test nuevo): `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` limpio; rápidas: Presentation 3147 pasan, Simulation 10908 pasan y 1 omitido, 0 fallan; lentas de `Presentation.Tests` en `Tools`, en Release: 5 pasan. `comprobar-antes-de-revisar`: su aviso de `using` en el test nuevo, arreglado; el de la ficha, con estas evidencias. Sin cambios en `Simulation` ni en `data/`: sin hash ni soak.
+**Verde final anterior** (`26b414fb0`): `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3138 pasan, Simulation 10804 pasan y 1 omitido, 0 fallan; `dotnet test tests/Presentation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~Tools"`: 5 pasan. Sin cambios en `Simulation` ni en `data/`: sin hash ni soak. En una pasada anterior con la otra sesión compilando, `PlanTriangulationSpeedTests` (recta de 600 m) dio 129,94 ms contra 100 ms; es una medida de tiempo de código que esta rama no toca.
+Tras los arreglos de la previa se volvió a jugar (capturas 05 y 06).
 **Capturas** (semilla 1, 1600x900, en `production/informes/evidencias/herramientas-de-trazado-089b/`; la revisión es del usuario):
 1. `01-area-a-medias-con-cursor.png`: tres vértices, fantasma y cota junto al cursor.
 2. `02-area-cruzada-con-hueco.png`: el hueco no se rellena.
 3. `03-relleno-antes-de-confirmar.png`.
-4. `04-relleno-confirmado-terreno-subido.png`: la tierra sigue la forma; el borde queda algo dentado por las casillas del terreno.
-5. `05-area-40m-a-20m.png`, `06-area-40m-a-150m.png`, `07-area-40m-a-1100m.png` (CA-H149b-2): el rayado se lee. Es un área que no cambia el terreno (roja): la construible es de color liso, sin rayado, por diseño de `PlanMaterials`.
+4. `04-relleno-confirmado-terreno-subido.png`: la tierra sigue la forma; el borde queda algo dentado por las casillas del terreno. El plano sin confirmar sale recto; lo ya construido sí sale dentado, y lo recoge la épica [suavizado-del-terreno](../../epics/suavizado-del-terreno.md) (S1 y S2), aplazada. En **Qué debe mirar**, el «sin casillas» vale para el plano, no para lo construido.
+5. `05-area-40m-a-20m.png`, `06-area-40m-a-150m.png`, `07-area-40m-a-1100m.png` (CA-H149b-2): el rayado se lee. Es un área que no cambia el terreno (roja): la construible es de color liso, sin rayado, por diseño de `PlanMaterials`. La 05 y la 06 se repitieron tras la previa r993: el motivo sale sobre el área (centrado en ella en la 06).
+
+**Arreglos de la previa r993** (`previa-r992-089b.md`): el motivo de un área se escribe en un punto interior de su forma (`AreaLabelPoint`); el comentario de `_Process` ya no promete que no haya parpadeo; el borde dentado tiene destino (punto 4); los tres tests de tiempo del hilo de vista previa deciden con la pasada más rápida y siguen escribiendo el percentil 95.
+**Fallo inicial de los arreglos** (`39dd9249b`): `AreaLabelPointTests`, 5 fallan y 1 pasa; `Assert.Equal(new Vector2(20, 15), mark.LabelMetres)` recibe `null` y `Assert.NotNull(point)` cae en las áreas cóncava, cruzada y con hueco.
 
 **Jugado además:** RePág sube 0,25 m por pulsación y con Ctrl no hace nada; con la cota igual al suelo sale «El plano no cambia el terreno»; con una zanja pendiente, el clic y las teclas de Rellenar no hacen nada y el botón la confirma; con un relleno pendiente y Excavar no se escriben medidas junto al cursor; Deshacer quita el plano de relleno en espera, Rehacer lo devuelve e Intro lo confirma.
 
 ## Desviaciones
 - **7 archivos de producción, sobre los 5 de la ficha y los 6 de `CLAUDE.md`, sin usuario delante para consultarlo.** Los cinco primeros son la historia (teclas y texto a Presentation para probarlos con test). Los dos del dibujo son un arreglo de un fallo encontrado al jugar y el corte que exige «Antes de integrar, todo lo solucionable»; van en commits propios (`fix` y `refactor`).
 - **Arreglo de un fallo anterior a esta historia:** al llegar la malla, `PlanDrawing` movía su nodo y se llevaba los textos fuera de la vista hasta el siguiente redibujado. Sin test (es dibujo): visto al jugar y comprobado después.
-- **Parpadeo del relevo (previa r977-089b3):** `_Process` dibujaba el plano antes de seguir el cursor, así que el fantasma llegaba un fotograma tarde. Se cambió el orden. Se dedujo leyendo el código; una captura no puede confirmarlo: **que lo mire el usuario al jugar**.
+- **Parpadeo del relevo (previa r977-089b3), no dado por resuelto:** `_Process` dibujaba el plano antes de seguir el cursor; ahora ambos se piden en el mismo fotograma, pero cada `PlanDrawing` recoge su malla por su lado y pueden llegar en fotogramas distintos, y el fantasma toma la clase recordada en el fotograma anterior. Se dedujo leyendo el código; una captura no puede confirmarlo: **que lo mire el usuario al jugar**.
+- **Tres archivos de producción más por la previa r993:** `PlanMarkModel.cs`, `TrenchMarks.cs` y `AreaLabelPoint.cs` (nuevo); son 10 en total.
 - Las dependencias están `Implementada`, no `Hecha`.
 
 ## Revisión de código
