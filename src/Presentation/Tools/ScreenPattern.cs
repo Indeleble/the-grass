@@ -31,5 +31,6 @@ public static class ScreenPattern
 
     /// <returns>The distance along the view from the camera to the first cut with the ground; the longest one when the
     /// view does not meet it within that.</returns>
-    public static double ViewDistanceM(TerrainPicker ground, Vector3 position, Vector3 direction, double maxM) => maxM;
+    public static double ViewDistanceM(TerrainPicker ground, Vector3 position, Vector3 direction, double maxM) =>
+        ground.PointUnder(new CameraRay(position, direction), maxM) is { } point ? Vector3.Distance(position, point) : maxM;
 }

@@ -28,7 +28,7 @@ Con 12 px y `pattern_tile_m` = 1, la escala sigue en 1 hasta que un píxel cubre
 ## Criterios de aceptación
 **Con test**
 - [x] CA-H149-1: la función de escala de `Presentation` da 1 con `pattern_min_tile_px × mpp ≤ pattern_tile_m` (también en el valor exacto); 2 justo por encima; 4 justo por encima del doble. En todos los casos con `f > 1`, el lado en pantalla queda en `[mín, 2 × mín)`. — `ScreenPatternTests.Scale_*`
-- [x] CA-H149-2: la distancia al suelo del centro de la vista sale de la posición y la dirección de la cámara, la altura del suelo y una distancia máxima; si la dirección es horizontal o hacia arriba, o la distancia pasa de la máxima, da la máxima. — `ScreenPatternTests.ViewDistance_*`
+- [x] CA-H149-2: la distancia al suelo del centro de la vista es la del **primer corte** de la vista con el relieve (también mirando ladera arriba con la cámara baja); si la vista no lo corta delante de la cámara dentro de la distancia máxima, da la máxima. — `ScreenPatternTests.ViewDistance_*`
 - [x] CA-H149-3: `pattern_min_tile_px` se carga de `drawing.jsonc` a `PlanViewParameters.PatternMinTilePx`; el esquema rechaza que falte, 3 y 65. — `PlanViewDataTests`
 
 **Con captura** (semilla 1, las mismas escenas de las capturas de la 117)
@@ -40,15 +40,16 @@ Con 12 px y `pattern_tile_m` = 1, la escala sigue en 1 hasta que un píxel cubre
 
 ## Notas de implementación
 - `QueuedPlanMarks` guarda las líneas del último `Draw`, mira la cámara en `_Process` (`GetViewport().GetCamera3D()`) y redibuja si cambia `f`. `RoadToolNode` y `TerrainToolNode` no cambian.
-- La altura del suelo sale del `TerrainHeightSampler` que ya recibe en `Attach`; `CameraNode` ya fija `Far` en cada fotograma. No hay cableado nuevo.
+- El corte sale de un `TerrainPicker` sin ángulo rasante mínimo, hecho sobre el `TerrainHeightSampler` que ya recibe en `Attach`; `CameraNode` ya fija `Far` en cada fotograma. No hay cableado nuevo.
 - La función de escala es la que reutilizan la 149b y la 149c.
 
 ## Fuera de alcance
 - Tramas del plano, marcas de Editar y silueta (149b); contorno grueso e icono (149c).
 - Chevrones, punteados de relleno, rayado de corte y de "respetar caminos": aún no se dibujan; quien los dibuje usa la misma escala.
 
-## Archivos (5 de producción)
+## Archivos (6 de producción)
 - `src/Presentation/Tools/ScreenPattern.cs` (nuevo: escala y distancia al suelo)
+- `src/Presentation/Camera/TerrainPicker.cs` (constructor sin ángulo rasante; arreglo de H1 de la previa)
 - `src/Game/Tools/QueuedPlanMarks.cs`
 - `src/Content/PlanViewParameters.cs`
 - `data/game/tools/drawing.jsonc`
@@ -87,7 +88,7 @@ Los casos 3 y 65 ya pasaban en rojo (el esquema rechazaba la clave entera): son 
 Autorrevisión, 2026-12-27, sobre el `feat` (la independiente previa a la integración queda pendiente).
 - Solo presentación: no lee ni envía nada nuevo. El dato es `drawing*`: fuera del hash.
 - CA-H149-6: `_Process` sale sin hacer nada con la cola vacía; con la cola y el escalón quietos solo calcula estructuras por valor y compara un número. La malla se rehace en `Draw` y al cambiar de escalón. `QueuedPlanMarks` no depende de la herramienta abierta.
-- La altura del suelo se toma dos veces (bajo la cámara y donde mira con esa distancia): decisión propia, para que no mande el relieve bajo la cámara.
+- Previa r953 (H1 a H3), arreglada: la distancia es la del primer corte de la vista (`TerrainPicker`); la línea se levanta del suelo en proporción a la escala; el texto «En cola» se apoya en su punto y se pinta sobre la línea.
 - Una escala no finita (ventana sin alto) da 1, para no dibujar vértices inválidos.
 - `comprobar-deuda.ps1`: ninguna deuda EXACTA; las CARPETA de `src/Content` no cumplen su disparador (solo se añade un campo).
 - Sin hallazgos abiertos propios.

@@ -22,12 +22,14 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     private const float LiftOverGroundM = 0.1f;
     private const float TilesPerDashAndGap = 2f;
     private const float HalfWidthInTiles = 0.25f;
+    private const int TextPriority = 2;
 
     private static readonly TextKey QueuedText = new("tools.mark.queued");
 
     private readonly ImmediateMesh _mesh = new();
     private readonly List<Label3D> _labels = [];
     private TerrainHeightSampler _ground = null!;
+    private TerrainPicker _sight = null!;
     private ITextCatalogue _catalogue = null!;
     private PlanViewParameters _look = null!;
     private TrenchViewParameters _textLook = null!;
@@ -48,6 +50,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
         TerrainHeightSampler ground, ITextCatalogue catalogue, PlanViewParameters look, TrenchViewParameters textLook, float stepM)
     {
         (_ground, _catalogue, _look, _textLook, _stepM) = (ground, catalogue, look, textLook, stepM);
+        _sight = new TerrainPicker(ground);
         _material = DashedMaterial(PlanMaterials.ColourOf(look.UnknownColour, look.PlanOpacity));
     }
 
@@ -123,19 +126,14 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
 
         var from = camera.GlobalPosition;
         var ahead = -camera.GlobalBasis.Z;
-        var distance = DistanceToGround(camera, from, ahead, from);
-        // Once more with the height where that looks, which over a relief is not that under the camera.
-        distance = DistanceToGround(camera, from, ahead, from + (ahead * (float)distance));
+        var distance = ScreenPattern.ViewDistanceM(
+            _sight,
+            new System.Numerics.Vector3(from.X, from.Y, from.Z),
+            new System.Numerics.Vector3(ahead.X, ahead.Y, ahead.Z),
+            camera.Far);
         var metresPerPixel = CameraProjection.MetresPerPixel(distance, camera.Fov, (int)viewport.GetVisibleRect().Size.Y);
         return ScreenPattern.Scale(metresPerPixel, _look.PatternTileM, _look.PatternMinTilePx);
     }
-
-    private double DistanceToGround(Camera3D camera, Vector3 from, Vector3 ahead, Vector3 heightUnder) =>
-        ScreenPattern.ViewDistanceM(
-            new System.Numerics.Vector3(from.X, from.Y, from.Z),
-            new System.Numerics.Vector3(ahead.X, ahead.Y, ahead.Z),
-            _ground.HeightAt(new WorldPoint(heightUnder.X, heightUnder.Z)),
-            camera.Far);
 
     // The dashes run on along the whole stroke: the length travelled is the U of the pattern.
     private void AddStroke(IReadOnlyList<System.Numerics.Vector2> axis)
@@ -173,7 +171,8 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     private void AddVertex(Vector2 metres, float u)
     {
         _mesh.SurfaceSetUV(new Vector2(u, 0.5f));
-        _mesh.SurfaceAddVertex(OnGround(metres, LiftOverGroundM));
+        // Lifted more as it widens: with vertices only at its edges, a wide line would sink into convex ground.
+        _mesh.SurfaceAddVertex(OnGround(metres, (float)(LiftOverGroundM * _scale)));
     }
 
     private void ShowLabel(int index, Vector2 first)
@@ -199,6 +198,10 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
             PixelSize = (float)_textLook.WarningPixelSizeRatio,
             FontSize = _textLook.WarningFontSizePx,
             OutlineSize = _textLook.WarningOutlinePx,
+            // It stands on its point, so the ground does not hide half of it, and the line does not paint over it.
+            VerticalAlignment = VerticalAlignment.Bottom,
+            RenderPriority = TextPriority,
+            OutlineRenderPriority = TextPriority - 1,
         };
         AddChild(label);
         return label;
