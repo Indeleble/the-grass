@@ -1,7 +1,8 @@
 # Historia 085: Al intentar confirmar un plano en rojo, la vista va al problema
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (r856, 2026-12-26: archivos contados contra `42b37fe0`; la 081a está en `main`)
+> **Estado**: En curso
+> **Rama**: sesion/r983-085
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-26
@@ -32,7 +33,13 @@
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test antes que la implementación y captura revisada.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ProblemView|FullyQualifiedName~FliesToItsFirstSection" -m:1`, con `ProblemView.Frame` sin hacer nada: 10 fallan y 6 pasan (las de «la vista no se mueve»).
+```
+AProblemWithAPosition_FliesThere_InMetresOfTheMap: Expected: [Tuple (40, 41,5)]  Actual: []
+ConfirmingAgain_FliesAgain: Expected: 2  Actual: 0
+ARoadInRed_ConfirmedEitherWay_FliesToItsFirstSection(way: Button): Expected: [Tuple (40, 40)]  Actual: []
+ATrenchInRed_FliesToItsStroke(withEnter: False): Expected: [Tuple (40, 41)]  Actual: []
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
