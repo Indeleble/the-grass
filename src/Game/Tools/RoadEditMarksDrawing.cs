@@ -61,7 +61,9 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             [(OutlineInTiles * tile, MaterialOf(dark, SelectedPriority))]);
         _marked = new Layer(
             setup, StripesOf(erased), [(OutlineInTiles * tile, MaterialOf(erased, StripesPriority))], PendingText);
-        _queued = new Layer(setup, StripesOf(erased), [], QueuedText) { TextVisible = true };
+
+        // As the other marks of the work (QueuedPlanMarks), the ground hides its text too.
+        _queued = new Layer(setup, StripesOf(erased), [], QueuedText) { TextVisible = true, GroundHidesText = true };
         _highlighted = new Layer(
             setup,
             null,
@@ -150,7 +152,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         return material;
     }
 
-    // One look: the mesh of its shapes and, if it has one, a text over the first of them.
+    // One look: the mesh of its shapes and, if it has one, a text over each of them.
     private sealed partial class Layer : MeshInstance3D
     {
         // Technical value: it floats over the ground, and a little over the plan, so that it does not flicker.
@@ -162,7 +164,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private readonly StandardMaterial3D? _fill;
         private readonly (float WidthM, StandardMaterial3D Material)[] _outlines;
         private readonly TextKey? _text;
-        private readonly Label3D? _label;
+        private readonly List<Label3D> _labels = [];
         private readonly int _maxEdgeMm;
         private IReadOnlyList<RoadShape> _drawn = [];
         private bool _textVisible;
@@ -175,12 +177,6 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             _maxEdgeMm = Math.Max(1, (int)Math.Round(setup.StepM * MillimetresPerMetre));
             Mesh = _mesh;
             CastShadow = ShadowCastingSetting.Off;
-            if (text is not null)
-            {
-                _label = NewLabel(setup.Look);
-                AddChild(_label);
-                Retext();
-            }
         }
 
         public IEnumerable<StandardMaterial3D> Materials =>
@@ -193,9 +189,12 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             set
             {
                 _textVisible = value;
-                ShowText();
+                ShowTexts();
             }
         }
+
+        /// <summary>Set before anything is drawn.</summary>
+        public bool GroundHidesText { get; init; }
 
         public void Draw(IReadOnlyList<RoadShape> shapes)
         {
@@ -216,14 +215,14 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
                 }
             }
 
-            ShowText();
+            PlaceTexts();
         }
 
         public void Retext()
         {
-            if (_label is not null && _text is { } text)
+            foreach (var label in _labels)
             {
-                _label.Text = _setup.Catalogue.Text(text);
+                label.Text = _setup.Catalogue.Text(_text!.Value);
             }
         }
 
@@ -287,31 +286,47 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private Vector3 OnGround(Vector2 metres, float liftM) =>
             new(metres.X, _setup.Ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + liftM, metres.Y);
 
-        private void ShowText()
+        // The labels are kept for the next list, which may be longer or shorter.
+        private void PlaceTexts()
         {
-            if (_label is null)
+            if (_text is not { } text)
             {
                 return;
             }
 
-            _label.Visible = TextVisible && _drawn.Count > 0;
-            if (_drawn.Count > 0)
+            for (var index = 0; index < _drawn.Count; index++)
             {
-                var middle = RoadShapePieces.MiddleOf(_drawn[0]);
-                _label.Position = OnGround(new Vector2(middle.X, middle.Y), (float)_setup.Look.LabelLiftM);
+                if (index == _labels.Count)
+                {
+                    _labels.Add(NewLabel(text));
+                    AddChild(_labels[index]);
+                }
+
+                var middle = RoadShapePieces.MiddleOf(_drawn[index]);
+                _labels[index].Position = OnGround(new Vector2(middle.X, middle.Y), (float)_setup.Look.LabelLiftM);
+            }
+
+            ShowTexts();
+        }
+
+        private void ShowTexts()
+        {
+            for (var index = 0; index < _labels.Count; index++)
+            {
+                _labels[index].Visible = TextVisible && index < _drawn.Count;
             }
         }
 
         // As the texts of the plan: it keeps its size on the screen.
-        private static Label3D NewLabel(PlanViewParameters look) => new()
+        private Label3D NewLabel(TextKey text) => new()
         {
+            Text = _setup.Catalogue.Text(text),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
+            NoDepthTest = !GroundHidesText,
             FixedSize = true,
-            PixelSize = (float)look.LabelPixelSizeRatio,
-            FontSize = look.LabelFontSizePx,
-            OutlineSize = look.LabelOutlinePx,
-            Visible = false,
+            PixelSize = (float)_setup.Look.LabelPixelSizeRatio,
+            FontSize = _setup.Look.LabelFontSizePx,
+            OutlineSize = _setup.Look.LabelOutlinePx,
         };
     }
 }
