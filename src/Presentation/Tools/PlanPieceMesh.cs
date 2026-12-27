@@ -59,19 +59,18 @@ public sealed record PlanMesh(
 public static class PlanPieceMesh
 {
     /// <param name="maxEdgeMm">Longer edges are split so the drawing can follow the relief.</param>
-    public static PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) => Of(pieces, maxEdgeMm, EarCutting.Of);
+    public static PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) =>
+        Of(pieces, maxEdgeMm, ring => PlanFill.Refined(ring, EarCutting.Of(ring), maxEdgeMm, CancellationToken.None));
 
     /// <summary>
     /// The mesh with the ears of each contour as they are cut, before the inside of the pieces is refined (story
     /// 101b): what the measure of the cut of story 059 looks at.
     /// </summary>
     public static PlanMesh EarsOnly(PlanPieceSet pieces, int maxEdgeMm) =>
-        Of(pieces, maxEdgeMm, EarCutting.Of, refinesInside: false);
+        Of(pieces, maxEdgeMm, ring => PlanFill.OfEars(EarCutting.Of(ring), maxEdgeMm));
 
-    /// <param name="earsOf">The triangles of a ring, three of its positions each, and whether they cover it all.</param>
-    internal static PlanMesh Of(
-        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf, bool refinesInside = true,
-        CancellationToken cancel = default)
+    /// <param name="fillOf">The triangles of a ring.</param>
+    internal static PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanFill> fillOf)
     {
         ArgumentNullException.ThrowIfNull(pieces);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxEdgeMm);
@@ -80,7 +79,7 @@ public static class PlanPieceMesh
             return PlanMesh.Empty;
         }
 
-        var builder = new PlanMeshBuilder(pieces, maxEdgeMm, earsOf) { RefinesInside = refinesInside, Cancel = cancel };
+        var builder = new PlanMeshBuilder(pieces, maxEdgeMm, fillOf);
         foreach (var piece in pieces.Pieces)
         {
             builder.Add(piece);
@@ -92,12 +91,13 @@ public static class PlanPieceMesh
 
 /// <summary>
 /// The mesh of the pieces, with the triangles of each piece kept while its geometry does not change (story 059): the
-/// answer of the preview, which only gives the classes, and a click that changes one piece cut no other into ears.
+/// answer of the preview, which only gives the classes, and a click that changes one piece cut no other into ears nor
+/// refine its inside (story 101b).
 /// </summary>
 public sealed class PlanMeshCache
 {
-    private Dictionary<PlanRing, PlanEars> _kept = [];
-    private Dictionary<PlanRing, PlanEars> _used = [];
+    private Dictionary<PlanRing, (PlanEars Ears, PlanFill Fill)> _kept = [];
+    private Dictionary<PlanRing, (PlanEars Ears, PlanFill Fill)> _used = [];
 
     // Of the mesh being built: the cache is used by one job at a time.
     private CancellationToken _cancel;
@@ -112,13 +112,14 @@ public sealed class PlanMeshCache
     public PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) => OfCancellable(pieces, maxEdgeMm, CancellationToken.None);
 
     /// <inheritdoc cref="PlanPieceMesh.Of(PlanPieceSet, int)"/>
-    /// <param name="cancel">Checked between the pieces, in the worker of the preview (story 062).</param>
+    /// <param name="cancel">Checked between the pieces and while one is refined, in the worker of the preview
+    /// (story 062).</param>
     public PlanMesh OfCancellable(PlanPieceSet pieces, int maxEdgeMm, CancellationToken cancel)
     {
         // Each piece has one ring: the check before its ears is the one between the pieces. A cancelled mesh keeps
         // the rings it already cut among those of the last one, and they are still the ears of those rings.
         _cancel = cancel;
-        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, EarsOf, cancel: cancel);
+        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, ring => FillOf(ring, maxEdgeMm));
 
         // Only the rings of the last mesh are kept, so a long drawing does not make the cache grow.
         (_kept, _used) = (_used, _kept);
@@ -126,22 +127,24 @@ public sealed class PlanMeshCache
         return mesh;
     }
 
-    private PlanEars EarsOf(ImmutableArray<PlanPointMm> ring)
+    private PlanFill FillOf(ImmutableArray<PlanPointMm> ring, int maxEdgeMm)
     {
         _cancel.ThrowIfCancellationRequested();
         var key = new PlanRing(ring);
-        if (!_used.TryGetValue(key, out var ears))
+        if (!_used.TryGetValue(key, out var piece) && !_kept.TryGetValue(key, out piece))
         {
-            if (!_kept.TryGetValue(key, out ears))
-            {
-                ears = EarCutting.Of(ring);
-                Triangulations++;
-            }
-
-            _used[key] = ears;
+            piece.Ears = EarCutting.Of(ring);
+            Triangulations++;
         }
 
-        return ears;
+        if (piece.Fill?.MaxEdgeMm != maxEdgeMm)
+        {
+            piece.Fill = PlanFill.Refined(ring, piece.Ears, maxEdgeMm, _cancel);
+            Refinements++;
+        }
+
+        _used[key] = piece;
+        return piece.Fill;
     }
 }
 
@@ -180,10 +183,6 @@ internal sealed class PlanMeshBuilder
     // Technical value: a metre in millimetres, the unit of the drawing.
     private const float MillimetresPerMetre = 1000f;
 
-    // Technical value: a part of a split edge may pass the step by the rounding of its ends to the millimetre, and no
-    // side that long is halved inside a piece.
-    private const int RoundingMm = 2;
-
     private static readonly int ClassCount = Enum.GetValues<PlanMarkClass>().Length;
 
     private readonly PlanPieceSet _pieces;
@@ -198,15 +197,12 @@ internal sealed class PlanMeshBuilder
     private readonly List<int>[] _triangles;
     private readonly List<int>[] _lines;
     private readonly List<int> _ring = [];
-    private readonly List<int> _ears = [];
-    private readonly PlanRefinement _refinement;
-    private readonly Func<ImmutableArray<PlanPointMm>, PlanEars> _earsOf;
+    private readonly Func<ImmutableArray<PlanPointMm>, PlanFill> _fillOf;
     private string? _failure;
 
-    public PlanMeshBuilder(PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf)
+    public PlanMeshBuilder(PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanFill> fillOf)
     {
-        (_pieces, _maxEdgeMm, _earsOf) = (pieces, maxEdgeMm, earsOf);
-        _refinement = new PlanRefinement(_vertices, (long)maxEdgeMm + RoundingMm);
+        (_pieces, _maxEdgeMm, _fillOf) = (pieces, maxEdgeMm, fillOf);
         _ofVertex = new int[pieces.Vertices.Length];
         Array.Fill(_ofVertex, -1);
         foreach (var edge in pieces.Border)
@@ -217,12 +213,6 @@ internal sealed class PlanMeshBuilder
         _triangles = [.. Enumerable.Range(0, ClassCount).Select(_ => new List<int>())];
         _lines = [.. Enumerable.Range(0, ClassCount).Select(_ => new List<int>())];
     }
-
-    /// <summary>False to keep the ears as they are cut, with nothing added inside the pieces.</summary>
-    public bool RefinesInside { get; init; } = true;
-
-    /// <summary>Checked while the inside of a piece is refined.</summary>
-    public CancellationToken Cancel { get; init; }
 
     public void Add(PlanPiece piece)
     {
@@ -239,30 +229,19 @@ internal sealed class PlanMeshBuilder
             points.Add(_vertices[vertex]);
         }
 
-        var ears = _earsOf(points.MoveToImmutable());
-        _ears.Clear();
-        foreach (var position in ears.Triangles)
+        var fill = _fillOf(points.MoveToImmutable());
+        var added = _vertices.Count;
+        _vertices.AddRange(fill.Added);
+        var triangles = _triangles[(int)piece.Class];
+        foreach (var position in fill.Triangles)
         {
-            _ears.Add(_ring[position]);
-        }
-
-        // A piece not cut whole has faces that overlap or are missing, and halving their sides may never end.
-        if (RefinesInside && ears.Complete)
-        {
-            if (!_refinement.Refine(_ears, _triangles[(int)piece.Class], cancel: Cancel))
-            {
-                _failure ??= $"a piece of {_ring.Count} vertices reached the cap of its inside and was left as its ears";
-            }
-        }
-        else
-        {
-            _triangles[(int)piece.Class].AddRange(_ears);
+            triangles.Add(position < _ring.Count ? _ring[position] : added + position - _ring.Count);
         }
 
         // The first piece that fails is told: one is enough to know the plan is not drawn whole.
-        if (!ears.Complete)
+        if (fill.Failure is { } failure)
         {
-            _failure ??= $"a piece of {_ring.Count} vertices is not a simple polygon and was only partly cut into triangles";
+            _failure ??= $"a piece of {_ring.Count} vertices {failure}";
         }
     }
 

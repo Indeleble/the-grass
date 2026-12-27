@@ -1,8 +1,49 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 
 namespace TheGrass.Presentation.Tools;
+
+/// <summary>The triangles of a ring as they are drawn: its ears, or its inside refined.</summary>
+/// <param name="MaxEdgeMm">The step of the contour it was made for.</param>
+/// <param name="Triangles">Three positions each: of the ring, and from its length on of <paramref name="Added"/>.</param>
+/// <param name="Added">The points inside the piece.</param>
+/// <param name="Failure">What happened to a piece that is not drawn as it should, or null.</param>
+internal sealed record PlanFill(
+    int MaxEdgeMm, ImmutableArray<int> Triangles, ImmutableArray<PlanPointMm> Added, string? Failure)
+{
+    // Technical values: a part of a split edge may pass the step by the rounding of its ends to the millimetre, and no
+    // side that long is halved. A piece is given at most about this many triangles, for what it costs to build in the
+    // worker and to upload in the frame; a square of the longest side takes up to five.
+    private const int RoundingMm = 2;
+    private const int TrianglesPerPiece = 10_000;
+    private const int TrianglesPerSquare = 5;
+
+    public static PlanFill OfEars(PlanEars ears, int maxEdgeMm) => new(
+        maxEdgeMm, ears.Triangles, [], ears.Complete ? null : "is not a simple polygon and was only partly cut into triangles");
+
+    public static PlanFill Refined(
+        ImmutableArray<PlanPointMm> ring, PlanEars ears, int maxEdgeMm, CancellationToken cancel)
+    {
+        // A piece not cut whole has faces that overlap or are missing, and halving their sides may never end.
+        if (!ears.Complete)
+        {
+            return OfEars(ears, maxEdgeMm);
+        }
+
+        // A large piece takes a longer step inside; its contour keeps that of its neighbours, so no crack opens.
+        var forItsSize = (long)Math.Ceiling(
+            Math.Sqrt(PlanRefinement.AreaOf(ring, ears.Triangles) * TrianglesPerSquare / TrianglesPerPiece));
+        var vertices = new List<PlanPointMm>(ring);
+        var triangles = new List<int>();
+        var refinement = new PlanRefinement(vertices, Math.Max((long)maxEdgeMm + RoundingMm, forItsSize));
+        return refinement.Refine(ears.Triangles, triangles, cancel: cancel)
+            ? new(maxEdgeMm, [.. triangles], [.. vertices.Skip(ring.Length)], null)
+            : new(maxEdgeMm, ears.Triangles, [], "reached the cap of its inside and was left as its ears");
+    }
+}
 
 /// <summary>
 /// The ears of a piece cross the whole of it, and the ground hides them where it bulges (story 101b). This halves
@@ -81,15 +122,22 @@ internal sealed class PlanRefinement
         return true;
     }
 
-    private int CapOf(IReadOnlyList<int> ears)
+    /// <returns>The area of the triangles, in square millimetres.</returns>
+    public static double AreaOf(IReadOnlyList<PlanPointMm> vertices, IReadOnlyList<int> triangles)
     {
         var doubleArea = 0.0;
-        for (var at = 0; at < ears.Count; at += 3)
+        for (var at = 0; at < triangles.Count; at += 3)
         {
-            doubleArea += Math.Abs(EarCutting.Cross(_vertices[ears[at]], _vertices[ears[at + 1]], _vertices[ears[at + 2]]));
+            doubleArea += Math.Abs(
+                EarCutting.Cross(vertices[triangles[at]], vertices[triangles[at + 1]], vertices[triangles[at + 2]]));
         }
 
-        var squares = doubleArea / 2 / _longestSideSquared;
+        return doubleArea / 2;
+    }
+
+    private int CapOf(IReadOnlyList<int> ears)
+    {
+        var squares = AreaOf(_vertices, ears) / _longestSideSquared;
         var contour = (ears.Count / 3) + 2;
         return (int)Math.Min(int.MaxValue, CapPerSquareAndVertex * (squares + contour));
     }
