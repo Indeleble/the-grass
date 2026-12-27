@@ -60,3 +60,8 @@ Sin impacto esperado: la consulta bajo el cursor usa el índice por trozos de la
 ## Revisión de código
 Fecha: 2026-12-27 · Veredicto: APPROVED (revisión de la propia sesión; falta la independiente) · Archivos: `RoadEditInput.cs`, `RoadEditSight.cs`, `RoadToolSlot.cs`, `RoadToolInput.cs`
 1. El resaltado volvía a consultar y reservar memoria en cada fotograma — Consecuencia: basura por fotograma en Editar — Arreglado en 5706e5c29.
+
+Revisión previa independiente (`previa-r913-140.md`):
+- M1 (freno de Trazar sin cablear): resuelto en las fichas 141 y 148; no toca esta rama.
+- m1 (mover el cursor rehacía las cuatro listas), m2 (con marcas, el clic en el último punto no confirmaba) y m3 (comentario falso): arreglados en `bdfa77212`; test antes en `5dbdeec48`.
+- Fallo inicial de m1 y m2: `ANewHighlight_KeepsTheOtherLists` y `ANewSelection_KeepsTheOtherLists`, `Assert.Same() Failure`; `DrawWithMarksPending_ClickOnTheLastPoint_StillAsksToConfirm`, `Expected: 1, Actual: 0`. Verde: `Tools` 865/865.
