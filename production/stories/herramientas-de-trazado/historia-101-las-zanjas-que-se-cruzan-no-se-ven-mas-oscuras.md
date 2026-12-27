@@ -80,3 +80,5 @@ Cuánto se nota el defecto, para valorar C:
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+**Decisión del usuario (2026-12-27):** el solape hay que arreglarlo; se aplica la opción A (sombreador para los rellenos del plano). Falta decidir el borde interior en los cruces antes de repartirla.
