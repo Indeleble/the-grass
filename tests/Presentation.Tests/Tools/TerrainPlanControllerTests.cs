@@ -119,6 +119,42 @@ public partial class TerrainPlanControllerTests
         Assert.Equal(PlanState.Planned, _game.Plan.State);
     }
 
+    // CA-H096-2: leaving the excavation ends the stroke in progress, which is a new version of the same work.
+    [Fact]
+    public void LeavingWithAStrokeInProgress_KeepsTheAnswer_ForTheVersionItIsNow()
+    {
+        _game.Publish();
+        _game.Plan.PlacePoint(40, 41);
+        _game.Plan.PlacePoint(50, 41);
+        Controller.Frame();
+        var asked = Controller.View!;
+
+        _game.ChooseSubTool(SubTool.Fill);
+        Controller.Frame();
+
+        Assert.True(_game.Plan.Version > asked.Version);
+        Assert.NotNull(Controller.View);
+        Assert.Equal(_game.Plan.Version, Controller.View.Version);
+        Assert.Same(asked.Evaluation, Controller.View.Evaluation);
+        Assert.Same(Controller.View, Controller.View);
+    }
+
+    // CA-H096-2: a plan that asks for other work has no class until it is asked about again.
+    [Fact]
+    public void ChangedOutsideTheExcavation_HasNoAnswer()
+    {
+        _game.Publish();
+        _game.Draw();
+        _game.Draw(z: 61);
+        Controller.Frame();
+        _game.ChooseSubTool(SubTool.Fill);
+
+        _game.Plan.Undo();
+        Controller.Frame();
+
+        Assert.Null(Controller.View);
+    }
+
     // CA-H096-2: an answer on its way when the player leaves is taken by the frame of a closed tool.
     [Fact]
     public void AnAnswerThatArrivesWithTheToolClosed_IsKeptForTheDrawing()
