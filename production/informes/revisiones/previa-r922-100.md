@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r923-previa-r922 · Alcance: `git diff main...sesion/r922-100` (`095bf7790`..`2dea209f5`, 3 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `e27530b9d` cierra m1 (solo el test del ancla). Aprobada. **No integrar sola:** va junto a la 100b (ver «Para la principal»).
 
 No he encontrado defectos en el código de producción. El único hallazgo es menor, una comprobación que falta en los tests, y cabe en la vía corta.
 
