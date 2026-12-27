@@ -1,7 +1,7 @@
 # Historia 088d2: La subherramienta Muro arma, evalúa y confirma la presa
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (espera a la 088d y a la 100b)
+> **Estado**: Bloqueada (solo por la 088d; la 100b está Hecha. Contrastada por r1003 el 2026-12-27 contra `main` `5ca75e99c`: 4 archivos, 5 si hace falta `TrenchMarks.cs`; recontar al integrar la 088d)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -14,25 +14,26 @@ La entrada, el controlador, el feed, el panel y los textos de la zanja se reutil
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 6, 18 y 23, y «cambiar de subherramienta» (Estados y transiciones). **Requisitos**: TR-trazado-003, TR-trazado-010. **ADR**: ADR-0016 (aprobado), D2, D7 y D8.
 **Ensamblado**: Presentation · **APIs de Godot**: ninguna
 
-### Qué hay hoy (`82291af3`)
-`TerrainPlanController` solo tiene plano con Excavar (`:77`) y `TrenchSight` igual (`:65`). `ToolSelector` ya ofrece Muro y el panel ya tiene su botón. Excavar y Muro comparten el mismo plano de terreno.
+### Qué hay hoy (`5ca75e99c`)
+`TerrainTool.PlanOf` (`TerrainPlanController.cs:37-47`) da Rellenar o Excavar según el trazo tenga nivel; `TrenchSight` solo dibuja esas dos (`:104-106`). Cada subherramienta registra su `StrokeRule` en el plano (`TrenchOptions.cs:39`, `FillOptions.cs:37`), cada `PlanStroke` lleva su `SubTool` y `ToolPlan.SubTool` dice la clase del plano. La confirmación y la cola están en `TerrainConfirmation.cs`. `TerraformingPlan` ya admite `FreeWall` con `WallMaterial` y `WallHeight`; `default_wall_material` y `wall_too_high` existen. `ToolSelector` ya ofrece Muro y el panel tiene su botón. `TerrainToolKeys.cs:16` solo escucha Excavar y Rellenar (teclas del muro: 088d3).
 
 ## Criterios de aceptación
-- [ ] CA-H088d2-1: con Muro, los clics son la línea (sin cerrar) y el plano montado es `FreeWall`, `Line`, con `default_wall_material`, la altura de `WallOptions`, ancho = lado de la celda y `Level` 0. Test antes que la implementación (aserción que falla: `HasEvaluatedPlan` es falso con Muro).
+- [ ] CA-H088d2-1: con Muro, los clics son la línea (sin cerrar) y el plano montado es `FreeWall`, `Line`, con `default_wall_material`, la altura de `WallOptions`, ancho = lado de la celda y `Level` 0. Test antes que la implementación (aserción que falla: el plano montado con un trazo de Muro no es `FreeWall`).
 - [ ] CA-H088d2-2: la altura arranca en un paso (`height_step_m`) y sube y baja a pasos (`Raise`, `Lower`), cada cambio un paso de deshacer (`ToolPlan.Adjust`); no baja de un paso. No tiene tope: pasado el máximo del material, el plano sale No construible con `wall_too_high` y su texto. La altura vale para todo el muro, también para los trazos ya puestos, y todos comparten la coronación que sale del primer punto del primer trazo (088d, CA-1) (decisión cerrada). `WallOptions` da además la altura máxima del material, que usa la 088d3 para marcar los paños.
 - [ ] CA-H088d2-3: un plano empezado con una subherramienta sigue siendo de esa clase al cambiar a la otra: se evalúa, se dibuja y se confirma como tal, y el controlador dice de qué clase es para que la 088d3 no le añada puntos con la otra. Un plano vacío toma la de la subherramienta elegida. `[PREGUNTA: aplicada la recomendada: un plano de terreno es de una sola clase hasta confirmar o descartar. Alternativa: plano mixto de zanjas y muros (la regla de «el plano se acumula»), historia aparte]`
 - [ ] CA-H088d2-4: un plano rechazado que vuelve (regla 8) recupera su clase y su altura, y se deja elegida su subherramienta solo si el plano vuelto está solo; un plano vacío con algo que rehacer no deja muertas las demás subherramientas (M8 y M10 de la 088b).
 - [ ] CA-H088d2-5: el dibujo en el suelo es una banda del ancho de una celda sobre la línea (reutiliza `TrenchMarks`, sin casillas, D37) y el texto junto al cursor es solo la altura («2,00 m»).
 - [ ] CA-H088d2-6: el comando enviado es el de `CommandOf` de lo que se evaluó.
-- [ ] CA-H088d2-7: los trazos del muro no nacen con el ancho ni la profundidad de la zanja: el plano de terreno dice qué fuente de valor usa con cada subherramienta (`SizeStrokesWith`, historia 100; previa r922-100).
+- [ ] CA-H088d2-7: los trazos del muro no nacen con el ancho ni la profundidad de la zanja: `WallOptions` registra su `StrokeRule(SubTool.Wall)` sin `Size` (historia 100; previa r922-100).
 
 ## Archivos
-Producción: 3 (≤ 5).
+Producción: 4 (≤ 5).
 - src/Presentation/Tools/WallOptions.cs (nuevo, como `TrenchOptions`)
 - src/Presentation/Tools/TerrainPlanController.cs (clase del plano; `TerrainTool` gana `WallOptions? Wall` como propiedad `init`, para no romper `ValleyView`)
 - src/Presentation/Tools/TrenchSight.cs (plano de muro y etiqueta de altura)
+- src/Presentation/Tools/TerrainConfirmation.cs (la altura de un plano enviado se guarda junto a sus trazos en cola y vuelve con ellos, CA-4; la clase ya la lleva cada trazo)
 
-Si `TrenchMarks.cs` no basta para la banda, sería el cuarto. Comprobado contra `63ec7d7e` (r796): `TerrainPlanController.cs` tiene 424 líneas y lo tiene reclamado `r774-herramientas-105-104`; se espera a que se integre y se recuenta. Si conviene sacar `TerrainConfirmation` a su archivo (commit `refactor` aparte), es uno más, dentro de 5. La clase y la altura de un plano enviado se guardan junto a sus trazos en cola (hoy `_queued` solo guarda trazos). Tests: `WallOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs`, `TrenchSightTests.cs`.
+Si la banda no sale con `TrenchMarks.cs` tal como está, sería el quinto. Tests: `WallOptionsTests.cs` (nuevo), `TerrainPlanControllerTests.cs`, `TrenchSightTests.cs`.
 
 ## Fuera de alcance
 Montarlo en el valle, teclas y el perfil de la presa en pantalla ([088d3](historia-088d3-muro-libre-en-el-valle.md)).
