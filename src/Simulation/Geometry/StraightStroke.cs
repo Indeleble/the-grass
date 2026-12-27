@@ -209,7 +209,7 @@ public static class StraightStroke
             }
         }
 
-        TellApartFromHalves(fillets);
+        TellApartFromHalves(fillets, shares);
 
         return fillets;
     }
@@ -258,7 +258,9 @@ public static class StraightStroke
         {
             var leg = Leg.Between(points[i], points[i + 1]);
             if (turns[i] is { } first && turns[i + 1] is { } second
-                && (first.Of(minRadiusMm) + second.Of(minRadiusMm) > leg.Length() || AreOverlapping(fillets[i], fillets[i + 1], leg)))
+                && (fillets[i] is { } one && fillets[i + 1] is { } other
+                    ? !AreInOrder(one.Arc.End, other.Start, leg)
+                    : first.Of(minRadiusMm) + second.Of(minRadiusMm) > leg.Length()))
             {
                 var share = first.ShareOf(leg.Length(), second);
                 shares[i] = Math.Min(shares[i] ?? share, share);
@@ -270,25 +272,21 @@ public static class StraightStroke
     }
 
     // Two arcs on one leg must end and start in that order, or at the same point.
-    private static bool AreOverlapping(Fillet? one, Fillet? other, Leg leg)
+    private static bool AreInOrder(Mm2 end, Mm2 start, Leg leg)
     {
-        if (one is not { } first || other is not { } second || first.Arc.End == second.Start)
-        {
-            return false;
-        }
+        var between = Leg.Between(end, start);
 
-        var between = Leg.Between(first.Arc.End, second.Start);
-
-        return ((Int128)between.X * leg.X) + ((Int128)between.Z * leg.Z) <= 0;
+        return end == start || ((Int128)between.X * leg.X) + ((Int128)between.Z * leg.Z) > 0;
     }
 
     // Two arcs that turn the same way and meet may be, to the millimetre, one arc cut in halves by a node, which is not two
-    // kinks for the evaluator. Halves are rounded towards the line: one of these is rounded away from it.
-    private static void TellApartFromHalves(Fillet?[] fillets)
+    // kinks for the evaluator. Halves are rounded towards the line: one of these is rounded away from it. Only of those that
+    // share their leg: any other keeps the minimum radius.
+    private static void TellApartFromHalves(Fillet?[] fillets, long?[] shares)
     {
         for (var i = 1; i < fillets.Length - 1; i++)
         {
-            if (fillets[i] is { } first && fillets[i + 1] is { } second && first.Arc.End == second.Start
+            if (shares[i] is not null && fillets[i] is { } first && fillets[i + 1] is { } second && first.Arc.End == second.Start
                 && Biarc.WholeOf(first.Start, first.Arc, second.Arc) is not null)
             {
                 var sagitta = first.Arc.Primitive.SagittaMm;
