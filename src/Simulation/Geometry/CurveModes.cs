@@ -3,7 +3,7 @@ using System;
 namespace TheGrass.Simulation.Geometry;
 
 /// <summary>The limits of a curve, taken from data/ and converted to millimetres by the caller.</summary>
-public readonly record struct CurveLimits(int MinRadiusMm, int ToleranceMm);
+public readonly record struct CurveLimits(int MinRadiusMm, int ToleranceMm, int? MaxReachMm = null);
 
 /// <summary>The curve modes in plan (ADR-0016 D3). Ghost and evaluator call the same functions.</summary>
 /// <remarks>

@@ -1,6 +1,6 @@
 # Historia 025: Una curva imposible no tiene solución y los límites negativos se rechazan
 
-> **Épica**: geometria-compartida · **Estado**: Lista · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: geometria-compartida · **Estado**: En curso · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A17 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-160, TD-164.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 2 · **ADR**: ADR-0016 D2 y D3 (aprobado)
 > **Hash**: no cambia. Nada visible: `CurveModes.FromTangent` y `ThreePoints` no tienen hoy llamadas en `src/` (defecto latente).
@@ -25,6 +25,17 @@ El alcance máximo lo da quien llama (el tamaño del mapa), opcional en `CurveLi
 
 ## Dependencias
 Ninguna. **Va antes de herramientas 051** (modo curva, MVP), que es la primera llamada a estos modos desde `src/` y la que dará el alcance máximo.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CurveModesTests" -m:1`, con solo la firma `MaxReachMm`): 9 fallan, 53 pasan.
+```
+FromTangent_SplitBeyondTheReach_HasNoSolution(z: 50 y -50)
+  Expected: CurveFit { Count = 0, HasSolution = False }  Actual: CurveFit { Count = 2, HasSolution = True }
+TheReach_IsMeasuredFromTheStartToTheSplit(..., reachMm: 15811, parts: 0) x3
+  Expected: 0  Actual: 2
+NegativeLimits_AreRejected x3, NegativeLimits_AreRejectedInACopyToo
+  Assert.Throws() Failure: No exception was thrown (ArgumentOutOfRangeException)
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
