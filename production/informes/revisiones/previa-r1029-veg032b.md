@@ -1,12 +1,36 @@
 # Revisión previa a integrar: r1029-veg032b (vegetación 032b, la orilla reverdece en pantalla)
 
-> **Fecha**: 2026-12-27 · **Revisor**: sesión r1031-previa-r1029 (solo lectura, Opus) · **Diff**: `main...sesion/r1029-veg032b` hasta `e0c3be6c1`
+> **Fecha**: 2026-12-27 · **Revisor**: sesión r1031-previa-r1029 (hasta `e0c3be6c1`); **repaso**: sesión r1033-repaso-r1029 (`e8fe11aa2..8331f4f8d`, solo lectura, Opus)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
-Deuda solucionable pendiente: 0
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 1
 
-El cableado y la conversión están bien. El defecto serio está en cómo se mezclan la hierba verde y la seca: con los datos reales, la paja no se vería en todo el verano. Las capturas no lo muestran porque la hierba de prueba usa los casos extremos. No he compilado ni ejecutado nada, por encargo: los hallazgos salen de leer el código, los datos y las capturas.
+El código está listo. La deuda pendiente es una línea que falta en la ficha 039: el corte de la hierba en el faldón no tiene destino (texto propuesto abajo). Cuando la principal la añada, este contador pasa a 0 sin otro repaso.
+
+## Repaso de los arreglos
+Hecho leyendo el diff, la ficha y las 25 capturas. No he compilado, ejecutado el juego ni repetido las medidas: las cifras son las de la ficha.
+
+| Hallazgo | Estado | Comprobación |
+|---|---|---|
+| 1 (serio) | **Cerrado** | La paja ya no se anula por celda. La fórmula de la sesión es correcta y mejor que la que propuse: `paint_grass` pinta el verde encima de la paja con `mix(…, green, green_cover)`, que ya la atenúa por (1 − verde); mi factor la habría atenuado dos veces. Con verde pleno no asoma. Con 0,13/0,87 queda verde ≈ 0,46 sobre paja ≈ 0,94. La sombra suma como mucho 0,70, así que el color no sale negativo. En `limo-150m`, `limo-35m-mezclas`, `arena-150m` y `grava-150m` el paso de verde a pajizo es gradual. Decisión propia reescrita en la ficha |
+| 2 (medio) | **Cerrado** | Partida real a 50x hasta el día 4: `real-orilla-*` muestra la orilla verde por la cadena completa, y la vista sin hierba, limpia. Subida real: 0,44 ms de mediana y 0,79 de máximo, dentro de los 2 ms |
+| 3 (medio) | **Cerrado** | Medido con las capas llenas a 0,5/0,5, escena en `llenas-*`: +0,17, +0,22 y +0,51 ms a 150 m, 400 m y 3 km. Recuento corregido a 45 lecturas |
+| 4 (menor) | **Cerrado** | `grava-150m-sin-hierba` no tiene parches |
+| 5 (menor) | **Cerrado** | Series `movimiento-*` y cambio medido entre fotogramas (media 0,18 de 255 a 150 m y 0,06 a 400 m). En las series no se aprecia parpadeo |
+| 6 (menor) | **Cerrado** | `GRASS_STRAW_EDGE`, con los mismos valores |
+
+**Criterios que cambian:** el 3 se cumple con mezclas reales (falta una agostada salida de la partida: es de la 039). El 5 se cumple en el río: a 150 m solo quedan escalones leves y difuminados, que siguen a los del agua. El 8 está medido.
+
+## Pendiente: el corte de la hierba en el faldón no tiene destino
+La ficha dice «mirar en la 039», pero **la 039 no lo nombra** en ningún criterio, y tampoco lo recoge otra historia, `deuda-tecnica.md` ni `hallazgos-abiertos.md`. La render 041 lo deja fuera de alcance. En `llenas-3000m` (todo el valle verde, caso extremo) se ve un corte recto en el borde; en la partida solo afectaría a la franja del río y a lo que se riegue junto al borde.
+- No es un defecto de esta rama: ADR-0017 D6 pide el faldón «sin plantas», y si eso incluye la hierba pintada lo decide el usuario.
+- Criterio propuesto para la 039: «Captura del borde del mapa por donde entra y sale el río, a 150 m y a la distancia máxima, con la orilla verde: el usuario decide si acepta que la hierba acabe en el borde (ADR-0017 D6). Si no, se escribe una historia de render para que el faldón copie también el verde».
+
+**Con destino, no cuenta como deuda:** la render 020b exige terreno y faldón ≤ 2 ms de GPU a la distancia máxima. Aquí el total medido a 3 km pasa de 1,91 a 2,42 ms con todo verde. La ficha no dice si es el fotograma entero, así que no prueba un incumplimiento; conviene que la 020b mida con las capas llenas.
+
+# Revisión inicial (hasta `e0c3be6c1`)
+Se conserva como estaba: 1 serio, 2 medios y 3 menores, todos cerrados arriba.
 
 ## Hallazgos
 1. **[SERIO] Una celda que se agosta se ve desnuda, no pajiza.** `terrain_surface.gdshader`, `grass_cell`: `dry = cover.r > 0.0 ? 0.0 : …`.
