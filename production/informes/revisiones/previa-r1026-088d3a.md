@@ -3,8 +3,10 @@
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1027-previa-r1026 (solo lectura, Opus) · **Diff**: `main...sesion/r1026-088d3a` hasta `c573b58c1`
 > **Repaso**: 2026-12-27, sesión r1030-repaso-r1026 (solo lectura, Opus) · commits `df273bbbb..9518f241a`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+**Repaso corto de la principal** (2026-12-27, `a71c579d1` y `1f8edfe93`, solo tests y fichas): coronación del fantasma y teclas con relleno pendiente, verde final anotado y señal de `WallSight.Refresh()` escrita en la 088d3b. La 088d3b queda en 6 archivos: la principal la parte antes de repartirla (práctica 1 de épica).
 Deuda solucionable pendiente: 0
 
 El código queda bien y no hay defectos de comportamiento abiertos. Quedan cuatro menores: dos huecos de test y dos de ficha. Son unas 20 líneas sin tocar `src/`: caben en la vía corta.
