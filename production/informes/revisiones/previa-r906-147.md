@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r907-previa-r906 · Alcance: `git diff main...sesion/r906-147` (`1f6caeac4`..`33516b8d7`, 7 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `23021ec90` (test) y `04a8a0846` cierran m1 y m2 en `ArchitectureTests.cs`, y con ellos TD-368; `ArchitectureTests` 54/54 según la sesión. Aprobada.
 
 La historia en sí (función, textos y sus tests) está bien. Los dos hallazgos, menores, son del pago de TD-368. La deuda pendiente es la propia TD-368, que se cierra con ellos: no es un tercer trabajo.
 

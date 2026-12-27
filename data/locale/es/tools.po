@@ -107,6 +107,13 @@ msgstr "Rechazado: tipo de camino desconocido"
 msgid "tools.rejected.result_changed"
 msgstr "Rechazado: el plano ya no sale como lo viste, porque cambió el terreno u otra obra"
 
+#. Why an order that erases roads was turned down; nothing of it was erased.
+msgid "tools.rejected.erase.no_such_target"
+msgstr "Rechazado: algo de lo que querías borrar ya no existe"
+
+msgid "tools.rejected.erase.not_editable"
+msgstr "Rechazado: algo de lo que querías borrar no se puede quitar ahora"
+
 #. The order was withdrawn before it was applied.
 msgid "tools.rejected.withdrawn"
 msgstr "Retirado"
