@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using TheGrass.Simulation.Geometry;
 using Xunit;
 
@@ -11,6 +13,9 @@ public class SimplePiecesTests
 {
     private const int GridStepMm = 500;
     private const long NearMm = 2;
+
+    // Far more than any of these traces takes: only a cut that never ends gets there.
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
 
     private static readonly Mm2[] Square = [At(0, 0), At(10, 0), At(10, 10), At(0, 10)];
 
@@ -79,7 +84,8 @@ public class SimplePiecesTests
 
         Assert.DoesNotContain(pieces, piece => Predicates.Locate(At(16, 8), piece) != PointLocation.Outside);
         Assert.Single(pieces, piece => Predicates.Locate(At(16, 3), piece) != PointLocation.Outside);
-        Assert.InRange(pieces.Sum(DoubleArea) / 2, 388_499_000L, 388_501_000L);
+        Assert.Equal(new(10_400, 7_800), Assert.Single(pieces.SelectMany(piece => piece).Distinct().Except(Holed)));
+        Assert.Equal(777_000_000L, pieces.Sum(DoubleArea));
         AssertSidesOffTheTraceAreShared(Holed, pieces);
     }
 
@@ -151,6 +157,54 @@ public class SimplePiecesTests
         }
     }
 
+    // Sides nearly level with each other: a crossing rounded to the millimetre bends them into a new one further on.
+    [Theory]
+    [InlineData("6 6 20000 8 7 7 20015 8")]
+    [InlineData("857 544 20972 938 9 229 20141 64 16 892 20140 328 935 590 20086 529 "
+        + "552 267 20199 407 8 556 20286 360 265 555 20394 894 413 542 20541 546")]
+    public async Task A_long_and_narrow_trace_is_cut_in_time(string millimetres)
+    {
+        var shape = Points(millimetres);
+
+        var pieces = await PiecesInTime(shape);
+
+        Assert.NotEmpty(pieces);
+        AssertWellFormed(pieces);
+        AssertCovers(shape, pieces, GridStepMm, NarrowStepMm(shape));
+    }
+
+    [Theory]
+    [InlineData(12)]
+    [InlineData(100)]
+    [InlineData(1_000)]
+    public async Task Random_zigzags_along_a_narrow_strip_are_covered_by_well_formed_pieces(int widthMm)
+    {
+        var random = new Random(8_957);
+        for (var round = 0; round < 20; round++)
+        {
+            var shape = Enumerable.Range(0, random.Next(4, 17))
+                .Select(i => new Mm2(((i % 2) * 20_000) + random.Next(1_000), random.Next(widthMm)))
+                .ToArray();
+
+            var pieces = await PiecesInTime(shape);
+
+            AssertWellFormed(pieces);
+            AssertCovers(shape, pieces, 977, NarrowStepMm(shape));
+        }
+    }
+
+    [Fact]
+    public void A_crossing_half_way_between_two_millimetres_is_the_same_drawn_either_way()
+    {
+        Mm2[] shape = [new(0, 0), new(5, 5), new(5, 0), new(0, 5)];
+
+        var drawn = SimplePieces.Of(shape);
+        var reversed = SimplePieces.Of([.. shape.Reverse()]);
+
+        Assert.Equal(new(3, 3), Assert.Single(drawn.SelectMany(piece => piece).Distinct().Except(shape)));
+        Assert.Equal(new(3, 3), Assert.Single(reversed.SelectMany(piece => piece).Distinct().Except(shape)));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("0 0")]
@@ -161,11 +215,7 @@ public class SimplePiecesTests
     [InlineData("0 0 5 5 0 0 5 5")]
     public void A_degenerate_trace_gives_nothing(string metres)
     {
-        var shape = metres.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Select(text => int.Parse(text, CultureInfo.InvariantCulture))
-            .Chunk(2)
-            .Select(pair => At(pair[0], pair[1]))
-            .ToArray();
+        Mm2[] shape = [.. Points(metres).Select(point => At(point.X, point.Z))];
 
         Assert.Empty(SimplePieces.Of(shape));
         Assert.Equal(0, SimplePieces.AreaSquareMm(shape));
@@ -190,7 +240,7 @@ public class SimplePiecesTests
 
     [Fact]
     public void The_area_of_the_holed_trace_leaves_the_hole_out() =>
-        Assert.InRange(SimplePieces.AreaSquareMm(Holed), 388_499_000L, 388_501_000L);
+        Assert.Equal(388_500_000L, SimplePieces.AreaSquareMm(Holed));
 
     [Theory]
     [MemberData(nameof(Shapes))]
@@ -206,6 +256,28 @@ public class SimplePiecesTests
     }
 
     private static Mm2 At(int xMetres, int zMetres) => new(xMetres * 1000, zMetres * 1000);
+
+    private static Mm2[] Points(string numbers) =>
+    [
+        .. numbers.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(text => int.Parse(text, CultureInfo.InvariantCulture))
+            .Chunk(2)
+            .Select(pair => new Mm2(pair[0], pair[1])),
+    ];
+
+    // On a thread of its own, so that a cut that never ends fails the test instead of hanging the run.
+    private static async Task<Mm2[][]> PiecesInTime(Mm2[] shape)
+    {
+        var cutting = Task.Factory.StartNew(
+            () => SimplePieces.Of(shape), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        var first = await Task.WhenAny(cutting, Task.Delay(Limit));
+        Assert.True(first == cutting, $"Still cutting after {Limit}: {string.Join(' ', shape)}");
+
+        return await cutting;
+    }
+
+    // A dozen rows of points across the strip, however narrow.
+    private static int NarrowStepMm(Mm2[] shape) => Math.Max(1, (shape.Max(p => p.Z) - shape.Min(p => p.Z)) / 12);
 
     private static Mm2[] Named(string name) => name switch
     {
@@ -234,13 +306,16 @@ public class SimplePiecesTests
         Assert.Equal(Neighbours(shape), Neighbours(ring));
     }
 
-    private static void AssertCovers(Mm2[] shape, Mm2[][] pieces, int stepMm)
+    private static void AssertCovers(Mm2[] shape, Mm2[][] pieces, int stepMm) =>
+        AssertCovers(shape, pieces, stepMm, stepMm);
+
+    private static void AssertCovers(Mm2[] shape, Mm2[][] pieces, int stepMm, int stepSouthMm)
     {
         var (west, east) = (shape.Min(p => p.X), shape.Max(p => p.X));
         var (north, south) = (shape.Min(p => p.Z), shape.Max(p => p.Z));
         for (var x = west - stepMm; x <= east + stepMm; x += stepMm)
         {
-            for (var z = north - stepMm; z <= south + stepMm; z += stepMm)
+            for (var z = north - stepSouthMm; z <= south + stepSouthMm; z += stepSouthMm)
             {
                 var point = new Mm2(x, z);
                 if (IsNear(point, shape) || pieces.Any(piece => IsNear(point, piece)))
