@@ -65,6 +65,33 @@ public class TerrainOrderCancelTests
     }
 
     [Fact]
+    public void WithAnotherOrderQueued_TheOneAcceptedBeforeCannotBeCancelled()
+    {
+        Accept();
+        var ticket = Confirm();
+
+        _feed.Cancel();
+
+        Assert.False(_feed.CanCancel);
+        Assert.DoesNotContain(_game.Inbox.Submitted, command => command is CancelWorkOrderCommand);
+        Answer(ticket, applied: false, WorkOrderRejections.OverlapsWorkOrder);
+        Assert.True(_feed.CanCancel);
+    }
+
+    [Fact]
+    public void WhileAConfirmationIsRevalidated_TheOneAcceptedBeforeCannotBeCancelled()
+    {
+        Accept();
+        DrawAndSee();
+        _feed.Confirm();
+
+        _feed.Cancel();
+
+        Assert.False(_feed.CanCancel);
+        Assert.DoesNotContain(_game.Inbox.Submitted, command => command is CancelWorkOrderCommand);
+    }
+
+    [Fact]
     public void AnOrderThatIsNoLongerUnfinished_CannotBeCancelled()
     {
         var order = Accept();
@@ -140,6 +167,22 @@ public class TerrainOrderCancelTests
         Assert.NotEqual(Rejected, _feed.Status?.Value);
     }
 
+    [Fact]
+    public void TheRejectionOfACancelAskedBeforeAConfirmation_DoesNotHideItsReason()
+    {
+        Accept();
+        _feed.Cancel();
+        var cancel = Assert.Single(_game.Orders.Queued).Ticket;
+        var confirmation = Confirm();
+
+        _game.Outcomes.Add(new CommandOutcome(cancel, false, new ReasonCode(1), 0));
+        Answer(confirmation, applied: false, WorkOrderRejections.OverlapsWorkOrder);
+
+        Assert.Equal(
+            TerrainRejectionTexts.Of(WorkOrderRejections.IdOf(WorkOrderRejections.OverlapsWorkOrder)!),
+            _feed.Status);
+    }
+
     [Theory]
     [InlineData("en")]
     [InlineData("es")]
@@ -168,14 +211,19 @@ public class TerrainOrderCancelTests
     // Draws a trench, waits for its answer and confirms it, as the player does.
     private CommandTicket Confirm()
     {
+        DrawAndSee();
+        _feed.Confirm();
+        _feed.Frame(toolOpen: true);
+        return _game.Orders.Queued[^1].Ticket;
+    }
+
+    private void DrawAndSee()
+    {
         _game.Draw();
         _feed.Frame(toolOpen: true);
         _game.Publish();
         _feed.Frame(toolOpen: true);
         _feed.Frame(toolOpen: true);
-        _feed.Confirm();
-        _feed.Frame(toolOpen: true);
-        return Assert.Single(_game.Orders.Queued).Ticket;
     }
 
     private WorkOrderId Accept()
