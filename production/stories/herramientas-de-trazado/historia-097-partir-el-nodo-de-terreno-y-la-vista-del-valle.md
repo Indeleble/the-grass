@@ -51,11 +51,22 @@ Nada: solo presentación.
 
 **Defecto visto al jugar y arreglado en la rama**: el primer commit hacía que la herramienta de caminos leyera las publicaciones del `networkTap` y no de `TerrainToolFeed`, y la de terreno se quedaba en «Calculando…». Ni la compilación ni las pruebas lo detectan (no hay `Game.Tests`).
 
-**No ejercitado**: «Editar» de caminos, cancelar el último encargo y el cambio de idioma.
+**Jugado tras la revisión** (2026-12-27): camino confirmado y construido; «Editar» elige el camino y luego el tramo, Supr lo marca (1 tramo, 60 m) y «Deshacer» quita la marca. Cambio de idioma a inglés y vuelta con la etiqueta de la zanja a la vista: cambian selector, panel y reloj; la etiqueta, que solo lleva cifras, se sigue viendo igual. No hay pantalla de idioma: se usó una tecla temporal que no está en ningún commit.
+
+**No ejercitado**: cancelar el último encargo (no se ha movido) y el cambio de idioma con un aviso de la zanja a la vista.
 
 **Decisiones propias**:
 - `ValleyTools` es una clase que se construye (planos, selector y fuentes) y luego monta (`Mount`, con los tres nodos): el orden de `Start` no cambia. También se lleva `RoadEditSetupOf` y la apertura por tecla, que la ficha no nombraba; sin ellas `ValleyView.cs` no bajaba de 300.
 - `TrenchOverlay` se añade donde iba el fantasma; los avisos y la etiqueta cuelgan de él.
+
+## Revisión de código
+**Revisión independiente** r955 (2026-12-27, `production/informes/revisiones/previa-r951-097.md`, punta `8f962cd04`): CON DEFECTOS, 4 hallazgos menores, ninguno de comportamiento. Arreglados en `411ba1b74`, pendientes del repaso del revisor:
+1. `TrenchOverlay` recibe `PlanDrawingSetup` y `TrenchViewParameters`, no el `TerrainToolSetup`.
+2. `MountedTools` devuelve el `PlanMarkModel`.
+3. Los dos comentarios nombran `ValleyTools`.
+4. «Editar» de caminos y el cambio de idioma, jugados (ver «Evidencias»).
+
+Tras el arreglo: build sin avisos, `dotnet format --verify-no-changes` sin cambios y batería rápida en verde (Presentation 2986; Simulation 10725 y 1 omitida).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Refactor: sin test nuevo.)
