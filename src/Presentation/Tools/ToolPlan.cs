@@ -133,7 +133,7 @@ public sealed class ToolPlan : IToolPlanSlot
         }
 
         var reopened = end == StrokeEnd.Start ? stroke.Reversed() : stroke;
-        Do(new StrokeReopened(stroke, reopened, index) { Option = LevelOf(stroke) });
+        Do(new StrokeReopened(stroke, reopened, index) { OwnLevel = stroke.Level });
     }
 
     public void FinishStroke()
@@ -151,15 +151,25 @@ public sealed class ToolPlan : IToolPlanSlot
         ArgumentNullException.ThrowIfNull(strokes);
         if (strokes.Count > 0)
         {
-            // What comes back to an empty plan also puts its level, that of its last area.
-            var option = HasContent ? null : LevelOf(strokes.LastOrDefault(stroke => stroke.Level is not null));
-            Do(new PlanReturned([.. strokes]) { Option = option });
+            var level = _history.Levels.NeedsReturned
+                ? strokes.LastOrDefault(stroke => stroke.Level is not null)?.Level
+                : null;
+            Do(new PlanReturned([.. strokes]) { OwnLevel = level });
         }
     }
 
-    // What putting an area back under the player's hand does to the level; nothing for a line.
-    private PlanOption? LevelOf(PlanStroke? stroke) =>
-        stroke?.Level is { } level ? _rules.Of(stroke.SubTool)?.Area?.LevelOf(level) : null;
+    /// <summary>The level of the area in progress and of the next, in units of elevation; null while no area put
+    /// any.</summary>
+    public int? Level => _history.Levels.InForce?.Value;
+
+    /// <summary>Changes the level in force, which is a step (rule 6). Without one it does nothing.</summary>
+    public void ChangeLevel(int level)
+    {
+        if (_history.Levels.InForce is { } present)
+        {
+            Do(new LevelChanged(present.Source, level));
+        }
+    }
 
     /// <summary>
     /// Applies a change of option of the tool. With points in the plan it is also a step (rule 6), in order with them;
@@ -231,7 +241,7 @@ public sealed class ToolPlan : IToolPlanSlot
     private PlanStroke Current()
     {
         var stroke = _content.CurrentStroke();
-        return _rules.Of(stroke.SubTool)?.Area is { } area ? stroke.WithLevel(area.Level()) : stroke;
+        return _rules.Of(stroke.SubTool)?.Area is null ? stroke : stroke.WithLevel(Level);
     }
 
     // The second point of a stroke fixes its size; a later one under another size cuts it (rule 6). The cut waits for
@@ -258,8 +268,8 @@ public sealed class ToolPlan : IToolPlanSlot
     private PointPlaced FirstPoint(Mm2 point, Anchor anchor)
     {
         var subTool = _rules.Active;
-        var option = HasContent ? null : _rules.Of(subTool)?.Area?.LevelFromGround(point);
-        return new(point, anchor, default) { SubTool = subTool, Option = option };
+        var level = HasContent ? null : _rules.Of(subTool)?.Area?.GroundLevel(point);
+        return new(point, anchor, default) { SubTool = subTool, OwnLevel = level };
     }
 
     private void Do(IPlanStep step)

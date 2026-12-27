@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terrain;
 
@@ -22,13 +21,6 @@ public sealed class FillOptions
     private readonly Func<Mm2, double> _groundHeightM;
     private readonly int _step;
 
-    // Null until the first vertex ever; an emptied plan keeps the last one, which nobody sees.
-    private int? _level;
-
-    // Which step on the content put the level in force: a change of level is taken back or done again only over the
-    // same one, so that it does nothing once its step is gone from under it.
-    private object? _origin;
-
     /// <param name="groundHeightM">The height of the ground under a point, in metres.</param>
     /// <param name="activeSubTool">Which sub-tool of the terrain tool the player has.</param>
     public FillOptions(
@@ -44,17 +36,13 @@ public sealed class FillOptions
         var minArea = (long)Math.Round(limits.MinAreaM2 * SquareMmPerSquareMetre, MidpointRounding.AwayFromZero);
         plan.Register(new StrokeRule(SubTool.Fill)
         {
-            Area = new AreaRule(
-                minArea,
-                () => _level,
-                point => Becoming(GroundLevel(point), LevelLeftInPlan),
-                level => Becoming(level, () => null)),
+            Area = new AreaRule(minArea, GroundLevel),
         });
         plan.FollowSubTool(activeSubTool);
     }
 
     /// <summary>In units of elevation; null while the plan holds no fill.</summary>
-    public int? Level => _plan.SubTool == SubTool.Fill ? _level : null;
+    public int? Level => _plan.SubTool == SubTool.Fill ? _plan.Level : null;
 
     /// <summary>The width the first side of an area is drawn with, before there is an area.</summary>
     public int MinWidthMm { get; }
@@ -66,44 +54,11 @@ public sealed class FillOptions
     // No limit: what cannot be done is said by the evaluator.
     private void Change(int by)
     {
-        if (Level is { } previous)
+        if (Level is { } level)
         {
-            var next = previous + by;
-            var origin = _origin;
-            _plan.Adjust(() => Move(origin, next), () => Move(origin, previous));
+            _plan.ChangeLevel(level + by);
         }
     }
-
-    private void Move(object? origin, int level)
-    {
-        if (_origin == origin)
-        {
-            _level = level;
-        }
-    }
-
-    // The level that goes with a step on the content. Taking it back remembers the value it had then: the back chain of
-    // rule 2b can take a vertex from under a later change, and doing it again has to give that change back.
-    // leftInPlan is the level of what stays in the plan without the step, which goes before the one there was.
-    private PlanOption Becoming(int level, Func<int?> leftInPlan)
-    {
-        var origin = new object();
-        (int? Level, object? Origin) previous = default;
-        return new(
-            () =>
-            {
-                previous = (_level, _origin);
-                (_level, _origin) = (level, origin);
-            },
-            () =>
-            {
-                level = _level ?? level;
-                (_level, _origin) = (leftInPlan() ?? previous.Level, previous.Origin);
-            });
-    }
-
-    // Only an area that came back can still be there once the first vertex is taken from under it.
-    private int? LevelLeftInPlan() => _plan.Strokes.LastOrDefault(stroke => stroke.Level is not null)?.Level;
 
     // To the centimetre.
     private int GroundLevel(Mm2 point) =>

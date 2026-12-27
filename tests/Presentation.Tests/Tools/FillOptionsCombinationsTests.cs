@@ -12,7 +12,7 @@ namespace TheGrass.Presentation.Tests.Tools;
 /// </summary>
 public class FillOptionsCombinationsTests
 {
-    private const int LongestSequence = 6;
+    private const int LongestSequence = 7;
 
     private enum Act
     {

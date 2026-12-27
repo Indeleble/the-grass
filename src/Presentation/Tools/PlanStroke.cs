@@ -26,16 +26,10 @@ public enum StrokeEnd
 /// <param name="Depth">In units of elevation.</param>
 public readonly record struct StrokeSize(int WidthMm, int Depth);
 
-/// <summary>A change of an option of the tool, and how to take it back.</summary>
-public sealed record PlanOption(Action Apply, Action Revert);
-
 /// <summary>What the strokes of a sub-tool that draws areas have.</summary>
 /// <param name="MinAreaSquareMm">An area that covers less than this is not kept.</param>
-/// <param name="Level">The absolute target level in force, in units of elevation.</param>
-/// <param name="LevelFromGround">What the first vertex of an empty plan does to the level.</param>
-/// <param name="LevelOf">What opening again an area of that level does to the level.</param>
-public sealed record AreaRule(
-    long MinAreaSquareMm, Func<int?> Level, Func<Mm2, PlanOption> LevelFromGround, Func<int, PlanOption> LevelOf);
+/// <param name="GroundLevel">The level the first vertex of an empty plan puts, in units of elevation.</param>
+public sealed record AreaRule(long MinAreaSquareMm, Func<Mm2, int> GroundLevel);
 
 /// <summary>What a sub-tool gives the strokes drawn with it.</summary>
 public sealed record StrokeRule(SubTool SubTool)
