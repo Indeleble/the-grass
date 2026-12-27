@@ -1,7 +1,7 @@
 # Historia 149b: De lejos, las tramas, los contornos y la silueta no encogen
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Presentación · **Tipo**: Visual (con test de la silueta) · **Estimación**: M
 > **Origen**: partida de la [149](historia-149-patrones-a-escala-de-pantalla.md)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Requisitos visuales y sonoros», «Patrones a escala de pantalla» y «Validez sin depender del color»
@@ -92,3 +92,6 @@ Repaso propio de la sesión (2026-12-27, sin subagente); no sustituye a la revis
 - [ ] Los textos de las marcas de Editar (`RoadEditMarksDrawing`) se apoyan en su punto por abajo y de lejos no salen cortados por el suelo.
 
 **Captura aceptada por el usuario el 2026-12-27** (`05-editar-150m`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

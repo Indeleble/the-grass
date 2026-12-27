@@ -1,7 +1,7 @@
 # Historia 089b3: El área a rellenar se dibuja con la forma trazada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -68,3 +68,6 @@ Repaso propio (`r975`, `a11f83704`..), sin defectos abiertos. `comprobar-premisa
 - [ ] /revisar-codigo aprobado.
 
 **Decidido por el usuario el 2026-12-27:** las siete recomendadas del relleno (confirmar desde cualquier subherramienta; el plano rechazado avisa al momento y vuelve al terminar o descartar el relleno; no cambia de subherramienta; cada área conserva su altura; la siguiente empieza a la de la anterior; línea fina hasta el cursor tras el primer clic; escribir la cota, cuentagotas, rectángulo y muro, para después). Las `[PREGUNTA: aplicada la recomendada]` sobre ellas quedan resueltas.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

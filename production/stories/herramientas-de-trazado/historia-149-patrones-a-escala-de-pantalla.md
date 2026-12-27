@@ -1,7 +1,7 @@
 # Historia 149: De lejos, la línea «en cola» se sigue leyendo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: sesion/r949-149
 > **Capa**: Presentación · **Tipo**: Visual (con tests de la escala y del dato) · **Estimación**: S
 > **Origen**: previas r924-141 y r937-117 (2026-12-27): lo que va en metros del mapa no llega a un píxel de lejos
@@ -109,3 +109,6 @@ Autorrevisión, 2026-12-27, sobre el `feat` (la independiente previa a la integr
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 **Captura aceptada por el usuario el 2026-12-27** (`02-vista-alejada-1100m`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

@@ -1,7 +1,7 @@
 # Historia 068b-2: La etiqueta no dice «radio mínimo» en las curvas que bajan de él
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-27, r974; 3 archivos de producción)
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: sesion/r974-068b
 > **Capa**: Presentación
 > **Tipo**: Lógica
@@ -49,3 +49,6 @@ Actual:   ["tools.class.adjusted", "tools.reason.min_radius"]
 
 ## Revisión de código
 Pendiente de la revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

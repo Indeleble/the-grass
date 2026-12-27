@@ -1,7 +1,7 @@
 # Historia 068d: Una recta de milímetros entre dos curvas no da solape
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-27, r974)
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: sesion/r974-068b
 > **Capa**: Simulación (nodos de curva del plano)
 > **Tipo**: Lógica
@@ -83,3 +83,6 @@ SlightTurnBesideASharpOne_IsNeverRejected(4, 135): 17 of 8000
 
 ## Revisión de código
 Pendiente de la revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

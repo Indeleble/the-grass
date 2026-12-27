@@ -136,8 +136,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 081b | [Volver con Esc y clic derecho en el valle](../stories/herramientas-de-trazado/historia-081b-volver-con-esc-y-clic-derecho-en-el-valle.md) | Presentation + Game | UI | Hecha | 081a |
 | 082 | [Los planos que se cierran o se cruzan se dibujan enteros](../stories/herramientas-de-trazado/historia-082-los-planos-que-se-cruzan-se-dibujan-enteros.md) | Presentation | Lógica | Hecha | 040 |
 | 083 | [Unir de lado justo donde empieza una curva cerrada](../stories/herramientas-de-trazado/historia-083-unir-de-lado-donde-empieza-una-curva.md) | Simulation | Lógica | Bloqueada | 078, r863 |
-| 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Implementada | caminos 079b |
-| 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Implementada | 081a |
+| 084 | [El clic suave junto a un quiebro sin sitio](../stories/herramientas-de-trazado/historia-084-el-clic-suave-junto-a-un-quiebro-sin-sitio.md) | Simulation | Lógica | Hecha | caminos 079b |
+| 085 | [La vista va al problema al confirmar en rojo](../stories/herramientas-de-trazado/historia-085-llevar-la-vista-al-problema.md) | Presentation | UI | Hecha | 081a |
 | 086 | [Puerto del plano de terreno](../stories/herramientas-de-trazado/historia-086-puerto-del-plano-de-terreno.md) | Simulation | Integración | Hecha | — |
 | 087a | [La banda de un trazo con ancho](../stories/herramientas-de-trazado/historia-087a-banda-de-un-trazo-con-ancho.md) | Simulation | Lógica | Hecha | — |
 | 087 | [Evaluador del plano de la zanja](../stories/herramientas-de-trazado/historia-087-evaluador-del-plano-de-area.md) | Simulation | Lógica | Hecha | 086, 087a |
@@ -151,14 +151,14 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088e2 | [Botón de cancelar y costes legibles](../stories/herramientas-de-trazado/historia-088e2-boton-cancelar-y-costes-legibles.md) | Presentation | Lógica | Hecha | 088e |
 | 094 | [Sin herramienta abierta no se ve el plano de caminos](../stories/herramientas-de-trazado/historia-094-sin-herramienta-no-se-ve-el-plano-de-caminos.md) | Presentation | Lógica | Hecha | — |
 | 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Hecha | 094 |
-| 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Implementada | 095 |
-| 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Implementada | 088c |
-| 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Implementada | 087 |
-| 089b0 | [Un área cruzada se parte en piezas simples](../stories/herramientas-de-trazado/historia-089b0-un-area-cruzada-se-parte-en-piezas-simples.md) | Simulation | Lógica | Implementada | — |
-| 089b1 | [Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno](../stories/herramientas-de-trazado/historia-089b1-cada-trazo-de-terreno-sabe-con-que-se-dibujo.md) | Presentation | Lógica | Implementada | 089b0 |
-| 089b2 | [El relleno se evalúa y se confirma](../stories/herramientas-de-trazado/historia-089b2-el-relleno-se-evalua-y-se-confirma.md) | Presentation | Lógica | Implementada | 089a, 089b1 |
-| 089b3 | [El área a rellenar se dibuja con la forma trazada](../stories/herramientas-de-trazado/historia-089b3-el-area-a-rellenar-se-dibuja.md) | Presentation | Lógica | Implementada | 089b0, 089b1, 089b2 |
-| 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Game | Visual | Implementada | 097, 089b3 |
+| 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Hecha | 095 |
+| 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Hecha | 088c |
+| 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Hecha | 087 |
+| 089b0 | [Un área cruzada se parte en piezas simples](../stories/herramientas-de-trazado/historia-089b0-un-area-cruzada-se-parte-en-piezas-simples.md) | Simulation | Lógica | Hecha | — |
+| 089b1 | [Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno](../stories/herramientas-de-trazado/historia-089b1-cada-trazo-de-terreno-sabe-con-que-se-dibujo.md) | Presentation | Lógica | Hecha | 089b0 |
+| 089b2 | [El relleno se evalúa y se confirma](../stories/herramientas-de-trazado/historia-089b2-el-relleno-se-evalua-y-se-confirma.md) | Presentation | Lógica | Hecha | 089a, 089b1 |
+| 089b3 | [El área a rellenar se dibuja con la forma trazada](../stories/herramientas-de-trazado/historia-089b3-el-area-a-rellenar-se-dibuja.md) | Presentation | Lógica | Hecha | 089b0, 089b1, 089b2 |
+| 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Game | Visual | Hecha | 097, 089b3 |
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Hecha | 087 |
 | 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Bloqueada (tras 098 y 100b) | 088a, 087, 088c, 088d0, 097, 098, 100b |
 | 088d2 | [La subherramienta Muro arma, evalúa y confirma la presa](../stories/herramientas-de-trazado/historia-088d2-muro-libre-en-la-herramienta.md) | Presentation | Lógica | Bloqueada (088d y 100b) | 088d, 100b |
@@ -169,12 +169,12 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Hecha | 098 |
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Hecha | 088c |
 | 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Hecha | 099, 100 |
-| 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Implementada | 098 |
-| 101b | [El relleno del plano sigue el relieve por dentro](../stories/herramientas-de-trazado/historia-101b-el-relleno-del-plano-sigue-el-relieve-por-dentro.md) | Presentation + Game | Lógica | Implementada | 101 |
-| 152 | [Los botones de herramientas sin hacer se apagan con motivo](../stories/herramientas-de-trazado/historia-152-los-botones-sin-efecto-se-apagan-con-motivo.md) | Presentation + Game | Lógica | Implementada | — |
+| 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Hecha | 098 |
+| 101b | [El relleno del plano sigue el relieve por dentro](../stories/herramientas-de-trazado/historia-101b-el-relleno-del-plano-sigue-el-relieve-por-dentro.md) | Presentation + Game | Lógica | Hecha | 101 |
+| 152 | [Los botones de herramientas sin hacer se apagan con motivo](../stories/herramientas-de-trazado/historia-152-los-botones-sin-efecto-se-apagan-con-motivo.md) | Presentation + Game | Lógica | Hecha | — |
 | 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Hecha | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Hecha | — |
-| 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Implementada | r747, 105 |
+| 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Hecha | r747, 105 |
 | 108 | [Una sola lista de subherramientas](../stories/herramientas-de-trazado/historia-108-una-sola-lista-de-subherramientas.md) | Presentation | Lógica | Hecha | — |
 | 109 | [El arnés visual mira la ladera y las clases](../stories/herramientas-de-trazado/historia-109-el-arnes-visual-mira-la-ladera-y-las-clases.md) | Game | Lógica | Lista | — |
 | 107 | [El aspecto del plano sale de data](../stories/herramientas-de-trazado/historia-107-el-aspecto-del-plano-sale-de-data.md) | Presentation + Game | Datos | Hecha | — |
@@ -208,9 +208,9 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 066 | [Un trazo que se cruza a sí mismo hace nodo](../stories/herramientas-de-trazado/historia-066-un-trazo-que-se-cruza-a-si-mismo-hace-nodo.md) | Simulation | Lógica | Hecha | 038, 058 |
 | 067 | [Nada del plano desaparece del dibujo](../stories/herramientas-de-trazado/historia-067-nada-del-plano-desaparece-del-dibujo.md) | Simulation | Lógica | Hecha | 066 (la 065a va después) |
 | 068 | [Dos quiebros muy cerrados en un tramo corto no dan una tira invertida](../stories/herramientas-de-trazado/historia-068-dos-quiebros-muy-cerrados-no-dan-tira-invertida.md) | Simulation | Lógica | Hecha | 066, 067 |
-| 068b | [Las curvas de dos quiebros muy juntos bajan del radio mínimo](../stories/herramientas-de-trazado/historia-068b-las-curvas-de-dos-quiebros-juntos-bajan-del-radio-minimo.md) | Simulation | Lógica | Implementada | 068 |
-| 068b-2 | [La etiqueta no dice radio mínimo en las curvas más cerradas](../stories/herramientas-de-trazado/historia-068b-2-la-etiqueta-no-dice-radio-minimo-en-las-curvas-mas-cerradas.md) | Presentation | Lógica | Implementada | 068b |
-| 068d | [Una recta de milímetros entre dos curvas no da solape](../stories/herramientas-de-trazado/historia-068d-una-recta-de-milimetros-entre-dos-curvas-no-da-solape.md) | Simulation | Lógica | Implementada | 068b |
+| 068b | [Las curvas de dos quiebros muy juntos bajan del radio mínimo](../stories/herramientas-de-trazado/historia-068b-las-curvas-de-dos-quiebros-juntos-bajan-del-radio-minimo.md) | Simulation | Lógica | Hecha | 068 |
+| 068b-2 | [La etiqueta no dice radio mínimo en las curvas más cerradas](../stories/herramientas-de-trazado/historia-068b-2-la-etiqueta-no-dice-radio-minimo-en-las-curvas-mas-cerradas.md) | Presentation | Lógica | Hecha | 068b |
+| 068d | [Una recta de milímetros entre dos curvas no da solape](../stories/herramientas-de-trazado/historia-068d-una-recta-de-milimetros-entre-dos-curvas-no-da-solape.md) | Simulation | Lógica | Hecha | 068b |
 | 153 | [Partir el trazo recto y los nodos del trazo](../stories/herramientas-de-trazado/historia-153-partir-el-trazo-recto-y-los-nodos-del-trazo.md) | Simulation | Lógica | Borrador | 068c |
 | 068c | [Un quiebro junto a un arco no se da por construible](../stories/herramientas-de-trazado/historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md) | Simulation | Lógica | Borrador | 068 |
 | 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Hecha | 065a |
@@ -261,11 +261,11 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Hecha | — |
 | 147 | [El motivo de un borrado rechazado](../stories/herramientas-de-trazado/historia-147-textos-del-rechazo-de-un-borrado.md) | Presentation | Lógica | Hecha | — |
 | 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Hecha | 140 |
-| 149 | [De lejos, la línea «en cola» se sigue leyendo](../stories/herramientas-de-trazado/historia-149-patrones-a-escala-de-pantalla.md) | Presentation + Game + Content | Visual | Implementada | 141, 117 |
-| 149b | [De lejos, las tramas, los contornos y la silueta no encogen](../stories/herramientas-de-trazado/historia-149b-tramas-a-escala-de-pantalla.md) | Presentation + Game | Visual | Implementada | 149 |
+| 149 | [De lejos, la línea «en cola» se sigue leyendo](../stories/herramientas-de-trazado/historia-149-patrones-a-escala-de-pantalla.md) | Presentation + Game + Content | Visual | Hecha | 141, 117 |
+| 149b | [De lejos, las tramas, los contornos y la silueta no encogen](../stories/herramientas-de-trazado/historia-149b-tramas-a-escala-de-pantalla.md) | Presentation + Game | Visual | Hecha | 149 |
 | 149c | [De muy lejos, contorno grueso e icono](../stories/herramientas-de-trazado/historia-149c-contorno-grueso-e-icono-de-lejos.md) | Game | Visual | Borrador (bloqueada) | 149b |
 | 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Hecha | — |
-| 151 | [Con un solo punto, el panel no se queda en «Calculando…»](../stories/herramientas-de-trazado/historia-151-un-solo-punto-no-dice-calculando.md) | Presentation | Lógica | Implementada | — |
+| 151 | [Con un solo punto, el panel no se queda en «Calculando…»](../stories/herramientas-de-trazado/historia-151-un-solo-punto-no-dice-calculando.md) | Presentation | Lógica | Hecha | — |
 
 ### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
 | # | Historia | Estado | Épica |

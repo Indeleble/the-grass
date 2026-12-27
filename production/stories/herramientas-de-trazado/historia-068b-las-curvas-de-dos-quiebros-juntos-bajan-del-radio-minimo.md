@@ -1,7 +1,7 @@
 # Historia 068b: Las curvas de dos quiebros muy juntos bajan del radio mínimo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-27, r974)
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: sesion/r974-068b
 > **Capa**: Simulación (redondeo y evaluador de caminos)
 > **Tipo**: Lógica
@@ -98,3 +98,6 @@ El último no se arregla aquí: es el `overlap` de un quiebro suave junto a uno 
 
 ## Revisión de código
 Pendiente de la revisión independiente previa a la integración. `StraightStroke.cs` (unas 370 líneas) y `Biarc.cs` (unas 340) pasan del umbral orientativo de 300; partirlos subiría a más de 6 archivos.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

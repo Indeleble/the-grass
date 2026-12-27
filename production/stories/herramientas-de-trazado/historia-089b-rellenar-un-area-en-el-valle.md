@@ -1,7 +1,7 @@
 # Historia 089b: Rellenar un área en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Presentación (Game)
 > **Tipo**: Visual
 > **Estimación**: S
@@ -98,3 +98,6 @@ Repaso propio (`ca14013ba`..`26b414fb0`), sin defectos abiertos. `comprobar-ante
 **Añadido por la previa r960-149b:** captura, que revisa el usuario, de un área de relleno de 40 m a 20, 150 y 1000 m: el rayado del relleno se sigue leyendo (CA-H149b-2, que no se podía tomar antes de poder rellenar). Hecha: capturas 05 a 07.
 
 **Añadido por la previa r977-089b3:** con un relleno pendiente y Excavar elegido no se escriben ancho ni profundidad junto al cursor (`TerrainToolNode.FollowCursor`); y al jugar, mirar si parpadea el relevo entre el fantasma y las piezas. Hecho: ver «Jugado además» y «Desviaciones».
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

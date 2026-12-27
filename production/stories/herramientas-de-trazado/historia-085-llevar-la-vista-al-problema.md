@@ -1,7 +1,7 @@
 # Historia 085: Al intentar confirmar un plano en rojo, la vista va al problema
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: sesion/r983-085
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
@@ -61,3 +61,6 @@ Autorrevisión de la sesión sobre `a08b8cf32..f711119aa` (no sustituye a la rev
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 **Captura aceptada por el usuario el 2026-12-27** (`2-intro-la-vista-va-al-problema`, CA-H085-5).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)

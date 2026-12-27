@@ -1,6 +1,6 @@
 # Historia 106: El hilo de la vista previa tiene dueño obligatorio
 
-> **Épica**: herramientas-de-trazado · **Estado**: Implementada (r980-106; r856: 105 y r747 en `main`; en serie con 079b-5, que también toca `RoadPlanController.cs`) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: Hecha (2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A4 de `triaje-deuda-y-errores-2026-12-24.md` (S3, P63-1). **Paga**: sin TD (hallazgo S3, P63-1); de TD-368, solo la parte del `global using` (CA-H106-4). TD-368 está `Cerrada` (la pagó la 147); CA-H106-4 se mantiene como norma: prohíbe todo `global using` en `Game`, no solo los de la Simulación
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Consulta de la vista previa» · **ADR**: ADR-0016 (aprobado), D7
 > **Cambia la simulación**: no.
@@ -40,3 +40,6 @@ Sin cambios obligatorios ni sugerencias.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-e.md (commit 56c23eaf5), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: el usuario acepta las capturas de 085, 096, 097, 101, 101b, 149, 149b, 152 (con Terreno abriendose en Excavar) y 089b, y aprueba cerrar el lote de 20 (2026-12-27)
