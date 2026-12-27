@@ -34,9 +34,6 @@ public sealed class RoadToolInput(
 {
     private DrawingTarget Target { get; } = target ?? DrawingTarget.Roads;
 
-    // Universal: the resolved point is in the millimetres of ADR-0016 D2, and the plan takes metres.
-    private const double MillimetresPerMetre = 1000;
-
     /// <summary>Whether Edit has marks not confirmed, which the plan does not mix with strokes.</summary>
     public Func<bool> ErasuresPending { get; init; } = () => false;
 
@@ -158,7 +155,7 @@ public sealed class RoadToolInput(
         var stroke = IsCurving ? plan.CurrentPlanStroke : null;
         if (stroke is null || curve is not { } limits)
         {
-            PlacePoint(point, anchor);
+            plan.PlacePoint(point, anchor);
         }
         else if (NextClickArms)
         {
@@ -170,19 +167,20 @@ public sealed class RoadToolInput(
         }
         else if (stroke.Points.Count > 1)
         {
-            var departure = Tangent.AtEndOf(
-                stroke.Points[^2], stroke.Points[^1], stroke.Spans[^1].Primitive.SagittaMm);
-            PlaceCurve(CurveModes.FromTangent(stroke.Points[^1], departure, point, limits), point, anchor);
+            PlaceCurve(TangentCurve(stroke, point, limits), point, anchor);
         }
         else
         {
             // With no previous part there is no tangent: a straight line.
-            PlacePoint(point, anchor);
+            plan.PlacePoint(point, anchor);
         }
     }
 
-    private void PlacePoint(Mm2 point, Anchor anchor) => plan.PlacePoint(
-        (double)point.X / MillimetresPerMetre, (double)point.Z / MillimetresPerMetre, anchor);
+    private static CurveFit TangentCurve(PlanStroke stroke, Mm2 end, CurveLimits limits)
+    {
+        var departure = Tangent.AtEndOf(stroke.Points[^2], stroke.Points[^1], stroke.Spans[^1].Primitive.SagittaMm);
+        return CurveModes.FromTangent(stroke.Points[^1], departure, end, limits);
+    }
 
     // With no solution nothing is placed. An end moved by the minimum radius is no longer on what was clicked.
     private void PlaceCurve(CurveFit fit, Mm2 asked, Anchor anchor)

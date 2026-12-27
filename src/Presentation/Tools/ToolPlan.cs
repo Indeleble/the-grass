@@ -89,6 +89,9 @@ public sealed class ToolPlan : IToolPlanSlot
     public string? PlacePoint(double xMetres, double zMetres, Anchor anchor = default) =>
         Place(ToMillimetres(xMetres, zMetres), anchor, default);
 
+    // A point already in the millimetres of the plan.
+    internal string? PlacePoint(Mm2 point, Anchor anchor) => Place(point, anchor, default);
+
     /// <summary>
     /// Adds an arc from the last point to the resolved end, which is rounded to millimetres here and never again: one
     /// click, and one step.
