@@ -101,10 +101,12 @@ public class PlanEvaluationTests
     }
 
     // CA-GEO013-2: the canonical form itself, with the writer and the function of the state hash (ADR-0002 D11).
+    // CA-H021-1: it starts with the version of the form.
     [Fact]
     public void Fingerprint_IsTheHashOfTheCanonicalForm()
     {
         var writer = new CanonicalWriter();
+        writer.Write(1);
         writer.WriteCount(2);
         writer.Write((byte)PlanPartClass.Adjusted);
         writer.WriteCount(2);
