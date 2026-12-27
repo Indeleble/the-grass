@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r941-previa-r940 (solo lectura) · Alcance: `git diff main...sesion/r940-150`, `8a5968545`..`ba8a4d572`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `bec3293bd` comparte `Unconditioned` y cierra el hallazgo y la deuda; 115 tests de lo tocado según la sesión. Aprobada.
 
 El comportamiento es correcto y cumple los cuatro criterios. Queda un menor de limpieza, que es también la deuda pendiente. Cabe en la vía corta.
 
