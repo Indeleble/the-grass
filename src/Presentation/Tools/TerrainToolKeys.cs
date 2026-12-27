@@ -1,5 +1,3 @@
-using System;
-
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>
@@ -15,7 +13,55 @@ public sealed class TerrainToolKeys(ToolSelector selector, TerrainTool tool)
     public const string WidthDown = "stroke_width_down";
 
     /// <summary>Whether the terrain tool is open with a sub-tool these keys change something of.</summary>
-    public bool Listens => throw new NotImplementedException($"{selector.Active} {tool.Fill}");
+    public bool Listens => selector is { Active: ToolKind.Terrain, ActiveSubTool: SubTool.Excavate or SubTool.Fill };
 
-    public void Apply(string action) => throw new NotImplementedException(action);
+    public void Apply(string action)
+    {
+        if (!Listens)
+        {
+            return;
+        }
+
+        if (selector.ActiveSubTool == SubTool.Fill)
+        {
+            ChangeLevel(action);
+        }
+        else
+        {
+            ChangeTrench(action);
+        }
+    }
+
+    // An area has no width to change.
+    private void ChangeLevel(string action)
+    {
+        if (action == HeightStepUp)
+        {
+            tool.Fill?.Raise();
+        }
+        else if (action == HeightStepDown)
+        {
+            tool.Fill?.Lower();
+        }
+    }
+
+    // Up raises the bottom of the trench, down deepens it.
+    private void ChangeTrench(string action)
+    {
+        switch (action)
+        {
+            case HeightStepDown:
+                tool.Trench.Deepen();
+                break;
+            case HeightStepUp:
+                tool.Trench.Shallow();
+                break;
+            case WidthUp:
+                tool.Trench.Widen();
+                break;
+            case WidthDown:
+                tool.Trench.Narrow();
+                break;
+        }
+    }
 }

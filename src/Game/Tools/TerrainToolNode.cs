@@ -9,18 +9,14 @@ using TheGrass.Presentation.Tools;
 namespace TheGrass.Game.Tools;
 
 /// <summary>
-/// The terrain tool in the valley while it excavates (story 088c): forwards the click and the Enter key to
-/// <see cref="RoadToolInput"/>, changes the depth and the width with their keys, draws what <see cref="TrenchSight"/>
-/// gives (also with another tool open, story 096) and, while the terrain tool rules the panel, writes the state of its
-/// plan in it. No rules here.
+/// The terrain tool in the valley while it excavates or fills (stories 088c and 089b): forwards the click and the Enter
+/// key to <see cref="RoadToolInput"/>, its other keys to <see cref="TerrainToolKeys"/>, draws what
+/// <see cref="TrenchSight"/> gives (also with another tool open, story 096) and, while the terrain tool rules the panel,
+/// writes the state of its plan in it. No rules here.
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
-    // Technical values: the ids of behaviour of the actions, which keys give them is data.
-    private const string DeeperAction = "height_step_down";
-    private const string ShallowerAction = "height_step_up";
-    private const string WidenAction = "stroke_width_up";
-    private const string NarrowAction = "stroke_width_down";
+    // Technical values: the id of behaviour of the wheel, which input gives it is data.
     private const string WidthWheelAction = "stroke_width_wheel";
     private const string WheelInput = "mouse_wheel";
 
@@ -71,7 +67,8 @@ public partial class TerrainToolNode : Node3D
         _drawing.Attach(drawing);
         _overlay.Attach(drawing, world.TextLook);
         _input = new RoadToolInput(
-            world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
+            world.Selector, world.Plan, GroundUnder,
+            target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate, SubTool.Fill]));
         _input.ConfirmRequested += world.Feed.Confirm;
         // The feed ignores them while its tool is closed, as that of the roads does.
         world.Panel.UndoPressed += world.Feed.Undo;
@@ -187,8 +184,6 @@ public partial class TerrainToolNode : Node3D
         }
     }
 
-    private bool Excavates => _world!.Selector is { Active: ToolKind.Terrain, ActiveSubTool: SubTool.Excavate };
-
     private static PanelPlanState StateOf(TerrainToolFeed feed) =>
         new(feed.Summary, feed.IsCalculating, feed.HasPlan, feed.CanUndo, feed.CanRedo)
         {
@@ -207,7 +202,7 @@ public partial class TerrainToolNode : Node3D
     {
         if (!_keys.TextFieldHasFocus && TryResolve(press, InputGesture.Press, out var action))
         {
-            Adjust(action);
+            _world!.Keys.Apply(action);
         }
     }
 
@@ -223,7 +218,7 @@ public partial class TerrainToolNode : Node3D
         _wheelSteps += steps;
         while (MathF.Abs(_wheelSteps) >= 1)
         {
-            Adjust(_wheelSteps > 0 ? WidenAction : NarrowAction);
+            _world!.Keys.Apply(_wheelSteps > 0 ? TerrainToolKeys.WidthUp : TerrainToolKeys.WidthDown);
             _wheelSteps -= MathF.Sign(_wheelSteps);
         }
     }
@@ -231,28 +226,8 @@ public partial class TerrainToolNode : Node3D
     private bool TryResolve(KeyPress press, InputGesture gesture, out string action)
     {
         action = string.Empty;
-        return Excavates && !_world!.Dialog.IsOpen
+        return _world!.Keys.Listens && !_world.Dialog.IsOpen
             && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out action);
-    }
-
-    private void Adjust(string action)
-    {
-        var trench = _world!.Trench;
-        switch (action)
-        {
-            case DeeperAction:
-                trench.Deepen();
-                break;
-            case ShallowerAction:
-                trench.Shallow();
-                break;
-            case WidenAction:
-                trench.Widen();
-                break;
-            case NarrowAction:
-                trench.Narrow();
-                break;
-        }
     }
 
     private void DrawPlan(TerrainToolSetup world)
@@ -269,16 +244,16 @@ public partial class TerrainToolNode : Node3D
     // The label and the ghost follow the cursor while it is over the ground, not over the interface.
     private void FollowCursor(TerrainToolSetup world)
     {
-        var ground = Excavates && _pointer is { } over && GetViewport().GuiGetHoveredControl() is null
+        var ground = world.Keys.Listens && _pointer is { } over && GetViewport().GuiGetHoveredControl() is null
             ? GroundUnder(new ScreenPoint(over.X, over.Y))
             : null;
-        if (ground is null)
+        if (ground is { } under && world.Sight.CursorText(under) is { } text)
         {
-            _overlay.HideLabel();
+            _overlay.ShowLabel(text, _pointer!.Value);
         }
         else
         {
-            _overlay.ShowLabel(world.Sight.SizeText, _pointer!.Value);
+            _overlay.HideLabel();
         }
 
         if (world.Sight.TakeGhost(ground) is { } ghost)

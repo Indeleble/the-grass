@@ -9,6 +9,7 @@ using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
@@ -23,6 +24,9 @@ internal sealed record MountedTools(RoadToolSession Session, PlanMarkModel Marks
 /// </summary>
 internal sealed class ValleyTools
 {
+    // Universal unit conversion.
+    private const float MillimetresPerMetre = 1000f;
+
     private readonly HostedGame _game;
     private readonly CameraNode _camera;
     private readonly GameTexts _texts;
@@ -35,6 +39,8 @@ internal sealed class ValleyTools
     private readonly int? _footbridgeTypeId;
     private readonly TerrainTool _terrain;
     private readonly TerrainToolFeed _terrainFeed;
+    // Set on mounting, before any click can ask the height of the ground.
+    private TerrainHeightSampler? _ground;
 
     /// <param name="worker">Runs the queries of both plans; whoever owns it disposes of it.</param>
     public ValleyTools(HostedGame game, CameraNode camera, GameTexts texts, ToolSelectorBar toolBar, PreviewWorker worker)
@@ -62,7 +68,8 @@ internal sealed class ValleyTools
         var capture = CaptureBuilderOf();
 
         // The terrain feed goes under the roads one, which applies each publication to the capture both share.
-        _terrain = new TerrainTool(terrainPlan, trench, Selector.Options(ToolKind.Terrain));
+        var options = Selector.Options(ToolKind.Terrain);
+        _terrain = new TerrainTool(terrainPlan, trench, options) { Fill = FillOptionsOf(terrainPlan, options) };
         _terrainFeed = TerrainToolFeedOf(capture);
         RoadsFeed = RoadToolFeedOf(capture);
     }
@@ -96,6 +103,7 @@ internal sealed class ValleyTools
         editNode.Attach(RoadEditSetupOf(road));
         editNode.DialogGuard = dialogGuard;
         var session = new RoadToolSession(RoadsFeed, Selector, roadNode, editNode, _toolBar.Panel);
+        _ground = ground;
         terrainNode.Attach(TerrainToolSetupOf(ground));
         terrainNode.DialogGuard = dialogGuard;
         return new MountedTools(session, road.Marks, _terrainFeed);
@@ -133,6 +141,17 @@ internal sealed class ValleyTools
             drawing.HeightStepM, drawing.DefaultTrenchDepthM, drawing.MaxTrenchDepthM));
     }
 
+    // The step of the level, the least area and the least width of a stroke are those of the drawing tools data.
+    private FillOptions FillOptionsOf(ToolPlan plan, ToolOptions options)
+    {
+        var drawing = BaseGameContent.DrawingTool(_game.Content);
+        var limits = new FillLimits(drawing.HeightStepM, drawing.MinAreaM2, drawing.MinStrokeWidthM);
+        return new FillOptions(plan, limits, GroundHeightM, () => options.SubTool);
+    }
+
+    private double GroundHeightM(Mm2 point) =>
+        _ground!.HeightAt(new WorldPoint(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre));
+
     private TerrainToolFeed TerrainToolFeedOf(CaptureBuilder capture)
     {
         var planning = _game.Session.RoadPlanning;
@@ -154,7 +173,7 @@ internal sealed class ValleyTools
         var sight = new TrenchSight(Selector, _game.RoadWorld.Shape, _terrain, _texts.Catalogue, quantities);
         return new TerrainToolSetup(
             _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, Selector,
-            _terrain.Plan, _terrain.Trench, sight, ground, (float)layout.CellSideMetres, _worker,
+            _terrain.Plan, new TerrainToolKeys(Selector, _terrain), sight, ground, (float)layout.CellSideMetres, _worker,
             KeyResolver(), _toolBar.Panel, _terrainFeed,
             _toolBar.Panel, PlanViewOf(), BaseGameContent.DrawingTool(_game.Content).TrenchView);
     }
