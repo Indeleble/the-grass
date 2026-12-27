@@ -10,7 +10,7 @@ using Xunit;
 namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>Story tools 045: the magnet under the cursor of the valley, its ring, its announcement and Alt (rule 11).</summary>
-public class RoadMagnetCursorTests
+public partial class RoadMagnetCursorTests
 {
     private const int SpacingMm = 2000;
     private const double SnapPx = 12;

@@ -4,8 +4,10 @@ using System.Numerics;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
 using Xunit;
+using static TheGrass.Presentation.Tests.View.ViewFakes;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
@@ -52,22 +54,72 @@ public sealed class PlanGhostCurveTests
         AssertSameAsThePlan(ghost);
     }
 
-    // CA-H051c-1: a click adjusted to the minimum radius places an end away from the cursor, and so does the ghost;
-    // where the click places nothing there is none.
+    // CA-H051c-1: a click adjusted to the minimum radius places an end away from the cursor, and so does the ghost,
+    // which has lost the anchor the cursor had.
     [Theory]
-    [InlineData(40_500, 31_000)]
-    [InlineData(40_100, 30_100)]
-    [InlineData(20_000, 30_000)]
-    public void TheGhostIsThere_WhenTheClickPlacesSomething(int xMm, int zMm)
+    [InlineData(AnchorKind.None)]
+    [InlineData(AnchorKind.Node)]
+    public void AnEndMovedByTheRadius_IsTheOneTheClickPlaces(AnchorKind kind)
     {
         DrawStraightTowardsEast();
         _input.ToggleCurve();
+        var asked = Free(41_000, 32_500) with { Anchor = new Anchor(kind, kind == AnchorKind.None ? 0 : 1) };
 
-        _model.Follow(Free(xMm, zMm), null);
-        var ghost = _model.Ghost;
-        Click(xMm, zMm);
+        var ghost = GhostAt(asked);
+        Click(asked);
 
-        Assert.Equal(_plan.CurrentStroke.Count > 2, ghost is not null);
+        Assert.NotEqual(asked.Point, _plan.CurrentStroke[^1]);
+        AssertSameAsThePlan(ghost);
+    }
+
+    // CA-H051c-1: an end that is where it was asked keeps what it joins.
+    [Fact]
+    public void AnEndThatDoesNotMove_KeepsItsAnchor()
+    {
+        var (network, node) = NetworkWithARoadFrom(new Mm2(60_000, 50_000), new Mm2(60_000, 70_000));
+        DrawStraightTowardsEast();
+        _input.ToggleCurve();
+        var asked = Free(60_000, 50_000) with { Anchor = new Anchor(AnchorKind.Node, node), Target = MagnetTarget.Node };
+
+        var ghost = GhostAt(asked, network);
+        Click(asked);
+
+        Assert.Contains(
+            ghost.WithTheClick.Sections.SelectMany(section => section.Stroke.Points.ToArray()),
+            point => point.Anchor == asked.Anchor);
+        AssertSameAsThePlan(ghost);
+    }
+
+    // CA-H051c-3: on the last point the click confirms, so there is no ghost, however far the radius would open it.
+    [Theory]
+    [InlineData(PlanShape.Curve, 40_500, 31_000)]
+    [InlineData(PlanShape.Curve, 40_100, 30_100)]
+    [InlineData(PlanShape.Straight, 43_000, 30_000)]
+    public void OnTheLastPoint_ThereIsNoGhost(PlanShape shape, int xMm, int zMm)
+    {
+        DrawStraightTowardsEast();
+        if (shape == PlanShape.Curve)
+        {
+            _input.ToggleCurve();
+        }
+
+        _model.Follow(Free(xMm, zMm) with { OnLastPoint = true }, null);
+
+        Assert.Null(_model.Ghost);
+    }
+
+    // CA-H051c-2: an armed gesture takes the click before the confirmation, and its ghost stays.
+    [Fact]
+    public void OnTheLastPoint_WithTheGestureArmed_TheGhostStays()
+    {
+        DrawStraightTowardsEast();
+        _input.ToggleCurve();
+        _input.ToggleThreePoints();
+        Click(60_000, 30_000);
+
+        _model.Follow(Free(40_500, 34_000) with { OnLastPoint = true }, null);
+
+        Assert.NotNull(_model.Ghost);
     }
 
     // CA-H051c-2: without a control point, a straight line.
@@ -177,16 +229,35 @@ public sealed class PlanGhostCurveTests
         _plan.PlacePoint(40, 30);
     }
 
-    private PlanGhost GhostAt(int xMm, int zMm)
+    private PlanGhost GhostAt(int xMm, int zMm) => GhostAt(Free(xMm, zMm));
+
+    private PlanGhost GhostAt(MagnetResult resolved, PublishedRoadNetwork? network = null)
     {
-        _model.Follow(Free(xMm, zMm), null);
+        _model.Follow(resolved, network);
         return Assert.IsType<PlanGhost>(_model.Ghost);
     }
 
-    private void Click(int xMm, int zMm)
+    private void Click(int xMm, int zMm) => Click(Free(xMm, zMm));
+
+    private void Click(MagnetResult resolved)
     {
-        _resolved = Free(xMm, zMm);
+        _resolved = resolved;
         _input.Click(Anywhere, doubleClick: false);
+    }
+
+    // A built road, published, and the node where it starts.
+    private static (PublishedRoadNetwork Network, long Node) NetworkWithARoadFrom(Mm2 start, Mm2 end)
+    {
+        var network = new RoadNetwork(4, 4, 32_000);
+        var road = network.AddRoad();
+        var node = network.AddNode(start, 0);
+        var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default]);
+        network.AddSection(new RoadSectionDraft(
+            road, node, network.AddNode(end, 0), 0, 4_000, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
+        var registry = new PublisherRegistry();
+        registry.Register(new RoadNetworkPublisher(network));
+        registry.Publish(ContextOf(1));
+        return (Take(registry.View).Shared<PublishedRoadNetwork>()[0], node.Value);
     }
 
     private void AssertSameAsThePlan(PlanGhost ghost)
