@@ -12,6 +12,10 @@ namespace TheGrass.Presentation.Tools;
 /// </summary>
 internal sealed class PlanRefinement
 {
+    // Technical value: nothing proves that halving ends, so a piece has a cap of new points per square of the longest
+    // side and per vertex of its contour. Some 9,300 pieces tried never passed 2.5 (review of story 101b).
+    private const int CapPerSquareAndVertex = 8;
+
     private readonly List<PlanPointMm> _vertices;
     private readonly long _longestSideSquared;
 
@@ -49,9 +53,18 @@ internal sealed class PlanRefinement
         }
 
         TurnDoubtfulSides();
+        var (before, cap) = (_vertices.Count, mostNewPoints ?? CapOf(ears));
         while (_long.TryDequeue(out var side, out _))
         {
+            cancel.ThrowIfCancellationRequested();
             Halve(side.From, side.To);
+            if (_vertices.Count - before > cap)
+            {
+                _vertices.RemoveRange(before, _vertices.Count - before);
+                triangles.AddRange(ears);
+                return false;
+            }
+
             TurnDoubtfulSides();
         }
 
@@ -66,6 +79,19 @@ internal sealed class PlanRefinement
         }
 
         return true;
+    }
+
+    private int CapOf(IReadOnlyList<int> ears)
+    {
+        var doubleArea = 0.0;
+        for (var at = 0; at < ears.Count; at += 3)
+        {
+            doubleArea += Math.Abs(EarCutting.Cross(_vertices[ears[at]], _vertices[ears[at + 1]], _vertices[ears[at + 2]]));
+        }
+
+        var squares = doubleArea / 2 / _longestSideSquared;
+        var contour = (ears.Count / 3) + 2;
+        return (int)Math.Min(int.MaxValue, CapPerSquareAndVertex * (squares + contour));
     }
 
     private void Add(int a, int b, int c)

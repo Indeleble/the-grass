@@ -70,7 +70,8 @@ public static class PlanPieceMesh
 
     /// <param name="earsOf">The triangles of a ring, three of its positions each, and whether they cover it all.</param>
     internal static PlanMesh Of(
-        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf, bool refinesInside = true)
+        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, PlanEars> earsOf, bool refinesInside = true,
+        CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(pieces);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxEdgeMm);
@@ -79,7 +80,7 @@ public static class PlanPieceMesh
             return PlanMesh.Empty;
         }
 
-        var builder = new PlanMeshBuilder(pieces, maxEdgeMm, earsOf) { RefinesInside = refinesInside };
+        var builder = new PlanMeshBuilder(pieces, maxEdgeMm, earsOf) { RefinesInside = refinesInside, Cancel = cancel };
         foreach (var piece in pieces.Pieces)
         {
             builder.Add(piece);
@@ -114,7 +115,7 @@ public sealed class PlanMeshCache
         // Each piece has one ring: the check before its ears is the one between the pieces. A cancelled mesh keeps
         // the rings it already cut among those of the last one, and they are still the ears of those rings.
         _cancel = cancel;
-        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, EarsOf);
+        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, EarsOf, cancel: cancel);
 
         // Only the rings of the last mesh are kept, so a long drawing does not make the cache grow.
         (_kept, _used) = (_used, _kept);
@@ -217,6 +218,9 @@ internal sealed class PlanMeshBuilder
     /// <summary>False to keep the ears as they are cut, with nothing added inside the pieces.</summary>
     public bool RefinesInside { get; init; } = true;
 
+    /// <summary>Checked while the inside of a piece is refined.</summary>
+    public CancellationToken Cancel { get; init; }
+
     public void Add(PlanPiece piece)
     {
         var lines = _lines[(int)piece.Class];
@@ -242,7 +246,10 @@ internal sealed class PlanMeshBuilder
         // A piece not cut whole has faces that overlap or are missing, and halving their sides may never end.
         if (RefinesInside && ears.Complete)
         {
-            _refinement.Refine(_ears, _triangles[(int)piece.Class]);
+            if (!_refinement.Refine(_ears, _triangles[(int)piece.Class], cancel: Cancel))
+            {
+                _failure ??= $"a piece of {_ring.Count} vertices reached the cap of its inside and was left as its ears";
+            }
         }
         else
         {
