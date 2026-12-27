@@ -1,5 +1,6 @@
 using System.Linq;
 using TheGrass.Presentation.Tests.Text;
+using TheGrass.Presentation.Tools;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
@@ -21,5 +22,18 @@ public class ToolSelectorTextsTests
         var text = entries.SingleOrDefault(entry => entry.Key == key)?.Text;
 
         Assert.False(string.IsNullOrWhiteSpace(text), $"'{key}' has no text in '{language}'.");
+    }
+
+    // CA-H152-2
+    [Theory]
+    [InlineData("en", "Not available yet")]
+    [InlineData("es", "Aún no disponible")]
+    public void TheReasonOfASubToolNotMadeYet_IsSaidInEachLanguage(string language, string expected)
+    {
+        var key = ToolSelector.DisabledReasonOf(SubTool.Wall);
+
+        var entry = LocaleData.Base().Translated[language].SingleOrDefault(entry => entry.Key == key?.Value);
+
+        Assert.Equal(expected, entry?.Text);
     }
 }

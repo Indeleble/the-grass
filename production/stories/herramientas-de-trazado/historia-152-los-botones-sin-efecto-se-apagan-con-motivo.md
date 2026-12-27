@@ -1,7 +1,7 @@
 # Historia 152: Los botones de herramientas sin hacer se ven apagados y dicen por qué
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2026-12-27)
+> **Estado**: En curso (2026-12-27)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -29,7 +29,11 @@ Nada: solo interfaz y textos.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la implementación y en verde; captura.
-**Fallo inicial**:
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolSelector"` → 16 fallan, 38 pasan. Aserciones:
+- `ChoosingATool_ActivatesItsDefaultSubToolAndProfile(Terrain)`: `Expected: Excavate Actual: Level`.
+- `ChoosingASubToolNotMadeYet_TouchesNothing`: `Assert.Empty() Failure: ["release", "finish"]`.
+- `BaseData_Profiles_BuildTheSelectorAndGiveEveryToolItsProfile`: `Expected: "terrain_excavate" Actual: "terrain_level"`.
+- `ASubToolNotMadeYet_HasAReasonAndCannotBeChosen` y `TheReasonOfASubToolNotMadeYet_IsSaidInEachLanguage`: `NotImplementedException` en `ToolSelector.DisabledReasonOf`.
 **Verde final**:
 
 ## Definición de hecho (copiada de CLAUDE.md)

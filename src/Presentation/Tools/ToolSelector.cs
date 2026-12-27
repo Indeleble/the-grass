@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Text;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -78,6 +79,8 @@ public sealed class ToolSelector
     /// <summary>The sub-tools of a tool; the n-th of the list is number n.</summary>
     public static IReadOnlyList<SubTool> SubToolsOf(ToolKind tool) =>
         tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
+
+    public static TextKey? DisabledReasonOf(SubTool subTool) => throw new NotImplementedException();
 
     public ToolOptions Options(ToolKind tool) => tool == ToolKind.Roads ? _roadOptions : _terrainOptions;
 
