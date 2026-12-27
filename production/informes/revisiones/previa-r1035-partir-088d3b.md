@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1036-previa-r1035 (solo lectura, Opus) · **Diff**: `main...sesion/r1035-partir-088d3b` (`3b34ebd6a`, 4 fichas), contrastado con el código de `main` (`996d3f915`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-27, `e738c3839`): la 088d4b rehace la malla con el relieve; Z1 fuerza mallas nuevas (5 archivos si se confirma); espacio quitado. Ctrl+Mayús+Z de terreno queda en la 088d3b3; la parte de caminos de CA-25e, apuntada en la épica.
 
 La partición es correcta. Los defectos son de redacción de las fichas y caben en la vía corta; son también la deuda contada. `validar-docs.ps1` en su worktree: 0 errores y 0 avisos. Árbol limpio. No se ha compilado nada.
 
