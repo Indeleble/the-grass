@@ -28,8 +28,17 @@
 `[PREGUNTA: aplicada la recomendada: la regla no se aplica a los planos que vuelven a tender tramos de la red (mover un nodo y sus vecinos). La especificación aprobada dice que mover el nodo de una curva no la rehace y solo se rechaza si el arco baja del radio mínimo; con la regla nueva, muchos movimientos junto a una curva se rechazarían]`
 `[PREGUNTA: aplicada la recomendada: la tolerancia de la unión es la de la curva (1 mm) más 2 mm de redondeo, medidos como flecha del arco. Con 1 mm se rechazarían trazos de las propias herramientas: lo peor medido es 1,38 mm en 300 000 quiebros y curvas y 1,94 mm en trazos libres (60 000). El giro de 1° de CA-H084-1 son unos 18 mm]`
 
+**Hasta dónde llega la tolerancia** (calculado con la fórmula, no ejecutado): la desviación es el giro por un cuarto de la cuerda del arco, así que en un quiebro pequeño cabe más giro. Con una recta de 20 m y radio de 3 m, el clic en el arranque del arco se sigue aceptando hasta estos giros:
+
+| Quiebro | 5° | 10° | 15° | 30° | 90° |
+|---|---|---|---|---|---|
+| Giro admitido | 2,6° | 1,3° | 0,9° | 0,45° | 0,17° |
+
+El clic de 1° de TD-529 sigue pasando si el quiebro es de unos 13° o menos, y el cierre de TD-529 lleva ese límite.
+
 ## Archivos
-Producción: 4 (≤ 5); el cuarto, por TD-528.
+Producción: 5 (≤ 5); el cuarto, por TD-528; el quinto, por la revisión previa.
+- `src/Simulation/Geometry/JointWay.cs` (sale de `StraightStroke.cs`, en un `refactor`)
 - `src/Simulation/Roads/RoadPlanLimits.cs` (mirar las uniones recta-arco contra la tangente del arco, dentro de un tramo y entre dos)
 - `src/Simulation/Roads/RoadPlanEvaluator.cs` (`:204`: pasar el plano entero a `ReasonsOf`; lo reclama `r691-079b`)
 - `src/Simulation/Geometry/StraightStroke.cs` (compartir la medida de alineación, hoy `IsAligned`, privada)
@@ -74,7 +83,7 @@ SplitWhereTheArcStarts_TheTwoSectionsThatMeetThereAreRejected: Expected: [NotBui
 **Visto y fuera de esta historia**:
 - A 1 mm más lejos del arranque, el clic de 1° se acepta: lo admite la regla del punto alineado (≤ 1 mm de desviación) y, entre dos tramos, el clic es un nodo que decide la regla de uniones (segunda `[PREGUNTA]` de arriba).
 - La unión de dos arcos sin tangencia sigue sin mirarse: es de la 068c. Sus dos ejemplos de recta y arco deberían quedar ya cubiertos (leído, sin ejecutar).
-- Un trazo libre puede salir de `StrokeFitting` con dos rectas que rechaza la regla de la 039 (`(97465,93209) → (97535,93180) → (99500,92369)`: 1,5° con un lado de 75 mm, que pide 77). Esa regla no cambia aquí. `StrokeFitting.Fit` aún no se usa fuera de `Geometry`. Propuesta: un criterio en la historia que monte el modo libre.
+- Un trazo libre puede salir de `StrokeFitting` con dos rectas que rechaza la regla de la 039 (`(97465,93209) → (97535,93180) → (99500,92369)`: 1,5° con un lado de 75 mm, que pide 77). Esa regla no cambia aquí. `StrokeFitting.Fit` aún no se usa fuera de `Geometry`. Destino: la fila pendiente «Modo libre en la herramienta de caminos» de `production/epics/herramientas-de-trazado.md`, que ya lo recoge como criterio obligatorio.
 
 ## Revisión de código
 Pendiente de la revisión independiente previa a la integración.
