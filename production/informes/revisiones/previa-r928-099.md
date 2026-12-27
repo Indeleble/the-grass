@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r931-previa-r928 · Alcance: `git diff main...sesion/r928-099` (`450464755`..`110b4f2e4`, 7 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `25b879eae` renombra `StableHash` a `PlanHash` y `577cffe64` completa la ficha; 50/50 tests de `TerraformingPlan` según la sesión. Aprobada.
 
 El comportamiento es correcto y no choca con la 100. Queda un hallazgo menor, un nombre, que cabe en la vía corta.
 
