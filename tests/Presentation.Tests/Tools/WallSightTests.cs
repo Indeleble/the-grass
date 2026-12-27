@@ -268,6 +268,18 @@ public class WallSightTests
         Assert.Equal([PlanMarkClass.Unknown, PlanMarkClass.NotBuildable], spans.Select(span => span.Class));
     }
 
+    // CA-H088d3-1: the ghost starts 4 m lower than the first stroke and keeps its crown.
+    [Fact]
+    public void TheGhost_KeepsTheCrownOfTheFirstStroke()
+    {
+        Trace(2, 8);
+        _plan.PlacePoint(14, 9);
+
+        var spans = _sight.TakeGhost(new Vector3(18f, 0f, 9f))!.Spans;
+
+        Assert.All(spans.SelectMany(span => span.Stations), station => Assert.Equal(0.25f, station.CrownM));
+    }
+
     private void Trace(int fromX, int toX)
     {
         _plan.PlacePoint(fromX, 5);

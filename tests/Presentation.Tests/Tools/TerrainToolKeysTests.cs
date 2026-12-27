@@ -103,6 +103,21 @@ public class TerrainToolKeysTests
         Assert.Equal((width, depth, level), (_trench.WidthMm, _trench.Depth, _fill.Level));
     }
 
+    // CA-H088d3-4: with a fill waiting, the keys of the wall move neither its level nor the height of the wall.
+    [Fact]
+    public void Walling_WithAPendingFill_TheHeightKeysLeaveItsLevelAlone()
+    {
+        Assert.True(_selector.SelectSubTool(FillSubTool));
+        Assert.Null(_plan.PlacePoint(10, 10));
+        var (keys, wall) = WithAWall();
+        var (level, height) = (_fill.Level, wall.Height);
+
+        keys.Apply(TerrainToolKeys.HeightStepUp);
+
+        Assert.NotNull(level);
+        Assert.Equal((level, height), (_fill.Level, wall.Height));
+    }
+
     // CA-H088d3-4: the options of the wall mounted, the other sub-tools leave its height alone.
     [Theory]
     [InlineData(SubTool.Excavate)]
