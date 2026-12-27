@@ -214,7 +214,7 @@ public sealed partial class TerraformingPlanEvaluatorTests
     [Theory]
     [InlineData(TerraformingAction.Excavate, TerraformingForm.Area)]
     [InlineData(TerraformingAction.Fill, TerraformingForm.Line)]
-    [InlineData(TerraformingAction.FreeWall, TerraformingForm.Line)]
+    [InlineData(TerraformingAction.FreeWall, TerraformingForm.Area)]
     public void Evaluate_AnActionOrFormWithoutItsStory_IsNotSupported(TerraformingAction action, TerraformingForm form)
     {
         var world = new World((_, _) => Ground);

@@ -35,7 +35,7 @@ public sealed class CostTexts
     private static readonly (string Prefix, TextKey Text, string Argument, string Table)[] MaterialCosts =
     [
         (TerraformingPlanEvaluator.CutCostPrefix, new("tools.summary.cost.terraforming_cut"), "substrate", "substrates"),
-        ("terraforming_wall:", new("tools.summary.cost.terraforming_wall"), "resource", "resources"),
+        (TerraformingPlanEvaluator.WallCostPrefix, new("tools.summary.cost.terraforming_wall"), "resource", "resources"),
     ];
 
     private readonly ITextCatalogue _catalogue;

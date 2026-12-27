@@ -500,6 +500,9 @@ public sealed partial class TerraformingPlanEvaluatorTests
         public IReadOnlyList<CellIndex> FootprintOf(ConfirmWorkOrderCommand command) =>
             Terraforming.Evaluate(command.Area.AsSpan()).Footprint;
 
+        public IReadOnlyList<PlannedWall> PlannedWallsOf(TerraformingPlan plan) =>
+            Terraforming.Evaluate([], CommandOf(plan).Walls).Walls;
+
         public WorkOrderId Confirm(ConfirmWorkOrderCommand command)
         {
             Assert.True(_handler.Validate(command, default).IsValid);
