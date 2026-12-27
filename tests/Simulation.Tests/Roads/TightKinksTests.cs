@@ -12,6 +12,9 @@ namespace TheGrass.Simulation.Tests.Roads;
 // minimum radius, as much as it takes, and the plan can be built; only then (rule 11 of the tool; roads rule 2).
 public sealed class TightKinksTests
 {
+    // The minimum of min_node_spacing_m in limits.schema.json.
+    private const int LeastNodeSpacingMm = 500;
+
     private static readonly RoadPlanRules Rules = RoadRulesOfData.Rules;
 
     private static int MinRadiusMm => Rules.Types[0].MinCurveRadiusMm;
@@ -29,6 +32,10 @@ public sealed class TightKinksTests
 
     private static Mm2[] ThreeInARow =>
         [new(80_000, 100_000), new(100_000, 100_000), new(100_000, 104_000), new(105_000, 104_000), new(105_000, 130_000)];
+
+    // Its first two kinks are 4 m apart, and it closes at a corner.
+    private static Mm2[] Ring =>
+        [new(100_000, 100_000), new(120_000, 100_000), new(120_000, 104_000), new(100_000, 120_000), new(100_000, 100_000)];
 
     private static Mm2[] CaseOf(string name) => name switch
     {
@@ -106,6 +113,83 @@ public sealed class TightKinksTests
         }
     }
 
+    // With the nodes as close as the schema of the limits lets them be, a leg that short gives no reason of any other kind.
+    [Theory]
+    [InlineData(90, -90)]
+    [InlineData(60, 60)]
+    [InlineData(60, -60)]
+    [InlineData(120, -5)]
+    [InlineData(5, 120)]
+    [InlineData(120, -120)]
+    [InlineData(4, -140)]
+    [InlineData(30, 30)]
+    public void LegAsShortAsTheDataAllow_IsBuilt(int firstDegrees, int secondDegrees)
+    {
+        var rules = new RoadPlanRules(
+            Rules.MaxRoadWidthMm, Rules.JunctionShape, Rules.JunctionLimits with { MinNodeSpacingMm = LeastNodeSpacingMm },
+            Rules.Elevation, Rules.Types, Rules.SurfaceWorkPerM2);
+        var stroke = Rounded(Turning(new(100_000, 100_000), [firstDegrees, secondDegrees], [20_000, LeastNodeSpacingMm, 20_000]));
+        var plan = PlanOf([.. StrokeNodes.Split(stroke, NodeLimits with { MinNodeSpacingMm = LeastNodeSpacingMm })]);
+
+        AssertWithoutReasons(new CurveNodeGame(rules: rules).Preview(plan));
+    }
+
+    // CA-H068b-2 and 3: the ring the magnet closes, whichever of its sections comes first and whichever way it is walked.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RingWithTwoKinksWithoutRoom_IsBuiltWhereverItStarts(bool reversed)
+    {
+        var stroke = Rounded(reversed ? [.. Ring.Reverse()] : Ring);
+        Stroke[] sections = [.. StrokeNodes.Split(stroke, NodeLimits)];
+
+        AssertNoMinRadius(PlanOf(stroke), "whole");
+        for (var first = 0; first < sections.Length; first++)
+        {
+            AssertWithoutReasons(Evaluate(PlanOf([.. sections[first..], .. sections[..first]])));
+            AssertWithoutReasons(Evaluate(PlanOf(
+                [.. sections[first..].Concat(sections[..first]).Select((section, i) => i % 2 == 0 ? Reversed(section) : section)])));
+        }
+
+        Assert.True(new CurveNodeGame().Build(PlanOf(sections)).Applied);
+    }
+
+    // CA-H068b-5: where a ring closes is no kink of the row: an arc with no room before it is on its own.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RingWithAKinkWithoutRoomBeforeItsClosingCorner_IsStillRejectedWhereverItStarts(bool reversed)
+    {
+        // The arc turns right 2 m after the corner where the ring closes.
+        var stroke = new Stroke(
+            [
+                new(new(100_000, 100_000)), new(new(100_500, 100_000)), new(new(102_000, 101_500)), new(new(102_000, 130_000)),
+                new(new(80_000, 130_000)), new(new(100_000, 100_000)),
+            ],
+            [default, new(439), default, default, default]);
+        Stroke[] sections = [Part(stroke, 0, 3), Part(stroke, 3, 4), Part(stroke, 4, 5)];
+        for (var first = 0; first < sections.Length; first++)
+        {
+            Stroke[] turned = [.. sections[first..], .. sections[..first]];
+
+            AssertRejected(PlanOf(reversed ? [.. turned.Reverse().Select(Reversed)] : turned));
+        }
+    }
+
+    // CA-H068b-5 and CU-05: the corner where another section starts has no arc to share the leg with.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ArcUnderTheRadiusBesideACornerBetweenSections_IsStillRejected(bool reversed)
+    {
+        var bent = new Stroke(
+            [new(new(80_000, 100_000)), new(new(97_500, 100_000)), new(new(100_000, 102_500)), new(new(100_000, 105_000))],
+            [default, new(732), default]);
+        var straight = new Stroke([new(new(100_000, 105_000)), new(new(120_000, 105_000))], [default]);
+
+        AssertRejected(reversed ? PlanOf(Reversed(straight), Reversed(bent)) : PlanOf(bent, straight));
+    }
+
     // CA-H068b-4, written by hand: the arc of the second kink takes the whole leg and reaches the vertex of the first, left
     // as drawn, with no tangent there. In one section and in two.
     [Fact]
@@ -157,7 +241,8 @@ public sealed class TightKinksTests
             new Stroke([new(halves.Middle), stroke.Points[2], stroke.Points[3]], [halves.Second, default])));
     }
 
-    // Any radius from 100 mm to 2.5 m (closer to the minimum, the halves of a slight arc round to it), any turn from 10° to 145° and any heading, whole and with a node in its middle.
+    // Any radius from 100 mm to 2.5 m (closer to the minimum, the halves of a slight arc round to it), any turn from 10° to
+    // 145° and any heading, whole and with a node in its middle.
     [Fact]
     public void ArcsUnderTheRadiusOnTheirOwn_AreAlwaysRejected()
     {
