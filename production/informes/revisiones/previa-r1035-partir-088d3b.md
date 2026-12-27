@@ -32,10 +32,8 @@ La partición es correcta. Los defectos son de redacción de las fichas y caben 
 | Notas de montaje y aviso | Repartidas sin pérdida entre las dos |
 
 ## Lo pedido en especial
-- **Archivos**: 4 y 2 (sin Z1). Los que se modifican existen, `WallRibbon.cs` es nuevo, y bastan: `TerrainTool.Wall`, `WallSight`, `WallGround`, `BaseGameContent.ToolWall` y `ViewMirror.ChunkApplied` ya están en `main`.
-- **Tests de la 088d3b2**: bien contados. `ToolSelectorTests.cs:59` y `ToolSelectorTextsTests.cs:33` son los únicos que dependen de que Muro esté apagado.
-- **Botón Muro**: no se enciende antes de tiempo. La 088d3b1 lo deja en `NotMadeYet`, que cierra el botón y la tecla de número (`ToolSelector.HasSubTool`); la 088d3b2 lo quita con el alzado, el clic y las teclas ya montados.
-- **Límite de la 088d3b1**: con el botón apagado, sus criterios de dibujo solo se comprueban leyendo el código. La ficha lo dice y no se cierra antes que la 088d3b2.
+- **Archivos**: 4 y 2 (sin Z1). Los que se modifican existen, `WallRibbon.cs` es nuevo, y bastan: `TerrainTool.Wall`, `WallSight`, `WallGround`, `BaseGameContent.ToolWall` y `ViewMirror.ChunkApplied` ya están en `main`. Los tests de la 088d3b2 están bien contados: `ToolSelectorTests.cs:59` y `ToolSelectorTextsTests.cs:33` son los únicos que dependen de que Muro esté apagado.
+- **Botón Muro**: no se enciende antes de tiempo. La 088d3b1 lo deja en `NotMadeYet`, que cierra el botón y la tecla de número (`ToolSelector.HasSubTool`); la 088d3b2 lo quita con el alzado, el clic y las teclas ya montados. Con el botón apagado, sus criterios de dibujo solo se comprueban leyendo el código. La ficha lo dice y no se cierra antes que la 088d3b2.
 
 ## Para la principal
 - Tabla de la épica: 088d3b `Partida`, filas nuevas 088d3b1 y 088d3b2, y la 088d4b depende de la 088d3b2 y la 088d4. Z1 en `hallazgos-abiertos.md` pasa a la 088d3b2.
