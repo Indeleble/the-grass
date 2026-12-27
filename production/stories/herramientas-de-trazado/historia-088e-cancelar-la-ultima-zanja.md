@@ -1,11 +1,11 @@
 # Historia 088e: Cancelar el último encargo de terreno, la lógica (que no se quede sin salida)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (va tras 088c)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r921-088e
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-24 (partida: el botón y los costes pasan a la 088e2)
 
@@ -64,7 +64,12 @@ Nada en la simulación: el comando de cancelar ya existe. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainOrderCancel" -m:1` — 12 de 12 fallan, con las firmas vacías:
+- `AnAcceptedConfirmation_CanBeCancelled`: `Assert.True() Failure · Expected: True · Actual: False`.
+- Los que cancelan: `System.NotImplementedException` en `TerrainToolFeed.Cancel()`.
+- `TheTextOfARejectedCancel_IsInEachLanguage(en, es)`: `'tools.cancel.rejected' has no text`.
+
+El de cruce (`CancelTrenchFromTheRiverTests`) es de caracterización: no tiene fallo inicial.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

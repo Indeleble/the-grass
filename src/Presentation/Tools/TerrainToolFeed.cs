@@ -71,6 +71,10 @@ public sealed class TerrainToolFeed : ISimulationView
 
     public bool CanRedo => _open && Plan.CanRedo;
 
+    public bool CanCancel => _open && _view is null;
+
+    public void Cancel() => throw new NotImplementedException();
+
     private ToolPlan Plan => _controller.Plan;
 
     /// <summary>The orders are read also with the tool closed: their outcomes come once.</summary>

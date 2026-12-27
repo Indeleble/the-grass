@@ -44,7 +44,7 @@ internal sealed class TerrainHarness
         _registry.Register(new FakePublisher(PublishTheWorld));
         _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
         _registry.Register(new EarthworksPublisher(
-            new WorkOrders(),
+            Works,
             new Stockpiles(new ResourceSites(new NoAudit()), new NoClosures(), Parameters, 0),
             () => []));
 
@@ -66,6 +66,9 @@ internal sealed class TerrainHarness
     }
 
     public CaptureBuilder Capture { get; } = new(Shape, Margin, FillDepths);
+
+    /// <summary>The work orders of the owner, as they are published.</summary>
+    public WorkOrders Works { get; } = new();
 
     public ToolPlan Plan { get; }
 
