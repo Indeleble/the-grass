@@ -1,7 +1,8 @@
 # Historia 088d4: Los muros levantados, leídos de la publicación
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (2026-12-27: 050c Hecha)
+> **Estado**: En curso
+> **Rama**: sesion/r999-088d4
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-25 (r796: sigue la línea publicada)
@@ -36,7 +37,7 @@ En serie con render [023c](../render-del-terreno-y-camara/historia-023c-caminos-
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BuiltWalls|FullyQualifiedName~ValleyTerrainFeed" -m:1` → `Con error: 18, Superado: 9`. La entrega de `ValleyTerrainFeed` falla por aserción (`Frame_APublicationWithWalls_HandsItToTheBuiltWallsBeforeReleasingIt`: `Assert.Equal() Failure: Collections differ. Expected: [1], Actual: [0]`); los de `BuiltWallsTests`, por `System.NotImplementedException` en `BuiltWalls.Take`/`Apply`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

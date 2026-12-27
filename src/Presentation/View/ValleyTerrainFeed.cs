@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
@@ -30,7 +31,7 @@ public sealed class ValleyTerrainFeed
     /// <summary>States the interest of the valley: the whole replica once, and no layer or region of a tool.</summary>
     public ValleyTerrainFeed(
         ISimulationView view, ViewMirror mirror, ITerrainDraw draw, WaterCeilingMirror? water = null,
-        ValleyRoadField? roads = null)
+        ValleyRoadField? roads = null, BuiltWalls? walls = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(mirror);
