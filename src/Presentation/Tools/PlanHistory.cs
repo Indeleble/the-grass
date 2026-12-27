@@ -211,6 +211,8 @@ internal sealed class PlanHistory(PlanContent content)
 {
     private readonly List<IPlanStep> _done = [];
     private readonly Stack<IPlanStep> _undone = new();
+    private readonly Dictionary<SubTool, Func<Action>> _options = [];
+    private readonly Dictionary<IPlanStep, Action> _held = [];
 
     public bool CanUndo => _done.Count > 0;
 
@@ -219,9 +221,18 @@ internal sealed class PlanHistory(PlanContent content)
     /// <summary>Always worked out from the steps that are done, whatever the order in which others left.</summary>
     public PlanLevels Levels { get; private set; }
 
+    /// <summary>The sub-tool of what the plan holds; null while it is empty.</summary>
+    public SubTool? Drawn => content.Current.Count > 0 ? content.CurrentSubTool
+        : content.Strokes.Count > 0 ? content.Strokes[0].SubTool
+        : null;
+
+    /// <summary>An option of a sub-tool that goes with its plan.</summary>
+    /// <param name="hold">Holds the value as it is, and returns what puts it back.</param>
+    public void Keep(SubTool subTool, Func<Action> hold) => _options[subTool] = hold;
+
     public void Do(IPlanStep step)
     {
-        step.Apply(content);
+        Move(step, step.Apply);
         _done.Add(step);
         _undone.Clear();
         WorkOutLevels();
@@ -241,7 +252,7 @@ internal sealed class PlanHistory(PlanContent content)
             return false;
         }
 
-        step.Apply(content);
+        Move(step, step.Apply);
         _done.Add(step);
         WorkOutLevels();
         return true;
@@ -251,7 +262,28 @@ internal sealed class PlanHistory(PlanContent content)
     {
         _done.Clear();
         _undone.Clear();
+        _held.Clear();
         WorkOutLevels();
+    }
+
+    // The step that empties the plan holds the option of its sub-tool, and gives it back when it fills the plan again:
+    // meanwhile the player may have chosen another, which is not a step with an empty plan (rule 9).
+    private void Move(IPlanStep step, Action<PlanContent> move)
+    {
+        var before = Drawn;
+        var held = before is { } drawn && _options.TryGetValue(drawn, out var hold) ? hold() : null;
+        move(content);
+        if (before is null)
+        {
+            if (Drawn is not null && _held.TryGetValue(step, out var restore))
+            {
+                restore();
+            }
+        }
+        else if (Drawn is null && held is not null)
+        {
+            _held[step] = held;
+        }
     }
 
     private bool TakeBack(int index)
@@ -264,7 +296,7 @@ internal sealed class PlanHistory(PlanContent content)
         }
 
         _done.RemoveAt(index);
-        step.Revert(content);
+        Move(step, step.Revert);
         _undone.Push(step);
         WorkOutLevels();
         return true;
