@@ -25,8 +25,9 @@ internal sealed class PlanMaterials
     private const int SilhouettePriority = -2;
     // Technical values: the order of the fills that blend once, by class (unknown, buildable, adjusted and not
     // buildable). The first drawn is the one seen, so the gravest goes first; unknown, the ghost's, goes before
-    // buildable so that it still shows over it. All of them before the borders, which they must not hide.
-    private static readonly int[] SingleFillPriorities = [-5, -4, -6, -7];
+    // buildable so that it still shows over it. All of them before the borders, which they must not hide, and before
+    // the marks of the road edit (from -6 up), which show over a pending plan of the terrain.
+    private static readonly int[] SingleFillPriorities = [-8, -7, -9, -10];
 
     private const string SingleFillShaderPath = "res://Tools/plan_fill.gdshader";
     private static readonly StringName AlbedoUniform = "albedo";
