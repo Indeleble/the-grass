@@ -248,6 +248,83 @@ public class CurveModesTests
         Assert.False(fit.HasSolution);
     }
 
+    // CA-H025-1: almost straight behind, the two arcs would have a radius of some 100 km.
+    [Theory]
+    [InlineData(50)]
+    [InlineData(-50)]
+    public void FromTangent_SplitBeyondTheReach_HasNoSolution(int z)
+    {
+        var limits = Limits with { MaxReachMm = 2_000_000 };
+
+        var fit = CurveModes.FromTangent(Origin, East, new Mm2(-100_000, z), limits);
+
+        Assert.Equal(CurveFit.NoSolution, fit);
+    }
+
+    // The arc to (-8000, ±6000) is split at (5000, ±15000) from the start, 15811.4 mm away.
+    [Theory]
+    [InlineData(0, 6_000, 15_811, 0)]
+    [InlineData(0, 6_000, 15_812, 2)]
+    [InlineData(0, -6_000, 15_811, 0)]
+    [InlineData(0, -6_000, 15_812, 2)]
+    [InlineData(500_000, 6_000, 15_811, 0)]
+    [InlineData(500_000, 6_000, 15_812, 2)]
+    public void TheReach_IsMeasuredFromTheStartToTheSplit(int startAt, int z, int reachMm, int parts)
+    {
+        var start = new Mm2(startAt, startAt);
+        var end = new Mm2(startAt - 8_000, startAt + z);
+
+        var fit = CurveModes.FromTangent(start, East, end, Limits with { MaxReachMm = reachMm });
+
+        Assert.Equal(parts, fit.Count);
+    }
+
+    // The arc to (-2100, 7200) is split at (3750, 5000), exactly 6250 mm away.
+    [Theory]
+    [InlineData(6_249, 0)]
+    [InlineData(6_250, 2)]
+    public void ASplitExactlyAtTheReach_IsWithinIt(int reachMm, int parts)
+    {
+        var fit = CurveModes.FromTangent(Origin, East, new Mm2(-2_100, 7_200), Limits with { MaxReachMm = reachMm });
+
+        Assert.Equal(parts, fit.Count);
+    }
+
+    // CA-H025-2
+    [Fact]
+    public void FromTangent_WithNoReachDeclared_IsNotBoundedByOne()
+    {
+        var fit = CurveModes.FromTangent(Origin, East, new Mm2(-100_000, 50), Limits);
+
+        Assert.Equal(2, fit.Count);
+    }
+
+    // CA-H025-3
+    [Theory]
+    [InlineData(-1, 0, null)]
+    [InlineData(0, -1, null)]
+    [InlineData(0, 0, -1)]
+    public void NegativeLimits_AreRejected(int minRadiusMm, int toleranceMm, int? maxReachMm)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CurveLimits(minRadiusMm, toleranceMm, maxReachMm));
+    }
+
+    [Fact]
+    public void NegativeLimits_AreRejectedInACopyToo()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Limits with { MinRadiusMm = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => Limits with { ToleranceMm = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => Limits with { MaxReachMm = -1 });
+    }
+
+    [Fact]
+    public void ZeroLimits_AreValid()
+    {
+        var limits = new CurveLimits(MinRadiusMm: 0, ToleranceMm: 0, MaxReachMm: 0);
+
+        Assert.Equal(0, limits.MaxReachMm);
+    }
+
     [Theory]
     [InlineData(0, 0, 5_000, 0)]
     [InlineData(5_000, 0, 5_000, 0)]
