@@ -43,11 +43,9 @@ public sealed class CancelTrenchFromTheRiverTests(ITestOutputHelper output)
             TerraformingAction.Excavate,
             TerraformingForm.Line,
             [
-                [game.Centre(river, 0, inland), game.Centre(river, 4, inland)],
-                [game.Centre(river, 24, inland), game.Centre(river, 36, inland)],
-            ],
-            TrenchWidthMm,
-            Depth);
+                new([game.Centre(river, 0, inland), game.Centre(river, 4, inland)], TrenchWidthMm, Depth),
+                new([game.Centre(river, 24, inland), game.Centre(river, 36, inland)], TrenchWidthMm, Depth),
+            ]);
         var command = game.Arm(plan);
         Assert.True(game.Submit(command).Applied);
         var order = new WorkOrderId(1);

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Input;
@@ -28,6 +27,7 @@ namespace TheGrass.Game.Tools;
 /// <param name="Look">How the plan looks, as data/ says.</param>
 /// <param name="MagnetLook">How the mark of the magnet looks, as data/ says.</param>
 /// <param name="TextLook">How a text that keeps its size on the screen looks: that of the mark of the queue (2b-3).</param>
+/// <param name="ErasuresPending">Whether Edit has marks not confirmed: no point is placed while it does.</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -41,7 +41,8 @@ public sealed record RoadToolSetup(
     RoadMagnetSetup Magnet,
     PlanViewParameters Look,
     MagnetViewParameters MagnetLook,
-    TrenchViewParameters TextLook);
+    TrenchViewParameters TextLook,
+    Func<bool> ErasuresPending);
 
 /// <summary>What the magnet of the roads tool reads of the valley (story 045).</summary>
 /// <param name="Parameters">Those of the drawing tools data (story 042), with the node spacing of the roads.</param>
@@ -71,6 +72,7 @@ public partial class RoadToolNode : Node3D
     private double _reachM;
     private ToolPlan _plan = null!;
     private PlanMarkModel _marks = null!;
+    private Func<bool> _erasuresPending = null!;
     private RoadToolInput? _input;
     private ITextCatalogue _catalogue = null!;
     private IReadOnlyList<PlanMark>? _drawnMarks;
@@ -101,6 +103,7 @@ public partial class RoadToolNode : Node3D
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _language = new LanguageSubscription(_catalogue, () => _languageChanged = true);
         _marks = world.Marks;
+        _erasuresPending = world.ErasuresPending;
         _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look));
         _marker.Attach(world.Ground, _catalogue, world.MagnetLook);
         _queued.Attach(world.Ground, _catalogue, world.Look, world.TextLook, world.SampleStepM);
@@ -108,13 +111,20 @@ public partial class RoadToolNode : Node3D
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
             new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground)), world.Marks));
-        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt);
+        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt)
+        {
+            ErasuresPending = world.ErasuresPending,
+        };
+        _input.Refused += reason => Refused?.Invoke(reason);
         _input.ConfirmRequested += () => ConfirmRequested?.Invoke();
         Subscribe();
     }
 
     /// <summary>Enter, or a click on the last point, asks to confirm the plan, as the button of the panel (story 081a).</summary>
     public event Action? ConfirmRequested;
+
+    /// <summary>A click placed nothing: the id of the text that says why, for next to the cursor (story 141).</summary>
+    public event Action<string>? Refused;
 
     public override void _ExitTree() => Unsubscribe();
 
@@ -167,12 +177,13 @@ public partial class RoadToolNode : Node3D
         Report(_marks.GhostFailure, ref _reportedGhostFailure, "The ghost of the plan could not be cut into pieces");
     }
 
-    // The cursor over the interface or out of the window is over no ground (rule 11).
+    // The cursor over the interface or out of the window is over no ground (rule 11). With marks pending the click places
+    // no point, so neither the magnet nor the ghost show one.
     private void ShowMagnet(bool languageChanged)
     {
         var viewport = GetViewport();
         var mouse = viewport.GetMousePosition();
-        ScreenPoint? cursor = _pointerOutside || viewport.GuiGetHoveredControl() is not null
+        ScreenPoint? cursor = _pointerOutside || viewport.GuiGetHoveredControl() is not null || _erasuresPending()
             ? null
             : new ScreenPoint(mouse.X, mouse.Y);
         var transform = _camera.GlobalTransform;
@@ -270,6 +281,14 @@ public partial class RoadToolNode : Node3D
     private System.Numerics.Vector3? GroundUnder(ScreenPoint point) =>
         CursorGround.Under(_camera, _picker, _reachM, point);
 
+    /// <summary>How many metres a pixel covers at a point of the world (F3 of camera and controls).</summary>
+    internal static double MetresPerPixelAt(Camera3D camera, System.Numerics.Vector3 world)
+    {
+        var transform = camera.GlobalTransform;
+        var depth = (new Godot.Vector3(world.X, world.Y, world.Z) - transform.Origin).Dot(-transform.Basis.Z);
+        return CameraProjection.MetresPerPixel(depth, camera.Fov, (int)camera.GetViewport().GetVisibleRect().Size.Y);
+    }
+
     private static System.Numerics.Vector3 ToNumerics(Godot.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
 
     private static Func<float, float, float> HeightOf(TerrainHeightSampler ground) =>
@@ -290,11 +309,6 @@ public partial class RoadToolNode : Node3D
             return new System.Numerics.Vector2(screen.X, screen.Y);
         }
 
-        public double MetresPerPixelAt(System.Numerics.Vector3 world)
-        {
-            var transform = camera.GlobalTransform;
-            var depth = (new Godot.Vector3(world.X, world.Y, world.Z) - transform.Origin).Dot(-transform.Basis.Z);
-            return CameraProjection.MetresPerPixel(depth, camera.Fov, (int)camera.GetViewport().GetVisibleRect().Size.Y);
-        }
+        public double MetresPerPixelAt(System.Numerics.Vector3 world) => RoadToolNode.MetresPerPixelAt(camera, world);
     }
 }

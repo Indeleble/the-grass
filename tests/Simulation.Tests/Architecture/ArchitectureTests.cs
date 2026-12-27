@@ -82,6 +82,7 @@ public partial class ArchitectureTests
     private static readonly string[] ConfirmsATerraformingPlan =
     [
         "TheGrass.Simulation.World.Terraforming.TerraformingPlan",
+        "TheGrass.Simulation.World.Terraforming.TerraformingStroke",
         "TheGrass.Simulation.World.Terraforming.TerraformingAction",
         "TheGrass.Simulation.World.Terraforming.TerraformingForm",
         "TheGrass.Simulation.World.Terraforming.TerraformingPlanEvaluator",

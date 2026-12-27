@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
@@ -51,9 +50,7 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
         var plan = new TerraformingPlan(
             TerraformingAction.Excavate,
             TerraformingForm.Line,
-            [[game.Centre(bank), game.Centre(game.Step(bank, outward, TrenchCells))]],
-            TrenchWidthMm,
-            depth);
+            [new([game.Centre(bank), game.Centre(game.Step(bank, outward, TrenchCells))], TrenchWidthMm, depth)]);
 
         var command = game.Confirm(plan);
         var far = command.Area.MaxBy(target => game.Distance(bank, target.Cell)).Cell;

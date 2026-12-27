@@ -38,6 +38,7 @@ public partial class ValleyView : Node3D
     private ClockLabel _clockLabel = null!;
     private ToolSelectorBar _toolBar = null!;
     private RoadToolNode _roadTool = null!;
+    private RoadEditNode _roadEdit = null!;
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
     private PreviewWorker? _previewWorker;
@@ -66,6 +67,8 @@ public partial class ValleyView : Node3D
         // The selector sits at the bottom edge, centred: the corner at the top left is the clock's.
         _roadTool = new RoadToolNode();
         AddChild(_roadTool);
+        _roadEdit = new RoadEditNode();
+        AddChild(_roadEdit);
         _terrainTool = new TerrainToolNode();
         AddChild(_terrainTool);
         _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
@@ -185,14 +188,19 @@ public partial class ValleyView : Node3D
             new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused));
         var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
         var terrainPlan = new ToolPlan(BaseGameContent.DrawingTool(game.Content).MinTerrainPointSpacingMm);
-        var selector = ToolSelectorOf(roadsPlan, terrainPlan, controls);
+        var footbridge = game.Session.RoadPlanning.Rules.Footbridge?.TypeId;
+
+        // The slot of the selector, the feed and what is drawn share one controller of the marks (stories 140 and 145).
+        var edit = new RoadEditController(roadsPlan, game.Session.PlayerInbox, footbridge);
+        var editSight = new RoadEditSight(edit);
+        var selector = ToolSelectorOf(new RoadToolSlot(roadsPlan, editSight, edit), terrainPlan, controls);
         var trench = TrenchOptionsOf(game, terrainPlan);
         var capture = CaptureBuilderOf(game);
 
         // The terrain feed goes under the roads one, which applies each publication to the capture both share.
         var terrain = new TerrainTool(terrainPlan, trench, selector.Options(ToolKind.Terrain));
         var terrainFeed = TerrainToolFeedOf(game, terrain, _previewWorker, networkTap, capture);
-        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, terrainFeed, capture);
+        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, terrainFeed, capture, edit, () => selector.ActiveSubTool);
         var roadField = new ValleyRoadField(roads.Field, layout, view.RoadTilesPerFrameMax, _terrain);
         var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
         _feed = new ValleyTerrainFeed(roadsFeed, mirror, draw, water, roadField);
@@ -216,10 +224,12 @@ public partial class ValleyView : Node3D
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
         _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
         var magnet = RoadMagnetSetupOf(game, controls, () => networkTap.Network);
-        var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet);
+        var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet, () => edit.Marked.Count > 0);
         _roadTool.Attach(roadTool);
         _roadTool.DialogGuard = dialogGuard;
-        _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _toolBar.Panel);
+        _roadEdit.Attach(RoadEditSetupOf(game, roadTool, editSight, edit, footbridge));
+        _roadEdit.DialogGuard = dialogGuard;
+        _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _roadEdit, _toolBar.Panel);
         _terrainTool.Attach(TerrainToolSetupOf(game, ground, selector, terrain, terrainFeed, controls));
         _terrainTool.DialogGuard = dialogGuard;
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
@@ -275,16 +285,17 @@ public partial class ValleyView : Node3D
     // queries of the plan run in the worker of the valley. In a pause, a region the tool declares is published between
     // steps, without waiting for a step (story 018): that is the view the tap wraps.
     private static RoadToolFeed RoadToolFeedOf(
-        HostedGame game, ToolPlan plan, PreviewWorker worker, ISimulationView view, CaptureBuilder capture)
+        HostedGame game, ToolPlan plan, PreviewWorker worker, ISimulationView view, CaptureBuilder capture,
+        RoadEditController edit, Func<SubTool?> activeSubTool)
     {
         var world = game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(worker) };
         var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), world);
-        return new RoadToolFeed(view, capture, controller);
+        return new RoadToolFeed(view, capture, controller, edit, activeSubTool);
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
-    private static ToolSelector ToolSelectorOf(ToolPlan roadsPlan, ToolPlan terrainPlan, ConvertedControls controls) =>
-        new(roadsPlan, terrainPlan, controls.Catalogue.Profiles);
+    private static ToolSelector ToolSelectorOf(RoadToolSlot roads, ToolPlan terrainPlan, ConvertedControls controls) =>
+        new(roads, terrainPlan, controls.Catalogue.Profiles);
 
     // The limits and first values of the trench are those of the drawing tools data (story 088a).
     private static TrenchOptions TrenchOptionsOf(HostedGame game, ToolPlan plan)
@@ -344,7 +355,8 @@ public partial class ValleyView : Node3D
 
     // The plan is drawn with the pieces the rules of the roads cut it into (story 040), split at the side of a cell.
     private RoadToolSetup RoadToolSetupOf(
-        HostedGame game, TerrainHeightSampler ground, ToolSelector selector, ToolPlan plan, RoadMagnetSetup magnet)
+        HostedGame game, TerrainHeightSampler ground, ToolSelector selector, ToolPlan plan, RoadMagnetSetup magnet,
+        Func<bool> erasuresPending)
     {
         var layout = game.TerrainLayout;
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
@@ -354,7 +366,24 @@ public partial class ValleyView : Node3D
         return new RoadToolSetup(
             _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet,
             PlanViewOf(game), BaseGameContent.DrawingTool(game.Content).MagnetView,
-            BaseGameContent.DrawingTool(game.Content).TrenchView);
+            BaseGameContent.DrawingTool(game.Content).TrenchView, erasuresPending);
+    }
+
+    // Edit points with the camera, the ground and the network of the roads tool, and its keys with the same resolver.
+    private static RoadEditSetup RoadEditSetupOf(
+        HostedGame game, RoadToolSetup tool, RoadEditSight sight, RoadEditController edit, int? footbridgeTypeId)
+    {
+        var picking = new RoadEditPicking(
+            point => CursorGround.Under(tool.Camera, tool.Picker, tool.ReachM, point),
+            world => RoadToolNode.MetresPerPixelAt(tool.Camera, world),
+            BaseGameContent.DrawingTool(game.Content).MinSelectionRadiusPx,
+            game.Session.RoadPlanning.Rules.MinNodeSpacingMm,
+            footbridgeTypeId);
+        var input = new RoadEditInput(tool.Selector, sight, edit, picking);
+        return new RoadEditSetup(
+            input, sight, new RoadEditReason(tool.Selector, tool.Plan, edit, input), tool.Selector,
+            tool.Magnet.Network, tool.Magnet.Resolver, tool.Ground, new RoadShapePieces(game.RoadWorld.Shape),
+            tool.SampleStepM, tool.Look, tool.TextLook);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
