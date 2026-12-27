@@ -31,6 +31,7 @@ public partial class TerrainToolNode : Node3D
     private PlanDrawing _ghostDrawing = null!;
     private QueuedPlanMarks _queued = null!;
     private long _drawnQueue;
+    private int _planVersion;
     private Label _cursor = null!;
     private GodotInputAdapter _keys = null!;
     private TerrainToolSetup? _world;
@@ -126,6 +127,25 @@ public partial class TerrainToolNode : Node3D
         }
 
         _ruledPanel = open;
+        DropStaleDiscard(world, open);
+    }
+
+    // What the player was asked about discarding is not what would be discarded now: a turned down plan came back.
+    // The version is noted also while closed, so that opening the tool later closes nothing.
+    private void DropStaleDiscard(TerrainToolSetup world, bool open)
+    {
+        if (world.Plan.Version == _planVersion)
+        {
+            return;
+        }
+
+        _planVersion = world.Plan.Version;
+
+        // The dialog is shared: while another tool rules, the question on it is that tool's.
+        if (open)
+        {
+            world.Panel.CloseDiscard();
+        }
     }
 
     public override void _ExitTree()

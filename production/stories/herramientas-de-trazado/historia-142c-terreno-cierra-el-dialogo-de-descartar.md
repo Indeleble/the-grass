@@ -1,6 +1,6 @@
 # Historia 142c: En Terreno, el diálogo de descartar se cierra si vuelve un plano
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (117 y 142 integradas el 2026-12-27) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso (117 y 142 integradas el 2026-12-27) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Origen**: CA-H142-8 cierra este hueco en Caminos; el de Terreno queda igual
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 7 y 8 · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game · **Cambia la simulación**: no.
