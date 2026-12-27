@@ -36,11 +36,16 @@ public sealed class PlanPart
     {
         Class = partClass;
         Reasons = reasons;
+
+        // Sorted, so that the order in which an evaluator checks its rules does not change the fingerprint.
+        SortedCodes = ImmutableArray.CreateRange(reasons, reason => reason.Code).Sort(StringComparer.Ordinal);
     }
 
     public PlanPartClass Class { get; }
 
     public ImmutableArray<PlanReason> Reasons { get; }
+
+    internal ImmutableArray<string> SortedCodes { get; }
 }
 
 /// <summary>How much of an item, work included, the plan needs, in the base unit of that item.</summary>
@@ -52,12 +57,19 @@ public readonly record struct PlanCost(string ItemId, long Amount);
 /// </summary>
 public sealed class PlanEvaluation
 {
+    // Technical value: the version of the canonical form of the fingerprint. A change of what is written, or of
+    // what of it is compared, raises it.
+    private const int FingerprintVersion = 1;
+
+    // Scratch of each thread: previews are computed off the main one, and a fingerprint leaves no garbage.
+    [ThreadStatic]
+    private static CanonicalWriter? s_writer;
+
     private readonly List<PlanPart> _parts = [];
     private readonly List<PlanReason> _notes = [];
-    private readonly SortedDictionary<string, long> _costs = new(StringComparer.Ordinal);
 
-    // What of each total is shown but left out of the fingerprint.
-    private readonly Dictionary<string, long> _notCompared = new(StringComparer.Ordinal);
+    // A sorted list, unlike a sorted dictionary, is walked by index without allocating.
+    private readonly SortedList<string, Total> _costs = new(StringComparer.Ordinal);
 
     /// <summary>In the order of the plan.</summary>
     public IReadOnlyList<PlanPart> Parts => _parts.AsReadOnly();
@@ -65,7 +77,7 @@ public sealed class PlanEvaluation
     public IReadOnlyList<PlanReason> Notes => _notes.AsReadOnly();
 
     /// <summary>One total per item, in ordinal order of their ids.</summary>
-    public IReadOnlyList<PlanCost> Costs => _costs.Select(cost => new PlanCost(cost.Key, cost.Value)).ToList();
+    public IReadOnlyList<PlanCost> Costs => _costs.Select(cost => new PlanCost(cost.Key, cost.Value.Amount)).ToList();
 
     /// <summary>What the command of the plan carries so that its owner can tell the result changed
     /// (ADR-0016 D7); missing for a plan with no such check. It is not part of <see cref="Fingerprint"/>, which
@@ -88,15 +100,17 @@ public sealed class PlanEvaluation
         ArgumentOutOfRangeException.ThrowIfGreaterThan(notCompared, amount);
         if (amount > 0)
         {
-            _costs[itemId] = checked(_costs.GetValueOrDefault(itemId) + amount);
-            _notCompared[itemId] = _notCompared.GetValueOrDefault(itemId) + notCompared;
+            var total = _costs.GetValueOrDefault(itemId);
+            _costs[itemId] = new(checked(total.Amount + amount), total.NotCompared + notCompared);
         }
     }
 
     /// <summary>The hash of the structural part, with the writer and function of the state (ADR-0002 D11).</summary>
     public PlanFingerprint Fingerprint()
     {
-        var writer = new CanonicalWriter();
+        var writer = s_writer ??= new CanonicalWriter();
+        writer.Reset();
+        writer.Write(FingerprintVersion);
         WriteParts(writer);
         WriteCosts(writer);
         return new PlanFingerprint(writer.ComputeHash());
@@ -108,10 +122,8 @@ public sealed class PlanEvaluation
         foreach (var part in _parts)
         {
             writer.Write((byte)part.Class);
-            writer.WriteCount(part.Reasons.Length);
-
-            // Sorted, so that the order in which an evaluator checks its rules does not matter.
-            foreach (var code in part.Reasons.Select(reason => reason.Code).Order(StringComparer.Ordinal))
+            writer.WriteCount(part.SortedCodes.Length);
+            foreach (var code in part.SortedCodes)
             {
                 writer.Write(code);
             }
@@ -121,10 +133,14 @@ public sealed class PlanEvaluation
     private void WriteCosts(CanonicalWriter writer)
     {
         writer.WriteCount(_costs.Count);
-        foreach (var (itemId, amount) in _costs)
+        for (var i = 0; i < _costs.Count; i++)
         {
-            writer.Write(itemId);
-            writer.Write(amount - _notCompared[itemId]);
+            var total = _costs.GetValueAtIndex(i);
+            writer.Write(_costs.GetKeyAtIndex(i));
+            writer.Write(total.Amount - total.NotCompared);
         }
     }
+
+    /// <summary>The total of an item, and what of it is shown but left out of the fingerprint.</summary>
+    private readonly record struct Total(long Amount, long NotCompared);
 }
