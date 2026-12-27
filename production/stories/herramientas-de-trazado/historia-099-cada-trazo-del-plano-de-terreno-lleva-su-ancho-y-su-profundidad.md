@@ -78,7 +78,10 @@ Nada: `TerraformingPlan` no entra en el estado ni en el guardado; el comando y l
 - CA-H099-4 y 5: los tests anteriores pasan cambiando solo cómo construyen el plano. `ArchitectureTests` suma `TerraformingStroke` a lo que `Presentation` puede leer.
 
 **Decisiones propias**: `TerraformingStroke` es un `readonly record struct`; el dibujo (`TrenchMarks`) y el fantasma usan ya el ancho de su trazo, con su test.
-**Deuda**: ninguna EXACTA; TD-503 y TD-511 (misma carpeta) siguen sin cumplir su disparador.
+**Deuda**: ninguna EXACTA; TD-479, TD-503 y TD-511 (misma carpeta) siguen sin cumplir su disparador.
+
+## Revisión de código
+Pendiente de la revisión independiente (`previa-r928-099.md`), obligatoria antes de integrar. Esta sesión solo ha pasado los filtros sin modelo.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
