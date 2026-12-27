@@ -424,8 +424,6 @@ internal readonly record struct BuildFakeRoad(FakePlan Plan, PlanFingerprint See
 
 internal sealed class FakeRoadHandler(FakeRoadState state) : ICommandHandler<BuildFakeRoad>
 {
-    private static readonly ReasonCode ResultHasChanged = new(1);
-
     public List<bool> Answers { get; } = [];
 
     public CommandResult Validate(in BuildFakeRoad command, in CommandContext context)
@@ -436,7 +434,7 @@ internal sealed class FakeRoadHandler(FakeRoadState state) : ICommandHandler<Bui
 
         var matches = command.Seen.Matches(evaluation.Fingerprint());
         Answers.Add(matches);
-        return new CommandResult(matches, matches ? ReasonCode.None : ResultHasChanged);
+        return new CommandResult(matches, matches ? ReasonCode.None : RejectionReasons.ResultChanged);
     }
 
     public long Apply(in BuildFakeRoad command, in CommandContext context)
