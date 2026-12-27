@@ -162,9 +162,11 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Hecha | 087 |
 | 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Implementada | 088a, 087, 088c, 088d0, 097, 098, 100b |
 | 088d2 | [La subherramienta Muro arma, evalúa y confirma la presa](../stories/herramientas-de-trazado/historia-088d2-muro-libre-en-la-herramienta.md) | Presentation | Lógica | Lista | 088d, 100b |
-| 088d3 | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3-muro-libre-en-el-valle.md) | Game | UI | Bloqueada (088d2 y 097) | 088d2, 097 |
+| 088d3 | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3-muro-libre-en-el-valle.md) | Game | UI | Partida | 088d2, 097 |
+| 088d3a | [El perfil de la presa y sus teclas](../stories/herramientas-de-trazado/historia-088d3a-el-perfil-de-la-presa-y-sus-teclas.md) | Presentation | Lógica | Bloqueada (088d2) | 088d2 |
+| 088d3b | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3b-muro-libre-en-el-valle.md) | Game | UI | Bloqueada (088d3a) | 088d3a |
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Implementada | 050c |
-| 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3, 088d4) | 088d3, 088d4 |
+| 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3b, 088d4) | 088d3b, 088d4 |
 | 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Hecha | 088c |
 | 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Hecha | 098 |
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Hecha | 088c |
