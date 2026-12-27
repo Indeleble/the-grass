@@ -72,15 +72,18 @@ public partial class PlanDrawing : MeshInstance3D
 
     public override void _Process(double delta)
     {
-        if (_meshes is not null && _meshes.TryCollect(out var mesh))
+        // Not attached yet: there is nothing drawn to take or to widen.
+        if (_meshes is null)
+        {
+            return;
+        }
+
+        if (_meshes.TryCollect(out var mesh))
         {
             DrawMesh(mesh);
         }
 
-        if (_meshes is not null)
-        {
-            FollowScale();
-        }
+        FollowScale();
     }
 
     // Closing the tool or the game: what is asked is dropped, what runs is cancelled between its pieces and its token
