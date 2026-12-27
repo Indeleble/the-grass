@@ -66,6 +66,7 @@ Autorrevisión de la sesión r1017 (2026-12-27) sobre `6ffdc18ac`; la revisión 
 - El escritor es de cada hilo y se reinicia antes de escribir; `Fingerprint()` no se llama a sí misma mientras lo usa.
 - Los costes se recorren en orden ordinal de id, como antes; `PlanPart.Reasons` no cambia de orden.
 - El valor de la huella cambia, pero el hash del estado de la partida no.
+- Deuda: además de TD-205, TD-206 y TD-229, se paga TD-230 en un `refactor` aparte (el manejador falso de `PlanEvaluationTests` usa `RejectionReasons.ResultChanged`; 36 tests en verde).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
