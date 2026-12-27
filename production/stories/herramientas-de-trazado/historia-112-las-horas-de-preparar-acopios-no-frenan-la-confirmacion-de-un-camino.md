@@ -42,7 +42,7 @@ Con error: 3, Superado: 2, Total: 5
 ```
 Los dos que ya pasaban (CA-H112-2 y CA-H112-3) fijan lo que no debe cambiar.
 
-### Verde final
+**Verde final**
 - `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadStockpilePreparationTests" -m:1`: 7 pasan (incluida la frontera de `notCompared`, añadida después).
 - Rápidas, `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3190 pasan; Simulation 11010 pasan, 1 omitido, 0 fallan.
 - Lentas en Release: `Roads` 30 pasan; `Preview` no tiene ninguna.
