@@ -93,13 +93,25 @@ public sealed class ToolPlan : IToolPlanSlot
     internal string? PlacePoint(Mm2 point, Anchor anchor) => Place(point, anchor, default);
 
     // The one or two parts of a curve mode from the last point, which the click added as a single step. The join of
-    // two arcs is not a click: the node spacing is asked of the end alone.
+    // two arcs is not a click: the node spacing is asked of the end alone. An arc over half a turn has to be split
+    // before it gets here (ADR-0016 D3).
     internal string? PlaceCurve(FittedPart first, FittedPart? second, Anchor endAnchor)
     {
+        if (_content.Current.Count == 0)
+        {
+            throw new InvalidOperationException("A curve starts at the last point of the stroke in progress.");
+        }
+
         var end = second?.End ?? first.End;
         if (RefusalOf(end) is { } reason)
         {
             return reason;
+        }
+
+        CheckHalfTurn(_content.Current[^1], first);
+        if (second is { } next)
+        {
+            CheckHalfTurn(first.End, next);
         }
 
         var step = StepTo(first.End, second is null ? endAnchor : default, SpanOf(first));
@@ -252,6 +264,10 @@ public sealed class ToolPlan : IToolPlanSlot
     }
 
     private static PlanSpan SpanOf(FittedPart part) => new(part.Primitive, part.IsAdjusted);
+
+    // Called for its check alone: the limit of half the chord is written only there.
+    private static void CheckHalfTurn(Mm2 start, FittedPart part) =>
+        _ = ArcSampling.ChordCount(start, part.End, part.Primitive.SagittaMm);
 
     // The stroke in progress as it is: an area has the level in force until it is finished.
     private PlanStroke Current()

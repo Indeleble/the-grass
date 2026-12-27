@@ -16,7 +16,7 @@
 
 ## Criterios de aceptación
 - [x] CA-H051-1: `ToolOptions` guarda el modo en planta de Trazar (recto o curva; en curva, tangente o tres puntos), lo recuerda mientras dura la partida y empieza en recto. `[PREGUNTA: aplicada la recomendada: el modo libre queda fuera; las acciones lo saltan]`
-- [x] CA-H051-2: en curva tangente, cada clic añade con `ToolPlan.PlaceArc` el arco de `CurveModes.FromTangent` desde el último punto con la tangente de salida del tramo anterior; sin tangente previa es una recta. `[PREGUNTA: aplicada la recomendada: la primera curva se hace con tres puntos]`
+- [x] CA-H051-2: en curva tangente, cada clic añade con `ToolPlan.PlaceCurve` (el único camino para poner arcos; sustituye a `PlaceArc` de la 050 y conserva sus guardas) el arco de `CurveModes.FromTangent` desde el último punto con la tangente de salida del tramo anterior; sin tangente previa es una recta. `[PREGUNTA: aplicada la recomendada: la primera curva se hace con tres puntos]`
 - [x] CA-H051-3: en tres puntos, el primer clic tras el último punto arma el gesto (control) y el segundo pone el final con `CurveModes.ThreePoints`; uno o dos arcos, y un solo paso de deshacer; `TryCancelGesture()` suelta el gesto y devuelve verdadero; un clic sin punto bajo el cursor no lo completa. Sin solución no se pone nada.
 - [x] CA-H051-4: un arco más cerrado que el radio mínimo se guarda abierto al mínimo y marcado «ajustado».
 - [x] CA-H051-5: `RoadPlanController.ChunksOf` declara también los trozos por los que pasa un arco, no solo su cuerda.
