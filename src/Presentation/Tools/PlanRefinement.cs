@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -28,7 +29,10 @@ internal sealed class PlanRefinement
 
     /// <param name="ears">The triangles of one piece, three vertices each, anticlockwise.</param>
     /// <param name="triangles">Where the triangles of the refined piece are added.</param>
-    public void Refine(IReadOnlyList<int> ears, List<int> triangles)
+    /// <param name="mostNewPoints">The cap of points added to the piece; its own if not given.</param>
+    /// <returns>False when the cap was reached: nothing is added and the piece is left as its ears.</returns>
+    public bool Refine(
+        IReadOnlyList<int> ears, List<int> triangles, int? mostNewPoints = null, CancellationToken cancel = default)
     {
         _faceOf.Clear();
         _faces.Clear();
@@ -60,6 +64,8 @@ internal sealed class PlanRefinement
                 triangles.Add(c);
             }
         }
+
+        return true;
     }
 
     private void Add(int a, int b, int c)

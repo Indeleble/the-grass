@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Threading;
+
+// The cap of the refinement cannot be reached through the public surface.
+[assembly: InternalsVisibleTo("TheGrass.Presentation.Tests")]
 
 namespace TheGrass.Presentation.Tools;
 
