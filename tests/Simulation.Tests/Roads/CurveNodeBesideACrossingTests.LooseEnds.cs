@@ -111,17 +111,25 @@ public sealed partial class CurveNodeBesideACrossingTests
             var count = GameWith(plan).Live.Count();
             for (var first = 0; first < count; first++)
             {
-                for (var second = first + 1; second < count; second++)
+                // Fewer than one less where the deletion merges the two sections left at a node (story 143).
+                var left = AfterDeleting(plan, first).Live.Count();
+                for (var second = 0; second < left; second++)
                 {
-                    var game = GameWith(plan);
-                    var (one, other) = (game.Live.ElementAt(first).Id, game.Live.ElementAt(second).Id);
-                    Assert.True(game.Delete(one).Applied);
-                    AssertEveryJunctionIsDrawn(game);
-                    Assert.True(game.Delete(other).Applied);
+                    var game = AfterDeleting(plan, first);
+                    Assert.True(game.Delete(game.Live.ElementAt(second).Id).Applied);
                     AssertEveryJunctionIsDrawn(game);
                 }
             }
         }
+    }
+
+    private static CurveNodeGame AfterDeleting(RoadPlan plan, int section)
+    {
+        var game = GameWith(plan);
+        Assert.True(game.Delete(game.Live.ElementAt(section).Id).Applied);
+        AssertEveryJunctionIsDrawn(game);
+
+        return game;
     }
 
     // CA-H079b4-3: a corner drawn at the loose end leaves the crossing with no room, and a road in line with it does not.

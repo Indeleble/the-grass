@@ -253,7 +253,7 @@ public sealed class DeleteSegmentHandler(
 
     public long Apply(in DeleteSegmentCommand command, in CommandContext context)
     {
-        RoadEliminations.EndAll(network, orders, new(network, orders, terrain, rules), [command.Section]);
+        new SectionRemoval(network, orders, terrain, rules).EndAll([command.Section]);
         return 0;
     }
 }
@@ -279,8 +279,7 @@ public sealed class DismantleRoadHandler(
 
     public long Apply(in DismantleRoadCommand command, in CommandContext context)
     {
-        RoadEliminations.EndAll(
-            network, orders, new(network, orders, terrain, rules), LiveSectionsOf(command.Road));
+        new SectionRemoval(network, orders, terrain, rules).EndAll(LiveSectionsOf(command.Road));
         return 0;
     }
 
@@ -317,30 +316,6 @@ internal static class RoadEliminations
             RoadSectionState.Dismantling => false,
             _ => CanGiveUpOrder(network, orders, id),
         };
-    }
-
-    /// <summary>Ends the sections, and lays once those that shared banks or a junction with them. Only after
-    /// <see cref="CanEnd"/> accepts every one.</summary>
-    public static void EndAll(
-        RoadNetwork network, IRoadWorkOrders orders, RoadSectionsAgain again, IReadOnlyList<RoadSectionId> ids)
-    {
-        // With the works that were replacing them, which end too, whether they are among the sections or not.
-        var leaving = again.Leaving(
-        [
-            .. ids.SelectMany(id => new[] { id, network.ReplacementOf(id) }.OfType<RoadSectionId>())
-                .Distinct()
-                .Select(network.Section),
-        ]);
-        foreach (var id in ids)
-        {
-            // Ending one may already have ended another: the works that were replacing it.
-            if (network.HasLiveSection(id))
-            {
-                End(network, orders, id);
-            }
-        }
-
-        again.LayNeighbours(orders, leaving);
     }
 
     /// <summary>Only after <see cref="CanEnd"/>.</summary>

@@ -289,6 +289,7 @@ public sealed partial class NodeMergeTests
     }
 
     // CA-H143-7: a slanted road, whose nodes are off its line by the rounding, and sections of one road or of three.
+    // Both ends go one way: where they do not, the first of a pair is not that of the three, and its mode is gone with it.
     [Theory]
     [InlineData(0, 0, 0)]
     [InlineData(0, 1, 2)]
@@ -307,8 +308,8 @@ public sealed partial class NodeMergeTests
             var owners = new[] { first, second, third };
             for (var i = 0; i < owners.Length; i++)
             {
-                // Those of other roads go the other way.
-                var (from, to) = owners[i] == 1 ? (nodes[i + 1], nodes[i]) : (nodes[i], nodes[i + 1]);
+                // The one in the middle goes the other way.
+                var (from, to) = i == 1 ? (nodes[i + 1], nodes[i]) : (nodes[i], nodes[i + 1]);
                 game.Add(from, to, new(roads[owners[i]], PlanMode: modes[i]));
             }
 

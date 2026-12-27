@@ -111,6 +111,23 @@ public sealed partial class NodeMergeTests
         Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live).Id));
     }
 
+    // The first node looked at is between two sides of two vertices, which tell no curve until the other one goes.
+    [Fact]
+    public void TwoTeesOnACurve_InOneCommand_GiveTheCurveBackWhicheverNodeIsTheLowest()
+    {
+        var game = new NodeMergeGame();
+        var axis = game.AxisOf(game.Add(new TangentWalk(100_000, 100_000, 20).Chords(Flat, FlatChord, 8)));
+        var lowest = game.Tee(axis[7]);
+        var other = game.Tee(Halfway(axis[6], axis[7]));
+        Assert.All(
+            game.Live.Where(section => (section.Start == lowest.Node || section.End == lowest.Node) && section.Id != lowest.Branch),
+            section => Assert.Equal(2, game.AxisOf(section.Id).Length));
+
+        game.Delete(lowest.Branch, other.Branch);
+
+        Assert.Equal(axis, game.AxisOf(Assert.Single(game.Live, section => section.Road.Value == 1).Id));
+    }
+
     [Fact]
     public void TheOnlyNodeOfAShortCurve_Stays()
     {
