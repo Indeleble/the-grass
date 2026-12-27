@@ -1,7 +1,7 @@
 # Historia 032b: La orilla reverdece en pantalla
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (2026-12-27: 032 y 032c integradas; contrastada por r1003: 4 archivos, 5 si hay que bajar la cuota)
+> **Estado**: Implementada (2026-12-27: capturas tomadas, pendientes de la revisión del usuario; 5 archivos)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -52,7 +52,8 @@
 - src/Game/Terrain/Terrain3DView.cs (da al sombreador las texturas de la 032 y el aspecto)
 - src/Game/Valley/GreeneryLookConversion.cs (nuevo; de los datos de la 030b a lo que lee el sombreador)
 - src/Game/Valley/ValleyView.cs
-- data/game/terrain_view/terrain_view.jsonc (solo si hay que bajar la cuota)
+- src/Game/Terrain/TerrainGreeneryBinding.cs (nuevo; el enlace con el sombreador, ver «Notas de implementación»)
+- data/game/terrain_view/terrain_view.jsonc (solo si hay que bajar la cuota; no ha hecho falta)
 - Test: tests/Presentation.Tests/Terrain/GreeneryLookConversionTests.cs (nuevo)
 
 ## Casos de prueba
@@ -60,8 +61,59 @@ Preparación: partida con la semilla de prueba y la escena de los criterios. Qu�
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: captura con godot-mcp-runtime en `production/informes/evidencias/vegetacion-032b/` y revisión del usuario anotada.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~GreeneryLookConversionTests" -m:1` (commit `8a87b2544`, conversión que devuelve una tabla vacía): 7 de 9 fallan por aserción. Entre ellas:
+
+```
+LookOf_CoverBetweenTwoPoints_IsLinearBetweenThem(entry: 204, strength: 0,875)
+   Expected: 0,875
+   Actual:   0
+LookOf_NoView_IsRefused
+   Assert.Throws() Failure: No exception was thrown
+   Expected: typeof(System.ArgumentNullException)
+```
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3245 pasan; Simulation 11035 pasan y 1 omitido; 0 fallan. `dotnet format --verify-no-changes` limpio. Sin cambios en `src/Simulation`, `src/Content` ni `data/`: sin lentas, hash ni soak.
+
+**Cómo se han tomado las capturas.** `run_project` de godot-mcp-runtime pide una confirmación que sin usuario se cancela; no se ha desactivado. Se lanzó Godot desde la línea de órdenes (`--path src/Game --resolution 1920x1080 -s <guion temporal>`, fuera del repositorio), como las sondas de rendimiento y montaje 013. El guion escribe hierba de prueba **directamente en las texturas de la tarjeta** (no en la réplica) y usa una cámara propia a 45°. Celda de 2 m.
+
+**Qué debe mirar el usuario** (`production/informes/evidencias/vegetacion-032b/`). En las vistas con hierba: arriba a la izquierda verde, arriba a la derecha agostada, abajo a la izquierda verde rala (40 %), abajo a la derecha verde sobre seca, y a la derecha una franja diagonal de 3 m.
+| Captura | Qué mirar |
+|---|---|
+| `limo-150m-sin-hierba`, `limo-150m` | Altura normal: sin hierba se ve como antes; verde, agostada y desnudo se distinguen; la franja no hace dientes de sierra (criterios 1, 3 y 5) |
+| `limo-35m`, `cerca-10m` | De cerca: si los mechones y las hebras convencen o se ven borrosos o a cuadros |
+| `limo-150m-gris`, `arena-150m-gris`, `grava-150m-gris` | En gris, la hierba se distingue por la textura (criterio 6); en la grava es lo más débil |
+| `arena-150m`, `arena-40m`, `arena-150m-sin-hierba` | Arena (h 0,375): se reconoce el verde; la paja sobre arena es sutil (criterios 3 y 4) |
+| `grava-150m`, `grava-150m-sin-hierba` | Grava (h 0,125): se ve, muy tenue, sobre todo la rala (criterio 4, «se anota») |
+| `lejos-400m`, `lejos-3000m` | De lejos: la paja pasa a color plano; a 3 km la hierba de prueba son unos píxeles |
+
+**Sin verificar:**
+- Una zanja real con agua (criterio 5): la franja está pintada a mano; la escena real es la 039.
+- Parpadeo con la cámara en movimiento: solo hay imágenes fijas.
+- Arcilla: no había un parche cerca; es el mismo caso que el limo (h 1).
+- Criterio 7 (cambiar `data/` cambia lo que se ve): cubierto por el test de la conversión y el cableado; no se ha probado editando el dato en el juego.
+
+**Medidas** (RTX 4070 Laptop, binario del editor, 1920×1080, con otras sesiones abiertas):
+- Subida de un fotograma, en el hilo principal (32 bloques y `update_layer` de 2 capas de 2 MiB, imitado desde GDScript): mediana 0,20-0,22 ms, máximo 0,77 ms. Cabe en los 2 ms: **no se baja la cuota**. No mide la transferencia en el hilo de render ni el camino C# (`UploadGreenery`/`CommitGreenery`); en el juego, el de C# solo se ha ejecutado al construir.
+- Coste del pintado en GPU (mediana sin → con): 35 m 1,05 → 1,18 ms; 150 m 1,21 → 1,34 ms; 400 m 1,45 → 1,61 ms; 3 km 1,86 → 2,29 ms.
+- Las texturas de la 032 (`Texture2DArray` `Rg8`) se crean y se leen en el motor sin errores.
+
+**Revisión de `godot-shaders-specialist`** (032 y 032b juntas): ningún serio; 2 medios y 2 menores.
+- Cobertura sin filtrar de lejos (medio): con un píxel de más de una celda se promedian cuatro tomas.
+- La cuota por trozos no gobierna la subida, que es por capa (medio): medido arriba, cabe. Si algún día no cupiera, se baja `grass_regions_per_frame_max`, no `grass_uploads_per_frame_max`.
+- El recorte cambiaba la cobertura media con la distancia (menor): la irregularidad se limita al margen disponible.
+- El ruido se desvanece tarde (menor): sin cambios; en las imágenes fijas no se ve moteado. Depende de la comprobación en movimiento de «Sin verificar».
+
+**Decisiones propias** (`[PREGUNTA: aplicada la recomendada]`):
+- «Manda el verde» es por celda: una celda con algo de verde no dibuja su paja.
+- La cobertura se suaviza con una B-spline de 3×3 celdas: la franja en diagonal sale recta, y una de una sola celda pierde algo de intensidad en el centro.
+- Los tamaños y contrastes de los dos dibujos son constantes del sombreador, como las proporciones del ruido del camino. Colores y curva vienen de `data/`. Si se quieren en `data/`, es otra historia (esquema, migración y enlace).
+- Una sombra bajo mechones y hebras, para que la paja se vea sobre arena sin tocar los colores de `data/`.
+
+## Revisión de código
+Autorrevisión de `b5627fb30` (2026-12-27), tras `comprobar-antes-de-revisar.ps1` y `comprobar-deuda.ps1`. **Falta la revisión independiente antes de integrar.**
+- Capas: la conversión no usa Godot y tiene test; el enlace con el motor va en `TerrainGreeneryBinding`; la vista solo lee la réplica.
+- Sin reservas por fotograma: la tabla y la cola se crean al empezar.
+- `Terrain3DView` y `ValleyView.Start` siguen por encima de los umbrales orientativos (ya lo estaban).
+- Sombreador: con la B-spline son 9 lecturas por píxel de suelo, 36 de lejos, haya o no hierba; medido arriba.
 
 ## Dependencias
 - Depende de: 030b, 032.
