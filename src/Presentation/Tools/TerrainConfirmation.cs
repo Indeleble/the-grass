@@ -10,8 +10,8 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>
-/// Confirms the trench: revalidates it and sends its order, and gives the plan back if the owner turns it down (tools
-/// rules 4 and 8). The same pattern as <see cref="PlanConfirmation"/>, which is tied to the roads plan.
+/// Confirms a terrain plan: revalidates it and sends its order, and gives the plan back if the owner turns it down
+/// (tools rules 4 and 8). The same pattern as <see cref="PlanConfirmation"/>, which is tied to the roads plan.
 /// </summary>
 internal sealed class TerrainConfirmation(
     TerrainPlanController controller,
@@ -25,6 +25,9 @@ internal sealed class TerrainConfirmation(
     // The strokes of each order in the queue, so that a plan can come back; the ticket of each is at the same index.
     private readonly List<IReadOnlyList<PlanStroke>> _queued = [];
     private readonly List<CommandTicket> _queuedTickets = [];
+
+    // The plans turned down that are not back yet, in the order their orders were applied.
+    private readonly List<(IReadOnlyList<PlanStroke> Strokes, ReasonCode Reason)> _waiting = [];
     private Pending? _pending;
     private ConfirmationOutcome? _outcome;
     private long _ordersGiven;
@@ -82,6 +85,11 @@ internal sealed class TerrainConfirmation(
         if (_queued.Count > 0)
         {
             TakeBackSettledOrders();
+        }
+
+        if (_waiting.Count > 0)
+        {
+            ReturnWaiting();
         }
 
         if (_pending is not { } pending)
@@ -159,10 +167,34 @@ internal sealed class TerrainConfirmation(
                 continue;
             }
 
-            Plan.Return(strokes);
-            _outcome = new(ConfirmationResult.Returned, Plan.Version) { Reason = order.Reason };
+            _waiting.Add((strokes, order.Reason));
+            SayReturned(order.Reason);
         }
     }
+
+    // [PREGUNTA: aplicada la recomendada] An order has a single action, so a plan turned down does not join one of
+    // another sub-tool in the tool: it waits until the tool is empty. That departs from tools rule 8 only then.
+    private void ReturnWaiting()
+    {
+        var index = 0;
+        while (index < _waiting.Count)
+        {
+            var (strokes, reason) = _waiting[index];
+            if (Plan.HasContent && Plan.SubTool != strokes[0].SubTool)
+            {
+                index++;
+                continue;
+            }
+
+            _waiting.RemoveAt(index);
+            Plan.Return(strokes);
+            SayReturned(reason);
+        }
+    }
+
+    // Said when the order is turned down, and again when a plan that waited comes back.
+    private void SayReturned(ReasonCode reason) =>
+        _outcome = new(ConfirmationResult.Returned, Plan.Version) { Reason = reason };
 
     // Not the totals of the cost: the work includes preparing stockpiles, which depends on the room left in them (tools
     // rule 4). The fingerprint of the order holds the rest of the work, the cells, the volumes and the walls; compared

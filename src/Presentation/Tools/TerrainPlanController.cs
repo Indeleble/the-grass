@@ -33,9 +33,10 @@ public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOption
 }
 
 /// <summary>
-/// Joins what the terrain tool needs to show and confirm a trench (story 088b): it turns the strokes of the plan into a
-/// <see cref="TerraformingPlan"/>, evaluates it against the capture of the latest publication, keeps only the answer of
-/// the plan it has now, and confirms revalidating it (tools rules 4 and 8). It belongs to the view thread.
+/// Joins what the terrain tool needs to show and confirm a trench or a fill (stories 088b and 089b2): it turns the
+/// strokes of the plan into a <see cref="TerraformingPlan"/>, evaluates it against the capture of the latest
+/// publication, keeps only the answer of the plan it has now, and confirms revalidating it (tools rules 4 and 8), with
+/// any sub-tool: the button acts on the plan that is seen. It belongs to the view thread.
 /// </summary>
 public sealed class TerrainPlanController
 {
@@ -50,10 +51,6 @@ public sealed class TerrainPlanController
     private long _askedVersion = -1;
     private CaptureSignature _askedSignature;
     private bool _stale;
-    private TerraformingPlan? _askedPlan;
-
-    // The last answer of an older version looked at, and what it is worth for the plan of Version.
-    private (int Version, PreviewResult? Answer, PreviewResult? Carried) _carried;
 
     // The region declared for the plan and the one the last publication taken was built for.
     private ImmutableArray<int> _region = [];
@@ -84,18 +81,11 @@ public sealed class TerrainPlanController
 
     internal OrderTracker Orders { get; }
 
-    /// <summary>Only the excavation evaluates and confirms a plan until the other sub-tools come (089b, 088d).</summary>
-    private bool Excavates => _tool.Options.SubTool == SubTool.Excavate;
+    public bool HasEvaluatedPlan => !Strokes().IsEmpty;
 
-    /// <summary>The version of the plan the tool evaluates and declares; -1 with a sub-tool that has no plan.</summary>
-    internal int PlanStamp => Excavates ? Plan.Version : -1;
-
-    public bool HasEvaluatedPlan => Excavates && !Strokes().IsEmpty;
-
-    /// <summary>The answer to the plan as it is now, with any sub-tool: the plan is drawn also outside the excavation,
-    /// where it is not asked about again. Null while it is not here.</summary>
+    /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>
-        !Strokes().IsEmpty && _seen.Current is { } answer ? OfThePlanNow(answer) : null;
+        HasEvaluatedPlan && _seen.Current is { } answer && answer.Version == Plan.Version ? answer : null;
 
     /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
     public ConfirmationOutcome? Outcome => _confirmation.Outcome;
@@ -152,14 +142,11 @@ public sealed class TerrainPlanController
     public void Confirm()
     {
         Cancellation.Forget();
-        if (Excavates)
-        {
-            _confirmation.Confirm();
-        }
+        _confirmation.Confirm();
     }
 
-    /// <returns>The region of the plan, so that the replica receives it: the chunks of its band and of its widest
-    /// banks, and the margin of the capture around them. It also leaves it in the capture builder.</returns>
+    /// <returns>The region of the plan, so that the replica receives it: the chunks of its bands and areas and of its
+    /// widest banks, and the margin of the capture around them. It also leaves it in the capture builder.</returns>
     public ImmutableArray<int> DeclareRegion()
     {
         _ = Strokes();
@@ -168,17 +155,28 @@ public sealed class TerrainPlanController
         return _region;
     }
 
-    /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to dig.</summary>
-    internal TerraformingPlan? Assemble()
+    /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.</summary>
+    internal TerraformingPlan? Assemble() => PlanOf(Strokes());
+
+    /// <summary>The plan of some strokes, all of one sub-tool: a fill of areas or an excavation of lines; null with
+    /// none.</summary>
+    internal TerraformingPlan? PlanOf(IReadOnlyList<PlanStroke> strokes)
     {
-        var strokes = Strokes();
-        return strokes.IsEmpty
-            ? null
-            : new TerraformingPlan(
-                TerraformingAction.Excavate,
-                TerraformingForm.Line,
-                [.. strokes.Select(_tool.Trench.StrokeOf)]);
+        if (strokes.Count == 0)
+        {
+            return null;
+        }
+
+        return IsArea(strokes[0])
+            ? new(TerraformingAction.Fill, TerraformingForm.Area, [.. strokes.Select(AreaOf)])
+            : new(TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes.Select(_tool.Trench.StrokeOf)]);
     }
+
+    /// <summary>Only an area has a target level.</summary>
+    internal static bool IsArea(PlanStroke stroke) => stroke.Level is not null;
+
+    private static TerraformingStroke AreaOf(PlanStroke area) =>
+        new([.. area.Points], 0, area.Level.GetValueOrDefault());
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
     internal PreviewCapture LatestCapture()
@@ -194,33 +192,7 @@ public sealed class TerrainPlanController
     {
         _askedVersion = Plan.Version;
         _askedSignature = _capture.Signature(_chunks.AsSpan());
-        _askedPlan = Assemble()!;
-        _seen.Request(ToolId, Plan.Version, _askedPlan, LatestCapture());
-    }
-
-    // Leaving a sub-tool ends the stroke in progress: a new version of the plan that asks for the same work, and outside
-    // the excavation nothing asks again. Its answer is given for the version it is now; the same one while nothing
-    // changes, so that nothing is drawn again. In the excavation an older answer is not given: confirming would not
-    // accept it.
-    private PreviewResult? OfThePlanNow(PreviewResult answer)
-    {
-        if (answer.Version == Plan.Version)
-        {
-            return answer;
-        }
-
-        if (Excavates)
-        {
-            return null;
-        }
-
-        if (_carried.Version != Plan.Version || !ReferenceEquals(_carried.Answer, answer))
-        {
-            var sameWork = _askedPlan is { } asked && asked.Equals(Assemble());
-            _carried = (Plan.Version, answer, sameWork ? answer.ForVersion(Plan.Version) : null);
-        }
-
-        return _carried.Carried;
+        _seen.Request(ToolId, Plan.Version, Assemble()!, LatestCapture());
     }
 
     private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
@@ -245,45 +217,59 @@ public sealed class TerrainPlanController
         return true;
     }
 
-    // [PREGUNTA: aplicada la recomendada] A stroke of one point is not yet a polyline: it is not evaluated, so the
-    // first click does not show a plan that digs nothing. Its chunks are declared, to have them when the second comes.
+    // [PREGUNTA: aplicada la recomendada] What finishing would drop, a line of one point or an area too small, is not
+    // evaluated, so the first click does not show a plan that does nothing. Its chunks are declared, to have them when
+    // the next point comes.
     private ImmutableArray<PlanStroke> Strokes()
     {
         if (_strokesVersion != Plan.Version)
         {
             var seen = PlanConfirmation.StrokesSeen(Plan);
-            _strokes = [.. seen.Where(stroke => stroke.Points.Count > 1)];
+            _strokes = [.. seen.Where(Plan.WouldKeep)];
             _chunks = ChunksOf(seen);
             _strokesVersion = Plan.Version;
-
-            // A plan that was emptied, as when it is sent, is calculated again if it comes back.
-            if (_strokes.IsEmpty)
-            {
-                _askedPlan = null;
-            }
         }
 
         return _strokes;
     }
 
-    // The chunks along each segment of each stroke, widened by all a query may read around it: half the width of the
-    // widest band, of a stroke or of what is about to be drawn, the widest bank and one cell more, as the evaluator reads
-    // a cell before it sees that it is too far.
+    // All a query may read around the strokes: half the width of the widest band, of a stroke or of what is about to be
+    // drawn, the widest bank and one cell more, as the evaluator reads a cell before it sees that it is too far.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
         var widthMm = strokes.Max(stroke => stroke.Size?.WidthMm) ?? 0;
         var reach = _capture.ReachBeyondMargin((Math.Max(widthMm, _tool.Trench.WidthMm) / 2)
             + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm);
-        foreach (var points in strokes.Select(stroke => stroke.Points))
+        foreach (var stroke in strokes)
         {
-            for (var index = 0; index < points.Count; index++)
+            if (IsArea(stroke))
             {
-                ChunkBoxes.AddAlong(chunks, _world.Shape, points[Math.Max(0, index - 1)], points[index], reach);
+                AddBox(chunks, stroke.Points, reach);
+            }
+            else
+            {
+                AddAlong(chunks, stroke.Points, reach);
             }
         }
 
         return [.. chunks];
+    }
+
+    // An area is read inside too: the whole box around it.
+    private void AddBox(SortedSet<int> chunks, IReadOnlyList<Mm2> points, int reachMm)
+    {
+        var least = new Mm2(points.Min(point => point.X), points.Min(point => point.Z));
+        var most = new Mm2(points.Max(point => point.X), points.Max(point => point.Z));
+        ChunkBoxes.Add(chunks, _world.Shape, least, most, reachMm);
+    }
+
+    private void AddAlong(SortedSet<int> chunks, IReadOnlyList<Mm2> points, int reachMm)
+    {
+        for (var index = 0; index < points.Count; index++)
+        {
+            ChunkBoxes.AddAlong(chunks, _world.Shape, points[Math.Max(0, index - 1)], points[index], reachMm);
+        }
     }
 
     // What a query reads when there is no capture: the evaluator reads the ground first and fails with the reason.

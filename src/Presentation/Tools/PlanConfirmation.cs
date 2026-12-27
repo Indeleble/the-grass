@@ -25,7 +25,8 @@ public enum ConfirmationResult
     /// <summary>The query of the revalidation failed.</summary>
     QueryFailed,
 
-    /// <summary>An order was turned down or withdrawn and its plan is back in the tool.</summary>
+    /// <summary>An order was turned down or withdrawn: its plan is back in the tool, or waits for it to be empty
+    /// (terrain).</summary>
     Returned,
 }
 
