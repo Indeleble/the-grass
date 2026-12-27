@@ -15,6 +15,12 @@
 
 **Qué debe mirar el usuario**: que se entiende sin color que la esquina se ha cambiado; que la línea (de 1 px, en ámbar oscuro) se ve a la distancia de trabajo, dentro y fuera de la pieza; que no tapa los textos; que, junto a una parte ajustada, el texto y el icono del imán quedan encima de los guiones; y, con vista lejana (más de 0,25 m por píxel), si el hueco aún se distingue.
 
+**Capturas de CA-H041-4** (r944, 2026-12-27, semilla 1; pendientes de la revisión del usuario), en `production/informes/evidencias/herramientas-de-trazado-041b/`:
+- `01-quiebros-90-y-45.png`: el trazo entero.
+- `02-quiebro-90-cerca.png`: la esquina de 90° de cerca. El quiebro de 45° también se ve en la 01; en la 02 lo tapa el panel.
+
+No están capturados el texto e icono del imán junto a los guiones ni la vista lejana (más de 0,25 m por píxel).
+
 ## [PREGUNTA: aplicada la recomendada]
 Guion de 0,5 m y hueco de 0,25 m.
 

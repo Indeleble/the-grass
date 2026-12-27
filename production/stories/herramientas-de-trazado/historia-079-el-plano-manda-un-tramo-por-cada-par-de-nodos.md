@@ -141,7 +141,15 @@ El p95 de la geometría se dobla, como avisaba «Coste», y la malla mejora.
 - El imán lee también el trazo en curso ya redondeado, no el dibujado (`FittedPlan.AlongTheClosest`).
 - Un trazo cuyo final toca su propio principio se une a él con una T, como a otro camino: ya son tramos distintos (`EndThatTouchesTheStartOfItsOwnStroke_MakesATWithIt`). La regla 11, «Unión de extremos», habla de «otro camino».
 
-**Captura pendiente (CA-H079-9)**: no se ha abierto el juego. Qué debe mirar el usuario está en el criterio.
+**Capturas de CA-H079-9** (r944, 2026-12-27, semilla 1; pendientes de la revisión del usuario), en `production/informes/evidencias/herramientas-de-trazado-079/`:
+- `01-plano-quiebros-curvas-y-anillo.png` y `02-construido.png`: quiebros de 90°, 45° y 30°, dos curvas seguidas con recto corto, cadena de tres giros de 20° (abajo, en el centro) y anillo.
+- `03-construido-curvas-cerca.png`: las curvas de cerca.
+- `04-editar-una-curva-seleccionada.png`: en Editar, una de las dos curvas seguidas seleccionada sola.
+- `05-plano-cruces-90-y-35.png` y `06-construido-cruces-90-y-35.png`: a la izquierda el lazo a 90°; a la derecha el cruce a 35°, hecho con dos trazos. La curva queda a unos 2 m del cruce (puesta a ojo, sin medir).
+
+No están capturados el borrado de curvas, la selección conjunta de la cadena de 20° (P6b) ni el nodo del clic sin giro (P1).
+
+**Visto al capturar, sin diagnosticar**: en 02, 03 y 06 salen manchas rojizas difusas en el terreno junto a las curvas y los tramos en diagonal construidos; en 05 el texto «Se puede construir» se monta sobre «Ajustado».
 
 ## Revisión de código
 Fecha: 2026-12-26 · Veredicto: APPROVED (autorrevisión; falta la revisión independiente previa a integrar) · Archivos: FittedPlan, RoadPlanAssembler, PlanEndGroups, RoadPlanJunctions, SectionEnds
