@@ -67,7 +67,7 @@ public sealed class TerrainPlanController
         _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
         var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
         _confirmation = new TerrainConfirmation(this, _seen, revalidation, world.Evaluator);
-        Cancellation = new TerrainOrderCancel(orders);
+        Cancellation = new TerrainOrderCancel(orders, () => _confirmation.IsRevalidating);
     }
 
     public ToolPlan Plan => _tool.Plan;
@@ -275,6 +275,8 @@ internal sealed class TerrainConfirmation(
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _queued;
 
     public long QueuedVersion { get; private set; }
+
+    public bool IsRevalidating => _pending is not null;
 
     public ConfirmationOutcome? Outcome => _outcome is { } outcome && outcome.PlanVersion == Plan.Version ? outcome : null;
 
