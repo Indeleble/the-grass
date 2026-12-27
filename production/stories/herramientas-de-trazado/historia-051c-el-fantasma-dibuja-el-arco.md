@@ -15,8 +15,8 @@
 - [ ] Armar o soltar el gesto y cambiar de modo, con el cursor quieto, rehacen el fantasma: `ArmedControl` y el modo entran en `GhostInputs` (no cambian `ToolPlan.Version`; previa r1038 de la 051).
 - [ ] Una curva que se sale del mapa no tiene fantasma, con el mismo `RoadCurves` (límites y `CurveArea.Holds`) que el clic (CA-H048-6, previa r1042 de la 048).
 
-## Archivos (5)
-`src/Presentation/Tools/RoadToolInput.cs`, `RoadMagnetCursor.cs`, `PlanMarkModel.cs`, `PlanGhost.cs`, `src/Game/Valley/ValleyTools.cs` (donde nace el fantasma; hoy `RoadCurves` solo llega a `RoadToolNode`).
+## Archivos (6)
+`src/Presentation/Tools/RoadToolInput.cs`, `RoadMagnetCursor.cs`, `PlanMarkModel.cs`, `PlanGhost.cs`, `MagnetAnnouncement.cs` (añadido al arreglar la previa), `src/Game/Valley/ValleyTools.cs` (donde nace el fantasma; hoy `RoadCurves` solo llega a `RoadToolNode`).
 
 ## Dependencias
 051. En serie por `PlanMarkModel.cs` con 041, y por `RoadToolInput.cs` con 111 y 048b.
@@ -33,13 +33,22 @@ Con error: 11, Superado: 0
 ```
 **Verde final** (2026-12-27): `PlanGhost*` 23 de 23 (11 de `PlanGhostCurveTests`); rápidas de `TheGrass.sln` en verde (Presentation 3341, Simulation 11037 y 1 omitida); build de la solución con 0 advertencias. La prueba de «tres puntos sin control» se corrigió en un commit de test posterior: el ensamblador redondea la esquina de un plano recto, así que se compara con el plano y no con sagita 0.
 
+Matiz del fallo inicial (previa r1044): el caso «tres puntos sin control», con la prueba ya corregida, pasaría sin implementar nada; de los 11 fallos, 10 valen como prueba.
+
+**Arreglos de la previa** (`previa-r1044-051c.md`): fallo inicial de `PlanGhostCurveTests` y `RoadMagnetCursorTests`, 10 de 52 por aserción (3 fantasmas sobre el último punto: `Assert.Null() Failure: Value is not null`; 7 anuncios: `Actual: MagnetAnnouncement { Join = Extend … }`). Los casos del final movido y del ancla conservada o perdida son de cobertura (hallazgo 3) y ya pasaban. Verde: `PlanGhost*`, `*Magnet*` y `RoadToolInput*`, 234 de 234; rápidas de `TheGrass.sln` en verde (Presentation 3352, Simulation 11037 y 1 omitida).
+1. Sobre el último punto, sin gesto armado, no hay fantasma (tampoco en recto).
+2. El anuncio solo sale si el clic puede unir: no en el último punto, no cuando el clic arma el control y, en curva, solo si los arcos acaban en el punto del imán. El cruce se busca sobre el eje de lo que se añade.
+3. Comparados con el clic el final movido y el ancla; los dos casos cercanos exigen que no haya fantasma.
+4. El eje del arco sale de `SpanCrosses.AxisOf` sobre el tramo añadido.
+
 ## Revisión de código
 Autorrevisión de la sesión (2026-12-27); falta la independiente previa a integrar.
 - Arquitectura: `Presentation` y el cableado de `ValleyTools`; el clic y el fantasma piden los arcos a la misma `CurveDrawing.FitTo`. Sin números de diseño.
 - Regresión: en recto el fantasma añade el mismo tramo de siempre; los tests de `PlanGhostTests` no cambian.
 - CA-5: armar o soltar entra en las entradas del cursor y del fantasma (`ArmedControl`); el cambio de modo sube además `ToolPlan.Version` a través de `ToolPlan.Adjust`.
 - TDD: test antes que implementación.
-- 5 archivos de producción; `RoadCurves` no se unifica en `RoadToolSetup` (no cabía).
+- 6 archivos de producción; `RoadCurves` no se unifica en `RoadToolSetup` (la previa lo da por aceptable).
+- Independiente previa (r1045): 4 hallazgos, arreglados en la rama; falta su repaso.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
