@@ -1,7 +1,7 @@
 # Historia 088d2: La subherramienta Muro arma, evalúa y confirma la presa
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (solo por la 088d; la 100b está Hecha. Contrastada por r1003 el 2026-12-27 contra `main` `5ca75e99c`: 4 archivos, 5 si hace falta `TrenchMarks.cs`; recontar al integrar la 088d)
+> **Estado**: Lista (2026-12-27: 088d integrada; la sesión recuenta los archivos al empezar; la 100b está Hecha. Contrastada por r1003 el 2026-12-27 contra `main` `5ca75e99c`: 4 archivos, 5 si hace falta `TrenchMarks.cs`; recontar al integrar la 088d)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M

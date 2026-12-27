@@ -161,7 +161,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Game | Visual | Hecha | 097, 089b3 |
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Hecha | 087 |
 | 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Implementada | 088a, 087, 088c, 088d0, 097, 098, 100b |
-| 088d2 | [La subherramienta Muro arma, evalúa y confirma la presa](../stories/herramientas-de-trazado/historia-088d2-muro-libre-en-la-herramienta.md) | Presentation | Lógica | Bloqueada (088d y 100b) | 088d, 100b |
+| 088d2 | [La subherramienta Muro arma, evalúa y confirma la presa](../stories/herramientas-de-trazado/historia-088d2-muro-libre-en-la-herramienta.md) | Presentation | Lógica | Lista | 088d, 100b |
 | 088d3 | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3-muro-libre-en-el-valle.md) | Game | UI | Bloqueada (088d2 y 097) | 088d2, 097 |
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Implementada | 050c |
 | 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3, 088d4) | 088d3, 088d4 |
