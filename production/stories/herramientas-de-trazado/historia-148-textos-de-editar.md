@@ -1,6 +1,6 @@
 # Historia 148: Los motivos de Editar junto al cursor, en los dos idiomas
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (espera a que la 140 esté integrada) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: partida de la 141 (previa r913-140, M1: con el cableado de Trazar salía en 6 archivos)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15 · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna · **Cambia la simulación**: no.
@@ -23,7 +23,9 @@ La 140 (dice cuándo sale cada motivo). La 141 depende de esta.
 Sin impacto esperado.
 
 ## Evidencias
-_(pendiente)_
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolPanelTextsTests" -m:1` → 8 fallan, 30 pasan.
+- Las seis claves: `'tools.edit.whole_road' has no text in 'en'.` (igual las otras cinco).
+- `TheReasonOfAWholeRoad_SaysSectionBySectionAndToClick`: `Assert.Contains() Failure: Sub-string not found · Not found: "section"` (y `"tramo"`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
