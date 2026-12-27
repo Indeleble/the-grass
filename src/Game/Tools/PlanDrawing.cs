@@ -16,11 +16,19 @@ namespace TheGrass.Game.Tools;
 /// <param name="Worker">Where the triangles are worked out: the one of the valley, which stops with the game.</param>
 /// <param name="Look">How the plan looks, from data/.</param>
 public sealed record PlanDrawingSetup(
-    TerrainHeightSampler Ground, float StepM, ITextCatalogue Catalogue, IPreviewWorker Worker, PlanViewParameters Look);
+    TerrainHeightSampler Ground, float StepM, ITextCatalogue Catalogue, IPreviewWorker Worker, PlanViewParameters Look)
+{
+    /// <summary>
+    /// The pieces may overlap (those of the terrain, story 101), so where they do only one fill is seen. Those of a
+    /// road never overlap.
+    /// </summary>
+    public bool FillsBlendOnce { get; init; }
+}
 
 /// <summary>
 /// The plan of a road on the ground (stories 018a-1, 018a-2 and 040): the pieces the simulation partitions the plan
-/// into, as triangles that do not overlap, so the transparency is constant, with one border per edge outside, resting
+/// into, as triangles that do not overlap, so the transparency is constant (those of the terrain may overlap, and
+/// their fills blend each pixel once, story 101), with one border per edge outside, resting
 /// on the relief. Each piece has the pattern and the colour of the class of its part, and each part a text over it
 /// with its class and its reasons, so validity is never only a colour; over an adjusted one, what the player drew
 /// stays as a dashed line (story 041b). It is rebuilt only when the plan or what it shows changes, never every frame.
@@ -104,7 +112,7 @@ public partial class PlanDrawing : MeshInstance3D
     {
         var (ground, stepM, catalogue, worker, view) = setup;
         _view = view;
-        _materials = new PlanMaterials(view);
+        _materials = new PlanMaterials(view, setup.FillsBlendOnce);
         _meshes = new PreviewLane<DrawnMeshes>(worker);
         _catalogue = catalogue;
         _ground = ground;

@@ -2,9 +2,19 @@
 
 Revisor: r986, solo lectura, 2026-12-27. Diff `main...sesion/r983-085`, punta `b5709db4f`. Sin compilar ni pasar tests: build y baterías son los que declara la ficha. Pasados: `comprobar-historia.ps1` (sin problemas) y `comprobar-deuda.ps1` (ninguna deuda abierta tocada). No pasados: `comprobar-premisas.ps1` ni `comprobar-antes-de-revisar.ps1` (este compila); la ficha tampoco dice que la sesión los pasara.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 0 (lo solucionable son los dos hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+## Repaso (r989, 2026-12-27, `b5709db4f..6957249ad`)
+Solo lectura, sin compilar ni pasar tests: los resultados son los que declara la ficha (rápidas con 0 fallos, build y formato limpios). La mezcla de `main` solo trae documentos de `production/`.
+- **Hallazgo 1, cerrado.** `CameraController.FlyTo` ignora la petición si `GestureRecognizer.IsDragging`, y `CameraNode.FlyTo` pasa por ahí; no queda otro vuelo que lo rodee, salvo el salto inicial al montar. La petición se descarta, no se aplaza, como pide la especificación. Con el botón pulsado sin mover sí vuela, y no hay salto después: el punto agarrado se calcula al empezar el arrastre, con la vista de ese momento. Tests con los dos botones, durante el arrastre y tras soltar.
+- **Hallazgo 2, cerrado.** `ProblemView` vuela también con `Differs` si hay posición, que las dos herramientas rellenan con la primera diferencia. CA-H085-4 está corregido y su `[PREGUNTA]`, retirada. Marcar la diferencia sigue en la fila pendiente de la épica («Llevar la vista, lo que falta»).
+- **TDD**: `9802070f2` (tests) va antes que `5fcda88fd`, con fallos de aserción anotados. 6 archivos de producción, dentro del límite.
+- **Sin probar en el juego**: los dos arreglos; lo dice la ficha.
+- **Para la principal**: el usuario ya aceptó la captura, pero la casilla de CA-H085-5 sigue sin marcar y dice «pendientes del usuario»; actualizarla al cerrar. Siguen en el worktree `r983-085` los archivos sin seguimiento de Godot.
+
+Lo que sigue es la revisión original de r986, sobre `b5709db4f`; sus dos hallazgos están cerrados.
 
 El caso normal funciona: un plano en rojo lleva la vista a su primera parte, una vez por confirmación. Los dos hallazgos salen de leer el código contra las especificaciones aprobadas; no los he reproducido en el juego.
 

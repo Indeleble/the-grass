@@ -257,11 +257,23 @@ public class PlanPieceMeshTests
             Assert.InRange(covered, expected - (2 * Perimeter(pieces)), expected + (2 * Perimeter(pieces)));
         }
 
-        for (var first = 0; first < triangles.Count; first++)
+        AssertNoOverlaps(triangles, label);
+    }
+
+    // Swept by their west ends: only triangles whose spans along x cross can share a point, so large meshes are quick.
+    private static void AssertNoOverlaps(List<PlanPointMm[]> triangles, string label)
+    {
+        var swept = triangles
+            .Select(points => (Points: points, West: points.Min(point => point.X), East: points.Max(point => point.X)))
+            .OrderBy(triangle => triangle.West)
+            .ToList();
+        for (var first = 0; first < swept.Count; first++)
         {
-            for (var second = first + 1; second < triangles.Count; second++)
+            for (var second = first + 1; second < swept.Count && swept[second].West < swept[first].East; second++)
             {
-                Assert.False(Overlap(triangles[first], triangles[second]), $"Triangles {first} and {second} overlap {label}");
+                Assert.False(
+                    Overlap(swept[first].Points, swept[second].Points),
+                    $"Triangles {string.Join(' ', swept[first].Points)} and {string.Join(' ', swept[second].Points)} overlap {label}");
             }
         }
     }

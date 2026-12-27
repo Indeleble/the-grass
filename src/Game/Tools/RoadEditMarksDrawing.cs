@@ -194,6 +194,9 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private readonly List<Label3D> _labels = [];
         private readonly int _maxEdgeMm;
         private IReadOnlyList<RoadShape> _drawn = [];
+
+        // Kept for a new scale: only the widths and the height change with it, not the triangles.
+        private PlanMesh _pieces = PlanMesh.Empty;
         private bool _textVisible;
         private double _scale = 1;
 
@@ -232,6 +235,7 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
 
             _drawn = shapes;
+            _pieces = PiecesMesh();
             BuildMesh();
             PlaceTexts();
         }
@@ -253,20 +257,26 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
         }
 
+        // A look with no fill draws only the border, so nothing is refined inside its pieces.
+        private PlanMesh PiecesMesh()
+        {
+            var pieces = _setup.Pieces.Of(_drawn);
+            return _fill is null ? PlanPieceMesh.EarsOnly(pieces, _maxEdgeMm) : PlanPieceMesh.Of(pieces, _maxEdgeMm);
+        }
+
         private void BuildMesh()
         {
             _mesh.ClearSurfaces();
-            var mesh = PlanPieceMesh.Of(_setup.Pieces.Of(_drawn), _maxEdgeMm);
-            // Lifted more as the outlines widen: with vertices only at its edges, a wide band would sink into convex
+            // Lifted more as the outlines widen: with vertices only at its edges, a wide outline would sink into convex
             // ground. The fill goes at their height, or from a slanted camera the outline would show on one side only.
             // With no outline nothing is rebuilt on a new scale, so the height is the fixed one.
             var liftM = (float)(LiftOverGroundM * (_outlines.Length > 0 ? _scale : 1));
-            foreach (var part in mesh.Parts)
+            foreach (var part in _pieces.Parts)
             {
-                DrawFill(mesh, part.Triangles, liftM);
+                DrawFill(_pieces, part.Triangles, liftM);
                 foreach (var (widthM, material) in _outlines)
                 {
-                    DrawOutline(mesh, part.BorderLines, (float)(widthM * _scale), liftM, material);
+                    DrawOutline(_pieces, part.BorderLines, (float)(widthM * _scale), liftM, material);
                 }
             }
         }

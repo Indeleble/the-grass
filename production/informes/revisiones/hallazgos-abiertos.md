@@ -252,7 +252,7 @@ Informe: `previa-r464-caminos-040.md` (rama `sesion/r464-caminos-040`, sin integ
 | m3 | El test de propiedad no cubre aristas partidas (el caso del valle) | menor | arreglo en r464 | Cerrado (repaso r475, `PlanPieceMeshTests.cs`) |
 | m4 | `AddVertex` toma la posición local del nodo como si fuera del mundo | menor | arreglo en r464 con test | Cerrado (`PlanDrawing.cs:134`) |
 | m5 | Cada clic reconstruye la malla dos veces enteras | menor | historia 059 | Cerrado (059 integrada: `PlanPieceMesh.cs:85`, `PlanMeshCache`) |
-| m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Descartado (repaso r475: pide otro algoritmo; queda en «qué debe mirar», un cruce en ladera) |
+| m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Cerrado (101b, 2026-12-27: la malla se parte también por dentro) |
 | r1 (repaso de r464) | El test del corte que falla (`PlanMarkModelTests.cs:322-336`) no comprueba el «una vez por versión» ni el reintento: la segunda lectura sale de la caché del modelo | menor | arreglo solo de test en r464 | Cerrado (4445950e, APROBADA) |
 
 ## Previa de caminos 059 (r479, 2026-12-20)
