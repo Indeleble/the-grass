@@ -2,8 +2,10 @@
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1025-previa-r1024 (solo lectura, Opus) · **Diff**: `main...sesion/r1024-geo025` hasta `b3b73d246`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+**Repaso corto de la principal** (2026-12-27, `ce714a4b0` y `9c8c9397a`): test del borde exacto (6 250 / 6 249 mm) y texto de `MaxReachMm`; CurveModes 64/64 según la sesión.
 Deuda solucionable pendiente: 0
 
 El código hace lo que pide la historia y no se ha visto ningún resultado erróneo con límites reales. Quedan dos menores, de un test y un comentario: caben en la vía corta.
