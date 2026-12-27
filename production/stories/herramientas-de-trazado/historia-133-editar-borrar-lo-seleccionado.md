@@ -20,9 +20,9 @@ Entrada: la selección de la 131 y la red publicada. Nada se envía hasta confir
 - [x] CA-H133-6 (lo que no se puede): si entre los tramos hay uno `Dismantling` o una pasarela terminada (`Built`, `Cut` o `BeingReplaced`), no se raya ninguno y devuelve el motivo. Una pasarela sin terminar y un tramo en reemplazo que no es pasarela sí se rayan (`RoadEliminations.CanEnd`). Si la orden de un tramo no se puede soltar lo decide la simulación al aplicar (CA-9).
 - [x] CA-H133-7 (el orden no cuenta): el comando es el mismo en los dos órdenes en: (a) una unión de tres ramas y una de ellas; (b) dos uniones vecinas; (c) los ramales de dos T del mismo camino. Test además con la simulación: misma red final.
 - [x] CA-H133-8 (pasos): cada marca que añade algo es un paso de deshacer y rehacer; la que no añade nada, no. Descartar las quita todas.
-- [x] CA-H133-9 (confirmar): envía un `DeleteSegmentsCommand` con lo rayado, por id ascendente, y deja el plano sin marcas. Si se rechaza, vuelven como un paso las que siguen vivas y se da el motivo, también si no queda ninguna.
+- [x] CA-H133-9 (confirmar): envía un `DeleteSegmentsCommand` con lo rayado, por id ascendente, y deja el plano sin marcas. Si se rechaza, vuelven como un paso las que siguen vivas y aún se pueden borrar (CA-6), y se da el motivo, también si no queda ninguna.
 - [x] CA-H133-10 (en cola): mientras la orden está en cola, sus tramos se dan como «en cola» y marcarlos otra vez no añade nada.
-- [x] CA-H133-11 (la red cambia): un tramo marcado que ya no está vivo en una publicación nueva deja de estarlo y se da un aviso; nunca en silencio. Un tramo nuevo en un nodo marcado no se raya solo.
+- [x] CA-H133-11 (la red cambia): un tramo marcado que en una publicación nueva ya no está vivo, o ya no se puede borrar (CA-6), pierde la marca y se da un aviso; nunca en silencio. Un tramo y su obra nueva cuentan como una sola marca perdida, y la obra que se cancela o pasa a otra mientras el tramo sigue marcado no cuenta. Un tramo nuevo en un nodo marcado no se raya solo; la obra en cola (CA-10) tampoco vuelve a rayarse.
 - [x] CA-H133-12: con trazos sin confirmar no se marca y se da el motivo.
 
 ## Preguntas abiertas
@@ -58,6 +58,9 @@ El clic, el resaltado y el rayado (140, 141); los botones y el diálogo (145, 14
 - Build sin avisos; `dotnet format --verify-no-changes` limpio en los archivos de la historia.
 - Criterios, en `RoadEditMarksTests` salvo que se diga: CA-1 `ASection_…`; CA-2 `AnEndNode_…`, `AJunction_…`; CA-3 `ANodeOfTwoBranches_…`; CA-4 `AWholeRoad_…`; CA-5 `AnEndWithASectionBeingReplaced_…`, `ANodeOfTwoBranchesWithOneBeingReplaced_…`, `ASectionBeingReplacedAndItsWorks_…`; CA-6 `ASectionThatCannotEnd_…`, `AFootbridgeNotFinished_…`; CA-7 `RoadEditControllerTests.TheCommand_…` y `RoadEditMarksOverTheNetworkTests`; CA-8 `EachMarkThatAddsSomething_…`, `AMarkThatAddsNothing_…`, `Clear_…`; CA-9 `RoadEditControllerTests.Confirm_…`, `AnOrderTurnedDown_…`; CA-10 `WhatIsInTheQueue_…`, `RoadEditControllerTests.WhileTheOrderIsQueued_…`; CA-11 `AMarkedSectionThatIsOver_…`, `ANewSectionAtAMarkedNode_…`; CA-12 `RoadEditControllerTests.WithStrokesNotConfirmed_…`.
 - Deuda: ninguna abierta en los archivos tocados (`comprobar-deuda.ps1`).
+**Arreglos de la revisión previa** (2026-12-27, `previa-r908-133.md`: M1, m1 y m2):
+- Fallo inicial (`47a5b9cfc`), 9 de 62 en `RoadEditMarksTests` y `RoadEditControllerTests`: M1 `Expected: 1 · Actual: 0` y `Expected: [1, 2, 3] · Actual: [1, 2, 3, 4]`; m1 `Expected: [2] · Actual: [2, 3]`; m2 `Expected: 1 · Actual: 2` y `Expected: 0 · Actual: 1`.
+- Verde final: `Tools` de Presentation (rápidas), 816 pasan; rápidas de la solución: Presentation 2.720 y Simulation 10.604 (1 omitido), ningún fallo. `dotnet format --verify-no-changes` limpio en los archivos tocados.
 
 ## Revisión de código
 Fecha: 2026-12-27 · Veredicto: autorrevisión sin defectos abiertos; falta la independiente · Archivos: los tres de producción y los de test

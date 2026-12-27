@@ -73,8 +73,13 @@ public sealed class RoadEditMarks(int? footbridgeTypeId)
         return EraseRefusal.None;
     }
 
-    /// <summary>Marks again, as one step, those that are still live.</summary>
-    public void Return(IEnumerable<long> sections) => Add(StillLive(sections));
+    /// <summary>Marks again, as one step, those that are still live and can still be erased.</summary>
+    /// <param name="queued">The sections of the orders still in the queue.</param>
+    public void Return(IEnumerable<long> sections, IReadOnlyCollection<long> queued)
+    {
+        ArgumentNullException.ThrowIfNull(queued);
+        Add(StillErasable(sections, queued));
+    }
 
     public void Undo() => Move(_done, _undone);
 
@@ -89,20 +94,25 @@ public sealed class RoadEditMarks(int? footbridgeTypeId)
     }
 
     /// <summary>Takes the network of the latest publication.</summary>
-    /// <returns>How many marked sections were no longer live, and lost their mark.</returns>
-    public int Take(PublishedRoadNetwork network)
+    /// <param name="queued">The sections of the orders in the queue.</param>
+    /// <returns>How many marks were lost: of sections no longer live or that can no longer be erased.</returns>
+    public int Take(PublishedRoadNetwork network, IReadOnlyCollection<long> queued)
     {
         ArgumentNullException.ThrowIfNull(network);
+        ArgumentNullException.ThrowIfNull(queued);
         if (ReferenceEquals(network, _network))
         {
             return 0;
         }
 
+        // A section and its works are one thing to the player, as they were before this network.
+        var worksOfMarked = WorksOf(Marked.Select(id => _live[id])).ToHashSet();
+
         _network = network;
         _live = network.Sections.Where(IsLive).ToDictionary(section => section.Id);
-        var lost = Marked.Count(id => !_live.ContainsKey(id));
-        BringUpToDate(_done);
-        BringUpToDate(_undone);
+        var lost = Marked.Count(id => !IsStillErasable(id) && !worksOfMarked.Contains(id));
+        BringUpToDate(_done, queued);
+        BringUpToDate(_undone, queued);
         DropStepsThatAddNothing();
         Refresh();
         return lost;
@@ -180,19 +190,22 @@ public sealed class RoadEditMarks(int? footbridgeTypeId)
         Refresh();
     }
 
-    // The sections of a step that are still live, with the works that replace them now.
-    private HashSet<long> StillLive(IEnumerable<long> sections)
+    private bool IsStillErasable(long id) => _live.TryGetValue(id, out var section) && CanEnd(section);
+
+    // The sections of a step that can still be erased, with the works that replace them now and are not in the queue.
+    private HashSet<long> StillErasable(IEnumerable<long> sections, IReadOnlyCollection<long> queued)
     {
-        var live = sections.Where(_live.ContainsKey).ToHashSet();
-        live.UnionWith(WorksOf(live.Select(id => _live[id])).ToList());
-        return live;
+        var erasable = sections.Where(IsStillErasable).ToHashSet();
+        var works = WorksOf(erasable.Select(id => _live[id])).Where(IsStillErasable).Except(queued).ToList();
+        erasable.UnionWith(works);
+        return erasable;
     }
 
-    private void BringUpToDate(List<HashSet<long>> steps)
+    private void BringUpToDate(List<HashSet<long>> steps, IReadOnlyCollection<long> queued)
     {
         for (var i = 0; i < steps.Count; i++)
         {
-            steps[i] = StillLive(steps[i]);
+            steps[i] = StillErasable(steps[i], queued);
         }
     }
 

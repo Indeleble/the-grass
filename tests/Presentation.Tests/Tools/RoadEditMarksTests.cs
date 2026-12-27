@@ -372,7 +372,7 @@ public class RoadEditMarksTests
         _world.Network.Transition(tee.South, RoadSectionState.Dismantled);
         TakeNetwork();
 
-        _marks.Return(Ids(tee.West, tee.East, tee.South));
+        _marks.Return(Ids(tee.West, tee.East, tee.South), []);
 
         Assert.Equal(Ids(tee.West, tee.East), _marks.Marked);
         _marks.Undo();
@@ -477,7 +477,7 @@ public class RoadEditMarksTests
     private int TakeNetwork()
     {
         var lost = 0;
-        _world.Publish((_, network) => lost = _marks.Take(network));
+        _world.Publish((_, network) => lost = _marks.Take(network, []));
         return lost;
     }
 }

@@ -35,7 +35,7 @@ public sealed class RoadEditController(ToolPlan plan, IPlayerCommandInbox inbox,
     /// <summary>Why the last order was turned down, until the player acts on the marks again; null if none was.</summary>
     public ReasonCode? Rejection { get; private set; }
 
-    /// <summary>How many marked sections went away on their own since the player last acted on the marks.</summary>
+    /// <summary>How many marks were lost on their own since the player last acted on the marks.</summary>
     public int LostMarks { get; private set; }
 
     /// <summary>Marks what is selected.</summary>
@@ -101,7 +101,7 @@ public sealed class RoadEditController(ToolPlan plan, IPlayerCommandInbox inbox,
         // The network first: what an order gives back is what is live after it.
         if (network is not null)
         {
-            LostMarks += _marks.Take(network);
+            LostMarks += _marks.Take(network, Queued);
         }
 
         _orders.Read(publication);
@@ -119,7 +119,7 @@ public sealed class RoadEditController(ToolPlan plan, IPlayerCommandInbox inbox,
         RefreshQueued();
         if (order.State != OrderState.Applied)
         {
-            _marks.Return(sections);
+            _marks.Return(sections, Queued);
             Rejection = order.Reason;
         }
     }

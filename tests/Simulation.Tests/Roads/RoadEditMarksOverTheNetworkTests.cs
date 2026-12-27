@@ -49,7 +49,7 @@ public sealed class RoadEditMarksOverTheNetworkTests
         };
 
         var marks = new RoadEditMarks(EditRoadGame.FootbridgeType);
-        marks.Take(Publish(game.Network));
+        marks.Take(Publish(game.Network), []);
         foreach (var selection in reversed ? selections.Reverse() : selections)
         {
             Assert.Equal(EraseRefusal.None, marks.Mark(selection, Array.Empty<long>()));
