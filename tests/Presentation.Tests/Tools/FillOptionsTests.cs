@@ -6,7 +6,7 @@ using Xunit;
 namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>Story tools 089b1: each stroke knows its sub-tool, and the level of the fill.</summary>
-public class FillOptionsTests
+public partial class FillOptionsTests
 {
     private const int Metre = 10_000; // units of Elevation
     private const int Step = Metre / 4;
