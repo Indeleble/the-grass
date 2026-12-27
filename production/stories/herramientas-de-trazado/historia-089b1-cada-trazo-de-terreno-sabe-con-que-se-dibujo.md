@@ -1,13 +1,13 @@
 # Historia 089b1: Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/r962-089b1
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-27 (r952: ficha nueva, primera parte de la 089b)
+> **Última actualización**: 2026-12-27 (r962: implementada)
 
 ## Contexto
 **Origen**: al rehacer la 089b salen más de 5 archivos y se parte. Zanja y relleno comparten un `ToolPlan`, y hoy el plano no sabe con qué subherramienta se dibujó cada trazo: de ahí salen M8 y M10 (`previa-r743-fichas-rejilla.md`).
@@ -25,19 +25,19 @@
 
 ## Criterios de aceptación
 Los nombres son orientativos. El plano recibe una regla por subherramienta (de dónde sale el valor, si un cambio de valor corta el trazo y qué superficie mínima exige) y quién dice cuál está activa.
-- [ ] CA-H089b1-1 (el trazo recuerda): cada trazo guarda la subherramienta de su primer punto; la conservan terminar, reabrir, invertir, deshacer, rehacer y `Return`. Test antes (la firma compila y devuelve nulo; falla la igualdad con `SubTool.Fill`).
-- [ ] CA-H089b1-2 (una sola clase): el plano dice de qué subherramienta es; vacío, de ninguna. Con contenido de una, `PlacePoint` desde otra que también dibuja no coloca nada, no añade paso y devuelve un id de motivo propio, constante, que la [092](historia-092-mensaje-del-clic-ignorado-en-terreno.md) convertirá en texto.
-- [ ] CA-H089b1-3 (**M8, resuelto**): zanja deshecha hasta vaciar el plano; con Rellenar, el clic coloca su vértice (y lo rehacible se borra, regla 6). Si en vez del clic se rehace, vuelve la zanja como zanja, con su ancho y su profundidad.
-- [ ] CA-H089b1-4 (CA-H089b-100): un trazo de relleno no lleva el ancho ni la profundidad de la zanja, y cambiar la cota no lo corta (M4). La zanja sigue igual: los tests de `ToolPlanTests.StrokeSizes.cs` y `TrenchOptionsTests.cs` pasan sin tocar sus aserciones.
-- [ ] CA-H089b1-5 (cota inicial): el primer vértice de un plano vacío pone la cota en la del suelo bajo él, redondeada al centímetro. Es parte de ese paso: deshacerlo la quita y rehacerlo la devuelve. Las áreas siguientes del mismo plano empiezan con la cota en vigor `[PREGUNTA: aplicada la recomendada: así varias áreas quedan a ras]`.
-- [ ] CA-H089b1-6 (CA-58): desde 120,00 m, subir 3 veces da 120,75 m y bajar 3 veces vuelve a 120,00; cada cambio es un `ToolPlan.Adjust` que se deshace. Sin tope: lo imposible lo dice el evaluador.
-- [ ] CA-H089b1-7 (a qué se aplica): la cota vale para el área en curso y las siguientes; al terminar un área, la suya queda fija. `[PREGUNTA: aplicada la recomendada: igual que el ancho de la zanja, decisión del usuario del 2026-12-24]`
-- [ ] CA-H089b1-8 (teclas de la otra clase): con una zanja pendiente, subir o bajar la cota del relleno no cambia nada ni añade paso; con un relleno pendiente, tampoco ancho ni profundidad. Sin vértices, la cota no existe y subir o bajar no hace nada.
-- [ ] CA-H089b1-9 (área mínima): al terminar, por cualquier vía, un área de menos de tres vértices o de menos de `min_area_m2` se descarta sin preguntar y deshacer la recupera; con 4 m² justos se queda. La superficie es la de la 089b0: una pajarita de 200 m² se queda. El plano expone la misma pregunta («¿se conservaría?») para que la 089b2 no evalúe lo que se va a descartar.
-- [ ] CA-H089b1-10: un plano sin reglas (caminos) no cambia: sus tests pasan sin tocarlos.
+- [x] CA-H089b1-1 (el trazo recuerda): cada trazo guarda la subherramienta de su primer punto; la conservan terminar, reabrir, invertir, deshacer, rehacer y `Return`. Test antes (la firma compila y devuelve nulo; falla la igualdad con `SubTool.Fill`). Cubierto por `FillOptionsTests.AStroke_KeepsTheSubToolOfItsFirstPoint_ThroughEverythingThatMovesIt`.
+- [x] CA-H089b1-2 (una sola clase): el plano dice de qué subherramienta es; vacío, de ninguna. Con contenido de una, `PlacePoint` desde otra que también dibuja no coloca nada, no añade paso y devuelve un id de motivo propio, constante, que la [092](historia-092-mensaje-del-clic-ignorado-en-terreno.md) convertirá en texto. Cubierto por `APlanWithContent_TakesNoPointOfAnotherSubTool`.
+- [x] CA-H089b1-3 (**M8, resuelto**): zanja deshecha hasta vaciar el plano; con Rellenar, el clic coloca su vértice (y lo rehacible se borra, regla 6). Si en vez del clic se rehace, vuelve la zanja como zanja, con su ancho y su profundidad. Cubierto por `ATrenchUndoneToNothing_…` y `ATrenchUndoneAndRedoneWithFillChosen_…`.
+- [x] CA-H089b1-4 (CA-H089b-100): un trazo de relleno no lleva el ancho ni la profundidad de la zanja, y cambiar la cota no lo corta (M4). La zanja sigue igual: los tests de `ToolPlanTests.StrokeSizes.cs` y `TrenchOptionsTests.cs` pasan sin tocar sus aserciones. Cubierto por `AFillStroke_HasNoSize_AndItsLevelNeverCutsIt`, `ToolPlanTests.StrokeSizes` y `TrenchOptionsTests`.
+- [x] CA-H089b1-5 (cota inicial): el primer vértice de un plano vacío pone la cota en la del suelo bajo él, redondeada al centímetro. Es parte de ese paso: deshacerlo la quita y rehacerlo la devuelve. Las áreas siguientes del mismo plano empiezan con la cota en vigor `[PREGUNTA: aplicada la recomendada: así varias áreas quedan a ras]`. Cubierto por `TheFirstVertex_PutsTheLevelOfTheGround_…`, `UndoingTheFirstVertex_…`, `SteppingBackAVertex…`, `TheNextArea_…`.
+- [x] CA-H089b1-6 (CA-58): desde 120,00 m, subir 3 veces da 120,75 m y bajar 3 veces vuelve a 120,00; cada cambio es un `ToolPlan.Adjust` que se deshace. Sin tope: lo imposible lo dice el evaluador. Cubierto por `RaisingThreeTimesAndLoweringThree_…` y `TheLevel_HasNoLimit`.
+- [x] CA-H089b1-7 (a qué se aplica): la cota vale para el área en curso y las siguientes; al terminar un área, la suya queda fija. `[PREGUNTA: aplicada la recomendada: igual que el ancho de la zanja, decisión del usuario del 2026-12-24]` Cubierto por `TheNextArea_…` y `AReopenedArea_KeepsItsLevel`.
+- [x] CA-H089b1-8 (teclas de la otra clase): con una zanja pendiente, subir o bajar la cota del relleno no cambia nada ni añade paso; con un relleno pendiente, tampoco ancho ni profundidad. Sin vértices, la cota no existe y subir o bajar no hace nada. Cubierto por `WithATrenchPending_…`, `WithAFillPending_…`, `WithoutVertices_…`.
+- [x] CA-H089b1-9 (área mínima): al terminar, por cualquier vía, un área de menos de tres vértices o de menos de `min_area_m2` se descarta sin preguntar y deshacer la recupera; con 4 m² justos se queda. La superficie es la de la 089b0: una pajarita de 200 m² se queda. El plano expone la misma pregunta («¿se conservaría?») para que la 089b2 no evalúe lo que se va a descartar. Cubierto por `AnArea_IsKeptFromTheMinimumArea`, `AnAreaOfTwoVertices_…`, `ABowTie_IsKept`.
+- [x] CA-H089b1-10: un plano sin reglas (caminos) no cambia: sus tests pasan sin tocarlos. Cubierto por los tests de `ToolPlanTests` en verde, sin tocar aserciones.
 
 ## Archivos
-Producción: 5 (≤ 5).
+Producción: 5 (≤ 5); los cinco de la lista, sin ninguno más.
 - src/Presentation/Tools/ToolPlan.cs (regla por subherramienta, clase del plano, clic rechazado)
 - src/Presentation/Tools/PlanStroke.cs (la subherramienta del trazo y la regla)
 - src/Presentation/Tools/PlanHistory.cs (primer punto con su cota; terminar un área)
@@ -68,7 +68,19 @@ Nada. Sin soak.
 - `AnArea_IsKeptFromTheMinimumArea(1,999)`: `Expected: False, Actual: True`.
 - `WithAFillPending_TheTrenchKeysDoNothing`: `Expected: (2000, 10000, 4), Actual: (4000, 12500, 6)`.
 - `RaisingThreeTimesAndLoweringThree_…`: `Expected: 1207500, Actual: null`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-27): `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3031 y Simulation 10776 pasan, 1 omitido, 0 fallan. Lentas de `Tools` en Release: 4 de 4. `dotnet format --verify-no-changes` sin avisos.
+
+## Decisiones propias
+- El id del clic rechazado es `plan_of_another_sub_tool` (`ToolPlan.OtherSubToolReason`).
+- Quién dice la subherramienta activa lo recibe `FillOptions` en su constructor, así el montaje (089b) no puede olvidarlo. Sin ella, vale la primera registrada (Excavar), que es lo de hoy.
+- `ToolPlan.SizeStrokesWith` se sustituye por `ToolPlan.Register(StrokeRule)`. En `ToolPlanTests.StrokeSizes.cs` solo cambia esa línea de preparación.
+- Reabrir un área terminada pone en vigor su cota, para que no cambie sola (CA-7).
+- Quitar con «volver» el primer vértice y rehacerlo devuelve la cota que tenía, aunque se hubiera cambiado después.
+- No hay comprobación aparte de «menos de tres vértices»: su superficie es cero y `min_area_m2` es como mínimo 1.
+- Con un plano de zanja no hay cota (`FillOptions.Level` es nulo).
+
+## Revisión de código
+Repaso propio de la sesión que la escribió (2026-12-27), **no independiente**: sin hallazgos. Falta la revisión previa independiente antes de integrar.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
