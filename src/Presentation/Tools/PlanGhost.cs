@@ -13,10 +13,10 @@ using TheGrass.Simulation.Roads;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>
-/// The ghost of the plan (story 046, rule 11): the road the click on the resolved point would make, from the last
-/// point of the stroke in progress to that point, with its joins to what is built and what it changes of it.
+/// The ghost of the plan (story 046, rule 11): the road the click on the resolved point would make, a line or arcs
+/// from the last point of the stroke in progress, with its joins to what is built and what it changes of it.
 /// </summary>
-/// <param name="Mark">The part from the last point to the resolved point, "calculating" until the query arrives.</param>
+/// <param name="Mark">The part the click adds, "calculating" until the query arrives.</param>
 /// <param name="Pieces">The pieces of the plan with the ghost in it, as the click would make them.</param>
 /// <param name="WithTheClick">The plan as the click would leave it, fitted, as the evaluator reads it (story 046b).</param>
 public sealed record PlanGhost(PlanMark Mark, PlanPieceSet Pieces, RoadPlan WithTheClick);
@@ -77,7 +77,8 @@ public sealed class PlanMeshPairCache
 /// <summary>
 /// Cuts the plan with the click on the resolved point into the pieces of the simulation (038), in the frame (ADR-0016
 /// D6): the same strokes the click would leave, the same assembler and the same function, over the published network,
-/// so what is drawn is what is built. Cut again only when the plan, the point or the network change.
+/// so what is drawn is what is built. Cut again only when the plan, the point, the network or the curve drawn with
+/// change.
 /// </summary>
 /// <remarks>
 /// [PREGUNTA: aplicada la recomendada — the whole plan with the click is cut, not only the ghost span and the joins
@@ -102,9 +103,11 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
     public string? Failure { get; private set; }
 
     /// <returns>True when <see cref="Cut"/> changed.</returns>
-    public bool Follow(ToolPlan plan, MagnetResult? resolved, PublishedRoadNetwork? network)
+    public bool Follow(
+        ToolPlan plan, MagnetResult? resolved, PublishedRoadNetwork? network, CurveDrawing? curves)
     {
-        var inputs = new GhostInputs(plan.Version, resolved, network);
+        var inputs = new GhostInputs(
+            plan.Version, resolved, network, plan.ArmedControl, curves?.Options.Shape, curves?.Options.Gesture);
         if (_inputs == inputs)
         {
             return false;
@@ -113,7 +116,8 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         _inputs = inputs;
         try
         {
-            (Cut, Failure) = (PlacesARoad(plan, resolved) is { } click ? CutWith(plan, click, network) : null, null);
+            var click = PlacesARoad(plan, resolved, curves);
+            (Cut, Failure) = (click is { } placed ? CutWith(plan, placed, network) : null, null);
         }
 #pragma warning disable CA1031 // A failure of the cut is a state of the drawing, never a crash of the frame (as PieceCutter).
         catch (Exception exception)
@@ -125,35 +129,45 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         return true;
     }
 
-    // The click of the tool places nothing too close to the last point, nor from too far to join (story 044); the
-    // spacing is the one the plan of the tool is made with (ValleyTools), that of the rules of the roads.
-    private MagnetResult? PlacesARoad(ToolPlan plan, MagnetResult? resolved)
+    // What the click would add to the stroke in progress; null where it places no road: with no curve to the point, too
+    // close to the last one once fitted, or too far to join (story 044). The spacing is the one the plan of the tool is
+    // made with (ValleyTools), that of the rules of the roads.
+    private ClickAddition? PlacesARoad(ToolPlan plan, MagnetResult? resolved, CurveDrawing? curves)
     {
         if (resolved is not { MustComeCloser: false } click || plan.CurrentStroke.Count == 0)
         {
             return null;
         }
 
+        var added = curves?.FitTo(plan, click.Point) is { } fit
+            ? fit.HasSolution ? ClickAddition.Arcs(plan.CurrentStroke[^1], fit, click) : null
+            : ClickAddition.Line(plan.CurrentStroke[^1], click);
+        if (added is null)
+        {
+            return null;
+        }
+
         var last = plan.CurrentStroke[^1];
-        long x = click.Point.X - last.X;
-        long z = click.Point.Z - last.Z;
+        long x = added.Points[^1].X - last.X;
+        long z = added.Points[^1].Z - last.Z;
         long spacing = rules.MinNodeSpacingMm;
-        return (x * x) + (z * z) < spacing * spacing ? null : click;
+        return (x * x) + (z * z) < spacing * spacing ? null : added;
     }
 
-    private GhostCut CutWith(ToolPlan plan, MagnetResult click, PublishedRoadNetwork? network)
+    private GhostCut CutWith(ToolPlan plan, ClickAddition added, PublishedRoadNetwork? network)
     {
         Cuts++;
         var current = plan.CurrentPlanStroke!;
         var withTheClick = new PlanStroke(
-            [.. current.Points, click.Point], [.. current.Anchors, click.Anchor], [.. current.Spans, default(PlanSpan)]);
+            [.. current.Points, .. added.Points],
+            [.. current.Anchors, .. added.Anchors],
+            [.. current.Spans, .. added.Spans]);
         var assembled = _assembler.Assemble([.. plan.Strokes, withTheClick]);
         var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules)) with
         {
             Sections = SectionSource.Of(assembled),
         };
-        var mark = new PlanMark(
-            PlanMarkClass.Unknown, [CalculatingKey], [PlanCut.MetresOf(current.Points[^1]), PlanCut.MetresOf(click.Point)]);
+        var mark = new PlanMark(PlanMarkClass.Unknown, [CalculatingKey], added.Axis);
         return new GhostCut(cut, mark, SectionsKept(plan, assembled.Plan), assembled.Plan);
     }
 
@@ -182,7 +196,38 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         && placed.Stroke.Primitives.SequenceEqual(ghost.Stroke.Primitives);
 
     // What the ghost depends on; the network by reference, as each publication brings a new one.
-    private readonly record struct GhostInputs(int PlanVersion, MagnetResult? Resolved, PublishedRoadNetwork? Network);
+    private readonly record struct GhostInputs(
+        int PlanVersion, MagnetResult? Resolved, PublishedRoadNetwork? Network,
+        Mm2? ArmedControl, PlanShape? Shape, CurveGesture? Gesture);
+
+    // The points a click adds after the last one, with what goes with each, and their axis in metres for the mark.
+    private sealed record ClickAddition(
+        Mm2[] Points, Anchor[] Anchors, PlanSpan[] Spans, IReadOnlyList<Vector2> Axis)
+    {
+        public static ClickAddition Line(Mm2 start, MagnetResult click) => new(
+            [click.Point], [click.Anchor], [default], [PlanCut.MetresOf(start), PlanCut.MetresOf(click.Point)]);
+
+        public static ClickAddition Arcs(Mm2 start, CurveFit fit, MagnetResult click)
+        {
+            var parts = Enumerable.Range(0, fit.Count).Select(part => fit[part]).ToArray();
+            var anchors = new Anchor[parts.Length];
+            anchors[^1] = CurveDrawing.EndAnchor(fit, click.Point, click.Anchor);
+            var axis = new List<Vector2> { PlanCut.MetresOf(start) };
+            foreach (var part in parts)
+            {
+                var vertices = new Mm2[ArcSampling.ChordCount(start, part.End, part.Primitive.SagittaMm) + 1];
+                ArcSampling.WriteVertices(start, part.End, part.Primitive.SagittaMm, vertices);
+                axis.AddRange(vertices.Skip(1).Select(PlanCut.MetresOf));
+                start = part.End;
+            }
+
+            return new(
+                [.. parts.Select(part => part.End)],
+                anchors,
+                [.. parts.Select(part => new PlanSpan(part.Primitive, part.IsAdjusted))],
+                axis);
+        }
+    }
 }
 
 /// <summary>A ghost as it was cut, before the classes of an answer are given to it.</summary>

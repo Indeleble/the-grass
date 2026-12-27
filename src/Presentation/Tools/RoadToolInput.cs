@@ -14,6 +14,45 @@ public sealed record DrawingTarget(ToolKind Tool, IReadOnlyList<SubTool> SubTool
 }
 
 /// <summary>
+/// The curve the roads tool draws with: the click and the ghost ask it for the same arcs (story tools 051c).
+/// </summary>
+internal readonly record struct CurveDrawing(ToolOptions Options, CurveLimits Limits, CurveArea? Area)
+{
+    /// <returns>Null when the click draws a straight line; with no solution when it places nothing, which is also
+    /// the case of a curve that leaves the map.</returns>
+    public CurveFit? FitTo(ToolPlan plan, Mm2 end)
+    {
+        if (Options.Shape != PlanShape.Curve || plan.CurrentPlanStroke is not { } stroke)
+        {
+            return null;
+        }
+
+        var start = stroke.Points[^1];
+        CurveFit fit;
+        if (plan.ArmedControl is { } control)
+        {
+            fit = CurveModes.ThreePoints(start, control, end, Limits);
+        }
+        else if (Options.Gesture == CurveGesture.Tangent && stroke.Points.Count > 1)
+        {
+            var departure = Tangent.AtEndOf(stroke.Points[^2], start, stroke.Spans[^1].Primitive.SagittaMm);
+            fit = CurveModes.FromTangent(start, departure, end, Limits);
+        }
+        else
+        {
+            // With no previous part there is no tangent, and with no control point no curve of three.
+            return null;
+        }
+
+        return fit.HasSolution && Area?.Holds(start, fit) != false ? fit : CurveFit.NoSolution;
+    }
+
+    /// <summary>An end moved by the minimum radius is no longer on what was clicked.</summary>
+    public static Anchor EndAnchor(CurveFit fit, Mm2 asked, Anchor anchor) =>
+        fit[fit.Count - 1].End == asked ? anchor : default;
+}
+
+/// <summary>
 /// What the click and the Enter key do to the plan of a tool that draws strokes: the roads tool while it draws, and
 /// the terrain tool with the sub-tools that trace (rules 1, 4 and 11 of the tools interface). The ground under the
 /// cursor is the one of the picker; here there is no engine. In curve mode (story tools 051) a click places arcs.
@@ -187,45 +226,21 @@ public sealed class RoadToolInput(
     // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
     private void Add(Mm2 point, Anchor anchor)
     {
-        var stroke = IsCurving ? plan.CurrentPlanStroke : null;
-        if (stroke is null || curve is not { } limits)
-        {
-            plan.PlacePoint(point, anchor);
-        }
-        else if (NextClickArms)
+        if (NextClickArms)
         {
             plan.Arm(point);
         }
-        else if (plan.ArmedControl is { } control)
+        else if (Curving?.FitTo(plan, point) is not { } fit)
         {
-            PlaceCurve(CurveModes.ThreePoints(stroke.Points[^1], control, point, limits), point, anchor);
-        }
-        else if (stroke.Points.Count > 1)
-        {
-            PlaceCurve(TangentCurve(stroke, point, limits), point, anchor);
-        }
-        else
-        {
-            // With no previous part there is no tangent: a straight line.
             plan.PlacePoint(point, anchor);
         }
-    }
-
-    private static CurveFit TangentCurve(PlanStroke stroke, Mm2 end, CurveLimits limits)
-    {
-        var departure = Tangent.AtEndOf(stroke.Points[^2], stroke.Points[^1], stroke.Spans[^1].Primitive.SagittaMm);
-        return CurveModes.FromTangent(stroke.Points[^1], departure, end, limits);
-    }
-
-    // With no solution, or off the map, nothing is placed. An end moved by the minimum radius is no longer on what was
-    // clicked.
-    private void PlaceCurve(CurveFit fit, Mm2 asked, Anchor anchor)
-    {
-        if (fit.HasSolution && Area?.Holds(plan.CurrentStroke[^1], fit) != false)
+        else if (fit.HasSolution)
         {
-            plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, fit[fit.Count - 1].End == asked ? anchor : default);
+            plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, CurveDrawing.EndAnchor(fit, point, anchor));
         }
     }
+
+    private CurveDrawing? Curving => IsCurving && curve is { } limits ? new(Options, limits, Area) : null;
 
     // Marks stop new points and the reopening of a stroke, not the confirmation on the last point (CA-H140-6).
     private bool RefusedByMarks()

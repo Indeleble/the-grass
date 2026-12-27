@@ -209,12 +209,14 @@ public sealed class RoadMagnetCursor
         return _magnet.Resolve(ground.X, ground.Z, _setup.Screen, IsOn);
     }
 
-    /// <summary>Called every frame; it asks for the point only when something it depends on changed.</summary>
+    /// <summary>Called every frame; it asks for the point only when something it or its ghost depends on changed.
+    /// </summary>
     /// <param name="cursor">The cursor over the valley, or null when it is not over it.</param>
     /// <returns>True when <see cref="Shown"/> changed.</returns>
     public bool Frame(ScreenPoint? cursor, MagnetCameraPose camera)
     {
-        var inputs = new FrameInputs(IsDrawing ? cursor : null, camera, _setup.Plan.Version, _setup.Network(), IsOn);
+        var inputs = new FrameInputs(
+            IsDrawing ? cursor : null, camera, _setup.Plan.Version, _setup.Plan.ArmedControl, _setup.Network(), IsOn);
         if (_asked == inputs)
         {
             return false;
@@ -252,7 +254,9 @@ public sealed class RoadMagnetCursor
         _setup.Resolver.TryResolve(_setup.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out var resolved)
         && resolved == action;
 
-    // What the resolved point depends on; the network by reference, as each publication brings a new one.
+    // What the resolved point and its ghost depend on; the network by reference, as each publication brings a new
+    // one. Arming or dropping the gesture of a curve changes no version of the plan.
     private readonly record struct FrameInputs(
-        ScreenPoint? Cursor, MagnetCameraPose Camera, int PlanVersion, PublishedRoadNetwork? Network, bool IsOn);
+        ScreenPoint? Cursor, MagnetCameraPose Camera, int PlanVersion, Mm2? ArmedControl,
+        PublishedRoadNetwork? Network, bool IsOn);
 }
