@@ -56,6 +56,9 @@ public sealed class PlanEvaluation
     private readonly List<PlanReason> _notes = [];
     private readonly SortedDictionary<string, long> _costs = new(StringComparer.Ordinal);
 
+    // What of each total is shown but left out of the fingerprint.
+    private readonly Dictionary<string, long> _notCompared = new(StringComparer.Ordinal);
+
     /// <summary>In the order of the plan.</summary>
     public IReadOnlyList<PlanPart> Parts => _parts.AsReadOnly();
 
@@ -75,13 +78,18 @@ public sealed class PlanEvaluation
     public void AddNote(PlanReason note) => _notes.Add(note);
 
     /// <summary>Adds to the total of the item; adding nothing leaves no trace.</summary>
-    public void AddCost(string itemId, long amount)
+    /// <param name="notCompared">The part of the amount that depends on how things are today: it is shown, and
+    /// <see cref="Fingerprint"/> leaves it out.</param>
+    public void AddCost(string itemId, long amount, long notCompared = 0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(itemId);
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        ArgumentOutOfRangeException.ThrowIfNegative(notCompared);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(notCompared, amount);
         if (amount > 0)
         {
             _costs[itemId] = checked(_costs.GetValueOrDefault(itemId) + amount);
+            _notCompared[itemId] = _notCompared.GetValueOrDefault(itemId) + notCompared;
         }
     }
 
@@ -116,7 +124,7 @@ public sealed class PlanEvaluation
         foreach (var (itemId, amount) in _costs)
         {
             writer.Write(itemId);
-            writer.Write(amount);
+            writer.Write(amount - _notCompared[itemId]);
         }
     }
 }

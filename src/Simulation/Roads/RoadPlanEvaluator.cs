@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -46,11 +47,19 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
             }
 
             var cost = default(RoadWorkCost);
+            var preparation = default(Duration);
 
             // Terraforming is only asked about what could otherwise be built. A footbridge asks it nothing.
             if (ClassOf(reasons) != PlanPartClass.NotBuildable)
             {
-                cost = checks.IsFootbridge(i) ? checks.FootbridgeCostOf(i) : EarthworksCostOf(checks, i, world, reasons);
+                if (checks.IsFootbridge(i))
+                {
+                    cost = checks.FootbridgeCostOf(i);
+                }
+                else
+                {
+                    (cost, preparation) = EarthworksCostOf(checks, i, world, reasons);
+                }
             }
 
             var partClass = ClassOf(reasons);
@@ -59,7 +68,8 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
             // What cannot be built has no price.
             if (partClass != PlanPartClass.NotBuildable)
             {
-                result.AddCost(RoadPlanCosts.Work, cost.Work.Milliseconds);
+                // The preparing of stockpiles depends on their room today: shown, not compared (trace tools, rule 4).
+                result.AddCost(RoadPlanCosts.Work, cost.Work.Milliseconds, preparation.Milliseconds);
                 result.AddCost(FootbridgePlan.WoodCost, cost.Wood.CubicCentimetres);
             }
 
@@ -78,16 +88,16 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         }
     }
 
-    private static RoadWorkCost EarthworksCostOf(
+    private static (RoadWorkCost Cost, Duration StockpilePreparation) EarthworksCostOf(
         RoadPlanChecks checks, int section, IWorldReaders world, List<ClassedReason> reasons)
     {
-        var (rejection, work) = checks.WorkOf(section, world);
+        var (rejection, work, preparation) = checks.WorkOf(section, world);
         if (rejection != ReasonCode.None)
         {
             reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
         }
 
-        return new(work, default);
+        return (new(work, default), preparation);
     }
 
     private static void NoteWater(RoadPlanChecks checks, int section, IWorldReaders world, PlanEvaluation result)
