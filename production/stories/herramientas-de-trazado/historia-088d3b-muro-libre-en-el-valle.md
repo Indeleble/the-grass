@@ -22,6 +22,14 @@ Decisión del usuario (2026-12-24): «mantenga la altura inicial y siempre bajar
 - [ ] CA-H088d3-5: con un plano de la otra clase (088d2, CA-3), el clic no añade punto. La regla ya la da `ToolPlan`; aquí Muro entra en el `DrawingTarget` del nodo y se comprueba en el juego en los dos sentidos.
 - [ ] Captura (la revisa el usuario), semilla anotada: el alzado sobre el cauce antes de confirmar, y el agua embalsada después. Qué debe mirar: ¿se entiende sin explicación hasta dónde llegará el agua y que el muro apoya en el suelo?
 
+## Para la 088d3b (lo que el montaje debe llamar)
+- `WallSight.ShowResult(result)` cuando cambie la respuesta de la previsualización, como `TrenchSight`.
+- Cada fotograma, `TakeDrawing()` (los trazos colocados) y `TakeGhost(cursor)` (el tramo hasta el cursor). Cada uno da `null` si lo suyo no ha cambiado y un alzado vacío cuando hay que borrarlo: son dos mallas, y la del fantasma se distingue de lo colocado.
+- `WallSight.Refresh()` cuando cambie el terreno publicado (una obra lo modifica con el plano y el cursor quietos); sin esa llamada el alzado conserva el suelo anterior.
+- `WallGround(CellHeightAt, DrawnHeightAt)`: el primero se pregunta en el centro de la celda, así que los dos pueden ser `TerrainHeightSampler.HeightAt`.
+- `BaseGameContent.ToolWall` da índice y altura máxima para `WallLimits`.
+- En la captura: al hacer clic, un paño demasiado alto del fantasma pasa a sin clase hasta que llega la respuesta.
+
 ## Archivos
 Producción: 5 (≤ 5), contados contra `sesion/r1010-088d2` (`32d7defdc`) más los de la 088d3a.
 - src/Game/Tools/WallRibbon.cs (nuevo: la malla del alzado; usa los materiales de `PlanMaterials` sin cambiarlos)

@@ -51,10 +51,17 @@ La malla, montarlo en el valle, el clic, encender el botón y la captura ([088d3
 - `[PREGUNTA: aplicada la recomendada]` El tramo fantasma no está evaluado: sale sin clase, salvo lo que pasa de la altura máxima, que ya sale no construible.
 - `[PREGUNTA: aplicada la recomendada]` No hay paño si el suelo de la celda alcanza la coronación, ni si el suelo que se ve la alcanza en sus dos extremos (salvo que esté marcado como demasiado alto).
 
+### Arreglos de la revisión previa (`previa-r1026-088d3a.md`)
+1. `WallSight` usa `WallProfile.Of`; test de dos trazos con suelos distintos y una coronación.
+2. `TakeDrawing()` y `TakeGhost(cursor)` por separado.
+3. El perfil mira todas las celdas que toca el muro (a lo largo de un borde, extremo en un borde y esquina), como la simulación.
+4. y 6. Tests de cobertura (suelo visto sobre la coronación, borde inferior recortado, teclas que no deben cambiar nada); pasaban con el código que había.
+5. `WallSight.Refresh()` cuando cambia el suelo.
+
+**Fallo inicial de los arreglos**: 10 de 59 (hallazgos 2, 3 y 5), p. ej. `AStretchEndingOnAnEdge_IsMarkedByTheCellBeyond`: `Expected: [False, True] / Actual: [False]`; los de `TakeGhost`, `NullReferenceException` sobre la firma vacía.
+
 ### Para la 088d3b
-- `WallGround(CellHeightAt, DrawnHeightAt)`: el primero se pregunta en el centro de la celda, así que los dos pueden ser `TerrainHeightSampler.HeightAt`.
-- `WallSight` necesita `ShowResult` cuando cambie la respuesta, como `TrenchSight`, y `Take(cursor)` cada fotograma.
-- `BaseGameContent.ToolWall` da índice y altura máxima para `WallLimits`.
+Anotado en la [ficha de la 088d3b](historia-088d3b-muro-libre-en-el-valle.md#para-la-088d3b-lo-que-el-montaje-debe-llamar).
 
 ## Revisión de código
 Repaso propio de la sesión que la escribió (no es la revisión independiente, que queda pendiente), commits `08ecfb2c5`..`8db4a8384`. Comprobado: la coronación y la marca usan el suelo de la celda con la misma cuenta en unidades enteras que el evaluador; `WallSight` no reserva memoria si nada cambia (test); 4 archivos de producción; `Presentation` no nombra los parámetros de la terraformación. Sin defectos abiertos conocidos.
