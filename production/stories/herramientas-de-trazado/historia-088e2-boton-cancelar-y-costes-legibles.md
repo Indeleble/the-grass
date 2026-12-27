@@ -1,7 +1,7 @@
 # Historia 088e2: El botón de cancelar el último encargo de terreno y los costes legibles
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Presentación
 > **Tipo**: Lógica (la captura va con la de H3 de la 088c)
 > **Estimación**: S
@@ -93,3 +93,6 @@ Pendiente de la revisión independiente (`previa-r930-088e2.md`), obligatoria an
 - [ ] /revisar-codigo aprobado.
 
 **Capturas aceptadas por el usuario el 2026-12-27** (botón, motivo y costes; `rio-3`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

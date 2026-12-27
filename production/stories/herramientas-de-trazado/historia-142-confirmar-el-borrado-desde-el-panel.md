@@ -1,6 +1,6 @@
 # Historia 142: Confirmar el borrado desde el panel, con su diálogo
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (2026-12-27; capturas aceptadas por el usuario) · **Rama**: sesion/r936-142 · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-27) · **Rama**: sesion/r936-142 · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 4, 6, 7, 15 y Requisitos de interfaz (diálogos) · **ADR**: ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game, Presentation · **Visible**: sí.
 
@@ -75,3 +75,6 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 **Capturas aceptadas por el usuario el 2026-12-27** (`02`, `03`, `04` y `05`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

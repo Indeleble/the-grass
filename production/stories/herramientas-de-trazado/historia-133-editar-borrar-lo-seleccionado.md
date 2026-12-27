@@ -1,6 +1,6 @@
 # Historia 133: En Editar, borrar lo seleccionado (la lógica: marcas, confirmar y deshacer)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: r417 H4; decisión del usuario, 2026-12-26: borrar un camino construido entra en el MVP
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4, 6, 8 («Plano que vuelve») y 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 y «Estados y transiciones» · **ADR**: ADR-0016 (aprobado); ADR-0003 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **APIs de Godot**: ninguna
@@ -71,3 +71,6 @@ Fecha: 2026-12-27 · Veredicto: autorrevisión sin defectos abiertos; falta la i
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

@@ -1,6 +1,6 @@
 # Historia 137: Borrar varios tramos en un solo comando, todos o ninguno
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (criterios revisados por `qa-tester` el 2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-27) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: regla 15, «borrar un nodo»; previa r865, N1 y N2
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4 y 15; `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 11 y «Estados y transiciones» · **ADR**: ADR-0003 (aprobado); ADR-0016 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **APIs de Godot**: ninguna
@@ -64,3 +64,6 @@ Arreglos de la previa (2026-12-27):
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

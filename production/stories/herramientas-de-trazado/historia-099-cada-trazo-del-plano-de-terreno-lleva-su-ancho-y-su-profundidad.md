@@ -1,7 +1,7 @@
 # Historia 099: Cada trazo del plano de terreno lleva su ancho y su profundidad (el puerto)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Núcleo (Simulation) y Presentación (solo para seguir compilando)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -91,3 +91,6 @@ Pendiente: repaso corto del diff para que `previa-r928-099.md` diga `APROBADA` y
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Hash igual: punto del día 1 12:00.)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

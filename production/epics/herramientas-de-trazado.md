@@ -129,7 +129,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 079b-5 | [El trozo que sale de una unión no se reutiliza](../stories/herramientas-de-trazado/historia-079b-5-el-trozo-que-sale-de-una-union-no-se-reutiliza.md) | Simulation | Lógica | Hecha | 079b |
 | 079b-6 | [La plataforma es el contorno de todos los cabos sueltos juntos](../stories/herramientas-de-trazado/historia-079b-6-la-plataforma-es-el-contorno-de-todos-los-cabos.md) | Simulation | Lógica | Hecha | 079b-4 |
 | 079 | [El plano manda un tramo por cada par de nodos](../stories/herramientas-de-trazado/historia-079-el-plano-manda-un-tramo-por-cada-par-de-nodos.md) | Presentation | Lógica | Implementada | 041, 077, 078, 079b-5 |
-| 079c | [Las filas de tramos no dependen del orden](../stories/herramientas-de-trazado/historia-079c-las-filas-de-tramos-no-dependen-del-orden.md) | Simulation | Lógica | Implementada | 079 |
+| 079c | [Las filas de tramos no dependen del orden](../stories/herramientas-de-trazado/historia-079c-las-filas-de-tramos-no-dependen-del-orden.md) | Simulation | Lógica | Hecha | 079 |
 | 080 | [Borrar una curva de nodo único](../stories/herramientas-de-trazado/historia-080-borrar-una-curva-de-nodo-unico.md) | Simulation | Lógica | Borrador (bloqueada) | 079 |
 | 081 | [Confirmar con Intro o segundo clic, y deshacer con el derecho](../stories/herramientas-de-trazado/historia-081-confirmar-con-intro-y-segundo-clic-y-deshacer-con-el-derecho.md) | Presentation + Game | UI | Partida | en 081a y 081b |
 | 081a | [Intro y el segundo clic confirman](../stories/herramientas-de-trazado/historia-081a-intro-y-segundo-clic-confirman.md) | Presentation + Game | UI | Hecha | 018b-2a |
@@ -147,8 +147,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088b3 | [Textos de los motivos y lo que se dibuja de la zanja](../stories/herramientas-de-trazado/historia-088b3-textos-de-los-motivos-del-terreno.md) | Presentation | Lógica | Hecha | 086, 087, 087a |
 | 088b2 | [Quién manda en el panel](../stories/herramientas-de-trazado/historia-088b2-quien-manda-en-el-panel.md) | Presentation | Lógica | Hecha | — |
 | 088c | [Trazar una zanja en el valle](../stories/herramientas-de-trazado/historia-088c-excavar-y-rellenar-en-el-valle.md) | Game | Visual | Hecha | 088b, 088b2, 088b3, render 020a |
-| 088e | [Cancelar el último encargo de terreno, la lógica](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation | Lógica | Implementada | 088b, 088c |
-| 088e2 | [Botón de cancelar y costes legibles](../stories/herramientas-de-trazado/historia-088e2-boton-cancelar-y-costes-legibles.md) | Presentation | Lógica | Implementada | 088e |
+| 088e | [Cancelar el último encargo de terreno, la lógica](../stories/herramientas-de-trazado/historia-088e-cancelar-la-ultima-zanja.md) | Presentation | Lógica | Hecha | 088b, 088c |
+| 088e2 | [Botón de cancelar y costes legibles](../stories/herramientas-de-trazado/historia-088e2-boton-cancelar-y-costes-legibles.md) | Presentation | Lógica | Hecha | 088e |
 | 094 | [Sin herramienta abierta no se ve el plano de caminos](../stories/herramientas-de-trazado/historia-094-sin-herramienta-no-se-ve-el-plano-de-caminos.md) | Presentation | Lógica | Hecha | — |
 | 095 | [El plano de caminos pendiente se ve tenue](../stories/herramientas-de-trazado/historia-095-el-plano-de-caminos-pendiente-se-ve-tenue.md) | Presentation | Lógica | Hecha | 094 |
 | 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Lista | 095 |
@@ -162,9 +162,9 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Bloqueada (terraformación 050c) | 050c |
 | 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3, 088d4) | 088d3, 088d4 |
 | 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Hecha | 088c |
-| 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Implementada | 098 |
-| 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Implementada | 088c |
-| 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Implementada | 099, 100 |
+| 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Hecha | 098 |
+| 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Hecha | 088c |
+| 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Hecha | 099, 100 |
 | 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Lista | 098 |
 | 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Hecha | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Hecha | — |
@@ -237,23 +237,23 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
 | 131 | [En Editar, el clic selecciona lo que hay bajo el cursor](../stories/herramientas-de-trazado/historia-131-editar-que-se-selecciona-bajo-el-cursor.md) | Presentation | Lógica | Hecha | — |
-| 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Implementada | — |
-| 144 | [Publicar qué obra reemplaza a cada tramo](../stories/herramientas-de-trazado/historia-144-publicar-que-obra-reemplaza-a-cada-tramo.md) | Simulation | Integración | Implementada | — |
+| 137 | [Borrar varios tramos en un solo comando](../stories/herramientas-de-trazado/historia-137-borrar-varios-tramos-en-un-solo-comando.md) | Simulation | Lógica | Hecha | — |
+| 144 | [Publicar qué obra reemplaza a cada tramo](../stories/herramientas-de-trazado/historia-144-publicar-que-obra-reemplaza-a-cada-tramo.md) | Simulation | Integración | Hecha | — |
 | 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Hecha | — |
-| 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Implementada | 131, 137, 144, 079 |
+| 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Hecha | 131, 137, 144, 079 |
 | 139 | [Datos de Editar: radio y Supr](../stories/herramientas-de-trazado/historia-139-datos-de-editar.md) | Content | Datos | Hecha | — |
-| 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Implementada | 133, 139 |
-| 141 | [Editar en el valle](../stories/herramientas-de-trazado/historia-141-editar-en-el-valle.md) | Game | UI | Implementada | 140, 145, 148 |
-| 141b | [Cuánto dura el motivo](../stories/herramientas-de-trazado/historia-141b-cuanto-dura-el-motivo.md) | Presentation | Lógica | Implementada | 141 |
-| 145 | [El panel con las marcas de borrar](../stories/herramientas-de-trazado/historia-145-el-panel-con-las-marcas-de-borrar.md) | Presentation | Lógica | Implementada | 133, 147 |
-| 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Implementada | 141, 143 |
-| 142b | [El diálogo del panel, en su propia clase](../stories/herramientas-de-trazado/historia-142b-el-dialogo-del-panel-en-su-clase.md) | Game | UI | Implementada | 142 |
-| 142c | [En Terreno, el diálogo de descartar se cierra si vuelve un plano](../stories/herramientas-de-trazado/historia-142c-terreno-cierra-el-dialogo-de-descartar.md) | Game | UI | Implementada | 117, 142 |
-| 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Implementada | — |
-| 147 | [El motivo de un borrado rechazado](../stories/herramientas-de-trazado/historia-147-textos-del-rechazo-de-un-borrado.md) | Presentation | Lógica | Implementada | — |
-| 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Implementada | 140 |
+| 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Hecha | 133, 139 |
+| 141 | [Editar en el valle](../stories/herramientas-de-trazado/historia-141-editar-en-el-valle.md) | Game | UI | Hecha | 140, 145, 148 |
+| 141b | [Cuánto dura el motivo](../stories/herramientas-de-trazado/historia-141b-cuanto-dura-el-motivo.md) | Presentation | Lógica | Hecha | 141 |
+| 145 | [El panel con las marcas de borrar](../stories/herramientas-de-trazado/historia-145-el-panel-con-las-marcas-de-borrar.md) | Presentation | Lógica | Hecha | 133, 147 |
+| 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Hecha | 141, 143 |
+| 142b | [El diálogo del panel, en su propia clase](../stories/herramientas-de-trazado/historia-142b-el-dialogo-del-panel-en-su-clase.md) | Game | UI | Hecha | 142 |
+| 142c | [En Terreno, el diálogo de descartar se cierra si vuelve un plano](../stories/herramientas-de-trazado/historia-142c-terreno-cierra-el-dialogo-de-descartar.md) | Game | UI | Hecha | 117, 142 |
+| 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Hecha | — |
+| 147 | [El motivo de un borrado rechazado](../stories/herramientas-de-trazado/historia-147-textos-del-rechazo-de-un-borrado.md) | Presentation | Lógica | Hecha | — |
+| 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Hecha | 140 |
 | 149 | [De lejos, los patrones se siguen leyendo](../stories/herramientas-de-trazado/historia-149-patrones-a-escala-de-pantalla.md) | Game | Visual | Borrador (bloqueada) | 141 |
-| 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Implementada | — |
+| 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Hecha | — |
 
 ### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
 | # | Historia | Estado | Épica |

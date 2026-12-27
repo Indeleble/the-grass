@@ -1,6 +1,6 @@
 # Historia 141b: Cuánto dura el motivo junto al cursor
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo m4 de `production/informes/revisiones/previa-r924-141.md` (arreglo en la misma rama que la 141)
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 15 · **ADR**: ADR-0011 (aprobado); ADR-0017 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation, Game · **Cambia la simulación**: no.
@@ -45,3 +45,6 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta el repaso indepe
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Las de la 141.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

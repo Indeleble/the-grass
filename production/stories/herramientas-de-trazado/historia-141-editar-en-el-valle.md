@@ -1,6 +1,6 @@
 # Historia 141: En el valle: clic, resaltado, Supr y lo marcado rayado
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (2026-12-27; capturas pendientes de que las revise el usuario) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-27) · **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Origen**: r417 H4 (pantalla de Editar)
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 3, 15 y Requisitos visuales · **ADR**: ADR-0017 (aprobado); ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Game · **Visible**: sí.
@@ -84,3 +84,6 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

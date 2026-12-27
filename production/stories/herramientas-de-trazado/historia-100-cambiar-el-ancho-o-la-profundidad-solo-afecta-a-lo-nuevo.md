@@ -1,7 +1,7 @@
 # Historia 100: Cambiar el ancho o la profundidad solo afecta a lo que se dibuja después (el plano)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: sesion/r922-100
 > **Capa**: Presentación
 > **Tipo**: Lógica
@@ -97,3 +97,6 @@ Autorrevisión de la sesión sobre `da9054fb8` (no sustituye a la independiente,
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Cambia lo visible, pero en un estado intermedio que no se captura: la captura es la de la 100b, con las dos integradas. Esta historia no pasa a `Hecha` antes que la 100b.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

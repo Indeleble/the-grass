@@ -1,6 +1,6 @@
 # Historia 143: Al borrar una rama, los dos tramos que quedan se unen
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada (137 integrada el 2026-12-27; `qa-tester` del 2026-12-26) · **Rama**: sesion/r903-143 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-27) · **Rama**: sesion/r903-143 · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: previa r865, H10, N3 y N4: `DeleteSegmentHandler` no lo hace
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 15 («Si al borrar una rama un nodo queda con dos ramas…»); `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 2, 4 y 11 · **ADR**: ADR-0003, ADR-0016 (aprobados)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Simulation · **Cambia la simulación**: sí.
@@ -92,3 +92,6 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la independiente
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

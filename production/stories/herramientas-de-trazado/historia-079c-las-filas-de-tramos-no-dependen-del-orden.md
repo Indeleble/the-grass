@@ -1,7 +1,7 @@
 # Historia 079c: Las filas de tramos unidos por nodos de curva no dependen del orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-26)
+> **Estado**: Hecha (2026-12-27)
 > **Rama**: `sesion/r888-079`
 > **Capa**: Núcleo
 > **Tipo**: Lógica
@@ -40,3 +40,6 @@ Sin hallazgos. `RoadPlanEvaluator.cs` baja unas 80 líneas.
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Punto del día 1 12:00: SimCli no construye caminos.)
 - [x] Si cambia lo visible: captura y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

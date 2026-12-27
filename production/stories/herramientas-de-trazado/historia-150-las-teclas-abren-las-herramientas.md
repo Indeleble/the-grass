@@ -1,6 +1,6 @@
 # Historia 150: Las teclas C y T abren las herramientas
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Implementada · **Rama**: sesion/r940-150 · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Hecha (2026-12-27) · **Rama**: sesion/r940-150 · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: informe r937-117 (2026-12-27): `tool_roads` (C) y `tool_terrain` (T) están en `data/game/controls/controls.jsonc` y ningún código las atiende
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada) · **Manifiesto de control**: 2026-12-12b
 
@@ -36,3 +36,6 @@ Repaso de la propia sesión sobre `d35148205` (falta la revisión independiente)
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación (si hay lógica).
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.

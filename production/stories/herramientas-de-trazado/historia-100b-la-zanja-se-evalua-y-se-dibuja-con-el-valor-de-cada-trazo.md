@@ -1,7 +1,7 @@
 # Historia 100b: La zanja se evalúa, se envía y se dibuja con el ancho y la profundidad de cada trazo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (rama `sesion/r922-100`; se integra junto a la 100: la 100 sola deja la consulta, el comando y el dibujo en un estado intermedio incorrecto)
+> **Estado**: Hecha (2026-12-27)
 > **Capa**: Presentación
 > **Tipo**: Lógica (con captura)
 > **Estimación**: M
@@ -94,3 +94,6 @@ Autorrevisión de la sesión sobre el `feat(herramientas-100b)` (no sustituye a 
 - [ ] /revisar-codigo aprobado.
 
 **Captura aceptada por el usuario el 2026-12-27** (`01-ensanchada-2-a-4-en-quiebro-con-fantasma`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-27 (cierre en lote) · **Evidencias**: 2026-12-27-bateria-b.md (commit ece60cb83), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: El usuario acepta el 2026-12-27 el cierre de las 20 y las tres decisiones aplicadas (borrado: solo se unen tramos en los puntos tocados; profundidad en ladera desde el terreno del punto de unión; la cuña exterior entre dos anchos queda sin rellenar). Capturas aceptadas: 141, 088e2, 100b y 142.
