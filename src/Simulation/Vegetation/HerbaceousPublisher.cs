@@ -82,8 +82,9 @@ public sealed class HerbaceousPublisher : IStatePublisher
         }
     }
 
-    // A whole snapshot is taken between steps, when nothing has changed that was not sent, except in a game just loaded:
-    // it has sent nothing, so its grass takes the step of the save. What was always bare keeps the version 0.
+    // A whole snapshot is taken between steps, when nothing has changed that was not sent, except in a game just created
+    // or loaded: it has sent nothing, so its grass takes the step it is at (0 when created, the step of the save when
+    // loaded). What was always bare keeps the version 0.
     private void PublishTheMap(long step, bool whole, PublicationWriter writer)
     {
         // One partition per row of chunks, each writing only its own chunks; they are sent afterwards, in order.
