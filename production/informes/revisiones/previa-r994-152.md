@@ -2,9 +2,11 @@
 
 > Revisor: `r996-previa-r994`, solo lectura, 2026-12-27. Diff `main...sesion/r994-152` en `818aa529d`, cruzado con `sesion/r992-089b` en `0b7499a67`. Sin compilar ni ejecutar tests: lo de los tests sale de leer el código.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (2026-12-27, vía corta: solo tests): el hallazgo 1 está arreglado como se pedía en `AreaSightTests.cs` y `TerrainToolKeysTests.cs`, con la 089b ya en la rama. `Presentation.Tests` 3170/3171; falla solo `PlanTriangulationSpeedTests` por carga, aceptado por el usuario (`baterias/2026-12-27-bateria-d.md`).
 
 ## Hallazgos
 1. **Medio. Al juntarla con la 089b fallan dos casos de test, sin conflicto de git que avise.** La 152 hace que `SelectSubTool(1)` (Nivelar) devuelva `false`, y dos tests nuevos de la 089b exigen `true`:
