@@ -1,7 +1,7 @@
 # Historia 088d: El plano de la presa (muro libre evaluado desde la línea)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (espera a terraformación 050 y 050c, y a la 099)
+> **Estado**: Lista (2026-12-27: 050, 050c y 099 Hechas)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
