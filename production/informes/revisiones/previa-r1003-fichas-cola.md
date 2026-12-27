@@ -2,11 +2,21 @@
 
 Revisor: r1004 (independiente, solo lectura, sin compilar) · 2026-12-27 · Diff `main...sesion/r1003-fichas-cola` (`5ca75e99c`..`aa71d52e4`): 9 fichas, sin código.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Los cuatro se arreglan en la rama cambiando texto de las fichas. Líneas citadas: las de la rama.
+Primera pasada (`aa71d52e4`): CON DEFECTOS, cuatro hallazgos. Repaso en `9b89fcc39`: los cuatro, cerrados. Las líneas citadas en «Hallazgos» son las de `aa71d52e4`.
+
+## Repaso de los arreglos (2026-12-27, `aa71d52e4`..`9b89fcc39`: 5 fichas, sin código ni compilar)
+- **1, cerrado.** La 031 vuelve a exigir el vaciado antes del día siguiente, con la cuota leída de `data/`. Cuentas comprobadas: 15.625 / 32 da 489, más 4 regiones, 493 fotogramas frente a 720 (12 s a 60 fps). `UploadScheduler` pasa a la segunda región cuando la primera no llena la cuota, así que el margen de uno por región basta. La 032b repite la condición si baja la cuota; el mínimo de 22 es correcto (715; con 21 salen 749).
+- **2, cerrado.** En la 038, la presa y el año 10 están escritos para el mapa pequeño, sin contradicción con las notas, y la ficha dice qué no comprueba y cita la diferencia con `pruebas.md`. La 039 recoge la ribera del río real; los días 15 y 75 son los finales de primavera de los años 1 y 2 (15 días por estación).
+- **3, cerrado.** La 056 desbloquea solo la 076 y va en serie con la 083.
+- **4, cerrado.** La 032b cita la cuota de la 030b, y con un sexto archivo para y se parte.
+
+Queda apuntado, porque no se puede resolver ahora:
+- Vaciado a 8 km y 50x: no cabe (ADR-0017, H2). Disparador, en la 031: cuando el juego ofrezca mapas de 8 km.
+- Valle real más allá del año 2: decisión del usuario, `[PREGUNTA: aplicada la recomendada]` en la 039 (unas 13 h de simulación hasta el año 10).
 
 ## Hallazgos
 
@@ -37,7 +47,7 @@ Los cuatro se arreglan en la rama cambiando texto de las fichas. Líneas citadas
 - **Bloqueadas:** la 032, la 032b, la 038, la 076 y la 088d2 esperan a historias que siguen sin cerrar.
 - **Referencias archivo:línea:** contrastadas contra `5ca75e99c` las nuevas de 021b, 031, 056, 076, 088d2 y 112; ciertas. `d2f6b581a` está en `main`.
 - **Archivos contados:** 021b 4, 031 3, 032 4, 056 5, 088d2 4 y 112 4; existen los que no son nuevos. `RoadPlanSurface.WorkOf` tiene un solo llamador, así que la 112 no necesita un quinto.
-- **`[PREGUNTA]` de la 038:** los mapas pequeños no contradicen la especificación aprobada, que no fija el mapa de prueba. `pruebas.md` (borrador) sí nombra la semilla `veg-01` (CA-40) y SimCli (CA-38): conviene citar la diferencia al arreglar el hallazgo 2.
+- **`[PREGUNTA]` de la 038:** los mapas pequeños no contradicen la especificación aprobada, que no fija el mapa de prueba. `pruebas.md` (borrador) sí nombra la semilla `veg-01` (CA-40) y SimCli (CA-38): la ficha ya cita la diferencia.
 
 ## Para la principal (no son hallazgos de la rama)
 - Tablas de las épicas por actualizar: `vegetacion.md:77` y `:80` (031 y 021b siguen `Bloqueada`), `:140` y `:145` (conflictos antiguos), y `herramientas-de-trazado.md:123` (076).
