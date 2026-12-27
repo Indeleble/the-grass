@@ -37,6 +37,8 @@ internal sealed class TerrainHarness
     private readonly PublisherRegistry _registry = new();
     private long _step;
 
+    private DeferredExecutor? _held;
+
     // With no batter reach by default, so that the region of a small map says which chunks the band itself takes.
     public TerrainHarness(bool holdTheView = false, double batterReachM = 0, int pointSpacingMm = 1000)
     {
@@ -59,7 +61,12 @@ internal sealed class TerrainHarness
         var world = new TerrainToolWorld(Evaluator, capture => new Readers(this, capture), Shape, batterReachM)
         {
             // The controller asks first for the executor of the view and then for that of the revalidation.
-            NewExecutor = () => new DeferredExecutor(held: holdTheView && asked++ == 0),
+            NewExecutor = () =>
+            {
+                var executor = new DeferredExecutor(held: holdTheView && asked++ == 0);
+                _held ??= executor;
+                return executor;
+            },
         };
         var tool = new TerrainTool(Plan, Trench, Selector.Options(ToolKind.Terrain));
         Controller = new TerrainPlanController(tool, Capture, Orders, world);
@@ -103,6 +110,9 @@ internal sealed class TerrainHarness
     public IWorldReaders? LastReaders { get; private set; }
 
     public static WorkOrderEvaluation Answer(ReasonCode reason) => new(reason, [], [], []);
+
+    // With holdTheView: the query of the view answers now.
+    public void FinishTheHeldQuery() => _held!.Finish();
 
     public void ChooseSubTool(SubTool subTool) =>
         Assert.True(Selector.SelectSubTool(subTool == SubTool.Excavate ? 2 : 3));
@@ -226,14 +236,21 @@ internal sealed class TerrainHarness
     private sealed class DeferredExecutor(bool held) : IPreviewExecutor
     {
         private readonly InlinePreviewExecutor _inline = new();
+        private Func<PreviewResult>? _waiting;
 
         public void Start(Func<PreviewResult> job)
         {
-            if (!held)
+            if (held)
+            {
+                _waiting = job;
+            }
+            else
             {
                 _inline.Start(job);
             }
         }
+
+        public void Finish() => _inline.Start(_waiting!);
 
         public bool TryTake([NotNullWhen(true)] out PreviewResult? result) => _inline.TryTake(out result);
     }
