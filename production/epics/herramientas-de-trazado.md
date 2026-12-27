@@ -247,6 +247,8 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 141b | [Cuánto dura el motivo](../stories/herramientas-de-trazado/historia-141b-cuanto-dura-el-motivo.md) | Presentation | Lógica | Implementada | 141 |
 | 145 | [El panel con las marcas de borrar](../stories/herramientas-de-trazado/historia-145-el-panel-con-las-marcas-de-borrar.md) | Presentation | Lógica | Implementada | 133, 147 |
 | 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Implementada | 141, 143 |
+| 142b | [El diálogo del panel, en su propia clase](../stories/herramientas-de-trazado/historia-142b-el-dialogo-del-panel-en-su-clase.md) | Game | UI | Implementada | 142 |
+| 142c | [En Terreno, el diálogo de descartar se cierra si vuelve un plano](../stories/herramientas-de-trazado/historia-142c-terreno-cierra-el-dialogo-de-descartar.md) | Game | UI | Lista | 117, 142 |
 | 143 | [Unir los tramos que quedan tras borrar una rama](../stories/herramientas-de-trazado/historia-143-unir-los-tramos-que-quedan-tras-borrar-una-rama.md) | Simulation | Lógica | Implementada | — |
 | 147 | [El motivo de un borrado rechazado](../stories/herramientas-de-trazado/historia-147-textos-del-rechazo-de-un-borrado.md) | Presentation | Lógica | Implementada | — |
 | 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Implementada | 140 |
