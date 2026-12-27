@@ -17,15 +17,15 @@
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` Sin colores nuevos en `data/`: resaltado y selección usan `changing_colour` y lo marcado `not_buildable_colour`, de `data/game/tools/drawing.jsonc`. La forma (contorno, relleno, rayado diagonal) es la que distingue.
 
-## Archivos (6)
-`src/Game/Tools/RoadEditNode.cs` (nuevo: oye clic y Supr, resuelve la acción `edit_delete` y dibuja), `src/Game/Tools/RoadToolSession.cs` (le da cada fotograma lo que dibuja, también cuando el plano no ha cambiado), `src/Game/Valley/ValleyView.cs` (monta el controlador de la 133, el `RoadToolSlot` de la 140 en el selector y el aviso de subherramienta de la 145), `src/Game/Tools/RoadToolNode.cs` (cablea el aviso de marcas pendientes en Trazar), `data/locale/en/tools.po`, `data/locale/es/tools.po`.
-Tests: las claves `tools.edit.*`, en `tests/Presentation.Tests/Locale/ToolPanelTextsTests.cs`.
+## Archivos (4)
+`src/Game/Tools/RoadEditNode.cs` (nuevo: oye clic y Supr, resuelve la acción `edit_delete` y dibuja), `src/Game/Tools/RoadToolSession.cs` (le da cada fotograma lo que dibuja, también cuando el plano no ha cambiado), `src/Game/Valley/ValleyView.cs` (monta el controlador de la 133, el `RoadToolSlot` de la 140 en el selector y el aviso de subherramienta de la 145), `src/Game/Tools/RoadToolNode.cs` (cablea el aviso de marcas pendientes en Trazar). De `RoadToolNode.cs` sale además `MetresPerPixelAt`, que `RoadEditPicking` necesita: se comparte, no se copia. El eje de un solo punto (un nodo) se dibuja como disco. `Take` y `Hover` cada fotograma, también fuera de Editar, con `null` sobre la interfaz; Intro y Supr pasan por `DialogInputGuard` y por el campo de texto con teclado.
+Los textos `tools.edit.*` son de la historia 148.
 
 ## Fuera de alcance
 La ficha del camino y sus nodos dibujados (épica `edicion-de-caminos`); confirmar desde el panel (142).
 
 ## Dependencias
-140 y 145.
+140, 145 y 148 (los textos).
 
 ## Rendimiento
 Sin reservas por fotograma: las mallas se rehacen solo cuando cambia lo que se dibuja.
