@@ -68,6 +68,9 @@ public partial class ArchitectureTests
         // The reasons a roads order is turned down with, so that the panel says why a plan came back (herramientas
         // 018b-2b-1, tools rule 8). Plain codes, with no state.
         "TheGrass.Simulation.Roads.BuildRoadRejections",
+
+        // Those of the orders that erase, for the same (herramientas 147). Plain codes too.
+        "TheGrass.Simulation.Roads.EditRoadRejections",
     ];
 
     // What the view needs to confirm a terraforming plan (herramientas 087, ADR-0016 D7 and D8): the plan, the
@@ -191,6 +194,43 @@ public partial class ArchitectureTests
         Assert.Empty(found);
     }
 
+    // A using the project declares is in no source, so reading them would not show the name it brings in (TD-368).
+    [Fact]
+    public void Game_DeclaresNoUsingOfTheSimulationInItsProject()
+    {
+        string[] projects = [FromRoot("Directory.Build.props"), FromRoot("src", "Game", "TheGrass.Game.csproj")];
+
+        Assert.Empty(projects.SelectMany(path => SimulationUsings(XDocument.Load(path))));
+    }
+
+    [Theory]
+    [InlineData("TheGrass.Simulation")]
+    [InlineData("TheGrass.Simulation.Loop.SimulationStep")]
+    public void AUsingOfTheSimulation_IsDetectedInAProject(string name)
+    {
+        var project = XDocument.Parse(
+            $"""<Project><ItemGroup><Using Include="{name}" Alias="Step" /><Using Include="System.Linq" /></ItemGroup></Project>""");
+
+        Assert.Equal([name], SimulationUsings(project));
+    }
+
+    // MSBuild takes a list in one Include, and C# takes the global qualifier in a using.
+    [Theory]
+    [InlineData("System.Linq; TheGrass.Simulation.Loop")]
+    [InlineData("global::TheGrass.Simulation.Loop")]
+    public void AUsingOfTheSimulation_IsDetectedInAnyValidForm(string include)
+    {
+        var project = XDocument.Parse($"""<Project><ItemGroup><Using Include="{include}" /></ItemGroup></Project>""");
+
+        Assert.Equal(["TheGrass.Simulation.Loop"], SimulationUsings(project));
+    }
+
+    private static IEnumerable<string> SimulationUsings(XDocument project) =>
+        project.Descendants("Using")
+            .SelectMany(item => ((string?)item.Attribute("Include") ?? string.Empty).Split(';'))
+            .Select(name => name.Trim().Replace("global::", string.Empty, StringComparison.Ordinal))
+            .Where(name => name.StartsWith("TheGrass.Simulation", StringComparison.Ordinal));
+
     // CA-H007-3 (herramientas 007): the main thread never waits for the simulation.
     [Fact]
     public void Game_NeverWaitsForTheSimulation()
@@ -230,6 +270,8 @@ public partial class ArchitectureTests
     [InlineData("using TheGrass.Simulation.World.Terrain;", "TheGrass.Simulation.World.Terrain")]
     [InlineData("var loop = new TheGrass.Simulation.Loop.SimulationStep();", "TheGrass.Simulation.Loop.SimulationStep")]
     [InlineData("using TheGrass.Simulation.PublicationX;", "TheGrass.Simulation.PublicationX")]
+    [InlineData("global using Sim = TheGrass.Simulation;", "TheGrass.Simulation")]
+    [InlineData("var step = new Simulation.Loop.SimulationStep();", "TheGrass.Simulation.Loop.SimulationStep")]
     public void WorkingStateNamespace_IsDetectedInASource(string source, string expected) =>
         Assert.Equal([expected], WorkingStateNamespaces(source));
 
@@ -237,10 +279,16 @@ public partial class ArchitectureTests
     [InlineData("using TheGrass.Simulation.Publication;")]
     [InlineData("using TheGrass.Simulation.Commands;")]
     [InlineData("using TheGrass.ModApi.Numerics;")]
+    [InlineData("Simulation.Publication.RoadView view;")]
+    [InlineData("game.Simulation.Frame();")]
     public void ViewNamespace_IsNotMarked(string source) => Assert.Empty(WorkingStateNamespaces(source));
 
     private static IEnumerable<string> WorkingStateNamespaces(string source) =>
-        SimulationName().Matches(source).Select(match => match.Value).Where(name => !IsViewName(name));
+        SimulationName().Matches(source).Select(match => FullName(match.Value)).Where(name => !IsViewName(name));
+
+    // Inside a TheGrass namespace, C# resolves Simulation.X with no using.
+    private static string FullName(string name) =>
+        name.StartsWith("TheGrass.", StringComparison.Ordinal) ? name : $"TheGrass.{name}";
 
     private static bool IsViewName(string name) =>
         ViewNamespaces.Any(allowed => name == allowed || name.StartsWith($"{allowed}.", StringComparison.Ordinal));
@@ -300,6 +348,7 @@ public partial class ArchitectureTests
         return Path.Combine([directory.FullName, .. parts]);
     }
 
-    [GeneratedRegex(@"TheGrass\.Simulation(\.[A-Z]\w*)+")]
+    // The full name, down to the root; or the partial one, when no other name precedes it.
+    [GeneratedRegex(@"TheGrass\.Simulation\b(\.[A-Z]\w*)*|(?<![\w.])Simulation(\.[A-Z]\w*)+")]
     private static partial Regex SimulationName();
 }

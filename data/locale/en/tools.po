@@ -107,6 +107,13 @@ msgstr "Turned down: unknown road type"
 msgid "tools.rejected.result_changed"
 msgstr "Turned down: the plan no longer comes out as you saw it, because the ground or another work changed"
 
+#. Why an order that erases roads was turned down; nothing of it was erased.
+msgid "tools.rejected.erase.no_such_target"
+msgstr "Turned down: something you wanted to delete is no longer there"
+
+msgid "tools.rejected.erase.not_editable"
+msgstr "Turned down: something you wanted to delete cannot be removed now"
+
 #. The order was withdrawn before it was applied.
 msgid "tools.rejected.withdrawn"
 msgstr "Withdrawn"
