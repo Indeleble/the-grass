@@ -184,7 +184,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 050 | [El plano de la herramienta guarda arcos y anclas, y deshace por clic](../stories/herramientas-de-trazado/historia-050-el-plano-guarda-arcos-y-anclas.md) | Presentation | Lógica | Hecha | — (en serie con 039 por `RoadPlanAssembler.cs`) |
 | 051 | [Modo curva: opciones, curva tangente y gesto de tres puntos](../stories/herramientas-de-trazado/historia-051-modo-curva-opciones-y-gesto.md) | Presentation | Lógica | Bloqueada (050) | 050 |
 | 052 | [La red de caminos publicada lleva las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052-la-red-publicada-lleva-las-piezas.md) | Simulation | Lógica | Partida | 038 |
-| 052a | [La red de caminos guarda las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052a-la-red-guarda-sus-piezas.md) | Simulation | Lógica | Lista | 038 |
+| 052a | [La red de caminos guarda las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052a-la-red-guarda-sus-piezas.md) | Simulation | Lógica | Implementada | 038 |
 | 052b | [Publicar las piezas por trozo](../stories/herramientas-de-trazado/historia-052b-publicar-las-piezas-por-trozo.md) | Simulation | Lógica | Lista | 052a |
 | 053 | [Las guías en el valle: líneas cortas, icono, candado y teclas](../stories/herramientas-de-trazado/historia-053-guias-en-el-valle.md) | Game | UI | Bloqueada (049, 045); no prioritaria | 045, 049 |
 | 054 | [El valor escrito de una guía (J y su campo de texto)](../stories/herramientas-de-trazado/historia-054-valor-escrito-de-una-guia.md) | Game | UI | Bloqueada (053); no prioritaria | 053 |
