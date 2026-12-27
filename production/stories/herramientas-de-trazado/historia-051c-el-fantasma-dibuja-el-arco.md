@@ -11,12 +11,13 @@
 - [ ] En tres puntos, sin control es una recta; con el gesto armado, los arcos hasta el cursor.
 - [ ] Sin solución (justo detrás) no hay fantasma.
 - [ ] El fantasma y el clic usan la misma función; en recto no cambia nada.
+- [ ] Armar o soltar el gesto y cambiar de modo, con el cursor quieto, rehacen el fantasma: `ArmedControl` y el modo entran en `GhostInputs` (no cambian `ToolPlan.Version`; previa r1038 de la 051).
 
 ## Archivos (4)
 `src/Presentation/Tools/RoadToolInput.cs`, `RoadMagnetCursor.cs`, `PlanMarkModel.cs`, `PlanGhost.cs`.
 
 ## Dependencias
-051. En serie por `PlanMarkModel.cs` con 041, y por `RoadToolInput.cs` con 111.
+051. En serie por `PlanMarkModel.cs` con 041, y por `RoadToolInput.cs` con 111 y 048b.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
