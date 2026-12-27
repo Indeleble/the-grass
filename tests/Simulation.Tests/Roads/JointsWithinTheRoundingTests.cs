@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Roads;
+
+// Story herramientas-de-trazado 068d, findings D1 to D3 of its review: whatever meets at a node, two lines, two arcs or one
+// of each, a turn that is only the rounding to the grid is no corner; and a corner is never taken for rounding.
+public sealed class JointsWithinTheRoundingTests
+{
+    // The minimum of min_node_spacing_m in limits.schema.json.
+    private const int LeastNodeSpacingMm = 500;
+
+    private static readonly RoadPlanRules Rules = RoadRulesOfData.Rules;
+
+    private static int WidthMm => Rules.Types[0].MinWidthMm;
+
+    // D1: two arcs that touch; D3: a line of 12.7 mm between the end of an arc and an aligned click.
+    private static Mm2[] CaseOf(string name) => name switch
+    {
+        "two arcs" => [new(83_262, 110_948), new(100_000, 100_000), new(101_737, 99_006), new(94_424, 117_621)],
+        "two lines" => [new(91_452, 81_919), new(100_000, 100_000), new(103_025, 96_627), new(116_378, 81_738)],
+        _ => throw new ArgumentOutOfRangeException(nameof(name)),
+    };
+
+    [Theory]
+    [InlineData("two arcs", false)]
+    [InlineData("two arcs", true)]
+    [InlineData("two lines", false)]
+    [InlineData("two lines", true)]
+    public void NodeThatOnlyTheRoundingTurns_IsBuilt(string name, bool reversed)
+    {
+        var points = CaseOf(name);
+        var plan = SplitOf(reversed ? [.. points.Reverse()] : points, Rules);
+        var game = new CurveNodeGame();
+
+        Assert.Empty(ReasonsOf(plan, Rules));
+        Assert.True(game.Build(plan).Applied);
+    }
+
+    // Two or three turns, slight or sharp, on any heading, with 0.5 to 2.5 m between the clicks: with the spacing of the data
+    // from the leg it lets the tool draw, and with the least the schema allows from half a metre.
+    [Theory]
+    [InlineData(2_000, 2_000, 2_500)]
+    [InlineData(2_000, 500, 2_500)]
+    [InlineData(LeastNodeSpacingMm, 500, 2_500)]
+    public void ShortLegsOnAnyHeading_AreNeverRejected(int spacingMm, int leastLegMm, int mostLegMm)
+    {
+        const int Trials = 6_000;
+        var rules = WithSpacing(spacingMm);
+        var random = new Random(686 + spacingMm + leastLegMm);
+        var rejected = new List<string>();
+        for (var trial = 0; trial < Trials; trial++)
+        {
+            var (points, label) = RandomStroke(random, leastLegMm, mostLegMm);
+            var reasons = ReasonsOf(SplitOf(points, rules), rules);
+            if (reasons.Length > 0)
+            {
+                rejected.Add($"{label}: {string.Join(" → ", points)}: {string.Join(", ", reasons)}");
+            }
+        }
+
+        Assert.True(rejected.Count == 0, $"{rejected.Count} of {Trials}:\n{string.Join("\n", rejected.Take(60))}");
+    }
+
+    // A corner of 10° between two arcs of 6 m, far over what the grid turns them, is a junction; without it, no node of one.
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(10, false)]
+    [InlineData(45, false)]
+    public void CornerBetweenTwoArcs_IsAJunction(int turnDegrees, bool isCurveNode)
+    {
+        var node = new Mm2(100_000, 100_000);
+        var before = Arc(node, 180, 6_000, turnsRight: true);
+        var after = Arc(node, turnDegrees, 6_000, turnsRight: true);
+
+        Assert.Equal(isCurveNode, IsCurveNode(PlanOf(before, after), node));
+    }
+
+    // The two lines of an aligned click are one road; those of a corner are not.
+    [Theory]
+    [InlineData(12, 0, true)]
+    [InlineData(12, 1, true)]
+    [InlineData(20_000, 2_000, false)]
+    public void NodeBetweenTwoLines_IsOfACurveOnlyIfItIsAligned(int lengthMm, int asideMm, bool isCurveNode)
+    {
+        var node = new Mm2(100_000, 100_000);
+
+        Assert.Equal(isCurveNode, IsCurveNode(PlanOf(Line(new(80_000, 100_000), node), Line(node, new(node.X + lengthMm, node.Z + asideMm))), node));
+    }
+
+    // D2, written by hand: arcs of the minimum radius on both sides of a line of 3 to 8 mm that turns half of a corner at each
+    // end. In one section, in two with the node at either end of the line, and in three.
+    [Theory]
+    [InlineData(3, 45)]
+    [InlineData(3, -45)]
+    [InlineData(3, 20)]
+    [InlineData(8, 20)]
+    [InlineData(8, -20)]
+    public void CornerHiddenInALineOfMillimetres_IsRejected(int lineMm, int halfTurnDegrees)
+    {
+        var stroke = ArcsAcrossALine(lineMm, halfTurnDegrees);
+        Stroke[][] plans =
+        [
+            [stroke],
+            [Part(stroke, 0, 1), Part(stroke, 1, 3)],
+            [Part(stroke, 0, 2), Part(stroke, 2, 3)],
+            [Part(stroke, 0, 1), Part(stroke, 1, 2), Part(stroke, 2, 3)],
+        ];
+
+        Assert.All(plans, sections =>
+        {
+            Assert.NotEmpty(ReasonsOf(PlanOf(sections), Rules));
+            Assert.NotEmpty(ReasonsOf(PlanOf([.. sections.Reverse().Select(Reversed)]), Rules));
+        });
+    }
+
+    // The same corner with the line and its arc already built: the arc of the plan starts at the free end of the line.
+    [Fact]
+    public void CornerHiddenInALineOfTheNetwork_IsRejected()
+    {
+        var stroke = ArcsAcrossALine(3, 45);
+        var game = new CurveNodeGame();
+        Assert.True(game.Build(PlanOf(Part(stroke, 0, 2))).Applied);
+
+        Assert.NotEmpty(game.Preview(PlanOf(Part(stroke, 2, 3))).Parts.SelectMany(part => part.Reasons));
+    }
+
+    private static Stroke ArcsAcrossALine(int lineMm, int halfTurnDegrees)
+    {
+        var start = new Mm2(100_000, 100_000);
+        var before = Reversed(Arc(start, 180, 6_000, turnsRight: true));
+        var end = Towards(start, halfTurnDegrees, lineMm);
+        var after = Arc(end, 2 * halfTurnDegrees, 6_000, turnsRight: true);
+
+        return new([before.Points[0], new(start), .. after.Points.ToArray()], [before.Primitives[0], default, after.Primitives[0]]);
+    }
+
+    // A sixth of a turn that leaves the point on that heading. One that turns right, towards +Z going east, bulges to the left.
+    private static Stroke Arc(Mm2 from, double headingDegrees, int radiusMm, bool turnsRight)
+    {
+        var side = turnsRight ? 1 : -1;
+        var sagitta = (int)Math.Round(radiusMm * (1 - Math.Cos(Math.PI / 6)));
+
+        return new([new(from), new(Towards(from, headingDegrees + (side * 30), radiusMm))], [new(side * sagitta)]);
+    }
+
+    private static (Mm2[] Points, string Label) RandomStroke(Random random, int leastLegMm, int mostLegMm)
+    {
+        while (true)
+        {
+            var turns = Enumerable.Range(0, random.Next(2, 4))
+                .Select(_ => (random.Next(2) == 0 ? 1 : -1) * (random.Next(2) == 0 ? 3 + (12 * random.NextDouble()) : 15 + (130 * random.NextDouble())))
+                .ToArray();
+            var heading = random.NextDouble() * 360;
+            var kink = new Mm2(100_000, 100_000);
+            var points = new List<Mm2> { Towards(kink, heading, -20_000), kink };
+            for (var i = 0; i < turns.Length; i++)
+            {
+                heading += turns[i];
+                points.Add(Towards(points[^1], heading, i == turns.Length - 1 ? 20_000 : random.Next(leastLegMm, mostLegMm)));
+            }
+
+            if (!ComesBack(points) && Enumerable.Range(1, turns.Length).All(i => IsAKink(points, i)))
+            {
+                return ([.. points], $"{string.Join(", ", turns.Select(turn => $"{turn:0.0}°"))}");
+            }
+        }
+    }
+
+    // A slight turn on a short leg is a kink that is never rounded, and is rejected for the radius (previa r457 S1).
+    private static bool IsAKink(List<Mm2> points, int i) => StraightStroke.IsToRound(
+        new(points[i - 1], points[i], points[i + 1]), WidthMm, TightKinksTests.Limits);
+
+    // Its ends lie within twice the width of each other: they do overlap.
+    private static bool ComesBack(List<Mm2> points)
+    {
+        var (first, last) = (new[] { points[0], points[1] }, new[] { points[^2], points[^1] });
+        var near = 4.0 * WidthMm * WidthMm;
+
+        return Enumerable.Range(0, 200).Any(i => Enumerable.Range(0, 200).Any(j =>
+        {
+            var (one, other) = (Between(first, i / 199.0), Between(last, j / 199.0));
+            var (x, z) = (one.X - other.X, one.Z - other.Z);
+
+            return i < 180 && j > 20 && (x * x) + (z * z) < near;
+        }));
+    }
+
+    private static (double X, double Z) Between(Mm2[] leg, double at) =>
+        (leg[0].X + ((leg[1].X - leg[0].X) * at), leg[0].Z + ((leg[1].Z - leg[0].Z) * at));
+
+    private static bool IsCurveNode(RoadPlan plan, Mm2 position)
+    {
+        var game = new CurveNodeGame();
+        var graph = new RoadPlanGraph(plan, game.Network, Rules);
+        var set = new PlanJunctionSet(game.Network, Rules, graph.Stops, graph.Edges);
+
+        return set.IsCurveNode(set.Nodes.Single(node => node.Position == position));
+    }
+
+    private static Mm2 Towards(Mm2 from, double headingDegrees, double distanceMm)
+    {
+        var heading = headingDegrees * Math.PI / 180;
+
+        return new(from.X + (int)Math.Round(distanceMm * Math.Cos(heading)), from.Z + (int)Math.Round(distanceMm * Math.Sin(heading)));
+    }
+
+    private static Stroke Line(Mm2 from, Mm2 to) => new([new(from), new(to)], [default]);
+
+    private static Stroke Part(Stroke stroke, int from, int to) =>
+        new([.. stroke.Points.ToArray()[from..(to + 1)]], [.. stroke.Primitives.ToArray()[from..to]]);
+
+    private static Stroke Reversed(Stroke stroke) => new(
+        [.. stroke.Points.ToArray().Reverse()],
+        [.. stroke.Primitives.ToArray().Reverse().Select(primitive => new Primitive(-primitive.SagittaMm))]);
+
+    private static RoadPlanRules WithSpacing(int spacingMm) => new(
+        Rules.MaxRoadWidthMm, Rules.JunctionShape, Rules.JunctionLimits with { MinNodeSpacingMm = spacingMm },
+        Rules.Elevation, Rules.Types, Rules.SurfaceWorkPerM2);
+
+    private static RoadPlan SplitOf(Mm2[] points, RoadPlanRules rules) => PlanOf(
+    [
+        .. StrokeNodes.Split(
+            StraightStroke.Round(points, WidthMm, TightKinksTests.Limits)!.Stroke,
+            new(rules.MinNodeSpacingMm, WidthMm, TightKinksTests.Limits)),
+    ]);
+
+    private static RoadPlan PlanOf(params Stroke[] sections) =>
+        new([.. sections.Select(section => new RoadPlanSection(section, WidthMm))]);
+
+    private static string[] ReasonsOf(RoadPlan plan, RoadPlanRules rules) =>
+        [.. new CurveNodeGame(rules: rules).Preview(plan).Parts.SelectMany(part => part.Reasons).Select(reason => reason.Code)];
+}
