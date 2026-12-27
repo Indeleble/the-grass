@@ -260,7 +260,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 149b | [De lejos, las tramas, los contornos y la silueta no encogen](../stories/herramientas-de-trazado/historia-149b-tramas-a-escala-de-pantalla.md) | Presentation + Game | Visual | Lista | 149 |
 | 149c | [De muy lejos, contorno grueso e icono](../stories/herramientas-de-trazado/historia-149c-contorno-grueso-e-icono-de-lejos.md) | Game | Visual | Borrador (bloqueada) | 149b |
 | 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Hecha | — |
-| 151 | [Con un solo punto, el panel no se queda en «Calculando…»](../stories/herramientas-de-trazado/historia-151-un-solo-punto-no-dice-calculando.md) | Presentation | Lógica | Lista | — |
+| 151 | [Con un solo punto, el panel no se queda en «Calculando…»](../stories/herramientas-de-trazado/historia-151-un-solo-punto-no-dice-calculando.md) | Presentation | Lógica | Implementada | — |
 
 ### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
 | # | Historia | Estado | Épica |
