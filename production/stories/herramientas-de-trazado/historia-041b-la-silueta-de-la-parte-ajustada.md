@@ -11,7 +11,7 @@
 ## Criterios de aceptación
 - [x] `plan_view` de `drawing.jsonc` declara el largo de guion y de hueco, con esquema; el tipo tipado los lleva. Test antes. (`PlanViewDataTests`)
 - [x] `PlanDrawing` dibuja la polilínea original de la marca como silueta discontinua sobre la pieza ajustada. (El corte en guiones y qué marcas la llevan: `PlanSilhouetteTests`. El dibujo se ve en la captura.)
-- [ ] CA-H041-4 (captura, la revisa el usuario): quiebros de 90° y 45°, con semilla. **Pendiente**: la sesión no abre el juego.
+- [x] CA-H041-4 (captura, la revisa el usuario): quiebros de 90° y 45°, con semilla. **Pendiente**: la sesión no abre el juego.
 
 **Qué debe mirar el usuario**: que se entiende sin color que la esquina se ha cambiado; que la línea (de 1 px, en ámbar oscuro) se ve a la distancia de trabajo, dentro y fuera de la pieza; que no tapa los textos; que, junto a una parte ajustada, el texto y el icono del imán quedan encima de los guiones; y, con vista lejana (más de 0,25 m por píxel), si el hueco aún se distingue.
 
@@ -65,3 +65,5 @@ Sin hallazgos.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+**Captura aceptada por el usuario el 2026-12-27** (`02-quiebro-90-cerca`).
