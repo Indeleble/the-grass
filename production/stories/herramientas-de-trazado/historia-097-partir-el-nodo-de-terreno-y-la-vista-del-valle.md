@@ -73,3 +73,5 @@ Tras el arreglo: build sin avisos, `dotnet format --verify-no-changes` sin cambi
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+**Captura aceptada por el usuario el 2026-12-27** (`tramo-sin-excavar-y-en-cola`).

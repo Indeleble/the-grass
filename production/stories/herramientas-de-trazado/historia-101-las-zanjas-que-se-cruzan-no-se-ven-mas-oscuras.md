@@ -1,7 +1,7 @@
 # Historia 101: Donde dos zanjas sin confirmar se cruzan, el plano no se ve más oscuro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (r970: `StandardMaterial3D` no permite la técnica; falta elegir otra, ver «Bloqueo»)
+> **Estado**: Lista (2026-12-27: opción A y borde interior admitido, decisiones del usuario)
 > **Capa**: Presentación (Game)
 > **Tipo**: Visual
 > **Estimación**: S
@@ -14,7 +14,7 @@
 **Pruebas**: CA-97 (captura).
 **Requisitos**: TR-trazado-007.
 **ADR**: ADR-0017 (aprobado), D9.
-**Ensamblados**: Game · **APIs de Godot**: `StandardMaterial3D` (plantilla o prioridad de dibujo)
+**Ensamblados**: Game · **APIs de Godot**: `ShaderMaterial` y `stencil_mode` del sombreador espacial
 
 ### Qué hay hoy (leído en el código, `9c472de5`)
 - (r788, contra `af97825f`) Los materiales del plano ya no están en `PlanDrawing` sino en `PlanMaterials` (`src/Game/Tools/PlanMaterials.cs:99-110`; `PlanDrawing.cs:139-146` los aplica): cada clase es un `StandardMaterial3D` translúcido (`Transparency = Alpha`, sin culling): dos triángulos sobre el mismo píxel se mezclan dos veces. En caminos no pasa porque la simulación parte el plano en piezas que no se solapan (`RoadPlanPieces`); terreno no tiene esa partición.
@@ -23,21 +23,22 @@
 `[PREGUNTA: aplicada la recomendada: por dibujo, no por geometría]` El relleno del plano de terreno se dibuja de modo que cada píxel se mezcla una sola vez (plantilla del material, o la técnica equivalente que proponga `godot-shaders-specialist`), con las clases en orden de gravedad para que gane la más grave. Alternativa: partir las bandas en polígonos sin solape (recorte de polígonos en Presentation o reutilizar la partición de caminos), que es más código y más frágil con bandas casi paralelas.
 
 ## Criterios de aceptación
-- [ ] Antes de escribir código se comprueba en la documentación de Godot 4.7 (context7) que la técnica existe en `StandardMaterial3D` y no cambia el dibujo de caminos; si no, la sesión para y lo dice (no se improvisa la alternativa).
-- [ ] Captura (la revisa el usuario): dos zanjas que se cruzan en X, una que se cruza a sí misma, el fantasma en un quiebro cerrado y, si la 100b está integrada, una zanja ensanchada a mitad (dos trazos que comparten el punto de unión, con las piezas solapadas junto a él). Qué debe mirar: el cruce tiene el mismo tono que el resto, sin borde interior; si una es no construible, en el cruce se ve su rayado.
+- [ ] Los rellenos del plano de terreno se dibujan con un `ShaderMaterial` con `stencil_mode read, write, compare_not_equal, 1;`, que reproduce color, trama, escala de UV (149b) y atenuado, con las clases por `render_priority` (no construible primero). Antes se comprueba en el juego que la técnica funciona; si no, la sesión para y lo dice.
+- [ ] Captura (la revisa el usuario): dos zanjas que se cruzan en X, una que se cruza a sí misma, el fantasma en un quiebro cerrado y, si la 100b está integrada, una zanja ensanchada a mitad (dos trazos que comparten el punto de unión, con las piezas solapadas junto a él). Qué debe mirar: el cruce tiene el mismo tono que el resto (las líneas de borde de cada zanja sí pueden verse por dentro); si una es no construible, en el cruce se ve su rayado.
 - [ ] Captura (la revisa el usuario): el contorno del plano de terreno se ve entero, sin que lo tape el relleno.
 - [ ] El plano de caminos y su fantasma se ven igual que antes (captura de comparación, con el plano ya evaluado y tomada antes de cambiar nada) y `PlanDrawing` no reconstruye la malla más veces que hoy.
 - [ ] Revisión de `godot-shaders-specialist` antes de pasar a `Implementada` (`.claude/rules/sesiones.md`, «Sombreadores y materiales»).
 - [ ] Sin ventana no se puede cerrar: se anota en la ficha y queda `Implementada` con «qué debe mirar».
 
 ## Archivos
-Producción: 2-3 (≤ 5).
+Producción: 3-4 (≤ 5).
+- src/Game/Tools/plan_fill.gdshader (nuevo; en la carpeta donde estén los sombreadores del proyecto)
 - src/Game/Tools/PlanMaterials.cs (el material del relleno)
 - src/Game/Tools/PlanDrawing.cs (un parámetro para el plano de terreno)
 - src/Game/Tools/TerrainToolNode.cs (solo si hay que pasar ese parámetro; tras la 097 puede ser `TrenchOverlay.cs`)
 
 ## Fuera de alcance
-El borde interior del cruce como geometría (un solo contorno de la unión): si la captura lo pide, historia nueva con la alternativa de partir polígonos.
+El contorno único de la unión de zanjas: el usuario admite (2026-12-27) que se vean las líneas de borde de cada una en los cruces.
 
 ## Dependencias
 Depende de: 098. La 095 (`PlanDrawing.cs`) ya está en `main`; la 096 no toca ese archivo. Si toca el nodo (`TerrainToolNode.cs`), en serie con 096, 097, 088e2 y 092: mejor tras 095-097.
@@ -80,3 +81,5 @@ Cuánto se nota el defecto, para valorar C:
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+**Decisión del usuario (2026-12-27):** el solape hay que arreglarlo; se aplica la opción A (sombreador para los rellenos del plano). Se admiten las líneas de borde interiores en los cruces: las dos `[PREGUNTA]` de «Bloqueo» quedan respondidas.
