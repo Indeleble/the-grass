@@ -1,7 +1,9 @@
+using System;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using Xunit;
 
@@ -55,6 +57,12 @@ public sealed class RoadStockpilePreparationTests
 
         Assert.Equal(without + (8 * HourMs), WorkOf(game));
     }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(11)]
+    public void AddCost_WithAPartNotComparedOutsideTheAmount_Throws(long notCompared) => Assert.Throws<ArgumentOutOfRangeException>(
+        () => new PlanEvaluation().AddCost(RoadPlanCosts.Work, 10, notCompared));
 
     private static long WorkOf(CurveNodeGame game) =>
         game.Preview(Plan).Costs.Single(cost => cost.ItemId == RoadPlanCosts.Work).Amount;
