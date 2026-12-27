@@ -101,10 +101,12 @@ public class PlanEvaluationTests
     }
 
     // CA-GEO013-2: the canonical form itself, with the writer and the function of the state hash (ADR-0002 D11).
+    // CA-H021-1: it starts with the version of the form.
     [Fact]
     public void Fingerprint_IsTheHashOfTheCanonicalForm()
     {
         var writer = new CanonicalWriter();
+        writer.Write(1);
         writer.WriteCount(2);
         writer.Write((byte)PlanPartClass.Adjusted);
         writer.WriteCount(2);
@@ -422,8 +424,6 @@ internal readonly record struct BuildFakeRoad(FakePlan Plan, PlanFingerprint See
 
 internal sealed class FakeRoadHandler(FakeRoadState state) : ICommandHandler<BuildFakeRoad>
 {
-    private static readonly ReasonCode ResultHasChanged = new(1);
-
     public List<bool> Answers { get; } = [];
 
     public CommandResult Validate(in BuildFakeRoad command, in CommandContext context)
@@ -434,7 +434,7 @@ internal sealed class FakeRoadHandler(FakeRoadState state) : ICommandHandler<Bui
 
         var matches = command.Seen.Matches(evaluation.Fingerprint());
         Answers.Add(matches);
-        return new CommandResult(matches, matches ? ReasonCode.None : ResultHasChanged);
+        return new CommandResult(matches, matches ? ReasonCode.None : RejectionReasons.ResultChanged);
     }
 
     public long Apply(in BuildFakeRoad command, in CommandContext context)
