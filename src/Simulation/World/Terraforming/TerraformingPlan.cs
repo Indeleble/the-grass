@@ -79,7 +79,7 @@ public sealed record TerraformingPlan(
         var hash = StableHash.Combine(StableHash.Combine((int)Action, (int)Form), StableHash.Combine(WallMaterial, WallHeight));
         foreach (var stroke in Strokes.AsSpan())
         {
-            hash = StableHash.Combine(hash, stroke.GetHashCode());
+            hash = StableHash.Combine(hash, stroke.GetHashCode()); // premisas-ok: the stable hash of the stroke, above
         }
 
         return hash;

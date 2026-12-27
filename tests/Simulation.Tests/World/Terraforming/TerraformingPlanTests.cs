@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using Xunit;
