@@ -214,6 +214,17 @@ public partial class ArchitectureTests
         Assert.Equal([name], SimulationUsings(project));
     }
 
+    // MSBuild takes a list in one Include, and C# takes the global qualifier in a using.
+    [Theory]
+    [InlineData("System.Linq; TheGrass.Simulation.Loop")]
+    [InlineData("global::TheGrass.Simulation.Loop")]
+    public void AUsingOfTheSimulation_IsDetectedInAnyValidForm(string include)
+    {
+        var project = XDocument.Parse($"""<Project><ItemGroup><Using Include="{include}" /></ItemGroup></Project>""");
+
+        Assert.Equal(["TheGrass.Simulation.Loop"], SimulationUsings(project));
+    }
+
     private static IEnumerable<string> SimulationUsings(XDocument project) =>
         project.Descendants("Using")
             .Select(item => (string?)item.Attribute("Include") ?? string.Empty)
@@ -258,6 +269,8 @@ public partial class ArchitectureTests
     [InlineData("using TheGrass.Simulation.World.Terrain;", "TheGrass.Simulation.World.Terrain")]
     [InlineData("var loop = new TheGrass.Simulation.Loop.SimulationStep();", "TheGrass.Simulation.Loop.SimulationStep")]
     [InlineData("using TheGrass.Simulation.PublicationX;", "TheGrass.Simulation.PublicationX")]
+    [InlineData("global using Sim = TheGrass.Simulation;", "TheGrass.Simulation")]
+    [InlineData("var step = new Simulation.Loop.SimulationStep();", "TheGrass.Simulation.Loop.SimulationStep")]
     public void WorkingStateNamespace_IsDetectedInASource(string source, string expected) =>
         Assert.Equal([expected], WorkingStateNamespaces(source));
 
@@ -265,6 +278,8 @@ public partial class ArchitectureTests
     [InlineData("using TheGrass.Simulation.Publication;")]
     [InlineData("using TheGrass.Simulation.Commands;")]
     [InlineData("using TheGrass.ModApi.Numerics;")]
+    [InlineData("Simulation.Publication.RoadView view;")]
+    [InlineData("game.Simulation.Frame();")]
     public void ViewNamespace_IsNotMarked(string source) => Assert.Empty(WorkingStateNamespaces(source));
 
     private static IEnumerable<string> WorkingStateNamespaces(string source) =>
