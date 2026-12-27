@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using TheGrass.Presentation.Text;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.Tools;
@@ -19,6 +21,7 @@ public sealed class RoadToolFeed : ISimulationView
     private readonly CaptureBuilder _capture;
     private readonly RoadPlanController _controller;
     private readonly RoadEditController? _edit;
+    private readonly Func<SubTool?>? _activeSubTool;
 
     // The interest last given to the simulation; null until the valley states its own, which is never replaced.
     private ViewInterest? _declared;
@@ -29,6 +32,15 @@ public sealed class RoadToolFeed : ISimulationView
     private ConfirmationOutcome? _shownOutcome;
     private long _shownQueued;
     private PlanSummary? _summary;
+
+    // The summary of the marks, kept for the marks and the network it was worked out for.
+    private EraseSummary? _erase;
+    private IReadOnlyList<long>? _eraseOf;
+    private PublishedRoadNetwork? _eraseIn;
+
+    // What the open dialog said; null with none.
+    private (IReadOnlyList<long> Marked, EraseSummary Summary)? _asked;
+    private ShownMarks _shownMarks;
 
     /// <param name="edit">What erases in Edit; none while the host does not offer it.</param>
     /// <param name="activeSubTool">The subtool the player has; asked when the plan and the marks both claim the
@@ -41,19 +53,11 @@ public sealed class RoadToolFeed : ISimulationView
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(controller);
         (_view, _capture, _controller, _edit) = (view, capture, controller, edit);
+        _activeSubTool = activeSubTool;
     }
 
     /// <summary>Confirming with marks asks for the dialog that says what is destroyed; nothing is sent yet.</summary>
-#pragma warning disable CS0067 // Signature only, until the implementation.
     public event Action<EraseSummary>? EraseConfirmationRequested;
-#pragma warning restore CS0067
-
-    /// <summary>What the panel shows of the roads, of the plan or of the marks.</summary>
-    public PanelPlanState State => throw new NotImplementedException();
-
-    public void AcceptErase() => throw new NotImplementedException();
-
-    public void CancelErase() => throw new NotImplementedException();
 
     public GameStatePublication GameState => _view.GameState;
 
@@ -78,16 +82,63 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 
-    public bool IsCalculating => HasPlan && Result is null;
+    public bool IsCalculating => _open && Marks is null && Plan.HasContent && Result is null;
 
-    /// <summary>Whether the open tool has a plan; false with the tool closed, as are undo and redo.</summary>
-    public bool HasPlan => _open && Plan.HasContent;
+    /// <summary>Whether the open tool has a plan or marks, whichever the buttons of the panel act on; false with the
+    /// tool closed, as are undo and redo.</summary>
+    public bool HasPlan => _open && (Marks is { } marks ? marks.Marked.Count > 0 : Plan.HasContent);
 
-    public bool CanUndo => _open && Plan.CanUndo;
+    public bool CanUndo => _open && (Marks?.CanUndo ?? Plan.CanUndo);
 
-    public bool CanRedo => _open && Plan.CanRedo;
+    public bool CanRedo => _open && (Marks?.CanRedo ?? Plan.CanRedo);
+
+    /// <summary>What the panel shows of the roads, of the plan or of the marks; an order to erase that came back says
+    /// why also when there is nothing left to mark.</summary>
+    public PanelPlanState State => new(Marks is null ? Summary : null, IsCalculating, HasPlan, CanUndo, CanRedo)
+    {
+        Queued = Queued.Count,
+        Outcome = (Marks is null ? RoadRejectionTexts.StatusOf(Outcome) : null) ?? EraseOutcome,
+        Erase = Erase,
+    };
 
     private ToolPlan Plan => _controller.Plan;
+
+    // Null while the buttons act on the plan. With both marks and strokes, or neither, the subtool rules.
+    private RoadEditController? Marks
+    {
+        get
+        {
+            if (_edit is null)
+            {
+                return null;
+            }
+
+            var marked = _edit.Marked.Count > 0;
+            var onMarks = marked != Plan.HasContent ? marked : _activeSubTool?.Invoke() == SubTool.Edit;
+            return onMarks ? _edit : null;
+        }
+    }
+
+    private TextKey? EraseOutcome =>
+        _open && _edit?.Rejection is { } reason ? RoadRejectionTexts.OfErase(reason) : null;
+
+    private EraseSummary? Erase
+    {
+        get
+        {
+            if (!_open || Marks is not { Marked.Count: > 0 } marks || _capture.Roads is not { } network)
+            {
+                return null;
+            }
+
+            if (!ReferenceEquals(_eraseOf, marks.Marked) || !ReferenceEquals(_eraseIn, network))
+            {
+                (_eraseOf, _eraseIn, _erase) = (marks.Marked, network, EraseSummary.Of(network, marks.Marked));
+            }
+
+            return _erase;
+        }
+    }
 
     /// <summary>The replica of the tool takes every publication, also with the tool closed: the relief comes once, in
     /// the full snapshot, and a replica that missed it could never mount a capture (CA-H018b1-5). So do the orders,
@@ -120,6 +171,11 @@ public sealed class RoadToolFeed : ISimulationView
     public bool Frame(bool toolOpen)
     {
         _open = toolOpen;
+        if (!toolOpen)
+        {
+            CancelErase();
+        }
+
         // First, as in the terrain tool: a confirmation under way finishes and a rejected order gives its plan back, also
         // with the tool closed, so that a returned plan has its region declared before it is asked about.
         _controller.PollConfirmation();
@@ -140,7 +196,16 @@ public sealed class RoadToolFeed : ISimulationView
 
     public void Undo()
     {
-        if (_open)
+        if (!_open)
+        {
+            return;
+        }
+
+        if (Marks is { } marks)
+        {
+            marks.Undo();
+        }
+        else
         {
             Plan.Undo();
         }
@@ -148,27 +213,92 @@ public sealed class RoadToolFeed : ISimulationView
 
     public void Redo()
     {
-        if (_open)
+        if (!_open)
+        {
+            return;
+        }
+
+        if (Marks is { } marks)
+        {
+            marks.Redo();
+        }
+        else
         {
             Plan.Redo();
         }
     }
 
-    /// <summary>The player accepted the dialog of the panel: the plan is emptied.</summary>
+    /// <summary>The player accepted the dialog of the panel: the plan is emptied, or the marks removed.</summary>
     public void Discard()
     {
-        if (_open)
+        if (!_open)
+        {
+            return;
+        }
+
+        if (Marks is { } marks)
+        {
+            marks.Discard();
+        }
+        else
         {
             Plan.TryDiscard(confirmed: true);
         }
     }
 
-    /// <summary>The player pressed «Confirm» on the panel: the plan is revalidated and, if nothing changed, sent.</summary>
+    /// <summary>The player pressed «Confirm» on the panel: the plan is revalidated and, if nothing changed, sent; with
+    /// marks, the dialog is asked for.</summary>
     public void Confirm()
     {
-        if (_open)
+        if (!_open)
+        {
+            return;
+        }
+
+        if (Marks is { Marked.Count: > 0 })
+        {
+            AskToErase();
+        }
+        else
         {
             _controller.Confirm();
+        }
+    }
+
+    /// <summary>The player accepted the dialog of <see cref="EraseConfirmationRequested"/>: the marks are sent, unless
+    /// what it said is no longer so, and then it is asked for again.</summary>
+    public void AcceptErase()
+    {
+        if (_asked is not { } asked)
+        {
+            return;
+        }
+
+        CancelErase();
+        if (!_open || Marks is not { Marked.Count: > 0 } marks)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(asked.Marked, marks.Marked) && asked.Summary == Erase)
+        {
+            marks.Confirm();
+        }
+        else
+        {
+            AskToErase();
+        }
+    }
+
+    /// <summary>The player closed the dialog: the marks stay.</summary>
+    public void CancelErase() => _asked = null;
+
+    private void AskToErase()
+    {
+        if (_edit is { } edit && Erase is { } summary)
+        {
+            _asked = (edit.Marked, summary);
+            EraseConfirmationRequested?.Invoke(summary);
         }
     }
 
@@ -188,14 +318,15 @@ public sealed class RoadToolFeed : ISimulationView
         var result = Result;
         var outcome = Outcome;
         var queued = _controller.QueuedVersion;
+        var marks = MarksShown();
         if (_shownOpen == _open && _shownVersion == Plan.Version && ReferenceEquals(_shownResult, result)
-            && ReferenceEquals(_shownOutcome, outcome) && _shownQueued == queued)
+            && ReferenceEquals(_shownOutcome, outcome) && _shownQueued == queued && _shownMarks == marks)
         {
             return false;
         }
 
         (_shownOpen, _shownVersion, _shownResult) = (_open, Plan.Version, result);
-        (_shownOutcome, _shownQueued) = (outcome, queued);
+        (_shownOutcome, _shownQueued, _shownMarks) = (outcome, queued, marks);
         // An empty plan has no previous answer: the next plan starts without the summary of the one discarded.
         if (!Plan.HasContent)
         {
@@ -208,4 +339,13 @@ public sealed class RoadToolFeed : ISimulationView
 
         return true;
     }
+
+    private ShownMarks MarksShown() =>
+        _open && _edit is { } edit
+            ? new(Marks is not null, edit.Marked, edit.CanUndo, edit.CanRedo, edit.Rejection, Erase)
+            : default;
+
+    // What the panel shows that comes from the marks, to tell whether a frame changed it.
+    private readonly record struct ShownMarks(
+        bool Rules, IReadOnlyList<long> Marked, bool CanUndo, bool CanRedo, ReasonCode? Rejection, EraseSummary? Erase);
 }
