@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
@@ -26,20 +25,17 @@ public partial class TerrainToolNode : Node3D
     private const string WidthWheelAction = "stroke_width_wheel";
     private const string WheelInput = "mouse_wheel";
 
-    private readonly List<Label3D> _warnings = [];
     private PlanDrawing _drawing = null!;
-    private PlanDrawing _ghostDrawing = null!;
     private QueuedPlanMarks _queued = null!;
     private long _drawnQueue;
     private int _planVersion;
-    private Label _cursor = null!;
+    private TrenchOverlay _overlay = null!;
     private GodotInputAdapter _keys = null!;
     private TerrainToolSetup? _world;
     private RoadToolInput _input = null!;
     // Null before the first movement and while the pointer is out of the window.
     private Vector2? _pointer;
     private float _wheelSteps;
-    private string? _written;
     private bool _ruledPanel;
     private LanguageSubscription? _language;
 
@@ -47,15 +43,10 @@ public partial class TerrainToolNode : Node3D
     {
         _drawing = new PlanDrawing();
         AddChild(_drawing);
-        _ghostDrawing = new PlanDrawing();
-        AddChild(_ghostDrawing);
+        _overlay = new TrenchOverlay();
+        AddChild(_overlay);
         _queued = new QueuedPlanMarks();
         AddChild(_queued);
-        var layer = new CanvasLayer();
-        AddChild(layer);
-        _cursor = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        _cursor.AddThemeColorOverride("font_outline_color", Colors.Black);
-        layer.AddChild(_cursor);
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
@@ -66,17 +57,16 @@ public partial class TerrainToolNode : Node3D
     public void Attach(TerrainToolSetup world)
     {
         _world = world;
-        _cursor.AddThemeConstantOverride("outline_size", world.TextLook.CursorOutlinePx);
         var catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _language = new LanguageSubscription(catalogue, () =>
         {
             world.Sight.Refresh();
             _queued.Retext();
-            _written = null;
+            _overlay.Retext();
         });
         _queued.Attach(world.Ground, catalogue, world.Look, world.TextLook, world.SampleStepM);
         _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
-        _ghostDrawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
+        _overlay.Attach(world, catalogue);
         _input = new RoadToolInput(
             world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
         _input.ConfirmRequested += world.Feed.Confirm;
@@ -270,41 +260,7 @@ public partial class TerrainToolNode : Node3D
         }
 
         _drawing.Redraw([.. drawing.Marks], drawing.Pieces, ghost: false, drawing.IsPending);
-        for (var index = 0; index < drawing.Warnings.Count; index++)
-        {
-            ShowWarning(world, index, drawing.Warnings[index]);
-        }
-
-        for (var index = drawing.Warnings.Count; index < _warnings.Count; index++)
-        {
-            _warnings[index].Visible = false;
-        }
-    }
-
-    private void ShowWarning(TerrainToolSetup world, int index, TrenchWarning warning)
-    {
-        if (index == _warnings.Count)
-        {
-            // It keeps its size on screen: the trench is traced from high up, where a size in metres could not be read.
-            var created = new Label3D
-            {
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                NoDepthTest = true,
-                FixedSize = true,
-                PixelSize = (float)world.TextLook.WarningPixelSizeRatio,
-                FontSize = world.TextLook.WarningFontSizePx,
-                OutlineSize = world.TextLook.WarningOutlinePx,
-            };
-            AddChild(created);
-            _warnings.Add(created);
-        }
-
-        var at = warning.Metres;
-        var label = _warnings[index];
-        label.Text = warning.Text;
-        label.GlobalPosition = new Vector3(
-            at.X, world.Ground.HeightAt(new WorldPoint(at.X, at.Y)) + (float)world.TextLook.WarningLiftM, at.Y);
-        label.Visible = true;
+        _overlay.ShowWarnings(drawing.Warnings);
     }
 
     // The label and the ghost follow the cursor while it is over the ground, not over the interface.
@@ -313,22 +269,18 @@ public partial class TerrainToolNode : Node3D
         var ground = Excavates && _pointer is { } over && GetViewport().GuiGetHoveredControl() is null
             ? GroundUnder(new ScreenPoint(over.X, over.Y))
             : null;
-        _cursor.Visible = ground is not null;
-        if (ground is not null)
+        if (ground is null)
         {
-            var size = world.Sight.SizeText;
-            if (!ReferenceEquals(size, _written))
-            {
-                _written = size;
-                _cursor.Text = size;
-            }
-
-            _cursor.Position = _pointer!.Value + (Vector2.One * world.TextLook.CursorOffsetPx);
+            _overlay.HideLabel();
+        }
+        else
+        {
+            _overlay.ShowLabel(world.Sight.SizeText, _pointer!.Value);
         }
 
         if (world.Sight.TakeGhost(ground) is { } ghost)
         {
-            _ghostDrawing.Redraw([], ghost, ghost: true);
+            _overlay.DrawGhost(ghost);
         }
     }
 
