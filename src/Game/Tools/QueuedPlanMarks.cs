@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using TheGrass.Content;
-using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
@@ -29,7 +28,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
     private readonly ImmediateMesh _mesh = new();
     private readonly List<Label3D> _labels = [];
     private TerrainHeightSampler _ground = null!;
-    private TerrainPicker _sight = null!;
+    private ViewScreenScale _screen = null!;
     private ITextCatalogue _catalogue = null!;
     private PlanViewParameters _look = null!;
     private TrenchViewParameters _textLook = null!;
@@ -50,7 +49,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
         TerrainHeightSampler ground, ITextCatalogue catalogue, PlanViewParameters look, TrenchViewParameters textLook, float stepM)
     {
         (_ground, _catalogue, _look, _textLook, _stepM) = (ground, catalogue, look, textLook, stepM);
-        _sight = new TerrainPicker(ground);
+        _screen = new ViewScreenScale(ground, look);
         _material = DashedMaterial(PlanMaterials.ColourOf(look.UnknownColour, look.PlanOpacity));
     }
 
@@ -68,7 +67,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
             ShowLabel(plan, ToGodot(plans[plan][0][0]));
         }
 
-        _scale = ScreenScale();
+        _scale = _screen.Of(this, _scale);
         BuildLines();
     }
 
@@ -79,7 +78,7 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
             return;
         }
 
-        var scale = ScreenScale();
+        var scale = _screen.Of(this, _scale);
         if (scale != _scale)
         {
             _scale = scale;
@@ -113,26 +112,6 @@ internal sealed partial class QueuedPlanMarks : MeshInstance3D
         }
 
         _mesh.SurfaceEnd();
-    }
-
-    // One scale for the whole screen, that of the ground at the centre of the view.
-    private double ScreenScale()
-    {
-        var viewport = GetViewport();
-        if (viewport.GetCamera3D() is not { } camera)
-        {
-            return _scale;
-        }
-
-        var from = camera.GlobalPosition;
-        var ahead = -camera.GlobalBasis.Z;
-        var distance = ScreenPattern.ViewDistanceM(
-            _sight,
-            new System.Numerics.Vector3(from.X, from.Y, from.Z),
-            new System.Numerics.Vector3(ahead.X, ahead.Y, ahead.Z),
-            camera.Far);
-        var metresPerPixel = CameraProjection.MetresPerPixel(distance, camera.Fov, (int)viewport.GetVisibleRect().Size.Y);
-        return ScreenPattern.Scale(metresPerPixel, _look.PatternTileM, _look.PatternMinTilePx);
     }
 
     // The dashes run on along the whole stroke: the length travelled is the U of the pattern.

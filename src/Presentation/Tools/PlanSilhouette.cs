@@ -4,7 +4,10 @@ using System.Numerics;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>What the player drew under an adjusted part, as dashes (rule 3 of the tools).</summary>
+/// <summary>
+/// What the player drew under an adjusted part, as dashes (rule 3 of the tools). From far away the dashes and the gaps
+/// are longer, so they keep a size on the screen (story 149b).
+/// </summary>
 public sealed class PlanSilhouette(float dashM, float gapM, float stepM)
 {
     // Technical value: a shorter piece of a dash is rounding, not something to draw.
@@ -12,14 +15,19 @@ public sealed class PlanSilhouette(float dashM, float gapM, float stepM)
 
     // The adjusted marks of the last dashes given.
     private readonly List<PlanMark> _drawn = [];
+    private double _scale = 1;
 
     /// <summary>
-    /// The dashes of the marks, only when their adjusted ones are not those of the last call: the list is another one
-    /// each time the ghost moves, so it is the marks that are compared, one by one.
+    /// The dashes of the marks, only when their adjusted ones or the scale are not those of the last call: the list is
+    /// another one each time the ghost moves, so it is the marks that are compared, one by one. With no adjusted mark
+    /// there is nothing to widen.
     /// </summary>
+    /// <param name="scale">The one of the patterns on the screen: dash and gap are multiplied by it.</param>
     public bool TryRenew(IReadOnlyList<PlanMark> marks, double scale, out IReadOnlyList<(Vector2 From, Vector2 To)> dashes)
     {
-        if (AreTheDrawnOnes(marks))
+        var rescaled = scale != _scale;
+        _scale = scale;
+        if (AreTheDrawnOnes(marks) && (!rescaled || _drawn.Count == 0))
         {
             dashes = [];
             return false;
@@ -34,7 +42,7 @@ public sealed class PlanSilhouette(float dashM, float gapM, float stepM)
             }
         }
 
-        dashes = Of(_drawn, dashM, gapM, stepM);
+        dashes = Of(_drawn, (float)(dashM * scale), (float)(gapM * scale), stepM);
         return true;
     }
 
