@@ -2,11 +2,20 @@
 
 Fecha: 2026-12-27 · Sesión: r926-previa-r921 · Alcance: `git diff main...sesion/r921-088e` (`bdd008a78`..`f56cffd8d`, 5 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-La lógica cumple los criterios de la ficha, pero con un encargo en cola cancela el que no es. Los dos arreglos caben en `TerrainOrderCancel.cs` (unas 10 líneas, más dos tests).
+M1 y m1 están cerrados (ver «Repaso»). Las secciones desde «Filtro sin modelo» son las de la primera pasada.
+
+## Repaso de los arreglos (2026-12-27, sesión r927-repaso-r921)
+Alcance: `3514f6f57..863367580` (`1adaa4a47` tests, `a6f83fc00` arreglo, `863367580` ficha), solo lectura y sin compilar.
+- Sin modelo: `comprobar-historia.ps1 -Rama` sin problemas; `comprobar-premisas.ps1 -Ruta src/Presentation/Tools` sin hallazgos; `comprobar-deuda.ps1 -Rama` solo TD-479 (CARPETA, sin cambios). Árbol de r921 limpio; `git merge-tree` con `main`, sin conflictos. Fallo inicial y verde final (924 de 924) son los que anota la ficha.
+- **M1 · cerrado.** `CanCancel` es `false` mientras se revalida una confirmación (`IsRevalidating`) o hay una orden de `terrain` en cola (`TerrainOrderCancel.cs:37`, `:89-100`). Cubre también el tramo anterior a la cola, que el hallazgo no pedía. Entre revalidar y encolar no queda hueco, y si el plan cambia y la revalidación se descarta, vuelve a `true`. Dos tests, uno con el rechazo de B.
+- Entre leer la publicación que aplica B y recogerla en `PollConfirmation`, B ya no está en cola ni recordada. No se puede alcanzar: el botón sigue gris desde la confirmación hasta que `Frame` recuerda B.
+- **m1 · cerrado.** `Forget` apunta el último número de cancelación enviado y `Poll` ignora los rechazos de ese número o anteriores (`:44`, `:81`). El test rechaza las dos órdenes en la misma publicación y comprueba el motivo de B. Vale también si «Confirmar» no envía nada, como ya recoge la ficha en sus decisiones.
+- TDD: el test va antes que el arreglo, en commits separados. Sin asignaciones nuevas por fotograma. La ficha recoge el criterio nuevo, las evidencias y la decisión.
+- Sin hallazgos nuevos. La 088e2 ya tiene el texto único del motivo, que vale también para el caso en cola.
 
 ## Filtro sin modelo
 - `comprobar-historia.ps1 -Rama`: sin problemas. `comprobar-premisas.ps1 -Ruta src/Presentation/Tools`: sin hallazgos.
@@ -16,14 +25,14 @@ La lógica cumple los criterios de la ficha, pero con un encargo en cola cancela
 
 ## Hallazgos
 
-### M1 · medio · con un encargo en cola, «cancelar el último» cancela el anterior · ABIERTO
+### M1 · medio · con un encargo en cola, «cancelar el último» cancela el anterior · CERRADO (`a6f83fc00`)
 - `TerrainOrderCancel.cs:31` (`CanCancel`) y `:50` (`Cancel`): solo miran el último encargo **aplicado**. Nada tiene en cuenta que haya otro confirmado y en cola.
 - Escenario: la zanja A está aplicada y a medias bajo el agua. El jugador pausa, traza B y la confirma: queda en cola hasta reanudar (regla 8). Pulsa «Cancelar el último encargo» pensando en B. `CanCancel` es `true` por A, así que se cancela A, sin diálogo y sin vuelta atrás, y B se excava al reanudar.
 - Incumple la regla 6 de `interfaz/herramientas-de-trazado`: «se puede cancelar el último encargo de la herramienta de terreno, y solo ese». La ficha dice «último confirmado y aceptado», pero no contempla la cola.
 - Arreglo: `CanCancel` es `false` mientras quede en la cola una orden de `TerrainPlanController.ToolId`. Si B se rechaza, A vuelve a ser cancelable; si se aplica, lo es B. Retirar B de la cola es otra función (regla 8) y no entra aquí.
 - Test antes: aceptar A, confirmar B sin respuesta; `CanCancel` es `false` y `Cancel()` no envía nada; con B rechazada, `CanCancel` vuelve a `true`. Conviene añadirlo al criterio de `CanCancel` de la ficha.
 
-### m1 · menor · el rechazo de una cancelación anterior a la confirmación se muestra después de ella · ABIERTO
+### m1 · menor · el rechazo de una cancelación anterior a la confirmación se muestra después de ella · CERRADO (`a6f83fc00`)
 - `TerrainOrderCancel.cs:65-80` (`Poll`) guarda el rechazo con la versión del plano de **ese momento**, aunque el jugador ya haya confirmado otra cosa. `Forget()` solo borra un rechazo ya llegado.
 - Escenario: se pide cancelar A en el paso en que A termina y se confirma B antes de la respuesta. Las dos salen juntas de la cola. `PollConfirmation` atiende primero a B y luego fija el rechazo de A con la versión ya cambiada. Si B vuelve rechazada, «No cancelado…» tapa su motivo (`TerrainToolFeed.Status` da preferencia a la cancelación) hasta que cambie el plano.
 - Es poco probable, pero incumple «hasta la siguiente confirmación» y oculta el único texto que explica por qué ha vuelto el plano.
@@ -52,5 +61,4 @@ La lógica cumple los criterios de la ficha, pero con un encargo en cola cancela
 Ninguna de esta rama.
 
 ## Para la principal
-- M1 y m1 van juntos en la rama, con sus tests antes. M1 cambia lógica: mejor por la vía normal que por la corta.
-- Añadir a la 088e2 el texto único del motivo. La fila de la 088e en la épica sigue en `Lista`; se actualiza al integrar.
+- `sesion/r921-088e` se puede integrar. La fila de la 088e en la épica se actualiza al integrar.
