@@ -17,6 +17,9 @@ public sealed partial class RoadNetwork
     /// <summary>How many pieces have been made again so far, for the tests.</summary>
     internal long PiecesRemade => KeptPieces.Remade;
 
+    /// <summary>How many times pieces have been worked out so far, kept or not, for the tests.</summary>
+    internal long PieceCalculations => KeptPieces.Calculations;
+
     private RoadNetworkPieces KeptPieces => _pieces
         ?? throw new InvalidOperationException("A network without rules has no pieces: use Create.");
 
@@ -55,6 +58,8 @@ internal sealed class RoadNetworkPieces(RoadNetwork network, IRoadRulesReader ru
     private readonly SortedSet<RoadSectionId> _editedSections = [];
 
     public long Remade { get; private set; }
+
+    public long Calculations { get; private set; }
 
     /// <summary>Notes that a section is added, taken out or in another state.</summary>
     public void Edit(RoadSectionId section, RoadNodeId start, RoadNodeId end)
@@ -154,6 +159,7 @@ internal sealed class RoadNetworkPieces(RoadNetwork network, IRoadRulesReader ru
     // One step further than what is read of them, so that the junctions at the far ends of their roads are whole.
     private Dictionary<PieceOwner, DrawnPiece[]> PiecesAround(SortedSet<RoadNodeId> nodes)
     {
+        Calculations++;
         var drawn = RoadPlanPieces.OfNetwork(network, [.. RoadsAt(ReachedFrom(nodes))], rules);
 
         return drawn.Pieces

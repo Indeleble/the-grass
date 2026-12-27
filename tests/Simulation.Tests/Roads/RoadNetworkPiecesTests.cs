@@ -109,6 +109,24 @@ public sealed class RoadNetworkPiecesTests
         Assert.Equal(Drawn(roads.Network.Pieces()), Drawn(loaded.Pieces()));
     }
 
+    // CA-H052-2: loading over a network whose pieces were read leaves none of them, neither whole nor by chunk.
+    [Fact]
+    public void LoadingOverANetworkWithPieces_LeavesOnlyThoseOfTheSave()
+    {
+        var saved = new DrawnNetwork();
+        saved.Add(M(0, 90), M(20, 90));
+        var roads = new DrawnNetwork();
+        AddTeeAndCross(roads);
+        Assert.NotEmpty(roads.Network.Pieces().Pieces);
+
+        saved.Game.LoadInto(roads.Network);
+
+        roads.AssertAsAWhole("loaded");
+        Assert.All(
+            Enumerable.Range(0, roads.Network.ChunksX * roads.Network.ChunksZ),
+            chunk => Assert.Equal(Drawn(saved.Network.PiecesInChunk(chunk)), Drawn(roads.Network.PiecesInChunk(chunk))));
+    }
+
     // CA-H052-2, the class of defect: streets of short sections with loose ends, nodes of curves, junctions closer than
     // the distance they fuse at and works that replace others, edited at random. In these seeds an edit changes what is
     // past the junctions it touches: only looking at those leaves pieces as they were.
@@ -160,11 +178,74 @@ public sealed class RoadNetworkPiecesTests
         roads.Add(M(36, 40), M(36, 10));
 
         Assert.Equal(9, Remade(roads) - before);
-        var strips = roads.Network.Pieces().Pieces.Where(piece => piece.Kind == RoadPieceKind.Strip).Select(piece => piece.Id).ToArray();
+        var strips = StripIds(roads);
         Assert.DoesNotContain(middle.Value, strips);
         Assert.DoesNotContain(parts[0].Value, strips);
         Assert.Contains(far.Value, strips);
         roads.AssertAsAWhole("fused");
+    }
+
+    // CA-H052-3, what it costs: what an edit reaches is known beforehand, so its pieces are worked out once.
+    [Fact]
+    public void ATeeThatFusesWithAnother_IsWorkedOutOnce()
+    {
+        var roads = new DrawnNetwork();
+        var middle = AddTeeAndCross(roads);
+        _ = roads.Network.Pieces();
+        var before = roads.Network.PieceCalculations;
+
+        roads.SplitAt(middle, M(36, 40));
+        roads.Add(M(36, 40), M(36, 10));
+        _ = roads.Network.Pieces();
+
+        Assert.Equal(1, roads.Network.PieceCalculations - before);
+    }
+
+    // CA-H052-3: a road is drawn the same before its works, during them and while they are blocked, and the same built,
+    // cut or being dismantled.
+    [Theory]
+    [InlineData(State.UnderConstruction)]
+    [InlineData(State.Blocked)]
+    [InlineData(State.UnderConstruction, State.Blocked)]
+    [InlineData(State.Blocked, State.ConfirmedNotStarted)]
+    [InlineData(State.UnderConstruction, State.Built, State.Cut)]
+    [InlineData(State.UnderConstruction, State.Built, State.Cut, State.Built)]
+    [InlineData(State.UnderConstruction, State.Built, State.Dismantling)]
+    [InlineData(State.UnderConstruction, State.Built, State.Cut, State.Dismantling)]
+    public void AStateThatIsDrawnTheSame_RemakesNothing(params State[] states)
+    {
+        var roads = new DrawnNetwork();
+        var section = AddTeeAndCross(roads);
+        foreach (var state in states[..^1])
+        {
+            roads.Network.Transition(section, state);
+        }
+
+        var remade = Remade(roads);
+        var calculations = roads.Network.PieceCalculations;
+
+        roads.Network.Transition(section, states[^1]);
+
+        Assert.Equal(remade, Remade(roads));
+        Assert.Equal(calculations, roads.Network.PieceCalculations);
+        roads.AssertAsAWhole($"{states[^1]}");
+    }
+
+    // CA-H052-1: a section whose works are to replace it has no strip; it has one again once it is dismantled instead.
+    [Fact]
+    public void ASectionBeingReplaced_ThatIsDismantledInstead_IsDrawnAgain()
+    {
+        var roads = new DrawnNetwork();
+        var section = AddTeeAndCross(roads);
+        roads.Finish(section);
+        roads.Network.Replace(section, roads.AddAgain(section));
+        roads.AssertAsAWhole("being replaced");
+        Assert.DoesNotContain(section.Value, StripIds(roads));
+
+        roads.Network.Transition(section, State.Dismantling);
+
+        roads.AssertAsAWhole("dismantling");
+        Assert.Contains(section.Value, StripIds(roads));
     }
 
     // CA-H052-5: the pieces are neither hashed nor saved.
@@ -291,6 +372,9 @@ public sealed class RoadNetworkPiecesTests
 
         return roads.Network.PiecesRemade;
     }
+
+    private static long[] StripIds(DrawnNetwork roads) =>
+        [.. roads.Network.Pieces().Pieces.Where(piece => piece.Kind == RoadPieceKind.Strip).Select(piece => piece.Id)];
 
     private static RoadPieceKind[] AtNodes(DrawnNetwork roads) =>
         [.. roads.Network.Pieces().Pieces.Select(piece => piece.Kind).Where(kind => kind != RoadPieceKind.Strip)];
