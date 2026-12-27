@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Primera ronda: r909-previa-r903 (`ba76439ce`..`7efddce04`) · Segunda: r911-repaso-r903 (`c7de14a19`..`cbcb1ffa1`) · Tercera: r916-repaso-r903 (`28259843e`..`8f8b8343b`, 3 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `58a7ceef3` cierra m6 (solo texto de la ficha). Aprobada.
 
 El código está bien: cumple la regla simple y no deja código muerto. Queda un hallazgo menor, solo de texto de la ficha (m6), que cabe en la vía corta.
 
