@@ -61,6 +61,25 @@ public sealed class HerbaceousDayStep
         _goals = GoalsOf(conditions);
     }
 
+    /// <summary>Leaves every cell as if its ground had always been as it is now: the moisture it feels is that of the
+    /// ground, its cover is its target and it has no dry grass (rule 27).</summary>
+    /// <param name="moisture">Asked as in <see cref="Run"/>.</param>
+    public void Start(ICellMoisture moisture, IPartitionRunner runner)
+    {
+        ArgumentNullException.ThrowIfNull(moisture);
+        ArgumentNullException.ThrowIfNull(runner);
+
+        _soil.Refresh(runner);
+        runner.Run(_layer.Shape.ChunksZ, row =>
+        {
+            var across = _layer.Shape.ChunksX;
+            for (var chunk = row * across; chunk < (row + 1) * across; chunk++)
+            {
+                StartChunk(new TerrainChunk(chunk), moisture);
+            }
+        });
+    }
+
     /// <summary>Moves every cell towards the cover that its place allows today.</summary>
     /// <param name="elapsedNaturalDays">Of the step, which on the first day are fewer, but never none.</param>
     /// <param name="moisture">Asked from several threads at once: its answers must not change anything in it, not even
@@ -141,6 +160,30 @@ public sealed class HerbaceousDayStep
         return goals;
     }
 
+    // Hot loop too, as that of a day.
+    private void StartChunk(TerrainChunk chunk, ICellMoisture moisture)
+    {
+        // The whole way to the moisture of the ground at once.
+        const double WholeWay = 1;
+        var side = _layer.Shape.ChunkSideCells;
+        var ground = _soil.GroundOf(chunk);
+        var first = ChunkCells.FirstOf(_layer.Shape, chunk);
+        for (var row = 0; row < side; row++)
+        {
+            var start = first + (row * _layer.Shape.WidthCells);
+            for (var column = 0; column < side; column++)
+            {
+                var cell = new CellIndex(start + column);
+                var felt = _layer.FollowMoisture(cell, moisture.PercentAt(cell), WholeWay);
+                var soil = _soil.SoilAt(cell, ground, (row * side) + column);
+                _layer.Clear(cell);
+                _layer.Grow(cell, GoalOf(soil, felt));
+            }
+        }
+    }
+
+    private int GoalOf(int soil, int felt) => _goals[((soil + 1) * Moistures) + felt];
+
     // What a cover moves only depends on how far its goal is, so going up starts at 0 and going down ends there.
     private void FillMoves(in HerbDecay decay)
     {
@@ -196,7 +239,7 @@ public sealed class HerbaceousDayStep
             var cell = new CellIndex(start + column);
             var felt = _layer.FollowMoisture(cell, day.Moisture.PercentAt(cell), day.CatchUp);
             var soil = _soil.SoilAt(cell, ground, (row * side) + column);
-            var units = MoveCover(cell, _goals[((soil + 1) * Moistures) + felt]);
+            var units = MoveCover(cell, GoalOf(soil, felt));
             if (units > 0)
             {
                 if (count == surplus.Length)

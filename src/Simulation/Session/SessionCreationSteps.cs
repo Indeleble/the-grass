@@ -22,8 +22,8 @@ internal sealed class ValidationStep(ContentSet content) : ICreationStep
 }
 
 /// <summary>
-/// The water of the game as the river leaves it settled, before its first step (ADR-0024 D2). A game without its river
-/// is handed over dry.
+/// The water of the game as the river leaves it settled, before its first step (ADR-0024 D2), and the grass that lives
+/// on it (vegetation rule 27). A game without its river is handed over dry.
 /// </summary>
 /// <param name="mounted">The game the orchestrator has just mounted.</param>
 /// <param name="river">False for a game whose river brings no water (D104).</param>
@@ -33,10 +33,13 @@ internal sealed class SettlementStep(Func<GameSession> mounted, bool river) : IC
 
     public CreationStepResult Run(ICreationContext context)
     {
+        var game = mounted();
         if (river)
         {
-            mounted().SettleWater();
+            game.SettleWater();
         }
+
+        game.StartGrass();
 
         return CreationStepResult.Done;
     }

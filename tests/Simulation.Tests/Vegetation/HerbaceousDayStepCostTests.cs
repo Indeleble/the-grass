@@ -82,6 +82,30 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
         Assert.InRange(quarterFull.Withering, 0, BudgetMs);
     }
 
+    // Vegetacion 021b: no more than a day.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Start_OfTheWholeMap_FitsTheTimeOfADay()
+    {
+        Assert.SkipUnless(
+            typeof(HerbaceousDayStep).Assembly.GetCustomAttribute<DebuggableAttribute>()?.IsJITOptimizerDisabled != true,
+            "The budget is of a Release build.");
+        var world = Busy();
+        var moist = Everywhere(60);
+        var pool = new PooledPartitionRunner(BudgetThreads);
+        for (var pass = 0; pass < WarmUpPasses; pass++)
+        {
+            TimeOfAStart(world, moist, pool);
+            TimeOfAStart(world, moist, pool);
+            Thread.Sleep(PromotionPause);
+        }
+
+        var median = Median([.. Enumerable.Range(0, Rounds).Select(_ => TimeOfAStart(world, moist, pool))]);
+
+        output.WriteLine($"8 threads: start_ms={median:F2}");
+        Assert.InRange(median, 0, BudgetMs);
+    }
+
     [Trait("Category", "Slow")]
     [Fact]
     public void WholeMap_FitsItsMemory()
@@ -160,6 +184,20 @@ public sealed class HerbaceousDayStepCostTests(ITestOutputHelper output)
         var elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
         Assert.NotEqual(before, world.Layer.CoverAt(cell));
+
+        return elapsed;
+    }
+
+    private static double TimeOfAStart(
+        HerbaceousDayStepTests.Meadow world, ICellMoisture moisture, IPartitionRunner runner)
+    {
+        Array.ForEach(world.Cells, cell => world.Layer.Clear(cell));
+
+        var start = Stopwatch.GetTimestamp();
+        world.Step.Start(moisture, runner);
+        var elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+
+        Assert.Equal(HerbaceousLayer.FullCover, world.Layer.CoverAt(new CellIndex(Shape.CellCount - 1)));
 
         return elapsed;
     }
