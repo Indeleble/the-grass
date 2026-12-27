@@ -1,6 +1,6 @@
 # Historia 056: Cálculo incremental de las piezas del plano
 
-> **Épica**: herramientas-de-trazado · **Estado**: Lista (r1003, 2026-12-27: 074, 078, 079b y 079c Hechas; 5 archivos recontados contra `main` `5ca75e99c`); criterios revisados por `qa-tester` (r792) · **Capa**: Núcleo (geometría de caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: M (Opus)
+> **Épica**: herramientas-de-trazado · **Estado**: Bloqueada (r1014, 2026-12-27: medida hecha, no cabe en 5 archivos por CA-H056-7; ver «Medida previa»; espera el reparto de la principal); criterios revisados por `qa-tester` (r792) · **Capa**: Núcleo (geometría de caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: M (Opus)
 > **Origen**: M4 de `production/informes/revisiones/previa-r434-caminos-038.md` y CA-H038-10. Con una calle de 1 km cruzada por 17 sendas y dos T fundidas (18 uniones) el p95 de `RoadPlanPieces.Of` es de **4,5 ms** (dos ejecuciones, máquina con otra sesión), más del doble de los 2 ms de ADR-0016 D6; con 38 quiebros y 2 uniones, 2,2 ms. El plano se recalcula entero en cada movimiento del cursor.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 11 («el fantasma sigue el cursor») · **ADR**: ADR-0016 D6 (aprobado)
 
@@ -34,3 +34,41 @@ Depende de: 038, 074, 078, 079b y 079c (Hechas). Desbloquea: 076. En serie con l
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no se monta en la raíz)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Medida previa (r1014, 2026-12-27, `main` `2016fca58`)
+Sin código de producción: la historia para en su primer paso, como pide «Archivos». Medido en Release con un test temporal (borrado), moviendo el extremo libre 2 cm por paso, **con otra sesión compilando y pasando tests**: las cifras absolutas están infladas y varían más del doble de una ejecución a otra. Vale el reparto; CA-H056-1 hay que medirlo en reposo.
+
+**Por fases, p50 en ms** (proceso ya caliente: 40 movimientos previos; la ejecución menos cargada; la espiral, en otra más cargada):
+
+| Plano | Topología (`Resolve`) | Resto de `RoadPlanGraph` | `PlanJunctionSet` (de ello, un `Merge`) | Tiras y piezas | Total p50 / p95 |
+|---|---|---|---|---|---|
+| Calle de 18 uniones (CA-1) | 0,15 | 0,04 | 1,17 (0,56) | 0,23 | 1,61 / 2,44 |
+| Zigzag de 39 tramos (CA-5c) | 0,52 | 0,04 | 0,72 (0,25) | 0,16 | 1,46 / 2,17 |
+| Semicírculo, 257 vértices (CA-7) | 0,53 | 0,01 | 0,22 | 1,45 | 2,22 / 2,65 |
+| Arco junto a sí mismo, 545 vértices (CA-7) | 7,12 | ~0 | sin medir | 11,96 | 19,61 / 27,89 |
+
+- **`RoadPlanRamps.cs` no pesa:** `RoadPlanPieces.Of` no lo llama (solo el evaluador). Fuera.
+- **CA-H056-7 no cabe.** El tiempo del arco está en bucles sobre todas las parejas, en clases que no son de la lista, y mover el extremo cambia todos los vértices, así que la caché no lo evita:
+  - `AxisSelfOverlap.CutVertex`: 1,05 ms en el semicírculo y 7,30 ms por pasada en el arco junto a sí mismo (`AxisSelfOverlap.cs`).
+  - La topología del trazo, 0,53 y 7,12 ms; por lectura del código, `SelfCrossings` (`SectionResolver.cs`).
+  - `StripRings.Simple`, 0,30 y 1,31 ms; por lectura del código, `JunctionOverlap.AreClear` (`JunctionOverlap.cs`).
+- **Recuento:** CA-H056-1 a 6 piden los 5 de la lista (la caché, y `CompoundJunction` porque CA-3 cuenta uniones no recalculadas). CA-H056-7 añade al menos `SectionResolver.cs` y `AxisSelfOverlap.cs`, y probablemente `JunctionOverlap.cs`: **7 u 8 archivos**.
+- **CA-H056-1, tal como está escrito, mide sobre todo la compilación del programa.** Con 5 movimientos de calentamiento y un proceso por plano (rango de tres ejecuciones, con carga):
+
+| Plano | p50 normal | p50 con `DOTNET_TieredCompilation=0` |
+|---|---|---|
+| Calle de 18 uniones | 8,4-14,8 | 1,7-2,9 |
+| Zigzag de 39 tramos | 6,7-9,6 | 2,1-4,7 |
+| Semicírculo | 5,0-6,3 | 3,2-5,0 |
+| Arco junto a sí mismo | 10,6-16,4 | 13,8-21,7 |
+
+  La caché puede no bastar para el p95 con ese calentamiento. No se ha comprobado: no hay caché escrita.
+
+### Reparto propuesto
+1. **056 (esta), CA-H056-1 a 6, los 5 archivos de la lista.** Sale CA-H056-7.
+2. **056b nueva, CA-H056-7:** `SectionResolver.cs`, `AxisSelfOverlap.cs` y `JunctionOverlap.cs` (más `StripParts.cs` si hace falta). Descartar parejas lejanas por cajas de grupos de cuerdas, con el mismo resultado exacto. Es independiente de la caché y puede ir antes o después. Hay que comprobar si 2 ms son alcanzables en el arco junto a sí mismo: hoy tarda unas diez veces más, medido con carga.
+3. `[PREGUNTA: recomendada: subir el calentamiento de CA-H056-1, 5c y 7 de 5 a 200 movimientos]` Mide el juego ya en marcha, que es lo que limita ADR-0016 D6. La lentitud de los primeros movimientos al abrir la herramienta sería otro asunto, de la 076.
+
+### Notas de diseño para quien la retome
+- Una unión sin caminos encimados (`OnTop`) y sin vecinas que los tengan se dibuja igual aunque cambie el corte de la vecina: solo depende de sus nodos y de si hay sitio para los dos cortes. Eso permite que las 17 sendas sumen 0 en CA-H056-3. Con caminos encimados hay que rehacer el borrador, porque `ShareBorders` y `JoinFarEnd` modifican sus `BranchAxis`.
+- `BranchChains.NeedOf` vuelve a calcular `CoreRadius` de cada nodo en cada llamada (`CurveBranches.cs`, fuera de la lista): es un coste que la caché no quita.
