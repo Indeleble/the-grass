@@ -34,9 +34,10 @@
 - [x] El coste puede ser cuadrático en los lados (son clics del jugador); un comentario lo dice.
 
 ## Archivos
-Producción: 3 (≤ 5).
+Producción: 4 (≤ 5).
 - src/Simulation/Geometry/SimplePieces.cs (nuevo)
-- src/Simulation/Geometry/JunctionOverlap.cs (refactor: `Meet`, `Crossing` e `IsInside` reutilizables)
+- src/Simulation/Geometry/PlatformOutline.cs (refactor: `CutWhereTheyMeet`, el corte único, reutilizable y con los trozos repetidos)
+- src/Simulation/Geometry/JunctionOverlap.cs (refactor: `Meet` reutilizable)
 - src/Simulation/Geometry/StrokeBand.cs (refactor: `DoubleArea` reutilizable)
 
 Tests: `tests/Simulation.Tests/Geometry/SimplePiecesTests.cs` (nuevo).
@@ -62,7 +63,21 @@ A_simple_area_is_one_ring_with_the_same_vertices_turned_as_the_drawing(name: "sq
 A_bow_tie_is_two_triangles_that_share_only_the_crossing [FAIL]
    Assert.Equal() Failure: Values differ  Expected: 2  Actual: 0
 ```
-**Verde final** (2026-12-27): `dotnet build TheGrass.sln` sin avisos; `dotnet format --verify-no-changes` sobre los cuatro archivos tocados, limpio. Rápidas (`Category!=Slow`): `Simulation.Tests` 10 765 en verde y 1 omitida; `Presentation.Tests` 2986 en verde. Lentas de `Geometry` en Release: 44 en verde. `SimplePiecesTests`: 40 en verde. SimCli `--seed 1 --days 1`: 12:00 `1622e6deff71784a` (el de referencia), 24:00 `1ba03d3a9faf04ae`.
+**Fallo inicial de los arreglos** de `previa-r954-089b0.md` (con tope de 30 s por trazo):
+```
+A_long_and_narrow_trace_is_cut_in_time (los dos trazos del informe) [FAIL]
+   Still cutting after 00:00:30
+Random_zigzags_along_a_narrow_strip_are_covered_by_well_formed_pieces (widthMm: 12 y 100) [FAIL]
+   Still cutting after 00:00:30
+A_crossing_half_way_between_two_millimetres_is_the_same_drawn_either_way [FAIL]
+   Assert.Equal() Failure: Values differ  Expected: Mm2 { X = 3, Z = 3 }  Actual: Mm2 { X = 3, Z = 2 }
+```
+**Verde final** (2026-12-27, tras los arreglos, `d9cc08936`): rápidas (`Category!=Slow`): `Simulation.Tests` 10 771 en verde y 1 omitida; `Presentation.Tests` 2986 en verde. Lentas de `Geometry` en Release: 44 en verde. `dotnet format --verify-no-changes` sobre `Geometry`, limpio. SimCli `--seed 1 --days 1`: 12:00 `1622e6deff71784a` (el de referencia), 24:00 `1ba03d3a9faf04ae`.
+
+**Arreglos de la revisión previa**:
+- Serio: los lados se cortan una sola vez con `PlatformOutline.CutWhereTheyMeet`, que conserva los trozos repetidos para la regla par-impar. Los dos trazos del informe y 300 franjas al azar de 20 m × 12 mm, 100 mm y 1 m acaban a tiempo.
+- Menor: el cruce es el de `PlatformOutline.CrossingOf`, igual en los dos sentidos del trazo; `Crossing` e `IsInside` vuelven a ser internos de `JunctionOverlap`.
+- Menor: el test del hueco afirma que (10400, 7800) es el único vértice nuevo y que la superficie es exacta.
 
 **Deuda**: `comprobar-deuda.ps1` sin ninguna EXACTA; de las CARPETA, ningún disparador cumplido.
 
@@ -72,10 +87,11 @@ A_bow_tie_is_two_triangles_that_share_only_the_crossing [FAIL]
 - La superficie en mm² se redondea hacia abajo (puede haber medio milímetro cuadrado).
 - Un anillo conserva los vértices en línea recta: son los de los lados compartidos.
 - El corte de una cara con hueco es la primera diagonal válida en el orden de sus vértices, no la más corta: la forma de las piezas no la fija la ficha.
-- Coste: cuadrático, salvo al atar una parte suelta (solo con lados recorridos de ida y vuelta), cúbico en el peor caso; dicho en el comentario de la clase.
+- El primer trazo del informe, más fino que un milímetro, da una lista vacía: redondeados, sus lados se recorren dos veces.
+- Coste: cuadrático; cúbico si se cruzan casi todos los lados o, en el peor caso, al atar una parte suelta (solo con lados recorridos de ida y vuelta). Lo dice el comentario de la clase.
 
 ## Revisión de código
-Repaso propio de la sesión que la escribió (2026-12-27), **no independiente**: queda la revisión previa a integrar. Sin defectos encontrados. Comprobado además con 300 trazos al azar, 2000 de pocos milímetros (redondeo) y 3 de 30 lados en el mapa de 4 km.
+Repaso propio de la sesión que la escribió (2026-12-27), **no independiente**. La revisión previa independiente (r956, `previa-r954-089b0.md`) encontró un defecto serio y dos menores, arreglados en la rama; falta su repaso. Comprobado además con 300 trazos al azar, 2000 de pocos milímetros (redondeo) y 3 de 30 lados en el mapa de 4 km.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
