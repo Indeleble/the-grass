@@ -121,7 +121,7 @@ internal static class JunctionOverlap
     }
 
     // Crossing, or an end of one inside the other. Sharing an end is how edges meet.
-    private static bool Meet(Mm2 a, Mm2 b, Mm2 c, Mm2 d)
+    internal static bool Meet(Mm2 a, Mm2 b, Mm2 c, Mm2 d)
     {
         // Most pairs are far apart, and this is far cheaper than the products.
         if (AreApart(a.X, b.X, c.X, d.X) || AreApart(a.Z, b.Z, c.Z, d.Z))
@@ -129,16 +129,19 @@ internal static class JunctionOverlap
             return false;
         }
 
-        var crossing = Predicates.Orientation(a, b, c) * Predicates.Orientation(a, b, d) < 0
-            && Predicates.Orientation(c, d, a) * Predicates.Orientation(c, d, b) < 0;
-
-        return crossing || IsInside(c, a, b) || IsInside(d, a, b) || IsInside(a, c, d) || IsInside(b, c, d);
+        return Crossing(a, b, c, d) || IsInside(c, a, b) || IsInside(d, a, b) || IsInside(a, c, d) || IsInside(b, c, d);
     }
+
+    // Each edge has the ends of the other one on both sides of it.
+    internal static bool Crossing(Mm2 a, Mm2 b, Mm2 c, Mm2 d) =>
+        Predicates.Orientation(a, b, c) * Predicates.Orientation(a, b, d) < 0
+        && Predicates.Orientation(c, d, a) * Predicates.Orientation(c, d, b) < 0;
 
     private static bool AreApart(int a, int b, int c, int d) =>
         Math.Max(a, b) < Math.Min(c, d) || Math.Max(c, d) < Math.Min(a, b);
 
-    private static bool IsInside(Mm2 point, Mm2 a, Mm2 b) =>
+    // On the edge and at neither of its ends.
+    internal static bool IsInside(Mm2 point, Mm2 a, Mm2 b) =>
         point != a && point != b
         && !AreApart(a.X, b.X, point.X, point.X) && !AreApart(a.Z, b.Z, point.Z, point.Z)
         && Predicates.Orientation(a, b, point) == 0;
