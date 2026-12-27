@@ -37,6 +37,41 @@ public sealed class RoadToolInput(
     /// <summary>Whether Edit has marks not confirmed, which the plan does not mix with strokes.</summary>
     public Func<bool> ErasuresPending { get; init; } = () => false;
 
+    // The ids of behaviour of the actions; which keys give them is data.
+    public const string CurveModeAction = "plan_mode_toggle";
+    public const string ThreePointsAction = "curve_three_points_toggle";
+
+    /// <summary>The map no curve may leave; without it nothing bounds them.</summary>
+    public CurveArea? Area { get; init; }
+
+    /// <returns>True if the press was one of the two of the curves and changed the mode.</returns>
+    public bool KeyPressed(KeyPress press, ActionResolver keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (!IsDrawing
+            || !keys.TryResolve(selector.ActiveProfile, press, InputGesture.Press, Unconditioned.Instance, out var action))
+        {
+            return false;
+        }
+
+        return action switch
+        {
+            CurveModeAction => ToggleCurve(),
+            ThreePointsAction => ToggleThreePoints(),
+            _ => false,
+        };
+    }
+
+    /// <summary>"Back": an armed gesture is dropped and nothing else happens; without one, what "back" does.</summary>
+    public void Back(BackTrigger trigger, Action<BackTrigger> otherwise)
+    {
+        ArgumentNullException.ThrowIfNull(otherwise);
+        if (!TryCancelGesture())
+        {
+            otherwise(trigger);
+        }
+    }
+
     /// <summary>Why a click placed nothing, to be said next to the cursor.</summary>
     public event Action<string>? Refused;
 
@@ -182,10 +217,11 @@ public sealed class RoadToolInput(
         return CurveModes.FromTangent(stroke.Points[^1], departure, end, limits);
     }
 
-    // With no solution nothing is placed. An end moved by the minimum radius is no longer on what was clicked.
+    // With no solution, or off the map, nothing is placed. An end moved by the minimum radius is no longer on what was
+    // clicked.
     private void PlaceCurve(CurveFit fit, Mm2 asked, Anchor anchor)
     {
-        if (fit.HasSolution)
+        if (fit.HasSolution && Area?.Holds(plan.CurrentStroke[^1], fit) != false)
         {
             plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, fit[fit.Count - 1].End == asked ? anchor : default);
         }

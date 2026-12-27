@@ -206,7 +206,8 @@ public partial class ValleyView : Node3D
         _camera.ActiveProfile = () => selector.ActiveProfile;
         // With the dialog of discarding open only its own input acts: "back" closes it, Enter accepts it and no
         // key reaches the camera, the clock or the magnet (rule 15).
-        var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
+        // Without a dialog, "back" drops the gesture of a curve before it goes back (story tools 048).
+        var dialogGuard = new DialogInputGuard(_toolBar.Panel, trigger => _roadTool.Back(trigger, selector.Back));
         _camera.BackRequested += dialogGuard.Back;
         _camera.DialogGuard = dialogGuard;
         tools.OpenByKey(GetNode<GodotInputAdapter>("Input"), dialogGuard);
@@ -217,6 +218,7 @@ public partial class ValleyView : Node3D
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
         _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
+        _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
         _planMarks = mounted.Marks;
         _roadSession = mounted.Session;
