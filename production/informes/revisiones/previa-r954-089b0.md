@@ -2,11 +2,23 @@
 
 Revisor: r956, solo lectura, 2026-12-27. Diff `main...sesion/r954-089b0`, punta `251f7d5d6`. Sin compilar ni pasar tests: build, formato, baterías y hash son los que declara la ficha. El hallazgo 1 se ha medido con un modelo en Python del corte (`SplitWhereTheyMeet`, misma aritmética entera y mismo orden de lados), no con el código C#.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3 (1 serio, 2 menores)
-Deuda solucionable pendiente: 3 (los mismos tres hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-## Hallazgos
+## Repaso de los arreglos (r961, 2026-12-27, `251f7d5d6..6f31f0a28`)
+Solo lectura, sin compilar: build, tests y hash son los que declara la ficha. El corte nuevo se ha medido con un modelo en Python de `CutWhereTheyMeet`, no con el código C#.
+- **1, serio: CERRADO.** `SplitWhereTheyMeet` desaparece; `Of` usa `PlatformOutline.CutWhereTheyMeet`.
+  - **Acaba siempre**: ya no hay bucle que repita el corte. Las paradas (vértices y cruces) se calculan una vez y cada lado se parte una vez por ellas. Después, `Plane` añade en cada vuelta un lado que no cruza ninguno, y de esos hay un número finito.
+  - **Par-impar**: la función devuelve cada trozo tantas veces como se recorre. Quitar repetidos pasa a `Once`, que solo usa `Around`, con el mismo orden y resultado que antes. Cada lado sale como una cadena de su inicio a su final, así que el contorno sigue cerrado.
+  - **Modelo**: los dos trazos del informe y 2400 al azar (franjas de 20 m × 12 mm, 100 mm y 1 m; 4 km × 12 mm; cuadrados de 8 mm a 4 km). Ningún trozo cruza ni toca a otro fuera de sus extremos, todos los vértices tienen grado par y unos 66 000 puntos a más de 2 mm de los lados dan la misma paridad que el trazo.
+  - El trazo de (6, 6) da lista vacía: redondeado, cada trozo se recorre un número par de veces. Es correcto.
+- **2, menor: CERRADO.** Queda un solo cruce, `CrossingOf`; la pajarita da (3, 3) en los dos sentidos. `Crossing` vuelve a `Meet` e `IsInside` es privado.
+- **3, menor: CERRADO.** El test afirma que (10400, 7800) es el único vértice nuevo, y la superficie es exacta en los dos tests.
+- **Tests**: antes que el arreglo (`5ab0e2828`), con tope de 30 s y fallo inicial anotado; refactors en commits aparte. `comprobar-historia.ps1`, sin problemas; `comprobar-deuda.ps1`, ninguna EXACTA.
+- Sin hallazgos nuevos. Lo que sigue es la revisión original, de `251f7d5d6`.
+
+## Hallazgos (cerrados; ver el repaso)
 1. **Serio. Un área muy estrecha deja el juego colgado** (`src/Simulation/Geometry/SimplePieces.cs:48-68`, `SplitWhereTheyMeet`).
    - **Qué pasa**: cada pasada corta por los cruces, los redondea al milímetro y vuelve a buscar. Con lados casi paralelos, el redondeo tuerce los trozos y crea un cruce nuevo un poco más allá, pasada tras pasada. Es lo que ya advierte `PlatformOutline.Cut` (comentario: «the pieces would cross anew, a millimetre further each time»).
    - **Escenario** (mm): (6, 6), (20000, 8), (7, 7), (20015, 8). Son cuatro clics: dos en cada extremo de una línea de 20 m. En el modelo, los lados pasan de 4 a 1239 en 413 pasadas y sigue creciendo a 3 lados por pasada cuando se corta a los 20 s. Cada pasada es cuadrática.
