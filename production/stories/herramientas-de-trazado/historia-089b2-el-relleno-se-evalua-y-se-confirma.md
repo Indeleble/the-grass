@@ -35,11 +35,12 @@
 - [x] CA-H089b2-9: sin la opción de rellenar montada, Excavar no cambia: el resto de los tests del controlador y del feed pasan sin tocar sus aserciones, salvo los de CA-5 y `BackInTheExcavation_CalculatesUntilItsRegionArrives` si depende de lo mismo. Cubierto por el resto de tests del controlador y del feed, sin tocar sus aserciones.
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 5 (≤ 5).
 - src/Presentation/Tools/TerrainPlanController.cs (`TerrainTool` gana `FillOptions? Fill` como `init`, para no tocar el montaje, y arma el plano a partir de unos trazos: lo reutiliza la 089b3)
 - src/Presentation/Tools/TerrainConfirmation.cs (nuevo: la clase que hoy vive al final del controlador, movida en un commit `refactor(...)` aparte y antes)
 - src/Presentation/Tools/TerrainToolFeed.cs (contorno en cola; comentarios que hablan de «fuera de la excavación»)
 - src/Presentation/Tools/PlanConfirmation.cs (solo el comentario de `ConfirmationResult.Returned`: en el terreno el plano puede esperar)
+- src/Presentation/Tools/PreviewResult.cs (quinto, por la revisión previa de `r973`: se borra `ForVersion`, que quedó sin uso)
 
 Tests: `TerrainPlanControllerFillTests.cs` (nuevo), `TerrainPlanControllerTests.cs`, `TerrainPlanControllerHarness.cs`, `TerrainToolFeedTests.cs`, `TerrainToolFeedQueueTests.cs`, en `tests/Presentation.Tests/Tools/`.
 
@@ -74,7 +75,7 @@ Nada. Sin soak.
 - `TerrainTool.Fill` queda declarado y aún sin lector: lo monta la 089b.
 
 ## Revisión de código
-Repaso propio (`r971`, commits `d936a47a9`..), sin defectos abiertos. Pendiente la revisión independiente antes de integrar.
+Repaso propio (`r971`, commits `d936a47a9`..), sin defectos abiertos. Revisión independiente `previa-r971-089b2.md` (`r973`): 2 hallazgos menores, arreglados en un commit `refactor` (`PlanOf`, `AreaOf` e `IsArea` pasan a `TerrainTool`; se borra `PreviewResult.ForVersion`). Pendiente el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

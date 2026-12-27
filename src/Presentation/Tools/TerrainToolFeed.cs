@@ -64,7 +64,7 @@ public sealed class TerrainToolFeed : ISimulationView
 
     private static Vector2[] LineOf(PlanStroke stroke)
     {
-        var points = TerrainPlanController.IsArea(stroke) ? stroke.Points.Append(stroke.Points[0]) : stroke.Points;
+        var points = TerrainTool.IsArea(stroke) ? stroke.Points.Append(stroke.Points[0]) : stroke.Points;
         return [.. points.Select(PlanCut.MetresOf)];
     }
 

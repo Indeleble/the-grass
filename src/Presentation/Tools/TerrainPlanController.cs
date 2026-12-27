@@ -30,6 +30,26 @@ public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOption
 {
     /// <summary>The options of the areas to fill; null while the game has not mounted them.</summary>
     public FillOptions? Fill { get; init; }
+
+    /// <summary>The plan of some strokes, all of one sub-tool: a fill of areas or an excavation of lines; null with
+    /// none.</summary>
+    internal TerraformingPlan? PlanOf(IReadOnlyList<PlanStroke> strokes)
+    {
+        if (strokes.Count == 0)
+        {
+            return null;
+        }
+
+        return IsArea(strokes[0])
+            ? new(TerraformingAction.Fill, TerraformingForm.Area, [.. strokes.Select(AreaOf)])
+            : new(TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes.Select(Trench.StrokeOf)]);
+    }
+
+    /// <summary>Only an area has a target level.</summary>
+    internal static bool IsArea(PlanStroke stroke) => stroke.Level is not null;
+
+    private static TerraformingStroke AreaOf(PlanStroke area) =>
+        new([.. area.Points], 0, area.Level.GetValueOrDefault());
 }
 
 /// <summary>
@@ -156,27 +176,7 @@ public sealed class TerrainPlanController
     }
 
     /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.</summary>
-    internal TerraformingPlan? Assemble() => PlanOf(Strokes());
-
-    /// <summary>The plan of some strokes, all of one sub-tool: a fill of areas or an excavation of lines; null with
-    /// none.</summary>
-    internal TerraformingPlan? PlanOf(IReadOnlyList<PlanStroke> strokes)
-    {
-        if (strokes.Count == 0)
-        {
-            return null;
-        }
-
-        return IsArea(strokes[0])
-            ? new(TerraformingAction.Fill, TerraformingForm.Area, [.. strokes.Select(AreaOf)])
-            : new(TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes.Select(_tool.Trench.StrokeOf)]);
-    }
-
-    /// <summary>Only an area has a target level.</summary>
-    internal static bool IsArea(PlanStroke stroke) => stroke.Level is not null;
-
-    private static TerraformingStroke AreaOf(PlanStroke area) =>
-        new([.. area.Points], 0, area.Level.GetValueOrDefault());
+    internal TerraformingPlan? Assemble() => _tool.PlanOf(Strokes());
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
     internal PreviewCapture LatestCapture()
@@ -243,7 +243,7 @@ public sealed class TerrainPlanController
             + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm);
         foreach (var stroke in strokes)
         {
-            if (IsArea(stroke))
+            if (TerrainTool.IsArea(stroke))
             {
                 AddBox(chunks, stroke.Points, reach);
             }
