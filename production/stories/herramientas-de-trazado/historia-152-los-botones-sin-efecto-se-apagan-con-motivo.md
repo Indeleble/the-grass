@@ -1,7 +1,7 @@
 # Historia 152: Los botones de herramientas sin hacer se ven apagados y dicen por qué
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso (2026-12-27)
+> **Estado**: Implementada (2026-12-27)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -12,11 +12,11 @@
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), selector de herramientas. **ADR**: ADR-0017 (aprobado).
 
 ## Criterios de aceptación
-- [ ] CA-H152-1: Sendero y Pasarela (caminos) y Nivelar, Plano inclinado, Terraza y Muro (terreno) se ven apagados. `ToolSelector` no los activa ni con el botón ni con tecla. Test antes.
-- [ ] CA-H152-2: cada botón apagado dice el motivo al pasar el cursor («Aún no disponible»), desde `data/locale/{en,es}`.
-- [ ] CA-H152-3: Trazar, Editar y Excavar siguen igual. Rellenar queda apagado solo si la 089b no está integrada; la 089b lo enciende.
-- [ ] CA-H152-4: qué está disponible se declara en un solo sitio, de modo que la historia que haga cada una solo lo cambie ahí.
-- [ ] Captura (la revisa el usuario): las dos barras con los botones apagados y un motivo visible.
+- [x] CA-H152-1: Sendero y Pasarela (caminos) y Nivelar, Plano inclinado, Terraza y Muro (terreno) se ven apagados. `ToolSelector` no los activa ni con el botón ni con tecla. Test antes. (`ASubToolNotMadeYet_HasAReasonAndCannotBeChosen`)
+- [x] CA-H152-2: cada botón apagado dice el motivo al pasar el cursor («Aún no disponible»), desde `data/locale/{en,es}`. (`TheReasonOfASubToolNotMadeYet_IsSaidInEachLanguage` y capturas)
+- [x] CA-H152-3: Trazar, Editar y Excavar siguen igual. Rellenar queda encendido: la 089b lo hace funcionar (ver «Integración»).
+- [x] CA-H152-4: qué está disponible se declara en un solo sitio, de modo que la historia que haga cada una solo lo cambie ahí. (`ToolSelector.NotMadeYet`)
+- [ ] Captura (la revisa el usuario): las dos barras con los botones apagados y un motivo visible. Tomadas, sin revisar.
 
 ## Archivos
 Producción: 4 (≤ 5): `src/Presentation/Tools/ToolSelector.cs`, `src/Game/Tools/ToolSelectorBar.cs`, `data/locale/en/tools.po`, `data/locale/es/tools.po`.
@@ -34,7 +34,19 @@ Nada: solo interfaz y textos.
 - `ChoosingASubToolNotMadeYet_TouchesNothing`: `Assert.Empty() Failure: ["release", "finish"]`.
 - `BaseData_Profiles_BuildTheSelectorAndGiveEveryToolItsProfile`: `Expected: "terrain_excavate" Actual: "terrain_level"`.
 - `ASubToolNotMadeYet_HasAReasonAndCannotBeChosen` y `TheReasonOfASubToolNotMadeYet_IsSaidInEachLanguage`: `NotImplementedException` en `ToolSelector.DisabledReasonOf`.
-**Verde final**:
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 3140/3140, Simulation 10908 (1 omitido), 0 fallos. `dotnet build` 0 warnings y `dotnet format --verify-no-changes` OK. Sin lentas: los únicos datos tocados son `data/locale/**` (`sesiones.md`, «Cuándo no hacen falta las lentas»).
+**Capturas** (las revisa el usuario): `production/informes/evidencias/herramientas-de-trazado-152/barra-caminos-motivo.png` y `barra-terreno-motivo.png`.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` La herramienta de terreno se abre en **Excavar** (la primera que se puede elegir); antes se abría en Nivelar, ahora apagada.
+- El motivo sale solo en el cursor encima (tooltip), no en las líneas bajo los botones: habría repetido «Aún no disponible» hasta cuatro veces.
+- Con una subherramienta apagada, la condición «elegir subherramienta n» no se cumple (regla 2): una tecla asignada a ella pasaría al nivel inferior. Hoy `data/` no asigna ninguna.
+
+## Archivos (reales)
+`src/Presentation/Tools/ToolSelector.cs` (el único sitio: `NotMadeYet`), `src/Game/Tools/ToolPanel.cs` (los botones de subherramienta están aquí; `ToolSelectorBar.cs` no se toca), `data/locale/{en,es}/tools.po`. Tests: `ToolSelectorTests`, `ToolSelectorDataTests`, `ToolSelectorTextsTests`, `RoadToolInputTerrainTests`, `TrenchSightTests`.
+
+## Integración
+Rellenar queda encendido (orden del reparto): en esta rama sola no hace nada todavía, así que se integra después de la 089b (`sesion/r992-089b`) o junto con ella.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
