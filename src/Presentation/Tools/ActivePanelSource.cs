@@ -10,6 +10,9 @@ public sealed record PanelPlanState(
 
     public TextKey? Outcome { get; init; }
 
+    /// <summary>What is marked to be erased; null while the panel does not act on the marks or there are none.</summary>
+    public EraseSummary? Erase { get; init; }
+
     public static PanelPlanState Empty { get; } = new(null, false, false, false, false);
 }
 

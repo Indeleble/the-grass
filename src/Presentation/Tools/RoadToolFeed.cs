@@ -31,14 +31,29 @@ public sealed class RoadToolFeed : ISimulationView
     private PlanSummary? _summary;
 
     /// <param name="edit">What erases in Edit; none while the host does not offer it.</param>
+    /// <param name="activeSubTool">The subtool the player has; asked when the plan and the marks both claim the
+    /// buttons of the panel, or neither does.</param>
     public RoadToolFeed(
-        ISimulationView view, CaptureBuilder capture, RoadPlanController controller, RoadEditController? edit = null)
+        ISimulationView view, CaptureBuilder capture, RoadPlanController controller, RoadEditController? edit = null,
+        Func<SubTool?>? activeSubTool = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(controller);
         (_view, _capture, _controller, _edit) = (view, capture, controller, edit);
     }
+
+    /// <summary>Confirming with marks asks for the dialog that says what is destroyed; nothing is sent yet.</summary>
+#pragma warning disable CS0067 // Signature only, until the implementation.
+    public event Action<EraseSummary>? EraseConfirmationRequested;
+#pragma warning restore CS0067
+
+    /// <summary>What the panel shows of the roads, of the plan or of the marks.</summary>
+    public PanelPlanState State => throw new NotImplementedException();
+
+    public void AcceptErase() => throw new NotImplementedException();
+
+    public void CancelErase() => throw new NotImplementedException();
 
     public GameStatePublication GameState => _view.GameState;
 

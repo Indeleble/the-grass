@@ -1,6 +1,6 @@
 # Historia 145: Lo que el panel muestra y hace con las marcas de borrar (sin Godot)
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: Lista (133 y 147 integradas el 2026-12-27) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **Estado**: En curso · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: previa r865, N5: era lógica de `Presentation` que no recogía ninguna ficha
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4, 6, 7, 8 y 15 · **ADR**: ADR-0016 (aprobado); ADR-0027 (aprobado)
 > **Manifiesto de control**: 2026-12-12b · **Ensamblado**: Presentation · **Cambia la simulación**: no.
@@ -33,7 +33,11 @@ Conectar el estado en `RoadToolSession.RoadsState()` (142); pintar el panel y el
 Sin impacto esperado: el resumen se calcula solo cuando cambian las marcas o la red publicada.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~EraseSummary|FullyQualifiedName~RoadToolFeed|FullyQualifiedName~ActivePanelSource"`, con solo firmas: 28 fallan, 42 pasan.
+- `Confirm_WithMarks_SendsNothing_AndAsksForTheDialog`: `Assert.Equal() Failure: Collections differ` (no se pide el diálogo).
+- `WithOnlyMarks_TheButtonsActOnTheMarks`: `Assert.Equal() Failure: Values differ` (los botones no ven las marcas).
+- `Discard_WithMarks_RemovesThemAll`: `Assert.True() Failure` (`HasPlan` falso).
+- `EraseSummaryTests` y las que leen `State` o aceptan el diálogo: `NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
