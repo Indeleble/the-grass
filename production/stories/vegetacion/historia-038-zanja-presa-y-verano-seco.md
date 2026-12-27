@@ -1,7 +1,7 @@
 # Historia 038: Zanja, presa y verano seco, comprobados
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 021b
+> **Estado**: Bloqueada — espera a la 021b (contrastada por r1003, 2026-12-27: solo tests; pasa a Lista al integrarla)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -47,7 +47,9 @@ Con la humedad por cercanía (040), la hierba solo se agosta donde el agua se va
 No se añade ninguna regla para simular el verano: lo decide el usuario (épica, preguntas 17 y 18).
 
 ## Notas de implementación
-- Llevan `[Trait("Category", "Slow")]`. No cambia código de producción: si un umbral falla, el dato va al usuario para calibrar; no se ajusta el umbral.
+- **Escenarios sobre mapas pequeños de prueba, no sobre la partida entera** `[PREGUNTA: aplicada la recomendada]`: 10 años son 600 días de juego (15 por estación) y la partida completa tarda unos 40 min en 30. Se montan la capa de hierba, la cercanía (040) y el paso diario con sus datos de `data/`. El agua es una foto fijada por el test (zanja, verano seco, años 5 y 10) o el solver de la CPU sobre un cauce y un muro de pocas celdas (presa). El dato de la franja del río usa el cauce de 3 × 0,5 m con el caudal de cada estación. Si un escenario pide código de producción, la historia para y lo dice.
+- Al nacer en verde, el **Fallo inicial** es la aserción del umbral ejecutada sin la zanja o sin la presa.
+- Llevan `[Trait("Category", "Slow")]` si pasan de 10 s. No cambia código de producción: si un umbral falla, el dato va al usuario para calibrar; no se ajusta el umbral.
 - Hoy en la partida no llueve (`AbsentRain`): el único verde sale del río, la zanja y la presa. Las pruebas se hacen así.
 - Con los caudales aprobados el río baja en verano al 10 % del de primavera, pero no se seca. Si por eso la orilla sin presa sigue verde, es un dato para el usuario (spike de ecología, pregunta 5).
 - El hueco de los árboles (CA-36, CA-39 y las leñosas de CA-38) es de después del MVP.
