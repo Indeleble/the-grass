@@ -15,7 +15,7 @@ internal static class PlatformOutline
     /// </summary>
     public static List<Mm2> Around(IReadOnlyList<Mm2[]> paths)
     {
-        var edges = Cut(Edges(paths));
+        var edges = Once(CutWhereTheyMeet(Edges(paths)));
 
         return edges.Count == 0 ? [] : LargestLoop(OuterWalk(edges));
     }
@@ -41,6 +41,33 @@ internal static class PlatformOutline
         return new(
             Exact.ToGrid(edge.From.X + CellOf(((Int128)edge.To.X - edge.From.X) * part, whole)),
             Exact.ToGrid(edge.From.Z + CellOf(((Int128)edge.To.Z - edge.From.Z) * part, whole)));
+    }
+
+    /// <summary>
+    /// The edges cut once, each at every vertex and at every rounded crossing whose cell of the grid it goes through (snap
+    /// rounding). The pieces then only meet at their ends, so cutting them again would find nothing. A piece that several
+    /// edges walk comes out once for each.
+    /// </summary>
+    /// <remarks>
+    /// Were each edge cut where it comes near the others instead, the pieces would cross anew, a millimetre further each time.
+    /// </remarks>
+    public static List<(Mm2 From, Mm2 To)> CutWhereTheyMeet(List<(Mm2 From, Mm2 To)> edges)
+    {
+        var stops = StopsOf(edges);
+        var pieces = new List<(Mm2, Mm2)>();
+        foreach (var edge in edges)
+        {
+            // An edge goes through the cells one step after another along both axes, so no two are level.
+            var own = stops.FindAll(stop => GoesThrough(edge, stop));
+            own.Sort((one, two) =>
+                Predicates.Dot(edge.From, edge.To, one).CompareTo(Predicates.Dot(edge.From, edge.To, two)));
+            for (var i = 1; i < own.Count; i++)
+            {
+                pieces.Add((own[i - 1], own[i]));
+            }
+        }
+
+        return pieces;
     }
 
     // The quotient to the nearest integer, ties up whatever its sign: the cell that owns the place (GoesThrough).
@@ -75,27 +102,16 @@ internal static class PlatformOutline
         }
     }
 
-    // The edges cut once, each at every vertex and at every rounded crossing whose cell of the grid it goes through (snap
-    // rounding). The pieces then only meet at their ends, so cutting them again would find nothing. Were each edge cut where it
-    // comes near the others instead, the pieces would cross anew, a millimetre further each time.
-    private static List<(Mm2 From, Mm2 To)> Cut(List<(Mm2 From, Mm2 To)> edges)
+    private static List<(Mm2 From, Mm2 To)> Once(List<(Mm2 From, Mm2 To)> pieces)
     {
-        var stops = StopsOf(edges);
-        var pieces = new List<(Mm2, Mm2)>();
+        var once = new List<(Mm2, Mm2)>();
         var seen = new HashSet<(Mm2, Mm2)>();
-        foreach (var edge in edges)
+        foreach (var (from, to) in pieces)
         {
-            // An edge goes through the cells one step after another along both axes, so no two are level.
-            var own = stops.FindAll(stop => GoesThrough(edge, stop));
-            own.Sort((one, two) =>
-                Predicates.Dot(edge.From, edge.To, one).CompareTo(Predicates.Dot(edge.From, edge.To, two)));
-            for (var i = 1; i < own.Count; i++)
-            {
-                AddOnce(pieces, seen, own[i - 1], own[i]);
-            }
+            AddOnce(once, seen, from, to);
         }
 
-        return pieces;
+        return once;
     }
 
     private static List<Mm2> StopsOf(List<(Mm2 From, Mm2 To)> edges)

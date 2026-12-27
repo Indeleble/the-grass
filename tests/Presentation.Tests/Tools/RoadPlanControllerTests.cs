@@ -209,6 +209,7 @@ public class RoadPlanControllerTests
         Assert.Equal(ConfirmationResult.QueryFailed, withoutRules.Outcome!.Result);
         Assert.Empty(_inbox.Submitted);
         Assert.Null(withoutRules.View);
+        Assert.False(withoutRules.HasSections);
     }
 
     // CA-H033-3

@@ -154,7 +154,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 096 | [La zanja pendiente se ve tenue](../stories/herramientas-de-trazado/historia-096-la-zanja-pendiente-se-ve-tenue.md) | Presentation | Lógica | Implementada | 095 |
 | 097 | [Partir el nodo de terreno y la vista del valle](../stories/herramientas-de-trazado/historia-097-partir-el-nodo-de-terreno-y-la-vista-del-valle.md) | Presentation | Visual | Implementada | 088c |
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Implementada | 087 |
-| 089b0 | [Un área cruzada se parte en piezas simples](../stories/herramientas-de-trazado/historia-089b0-un-area-cruzada-se-parte-en-piezas-simples.md) | Simulation | Lógica | Lista | — |
+| 089b0 | [Un área cruzada se parte en piezas simples](../stories/herramientas-de-trazado/historia-089b0-un-area-cruzada-se-parte-en-piezas-simples.md) | Simulation | Lógica | Implementada | — |
 | 089b1 | [Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno](../stories/herramientas-de-trazado/historia-089b1-cada-trazo-de-terreno-sabe-con-que-se-dibujo.md) | Presentation | Lógica | Lista | 089b0 |
 | 089b2 | [El relleno se evalúa y se confirma](../stories/herramientas-de-trazado/historia-089b2-el-relleno-se-evalua-y-se-confirma.md) | Presentation | Lógica | Lista | 089a, 089b1 |
 | 089b3 | [El área a rellenar se dibuja con la forma trazada](../stories/herramientas-de-trazado/historia-089b3-el-area-a-rellenar-se-dibuja.md) | Presentation | Lógica | Lista | 089b0, 089b1, 089b2 |
@@ -260,7 +260,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 149b | [De lejos, las tramas, los contornos y la silueta no encogen](../stories/herramientas-de-trazado/historia-149b-tramas-a-escala-de-pantalla.md) | Presentation + Game | Visual | Lista | 149 |
 | 149c | [De muy lejos, contorno grueso e icono](../stories/herramientas-de-trazado/historia-149c-contorno-grueso-e-icono-de-lejos.md) | Game | Visual | Borrador (bloqueada) | 149b |
 | 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Hecha | — |
-| 151 | [Con un solo punto, el panel no se queda en «Calculando…»](../stories/herramientas-de-trazado/historia-151-un-solo-punto-no-dice-calculando.md) | Presentation | Lógica | Lista | — |
+| 151 | [Con un solo punto, el panel no se queda en «Calculando…»](../stories/herramientas-de-trazado/historia-151-un-solo-punto-no-dice-calculando.md) | Presentation | Lógica | Implementada | — |
 
 ### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
 | # | Historia | Estado | Épica |

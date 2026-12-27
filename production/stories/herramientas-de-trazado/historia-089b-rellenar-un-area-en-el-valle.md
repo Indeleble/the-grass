@@ -68,3 +68,5 @@ Nada. Sin soak.
 - [ ] /revisar-codigo aprobado.
 
 **Decidido por el usuario el 2026-12-27:** las siete recomendadas del relleno (confirmar desde cualquier subherramienta; el plano rechazado avisa al momento y vuelve al terminar o descartar el relleno; no cambia de subherramienta; cada área conserva su altura; la siguiente empieza a la de la anterior; línea fina hasta el cursor tras el primer clic; escribir la cota, cuentagotas, rectángulo y muro, para después). Las `[PREGUNTA: aplicada la recomendada]` sobre ellas quedan resueltas.
+
+**Añadido por la previa r960-149b:** captura, que revisa el usuario, de un área de relleno de 40 m a 20, 150 y 1000 m: el rayado del relleno se sigue leyendo (CA-H149b-2, que no se podía tomar antes de poder rellenar).
