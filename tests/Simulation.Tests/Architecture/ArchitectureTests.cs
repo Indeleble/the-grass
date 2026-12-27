@@ -194,6 +194,28 @@ public partial class ArchitectureTests
         Assert.Empty(found);
     }
 
+    // A using the project declares is in no source, so reading them would not show the name it brings in (TD-368).
+    [Fact]
+    public void Game_DeclaresNoUsingOfTheSimulationInItsProject()
+    {
+        string[] projects = [FromRoot("Directory.Build.props"), FromRoot("src", "Game", "TheGrass.Game.csproj")];
+
+        Assert.Empty(projects.SelectMany(path => SimulationUsings(XDocument.Load(path))));
+    }
+
+    [Theory]
+    [InlineData("TheGrass.Simulation")]
+    [InlineData("TheGrass.Simulation.Loop.SimulationStep")]
+    public void AUsingOfTheSimulation_IsDetectedInAProject(string name)
+    {
+        var project = XDocument.Parse(
+            $"""<Project><ItemGroup><Using Include="{name}" Alias="Step" /><Using Include="System.Linq" /></ItemGroup></Project>""");
+
+        Assert.Equal([name], SimulationUsings(project));
+    }
+
+    private static IEnumerable<string> SimulationUsings(XDocument project) => [];
+
     // CA-H007-3 (herramientas 007): the main thread never waits for the simulation.
     [Fact]
     public void Game_NeverWaitsForTheSimulation()
