@@ -24,6 +24,7 @@ La entrada, el controlador, el feed, el panel y los textos de la zanja se reutil
 - [ ] CA-H088d2-4: un plano rechazado que vuelve (regla 8) recupera su clase y su altura, y se deja elegida su subherramienta solo si el plano vuelto está solo; un plano vacío con algo que rehacer no deja muertas las demás subherramientas (M8 y M10 de la 088b).
 - [ ] CA-H088d2-5: el dibujo en el suelo es una banda del ancho de una celda sobre la línea (reutiliza `TrenchMarks`, sin casillas, D37) y el texto junto al cursor es solo la altura («2,00 m»).
 - [ ] CA-H088d2-6: el comando enviado es el de `CommandOf` de lo que se evaluó.
+- [ ] CA-H088d2-7: los trazos del muro no nacen con el ancho ni la profundidad de la zanja: el plano de terreno dice qué fuente de valor usa con cada subherramienta (`SizeStrokesWith`, historia 100; previa r922-100).
 
 ## Archivos
 Producción: 3 (≤ 5).

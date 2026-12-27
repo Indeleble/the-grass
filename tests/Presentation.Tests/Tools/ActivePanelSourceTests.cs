@@ -37,6 +37,17 @@ public sealed class ActivePanelSourceTests
         Assert.Equal(ToolKind.Roads, turn.Buttons);
     }
 
+    // Story tools 145: the summary of the marks goes to the panel with the rest of the state of the roads.
+    [Fact]
+    public void With_roads_active_the_panel_shows_what_is_marked_to_be_erased()
+    {
+        var marked = Roads with { Erase = new EraseSummary(3, 30, 1) };
+
+        var turn = ActivePanelSource.Of(ToolKind.Roads, marked, Terrain);
+
+        Assert.Equal(new EraseSummary(3, 30, 1), turn.State.Erase);
+    }
+
     [Fact]
     public void With_no_tool_open_the_panel_is_empty_and_the_buttons_go_to_nobody()
     {

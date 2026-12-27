@@ -11,7 +11,7 @@
 - [ ] CA-H142-4: una orden rechazada dice su motivo en el panel, en inglés y en español.
 - [ ] CA-H142-5: Descartar con marcas pregunta antes (regla 7); aceptar las quita y conservar las deja. Con marcas, la pregunta tiene su propio texto (no «el plano que has dibujado»), en inglés y en español.
 - [ ] CA-H142-6: capturas en los dos idiomas (panel, diálogo, antes y después) revisadas por el usuario, jugando el flujo entero.
-- [ ] CA-H142-7: si un tramo marcado pierde la marca, el panel lo avisa con cuántos (`PanelPlanState.LostMarks`, 145), en inglés y en español (CA-H133-11).
+- [ ] CA-H142-7: si un tramo marcado pierde la marca, el panel lo avisa con cuántos (`PanelPlanState.LostMarks`, 145), en inglés y en español (CA-H133-11). El aviso no sigue sobre un plano nuevo de Trazar (como el motivo de rechazo, 145).
 - [ ] CA-H142-8: si cambia lo que se descarta mientras el diálogo de descartar está abierto (vuelve un plano o unas marcas), el diálogo se cierra sin descartar nada (previa r915-145, m1).
 
 ## Archivos (5)

@@ -21,7 +21,7 @@ namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>Stories tools 018b-1b and 018b-2a: the roads tool between the valley and the publication, frame by
 /// frame, and its confirmation.</summary>
-public class RoadToolFeedTests
+public partial class RoadToolFeedTests
 {
     private const int ChunkSide = 16;
     private const int Cells = ChunkSide * ChunkSide;
@@ -63,7 +63,8 @@ public class RoadToolFeedTests
         _orders = new OrderTracker(_inbox);
         var controller = new RoadPlanController(_plan, _capture, _orders, world);
         _edit = new RoadEditController(_plan, _inbox, footbridgeTypeId: null);
-        _feed = new RoadToolFeed(_view, _capture, controller, _edit);
+        _feed = new RoadToolFeed(_view, _capture, controller, _edit, () => _subTool);
+        _feed.EraseConfirmationRequested += _asked.Add;
 
         // As the valley does when it is built: it asks for the whole replica once.
         _feed.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
