@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using TheGrass.Presentation.Input;
@@ -8,7 +9,7 @@ using static TheGrass.Presentation.Tests.Tools.RoadEditNetwork;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
-/// <summary>Story tools 140: the click, the delete key and Enter in Edit. A pixel of the screen is a metre.</summary>
+/// <summary>Story tools 140: the click, the delete key and Enter in Edit. A point of the screen is that metre of the ground; the scale is apart.</summary>
 public class RoadEditInputTests
 {
     private readonly RoadEditScene _scene = new();
@@ -277,9 +278,44 @@ public class RoadEditInputTests
         Assert.Empty(refusals);
     }
 
-    private RoadToolInput Draw(out List<string> refusals)
+    // CA-H140-6: marks only stop new points; the click on the last point asks to confirm and places none (081a).
+    [Fact]
+    public void DrawWithMarksPending_ClickOnTheLastPoint_StillAsksToConfirm()
     {
-        var draw = new RoadToolInput(_scene.Selector, _scene.Plan, point => new Vector3(point.X, 0, point.Y))
+        _scene.Road();
+        _scene.Input.Delete(new(40, 50));
+        _scene.Selector.SelectSubTool(1);
+        var draw = Draw(
+            out var refusals,
+            (_, _) => new MagnetResult(new(10_000, 10_000), default, MagnetTarget.None) { OnLastPoint = true });
+        var asked = 0;
+        draw.ConfirmRequested += () => asked++;
+
+        draw.Click(new(10, 10), doubleClick: false);
+
+        Assert.Equal(1, asked);
+        Assert.Empty(refusals);
+    }
+
+    // CA-H140-6: with the magnet too, a new point is refused.
+    [Fact]
+    public void DrawWithMarksPending_ResolvedElsewhere_PlacesNoPoint_AndSaysWhy()
+    {
+        _scene.Road();
+        _scene.Input.Delete(new(40, 50));
+        _scene.Selector.SelectSubTool(1);
+        var draw = Draw(out var refusals, (_, _) => new MagnetResult(new(10_000, 10_000), default, MagnetTarget.None));
+
+        draw.Click(new(10, 10), doubleClick: false);
+
+        Assert.Equal(PlanState.Empty, _scene.Plan.State);
+        Assert.Equal([RoadEditReasons.MarksPending], refusals);
+    }
+
+    private RoadToolInput Draw(out List<string> refusals, Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null)
+    {
+        var draw = new RoadToolInput(
+            _scene.Selector, _scene.Plan, point => new Vector3(point.X, 0, point.Y), resolvePoint)
         {
             ErasuresPending = () => _scene.Edit.Marked.Count > 0,
         };

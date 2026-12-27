@@ -100,6 +100,39 @@ public class RoadEditSightTests
         Assert.Same(drawing, _scene.Sight.Drawing);
     }
 
+    // CA-H140-4: moving the cursor does not remake the other lists.
+    [Fact]
+    public void ANewHighlight_KeepsTheOtherLists()
+    {
+        var tee = MarkedQueuedAndSelected();
+        var before = _scene.Sight.Drawing;
+
+        _scene.Sight.Highlight(SectionOf(tee.East));
+        var after = _scene.Sight.Drawing;
+
+        Assert.Same(before.Marked, after.Marked);
+        Assert.Same(before.Queued, after.Queued);
+        Assert.Same(before.Selected, after.Selected);
+        Assert.Single(after.Highlighted);
+    }
+
+    // CA-H140-4
+    [Fact]
+    public void ANewSelection_KeepsTheOtherLists()
+    {
+        var tee = MarkedQueuedAndSelected();
+        _scene.Sight.Highlight(SectionOf(tee.East));
+        var before = _scene.Sight.Drawing;
+
+        _scene.Sight.Select(SectionOf(tee.East));
+        var after = _scene.Sight.Drawing;
+
+        Assert.Same(before.Marked, after.Marked);
+        Assert.Same(before.Queued, after.Queued);
+        Assert.Same(before.Highlighted, after.Highlighted);
+        Assert.Equal(Ends(Assert.Single(after.Highlighted)), Ends(Assert.Single(after.Selected)));
+    }
+
     // CA-H140-7
     [Theory]
     [InlineData(RoadSelectionKind.Section)]
@@ -138,6 +171,20 @@ public class RoadEditSightTests
         _scene.Publish();
 
         Assert.Equal(NodeOf(tee.Centre), _scene.Sight.Selected);
+    }
+
+    // The south branch queued to be erased, the east one marked and the west one selected.
+    private (RoadNodeId Centre, RoadSectionId West, RoadSectionId East, RoadSectionId South) MarkedQueuedAndSelected()
+    {
+        var tee = _scene.Tee();
+        _scene.Input.Delete(new(50, 57));
+        _scene.Edit.Confirm();
+        _scene.Input.Delete(new(55, 50));
+        _scene.Sight.Select(SectionOf(tee.West));
+
+        Assert.Single(_scene.Sight.Drawing.Queued);
+        Assert.Single(_scene.Sight.Drawing.Marked);
+        return tee;
     }
 
     private RoadSectionId AddTo(RoadId road, RoadNodeId start, RoadNodeId end)
