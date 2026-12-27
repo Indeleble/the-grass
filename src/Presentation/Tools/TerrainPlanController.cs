@@ -81,7 +81,7 @@ public sealed class TerrainPlanController
 
     internal OrderTracker Orders { get; }
 
-    /// <summary>Only the excavation draws a plan until the other sub-tools come (089b, 088d).</summary>
+    /// <summary>Only the excavation evaluates and confirms a plan until the other sub-tools come (089b, 088d).</summary>
     private bool Excavates => _tool.Options.SubTool == SubTool.Excavate;
 
     /// <summary>The version of the plan the tool evaluates and declares; -1 with a sub-tool that has no plan.</summary>
