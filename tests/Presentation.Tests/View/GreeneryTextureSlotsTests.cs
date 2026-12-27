@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Vegetation;
 using Xunit;
 
