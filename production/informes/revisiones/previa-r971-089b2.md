@@ -2,8 +2,9 @@
 
 Revisor: r973, solo lectura, 2026-12-27. Diff `main...sesion/r971-089b2`, punta `4a0e605ad`. Sin compilar ni pasar tests: build, formato y baterías son los que declara la ficha. Pasados sin modelo: `comprobar-historia.ps1` (sin problemas) y `comprobar-deuda.ps1` (ninguna deuda abierta en lo que toca). No se ha pasado `comprobar-premisas.ps1`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Repaso corto de la principal (2026-12-27): leído `115970be7`, traslado de `PlanOf` a `TerrainTool` sin cambios de lógica y borrado de `ForVersion`; los 72 tests del terreno en verde. Los dos hallazgos quedan cerrados.
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0 (aparte de los dos hallazgos, que se arreglan en la rama)
 
 Los dos son menores y de estructura. No he encontrado ningún error de comportamiento.

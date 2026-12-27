@@ -231,10 +231,9 @@ public class TerrainToolFeedTests
         Assert.Null(_terrain.Summary);
     }
 
-    // Leaving the excavation ends the stroke: back in it, the plan is another version that confirming would not accept
-    // as seen until it is checked again.
+    // CA-H089b2-5: the plan is asked about also with another sub-tool, so back in the excavation it is answered.
     [Fact]
-    public void BackInTheExcavation_CalculatesUntilItsRegionArrives()
+    public void BackInTheExcavation_ThePlanIsAlreadyAnswered()
     {
         _game.Plan.PlacePoint(40, 41);
         _game.Plan.PlacePoint(50, 41);
@@ -248,11 +247,13 @@ public class TerrainToolFeedTests
         Frame(roads: false, terrain: true);
         _game.PublishStep();
         TakeAll();
+        Frame(roads: false, terrain: true);
 
         _game.ChooseSubTool(SubTool.Excavate);
         Frame(roads: false, terrain: true);
 
-        Assert.True(_terrain.IsCalculating);
+        Assert.False(_terrain.IsCalculating);
+        Assert.Equal(_game.Plan.Version, _terrain.Result?.Version);
     }
 
     private ViewInterest Declared => _view.Interests[^1];

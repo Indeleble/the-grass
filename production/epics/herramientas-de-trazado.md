@@ -156,7 +156,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 089a | [Evaluador del relleno por área](../stories/herramientas-de-trazado/historia-089a-evaluador-del-relleno-por-area.md) | Simulation | Lógica | Implementada | 087 |
 | 089b0 | [Un área cruzada se parte en piezas simples](../stories/herramientas-de-trazado/historia-089b0-un-area-cruzada-se-parte-en-piezas-simples.md) | Simulation | Lógica | Implementada | — |
 | 089b1 | [Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno](../stories/herramientas-de-trazado/historia-089b1-cada-trazo-de-terreno-sabe-con-que-se-dibujo.md) | Presentation | Lógica | Implementada | 089b0 |
-| 089b2 | [El relleno se evalúa y se confirma](../stories/herramientas-de-trazado/historia-089b2-el-relleno-se-evalua-y-se-confirma.md) | Presentation | Lógica | Lista | 089a, 089b1 |
+| 089b2 | [El relleno se evalúa y se confirma](../stories/herramientas-de-trazado/historia-089b2-el-relleno-se-evalua-y-se-confirma.md) | Presentation | Lógica | Implementada | 089a, 089b1 |
 | 089b3 | [El área a rellenar se dibuja con la forma trazada](../stories/herramientas-de-trazado/historia-089b3-el-area-a-rellenar-se-dibuja.md) | Presentation | Lógica | Lista | 089b0, 089b1, 089b2 |
 | 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Game | Visual | Lista | 097, 089b3 |
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Hecha | 087 |
@@ -169,7 +169,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Hecha | 098 |
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Hecha | 088c |
 | 100b | [La zanja se evalúa con el valor de cada trazo](../stories/herramientas-de-trazado/historia-100b-la-zanja-se-evalua-y-se-dibuja-con-el-valor-de-cada-trazo.md) | Presentation | Lógica | Hecha | 099, 100 |
-| 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Bloqueada | 098 |
+| 101 | [Las zanjas que se cruzan no se ven más oscuras](../stories/herramientas-de-trazado/historia-101-las-zanjas-que-se-cruzan-no-se-ven-mas-oscuras.md) | Game | Visual | Lista | 098 |
 | 104 | [Las horas de preparar acopios no frenan la confirmación](../stories/herramientas-de-trazado/historia-104-las-horas-de-preparar-acopios-no-frenan-la-confirmacion.md) | Presentación | Lógica | Hecha | 093b |
 | 105 | [Confirmar solo lo que se vio, y región suficiente](../stories/herramientas-de-trazado/historia-105-confirmar-solo-lo-visto.md) | Presentation + Game | Lógica | Hecha | — |
 | 106 | [El hilo de la vista previa tiene dueño obligatorio](../stories/herramientas-de-trazado/historia-106-hilo-de-vista-previa-con-dueno.md) | Presentation | Lógica | Lista | r747, 105 |
