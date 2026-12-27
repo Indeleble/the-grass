@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
@@ -9,10 +7,10 @@ namespace TheGrass.Presentation.Tools;
 
 /// <summary>The values of the free wall, as the data of the drawing tools and of the terraforming say them.</summary>
 /// <param name="HeightStepM">The height of a new wall, and what each change adds or takes.</param>
-/// <param name="DefaultMaterial">The id of the material the wall is built of.</param>
-/// <param name="Materials">The wall materials of the terraforming, in their order.</param>
-public sealed record WallLimits(
-    double HeightStepM, string DefaultMaterial, IReadOnlyList<WallMaterialParameters> Materials);
+/// <param name="Material">The material the wall is built of, that of <c>default_wall_material</c>: its place among the
+/// wall materials of the terraforming.</param>
+/// <param name="MaxHeightM">The tallest wall that material holds.</param>
+public sealed record WallLimits(double HeightStepM, int Material, double MaxHeightM);
 
 /// <summary>
 /// The height of the free wall (stories 088d2), one for the whole plan, and what its strokes are drawn like. Each change
@@ -24,7 +22,6 @@ public sealed class WallOptions
     private readonly int _step;
 
     /// <param name="activeSubTool">Which sub-tool of the terrain tool the player has.</param>
-    /// <exception cref="ArgumentException">The default material is not one of the materials.</exception>
     public WallOptions(ToolPlan plan, WallLimits limits, Func<SubTool> activeSubTool)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -33,8 +30,10 @@ public sealed class WallOptions
         _plan = plan;
         _step = checked((int)Math.Round(limits.HeightStepM * Elevation.UnitsPerMetre, MidpointRounding.AwayFromZero));
         Height = _step;
-        Material = IndexOf(limits);
-        MaxHeight = WallMaterial.HeightUnits(limits.Materials[Material], int.MaxValue);
+        Material = limits.Material;
+
+        // Rounded as the validation of the owner does.
+        MaxHeight = checked((int)Math.Round(limits.MaxHeightM * Elevation.UnitsPerMetre));
 
         // No size and no area: a wall is a line, and its width is that of a cell.
         plan.Register(new StrokeRule(SubTool.Wall));
@@ -69,14 +68,5 @@ public sealed class WallOptions
         {
             _plan.Adjust(() => Height = next, () => Height = previous);
         }
-    }
-
-    private static int IndexOf(WallLimits limits)
-    {
-        var index = limits.Materials.Select(material => material.ResourceId).ToList()
-            .IndexOf(limits.DefaultMaterial);
-        return index >= 0
-            ? index
-            : throw new ArgumentException($"'{limits.DefaultMaterial}' is not a wall material.", nameof(limits));
     }
 }

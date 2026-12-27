@@ -1,9 +1,4 @@
-using System.Linq;
-using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tools;
-using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.World.Terraforming;
-using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
@@ -23,14 +18,11 @@ public class WallOptionsTests
         _wall = new WallOptions(_plan, Limits, () => _active);
     }
 
-    // The second material is the default, so that the index is not zero by chance.
-    public static WallLimits Limits { get; } = new(
-        0.25,
-        "stone",
-        [Material("earth", maxHeightM: 1.5), Material("stone", maxHeightM: 3)]);
+    // Not the first material, so that the index is not zero by chance.
+    public static WallLimits Limits { get; } = new(HeightStepM: 0.25, Material: 1, MaxHeightM: 3);
 
     [Fact]
-    public void ItTakesTheDefaultMaterialAndItsTallestWall()
+    public void ItTakesTheMaterialAndItsTallestWall()
     {
         Assert.Equal((1, 30_000), (_wall.Material, _wall.MaxHeight));
     }
@@ -155,7 +147,4 @@ public class WallOptionsTests
             _plan.Undo();
         }
     }
-
-    private static WallMaterialParameters Material(string id, double maxHeightM) =>
-        new(id, new Ratio(1, 1), new Ratio(1, 1), maxHeightM, new Ratio(1, 1));
 }
