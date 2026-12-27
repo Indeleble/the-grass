@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-27 · Sesión: r943-previa-r942 (solo lectura) · Alcance: `git diff main...sesion/r942-142c`, `5c4f43fa5` y `6e4592c23`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `bc34e71ba` sustituye las cuatro copias por `Unconditioned`; 1446 pruebas de lo tocado según la sesión; sin jugar. Aprobada.
 
 El comportamiento es correcto y cumple los dos criterios. Lo único abierto es una limpieza menor, anterior a la rama, en el archivo que toca. Hallazgo y deuda son lo mismo.
 
