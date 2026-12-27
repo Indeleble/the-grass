@@ -10,9 +10,9 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>
-/// The rules of a terraforming plan, the same for the preview and for the confirmation (ADR-0016 D8). For now only
-/// the trench: an excavation along a stroke with a width and a level bottom (interface rules 18 and 19). One part
-/// per stroke, in its order; the whole plan is one work order.
+/// The rules of a terraforming plan, the same for the preview and for the confirmation (ADR-0016 D8). For now the
+/// trench, an excavation along a stroke with a width and a level bottom, and the fill of an area, a polygon with one
+/// target level (interface rules 18 and 19). One part per stroke, in its order; the whole plan is one work order.
 /// </summary>
 public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
 {
@@ -24,6 +24,9 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
 
     /// <summary>The rock cut, which comes out as stone, in cm³.</summary>
     public const string StoneCost = "terraforming_stone";
+
+    /// <summary>The earth an area to fill needs, in cm³, whatever substrate it turns out to be.</summary>
+    public const string FillCost = "terraforming_fill";
 
     /// <summary>A warning: part of the band is already at the bottom or below, and is left as it is. Its parameter
     /// is that surface in m².</summary>
@@ -49,28 +52,28 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(result);
-        var trench = TrenchPlan.Of(plan, world.Terrain);
-        if (trench.Strokes.Count == 0)
+        var resolved = ResolvedPlan.Of(plan, world.Terrain);
+        if (resolved.Strokes.Count == 0)
         {
             result.AddPart(PlanPartClass.NotBuildable, new PlanReason(PlanChangesNothing));
             return;
         }
 
-        var order = trench.Area.IsEmpty ? null : world.Terraforming.Evaluate(trench.Area.AsSpan());
+        var order = resolved.Area.IsEmpty ? null : world.Terraforming.Evaluate(resolved.Area.AsSpan());
         if (order is not null)
         {
             // Here and not when confirming: this runs on the thread of the query (ADR-0016 D9).
             result.OrderFingerprint = WorkOrderFingerprint.Of([order], world.Terrain, _catalogue.Substrates);
         }
 
-        foreach (var stroke in trench.Strokes)
+        foreach (var stroke in resolved.Strokes)
         {
             AddPart(stroke, order, result);
         }
 
         if (order is { IsBuildable: true })
         {
-            AddCosts(order, world.Terrain, result);
+            AddCosts(plan.Action, order, world.Terrain, result);
         }
     }
 
@@ -84,11 +87,11 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     public ConfirmWorkOrderCommand CommandOf(in TerraformingPlan plan, IWorldReaders world, PlanFingerprint seen)
     {
         ArgumentNullException.ThrowIfNull(world);
-        return new(TrenchPlan.Of(plan, world.Terrain).Area, Fingerprint: seen);
+        return new(ResolvedPlan.Of(plan, world.Terrain).Area, Fingerprint: seen);
     }
 
-    // The order is one for the whole plan: what turns it down turns down every stroke that digs.
-    private static void AddPart(TrenchStroke stroke, WorkOrderEvaluation? order, PlanEvaluation result)
+    // The order is one for the whole plan: what turns it down turns down every stroke that changes something.
+    private static void AddPart(ResolvedStroke stroke, WorkOrderEvaluation? order, PlanEvaluation result)
     {
         if (stroke.Fault is { } fault)
         {
@@ -111,7 +114,9 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
         }
     }
 
-    private void AddCosts(WorkOrderEvaluation order, ITerrainReader terrain, PlanEvaluation result)
+    // What a fill needs is one figure: which earth will come is not known yet (terraforming, rule 8).
+    private void AddCosts(
+        TerraformingAction action, WorkOrderEvaluation order, ITerrainReader terrain, PlanEvaluation result)
     {
         result.AddCost(WorkCost, order.Work.Milliseconds);
         TargetCell[] cells = [.. order.Segments.SelectMany(segment => segment.Cells.IsDefault ? [] : segment.Cells)];
@@ -122,6 +127,11 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
         }
 
         result.AddCost(StoneCost, volumes.Rock.CubicCentimetres);
+
+        if (action == TerraformingAction.Fill)
+        {
+            result.AddCost(FillCost, volumes.Fill.CubicCentimetres);
+        }
     }
 }
 
@@ -155,45 +165,74 @@ public sealed record SubstrateCatalogue : ISubstrateCatalogueReader
     public IReadOnlyList<string> Ids { get; }
 }
 
-/// <summary>What one stroke of a trench does: a fault that keeps it from digging, or the cells of its band it
+/// <summary>What one stroke of a plan does: a fault that keeps it from changing anything, or the cells of a trench band it
 /// leaves as they are.</summary>
-internal readonly record struct TrenchStroke(string? Fault, int UndugCells);
+internal readonly record struct ResolvedStroke(string? Fault, int UndugCells);
 
-/// <summary>A trench plan resolved to cells: each stroke with its own width and depth, from its own first point; the
-/// lowest bottom where two meet.</summary>
-internal sealed class TrenchPlan
+/// <summary>A plan resolved to cells. In a trench each stroke has its own width and depth, from its own first point, and the
+/// lowest bottom holds where two meet; in a fill the highest level does.</summary>
+internal sealed class ResolvedPlan
 {
-    private TrenchPlan(IReadOnlyList<TrenchStroke> strokes, ImmutableArray<TargetCell> area) =>
+    private ResolvedPlan(IReadOnlyList<ResolvedStroke> strokes, ImmutableArray<TargetCell> area) =>
         (Strokes, Area) = (strokes, area);
 
-    public IReadOnlyList<TrenchStroke> Strokes { get; }
+    public IReadOnlyList<ResolvedStroke> Strokes { get; }
 
-    /// <summary>The cells to dig, in ascending order, each once.</summary>
+    /// <summary>The cells to change, in ascending order, each once.</summary>
     public ImmutableArray<TargetCell> Area { get; }
 
-    public static TrenchPlan Of(TerraformingPlan plan, ITerrainReader terrain)
+    public static ResolvedPlan Of(TerraformingPlan plan, ITerrainReader terrain)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(terrain);
 
-        // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (089a,
-        // 088d); until then the tools draw only trenches]
-        if (plan.Action != TerraformingAction.Excavate || plan.Form != TerraformingForm.Line)
+        var levels = new SortedDictionary<int, int>();
+        Func<TerraformingStroke, ResolvedStroke> resolve = (plan.Action, plan.Form) switch
         {
-            throw new NotSupportedException($"Only trenches are evaluated yet, not {plan.Action} by {plan.Form}.");
+            (TerraformingAction.Excavate, TerraformingForm.Line) => stroke => Dig(stroke, terrain, levels),
+            (TerraformingAction.Fill, TerraformingForm.Area) => stroke => Raise(stroke, terrain, levels),
+
+            // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (088d
+            // and later); until then they are not evaluated]
+            _ => throw new NotSupportedException($"{plan.Action} by {plan.Form} is not evaluated yet."),
+        };
+        var strokes = (plan.Strokes.IsDefault ? [] : plan.Strokes).Select(resolve).ToList();
+
+        return new(strokes, [.. levels.Select(cell => new TargetCell(new CellIndex(cell.Key), new Elevation(cell.Value)))]);
+    }
+
+    // The level of an area is absolute: a cell already there or above is left as it is (only up, interface rule
+    // 19). Where two areas share a cell, the highest level holds.
+    private static ResolvedStroke Raise(
+        TerraformingStroke stroke, ITerrainReader terrain, SortedDictionary<int, int> highest)
+    {
+        var shape = terrain.Shape;
+        var outline = stroke.Points.AsSpan();
+        var runs = outline.Length < 3 ? [] : GridResolve.ShapeCells(outline, shape.WidthCells, shape.HeightCells);
+        var raised = 0;
+        foreach (var run in runs)
+        {
+            for (var x = run.FirstX; x <= run.LastX; x++)
+            {
+                var cell = new CellIndex((run.Row * shape.WidthCells) + x);
+                if (terrain.Surface(cell).Units >= stroke.Level)
+                {
+                    continue;
+                }
+
+                raised++;
+                highest[cell.Value] = highest.TryGetValue(cell.Value, out var other)
+                    ? Math.Max(other, stroke.Level)
+                    : stroke.Level;
+            }
         }
 
-        var lowest = new SortedDictionary<int, int>();
-        var strokes = (plan.Strokes.IsDefault ? [] : plan.Strokes)
-            .Select(stroke => Dig(stroke, terrain, lowest))
-            .ToList();
-
-        return new(strokes, [.. lowest.Select(cell => new TargetCell(new CellIndex(cell.Key), new Elevation(cell.Value)))]);
+        return raised == 0 ? new(TerraformingPlanEvaluator.PlanChangesNothing, 0) : new(null, 0);
     }
 
     // The bottom is the ground of the cell of the first point less the depth, the same along the whole stroke;
     // a cell of the band already there or below is not dug (only down, interface rule 19).
-    private static TrenchStroke Dig(TerraformingStroke stroke, ITerrainReader terrain, SortedDictionary<int, int> lowest)
+    private static ResolvedStroke Dig(TerraformingStroke stroke, ITerrainReader terrain, SortedDictionary<int, int> lowest)
     {
         var axis = stroke.Points;
         var shape = terrain.Shape;
