@@ -1,7 +1,7 @@
 # Historia 048b: El modo curva en el panel y junto al cursor
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 048)
+> **Estado**: Lista (2026-12-27: 048 integrada; después de la 051c, comparten `RoadToolInput.cs`)
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Origen**: CA-H048-2 y 3 (la marca del gesto) de la [048](historia-048-modo-curva-en-el-valle.md), partida el 2026-12-25.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2c y 10 · **ADR**: ADR-0027 (aprobado)

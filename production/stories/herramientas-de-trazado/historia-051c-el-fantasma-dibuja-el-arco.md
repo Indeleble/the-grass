@@ -1,7 +1,7 @@
 # Historia 051c: El fantasma dibuja el arco que pondrá el clic
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 051)
+> **Estado**: Lista (2026-12-27: 051 y 048 integradas)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S-M
 > **Origen**: la 048 suponía que la 046 ya daba el arco hasta el cursor; no: `PlanGhostCutter.CutWith` (`PlanGhost.cs`) añade siempre un tramo recto (`default(PlanSpan)`).
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 11 · **ADR**: ADR-0016 D6 (aprobado)
