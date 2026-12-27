@@ -78,6 +78,11 @@ internal readonly record struct JunctionEdge(
 /// <summary>Where the strip of one branch of a node of a curve ends: its right and its left, seen from the node.</summary>
 internal readonly record struct CurveCut(Mm2 Right, Mm2 Left);
 
+/// <summary>How a road leaves one of its ends.</summary>
+/// <param name="Branch">Along the line or arc that ends there.</param>
+/// <param name="Before">The line or arc before that one, walked towards the end; null if there is none.</param>
+internal readonly record struct RoadEnd(JunctionBranch Branch, JointWay? Before);
+
 /// <summary>
 /// When a road goes on smoothly from another at a node: a node of a curve (story 078), in the network and among the ends
 /// of a plan alike (CA-H079-7b).
@@ -88,31 +93,42 @@ internal static class SmoothJoin
     /// The branch along the line or arc of a stroke at one of its ends. The half of a short arc that StrokeNodes cuts is
     /// sampled as one chord, a line to <see cref="AxisBranch"/>, which leaves the node by half the turn of that half.
     /// </summary>
-    public static JunctionBranch Along(JunctionBranch branch, Stroke stroke, bool fromItsEnd) => fromItsEnd
-        // Walked from its end, an arc bulges to the other side.
-        ? branch with { End = stroke.Points[^2].Position, SagittaMm = -stroke.Primitives[^1].SagittaMm }
-        : branch with { End = stroke.Points[1].Position, SagittaMm = stroke.Primitives[0].SagittaMm };
+    public static RoadEnd Along(JunctionBranch branch, Stroke stroke, bool fromItsEnd)
+    {
+        var hasOneBefore = stroke.Primitives.Length > 1;
+
+        // Walked the other way round, an arc bulges to the other side.
+        return fromItsEnd
+            ? new(
+                branch with { End = stroke.Points[^2].Position, SagittaMm = -stroke.Primitives[^1].SagittaMm },
+                hasOneBefore ? JointWay.Of(stroke, stroke.Primitives.Length - 2, toItsEnd: true) : null)
+            : new(
+                branch with { End = stroke.Points[1].Position, SagittaMm = stroke.Primitives[0].SagittaMm },
+                hasOneBefore ? JointWay.Of(stroke, 1, toItsEnd: false) : null);
+    }
 
     /// <summary>
     /// The ways two branches leave the node by if they go on smoothly from each other, or null: if their tangents turn no
-    /// more than a gentle turn of StraightStroke (CA-H077-2b), or if one is a line and the other an arc, as tangent as
-    /// <see cref="RoadPlanLimits"/> asks of them. The grid turns a line of a few millimetres more than a gentle turn: then
-    /// the longer of the two says the way of both (story 068d).
+    /// more than a gentle turn of StraightStroke (CA-H077-2b), or than the grid turns them. It turns a line of a few
+    /// millimetres, or the arc of a slight turn, more than a gentle turn: then the longer of the two says the way of both, and
+    /// a line that short hides no corner with what comes before it (story 068d).
     /// Decided in integers on the tangents (TD-478), with the minimum radius of the type of each branch; where they
     /// differ, the larger one, the strictest bound (CA-H036-1).
     /// </summary>
     public static (Mm2 First, Mm2 Second)? HeadingsAt(
-        Mm2 node, (JunctionBranch First, JunctionBranch Second) branches, IRoadRulesReader rules, params int[] types)
+        Mm2 node, (RoadEnd First, RoadEnd Second) ends, IRoadRulesReader rules, params int[] types)
     {
         var curve = rules.StrokeLimitsOf(types.MaxBy(type => rules.Types[type].MinCurveRadiusMm)).Curve;
-        var (first, second) = (new BranchAxis(node, branches.First).Heading, new BranchAxis(node, branches.Second).Heading);
+        var (first, second) = (new BranchAxis(node, ends.First.Branch).Heading, new BranchAxis(node, ends.Second.Branch).Heading);
         if (StraightStroke.IsGentleTurn(new(first, node, second), curve))
         {
             return (first, second);
         }
 
-        var (one, other) = (WayTo(node, branches.First), WayTo(node, branches.Second));
-        if ((one.SagittaMm == 0) == (other.SagittaMm == 0) || !StraightStroke.AreTangent(one, other, curve))
+        var (one, other) = (WayTo(node, ends.First.Branch), WayTo(node, ends.Second.Branch));
+        if (!StraightStroke.GoOn(one, other, curve)
+            || (ends.First.Before is { } beforeOne && StraightStroke.HidesACorner(beforeOne, one, other, curve))
+            || (ends.Second.Before is { } beforeOther && StraightStroke.HidesACorner(beforeOther, other, one, curve)))
         {
             return null;
         }
@@ -384,14 +400,14 @@ internal sealed class PlanJunctionSet
     }
 
     // The branch along the line or arc of its stroke that ends at the node, or as it is when the stroke does not end there.
-    private JunctionBranch TangentBranch(JunctionBranch branch, Mm2 position)
+    private RoadEnd TangentBranch(JunctionBranch branch, Mm2 position)
     {
         var stroke = StrokeOf(EdgeOf(branch.SegmentId));
         var startsHere = stroke.Points[0].Position == position;
 
         return startsHere || stroke.Points[^1].Position == position
             ? SmoothJoin.Along(branch, stroke, fromItsEnd: !startsHere)
-            : branch;
+            : new(branch, null);
     }
 
     // Half a width to each side across the mean of the two ways, as a vertex inside a strip (StripRings.Beside),

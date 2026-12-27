@@ -67,7 +67,9 @@ public static class RoadPlanLimits
         // [PREGUNTA: aplicada la recomendada]
         if (askedPlan.Groups.IsEmpty)
         {
-            foreach (var reason in ArcJointReasonsOf(used, rules).Concat(EndJointReasonsOf(usedPlan, section, rules)))
+            foreach (var reason in ArcJointReasonsOf(used, rules)
+                .Concat(HiddenCornerReasonsOf(used, rules))
+                .Concat(EndJointReasonsOf(usedPlan, section, rules)))
             {
                 yield return reason;
             }
@@ -88,8 +90,26 @@ public static class RoadPlanLimits
         }
     }
 
-    // The same between two sections, for a stroke comes split where its arcs start and end (story 079): where exactly two
-    // sections of the plan end and the turn is gentle, a node of a curve. Any other turn is a corner of the junctions.
+    // A corner with a line of a few millimetres in its middle turns half at each end of it, where the grid could turn the line
+    // that much: it is a corner all the same.
+    private static IEnumerable<ClassedReason> HiddenCornerReasonsOf(RoadPlanSection section, IRoadRulesReader rules)
+    {
+        var (stroke, curve) = (section.Stroke, rules.StrokeLimitsOf(section.TypeId).Curve);
+        for (var i = 1; i + 1 < stroke.Primitives.Length; i++)
+        {
+            var (before, after) = (JointWay.Of(stroke, i - 1, toItsEnd: true), JointWay.Of(stroke, i + 1, toItsEnd: false));
+            if (!section.Tight.HasPoint(i) && !section.Tight.HasPoint(i + 1)
+                && (StraightStroke.HidesACorner(before, JointWay.Of(stroke, i, toItsEnd: true), after, curve)
+                    || StraightStroke.HidesACorner(after, JointWay.Of(stroke, i, toItsEnd: false), before, curve)))
+            {
+                yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, curve.MinRadiusMm);
+            }
+        }
+    }
+
+    // A line and an arc that are not tangent, of two sections, for a stroke comes split where its arcs start and end (story
+    // 079): where exactly two sections of the plan end and the turn is gentle, a node of a curve. Any other turn is a corner
+    // of the junctions.
     private static IEnumerable<ClassedReason> EndJointReasonsOf(RoadPlan plan, int section, IRoadRulesReader rules)
     {
         var stroke = plan.Sections[section].Stroke;

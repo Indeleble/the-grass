@@ -236,7 +236,7 @@ internal sealed class SectionEnds
         return null;
     }
 
-    private static JunctionBranch BranchOf(RoadPlanSection section, bool isItsEnd) =>
+    private static RoadEnd BranchOf(RoadPlanSection section, bool isItsEnd) =>
         SmoothJoin.Along(new JunctionBranch(0, default, section.WidthMm), section.Stroke, isItsEnd);
 
     // Exactly on the axis of a road it is their crossing, unless that would move it to a node of the road close by: then

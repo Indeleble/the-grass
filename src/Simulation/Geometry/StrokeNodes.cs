@@ -8,7 +8,10 @@ namespace TheGrass.Simulation.Geometry;
 /// <param name="MinNodeSpacingMm">The least distance between two nodes, <c>separacion_nodos_min_m</c>.</param>
 /// <param name="WidthMm">The width of the road, which tells a kink from one too sharp.</param>
 /// <param name="Straight">The limits that classify a vertex between two lines.</param>
-public readonly record struct StrokeNodeLimits(int MinNodeSpacingMm, int WidthMm, StraightStrokeLimits Straight);
+public readonly record struct StrokeNodeLimits(int MinNodeSpacingMm, int WidthMm, StraightStrokeLimits Straight)
+{
+    internal Int128 SpacingSquared => (Int128)MinNodeSpacingMm * MinNodeSpacingMm;
+}
 
 /// <summary>Where a canonical stroke with curves is split into sections between nodes (roads rule 11; ADR-0016 D3).</summary>
 /// <remarks>
@@ -23,15 +26,16 @@ public static class StrokeNodes
     /// it ends, or one in its middle when its chord is shorter than the spacing (rule 2). Two curves with a line
     /// shorter than the spacing between them have a single node at one end of it (3b). A generated node closer than
     /// the spacing to a click goes (3c), and generated nodes in a row closer than it are left as one (3d). A kink with
-    /// no arc is never a point of cut, so that the evaluator still rejects it (rule 4).
+    /// no arc is never a point of cut, so that the evaluator still rejects it (rule 4), nor where the arc of the next kink
+    /// starts at it: a node there would be a junction with no room for its corner.
     /// </remarks>
     public static IReadOnlyList<Stroke> Split(Stroke stroke, StrokeNodeLimits limits)
     {
-        var spacingSquared = (Int128)limits.MinNodeSpacingMm * limits.MinNodeSpacingMm;
+        var spacingSquared = limits.SpacingSquared;
         var clicks = ClicksOf(stroke, limits);
         var halves = new Dictionary<int, ArcHalves>();
-        var candidates = Candidates(stroke, spacingSquared, limits.Straight.Curve.MinRadiusMm, halves);
-        AddFrontiers(stroke, candidates, clicks, spacingSquared);
+        var candidates = Candidates(stroke, limits, halves);
+        AddFrontiers(stroke, candidates, clicks, limits);
         var generated = candidates.Values.Where(node => !IsNearAny(node, clicks, spacingSquared)).ToList();
         var nodes = WithoutCloseRuns(clicks, generated, spacingSquared);
 
@@ -39,7 +43,7 @@ public static class StrokeNodes
     }
 
     // Rules 1 and 5: the ends, and every vertex between two lines that stays on the axis. A kink or a turn too sharp
-    // is not one (rule 4).
+    // is not one (rule 4), nor a kink that only seems aligned for the few millimetres of line that an arc left before it.
     private static List<Node> ClicksOf(Stroke stroke, StrokeNodeLimits limits)
     {
         var points = stroke.Points;
@@ -50,7 +54,8 @@ public static class StrokeNodes
             if (primitives[i - 1].SagittaMm == 0 && primitives[i].SagittaMm == 0)
             {
                 var corner = new StraightCorner(points[i - 1].Position, points[i].Position, points[i + 1].Position);
-                if (StraightStroke.Classify(corner, limits.WidthMm, limits.Straight) is StraightVertex.Aligned or StraightVertex.Gentle)
+                if (StraightStroke.Classify(corner, limits.WidthMm, limits.Straight) is StraightVertex.Aligned or StraightVertex.Gentle
+                    && !IsKinkWithNoArc(stroke, i, limits.Straight.Curve))
                 {
                     clicks.Add(Node.ClickAt(i, points[i].Position));
                 }
@@ -65,20 +70,25 @@ public static class StrokeNodes
     // Rules 1 and 2: the ends of every arc, or its middle when its chord is short. The ends of the stroke are clicks.
     // A short arc whose halves would round to lines is not cut.
     private static SortedDictionary<int, Node> Candidates(
-        Stroke stroke, Int128 spacingSquared, int minRadiusMm, Dictionary<int, ArcHalves> halves)
+        Stroke stroke, StrokeNodeLimits limits, Dictionary<int, ArcHalves> halves)
     {
+        var curve = limits.Straight.Curve;
         var candidates = new SortedDictionary<int, Node>();
         foreach (var i in ArcsOf(stroke))
         {
             var (start, end, sagitta) = ArcAt(stroke, i);
-            if (DistanceSquared(start, end) >= spacingSquared)
+            if (DistanceSquared(start, end) >= limits.SpacingSquared)
             {
-                candidates[2 * i] = Node.AtPoint(i, start);
-                candidates[2 * (i + 1)] = Node.AtPoint(i + 1, end);
+                foreach (var node in new[] { Node.AtPoint(i, start), Node.AtPoint(i + 1, end) }
+                    .Where(node => !IsKinkWithNoArc(stroke, node.Ordinal / 2, curve)))
+                {
+                    candidates[node.Ordinal] = node;
+                }
+
                 continue;
             }
 
-            var halved = ArcSampling.Halve(start, end, sagitta, minRadiusMm);
+            var halved = ArcSampling.Halve(start, end, sagitta, curve.MinRadiusMm);
             if (halved.First.SagittaMm != 0 && halved.Second.SagittaMm != 0)
             {
                 halves[i] = halved;
@@ -93,8 +103,9 @@ public static class StrokeNodes
     }
 
     // Rule 3b (and 3a, a line of none): two curves in a row with a line shorter than the spacing between them lose the
-    // candidates on that side, their middles included, for a single node at one end of the line.
-    private static void AddFrontiers(Stroke stroke, SortedDictionary<int, Node> candidates, List<Node> clicks, Int128 spacingSquared)
+    // candidates on that side, their middles included, for a single node at one end of the line, or keep them if both are
+    // kinks with no arc.
+    private static void AddFrontiers(Stroke stroke, SortedDictionary<int, Node> candidates, List<Node> clicks, StrokeNodeLimits limits)
     {
         var arcs = ArcsOf(stroke).ToArray();
         var frontiers = new List<Node>();
@@ -102,7 +113,10 @@ public static class StrokeNodes
         {
             var (endOfFirst, startOfSecond) = (arcs[j - 1] + 1, arcs[j]);
             var (ending, starting) = (stroke.Points[endOfFirst].Position, stroke.Points[startOfSecond].Position);
-            if (DistanceSquared(ending, starting) >= spacingSquared)
+            var ends = new[] { Node.AtPoint(endOfFirst, ending), Node.AtPoint(startOfSecond, starting) }
+                .Where(node => !IsKinkWithNoArc(stroke, node.Ordinal / 2, limits.Straight.Curve))
+                .ToArray();
+            if (DistanceSquared(ending, starting) >= limits.SpacingSquared || ends.Length == 0)
             {
                 continue;
             }
@@ -112,7 +126,7 @@ public static class StrokeNodes
                 candidates.Remove(ordinal);
             }
 
-            frontiers.Add(Frontier(Node.AtPoint(endOfFirst, ending), Node.AtPoint(startOfSecond, starting), clicks, spacingSquared));
+            frontiers.Add(Frontier(ends[0], ends[^1], clicks, limits.SpacingSquared));
         }
 
         foreach (var frontier in frontiers)
@@ -219,6 +233,24 @@ public static class StrokeNodes
         }
 
         return sections.All;
+    }
+
+    // Rule 4: a point inside the stroke where a kink was left with no arc. Only the arcs of kinks in a row with no room go
+    // under the minimum radius (rule 11 of the tool): a corner beside any other arc is drawn on purpose, and it is a node.
+    private static bool IsKinkWithNoArc(Stroke stroke, int point, CurveLimits curve)
+    {
+        var last = stroke.Primitives.Length - 1;
+
+        return point > 0 && point <= last
+            && Enumerable.Range(point - 2, 4).Any(i => i >= 0 && i <= last && IsTight(stroke, i, curve.MinRadiusMm))
+            && StraightStroke.TurnsAt(stroke, point, curve);
+    }
+
+    private static bool IsTight(Stroke stroke, int primitive, int minRadiusMm)
+    {
+        var (start, end, sagitta) = ArcAt(stroke, primitive);
+
+        return !ArcRadius.IsAtLeast(start, end, sagitta, minRadiusMm);
     }
 
     private static IEnumerable<int> ArcsOf(Stroke stroke) =>

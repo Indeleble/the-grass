@@ -90,7 +90,7 @@ public static class StraightStroke
         Classify(corner, widthMm, limits) == StraightVertex.Kink && !IsGentleTurn(corner, limits.Curve);
 
     /// <summary>
-    /// Whether a line and an arc go on from each other along the tangent of the arc, within the tolerance of a curve and
+    /// Whether two arcs, or a line and an arc, go on from each other along their tangent, within the tolerance of a curve and
     /// what rounding them to the grid turns them.
     /// </summary>
     internal static bool AreTangent(JointWay one, JointWay other, CurveLimits curve)
@@ -98,6 +98,47 @@ public static class StraightStroke
         var (arriving, leaving) = LegsOf(one, other);
 
         return IsAligned(arriving, leaving, (curve.ToleranceMm + JointRoundingMm) * SubMmVector.Unit);
+    }
+
+    /// <summary>
+    /// Whether they turn where they meet no more than a gentle turn or than the grid turns them: two lines as an aligned
+    /// click, and any with an arc as tangent as <see cref="AreTangent"/> asks.
+    /// </summary>
+    internal static bool GoOn(JointWay one, JointWay other, CurveLimits curve)
+    {
+        if (one.SagittaMm != 0 || other.SagittaMm != 0)
+        {
+            return IsGentleTurn(one, other, curve) || AreTangent(one, other, curve);
+        }
+
+        var (arriving, leaving) = LegsOf(one, other);
+
+        return IsGentleTurn(arriving, leaving, curve) || IsAligned(arriving, leaving, curve.ToleranceMm * SubMmVector.Unit);
+    }
+
+    /// <summary>
+    /// Whether a line so short that the grid may turn it any way passes for the rounding what is a corner between the line or
+    /// arc before it and the one after it.
+    /// </summary>
+    internal static bool HidesACorner(JointWay before, JointWay line, JointWay after, CurveLimits curve) =>
+        line.SagittaMm == 0
+        && !IsGentleTurn(line, after, curve)
+        && GoOn(line, after, curve)
+        && line.Arriving().LengthSquared < after.Arriving().LengthSquared
+        && !GoOn(before, after, curve);
+
+    /// <summary>
+    /// Whether the stroke turns at that point inside it more than the grid could turn it, also when a line of a few
+    /// millimetres beside the point hides it.
+    /// </summary>
+    internal static bool TurnsAt(Stroke stroke, int point, CurveLimits curve)
+    {
+        var (arriving, leaving) = (JointWay.Of(stroke, point - 1, toItsEnd: true), JointWay.Of(stroke, point, toItsEnd: false));
+
+        return !GoOn(arriving, leaving, curve)
+            || (point > 1 && HidesACorner(JointWay.Of(stroke, point - 2, toItsEnd: true), arriving, leaving, curve))
+            || (point + 1 < stroke.Primitives.Length
+                && HidesACorner(JointWay.Of(stroke, point + 1, toItsEnd: false), leaving, arriving, curve));
     }
 
     /// <summary>Whether the turn from one to the other where they meet is a gentle one.</summary>
