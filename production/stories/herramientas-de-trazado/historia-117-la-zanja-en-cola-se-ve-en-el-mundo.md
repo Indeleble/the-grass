@@ -70,3 +70,5 @@ Autorrevisión, 2026-12-27 (la independiente previa a la integración queda pend
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+**Capturas aceptadas por el usuario el 2026-12-27** (`01` y `04`).
