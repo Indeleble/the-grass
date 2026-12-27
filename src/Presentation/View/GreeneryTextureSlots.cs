@@ -2,6 +2,9 @@ using System;
 
 namespace TheGrass.Presentation.View;
 
+/// <summary>Where one block of a chunk goes: its layer and its first texel inside it.</summary>
+public readonly record struct GreeneryBlock(int Layer, int CellX, int CellZ);
+
 /// <summary>
 /// Where the grass of each cell sits in the textures of the card (story 032): one square layer for each region of the
 /// drawn grid, row by row, with the green cover and then the dry one in each texel. The margin past the map repeats the
@@ -43,6 +46,19 @@ public sealed class GreeneryTextureSlots
 
     /// <summary>The side of a layer, in texels: one for each cell of the region.</summary>
     public int RegionSizeCells { get; }
+
+    public int ChunkCount => throw new NotImplementedException();
+
+    public int BlockSideCells => throw new NotImplementedException();
+
+    public byte[] BlockTexels => throw new NotImplementedException();
+
+    public int BlockCountOf(int chunkIndex) => throw new NotImplementedException();
+
+    public GreeneryBlock BlockOf(int chunkIndex, int ordinal, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry) =>
+        throw new NotImplementedException();
+
+    public void RequireSameMap(GreeneryReplica replica) => throw new NotImplementedException();
 
     /// <summary>Puts the two grasses of a chunk (row by row) in their texels.</summary>
     public void Write(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry)

@@ -4,7 +4,6 @@ using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Vegetation;
 using Xunit;
-using static TheGrass.Presentation.Tests.View.ViewFakes;
 
 namespace TheGrass.Presentation.Tests.View;
 
@@ -23,10 +22,8 @@ public class GreeneryTextureSlotsTests
     {
         var slots = new GreeneryTextureSlots(Map, RegionSide);
 
-        Assert.Equal((4, RegionSide), (slots.LayerCount, slots.RegionSizeCells));
-        Assert.All(
-            Enumerable.Range(0, slots.LayerCount),
-            layer => Assert.Equal(RegionSide * RegionSide * GreeneryTextureSlots.BytesPerTexel, slots.TexelsOf(layer).Length));
+        Assert.Equal((4, RegionSide, ChunkSide), (slots.LayerCount, slots.RegionSizeCells, slots.BlockSideCells));
+        Assert.Equal(ChunkCells * GreeneryTextureSlots.BytesPerTexel, slots.BlockTexels.Length);
     }
 
     // Every texel, inside the map and past it: the margin repeats the nearest edge cell, as the heights do (D125).
@@ -38,11 +35,19 @@ public class GreeneryTextureSlotsTests
     {
         var layout = new TerrainHeightLayout(width, height, ChunkSide, 2f);
         var slots = new GreeneryTextureSlots(layout, RegionSide);
+        var layers = new byte[slots.LayerCount][];
+        for (var layer = 0; layer < layers.Length; layer++)
+        {
+            layers[layer] = new byte[RegionSide * RegionSide * GreeneryTextureSlots.BytesPerTexel];
+        }
 
         for (var chunk = 0; chunk < (width / ChunkSide) * (height / ChunkSide); chunk++)
         {
             var (green, dry) = ChunkOf(layout, chunk);
-            slots.Write(chunk, green, dry);
+            for (var ordinal = 0; ordinal < slots.BlockCountOf(chunk); ordinal++)
+            {
+                Copy(slots, slots.BlockOf(chunk, ordinal, green, dry), layers);
+            }
         }
 
         var regionsX = (width + RegionSide - 1) / RegionSide;
@@ -57,7 +62,7 @@ public class GreeneryTextureSlotsTests
                 var (column, row) = (Math.Min(x, width - 1), Math.Min(z, height - 1));
                 Assert.Equal(
                     (x, z, Green(column, row), Dry(column, row)),
-                    (x, z, slots.TexelsOf(layer)[offset], slots.TexelsOf(layer)[offset + 1]));
+                    (x, z, layers[layer][offset], layers[layer][offset + 1]));
             }
         }
     }
@@ -72,7 +77,7 @@ public class GreeneryTextureSlotsTests
     {
         var slots = new GreeneryTextureSlots(Map, RegionSide);
 
-        slots.Write(chunk, new byte[ChunkCells], new byte[ChunkCells]);
+        WriteAllBlocks(slots, chunk, new byte[ChunkCells], new byte[ChunkCells]);
 
         Assert.Equal(expected, Assert.Single(Changed(slots)));
         Assert.Empty(Changed(slots));
@@ -81,11 +86,11 @@ public class GreeneryTextureSlotsTests
     [Theory]
     [InlineData(ChunkCells - 1, ChunkCells)]
     [InlineData(ChunkCells, ChunkCells + 1)]
-    public void Write_AChunkOfAnotherSize_SaysHowManyCellsItHas(int greenCells, int dryCells)
+    public void BlockOf_AChunkOfAnotherSize_SaysHowManyCellsItHas(int greenCells, int dryCells)
     {
         var slots = new GreeneryTextureSlots(Map, RegionSide);
 
-        var error = Assert.Throws<ArgumentException>(() => slots.Write(0, new byte[greenCells], new byte[dryCells]));
+        var error = Assert.Throws<ArgumentException>(() => slots.BlockOf(0, 0, new byte[greenCells], new byte[dryCells]));
 
         Assert.Contains("256", error.Message, StringComparison.Ordinal);
         Assert.Empty(Changed(slots));
@@ -94,25 +99,26 @@ public class GreeneryTextureSlotsTests
     [Theory]
     [InlineData(-1)]
     [InlineData(9)]
-    public void Write_AChunkOutsideTheMap_IsRefused(int chunk)
+    public void BlockOf_AChunkOutsideTheMap_IsRefused(int chunk)
     {
         var slots = new GreeneryTextureSlots(Map, RegionSide);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => slots.Write(chunk, new byte[ChunkCells], new byte[ChunkCells]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => slots.BlockCountOf(chunk));
+        Assert.Throws<ArgumentOutOfRangeException>(() => slots.BlockOf(chunk, 0, new byte[ChunkCells], new byte[ChunkCells]));
     }
 
     [Fact]
-    public void Write_AfterTheSlotsAreBuilt_DoesNotAllocate()
+    public void BlockOf_AfterTheSlotsAreBuilt_DoesNotAllocate()
     {
         var slots = new GreeneryTextureSlots(Map, RegionSide);
         var green = new byte[ChunkCells];
         var dry = new byte[ChunkCells];
-        slots.Write(8, green, dry);
+        WriteAllBlocks(slots, 8, green, dry);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         for (var chunk = 0; chunk < 9; chunk++)
         {
-            slots.Write(chunk, green, dry);
+            WriteAllBlocks(slots, chunk, green, dry);
             slots.TakeChanged(0);
         }
 
@@ -120,29 +126,23 @@ public class GreeneryTextureSlotsTests
         Assert.Equal(4, slots.LayerCount);
     }
 
-    // A rebuild starts from blank textures: what the replica already holds goes in at once.
+    // A rebuild writes every chunk the replica holds, so it has to be of this map before anything is made.
     [Fact]
-    public void WriteAll_AReplica_FillsEveryLayerWithWhatItHolds()
+    public void RequireSameMap_AReplicaOfThisMap_IsAccepted()
     {
         var slots = new GreeneryTextureSlots(Map, RegionSide);
-        var replica = Replica(chunks: 9);
-        var (green, dry) = ChunkOf(Map, 4);
-        Publish(replica, chunk: 4, green, dry);
 
-        slots.WriteAll(replica);
+        slots.RequireSameMap(Replica(chunks: 9));
 
-        // Chunk 4 starts at cell (16, 16), inside the first region.
-        var offset = ((16 * RegionSide) + 16) * GreeneryTextureSlots.BytesPerTexel;
-        Assert.Equal((Green(16, 16), Dry(16, 16)), (slots.TexelsOf(0)[offset], slots.TexelsOf(0)[offset + 1]));
-        Assert.Equal([0, 1, 2, 3], Changed(slots));
+        Assert.Equal(9, slots.ChunkCount);
     }
 
     [Fact]
-    public void WriteAll_AReplicaOfAnotherMap_IsRefused()
+    public void RequireSameMap_AReplicaOfAnotherMap_IsRefused()
     {
         var slots = new GreeneryTextureSlots(Map, RegionSide);
 
-        Assert.Throws<ArgumentException>(() => slots.WriteAll(Replica(chunks: 4)));
+        Assert.Throws<ArgumentException>(() => slots.RequireSameMap(Replica(chunks: 4)));
     }
 
     [Theory]
@@ -171,25 +171,29 @@ public class GreeneryTextureSlotsTests
         return (green, dry);
     }
 
+    private static void WriteAllBlocks(GreeneryTextureSlots slots, int chunk, byte[] green, byte[] dry)
+    {
+        for (var ordinal = 0; ordinal < slots.BlockCountOf(chunk); ordinal++)
+        {
+            slots.BlockOf(chunk, ordinal, green, dry);
+        }
+    }
+
+    // What the engine side does with a block: it goes to its layer at its first cell.
+    private static void Copy(GreeneryTextureSlots slots, GreeneryBlock block, byte[][] layers)
+    {
+        var rowBytes = slots.BlockSideCells * GreeneryTextureSlots.BytesPerTexel;
+        for (var z = 0; z < slots.BlockSideCells; z++)
+        {
+            var offset = (((block.CellZ + z) * slots.RegionSizeCells) + block.CellX) * GreeneryTextureSlots.BytesPerTexel;
+            slots.BlockTexels.AsSpan(z * rowBytes, rowBytes).CopyTo(layers[block.Layer].AsSpan(offset));
+        }
+    }
+
     private static int[] Changed(GreeneryTextureSlots slots) =>
         Enumerable.Range(0, slots.LayerCount).Where(slots.TakeChanged).ToArray();
 
     private static GreeneryReplica Replica(int chunks) => new(
         new MirrorLayer<byte>(VegetationViewLayers.GrassGreen, chunks),
         new MirrorLayer<byte>(VegetationViewLayers.GrassDry, chunks));
-
-    // The replica is only written through publications, as in the game.
-    private static void Publish(GreeneryReplica replica, int chunk, byte[] green, byte[] dry)
-    {
-        var mirror = new ViewMirror(replica.Green, replica.Dry);
-        var registry = Registry((in PublishContext context, PublicationWriter writer) =>
-        {
-            writer.AddChunk<byte>(VegetationViewLayers.GrassGreen, chunk, 1, green);
-            writer.AddChunk<byte>(VegetationViewLayers.GrassDry, chunk, 1, dry);
-        });
-        registry.Publish(ContextOf(1));
-        var publication = Take(registry.View);
-        mirror.Apply(publication);
-        registry.View.Release(publication);
-    }
 }
