@@ -3,6 +3,7 @@
 Fuente única y corta del estado actual. La actualiza la sesión principal al integrar (`/integrar`). Los detalles están en los documentos enlazados: aquí solo hay punteros y cifras. Última actualización: **2026-12-26**.
 
 ## Dónde estamos
+- **2026-12-27:** 741 hechas, **0 sin cerrar**, 109 listas, 139 bloqueadas. Cerradas en lote 20 de `herramientas-de-trazado` (085 a 152 y 068b/d), con `baterias/2026-12-27-bateria-e.md`.
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
 - **Foco (2026-12-11):** completar la base del juego: terreno, hidrología y caminos.
 - **2026-12-26 (noche):** 698 hechas, **0 sin cerrar**, 126 listas, 145 bloqueadas (las visuales, aprobadas sin revisar cada captura: faltan las pruebas manuales del usuario). Batería completa PASS en 25,4 min (`2026-12-26-bateria-b.md`). Integradas hoy además: textos 028-028c, herramientas 041, 041c, 079b-5, 131, 139, 146, terraformación 045b y 049, rejilla 014 y tests más rápidos. Tiempos: `production/informes/revisiones/tiempos-2026-12-26.md` (medidas en curso).
