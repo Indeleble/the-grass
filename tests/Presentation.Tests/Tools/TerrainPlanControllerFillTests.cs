@@ -101,7 +101,10 @@ public class TerrainPlanControllerFillTests
         var fill = new FillOptions(plan, TerrainHarness.FillLimits, _ => 100, () => options.SubTool);
         Assert.True(selector.SelectSubTool(3));
         var world = new TerrainToolWorld(
-            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, shape, 0);
+            new TerraformingPlanEvaluator(new SubstrateCatalogue([], [])), _ => null!, shape, 0)
+        {
+            NewExecutor = () => new InlinePreviewExecutor(),
+        };
         var controller = new TerrainPlanController(
             new TerrainTool(plan, trench, options) { Fill = fill },
             new CaptureBuilder(shape, marginChunks: 0, fillDepths: 2),

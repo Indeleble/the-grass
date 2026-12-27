@@ -239,6 +239,41 @@ public partial class ArchitectureTests
             .Select(name => name.Trim().Replace("global::", string.Empty, StringComparison.Ordinal))
             .Where(name => name.StartsWith("TheGrass.Simulation", StringComparison.Ordinal));
 
+    // CA-H106-4 (TD-368): a global using brings names into every file, where reading each one does not show them.
+    [Fact]
+    public void Game_DeclaresNoGlobalUsingInItsSources()
+    {
+        var found = GameSources()
+            .Where(path => DeclaresAGlobalUsing(File.ReadAllText(path)))
+            .Select(Path.GetFileName);
+
+        Assert.Empty(found);
+    }
+
+    [Theory]
+    [InlineData("global using System.Linq;")]
+    [InlineData("using System;\r\n  global   using static System.Math;")]
+    [InlineData("global using Step = TheGrass.Simulation.Loop.SimulationStep;")]
+    public void AGlobalUsing_IsDetectedInASource(string source) => Assert.True(DeclaresAGlobalUsing(source));
+
+    [Theory]
+    [InlineData("using System.Linq;")]
+    [InlineData("using Terrain = global::TheGrass.ModApi.Numerics;")]
+    [InlineData("// never a global using here")]
+    public void ASourceWithNoGlobalUsing_IsNotMarked(string source) => Assert.False(DeclaresAGlobalUsing(source));
+
+    private static bool DeclaresAGlobalUsing(string source) => GlobalUsing().IsMatch(source);
+
+    // The sources of Game, without those the engine and the compiler write.
+    private static IEnumerable<string> GameSources() =>
+        Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(FromRoot("src", "Game"), path)
+                .Split(Path.DirectorySeparatorChar)
+                .Any(folder => folder is ".godot" or "bin" or "obj"));
+
+    [GeneratedRegex(@"^\s*global\s+using\b", RegexOptions.Multiline)]
+    private static partial Regex GlobalUsing();
+
     // CA-H007-3 (herramientas 007): the main thread never waits for the simulation.
     [Fact]
     public void Game_NeverWaitsForTheSimulation()

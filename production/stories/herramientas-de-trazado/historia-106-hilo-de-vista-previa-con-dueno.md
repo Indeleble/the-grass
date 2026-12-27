@@ -1,6 +1,6 @@
 # Historia 106: El hilo de la vista previa tiene dueño obligatorio
 
-> **Épica**: herramientas-de-trazado · **Estado**: Lista (r856: 105 y r747 en `main`; en serie con 079b-5, que también toca `RoadPlanController.cs`) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: En curso (r980-106; r856: 105 y r747 en `main`; en serie con 079b-5, que también toca `RoadPlanController.cs`) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A4 de `triaje-deuda-y-errores-2026-12-24.md` (S3, P63-1). **Paga**: sin TD (hallazgo S3, P63-1); de TD-368, solo la parte del `global using` (CA-H106-4). TD-368 sigue `Abierta` en «Espera», con el falso fallo por un `using` como único disparador
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Consulta de la vista previa» · **ADR**: ADR-0016 (aprobado), D7
 > **Cambia la simulación**: no.
@@ -24,7 +24,11 @@ Ninguna abierta. En serie con 079b-5 (`RoadPlanController.cs`).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMarkModelTests|FullyQualifiedName~PreviewQueryTests|FullyQualifiedName~PlanControllerTests"`, 4 fallan y 120 pasan:
+- `PlanMarkModelTests.AModelThatCutsPieces_IsRefusedWithNoWorker`: `Assert.Throws() Failure: No exception was thrown` (`ArgumentNullException`).
+- `RoadPlanControllerTests.AWorldWithRoadTypesAndNoExecutor_IsRefused` y `TerrainPlanControllerTests.AWorldWithNoExecutor_IsRefused`: `No exception was thrown` (`ArgumentException`).
+- `PreviewQueryTests.NoWorker_IsSharedByDefault`: `Assert.Null() Failure`, `Actual: PreviewWorker Shared`.
+- CA-H106-4, con un `src/Game/TempGlobalUsing106.cs` temporal (`global using System.Text;`, borrado después): `ArchitectureTests.Game_DeclaresNoGlobalUsingInItsSources`, `Collection: ["TempGlobalUsing106.cs"]`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
