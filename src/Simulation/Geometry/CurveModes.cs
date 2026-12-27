@@ -2,8 +2,47 @@ using System;
 
 namespace TheGrass.Simulation.Geometry;
 
-/// <summary>The limits of a curve, taken from data/ and converted to millimetres by the caller.</summary>
-public readonly record struct CurveLimits(int MinRadiusMm, int ToleranceMm, int? MaxReachMm = null);
+/// <summary>The limits of a curve, in millimetres, given by the caller. None of them can be negative.</summary>
+/// <param name="MinRadiusMm">From data/.</param>
+/// <param name="ToleranceMm">From data/.</param>
+/// <param name="MaxReachMm">
+/// How far from the start the split of a curve of over half a turn may be, such as the size of the map. Null for no
+/// bound.
+/// </param>
+public readonly record struct CurveLimits(int MinRadiusMm, int ToleranceMm, int? MaxReachMm = null)
+{
+    private readonly int _minRadiusMm = NotNegative(MinRadiusMm, nameof(MinRadiusMm));
+    private readonly int _toleranceMm = NotNegative(ToleranceMm, nameof(ToleranceMm));
+    private readonly int? _maxReachMm = NotNegative(MaxReachMm, nameof(MaxReachMm));
+
+    public int MinRadiusMm
+    {
+        get => _minRadiusMm;
+        init => _minRadiusMm = NotNegative(value, nameof(MinRadiusMm));
+    }
+
+    public int ToleranceMm
+    {
+        get => _toleranceMm;
+        init => _toleranceMm = NotNegative(value, nameof(ToleranceMm));
+    }
+
+    public int? MaxReachMm
+    {
+        get => _maxReachMm;
+        init => _maxReachMm = NotNegative(value, nameof(MaxReachMm));
+    }
+
+    private static int NotNegative(int value, string name)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(value, name);
+
+        return value;
+    }
+
+    private static int? NotNegative(int? value, string name) =>
+        value is { } declared ? NotNegative(declared, name) : null;
+}
 
 /// <summary>The curve modes in plan (ADR-0016 D3). Ghost and evaluator call the same functions.</summary>
 /// <remarks>
@@ -93,7 +132,21 @@ public static class CurveModes
             return CurveFit.NoSolution;
         }
 
-        return TwoArcs(start, end, departure, new SubMmVector((long)middleX, (long)middleZ), limits);
+        var middle = new SubMmVector((long)middleX, (long)middleZ);
+
+        return IsBeyondReach(middle, limits) ? CurveFit.NoSolution : TwoArcs(start, end, departure, middle, limits);
+    }
+
+    private static bool IsBeyondReach(SubMmVector fromStart, CurveLimits limits)
+    {
+        if (limits.MaxReachMm is not { } reachMm)
+        {
+            return false;
+        }
+
+        var reach = (UInt128)reachMm * SubMmVector.Unit;
+
+        return fromStart.LengthSquared > reach * reach;
     }
 
     // Both ways of needing two arcs join them where the curve runs parallel to the line from start to end.
