@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Godot;
-using TheGrass.Presentation.Text;
+using TheGrass.Content;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
@@ -15,7 +15,8 @@ public partial class TrenchOverlay : Node3D
     private readonly List<Label3D> _warnings = [];
     private PlanDrawing _ghost = null!;
     private Label _cursor = null!;
-    private TerrainToolSetup _world = null!;
+    private TerrainHeightSampler _ground = null!;
+    private TrenchViewParameters _textLook = null!;
     private string? _written;
 
     public override void _Ready()
@@ -30,11 +31,12 @@ public partial class TrenchOverlay : Node3D
     }
 
     /// <summary>Takes the ground and the look of the valley; nothing is shown before.</summary>
-    public void Attach(TerrainToolSetup world, ITextCatalogue catalogue)
+    public void Attach(PlanDrawingSetup drawing, TrenchViewParameters textLook)
     {
-        _world = world;
-        _cursor.AddThemeConstantOverride("outline_size", world.TextLook.CursorOutlinePx);
-        _ghost.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
+        _ground = drawing.Ground;
+        _textLook = textLook;
+        _cursor.AddThemeConstantOverride("outline_size", textLook.CursorOutlinePx);
+        _ghost.Attach(drawing);
     }
 
     /// <summary>Makes the next label be written again, after a change of language.</summary>
@@ -50,7 +52,7 @@ public partial class TrenchOverlay : Node3D
             _cursor.Text = text;
         }
 
-        _cursor.Position = beside + (Vector2.One * _world.TextLook.CursorOffsetPx);
+        _cursor.Position = beside + (Vector2.One * _textLook.CursorOffsetPx);
     }
 
     public void HideLabel() => _cursor.Visible = false;
@@ -81,9 +83,9 @@ public partial class TrenchOverlay : Node3D
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 NoDepthTest = true,
                 FixedSize = true,
-                PixelSize = (float)_world.TextLook.WarningPixelSizeRatio,
-                FontSize = _world.TextLook.WarningFontSizePx,
-                OutlineSize = _world.TextLook.WarningOutlinePx,
+                PixelSize = (float)_textLook.WarningPixelSizeRatio,
+                FontSize = _textLook.WarningFontSizePx,
+                OutlineSize = _textLook.WarningOutlinePx,
             };
             AddChild(created);
             _warnings.Add(created);
@@ -93,7 +95,7 @@ public partial class TrenchOverlay : Node3D
         var label = _warnings[index];
         label.Text = warning.Text;
         label.GlobalPosition = new Vector3(
-            at.X, _world.Ground.HeightAt(new WorldPoint(at.X, at.Y)) + (float)_world.TextLook.WarningLiftM, at.Y);
+            at.X, _ground.HeightAt(new WorldPoint(at.X, at.Y)) + (float)_textLook.WarningLiftM, at.Y);
         label.Visible = true;
     }
 }

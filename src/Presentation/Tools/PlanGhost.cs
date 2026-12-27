@@ -126,7 +126,7 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
     }
 
     // The click of the tool places nothing too close to the last point, nor from too far to join (story 044); the
-    // spacing is the one the plan of the tool is made with (ValleyView), that of the rules of the roads.
+    // spacing is the one the plan of the tool is made with (ValleyTools), that of the rules of the roads.
     private MagnetResult? PlacesARoad(ToolPlan plan, MagnetResult? resolved)
     {
         if (resolved is not { MustComeCloser: false } click || plan.CurrentStroke.Count == 0)

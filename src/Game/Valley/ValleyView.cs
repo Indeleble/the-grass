@@ -202,13 +202,13 @@ public partial class ValleyView : Node3D
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
         _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
-        _planMarks = mounted.Road.Marks;
+        _planMarks = mounted.Marks;
         _roadSession = mounted.Session;
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
 #if TOOLS
         var feed = _feed;
         _scenarios?.Attach(new RoadScenarioSetup(
-            game, _camera, ground, selector, tools.RoadsPlan, tools.RoadsFeed, mounted.Road.Marks, () => feed.Built));
+            game, _camera, ground, selector, tools.RoadsPlan, tools.RoadsFeed, mounted.Marks, () => feed.Built));
 #endif
     }
 

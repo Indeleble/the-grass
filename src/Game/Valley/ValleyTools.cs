@@ -13,8 +13,8 @@ using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
 
-/// <summary>The roads tool once mounted: its session of each frame and what its node was given.</summary>
-internal sealed record MountedTools(RoadToolSession Session, RoadToolSetup Road);
+/// <summary>The roads tool once mounted: its session of each frame and the marks of its plan.</summary>
+internal sealed record MountedTools(RoadToolSession Session, PlanMarkModel Marks);
 
 /// <summary>
 /// Mounts the drawing tools of the valley (story 097): their plans, feeds and selector on construction, then what their
@@ -82,7 +82,7 @@ internal sealed class ValleyTools
     }
 
     /// <summary>
-    /// Attaches the three nodes of the tools. The caller closes the marks of the plan of the setup it gets back.
+    /// Attaches the three nodes of the tools. The caller closes the marks it gets back.
     /// </summary>
     public MountedTools Mount(
         TerrainHeightSampler ground, DialogInputGuard dialogGuard,
@@ -97,7 +97,7 @@ internal sealed class ValleyTools
         var session = new RoadToolSession(RoadsFeed, Selector, roadNode, editNode, _toolBar.Panel);
         terrainNode.Attach(TerrainToolSetupOf(ground));
         terrainNode.DialogGuard = dialogGuard;
-        return new MountedTools(session, road);
+        return new MountedTools(session, road.Marks);
     }
 
     private ActionResolver KeyResolver() => new(_controls.Catalogue, _controls.Bindings, _controls.MovementKeys);

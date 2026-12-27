@@ -64,8 +64,9 @@ public partial class TerrainToolNode : Node3D
             _overlay.Retext();
         });
         _queued.Attach(world.Ground, catalogue, world.Look, world.TextLook, world.SampleStepM);
-        _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
-        _overlay.Attach(world, catalogue);
+        var drawing = new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look);
+        _drawing.Attach(drawing);
+        _overlay.Attach(drawing, world.TextLook);
         _input = new RoadToolInput(
             world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
         _input.ConfirmRequested += world.Feed.Confirm;
