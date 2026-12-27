@@ -253,7 +253,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 147 | [El motivo de un borrado rechazado](../stories/herramientas-de-trazado/historia-147-textos-del-rechazo-de-un-borrado.md) | Presentation | Lógica | Implementada | — |
 | 148 | [Los motivos de Editar junto al cursor](../stories/herramientas-de-trazado/historia-148-textos-de-editar.md) | Presentation | Lógica | Implementada | 140 |
 | 149 | [De lejos, los patrones se siguen leyendo](../stories/herramientas-de-trazado/historia-149-patrones-a-escala-de-pantalla.md) | Game | Visual | Borrador (bloqueada) | 141 |
-| 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Lista | — |
+| 150 | [Las teclas C y T abren las herramientas](../stories/herramientas-de-trazado/historia-150-las-teclas-abren-las-herramientas.md) | Presentation + Game | Lógica | Implementada | — |
 
 ### Movidas a la épica aplazada `edicion-de-caminos` (2026-12-26)
 | # | Historia | Estado | Épica |
