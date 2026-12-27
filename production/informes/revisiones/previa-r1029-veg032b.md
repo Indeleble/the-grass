@@ -4,7 +4,9 @@
 
 Veredicto: APROBADA
 Hallazgos abiertos: 0
-Deuda solucionable pendiente: 1
+Deuda solucionable pendiente: 0
+
+**Principal** (2026-12-27): añadidos a la 039 el criterio del borde del mapa y el de la cámara en movimiento, como pide el repaso.
 
 El código está listo. La deuda pendiente es una línea que falta en la ficha 039: el corte de la hierba en el faldón no tiene destino (texto propuesto abajo). Cuando la principal la añada, este contador pasa a 0 sin otro repaso.
 

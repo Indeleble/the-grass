@@ -28,6 +28,8 @@
 - [ ] Soak de 10 días, dos veces, con el mismo hash.
 - [ ] En el juego real, el usuario cava una zanja, ve llegar el agua y ve reverdecer la orilla; hace una presa y ve que su hierba sigue verde al final del verano, mientras donde el agua se retira se agosta. Capturas revisadas. Sin evaporación, eso se ve en la orilla de la que el río se retira en verano o al quitar el agua de una zanja o una presa (038, «Consecuencias»); si la orilla del río no se aprecia, se le dice al usuario, no se añade una regla.
 - [ ] Ribera del río real (lo que la 038 no ve, porque repite fotos de agua sobre un cauce de prueba): en el juego real, sin tocar nada, se cuentan con `run_script` las celdas de la ribera con hierba (verde o seca) al final de la primavera del año 1 y del año 2 (días 15 y 75). Las del año 2 son al menos el 90 % de las del año 1, y mayores que 0; si no, se le dice al usuario con los números. Más allá del año 2 el valle real no se comprueba. `[PREGUNTA: aplicada la recomendada: parar en el año 2; llegar al año 10 son 600 días de juego, unas 13 h al ritmo del soak]`
+- [ ] Borde del mapa (repaso r1033 de la 032b): captura por donde entra y sale el río, a 150 m y a la distancia máxima, con la orilla verde: el usuario decide si acepta que la hierba acabe en el borde (ADR-0017 D6). Si no, se escribe una historia de render para que el faldón copie también el verde.
+- [ ] Cámara en movimiento (032b): con el valle reverdecido, mover y girar la cámara a la altura normal de juego: la hierba no hierve ni parpadea.
 - [ ] Rendimiento: sin impacto esperado que no mida ya un criterio de arriba.
 
 ## Notas de implementación
