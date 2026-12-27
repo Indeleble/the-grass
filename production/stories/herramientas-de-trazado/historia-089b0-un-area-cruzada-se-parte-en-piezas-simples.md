@@ -1,7 +1,7 @@
 # Historia 089b0: Un área que se cruza a sí misma se parte en piezas simples
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base (función pura de geometría)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -23,19 +23,21 @@
 
 ## Criterios de aceptación
 `SimplePieces.Of(polígono)` (nombre orientativo) devuelve anillos de `Mm2` que cubren exactamente lo que da la regla par-impar. Cada anillo es simple y gira como los de `StrokeBand.Outline` (producto vectorial positivo, `StrokeBand.cs:36`). Dos piezas no se solapan: se tocan en un punto o comparten lados enteros, con los mismos dos vértices y en sentidos opuestos. Los cortes van entre vértices del trazo o cruces.
-- [ ] CA-H089b0-1: un cuadrado y una L, en los dos sentidos, dan un anillo con los mismos vértices y el giro pedido. Test antes (la firma compila y devuelve vacío; falla `Assert.Single(pieces)`).
-- [ ] CA-H089b0-2 (pajarita): (0, 0), (20 m, 0), (0, 20 m), (20 m, 20 m) da dos triángulos que solo comparten (10 m, 10 m); suman 200 m².
-- [ ] CA-H089b0-3 (estrella de cinco puntas de un tirón): cinco triángulos; el pentágono central no está en ninguna pieza.
-- [ ] CA-H089b0-4 (hueco): (0, 0), (30 m, 0), (15 m, 40 m), (10 m, 5 m), (20 m, 5 m), (20 m, 15 m). Un solo cruce, en (10,4 m, 7,8 m). (16 m, 8 m) no está en ninguna pieza; (16 m, 3 m) está en exactamente una; las áreas suman 388,5 m² (450,5 − 62); todo lado que no está sobre el trazo lo tiene también otra pieza, en sentido opuesto.
-- [ ] CA-H089b0-5 (propiedad, sobre los casos 1 a 4): en una malla de puntos cada 500 mm, un punto a más de 2 mm de todo lado está en exactamente una pieza si `Predicates.Locate` lo da dentro, y en ninguna si fuera (los cruces se redondean al milímetro).
-- [ ] CA-H089b0-6 (degenerados): menos de tres vértices, todos en línea, vértices repetidos o un lado que vuelve sobre el anterior no lanzan excepción ni dan piezas de área cero.
-- [ ] CA-H089b0-7 (superficie): una segunda función da la superficie par-impar en mm² (`long`), suma de las piezas: 200 m² en la pajarita, donde la fórmula del polígono daría 0, y 388,5 m² en el caso del hueco.
-- [ ] CA-H089b0-8 (determinismo): la misma entrada da las mismas piezas en el mismo orden; ningún orden sale de recorrer un `Dictionary` o un `HashSet`.
-- [ ] El coste puede ser cuadrático en los lados (son clics del jugador); un comentario lo dice.
+- [x] CA-H089b0-1: un cuadrado y una L, en los dos sentidos, dan un anillo con los mismos vértices y el giro pedido. Test antes (la firma compila y devuelve vacío; falla `Assert.Single(pieces)`).
+- [x] CA-H089b0-2 (pajarita): (0, 0), (20 m, 0), (0, 20 m), (20 m, 20 m) da dos triángulos que solo comparten (10 m, 10 m); suman 200 m².
+- [x] CA-H089b0-3 (estrella de cinco puntas de un tirón): cinco triángulos; el pentágono central no está en ninguna pieza.
+- [x] CA-H089b0-4 (hueco): (0, 0), (30 m, 0), (15 m, 40 m), (10 m, 5 m), (20 m, 5 m), (20 m, 15 m). Un solo cruce, en (10,4 m, 7,8 m). (16 m, 8 m) no está en ninguna pieza; (16 m, 3 m) está en exactamente una; las áreas suman 388,5 m² (450,5 − 62); todo lado que no está sobre el trazo lo tiene también otra pieza, en sentido opuesto.
+- [x] CA-H089b0-5 (propiedad, sobre los casos 1 a 4): en una malla de puntos cada 500 mm, un punto a más de 2 mm de todo lado está en exactamente una pieza si `Predicates.Locate` lo da dentro, y en ninguna si fuera (los cruces se redondean al milímetro).
+- [x] CA-H089b0-6 (degenerados): menos de tres vértices, todos en línea, vértices repetidos o un lado que vuelve sobre el anterior no lanzan excepción ni dan piezas de área cero.
+- [x] CA-H089b0-7 (superficie): una segunda función da la superficie par-impar en mm² (`long`), suma de las piezas: 200 m² en la pajarita, donde la fórmula del polígono daría 0, y 388,5 m² en el caso del hueco.
+- [x] CA-H089b0-8 (determinismo): la misma entrada da las mismas piezas en el mismo orden; ningún orden sale de recorrer un `Dictionary` o un `HashSet`.
+- [x] El coste puede ser cuadrático en los lados (son clics del jugador); un comentario lo dice.
 
 ## Archivos
-Producción: 1 (≤ 5).
+Producción: 3 (≤ 5).
 - src/Simulation/Geometry/SimplePieces.cs (nuevo)
+- src/Simulation/Geometry/JunctionOverlap.cs (refactor: `Meet`, `Crossing` e `IsInside` reutilizables)
+- src/Simulation/Geometry/StrokeBand.cs (refactor: `DoubleArea` reutilizable)
 
 Tests: `tests/Simulation.Tests/Geometry/SimplePiecesTests.cs` (nuevo).
 
@@ -60,7 +62,20 @@ A_simple_area_is_one_ring_with_the_same_vertices_turned_as_the_drawing(name: "sq
 A_bow_tie_is_two_triangles_that_share_only_the_crossing [FAIL]
    Assert.Equal() Failure: Values differ  Expected: 2  Actual: 0
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-27): `dotnet build TheGrass.sln` sin avisos; `dotnet format --verify-no-changes` sobre los cuatro archivos tocados, limpio. Rápidas (`Category!=Slow`): `Simulation.Tests` 10 765 en verde y 1 omitida; `Presentation.Tests` 2986 en verde. Lentas de `Geometry` en Release: 44 en verde. `SimplePiecesTests`: 40 en verde. SimCli `--seed 1 --days 1`: 12:00 `1622e6deff71784a` (el de referencia), 24:00 `1ba03d3a9faf04ae`.
+
+**Deuda**: `comprobar-deuda.ps1` sin ninguna EXACTA; de las CARPETA, ningún disparador cumplido.
+
+**Decisiones propias**:
+- Nombres `SimplePieces.Of` y `SimplePieces.AreaSquareMm` (no `AreaMm2`, que se confunde con el tipo `Mm2`).
+- Un trazo que no cubre nada, también con menos de tres vértices, da una lista vacía.
+- La superficie en mm² se redondea hacia abajo (puede haber medio milímetro cuadrado).
+- Un anillo conserva los vértices en línea recta: son los de los lados compartidos.
+- El corte de una cara con hueco es la primera diagonal válida en el orden de sus vértices, no la más corta: la forma de las piezas no la fija la ficha.
+- Coste: cuadrático, salvo al atar una parte suelta (solo con lados recorridos de ida y vuelta), cúbico en el peor caso; dicho en el comentario de la clase.
+
+## Revisión de código
+Repaso propio de la sesión que la escribió (2026-12-27), **no independiente**: queda la revisión previa a integrar. Sin defectos encontrados. Comprobado además con 300 trazos al azar, 2000 de pocos milímetros (redondeo) y 3 de 30 lados en el mapa de 4 km.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
