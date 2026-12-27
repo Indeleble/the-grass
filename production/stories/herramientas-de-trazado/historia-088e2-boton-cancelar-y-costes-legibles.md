@@ -91,3 +91,5 @@ Pendiente de la revisión independiente (`previa-r930-088e2.md`), obligatoria an
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (con la captura de H3 de la 088c)
 - [ ] /revisar-codigo aprobado.
+
+**Capturas aceptadas por el usuario el 2026-12-27** (botón, motivo y costes; `rio-3`).

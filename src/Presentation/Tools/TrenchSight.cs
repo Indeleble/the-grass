@@ -90,7 +90,7 @@ public sealed class TrenchSight(
     /// <summary>The ghost from the last point to the ground under the cursor; null while it does not change.</summary>
     public PlanPieceSet? TakeGhost(Vector3? ground)
     {
-        (int Version, Mm2 Cursor)? wanted = Excavates && ground is { } point && tool.Plan.CurrentPlanStroke is not null
+        (int Version, Mm2 Cursor)? wanted = Excavates && ground is { } point && tool.Plan.CurrentStroke.Count > 0
             ? (tool.Plan.Version, new Mm2(ToMillimetres(point.X), ToMillimetres(point.Z)))
             : null;
         if (wanted == _drawnGhost)
@@ -99,8 +99,9 @@ public sealed class TrenchSight(
         }
 
         _drawnGhost = wanted;
+        // The ghost is what is about to be drawn: a stroke of the last point alone, so it takes the size in force.
         return wanted is { } ghost
-            ? _marks.Ghost(PlanOf([tool.Plan.CurrentPlanStroke!]), ghost.Cursor)
+            ? _marks.Ghost(PlanOf([new PlanStroke([tool.Plan.CurrentStroke[^1]])]), ghost.Cursor)
             : PlanPieceSet.Empty;
     }
 
@@ -112,7 +113,7 @@ public sealed class TrenchSight(
     private TerraformingPlan PlanOf(IEnumerable<PlanStroke> strokes) => new(
         TerraformingAction.Excavate,
         TerraformingForm.Line,
-        [.. strokes.Select(stroke => new TerraformingStroke([.. stroke.Points], tool.Trench.WidthMm, tool.Trench.Depth))]);
+        [.. strokes.Select(tool.Trench.StrokeOf)]);
 
     // The parts of the answer are those of the strokes of the plan, in their order.
     private List<TrenchWarning> WarningsOf(IReadOnlyList<PlanMark> marks, PreviewResult? result)

@@ -4,9 +4,11 @@ Fecha: 2026-12-27 · Alcance: `git diff main...sesion/r922-100`
 - 100: sesión r923-previa-r922, `095bf7790`..`2dea209f5`, más `e27530b9d`.
 - 100b: sesión r934-previa-r922, `96ab4848f`..`e07e4f9dd` (incluidos los tests de `96ab4848f`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (vía corta, 2026-12-27): `16977a6ac` cierra m2 y m3 (solo tests, 32/32) y `2f1c06c97` en `main` cierra m4. Las dos historias, aprobadas para integrarse juntas.
 
 - **100: aprobada.** m1 cerrado en `e27530b9d` (repaso corto de la principal, 2026-12-27).
 - **100b: sin defectos en el código de producción.** Quedan tres menores: m2 y m3 de tests, m4 de una ficha. Caben en la vía corta; con ellos cerrados, las dos historias se integran juntas.

@@ -107,6 +107,35 @@ public class TrenchOptionsTests
         Assert.Equal((20_000, version), (_trench.WidthMm, _plan.Version));
     }
 
+    // CA-H100-10
+    [Fact]
+    public void TheValuesInForce_SizeWhatIsDrawn()
+    {
+        _plan.PlacePoint(10, 10);
+        _plan.PlacePoint(20, 10);
+
+        _trench.Widen();
+        _trench.Deepen();
+        _plan.PlacePoint(30, 10);
+
+        Assert.Equal(new StrokeSize(2_000, Metre), Assert.Single(_plan.Strokes).Size);
+        Assert.Equal(new StrokeSize(4_000, Metre * 5 / 4), _plan.CurrentPlanStroke!.Size);
+    }
+
+    // CA-H100-10
+    [Fact]
+    public void AChangeAtALimit_DoesNotCut()
+    {
+        _plan.PlacePoint(10, 10);
+        _plan.PlacePoint(20, 10);
+
+        _trench.Narrow();
+        _plan.PlacePoint(30, 10);
+
+        Assert.Empty(_plan.Strokes);
+        Assert.Equal(new StrokeSize(2_000, Metre), _plan.CurrentPlanStroke!.Size);
+    }
+
     private static void Repeat(System.Action change, int times)
     {
         for (var i = 0; i < times; i++)

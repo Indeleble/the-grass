@@ -19,6 +19,7 @@ public sealed class ToolPlan : IToolPlanSlot
     private readonly PlanContent _content = new();
     private readonly PlanHistory _history;
     private readonly long _minSpacingSquared;
+    private Func<StrokeSize>? _sizeSource;
 
     /// <param name="minPointSpacingMm">The least distance between two points of a stroke, which may be exactly this
     /// apart: the node spacing of the roads, or the point spacing of the terrain tool.</param>
@@ -30,6 +31,11 @@ public sealed class ToolPlan : IToolPlanSlot
         Strokes = _content.Strokes.AsReadOnly();
         CurrentStroke = _content.Current.AsReadOnly();
     }
+
+    /// <summary>
+    /// Gives the plan where to read the size of what is drawn next. A plan without one never sizes nor cuts a stroke.
+    /// </summary>
+    public void SizeStrokesWith(Func<StrokeSize> source) => _sizeSource = source;
 
     public IReadOnlyList<PlanStroke> Strokes { get; }
 
@@ -183,8 +189,22 @@ public sealed class ToolPlan : IToolPlanSlot
             return JunctionLimits.NodeSpacingReason;
         }
 
-        Do(new PointPlaced(point, anchor, span));
+        Do(StepTo(point, anchor, span));
         return null;
+    }
+
+    // The second point of a stroke fixes its size; a later one under another size cuts it (rule 6). The cut waits for
+    // the click, so that changing an option alone never leaves a stroke of one point.
+    private IPlanStep StepTo(Mm2 point, Anchor anchor, PlanSpan span)
+    {
+        var size = _content.Current.Count > 0 ? _sizeSource?.Invoke() : null;
+        if (size is null || size == _content.CurrentSize)
+        {
+            return new PointPlaced(point, anchor, span);
+        }
+
+        var sized = new PointPlaced(point, anchor, span, size);
+        return _content.Current.Count == 1 ? sized : new StrokeCut(_content.CurrentStroke(), sized);
     }
 
     private void Do(IPlanStep step)
