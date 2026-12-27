@@ -2,8 +2,9 @@
 
 Revisor: r977, solo lectura, 2026-12-27. Diff `main...sesion/r975-089b3`, punta `3f6c9a797`. Sin compilar ni pasar tests: build, formato y rápidas son los que declara la ficha. Pasados sin modelo: `comprobar-historia.ps1`, `comprobar-deuda.ps1` y `comprobar-premisas.ps1` (copia del worktree de r975), los tres sin hallazgos.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Repaso corto de la principal (vía corta, 2026-12-27): leído `84ddcf8cc` (solo la ficha); el hallazgo 3 queda cerrado.
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0 (aparte del hallazgo 3, que se arregla en la rama)
 
 Los dos hallazgos iniciales están cerrados; queda el 3, solo de la ficha (ver «Repaso»). La zanja no cambia y no he encontrado ninguna excepción posible.

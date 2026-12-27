@@ -36,7 +36,7 @@ public sealed class FillOptions
         var minArea = (long)Math.Round(limits.MinAreaM2 * SquareMmPerSquareMetre, MidpointRounding.AwayFromZero);
         plan.Register(new StrokeRule(SubTool.Fill)
         {
-            Area = new AreaRule(minArea, GroundLevel),
+            Area = new AreaRule(minArea, GroundLevelAt),
         });
         plan.FollowSubTool(activeSubTool);
     }
@@ -60,8 +60,9 @@ public sealed class FillOptions
         }
     }
 
-    // To the centimetre.
-    private int GroundLevel(Mm2 point) =>
+    /// <summary>The level the first vertex of an area puts there: that of the ground, to the centimetre, in units of
+    /// elevation.</summary>
+    internal int GroundLevelAt(Mm2 point) =>
         Rounded(_groundHeightM(point) * CentimetresPerMetre) * (Elevation.UnitsPerMetre / CentimetresPerMetre);
 
     private static int Rounded(double value) => checked((int)Math.Round(value, MidpointRounding.AwayFromZero));

@@ -12,7 +12,7 @@ namespace TheGrass.Presentation.Tools;
 /// <summary>A warning written over the trench, at a point of the map in metres.</summary>
 public sealed record TrenchWarning(Vector2 Metres, string Text);
 
-/// <summary>What is drawn of the trench plan: its marks, the pieces of its bands and its warnings.</summary>
+/// <summary>What is drawn of the terrain plan: its marks, the pieces of its bands or areas and its warnings.</summary>
 public sealed record TrenchDrawing(
     IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, IReadOnlyList<TrenchWarning> Warnings)
 {
@@ -21,9 +21,10 @@ public sealed record TrenchDrawing(
 }
 
 /// <summary>
-/// What is shown of a trench plan (story 088c): the plan as <see cref="TrenchMarks"/> draws it and its warnings while the
-/// terrain tool is open, faint and pending while another is (story 096); and, while it excavates, the ghost up to the
-/// cursor and the width and depth next to it. It gives each only when it changes.
+/// What is shown of a terrain plan (stories 088c and 089b3): the plan as <see cref="TrenchMarks"/> draws it and its
+/// warnings while the terrain tool is open, faint and pending while another is (story 096); while it excavates or fills,
+/// the ghost up to the cursor; and the width and depth of the trench or the level of the fill next to it. It gives each
+/// only when it changes.
 /// </summary>
 public sealed class TrenchSight(
     ToolSelector selector, GridShape shape, TerrainTool tool, ITextCatalogue catalogue, QuantityFormatter quantities)
@@ -33,6 +34,7 @@ public sealed class TrenchSight(
     private const int MillimetresPerMetre = 1000;
     private const int WidthDecimals = 1;
     private const int DepthDecimals = 2;
+    private const int LevelDecimals = 2;
     private const string MetreSymbol = "m";
 
     // A separator of two quantities, the same in every language: it is not a text of the player.
@@ -44,8 +46,15 @@ public sealed class TrenchSight(
     private PreviewResult? _result;
     private bool _stale = true;
     private (int Version, bool Pending) _drawn = (-1, false);
-    private (int Version, Mm2 Cursor)? _drawnGhost;
+    private (int Version, Mm2? Cursor, PlanMarkClass Class)? _drawnGhost;
     private (int WidthMm, int Depth, string Text)? _size;
+    private (int Level, string Text)? _level;
+
+    // The class of the last answer about the area in progress, which its ghost keeps while the next one is calculated.
+    private PlanMarkClass _areaClass = PlanMarkClass.Unknown;
+
+    // A ghost of an area is shown: it takes the place of the pieces of the area in progress, so they are not darkened.
+    private bool _ghostOfArea;
 
     /// <summary>The width and depth of the next trench, written once while they do not change.</summary>
     public string SizeText
@@ -64,19 +73,44 @@ public sealed class TrenchSight(
         }
     }
 
+    /// <summary>The target level written next to the cursor while filling; null when there is none to write.</summary>
+    public string? LevelText(Vector3 ground)
+    {
+        if (!Fills)
+        {
+            return null;
+        }
+
+        // Before the first vertex, what that vertex would put.
+        var level = tool.Fill!.Level ?? tool.Fill.GroundLevelAt(CursorOf(ground));
+        if (_level is not { } written || written.Level != level)
+        {
+            var metres = new Quantity((decimal)level / Elevation.UnitsPerMetre, MetreSymbol, LevelDecimals);
+            _level = (level, quantities.Format(metres));
+        }
+
+        return _level.Value.Text;
+    }
+
     // With no tool open no unconfirmed plan is seen (layout tools, rule 7); the plan itself stays.
     private bool Seen => _selector.Active is not null;
 
     // Rule 7 too: the plan of another tool than the open one is faint and only says that it is pending.
     private bool Pending => _selector.Active is { } active && active != ToolKind.Terrain;
 
-    private bool Excavates => _selector.Active == ToolKind.Terrain && tool.Options.SubTool == SubTool.Excavate;
+    private bool Excavates => Draws(SubTool.Excavate);
+
+    private bool Fills => tool.Fill is not null && Draws(SubTool.Fill);
+
+    // With a pending plan of the other sub-tool the clicks are ignored: nothing is about to be drawn.
+    private bool Draws(SubTool subTool) => _selector.Active == ToolKind.Terrain && tool.Options.SubTool == subTool
+        && (tool.Plan.SubTool ?? subTool) == subTool;
 
     /// <summary>What the preview answered for the plan; null while it calculates.</summary>
     public void ShowResult(PreviewResult? result) => (_result, _stale) = (result, true);
 
     /// <summary>Everything written has to be written again: the language changed.</summary>
-    public void Refresh() => (_stale, _size) = (true, null);
+    public void Refresh() => (_stale, _size, _level) = (true, null, null);
 
     /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right.</summary>
     public TrenchDrawing? TakeDrawing()
@@ -88,52 +122,93 @@ public sealed class TrenchSight(
         }
 
         (_stale, _drawn) = (false, wanted);
-        IEnumerable<PlanStroke> strokes = Seen ? PlanConfirmation.StrokesSeen(tool.Plan) : [];
+        // What is evaluated, so that the parts of the answer are those of the strokes drawn.
+        PlanStroke[] strokes = Seen ? [.. PlanConfirmation.StrokesSeen(tool.Plan).Where(tool.Plan.WouldKeep)] : [];
         var result = _result?.Version == wanted.Version ? _result : null;
-        var set = _marks.Of(PlanOf(strokes.Where(stroke => stroke.Points.Count > 1)), result);
+        var area = AreaInProgress(strokes);
+        var set = tool.PlanOf(strokes) is { } plan
+            ? _marks.Of(plan, result, _ghostOfArea ? area : -1)
+            : TrenchMarkSet.Empty;
+        RememberClass(area, set.Marks, result);
         return wanted.Pending
             ? new TrenchDrawing(PlanMarkModel.AsPending(set.Marks), set.Pieces, []) { IsPending = true }
-            : new TrenchDrawing(MarksOf(set.Marks, result), set.Pieces, WarningsOf(set.Marks, result));
+            : new TrenchDrawing(WithoutUndug(set.Marks), set.Pieces, WarningsOf(set.Marks, result));
     }
 
-    // The warning of an undug stretch carries a number, which the text of a mark cannot take: it goes apart. And with no
-    // answer outside the excavation nothing is calculating it, so nothing says so.
-    private List<PlanMark> MarksOf(IReadOnlyList<PlanMark> marks, PreviewResult? result)
+    // Its place among the strokes drawn, the last one; -1 when there is none.
+    private int AreaInProgress(PlanStroke[] strokes) =>
+        tool.Plan.CurrentPlanStroke is { } current && TerrainTool.IsArea(current) && tool.Plan.WouldKeep(current)
+            ? strokes.Length - 1
+            : -1;
+
+    private void RememberClass(int area, IReadOnlyList<PlanMark> marks, PreviewResult? result)
     {
-        var silent = result is null && !Excavates;
-        return [.. marks.Select(mark => mark with
+        if (area < 0)
         {
-            Texts = silent ? [] : [.. mark.Texts.Where(key => key != UndugKey)],
-        })];
+            _areaClass = PlanMarkClass.Unknown;
+        }
+        else if (result is not null)
+        {
+            _areaClass = marks[area].Class;
+        }
     }
 
-    /// <summary>The ghost from the last point to the ground under the cursor; null while it does not change.</summary>
+    // The warning of an undug stretch carries a number, which the text of a mark cannot take: it goes apart.
+    private static List<PlanMark> WithoutUndug(IReadOnlyList<PlanMark> marks) =>
+        [.. marks.Select(mark => mark with { Texts = [.. mark.Texts.Where(key => key != UndugKey)] })];
+
+    /// <summary>The ghost up to the ground under the cursor (<see cref="TrenchMarks.Ghost"/>), or without cursor the
+    /// sides of an area that is not drawn otherwise; null while it does not change.</summary>
     public PlanPieceSet? TakeGhost(Vector3? ground)
     {
-        (int Version, Mm2 Cursor)? wanted = Excavates && ground is { } point && tool.Plan.CurrentStroke.Count > 0
-            ? (tool.Plan.Version, new Mm2(ToMillimetres(point.X), ToMillimetres(point.Z)))
-            : null;
+        var fills = Fills;
+        var wanted = WantedGhost(ground, fills);
         if (wanted == _drawnGhost)
         {
             return null;
         }
 
         _drawnGhost = wanted;
-        // The ghost is what is about to be drawn: a stroke of the last point alone, so it takes the size in force.
-        return wanted is { } ghost
-            ? _marks.Ghost(PlanOf([new PlanStroke([tool.Plan.CurrentStroke[^1]])]), ghost.Cursor)
-            : PlanPieceSet.Empty;
+        var pieces = wanted is { } ghost ? GhostTo(ghost.Cursor, ghost.Class) : PlanPieceSet.Empty;
+        var ofArea = fills && !pieces.Pieces.IsEmpty;
+        (_stale, _ghostOfArea) = (_stale || ofArea != _ghostOfArea, ofArea);
+        return pieces;
     }
+
+    private (int Version, Mm2? Cursor, PlanMarkClass Class)? WantedGhost(Vector3? ground, bool fills)
+    {
+        if ((!fills && !Excavates) || tool.Plan.CurrentStroke.Count == 0)
+        {
+            return null;
+        }
+
+        Mm2? cursor = ground is { } point ? CursorOf(point) : null;
+        return cursor is null && !(fills && HasUnkeptSides())
+            ? null
+            : (tool.Plan.Version, cursor, fills ? _areaClass : PlanMarkClass.Unknown);
+    }
+
+    // An area with sides that the drawing leaves out, as it would not be kept.
+    private bool HasUnkeptSides() =>
+        tool.Plan.CurrentStroke.Count > 1 && !tool.Plan.WouldKeep(tool.Plan.CurrentPlanStroke!);
+
+    // A trench is drawn from a stroke of the last point alone, so it takes the size in force; an area, from all of it.
+    private PlanPieceSet GhostTo(Mm2? cursor, PlanMarkClass markClass)
+    {
+        var stroke = Fills ? tool.Plan.CurrentPlanStroke! : new PlanStroke([tool.Plan.CurrentStroke[^1]]);
+        var plan = tool.PlanOf([stroke])!;
+        var areaWidthMm = tool.Fill?.MinWidthMm ?? 0;
+        return cursor is { } end
+            ? _marks.Ghost(plan, end, markClass, areaWidthMm)
+            : _marks.TracedSides(plan, markClass, areaWidthMm);
+    }
+
+    private static Mm2 CursorOf(Vector3 ground) => new(ToMillimetres(ground.X), ToMillimetres(ground.Z));
 
     private static int ToMillimetres(float metres) => (int)MathF.Round(metres * MillimetresPerMetre);
 
     private static Vector2 MiddleOf(IReadOnlyList<Vector2> points) =>
         Vector2.Lerp(points[(points.Count - 1) / 2], points[points.Count / 2], 0.5f);
-
-    private TerraformingPlan PlanOf(IEnumerable<PlanStroke> strokes) => new(
-        TerraformingAction.Excavate,
-        TerraformingForm.Line,
-        [.. strokes.Select(tool.Trench.StrokeOf)]);
 
     // The parts of the answer are those of the strokes of the plan, in their order.
     private List<TrenchWarning> WarningsOf(IReadOnlyList<PlanMark> marks, PreviewResult? result)
