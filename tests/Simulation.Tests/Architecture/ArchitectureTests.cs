@@ -68,6 +68,9 @@ public partial class ArchitectureTests
         // The reasons a roads order is turned down with, so that the panel says why a plan came back (herramientas
         // 018b-2b-1, tools rule 8). Plain codes, with no state.
         "TheGrass.Simulation.Roads.BuildRoadRejections",
+
+        // Those of the orders that erase, for the same (herramientas 147). Plain codes too.
+        "TheGrass.Simulation.Roads.EditRoadRejections",
     ];
 
     // What the view needs to confirm a terraforming plan (herramientas 087, ADR-0016 D7 and D8): the plan, the
