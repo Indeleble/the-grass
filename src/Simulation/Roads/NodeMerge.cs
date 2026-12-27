@@ -27,20 +27,39 @@ internal sealed class NodeMerge(RoadNetwork network, IRoadRulesReader rules)
         OnAChord,
     }
 
-    /// <summary>Merges the sections of those nodes that can be, by ascending node.</summary>
+    /// <summary>Merges the sections of those nodes that can be, by ascending node, and those of the ends of what is merged
+    /// that turn out to be cuts of a curve.</summary>
     public void MergeAt(IEnumerable<RoadNodeId> nodes)
     {
-        var pending = nodes.Distinct().Order().ToList();
+        // Only looked up, never walked.
+        var asked = nodes.ToHashSet();
+        var pending = new SortedSet<RoadNodeId>(asked);
 
-        // [PREGUNTA: aplicada la recomendada] Again while any goes: a merge can give the section of a node before it the
-        // vertices that tell its curve, and the outcome must not hang on which node has the lower identifier.
-        while (pending.RemoveAll(TryMerge) > 0)
+        // [PREGUNTA: aplicada la recomendada] Again while any goes: a merge can give the section of another node the
+        // vertices that tell its curve, and the outcome must not hang on which one goes first, in one command or in two.
+        while (pending.ToArray().Any(node => MergeOne(node, asked, pending)))
         {
         }
     }
 
-    private bool TryMerge(RoadNodeId node)
+    private bool MergeOne(RoadNodeId node, HashSet<RoadNodeId> asked, SortedSet<RoadNodeId> pending)
     {
+        // A node nobody asked for may be that of a click on a straight, which stays: only the cut of a curve goes.
+        if (!TryMerge(node, isOnlyAsAnArc: !asked.Contains(node), out var ends))
+        {
+            return false;
+        }
+
+        pending.Remove(node);
+        pending.Add(ends.From);
+        pending.Add(ends.To);
+
+        return true;
+    }
+
+    private bool TryMerge(RoadNodeId node, bool isOnlyAsAnArc, out (RoadNodeId From, RoadNodeId To) ends)
+    {
+        ends = default;
         var ending = RoadTerraformingRequest.SectionsEndingAt(network, node);
         if (ending.Count != 2 || !AreAlike(ending[0], ending[1]) || !HaveApartEnds(ending[0], ending[1], node))
         {
@@ -53,7 +72,7 @@ internal sealed class NodeMerge(RoadNetwork network, IRoadRulesReader rules)
         var (arriving, leaving) = lowest.End == node
             ? (WayOf(lowest, isReversed: false), WayOf(other, isReversed: other.End == node))
             : (WayOf(other, isReversed: other.Start == node), WayOf(lowest, isReversed: false));
-        var joint = JointOf(arriving, leaving);
+        var joint = JointOf(arriving, leaving, isOnlyAsAnArc);
         if (joint == Joint.None || !IsOnTheRamp(network.Node(node), arriving, leaving))
         {
             return false;
@@ -62,6 +81,7 @@ internal sealed class NodeMerge(RoadNetwork network, IRoadRulesReader rules)
         Replace(ending, new(
             lowest.Road, arriving.From, leaving.To, lowest.TypeId, lowest.WidthMm, arriving.Section.PlanMode, lowest.ProfileMode,
             StrokeOf(arriving, leaving, joint)));
+        ends = (arriving.From, leaving.To);
 
         return true;
     }
@@ -94,7 +114,7 @@ internal sealed class NodeMerge(RoadNetwork network, IRoadRulesReader rules)
         network.Transition(id, RoadSectionState.Built);
     }
 
-    private Joint JointOf(SectionWay arriving, SectionWay leaving)
+    private Joint JointOf(SectionWay arriving, SectionWay leaving, bool isOnlyAsAnArc)
     {
         // An arc that ends at the node: the drawing put it there, for a cut in the middle of an arc leaves chords.
         if (arriving.Primitives[^1].SagittaMm != 0 || leaving.Primitives[0].SagittaMm != 0)
@@ -106,7 +126,7 @@ internal sealed class NodeMerge(RoadNetwork network, IRoadRulesReader rules)
         var (before, after) = (NodeSide.Of([.. arriving.Axis.Reverse()], arriving.Section.Stroke), NodeSide.Of(leaving.Axis, leaving.Section.Stroke));
         if (GoesStraightOn(node, before, after, rules.StrokeLimitsOf(arriving.Section.TypeId).Curve))
         {
-            return Joint.Vertex;
+            return isOnlyAsAnArc ? Joint.None : Joint.Vertex;
         }
 
         if ((before.SagittaMm == 0 && after.SagittaMm == 0)
