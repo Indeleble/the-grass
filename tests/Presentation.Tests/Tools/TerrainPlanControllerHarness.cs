@@ -253,7 +253,10 @@ internal sealed class TerrainHarness
 
         public IPlayerCommandBatch BeginBatch() => throw new NotSupportedException();
 
-        public bool TryWithdraw(CommandTicket ticket) => false;
+        /// <summary>Whether an order can still be taken back, as while the game has not stepped.</summary>
+        public bool Withdrawable { get; set; }
+
+        public bool TryWithdraw(CommandTicket ticket) => Withdrawable;
     }
 
     private sealed class NoClosures : ILoadedWalkingClosures

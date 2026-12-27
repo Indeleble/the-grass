@@ -29,6 +29,8 @@ public partial class TerrainToolNode : Node3D
     private readonly List<Label3D> _warnings = [];
     private PlanDrawing _drawing = null!;
     private PlanDrawing _ghostDrawing = null!;
+    private QueuedPlanMarks _queued = null!;
+    private long _drawnQueue;
     private Label _cursor = null!;
     private GodotInputAdapter _keys = null!;
     private TerrainToolSetup? _world;
@@ -46,6 +48,8 @@ public partial class TerrainToolNode : Node3D
         AddChild(_drawing);
         _ghostDrawing = new PlanDrawing();
         AddChild(_ghostDrawing);
+        _queued = new QueuedPlanMarks();
+        AddChild(_queued);
         var layer = new CanvasLayer();
         AddChild(layer);
         _cursor = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
@@ -66,8 +70,10 @@ public partial class TerrainToolNode : Node3D
         _language = new LanguageSubscription(catalogue, () =>
         {
             world.Sight.Refresh();
+            _queued.Retext();
             _written = null;
         });
+        _queued.Attach(world.Ground, catalogue, world.Look, world.TextLook, world.SampleStepM);
         _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
         _ghostDrawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look));
         _input = new RoadToolInput(
@@ -101,6 +107,13 @@ public partial class TerrainToolNode : Node3D
         if (changed)
         {
             world.Sight.ShowResult(world.Feed.Result);
+        }
+
+        // The mark of the queue does not depend on which tool is open (story 117).
+        if (world.Feed.QueuedVersion != _drawnQueue)
+        {
+            _drawnQueue = world.Feed.QueuedVersion;
+            _queued.Draw(world.Feed.QueuedAxes());
         }
 
         // Written on getting the turn too, although nothing changed. On losing it the panel is emptied, unless the
