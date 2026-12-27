@@ -53,6 +53,19 @@ public class TerrainPlanControllerWallTests
         Assert.Equal("tools.terrain_reason.wall_too_high", TerrainRejectionTexts.Of(reason.Code).Value);
     }
 
+    // CA-H088d2-2: one height for the whole wall, also for the strokes already placed.
+    [Fact]
+    public void TheHeight_IsThatOfEveryStroke_AlsoThoseAlreadyPlaced()
+    {
+        DrawAWall();
+        DrawAWall(z: 61);
+        Wall.Raise();
+
+        var plan = Controller.Assemble()!;
+
+        Assert.Equal((2, Wall.Height), (plan.Strokes.Length, plan.WallHeight));
+    }
+
     // CA-H088d2-3
     [Fact]
     public void AWall_WithAnotherSubToolChosen_IsStillEvaluatedAndSentAsAWall()

@@ -35,13 +35,21 @@ public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOption
     /// <summary>The options of the free wall; null while the game has not mounted them.</summary>
     public WallOptions? Wall { get; init; }
 
-    /// <summary>The plan of some strokes, all of one sub-tool: a fill of areas or an excavation of lines; null with
-    /// none.</summary>
+    /// <summary>The plan of some strokes, all of one sub-tool: a free wall, a fill of areas or an excavation of lines;
+    /// null with none.</summary>
     internal TerraformingPlan? PlanOf(IReadOnlyList<PlanStroke> strokes)
     {
         if (strokes.Count == 0)
         {
             return null;
+        }
+
+        if (strokes[0].SubTool == SubTool.Wall)
+        {
+            // Only the wall options draw strokes of wall, so they are here.
+            return new(
+                TerraformingAction.FreeWall, TerraformingForm.Line, [.. strokes.Select(WallOptions.StrokeOf)],
+                Wall!.Material, Wall.Height);
         }
 
         return IsArea(strokes[0])
@@ -109,7 +117,11 @@ public sealed class TerrainPlanController
 
     public bool HasEvaluatedPlan => !Strokes().IsEmpty;
 
-    public SubTool PlanSubTool { get; }
+    /// <summary>The class of the plan: that of what it holds, or of the sub-tool chosen while it is empty. A click of
+    /// another sub-tool does not add to it.</summary>
+    public SubTool PlanSubTool => Plan.SubTool ?? _tool.Options.SubTool;
+
+    internal TerrainTool Tool => _tool;
 
     /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>

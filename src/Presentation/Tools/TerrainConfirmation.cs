@@ -21,12 +21,13 @@ internal sealed class TerrainConfirmation(
     // What a confirmation waits for: the plan sent to revalidate, what it reads and what the player saw of it.
     private sealed record Pending(long Version, PreviewResult? Seen, TerraformingPlan Plan, IWorldReaders Readers);
 
-    // The strokes of each order in the queue, so that a plan can come back; the ticket of each is at the same index.
+    // The strokes of each order in the queue, so that a plan can come back; the ticket of each, and the height of its
+    // wall, are at the same index.
     private readonly List<IReadOnlyList<PlanStroke>> _queued = [];
-    private readonly List<CommandTicket> _queuedTickets = [];
+    private readonly List<(CommandTicket Ticket, int WallHeight)> _queuedOrders = [];
 
     // The plans turned down that are not back yet, in the order their orders were applied.
-    private readonly List<(IReadOnlyList<PlanStroke> Strokes, ReasonCode Reason)> _waiting = [];
+    private readonly List<(IReadOnlyList<PlanStroke> Strokes, int WallHeight, ReasonCode Reason)> _waiting = [];
     private Pending? _pending;
     private ConfirmationOutcome? _outcome;
     private long _ordersGiven;
@@ -140,7 +141,7 @@ internal sealed class TerrainConfirmation(
         var command = evaluator.CommandOf(pending.Plan, pending.Readers, revalidated);
         var ticket = controller.Orders.Submit(in command, new OrderLabel(TerrainPlanController.ToolId, ++_ordersGiven));
         _queued.Add([.. Plan.Strokes]);
-        _queuedTickets.Add(ticket);
+        _queuedOrders.Add((ticket, pending.Plan.WallHeight));
         QueuedVersion++;
         Plan.TryDiscard(confirmed: true);
         _outcome = new(ConfirmationResult.Sent, Plan.Version);
@@ -150,15 +151,15 @@ internal sealed class TerrainConfirmation(
     {
         foreach (var order in controller.Orders.TakeSettled(TerrainPlanController.ToolId))
         {
-            var index = _queuedTickets.IndexOf(order.Ticket);
+            var index = _queuedOrders.FindIndex(queued => queued.Ticket == order.Ticket);
             if (index < 0)
             {
                 continue;
             }
 
-            var strokes = _queued[index];
+            var (strokes, wallHeight) = (_queued[index], _queuedOrders[index].WallHeight);
             _queued.RemoveAt(index);
-            _queuedTickets.RemoveAt(index);
+            _queuedOrders.RemoveAt(index);
             QueuedVersion++;
             if (order.State == OrderState.Applied)
             {
@@ -166,7 +167,7 @@ internal sealed class TerrainConfirmation(
                 continue;
             }
 
-            _waiting.Add((strokes, order.Reason));
+            _waiting.Add((strokes, wallHeight, order.Reason));
             SayReturned(order.Reason);
         }
     }
@@ -178,7 +179,7 @@ internal sealed class TerrainConfirmation(
         var index = 0;
         while (index < _waiting.Count)
         {
-            var (strokes, reason) = _waiting[index];
+            var (strokes, wallHeight, reason) = _waiting[index];
             if (Plan.HasContent && Plan.SubTool != strokes[0].SubTool)
             {
                 index++;
@@ -186,9 +187,23 @@ internal sealed class TerrainConfirmation(
             }
 
             _waiting.RemoveAt(index);
+            if (!Plan.HasContent && strokes[0].SubTool == SubTool.Wall)
+            {
+                RecallWall(wallHeight);
+            }
+
             Plan.Return(strokes);
             SayReturned(reason);
         }
+    }
+
+    // A wall that comes back alone brings its height and its sub-tool; one that joins the wall of the player takes theirs.
+    // [PREGUNTA: aplicada la recomendada] Only the wall chooses its sub-tool: a fill or a trench that comes back leaves
+    // that of the player, as story 089b2 asks.
+    private void RecallWall(int height)
+    {
+        controller.Tool.Wall!.Restore(height);
+        controller.Tool.Options.SubTool = SubTool.Wall;
     }
 
     // Said when the order is turned down, and again when a plan that waited comes back.
