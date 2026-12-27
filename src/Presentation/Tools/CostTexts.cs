@@ -2,11 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Presentation.Text;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Presentation.Tools;
-
-/// <summary>The phrase of one line of the cost: its text key and what goes into it.</summary>
-public readonly record struct CostPhrase(TextKey Key, TextArguments Arguments);
 
 /// <summary>
 /// Turns the cost lines of a plan into the phrases the panel shows (tools rule 5). The substrates of a cut and the
@@ -26,19 +24,23 @@ public sealed class CostTexts
     {
         ["road_work"] = (new("tools.summary.cost.road_work"), MillisecondsPerHour),
         ["road_wood"] = (new("tools.summary.cost.road_wood"), CubicCentimetresPerCubicMetre),
-        ["terraforming_work"] = (new("tools.summary.cost.terraforming_work"), MillisecondsPerHour),
+        [TerraformingPlanEvaluator.WorkCost] = (new("tools.summary.cost.terraforming_work"), MillisecondsPerHour),
         ["terraforming_fill"] = (new("tools.summary.cost.terraforming_fill"), CubicCentimetresPerCubicMetre),
-        ["terraforming_stone"] = (new("tools.summary.cost.terraforming_stone"), CubicCentimetresPerCubicMetre),
+        [TerraformingPlanEvaluator.StoneCost] =
+            (new("tools.summary.cost.terraforming_stone"), CubicCentimetresPerCubicMetre),
     };
 
     // The costs of one material each, whose id is this prefix followed by that of the material. All in volume.
     private static readonly (string Prefix, TextKey Text, string Argument, string Table)[] MaterialCosts =
     [
-        ("terraforming_cut:", new("tools.summary.cost.terraforming_cut"), "substrate", "substrates"),
+        (TerraformingPlanEvaluator.CutCostPrefix, new("tools.summary.cost.terraforming_cut"), "substrate", "substrates"),
         ("terraforming_wall:", new("tools.summary.cost.terraforming_wall"), "resource", "resources"),
     ];
 
     private readonly ITextCatalogue _catalogue;
+
+    // The phrase of one line of the cost: its text key and what goes into it.
+    private readonly record struct CostPhrase(TextKey Key, TextArguments Arguments);
 
     // The texts with no holes of the language they were asked in, to know which materials have a name.
     private (string Language, HashSet<string> Keys)? _names;

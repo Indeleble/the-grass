@@ -31,8 +31,9 @@ public sealed record ToolPanelState(
 
 /// <summary>
 /// The panel of the active tool (story 017b, tools rules 2, 4 and 5): sub-tools, confirm with its counts, discard,
-/// undo, redo, cancel of the last terrain order and the summary of the plan. It runs no query and changes no plan: it tells the selector the sub-tool
-/// and raises the actions for its owner. Only its own controls and the dialog take the mouse.
+/// undo, redo, cancel of the last terrain order and the summary of the plan. It runs no query and changes no plan:
+/// it tells the selector the sub-tool and raises the actions for its owner. Only its own controls and the dialog take
+/// the mouse.
 /// </summary>
 public partial class ToolPanel : Control, IModalDialog
 {
