@@ -67,7 +67,7 @@ public sealed class PlanSilhouetteTests
     {
         var silhouette = new PlanSilhouette(Dash, Gap, Step);
 
-        Assert.True(silhouette.TryRenew([Adjusted(new(0, 0), new(0.4f, 0))], out var dashes));
+        Assert.True(silhouette.TryRenew([Adjusted(new(0, 0), new(0.4f, 0))], 1, out var dashes));
         AssertPieces(dashes, (0, 0, 0.4f, 0));
     }
 
@@ -79,9 +79,9 @@ public sealed class PlanSilhouetteTests
     {
         var silhouette = new PlanSilhouette(Dash, Gap, Step);
         var placed = Adjusted(new(0, 0), new(2, 0));
-        silhouette.TryRenew([placed], out _);
+        silhouette.TryRenew([placed], 1, out _);
 
-        Assert.False(silhouette.TryRenew([placed, new PlanMark(ghostClass, [], [new(2, 0), new(3, 0)])], out _));
+        Assert.False(silhouette.TryRenew([placed, new PlanMark(ghostClass, [], [new(2, 0), new(3, 0)])], 1, out _));
     }
 
     [Fact]
@@ -89,9 +89,9 @@ public sealed class PlanSilhouetteTests
     {
         var silhouette = new PlanSilhouette(Dash, Gap, Step);
         var placed = Adjusted(new(0, 0), new(0.4f, 0));
-        silhouette.TryRenew([placed], out _);
+        silhouette.TryRenew([placed], 1, out _);
 
-        Assert.True(silhouette.TryRenew([placed, Adjusted(new(0, 5), new(0.4f, 5))], out var dashes));
+        Assert.True(silhouette.TryRenew([placed, Adjusted(new(0, 5), new(0.4f, 5))], 1, out var dashes));
         AssertPieces(dashes, (0, 0, 0.4f, 0), (0, 5, 0.4f, 5));
     }
 
@@ -99,10 +99,42 @@ public sealed class PlanSilhouetteTests
     public void WithTheAdjustedMarkGone_TheSilhouetteIsRenewedEmpty()
     {
         var silhouette = new PlanSilhouette(Dash, Gap, Step);
-        silhouette.TryRenew([Adjusted(new(0, 0), new(2, 0))], out _);
+        silhouette.TryRenew([Adjusted(new(0, 0), new(2, 0))], 1, out _);
 
-        Assert.True(silhouette.TryRenew([], out var dashes));
+        Assert.True(silhouette.TryRenew([], 1, out var dashes));
         Assert.Empty(dashes);
+    }
+
+    // Story 149b: from far away the dashes and the gaps are longer, so they keep a size on the screen.
+    [Fact]
+    public void AnotherScale_CutsTheSameMarksAgain_WithDashAndGapMultiplied()
+    {
+        var silhouette = new PlanSilhouette(Dash, Gap, Step);
+        var placed = Adjusted(new(0, 0), new(4, 0));
+        silhouette.TryRenew([placed], 1, out _);
+
+        Assert.True(silhouette.TryRenew([placed], 4, out var dashes));
+        AssertPieces(dashes, (0, 0, 2, 0), (3, 0, 4, 0));
+    }
+
+    [Fact]
+    public void TheSameScale_DoesNotCutThemAgain()
+    {
+        var silhouette = new PlanSilhouette(Dash, Gap, Step);
+        var placed = Adjusted(new(0, 0), new(4, 0));
+        silhouette.TryRenew([placed], 4, out _);
+
+        Assert.False(silhouette.TryRenew([placed], 4, out _));
+    }
+
+    // With nothing drawn there is nothing to widen.
+    [Fact]
+    public void AnotherScale_WithNoAdjustedMark_RenewsNothing()
+    {
+        var silhouette = new PlanSilhouette(Dash, Gap, Step);
+        silhouette.TryRenew([], 1, out _);
+
+        Assert.False(silhouette.TryRenew([], 2, out _));
     }
 
     private static PlanMark Adjusted(params Vector2[] metres) => new(PlanMarkClass.Adjusted, [], metres);
