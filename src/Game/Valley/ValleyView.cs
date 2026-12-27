@@ -144,7 +144,7 @@ public partial class ValleyView : Node3D
     private void Start(HostedGame game)
     {
         var layout = game.TerrainLayout;
-        var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief, out var substrate);
+        var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief, out var substrate, out var greenery);
         var view = BaseGameContent.TerrainView(game.Content);
         var limits = new UploadLimits(
             view.RegionsPerFrameMax,
@@ -155,7 +155,13 @@ public partial class ValleyView : Node3D
             substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 
         var roads = TerrainRoadBinding.SourceFrom(view, layout);
-        var source = new TerrainBuildSource(layout, relief, RegionSizeCells) { Colours = colours, Roads = roads };
+        var source = new TerrainBuildSource(layout, relief, RegionSizeCells)
+        {
+            Colours = colours,
+            Roads = roads,
+            Greenery = greenery,
+        };
+        _terrain.SetGreeneryLook(GreeneryLookConversion.LookOf(view.Grass));
 #if TOOLS
         if (RoadFieldSampleTiles.IsRequested())
         {
@@ -182,7 +188,15 @@ public partial class ValleyView : Node3D
         var selector = tools.Selector;
         var roadField = new ValleyRoadField(roads.Field, layout, view.RoadTilesPerFrameMax, _terrain);
         var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
-        _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, new ValleyConsumers { Water = water, Roads = roadField });
+        // The grass has a quota of its own, apart from that of relief and colour (ADR-0017 D3).
+        var grassLimits = limits with
+        {
+            RegionsPerFrameMax = view.Grass.RegionsPerFrameMax,
+            UploadsPerFrameMax = view.Grass.UploadsPerFrameMax,
+        };
+        var grass = new GreeneryFeed(greenery, grassLimits, _uploader.Layout, _terrain);
+        var consumers = new ValleyConsumers { Water = water, Roads = roadField, Greenery = grass };
+        _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, consumers);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));

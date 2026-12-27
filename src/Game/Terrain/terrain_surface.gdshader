@@ -7,6 +7,7 @@
 //     is skipped, and a missing north or west neighbour in the normals takes the height of the opposite neighbour.
 //  4. (story 023b-2) the road uniforms and functions, and the ALBEDO line of fragment(), which paints the road over
 //     the ground colour.
+//  5. (story 032b) the grass uniforms and functions, which paint the grass between the ground colour and the road.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -34,6 +35,14 @@ uniform float road_in_works_edge_opacity_fraction;
 uniform float road_edge_noise_m;
 uniform float road_noise_wavelength_m;
 uniform float road_surface_variation_fraction;
+
+// The grass (story 032b): TerrainGreeneryBinding sets all of these from data/game/terrain_view/. One layer for each
+// region, red the green cover and green the dry one (story 032). With grass_regions at zero no grass is painted.
+uniform highp sampler2DArray grass_layers : filter_nearest, repeat_disable;
+uniform ivec2 grass_regions;
+uniform float grass_strength[256];
+uniform vec3 grass_green_colour : source_color;
+uniform vec3 grass_parched_colour : source_color;
 
 
 
@@ -585,6 +594,61 @@ vec3 paint_road(vec3 ground, vec2 world) {
  return mix(ground, road, opacity);
 }
 
+// Grass painting (story 032b). The sizes and contrasts of the two drawings (tufts of green, strands of straw) are part
+// of how they are drawn, as the octave ratios of the road; colours and strength by cover come from data/. The sizes are
+// such that the clumps still show at the normal height of play (about 0.3 m a pixel); finer detail fades with distance.
+const float GRASS_CLUMP_M = 1.8;
+const float GRASS_TUFT_M = 0.6;
+const float GRASS_TUFT_WEIGHT = 0.45;
+const float GRASS_TUFT_RAGGEDNESS = 1.4;
+const float GRASS_TONE_CONTRAST = 1.1;
+// Straw lies in strands: long and thin, turned away from the grid.
+const vec2 GRASS_STRAW_M = vec2(2.8, 0.7);
+const vec2 GRASS_STRAW_TURN = vec2(0.866, 0.5);
+const float GRASS_STRAW_GAP = 0.3;
+const float GRASS_STRAW_TONE_CONTRAST = 0.8;
+
+// The strength of the green (x) and of the straw (y) of a cell. Where a cell has green, the green rules: its straw is
+// not drawn.
+vec2 grass_cell(ivec2 cell) {
+ int side = int(_region_size);
+ ivec2 inside = clamp(cell, ivec2(0), grass_regions * side - 1);
+ ivec2 region = inside / side;
+ vec2 cover = texelFetch(grass_layers, ivec3(inside - region * side, region.y * grass_regions.x + region.x), 0).rg;
+ float green = grass_strength[int(cover.r * 255.0 + 0.5)];
+ float dry = cover.r > 0.0 ? 0.0 : grass_strength[int(cover.g * 255.0 + 0.5)];
+ return vec2(green, dry);
+}
+
+// The grass over the ground colour. The cover of the four cells around is blended like the colour map, so that the edge
+// of a green strip has no steps.
+vec3 paint_grass(vec3 ground, vec2 cell_uv, vec2 world) {
+ // Derivatives are taken before any branch, for every pixel.
+ float footprint = max(length(dFdx(world)), length(dFdy(world)));
+ if (grass_regions.x <= 0) {
+ return ground;
+ }
+
+ ivec2 base = ivec2(floor(cell_uv));
+ vec2 f = fract(cell_uv);
+ vec2 amount = mix(mix(grass_cell(base), grass_cell(base + ivec2(1, 0)), f.x),
+ mix(grass_cell(base + ivec2(0, 1)), grass_cell(base + ivec2(1, 1)), f.x), f.y);
+ if (amount.x + amount.y <= 0.0) {
+ return ground;
+ }
+
+ float tuft = mix(road_noise(world, GRASS_CLUMP_M, footprint), road_noise(world, GRASS_TUFT_M, footprint),
+ GRASS_TUFT_WEIGHT) - 0.5;
+ vec2 turned = vec2(dot(world, GRASS_STRAW_TURN), dot(world, vec2(-GRASS_STRAW_TURN.y, GRASS_STRAW_TURN.x)));
+ float strand = road_noise(turned / GRASS_STRAW_M, 1.0, footprint / GRASS_STRAW_M.y);
+ float straw_cover = amount.y * mix(GRASS_STRAW_GAP, 1.0, smoothstep(0.35, 0.65, strand));
+ float green_cover = clamp(amount.x * (1.0 + tuft * GRASS_TUFT_RAGGEDNESS), 0.0, 1.0);
+
+ vec3 straw = grass_parched_colour * (1.0 + (strand - 0.5) * GRASS_STRAW_TONE_CONTRAST);
+ vec3 green = grass_green_colour * (1.0 + tuft * GRASS_TONE_CONTRAST);
+ return mix(mix(ground, straw, straw_cover), green, green_cover);
+}
+
 void fragment() {
 
  vec2 uv = UV;
@@ -821,7 +885,8 @@ void fragment() {
  specular = clamp(specular + wetness, 0., 1.);
 
  
- ALBEDO = paint_road(mat.albedo_height.rgb * color_map.rgb, v_vertex.xz + vec2(draw_offset_m));
+ vec2 ground_world = v_vertex.xz + vec2(draw_offset_m);
+ ALBEDO = paint_road(paint_grass(mat.albedo_height.rgb * color_map.rgb, uv, ground_world), ground_world);
  ROUGHNESS = roughness;
  SPECULAR = specular;
  
