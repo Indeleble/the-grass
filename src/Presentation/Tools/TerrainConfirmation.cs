@@ -172,8 +172,8 @@ internal sealed class TerrainConfirmation(
         }
     }
 
-    // [PREGUNTA: aplicada la recomendada] An order has a single action, so a plan turned down does not join one of
-    // another sub-tool in the tool: it waits until the tool is empty. That departs from tools rule 8 only then.
+    // An order has a single action, so a plan turned down does not join one of another sub-tool in the tool: it waits
+    // until the tool is empty. That departs from tools rule 8 only then (user decision, 2026-12-27).
     private void ReturnWaiting()
     {
         var index = 0;
