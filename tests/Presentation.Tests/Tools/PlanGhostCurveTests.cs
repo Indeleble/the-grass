@@ -4,7 +4,6 @@ using System.Numerics;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using Xunit;
 
