@@ -1,7 +1,7 @@
 # Historia 099: Cada trazo del plano de terreno lleva su ancho y su profundidad (el puerto)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo (Simulation) y Presentación (solo para seguir compilando)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -32,20 +32,20 @@ Cambiar el ancho o la profundidad solo afecta a lo que se dibuje a partir de ah�
 - Construyen el plano: `TerrainPlanController.Assemble` (`:150-157`) y `TrenchSight.PlanOf` (`:114-116`); leen `plan.WidthMm`: `TrenchMarks.cs:56` y `:72`.
 
 ## Criterios de aceptación
-- [ ] CA-H099-1 (`TerraformingPlanTests`): `TerraformingPlan.Strokes` es una lista de `TerraformingStroke(Points, WidthMm, Level)` y el plano ya no tiene `WidthMm` ni `Level` propios. Dos planos iguales salvo el ancho o la profundidad de un trazo no son iguales y su hash difiere; iguales trazo a trazo, sí (igualdad por elemento y hash estable, sin `System.HashCode`). Test antes que el cambio (firmas que compilen primero; aserción que falla: los dos planos son distintos).
-- [ ] CA-H099-2 (`TerraformingPlanEvaluatorTests`): un plano con dos trazos, de 2 m y 1 m de hondo el primero y 4 m y 2 m el segundo, excava para cada uno las celdas de su banda con su fondo (terreno del primer punto del trazo menos su profundidad). Aserción que falla: las celdas del segundo trazo son las de 4 m.
-- [ ] CA-H099-3: donde las bandas de dos trazos de distinta profundidad comparten celda, queda el fondo más bajo, una sola vez (regla de hoy). «Tramo sin excavar» y «no cambia nada» se calculan por trazo con su propio ancho y profundidad; un trazo de ancho 0 no cambia nada y no afecta a los demás.
-- [ ] CA-H099-4: un plano con todos los trazos del mismo ancho y profundidad da la misma evaluación, el mismo comando y la misma huella que hoy (los tests existentes del evaluador, de `SessionTerrainPlanningTests` y de `TrenchFromTheRiverTests` pasan solo adaptando la construcción del plano).
-- [ ] CA-H099-5: la herramienta se comporta como hoy: `Assemble` y `PlanOf` dan a todos los trazos el ancho y la profundidad actuales (lo cambia la 100b). Los tests de `Presentation.Tests` pasan sin cambiar aserciones.
+- [x] CA-H099-1 (`TerraformingPlanTests`): `TerraformingPlan.Strokes` es una lista de `TerraformingStroke(Points, WidthMm, Level)` y el plano ya no tiene `WidthMm` ni `Level` propios. Dos planos iguales salvo el ancho o la profundidad de un trazo no son iguales y su hash difiere; iguales trazo a trazo, sí (igualdad por elemento y hash estable, sin `System.HashCode`). Test antes que el cambio (firmas que compilen primero; aserción que falla: los dos planos son distintos).
+- [x] CA-H099-2 (`TerraformingPlanEvaluatorTests`): un plano con dos trazos, de 2 m y 1 m de hondo el primero y 4 m y 2 m el segundo, excava para cada uno las celdas de su banda con su fondo (terreno del primer punto del trazo menos su profundidad). Aserción que falla: las celdas del segundo trazo son las de 4 m.
+- [x] CA-H099-3: donde las bandas de dos trazos de distinta profundidad comparten celda, queda el fondo más bajo, una sola vez (regla de hoy). «Tramo sin excavar» y «no cambia nada» se calculan por trazo con su propio ancho y profundidad; un trazo de ancho 0 no cambia nada y no afecta a los demás.
+- [x] CA-H099-4: un plano con todos los trazos del mismo ancho y profundidad da la misma evaluación, el mismo comando y la misma huella que hoy (los tests existentes del evaluador, de `SessionTerrainPlanningTests` y de `TrenchFromTheRiverTests` pasan solo adaptando la construcción del plano).
+- [x] CA-H099-5: la herramienta se comporta como hoy: `Assemble` y `PlanOf` dan a todos los trazos el ancho y la profundidad actuales (lo cambia la 100b). Los tests de `Presentation.Tests` pasan sin cambiar aserciones.
 
 ## Archivos
-Producción: 5 (≤ 5), contados contra `9c472de5`.
+Producción: 5 (≤ 5), contados contra `9c472de5` y recontados al empezar contra `3b70df20b`: los mismos.
 - src/Simulation/World/Terraforming/TerraformingPlan.cs (`TerraformingStroke`; igualdad y hash)
 - src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs (`Dig` por trazo)
 - src/Presentation/Tools/TerrainPlanController.cs (`Assemble`)
 - src/Presentation/Tools/TrenchSight.cs (`PlanOf`)
 - src/Presentation/Tools/TrenchMarks.cs (el ancho de cada trazo)
-Tests: `TerraformingPlanTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `TrenchFromTheRiverTests.cs`, `CaptureTerraformingReaderTests.cs`, `SessionTerrainPlanningTests.cs`, `TerrainPlanControllerHarness.cs` y los de `TrenchMarks`/`TrenchSight` que construyan el plano.
+Tests: `TerraformingPlanTests.cs`, `TerraformingPlanEvaluatorTests.cs`, `TrenchFromTheRiverTests.cs`, `CaptureTerraformingReaderTests.cs`, `SessionTerrainPlanningTests.cs`, `TerrainPlanControllerHarness.cs`, `TrenchMarksTests.cs`, `CancelTrenchFromTheRiverTests.cs` (posterior a la ficha) y `ArchitectureTests.cs` (`TerraformingStroke` en la lista de lo que `Presentation` puede leer).
 
 ## Fuera de alcance
 - Que la herramienta guarde el valor de cada trazo y corte el trazo en curso: historia 100. Que los use: 100b.
@@ -71,10 +71,17 @@ Nada: `TerraformingPlan` no entra en el estado ni en el guardado; el comando y l
 - CA-H099-2, `CommandOf_TwoStrokesOfDifferentSize_DigsTheBandOfEachToItsOwnBottom`: `Assert.Equal() Failure: Collections differ` (el segundo trazo sale de 2 m y a 1 m: cota 1025000 en vez de 1015000).
 - CA-H099-3, `CommandOf_StrokesOfDifferentDepthThatCross_KeepTheLowestBottomOnce` (2 casos): `Collections differ`; `Evaluate_TwoStrokesAcrossAHollow_WarnsOnlyOfTheOneThatDoesNotReachIt`: `Assert.Single() Failure: The collection was empty`; `Evaluate_AStrokeWithoutWidthOrDepth_ChangesNothingAndLeavesTheOtherAsItWas` (2 casos): esperado `[NotBuildable, Buildable]`, sale `[NotBuildable, NotBuildable]`.
 - Dibujo, `TwoStrokesOfDifferentWidth_AreEachTheBandOfItsOwn` y `TheGhost_IsAsWideAsTheLastStroke`: `Collections differ` (banda de 2 m en vez de 4 m).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-27): build sin warnings y `dotnet format --verify-no-changes` limpio.
+- Rápidas (`Category!=Slow`, Debug): Simulation 10703 pasan, 0 fallan, 1 omitida; Presentation 2834 pasan, 0 fallan.
+- Lentas en Release: `World.Terraforming`, `Preview` y `Session`, 35 pasan; `Tools` de Presentation, 4 pasan.
+- Hash con río, `SimCli --seed 1 --days 1`: día 1 12:00 `1622e6deff71784a`, igual que la referencia. Se paró ahí, sin llegar a las 24:00.
+- CA-H099-4 y 5: los tests anteriores pasan cambiando solo cómo construyen el plano. `ArchitectureTests` suma `TerraformingStroke` a lo que `Presentation` puede leer.
+
+**Decisiones propias**: `TerraformingStroke` es un `readonly record struct`; el dibujo (`TrenchMarks`) y el fantasma usan ya el ancho de su trazo, con su test.
+**Deuda**: ninguna EXACTA; TD-503 y TD-511 (misma carpeta) siguen sin cumplir su disparador.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Hash igual: punto del día 1 12:00.)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Hash igual: punto del día 1 12:00.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
 - [ ] /revisar-codigo aprobado.
