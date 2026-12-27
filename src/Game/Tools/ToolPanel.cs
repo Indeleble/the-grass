@@ -33,11 +33,6 @@ public sealed record ToolPanelState(
 /// </summary>
 public partial class ToolPanel : Control, IModalDialog
 {
-    // Universal unit conversions of the two costs of a roads plan (work in milliseconds, wood in cubic centimetres).
-    private const decimal MillisecondsPerHour = 3_600_000m;
-    private const decimal CubicCentimetresPerCubicMetre = 1_000_000m;
-    private const int ShownDecimals = 1;
-
     private static readonly TextKey ConfirmKey = new("tools.action.confirm");
     private static readonly TextKey DiscardKey = new("tools.action.discard");
     private static readonly TextKey UndoKey = new("tools.action.undo");
@@ -50,7 +45,6 @@ public partial class ToolPanel : Control, IModalDialog
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
     private static readonly TextKey QueuedKey = new("tools.status.queued");
-    private static readonly TextKey OtherCostKey = new("tools.summary.cost.other");
     private static readonly TextKey DialogTitleKey = new("tools.discard.title");
     private static readonly TextKey DialogQuestionKey = new("tools.discard.question");
     private static readonly TextKey DialogConfirmKey = new("tools.discard.confirm");
@@ -71,13 +65,6 @@ public partial class ToolPanel : Control, IModalDialog
         [SubTool.Wall] = new("tools.sub.wall"),
     };
 
-    // The costs with a text of their own: the id, its text and how many base units make the unit shown.
-    private static readonly Dictionary<string, (TextKey Text, decimal UnitSize)> KnownCosts = new(StringComparer.Ordinal)
-    {
-        ["road_work"] = (new("tools.summary.cost.road_work"), MillisecondsPerHour),
-        ["road_wood"] = (new("tools.summary.cost.road_wood"), CubicCentimetresPerCubicMetre),
-    };
-
     private readonly List<(Button Button, ToolKind Tool, SubTool Sub, TextKey Name)> _subTools = [];
     private readonly List<Label> _costLines = [];
     private Control _panel = null!;
@@ -91,6 +78,7 @@ public partial class ToolPanel : Control, IModalDialog
     private Label _status = null!;
     private Control _costs = null!;
     private ToolSelector? _selector;
+    private CostTexts? _costTexts;
     private ITextCatalogue? _catalogue;
     private LanguageSubscription? _language;
     private ToolPanelState _state = ToolPanelState.Empty;
@@ -156,6 +144,7 @@ public partial class ToolPanel : Control, IModalDialog
 
         _selector = selector;
         _catalogue = catalogue;
+        _costTexts = new CostTexts(catalogue);
         _language = new LanguageSubscription(catalogue, () => _textsStale = true);
         Visible = true;
     }
@@ -289,7 +278,7 @@ public partial class ToolPanel : Control, IModalDialog
             : null;
         _status.Text = StatusText(catalogue, state, plan);
         _status.Visible = _status.Text.Length > 0;
-        ShowCosts(catalogue, costs);
+        ShowCosts(costs);
     }
 
     // The queue, then the state of the plan, then what the last confirmation gave (tools rule 8).
@@ -315,7 +304,7 @@ public partial class ToolPanel : Control, IModalDialog
         return string.Join('\n', lines);
     }
 
-    private void ShowCosts(ITextCatalogue catalogue, IReadOnlyList<CostLine> costs)
+    private void ShowCosts(IReadOnlyList<CostLine> costs)
     {
         while (_costLines.Count < costs.Count)
         {
@@ -329,19 +318,8 @@ public partial class ToolPanel : Control, IModalDialog
             _costLines[i].Visible = i < costs.Count;
             if (i < costs.Count)
             {
-                _costLines[i].Text = CostText(catalogue, costs[i]);
+                _costLines[i].Text = _costTexts!.TextOf(costs[i]);
             }
         }
-    }
-
-    private static string CostText(ITextCatalogue catalogue, CostLine cost)
-    {
-        if (!KnownCosts.TryGetValue(cost.ItemId, out var known))
-        {
-            return catalogue.Format(OtherCostKey, TextArguments.Of(("item", cost.ItemId), ("amount", cost.Amount)));
-        }
-
-        var amount = Math.Round(cost.Amount / known.UnitSize, ShownDecimals);
-        return catalogue.Format(known.Text, TextArguments.Of(("amount", amount)));
     }
 }
