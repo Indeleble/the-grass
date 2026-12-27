@@ -74,6 +74,66 @@ public class WallOptionsTests
         Assert.Equal(2 * Step, _wall.Height);
     }
 
+    // CA-H088d2b-1
+    [Fact]
+    public void AWallDoneAgain_HasTheHeightItHad_NotTheOneChosenSince()
+    {
+        Draw();
+        _wall.Raise();
+        UndoAll();
+        _wall.Raise();
+        _wall.Raise();
+        _wall.Raise();
+
+        RedoWhile(() => _plan.Strokes.Count == 0);
+        Assert.Equal(Step, _wall.Height);
+        RedoWhile(() => true);
+        Assert.Equal(2 * Step, _wall.Height);
+    }
+
+    // CA-H088d2b-1: the point taken from under a change of height that stays done.
+    [Fact]
+    public void APointSteppedBackAndDoneAgain_HasTheHeightItHad()
+    {
+        _plan.PlacePoint(5, 5);
+        _wall.Raise();
+        Assert.True(_plan.TryStepBack());
+        _wall.Raise();
+
+        _plan.Redo();
+
+        Assert.Equal(2 * Step, _wall.Height);
+    }
+
+    // CA-H088d2b-1: a stroke of one point is dropped, so finishing it empties the plan too.
+    [Fact]
+    public void UndoingTheEndOfADroppedStroke_GivesBackTheHeightItHad()
+    {
+        _plan.PlacePoint(5, 5);
+        _plan.FinishStroke();
+        _wall.Raise();
+
+        _plan.Undo();
+
+        Assert.Equal(Step, _wall.Height);
+    }
+
+    // CA-H088d2b-2
+    [Fact]
+    public void ATrenchDoneAgain_LeavesTheHeightOfTheWallAlone()
+    {
+        _ = new TrenchOptions(_plan, TrenchOptionsTests.Limits);
+        _active = SubTool.Excavate;
+        Draw();
+        UndoAll();
+        _active = SubTool.Wall;
+        _wall.Raise();
+
+        RedoWhile(() => true);
+
+        Assert.Equal(2 * Step, _wall.Height);
+    }
+
     // CA-H088d2-7
     [Fact]
     public void AWallStroke_HasNoSizeOfATrench_AndIsKeptAsALine()
@@ -138,6 +198,14 @@ public class WallOptionsTests
         _plan.PlacePoint(15, 5);
         _plan.PlacePoint(15, 15);
         _plan.FinishStroke();
+    }
+
+    private void RedoWhile(System.Func<bool> goOn)
+    {
+        while (_plan.CanRedo && goOn())
+        {
+            _plan.Redo();
+        }
     }
 
     private void UndoAll()

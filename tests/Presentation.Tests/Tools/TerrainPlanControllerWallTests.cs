@@ -40,7 +40,7 @@ public class TerrainPlanControllerWallTests
 
     // CA-H088d2-2
     [Fact]
-    public void AWallPastTheTallestOfItsMaterial_SaysItIsTooHigh()
+    public void TheReasonWallTooHigh_IsShownWithItsText()
     {
         _game.Order = TerrainHarness.Answer(WorkOrderRejections.WallTooHigh);
         DrawAWall();
@@ -56,13 +56,22 @@ public class TerrainPlanControllerWallTests
     [Fact]
     public void TheHeight_IsThatOfEveryStroke_AlsoThoseAlreadyPlaced()
     {
+        // The second stroke is over ground two metres lower, so a crown of its own would show.
+        foreach (var x in Enumerable.Range(20, 6))
+        {
+            _game.Hollow.Add((x, 30));
+        }
+
+        _game.Publish();
         DrawAWall();
         DrawAWall(z: 61);
         Wall.Raise();
 
-        var plan = Controller.Assemble()!;
+        var walls = Send().Walls.AsEnumerable().ToList();
 
-        Assert.Equal((2, Wall.Height), (plan.Strokes.Length, plan.WallHeight));
+        Assert.True(walls.Count > 1);
+        var crown = Assert.Single(walls.Select(wall => wall.FlatCrown).Distinct());
+        Assert.Equal(TerrainHarness.Ground + Wall.Height, crown!.Value.Units);
     }
 
     // CA-H088d2-3
@@ -135,23 +144,66 @@ public class TerrainPlanControllerWallTests
         Assert.Equal(sent.Fingerprint, Send().Fingerprint);
     }
 
-    // CA-H088d2-4
+    // CA-H088d2b-3: a wall has one height, so one that comes back does not join the wall of the player.
     [Fact]
-    public void ARejectedWall_JoiningAWallInTheTool_KeepsTheHeightAndSubToolOfThePlayer()
+    public void ARejectedWall_WaitsWhileThePlayerHasAWall_AndThenComesBackWithItsHeight()
     {
         DrawAWall();
         Wall.Raise();
+        var sentHeight = Wall.Height;
         Send();
         var ticket = _game.Orders.Queued.Single().Ticket;
         DrawAWall(z: 61);
         Wall.Raise();
         var height = Wall.Height;
-        _game.ChooseSubTool(SubTool.Excavate);
 
         Reject(ticket);
 
-        Assert.Equal((2, height), (_game.Plan.Strokes.Count, Wall.Height));
-        Assert.Equal(SubTool.Excavate, _game.Selector.Options(ToolKind.Terrain).SubTool);
+        Assert.Equal((1, height), (_game.Plan.Strokes.Count, Wall.Height));
+        Assert.True(_game.Plan.TryDiscard(confirmed: true));
+        Controller.Frame();
+        Assert.Equal((1, sentHeight), (_game.Plan.Strokes.Count, Wall.Height));
+    }
+
+    // CA-H088d2b-3
+    [Fact]
+    public void TwoRejectedWalls_ComeBackOneByOne_EachWithItsHeight()
+    {
+        DrawAWall();
+        Wall.Raise();
+        var first = Wall.Height;
+        Send();
+        var firstTicket = _game.Orders.Queued.Single().Ticket;
+        Wall.Raise();
+        var second = Wall.Height;
+        DrawAWall(z: 61);
+        Send();
+        var secondTicket = _game.Orders.Queued[^1].Ticket;
+
+        _game.Outcomes.Add(new CommandOutcome(firstTicket, false, WorkOrderRejections.OverlapsWorkOrder, 0));
+        Reject(secondTicket);
+
+        Assert.Equal((1, first), (_game.Plan.Strokes.Count, Wall.Height));
+        Assert.True(_game.Plan.TryDiscard(confirmed: true));
+        Controller.Frame();
+        Assert.Equal((1, second), (_game.Plan.Strokes.Count, Wall.Height));
+    }
+
+    // CA-H088d2b-1: the plan that came back, undone and done again.
+    [Fact]
+    public void ARejectedWall_UndoneAndRedone_KeepsTheHeightItWasSentWith()
+    {
+        DrawAWall();
+        Wall.Raise();
+        var height = Wall.Height;
+        Send();
+        Reject(_game.Orders.Queued.Single().Ticket);
+
+        _game.Plan.Undo();
+        Wall.Raise();
+        _game.Plan.Redo();
+
+        Assert.Equal((1, height), (_game.Plan.Strokes.Count, Wall.Height));
     }
 
     // CA-H088d2-4: of another class it waits, and recovers its height when the tool is empty.
