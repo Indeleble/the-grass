@@ -315,6 +315,58 @@ public class RoadToolInputCurveTests
         Assert.NotNull(_roads.ArmedControl);
     }
 
+    // CA-H051-3: finishing with a double click, or confirming with Enter, leaves no gesture.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FinishingOrConfirmingDropsTheGesture(bool doubleClick)
+    {
+        DrawStartInThreePoints();
+        ClickAt(30, 0);
+
+        if (doubleClick)
+        {
+            _input.Click(Anywhere, doubleClick: true);
+        }
+        else
+        {
+            _input.Confirm();
+        }
+
+        Assert.Null(_roads.ArmedControl);
+    }
+
+    // CA-H051-3: a plan that comes back does not interrupt the stroke in progress, nor its gesture (rule 8).
+    [Fact]
+    public void APlanThatComesBackKeepsTheGesture()
+    {
+        DrawStartInThreePoints();
+        ClickAt(30, 0);
+
+        _roads.Return([new PlanStroke([new Mm2(0, 50_000), new Mm2(10_000, 50_000)])]);
+
+        Assert.NotNull(_roads.ArmedControl);
+    }
+
+    // CA-H051-3: the control point joins nothing, so it is taken from however far; the end is not.
+    [Fact]
+    public void FromTooFarTheControlArmsAndTheEndDoesNot()
+    {
+        var resolved = Resolved(new Mm2(0, 0), default);
+        _input = new RoadToolInput(_selector, _roads, _ => _ground, (_, _) => resolved, curve: Limits);
+        _input.ToggleCurve();
+        _input.ToggleThreePoints();
+        _input.Click(Anywhere, doubleClick: false);
+
+        resolved = Resolved(new Mm2(30_000, 0), default) with { MustComeCloser = true };
+        _input.Click(Anywhere, doubleClick: false);
+        resolved = Resolved(new Mm2(30_000, 10_000), default) with { MustComeCloser = true };
+        _input.Click(Anywhere, doubleClick: false);
+
+        Assert.Equal(new Mm2(30_000, 0), _roads.ArmedControl);
+        Assert.Single(_roads.CurrentStroke);
+    }
+
     // CA-H051-4
     [Fact]
     public void AnArcTighterThanTheMinimumIsOpenedAndMarkedAdjusted()
