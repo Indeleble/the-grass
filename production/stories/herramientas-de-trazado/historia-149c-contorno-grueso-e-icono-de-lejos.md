@@ -15,3 +15,5 @@
 - [PREGUNTA: qué icono lleva cada clase de lejos.] La especificación solo nombra el de prohibido (no construible) y el triángulo (con aviso); faltan «ajustada», «desconocida», «en cola» y las marcas de Editar. Recomendada: icono solo en no construible y con aviso; en las demás, el contorno (continuo o discontinuo) y el texto que ya tienen.
 - La 149b: toca los mismos archivos y hay que ver primero qué se lee con la trama a escala.
 - Archivos sin contar; previsiblemente más de 5, y entonces se parte.
+
+**Decisión del usuario, 2026-12-27:** de muy lejos, icono solo en las marcas «no se puede construir» y «con aviso». Las demás llevan solo el contorno grueso. Pendiente para pasar a `Lista`: la 149b y contar los archivos.
