@@ -25,7 +25,7 @@ public sealed class CostTexts
         ["road_work"] = (new("tools.summary.cost.road_work"), MillisecondsPerHour),
         ["road_wood"] = (new("tools.summary.cost.road_wood"), CubicCentimetresPerCubicMetre),
         [TerraformingPlanEvaluator.WorkCost] = (new("tools.summary.cost.terraforming_work"), MillisecondsPerHour),
-        ["terraforming_fill"] = (new("tools.summary.cost.terraforming_fill"), CubicCentimetresPerCubicMetre),
+        [TerraformingPlanEvaluator.FillCost] = (new("tools.summary.cost.terraforming_fill"), CubicCentimetresPerCubicMetre),
         [TerraformingPlanEvaluator.StoneCost] =
             (new("tools.summary.cost.terraforming_stone"), CubicCentimetresPerCubicMetre),
     };
