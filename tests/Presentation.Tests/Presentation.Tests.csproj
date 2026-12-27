@@ -30,6 +30,7 @@
     <Compile Include="..\..\src\Game\Terrain\ITerrainView.cs" Link="Linked\ITerrainView.cs" />
     <Compile Include="..\..\src\Game\Terrain\TerrainUploader.cs" Link="Linked\TerrainUploader.cs" />
     <Compile Include="..\..\src\Game\Valley\SubstratePaletteConversion.cs" Link="Linked\SubstratePaletteConversion.cs" />
+    <Compile Include="..\..\src\Game\Valley\GreeneryLookConversion.cs" Link="Linked\GreeneryLookConversion.cs" />
     <Compile Include="..\..\src\Game\Valley\CameraDataConversion.cs" Link="Linked\CameraDataConversion.cs" />
     <Compile Include="..\..\src\Game\Valley\ControlsDataConversion.cs" Link="Linked\ControlsDataConversion.cs" />
     <Compile Include="..\..\src\Game\Valley\ClockTextGate.cs" Link="Linked\ClockTextGate.cs" />

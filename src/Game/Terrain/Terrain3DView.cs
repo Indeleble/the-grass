@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
+using TheGrass.Game.Valley;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Terrain;
@@ -61,11 +62,19 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private TerrainRenderGrid? _grid;
     // Only with a build that brings roads (story 023b-1); the shader reads its textures (story 023b-2).
     private RoadTileTextures? _roads;
-    // Only with a build that brings greenery (story 032); the shader reads it from story 032b.
+    // Only with a build that brings greenery (story 032).
     private GreeneryTextures? _greenery;
+    private TerrainGreeneryLook? _greeneryLook;
 
     /// <summary>Wraps what the writes to one region need: the engine object and its height and colour maps.</summary>
     private readonly record struct RegionImage(GodotObject Region, Image Heights, Image Colours);
+
+    /// <summary>How the next builds paint the grass; without it the greenery textures are kept but not drawn.</summary>
+    public void SetGreeneryLook(TerrainGreeneryLook look)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        _greeneryLook = look;
+    }
 
     public void Build(TerrainBuildSource source)
     {
@@ -81,10 +90,16 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         var greenery = GreeneryFor(source, roads);
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
+        var material = _terrain!.Get("material").As<GodotObject>();
         if (roads is not null)
         {
-            var material = _terrain!.Get("material").As<GodotObject>();
             TerrainRoadBinding.Bind(material, roads, source.Roads!);
+        }
+
+        if (greenery is not null && _greeneryLook is not null)
+        {
+            var regions = new Vector2I(_grid.RegionsX, _grid.RegionsZ);
+            TerrainGreeneryBinding.Bind(material, greenery, regions, _greeneryLook);
         }
 
         CreateRegions(_grid);
