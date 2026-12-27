@@ -1,0 +1,72 @@
+# Historia 089b1: Cada trazo de terreno sabe con qué se dibujó, y la cota del relleno
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Lista (tras 089b0)
+> **Capa**: Presentación
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-27 (r952: ficha nueva, primera parte de la 089b)
+
+## Contexto
+**Origen**: al rehacer la 089b salen más de 5 archivos y se parte. Zanja y relleno comparten un `ToolPlan`, y hoy el plano no sabe con qué subherramienta se dibujó cada trazo: de ahí salen M8 y M10 (`previa-r743-fichas-rejilla.md`).
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 6, 9, 18 y 19; casos límite (área menor que `area_min_m2`). **Pruebas**: CA-58, CA-19 (con el área).
+**Requisitos**: TR-trazado-010. **ADR**: ADR-0016 (aprobado), D2, D6 y D7.
+**Ensamblado**: Presentation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (`5ef472044`)
+- `ToolPlan` tiene una sola fuente de valor (`SizeStrokesWith`, `ToolPlan.cs:38`), que `TrenchOptions` pone en su constructor (`TrenchOptions.cs:39`): con Rellenar, un trazo nacería con el ancho y la profundidad de la zanja y se cortaría al cambiarlos (`ToolPlan.cs:198-208`).
+- `PlanStroke.Size` (`PlanStroke.cs:64`) viaja con el trazo al terminar, reabrir, deshacer y volver de la cola; la subherramienta, no.
+- `StrokeFinished` solo descarta trazos de un punto (`PlanHistory.cs:75-93`).
+- `PlacePoint` ya devuelve el id del motivo cuando no coloca (`ToolPlan.cs:59`).
+- `min_area_m2` (4) y `height_step_m` (0,25) están en `data/game/tools/drawing.jsonc:38,51` y en `DrawingToolBinding.cs:20,27`; el código aún no usa `MinAreaM2`.
+- `height_step_up` es RePág y `height_step_down` AvPág (`data/game/controls/controls.jsonc:167-168`).
+
+## Criterios de aceptación
+Los nombres son orientativos. El plano recibe una regla por subherramienta (de dónde sale el valor, si un cambio de valor corta el trazo y qué superficie mínima exige) y quién dice cuál está activa.
+- [ ] CA-H089b1-1 (el trazo recuerda): cada trazo guarda la subherramienta de su primer punto; la conservan terminar, reabrir, invertir, deshacer, rehacer y `Return`. Test antes (la firma compila y devuelve nulo; falla la igualdad con `SubTool.Fill`).
+- [ ] CA-H089b1-2 (una sola clase): el plano dice de qué subherramienta es; vacío, de ninguna. Con contenido de una, `PlacePoint` desde otra que también dibuja no coloca nada, no añade paso y devuelve un id de motivo propio, constante, que la [092](historia-092-mensaje-del-clic-ignorado-en-terreno.md) convertirá en texto.
+- [ ] CA-H089b1-3 (**M8, resuelto**): zanja deshecha hasta vaciar el plano; con Rellenar, el clic coloca su vértice (y lo rehacible se borra, regla 6). Si en vez del clic se rehace, vuelve la zanja como zanja, con su ancho y su profundidad.
+- [ ] CA-H089b1-4 (CA-H089b-100): un trazo de relleno no lleva el ancho ni la profundidad de la zanja, y cambiar la cota no lo corta (M4). La zanja sigue igual: los tests de `ToolPlanTests.StrokeSizes.cs` y `TrenchOptionsTests.cs` pasan sin tocar sus aserciones.
+- [ ] CA-H089b1-5 (cota inicial): el primer vértice de un plano vacío pone la cota en la del suelo bajo él, redondeada al centímetro. Es parte de ese paso: deshacerlo la quita y rehacerlo la devuelve. Las áreas siguientes del mismo plano empiezan con la cota en vigor `[PREGUNTA: aplicada la recomendada: así varias áreas quedan a ras]`.
+- [ ] CA-H089b1-6 (CA-58): desde 120,00 m, subir 3 veces da 120,75 m y bajar 3 veces vuelve a 120,00; cada cambio es un `ToolPlan.Adjust` que se deshace. Sin tope: lo imposible lo dice el evaluador.
+- [ ] CA-H089b1-7 (a qué se aplica): la cota vale para el área en curso y las siguientes; al terminar un área, la suya queda fija. `[PREGUNTA: aplicada la recomendada: igual que el ancho de la zanja, decisión del usuario del 2026-12-24]`
+- [ ] CA-H089b1-8 (teclas de la otra clase): con una zanja pendiente, subir o bajar la cota del relleno no cambia nada ni añade paso; con un relleno pendiente, tampoco ancho ni profundidad. Sin vértices, la cota no existe y subir o bajar no hace nada.
+- [ ] CA-H089b1-9 (área mínima): al terminar, por cualquier vía, un área de menos de tres vértices o de menos de `min_area_m2` se descarta sin preguntar y deshacer la recupera; con 4 m² justos se queda. La superficie es la de la 089b0: una pajarita de 200 m² se queda. El plano expone la misma pregunta («¿se conservaría?») para que la 089b2 no evalúe lo que se va a descartar.
+- [ ] CA-H089b1-10: un plano sin reglas (caminos) no cambia: sus tests pasan sin tocarlos.
+
+## Archivos
+Producción: 5 (≤ 5).
+- src/Presentation/Tools/ToolPlan.cs (regla por subherramienta, clase del plano, clic rechazado)
+- src/Presentation/Tools/PlanStroke.cs (la subherramienta del trazo y la regla)
+- src/Presentation/Tools/PlanHistory.cs (primer punto con su cota; terminar un área)
+- src/Presentation/Tools/TrenchOptions.cs (se registra solo para Excavar; no actúa sobre un relleno)
+- src/Presentation/Tools/FillOptions.cs (nuevo: la cota, sus pasos y el área mínima; recibe la altura del suelo como función y da el ancho con que la 089b3 dibuja el primer lado, `min_stroke_width_m`)
+
+Tests: `FillOptionsTests.cs` (nuevo), `ToolPlanTests.cs`, `ToolPlanTests.StrokeSizes.cs` y `TrenchOptionsTests.cs`, en `tests/Presentation.Tests/Tools/`.
+
+## Fuera de alcance
+Evaluar y confirmar (089b2), dibujar (089b3), montarlo en el valle (089b) y el texto del clic rechazado (092). En el juego no cambia nada todavía.
+
+## Deuda
+`comprobar-deuda.ps1` (r952): ninguna EXACTA ni CARPETA en `src/Presentation/Tools/`.
+
+## Qué cambia en el hash, la huella y el soak
+Nada. Sin soak.
+
+## Dependencias
+- Depende de: 089b0 (superficie). 100 y 100b, Hechas.
+- En serie con: [110](historia-110-el-plano-admite-trazos-de-pasarela.md), que también hace que el trazo recuerde su clase (`PlanStroke.cs`, `ToolPlan.cs`; quien vaya segunda reutiliza lo de la primera), y 051 y 080.
+- Desbloquea: 089b2.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no se ve hasta la 089b)
+- [ ] /revisar-codigo aprobado.
