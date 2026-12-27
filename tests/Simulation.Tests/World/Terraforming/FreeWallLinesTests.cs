@@ -87,8 +87,9 @@ public class FreeWallLinesTests
         AssertCanBeSent(lines);
     }
 
+    // Two lines, each up to the edge of the shared cell: the metres of that cell are of the first wall.
     [Fact]
-    public void Of_TwoStrokesThatCross_LeavesTheSharedCellToTheFirst()
+    public void Of_TwoStrokesThatCross_LeavesTheSharedCellToTheFirstAndPartsTheSecond()
     {
         var taken = new HashSet<CellIndex>();
 
@@ -96,9 +97,44 @@ public class FreeWallLinesTests
         var second = Of([Centre(15, 15), Centre(15, 25)], taken);
 
         Assert.Contains(Cell(15, 20), Assert.Single(first).Cells);
-        Assert.DoesNotContain(Cell(15, 20), Assert.Single(second).Cells);
-        Assert.Equal(10, second[0].Cells.Length);
+        Assert.Equal(2, second.Length);
+        Assert.Equal(Enumerable.Range(15, 5).Select(z => Cell(15, z)), second[0].Cells);
+        Assert.Equal(Enumerable.Range(21, 5).Select(z => Cell(15, z)), second[1].Cells);
+        var x = Centre(15, 15).X;
+        Assert.Equal(new WallStretch(Centre(15, 15), new Mm2(x, 20 * CellMm)), second[0].Line);
+        Assert.Equal(new WallStretch(new Mm2(x, 21 * CellMm), Centre(15, 25)), second[1].Line);
+        Assert.All(second, line => Assert.Equal(9_000, line.LengthMm));
         AssertCanBeSent([.. first, .. second]);
+    }
+
+    // Drawn again to make it longer, either way round: only the new cell, with the line inside it.
+    [Theory]
+    [InlineData(10, 21)]
+    [InlineData(21, 10)]
+    public void Of_AStrokeOverAnother_IsOnlyThePartOfItsOwnCells(int fromX, int toX)
+    {
+        var taken = new HashSet<CellIndex>();
+        Of([Centre(10, 20), Centre(20, 20)], taken);
+
+        var line = Assert.Single(Of([Centre(fromX, 20), Centre(toX, 20)], taken));
+
+        Assert.Equal([Cell(21, 20)], line.Cells);
+        Assert.Equal(CellMm / 2, line.LengthMm);
+        Mm2 edge = new(21 * CellMm, Centre(21, 20).Z);
+        Assert.Equal(
+            fromX < toX ? new WallStretch(edge, Centre(21, 20)) : new WallStretch(Centre(21, 20), edge), line.Line);
+    }
+
+    // The own cell between two of another wall that the line only grazes at a corner is still walled.
+    [Fact]
+    public void Of_AnOwnCellTheLineOnlyTouchesAtACorner_KeepsAMillimetreOfIt()
+    {
+        var taken = new HashSet<CellIndex> { Cell(19, 19), Cell(20, 20), Cell(20, 19) };
+
+        var lines = Of([Centre(19, 19), Centre(20, 20)], taken);
+
+        Assert.Equal([Cell(19, 20)], Assert.Single(lines).Cells);
+        AssertCanBeSent(lines);
     }
 
     [Fact]

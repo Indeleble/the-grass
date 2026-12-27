@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -194,6 +195,28 @@ public sealed partial class TerraformingPlanEvaluatorTests
             CostOf(evaluation, TerraformingPlanEvaluator.WorkCost),
             159L * MillisecondsPerHour,
             161L * MillisecondsPerHour);
+    }
+
+    // A wall drawn over again costs what one stroke of its whole length does, within a cell. The two walls are 1 m
+    // short of it: the strip between the centre where the first ends and the edge of the new cell is of the first.
+    [Theory]
+    [InlineData("10 20, 10 21")]
+    [InlineData("10 21 11")]
+    [InlineData("11 21 10")]
+    public void Evaluate_AFreeWallDrawnOverItself_CostsWhatItMeasuresOnce(string columnsOfEachStroke)
+    {
+        var world = new World((_, _) => Ground);
+        var strokes = columnsOfEachStroke.Split(", ").Select(columns => Stroke(
+            [.. columns.Split(' ').Select(x => Centre(int.Parse(x, CultureInfo.InvariantCulture), Row))]));
+        var once = world.Evaluate(FreeWall(2 * Metre, Stroke(Centre(10, Row), Centre(21, Row))));
+
+        var again = world.Evaluate(FreeWall(2 * Metre, [.. strokes]));
+
+        foreach (var item in new[] { "terraforming_wall:stone", TerraformingPlanEvaluator.WorkCost })
+        {
+            var (whole, cell) = (CostOf(once, item), CostOf(once, item) / 11);
+            Assert.InRange(CostOf(again, item), whole - cell, whole + cell);
+        }
     }
 
     // ADR-0016 D8: what was evaluated is what is raised.
