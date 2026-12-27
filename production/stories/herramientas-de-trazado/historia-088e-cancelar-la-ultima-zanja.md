@@ -28,7 +28,7 @@ En H3 (modo de validación, sin colonos) **sí se puede cancelar una zanja confi
 
 ## Criterios de aceptación
 - [x] `TerrainOrderCancel` recuerda el último encargo confirmado y aceptado: solo su `ResultValue`. Test antes que la implementación (aserción que falla: tras una confirmación aceptada, `CanCancel` sigue en `false`). — `AnAcceptedConfirmation_CanBeCancelled`, `TheLastAcceptedConfirmation_IsTheOneCancelled`, `ARejectedConfirmation_LeavesTheOneAcceptedBefore`
-- [x] `CanCancel` es `true` mientras ese encargo salga como sin terminar en la publicación más reciente, y `false` si ya no sale así, no hay encargo o ya se pidió cancelar. La publicación no distingue el cierre: en ese paso el dueño rechaza. — `AnOrderThatIsNoLongerUnfinished_CannotBeCancelled`, `WithNothingConfirmed_ThereIsNothingToCancel`, `Cancel_SendsOneCommandWithAToolIdOfItsOwn`
+- [x] `CanCancel` es `true` mientras ese encargo salga como sin terminar en la publicación más reciente, y `false` si ya no sale así, no hay encargo, ya se pidió cancelar o hay otra confirmación revalidándose o en cola (regla 6: ese ya no es el último; si se rechaza, vuelve a `true`). — `WithAnotherOrderQueued_…`, `WhileAConfirmationIsRevalidated_…` La publicación no distingue el cierre: en ese paso el dueño rechaza. — `AnOrderThatIsNoLongerUnfinished_CannotBeCancelled`, `WithNothingConfirmed_ThereIsNothingToCancel`, `Cancel_SendsOneCommandWithAToolIdOfItsOwn`
 - [x] `Cancel()` envía exactamente un `CancelWorkOrderCommand` por `OrderTracker` con un id de herramienta propio (`terrain_cancel`), nombrando ese encargo, y deja `CanCancel` en `false`; si no se puede cancelar, no envía nada. — `Cancel_SendsOneCommandWithAToolIdOfItsOwn`
 - [x] Un rechazo del dueño deja en el estado de `TerrainToolFeed` la clave `tools.cancel.rejected` (en `en` y `es`) hasta la siguiente confirmación o el siguiente cambio del plano. — `ARejectedCancel_IsSaidInTheStatus`, `TheRejectionOfACancel_GoesWithTheNext…` (2), `TheTextOfARejectedCancel_IsInEachLanguage`
 - [x] `TerrainToolFeed` expone `CanCancel` y `Cancel` con la herramienta abierta (`false` y nada con ella cerrada), y `Frame` devuelve `true` cuando cambia `CanCancel` o el rechazo aunque el plano no cambie. — `WithTheToolClosed_NothingIsCancelled`, `ARejectedCancel_IsSaidInTheStatus`
@@ -76,7 +76,12 @@ El de cruce (`CancelTrenchFromTheRiverTests`) es de caracterización: no tiene f
 - `dotnet format --verify-no-changes`: sin cambios. `comprobar-premisas`: sin hallazgos. Sin cambios en `src/Simulation` ni en datos que entren en el hash: sin soak.
 - Tras el último commit de tests (usings y un comentario): los 12 de `TerrainOrderCancel` y el de cruce, en verde.
 
+**Arreglos de la previa (M1 y m1)**, 2026-12-27:
+- Fallo inicial: 3 de 15 en `TerrainOrderCancelTests`. Los dos de M1, `Assert.DoesNotContain() Failure` (se enviaba `CancelWorkOrderCommand`); el de m1, `Expected: tools.terrain_reason.overlaps_work_order · Actual: tools.cancel.rejected`.
+- Verde final: `FullyQualifiedName~Presentation.Tests.Tools`, 924 de 924.
+
 **Decisiones propias**:
+- El rechazo de una cancelación pedida antes de la última confirmación no se muestra nunca.
 - Con la cancelación ya pedida, `CanCancel` sigue en `false` aunque el dueño la rechace (no hay reintento; el único motivo de rechazo es que ya no se puede).
 - El rechazo de la cancelación tiene preferencia en `Status` sobre lo que diga la última confirmación, y se quita al pulsar «Confirmar» aunque no se envíe nada.
 - Textos: «Not cancelled: that work can no longer be cancelled» / «No cancelado: esa obra ya no se puede cancelar».
