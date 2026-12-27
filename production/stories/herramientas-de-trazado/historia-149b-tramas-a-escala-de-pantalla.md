@@ -1,7 +1,7 @@
 # Historia 149b: De lejos, las tramas, los contornos y la silueta no encogen
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación · **Tipo**: Visual (con test de la silueta) · **Estimación**: M
 > **Origen**: partida de la [149](historia-149-patrones-a-escala-de-pantalla.md)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), «Requisitos visuales y sonoros», «Patrones a escala de pantalla» y «Validez sin depender del color»
@@ -19,7 +19,7 @@ Los bordes de las piezas y los trazos de la silueta siguen siendo líneas de 1 p
 
 ## Criterios de aceptación
 **Con test**
-- [ ] CA-H149b-1: con las mismas marcas, `PlanSilhouette` vuelve a dar guiones cuando cambia la escala, con guion y hueco multiplicados por `f`; con las mismas marcas y la misma escala no los rehace.
+- [x] CA-H149b-1: con las mismas marcas, `PlanSilhouette` vuelve a dar guiones cuando cambia la escala, con guion y hueco multiplicados por `f`; con las mismas marcas y la misma escala no los rehace. — `PlanSilhouetteTests`
 
 **Con captura** (semilla 1; a unos 20 m, 150 m y 1000 m)
 - [ ] CA-H149b-2: un relleno de Terreno sin confirmar, de al menos 40 m de lado, con parte ajustada y parte no construible: a las tres distancias se distinguen el rayado de una dirección del cruzado, sin parpadeo ni tinte liso. Un camino estrecho a 1000 m no entra: lo cubre la 149c.
@@ -37,11 +37,13 @@ Los bordes de las piezas y los trazos de la silueta siguen siendo líneas de 1 p
 ## Fuera de alcance
 - Contorno grueso e icono (149c). Chevrones y rellenos de corte, aún sin dibujar.
 
-## Archivos (4 de producción)
+## Archivos (6 de producción)
 - `src/Game/Tools/PlanMaterials.cs`
 - `src/Game/Tools/PlanDrawing.cs`
 - `src/Game/Tools/RoadEditMarksDrawing.cs`
 - `src/Presentation/Tools/PlanSilhouette.cs`
+- `src/Game/Tools/ViewScreenScale.cs` (nuevo: el cálculo de la escala desde la cámara, que estaba dentro de `QueuedPlanMarks`)
+- `src/Game/Tools/QueuedPlanMarks.cs` (usa `ViewScreenScale`; sin cambio de comportamiento)
 - Tests: `tests/Presentation.Tests/Visual/PlanSilhouetteTests.cs`.
 
 ## Dependencias
@@ -52,10 +54,30 @@ Los bordes de las piezas y los trazos de la silueta siguen siendo líneas de 1 p
 **Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanSilhouetteTests" -m:1`, con la firma que acepta la escala y no la usa:
 - `AnotherScale_CutsTheSameMarksAgain_WithDashAndGapMultiplied`: `Assert.True() Failure · Expected: True · Actual: False`.
 - 18 pasan, 1 falla (los otros dos casos nuevos son guardas: ya se cumplen sin implementación).
-**Verde final**: —
+**Verde final** (2026-12-27): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: `Presentation` 3007 pasan, `Simulation` 10730 pasan y 1 omitido, 0 fallan. Lentas en Release: `Presentation` `Tools` 4 pasan. Build sin warnings y `dotnet format --verify-no-changes` limpio. Sin cambios en `data/` ni en la simulación.
+
+**Capturas** (2026-12-27, semilla 1, jugando con el MCP, ventana de 1152 × 648, en `production/informes/evidencias/herramientas-de-trazado-149b/`; **pendientes de revisión del usuario**). El trazado es un camino de unos 200 m con un codo ajustado.
+- `01-trazado-20m.png`: a 20 m, guiones de la silueta de 0,5 m y rayado del codo como antes.
+- `02-trazado-150m.png` y `03-trazado-1100m.png`: **qué mirar**: si la silueta se lee discontinua. A 1100 m es de 1 px y en el tramo inferior cuesta verla. El codo ajustado mide pocos metros y su rayado apenas se aprecia de lejos. La silueta sube con la escala y, con la cámara inclinada, se ve algo desplazada del eje.
+- `04-editar-20m-borrar.png` y `07-editar-20m-seleccionado.png`: tramo marcado para borrar y tramo seleccionado a 20 m.
+- `05-editar-150m.png` y `06-editar-1100m.png`: contornos de los dos a 150 y 1100 m; a 150 m se ve el rayado.
+- `08-pendiente-desde-terreno-1100m.png`: con la herramienta Terreno abierta, el texto «pendiente» entero sobre su punto.
+- A 648 px de alto el escalón a 1100 m es 32.
+
+**Pendiente, CA-H149b-2**: hoy ninguna herramienta dibuja un relleno de Terreno (solo Excavar traza; Rellenar llega con las historias 089b3 y 089b), así que no hay un área de 40 m que capturar, y tampoco se ha capturado el rayado cruzado. Destino propuesto a la principal: la captura a 20, 150 y 1000 m pasa a la [089b](historia-089b-rellenar-un-area-en-el-valle.md). El código ya la cubre: la escala va en los materiales de `PlanDrawing`, comunes a todo plano.
+
+**Sin captura**: la altura sobre el suelo en proporción a la escala no se ha visto sobre terreno convexo (el trazado va por llano).
+
+**Decisiones propias**:
+- La altura de los contornos y de la silueta se multiplica por `f`; los rellenos y las tramas no suben.
+- Los contornos de una capa vacía no se rehacen, ni la silueta sin partes ajustadas.
+- `PlanDrawing` (unas 320 líneas) y `RoadEditMarksDrawing` (unas 380, ya pasaba de 300) superan el tamaño orientativo: separar `Layer` sería un séptimo archivo de producción. [PREGUNTA: aplicada la recomendada — no se parte en esta historia.]
 
 ## Revisión de código
-—
+Repaso propio de la sesión (2026-12-27, sin subagente); no sustituye a la revisión independiente previa a la integración.
+- `comprobar-premisas` sin hallazgos; `comprobar-deuda` sin deuda en los archivos de la rama; el `using` sin uso de `QueuedPlanMarks` se ha quitado.
+- CA-H149b-6: las mallas solo se rehacen al cambiar de escalón; en el fotograma, el rayo de `TerrainPicker` no reserva memoria. Plano, fantasma, marcas de Editar y cola calculan la escala con `ViewScreenScale`.
+- `src/Simulation` sin cambios.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

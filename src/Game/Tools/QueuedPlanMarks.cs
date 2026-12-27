@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Presentation.Text;
-using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
