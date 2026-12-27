@@ -45,7 +45,7 @@ Nada: solo presentación.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)
 **Verde final** (r951, 2026-12-27): `dotnet build` 0 avisos y 0 errores; `dotnet format --verify-no-changes` sin cambios; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1 --blame-hang-timeout 30m`: Presentation 2986 correctas, Simulation 10725 correctas y 1 omitida. Sin lentas: no cambia `data/` ni nada que entre en ellas. Ningún test tocado.
 
-**Líneas** (recuento al empezar: `ValleyView.cs` 431, `TerrainToolNode.cs` 341): quedan 284 y 293; `ValleyTools.cs` 207 y `TrenchOverlay.cs` 99.
+**Líneas** (recuento al empezar: `ValleyView.cs` 431, `TerrainToolNode.cs` 341): quedan 282 y 292; `ValleyTools.cs` 206 y `TrenchOverlay.cs` 99. Los `using` que dejó sin uso el reparto, quitados después (build y formato limpios).
 
 **Jugado con el MCP** (capturas en `production/informes/evidencias/herramientas-de-trazado-097/`): zanja sin confirmar con banda, fantasma, etiqueta y coste; ancho y profundidad con las teclas; deshacer, rehacer y Enter; marca «En cola»; aviso de «tramo sin excavar»; descartar con su diálogo; plano de caminos y panel. La zanja y el plano de caminos se compararon con los mismos pasos sobre los dos nodos originales (`5ef472044`): se ven igual.
 
