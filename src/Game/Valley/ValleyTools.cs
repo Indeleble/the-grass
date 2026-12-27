@@ -111,12 +111,13 @@ internal sealed class ValleyTools
 
     // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The
     // queries of the plan run in the worker of the valley. In a pause, a region the tool declares is published between
-    // steps, without waiting for a step (story 018): that is the view the tap wraps.
+    // steps, without waiting for a step (story 018): that is the view the tap wraps. The roads feed reads through the
+    // terrain one, not from the tap: without that link the terrain tool never gets a publication.
     private RoadToolFeed RoadToolFeedOf(CaptureBuilder capture)
     {
         var world = _game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(_worker) };
         var controller = new RoadPlanController(RoadsPlan, capture, new OrderTracker(_game.Session.PlayerInbox), world);
-        return new RoadToolFeed(_networkTap, capture, controller, _edit, () => Selector.ActiveSubTool);
+        return new RoadToolFeed(_terrainFeed, capture, controller, _edit, () => Selector.ActiveSubTool);
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
