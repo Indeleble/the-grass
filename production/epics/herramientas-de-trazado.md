@@ -242,7 +242,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | 146 | [La huella de un camino construido sin encargo](../stories/herramientas-de-trazado/historia-146-la-huella-de-un-camino-construido-sin-encargo.md) | Simulation | Lógica | Hecha | — |
 | 133 | [En Editar, borrar lo seleccionado](../stories/herramientas-de-trazado/historia-133-editar-borrar-lo-seleccionado.md) | Presentation | Lógica | Implementada | 131, 137, 144, 079 |
 | 139 | [Datos de Editar: radio y Supr](../stories/herramientas-de-trazado/historia-139-datos-de-editar.md) | Content | Datos | Hecha | — |
-| 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Lista | 133, 139 |
+| 140 | [El clic, Supr y lo que hay que dibujar](../stories/herramientas-de-trazado/historia-140-editar-cursor-supr-y-lo-que-se-dibuja.md) | Presentation | Lógica | Implementada | 133, 139 |
 | 141 | [Editar en el valle](../stories/herramientas-de-trazado/historia-141-editar-en-el-valle.md) | Game | UI | Bloqueada (140, 145, 148) | 140, 145, 148 |
 | 145 | [El panel con las marcas de borrar](../stories/herramientas-de-trazado/historia-145-el-panel-con-las-marcas-de-borrar.md) | Presentation | Lógica | Lista | 133, 147 |
 | 142 | [Confirmar el borrado desde el panel](../stories/herramientas-de-trazado/historia-142-confirmar-el-borrado-desde-el-panel.md) | Game | UI | Bloqueada (141, 143) | 141, 143 |
