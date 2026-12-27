@@ -116,7 +116,7 @@ msgstr "Turned down: the plan no longer comes out as you saw it, because the gro
 
 #. Why an order that erases roads was turned down; nothing of it was erased.
 msgid "tools.rejected.erase.no_such_target"
-msgstr "Turned down: something you wanted to delete is no longer there"
+msgstr "Turned down: something you wanted to delete has changed or is no longer there"
 
 msgid "tools.rejected.erase.not_editable"
 msgstr "Turned down: something you wanted to delete cannot be removed now"

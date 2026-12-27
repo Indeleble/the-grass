@@ -68,9 +68,16 @@ public sealed class RoadToolSession
     private void DropStaleDiscard()
     {
         var discardable = _feed.Discardable;
-        if (discardable != _discardable)
+        if (discardable == _discardable)
         {
-            _discardable = discardable;
+            return;
+        }
+
+        _discardable = discardable;
+
+        // The dialog is shared: while another tool rules, the question on it is that tool's.
+        if (_selector.Active == ToolKind.Roads)
+        {
             _panel.CloseDiscard();
         }
     }

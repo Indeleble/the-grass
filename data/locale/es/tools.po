@@ -116,7 +116,7 @@ msgstr "Rechazado: el plano ya no sale como lo viste, porque cambió el terreno 
 
 #. Why an order that erases roads was turned down; nothing of it was erased.
 msgid "tools.rejected.erase.no_such_target"
-msgstr "Rechazado: algo de lo que querías borrar ya no existe"
+msgstr "Rechazado: algo de lo que querías borrar ha cambiado o ya no existe"
 
 msgid "tools.rejected.erase.not_editable"
 msgstr "Rechazado: algo de lo que querías borrar no se puede quitar ahora"
