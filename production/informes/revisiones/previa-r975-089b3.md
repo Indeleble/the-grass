@@ -3,10 +3,10 @@
 Revisor: r977, solo lectura, 2026-12-27. Diff `main...sesion/r975-089b3`, punta `3f6c9a797`. Sin compilar ni pasar tests: build, formato y rápidas son los que declara la ficha. Pasados sin modelo: `comprobar-historia.ps1`, `comprobar-deuda.ps1` y `comprobar-premisas.ps1` (copia del worktree de r975), los tres sin hallazgos.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 0 (aparte de los dos hallazgos, que se arreglan en la rama)
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 0 (aparte del hallazgo 3, que se arregla en la rama)
 
-Los dos son menores. La zanja no cambia y no he encontrado ninguna excepción posible.
+Los dos hallazgos iniciales están cerrados; queda el 3, solo de la ficha (ver «Repaso»). La zanja no cambia y no he encontrado ninguna excepción posible.
 
 ## Hallazgos
 1. **Menor. Con dos vértices, lo trazado puede desaparecer entero** (`src/Presentation/Tools/TrenchMarks.cs`, `Ghost`; `src/Presentation/Tools/TrenchSight.cs`, `TakeDrawing`).
@@ -17,6 +17,15 @@ Los dos son menores. La zanja no cambia y no he encontrado ninguna excepción po
 2. **Menor. Comentario de test que ya no es cierto** (`tests/Presentation.Tests/Tools/TrenchSightTests.cs`, sobre `WithAnotherSubTool_TheGhostGoes`).
    - Dice «the ghost is only of the excavation», y desde esta historia también hay fantasma al rellenar. Lo que prueba es que el de una zanja se va con otra subherramienta.
    - **Arreglo**: corregir el comentario.
+
+## Repaso (r978, solo lectura, 2026-12-27; `483076616` y `7262e0531`)
+Leído el diff desde `3f6c9a797`, sin compilar ni pasar tests.
+- **Hallazgo 1: cerrado.** Con dos vértices o más y sin nada cubierto, `Ghost` da la banda del ancho mínimo por los puntos puestos (`TracedSides`). También sin cursor, si `WouldKeep` deja el área fuera del dibujo; si se conserva, siguen sus piezas y no se dibuja dos veces. Con un vértice y el cursor encima sigue vacío (CA-4). La zanja no cambia. Los tests van en el commit anterior al arreglo.
+- **Hallazgo 2: cerrado.** El comentario dice ya lo que prueba el test.
+3. **Menor, abierto. La ficha no recoge el arreglo** (`production/stories/herramientas-de-trazado/historia-089b3-el-area-a-rellenar-se-dibuja.md`).
+   - CA-4 cita `AGhostThatCoversNothing…`, que ya no existe, y no dice qué se ve con dos vértices que no cubren nada.
+   - «Verde final» es anterior a los dos commits: ni la ficha ni los commits declaran que los tests pasen tras el arreglo.
+   - **Arreglo**: citar en CA-4 `AGhostOfOneVertexThatCoversNothing_IsEmpty`, `AGhostOfTwoVerticesThatCoversNothing…` y `WithoutCursor_AnAreaOfTwoVertices…`, y anotar el resultado de build y tests de Presentation sobre `7262e0531`. Sin cambios de código; con eso la rama queda aprobada.
 
 ## Comprobado al leer
 - **CA-1 y CA-2**: las piezas salen de `SimplePieces` con la clase de su parte. Los cortes interiores se recorren en sentidos opuestos y no entran en `Border`; el hueco queda fuera.
