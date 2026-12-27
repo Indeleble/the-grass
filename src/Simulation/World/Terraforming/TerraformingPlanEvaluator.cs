@@ -25,6 +25,9 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     /// <summary>The rock cut, which comes out as stone, in cm³.</summary>
     public const string StoneCost = "terraforming_stone";
 
+    /// <summary>The earth an area to fill needs, in cm³, whatever substrate it turns out to be.</summary>
+    public const string FillCost = "terraforming_fill";
+
     /// <summary>A warning: part of the band is already at the bottom or below, and is left as it is. Its parameter
     /// is that surface in m².</summary>
     public const string SegmentNotExcavated = "segment_not_excavated";
@@ -175,6 +178,11 @@ internal sealed class TrenchPlan
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(terrain);
+
+        if (plan.Action == TerraformingAction.Fill && plan.Form == TerraformingForm.Area)
+        {
+            return new([], []);
+        }
 
         // [PREGUNTA: aplicada la recomendada — the other actions and forms come with their own stories (089a,
         // 088d); until then the tools draw only trenches]

@@ -1,11 +1,11 @@
 # Historia 089a: Evaluador del relleno por área
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r946-089a
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r723, previa r724: tierra del relleno sin sustrato, marcada)
 
@@ -53,7 +53,9 @@ Nada en el estado. Sin soak.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerraformingPlanEvaluatorTests" -m:1`, con la rama `Fill` + `Area` devolviendo un área vacía: 10 fallan, 56 pasan. Entre ellos:
+- `CommandOf_AnAreaAt99And100And101FilledTo100_ChangesOnlyTheOneAt99`: `Assert.Equal() Failure: Collections differ … Expected: [CellIndex { Value = 1162 }, …] Actual: []`.
+- `Evaluate_AFillACentimetreOverTheGround_CostsTheWorkAndTheEarthItNeeds`: `Expected: Buildable Actual: NotBuildable`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
