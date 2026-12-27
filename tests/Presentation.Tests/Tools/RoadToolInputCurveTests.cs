@@ -175,7 +175,8 @@ public class RoadToolInputCurveTests
     {
         DrawEastThenCurve();
 
-        ClickAt(21, 0.5f);
+        // Almost straight on, so that the minimum radius does not move the end farther.
+        ClickAt(21.5f, 0.05f);
 
         Assert.Equal(2, _roads.CurrentStroke.Count);
     }
