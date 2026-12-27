@@ -2,7 +2,8 @@ using TheGrass.Presentation.Text;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>What the panel shows of the plan of one tool; the session turns it into the state of the panel.</summary>
+/// <summary>What the panel shows of the plan of one tool, or of its marks; the session turns it into the state of the
+/// panel.</summary>
 public sealed record PanelPlanState(
     PlanSummary? Summary, bool IsCalculating, bool HasPlan, bool CanUndo, bool CanRedo)
 {

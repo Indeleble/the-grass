@@ -12,7 +12,7 @@ namespace TheGrass.Presentation.Tools;
 /// <summary>
 /// The roads tool between the valley and the publication (story 018b-1b): every publication the valley takes reaches
 /// the replica of the tool first, the region of the open tool is added to the interest of the valley, and the plan, its
-/// answer and what the panel shows are worked out once per frame. No engine types: the session of the valley only
+/// answer and what the panel shows, of the plan or of the marks of Edit, are worked out once per frame. No engine types: the session of the valley only
 /// hands its results to the nodes. It belongs to the view thread.
 /// </summary>
 public sealed class RoadToolFeed : ISimulationView
