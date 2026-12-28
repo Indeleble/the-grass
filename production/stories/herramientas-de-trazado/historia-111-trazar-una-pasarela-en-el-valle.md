@@ -9,6 +9,7 @@
 - [ ] Con la subherramienta Pasarela, el clic y Enter dibujan y confirman un trazo de pasarela. Test antes.
 - [ ] El imán engancha también con Pasarela. Test antes.
 - [ ] `controls.jsonc`: el perfil `roads_footbridge` incluye el contexto `draw`.
+- [ ] Un trazo de pasarela tiene dos puntos y es recto: el segundo clic lo termina y no admite curvas (interfaz, regla 11: «se marcan sus dos extremos con dos clics»). La 110 solo da altura a los dos extremos, así que un punto intermedio quedaría a ras del suelo. Test antes.
 - [ ] Captura (la revisa el usuario), con semilla: el plano de una pasarela sobre un cauce, antes de confirmar.
 
 ## [PREGUNTA: aplicada la recomendada]
