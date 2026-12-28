@@ -83,6 +83,10 @@ public sealed class PublishedEarthworks : SharedSnapshot, ISurplusForecast
 
     public long StockpileCapacityCm3 { get; }
 
+    /// <summary>The shapes drawn of what is dug, order by order by ascending id; those of ended orders stay.
+    /// </summary>
+    public ImmutableArray<ExcavationShape> Excavations { get; init; } = [];
+
     /// <summary>The stockpiles, then the storages, that have a cell in the footprint.</summary>
     public IReadOnlyList<ClearingStore> StoresOn(IReadOnlyCollection<CellIndex> footprint)
     {

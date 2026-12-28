@@ -254,6 +254,10 @@ public sealed partial class WorkOrders : IWorkOrderSites
         return at == published.Length;
     }
 
+    /// <summary>Whether the shapes to publish are those already published.</summary>
+    internal bool StillPublishesExcavations(ImmutableArray<ExcavationShape> published) =>
+        throw new NotImplementedException();
+
     private bool IsPublished(int row) => !IsEnded(row) || _roadGroups[row] != 0;
 
     private PublishedWorkOrder Published(int row)

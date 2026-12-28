@@ -1,7 +1,8 @@
 # Historia 002: El plano rellena la forma y la publicación la conserva
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: `sesion/r1093-forma-excavada` · **Última actualización**: 2026-12-28
 > **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017, ADR-0010 (aprobados; notas del 2026-12-28)
 > **Spike**: `prototypes/spike-suavizado-terrain3d/INFORME.md`, fila 2.
@@ -17,6 +18,13 @@
 
 ## Dependencias
 001.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ExcavationPublicationTests|FullyQualifiedName~TerraformingPlanEvaluatorTests.CommandOf"`, con firmas vacías):
+- `CommandOf_TwoTrenchStrokes_…`: `Assert.Collection() Failure · Expected count: 2 · Actual count: 0`.
+- `Publish_AFinishedOrder_KeepsItsShapes`: `Assert.Equal() Failure: Collections differ · Actual: []`.
+- `Publish_AfterAChangeOfSomethingElse_…`: `Assert.False() Failure`.
+- `Publish_WithoutChanges_…`: `System.NotImplementedException` en `StillPublishesExcavations`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
