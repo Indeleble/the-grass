@@ -32,11 +32,6 @@ public sealed class WaterKernelCoefficients
     // Water units of depth in one unit of elevation (0.1 mm): 0.1 L over a cell is 0.025 mm of sheet.
     public const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
 
-    // The θ diffusion counts a neighbour face when the deeper of the two sheets is at most this many times the other
-    // (story 059): a river that turns at every cell is not mixed with the still water of its banks. A
-    // technical value of the scheme, not of design.
-    public const int AlikeSheetRatio = 2;
-
     // The θ diffusion reads the old flow of the face before, one cell beyond the one water can cross in a
     // substep, and that flow may be left from before the refresh: two cells even with a period of one (D103).
     public const int MinActivationReachCells = 2;

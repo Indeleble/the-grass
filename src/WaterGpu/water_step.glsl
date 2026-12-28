@@ -50,7 +50,6 @@ layout(set = 1, binding = 0, std430) restrict readonly buffer Coefficients
     int donor_share;
     int remainder_scale;
     int activation_reach;
-    int alike_sheet_ratio;
     float substep_seconds;
     float theta;
     float friction_factor;
@@ -135,32 +134,36 @@ float cube_root(float value)
     return scale * pow(value, 1.0 / 3.0);
 }
 
-// SurfaceFlux.DepthUnits: the sheet over the face between two cells.
-int sheet_units(uint from, uint to)
+// FaceMoves.LeavingSideways: what leaves a cell through its two faces across a direction, less what comes in.
+float leaving_sideways(uint cell, uint direction)
 {
-    return max(bed[from] + water_now[from], bed[to] + water_now[to]) - max(bed[from], bed[to]);
+    uint across = 1u - direction;
+    bool is_first = across == 0u ? cell % uint(k.width) == 0u : cell < uint(k.width);
+    uint previous = cell - (across == 0u ? 1u : uint(k.width));
+    float entering = is_first ? 0.0 : flow_now[previous * 2u + across];
+    return flow_now[cell * 2u + across] - entering;
 }
 
-// FaceMoves.Alike. A sheet times the ratio fits an int: it would take one of 26 km not to.
-bool alike(int neighbour_units, int own_units)
+// FaceMoves.PushesUpABank: the diffusion never takes water out of a cell whose surface is not above the bed of the
+// other.
+bool pushes_up_a_bank(float push, uint cell, uint other)
 {
-    return neighbour_units <= own_units * k.alike_sheet_ratio && neighbour_units * k.alike_sheet_ratio >= own_units;
+    return push > 0.0 ? bed[cell] + water_now[cell] <= bed[other] : bed[other] + water_now[other] <= bed[cell];
 }
 
-// FaceMoves.NeighbourFlow: the mean old flow of the faces before and after this one, each if its sheet is like the
-// one of this face; if not, and at a border, its own.
-float neighbour_flow(uint cell, uint other, uint direction, int depth_units)
+// FaceMoves.NeighbourFlow: the flow the diffusion mixes with the old one of the face, each neighbour face with what
+// its cell sends sideways; at a border, its own.
+float neighbour_flow(uint cell, uint other, uint direction)
 {
     uint face = cell * 2u + direction;
     float own = flow_now[face];
     uint stride = direction == 0u ? 1u : uint(k.width);
     uint along = direction == 0u ? cell % uint(k.width) : cell / uint(k.width);
     uint span = direction == 0u ? uint(k.width) : uint(k.height);
-    float before = along > 0u && alike(sheet_units(cell - stride, cell), depth_units)
-        ? flow_now[(cell - stride) * 2u + direction] : own;
-    float after = along + 2u < span && alike(sheet_units(other, other + stride), depth_units)
-        ? flow_now[other * 2u + direction] : own;
-    return 0.5 * (before + after);
+    float before = along > 0u ? flow_now[(cell - stride) * 2u + direction] - leaving_sideways(cell, direction) : own;
+    float after = along + 2u < span ? flow_now[other * 2u + direction] + leaving_sideways(other, direction) : own;
+    float push = 0.5 * (before + after) - own;
+    return pushes_up_a_bank(push, cell, other) ? own : own + push;
 }
 
 // SurfaceFlux.Move with Flow and Transport, from the first side (west or north) to the second. The differences
@@ -184,7 +187,7 @@ void move_face(uint cell, uint other, uint direction)
     precise float depth = float(depth_units) * k.unit_depth_metres;
     precise float slope = float(surface_to - surface_from) * k.unit_depth_metres / k.cell_side_metres;
     float old_flow = flow_now[face];
-    precise float carried = k.theta * old_flow + (1.0 - k.theta) * neighbour_flow(cell, other, direction, depth_units);
+    precise float carried = k.theta * old_flow + (1.0 - k.theta) * neighbour_flow(cell, other, direction);
     precise float driven = carried - k.gravity * depth * k.substep_seconds * slope;
     precise float friction = k.friction_factor * abs(old_flow) / (depth * depth * cube_root(depth));
     precise float flow = driven / (1.0 + friction);

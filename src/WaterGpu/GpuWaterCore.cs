@@ -199,7 +199,7 @@ internal sealed class GpuWaterCore : IDisposable
         [
             _shape.WidthCells, _shape.HeightCells, _shape.ChunkSideCells, _shape.ChunksX, _shape.ChunksZ,
             kernel.FilmUnits, WaterKernelCoefficients.DonorShare, WaterKernelCoefficients.RemainderScale,
-            kernel.ActivationReachCells, WaterKernelCoefficients.AlikeSheetRatio,
+            kernel.ActivationReachCells,
         ];
         float[] floats =
         [
