@@ -37,10 +37,11 @@ Está implementada en CPU y GPU, sin excepciones. Arregla el río, pero **vacía
 
 ## Tercera decisión: con qué se juzga la tormenta (spike del 2026-12-28)
 El spike pedido (`prototypes/spike-difusion-recodos/INFORME.md`) probó cinco reglas y **ninguna cumple todo**. El código de la rama no ha cambiado: sigue la opción A.
-- **K3, la más cercana,** cumple lo que cumple la A y además la balsa llena; falla la tormenta y la recesión igual que ella.
+- **K3, la más cercana con los criterios de hoy,** cumple lo que cumple la A y además la balsa llena; falla la tormenta y la recesión igual que ella.
+- **K2** cumple todo lo del río, la zanja y la balsa. Falla la tormenta y la recesión por más, comparada con celdas de 0,5 m; comparada con el mismo cálculo a 2 m, casi coincide (IoU 0,984 y 0,998, agua −0,6 %).
 - **La causa supuesta de ese fallo es falsa:** con todas las reglas medidas, también sin difusión, los charcos conservan su agua. La diferencia sale de comparar celdas de 2 m con celdas de 0,5 m, y la regla anterior la compensaba con el mismo freno que desborda el río. Corrige lo que se dice abajo de los charcos.
 
-[PREGUNTA] ¿Se juzgan la tormenta y la recesión contra la 2D de 2 m y se implementa K3 (recomendado)? Antes hay que medir K3 con esa vara: retiene un 21 % más de agua que ella a las 3 h.
+[PREGUNTA] ¿Se juzgan la tormenta y la recesión contra la 2D de 2 m y se implementa K2 (recomendado)? Tras una lluvia fuerte, el agua del cauce y la llanura se iría antes que en el cálculo fino. Falta medir K2 en GPU, su coste y los embalses hondos de S-7g.
 
 ## Segunda decisión: el agua quieta
 **Respondida (usuario, 2026-12-28):** spike corto; resultado, arriba.

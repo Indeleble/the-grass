@@ -1,7 +1,7 @@
 # Spike: difusión del agua en recodos y agua quieta
 
 > **Pregunta**: ¿qué regla de difusión calma el agua quieta sin frenar el río en los recodos ni subirlo a sus orillas? · **Fecha**: 2026-12-28 · **Sesión**: r1065 · **Historia**: `production/stories/hidrologia/historia-059-el-rio-no-sube-a-sus-orillas.md` · **ADR**: ADR-0001 (nota del 2026-12-04)
-> **Veredicto**: PARCIAL. Ninguna candidata cumple todo. K3 es la que más se acerca: mejora a la opción A y falla solo la tormenta y la recesión.
+> **Veredicto**: PARCIAL. Ninguna candidata cumple todo. Con estos criterios la más cercana es K3; si la referencia pasa a ser la 2D de 2 m, la mejor es K2.
 > **Decidido por**: el usuario encargó el spike (2026-12-28).
 
 ## Criterios (fijados antes de medir)
@@ -57,12 +57,12 @@ Gemela de CPU en Release (C1 a C4) y banco de S-7g en CPU (C5 a C8). En negrita,
 - **C4:** de `FlatSheetStabilityTests` se han pasado los tres casos de 32 × 32 en cota 0, no los ocho.
 - **C9 y C10 sin medir:** ninguna regla pasa a implementarse. La opción 2 de la historia, parecida a K3, costaba un 13 % más en CPU.
 
-**Valle `development`, caudal base de primavera, paso 1.200** (orillas de 0,498 m):
+**Valle `development`, caudal base de primavera, paso 1.440, un día** (orillas de 0,498 m):
 
 | | Opción A (paso 720) | K2 | K3 |
 |---|---|---|---|
-| Lámina mediana del cauce | 0,464 m | 0,411 m | 0,465 m |
-| Fuera del cauce, 1-5 cm | 1,35 ha | 1,15 ha | 1,32 ha |
+| Lámina mediana del cauce | 0,464 m | 0,411 m | 0,466 m |
+| Fuera del cauce, 1-5 cm | 1,35 ha | 1,15 ha | 1,33 ha |
 | Zanja a 12 m | seca | seca | seca |
 
 ## Por qué falla la tormenta: no son los charcos
@@ -73,11 +73,13 @@ La nota del 2026-12-04 supone que el agua que falta se va de los charcos por el 
 | Coma flotante, sin difusión (la referencia, a 2 m) | 2 m | 1.431 | 511 | 315 | 2.257 |
 | Enteros, sin difusión | 2 m | 1.418 | 511 | 317 | 2.246 |
 | K2 | 2 m | 1.416 | 511 | 316 | 2.243 |
+| Opción A | 2 m | 1.864 | 511 | 352 | 2.727 |
+| K3 | 2 m | 1.865 | 511 | 352 | 2.728 |
 | θ anterior | 2 m | 2.306 | 511 | 1.819 | 4.636 |
 | Coma flotante, sin difusión | 1 m | 2.091 | 510 | 1.714 | 4.315 |
 | Coma flotante, sin difusión (la referencia) | 0,5 m | | | | 5.168 |
 
-1. **Los charcos no se vacían con ninguna regla.** Todas guardan los 511 m³ que la tormenta deja en las hondonadas; en ese kilómetro caben 1.200 m³ como mucho.
+1. **Los charcos no se vacían con ninguna de las reglas medidas.** Todas guardan los 511 m³ que la tormenta deja en las hondonadas; en ese kilómetro caben 1.200 m³ como mucho.
 2. **Los enteros no pierden el agua.** El mismo cálculo en coma flotante a 2 m acaba igual (2.257 frente a 2.246 m³).
 3. **La diferencia es del tamaño de celda:** con el mismo cálculo quedan 2.257 m³ a 2 m, 4.315 a 1 m y 5.168 a 0,5 m. La celda fina desagua más despacio. No se ha aislado por qué.
 4. **La θ anterior acierta la tormenta con el mismo defecto que desborda el río:** frena el agua en el cauce y la llanura, y ese freno se parece al retraso de la celda fina. K4, que conserva el freno, aprueba la tormenta y falla el recodo.
@@ -86,21 +88,36 @@ De ahí que C2 y C6-C8 tiren en sentidos contrarios. No demuestra que no exista 
 
 **Límites:** una semilla (42), una tormenta y una máquina. La inestabilidad de los depósitos hondos de S-7f sigue siendo real (la balsa de la opción A la muestra); lo refutado es que explique la tormenta.
 
+## Contra la 2D de 2 m en coma flotante
+Medida añadida después de ver los resultados; **no es el criterio fijado** y no cambia el veredicto. Aísla la regla del efecto del tamaño de celda.
+
+| | θ anterior | Opción A | K2 | K3 |
+|---|---|---|---|---|
+| Tormenta, IoU a 1 h (> 5 cm) | 0,869 | 0,935 | **0,984** | 0,933 |
+| Tormenta, agua a las 3 h | +105 % | +21 % | **−0,6 %** | +21 % |
+| Tormenta, error máximo del pico (dato) | 11,9 % | 3,6 % | 5,7 % | 3,4 % |
+| Hidrograma, IoU en la meseta | 0,927 | 0,969 | **1,000** | 0,969 |
+| Hidrograma, IoU tras la recesión | 0,544 | 0,785 | **0,998** | 0,785 |
+
+K2 da casi lo mismo que la ecuación sin difusión, y además no vacía la balsa. A y K3 aún conservan parte del freno, por la mezcla entre láminas parecidas. Esta referencia es una prueba más floja: no ve el error de usar celdas de 2 m, que contra 0,5 m sigue siendo grande.
+
 ## Conclusión
-- **K3 mejora a la opción A:** cumple lo mismo, además conserva la balsa llena, y en tormenta e hidrograma empata. Le faltan 0,03 de IoU a 1 h, 1.872 m³ a las 3 h (−47 % frente al −11 % admitido) y 0,23 de IoU tras la recesión.
-- **K2 es la mejor en el río** (cauce más bajo, meseta 0,928) y la más sencilla de explicar, pero se aleja más en la tormenta (≤ 0,824, −57 %) y la recesión (0,429).
-- **Recomendado:** K3, si el usuario acepta juzgar la tormenta y la recesión contra la 2D de 2 m en coma flotante. Contra ella solo se ha comparado el volumen de K2 (−0,6 %); **falta medir K3 con esa vara**: a 2 m retiene 2.728 m³ frente a 2.257 (+21 %). Si tampoco convence, K2.
+- **Con los criterios fijados no cumple ninguna.** La más cercana es K3: cumple lo mismo que la opción A y además conserva la balsa llena. Falla C6 por 0,03 o más (≤ 0,870), C7 (−47 % frente al −11 % admitido) y C8 por 0,23 (0,547), como la A.
+- **K2 se aleja más de la 2D de 0,5 m** (≤ 0,824, −57 % y 0,429), pero cumple todo lo del río y el agua quieta, y es la que menos añade al cálculo.
+- **Recomendado: K2, si el usuario acepta juzgar tormenta y recesión contra la 2D de 2 m.** Lo que se pierde: tras una lluvia fuerte, el agua del cauce y la llanura se irá antes que en la referencia fina. Los charcos en hondonadas no se vacían.
+- Si se mantiene la referencia de 0,5 m, hay que atacar el efecto de la celda de 2 m, que es otro problema y otro spike.
+- **Antes de integrar K2 faltaría:** la GPU (C9), el coste (C10), los ocho casos de lámina estable y los embalses hondos de S-7f y S-7g (C3KF y GR).
 
 ## Destino
 | Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
 |---|---|---|---|---|---|
 | D1 | [PREGUNTA] Vara de la tormenta y la recesión: 2D de 0,5 m (ninguna regla sin el defecto cumple) o 2D de 2 m | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota del 2026-12-04 | hidrologia | hidrologia 059 | A |
-| D2 | [PREGUNTA] Regla que sustituye a la opción A: K3 (recomendada) o K2 | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota nueva | hidrologia | hidrologia 059 | A |
+| D2 | [PREGUNTA] Regla que sustituye a la opción A: K2 (recomendada, con la 2D de 2 m) o K3 | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota nueva | hidrologia | hidrologia 059 | A |
 | D3 | Corregir la causa escrita («vacía depósitos, charcos y vaguadas») en lo que toca a la tormenta | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota del 2026-12-04, punto 2 | hidrologia | hidrologia 059 | A |
 | D4 | K1, K4 y K5 | — | hidrologia | — | D; motivo: K1 sube agua a la orilla, K4 frena en los recodos, K5 es inestable |
 
 ## Reproducir
-Medidores desechables, fuera del repositorio (`C:\Users\Usuario\AppData\Local\Temp\r1065`): `keep/FaceMoves.rules.cs` y `keep/ValleyProbe.cs` (C1 a C4), `valle/` (banco: `tormenta-fid`, `fid`, `reparto`, `cap`). La fórmula de K3, con `q` el caudal viejo de la cara de A a B, `qₐ` y `q_b` los de las caras anterior y siguiente, y `L(X)` lo que sale menos lo que entra en X por las otras dos caras:
-- `empuje = ((qₐ − L(A)) + (q_b + L(B))) / 2 − q`; `L` se omite con una vecina de lámina parecida (entre la mitad y el doble);
+Medidores desechables, fuera del repositorio (`C:\Users\Usuario\AppData\Local\Temp\r1065`): `keep/FaceMoves.rules.cs` y `keep/ValleyProbe.cs` (C1 a C4), `valle/` (banco: `tormenta-fid`, `fid`, `reparto`, `cap`; la 2D de 2 m es `--ref ref2`). La fórmula de K2 y K3, con `q` el caudal viejo de la cara de A a B, `qₐ` y `q_b` los de las caras anterior y siguiente, y `L(X)` lo que sale menos lo que entra en X por las otras dos caras:
+- `empuje = ((qₐ − L(A)) + (q_b + L(B))) / 2 − q`; en K3, `L` se omite con una vecina de lámina parecida (entre la mitad y el doble);
 - `empuje = 0` si la superficie de la celda de la que saca agua no pasa del lecho de la otra;
-- el numerador de la cara usa `q + (1 − θ) · empuje`. K2 es lo mismo sin la excepción de las láminas parecidas.
+- el numerador de la cara usa `q + (1 − θ) · empuje`.
