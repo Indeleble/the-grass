@@ -108,7 +108,10 @@ public sealed class SessionRoadNetworkTests
 
         Assert.Equal(BuildRoadRejections.UnknownType, verdict.Reason);
         Assert.Empty(played.Roads.Network.SectionIds);
-        Assert.Equal(untouched.World.ComputeHash().Total, played.World.ComputeHash().Total);
+        // The queue counts the order it rejects; nothing else may have moved.
+        Assert.Equal(
+            untouched.World.ComputeHash().Systems.Where(system => system.SystemId != "commands"),
+            played.World.ComputeHash().Systems.Where(system => system.SystemId != "commands"));
     }
 
     // CA-MON019a1-2

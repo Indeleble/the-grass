@@ -28,7 +28,7 @@ public sealed class BuildRoadHandler(
 
     public CommandResult Validate(in BuildRoadCommand command, in CommandContext context)
     {
-        if (command.Sections.Any(section => section.TypeId >= rules.Types.Length))
+        if (!command.Sections.All(section => CanBeJudged(section.TypeId)))
         {
             return Rejected(BuildRoadRejections.UnknownType);
         }
@@ -76,6 +76,10 @@ public sealed class BuildRoadHandler(
 
         return road.Value;
     }
+
+    // Without the rules of the footbridges, one of theirs would be built and saved as a road on the ground.
+    private bool CanBeJudged(int typeId) =>
+        typeId < rules.Types.Length && (rules.Footbridge is not null || !rules.Types[typeId].IsFootbridge);
 
     // What the preview cannot see of the roads the plan cuts or joins before their works begin: how far their orders are,
     // and whether those that take their place fit with the new ones.
