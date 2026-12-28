@@ -29,7 +29,7 @@ Test: `tests/Presentation.Tests/Tools/BuiltWallSightTests.cs` (nuevo).
 ## Evidencias
 **Tipo**: Visual · **Exigido**: captura revisada por el usuario.
 **Fallo inicial** (lo decidible sin Godot): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BuiltWallSight" -m:1` → `Con error: 16, Superado: 0`; todos con `System.NotImplementedException` en `BuiltWallSight.TakeDrawing` (p. ej. `TakeDrawing_AWallOnASlope_IsTheProfileOfItsLineWithTheFootSunk`).
-**Verde final** (2026-12-28): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 3481 pasan; Simulation 11054 pasan y 1 omitido; 0 fallan. Lentas de `Tools` de Presentation en Release: 5/5. `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin salida. Tras quitar después un `using` del test: `BuiltWall` 34/34. Sin soak ni hash (no cambia la simulación ni `data/`).
+**Verde final** (2026-12-28): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 3481 pasan; Simulation 11054 pasan y 1 omitido; 0 fallan. Lentas de `Tools` de Presentation en Release: 5/5. `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin salida. Tras quitar después dos `using` del test: `BuiltWall` 34/34 y `comprobar-antes-de-revisar.ps1` sin `using` sin uso ni otros hallazgos. Sin soak ni hash (no cambia la simulación ni `data/`).
 **Commits**: test `d96a644d9` → feat `56bbd6aad`.
 
 **Comprobación en el juego (pendiente, la hace la principal)**
