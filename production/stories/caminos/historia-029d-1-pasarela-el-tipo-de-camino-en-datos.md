@@ -38,11 +38,13 @@ Load_TwoTypesMarked_IsRejectedNamingTheSecondOne: Assert.Contains() Failure: Sub
 BaseData_Footbridge_IsTheSecondTypeAndMarked: KeyNotFoundException : Unknown content id 'footbridge'.
 ```
 **Verde final** (junto con 029c-1): rápidas, Presentation 3482 de 3482 y Simulation 11077 con 1 omitida. Lentas en Release: `Roads` 27, `Content` 381, `Session` 36 y `SimCli` 27. Build sin warnings y `dotnet format` sin cambios. SimCli con río, semilla 1: día 1 12:00 `d0dd847bbbbb5eac` (el esperado), 24:00 `52eada2e84f6e527`, `data_hash` `6ea6364deddd…`.
+**Verde tras los arreglos de la revisión** (029d-1 y 029c-1): rápidas, Presentation 3482 de 3482 y Simulation 11079 con 1 omitida; lentas en Release de `Roads`, `Session`, `Content` y `SimCli`, 471 de 471; día 1 12:00 `d0dd847bbbbb5eac`.
 
 ## Desviaciones y decisiones
 - El error de «dos tipos marcados» apunta al segundo y nombra los dos.
 - `dirt_road` y `footbridge` comparten valores; lo comprueba un test, así que separarlos exigirá cambiarlo.
-- Deuda: TD-502 (`BuildRoadHandler` trataría un tramo de pasarela como camino) sigue abierta; ninguna herramienta envía aún el tipo 1. La recogen 029c-3 y 010d-1.
+- H1 de la revisión previa: `roads.build` rechaza con `UnknownType` un tipo marcado mientras no haya `RoadFootbridgeRules` (montaje 031a la abre sola al darlas). La marca llega a las reglas por `RoadTypeLimits.IsFootbridge`: tres archivos más (`RoadPlan.cs`, `BuildRoadHandler.cs`, `SessionRoadRules.cs`), ocho en total, sobre el tope de 6, por el arreglo que propone la revisión. Test: `Build_OfAFootbridgeWithoutItsRules_IsRejectedAsUnknownTypeAndChangesNothing`; antes del arreglo, `Expected: ReasonCode { Id = 2 }, Actual: ReasonCode { Id = 0 }`.
+- Deuda: del resto de TD-502 quedan la rasante fija (010d-1) y la reserva de madera (010d-2).
 
 ## Revisión de código
 Fecha: 2026-12-28 · Autorrevisión de la sesión (pendiente la independiente) · Veredicto: APPROVED · Archivos: los cinco de arriba

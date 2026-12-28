@@ -19,6 +19,7 @@
 ## Desviaciones y decisiones
 - La API es `RememberPiers` / `PiersOf` (como `RememberWorkOrder`). Los pilares de un tramo partido no pasan a sus partes.
 - `RememberPiers` rechaza también un punto o una celda fuera del mapa, no solo la carga.
+- H2 de la revisión previa: rechaza además una distancia negativa, que la carga no admite. Caso nuevo en `RememberPiers_ThatWouldNotLoad_IsRejectedAndChangesNothing`; antes del arreglo, `No exception was thrown`.
 - Cambian los cuatro hashes dorados de red de `CurveNodeCrossTests`: cada tramo lleva ahora su recuento de pilares. Comprobado: sin ese recuento salen los antiguos.
 - No se guarda ninguna altura en el pilar: no condiciona la altura propia de cada extremo.
 
