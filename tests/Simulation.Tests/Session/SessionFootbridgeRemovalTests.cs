@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
