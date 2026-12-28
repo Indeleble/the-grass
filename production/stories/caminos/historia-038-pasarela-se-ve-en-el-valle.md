@@ -10,7 +10,7 @@
 - [ ] La pasarela no se pinta además sobre el terreno como camino: `RoadFieldTracker` salta sus tramos. Test antes.
 - [ ] Captura (la revisa el usuario), con semilla anotada: una pasarela sobre un cauce, con caminos en sus dos extremos.
 
-**Qué debe mirar el usuario**: que el tablero enlaza con los caminos sin escalón, que los pilares llegan al suelo y que debajo no hay camino pintado.
+**Qué debe mirar el usuario**: que el tablero enlaza con los caminos sin escalón, que los pilares llegan al suelo y que debajo no hay camino pintado. Además, en un extremo sin camino de acceso el pilar sobresale 0,1 m del final del tablero (0,15 m por debajo de su cara superior): ¿se queda así o se mete hacia dentro?
 
 ## Archivos (3)
 `src/Game/Terrain/FootbridgeView.cs` (nuevo), `src/Game/Valley/ValleyView.cs`, `src/Presentation/View/RoadFieldTracker.cs`.

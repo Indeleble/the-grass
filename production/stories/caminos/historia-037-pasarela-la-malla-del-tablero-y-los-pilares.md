@@ -22,12 +22,13 @@ Sin barandilla ni textura; tablero de 0,15 m, pilar de 0,2 m, color madera. Solo
 **Esquema:** `terrain_view` pasa a la versión 4, con migración desde la 3 (valores del juego base).
 
 ## Para la 038
-`FootbridgeMesh.Of(red publicada, id del tipo pasarela, FootbridgeShape, altura del terreno)`; los triángulos van en sentido antihorario vistos desde fuera (Godot usa el horario como cara delantera). El color está en `TerrainView.Footbridge.Colour`.
+`FootbridgeMesh.Of(red publicada, id del tipo pasarela, FootbridgeShape, altura del terreno)`; los triángulos van en sentido horario vistos desde fuera, como toma Godot la cara delantera. El color está en `TerrainView.Footbridge.Colour`.
 
 ## Decisiones propias
 - Se dibujan los estados Construido y Cortado.
 - Color `#8b6b45`, provisional hasta la captura de la 038.
 - En los quiebros el ancho se mantiene a inglete; el pilar es un cuadrado orientado con el eje.
+- La cabeza del pilar sigue la rampa (cada lado, con la cota de su distancia); el pie es plano, en la esquina de terreno más baja. No hay pilar si su lado más bajo del tablero no queda sobre ese pie (revisión previa, H2).
 - Los pilares de los extremos sobresalen medio lado (0,1 m) del final del tablero: a mirar en la captura de la 038.
 - `Presentation` no referencia `Content`: la malla recibe su propio `FootbridgeShape`.
 
@@ -41,6 +42,8 @@ Sin barandilla ni textura; tablero de 0,15 m, pilar de 0,2 m, color madera. Solo
 - `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainViewFootbridgeTests" -m:1`: 8 de 8; `Assert.Equal() ... Actual: FootbridgeView { DeckThicknessMm = 0, PierSideMm = 0, ... }` y `Assert.Throws() Failure: No exception was thrown`.
 
 **Verde final** (2026-12-28): `FootbridgeMeshTests` 8/8, `TerrainView*` 84/84; batería, lentas y hash como en la [010d-1](historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md).
+
+**Arreglos de la revisión previa** (H1, H2; vía corta): fallo inicial 7 de 10 (`Assert.Equal() Failure` con el volumen de signo contrario, y `Assert.Contains() Failure` en los dos tests de pilar en rampa y en talud); verde `FootbridgeMeshTests` 10/10.
 
 ## Revisión de código
 Autorrevisión de la sesión (2026-12-28): sin defectos conocidos; falta la revisión previa a la integración. La forma de la malla solo está comprobada por volumen y vértices, no a la vista (038).

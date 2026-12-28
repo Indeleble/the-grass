@@ -14,7 +14,8 @@ public readonly record struct FootbridgeShape(int DeckThicknessMm, int PierSideM
 
 /// <summary>The mesh of one footbridge, in metres of the map with y up.</summary>
 /// <param name="Vertices">Four per face, so that each face has its own normal.</param>
-/// <param name="Triangles">Three indices per triangle, anticlockwise seen from outside.</param>
+/// <param name="Triangles">Three indices per triangle, clockwise seen from outside, as Godot
+/// takes the front of a face.</param>
 public sealed record FootbridgeSectionMesh(long SectionId, ImmutableArray<Vector3> Vertices, ImmutableArray<int> Triangles);
 
 /// <summary>The decks and pillars of the built footbridges of a published network (roads rule 9). The top of a deck
@@ -58,20 +59,31 @@ public static class FootbridgeMesh
             [.. axis.Stations().Select(station => new Slice(station.Point, station.Across, station.TopM - thickness, station.TopM))],
             section.WidthMm / MillimetresPerMetre);
 
-        var side = shape.PierSideMm / MillimetresPerMetre;
         foreach (var pier in network.PiersOf(section.Id).Span)
         {
-            var (point, along, deckTop) = axis.At(pier.DistanceTenthMm / TerrainHeightSampler.ElevationUnitsPerMetre);
-            var (bottom, top) = (groundHeightM(new(point.X, point.Y)), deckTop - thickness);
-            if (top - bottom > LeastPierHeightM)
-            {
-                var half = along * (side / 2);
-                var across = new Vector2(-along.Y, along.X);
-                solids.Add([new(point - half, across, bottom, top), new(point + half, across, bottom, top)], side);
-            }
+            AddPier(solids, axis, pier.DistanceTenthMm / TerrainHeightSampler.ElevationUnitsPerMetre, shape, groundHeightM);
         }
 
         return new(section.Id, [.. solids.Vertices], [.. solids.Triangles]);
+    }
+
+    // A square prism under the deck: its head follows the ramp and its foot is level, on its lowest corner.
+    private static void AddPier(
+        Solids solids, DeckAxis axis, float distanceM, FootbridgeShape shape, Func<WorldPoint, float> groundHeightM)
+    {
+        var (sideM, thicknessM) = (shape.PierSideMm / MillimetresPerMetre, shape.DeckThicknessMm / MillimetresPerMetre);
+        var (point, along) = axis.At(distanceM);
+        var half = sideM / 2;
+        var across = new Vector2(-along.Y, along.X);
+        Vector2[] ends = [point - (along * half), point + (along * half)];
+        var bottom = ends
+            .SelectMany(end => new[] { end - (across * half), end + (across * half) })
+            .Min(corner => groundHeightM(new(corner.X, corner.Y)));
+        var (before, after) = (axis.TopAt(distanceM - half) - thicknessM, axis.TopAt(distanceM + half) - thicknessM);
+        if (Math.Min(before, after) - bottom > LeastPierHeightM)
+        {
+            solids.Add([new(ends[0], across, bottom, before), new(ends[1], across, bottom, after)], sideM);
+        }
     }
 
     /// <summary>A cross section of a solid: where it is in plan, the way its width goes, and its two heights.</summary>
@@ -116,7 +128,7 @@ public static class FootbridgeMesh
         public IEnumerable<(Vector2 Point, Vector2 Across, float TopM)> Stations() =>
             _points.Select((point, i) => (point, MitreAt(i), TopAt(_distances[i])));
 
-        public (Vector2 Point, Vector2 Along, float TopM) At(float distanceM)
+        public (Vector2 Point, Vector2 Along) At(float distanceM)
         {
             var i = 1;
             while (i < _points.Length - 1 && _distances[i] < distanceM)
@@ -126,10 +138,10 @@ public static class FootbridgeMesh
 
             var along = Vector2.Normalize(_points[i] - _points[i - 1]);
 
-            return (_points[i - 1] + (along * (distanceM - _distances[i - 1])), along, TopAt(distanceM));
+            return (_points[i - 1] + (along * (distanceM - _distances[i - 1])), along);
         }
 
-        private float TopAt(float distanceM) => _startM + ((_endM - _startM) * distanceM / _distances[^1]);
+        public float TopAt(float distanceM) => _startM + ((_endM - _startM) * distanceM / _distances[^1]);
 
         private Vector2 MitreAt(int i)
         {
@@ -183,12 +195,12 @@ public static class FootbridgeMesh
                 last.Corner(-half, last.TopM), last.Corner(half, last.TopM));
         }
 
-        // The four corners in order, anticlockwise seen from outside.
+        // The four corners in order, anticlockwise seen from outside; the triangles go clockwise, Godot's front.
         private void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
             var first = Vertices.Count;
             Vertices.AddRange([a, b, c, d]);
-            Triangles.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);
+            Triangles.AddRange([first, first + 2, first + 1, first, first + 3, first + 2]);
         }
     }
 }
