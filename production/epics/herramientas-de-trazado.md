@@ -91,7 +91,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Hecha | 039, 040 |
 | 041b | [La silueta discontinua de la parte ajustada](../stories/herramientas-de-trazado/historia-041b-la-silueta-de-la-parte-ajustada.md) | Presentation | UI | Hecha | 041 |
 | 041c | [El texto del radio mínimo](../stories/herramientas-de-trazado/historia-041c-texto-del-radio-minimo.md) | Presentation | Datos | Hecha | — |
-| 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Lista | 048 |
+| 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Implementada | 048 |
 | 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Implementada | 051 |
 | 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Implementada | 051 |
 | 110 | [El plano de caminos admite trazos de pasarela](../stories/herramientas-de-trazado/historia-110-el-plano-admite-trazos-de-pasarela.md) | Presentation | Lógica | Bloqueada (caminos 029d-1) | caminos 029d-1 |
