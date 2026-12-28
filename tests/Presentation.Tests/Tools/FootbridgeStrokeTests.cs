@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Roads;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
