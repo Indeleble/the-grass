@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using TheGrass.Simulation.Vegetation;
@@ -47,7 +48,8 @@ public sealed class VegetationSoakTests(ITestOutputHelper output)
         Assert.InRange(tenth.Area, KeptShare * second.Area, double.MaxValue);
     }
 
-    // CA-40, only its grass: the covers, the dry biomass and the moisture it feels, every day of five years.
+    // CA-40, only its grass: the covers, the dry biomass and the moisture it feels, every day of five years. The
+    // summers of the second and fourth have no river, as in a dry year, so that the banks wither and green again.
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -55,35 +57,53 @@ public sealed class VegetationSoakTests(ITestOutputHelper output)
     {
         var river = TestRiver.Of(channelCells);
         var plot = Started(river);
-        var moisture = GrassPlot.Approved.ProvisionalMoisture;
-        var cells = Enumerable.Range(0, TestRiver.Shape.CellCount).Select(cell => new CellIndex(cell)).ToArray();
-        var mostDry = 0;
+        var withered = new List<long>();
         for (var year = 1; year <= 5; year++)
         {
-            foreach (var photo in new[] { river.Spring, river.Summer, river.Autumn, river.Winter })
+            var dryYear = year is 2 or 4;
+            SeasonInRange(plot, river.Spring, year);
+            var green = Enumerable.Range(0, TestRiver.Shape.WidthCells)
+                .Where(x => plot.Cover(x, TestRiver.MeasuredRow) > GreenCover)
+                .ToArray();
+            SeasonInRange(plot, river.Summer, year);
+            if (dryYear)
             {
-                plot.Photo(photo);
-                for (var day = 0; day < SeasonDays; day++)
+                Assert.NotEmpty(green);
+                Assert.All(green, x => Assert.True(plot.Dry(x, TestRiver.MeasuredRow) > 0));
+                withered.Add(green.Sum(x => (long)plot.Dry(x, TestRiver.MeasuredRow)));
+            }
+
+            SeasonInRange(plot, river.Autumn, year);
+            SeasonInRange(plot, river.Winter, year);
+        }
+
+        output.WriteLine(string.Create(
+            CultureInfo.InvariantCulture,
+            $"channel of {channelCells} cells: dry grass of the green bank {withered[0]} in year 2 and {withered[1]} in year 4"));
+        Assert.True(withered[1] > withered[0], $"Year 4 left {withered[1]} of dry grass and year 2 {withered[0]}.");
+    }
+
+    private static void SeasonInRange(GrassPlot plot, int[] photo, int year)
+    {
+        var moisture = GrassPlot.Approved.ProvisionalMoisture;
+        plot.Photo(photo);
+        for (var day = 0; day < SeasonDays; day++)
+        {
+            plot.Run(1);
+            for (var at = 0; at < TestRiver.Shape.CellCount; at++)
+            {
+                var cell = new CellIndex(at);
+                var cover = plot.Grass.CoverAt(cell);
+                var dry = plot.Grass.DryAt(cell);
+                var felt = plot.Grass.EffectiveMoisturePctAt(cell);
+                if (cover is < 0 or > HerbaceousLayer.FullCover
+                    || dry is < 0 or > ushort.MaxValue
+                    || !(felt >= moisture.DryGroundPct && felt <= moisture.NearWaterPct))
                 {
-                    plot.Run(1);
-                    foreach (var cell in cells)
-                    {
-                        var cover = plot.Grass.CoverAt(cell);
-                        var dry = plot.Grass.DryAt(cell);
-                        var felt = plot.Grass.EffectiveMoisturePctAt(cell);
-                        mostDry = int.Max(mostDry, dry);
-                        if (cover is < 0 or > HerbaceousLayer.FullCover
-                            || dry is < 0 or > ushort.MaxValue
-                            || !(felt >= moisture.DryGroundPct && felt <= moisture.NearWaterPct))
-                        {
-                            Assert.Fail($"cell {cell.Value}, year {year}: cover {cover}, dry {dry}, moisture {felt}");
-                        }
-                    }
+                    Assert.Fail($"cell {at}, year {year}: cover {cover}, dry {dry}, moisture {felt}");
                 }
             }
         }
-
-        Assert.True(mostDry > 0, "No summer withered any grass, so the dry biomass was not put to the test.");
     }
 
     private static GrassPlot Started(TestRiver river)
