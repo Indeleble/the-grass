@@ -293,6 +293,8 @@ internal sealed class RoadSectionsAgain(
 
         public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => network.Axis(id);
 
+        public ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => network.PiersOf(id);
+
         public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
             [.. network.SectionsNear(min, max).Where(id => !hidden.Contains(id))];
     }

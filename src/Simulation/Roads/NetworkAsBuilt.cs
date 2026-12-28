@@ -65,6 +65,9 @@ internal sealed class NetworkAsBuilt : IRoadNetworkReader
 
     public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => IsAdded(id) ? At(id).Axis : _network.Axis(id);
 
+    // A build adds no footbridge with pillars yet: those it adds have none.
+    public ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => IsAdded(id) ? default : _network.PiersOf(id);
+
     // More than those in the box is allowed, and a build adds few.
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
     [

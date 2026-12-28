@@ -72,6 +72,7 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
     private readonly Mm2[][] _axes;
     private readonly IReadOnlySet<Mm2>[] _stops;
     private readonly long[][] _sectionsByChunk;
+    private readonly FootbridgePier[][] _piers;
     private readonly int _chunksX;
     private readonly int _chunksZ;
     private readonly int _chunkSideMm;
@@ -81,8 +82,11 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
         PublishedRoadSection[] sections,
         Mm2[][] axes,
         IReadOnlySet<Mm2>[] stops,
-        (int X, int Z, int SideMm, long[][] Sections) chunks)
+        (int X, int Z, int SideMm, long[][] Sections) chunks,
+        FootbridgePier[][]? piers = null)
     {
+        // A network of no footbridge may give none.
+        _piers = piers ?? [.. sections.Select(_ => Array.Empty<FootbridgePier>())];
         (_nodes, _sections, _axes, _stops) = (nodes, sections, axes, stops);
         (_chunksX, _chunksZ, _chunkSideMm, _sectionsByChunk) = chunks;
         _nodeIds = [.. nodes.Select(node => node.Id)];
@@ -114,7 +118,7 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
 
     /// <summary>The pillars of a footbridge section, in the order of the network; none for any other one.</summary>
     /// <exception cref="InvalidOperationException">No such section.</exception>
-    public ReadOnlyMemory<FootbridgePier> PiersOf(long id) => RowOf(_sectionIds, id, "section") < 0 ? default : default;
+    public ReadOnlyMemory<FootbridgePier> PiersOf(long id) => _piers[RowOf(_sectionIds, id, "section")];
 
     /// <summary>
     /// The sections not in a final state whose axis may pass through the box, in ascending id order: what the
