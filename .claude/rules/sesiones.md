@@ -90,7 +90,7 @@ Una historia no está hecha hasta que `/story-done` la pasa a `Hecha`; las sesio
 El soak de 30 días tarda unos 40 min con la máquina libre y mucho más con carga:
 - **Las dos ejecuciones van a la vez**, no seguidas: el determinismo solo necesita dos ejecuciones con el mismo resultado, no su coste. Solo cuando ninguna sesión compila (si no, se ensucian y se arriesga la memoria). Sin medir coste ni memoria: eso es un dato aparte.
 - **Soak corto por tanda: 10 días** (`--seed 1 --days 10`, unos 15 min), comparado con `tests/Simulation.Tests/soak/baseline-s1-d10.json` (se crea la primera vez que se renueve la línea base de 30 días, con OK del usuario, sacando de la ejecución larga sus diez primeros días). **Los 30 días solo al renovar la línea base** o cuando el soak corto diverge.
-- **Un soak por tanda de varias historias**, y solo si alguna toca el hash o la composición de la partida; si solo hay historias sin montar en la raíz (hash igual), basta el punto del día 1 12:00 (`1622e6deff71784a` a 2026-12-26) que ya comprueba cada sesión.
+- **Un soak por tanda de varias historias**, y solo si alguna toca el hash o la composición de la partida; si solo hay historias sin montar en la raíz (hash igual), basta el punto del día 1 12:00 (`d0dd847bbbbb5eac` a 2026-12-28) que ya comprueba cada sesión.
 
 ## Prácticas de épica (decisión del usuario, 2026-12-16, tras la retrospectiva de terraformación)
 Salen de `production/informes/retrospectivas/retro-terraformacion-2026-12-16.md`; valen para toda épica nueva y para lo que queda de las abiertas.
