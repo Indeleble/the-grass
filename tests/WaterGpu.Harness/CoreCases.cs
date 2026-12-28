@@ -33,6 +33,17 @@ internal static class CoreCases
     private const int StepsOfTheBalance = 100_000;
     private const int StepsBetweenChecks = 1_000;
     private const int RemainderScale = WaterKernelCoefficients.RemainderScale;
+    private const double BankMetres = 0.5;
+    private const int BankFilmUnits = 10;
+    // The winding river: the wall holds the burst that falls on its first cell, and the last steps are compared.
+    private const int WindingCells = 50;
+    private const int WindingOrigin = 3;
+    private const int WalledCells = 12;
+    private const double WallMetres = 20;
+    private const double FallPerCellMetres = 0.0013;
+    private const int WindingInflowUnits = 54_000;
+    private const int StepsOfTheWinding = 120;
+    private const int WindingSettled = 100;
     // With the frontiers, within the 2048 faces of the map of the probe.
     private const int CarrySweep = 2_000;
 
@@ -48,6 +59,8 @@ internal static class CoreCases
         ["balance-p1"] = BalanceP1,
         ["carry-frontiers"] = CarryFrontiers,
         ["coefficients-change"] = CoefficientsChange,
+        ["bank-not-climbed"] = BankNotClimbed,
+        ["twin-winding"] = TwinWinding,
     };
 
     private static WaterStepInput Calm(long step) => new();
@@ -230,6 +243,50 @@ internal static class CoreCases
 
         return AgainstTheTwin(CoreValley.DamBreak(parameters), StepsOfTheDam, Calm, _ => HydrographIoU, "coefficients")
             ?? ActivationCases.FilmsStayStill(parameters);
+    }
+
+    // CA-H059-5, the case of WindingChannelTests on the GPU: the push of a channel 0.4 m deep does not lift its water
+    // onto a wet bank higher than its surface.
+    private static string? BankNotClimbed()
+    {
+        const float push = 0.18f;
+        var valley = CoreValley.Of(
+            (x, z) => z == 0 && x < 2 ? 0 : BankMetres, (x, z) => z == 0 && x < 2 ? 0.4 : 0,
+            CoreValley.TwinParameters with { StepSeconds = 1 }, CoreValley.ChunkSide);
+        var bank = valley.Cell(2, 0);
+        valley.Start.SetWater(bank, BankFilmUnits);
+        valley.Start.SetFlow(new FaceIndex(0), push);
+        using var gpu = valley.NewGpu();
+        gpu.Load(valley.Start);
+        gpu.BeginStep(1, new WaterStepInput(), 2);
+        gpu.Advance(2);
+        var water = gpu.ExportState().WaterAt(bank);
+
+        return water <= BankFilmUnits ? null : $"{water} units on the bank, that had {BankFilmUnits}";
+    }
+
+    // CA-H059-5: a river that turns at every cell, once settled, is the same on both solvers.
+    private static string? TwinWinding()
+    {
+        static (int X, int Z) At(int along) => (WindingOrigin + ((along + 1) / 2), WindingOrigin + (along / 2));
+        var channel = Enumerable.Range(0, WindingCells).Select(At).ToHashSet();
+        var valley = CoreValley.Of(
+            (x, z) =>
+            {
+                var along = Math.Clamp(x + z - (2 * WindingOrigin), 0, WindingCells - 1);
+                var bank = along < WalledCells ? WallMetres : BankMetres;
+                return 1 - (along * FallPerCellMetres) + (channel.Contains((x, z)) ? 0 : bank);
+            },
+            (_, _) => 0);
+        var (first, last) = (At(0), At(WindingCells - 1));
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(first.X, first.Z), WindingInflowUnits)],
+            Outlets = [valley.Cell(last.X, last.Z)],
+        };
+
+        return AgainstTheTwin(
+            valley, StepsOfTheWinding, _ => input, step => step < WindingSettled ? null : HydrographIoU, "winding river");
     }
 
     // How far apart the two solvers are, to tell the noise of the float at the edge of the films from a fault.

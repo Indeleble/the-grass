@@ -12,9 +12,6 @@ namespace TheGrass.Simulation.Tests.Water;
 /// </summary>
 public sealed class WindingChannelTests
 {
-    // Both fail today; the story that changes the diffusion takes this away.
-    private const string Pending = "Story hidrologia 059: waits for the decision on the θ diffusion of ADR-0001.";
-
     private const int ChannelCells = 60;
     private const int Origin = 4;
     private const double FallPerCellMetres = 0.0013;
@@ -32,7 +29,7 @@ public sealed class WindingChannelTests
     private const int Middle = ChannelCells / 2;
 
     // Two cells of channel 0.4 m deep, whose water runs at 0.18 m²/s towards a bank 0.5 m high with a wet film on it.
-    [Fact(Skip = Pending)]
+    [Fact]
     public void WaterBelowTheBank_IsNotLiftedOntoIt()
     {
         const int film = 10;
@@ -54,7 +51,7 @@ public sealed class WindingChannelTests
         Assert.InRange(solver.ExportState().WaterAt(new CellIndex(2)), 0, film);
     }
 
-    [Fact(Skip = Pending)]
+    [Fact]
     public void AChannelThatTurnsAtEveryCell_RunsAsDeepAsAStraightOne()
     {
         var (straight, straightChannel) = Settled(turns: false);
