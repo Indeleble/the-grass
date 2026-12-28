@@ -273,6 +273,22 @@ public class DugFieldTests
         Assert.Equal([15], changed);
     }
 
+    [Theory]
+    [InlineData(10_000)]
+    [InlineData(70_000)]
+    public void Update_AtARightAngleBend_CutsTheOuterCornerAsTheBandDoes(int lastZ)
+    {
+        // East along z = 40 m, then north or south from (30, 40): the outer corner is on the other side.
+        var north = lastZ < 40_000;
+        Excavate(Entry(1, Trench(Bottom, 8_000, (10_000, 40_000), (30_000, 40_000), (30_000, lastZ))));
+        int Outer(int z) => north ? z : 80_000 - z;
+
+        Assert.Equal(0, DistanceAt(32_000, Outer(42_000)), ToleranceMm);
+        Assert.Equal(1_414, DistanceAt(33_000, Outer(43_000)), ToleranceMm);
+        Assert.Equal(0, DistanceAt(30_000, Outer(44_000)), ToleranceMm);
+        Assert.Equal(0, DistanceAt(34_000, Outer(40_000)), ToleranceMm);
+    }
+
     private static ExcavationShape Trench(int bottom, int widthMm, params (int X, int Z)[] axis) =>
         new([.. axis.Select(point => new Mm2(point.X, point.Z))], widthMm, new Elevation(bottom));
 
