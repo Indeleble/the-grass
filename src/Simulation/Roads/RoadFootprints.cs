@@ -129,14 +129,8 @@ public sealed class RoadFootprints(
             .OfType<RoadWorkOrderFootprint>(),
     ];
 
-    private ImmutableArray<CellIndex> StripOf(RoadSectionId id, int widthMm)
-    {
-        var axis = network.Axis(id);
-
-        // Only the cells matter: the levels the strip is asked for are not used.
-        return [.. RoadPlanSurface.Strip(terrain.Shape, new StripSource(axis, [axis], widthMm), (_, _) => 0)
-            .Select(target => target.Cell)];
-    }
+    private ImmutableArray<CellIndex> StripOf(RoadSectionId id, int widthMm) =>
+        [.. RoadPlanSurface.StripCells(terrain.Shape, network.Axis(id), widthMm)];
 
     // What the order of the section gives the cell, if it has one; else what the first order beside it that plans
     // the cell gives; else the ground as it is.
