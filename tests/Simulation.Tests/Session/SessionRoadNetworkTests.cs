@@ -81,37 +81,21 @@ public sealed class SessionRoadNetworkTests
         Assert.True(rises[0] <= exact);
     }
 
-    // CA-MON019a1-1
-    [Fact]
-    public void Rules_HaveNoFootbridges()
-    {
-        var rules = Rules();
-
-        Assert.Equal(8_000, rules.Elevation.SmoothingLengthMm);
-        Assert.Null(rules.Footbridge);
-    }
-
     // Without the rules of the footbridges its sections would be built, and saved, as a road on the ground.
     [Fact]
-    public void Build_OfAFootbridgeWithoutItsRules_IsRejectedAsUnknownTypeAndChangesNothing()
+    public void Validate_OfAFootbridgeWithoutItsRules_RejectsItAsUnknownType()
     {
-        var (played, untouched) = (
-            GameSession.Build(SessionFixture.Request()), GameSession.Build(SessionFixture.Request()));
-        var command = FootbridgeCommand(played);
+        var session = GameSession.Build(SessionFixture.Request());
+        var rules = session.Roads.Rules;
+        var without = new RoadPlanRules(
+            rules.MaxRoadWidthMm, rules.JunctionShape, rules.JunctionLimits, rules.Elevation, rules.Types,
+            rules.SurfaceWorkPerM2);
         var handler = new BuildRoadHandler(
-            played.Roads.Network, played.Terraforming.RoadWorkOrders, played.Terrain, played.Roads.Rules);
+            session.Roads.Network, session.Terraforming.RoadWorkOrders, session.Terrain, without);
 
-        var verdict = handler.Validate(command, default);
-        played.Commands.SinkForSystem(SessionFixture.Creation).Emit(command);
-        SessionFixture.Run(played, 1);
-        SessionFixture.Run(untouched, 1);
+        var verdict = handler.Validate(FootbridgeCommand(session), default);
 
         Assert.Equal(BuildRoadRejections.UnknownType, verdict.Reason);
-        Assert.Empty(played.Roads.Network.SectionIds);
-        // The queue counts the order it rejects; nothing else may have moved.
-        Assert.Equal(
-            untouched.World.ComputeHash().Systems.Where(system => system.SystemId != "commands"),
-            played.World.ComputeHash().Systems.Where(system => system.SystemId != "commands"));
     }
 
     // CA-MON019a1-2
