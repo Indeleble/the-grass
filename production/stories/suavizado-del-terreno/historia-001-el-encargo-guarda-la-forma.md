@@ -29,6 +29,8 @@ Ninguna.
 
 **Verde final** (2026-12-28, con la 002): `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3543 de 3543 y Simulation 11268 con 1 omitida. Lentas en Release de `World`, `Session`, `SimCli` y publicación: 71 de 71. SimCli con río, semilla 1: día 1 12:00 `b51f042d117a7f13` y 24:00 `6afe0a3b8f8d1725`, sin cambio. Las dos huellas fijadas de la sección (`WorkOrdersSavingTests`, `WorkOrdersStableHashTests`) cambian a propósito.
 
+**Verde final tras los arreglos de la revisión** (2026-12-28): rápidas de la solución, Presentation 3543 de 3543 y Simulation 11281 con 1 omitida; lentas en Release de `World` y publicación, 5 de 5; SimCli con río, semilla 1: día 1 12:00 `b51f042d117a7f13` y 24:00 `6afe0a3b8f8d1725`, sin cambio.
+
 ## Decisiones propias
 - `[PREGUNTA: aplicada la recomendada, unidades de `Elevation` (0,1 mm)]` La cota del fondo va en la unidad entera del terreno, no en mm: la vista la compara exactamente con la de la casilla.
 - `[PREGUNTA: aplicada la recomendada, puntos y un `Primitive` por tramo]` Eje como en los caminos (vacío = todo líneas). La herramienta de hoy solo traza líneas.
