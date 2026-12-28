@@ -75,6 +75,7 @@ public sealed class GameSession : ICreationWorld
         Purposes = ValidatePurposes();
         var game = new SessionBase(request, time, Random, Purposes);
         _time = time;
+        Seed = request.Seed;
         Calendar = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
 
         // 3: commands.
@@ -157,6 +158,9 @@ public sealed class GameSession : ICreationWorld
     internal static GameSession Build(SessionRequest request, IRegistrationOrder order) => new(request, order);
 
     public SimulationWorld World { get; }
+
+    /// <summary>The seed the game was created with.</summary>
+    public string Seed { get; }
 
     /// <summary>The calendar of the game, which the clock of steps of the host needs (ADR-0002 D7).</summary>
     public Calendar Calendar { get; }
