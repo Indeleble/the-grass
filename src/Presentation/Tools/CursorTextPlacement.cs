@@ -7,6 +7,8 @@ namespace TheGrass.Presentation.Tools;
 /// Where a text next to the cursor goes so that it never covers the announcement of the magnet, which starts right of
 /// the cursor, ends a little below it and rises the higher the closer the camera is.
 /// </summary>
+public readonly record struct ScreenRect(float Left, float Top, float Right, float Bottom);
+
 public static class CursorTextPlacement
 {
     // Technical value of the layout, not of the design: how far below the cursor the announcement can end, as a part of
@@ -21,8 +23,10 @@ public static class CursorTextPlacement
     /// <param name="text">The width and height of the text.</param>
     /// <param name="window">The width and height of the window.</param>
     /// <param name="gapPx">How far from the cursor the text stays.</param>
-    public static ScreenPoint ClearOfTheMagnet(ScreenPoint cursor, ScreenPoint text, ScreenPoint window, float gapPx)
+    public static ScreenPoint ClearOfTheMagnet(
+        ScreenPoint cursor, ScreenPoint text, ScreenPoint window, float gapPx, ScreenRect? announcement)
     {
+        _ = announcement;
         var left = cursor.X - gapPx - text.X;
         if (left >= 0)
         {

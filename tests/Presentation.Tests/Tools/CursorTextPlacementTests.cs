@@ -5,54 +5,105 @@ using Xunit;
 namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>
-/// Story 048b2 (review of 048b): the text of an armed gesture stays where the announcement of the magnet, which starts
-/// right of the cursor and reaches a little below it, never is.
+/// Story 048b2 (review of 048b): the text of an armed gesture stays next to the cursor and never covers the
+/// announcement of the magnet, wherever the camera leaves it on screen.
 /// </summary>
 public class CursorTextPlacementTests
 {
     private const float GapPx = 20;
 
-    // The farthest below the cursor the announcement gets at 1080 px: the reach of the magnet and half of two lines.
-    private const float AnnouncementBottomPx = 51;
-
     private static readonly ScreenPoint Window = new(1920, 1080);
     private static readonly ScreenPoint Text = new(400, 30);
 
-    private static ScreenPoint PlaceAt(float x, float y) =>
-        CursorTextPlacement.ClearOfTheMagnet(new ScreenPoint(x, y), Text, Window, GapPx);
+    private static ScreenPoint PlaceAt(float x, float y, ScreenRect? announcement) =>
+        CursorTextPlacement.ClearOfTheMagnet(new ScreenPoint(x, y), Text, Window, GapPx, announcement);
+
+    // The announcement of two lines, its left and bottom edges given from the cursor.
+    private static ScreenRect Announcement(float x, float y, float left, float bottom) =>
+        new(x + left, y + bottom - 60, x + left + 250, y + bottom);
+
+    private static bool Overlap(ScreenPoint text, ScreenRect other) =>
+        text.X < other.Right && text.X + Text.X > other.Left && text.Y < other.Bottom && text.Y + Text.Y > other.Top;
+
+    private static void AssertClearAndWhole(ScreenPoint placed, ScreenRect announcement)
+    {
+        Assert.False(Overlap(placed, announcement), $"At {placed} over {announcement}.");
+        Assert.InRange(placed.X, 0, Window.X - Text.X);
+        Assert.InRange(placed.Y, 0, Window.Y - Text.Y);
+    }
+
+    [Theory]
+    [InlineData(960, 540, 980, 560)]
+    [InlineData(0, 1079, 20, 1050)]
+    [InlineData(1919, 540, 1520, 560)]
+    public void WithNoAnnouncementTheTextGoesNextToTheCursorInsideTheWindow(float x, float y, float atX, float atY)
+    {
+        Assert.Equal(new ScreenPoint(atX, atY), PlaceAt(x, y, null));
+    }
 
     [Theory]
     [InlineData(960, 540)]
-    [InlineData(1919, 540)]
     [InlineData(1919, 1079)]
-    [InlineData(420, 0)]
-    public void WithRoomTheTextIsWholeToTheLeftOfTheCursor(float x, float y)
+    public void WithRoomTheTextIsToTheLeftOfTheCursor(float x, float y)
     {
-        var placed = PlaceAt(x, y);
+        var announcement = Announcement(x, y, left: 12, bottom: 30);
+
+        var placed = PlaceAt(x, y, announcement);
 
         Assert.Equal(x - GapPx, placed.X + Text.X);
-        Assert.InRange(placed.Y, 0, Window.Y - Text.Y);
+        AssertClearAndWhole(placed, announcement);
+    }
+
+    // Vertical and close, the perspective takes the announcement left of the cursor.
+    [Fact]
+    public void WithTheAnnouncementShiftedLeftTheTextGoesLeftOfIt()
+    {
+        var announcement = Announcement(960, 700, left: -71, bottom: 67);
+
+        var placed = PlaceAt(960, 700, announcement);
+
+        Assert.Equal(960 - 71 - GapPx, placed.X + Text.X);
+        AssertClearAndWhole(placed, announcement);
+    }
+
+    // Left of the centre of the window, where the announcement is shifted and there is little room left of it.
+    [Fact]
+    public void WithNoRoomLeftOfAShiftedAnnouncementTheTextGoesUnderIt()
+    {
+        var announcement = Announcement(360, 700, left: -71, bottom: 67);
+
+        var placed = PlaceAt(360, 700, announcement);
+
+        Assert.Equal(announcement.Bottom + GapPx, placed.Y);
+        AssertClearAndWhole(placed, announcement);
     }
 
     [Theory]
     [InlineData(0, 0)]
     [InlineData(200, 540)]
-    [InlineData(419, 900)]
     public void ByTheLeftEdgeTheTextGoesUnderTheAnnouncement(float x, float y)
     {
-        var placed = PlaceAt(x, y);
+        var announcement = Announcement(x, y, left: 12, bottom: 100);
 
-        Assert.Equal(0, placed.X);
-        Assert.True(placed.Y >= y + AnnouncementBottomPx, $"At {placed.Y}, under a cursor at {y}.");
-        Assert.True(placed.Y + Text.Y <= Window.Y);
+        var placed = PlaceAt(x, y, announcement);
+
+        Assert.Equal(announcement.Bottom + GapPx, placed.Y);
+        Assert.Equal(x + GapPx, placed.X);
+        AssertClearAndWhole(placed, announcement);
     }
 
-    // No room left of the cursor nor under it, and how high the announcement gets depends on the zoom.
+    // Never at the top of the window, where the clock is.
     [Theory]
     [InlineData(0, 1079)]
     [InlineData(200, 1000)]
-    public void InTheBottomLeftCornerTheTextGoesToTheTopOfTheWindow(float x, float y)
+    public void InTheBottomLeftCornerTheTextGoesOverTheAnnouncement(float x, float y)
     {
-        Assert.Equal(new ScreenPoint(0, 0), PlaceAt(x, y));
+        var announcement = Announcement(x, y, left: 12, bottom: 30);
+
+        var placed = PlaceAt(x, y, announcement);
+
+        Assert.Equal(announcement.Top - GapPx, placed.Y + Text.Y);
+        Assert.Equal(x + GapPx, placed.X);
+        AssertClearAndWhole(placed, announcement);
     }
 }

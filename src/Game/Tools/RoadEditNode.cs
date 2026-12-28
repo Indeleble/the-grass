@@ -252,7 +252,8 @@ public partial class RoadEditNode : Node3D
             new ScreenPoint(cursor.X, cursor.Y),
             new ScreenPoint(_reason.Size.X, _reason.Size.Y),
             new ScreenPoint(window.X, window.Y),
-            gapPx);
+            gapPx,
+            announcement: null);
         return new Vector2(placed.X, placed.Y);
     }
 }
