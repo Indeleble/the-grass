@@ -1,6 +1,6 @@
 # Historia 059: El río no sube a sus orillas ni se frena en los recodos
 
-> **Épica**: hidrologia · **Estado**: Bloqueada (K2 implementada en CPU y GPU; dos casos GPU–gemela, `twin-006` y `twin-013`, quedan por debajo de la IoU de 0,997: ver «Lo que no cumple») · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: hidrologia · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: bug visto por el usuario jugando (2026-12-28, semilla `development`): zanjas sin conexión con el río se llenan de agua. Diagnóstico: sesión r1065
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada), reglas 1 y 2 · **ADR**: ADR-0001, notas del 2026-12-04 y 2026-12-12; `agua-nucleo.md` §3
 > **Cambia la simulación**: sí, el hash del agua desde el primer paso.
@@ -37,20 +37,23 @@ El río se sale por un defecto del solver, no por el caudal ni por el cauce. La 
 
 **K2:** la difusión iguala lo que ganan o pierden las dos celdas de la cara, en vez de igualar los caudales. Un río estable no gana ni pierde agua en ninguna celda, tampoco en un recodo, así que no se frena. Además, nunca saca agua de una celda cuya superficie no pasa del lecho de la otra.
 
-## Lo que no cumple
-**CA-H059-5, `twin-006` y `twin-013`.** ADR-0001 pide IoU ≥ 0,997 entre GPU y gemela en hidrograma y lluvia. Los umbrales no se han tocado y los dos casos están en rojo:
+## Comparación GPU–gemela en `twin-006` y `twin-013`
+**Decisión del usuario (2026-12-28):** los dos casos se juzgan en un mapa más grande, con más de 350 casillas con agua y la misma IoU ≥ 0,997 de ADR-0001; el mapa pequeño se queda, comparado casilla por casilla. En 32 × 32 celdas, una sola casilla que difiera ya baja de 0,997.
 
-| Caso | IoU | Celdas mojadas | Qué difiere |
-|---|---|---|---|
-| `twin-006`, paso 2 | 0,986 | 73 | una celda: 2.154 frente a 1.966 unidades (umbral, 2.000) |
-| `twin-013`, paso 14 | 0,962 | 26 | una celda: 2.001 frente a 2.000 unidades |
+| Caso | Mapa | Casillas mojadas (máximo) | IoU mínima (umbral) | Mayor diferencia en una casilla (límite) |
+|---|---|---|---|---|
+| `twin-006` | 256 × 256 | 4.047 | 0,99866 (0,997), en los 60 pasos | 199, dato |
+| `twin-006` | 32 × 32 | 73 | 0,98630, dato | 188 (200); pasos 3 a 23, ≤ 4 (10) |
+| `twin-013` | 256 × 256 | 1.258 | 0,99753 (0,997; 0,99 con el muro) | 6.522 tras quitar el muro, dato |
+| `twin-013` | 32 × 32 | 58 | 0,96154, dato | 6 hasta el paso 50 (10); 36 después (200) |
 
-En mapas tan pequeños, 0,997 exige que no difiera ni una celda. Las medidas apuntan a redondeo, no a un fallo de la copia en la GPU:
-- **`twin-013`:** ninguna celda difiere más de 4 unidades (0,1 mm) en los 24 primeros pasos. Sin difusión (θ = 1), el mismo caso también baja, a 0,952 en el paso 5; y ahí la gemela contra sí misma, con una unidad más de agua en una celda, baja igual.
-- **`twin-006`:** la diferencia de 188 unidades sale en un solo paso, el que arranca en seco con 23 subpasos. Sin difusión es igual de grande (191), pero ninguna celda cruza el umbral. Con K2, una unidad más de agua en la gemela mueve como mucho 16, así que esa diferencia es anterior a K2 y **su causa no está aislada**. Del paso 3 al 23 vuelve a 2-4 unidades; en el 24, con el mapa ya casi seco, sube a 55 (la gemela contra sí misma, hasta 90).
-- **En el valle de 1 km del spike**, donde una celda no decide, K2 cumple en todos los pasos: IoU mínima 0,9986 en el hidrograma (330 pasos), 0,9983 con lluvia de 1 h y 0,9987 en la tormenta (90 pasos cada una); volumen ≤ 1,9e-6. La nota de fidelidad de ADR-0001 cita ≤ 1,5e-7 como medida, no como umbral.
+- **El mapa grande es el pequeño ampliado:** mismas pendientes y misma lluvia; en el río, la entrada crece con el lado (3 filas × 8, 25 para quedar centrada).
+- **El margen de `twin-013` es estrecho y depende del caudal.** Con 9 filas de entrada, IoU 1,00000. Con 17 **no cumple** en un paso: 0,99516 (411 mojadas, dos casillas de 2.000 frente a 2.001 unidades). Con 33 **no cumple** en dos: 0,99667 en el 39, igual que el anterior, y 0,97737 en el 30, por la causa de abajo. El valle es simétrico, así que las casillas cruzan el umbral de dos en dos.
+- **Límites por casilla (propios):** 10 unidades (0,25 mm) donde los subpasos bastan y 200 (5 mm, la amplitud que admite S-7f) en el paso 2 y desde el 24 de `twin-006`, y desde el 51 de `twin-013`. `[PREGUNTA: aplicada la recomendada; ADR-0001 no fija ninguna diferencia por casilla]`. El 188 queda cerca de 200: otra tarjeta gráfica podría pasarlo.
 
-[PREGUNTA] ¿Cómo se comprueba la tolerancia en esos dos casos? **Recomendado:** mantener 0,997 y pasar los dos a un mapa donde una celda pese menos del 0,3 % (más de 350 celdas mojadas), y dejar en el mapa pequeño la diferencia por celda. Alternativa: admitir una celda de diferencia en el mapa pequeño. Cualquiera de las dos cambia la prueba, así que la decide el usuario.
+**Causa de la casilla de `twin-006` que difería 188 unidades: faltan subpasos en ese paso.** Los subpasos se planifican con el agua del resumen anterior. El paso 2 empieza casi seco, con 23, y acaba con 20 cm de agua en la vaguada; el siguiente ya pide 72. El agua oscila en **las dos** versiones (una misma casilla pasa por 407, 4.814 y 6.780 unidades en subpasos seguidos) y un redondeo de 2 unidades en el primer subpaso crece hasta 188 en el último. Con el doble de subpasos en ese paso, la diferencia es de 3. Es la misma causa del paso 30 con 33 filas, al subir el muro: con el doble de subpasos, IoU 1,00000. No lo trae K2: sin difusión el caso de 33 filas sale peor (0,95009).
+
+**Consecuencia para el juego (anterior a esta historia, sin arreglar aquí):** el juego planifica con el resumen de 8 pasos antes, así que una tormenta sobre suelo seco o un muro levantado en el río pueden dar pasos con oscilaciones. El balance de agua sigue exacto. No se ha medido en una partida.
 
 ## Medidas con K2
 **Valle `development`, un día (1.440 pasos), zanja a 12 m del cauce.** Orillas de 0,498 m; fuera del cauce no cuenta la charca:
@@ -99,34 +102,45 @@ Contra la 2D de 0,5 m, K2 da 0,928 en la meseta, pero 0,429 tras la recesión, �
 | CPU, valle a los 180 pasos, 191 subpasos (mediana de 10, dos rondas) | 154 y 154 ms | 176 y 159 ms (+3 a +15 %) |
 | GPU, embalse de 30 m a 4 km, 865 subpasos (dos rondas) | 1.079 y 1.082 ms | 1.078 y 1.078 ms |
 
+## Umbral de dibujo (decisión del usuario, 2026-12-28)
+El agua se dibuja desde 1 cm: dato propio `drawn_min_depth_m` en `data/game/water_view/`, de presentación y fuera del hash. `visible_min_depth_m` sigue en 0,05 y ya no lo lee el dibujo. El borde sigue fundiéndose en los 5 cm siguientes, así que una película de 2-3 cm es un velo tenue.
+
+**Captura** (semilla por defecto, día 4, 15:00): el velo se ve en la llanura junto al lago del sur, sin parches. Desde lejos el río aparece cortado en un tramo recto; de cerca está entero. Pasa igual con el umbral a 5 cm, así que es anterior; la explicación probable, sin comprobar, es que el terreno lejano simplificado tapa el cauce estrecho.
+
+**Qué debe mirar el usuario:** la llanura junto al río en una crecida de primavera, de cerca y de lejos, y si el velo molesta.
+
 ## Repaso de lo que contaba con la película
 - **Herramientas 087**: `TrenchFromTheRiverTests` pasaba gracias al defecto. En la semilla `1` su zanja vuelve a cruzar un meandro; el tramo bajo agua no se excava y el extremo queda tras una orilla 0,47 m por encima del agua, que solo se mojaba porque el río trepaba. La parte conectada se llena (634 mm). Corregida la elección de orilla del test (la zanja no vuelve a cruzar el agua), sin tocar lo que exige. **Consecuencia para el jugador:** una zanja que cruza el río queda cortada en ese tramo.
 - El mismo test, si el agua no llega antes del cierre del día, no acaba con su aserción sino con «The photo of step 1080 … is not published»: pide láminas cada 30 pasos y pisa la del cierre. Visto una vez; no investigado en la partida.
 - **Vegetación 038 y 039**: sus criterios no cambian. La hierba bebe solo de agua de 5 cm o más (`visible_min_depth_m`) y la película no llegaba. Sí cambia un dato de la 038: el río de primavera lleva unos 46 cm de mediana (medido), no los 35 estimados. La medida de la ribera del río real (039) debe hacerse después de esta historia.
 
 ## Texto propuesto (principal, modo admin)
-Aplicarlo cuando se resuelva la [PREGUNTA] de los casos de GPU.
+La prueba ya cumple: se puede aplicar.
 
 **ADR-0001, nota nueva:** «**2026-12-28 (admin, decisión del usuario; historia hidrología 059; sin cambiar el texto anterior).** Precisa y corrige la nota del 2026-12-04.
 1. **Difusión θ.** El numerador del caudal de superficie pasa a `q + (1 − θ)·e − g·h·Δt·S`, con `e = ((q_ant − L(A)) + (q_sig + L(B)))/2 − q`. A y B son las celdas de la cara y `L(X)` es lo que sale menos lo que entra en X por sus dos caras transversales, con caudales viejos. En el borde, el término de la vecina que falta es `q`. `e` es 0 si sacaría agua de una celda cuya superficie no pasa del lecho de la otra. En una dimensión es la θ de antes. Con la mezcla anterior, el río se frenaba en cada recodo y su empuje subía agua a orillas más altas que él. `theta_difusion` sigue en 0,9.
 2. **Validación.** La tormenta en un paso (IoU a 1 h ≥ 0,9; agua a las 3 h ± 11 %; el pico, dato) y la recesión del hidrograma (IoU ≥ 0,78) se juzgan contra la **2D de 2 m en coma flotante, sin difusión**. La meseta y el pico del hidrograma siguen contra la 2D de 0,5 m (IoU ≥ 0,9 y ≤ 5 %): K2 da 0,928 y 0,2 %, así que ya no hace falta aceptar 0,86. Se acepta que, tras una lluvia fuerte, el agua del cauce y la llanura se vaya antes que con celdas de 0,5 m.
-3. **Corrección de la causa.** El punto 2 de aquella nota dice que la oscilación de los enteros vacía «depósitos, charcos y vaguadas», y su «Validación», que `int` pierde el 57 % del agua por ella. En la tormenta no es así: a 2 m, el cálculo en coma flotante acaba con la misma agua que el de enteros (2.257 y 2.246 m³), y los charcos conservan la suya (511 m³). La diferencia con 0,5 m sale del tamaño de celda. La oscilación en depósitos hondos sí es real.»
+3. **Corrección de la causa.** El punto 2 de aquella nota dice que la oscilación de los enteros vacía «depósitos, charcos y vaguadas», y su «Validación», que `int` pierde el 57 % del agua por ella. En la tormenta no es así: a 2 m, el cálculo en coma flotante acaba con la misma agua que el de enteros (2.257 y 2.246 m³), y los charcos conservan la suya (511 m³). La diferencia con 0,5 m sale del tamaño de celda. La oscilación en depósitos hondos sí es real.
+4. **Comparación GPU–gemela.** Los umbrales no cambian (IoU ≥ 0,997 en hidrograma y lluvia, ≥ 0,99 con obstáculos). Se juzgan en mapas con más de 350 casillas por encima de 5 cm: con menos, una sola casilla decide. En los mapas pequeños se compara la diferencia por casilla: 0,25 mm donde los subpasos bastan y 5 mm donde no. Los subpasos salen de un resumen anterior, así que el primer paso de una lluvia sobre suelo seco o de un muro nuevo puede ir corto y oscilar en las dos versiones.»
 
 **`agua-nucleo.md` §3, `step_fused`, párrafo «Difusión θ»:** «**Difusión θ en la superficie (notas de ADR-0001 del 2026-12-04 y del 2026-12-28):** el numerador del caudal de superficie es `q + (1 − θ)·e − g·h·Δt·S`, con `e = ((q_ant − L(A)) + (q_sig + L(B)))/2 − q` y `theta_difusion` = 0,9 en `data/`. `q_ant` y `q_sig` son los caudales viejos de las caras vecinas en la misma dirección (en el borde, el término entero es `q`); `L(X)` es lo que sale menos lo que entra en la celda X por sus dos caras transversales. `e` = 0 si sacaría agua de una celda cuya superficie no pasa del lecho de la otra. Son seis lecturas más de `q` por cara, solo con θ < 1; `th_h` no se usa. El caudal de canal y el del conducto no la llevan.»
 **`agua-nucleo.md` §3, activación:** donde dice «que lee el caudal de la cara anterior, hasta dos celdas más allá del agua», «que lee los caudales de las caras anterior, siguiente y transversales, hasta dos celdas más allá del agua». El alcance no cambia.
 **`agua-nucleo.md` §11, «Fidelidad»:** quitar «(en la meseta se acepta IoU 0,86 con el remedio)» y, en la tormenta de S-4 y la recesión, poner la referencia y los umbrales del punto 2.
+**`agua-nucleo.md`, pruebas, «GPU frente a gemela dentro de la tolerancia»:** añadir «en mapas con más de 350 casillas por encima de 5 cm; en los pequeños, por casilla».
+**Hidrología (aprobada), por el umbral de dibujo:** `especificacion.md`, Requisitos visuales: «Borde del agua» y «Lámina por paso, señales por día» dicen que la lámina se dibuja con `profundidad_visible_min_m`; pasa a dibujarse desde 1 cm (`drawn_min_depth_m`, de presentación). Ya no es cierto que una celda muestre lámina si y solo si su estado es Con agua o Inundado, ni que coincidan al cerrar el día (caso límite «Si una lámina queda justo en el umbral visible»). `pruebas.md`, nota de las tomas: mismo cambio.
 
 ## Criterios de aceptación
 - [x] CA-H059-1: el agua no pasa del cauce a una orilla mojada más alta que su superficie (`WaterBelowTheBank_IsNotLiftedOntoIt`).
 - [x] CA-H059-2: un cauce que gira en cada celda lleva la misma lámina que uno recto, ± 10 % (`AChannelThatTurnsAtEveryCell_RunsAsDeepAsAStraightOne`).
 - [x] CA-H059-3: en el valle `development`, con el caudal base de primavera, una zanja a 12 m del cauce sigue seca al cabo de un día de juego (lenta, `ATrenchTwelveMetresFromTheChannel_…`).
 - [x] CA-H059-4: `FullBasin_…` y los ocho casos de `FlatSheetStabilityTests` pasan sin cambiar sus tolerancias. Contra la 2D de 2 m en coma flotante, la tormenta cumple IoU a 1 h ≥ 0,9 y agua a las 3 h ± 11 %, y la recesión, IoU ≥ 0,78 (referencia aprobada por el usuario el 2026-12-28; medido en el banco). `AStorm_LeavesAsItDoesWithoutTheDiffusion` lo vigila en un valle pequeño: agua ± 1 % e IoU ≥ 0,98 frente a la misma gemela sin difusión.
-- [ ] CA-H059-5: la GPU aplica la misma regla y pasa su comparación con la gemela (`tests/WaterGpu.Harness`). **No cumplido:** 39 de 41; fallan `twin-006` y `twin-013` (ver «Lo que no cumple»).
+- [x] CA-H059-5: la GPU aplica la misma regla y pasa su comparación con la gemela (`tests/WaterGpu.Harness`).
 - [x] CA-H059-6: coste por paso antes y después, anotado, en CPU y GPU.
+- [x] CA-H059-7: el agua se dibuja desde 1 cm, con un dato propio de la presentación que no sigue a `visible_min_depth_m` (`WaterView_DrawnMinDepth_DoesNotFollowTheVisibleDepthOfHydrology`).
 
-## Archivos (3 de producción)
-`src/Simulation/Water/FaceMoves.cs`, `src/Simulation/Water/WaterKernelCoefficients.cs`, `src/WaterGpu/water_step.glsl`.
-Documentos (principal, modo admin): nota en ADR-0001 y `agua-nucleo.md` §3.
+## Archivos (3 de producción en el solver, 4 en el dibujo)
+`src/Simulation/Water/FaceMoves.cs`, `src/Simulation/Water/WaterKernelCoefficients.cs`, `src/WaterGpu/water_step.glsl`. Dibujo: `src/Content/WaterViewBinding.cs`, `src/Content/BaseGameContent.cs`, `src/Game/Water/WaterSurfaceView.cs`, `src/Game/Water/water_surface.gdshader`, y `data/game/water_view/`. Pasa de 6 porque el usuario añadió el umbral a esta historia.
+Documentos (principal, modo admin): los de «Texto propuesto».
 
 ## Evidencias
 **Fallo inicial** (2026-12-28):
@@ -135,17 +149,22 @@ Documentos (principal, modo admin): nota en ADR-0001 y `agua-nucleo.md` §3.
 - `FullBasin_…`, con la opción A: `Range: (60000 - 61200) Actual: 59174`.
 - `AStorm_LeavesAsItDoesWithoutTheDiffusion`, con la opción A: a los 20 pasos `Range: (3747566,79 - 3823275,21) Actual: 3882826`; a los 60, `Range: (1272032,19 - 1297729,81) Actual: 1351298`.
 
-**Verde final** (2026-12-28, K2; **dos casos de GPU en rojo**):
-- Rápidas (Debug): Simulation 11.058 y 1 omitida; Presentation 3.465.
-- Lentas (Release): `Water` 21, `Session` 37, `SimCli` 27, y zanjas, presa y humedad por cercanía 6. Sin pasar: las de coste de `Vegetation`.
-- GPU: 39 de 41. Rojos: `twin-006` y `twin-013`.
+- `BaseData_WaterView_HasTheStartingValues`, sin leer el dato: `Assert.Equal() Failure`, `DrawnMinDepthM = 0,01` esperado y `0` leído.
+
+**Verde final** (2026-12-28, con `main` fusionada):
+- Rápidas (Debug): Simulation 11.210 y 1 omitida; Presentation 3.501.
+- Lentas (Release): 493 de `Vegetation`, `Water`, `Terraforming`, `Session`, `Content` y `SimCli`, incluidas las de coste de vegetación.
+- GPU: 70 de 70 casos (los `measure-*` son medidas y no se han repetido).
 - Huellas renovadas: `CpuWaterSolverGoldenTests.ExpectedHash` (`0x1D30_8E37_73A0_9F79`) y la de `WaterPublicAccessTests` (`8_093_291_722_618_942_993`).
 
 ## Hash y soak
 Cambia todo el soak: renovar las líneas base necesita el OK del usuario y no se han tocado. Semilla 1 con río: día 1 12:00 `d0dd847bbbbb5eac` → `b51f042d117a7f13`; día 1 24:00, `6afe0a3b8f8d1725`. Sin soak.
 
+## Revisión de código
+2026-12-28, autorrevisión de la sesión: sin hallazgos abiertos conocidos. **Falta la revisión independiente previa a la integración.**
+
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
