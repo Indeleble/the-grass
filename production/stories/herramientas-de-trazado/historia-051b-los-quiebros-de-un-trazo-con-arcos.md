@@ -1,7 +1,7 @@
 # Historia 051b: Los quiebros rectos de un trazo con arcos se redondean
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista (2026-12-27: 051 integrada)
+> **Estado**: En curso · **Rama**: `sesion/r1043-051b` · **Última actualización**: 2026-12-28
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: CA-H051-7 de la [051](historia-051-modo-curva-opciones-y-gesto.md), partida el 2026-12-25 (con ella eran 6 archivos).
 > **Especificación**: caminos (aprobada), regla 2; `pruebas.md:293` (I6) · **ADR**: ADR-0016 D3 (aprobado)
@@ -22,7 +22,9 @@ El quiebro entre una recta y un arco no tangente no se redondea (pediría geomet
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-28): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadPlanAssemblerArcKinkTests" -m:1` → 5 fallan, 1 pasa (la frontera sin sitio, que hoy ya deja el quiebro como está):
+- `AKinkBeforeAnArc_IsRounded_AndTheArcStaysWhereItWas`: `Assert.Equal() Failure` · Expected `[False, True, False, True]` · Actual `[False, True]`.
+- `TheRunsOnBothSidesOfAnArc_...`, `AnEngagedKinkInAStrokeWithArcs_...`, `AKinkOnAPointOfAnotherStroke_...` y `AKinkNextToAnArc_...(3001)` (Expected 3 · Actual 2): faltan las secciones del redondeo o del corte.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
