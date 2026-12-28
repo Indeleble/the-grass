@@ -93,7 +93,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 041c | [El texto del radio mínimo](../stories/herramientas-de-trazado/historia-041c-texto-del-radio-minimo.md) | Presentation | Datos | Hecha | — |
 | 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Lista | 048 |
 | 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Lista | 051 |
-| 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Lista | 051 |
+| 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Implementada | 051 |
 | 110 | [El plano de caminos admite trazos de pasarela](../stories/herramientas-de-trazado/historia-110-el-plano-admite-trazos-de-pasarela.md) | Presentation | Lógica | Bloqueada (caminos 029d-1) | caminos 029d-1 |
 | 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Bloqueada (110, montaje 031a) | 110 |
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Implementada | 079b |
