@@ -1,7 +1,9 @@
 # Historia 029c-2: Pasarela: los pilares se leen de la red y se publican
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1075-pasarela-obstaculos
+> **Última actualización**: 2026-12-28
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: [029c](historia-029c-pasarela-pilares-en-el-tramo.md), partida el 2026-12-25.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D8 y D10 (aprobado)
@@ -20,7 +22,12 @@ Los dobles de `IRoadNetworkReader` de producción (`NoRoadsAround`, en `PlanGhos
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgePierPublication" -m:1`, con los miembros nuevos devolviendo vacío: 3 fallan y 1 pasa (el tramo sin pilares).
+```
+PiersOf_GivesTheSameInTheSameOrderOnTheThreeReaders: Assert.Equal() Expected: [3 pilares] Actual: []
+Publish_AfterNewPiers_...: Assert.Equal() Expected: [1 pilar] Actual: []
+PiersOf_TheNetworkAsABuildWillLeaveIt_...: Assert.Equal() Expected: [3 pilares] Actual: []
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

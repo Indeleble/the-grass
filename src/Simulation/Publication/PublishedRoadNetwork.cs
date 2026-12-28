@@ -112,6 +112,10 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
     /// <exception cref="InvalidOperationException">No such section.</exception>
     public IReadOnlySet<Mm2> Stops(long id) => _stops[RowOf(_sectionIds, id, "section")];
 
+    /// <summary>The pillars of a footbridge section, in the order of the network; none for any other one.</summary>
+    /// <exception cref="InvalidOperationException">No such section.</exception>
+    public ReadOnlyMemory<FootbridgePier> PiersOf(long id) => RowOf(_sectionIds, id, "section") < 0 ? default : default;
+
     /// <summary>
     /// The sections not in a final state whose axis may pass through the box, in ascending id order: what the
     /// network of the state answered in that step.
