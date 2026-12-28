@@ -169,7 +169,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088d3a | [El perfil de la presa y sus teclas](../stories/herramientas-de-trazado/historia-088d3a-el-perfil-de-la-presa-y-sus-teclas.md) | Presentation | Lógica | Implementada | 088d2 |
 | 088d3b | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3b-muro-libre-en-el-valle.md) | Game | UI | Partida | 088d3a |
 | 088d3b1 | [El alzado de la presa, montado](../stories/herramientas-de-trazado/historia-088d3b1-el-alzado-de-la-presa-montado.md) | Game | Visual | Implementada | 088d3a |
-| 088d3b2 | [El botón Muro se enciende](../stories/herramientas-de-trazado/historia-088d3b2-el-boton-muro-se-enciende.md) | Game + Presentation | UI | Lista | 088d3b1 |
+| 088d3b2 | [El botón Muro se enciende](../stories/herramientas-de-trazado/historia-088d3b2-el-boton-muro-se-enciende.md) | Game + Presentation | UI | Implementada | 088d3b1 |
 | 088d3b3 | [Ctrl+Mayús+Z cancela el encargo de terreno](../stories/herramientas-de-trazado/historia-088d3b3-ctrl-mayus-z-cancela-el-encargo-de-terreno.md) | Presentation | Integración | Implementada | 088d3b1 |
 | 088d3b4 | [Las combinaciones con Ctrl van por letra](../stories/herramientas-de-trazado/historia-088d3b4-las-combinaciones-con-ctrl-van-por-letra.md) | Presentation | Lógica | Implementada | 088d3b3 |
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Implementada | 050c |
