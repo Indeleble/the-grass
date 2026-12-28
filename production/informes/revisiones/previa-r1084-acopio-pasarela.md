@@ -55,16 +55,8 @@ Lo que sigue es el informe original; H1, H2, H3 y su deuda están cerrados.
 - **Arreglo, sin caché ni estado:** preguntar solo a los tramos cercanos con `RoadNetwork.SectionsNear`, con margen (hecho en `7bcec146e`).
 - **No se recomienda** guardar las celdas por `Revision`, como `RoadSurfaceCells`: el contrato del puerto lo prohíbe (`StockpilePorts.cs:27-28`). Hoy no fallaría, porque la hierba no recibe este objeto, pero sería una trampa si algún día lo recibe.
 
-### H2 (menor): ningún test pone una pasarela en obra
-`tests/Simulation.Tests/Session/SessionFootbridgeStockpileTests.cs:78-101`
-- La decisión aplicada nombra tres casos: hecha, sin empezar y en obra. Hay test de los dos primeros y de la cancelada, no del tercero.
-- Escenario: alguien cambia `HasLiveSection` por «hecha o sin empezar»; todo sigue en verde y se puede poner un acopio bajo una obra.
-- Arreglo: pasar a `UnderConstruction` el tramo de `AddDeckNotBegun` con `Transition` y esperar el rechazo. Conviene añadir `Blocked`, que también está vivo.
-
-### H3 (menor): `Covers` repite un método que ya existe
-`src/Simulation/Session/FootbridgeStockpileObstacles.cs:37-44`
-- `RoadPlanSurface.StripCells` da esas mismas celdas. El arreglo de H1 ya lo usa y `Covers` desaparece.
-- En la ficha, «Coste: … Sin medir» se cambia por la medida posterior al arreglo.
+### H2 y H3 (menores)
+- H2: ningún test ponía una pasarela en obra. H3: `Covers` repetía `RoadPlanSurface.StripCells`. Cerrados.
 
 ## Deuda solucionable (cerrada en `479382671`)
 - La misma repetición, anterior a la rama, en `src/Simulation/Roads/FootbridgePlan.cs:208-210` y `src/Simulation/Roads/RoadFootprints.cs:131-138`: ambos pueden llamar a `StripCells`. Son dos archivos más (5 en total) en un commit `refactor(...)` aparte, sin cambio de comportamiento.
