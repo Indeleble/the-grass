@@ -122,12 +122,14 @@ public sealed partial class RoadNetwork
     public void ForgetWorkOrder(RoadSectionId id) => _workOrders[RowOf(_sections, id)] = default;
 
     /// <summary>The pillars of a footbridge section, in the order given (roads rule 9).</summary>
-    /// <exception cref="ArgumentOutOfRangeException">A pillar is outside the map.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A pillar is outside the map or before the start of its
+    /// section.</exception>
     public void RememberPiers(RoadSectionId id, ReadOnlySpan<FootbridgePier> piers)
     {
         var row = RowOf(_sections, id);
         foreach (var pier in piers)
         {
+            ArgumentOutOfRangeException.ThrowIfNegative(pier.DistanceTenthMm, nameof(piers));
             ThrowIfOutsideTheMap(pier.Point);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pier.Cell.Value, CellCount, nameof(piers));
         }
