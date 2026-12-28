@@ -199,14 +199,14 @@ internal sealed class GpuWaterCore : IDisposable
         [
             _shape.WidthCells, _shape.HeightCells, _shape.ChunkSideCells, _shape.ChunksX, _shape.ChunksZ,
             kernel.FilmUnits, WaterKernelCoefficients.DonorShare, WaterKernelCoefficients.RemainderScale,
-            kernel.ActivationReachCells,
+            kernel.ActivationReachCells, WaterKernelCoefficients.AlikeSheetRatio,
         ];
         float[] floats =
         [
             (float)kernel.SubstepSeconds, (float)kernel.Theta, (float)kernel.FrictionFactor,
             (float)WaterKernelCoefficients.Gravity, (float)WaterKernelCoefficients.UnitDepthMetres,
             (float)WaterKernelCoefficients.CellSideMetres, (float)WaterKernelCoefficients.UnitsPerCubicMetre,
-            (float)WaterKernelCoefficients.CubeRootLimit,
+            (float)WaterKernelCoefficients.CubeRootLimit, (float)WaterKernelCoefficients.ShallowerSheetWeight,
         ];
         var bytes = new byte[Buffer.ByteLength(integers) + Buffer.ByteLength(floats)];
         Buffer.BlockCopy(integers, 0, bytes, 0, Buffer.ByteLength(integers));

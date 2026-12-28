@@ -63,7 +63,7 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
 
         var face = new FaceIndex((cell * 2) + direction);
         var memory = new FaceMemory(
-            current.FlowAt(face), NeighbourFlow(cell, neighbour, direction, current), current.RemainderAt(face));
+            current.FlowAt(face), NeighbourFlow(cell, direction, here, there, depthUnits, current), current.RemainderAt(face));
 
         return flux.MoveSheet(here, there, memory, depthUnits);
     }
@@ -82,8 +82,10 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         return new FaceSide(bed[cell] + water, bed[cell], water);
     }
 
-    // The mean old flow of the faces before and after this one in the same direction; at a border, its own.
-    private double NeighbourFlow(int cell, int other, int direction, WaterState current)
+    // The mean old flow of the faces before and after this one in the same direction, each as far as its sheet is like
+    // the one of this face; at a border, its own.
+    private double NeighbourFlow(
+        int cell, int direction, in FaceSide here, in FaceSide there, long depthUnits, WaterState current)
     {
         var own = current.FlowAt(new FaceIndex((cell * 2) + direction));
         var width = shape.WidthCells;
@@ -91,9 +93,36 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         var along = direction == East ? cell % width : cell / width;
         var length = direction == East ? width : shape.HeightCells;
 
-        var before = along > 0 ? current.FlowAt(new FaceIndex(((cell - stride) * 2) + direction)) : own;
-        var after = along + 2 < length ? current.FlowAt(new FaceIndex((other * 2) + direction)) : own;
+        var before = own;
+        if (along > 0)
+        {
+            var flow = current.FlowAt(new FaceIndex(((cell - stride) * 2) + direction));
+            before = Mixed(own, flow, SurfaceFlux.DepthUnits(Side(cell - stride, current), here), depthUnits);
+        }
+
+        var after = own;
+        if (along + 2 < length)
+        {
+            var other = cell + stride;
+            var flow = current.FlowAt(new FaceIndex((other * 2) + direction));
+            after = Mixed(own, flow, SurfaceFlux.DepthUnits(there, Side(other + stride, current)), depthUnits);
+        }
 
         return 0.5 * (before + after);
+    }
+
+    // The flow of a neighbour face with the sheet neighbourUnits, seen from a face with the sheet ownUnits: whole
+    // between sheets alike, a small part from a shallower one and nothing from a deeper one.
+    private static double Mixed(double own, double flow, long neighbourUnits, long ownUnits)
+    {
+        const int Ratio = WaterKernelCoefficients.AlikeSheetRatio;
+        if (neighbourUnits > ownUnits * Ratio)
+        {
+            return own;
+        }
+
+        return neighbourUnits * Ratio >= ownUnits
+            ? flow
+            : own + (WaterKernelCoefficients.ShallowerSheetWeight * (flow - own));
     }
 }
