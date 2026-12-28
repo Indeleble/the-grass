@@ -22,6 +22,10 @@ public abstract record LoggedOrder(long Step, long Sequence, OrderResult Result)
     internal abstract void SubmitTo(IPlayerCommandInbox inbox);
 }
 
+/// <remarks>
+/// Equality compares an array of the command by reference: to know whether two orders say the same, as after reading
+/// a log, compare the bytes <see cref="CommandCodecs.WriteOrderLog"/> writes for them.
+/// </remarks>
 public sealed record LoggedOrder<TCommand>(long Step, long Sequence, TCommand Command, OrderResult Result)
     : LoggedOrder(Step, Sequence, Result)
     where TCommand : struct
