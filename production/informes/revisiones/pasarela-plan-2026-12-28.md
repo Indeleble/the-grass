@@ -82,3 +82,5 @@ Archivos de producción según cada ficha; no los he recontado uno a uno contra 
 **Dónde se pone.** En cualquier sitio, no solo de orilla a orilla: sobre algo que aún no existe (un estanque previsto), sobre un camino o entre dos colinas. Ya lo dice la regla 9 («se puede trazar en cualquier sitio»); ninguna herramienta puede exigir agua ni cauce.
 
 **4. Excavar bajo una pasarela ya puesta (usuario, 2026-12-28): C, después del MVP.** El pilar queda en el aire. Destino: fila PA4 de `production/epics/pasarelas.md`, con la preferencia por A (el pilar se alarga) como recomendación, sin decidir.
+
+**3. Borrar una pasarela (usuario, 2026-12-28): A, al instante.** Historia caminos 040.
