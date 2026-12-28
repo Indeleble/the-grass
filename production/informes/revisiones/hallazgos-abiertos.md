@@ -336,7 +336,7 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | J1 | serio | Lo confirmado no se ve como camino: solo manchas de la obra | render 023c | Cerrado (2026-12-25, r810) |
 | J2 | medio | Dos planos en cola que se cruzan: el segundo se rechaza con «el terreno cambió» | herramientas 114, 115, 116, 119 | Parcial (2026-12-25): 119 y 116 integradas; faltan 114 y 115 |
 | J3 | medio | Un anillo con curvas da «necesita al menos tres nodos» | herramientas 079b (rama r691) | Cerrado en geometría; falta la 079b (2026-12-25) |
-| J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |
+| J4 | serio | Zanjas sin conexión con el río se llenan de agua (usuario, 2026-12-25 y 2026-12-28). Causa hallada: la difusión θ del solver frena el río en los recodos y lo sube a sus orillas; la película (< 5 cm, no se dibuja) acaba en las zanjas | hidrología 059 (rama `sesion/r1065-zanja-con-agua`; Bloqueada: el arreglo cambia ADR-0001 y espera al usuario) | Abierto |
 | J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Caminos cerrado (2026-12-25, 018b-2b-3); falta zanja (117) |
 
 ## Borrado de caminos (r864, 2026-12-26)
