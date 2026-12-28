@@ -41,8 +41,8 @@ public class FootbridgeReasonTextsTests
         },
         {
             FootbridgePlan.JunctionOnDeck,
-            "A road can only join a footbridge at its ends",
-            "Un camino solo puede unirse a una pasarela en sus extremos"
+            "A footbridge can only be met at its ends",
+            "Una pasarela solo se puede cruzar o unir por sus extremos"
         },
         { FootbridgePlan.PillarTooTall, "A pillar would be too tall", "Un pilar sería demasiado alto" },
         { FootbridgePlan.DeckCutsTerrain, "The ground cuts through the deck", "El terreno atraviesa el tablero" },
