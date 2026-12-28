@@ -85,6 +85,16 @@ public sealed class WaterDiagnosticsLogTests : IDisposable
         Assert.Equal(plain.World.ComputeHash().Total, logged.World.ComputeHash().Total);
     }
 
+    // CA-H047M-2
+    [Fact]
+    public void Lines_OfABalanceThatDoesNotClose_WarnOfIt() => Assert.Equal(
+        [
+            "balance day=2 step=1140 total_m3=3.0000 river_m3=0.5000 added_m3=0.0000 outflow_m3=0.0000 "
+                + "withdrawn_m3=0.0000 discrepancy_m3=-1.5000",
+            "warning water_discrepancy day=2 step=1140 m3=-1.5000",
+        ],
+        WaterDiagnosticsLog.LinesOf(2, new WaterBalance(1_140, 30_000, -10_000, 5_000, 0, 0, 0)));
+
     // The game goes on when its log no longer can.
     [Fact]
     public void Log_OnceClosed_DoesNotStopTheGame()

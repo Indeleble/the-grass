@@ -45,13 +45,14 @@ public sealed class HostedGame : IDisposable
     private const string SeedOption = "--seed";
 
     private readonly GameRecordingWriter? _recording;
+    private readonly WaterDiagnosticsLog? _waterLog;
     private readonly string? _recordingRefusal;
 
     private HostedGame(
         GameSession session, LoadedContent content, TerrainHeightLayout terrainLayout, StepPlanner planner, HostServices host)
     {
         // Before the runner exists, so that no order can come first.
-        (_recording, _recordingRefusal) = Record(session, content, host.Recording);
+        (_recording, _waterLog, _recordingRefusal) = Record(session, content, host.Recording);
         (Session, Content, TerrainLayout) = (session, content, terrainLayout);
         var planning = session.RoadPlanning;
         RoadWorld = new RoadToolWorld(
@@ -66,8 +67,8 @@ public sealed class HostedGame : IDisposable
     /// <summary>The file this game is recorded in; null if it is not recorded.</summary>
     public string? RecordingPath => _recording?.Path;
 
-    /// <summary>Why the game is not recorded, or no longer is; null if there is nothing to tell.</summary>
-    public string? RecordingFailure => _recordingRefusal ?? _recording?.Failure;
+    /// <summary>Why the game or its water is not recorded, or no longer is; null if there is nothing to tell.</summary>
+    public string? RecordingFailure => _recordingRefusal ?? _recording?.Failure ?? _waterLog?.Failure;
 
     /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
     public LoadedContent Content { get; }
@@ -126,28 +127,33 @@ public sealed class HostedGame : IDisposable
     public void Dispose()
     {
         Clock.Dispose();
+        _waterLog?.Dispose();
         _recording?.Dispose();
     }
 
     // A recording is a help for the developer: a folder that cannot be written does not keep anyone from playing.
-    private static (GameRecordingWriter? Recording, string? Refusal) Record(
+    private static (GameRecordingWriter? Recording, WaterDiagnosticsLog? Water, string? Refusal) Record(
         GameSession session, LoadedContent content, RecordingPlace? place)
     {
         if (place is null)
         {
-            return (null, null);
+            return (null, null, null);
         }
 
+        GameRecordingWriter? recording = null;
         try
         {
-            var kept = BaseGameContent.Recording(content).RecordingsKept;
-            var recording = GameRecordingWriter.Create(place.Folder, place.Name, HeaderOf(session, content), kept);
+            var parameters = BaseGameContent.Recording(content);
+            recording = GameRecordingWriter.Create(
+                place.Folder, place.Name, HeaderOf(session, content), parameters.RecordingsKept);
             session.RecordOrders(recording.Write);
-            return (recording, null);
+            var water = WaterDiagnosticsLog.Start(recording.CompanionPath, session, parameters.WaterReportIntervalSteps);
+            return (recording, water, null);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            return (null, error.Message);
+            // Without the log of the water, the orders are recorded all the same.
+            return (recording, null, error.Message);
         }
     }
 

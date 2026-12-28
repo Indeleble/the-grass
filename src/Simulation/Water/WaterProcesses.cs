@@ -532,7 +532,7 @@ public sealed class WaterProcesses
         [
             inputs,
             new StepProcess(water, inputs),
-            new PublishProcess(water, Publication),
+            new PublishProcess(water, inputs, this),
             new CellStatesProcess(water, Publication, cellStates, moisture),
         ]);
         State = new WaterStateHashing(water, sources, Requests, Publication, cellStates);
@@ -563,6 +563,8 @@ public sealed class WaterProcesses
         private readonly WaterChannelEdits _channels = new();
 
         public WaterStepInput Input { get; private set; } = new();
+
+        public int CellCount => sources.Terrain.Shape.CellCount;
 
         public void Run(in StepContext context)
         {
@@ -626,7 +628,7 @@ public sealed class WaterProcesses
     }
 
     // 2c: what the other processes of the phase read. The step that closes the day asks for its photo.
-    private sealed class PublishProcess(WaterSimulation water, WaterPublication publication) : IStepProcess
+    private sealed class PublishProcess(WaterSimulation water, InputsProcess inputs, WaterProcesses owner) : IStepProcess
     {
         public ProcessDescriptor Descriptor { get; } =
             new("water.publish", StepPhase.PerStep, Cadence.EveryStep, ["water.step"], []);
@@ -635,10 +637,11 @@ public sealed class WaterProcesses
         {
             if (context.ClosesDay)
             {
-                publication.RequestSheet();
+                owner.Publication.RequestSheet();
             }
 
-            publication.Publish(context.Step, water);
+            owner.Publication.Publish(context.Step, water);
+            owner.Diagnostics?.Note(inputs.Input, inputs.CellCount, context.Step, owner.Publication);
         }
     }
 

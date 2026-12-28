@@ -61,11 +61,16 @@ internal interface IRegistrationOrder
 /// </summary>
 public sealed class GameSession : ICreationWorld
 {
+    // Universal constant.
+    private const long SecondsPerDay = 86_400;
+
     private readonly ModFailureLog _failures = new();
     private readonly WorldTimeParameters _time;
     private readonly SessionWaterSettlement _settlement;
     private readonly SessionWorldSystems _systems;
     private readonly CommandCodecs _codecs;
+    private readonly CellIndex[] _riverEnds;
+    private readonly int _visibleWaterUnits;
 
     private GameSession(SessionRequest request, IRegistrationOrder order)
     {
@@ -92,6 +97,9 @@ public sealed class GameSession : ICreationWorld
 
         // Before the handlers: those of terraforming read the water.
         _systems = SessionWorldSystems.Mount(game, states);
+        _riverEnds = [.. request.Terrain.RiverInlets, .. request.Terrain.RiverOutlets];
+        _visibleWaterUnits = CellWaterStates.VisibleUnits(
+            game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM);
         _settlement = new SessionWaterSettlement(game, states.Terrain, _systems.Water);
         SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
         Roads.Handle(Commands);
@@ -192,6 +200,26 @@ public sealed class GameSession : ICreationWorld
             _codecs.WriteOrderLog([order], writer);
             write(writer.WrittenBytes.ToArray());
         };
+    }
+
+    /// <summary>
+    /// From now on tells of the balance of the water and of each sheet of the whole map, on the simulation thread
+    /// (<see cref="WaterDiagnostics"/>). Nothing of the state changes.
+    /// </summary>
+    public void FollowWater(WaterDiagnostics diagnostics)
+    {
+        ArgumentNullException.ThrowIfNull(diagnostics);
+        Water.Diagnostics = diagnostics;
+    }
+
+    /// <summary>A search of the water apart from the river of this game, for the sheets of <see cref="FollowWater"/>.</summary>
+    public IsolatedWater NewIsolatedWaterSearch() => new(Terrain.Shape, _riverEnds, _visibleWaterUnits);
+
+    /// <summary>The day of the game a step runs in, from 1.</summary>
+    public long DayOf(long step)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(step, 1);
+        return ((((step - 1) * _time.WorldStepSeconds) + _time.StartSecondOfDay) / SecondsPerDay) + 1;
     }
 
     /// <summary>The replay of what <see cref="RecordOrders"/> handed over, for a new game of the same seed.</summary>
