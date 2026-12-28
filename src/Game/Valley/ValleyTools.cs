@@ -14,9 +14,10 @@ using TheGrass.Simulation.Publication;
 namespace TheGrass.Game.Valley;
 
 /// <summary>The tools once mounted: the session of each frame of the roads, the marks of its plan, the feed of the
-/// terrain and what is shown of its plan, the trench's and the wall's.</summary>
+/// terrain, what is shown of its plan, the trench's and the wall's, and the ground a wall is drawn against.</summary>
 internal sealed record MountedTools(
-    RoadToolSession Session, PlanMarkModel Marks, TerrainToolFeed Terrain, TrenchSight Sight, WallSight Walls);
+    RoadToolSession Session, PlanMarkModel Marks, TerrainToolFeed Terrain, TrenchSight Sight, WallSight Walls,
+    WallGround WallGround);
 
 /// <summary>
 /// Mounts the drawing tools of the valley (story 097): their plans, feeds and selector on construction, then what their
@@ -109,10 +110,12 @@ internal sealed class ValleyTools
         editNode.DialogGuard = dialogGuard;
         var session = new RoadToolSession(RoadsFeed, Selector, roadNode, editNode, _toolBar.Panel);
         _ground = ground;
-        var terrain = TerrainToolSetupOf(ground);
+        // The sampler answers both: asked at the centre of a cell it gives the ground of the cell.
+        var wallGround = new WallGround(ground.HeightAt, ground.HeightAt);
+        var terrain = TerrainToolSetupOf(ground, wallGround);
         terrainNode.Attach(terrain);
         terrainNode.DialogGuard = dialogGuard;
-        return new MountedTools(session, road.Marks, _terrainFeed, terrain.Sight, terrain.Walls);
+        return new MountedTools(session, road.Marks, _terrainFeed, terrain.Sight, terrain.Walls, wallGround);
     }
 
     private ActionResolver KeyResolver() => new(_controls.Catalogue, _controls.Bindings, _controls.MovementKeys);
@@ -182,15 +185,14 @@ internal sealed class ValleyTools
         return new TerrainToolFeed(_networkTap, new TerrainPlanController(_terrain, capture, orders, world));
     }
 
-    private TerrainToolSetup TerrainToolSetupOf(TerrainHeightSampler ground)
+    private TerrainToolSetup TerrainToolSetupOf(TerrainHeightSampler ground, WallGround wallGround)
     {
         var layout = _game.TerrainLayout;
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(_game.Content));
         var quantities = new QuantityFormatter(
             _texts.Catalogue, _texts.Startup.Metadata, new HashSet<string>(StringComparer.Ordinal) { "m" });
         var sight = new TrenchSight(Selector, _game.RoadWorld.Shape, _terrain, _texts.Catalogue, quantities);
-        // The sampler answers both: asked at the centre of a cell it gives the ground of the cell.
-        var walls = new WallSight(Selector, _terrain, new WallGround(ground.HeightAt, ground.HeightAt));
+        var walls = new WallSight(Selector, _terrain, wallGround);
         return new TerrainToolSetup(
             _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, Selector,
             _terrain.Plan, new TerrainToolKeys(Selector, _terrain), sight, walls, ground, (float)layout.CellSideMetres,

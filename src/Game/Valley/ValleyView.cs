@@ -38,6 +38,7 @@ public partial class ValleyView : Node3D
     private RoadEditNode _roadEdit = null!;
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
+    private BuiltWallsNode _builtWalls = null!;
     private Action? _showProblems;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
@@ -70,6 +71,8 @@ public partial class ValleyView : Node3D
         AddChild(_roadEdit);
         _terrainTool = new TerrainToolNode();
         AddChild(_terrainTool);
+        _builtWalls = new BuiltWallsNode();
+        AddChild(_builtWalls);
         _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
         var ui = new CanvasLayer();
         ui.AddChild(_toolBar);
@@ -110,6 +113,7 @@ public partial class ValleyView : Node3D
         var uploaded = _feed.Frame(in _focus);
         BuildSkirt();
         ShowTheWater();
+        ShowTheBuiltWalls();
 #if TOOLS
         // The sample of the road field goes in once the terrain it is painted on is built (story 023b-2).
         if (_writeRoadSample is not null && _feed.Built)
@@ -198,7 +202,8 @@ public partial class ValleyView : Node3D
             UploadsPerFrameMax = view.Grass.UploadsPerFrameMax,
         };
         var grass = new GreeneryFeed(greenery, grassLimits, _uploader.Layout, _terrain);
-        var consumers = new ValleyConsumers { Water = water, Roads = roadField, Greenery = grass };
+        var builtWalls = new BuiltWalls(layout);
+        var consumers = new ValleyConsumers { Water = water, Roads = roadField, Walls = builtWalls, Greenery = grass };
         _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, consumers);
 
         var side = layout.WidthCells * layout.CellSideMetres;
@@ -224,10 +229,13 @@ public partial class ValleyView : Node3D
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
         // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
-        // it (story 088d3b2).
+        // it (story 088d3b2), and so are the built walls, which only mind the chunks around them (story 088d4b).
         var (sight, walls) = (mounted.Sight, mounted.Walls);
-        _layOnNewGround = (layer, _) =>
+        var built = new BuiltWallSight(builtWalls, layout, mounted.WallGround);
+        _builtWalls.Attach(built, BaseGameContent.DrawingTool(game.Content).PlanView);
+        _layOnNewGround = (layer, chunk) =>
         {
+            built.OnChunkApplied(layer, chunk);
             if (layer == relief.Id)
             {
                 sight.GroundChanged();
@@ -269,6 +277,15 @@ public partial class ValleyView : Node3D
         }
 
         _water.Show(_host.WaterSurface);
+    }
+
+    // The walls stand on the ground, so they wait for it; asked after the publications, which bring both.
+    private void ShowTheBuiltWalls()
+    {
+        if (_feed!.Built)
+        {
+            _builtWalls.Frame();
+        }
     }
 
     private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
