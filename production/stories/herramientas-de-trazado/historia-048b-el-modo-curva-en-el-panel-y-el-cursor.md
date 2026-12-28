@@ -52,7 +52,7 @@
 Autorrevisión de la sesión (2026-12-28, commits `3c9fb9111`..`af56a9247`); falta la independiente previa a integrar.
 - Arquitectura: la lógica en `Presentation` (`RoadToolInput`), probada; `Game` solo dibuja y reenvía. Sin números de diseño; las medidas de los iconos son técnicas.
 - Nada se reserva por fotograma en `ToolPanel` ni en `RoadEditNode`. La forma del cursor se restaura al soltar el gesto y al salir del árbol.
-- `ToolPanel.cs` pasa de 300 líneas (ya las pasaba): separar la fila de modos habría sido un séptimo archivo.
+- Los botones de modo y la colocación del texto del gesto, señalados en la revisión previa, se arreglan en la [048b2](historia-048b2-los-botones-de-modo-aparte.md).
 - TDD: test antes (fallo por aserción), después la implementación.
 
 ## Definición de hecho (copiada de CLAUDE.md)
