@@ -32,8 +32,8 @@ public sealed class WaterKernelCoefficients
     // Water units of depth in one unit of elevation (0.1 mm): 0.1 L over a cell is 0.025 mm of sheet.
     public const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
 
-    // The θ diffusion reads the old flow of the face before, one cell beyond the one water can cross in a
-    // substep, and that flow may be left from before the refresh: two cells even with a period of one (D103).
+    // The θ diffusion reads the old flows of the faces before, after and beside, one cell beyond the one water can
+    // cross in a substep, and they may be left from before the refresh: two cells even with a period of one (D103).
     public const int MinActivationReachCells = 2;
 
     public WaterKernelCoefficients(WaterSolverParameters parameters, int substeps)
