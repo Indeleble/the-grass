@@ -106,7 +106,7 @@ public sealed class CameraController
             return;
         }
 
-        _actions.KeyChanged(press, down);
+        _actions.KeyChanged(press, down, activeProfile);
         if (down)
         {
             _zoomSteps += _actions.ZoomOfPress(press);

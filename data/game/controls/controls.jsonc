@@ -1,7 +1,9 @@
 // Default bindings of the Global and Camera contexts (docs/10-sistemas/interfaz/camara-y-controles, rules 15, 16 and 19).
 // Presentation data: out of the content set and of its hash. Key names are the UI Events codes of the
-// physical key (KeyW, Digit1, Backquote, ArrowUp...). The contexts of tools, selection and panels, and the
-// keys of the layers, the colonist list and the new tools, are added by the systems that own them.
+// physical key (KeyW, Digit1, Backquote, ArrowUp...). Rule 20: a letter (KeyA to KeyZ) that moves the camera
+// stands for that place; any other one, and every one with Ctrl, stands for the letter, wherever the layout of the
+// player puts it. The contexts of selection and panels, and the keys of the layers, the colonist list and the new
+// tools, are added by the systems that own them.
 // The name of an action is its id: what the player reads is in data/locale. The default gesture is 'press'.
 {
   "$schema": "controls.schema.json",
@@ -36,7 +38,8 @@
       "contexts": [
         { "id": "global", "level": 1 },
         { "id": "camera", "level": 2 },
-        // Keys shared by the tools that adjust a height or a width (camara-y-controles, rule 15).
+        // Keys shared by the tools: a height, a width and the cancellation of the last order (camara-y-controles,
+        // rules 15 and 19).
         { "id": "tools", "level": 3 },
         // The sub-tool Trazar of the roads tool (herramientas-de-trazado, rule 2).
         { "id": "draw", "level": 4 },
@@ -45,8 +48,8 @@
       ],
 
       // Contexts that act together. Selection joins 'no_tool' when its system adds it. Each sub-tool has its
-      // own profile; for now they keep global and camera, so that the camera and the clock answer with any
-      // tool, and the contexts of the tools join them when their actions exist.
+      // own profile, always with global and camera, so that the camera and the clock answer with any tool; the
+      // contexts of a tool join it when their actions exist.
       "profiles": [
         { "id": "no_tool", "contexts": ["global", "camera"] },
         { "id": "roads_draw", "contexts": ["global", "camera", "draw"] },

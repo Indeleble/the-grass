@@ -41,6 +41,7 @@ public sealed class CameraActions : IGestureContext
     private readonly InputProfile _profile;
     private readonly IReadOnlyList<InputBinding> _bindings;
     private readonly Dictionary<string, KeyPress> _held = new(StringComparer.Ordinal);
+    private readonly IReadOnlySet<string> _movementKeys;
 
     public CameraActions(ConvertedControls controls, string profileId)
     {
@@ -48,6 +49,7 @@ public sealed class CameraActions : IGestureContext
 
         _profile = controls.Catalogue.Profiles.Single(profile => profile.Id == profileId);
         _bindings = controls.Bindings;
+        _movementKeys = controls.MovementKeys;
         _resolver = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
     }
 
@@ -58,17 +60,25 @@ public sealed class CameraActions : IGestureContext
     /// <summary>There are no tools in the MVP, so a drag with no action is nothing.</summary>
     public bool HasActiveTool => false;
 
-    public void KeyChanged(KeyPress press, bool down)
+    /// <param name="activeProfile">The profile of the active tool; without one, the camera's own.</param>
+    public void KeyChanged(KeyPress press, bool down, InputProfile? activeProfile = null)
     {
-        if (down)
-        {
-            _held[press.PhysicalKey] = press;
-        }
-        else
+        if (!down)
         {
             _held.Remove(press.PhysicalKey);
         }
+        else if (activeProfile is null || !IsClaimedBy(activeProfile, press))
+        {
+            _held[press.PhysicalKey] = press;
+        }
     }
+
+    // Rule 15: a movement key whose very modifiers are those of an action of the profile is that action's, and never
+    // moves the camera (on AZERTY, Ctrl+Z is on the key that pans forward). Movements are held, so what resolves as
+    // a press is always something else.
+    private bool IsClaimedBy(InputProfile profile, KeyPress press) =>
+        _movementKeys.Contains(press.PhysicalKey)
+        && _resolver.TryResolve(profile, press, InputGesture.Press, Unconditioned.Instance, out _);
 
     /// <summary>Two keys of the same move set one flag, so they never add.</summary>
     public CameraMoves Moves()
