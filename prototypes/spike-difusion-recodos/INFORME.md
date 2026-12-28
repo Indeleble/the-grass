@@ -2,7 +2,7 @@
 
 > **Pregunta**: ¿qué regla de difusión calma el agua quieta sin frenar el río en los recodos ni subirlo a sus orillas? · **Fecha**: 2026-12-28 · **Sesión**: r1065 · **Historia**: `production/stories/hidrologia/historia-059-el-rio-no-sube-a-sus-orillas.md` · **ADR**: ADR-0001 (nota del 2026-12-04)
 > **Veredicto**: PARCIAL. Ninguna candidata cumple todo. Con estos criterios la más cercana es K3; si la referencia pasa a ser la 2D de 2 m, la mejor es K2.
-> **Decidido por**: el usuario encargó el spike (2026-12-28).
+> **Decidido por**: el usuario (2026-12-28): tormenta y recesión se juzgan contra la 2D de 2 m y se implementa K2.
 
 ## Criterios (fijados antes de medir)
 | Id | Prueba | Umbral | De dónde sale |
@@ -106,13 +106,13 @@ K2 da casi lo mismo que la ecuación sin difusión, y además no vacía la balsa
 - **K2 se aleja más de la 2D de 0,5 m** (≤ 0,824, −57 % y 0,429), pero cumple todo lo del río y el agua quieta, y es la que menos añade al cálculo.
 - **Recomendado: K2, si el usuario acepta juzgar tormenta y recesión contra la 2D de 2 m.** Lo que se pierde: tras una lluvia fuerte, el agua del cauce y la llanura se irá antes que en la referencia fina. Los charcos en hondonadas no se vacían.
 - Si se mantiene la referencia de 0,5 m, hay que atacar el efecto de la celda de 2 m, que es otro problema y otro spike.
-- **Antes de integrar K2 faltaría:** la GPU (C9), el coste (C10), los ocho casos de lámina estable y los embalses hondos de S-7f y S-7g (C3KF y GR).
+- **Lo que faltaba de K2** (GPU, coste, los ocho casos de lámina estable y los embalses hondos de S-7f y S-7g) se midió en la historia 059, «Medidas con K2».
 
 ## Destino
 | Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
 |---|---|---|---|---|---|
-| D1 | [PREGUNTA] Vara de la tormenta y la recesión: 2D de 0,5 m (ninguna regla sin el defecto cumple) o 2D de 2 m | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota del 2026-12-04 | hidrologia | hidrologia 059 | A |
-| D2 | [PREGUNTA] Regla que sustituye a la opción A: K2 (recomendada, con la 2D de 2 m) o K3 | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota nueva | hidrologia | hidrologia 059 | A |
+| D1 | Tormenta y recesión se juzgan contra la 2D de 2 m en coma flotante (usuario, 2026-12-28) | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota del 2026-12-04 | hidrologia | hidrologia 059 | A |
+| D2 | K2 sustituye a la opción A, en CPU y GPU (usuario, 2026-12-28) | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota nueva | hidrologia | hidrologia 059 | A |
 | D3 | Corregir la causa escrita («vacía depósitos, charcos y vaguadas») en lo que toca a la tormenta | `docs/40-decisiones/adr-0001-metodo-del-agua.md`, nota del 2026-12-04, punto 2 | hidrologia | hidrologia 059 | A |
 | D4 | K1, K4 y K5 | — | hidrologia | — | D; motivo: K1 sube agua a la orilla, K4 frena en los recodos, K5 es inestable |
 
