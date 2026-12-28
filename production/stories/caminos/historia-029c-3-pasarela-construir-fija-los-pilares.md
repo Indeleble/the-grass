@@ -48,7 +48,7 @@
 - `MoveNode_OfARoadOntoAStoredPillar_IsNotBuildable`: `Assert.Contains() Failure` (sin `crosses_pier`).
 - `Road_UnderADeckWhoseRoadWasDeleted_…`: el pilar se recalcula (`Expected: True Actual: False`).
 `CancellingAnUnfinishedFootbridge_FreesTheCellsOfItsPillars` pasa desde el principio: es de regresión. Dos casos de `FootbridgeCrossingTests` pasan a guardar los pilares de su pasarela, que antes recalculaba el plano.
-**Verde final**: tests de `Roads` sin las lentas, 1687 superados, 0 con error, 1 omitido; build sin warnings; `dotnet format --verify-no-changes` limpio. Lentas y hash: al final de la sesión (ver abajo).
+**Verde final**: tests de `Roads` sin las lentas, 1687 superados, 0 con error, 1 omitido; build sin warnings; `dotnet format --verify-no-changes` limpio. Al final de la sesión: rápidas de la solución con un solo fallo ajeno y dependiente de la carga (`AttachedColumnTests.AddAndCompact_WithColumnsInSteadyState_DoNotAllocate`, que pasa solo, 26 de 26); lentas en Release de `Roads` 27, `Session` 36 y `SimCli` 30, sin errores; SimCli `--seed 1 --days 1`, día 1 12:00 = `d0dd847bbbbb5eac` (sin cambio).
 
 **Deuda** (`comprobar-deuda.ps1 -Rama`): exactas TD-465 (historia caminos 035, que no toca `EditRoadHandlers.cs` y espera a la 032: no se paga aquí), TD-495 (M, disparador de arcos no tocado) y TD-502 (M, historia 010d-1). De las de carpeta, ningún disparador se cumple con este cambio.
 
