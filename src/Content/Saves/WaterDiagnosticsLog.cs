@@ -54,7 +54,7 @@ public sealed class WaterDiagnosticsLog : IDisposable
         var log = new WaterDiagnosticsLog(
             file, session, intervalSteps, isolatedIn ?? session.NewIsolatedWaterSearch().In);
         session.FollowWater(new WaterDiagnostics(
-            intervalSteps, balance => log.Write(LinesOf(session.DayOf(balance.Step), balance)), log.Search));
+            intervalSteps, balance => log.Write(LinesOf(session.Calendar.DayOf(balance.Step), balance)), log.Search));
         return log;
     }
 
@@ -93,7 +93,7 @@ public sealed class WaterDiagnosticsLog : IDisposable
         }
 
         // A sheet of step 0 is the water the game starts with, on its first day.
-        var day = _session.DayOf(long.Max(sheet.Step, 1));
+        var day = _session.Calendar.DayOf(long.Max(sheet.Step, 1));
         if (!_search.IsCompleted)
         {
             Write([Text($"isolated_water day={day} step={sheet.Step} skipped")]);

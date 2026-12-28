@@ -61,9 +61,6 @@ internal interface IRegistrationOrder
 /// </summary>
 public sealed class GameSession : ICreationWorld
 {
-    // Universal constant.
-    private const long SecondsPerDay = 86_400;
-
     private readonly ModFailureLog _failures = new();
     private readonly WorldTimeParameters _time;
     private readonly SessionWaterSettlement _settlement;
@@ -214,13 +211,6 @@ public sealed class GameSession : ICreationWorld
 
     /// <summary>A search of the water apart from the river of this game, for the sheets of <see cref="FollowWater"/>.</summary>
     public IsolatedWater NewIsolatedWaterSearch() => new(Terrain.Shape, _riverEnds, _visibleWaterUnits);
-
-    /// <summary>The day of the game a step runs in, from 1.</summary>
-    public long DayOf(long step)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(step, 1);
-        return ((((step - 1) * _time.WorldStepSeconds) + _time.StartSecondOfDay) / SecondsPerDay) + 1;
-    }
 
     /// <summary>The replay of what <see cref="RecordOrders"/> handed over, for a new game of the same seed.</summary>
     /// <exception cref="System.IO.InvalidDataException">An order cannot be read, as one of a mod that is not loaded.</exception>
