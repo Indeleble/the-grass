@@ -162,7 +162,7 @@
 +    /// <summary>What a repeated recording gave, and each order that did not give what it gave in the game.</summary>
 +    public void Replay(OrderLogReplay replay, IReadOnlyList<OrderDifference> differences)
 +    {
-+        Line($"replay: orders={replay.FedCount} left={replay.LeftCount} differences={differences.Count}");
++        Line($"replay: orders={replay.FedCount} left={replay.LeftCount} without_result={replay.WithoutResultCount} differences={differences.Count}");
 +        foreach (var (step, sequence, recorded, replayed) in differences)
 +        {
 +            var now = replayed is { } result ? Told(result) : "missing";
@@ -240,7 +240,7 @@
              };
 --- /dev/null
 +++ b/tests/Simulation.Tests/SimCli/SimCliRecordingTests.cs
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,157 @@
 +using System;
 +using System.Collections.Generic;
 +using System.Diagnostics;
@@ -271,20 +271,21 @@
 +
 +    public void Dispose() => _folder.Delete(recursive: true);
 +
-+    // CA-H045M-1 and 3: an order of the first day, one the game turned down in another way, and one of later.
++    // CA-H045M-1 and 3: an order of the first day, one the game turned down in another way, one without its
++    // result, as of a game that broke, and one of a later day.
 +    [Trait("Category", "Slow")]
 +    [Fact]
 +    public void Run_ARecording_PlaysItsOrdersInTheirStepAndSaysWhichDiffer()
 +    {
 +        var hash = BaseGameContent.Load(DataFolderTests.Find()).Hash;
-+        var path = Record(hash, (10, Applied), (20, new OrderResult(false, new ReasonCode(99), 0)), (2_000, Applied));
++        var path = Record(hash, (10, Applied), (20, new OrderResult(false, new ReasonCode(99), 0)), (30, OrderResult.Unknown), (2_000, Applied));
 +
 +        var run = Run("--recording", path, "--days", "1", NoRiver);
 +        var plain = Run("--seed", Seed, "--days", "1", NoRiver);
 +
 +        Assert.Equal(0, run.ExitCode);
 +        Assert.StartsWith($"seed: {Seed} ", run.Lines[0], StringComparison.Ordinal);
-+        Assert.Contains("replay: orders=2 left=1 differences=1", run.Lines);
++        Assert.Contains("replay: orders=3 left=1 without_result=1 differences=1", run.Lines);
 +        Assert.StartsWith(
 +            "replay_difference: step=20 sequence=2 recorded=rejected:99 replayed=applied:",
 +            Assert.Single(run.Starting("replay_difference: ")),
@@ -311,7 +312,7 @@
 +        Assert.Equal(0, first.ExitCode);
 +        Assert.Contains($"warning: the recording is of data {OtherData}", first.Error, StringComparison.Ordinal);
 +        Assert.Contains("cut short", first.Error, StringComparison.Ordinal);
-+        Assert.Contains("replay: orders=1 left=0 differences=0", first.Lines);
++        Assert.Contains("replay: orders=1 left=0 without_result=0 differences=0", first.Lines);
 +        Assert.Equal(WithoutTiming(first), WithoutTiming(second));
 +    }
 +

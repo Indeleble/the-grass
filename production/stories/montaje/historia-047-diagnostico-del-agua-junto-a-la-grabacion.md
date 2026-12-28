@@ -32,6 +32,8 @@ Avisos al jugador en pantalla. Agua del suelo y del acuífero (hidrologia-036).
 ## Evidencias
 **Fallo inicial** (18 de 19 en Simulation y 1 de 1 en Presentation): `Balance_CountsWhatLeavesTheMap`, Expected True, Actual False; `Sheet_OfTheDayClose_IsToldOnce`, Assert.Single, The collection was empty; `Discrepancy_IsTheChangeThatNothingExplains`, Expected 50, Actual 100. Los de `IsolatedWater` y el archivo, NotImplementedException. `Lines_OfABalanceThatDoesNotClose_WarnOfIt` se añadió con la implementación, sin fallo previo.
 
+**Arreglo de la revisión previa (hallazgo 4), fallo inicial**: `Dispose_AfterASearchThatThrew_KeepsWhyAndDoesNotThrow`, Assert.Null, Value is not null, Actual InvalidOperationException: no memory.
+
 **Verde final** `WaterDiagnosticsTests`, `IsolatedWaterTests`, `WaterDiagnosticsLogTests`, `WaterProcessesTests` y arquitectura, 559/559; `HostedRecordingTests` 2/2. En el valle real con río (semilla 1, gemela de CPU, 320 pasos) el descuadre es 0.0000 en cada línea.
 
 ## Revisión de código

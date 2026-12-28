@@ -22,6 +22,8 @@
 ## Evidencias
 **Fallo inicial** `HostedRecordingTests`, 2 de 2: `RecordingPath`, Strings differ, Actual null; `RecordingFailure`, Assert.NotNull, Value is null. `RecordingDataTests` no tuvo fallo previo: los datos y su lectura llegaron en el mismo commit que el test.
 
+**Arreglo de la revisión previa (hallazgo 3), fallo inicial**: `Create_WhereOnlyTheWaterCannotBeWritten_RecordsTheGameAndTellsOfTheWaterOnce`, Assert.Null, Value is not null; `Create_WhereNothingCanBeWritten_GivesTheGameAndSaysWhy`, Strings differ, Actual null. El aviso sale en el fotograma en que aparece el fallo; un disco lleno a mitad de partida no se ha probado en el juego.
+
 **Verde final** `HostedRecordingTests` 2/2, `RecordingDataTests` 4/4, `HostedGameTests` y arquitectura. Juego real con Godot headless: `recording: …\The Grass\recordings\2026-12-28T10-35-21.tgrec`, con el commit en su cabecera.
 
 ## Revisión de código

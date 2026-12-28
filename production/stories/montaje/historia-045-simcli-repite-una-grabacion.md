@@ -10,7 +10,7 @@
 ## Criterios de aceptación
 - [ ] CA-H045M-1: `--recording <archivo> --days <n>` crea la partida con la semilla de la grabación, da cada orden en su paso y escribe el resumen habitual con el hash hasta cerrar el día n.
 - [ ] CA-H045M-2: dos ejecuciones de la misma grabación escriben las mismas líneas (salvo `timing`).
-- [ ] CA-H045M-3: el resumen dice cuántas órdenes se han repetido, cuántas quedan después del día n y cada una cuyo resultado difiere del grabado.
+- [ ] CA-H045M-3: el resumen dice cuántas órdenes se han repetido, cuántas quedan después del día n, cuántas se grabaron sin resultado (la partida se cortó mientras se aplicaban) y cada una cuyo resultado difiere del grabado.
 - [ ] CA-H045M-4: si el hash de `data/` no es el de la grabación, sigue y lo avisa por la salida de error con los dos hashes.
 - [ ] CA-H045M-5: `--recording` con `--seed`, sin archivo, o con un archivo que no existe o no es una grabación, falla nombrando el argumento o el archivo. Una grabación cortada se repite hasta donde llega y se avisa.
 - [ ] CA-H045M-6: sin `--recording`, la salida es la de antes, byte a byte.
@@ -19,7 +19,7 @@
 `tools/SimCli/Program.cs`, `tools/SimCli/SimCliOptions.cs`, `tools/SimCli/RunReport.cs`.
 
 ## Propuesta lista para aplicar
-[`historia-045-propuesta.patch`](historia-045-propuesta.patch): `git apply production/stories/montaje/historia-045-propuesta.patch` en la principal. Trae los 3 archivos y `SimCliRecordingTests`. Se ha compilado sin warnings y probado sobre una copia de `tools/SimCli`: contra el SimCli de hoy fallan los 3 tests (`Assert.Equal`, Expected 0, Actual 2: `unknown argument '--recording'`) y contra la copia pasan los 3. El patch debe borrarse al aplicarlo. Commits: primero el test, después `tools/`.
+[`historia-045-propuesta.patch`](historia-045-propuesta.patch): `git apply production/stories/montaje/historia-045-propuesta.patch` en la principal. Trae los 3 archivos y `SimCliRecordingTests`. Se ha compilado sin warnings y probado sobre una copia de `tools/SimCli`: contra el SimCli de hoy fallan los 3 tests (`Assert.Equal`, Expected 0, Actual 2: `unknown argument '--recording'`) y contra la copia pasan los 3. Necesita `*.patch text eol=lf` en `.gitattributes`, que va en esta rama: sin él, `git apply` lo rechaza. El patch debe borrarse al aplicarlo. Commits: primero el test, después `tools/`.
 
 ## Qué reproduce una repetición y qué no
 - **Las órdenes**: todas, en su paso y con su secuencia. Con el mismo solver y los mismos datos, el hash es el mismo (`SessionRecordingTests`).

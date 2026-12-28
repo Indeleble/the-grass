@@ -34,6 +34,8 @@ Ninguna.
 ## Evidencias
 **Fallo inicial** (17 de 18 fallan; pasa la de que grabar no cambia el hash): `Apply_AnOrder_IsRecordedBeforeItsOwnerIsAskedAndAgainWithItsResult`, Expected "recorded", Actual "asked"; `Apply_CommandsOfASystemAndAMod_AreNotRecorded`, Expected 2, Actual 0.
 
+**Arreglo de la revisión previa (hallazgo 2), fallo inicial**: `Differences_OfAnOrderRecordedWithoutItsResult_AreNoneAndItIsCounted`, Assert.Empty, Collection was not empty; `Replay_OfAnOrderWithoutItsResult_GivesItWithoutADifference`, Expected (2, 1), Actual (2, 0).
+
 **Verde final** `OrderRecordingTests`, `GameRecordingTests`, `SessionRecordingTests` y los que ya había de `OrderLog` y `CommandQueue`, en verde. El juego real, arrancado con Godot headless y matado a la fuerza, deja una grabación que se lee y se repite.
 
 ## Revisión de código
