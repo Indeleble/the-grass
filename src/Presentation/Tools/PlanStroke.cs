@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -58,8 +59,20 @@ public sealed record StrokeFootbridge(int StartHeightMm, int EndHeightMm, Func<M
 public sealed record FootbridgeDrawing(Func<bool> IsActive, int EndHeightMm, Func<Mm2, int> GroundTenthMm)
 {
     /// <summary>From the height of data/ and the ground as the view samples it, both in metres.</summary>
-    public static FootbridgeDrawing Over(Func<bool> isActive, double endHeightM, Func<Mm2, float> groundHeightM) =>
-        new(isActive, 0, _ => 0);
+    public static FootbridgeDrawing Over(Func<bool> isActive, double endHeightM, Func<Mm2, float> groundHeightM)
+    {
+        ArgumentNullException.ThrowIfNull(groundHeightM);
+
+        return new(
+            isActive,
+            Rounded(endHeightM * MillimetresPerMetre),
+            point => Rounded((double)groundHeightM(point) * Elevation.UnitsPerMetre));
+    }
+
+    // A unit of measure.
+    private const int MillimetresPerMetre = 1000;
+
+    private static int Rounded(double value) => checked((int)Math.Round(value, MidpointRounding.AwayFromZero));
 }
 
 /// <summary>Which end of a stroke a click is on.</summary>

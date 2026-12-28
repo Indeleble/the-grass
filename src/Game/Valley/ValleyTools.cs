@@ -77,6 +77,7 @@ internal sealed class ValleyTools
         };
         _terrainFeed = TerrainToolFeedOf(capture);
         RoadsFeed = RoadToolFeedOf(capture);
+        LayFootbridges();
     }
 
     public ToolSelector Selector { get; }
@@ -140,6 +141,12 @@ internal sealed class ValleyTools
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
     private ToolSelector ToolSelectorOf(RoadToolSlot roads, ToolPlan terrainPlan) =>
         new(roads, terrainPlan, _controls.Catalogue.Profiles);
+
+    // The ends start as the drawing tools data say, over the relief as it is drawn (story 110b).
+    private void LayFootbridges() => RoadsPlan.LayFootbridges(FootbridgeDrawing.Over(
+        () => Selector.ActiveSubTool == SubTool.Footbridge,
+        BaseGameContent.DrawingTool(_game.Content).DefaultFootbridgeEndHeightM,
+        point => _ground!.HeightAt(new WorldPoint(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre))));
 
     // The limits and first values of the trench are those of the drawing tools data (story 088a).
     private TrenchOptions TrenchOptionsOf(ToolPlan plan)
