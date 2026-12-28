@@ -94,7 +94,7 @@ public sealed class MvpScenariosTests(ITestOutputHelper output)
 
         foreach (var (substrate, most) in new[] { ("silt", 1.0), ("clay", 1.0), ("sand", 0.375), ("gravel", 0.125) })
         {
-            var (with, without) = (AfterSummer(open, substrate), AfterSummer(open, substrate));
+            var (with, without) = (AfterSummer(walled, substrate), AfterSummer(open, substrate));
 
             var lowest = shore.Min(cell => with.Cover(cell.X, cell.Z));
             var highest = shore.Max(cell => without.Cover(cell.X, cell.Z));
@@ -113,15 +113,23 @@ public sealed class MvpScenariosTests(ITestOutputHelper output)
         plot.Photo(Ditch(DitchMap));
         plot.Run(SeasonDays);
         var beside = new[] { DitchColumn - 1, DitchColumn + 1 };
-        var green = beside.Select(x => plot.Mass(x, Row)).ToArray();
         Assert.All(beside, x => Assert.True(plot.Cover(x, Row) > WateredShare));
 
+        // Day by day: the grass still grows for a few days on the moisture it felt, and from then on whatever leaves
+        // the green of a cell is in its dry grass, to the unit.
         plot.Photo(new int[DitchMap.CellCount]);
-        plot.Run(SeasonDays);
+        for (var day = 0; day < SeasonDays; day++)
+        {
+            var before = beside.Select(x => (Green: plot.Green(x, Row), Dry: plot.Dry(x, Row))).ToArray();
+            plot.Run(1);
+            Assert.Equal(
+                beside.Select((x, at) => before[at].Dry + Math.Max(0, before[at].Green - plot.Green(x, Row))),
+                beside.Select(x => plot.Dry(x, Row)));
+        }
 
         Assert.All(beside, x => Assert.InRange(plot.Cover(x, Row), 0, GreenCover));
-        Assert.Equal(green, beside.Select(x => plot.Mass(x, Row)));
         var withered = beside.Select(x => plot.Dry(x, Row)).ToArray();
+        Assert.All(withered, dry => Assert.True(dry > 0));
 
         plot.Photo(Ditch(DitchMap));
         plot.Run(SeasonDays);
@@ -151,17 +159,24 @@ public sealed class MvpScenariosTests(ITestOutputHelper output)
             $"channel of {channelCells} cells: depth {TestRiver.DepthM(river.Spring):0.000} m in spring and {TestRiver.DepthM(river.Summer):0.000} m in summer"));
         output.WriteLine(Invariant(
             $"green strip of one bank: {spring} m at the end of spring, {summer} m at the end of summer"));
+        output.WriteLine(Invariant(
+            $"greenest cell of that bank at the end of summer: {GreenestOfTheBank(plot, channelCells):0.000}"));
         Assert.True(spring > 0);
     }
 
     private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 
-    private static double StripM(GrassPlot plot, int channelCells)
+    private static double StripM(GrassPlot plot, int channelCells) =>
+        CellM * BankColumns(channelCells).Count(x => plot.Cover(x, TestRiver.MeasuredRow) > GreenCover);
+
+    private static double GreenestOfTheBank(GrassPlot plot, int channelCells) =>
+        BankColumns(channelCells).Max(x => plot.Cover(x, TestRiver.MeasuredRow));
+
+    private static IEnumerable<int> BankColumns(int channelCells)
     {
         var first = TestRiver.FirstChannelColumn + channelCells;
 
-        return CellM * Enumerable.Range(first, TestRiver.Shape.WidthCells - first)
-            .Count(x => plot.Cover(x, TestRiver.MeasuredRow) > GreenCover);
+        return Enumerable.Range(first, TestRiver.Shape.WidthCells - first);
     }
 
     private static int[] Ditch(GridShape shape)
@@ -169,7 +184,7 @@ public sealed class MvpScenariosTests(ITestOutputHelper output)
         var water = new int[shape.CellCount];
         for (var z = 0; z < shape.HeightCells; z++)
         {
-            water[(z * shape.WidthCells) + DitchColumn] = 0;
+            water[(z * shape.WidthCells) + DitchColumn] = CellWaterStates.VisibleUnits(0.3);
         }
 
         return water;
@@ -308,7 +323,8 @@ internal sealed class GrassPlot
 
     public int Dry(int x, int z) => Grass.DryAt(At(x, z));
 
-    public int Mass(int x, int z) => Grass.CoverAt(At(x, z)) + Dry(x, z);
+    /// <returns>The green cover in the units of the layer.</returns>
+    public int Green(int x, int z) => Grass.CoverAt(At(x, z));
 
     private CellIndex At(int x, int z) => new((z * Grass.Shape.WidthCells) + x);
 }
