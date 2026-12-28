@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Input;
@@ -39,7 +40,8 @@ public sealed record RoadEditSetup(
 /// <summary>
 /// The roads tool in Edit in the valley (story 141): forwards the click, the delete key and Enter to
 /// <see cref="RoadEditInput"/>, draws what <see cref="RoadEditSight"/> gives and says next to the cursor why something
-/// could not be done, also when it is Draw that refuses. No rules here.
+/// could not be done, also when it is Draw that refuses; with nothing refused, what the armed gesture of a curve waits
+/// for, with the cursor in the shape of a cross (story 048b, rule 2c). No rules here.
 /// </summary>
 public partial class RoadEditNode : Node3D
 {
@@ -65,6 +67,9 @@ public partial class RoadEditNode : Node3D
     private Label _reason = null!;
     private GodotInputAdapter _keys = null!;
     private ITextCatalogue _catalogue = null!;
+
+    // Draws the magnet, whose announcement the text of a gesture must not cover.
+    private RoadToolNode _draw = null!;
     private RoadEditSetup? _world;
     private LanguageSubscription? _language;
     private bool _languageChanged;
@@ -72,8 +77,11 @@ public partial class RoadEditNode : Node3D
     // Null before the first movement and while the pointer is out of the window.
     private Vector2? _pointer;
 
-    // The reason written in the label; none while nothing is said.
-    private string? _written;
+    // The text written in the label; none while nothing is said.
+    private TextKey? _written;
+
+    // Whether the cursor has the shape of an armed gesture.
+    private bool _crossShown;
 
     public override void _Ready()
     {
@@ -85,6 +93,7 @@ public partial class RoadEditNode : Node3D
         _reason.AddThemeColorOverride("font_outline_color", Colors.Black);
         layer.AddChild(_reason);
         _keys = GetNode<GodotInputAdapter>("../Input");
+        _draw = GetParent().GetChildren().OfType<RoadToolNode>().Single();
     }
 
     /// <summary>While its dialog is open neither Enter nor the delete key reach the roads (rule 15).</summary>
@@ -111,6 +120,7 @@ public partial class RoadEditNode : Node3D
 
     public override void _ExitTree()
     {
+        ShowCross(false);
         if (_world is null)
         {
             return;
@@ -145,8 +155,10 @@ public partial class RoadEditNode : Node3D
             _written = null;
         }
 
-        WriteReason(world.Reason.Frame());
-        FollowCursor(world.TextLook);
+        var hint = world.Selector.PlanModes?.CursorHint;
+        ShowCross(hint is not null);
+        Write(world.Reason.Frame() is { } reason ? ReasonKeys[reason] : hint);
+        FollowCursor(world.TextLook, armed: hint is not null);
     }
 
     /// <summary>Says a reason next to the cursor, until what it was said of changes.</summary>
@@ -195,12 +207,22 @@ public partial class RoadEditNode : Node3D
 
     private void OnPointerMoved(ScreenPoint point) => _pointer = new Vector2(point.X, point.Y);
 
-    private void WriteReason(string? reason)
+    private void Write(TextKey? said)
     {
-        if (reason != _written)
+        if (said != _written)
         {
-            _written = reason;
-            _reason.Text = reason is null ? string.Empty : _catalogue.Text(ReasonKeys[reason]);
+            _written = said;
+            _reason.Text = said is { } key ? _catalogue.Text(key) : string.Empty;
+        }
+    }
+
+    // The default shape, the one over the valley; a control keeps its own.
+    private void ShowCross(bool armed)
+    {
+        if (armed != _crossShown)
+        {
+            _crossShown = armed;
+            Godot.Input.SetDefaultCursorShape(armed ? Godot.Input.CursorShape.Cross : Godot.Input.CursorShape.Arrow);
         }
     }
 
@@ -215,14 +237,28 @@ public partial class RoadEditNode : Node3D
 
     // Kept whole inside the window: the reasons are long. Hidden over the interface, where it would cover the very
     // buttons it asks to press.
-    private void FollowCursor(TrenchViewParameters look)
+    private void FollowCursor(TrenchViewParameters look, bool armed)
     {
         _reason.Visible = _written is not null && Cursor is not null;
         if (_reason.Visible)
         {
             _reason.Size = _reason.GetMinimumSize();
-            var room = GetViewport().GetVisibleRect().Size - _reason.Size;
-            _reason.Position = (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(room).Max(Vector2.Zero);
+            var window = GetViewport().GetVisibleRect().Size;
+            _reason.Position = armed
+                ? ClearOfTheMagnet(_pointer!.Value, window, look.CursorOffsetPx)
+                : (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(window - _reason.Size).Max(Vector2.Zero);
         }
+    }
+
+    // With a gesture armed the text stays while the player looks for where to join, so it must not cover the magnet.
+    private Vector2 ClearOfTheMagnet(Vector2 cursor, Vector2 window, float gapPx)
+    {
+        var placed = CursorTextPlacement.ClearOfTheMagnet(
+            new ScreenPoint(cursor.X, cursor.Y),
+            new ScreenPoint(_reason.Size.X, _reason.Size.Y),
+            new ScreenPoint(window.X, window.Y),
+            gapPx,
+            _draw.AnnouncementOnScreen());
+        return new Vector2(placed.X, placed.Y);
     }
 }

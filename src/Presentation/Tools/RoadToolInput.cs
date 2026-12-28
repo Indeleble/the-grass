@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.Tools;
@@ -52,26 +53,98 @@ internal readonly record struct CurveDrawing(ToolOptions Options, CurveLimits Li
         fit[fit.Count - 1].End == asked ? anchor : default;
 }
 
+/// <summary>The modes in plan of rule 10 that can be chosen; the free mode is not offered yet.</summary>
+public enum PlanMode
+{
+    Straight,
+    CurveTangent,
+    CurveThreePoints,
+}
+
+/// <summary>What the panel and the cursor read of the curves, and what the panel chooses (story tools 048b).</summary>
+public interface IPlanModes
+{
+    /// <summary>The active mode; null while the tool is not drawing, when there is none to show.</summary>
+    PlanMode? Mode { get; }
+
+    /// <returns>True if the tool is drawing, so the mode is now the active one.</returns>
+    bool Choose(PlanMode mode);
+
+    /// <summary>What to say next to the cursor about the armed gesture; null with none.</summary>
+    TextKey? CursorHint { get; }
+}
+
 /// <summary>
 /// What the click and the Enter key do to the plan of a tool that draws strokes: the roads tool while it draws, and
 /// the terrain tool with the sub-tools that trace (rules 1, 4 and 11 of the tools interface). The ground under the
 /// cursor is the one of the picker; here there is no engine. In curve mode (story tools 051) a click places arcs.
 /// </summary>
-/// <param name="resolvePoint">
-/// The resolved point of the ground under the cursor, with the magnet (story 043); without it the click takes the
-/// ground as it is. The valley connects it (story 045).
-/// </param>
-/// <param name="curve">The limits of the curves, with the reach of the map if there is one; without them the curve mode
-/// is not offered.</param>
-public sealed class RoadToolInput(
-    ToolSelector selector,
-    ToolPlan plan,
-    Func<ScreenPoint, Vector3?> groundUnder,
-    Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null,
-    DrawingTarget? target = null,
-    CurveLimits? curve = null)
+public sealed class RoadToolInput : IPlanModes
 {
-    private DrawingTarget Target { get; } = target ?? DrawingTarget.Roads;
+    private static readonly TextKey WaitsForEndKey = new("tools.gesture.curve_control_point");
+    private static readonly TextKey NoPointKey = new("tools.gesture.no_point");
+
+    private readonly ToolSelector _selector;
+    private readonly ToolPlan _plan;
+    private readonly Func<ScreenPoint, Vector3?> _groundUnder;
+    private readonly Func<ScreenPoint, Vector3, MagnetResult>? _resolvePoint;
+    private readonly CurveLimits? _curve;
+
+    // The last click found no ground: with a gesture armed, that is what the cursor says.
+    private bool _missedGround;
+
+    /// <param name="resolvePoint">
+    /// The resolved point of the ground under the cursor, with the magnet (story 043); without it the click takes the
+    /// ground as it is. The valley connects it (story 045).
+    /// </param>
+    /// <param name="curve">The limits of the curves, with the reach of the map if there is one; without them the curve
+    /// mode is not offered. With them this input is the one of the modes of the selector.</param>
+    public RoadToolInput(
+        ToolSelector selector,
+        ToolPlan plan,
+        Func<ScreenPoint, Vector3?> groundUnder,
+        Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null,
+        DrawingTarget? target = null,
+        CurveLimits? curve = null)
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+        (_selector, _plan, _groundUnder, _resolvePoint, _curve) = (selector, plan, groundUnder, resolvePoint, curve);
+        Target = target ?? DrawingTarget.Roads;
+        if (curve is not null)
+        {
+            selector.PlanModes = this;
+        }
+    }
+
+    public PlanMode? Mode => IsDrawing && _curve is not null ? ModeOf(Options) : null;
+
+    public TextKey? CursorHint =>
+        !IsCurving || _plan.ArmedControl is null ? null : _missedGround ? NoPointKey : WaitsForEndKey;
+
+    public bool Choose(PlanMode mode)
+    {
+        if (Mode is not { } active)
+        {
+            return false;
+        }
+
+        // Choosing what is already active is no change: it keeps the armed gesture and adds no step.
+        if (mode != active)
+        {
+            var options = Options;
+            var (shape, gesture) = mode switch
+            {
+                PlanMode.CurveTangent => (PlanShape.Curve, CurveGesture.Tangent),
+                PlanMode.CurveThreePoints => (PlanShape.Curve, CurveGesture.ThreePoints),
+                _ => (PlanShape.Straight, options.Gesture),
+            };
+            Change(shape, gesture);
+        }
+
+        return true;
+    }
+
+    private DrawingTarget Target { get; }
 
     /// <summary>Whether Edit has marks not confirmed, which the plan does not mix with strokes.</summary>
     public Func<bool> ErasuresPending { get; init; } = () => false;
@@ -88,7 +161,7 @@ public sealed class RoadToolInput(
     {
         ArgumentNullException.ThrowIfNull(keys);
         if (!IsDrawing
-            || !keys.TryResolve(selector.ActiveProfile, press, InputGesture.Press, Unconditioned.Instance, out var action))
+            || !keys.TryResolve(_selector.ActiveProfile, press, InputGesture.Press, Unconditioned.Instance, out var action))
         {
             return false;
         }
@@ -124,22 +197,34 @@ public sealed class RoadToolInput(
 
         if (doubleClick)
         {
-            plan.TryCancelGesture();
-            plan.FinishStroke();
+            _plan.TryCancelGesture();
+            _plan.FinishStroke();
         }
-        else if (groundUnder(point) is { } ground)
+        else
         {
-            if (resolvePoint is not null)
-            {
-                Place(resolvePoint(point, ground));
-            }
-            else if (!RefusedByMarks())
-            {
-                Add(ToolPlan.ToMillimetres(ground.X, ground.Z), default);
-            }
+            PlaceAt(point);
         }
 
         return true;
+    }
+
+    private void PlaceAt(ScreenPoint point)
+    {
+        var found = _groundUnder(point);
+        _missedGround = found is null;
+        if (found is not { } ground)
+        {
+            return;
+        }
+
+        if (_resolvePoint is not null)
+        {
+            Place(_resolvePoint(point, ground));
+        }
+        else if (!RefusedByMarks())
+        {
+            Add(ToolPlan.ToMillimetres(ground.X, ground.Z), default);
+        }
     }
 
     /// <summary>Asks to confirm the plan: Enter, and the click on the last point (story 081a).</summary>
@@ -155,7 +240,7 @@ public sealed class RoadToolInput(
             return false;
         }
 
-        plan.TryCancelGesture();
+        _plan.TryCancelGesture();
         ConfirmRequested?.Invoke();
         return true;
     }
@@ -164,15 +249,13 @@ public sealed class RoadToolInput(
     /// <returns>True if the key was the tool's.</returns>
     public bool ToggleCurve()
     {
-        if (!IsDrawing || curve is null)
+        if (!IsDrawing || _curve is null)
         {
             return false;
         }
 
-        var options = Options;
-        var was = options.Shape;
-        var next = was == PlanShape.Straight ? PlanShape.Curve : PlanShape.Straight;
-        plan.Adjust(() => options.Shape = next, () => options.Shape = was);
+        var next = Options.Shape == PlanShape.Straight ? PlanShape.Curve : PlanShape.Straight;
+        Change(next, Options.Gesture);
         return true;
     }
 
@@ -185,15 +268,13 @@ public sealed class RoadToolInput(
             return false;
         }
 
-        var options = Options;
-        var was = options.Gesture;
-        var next = was == CurveGesture.Tangent ? CurveGesture.ThreePoints : CurveGesture.Tangent;
-        plan.Adjust(() => options.Gesture = next, () => options.Gesture = was);
+        var next = Options.Gesture == CurveGesture.Tangent ? CurveGesture.ThreePoints : CurveGesture.Tangent;
+        Change(Options.Shape, next);
         return true;
     }
 
     /// <returns>True if there was a gesture armed, which is dropped: going back does nothing else then.</returns>
-    public bool TryCancelGesture() => plan.TryCancelGesture();
+    public bool TryCancelGesture() => _plan.TryCancelGesture();
 
     // The click uses the resolved point of that instant (rule 11). On the last point of the stroke in progress it
     // confirms (story 081a). With the plan finished, one on the end of a stroke continues it; anywhere else, the point
@@ -202,7 +283,7 @@ public sealed class RoadToolInput(
     private void Place(MagnetResult resolved)
     {
         // An armed gesture takes the click before placing a point, and so before confirming on the last one.
-        if (resolved.OnLastPoint && plan.ArmedControl is null)
+        if (resolved.OnLastPoint && _plan.ArmedControl is null)
         {
             ConfirmRequested?.Invoke();
             return;
@@ -214,9 +295,9 @@ public sealed class RoadToolInput(
             return;
         }
 
-        if (plan.State == PlanState.Planned && EndOf(resolved) is { } end)
+        if (_plan.State == PlanState.Planned && EndOf(resolved) is { } end)
         {
-            plan.Reopen(resolved.Stroke!, end);
+            _plan.Reopen(resolved.Stroke!, end);
             return;
         }
 
@@ -228,19 +309,36 @@ public sealed class RoadToolInput(
     {
         if (NextClickArms)
         {
-            plan.Arm(point);
+            _plan.Arm(point);
         }
-        else if (Curving?.FitTo(plan, point) is not { } fit)
+        else if (Curving?.FitTo(_plan, point) is not { } fit)
         {
-            plan.PlacePoint(point, anchor);
+            _plan.PlacePoint(point, anchor);
         }
         else if (fit.HasSolution)
         {
-            plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, CurveDrawing.EndAnchor(fit, point, anchor));
+            _plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, CurveDrawing.EndAnchor(fit, point, anchor));
         }
     }
 
-    private CurveDrawing? Curving => IsCurving && curve is { } limits ? new(Options, limits, Area) : null;
+    // One step of undo for the whole change (rule 6).
+    private void Change(PlanShape shape, CurveGesture gesture)
+    {
+        var options = Options;
+        var (wasShape, wasGesture) = (options.Shape, options.Gesture);
+        _plan.Adjust(
+            () => (options.Shape, options.Gesture) = (shape, gesture),
+            () => (options.Shape, options.Gesture) = (wasShape, wasGesture));
+    }
+
+    private static PlanMode ModeOf(ToolOptions options) => options switch
+    {
+        { Shape: not PlanShape.Curve } => PlanMode.Straight,
+        { Gesture: CurveGesture.ThreePoints } => PlanMode.CurveThreePoints,
+        _ => PlanMode.CurveTangent,
+    };
+
+    private CurveDrawing? Curving => IsCurving && _curve is { } limits ? new(Options, limits, Area) : null;
 
     // Marks stop new points and the reopening of a stroke, not the confirmation on the last point (CA-H140-6).
     private bool RefusedByMarks()
@@ -262,13 +360,13 @@ public sealed class RoadToolInput(
         _ => null,
     };
 
-    private ToolOptions Options => selector.Options(Target.Tool);
+    private ToolOptions Options => _selector.Options(Target.Tool);
 
-    private bool IsCurving => IsDrawing && curve is not null && Options.Shape == PlanShape.Curve;
+    private bool IsCurving => IsDrawing && _curve is not null && Options.Shape == PlanShape.Curve;
 
     private bool NextClickArms => IsCurving && Options.Gesture == CurveGesture.ThreePoints
-        && plan.ArmedControl is null && plan.State == PlanState.Drawing;
+        && _plan.ArmedControl is null && _plan.State == PlanState.Drawing;
 
     private bool IsDrawing =>
-        selector.Active == Target.Tool && selector.ActiveSubTool is { } subTool && Target.SubTools.Contains(subTool);
+        _selector.Active == Target.Tool && _selector.ActiveSubTool is { } subTool && Target.SubTools.Contains(subTool);
 }

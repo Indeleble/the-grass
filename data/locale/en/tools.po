@@ -47,6 +47,24 @@ msgstr "Terrace"
 msgid "tools.sub.wall"
 msgstr "Wall"
 
+#. Modes in plan of the roads tool while drawing, each on a button of the panel with its icon.
+msgid "tools.mode.straight"
+msgstr "Straight"
+
+msgid "tools.mode.curve_tangent"
+msgstr "Tangent curve"
+
+msgid "tools.mode.curve_three_points"
+msgstr "Three-point curve"
+
+#. Said next to the cursor while a curve of three points waits for its end point.
+msgid "tools.gesture.curve_control_point"
+msgstr "Waiting for the end point of the curve"
+
+#. The same, after a click that found no ground under the cursor.
+msgid "tools.gesture.no_point"
+msgstr "That click had no ground under it: click on the ground for the end point"
+
 #. Buttons of the panel.
 msgid "tools.action.confirm"
 msgstr "Confirm"

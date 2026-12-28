@@ -93,6 +93,9 @@ public sealed class ToolSelector
 
     public ToolOptions Options(ToolKind tool) => tool == ToolKind.Roads ? _roadOptions : _terrainOptions;
 
+    /// <summary>The modes in plan of the tool that draws curves; null until it offers them.</summary>
+    public IPlanModes? PlanModes { get; internal set; }
+
     public bool HasPendingPlan(ToolKind tool) => PlanOf(tool).HasContent;
 
     public void Select(ToolKind tool)

@@ -36,10 +36,11 @@ public sealed record ToolPanelState(
 }
 
 /// <summary>
-/// The panel of the active tool (story 017b, tools rules 2, 4 and 5): sub-tools, confirm with its counts, discard,
-/// undo, redo, cancel of the last terrain order and the summary of the plan or of what is marked to be erased. Its
-/// dialog is <see cref="ToolPanelDialog"/>. It runs no query and changes no plan: it tells the selector the sub-tool
-/// and raises the actions for its owner. Only its own controls and the dialog take the mouse.
+/// The panel of the active tool (story 017b, tools rules 2, 4 and 5): sub-tools, the mode in plan while roads are drawn
+/// (story 048b), confirm with its counts, discard, undo, redo, cancel of the last terrain order and the summary of the
+/// plan or of what is marked to be erased. Its dialog is <see cref="ToolPanelDialog"/>. It runs no query and changes no
+/// plan by itself: it tells the selector the sub-tool and the mode, and raises the actions for its owner. Only its own
+/// controls and the dialog take the mouse.
 /// </summary>
 public partial class ToolPanel : Control, IModalDialog
 {
@@ -77,6 +78,7 @@ public partial class ToolPanel : Control, IModalDialog
     private readonly List<(Button Button, ToolKind Tool, SubTool Sub, TextKey Name)> _subTools = [];
     private readonly List<Label> _costLines = [];
     private Control _panel = null!;
+    private ToolPanelModeButtons _planModes = null!;
     private ToolPanelDialog _dialog = null!;
     private Button _confirm = null!;
     private Button _undo = null!;
@@ -140,7 +142,9 @@ public partial class ToolPanel : Control, IModalDialog
         _reasons = GetNode<Label>("Panel/Box/Reasons");
         _status = GetNode<Label>("Panel/Box/Status");
         _costs = GetNode<Control>("Panel/Box/Costs");
-        CreateSubToolButtons(GetNode<Control>("Panel/Box/SubTools"));
+        var subTools = GetNode<Control>("Panel/Box/SubTools");
+        CreateSubToolButtons(subTools);
+        _planModes = new ToolPanelModeButtons(subTools, mode => _selector?.PlanModes?.Choose(mode));
         // It takes no focus: a later Enter, meant to confirm a plan, must not cancel with no dialog.
         _cancelOrder = new Button { FocusMode = FocusModeEnum.None };
         GetNode<Control>("Panel/Box/EditRow").AddSibling(_cancelOrder);
@@ -192,6 +196,8 @@ public partial class ToolPanel : Control, IModalDialog
         }
 
         ShowSubTools(_selector, active.Value);
+        // Only while roads are drawn is there a mode.
+        _planModes.Show(_selector.PlanModes?.Mode);
         if (_textsStale || !ReferenceEquals(_drawnState, _state) || _drawnTool != active)
         {
             Redraw(_catalogue);
@@ -247,6 +253,7 @@ public partial class ToolPanel : Control, IModalDialog
             button.TooltipText = ToolSelector.DisabledReasonOf(sub) is { } reason ? catalogue.Text(reason) : string.Empty;
         }
 
+        _planModes.Retext(catalogue);
         _confirm.Text = catalogue.Text(ConfirmKey);
         _undo.Text = catalogue.Text(UndoKey);
         _redo.Text = catalogue.Text(RedoKey);
