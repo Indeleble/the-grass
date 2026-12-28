@@ -1,46 +1,49 @@
 # Revisión previa: sesion/r1043-051b (historia herramientas 051b, quiebros rectos de un trazo con arcos)
 
-> **Fecha**: 2026-12-28 · **Revisor**: sesión r1051-previa-r1043 (solo lectura, Opus) · **Diff**: `main...sesion/r1043-051b` (`fd1d0b5c3` test → `68175f015` feat → `1e5ebf5de` docs)
+> **Fecha**: 2026-12-28 · **Revisor**: sesión r1051-previa-r1043 (solo lectura, Opus) · **Diff**: `main...sesion/r1043-051b` (`fd1d0b5c3` test → `68175f015` feat → `1e5ebf5de` docs) · **Repaso**: sesión r1054-repaso-r1043, `1e5ebf5de..9ff0b0c75`
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 0
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 1
 
-El redondeo es correcto y los arcos no se mueven. Falla el corte en nodos: el clic donde una recta se une a un arco puede dejar de ser nodo.
+Los tres hallazgos de la primera revisión están cerrados. El caso teórico que apunta la sesión se alcanza, y una misma marca lo arregla junto con el clic entre dos arcos, que la primera revisión dejó apuntado.
 
-## Filtro sin modelo
-- `comprobar-premisas.ps1` (`src/Presentation/Tools`), `comprobar-historia.ps1 -Rama` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. Árbol limpio y fusión con `main` sin conflictos (`git merge-tree`).
-- No he compilado ni pasado tests: el verde es el de la ficha. Los hallazgos salen de leer el código, con las cuentas hechas a mano.
+## Repaso de los arreglos (`d816fc07f` test → `98dc4c546` fix → `9ff0b0c75` docs)
+Solo lectura: no he compilado ni pasado tests; el verde es el de la ficha. `comprobar-premisas.ps1` sin hallazgos, árbol limpio, fusión con `main` sin conflictos.
 
-## Hallazgos
-1. **[MEDIO] El clic entre una recta y un arco pierde su nodo si el redondeo acaba a menos de 2 m de él.**
-   - **Dónde**: `RoadPlanAssembler.cs:146-149` (`IsBetweenLines` impide cortar ahí) con `StrokeNodes.cs`, `AddFrontiers` y `Frontier`.
-   - **Escenario**: clics rectos en (0, 0), (20, 0) y (20, 4) m; tecla M y curva tangente hasta (30, 14). El redondeo del quiebro acaba en E = (20; 3,001), a 0,999 m del clic B = (20, 4). `StrokeNodes` ve dos curvas con un recto corto entre ellas y deja un solo nodo, el menor en (X, Z): E. B desaparece y el tramo siguiente es recta de 0,999 m más arco. Trazado hacia el otro lado, el que queda es B: el resultado depende de la orientación en el mapa.
-   - **Cuándo**: tramo recto entre quiebro y arco más corto que el alcance del redondeo + 2 m. Con 90° y radio de 3 m, entre 3 y 5 m. También con el arco delante de las rectas.
-   - **Incumple** la regla 11 («cada clic añade un nodo»; entre el nodo de un clic y una curva, el recto corto «se funde en la curva»; «mandan los clics»). `StrokeNodes` solo cuenta como clic el punto entre dos rectas o el extremo del trazo, y B no es ninguno.
-   - **Consecuencias**, además del nodo que falta:
-     - B anclado a un nodo construido: su ancla queda dentro de un tramo, donde no se resuelve (solo se miran los extremos). E pasa a ser un nodo nuevo a menos de 2 m del construido, que `RoadPlanEvaluator.NodeSpacing` está para rechazar (`node_spacing`). No he ejecutado el caso.
-     - Arco no tangente en B (tres puntos): el giro queda dentro de un tramo y `ArcJointReasonsOf` lo rechaza por `min_radius`; con nodo en B, un giro no suave es una esquina de unión.
-   - **No empeora `main`**: allí el quiebro sin redondear ya hacía el plano no construible. Es un defecto de lo que esta historia hace construible.
-   - **Arreglo**: cortar el lado también en todo punto donde se tocan una recta y un arco, y en todo punto anclado o compartido sin mirar qué tiene al lado. Así B es extremo, y por tanto clic, y el nodo generado E cede. Mismo archivo; los tests actuales deberían seguir valiendo.
-   - **Tests antes**: el escenario de arriba, en los dos sentidos y girado 180°; B anclado a un nodo, resuelto con `RoadPlanTopology.Resolve` (como `RightAngleEngagedToANode_BothSidesJoinTheNode`); B sobre un punto de otro trazo del plano.
-2. **[MENOR, test] La tangencia tras redondear solo se prueba con tramos paralelos a los ejes**, donde el fin del redondeo cae exacto en la rejilla. `RoadPlanAssemblerArcKinkTests.cs`: añadir un tramo oblicuo con resto de pocos milímetros y otro de metros antes de un arco tangente, y comprobar con `RoadPlanLimits` que no sale `min_radius`. Por lectura debe pasar (ver abajo).
-3. **[MENOR, ficha] «En tangente no existe; solo al pasar de recta a tres puntos» no es cierto.** También sale al volver a recto tras un arco: el clic recto va en cualquier dirección. Corregir la frase de la `[PREGUNTA]` en la ficha y, con el arreglo 1, la primera decisión propia y el comentario «A point beside an arc … does not split».
-
-## Las tres decisiones de la sesión
-| Decisión | Juicio |
+| Hallazgo | Estado |
 |---|---|
-| El quiebro entre recta y arco no tangente no se redondea | Correcta: pide geometría nueva. Falta corregir cuándo aparece (hallazgo 3). |
-| El enganche solo parte entre dos rectas | **No vale.** «Como hoy» era inocuo porque B siempre quedaba como nodo; con el redondeo al lado, ya no (hallazgo 1). |
-| Todas las secciones de un trazo con arcos van en modo curva | Correcta: es el modo con que se dibujó, se guarda como dato y no cambia la geometría. |
+| 1 [MEDIO] El clic entre recta y arco pierde su nodo | **Cerrado.** `RoadPlanAssembler.cs:146-149` corta en todo punto anclado, compartido o entre recta y arco: el clic es extremo y el nodo del redondeo cede. Tests en los dos sentidos, girado, anclado a un nodo y sobre otro trazo, con fallo inicial por aserción. |
+| 2 [MENOR, test] Tangencia con tramo oblicuo | **Cerrado.** `RoadPlanAssemblerArcTangencyTests`, con restos de 4 mm y de 3,5 m. |
+| 3 [MENOR, ficha] Cuándo sale el quiebro no tangente | **Cerrado.** `[PREGUNTA]`, decisión propia y comentario corregidos. |
 
-## Lo mirado en particular
+**Nodos de más en trazos sin quiebros: ninguno, salvo el hallazgo 4.** Entre recta y arco ya había nodo (inicio o fin del arco), en el mismo punto. La serie de rectas ya acababa en el arco, así que el redondeo no cambia. Un trazo sin arcos no pasa por la condición nueva.
+
+## Hallazgo abierto
+4. **[MENOR] La unión interna de una curva de tres puntos cuenta como clic si una de sus mitades sale recta** (`RoadPlanAssembler.cs:149`).
+   - **Por qué**: la flecha se trunca a milímetros (`ArcFromTangent.Sagitta`) y una mitad puede quedar en 0. `ToolPlan.PlaceCurve` solo exige 2 m al final de la curva, no a su unión interna.
+   - **Escenario** (mm, relativo al inicio; cuentas a mano y en coma flotante, sin ejecutar el juego): inicio (0, 0), control (20 000, 0), final (1 900, 5). La unión cae en (1 900, 2 o 3). La primera mitad tiene flecha 0,6, o sea 0: recta de 1,9 m. La segunda se abre a media vuelta de 3 m de radio y el final se va a unos 6 m, así que el clic se admite.
+   - **Efecto**: dos nodos nuevos a 1,9 m, que `RoadPlanEvaluator.NodeSpacing` rechaza (`node_spacing`). Con el código anterior la unión cedía ante el clic y quedaba un solo tramo. **Lo introduce el arreglo 1.**
+   - **Alcance**: muy raro. El final pedido debe quedar a menos de 2 m del inicio y a 1-7 mm de la recta hacia el control. Alinear los dos clics en un rumbo oblicuo también puede darlo, por el redondeo a milímetros. El plano se rechaza con motivo; no se corrompe nada.
+   - **Merece guarda**: es una regresión y se arregla con la deuda de abajo. **No vale** saltarse el corte cuando la recta mide menos de 2 m: con un arco a cada lado no se sabe qué extremo es el clic y se volvería a perder.
+
+## Deuda solucionable (1)
+- **El clic entre dos arcos pierde su nodo junto a la unión interna de una curva.** La primera revisión lo apuntó a la 068c, en Borrador, porque «`PlanStroke` no distingue un clic de la unión interna». Se puede distinguir: `PlaceCurve` lo sabe al colocar.
+  - **Escenario corriente**: inicio (0, 0), control (20 000, 0), final B (21 400, 600) y después una curva tangente. La unión cae en (19 943, 280), a 1,49 m de B, con radio de 4 m y sin abrir. Son dos nodos generados a menos de 2 m: `StrokeNodes.Thinned` deja el menor en (X, Z), la unión, y B desaparece. Girado 180°, queda B. Incumple la regla 11 («cada clic añade un nodo»). Es anterior a la rama.
+
+## Arreglo propuesto para los dos
+Marcar en el trazo la unión interna, y en `RoundedSides` cortar en todo punto que toque un arco y no sea unión interna; anclado o compartido corta siempre.
+- **Archivos (4)**: `PlanStroke.cs` (la marca, también en `Reversed`, `Load` y `WithLevel`), `ToolPlan.cs` (`PlaceCurve`), `PlanGhost.cs` (`ArcsFrom` y `CutWith`, para que fantasma y plano coincidan) y `RoadPlanAssembler.cs`.
+- **Tests antes**: los dos escenarios, colocados con `PlaceCurve`, al derecho y al revés y el segundo girado 180°; un trazo reabierto por el inicio conserva la marca; fantasma y plano dan los mismos tramos.
+- **Ficha**: anotar la marca en «Decisiones propias» y «Archivos».
+
+## Lo mirado en la primera revisión, que sigue valiendo
 - **Los arcos no se mueven**: `StraightStroke.Round` no mueve los extremos de una serie, y `PartsOf` copia flecha, final y marca del arco.
 - **Tangencia**: el recto que queda sigue la dirección original salvo el redondeo a milímetros. `AreTangent` admite la tolerancia más 2 mm y `HidesACorner` cubre los restos muy cortos. Si el redondeo gasta todo el tramo (3 001 mm), toca el arco en B y hay un solo nodo.
-- **Anclas**: el extremo compartido sale una sola vez, con el ancla del trazo, tanto de serie a arco como de arco a serie. Un quiebro anclado entre rectas parte y conserva la suya. Falla lo del hallazgo 1.
+- **Anclas**: el extremo compartido sale una sola vez, con el ancla del trazo, tanto de serie a arco como de arco a serie. Un quiebro anclado entre rectas parte y conserva la suya.
 - **Marca de ajustado**: sale de cada parte, también en un arco ya abierto; `OpeningsOf` la mide antes de cortar.
 - **Quiebros muy juntos (068b)**: el reparto se hace dentro de cada serie, y el extremo junto al arco exige sitio completo. No encuentro conflicto con `TightKinks`, pero no he probado arcos de más de media vuelta detrás.
-- **Vista previa y confirmación coinciden**: fantasma, corte del plano y `PlanConfirmation` usan el mismo ensamblador, tipo, ancho y límites. El hallazgo 1 sale igual en todos.
+- **Vista previa y confirmación coinciden**: fantasma, corte del plano y `PlanConfirmation` usan el mismo ensamblador, tipo, ancho y límites.
 - **Trazo sin arcos**: mismo camino que antes. Una serie sin longitud ya no manda un tramo nulo.
 - **TDD**: test antes que implementación y fallo inicial por aserción.
 
@@ -52,9 +55,8 @@ El redondeo es correcto y los arcos no se mueven. Falla el corte en nodos: el cl
 - No bloquea la 051b: toca `src/Simulation`, y esta rama solo ensambla.
 
 ## Queda apuntado, con destino
-- **Clic entre dos arcos, sin ancla, junto a la unión de una curva de tres puntos de dos arcos**: puede perder su nodo por la misma regla del menor en (X, Z). Es anterior a la rama y no se arregla en el ensamblador: `PlanStroke` no distingue un clic de la unión interna de una curva. Destino propuesto: criterio nuevo en la 068c, o historia propia si el barrido confirma el caso.
-- **Captura**: el cambio se ve en el valle; mirar un quiebro recto antes de una curva al cerrar la historia.
+- **Captura**: mirar en el valle un quiebro recto antes de una curva al cerrar la historia (solo la ve el usuario).
 
 ## Para la principal
-- Arreglar los tres hallazgos en la rama; el 1 cambia comportamiento y no cabe en la vía corta sin su test. Después, repaso de lo cambiado.
+- Arreglar el hallazgo 4 y la deuda en la rama, y repaso de lo cambiado. Cambia comportamiento: no cabe en la vía corta.
 - Épica: la 051b sigue en «Lista» (línea 95) y la 068c en «Borrador» (línea 222).
