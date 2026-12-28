@@ -1,6 +1,6 @@
 # Historia 044: El archivo de grabación de una partida
 
-> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Lista · **Capa**: Base · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Implementada · **Capa**: Base · **Tipo**: Lógica · **Estimación**: M
 > **Rama**: sesion/r1068-grabacion · **Origen**: petición del usuario, 2026-12-28 (ayudas de depuración del MVP), parte 1 de 2; la parte 1 se reparte en 044, 045 y 046 para no pasar de 6 archivos por historia
 > **Especificación**: [partida/tiempo](../../../docs/10-sistemas/partida/tiempo/especificacion.md), regla 10 (aprobada)
 > **ADR**: ADR-0003 D5, D8 y D11, ADR-0025 D5, ADR-0029 D2 (aprobados) · **Requisito**: TR-tiempo-003
@@ -12,15 +12,15 @@
 El formato de las órdenes es el que ya existe: cada bloque del archivo es lo que escribe `WriteOrderLog` para un registro de una orden. Lo nuevo es solo la cabecera y la longitud delante de cada bloque, para poder añadir al final y reconocer un final cortado.
 
 ## Criterios de aceptación
-- [ ] CA-H044M-1: GIVEN una sesión que se graba WHEN el jugador da una orden THEN el bloque queda escrito **antes** de que su dueño la aplique y otra vez con su resultado; si el dueño lanza una excepción, la orden ya está en la grabación.
-- [ ] CA-H044M-2: los comandos de sistemas y mods no se graban.
-- [ ] CA-H044M-3: GIVEN una grabación leída WHEN se repite desde la misma semilla THEN el hash final es el de la partida grabada y no hay diferencias de resultado.
-- [ ] CA-H044M-4: si al repetir una orden da otro resultado que el grabado, o no llega a darse, la repetición la nombra con su paso, su secuencia y los dos resultados.
-- [ ] CA-H044M-5: grabar no cambia el hash de la partida.
-- [ ] CA-H044M-6: el archivo se lee con otro proceso escribiéndolo, sin cerrarlo, y conserva semilla, hash de `data/`, compilación y mods.
-- [ ] CA-H044M-7: un archivo cortado en cualquier byte del último bloque se lee hasta el bloque anterior y lo dice; uno que no es una grabación se rechaza con `InvalidDataException`.
-- [ ] CA-H044M-8: al crear una grabación quedan como mucho las que se piden, contando la nueva: se borran las más antiguas por nombre y sus archivos acompañantes, y ningún otro archivo de la carpeta.
-- [ ] CA-H044M-9: un fallo de disco al escribir no llega a la simulación: la grabación se detiene y guarda el motivo.
+- [x] CA-H044M-1: GIVEN una sesión que se graba WHEN el jugador da una orden THEN el bloque queda escrito **antes** de que su dueño la aplique y otra vez con su resultado; si el dueño lanza una excepción, la orden ya está en la grabación. — `OrderRecordingTests`
+- [x] CA-H044M-2: los comandos de sistemas y mods no se graban. — `OrderRecordingTests`
+- [x] CA-H044M-3: GIVEN una grabación leída WHEN se repite desde la misma semilla THEN el hash final es el de la partida grabada y no hay diferencias de resultado. — `SessionRecordingTests`
+- [x] CA-H044M-4: si al repetir una orden da otro resultado que el grabado, o no llega a darse, la repetición la nombra con su paso, su secuencia y los dos resultados. — `OrderRecordingTests`
+- [x] CA-H044M-5: grabar no cambia el hash de la partida. — `SessionRecordingTests`
+- [x] CA-H044M-6: el archivo se lee con otro proceso escribiéndolo, sin cerrarlo, y conserva semilla, hash de `data/`, compilación y mods. — `GameRecordingTests`
+- [x] CA-H044M-7: un archivo cortado en cualquier byte del último bloque se lee hasta el bloque anterior y lo dice; uno que no es una grabación se rechaza con `InvalidDataException`. — `GameRecordingTests`
+- [x] CA-H044M-8: al crear una grabación quedan como mucho las que se piden, contando la nueva: se borran las más antiguas por nombre y sus archivos acompañantes, y ningún otro archivo de la carpeta. — `GameRecordingTests`
+- [x] CA-H044M-9: un fallo de disco al escribir no llega a la simulación: la grabación se detiene y guarda el motivo. — `GameRecordingTests`
 
 ## Archivos (5)
 `src/Simulation/Commands/CommandQueue.cs`, `src/Simulation/Commands/OrderLogReplay.cs`, `src/Simulation/Session/GameSession.cs`, `src/Content/Saves/GameRecording.cs` (nuevo), `src/Content/Saves/GameRecordingWriter.cs` (nuevo).
@@ -32,10 +32,14 @@ SimCli (045), el juego (046), el agua (047). Grabar una partida cargada: el jueg
 Ninguna.
 
 ## Evidencias
-**Fallo inicial**:
-**Verde final**:
+**Fallo inicial** (17 de 18 fallan; pasa la de que grabar no cambia el hash): `Apply_AnOrder_IsRecordedBeforeItsOwnerIsAskedAndAgainWithItsResult`, Expected "recorded", Actual "asked"; `Apply_CommandsOfASystemAndAMod_AreNotRecorded`, Expected 2, Actual 0.
+
+**Verde final** `OrderRecordingTests`, `GameRecordingTests`, `SessionRecordingTests` y los que ya había de `OrderLog` y `CommandQueue`, en verde. El juego real, arrancado con Godot headless y matado a la fuerza, deja una grabación que se lee y se repite.
+
+## Revisión de código
+Autorrevisión de la sesión, 2026-12-28 (falta la independiente, `previa-r1068-grabacion.md`). La grabación escucha a la cola y no es estado: ni el hash ni el guardado la conocen. Cada orden cuesta dos escrituras pequeñas y solo cuando se da. TD-260 (comparar órdenes por los bytes de su códec) queda como estaba.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: el hash no cambia; día 1 con río y semilla 1 igual a la línea base (12:00 `d0dd847bbbbb5eac`, 24:00 `52eada2e84f6e527`).
+- [x] Si cambia lo visible: no cambia nada visible.

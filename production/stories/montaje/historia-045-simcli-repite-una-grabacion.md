@@ -18,6 +18,16 @@
 ## Archivos (3)
 `tools/SimCli/Program.cs`, `tools/SimCli/SimCliOptions.cs`, `tools/SimCli/RunReport.cs`.
 
+## Propuesta lista para aplicar
+[`historia-045-propuesta.patch`](historia-045-propuesta.patch): `git apply production/stories/montaje/historia-045-propuesta.patch` en la principal. Trae los 3 archivos y `SimCliRecordingTests`. Se ha compilado sin warnings y probado sobre una copia de `tools/SimCli`: contra el SimCli de hoy fallan los 3 tests (`Assert.Equal`, Expected 0, Actual 2: `unknown argument '--recording'`) y contra la copia pasan los 3. El patch debe borrarse al aplicarlo. Commits: primero el test, después `tools/`.
+
+## Qué reproduce una repetición y qué no
+- **Las órdenes**: todas, en su paso y con su secuencia. Con el mismo solver y los mismos datos, el hash es el mismo (`SessionRecordingTests`).
+- **El agua**: el juego la calcula en la GPU y SimCli en la gemela de CPU. Solo se garantiza la tolerancia de ADR-0001 D11, no el mismo hash (`determinismo.md`): el hash con río de la repetición no se compara con el del juego, y lo que lee el agua (hierba, estados de celda) puede variar en los bordes.
+- **Las órdenes que dependen del agua** pueden aceptarse en un sitio y rechazarse en el otro. `replay_difference` las nombra.
+- **Coste**: con río, un día tarda unos 9 min con dos ejecuciones a la vez; `--no-river` es mucho más rápido, pero repite las órdenes en un valle sin caudal.
+- **No medido**: una partida grabada con ventana y GPU frente a su repetición. Se hará con la primera grabación real del usuario.
+
 ## Dependencias
 044.
 
