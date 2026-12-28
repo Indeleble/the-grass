@@ -24,6 +24,7 @@ public sealed record RoadType : IContentRecord
 
     public required Ratio InfiltrationFactor { get; init; }
 
+    /// <summary>True for the type whose sections are footbridges; at most one (roads rule 9).</summary>
     public bool IsFootbridge { get; init; }
 
     public void WriteCanonical(ContentHashWriter writer)
@@ -36,6 +37,7 @@ public sealed record RoadType : IContentRecord
         writer.WriteDouble(MaxWidthM);
         writer.WriteDouble(BuildHoursPerM2);
         RoadParameterHash.Write(writer, InfiltrationFactor);
+        writer.WriteInteger(IsFootbridge ? 1 : 0);
     }
 }
 

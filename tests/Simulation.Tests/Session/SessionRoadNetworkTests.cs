@@ -72,11 +72,12 @@ public sealed class SessionRoadNetworkTests
         var degrees = SessionBase.TableOf<RoadType>(SessionFixture.Content).Get(0).MaxSlopeDeg;
         var exact = WadiSection.Tangent(degrees) * 1_000_000;
 
-        var rise = Assert.Single(Rules().Elevation.MaxRisePpmByType);
+        var rises = Rules().Elevation.MaxRisePpmByType;
 
-        Assert.Equal((int)Math.Floor(exact), rise);
-        Assert.Equal(267_949, rise);
-        Assert.True(rise <= exact);
+        // The dirt road and the footbridge, with the same maximum slope.
+        Assert.Equal([267_949, 267_949], rises);
+        Assert.Equal((int)Math.Floor(exact), rises[0]);
+        Assert.True(rises[0] <= exact);
     }
 
     // CA-MON019a1-1
