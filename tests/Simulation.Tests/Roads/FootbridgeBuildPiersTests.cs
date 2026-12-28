@@ -126,7 +126,6 @@ public sealed class FootbridgeBuildPiersTests
             game.RoadFrom(end, new(69_000, 121_000));
         }
 
-
         var reasons = game.Preview(end, new(72_000, Z)).Parts.SelectMany(part => part.Reasons)
             .Select(reason => reason.Code).ToArray();
         var outcome = game.Move(end, new(72_000, Z));
