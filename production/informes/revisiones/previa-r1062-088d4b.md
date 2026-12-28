@@ -1,38 +1,35 @@
 # Revisión previa: sesion/r1062-088d4b (historia herramientas 088d4b, el muro levantado se dibuja)
 
 > **Fecha**: 2026-12-28 · **Revisor**: sesión r1064-previa-r1062 (solo lectura, Opus) · **Diff**: `main...sesion/r1062-088d4b` (`d96a644d9` test → `56bbd6aad` feat → `748d1f017`, `9f3a15295` test → `1d8091968`, `ab0d3068c` docs)
+> **Repaso**: 2026-12-28, sesión r1067-repaso-r1062 (solo lectura, Opus) · `685b82273` test → `03d63c90b` fix, `f5e37bc21` fix, `9579e61e1` docs
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-La estructura es buena: decide Presentation, el nodo solo pinta, y la malla se rehace cuando toca. Los dos hallazgos son también la deuda contada, y se arreglan sin archivos nuevos.
+La estructura es buena: decide Presentation, el nodo solo pinta, y la malla se rehace cuando toca. Los dos hallazgos de la primera pasada están arreglados. Queda pendiente la captura, que solo puede ver el usuario.
 
 ## Filtro sin modelo
 - `comprobar-historia.ps1`: sin problemas. `comprobar-deuda.ps1 -Rama`: sin avisos. `git diff --check`: limpio. Árbol de la rama limpio.
-- Por encargo, no se ha compilado, ni pasado tests, ni abierto el juego. La batería es la que cita la ficha.
+- Repaso: `comprobar-deuda.ps1 -Rama` y `git diff --check` repetidos, sin avisos; árbol limpio.
+- Por encargo, en ninguna de las dos pasadas se ha compilado, ni pasado tests, ni abierto el juego. La batería es la que cita la ficha.
 
-## Hallazgos
-1. **[MEDIO] Hundir el pie 0,25 m no siempre tapa el hueco bajo el muro (CA-1 y CA-4).**
-   - **Dónde**: `src/Presentation/Tools/BuiltWallSight.cs:19` (`FootSinkM`) y `:62`.
-   - **Por qué**: el pie sale de la altura bilineal (`TerrainHeightSampler.HeightAt`), pero el terreno se dibuja con triángulos de 2 m entre centros de celda (`terrain_surface.gdshader`, `vertex()`, diagonal alterna). Entre cuatro centros, el triángulo puede quedar por debajo de la bilineal hasta `|h00 + h11 − h10 − h01| / 4`. Con más de 1 m de desnivel cruzado, eso supera 0,25 m.
-   - **Escenario**: un muro en oblicuo pasa entre cuatro celdas. Tres están excavadas hasta la base (lo admite D94) y la cuarta sigue `D` por encima. Con la diagonal desfavorable queda este hueco:
+## Hallazgos (cerrados)
+1. **[MEDIO, ARREGLADO en `03d63c90b`] Hundir el pie 0,25 m no siempre tapaba el hueco bajo el muro (CA-1 y CA-4).**
+   - **Era**: el pie salía de la altura bilineal, y los triángulos del suelo pueden quedar por debajo hasta `|h00 + h11 − h10 − h01| / 4`: con 3 m de desnivel cruzado, 50 cm de hueco.
+   - **Ahora**: el pie baja al centro de celda más bajo de los que rodean el punto y 0,25 m más (`BuiltWallSight.cs`, `WithItsFootInTheGround`).
+   - **Comprobado por lectura**:
+     - `WallProfile` corta en cada media celda, así que entre dos puntos seguidos el muro no sale de un cuadro. Los dos extremos quedan bajo el mínimo de ese cuadro, y también la recta que los une.
+     - En la línea entre dos cuadros se miran los centros de ambos lados. Las posiciones sobre esa línea son exactas en `float`.
+     - En el borde del mapa, `HeightAt` recorta a la celda del borde: no lee fuera.
+     - La coronación no cambia. El trozo de más queda bajo tierra.
+   - **Test**: el commit de test va antes, y la ficha anota el fallo con aserción (3 de 4 puntos sobre 0 m). Es el caso pedido, tres centros bajos y uno alto. El test de la ladera cubre los puntos sobre la línea de centros.
+   - **Coste**: de 4 a 9 lecturas de altura más por punto, solo al rehacer.
+2. **[MENOR, ARREGLADO en `f5e37bc21`] El tono de la línea estaba en el código.** `BuiltWallsNode` usa ya `look.BorderShade` multiplicando el color, como `PlanMaterials.BorderOf`. No queda la constante.
 
-     | `D` | Hueco máximo | Cruces del cuadro con más de 2 cm |
-     |---|---|---|
-     | 1 m | 0 | 0 % |
-     | 1,25 m | 6 cm | 23 % |
-     | 1,5 m | 12,5 cm | 32 % |
-     | 2 m | 25 cm | 41 % |
-     | 3 m | 50 cm | 49 % |
-
-     Cálculo numérico del revisor (20.000 líneas al azar por fila, solo con la diagonal desfavorable); no visto en el juego. Los taludes de 35° y 40° de `data/world/substrates` dan 1,4 y 1,7 m por celda, y la roca (90°) más.
-   - **Arreglo**: bajar el pie de cada punto al mínimo de los centros de celda que lo rodean (en la línea entre dos cuadros, los de ambos lados) y conservar los 0,25 m para el terreno lejano, de malla más gruesa. Ningún triángulo baja de ese mínimo. `WallGround.CellHeightAt` ya da esas alturas: solo cambian `BuiltWallSight.cs` y su test.
-   - **Test antes**: tres centros a 0 m y uno a 2 m, con un muro que cruza el cuadro. El pie no pasa de 0 m en ningún punto.
-2. **[MENOR] El tono de la línea está en el código y ya existe en `data/`.**
-   - **Dónde**: `src/Game/Tools/BuiltWallsNode.cs:16` (`EdgeShade = 0.5f`).
-   - **Por qué**: es aspecto, no un valor técnico, y `plan_view.border_shade` (0,45) ya dice lo mismo para el alzado previo (`PlanMaterials.BorderOf`). Si se cambia el dato, el muro construido no lo sigue, y la decisión del usuario es que se dibuje igual que el alzado.
-   - **Arreglo**: usar `look.BorderShade` multiplicando el color, como `BorderOf`. `Darkened(x)` no sirve igual: multiplica por `1 − x`.
+## Observaciones del repaso (no cuentan como defecto)
+- La cuenta del tono (tres productos) está ya en tres sitios: `PlanMaterials.BorderOf`, `RoadEditMarksDrawing.Darkened` y `BuiltWallsNode`. El valor es uno solo, el de `data/`. Si se toca otra vez, conviene una función común.
+- `WallProfile` omite el tramo cuyos dos extremos tienen el suelo bilineal a la altura de la coronación o más. Con mucho desnivel cruzado, el suelo dibujado puede quedar algo por debajo y faltar ahí un trozo de muro. Es anterior a esta rama y pasa igual en el alzado previo (CA-1 pide que sean iguales). No visto en el juego: mirarlo donde el muro se mete en la ladera.
 
 ## Cuándo se rehace la malla y su coste
 - **Fotograma sin cambios**: una comparación de referencia y una marca. No reserva memoria ni toca la malla.
@@ -52,17 +49,17 @@ La estructura es buena: decide Presentation, el nodo solo pinta, y la malla se r
 | Decisión | Opinión |
 |---|---|
 | Gris `unknown_colour` opaco, plano y sin sombreado | Aceptable para el MVP. Ata el muro al color «sin clase» del plano; si el usuario quiere otro, pide un dato propio. Lo confirma en la captura. |
-| Línea al 50 % | No: hallazgo 2. |
-| Pie hundido 0,25 m | Hundirlo es correcto; la cantidad no basta: hallazgo 1. |
+| Línea con `border_shade` | Correcta: igual que el alzado previo. |
+| Pie en el centro más bajo y 0,25 m más | Correcta cerca. Con la malla gruesa de lejos no está garantizado; se mira en la captura. |
 | «Contiguo» son los ocho chunks vecinos | Correcta. La altura solo lee una celda más allá, así que sobra margen. |
 
 Para la captura: el muro es una lámina sin grosor, como el alzado previo. En vista cenital solo se verá la línea de la coronación.
 
 ## Criterios contra tests
-- **CA-1**: mismo `WallProfile.Sample` y mismo `WallGround` que el alzado, con test. «Sin huecos» no se cumple siempre (hallazgo 1).
+- **CA-1**: mismo `WallProfile.Sample` y mismo `WallGround` que el alzado, con test. «Sin huecos» se cumple ya en la malla cercana.
 - **CA-2**: cumple, con test. En el juego no se puede probar.
 - **CA-3**: cumple. Hay tests de chunk propio, vecinos, lejano, otra capa, borde del mapa y muro que cambia de sitio.
-- **CA-4 y captura**: pendientes del juego. El test del pie usa suelo llano, que no puede mostrar el hallazgo 1.
+- **CA-4 y captura**: pendientes del juego. El pie tiene ya un test con desnivel cruzado.
 
 ## Destino de «demoler un muro»
 - **Quién lo recoge hoy**: herramientas 005, criterio CA-92 (demoler desde la ficha del muro). Está Bloqueada y arrastra subir, bajar, recortar y ampliar, que dependen de la épica aplazada `muros-editables`.
@@ -74,4 +71,4 @@ Para la captura: el muro es una lámina sin grosor, como el alzado previo. En vi
 
 ## Para la principal
 - Tabla de la épica: la 088d4b sigue como Bloqueada. En la ficha 005, «los muros publicados a la vista: sin historia» está desfasado en parte (088d4 da línea y cotas, no material).
-- El hallazgo 1 cambia lógica con test y pide repaso. El 2 cabe en la vía corta.
+- La rama se puede integrar. La historia sigue `Implementada` hasta que el usuario acepte la captura.
