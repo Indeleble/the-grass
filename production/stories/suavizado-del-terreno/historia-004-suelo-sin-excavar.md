@@ -31,6 +31,8 @@
 - M2, fallo inicial: `Update_WithMoreChunksThanItsCap_LeavesTheRestForTheNextCalls`, se esperaba `[0]` y daba `[0, 1]`.
 - m2: dos tests de caracterización del talud en `Covers`. El código ya era correcto; los dos fallan al romper su rama a propósito.
 - Verde final: `UndugGroundTests` 13 de 13; rápidas de `TheGrass.sln`: Presentation 3591 de 3591 y Simulation 11289 con 1 omitida.
+- M3, fallo inicial: `Update_WhenTheWholeMapChanges_SpendsItsCapOnlyOnChunksWithSomethingDug`, se esperaba `[12]` y daba `[]`.
+- M3, verde final: `tests/Presentation.Tests` 3609 de 3609 en la segunda pasada. En la primera falló 1 test que no llegué a identificar y que no se repitió (posible intermitente). Simulation no se ha repetido: no se tocó.
 
 ## Decisiones propias
 - Casillas que se rellenan: las que algún encargo excavó (`PublishedExcavation.Cells`) y o bien están en la banda de una forma que vale en ellas, o bien son talud del último encargo que las excavó, a no más del margen del borde de una forma suya que vale.
