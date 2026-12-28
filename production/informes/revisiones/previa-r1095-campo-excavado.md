@@ -2,14 +2,21 @@
 
 Revisión independiente (`r1096-revision-campo`), 2026-12-28, sobre `main...aac4a785b`. Leído todo el código y los tests nuevos. S1, M1, M2 y m1 están comprobados con sondas desechables sobre una copia temporal de la rama, en Release. No he repetido la batería.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Repaso de los arreglos (`aac4a785b..75231cf7a`, 2026-12-28): S1, M1, M2, m1 y m2 están cerrados. El arreglo de M2 trae un defecto nuevo, M3.
+Repaso de los arreglos (`aac4a785b..75231cf7a`, 2026-12-28): S1, M1, M2, m1 y m2 están cerrados. El arreglo de M2 trajo un defecto nuevo, M3.
+
+Segundo repaso (`75231cf7a..bc75e238a`, 2026-12-28), solo M3 y solo leyendo, sin ejecutar pruebas ni sondas: M3 está cerrado.
+- **Arreglo correcto:** `Enqueue` solo admite trozos con casillas excavadas o con valores que borrar. La lista de casillas se renueva antes de encolar, así que una zanja recién publicada no se descarta. Si el relieve llega antes que el encargo, el trozo entra después por `DugField.Update`, cuyo alcance cubre todo lo que `Covers` puede aceptar.
+- **Test correcto:** cambia todo el mapa con tope 1 y exige `[12]` y `[13]` en las dos primeras llamadas. Va en un commit anterior al arreglo y falla con una aserción (`[]`), según la ficha y como corresponde al código anterior.
+- **Límite que queda, asumible:** los trozos ya excavados siguen compartiendo la cola por orden de llegada; la espera depende de lo excavado, no del tamaño del mapa.
+- **Apuntado, para la principal:** la ficha dice que en la primera pasada de `Presentation.Tests` falló 1 test sin identificar, y que la segunda dio 3609 de 3609. No sé cuál fue ni si tiene que ver con la rama, y sin su nombre no se puede arreglar. Destino: la batería completa al integrar; si vuelve a fallar, anotar el nombre y tratarlo como hallazgo.
+- La ficha no dice que se haya pasado `comprobar-antes-de-revisar` tras los arreglos.
 
 ## Repaso de los arreglos
-**M3 (medio, abierto). Los trozos sin nada excavado gastan el tope y retrasan los que sí lo tienen** (`UndugGround.cs`, `Enqueue`, `RefillPending`, `StaleChunks`).
+**M3 (medio, cerrado en `c4d173424`). Los trozos sin nada excavado gastan el tope y retrasan los que sí lo tienen** (`UndugGround.cs`, `Enqueue`, `RefillPending`, `StaleChunks`).
 - **Causa:** se encola todo trozo cuyo relieve, sustrato o hierba ha cambiado, y sus vecinos, tenga o no casillas excavadas. Cada uno cuenta para el tope aunque `Refill` no haga nada, y la cola va por orden de llegada.
 - **Comprobado con una sonda:** mapa de 16 trozos y tope 1; cambia la hierba en todos y después se excava una zanja en los trozos 0 y 1. Tarda 16 llamadas en rellenarse; bastaban 2.
 - **En el juego:** un mapa de 4 km tiene 16 384 trozos. Si el cierre del día cambia la hierba de todos, con un tope de 8 son 2 048 llamadas, unos 34 s a 60 fotogramas por segundo. Durante ese tiempo una zanja nueva sigue sin relleno (calculado, no medido).
@@ -18,7 +25,7 @@ Repaso de los arreglos (`aac4a785b..75231cf7a`, 2026-12-28): S1, M1, M2, m1 y m2
 **Cerrados:**
 - **S1:** `Take` apunta todas las casillas antes de juzgar. El test nuevo reproduce el escenario y la lista de trozos.
 - **M1:** el corte usa la misma bisectriz que `BevelTo`. Sonda con 60 ejes al azar de tres tramos (giros de hasta 149°, anchos de 2 a 12 m): en 1 555 260 muestras, el signo del campo coincide siempre con los polígonos de `StrokeBand` (tolerancia de 25 mm).
-- **M2:** el tope y la cola funcionan y lo pendiente sale en las llamadas siguientes; queda M3.
+- **M2:** el tope y la cola funcionan y lo pendiente sale en las llamadas siguientes; M3 salió de aquí.
 - **m1:** comentario corregido y test con dos fondos. **m2:** dos tests, uno por rama.
 - **Filtro:** `comprobar-historia -Rama`, sin problemas; `comprobar-deuda -Rama`, solo la CARPETA ajena TD-479. Cada arreglo de comportamiento tiene su test en un commit anterior. No he repetido la batería ni he pasado `comprobar-antes-de-revisar`; la ficha tampoco dice que se haya pasado tras los arreglos.
 
