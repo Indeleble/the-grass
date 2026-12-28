@@ -1,7 +1,9 @@
 # Historia 029d-2: Pasarela: los acopios y edificios como obstáculos, en el comando y en la vista previa
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1075-pasarela-obstaculos
+> **Última actualización**: 2026-12-28
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: M
 > **Origen**: [029d](historia-029d-pasarela-reglas-y-obstaculos-del-plano.md), partida el 2026-12-25. La ficha original no contaba `BuildRoadHandler` (crea sus lectores sin obstáculos) ni `CaptureReaders` (la vista previa vería otra cosa que el comando).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D7 y D8 (aprobado)
@@ -22,7 +24,13 @@
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgeObstacleTests" -m:1`, con `RoadObstacles` neutro: 7 fallan y 3 pasan (los casos sin acopio).
+```
+Obstacles_AnswerStockpileOnItsCellAndNothingOnAFreeOne: Assert.Equal() Expected: Stockpile Actual: None
+Deck_OverAStockpile_IsNotBuildableAtAnyHeight: Assert.Equal() Expected: NotBuildable Actual: Buildable
+Deck_OverABuildingOfTheSource_IsNotBuildable: Assert.Contains() Item not found in collection
+Build_AndThePreview_...: falla la orden; Preview_ChangesNeitherTheNetworkNorTheStockpiles: falla
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

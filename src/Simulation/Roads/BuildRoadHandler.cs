@@ -17,7 +17,8 @@ namespace TheGrass.Simulation.Roads;
 /// The result value is the id of the road, or zero for a plan that only reuses roads.
 /// </summary>
 public sealed class BuildRoadHandler(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules,
+    IRoadObstacleReader? obstacles = null)
     : ICommandHandler<BuildRoadCommand>
 {
     // Technical value: past every node of the network, for the nodes of a plan that is not applied yet.
@@ -25,6 +26,8 @@ public sealed class BuildRoadHandler(
 
     // Technical value: past every road, for the one of a plan that is not applied yet.
     private static readonly RoadId ProvisionalRoad = new(1L << 62);
+
+    private IRoadObstacleReader? Obstacles { get; } = obstacles;
 
     public CommandResult Validate(in BuildRoadCommand command, in CommandContext context)
     {
