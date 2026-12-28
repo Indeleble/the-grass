@@ -47,7 +47,7 @@ public partial class ValleyView : Node3D
     private MapSkirt? _skirt;
     private SkirtStaleness? _skirtStaleness;
     private ViewMirror? _mirror;
-    private Action<LayerId, int>? _remeasureWalls;
+    private Action<LayerId, int>? _layOnNewGround;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
     private Action? _writeRoadSample;
@@ -132,7 +132,7 @@ public partial class ValleyView : Node3D
         if (_mirror is not null)
         {
             _mirror.ChunkApplied -= _skirtStaleness!.Mark;
-            _mirror.ChunkApplied -= _remeasureWalls;
+            _mirror.ChunkApplied -= _layOnNewGround;
         }
 
         _uploader?.Dispose();
@@ -223,16 +223,18 @@ public partial class ValleyView : Node3D
         _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
-        // The elevation of a wall plan stands on the ground: it is measured again when a work moves it (story 088d3b2).
-        var walls = mounted.Walls;
-        _remeasureWalls = (layer, _) =>
+        // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
+        // it (story 088d3b2).
+        var (sight, walls) = (mounted.Sight, mounted.Walls);
+        _layOnNewGround = (layer, _) =>
         {
             if (layer == relief.Id)
             {
+                sight.GroundChanged();
                 walls.Refresh();
             }
         };
-        mirror.ChunkApplied += _remeasureWalls;
+        mirror.ChunkApplied += _layOnNewGround;
         _planMarks = mounted.Marks;
         _roadSession = mounted.Session;
         _showProblems = ProblemsOf(tools.RoadsFeed, mounted.Terrain);

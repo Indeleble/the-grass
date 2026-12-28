@@ -29,6 +29,10 @@ public sealed class TrenchMarks(GridShape shape)
 
     private (TerraformingPlan Plan, PreviewResult? Result, int WithoutPiecesOf, TrenchMarkSet Set)? _last;
 
+    /// <summary>The next set is another object, also for the same plan and answer, so its mesh is asked for again.
+    /// </summary>
+    public void Forget() => _last = null;
+
     /// <param name="result">What the preview answered; null while it calculates.</param>
     /// <param name="withoutPiecesOf">The stroke that has its mark and no pieces, as something else draws it; none with
     /// -1.</param>
