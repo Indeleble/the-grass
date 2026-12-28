@@ -1,7 +1,7 @@
 # Historia 029d-1: Pasarela: su tipo de camino en `data/`
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1072-pasarela-tipo
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: [029d](historia-029d-pasarela-reglas-y-obstaculos-del-plano.md), partida el 2026-12-25. **Comprobado**: `data/logistics/roads/types.jsonc` solo tiene `dirt_road`; `RoadFootbridgeRules` pide el id de un tipo que no existe.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0007, ADR-0016 (aprobados)
@@ -32,7 +32,11 @@ Ninguna. Cambia el hash de contenido.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (solo con la firma `RoadType.IsFootbridge`): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadTypeFootbridgeTests"`
+```
+Load_TwoTypesMarked_IsRejectedNamingTheSecondOne: Assert.Contains() Failure: Sub-string not found
+BaseData_Footbridge_IsTheSecondTypeAndMarked: KeyNotFoundException : Unknown content id 'footbridge'.
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

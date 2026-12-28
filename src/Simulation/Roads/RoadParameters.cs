@@ -24,6 +24,8 @@ public sealed record RoadType : IContentRecord
 
     public required Ratio InfiltrationFactor { get; init; }
 
+    public bool IsFootbridge { get; init; }
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);

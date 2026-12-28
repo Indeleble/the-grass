@@ -23,9 +23,11 @@ public sealed class SessionRoadNetworkTests
     {
         var rules = Rules();
 
-        Assert.Equal(new RoadTypeLimits(3_000, 1_500, 4_000), Assert.Single(rules.Types));
+        // The dirt road and the footbridge, which copies its limits.
+        var limits = new RoadTypeLimits(3_000, 1_500, 4_000);
+        Assert.Equal([limits, limits], rules.Types);
         Assert.Equal(4_000, rules.MaxRoadWidthMm);
-        Assert.Equal(new Duration(1_800_000), Assert.Single(rules.SurfaceWorkPerM2));
+        Assert.Equal([new Duration(1_800_000), new Duration(1_800_000)], rules.SurfaceWorkPerM2);
     }
 
     // CA-MON019a1-1
