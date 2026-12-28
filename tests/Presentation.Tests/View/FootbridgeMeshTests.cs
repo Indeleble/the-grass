@@ -7,7 +7,6 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
-using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.View;
