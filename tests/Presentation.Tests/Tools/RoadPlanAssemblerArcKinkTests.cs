@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
@@ -106,6 +107,64 @@ public class RoadPlanAssemblerArcKinkTests
         Assert.Equal(isRounded ? 1 : 2, sections[0].Stroke.Primitives.Length);
         AssertPlacedArc(sections[^1], new(20_000, legMm), new(30_000, legMm + 10_000), Arc);
     }
+
+    // Rule 11, "mandan los clics": the click between a line and an arc keeps its node when the fillet ends next to it.
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    [InlineData(false, -1)]
+    [InlineData(true, -1)]
+    public void TheClickBetweenALineAndAnArc_KeepsItsNode_WhenAFilletEndsNextToIt(bool isReversed, int turn)
+    {
+        Mm2 Turned(int x, int z) => new(turn * x, turn * z);
+        Mm2[] clicks = [Turned(0, 0), Turned(20_000, 0), Turned(20_000, 4_000), Turned(30_000, 14_000)];
+        var stroke = new PlanStroke(clicks, new Anchor[4], [Line, Line, Arc]);
+
+        var sections = _assembler.Assemble([isReversed ? stroke.Reversed() : stroke]).Plan.Sections;
+
+        // The run up to where the fillet starts; the fillet and what is left of the line, up to the click; the arc.
+        Mm2[] nodes = [Turned(0, 0), Turned(16_999, 0), Turned(20_000, 4_000), Turned(30_000, 14_000)];
+        Assert.Equal(isReversed ? nodes.Reverse() : nodes, NodesOf(sections));
+    }
+
+    [Fact]
+    public void TheClickBetweenALineAndAnArc_JoinsTheNodeItIsEngagedTo()
+    {
+        var network = new RoadNetwork(4, 4, 32_000);
+        var width = new PieceRules().Types[0].MinWidthMm;
+        var (at, west) = (new Mm2(20_000, 4_000), new Mm2(10_000, 4_000));
+        var road = network.AddRoad();
+        var far = network.AddNode(west, 0);
+        var corner = network.AddNode(at, 0);
+        network.AddSection(new RoadSectionDraft(
+            road, far, corner, 0, width, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+            new Stroke([new StrokePoint(west), new StrokePoint(at)], [default])));
+        var stroke = new PlanStroke(
+            [new(0, 0), new(20_000, 0), at, new(30_000, 14_000)],
+            [default, default, new Anchor(AnchorKind.Node, corner.Value), default],
+            [Line, Line, Arc]);
+
+        var topology = RoadPlanTopology.Resolve(_assembler.Assemble([stroke]).Plan, network, new PieceRules());
+
+        Assert.Equal(3, topology.Length);
+        Assert.Equal((RoadStopKind.ExistingNode, corner.Value), (topology[1].Stops[^1].Kind, topology[1].Stops[^1].EntityId));
+        Assert.Equal((RoadStopKind.ExistingNode, corner.Value), (topology[2].Stops[0].Kind, topology[2].Stops[0].EntityId));
+    }
+
+    [Fact]
+    public void TheClickBetweenALineAndAnArc_OnAPointOfAnotherStroke_IsANode()
+    {
+        var at = new Mm2(20_000, 4_000);
+        var other = new PlanStroke([at, new(0, 4_000)]);
+        var stroke = new PlanStroke([new(0, 0), new(20_000, 0), at, new(30_000, 14_000)], new Anchor[4], [Line, Line, Arc]);
+
+        var sections = _assembler.Assemble([other, stroke]).Plan.Sections;
+
+        Assert.Equal([new(0, 0), new(16_999, 0), at, new(30_000, 14_000)], NodesOf(sections.Skip(1)));
+    }
+
+    private static Mm2[] NodesOf(IEnumerable<RoadPlanSection> sections) =>
+        [sections.First().Stroke.Points[0].Position, .. sections.Select(section => section.Stroke.Points[^1].Position)];
 
     private static bool IsArc(RoadPlanSection section) =>
         section.Stroke.Primitives.ToArray().Any(primitive => primitive.SagittaMm != 0);
