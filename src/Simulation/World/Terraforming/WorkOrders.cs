@@ -90,7 +90,8 @@ public sealed partial class WorkOrders : IHashableState
         ReadOnlySpan<SegmentDefinition> segments,
         ReadOnlySpan<CellIndex> footprint = default,
         ReadOnlySpan<PlannedWall> walls = default,
-        RoadGroupId group = default)
+        RoadGroupId group = default,
+        ImmutableArray<ExcavationShape> shapes = default)
     {
         var order = _table.Add();
         _roadGroups[_table.Count - 1] = group.Value;
@@ -197,6 +198,9 @@ public sealed partial class WorkOrders : IHashableState
         _footprints[row] = [.. cells.Select(cell => cell.Value).Distinct().Order()];
         return true;
     }
+
+    /// <summary>The shapes the order was confirmed with; none if there is no such order.</summary>
+    public ImmutableArray<ExcavationShape> ShapesOf(WorkOrderId id) => throw new NotImplementedException();
 
     public bool TryGetState(WorkOrderId id, out WorkOrderState state)
     {

@@ -11,6 +11,8 @@ public readonly record struct WorkOrderPart(
     ImmutableArray<TargetCell> Area, ImmutableArray<WallLine> Walls = default)
 {
     public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
+
+    public ImmutableArray<ExcavationShape> Shapes { get; init; } = [];
 }
 
 /// <summary>The batch an order was confirmed with; the default value is none.</summary>

@@ -234,7 +234,7 @@ public sealed class WorkOrdersSavingTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(4)]
+    [InlineData(5)]
     public void A_section_of_a_version_it_does_not_know_is_rejected(int version)
     {
         var orders = New();

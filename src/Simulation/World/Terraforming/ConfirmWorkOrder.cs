@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 
@@ -23,6 +24,9 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     /// <summary>The orders confirmed together with this one, which is the first of the batch.</summary>
     public ImmutableArray<WorkOrderPart> Batch { get; init; } = Batch.IsDefault ? [] : Batch;
+
+    /// <summary>The shapes drawn of what the order digs; an order need not have any.</summary>
+    public ImmutableArray<ExcavationShape> Shapes { get; init; } = [];
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
@@ -143,6 +147,16 @@ public static class ConfirmWorkOrder
         var isTooShort = lengthMm < cells.Length || (wall.Line is { } line && !line.HasAPieceForEach(cells.Length));
         return isTooShort ? ShapeFault.TooLow("a wall is shorter than a millimetre per cell") : null;
     }
+}
+
+/// <summary>The shape drawn of one excavation (terraforming, "the shape of what is dug"): the view draws the edges
+/// by it, and the simulation digs the same whole cells with it or without it.</summary>
+/// <param name="Axis">The vertices of the axis drawn, in millimetres.</param>
+/// <param name="Bottom">The level of the floor, the same along the whole axis.</param>
+public readonly record struct ExcavationShape(ImmutableArray<Mm2> Axis, int WidthMm, Elevation Bottom)
+{
+    /// <summary>The line or arc of each segment of the axis; empty when all of them are lines.</summary>
+    public ImmutableArray<Primitive> Pieces { get; init; } = [];
 }
 
 /// <summary>Why the shape of a command is wrong: the message of its refusal and the reason the query gives.
