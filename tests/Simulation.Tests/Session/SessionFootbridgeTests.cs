@@ -11,7 +11,6 @@ using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.Content;
-using TheGrass.Simulation.Vegetation;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
