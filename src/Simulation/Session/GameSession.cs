@@ -100,6 +100,7 @@ public sealed class GameSession : ICreationWorld
         _settlement = new SessionWaterSettlement(game, states.Terrain, _systems.Water);
         SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
         Roads.Handle(Commands);
+        Commands.RequireHandlers();
         Settlers = states.Settlers;
         Needs = states.Needs;
         Health = states.Inputs.Health;

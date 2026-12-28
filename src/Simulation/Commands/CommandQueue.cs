@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Runtime.InteropServices;
 using TheGrass.Simulation.Hashing;
 
@@ -42,6 +43,7 @@ public sealed partial class CommandQueue
     private List<Entry> _pending = [];
     private List<Entry> _applying = [];
     private bool _isApplying;
+    private Exception? _failure;
 
     public CommandQueue(CommandTypeRegistry types, EmitterTable emitters)
     {
@@ -94,7 +96,16 @@ public sealed partial class CommandQueue
     /// Ends the mounting: throws <see cref="InvalidOperationException"/>, naming them, if registered types have no
     /// handler, which otherwise would only show when one of them is sent.
     /// </summary>
-    internal void RequireHandlers() => _channels.TrimExcess();
+    internal void RequireHandlers()
+    {
+        var missing = _types.Registrations.Where(command => !_channelsByType.ContainsKey(command.CommandType))
+            .Select(command => $"'{command.Declaration.TextId}'")
+            .ToArray();
+        if (missing.Length > 0)
+        {
+            throw new InvalidOperationException($"Commands without a handler: {string.Join(", ", missing)}.");
+        }
+    }
 
     /// <summary>The sink of a system, always the same one, so that it has a single counter.</summary>
     public ICommandSink SinkForSystem(string textId) =>
@@ -106,27 +117,23 @@ public sealed partial class CommandQueue
     /// <summary>
     /// Applies, as phase 1 of <paramref name="step"/>, everything sent since the previous call, after sealing
     /// what the player's inbox holds. What a handler sends meanwhile waits for the next one. A handler that
-    /// throws is a defect that leaves the queue unusable.
+    /// throws is a defect that leaves the queue unusable: every later call throws, with that failure as its cause.
     /// </summary>
     public void ApplyPending(long step)
     {
-        if (_isApplying)
-        {
-            throw new InvalidOperationException("A command cannot be applied from within another one.");
-        }
-
-        _isApplying = true;
+        RequireUsable();
         _playerInbox.SealQueued();
-        Seal();
-        _outcomes.Clear();
-        _brokenTrips.Clear();
-        _applying.Sort();
-        foreach (var entry in _applying)
-        {
-            Apply(in entry, step);
-        }
+        ApplySent(step);
+    }
 
-        _isApplying = false;
+    /// <summary>
+    /// As <see cref="ApplyPending"/>, but with no step under way: what the player's inbox holds waits for the first
+    /// one, as an order always applies in a step (ADR-0003 D8). For <see cref="PendingCommandApplier"/> alone.
+    /// </summary>
+    internal void ApplyWithoutAStep(long completedSteps)
+    {
+        RequireUsable();
+        ApplySent(completedSteps);
     }
 
     // Reads only what is fixed before the first step, so any thread may call it.
@@ -145,6 +152,47 @@ public sealed partial class CommandQueue
         var (key, trip) = KeyOf(declaration, ticket with { Sequence = sequence }, in command);
         _pending.Add(new Entry(key, ticket, channel, slot, trip));
         _lastSequences[(ticket.Origin, ticket.Emitter)] = sequence;
+    }
+
+    private void RequireUsable()
+    {
+        if (_failure is not null)
+        {
+            throw new InvalidOperationException("A command broke as it applied: the queue cannot go on.", _failure);
+        }
+
+        if (_isApplying)
+        {
+            throw new InvalidOperationException("A command cannot be applied from within another one.");
+        }
+    }
+
+    private void ApplySent(long step)
+    {
+        _isApplying = true;
+        try
+        {
+            ApplySealed(step);
+        }
+        catch (Exception failure)
+        {
+            _failure = failure;
+            throw;
+        }
+
+        _isApplying = false;
+    }
+
+    private void ApplySealed(long step)
+    {
+        Seal();
+        _outcomes.Clear();
+        _brokenTrips.Clear();
+        _applying.Sort();
+        foreach (var entry in _applying)
+        {
+            Apply(in entry, step);
+        }
     }
 
     // The key of a command that has not applied yet: its step is not known, so it is 0.
