@@ -3,8 +3,10 @@
 Revisión independiente de solo lectura (r1083), 2026-12-28. Diff `main...sesion/r1082-pasarela-raiz`, `af7ff67e5..8abc14580` (6 commits, 7 archivos, 3 de producción).
 Leído, no ejecutado: esta sesión no ha compilado ni pasado pruebas; los resultados y el hash son los que anota la rama.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+**Repaso corto de la principal** (`9402d53a4`, `2cfb4cc33` sobre `8abc14580`: tests, un comentario y la ficha): H1, H2 y H3 cerrados como proponen; `SessionFootbridgeTests` 15/15 según la sesión. Lo que sigue es la primera revisión.
 Deuda solucionable pendiente: 0
 
 El código de producción es correcto: no he encontrado ningún defecto de lógica. Los tres hallazgos son menores (dos de tests, uno de textos), suman menos de 20 líneas y caben en la vía corta.
