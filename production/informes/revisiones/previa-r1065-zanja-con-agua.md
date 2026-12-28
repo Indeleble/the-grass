@@ -3,11 +3,11 @@
 Revisión independiente de solo lectura (r1087), 2026-12-28. Primera pasada: `94e0a5843..40bb8e48b`. Repaso: `40bb8e48b..49cbcaa81`, sin lo que trae la fusión de `main`.
 Leído, no ejecutado: ni compilación ni pruebas. Las medidas son las de la rama.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-**Solo queda H9, una frase de la ficha.** El código y las pruebas están bien y no hay que volver a medir. Cabe en la vía corta: la principal corrige la frase, anota aquí su repaso y aprueba.
+**Repaso corto de la principal:** H9 corregido en la ficha 059 (commit «el paso 39 con 33 filas cumple»). De las 17 filas no se anotó el paso y la ficha lo dice. Lo que sigue es el repaso anterior.
 
 ## Abierto
 
