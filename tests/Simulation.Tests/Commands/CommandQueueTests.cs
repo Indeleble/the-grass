@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using TheGrass.Simulation.Commands;
 using Xunit;
 
@@ -289,7 +288,7 @@ public class CommandQueueTests
     {
         var game = new FakeGame();
         var roads = game.System("roads");
-        SetLastSequence(roads, long.MaxValue - 1);
+        ((CommandSink)roads).RestoreCount(long.MaxValue - 1);
 
         Assert.Equal(long.MaxValue, roads.Emit(new Note(1)).Sequence);
         Assert.Throws<OverflowException>(() => roads.Emit(new Note(2)));
@@ -322,11 +321,6 @@ public class CommandQueueTests
 
         Assert.Throws<KeyNotFoundException>(() => queue.RegisterHandler<Note>(new FakeGame()));
     }
-
-    // Reflection, because restoring a saved counter belongs to the save story (comandos 014).
-    private static void SetLastSequence(ICommandSink sink, long value) =>
-        sink.GetType().GetField("_lastSequence", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .SetValue(sink, value);
 
     private sealed class FakeOwner;
 

@@ -142,6 +142,44 @@ public class CommandQueueStateTests
         Assert.Equal(direct.Bytes(), committed.Bytes());
     }
 
+    // CA-15e of partida/tiempo (TD-159): what arrives first does not matter, not even a thousand steps later.
+    [Fact]
+    public void Hash_AThousandStepsAfterThreeOriginsArrivedInEitherOrder_IsTheSame()
+    {
+        Action<FakeGame>[] arrivals =
+        [
+            game => game.Inbox.Submit(new CreateNode(1)),
+            game => game.System("roads").Emit(new CreateNode(2)),
+            game => game.Mod("a_mod").Emit(new CreateNode(3)),
+        ];
+
+        var first = AThousandStepsAfter(arrivals);
+        var reversed = AThousandStepsAfter(arrivals.Reverse());
+        var different = AThousandStepsAfter(arrivals.Take(2));
+
+        Assert.Equal(first, reversed);
+        Assert.NotEqual(first, different);
+    }
+
+    private static ulong AThousandStepsAfter(IEnumerable<Action<FakeGame>> arrivals)
+    {
+        const int later = 1_000;
+        var game = new FakeGame(mods: ["a_mod"]);
+        foreach (var arrive in arrivals)
+        {
+            arrive(game);
+        }
+
+        // Each step sends something that depends on all that applied before and on its order.
+        for (var step = StepK; step <= StepK + later; step++)
+        {
+            game.Queue.ApplyPending(step);
+            game.System("water").Emit(new CreateNode(game.Nodes));
+        }
+
+        return new StateHasher([game.State, game]).Compute().Total;
+    }
+
     // CA-C013-5 (TD-158): with one mod more, the index of b_mod moves and nothing written does.
     [Fact]
     public void WriteState_OfTheSameModWithAnotherSetOfMods_WritesTheSameBytes()
@@ -228,7 +266,7 @@ public class CommandQueueStateTests
             new(reader.ReadInt32(), new TripId(reader.ReadInt64()), reader.ReadInt32());
     }
 
-    private sealed class FakeGame : ICommandHandler<CreateNode>, ICommandHandler<Transfer>
+    private sealed class FakeGame : ICommandHandler<CreateNode>, ICommandHandler<Transfer>, IHashableState
     {
         public FakeGame(string[]? mods = null, bool withTransferCodec = true)
         {
@@ -259,6 +297,13 @@ public class CommandQueueStateTests
 
         public CommandQueueState State { get; }
 
+        /// <summary>A digest of the nodes created, which depends on their order.</summary>
+        public int Nodes { get; private set; }
+
+        public string SystemId => "test.nodes";
+
+        public void WriteState(ICanonicalWriter writer) => writer.Write(Nodes);
+
         public IPlayerCommandInbox Inbox => Queue.PlayerInbox;
 
         public ICommandSink System(string textId) => Queue.SinkForSystem(textId);
@@ -276,7 +321,8 @@ public class CommandQueueStateTests
 
         public CommandResult Validate(in CreateNode command, in CommandContext context) => new(true, ReasonCode.None);
 
-        public long Apply(in CreateNode command, in CommandContext context) => 0;
+        public long Apply(in CreateNode command, in CommandContext context) =>
+            Nodes = unchecked((Nodes * 31) + command.Node);
 
         public CommandResult Validate(in Transfer command, in CommandContext context) => new(true, ReasonCode.None);
 

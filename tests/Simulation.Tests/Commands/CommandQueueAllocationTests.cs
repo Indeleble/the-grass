@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 using TheGrass.Simulation.Commands;
@@ -49,6 +50,39 @@ public class CommandQueueAllocationTests(ITestOutputHelper output)
         }
     }
 
+    // TD-185: a rejection is counted and its outcome kept.
+    [Fact]
+    public void EmitAndApply_RejectedCommands_AllocatesNothing() =>
+        Assert.Equal(0, SteadyStateBytesOf(new Refused(1)));
+
+    // TD-254: its array is looked at on every emission, to refuse one left unset.
+    [Fact]
+    public void EmitAndApply_CommandsWithAnArray_AllocatesNothing() =>
+        Assert.Equal(0, SteadyStateBytesOf(new Listed([1, 2, 3])));
+
+    private static long SteadyStateBytesOf<TCommand>(TCommand command)
+        where TCommand : struct, ICommand<FakeOwner>
+    {
+        var types = new CommandTypeRegistry();
+        Declare<Refused>(types, "journal.refused");
+        Declare<Listed>(types, "journal.listed");
+        types.Close();
+        var queue = new CommandQueue(types, new EmitterTable(["first"], []));
+        var owner = new CountingOwner();
+        queue.RegisterHandler<Refused>(owner);
+        queue.RegisterHandler<Listed>(owner);
+        var sink = queue.SinkForSystem("first");
+        return AllocationProbe.SteadyStateBytes(MeasuredSteps, step =>
+        {
+            for (var sent = 0; sent < CommandsPerStep; sent++)
+            {
+                sink.Emit(in command);
+            }
+
+            queue.ApplyPending(step);
+        });
+    }
+
     // Each pass sends the same commands, however many go in a step.
     private static double NanosecondsPerCommand(Action<int> runStep, int commandsPerStep)
     {
@@ -86,7 +120,12 @@ public class CommandQueueAllocationTests(ITestOutputHelper output)
 
     private readonly record struct Large(long A, long B, long C, long D) : ICommand<FakeOwner>;
 
-    private sealed class CountingOwner : ICommandHandler<Small>, ICommandHandler<Large>
+    private readonly record struct Refused(int Value) : ICommand<FakeOwner>;
+
+    private readonly record struct Listed(ImmutableArray<int> Values) : ICommand<FakeOwner>;
+
+    private sealed class CountingOwner :
+        ICommandHandler<Small>, ICommandHandler<Large>, ICommandHandler<Refused>, ICommandHandler<Listed>
     {
         public int Applied { get; private set; }
 
@@ -97,5 +136,13 @@ public class CommandQueueAllocationTests(ITestOutputHelper output)
         public CommandResult Validate(in Large command, in CommandContext context) => new(true, ReasonCode.None);
 
         public long Apply(in Large command, in CommandContext context) => ++Applied;
+
+        public CommandResult Validate(in Refused command, in CommandContext context) => new(false, new ReasonCode(1));
+
+        public long Apply(in Refused command, in CommandContext context) => throw new InvalidOperationException("refused");
+
+        public CommandResult Validate(in Listed command, in CommandContext context) => new(true, ReasonCode.None);
+
+        public long Apply(in Listed command, in CommandContext context) => ++Applied;
     }
 }
