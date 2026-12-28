@@ -190,7 +190,8 @@ public class RoadEditInputTests
     [Fact]
     public void Delete_OnWhatCannotBeErased_SaysWhy()
     {
-        _scene.World.Built(_scene.World.Node(30, 50), _scene.World.Node(50, 50), Footbridge);
+        var section = _scene.World.Built(_scene.World.Node(30, 50), _scene.World.Node(50, 50), Footbridge);
+        _scene.World.Network.Transition(section, RoadSectionState.Dismantling);
         _scene.Publish();
 
         _scene.Input.Delete(new(40, 50));

@@ -24,7 +24,7 @@ public class RoadEditReasonTests
     [Fact]
     public void WithNothingSelected_LastsAlongTheSectionItSpeaksOf()
     {
-        TwoFootbridges();
+        TwoSectionsBeingDismantled();
 
         _scene.Input.Delete(new(40, 50));
 
@@ -55,7 +55,7 @@ public class RoadEditReasonTests
     [Fact]
     public void SaidBeforeTheFrameOfThatCursor_IsStillSaidInIt()
     {
-        TwoFootbridges();
+        TwoSectionsBeingDismantled();
         FrameAt(40, 90);
 
         _scene.Input.Delete(new(40, 50));
@@ -130,11 +130,14 @@ public class RoadEditReasonTests
         return _reason.Frame();
     }
 
-    private void TwoFootbridges()
+    // What cannot be erased, on the two sides of a node.
+    private void TwoSectionsBeingDismantled()
     {
         var middle = _scene.World.Node(50, 50);
-        _scene.World.Built(_scene.World.Node(30, 50), middle, Footbridge);
-        _scene.World.Built(middle, _scene.World.Node(70, 50), Footbridge);
+        var west = _scene.World.Built(_scene.World.Node(30, 50), middle, Footbridge);
+        var east = _scene.World.Built(middle, _scene.World.Node(70, 50), Footbridge);
+        _scene.World.Network.Transition(west, RoadSectionState.Dismantling);
+        _scene.World.Network.Transition(east, RoadSectionState.Dismantling);
         _scene.Publish();
     }
 
