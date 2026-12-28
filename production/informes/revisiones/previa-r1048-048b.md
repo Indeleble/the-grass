@@ -3,35 +3,49 @@
 > **Fecha**: 2026-12-28 · **Revisor**: sesión r1050-previa-r1048 (solo lectura, Opus) · **Diff**: `main...sesion/r1048-048b` (`3c9fb9111` test → `af56a9247` feat → `b64098a71` docs)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 1 (el hallazgo 2)
+Hallazgos abiertos: 2 (el 3 y el 4, del repaso; el 1 y el 2 están cerrados)
+Deuda solucionable pendiente: 0
 
-## Filtro sin modelo
+## Filtro sin modelo (primera revisión)
 - `comprobar-historia.ps1 -Rama` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. Árbol limpio y fusión con `main` sin conflictos.
 - `comprobar-premisas.ps1` solo lo he pasado sobre mi worktree (`main`), no sobre la rama. En el diff no hay nada de lo que busca.
 - No he compilado ni pasado tests, como pedía el encargo: el verde es el de la ficha. Nada se ha visto en el juego.
 
-## Hallazgos
-1. **[MEDIO] El texto del gesto puede tapar el anuncio del imán, sobre todo el motivo de «No se puede unir aquí».**
-   - **Dónde**: `src/Game/Tools/RoadEditNode.cs`, `FollowCursor`, frente a `MagnetMarker.cs` (`ShowMagnet` lo sigue dibujando con el gesto armado; `RoadMagnetCursor.TheClickCanJoin` lo permite).
-   - **Por qué**: la caja del texto tiene fondo negro opaco, va en una capa por encima del mundo y empieza 20 px a la derecha y 20 px por debajo del cursor. El anuncio empieza unos 35 px a la derecha del punto, centrado en una marca a 3 m de altura. Si esos 3 m ocupan pocos píxeles, los dos textos coinciden.
-   - **Escenario**: gesto de tres puntos armado y cursor junto a un nodo donde la unión no es posible (anuncio de dos líneas).
-   - **Cálculo** (no captura; ventana de 1080 px, campo de visión de 50°, línea de unos 39 px):
+## Repaso de los arreglos (2026-12-28, sesión r1053-repaso-r1048, `4bd1a865c~1..ae43f9fbd`)
+Solo lectura del diff, sin compilar ni pasar tests; nada visto en el juego. `comprobar-historia.ps1` y `comprobar-deuda.ps1` sobre la rama: sin hallazgos.
 
-     | Cámara | Una línea | Dos líneas |
-     |---|---|---|
-     | Inicial (45°, 150 m) | No se tapa | 3 a 15 px |
-     | 45°, 300 m | Hasta 3 px | 11 a 23 px |
-     | Vertical | Hasta 11 px | 19 a 31 px |
+### Cerrados
+1. **[MEDIO] El texto del gesto tapaba el anuncio del imán: cerrado.** Ahora va a la izquierda del cursor (`CursorTextPlacement`). Con las cámaras del hallazgo (inicial, 45° a 300 m y vertical lejana) ya no se tapan, tampoco junto a los bordes derecho e inferior. Queda un caso más estrecho, el hallazgo 3.
+2. **[MENOR, deuda] Botones de modo dentro de `ToolPanel`: cerrado** con `ToolPanelModeButtons` (`23eb1a8cd`), sin cambio de comportamiento:
+   - **Señales**: la misma llamada a `Choose`, que lee `_selector` al pulsar; `SetPressedNoSignal` en cada fotograma, como antes.
+   - **Foco y orden**: siguen con `FocusMode.None` y en el mismo sitio, bajo las subherramientas.
+   - **Idioma**: `Retext` se llama desde el mismo punto de `Redraw`.
+   - **Nodos**: cuelgan del árbol, que los libera; la clase no se suscribe a nada externo.
 
-     El máximo es con el cursor 12 px por encima del punto, el alcance del imán en pantalla.
-   - **Junto al borde derecho o inferior** la caja se desplaza hacia dentro (`Min(room)`) y puede tapar más, también el cursor.
-   - **Por qué es de esta rama**: antes esa etiqueta solo salía tras un rechazo. Ahora está fija todo el tiempo que dura el gesto, justo cuando se busca dónde unir. La ficha lo deja como comprobación de la captura (paso 5), pero se puede evitar ya.
-   - **Arreglo**: colocar el texto del gesto donde no llegue el anuncio, por ejemplo a la izquierda del cursor (el anuncio siempre va a la derecha), también junto a los bordes. Cabe en `RoadEditNode.cs`; es presentación pura y se confirma en la captura ya pendiente.
-2. **[MENOR, deuda] `ToolPanel.cs` pasa de 361 a 426 líneas con una pieza que se puede separar.**
-   - **Dónde**: `PlanModeLooks`, `IconStart`, `IconEnd`, `CreatePlanModeButtons`, `IconOf`, `ShowPlanMode` y sus textos en `Redraw`.
-   - **Por qué cuenta**: la ficha lo deja porque sería un séptimo archivo, pero «Antes de integrar, todo lo solucionable» (punto 3) dice que el tamaño no lo convierte en deuda. El umbral de 300 líneas es orientativo (`tech-debt`, sin confirmar).
-   - **Arreglo**: una clase propia para los botones de modo, como se hizo con `ToolPanelDialog` (142b), en un commit `refactor(...)` aparte. Al ser el séptimo archivo, necesita el visto bueno de la principal; si prefiere descartarlo, basta con anotar aquí el motivo.
+### Abiertos
+3. **[MENOR] Con la cámara casi vertical y muy cerca, el texto aún tapa el principio del anuncio en la parte izquierda de la pantalla.**
+   - **Dónde**: `CursorTextPlacement.cs`, que da por hecho que el anuncio siempre empieza a la derecha del cursor.
+   - **Por qué**: la marca está a 3 m de altura; vista desde arriba y de cerca, la perspectiva la aleja del centro de la pantalla, es decir, hacia la izquierda en la mitad izquierda.
+   - **Cálculo** (no captura; 1920×1080, dos líneas, cursor sobre el punto, 600 px a la izquierda del centro y 160 px por debajo). El texto del gesto acaba en -20 px y empieza en +20 px de alto:
+
+     | Cámara | Inicio del anuncio | Final por abajo | Solape a lo ancho |
+     |---|---|---|---|
+     | 90°, 50 m | -3 px | +49 px | No |
+     | 90°, 30 m | -32 px | +57 px | 12 px |
+     | 90°, 20 m | -71 px | +67 px | 51 px (varias letras) |
+     | 75°, 30 m | -32 px | +22 px | Roza |
+     | 60° o menos | - | - | No: el anuncio queda más arriba |
+
+     Más abajo en la pantalla (400 px bajo el centro), a 75° y 30 m, el solape ya es de 16 px de ancho y 30 de alto. Junto al borde izquierdo el 6 % del alto (65 px) tampoco basta: a 90° y 20 m, el anuncio baja hasta 67 a 110 px.
+4. **[MENOR] En la esquina inferior izquierda el texto salta arriba y tapa el reloj.**
+   - **Dónde**: `CursorTextPlacement.cs`, última línea (devuelve `0, 0`), frente a `ClockLabel.cs` (arriba a la izquierda, margen de 8 px, capa inferior). El fondo del texto es negro opaco: oculta fecha, estación y hora.
+   - **Escenario**: gesto armado y cursor a menos de un ancho de texto (más 20 px) del borde izquierdo y en los últimos 95 px, más o menos, a 1080 px de alto.
+   - **Además**: el texto queda a casi una pantalla del cursor, y la regla 2c pide que sea el cursor quien lo indique. Salta aunque no haya ningún anuncio que esquivar.
+   - **Valoración de la `[PREGUNTA]` de la ficha**: no recomiendo mantener la opción aplicada.
+
+**Arreglo propuesto para los dos**: pasar a la función el rectángulo real del anuncio en pantalla (o nada si no hay). Sin anuncio, el texto va junto al cursor y se ajusta a la ventana. Con anuncio, va en el primer hueco libre: izquierda, debajo o encima de él. Con esto sobra el 6 % fijo. Necesita test antes, con un anuncio desplazado a la izquierda y con la esquina.
+
+**Pruebas actuales**: el test va antes que el arreglo y falla por aserción, pero supone el anuncio a la derecha (51 px como máximo) y da por bueno el `(0, 0)` de la esquina, así que no detecta ninguno de los dos casos.
 
 ## Decisiones de la sesión
 | Decisión | Valoración |
@@ -50,12 +64,14 @@ Deuda solucionable pendiente: 1 (el hallazgo 2)
 | Criterio | Resultado |
 |---|---|
 | CA-H048-2 | Cumple en código: icono propio por modo, texto en dos idiomas, cambio con el ratón en un solo paso de deshacer. Las teclas y el panel leen lo mismo. |
-| CA-H048-3 | Cumple; ver el hallazgo 1. |
+| CA-H048-3 | Cumple; ver los hallazgos 3 y 4. |
 | CA-H048-7 | Cumple. |
-| CA-H048-4 | Captura pendiente del usuario; no es un hallazgo. |
+| CA-H048b2-1 | A medias: hallazgos 3 y 4. |
+| CA-H048b2-2 | Cumple en código. |
+| CA-H048-4 y CA-H048b2-3 | Captura pendiente del usuario; no es un hallazgo. |
 
 ## Sin hallazgo
 - **TDD**: el test va antes y el fallo inicial es por aserción.
 - **Pulsar el modo ya activo**: Godot soltaría el botón, pero `ShowPlanMode` repone su estado en cada fotograma, y `Choose` no toca ni el gesto ni el historial.
 - **Memoria por fotograma**: el código nuevo no reserva nada en cada fotograma.
-- **Para la principal**: la épica (`herramientas-de-trazado.md:94`) sigue con la 048b en «Lista».
+- **Para la principal**: la épica (`herramientas-de-trazado.md:94`) sigue con la 048b en «Lista»; falta la fila de la 048b2.
