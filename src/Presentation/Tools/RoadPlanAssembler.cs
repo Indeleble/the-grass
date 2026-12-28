@@ -32,6 +32,9 @@ public sealed record AssembledRoadPlan(
     public ImmutableArray<bool> SectionsAtMinRadius { get; init; } = [];
 }
 
+/// <summary>The road type the footbridge strokes are sent with.</summary>
+public readonly record struct FootbridgeSections(int TypeId, int WidthMm);
+
 /// <summary>Turns the strokes of the plan of the tool into a roads plan of the simulation (ADR-0016 D2 and D3).</summary>
 /// <param name="widthMm">The width of a dirt road, from the data of the roads.</param>
 /// <param name="typeId">The id of the dirt road type, from the data of the roads.</param>
@@ -42,6 +45,9 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     private const int MinPointsOfASection = 2;
 
     private readonly StrokeNodeLimits _nodeLimits = new(limits.Junctions.MinNodeSpacingMm, widthMm, limits);
+
+    /// <summary>Null if the game has no footbridges, and then their strokes give no section.</summary>
+    public FootbridgeSections? Footbridge { get; init; }
 
     // What the tool did to a line or arc: nothing, or adjusted it keeping the minimum radius, or going under it.
     private enum Opening

@@ -43,6 +43,15 @@ public sealed class ToolPlan : IToolPlanSlot
         _rules.Register(rule);
     }
 
+    /// <summary>Makes the strokes started while it says so footbridges; without it every stroke is a road.</summary>
+    public void LayFootbridges(FootbridgeDrawing drawing)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        Footbridges = drawing;
+    }
+
+    internal FootbridgeDrawing? Footbridges { get; private set; }
+
     /// <summary>Gives the plan who says which sub-tool is active; without it, the first one registered is.</summary>
     public void FollowSubTool(Func<SubTool> active) => _rules.Follow = active;
 

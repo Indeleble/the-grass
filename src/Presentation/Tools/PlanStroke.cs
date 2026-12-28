@@ -21,6 +21,9 @@ public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = fa
 {
     public bool IsArc => Primitive.SagittaMm != 0;
 
+    /// <summary>The footbridge the stroke lays, which only the first point of a stroke says; null in a road.</summary>
+    public StrokeFootbridge? Footbridge { get; init; }
+
     /// <summary>The same part walked the other way: an arc bends to the other side of the way, and its ends swap.
     /// </summary>
     public PlanSpan Reversed() => this with
@@ -38,6 +41,20 @@ public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = fa
     internal static PlanSpan Of(FittedPart part, CurveJoin join = CurveJoin.None) =>
         new(part.Primitive, part.IsAdjusted, join);
 }
+
+/// <summary>The footbridge a stroke lays: the height of each of its ends over the ground under it.</summary>
+/// <param name="GroundTenthMm">The height of the ground at a point, in tenths of a millimetre.</param>
+public sealed record StrokeFootbridge(int StartHeightMm, int EndHeightMm, Func<Mm2, int> GroundTenthMm)
+{
+    /// <summary>The same footbridge walked the other way.</summary>
+    public StrokeFootbridge Reversed() => this;
+}
+
+/// <summary>What a plan lays footbridges with.</summary>
+/// <param name="IsActive">Asked when a stroke starts, which fixes what it is.</param>
+/// <param name="EndHeightMm">The height each end starts with over the ground.</param>
+/// <param name="GroundTenthMm">The height of the ground at a point, in tenths of a millimetre.</param>
+public sealed record FootbridgeDrawing(Func<bool> IsActive, int EndHeightMm, Func<Mm2, int> GroundTenthMm);
 
 /// <summary>Which end of a stroke a click is on.</summary>
 public enum StrokeEnd
@@ -134,6 +151,9 @@ public sealed class PlanStroke
 
     /// <summary>The absolute target level of an area, in units of elevation; null in a line.</summary>
     public int? Level { get; init; }
+
+    /// <summary>Null in a road; fixed when the stroke starts.</summary>
+    public StrokeFootbridge? Footbridge { get; init; }
 
     public bool HasArcs => Spans.Any(span => span.IsArc);
 

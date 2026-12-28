@@ -89,6 +89,35 @@ public class RoadPlanControllerTests
             arc.Points[0].Position, arc.Points[1].Position, arc.Primitives[0].SagittaMm, TestStrokeLimits.MinRadiusMm));
     }
 
+    // Story 110: the query and the confirmation send the footbridge with the type of the rules.
+    [Fact]
+    public void AFootbridgeStroke_IsAskedAndConfirmedWithTheTypeOfTheFootbridges()
+    {
+        var rules = new TestRules
+        {
+            Types =
+            [
+                new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, 1500, 4000),
+                new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, 1200, 4000, IsFootbridge: true),
+            ],
+            Footbridge = new RoadFootbridgeRules(1, 8_000, 4_000, 2_000, new(default, default, default, default, default)),
+        };
+        var controller = NewController(rules);
+        _plan.LayFootbridges(new FootbridgeDrawing(() => true, 500, _ => 100));
+        Publish(7);
+        Draw();
+
+        controller.PublicationApplied(AllChunksRegion);
+        controller.Frame();
+        controller.Confirm();
+        controller.Frame();
+
+        var asked = Assert.Single(_evaluator.PlansAsked[0].Sections);
+        Assert.Equal((1, 1200, 5_100), (asked.TypeId, asked.WidthMm, asked.Stroke.Points[0].HeightTenthMm ?? 0));
+        var sent = Assert.Single(Assert.IsType<BuildRoadCommand>(Assert.Single(_inbox.Submitted)).Sections);
+        Assert.Equal((1, 1200), (sent.TypeId, sent.WidthMm));
+    }
+
     // CA-H025-2: a stroke being drawn is part of what the view evaluates (debt of the review of 016).
     [Fact]
     public void TheStrokeInProgress_EntersTheEvaluatedPlan()
@@ -883,6 +912,8 @@ public class RoadPlanControllerTests
         public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, 1500, 4000)];
 
         public ImmutableArray<Duration> SurfaceWorkPerM2 => [new(1_800_000)];
+
+        public RoadFootbridgeRules? Footbridge { get; init; }
     }
 
     private sealed class FakeInbox : IPlayerCommandInbox

@@ -1,7 +1,7 @@
 # Historia 110: El plano de caminos admite trazos de pasarela
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1088-pasarela-trazos · **Última actualización**: 2026-12-28
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S-M
 > **Origen**: sin ella nadie puede pedir una pasarela: la subherramienta existe (`SubTool.Footbridge`) pero el ensamblador manda siempre el tipo 0.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9; `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)
@@ -28,7 +28,16 @@ Los dos extremos tienen altura configurable, 0,5 m por defecto; elegirla es la h
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Footbridge" -m:1`, con las firmas vacías: 12 fallan y 38 pasan.
+```
+FootbridgeStrokeTests.AStrokeStartedWithTheFootbridge_StaysOne_...   Assert.NotNull() Failure: Value is null
+FootbridgeStrokeTests.UndoingAllAndRedoing_GivesEachStrokeItsClass   Expected: [True, False] Actual: [False, False]
+FootbridgeStrokeTests.TheAssembledPlan_MixesARoadAndAFootbridge      Expected: [(0, 4000), (1, 1500)] Actual: [(0, 4000), (0, 4000)]
+FootbridgeStrokeTests.TheEndsOfAFootbridge_AreTheirHeight...         Expected: [1016000, 1026000] Actual: [0, 0]
+FootbridgeStrokeTests.WithoutFootbridgeRules_...                     Assert.Single() Failure: 2 items
+RoadPlanControllerTests.AFootbridgeStroke_IsAskedAndConfirmed...     Expected: (1, 1200, 5100) Actual: (0, 1500, 0)
+PlanGhostTests.TheGhostOfAFootbridge_IsAssembledWithItsType          Expected: 1 Actual: 0
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
