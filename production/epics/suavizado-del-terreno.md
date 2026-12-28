@@ -1,6 +1,6 @@
 # Épica: Suavizado del terreno (la rejilla no se ve)
 
-> **Capa**: Presentación · **Estado**: Aplazada (sin historias; antes de escribirlas hacen falta la nota o el ADR sobre ADR-0017 y el cambio de especificación)
+> **Capa**: Presentación · **Estado**: Reactivada para el MVP (usuario, 2026-12-28: ya, por delante de lo que queda de la pasarela). Antes de escribir historias: spike, nota o ADR sobre ADR-0017 y cambio de especificación
 
 Origen: D37 (la rejilla nunca se ve) y el prototipo [suavizado-del-terreno](../../prototypes/suavizado-del-terreno/INFORME.md): PROCEED con las dos técnicas, decidido por el usuario el 2026-12-24.
 
