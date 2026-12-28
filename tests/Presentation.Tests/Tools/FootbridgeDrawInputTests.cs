@@ -184,14 +184,14 @@ public sealed class FootbridgeDrawInputTests
     [InlineData(true)]
     public void TheMagnet_EngagesWithTheFootbridge(bool curvesChosenInDraw)
     {
+        Click(10_000, 10_000);
+        Click(30_000, 10_000);
+        _plan.FinishStroke();
         if (curvesChosenInDraw)
         {
             ChooseCurves(CurveGesture.ThreePoints);
         }
 
-        Click(10_000, 10_000);
-        Click(30_000, 10_000);
-        _plan.FinishStroke();
         Choose(FootbridgeSubTool);
         Click(30_000, 40_000);
         var cursor = MagnetCursor();

@@ -41,7 +41,7 @@
         // Keys shared by the tools: a height, a width and the cancellation of the last order (camara-y-controles,
         // rules 15 and 19).
         { "id": "tools", "level": 3 },
-        // The sub-tool Trazar of the roads tool (herramientas-de-trazado, rule 2).
+        // The sub-tools Trazar and Pasarela of the roads tool (herramientas-de-trazado, rule 2).
         { "id": "draw", "level": 4 },
         // The sub-tool Editar of the roads tool (rule 2).
         { "id": "edit", "level": 4 },
@@ -55,7 +55,7 @@
         { "id": "roads_draw", "contexts": ["global", "camera", "draw"] },
         { "id": "roads_edit", "contexts": ["global", "camera", "edit"] },
         { "id": "roads_path", "contexts": ["global", "camera"] },
-        { "id": "roads_footbridge", "contexts": ["global", "camera"] },
+        { "id": "roads_footbridge", "contexts": ["global", "camera", "draw"] },
         { "id": "terrain_level", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_excavate", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_fill", "contexts": ["global", "camera", "tools"] },
