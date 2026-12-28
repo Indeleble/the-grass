@@ -39,6 +39,8 @@ public partial class ValleyView : Node3D
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
     private BuiltWallsNode _builtWalls = null!;
+    private Terrain.FootbridgeView _footbridges = null!;
+    private Action? _showFootbridges;
     private Action? _showProblems;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
@@ -73,6 +75,8 @@ public partial class ValleyView : Node3D
         AddChild(_terrainTool);
         _builtWalls = new BuiltWallsNode();
         AddChild(_builtWalls);
+        _footbridges = new Terrain.FootbridgeView();
+        AddChild(_footbridges);
         _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
         var ui = new CanvasLayer();
         ui.AddChild(_toolBar);
@@ -113,7 +117,7 @@ public partial class ValleyView : Node3D
         var uploaded = _feed.Frame(in _focus);
         BuildSkirt();
         ShowTheWater();
-        ShowTheBuiltWalls();
+        ShowWhatStands();
 #if TOOLS
         // The sample of the road field goes in once the terrain it is painted on is built (story 023b-2).
         if (_writeRoadSample is not null && _feed.Built)
@@ -193,7 +197,9 @@ public partial class ValleyView : Node3D
         _previewWorker = new PreviewWorker();
         var tools = new ValleyTools(game, _camera, _texts, _toolBar, _previewWorker);
         var selector = tools.Selector;
-        var roadField = new ValleyRoadField(roads.Field, layout, view.RoadTilesPerFrameMax, _terrain);
+        var footbridgeTypeId = game.Session.RoadPlanning.Rules.Footbridge?.TypeId;
+        var roadField = new ValleyRoadField(
+            roads.Field, layout, view.RoadTilesPerFrameMax, _terrain, footbridgeTypeId);
         var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
         // The grass has a quota of its own, apart from that of relief and colour (ADR-0017 D3).
         var grassLimits = limits with
@@ -233,9 +239,12 @@ public partial class ValleyView : Node3D
         var (sight, walls) = (mounted.Sight, mounted.Walls);
         var built = new BuiltWallSight(builtWalls, layout, mounted.WallGround);
         _builtWalls.Attach(built, BaseGameContent.DrawingTool(game.Content).PlanView);
+        var footbridges = FootbridgesOf(view.Footbridge, footbridgeTypeId, ground);
+        _showFootbridges = () => ShowTheFootbridges(footbridges, roadField);
         _layOnNewGround = (layer, chunk) =>
         {
             built.OnChunkApplied(layer, chunk);
+            footbridges.OnChunkApplied(layer, chunk);
             if (layer == relief.Id)
             {
                 sight.GroundChanged();
@@ -279,12 +288,31 @@ public partial class ValleyView : Node3D
         _water.Show(_host.WaterSurface);
     }
 
-    // The walls stand on the ground, so they wait for it; asked after the publications, which bring both.
-    private void ShowTheBuiltWalls()
+    // The walls and the footbridges stand on the ground, so they wait for it; asked after the publications, which bring
+    // the ground and what stands on it.
+    private void ShowWhatStands()
     {
         if (_feed!.Built)
         {
             _builtWalls.Frame();
+            _showFootbridges?.Invoke();
+        }
+    }
+
+    private FootbridgeSight FootbridgesOf(
+        Content.FootbridgeView look, int? footbridgeTypeId, TerrainHeightSampler ground)
+    {
+        _footbridges.Attach(Color.Color8(look.Colour.Red, look.Colour.Green, look.Colour.Blue));
+        var shape = new FootbridgeShape(look.DeckThicknessMm, look.PierSideMm);
+
+        return new FootbridgeSight(footbridgeTypeId, shape, ground.HeightAt);
+    }
+
+    private void ShowTheFootbridges(FootbridgeSight sight, ValleyRoadField roads)
+    {
+        if (sight.TakeDrawing(roads.Network) is { } meshes)
+        {
+            _footbridges.Show(meshes);
         }
     }
 

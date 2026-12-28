@@ -65,15 +65,16 @@ public sealed record RoadFieldSection(long Id, int WidthMm, RoadFieldKind Kind, 
         _ => RoadFieldKind.None,
     };
 
-    /// <summary>The sections of the network that the field draws.</summary>
-    public static IReadOnlyList<RoadFieldSection> DrawnIn(PublishedRoadNetwork network)
+    /// <summary>The sections of the network that the field draws: a footbridge is a mesh above the ground, so it is
+    /// left out.</summary>
+    public static IReadOnlyList<RoadFieldSection> DrawnIn(PublishedRoadNetwork network, int? footbridgeTypeId = null)
     {
         ArgumentNullException.ThrowIfNull(network);
         var drawn = new List<RoadFieldSection>();
         foreach (var section in network.Sections)
         {
             var kind = KindOf(section.State, section.HasStarted);
-            if (kind != RoadFieldKind.None)
+            if (kind != RoadFieldKind.None && section.TypeId != footbridgeTypeId)
             {
                 drawn.Add(new(section.Id, section.WidthMm, kind, network.Axis(section.Id).ToArray()));
             }

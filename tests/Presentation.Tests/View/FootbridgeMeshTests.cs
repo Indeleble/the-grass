@@ -112,6 +112,18 @@ public class FootbridgeMeshTests
         Assert.Empty(Meshes(network, _ => 0));
     }
 
+    // Story 038: the field no longer paints a footbridge, so it stays seen while it stands.
+    [Theory]
+    [InlineData(RoadSectionState.BeingReplaced)]
+    [InlineData(RoadSectionState.Dismantling)]
+    public void Of_AFootbridgeStillStanding_HasItsMesh(RoadSectionState state)
+    {
+        var network = Network(Deck, (Metre, Metre), [new(10_000, 20_000), new(19_000, 20_000)]);
+        network.Transition(network.SectionIds[0], state);
+
+        Assert.Single(Meshes(network, _ => 0));
+    }
+
     [Fact]
     public void Of_TheSamePublication_GivesTheSameMesh()
     {
