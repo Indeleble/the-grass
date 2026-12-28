@@ -11,9 +11,6 @@ namespace TheGrass.Game.Tools;
 /// </summary>
 public partial class BuiltWallsNode : Node3D
 {
-    // Technical value: how much darker than the wall the line of its crown and ends is, so it reads at a slant.
-    private const float EdgeShade = 0.5f;
-
     private readonly WallRibbon _ribbon = new();
     // Null until it is attached.
     private BuiltWallSight? _sight;
@@ -22,13 +19,16 @@ public partial class BuiltWallsNode : Node3D
 
     public override void _Ready() => AddChild(_ribbon);
 
-    /// <summary>Takes what says what to draw and the look of the plan, whose colour with no class the wall takes.</summary>
+    /// <summary>Takes what says what to draw and the look of the plan, whose colour with no class and border shade the
+    /// wall takes.</summary>
     public void Attach(BuiltWallSight sight, PlanViewParameters look)
     {
         _sight = sight;
         var colour = PlanMaterials.ColourOf(look.UnknownColour, opacity: 1);
         _fill = SolidOf(colour);
-        _edge = SolidOf(colour.Darkened(EdgeShade));
+        // The line of the crown and the ends, shaded as the border of the elevation of the plan.
+        var shade = (float)look.BorderShade;
+        _edge = SolidOf(new Color(colour.R * shade, colour.G * shade, colour.B * shade));
     }
 
     /// <summary>Called once a frame, after the publications have been taken.</summary>
