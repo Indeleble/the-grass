@@ -1,5 +1,6 @@
-using System.Collections.Immutable;
+using System;
 using System.Linq;
+using System.Threading;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
@@ -174,6 +175,22 @@ public sealed class FootbridgeStrokeTests
         Assert.Equal(0, Assert.Single(assembled.Plan.Sections).TypeId);
         // Marks still count the strokes as the plan has them.
         Assert.Equal([1], assembled.SectionStrokes);
+    }
+
+    // The pieces are cut in the worker, which may not read the ground of the view, and they have no heights.
+    [Fact]
+    public void ThePiecesOfAFootbridge_AreCutWithoutAskingTheGround()
+    {
+        var stroke = new PlanStroke([new Mm2(10_000, 10_000), new Mm2(20_000, 10_000)])
+        {
+            Footbridge = new StrokeFootbridge(
+                EndHeightMm, EndHeightMm, _ => throw new InvalidOperationException("The ground is of the view.")),
+        };
+
+        var cut = new PieceCutter(new FootbridgePieceRules()).CutOf(1, [stroke], null, CancellationToken.None);
+
+        Assert.Null(cut.Failure);
+        Assert.NotEmpty(cut.Set.Pieces);
     }
 
     private void Draw(double z)
