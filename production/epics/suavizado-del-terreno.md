@@ -28,11 +28,14 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 |---|---|---|---|---|---|
 | 001 | [El encargo guarda la forma](../stories/suavizado-del-terreno/historia-001-el-encargo-guarda-la-forma.md) | Core | Lógica | Lista | — |
 | 002 | [El plano rellena la forma y se publica](../stories/suavizado-del-terreno/historia-002-el-plano-rellena-la-forma-y-se-publica.md) | Core | Lógica | Lista | 001 |
-| 003 | Campo de lo excavado por teselas | Presentation | Lógica | Sin ficha | 002 |
-| 004 | Suelo sin excavar: altura, color y hierba | Presentation | Lógica | Sin ficha | 003 |
-| 005 | Datos de aspecto: talud, pie, muestra y margen | Presentation | Datos | Sin ficha | — |
-| 006 | El terreno talla la zanja por píxel | Presentation | Visual | Sin ficha | 004, 005 |
-| 007 | La lámina sigue la forma, montaje y medida de GPU | Presentation | Visual | Sin ficha | 006 |
-| 008 | Cursor, marcas y muros a la altura dibujada | Presentation | Integración | Sin ficha | 007 |
-| 009 | Publicar las casillas de cauce | Core | Lógica | Sin ficha | 007 |
-| 010 | Orilla y franjas de arena suaves | Presentation | Visual | Sin ficha | 009 |
+
+Sin ficha todavía:
+
+- 003 · Campo de lo excavado por teselas (depende de: 002)
+- 004 · Suelo sin excavar: altura, color y hierba (depende de: 003)
+- 005 · Datos de aspecto: talud, pie, muestra y margen (depende de: —)
+- 006 · El terreno talla la zanja por píxel (depende de: 004, 005)
+- 007 · La lámina sigue la forma, montaje y medida de GPU (depende de: 006)
+- 008 · Cursor, marcas y muros a la altura dibujada (depende de: 007)
+- 009 · Publicar las casillas de cauce (depende de: 007)
+- 010 · Orilla y franjas de arena suaves (depende de: 009)
