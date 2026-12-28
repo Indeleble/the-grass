@@ -63,6 +63,7 @@ public sealed class BuildRoadHandler(
             return 0;
         }
 
+        var piers = pieces.ConvertAll(planned => checks.PiersOf(planned.Section));
         var nodes = NodesOf(pieces, (stop, height) => network.AddNode(stop.Position, height).Value);
         var requests = RequestsOf(pieces, nodes);
         var asked = AskedOf(requests, pieces);
@@ -70,9 +71,11 @@ public sealed class BuildRoadHandler(
         var built = BuiltBy(command, new(plan, checks, pieces, nodes), requests, [], road);
         var beside = BesideOf(requests, asked, built)!;
         ReplaceOrders(requests, built, beside);
-        foreach (var (section, request) in built.Road.Zip(asked))
+        foreach (var ((section, request), under) in built.Road.Zip(asked).Zip(piers))
         {
-            Order(network.AddSection(section), request with { Group = new(road.Value) });
+            var id = network.AddSection(section);
+            network.RememberPiers(id, under.AsSpan());
+            Order(id, request with { Group = new(road.Value) });
         }
 
         return road.Value;

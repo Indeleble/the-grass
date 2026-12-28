@@ -98,6 +98,7 @@ public sealed class MoveNodeHandler(
         var again = _again.Of(sections, new(command.Node, command.To))!;
         var leaving = _again.Leaving(sections);
         var checks = new RoadPlanChecks(again.Plan, again.Readers, rules);
+        var piers = Enumerable.Range(0, sections.Count).Select(checks.PiersOf).ToList();
 
         var first = again.Pieces[0];
         var movesItsStart = sections[0].Start == command.Node;
@@ -111,6 +112,7 @@ public sealed class MoveNodeHandler(
             var id = network.AddSection(new(
                 old.Road, start, end, old.TypeId, checks.WidthOf(i), old.PlanMode, old.ProfileMode,
                 Unanchored(again.Plan.Sections[i].Stroke)));
+            network.RememberPiers(id, piers[i].AsSpan());
             Retire(old, id);
             _again.Ask(orders, id, requests[i]);
             laid.Add(id);
@@ -140,7 +142,13 @@ public sealed class MoveNodeHandler(
 
     private bool CanPlanAgain(RoadSection section) =>
         section.Condition.State is not (RoadSectionState.BeingReplaced or RoadSectionState.Dismantling)
+        && !IsFinishedFootbridge(section)
         && RoadEliminations.CanPlanAgain(network, orders, section.Id);
+
+    // [PREGUNTA: aplicada la recomendada] Its deck is not swapped for another one, as it is not split nor taken down.
+    private bool IsFinishedFootbridge(RoadSection section) =>
+        section.Condition.State is RoadSectionState.Built or RoadSectionState.Cut
+        && section.TypeId == rules.Footbridge?.TypeId;
 
     private void Retire(RoadSection old, RoadSectionId replacement)
     {

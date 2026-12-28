@@ -228,6 +228,42 @@ msgstr "El camino al que se une va a ser sustituido"
 msgid "tools.reason.off_map"
 msgstr "Sale del mapa"
 
+#. Footbridge: it passes too low over a road.
+msgid "tools.reason.deck_clearance"
+msgstr "No queda altura para pasar entre el camino y la pasarela"
+
+#. Footbridge: the road under it is wider than the longest span.
+msgid "tools.reason.span_over_road"
+msgstr "El camino es demasiado ancho para salvarlo sin un pilar"
+
+#. Footbridge: one of its pillars would stand on a road.
+msgid "tools.reason.pier_on_road"
+msgstr "Un pilar quedaría en medio de un camino"
+
+#. A road traced through a pillar of a footbridge.
+msgid "tools.reason.crosses_pier"
+msgstr "El camino pasa por un pilar de la pasarela"
+
+#. Footbridge: there is a building under it.
+msgid "tools.reason.deck_over_building"
+msgstr "Una pasarela no puede pasar sobre un edificio"
+
+#. Footbridge: there is a stockpile under it.
+msgid "tools.reason.deck_over_stockpile"
+msgstr "Una pasarela no puede pasar sobre un acopio"
+
+#. A road or a footbridge that meets a footbridge away from its ends.
+msgid "tools.reason.junction_on_crossing"
+msgstr "Una pasarela solo se puede cruzar o unir por sus extremos"
+
+#. Footbridge: a pillar above the maximum height.
+msgid "tools.reason.pillar_height"
+msgstr "Un pilar sería demasiado alto"
+
+#. Footbridge: the ground stands above the deck.
+msgid "tools.reason.deck_cuts_terrain"
+msgstr "El terreno atraviesa el tablero"
+
 msgid "tools.reason.unknown"
 msgstr "No se puede construir por un motivo que aún no tiene texto"
 
