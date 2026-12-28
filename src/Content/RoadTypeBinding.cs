@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Content;
