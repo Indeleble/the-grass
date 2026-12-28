@@ -148,6 +148,19 @@ public sealed class ExcavationPublicationTests
         Assert.True(first.Excavations == second.Excavations);
     }
 
+    // A cut must not cost as much as everything dug since the game began.
+    [Fact]
+    public void Publish_AfterAnotherOrderDigs_SharesTheCellsOfTheOrderThatDidNot()
+    {
+        DigOut([1], Shape(1));
+        var first = Publish();
+
+        DigOut([2], Shape(2));
+        var second = Publish();
+
+        Assert.True(first.Excavations[0].Cells == second.Excavations[0].Cells);
+    }
+
     [Fact]
     public void Publish_GivesWithTheShapesTheCellsTheirOrderHasDug()
     {
