@@ -4,6 +4,10 @@ using System.Collections.Immutable;
 
 namespace TheGrass.Simulation.Commands;
 
+/// <summary>An order that gave another result when it was repeated.</summary>
+/// <param name="Replayed">Null if the repeated game holds no order of that step and sequence.</param>
+public readonly record struct OrderDifference(long Step, long Sequence, OrderResult Recorded, OrderResult? Replayed);
+
 /// <summary>
 /// Gives the orders of a log back to the player's inbox, each in its step (ADR-0003 D8). From the same initial
 /// state, which includes the player's sequence counter, they get the sequences they had.
@@ -49,4 +53,16 @@ public sealed class OrderLogReplay
             _orders[_next].SubmitTo(inbox);
         }
     }
+
+    /// <summary>How many orders of the log have been fed.</summary>
+    public int FedCount => _next;
+
+    /// <summary>How many orders wait for a later step.</summary>
+    public int LeftCount => _orders.Length - _next;
+
+    /// <summary>
+    /// The orders fed so far that did not give in <paramref name="replayed"/> what they gave in the log, in their
+    /// order; call it once their steps have run.
+    /// </summary>
+    public IReadOnlyList<OrderDifference> DifferencesIn(OrderLog replayed) => throw new NotImplementedException();
 }

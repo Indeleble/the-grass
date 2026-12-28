@@ -61,6 +61,12 @@ public sealed partial class CommandQueue
     /// <summary>True if something sent waits for the next <see cref="ApplyPending"/>.</summary>
     internal bool HasPending => _pending.Count > 0;
 
+    /// <summary>
+    /// Told of every order of the player twice: before its owner is asked, with an empty result, and again with what
+    /// it gave. So what is written somewhere else holds also the order that broke or hung the game.
+    /// </summary>
+    internal Action<LoggedOrder>? OrderRecorder { get; set; }
+
     /// <summary>The player's orders, with what each one gave.</summary>
     public OrderLog OrderLog { get; } = new();
 

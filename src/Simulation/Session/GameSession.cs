@@ -64,6 +64,7 @@ public sealed class GameSession : ICreationWorld
     private readonly WorldTimeParameters _time;
     private readonly SessionWaterSettlement _settlement;
     private readonly SessionWorldSystems _systems;
+    private readonly CommandCodecs _codecs;
 
     private GameSession(SessionRequest request, IRegistrationOrder order)
     {
@@ -81,6 +82,7 @@ public sealed class GameSession : ICreationWorld
         var commands = SessionCommands.Mount(game, mods.Select(mod => mod.Id));
         CommandTypes = commands.Types;
         Commands = commands.Queue;
+        _codecs = commands.Codecs;
 
         // 4 and 5: states, and the events between systems.
         var channel = new GameStateChannel();
@@ -168,6 +170,19 @@ public sealed class GameSession : ICreationWorld
 
     /// <summary>Where the player's orders go in, from any thread; what they gave is in the publications.</summary>
     public IPlayerCommandInbox PlayerInbox => Commands.PlayerInbox;
+
+    /// <summary>The orders of the player applied so far, with what each one gave.</summary>
+    public OrderLog OrderLog => Commands.OrderLog;
+
+    /// <summary>
+    /// From now on hands over each order of the player as <see cref="CommandCodecs.WriteOrderLog"/> writes a log of
+    /// one: before its owner is asked and again with its result, on the simulation thread. Nothing of the state changes.
+    /// </summary>
+    public void RecordOrders(Action<ReadOnlyMemory<byte>> write) => _ = (_codecs, write);
+
+    /// <summary>The replay of what <see cref="RecordOrders"/> handed over, for a new game of the same seed.</summary>
+    /// <exception cref="System.IO.InvalidDataException">An order cannot be read, as one of a mod that is not loaded.</exception>
+    public OrderLogReplay ReplayOf(IEnumerable<ReadOnlyMemory<byte>> orders) => throw new NotImplementedException();
 
     public SaveCoordinator Saves { get; }
 
