@@ -162,6 +162,22 @@ public sealed class CameraControllerTests
         Assert.Equal(2000, Desired.PivotZ);
     }
 
+    // Camera and controls, rules 15 and 20 (story tools 088d3b4): on AZERTY, Z is on the key that pans forward.
+    [Theory]
+    [InlineData("terrain_excavate", "z", false)]
+    [InlineData("terrain_excavate", "w", true)]
+    [InlineData("no_tool", "z", true)]
+    public void KeyChanged_MovementKeyWithModifiers_MovesUnlessTheActiveProfileClaimsIt(string profileId, string letter, bool moves)
+    {
+        var profile = ValleyFixtures.Controls.Catalogue.Profiles.Single(candidate => candidate.Id == profileId);
+
+        _controller.KeyChanged(
+            new KeyPress("KeyW", letter, KeyModifiers.Ctrl | KeyModifiers.Shift), down: true, activeProfile: profile);
+        _controller.Tick(Second);
+
+        Assert.Equal(moves, Desired.PivotZ < 2000);
+    }
+
     private static CameraController WithEdgeScroll()
     {
         var world = new CameraWorld(

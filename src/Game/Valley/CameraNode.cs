@@ -62,7 +62,10 @@ public partial class CameraNode : Camera3D
     /// </summary>
     public event Action<BackTrigger>? BackRequested;
 
-    /// <summary>The profile of the active tool, to resolve "back" with; without one, the profile with no tool.</summary>
+    /// <summary>
+    /// The profile of the active tool, to resolve "back" with and to know which keys it takes from the movement;
+    /// without one, the profile with no tool.
+    /// </summary>
     public Func<InputProfile>? ActiveProfile { get; set; }
 
     /// <summary>While its dialog is open, neither the camera nor the clock takes a key (rule 15).</summary>
@@ -175,10 +178,11 @@ public partial class CameraNode : Camera3D
     private void OnKeyPressed(KeyPress press)
     {
         var textFieldFocused = _input.TextFieldHasFocus;
+        var profile = ActiveProfile?.Invoke() ?? _profile;
         // Asked before "back", which closes the dialog: the key that closes it goes no further.
         if (DialogGuard?.Delivers(down: true) != false)
         {
-            _controller!.KeyChanged(press, down: true, textFieldFocused);
+            _controller!.KeyChanged(press, down: true, textFieldFocused, profile);
             if (_resolver.TryResolve(_profile, press, InputGesture.Press, Unconditioned.Instance, out var action))
             {
                 _timeActions.Handle(action, textFieldFocused);
@@ -186,7 +190,6 @@ public partial class CameraNode : Camera3D
         }
 
         // With a text field active, Escape is the field's (CA-H081b-3).
-        var profile = ActiveProfile?.Invoke() ?? _profile;
         if (!textFieldFocused
             && _resolver.TryResolve(profile, press, InputGesture.Press, Unconditioned.Instance, out var back)
             && back == BackAction)

@@ -60,11 +60,12 @@ public sealed class HostedGame : IDisposable
     public GameClock Clock { get; }
 
     /// <summary>Takes seconds: the whole valley is generated, so it does not belong on the main thread.</summary>
-    /// <exception cref="ContentLoadException">The data folder has errors, its time data among them.</exception>
+    /// <exception cref="ContentLoadException">The data folder has errors, its time and control data among them.</exception>
     public static HostedGame Create(string dataFolder, string seed, HostServices host)
     {
         ArgumentNullException.ThrowIfNull(host);
         var loaded = BaseGameContent.LoadWithPresentation(dataFolder);
+        ControlsBootstrap.Validate(loaded);
         var planner = new StepPlanner(
             TimeSettingsBootstrap.Settings(loaded), BaseGameContent.Time(loaded).WorldStepSeconds);
         var request = BaseGameContent.NewGame(loaded.Content, seed) with { WaterSolver = host.Water };

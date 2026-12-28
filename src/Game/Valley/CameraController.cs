@@ -98,7 +98,7 @@ public sealed class CameraController
     }
 
     /// <summary>A key goes down or up; the engine's repeat events of a key held must not be forwarded (each one would zoom).</summary>
-    public void KeyChanged(KeyPress press, bool down, bool textFieldFocused = false)
+    public void KeyChanged(KeyPress press, bool down, bool textFieldFocused = false, InputProfile? activeProfile = null)
     {
         // A release is always processed so no key stays held; only a press is swallowed by the text field.
         if (down && textFieldFocused)
@@ -106,7 +106,7 @@ public sealed class CameraController
             return;
         }
 
-        _actions.KeyChanged(press, down);
+        _actions.KeyChanged(press, down, activeProfile);
         if (down)
         {
             _zoomSteps += _actions.ZoomOfPress(press);
