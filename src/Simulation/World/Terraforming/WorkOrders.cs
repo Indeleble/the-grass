@@ -61,6 +61,9 @@ public sealed partial class WorkOrders : IHashableState
     // The borders a cancellation left as they are, by edge; default if none.
     private readonly Column<ImmutableArray<OpenStep>> _openSteps;
 
+    // The excavation shapes drawn; default if none.
+    private readonly Column<ImmutableArray<ExcavationShape>> _shapes;
+
     public WorkOrders()
     {
         _openSteps = _table.AddColumn<ImmutableArray<OpenStep>>(Id);
@@ -70,6 +73,7 @@ public sealed partial class WorkOrders : IHashableState
         _roadGroups = _table.AddColumn<long>(Id);
         _batches = _table.AddColumn<long>(Id);
         _nodeCells = _table.AddColumn<ImmutableArray<NodeCell>>(Id);
+        _shapes = _table.AddColumn<ImmutableArray<ExcavationShape>>(Id);
     }
 
     public string SystemId => Id;
@@ -95,6 +99,7 @@ public sealed partial class WorkOrders : IHashableState
     {
         var order = _table.Add();
         _roadGroups[_table.Count - 1] = group.Value;
+        _shapes[_table.Count - 1] = shapes;
         var cells = ImmutableArray.CreateBuilder<int>(footprint.Length);
         foreach (var cell in footprint)
         {
@@ -200,7 +205,8 @@ public sealed partial class WorkOrders : IHashableState
     }
 
     /// <summary>The shapes the order was confirmed with; none if there is no such order.</summary>
-    public ImmutableArray<ExcavationShape> ShapesOf(WorkOrderId id) => throw new NotImplementedException();
+    public ImmutableArray<ExcavationShape> ShapesOf(WorkOrderId id) =>
+        _table.TryGetRow(id, out var row) && !_shapes[row].IsDefault ? _shapes[row] : [];
 
     public bool TryGetState(WorkOrderId id, out WorkOrderState state)
     {

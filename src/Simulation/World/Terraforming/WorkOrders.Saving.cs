@@ -24,8 +24,9 @@ public sealed record WorkOrderSaveContent(
 public sealed partial class WorkOrders : ISavableState
 {
     // Version 2 writes the length of each wall section; before, it was that of the facing of its wall. Version 3
-    // writes the line drawn for each wall.
-    private const int CurrentVersion = 3;
+    // writes the line drawn for each wall. Version 4 writes the excavation shapes of each order.
+    private const int CurrentVersion = 4;
+    private const int FirstVersionWithShapes = 4;
     internal const int FirstVersionWithWallLengths = 2;
     internal const int FirstVersionWithWallLines = 3;
 
@@ -57,7 +58,7 @@ public sealed partial class WorkOrders : ISavableState
         ArgumentNullException.ThrowIfNull(context);
         this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
         var content = WorkOrderContentReader.Read(reader, context, SaveContent());
-        var orders = ReadOrders(reader);
+        var orders = ReadOrders(reader, savedStateVersion);
         var segments = Segments.ReadRows(reader, content);
         var walls = Walls.ReadRows(reader, content, savedStateVersion);
         WorkOrderContentReader.Require(
@@ -120,7 +121,8 @@ public sealed partial class WorkOrders : ISavableState
             _batches.Rows.ToArray(),
             _footprints.Rows.ToArray(),
             _nodeCells.Rows.ToArray(),
-            steps);
+            steps,
+            _shapes.Rows.ToArray());
         return new SavedRows(orders, Segments.CopyRows(), Walls.CopyRows());
     }
 
@@ -145,6 +147,7 @@ public sealed partial class WorkOrders : ISavableState
             writer.WriteBlock<int>(rows.Footprints[row].AsSpan());
             WriteNodes(writer, rows.Nodes[row].IsDefault ? [] : rows.Nodes[row]);
             OpenSteps.Save(writer, rows.OpenSteps[row]);
+            ExcavationShape.WriteAll(writer, rows.Shapes[row]);
         }
     }
 
@@ -158,13 +161,14 @@ public sealed partial class WorkOrders : ISavableState
         }
     }
 
-    private static OrderRows ReadOrders(ICanonicalReader reader)
+    private static OrderRows ReadOrders(ICanonicalReader reader, int version)
     {
         var table = TableImport.ReadOwnedRows<WorkOrderId>(reader);
         var count = table.Ids.Length;
         var rows = new OrderRows(
             table, new WorkOrderState[count], new WorkOrderState[count], new long[count], new long[count],
-            new ImmutableArray<int>[count], new ImmutableArray<NodeCell>[count], new ImmutableArray<OpenStep>[count]);
+            new ImmutableArray<int>[count], new ImmutableArray<NodeCell>[count], new ImmutableArray<OpenStep>[count],
+            new ImmutableArray<ExcavationShape>[count]);
         for (var row = 0; row < count; row++)
         {
             rows.States[row] = (WorkOrderState)reader.ReadByte();
@@ -175,9 +179,18 @@ public sealed partial class WorkOrders : ISavableState
             rows.Footprints[row] = ReadFootprint(reader);
             rows.Nodes[row] = ReadNodes(reader);
             rows.OpenSteps[row] = OpenSteps.Load(reader);
+            rows.Shapes[row] = version < FirstVersionWithShapes ? [] : ReadShapes(reader);
         }
 
         return rows;
+    }
+
+    private static ImmutableArray<ExcavationShape> ReadShapes(ICanonicalReader reader)
+    {
+        var shapes = ExcavationShape.ReadAll(reader);
+        WorkOrderContentReader.Require(
+            shapes.All(shape => shape.IsWellFormed), "an excavation shape is one that no command can send");
+        return shapes;
     }
 
     private static void RequireStates(WorkOrderState state, WorkOrderState blockedFrom)
@@ -228,6 +241,7 @@ public sealed partial class WorkOrders : ISavableState
             _footprints[row] = rows.Footprints[row];
             _nodeCells[row] = rows.Nodes[row];
             _openSteps[row] = rows.OpenSteps[row];
+            _shapes[row] = rows.Shapes[row];
         }
     }
 
@@ -239,7 +253,8 @@ public sealed partial class WorkOrders : ISavableState
         long[] Batches,
         ImmutableArray<int>[] Footprints,
         ImmutableArray<NodeCell>[] Nodes,
-        ImmutableArray<OpenStep>[] OpenSteps);
+        ImmutableArray<OpenStep>[] OpenSteps,
+        ImmutableArray<ExcavationShape>[] Shapes);
 
     private sealed record SavedRows(OrderRows Orders, Segments.SavedRows Segments, Walls.SavedRows Walls);
 

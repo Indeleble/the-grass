@@ -21,9 +21,9 @@ namespace TheGrass.Simulation.Tests.World.Terraforming;
 public sealed class WorkOrdersSavingTests
 {
     // Pins the encoding of the hash (CA-T022a-7). Changed on purpose by story 040, which hashes content by text id,
-    // by story 050b, which writes the length of each wall section, and by story 050c, which writes the line of
-    // each wall.
-    private const ulong PinnedHash = 12_938_589_065_813_515_063;
+    // by story 050b, which writes the length of each wall section, by story 050c, which writes the line of
+    // each wall, and by story 001 of the terrain smoothing, which writes the excavation shapes of each order.
+    private const ulong PinnedHash = 1_922_192_495_711_291_614;
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];

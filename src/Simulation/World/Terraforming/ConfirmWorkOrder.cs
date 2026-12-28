@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 
@@ -30,21 +32,24 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 8,
+        Version: 9,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
     public static string? CheckShape(in ConfirmWorkOrderCommand command)
     {
-        var first = ConfirmWorkOrder.FaultOf(command.Area.AsSpan(), command.Walls);
+        var first = ConfirmWorkOrder.FaultOf(command.Area.AsSpan(), command.Walls)
+            ?? ConfirmWorkOrder.FaultOfShapes(command.Shapes);
         if (first is { } fault)
         {
             return fault.Message;
         }
 
-        foreach (var (area, walls) in command.Batch)
+        foreach (var part in command.Batch)
         {
-            if (ConfirmWorkOrder.FaultOf(area.AsSpan(), walls) is { } ofPart)
+            var faultOfPart = ConfirmWorkOrder.FaultOf(part.Area.AsSpan(), part.Walls)
+                ?? ConfirmWorkOrder.FaultOfShapes(part.Shapes);
+            if (faultOfPart is { } ofPart)
             {
                 return ofPart.Message;
             }
@@ -82,6 +87,11 @@ public static class ConfirmWorkOrder
     /// ground.</summary>
     internal static ShapeFault? FaultOfDrawn(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls) =>
         FaultOfArea(area) ?? FaultOfWalls(walls.IsDefault ? [] : walls);
+
+    internal static ShapeFault? FaultOfShapes(ImmutableArray<ExcavationShape> shapes) =>
+        shapes.IsDefaultOrEmpty || shapes.All(shape => shape.IsWellFormed)
+            ? null
+            : ShapeFault.Malformed("an excavation shape has no segment, no width or a piece of no segment");
 
     private static ShapeFault? FaultOfArea(ReadOnlySpan<TargetCell> area)
     {
@@ -157,6 +167,74 @@ public readonly record struct ExcavationShape(ImmutableArray<Mm2> Axis, int Widt
 {
     /// <summary>The line or arc of each segment of the axis; empty when all of them are lines.</summary>
     public ImmutableArray<Primitive> Pieces { get; init; } = [];
+
+    internal bool IsWellFormed => !Axis.IsDefault && Axis.Length > 1 && WidthMm > 0
+        && (Pieces.IsDefaultOrEmpty || Pieces.Length == Axis.Length - 1);
+
+    // The encoding of the shapes of one order, the same in the command and in the save.
+    internal static void WriteAll(ICanonicalWriter writer, ImmutableArray<ExcavationShape> shapes)
+    {
+        shapes = shapes.IsDefault ? [] : shapes;
+        writer.WriteCount(shapes.Length);
+        foreach (var shape in shapes)
+        {
+            shape.Write(writer);
+        }
+    }
+
+    internal static ImmutableArray<ExcavationShape> ReadAll(ICanonicalReader reader)
+    {
+        // Without a capacity: a corrupt count must not reserve memory.
+        var shapes = ImmutableArray.CreateBuilder<ExcavationShape>();
+        var count = reader.ReadCount();
+        for (var at = 0; at < count; at++)
+        {
+            shapes.Add(Read(reader));
+        }
+
+        return shapes.ToImmutable();
+    }
+
+    private void Write(ICanonicalWriter writer)
+    {
+        var axis = Axis.IsDefault ? [] : Axis;
+        writer.Write(WidthMm);
+        writer.Write(Bottom.Units);
+        writer.WriteCount(axis.Length);
+        foreach (var point in axis)
+        {
+            writer.Write(point.X);
+            writer.Write(point.Z);
+        }
+
+        var pieces = Pieces.IsDefault ? [] : Pieces;
+        writer.WriteCount(pieces.Length);
+        foreach (var piece in pieces)
+        {
+            writer.Write(piece.SagittaMm);
+        }
+    }
+
+    private static ExcavationShape Read(ICanonicalReader reader)
+    {
+        var width = reader.ReadInt32();
+        var bottom = new Elevation(reader.ReadInt32());
+        var axis = ImmutableArray.CreateBuilder<Mm2>();
+        var points = reader.ReadCount();
+        for (var at = 0; at < points; at++)
+        {
+            axis.Add(new Mm2(reader.ReadInt32(), reader.ReadInt32()));
+        }
+
+        var pieces = ImmutableArray.CreateBuilder<Primitive>();
+        var count = reader.ReadCount();
+        for (var at = 0; at < count; at++)
+        {
+            pieces.Add(new Primitive(reader.ReadInt32()));
+        }
+
+        return new ExcavationShape(axis.ToImmutable(), width, bottom) { Pieces = pieces.ToImmutable() };
+    }
 }
 
 /// <summary>Why the shape of a command is wrong: the message of its refusal and the reason the query gives.
