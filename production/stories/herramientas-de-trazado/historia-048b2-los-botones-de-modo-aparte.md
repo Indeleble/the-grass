@@ -4,7 +4,7 @@
 > **Estado**: Implementada (2026-12-28; captura pendiente)
 > **Rama**: sesion/r1048-048b
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: XS
-> **Origen**: arreglo de la [revisión previa de la 048b](../../informes/revisiones/previa-r1048-048b.md), hallazgos 1 y 2.
+> **Origen**: arreglo de la revisión previa de la 048b (`production/informes/revisiones/previa-r1048-048b.md`), hallazgos 1 y 2.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2c y 10 · **ADR**: ADR-0027 (aprobado)
 
 ## Criterios de aceptación
