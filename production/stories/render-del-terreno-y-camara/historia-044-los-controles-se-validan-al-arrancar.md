@@ -1,7 +1,7 @@
 # Historia 044: Los controles se validan al arrancar
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -18,10 +18,10 @@ La 003 hizo `BindingValidator`, pero el juego no lo llama: solo lo pasan los tes
 **Ensamblado**: Game y Presentation
 
 ## Criterios de aceptación
-- [ ] CA-H044-1 (CA-30): con dos acciones del mismo nivel y perfil en la misma tecla en `controls.jsonc`, `HostedGame.Create` falla antes de generar el valle y el mensaje nombra las dos acciones y la tecla.
-- [ ] CA-H044-2 (CA-30b): lo mismo con una acción sin asignación ni botón o con una tecla desconocida; el mensaje nombra la acción.
-- [ ] CA-H044-3 (CA-34c): las tablas de `data/` pasan la comprobación del arranque con QWERTY, AZERTY y QWERTZ.
-- [ ] CA-H044-4: una distribución con una tecla física desconocida o con una letra en dos teclas impide arrancar y el error nombra `keyboard_layouts.jsonc` y la distribución.
+- [x] CA-H044-1 (CA-30): con dos acciones del mismo nivel y perfil en la misma tecla en `controls.jsonc`, `HostedGame.Create` falla antes de generar el valle y el mensaje nombra las dos acciones y la tecla.
+- [x] CA-H044-2 (CA-30b): lo mismo con una acción sin asignación ni botón o con una tecla desconocida; el mensaje nombra la acción.
+- [x] CA-H044-3 (CA-34c): las tablas de `data/` pasan la comprobación del arranque con QWERTY, AZERTY y QWERTZ.
+- [x] CA-H044-4: una distribución con una tecla física desconocida o con una letra en dos teclas impide arrancar y el error nombra `keyboard_layouts.jsonc` y la distribución.
 
 ## Archivos
 - src/Game/ControlsBootstrap.cs (nuevo)
@@ -34,11 +34,14 @@ La 003 hizo `BindingValidator`, pero el juego no lo llama: solo lo pasan los tes
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que implementación.
-**Fallo inicial**: (pendiente)
-**Verde final**: (pendiente)
+**Fallo inicial** (con `ControlsBootstrap.Validate` vacío, commit `006fc4cfa`): 6 tests en rojo. Por ejemplo, `Create_TwoActionsOfALevelOnOneKey_FailsNamingBothActionsAndTheKey`: `Assert.Throws() Failure: No exception was thrown · Expected: ContentLoadException`; y `Validate_ALetterOnTwoPhysicalKeys_NamesTheLayoutAndBothKeys`: `Assert.Single() Failure: The collection was empty`. El caso de la tecla desconocida de `controls.jsonc` ya pasaba: lo rechaza la carga.
+**Verde final** (sobre `dbbfed5de`): rápidas, Presentation 3372 de 3372 y Simulation 11052 con 1 omitida. Sin lentas de `Content`, `Session` ni `SimCli`: no cambia nada de `data/` que entre en el hash (solo un comentario de `controls.jsonc`).
+
+`Validate_APhysicalKeyThatIsNotAnInput_NamesTheLayoutAndTheKey` se corrigió en el commit de la implementación: su distribución de prueba no tenía la «z» de `undo` y daba un segundo fallo correcto.
 
 ## Revisión de código
-(pendiente)
+Fecha: 2026-12-28 · Autorrevisión; la independiente es el repaso de `previa-r1047-088d3b3.md` · Archivos: ControlsBootstrap, HostedGame, BindingValidator
+La regla sigue en `Presentation` (`BindingValidator`); `Game` solo convierte los datos y reparte cada fallo a su archivo. TDD: `006fc4cfa` (test) antes de `dbbfed5de`. `CameraNode` y `ValleyTools` siguen convirtiendo los controles por su cuenta, como antes.
 
 ## Dependencias
 - Depende de: 003, 006a, 006b (Hechas) y 088d3b4 (en esta rama).
