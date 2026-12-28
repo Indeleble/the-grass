@@ -27,8 +27,12 @@ public sealed class EarthworksPublisher(
         ArgumentNullException.ThrowIfNull(writer);
         var stockpileRows = StockpileRows();
         var storageRows = _storages();
-        if (_current is null || !IsStillTrue(_current, stockpileRows, storageRows))
+        var hasSameExcavations = _current is not null && _orders.StillPublishesExcavations(_current.Excavations);
+        if (_current is null || !hasSameExcavations || !IsStillTrue(_current, stockpileRows, storageRows))
         {
+            // The shapes only pile up, so they are copied again only when one of them changes.
+            var excavations = hasSameExcavations ? _current!.Excavations : _orders.ExcavationsToPublish();
+
             // Publications that still share the previous one keep it alive until the view gives them back.
             _current?.Retire();
             _current = new PublishedEarthworks(
@@ -36,7 +40,10 @@ public sealed class EarthworksPublisher(
                 [.. StandingWalls.Finished(_orders)],
                 [.. stockpileRows],
                 [.. storageRows],
-                _stockpiles.Capacity.CubicCentimetres);
+                _stockpiles.Capacity.CubicCentimetres)
+            {
+                Excavations = excavations,
+            };
         }
 
         writer.Share(_current);

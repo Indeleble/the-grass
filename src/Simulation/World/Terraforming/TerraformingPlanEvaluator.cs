@@ -94,7 +94,7 @@ public sealed class TerraformingPlanEvaluator : IPlanEvaluator<TerraformingPlan>
     {
         ArgumentNullException.ThrowIfNull(world);
         var resolved = ResolvedPlan.Of(plan, world.Terrain);
-        return new(resolved.Area, resolved.Walls, Fingerprint: seen);
+        return new(resolved.Area, resolved.Walls, Fingerprint: seen) { Shapes = resolved.Shapes };
     }
 
     // The order is one for the whole plan: what turns it down turns down every stroke that changes something.
@@ -183,8 +183,8 @@ public sealed record SubstrateCatalogue : ISubstrateCatalogueReader
 }
 
 /// <summary>What one stroke of a plan does: a fault that keeps it from changing anything, or the cells of a trench band it
-/// leaves as they are.</summary>
-internal readonly record struct ResolvedStroke(string? Fault, int UndugCells);
+/// leaves as they are and, if it digs any, the shape it digs.</summary>
+internal readonly record struct ResolvedStroke(string? Fault, int UndugCells, ExcavationShape? Shape = null);
 
 /// <summary>A plan resolved to cells. In a trench each stroke has its own width and depth, from its own first point, and the
 /// lowest bottom holds where two meet; in a fill the highest level does. A free wall has one crown for all its strokes.
@@ -202,6 +202,10 @@ internal sealed class ResolvedPlan
 
     /// <summary>The walls to raise, stroke by stroke.</summary>
     public ImmutableArray<WallLine> Walls { get; }
+
+    /// <summary>The shapes of the strokes that dig something, stroke by stroke.</summary>
+    public ImmutableArray<ExcavationShape> Shapes =>
+        [.. Strokes.Where(stroke => stroke.Shape is not null).Select(stroke => stroke.Shape!.Value)];
 
     public static ResolvedPlan Of(TerraformingPlan plan, ITerrainReader terrain)
     {
@@ -350,7 +354,9 @@ internal sealed class ResolvedPlan
             lowest[cell.Value] = lowest.TryGetValue(cell.Value, out var other) ? Math.Min(other, bottom) : bottom;
         }
 
-        return dug == 0 ? new(TerraformingPlanEvaluator.PlanChangesNothing, 0) : new(null, undug);
+        return dug == 0
+            ? new(TerraformingPlanEvaluator.PlanChangesNothing, 0)
+            : new(null, undug, new ExcavationShape(axis, stroke.WidthMm, new Elevation(bottom)));
     }
 
     private static bool IsOnTheMap(Mm2 point, GridShape shape) =>
