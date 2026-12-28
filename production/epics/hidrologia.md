@@ -124,6 +124,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 055 | [La carga respeta los subpasos de la partida guardada](../stories/hidrologia/historia-055-la-carga-respeta-los-subpasos-guardados.md) | Integración | Bloqueada (por la 033a) | 0029 | P-W |
 | 057 | [El test de reservas del reloj no falla con la máquina cargada (TD-520)](../stories/hidrologia/historia-057-el-test-del-reloj-sin-reservas-no-falla-con-carga.md) | Lógica | Hecha | 0001 | P-W |
 | 058 | [Las pruebas de «cero reservas» no miden una sola vez](../stories/hidrologia/historia-058-las-medidas-de-reservas-de-una-sola-vez.md) | Lógica | Lista | 0001 | P-W |
+| 060 | [Medir si los subpasos del agua llegan tarde](../stories/hidrologia/historia-060-los-subpasos-no-llegan-tarde.md) | Lógica | Lista | 0001 | P-W |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
