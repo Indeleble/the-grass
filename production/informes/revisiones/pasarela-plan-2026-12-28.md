@@ -86,3 +86,5 @@ Archivos de producción según cada ficha; no los he recontado uno a uno contra 
 **3. Borrar una pasarela (usuario, 2026-12-28): A, al instante.** Historia caminos 040.
 
 **5. Ver antes de confirmar (usuario, 2026-12-28): A, en 3D.** Historia herramientas 155. La elección de alturas es la 156.
+
+**6. Madera (usuario, 2026-12-28): A, gratis.** Regla general del MVP: nada consume materiales ni recursos.
