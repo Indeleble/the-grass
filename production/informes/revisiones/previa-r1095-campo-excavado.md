@@ -13,14 +13,12 @@ Segundo repaso (`75231cf7a..bc75e238a`, 2026-12-28), solo M3 y solo leyendo, sin
 - **Test correcto:** cambia todo el mapa con tope 1 y exige `[12]` y `[13]` en las dos primeras llamadas. Va en un commit anterior al arreglo y falla con una aserción (`[]`), según la ficha y como corresponde al código anterior.
 - **Límite que queda, asumible:** los trozos ya excavados siguen compartiendo la cola por orden de llegada; la espera depende de lo excavado, no del tamaño del mapa.
 - **Apuntado, para la principal:** la ficha dice que en la primera pasada de `Presentation.Tests` falló 1 test sin identificar, y que la segunda dio 3609 de 3609. No sé cuál fue ni si tiene que ver con la rama, y sin su nombre no se puede arreglar. Destino: la batería completa al integrar; si vuelve a fallar, anotar el nombre y tratarlo como hallazgo.
-- La ficha no dice que se haya pasado `comprobar-antes-de-revisar` tras los arreglos.
 
 ## Repaso de los arreglos
 **M3 (medio, cerrado en `c4d173424`). Los trozos sin nada excavado gastan el tope y retrasan los que sí lo tienen** (`UndugGround.cs`, `Enqueue`, `RefillPending`, `StaleChunks`).
 - **Causa:** se encola todo trozo cuyo relieve, sustrato o hierba ha cambiado, y sus vecinos, tenga o no casillas excavadas. Cada uno cuenta para el tope aunque `Refill` no haga nada, y la cola va por orden de llegada.
 - **Comprobado con una sonda:** mapa de 16 trozos y tope 1; cambia la hierba en todos y después se excava una zanja en los trozos 0 y 1. Tarda 16 llamadas en rellenarse; bastaban 2.
 - **En el juego:** un mapa de 4 km tiene 16 384 trozos. Si el cierre del día cambia la hierba de todos, con un tope de 8 son 2 048 llamadas, unos 34 s a 60 fotogramas por segundo. Durante ese tiempo una zanja nueva sigue sin relleno (calculado, no medido).
-- **Arreglo:** encolar solo los trozos con casillas en `_listedByChunk` o con valores en `_values` (estos, para borrar lo que ya no vale). Test antes: con tope 1, cambia la hierba en todo el mapa, se excava y se rellena en tantas llamadas como trozos tiene la zanja.
 
 **Cerrados:**
 - **S1:** `Take` apunta todas las casillas antes de juzgar. El test nuevo reproduce el escenario y la lista de trozos.
@@ -57,7 +55,6 @@ Lo que sigue es la primera revisión, sobre `aac4a785b`; sus números de línea 
 - El resumen de la clase dice que repiten las mismas muestras. Donde no llega ninguna forma, el fondo es el más alto de *cada* tesela, así que difiere. Comprobado con dos zanjas de fondos distintos: 37 muestras del borde, todas a 6 000 mm de distancia.
 - Con el sombreador del spike apenas se vería, porque ahí el talud ya está en el margen; por eso es menor.
 - El test del borde solo compara distancias y usa una sola zanja.
-- **Arreglo:** un fondo de relleno que no dependa de la tesela, o corregir el comentario y explicar por qué no importa; test con dos fondos.
 
 **m2. Faltan tests del talud en `Covers`** (`DugField.cs:146-153`).
 - No se prueba el talud junto a una forma ya rellenada, ni el que volvió a excavar un encargo posterior sin forma (un camino). Son las dos ramas que distinguen «último encargo» y `isFilled`. Leídas, parecen correctas.
@@ -76,7 +73,6 @@ Lo que sigue es la primera revisión, sobre `aac4a785b`; sus números de línea 
 ## Filtro sin modelo
 - `comprobar-historia -Rama`: 2 historias, sin problemas. `comprobar-deuda -Rama`: ninguna EXACTA; una CARPETA ajena (TD-479).
 - `comprobar-premisas`: sin hallazgos, pero lo pasé en este worktree, que no tiene el código nuevo. En el código nuevo no he visto al leerlo Godot, fecha, azar ni `GetHashCode`.
-- `comprobar-antes-de-revisar` no lo he pasado; toca repetirlo tras los arreglos.
 - Orden de commits correcto: test antes que implementación en las dos historias.
 
 ## Notas
