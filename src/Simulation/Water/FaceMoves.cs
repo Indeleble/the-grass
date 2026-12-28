@@ -92,17 +92,16 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         var stride = direction == East ? 1 : width;
         var along = direction == East ? cell % width : cell / width;
         var length = direction == East ? width : shape.HeightCells;
-        var climbs = Climbs(own, here, there);
 
         var before = own;
-        if (along > 0 && Counts(SurfaceFlux.DepthUnits(Side(cell - stride, current), here), depthUnits, climbs))
+        if (along > 0 && Alike(SurfaceFlux.DepthUnits(Side(cell - stride, current), here), depthUnits))
         {
             before = current.FlowAt(new FaceIndex(((cell - stride) * 2) + direction));
         }
 
         var after = own;
         var other = cell + stride;
-        if (along + 2 < length && Counts(SurfaceFlux.DepthUnits(there, Side(other + stride, current)), depthUnits, climbs))
+        if (along + 2 < length && Alike(SurfaceFlux.DepthUnits(there, Side(other + stride, current)), depthUnits))
         {
             after = current.FlowAt(new FaceIndex((other * 2) + direction));
         }
@@ -110,13 +109,9 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         return 0.5 * (before + after);
     }
 
-    // Whether the water of a face runs against the slope of its surface, as in the slosh of a basin.
-    private static bool Climbs(double flow, in FaceSide from, in FaceSide to) =>
-        flow > 0 ? to.Surface > from.Surface : flow < 0 && from.Surface > to.Surface;
-
     // A deeper neighbour would push its water up the bank, and a shallower one would hold back a river at each of its
-    // turns. The shallower one does count for water that climbs: without that brake, a full basin sloshes over its lip.
-    private static bool Counts(long neighbourUnits, long ownUnits, bool climbs) =>
+    // turns.
+    private static bool Alike(long neighbourUnits, long ownUnits) =>
         neighbourUnits <= ownUnits * WaterKernelCoefficients.AlikeSheetRatio
-        && (climbs || neighbourUnits * WaterKernelCoefficients.AlikeSheetRatio >= ownUnits);
+        && neighbourUnits * WaterKernelCoefficients.AlikeSheetRatio >= ownUnits;
 }
