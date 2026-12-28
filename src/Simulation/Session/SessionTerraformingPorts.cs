@@ -16,36 +16,81 @@ namespace TheGrass.Simulation.Session;
 
 // What terraforming asks of the rest of the game and the root can already answer (story montaje-020a).
 
-/// <summary>The free cell nearest to a point, by a plain walk of the grid.</summary>
+/// <summary>The free cell nearest to a point, by square rings around the cell of that point.</summary>
 // [PREGUNTA: aplicada la recomendada — the spatial index of ADR-0015 takes its place when it exists]
 public sealed class GridNearestFreeCell(GridShape shape) : INearestFreeCell
 {
     public bool TryFind(long xMm, long zMm, Func<CellIndex, bool> isFree, out CellIndex cell)
     {
         ArgumentNullException.ThrowIfNull(isFree);
-        cell = default;
-        var nearest = long.MaxValue;
-        for (var index = 0; index < shape.CellCount; index++)
+        var centre = new GridCell(CellAlong(xMm, shape.WidthCells), CellAlong(zMm, shape.HeightCells));
+        var lastRing = Math.Max(
+            Math.Max(centre.X, shape.WidthCells - 1 - centre.X),
+            Math.Max(centre.Z, shape.HeightCells - 1 - centre.Z));
+        var search = new Search(shape, xMm, zMm, isFree);
+        for (var ring = 0; ring <= lastRing && search.CanImproveAt(ring); ring++)
         {
-            // Strictly nearer, so that a tie stays with the lower cell; and before asking, which is the dear part.
-            var candidate = new CellIndex(index);
-            var distance = SquaredDistanceMm(candidate, xMm, zMm);
-            if (distance < nearest && isFree(candidate))
-            {
-                nearest = distance;
-                cell = candidate;
-            }
+            OfferRing(ref search, centre, ring);
         }
 
-        return nearest != long.MaxValue;
+        cell = search.Cell;
+        return search.HasFound;
     }
 
-    private long SquaredDistanceMm(CellIndex index, long xMm, long zMm)
+    // The cell of the map nearest to a coordinate, which may lie outside it.
+    private static int CellAlong(long millimetres, int cells) =>
+        (int)Math.Clamp(millimetres / GridResolve.CellSizeMm, 0, cells - 1);
+
+    // The cells of the map whose farther axis is exactly this many cells from the centre.
+    private void OfferRing(ref Search search, GridCell centre, int ring)
     {
-        var cell = shape.CellAt(index);
-        var x = ((long)cell.X * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2) - xMm;
-        var z = ((long)cell.Z * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2) - zMm;
-        return (x * x) + (z * z);
+        var last = Math.Min(shape.HeightCells - 1, centre.Z + ring);
+        for (var z = Math.Max(0, centre.Z - ring); z <= last; z++)
+        {
+            // The top and bottom rows are whole; the rows between have only their two ends.
+            var step = Math.Abs(z - centre.Z) == ring ? 1 : 2 * ring;
+            for (var x = centre.X - ring; x <= centre.X + ring; x += step)
+            {
+                if (x >= 0 && x < shape.WidthCells)
+                {
+                    search.Offer(new GridCell(x, z));
+                }
+            }
+        }
+    }
+
+    // The nearest free cell among those offered so far.
+    private struct Search(GridShape shape, long xMm, long zMm, Func<CellIndex, bool> isFree)
+    {
+        private long _nearest = long.MaxValue;
+
+        public CellIndex Cell { get; private set; }
+
+        public readonly bool HasFound => _nearest != long.MaxValue;
+
+        // Every cell of a ring is at least this far from the point. As far as the nearest still counts: a tie may
+        // hold a lower cell.
+        public readonly bool CanImproveAt(int ring)
+        {
+            var gap = Math.Max(0L, ((long)ring * GridResolve.CellSizeMm) - (GridResolve.CellSizeMm / 2));
+            return gap * gap <= _nearest;
+        }
+
+        public void Offer(GridCell offered)
+        {
+            var x = ((long)offered.X * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2) - xMm;
+            var z = ((long)offered.Z * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2) - zMm;
+            var distance = (x * x) + (z * z);
+            var index = shape.IndexOf(offered);
+
+            // A tie stays with the lower cell; and the distance before asking, which is the dear part.
+            var isBetter = distance < _nearest || (distance == _nearest && index.Value < Cell.Value);
+            if (isBetter && isFree(index))
+            {
+                _nearest = distance;
+                Cell = index;
+            }
+        }
     }
 }
 
