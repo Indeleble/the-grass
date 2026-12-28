@@ -63,12 +63,19 @@ internal static class CoreCases
     private const int WidestAtLeast = 667;
     private const int TwinPartitions = 8;
 
-    // Cell by cell: 0.25 mm where the substeps are enough for the water that comes. Where they are not, the water
-    // sloshes on both solvers and a rounding of one unit grows: the first rain on dry ground, planned with 23
-    // substeps for a sheet that ends 20 cm deep, and the last films. There, the 5 mm of CalmUnits.
+    // Cell by cell: 0.25 mm where the substeps are enough for the water that comes. The first rain on dry ground is
+    // planned with 23 substeps for a sheet that ends 20 cm deep: the water sloshes on both solvers and a rounding of
+    // one unit grows.
     private const int CloseUnits = CoreValley.UnitsPerMetre / 4_000;
-    private const int FirstDeepStep = 2;
-    private const int LastDeepStep = 23;
+    // So it is run with the substeps it needs, twice the planned ones, and it meets CloseUnits too.
+    private const int FirstRainStep = 2;
+    private const int LastStepBeforeFilms = 23;
+    // The last films, as measured: 74 units on twin-006, where the twin against itself gives up to 90, and 36 on
+    // twin-013.
+    private const int RainFilmUnits = 100;
+    private const int RiverFilmUnits = 50;
+    // Cell by cell on the wide river while its extent is judged at 0.997: 11 units measured at steps 22 and 23.
+    private const int WideRiverUnits = CoreValley.UnitsPerMetre / 2_000;
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
     {
@@ -85,8 +92,9 @@ internal static class CoreCases
         ["deep-pool-calm"] = DeepPoolCalm,
     };
 
-    // What a step has to meet: the extent above 5 cm, the units of every cell, or neither (written down only).
-    private readonly record struct Limits(double? IoU = null, int? CellUnits = null);
+    // What a step has to meet: the extent above 5 cm, the units of every cell, or neither (written down only); and how
+    // many times the planned substeps it is run with.
+    private readonly record struct Limits(double? IoU = null, int? CellUnits = null, int SubstepFactor = 1);
 
     private static WaterStepInput Calm(long step) => new();
 
@@ -101,7 +109,9 @@ internal static class CoreCases
     // deeper than 5 cm, withdrawals, a transfer and a deposit.
     private static string? Twin006() =>
         RainAndSources(
-            River(), step => new Limits(CellUnits: step is > FirstDeepStep and <= LastDeepStep ? CloseUnits : CalmUnits),
+            River(), step => new Limits(
+                CellUnits: step <= LastStepBeforeFilms ? CloseUnits : RainFilmUnits,
+                SubstepFactor: step == FirstRainStep ? 2 : 1),
             "rain and sources")
         ?? RainAndSources(River(WideSide), _ => new Limits(HydrographIoU), "rain and sources, wide", WidestAtLeast);
 
@@ -125,10 +135,12 @@ internal static class CoreCases
     // wall across the channel for a while. The transient after the wall goes is written down, with no threshold.
     private static string? Twin013() =>
         Hydrograph(
-            River(), step => new Limits(CellUnits: step <= ObstacleRemoved ? CloseUnits : CalmUnits), "river")
+            River(), step => new Limits(CellUnits: step <= ObstacleRemoved ? CloseUnits : RiverFilmUnits), "river")
         ?? Hydrograph(
             River(WideSide),
-            step => new Limits(step < ObstacleRaised ? HydrographIoU : step < ObstacleRemoved ? ObstacleIoU : null),
+            step => step < ObstacleRaised
+                ? new Limits(HydrographIoU, WideRiverUnits)
+                : new Limits(step < ObstacleRemoved ? ObstacleIoU : null),
             "river, wide", WidestAtLeast);
 
     private static string? Hydrograph(
@@ -447,11 +459,13 @@ internal static class CoreCases
         for (var step = 1; step <= steps; step++)
         {
             var input = inputOf(step);
-            cpu.BeginStep(step, input, substeps);
-            cpu.Advance(substeps);
+            var limits = limitsOf(step);
+            var run = substeps * limits.SubstepFactor;
+            cpu.BeginStep(step, input, run);
+            cpu.Advance(run);
             var summary = cpu.WaitSummary(step);
-            gpu.BeginStep(step, input, substeps);
-            gpu.Advance(substeps);
+            gpu.BeginStep(step, input, run);
+            gpu.Advance(run);
             var exported = gpu.ExportState();
             total += valley.Arrived(input) - gpu.ReadServed().Withdrawals.Sum(units => (long)units) - gpu.ReadOutflow();
             if (CoreValley.Total(exported) != total)
@@ -468,7 +482,6 @@ internal static class CoreCases
             var cellGap = LargestCellGap(twin, exported);
             largestCellGap = Math.Max(largestCellGap, cellGap);
             widest = Math.Max(widest, CoreValley.Water(twin).Count(units => units > CoreValley.WetUnits));
-            var limits = limitsOf(step);
             if (iou < limits.IoU || cellGap > limits.CellUnits)
             {
                 return $"{label}, step {step}: IoU {iou:F5} and {cellGap} units apart in a cell, against {limits}; "
