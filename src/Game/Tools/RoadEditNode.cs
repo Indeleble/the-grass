@@ -39,7 +39,8 @@ public sealed record RoadEditSetup(
 /// <summary>
 /// The roads tool in Edit in the valley (story 141): forwards the click, the delete key and Enter to
 /// <see cref="RoadEditInput"/>, draws what <see cref="RoadEditSight"/> gives and says next to the cursor why something
-/// could not be done, also when it is Draw that refuses. No rules here.
+/// could not be done, also when it is Draw that refuses; with nothing refused, what the armed gesture of a curve waits
+/// for, with the cursor in the shape of a cross (story 048b, rule 2c). No rules here.
 /// </summary>
 public partial class RoadEditNode : Node3D
 {
@@ -72,8 +73,11 @@ public partial class RoadEditNode : Node3D
     // Null before the first movement and while the pointer is out of the window.
     private Vector2? _pointer;
 
-    // The reason written in the label; none while nothing is said.
-    private string? _written;
+    // The text written in the label; none while nothing is said.
+    private TextKey? _written;
+
+    // Whether the cursor has the shape of an armed gesture.
+    private bool _crossShown;
 
     public override void _Ready()
     {
@@ -111,6 +115,7 @@ public partial class RoadEditNode : Node3D
 
     public override void _ExitTree()
     {
+        ShowCross(false);
         if (_world is null)
         {
             return;
@@ -145,7 +150,9 @@ public partial class RoadEditNode : Node3D
             _written = null;
         }
 
-        WriteReason(world.Reason.Frame());
+        var hint = world.Selector.PlanModes?.CursorHint;
+        ShowCross(hint is not null);
+        Write(world.Reason.Frame() is { } reason ? ReasonKeys[reason] : hint);
         FollowCursor(world.TextLook);
     }
 
@@ -195,12 +202,22 @@ public partial class RoadEditNode : Node3D
 
     private void OnPointerMoved(ScreenPoint point) => _pointer = new Vector2(point.X, point.Y);
 
-    private void WriteReason(string? reason)
+    private void Write(TextKey? said)
     {
-        if (reason != _written)
+        if (said != _written)
         {
-            _written = reason;
-            _reason.Text = reason is null ? string.Empty : _catalogue.Text(ReasonKeys[reason]);
+            _written = said;
+            _reason.Text = said is { } key ? _catalogue.Text(key) : string.Empty;
+        }
+    }
+
+    // The default shape, the one over the valley; a control keeps its own.
+    private void ShowCross(bool armed)
+    {
+        if (armed != _crossShown)
+        {
+            _crossShown = armed;
+            Godot.Input.SetDefaultCursorShape(armed ? Godot.Input.CursorShape.Cross : Godot.Input.CursorShape.Arrow);
         }
     }
 
