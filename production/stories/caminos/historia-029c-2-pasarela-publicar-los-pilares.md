@@ -19,7 +19,7 @@ Los dobles de `IRoadNetworkReader` de producción (`NoRoadsAround`, en `PlanGhos
 
 ## Desviaciones
 - Archivos reales: `IRoadNetworkReader.cs`, `RoadNetworkPublisher.cs`, `PublishedRoadNetwork.cs`, `CaptureRoadReader.cs`, `NetworkAsBuilt.cs` y `RoadSectionsAgain.cs` (6). `RoadNetwork.Reader.cs` no hizo falta. Los dos últimos envuelven la red y, con el valor por defecto, habrían dado los pilares vacíos en silencio.
-- El reenvío de `RoadSectionsAgain.NetworkWithout` (clase privada) no tiene test propio: hoy nadie lee pilares por él.
+- Revisión previa, H2: el reenvío de `RoadSectionsAgain.NetworkWithout` se prueba por `ReadersWithout` (`PiersOf_TheNetworkWithoutOtherSections_KeepsThem`, test `d7591097d`). Fallo inicial, sin la línea del reenvío: `Assert.Equal() Failure: Collections differ`, esperados 3 pilares y obtenidos ninguno.
 
 ## Dependencias
 029c-1. Desbloquea 029c-3 y la malla (037).

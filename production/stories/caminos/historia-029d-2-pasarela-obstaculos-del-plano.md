@@ -21,6 +21,7 @@
 
 ## Desviaciones
 - [PREGUNTA: aplicada la recomendada] El neutro es `NoRoadBuildings` y no `Absent…`: `AbsentPortsTests` exige que todo tipo `Absent*` viva en `Session`, que esta ficha no toca, y la vista previa (`Preview`) no debe depender de la raíz de composición.
+- Revisión previa, H1: mover un nodo tampoco veía los obstáculos. `MoveNodeHandler` y `RoadSectionsAgain` reciben la fuente opcional (`EditRoadHandlers.cs` y `RoadSectionsAgain.cs`): la historia toca 6 archivos de producción. `SessionRoads` se la pasará con montaje 031a.
 - En la partida, la vista previa ya ve los acopios y `roads.build` todavía no (`SessionRoads` no le pasa la fuente; montaje 031a). No se nota porque la partida no monta las reglas de la pasarela.
 
 ## Dependencias
@@ -36,6 +37,7 @@ Deck_OverABuildingOfTheSource_IsNotBuildable: Assert.Contains() Item not found i
 Build_AndThePreview_...: falla la orden; Preview_ChangesNeitherTheNetworkNorTheStockpiles: falla
 ```
 **Verde final**: rápidas de la solución con `-m:1`: Presentation 3482 en verde; Simulation 11148 en verde, 1 omitida y 1 fallo (`AbsentPortsTests`), corregido en `9f33e77a8` y repasado con sus 26 pruebas. Lentas de Roads, Session y SimCli en Release: 93 en verde. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` en Release: día 1 12:00 `d0dd847bbbbb5eac` (sin cambio), 24:00 `52eada2e84f6e527`, sin infracciones de conservación. Commits: test `775b31ce1`, feat `f4dec19f4`, fix `9f33e77a8`.
+**Arreglo de la revisión previa (H1)**: test `d7591097d`. Fallo inicial, sin pasar la fuente al replanificar: `MoveNode_DraggingAFootbridgeOverAStockpile_IsRejected(hasStockpile: True)`, `Assert.Equal() Expected: True Actual: False`. Verde: las 1609 pruebas de Roads (1 omitida). Pasada final tras los arreglos: rápidas de la solución (Presentation 3482; Simulation 11152 y 1 omitida), lentas de Roads, Preview, Session y SimCli en Release (93) y SimCli `--seed 1 --days 1` con el hash sin cambio (12:00 `d0dd847bbbbb5eac`, 24:00 `52eada2e84f6e527`). Arreglo en `56d6beb53`.
 
 ## Revisión de código
 Repaso de la propia sesión sobre el diff (`775b31ce1..9f33e77a8`); **la revisión independiente previa a la integración está pendiente**.
