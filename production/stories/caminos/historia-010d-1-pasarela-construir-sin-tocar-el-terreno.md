@@ -1,7 +1,7 @@
 # Historia 010d-1: Pasarela: se construye en rasante fija, sin tocar el terreno y con hierba debajo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1080-pasarela-obra
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: S
 > **Origen**: [010d](historia-010d-pasarela-al-construir.md), partida el 2026-12-25 (criterios R3 sin la madera, y R4).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 6 y 9 · **ADR**: ADR-0003, ADR-0016 (aprobados)
@@ -24,7 +24,13 @@ En el MVP la pasarela publica su madera en el plano pero no la reserva: no hay c
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgeBuildGroundTests" -m:1`: 6 fallan, 2 pasan):
+- `Build_OfAFootbridge_KeepsItOnAFixedGradeWhateverWasAsked(FollowTerrain)`: `Expected: FixedGrade, Actual: FollowTerrain`.
+- `Build_OfAFootbridge_AsksForNoOrderAndLeavesTheGroundAsItWas`: `Assert.Null() Failure ... Actual: WorkOrderId { Value = 1 }`.
+- `Build_OfAFootbridge_IsBuiltInTheValidationMode`: `Expected: Built, Actual: ConfirmedNotStarted`.
+- `DecksByType_LeaveTheCellsUnderTheDeckToTheGround`: `NotImplementedException` en `RoadDecksByType.IsFootbridge`.
+- Los dos de accesos fallaban por el test (extremo sin ancla: `Adjusted`, `joined_node`); con el ancla al nodo de la pasarela pasan sin implementación, igual que `Preview_OfAFootbridgeOverADryChannel...`: CA-40e, 40f, 64 y 70 ya los cumplía el evaluador y quedan como regresión.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
