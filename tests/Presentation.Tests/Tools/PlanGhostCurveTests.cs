@@ -155,6 +155,25 @@ public sealed class PlanGhostCurveTests
         AssertSameAsThePlan(ghost);
     }
 
+    // Story tools 051b: the ghost knows the join of the two arcs is not a click, as the plan does: a curve whose first
+    // half comes out straight, and one whose join is next to its end.
+    [Theory]
+    [InlineData(41_900, 30_005)]
+    [InlineData(61_400, 30_600)]
+    public void InThreePoints_TheJoinOfTheArcs_IsTheSameInTheGhostAndInThePlan(int xMm, int zMm)
+    {
+        DrawStraightTowardsEast();
+        _input.ToggleCurve();
+        _input.ToggleThreePoints();
+        Click(60_000, 30_000);
+
+        var ghost = GhostAt(xMm, zMm);
+        Click(xMm, zMm);
+
+        Assert.Equal(4, _plan.CurrentStroke.Count);
+        AssertSameAsThePlan(ghost);
+    }
+
     // CA-H051c-5: releasing the gesture brings the straight line back.
     [Fact]
     public void ReleasingTheGesture_WithTheCursorStill_CutsTheStraightLineAgain()

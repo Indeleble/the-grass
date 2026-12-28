@@ -78,7 +78,9 @@ public class PlanCurveNodesTests
     {
         var arc = new PlanSpan(new Primitive(100), IsAdjusted: true);
         var stroke = new PlanStroke(
-            [new(0, 0), new(firstChordMm, 0), new(firstChordMm + 10_000, 0)], new Anchor[3], [arc, arc]);
+            [new(0, 0), new(firstChordMm, 0), new(firstChordMm + 10_000, 0)],
+            new Anchor[3],
+            [arc with { Join = CurveJoin.AtEnd }, arc with { Join = CurveJoin.AtStart }]);
 
         var assembled = Assemble(stroke);
 

@@ -54,11 +54,15 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // A stroke or a part of it as it goes in the plan: its canonical form, how it was drawn and what was opened.
     private sealed record AssembledStroke(Stroke Stroke, RoadPlanMode Mode, ImmutableArray<Opening> Openings);
 
+    // A line or arc of a side, from where the one before ends.
+    private readonly record struct SidePart(StrokePoint End, Primitive Primitive, bool IsAdjusted);
+
     /// <summary>
-    /// The sections of the strokes with a road in them, following the terrain: a stroke with arcs as it was placed,
-    /// in curve mode (CA-H050-5), and a straight one as a polyline with each kink rounded with the minimum radius
-    /// (CA-H039-5), split at its points engaged to the network (CA-H043-5b). There is one section between each two nodes,
-    /// those where a curve starts and ends included (rule 11, CA-H079-1). Each point keeps its anchor.
+    /// The sections of the strokes with a road in them, following the terrain. Each run of straight parts is a polyline
+    /// with each kink rounded with the minimum radius (CA-H039-5), split at its points engaged to the network
+    /// (CA-H043-5b); the arcs go as they were placed, and a stroke with any goes in curve mode (CA-H050-5, CA-H051-7).
+    /// There is one section between each two nodes, those where a curve starts and ends included (rule 11, CA-H079-1).
+    /// Each point keeps its anchor.
     /// </summary>
     public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
     {
@@ -81,7 +85,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     }
 
     private IEnumerable<AssembledStroke> SidesOf(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough) =>
-        (stroke.HasArcs ? [AsPlaced(stroke)] : RoundedSides(stroke, strokesThrough)).SelectMany(BetweenNodes);
+        RoundedSides(stroke, strokesThrough).SelectMany(BetweenNodes);
 
     private static ImmutableArray<bool> AdjustedOf(AssembledStroke side) =>
         [.. side.Openings.Select(opening => opening != Opening.None)];
@@ -116,18 +120,6 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         }
     }
 
-    // [PREGUNTA: aplicada la recomendada] The lines between the arcs of a stroke are sent as they are, kinks and all:
-    // the arcs were resolved by the tool (051), and rounding the kinks of that stroke would move them.
-    private AssembledStroke AsPlaced(PlanStroke stroke)
-    {
-        var points = stroke.Points.Select((point, i) => new StrokePoint(point, stroke.Anchors[i])).ToArray();
-        var primitives = stroke.Spans.Select(span => span.Primitive).ToArray();
-
-        var placed = new Stroke(points, primitives);
-
-        return new(placed, RoadPlanMode.Curve, OpeningsOf(placed, i => stroke.Spans[i].IsAdjusted));
-    }
-
     // How many strokes of the plan have a point at each position: only looked up, never iterated.
     private static Dictionary<Mm2, int> StrokesThroughEachPoint(List<PlanStroke> strokes)
     {
@@ -144,7 +136,8 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // where the road meets it: the rounding would take the road off it, so each side is rounded apart (rule 11,
     // "Quiebro enganchado"). Each side has sections of its own, because a corner inside one section is a kink the
     // evaluator rejects with the minimum radius, and because it resolves the anchors and joins the plan at the ends
-    // of a section only.
+    // of a section only. A click next to an arc splits too: as an end it is a click for the nodes, and the one the tool
+    // put next to it gives way (rule 11, "mandan los clics").
     private IEnumerable<AssembledStroke> RoundedSides(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough)
     {
         var from = 0;
@@ -152,9 +145,10 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         {
             if (i == stroke.Points.Count - 1
                 || stroke.Anchors[i].Kind != AnchorKind.None
-                || strokesThrough[stroke.Points[i]] > 1)
+                || strokesThrough[stroke.Points[i]] > 1
+                || IsClickNextToAnArc(stroke, i))
             {
-                if (Rounded(stroke, from, i) is { } side)
+                if (Side(stroke, from, i) is { } side)
                 {
                     yield return side;
                 }
@@ -164,14 +158,68 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         }
     }
 
-    // Rounding never moves a point it keeps, so each anchor goes back to the point at its position. A rounded kink is
-    // no longer a point of the stroke and its anchor goes with it.
-    private AssembledStroke? Rounded(PlanStroke stroke, int first, int last)
+    // The join of the two parts of a curve is a point of the tool, so it is no click although an arc touches it.
+    private static bool IsClickNextToAnArc(PlanStroke stroke, int point) =>
+        (stroke.Spans[point - 1].IsArc || stroke.Spans[point].IsArc) && stroke.Spans[point - 1].Join != CurveJoin.AtEnd;
+
+    private AssembledStroke? Side(PlanStroke stroke, int first, int last)
     {
-        var count = last - first + 1;
-        if (StraightStroke.Round([.. stroke.Points.Skip(first).Take(count)], widthMm, limits) is not { } fitted)
+        var parts = PartsOf(stroke, first, last).ToArray();
+        if (parts.Length == 0)
         {
             return null;
+        }
+
+        var start = new StrokePoint(stroke.Points[first], stroke.Anchors[first]);
+        var side = new Stroke(
+            [start, .. parts.Select(part => part.End)], [.. parts.Select(part => part.Primitive)]);
+        var mode = stroke.HasArcs ? RoadPlanMode.Curve : RoadPlanMode.Straight;
+
+        return new(side, mode, OpeningsOf(side, i => parts[i].IsAdjusted));
+    }
+
+    // Each run of lines is rounded as a straight stroke, whose ends never move, so the arcs stay as they were placed
+    // (CA-H051-7). [PREGUNTA: aplicada la recomendada] The kink between a line and an arc not tangent to it is not
+    // rounded: it asks for geometry that does not exist yet.
+    private IEnumerable<SidePart> PartsOf(PlanStroke stroke, int first, int last)
+    {
+        var from = first;
+        while (from < last)
+        {
+            var span = stroke.Spans[from];
+            var to = from + 1;
+            if (span.IsArc)
+            {
+                yield return new(new(stroke.Points[to], stroke.Anchors[to]), span.Primitive, span.IsAdjusted);
+            }
+            else
+            {
+                while (to < last && !stroke.Spans[to].IsArc)
+                {
+                    to++;
+                }
+
+                foreach (var part in RoundedRun(stroke, from, to))
+                {
+                    yield return part;
+                }
+            }
+
+            from = to;
+        }
+    }
+
+    // Rounding never moves a point it keeps, so each anchor goes back to the point at its position. A rounded kink is
+    // no longer a point of the stroke and its anchor goes with it.
+    private IEnumerable<SidePart> RoundedRun(PlanStroke stroke, int first, int last)
+    {
+        // Two straight halves of a curve leave their join inside the run, where it would pass for a click.
+        var points = Enumerable.Range(first, last - first + 1)
+            .Where(i => i == first || i == last || stroke.Spans[i - 1].Join != CurveJoin.AtEnd)
+            .Select(i => stroke.Points[i]);
+        if (StraightStroke.Round([.. points], widthMm, limits) is not { } fitted)
+        {
+            return [];
         }
 
         var anchors = new Dictionary<Mm2, Anchor>();
@@ -180,12 +228,13 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             anchors.TryAdd(stroke.Points[i], stroke.Anchors[i]);
         }
 
-        var points = fitted.Stroke.Points.ToArray()
+        var ends = fitted.Stroke.Points.ToArray()
+            .Skip(1)
             .Select(point => point with { Anchor = anchors.GetValueOrDefault(point.Position) })
             .ToArray();
-        var rounded = new Stroke(points, fitted.Stroke.Primitives);
 
-        return new(rounded, RoadPlanMode.Straight, OpeningsOf(rounded, fitted.IsAdjusted));
+        return fitted.Stroke.Primitives.ToArray()
+            .Select((primitive, i) => new SidePart(ends[i], primitive, fitted.IsAdjusted(i)));
     }
 
     private RoadPlanSection SectionOf(Stroke stroke) =>

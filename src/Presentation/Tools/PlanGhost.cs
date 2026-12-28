@@ -166,7 +166,8 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         return new PlanStroke(
             [start, .. parts.Select(part => part.End)],
             anchors,
-            parts.Select(part => new PlanSpan(part.Primitive, part.IsAdjusted)));
+            parts.Select((part, i) => PlanSpan.Of(
+                part, parts.Length == 1 ? CurveJoin.None : i == 0 ? CurveJoin.AtEnd : CurveJoin.AtStart)));
     }
 
     private GhostCut CutWith(ToolPlan plan, PlanStroke added, PublishedRoadNetwork? network)
