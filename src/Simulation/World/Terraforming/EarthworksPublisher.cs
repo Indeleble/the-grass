@@ -19,6 +19,7 @@ public sealed class EarthworksPublisher(
         storages ?? throw new ArgumentNullException(nameof(storages));
 
     private PublishedEarthworks? _current;
+    private long _dugRevision;
 
     public string PublisherId => "world.terraforming.earthworks";
 
@@ -27,8 +28,16 @@ public sealed class EarthworksPublisher(
         ArgumentNullException.ThrowIfNull(writer);
         var stockpileRows = StockpileRows();
         var storageRows = _storages();
-        if (_current is null || !IsStillTrue(_current, stockpileRows, storageRows))
+        var hasSameExcavations = _current is not null
+            && _dugRevision == _orders.DugRevision
+            && _orders.StillPublishesExcavations(_current.Excavations);
+        if (_current is null || !hasSameExcavations || !IsStillTrue(_current, stockpileRows, storageRows))
         {
+            // What has been dug is copied again only when a cut is finished or an order starts or stops showing its
+            // shapes, which may happen anywhere in the list.
+            var excavations = hasSameExcavations ? _current!.Excavations : _orders.ExcavationsToPublish();
+            _dugRevision = _orders.DugRevision;
+
             // Publications that still share the previous one keep it alive until the view gives them back.
             _current?.Retire();
             _current = new PublishedEarthworks(
@@ -36,7 +45,10 @@ public sealed class EarthworksPublisher(
                 [.. StandingWalls.Finished(_orders)],
                 [.. stockpileRows],
                 [.. storageRows],
-                _stockpiles.Capacity.CubicCentimetres);
+                _stockpiles.Capacity.CubicCentimetres)
+            {
+                Excavations = excavations,
+            };
         }
 
         writer.Share(_current);

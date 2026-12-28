@@ -61,8 +61,15 @@ public sealed partial class WorkOrders : IHashableState
     // The borders a cancellation left as they are, by edge; default if none.
     private readonly Column<ImmutableArray<OpenStep>> _openSteps;
 
+    // The excavation shapes drawn; default if none.
+    private readonly Column<ImmutableArray<ExcavationShape>> _shapes;
+
+    // Derived, so not state: the cells each order has dug; default until asked for after its last cut.
+    private readonly Column<ImmutableArray<CellIndex>> _dugCells;
+
     public WorkOrders()
     {
+        _dugCells = _table.AddColumn<ImmutableArray<CellIndex>>(Id);
         _openSteps = _table.AddColumn<ImmutableArray<OpenStep>>(Id);
         _states = _table.AddColumn<WorkOrderState>(Id);
         _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
@@ -70,6 +77,7 @@ public sealed partial class WorkOrders : IHashableState
         _roadGroups = _table.AddColumn<long>(Id);
         _batches = _table.AddColumn<long>(Id);
         _nodeCells = _table.AddColumn<ImmutableArray<NodeCell>>(Id);
+        _shapes = _table.AddColumn<ImmutableArray<ExcavationShape>>(Id);
     }
 
     public string SystemId => Id;
@@ -90,10 +98,12 @@ public sealed partial class WorkOrders : IHashableState
         ReadOnlySpan<SegmentDefinition> segments,
         ReadOnlySpan<CellIndex> footprint = default,
         ReadOnlySpan<PlannedWall> walls = default,
-        RoadGroupId group = default)
+        RoadGroupId group = default,
+        ImmutableArray<ExcavationShape> shapes = default)
     {
         var order = _table.Add();
         _roadGroups[_table.Count - 1] = group.Value;
+        _shapes[_table.Count - 1] = shapes;
         var cells = ImmutableArray.CreateBuilder<int>(footprint.Length);
         foreach (var cell in footprint)
         {
@@ -198,6 +208,10 @@ public sealed partial class WorkOrders : IHashableState
         return true;
     }
 
+    /// <summary>The shapes the order was confirmed with; none if there is no such order.</summary>
+    public ImmutableArray<ExcavationShape> ShapesOf(WorkOrderId id) =>
+        _table.TryGetRow(id, out var row) && !_shapes[row].IsDefault ? _shapes[row] : [];
+
     public bool TryGetState(WorkOrderId id, out WorkOrderState state)
     {
         var found = _table.TryGetRow(id, out var row);
@@ -251,6 +265,17 @@ public sealed partial class WorkOrders : IHashableState
             && segment is { IsClosing: true, Task: SegmentTask.Emptying })
         {
             GiveUpBattersOver(segment);
+        }
+        else if (to == SegmentState.Finished
+            && Segments.TryGet(id, out var finished)
+            && IsDug(finished))
+        {
+            if (_table.TryGetRow(finished.Order, out var row))
+            {
+                _dugCells[row] = default;
+            }
+
+            DugRevision++;
         }
 
         return true;
