@@ -11,7 +11,7 @@ namespace TheGrass.Simulation.Session;
 
 /// <summary>
 /// The rules of the roads of a game, from the tables of data/ (story montaje-019a-1). It only converts units and
-/// types. There are no footbridges yet.
+/// types.
 /// </summary>
 internal static class SessionRoadRules
 {
@@ -33,7 +33,25 @@ internal static class SessionRoadRules
             new JunctionLimits(junctions.Angles, junctions.MaxBranches, nodeSpacingMm, junctions.MinDistance),
             ElevationOf(game.Table<RoadMovementParameters>().Get(0), junctions, types),
             [.. types.Select(LimitsOf)],
-            [.. types.Select(type => new Duration((long)Math.Round(type.BuildHoursPerM2 * MillisecondsPerHour)))]);
+            [.. types.Select(type => new Duration((long)Math.Round(type.BuildHoursPerM2 * MillisecondsPerHour)))])
+        {
+            Footbridge = FootbridgeOf(game, types),
+        };
+    }
+
+    // The type marked as footbridge, of which validation admits one at most; data without any has no footbridges.
+    private static RoadFootbridgeRules? FootbridgeOf(SessionBase game, RoadType[] types)
+    {
+        var type = Array.FindIndex(types, each => each.IsFootbridge);
+        if (type < 0)
+        {
+            return null;
+        }
+
+        var footbridge = game.Table<RoadMovementParameters>().Get(0).Footbridge;
+        return new(
+            type, Millimetres(footbridge.MaxPierHeightM), Millimetres(footbridge.MaxPierSpacingM),
+            Millimetres(footbridge.MinClearanceHeightM), WorkRatesOf(game));
     }
 
     /// <summary>The rates that price the work of a road, from the data of terraforming and of road movement.</summary>
