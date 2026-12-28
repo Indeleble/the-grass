@@ -77,13 +77,24 @@ public sealed class SessionFootbridgeStockpileTests
 
     // A deck confirmed and not built yet already refused to pass over a stockpile, so none may arrive after it.
     [Fact]
-    public void Place_UnderAFootbridgeNotBegun_IsRejected_AndAcceptedOnceItIsDeleted()
+    public void Place_UnderAFootbridgeNotBegun_IsRejected()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var section = AddDeckNotBegun(session);
+        Assert.Equal(
+            RoadSectionState.ConfirmedNotStarted, session.Roads.Network.Section(section).Condition.State);
+
+        Assert.Equal(StockpileRejections.FootbridgeOverhead, Place(session, UnderTheDeck));
+    }
+
+    [Fact]
+    public void Place_UnderAFootbridgeThatWasCancelled_IsAccepted()
     {
         var session = GameSession.Build(SessionFixture.Request());
         var section = AddDeckNotBegun(session);
 
-        Assert.Equal(StockpileRejections.FootbridgeOverhead, Place(session, UnderTheDeck));
-        Assert.Equal(ReasonCode.None, Send(session, new DeleteSegmentCommand(section)));
+        // On the network itself: laid by hand, it has no order for a command to give up.
+        session.Roads.Network.Transition(section, RoadSectionState.Cancelled);
 
         Assert.Equal(ReasonCode.None, Place(session, UnderTheDeck));
     }
