@@ -59,7 +59,8 @@ internal static class CoreCases
     // On the map of 32 cells a side one cell is more than the 0.3 % that ADR-0001 allows: there the solvers are
     // compared cell by cell, and their extent on a map wide enough for it to mean something.
     private const int WideSide = 256;
-    private const int WidestAtLeast = 351;
+    // The valley is symmetric, so cells cross the 5 cm two at a time: two of them stay within 0.3 % from 667 on.
+    private const int WidestAtLeast = 667;
     private const int TwinPartitions = 8;
 
     // Cell by cell: 0.25 mm where the substeps are enough for the water that comes. Where they are not, the water
