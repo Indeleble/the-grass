@@ -118,6 +118,11 @@ public sealed partial class RoadNetwork
     /// <summary>The section leaves the ground as it is, or as the orders of others take it.</summary>
     public void ForgetWorkOrder(RoadSectionId id) => _workOrders[RowOf(_sections, id)] = default;
 
+    public void RememberPiers(RoadSectionId id, ReadOnlySpan<FootbridgePier> piers) =>
+        throw new NotImplementedException();
+
+    public ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => throw new NotImplementedException();
+
     /// <summary>Whether there is such a section and it is not in a final state.</summary>
     public bool HasLiveSection(RoadSectionId id) =>
         _sections.TryGetRow(id, out var row) && !RoadSectionTransitions.IsFinal(_conditions[row].State);

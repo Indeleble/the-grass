@@ -1,7 +1,7 @@
 # Historia 029c-1: Pasarela: la red guarda, guarda en disco y suma al hash los pilares
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1072-pasarela-tipo
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: [029c](historia-029c-pasarela-pilares-en-el-tramo.md), partida el 2026-12-25 (`RoadNetwork.Saving.cs` ya existe: eran más de 5 archivos).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D10, ADR-0012, ADR-0006 (aprobados)
@@ -29,7 +29,12 @@ Ninguna sin hacer.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (solo con las firmas `RememberPiers` y `PiersOf`): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgePierStorageTests"`, 16 de 16 fallan.
+```
+StateVersion_IsTwo: Assert.Equal() Failure: Values differ
+RememberPiers_OutsideTheMap_IsRejectedAndChangesNothing: Assert.Throws() Failure: Exception type was not an exact match
+PiersOf_GivesThemBackInTheOrderTheyWereGiven: System.NotImplementedException
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

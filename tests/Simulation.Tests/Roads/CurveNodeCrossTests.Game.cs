@@ -174,7 +174,7 @@ internal sealed class CurveNodeGame
         var writer = new CanonicalWriter();
         ((ISavableState)Network).ExportState(writer);
         var context = new TypesLoadContext(Types);
-        ((ISavableState)other).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 1, context);
+        ((ISavableState)other).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 2, context);
         ((ISavableState)other).RebuildDerived(context);
     }
 
