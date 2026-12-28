@@ -140,6 +140,21 @@ public sealed class ControlsDataTests : IDisposable
             || error.Key.Contains("no_tool", StringComparison.Ordinal));
     }
 
+    // CA-H044-1: the validator of the start-up cannot take a repeated context, so the load names it.
+    [Fact]
+    public void Load_DuplicateContextId_FailsNamingTheContext()
+    {
+        Rewrite(
+            "{ \"id\": \"camera\", \"level\": 2 },",
+            "{ \"id\": \"camera\", \"level\": 2 },\n        { \"id\": \"camera\", \"level\": 2 },");
+
+        var failure = Assert.Throws<ContentLoadException>(() => BaseGameContent.LoadWithPresentation(_copy.FullName));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Equal(ControlsBinding.DataPath, error.File);
+        Assert.Contains("context 'camera' is declared twice", error.Reason, StringComparison.Ordinal);
+    }
+
     private static ControlsData LoadBase() =>
         BaseGameContent.Controls(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
 
