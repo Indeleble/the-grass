@@ -22,7 +22,7 @@ internal static class PendingCommandApplier
         var rejected = RejectedSoFar(queue);
         for (var round = 0; round < MaxRounds && queue.HasPending; round++)
         {
-            queue.ApplyPending(step);
+            queue.ApplyWithoutAStep(step);
             afterRound();
             if (RejectedSoFar(queue) != rejected)
             {

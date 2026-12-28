@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Runtime.InteropServices;
 using TheGrass.Simulation.Hashing;
 
@@ -42,6 +43,7 @@ public sealed partial class CommandQueue
     private List<Entry> _pending = [];
     private List<Entry> _applying = [];
     private bool _isApplying;
+    private Exception? _failure;
 
     public CommandQueue(CommandTypeRegistry types, EmitterTable emitters)
     {
@@ -60,6 +62,12 @@ public sealed partial class CommandQueue
 
     /// <summary>True if something sent waits for the next <see cref="ApplyPending"/>.</summary>
     internal bool HasPending => _pending.Count > 0;
+
+    /// <summary>
+    /// Told of every order of the player twice: before its owner is asked, with <see cref="OrderResult.Unknown"/>, and again with what
+    /// it gave. So what is written somewhere else holds also the order that broke or hung the game.
+    /// </summary>
+    internal Action<LoggedOrder>? OrderRecorder { get; set; }
 
     /// <summary>The player's orders, with what each one gave.</summary>
     public OrderLog OrderLog { get; } = new();
@@ -84,6 +92,21 @@ public sealed partial class CommandQueue
         _channels.Add(channel);
     }
 
+    /// <summary>
+    /// Ends the mounting: throws <see cref="InvalidOperationException"/>, naming them, if registered types have no
+    /// handler, which otherwise would only show when one of them is sent.
+    /// </summary>
+    internal void RequireHandlers()
+    {
+        var missing = _types.Registrations.Where(command => !_channelsByType.ContainsKey(command.CommandType))
+            .Select(command => $"'{command.Declaration.TextId}'")
+            .ToArray();
+        if (missing.Length > 0)
+        {
+            throw new InvalidOperationException($"Commands without a handler: {string.Join(", ", missing)}.");
+        }
+    }
+
     /// <summary>The sink of a system, always the same one, so that it has a single counter.</summary>
     public ICommandSink SinkForSystem(string textId) =>
         SinkOf(CommandOrigin.System, _emitters.OfSystem(textId), textId);
@@ -94,27 +117,23 @@ public sealed partial class CommandQueue
     /// <summary>
     /// Applies, as phase 1 of <paramref name="step"/>, everything sent since the previous call, after sealing
     /// what the player's inbox holds. What a handler sends meanwhile waits for the next one. A handler that
-    /// throws is a defect that leaves the queue unusable.
+    /// throws is a defect that leaves the queue unusable: every later call throws, with that failure as its cause.
     /// </summary>
     public void ApplyPending(long step)
     {
-        if (_isApplying)
-        {
-            throw new InvalidOperationException("A command cannot be applied from within another one.");
-        }
-
-        _isApplying = true;
+        RequireUsable();
         _playerInbox.SealQueued();
-        Seal();
-        _outcomes.Clear();
-        _brokenTrips.Clear();
-        _applying.Sort();
-        foreach (var entry in _applying)
-        {
-            Apply(in entry, step);
-        }
+        ApplySent(step);
+    }
 
-        _isApplying = false;
+    /// <summary>
+    /// As <see cref="ApplyPending"/>, but with no step under way: what the player's inbox holds waits for the first
+    /// one, as an order always applies in a step (ADR-0003 D8). For <see cref="PendingCommandApplier"/> alone.
+    /// </summary>
+    internal void ApplyWithoutAStep(long completedSteps)
+    {
+        RequireUsable();
+        ApplySent(completedSteps);
     }
 
     // Reads only what is fixed before the first step, so any thread may call it.
@@ -135,6 +154,47 @@ public sealed partial class CommandQueue
         _lastSequences[(ticket.Origin, ticket.Emitter)] = sequence;
     }
 
+    private void RequireUsable()
+    {
+        if (_failure is not null)
+        {
+            throw new InvalidOperationException("A command broke as it applied: the queue cannot go on.", _failure);
+        }
+
+        if (_isApplying)
+        {
+            throw new InvalidOperationException("A command cannot be applied from within another one.");
+        }
+    }
+
+    private void ApplySent(long step)
+    {
+        _isApplying = true;
+        try
+        {
+            ApplySealed(step);
+        }
+        catch (Exception failure)
+        {
+            _failure = failure;
+            throw;
+        }
+
+        _isApplying = false;
+    }
+
+    private void ApplySealed(long step)
+    {
+        Seal();
+        _outcomes.Clear();
+        _brokenTrips.Clear();
+        _applying.Sort();
+        foreach (var entry in _applying)
+        {
+            Apply(in entry, step);
+        }
+    }
+
     // The key of a command that has not applied yet: its step is not known, so it is 0.
     private static (CommandKey Key, TripId Trip) KeyOf<TCommand>(
         CommandDeclaration declaration, CommandTicket numbered, in TCommand command)
@@ -151,6 +211,12 @@ public sealed partial class CommandQueue
         // The step is only known now: a pending command applies in whichever step comes next.
         var key = entry.Key with { Step = step };
         var trip = (entry.Ticket.Origin, entry.Ticket.Emitter, entry.Trip);
+        if (key.Origin == CommandOrigin.Player)
+        {
+            // What it gives will never be known if its owner throws or does not come back.
+            OrderRecorder?.Invoke(entry.Channel.Logged(entry.Slot, in key, OrderResult.Unknown));
+        }
+
         var outcome = _brokenTrips.Contains(trip) ? Discard(entry.Ticket) : AskOwner(in entry, new CommandContext(key));
         if (!outcome.Applied && entry.Trip != TripId.None)
         {
@@ -160,7 +226,10 @@ public sealed partial class CommandQueue
         // Only what comes from outside the simulation is logged (ADR-0003 D5).
         if (key.Origin == CommandOrigin.Player)
         {
-            OrderLog.Add(entry.Channel.Logged(entry.Slot, in key, in outcome));
+            var result = new OrderResult(outcome.Applied, outcome.Reason, outcome.ResultValue);
+            var order = entry.Channel.Logged(entry.Slot, in key, result);
+            OrderLog.Add(order);
+            OrderRecorder?.Invoke(order);
         }
     }
 
@@ -244,7 +313,7 @@ public sealed partial class CommandQueue
         public abstract CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context);
 
         // Asked of the channel because only it knows the type of the command.
-        public abstract LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome);
+        public abstract LoggedOrder Logged(int slot, in CommandKey key, OrderResult result);
 
         // The three of a load, where the command comes boxed. The first two check that it can be sent.
         public abstract CommandKey SavedKey(CommandQueue queue, CommandTicket numbered, object command);
@@ -291,9 +360,8 @@ public sealed partial class CommandQueue
             _pending.Clear();
         }
 
-        public override LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome) =>
-            new LoggedOrder<TCommand>(
-                key.Step, key.Sequence, _applying[slot], new(outcome.Applied, outcome.Reason, outcome.ResultValue));
+        public override LoggedOrder Logged(int slot, in CommandKey key, OrderResult result) =>
+            new LoggedOrder<TCommand>(key.Step, key.Sequence, _applying[slot], result);
 
         public override CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context)
         {

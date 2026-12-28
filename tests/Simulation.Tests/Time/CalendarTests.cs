@@ -68,6 +68,21 @@ public class CalendarTests
         AssertDate(calendar.DateAt(stepsToMidnight), 1, Season.Spring, 2, Midnight);
     }
 
+    // The step that closes a day runs in it, and the days do not start again with the year.
+    [Fact]
+    public void DayOf_ChangesOnTheStepAfterTheClose()
+    {
+        var calendar = new Calendar(StepSeconds, daysPerSeason: 15, SixInTheMorning);
+        const int stepsToMidnight = 18 * 60;
+        const int daysPerYear = 60;
+
+        Assert.Equal(1, calendar.DayOf(1));
+        Assert.Equal(1, calendar.DayOf(stepsToMidnight));
+        Assert.Equal(2, calendar.DayOf(stepsToMidnight + 1));
+        Assert.Equal(daysPerYear + 1, calendar.DayOf(stepsToMidnight + ((daysPerYear - 1) * StepsPerDay) + 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => calendar.DayOf(0));
+    }
+
     // CA-02.
     [Theory]
     [InlineData(15, 14, 1, Season.Spring, 15)]
