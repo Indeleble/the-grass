@@ -26,7 +26,7 @@ Las historias siguen en `production/stories/herramientas-de-trazado/`.
 - **Ficha del camino y sus nodos dibujados** (reglas 15 y 16), con el botón de cancelar si está en obra.
 - **Nodos del plano sin confirmar y planos en cola**: seleccionarlos, y Supr retira el plano en cola (regla 8), también un borrado en cola.
 - **Confirmación aparte al tocar un tramo en obra** (regla 15), también al borrar. Disparador: `construccion/obras` (en el MVP la obra es al instante).
-- **Desmantelar una pasarela terminada** (hoy se rechaza): necesita obras de desmantelamiento.
+- **Desmantelar una pasarela como obra**: hoy se borra al instante (caminos 040, MVP); falta el trabajo y la madera recuperada cuando haya obras con duración.
 - **Guías al mover un nodo** (prototipo `alineacion-trazado`, fila L15b; auditoría de spikes H8): propuesta sin probar; se escribe con la [132](../stories/herramientas-de-trazado/historia-132-editar-mover-un-nodo.md).
 - **Resto del alzado** (regla 12): teclas y rueda del límite de pendiente, con su rango y paso en `data/`; altura de un nodo escrita o con cuentagotas; cota de cada nodo y pendiente de cada tramo a la vista. Se escribe cuando la 135b esté hecha.
 
