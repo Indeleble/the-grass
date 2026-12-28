@@ -17,6 +17,7 @@ internal sealed class DugShape
     private readonly double[] _lengths;
     private readonly double[] _before;
     private readonly double _totalMm;
+    private readonly Bevel?[] _bevels;
     private readonly HashSet<int> _band;
 
     public DugShape(long order, in ExcavationShape shape, GridShape grid)
@@ -24,7 +25,8 @@ internal sealed class DugShape
         Order = order;
         BottomUnits = shape.Bottom.Units;
         RadiusMm = shape.WidthMm / 2.0;
-        _axis = Sampled(shape);
+        // A repeated vertex bends nothing and would hide the bend beside it.
+        _axis = WithoutRepeats(Sampled(shape));
         _lengths = new double[_axis.Length - 1];
         _before = new double[_lengths.Length];
         for (var i = 0; i < _lengths.Length; i++)
@@ -32,6 +34,12 @@ internal sealed class DugShape
             _lengths[i] = Distance(_axis[i].X, _axis[i].Z, _axis[i + 1].X, _axis[i + 1].Z);
             _before[i] = _totalMm;
             _totalMm += _lengths[i];
+        }
+
+        _bevels = new Bevel?[_axis.Length];
+        for (var i = 1; i < _lengths.Length; i++)
+        {
+            _bevels[i] = BevelAt(i);
         }
 
         Cells = [.. StrokeBand.Cells(_axis, shape.WidthMm, grid).Select(cell => cell.Value)];
@@ -74,6 +82,16 @@ internal sealed class DugShape
         var clamped = Math.Clamp(along, 0, length);
         var distance = Distance(x, z, from.X + (clamped * dirX), from.Z + (clamped * dirZ)) - RadiusMm;
 
+        // At a bend the band ends the outer side with a straight cut, not with the round cap of the chord.
+        if (along < 0)
+        {
+            distance = Math.Max(distance, _bevels[chord]?.BeyondMm(x, z) ?? distance);
+        }
+        else if (along > length)
+        {
+            distance = Math.Max(distance, _bevels[chord + 1]?.BeyondMm(x, z) ?? distance);
+        }
+
         // The round cap of a chord that lies within a radius of an end of the axis would stick out of the flat end.
         var before = _before[chord];
         if (before < RadiusMm)
@@ -111,6 +129,29 @@ internal sealed class DugShape
         return best;
     }
 
+    // Null where the axis goes straight on or turns back: there is no corner to cut.
+    private Bevel? BevelAt(int vertex)
+    {
+        var (from, at, to) = (_axis[vertex - 1], _axis[vertex], _axis[vertex + 1]);
+        var (inX, inZ) = ((at.X - from.X) / _lengths[vertex - 1], (at.Z - from.Z) / _lengths[vertex - 1]);
+        var (outX, outZ) = ((to.X - at.X) / _lengths[vertex], (to.Z - at.Z) / _lengths[vertex]);
+        var turn = (inX * outZ) - (inZ * outX);
+        if (turn == 0)
+        {
+            return null;
+        }
+
+        // The two normals of the outer side, added: their bisector.
+        var side = turn > 0 ? -1 : 1;
+        var (x, z) = (side * -(inZ + outZ), side * (inX + outX));
+        var length = Math.Sqrt((x * x) + (z * z));
+
+        return length > 0 ? new Bevel(at, x / length, z / length, RadiusMm * length / 2) : null;
+    }
+
+    private static Mm2[] WithoutRepeats(Mm2[] axis) =>
+        [.. axis.Where((vertex, i) => i == 0 || vertex != axis[i - 1])];
+
     private static double Distance(double x, double z, double otherX, double otherZ) =>
         Math.Sqrt(((x - otherX) * (x - otherX)) + ((z - otherZ) * (z - otherZ)));
 
@@ -132,5 +173,11 @@ internal sealed class DugShape
         }
 
         return [.. sampled];
+    }
+
+    // The straight outer side of a bend: its vertex, the outward unit normal and how far from the vertex it lies.
+    private readonly record struct Bevel(Mm2 At, double NormalX, double NormalZ, double OffsetMm)
+    {
+        public double BeyondMm(double x, double z) => ((x - At.X) * NormalX) + ((z - At.Z) * NormalZ) - OffsetMm;
     }
 }
