@@ -3,6 +3,7 @@ using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
@@ -79,6 +80,18 @@ public sealed class FootbridgePierPublicationTests
 
         Assert.Equal(Piers, Read(asBuilt, _footbridge));
         Assert.Empty(Read(asBuilt, new(_plain.Value + 1)));
+    }
+
+    // A command that lays sections again plans over the network without them, with the pillars of the others.
+    [Fact]
+    public void PiersOf_TheNetworkWithoutOtherSections_KeepsThem()
+    {
+        var again = new RoadSectionsAgain(
+            _network, new FakeRoadOrders(), TestTerrain.Of((_, _) => 0), RoadRulesOfData.Rules);
+
+        var readers = again.ReadersWithout([_network.Section(_plain)]);
+
+        Assert.Equal(Piers, Read(readers.Roads, _footbridge));
     }
 
     // Through the interface, which is what a plan evaluator reads.

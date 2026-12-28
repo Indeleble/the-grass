@@ -97,6 +97,42 @@ public sealed class FootbridgeObstacleTests
         Assert.Equal(BuildRoadRejections.NotBuildable, outcome.Reason);
     }
 
+    // Roads rule 9 holds for a footbridge moved before its works, as for one just drawn.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MoveNode_DraggingAFootbridgeOverAStockpile_IsRejected(bool hasStockpile)
+    {
+        var network = new RoadNetwork(4, 4, 64_000);
+        var (start, end) = (new Mm2(60_000, Z), new Mm2(62_000, Z));
+        const int Deck = Ground + 20_000;
+        var endNode = network.AddNode(end, Deck);
+        network.AddSection(new(
+            network.AddRoad(), network.AddNode(start, Deck), endNode, 1, 3_000,
+            RoadPlanMode.Straight, RoadProfileMode.FixedGrade,
+            new Stroke(
+                [new StrokePoint(start, HeightTenthMm: Deck), new StrokePoint(end, HeightTenthMm: Deck)],
+                [default(Primitive)])));
+        var types = new CommandTypeRegistry();
+        EditRoads.Register(types);
+        var queue = new CommandQueue(types, new EmitterTable([], []));
+        var move = new MoveNodeHandler(
+            network, new FakeRoadOrders(), Flat, Rules,
+            RoadObstacles.Over(StockpileOn(hasStockpile ? Under : Free)));
+        queue.RegisterHandler(move);
+        var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), 1);
+        var to = new Mm2(69_000, Z);
+
+        var preview = move.Preview(endNode, to);
+        queue.Enqueue(ticket, new MoveNodeCommand(endNode, to, preview.Fingerprint()));
+        queue.ApplyPending(1);
+
+        var reasons = Assert.Single(preview.Parts).Reasons.Select(reason => reason.Code);
+        Assert.Equal(hasStockpile, reasons.Contains(FootbridgePlan.DeckOverStockpile));
+        Assert.True(queue.Outcomes.TryGet(ticket, out var outcome));
+        Assert.Equal(hasStockpile ? EditRoadRejections.NotBuildable : ReasonCode.None, outcome.Reason);
+    }
+
     [Fact]
     public void Preview_ChangesNeitherTheNetworkNorTheStockpiles()
     {
