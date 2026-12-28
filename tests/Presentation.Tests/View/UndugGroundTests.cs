@@ -251,6 +251,35 @@ public class UndugGroundTests
         Assert.True(capped.TryGet(Cell(20, 10).Value, out _));
     }
 
+    [Fact]
+    public void Update_WhenTheWholeMapChanges_SpendsItsCapOnlyOnChunksWithSomethingDug()
+    {
+        var capped = new UndugGround(_field, _sources, Layout, Radius, chunksPerUpdate: 1);
+        _mirror.ChunkApplied += capped.OnChunkApplied;
+        for (var row = 0; row < MapSide; row++)
+        {
+            for (var column = 0; column < MapSide; column++)
+            {
+                Set(column, row, Ground, Soil, 210, 50);
+            }
+        }
+
+        Publish();
+        // The trench runs through chunks 12 and 13, the last to arrive of those around it.
+        var shape = new ExcavationShape(
+            [new Mm2(20_000, 118_000), new Mm2(44_000, 118_000)], 4_000, new Elevation(Bottom));
+        foreach (var cell in StrokeBand.Cells(shape.Axis.AsMemory(), shape.WidthMm, Shape))
+        {
+            Set(cell.Value % MapSide, cell.Value / MapSide, Bottom, Dug, 0, 0);
+        }
+
+        Publish();
+        _field.Take([Entry(1, shape)]);
+
+        Assert.Equal([12], capped.Update(_field.Update()));
+        Assert.Equal([13], capped.Update([]));
+    }
+
     // Along rows 10 and 11, from x 20 m to 44 m.
     private static ExcavationShape Trench() =>
         new([new Mm2(20_000, 22_000), new Mm2(44_000, 22_000)], 4_000, new Elevation(Bottom));
