@@ -1,7 +1,8 @@
 # Historia 029g: Pasarela: textos de sus motivos
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1078-pasarela-construir
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
