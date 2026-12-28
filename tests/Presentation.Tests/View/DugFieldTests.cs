@@ -245,7 +245,7 @@ public class DugFieldTests
         Excavate(first);
         var before = _field.TileOf(0);
 
-        var second = Entry(2, Trench(Bottom, 4_000, (100_000, 110_000), (110_000, 110_000)));
+        var second = Entry(2, Trench(Bottom, 4_000, (106_000, 110_000), (116_000, 110_000)));
         Dig(second.Shapes[0]);
         Publish();
         _field.Take([first, second]);

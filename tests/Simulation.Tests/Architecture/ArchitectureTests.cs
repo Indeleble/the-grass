@@ -115,6 +115,9 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terraforming.StandingWall",
         "TheGrass.Simulation.World.Terraforming.WallStretch",
         "TheGrass.Simulation.World.Terrain.Elevation",
+
+        // The shape drawn of an excavation, which the view follows (suavizado 003). A published value only.
+        "TheGrass.Simulation.World.Terraforming.ExcavationShape",
     ];
 
     // What the view reads of the built footbridges it draws (caminos 037): the published pillars, plain values.
