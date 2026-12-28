@@ -1,7 +1,7 @@
 # Historia 029d-2: Pasarela: los acopios y edificios como obstáculos, en el comando y en la vista previa
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r1075-pasarela-obstaculos
 > **Última actualización**: 2026-12-28
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: M
@@ -9,15 +9,19 @@
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D7 y D8 (aprobado)
 
 ## Criterios de aceptación
-- [ ] Un lector responde `Stockpile` en la celda de un acopio de terraformación y nada en una libre, tanto sobre el estado como sobre los acopios publicados de la captura.
-- [ ] CA-62c sobre esos lectores, con `FootbridgeRules` de prueba: pasarela sobre un acopio a 2,00 m y 6,00 m, `deck_over_stockpile`; sin el acopio, construible.
-- [ ] Edificios: la fuente es un neutro con nombre (`Absent…`); con un doble de edificios, `deck_over_building`.
-- [ ] `roads.build` y la vista previa dan la misma huella con un acopio bajo el plano.
-- [ ] La vista previa no cambia el hash de la red ni el de los acopios.
+- [x] Un lector responde `Stockpile` en la celda de un acopio de terraformación y nada en una libre, tanto sobre el estado como sobre los acopios publicados de la captura. (`Obstacles_AnswerStockpileOnItsCellAndNothingOnAFreeOne`)
+- [x] CA-62c sobre esos lectores, con `FootbridgeRules` de prueba: pasarela sobre un acopio a 2,00 m y 6,00 m, `deck_over_stockpile`; sin el acopio, construible. (`Deck_OverAStockpile_IsNotBuildableAtAnyHeight`)
+- [x] Edificios: la fuente es un neutro con nombre (`Absent…`); con un doble de edificios, `deck_over_building`. (`Buildings_WithoutTheirSystem_AreNone`, `Deck_OverABuildingOfTheSource_IsNotBuildable`; el neutro se llama `NoRoadBuildings`, ver Desviaciones)
+- [x] `roads.build` y la vista previa dan la misma huella con un acopio bajo el plano. (`Build_AndThePreview_GiveTheSameFingerprintWithAStockpileUnderThePlan`)
+- [x] La vista previa no cambia el hash de la red ni el de los acopios. (`Preview_ChangesNeitherTheNetworkNorTheStockpiles`)
 
 ## Archivos (4)
 `src/Simulation/Roads/RoadObstacles.cs` (nuevo), `RoadStateReaders.cs`, `BuildRoadHandler.cs` (fuente opcional en el constructor), `src/Simulation/Preview/CaptureReaders.cs`.
 `src/Simulation/Session/` no se toca: es de montaje 031a.
+
+## Desviaciones
+- [PREGUNTA: aplicada la recomendada] El neutro es `NoRoadBuildings` y no `Absent…`: `AbsentPortsTests` exige que todo tipo `Absent*` viva en `Session`, que esta ficha no toca, y la vista previa (`Preview`) no debe depender de la raíz de composición.
+- En la partida, la vista previa ya ve los acopios y `roads.build` todavía no (`SessionRoads` no le pasa la fuente; montaje 031a). No se nota porque la partida no monta las reglas de la pasarela.
 
 ## Dependencias
 029d-1. En serie por `BuildRoadHandler.cs` con 029c-3 y 010d-1.
@@ -31,10 +35,16 @@ Deck_OverAStockpile_IsNotBuildableAtAnyHeight: Assert.Equal() Expected: NotBuild
 Deck_OverABuildingOfTheSource_IsNotBuildable: Assert.Contains() Item not found in collection
 Build_AndThePreview_...: falla la orden; Preview_ChangesNeitherTheNetworkNorTheStockpiles: falla
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final**: rápidas de la solución con `-m:1`: Presentation 3482 en verde; Simulation 11148 en verde, 1 omitida y 1 fallo (`AbsentPortsTests`), corregido en `9f33e77a8` y repasado con sus 26 pruebas. Lentas de Roads, Session y SimCli en Release: 93 en verde. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` en Release: día 1 12:00 `d0dd847bbbbb5eac` (sin cambio), 24:00 `52eada2e84f6e527`, sin infracciones de conservación. Commits: test `775b31ce1`, feat `f4dec19f4`, fix `9f33e77a8`.
+
+## Revisión de código
+Repaso de la propia sesión sobre el diff (`775b31ce1..9f33e77a8`); **la revisión independiente previa a la integración está pendiente**.
+- `RoadObstacles` solo lee; la consulta crece con los acopios por cada celda preguntada, como `Stockpiles.Covers`.
+- `obstacles` es opcional en `BuildRoadHandler` y `RoadStateReaders`: quien no lo pasa sigue como antes. Lo pasa montaje 031a.
+- Sin defectos abiertos que yo haya visto.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

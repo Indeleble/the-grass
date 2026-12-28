@@ -1,7 +1,7 @@
 # Historia 029c-2: Pasarela: los pilares se leen de la red y se publican
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r1075-pasarela-obstaculos
 > **Última actualización**: 2026-12-28
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
@@ -9,13 +9,17 @@
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D8 y D10 (aprobado)
 
 ## Criterios de aceptación
-- [ ] `IRoadNetworkReader` da los pilares de un tramo; la red, la publicación y el lector de la captura dan los mismos, en el mismo orden.
-- [ ] La publicación no se rehace si la red no ha cambiado.
-- [ ] Un tramo sin pilares los da vacíos en los tres lectores.
+- [x] `IRoadNetworkReader` da los pilares de un tramo; la red, la publicación y el lector de la captura dan los mismos, en el mismo orden. (`PiersOf_GivesTheSameInTheSameOrderOnTheThreeReaders`)
+- [x] La publicación no se rehace si la red no ha cambiado. (`Publish_AfterNewPiers_SharesThemAndWithoutChangesTheSameObject`)
+- [x] Un tramo sin pilares los da vacíos en los tres lectores. (`PiersOf_ASectionWithoutThem_IsEmptyOnTheThreeReaders`)
 
 ## Archivos (5)
 `src/Simulation/Roads/IRoadNetworkReader.cs`, `RoadNetwork.Reader.cs`, `RoadNetworkPublisher.cs`, `src/Simulation/Publication/PublishedRoadNetwork.cs`, `src/Simulation/Preview/CaptureRoadReader.cs`.
 Los dobles de `IRoadNetworkReader` de producción (`NoRoadsAround`, en `PlanGhost.cs`) no deben necesitar cambios: el miembro nuevo trae un valor por defecto vacío.
+
+## Desviaciones
+- Archivos reales: `IRoadNetworkReader.cs`, `RoadNetworkPublisher.cs`, `PublishedRoadNetwork.cs`, `CaptureRoadReader.cs`, `NetworkAsBuilt.cs` y `RoadSectionsAgain.cs` (6). `RoadNetwork.Reader.cs` no hizo falta. Los dos últimos envuelven la red y, con el valor por defecto, habrían dado los pilares vacíos en silencio.
+- El reenvío de `RoadSectionsAgain.NetworkWithout` (clase privada) no tiene test propio: hoy nadie lee pilares por él.
 
 ## Dependencias
 029c-1. Desbloquea 029c-3 y la malla (037).
@@ -28,10 +32,16 @@ PiersOf_GivesTheSameInTheSameOrderOnTheThreeReaders: Assert.Equal() Expected: [3
 Publish_AfterNewPiers_...: Assert.Equal() Expected: [1 pilar] Actual: []
 PiersOf_TheNetworkAsABuildWillLeaveIt_...: Assert.Equal() Expected: [3 pilares] Actual: []
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final**: rápidas de la solución con `-m:1`: Presentation 3482 en verde; Simulation 11148 en verde, 1 omitida y 1 fallo (`AbsentPortsTests`), corregido en `9f33e77a8` y repasado con sus 26 pruebas. Lentas de Roads, Session y SimCli en Release: 93 en verde. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` en Release: día 1 12:00 `d0dd847bbbbb5eac` (sin cambio), 24:00 `52eada2e84f6e527`, sin infracciones de conservación. Commits: test `df92d6c7b`, feat `987a92f61`.
+
+## Revisión de código
+Repaso de la propia sesión sobre el diff (`df92d6c7b..987a92f61`); **la revisión independiente previa a la integración está pendiente**.
+- Los pilares publicados son una copia por tramo; un tramo sin pilares no reserva memoria (`ToArray` de vacío).
+- El constructor de `PublishedRoadNetwork` pasa a 6 parámetros (ya pasaba de 4); el último es opcional para no rehacer sus dobles de test.
+- Sin defectos abiertos que yo haya visto.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
