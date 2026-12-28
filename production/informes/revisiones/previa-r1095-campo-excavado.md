@@ -3,10 +3,26 @@
 Revisión independiente (`r1096-revision-campo`), 2026-12-28, sobre `main...aac4a785b`. Leído todo el código y los tests nuevos. S1, M1, M2 y m1 están comprobados con sondas desechables sobre una copia temporal de la rama, en Release. No he repetido la batería.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
-Deuda solucionable pendiente: 5
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 1
 
-Son los cinco hallazgos de abajo: 1 serio, 2 medios y 2 menores. Todos caben en la rama.
+Repaso de los arreglos (`aac4a785b..75231cf7a`, 2026-12-28): S1, M1, M2, m1 y m2 están cerrados. El arreglo de M2 trae un defecto nuevo, M3.
+
+## Repaso de los arreglos
+**M3 (medio, abierto). Los trozos sin nada excavado gastan el tope y retrasan los que sí lo tienen** (`UndugGround.cs`, `Enqueue`, `RefillPending`, `StaleChunks`).
+- **Causa:** se encola todo trozo cuyo relieve, sustrato o hierba ha cambiado, y sus vecinos, tenga o no casillas excavadas. Cada uno cuenta para el tope aunque `Refill` no haga nada, y la cola va por orden de llegada.
+- **Comprobado con una sonda:** mapa de 16 trozos y tope 1; cambia la hierba en todos y después se excava una zanja en los trozos 0 y 1. Tarda 16 llamadas en rellenarse; bastaban 2.
+- **En el juego:** un mapa de 4 km tiene 16 384 trozos. Si el cierre del día cambia la hierba de todos, con un tope de 8 son 2 048 llamadas, unos 34 s a 60 fotogramas por segundo. Durante ese tiempo una zanja nueva sigue sin relleno (calculado, no medido).
+- **Arreglo:** encolar solo los trozos con casillas en `_listedByChunk` o con valores en `_values` (estos, para borrar lo que ya no vale). Test antes: con tope 1, cambia la hierba en todo el mapa, se excava y se rellena en tantas llamadas como trozos tiene la zanja.
+
+**Cerrados:**
+- **S1:** `Take` apunta todas las casillas antes de juzgar. El test nuevo reproduce el escenario y la lista de trozos.
+- **M1:** el corte usa la misma bisectriz que `BevelTo`. Sonda con 60 ejes al azar de tres tramos (giros de hasta 149°, anchos de 2 a 12 m): en 1 555 260 muestras, el signo del campo coincide siempre con los polígonos de `StrokeBand` (tolerancia de 25 mm).
+- **M2:** el tope y la cola funcionan y lo pendiente sale en las llamadas siguientes; queda M3.
+- **m1:** comentario corregido y test con dos fondos. **m2:** dos tests, uno por rama.
+- **Filtro:** `comprobar-historia -Rama`, sin problemas; `comprobar-deuda -Rama`, solo la CARPETA ajena TD-479. Cada arreglo de comportamiento tiene su test en un commit anterior. No he repetido la batería ni he pasado `comprobar-antes-de-revisar`; la ficha tampoco dice que se haya pasado tras los arreglos.
+
+Lo que sigue es la primera revisión, sobre `aac4a785b`; sus números de línea son de ese commit.
 
 ## Serio
 **S1. Cualquier excavación, aunque sea lejos, hace que vuelvan a valer formas anuladas** (`DugField.cs:60-72`, `:179`, `:195-196`).
