@@ -325,6 +325,7 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | acciones de la herramienta de terreno: excavar / rellenar / muro (088a) | `terrain_excavate` / `terrain_fill` / `terrain_wall` | T |
 | acciones de paso de altura: subir / bajar (088a) | `height_step_up` / `height_step_down` | T |
 | acciones de ancho de trazo: rueda / subir / bajar (088a) | `stroke_width_wheel` / `stroke_width_up` / `stroke_width_down` | T |
+| acción de cancelar el último encargo de la herramienta (088d3b3) | `cancel_last_order` | T |
 | `altura_max_shaduf_m` (de obras hidráulicas) | `max_shaduf_lift_height_m` | E |
 | `altura_vertido_m` (de obras hidráulicas) | `discharge_height_m` | E |
 | `margen_propuesta_pasarela_m` | `footbridge_proposal_margin_m` | T |

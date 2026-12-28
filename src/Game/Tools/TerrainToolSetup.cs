@@ -19,8 +19,8 @@ namespace TheGrass.Game.Tools;
 /// <param name="Ground">The relief the plan is drawn on.</param>
 /// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
 /// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley.</param>
-/// <param name="Resolver">Resolves the keys of height and width with the profile of the active sub-tool.</param>
-/// <param name="Dialog">While it is open no key changes the trench or the level (camera and controls, rule 15).</param>
+/// <param name="Resolver">Resolves the keys of the tool with the profile of the active sub-tool.</param>
+/// <param name="Dialog">While it is open no key changes the plan or cancels an order (camera and controls, rule 15).</param>
 /// <param name="Feed">Carries the plan to its evaluation and its confirmation.</param>
 /// <param name="Panel">The panel of the tools, shared with the roads.</param>
 /// <param name="Look">How the plan looks, as data/ says.</param>

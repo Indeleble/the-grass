@@ -10,13 +10,15 @@ namespace TheGrass.Game.Tools;
 
 /// <summary>
 /// The terrain tool in the valley while it excavates, fills or raises a wall (stories 088c, 089b and 088d3b1): forwards the click and the Enter
-/// key to <see cref="RoadToolInput"/>, its other keys to <see cref="TerrainToolKeys"/>, draws what
+/// key to <see cref="RoadToolInput"/>, the key that cancels the last order to <see cref="TerrainToolFeed.Cancel"/> and
+/// its other keys to <see cref="TerrainToolKeys"/>, draws what
 /// <see cref="TrenchSight"/> and <see cref="WallSight"/> give (also with another tool open, story 096) and, while the
 /// terrain tool rules the panel, writes the state of its plan in it. No rules here.
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
-    // Technical values: the id of behaviour of the wheel, which input gives it is data.
+    // Technical values: the ids of behaviour of the actions, which input gives each is data.
+    private const string CancelOrderAction = "cancel_last_order";
     private const string WidthWheelAction = "stroke_width_wheel";
     private const string WheelInput = "mouse_wheel";
 
@@ -208,7 +210,17 @@ public partial class TerrainToolNode : Node3D
 
     private void OnKeyPressed(KeyPress press)
     {
-        if (!_keys.TextFieldHasFocus && TryResolve(press, InputGesture.Press, out var action))
+        if (_keys.TextFieldHasFocus || !TryResolve(press, InputGesture.Press, out var action))
+        {
+            return;
+        }
+
+        // The order is cancelled whatever the sub-tool; the other keys only change what a sub-tool has.
+        if (action == CancelOrderAction)
+        {
+            _world!.Feed.Cancel();
+        }
+        else
         {
             _world!.Keys.Apply(action);
         }
@@ -218,7 +230,8 @@ public partial class TerrainToolNode : Node3D
     private void OnWheelTurned(float steps, KeyModifiers modifiers, ScreenPoint point)
     {
         var press = new KeyPress(WheelInput, WheelInput, modifiers);
-        if (!TryResolve(press, InputGesture.Wheel, out var action) || action != WidthWheelAction)
+        // With nothing to widen the notches are not saved up for later.
+        if (!_world!.Keys.Listens || !TryResolve(press, InputGesture.Wheel, out var action) || action != WidthWheelAction)
         {
             return;
         }
@@ -234,7 +247,7 @@ public partial class TerrainToolNode : Node3D
     private bool TryResolve(KeyPress press, InputGesture gesture, out string action)
     {
         action = string.Empty;
-        return _world!.Keys.Listens && !_world.Dialog.IsOpen
+        return !_world!.Dialog.IsOpen
             && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out action);
     }
 

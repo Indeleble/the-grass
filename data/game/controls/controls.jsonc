@@ -53,11 +53,11 @@
         { "id": "roads_edit", "contexts": ["global", "camera", "edit"] },
         { "id": "roads_path", "contexts": ["global", "camera"] },
         { "id": "roads_footbridge", "contexts": ["global", "camera"] },
-        { "id": "terrain_level", "contexts": ["global", "camera"] },
+        { "id": "terrain_level", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_excavate", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_fill", "contexts": ["global", "camera", "tools"] },
-        { "id": "terrain_sloped_plane", "contexts": ["global", "camera"] },
-        { "id": "terrain_terrace", "contexts": ["global", "camera"] },
+        { "id": "terrain_sloped_plane", "contexts": ["global", "camera", "tools"] },
+        { "id": "terrain_terrace", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_wall", "contexts": ["global", "camera", "tools"] },
       ],
 
@@ -110,6 +110,8 @@
         { "id": "stroke_width_wheel" },
         { "id": "stroke_width_up" },
         { "id": "stroke_width_down" },
+        // Cancels the last order confirmed with the open tool (herramientas-de-trazado, rules 2 and 8).
+        { "id": "cancel_last_order" },
       ],
 
       "bindings": [
@@ -170,12 +172,13 @@
         { "action": "edit_delete", "context": "edit", "input": "Delete" },
         { "action": "edit_delete", "context": "edit", "input": "Delete", "modifiers": ["shift"] },
 
-        // Tools: a step of height, and the width of the stroke
+        // Tools: a step of height, the width of the stroke and the cancellation of the last order
         { "action": "height_step_up", "context": "tools", "input": "PageUp" },
         { "action": "height_step_down", "context": "tools", "input": "PageDown" },
         { "action": "stroke_width_wheel", "context": "tools", "input": "mouse_wheel", "modifiers": ["ctrl"], "gesture": "wheel" },
         { "action": "stroke_width_up", "context": "tools", "input": "PageUp", "modifiers": ["ctrl"] },
         { "action": "stroke_width_down", "context": "tools", "input": "PageDown", "modifiers": ["ctrl"] },
+        { "action": "cancel_last_order", "context": "tools", "input": "KeyZ", "modifiers": ["ctrl", "shift"] },
       ],
     },
   ],
