@@ -113,6 +113,9 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terrain.Elevation",
     ];
 
+    // What the view reads of the built footbridges it draws (caminos 037): the published pillars, plain values.
+    private static readonly string[] DrawsTheFootbridges = ["TheGrass.Simulation.Roads.FootbridgePier"];
+
     // What the view needs to draw the plan with the pieces of the simulation (herramientas 040, ADR-0016 D4 and
     // ADR-0017 D9): the same pure function the evaluator takes its junctions from, and the values it gives. Named
     // one by one: none of them hands out working state.
@@ -377,7 +380,7 @@ public partial class ArchitectureTests
     private static bool IsNamedByName(string name) =>
         IsViewName(name) || DrivesTheRunner.Contains(name) || MountsTheCapture.Contains(name)
         || ConfirmsARoadsPlan.Contains(name) || ConfirmsATerraformingPlan.Contains(name)
-        || DrawsThePieces.Contains(name) || DrawsTheBuiltWalls.Contains(name)
+        || DrawsThePieces.Contains(name) || DrawsTheBuiltWalls.Contains(name) || DrawsTheFootbridges.Contains(name)
         || name.StartsWith(SharedGeometry, StringComparison.Ordinal)
         || name.StartsWith(PlanPreview, StringComparison.Ordinal);
 
