@@ -50,7 +50,7 @@ public class ToolSelectorTests
     [InlineData(SubTool.Draw, true)]
     [InlineData(SubTool.Edit, true)]
     [InlineData(SubTool.Path, false)]
-    [InlineData(SubTool.Footbridge, false)]
+    [InlineData(SubTool.Footbridge, true)]
     [InlineData(SubTool.Level, false)]
     [InlineData(SubTool.Excavate, true)]
     [InlineData(SubTool.Fill, true)]

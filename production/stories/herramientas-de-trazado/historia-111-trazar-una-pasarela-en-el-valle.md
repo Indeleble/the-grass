@@ -1,7 +1,7 @@
 # Historia 111: Trazar una pasarela en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1089-pasarela-trazar
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 11; caminos, regla 9 · **ADR**: ADR-0011 (aprobado)
 
@@ -23,7 +23,13 @@ Sin guías de alineación en Pasarela (fila PA1 de la épica): quedan para cuand
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; captura.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~FootbridgeDrawInputTests|FullyQualifiedName~ToolSelectorTests"`.
+- Antes de tocar nada: 17 fallan, 33 pasan; `SelectSubTool(4)` da falso (`Assert.True() Failure … Actual: False`), la pasarela no se podía elegir.
+- Con solo la fila de `ToolSelector` abierta (para ver los criterios, sin commit): 15 fallan, 35 pasan:
+  - `TwoClicks_…`, `AClickOnTheEndOfAFootbridge_…`, `AThirdClick_…`, `WithCurvesChosenInDraw_AFootbridgeIsStillStraight`: el clic no hace nada con Pasarela.
+  - `TheMagnet_EngagesWithTheFootbridge`: `Expected: typeof(MagnetMark) Actual: null`.
+  - `WithTheFootbridge_AClickOnTheEndOfARoad_…`: `Expected: 2 Actual: 1` trazos.
+  - `BaseData_TheFootbridgeProfile_HasTheKeysOfTheMagnet`: `Not found: "draw"` en `["global", "camera"]`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
