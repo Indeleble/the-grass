@@ -1,7 +1,7 @@
 # Historia 029d-2: Pasarela: los acopios y edificios como obstáculos, en el comando y en la vista previa
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 029d-1)
+> **Estado**: Lista
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: M
 > **Origen**: [029d](historia-029d-pasarela-reglas-y-obstaculos-del-plano.md), partida el 2026-12-25. La ficha original no contaba `BuildRoadHandler` (crea sus lectores sin obstáculos) ni `CaptureReaders` (la vista previa vería otra cosa que el comando).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D7 y D8 (aprobado)
