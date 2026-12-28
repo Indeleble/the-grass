@@ -255,7 +255,11 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
 
     private RoadPlanSection SectionOf(PlanStroke drawn, Stroke side) =>
         drawn.Footbridge is { } ends && Footbridge is { } type
-            ? new(SetsHeights ? AtItsHeights(side, drawn, ends) : side, type.WidthMm, type.TypeId, RoadProfileMode.FollowTerrain)
+            ? new(
+                SetsHeights ? AtItsHeights(side, drawn, ends) : side,
+                type.WidthMm,
+                type.TypeId,
+                RoadProfileMode.FollowTerrain)
             : new(side, widthMm, typeId, RoadProfileMode.FollowTerrain);
 
     // Only the ends of the stroke have a height of their own: the simulation ramps the deck between them.

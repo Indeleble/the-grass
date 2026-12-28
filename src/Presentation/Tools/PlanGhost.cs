@@ -250,7 +250,8 @@ internal sealed record PlanCut(
     /// </summary>
     public ImmutableArray<SectionSource> Sections { get; init; }
 
-    // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table, as the controller does]
+    // [PREGUNTA: aplicada la recomendada — the tool draws its roads with the first type of the table,
+    // at its minimum width, until the tools offer the types]
     public static RoadPlanAssembler AssemblerOf(IRoadRulesReader rules, bool setsHeights = true) =>
         new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0))
         {
