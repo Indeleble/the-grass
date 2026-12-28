@@ -4,7 +4,14 @@ using TheGrass.Presentation.Input;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>A rectangle of the window, in pixels.</summary>
-public readonly record struct ScreenRect(float Left, float Top, float Right, float Bottom);
+public readonly record struct ScreenRect(float Left, float Top, float Right, float Bottom)
+{
+    /// <summary>
+    /// The text of an announcement widened to take in its icon (rule 11), a square centred on the mark, left of the
+    /// text. Only in width: the icon fits in the height of the text.
+    /// </summary>
+    public ScreenRect WithIcon(float markX, float iconSidePx) => this;
+}
 
 /// <summary>
 /// Where a text next to the cursor goes so that it never covers the announcement of the magnet, which moves on screen

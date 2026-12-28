@@ -92,6 +92,17 @@ public class CursorTextPlacementTests
         AssertClearAndWhole(placed, announcement);
     }
 
+    // The icon is centred on the mark, left of where the text starts.
+    [Fact]
+    public void TheAnnouncementReachesTheLeftEdgeOfItsIcon()
+    {
+        var text = new ScreenRect(882, 707, 1132, 767);
+
+        var announcement = text.WithIcon(markX: 854, iconSidePx: 46);
+
+        Assert.Equal(text with { Left = 831 }, announcement);
+    }
+
     // Never at the top of the window, where the clock is.
     [Theory]
     [InlineData(0, 1079)]
