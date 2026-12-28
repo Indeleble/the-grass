@@ -213,8 +213,11 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // no longer a point of the stroke and its anchor goes with it.
     private IEnumerable<SidePart> RoundedRun(PlanStroke stroke, int first, int last)
     {
-        var count = last - first + 1;
-        if (StraightStroke.Round([.. stroke.Points.Skip(first).Take(count)], widthMm, limits) is not { } fitted)
+        // Two straight halves of a curve leave their join inside the run, where it would pass for a click.
+        var points = Enumerable.Range(first, last - first + 1)
+            .Where(i => i == first || i == last || stroke.Spans[i - 1].Join != CurveJoin.AtEnd)
+            .Select(i => stroke.Points[i]);
+        if (StraightStroke.Round([.. points], widthMm, limits) is not { } fitted)
         {
             return [];
         }
