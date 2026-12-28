@@ -64,7 +64,7 @@ internal static class CoreCases
 
     // Cell by cell: 0.25 mm where the substeps are enough for the water that comes. Where they are not, the water
     // sloshes on both solvers and a rounding of one unit grows: the first rain on dry ground, planned with 23
-    // substeps for a sheet that ends 17 cm deep, and the last films. There, the 5 mm of CalmUnits.
+    // substeps for a sheet that ends 20 cm deep, and the last films. There, the 5 mm of CalmUnits.
     private const int CloseUnits = CoreValley.UnitsPerMetre / 4_000;
     private const int FirstDeepStep = 2;
     private const int LastDeepStep = 23;
