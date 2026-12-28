@@ -8,6 +8,7 @@ using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.Session;
 using TheGrass.Simulation.Tests.Water;
+using TheGrass.Simulation.Time;
 using TheGrass.Simulation.Vegetation;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -158,6 +159,8 @@ public sealed class MvpScenariosTests(ITestOutputHelper output)
         output.WriteLine(Invariant(
             $"channel of {channelCells} cells: depth {TestRiver.DepthM(river.Spring):0.000} m in spring and {TestRiver.DepthM(river.Summer):0.000} m in summer"));
         output.WriteLine(Invariant(
+            $"overflow of one bank: {OverflowM(river.Spring, channelCells)} m in spring and {OverflowM(river.Summer, channelCells)} m in summer"));
+        output.WriteLine(Invariant(
             $"green strip of one bank: {spring} m at the end of spring, {summer} m at the end of summer"));
         output.WriteLine(Invariant(
             $"greenest cell of that bank at the end of summer: {GreenestOfTheBank(plot, channelCells):0.000}"));
@@ -171,6 +174,15 @@ public sealed class MvpScenariosTests(ITestOutputHelper output)
 
     private static double GreenestOfTheBank(GrassPlot plot, int channelCells) =>
         BankColumns(channelCells).Max(x => plot.Cover(x, TestRiver.MeasuredRow));
+
+    // Water that can be seen on the measured bank, out of the channel.
+    private static double OverflowM(int[] water, int channelCells)
+    {
+        var visible = CellWaterStates.VisibleUnits(GrassPlot.Hydrology.Surface.VisibleMinDepthM);
+        var row = TestRiver.MeasuredRow * TestRiver.Shape.WidthCells;
+
+        return CellM * BankColumns(channelCells).Count(x => water[row + x] >= visible);
+    }
 
     private static IEnumerable<int> BankColumns(int channelCells)
     {
@@ -382,12 +394,16 @@ internal sealed class TestRiver
 
     public static TestRiver Of(int channelCells) => channelCells == 1 ? OneCell.Value : TwoCells.Value;
 
+    /// <param name="baseM3PerS">A flow of data/: the game brings it in times the calendar factor.</param>
     public static void Flow(
-        WaterTestValley valley, Ratio m3PerS, CellIndex[] inlets, CellIndex[] outlets, int steps)
+        WaterTestValley valley, Ratio baseM3PerS, CellIndex[] inlets, CellIndex[] outlets, int steps)
     {
+        var time = SessionBase.TableOf<WorldTimeParameters>(SessionFixture.Content).Get(0);
+        var factor = new TheGrass.Simulation.Time.Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay).Factor;
+
         // A cubic metre is 10,000 units of water.
-        var units = (int)(m3PerS.Numerator * WaterTestValley.Parameters.StepSeconds * 10_000
-            / m3PerS.Denominator / inlets.Length);
+        var units = (int)(baseM3PerS.Numerator * factor.Numerator * WaterTestValley.Parameters.StepSeconds * 10_000
+            / (baseM3PerS.Denominator * factor.Denominator) / inlets.Length);
         var input = new WaterStepInput
         {
             RiverInflows = [.. inlets.Select(cell => new WaterDeposit(cell, units))],
