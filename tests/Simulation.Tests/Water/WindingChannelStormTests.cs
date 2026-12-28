@@ -8,7 +8,7 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
-/// Story hidrologia 059 (CA-H059-7): the θ diffusion calms still water without holding back the one that runs. A
+/// Story hidrologia 059 (CA-H059-4): the θ diffusion calms still water without holding back the one that runs. A
 /// storm on a small valley leaves by a winding channel as it does with the same cells and no diffusion.
 /// </summary>
 public sealed class WindingChannelStormTests

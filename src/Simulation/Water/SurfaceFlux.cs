@@ -55,7 +55,7 @@ internal static class FaceCarry
 
 /// <summary>
 /// The local-inertial face of de Almeida and Bates with integer transport (agua-nucleo §3), with the θ diffusion
-/// of the note of 2026-12-04 in ADR-0001. A positive flow goes from the first side to the second.
+/// of the notes of 2026-12-04 and 2026-12-28 in ADR-0001. A positive flow goes from the first side to the second.
 /// </summary>
 internal sealed class SurfaceFlux
 {
