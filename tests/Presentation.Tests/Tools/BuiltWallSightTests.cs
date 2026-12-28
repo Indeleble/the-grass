@@ -37,18 +37,35 @@ public class BuiltWallSightTests
     [Fact]
     public void TakeDrawing_NoWalls_GivesNothing() => Assert.Null(_sight.TakeDrawing());
 
-    // CA-H088d4b-1: the profile and the ground of the elevation before it, with the foot a little into the ground.
+    // CA-H088d4b-1: the profile and the ground of the elevation before it, with the foot under the lowest of the cell
+    // centres around each point, on both sides of a line of centres, and a little more.
     [Fact]
     public void TakeDrawing_AWallOnASlope_IsTheProfileOfItsLineWithTheFootSunk()
     {
-        _walls.Take([Wall(Stretch(1_000, 3_000, 9_000, 3_000))]);
+        _walls.Take([Wall(Stretch(3_000, 3_000, 9_000, 3_000))]);
 
         var drawing = _sight.TakeDrawing()!.Value;
 
-        var profile = WallProfile.Sample([new Mm2(1_000, 3_000), new Mm2(9_000, 3_000)], CrownUnits, Ground());
-        var expected = profile.SelectMany(run => run.Stations).Select(s => s with { GroundM = s.GroundM - SinkM });
+        var profile = WallProfile.Sample([new Mm2(3_000, 3_000), new Mm2(9_000, 3_000)], CrownUnits, Ground());
+        // The centres are at the odd metres: the last one before the point, not the one under it.
+        var expected = profile.SelectMany(run => run.Stations).Select(
+            s => s with { GroundM = (((2 * MathF.Ceiling((s.Metres.X - 1) / 2)) - 1) * 0.5f) - SinkM });
         Assert.Equal(expected, Assert.Single(drawing));
         Assert.All(drawing[0], station => Assert.Equal(12.5f, station.CrownM));
+    }
+
+    // CA-H088d4b-1 and 4: the ground is drawn with triangles between cell centres, which can pass under the
+    // bilinear height. Three centres of the square are at 0 m and one at 2 m.
+    [Fact]
+    public void TakeDrawing_AWallAcrossASquareWithOneHighCentre_HasItsFootUnderTheThreeLowOnes()
+    {
+        static float Rise(float metres) => Math.Clamp((metres - 71f) / 2f, 0f, 1f);
+        _height = point => 2f * Rise(point.X) * Rise(point.Z);
+        _walls.Take([Wall(Stretch(71_400, 71_400, 72_800, 72_600))]);
+
+        var drawing = _sight.TakeDrawing()!.Value;
+
+        Assert.All(Assert.Single(drawing), station => Assert.True(station.GroundM <= 0f, $"{station}"));
     }
 
     // CA-H088d4b-3
