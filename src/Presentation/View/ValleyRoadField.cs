@@ -13,6 +13,7 @@ public sealed class ValleyRoadField
     private readonly RoadFieldTracker _tracker;
     private readonly RoadFieldUploadPump _pump;
     private readonly IRoadFieldTarget _target;
+    private readonly int? _footbridgeTypeId;
     private PublishedRoadNetwork? _last;
     private IReadOnlyList<RoadFieldSection> _drawn = [];
 
@@ -24,7 +25,7 @@ public sealed class ValleyRoadField
         var (chunksX, chunksZ) = (layout.WidthCells / layout.ChunkSideCells, layout.HeightCells / layout.ChunkSideCells);
         _tracker = new RoadFieldTracker(settings, chunksX, chunksZ);
         _pump = new RoadFieldUploadPump(settings, chunksX, chunksZ, tilesPerFrameMax);
-        _target = target;
+        (_target, _footbridgeTypeId) = (target, footbridgeTypeId);
     }
 
     /// <summary>The last network taken, null before the first one.</summary>
@@ -41,7 +42,7 @@ public sealed class ValleyRoadField
         }
 
         _last = network;
-        _drawn = RoadFieldSection.DrawnIn(network);
+        _drawn = RoadFieldSection.DrawnIn(network, _footbridgeTypeId);
         _pump.Mark(_tracker.Update(_drawn));
         return true;
     }

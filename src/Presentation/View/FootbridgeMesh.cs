@@ -36,13 +36,14 @@ public static class FootbridgeMesh
         return
         [
             .. network.Sections
-                .Where(section => section.TypeId == footbridgeTypeId && IsStanding(section.State))
+                .Where(section => section.TypeId == footbridgeTypeId && IsStanding(section))
                 .Select(section => MeshOf(network, section, shape, groundHeightM)),
         ];
     }
 
-    private static bool IsStanding(PublishedRoadSectionState state) =>
-        state is PublishedRoadSectionState.Built or PublishedRoadSectionState.Cut;
+    // What the field would paint as a built road: also one being replaced or dismantled, which is still there.
+    private static bool IsStanding(PublishedRoadSection section) =>
+        RoadFieldSection.KindOf(section.State, section.HasStarted) == RoadFieldKind.Built;
 
     private static FootbridgeSectionMesh MeshOf(
         PublishedRoadNetwork network, PublishedRoadSection section, FootbridgeShape shape,
