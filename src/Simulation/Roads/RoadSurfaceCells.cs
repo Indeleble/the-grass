@@ -14,10 +14,17 @@ public interface IRoadSurfaceReader
     bool CoversGround(CellIndex cell);
 }
 
-/// <summary>Which sections are footbridges. The network does not keep it yet (caminos 010d).</summary>
+/// <summary>Which sections are footbridges.</summary>
 public interface IRoadDecks
 {
     bool IsFootbridge(RoadSectionId id);
+}
+
+/// <summary>The footbridges of the network are the sections of the footbridge road type, so nothing is kept for
+/// them.</summary>
+public sealed class RoadDecksByType(RoadNetwork network, IRoadRulesReader rules) : IRoadDecks
+{
+    public bool IsFootbridge(RoadSectionId id) => network.Section(id).TypeId == rules.Footbridge?.TypeId;
 }
 
 /// <summary>

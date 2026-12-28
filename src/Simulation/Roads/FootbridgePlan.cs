@@ -133,6 +133,9 @@ internal sealed partial class RoadPlanChecks
 
     public bool IsFootbridge(int section) => _plan.Sections[section].IsDeck;
 
+    /// <summary>The mode a section is built with: that of the plan, except for a footbridge (rule 9).</summary>
+    public RoadProfileMode ProfileModeOf(int section) => _plan.Sections[section].ProfileMode;
+
     /// <summary>The pillars of a footbridge; none for any other section.</summary>
     public ImmutableArray<FootbridgePier> PiersOf(int section) => IsFootbridge(section)
         ? PiersAlong(_topology[section].Axis.AsSpan(), OnTheOtherLevel(section))

@@ -162,7 +162,7 @@ public sealed class BuildRoadHandler(
             var drawn = command.Sections[section];
             sections.Add(new(
                 road, new(planned.Nodes[piece.From.Identity].Id), new(planned.Nodes[piece.To.Identity].Id), drawn.TypeId,
-                planned.Checks.WidthOf(section), drawn.PlanMode, drawn.ProfileMode,
+                planned.Checks.WidthOf(section), drawn.PlanMode, planned.Checks.ProfileModeOf(section),
                 StrokeOf(planned.Plan.Sections[section].Stroke, piece.Axis)));
         }
 
