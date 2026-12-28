@@ -17,7 +17,8 @@ namespace TheGrass.Simulation.Roads;
 /// The result value is the id of the road, or zero for a plan that only reuses roads.
 /// </summary>
 public sealed class BuildRoadHandler(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules,
+    IRoadObstacleReader? obstacles = null)
     : ICommandHandler<BuildRoadCommand>
 {
     // Technical value: past every node of the network, for the nodes of a plan that is not applied yet.
@@ -28,7 +29,7 @@ public sealed class BuildRoadHandler(
 
     public CommandResult Validate(in BuildRoadCommand command, in CommandContext context)
     {
-        if (command.Sections.Any(section => section.TypeId >= rules.Types.Length))
+        if (!command.Sections.All(section => CanBeJudged(section.TypeId)))
         {
             return Rejected(BuildRoadRejections.UnknownType);
         }
@@ -62,6 +63,7 @@ public sealed class BuildRoadHandler(
             return 0;
         }
 
+        var piers = pieces.ConvertAll(planned => checks.PiersOf(planned.Section));
         var nodes = NodesOf(pieces, (stop, height) => network.AddNode(stop.Position, height).Value);
         var requests = RequestsOf(pieces, nodes);
         var asked = AskedOf(requests, pieces);
@@ -69,13 +71,19 @@ public sealed class BuildRoadHandler(
         var built = BuiltBy(command, new(plan, checks, pieces, nodes), requests, [], road);
         var beside = BesideOf(requests, asked, built)!;
         ReplaceOrders(requests, built, beside);
-        foreach (var (section, request) in built.Road.Zip(asked))
+        foreach (var ((section, request), under) in built.Road.Zip(asked).Zip(piers))
         {
-            Order(network.AddSection(section), request with { Group = new(road.Value) });
+            var id = network.AddSection(section);
+            network.RememberPiers(id, under.AsSpan());
+            Order(id, request with { Group = new(road.Value) });
         }
 
         return road.Value;
     }
+
+    // Without the rules of the footbridges, one of theirs would be built and saved as a road on the ground.
+    private bool CanBeJudged(int typeId) =>
+        typeId < rules.Types.Length && (rules.Footbridge is not null || !rules.Types[typeId].IsFootbridge);
 
     // What the preview cannot see of the roads the plan cuts or joins before their works begin: how far their orders are,
     // and whether those that take their place fit with the new ones.
@@ -126,7 +134,7 @@ public sealed class BuildRoadHandler(
         var asBuilt = new NetworkAsBuilt(network, built);
         List<RoadSection> sections =
             [.. requests.CutsNotStarted.SelectMany(asBuilt.PartsOf), .. requests.Joined.Select(network.Section)];
-        if (new RoadSectionsAgain(network, orders, terrain, rules, asBuilt).RequestsInPlaceOf(requests.GivenUp, sections)
+        if (new RoadSectionsAgain(network, orders, terrain, rules, asBuilt, obstacles).RequestsInPlaceOf(requests.GivenUp, sections)
             is { } again && CanReplace(again))
         {
             return again;
@@ -154,7 +162,7 @@ public sealed class BuildRoadHandler(
             var drawn = command.Sections[section];
             sections.Add(new(
                 road, new(planned.Nodes[piece.From.Identity].Id), new(planned.Nodes[piece.To.Identity].Id), drawn.TypeId,
-                planned.Checks.WidthOf(section), drawn.PlanMode, drawn.ProfileMode,
+                planned.Checks.WidthOf(section), drawn.PlanMode, planned.Checks.ProfileModeOf(section),
                 StrokeOf(planned.Plan.Sections[section].Stroke, piece.Axis)));
         }
 
@@ -189,7 +197,7 @@ public sealed class BuildRoadHandler(
         return new(points, new Primitive[axis.Length - 1]);
     }
 
-    private RoadStateReaders Readers() => new(network, terrain, orders);
+    private RoadStateReaders Readers() => new(network, terrain, orders, obstacles);
 
     // An anchored end names something of the network that may have gone since the player saw it.
     private bool AnchorsStand(BuildRoadSection section) =>

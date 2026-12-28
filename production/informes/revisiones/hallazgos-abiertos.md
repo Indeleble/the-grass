@@ -110,7 +110,7 @@ Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 
 | M2 | Dividir un tramo que sigue el terreno pone el nodo a cota lineal, fuera del perfil (`EditRoadHandlers.cs:262,280-293`; TD-480) | medio | caminos 031 | Cerrado por 031 (integrada 2026-12-19; hash sin cambio: la partida inicial no divide tramos; TD-480 cerrada, TD-481 sigue abierta) |
 | m5, m6, m8 | Carga de la red sin validar; `RemoveSection` sin uso; separación al dividir | menor | caminos 032 (limpieza) | Abierto (Lista) |
 | m4 | `ChangedThisStep` no siempre ascendente | menor (latente) | criterio CA-H029e-R1 | Abierto (criterio escrito) |
-| m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | Abierto (criterios escritos) |
+| m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | m7 cerrado (029c-3, 2026-12-28); m9 abierto (criterio en 010d-2) |
 | m2, m3 | Coste por paso de `RoadWorkProcess` y `RoadFootprints.At` | menor | terraformación 023, CA-COSTE-R1 (medir antes de tocar) | Abierto (criterio escrito). La parte de `At` que describía el tramo para responder sí o no, resuelta en herramientas 146 (`IsRoad`) |
 | m1 | Deuda colgada de historias cerradas: reapuntar TD-465, 466, 477, 480, 496; cerrar TD-468 | contabilidad | la principal, registro de deuda | Cerrado (r856: TD-466, 468, 477, 480 y 496 cerradas; TD-465 reescrita, con caminos 035) |
 | m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | decidido por el usuario (2026-12-19): la herramienta reajusta la curva antes de enviar el comando; se recoge en la historia de la herramienta de mover nodo | Decidido, falta historia (r856: fila propuesta para la épica herramientas-de-trazado, reclamada por r847) |
@@ -336,7 +336,7 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | J1 | serio | Lo confirmado no se ve como camino: solo manchas de la obra | render 023c | Cerrado (2026-12-25, r810) |
 | J2 | medio | Dos planos en cola que se cruzan: el segundo se rechaza con «el terreno cambió» | herramientas 114, 115, 116, 119 | Parcial (2026-12-25): 119 y 116 integradas; faltan 114 y 115 |
 | J3 | medio | Un anillo con curvas da «necesita al menos tres nodos» | herramientas 079b (rama r691) | Cerrado en geometría; falta la 079b (2026-12-25) |
-| J4 | por confirmar | Zanja lejos del río con agua (captura del usuario); no reproducido en tres intentos | sin ficha | Abierto |
+| J4 | serio | Zanjas sin conexión con el río se llenan de agua (usuario, 2026-12-25 y 2026-12-28). Causa hallada: la difusión θ del solver frena el río en los recodos y lo sube a sus orillas; la película (< 5 cm, no se dibuja) acaba en las zanjas | hidrología 059 (rama `sesion/r1065-zanja-con-agua`; Bloqueada: el arreglo cambia ADR-0001 y espera al usuario) | Abierto |
 | J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Caminos cerrado (2026-12-25, 018b-2b-3); falta zanja (117) |
 
 ## Borrado de caminos (r864, 2026-12-26)
@@ -353,3 +353,11 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 |---|---|---|---|---|
 | Z1 | medio (sin reproducir) | `TrenchSight.Refresh()` solo se llama al cambiar de idioma: si una obra cambia el terreno con el plano de zanja y el cursor quietos, la banda conservaría el suelo anterior (visto en el código, sin probar en el juego) | Herramientas 088d3b2: probar en el juego y, si se confirma, arreglar en la misma rama | Cerrado (2026-12-28: confirmado leyendo y arreglado en la 088d3b2; se mirará en el juego) |
 | Z2 | medio (leído, sin probar) | Caminos: el fantasma con un solo punto y el plano pendiente con otra herramienta abierta no se rehacen al cambiar el suelo (previa r1058-088d3b2) | Herramientas 154 | Abierto |
+
+## Pasarela del MVP (r1076, 2026-12-28)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| P1 | medio | Nada impide colocar un acopio bajo una pasarela ya hecha: ningún código de producción responde `StockpileObstacle.Footbridge` (regla 5 de terraformación) | montaje 048 | Abierto |
+| P2 | medio | Montaje 031a no comprueba en la partida que mover un nodo sobre un acopio se rechace | Criterio a añadir en montaje 031a | Cerrado (031a, 2026-12-28) |
+| P3 | menor | Edificios: la hierba y la pasarela pueden leer dos fuentes distintas (`SessionVegetation.BuildingsOnCells` usa el puerto de acopios) | Montaje 031a decide qué puerto usa | Cerrado (031a: decidido, los lee la historia de edificios) |

@@ -42,6 +42,15 @@ internal static class PlanMarkBuilder
         [RoadPlanReasons.UnfinishedRoad] = new("tools.reason.unfinished_road"),
         [RoadPlanReasons.RoadBeingReplaced] = new("tools.reason.road_being_replaced"),
         [RoadPlanReasons.OffMap] = new("tools.reason.off_map"),
+        [FootbridgePlan.DeckClearance] = new("tools.reason.deck_clearance"),
+        [FootbridgePlan.SpanOverRoad] = new("tools.reason.span_over_road"),
+        [FootbridgePlan.PierOnRoad] = new("tools.reason.pier_on_road"),
+        [FootbridgePlan.CrossesPier] = new("tools.reason.crosses_pier"),
+        [FootbridgePlan.DeckOverBuilding] = new("tools.reason.deck_over_building"),
+        [FootbridgePlan.DeckOverStockpile] = new("tools.reason.deck_over_stockpile"),
+        [FootbridgePlan.JunctionOnDeck] = new("tools.reason.junction_on_crossing"),
+        [FootbridgePlan.PillarTooTall] = new("tools.reason.pillar_height"),
+        [FootbridgePlan.DeckCutsTerrain] = new("tools.reason.deck_cuts_terrain"),
     };
 
     // A stroke with fewer than two points draws no road and is no part of the plan.

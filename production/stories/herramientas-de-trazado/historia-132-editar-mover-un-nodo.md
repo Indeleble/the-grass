@@ -14,6 +14,7 @@ La decisión del 2026-12-19 («la herramienta reajusta la curva antes de enviar 
 - [ ] CA-H132-3 (r357 m10): si con esas flechas un arco baja del radio mínimo de su tipo, la vista previa lo marca no construible con su motivo y no se envía nada.
 - [ ] CA-H132-4: lo confirmado es un `MoveNodeCommand` con la huella de la vista previa que vio el jugador; el dueño lo acepta sin `ResultChanged` si nada cambió.
 - [ ] CA-H132-5: soltar el nodo enganchado a otro camino lo une a él, y un nodo suelto enganchado a otro suelto los reúne; a uno que no es suelto se rechaza (`destino_no_suelto`) (regla 15).
+- [ ] CA-H132-6 (previa r1079): mover el nodo de una pasarela terminada o cortada, o de un tramo que se está sustituyendo o desmantelando, sale no construible con su motivo en la vista previa, y no se envía la orden.
 
 ## Qué la bloquea
 1. **Las ediciones se acumulan en el plano** (regla 15) y `RoadPlan` solo lleva tramos: la 133 solo resuelve los borrados.

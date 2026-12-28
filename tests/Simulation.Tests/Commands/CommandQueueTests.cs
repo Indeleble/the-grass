@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using Xunit;
 
@@ -52,6 +52,36 @@ public class CommandQueueTests
         game.System("roads").Emit(new Reenter(StepK));
 
         Assert.Throws<InvalidOperationException>(() => game.Queue.ApplyPending(StepK));
+    }
+
+    [Fact]
+    public void ApplyPending_AfterAHandlerThrew_SaysSoAndKeepsWhatItThrew()
+    {
+        var game = new FakeGame();
+        game.System("roads").Emit(new Broken(1));
+        var thrown = Assert.Throws<InvalidTimeZoneException>(() => game.Queue.ApplyPending(StepK));
+
+        var later = Assert.Throws<InvalidOperationException>(() => game.Queue.ApplyPending(StepK + 1));
+
+        Assert.Same(thrown, later.InnerException);
+        Assert.DoesNotContain("within another", later.Message, StringComparison.Ordinal);
+    }
+
+    // The creation of a game applies commands before any step has started (ADR-0024 D2).
+    [Fact]
+    public void ApplyWithoutAStep_LeavesThePlayersOrdersForTheFirstStep()
+    {
+        var game = new FakeGame();
+        game.Queue.PlayerInbox.Submit(new Note(1));
+        game.System("roads").Emit(new Note(2));
+
+        Assert.True(PendingCommandApplier.Apply(game.Queue, 0, () => { }));
+
+        Assert.Equal(["note 2"], game.Log());
+        Assert.Equal(1, game.Queue.PlayerInbox.QueuedCount);
+        game.Queue.ApplyPending(1);
+        Assert.Equal(["note 2", "note 1"], game.Log());
+        Assert.Equal(1, Assert.Single(game.Queue.OrderLog.Orders).Step);
     }
 
     [Fact]
@@ -258,7 +288,7 @@ public class CommandQueueTests
     {
         var game = new FakeGame();
         var roads = game.System("roads");
-        SetLastSequence(roads, long.MaxValue - 1);
+        ((CommandSink)roads).RestoreCount(long.MaxValue - 1);
 
         Assert.Equal(long.MaxValue, roads.Emit(new Note(1)).Sequence);
         Assert.Throws<OverflowException>(() => roads.Emit(new Note(2)));
@@ -276,17 +306,21 @@ public class CommandQueueTests
     }
 
     [Fact]
+    public void RequireHandlers_WithATypeThatHasNone_ThrowsNamingOnlyIt()
+    {
+        var error = Assert.Throws<InvalidOperationException>(new FakeGame().Queue.RequireHandlers);
+
+        Assert.Contains("'journal.orphan'", error.Message, StringComparison.Ordinal);
+        Assert.Equal(1, error.Message.Count(letter => letter == '\'') / 2);
+    }
+
+    [Fact]
     public void RegisterHandler_UnregisteredType_Throws()
     {
         var queue = new CommandQueue(new CommandTypeRegistry(), new EmitterTable([], []));
 
         Assert.Throws<KeyNotFoundException>(() => queue.RegisterHandler<Note>(new FakeGame()));
     }
-
-    // Reflection, because restoring a saved counter belongs to the save story (comandos 014).
-    private static void SetLastSequence(ICommandSink sink, long value) =>
-        sink.GetType().GetField("_lastSequence", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .SetValue(sink, value);
 
     private sealed class FakeOwner;
 
@@ -300,6 +334,8 @@ public class CommandQueueTests
 
     private readonly record struct Reenter(long Step) : ICommand<FakeOwner>;
 
+    private readonly record struct Broken(int Value) : ICommand<FakeOwner>;
+
     private readonly record struct RemoveNode(int Node) : ICommand<FakeOwner>;
 
     private readonly record struct ConnectPath(int Node) : ICommand<FakeOwner>;
@@ -312,17 +348,19 @@ public class CommandQueueTests
         ICommandHandler<Birth>,
         ICommandHandler<Countdown>,
         ICommandHandler<Reenter>,
+        ICommandHandler<Broken>,
         ICommandHandler<RemoveNode>,
         ICommandHandler<ConnectPath>
     {
         public FakeGame()
         {
             var types = new CommandTypeRegistry();
-            Declare<Note>(types, "journal.note", CommandOrigin.System, CommandOrigin.Mod);
+            Declare<Note>(types, "journal.note", CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod);
             Declare<Dig>(types, "terrain.dig", ApplyStage.Terrain, CommandOrigin.System);
             Declare<Birth>(types, "lifecycle.give_birth", ApplyStage.Births, CommandOrigin.System);
             Declare<Countdown>(types, "journal.count_down", CommandOrigin.System);
             Declare<Reenter>(types, "journal.reenter", CommandOrigin.System);
+            Declare<Broken>(types, "journal.broken", CommandOrigin.System);
             Declare<RemoveNode>(types, "roads.remove_node", CommandOrigin.System);
             Declare<ConnectPath>(types, "roads.connect_path", CommandOrigin.System);
             Declare<Orphan>(types, "journal.orphan", CommandOrigin.System);
@@ -335,6 +373,7 @@ public class CommandQueueTests
             Queue.RegisterHandler<Birth>(this);
             Queue.RegisterHandler<Countdown>(this);
             Queue.RegisterHandler<Reenter>(this);
+            Queue.RegisterHandler<Broken>(this);
             Queue.RegisterHandler<RemoveNode>(this);
             Queue.RegisterHandler<ConnectPath>(this);
         }
@@ -386,6 +425,12 @@ public class CommandQueueTests
             Queue.ApplyPending(command.Step);
             return 0;
         }
+
+        // Of a type that nothing else throws.
+        public CommandResult Validate(in Broken command, in CommandContext context) =>
+            throw new InvalidTimeZoneException("broken");
+
+        public long Apply(in Broken command, in CommandContext context) => 0;
 
         public CommandResult Validate(in RemoveNode command, in CommandContext context) => NodeExists(command.Node);
 

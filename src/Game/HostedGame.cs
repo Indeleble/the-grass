@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using TheGrass.Content;
+using TheGrass.Content.Saves;
 using TheGrass.Presentation.Time;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
@@ -18,7 +21,17 @@ namespace TheGrass.Game;
 /// <param name="Time">The real clock the steps are timed with.</param>
 /// <param name="Water">The solver of the water, such as that of the GPU (hydrology 029e); null for the CPU twin.</param>
 /// <param name="CloseRenderThread">Ends every wait of a step for the render thread; null if none waits.</param>
-public sealed record HostServices(IRealTimeSource Time, WaterSolverFactory? Water = null, Action? CloseRenderThread = null);
+/// <param name="Recording">Where the game is recorded; null for a game that is not.</param>
+public sealed record HostServices(
+    IRealTimeSource Time,
+    WaterSolverFactory? Water = null,
+    Action? CloseRenderThread = null,
+    RecordingPlace? Recording = null);
+
+/// <summary>Where the recording of a game goes (story montaje 046).</summary>
+/// <param name="Folder">Its absolute path; it is made if it does not exist.</param>
+/// <param name="Name">The name of the file without its extension; it sorts by age, as a date does.</param>
+public sealed record RecordingPlace(string Folder, string Name);
 
 /// <summary>
 /// A game as the host holds it: created and on the runner with a thread, with no step authorised, which is how it
@@ -31,9 +44,18 @@ public sealed class HostedGame : IDisposable
 
     private const string SeedOption = "--seed";
 
+    private readonly GameRecordingWriter? _recording;
+    private readonly WaterDiagnosticsLog? _waterLog;
+    private readonly string? _recordingRefusal;
+    private readonly string? _waterLogRefusal;
+    private bool _hasToldOfTheRecording;
+    private bool _hasToldOfTheWaterLog;
+
     private HostedGame(
         GameSession session, LoadedContent content, TerrainHeightLayout terrainLayout, StepPlanner planner, HostServices host)
     {
+        // Before the runner exists, so that no order can come first.
+        (_recording, _waterLog, _recordingRefusal, _waterLogRefusal) = Record(session, content, host.Recording);
         (Session, Content, TerrainLayout) = (session, content, terrainLayout);
         var planning = session.RoadPlanning;
         RoadWorld = new RoadToolWorld(
@@ -44,6 +66,36 @@ public sealed class HostedGame : IDisposable
     }
 
     public GameSession Session { get; }
+
+    /// <summary>The file this game is recorded in; null if it is not recorded.</summary>
+    public string? RecordingPath => _recording?.Path;
+
+    /// <summary>Why the orders of the game are not recorded, or no longer are; null if there is nothing to tell.</summary>
+    public string? RecordingFailure => _recordingRefusal ?? _recording?.Failure;
+
+    /// <summary>Why the water of a recorded game is not written beside it, or no longer is; null while it is.</summary>
+    public string? WaterLogFailure => _waterLogRefusal ?? _waterLog?.Failure;
+
+    /// <summary>
+    /// The next failure of the recording or of its water that has not been told yet, worded for the log; null, as
+    /// nearly always, if there is none. Cheap enough to ask every frame.
+    /// </summary>
+    public string? TakeRecordingWarning()
+    {
+        if (!_hasToldOfTheRecording && RecordingFailure is { } ofTheGame)
+        {
+            _hasToldOfTheRecording = true;
+            return $"recording: the game is not recorded: {ofTheGame}";
+        }
+
+        if (!_hasToldOfTheWaterLog && WaterLogFailure is { } ofTheWater)
+        {
+            _hasToldOfTheWaterLog = true;
+            return $"recording: the water is not written beside the game: {ofTheWater}";
+        }
+
+        return null;
+    }
 
     /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
     public LoadedContent Content { get; }
@@ -95,8 +147,54 @@ public sealed class HostedGame : IDisposable
             : [$"error: {failure.Message}"];
     }
 
-    /// <summary>Closes the render thread first, so that a step waiting for it ends, and then the runner.</summary>
-    public void Dispose() => Clock.Dispose();
+    /// <summary>
+    /// Closes the render thread first, so that a step waiting for it ends, then the runner, and the recording last:
+    /// the thread of the runner writes it.
+    /// </summary>
+    public void Dispose()
+    {
+        Clock.Dispose();
+        try
+        {
+            _waterLog?.Dispose();
+        }
+        finally
+        {
+            _recording?.Dispose();
+        }
+    }
+
+    // A recording is a help for the developer: a folder that cannot be written does not keep anyone from playing.
+    private static (GameRecordingWriter? Game, WaterDiagnosticsLog? Water, string? GameRefusal, string? WaterRefusal) Record(
+        GameSession session, LoadedContent content, RecordingPlace? place)
+    {
+        if (place is null)
+        {
+            return (null, null, null, null);
+        }
+
+        GameRecordingWriter? recording = null;
+        try
+        {
+            var parameters = BaseGameContent.Recording(content);
+            recording = GameRecordingWriter.Create(
+                place.Folder, place.Name, HeaderOf(session, content), parameters.RecordingsKept);
+            session.RecordOrders(recording.Write);
+            var water = WaterDiagnosticsLog.Start(recording.CompanionPath, session, parameters.WaterReportIntervalSteps);
+            return (recording, water, null, null);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // Without the log of the water, the orders are recorded all the same.
+            return recording is null ? (null, null, error.Message, null) : (recording, null, null, error.Message);
+        }
+    }
+
+    private static GameRecordingHeader HeaderOf(GameSession session, LoadedContent content) => new(
+        session.Seed,
+        content.Content.Hash,
+        typeof(HostedGame).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown",
+        [.. session.Mods.Select(mod => $"{mod.Id}@{mod.Version}")]);
 
     // With the water on the processor no step waits for the render thread.
     private static void NoRenderThread()

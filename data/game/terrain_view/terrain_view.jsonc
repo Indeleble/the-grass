@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 3,
+  "schema_version": 4,
   "terrain_view": [
     {
       "id": "default",
@@ -58,6 +58,12 @@
       ],
       "grass_regions_per_frame_max": 2,
       "grass_uploads_per_frame_max": 32,
+
+      // How a built footbridge is drawn (caminos 037): the thickness of its deck, the side of the square of each of its
+      // pillars and the colour of their wood. Provisional: the screenshot of 038 fixes them.
+      "footbridge_deck_thickness_mm": 150,
+      "footbridge_pier_side_mm": 200,
+      "footbridge_colour": "#8b6b45",
 
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [

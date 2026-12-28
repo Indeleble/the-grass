@@ -39,7 +39,10 @@ public sealed record RoadElevationRules(
 /// <param name="MinCurveRadiusMm">`min_curve_radius_m`.</param>
 /// <param name="MinWidthMm">`min_width_m`.</param>
 /// <param name="MaxWidthMm">`max_width_m`.</param>
-public readonly record struct RoadTypeLimits(int MinCurveRadiusMm, int MinWidthMm, int MaxWidthMm);
+/// <param name="IsFootbridge">`footbridge`: its sections are decks, which only <see cref="RoadFootbridgeRules"/> can
+/// judge.</param>
+public readonly record struct RoadTypeLimits(
+    int MinCurveRadiusMm, int MinWidthMm, int MaxWidthMm, bool IsFootbridge = false);
 
 /// <summary>What a roads plan carries before it is evaluated (ADR-0016 D3): its sections, in drawing order.</summary>
 public sealed record RoadPlan(ImmutableArray<RoadPlanSection> Sections)

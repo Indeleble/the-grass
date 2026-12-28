@@ -95,7 +95,6 @@ internal sealed class SessionVegetation
         return Proximity;
     }
 
-    // There are no decks of footbridges yet: whoever brings them hands them over here (montaje 031a).
     private static FreeCellSources SourcesOf(
         CellOwners owners, Substrate[] substrates, IStockpileObstacles obstacles) =>
         new(owners.Terrain, substrates)
@@ -105,7 +104,9 @@ internal sealed class SessionVegetation
             Water = owners.Water,
             Resources = owners.Resources,
             Stockpiles = owners.Terraforming.Stockpiles,
-            Roads = new RoadSurfaceCells(owners.Roads.Network, owners.Terrain.Shape),
+            Roads = new RoadSurfaceCells(
+                owners.Roads.Network, owners.Terrain.Shape,
+                new RoadDecksByType(owners.Roads.Network, owners.Roads.Rules)),
             Works = owners.Terraforming.Orders,
         };
 

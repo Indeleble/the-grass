@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Mods;
@@ -64,6 +65,9 @@ public sealed class GameSession : ICreationWorld
     private readonly WorldTimeParameters _time;
     private readonly SessionWaterSettlement _settlement;
     private readonly SessionWorldSystems _systems;
+    private readonly CommandCodecs _codecs;
+    private readonly CellIndex[] _riverEnds;
+    private readonly int _visibleWaterUnits;
 
     private GameSession(SessionRequest request, IRegistrationOrder order)
     {
@@ -73,6 +77,7 @@ public sealed class GameSession : ICreationWorld
         Purposes = ValidatePurposes();
         var game = new SessionBase(request, time, Random, Purposes);
         _time = time;
+        Seed = request.Seed;
         Calendar = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
 
         // 3: commands.
@@ -81,6 +86,7 @@ public sealed class GameSession : ICreationWorld
         var commands = SessionCommands.Mount(game, mods.Select(mod => mod.Id));
         CommandTypes = commands.Types;
         Commands = commands.Queue;
+        _codecs = commands.Codecs;
 
         // 4 and 5: states, and the events between systems.
         var channel = new GameStateChannel();
@@ -88,9 +94,13 @@ public sealed class GameSession : ICreationWorld
 
         // Before the handlers: those of terraforming read the water.
         _systems = SessionWorldSystems.Mount(game, states);
+        _riverEnds = [.. request.Terrain.RiverInlets, .. request.Terrain.RiverOutlets];
+        _visibleWaterUnits = CellWaterStates.VisibleUnits(
+            game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM);
         _settlement = new SessionWaterSettlement(game, states.Terrain, _systems.Water);
         SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
         Roads.Handle(Commands);
+        Commands.RequireHandlers();
         Settlers = states.Settlers;
         Needs = states.Needs;
         Health = states.Inputs.Health;
@@ -155,6 +165,9 @@ public sealed class GameSession : ICreationWorld
 
     public SimulationWorld World { get; }
 
+    /// <summary>The seed the game was created with.</summary>
+    public string Seed { get; }
+
     /// <summary>The calendar of the game, which the clock of steps of the host needs (ADR-0002 D7).</summary>
     public Calendar Calendar { get; }
 
@@ -168,6 +181,53 @@ public sealed class GameSession : ICreationWorld
 
     /// <summary>Where the player's orders go in, from any thread; what they gave is in the publications.</summary>
     public IPlayerCommandInbox PlayerInbox => Commands.PlayerInbox;
+
+    /// <summary>The orders of the player applied so far, with what each one gave.</summary>
+    public OrderLog OrderLog => Commands.OrderLog;
+
+    /// <summary>
+    /// From now on hands over each order of the player as <see cref="CommandCodecs.WriteOrderLog"/> writes a log of
+    /// one: before its owner is asked and again with its result, on the simulation thread. Nothing of the state changes.
+    /// </summary>
+    public void RecordOrders(Action<ReadOnlyMemory<byte>> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        Commands.OrderRecorder = order =>
+        {
+            var writer = new CanonicalWriter();
+            _codecs.WriteOrderLog([order], writer);
+            write(writer.WrittenBytes.ToArray());
+        };
+    }
+
+    /// <summary>
+    /// From now on tells of the balance of the water and of each sheet of the whole map, on the simulation thread
+    /// (<see cref="WaterDiagnostics"/>). Nothing of the state changes.
+    /// </summary>
+    public void FollowWater(WaterDiagnostics diagnostics)
+    {
+        ArgumentNullException.ThrowIfNull(diagnostics);
+        Water.Diagnostics = diagnostics;
+    }
+
+    /// <summary>A search of the water apart from the river of this game, for the sheets of <see cref="FollowWater"/>.</summary>
+    public IsolatedWater NewIsolatedWaterSearch() => new(Terrain.Shape, _riverEnds, _visibleWaterUnits);
+
+    /// <summary>The replay of what <see cref="RecordOrders"/> handed over, for a new game of the same seed.</summary>
+    /// <exception cref="System.IO.InvalidDataException">An order cannot be read, as one of a mod that is not loaded.</exception>
+    public OrderLogReplay ReplayOf(IEnumerable<ReadOnlyMemory<byte>> orders)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+
+        // By sequence, which is the order they were given in: the second time an order comes, its result stands.
+        var bySequence = new SortedDictionary<long, LoggedOrder>();
+        foreach (var order in orders.SelectMany(bytes => _codecs.ReadOrderLog(new CanonicalReader(bytes))))
+        {
+            bySequence[order.Sequence] = order;
+        }
+
+        return new OrderLogReplay(bySequence.Values);
+    }
 
     public SaveCoordinator Saves { get; }
 

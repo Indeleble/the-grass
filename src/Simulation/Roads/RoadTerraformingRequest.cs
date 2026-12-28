@@ -415,7 +415,10 @@ internal sealed partial class RoadPlanChecks
             }
 
             var source = new StripSource(topology.Axis.AsMemory(), [axis], _plan.Sections[section].WidthMm);
-            var strip = RoadPlanSurface.Strip(_shape, source, levelAt);
+            // A footbridge leaves the ground as it is, so it asks for no order.
+            ImmutableArray<TargetCell> strip = IsFootbridge(section)
+                ? []
+                : RoadPlanSurface.Strip(_shape, source, levelAt);
             var cells = strip.Select(cell => cell.Cell).ToHashSet();
             var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
 

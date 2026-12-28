@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "recording",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recording"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "recording": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "recordings_kept", "water_report_interval_steps"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "recordings_kept": { "type": "integer", "minimum": 1, "maximum": 1000, "x-class": "natural" },
+          "water_report_interval_steps": { "type": "integer", "minimum": 1, "maximum": 100000, "x-class": "natural" }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
@@ -192,10 +191,13 @@ public sealed class FootbridgeCrossingTests
         var road = network.AddSection(StraightDraft(older, (from, south), (to, north), Dirt, 1_500));
         Build(network, road);
         var (west, east) = (new Mm2(60_000, Z), new Mm2(80_000, Z));
-        Build(network, network.AddSection(StraightDraft(
+        var piers = PiersOfTheDeck(network, 30_000);
+        var bridge = network.AddSection(StraightDraft(
             network.AddRoad(),
             (network.AddNode(west, Ground + 30_000), west), (network.AddNode(east, Ground + 30_000), east),
-            Deck, DeckWidth)));
+            Deck, DeckWidth));
+        network.RememberPiers(bridge, piers);
+        Build(network, bridge);
         if (isSplit)
         {
             var cut = new Mm2(63_000, 88_000);
@@ -264,7 +266,7 @@ public sealed class FootbridgeCrossingTests
         Assert.Contains(code, part.Reasons.Select(reason => reason.Code));
     }
 
-    private static RoadPlanRules FootbridgeRulesOfData()
+    internal static RoadPlanRules FootbridgeRulesOfData()
     {
         var roads = RoadRulesOfData.Rules;
 
@@ -291,15 +293,22 @@ public sealed class FootbridgeCrossingTests
         var network = new RoadNetwork(4, 4, 64_000);
         var (start, end) = (new Mm2(60_000, Z), new Mm2(80_000, Z));
         var deck = Ground + heightTenthMm;
+        var piers = PiersOfTheDeck(network, heightTenthMm);
         var id = network.AddSection(new(
             network.AddRoad(), network.AddNode(start, deck), network.AddNode(end, deck), Deck, DeckWidth,
             RoadPlanMode.Straight, RoadProfileMode.FixedGrade,
             new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)])));
+        network.RememberPiers(id, piers);
         network.Transition(id, RoadSectionState.UnderConstruction);
         network.Transition(id, RoadSectionState.Built);
 
         return network;
     }
+
+    // Those of a footbridge from x = 60 m to x = 80 m built over the roads the network has now.
+    private static FootbridgePier[] PiersOfTheDeck(RoadNetwork network, int heightTenthMm) =>
+        [.. new RoadPlanEvaluator(Rules).PiersOf(
+            Plan(Footbridge(60_000, 20_000, heightTenthMm)), new RoadTestWorld(network, Flat))[0]];
 
     // Level, along x; a negative length goes towards lower x.
     private static RoadPlanSection Footbridge(int startX, int lengthMm, int heightTenthMm) => new(

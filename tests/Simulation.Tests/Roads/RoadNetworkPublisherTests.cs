@@ -263,7 +263,7 @@ public sealed class RoadNetworkPublisherTests
         registry.Register(new RoadNetworkPublisher(loaded));
         Assert.Empty(PublishOn(registry).Sections);
 
-        loaded.ImportState(new CanonicalReader(Export(_network)), 1, new TypesLoadContext(types));
+        loaded.ImportState(new CanonicalReader(Export(_network)), 2, new TypesLoadContext(types));
         loaded.RebuildDerived(new TypesLoadContext(types));
         var published = PublishOn(registry);
 

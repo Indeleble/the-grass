@@ -66,6 +66,14 @@ public static class BaseGameContent
             Only<HydrologyParameters>(loaded.Content, HydrologyBinding.Name).Surface.VisibleMinDepthM);
     }
 
+    /// <returns>How the games are recorded, which only the host reads.</returns>
+    public static RecordingParameters Recording(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var recording = Presentation<RecordingParameters>(loaded, RecordingBinding.Name);
+        return recording.Get(recording.IdOf(RecordingBinding.EntryId));
+    }
+
     /// <returns>The camera parameters, which the presentation converts and validates.</returns>
     public static CameraParameters Camera(LoadedContent loaded)
     {
@@ -155,6 +163,7 @@ public static class BaseGameContent
         ControlsBinding.Table,
         KeyboardLayoutBinding.Table,
         DrawingToolBinding.Table,
+        RecordingBinding.Table,
     ];
 
     /// <returns>The parameter files of the base game, as in <see cref="Tables"/>.</returns>

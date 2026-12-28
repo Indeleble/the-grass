@@ -228,6 +228,42 @@ msgstr "The road it joins is going to be replaced"
 msgid "tools.reason.off_map"
 msgstr "It leaves the map"
 
+#. Footbridge: it passes too low over a road.
+msgid "tools.reason.deck_clearance"
+msgstr "There is not enough headroom between the road and the footbridge"
+
+#. Footbridge: the road under it is wider than the longest span.
+msgid "tools.reason.span_over_road"
+msgstr "The road is too wide to span without a pillar"
+
+#. Footbridge: one of its pillars would stand on a road.
+msgid "tools.reason.pier_on_road"
+msgstr "A pillar would stand on a road"
+
+#. A road traced through a pillar of a footbridge.
+msgid "tools.reason.crosses_pier"
+msgstr "The road runs through a footbridge pillar"
+
+#. Footbridge: there is a building under it.
+msgid "tools.reason.deck_over_building"
+msgstr "A footbridge cannot cross over a building"
+
+#. Footbridge: there is a stockpile under it.
+msgid "tools.reason.deck_over_stockpile"
+msgstr "A footbridge cannot cross over a stockpile"
+
+#. A road or a footbridge that meets a footbridge away from its ends.
+msgid "tools.reason.junction_on_crossing"
+msgstr "A footbridge can only be met at its ends"
+
+#. Footbridge: a pillar above the maximum height.
+msgid "tools.reason.pillar_height"
+msgstr "A pillar would be too tall"
+
+#. Footbridge: the ground stands above the deck.
+msgid "tools.reason.deck_cuts_terrain"
+msgstr "The ground cuts through the deck"
+
 msgid "tools.reason.unknown"
 msgstr "It cannot be built for a reason that has no text yet"
 

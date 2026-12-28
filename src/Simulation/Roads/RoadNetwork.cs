@@ -27,6 +27,8 @@ public sealed partial class RoadNetwork
     private readonly Column<WorkOrderId> _workOrders;
     // The same for no replacement: only a section being replaced names one.
     private readonly Column<RoadSectionId> _replacements;
+    // Empty but for footbridges.
+    private readonly Column<ReadOnlyMemory<FootbridgePier>> _piers;
     // Replaced whole when a saved network is loaded.
     private NetworkChunkIndex _chunks;
     private readonly int _chunksX;
@@ -48,6 +50,7 @@ public sealed partial class RoadNetwork
         _axes = _sections.AddColumn<ReadOnlyMemory<Mm2>>(Owner);
         _workOrders = _sections.AddColumn<WorkOrderId>(Owner);
         _replacements = _sections.AddColumn<RoadSectionId>(Owner);
+        _piers = _sections.AddColumn<ReadOnlyMemory<FootbridgePier>>(Owner);
     }
 
     /// <summary>Every section, final ones included, in ascending id order.</summary>
@@ -117,6 +120,26 @@ public sealed partial class RoadNetwork
 
     /// <summary>The section leaves the ground as it is, or as the orders of others take it.</summary>
     public void ForgetWorkOrder(RoadSectionId id) => _workOrders[RowOf(_sections, id)] = default;
+
+    /// <summary>The pillars of a footbridge section, in the order given (roads rule 9).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A pillar is outside the map or before the start of its
+    /// section.</exception>
+    public void RememberPiers(RoadSectionId id, ReadOnlySpan<FootbridgePier> piers)
+    {
+        var row = RowOf(_sections, id);
+        foreach (var pier in piers)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(pier.DistanceTenthMm, nameof(piers));
+            ThrowIfOutsideTheMap(pier.Point);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pier.Cell.Value, CellCount, nameof(piers));
+        }
+
+        _piers[row] = piers.ToArray();
+        Revision++;
+    }
+
+    /// <summary>None for a section that was never given any.</summary>
+    public ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => _piers[RowOf(_sections, id)].Span;
 
     /// <summary>Whether there is such a section and it is not in a final state.</summary>
     public bool HasLiveSection(RoadSectionId id) =>
@@ -290,6 +313,7 @@ public sealed partial class RoadNetwork
         _axes[row] = axis;
         _workOrders[row] = default;
         _replacements[row] = default;
+        _piers[row] = default;
         _chunks.Add(id.Value, axis);
         Revision++;
         _pieces?.Edit(id, draft.Start, draft.End);
@@ -331,9 +355,11 @@ public sealed partial class RoadNetwork
         }
     }
 
+    private long CellCount => (_mapWidthMm / GridResolve.CellSizeMm) * (_mapDepthMm / GridResolve.CellSizeMm);
+
     private void ThrowIfOutsideTheMap(Mm2 point)
     {
-        if (point.X < 0 || point.Z < 0 || point.X > _mapWidthMm || point.Z > _mapDepthMm)
+        if (!IsOnTheMap(point))
         {
             throw new ArgumentOutOfRangeException(nameof(point), point, "The network leaves the map.");
         }

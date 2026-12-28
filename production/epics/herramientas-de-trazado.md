@@ -173,7 +173,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088d3b3 | [Ctrl+Mayús+Z cancela el encargo de terreno](../stories/herramientas-de-trazado/historia-088d3b3-ctrl-mayus-z-cancela-el-encargo-de-terreno.md) | Presentation | Integración | Implementada | 088d3b1 |
 | 088d3b4 | [Las combinaciones con Ctrl van por letra](../stories/herramientas-de-trazado/historia-088d3b4-las-combinaciones-con-ctrl-van-por-letra.md) | Presentation | Lógica | Implementada | 088d3b3 |
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Implementada | 050c |
-| 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3b2, 088d4) | 088d3b2, 088d4 |
+| 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Implementada | 088d3b2, 088d4 |
 | 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Hecha | 088c |
 | 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Hecha | 098 |
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Hecha | 088c |

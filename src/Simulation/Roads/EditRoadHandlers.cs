@@ -15,13 +15,14 @@ namespace TheGrass.Simulation.Roads;
 /// order of the new one takes the place of its own. Those not begun that share a junction with them ask again for theirs.
 /// </summary>
 public sealed class MoveNodeHandler(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules,
+    IRoadObstacleReader? obstacles = null)
     : ICommandHandler<MoveNodeCommand>
 {
     // Technical value: past every node of the network, for the one of a move that is not applied yet.
     private static readonly RoadNodeId ProvisionalNode = new(1L << 62);
 
-    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules);
+    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules, obstacles: obstacles);
 
     /// <summary>What the player is shown of the move: one part per section of the node, in id order.</summary>
     public PlanEvaluation Preview(RoadNodeId node, Mm2 to)
@@ -97,6 +98,7 @@ public sealed class MoveNodeHandler(
         var again = _again.Of(sections, new(command.Node, command.To))!;
         var leaving = _again.Leaving(sections);
         var checks = new RoadPlanChecks(again.Plan, again.Readers, rules);
+        var piers = Enumerable.Range(0, sections.Count).Select(checks.PiersOf).ToList();
 
         var first = again.Pieces[0];
         var movesItsStart = sections[0].Start == command.Node;
@@ -110,6 +112,7 @@ public sealed class MoveNodeHandler(
             var id = network.AddSection(new(
                 old.Road, start, end, old.TypeId, checks.WidthOf(i), old.PlanMode, old.ProfileMode,
                 Unanchored(again.Plan.Sections[i].Stroke)));
+            network.RememberPiers(id, piers[i].AsSpan());
             Retire(old, id);
             _again.Ask(orders, id, requests[i]);
             laid.Add(id);
@@ -139,7 +142,13 @@ public sealed class MoveNodeHandler(
 
     private bool CanPlanAgain(RoadSection section) =>
         section.Condition.State is not (RoadSectionState.BeingReplaced or RoadSectionState.Dismantling)
+        && !IsFinishedFootbridge(section)
         && RoadEliminations.CanPlanAgain(network, orders, section.Id);
+
+    // [PREGUNTA: aplicada la recomendada] Its deck is not swapped for another one, as it is not split nor taken down.
+    private bool IsFinishedFootbridge(RoadSection section) =>
+        section.Condition.State is RoadSectionState.Built or RoadSectionState.Cut
+        && section.TypeId == rules.Footbridge?.TypeId;
 
     private void Retire(RoadSection old, RoadSectionId replacement)
     {

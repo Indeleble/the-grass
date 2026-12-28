@@ -65,6 +65,10 @@ internal sealed class NetworkAsBuilt : IRoadNetworkReader
 
     public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => IsAdded(id) ? At(id).Axis : _network.Axis(id);
 
+    // Those of the sections it adds are not worked out: only pieces and orders are planned over this network, and
+    // neither reads them.
+    public ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => IsAdded(id) ? default : _network.PiersOf(id);
+
     // More than those in the box is allowed, and a build adds few.
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
     [
