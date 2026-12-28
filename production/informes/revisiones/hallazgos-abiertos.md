@@ -353,3 +353,11 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 |---|---|---|---|---|
 | Z1 | medio (sin reproducir) | `TrenchSight.Refresh()` solo se llama al cambiar de idioma: si una obra cambia el terreno con el plano de zanja y el cursor quietos, la banda conservaría el suelo anterior (visto en el código, sin probar en el juego) | Herramientas 088d3b2: probar en el juego y, si se confirma, arreglar en la misma rama | Cerrado (2026-12-28: confirmado leyendo y arreglado en la 088d3b2; se mirará en el juego) |
 | Z2 | medio (leído, sin probar) | Caminos: el fantasma con un solo punto y el plano pendiente con otra herramienta abierta no se rehacen al cambiar el suelo (previa r1058-088d3b2) | Herramientas 154 | Abierto |
+
+## Pasarela del MVP (r1076, 2026-12-28)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| P1 | medio | Nada impide colocar un acopio bajo una pasarela ya hecha: ningún código de producción responde `StockpileObstacle.Footbridge` (regla 5 de terraformación) | Historia por escribir antes de montaje 031a (el plan de la pasarela la sumará) | Abierto |
+| P2 | medio | Montaje 031a no comprueba en la partida que mover un nodo sobre un acopio se rechace | Criterio a añadir en montaje 031a | Abierto |
+| P3 | menor | Edificios: la hierba y la pasarela pueden leer dos fuentes distintas (`SessionVegetation.BuildingsOnCells` usa el puerto de acopios) | Montaje 031a decide qué puerto usa | Abierto |
