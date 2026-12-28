@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-28 · **Revisor**: sesión r1050-previa-r1048 (solo lectura, Opus) · **Diff**: `main...sesion/r1048-048b` (`3c9fb9111` test → `af56a9247` feat → `b64098a71` docs)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1 (el 5, menor; del 1 al 4 están cerrados)
-Deuda solucionable pendiente: 0 (el 5 cuenta como hallazgo)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal (2026-12-28), `d2e02d76d..c5f296232`:** el 5 está cerrado: el rectángulo del anuncio empieza en el borde del icono. Test antes (`2c0b06af0`); leído el diff, el verde (1393 de `Tools`) es el de la sesión. Nada visto en el juego. Lo de abajo son los repasos anteriores.
 
 ## Filtro sin modelo (primera revisión)
 - `comprobar-historia.ps1 -Rama` y `comprobar-deuda.ps1 -Rama`: sin hallazgos. Árbol limpio y fusión con `main` sin conflictos.
