@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.Content;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tests.Hosting;
+using TheGrass.Presentation.Tests.Valley;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
@@ -52,28 +53,14 @@ public sealed class KeyboardLayoutDataTests : IDisposable
         Assert.Equal("y", layouts["qwertz"]["KeyZ"]);
     }
 
-    // CA-34c on the real data: the assignment of 006a is by position, so it holds on every layout.
+    // CA-34c on the real data, with the letters and places of rule 20 as the game converts them.
     [Fact]
     public void BaseData_Controls_PassTheBindingValidatorWithTheThreeLayouts()
     {
-        var controls = BaseGameContent.Controls(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
-        var catalogue = new ActionCatalogue(
-            [.. controls.Actions.Select(action => new ActionDefinition(action.Id, action.HasButton))],
-            [.. controls.Contexts.Select(context => new InputContext(context.Id, context.Level))],
-            [.. controls.Profiles.Select(profile => new InputProfile(profile.Id, profile.Contexts))],
-            controls.Inputs.ToHashSet());
-        var bindings = controls.Bindings
-            .Select(binding => new InputBinding(
-                binding.Action,
-                binding.Context,
-                binding.Input,
-                KeyBasis.Position,
-                binding.Modifiers.Aggregate(KeyModifiers.None, (all, name) => all | Enum.Parse<KeyModifiers>(name, ignoreCase: true)),
-                Enum.Parse<InputGesture>(binding.Gesture.Replace("_", string.Empty, StringComparison.Ordinal), ignoreCase: true)))
-            .ToList();
+        var controls = ValleyFixtures.Controls;
         var layouts = LoadLayouts().Select(layout => new KeyboardLayout(layout.Id, layout.LettersByPhysicalKey)).ToList();
 
-        var faults = BindingValidator.Validate(catalogue, bindings, layouts);
+        var faults = BindingValidator.Validate(controls.Catalogue, controls.Bindings, layouts);
 
         Assert.Empty(faults);
     }

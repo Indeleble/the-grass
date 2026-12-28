@@ -1,0 +1,45 @@
+# Historia 088d3b4: las combinaciones con Ctrl y las demás letras van por letra
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
+> **Estado**: Lista
+> **Capa**: Presentación
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: sesion/r1047-088d3b3
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-28
+
+## Contexto
+Arreglo de la revisión previa `production/informes/revisiones/previa-r1047-088d3b3.md`: la conversión de los controles daba base «posición» a todas las asignaciones, así que en AZERTY Ctrl+Mayús+Z (088d3b3) estaba en la tecla de la W, no cancelaba y movía la cámara.
+**Especificación**: `interfaz/camara-y-controles` (aprobada), reglas 15 y 20.
+**Ensamblados**: Game y `data/` (solo comentarios) · **APIs de Godot**: ninguna nueva
+
+## Criterios de aceptación
+- [ ] Regla 20: las teclas de movimiento (W A S D, Q E R F) van por posición; las demás letras y las combinaciones con Ctrl (entre ellas Ctrl+S y Ctrl+Mayús+Z) van por letra. Dígitos, +, −, teclas F, Intro, Supr, Tab, AvPág, RePág y º siguen por posición.
+- [ ] Regla 20: en AZERTY Ctrl+Mayús+Z es la tecla física `KeyW` y en QWERTZ la `KeyY`; las teclas que escriben otra letra no cancelan.
+- [ ] Regla 20: las asignaciones de la base pasan el validador con las tablas de QWERTY, AZERTY y QWERTZ.
+- [ ] Regla 15: una tecla de movimiento con los modificadores exactos de una acción del perfil activo es de esa acción y no mueve la cámara (AZERTY, herramienta de terreno, Ctrl+Mayús+Z).
+- [ ] Regla 15: si el perfil activo no tiene acción con esos modificadores, la tecla sigue moviendo la cámara.
+
+## Archivos
+Producción: 5 (≤ 5).
+- src/Game/Valley/ControlsDataConversion.cs (la base de cada asignación según la regla 20)
+- src/Game/Valley/CameraActions.cs (una tecla de movimiento que el perfil activo reclama no se retiene)
+- src/Game/Valley/CameraController.cs (recibe el perfil activo)
+- src/Game/Valley/CameraNode.cs (lo entrega)
+- data/game/controls/controls.jsonc (comentarios, hallazgo 2 de la previa)
+
+## Fuera de alcance
+El validador de asignaciones en el arranque del juego (regla 16): hoy solo lo ejercen los tests.
+
+## Dependencias
+- Depende de: [088d3b3](historia-088d3b3-ctrl-mayus-z-cancela-el-encargo-de-terreno.md) (misma rama).
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test antes y prueba en el juego.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
+- [ ] /revisar-codigo aprobado.

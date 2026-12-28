@@ -80,5 +80,20 @@ public sealed class TerrainToolControlsDataTests
         Assert.False(Resolver.TryResolve(Profile(profile), press, InputGesture.Press, Always.Met, out _));
     }
 
+    /// <summary>Story tools 088d3b4 (camera and controls, rule 20): a Ctrl combination is named by its letter.</summary>
+    [Theory]
+    [InlineData("KeyW", "z", true)] // AZERTY
+    [InlineData("KeyZ", "w", false)] // AZERTY
+    [InlineData("KeyY", "z", true)] // QWERTZ
+    [InlineData("KeyZ", "y", false)] // QWERTZ
+    public void BaseData_CtrlShiftZ_FollowsTheLetterOfTheLayout(string physicalKey, string letter, bool cancels)
+    {
+        var press = new KeyPress(physicalKey, letter, KeyModifiers.Ctrl | KeyModifiers.Shift);
+
+        Resolver.TryResolve(Profile("terrain_excavate"), press, InputGesture.Press, Always.Met, out var action);
+
+        Assert.Equal(cancels, action == "cancel_last_order");
+    }
+
     private static InputProfile Profile(string id) => Controls.Catalogue.Profiles.Single(profile => profile.Id == id);
 }
