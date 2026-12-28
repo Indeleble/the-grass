@@ -8,7 +8,9 @@ public readonly record struct DugFieldSettings(int SampleMm, int MarginMm);
 
 /// <summary>
 /// The signed distance to the drawn edge of what has been dug over one chunk, and the level of its bottom. The samples
-/// lie on the corners, edges included, so that two neighbouring tiles repeat the same samples on their border.
+/// lie on the corners, edges included, so that two neighbouring tiles repeat on their border the same distances, and
+/// the same bottoms wherever a shape comes within the margin. Elsewhere each tile has its own filling bottom, which
+/// does not show: the distance there is the whole margin, where nothing is drawn.
 /// </summary>
 public sealed class DugFieldTile
 {
