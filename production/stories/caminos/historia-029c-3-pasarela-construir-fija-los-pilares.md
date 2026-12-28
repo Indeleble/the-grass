@@ -1,7 +1,8 @@
 # Historia 029c-3: Pasarela: construir fija los pilares y el plano lee los fijados
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1078-pasarela-construir
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: S
 > **Origen**: [029c](historia-029c-pasarela-pilares-en-el-tramo.md), partida el 2026-12-25.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D10, ADR-0003 (aprobados)
@@ -39,7 +40,12 @@
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Footbridge"`): 18 con error, 151 superados. Aserciones:
+- `Build_OfAFootbridge_KeepsThePillarsOfThePlan`: `Expected: [0, 30000, 60000, 90000] Actual: []`.
+- `MoveNode_OfAFinishedOrCutFootbridge_…`: `Expected: ReasonCode { Id = 2 } Actual: ReasonCode { Id = 0 }` (se deja mover).
+- `MoveNode_OfARoadOntoAStoredPillar_IsNotBuildable`: `Assert.Contains() Failure` (sin `crosses_pier`).
+- `Road_UnderADeckWhoseRoadWasDeleted_…`: el pilar se recalcula (`Expected: True Actual: False`).
+`CancellingAnUnfinishedFootbridge_FreesTheCellsOfItsPillars` pasa desde el principio: es de regresión. Dos casos de `FootbridgeCrossingTests` pasan a guardar los pilares de su pasarela, que antes recalculaba el plano.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
