@@ -72,14 +72,8 @@ public sealed class WaterDiagnosticsLog : IDisposable
     /// <summary>Waits for the search under way; nothing is written after it.</summary>
     public void Dispose()
     {
-        try
-        {
-            _search.GetAwaiter().GetResult();
-        }
-        finally
-        {
-            _file.Dispose();
-        }
+        _search.Wait();
+        _file.Dispose();
     }
 
     // On the simulation thread, which does not wait: the search goes over the whole map. The sheets come at each day
@@ -101,7 +95,22 @@ public sealed class WaterDiagnosticsLog : IDisposable
         }
 
         _lastSearchedStep = sheet.Step;
-        _search = Task.Run(() => Write([LineOf(day, sheet.Step, _isolatedIn(sheet))]));
+        _search = Task.Run(() => WriteIsolated(day, sheet));
+    }
+
+    // Nobody waits for the search until the game is closed, and nothing it throws may stop the closing.
+    private void WriteIsolated(long day, WaterSheet sheet)
+    {
+        try
+        {
+            Write([LineOf(day, sheet.Step, _isolatedIn(sheet))]);
+        }
+#pragma warning disable CA1031 // As the memory running out on a flooded map: the log stops and the game goes on.
+        catch (Exception error)
+#pragma warning restore CA1031
+        {
+            Stop(error);
+        }
     }
 
     private static string LineOf(long day, long step, IsolatedWaterFound found) => found.Bodies == 0
@@ -128,6 +137,14 @@ public sealed class WaterDiagnosticsLog : IDisposable
             {
                 Failure = error.Message;
             }
+        }
+    }
+
+    private void Stop(Exception error)
+    {
+        lock (_writing)
+        {
+            Failure ??= error.Message;
         }
     }
 

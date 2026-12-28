@@ -58,6 +58,7 @@ public partial class SessionHost : Node
         if (Game is not null)
         {
             Advance(Game);
+            WarnOfTheRecording(Game);
 
             // Once per frame, not per step: at 50x a frame runs several steps and the render shows one (render 024).
             _water?.RefreshSurface();
@@ -75,7 +76,7 @@ public partial class SessionHost : Node
         if (Game is not null)
         {
             Game.Dispose();
-            WarnIfTheRecordingFailed(Game);
+            WarnOfTheRecording(Game);
             ReleaseTheWater();
             SettleTheWater();
             GD.Print("session: released");
@@ -133,15 +134,14 @@ public partial class SessionHost : Node
         {
             GD.Print($"recording: {path}");
         }
-
-        WarnIfTheRecordingFailed(game);
     }
 
-    private static void WarnIfTheRecordingFailed(HostedGame game)
+    // In the frame a failure appears, and not only on quitting: a game that crashes would never tell it.
+    private static void WarnOfTheRecording(HostedGame game)
     {
-        if (game.RecordingFailure is { } failure)
+        while (game.TakeRecordingWarning() is { } warning)
         {
-            GD.PushWarning($"recording: the game is not recorded: {failure}");
+            GD.PushWarning(warning);
         }
     }
 

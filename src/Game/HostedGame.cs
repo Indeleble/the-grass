@@ -47,12 +47,15 @@ public sealed class HostedGame : IDisposable
     private readonly GameRecordingWriter? _recording;
     private readonly WaterDiagnosticsLog? _waterLog;
     private readonly string? _recordingRefusal;
+    private readonly string? _waterLogRefusal;
+    private bool _hasToldOfTheRecording;
+    private bool _hasToldOfTheWaterLog;
 
     private HostedGame(
         GameSession session, LoadedContent content, TerrainHeightLayout terrainLayout, StepPlanner planner, HostServices host)
     {
         // Before the runner exists, so that no order can come first.
-        (_recording, _waterLog, _recordingRefusal) = Record(session, content, host.Recording);
+        (_recording, _waterLog, _recordingRefusal, _waterLogRefusal) = Record(session, content, host.Recording);
         (Session, Content, TerrainLayout) = (session, content, terrainLayout);
         var planning = session.RoadPlanning;
         RoadWorld = new RoadToolWorld(
@@ -67,17 +70,32 @@ public sealed class HostedGame : IDisposable
     /// <summary>The file this game is recorded in; null if it is not recorded.</summary>
     public string? RecordingPath => _recording?.Path;
 
-    /// <summary>Why the game or its water is not recorded, or no longer is; null if there is nothing to tell.</summary>
-    public string? RecordingFailure => _recordingRefusal ?? _recording?.Failure ?? _waterLog?.Failure;
+    /// <summary>Why the orders of the game are not recorded, or no longer are; null if there is nothing to tell.</summary>
+    public string? RecordingFailure => _recordingRefusal ?? _recording?.Failure;
 
     /// <summary>Why the water of a recorded game is not written beside it, or no longer is; null while it is.</summary>
-    public string? WaterLogFailure { get; }
+    public string? WaterLogFailure => _waterLogRefusal ?? _waterLog?.Failure;
 
     /// <summary>
     /// The next failure of the recording or of its water that has not been told yet, worded for the log; null, as
     /// nearly always, if there is none. Cheap enough to ask every frame.
     /// </summary>
-    public string? TakeRecordingWarning() => WaterLogFailure;
+    public string? TakeRecordingWarning()
+    {
+        if (!_hasToldOfTheRecording && RecordingFailure is { } ofTheGame)
+        {
+            _hasToldOfTheRecording = true;
+            return $"recording: the game is not recorded: {ofTheGame}";
+        }
+
+        if (!_hasToldOfTheWaterLog && WaterLogFailure is { } ofTheWater)
+        {
+            _hasToldOfTheWaterLog = true;
+            return $"recording: the water is not written beside the game: {ofTheWater}";
+        }
+
+        return null;
+    }
 
     /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
     public LoadedContent Content { get; }
@@ -136,17 +154,23 @@ public sealed class HostedGame : IDisposable
     public void Dispose()
     {
         Clock.Dispose();
-        _waterLog?.Dispose();
-        _recording?.Dispose();
+        try
+        {
+            _waterLog?.Dispose();
+        }
+        finally
+        {
+            _recording?.Dispose();
+        }
     }
 
     // A recording is a help for the developer: a folder that cannot be written does not keep anyone from playing.
-    private static (GameRecordingWriter? Recording, WaterDiagnosticsLog? Water, string? Refusal) Record(
+    private static (GameRecordingWriter? Game, WaterDiagnosticsLog? Water, string? GameRefusal, string? WaterRefusal) Record(
         GameSession session, LoadedContent content, RecordingPlace? place)
     {
         if (place is null)
         {
-            return (null, null, null);
+            return (null, null, null, null);
         }
 
         GameRecordingWriter? recording = null;
@@ -157,12 +181,12 @@ public sealed class HostedGame : IDisposable
                 place.Folder, place.Name, HeaderOf(session, content), parameters.RecordingsKept);
             session.RecordOrders(recording.Write);
             var water = WaterDiagnosticsLog.Start(recording.CompanionPath, session, parameters.WaterReportIntervalSteps);
-            return (recording, water, null);
+            return (recording, water, null, null);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             // Without the log of the water, the orders are recorded all the same.
-            return (recording, null, error.Message);
+            return recording is null ? (null, null, error.Message, null) : (recording, null, null, error.Message);
         }
     }
 
