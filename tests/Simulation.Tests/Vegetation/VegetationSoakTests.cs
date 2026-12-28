@@ -65,7 +65,7 @@ public sealed class VegetationSoakTests(ITestOutputHelper output)
             var green = Enumerable.Range(0, TestRiver.Shape.WidthCells)
                 .Where(x => plot.Cover(x, TestRiver.MeasuredRow) > GreenCover)
                 .ToArray();
-            SeasonInRange(plot, river.Summer, year);
+            SeasonInRange(plot, dryYear ? new int[TestRiver.Shape.CellCount] : river.Summer, year);
             if (dryYear)
             {
                 Assert.NotEmpty(green);

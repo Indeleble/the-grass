@@ -91,7 +91,7 @@ N/A — implementar contra los criterios de aceptación.
 | Verano seco | `DrySummer_…` | se cumple, comprobado día a día |
 | CA-38 (hierba) | `WateredStrip_…` | se cumple |
 | Año 10 | `Banks_AtTheEndOfTheTenthSpring_…` | año 10 igual al año 2 (2401 celdas verdes con cauce de 1 celda, 2402 con 2); el río se repite, así que solo dice que la hierba no deriva |
-| CA-40 (hierba) | `Grass_ForFiveYears_StaysInItsRanges` | se cumple; la hierba seca sale solo al final del cauce, junto al desagüe (1 celda con el cauce de 1, 20 con el de 2) |
+| CA-40 (hierba) | `Grass_ForFiveYears_StaysInItsRanges` | se cumple con los veranos 2 y 4 sin río: las celdas verdes de la fila medida se agostan; hierba seca 25580 al acabar el verano del año 2 y 51160 el del 4 (cauces de 2 y de 4 m) |
 
 **Dato para el usuario: la franja del río en verano** (limo, cauce recto de prueba, pendiente 0,0006, solver de la CPU; 0,365 m³/s en primavera y 0,0365 en verano; «verde» es h > 0,3; medido lejos del desagüe):
 
@@ -117,7 +117,7 @@ Revisión previa (`production/informes/revisiones/previa-r1060-veg038.md`): dos 
 - Umbrales, los de los criterios; parámetros de hierba, caudales y factor de calendario, los de `data/`.
 - El rojo de verano seco cambió de forma en el verde: comparar la masa con la del último día de primavera era incorrecto (la hierba aún crece unos días); ahora se comprueba cada día que lo que pierde de verde pasa a seco.
 - `MvpScenariosTests.cs` lleva tres clases (tests, `GrassPlot`, `TestRiver`) para no salir de los dos archivos de la ficha; las usa también `VegetationSoakTests`.
-- CA-40 comprueba la hierba seca con pocas celdas, todas junto al desagüe: el río del juego ya no retira la orilla en verano.
+- El río del juego ya no retira la orilla en verano: CA-40 deja sin río los veranos 2 y 4 (el caso límite del año seco, que hoy no se da) y mira la hierba seca de la orilla lejos del desagüe. **Fallo inicial** (commit `19440cf43`, con el río en todos los veranos): `Grass_ForFiveYears_…` falla en los dos cauces, `Assert.All() Failure: 10 out of 10 items in the collection did not pass` (ninguna celda verde tiene hierba seca).
 
 ## Dependencias
 - Depende de: 021b, 029.
