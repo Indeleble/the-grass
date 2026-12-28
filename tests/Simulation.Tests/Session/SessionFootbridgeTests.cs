@@ -51,6 +51,17 @@ public sealed class SessionFootbridgeTests
             footbridge.Rates.DeckWoodPerM, footbridge.Rates.PierWoodPerM2));
     }
 
+    // A mod or a change of data may leave no type marked: the game then has no rules of footbridges to build by.
+    [Fact]
+    public void DataWithoutAFootbridgeType_MountsNoFootbridge()
+    {
+        var content = ContentWith("\"footbridge\": true,", string.Empty, "types.jsonc");
+
+        var session = GameSession.Build(SessionFixture.Request() with { Content = content });
+
+        Assert.Null(session.Roads.Rules.Footbridge);
+    }
+
     // One case for each value of data/ the rules are made from.
     [Theory]
     [InlineData("\"max_pier_height_m\": 8", "\"max_pier_height_m\": 9", "height", 9_000)]
@@ -122,6 +133,8 @@ public sealed class SessionFootbridgeTests
     {
         var played = GameSession.Build(SessionFixture.Request());
         BuildDeck(played);
+        var built = Assert.Single(played.Roads.Network.SectionIds);
+        Assert.Equal(RoadSectionState.Built, played.Roads.Network.Section(built).Condition.State);
         var saved = SessionContinuityTests.SaveFile(played);
 
         var result = SessionLoad.Load(new MemoryStream(saved), _ => SessionFixture.Request(), new ContentAliasTable([]));
@@ -165,13 +178,13 @@ public sealed class SessionFootbridgeTests
         Assert.Equal(hasStockpile ? EditRoadRejections.NotBuildable : ReasonCode.None, outcome);
     }
 
-    private static ContentSet ContentWith(string written, string changed)
+    private static ContentSet ContentWith(string written, string changed, string table = "movement.jsonc")
     {
         var folder = Directory.CreateTempSubdirectory("thegrass-footbridge-");
         try
         {
             DataCopy.Of(DataFolderTests.Find(), folder.FullName);
-            var file = Path.Combine(folder.FullName, "logistics", "roads", "movement.jsonc");
+            var file = Path.Combine(folder.FullName, "logistics", "roads", table);
             var text = File.ReadAllText(file);
             Assert.Contains(written, text, StringComparison.Ordinal);
             File.WriteAllText(file, text.Replace(written, changed, StringComparison.Ordinal));
