@@ -71,6 +71,9 @@ public sealed class PlanMarkModel
         }
     }
 
+    /// <summary>The curves of the map, those the click uses; without them the ghost is only ever straight.</summary>
+    public RoadCurves? Curves { get; init; }
+
     /// <summary>
     /// Closing the tool or the game: the cut asked is dropped and the one that runs is cancelled; the version it was
     /// for is asked again if the model is read once more.
@@ -84,12 +87,15 @@ public sealed class PlanMarkModel
     /// <summary>
     /// Every frame (story 046): the point the click would place, with its anchor, and the network of the last
     /// publication the view took; null when the cursor resolves nothing or before the first publication. The ghost
-    /// is cut again only when the plan, the point or the network change (CA-H046-3).
+    /// is cut again only when the plan, the point, the network or the curve drawn with change (CA-H046-3, 051c).
     /// </summary>
     public void Follow(MagnetResult? resolved, PublishedRoadNetwork? network)
     {
         _network = network;
-        if (_ghostCutter?.Follow(_plan, resolved, network) == true)
+        CurveDrawing? curves = _selector is { } tools && Curves is { } map
+            ? new(tools.Options(ToolKind.Roads), map.Limits, map.Area)
+            : null;
+        if (_ghostCutter?.Follow(_plan, resolved, network, curves) == true)
         {
             _ghostStale = true;
         }

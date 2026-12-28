@@ -101,7 +101,8 @@ internal sealed class ValleyTools
         RoadToolNode roadNode, RoadEditNode editNode, TerrainToolNode terrainNode)
     {
         var magnet = RoadMagnetSetupOf();
-        var road = RoadToolSetupOf(ground, magnet);
+        // The ghost bends with the same curves as the click (story tools 051c): the node has them already.
+        var road = RoadToolSetupOf(ground, magnet, roadNode.Curves);
         roadNode.Attach(road);
         roadNode.DialogGuard = dialogGuard;
         editNode.Attach(RoadEditSetupOf(road));
@@ -216,12 +217,15 @@ internal sealed class ValleyTools
     }
 
     // The plan is drawn with the pieces the rules of the roads cut it into (story 040), split at the side of a cell.
-    private RoadToolSetup RoadToolSetupOf(TerrainHeightSampler ground, RoadMagnetSetup magnet)
+    private RoadToolSetup RoadToolSetupOf(TerrainHeightSampler ground, RoadMagnetSetup magnet, RoadCurves? curves)
     {
         var layout = _game.TerrainLayout;
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(_game.Content));
         var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
-        var marks = new PlanMarkModel(RoadsPlan, _game.Session.RoadPlanning.Rules, _worker, Selector);
+        var marks = new PlanMarkModel(RoadsPlan, _game.Session.RoadPlanning.Rules, _worker, Selector)
+        {
+            Curves = curves,
+        };
         return new RoadToolSetup(
             _camera, picker, camera.ViewDistanceM, Selector, RoadsPlan, ground, marks, (float)layout.CellSideMetres,
             _worker, magnet, PlanViewOf(), BaseGameContent.DrawingTool(_game.Content).MagnetView,

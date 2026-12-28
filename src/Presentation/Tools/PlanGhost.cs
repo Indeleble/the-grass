@@ -13,13 +13,14 @@ using TheGrass.Simulation.Roads;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>
-/// The ghost of the plan (story 046, rule 11): the road the click on the resolved point would make, from the last
-/// point of the stroke in progress to that point, with its joins to what is built and what it changes of it.
+/// The ghost of the plan (story 046, rule 11): the road the click on the resolved point would make, a line or arcs
+/// from the last point of the stroke in progress, with its joins to what is built and what it changes of it.
 /// </summary>
-/// <param name="Mark">The part from the last point to the resolved point, "calculating" until the query arrives.</param>
+/// <param name="Mark">The part the click adds, "calculating" until the query arrives.</param>
 /// <param name="Pieces">The pieces of the plan with the ghost in it, as the click would make them.</param>
 /// <param name="WithTheClick">The plan as the click would leave it, fitted, as the evaluator reads it (story 046b).</param>
-public sealed record PlanGhost(PlanMark Mark, PlanPieceSet Pieces, RoadPlan WithTheClick);
+/// <param name="Added">What the click adds, from the last point of the stroke in progress, before it is fitted.</param>
+public sealed record PlanGhost(PlanMark Mark, PlanPieceSet Pieces, RoadPlan WithTheClick, PlanStroke Added);
 
 /// <summary>
 /// The pieces of a built road the plan changes, apart from the rest, so the drawing gives them the look of the class
@@ -77,7 +78,8 @@ public sealed class PlanMeshPairCache
 /// <summary>
 /// Cuts the plan with the click on the resolved point into the pieces of the simulation (038), in the frame (ADR-0016
 /// D6): the same strokes the click would leave, the same assembler and the same function, over the published network,
-/// so what is drawn is what is built. Cut again only when the plan, the point or the network change.
+/// so what is drawn is what is built. Cut again only when the plan, the point, the network or the curve drawn with
+/// change.
 /// </summary>
 /// <remarks>
 /// [PREGUNTA: aplicada la recomendada — the whole plan with the click is cut, not only the ghost span and the joins
@@ -102,9 +104,11 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
     public string? Failure { get; private set; }
 
     /// <returns>True when <see cref="Cut"/> changed.</returns>
-    public bool Follow(ToolPlan plan, MagnetResult? resolved, PublishedRoadNetwork? network)
+    public bool Follow(
+        ToolPlan plan, MagnetResult? resolved, PublishedRoadNetwork? network, CurveDrawing? curves)
     {
-        var inputs = new GhostInputs(plan.Version, resolved, network);
+        var inputs = new GhostInputs(
+            plan.Version, resolved, network, plan.ArmedControl, curves?.Options.Shape, curves?.Options.Gesture);
         if (_inputs == inputs)
         {
             return false;
@@ -113,7 +117,8 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         _inputs = inputs;
         try
         {
-            (Cut, Failure) = (PlacesARoad(plan, resolved) is { } click ? CutWith(plan, click, network) : null, null);
+            var click = PlacesARoad(plan, resolved, curves);
+            (Cut, Failure) = (click is { } placed ? CutWith(plan, placed, network) : null, null);
         }
 #pragma warning disable CA1031 // A failure of the cut is a state of the drawing, never a crash of the frame (as PieceCutter).
         catch (Exception exception)
@@ -125,36 +130,61 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         return true;
     }
 
-    // The click of the tool places nothing too close to the last point, nor from too far to join (story 044); the
-    // spacing is the one the plan of the tool is made with (ValleyTools), that of the rules of the roads.
-    private MagnetResult? PlacesARoad(ToolPlan plan, MagnetResult? resolved)
+    // What the click would add to the stroke in progress; null where it places no road: on the last point, where it
+    // confirms unless a gesture is armed (as RoadToolInput), with no curve to the point, too close to the last one once
+    // fitted, or too far to join (story 044). The spacing is the one the plan of the tool is made with (ValleyTools),
+    // that of the rules of the roads.
+    private PlanStroke? PlacesARoad(ToolPlan plan, MagnetResult? resolved, CurveDrawing? curves)
     {
-        if (resolved is not { MustComeCloser: false } click || plan.CurrentStroke.Count == 0)
+        if (resolved is not { MustComeCloser: false } click || plan.CurrentStroke.Count == 0
+            || (click.OnLastPoint && plan.ArmedControl is null))
         {
             return null;
         }
 
         var last = plan.CurrentStroke[^1];
-        long x = click.Point.X - last.X;
-        long z = click.Point.Z - last.Z;
+        var added = curves?.FitTo(plan, click.Point) is { } fit
+            ? fit.HasSolution ? ArcsFrom(last, fit, click) : null
+            : new PlanStroke([last, click.Point], [default, click.Anchor], [default]);
+        if (added is null)
+        {
+            return null;
+        }
+
+        long x = added.Points[^1].X - last.X;
+        long z = added.Points[^1].Z - last.Z;
         long spacing = rules.MinNodeSpacingMm;
-        return (x * x) + (z * z) < spacing * spacing ? null : click;
+        return (x * x) + (z * z) < spacing * spacing ? null : added;
     }
 
-    private GhostCut CutWith(ToolPlan plan, MagnetResult click, PublishedRoadNetwork? network)
+    // The one or two arcs of a fit as a stroke from where it starts.
+    private static PlanStroke ArcsFrom(Mm2 start, CurveFit fit, MagnetResult click)
+    {
+        var parts = Enumerable.Range(0, fit.Count).Select(part => fit[part]).ToArray();
+        var anchors = new Anchor[parts.Length + 1];
+        anchors[^1] = CurveDrawing.EndAnchor(fit, click.Point, click.Anchor);
+        return new PlanStroke(
+            [start, .. parts.Select(part => part.End)],
+            anchors,
+            parts.Select(part => new PlanSpan(part.Primitive, part.IsAdjusted)));
+    }
+
+    private GhostCut CutWith(ToolPlan plan, PlanStroke added, PublishedRoadNetwork? network)
     {
         Cuts++;
         var current = plan.CurrentPlanStroke!;
         var withTheClick = new PlanStroke(
-            [.. current.Points, click.Point], [.. current.Anchors, click.Anchor], [.. current.Spans, default(PlanSpan)]);
+            [.. current.Points, .. added.Points.Skip(1)],
+            [.. current.Anchors, .. added.Anchors.Skip(1)],
+            [.. current.Spans, .. added.Spans]);
         var assembled = _assembler.Assemble([.. plan.Strokes, withTheClick]);
         var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules)) with
         {
             Sections = SectionSource.Of(assembled),
         };
-        var mark = new PlanMark(
-            PlanMarkClass.Unknown, [CalculatingKey], [PlanCut.MetresOf(current.Points[^1]), PlanCut.MetresOf(click.Point)]);
-        return new GhostCut(cut, mark, SectionsKept(plan, assembled.Plan), assembled.Plan);
+        var axis = SpanCrosses.AxisOf(added).Select(PlanCut.MetresOf).ToArray();
+        var mark = new PlanMark(PlanMarkClass.Unknown, [CalculatingKey], axis);
+        return new GhostCut(cut, mark, SectionsKept(plan, assembled.Plan), assembled.Plan, added);
     }
 
     // The sections the click leaves as they are placed: those before the first it changes. The click changes the
@@ -182,16 +212,19 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         && placed.Stroke.Primitives.SequenceEqual(ghost.Stroke.Primitives);
 
     // What the ghost depends on; the network by reference, as each publication brings a new one.
-    private readonly record struct GhostInputs(int PlanVersion, MagnetResult? Resolved, PublishedRoadNetwork? Network);
+    private readonly record struct GhostInputs(
+        int PlanVersion, MagnetResult? Resolved, PublishedRoadNetwork? Network,
+        Mm2? ArmedControl, PlanShape? Shape, CurveGesture? Gesture);
 }
 
 /// <summary>A ghost as it was cut, before the classes of an answer are given to it.</summary>
 /// <param name="SectionsKept">The first sections of the plan, which the click leaves as they are placed.</param>
 /// <param name="WithTheClick">The plan the pieces were cut from, as the assembler fitted it.</param>
-internal sealed record GhostCut(PlanCut Cut, PlanMark Mark, int SectionsKept, RoadPlan WithTheClick)
+internal sealed record GhostCut(PlanCut Cut, PlanMark Mark, int SectionsKept, RoadPlan WithTheClick, PlanStroke Added)
 {
     /// <summary>The ghost with the classes of the answer to the plan as placed: the new geometry has none.</summary>
-    public PlanGhost Classed(PlanEvaluation? evaluation) => new(Mark, Cut.Classed(evaluation, SectionsKept), WithTheClick);
+    public PlanGhost Classed(PlanEvaluation? evaluation) =>
+        new(Mark, Cut.Classed(evaluation, SectionsKept), WithTheClick, Added);
 }
 
 /// <summary>The pieces of one version of the plan, as they were cut.</summary>

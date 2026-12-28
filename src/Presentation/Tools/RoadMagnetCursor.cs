@@ -209,12 +209,14 @@ public sealed class RoadMagnetCursor
         return _magnet.Resolve(ground.X, ground.Z, _setup.Screen, IsOn);
     }
 
-    /// <summary>Called every frame; it asks for the point only when something it depends on changed.</summary>
+    /// <summary>Called every frame; it asks for the point only when something it or its ghost depends on changed.
+    /// </summary>
     /// <param name="cursor">The cursor over the valley, or null when it is not over it.</param>
     /// <returns>True when <see cref="Shown"/> changed.</returns>
     public bool Frame(ScreenPoint? cursor, MagnetCameraPose camera)
     {
-        var inputs = new FrameInputs(IsDrawing ? cursor : null, camera, _setup.Plan.Version, _setup.Network(), IsOn);
+        var inputs = new FrameInputs(
+            IsDrawing ? cursor : null, camera, _setup.Plan.Version, _setup.Plan.ArmedControl, _setup.Network(), IsOn);
         if (_asked == inputs)
         {
             return false;
@@ -240,19 +242,38 @@ public sealed class RoadMagnetCursor
             return null;
         }
 
-        var announcement = MagnetAnnouncement.Of(
-            result, _setup.Plan, network, _setup.Rules, _setup.Marks?.Ghost?.WithTheClick);
+        var ghost = _setup.Marks?.Ghost;
+        var announcement = TheClickCanJoin(result, ghost)
+            ? MagnetAnnouncement.Of(result, _setup.Plan, network, _setup.Rules, ghost?.WithTheClick, ghost?.Added)
+            : null;
         double? ring = result.MustComeCloser
             ? null
             : RingRadiusM(_setup.Parameters, _setup.Screen.MetresPerPixelAt(result.Point));
         return new MagnetMark(result.Point, ring, announcement);
     }
 
+    // The announcement only promises what the click does (rule 11): nothing where it confirms or arms a control point,
+    // and in curve mode only where its arcs end on the point (story 051c).
+    private bool TheClickCanJoin(MagnetResult result, PlanGhost? ghost)
+    {
+        var plan = _setup.Plan;
+        var isCurving = Options.Shape == PlanShape.Curve && plan.CurrentStroke.Count > 0;
+        var armsAControl = isCurving && Options.Gesture == CurveGesture.ThreePoints;
+        if (plan.ArmedControl is null && (result.OnLastPoint || armsAControl))
+        {
+            return false;
+        }
+
+        return !isCurving || result.MustComeCloser || ghost?.Added.Points[^1] == result.Point;
+    }
+
     private bool Resolves(KeyPress press, InputGesture gesture, string action) =>
         _setup.Resolver.TryResolve(_setup.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out var resolved)
         && resolved == action;
 
-    // What the resolved point depends on; the network by reference, as each publication brings a new one.
+    // What the resolved point and its ghost depend on; the network by reference, as each publication brings a new
+    // one. Arming or dropping the gesture of a curve changes no version of the plan.
     private readonly record struct FrameInputs(
-        ScreenPoint? Cursor, MagnetCameraPose Camera, int PlanVersion, PublishedRoadNetwork? Network, bool IsOn);
+        ScreenPoint? Cursor, MagnetCameraPose Camera, int PlanVersion, Mm2? ArmedControl,
+        PublishedRoadNetwork? Network, bool IsOn);
 }
