@@ -173,6 +173,21 @@ public class ValleyRoadFieldTests
         Assert.Equal([2], _target.Removed);
     }
 
+    // Story caminos 038: a footbridge is a mesh of its own, it is not painted on the ground under it as well.
+    [Fact]
+    public void Take_AFootbridge_PaintsNoTileUnderIt()
+    {
+        var target = new RecordingRoadTarget();
+        var field = new ValleyRoadField(Settings, Layout, TilesPerFrameMax, target, footbridgeTypeId: 1);
+        AddBuilt(0, 0);
+        AddBuilt(3, 3, typeId: 1);
+
+        field.Take(PublishedNetwork());
+        field.UploadFrame();
+
+        Assert.Equal([0], target.Written);
+    }
+
     private void BuildTheTerrain()
     {
         Assert.True(_registry.PublishBetweenSteps());
@@ -203,21 +218,21 @@ public class ValleyRoadFieldTests
         return network;
     }
 
-    private RoadSectionId AddBuilt(int fromChunk, int toChunk)
+    private RoadSectionId AddBuilt(int fromChunk, int toChunk, int typeId = 0)
     {
-        var section = Add(fromChunk, toChunk);
+        var section = Add(fromChunk, toChunk, typeId);
         _network.Transition(section, RoadSectionState.UnderConstruction);
         _network.Transition(section, RoadSectionState.Built);
         return section;
     }
 
     // A road along the middle of the map that stays well inside its first and last chunks.
-    private RoadSectionId Add(int fromChunk, int toChunk)
+    private RoadSectionId Add(int fromChunk, int toChunk, int typeId = 0)
     {
         var (start, end) = (
             new Mm2((fromChunk * ChunkSideMm) + 8_000, Middle), new Mm2((toChunk * ChunkSideMm) + 24_000, Middle));
         return _network.AddSection(new RoadSectionDraft(
-            _network.AddRoad(), _network.AddNode(start, 0), _network.AddNode(end, 0), 0, 3_000,
+            _network.AddRoad(), _network.AddNode(start, 0), _network.AddNode(end, 0), typeId, 3_000,
             RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
             new Stroke([new StrokePoint(start), new StrokePoint(end)], [default])));
     }

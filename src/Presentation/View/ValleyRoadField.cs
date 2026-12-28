@@ -17,7 +17,8 @@ public sealed class ValleyRoadField
     private IReadOnlyList<RoadFieldSection> _drawn = [];
 
     public ValleyRoadField(
-        RoadFieldSettings settings, TerrainHeightLayout layout, int tilesPerFrameMax, IRoadFieldTarget target)
+        RoadFieldSettings settings, TerrainHeightLayout layout, int tilesPerFrameMax, IRoadFieldTarget target,
+        int? footbridgeTypeId = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         var (chunksX, chunksZ) = (layout.WidthCells / layout.ChunkSideCells, layout.HeightCells / layout.ChunkSideCells);
@@ -26,7 +27,10 @@ public sealed class ValleyRoadField
         _target = target;
     }
 
-    /// <summary>Takes the network of a publication; the publisher shares the same object while nothing changes.</summary>
+    /// <summary>The last network taken, null before the first one.</summary>
+    public PublishedRoadNetwork? Network => _last;
+
+    /// <summary>Takes the network of a publication;the publisher shares the same object while nothing changes.</summary>
     /// <returns>True when it is another network than the last one, so that it has been read.</returns>
     public bool Take(PublishedRoadNetwork network)
     {

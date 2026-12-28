@@ -1,7 +1,7 @@
 # Historia 038: Pasarela: se ve en el valle
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1085-pasarela-vista
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0017 (aprobado)
 
@@ -20,7 +20,10 @@
 
 ## Evidencias
 **Exigido**: test xUnit del salto antes que la implementación; captura.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con solo las firmas): `dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~Footbridge|FullyQualifiedName~ValleyRoadFieldTests"`: 10 fallan, 35 pasan.
+- `ValleyRoadFieldTests.Take_AFootbridge_PaintsNoTileUnderIt`: `Assert.Equal() Failure: Collections differ / Expected: [0] / Actual: [0, 3]`.
+- `FootbridgeMeshTests.Of_AFootbridgeStillStanding_HasItsMesh` (2 casos): `Assert.Single() Failure: The collection was empty`.
+- `FootbridgeSightTests` (7): `System.NotImplementedException` en `FootbridgeSight.TakeDrawing`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
