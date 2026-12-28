@@ -52,6 +52,10 @@ public partial class ArchitectureTests
         // The width of the road the tool draws is read from the limits of its type: a plain value.
         "TheGrass.Simulation.Roads.RoadTypeLimits",
 
+        // The road type of the footbridge strokes is read from the rules of the footbridges (herramientas 110):
+        // immutable values of data/.
+        "TheGrass.Simulation.Roads.RoadFootbridgeRules",
+
         // The readers of the world an evaluator receives (ADR-0016 D8): the tool only implements the ones it hands
         // to a query that has no capture, to refuse them. They read and mutate nothing.
         "TheGrass.Simulation.Roads.IRoadNetworkReader",

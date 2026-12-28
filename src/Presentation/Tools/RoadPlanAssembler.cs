@@ -32,6 +32,9 @@ public sealed record AssembledRoadPlan(
     public ImmutableArray<bool> SectionsAtMinRadius { get; init; } = [];
 }
 
+/// <summary>The road type the footbridge strokes are sent with.</summary>
+public readonly record struct FootbridgeSections(int TypeId, int WidthMm);
+
 /// <summary>Turns the strokes of the plan of the tool into a roads plan of the simulation (ADR-0016 D2 and D3).</summary>
 /// <param name="widthMm">The width of a dirt road, from the data of the roads.</param>
 /// <param name="typeId">The id of the dirt road type, from the data of the roads.</param>
@@ -41,7 +44,17 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // A stroke of a single point is a start that was never continued: it draws no road.
     private const int MinPointsOfASection = 2;
 
+    // A unit conversion.
+    private const int TenthMmPerMm = 10;
+
     private readonly StrokeNodeLimits _nodeLimits = new(limits.Junctions.MinNodeSpacingMm, widthMm, limits);
+
+    /// <summary>Null if the game has no footbridges, and then their strokes give no section.</summary>
+    public FootbridgeSections? Footbridge { get; init; }
+
+    /// <summary>Without them the ground is never asked, for who only needs the lines, off the thread of the view.
+    /// </summary>
+    public bool SetsHeights { get; init; } = true;
 
     // What the tool did to a line or arc: nothing, or adjusted it keeping the minimum radius, or going under it.
     private enum Opening
@@ -74,7 +87,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             .ToList();
 
         return new(
-            new RoadPlan([.. drawn.Select(section => SectionOf(section.Side.Stroke))]),
+            new RoadPlan([.. drawn.Select(section => SectionOf(withRoad[section.Stroke], section.Side.Stroke))]),
             [.. drawn.Select(section => section.Side.Mode)],
             [.. drawn.Select(section => section.Side.Stroke.Points[0].Position)],
             [.. drawn.Select(section => AdjustedOf(section.Side))])
@@ -84,8 +97,11 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         };
     }
 
+    // A footbridge of a game without them gives no section, but still counts as a stroke of the plan.
     private IEnumerable<AssembledStroke> SidesOf(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough) =>
-        RoundedSides(stroke, strokesThrough).SelectMany(BetweenNodes);
+        stroke.Footbridge is not null && Footbridge is null
+            ? []
+            : RoundedSides(stroke, strokesThrough).SelectMany(BetweenNodes);
 
     private static ImmutableArray<bool> AdjustedOf(AssembledStroke side) =>
         [.. side.Openings.Select(opening => opening != Opening.None)];
@@ -237,6 +253,25 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             .Select((primitive, i) => new SidePart(ends[i], primitive, fitted.IsAdjusted(i)));
     }
 
-    private RoadPlanSection SectionOf(Stroke stroke) =>
-        new(stroke, widthMm, typeId, RoadProfileMode.FollowTerrain);
+    private RoadPlanSection SectionOf(PlanStroke drawn, Stroke side) =>
+        drawn.Footbridge is { } ends && Footbridge is { } type
+            ? new(
+                SetsHeights ? AtItsHeights(side, drawn, ends) : side,
+                type.WidthMm,
+                type.TypeId,
+                RoadProfileMode.FollowTerrain)
+            : new(side, widthMm, typeId, RoadProfileMode.FollowTerrain);
+
+    // Only the ends of the stroke have a height of their own: the simulation ramps the deck between them.
+    private static Stroke AtItsHeights(Stroke side, PlanStroke drawn, StrokeFootbridge ends)
+    {
+        int? HeightAt(Mm2 point) =>
+            point == drawn.Points[0] ? ends.GroundTenthMm(point) + (ends.StartHeightMm * TenthMmPerMm)
+            : point == drawn.Points[^1] ? ends.GroundTenthMm(point) + (ends.EndHeightMm * TenthMmPerMm)
+            : null;
+
+        return new(
+            [.. side.Points.ToArray().Select(point => point with { HeightTenthMm = HeightAt(point.Position) })],
+            [.. side.Primitives.ToArray()]);
+    }
 }

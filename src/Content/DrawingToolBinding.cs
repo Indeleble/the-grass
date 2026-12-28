@@ -27,6 +27,7 @@ public sealed record DrawingToolParameters(
     double MinAreaM2,
     double MinTerrainPointSpacingM,
     string DefaultWallMaterial,
+    double DefaultFootbridgeEndHeightM,
     PlanViewParameters PlanView,
     MagnetViewParameters MagnetView,
     TrenchViewParameters TrenchView)
@@ -92,6 +93,7 @@ public static class DrawingToolBinding
             Number(values, "min_area_m2"),
             Number(values, "min_terrain_point_spacing_m"),
             values["default_wall_material"]!.GetValue<string>(),
+            Number(values, "default_footbridge_end_height_m"),
             PlanViewParameters.Typed(values["plan_view"]!.AsObject()),
             MagnetViewParameters.Typed(values["magnet_view"]!.AsObject()),
             TrenchViewParameters.Typed(values["trench_view"]!.AsObject()));

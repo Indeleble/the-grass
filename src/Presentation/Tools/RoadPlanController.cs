@@ -182,10 +182,8 @@ public sealed class RoadPlanController
 
     private RoadTool ToolOf(IRoadRulesReader rules, OrderTracker orders, Func<IPreviewExecutor> newExecutor)
     {
-        // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table (the dirt road), at its
-        // minimum width, until the tools offer the types]
-        // The limits the evaluator checks the kinks with, from the rules themselves.
-        var assembler = new RoadPlanAssembler(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
+        // The same assembler the pieces are cut with: what is drawn is what is asked and sent.
+        var assembler = PlanCut.AssemblerOf(rules);
         var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), newExecutor());
         var revalidation = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), newExecutor());
         var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -21,6 +22,9 @@ public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = fa
 {
     public bool IsArc => Primitive.SagittaMm != 0;
 
+    /// <summary>The footbridge the stroke lays, which only the first point of a stroke says; null in a road.</summary>
+    public StrokeFootbridge? Footbridge { get; init; }
+
     /// <summary>The same part walked the other way: an arc bends to the other side of the way, and its ends swap.
     /// </summary>
     public PlanSpan Reversed() => this with
@@ -37,6 +41,38 @@ public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = fa
     /// <summary>The part of a fit; <paramref name="join"/> says which of its ends the other part of it is on.</summary>
     internal static PlanSpan Of(FittedPart part, CurveJoin join = CurveJoin.None) =>
         new(part.Primitive, part.IsAdjusted, join);
+}
+
+/// <summary>The footbridge a stroke lays: the height of each of its ends over the ground under it.</summary>
+/// <param name="GroundTenthMm">The height of the ground at a point, in tenths of a millimetre.</param>
+public sealed record StrokeFootbridge(int StartHeightMm, int EndHeightMm, Func<Mm2, int> GroundTenthMm)
+{
+    /// <summary>The same footbridge walked the other way.</summary>
+    public StrokeFootbridge Reversed() =>
+        this with { StartHeightMm = EndHeightMm, EndHeightMm = StartHeightMm };
+}
+
+/// <summary>What a plan lays footbridges with.</summary>
+/// <param name="IsActive">Asked when a stroke starts, which fixes what it is.</param>
+/// <param name="EndHeightMm">The height each end starts with over the ground.</param>
+/// <param name="GroundTenthMm">The height of the ground at a point, in tenths of a millimetre.</param>
+public sealed record FootbridgeDrawing(Func<bool> IsActive, int EndHeightMm, Func<Mm2, int> GroundTenthMm)
+{
+    /// <summary>From the height of data/ and the ground as the view samples it, both in metres.</summary>
+    public static FootbridgeDrawing Over(Func<bool> isActive, double endHeightM, Func<Mm2, float> groundHeightM)
+    {
+        ArgumentNullException.ThrowIfNull(groundHeightM);
+
+        return new(
+            isActive,
+            Rounded(endHeightM * MillimetresPerMetre),
+            point => Rounded((double)groundHeightM(point) * Elevation.UnitsPerMetre));
+    }
+
+    // A unit of measure.
+    private const int MillimetresPerMetre = 1000;
+
+    private static int Rounded(double value) => checked((int)Math.Round(value, MidpointRounding.AwayFromZero));
 }
 
 /// <summary>Which end of a stroke a click is on.</summary>
@@ -135,11 +171,14 @@ public sealed class PlanStroke
     /// <summary>The absolute target level of an area, in units of elevation; null in a line.</summary>
     public int? Level { get; init; }
 
+    /// <summary>Null in a road; fixed when the stroke starts.</summary>
+    public StrokeFootbridge? Footbridge { get; init; }
+
     public bool HasArcs => Spans.Any(span => span.IsArc);
 
     /// <summary>The same stroke with that level.</summary>
     internal PlanStroke WithLevel(int? level) =>
-        new(Points, Anchors, Spans) { Size = Size, SubTool = SubTool, Level = level };
+        new(Points, Anchors, Spans) { Size = Size, SubTool = SubTool, Level = level, Footbridge = Footbridge };
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
     public PlanStroke Reversed() =>
@@ -148,6 +187,7 @@ public sealed class PlanStroke
             Size = Size,
             SubTool = SubTool,
             Level = Level,
+            Footbridge = Footbridge?.Reversed(),
         };
 }
 
@@ -167,12 +207,20 @@ internal sealed class PlanContent
     /// <summary>The sub-tool of the first point of the stroke in progress.</summary>
     public SubTool? CurrentSubTool { get; set; }
 
-    /// <param name="span">The part from the last point; ignored for the first point of a stroke.</param>
+    /// <summary>Null while the stroke in progress is a road.</summary>
+    public StrokeFootbridge? CurrentFootbridge { get; private set; }
+
+    /// <param name="span">The part from the last point; for the first point of a stroke, only its footbridge is taken.
+    /// </param>
     public void Add(Mm2 point, Anchor anchor, PlanSpan span)
     {
         if (Current.Count > 0)
         {
             _spans.Add(span);
+        }
+        else
+        {
+            CurrentFootbridge = span.Footbridge;
         }
 
         Current.Add(point);
@@ -187,6 +235,11 @@ internal sealed class PlanContent
         {
             _spans.RemoveAt(_spans.Count - 1);
         }
+
+        if (Current.Count == 0)
+        {
+            CurrentFootbridge = null;
+        }
     }
 
     public void Load(PlanStroke stroke)
@@ -196,6 +249,7 @@ internal sealed class PlanContent
         _spans.AddRange(stroke.Spans);
         CurrentSize = stroke.Size;
         CurrentSubTool = stroke.SubTool;
+        CurrentFootbridge = stroke.Footbridge;
     }
 
     public void ClearCurrent()
@@ -205,7 +259,9 @@ internal sealed class PlanContent
         _spans.Clear();
         CurrentSize = null;
         CurrentSubTool = null;
+        CurrentFootbridge = null;
     }
 
-    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans) { Size = CurrentSize, SubTool = CurrentSubTool };
+    public PlanStroke CurrentStroke() =>
+        new(Current, _anchors, _spans) { Size = CurrentSize, SubTool = CurrentSubTool, Footbridge = CurrentFootbridge };
 }

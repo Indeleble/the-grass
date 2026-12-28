@@ -21,7 +21,8 @@
           "guide_distance_step_m", "auto_angle_snap_deg", "guide_visible_length_m", "auto_perpendicular_enabled",
           "height_step_m", "min_stroke_width_m", "max_stroke_width_m", "stroke_width_step_m",
           "default_trench_width_m", "default_trench_depth_m", "max_trench_depth_m", "min_area_m2",
-          "default_wall_material", "plan_view", "magnet_view", "trench_view", "min_terrain_point_spacing_m"
+          "default_wall_material", "plan_view", "magnet_view", "trench_view", "min_terrain_point_spacing_m",
+          "default_footbridge_end_height_m"
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
@@ -44,6 +45,7 @@
           "min_area_m2": { "type": "number", "minimum": 1, "maximum": 50, "x-class": "natural" },
           "default_wall_material": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
           "min_terrain_point_spacing_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
+          "default_footbridge_end_height_m": { "type": "number", "minimum": 0, "maximum": 3, "x-class": "natural" },
           "plan_view": {
             "type": "object",
             "additionalProperties": false,

@@ -43,6 +43,15 @@ public sealed class ToolPlan : IToolPlanSlot
         _rules.Register(rule);
     }
 
+    /// <summary>Makes the strokes started while it says so footbridges; without it every stroke is a road.</summary>
+    public void LayFootbridges(FootbridgeDrawing drawing)
+    {
+        ArgumentNullException.ThrowIfNull(drawing);
+        Footbridges = drawing;
+    }
+
+    internal FootbridgeDrawing? Footbridges { get; private set; }
+
     /// <summary>Gives the plan who says which sub-tool is active; without it, the first one registered is.</summary>
     public void FollowSubTool(Func<SubTool> active) => _rules.Follow = active;
 
@@ -306,8 +315,13 @@ public sealed class ToolPlan : IToolPlanSlot
     {
         var subTool = _rules.Active;
         var level = HasContent ? null : _rules.Of(subTool)?.Area?.GroundLevel(point);
-        return new(point, anchor, default) { SubTool = subTool, OwnLevel = level };
+        return new(point, anchor, new PlanSpan { Footbridge = NewFootbridge() }) { SubTool = subTool, OwnLevel = level };
     }
+
+    // What the stroke is, is fixed here: the sub-tool chosen afterwards does not change it (story 110).
+    private StrokeFootbridge? NewFootbridge() => Footbridges is { } drawing && drawing.IsActive()
+        ? new(drawing.EndHeightMm, drawing.EndHeightMm, drawing.GroundTenthMm)
+        : null;
 
     private void Do(IPlanStep step)
     {

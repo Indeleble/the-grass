@@ -53,6 +53,9 @@
       // What the free wall is drawn of: one of wall_materials of world/terraforming/terraforming.jsonc.
       "default_wall_material": "stone",
 
+      // How high over the ground of its point each end of a footbridge starts (roads rule 9).
+      "default_footbridge_end_height_m": 0.5,
+
       // How what the tools draw looks (rules 3, 7 and 11) and the mark of the orbit (camera rule 4). Greybox values.
       "plan_view": {
         // As #rrggbb. The classes differ in hue and in lightness; each has its own pattern as well, set by the code.

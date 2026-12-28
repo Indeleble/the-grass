@@ -177,7 +177,10 @@ internal sealed class PlanGhostCutter(IRoadRulesReader rules)
         var withTheClick = new PlanStroke(
             [.. current.Points, .. added.Points.Skip(1)],
             [.. current.Anchors, .. added.Anchors.Skip(1)],
-            [.. current.Spans, .. added.Spans]);
+            [.. current.Spans, .. added.Spans])
+        {
+            Footbridge = current.Footbridge,
+        };
         var assembled = _assembler.Assemble([.. plan.Strokes, withTheClick]);
         var cut = PlanCut.Of(plan.Version, RoadPlanPieces.Of(assembled.Plan, PlanCut.ReaderOf(network), rules)) with
         {
@@ -247,9 +250,16 @@ internal sealed record PlanCut(
     /// </summary>
     public ImmutableArray<SectionSource> Sections { get; init; }
 
-    // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table, as the controller does]
-    public static RoadPlanAssembler AssemblerOf(IRoadRulesReader rules) =>
-        new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
+    // [PREGUNTA: aplicada la recomendada — the tool draws its roads with the first type of the table,
+    // at its minimum width, until the tools offer the types]
+    public static RoadPlanAssembler AssemblerOf(IRoadRulesReader rules, bool setsHeights = true) =>
+        new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0))
+        {
+            SetsHeights = setsHeights,
+            Footbridge = rules.Footbridge is { } footbridge
+                ? new FootbridgeSections(footbridge.TypeId, rules.Types[footbridge.TypeId].MinWidthMm)
+                : null,
+        };
 
     public static Vector2 MetresOf(Mm2 point) =>
         new((float)(point.X / MillimetresPerMetre), (float)(point.Z / MillimetresPerMetre));

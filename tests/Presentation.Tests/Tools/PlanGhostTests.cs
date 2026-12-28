@@ -63,6 +63,20 @@ public sealed class PlanGhostTests
         Assert.Equal(PlanMarkClass.Unknown, _model.Ghost?.Mark.Class);
     }
 
+    // Story 110: the ghost of a footbridge is assembled as the click would send it.
+    [Fact]
+    public void TheGhostOfAFootbridge_IsAssembledWithItsType()
+    {
+        var rules = new FootbridgePieceRules();
+        var model = new PlanMarkModel(_plan, rules, InlinePreviewWorker.Instance);
+        _plan.LayFootbridges(new FootbridgeDrawing(() => true, 500, _ => 0));
+        _plan.PlacePoint(20, 30);
+
+        model.Follow(Free(40_000, 30_000), null);
+
+        Assert.Equal(1, Assert.Single(model.Ghost!.WithTheClick.Sections).TypeId);
+    }
+
     // CA-H046-1 and CA-H046-2 (ADR-0016 D8): the pieces of the plan with the click, over the published network, are
     // those the function gives over the network of the state.
     [Fact]
@@ -307,4 +321,28 @@ public sealed class PlanGhostTests
         registry.Publish(ContextOf(1));
         return Take(registry.View).Shared<PublishedRoadNetwork>()[0];
     }
+}
+
+/// <summary><see cref="PieceRules"/> with footbridges of a second road type.</summary>
+internal sealed class FootbridgePieceRules : IRoadRulesReader
+{
+    private readonly PieceRules _rules = new();
+
+    public int MinNodeSpacingMm => _rules.MinNodeSpacingMm;
+
+    public int MaxRoadWidthMm => _rules.MaxRoadWidthMm;
+
+    public JunctionShape JunctionShape => _rules.JunctionShape;
+
+    public JunctionLimits JunctionLimits => _rules.JunctionLimits;
+
+    public RoadElevationRules Elevation => _rules.Elevation;
+
+    public System.Collections.Immutable.ImmutableArray<RoadTypeLimits> Types =>
+        [_rules.Types[0], _rules.Types[0] with { IsFootbridge = true }];
+
+    public System.Collections.Immutable.ImmutableArray<TheGrass.ModApi.Numerics.Duration> SurfaceWorkPerM2 => [];
+
+    public RoadFootbridgeRules? Footbridge =>
+        new(1, 8_000, 4_000, 2_000, new(default, default, default, default, default));
 }
