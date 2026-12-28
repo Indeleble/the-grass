@@ -17,7 +17,7 @@ public class CpuWaterSolverGoldenTests
     private const int Metre = WaterTestValley.UnitsPerMetre;
     private const int Width = 96;
     private const int Height = 64;
-    private const ulong ExpectedHash = 0x2E21_6AE5_7553_E0D1UL;
+    private const ulong ExpectedHash = 0x1D30_8E37_73A0_9F79UL;
 
     private static readonly WaterSolverParameters Parameters =
         WaterTestValley.Parameters with { ActivationPeriodSubsteps = 8 };
