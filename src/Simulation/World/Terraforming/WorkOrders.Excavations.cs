@@ -86,7 +86,11 @@ public sealed partial class WorkOrders
         return false;
     }
 
-    private ImmutableArray<CellIndex> DugCellsOf(int row)
+    // Kept so that a cut costs what its order has dug and not all that has ever been dug.
+    private ImmutableArray<CellIndex> DugCellsOf(int row) =>
+        _dugCells[row].IsDefault ? _dugCells[row] = GatherDugCells(row) : _dugCells[row];
+
+    private ImmutableArray<CellIndex> GatherDugCells(int row)
     {
         var cells = new SortedSet<int>();
         foreach (var id in Segments.Of(_table.IdAt(row)))

@@ -64,8 +64,12 @@ public sealed partial class WorkOrders : IHashableState
     // The excavation shapes drawn; default if none.
     private readonly Column<ImmutableArray<ExcavationShape>> _shapes;
 
+    // Derived, so not state: the cells each order has dug; default until asked for after its last cut.
+    private readonly Column<ImmutableArray<CellIndex>> _dugCells;
+
     public WorkOrders()
     {
+        _dugCells = _table.AddColumn<ImmutableArray<CellIndex>>(Id);
         _openSteps = _table.AddColumn<ImmutableArray<OpenStep>>(Id);
         _states = _table.AddColumn<WorkOrderState>(Id);
         _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
@@ -266,6 +270,11 @@ public sealed partial class WorkOrders : IHashableState
             && Segments.TryGet(id, out var finished)
             && IsDug(finished))
         {
+            if (_table.TryGetRow(finished.Order, out var row))
+            {
+                _dugCells[row] = default;
+            }
+
             DugRevision++;
         }
 

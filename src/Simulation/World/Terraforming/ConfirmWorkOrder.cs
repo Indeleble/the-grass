@@ -91,7 +91,8 @@ public static class ConfirmWorkOrder
     internal static ShapeFault? FaultOfShapes(ImmutableArray<ExcavationShape> shapes) =>
         shapes.IsDefaultOrEmpty || shapes.All(shape => shape.IsWellFormed)
             ? null
-            : ShapeFault.Malformed("an excavation shape has no segment, no width, a piece of no segment or an arc over half its chord");
+            : ShapeFault.Malformed(
+                "an excavation shape has no segment, no width, a piece of no segment or an arc over half its chord");
 
     private static ShapeFault? FaultOfArea(ReadOnlySpan<TargetCell> area)
     {
