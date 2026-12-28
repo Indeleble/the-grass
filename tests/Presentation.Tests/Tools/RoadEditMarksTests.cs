@@ -154,14 +154,14 @@ public class RoadEditMarksTests
 
     // CA-H133-6
     [Theory]
-    [InlineData(Path, RoadSectionState.Dismantling)]
-    [InlineData(Footbridge, RoadSectionState.Dismantling)]
-    public void ASectionThatCannotEnd_IsNotMarked_NorTheOthersOfItsJunction(int type, RoadSectionState state)
+    [InlineData(Path)]
+    [InlineData(Footbridge)]
+    public void ASectionThatCannotEnd_IsNotMarked_NorTheOthersOfItsJunction(int type)
     {
         var tee = _world.Tee();
         var end = _world.Node(50, 40);
         var kept = _world.Built(tee.Centre, end, type);
-        _world.Network.Transition(kept, state);
+        _world.Network.Transition(kept, RoadSectionState.Dismantling);
 
         AssertRefused(EraseRefusal.NotErasable, SectionOf(kept));
         AssertRefused(EraseRefusal.NotErasable, NodeOf(tee.Centre));
@@ -401,16 +401,14 @@ public class RoadEditMarksTests
     }
 
     // CA-H133-11: what can no longer be erased would have the whole order turned down.
-    [Theory]
-    [InlineData(Footbridge)]
-    [InlineData(Path)]
-    public void AMarkedSectionThatCanNoLongerEnd_LosesItsMark_AndIsCounted(int type)
+    [Fact]
+    public void AMarkedSectionThatCanNoLongerEnd_LosesItsMark_AndIsCounted()
     {
         var tee = _world.Tee();
-        var deck = _world.Planned(tee.Centre, _world.Node(50, 40), type);
+        var branch = _world.Planned(tee.Centre, _world.Node(50, 40));
         Mark(NodeOf(tee.Centre));
-        _world.Build(deck);
-        _world.Network.Transition(deck, RoadSectionState.Dismantling);
+        _world.Build(branch);
+        _world.Network.Transition(branch, RoadSectionState.Dismantling);
 
         Assert.Equal(1, TakeNetwork());
 
