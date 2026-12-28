@@ -1,7 +1,7 @@
 # Historia 088d3b2: La presa se entiende antes de confirmarla (el botón Muro se enciende)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: En curso
+> **Estado**: Implementada (2026-12-28; comprobación en el juego, captura y Z1 pendientes, ver Evidencias)
 > **Capa**: Presentación
 > **Tipo**: UI (con captura)
 > **Estimación**: S
@@ -15,7 +15,7 @@ La [088d3b1](historia-088d3b1-el-alzado-de-la-presa-montado.md) deja el alzado m
 **Ensamblados**: Game y Presentation (`ToolSelector`) · **APIs de Godot**: ninguna nueva
 
 ## Criterios de aceptación
-- [ ] CA-H088d3-4 (en el juego): el botón Muro está encendido, AvPág y RePág cambian el alzado y la etiqueta, y la rueda de ancho no hace nada. Test antes: `ToolSelector` ya no da motivo de apagado para Muro.
+- [ ] CA-H088d3-4 (en el juego): el botón Muro está encendido, AvPág y RePág cambian el alzado y la etiqueta, y la rueda de ancho no hace nada. Test antes: `ToolSelector` ya no da motivo de apagado para Muro. *(Test hecho: `ToolSelectorTests.ASubToolNotMadeYet_HasAReasonAndCannotBeChosen`; pendiente el juego, paso 1.)*
 - [ ] CA-H088d3-2 (en el juego): con Muro y antes de confirmar, se ve el muro translúcido en alzado, de la coronación recta hasta el suelo, sin huecos debajo, también con el tramo fantasma hasta el cursor. Junto al cursor, la altura. Si una obra cambia el terreno con el plano y el cursor quietos, el alzado se vuelve a medir: `ValleyView` llama a `WallSight.Refresh()` cuando `ViewMirror.ChunkApplied` trae la capa `relief.Id`.
 - [ ] CA-H088d3-3 (en el juego): si el plano es No construible, el panel dice el motivo y el alzado sale con el color de no construible. Con `wall_too_high`, solo llevan ese color los paños que marca `WallProfile`, para que se vea cuál se pasa (D100).
 - [ ] CA-H088d3-5 (en el juego): con un plano de la otra clase (088d2, CA-3), el clic no añade punto, en los dos sentidos (plano de zanja con Muro y plano de muro con Excavar).
@@ -47,9 +47,37 @@ Hoy **el muro construido no se dibuja**: el terreno publicado es la superficie (
 **Tipo**: UI (con captura) · **Exigido**: test antes en `ToolSelector` y captura revisada por el usuario.
 **Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolSelector" -m:1`, 1 falla y 53 pasan:
 `ToolSelectorTests.ASubToolNotMadeYet_HasAReasonAndCannotBeChosen(subTool: Wall, available: True) [FAIL]` · `Assert.Equal() Failure: Values differ · Expected: True · Actual: False`
-**Verde final** (lo rellena /dev-story):
-**Z1**:
-**Capturas**:
+**Verde final** (2026-12-28, commit `685763a49`): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3460 pasan, Simulation 11054 pasan y 1 omitido, 0 fallan. Además, `tests/Presentation.Tests` filtrado por `Tools`: 1431 pasan. `dotnet format --verify-no-changes` sin salida; build sin warnings. Sin cambios en `src/Simulation`, `src/Content`, `src/ModApi` ni `data/`: sin lentas, hash ni soak.
+La señal de suelo cambiado de `ValleyView.cs` es presentación pura sin test (`src/Game`): se comprueba con el paso 6.
+
+**Comprobación en el juego (pendiente, la hace la principal; la sesión no puede ejecutar el juego)**
+Arranque: el proyecto de este worktree (o `main` ya integrado) con `--seed development` (la semilla por defecto). Anotar la salida de depuración al final: sin errores. Valores de `data/`: el muro es de piedra, la altura empieza en 0,25 m, cambia de 0,25 en 0,25 y el máximo es 3 m.
+1. **CA-4.** Tecla `T`. El botón Muro está encendido, sin «Aún no disponible». Pulsarlo. `AvPág` y `RePág` cambian la etiqueta junto al cursor (0,25 m por paso, sin bajar de 0,25 m). `Ctrl`+rueda y `Ctrl`+`AvPág`/`RePág` no hacen nada.
+2. **CA-2.** Junto al cauce, clic en una orilla (la coronación es el suelo del primer punto más la altura) y mover el cursor hasta la otra: el fantasma en alzado va de la coronación recta al suelo, sin huecos debajo. Segundo clic: el muro colocado se ve translúcido. Subir a 1,5 m: cambia el alzado y la etiqueta.
+3. **CA-3.** Con el plano cruzando el cauce, subir por encima de 3 m (o hasta que el fondo quede a más de 3 m de la coronación): el panel dice el motivo y solo los paños demasiado altos llevan el color de no construible. Con otro motivo de rechazo (por ejemplo, sobre un camino), todo el muro lleva ese color.
+4. **CA-5.** Con el plano de muro sin confirmar, pulsar Excavar y hacer clic en el suelo: no añade punto. Descartar; trazar dos puntos de zanja con Excavar, pulsar Muro y clic: no añade punto.
+5. **Captura** (en `production/informes/evidencias/herramientas-088d3b2/`): (a) el alzado sobre el cauce antes de confirmar; (b) confirmar, quitar la pausa (`Espacio`), subir la velocidad y capturar el agua embalsada. El muro construido no se dibuja hasta la 088d4b.
+6. **Alzado medido otra vez.** En pausa, confirmar una zanja y, sin quitar la pausa, trazar un muro de dos puntos que la cruce. Sin mover el ratón, `Espacio`: al excavarse, los pies del muro y del fantasma bajan hasta el fondo de la zanja. Repetir abriendo Caminos (`C`) antes de quitar la pausa: el muro pendiente (tenue) también se vuelve a medir.
+7. **Excavar y rellenar.** Con cada una: trazar, `Ctrl`+rueda (ancho) o `AvPág`/`RePág` (profundidad o nivel), confirmar, y comprobar que el terreno cambia como antes. Probar también `Esc` y clic derecho (deshacen puntos).
+
+**Z1**: sin confirmar en el juego. Por lectura del código **se va a dar, pero solo en parte**; no se ha arreglado.
+- Plano de zanja con 2 puntos o más y la herramienta de terreno abierta: la banda **no** debería fallar. El cambio de suelo mueve la firma de la captura, `TerrainPlanController.Frame` vuelve a preguntar, llega un `PreviewResult` nuevo, `TrenchMarks.Of` da piezas nuevas y `PlanDrawing` vuelve a muestrear las alturas.
+- El fantasma (con 1 punto o con más): **sí**. `TrenchSight.TakeGhost` solo depende de la versión del plano, del punto bajo el cursor y de la clase; con el cursor quieto no se rehace, salvo que el suelo cambie justo bajo el cursor.
+- Con otra herramienta abierta: **sí**. `TerrainToolFeed.Frame` no llama a `_controller.Frame()`, no hay respuesta nueva y la banda tenue conserva las alturas viejas.
+Pasos para confirmarlo (la obra que cambia el suelo es una orden de zanja ya confirmada en pausa; después se traza el plano nuevo cruzándola o a su lado y se quita la pausa sin mover el ratón, con `Espacio`):
+- (a) plano nuevo de zanja de 2 puntos: mirar la banda y el tramo hasta el cursor;
+- (b) con un solo punto colocado y el fantasma pasando por encima de la zona que se excava (cursor fuera de ella);
+- (c) plano de 2 puntos y abrir Caminos (`C`) antes de quitar la pausa.
+Mirar de paso la marca de las órdenes en cola (`QueuedPlanMarks` solo se redibuja al cambiar la cola): por código, la de una segunda orden en cola que cruce la primera conservaría el suelo anterior.
+Arreglo que haría si se confirma (test antes en `TrenchSightTests.cs`; 5 archivos de producción en total):
+- `TrenchSight.GroundChanged()`: marca `_stale`, olvida el último conjunto de `TrenchMarks` y levanta una marca para que `TakeGhost` vuelva a dar el fantasma con el mismo cursor.
+- `TrenchMarks.Forget()`: deja `_last` a null, para que `Of` dé piezas nuevas.
+- `ValleyTools.cs`: `MountedTools` entrega también `terrain.Sight`.
+- `ValleyView.cs`: el mismo aviso de la capa de relieve llama a `GroundChanged()`.
+**Capturas**: NO VERIFICADA — la sesión no puede ejecutar el juego (paso 5).
+
+## Revisión de código
+Autorrevisión del diff de `685763a49` (2 archivos de producción, `ToolSelector.cs` y `ValleyView.cs`): sin defectos. La suscripción a `ChunkApplied` se suelta en `_ExitTree`; `WallSight.Refresh()` solo levanta marcas. **Falta la revisión independiente** (`previa-r1058-088d3b2.md`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
