@@ -26,8 +26,8 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 
 | Id | Historia | Capa | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
-| 001 | [El encargo guarda la forma](../stories/suavizado-del-terreno/historia-001-el-encargo-guarda-la-forma.md) | Core | Lógica | Lista | — |
-| 002 | [El plano rellena la forma y se publica](../stories/suavizado-del-terreno/historia-002-el-plano-rellena-la-forma-y-se-publica.md) | Core | Lógica | Lista | 001 |
+| 001 | [El encargo guarda la forma](../stories/suavizado-del-terreno/historia-001-el-encargo-guarda-la-forma.md) | Core | Lógica | Implementada | — |
+| 002 | [El plano rellena la forma y se publica](../stories/suavizado-del-terreno/historia-002-el-plano-rellena-la-forma-y-se-publica.md) | Core | Lógica | Implementada | 001 |
 
 Sin ficha todavía:
 
