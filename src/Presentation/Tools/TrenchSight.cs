@@ -136,6 +136,9 @@ public sealed class TrenchSight(
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _size, _level, _height) = (true, null, null, null);
 
+    /// <summary>The ground has changed: the plan and the ghost have to be given again, to be laid on it anew.</summary>
+    public void GroundChanged() => _ = _selector;
+
     /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right.</summary>
     public TrenchDrawing? TakeDrawing()
     {

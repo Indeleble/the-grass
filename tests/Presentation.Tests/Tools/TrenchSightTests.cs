@@ -298,6 +298,50 @@ public class TrenchSightTests
         Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.NotBuildable], marks.Select(mark => mark.Class));
     }
 
+    // Finding Z1: the drawing lays on the ground only the pieces it has not seen, so it needs other ones.
+    [Theory]
+    [InlineData(ToolKind.Terrain)]
+    [InlineData(ToolKind.Roads)]
+    public void AfterTheGroundChanges_ThePlanIsGivenOnceWithNewPieces(ToolKind open)
+    {
+        Trace();
+        _selector.Select(open);
+        var drawn = _sight.TakeDrawing()!;
+
+        _sight.GroundChanged();
+        var again = _sight.TakeDrawing();
+
+        Assert.NotNull(again);
+        Assert.NotSame(drawn.Pieces, again.Pieces);
+        Assert.NotEmpty(again.Pieces.Pieces);
+        Assert.Null(_sight.TakeDrawing());
+    }
+
+    // Finding Z1
+    [Fact]
+    public void AfterTheGroundChanges_TheGhostIsGivenOnceForTheSameCursor()
+    {
+        _plan.PlacePoint(5, 5);
+        var cursor = new Vector3(11f, 0f, 5f);
+        _sight.TakeGhost(cursor);
+
+        _sight.GroundChanged();
+        var again = _sight.TakeGhost(cursor);
+
+        Assert.NotNull(again);
+        Assert.NotEmpty(again.Pieces);
+        Assert.Null(_sight.TakeGhost(cursor));
+    }
+
+    // Finding Z1: a mark raised with no ghost shown gives nothing.
+    [Fact]
+    public void AfterTheGroundChanges_WithNoGhost_NoneIsGiven()
+    {
+        _sight.GroundChanged();
+
+        Assert.Null(_sight.TakeGhost(new Vector3(11f, 0f, 5f)));
+    }
+
     private void Widen(int steps)
     {
         for (var i = 0; i < steps; i++)
