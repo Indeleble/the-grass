@@ -15,13 +15,14 @@ namespace TheGrass.Simulation.Roads;
 /// order of the new one takes the place of its own. Those not begun that share a junction with them ask again for theirs.
 /// </summary>
 public sealed class MoveNodeHandler(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules,
+    IRoadObstacleReader? obstacles = null)
     : ICommandHandler<MoveNodeCommand>
 {
     // Technical value: past every node of the network, for the one of a move that is not applied yet.
     private static readonly RoadNodeId ProvisionalNode = new(1L << 62);
 
-    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules);
+    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules, obstacles: obstacles);
 
     /// <summary>What the player is shown of the move: one part per section of the node, in id order.</summary>
     public PlanEvaluation Preview(RoadNodeId node, Mm2 to)

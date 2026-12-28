@@ -17,7 +17,8 @@ namespace TheGrass.Simulation.Roads;
 /// The result value is the id of the road, or zero for a plan that only reuses roads.
 /// </summary>
 public sealed class BuildRoadHandler(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules,
+    IRoadObstacleReader? obstacles = null)
     : ICommandHandler<BuildRoadCommand>
 {
     // Technical value: past every node of the network, for the nodes of a plan that is not applied yet.
@@ -130,7 +131,7 @@ public sealed class BuildRoadHandler(
         var asBuilt = new NetworkAsBuilt(network, built);
         List<RoadSection> sections =
             [.. requests.CutsNotStarted.SelectMany(asBuilt.PartsOf), .. requests.Joined.Select(network.Section)];
-        if (new RoadSectionsAgain(network, orders, terrain, rules, asBuilt).RequestsInPlaceOf(requests.GivenUp, sections)
+        if (new RoadSectionsAgain(network, orders, terrain, rules, asBuilt, obstacles).RequestsInPlaceOf(requests.GivenUp, sections)
             is { } again && CanReplace(again))
         {
             return again;
@@ -193,7 +194,7 @@ public sealed class BuildRoadHandler(
         return new(points, new Primitive[axis.Length - 1]);
     }
 
-    private RoadStateReaders Readers() => new(network, terrain, orders);
+    private RoadStateReaders Readers() => new(network, terrain, orders, obstacles);
 
     // An anchored end names something of the network that may have gone since the player saw it.
     private bool AnchorsStand(BuildRoadSection section) =>

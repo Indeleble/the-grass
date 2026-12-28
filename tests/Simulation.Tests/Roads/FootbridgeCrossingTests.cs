@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
@@ -264,7 +263,7 @@ public sealed class FootbridgeCrossingTests
         Assert.Contains(code, part.Reasons.Select(reason => reason.Code));
     }
 
-    private static RoadPlanRules FootbridgeRulesOfData()
+    internal static RoadPlanRules FootbridgeRulesOfData()
     {
         var roads = RoadRulesOfData.Rules;
 
