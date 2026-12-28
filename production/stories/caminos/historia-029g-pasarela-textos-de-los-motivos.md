@@ -1,19 +1,19 @@
 # Historia 029g: Pasarela: textos de sus motivos
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r1078-pasarela-construir
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
-> **Última actualización**: 2026-12-25
+> **Última actualización**: 2026-12-28
 
 ## Contexto
 **Origen**: decisiones de la 024b: códigos de `FootbridgePlan` sin texto. **Corregida el 2026-12-25 contra el código**: el panel lee `tools.reason.<código>` de `tools.po` a través de `PlanMarkBuilder.ReasonKeys`; unas claves `reasons.roads.` en un `roads.po` nuevo no se verían nunca, y hoy un rechazo de pasarela saldría como `tools.reason.unknown`.
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0027, ADR-0016 D8 (aprobados)
 
 ## Criterios de aceptación
-- [ ] `tools.po` en inglés y español tiene `tools.reason.<código>`, con comentario `#.`, para:
+- [x] `tools.po` en inglés y español tiene `tools.reason.<código>`, con comentario `#.`, para:
 
 | Código | Español | Inglés |
 |---|---|---|
@@ -27,8 +27,8 @@
 | `pillar_height` | Un pilar sería demasiado alto | A pillar would be too tall |
 | `deck_cuts_terrain` | El terreno atraviesa el tablero | The ground cuts through the deck |
 
-- [ ] `PlanMarkBuilder` asigna cada uno de los 9 códigos de la tabla a su clave. El test los nombra uno a uno con las constantes de `FootbridgePlan` (no por reflexión: `WoodCost` y `WaterDepthNote` son constantes de la misma clase y no son motivos). Test antes: hoy sale `tools.reason.unknown`.
-- [ ] La cobertura de idiomas sigue en verde.
+- [x] `PlanMarkBuilder` asigna cada uno de los 9 códigos de la tabla a su clave. El test los nombra uno a uno con las constantes de `FootbridgePlan` (no por reflexión: `WoodCost` y `WaterDepthNote` son constantes de la misma clase y no son motivos). Test antes: hoy sale `tools.reason.unknown`.
+- [x] La cobertura de idiomas sigue en verde.
 
 ## Notas
 - `water_depth` es una nota del plano, no un motivo: queda fuera. Los textos no llevan parámetros.
@@ -43,11 +43,16 @@ Ninguna. En serie por `PlanMarkBuilder.cs` y `tools.po` con 041 y 041c.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~FootbridgeReasonTexts"`): los 9 casos de `AFootbridgeReason_IsMarkedWithItsOwnKey` fallan con `Expected: "tools.reason.<código>" Actual: "tools.reason.unknown"`.
+**Verde final**: `tests/Presentation.Tests` entero, 3507 superados y 1 con error: `PlanTriangulationSpeedTests.ALargeAreaOf100M_…` (156 ms frente a 100 ms, medida de tiempo ajena al cambio), que pasa al repetirlo con los de texto (976 de 976).
+
+## Revisión de código
+Repaso de la propia sesión sobre el diff; **la revisión independiente previa a la integración está pendiente**.
+- `junction_on_crossing` sale también cuando una pasarela del plano cruza otra (las dos son del mismo nivel y se unen): el texto habla de «un camino», y una pasarela es un tipo de camino.
+- Ninguna deuda abierta toca estos archivos que no se haya mirado en la 029c-3. Sin defectos abiertos que yo haya visto.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Se ve en la de la 111.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
