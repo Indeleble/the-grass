@@ -1,11 +1,11 @@
 # Historia 088d3b3: Ctrl+Mayús+Z cancela el último encargo de terreno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (espera a la 088d3b1)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1047-088d3b3
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r1035: recoge la fila pendiente «Deshacer con el teclado en la herramienta de terreno» de la épica)
 
@@ -34,7 +34,9 @@ Ctrl+Mayús+Z en la herramienta de caminos (la otra parte de CA-25e).
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test antes de la asignación y prueba en el juego con el MCP.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainToolControlsDataTests" -m:1`; 6 fallan, 16 pasan):
+`BaseData_TerrainProfiles_CtrlShiftZCancelsTheLastOrder` (los 6 perfiles de terreno) → `Assert.True() Failure — Expected: True, Actual: False` (la combinación no resolvía a ninguna acción).
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

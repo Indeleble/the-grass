@@ -50,5 +50,35 @@ public sealed class TerrainToolControlsDataTests
         Assert.False(Resolver.TryResolve(Profile("no_tool"), new KeyPress("PageUp", string.Empty), InputGesture.Press, Always.Met, out _));
     }
 
+    /// <summary>Story tools 088d3b3 (CA-25e): the key answers whatever the sub-tool of the terrain tool.</summary>
+    [Theory]
+    [InlineData("terrain_level")]
+    [InlineData("terrain_excavate")]
+    [InlineData("terrain_fill")]
+    [InlineData("terrain_sloped_plane")]
+    [InlineData("terrain_terrace")]
+    [InlineData("terrain_wall")]
+    public void BaseData_TerrainProfiles_CtrlShiftZCancelsTheLastOrder(string profile)
+    {
+        var press = new KeyPress("KeyZ", "z", KeyModifiers.Ctrl | KeyModifiers.Shift);
+
+        Assert.True(Resolver.TryResolve(Profile(profile), press, InputGesture.Press, Always.Met, out var action));
+        Assert.Equal("cancel_last_order", action);
+        Assert.Equal("tools", Controls.Bindings.Single(binding => binding.Action == action).Context);
+    }
+
+    [Theory]
+    [InlineData("no_tool")]
+    [InlineData("roads_draw")]
+    [InlineData("roads_edit")]
+    [InlineData("roads_path")]
+    [InlineData("roads_footbridge")]
+    public void BaseData_OutsideTheTerrainTool_CtrlShiftZDoesNothing(string profile)
+    {
+        var press = new KeyPress("KeyZ", "z", KeyModifiers.Ctrl | KeyModifiers.Shift);
+
+        Assert.False(Resolver.TryResolve(Profile(profile), press, InputGesture.Press, Always.Met, out _));
+    }
+
     private static InputProfile Profile(string id) => Controls.Catalogue.Profiles.Single(profile => profile.Id == id);
 }
