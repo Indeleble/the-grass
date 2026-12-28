@@ -136,8 +136,8 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // where the road meets it: the rounding would take the road off it, so each side is rounded apart (rule 11,
     // "Quiebro enganchado"). Each side has sections of its own, because a corner inside one section is a kink the
     // evaluator rejects with the minimum radius, and because it resolves the anchors and joins the plan at the ends
-    // of a section only. A point where a line meets an arc splits too: as an end it is a click for the nodes, and the
-    // one a fillet leaves next to it gives way (rule 11, "mandan los clics").
+    // of a section only. A click next to an arc splits too: as an end it is a click for the nodes, and the one the tool
+    // put next to it gives way (rule 11, "mandan los clics").
     private IEnumerable<AssembledStroke> RoundedSides(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough)
     {
         var from = 0;
@@ -146,7 +146,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             if (i == stroke.Points.Count - 1
                 || stroke.Anchors[i].Kind != AnchorKind.None
                 || strokesThrough[stroke.Points[i]] > 1
-                || stroke.Spans[i - 1].IsArc != stroke.Spans[i].IsArc)
+                || IsClickNextToAnArc(stroke, i))
             {
                 if (Side(stroke, from, i) is { } side)
                 {
@@ -157,6 +157,10 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             }
         }
     }
+
+    // The join of the two parts of a curve is a point of the tool, so it is no click although an arc touches it.
+    private static bool IsClickNextToAnArc(PlanStroke stroke, int point) =>
+        (stroke.Spans[point - 1].IsArc || stroke.Spans[point].IsArc) && stroke.Spans[point - 1].Join != CurveJoin.AtEnd;
 
     private AssembledStroke? Side(PlanStroke stroke, int first, int last)
     {

@@ -5,14 +5,38 @@ using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>
+/// Which end of a part is the join of the two parts of one curve: a point the tool put, where the player did not click.
+/// </summary>
+public enum CurveJoin
+{
+    None,
+    AtStart,
+    AtEnd,
+}
+
 /// <summary>The line or arc from one point of a plan stroke to the next, as the tool resolved it (ADR-0016 D3).</summary>
 /// <param name="IsAdjusted">The part leaves what the player asked for to keep the minimum radius.</param>
-public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = false)
+public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = false, CurveJoin Join = CurveJoin.None)
 {
     public bool IsArc => Primitive.SagittaMm != 0;
 
-    /// <summary>The same part walked the other way: an arc bends to the other side of the way.</summary>
-    public PlanSpan Reversed() => this with { Primitive = new Primitive(-Primitive.SagittaMm) };
+    /// <summary>The same part walked the other way: an arc bends to the other side of the way, and its ends swap.
+    /// </summary>
+    public PlanSpan Reversed() => this with
+    {
+        Primitive = new Primitive(-Primitive.SagittaMm),
+        Join = Join switch
+        {
+            CurveJoin.AtStart => CurveJoin.AtEnd,
+            CurveJoin.AtEnd => CurveJoin.AtStart,
+            _ => CurveJoin.None,
+        },
+    };
+
+    /// <summary>The part of a fit; <paramref name="join"/> says which of its ends the other part of it is on.</summary>
+    internal static PlanSpan Of(FittedPart part, CurveJoin join = CurveJoin.None) =>
+        new(part.Primitive, part.IsAdjusted, join);
 }
 
 /// <summary>Which end of a stroke a click is on.</summary>

@@ -114,10 +114,17 @@ public sealed class ToolPlan : IToolPlanSlot
             CheckHalfTurn(first.End, next);
         }
 
-        var step = StepTo(first.End, second is null ? endAnchor : default, SpanOf(first));
+        var step = StepTo(
+            first.End,
+            second is null ? endAnchor : default,
+            PlanSpan.Of(first, second is null ? CurveJoin.None : CurveJoin.AtEnd));
         Do(second is { } last
             ? new TwoArcsPlaced(
-                step, new PointPlaced(end, endAnchor, SpanOf(last)) { SubTool = _content.CurrentSubTool })
+                step,
+                new PointPlaced(end, endAnchor, PlanSpan.Of(last, CurveJoin.AtStart))
+                {
+                    SubTool = _content.CurrentSubTool,
+                })
             : step);
         return null;
     }
@@ -262,8 +269,6 @@ public sealed class ToolPlan : IToolPlanSlot
             ? JunctionLimits.NodeSpacingReason
             : null;
     }
-
-    private static PlanSpan SpanOf(FittedPart part) => new(part.Primitive, part.IsAdjusted);
 
     // Called for its check alone: the limit of half the chord is written only there.
     private static void CheckHalfTurn(Mm2 start, FittedPart part) =>
