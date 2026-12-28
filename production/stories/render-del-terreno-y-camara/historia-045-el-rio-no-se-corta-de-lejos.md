@@ -3,7 +3,7 @@
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`) · **MVP**: sí
 > **Estado**: Lista
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
-> **Origen**: previa r1087 (H3): en un tramo recto el río parece cortado de lejos y de cerca está entero; pasa igual dibujando desde 5 cm.
+> **Origen**: visto también por el usuario jugando (2026-12-28, capturas manchasagua_1 y 2: de lejos el río sale en manchas); previa r1087 (H3): en un tramo recto el río parece cortado de lejos y de cerca está entero; pasa igual dibujando desde 5 cm.
 > **Especificación**: `docs/10-sistemas/mundo/hidrologia/especificacion.md` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
 ## Criterios de aceptación
