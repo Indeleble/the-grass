@@ -8,6 +8,7 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -24,7 +25,10 @@ public sealed partial class RoadNetwork : ISavableState
 
     public string SystemId => "roads.network";
 
-    public int StateVersion => 1;
+    // Version 2 adds the pillars of each section.
+    private const int FirstVersionWithPiers = 2;
+
+    public int StateVersion => FirstVersionWithPiers;
 
     /// <summary>
     /// A network that hashes and saves itself, naming its road types by <paramref name="types"/>, and keeps the
@@ -74,6 +78,19 @@ public sealed partial class RoadNetwork : ISavableState
             Write(writer, _sectionData[row], _conditions[row]);
             writer.Write(_workOrders[row].Value);
             writer.Write(_replacements[row].Value);
+            Write(writer, _piers[row].Span);
+        }
+    }
+
+    private static void Write(ICanonicalWriter writer, ReadOnlySpan<FootbridgePier> piers)
+    {
+        writer.WriteCount(piers.Length);
+        foreach (var pier in piers)
+        {
+            writer.Write(pier.DistanceTenthMm);
+            writer.Write(pier.Point.X);
+            writer.Write(pier.Point.Z);
+            writer.Write(pier.Cell.Value);
         }
     }
 
@@ -122,10 +139,12 @@ public sealed partial class RoadNetwork : ISavableState
         var typeIds = ContentRefColumn.Read(reader, sections.Ids.Length, TypeTable, context);
         Require(!typeIds.Contains(ContentRefColumn.None), "a section names no road type of this game");
         var rows = new SavedSection[sections.Ids.Length];
+        var piers = new FootbridgePier[sections.Ids.Length][];
         for (var row = 0; row < rows.Length; row++)
         {
             rows[row] = ReadSection(reader, typeIds[row]);
             RequireDrawable(rows[row].Draft, roads.Ids, nodes.Ids, nodeData);
+            piers[row] = savedStateVersion < FirstVersionWithPiers ? [] : ReadPiers(reader);
         }
 
         // Last, so that a load that fails changes nothing.
@@ -136,7 +155,23 @@ public sealed partial class RoadNetwork : ISavableState
         for (var row = 0; row < rows.Length; row++)
         {
             (_sectionData[row], _conditions[row], _workOrders[row], _replacements[row]) = rows[row];
+            _piers[row] = piers[row];
         }
+    }
+
+    private FootbridgePier[] ReadPiers(ICanonicalReader reader)
+    {
+        var piers = new FootbridgePier[reader.ReadCount()];
+        for (var i = 0; i < piers.Length; i++)
+        {
+            var distance = reader.ReadInt64();
+            var point = new Mm2(reader.ReadInt32(), reader.ReadInt32());
+            var cell = reader.ReadInt32();
+            Require(distance >= 0 && IsOnTheMap(point) && cell >= 0 && cell < CellCount, "a pillar is outside the map");
+            piers[i] = new(distance, point, new CellIndex(cell));
+        }
+
+        return piers;
     }
 
     public void RebuildDerived(ILoadContext context)

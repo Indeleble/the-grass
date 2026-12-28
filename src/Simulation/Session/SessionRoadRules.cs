@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
@@ -58,7 +57,9 @@ internal static class SessionRoadRules
         [.. Enumerable.Range(0, table.Count).Select(table.Get)];
 
     private static RoadTypeLimits LimitsOf(RoadType type) =>
-        new(Millimetres(type.MinCurveRadiusM), Millimetres(type.MinWidthM), Millimetres(type.MaxWidthM));
+        new(
+            Millimetres(type.MinCurveRadiusM), Millimetres(type.MinWidthM), Millimetres(type.MaxWidthM),
+            type.IsFootbridge);
 
     private static RoadElevationRules ElevationOf(
         RoadMovementParameters movement, RoadJunctionParameters junctions, RoadType[] types) => new(
