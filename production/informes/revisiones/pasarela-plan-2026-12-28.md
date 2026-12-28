@@ -61,7 +61,7 @@ Archivos de producción según cada ficha; no los he recontado uno a uno contra 
 - A) A ras de las dos orillas: enlaza con los caminos sin escalón y sin obra. Si la orilla tiene un bulto que sobresale, el juego la rechaza y hay que mover un extremo.
 - B) 0,5 m por encima, como dice la especificación: pasa bultos, pero cada extremo necesita una rampa de tierra; sin ella se ve un escalón. Necesita al menos una historia más.
 
-*Recomendada:* A para el MVP, sabiendo que se aparta de lo que usted aprobó; elegir la altura queda para después.
+*Recomendada:* A para el MVP, sabiendo que se aparta de lo que aprobaste; elegir la altura queda para después.
 
 **3. ¿Se puede borrar una pasarela ya puesta?** Hoy no: si el jugador la pone mal, se queda para siempre.
 *Recomendada:* sí, al instante en el MVP, con una historia nueva antes de la 038 (unos 3 archivos: `EditRoadHandlers.cs`, `RoadEditMarks.cs`, textos). La especificación dice que desmantelar cuesta trabajo; sin colonos ese coste no se puede pagar.
