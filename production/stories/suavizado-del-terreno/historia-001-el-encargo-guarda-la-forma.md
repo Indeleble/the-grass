@@ -1,20 +1,20 @@
 # Historia 001: El encargo de excavar guarda la forma dibujada
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: `sesion/r1093-forma-excavada` · **Última actualización**: 2026-12-28
 > **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017, ADR-0010, ADR-0012 (aprobados; notas del 2026-12-28)
 > **Spike**: `prototypes/spike-suavizado-terrain3d/INFORME.md`, fila 1. Precedente: la línea del muro (terraformación 050c).
 
 ## Criterios de aceptación
-- [ ] La orden de confirmar un encargo de excavar puede llevar su forma: eje (línea y arcos), ancho y cota del fondo, en enteros de milímetro. Test antes.
-- [ ] El encargo la guarda; guardar, cargar y repetir la partida la conservan y dan el mismo hash.
-- [ ] Sube la versión de la orden y de la sección; una orden o un encargo sin forma siguen valiendo.
-- [ ] La simulación excava las mismas casillas que hoy.
+- [x] La orden de confirmar un encargo de excavar puede llevar su forma: eje (línea y arcos), ancho y cota del fondo, en enteros de milímetro. Test antes. (`ExcavationShapeTests.Codec_*`, `CheckShape_*`)
+- [x] El encargo la guarda; guardar, cargar y repetir la partida la conservan y dan el mismo hash. (`Confirm_TheOrderKeepsItsShapes_*`, `Saving_*`)
+- [x] Sube la versión de la orden y de la sección; una orden o un encargo sin forma siguen valiendo. (`Register_DeclaresTheVersionWithShapes`, `Codec_ReadsVersionEight*`, `Saving_ASectionOfVersionThree_*`)
+- [x] La simulación excava las mismas casillas que hoy. (`Confirm_WithAShape_DigsTheCellsItWouldDigWithoutOne`)
 
-## Archivos (5)
-`ConfirmWorkOrder.cs`, `ConfirmWorkOrderCodec.cs`, `ConfirmWorkOrderHandler.cs`, `WorkOrders.cs`, `WorkOrders.Saving.cs`
+## Archivos (6)
+`ConfirmWorkOrder.cs`, `ConfirmWorkOrderCodec.cs`, `ConfirmWorkOrderHandler.cs`, `WorkOrders.cs`, `WorkOrders.Saving.cs`, `WorkOrderBatch.cs` (cada encargo de un lote lleva también sus formas)
 
 ## Dependencias
 Ninguna.
@@ -25,6 +25,17 @@ Ninguna.
 - `CheckShape_AShapeNeedsTwoPointsAWidthAndAPiecePerSegment(points: 1…)`: `Expected: False · Actual: True`.
 - `Saving_AShapeThatNoCommandCanSend_IsRejected`: `Assert.Throws() Failure: No exception was thrown`.
 - `Confirm_…`, `Saving_…`: `System.NotImplementedException` en `WorkOrders.ShapesOf`.
+
+**Verde final** (2026-12-28, con la 002): `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3543 de 3543 y Simulation 11268 con 1 omitida. Lentas en Release de `World`, `Session`, `SimCli` y publicación: 71 de 71. SimCli con río, semilla 1: día 1 12:00 `b51f042d117a7f13` y 24:00 `6afe0a3b8f8d1725`, sin cambio. Las dos huellas fijadas de la sección (`WorkOrdersSavingTests`, `WorkOrdersStableHashTests`) cambian a propósito.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada, unidades de `Elevation` (0,1 mm)]` La cota del fondo va en la unidad entera del terreno, no en mm: la vista la compara exactamente con la de la casilla.
+- `[PREGUNTA: aplicada la recomendada, puntos y un `Primitive` por tramo]` Eje como en los caminos (vacío = todo líneas). La herramienta de hoy solo traza líneas.
+- Forma no válida (menos de 2 puntos, ancho no positivo, piezas que no casan): la orden se rechaza con `malformed_order` y la carga también.
+- `ExcavationShape` va en `ConfirmWorkOrder.cs`, sin archivo nuevo.
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-28), sin hallazgos propios abiertos: sin Godot, sin reloj ni azar, sin números de diseño; la forma no interviene en la validación ni en los tramos. Falta la revisión independiente (toca `src/Simulation`), que reparte la principal.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
