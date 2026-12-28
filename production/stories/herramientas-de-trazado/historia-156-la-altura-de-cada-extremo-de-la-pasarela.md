@@ -1,7 +1,7 @@
 # Historia 156: Elegir la altura de cada extremo de la pasarela
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 111)
+> **Estado**: Lista
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: M
 > **Origen**: decisión del usuario, 2026-12-28.
 > **Especificación**: `logistica/caminos` regla 9; `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)

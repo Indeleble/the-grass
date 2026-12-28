@@ -1,7 +1,7 @@
 # Historia 155: La pasarela se ve en 3D antes de confirmar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 111)
+> **Estado**: Lista
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S-M
 > **Origen**: pregunta 4 de la pasarela; el usuario elige A (en 3D) el 2026-12-28.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada); `logistica/caminos` regla 9 · **ADR**: ADR-0016, ADR-0017 (aprobados)
