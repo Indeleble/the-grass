@@ -13,18 +13,23 @@ public sealed class ValleyRoadField
     private readonly RoadFieldTracker _tracker;
     private readonly RoadFieldUploadPump _pump;
     private readonly IRoadFieldTarget _target;
+    private readonly int? _footbridgeTypeId;
     private PublishedRoadNetwork? _last;
     private IReadOnlyList<RoadFieldSection> _drawn = [];
 
     public ValleyRoadField(
-        RoadFieldSettings settings, TerrainHeightLayout layout, int tilesPerFrameMax, IRoadFieldTarget target)
+        RoadFieldSettings settings, TerrainHeightLayout layout, int tilesPerFrameMax, IRoadFieldTarget target,
+        int? footbridgeTypeId = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         var (chunksX, chunksZ) = (layout.WidthCells / layout.ChunkSideCells, layout.HeightCells / layout.ChunkSideCells);
         _tracker = new RoadFieldTracker(settings, chunksX, chunksZ);
         _pump = new RoadFieldUploadPump(settings, chunksX, chunksZ, tilesPerFrameMax);
-        _target = target;
+        (_target, _footbridgeTypeId) = (target, footbridgeTypeId);
     }
+
+    /// <summary>The last network taken, null before the first one.</summary>
+    public PublishedRoadNetwork? Network => _last;
 
     /// <summary>Takes the network of a publication; the publisher shares the same object while nothing changes.</summary>
     /// <returns>True when it is another network than the last one, so that it has been read.</returns>
@@ -37,7 +42,7 @@ public sealed class ValleyRoadField
         }
 
         _last = network;
-        _drawn = RoadFieldSection.DrawnIn(network);
+        _drawn = RoadFieldSection.DrawnIn(network, _footbridgeTypeId);
         _pump.Mark(_tracker.Update(_drawn));
         return true;
     }
