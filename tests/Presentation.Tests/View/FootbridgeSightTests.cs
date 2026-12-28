@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Numerics;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
