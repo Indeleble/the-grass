@@ -264,28 +264,33 @@ internal static class SpanCrosses
     {
         for (var i = 0; i + 1 < added.Length; i++)
         {
-            if (Crosses(added[i], added[i + 1], axis))
+            var (from, to) = (added[i], added[i + 1]);
+            var (first, last) = (i == 0, i + 2 == added.Length);
+            for (var j = 0; j + 1 < axis.Length; j++)
             {
-                return true;
+                var (a, b) = (axis[j], axis[j + 1]);
+                if (Crosses(from, to, a, b) && !(first && Touches(from, a, b)) && !(last && Touches(to, a, b)))
+                {
+                    return true;
+                }
             }
         }
 
         return false;
     }
 
-    // Each strictly on the two sides of the other: touching at an end, as a span that leaves a point, is no crossing.
-    private static bool Crosses(Mm2 from, Mm2 to, ReadOnlySpan<Mm2> axis)
-    {
-        for (var i = 0; i + 1 < axis.Length; i++)
-        {
-            var (a, b) = (axis[i], axis[i + 1]);
-            if (Predicates.Orientation(from, to, a) * Predicates.Orientation(from, to, b) < 0
-                && Predicates.Orientation(a, b, from) * Predicates.Orientation(a, b, to) < 0)
-            {
-                return true;
-            }
-        }
+    // Each strictly on the two sides of the other.
+    private static bool Crosses(Mm2 from, Mm2 to, Mm2 a, Mm2 b) =>
+        Predicates.Orientation(from, to, a) * Predicates.Orientation(from, to, b) < 0
+        && Predicates.Orientation(a, b, from) * Predicates.Orientation(a, b, to) < 0;
 
-        return false;
-    }
+    // An end of the new road on the chord, as a span that leaves a point or a junction in T: touching, not crossing.
+    // A foot is rounded to the millimetre and may fall just past the axis, up to a diagonal of the grid once the
+    // distance to it is rounded again.
+    private static bool Touches(Mm2 end, Mm2 a, Mm2 b) =>
+        AxisQueries.ClosestPointOnAxis(end, [new AxisCandidate(0, new[] { a, b })], int.MaxValue) is { } foot
+        && foot.SquaredDistanceMm2 <= GridDiagonalSquaredMm2;
+
+    // A technical value of the millimetre grid, not of the design.
+    private const long GridDiagonalSquaredMm2 = 2;
 }
