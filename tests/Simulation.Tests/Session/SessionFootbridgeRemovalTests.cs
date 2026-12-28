@@ -122,6 +122,53 @@ public sealed class SessionFootbridgeRemovalTests
         Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
     }
 
+    // CA1 and CA5: the paths that ended at the node of a deck are what is left there, joined in one straight road.
+    [Fact]
+    public void ADeletedFootbridgeWithPathsAtItsNode_LeavesOneRoad_ThatSavesAndContinuesTheSame()
+    {
+        var played = GameSession.Build(SessionFixture.Request());
+        // Level with the ground, so that the paths reach its node without a slope.
+        var deck = BuildDeck(played, Ground);
+        var node = played.Roads.Network.Section(deck).End;
+        BuildPathFrom(played, node, new(40_000, Z + 8_000));
+        BuildPathFrom(played, node, new(40_000, Z - 8_000));
+
+        Assert.Equal(ReasonCode.None, Delete(played, deck));
+
+        var left = Assert.Single(played.Roads.Network.SectionIds, played.Roads.Network.HasLiveSection);
+        Assert.False(played.Roads.Rules.Types[played.Roads.Network.Section(left).TypeId].IsFootbridge);
+        var saved = SessionContinuityTests.SaveFile(played);
+        var result = SessionLoad.Load(new MemoryStream(saved), _ => SessionFixture.Request(), new ContentAliasTable([]));
+        Assert.True(result.Result.Status == LoadStatus.Loaded, $"{result.Result}");
+        SessionFixture.Run(played, 5);
+        SessionFixture.Run(result.Session!, 5);
+
+        Assert.Equal(played.World.ComputeHash().Total, result.Session!.World.ComputeHash().Total);
+    }
+
+    // A path straight from a node of the network, on the ground.
+    private static void BuildPathFrom(GameSession session, RoadNodeId node, Mm2 to)
+    {
+        var type = Enumerable.Range(0, session.Roads.Rules.Types.Length)
+            .First(index => !session.Roads.Rules.Types[index].IsFootbridge);
+        var from = session.Roads.Network.Node(node).Position;
+        var plan = new RoadPlan(
+        [
+            new RoadPlanSection(
+                new Stroke([new StrokePoint(from), new StrokePoint(to)], [default(Primitive)]),
+                session.Roads.Rules.Types[type].MinWidthMm,
+                type,
+                RoadProfileMode.FollowTerrain),
+        ]);
+        var evaluation = new PlanEvaluation();
+        var readers = new RoadStateReaders(session.Roads.Network, session.Terrain, session.Terraforming.RoadWorkOrders);
+        new RoadPlanEvaluator(session.Roads.Rules).Evaluate(plan, readers, evaluation);
+
+        Assert.Equal(
+            ReasonCode.None,
+            Send(session, BuildRoads.CommandOf(plan, [RoadPlanMode.Straight], evaluation.Fingerprint())));
+    }
+
     private static ImmutableArray<FootbridgeSectionMesh> MeshesOfTheLastPublication(GameSession session)
     {
         PublishedRoadNetwork? last = null;
@@ -141,16 +188,16 @@ public sealed class SessionFootbridgeRemovalTests
         .Range(0, session.Roads.Rules.Types.Length)
         .Single(type => session.Roads.Rules.Types[type].IsFootbridge);
 
-    // 16 m along x, level, 2 m over the flat ground.
-    private static RoadSectionId BuildDeck(GameSession session)
+    // 16 m along x, level, 2 m over the flat ground unless another height is given.
+    private static RoadSectionId BuildDeck(GameSession session, int height = Deck)
     {
         var type = DeckType(session);
         var plan = new RoadPlan(
         [
             new RoadPlanSection(
                 new Stroke(
-                    [new StrokePoint(new(24_000, Z), HeightTenthMm: Deck),
-                        new StrokePoint(new(40_000, Z), HeightTenthMm: Deck)],
+                    [new StrokePoint(new(24_000, Z), HeightTenthMm: height),
+                        new StrokePoint(new(40_000, Z), HeightTenthMm: height)],
                     [default(Primitive)]),
                 session.Roads.Rules.Types[type].MinWidthMm,
                 type,
