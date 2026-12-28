@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 
 namespace TheGrass.Simulation.Commands;
 
@@ -64,5 +65,22 @@ public sealed class OrderLogReplay
     /// The orders fed so far that did not give in <paramref name="replayed"/> what they gave in the log, in their
     /// order; call it once their steps have run.
     /// </summary>
-    public IReadOnlyList<OrderDifference> DifferencesIn(OrderLog replayed) => throw new NotImplementedException();
+    public IReadOnlyList<OrderDifference> DifferencesIn(OrderLog replayed)
+    {
+        ArgumentNullException.ThrowIfNull(replayed);
+
+        // Only looked up, never iterated.
+        var results = replayed.Orders.ToDictionary(order => (order.Step, order.Sequence), order => order.Result);
+        var differences = new List<OrderDifference>();
+        foreach (var order in _orders.Take(_next))
+        {
+            var found = results.TryGetValue((order.Step, order.Sequence), out var result);
+            if (!found || result != order.Result)
+            {
+                differences.Add(new OrderDifference(order.Step, order.Sequence, order.Result, found ? result : null));
+            }
+        }
+
+        return differences;
+    }
 }

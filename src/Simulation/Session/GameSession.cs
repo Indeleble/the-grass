@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Mods;
@@ -178,11 +179,32 @@ public sealed class GameSession : ICreationWorld
     /// From now on hands over each order of the player as <see cref="CommandCodecs.WriteOrderLog"/> writes a log of
     /// one: before its owner is asked and again with its result, on the simulation thread. Nothing of the state changes.
     /// </summary>
-    public void RecordOrders(Action<ReadOnlyMemory<byte>> write) => _ = (_codecs, write);
+    public void RecordOrders(Action<ReadOnlyMemory<byte>> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        Commands.OrderRecorder = order =>
+        {
+            var writer = new CanonicalWriter();
+            _codecs.WriteOrderLog([order], writer);
+            write(writer.WrittenBytes.ToArray());
+        };
+    }
 
     /// <summary>The replay of what <see cref="RecordOrders"/> handed over, for a new game of the same seed.</summary>
     /// <exception cref="System.IO.InvalidDataException">An order cannot be read, as one of a mod that is not loaded.</exception>
-    public OrderLogReplay ReplayOf(IEnumerable<ReadOnlyMemory<byte>> orders) => throw new NotImplementedException();
+    public OrderLogReplay ReplayOf(IEnumerable<ReadOnlyMemory<byte>> orders)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+
+        // By sequence, which is the order they were given in: the second time an order comes, its result stands.
+        var bySequence = new SortedDictionary<long, LoggedOrder>();
+        foreach (var order in orders.SelectMany(bytes => _codecs.ReadOrderLog(new CanonicalReader(bytes))))
+        {
+            bySequence[order.Sequence] = order;
+        }
+
+        return new OrderLogReplay(bySequence.Values);
+    }
 
     public SaveCoordinator Saves { get; }
 

@@ -157,6 +157,12 @@ public sealed partial class CommandQueue
         // The step is only known now: a pending command applies in whichever step comes next.
         var key = entry.Key with { Step = step };
         var trip = (entry.Ticket.Origin, entry.Ticket.Emitter, entry.Trip);
+        if (key.Origin == CommandOrigin.Player)
+        {
+            // Its result is not known yet, and never will be if its owner throws or does not come back.
+            OrderRecorder?.Invoke(entry.Channel.Logged(entry.Slot, in key, new CommandOutcome(entry.Ticket, false, ReasonCode.None, 0)));
+        }
+
         var outcome = _brokenTrips.Contains(trip) ? Discard(entry.Ticket) : AskOwner(in entry, new CommandContext(key));
         if (!outcome.Applied && entry.Trip != TripId.None)
         {
@@ -166,7 +172,9 @@ public sealed partial class CommandQueue
         // Only what comes from outside the simulation is logged (ADR-0003 D5).
         if (key.Origin == CommandOrigin.Player)
         {
-            OrderLog.Add(entry.Channel.Logged(entry.Slot, in key, in outcome));
+            var order = entry.Channel.Logged(entry.Slot, in key, in outcome);
+            OrderLog.Add(order);
+            OrderRecorder?.Invoke(order);
         }
     }
 
