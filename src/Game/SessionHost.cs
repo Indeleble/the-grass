@@ -20,6 +20,9 @@ public partial class SessionHost : Node
     // that means a lost device, and quitting is not held for it.
     private const int FramesToSettleTheWater = 30;
 
+    // Part of the layout on disk, beside the saves of ADR-0025 D1: not a design value.
+    private const string RecordingsFolderPath = "user://recordings";
+
     private readonly GpuRenderThread _renderThread = new();
     private GpuWaterPort? _water;
     private Task<HostedGame>? _creation;
@@ -40,7 +43,7 @@ public partial class SessionHost : Node
         // thread meanwhile.
         var water = new GpuWaterPort(_renderThread);
         _water = water;
-        var host = new HostServices(new EngineRealTime(), water.Solver, _renderThread.Close);
+        var host = new HostServices(new EngineRealTime(), water.Solver, _renderThread.Close, NewRecording());
         _creation = Task.Run(() => HostedGame.Create(dataFolder, seed, host));
     }
 
@@ -72,6 +75,7 @@ public partial class SessionHost : Node
         if (Game is not null)
         {
             Game.Dispose();
+            WarnIfTheRecordingFailed(Game);
             ReleaseTheWater();
             SettleTheWater();
             GD.Print("session: released");
@@ -114,7 +118,31 @@ public partial class SessionHost : Node
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
             $"session: created and paused at step {Game.Session.World.StepCount}"));
+        TellTheRecording(Game);
         WarnIfTheWaterIsOnTheProcessor();
+    }
+
+    // The date sorts the files by age, down to the second; ':' is not valid in a file name.
+    private static RecordingPlace NewRecording() => new(
+        ProjectSettings.GlobalizePath(RecordingsFolderPath),
+        Time.GetDatetimeStringFromSystem().Replace(":", "-", StringComparison.Ordinal));
+
+    private static void TellTheRecording(HostedGame game)
+    {
+        if (game.RecordingPath is { } path)
+        {
+            GD.Print($"recording: {path}");
+        }
+
+        WarnIfTheRecordingFailed(game);
+    }
+
+    private static void WarnIfTheRecordingFailed(HostedGame game)
+    {
+        if (game.RecordingFailure is { } failure)
+        {
+            GD.PushWarning($"recording: the game is not recorded: {failure}");
+        }
     }
 
     // D71 and D80: without a GPU that can compute the water, the game goes on with the twin and says so.

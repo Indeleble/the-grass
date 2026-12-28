@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using TheGrass.Content;
+using TheGrass.Content.Saves;
 using TheGrass.Presentation.Time;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
@@ -41,9 +44,14 @@ public sealed class HostedGame : IDisposable
 
     private const string SeedOption = "--seed";
 
+    private readonly GameRecordingWriter? _recording;
+    private readonly string? _recordingRefusal;
+
     private HostedGame(
         GameSession session, LoadedContent content, TerrainHeightLayout terrainLayout, StepPlanner planner, HostServices host)
     {
+        // Before the runner exists, so that no order can come first.
+        (_recording, _recordingRefusal) = Record(session, content, host.Recording);
         (Session, Content, TerrainLayout) = (session, content, terrainLayout);
         var planning = session.RoadPlanning;
         RoadWorld = new RoadToolWorld(
@@ -56,10 +64,10 @@ public sealed class HostedGame : IDisposable
     public GameSession Session { get; }
 
     /// <summary>The file this game is recorded in; null if it is not recorded.</summary>
-    public string? RecordingPath { get; }
+    public string? RecordingPath => _recording?.Path;
 
     /// <summary>Why the game is not recorded, or no longer is; null if there is nothing to tell.</summary>
-    public string? RecordingFailure { get; }
+    public string? RecordingFailure => _recordingRefusal ?? _recording?.Failure;
 
     /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
     public LoadedContent Content { get; }
@@ -111,8 +119,43 @@ public sealed class HostedGame : IDisposable
             : [$"error: {failure.Message}"];
     }
 
-    /// <summary>Closes the render thread first, so that a step waiting for it ends, and then the runner.</summary>
-    public void Dispose() => Clock.Dispose();
+    /// <summary>
+    /// Closes the render thread first, so that a step waiting for it ends, then the runner, and the recording last:
+    /// the thread of the runner writes it.
+    /// </summary>
+    public void Dispose()
+    {
+        Clock.Dispose();
+        _recording?.Dispose();
+    }
+
+    // A recording is a help for the developer: a folder that cannot be written does not keep anyone from playing.
+    private static (GameRecordingWriter? Recording, string? Refusal) Record(
+        GameSession session, LoadedContent content, RecordingPlace? place)
+    {
+        if (place is null)
+        {
+            return (null, null);
+        }
+
+        try
+        {
+            var kept = BaseGameContent.Recording(content).RecordingsKept;
+            var recording = GameRecordingWriter.Create(place.Folder, place.Name, HeaderOf(session, content), kept);
+            session.RecordOrders(recording.Write);
+            return (recording, null);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return (null, error.Message);
+        }
+    }
+
+    private static GameRecordingHeader HeaderOf(GameSession session, LoadedContent content) => new(
+        session.Seed,
+        content.Content.Hash,
+        typeof(HostedGame).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown",
+        [.. session.Mods.Select(mod => $"{mod.Id}@{mod.Version}")]);
 
     // With the water on the processor no step waits for the render thread.
     private static void NoRenderThread()
