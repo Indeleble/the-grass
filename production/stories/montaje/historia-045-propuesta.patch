@@ -1,0 +1,399 @@
+--- a/tools/SimCli/Program.cs
++++ b/tools/SimCli/Program.cs
+@@ -1,12 +1,13 @@
+ using System;
+ using System.Diagnostics;
++using System.IO;
+ using System.Text;
+ using TheGrass.Content;
++using TheGrass.Content.Saves;
++using TheGrass.Simulation.Commands;
+ using TheGrass.Simulation.Content;
+ using TheGrass.Simulation.Loop;
+-using TheGrass.Simulation.MapGeneration;
+ using TheGrass.Simulation.Session;
+-using TheGrass.Simulation.Time;
+ 
+ namespace TheGrass.SimCli;
+ 
+@@ -47,60 +48,110 @@
+ 
+             return InvalidData;
+         }
++        catch (RecordingException error)
++        {
++            Console.Error.WriteLine($"error: {error.Message}");
++            return InvalidData;
++        }
+     }
+ 
+     private static void Run(SimCliOptions options)
+     {
++        var recording = options.Recording is { } path ? ReadRecording(path) : null;
++        var seed = recording?.Header.Seed ?? options.Seed!;
+         var content = BaseGameContent.Load(options.DataFolder);
++        WarnOf(recording, content.Hash);
+         var creating = Stopwatch.StartNew();
+-        var session = Create(content, options);
++        var session = Create(content, seed, options);
++        var replay = recording is null ? null : ReplayOf(session, recording, options.Recording!);
+         creating.Stop();
+ 
+         var report = new RunReport(Console.Out, options.PerSystem);
+-        report.Header(options.Seed, content.Hash, session.Mods, session.AbsentSystems);
++        report.Header(seed, content.Hash, session.Mods, session.AbsentSystems);
+         report.River(options.River);
+ 
+         var running = Stopwatch.StartNew();
+-        RunDays(session.World, Only<WorldTimeParameters>(content, WorldTimeBinding.Name), options, report);
++        RunDays(session, replay, options, report);
+         running.Stop();
+ 
++        if (replay is not null)
++        {
++            report.Replay(replay, replay.DifferencesIn(session.OrderLog));
++        }
++
+         report.Rejections(session.Rejections);
+         report.ModFailures(session.ModFailures);
+         report.Violations(session.ConservationViolations);
+         report.Timing(creating.Elapsed, running.Elapsed, session.World.StepCount);
+     }
+ 
+-    // The size of the map is the only one data/ offers, so the creation cannot turn it down.
+-    private static GameSession Create(ContentSet content, SimCliOptions options)
++    private static GameRecording ReadRecording(string path)
+     {
+-        var mapSizeM = Only<MapGenerationData>(content, MapGenerationBinding.Name).River.MapSizeM;
+-        var delaySteps = Only<WaterCoreParameters>(content, WaterCoreBinding.Name).ReadDelaySteps;
+-        var request = new NewGameRequest(content, options.Seed, mapSizeM, delaySteps) { River = options.River };
+-        var created = SessionCreation.Create(request);
+-        return created.Session
+-            ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}.");
++        try
++        {
++            return GameRecording.Read(path);
++        }
++        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
++        {
++            throw new RecordingException(path, error);
++        }
++    }
++
++    // An order of a mod that is not loaded here cannot be read.
++    private static OrderLogReplay ReplayOf(GameSession session, GameRecording recording, string path)
++    {
++        try
++        {
++            return session.ReplayOf(recording.Orders);
++        }
++        catch (InvalidDataException error)
++        {
++            throw new RecordingException(path, error);
++        }
+     }
+ 
+-    private static T Only<T>(ContentSet content, string table)
+-        where T : class, IContentRecord
++    // What does not keep it from being repeated, but may give another game.
++    private static void WarnOf(GameRecording? recording, string dataHash)
+     {
+-        var records = (IContentTable<T>)content.Tables[table];
+-        return records.Get(records.IdOf(table));
++        if (recording is null)
++        {
++            return;
++        }
++
++        Console.Error.WriteLine($"recording: build={recording.Header.Build}");
++        if (recording.Header.DataHash != dataHash)
++        {
++            Console.Error.WriteLine($"warning: the recording is of data {recording.Header.DataHash} and this is {dataHash}");
++        }
++
++        if (recording.IsCutShort)
++        {
++            Console.Error.WriteLine("warning: the last order of the recording is cut short and is left out");
++        }
+     }
+ 
+-    private static void RunDays(SimulationWorld world, WorldTimeParameters time, SimCliOptions options, RunReport report)
++    private static GameSession Create(ContentSet content, string seed, SimCliOptions options)
+     {
++        var request = BaseGameContent.NewGame(content, seed) with { River = options.River };
++        var created = SessionCreation.Create(request);
++        return created.Session
++            ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}.");
++    }
++
++    private static void RunDays(GameSession session, OrderLogReplay? replay, SimCliOptions options, RunReport report)
++    {
++        var world = session.World;
+         var runner = new InlineSimulationRunner(world);
+-        var calendar = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
+         var closedDays = 0;
+         while (closedDays < options.Days)
+         {
++            replay?.FeedStep(world.StepCount + 1, session.PlayerInbox);
+             runner.Authorize(world.StepCount + 1);
+             runner.TryTakeResult(out var result);
+             var hash = result.Hash ?? (options.HashEachStep ? world.ComputeHash() : null);
+             if (hash is not null)
+             {
+-                report.Hash(closedDays + 1, calendar.DateAt(result.Step), result.Step, hash);
++                report.Hash(closedDays + 1, session.Calendar.DateAt(result.Step), result.Step, hash);
+             }
+ 
+             if (result.ClosedDay)
+@@ -110,3 +161,7 @@
+         }
+     }
+ }
++
++/// <summary>A recording that cannot be repeated; the message names the file.</summary>
++internal sealed class RecordingException(string path, Exception cause)
++    : Exception($"recording '{path}': {cause.Message}", cause);
+--- a/tools/SimCli/RunReport.cs
++++ b/tools/SimCli/RunReport.cs
+@@ -41,6 +41,17 @@
+         }
+     }
+ 
++    /// <summary>What a repeated recording gave, and each order that did not give what it gave in the game.</summary>
++    public void Replay(OrderLogReplay replay, IReadOnlyList<OrderDifference> differences)
++    {
++        Line($"replay: orders={replay.FedCount} left={replay.LeftCount} differences={differences.Count}");
++        foreach (var (step, sequence, recorded, replayed) in differences)
++        {
++            var now = replayed is { } result ? Told(result) : "missing";
++            Line($"replay_difference: step={step} sequence={sequence} recorded={Told(recorded)} replayed={now}");
++        }
++    }
++
+     public void ModFailures(IReadOnlyList<ModFailure> failures)
+     {
+         if (failures.Count == 0)
+@@ -103,6 +114,9 @@
+     public void Timing(TimeSpan creation, TimeSpan run, long steps) => Line(
+         $"timing create_ms={creation.TotalMilliseconds:F1} total_ms={run.TotalMilliseconds:F1} per_step_us={run.TotalMicroseconds / steps:F2}");
+ 
++    private static string Told(OrderResult result) =>
++        result.Applied ? FormattableString.Invariant($"applied:{result.ResultValue}") : FormattableString.Invariant($"rejected:{result.Reason.Id}");
++
+     private static string Listed(IEnumerable<string> items)
+     {
+         var joined = string.Join(", ", items);
+--- a/tools/SimCli/SimCliOptions.cs
++++ b/tools/SimCli/SimCliOptions.cs
+@@ -8,12 +8,15 @@
+ /// <summary>A command line that SimCli cannot run; the message names the argument.</summary>
+ internal sealed class UsageException(string message) : Exception(message);
+ 
+-/// <param name="Seed">The seed text as the game would hand it to the simulation.</param>
++/// <param name="Seed">The seed text as the game would hand it to the simulation; null to take that of the recording.</param>
++/// <param name="Recording">The file of a game to play again (story montaje 045); null for a game without orders.</param>
+ /// <param name="Days">How many days to close.</param>
+ /// <param name="River">False for a game whose river brings no water (D104).</param>
+-internal sealed record SimCliOptions(string Seed, int Days, string DataFolder, bool HashEachStep, bool PerSystem, bool River)
++internal sealed record SimCliOptions(
++    string? Seed, string? Recording, int Days, string DataFolder, bool HashEachStep, bool PerSystem, bool River)
+ {
+     private const string SeedOption = "--seed";
++    private const string RecordingOption = "--recording";
+     private const string DaysOption = "--days";
+     private const string DataOption = "--data";
+     private const string HashEachStepOption = "--hash-each-step";
+@@ -27,7 +30,9 @@
+ 
+     public const string Usage = $"""
+         usage: SimCli {SeedOption} <text> {DaysOption} <count> [options]
++               SimCli {RecordingOption} <file> {DaysOption} <count> [options]
+           {SeedOption} <text>      seed of the world
++          {RecordingOption} <file> play a recorded game again, with its seed and orders
+           {DaysOption} <count>     days to close, 1 or more
+           {DataOption} <folder>    content folder (default: {DefaultDataFolder})
+           {HashEachStepOption}  print the hash of every step, not only of 12:00 and 24:00
+@@ -39,8 +44,14 @@
+     public static SimCliOptions Parse(IReadOnlyList<string> arguments)
+     {
+         var given = Split(arguments);
++        if (given.ContainsKey(RecordingOption) && given.ContainsKey(SeedOption))
++        {
++            throw new UsageException($"argument '{SeedOption}' cannot go with '{RecordingOption}', which has its own seed");
++        }
++
+         return new SimCliOptions(
+-            SeedOf(Required(given, SeedOption)),
++            given.ContainsKey(RecordingOption) ? null : SeedOf(Required(given, SeedOption)),
++            given.GetValueOrDefault(RecordingOption),
+             DaysOf(Required(given, DaysOption)),
+             given.GetValueOrDefault(DataOption) ?? DefaultDataFolder,
+             given.ContainsKey(HashEachStepOption),
+@@ -57,7 +68,7 @@
+             var name = arguments[index];
+             var value = name switch
+             {
+-                SeedOption or DaysOption or DataOption => ValueAfter(arguments, index++),
++                SeedOption or RecordingOption or DaysOption or DataOption => ValueAfter(arguments, index++),
+                 HashEachStepOption or PerSystemOption or NoRiverOption => null,
+                 _ => throw new UsageException($"unknown argument '{name}'"),
+             };
+--- /dev/null
++++ b/tests/Simulation.Tests/SimCli/SimCliRecordingTests.cs
+@@ -0,0 +1,156 @@
++using System;
++using System.Collections.Generic;
++using System.Diagnostics;
++using System.IO;
++using System.Linq;
++using System.Text;
++using TheGrass.Content;
++using TheGrass.Content.Saves;
++using TheGrass.Simulation.Commands;
++using TheGrass.Simulation.Hashing;
++using TheGrass.Simulation.Session;
++using TheGrass.Simulation.Settlers.Needs;
++using TheGrass.Simulation.Tests.Content;
++using Xunit;
++
++namespace TheGrass.Simulation.Tests.SimCli;
++
++/// <summary>SimCli playing a recorded game again (story montaje 045).</summary>
++public sealed class SimCliRecordingTests : IDisposable
++{
++    private const string Seed = "recorded";
++    private const string OtherData = "other";
++
++    // Without the river, as in the other tests of the process: with it a day of the twin takes minutes.
++    private const string NoRiver = "--no-river";
++
++    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-simcli-recording-");
++
++    public void Dispose() => _folder.Delete(recursive: true);
++
++    // CA-H045M-1 and 3: an order of the first day, one the game turned down in another way, and one of later.
++    [Trait("Category", "Slow")]
++    [Fact]
++    public void Run_ARecording_PlaysItsOrdersInTheirStepAndSaysWhichDiffer()
++    {
++        var hash = BaseGameContent.Load(DataFolderTests.Find()).Hash;
++        var path = Record(hash, (10, Applied), (20, new OrderResult(false, new ReasonCode(99), 0)), (2_000, Applied));
++
++        var run = Run("--recording", path, "--days", "1", NoRiver);
++        var plain = Run("--seed", Seed, "--days", "1", NoRiver);
++
++        Assert.Equal(0, run.ExitCode);
++        Assert.StartsWith($"seed: {Seed} ", run.Lines[0], StringComparison.Ordinal);
++        Assert.Contains("replay: orders=2 left=1 differences=1", run.Lines);
++        Assert.StartsWith(
++            "replay_difference: step=20 sequence=2 recorded=rejected:99 replayed=applied:",
++            Assert.Single(run.Starting("replay_difference: ")),
++            StringComparison.Ordinal);
++        Assert.DoesNotContain("warning", run.Error, StringComparison.Ordinal);
++        Assert.NotEqual(plain.Starting("hash "), run.Starting("hash "));
++        Assert.Empty(plain.Starting("replay"));
++    }
++
++    // CA-H045M-2, 4 and 5
++    [Trait("Category", "Slow")]
++    [Fact]
++    public void Run_ARecordingOfOtherDataCutShort_WarnsAndPrintsTheSameTwice()
++    {
++        var path = Record(OtherData, (10, Applied));
++        using (var file = new FileStream(path, FileMode.Append))
++        {
++            file.Write([100, 0, 0, 0, 1]);
++        }
++
++        var first = Run("--recording", path, "--days", "1", NoRiver);
++        var second = Run("--recording", path, "--days", "1", NoRiver);
++
++        Assert.Equal(0, first.ExitCode);
++        Assert.Contains($"warning: the recording is of data {OtherData}", first.Error, StringComparison.Ordinal);
++        Assert.Contains("cut short", first.Error, StringComparison.Ordinal);
++        Assert.Contains("replay: orders=1 left=0 differences=0", first.Lines);
++        Assert.Equal(WithoutTiming(first), WithoutTiming(second));
++    }
++
++    // CA-H045M-5
++    [Trait("Category", "Slow")]
++    [Fact]
++    public void Run_ARecordingThatCannotBePlayed_NamesTheArgumentOrTheFileAndFails()
++    {
++        var noRecording = Path.Combine(_folder.FullName, "none.tgrec");
++        File.WriteAllText(noRecording, "something else");
++        var missing = Path.Combine(_folder.FullName, "missing.tgrec");
++
++        Assert.All(
++            new (string Named, string[] Arguments)[]
++            {
++                ("'--seed'", ["--recording", missing, "--seed", "1", "--days", "1"]),
++                ("'--recording'", ["--days", "1", "--recording"]),
++                (missing, ["--recording", missing, "--days", "1"]),
++                (noRecording, ["--recording", noRecording, "--days", "1"]),
++            },
++            wrong =>
++            {
++                var run = Run(wrong.Arguments);
++                Assert.NotEqual(0, run.ExitCode);
++                Assert.Contains(wrong.Named, run.Error, StringComparison.Ordinal);
++                Assert.Empty(run.Lines);
++            });
++    }
++
++    private static OrderResult Applied => new(true, ReasonCode.None, 0);
++
++    // The orders of a game as its session would have handed them over.
++    private string Record(string dataHash, params (long Step, OrderResult Result)[] orders)
++    {
++        var codecs = new CommandCodecs(GameSession.Build(Session.SessionFixture.Request()).CommandTypes);
++        NeedsCommandCodecs.AddTo(codecs);
++        using var writer = GameRecordingWriter.Create(
++            _folder.FullName, "game", new GameRecordingHeader(Seed, dataHash, "test", []), kept: 1);
++        var workday = new SetWorkdayCommand(1, 8 * 3_600, 16 * 3_600);
++        foreach (var (order, index) in orders.Select((order, index) => (order, index)))
++        {
++            var bytes = new CanonicalWriter();
++            codecs.WriteOrderLog([new LoggedOrder<SetWorkdayCommand>(order.Step, index + 1, workday, order.Result)], bytes);
++            writer.Write(bytes.WrittenBytes.ToArray());
++        }
++
++        return writer.Path;
++    }
++
++    private static IEnumerable<string> WithoutTiming(SimCliRun run) =>
++        run.Lines.Where(line => !line.StartsWith("timing ", StringComparison.Ordinal));
++
++    // The test project's reference to SimCli builds it first: it is run from its own output folder.
++    private static SimCliRun Run(params string[] arguments)
++    {
++        var root = Directory.GetParent(DataFolderTests.Find())!.FullName;
++        var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
++        var start = new ProcessStartInfo("dotnet")
++        {
++            WorkingDirectory = root,
++            RedirectStandardOutput = true,
++            RedirectStandardError = true,
++            StandardOutputEncoding = Encoding.UTF8,
++            StandardErrorEncoding = Encoding.UTF8,
++        };
++        start.ArgumentList.Add(Path.Combine(root, "tools", "SimCli", "bin", configuration, "net8.0", "TheGrass.SimCli.dll"));
++        foreach (var argument in arguments)
++        {
++            start.ArgumentList.Add(argument);
++        }
++
++        using var process = Process.Start(start)!;
++        var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
++        var output = process.StandardOutput.ReadToEnd();
++        process.WaitForExit();
++        var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r'));
++        return new SimCliRun(process.ExitCode, [.. lines], error.GetAwaiter().GetResult());
++    }
++
++    private sealed record SimCliRun(int ExitCode, IReadOnlyList<string> Lines, string Error)
++    {
++        public IReadOnlyList<string> Starting(string prefix) =>
++            [.. Lines.Where(line => line.StartsWith(prefix, StringComparison.Ordinal))];
++    }
++}
