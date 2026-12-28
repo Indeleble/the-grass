@@ -2,9 +2,11 @@
 
 > Primera revisión: `r1069-previa-r1068`, 2026-12-28, sobre `450fddf6a` · Repaso: `r1071-repaso-r1068`, 2026-12-28, solo `450fddf6a..86aafadc5` y el parche de la 045
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-28, commits de texto sobre `86aafadc5`): los hallazgos 6 y 7 quedan cerrados como piden. Lo que sigue es el repaso anterior.
 
 El código está listo: los cinco hallazgos quedan cerrados y no veo defectos nuevos en `src/`. Faltan dos correcciones de texto en fichas (6 y 7). Caben en la vía corta: no hay que recompilar ni pedir otra revisión independiente.
 
