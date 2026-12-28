@@ -1,6 +1,6 @@
 # Historia 059: El río no sube a sus orillas ni se frena en los recodos
 
-> **Épica**: hidrologia · **Estado**: Bloqueada (la opción A, aprobada e implementada, arregla el río pero falla la balsa llena y la validación de tormenta: ver «Segunda decisión») · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: hidrologia · **Estado**: Bloqueada (la opción A, aprobada e implementada, arregla el río pero falla la balsa llena y la validación de tormenta: ver «Tercera decisión») · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: bug visto por el usuario jugando (2026-12-28, semilla `development`): zanjas sin conexión con el río se llenan de agua. Diagnóstico: sesión r1065
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada), reglas 1 y 2 · **ADR**: ADR-0001, notas del 2026-12-04 y 2026-12-12; `agua-nucleo.md` §3
 > **Cambia la simulación**: sí, el hash del agua desde el primer paso.
@@ -35,8 +35,15 @@ El río se sale por un defecto del solver, no por el caudal ni por el cauce. La 
 
 Está implementada en CPU y GPU, sin excepciones. Arregla el río, pero **vacía el agua quieta**: la balsa llena acaba un 1,4 % por debajo de su capacidad y la tormenta pierde casi la mitad de los charcos. Es la inestabilidad que la difusión θ vino a curar. **La rama no se puede integrar así.**
 
+## Tercera decisión: con qué se juzga la tormenta (spike del 2026-12-28)
+El spike pedido (`prototypes/spike-difusion-recodos/INFORME.md`) probó cinco reglas y **ninguna cumple todo**. El código de la rama no ha cambiado: sigue la opción A.
+- **K3, la más cercana,** cumple lo que cumple la A y además la balsa llena; falla la tormenta y la recesión igual que ella.
+- **La causa supuesta de ese fallo es falsa:** con todas las reglas medidas, también sin difusión, los charcos conservan su agua. La diferencia sale de comparar celdas de 2 m con celdas de 0,5 m, y la regla anterior la compensaba con el mismo freno que desborda el río. Corrige lo que se dice abajo de los charcos.
+
+[PREGUNTA] ¿Se juzgan la tormenta y la recesión contra la 2D de 2 m y se implementa K3 (recomendado)? Antes hay que medir K3 con esa vara: retiene un 21 % más de agua que ella a las 3 h.
+
 ## Segunda decisión: el agua quieta
-[PREGUNTA] ¿Se busca otra regla con un spike corto (recomendado) o se acepta alguna pérdida de las de abajo?
+**Respondida (usuario, 2026-12-28):** spike corto; resultado, arriba.
 
 El río y el agua quieta piden lo contrario. La mezcla con la cara somera de la orilla es la que calma el chapoteo de una balsa; en un recodo, esa misma mezcla frena el río.
 
