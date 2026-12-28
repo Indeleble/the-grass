@@ -77,6 +77,8 @@ public sealed record RoadEditDrawing(
 /// </summary>
 public sealed class RoadEditSight(RoadEditController edit, int? footbridgeTypeId)
 {
+    private const float MillimetresPerMetre = 1000f;
+
     private readonly int? _footbridgeTypeId = footbridgeTypeId;
     private Dictionary<long, PublishedRoadSection> _live = [];
     private RoadEditDrawing? _drawing;
@@ -186,12 +188,35 @@ public sealed class RoadEditSight(RoadEditController edit, int? footbridgeTypeId
             return [.. sections.Select(ShapeOf)];
         }
 
-        var node = Network!.Node(selection.Id);
-        Mm2[] at = [node.Position];
-        var heightM = HeightM(node);
-        DeckRamp? deck = sections.Any(IsFootbridge) ? new DeckRamp(heightM, heightM) : null;
+        return [DiscShapeOf(Network!.Node(selection.Id), sections)];
+    }
 
-        return [new(at, sections.Max(section => section.WidthMm), deck)];
+    // A disc is flat: over decks it lies as high as any of them gets under it, so none of them hides a part of it.
+    private RoadShape DiscShapeOf(PublishedRoadNode node, List<PublishedRoadSection> sections)
+    {
+        Mm2[] at = [node.Position];
+        var widthMm = sections.Max(section => section.WidthMm);
+        var radiusM = (float)RoadShapePieces.DiscRadiusMm(widthMm) / MillimetresPerMetre;
+        var heights = sections.Where(IsFootbridge).Select(section => HighestNear(node, section, radiusM)).ToList();
+        DeckRamp? deck = heights.Count > 0 ? new DeckRamp(heights.Max(), heights.Max()) : null;
+
+        return new(at, widthMm, deck);
+    }
+
+    // The highest point of the ramp of a footbridge no farther than that along it from one of its ends.
+    private float HighestNear(PublishedRoadNode node, PublishedRoadSection section, float reachM)
+    {
+        var other = Network!.Node(section.Start == node.Id ? section.End : section.Start);
+        var axis = Network.Axis(section.Id).Span;
+        var lengthM = 0f;
+        for (var index = 1; index < axis.Length; index++)
+        {
+            lengthM += Vector2.Distance(PlanCut.MetresOf(axis[index - 1]), PlanCut.MetresOf(axis[index]));
+        }
+
+        var share = lengthM > reachM ? reachM / lengthM : 1;
+
+        return HeightM(node) + (Math.Max(0, HeightM(other) - HeightM(node)) * share);
     }
 
     private IReadOnlyList<RoadShape> ShapesOf(IReadOnlyList<long> ids) =>

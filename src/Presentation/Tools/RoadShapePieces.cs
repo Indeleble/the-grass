@@ -52,8 +52,11 @@ public sealed class RoadShapePieces(GridShape shape)
         return Vector2.Lerp(PlanCut.MetresOf(axis[(axis.Length - 1) / 2]), PlanCut.MetresOf(axis[axis.Length / 2]), 0.5f);
     }
 
+    /// <summary>How far the disc of a node reaches from it.</summary>
+    internal static double DiscRadiusMm(int widthMm) => DiscOverRoad * widthMm / 2;
+
     private Mm2[][] RingsOf(RoadShape road) => road.Axis.Length == 1
-        ? [DiscOf(road.Axis.Span[0], DiscOverRoad * road.WidthMm / 2)]
+        ? [DiscOf(road.Axis.Span[0], DiscRadiusMm(road.WidthMm))]
         : StrokeBand.Outline(road.Axis, road.WidthMm, shape);
 
     private static Mm2[] DiscOf(Mm2 centre, double radiusMm) =>
