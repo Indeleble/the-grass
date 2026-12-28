@@ -95,7 +95,7 @@ public class CursorTextPlacementTests
     // Never at the top of the window, where the clock is.
     [Theory]
     [InlineData(0, 1079)]
-    [InlineData(200, 1000)]
+    [InlineData(200, 1010)]
     public void InTheBottomLeftCornerTheTextGoesOverTheAnnouncement(float x, float y)
     {
         var announcement = Announcement(x, y, left: 12, bottom: 30);
