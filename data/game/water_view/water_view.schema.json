@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "x-owner": "water_view",
-  "description": "The least depth of the deep colour is above the largest visible_min_depth_m that hydrology allows, so no check across files is needed.",
+  "description": "The least depth of the deep colour is above the largest drawn_min_depth_m.",
   "type": "object",
   "additionalProperties": false,
   "required": ["water_view"],
@@ -17,7 +17,7 @@
         "additionalProperties": false,
         "required": [
           "id", "shallow_colour", "deep_colour", "deep_colour_depth_m",
-          "shallow_opacity", "deep_opacity", "edge_fade_depth_m", "solver_gpu_budget_ms_per_frame"
+          "shallow_opacity", "deep_opacity", "edge_fade_depth_m", "drawn_min_depth_m", "solver_gpu_budget_ms_per_frame"
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
@@ -27,6 +27,7 @@
           "shallow_opacity": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
           "deep_opacity": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
           "edge_fade_depth_m": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "x-class": "natural" },
+          "drawn_min_depth_m": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.2, "x-class": "natural" },
           "solver_gpu_budget_ms_per_frame": { "type": "number", "exclusiveMinimum": 0, "maximum": 33, "x-class": "natural" }
         }
       }

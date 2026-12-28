@@ -56,14 +56,12 @@ public static class BaseGameContent
         return view.Get(view.IdOf(TerrainViewBinding.EntryId));
     }
 
-    /// <returns>How the water is drawn, with the least depth that hydrology calls water.</returns>
-    public static WaterView WaterView(LoadedContent loaded)
+    /// <returns>How the water is drawn.</returns>
+    public static WaterViewParameters WaterView(LoadedContent loaded)
     {
         ArgumentNullException.ThrowIfNull(loaded);
         var view = Presentation<WaterViewParameters>(loaded, WaterViewBinding.Name);
-        return new WaterView(
-            view.Get(view.IdOf(WaterViewBinding.EntryId)),
-            Only<HydrologyParameters>(loaded.Content, HydrologyBinding.Name).Surface.VisibleMinDepthM);
+        return view.Get(view.IdOf(WaterViewBinding.EntryId));
     }
 
     /// <returns>How the games are recorded, which only the host reads.</returns>

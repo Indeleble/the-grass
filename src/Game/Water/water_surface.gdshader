@@ -1,6 +1,6 @@
 // The surface of the water (render 026): a sheet raised to the level of the solver's texture, coloured and faded by
 // the depth read per pixel. It only reads the texture (ADR-0010 D9); every design value arrives as a uniform from
-// data/water_view and data/hydrology.
+// data/game/water_view.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 
@@ -11,7 +11,7 @@ uniform highp sampler2D surface : filter_nearest, repeat_disable;
 uniform ivec2 map_cells;
 uniform float cell_side_m;
 
-uniform float visible_min_depth_m;
+uniform float drawn_min_depth_m;
 uniform float edge_fade_depth_m;
 uniform vec3 shallow_colour : source_color;
 uniform vec3 deep_colour : source_color;
@@ -41,7 +41,7 @@ vec2 shore_level(ivec2 cell, float own_level) {
 	for (int dz = -shore_reach_cells; dz <= shore_reach_cells; dz++) {
 		for (int dx = -shore_reach_cells; dx <= shore_reach_cells; dx++) {
 			vec2 neighbour = level_and_depth(cell + ivec2(dx, dz));
-			if (neighbour.g >= visible_min_depth_m) {
+			if (neighbour.g >= drawn_min_depth_m) {
 				lowest = wet ? min(lowest, neighbour.r) : neighbour.r;
 				wet = true;
 			}
@@ -55,7 +55,7 @@ void vertex() {
 	// The centre of cell (x, z) is at (x + 0.5, z + 0.5) sides of a cell, as in Terrain3DView.
 	ivec2 cell = ivec2(round(world_xz / cell_side_m - 0.5));
 	vec2 own = level_and_depth(cell);
-	vec2 level = own.g >= visible_min_depth_m ? vec2(own.r, 1.0) : shore_level(cell, own.r);
+	vec2 level = own.g >= drawn_min_depth_m ? vec2(own.r, 1.0) : shore_level(cell, own.r);
 	VERTEX.y = level.x;
 	near_water = level.y;
 }
@@ -82,14 +82,14 @@ void fragment() {
 	}
 
 	float depth = depth_at(world_xz);
-	if (depth < visible_min_depth_m) {
+	if (depth < drawn_min_depth_m) {
 		discard;
 	}
 
-	// Transparent just at the least visible depth. At the centre of a cell the depth is the cell's own, so there it shows
+	// Transparent just at the least drawn depth. At the centre of a cell the depth is the cell's own, so there it shows
 	// water if and only if it meets the threshold; between centres the shore follows the bilinear depth, without the
 	// steps of the cells (CA-H026-3). "Not interpolating" (ADR-0010 D9) is about time, between steps, not about space.
-	float shore = clamp((depth - visible_min_depth_m) / edge_fade_depth_m, 0.0, 1.0);
+	float shore = clamp((depth - drawn_min_depth_m) / edge_fade_depth_m, 0.0, 1.0);
 	float deep = clamp(depth / deep_colour_depth_m, 0.0, 1.0);
 	ALBEDO = mix(shallow_colour, deep_colour, deep);
 	ALPHA = mix(shallow_opacity, deep_opacity, deep) * shore;

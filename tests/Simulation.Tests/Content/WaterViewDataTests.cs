@@ -28,7 +28,7 @@ public sealed class WaterViewDataTests : IDisposable
         Assert.Equal(
             new WaterViewParameters(
                 new TerrainColour(0x6f, 0x9a, 0xa0), new TerrainColour(0x12, 0x33, 0x3d), 1.5, 0.45, 0.9, 0.05, 0.01, 2.8),
-            view.Parameters);
+            view);
     }
 
     // The cap of D123 for the refresh and the surface; it is a decision of the design, not a datum of the water.
@@ -39,7 +39,7 @@ public sealed class WaterViewDataTests : IDisposable
     public void BaseData_SolverBudget_PlusTheRefreshCap_FitsTheBudgetOfTheWater()
     {
         var loaded = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
-        var solverMs = BaseGameContent.WaterView(loaded).Parameters.SolverGpuBudgetMsPerFrame;
+        var solverMs = BaseGameContent.WaterView(loaded).SolverGpuBudgetMsPerFrame;
         var core = (IContentTable<WaterCoreParameters>)loaded.Content.Tables[WaterCoreBinding.Name];
         var waterMs = core.Get(core.IdOf(WaterCoreBinding.Name)).GpuBudgetMsPerFrame;
 
@@ -83,7 +83,7 @@ public sealed class WaterViewDataTests : IDisposable
 
         var view = BaseGameContent.WaterView(BaseGameContent.LoadWithPresentation(_folder.FullName));
 
-        Assert.Equal(0.01, view.Parameters.DrawnMinDepthM);
+        Assert.Equal(0.01, view.DrawnMinDepthM);
     }
 
     // CA-H025-2: one owner.
