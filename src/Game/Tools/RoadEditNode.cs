@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Input;
@@ -66,6 +67,9 @@ public partial class RoadEditNode : Node3D
     private Label _reason = null!;
     private GodotInputAdapter _keys = null!;
     private ITextCatalogue _catalogue = null!;
+
+    // Draws the magnet, whose announcement the text of a gesture must not cover.
+    private RoadToolNode _draw = null!;
     private RoadEditSetup? _world;
     private LanguageSubscription? _language;
     private bool _languageChanged;
@@ -89,6 +93,7 @@ public partial class RoadEditNode : Node3D
         _reason.AddThemeColorOverride("font_outline_color", Colors.Black);
         layer.AddChild(_reason);
         _keys = GetNode<GodotInputAdapter>("../Input");
+        _draw = GetParent().GetChildren().OfType<RoadToolNode>().Single();
     }
 
     /// <summary>While its dialog is open neither Enter nor the delete key reach the roads (rule 15).</summary>
@@ -253,7 +258,7 @@ public partial class RoadEditNode : Node3D
             new ScreenPoint(_reason.Size.X, _reason.Size.Y),
             new ScreenPoint(window.X, window.Y),
             gapPx,
-            announcement: null);
+            _draw.AnnouncementOnScreen());
         return new Vector2(placed.X, placed.Y);
     }
 }

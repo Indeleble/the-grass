@@ -101,6 +101,9 @@ public partial class RoadToolNode : Node3D
     /// </summary>
     public RoadCurves? Curves { get; set; }
 
+    /// <summary>Where the announcement of the magnet is drawn; null while there is none.</summary>
+    public ScreenRect? AnnouncementOnScreen() => _marker.TextOnScreen();
+
     /// <summary>"Back" for the gesture of a curve first, and only without one for <paramref name="otherwise"/>.</summary>
     public void Back(BackTrigger trigger, Action<BackTrigger> otherwise)
     {

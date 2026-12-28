@@ -36,6 +36,9 @@ public partial class MagnetMarker : Node3D
     private MagnetViewParameters _look = null!;
     private MagnetMark? _shown;
 
+    // The width and height of the text in pixels of its font, measured when it changes; zero with none.
+    private Vector2 _textSize;
+
     public override void _Ready()
     {
         AddChild(new MeshInstance3D { Mesh = _ring, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
@@ -91,6 +94,25 @@ public partial class MagnetMarker : Node3D
 
     /// <summary>The language changed: the same mark in the new texts.</summary>
     public void Retext() => ShowText(_shown?.Announcement);
+
+    /// <summary>Where the text of the announcement is drawn, in pixels of the window; null while none is.</summary>
+    public ScreenRect? TextOnScreen()
+    {
+        var camera = GetViewport().GetCamera3D();
+        if (!IsVisibleInTree() || _textSize == Vector2.Zero || camera.IsPositionBehind(_label.GlobalPosition))
+        {
+            return null;
+        }
+
+        // With a fixed size, a unit of the label covers the same pixels at any distance: those it would cover at 1 m.
+        var pixels = (float)(_look.LabelPixelSizeRatio * GetViewport().GetVisibleRect().Size.Y
+            / (2 * Math.Tan(Mathf.DegToRad(camera.Fov) / 2)));
+        var anchor = camera.UnprojectPosition(_label.GlobalPosition);
+        // The text starts at its offset, centred in height on the point; the outline sticks out of it.
+        var from = anchor + (new Vector2(_look.LabelOffsetPx - _look.LabelOutlinePx, -(_textSize.Y / 2) - _look.LabelOutlinePx) * pixels);
+        var to = anchor + (new Vector2(_look.LabelOffsetPx + _textSize.X + _look.LabelOutlinePx, (_textSize.Y / 2) + _look.LabelOutlinePx) * pixels);
+        return new ScreenRect(from.X, from.Y, to.X, to.Y);
+    }
 
     private void DrawRing(Vector2 centre, double? radiusM)
     {
@@ -199,11 +221,15 @@ public partial class MagnetMarker : Node3D
         if (announcement is null)
         {
             _label.Text = string.Empty;
+            _textSize = Vector2.Zero;
             return;
         }
 
         var text = _catalogue.Format(announcement.Text, announcement.Arguments);
-        _label.Text = announcement.Reason is { } reason ? string.Join('\n', text, _catalogue.Text(reason)) : text;
+        var written = announcement.Reason is { } reason ? string.Join('\n', text, _catalogue.Text(reason)) : text;
+        _label.Text = written;
+        // The label has no font of its own.
+        _textSize = ThemeDB.FallbackFont.GetMultilineStringSize(written, HorizontalAlignment.Left, -1, _label.FontSize);
     }
 
     // Like every mark of the interface in the world (ADR-0017 D9): no shading and no fog; over the plan.
