@@ -84,6 +84,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 041 | [El faldón sigue al terreno cuando cambian las celdas del borde](../stories/render-del-terreno-y-camara/historia-041-el-faldon-sigue-al-terreno-del-borde.md) | Lógica | Hecha | 0010, 0017 | P-C |
 | 042 | [El cursor coge la superficie del agua](../stories/render-del-terreno-y-camara/historia-042-el-cursor-coge-la-superficie-del-agua.md) | Lógica | Lista | 0010 | — |
 | 043 | [Reservas por fotograma del valle en reposo](../stories/render-del-terreno-y-camara/historia-043-reservas-por-fotograma-del-valle-en-reposo.md) | Integración | Hecha | 0017 | — |
+| 044 | [Los controles se validan al arrancar](../stories/render-del-terreno-y-camara/historia-044-los-controles-se-validan-al-arrancar.md) | Lógica | Implementada | — | 003 |
 | 037-3 | [Cola de regiones obsoletas en Presentation, con sus tests](../stories/render-del-terreno-y-camara/historia-037-3-cola-de-regiones-obsoletas-con-tests.md) | Lógica | Hecha | 037-2 | P-T, P-S |
 | 020 | Faldón, niebla y capturas (índice de 020a y 020b) | Visual | Partida | 0017 | P-T, P-S |
 | 020a | [Faldón y borde del mapa](../stories/render-del-terreno-y-camara/historia-020a-faldon-y-borde-del-mapa.md) | Visual | Hecha | 0017 | P-T, P-S |

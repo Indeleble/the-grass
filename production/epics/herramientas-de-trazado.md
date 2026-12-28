@@ -169,6 +169,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 088d3b1 | [El alzado de la presa, montado](../stories/herramientas-de-trazado/historia-088d3b1-el-alzado-de-la-presa-montado.md) | Game | Visual | Implementada | 088d3a |
 | 088d3b2 | [El botón Muro se enciende](../stories/herramientas-de-trazado/historia-088d3b2-el-boton-muro-se-enciende.md) | Game + Presentation | UI | Lista | 088d3b1 |
 | 088d3b3 | [Ctrl+Mayús+Z cancela el encargo de terreno](../stories/herramientas-de-trazado/historia-088d3b3-ctrl-mayus-z-cancela-el-encargo-de-terreno.md) | Presentation | Integración | Implementada | 088d3b1 |
+| 088d3b4 | [Las combinaciones con Ctrl van por letra](../stories/herramientas-de-trazado/historia-088d3b4-las-combinaciones-con-ctrl-van-por-letra.md) | Presentation | Lógica | Implementada | 088d3b3 |
 | 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Implementada | 050c |
 | 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Bloqueada (088d3b2, 088d4) | 088d3b2, 088d4 |
 | 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Hecha | 088c |
