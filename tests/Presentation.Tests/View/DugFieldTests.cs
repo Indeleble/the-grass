@@ -115,6 +115,24 @@ public class DugFieldTests
     }
 
     [Fact]
+    public void Update_TwoNeighbouringTilesOfDifferentBottoms_DifferOnlyWhereNothingIsDrawn()
+    {
+        Excavate(
+            Entry(1, Trench(Bottom, 4_000, (10_000, 22_000), (28_000, 22_000))),
+            Entry(2, Trench(Ground - 2_000, 4_000, (50_000, 4_000), (60_000, 4_000))));
+
+        var (west, east) = (_field.TileOf(0)!, _field.TileOf(1)!);
+        var last = west.SamplesPerSide - 1;
+        var differing = Enumerable.Range(0, west.SamplesPerSide)
+            .Where(z => west.BottomUnits(last, z) != east.BottomUnits(0, z))
+            .ToList();
+
+        Assert.NotEmpty(differing);
+        Assert.All(differing, z => Assert.Equal(MarginMm, west.DistanceMm(last, z)));
+        Assert.All(differing, z => Assert.Equal(MarginMm, east.DistanceMm(0, z)));
+    }
+
+    [Fact]
     public void Update_WhereTwoShapesAtDifferentBottomsCover_TheLowestRules()
     {
         var across = Trench(Bottom, 8_000, (10_000, 22_000), (50_000, 22_000));
