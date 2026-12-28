@@ -47,12 +47,13 @@ public sealed class IsolatedTrenchTests(ITestOutputHelper output)
 
         var water = SettledValley.WaterOf(session);
         output.WriteLine($"trench from cell {trench[0]}: {trench.Sum(cell => (long)water[cell])} units");
-        Assert.All(terrain.StaticWater.Channel, cell => Assert.True(water[cell.Value] > 0, "the river has run dry"));
+        // An outlet is emptied at every substep.
+        Assert.All(terrain.StaticWater.Channel.Except(terrain.RiverOutlets), cell => Assert.True(water[cell.Value] > 0, "the river has run dry"));
         Assert.All(trench, cell => Assert.Equal(0, water[cell]));
     }
 
     // The first trench, from the middle of the channel on, whose nearest cell of static water is AwayCells from it.
-    private static int[] TrenchNearTheMiddleOf(InitialTerrain terrain)
+    internal static int[] TrenchNearTheMiddleOf(InitialTerrain terrain)
     {
         var width = terrain.Shape.WidthCells;
         var lists = terrain.StaticWater;
