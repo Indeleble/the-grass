@@ -126,7 +126,8 @@ Documentos (principal, modo admin): nota en ADR-0001 y `agua-nucleo.md` §3.
 
 **Verde final** (2026-12-28, parcial; **un test en rojo**):
 - `Water` rápidas (Release): 647 de 648. Falla `FullBasin_SpillsOverTheLowestLipAndKeepsItsCapacity`: `Range: (60000 - 61200) Actual: 59174`.
-- Lentas (Release) de `Water`, `Session`, `SimCli`, la presa, las zanjas y la humedad por cercanía: en verde. Sin pasar: los tests de coste de vegetación y la batería rápida de la solución.
+- Lentas (Release) de `Water`, `Session`, `SimCli`, la presa, las zanjas y la humedad por cercanía: en verde. Sin pasar: los tests de coste de vegetación.
+- Rápidas de la solución (Debug): 14.520 pasan, 1 omitida y 1 en rojo, la misma `FullBasin_…`.
 - GPU: 39 de 39; IoU 1,0 por encima de 5 cm frente a la gemela.
 - Huellas renovadas: `CpuWaterSolverGoldenTests` (`0x2E21_6AE5_7553_E0D1`, dos casos) y `DamBreak_AfterSixtySteps_…` (`2_726_015_674_282_482_949`). Con otra regla hay que volver a renovarlas.
 
