@@ -97,6 +97,49 @@ public sealed class SessionFootbridgeStockpileTests
         Assert.Equal(ReasonCode.None, Place(session, UnderTheDeck));
     }
 
+    // Alive too: the works may be going on, or stopped, under the deck.
+    [Theory]
+    [InlineData(RoadSectionState.UnderConstruction)]
+    [InlineData(RoadSectionState.Blocked)]
+    public void Place_UnderAFootbridgeUnderWorksOrBlocked_IsRejected(RoadSectionState state)
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var section = AddDeckNotBegun(session);
+        session.Roads.Network.Transition(section, RoadSectionState.UnderConstruction);
+        if (state != RoadSectionState.UnderConstruction)
+        {
+            session.Roads.Network.Transition(section, state);
+        }
+
+        Assert.Equal(state, session.Roads.Network.Section(section).Condition.State);
+        Assert.Equal(StockpileRejections.FootbridgeOverhead, Place(session, UnderTheDeck));
+    }
+
+    // The axis lies past a chunk border from the centre of the cell, which its width still covers.
+    [Fact]
+    public void Place_UnderTheSideOfADeckWhoseAxisIsInTheNextChunk_IsRejected()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        AddDeckNotBegun(session, axisZMm: 32_500, widthMm: 4_000);
+
+        Assert.Equal(StockpileRejections.FootbridgeOverhead, Place(session, Cell(16, 15)));
+    }
+
+    // The automatic stockpile asks of tens of thousands of cells: one far from every deck must cost none of them.
+    [Fact]
+    public void At_FarFromEveryFootbridge_AsksOfNoSection()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        BuildDeck(session, DeckRow);
+        var decks = new CountingDecks(new RoadDecksByType(session.Roads.Network, session.Roads.Rules));
+        var obstacles = new FootbridgeStockpileObstacles(
+            new OneObstacle(default, StockpileObstacle.None), session.Terrain.Shape);
+        obstacles.Read(session.Roads.Network, decks);
+
+        Assert.Equal(StockpileObstacle.None, obstacles.At(Cell(2, 2)));
+        Assert.Equal(0, decks.Questions);
+    }
+
     // Of what the trench digs: the automatic stockpile goes to another cell, it is not rejected.
     [Fact]
     public void ATrench_WhoseStockpileWouldFallUnderTheDeck_MakesItOnAnotherCell()
@@ -197,16 +240,16 @@ public sealed class SessionFootbridgeStockpileTests
     }
 
     // Laid on the network as confirmed and not begun: a confirmed one is built at once.
-    private static RoadSectionId AddDeckNotBegun(GameSession session)
+    private static RoadSectionId AddDeckNotBegun(GameSession session, int? axisZMm = null, int? widthMm = null)
     {
         var network = session.Roads.Network;
         var type = DeckType(session);
-        var z = RowCentreMm(DeckRow);
+        var z = axisZMm ?? RowCentreMm(DeckRow);
         var (from, to) = (new Mm2(DeckFromMm, z), new Mm2(DeckToMm, z));
 
         return network.AddSection(new(
             network.AddRoad(), network.AddNode(from, Deck), network.AddNode(to, Deck), type,
-            session.Roads.Rules.Types[type].MinWidthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade,
+            widthMm ?? session.Roads.Rules.Types[type].MinWidthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade,
             new Stroke(
                 [new StrokePoint(from, HeightTenthMm: Deck), new StrokePoint(to, HeightTenthMm: Deck)],
                 [default(Primitive)])));
@@ -243,6 +286,18 @@ public sealed class SessionFootbridgeStockpileTests
         Assert.True(session.Commands.Outcomes.TryGet(ticket, out var outcome));
 
         return outcome.Reason;
+    }
+
+    private sealed class CountingDecks(IRoadDecks decks) : IRoadDecks
+    {
+        public int Questions { get; private set; }
+
+        public bool IsFootbridge(RoadSectionId id)
+        {
+            Questions++;
+
+            return decks.IsFootbridge(id);
+        }
     }
 
     private sealed class OneObstacle(CellIndex cell, StockpileObstacle obstacle) : IStockpileObstacles
