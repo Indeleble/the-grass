@@ -1,13 +1,23 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>The heights of the two ends of a deck, in metres.</summary>
+public readonly record struct DeckRamp(float StartM, float EndM);
+
 /// <summary>A piece of road to draw; a node is an axis of a single point.</summary>
-public sealed record RoadShape(ReadOnlyMemory<Mm2> Axis, int WidthMm);
+/// <param name="Deck">The ramp of a footbridge; null for what lies on the ground.</param>
+public sealed record RoadShape(ReadOnlyMemory<Mm2> Axis, int WidthMm, DeckRamp? Deck = null)
+{
+    /// <summary>The height the drawing lies at over a point of the plan, in metres.</summary>
+    public float HeightAt(Vector2 metres, Func<Vector2, float> groundHeightM) =>
+        Axis.IsEmpty ? 0 : groundHeightM(metres);
+}
 
 /// <summary>What Edit draws over the roads, one list per look.</summary>
 /// <param name="Highlighted">What a click would select.</param>
@@ -23,8 +33,9 @@ public sealed record RoadEditDrawing(
 /// What Edit has selected and under the cursor, and the drawing of it (drawing tools, rules 7 and 15). What is no longer
 /// live is let go. It belongs to the view thread.
 /// </summary>
-public sealed class RoadEditSight(RoadEditController edit)
+public sealed class RoadEditSight(RoadEditController edit, int? footbridgeTypeId)
 {
+    private readonly int? _footbridgeTypeId = footbridgeTypeId;
     private Dictionary<long, PublishedRoadSection> _live = [];
     private RoadEditDrawing? _drawing;
 

@@ -63,7 +63,7 @@ internal sealed class ValleyTools
 
         // The slot of the selector, the feed and what is drawn share one controller of the marks (stories 140 and 145).
         _edit = new RoadEditController(RoadsPlan, game.Session.PlayerInbox);
-        _editSight = new RoadEditSight(_edit);
+        _editSight = new RoadEditSight(_edit, _footbridgeTypeId);
         Selector = ToolSelectorOf(new RoadToolSlot(RoadsPlan, _editSight, _edit), terrainPlan);
         var trench = TrenchOptionsOf(terrainPlan);
         var capture = CaptureBuilderOf();

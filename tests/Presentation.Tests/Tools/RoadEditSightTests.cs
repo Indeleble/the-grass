@@ -173,6 +173,54 @@ public class RoadEditSightTests
         Assert.Equal(NodeOf(tee.Centre), _scene.Sight.Selected);
     }
 
+    // Story roads 040: the drawing of a footbridge follows its deck.
+    [Fact]
+    public void WhatIsHighlightedSelectedMarkedOrQueuedOfAFootbridge_CarriesTheRampOfItsDeck()
+    {
+        var section = Footbridge();
+        _scene.Sight.Highlight(SectionOf(section));
+        _scene.Sight.Select(SectionOf(section));
+        _scene.Input.Delete(new(40, 50));
+
+        var marked = Assert.Single(_scene.Sight.Drawing.Marked);
+        Assert.Equal(new DeckRamp(2, 3), marked.Deck);
+        Assert.Equal(new DeckRamp(2, 3), Assert.Single(_scene.Sight.Drawing.Highlighted).Deck);
+        Assert.Equal(new DeckRamp(2, 3), Assert.Single(_scene.Sight.Drawing.Selected).Deck);
+
+        _scene.Edit.Confirm();
+
+        Assert.Equal(new DeckRamp(2, 3), Assert.Single(_scene.Sight.Drawing.Queued).Deck);
+    }
+
+    [Fact]
+    public void ASelectedNodeOfAFootbridge_IsAtTheHeightOfItsDeck()
+    {
+        var section = Footbridge();
+
+        _scene.Sight.Select(NodeOf(_scene.World.Network.Section(section).End));
+
+        Assert.Equal(new DeckRamp(3, 3), Assert.Single(_scene.Sight.Drawing.Selected).Deck);
+    }
+
+    [Fact]
+    public void ARoadOnTheGround_HasNoDeck()
+    {
+        _scene.Sight.Select(SectionOf(_scene.Road()));
+
+        Assert.Null(Assert.Single(_scene.Sight.Drawing.Selected).Deck);
+    }
+
+    // Along z = 50 from x = 30 to 50, from 2 m high up to 3 m.
+    private RoadSectionId Footbridge()
+    {
+        var network = _scene.World.Network;
+        var section = _scene.World.Built(
+            network.AddNode(new(30_000, 50_000), 20_000), network.AddNode(new(50_000, 50_000), 30_000),
+            RoadEditNetwork.Footbridge);
+        _scene.Publish();
+        return section;
+    }
+
     // The south branch queued to be erased, the east one marked and the west one selected.
     private (RoadNodeId Centre, RoadSectionId West, RoadSectionId East, RoadSectionId South) MarkedQueuedAndSelected()
     {

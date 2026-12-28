@@ -30,6 +30,9 @@ public sealed class RoadShapePieces(GridShape shape)
         return builder.ToSet();
     }
 
+    /// <summary>The shapes that are drawn as one mesh.</summary>
+    public static IReadOnlyList<IReadOnlyList<RoadShape>> BySurface(IReadOnlyList<RoadShape> shapes) => [shapes];
+
     /// <summary>Where the text of a shape goes: the middle of its axis, in metres of the map.</summary>
     public static Vector2 MiddleOf(RoadShape shape)
     {
