@@ -202,6 +202,19 @@ public class RoadEditSightTests
         Assert.Equal(new DeckRamp(3, 3), Assert.Single(_scene.Sight.Drawing.Selected).Deck);
     }
 
+    // The disc of 2 m of road has 1.6 m of radius, where this deck has risen 0.08 m from its low end.
+    [Fact]
+    public void ASelectedNodeAtTheLowEndOfAFootbridge_IsAsHighAsTheDeckGetsUnderItsDisc()
+    {
+        var section = Footbridge();
+
+        _scene.Sight.Select(NodeOf(_scene.World.Network.Section(section).Start));
+
+        var deck = Assert.Single(_scene.Sight.Drawing.Selected).Deck!.Value;
+        Assert.Equal(2.08f, deck.StartM, 3);
+        Assert.Equal(deck.StartM, deck.EndM);
+    }
+
     [Fact]
     public void ARoadOnTheGround_HasNoDeck()
     {
