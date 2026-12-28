@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-28 · **Revisor**: sesión r1051-previa-r1043 (solo lectura, Opus) · **Diff**: `main...sesion/r1043-051b` · **Repasos**: r1054-repaso-r1043 (`1e5ebf5de..9ff0b0c75`) y r1057-repaso-r1043 (`9ff0b0c75..a4f35f436`)
 
-Veredicto: CON DEFECTOS
+Veredicto: APROBADA
 Hallazgos abiertos: 0
-Deuda solucionable pendiente: 1
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal (2026-12-28), `a4f35f436..10cb0241f`:** la deuda está pagada: `RoundedRun` no redondea sobre la unión de dos mitades rectas. Test antes (`958bdddbe`), al derecho y al revés; leído el diff, el verde (1385 de `Tools`) es el de la sesión. Lo de abajo es el repaso anterior.
 
 El hallazgo 4 y la deuda del clic entre dos arcos están cerrados, y la marca `Join` se conserva en todo el recorrido del trazo. Queda un caso raro del mismo tipo, anterior a la rama, que la marca nueva permite arreglar en un archivo.
 
