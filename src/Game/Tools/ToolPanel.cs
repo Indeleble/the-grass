@@ -75,25 +75,10 @@ public partial class ToolPanel : Control, IModalDialog
         [SubTool.Wall] = new("tools.sub.wall"),
     };
 
-    // Technical values of the icons of the modes: each mode has its own shape, so it never reads by colour alone.
-    private const string IconStart =
-        "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='#e0e0e0' stroke-width='2'>";
-    private const string IconEnd = "</svg>";
-
-    private static readonly (PlanMode Mode, TextKey Name, string Shapes)[] PlanModeLooks =
-    [
-        (PlanMode.Straight, new("tools.mode.straight"), "<path d='M3 17 L17 3'/>"),
-        (PlanMode.CurveTangent, new("tools.mode.curve_tangent"), "<path d='M2 17 H7 C13 17 17 13 17 3'/>"),
-        (PlanMode.CurveThreePoints, new("tools.mode.curve_three_points"),
-            "<path d='M3 16 Q10 -4 17 16'/><g fill='#e0e0e0' stroke='none'>"
-            + "<circle cx='3' cy='16' r='2.5'/><circle cx='10' cy='6' r='2.5'/><circle cx='17' cy='16' r='2.5'/></g>"),
-    ];
-
     private readonly List<(Button Button, ToolKind Tool, SubTool Sub, TextKey Name)> _subTools = [];
-    private readonly List<(Button Button, PlanMode Mode, TextKey Name)> _planModes = [];
     private readonly List<Label> _costLines = [];
     private Control _panel = null!;
-    private Control _planModeRows = null!;
+    private ToolPanelModeButtons _planModes = null!;
     private ToolPanelDialog _dialog = null!;
     private Button _confirm = null!;
     private Button _undo = null!;
@@ -159,7 +144,7 @@ public partial class ToolPanel : Control, IModalDialog
         _costs = GetNode<Control>("Panel/Box/Costs");
         var subTools = GetNode<Control>("Panel/Box/SubTools");
         CreateSubToolButtons(subTools);
-        CreatePlanModeButtons(subTools);
+        _planModes = new ToolPanelModeButtons(subTools, mode => _selector?.PlanModes?.Choose(mode));
         // It takes no focus: a later Enter, meant to confirm a plan, must not cancel with no dialog.
         _cancelOrder = new Button { FocusMode = FocusModeEnum.None };
         GetNode<Control>("Panel/Box/EditRow").AddSibling(_cancelOrder);
@@ -211,7 +196,8 @@ public partial class ToolPanel : Control, IModalDialog
         }
 
         ShowSubTools(_selector, active.Value);
-        ShowPlanMode(_selector.PlanModes?.Mode);
+        // Only while roads are drawn is there a mode.
+        _planModes.Show(_selector.PlanModes?.Mode);
         if (_textsStale || !ReferenceEquals(_drawnState, _state) || _drawnTool != active)
         {
             Redraw(_catalogue);
@@ -248,46 +234,6 @@ public partial class ToolPanel : Control, IModalDialog
         }
     }
 
-    // One under another: side by side their texts would widen the panel over the valley. They take no focus, so a later
-    // Enter confirms the plan instead of pressing one again.
-    private void CreatePlanModeButtons(Control above)
-    {
-        _planModeRows = new VBoxContainer { Visible = false };
-        above.AddSibling(_planModeRows);
-        foreach (var (mode, name, shapes) in PlanModeLooks)
-        {
-            var button = new Button
-            {
-                ToggleMode = true,
-                FocusMode = FocusModeEnum.None,
-                Alignment = HorizontalAlignment.Left,
-                Icon = IconOf(shapes),
-            };
-            button.Pressed += () => _selector?.PlanModes?.Choose(mode);
-            _planModeRows.AddChild(button);
-            _planModes.Add((button, mode, name));
-        }
-    }
-
-    private static ImageTexture IconOf(string shapes)
-    {
-        var image = new Image();
-        var error = image.LoadSvgFromString(IconStart + shapes + IconEnd);
-        return error == Error.Ok
-            ? ImageTexture.CreateFromImage(image)
-            : throw new InvalidOperationException($"The icon of a mode cannot be drawn: {error}.");
-    }
-
-    // Only while roads are drawn is there a mode; the keys change it too, so it is read every frame.
-    private void ShowPlanMode(PlanMode? active)
-    {
-        _planModeRows.Visible = active is not null;
-        foreach (var (button, mode, _) in _planModes)
-        {
-            button.SetPressedNoSignal(mode == active);
-        }
-    }
-
     private void ShowSubTools(ToolSelector selector, ToolKind tool)
     {
         _cancelOrder.Visible = tool == ToolKind.Terrain;
@@ -307,11 +253,7 @@ public partial class ToolPanel : Control, IModalDialog
             button.TooltipText = ToolSelector.DisabledReasonOf(sub) is { } reason ? catalogue.Text(reason) : string.Empty;
         }
 
-        foreach (var (button, _, name) in _planModes)
-        {
-            button.Text = catalogue.Text(name);
-        }
-
+        _planModes.Retext(catalogue);
         _confirm.Text = catalogue.Text(ConfirmKey);
         _undo.Text = catalogue.Text(UndoKey);
         _redo.Text = catalogue.Text(RedoKey);
