@@ -120,12 +120,13 @@ public sealed class FootbridgeBuildPiersTests
             game.Network.Transition(deck, RoadSectionState.UnderConstruction);
         }
 
+        // Before the road is there: it moves with the node, so it is under no pillar of the new stroke.
+        var expected = game.PiersOf(Footbridge(60_000, 72_000));
         if (hasRoadAtTheNode)
         {
             game.RoadFrom(end, new(69_000, 121_000));
         }
 
-        var expected = game.PiersOf(Footbridge(60_000, 72_000));
 
         var reasons = game.Preview(end, new(72_000, Z)).Parts.SelectMany(part => part.Reasons)
             .Select(reason => reason.Code).ToArray();
@@ -267,7 +268,9 @@ public sealed class FootbridgeBuildPiersTests
 
         public PlanEvaluation Evaluate(RoadPlan plan) => Evaluate(plan, new RoadStateReaders(Network, Flat, Orders));
 
-        public PlanEvaluation EvaluateCaptured(RoadPlan plan) => Evaluate(plan, new CaptureReaders(Capture()));
+        // The network of the capture with the ground and the orders of the state, so that only the network differs.
+        public PlanEvaluation EvaluateCaptured(RoadPlan plan) =>
+            Evaluate(plan, new RoadStateReaders(new CaptureRoadReader(Capture()), Flat, Orders));
 
         public FootbridgePier[] PiersOf(RoadPlan plan) =>
             [.. new RoadPlanEvaluator(Rules).PiersOf(plan, new RoadStateReaders(Network, Flat, Orders))[0]];
