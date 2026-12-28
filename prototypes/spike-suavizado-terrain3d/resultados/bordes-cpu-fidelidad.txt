@@ -1,0 +1,84 @@
+# godot=4.7.2-stable (official) gpu=NVIDIA GeForce RTX 4070 Laptop GPU args=do=cpu+fidelity+edges log=bordes-cpu-fidelidad
+tiles=38 dug_cells=1049
+cpu tile_build median_ms=1.291 max_ms=3.748
+cpu tile_upload median_ms=0.022 max_ms=0.498
+cpu undug_ground_chunk median_ms=0.056 max_ms=0.098
+tiles=38 dug_cells=1049
+fidelity d45-w2 earth_sim_m3=229 earth_seen_pct=75 water_sim_m3=82 water_seen_pct=67 water_seen_before_pct=100 wet_cells=41 wet_cells_seen_dry_at_centre=0
+fidelity d45-w4 earth_sim_m3=245 earth_seen_pct=89 water_sim_m3=126 water_seen_pct=92 water_seen_before_pct=100 wet_cells=63 wet_cells_seen_dry_at_centre=0
+fidelity d45-w8 earth_sim_m3=655 earth_seen_pct=91 water_sim_m3=266 water_seen_pct=93 water_seen_before_pct=100 wet_cells=133 wet_cells_seen_dry_at_centre=0
+fidelity d12-w2 earth_sim_m3=161 earth_seen_pct=78 water_sim_m3=62 water_seen_pct=71 water_seen_before_pct=100 wet_cells=31 wet_cells_seen_dry_at_centre=0
+fidelity d12-w4 earth_sim_m3=291 earth_seen_pct=88 water_sim_m3=108 water_seen_pct=86 water_seen_before_pct=100 wet_cells=54 wet_cells_seen_dry_at_centre=0
+fidelity d12-w8 earth_sim_m3=510 earth_seen_pct=94 water_sim_m3=202 water_seen_pct=100 water_seen_before_pct=100 wet_cells=101 wet_cells_seen_dry_at_centre=0
+edge 0-antes d45-w2 side=-1 n=240 mean_offset_m=2.00 dev_p95_m=0.422 dev_max_m=0.442
+edge 0-antes d45-w2 side=1 n=240 mean_offset_m=2.27 dev_p95_m=0.813 dev_max_m=0.873
+edge 0-antes d45-w4 side=-1 n=240 mean_offset_m=2.53 dev_p95_m=0.052 dev_max_m=0.077
+edge 0-antes d45-w4 side=1 n=240 mean_offset_m=2.41 dev_p95_m=0.011 dev_max_m=0.011
+edge 0-antes d45-w8 side=-1 n=240 mean_offset_m=4.45 dev_p95_m=0.050 dev_max_m=0.070
+edge 0-antes d45-w8 side=1 n=240 mean_offset_m=4.57 dev_p95_m=0.024 dev_max_m=0.035
+edge 0-antes d12-w2 side=-1 n=240 mean_offset_m=1.49 dev_p95_m=0.336 dev_max_m=0.396
+edge 0-antes d12-w2 side=1 n=240 mean_offset_m=1.46 dev_p95_m=0.273 dev_max_m=0.328
+edge 0-antes d12-w4 side=-1 n=240 mean_offset_m=2.46 dev_p95_m=0.246 dev_max_m=0.298
+edge 0-antes d12-w4 side=1 n=240 mean_offset_m=2.44 dev_p95_m=0.147 dev_max_m=0.207
+edge 0-antes d12-w8 side=-1 n=240 mean_offset_m=4.07 dev_p95_m=0.110 dev_max_m=0.151
+edge 0-antes d12-w8 side=1 n=240 mean_offset_m=4.51 dev_p95_m=0.365 dev_max_m=0.425
+edge 1-pintada d45-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 1-pintada d45-w2 side=1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 1-pintada d45-w4 side=-1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 1-pintada d45-w4 side=1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 1-pintada d45-w8 side=-1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 1-pintada d45-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 1-pintada d12-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.010 dev_max_m=0.011
+edge 1-pintada d12-w2 side=1 n=240 mean_offset_m=1.13 dev_p95_m=0.012 dev_max_m=0.012
+edge 1-pintada d12-w4 side=-1 n=240 mean_offset_m=2.16 dev_p95_m=0.020 dev_max_m=0.020
+edge 1-pintada d12-w4 side=1 n=240 mean_offset_m=2.14 dev_p95_m=0.024 dev_max_m=0.024
+edge 1-pintada d12-w8 side=-1 n=240 mean_offset_m=4.15 dev_p95_m=0.012 dev_max_m=0.012
+edge 1-pintada d12-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.025 dev_max_m=0.026
+edge 2-tallada-05 d45-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 2-tallada-05 d45-w2 side=1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 2-tallada-05 d45-w4 side=-1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 2-tallada-05 d45-w4 side=1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 2-tallada-05 d45-w8 side=-1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 2-tallada-05 d45-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 2-tallada-05 d12-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.010 dev_max_m=0.011
+edge 2-tallada-05 d12-w2 side=1 n=240 mean_offset_m=1.13 dev_p95_m=0.012 dev_max_m=0.012
+edge 2-tallada-05 d12-w4 side=-1 n=240 mean_offset_m=2.16 dev_p95_m=0.020 dev_max_m=0.020
+edge 2-tallada-05 d12-w4 side=1 n=240 mean_offset_m=2.14 dev_p95_m=0.024 dev_max_m=0.024
+edge 2-tallada-05 d12-w8 side=-1 n=240 mean_offset_m=4.15 dev_p95_m=0.012 dev_max_m=0.012
+edge 2-tallada-05 d12-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.025 dev_max_m=0.027
+edge 3-tallada-025 d45-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 3-tallada-025 d45-w2 side=1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 3-tallada-025 d45-w4 side=-1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 3-tallada-025 d45-w4 side=1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 3-tallada-025 d45-w8 side=-1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 3-tallada-025 d45-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 3-tallada-025 d12-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.010 dev_max_m=0.011
+edge 3-tallada-025 d12-w2 side=1 n=240 mean_offset_m=1.13 dev_p95_m=0.012 dev_max_m=0.012
+edge 3-tallada-025 d12-w4 side=-1 n=240 mean_offset_m=2.16 dev_p95_m=0.020 dev_max_m=0.020
+edge 3-tallada-025 d12-w4 side=1 n=240 mean_offset_m=2.14 dev_p95_m=0.024 dev_max_m=0.024
+edge 3-tallada-025 d12-w8 side=-1 n=240 mean_offset_m=4.15 dev_p95_m=0.012 dev_max_m=0.012
+edge 3-tallada-025 d12-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.024 dev_max_m=0.026
+edge 4-relieve d45-w2 side=-1 n=240 mean_offset_m=1.13 dev_p95_m=0.011 dev_max_m=0.011
+edge 4-relieve d45-w2 side=1 n=240 mean_offset_m=1.13 dev_p95_m=0.011 dev_max_m=0.011
+edge 4-relieve d45-w4 side=-1 n=240 mean_offset_m=2.13 dev_p95_m=0.025 dev_max_m=0.036
+edge 4-relieve d45-w4 side=1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 4-relieve d45-w8 side=-1 n=240 mean_offset_m=4.11 dev_p95_m=0.013 dev_max_m=0.013
+edge 4-relieve d45-w8 side=1 n=240 mean_offset_m=4.11 dev_p95_m=0.013 dev_max_m=0.013
+edge 4-relieve d12-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.022 dev_max_m=0.028
+edge 4-relieve d12-w2 side=1 n=240 mean_offset_m=1.13 dev_p95_m=0.012 dev_max_m=0.012
+edge 4-relieve d12-w4 side=-1 n=240 mean_offset_m=2.13 dev_p95_m=0.012 dev_max_m=0.012
+edge 4-relieve d12-w4 side=1 n=240 mean_offset_m=2.11 dev_p95_m=0.019 dev_max_m=0.021
+edge 4-relieve d12-w8 side=-1 n=240 mean_offset_m=4.11 dev_p95_m=0.025 dev_max_m=0.031
+edge 4-relieve d12-w8 side=1 n=240 mean_offset_m=4.10 dev_p95_m=0.024 dev_max_m=0.034
+edge 5-relieve-profundidad d45-w2 side=-1 n=240 mean_offset_m=1.13 dev_p95_m=0.011 dev_max_m=0.011
+edge 5-relieve-profundidad d45-w2 side=1 n=240 mean_offset_m=1.13 dev_p95_m=0.011 dev_max_m=0.011
+edge 5-relieve-profundidad d45-w4 side=-1 n=240 mean_offset_m=2.13 dev_p95_m=0.025 dev_max_m=0.036
+edge 5-relieve-profundidad d45-w4 side=1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 5-relieve-profundidad d45-w8 side=-1 n=240 mean_offset_m=4.11 dev_p95_m=0.013 dev_max_m=0.013
+edge 5-relieve-profundidad d45-w8 side=1 n=240 mean_offset_m=4.11 dev_p95_m=0.013 dev_max_m=0.013
+edge 5-relieve-profundidad d12-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.022 dev_max_m=0.028
+edge 5-relieve-profundidad d12-w2 side=1 n=240 mean_offset_m=1.13 dev_p95_m=0.012 dev_max_m=0.012
+edge 5-relieve-profundidad d12-w4 side=-1 n=240 mean_offset_m=2.13 dev_p95_m=0.012 dev_max_m=0.012
+edge 5-relieve-profundidad d12-w4 side=1 n=240 mean_offset_m=2.11 dev_p95_m=0.019 dev_max_m=0.021
+edge 5-relieve-profundidad d12-w8 side=-1 n=240 mean_offset_m=4.11 dev_p95_m=0.025 dev_max_m=0.031
+edge 5-relieve-profundidad d12-w8 side=1 n=240 mean_offset_m=4.10 dev_p95_m=0.024 dev_max_m=0.034

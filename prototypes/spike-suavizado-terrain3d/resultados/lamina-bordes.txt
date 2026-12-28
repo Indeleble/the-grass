@@ -1,0 +1,41 @@
+# godot=4.7.2-stable (official) gpu=NVIDIA GeForce RTX 4070 Laptop GPU args=do=captures+edges variants=0,7,8 log=lamina-bordes
+tiles=39 dug_cells=1057
+captured 0-antes
+captured 7-relieve-lamina
+captured 8-relieve-lamina-sin-sombra
+edge 0-antes d45-w2 side=-1 n=240 mean_offset_m=1.29 dev_p95_m=0.013 dev_max_m=0.013
+edge 0-antes d45-w2 side=1 n=240 mean_offset_m=1.72 dev_p95_m=0.024 dev_max_m=0.041
+edge 0-antes d45-w4 side=-1 n=240 mean_offset_m=2.53 dev_p95_m=0.052 dev_max_m=0.077
+edge 0-antes d45-w4 side=1 n=240 mean_offset_m=2.41 dev_p95_m=0.011 dev_max_m=0.011
+edge 0-antes d45-w8 side=-1 n=240 mean_offset_m=4.45 dev_p95_m=0.050 dev_max_m=0.070
+edge 0-antes d45-w8 side=1 n=240 mean_offset_m=4.57 dev_p95_m=0.024 dev_max_m=0.035
+edge 0-antes d12-w2 side=-1 n=240 mean_offset_m=1.49 dev_p95_m=0.336 dev_max_m=0.396
+edge 0-antes d12-w2 side=1 n=240 mean_offset_m=1.46 dev_p95_m=0.273 dev_max_m=0.328
+edge 0-antes d12-w4 side=-1 n=240 mean_offset_m=2.46 dev_p95_m=0.246 dev_max_m=0.298
+edge 0-antes d12-w4 side=1 n=240 mean_offset_m=2.44 dev_p95_m=0.147 dev_max_m=0.207
+edge 0-antes d12-w8 side=-1 n=240 mean_offset_m=4.07 dev_p95_m=0.110 dev_max_m=0.151
+edge 0-antes d12-w8 side=1 n=240 mean_offset_m=4.51 dev_p95_m=0.365 dev_max_m=0.425
+edge 7-relieve-lamina d45-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 7-relieve-lamina d45-w2 side=1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 7-relieve-lamina d45-w4 side=-1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 7-relieve-lamina d45-w4 side=1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 7-relieve-lamina d45-w8 side=-1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 7-relieve-lamina d45-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 7-relieve-lamina d12-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.010 dev_max_m=0.011
+edge 7-relieve-lamina d12-w2 side=1 n=240 mean_offset_m=1.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 7-relieve-lamina d12-w4 side=-1 n=240 mean_offset_m=2.16 dev_p95_m=0.020 dev_max_m=0.020
+edge 7-relieve-lamina d12-w4 side=1 n=240 mean_offset_m=2.14 dev_p95_m=0.024 dev_max_m=0.024
+edge 7-relieve-lamina d12-w8 side=-1 n=240 mean_offset_m=4.15 dev_p95_m=0.020 dev_max_m=0.022
+edge 7-relieve-lamina d12-w8 side=1 n=240 mean_offset_m=4.15 dev_p95_m=0.020 dev_max_m=0.022
+edge 8-relieve-lamina-sin-sombra d45-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 8-relieve-lamina-sin-sombra d45-w2 side=1 n=240 mean_offset_m=1.15 dev_p95_m=0.015 dev_max_m=0.015
+edge 8-relieve-lamina-sin-sombra d45-w4 side=-1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 8-relieve-lamina-sin-sombra d45-w4 side=1 n=240 mean_offset_m=2.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 8-relieve-lamina-sin-sombra d45-w8 side=-1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 8-relieve-lamina-sin-sombra d45-w8 side=1 n=240 mean_offset_m=4.14 dev_p95_m=0.022 dev_max_m=0.022
+edge 8-relieve-lamina-sin-sombra d12-w2 side=-1 n=240 mean_offset_m=1.15 dev_p95_m=0.010 dev_max_m=0.011
+edge 8-relieve-lamina-sin-sombra d12-w2 side=1 n=240 mean_offset_m=1.15 dev_p95_m=0.011 dev_max_m=0.011
+edge 8-relieve-lamina-sin-sombra d12-w4 side=-1 n=240 mean_offset_m=2.16 dev_p95_m=0.020 dev_max_m=0.020
+edge 8-relieve-lamina-sin-sombra d12-w4 side=1 n=240 mean_offset_m=2.14 dev_p95_m=0.024 dev_max_m=0.024
+edge 8-relieve-lamina-sin-sombra d12-w8 side=-1 n=240 mean_offset_m=4.15 dev_p95_m=0.020 dev_max_m=0.022
+edge 8-relieve-lamina-sin-sombra d12-w8 side=1 n=240 mean_offset_m=4.15 dev_p95_m=0.020 dev_max_m=0.022
