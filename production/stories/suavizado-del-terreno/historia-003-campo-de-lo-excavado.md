@@ -27,11 +27,18 @@
 
 **Verde final** (2026-12-28): el mismo comando, 14 de 14; `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio; `ArchitectureTests` 516 de 516.
 
+**Arreglos de la revisión previa** (2026-12-28):
+- S1, fallo inicial: `Take_WithAShapeFarAway_DoesNotBringBackAShapeDugOver`, se esperaba −2000 y daba −6000.
+- M1, fallo inicial: `Update_AtARightAngleBend_CutsTheOuterCornerAsTheBandDoes`, se esperaba 0 y daba −1171,6.
+- m1: se corrige el resumen de `DugFieldTile`. Su test es de caracterización y pasa de partida, porque el defecto estaba en el comentario.
+- Verde final: `DugFieldTests` 18 de 18; rápidas de `TheGrass.sln`: Presentation 3591 de 3591 y Simulation 11289 con 1 omitida.
+
 ## Decisiones propias
 - La banda de cada forma son las celdas de `StrokeBand.Cells`, las mismas que excava la simulación. El borde dibujado es plano en los dos extremos del eje, como la banda.
 - Dentro de la banda, un punto sigue a su celda; en un borde entre celdas vale si vale cualquiera; fuera de la banda (talud, medias casillas en diagonal) sigue a la celda de banda más cercana.
 - Dentro de varias formas manda el fondo más bajo; fuera de todas, el borde más cercano.
-- Donde nada llega, la distancia es el margen y el fondo es el más alto de la tesela, para que la interpolación no hunda de más.
+- Donde nada llega, la distancia es el margen y el fondo es el más alto de la tesela, para que la interpolación no hunda de más. Ese relleno puede diferir entre dos teselas vecinas; no se ve, porque ahí no se dibuja nada.
+- En un quiebro, el lado exterior se corta en bisel, como `StrokeBand`; no hay extremo redondo.
 - La muestra (0,5 m) y el margen (6 m) llegan como parámetro (`DugFieldSettings`); los pone en `data/` la 005.
 - `Update` rehace de una vez todas las teselas afectadas. `[PREGUNTA: aplicada la recomendada, el tope por fotograma se pone al montar, historia 007]` (ADR-0017 D3).
 - `ExcavationShape` añadida a la lista de tipos que la vista puede nombrar (`ArchitectureTests`).

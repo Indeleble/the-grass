@@ -27,11 +27,17 @@
 
 **Verde final** (2026-12-28): `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3584 de 3584 y Simulation 11289 con 1 omitida. Sin lentas ni soak: no cambia la simulación ni `data/`.
 
+**Arreglos de la revisión previa** (2026-12-28):
+- M2, fallo inicial: `Update_WithMoreChunksThanItsCap_LeavesTheRestForTheNextCalls`, se esperaba `[0]` y daba `[0, 1]`.
+- m2: dos tests de caracterización del talud en `Covers`. El código ya era correcto; los dos fallan al romper su rama a propósito.
+- Verde final: `UndugGroundTests` 13 de 13; rápidas de `TheGrass.sln`: Presentation 3591 de 3591 y Simulation 11289 con 1 omitida.
+
 ## Decisiones propias
 - Casillas que se rellenan: las que algún encargo excavó (`PublishedExcavation.Cells`) y o bien están en la banda de una forma que vale en ellas, o bien son talud del último encargo que las excavó, a no más del margen del borde de una forma suya que vale.
 - Cada una es la media de las casillas de alrededor que nadie ha excavado, con peso 1/d⁶ (el del spike). El color es la media de los colores de la paleta, no de sustratos.
 - Una casilla que queda por encima de lo que le daría el relleno no es un corte y se deja como está.
 - El radio de búsqueda (8 casillas en el spike) llega como parámetro; `[PREGUNTA: aplicada la recomendada, va a data/ con los parámetros de la 005]`.
+- El tope de trozos por llamada llega como parámetro (`chunksPerUpdate`), en una cola por orden de llegada; `[PREGUNTA: aplicada la recomendada, va a data/ con el radio, y el montaje llama a Update en cada fotograma]`.
 - Las orillas del río no se publican, así que el cauce cuenta como origen del relleno junto a una zanja. `[PREGUNTA: aplicada la recomendada, se revisa con la historia 009]`.
 
 ## Revisión de código
