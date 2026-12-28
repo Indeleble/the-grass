@@ -40,6 +40,9 @@ public sealed class HostedRecordingTests : IDisposable
         RunAStep(game, time);
 
         Assert.NotEmpty(GameRecording.Read(game.RecordingPath!).Orders);
+
+        // CA-H047M-6: the log of the water is beside it from the start.
+        Assert.True(File.Exists(Path.Combine(_folder.FullName, "recordings", "now.water.log")));
     }
 
     // CA-H046M-5: a file where the folder should be.

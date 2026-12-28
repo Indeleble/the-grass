@@ -538,6 +538,9 @@ public sealed class WaterProcesses
         State = new WaterStateHashing(water, sources, Requests, Publication, cellStates);
     }
 
+    /// <summary>What the developer follows the water with (story montaje 047); null in a game nobody follows.</summary>
+    internal WaterDiagnostics? Diagnostics { get; set; }
+
     public WaterRequests Requests { get; }
 
     public WaterPublication Publication { get; } = new();
