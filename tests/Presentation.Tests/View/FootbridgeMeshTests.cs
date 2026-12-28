@@ -63,6 +63,32 @@ public class FootbridgeMeshTests
         Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(13.1f, 1.85f, 20.1f)));
     }
 
+    // Each side of the pillar meets the underside at its own distance, so that no slit opens on a ramp.
+    [Fact]
+    public void Of_APillarUnderARamp_EndsOnTheUndersideAtEachOfItsSides()
+    {
+        var network = Network(Deck, (Metre, 2 * Metre), [new(10_000, 20_000), new(19_000, 20_000)]);
+        network.RememberPiers(network.SectionIds[0], [new(30_000, new(13_000, 20_000), default)]);
+
+        var mesh = Assert.Single(Meshes(network, _ => 0));
+
+        Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(12.9f, 0.85f + (2.9f / 9f), 19.9f)));
+        Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(13.1f, 0.85f + (3.1f / 9f), 20.1f)));
+    }
+
+    // On a slope the foot goes down to the lowest corner, so that no edge of the pillar hangs.
+    [Fact]
+    public void Of_APillarOnASlope_StandsOnTheGroundOfItsLowestCorner()
+    {
+        var network = Network(Deck, (2 * Metre, 2 * Metre), [new(10_000, 20_000), new(19_000, 20_000)]);
+        network.RememberPiers(network.SectionIds[0], [new(30_000, new(13_000, 20_000), default)]);
+
+        var mesh = Assert.Single(Meshes(network, point => ((point.X - 12f) * 0.5f) + (point.Z - 19.9f)));
+
+        Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(12.9f, 0.45f, 19.9f)));
+        Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(13.1f, 0.45f, 20.1f)));
+    }
+
     [Theory]
     [InlineData(1.85f)]
     [InlineData(3f)]
@@ -132,7 +158,8 @@ public class FootbridgeMeshTests
         return Assert.Single(publication.Shared<PublishedRoadNetwork>().ToArray());
     }
 
-    private static float Volume(FootbridgeSectionMesh mesh) => mesh.Triangles.Chunk(3).Sum(triangle => Vector3.Dot(
+    // Godot takes the clockwise side of a triangle as its front, so outward faces give a negative signed sum.
+    private static float Volume(FootbridgeSectionMesh mesh) => -mesh.Triangles.Chunk(3).Sum(triangle => Vector3.Dot(
         mesh.Vertices[triangle[0]], Vector3.Cross(mesh.Vertices[triangle[1]], mesh.Vertices[triangle[2]]))) / 6f;
 
     private static bool Near(Vector3 vertex, Vector3 expected) => Vector3.Distance(vertex, expected) < Tolerance;
