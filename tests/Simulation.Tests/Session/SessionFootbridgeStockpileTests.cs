@@ -134,7 +134,7 @@ public sealed class SessionFootbridgeStockpileTests
         var decks = new CountingDecks(new RoadDecksByType(session.Roads.Network, session.Roads.Rules));
         var obstacles = new FootbridgeStockpileObstacles(
             new OneObstacle(default, StockpileObstacle.None), session.Terrain.Shape);
-        obstacles.Read(session.Roads.Network, decks);
+        obstacles.Read(session.Roads.Network, decks, session.Roads.Rules.MaxRoadWidthMm);
 
         Assert.Equal(StockpileObstacle.None, obstacles.At(Cell(2, 2)));
         Assert.Equal(0, decks.Questions);

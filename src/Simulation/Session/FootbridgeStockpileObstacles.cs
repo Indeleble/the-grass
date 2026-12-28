@@ -1,4 +1,5 @@
 using System.Linq;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
@@ -15,7 +16,11 @@ internal sealed class FootbridgeStockpileObstacles(IStockpileObstacles host, Gri
     private RoadNetwork? _network;
     private IRoadDecks? _decks;
 
-    public void Read(RoadNetwork network, IRoadDecks decks) => (_network, _decks) = (network, decks);
+    // How far from the centre of a cell the axis of a section that takes it can be.
+    private int _reachMm;
+
+    public void Read(RoadNetwork network, IRoadDecks decks, int maxRoadWidthMm) =>
+        (_network, _decks, _reachMm) = (network, decks, (maxRoadWidthMm + GridResolve.CellSizeMm + 1) / 2);
 
     public StockpileObstacle At(CellIndex cell)
     {
@@ -28,18 +33,30 @@ internal sealed class FootbridgeStockpileObstacles(IStockpileObstacles host, Gri
     // arrive under one that is on its way.
     // [PREGUNTA: aplicada la recomendada — the story says «a footbridge that is built»; a confirmed one and one
     // under works count too]
-    private bool IsUnderADeck(CellIndex cell) =>
-        _network is { } network
-        && network.SectionIds.Any(id =>
-            network.HasLiveSection(id) && _decks!.IsFootbridge(id) && Covers(network, id, cell));
-
-    // The cells a footbridge is checked against when it is laid over a stockpile.
-    private bool Covers(RoadNetwork network, RoadSectionId id, CellIndex cell)
+    // Only the sections near the cell: the automatic stockpile asks of tens of thousands of them. The index holds
+    // no section in a final state.
+    private bool IsUnderADeck(CellIndex cell)
     {
-        var axis = network.Axis(id);
+        if (_network is not { } network)
+        {
+            return false;
+        }
 
-        return RoadPlanSurface
-            .Strip(shape, new(axis, [axis], network.Section(id).WidthMm), (_, _) => 0)
-            .Any(target => target.Cell == cell);
+        var centre = CentreOf(cell);
+
+        return network
+            .SectionsNear(
+                new(centre.X - _reachMm, centre.Z - _reachMm), new(centre.X + _reachMm, centre.Z + _reachMm))
+            .Any(id => _decks!.IsFootbridge(id)
+                && RoadPlanSurface.StripCells(shape, network.Axis(id), network.Section(id).WidthMm).Contains(cell));
+    }
+
+    private Mm2 CentreOf(CellIndex cell)
+    {
+        var position = shape.CellAt(cell);
+        const int Half = GridResolve.CellSizeMm / 2;
+
+        return new(
+            (position.X * GridResolve.CellSizeMm) + Half, (position.Z * GridResolve.CellSizeMm) + Half);
     }
 }

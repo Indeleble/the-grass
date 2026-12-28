@@ -19,7 +19,8 @@ internal sealed class SessionWorldSystems
         RoadFootprints = new DeferredRoadFootprints(game.Request.Ports.RoadFootprints);
         Terraforming = SessionTerraforming.Mount(game, states, Water.Processes.Publication, RoadFootprints);
         Roads = SessionRoads.Mount(game, states, Terraforming);
-        Terraforming.FootbridgeObstacles.Read(Roads.Network, new RoadDecksByType(Roads.Network, Roads.Rules));
+        Terraforming.FootbridgeObstacles.Read(
+            Roads.Network, new RoadDecksByType(Roads.Network, Roads.Rules), Roads.Rules.MaxRoadWidthMm);
 
         // The roads are mounted now; unless a host gave its own, terraforming reads them.
         if (RoadFootprints.Target is AbsentRoadFootprints)
