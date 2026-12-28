@@ -15,11 +15,12 @@
 El quiebro entre una recta y un arco no tangente no se redondea (pediría geometría nueva). Cuando el evaluador debe rechazar ese quiebro es de la [068c](historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md), en Borrador; esta historia no la necesita ni la implementa. Sale al pasar de recta a tres puntos y al volver a recto tras un arco (el clic recto va en cualquier dirección); con el arco tangente no existe.
 
 ## Decisiones propias
-- El trazo se parte en todo punto anclado o compartido con otro trazo, tenga al lado lo que tenga, y en todo punto donde se tocan una recta y un arco: así ese clic es extremo, conserva su nodo y el que deja el redondeo a menos de 2 m cede (regla 11, «mandan los clics»).
+- El trazo se parte en todo punto anclado o compartido con otro trazo, tenga al lado lo que tenga, y en todo clic que toque un arco (también entre dos arcos): así ese clic es extremo, conserva su nodo y el que pone la herramienta a menos de 2 m cede (regla 11, «mandan los clics»).
+- La unión de las dos mitades de una curva de tres puntos (o de una tangente de más de media vuelta) no es un clic: `PlanSpan.Join` la marca (`CurveJoin.AtEnd` en la primera mitad, `AtStart` en la segunda, y se intercambian al invertir el trazo). La ponen `ToolPlan.PlaceCurve` y el fantasma (`PlanGhost`), y el ensamblador no corta en ella salvo que esté anclada o compartida.
 - Todas las secciones de un trazo con arcos, también las de sus rectas, van en modo curva (como hoy).
 
-## Archivos (1)
-`src/Presentation/Tools/RoadPlanAssembler.cs`.
+## Archivos (4)
+`src/Presentation/Tools/RoadPlanAssembler.cs`, `PlanStroke.cs`, `ToolPlan.cs`, `PlanGhost.cs`.
 
 ## Dependencias
 051. En serie por `RoadPlanAssembler.cs` con 041 y 110.
@@ -33,6 +34,9 @@ El quiebro entre una recta y un arco no tangente no se redondea (pediría geomet
 
 **Arreglo de la revisión previa** (2026-12-28). **Fallo inicial** (test `d816fc07f`): `TheClickBetweenALineAndAnArc_KeepsItsNode_...` → `Assert.Equal() Failure` · Expected `(20000, 4000)` · Actual `(20000, 3001)`; igual en `..._OnAPointOfAnotherStroke_...`; `..._JoinsTheNodeItIsEngagedTo` Expected `(ExistingNode, 2)` · Actual `(NewNode, 0)`. `RoadPlanAssemblerArcTangencyTests` (tramo oblicuo antes de un arco tangente, hallazgo 2) es cobertura nueva y pasa sin cambiar código.
 **Verde final** (2026-12-28, commit `98dc4c546`): rápidas de `TheGrass.sln` → Presentation 3370 pasan; Simulation 11054 pasan, 1 omitida; 0 fallan. Lentas de `Tools` en Release (Presentation) → 5 pasan.
+
+**Hallazgo 4 y deuda del repaso** (2026-12-28). **Fallo inicial** (test `baff7d5a5`), 5 casos de `RoadPlanAssemblerCurveJoinTests`: `TheJoinOfACurveWithAStraightHalf_IsNotAClick` → `Assert.Equal() Failure` · sobra el nodo `(51900, 50003)`; `TheClickBetweenTwoCurves_...` (giro 1) y `AStrokeReopenedFromItsStart_...` → `Assert.Contains() Failure` · falta el clic `(71400, 50600)`. El giro de 180° ya pasaba. Los dos casos de `InThreePoints_TheJoinOfTheArcs_...` (fantasma igual que plano) pasaban antes del arreglo; fallan si se quita la marca solo en `PlanGhost`.
+**Verde final** (2026-12-28, commit `c56f3c52c`): rápidas de `TheGrass.sln` → Presentation 3379 pasan; Simulation 11054 pasan, 1 omitida; 0 fallan. Lentas de `Tools` en Release (Presentation) → 5 pasan. `dotnet format --verify-no-changes` sin cambios. `PlanCurveNodesTests.TwoArcsInCurveMode_...` montaba las dos mitades de una curva sin marca: se le añade, con las mismas expectativas.
 
 ## Revisión de código
 **Autorrevisión** de la sesión r1043-051b sobre `68175f015`; la revisión independiente previa a integrar está pendiente.
