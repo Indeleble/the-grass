@@ -71,7 +71,7 @@ internal sealed record CoreValley(GridShape Shape, Elevation[] Bed, WaterState S
     public GpuWaterSolver NewGpu(bool computeEveryChunk = false) =>
         new(Shape, Bed, Parameters) { ComputeEveryChunk = computeEveryChunk };
 
-    public CpuWaterSolver NewCpu() => new(Shape, Bed, Parameters, new PartitionRunner(1));
+    public CpuWaterSolver NewCpu(int partitions = 1) => new(Shape, Bed, Parameters, new PartitionRunner(partitions));
 
     /// <summary>The substeps the simulation would give a step after this state (one chunk with its deepest cell).
     /// </summary>

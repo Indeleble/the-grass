@@ -53,8 +53,21 @@ internal static class CoreCases
     // With the frontiers, within the 2048 faces of the map of the probe.
     private const int CarrySweep = 2_000;
 
-    // The river comes in on the three west cells of the bottom of the channel.
-    private static readonly int[] InletRows = [15, 16, 17];
+    // The river comes in on the three west cells of the bottom of the channel, and on more as the map is wider.
+    private const int InletRows = 3;
+
+    // On the map of 32 cells a side one cell is more than the 0.3 % that ADR-0001 allows: there the solvers are
+    // compared cell by cell, and their extent on a map wide enough for it to mean something.
+    private const int WideSide = 256;
+    private const int WidestAtLeast = 351;
+    private const int TwinPartitions = 8;
+
+    // Cell by cell: 0.25 mm where the substeps are enough for the water that comes. Where they are not, the water
+    // sloshes on both solvers and a rounding of one unit grows: the first rain on dry ground, planned with 23
+    // substeps for a sheet that ends 17 cm deep, and the last films. There, the 5 mm of CalmUnits.
+    private const int CloseUnits = CoreValley.UnitsPerMetre / 4_000;
+    private const int FirstDeepStep = 2;
+    private const int LastDeepStep = 23;
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
     {
@@ -71,20 +84,29 @@ internal static class CoreCases
         ["deep-pool-calm"] = DeepPoolCalm,
     };
 
+    // What a step has to meet: the extent above 5 cm, the units of every cell, or neither (written down only).
+    private readonly record struct Limits(double? IoU = null, int? CellUnits = null);
+
     private static WaterStepInput Calm(long step) => new();
 
     // CA-HID029b-1 with the maps of story 004: a dam that breaks down a step, and an uneven sheet on flat ground.
     private static string? Twin004() =>
-        AgainstTheTwin(CoreValley.DamBreak(), StepsOfTheDam, Calm, _ => HydrographIoU, "dam break")
+        AgainstTheTwin(CoreValley.DamBreak(), StepsOfTheDam, Calm, _ => new Limits(HydrographIoU), "dam break")
         ?? AgainstTheTwin(
             CoreValley.Of((_, _) => 1, (x, z) => (x + z) % 3 == 0 ? 0.05 : 0.01), StepsOfTheDam, Calm,
-            _ => HydrographIoU, "uneven sheet");
+            _ => new Limits(HydrographIoU), "uneven sheet");
 
     // CA-HID029b-1 with the sources of story 006 on the channel of the river, without the river: rain that gathers
     // deeper than 5 cm, withdrawals, a transfer and a deposit.
-    private static string? Twin006()
+    private static string? Twin006() =>
+        RainAndSources(
+            River(), step => new Limits(CellUnits: step is > FirstDeepStep and <= LastDeepStep ? CloseUnits : CalmUnits),
+            "rain and sources")
+        ?? RainAndSources(River(WideSide), _ => new Limits(HydrographIoU), "rain and sources, wide", WidestAtLeast);
+
+    private static string? RainAndSources(
+        CoreValley valley, Func<long, Limits> limitsOf, string label, int widestAtLeast = 0)
     {
-        var valley = River();
         var outlets = CoreValley.EastColumn(valley.Shape);
         WaterStepInput InputOf(long step) => new()
         {
@@ -95,17 +117,23 @@ internal static class CoreCases
             Outlets = outlets,
         };
 
-        return AgainstTheTwin(valley, StepsOfTheRain, InputOf, _ => HydrographIoU, "rain and sources");
+        return AgainstTheTwin(valley, StepsOfTheRain, InputOf, limitsOf, label, widestAtLeast);
     }
 
     // CA-HID029b-1 with the river of story 013: a hydrograph down a channel, out through the east column, with a
     // wall across the channel for a while. The transient after the wall goes is written down, with no threshold.
-    private static string? Twin013()
-    {
-        var valley = River();
-        return AgainstTheTwin(valley, StepsOfTheRiver, step => RiverStep(valley, step, withObstacle: true), step =>
-            step < ObstacleRaised ? HydrographIoU : step < ObstacleRemoved ? ObstacleIoU : null, "river");
-    }
+    private static string? Twin013() =>
+        Hydrograph(
+            River(), step => new Limits(CellUnits: step <= ObstacleRemoved ? CloseUnits : CalmUnits), "river")
+        ?? Hydrograph(
+            River(WideSide),
+            step => new Limits(step < ObstacleRaised ? HydrographIoU : step < ObstacleRemoved ? ObstacleIoU : null),
+            "river, wide", WidestAtLeast);
+
+    private static string? Hydrograph(
+        CoreValley valley, Func<long, Limits> limitsOf, string label, int widestAtLeast = 0) =>
+        AgainstTheTwin(
+            valley, StepsOfTheRiver, step => RiverStep(valley, step, withObstacle: true), limitsOf, label, widestAtLeast);
 
     // CA-HID029b-7: on every GPU step of the river, the balance holds to the unit with the outflow taken off.
     private static string? Outflow013()
@@ -249,7 +277,8 @@ internal static class CoreCases
             ManningRoughness = new Ratio(5, 100),
         };
 
-        return AgainstTheTwin(CoreValley.DamBreak(parameters), StepsOfTheDam, Calm, _ => HydrographIoU, "coefficients")
+        return AgainstTheTwin(
+                CoreValley.DamBreak(parameters), StepsOfTheDam, Calm, _ => new Limits(HydrographIoU), "coefficients")
             ?? ActivationCases.FilmsStayStill(parameters);
     }
 
@@ -294,7 +323,8 @@ internal static class CoreCases
         };
 
         return AgainstTheTwin(
-            valley, StepsOfTheWinding, _ => input, step => step < WindingSettled ? null : HydrographIoU, "winding river");
+            valley, StepsOfTheWinding, _ => input,
+            step => new Limits(step < WindingSettled ? null : HydrographIoU), "winding river");
     }
 
     // CA-H059-4, FullBasin_… of the twin on the GPU: a pool of three cells spills down to its low lip, not below it.
@@ -341,6 +371,9 @@ internal static class CoreCases
         return state;
     }
 
+    private static int LargestCellGap(WaterState twin, WaterState gpu) =>
+        CoreValley.Water(twin).Zip(CoreValley.Water(gpu), (a, b) => Math.Abs(a - b)).Max();
+
     // How far apart the two solvers are, to tell the noise of the float at the edge of the films from a fault.
     private static string Divergence(WaterState twin, WaterState gpu)
     {
@@ -354,10 +387,18 @@ internal static class CoreCases
             + $"), L1 {l1} of {a.Sum(units => (long)units)} units, deepest {a.Max()}";
     }
 
-    private static CoreValley River() =>
-        CoreValley.Of((x, z) => (0.02 * (CoreValley.Side - x)) + (0.1 * Math.Abs(z - 16)), (_, _) => 0);
+    private static CoreValley River(int side = CoreValley.Side) =>
+        CoreValley.Of((x, z) => (0.02 * (side - x)) + (0.1 * Math.Abs(z - (side / 2))), (_, _) => 0, side: side);
 
-    // A triangular hydrograph on three cells of the west border; the wall raises the column x = 16 by a metre.
+    // In proportion to the map, and an odd number of rows, so that they stay centred on the channel.
+    private static IEnumerable<int> InletsOf(GridShape shape)
+    {
+        var rows = (InletRows * shape.HeightCells / CoreValley.Side) | 1;
+
+        return Enumerable.Range((shape.HeightCells / 2) - (rows / 2), rows);
+    }
+
+    // A triangular hydrograph on the west border; the wall raises the column in the middle of the map by a metre.
     private static WaterStepInput RiverStep(CoreValley valley, long step, bool withObstacle)
     {
         var units = (int)(RiverPeakUnits * Math.Max(0, 1 - (Math.Abs(step - RiverPeakStep) / (double)RiverPeakStep)));
@@ -366,7 +407,7 @@ internal static class CoreCases
 
         return new WaterStepInput
         {
-            RiverInflows = units == 0 ? [] : [.. InletRows.Select(z => new WaterDeposit(valley.Cell(0, z), units))],
+            RiverInflows = units == 0 ? [] : [.. InletsOf(valley.Shape).Select(z => new WaterDeposit(valley.Cell(0, z), units))],
             Outlets = CoreValley.EastColumn(valley.Shape),
             ElevationEdits = edits,
         };
@@ -376,17 +417,18 @@ internal static class CoreCases
     {
         const int Metre = 10_000;
         return Enumerable.Range(0, valley.Shape.HeightCells)
-            .Select(z => valley.Cell(CoreValley.Side / 2, z))
+            .Select(z => valley.Cell(valley.Shape.WidthCells / 2, z))
             .Select(cell => new BedElevationEdit(cell, new Elevation(valley.Bed[cell.Value].Units + (raised ? Metre : 0))))
             .ToArray();
     }
 
     // The same steps on both solvers, with the substeps the twin plans; after each, the balance of the GPU to the
-    // unit and the IoU against the twin, under the threshold of the step (null: written down only).
+    // unit and the limits of the step against the twin. At its widest, the water has to cover widestAtLeast cells.
     private static string? AgainstTheTwin(
-        CoreValley valley, int steps, Func<long, WaterStepInput> inputOf, Func<long, double?> thresholdOf, string label)
+        CoreValley valley, int steps, Func<long, WaterStepInput> inputOf, Func<long, Limits> limitsOf, string label,
+        int widestAtLeast = 0)
     {
-        using var cpu = valley.NewCpu();
+        using var cpu = valley.NewCpu(TwinPartitions);
         using var gpu = valley.NewGpu();
         cpu.Load(valley.Start);
         gpu.Load(valley.Start);
@@ -395,6 +437,8 @@ internal static class CoreCases
         var worst = 1.0;
         var worstUnchecked = 1.0;
         var worstAboveFilms = 1.0;
+        var widest = 0;
+        var largestCellGap = 0;
 
         // Against all the water that has been on the map: what is left at the end of a recession is too little.
         var largestVolumeGap = 0.0;
@@ -420,26 +464,26 @@ internal static class CoreCases
             worstAboveFilms = Math.Min(worstAboveFilms, CoreValley.WetIoU(twin, exported, valley.FilmUnits));
             largestVolumeGap = Math.Max(
                 largestVolumeGap, Math.Abs(CoreValley.Total(twin) - total) / (double)Math.Max(1, entered));
-            if (thresholdOf(step) is not double threshold)
+            var cellGap = LargestCellGap(twin, exported);
+            largestCellGap = Math.Max(largestCellGap, cellGap);
+            widest = Math.Max(widest, CoreValley.Water(twin).Count(units => units > CoreValley.WetUnits));
+            var limits = limitsOf(step);
+            if (iou < limits.IoU || cellGap > limits.CellUnits)
             {
-                worstUnchecked = Math.Min(worstUnchecked, iou);
+                return $"{label}, step {step}: IoU {iou:F5} and {cellGap} units apart in a cell, against {limits}; "
+                    + Divergence(twin, exported);
             }
-            else if (iou < threshold)
-            {
-                return $"{label}, step {step}: IoU {iou:F5} below {threshold}; {Divergence(twin, exported)}";
-            }
-            else
-            {
-                worst = Math.Min(worst, iou);
-            }
+
+            worst = limits.IoU is null ? worst : Math.Min(worst, iou);
+            worstUnchecked = limits.IoU is null ? Math.Min(worstUnchecked, iou) : worstUnchecked;
 
             substeps = WaterSubstepPlanner.Plan(summary, valley.Parameters);
         }
 
         GD.Print($"{label}: lowest IoU above 5 cm {worst:F5} under a threshold, {worstUnchecked:F5} written down "
             + $"only; data: lowest IoU above the films {worstAboveFilms:F5}, largest volume gap {largestVolumeGap:E2} of "
-            + "the water that entered");
+            + $"the water that entered, largest gap in a cell {largestCellGap} units, up to {widest} wet cells");
 
-        return null;
+        return widest >= widestAtLeast ? null : $"{label}: only {widest} wet cells; {widestAtLeast} needed";
     }
 }
