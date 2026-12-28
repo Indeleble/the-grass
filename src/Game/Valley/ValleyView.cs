@@ -8,6 +8,7 @@ using TheGrass.Game.Tools;
 using TheGrass.Game.Water;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
+using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
 
@@ -46,6 +47,7 @@ public partial class ValleyView : Node3D
     private MapSkirt? _skirt;
     private SkirtStaleness? _skirtStaleness;
     private ViewMirror? _mirror;
+    private Action<LayerId, int>? _remeasureWalls;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
     private Action? _writeRoadSample;
@@ -130,6 +132,7 @@ public partial class ValleyView : Node3D
         if (_mirror is not null)
         {
             _mirror.ChunkApplied -= _skirtStaleness!.Mark;
+            _mirror.ChunkApplied -= _remeasureWalls;
         }
 
         _uploader?.Dispose();
@@ -220,6 +223,16 @@ public partial class ValleyView : Node3D
         _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
+        // The elevation of a wall plan stands on the ground: it is measured again when a work moves it (story 088d3b2).
+        var walls = mounted.Walls;
+        _remeasureWalls = (layer, _) =>
+        {
+            if (layer == relief.Id)
+            {
+                walls.Refresh();
+            }
+        };
+        mirror.ChunkApplied += _remeasureWalls;
         _planMarks = mounted.Marks;
         _roadSession = mounted.Session;
         _showProblems = ProblemsOf(tools.RoadsFeed, mounted.Terrain);
