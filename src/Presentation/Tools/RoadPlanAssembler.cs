@@ -52,6 +52,10 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     /// <summary>Null if the game has no footbridges, and then their strokes give no section.</summary>
     public FootbridgeSections? Footbridge { get; init; }
 
+    /// <summary>Without them the ground is never asked, for who only needs the lines, off the thread of the view.
+    /// </summary>
+    public bool SetsHeights { get; init; } = true;
+
     // What the tool did to a line or arc: nothing, or adjusted it keeping the minimum radius, or going under it.
     private enum Opening
     {
@@ -251,7 +255,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
 
     private RoadPlanSection SectionOf(PlanStroke drawn, Stroke side) =>
         drawn.Footbridge is { } ends && Footbridge is { } type
-            ? new(AtItsHeights(side, drawn, ends), type.WidthMm, type.TypeId, RoadProfileMode.FollowTerrain)
+            ? new(SetsHeights ? AtItsHeights(side, drawn, ends) : side, type.WidthMm, type.TypeId, RoadProfileMode.FollowTerrain)
             : new(side, widthMm, typeId, RoadProfileMode.FollowTerrain);
 
     // Only the ends of the stroke have a height of their own: the simulation ramps the deck between them.

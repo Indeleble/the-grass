@@ -251,9 +251,10 @@ internal sealed record PlanCut(
     public ImmutableArray<SectionSource> Sections { get; init; }
 
     // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table, as the controller does]
-    public static RoadPlanAssembler AssemblerOf(IRoadRulesReader rules) =>
+    public static RoadPlanAssembler AssemblerOf(IRoadRulesReader rules, bool setsHeights = true) =>
         new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0))
         {
+            SetsHeights = setsHeights,
             Footbridge = rules.Footbridge is { } footbridge
                 ? new FootbridgeSections(footbridge.TypeId, rules.Types[footbridge.TypeId].MinWidthMm)
                 : null,

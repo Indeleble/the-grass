@@ -14,7 +14,8 @@ namespace TheGrass.Presentation.Tools;
 /// </summary>
 internal sealed class PieceCutter(IRoadRulesReader rules)
 {
-    private readonly RoadPlanAssembler _assembler = PlanCut.AssemblerOf(rules);
+    // No heights: the pieces have none, and the ground they would ask is of the view (story 110).
+    private readonly RoadPlanAssembler _assembler = PlanCut.AssemblerOf(rules, setsHeights: false);
 
     // A failure is a state of the drawing (no pieces, the marks still drawn), told once per version, never a crash
     // of the worker nor an error every frame. A cancellation is no failure: the lane gives nothing for it.
