@@ -129,23 +129,31 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             }
         }
 
-        // The deepest water away from the edges and, along the axis that leaves it soonest, the first dry cell.
+        // From the deepest water away from the edges on, the first dry cell of the nearest bank whose trench does not
+        // meet the river again: the stretch under water would wait uncut and part the far end from the river.
         public (CellIndex Bank, CellIndex Wet, (int X, int Z) Outward) Bank()
         {
             var river = Enumerable.Range(0, _shape.CellCount).Select(cell => new CellIndex(cell))
-                .Where(IsAwayFromTheEdges)
-                .MaxBy(DepthMm);
-            Assert.True(DepthMm(river) >= _visibleMm, "the river has no visible water away from the edges");
+                .Where(cell => IsAwayFromTheEdges(cell) && DepthMm(cell) >= _visibleMm)
+                .OrderByDescending(DepthMm)
+                .ToList();
+            Assert.True(river.Count > 0, "the river has no visible water away from the edges");
 
             (int X, int Z)[] axes = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-            var found = axes.Select(axis => (Cell: FirstDry(river, axis), Axis: axis))
-                .Where(candidate => candidate.Cell is not null)
-                .MinBy(candidate => Distance(river, candidate.Cell!.Value));
-            Assert.True(found.Cell is not null, "the river reaches the edge of the map along every axis");
+            var found = river
+                .Select(cell => axes.Select(axis => (Cell: FirstDry(cell, axis), Axis: axis))
+                    .Where(candidate => candidate.Cell is { } bank && IsDryAlongTheTrench(bank, candidate.Axis))
+                    .OrderBy(candidate => Distance(cell, candidate.Cell!.Value))
+                    .FirstOrDefault())
+                .FirstOrDefault(candidate => candidate.Cell is not null);
+            Assert.True(found.Cell is not null, "every trench from the river meets it again or the edge of the map");
             var (bank, outward) = (found.Cell!.Value, found.Axis);
 
             return (bank, Step(bank, (-outward.X, -outward.Z), 1), outward);
         }
+
+        private bool IsDryAlongTheTrench(CellIndex bank, (int X, int Z) outward) =>
+            Enumerable.Range(0, TrenchCells + 1).All(cells => DepthMm(Step(bank, outward, cells)) < _visibleMm);
 
         public ConfirmWorkOrderCommand Confirm(TerraformingPlan plan)
         {
