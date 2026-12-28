@@ -1,5 +1,8 @@
 using System;
+using System.Linq;
 using TheGrass.Content;
+using TheGrass.Game.Valley;
+using TheGrass.Presentation.Input;
 
 namespace TheGrass.Game;
 
@@ -13,5 +16,22 @@ public static class ControlsBootstrap
     public static void Validate(LoadedContent loaded)
     {
         ArgumentNullException.ThrowIfNull(loaded);
+
+        var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(loaded));
+        var layouts = BaseGameContent.KeyboardLayouts(loaded)
+            .Select(layout => new KeyboardLayout(layout.Id, layout.LettersByPhysicalKey))
+            .ToList();
+        var ofLayouts = BindingValidator.LayoutFaults(controls.Catalogue, layouts);
+        var ofControls = BindingValidator.Validate(controls.Catalogue, controls.Bindings, layouts).Except(ofLayouts);
+        ContentError[] errors =
+        [
+            .. ofControls.Select(fault => new ContentError(ControlsBinding.DataPath, null, ControlsBinding.Name, fault)),
+            .. ofLayouts.Select(
+                fault => new ContentError(KeyboardLayoutBinding.DataPath, null, KeyboardLayoutBinding.Name, fault)),
+        ];
+        if (errors.Length > 0)
+        {
+            throw new ContentLoadException(errors);
+        }
     }
 }

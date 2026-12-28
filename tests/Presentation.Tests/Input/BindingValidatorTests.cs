@@ -200,7 +200,7 @@ public class BindingValidatorTests
     [Fact]
     public void Validate_APhysicalKeyThatIsNotAnInput_NamesTheLayoutAndTheKey()
     {
-        var layout = Layout("odd", ("KeyNowhere", "q"));
+        var layout = Layout("odd", ("KeyNowhere", "q"), ("KeyZ", "z"));
 
         var fault = Assert.Single(BindingValidator.Validate(Catalogue, Base(), [layout]));
 
