@@ -1,41 +1,38 @@
 # Revisión previa: sesion/r1043-051b (historia herramientas 051b, quiebros rectos de un trazo con arcos)
 
-> **Fecha**: 2026-12-28 · **Revisor**: sesión r1051-previa-r1043 (solo lectura, Opus) · **Diff**: `main...sesion/r1043-051b` (`fd1d0b5c3` test → `68175f015` feat → `1e5ebf5de` docs) · **Repaso**: sesión r1054-repaso-r1043, `1e5ebf5de..9ff0b0c75`
+> **Fecha**: 2026-12-28 · **Revisor**: sesión r1051-previa-r1043 (solo lectura, Opus) · **Diff**: `main...sesion/r1043-051b` · **Repasos**: r1054-repaso-r1043 (`1e5ebf5de..9ff0b0c75`) y r1057-repaso-r1043 (`9ff0b0c75..a4f35f436`)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 1
 
-Los tres hallazgos de la primera revisión están cerrados. El caso teórico que apunta la sesión se alcanza, y una misma marca lo arregla junto con el clic entre dos arcos, que la primera revisión dejó apuntado.
+El hallazgo 4 y la deuda del clic entre dos arcos están cerrados, y la marca `Join` se conserva en todo el recorrido del trazo. Queda un caso raro del mismo tipo, anterior a la rama, que la marca nueva permite arreglar en un archivo.
 
-## Repaso de los arreglos (`d816fc07f` test → `98dc4c546` fix → `9ff0b0c75` docs)
-Solo lectura: no he compilado ni pasado tests; el verde es el de la ficha. `comprobar-premisas.ps1` sin hallazgos, árbol limpio, fusión con `main` sin conflictos.
+## Tercera vuelta (`baff7d5a5` test → `c56f3c52c` fix → `a4f35f436` docs)
+Solo lectura: no he compilado ni pasado tests; el verde es el de la ficha. `comprobar-premisas.ps1` y `comprobar-deuda.ps1` sin hallazgos, árbol limpio, fusión con `main` sin conflictos.
 
-| Hallazgo | Estado |
+| Pendiente | Estado |
 |---|---|
-| 1 [MEDIO] El clic entre recta y arco pierde su nodo | **Cerrado.** `RoadPlanAssembler.cs:146-149` corta en todo punto anclado, compartido o entre recta y arco: el clic es extremo y el nodo del redondeo cede. Tests en los dos sentidos, girado, anclado a un nodo y sobre otro trazo, con fallo inicial por aserción. |
-| 2 [MENOR, test] Tangencia con tramo oblicuo | **Cerrado.** `RoadPlanAssemblerArcTangencyTests`, con restos de 4 mm y de 3,5 m. |
-| 3 [MENOR, ficha] Cuándo sale el quiebro no tangente | **Cerrado.** `[PREGUNTA]`, decisión propia y comentario corregidos. |
+| 4 [MENOR] La unión interna de una curva con una mitad recta cuenta como clic | **Cerrado.** `RoadPlanAssembler.cs:162` no corta en la unión marcada. Test al derecho y al revés, con fallo inicial por aserción. |
+| Deuda: el clic entre dos arcos pierde su nodo | **Cerrada.** Todo clic que toca un arco corta. Test al derecho, al revés y girado 180°. |
 
-**Nodos de más en trazos sin quiebros: ninguno, salvo el hallazgo 4.** Entre recta y arco ya había nodo (inicio o fin del arco), en el mismo punto. La serie de rectas ya acababa en el arco, así que el redondeo no cambia. Un trazo sin arcos no pasa por la condición nueva.
-
-## Hallazgo abierto
-4. **[MENOR] La unión interna de una curva de tres puntos cuenta como clic si una de sus mitades sale recta** (`RoadPlanAssembler.cs:149`).
-   - **Por qué**: la flecha se trunca a milímetros (`ArcFromTangent.Sagitta`) y una mitad puede quedar en 0. `ToolPlan.PlaceCurve` solo exige 2 m al final de la curva, no a su unión interna.
-   - **Escenario** (mm, relativo al inicio; cuentas a mano y en coma flotante, sin ejecutar el juego): inicio (0, 0), control (20 000, 0), final (1 900, 5). La unión cae en (1 900, 2 o 3). La primera mitad tiene flecha 0,6, o sea 0: recta de 1,9 m. La segunda se abre a media vuelta de 3 m de radio y el final se va a unos 6 m, así que el clic se admite.
-   - **Efecto**: dos nodos nuevos a 1,9 m, que `RoadPlanEvaluator.NodeSpacing` rechaza (`node_spacing`). Con el código anterior la unión cedía ante el clic y quedaba un solo tramo. **Lo introduce el arreglo 1.**
-   - **Alcance**: muy raro. El final pedido debe quedar a menos de 2 m del inicio y a 1-7 mm de la recta hacia el control. Alinear los dos clics en un rumbo oblicuo también puede darlo, por el redondeo a milímetros. El plano se rechaza con motivo; no se corrompe nada.
-   - **Merece guarda**: es una regresión y se arregla con la deuda de abajo. **No vale** saltarse el corte cuando la recta mide menos de 2 m: con un arco a cada lado no se sabe qué extremo es el clic y se volvería a perder.
+**La marca `Join`, operación por operación** (por lectura):
+- **Colocar**: `PlaceCurve` pone `AtEnd` y `AtStart`; con una sola parte, `None`. El fantasma (`ArcsFrom`) hace lo mismo, y `CutWith` copia los tramos.
+- **Invertir**: `PlanSpan.Reversed` intercambia los extremos, y la condición, que mira el tramo anterior, vale en los dos sentidos.
+- **Cargar, cambiar nivel, terminar, reabrir**: `Load`, `WithLevel`, `CurrentStroke` y `StrokeReopened` copian los tramos enteros.
+- **Deshacer y rehacer**: los pasos guardan el tramo o el trazo inmutable. `TwoArcsPlaced` pone y quita las dos mitades juntas, así que nunca queda una marca suelta.
+- **Cortar por cambio de tamaño** (`StrokeCut`): corta en el clic anterior a la curva; las dos mitades van al trazo nuevo con su marca.
+- **Plano retirado o rechazado**: vuelven los mismos `PlanStroke`.
+- **Editar puntos y guardar**: no hay operación que edite puntos de un trazo del plan, ni he encontrado código que guarde el plano.
+- **Anclada o compartida**: la unión corta igual, como debe.
 
 ## Deuda solucionable (1)
-- **El clic entre dos arcos pierde su nodo junto a la unión interna de una curva.** La primera revisión lo apuntó a la 068c, en Borrador, porque «`PlanStroke` no distingue un clic de la unión interna». Se puede distinguir: `PlaceCurve` lo sabe al colocar.
-  - **Escenario corriente**: inicio (0, 0), control (20 000, 0), final B (21 400, 600) y después una curva tangente. La unión cae en (19 943, 280), a 1,49 m de B, con radio de 4 m y sin abrir. Son dos nodos generados a menos de 2 m: `StrokeNodes.Thinned` deja el menor en (X, Z), la unión, y B desaparece. Girado 180°, queda B. Incumple la regla 11 («cada clic añade un nodo»). Es anterior a la rama.
-
-## Arreglo propuesto para los dos
-Marcar en el trazo la unión interna, y en `RoundedSides` cortar en todo punto que toque un arco y no sea unión interna; anclado o compartido corta siempre.
-- **Archivos (4)**: `PlanStroke.cs` (la marca, también en `Reversed`, `Load` y `WithLevel`), `ToolPlan.cs` (`PlaceCurve`), `PlanGhost.cs` (`ArcsFrom` y `CutWith`, para que fantasma y plano coincidan) y `RoadPlanAssembler.cs`.
-- **Tests antes**: los dos escenarios, colocados con `PlaceCurve`, al derecho y al revés y el segundo girado 180°; un trazo reabierto por el inicio conserva la marca; fantasma y plano dan los mismos tramos.
-- **Ficha**: anotar la marca en «Decisiones propias» y «Archivos».
+- **[MENOR] Si las dos mitades de la curva salen rectas, su unión sigue contando como clic** (`RoadPlanAssembler.cs`, `RoundedRun`). Es anterior a la rama y del mismo tipo que el hallazgo 4.
+  - **Por qué**: sin arco al lado, la unión entra en la serie de rectas como un punto más. `StraightStroke.Round` la deja (giro suave) y `StrokeNodes.ClicksOf` la toma por clic, que no cede ante nadie.
+  - **Escenario** (mm, relativo al inicio): inicio (0, 0), control (10 000, 3), final (11 000, 0). La unión cae en (10 000, 1 o 2), con flecha 0 en las dos mitades. Son dos nodos a 1 m, que `RoadPlanEvaluator.NodeSpacing` rechaza (`node_spacing`). Cuentas hechas con un script que copia las fórmulas, no con el juego.
+  - **Alcance**: muy raro. El control debe quedar a menos de 2 m de un extremo y a pocos milímetros de la recta entre ambos (1 a 8). Con los dos clics alineados en un rumbo oblicuo, el redondeo a milímetros lo da en torno al 0,3 % de los casos con el control así de cerca. El plano se rechaza con motivo; no se corrompe nada.
+  - **Arreglo (1 archivo)**: que `RoundedRun` no pase a `Round` los puntos interiores cuyo tramo anterior lleve `CurveJoin.AtEnd`. Solo las uniones sin ancla ni otro trazo son interiores, porque las demás ya cortan. El eje se mueve unos milímetros.
+  - **Test antes**: ese escenario con `PlaceCurve`, al derecho y al revés: dos nodos, inicio y final.
 
 ## Lo mirado en la primera revisión, que sigue valiendo
 - **Los arcos no se mueven**: `StraightStroke.Round` no mueve los extremos de una serie, y `PartsOf` copia flecha, final y marca del arco.
@@ -58,5 +55,5 @@ Marcar en el trazo la unión interna, y en `RoundedSides` cortar en todo punto q
 - **Captura**: mirar en el valle un quiebro recto antes de una curva al cerrar la historia (solo la ve el usuario).
 
 ## Para la principal
-- Arreglar el hallazgo 4 y la deuda en la rama, y repaso de lo cambiado. Cambia comportamiento: no cabe en la vía corta.
+- Arreglar la deuda en la rama. Es un filtro de unas 5 líneas en `src/Presentation`, con su test antes; basta repasar ese diff.
 - Épica: la 051b sigue en «Lista» (línea 95) y la 068c en «Borrador» (línea 222).
