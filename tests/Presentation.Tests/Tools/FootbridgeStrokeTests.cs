@@ -193,6 +193,22 @@ public sealed class FootbridgeStrokeTests
         Assert.NotEmpty(cut.Set.Pieces);
     }
 
+    // Story 110b: the game says the ground and the height in metres.
+    [Fact]
+    public void AGroundAndAHeightInMetres_GiveTheEndsInTheUnitsOfThePlan()
+    {
+        var plan = new ToolPlan(minPointSpacingMm: 2_000);
+        plan.LayFootbridges(FootbridgeDrawing.Over(() => true, 0.5, point => point.X / 10_000f));
+        plan.PlacePoint(10, 10);
+        plan.PlacePoint(20, 10);
+        plan.FinishStroke();
+
+        var section = Assert.Single(_assembler.Assemble(plan.Strokes).Plan.Sections);
+
+        Assert.Equal(
+            [15_000, 25_000], section.Stroke.Points.ToArray().Select(point => point.HeightTenthMm ?? 0));
+    }
+
     private void Draw(double z)
     {
         _plan.PlacePoint(10, z);

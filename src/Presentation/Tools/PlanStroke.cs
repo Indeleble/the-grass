@@ -55,7 +55,12 @@ public sealed record StrokeFootbridge(int StartHeightMm, int EndHeightMm, Func<M
 /// <param name="IsActive">Asked when a stroke starts, which fixes what it is.</param>
 /// <param name="EndHeightMm">The height each end starts with over the ground.</param>
 /// <param name="GroundTenthMm">The height of the ground at a point, in tenths of a millimetre.</param>
-public sealed record FootbridgeDrawing(Func<bool> IsActive, int EndHeightMm, Func<Mm2, int> GroundTenthMm);
+public sealed record FootbridgeDrawing(Func<bool> IsActive, int EndHeightMm, Func<Mm2, int> GroundTenthMm)
+{
+    /// <summary>From the height of data/ and the ground as the view samples it, both in metres.</summary>
+    public static FootbridgeDrawing Over(Func<bool> isActive, double endHeightM, Func<Mm2, float> groundHeightM) =>
+        new(isActive, 0, _ => 0);
+}
 
 /// <summary>Which end of a stroke a click is on.</summary>
 public enum StrokeEnd

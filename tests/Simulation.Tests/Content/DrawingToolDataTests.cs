@@ -41,6 +41,7 @@ public sealed class DrawingToolDataTests : IDisposable
                 MinAreaM2: 4,
                 MinTerrainPointSpacingM: 2,
                 DefaultWallMaterial: "stone",
+                DefaultFootbridgeEndHeightM: 0.5,
                 // The values of these blocks are those of PlanViewDataTests and CursorViewDataTests.
                 PlanView: drawing.PlanView,
                 MagnetView: drawing.MagnetView,
@@ -77,6 +78,9 @@ public sealed class DrawingToolDataTests : IDisposable
     // CA-H139-3: radio_seleccion_min_px of camera and controls, from 4 to 20.
     [InlineData("min_selection_radius_px", "3")]
     [InlineData("min_selection_radius_px", "21")]
+    // Story 110b: no higher than the lowest maximum a pillar may have.
+    [InlineData("default_footbridge_end_height_m", "-0.1")]
+    [InlineData("default_footbridge_end_height_m", "3.1")]
     public void Load_ValueOutOfItsRange_IsRejectedNamingIt(string name, string value)
     {
         Write(overridden: (name, value));
@@ -104,6 +108,8 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("guide_visible_length_m", "100")]
     [InlineData("min_selection_radius_px", "4")]
     [InlineData("min_selection_radius_px", "20")]
+    [InlineData("default_footbridge_end_height_m", "0")]
+    [InlineData("default_footbridge_end_height_m", "3")]
     public void Load_ValueAtTheEndOfItsRange_Loads(string name, string value)
     {
         Write(overridden: (name, value));
@@ -119,6 +125,7 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("snap_distance_px")]
     [InlineData("guide_visible_length_m")]
     [InlineData("min_selection_radius_px")]
+    [InlineData("default_footbridge_end_height_m")]
     public void Load_ValueThatIsMissing_IsRejectedNamingIt(string name)
     {
         Write(missing: name);
@@ -224,6 +231,7 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("min_area_m2", "4")}}
                   {{Field("min_terrain_point_spacing_m", "2")}}
                   {{Field("default_wall_material", "\"stone\"")}}
+                  {{Field("default_footbridge_end_height_m", "0.5")}}
                   "plan_view": {{Block("plan_view")}},
                   "magnet_view": {{Block("magnet_view")}},
                   "trench_view": {{Block("trench_view")}},
