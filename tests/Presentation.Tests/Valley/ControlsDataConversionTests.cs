@@ -1,5 +1,4 @@
 using System.Linq;
-using TheGrass.Game.Valley;
 using TheGrass.Presentation.Input;
 using Xunit;
 

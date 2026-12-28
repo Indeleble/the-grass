@@ -5,7 +5,6 @@ using TheGrass.Content;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tests.Hosting;
 using TheGrass.Presentation.Tests.Valley;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
 
