@@ -128,6 +128,35 @@ public class UndugGroundTests
     }
 
     [Fact]
+    public void Update_OfABatterCellBesideAShapeFilledBack_DoesNotCoverIt()
+    {
+        Set(15, 9, Bottom + 5_000, Dug, 0, 0);
+        Excavate(Entry(1, Trench(), Cell(15, 9)));
+
+        for (var column = 13; column < 18; column++)
+        {
+            Set(column, 10, Ground, Soil, 200, 50);
+            Set(column, 11, Ground, Soil, 200, 50);
+        }
+
+        Publish();
+        Step();
+
+        Assert.False(_undug.TryGet(Cell(15, 9).Value, out _));
+    }
+
+    [Fact]
+    public void Update_OfABatterCellDugAgainByALaterOrderWithoutShape_DoesNotCoverIt()
+    {
+        Set(15, 9, Bottom + 5_000, Dug, 0, 0);
+        var road = new PublishedExcavation(2, [], [Cell(15, 9)]);
+
+        Excavate(Entry(1, Trench(), Cell(15, 9)), road);
+
+        Assert.False(_undug.TryGet(Cell(15, 9).Value, out _));
+    }
+
+    [Fact]
     public void Update_OfACellOfTheOrderRaisedAboveTheSides_LeavesItAsItIs()
     {
         Set(15, 9, Ground + 5_000, Soil, 200, 50);
