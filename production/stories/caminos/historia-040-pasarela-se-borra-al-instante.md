@@ -47,6 +47,7 @@ dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~RoadEdit"
 - `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` sin cambios.
 - Rápidas (Debug): Simulation 11.244 y 1 omitida; Presentation 3.544.
 - Lentas (Release): Roads 30, Session 37, SimCli 30.
+- Después, `c3269215d` solo quita `using` sin uso de dos archivos de test: sus clases, 66 en verde.
 - SimCli semilla 1, 1 día, con río: día 1 12:00 `b51f042d117a7f13` y 24:00 `6afe0a3b8f8d1725`, sin cambios. El soak lo pasa la principal.
 
 **Captura**: NO VERIFICADA, pendiente. Qué mirar: en el valle, poner una pasarela, marcarla con la herramienta de borrar (se resalta como borrable), confirmar y comprobar que desaparecen tablero y pilares.
