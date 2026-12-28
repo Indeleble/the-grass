@@ -62,11 +62,11 @@ public sealed class OrderLogReplay
     public int LeftCount => _orders.Length - _next;
 
     /// <summary>How many of the orders fed have an <see cref="OrderResult.Unknown"/> result in the log.</summary>
-    public int WithoutResultCount { get; }
+    public int WithoutResultCount => _orders.Take(_next).Count(order => order.Result == OrderResult.Unknown);
 
     /// <summary>
     /// The orders fed so far that did not give in <paramref name="replayed"/> what they gave in the log, in their
-    /// order; call it once their steps have run.
+    /// order; call it once their steps have run. One whose result the log does not know only differs if it is missing.
     /// </summary>
     public IReadOnlyList<OrderDifference> DifferencesIn(OrderLog replayed)
     {
@@ -78,7 +78,7 @@ public sealed class OrderLogReplay
         foreach (var order in _orders.Take(_next))
         {
             var found = results.TryGetValue((order.Step, order.Sequence), out var result);
-            if (!found || result != order.Result)
+            if (!found || (order.Result != OrderResult.Unknown && result != order.Result))
             {
                 differences.Add(new OrderDifference(order.Step, order.Sequence, order.Result, found ? result : null));
             }

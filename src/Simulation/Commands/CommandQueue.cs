@@ -62,7 +62,7 @@ public sealed partial class CommandQueue
     internal bool HasPending => _pending.Count > 0;
 
     /// <summary>
-    /// Told of every order of the player twice: before its owner is asked, with an empty result, and again with what
+    /// Told of every order of the player twice: before its owner is asked, with <see cref="OrderResult.Unknown"/>, and again with what
     /// it gave. So what is written somewhere else holds also the order that broke or hung the game.
     /// </summary>
     internal Action<LoggedOrder>? OrderRecorder { get; set; }
@@ -159,8 +159,8 @@ public sealed partial class CommandQueue
         var trip = (entry.Ticket.Origin, entry.Ticket.Emitter, entry.Trip);
         if (key.Origin == CommandOrigin.Player)
         {
-            // Its result is not known yet, and never will be if its owner throws or does not come back.
-            OrderRecorder?.Invoke(entry.Channel.Logged(entry.Slot, in key, new CommandOutcome(entry.Ticket, false, ReasonCode.None, 0)));
+            // What it gives will never be known if its owner throws or does not come back.
+            OrderRecorder?.Invoke(entry.Channel.Logged(entry.Slot, in key, OrderResult.Unknown));
         }
 
         var outcome = _brokenTrips.Contains(trip) ? Discard(entry.Ticket) : AskOwner(in entry, new CommandContext(key));
@@ -172,7 +172,8 @@ public sealed partial class CommandQueue
         // Only what comes from outside the simulation is logged (ADR-0003 D5).
         if (key.Origin == CommandOrigin.Player)
         {
-            var order = entry.Channel.Logged(entry.Slot, in key, in outcome);
+            var result = new OrderResult(outcome.Applied, outcome.Reason, outcome.ResultValue);
+            var order = entry.Channel.Logged(entry.Slot, in key, result);
             OrderLog.Add(order);
             OrderRecorder?.Invoke(order);
         }
@@ -258,7 +259,7 @@ public sealed partial class CommandQueue
         public abstract CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context);
 
         // Asked of the channel because only it knows the type of the command.
-        public abstract LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome);
+        public abstract LoggedOrder Logged(int slot, in CommandKey key, OrderResult result);
 
         // The three of a load, where the command comes boxed. The first two check that it can be sent.
         public abstract CommandKey SavedKey(CommandQueue queue, CommandTicket numbered, object command);
@@ -305,9 +306,8 @@ public sealed partial class CommandQueue
             _pending.Clear();
         }
 
-        public override LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome) =>
-            new LoggedOrder<TCommand>(
-                key.Step, key.Sequence, _applying[slot], new(outcome.Applied, outcome.Reason, outcome.ResultValue));
+        public override LoggedOrder Logged(int slot, in CommandKey key, OrderResult result) =>
+            new LoggedOrder<TCommand>(key.Step, key.Sequence, _applying[slot], result);
 
         public override CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context)
         {
