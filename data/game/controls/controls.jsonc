@@ -1,4 +1,4 @@
-// Default bindings of the Global and Camera contexts (docs/10-sistemas/interfaz/camara-y-controles, rules 15, 16 and 19).
+// Default bindings (docs/10-sistemas/interfaz/camara-y-controles, rules 15, 16, 19 and 20).
 // Presentation data: out of the content set and of its hash. Key names are the UI Events codes of the
 // physical key (KeyW, Digit1, Backquote, ArrowUp...). Rule 20: a letter (KeyA to KeyZ) that moves the camera
 // stands for that place; any other one, and every one with Ctrl, stands for the letter, wherever the layout of the
