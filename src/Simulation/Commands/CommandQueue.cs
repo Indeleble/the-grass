@@ -90,6 +90,12 @@ public sealed partial class CommandQueue
         _channels.Add(channel);
     }
 
+    /// <summary>
+    /// Ends the mounting: throws <see cref="InvalidOperationException"/>, naming them, if registered types have no
+    /// handler, which otherwise would only show when one of them is sent.
+    /// </summary>
+    internal void RequireHandlers() => _channels.TrimExcess();
+
     /// <summary>The sink of a system, always the same one, so that it has a single counter.</summary>
     public ICommandSink SinkForSystem(string textId) =>
         SinkOf(CommandOrigin.System, _emitters.OfSystem(textId), textId);
