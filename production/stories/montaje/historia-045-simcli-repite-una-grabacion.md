@@ -1,6 +1,6 @@
 # Historia 045: SimCli repite una grabación
 
-> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Lista · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
+> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Implementada · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Sesión**: **principal** (`tools/SimCli/` está reservado a la sesión principal; una sesión en paralelo no puede reclamarlo)
 > **Origen**: petición del usuario, 2026-12-28, parte 1 de 2
 > **Especificación**: [partida/tiempo](../../../docs/10-sistemas/partida/tiempo/especificacion.md), regla 10 (aprobada)
@@ -18,9 +18,6 @@
 ## Archivos (3)
 `tools/SimCli/Program.cs`, `tools/SimCli/SimCliOptions.cs`, `tools/SimCli/RunReport.cs`.
 
-## Propuesta lista para aplicar
-[`historia-045-propuesta.patch`](historia-045-propuesta.patch): `git apply production/stories/montaje/historia-045-propuesta.patch` en la principal. Trae los 3 archivos y `SimCliRecordingTests`. Se ha compilado sin warnings y probado sobre una copia de `tools/SimCli`: contra el SimCli de hoy fallan los 3 tests (`Assert.Equal`, Expected 0, Actual 2: `unknown argument '--recording'`) y contra la copia pasan los 3. Necesita `*.patch text eol=lf` en `.gitattributes`, que va en esta rama: sin él, `git apply` lo rechaza. El patch debe borrarse al aplicarlo. Commits: primero el test, después `tools/`.
-
 ## Qué reproduce una repetición y qué no
 - **Las órdenes**: todas, en su paso y con su secuencia. Con el mismo solver y los mismos datos, el hash es el mismo (`SessionRecordingTests`).
 - **El agua**: el juego la calcula en la GPU y SimCli en la gemela de CPU. Solo se garantiza la tolerancia de ADR-0001 D11, no el mismo hash (`determinismo.md`): el hash con río de la repetición no se compara con el del juego, y lo que lee el agua (hierba, estados de celda) puede variar en los bordes.
@@ -32,8 +29,11 @@
 044.
 
 ## Evidencias
-**Fallo inicial**:
-**Verde final**:
+**Fallo inicial** (r1068, contra el SimCli anterior): los 3 tests de `SimCliRecordingTests` fallan con `Assert.Equal`, Expected 0, Actual 2 (`unknown argument '--recording'`).
+**Verde final** (principal, 2026-12-28, Release): `SimCliRecordingTests` 3/3.
+
+## Revisión de código
+Revisado como parte de `production/informes/revisiones/previa-r1068-grabacion.md` (APROBADA): la propuesta que aplicó la principal.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
