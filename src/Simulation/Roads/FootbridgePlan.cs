@@ -205,9 +205,8 @@ internal sealed partial class RoadPlanChecks
     private HashSet<CellIndex> CellsOf(IEnumerable<NearSection> sections) =>
         [.. sections.SelectMany(near => CellsUnder(near.Axis, near.Section.WidthMm))];
 
-    private IEnumerable<CellIndex> CellsUnder(ReadOnlyMemory<Mm2> axis, int widthMm) => RoadPlanSurface
-        .Strip(_shape, new(axis, [axis], widthMm), (_, _) => 0)
-        .Select(cell => cell.Cell);
+    private IEnumerable<CellIndex> CellsUnder(ReadOnlyMemory<Mm2> axis, int widthMm) =>
+        RoadPlanSurface.StripCells(_shape, axis, widthMm);
 
     // The sections of the network on the other level that no end of the plan section joins: for a footbridge,
     // the roads under it without its accesses, and for a road the footbridges over it (rule 9).

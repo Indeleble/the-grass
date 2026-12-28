@@ -51,7 +51,8 @@ internal sealed class SessionTerraforming
         // Those of generation, also in a load: the save only brings what is left of each.
         Outcrops = new LiveOutcrops(game.Request.Terrain.Outcrops);
 
-        _placement = new StockpilePlacement(_terrain, ports.StockpileObstacles, Orders, Stockpiles);
+        FootbridgeObstacles = new FootbridgeStockpileObstacles(ports.StockpileObstacles, _terrain.Shape);
+        _placement = new StockpilePlacement(_terrain, FootbridgeObstacles, Orders, Stockpiles);
         _materials = MaterialsOf(substrates);
         _surplus = SurplusBeside(roads);
         _clearing = new ClearingOfStores(
@@ -72,6 +73,9 @@ internal sealed class SessionTerraforming
     public Stockpiles Stockpiles { get; }
 
     public LiveOutcrops Outcrops { get; }
+
+    /// <summary>What no stockpile is placed on; whoever mounts the roads gives it their footbridges.</summary>
+    public FootbridgeStockpileObstacles FootbridgeObstacles { get; }
 
     /// <summary>For whoever mounts the roads, which order their earthworks through it.</summary>
     public IRoadWorkOrders RoadWorkOrders { get; }
