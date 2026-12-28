@@ -22,7 +22,7 @@ public enum EraseRefusal
     /// <summary>A node of two branches: one of its sections has to be chosen.</summary>
     TwoBranchNode,
 
-    /// <summary>One of its sections is being dismantled or is a finished footbridge.</summary>
+    /// <summary>One of its sections is being dismantled.</summary>
     NotErasable,
 }
 
@@ -30,8 +30,7 @@ public enum EraseRefusal
 /// The sections marked to be erased in Edit (drawing tools, rules 6 and 15): what is drawn, counted and sent is the
 /// union of the steps, whatever the order they were marked in. It belongs to the view thread.
 /// </summary>
-/// <param name="footbridgeTypeId">The road type of the footbridges, when the content has one.</param>
-public sealed class RoadEditMarks(int? footbridgeTypeId)
+public sealed class RoadEditMarks
 {
     private const int BranchesOfAPlainNode = 2;
 
@@ -158,13 +157,8 @@ public sealed class RoadEditMarks(int? footbridgeTypeId)
         sections.Select(section => section.ReplacedBy).OfType<long>().Where(_live.ContainsKey);
 
     // As RoadEliminations.CanEnd, but for the orders, which are not published: the simulation checks those.
-    private bool CanEnd(PublishedRoadSection section) => section.State switch
-    {
-        PublishedRoadSectionState.Dismantling => false,
-        PublishedRoadSectionState.Built or PublishedRoadSectionState.Cut or PublishedRoadSectionState.BeingReplaced =>
-            section.TypeId != footbridgeTypeId,
-        _ => true,
-    };
+    private static bool CanEnd(PublishedRoadSection section) =>
+        section.State != PublishedRoadSectionState.Dismantling;
 
     internal static bool IsLive(PublishedRoadSection section) => section.State is not (
         PublishedRoadSectionState.Cancelled or PublishedRoadSectionState.Split

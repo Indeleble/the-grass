@@ -19,7 +19,7 @@ public sealed class DeleteSegmentsHandler(
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        return command.Sections.All(id => RoadEliminations.CanEnd(network, orders, rules, id))
+        return command.Sections.All(id => RoadEliminations.CanEnd(network, orders, id))
             ? new(true, ReasonCode.None)
             : new(false, EditRoadRejections.NotEditable);
     }

@@ -13,7 +13,7 @@ internal sealed class RoadEditScene
 
     public RoadEditScene()
     {
-        Edit = new(Plan, Inbox, RoadEditNetwork.Footbridge);
+        Edit = new(Plan, Inbox);
         Sight = new(Edit);
         Selector = new(new RoadToolSlot(Plan, Sight, Edit), new ToolPlan(SpacingMm), RoadToolInputTests.Profiles());
         Input = new(Selector, Sight, Edit, new RoadEditPicking(

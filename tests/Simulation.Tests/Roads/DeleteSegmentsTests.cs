@@ -46,8 +46,6 @@ public sealed class DeleteSegmentsTests
     // CA-H137-2
     [Theory]
     [InlineData(Obstacle.Dismantling)]
-    [InlineData(Obstacle.Footbridge)]
-    [InlineData(Obstacle.FootbridgeBeingReplaced)]
     [InlineData(Obstacle.BlockedOrder)]
     [InlineData(Obstacle.ReplacementWithABlockedOrder)]
     public void DeleteSegments_WithOneThatCannotEnd_IsRejectedAndNothingChanges(Obstacle obstacle)
@@ -260,12 +258,6 @@ public sealed class DeleteSegmentsTests
                 var dismantling = game.Built(start, end);
                 game.Network.Transition(dismantling, RoadSectionState.Dismantling);
                 return dismantling;
-            case Obstacle.Footbridge:
-                return game.Built(start, end, typeId: EditRoadGame.FootbridgeType);
-            case Obstacle.FootbridgeBeingReplaced:
-                var footbridge = game.Built(start, end, typeId: EditRoadGame.FootbridgeType);
-                game.Network.Transition(footbridge, RoadSectionState.BeingReplaced);
-                return footbridge;
             case Obstacle.BlockedOrder:
                 var begun = game.UnderConstruction(start, end, out var order);
                 game.Orders.States[order.Value] = WorkOrderState.Blocked;
@@ -331,8 +323,6 @@ public sealed class DeleteSegmentsTests
     public enum Obstacle
     {
         Dismantling,
-        Footbridge,
-        FootbridgeBeingReplaced,
         BlockedOrder,
         ReplacementWithABlockedOrder,
     }

@@ -62,7 +62,7 @@ public partial class RoadToolFeedTests
         };
         _orders = new OrderTracker(_inbox);
         var controller = new RoadPlanController(_plan, _capture, _orders, world);
-        _edit = new RoadEditController(_plan, _inbox, footbridgeTypeId: null);
+        _edit = new RoadEditController(_plan, _inbox);
         _feed = new RoadToolFeed(_view, _capture, controller, _edit, () => _subTool);
         _feed.EraseConfirmationRequested += _asked.Add;
 

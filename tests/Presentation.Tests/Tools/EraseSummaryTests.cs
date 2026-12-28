@@ -11,7 +11,7 @@ namespace TheGrass.Presentation.Tests.Tools;
 public class EraseSummaryTests
 {
     private readonly RoadEditNetwork _world = new();
-    private readonly RoadEditMarks _marks = new(Footbridge);
+    private readonly RoadEditMarks _marks = new();
     private PublishedRoadNetwork? _network;
     private long[] _queued = [];
 

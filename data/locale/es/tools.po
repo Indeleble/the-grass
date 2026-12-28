@@ -368,7 +368,7 @@ msgid "tools.edit.whole_road"
 msgstr "Los caminos se borran por tramos: haz otro clic para elegir el tramo"
 
 msgid "tools.edit.not_erasable"
-msgstr "No se puede borrar: incluye una pasarela terminada o un tramo que se está desmontando"
+msgstr "No se puede borrar: incluye un tramo que se está desmontando"
 
 msgid "tools.edit.pending_strokes"
 msgstr "Confirma o descarta lo que has trazado antes de borrar"
