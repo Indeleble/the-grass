@@ -359,5 +359,5 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | Id | Gravedad | Hallazgo | Destino | Estado |
 |---|---|---|---|---|
 | P1 | medio | Nada impide colocar un acopio bajo una pasarela ya hecha: ningún código de producción responde `StockpileObstacle.Footbridge` (regla 5 de terraformación) | montaje 048 | Abierto |
-| P2 | medio | Montaje 031a no comprueba en la partida que mover un nodo sobre un acopio se rechace | Criterio a añadir en montaje 031a | Abierto |
-| P3 | menor | Edificios: la hierba y la pasarela pueden leer dos fuentes distintas (`SessionVegetation.BuildingsOnCells` usa el puerto de acopios) | Montaje 031a decide qué puerto usa | Abierto |
+| P2 | medio | Montaje 031a no comprueba en la partida que mover un nodo sobre un acopio se rechace | Criterio a añadir en montaje 031a | Cerrado (031a, 2026-12-28) |
+| P3 | menor | Edificios: la hierba y la pasarela pueden leer dos fuentes distintas (`SessionVegetation.BuildingsOnCells` usa el puerto de acopios) | Montaje 031a decide qué puerto usa | Cerrado (031a: decidido, los lee la historia de edificios) |

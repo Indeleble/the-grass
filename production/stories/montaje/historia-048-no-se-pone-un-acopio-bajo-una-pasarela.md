@@ -1,7 +1,7 @@
 # Historia 048: No se pone un acopio bajo una pasarela hecha
 
 > **Épica**: montaje (`production/epics/montaje.md`); la lanza [pasarelas](../../epics/pasarelas.md) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 031a integrada)
+> **Estado**: Lista
 > **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Origen**: hallazgo P1 de la pasarela (`hallazgos-abiertos.md`).
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 5 · **ADR**: ADR-0029 D3 (aprobado)

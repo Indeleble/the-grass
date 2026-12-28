@@ -1,7 +1,7 @@
 # Historia 038: Pasarela: se ve en el valle
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 037 y a montaje 031a)
+> **Estado**: Lista
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0017 (aprobado)
 
