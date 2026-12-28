@@ -11,6 +11,7 @@
 - [x] La orden de confirmar un encargo de excavar puede llevar su forma: eje (línea y arcos), ancho y cota del fondo, en enteros de milímetro. Test antes. (`ExcavationShapeTests.Codec_*`, `CheckShape_*`)
 - [x] El encargo la guarda; guardar, cargar y repetir la partida la conservan y dan el mismo hash. (`Confirm_TheOrderKeepsItsShapes_*`, `Saving_*`)
 - [x] Sube la versión de la orden y de la sección; una orden o un encargo sin forma siguen valiendo. (`Register_DeclaresTheVersionWithShapes`, `Codec_ReadsVersionEight*`, `Saving_ASectionOfVersionThree_*`)
+  - Alcance real: el lector de la sección admite la versión 3 y la orden de la versión 8 se lee sin forma, pero la carga real rechaza cualquier sección con otra versión (`StateSectionSet`, `FormatVersionCheck`): **las partidas guardadas antes de esta rama no se cargan**. Pasa con cada subida de versión y ADR-0012 lo permite.
 - [x] La simulación excava las mismas casillas que hoy. (`Confirm_WithAShape_DigsTheCellsItWouldDigWithoutOne`)
 
 ## Archivos (6)
@@ -33,9 +34,12 @@ Ninguna.
 - `[PREGUNTA: aplicada la recomendada, puntos y un `Primitive` por tramo]` Eje como en los caminos (vacío = todo líneas). La herramienta de hoy solo traza líneas.
 - Forma no válida (menos de 2 puntos, ancho no positivo, piezas que no casan): la orden se rechaza con `malformed_order` y la carga también.
 - `ExcavationShape` va en `ConfirmWorkOrder.cs`, sin archivo nuevo.
+- Un arco de la forma no puede tener una flecha mayor que media cuerda (`ArcSampling.FitsItsChord`); vale para la orden y para la carga.
 
 ## Revisión de código
 Autorrevisión de la sesión (2026-12-28), sin hallazgos propios abiertos: sin Godot, sin reloj ni azar, sin números de diseño; la forma no interviene en la validación ni en los tramos. Falta la revisión independiente (toca `src/Simulation`), que reparte la principal.
+
+Revisión independiente (`previa-r1093-forma-excavada.md`): m1 (arco imposible) arreglado, `CheckShape_AnArcOfAShapeFitsItsChord`; m4 (partidas anteriores y glosario) documentado.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
