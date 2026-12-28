@@ -11,7 +11,7 @@ namespace TheGrass.Presentation.Tools;
 /// <summary>The tool, and the sub-tools of it, whose plan the click and Enter draw.</summary>
 public sealed record DrawingTarget(ToolKind Tool, IReadOnlyList<SubTool> SubTools)
 {
-    public static DrawingTarget Roads { get; } = new(ToolKind.Roads, [SubTool.Draw]);
+    public static DrawingTarget Roads { get; } = new(ToolKind.Roads, [SubTool.Draw, SubTool.Footbridge]);
 }
 
 /// <summary>
@@ -23,7 +23,8 @@ internal readonly record struct CurveDrawing(ToolOptions Options, CurveLimits Li
     /// the case of a curve that leaves the map.</returns>
     public CurveFit? FitTo(ToolPlan plan, Mm2 end)
     {
-        if (Options.Shape != PlanShape.Curve || plan.CurrentPlanStroke is not { } stroke)
+        // A footbridge is straight, whatever mode was left on (interface, rule 11).
+        if (Options.Shape != PlanShape.Curve || plan.CurrentPlanStroke is not { Footbridge: null } stroke)
         {
             return null;
         }
@@ -64,7 +65,8 @@ public enum PlanMode
 /// <summary>What the panel and the cursor read of the curves, and what the panel chooses (story tools 048b).</summary>
 public interface IPlanModes
 {
-    /// <summary>The active mode; null while the tool is not drawing, when there is none to show.</summary>
+    /// <summary>The active mode; null while the tool is not drawing, or draws footbridges, which are straight.
+    /// </summary>
     PlanMode? Mode { get; }
 
     /// <returns>True if the tool is drawing, so the mode is now the active one.</returns>
@@ -75,9 +77,10 @@ public interface IPlanModes
 }
 
 /// <summary>
-/// What the click and the Enter key do to the plan of a tool that draws strokes: the roads tool while it draws, and
-/// the terrain tool with the sub-tools that trace (rules 1, 4 and 11 of the tools interface). The ground under the
-/// cursor is the one of the picker; here there is no engine. In curve mode (story tools 051) a click places arcs.
+/// What the click and the Enter key do to the plan of a tool that draws strokes: the roads tool while it draws roads
+/// or footbridges (story 111), and the terrain tool with the sub-tools that trace (rules 1, 4 and 11 of the tools
+/// interface). The ground under the cursor is the one of the picker; here there is no engine. In curve mode (story
+/// tools 051) a click places arcs.
 /// </summary>
 public sealed class RoadToolInput : IPlanModes
 {
@@ -116,7 +119,7 @@ public sealed class RoadToolInput : IPlanModes
         }
     }
 
-    public PlanMode? Mode => IsDrawing && _curve is not null ? ModeOf(Options) : null;
+    public PlanMode? Mode => CanCurve ? ModeOf(Options) : null;
 
     public TextKey? CursorHint =>
         !IsCurving || _plan.ArmedControl is null ? null : _missedGround ? NoPointKey : WaitsForEndKey;
@@ -249,7 +252,7 @@ public sealed class RoadToolInput : IPlanModes
     /// <returns>True if the key was the tool's.</returns>
     public bool ToggleCurve()
     {
-        if (!IsDrawing || _curve is null)
+        if (!CanCurve)
         {
             return false;
         }
@@ -295,13 +298,23 @@ public sealed class RoadToolInput : IPlanModes
             return;
         }
 
-        if (_plan.State == PlanState.Planned && EndOf(resolved) is { } end)
+        if (!TryContinue(resolved))
         {
-            _plan.Reopen(resolved.Stroke!, end);
-            return;
+            Add(resolved.Point, resolved.Anchor);
+        }
+    }
+
+    // A footbridge has two ends only, so it is never continued, nor is a road continued with one.
+    private bool TryContinue(MagnetResult resolved)
+    {
+        if (LaysFootbridges || _plan.State != PlanState.Planned || EndOf(resolved) is not { } end
+            || resolved.Stroke is not { Footbridge: null } stroke)
+        {
+            return false;
         }
 
-        Add(resolved.Point, resolved.Anchor);
+        _plan.Reopen(stroke, end);
+        return true;
     }
 
     // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
@@ -318,6 +331,17 @@ public sealed class RoadToolInput : IPlanModes
         else if (fit.HasSolution)
         {
             _plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, CurveDrawing.EndAnchor(fit, point, anchor));
+        }
+
+        FinishWholeFootbridge();
+    }
+
+    // Its second click ends it: only the ends of a footbridge have a height (story 110).
+    private void FinishWholeFootbridge()
+    {
+        if (_plan.CurrentPlanStroke is { Footbridge: not null, Points.Count: > 1 })
+        {
+            _plan.FinishStroke();
         }
     }
 
@@ -362,7 +386,11 @@ public sealed class RoadToolInput : IPlanModes
 
     private ToolOptions Options => _selector.Options(Target.Tool);
 
-    private bool IsCurving => IsDrawing && _curve is not null && Options.Shape == PlanShape.Curve;
+    private bool LaysFootbridges => _selector.ActiveSubTool == SubTool.Footbridge;
+
+    private bool CanCurve => IsDrawing && _curve is not null && !LaysFootbridges;
+
+    private bool IsCurving => CanCurve && Options.Shape == PlanShape.Curve;
 
     private bool NextClickArms => IsCurving && Options.Gesture == CurveGesture.ThreePoints
         && _plan.ArmedControl is null && _plan.State == PlanState.Drawing;

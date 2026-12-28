@@ -149,13 +149,14 @@ public sealed class RoadMagnetCursor
 
     /// <summary>
     /// The point the click would place at the last frame, with its anchor, engaged or not (story 046b); null when the
-    /// cursor is over no ground or the roads tool is not drawing.
+    /// cursor is over no ground or the roads tool draws neither roads nor footbridges.
     /// </summary>
     public MagnetResult? Resolved { get; private set; }
 
     private ToolOptions Options => _setup.Selector.Options(ToolKind.Roads);
 
-    private bool IsDrawing => _setup.Selector is { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw };
+    private bool IsDrawing => _setup.Selector is
+    { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw or SubTool.Footbridge };
 
     // Held keys are read with the profile of this moment, so a key held before the tool opened counts too.
     private bool IsSuspended
@@ -225,7 +226,7 @@ public sealed class RoadMagnetCursor
         _asked = inputs;
         Resolved = inputs.Cursor is { } point && _setup.GroundUnder(point) is { } ground ? ResolveAt(point, ground) : null;
 
-        // Out of Roads/Draw there is no point, so no ghost of a click that places no road (rule 11).
+        // Out of Draw and Footbridge there is no point, so no ghost of a click that places nothing (rule 11).
         _setup.Marks?.Follow(Resolved, inputs.Network);
         var shown = Resolved is { } result ? MarkOf(result, inputs.Network) : null;
         var changed = shown != Shown;
@@ -257,7 +258,7 @@ public sealed class RoadMagnetCursor
     private bool TheClickCanJoin(MagnetResult result, PlanGhost? ghost)
     {
         var plan = _setup.Plan;
-        var isCurving = Options.Shape == PlanShape.Curve && plan.CurrentStroke.Count > 0;
+        var isCurving = Options.Shape == PlanShape.Curve && plan.CurrentPlanStroke is { Footbridge: null };
         var armsAControl = isCurving && Options.Gesture == CurveGesture.ThreePoints;
         if (plan.ArmedControl is null && (result.OnLastPoint || armsAControl))
         {

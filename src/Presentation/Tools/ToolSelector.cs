@@ -46,7 +46,7 @@ public sealed class ToolSelector
     // The one place that says which sub-tools do nothing yet (story 152): whoever makes one takes it out of here.
     private static readonly HashSet<SubTool> NotMadeYet = new HashSet<SubTool>
     {
-        SubTool.Path, SubTool.Footbridge, SubTool.Level, SubTool.SlopedPlane, SubTool.Terrace,
+        SubTool.Path, SubTool.Level, SubTool.SlopedPlane, SubTool.Terrace,
     };
 
     private static readonly TextKey NotMadeYetKey = new("tools.disabled.not_available_yet");
