@@ -1,7 +1,7 @@
 # Historia 031a: Las reglas y los obstáculos de la pasarela en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`); la lanza [pasarelas](../../epics/pasarelas.md) · **MVP**: sí
-> **Estado**: Bloqueada (espera a caminos 029d-1, 029d-2, 029c-3 y 010d-1)
+> **Estado**: Lista
 > **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Origen**: [031](historia-031-pasarelas-en-la-raiz.md), partida el 2026-12-25: lo que no es de rutas. Contada contra `4366270e`: no necesita montaje 019c.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0029 D3, D4 (aprobado)
