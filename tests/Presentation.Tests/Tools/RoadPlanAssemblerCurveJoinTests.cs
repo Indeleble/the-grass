@@ -36,6 +36,27 @@ public class RoadPlanAssemblerCurveJoinTests
         Assert.Equal(isReversed ? clicks.Reverse() : clicks, nodes);
     }
 
+    // Both halves are lines, so there is no arc to split at: the join, 1 m from the end, would be a click that
+    // nothing gives way to.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheJoinOfACurveWithTwoStraightHalves_IsNoPointOfTheRoad(bool isReversed)
+    {
+        Start(At(0, 0, 1));
+        var curve = ThreePoints(At(10_000, 3, 1), At(11_000, 0, 1));
+        Assert.Equal(2, curve.Count);
+        Assert.Equal((0, 0), (curve[0].Primitive.SagittaMm, curve[1].Primitive.SagittaMm));
+        var stroke = isReversed ? _plan.CurrentPlanStroke!.Reversed() : _plan.CurrentPlanStroke!;
+
+        var section = Assert.Single(_assembler.Assemble([stroke]).Plan.Sections);
+
+        Mm2[] clicks = [At(0, 0, 1), curve[1].End];
+        Assert.Equal(
+            isReversed ? clicks.Reverse() : clicks,
+            section.Stroke.Points.ToArray().Select(point => point.Position));
+    }
+
     [Theory]
     [InlineData(false, 1)]
     [InlineData(true, 1)]
