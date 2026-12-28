@@ -33,6 +33,9 @@ public class ToolPanelTextsTests
         "tools.summary.cost.terraforming_wall",
         "substrates.gravel.name", "substrates.sand.name", "substrates.silt.name", "substrates.clay.name",
         "resources.stone.name", "resources.wood.name",
+        // Story 048b: the modes in plan of the panel and what the cursor says of the armed gesture.
+        "tools.mode.straight", "tools.mode.curve_tangent", "tools.mode.curve_three_points",
+        "tools.gesture.curve_control_point", "tools.gesture.no_point",
     ];
 
     [Theory]

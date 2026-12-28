@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.Tools;
@@ -52,6 +53,27 @@ internal readonly record struct CurveDrawing(ToolOptions Options, CurveLimits Li
         fit[fit.Count - 1].End == asked ? anchor : default;
 }
 
+/// <summary>The modes in plan of rule 10 that can be chosen; the free mode is not offered yet.</summary>
+public enum PlanMode
+{
+    Straight,
+    CurveTangent,
+    CurveThreePoints,
+}
+
+/// <summary>What the panel and the cursor read of the curves, and what the panel chooses (story tools 048b).</summary>
+public interface IPlanModes
+{
+    /// <summary>The active mode; null while the tool is not drawing, when there is none to show.</summary>
+    PlanMode? Mode { get; }
+
+    /// <returns>True if the tool is drawing, so the mode is now the active one.</returns>
+    bool Choose(PlanMode mode);
+
+    /// <summary>What to say next to the cursor about the armed gesture; null with none.</summary>
+    TextKey? CursorHint { get; }
+}
+
 /// <summary>
 /// What the click and the Enter key do to the plan of a tool that draws strokes: the roads tool while it draws, and
 /// the terrain tool with the sub-tools that trace (rules 1, 4 and 11 of the tools interface). The ground under the
@@ -69,8 +91,14 @@ public sealed class RoadToolInput(
     Func<ScreenPoint, Vector3?> groundUnder,
     Func<ScreenPoint, Vector3, MagnetResult>? resolvePoint = null,
     DrawingTarget? target = null,
-    CurveLimits? curve = null)
+    CurveLimits? curve = null) : IPlanModes
 {
+    public PlanMode? Mode => null;
+
+    public bool Choose(PlanMode mode) => false;
+
+    public TextKey? CursorHint => null;
+
     private DrawingTarget Target { get; } = target ?? DrawingTarget.Roads;
 
     /// <summary>Whether Edit has marks not confirmed, which the plan does not mix with strokes.</summary>

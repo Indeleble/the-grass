@@ -1,7 +1,8 @@
 # Historia 048b: El modo curva en el panel y junto al cursor
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista (2026-12-27: 048 integrada; después de la 051c, comparten `RoadToolInput.cs`)
+> **Estado**: En curso (2026-12-28)
+> **Rama**: sesion/r1048-048b
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Origen**: CA-H048-2 y 3 (la marca del gesto) de la [048](historia-048-modo-curva-en-el-valle.md), partida el 2026-12-25.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2c y 10 · **ADR**: ADR-0027 (aprobado)
@@ -22,6 +23,11 @@
 
 ## Evidencias
 **Exigido**: captura (presentación pura).
+**Fallo inicial** (firmas vacías; `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadToolInputCurvePanelTests|FullyQualifiedName~ToolPanelTextsTests" -m:1`: 23 con error, 78 superados):
+- `TheRoadsInputWithCurvesOffersItsModesToTheSelector`: `Assert.Same()`, esperado el `RoadToolInput`, real `null`.
+- El resto de `RoadToolInputCurvePanelTests`: `Assert.IsAssignableFrom()`, esperado `IPlanModes`, real `null`.
+- `EveryKeyOfThePanel_HasANonEmptyTextInEachLanguage` (5 claves nuevas): `'tools.mode.straight' has no text in 'en'.`
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
