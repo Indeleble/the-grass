@@ -3,9 +3,11 @@
 Revisión independiente de solo lectura (r1079), 2026-12-28. Diff `main...sesion/r1078-pasarela-construir`, `a840838f7..63b2b8fe6` (9 commits, 12 archivos, 7 de producción contando los dos `tools.po`).
 Leído, no ejecutado: esta sesión no ha compilado ni pasado pruebas; los resultados y el hash son los que anota la rama.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (commits de texto y tests sobre `63b2b8fe6`): H1, H2 y H3 cerrados como proponen; clases tocadas en verde según la sesión. Lo que sigue es la primera revisión.
 
 La lógica de las dos historias es correcta. Lo abierto es menor: un texto, un test intermitente y una línea en blanco. Los tres caben en la vía corta.
 
