@@ -1,5 +1,5 @@
 # Épica: Pasarelas
-> **Capa**: Funcionalidad · **Estado**: Aplazada (después del primer hito visible) · **Historias**: 9 (6 listas, 3 bloqueadas; contadas el 2026-12-16, con la 029c)
+> **Capa**: Funcionalidad · **Estado**: Reactivada para el MVP (usuario, 2026-12-28), solo con la cadena de 12 historias de `production/informes/revisiones/pasarela-plan-2026-12-28.md`; el resto sigue aplazado · **Historias**: 9 (6 listas, 3 bloqueadas; contadas el 2026-12-16, con la 029c)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada; pasarela, CA-60 y CA-94) · **Pruebas**: `pruebas.md` del mismo subsistema · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; `Routing`)
 > **Manifiesto de control**: el de caminos (2026-12-08b) · Creada el 2026-12-16 por decisión del usuario tras el `/scope-check` de caminos (FAIL: +91 % de historias sobre el plan): sin vados, la primera versión jugable no cruza el río; la pasarela sale de la épica de caminos.
 
@@ -39,5 +39,5 @@ Decisiones o propuestas que la alimentan y todavía no tienen historia (`.claude
 029a → 029b → 029e → 018 → 010d; 029c, 029d, 029f y 029g son independientes entre sí (029c y 029d antes de la 010d).
 
 ## Reglas de la épica
-- No se lanza ninguna hasta cerrar el primer hito visible y la épica de caminos.
+- **MVP (usuario, 2026-12-28):** se lanzan las 12 historias y el orden del plan de la pasarela, sin esperar a cerrar la épica de caminos; el orden y los puntos de abajo quedan para el resto de la épica. 018, 029a, 029b, 029e, 029f y 010d-2 no son del MVP.
 - Antes de lanzarla hay que escribir su historia de montaje: registro en la raíz de lo suyo (reglas de la pasarela, lector de obstáculos, fuente de la rejilla con tableros, corte por agua), el criterio CA-MON019-7 y CA-53g. Montaje 019 está partida y sus partes no lo incluyen.
