@@ -1,5 +1,4 @@
 using System.Linq;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
