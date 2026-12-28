@@ -56,14 +56,10 @@ public sealed class DugField
         var before = _shapes;
         var previous = _taken.ToDictionary(entry => entry.Order, entry => entry.Shapes);
         (_taken, _shapes) = (excavations, []);
-        _lastOrderOfCell.Clear();
+        // Every cell first: a shape is judged against the orders that come after its own too.
+        ListLastOrders(excavations);
         foreach (var entry in excavations)
         {
-            foreach (var cell in entry.Cells)
-            {
-                _lastOrderOfCell[cell.Value] = entry.Order;
-            }
-
             var isKept = previous.TryGetValue(entry.Order, out var shapes) && shapes == entry.Shapes;
             for (var i = 0; i < entry.Shapes.Length; i++)
             {
@@ -76,6 +72,18 @@ public sealed class DugField
             if (!_shapes.TryGetValue(key, out var now) || now != shape)
             {
                 MarkHeld(shape);
+            }
+        }
+    }
+
+    private void ListLastOrders(ImmutableArray<PublishedExcavation> excavations)
+    {
+        _lastOrderOfCell.Clear();
+        foreach (var entry in excavations)
+        {
+            foreach (var cell in entry.Cells)
+            {
+                _lastOrderOfCell[cell.Value] = entry.Order;
             }
         }
     }
