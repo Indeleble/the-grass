@@ -1,7 +1,7 @@
 # Historia 010d-1: Pasarela: se construye en rasante fija, sin tocar el terreno y con hierba debajo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 029d-2 y la 029c-3)
+> **Estado**: Lista
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: S
 > **Origen**: [010d](historia-010d-pasarela-al-construir.md), partida el 2026-12-25 (criterios R3 sin la madera, y R4).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 6 y 9 · **ADR**: ADR-0003, ADR-0016 (aprobados)
