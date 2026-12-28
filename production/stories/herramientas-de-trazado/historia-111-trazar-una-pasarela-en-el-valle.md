@@ -1,7 +1,7 @@
 # Historia 111: Trazar una pasarela en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 110 y a montaje 031a)
+> **Estado**: Lista
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 11; caminos, regla 9 · **ADR**: ADR-0011 (aprobado)
 

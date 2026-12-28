@@ -96,8 +96,9 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 154 | [El plano de caminos sigue al suelo cuando cambia](../stories/herramientas-de-trazado/historia-154-el-plano-de-caminos-sigue-al-suelo.md) | Presentation | Lógica | Lista | 088d3b2 |
 | 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Implementada | 051 |
 | 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Implementada | 051 |
-| 110 | [El plano de caminos admite trazos de pasarela](../stories/herramientas-de-trazado/historia-110-el-plano-admite-trazos-de-pasarela.md) | Presentation | Lógica | Lista | caminos 029d-1 |
-| 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Bloqueada (110, montaje 031a) | 110 |
+| 110 | [El plano de caminos admite trazos de pasarela](../stories/herramientas-de-trazado/historia-110-el-plano-admite-trazos-de-pasarela.md) | Presentation | Lógica | Implementada | caminos 029d-1 |
+| 110b | [La altura por defecto y el suelo de la pasarela](../stories/herramientas-de-trazado/historia-110b-la-altura-por-defecto-y-el-suelo-de-la-pasarela.md) | Presentation | Lógica | Implementada | 110 |
+| 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Lista | 110 |
 | 155 | [La pasarela se ve en 3D antes de confirmar](../stories/herramientas-de-trazado/historia-155-la-pasarela-en-3d-antes-de-confirmar.md) | Presentation | Visual | Bloqueada (111) | 111 |
 | 156 | [Elegir la altura de cada extremo de la pasarela](../stories/herramientas-de-trazado/historia-156-la-altura-de-cada-extremo-de-la-pasarela.md) | Presentation | UI | Bloqueada (111) | 111 |
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Implementada | 079b |
