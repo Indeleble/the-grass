@@ -43,6 +43,12 @@ internal static class CoreCases
     private const double FallPerCellMetres = 0.0013;
     private const int WindingInflowUnits = 54_000;
     private const int StepsOfTheWinding = 120;
+    private const int StepsOfTheBasin = 200;
+    private const double LowLipMetres = 0.5;
+    private const int StepsOfThePool = 120;
+    private const double PoolMetres = 8;
+    // The amplitude spike S-7f allows a deep pool: 5 mm.
+    private const int CalmUnits = CoreValley.UnitsPerMetre / 200;
     private const int WindingSettled = 100;
     // With the frontiers, within the 2048 faces of the map of the probe.
     private const int CarrySweep = 2_000;
@@ -61,6 +67,8 @@ internal static class CoreCases
         ["coefficients-change"] = CoefficientsChange,
         ["bank-not-climbed"] = BankNotClimbed,
         ["twin-winding"] = TwinWinding,
+        ["full-basin"] = FullBasin,
+        ["deep-pool-calm"] = DeepPoolCalm,
     };
 
     private static WaterStepInput Calm(long step) => new();
@@ -287,6 +295,50 @@ internal static class CoreCases
 
         return AgainstTheTwin(
             valley, StepsOfTheWinding, _ => input, step => step < WindingSettled ? null : HydrographIoU, "winding river");
+    }
+
+    // CA-H059-4, FullBasin_… of the twin on the GPU: a pool of three cells spills down to its low lip, not below it.
+    private static string? FullBasin()
+    {
+        static bool InBasin(int x, int z) => z == 0 && x is > 4 and < 8;
+        var valley = CoreValley.Of(
+            (x, z) => z > 0 ? WallMetres : x == 4 ? LowLipMetres : x == 8 ? 2 * LowLipMetres : InBasin(x, z) ? 0 : -2,
+            (x, z) => InBasin(x, z) ? 0.8 : 0);
+        using var gpu = valley.NewGpu();
+        var water = CoreValley.Water(RunCalm(valley, gpu, StepsOfTheBasin));
+        var kept = water[5] + water[6] + water[7];
+        const int Capacity = (int)(3 * LowLipMetres * CoreValley.UnitsPerMetre);
+
+        return kept is >= Capacity and <= Capacity + (3 * CoreValley.UnitsPerMetre / 100)
+            ? null
+            : $"the basin keeps {kept} units; it holds {Capacity}";
+    }
+
+    // CA-H059-4: a pool 8 m deep that starts uneven comes to rest on the GPU too (the pools of spike S-7f).
+    private static string? DeepPoolCalm()
+    {
+        var valley = CoreValley.Of((_, _) => 0, (x, z) => PoolMetres + (((x * 5) + (z * 3)) % 7 * 0.01));
+        using var gpu = valley.NewGpu();
+        var water = CoreValley.Water(RunCalm(valley, gpu, StepsOfThePool));
+        var amplitude = water.Max() - water.Min();
+        GD.Print($"deep-pool-calm: {amplitude} units between its highest and its lowest cell");
+
+        return amplitude <= CalmUnits ? null : $"{amplitude} units of amplitude, more than {CalmUnits}";
+    }
+
+    private static WaterState RunCalm(CoreValley valley, GpuWaterSolver gpu, int steps)
+    {
+        gpu.Load(valley.Start);
+        var state = valley.Start;
+        for (var step = 1; step <= steps; step++)
+        {
+            var substeps = valley.SubstepsAfter(state);
+            gpu.BeginStep(step, new WaterStepInput(), substeps);
+            gpu.Advance(substeps);
+            state = gpu.ExportState();
+        }
+
+        return state;
     }
 
     // How far apart the two solvers are, to tell the noise of the float at the edge of the films from a fault.
