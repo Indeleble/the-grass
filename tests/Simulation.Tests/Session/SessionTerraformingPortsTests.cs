@@ -72,6 +72,62 @@ public sealed class SessionTerraformingPortsTests
         Assert.False(new GridNearestFreeCell(Shape).TryFind(Centre(3), Centre(3), _ => false, out _));
     }
 
+    // Story montaje-048: what is asked is dear, so only the cells around the point are asked about.
+    [Fact]
+    public void NearestFreeCell_WithEveryCellFree_AsksOnlyAroundThePoint()
+    {
+        var asked = 0;
+        var search = new GridNearestFreeCell(new GridShape(512, 512, chunkSideCells: 8));
+
+        Assert.True(search.TryFind(
+            Centre(256),
+            Centre(256),
+            _ =>
+            {
+                asked++;
+                return true;
+            },
+            out _));
+        Assert.InRange(asked, 1, 9);
+    }
+
+    // CA-MON020a-1: the same answer as looking at every cell, with ties and points outside the map.
+    [Fact]
+    public void NearestFreeCell_OnAnyMap_IsTheOneOfAnExhaustiveSearch()
+    {
+        var random = new Random(20261228);
+        for (var map = 0; map < 2_000; map++)
+        {
+            var shape = new GridShape(random.Next(1, 13), random.Next(1, 13), chunkSideCells: 1);
+            var freeShare = random.NextDouble();
+            var free = Enumerable.Range(0, shape.CellCount).Select(_ => random.NextDouble() < freeShare).ToArray();
+            var x = PointAlong(random, shape.WidthCells);
+            var z = PointAlong(random, shape.HeightCells);
+
+            var found = new GridNearestFreeCell(shape).TryFind(x, z, cell => free[cell.Value], out var nearest);
+
+            var expected = Enumerable.Range(0, shape.CellCount)
+                .Where(index => free[index])
+                .OrderBy(index => SquaredDistanceMm(shape, index, x, z))
+                .ThenBy(index => index)
+                .Select(index => (CellIndex?)new CellIndex(index))
+                .FirstOrDefault();
+            Assert.Equal((map, expected), (map, found ? (CellIndex?)nearest : null));
+        }
+    }
+
+    // From three cells before the map to three past it, often on the centre or the edge of a cell, where ties are.
+    private static long PointAlong(Random random, int cells) =>
+        random.Next(-6, (cells * 2) + 7) * (long)(CellMm / 2);
+
+    private static long SquaredDistanceMm(GridShape shape, int index, long xMm, long zMm)
+    {
+        var cell = shape.CellAt(new CellIndex(index));
+        var x = Centre(cell.X) - xMm;
+        var z = Centre(cell.Z) - zMm;
+        return (x * x) + (z * z);
+    }
+
     // CA-MON020a-2: whole millimetres, never rounded up to what would be seen as water.
     [Theory]
     [InlineData(0, 0)]
