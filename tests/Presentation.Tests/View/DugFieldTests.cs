@@ -254,6 +254,25 @@ public class DugFieldTests
         Assert.Same(before, _field.TileOf(0));
     }
 
+    [Fact]
+    public void Take_WithAShapeFarAway_DoesNotBringBackAShapeDugOver()
+    {
+        var wide = Entry(1, Trench(Bottom, 12_000, (10_000, 22_000), (50_000, 22_000)));
+        var narrow = Entry(2, Trench(Bottom, 4_000, (10_000, 22_000), (50_000, 22_000)));
+        Excavate(wide, narrow);
+        var far = Entry(3, Trench(Bottom, 4_000, (106_000, 110_000), (116_000, 110_000)));
+        Dig(far.Shapes[0]);
+        Publish();
+        _field.Update();
+
+        // The ground does not change between these two calls: only what is taken says what holds.
+        _field.Take([wide, narrow, far]);
+        var changed = _field.Update();
+
+        Assert.Equal(-2_000, DistanceAt(30_000, 22_000), ToleranceMm);
+        Assert.Equal([15], changed);
+    }
+
     private static ExcavationShape Trench(int bottom, int widthMm, params (int X, int Z)[] axis) =>
         new([.. axis.Select(point => new Mm2(point.X, point.Z))], widthMm, new Elevation(bottom));
 
