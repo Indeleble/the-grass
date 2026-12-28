@@ -18,7 +18,17 @@ namespace TheGrass.Game;
 /// <param name="Time">The real clock the steps are timed with.</param>
 /// <param name="Water">The solver of the water, such as that of the GPU (hydrology 029e); null for the CPU twin.</param>
 /// <param name="CloseRenderThread">Ends every wait of a step for the render thread; null if none waits.</param>
-public sealed record HostServices(IRealTimeSource Time, WaterSolverFactory? Water = null, Action? CloseRenderThread = null);
+/// <param name="Recording">Where the game is recorded; null for a game that is not.</param>
+public sealed record HostServices(
+    IRealTimeSource Time,
+    WaterSolverFactory? Water = null,
+    Action? CloseRenderThread = null,
+    RecordingPlace? Recording = null);
+
+/// <summary>Where the recording of a game goes (story montaje 046).</summary>
+/// <param name="Folder">Its absolute path; it is made if it does not exist.</param>
+/// <param name="Name">The name of the file without its extension; it sorts by age, as a date does.</param>
+public sealed record RecordingPlace(string Folder, string Name);
 
 /// <summary>
 /// A game as the host holds it: created and on the runner with a thread, with no step authorised, which is how it
@@ -44,6 +54,12 @@ public sealed class HostedGame : IDisposable
     }
 
     public GameSession Session { get; }
+
+    /// <summary>The file this game is recorded in; null if it is not recorded.</summary>
+    public string? RecordingPath { get; }
+
+    /// <summary>Why the game is not recorded, or no longer is; null if there is nothing to tell.</summary>
+    public string? RecordingFailure { get; }
 
     /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
     public LoadedContent Content { get; }

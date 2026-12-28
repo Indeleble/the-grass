@@ -1,0 +1,17 @@
+// The recording of each game that the developer replays with SimCli (montaje 046 and 047).
+// Presentation data: out of the content set and of its hash, as nothing of it changes a game.
+{
+  "$schema": "recording.schema.json",
+  "schema_version": 1,
+  "recording": [
+    {
+      "id": "default",
+
+      // How many recordings stay in the folder, the one of the game under way included.
+      "recordings_kept": 20,
+
+      // World steps between two lines of the water: 60 is one hour of the world with steps of one minute.
+      "water_report_interval_steps": 60,
+    },
+  ],
+}
