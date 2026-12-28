@@ -59,7 +59,6 @@ layout(set = 1, binding = 0, std430) restrict readonly buffer Coefficients
     float cell_side_metres;
     float units_per_cubic_metre;
     float cube_root_limit;
-    float shallower_sheet_weight;
 } k;
 
 // Per chunk: INPUTS (its chunk has an entry of the step, for substep 0) and OUTLETS (for every refresh).
@@ -142,34 +141,28 @@ int sheet_units(uint from, uint to)
     return max(bed[from] + water_now[from], bed[to] + water_now[to]) - max(bed[from], bed[to]);
 }
 
-// FaceMoves.Mixed: whole between sheets alike, a small part from a shallower one and nothing from a deeper one. A
-// sheet times the ratio fits an int: it would take one of 26 km not to.
-float mixed_flow(float own, float flow, int neighbour_units, int own_units)
+// FaceMoves.Counts: a neighbour with a sheet alike, or a shallower one for water that climbs. A sheet times the ratio
+// fits an int: it would take one of 26 km not to.
+bool counts(int neighbour_units, int own_units, bool climbs)
 {
-    if (neighbour_units > own_units * k.alike_sheet_ratio)
-    {
-        return own;
-    }
-
-    bool alike = neighbour_units * k.alike_sheet_ratio >= own_units;
-    return alike ? flow : own + k.shallower_sheet_weight * (flow - own);
+    return neighbour_units <= own_units * k.alike_sheet_ratio
+        && (climbs || neighbour_units * k.alike_sheet_ratio >= own_units);
 }
 
-// FaceMoves.NeighbourFlow: the mean old flow of the faces before and after this one, each as far as its sheet is
-// like the one of this face; at a border, its own.
-float neighbour_flow(uint cell, uint other, uint direction, int depth_units)
+// FaceMoves.NeighbourFlow: the mean old flow of the faces before and after this one, each if its sheet is like the
+// one of this face; if not, and at a border, its own. The rise is the one of the surface along the face.
+float neighbour_flow(uint cell, uint other, uint direction, int depth_units, int rise)
 {
     uint face = cell * 2u + direction;
     float own = flow_now[face];
     uint stride = direction == 0u ? 1u : uint(k.width);
     uint along = direction == 0u ? cell % uint(k.width) : cell / uint(k.width);
     uint span = direction == 0u ? uint(k.width) : uint(k.height);
-    precise float before = along > 0u
-        ? mixed_flow(own, flow_now[(cell - stride) * 2u + direction], sheet_units(cell - stride, cell), depth_units)
-        : own;
-    precise float after = along + 2u < span
-        ? mixed_flow(own, flow_now[other * 2u + direction], sheet_units(other, other + stride), depth_units)
-        : own;
+    bool climbs = own > 0.0 ? rise > 0 : own < 0.0 && rise < 0;
+    float before = along > 0u && counts(sheet_units(cell - stride, cell), depth_units, climbs)
+        ? flow_now[(cell - stride) * 2u + direction] : own;
+    float after = along + 2u < span && counts(sheet_units(other, other + stride), depth_units, climbs)
+        ? flow_now[other * 2u + direction] : own;
     return 0.5 * (before + after);
 }
 
@@ -194,7 +187,7 @@ void move_face(uint cell, uint other, uint direction)
     precise float depth = float(depth_units) * k.unit_depth_metres;
     precise float slope = float(surface_to - surface_from) * k.unit_depth_metres / k.cell_side_metres;
     float old_flow = flow_now[face];
-    precise float carried = k.theta * old_flow + (1.0 - k.theta) * neighbour_flow(cell, other, direction, depth_units);
+    precise float carried = k.theta * old_flow + (1.0 - k.theta) * neighbour_flow(cell, other, direction, depth_units, surface_to - surface_from);
     precise float driven = carried - k.gravity * depth * k.substep_seconds * slope;
     precise float friction = k.friction_factor * abs(old_flow) / (depth * depth * cube_root(depth));
     precise float flow = driven / (1.0 + friction);

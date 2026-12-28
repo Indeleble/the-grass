@@ -82,8 +82,8 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         return new FaceSide(bed[cell] + water, bed[cell], water);
     }
 
-    // The mean old flow of the faces before and after this one in the same direction, each as far as its sheet is like
-    // the one of this face; at a border, its own.
+    // The mean old flow of the faces before and after this one in the same direction, each if its sheet is like the one
+    // of this face; if not, and at a border, its own.
     private double NeighbourFlow(
         int cell, int direction, in FaceSide here, in FaceSide there, long depthUnits, WaterState current)
     {
@@ -92,37 +92,31 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         var stride = direction == East ? 1 : width;
         var along = direction == East ? cell % width : cell / width;
         var length = direction == East ? width : shape.HeightCells;
+        var climbs = Climbs(own, here, there);
 
         var before = own;
-        if (along > 0)
+        if (along > 0 && Counts(SurfaceFlux.DepthUnits(Side(cell - stride, current), here), depthUnits, climbs))
         {
-            var flow = current.FlowAt(new FaceIndex(((cell - stride) * 2) + direction));
-            before = Mixed(own, flow, SurfaceFlux.DepthUnits(Side(cell - stride, current), here), depthUnits);
+            before = current.FlowAt(new FaceIndex(((cell - stride) * 2) + direction));
         }
 
         var after = own;
-        if (along + 2 < length)
+        var other = cell + stride;
+        if (along + 2 < length && Counts(SurfaceFlux.DepthUnits(there, Side(other + stride, current)), depthUnits, climbs))
         {
-            var other = cell + stride;
-            var flow = current.FlowAt(new FaceIndex((other * 2) + direction));
-            after = Mixed(own, flow, SurfaceFlux.DepthUnits(there, Side(other + stride, current)), depthUnits);
+            after = current.FlowAt(new FaceIndex((other * 2) + direction));
         }
 
         return 0.5 * (before + after);
     }
 
-    // The flow of a neighbour face with the sheet neighbourUnits, seen from a face with the sheet ownUnits: whole
-    // between sheets alike, a small part from a shallower one and nothing from a deeper one.
-    private static double Mixed(double own, double flow, long neighbourUnits, long ownUnits)
-    {
-        const int Ratio = WaterKernelCoefficients.AlikeSheetRatio;
-        if (neighbourUnits > ownUnits * Ratio)
-        {
-            return own;
-        }
+    // Whether the water of a face runs against the slope of its surface, as in the slosh of a basin.
+    private static bool Climbs(double flow, in FaceSide from, in FaceSide to) =>
+        flow > 0 ? to.Surface > from.Surface : flow < 0 && from.Surface > to.Surface;
 
-        return neighbourUnits * Ratio >= ownUnits
-            ? flow
-            : own + (WaterKernelCoefficients.ShallowerSheetWeight * (flow - own));
-    }
+    // A deeper neighbour would push its water up the bank, and a shallower one would hold back a river at each of its
+    // turns. The shallower one does count for water that climbs: without that brake, a full basin sloshes over its lip.
+    private static bool Counts(long neighbourUnits, long ownUnits, bool climbs) =>
+        neighbourUnits <= ownUnits * WaterKernelCoefficients.AlikeSheetRatio
+        && (climbs || neighbourUnits * WaterKernelCoefficients.AlikeSheetRatio >= ownUnits);
 }

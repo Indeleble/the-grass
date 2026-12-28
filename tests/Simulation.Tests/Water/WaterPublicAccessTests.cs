@@ -167,7 +167,7 @@ public sealed class WaterPublicAccessTests
         using var valley = DamBreak();
         valley.Run(60);
 
-        Assert.Equal(3_588_398_183_567_961_285UL, Fingerprint(valley.State));
+        Assert.Equal(12_939_911_322_814_689_125UL, Fingerprint(valley.State));
     }
 
     // --- CA-HID042-4: the summarizer ---
