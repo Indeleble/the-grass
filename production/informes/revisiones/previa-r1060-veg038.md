@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-28 · **Revisor**: r1063-previa-r1060 (primera pasada, hasta `4b0bea356`) y r1066-repaso-r1060 (repaso de `4b0bea356..1446d797c`), solo lectura, Opus
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (`19440cf43`, `d55324a8f`, solo test y ficha): el hallazgo 3 queda cerrado como describe su sección; `VegetationSoakTests` 4 de 4 en Release según la sesión. Lo que sigue es el repaso anterior.
 
 Los dos hallazgos de la primera pasada están cerrados. El repaso abre uno menor (el 3), que es también la deuda: CA-40 necesita el verano sin río.
 
