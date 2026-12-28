@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
@@ -14,9 +15,50 @@ public readonly record struct DeckRamp(float StartM, float EndM);
 /// <param name="Deck">The ramp of a footbridge; null for what lies on the ground.</param>
 public sealed record RoadShape(ReadOnlyMemory<Mm2> Axis, int WidthMm, DeckRamp? Deck = null)
 {
-    /// <summary>The height the drawing lies at over a point of the plan, in metres.</summary>
-    public float HeightAt(Vector2 metres, Func<Vector2, float> groundHeightM) =>
-        Axis.IsEmpty ? 0 : groundHeightM(metres);
+    /// <summary>The height the drawing lies at over a point of the plan, in metres: that of the ground, or on a deck
+    /// that of its ramp at the nearest point of the axis (as <see cref="View.FootbridgeMesh"/> draws it).</summary>
+    public float HeightAt(Vector2 metres, Func<Vector2, float> groundHeightM)
+    {
+        ArgumentNullException.ThrowIfNull(groundHeightM);
+        if (Deck is not { } deck)
+        {
+            return groundHeightM(metres);
+        }
+
+        var (along, length) = DistancesOf(metres);
+
+        return length > 0 ? deck.StartM + ((deck.EndM - deck.StartM) * along / length) : deck.StartM;
+    }
+
+    // How far along the axis its nearest point to this one is, and how long the whole axis is.
+    private (float Along, float Length) DistancesOf(Vector2 metres)
+    {
+        var axis = Axis.Span;
+        var (along, length, nearest) = (0f, 0f, float.PositiveInfinity);
+        for (var index = 1; index < axis.Length; index++)
+        {
+            var from = PlanCut.MetresOf(axis[index - 1]);
+            var side = PlanCut.MetresOf(axis[index]) - from;
+            var sideM = side.Length();
+
+            // A repeated point leaves a side with no direction.
+            if (sideM <= 0)
+            {
+                continue;
+            }
+
+            var part = Math.Clamp(Vector2.Dot(metres - from, side) / (sideM * sideM), 0, 1);
+            var distance = Vector2.DistanceSquared(metres, from + (side * part));
+            if (distance < nearest)
+            {
+                (nearest, along) = (distance, length + (sideM * part));
+            }
+
+            length += sideM;
+        }
+
+        return (along, length);
+    }
 }
 
 /// <summary>What Edit draws over the roads, one list per look.</summary>
@@ -144,13 +186,26 @@ public sealed class RoadEditSight(RoadEditController edit, int? footbridgeTypeId
             return [.. sections.Select(ShapeOf)];
         }
 
-        Mm2[] at = [Network!.Node(selection.Id).Position];
+        var node = Network!.Node(selection.Id);
+        Mm2[] at = [node.Position];
+        var heightM = HeightM(node);
+        DeckRamp? deck = sections.Any(IsFootbridge) ? new DeckRamp(heightM, heightM) : null;
 
-        return [new(at, sections.Max(section => section.WidthMm))];
+        return [new(at, sections.Max(section => section.WidthMm), deck)];
     }
 
     private IReadOnlyList<RoadShape> ShapesOf(IReadOnlyList<long> ids) =>
         [.. ids.Where(_live.ContainsKey).Select(id => ShapeOf(_live[id]))];
 
-    private RoadShape ShapeOf(PublishedRoadSection section) => new(Network!.Axis(section.Id), section.WidthMm);
+    private RoadShape ShapeOf(PublishedRoadSection section) =>
+        new(Network!.Axis(section.Id), section.WidthMm, DeckOf(section));
+
+    private DeckRamp? DeckOf(PublishedRoadSection section) => IsFootbridge(section)
+        ? new DeckRamp(HeightM(Network!.Node(section.Start)), HeightM(Network.Node(section.End)))
+        : null;
+
+    private bool IsFootbridge(PublishedRoadSection section) => section.TypeId == _footbridgeTypeId;
+
+    private static float HeightM(PublishedRoadNode node) =>
+        node.HeightTenthMm / TerrainHeightSampler.ElevationUnitsPerMetre;
 }

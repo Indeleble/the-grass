@@ -30,8 +30,18 @@ public sealed class RoadShapePieces(GridShape shape)
         return builder.ToSet();
     }
 
-    /// <summary>The shapes that are drawn as one mesh.</summary>
-    public static IReadOnlyList<IReadOnlyList<RoadShape>> BySurface(IReadOnlyList<RoadShape> shapes) => [shapes];
+    /// <summary>The shapes that are drawn as one mesh: all those on the ground, which share their border where they
+    /// meet, and each deck on its own, with heights of its own.</summary>
+    public static IReadOnlyList<IReadOnlyList<RoadShape>> BySurface(IReadOnlyList<RoadShape> shapes)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        RoadShape[] ground = [.. shapes.Where(shape => shape.Deck is null)];
+        IEnumerable<IReadOnlyList<RoadShape>> decks = shapes
+            .Where(shape => shape.Deck is not null)
+            .Select(shape => new[] { shape });
+
+        return ground.Length == 0 ? [.. decks] : [ground, .. decks];
+    }
 
     /// <summary>Where the text of a shape goes: the middle of its axis, in metres of the map.</summary>
     public static Vector2 MiddleOf(RoadShape shape)

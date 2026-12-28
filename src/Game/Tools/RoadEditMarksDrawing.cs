@@ -196,7 +196,9 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private IReadOnlyList<RoadShape> _drawn = [];
 
         // Kept for a new scale: only the widths and the height change with it, not the triangles.
-        private PlanMesh _pieces = PlanMesh.Empty;
+        private (PlanMesh Mesh, RoadShape Surface)[] _pieces = [];
+        // Of the mesh being built.
+        private RoadShape? _surface;
         private bool _textVisible;
         private double _scale = 1;
 
@@ -235,7 +237,10 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
 
             _drawn = shapes;
-            _pieces = PiecesMesh();
+            _pieces =
+            [
+                .. RoadShapePieces.BySurface(shapes).Select(surface => (MeshOf(surface), surface[0])),
+            ];
             BuildMesh();
             PlaceTexts();
         }
@@ -258,9 +263,9 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         }
 
         // A look with no fill draws only the border, so nothing is refined inside its pieces.
-        private PlanMesh PiecesMesh()
+        private PlanMesh MeshOf(IReadOnlyList<RoadShape> shapes)
         {
-            var pieces = _setup.Pieces.Of(_drawn);
+            var pieces = _setup.Pieces.Of(shapes);
             return _fill is null ? PlanPieceMesh.EarsOnly(pieces, _maxEdgeMm) : PlanPieceMesh.Of(pieces, _maxEdgeMm);
         }
 
@@ -271,12 +276,16 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             // ground. The fill goes at their height, or from a slanted camera the outline would show on one side only.
             // With no outline nothing is rebuilt on a new scale, so the height is the fixed one.
             var liftM = (float)(LiftOverGroundM * (_outlines.Length > 0 ? _scale : 1));
-            foreach (var part in _pieces.Parts)
+            foreach (var (mesh, surface) in _pieces)
             {
-                DrawFill(_pieces, part.Triangles, liftM);
-                foreach (var (widthM, material) in _outlines)
+                _surface = surface;
+                foreach (var part in mesh.Parts)
                 {
-                    DrawOutline(_pieces, part.BorderLines, (float)(widthM * _scale), liftM, material);
+                    DrawFill(mesh, part.Triangles, liftM);
+                    foreach (var (widthM, material) in _outlines)
+                    {
+                        DrawOutline(mesh, part.BorderLines, (float)(widthM * _scale), liftM, material);
+                    }
                 }
             }
         }
@@ -344,11 +353,15 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private void AddVertex(Vector2 metres, float liftM)
         {
             _mesh.SurfaceSetUV(metres / (float)_setup.Look.PatternTileM);
-            _mesh.SurfaceAddVertex(OnGround(metres, liftM));
+            _mesh.SurfaceAddVertex(Over(_surface!, metres, liftM));
         }
 
-        private Vector3 OnGround(Vector2 metres, float liftM) =>
-            new(metres.X, _setup.Ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + liftM, metres.Y);
+        // On the ground, or on the deck of a footbridge, which would hide what lies under it.
+        private Vector3 Over(RoadShape shape, Vector2 metres, float liftM) =>
+            new(metres.X, shape.HeightAt(new(metres.X, metres.Y), GroundHeightM) + liftM, metres.Y);
+
+        private float GroundHeightM(System.Numerics.Vector2 metres) =>
+            _setup.Ground.HeightAt(new WorldPoint(metres.X, metres.Y));
 
         // The labels are kept for the next list, which may be longer or shorter.
         private void PlaceTexts()
@@ -367,7 +380,8 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
                 }
 
                 var middle = RoadShapePieces.MiddleOf(_drawn[index]);
-                _labels[index].Position = OnGround(new Vector2(middle.X, middle.Y), (float)_setup.Look.LabelLiftM);
+                _labels[index].Position = Over(
+                    _drawn[index], new Vector2(middle.X, middle.Y), (float)_setup.Look.LabelLiftM);
             }
 
             ShowTexts();
