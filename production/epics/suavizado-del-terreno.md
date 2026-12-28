@@ -28,8 +28,8 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 |---|---|---|---|---|---|
 | 001 | [El encargo guarda la forma](../stories/suavizado-del-terreno/historia-001-el-encargo-guarda-la-forma.md) | Core | Lógica | Implementada | — |
 | 002 | [El plano rellena la forma y se publica](../stories/suavizado-del-terreno/historia-002-el-plano-rellena-la-forma-y-se-publica.md) | Core | Lógica | Implementada | 001 |
-| 003 | [Campo de lo excavado](../stories/suavizado-del-terreno/historia-003-campo-de-lo-excavado.md) | Presentation | Lógica | Lista | 002 |
-| 004 | [El suelo sin excavar](../stories/suavizado-del-terreno/historia-004-suelo-sin-excavar.md) | Presentation | Lógica | Lista | 003 |
+| 003 | [Campo de lo excavado](../stories/suavizado-del-terreno/historia-003-campo-de-lo-excavado.md) | Presentation | Lógica | Implementada | 002 |
+| 004 | [El suelo sin excavar](../stories/suavizado-del-terreno/historia-004-suelo-sin-excavar.md) | Presentation | Lógica | Implementada | 003 |
 
 Sin ficha todavía:
 
