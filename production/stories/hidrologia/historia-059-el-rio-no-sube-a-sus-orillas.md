@@ -158,7 +158,7 @@ Documentos (principal, modo admin): los de «Texto propuesto».
 - Huellas renovadas: `CpuWaterSolverGoldenTests.ExpectedHash` (`0x1D30_8E37_73A0_9F79`) y la de `WaterPublicAccessTests` (`8_093_291_722_618_942_993`).
 
 ## Hash y soak
-Cambia todo el soak: renovar las líneas base necesita el OK del usuario y no se han tocado. Semilla 1 con río: día 1 12:00 `d0dd847bbbbb5eac` → `b51f042d117a7f13`; día 1 24:00, `6afe0a3b8f8d1725`. Sin soak.
+Cambia todo el soak: renovar las líneas base necesita el OK del usuario y no se han tocado. Semilla 1 con río: día 1 12:00 `d0dd847bbbbb5eac` → `b51f042d117a7f13`; día 1 24:00, `6afe0a3b8f8d1725`. Repetido con `main` fusionada y el umbral de dibujo: los mismos valores. El soak lo pasa la principal.
 
 ## Revisión de código
 2026-12-28, autorrevisión de la sesión: sin hallazgos abiertos conocidos. **Falta la revisión independiente previa a la integración.**
