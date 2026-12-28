@@ -1,6 +1,5 @@
 using System;
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Water;
 
