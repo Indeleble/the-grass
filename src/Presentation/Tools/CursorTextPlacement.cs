@@ -10,7 +10,8 @@ public readonly record struct ScreenRect(float Left, float Top, float Right, flo
     /// The text of an announcement widened to take in its icon (rule 11), a square centred on the mark, left of the
     /// text. Only in width: the icon fits in the height of the text.
     /// </summary>
-    public ScreenRect WithIcon(float markX, float iconSidePx) => this;
+    public ScreenRect WithIcon(float markX, float iconSidePx) =>
+        this with { Left = Math.Min(Left, markX - (iconSidePx / 2)) };
 }
 
 /// <summary>

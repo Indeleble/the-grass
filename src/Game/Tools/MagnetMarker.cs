@@ -95,8 +95,8 @@ public partial class MagnetMarker : Node3D
     /// <summary>The language changed: the same mark in the new texts.</summary>
     public void Retext() => ShowText(_shown?.Announcement);
 
-    /// <summary>Where the text of the announcement is drawn, in pixels of the window; null while none is.</summary>
-    public ScreenRect? TextOnScreen()
+    /// <summary>Where the announcement, text and icon, is drawn, in pixels of the window; null while none is.</summary>
+    public ScreenRect? AnnouncementOnScreen()
     {
         var camera = GetViewport().GetCamera3D();
         if (!IsVisibleInTree() || _textSize == Vector2.Zero || camera.IsPositionBehind(_label.GlobalPosition))
@@ -104,14 +104,14 @@ public partial class MagnetMarker : Node3D
             return null;
         }
 
-        // With a fixed size, a unit of the label covers the same pixels at any distance: those it would cover at 1 m.
-        var pixels = (float)(_look.LabelPixelSizeRatio * GetViewport().GetVisibleRect().Size.Y
-            / (2 * Math.Tan(Mathf.DegToRad(camera.Fov) / 2)));
+        // With a fixed size, a unit of the mark covers the same pixels at any distance: those it would cover at 1 m.
+        var unit = (float)(GetViewport().GetVisibleRect().Size.Y / (2 * Math.Tan(Mathf.DegToRad(camera.Fov) / 2)));
+        var pixels = (float)_look.LabelPixelSizeRatio * unit;
         var anchor = camera.UnprojectPosition(_label.GlobalPosition);
         // The text starts at its offset, centred in height on the point; the outline sticks out of it.
         var from = anchor + (new Vector2(_look.LabelOffsetPx - _look.LabelOutlinePx, -(_textSize.Y / 2) - _look.LabelOutlinePx) * pixels);
         var to = anchor + (new Vector2(_look.LabelOffsetPx + _textSize.X + _look.LabelOutlinePx, (_textSize.Y / 2) + _look.LabelOutlinePx) * pixels);
-        return new ScreenRect(from.X, from.Y, to.X, to.Y);
+        return new ScreenRect(from.X, from.Y, to.X, to.Y).WithIcon(anchor.X, (float)_look.IconSizeRatio * unit);
     }
 
     private void DrawRing(Vector2 centre, double? radiusM)
