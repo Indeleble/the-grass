@@ -1,0 +1,139 @@
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: ¿funcionan los bordes según la línea dibujada sobre Terrain3D, y a qué coste? / Fecha: 2026-12-28
+// Inserted by Main.cs before vertex() of the game's terrain shader. One tile per view chunk that has something dug, the
+// same scheme as the road tiles: samples on the corners, read one by one. r: signed distance in metres to the edge of the
+// drawn shape (negative inside); g: height of its bottom.
+uniform highp sampler2DArray dug_layers : filter_nearest, repeat_disable;
+uniform highp sampler2D dug_index : filter_nearest, repeat_disable;
+uniform highp sampler2D dug_water : filter_nearest, repeat_disable; // the solver's texture: r level, g depth
+uniform float dug_chunk_side_m = 32.0;
+uniform float dug_sample_m = 0.5;
+uniform float dug_margin_m = 6.0;
+uniform float dug_slope = 1.0;
+uniform float dug_toe_m = 0.3;
+uniform float dug_cell_m = 2.0;
+uniform float dug_min_depth_m = 0.01;
+uniform float dug_fade_depth_m = 0.05;
+uniform float dug_deep_m = 1.5;
+uniform vec3 dug_colour : source_color = vec3(0.36, 0.29, 0.2);
+uniform vec3 dug_shallow : source_color;
+uniform vec3 dug_deep : source_color;
+uniform float dug_shallow_opacity = 0.45;
+uniform float dug_deep_opacity = 0.9;
+
+// distance, bottom, gradient of the distance; the margin where there is no tile.
+vec4 dug_field(vec2 world) {
+	vec4 none = vec4(dug_margin_m, 0.0, 0.0, 0.0);
+	ivec2 chunk = ivec2(floor(world / dug_chunk_side_m));
+	if (any(lessThan(chunk, ivec2(0))) || any(greaterThanEqual(chunk, textureSize(dug_index, 0)))) {
+		return none;
+	}
+	int layer = int(texelFetch(dug_index, chunk, 0).r + 0.5) - 1;
+	if (layer < 0) {
+		return none;
+	}
+	vec2 local = (world - vec2(chunk) * dug_chunk_side_m) / dug_sample_m;
+	ivec2 corner = clamp(ivec2(floor(local)), ivec2(0), ivec2(textureSize(dug_layers, 0).x - 2));
+	vec2 f = clamp(local - vec2(corner), vec2(0.0), vec2(1.0));
+	vec2 s00 = texelFetch(dug_layers, ivec3(corner, layer), 0).rg;
+	vec2 s10 = texelFetch(dug_layers, ivec3(corner + ivec2(1, 0), layer), 0).rg;
+	vec2 s01 = texelFetch(dug_layers, ivec3(corner + ivec2(0, 1), layer), 0).rg;
+	vec2 s11 = texelFetch(dug_layers, ivec3(corner + ivec2(1, 1), layer), 0).rg;
+	vec2 value = mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+	vec2 gradient = vec2(mix(s10.x - s00.x, s11.x - s01.x, f.y), mix(s01.x - s00.x, s11.x - s10.x, f.x)) / dug_sample_m;
+	return vec4(value, gradient);
+}
+
+// Bottom, then a straight bank up from its toe.
+float dug_height(vec4 field) {
+	return field.x >= dug_margin_m - 0.01 ? 1e6 : field.y + max(0.0, field.x + dug_toe_m) * dug_slope;
+}
+
+// Level of the water around a point from the wet cells only, so that it reaches past the staircase of the cells. y: 0 dry.
+vec2 dug_level(vec2 world) {
+	vec2 p = world / dug_cell_m - 0.5;
+	ivec2 centre = ivec2(floor(p + 0.5));
+	vec2 t = p - vec2(centre);
+	vec3 across = vec3(0.5 * (0.5 - t.x) * (0.5 - t.x), 0.75 - t.x * t.x, 0.5 * (0.5 + t.x) * (0.5 + t.x)) + 0.001;
+	vec3 down = vec3(0.5 * (0.5 - t.y) * (0.5 - t.y), 0.75 - t.y * t.y, 0.5 * (0.5 + t.y) * (0.5 + t.y)) + 0.001;
+	ivec2 last = textureSize(dug_water, 0) - 1;
+	vec2 sum = vec2(0.0);
+	for (int row = 0; row < 3; row++) {
+		for (int column = 0; column < 3; column++) {
+			vec2 s = texelFetch(dug_water, clamp(centre + ivec2(column - 1, row - 1), ivec2(0), last), 0).rg;
+			float w = s.g >= dug_min_depth_m ? across[column] * down[row] : 0.0;
+			sum += vec2(s.r, 1.0) * w;
+		}
+	}
+	return sum.y > 0.0 ? vec2(sum.x / sum.y, 1.0) : vec2(0.0);
+}
+
+// Changes colour, normal (world) and depth of the pixel where the ground is dug. `at` enters as the point of the undug
+// ground and leaves as the point seen.
+void dug_paint(inout vec3 at, vec3 ray, float pixel_m, inout vec3 colour, inout vec3 normal) {
+	vec4 field = dug_field(at.xz);
+	if (field.x >= dug_margin_m - 0.01) {
+		return;
+	}
+	float lid = at.y;
+	vec2 land_slope = -normal.xz / max(normal.y, 0.2);
+	vec2 start = at.xz;
+	float ground = dug_height(field);
+	if (ground >= lid) {
+		return;
+	}
+#ifdef SHEET_WATER
+	vec2 water = vec2(0.0); // the sheet draws all the water
+#else
+	vec2 water = dug_level(start);
+#endif
+	// Under the water of the sheet the bed is the river's.
+	if (water.y > 0.0 && water.x >= lid) {
+		return;
+	}
+#ifdef RELIEF
+	// Down the ray to the bank or the bottom. The bank is a cone of slope dug_slope at most, so a step of
+	// gap / (fall + slope x advance) never goes through it.
+	float fall = max(-ray.y, 0.02);
+	float closing = fall + (dug_slope + length(land_slope)) * length(ray.xz);
+	vec3 wet = at;
+	for (int i = 0; i < RELIEF; i++) {
+		float land = lid + dot(land_slope, at.xz - start);
+		float gap = at.y - min(ground, land);
+		if (gap < 0.01) {
+			break;
+		}
+		at += ray * (gap / closing);
+		field = dug_field(at.xz);
+		ground = dug_height(field);
+	}
+	if (water.y > 0.0 && water.x < lid && at.y < water.x) {
+		wet = vec3(start.x, lid, start.y) + ray * ((lid - water.x) / fall);
+		water = dug_level(wet.xz);
+		field = dug_field(wet.xz);
+		ground = dug_height(field);
+		at = wet;
+	}
+	float land_here = lid + dot(land_slope, at.xz - start);
+#else
+	float land_here = lid;
+#endif
+	if (ground < land_here) {
+		bool bank = field.x > -dug_toe_m;
+		normal = bank ? normalize(vec3(-field.z * dug_slope, 1.0, -field.w * dug_slope)) : vec3(0.0, 1.0, 0.0);
+		// One pixel of soft lip.
+		float soft = clamp((land_here - ground) / max(pixel_m, 0.02), 0.0, 1.0);
+		colour = mix(colour, dug_colour, soft);
+	}
+	// Over the undug ground the water is the sheet's.
+	if (water.y > 0.0 && water.x < lid) {
+		float depth = water.x - ground;
+		if (depth > dug_min_depth_m) {
+			float shore = clamp((depth - dug_min_depth_m) / dug_fade_depth_m, 0.0, 1.0);
+			float deep = clamp(depth / dug_deep_m, 0.0, 1.0);
+			float opacity = mix(dug_shallow_opacity, dug_deep_opacity, deep) * shore;
+			colour = mix(colour, mix(dug_shallow, dug_deep, deep), opacity);
+			normal = normalize(mix(normal, vec3(0.0, 1.0, 0.0), opacity));
+		}
+	}
+}
+
