@@ -92,6 +92,27 @@ public class TrenchSightWallTests
             drawing.Pieces.Vertices.Max(vertex => Math.Abs(vertex.Z - 5_000)));
     }
 
+    // Finding Z1: the flat band of a wall and its ghost are laid on the ground as those of a trench.
+    [Fact]
+    public void AfterTheGroundChanges_TheBandAndTheGhostOfAWall_AreGivenAgain()
+    {
+        Trace();
+        _plan.PlacePoint(5, 12);
+        var cursor = new Vector3(11f, 0f, 12f);
+        _sight.TakeGhost(cursor);
+        var drawn = _sight.TakeDrawing()!;
+
+        _sight.GroundChanged();
+
+        var ghost = _sight.TakeGhost(cursor);
+        var again = _sight.TakeDrawing();
+
+        Assert.NotNull(ghost);
+        Assert.NotEmpty(ghost.Pieces);
+        Assert.NotNull(again);
+        Assert.NotSame(drawn.Pieces, again.Pieces);
+    }
+
     private void Trace()
     {
         _plan.PlacePoint(5, 5);

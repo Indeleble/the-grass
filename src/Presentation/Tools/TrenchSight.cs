@@ -46,6 +46,7 @@ public sealed class TrenchSight(
     private readonly TrenchMarks _marks = new(shape);
     private PreviewResult? _result;
     private bool _stale = true;
+    private bool _ghostStale;
     private (int Version, bool Pending) _drawn = (-1, false);
     private (int Version, Mm2? Cursor, PlanMarkClass Class)? _drawnGhost;
     private (int WidthMm, int Depth, string Text)? _size;
@@ -136,6 +137,13 @@ public sealed class TrenchSight(
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _size, _level, _height) = (true, null, null, null);
 
+    /// <summary>The ground has changed: the plan and the ghost have to be given again, to be laid on it anew.</summary>
+    public void GroundChanged()
+    {
+        (_stale, _ghostStale) = (true, true);
+        _marks.Forget();
+    }
+
     /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right.</summary>
     public TrenchDrawing? TakeDrawing()
     {
@@ -187,12 +195,13 @@ public sealed class TrenchSight(
     {
         var fills = Fills;
         var wanted = WantedGhost(ground, fills);
-        if (wanted == _drawnGhost)
+        var stale = _ghostStale && wanted is not null;
+        if (!stale && wanted == _drawnGhost)
         {
             return null;
         }
 
-        _drawnGhost = wanted;
+        (_ghostStale, _drawnGhost) = (false, wanted);
         var pieces = wanted is { } ghost ? GhostTo(ghost.Cursor, ghost.Class) : PlanPieceSet.Empty;
         var ofArea = fills && !pieces.Pieces.IsEmpty;
         (_stale, _ghostOfArea) = (_stale || ofArea != _ghostOfArea, ofArea);
