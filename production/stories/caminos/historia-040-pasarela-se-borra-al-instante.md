@@ -15,14 +15,19 @@
 - [x] Guardar, cargar y continuar da el mismo hash. (`ADeletedFootbridge_SavedLoadedAndContinued_GivesTheSameHash`)
 - [x] Desmantelar un camino que no es pasarela se comporta como antes. (`EditRoadTests`, `DeleteSegmentsTests`, `RoadEditMarksTests` anteriores, en verde)
 
-## Archivos (7; la ficha preveía hasta 4)
+## Archivos (10; la ficha preveía hasta 4)
 - `src/Simulation/Roads/EditRoadHandlers.cs`: `CanEnd` deja de excluir la pasarela terminada.
 - `src/Simulation/Roads/DeleteSegmentsHandler.cs`: llamada a `CanEnd`, que ya no pide las reglas.
 - `src/Presentation/Tools/RoadEditMarks.cs`: ya no excluye la pasarela.
 - `src/Presentation/Tools/RoadEditController.cs`, `src/Game/Valley/ValleyTools.cs`: una línea cada uno, quitar el parámetro que quedaba sin uso (con él, el build falla).
 - `data/locale/en/tools.po`, `data/locale/es/tools.po`: el motivo de rechazo ya no nombra la pasarela.
 
-[PREGUNTA: aplicada la recomendada — son 7 archivos, uno más que el tope de 6; los cambios de más son mecánicos (un parámetro muerto) y no se parte la historia]
+Añadidos por la revisión (M1: la marca quedaba bajo el tablero), admitidos por encima del tope:
+- `src/Presentation/Tools/RoadEditSight.cs`: cada pieza de una pasarela lleva las alturas de su tablero y sabe a qué altura va cada punto.
+- `src/Presentation/Tools/RoadShapePieces.cs`: separa lo que va en el suelo de cada tablero.
+- `src/Game/Tools/RoadEditMarksDrawing.cs`: marca, resaltado, selección, cola y textos siguen esa altura.
+
+[PREGUNTA: aplicada la recomendada — son 10 archivos, sobre el tope de 6; 4 son mecánicos (parámetro muerto y textos) y 3 son el arreglo de la revisión; no se parte la historia]
 
 ## Dependencias
 038 integrada. Comparte `EditRoadHandlers.cs` con la 035.
@@ -50,13 +55,25 @@ dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~RoadEdit"
 - Después, `c3269215d` solo quita `using` sin uso de dos archivos de test: sus clases, 66 en verde.
 - SimCli semilla 1, 1 día, con río: día 1 12:00 `b51f042d117a7f13` y 24:00 `6afe0a3b8f8d1725`, sin cambios. El soak lo pasa la principal.
 
-**Captura**: NO VERIFICADA, pendiente. Qué mirar: en el valle, poner una pasarela, marcarla con la herramienta de borrar (se resalta como borrable), confirmar y comprobar que desaparecen tablero y pilares.
+**Arreglos de la revisión** (`previa-r1090-pasarela-borrar.md`), con su fallo inicial:
+```
+dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~RoadShape|FullyQualifiedName~RoadEditSight"   (14 fallos, 22 en verde)
+  RoadShapeSurfaceTests.ADiscOverANodeOfADeck_IsLevelAtItsHeight: Expected: 5, Actual: 3
+  RoadEditSightTests.WhatIsHighlightedSelectedMarkedOrQueuedOfAFootbridge_…: Expected: DeckRamp { StartM = 2, EndM = 3 }, Actual: null
+```
+- M1 y la deuda del resaltado y la selección: arregladas (`RoadShapeSurfaceTests`, `RoadEditSightTests`; el dibujo en sí se ve en la captura).
+- m1: `ADeletedFootbridgeWithPathsAtItsNode_…` (cobertura de un comportamiento ya correcto, en verde desde que se escribe).
+- m2: quitados los parámetros que no distinguían nada.
+- m3: esta ficha y la cita de la 010d; la fila de `edicion-de-caminos.md` la cambia la principal.
+- Verde final (2026-12-28): `dotnet build` sin warnings; rápidas: Presentation 3.559, Simulation 11.245 y 1 omitida. Sin cambios en `src/Simulation` desde las lentas y el hash de arriba: no se repiten.
+
+**Captura**: NO VERIFICADA, pendiente. Qué mirar: en el valle, poner una pasarela, marcarla con la herramienta de borrar con la cámara alta y también inclinada (las rayas van sobre el tablero, siguiendo su rampa), confirmar y comprobar que desaparecen tablero y pilares. El resaltado y la selección, igual sobre el tablero.
 
 **Cambios en tests anteriores**: `DeleteSegmentsTests` pierde los casos `Footbridge` y `FootbridgeBeingReplaced` (ya se pueden borrar); los tests de Edit que usaban una pasarela terminada como «no borrable» usan ahora un tramo en desmontaje; `DeleteSegment_OfAFinishedFootbridge_IsRejectedAndNothingChanges` se sustituye por `DeletingOrDismantling_AFinishedFootbridge_DismantlesIt`.
 
 **Deuda** (`comprobar-deuda.ps1`): TD-465 (misma `EditRoadHandlers.cs`) sigue en caminos 035, que la recoge; las filas muertas de la pasarela borrada son el mismo caso.
 
-**Desviación de la especificación**: las reglas 9 y 11 piden desmantelar la pasarela como obra y recuperar su madera. En el MVP se borra al instante y nada consume materiales (usuario, 2026-12-28).
+**Desviación de la especificación**: las reglas 9 y 11 piden desmantelar la pasarela como obra y recuperar su madera. En el MVP se borra al instante y nada consume materiales (usuario, 2026-12-28). Con ella quedan sin cumplir, hasta que las obras tengan duración, el paso «Construido → Desmantelando» de `interfaz/herramientas-de-trazado/especificacion.md` (línea 432) y su CA-48q; la obra pendiente está en la fila de pasarelas de `production/epics/edicion-de-caminos.md`.
 
 ## Revisión de código
-Autorrevisión del diff en el commit `8433c9f2e`: sin hallazgos. La revisión independiente (rama con `src/Simulation`) está pendiente.
+Autorrevisión del diff en el commit `8433c9f2e`: sin hallazgos. Revisión independiente `r1092` (sobre `a3ae77241`): CON DEFECTOS (M1, m1-m3 y una deuda), arreglados arriba; falta el repaso del revisor.
