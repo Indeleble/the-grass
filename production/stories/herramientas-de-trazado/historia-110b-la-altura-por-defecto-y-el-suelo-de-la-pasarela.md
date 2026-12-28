@@ -9,7 +9,7 @@
 ## Criterios de aceptación
 - [x] La altura por defecto de los extremos de una pasarela es 0,5 m y está en `data/game/tools/drawing.jsonc`, con esquema de 0 a 3 m (3 m es la menor `altura_pilar_max_m` permitida). Test antes.
 - [x] Un plano al que se le da el suelo en metros pone cada extremo a esa altura en sus unidades. Test antes.
-- [x] En el valle, un trazo empezado con la subherramienta Pasarela es de pasarela, con ese valor y el suelo del relieve dibujado.
+- [ ] En el valle, un trazo empezado con la subherramienta Pasarela es de pasarela, con ese valor y el suelo del relieve dibujado. **Cableado hecho, sin ver en el juego:** la subherramienta aún no coloca puntos; se comprueba en la captura de la 111.
 
 ## Archivos (5)
 `data/game/tools/drawing.jsonc`, `drawing.schema.json`, `src/Content/DrawingToolBinding.cs`, `src/Presentation/Tools/PlanStroke.cs`, `src/Game/Valley/ValleyTools.cs`.

@@ -46,8 +46,9 @@ FootbridgeStrokeTests.WithoutFootbridgeRules_...                     Assert.Sing
 RoadPlanControllerTests.AFootbridgeStroke_IsAskedAndConfirmed...     Expected: (1, 1200, 5100) Actual: (0, 1500, 0)
 PlanGhostTests.TheGhostOfAFootbridge_IsAssembledWithItsType          Expected: 1 Actual: 0
 ```
+Segundo ciclo (las piezas): `ThePiecesOfAFootbridge_AreCutWithoutAskingTheGround` fallaba con `Expected: null Actual: "The ground is of the view."`.
+
 **Verde final** (2026-12-28): `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3527 de 3527; Simulation 11236 y 1 fallo (la lista de arquitectura), corregido y repetidas sus 61 en verde. Lentas en Release: `Content` 381 de 381, `Tools` 5 de 5. Build sin warnings y `dotnet format` limpio. Sin lentas de `SimCli`/`Session` ni hash: no cambia la simulación ni datos del hash.
-Un segundo fallo, visto al repasar: `ThePiecesOfAFootbridge_AreCutWithoutAskingTheGround` daba `"The ground is of the view."` antes del arreglo.
 
 ## Revisión de código
 Repaso de la propia sesión (no es la independiente, que queda pendiente), sobre el diff de la 110 y la 110b.
