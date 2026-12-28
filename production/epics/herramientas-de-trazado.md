@@ -101,6 +101,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Lista | 110 |
 | 155 | [La pasarela se ve en 3D antes de confirmar](../stories/herramientas-de-trazado/historia-155-la-pasarela-en-3d-antes-de-confirmar.md) | Presentation | Visual | Bloqueada (111) | 111 |
 | 156 | [Elegir la altura de cada extremo de la pasarela](../stories/herramientas-de-trazado/historia-156-la-altura-de-cada-extremo-de-la-pasarela.md) | Presentation | UI | Bloqueada (111) | 111 |
+| 157 | [Demoler un muro al instante desde el valle](../stories/herramientas-de-trazado/historia-157-demoler-un-muro-al-instante.md) | Presentation | Integración | Lista | 088d4b |
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Implementada | 079b |
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | — |
 | 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |
