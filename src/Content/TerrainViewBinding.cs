@@ -30,6 +30,7 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="RoadNoiseWavelengthMm">The wavelength of the noise of the edge and of the earth.</param>
 /// <param name="RoadSurfaceVariationFraction">How much the tone of the earth of a road varies.</param>
 /// <param name="Grass">How the grass is painted on the terrain.</param>
+/// <param name="Footbridge">How the footbridges are drawn.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -50,7 +51,14 @@ public sealed record TerrainView(
     int RoadEdgeNoiseMm,
     int RoadNoiseWavelengthMm,
     double RoadSurfaceVariationFraction,
-    GrassView Grass);
+    GrassView Grass,
+    FootbridgeView Footbridge);
+
+/// <summary>How a footbridge is drawn.</summary>
+/// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
+/// <param name="PierSideMm">The side of the square of a pillar.</param>
+/// <param name="Colour">The colour of its wood.</param>
+public sealed record FootbridgeView(int DeckThicknessMm, int PierSideMm, TerrainColour Colour);
 
 /// <summary>A point of the curve from the green cover of a cell to the strength of its colour.</summary>
 /// <param name="HFraction">The green cover of the cell, h.</param>
@@ -184,7 +192,8 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "road_edge_noise_mm"),
             IntegerOf(entry.Value, "road_noise_wavelength_mm"),
             FractionOf(entry.Value, "road_surface_variation_fraction"),
-            GrassOf(entry.Value));
+            GrassOf(entry.Value),
+            new FootbridgeView(0, 0, default));
     }
 
     private static GrassView GrassOf(JsonObject values) => new(

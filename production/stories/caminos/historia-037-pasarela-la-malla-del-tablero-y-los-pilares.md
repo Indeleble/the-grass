@@ -1,7 +1,7 @@
 # Historia 037: Pasarela: la malla del tablero y de los pilares
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1080-pasarela-obra
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: la «historia de la malla» que faltaba (`plan-mvp-2026-12-24.md`, punto 10).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 y «Requisitos visuales» · **ADR**: ADR-0017 (aprobado)
@@ -23,7 +23,10 @@ Sin barandilla ni textura; tablero de 0,15 m, pilar de 0,2 m, color madera. Solo
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con solo las firmas):
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~FootbridgeMeshTests" -m:1`: fallan todos, `NotImplementedException` en `FootbridgeMesh.Of`.
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainViewFootbridgeTests" -m:1`: 8 de 8; `Assert.Equal() ... Actual: FootbridgeView { DeckThicknessMm = 0, PierSideMm = 0, ... }` y `Assert.Throws() Failure: No exception was thrown`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
