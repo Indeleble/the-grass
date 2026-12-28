@@ -28,11 +28,11 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 |---|---|---|---|---|---|
 | 001 | [El encargo guarda la forma](../stories/suavizado-del-terreno/historia-001-el-encargo-guarda-la-forma.md) | Core | Lógica | Implementada | — |
 | 002 | [El plano rellena la forma y se publica](../stories/suavizado-del-terreno/historia-002-el-plano-rellena-la-forma-y-se-publica.md) | Core | Lógica | Implementada | 001 |
+| 003 | [Campo de lo excavado](../stories/suavizado-del-terreno/historia-003-campo-de-lo-excavado.md) | Presentation | Lógica | Lista | 002 |
+| 004 | [El suelo sin excavar](../stories/suavizado-del-terreno/historia-004-suelo-sin-excavar.md) | Presentation | Lógica | Lista | 003 |
 
 Sin ficha todavía:
 
-- 003 · Campo de lo excavado por teselas (depende de: 002)
-- 004 · Suelo sin excavar: altura, color y hierba (depende de: 003)
 - 005 · Datos de aspecto: talud, pie, muestra y margen (depende de: —)
 - 006 · El terreno talla la zanja por píxel (depende de: 004, 005)
 - 007 · La lámina sigue la forma, montaje y medida de GPU (depende de: 006)
