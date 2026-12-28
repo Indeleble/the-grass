@@ -70,6 +70,15 @@ public sealed class HostedGame : IDisposable
     /// <summary>Why the game or its water is not recorded, or no longer is; null if there is nothing to tell.</summary>
     public string? RecordingFailure => _recordingRefusal ?? _recording?.Failure ?? _waterLog?.Failure;
 
+    /// <summary>Why the water of a recorded game is not written beside it, or no longer is; null while it is.</summary>
+    public string? WaterLogFailure { get; }
+
+    /// <summary>
+    /// The next failure of the recording or of its water that has not been told yet, worded for the log; null, as
+    /// nearly always, if there is none. Cheap enough to ask every frame.
+    /// </summary>
+    public string? TakeRecordingWarning() => WaterLogFailure;
+
     /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
     public LoadedContent Content { get; }
 

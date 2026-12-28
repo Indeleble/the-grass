@@ -31,6 +31,8 @@ public sealed class HostedRecordingTests : IDisposable
 
         Assert.Equal(Path.Combine(_folder.FullName, "recordings", "now.tgrec"), game.RecordingPath);
         Assert.Null(game.RecordingFailure);
+        Assert.Null(game.WaterLogFailure);
+        Assert.Null(game.TakeRecordingWarning());
         var started = GameRecording.Read(game.RecordingPath!);
         Assert.Equal((Seed, BaseGameContent.Load(RepositoryData.Find()).Hash), (started.Header.Seed, started.Header.DataHash));
         Assert.NotEmpty(started.Header.Build);
@@ -57,7 +59,27 @@ public sealed class HostedRecordingTests : IDisposable
 
         Assert.Null(game.RecordingPath);
         Assert.NotNull(game.RecordingFailure);
+        Assert.Null(game.WaterLogFailure);
+        Assert.Equal($"recording: the game is not recorded: {game.RecordingFailure}", game.TakeRecordingWarning());
+        Assert.Null(game.TakeRecordingWarning());
         Assert.Equal(0, game.Session.World.StepCount);
+    }
+
+    // CA-H046M-5: a folder where the file of the water should be. The orders are recorded all the same.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Create_WhereOnlyTheWaterCannotBeWritten_RecordsTheGameAndTellsOfTheWaterOnce()
+    {
+        Directory.CreateDirectory(Path.Combine(_folder.FullName, "now.water.log"));
+
+        using var game = Create(new ManualTime(), _folder.FullName);
+
+        Assert.NotNull(game.RecordingPath);
+        Assert.Null(game.RecordingFailure);
+        Assert.NotNull(game.WaterLogFailure);
+        Assert.Equal(
+            $"recording: the water is not written beside the game: {game.WaterLogFailure}", game.TakeRecordingWarning());
+        Assert.Null(game.TakeRecordingWarning());
     }
 
     private static HostedGame Create(ManualTime time, string folder) =>

@@ -4,7 +4,13 @@ using System.Collections.ObjectModel;
 namespace TheGrass.Simulation.Commands;
 
 /// <summary>What applying an order of the player gave: its <see cref="CommandOutcome"/> without the ticket.</summary>
-public readonly record struct OrderResult(bool Applied, ReasonCode Reason, long ResultValue);
+public readonly record struct OrderResult(bool Applied, ReasonCode Reason, long ResultValue)
+{
+    /// <summary>
+    /// Of an order recorded before its owner answered. No order gives it: a rejection always has a reason.
+    /// </summary>
+    public static OrderResult Unknown => new(false, ReasonCode.None, 0);
+}
 
 /// <summary>
 /// An order of the player as it was applied: its step, the sequence of its <see cref="CommandKey"/> and what it

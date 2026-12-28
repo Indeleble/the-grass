@@ -22,7 +22,7 @@ public sealed class WaterDiagnosticsLog : IDisposable
 
     private readonly GameSession _session;
     private readonly int _intervalSteps;
-    private readonly IsolatedWater _isolated;
+    private readonly Func<WaterSheet, IsolatedWaterFound> _isolatedIn;
     private readonly FileStream _file;
 
     // The simulation thread writes the balances and the pool what the searches find.
@@ -31,27 +31,28 @@ public sealed class WaterDiagnosticsLog : IDisposable
     private Task _search = Task.CompletedTask;
     private long _lastSearchedStep;
 
-    private WaterDiagnosticsLog(FileStream file, GameSession session, int intervalSteps)
-    {
-        (_file, _session, _intervalSteps) = (file, session, intervalSteps);
-        _isolated = session.NewIsolatedWaterSearch();
-    }
+    private WaterDiagnosticsLog(
+        FileStream file, GameSession session, int intervalSteps, Func<WaterSheet, IsolatedWaterFound> isolatedIn) =>
+        (_file, _session, _intervalSteps, _isolatedIn) = (file, session, intervalSteps, isolatedIn);
 
     /// <summary>Why the log stopped, or null while it goes on.</summary>
     public string? Failure { get; private set; }
 
     /// <summary>Follows the water of a game from now on.</summary>
     /// <param name="intervalSteps">Steps between two lines of the balance.</param>
+    /// <param name="isolatedIn">Finds the water apart from the river; null for the search of the game.</param>
     /// <exception cref="IOException">The file cannot be written.</exception>
     /// <exception cref="UnauthorizedAccessException">As above.</exception>
-    public static WaterDiagnosticsLog Start(string path, GameSession session, int intervalSteps)
+    public static WaterDiagnosticsLog Start(
+        string path, GameSession session, int intervalSteps, Func<WaterSheet, IsolatedWaterFound>? isolatedIn = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(intervalSteps);
 
         // Without a buffer, as the recording: what is written outlives the process.
         var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read, bufferSize: 0);
-        var log = new WaterDiagnosticsLog(file, session, intervalSteps);
+        var log = new WaterDiagnosticsLog(
+            file, session, intervalSteps, isolatedIn ?? session.NewIsolatedWaterSearch().In);
         session.FollowWater(new WaterDiagnostics(
             intervalSteps, balance => log.Write(LinesOf(session.DayOf(balance.Step), balance)), log.Search));
         return log;
@@ -100,7 +101,7 @@ public sealed class WaterDiagnosticsLog : IDisposable
         }
 
         _lastSearchedStep = sheet.Step;
-        _search = Task.Run(() => Write([LineOf(day, sheet.Step, _isolated.In(sheet))]));
+        _search = Task.Run(() => Write([LineOf(day, sheet.Step, _isolatedIn(sheet))]));
     }
 
     private static string LineOf(long day, long step, IsolatedWaterFound found) => found.Bodies == 0

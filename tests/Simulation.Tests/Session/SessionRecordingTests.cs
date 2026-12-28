@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers.Needs;
 using Xunit;
@@ -24,11 +25,7 @@ public sealed class SessionRecordingTests
 
         var repeated = Mounted();
         var replay = repeated.ReplayOf(orders);
-        for (var step = 1; step <= played.World.StepCount; step++)
-        {
-            replay.FeedStep(step, repeated.PlayerInbox);
-            SessionFixture.Run(repeated, 1);
-        }
+        Repeat(replay, repeated, played.World.StepCount);
 
         Assert.Equal(played.OrderLog.Orders.Count, replay.FedCount);
         Assert.Equal(2, replay.FedCount);
@@ -46,15 +43,27 @@ public sealed class SessionRecordingTests
         Assert.Equal(plain.World.ComputeHash().Total, recorded.World.ComputeHash().Total);
     }
 
-    // CA-H044M-1: the game ended between the two times an order is handed over.
+    // CA-H044M-1 and 4: the game ended between the two times an order is handed over.
     [Fact]
-    public void Replay_OfAnOrderWithoutItsResult_StillGivesIt()
+    public void Replay_OfAnOrderWithoutItsResult_GivesItWithoutADifference()
     {
-        var orders = Play(record: true).Orders;
+        var (played, orders) = Play(record: true);
 
-        var replay = Mounted().ReplayOf(orders.Take(orders.Count - 1));
+        var repeated = Mounted();
+        var replay = repeated.ReplayOf(orders.Take(orders.Count - 1));
+        Repeat(replay, repeated, played.World.StepCount);
 
-        Assert.Equal(2, replay.LeftCount);
+        Assert.Equal((2, 1), (replay.FedCount, replay.WithoutResultCount));
+        Assert.Empty(replay.DifferencesIn(repeated.OrderLog));
+    }
+
+    private static void Repeat(OrderLogReplay replay, GameSession repeated, long steps)
+    {
+        for (var step = 1; step <= steps; step++)
+        {
+            replay.FeedStep(step, repeated.PlayerInbox);
+            SessionFixture.Run(repeated, 1);
+        }
     }
 
     private static (GameSession Played, List<ReadOnlyMemory<byte>> Orders) Play(bool record)

@@ -11,8 +11,6 @@ public sealed class OrderRecordingTests
     private const long Step = 7;
     private const int Broken = 13;
 
-    private static readonly OrderResult Unknown = new(false, ReasonCode.None, 0);
-
     // CA-H044M-1
     [Fact]
     public void Apply_AnOrder_IsRecordedBeforeItsOwnerIsAskedAndAgainWithItsResult()
@@ -25,7 +23,7 @@ public sealed class OrderRecordingTests
         Assert.Equal(["recorded", "asked", "recorded"], game.Events);
         Assert.Equal(
             [
-                new LoggedOrder<Plant>(Step, 1, new Plant(3), Unknown),
+                new LoggedOrder<Plant>(Step, 1, new Plant(3), OrderResult.Unknown),
                 new LoggedOrder<Plant>(Step, 1, new Plant(3), new OrderResult(true, ReasonCode.None, 3)),
             ],
             game.Recorded);
@@ -40,7 +38,7 @@ public sealed class OrderRecordingTests
 
         Assert.Throws<InvalidOperationException>(() => game.Queue.ApplyPending(Step));
 
-        Assert.Equal([new LoggedOrder<Plant>(Step, 1, new Plant(Broken), Unknown)], game.Recorded);
+        Assert.Equal([new LoggedOrder<Plant>(Step, 1, new Plant(Broken), OrderResult.Unknown)], game.Recorded);
     }
 
     // CA-H044M-2
@@ -97,10 +95,31 @@ public sealed class OrderRecordingTests
     [Fact]
     public void Differences_OfAnOrderNotFedYet_AreNone()
     {
-        var replay = new OrderLogReplay(LogOf(Unknown));
+        var replay = new OrderLogReplay(LogOf(OrderResult.Unknown));
 
         Assert.Empty(replay.DifferencesIn(new Game().Queue.OrderLog));
-        Assert.Equal((0, 1), (replay.FedCount, replay.LeftCount));
+        Assert.Equal((0, 1, 0), (replay.FedCount, replay.LeftCount, replay.WithoutResultCount));
+    }
+
+    // The game ended between the two times the order was recorded: nobody knows what it gave.
+    [Fact]
+    public void Differences_OfAnOrderRecordedWithoutItsResult_AreNoneAndItIsCounted()
+    {
+        var (replay, replayed) = Replayed(LogOf(OrderResult.Unknown));
+
+        Assert.Empty(replay.DifferencesIn(replayed));
+        Assert.Equal((1, 1), (replay.FedCount, replay.WithoutResultCount));
+    }
+
+    // Even without a result to compare, an order that was fed has to be in the other log.
+    [Fact]
+    public void Differences_OfAnOrderWithoutItsResultThatIsNotInTheReplayedLog_NameIt()
+    {
+        var (replay, _) = Replayed(LogOf(OrderResult.Unknown));
+
+        Assert.Equal(
+            [new OrderDifference(Step, 1, OrderResult.Unknown, null)],
+            replay.DifferencesIn(new Game().Queue.OrderLog));
     }
 
     private static LoggedOrder[] LogOf(OrderResult result) => [new LoggedOrder<Plant>(Step, 1, new Plant(5), result)];

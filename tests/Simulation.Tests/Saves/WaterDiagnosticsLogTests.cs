@@ -109,6 +109,21 @@ public sealed class WaterDiagnosticsLogTests : IDisposable
         Assert.Empty(Lines());
     }
 
+    // The search runs in the pool: what it throws would come out when the game is closed, and stop the closing.
+    [Fact]
+    public void Dispose_AfterASearchThatThrew_KeepsWhyAndDoesNotThrow()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var log = WaterDiagnosticsLog.Start(
+            LogPath, session, StepsOfTheFirstDay, _ => throw new InvalidOperationException("no memory"));
+        SessionFixture.Run(session, UntilTheSheet);
+
+        var thrown = Record.Exception(log.Dispose);
+
+        Assert.Null(thrown);
+        Assert.Equal("no memory", log.Failure);
+    }
+
     private static int Pit(int xMm, int zMm) =>
         xMm / GridResolve.CellSizeMm == PitX && zMm / GridResolve.CellSizeMm == PitZ ? -20_000 : 0;
 

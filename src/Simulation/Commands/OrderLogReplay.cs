@@ -61,6 +61,9 @@ public sealed class OrderLogReplay
     /// <summary>How many orders wait for a later step.</summary>
     public int LeftCount => _orders.Length - _next;
 
+    /// <summary>How many of the orders fed have an <see cref="OrderResult.Unknown"/> result in the log.</summary>
+    public int WithoutResultCount { get; }
+
     /// <summary>
     /// The orders fed so far that did not give in <paramref name="replayed"/> what they gave in the log, in their
     /// order; call it once their steps have run.
