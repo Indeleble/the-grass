@@ -1,7 +1,7 @@
 # Historia 037: Pasarela: la malla del tablero y de los pilares
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 029c-2 y la 029d-1)
+> **Estado**: Lista
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: la «historia de la malla» que faltaba (`plan-mvp-2026-12-24.md`, punto 10).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 y «Requisitos visuales» · **ADR**: ADR-0017 (aprobado)

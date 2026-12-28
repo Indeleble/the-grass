@@ -89,10 +89,10 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 010d-1 | [Pasarela: se construye en rasante fija](../stories/caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) | Integración | Bloqueada (029d-2, 029c-3) | 0003, 0016 | P-R |
 | 010d-2 | [Pasarela: reservar la madera y editarla](../stories/caminos/historia-010d-2-pasarela-madera-y-edicion.md) | Integración | Bloqueada (después del MVP) | 0003, 0014 | P-R |
 | 029c-1 | [Pasarela: la red guarda los pilares](../stories/caminos/historia-029c-1-pasarela-la-red-guarda-los-pilares.md) | Lógica | Implementada | 0016, 0012 | P-R |
-| 029c-2 | [Pasarela: publicar los pilares](../stories/caminos/historia-029c-2-pasarela-publicar-los-pilares.md) | Lógica | Lista | 0016 | P-R |
-| 029c-3 | [Pasarela: construir fija los pilares](../stories/caminos/historia-029c-3-pasarela-construir-fija-los-pilares.md) | Integración | Bloqueada (029c-2) | 0016 | P-R |
+| 029c-2 | [Pasarela: publicar los pilares](../stories/caminos/historia-029c-2-pasarela-publicar-los-pilares.md) | Lógica | Implementada | 0016 | P-R |
+| 029c-3 | [Pasarela: construir fija los pilares](../stories/caminos/historia-029c-3-pasarela-construir-fija-los-pilares.md) | Integración | Lista | 0016 | P-R |
 | 029d-1 | [Pasarela: su tipo de camino en `data/`](../stories/caminos/historia-029d-1-pasarela-el-tipo-de-camino-en-datos.md) | Lógica | Implementada | 0016, 0007 | P-R |
-| 029d-2 | [Pasarela: obstáculos del plano](../stories/caminos/historia-029d-2-pasarela-obstaculos-del-plano.md) | Integración | Lista | 0016, 0029 | P-R |
+| 029d-2 | [Pasarela: obstáculos del plano](../stories/caminos/historia-029d-2-pasarela-obstaculos-del-plano.md) | Integración | Implementada | 0016, 0029 | P-R |
 
 **Recorte del 2026-12-16 (decisión del usuario, tras el `/scope-check`):** la pasarela (018, 029a a 029g y 010d) pasa a la épica [pasarelas](pasarelas.md), aplazada; sus fichas siguen en `production/stories/caminos/`. Incluye la 029c (pilares en el tramo), movida el mismo día: el guardado (021a) se hace sin pilares. Esta épica queda **congelada**; la 021 se partió en 021a y 021b sin añadir alcance. El primer camino no cruza el río (sin vados). Montaje 019 ya no depende de la pasarela.
 

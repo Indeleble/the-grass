@@ -1,7 +1,7 @@
 # Historia 029c-3: Pasarela: construir fija los pilares y el plano lee los fijados
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la 029c-2)
+> **Estado**: Lista
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: S
 > **Origen**: [029c](historia-029c-pasarela-pilares-en-el-tramo.md), partida el 2026-12-25.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 D10, ADR-0003 (aprobados)

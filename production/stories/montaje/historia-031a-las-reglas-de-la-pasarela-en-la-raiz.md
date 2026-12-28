@@ -12,7 +12,8 @@
 - [ ] Si vegetación 029 ya está hecha, la raíz da `IRoadDecks` (010d-1) a `RoadSurfaceCells`, y un test en la partida comprueba que bajo el tablero crece hierba.
 - [ ] La vista previa (`RoadPlanning.ReadersOf`) da la misma huella que `roads.build`.
 - [ ] CA-MON031-6 (parte de pilares): guardar, cargar y continuar con una pasarela construida da el mismo hash.
-- [ ] La fuente de edificios es el neutro de 029d-2 y queda anotada como ausente.
+- [ ] La fuente de edificios es el neutro de 029d-2 y queda anotada como ausente. Decide y anota si la pasarela lee los edificios del mismo puerto que la hierba (`SessionVegetation.BuildingsOnCells`; hallazgo P3).
+- [ ] `SessionRoads` pasa la fuente de obstáculos también a `MoveNodeHandler`: en la partida, mover el nodo de una pasarela sin empezar hasta cubrir un acopio se rechaza con `deck_over_stockpile` (hallazgo P2).
 
 ## Archivos (2; hasta 4)
 `src/Simulation/Session/SessionRoadRules.cs`, `SessionRoads.cs`; `SessionVegetation.cs` si vegetación 029 ya está hecha. `AbsentPorts.cs` está reclamado por r323: si hay que tocarlo, se suelta antes ese reclamo.
