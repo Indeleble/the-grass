@@ -3,36 +3,33 @@
 Revisión independiente de solo lectura (r1086), 2026-12-28. Diff `main...sesion/r1084-acopio-pasarela`, `1a35c5b4f..17dd23cf4` (4 commits, 5 archivos, 3 de producción).
 No se ha compilado la rama ni se han pasado sus pruebas: los resultados y el hash son los que anota la ficha. El coste sí está medido, con la DLL Release que dejó la sesión.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Repaso del 2026-12-28 sobre `17dd23cf4..e327e70a5`: H1, H2, H3 y la deuda anterior están bien arreglados. Queda abierto H4 (medio), que es también la deuda pendiente (la misma, contada en las dos líneas).
+## Segundo repaso (`e327e70a5..81ecf73c0`, 3 commits; 2026-12-28)
+Solo H4. Sin compilar ni pasar pruebas: los resultados son los de la ficha. `comprobar-historia.ps1`: sin problemas; `comprobar-deuda.ps1`: ninguna EXACTA. Árbol de la rama limpio.
+- **H4, cerrado** (`1cdfe82f7`, `SessionTerraformingPorts.cs:19-95`). Mismo resultado que el recorrido entero, comprobado leyendo el código:
+  - Cada anillo ofrece todas sus celdas una sola vez, también el anillo 0 y los cortados por el borde; el último llega a la esquina más lejana.
+  - La distancia mínima de un anillo (`r × celda − media celda`) es correcta con el punto en cualquier sitio de su celda y también fuera del mapa.
+  - Se sigue con distancia igual (`<=`), así que un empate en el anillo siguiente aún puede dar la celda de índice menor.
+  - Cambia el orden y el número de preguntas, y no importa: `StockpileSurplus.IsFree` solo lee.
+- **Tests** (`b40b2ff2e`, antes del arreglo): el de coste falló con aserción (4242 preguntas, tope 9). El otro compara 2.000 mapas con semilla fija contra una búsqueda exhaustiva, con empates y puntos fuera.
+- **Sin deuda nueva.** Sin ninguna celda libre se recorre todo el mapa, como antes: ese caso acaba en excepción y no se puede acortar.
+
+### Lo que trae `main` (hidrología 059): no invalida nada del código
+- `git merge-tree` fusiona sin conflictos (`main` en `5a4e93cd1`) y ningún archivo de la rama ha cambiado en `main`. La 059 toca la difusión del agua (`FaceMoves`, GPU) y su dibujo; no toca `PublishedStockpileWater`, los acopios ni los caminos.
+- `BaseGameContent.WaterView` cambia de tipo y `WaterView` desaparece; la rama no los usa. Sus tests de pasarela no usan agua ni guardan huellas.
+- **Sí caduca el hash de la ficha.** `d0dd847bbbbb5eac` y `52eada2e84f6e527` valen para la rama sin fusionar. Tras integrar, los esperados (semilla 1, con río, según la ficha de la 059) son `b51f042d117a7f13` (día 1 12:00) y `6afe0a3b8f8d1725` (24:00). Si sale otro valor, hay que investigarlo antes de seguir.
+- Las líneas base del soak (`baseline-s1-d10.json` y `-d30.json`) siguen con los hashes de antes de la 059: el soak divergirá por ella, no por esta rama, hasta que se renueven con el OK del usuario.
 
 ## Repaso (`17dd23cf4..e327e70a5`, 4 commits)
 Sin compilar ni pasar pruebas: los resultados y el hash (`d0dd847bbbbb5eac`) son los de la ficha. `comprobar-historia.ps1`: sin problemas; `comprobar-deuda.ps1`: ninguna EXACTA.
-- **H1, cerrado.** El margen (`(ancho máximo + celda + 1) / 2`) cubre las dos formas de contar una celda: su centro bajo el ancho y el eje que la cruza. El índice no guarda tramos terminados, así que quitar `HasLiveSection` no cambia la regla. El test de coste falló antes con aserción (esperado 0, salió 1) y el del trozo vecino protege el margen.
-- **H2, cerrado:** casos en obra y `Blocked`. **H3, cerrado:** `Covers` desaparece y la ficha lleva la medida.
-- **Deuda anterior, cerrada:** `FootbridgePlan` y `RoadFootprints` llaman a `StripCells`, mismas celdas y mismo orden, en un `refactor` aparte.
-
-### H4 (medio): la búsqueda de celda recorre el mapa entero y pregunta por miles de celdas que sobran
-`src/Simulation/Session/SessionTerraformingPorts.cs:23-42` (`GridNearestFreeCell.TryFind`). Es anterior a la rama, pero **se puede quitar ahora con poco cambio**: un método de un archivo.
-- **Causa.** Los 7,5 ms son 31.305 preguntas de 0,24 µs. Salen del orden del recorrido: empieza en la esquina del mapa y pregunta por cada celda que mejora a la anterior, aunque la buena sea la del propio punto. Abaratar la pregunta no lo arregla.
-- **Hay más coste que esos 7,5 ms.** El recorrido de los 4 millones de celdas, con una condición que no cuesta nada, tarda **12-17 ms** (medianas de 15 búsquedas a 1/4, 1/2 y 3/4 del mapa de 2000 × 2000; DLL Release de la sesión, máquina sin aislar). En total, unos 20 ms o más por acopio automático, con o sin pasarelas, frente a un presupuesto del paso de 4 ms p99.
-- **Arreglo:** recorrer anillos cuadrados desde la celda del punto (ajustada al mapa) y parar cuando ningún anillo siguiente pueda mejorar:
-```csharp
-// Every cell of ring r is at least this far from the point.
-var gap = Math.Max(0L, ((long)ring * GridResolve.CellSizeMm) - (GridResolve.CellSizeMm / 2));
-if (gap * gap > nearest) break;   // «>», not «>=»: a tie may still hold a lower cell
-// in the ring: ask only if distance < nearest || (distance == nearest && candidate.Value < cell.Value)
-```
-- **Mismo resultado:** la más cercana y, en empate, la de índice menor; el hash no debe cambiar. Comprobado con un modelo en Python de los dos recorridos: 40.000 mapas al azar (de 1 a 14 celdas de lado, ocupación variada, puntos dentro y fuera), 0 diferencias. Con todo libre hace 1 pregunta. Solo si no hay ninguna celda libre recorre todo el mapa, como hoy.
-- **Tests:** (a) con todo libre y el punto en el centro de un mapa grande, `isFree` se llama como mucho 9 veces (falla hoy); (b) igual que una búsqueda exhaustiva en mapas con semilla fija, con empates y puntos fuera del mapa. Los cinco casos de empate de `SessionTerraformingPortsTests` siguen valiendo.
-- **Alcance:** es el sexto archivo de producción: no pasa del tope de `CLAUDE.md` (6), pero sí de los 5 de `sesiones.md`. Según «Antes de integrar, todo lo solucionable» (punto 3), va como historia corta de arreglo en esta misma rama. Después, hash con río y repaso de este revisor; se actualiza el coste de la ficha.
-- El índice espacial de ADR-0015 no es motivo para esperar: el propio comentario del código dice que aún no existe, y el arreglo no lo estorba.
+- **H1, H2, H3 y la deuda anterior, cerrados.** El margen de la consulta cubre las dos formas de contar una celda, y `StripCells` da las mismas celdas en el mismo orden.
+- **H4 (medio), abierto entonces:** `GridNearestFreeCell` recorría el mapa desde la esquina: 31.305 preguntas (7,5 ms) más 12-17 ms de recorrido por acopio automático, con un presupuesto del paso de 4 ms p99. Se pidió buscar por anillos desde el punto.
 
 # Primera revisión (`1a35c5b4f..17dd23cf4`)
-Lo que sigue es el informe original; H1, H2, H3 y su deuda están cerrados.
+Lo que sigue es el informe original; todo está cerrado.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` (Session): sin hallazgos. `comprobar-historia.ps1 -Rama`: sin problemas.
@@ -76,5 +73,5 @@ Lo que sigue es el informe original; H1, H2, H3 y su deuda están cerrados.
 
 ## Para la principal
 - H1 toca lógica de `src/Simulation`: vía normal, con repaso de este revisor, no la vía corta.
-- El soak corto está pendiente. P1 de `hallazgos-abiertos.md` se cierra al integrar.
-- `GridNearestFreeCell` recorre los 4 millones de celdas en cada búsqueda, también sin pasarelas: medido en el repaso y pasado a H4.
+- El soak corto está pendiente (ver arriba el aviso de las líneas base). La ficha aún dice «pendiente el repaso de H4»: se actualiza al integrar. P1 de `hallazgos-abiertos.md` se cierra al integrar.
+- `GridNearestFreeCell` recorre los 4 millones de celdas en cada búsqueda, también sin pasarelas: pasado a H4 y arreglado.
