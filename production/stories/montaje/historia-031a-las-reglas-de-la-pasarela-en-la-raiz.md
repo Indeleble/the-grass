@@ -38,7 +38,7 @@ ADeckAtTwoMetres…(True): Expected: True, Actual: False (sin motivo deck_over_s
 ADeckAtTwoMetres…(False), Grass_…, ABuiltFootbridge_…: Expected ReasonCode 0, Actual 2 (tipo desconocido)
 MoveNode_…(True): Expected: ReasonCode { Id = 3 }, Actual: ReasonCode { Id = 0 }
 ```
-**Verde final** (sobre `b114c3b10`):
+**Verde final** (sobre `b114c3b10`; después solo se quitó un `using` de `SessionFootbridgeTests`, `ba81962dc`, con sus 14 tests en verde):
 - Rápidas, `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3501 en verde; Simulation 11201 en verde, 1 omitida y 2 en rojo, los dos tests que negaban la pasarela. Corregidos, `SessionRoadNetworkTests` pasa 12 de 12; no se repitió la solución entera.
 - Lentas en Release: `Session` 36 de 36 y `SimCli` 30 de 30.
 - SimCli `--seed 1 --days 1` con río: día 1 12:00 `d0dd847bbbbb5eac` (sin cambios), 24:00 `52eada2e84f6e527`; sin violaciones. El soak lo pasa la principal.
