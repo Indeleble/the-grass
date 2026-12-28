@@ -27,7 +27,8 @@ La 003 hizo `BindingValidator`, pero el juego no lo llama: solo lo pasan los tes
 - src/Game/ControlsBootstrap.cs (nuevo)
 - src/Game/HostedGame.cs
 - src/Presentation/Input/BindingValidator.cs
-- Tests: tests/Presentation.Tests/Input/ControlsBootstrapTests.cs (nuevo), BindingValidatorTests.cs, Hosting/HostedGameTests.cs y Presentation.Tests.csproj (enlaza el archivo nuevo)
+- src/Content/ControlsBinding.cs
+- Tests: tests/Presentation.Tests/Input/ControlsBootstrapTests.cs (nuevo), BindingValidatorTests.cs, ControlsDataTests.cs y Presentation.Tests.csproj (enlaza el archivo nuevo)
 
 ## Fuera de alcance
 - Las acciones de mods en conflicto (CA-30c y CA-30d: aviso y sin tecla, no fallo de arranque). El juego todavía no carga mods; quien los cargue en `HostedGame` tiene que quitar esas asignaciones antes de esta comprobación.
@@ -35,7 +36,7 @@ La 003 hizo `BindingValidator`, pero el juego no lo llama: solo lo pasan los tes
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que implementación.
 **Fallo inicial** (con `ControlsBootstrap.Validate` vacío, commit `006fc4cfa`): 6 tests en rojo. Por ejemplo, `Create_TwoActionsOfALevelOnOneKey_FailsNamingBothActionsAndTheKey`: `Assert.Throws() Failure: No exception was thrown · Expected: ContentLoadException`; y `Validate_ALetterOnTwoPhysicalKeys_NamesTheLayoutAndBothKeys`: `Assert.Single() Failure: The collection was empty`. El caso de la tecla desconocida de `controls.jsonc` ya pasaba: lo rechaza la carga.
-**Verde final** (sobre `dbbfed5de`): rápidas, Presentation 3372 de 3372 y Simulation 11052 con 1 omitida. Sin lentas de `Content`, `Session` ni `SimCli`: no cambia nada de `data/` que entre en el hash (solo un comentario de `controls.jsonc`).
+**Verde final** (sobre `cc95a6845`): rápidas, Presentation 3373 de 3373 y Simulation 11052 con 1 omitida. Lentas en Release: `Content` 381, `Presentation.Tests/Hosting` 9, `Session` 36 y `SimCli` 27. SimCli con río, semilla 1: día 1 12:00 `d0dd847bbbbb5eac`, el esperado.
 
 `Validate_APhysicalKeyThatIsNotAnInput_NamesTheLayoutAndTheKey` se corrigió en el commit de la implementación: su distribución de prueba no tenía la «z» de `undo` y daba un segundo fallo correcto.
 
