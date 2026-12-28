@@ -23,7 +23,7 @@ public sealed class ControlsBootstrapTests : IDisposable
     public void Validate_BaseData_HasNoFaults() =>
         ControlsBootstrap.Validate(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
 
-    // CA-H044-1 (CA-30): the camera takes the pause key, at another level, and then moving back takes forward's.
+    // CA-H044-1 (CA-30): moving back takes the key of moving forward.
     [Fact]
     public void Create_TwoActionsOfALevelOnOneKey_FailsNamingBothActionsAndTheKey()
     {
