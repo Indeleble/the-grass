@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.MapGeneration;
-using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
@@ -53,7 +51,7 @@ public sealed class IsolatedTrenchTests(ITestOutputHelper output)
     }
 
     // The first trench, from the middle of the channel on, whose nearest cell of static water is AwayCells from it.
-    internal static int[] TrenchNearTheMiddleOf(InitialTerrain terrain)
+    private static int[] TrenchNearTheMiddleOf(InitialTerrain terrain)
     {
         var width = terrain.Shape.WidthCells;
         var lists = terrain.StaticWater;
