@@ -29,7 +29,7 @@
 
 ## Criterios de aceptación
 - [x] CA-H025-1: `data/game/water_view/water_view.jsonc` carga y da, tipados: color somero y color hondo, profundidad a la que el color es el hondo, opacidad somera y opacidad honda, y profundidad del fundido de la orilla.
-- [x] CA-H025-2: `BaseGameContent.WaterView(loaded)` devuelve esos datos **y** la profundidad mínima visible leída de hidrología; cambiarla en `hydrology.jsonc` cambia lo que recibe la vista, y no hay otra copia en `data/`.
+- [x] CA-H025-2: `BaseGameContent.WaterView(loaded)` devuelve esos datos **y** la profundidad mínima visible leída de hidrología; cambiarla en `hydrology.jsonc` cambia lo que recibe la vista, y no hay otra copia en `data/`. **Sustituido por hidrología 059 (2026-12-28):** la vista dibuja desde `drawn_min_depth_m` de `water_view`, que no sigue a hidrología (CA-H059-7).
 - [x] CA-H025-3: GIVEN un color mal escrito, una opacidad fuera de 0–1, una profundidad de fundido ≤ 0 o una profundidad del color hondo ≤ 0,2 m THEN la carga falla nombrando el campo.
 - [x] CA-H025-4: la tabla se registra con `TableBinding.Presentation` y el hash de `data/` no cambia.
 

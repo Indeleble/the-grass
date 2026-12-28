@@ -27,8 +27,8 @@ public sealed class WaterViewDataTests : IDisposable
 
         Assert.Equal(
             new WaterViewParameters(
-                new TerrainColour(0x6f, 0x9a, 0xa0), new TerrainColour(0x12, 0x33, 0x3d), 1.5, 0.45, 0.9, 0.05, 2.8),
-            view.Parameters);
+                new TerrainColour(0x6f, 0x9a, 0xa0), new TerrainColour(0x12, 0x33, 0x3d), 1.5, 0.45, 0.9, 0.05, 0.01, 2.8),
+            view);
     }
 
     // The cap of D123 for the refresh and the surface; it is a decision of the design, not a datum of the water.
@@ -39,7 +39,7 @@ public sealed class WaterViewDataTests : IDisposable
     public void BaseData_SolverBudget_PlusTheRefreshCap_FitsTheBudgetOfTheWater()
     {
         var loaded = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
-        var solverMs = BaseGameContent.WaterView(loaded).Parameters.SolverGpuBudgetMsPerFrame;
+        var solverMs = BaseGameContent.WaterView(loaded).SolverGpuBudgetMsPerFrame;
         var core = (IContentTable<WaterCoreParameters>)loaded.Content.Tables[WaterCoreBinding.Name];
         var waterMs = core.Get(core.IdOf(WaterCoreBinding.Name)).GpuBudgetMsPerFrame;
 
@@ -74,21 +74,16 @@ public sealed class WaterViewDataTests : IDisposable
             || error.Key.EndsWith("solver_gpu_budget_ms_per_frame", StringComparison.Ordinal));
     }
 
-    // CA-H025-2
-    [Theory]
-    [InlineData(0.05)]
-    [InlineData(0.12)]
-    public void WaterView_VisibleMinDepth_IsTheOneOfHydrology(double depthM)
+    // CA-H059-7: what is drawn is presentation, what counts as water for the rest of the game is hydrology's.
+    [Fact]
+    public void WaterView_DrawnMinDepth_DoesNotFollowTheVisibleDepthOfHydrology()
     {
         CopyBaseData();
-        Replace(
-            HydrologyBinding.DataPath,
-            "\"visible_min_depth_m\": 0.05",
-            "\"visible_min_depth_m\": " + depthM.ToString(CultureInfo.InvariantCulture));
+        Replace(HydrologyBinding.DataPath, "\"visible_min_depth_m\": 0.05", "\"visible_min_depth_m\": 0.12");
 
         var view = BaseGameContent.WaterView(BaseGameContent.LoadWithPresentation(_folder.FullName));
 
-        Assert.Equal(depthM, view.VisibleMinDepthM);
+        Assert.Equal(0.01, view.DrawnMinDepthM);
     }
 
     // CA-H025-2: one owner.
@@ -119,6 +114,8 @@ public sealed class WaterViewDataTests : IDisposable
     [InlineData("edge_fade_depth_m", "-0.05")]
     [InlineData("deep_colour_depth_m", "0.2")]
     [InlineData("deep_colour_depth_m", "0")]
+    [InlineData("drawn_min_depth_m", "0")]
+    [InlineData("drawn_min_depth_m", "0.201")]
     public void Load_InvalidField_IsRejectedNamingIt(string field, string written)
     {
         var loader = LoaderOf(field, written);
@@ -136,6 +133,8 @@ public sealed class WaterViewDataTests : IDisposable
     [InlineData("deep_opacity", "1")]
     [InlineData("edge_fade_depth_m", "0.001")]
     [InlineData("deep_colour_depth_m", "0.201")]
+    [InlineData("drawn_min_depth_m", "0.001")]
+    [InlineData("drawn_min_depth_m", "0.2")]
     public void Load_FieldAtItsLimit_IsAccepted(string field, string written)
     {
         var loaded = LoaderOf(field, written).LoadWithMods();
@@ -184,6 +183,7 @@ public sealed class WaterViewDataTests : IDisposable
             ["shallow_opacity"] = "0.45",
             ["deep_opacity"] = "0.9",
             ["edge_fade_depth_m"] = "0.05",
+            ["drawn_min_depth_m"] = "0.01",
             ["solver_gpu_budget_ms_per_frame"] = "2.8",
         };
         values[field] = written;

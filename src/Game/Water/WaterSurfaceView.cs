@@ -29,11 +29,11 @@ public partial class WaterSurfaceView : Node3D
 
     /// <summary>Builds the blocks over the map once the ground is there, whose range of heights bounds each block.
     /// </summary>
-    public void Attach(TerrainHeightLayout layout, TerrainHeightSampler ground, WaterView view)
+    public void Attach(TerrainHeightLayout layout, TerrainHeightSampler ground, WaterViewParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(ground);
-        ArgumentNullException.ThrowIfNull(view);
-        _material = MaterialOf(layout, view, _texture);
+        ArgumentNullException.ThrowIfNull(parameters);
+        _material = MaterialOf(layout, parameters, _texture);
         var (lowest, highest) = HeightRangeOf(layout, ground);
         BuildBlocks(layout, _material, lowest, highest);
         Visible = false;
@@ -73,17 +73,17 @@ public partial class WaterSurfaceView : Node3D
         _bound = default;
     }
 
-    private static ShaderMaterial MaterialOf(TerrainHeightLayout layout, WaterView view, Texture2Drd texture)
+    private static ShaderMaterial MaterialOf(
+        TerrainHeightLayout layout, WaterViewParameters parameters, Texture2Drd texture)
     {
         var shader = GD.Load<Shader>(ShaderPath)
             ?? throw new InvalidOperationException($"The water shader {ShaderPath} could not be loaded.");
-        var parameters = view.Parameters;
         var material = new ShaderMaterial { Shader = shader, RenderPriority = UnderTheMarks };
         material.SetShaderParameter("surface", texture);
         material.SetShaderParameter("map_cells", new Vector2I(layout.WidthCells, layout.HeightCells));
         material.SetShaderParameter("cell_side_m", layout.CellSideMetres);
         material.SetShaderParameter("shore_reach_cells", VertexStrideCells);
-        material.SetShaderParameter("visible_min_depth_m", (float)view.VisibleMinDepthM);
+        material.SetShaderParameter("drawn_min_depth_m", (float)parameters.DrawnMinDepthM);
         material.SetShaderParameter("edge_fade_depth_m", (float)parameters.EdgeFadeDepthM);
         material.SetShaderParameter("shallow_colour", ColourOf(parameters.ShallowColour));
         material.SetShaderParameter("deep_colour", ColourOf(parameters.DeepColour));

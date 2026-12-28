@@ -159,14 +159,15 @@ public sealed class WaterPublicAccessTests
 
     // --- CA-HID042-3: the same result ---
 
-    // Taken from the twin before the coefficients moved; it changes only if the arithmetic of the core does.
+    // Taken from the twin before the coefficients moved; it changes only if the arithmetic of the core does,
+    // as it did in story hidrologia 059 (the θ diffusion, which evens out what the cells gain).
     [Fact]
     public void DamBreak_AfterSixtySteps_HasTheFingerprintOfBeforeTheCoefficientsMoved()
     {
         using var valley = DamBreak();
         valley.Run(60);
 
-        Assert.Equal(14_496_041_918_398_448_261UL, Fingerprint(valley.State));
+        Assert.Equal(8_093_291_722_618_942_993UL, Fingerprint(valley.State));
     }
 
     // --- CA-HID042-4: the summarizer ---

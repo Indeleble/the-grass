@@ -28,11 +28,12 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
     private const int BottomUnderTheWater = Metre / 2;
     private const int DepthStep = Metre / 4;
     private const int ElevationUnitsPerMm = Metre / 1_000;
+    private const int WaterUnitsPerMm = (int)WaterKernelCoefficients.UnitsPerElevationUnit * ElevationUnitsPerMm;
 
-    // How often a sheet of the water is asked for while the river fills and while the trench is watched.
-    private const int StepsBetweenSheets = 30;
+    // How often the water is read while the river fills and while the trench is watched.
+    private const int StepsBetweenReadings = 30;
 
-    // The river is taken as filled when its wet surface grows by less than one part in this between two sheets.
+    // The river is taken as filled when its wet surface grows by less than one part in this between two readings.
     private const int FilledGrowth = 200;
 
     // Room on the map past the end of the trench, and from its edges, where the river comes in and goes out.
@@ -75,10 +76,14 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
     {
         private readonly ITestOutputHelper _output;
         private readonly GameSession _session;
-        private readonly PublishedStockpileWater _depths;
         private readonly TerraformingPlanEvaluator _evaluator;
         private readonly int _visibleMm;
         private readonly GridShape _shape;
+
+        // Read from the solver, not from a sheet: a game asks for its own while a pile is in the water, and another
+        // request shifts their step until one is on its way when the day closes.
+        private IWaterSolver? _solver;
+        private WaterState _water;
 
         public RiverGame(ITestOutputHelper output)
         {
@@ -86,9 +91,14 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             var content = SessionFixture.Content;
             var size = SessionBase.TableOf<MapGenerationData>(content).Get(0).River.MapSizeM;
             var core = SessionBase.TableOf<WaterCoreParameters>(content).Get(0);
-            _session = SessionCreation.Create(new NewGameRequest(content, Seed, size, core.ReadDelaySteps)).Session!;
+            var request = new NewGameRequest(content, Seed, size, core.ReadDelaySteps)
+            {
+                WaterSolver = (shape, bed, parameters) =>
+                    _solver = new SessionPorts().WaterSolver(shape, bed, parameters),
+            };
+            _session = SessionCreation.Create(request).Session!;
             _shape = _session.Terrain.Shape;
-            _depths = new PublishedStockpileWater(_session.Water.Publication);
+            _water = _solver!.ExportState();
             var hydrology = SessionBase.TableOf<HydrologyParameters>(content).Get(0);
             _visibleMm = (int)Math.Round(hydrology.Surface.VisibleMinDepthM * 1_000);
             var substrates = SessionBase.TableOf<Substrate>(content);
@@ -99,7 +109,7 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
 
         public int Bed(CellIndex cell) => _session.Terrain.Surface(cell).Units;
 
-        public int DepthMm(CellIndex cell) => _depths.DepthMm(cell);
+        public int DepthMm(CellIndex cell) => _water.WaterAt(cell) / WaterUnitsPerMm;
 
         public Mm2 Centre(CellIndex cell) => new(
             (cell.Value % _shape.WidthCells * CellMm) + (CellMm / 2),
@@ -112,11 +122,11 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             Math.Abs((from.Value % _shape.WidthCells) - (to.Value % _shape.WidthCells))
             + Math.Abs((from.Value / _shape.WidthCells) - (to.Value / _shape.WidthCells));
 
-        // Until the wet surface of the river grows less than a part in FilledGrowth between two sheets, at most a day.
+        // Until the wet surface of the river grows less than a part in FilledGrowth between two readings, at most a day.
         public void FillTheRiver()
         {
             var wet = -1;
-            for (var sheet = 0; sheet < _session.Calendar.StepsPerDay / StepsBetweenSheets; sheet++)
+            for (var reading = 0; reading < _session.Calendar.StepsPerDay / StepsBetweenReadings; reading++)
             {
                 var now = WetCells();
                 _output.WriteLine($"step {_session.World.StepCount}: {now} wet cells");
@@ -129,23 +139,31 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
             }
         }
 
-        // The deepest water away from the edges and, along the axis that leaves it soonest, the first dry cell.
+        // From the deepest water away from the edges on, the first dry cell of the nearest bank whose trench does not
+        // meet the river again: the stretch under water would wait uncut and part the far end from the river.
         public (CellIndex Bank, CellIndex Wet, (int X, int Z) Outward) Bank()
         {
             var river = Enumerable.Range(0, _shape.CellCount).Select(cell => new CellIndex(cell))
-                .Where(IsAwayFromTheEdges)
-                .MaxBy(DepthMm);
-            Assert.True(DepthMm(river) >= _visibleMm, "the river has no visible water away from the edges");
+                .Where(cell => IsAwayFromTheEdges(cell) && DepthMm(cell) >= _visibleMm)
+                .OrderByDescending(DepthMm)
+                .ToList();
+            Assert.True(river.Count > 0, "the river has no visible water away from the edges");
 
             (int X, int Z)[] axes = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-            var found = axes.Select(axis => (Cell: FirstDry(river, axis), Axis: axis))
-                .Where(candidate => candidate.Cell is not null)
-                .MinBy(candidate => Distance(river, candidate.Cell!.Value));
-            Assert.True(found.Cell is not null, "the river reaches the edge of the map along every axis");
+            var found = river
+                .Select(cell => axes.Select(axis => (Cell: FirstDry(cell, axis), Axis: axis))
+                    .Where(candidate => candidate.Cell is { } bank && IsDryAlongTheTrench(bank, candidate.Axis))
+                    .OrderBy(candidate => Distance(cell, candidate.Cell!.Value))
+                    .FirstOrDefault())
+                .FirstOrDefault(candidate => candidate.Cell is not null);
+            Assert.True(found.Cell is not null, "every trench from the river meets it again or the edge of the map");
             var (bank, outward) = (found.Cell!.Value, found.Axis);
 
             return (bank, Step(bank, (-outward.X, -outward.Z), 1), outward);
         }
+
+        private bool IsDryAlongTheTrench(CellIndex bank, (int X, int Z) outward) =>
+            Enumerable.Range(0, TrenchCells + 1).All(cells => DepthMm(Step(bank, outward, cells)) < _visibleMm);
 
         public ConfirmWorkOrderCommand Confirm(TerraformingPlan plan)
         {
@@ -226,15 +244,12 @@ public sealed class TrenchFromTheRiverTests(ITestOutputHelper output)
                 && x < _shape.WidthCells - (Margin * 2) && z < _shape.HeightCells - (Margin * 2);
         }
 
-        // Runs to the next sheet and counts the cells with visible water in it.
+        // Runs to the next reading and counts the cells with visible water in it.
         private int WetCells()
         {
-            _session.Water.Publication.RequestSheet();
-            SessionFixture.Run(_session, StepsBetweenSheets);
-            var sheet = _session.Water.Publication.Sheet;
-            return sheet is null
-                ? 0
-                : Enumerable.Range(0, _shape.CellCount).Count(cell => DepthMm(new CellIndex(cell)) >= _visibleMm);
+            SessionFixture.Run(_session, StepsBetweenReadings);
+            _water = _solver!.ExportState();
+            return Enumerable.Range(0, _shape.CellCount).Count(cell => DepthMm(new CellIndex(cell)) >= _visibleMm);
         }
     }
 

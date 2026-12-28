@@ -46,7 +46,7 @@
       "x-class": "natural"
     },
     "diffusion_theta": {
-      "description": "theta: weight of the de Almeida diffusion on every wet face of the surface flow (ADR-0001 D8).",
+      "description": "theta: weight of the de Almeida diffusion on the wet faces of the surface flow, where it does not push water up a bank (ADR-0001 D8 and its notes).",
       "type": "number",
       "minimum": 0.5,
       "maximum": 1,

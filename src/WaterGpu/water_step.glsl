@@ -134,7 +134,25 @@ float cube_root(float value)
     return scale * pow(value, 1.0 / 3.0);
 }
 
-// FaceMoves.NeighbourFlow: the mean old flow of the faces before and after this one; at a border, its own.
+// FaceMoves.LeavingSideways: what leaves a cell through its two faces across a direction, less what comes in.
+float leaving_sideways(uint cell, uint direction)
+{
+    uint across = 1u - direction;
+    bool is_first = across == 0u ? cell % uint(k.width) == 0u : cell < uint(k.width);
+    uint previous = cell - (across == 0u ? 1u : uint(k.width));
+    float entering = is_first ? 0.0 : flow_now[previous * 2u + across];
+    return flow_now[cell * 2u + across] - entering;
+}
+
+// FaceMoves.PushesUpABank: the diffusion never takes water out of a cell whose surface is not above the bed of the
+// other.
+bool pushes_up_a_bank(float push, uint cell, uint other)
+{
+    return push > 0.0 ? bed[cell] + water_now[cell] <= bed[other] : bed[other] + water_now[other] <= bed[cell];
+}
+
+// FaceMoves.NeighbourFlow: the flow the diffusion mixes with the old one of the face, each neighbour face with what
+// its cell sends sideways; at a border, its own.
 float neighbour_flow(uint cell, uint other, uint direction)
 {
     uint face = cell * 2u + direction;
@@ -142,9 +160,10 @@ float neighbour_flow(uint cell, uint other, uint direction)
     uint stride = direction == 0u ? 1u : uint(k.width);
     uint along = direction == 0u ? cell % uint(k.width) : cell / uint(k.width);
     uint span = direction == 0u ? uint(k.width) : uint(k.height);
-    float before = along > 0u ? flow_now[(cell - stride) * 2u + direction] : own;
-    float after = along + 2u < span ? flow_now[other * 2u + direction] : own;
-    return 0.5 * (before + after);
+    float before = along > 0u ? flow_now[(cell - stride) * 2u + direction] - leaving_sideways(cell, direction) : own;
+    float after = along + 2u < span ? flow_now[other * 2u + direction] + leaving_sideways(other, direction) : own;
+    float push = 0.5 * (before + after) - own;
+    return pushes_up_a_bank(push, cell, other) ? own : own + push;
 }
 
 // SurfaceFlux.Move with Flow and Transport, from the first side (west or north) to the second. The differences
