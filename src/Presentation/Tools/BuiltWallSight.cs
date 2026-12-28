@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Numerics;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
@@ -15,7 +16,7 @@ namespace TheGrass.Presentation.Tools;
 /// </summary>
 public sealed class BuiltWallSight(BuiltWalls walls, TerrainHeightLayout layout, WallGround ground)
 {
-    // Technical value: the foot goes this far into the ground, which bends between two points of the profile.
+    // Technical value: the foot goes this far under the lowest centre around it, for the coarser mesh of far ground.
     private const float FootSinkM = 0.25f;
 
     // A universal unit conversion.
@@ -61,8 +62,39 @@ public sealed class BuiltWallSight(BuiltWalls walls, TerrainHeightLayout layout,
         var crown = (int)Math.Round((double)run.CrownM * Elevation.UnitsPerMetre);
 
         return WallProfile.Sample(line, crown, _ground).Select(
-            stretch => stretch.Stations.Select(at => at with { GroundM = at.GroundM - FootSinkM }).ToImmutableArray());
+            stretch => stretch.Stations.Select(WithItsFootInTheGround).ToImmutableArray());
     }
+
+    // The ground is drawn with triangles between cell centres, which pass under the bilinear height of the profile
+    // but never under the lowest centre of their square. Between two stations the wall stays in one square.
+    private WallStation WithItsFootInTheGround(WallStation at) =>
+        at with { GroundM = MathF.Min(at.GroundM, LowestCentreAround(at.Metres)) - FootSinkM };
+
+    // The centres of the squares that hold the point: on a line of centres, those of both sides.
+    private float LowestCentreAround(Vector2 metres)
+    {
+        var lowest = float.MaxValue;
+        var (left, right) = CentresAround(metres.X);
+        var (top, bottom) = CentresAround(metres.Y);
+        for (var row = top; row <= bottom; row++)
+        {
+            for (var column = left; column <= right; column++)
+            {
+                lowest = MathF.Min(lowest, _ground.CellHeightAt(new WorldPoint(CentreM(column), CentreM(row))));
+            }
+        }
+
+        return lowest;
+    }
+
+    private (int First, int Last) CentresAround(float metres)
+    {
+        var position = (metres / _layout.CellSideMetres) - 0.5f;
+
+        return ((int)MathF.Ceiling(position) - 1, (int)MathF.Floor(position) + 1);
+    }
+
+    private float CentreM(int cell) => (cell + 0.5f) * _layout.CellSideMetres;
 
     private static int ToMillimetres(float metres) => (int)Math.Round(metres * MillimetresPerMetre);
 
