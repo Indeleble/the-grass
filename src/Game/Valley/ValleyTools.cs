@@ -62,8 +62,8 @@ internal sealed class ValleyTools
         _footbridgeTypeId = game.Session.RoadPlanning.Rules.Footbridge?.TypeId;
 
         // The slot of the selector, the feed and what is drawn share one controller of the marks (stories 140 and 145).
-        _edit = new RoadEditController(RoadsPlan, game.Session.PlayerInbox, _footbridgeTypeId);
-        _editSight = new RoadEditSight(_edit);
+        _edit = new RoadEditController(RoadsPlan, game.Session.PlayerInbox);
+        _editSight = new RoadEditSight(_edit, _footbridgeTypeId);
         Selector = ToolSelectorOf(new RoadToolSlot(RoadsPlan, _editSight, _edit), terrainPlan);
         var trench = TrenchOptionsOf(terrainPlan);
         var capture = CaptureBuilderOf();

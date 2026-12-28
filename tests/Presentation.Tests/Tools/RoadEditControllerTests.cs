@@ -17,7 +17,7 @@ public class RoadEditControllerTests
     private readonly FakeInbox _inbox = new();
     private readonly RoadEditController _edit;
 
-    public RoadEditControllerTests() => _edit = new(_plan, _inbox, Footbridge);
+    public RoadEditControllerTests() => _edit = new(_plan, _inbox);
 
     // CA-H133-9
     [Fact]
@@ -55,7 +55,7 @@ public class RoadEditControllerTests
         Mark(first);
         Mark(second);
         _edit.Confirm();
-        var reversed = new RoadEditController(_plan, _inbox, Footbridge);
+        var reversed = new RoadEditController(_plan, _inbox);
         _world.Publish(reversed.PublicationApplied);
         reversed.Mark(second);
         reversed.Mark(first);
@@ -135,7 +135,7 @@ public class RoadEditControllerTests
         Assert.Equal(EditRoadRejections.NoSuchTarget, _edit.Rejection);
     }
 
-    // CA-H133-9: a footbridge finished with the order in the queue has it turned down, and does not come back.
+    // CA-H133-9: a section being dismantled with the order in the queue has it turned down, and does not come back.
     [Fact]
     public void AnOrderTurnedDown_DoesNotGiveBackWhatCanNoLongerEnd()
     {
@@ -144,6 +144,7 @@ public class RoadEditControllerTests
         Mark(NodeOf(tee.Centre));
         _edit.Confirm();
         _world.Build(deck);
+        _world.Network.Transition(deck, RoadSectionState.Dismantling);
 
         Publish(TurnedDown(EditRoadRejections.NotEditable));
 

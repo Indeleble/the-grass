@@ -368,7 +368,7 @@ msgid "tools.edit.whole_road"
 msgstr "Roads are deleted section by section: click again to select a section"
 
 msgid "tools.edit.not_erasable"
-msgstr "Cannot delete this: it includes a finished footbridge or a section being dismantled"
+msgstr "Cannot delete this: it includes a section being dismantled"
 
 msgid "tools.edit.pending_strokes"
 msgstr "Confirm or discard what you have drawn before deleting"

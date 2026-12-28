@@ -12,15 +12,14 @@ namespace TheGrass.Presentation.Tools;
 /// order and gives it back if the order is turned down. It belongs to the view thread.
 /// </summary>
 /// <param name="plan">The plan of the roads: with strokes in it nothing is marked.</param>
-/// <param name="footbridgeTypeId">The road type of the footbridges, when the content has one.</param>
-public sealed class RoadEditController(ToolPlan plan, IPlayerCommandInbox inbox, int? footbridgeTypeId)
+public sealed class RoadEditController(ToolPlan plan, IPlayerCommandInbox inbox)
 {
     private const string ToolId = "roads.edit";
 
     // The sections of each order in the queue, in the order given, so that they can come back (rule 8).
     private readonly List<(CommandTicket Ticket, IReadOnlyList<long> Sections)> _sent = [];
     private readonly OrderTracker _orders = new(inbox);
-    private readonly RoadEditMarks _marks = new(footbridgeTypeId);
+    private readonly RoadEditMarks _marks = new();
 
     /// <summary>The sections marked, by ascending id; a new list whenever it changes.</summary>
     public IReadOnlyList<long> Marked => _marks.Marked;

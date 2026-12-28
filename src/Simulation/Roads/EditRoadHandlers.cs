@@ -145,7 +145,7 @@ public sealed class MoveNodeHandler(
         && !IsFinishedFootbridge(section)
         && RoadEliminations.CanPlanAgain(network, orders, section.Id);
 
-    // [PREGUNTA: aplicada la recomendada] Its deck is not swapped for another one, as it is not split nor taken down.
+    // [PREGUNTA: aplicada la recomendada] Its deck is not swapped for another one, as it is not split.
     private bool IsFinishedFootbridge(RoadSection section) =>
         section.Condition.State is RoadSectionState.Built or RoadSectionState.Cut
         && section.TypeId == rules.Footbridge?.TypeId;
@@ -255,7 +255,7 @@ public sealed class DeleteSegmentHandler(
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        return RoadEliminations.CanEnd(network, orders, rules, command.Section)
+        return RoadEliminations.CanEnd(network, orders, command.Section)
             ? new(true, ReasonCode.None)
             : new(false, EditRoadRejections.NotEditable);
     }
@@ -281,7 +281,7 @@ public sealed class DismantleRoadHandler(
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        return sections.All(id => RoadEliminations.CanEnd(network, orders, rules, id))
+        return sections.All(id => RoadEliminations.CanEnd(network, orders, id))
             ? new(true, ReasonCode.None)
             : new(false, EditRoadRejections.NotEditable);
     }
@@ -309,23 +309,16 @@ internal static class RoadEliminations
             _ => CanGiveUpOrder(network, orders, id),
         };
 
-    public static bool CanEnd(
-        RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules, RoadSectionId id)
-    {
-        var section = network.Section(id);
-
-        // A finished footbridge is dismantled with works of its own, which do not exist yet.
-        var isFootbridge = section.TypeId == rules.Footbridge?.TypeId;
-
-        return section.Condition.State switch
+    // A finished footbridge goes at once too: in the MVP taking it down is no works and gives no wood back.
+    public static bool CanEnd(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id) =>
+        network.Section(id).Condition.State switch
         {
-            RoadSectionState.Built or RoadSectionState.Cut => !isFootbridge,
-            RoadSectionState.BeingReplaced => !isFootbridge
-                && (network.ReplacementOf(id) is not { } works || CanGiveUpOrder(network, orders, works)),
+            RoadSectionState.Built or RoadSectionState.Cut => true,
+            RoadSectionState.BeingReplaced =>
+                network.ReplacementOf(id) is not { } works || CanGiveUpOrder(network, orders, works),
             RoadSectionState.Dismantling => false,
             _ => CanGiveUpOrder(network, orders, id),
         };
-    }
 
     /// <summary>Only after <see cref="CanEnd"/>.</summary>
     public static void End(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id)

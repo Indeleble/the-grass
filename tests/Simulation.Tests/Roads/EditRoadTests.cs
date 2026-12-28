@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -656,18 +655,27 @@ public sealed class EditRoadTests
         Assert.Equal(RoadSectionState.Built, game.StateOf(old));
     }
 
-    // Dismantling a finished footbridge is works of its own, out of this story.
-    [Fact]
-    public void DeleteSegment_OfAFinishedFootbridge_IsRejectedAndNothingChanges()
+    // In the MVP a finished footbridge goes at once, as any road (story roads 040).
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void DeletingOrDismantling_AFinishedFootbridge_DismantlesIt(bool isCut, bool wholeRoad)
     {
         var game = new EditRoadGame();
         var footbridge = game.Built(game.Node(West), game.Node(Centre), typeId: EditRoadGame.FootbridgeType);
-        var before = game.StateHash();
+        if (isCut)
+        {
+            game.Network.Transition(footbridge, RoadSectionState.Cut);
+        }
 
-        var outcome = game.Send(new DeleteSegmentCommand(footbridge));
+        var outcome = wholeRoad
+            ? game.Send(new DismantleRoadCommand(game.Network.Section(footbridge).Road))
+            : game.Send(new DeleteSegmentCommand(footbridge));
 
-        Assert.Equal(EditRoadRejections.NotEditable, outcome.Reason);
-        Assert.Equal(before, game.StateHash());
+        Assert.True(outcome.Applied);
+        Assert.Equal(RoadSectionState.Dismantled, game.StateOf(footbridge));
     }
 
     [Fact]

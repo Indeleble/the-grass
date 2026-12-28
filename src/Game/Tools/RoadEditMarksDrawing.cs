@@ -196,7 +196,9 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private IReadOnlyList<RoadShape> _drawn = [];
 
         // Kept for a new scale: only the widths and the height change with it, not the triangles.
-        private PlanMesh _pieces = PlanMesh.Empty;
+        private (PlanMesh Mesh, RoadShape Surface)[] _pieces = [];
+        // Of the mesh being built.
+        private RoadShape? _surface;
         private bool _textVisible;
         private double _scale = 1;
 
@@ -235,7 +237,10 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
 
             _drawn = shapes;
-            _pieces = PiecesMesh();
+            _pieces =
+            [
+                .. RoadShapePieces.BySurface(shapes).Select(surface => (MeshOf(surface), surface[0])),
+            ];
             BuildMesh();
             PlaceTexts();
         }
@@ -258,9 +263,9 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         }
 
         // A look with no fill draws only the border, so nothing is refined inside its pieces.
-        private PlanMesh PiecesMesh()
+        private PlanMesh MeshOf(IReadOnlyList<RoadShape> shapes)
         {
-            var pieces = _setup.Pieces.Of(_drawn);
+            var pieces = _setup.Pieces.Of(shapes);
             return _fill is null ? PlanPieceMesh.EarsOnly(pieces, _maxEdgeMm) : PlanPieceMesh.Of(pieces, _maxEdgeMm);
         }
 
@@ -271,13 +276,12 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             // ground. The fill goes at their height, or from a slanted camera the outline would show on one side only.
             // With no outline nothing is rebuilt on a new scale, so the height is the fixed one.
             var liftM = (float)(LiftOverGroundM * (_outlines.Length > 0 ? _scale : 1));
-            foreach (var part in _pieces.Parts)
+            // One surface per look and not per shape: a mesh takes no more than 256 of them.
+            DrawFill(liftM);
+            foreach (var (widthM, material) in _outlines)
             {
-                DrawFill(_pieces, part.Triangles, liftM);
-                foreach (var (widthM, material) in _outlines)
-                {
-                    DrawOutline(_pieces, part.BorderLines, (float)(widthM * _scale), liftM, material);
-                }
+                DrawBand((float)(widthM * _scale), liftM, material);
+                DrawLines(liftM, material);
             }
         }
 
@@ -289,52 +293,79 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
             }
         }
 
-        private void DrawFill(PlanMesh mesh, ImmutableArray<int> triangles, float liftM)
+        // A surface with no vertex is an error, so each one is begun only with something to put in it.
+        private void DrawFill(float liftM)
         {
-            if (_fill is null || triangles.IsEmpty)
+            if (_fill is null || !HasAny(part => part.Triangles))
             {
                 return;
             }
 
             _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Triangles, _fill);
-            foreach (var index in triangles)
-            {
-                AddVertex(PointOf(mesh, index), liftM);
-            }
-
+            AddPoints(part => part.Triangles, liftM);
             _mesh.SurfaceEnd();
         }
 
-        // A band along the border, and a line in it so that it is seen from any distance.
-        private void DrawOutline(
-            PlanMesh mesh, ImmutableArray<int> lines, float widthM, float liftM, StandardMaterial3D material)
+        // A band along the border of what is drawn.
+        private void DrawBand(float widthM, float liftM, StandardMaterial3D material)
         {
-            if (lines.IsEmpty)
+            if (!HasAny(part => part.BorderLines))
             {
                 return;
             }
 
             _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Triangles, material);
-            for (var at = 0; at < lines.Length; at += 2)
+            foreach (var (mesh, surface) in _pieces)
             {
-                var (from, to) = (PointOf(mesh, lines[at]), PointOf(mesh, lines[at + 1]));
-                var aside = (to - from).Normalized().Orthogonal() * (widthM / 2);
-                AddVertex(from - aside, liftM);
-                AddVertex(to - aside, liftM);
-                AddVertex(to + aside, liftM);
-                AddVertex(from - aside, liftM);
-                AddVertex(to + aside, liftM);
-                AddVertex(from + aside, liftM);
+                _surface = surface;
+                foreach (var part in mesh.Parts)
+                {
+                    for (var at = 0; at < part.BorderLines.Length; at += 2)
+                    {
+                        var (from, to) = (PointOf(mesh, part.BorderLines[at]), PointOf(mesh, part.BorderLines[at + 1]));
+                        var aside = (to - from).Normalized().Orthogonal() * (widthM / 2);
+                        AddVertex(from - aside, liftM);
+                        AddVertex(to - aside, liftM);
+                        AddVertex(to + aside, liftM);
+                        AddVertex(from - aside, liftM);
+                        AddVertex(to + aside, liftM);
+                        AddVertex(from + aside, liftM);
+                    }
+                }
             }
 
             _mesh.SurfaceEnd();
+        }
+
+        // A line in the band, so that the border is seen from any distance.
+        private void DrawLines(float liftM, StandardMaterial3D material)
+        {
+            if (!HasAny(part => part.BorderLines))
+            {
+                return;
+            }
+
             _mesh.SurfaceBegin(Godot.Mesh.PrimitiveType.Lines, material);
-            foreach (var index in lines)
-            {
-                AddVertex(PointOf(mesh, index), liftM);
-            }
-
+            AddPoints(part => part.BorderLines, liftM);
             _mesh.SurfaceEnd();
+        }
+
+        private bool HasAny(Func<PlanMeshPart, ImmutableArray<int>> indicesOf) =>
+            _pieces.Any(piece => piece.Mesh.Parts.Any(part => !indicesOf(part).IsEmpty));
+
+        private void AddPoints(Func<PlanMeshPart, ImmutableArray<int>> indicesOf, float liftM)
+        {
+            foreach (var (mesh, surface) in _pieces)
+            {
+                _surface = surface;
+                foreach (var part in mesh.Parts)
+                {
+                    foreach (var index in indicesOf(part))
+                    {
+                        AddVertex(PointOf(mesh, index), liftM);
+                    }
+                }
+            }
         }
 
         private static Vector2 PointOf(PlanMesh mesh, int index) =>
@@ -344,11 +375,15 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
         private void AddVertex(Vector2 metres, float liftM)
         {
             _mesh.SurfaceSetUV(metres / (float)_setup.Look.PatternTileM);
-            _mesh.SurfaceAddVertex(OnGround(metres, liftM));
+            _mesh.SurfaceAddVertex(Over(_surface!, metres, liftM));
         }
 
-        private Vector3 OnGround(Vector2 metres, float liftM) =>
-            new(metres.X, _setup.Ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + liftM, metres.Y);
+        // On the ground, or on the deck of a footbridge, which would hide what lies under it.
+        private Vector3 Over(RoadShape shape, Vector2 metres, float liftM) =>
+            new(metres.X, shape.HeightAt(new(metres.X, metres.Y), GroundHeightM) + liftM, metres.Y);
+
+        private float GroundHeightM(System.Numerics.Vector2 metres) =>
+            _setup.Ground.HeightAt(new WorldPoint(metres.X, metres.Y));
 
         // The labels are kept for the next list, which may be longer or shorter.
         private void PlaceTexts()
@@ -367,7 +402,8 @@ internal sealed partial class RoadEditMarksDrawing : Node3D
                 }
 
                 var middle = RoadShapePieces.MiddleOf(_drawn[index]);
-                _labels[index].Position = OnGround(new Vector2(middle.X, middle.Y), (float)_setup.Look.LabelLiftM);
+                _labels[index].Position = Over(
+                    _drawn[index], new Vector2(middle.X, middle.Y), (float)_setup.Look.LabelLiftM);
             }
 
             ShowTexts();

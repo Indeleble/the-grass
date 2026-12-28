@@ -48,7 +48,7 @@ public sealed class RoadEditMarksOverTheNetworkTests
             _ => [Section(first), Section(second)],
         };
 
-        var marks = new RoadEditMarks(EditRoadGame.FootbridgeType);
+        var marks = new RoadEditMarks();
         marks.Take(Publish(game.Network), []);
         foreach (var selection in reversed ? selections.Reverse() : selections)
         {
