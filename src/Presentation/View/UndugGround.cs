@@ -82,7 +82,9 @@ public sealed class UndugGround
     {
         foreach (var chunk in chunks)
         {
-            if (_isPending.Add(chunk))
+            // One with nothing dug and nothing filled would spend the cap of a call for nothing.
+            var hasWork = _listedByChunk.ContainsKey(chunk) || _values.GetValueOrDefault(chunk) is { Count: > 0 };
+            if (hasWork && _isPending.Add(chunk))
             {
                 _pending.Enqueue(chunk);
             }
