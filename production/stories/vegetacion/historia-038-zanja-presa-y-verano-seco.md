@@ -73,6 +73,8 @@ N/A — implementar contra los criterios de aceptación.
 - Sin caudal en el río: `Banks_…` `year 2 0 green cells and 0 units` (`Assert.True() Failure`); `Summer_…` `0 m at the end of spring`; `Grass_ForFiveYears_…` `No summer withered any grass`.
 - Sin muro (el caso «con muro» usa las fotos sin él, con el río corriendo): `Dam_…` `silt with the wall: 0`.
 
+**Arreglo de la revisión previa** (2026-12-28): el agua de los tests entraba sin el factor de calendario (6,09 veces menos que en el juego). `TestRiver.Flow` lo aplica ahora desde `data/game/time`. Las cifras de abajo son las medidas con ese caudal; los umbrales no han cambiado y ninguno falla.
+
 **Verde final**:
 - Las dos clases nuevas en Release: 13 de 13.
 - Rápidas (`dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`): Presentation 3460 y Simulation 11054 correctas, 0 fallos, 1 omitida.
@@ -88,20 +90,20 @@ N/A — implementar contra los criterios de aceptación.
 | Franja en verano | `Summer_OnTheRiverLeftAlone_…` | ver abajo |
 | Verano seco | `DrySummer_…` | se cumple, comprobado día a día |
 | CA-38 (hierba) | `WateredStrip_…` | se cumple |
-| Año 10 | `Banks_AtTheEndOfTheTenthSpring_…` | año 10 igual al año 2 (2401 celdas verdes con cauce de 1 celda, 2406 con 2) |
-| CA-40 (hierba) | `Grass_ForFiveYears_StaysInItsRanges` | se cumple |
+| Año 10 | `Banks_AtTheEndOfTheTenthSpring_…` | año 10 igual al año 2 (2401 celdas verdes con cauce de 1 celda, 2402 con 2); el río se repite, así que solo dice que la hierba no deriva |
+| CA-40 (hierba) | `Grass_ForFiveYears_StaysInItsRanges` | se cumple; la hierba seca sale solo al final del cauce, junto al desagüe (1 celda con el cauce de 1, 20 con el de 2) |
 
-**Dato para el usuario: la franja del río en verano** (limo, cauce recto de prueba, pendiente 0,0006, solver de la CPU; «verde» es h > 0,3):
+**Dato para el usuario: la franja del río en verano** (limo, cauce recto de prueba, pendiente 0,0006, solver de la CPU; 0,365 m³/s en primavera y 0,0365 en verano; «verde» es h > 0,3; medido lejos del desagüe):
 
-| Cauce | Calado primavera | Calado verano | Franja de una orilla: primavera → verano |
-|---|---|---|---|
-| 1 celda (2 m) | 15 cm | 3,8 cm | 10 m → 0 m |
-| 2 celdas (4 m) | 10 cm | 2,5 cm | 10 m → 0 m |
+| Cauce | Calado primavera | Calado verano | Desborde en primavera | Franja de una orilla: primavera → verano |
+|---|---|---|---|---|
+| 1 celda (2 m) | 47 cm | 11,3 cm | 0 m | 10 m → 10 m |
+| 2 celdas (4 m) | 26,6 cm | 7,4 cm | 0 m | 10 m → 10 m |
 
-- La orilla pierde **los 10 m** de franja verde. La celda más verde acaba el verano con h = 0,168.
-- En verano el agua queda por debajo de los 5 cm visibles (`visible_min_depth_m`), así que para la hierba no hay río.
-- Contradice la estimación sin medir de «Consecuencias» (35 y 9 cm; «probable que la orilla no pierda nada»).
-- No mide el valle real (pozas, meandros): lo recoge la 039.
+- La orilla **no pierde franja verde** en verano (0 m). La celda más verde acaba el verano con h = 1.
+- El agua no desborda el cauce de 50 cm y en verano sigue por encima de los 5 cm visibles (`visible_min_depth_m`): la orilla del agua no se mueve. Con 1 celda la primavera se queda a 3 cm del borde.
+- Coincide con la estimación de «Consecuencias».
+- La foto no lleva la avenida de primavera: lo que desborde en ella no está medido. Tampoco el valle real (pozas, meandros): lo recoge la 039.
 
 **Decisiones propias**
 - El cauce de 3 m no cabe exacto en celdas de 2 m: se prueba con 1 y con 2.
@@ -110,12 +112,12 @@ N/A — implementar contra los criterios de aceptación.
 - La foto de cada estación no lleva la avenida de primavera.
 
 ## Revisión de código
-Autorrevisión sobre `3217322b6`; falta la revisión independiente antes de integrar.
+Revisión previa (`production/informes/revisiones/previa-r1060-veg038.md`): dos hallazgos (caudal sin factor de calendario y ficha con ese dato), arreglados; falta el repaso del revisor.
 - Solo tests: nada de `src/` ni `data/`. Semilla: el solver y la hierba no sortean nada.
-- Umbrales, los de los criterios; parámetros de hierba y caudales, los de `data/`.
+- Umbrales, los de los criterios; parámetros de hierba, caudales y factor de calendario, los de `data/`.
 - El rojo de verano seco cambió de forma en el verde: comparar la masa con la del último día de primavera era incorrecto (la hierba aún crece unos días); ahora se comprueba cada día que lo que pierde de verde pasa a seco.
 - `MvpScenariosTests.cs` lleva tres clases (tests, `GrassPlot`, `TestRiver`) para no salir de los dos archivos de la ficha; las usa también `VegetationSoakTests`.
-- Veredicto de la autorrevisión: sin defectos conocidos.
+- CA-40 comprueba la hierba seca con pocas celdas, todas junto al desagüe: el río del juego ya no retira la orilla en verano.
 
 ## Dependencias
 - Depende de: 021b, 029.
