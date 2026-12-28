@@ -31,11 +31,16 @@ internal sealed class SessionRoads
     private readonly ITerrainReader _terrain;
     private readonly IRoadWorkOrders _orders;
 
+    // What no deck may pass over. There is no system of buildings yet: with its source, the capture of the preview
+    // needs it too, or it would not give the fingerprint of the command.
+    private readonly RoadObstacles _obstacles;
+
     private SessionRoads(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming)
     {
         var shape = states.Terrain.Shape;
         _terrain = states.Terrain;
         _orders = terraforming.RoadWorkOrders;
+        _obstacles = RoadObstacles.Over(terraforming.Stockpiles);
         Rules = SessionRoadRules.From(game);
         Network = RoadNetwork.Create(
             shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>(), Rules);
@@ -86,9 +91,9 @@ internal sealed class SessionRoads
 
     public void Handle(CommandQueue queue)
     {
-        queue.RegisterHandler(new BuildRoadHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new BuildRoadHandler(Network, _orders, _terrain, Rules, _obstacles));
         queue.RegisterHandler(new CancelRoadHandler(Network, _orders, _terrain, Rules));
-        queue.RegisterHandler(new MoveNodeHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new MoveNodeHandler(Network, _orders, _terrain, Rules, _obstacles));
         queue.RegisterHandler(new SplitSectionHandler(Network, _terrain, Rules));
         queue.RegisterHandler(new DeleteSegmentHandler(Network, _orders, _terrain, Rules));
         queue.RegisterHandler(new DeleteSegmentsHandler(Network, _orders, _terrain, Rules));
