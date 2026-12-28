@@ -121,8 +121,56 @@ public sealed class DugField
         return changed;
     }
 
+    /// <summary>What has been dug, as last taken.</summary>
+    internal ImmutableArray<PublishedExcavation> Taken => _taken;
+
+    /// <summary>
+    /// Whether a cell that an order dug is drawn by a shape: in the band of a shape that holds there, or in the batter
+    /// around one of the last order that dug it.
+    /// </summary>
+    internal bool Covers(int cell)
+    {
+        if (!_lastOrderOfCell.TryGetValue(cell, out var last))
+        {
+            return false;
+        }
+
+        var (isFilled, isBatter) = (false, false);
+        foreach (var shape in _shapes.Values)
+        {
+            if (shape.HoldsIn(cell))
+            {
+                return true;
+            }
+
+            if (shape.Order == last)
+            {
+                isFilled |= shape.IsInBand(cell);
+                isBatter |= !isFilled && IsBesideAShapeThatHolds(cell, shape);
+            }
+        }
+
+        return isBatter && !isFilled;
+    }
+
     /// <returns>The tile of a chunk; null where nothing dug with a shape comes near.</returns>
     public DugFieldTile? TileOf(int chunkIndex) => _tiles.GetValueOrDefault(chunkIndex);
+
+    // Within the margin of the edge, which is as far as the field draws.
+    private bool IsBesideAShapeThatHolds(int cell, DugShape shape)
+    {
+        var x = ((long)(cell % _layout.WidthCells) * _cells.CellMm) + (_cells.CellMm / 2);
+        var z = ((long)(cell / _layout.WidthCells) * _cells.CellMm) + (_cells.CellMm / 2);
+        for (var chord = 0; chord < shape.ChordCount; chord++)
+        {
+            if (shape.SignedDistanceMm(chord, x, z) <= _settings.MarginMm)
+            {
+                return _cells.HoldsAt(shape, x, z);
+            }
+        }
+
+        return false;
+    }
 
     private void Add((long Order, int Index) key, DugShape? known, PublishedExcavation entry)
     {
