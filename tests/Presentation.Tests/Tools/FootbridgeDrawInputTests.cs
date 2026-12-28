@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Content;
@@ -9,7 +8,6 @@ using TheGrass.Presentation.Tests.Support;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using Xunit;
-using static TheGrass.Presentation.Tests.View.ViewFakes;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
