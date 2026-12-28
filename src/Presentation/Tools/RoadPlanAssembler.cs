@@ -44,6 +44,9 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // A stroke of a single point is a start that was never continued: it draws no road.
     private const int MinPointsOfASection = 2;
 
+    // A unit conversion.
+    private const int TenthMmPerMm = 10;
+
     private readonly StrokeNodeLimits _nodeLimits = new(limits.Junctions.MinNodeSpacingMm, widthMm, limits);
 
     /// <summary>Null if the game has no footbridges, and then their strokes give no section.</summary>
@@ -80,7 +83,7 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             .ToList();
 
         return new(
-            new RoadPlan([.. drawn.Select(section => SectionOf(section.Side.Stroke))]),
+            new RoadPlan([.. drawn.Select(section => SectionOf(withRoad[section.Stroke], section.Side.Stroke))]),
             [.. drawn.Select(section => section.Side.Mode)],
             [.. drawn.Select(section => section.Side.Stroke.Points[0].Position)],
             [.. drawn.Select(section => AdjustedOf(section.Side))])
@@ -90,8 +93,11 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
         };
     }
 
+    // A footbridge of a game without them gives no section, but still counts as a stroke of the plan.
     private IEnumerable<AssembledStroke> SidesOf(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough) =>
-        RoundedSides(stroke, strokesThrough).SelectMany(BetweenNodes);
+        stroke.Footbridge is not null && Footbridge is null
+            ? []
+            : RoundedSides(stroke, strokesThrough).SelectMany(BetweenNodes);
 
     private static ImmutableArray<bool> AdjustedOf(AssembledStroke side) =>
         [.. side.Openings.Select(opening => opening != Opening.None)];
@@ -243,6 +249,21 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             .Select((primitive, i) => new SidePart(ends[i], primitive, fitted.IsAdjusted(i)));
     }
 
-    private RoadPlanSection SectionOf(Stroke stroke) =>
-        new(stroke, widthMm, typeId, RoadProfileMode.FollowTerrain);
+    private RoadPlanSection SectionOf(PlanStroke drawn, Stroke side) =>
+        drawn.Footbridge is { } ends && Footbridge is { } type
+            ? new(AtItsHeights(side, drawn, ends), type.WidthMm, type.TypeId, RoadProfileMode.FollowTerrain)
+            : new(side, widthMm, typeId, RoadProfileMode.FollowTerrain);
+
+    // Only the ends of the stroke have a height of their own: the simulation ramps the deck between them.
+    private static Stroke AtItsHeights(Stroke side, PlanStroke drawn, StrokeFootbridge ends)
+    {
+        int? HeightAt(Mm2 point) =>
+            point == drawn.Points[0] ? ends.GroundTenthMm(point) + (ends.StartHeightMm * TenthMmPerMm)
+            : point == drawn.Points[^1] ? ends.GroundTenthMm(point) + (ends.EndHeightMm * TenthMmPerMm)
+            : null;
+
+        return new(
+            [.. side.Points.ToArray().Select(point => point with { HeightTenthMm = HeightAt(point.Position) })],
+            [.. side.Primitives.ToArray()]);
+    }
 }

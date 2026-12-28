@@ -47,7 +47,8 @@ public readonly record struct PlanSpan(Primitive Primitive, bool IsAdjusted = fa
 public sealed record StrokeFootbridge(int StartHeightMm, int EndHeightMm, Func<Mm2, int> GroundTenthMm)
 {
     /// <summary>The same footbridge walked the other way.</summary>
-    public StrokeFootbridge Reversed() => this;
+    public StrokeFootbridge Reversed() =>
+        this with { StartHeightMm = EndHeightMm, EndHeightMm = StartHeightMm };
 }
 
 /// <summary>What a plan lays footbridges with.</summary>
@@ -159,7 +160,7 @@ public sealed class PlanStroke
 
     /// <summary>The same stroke with that level.</summary>
     internal PlanStroke WithLevel(int? level) =>
-        new(Points, Anchors, Spans) { Size = Size, SubTool = SubTool, Level = level };
+        new(Points, Anchors, Spans) { Size = Size, SubTool = SubTool, Level = level, Footbridge = Footbridge };
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
     public PlanStroke Reversed() =>
@@ -168,6 +169,7 @@ public sealed class PlanStroke
             Size = Size,
             SubTool = SubTool,
             Level = Level,
+            Footbridge = Footbridge?.Reversed(),
         };
 }
 
@@ -187,12 +189,20 @@ internal sealed class PlanContent
     /// <summary>The sub-tool of the first point of the stroke in progress.</summary>
     public SubTool? CurrentSubTool { get; set; }
 
-    /// <param name="span">The part from the last point; ignored for the first point of a stroke.</param>
+    /// <summary>Null while the stroke in progress is a road.</summary>
+    public StrokeFootbridge? CurrentFootbridge { get; private set; }
+
+    /// <param name="span">The part from the last point; for the first point of a stroke, only its footbridge is taken.
+    /// </param>
     public void Add(Mm2 point, Anchor anchor, PlanSpan span)
     {
         if (Current.Count > 0)
         {
             _spans.Add(span);
+        }
+        else
+        {
+            CurrentFootbridge = span.Footbridge;
         }
 
         Current.Add(point);
@@ -207,6 +217,11 @@ internal sealed class PlanContent
         {
             _spans.RemoveAt(_spans.Count - 1);
         }
+
+        if (Current.Count == 0)
+        {
+            CurrentFootbridge = null;
+        }
     }
 
     public void Load(PlanStroke stroke)
@@ -216,6 +231,7 @@ internal sealed class PlanContent
         _spans.AddRange(stroke.Spans);
         CurrentSize = stroke.Size;
         CurrentSubTool = stroke.SubTool;
+        CurrentFootbridge = stroke.Footbridge;
     }
 
     public void ClearCurrent()
@@ -225,7 +241,9 @@ internal sealed class PlanContent
         _spans.Clear();
         CurrentSize = null;
         CurrentSubTool = null;
+        CurrentFootbridge = null;
     }
 
-    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans) { Size = CurrentSize, SubTool = CurrentSubTool };
+    public PlanStroke CurrentStroke() =>
+        new(Current, _anchors, _spans) { Size = CurrentSize, SubTool = CurrentSubTool, Footbridge = CurrentFootbridge };
 }

@@ -315,8 +315,13 @@ public sealed class ToolPlan : IToolPlanSlot
     {
         var subTool = _rules.Active;
         var level = HasContent ? null : _rules.Of(subTool)?.Area?.GroundLevel(point);
-        return new(point, anchor, default) { SubTool = subTool, OwnLevel = level };
+        return new(point, anchor, new PlanSpan { Footbridge = NewFootbridge() }) { SubTool = subTool, OwnLevel = level };
     }
+
+    // What the stroke is, is fixed here: the sub-tool chosen afterwards does not change it (story 110).
+    private StrokeFootbridge? NewFootbridge() => Footbridges is { } drawing && drawing.IsActive()
+        ? new(drawing.EndHeightMm, drawing.EndHeightMm, drawing.GroundTenthMm)
+        : null;
 
     private void Do(IPlanStep step)
     {
