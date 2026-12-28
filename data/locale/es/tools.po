@@ -254,7 +254,7 @@ msgstr "Una pasarela no puede pasar sobre un acopio"
 
 #. A road or a footbridge that meets a footbridge away from its ends.
 msgid "tools.reason.junction_on_crossing"
-msgstr "Un camino solo puede unirse a una pasarela en sus extremos"
+msgstr "Una pasarela solo se puede cruzar o unir por sus extremos"
 
 #. Footbridge: a pillar above the maximum height.
 msgid "tools.reason.pillar_height"

@@ -23,7 +23,7 @@
 | `crosses_pier` | El camino pasa por un pilar de la pasarela | The road runs through a footbridge pillar |
 | `deck_over_building` | Una pasarela no puede pasar sobre un edificio | A footbridge cannot cross over a building |
 | `deck_over_stockpile` | Una pasarela no puede pasar sobre un acopio | A footbridge cannot cross over a stockpile |
-| `junction_on_crossing` | Un camino solo puede unirse a una pasarela en sus extremos | A road can only join a footbridge at its ends |
+| `junction_on_crossing` | Una pasarela solo se puede cruzar o unir por sus extremos | A footbridge can only be met at its ends |
 | `pillar_height` | Un pilar sería demasiado alto | A pillar would be too tall |
 | `deck_cuts_terrain` | El terreno atraviesa el tablero | The ground cuts through the deck |
 
@@ -48,7 +48,7 @@ Ninguna. En serie por `PlanMarkBuilder.cs` y `tools.po` con 041 y 041c.
 
 ## Revisión de código
 Repaso de la propia sesión sobre el diff; **la revisión independiente previa a la integración está pendiente**.
-- `junction_on_crossing` sale también cuando una pasarela del plano cruza otra (las dos son del mismo nivel y se unen): el texto habla de «un camino», y una pasarela es un tipo de camino.
+- `junction_on_crossing` sale también cuando una pasarela del plano cruza otra (las dos son del mismo nivel y se unen): el texto se cambió tras la revisión previa (H1) para que valga para los dos casos.
 - Ninguna deuda abierta toca estos archivos que no se haya mirado en la 029c-3. Sin defectos abiertos que yo haya visto.
 
 ## Definición de hecho (copiada de CLAUDE.md)
