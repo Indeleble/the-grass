@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
@@ -27,7 +28,7 @@ internal sealed record LeavingSections(IReadOnlyList<RoadSection> Sections, IRea
 /// <param name="asBuilt">The network a build will leave, to plan over it before it changes.</param>
 internal sealed class RoadSectionsAgain(
     RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain, IRoadRulesReader rules,
-    NetworkAsBuilt? asBuilt = null)
+    NetworkAsBuilt? asBuilt = null, IRoadObstacleReader? obstacles = null)
 {
     private readonly IRoadNetworkReader _seen = asBuilt ?? (IRoadNetworkReader)network;
 
@@ -67,7 +68,7 @@ internal sealed class RoadSectionsAgain(
             .Where(id => network.ReplacementOf(id) is { } works && hidden.Contains(works))
             .ToList());
 
-        return new(new NetworkWithout(_seen, hidden), terrain, orders.InPlaceOf(OrdersOf(sections)));
+        return new(new NetworkWithout(_seen, hidden), terrain, orders.InPlaceOf(OrdersOf(sections)), obstacles);
     }
 
     /// <summary>The sections of a node that moves, and after them those not begun of the junctions at their other ends, whose

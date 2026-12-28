@@ -131,7 +131,7 @@ public sealed class BuildRoadHandler(
         var asBuilt = new NetworkAsBuilt(network, built);
         List<RoadSection> sections =
             [.. requests.CutsNotStarted.SelectMany(asBuilt.PartsOf), .. requests.Joined.Select(network.Section)];
-        if (new RoadSectionsAgain(network, orders, terrain, rules, asBuilt).RequestsInPlaceOf(requests.GivenUp, sections)
+        if (new RoadSectionsAgain(network, orders, terrain, rules, asBuilt, obstacles).RequestsInPlaceOf(requests.GivenUp, sections)
             is { } again && CanReplace(again))
         {
             return again;

@@ -22,9 +22,7 @@ public sealed class MoveNodeHandler(
     // Technical value: past every node of the network, for the one of a move that is not applied yet.
     private static readonly RoadNodeId ProvisionalNode = new(1L << 62);
 
-    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules);
-
-    internal IRoadObstacleReader? Obstacles => obstacles;
+    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules, obstacles: obstacles);
 
     /// <summary>What the player is shown of the move: one part per section of the node, in id order.</summary>
     public PlanEvaluation Preview(RoadNodeId node, Mm2 to)
