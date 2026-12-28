@@ -50,7 +50,7 @@ public sealed class SessionTerrainPlanningTests
         Assert.Contains(TerraformingPlanEvaluator.CutCostPrefix + under, result.Costs.Select(cost => cost.ItemId));
     }
 
-    private static WorldCapture CaptureAround(GameSession session, int chunkX, int chunkZ)
+    internal static WorldCapture CaptureAround(GameSession session, int chunkX, int chunkZ)
     {
         var shape = session.Terrain.Shape;
         PublishedRoadNetwork? roads = null;

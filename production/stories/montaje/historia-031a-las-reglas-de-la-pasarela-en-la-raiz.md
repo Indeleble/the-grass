@@ -1,7 +1,7 @@
 # Historia 031a: Las reglas y los obstáculos de la pasarela en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`); la lanza [pasarelas](../../epics/pasarelas.md) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: `sesion/r1082-pasarela-raiz` · **Última actualización**: 2026-12-28
 > **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Origen**: [031](historia-031-pasarelas-en-la-raiz.md), partida el 2026-12-25: lo que no es de rutas. Contada contra `4366270e`: no necesita montaje 019c.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0029 D3, D4 (aprobado)
@@ -23,7 +23,14 @@ Caminos 029d-1, 029d-2, 029c-3, 010d-1.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionFootbridgeTests"`: 13 fallan, 1 pasa, el control sin acopio de mover):
+```
+TheGame_MountsTheFootbridgeOfData: Assert.IsType() Failure: Value is null
+AChangedValueOfData_… (7 casos): Assert.NotNull() Failure: Value is null
+ADeckAtTwoMetres…(True): Expected: True, Actual: False (sin motivo deck_over_stockpile)
+ADeckAtTwoMetres…(False), Grass_…, ABuiltFootbridge_…: Expected ReasonCode 0, Actual 2 (tipo desconocido)
+MoveNode_…(True): Expected: ReasonCode { Id = 3 }, Actual: ReasonCode { Id = 0 }
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
