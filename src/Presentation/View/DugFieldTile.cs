@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Presentation.View;
 
