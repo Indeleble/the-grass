@@ -1,4 +1,6 @@
+using System;
 using System.Diagnostics;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Tests.Support;
 using Xunit;
@@ -9,6 +11,7 @@ public class CommandQueueAllocationTests(ITestOutputHelper output)
 {
     private const int CommandsPerStep = 1_000;
     private const int MeasuredSteps = 100;
+    private const int TimedPasses = 5;
 
     [Fact]
     public void EmitAndApply_InTheSteadyState_AllocatesNothing()
@@ -26,7 +29,7 @@ public class CommandQueueAllocationTests(ITestOutputHelper output)
         var steps = 0;
         void Step(int step)
         {
-            RunStep(queue, first, second, step);
+            RunStep(queue, first, second, step, CommandsPerStep);
             steps++;
         }
 
@@ -36,20 +39,33 @@ public class CommandQueueAllocationTests(ITestOutputHelper output)
         Assert.Equal(0, allocated);
 
         // Written down for the story; no assertion, because wall-clock time depends on the machine.
-        var clock = Stopwatch.StartNew();
-        for (var step = 0; step < MeasuredSteps; step++)
+        foreach (var commands in new[] { 10, CommandsPerStep, 10 * CommandsPerStep })
         {
-            RunStep(queue, first, second, step);
+            var passes = Enumerable.Range(0, TimedPasses)
+                .Select(_ => NanosecondsPerCommand(step => RunStep(queue, first, second, step, commands), commands))
+                .ToArray();
+            output.WriteLine(
+                $"{commands} commands per step: {passes.Min():F0} to {passes.Max():F0} ns each (emit, sort and apply)");
+        }
+    }
+
+    // Each pass sends the same commands, however many go in a step.
+    private static double NanosecondsPerCommand(Action<int> runStep, int commandsPerStep)
+    {
+        const int commands = MeasuredSteps * CommandsPerStep;
+        var clock = Stopwatch.StartNew();
+        for (var step = 0; step < commands / commandsPerStep; step++)
+        {
+            runStep(step);
         }
 
-        var nanoseconds = clock.Elapsed.TotalNanoseconds / (MeasuredSteps * CommandsPerStep);
-        output.WriteLine($"{nanoseconds:F0} ns per command (emit, sort and apply)");
+        return clock.Elapsed.TotalNanoseconds / commands;
     }
 
     // Two emitters sending in turns, so that sorting has real work: the keys do not arrive in order.
-    private static void RunStep(CommandQueue queue, ICommandSink first, ICommandSink second, int step)
+    private static void RunStep(CommandQueue queue, ICommandSink first, ICommandSink second, int step, int commands)
     {
-        for (var pair = 0; pair < CommandsPerStep / 2; pair++)
+        for (var pair = 0; pair < commands / 2; pair++)
         {
             second.Emit(new Large(pair, pair, pair, pair));
             first.Emit(new Small(pair));
