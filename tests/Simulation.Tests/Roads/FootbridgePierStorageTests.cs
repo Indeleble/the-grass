@@ -232,7 +232,7 @@ public sealed class FootbridgePierStorageTests
         }
     }
 
-    private sealed class RoadTypes(params string[] textIds) : IContentTable<int>
+    internal sealed class RoadTypes(params string[] textIds) : IContentTable<int>
     {
         public int Count => textIds.Length;
 

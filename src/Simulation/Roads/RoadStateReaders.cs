@@ -8,11 +8,12 @@ public sealed class RoadStateReaders(
     IRoadNetworkReader roads, ITerrainReader terrain, IRoadEarthworksReader earthworks,
     IRoadObstacleReader? obstacles = null) : IWorldReaders
 {
-    public IRoadObstacleReader? Obstacles => obstacles is null ? null : null;
 
     public IRoadNetworkReader Roads => roads;
 
     public ITerrainReader Terrain => terrain;
 
     public IRoadEarthworksReader Earthworks => earthworks;
+
+    public IRoadObstacleReader? Obstacles => obstacles;
 }

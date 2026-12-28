@@ -27,8 +27,6 @@ public sealed class BuildRoadHandler(
     // Technical value: past every road, for the one of a plan that is not applied yet.
     private static readonly RoadId ProvisionalRoad = new(1L << 62);
 
-    private IRoadObstacleReader? Obstacles { get; } = obstacles;
-
     public CommandResult Validate(in BuildRoadCommand command, in CommandContext context)
     {
         if (!command.Sections.All(section => CanBeJudged(section.TypeId)))
@@ -196,7 +194,7 @@ public sealed class BuildRoadHandler(
         return new(points, new Primitive[axis.Length - 1]);
     }
 
-    private RoadStateReaders Readers() => new(network, terrain, orders);
+    private RoadStateReaders Readers() => new(network, terrain, orders, obstacles);
 
     // An anchored end names something of the network that may have gone since the player saw it.
     private bool AnchorsStand(BuildRoadSection section) =>

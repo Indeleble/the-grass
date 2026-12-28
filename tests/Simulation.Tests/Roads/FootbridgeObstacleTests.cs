@@ -100,7 +100,8 @@ public sealed class FootbridgeObstacleTests
     [Fact]
     public void Preview_ChangesNeitherTheNetworkNorTheStockpiles()
     {
-        var network = new RoadNetwork(4, 4, 64_000);
+        var network = RoadNetwork.Create(
+            4, 4, 64_000, new FootbridgePierStorageTests.RoadTypes("dirt_road", "footbridge"), RoadRulesOfData.Rules);
         var stockpiles = StockpileOn(Under);
         var before = (HashOf(network), HashOf(stockpiles));
 
