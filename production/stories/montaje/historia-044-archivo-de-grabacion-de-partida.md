@@ -4,7 +4,7 @@
 > **Rama**: sesion/r1068-grabacion · **Origen**: petición del usuario, 2026-12-28 (ayudas de depuración del MVP), parte 1 de 2; la parte 1 se reparte en 044, 045 y 046 para no pasar de 6 archivos por historia
 > **Especificación**: [partida/tiempo](../../../docs/10-sistemas/partida/tiempo/especificacion.md), regla 10 (aprobada)
 > **ADR**: ADR-0003 D5, D8 y D11, ADR-0025 D5, ADR-0029 D2 (aprobados) · **Requisito**: TR-tiempo-003
-> **Hash**: no cambia. **Paga**: TD-257 (en la grabación), TD-258, TD-260
+> **Hash**: no cambia. **Paga**: TD-159, TD-173, TD-174, TD-175, TD-177, TD-185, TD-227, TD-254, TD-257 (en la grabación), TD-258, TD-260
 
 ## Contexto
 `OrderLog` guarda en memoria las órdenes del jugador y `CommandCodecs.WriteOrderLog` sabe escribirlas, pero nada las lleva a disco: si el juego se cierra, se pierden. Aquí se hacen el archivo y su lectura; 045 lo repite en SimCli y 046 lo conecta al juego.
@@ -35,6 +35,12 @@ Ninguna.
 **Fallo inicial** (17 de 18 fallan; pasa la de que grabar no cambia el hash): `Apply_AnOrder_IsRecordedBeforeItsOwnerIsAskedAndAgainWithItsResult`, Expected "recorded", Actual "asked"; `Apply_CommandsOfASystemAndAMod_AreNotRecorded`, Expected 2, Actual 0.
 
 **Arreglo de la revisión previa (hallazgo 2), fallo inicial**: `Differences_OfAnOrderRecordedWithoutItsResult_AreNoneAndItIsCounted`, Assert.Empty, Collection was not empty; `Replay_OfAnOrderWithoutItsResult_GivesItWithoutADifference`, Expected (2, 1), Actual (2, 0).
+
+**Deudas de la cola (TD-173, 174, 175, 227)**: tests en `ddb120438`, antes del cambio de `878432199`: `ApplyPending_AfterAHandlerThrew_SaysSoAndKeepsWhatItThrew`, `ApplyWithoutAStep_LeavesThePlayersOrdersForTheFirstStep`, `RequireHandlers_WithATypeThatHasNone_ThrowsNamingOnlyIt`, `ApplyingWithoutAStep_IsOnlyForTheCreation` y `ASinkByItsId_IsOnlyForWhoMountsTheGame`. **El fallo inicial de estos tests no se conserva**: no quedó anotada la aserción que fallaba.
+
+**Deudas solo de tests (TD-159, 177, 185, 254)**: `49e3c1513`, sin cambio de producción.
+
+**Coste por comando (TD-176, no se paga aquí)**: `8bc425ee3` lo mide para 10, 1000 y 10 000 órdenes por paso y lo escribe en la salida del test, pero **la cifra no se conserva**, ni las condiciones en que se midió. La medida queda para la tanda C6, con la máquina en reposo; TD-176 sigue abierta.
 
 **Verde final** `OrderRecordingTests`, `GameRecordingTests`, `SessionRecordingTests` y los que ya había de `OrderLog` y `CommandQueue`, en verde. El juego real, arrancado con Godot headless y matado a la fuerza, deja una grabación que se lee y se repite.
 

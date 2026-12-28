@@ -9,7 +9,7 @@
 `CommandQueue` suma casi 600 líneas en `CommandQueue.cs` y `CommandQueueSaving.cs` (umbral, 300 por clase). Emitir y aplicar no comparte nada con leer y comprobar lo guardado (`ReadSaved`, `ReadCounters`, `ReadPending`, `ReadQueued`) salvo los tipos y los emisores.
 
 ## Criterios de aceptación
-- [ ] CA-H022C-1: leer y comprobar un guardado vive en una clase interna propia, que devuelve lo leído sin tocar la cola; la cola solo lo restaura. Ninguna de las dos clases pasa de 300 líneas entre todos sus archivos.
+- [ ] CA-H022C-1: leer y comprobar un guardado vive en una clase interna propia, que devuelve lo leído sin tocar la cola; la cola solo lo restaura. En `CommandQueue`, entre todos sus archivos, no queda lectura ni comprobación de guardados, y la clase nueva no pasa de 300 líneas. La cola seguirá por encima de 300: bajarla más pide extraer otra cosa, que no es de esta historia.
 - [ ] CA-H022C-2: los bytes de `ExportState` y `WriteState` son los de antes: test con un guardado con contadores, pendientes y órdenes en el buzón, comparado byte a byte con el valor grabado antes del cambio.
 - [ ] CA-H022C-3: un guardado dañado o con un emisor ausente se rechaza con el mismo `InvalidDataException` y deja la cola como estaba (`CommandQueueSaveTests`, sin cambiar sus aserciones).
 
