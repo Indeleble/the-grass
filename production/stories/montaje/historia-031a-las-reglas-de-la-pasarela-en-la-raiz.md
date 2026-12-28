@@ -17,9 +17,9 @@
 
 ## Decisiones
 - `[PREGUNTA: aplicada la recomendada]` **Edificios (P3):** la pasarela no lee todavía el puerto `StockpileObstacles`; usa el neutro (`NoRoadBuildings`). La captura de la vista previa no publica edificios, así que leerlo solo en las órdenes daría una huella distinta de la vista previa. **Disparador:** la historia que sustituya `AbsentStockpileObstacles` por edificios reales publica los edificios y da la misma fuente a la hierba, a `SessionRoads` y a `CaptureReaders`.
-- `[PREGUNTA: aplicada la recomendada]` El tipo de la pasarela es el primero de `types.jsonc` con `footbridge`; sin ninguno, la partida no tiene pasarelas.
+- El tipo de la pasarela es el de `types.jsonc` marcado `footbridge` (la validación admite uno como mucho); sin ninguno, la partida no tiene pasarelas.
 - `CancelRoadHandler` y los de borrar no reciben la fuente: no trazan ningún tablero nuevo.
-- **Fuera de esta historia:** nada impide colocar un acopio bajo una pasarela ya hecha (hallazgo P1, sin historia).
+- **Fuera de esta historia:** nada impide colocar un acopio bajo una pasarela ya hecha (hallazgo P1, montaje 048).
 - **Deuda:** solo de carpeta (`Session`); ningún disparador se cumple.
 
 ## Archivos (3)

@@ -39,7 +39,7 @@ internal static class SessionRoadRules
         };
     }
 
-    // The first type marked as footbridge; data without any has no footbridges.
+    // The type marked as footbridge, of which validation admits one at most; data without any has no footbridges.
     private static RoadFootbridgeRules? FootbridgeOf(SessionBase game, RoadType[] types)
     {
         var type = Array.FindIndex(types, each => each.IsFootbridge);
