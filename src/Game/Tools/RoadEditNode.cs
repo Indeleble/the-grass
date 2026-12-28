@@ -153,7 +153,7 @@ public partial class RoadEditNode : Node3D
         var hint = world.Selector.PlanModes?.CursorHint;
         ShowCross(hint is not null);
         Write(world.Reason.Frame() is { } reason ? ReasonKeys[reason] : hint);
-        FollowCursor(world.TextLook);
+        FollowCursor(world.TextLook, armed: hint is not null);
     }
 
     /// <summary>Says a reason next to the cursor, until what it was said of changes.</summary>
@@ -232,14 +232,27 @@ public partial class RoadEditNode : Node3D
 
     // Kept whole inside the window: the reasons are long. Hidden over the interface, where it would cover the very
     // buttons it asks to press.
-    private void FollowCursor(TrenchViewParameters look)
+    private void FollowCursor(TrenchViewParameters look, bool armed)
     {
         _reason.Visible = _written is not null && Cursor is not null;
         if (_reason.Visible)
         {
             _reason.Size = _reason.GetMinimumSize();
-            var room = GetViewport().GetVisibleRect().Size - _reason.Size;
-            _reason.Position = (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(room).Max(Vector2.Zero);
+            var window = GetViewport().GetVisibleRect().Size;
+            _reason.Position = armed
+                ? ClearOfTheMagnet(_pointer!.Value, window, look.CursorOffsetPx)
+                : (_pointer!.Value + (Vector2.One * look.CursorOffsetPx)).Min(window - _reason.Size).Max(Vector2.Zero);
         }
+    }
+
+    // With a gesture armed the text stays while the player looks for where to join, so it must not cover the magnet.
+    private Vector2 ClearOfTheMagnet(Vector2 cursor, Vector2 window, float gapPx)
+    {
+        var placed = CursorTextPlacement.ClearOfTheMagnet(
+            new ScreenPoint(cursor.X, cursor.Y),
+            new ScreenPoint(_reason.Size.X, _reason.Size.Y),
+            new ScreenPoint(window.X, window.Y),
+            gapPx);
+        return new Vector2(placed.X, placed.Y);
     }
 }
