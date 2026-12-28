@@ -136,15 +136,17 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
     // where the road meets it: the rounding would take the road off it, so each side is rounded apart (rule 11,
     // "Quiebro enganchado"). Each side has sections of its own, because a corner inside one section is a kink the
     // evaluator rejects with the minimum radius, and because it resolves the anchors and joins the plan at the ends
-    // of a section only. A point beside an arc has no kink to round and does not split.
+    // of a section only. A point where a line meets an arc splits too: as an end it is a click for the nodes, and the
+    // one a fillet leaves next to it gives way (rule 11, "mandan los clics").
     private IEnumerable<AssembledStroke> RoundedSides(PlanStroke stroke, Dictionary<Mm2, int> strokesThrough)
     {
         var from = 0;
         for (var i = 1; i < stroke.Points.Count; i++)
         {
             if (i == stroke.Points.Count - 1
-                || (IsBetweenLines(stroke, i)
-                    && (stroke.Anchors[i].Kind != AnchorKind.None || strokesThrough[stroke.Points[i]] > 1)))
+                || stroke.Anchors[i].Kind != AnchorKind.None
+                || strokesThrough[stroke.Points[i]] > 1
+                || stroke.Spans[i - 1].IsArc != stroke.Spans[i].IsArc)
             {
                 if (Side(stroke, from, i) is { } side)
                 {
@@ -155,9 +157,6 @@ public sealed class RoadPlanAssembler(int widthMm, int typeId, StraightStrokeLim
             }
         }
     }
-
-    private static bool IsBetweenLines(PlanStroke stroke, int point) =>
-        !stroke.Spans[point - 1].IsArc && !stroke.Spans[point].IsArc;
 
     private AssembledStroke? Side(PlanStroke stroke, int first, int last)
     {
