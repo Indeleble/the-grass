@@ -12,6 +12,7 @@ public sealed record WaterViewParameters(
     double ShallowOpacity,
     double DeepOpacity,
     double EdgeFadeDepthM,
+    double DrawnMinDepthM,
     double SolverGpuBudgetMsPerFrame);
 
 /// <summary>What the presentation needs to draw the water.</summary>
@@ -44,6 +45,7 @@ public static class WaterViewBinding
             Number(values, "shallow_opacity"),
             Number(values, "deep_opacity"),
             Number(values, "edge_fade_depth_m"),
+            0,
             Number(values, "solver_gpu_budget_ms_per_frame"));
     }
 
