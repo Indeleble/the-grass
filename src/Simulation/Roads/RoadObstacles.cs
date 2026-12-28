@@ -8,14 +8,15 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
-/// <summary>The buildings of a game that has no system of buildings yet.</summary>
-public sealed class AbsentRoadBuildings : IRoadObstacleReader
+/// <summary>The buildings of a game that has no system of buildings yet. It is not named as the absent ports of the
+/// session are: those all live in Session, and the preview reads this one below it.</summary>
+public sealed class NoRoadBuildings : IRoadObstacleReader
 {
-    private AbsentRoadBuildings()
+    private NoRoadBuildings()
     {
     }
 
-    public static AbsentRoadBuildings Instance { get; } = new();
+    public static NoRoadBuildings Instance { get; } = new();
 
     public DeckObstacle At(CellIndex cell) => DeckObstacle.None;
 }
@@ -27,7 +28,7 @@ public sealed class RoadObstacles : IRoadObstacleReader
     private readonly IRoadObstacleReader _buildings;
 
     private RoadObstacles(Func<CellIndex, bool> hasStockpile, IRoadObstacleReader? buildings) =>
-        (_hasStockpile, _buildings) = (hasStockpile, buildings ?? AbsentRoadBuildings.Instance);
+        (_hasStockpile, _buildings) = (hasStockpile, buildings ?? NoRoadBuildings.Instance);
 
     /// <summary>Over the stockpiles of the state.</summary>
     public static RoadObstacles Over(Stockpiles stockpiles, IRoadObstacleReader? buildings = null)

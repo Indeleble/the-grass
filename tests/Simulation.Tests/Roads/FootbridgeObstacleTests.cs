@@ -64,7 +64,7 @@ public sealed class FootbridgeObstacleTests
 
     [Fact]
     public void Buildings_WithoutTheirSystem_AreNone() =>
-        Assert.Equal(DeckObstacle.None, AbsentRoadBuildings.Instance.At(Under));
+        Assert.Equal(DeckObstacle.None, NoRoadBuildings.Instance.At(Under));
 
     [Fact]
     public void Deck_OverABuildingOfTheSource_IsNotBuildable()
