@@ -4,7 +4,7 @@
 > **Rama**: sesion/r1068-grabacion · **Origen**: petición del usuario, 2026-12-28 (ayudas de depuración del MVP), parte 1 de 2; la parte 1 se reparte en 044, 045 y 046 para no pasar de 6 archivos por historia
 > **Especificación**: [partida/tiempo](../../../docs/10-sistemas/partida/tiempo/especificacion.md), regla 10 (aprobada)
 > **ADR**: ADR-0003 D5, D8 y D11, ADR-0025 D5, ADR-0029 D2 (aprobados) · **Requisito**: TR-tiempo-003
-> **Hash**: no cambia. **Paga**: TD-257 (en la grabación), TD-258
+> **Hash**: no cambia. **Paga**: TD-257 (en la grabación), TD-258, TD-260
 
 ## Contexto
 `OrderLog` guarda en memoria las órdenes del jugador y `CommandCodecs.WriteOrderLog` sabe escribirlas, pero nada las lleva a disco: si el juego se cierra, se pierden. Aquí se hacen el archivo y su lectura; 045 lo repite en SimCli y 046 lo conecta al juego.
@@ -39,7 +39,7 @@ Ninguna.
 **Verde final** `OrderRecordingTests`, `GameRecordingTests`, `SessionRecordingTests` y los que ya había de `OrderLog` y `CommandQueue`, en verde. El juego real, arrancado con Godot headless y matado a la fuerza, deja una grabación que se lee y se repite.
 
 ## Revisión de código
-Autorrevisión de la sesión, 2026-12-28 (falta la independiente, `previa-r1068-grabacion.md`). La grabación escucha a la cola y no es estado: ni el hash ni el guardado la conocen. Cada orden cuesta dos escrituras pequeñas y solo cuando se da. TD-260 (comparar órdenes por los bytes de su códec) queda como estaba.
+Autorrevisión de la sesión, 2026-12-28 (falta la independiente, `previa-r1068-grabacion.md`). La grabación escucha a la cola y no es estado: ni el hash ni el guardado la conocen. Cada orden cuesta dos escrituras pequeñas y solo cuando se da. TD-260 pagada: la ida y vuelta de una orden con array se compara por los bytes de su códec (`CommandCodecTests.WriteThenReadOrderLog_WithAnArray_GivesTheSameBytes`, que pasa a la primera: la repetición solo compara resultados) y `LoggedOrder` lo dice. Comprobado tras ello: rápidas, Simulation 11110 (1 omitida) y Presentation 3482; lentas de lo tocado en Release, 465; día 1 12:00 `d0dd847bbbbb5eac`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
