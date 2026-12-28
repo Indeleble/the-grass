@@ -117,9 +117,10 @@ public static class TerrainViewBinding
     // Version 2 (023b-0): a road in works is the ghost of the finished one, so its colour and the pattern go; the
     // values of the drawn road arrive with those of the base game, which a mod of version 1 did not know.
     // Version 3 (vegetacion 030b): the look of the grass arrives, again with the values of the base game.
+    // Version 4 (caminos 037): the look of the footbridges arrives, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(3);
+        var migrations = new SchemaMigrations(4);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -137,6 +138,16 @@ public static class TerrainViewBinding
             foreach (var view in ViewsOf(tree))
             {
                 AddVersionThreeGrass(view);
+            }
+        });
+        migrations.Register(3, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                // Frozen for the same reason as the road values of version 2.
+                view["footbridge_deck_thickness_mm"] = 150m;
+                view["footbridge_pier_side_mm"] = 200m;
+                view["footbridge_colour"] = "#8b6b45";
             }
         });
         return migrations;
@@ -193,7 +204,10 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "road_noise_wavelength_mm"),
             FractionOf(entry.Value, "road_surface_variation_fraction"),
             GrassOf(entry.Value),
-            new FootbridgeView(0, 0, default));
+            new FootbridgeView(
+                IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
+                IntegerOf(entry.Value, "footbridge_pier_side_mm"),
+                ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())));
     }
 
     private static GrassView GrassOf(JsonObject values) => new(
