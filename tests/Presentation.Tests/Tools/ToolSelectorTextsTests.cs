@@ -30,7 +30,7 @@ public class ToolSelectorTextsTests
     [InlineData("es", "Aún no disponible")]
     public void TheReasonOfASubToolNotMadeYet_IsSaidInEachLanguage(string language, string expected)
     {
-        var key = ToolSelector.DisabledReasonOf(SubTool.Wall);
+        var key = ToolSelector.DisabledReasonOf(SubTool.Terrace);
 
         var entry = LocaleData.Base().Translated[language].SingleOrDefault(entry => entry.Key == key?.Value);
 

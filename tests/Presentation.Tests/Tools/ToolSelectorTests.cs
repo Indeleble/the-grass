@@ -56,7 +56,7 @@ public class ToolSelectorTests
     [InlineData(SubTool.Fill, true)]
     [InlineData(SubTool.SlopedPlane, false)]
     [InlineData(SubTool.Terrace, false)]
-    [InlineData(SubTool.Wall, false)]
+    [InlineData(SubTool.Wall, true)]
     public void ASubToolNotMadeYet_HasAReasonAndCannotBeChosen(SubTool subTool, bool available)
     {
         var tool = Enum.GetValues<ToolKind>().Single(kind => ToolSelector.SubToolsOf(kind).Contains(subTool));

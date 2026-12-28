@@ -1,11 +1,11 @@
 # Historia 088d3b2: La presa se entiende antes de confirmarla (el botón Muro se enciende)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Lista (2026-12-27: 088d3b1 integrada)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: UI (con captura)
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1058-088d3b2
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r1035: parte 2 de 2 de la [088d3b](historia-088d3b-muro-libre-en-el-valle.md))
 
@@ -45,7 +45,8 @@ Hoy **el muro construido no se dibuja**: el terreno publicado es la superficie (
 
 ## Evidencias
 **Tipo**: UI (con captura) · **Exigido**: test antes en `ToolSelector` y captura revisada por el usuario.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolSelector" -m:1`, 1 falla y 53 pasan:
+`ToolSelectorTests.ASubToolNotMadeYet_HasAReasonAndCannotBeChosen(subTool: Wall, available: True) [FAIL]` · `Assert.Equal() Failure: Values differ · Expected: True · Actual: False`
 **Verde final** (lo rellena /dev-story):
 **Z1**:
 **Capturas**:
