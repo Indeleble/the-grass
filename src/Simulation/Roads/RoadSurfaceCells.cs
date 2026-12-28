@@ -24,8 +24,7 @@ public interface IRoadDecks
 /// them.</summary>
 public sealed class RoadDecksByType(RoadNetwork network, IRoadRulesReader rules) : IRoadDecks
 {
-    public bool IsFootbridge(RoadSectionId id) =>
-        throw new NotImplementedException($"{network.Revision} {rules.Footbridge} {id}");
+    public bool IsFootbridge(RoadSectionId id) => network.Section(id).TypeId == rules.Footbridge?.TypeId;
 }
 
 /// <summary>
