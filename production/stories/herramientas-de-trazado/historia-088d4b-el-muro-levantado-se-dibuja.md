@@ -31,6 +31,7 @@ Test: `tests/Presentation.Tests/Tools/BuiltWallSightTests.cs` (nuevo).
 **Fallo inicial** (lo decidible sin Godot): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BuiltWallSight" -m:1` → `Con error: 16, Superado: 0`; todos con `System.NotImplementedException` en `BuiltWallSight.TakeDrawing` (p. ej. `TakeDrawing_AWallOnASlope_IsTheProfileOfItsLineWithTheFootSunk`).
 **Verde final** (2026-12-28): `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 3481 pasan; Simulation 11054 pasan y 1 omitido; 0 fallan. Lentas de `Tools` de Presentation en Release: 5/5. `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin salida. Tras quitar después dos `using` del test: `BuiltWall` 34/34 y `comprobar-antes-de-revisar.ps1` sin `using` sin uso ni otros hallazgos. Sin soak ni hash (no cambia la simulación ni `data/`).
 **Commits**: test `d96a644d9` → feat `56bbd6aad`.
+**Arreglo de la revisión previa** (2026-12-28). Fallo inicial: `BuiltWallSight` → 2 fallan, 15 pasan; `TakeDrawing_AWallAcrossASquareWithOneHighCentre_HasItsFootUnderTheThreeLowOnes` (`3 out of 4 items`, pie a 0,21–1,19 m sobre los centros a 0 m) y `TakeDrawing_AWallOnASlope_…` (`Collections differ`). Verde final: rápidas Presentation 3482 y Simulation 11054 (1 omitido), 0 fallan; lentas de `Tools` en Release 5/5. Commits: test `685b82273` → fix `03d63c90b`; línea `f5e37bc21` (solo dibujo).
 
 **Comprobación en el juego (pendiente, la hace la principal)**
 Arranque: este worktree (o `main` ya integrado) con `--seed development`. Salida de depuración sin errores.
@@ -45,8 +46,8 @@ Qué debe mirar el usuario: ¿es el mismo muro que el alzado, apoya en el suelo 
 **Capturas**: NO VERIFICADA — la sesión no puede ejecutar el juego.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] Color del muro: el `unknown_colour` de `plan_view` (gris) en opaco, con la línea de coronación y extremos al 50 % más oscura. Sin dato nuevo; color plano, sin sombreado.
-- [PREGUNTA: aplicada la recomendada] El pie se hunde 0,25 m en el suelo (valor técnico en `BuiltWallSight`): el suelo se curva y se triangula entre dos puntos del perfil. La línea del pie de `WallRibbon` queda por ello bajo tierra.
+- [PREGUNTA: aplicada la recomendada] Color del muro: el `unknown_colour` de `plan_view` (gris) en opaco, con la línea de coronación y extremos oscurecida con `plan_view.border_shade`, como el alzado previo. Sin dato nuevo; color plano, sin sombreado.
+- [PREGUNTA: aplicada la recomendada] El pie de cada punto baja al centro de celda más bajo que lo rodea (ningún triángulo del suelo queda por debajo) y 0,25 m más (valor técnico en `BuiltWallSight`) para la malla gruesa del terreno lejano. La línea del pie de `WallRibbon` queda por ello bajo tierra.
 - «Contiguo» son los ocho chunks vecinos de la caja de cada tramo de línea.
 
 ## Revisión de código
@@ -55,7 +56,7 @@ Autorrevisión de la sesión r1062 (2026-12-28), tras `comprobar-antes-de-revisa
 - **Memoria**: sin cambios, `TakeDrawing` y `OnChunkApplied` no reservan; al rehacer se reconstruyen todos los muros, como mucho una vez por fotograma.
 - **Suscripción**: va dentro de `_layOnNewGround`, que `_ExitTree` ya suelta.
 - **Deuda**: `comprobar-deuda.ps1 -Rama` sin avisos.
-- Sin defectos abiertos.
+- Revisión previa r1064: dos hallazgos (pie del muro y tono de la línea), arreglados; pendiente el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde.
