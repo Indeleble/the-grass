@@ -1,7 +1,8 @@
 # Historia 088d4b: El muro levantado se dibuja
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Bloqueada (espera a la 088d3b2 y a la 088d4)
+> **Estado**: En curso
+> **Rama**: sesion/r1062-088d4b
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-27 (r1035: la 088d3b se parte; antes, r796: parte 2 de la 088d4)
@@ -26,6 +27,7 @@ Decisión del usuario (2026-12-25): el muro construido se dibuja igual que el al
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: captura revisada por el usuario.
+**Fallo inicial** (lo decidible sin Godot): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BuiltWallSight" -m:1` → `Con error: 16, Superado: 0`; todos con `System.NotImplementedException` en `BuiltWallSight.TakeDrawing` (p. ej. `TakeDrawing_AWallOnASlope_IsTheProfileOfItsLineWithTheFootSunk`).
 **Capturas**:
 
 ## Definición de hecho (copiada de CLAUDE.md)
