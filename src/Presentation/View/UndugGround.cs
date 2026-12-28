@@ -29,8 +29,10 @@ public sealed class UndugGround
     private Dictionary<int, List<int>> _listedByChunk = [];
     private ImmutableArray<PublishedExcavation> _seen = [];
 
-    public UndugGround(DugField field, UndugSources sources, TerrainHeightLayout layout, int searchRadiusCells)
+    public UndugGround(
+        DugField field, UndugSources sources, TerrainHeightLayout layout, int searchRadiusCells, int chunksPerUpdate)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(chunksPerUpdate);
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(searchRadiusCells);

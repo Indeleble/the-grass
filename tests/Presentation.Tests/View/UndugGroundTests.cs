@@ -36,6 +36,7 @@ public class UndugGroundTests
     private readonly ViewMirror _mirror;
     private readonly DugField _field;
     private readonly UndugGround _undug;
+    private readonly UndugSources _sources;
     private long _step;
 
     public UndugGroundTests()
@@ -52,7 +53,8 @@ public class UndugGroundTests
             ["soil", "dug"],
             new Dictionary<string, PaintColour> { ["soil"] = SoilColour, ["dug"] = DugColour });
         _field = new DugField(new DugFieldSettings(500, 6_000), Layout, _relief);
-        _undug = new UndugGround(_field, new UndugSources(_relief, substrate, palette, greenery), Layout, Radius);
+        _sources = new UndugSources(_relief, substrate, palette, greenery);
+        _undug = new UndugGround(_field, _sources, Layout, Radius, chunksPerUpdate: Shape.ChunkCount);
         _mirror.ChunkApplied += _field.OnChunkApplied;
         _mirror.ChunkApplied += _undug.OnChunkApplied;
         for (var row = 0; row < MapSide; row++)
@@ -199,6 +201,25 @@ public class UndugGroundTests
         Publish();
 
         Assert.Empty(Step());
+    }
+
+    [Fact]
+    public void Update_WithMoreChunksThanItsCap_LeavesTheRestForTheNextCalls()
+    {
+        var capped = new UndugGround(_field, _sources, Layout, Radius, chunksPerUpdate: 1);
+        _mirror.ChunkApplied += capped.OnChunkApplied;
+        Excavate(Entry(1, Trench()));
+        _field.Take([]);
+        _field.Update();
+        _field.Take([Entry(1, Trench())]);
+
+        // The trench runs through chunks 0 and 1.
+        var first = capped.Update(_field.Update());
+
+        Assert.Equal([0], first);
+        Assert.False(capped.TryGet(Cell(20, 10).Value, out _));
+        Assert.Equal([1], capped.Update([]));
+        Assert.True(capped.TryGet(Cell(20, 10).Value, out _));
     }
 
     // Along rows 10 and 11, from x 20 m to 44 m.
