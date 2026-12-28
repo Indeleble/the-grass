@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -7,14 +8,14 @@ public sealed partial class WorkOrders
 {
     /// <summary>The excavation shapes to publish, order by order by ascending id: ended orders keep theirs, since
     /// what they dug stays; an order cancelled without having dug has none.</summary>
-    internal ImmutableArray<ExcavationShape> ExcavationsToPublish()
+    internal ImmutableArray<PublishedExcavation> ExcavationsToPublish()
     {
-        var published = ImmutableArray.CreateBuilder<ExcavationShape>();
+        var published = ImmutableArray.CreateBuilder<PublishedExcavation>();
         foreach (var row in _table.LiveRows)
         {
             if (ShowsExcavations(row))
             {
-                published.AddRange(_shapes[row]);
+                published.Add(new PublishedExcavation(_table.IdAt(row).Value, _shapes[row], []));
             }
         }
 
@@ -22,7 +23,7 @@ public sealed partial class WorkOrders
     }
 
     /// <summary>Whether <see cref="ExcavationsToPublish"/> would give the same again; without allocating.</summary>
-    internal bool StillPublishesExcavations(ImmutableArray<ExcavationShape> published)
+    internal bool StillPublishesExcavations(ImmutableArray<PublishedExcavation> published)
     {
         var at = 0;
         foreach (var row in _table.LiveRows)
@@ -32,13 +33,10 @@ public sealed partial class WorkOrders
                 continue;
             }
 
-            foreach (var shape in _shapes[row])
+            // The shapes of an order never change, so the same order is the same shapes.
+            if (at == published.Length || published[at++].Order != _table.IdAt(row).Value)
             {
-                // A shape keeps its arrays, so their references tell.
-                if (at == published.Length || published[at++] != shape)
-                {
-                    return false;
-                }
+                return false;
             }
         }
 

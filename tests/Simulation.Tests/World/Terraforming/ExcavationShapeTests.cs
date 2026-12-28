@@ -119,6 +119,26 @@ public sealed class ExcavationShapeTests
         Assert.Equal(isAccepted, ConfirmWorkOrderCommand.CheckShape(inABatch) is null);
     }
 
+    // An arc bends at most half its chord: here the chord is one metre. A segment of no length is a line.
+    [Theory]
+    [InlineData(1_000, 500, true)]
+    [InlineData(1_000, -500, true)]
+    [InlineData(1_000, 501, false)]
+    [InlineData(1_000, -501, false)]
+    [InlineData(0, 0, true)]
+    [InlineData(0, 1, false)]
+    public void CheckShape_AnArcOfAShapeFitsItsChord(int chordMm, int sagittaMm, bool isAccepted)
+    {
+        var shape = new ExcavationShape([new Mm2(0, 0), new Mm2(chordMm, 0)], 2_000, new Elevation(Bottom))
+        {
+            Pieces = [new Primitive(sagittaMm)],
+        };
+
+        var command = new ConfirmWorkOrderCommand([Target(3, 3)]) { Shapes = [shape] };
+
+        Assert.Equal(isAccepted, ConfirmWorkOrderCommand.CheckShape(command) is null);
+    }
+
     [Fact]
     public void Confirm_TheOrderKeepsItsShapes_AndEachPartOfABatchItsOwn()
     {

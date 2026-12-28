@@ -43,6 +43,13 @@ public sealed class PublishedWorkOrder
     internal ImmutableArray<SegmentId> Segments { get; }
 }
 
+/// <summary>What one order has dug, as published.</summary>
+/// <param name="Order">Ascending with the time of confirmation.</param>
+/// <param name="Shapes">As drawn; empty if the order was given none, as that of a road.</param>
+/// <param name="Cells">Those of its finished cuts, closing ones apart; ascending.</param>
+public sealed record PublishedExcavation(
+    long Order, ImmutableArray<ExcavationShape> Shapes, ImmutableArray<CellIndex> Cells);
+
 /// <param name="Cells">Ascending.</param>
 /// <param name="FreeRoomCm3">Its capacity less everything it holds, set aside or not.</param>
 public readonly record struct PublishedStockpile(
@@ -85,7 +92,7 @@ public sealed class PublishedEarthworks : SharedSnapshot, ISurplusForecast
 
     /// <summary>The shapes drawn of what is dug, order by order by ascending id; those of ended orders stay.
     /// </summary>
-    public ImmutableArray<ExcavationShape> Excavations { get; init; } = [];
+    public ImmutableArray<PublishedExcavation> Excavations { get; init; } = [];
 
     /// <summary>The stockpiles, then the storages, that have a cell in the footprint.</summary>
     public IReadOnlyList<ClearingStore> StoresOn(IReadOnlyCollection<CellIndex> footprint)

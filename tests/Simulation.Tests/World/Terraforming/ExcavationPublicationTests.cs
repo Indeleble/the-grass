@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
@@ -37,7 +38,7 @@ public sealed class ExcavationPublicationTests
         Dig(2);
         Dig(3, Shape(3));
 
-        Assert.Equal([Shape(1), Shape(2), Shape(3)], Publish().Excavations.Select(Plain), Same);
+        Assert.Equal([Shape(1), Shape(2), Shape(3)], ShapesIn(Publish()), Same);
     }
 
     [Fact]
@@ -52,8 +53,8 @@ public sealed class ExcavationPublicationTests
         var published = Publish();
 
         Assert.DoesNotContain(published.Orders, one => one.Id == order.Value);
-        Assert.Equal([Shape(1)], published.Excavations, Same);
-        Assert.Equal([Shape(1)], first.Excavations, Same);
+        Assert.Equal([Shape(1)], ShapesIn(published), Same);
+        Assert.Equal([Shape(1)], ShapesIn(first), Same);
     }
 
     [Fact]
@@ -65,7 +66,7 @@ public sealed class ExcavationPublicationTests
         Assert.True(_orders.TryMove(order, WorkOrderState.Cancelled));
 
         Assert.Empty(Publish().Excavations);
-        Assert.Equal([Shape(1)], first.Excavations, Same);
+        Assert.Equal([Shape(1)], ShapesIn(first), Same);
     }
 
     // Started, with a segment being dug but none done: the ground has not changed.
@@ -94,7 +95,7 @@ public sealed class ExcavationPublicationTests
         Assert.True(_orders.TryMove(order, WorkOrderState.Closing));
         Assert.True(_orders.TryMove(order, WorkOrderState.Cancelled));
 
-        Assert.Equal([Shape(1)], Publish().Excavations, Same);
+        Assert.Equal([Shape(1)], ShapesIn(Publish()), Same);
     }
 
     [Fact]
@@ -111,13 +112,15 @@ public sealed class ExcavationPublicationTests
         var registry = new PublisherRegistry();
         registry.Register(new EarthworksPublisher(loaded, _stockpiles, () => []));
 
-        Assert.Equal([Shape(1)], Publish(registry).Excavations, Same);
+        Assert.Equal([Shape(1)], ShapesIn(Publish(registry)), Same);
     }
 
     [Fact]
     public void Publish_WithoutChanges_NeitherCopiesNorAllocatesTheShapes()
     {
-        Dig(1, Shape(1));
+        var order = Dig(1, Shape(1));
+        Start(order);
+        Finish(_orders.Segments.Of(order)[0]);
         var first = Publish();
 
         var second = Publish();
@@ -130,7 +133,7 @@ public sealed class ExcavationPublicationTests
         Assert.Equal(0, allocated);
     }
 
-    // The shapes only grow, so another change of the earthworks must not copy them again.
+    // Another change of the earthworks must not copy what has been dug again.
     [Fact]
     public void Publish_AfterAChangeOfSomethingElse_SharesTheSameShapes()
     {
@@ -145,6 +148,93 @@ public sealed class ExcavationPublicationTests
         Assert.True(first.Excavations == second.Excavations);
     }
 
+    [Fact]
+    public void Publish_GivesWithTheShapesTheCellsTheirOrderHasDug()
+    {
+        var order = _orders.Create([Cut(2), Cut(1), Fill(3)], shapes: [Shape(1)]);
+        Start(order);
+        var before = Publish();
+
+        Finish(_orders.Segments.Of(order)[0]);
+        Finish(_orders.Segments.Of(order)[2]);
+        var half = Publish();
+        Finish(_orders.Segments.Of(order)[1]);
+
+        Assert.Empty(Assert.Single(before.Excavations).Cells);
+        Assert.Equal([new CellIndex(2)], Assert.Single(half.Excavations).Cells);
+        Assert.Equal([new CellIndex(1), new CellIndex(2)], Assert.Single(Publish().Excavations).Cells);
+    }
+
+    // Dug, filled in and dug again along the same line and to the same bottom: the first shape must not come back.
+    [Fact]
+    public void Publish_ACellDugAgain_LeavesOnlyTheLaterShapeValid()
+    {
+        DigOut([1, 2], Shape(1));
+        DigOut([1], Shape(2));
+
+        var published = Publish();
+
+        Assert.Equal([Shape(2)], ValidAt(published, 1), Same);
+        Assert.Equal([Shape(1), Shape(2)], ValidAt(published, 2), Same);
+    }
+
+    [Fact]
+    public void Publish_ACancelledOrderFinishedByAnother_LeavesOnlyTheLaterShapeValidWhereItDug()
+    {
+        var first = _orders.Create([Cut(1), Cut(2)], shapes: [Shape(1)]);
+        var (done, left) = (_orders.Segments.Of(first)[0], _orders.Segments.Of(first)[1]);
+        Start(first);
+        Finish(done);
+        Assert.True(_orders.TryMove(left, SegmentState.Cancelled));
+        Assert.True(_orders.TryMove(first, WorkOrderState.Closing));
+        Assert.True(_orders.TryMove(first, WorkOrderState.Cancelled));
+        DigOut([2], Shape(2));
+
+        var published = Publish();
+
+        Assert.Equal([Shape(1), Shape(2)], ValidAt(published, 1), Same);
+        Assert.Equal([Shape(2)], ValidAt(published, 2), Same);
+    }
+
+    // The second finds the crossing already at the bottom, so it does not dig it: both shapes hold there.
+    [Fact]
+    public void Publish_ACrossing_KeepsBothShapesValidInTheSharedCell()
+    {
+        DigOut([1, 2], Shape(1));
+        DigOut([3], Shape(2));
+
+        Assert.Equal([Shape(1), Shape(2)], ValidAt(Publish(), 2), Same);
+    }
+
+    [Fact]
+    public void Publish_ALaterExcavationWithoutShape_VoidsTheEarlierOnesWhereItDug()
+    {
+        DigOut([7]);
+        DigOut([1, 2], Shape(1));
+        DigOut([2]);
+
+        var published = Publish();
+
+        Assert.Equal(2, published.Excavations.Length);
+        Assert.Equal([Shape(1)], ValidAt(published, 1), Same);
+        Assert.Empty(ValidAt(published, 2));
+    }
+
+    // Only the batter of the closing was cut: nothing drawn was dug.
+    [Fact]
+    public void Publish_AnOrderCancelledWithOnlyAClosingCut_GivesNoShape()
+    {
+        var order = Dig(1, Shape(1));
+        var segment = _orders.Segments.Of(order)[0];
+        Start(order);
+        Assert.True(_orders.TryMove(segment, SegmentState.Cancelled));
+        Assert.True(_orders.TryMove(order, WorkOrderState.Closing));
+        Finish(_orders.AddClosingSegment(order, Cut(5)));
+        Assert.True(_orders.TryMove(order, WorkOrderState.Cancelled));
+
+        Assert.Empty(Publish().Excavations);
+    }
+
     private static readonly ExcavationShape[] Shapes =
         [.. Enumerable.Range(0, 4).Select(at => new ExcavationShape(
             [new Mm2(at * 1_000, 0), new Mm2(at * 1_000, 8_000)], 2_000 + at, new Elevation(at)))];
@@ -152,7 +242,18 @@ public sealed class ExcavationPublicationTests
     // The same instances every time: a shape is the same if it keeps its arrays.
     private static ExcavationShape Shape(int number) => Shapes[number];
 
-    private static ExcavationShape Plain(ExcavationShape shape) => shape;
+    private static IEnumerable<ExcavationShape> ShapesIn(PublishedEarthworks published) =>
+        published.Excavations.SelectMany(excavation => excavation.Shapes);
+
+    // The rule of the view (story 003): where a later order dug a cell, the shapes of the earlier ones are void.
+    private static IEnumerable<ExcavationShape> ValidAt(PublishedEarthworks published, int cell)
+    {
+        var last = published.Excavations.Where(one => one.Cells.Contains(new CellIndex(cell)))
+            .Select(one => one.Order)
+            .DefaultIfEmpty()
+            .Max();
+        return published.Excavations.Where(one => one.Order >= last).SelectMany(one => one.Shapes);
+    }
 
     private static bool Same(ExcavationShape one, ExcavationShape other) =>
         one.WidthMm == other.WidthMm && one.Bottom == other.Bottom && one.Axis.SequenceEqual(other.Axis);
@@ -161,6 +262,22 @@ public sealed class ExcavationPublicationTests
 
     private static SegmentDefinition Cut(int cell) =>
         new(SegmentTask.Cut, new Duration(1), [new TargetCell(new CellIndex(cell), new Elevation(1))]);
+
+    private static SegmentDefinition Fill(int cell) =>
+        Cut(cell) with { Task = SegmentTask.Fill };
+
+    // Confirmed and finished at once.
+    private void DigOut(int[] cells, params ExcavationShape[] shapes)
+    {
+        var order = _orders.Create([.. cells.Select(Cut)], shapes: [.. shapes]);
+        Start(order);
+        foreach (var segment in _orders.Segments.Of(order).ToArray())
+        {
+            Finish(segment);
+        }
+
+        Assert.True(_orders.TryMove(order, WorkOrderState.Finished));
+    }
 
     private WorkOrderId Dig(int cell, params ExcavationShape[] shapes) =>
         _orders.Create([Cut(cell)], shapes: [.. shapes]);
@@ -189,7 +306,7 @@ public sealed class ExcavationPublicationTests
     {
         public SaveHeader Header => throw new NotSupportedException("This test gives no header.");
 
-        public int[] ResolveContentIds(string table, System.Collections.Generic.IReadOnlyList<string> savedTextIds) =>
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds) =>
             savedTextIds.Count == 0 ? [] : throw new NotSupportedException("These orders name no content.");
     }
 }
