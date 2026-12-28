@@ -74,3 +74,9 @@ Archivos de producción según cada ficha; no los he recontado uno a uno contra 
 
 **6. ¿La pasarela sale gratis?** Muestra la madera que gastaría, pero no hay colonos ni reservas que la den (ya aplicado en 010d-1).
 *Recomendada:* confirmar que sí en el MVP.
+
+## Respuestas del usuario (2026-12-28)
+
+**2. Alturas (sustituye a la A/B).** Los dos extremos tienen altura configurable; por defecto, 0,5 m sobre el punto elegido. El segundo admite: la altura del primero, sobre el terreno o a mano. Más adelante, también con la pipeta de alturas, cuando exista. Sustituye a la `[PREGUNTA]` aplicada en la herramientas 110.
+
+**Dónde se pone.** En cualquier sitio, no solo de orilla a orilla: sobre algo que aún no existe (un estanque previsto), sobre un camino o entre dos colinas. Ya lo dice la regla 9 («se puede trazar en cualquier sitio»); ninguna herramienta puede exigir agua ni cauce.
