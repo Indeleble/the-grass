@@ -1,52 +1,50 @@
 # Revisión previa: `sesion/r1090-pasarela-borrar` (caminos 040)
 
-Revisión independiente (`r1092-revision-borrar`), 2026-12-28, de `main...a3ae77241` (7 archivos de producción, 11 de test y la ficha).
+Revisión independiente (`r1092-revision-borrar`), 2026-12-28. Primera vuelta: `main...a3ae77241`. Repaso: `a3ae77241..0838b849a`, solo lo cambiado.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 1
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 0
 
-La simulación está bien. Lo que falla es la vista: la marca de borrar queda debajo del tablero.
+Los hallazgos de la primera vuelta están arreglados. Quedan dos menores, los dos en el arreglo de M1. La simulación no ha cambiado y sigue bien.
 
-## Hallazgos
-**M1 (medio). La marca de borrar una pasarela se dibuja en el suelo, tapada por el tablero.**
-- `src/Game/Tools/RoadEditMarksDrawing.cs:350-351` (`OnGround`) pone toda marca a la altura del terreno más 0,1 m, y su material respeta la profundidad (`MaterialOf`, `:146`). El tablero es una malla opaca del mismo ancho que la marca, con los extremos a 0,5 m del suelo por defecto y más alto sobre el cauce.
-- Escenario: poner una pasarela en el valle, elegir Editar y pulsar Supr sobre ella con la cámara alta. Solo asoma el borde: 12,5 cm por lado a escala 1 (medio contorno de `pattern_tile_m` × 0,25). Con la cámara inclinada, las rayas salen desplazadas, en el lecho. El jugador confirma sin ver bien qué borra.
-- Afecta al criterio 4 («la vista previa de borrar la marca como borrable»). Los tests citados solo miran la lista de marcas, no el dibujo.
-- Resaltado y selección ya lo hacían antes; la marca de borrar sobre una pasarela terminada es nueva de esta rama. Deducido del código, sin captura.
-- Arreglo propuesto: que `RoadShape` lleve, si el tramo es pasarela, las alturas de sus dos nodos y la marca siga la rampa del tablero (`RoadEditSight.cs`, `RoadEditMarksDrawing.cs`, con test de `RoadEditSight`). Vale para las cuatro capas. Después, captura. Como la ficha ya suma 7 archivos, puede ir como historia de arreglo en la misma rama.
+## Abiertos
+**m4 (menor). Con más de 85 pasarelas marcadas, las últimas se quedan sin marca.**
+- `src/Game/Tools/RoadEditMarksDrawing.cs:279-290` (`BuildMesh`) abre superficies nuevas para cada tablero en el mismo `ImmediateMesh`: tres por pasarela marcada (relleno, borde y línea). Antes eran tres en total, porque todas las piezas salían en una sola parte.
+- Godot admite 256 superficies por malla. Probado en 4.7.2 con 300: el servidor guarda 256 y da un error por cada una de las demás (`MAX_MESH_SURFACES`).
+- Escenario: marcar 86 pasarelas antes de confirmar. La última sale incompleta, las siguientes no se ven y la consola se llena de errores en cada reconstrucción. En la cola, que usa una superficie por tablero, pasa a partir de 257. Es raro, pero lo introduce esta rama.
+- Arreglo propuesto: abrir una superficie por material y recorrer dentro todos los tableros, en vez de una por tablero. Así vuelven a ser tres. Hay que conservar el orden actual: relleno, borde y línea.
 
-**m1 (menor). Ningún test borra una pasarela con caminos unidos a sus extremos.**
-`SessionFootbridgeRemovalTests` solo usa pasarelas sueltas. Lo he probado y funciona (ver abajo), pero nada lo protege. Añadir un caso: dos caminos rectos y una pasarela en el mismo nudo; al borrarla queda un solo camino, y guardar, cargar y continuar da el mismo hash.
+**m5 (menor). El disco de un nodo queda en parte dentro de un tablero inclinado.**
+- `src/Presentation/Tools/RoadEditSight.cs:189-194` pone el disco llano a la altura del nodo, y se dibuja 0,1 m por encima. Su radio es 1,6 × medio ancho: 1,2 m con el ancho mínimo de 1,5 m.
+- Escenario: seleccionar el extremo bajo de una pasarela con pendiente. A 1,2 m el tablero ya ha subido 0,1 m con unos 5°, y 0,32 m con los 15° que admite el tipo. En ese caso el disco se hunde a partir de unos 0,37 m del centro. Solo afecta al resaltado y a la selección de nodos: la marca de borrar usa tramos. Calculado, sin captura.
+- Arreglo propuesto: que el disco siga la rampa del tablero en el lado del tablero, o subirlo hasta el punto más alto que alcanza un tablero dentro de su radio. Con test en `RoadEditSightTests`.
 
-**m2 (menor). Dos teorías de `RoadEditMarksTests.cs` han quedado con parámetros que no distinguen nada.**
-- `ASectionThatCannotEnd_…`: `state` vale siempre `Dismantling`. Quitar el parámetro.
-- `AMarkedSectionThatCanNoLongerEnd_…`: `Footbridge` y `Path` siguen ya el mismo camino. Dejar un `Fact`, y renombrar `deck`.
+## Cerrados en el repaso
+- **M1 (medio), la marca bajo el tablero:** arreglado en `725d63c64`. `RoadShape` lleva las alturas de los dos nodos y la marca sigue la misma rampa que `FootbridgeMesh`: mismas alturas, misma distancia por el eje y mismas unidades. Vale para las cuatro capas y para los textos. Los caminos en el suelo se dibujan como antes. Falta la captura.
+- **m1, pasarela con caminos en su nudo:** test nuevo, con guardado, carga y mismo hash.
+- **m2, parámetros que no distinguían nada:** quitados; no se pierde ninguna comprobación.
+- **m3, documentos:** corregidas la ficha 040 y la cita de la 010d. La fila de `production/epics/edicion-de-caminos.md` la cambia la principal al integrar, así que no cuenta. La ficha 040 ya remite a esa fila: hay que cambiarla en esa integración.
+- **Deuda del resaltado y la selección bajo el tablero:** pagada con M1 para los tramos. Lo que queda de los nodos es m5.
+- **TDD:** el test (`2795178e8`) va antes que el arreglo y su fallo inicial es de aserción.
 
-**m3 (menor). Documentos que contradicen el código nuevo o no dicen dónde acaba la desviación.**
-- `production/epics/edicion-de-caminos.md:29`: «Desmantelar una pasarela terminada (hoy se rechaza)». Ya no se rechaza. Debe decir que hoy se borra al instante y que falta la obra, con su trabajo y la madera recuperada, cuando haya obras con duración.
-- La ficha 040, en «Desviación de la especificación», no enlaza esa fila ni nombra las otras reglas afectadas: `herramientas-de-trazado/especificacion.md:432` (estado Desmantelando) y su CA-48q.
-- `historia-010d-pasarela-al-construir.md:55` (CA-H010d-R1) se apoya en que `CanEnd` «ya lo prohíbe». Corregir la cita.
-
-## Lo que se pidió mirar
-- **Reservas y encargos:** una pasarela no pide encargo de tierra ni reserva madera en el MVP, así que no queda nada colgado. `CanEnd` sigue rechazando un encargo bloqueado, también el de la obra que reemplaza a un tramo.
-- **Acopios:** `FootbridgeStockpileObstacles` consulta la red en cada pregunta y el índice suelta el tramo al llegar a estado final. No hay copia que se quede vieja.
-- **Caminos unidos a los extremos:** prueba desechable en la partida montada, con dos caminos en el nudo este y la pasarela a 0 y a 0,5 m. Si forman una recta, se unen en un tramo; si hacen esquina, quedan los dos con su nodo. Guardar, cargar y continuar 5 pasos da el mismo hash en los cuatro casos. A 0,5 m el terraplén de acceso se queda, como pide la especificación (el terreno movido es permanente).
-- **Guardado:** el tramo desmantelado y sus pilares siguen en el estado, como los demás tramos finales. Es la TD-465, con historia viva (caminos 035, bloqueada por la 032).
-- **Repetición de partidas:** se repite la orden con su resultado y el código es determinista. Solo diferirá una grabación anterior en la que se rechazó borrar una pasarela: ahora se acepta. Es el cambio pedido. Leído en el código, no ejecutado.
-- **Vista:** `FootbridgeMesh` filtra por estado y `FootbridgeSight` devuelve una lista vacía al quitar la última, así que la malla se borra.
-- **Tests anteriores cambiados:** no se pierde ninguna comprobación alcanzable. Los rechazos que usaban una pasarela terminada usan ahora un tramo en desmontaje. El caso «pasarela en reemplazo» desaparece sin sustituto, pero no se puede dar (una terminada no se mueve) y la rama de código ya no mira el tipo.
-- **Los 7 archivos:** son necesarios. Dos solo quitan un parámetro sin uso y dos son textos. Pasa del tope de 6 y está marcado como `[PREGUNTA]` en la ficha.
-- **TDD:** el commit de test va antes y el fallo inicial es de aserción.
+## Lo que se miró en la primera vuelta (sin cambios)
+- **Reservas y encargos:** una pasarela no pide encargo de tierra ni reserva madera en el MVP; no queda nada colgado.
+- **Acopios:** `FootbridgeStockpileObstacles` consulta la red en cada pregunta; no hay copia que se quede vieja.
+- **Caminos unidos a los extremos:** si forman una recta se unen en un tramo; si hacen esquina quedan los dos con su nodo. Guardar, cargar y continuar da el mismo hash.
+- **Guardado:** el tramo desmantelado sigue en el estado, como los demás tramos finales (TD-465).
+- **Repetición de partidas:** solo difiere una grabación anterior en la que se rechazó borrar una pasarela. Es el cambio pedido. Leído en el código, no ejecutado.
+- **Vista:** al quitar la última pasarela la malla se borra.
+- **Tests anteriores cambiados:** no se pierde ninguna comprobación alcanzable.
 
 ## Filtro sin modelo
-Sobre el worktree de la rama: `comprobar-premisas`, `comprobar-historia` y `validar-docs`, sin hallazgos. `comprobar-deuda`: EXACTA, solo la TD-465. No he repetido la batería, las lentas ni el hash: constan en la ficha.
+En el repaso: `comprobar-historia`, sin problemas; `comprobar-deuda`, EXACTA solo la TD-465. No he repetido la batería, las lentas ni el hash: constan en la ficha, y `src/Simulation` no cambia desde ellos.
 
 ## Deuda
-Solucionable (1): el resaltado y la selección de una pasarela también se dibujan bajo el tablero, desde antes de esta rama; se paga con el mismo arreglo de M1.
+Solucionable pendiente: ninguna aparte de m4 y m5, que cuentan como hallazgos.
 
-Anotada que no se puede pagar ahora: TD-465 (espera a la 032) y la obra de desmantelar con recuperación de madera (faltan obras con duración; destino, la fila de m3).
+Anotada que no se puede pagar ahora: TD-465 (caminos 035, espera a la 032) y la obra de desmantelar con recuperación de madera (faltan obras con duración; destino, la fila de pasarelas de `edicion-de-caminos.md`).
 
 ## Pendiente del usuario
-- Captura en el valle, después de arreglar M1: marcar, confirmar y ver que desaparecen tablero y pilares.
-- Visto bueno a los 7 archivos.
+- Captura en el valle, con la cámara alta y con la cámara inclinada: marcar, confirmar y ver que desaparecen tablero y pilares. También la selección de un tramo y de un nodo.
+- Visto bueno a los 10 archivos de producción (tope, 6). Los tres añadidos son el arreglo de M1.
