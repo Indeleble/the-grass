@@ -23,6 +23,9 @@ public sealed class UndugGround
     private readonly UndugSources _sources;
     private readonly TerrainHeightLayout _layout;
     private readonly int _searchRadiusCells;
+    private readonly int _chunksPerUpdate;
+    private readonly Queue<int> _pending = new();
+    private readonly HashSet<int> _isPending = [];
     private readonly Dictionary<int, Dictionary<int, UndugCell>> _values = [];
     private readonly HashSet<int> _changedSources = [];
     private readonly HashSet<int> _listed = [];
@@ -37,6 +40,7 @@ public sealed class UndugGround
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(searchRadiusCells);
         (_field, _sources, _layout, _searchRadiusCells) = (field, sources, layout, searchRadiusCells);
+        _chunksPerUpdate = chunksPerUpdate;
     }
 
     /// <summary>The handler of <see cref="ViewMirror.ChunkApplied"/>.</summary>
@@ -49,20 +53,55 @@ public sealed class UndugGround
         }
     }
 
-    /// <summary>Fills again what the last changes touched.</summary>
+    /// <summary>
+    /// Fills again what the last changes touched, up to the chunks of one call; the rest waits for the next ones, in
+    /// the order it arrived.
+    /// </summary>
     /// <param name="dugChunks">What <see cref="DugField.Update"/> has just returned.</param>
     /// <returns>The chunks where the ground under the shapes is another, ascending.</returns>
     public IReadOnlyList<int> Update(IReadOnlyList<int> dugChunks)
     {
         ArgumentNullException.ThrowIfNull(dugChunks);
         TakeListedCells();
-        if (dugChunks.Count == 0 && _changedSources.Count == 0)
+        if (dugChunks.Count > 0 || _changedSources.Count > 0)
+        {
+            Enqueue(StaleChunks(dugChunks));
+            _changedSources.Clear();
+        }
+
+        // Apart, so that a call with nothing to do allocates nothing: in one expression the empty result would be a list.
+        if (_pending.Count == 0)
         {
             return [];
         }
 
-        var changed = StaleChunks(dugChunks).Where(Refill).ToList();
-        _changedSources.Clear();
+        return RefillPending();
+    }
+
+    private void Enqueue(SortedSet<int> chunks)
+    {
+        foreach (var chunk in chunks)
+        {
+            if (_isPending.Add(chunk))
+            {
+                _pending.Enqueue(chunk);
+            }
+        }
+    }
+
+    private List<int> RefillPending()
+    {
+        var changed = new List<int>();
+        for (var taken = 0; taken < _chunksPerUpdate && _pending.TryDequeue(out var chunk); taken++)
+        {
+            _isPending.Remove(chunk);
+            if (Refill(chunk))
+            {
+                changed.Add(chunk);
+            }
+        }
+
+        changed.Sort();
         return changed;
     }
 
