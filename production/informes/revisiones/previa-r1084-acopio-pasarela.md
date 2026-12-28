@@ -4,10 +4,35 @@ Revisión independiente de solo lectura (r1086), 2026-12-28. Diff `main...sesion
 No se ha compilado la rama ni se han pasado sus pruebas: los resultados y el hash son los que anota la ficha. El coste sí está medido, con la DLL Release que dejó la sesión.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 1
 
-La regla es correcta: rechaza lo que debe, también tras cargar. El defecto es de coste (H1, medio). H2 y H3 son menores.
+Repaso del 2026-12-28 sobre `17dd23cf4..e327e70a5`: H1, H2, H3 y la deuda anterior están bien arreglados. Queda abierto H4 (medio), que es también la deuda pendiente (la misma, contada en las dos líneas).
+
+## Repaso (`17dd23cf4..e327e70a5`, 4 commits)
+Sin compilar ni pasar pruebas: los resultados y el hash (`d0dd847bbbbb5eac`) son los de la ficha. `comprobar-historia.ps1`: sin problemas; `comprobar-deuda.ps1`: ninguna EXACTA.
+- **H1, cerrado.** El margen (`(ancho máximo + celda + 1) / 2`) cubre las dos formas de contar una celda: su centro bajo el ancho y el eje que la cruza. El índice no guarda tramos terminados, así que quitar `HasLiveSection` no cambia la regla. El test de coste falló antes con aserción (esperado 0, salió 1) y el del trozo vecino protege el margen.
+- **H2, cerrado:** casos en obra y `Blocked`. **H3, cerrado:** `Covers` desaparece y la ficha lleva la medida.
+- **Deuda anterior, cerrada:** `FootbridgePlan` y `RoadFootprints` llaman a `StripCells`, mismas celdas y mismo orden, en un `refactor` aparte.
+
+### H4 (medio): la búsqueda de celda recorre el mapa entero y pregunta por miles de celdas que sobran
+`src/Simulation/Session/SessionTerraformingPorts.cs:23-42` (`GridNearestFreeCell.TryFind`). Es anterior a la rama, pero **se puede quitar ahora con poco cambio**: un método de un archivo.
+- **Causa.** Los 7,5 ms son 31.305 preguntas de 0,24 µs. Salen del orden del recorrido: empieza en la esquina del mapa y pregunta por cada celda que mejora a la anterior, aunque la buena sea la del propio punto. Abaratar la pregunta no lo arregla.
+- **Hay más coste que esos 7,5 ms.** El recorrido de los 4 millones de celdas, con una condición que no cuesta nada, tarda **12-17 ms** (medianas de 15 búsquedas a 1/4, 1/2 y 3/4 del mapa de 2000 × 2000; DLL Release de la sesión, máquina sin aislar). En total, unos 20 ms o más por acopio automático, con o sin pasarelas, frente a un presupuesto del paso de 4 ms p99.
+- **Arreglo:** recorrer anillos cuadrados desde la celda del punto (ajustada al mapa) y parar cuando ningún anillo siguiente pueda mejorar:
+```csharp
+// Every cell of ring r is at least this far from the point.
+var gap = Math.Max(0L, ((long)ring * GridResolve.CellSizeMm) - (GridResolve.CellSizeMm / 2));
+if (gap * gap > nearest) break;   // «>», not «>=»: a tie may still hold a lower cell
+// in the ring: ask only if distance < nearest || (distance == nearest && candidate.Value < cell.Value)
+```
+- **Mismo resultado:** la más cercana y, en empate, la de índice menor; el hash no debe cambiar. Comprobado con un modelo en Python de los dos recorridos: 40.000 mapas al azar (de 1 a 14 celdas de lado, ocupación variada, puntos dentro y fuera), 0 diferencias. Con todo libre hace 1 pregunta. Solo si no hay ninguna celda libre recorre todo el mapa, como hoy.
+- **Tests:** (a) con todo libre y el punto en el centro de un mapa grande, `isFree` se llama como mucho 9 veces (falla hoy); (b) igual que una búsqueda exhaustiva en mapas con semilla fija, con empates y puntos fuera del mapa. Los cinco casos de empate de `SessionTerraformingPortsTests` siguen valiendo.
+- **Alcance:** es el sexto archivo de producción: no pasa del tope de `CLAUDE.md` (6), pero sí de los 5 de `sesiones.md`. Según «Antes de integrar, todo lo solucionable» (punto 3), va como historia corta de arreglo en esta misma rama. Después, hash con río y repaso de este revisor; se actualiza el coste de la ficha.
+- El índice espacial de ADR-0015 no es motivo para esperar: el propio comentario del código dice que aún no existe, y el arreglo no lo estorba.
+
+# Primera revisión (`1a35c5b4f..17dd23cf4`)
+Lo que sigue es el informe original; H1, H2, H3 y su deuda están cerrados.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1` (Session): sin hallazgos. `comprobar-historia.ps1 -Rama`: sin problemas.
@@ -27,16 +52,7 @@ La regla es correcta: rechaza lo que debe, también tras cargar. El defecto es d
 | 30 m | 5,7 µs, 4,9 KB | 180 ms, unos 155 MB reservados |
 
 - **Escenario:** 5 pasarelas de 30 m y una zanja en el centro. El paso que hace el acopio tarda unos 0,9 s más, y cerca de 1,6 s a 3/4 del mapa (extrapolado). Pasa con el primer corte sin acopio que lo reciba y cada vez que se llenan los que hay (2.000 m³ cada uno). El presupuesto del paso es de 4 ms p99.
-- **Arreglo, sin caché ni estado:** preguntar solo a los tramos cercanos con `RoadNetwork.SectionsNear`, que ya excluye los terminados. El índice guarda solo el eje, así que hace falta margen:
-```csharp
-// margin: (rules.MaxRoadWidthMm + GridResolve.CellSizeMm + 1) / 2, given in Read; centre: that of the cell
-network.SectionsNear(new(centre.X - margin, centre.Z - margin), new(centre.X + margin, centre.Z + margin))
-    .Any(id => _decks!.IsFootbridge(id)
-        && RoadPlanSurface.StripCells(shape, network.Axis(id), network.Section(id).WidthMm).Contains(cell));
-```
-- **Tests:**
-  - con un `IRoadDecks` que cuente, una celda lejana no pregunta por ninguna pasarela (falla hoy);
-  - un tablero de 4 m con el eje en z = 32.500 mm rechaza la fila 15, que está en el trozo vecino (protege el margen; hoy ya pasa).
+- **Arreglo, sin caché ni estado:** preguntar solo a los tramos cercanos con `RoadNetwork.SectionsNear`, con margen (hecho en `7bcec146e`).
 - **No se recomienda** guardar las celdas por `Revision`, como `RoadSurfaceCells`: el contrato del puerto lo prohíbe (`StockpilePorts.cs:27-28`). Hoy no fallaría, porque la hierba no recibe este objeto, pero sería una trampa si algún día lo recibe.
 
 ### H2 (menor): ningún test pone una pasarela en obra
@@ -50,7 +66,7 @@ network.SectionsNear(new(centre.X - margin, centre.Z - margin), new(centre.X + m
 - `RoadPlanSurface.StripCells` da esas mismas celdas. El arreglo de H1 ya lo usa y `Covers` desaparece.
 - En la ficha, «Coste: … Sin medir» se cambia por la medida posterior al arreglo.
 
-## Deuda solucionable (1)
+## Deuda solucionable (cerrada en `479382671`)
 - La misma repetición, anterior a la rama, en `src/Simulation/Roads/FootbridgePlan.cs:208-210` y `src/Simulation/Roads/RoadFootprints.cs:131-138`: ambos pueden llamar a `StripCells`. Son dos archivos más (5 en total) en un commit `refactor(...)` aparte, sin cambio de comportamiento.
 
 ## Lo que se pedía mirar
@@ -69,4 +85,4 @@ network.SectionsNear(new(centre.X - margin, centre.Z - margin), new(centre.X + m
 ## Para la principal
 - H1 toca lógica de `src/Simulation`: vía normal, con repaso de este revisor, no la vía corta.
 - El soak corto está pendiente. P1 de `hallazgos-abiertos.md` se cierra al integrar.
-- `GridNearestFreeCell` recorre los 4 millones de celdas en cada búsqueda, también sin pasarelas. Es anterior a la rama y su comentario ya lo destina al índice espacial de ADR-0015; no se ha medido aquí.
+- `GridNearestFreeCell` recorre los 4 millones de celdas en cada búsqueda, también sin pasarelas: medido en el repaso y pasado a H4.
