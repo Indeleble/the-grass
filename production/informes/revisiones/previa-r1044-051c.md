@@ -2,11 +2,13 @@
 
 > **Fecha**: 2026-12-27 · **Revisor**: sesión r1045-previa-r1044 (solo lectura, Opus) · **Diff**: `main...sesion/r1044-051c` (`21f3ac8b9` test → `844942a8a` test → `25b74f7d0` feat → `654411240` test → `21fc1e34f` docs)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Tras el repaso de `d9b0bdc08..e0c9597b0`, los hallazgos 1 a 4 están cerrados. Queda abierto el 5, que es también la deuda pendiente: es anterior a la rama y no lo vi en la primera pasada.
+**Repaso corto de la principal (2026-12-28), `e0c9597b0..289fd50cb`:** hallazgo 5 cerrado. Un extremo de lo añadido que queda a una diagonal de la rejilla del eje o menos ya no cuenta como cruce; test antes (`7e4f56b27`), con la guarda del cruce real a 3 mm. Leído el diff; el verde (116/116 de lo tocado) es el de la sesión.
+
+Antes: tras el repaso de `d9b0bdc08..e0c9597b0`, los hallazgos 1 a 4 quedaron cerrados y se abrió el 5.
 
 ## Repaso de los arreglos (2026-12-27)
 Leído el diff, sin compilar ni pasar tests (el verde es el de la ficha). Árbol limpio; el test (`d9b0bdc08`) va antes que el arreglo (`3e138ba33`).
