@@ -85,16 +85,17 @@ public sealed class FootbridgePierStorageTests
     }
 
     [Theory]
-    [InlineData(256_001, 10_000, 0)]
-    [InlineData(1_000, -1, 0)]
-    [InlineData(1_000, 10_000, Cells)]
-    public void RememberPiers_OutsideTheMap_IsRejectedAndChangesNothing(int x, int z, int cell)
+    [InlineData(0, 256_001, 10_000, 0)]
+    [InlineData(0, 1_000, -1, 0)]
+    [InlineData(0, 1_000, 10_000, Cells)]
+    [InlineData(-1, 1_000, 10_000, 0)]
+    public void RememberPiers_ThatWouldNotLoad_IsRejectedAndChangesNothing(long distance, int x, int z, int cell)
     {
         var (network, section) = OneSection();
         var before = Hashed(network);
 
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => network.RememberPiers(section, [Piers[0], new(0, new Mm2(x, z), new CellIndex(cell))]));
+            () => network.RememberPiers(section, [Piers[0], new(distance, new Mm2(x, z), new CellIndex(cell))]));
 
         Assert.Equal(before, Hashed(network));
     }
