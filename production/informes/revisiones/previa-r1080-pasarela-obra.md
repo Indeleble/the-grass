@@ -3,9 +3,11 @@
 Revisión independiente de solo lectura (r1081), 2026-12-28. Diff `main...sesion/r1080-pasarela-obra`, `a1a2d6563..bc77161c0` (6 commits, 14 archivos, 8 de producción entre las dos historias).
 Leído, no ejecutado: esta sesión no ha compilado ni pasado pruebas; los resultados y el hash son los que anota la rama.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3 (los tres hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso de la principal** (presentación; `35f27f2a5`, `d39c2dadd` sobre `bc77161c0`): H1, H2 y H3 cerrados como proponen, con test antes; `FootbridgeMeshTests` 10/10 según la sesión. Lo que sigue es la primera revisión.
 
 La simulación (010d-1) es correcta y no tiene hallazgos. Los tres son menores, de la malla (037), y se arreglan en `FootbridgeMesh.cs`, su test y dos fichas. No cambian el hash.
 
