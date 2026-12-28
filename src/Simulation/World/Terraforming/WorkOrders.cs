@@ -262,6 +262,12 @@ public sealed partial class WorkOrders : IHashableState
         {
             GiveUpBattersOver(segment);
         }
+        else if (to == SegmentState.Finished
+            && Segments.TryGet(id, out var finished)
+            && IsDug(finished))
+        {
+            DugRevision++;
+        }
 
         return true;
     }

@@ -90,8 +90,10 @@ public sealed class PublishedEarthworks : SharedSnapshot, ISurplusForecast
 
     public long StockpileCapacityCm3 { get; }
 
-    /// <summary>The shapes drawn of what is dug, order by order by ascending id; those of ended orders stay.
-    /// </summary>
+    /// <summary>What has been dug with a shape, order by order by ascending id; ended orders stay. An order
+    /// cancelled without having dug is not here, so entries may also leave from the middle. A shape holds in a cell
+    /// that is still at its bottom, unless the cells of a later entry have it: then only the shapes from the last
+    /// entry that has the cell onwards hold.</summary>
     public ImmutableArray<PublishedExcavation> Excavations { get; init; } = [];
 
     /// <summary>The stockpiles, then the storages, that have a cell in the footprint.</summary>

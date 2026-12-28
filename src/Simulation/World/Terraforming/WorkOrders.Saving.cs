@@ -243,6 +243,8 @@ public sealed partial class WorkOrders : ISavableState
             _openSteps[row] = rows.OpenSteps[row];
             _shapes[row] = rows.Shapes[row];
         }
+
+        DugRevision++;
     }
 
     private sealed record OrderRows(

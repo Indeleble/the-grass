@@ -91,7 +91,7 @@ public static class ConfirmWorkOrder
     internal static ShapeFault? FaultOfShapes(ImmutableArray<ExcavationShape> shapes) =>
         shapes.IsDefaultOrEmpty || shapes.All(shape => shape.IsWellFormed)
             ? null
-            : ShapeFault.Malformed("an excavation shape has no segment, no width or a piece of no segment");
+            : ShapeFault.Malformed("an excavation shape has no segment, no width, a piece of no segment or an arc over half its chord");
 
     private static ShapeFault? FaultOfArea(ReadOnlySpan<TargetCell> area)
     {
@@ -169,7 +169,20 @@ public readonly record struct ExcavationShape(ImmutableArray<Mm2> Axis, int Widt
     public ImmutableArray<Primitive> Pieces { get; init; } = [];
 
     internal bool IsWellFormed => !Axis.IsDefault && Axis.Length > 1 && WidthMm > 0
-        && (Pieces.IsDefaultOrEmpty || Pieces.Length == Axis.Length - 1);
+        && (Pieces.IsDefaultOrEmpty || (Pieces.Length == Axis.Length - 1 && ArcsFitTheirChords()));
+
+    private bool ArcsFitTheirChords()
+    {
+        for (var at = 0; at < Pieces.Length; at++)
+        {
+            if (!ArcSampling.FitsItsChord(Axis[at], Axis[at + 1], Pieces[at].SagittaMm))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     // The encoding of the shapes of one order, the same in the command and in the save.
     internal static void WriteAll(ICanonicalWriter writer, ImmutableArray<ExcavationShape> shapes)
