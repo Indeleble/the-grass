@@ -159,10 +159,10 @@ internal sealed partial class WaterStateHashing : ISavableState
         }
     }
 
-    // Only a value written from single precision comes back as itself.
+    // Only a value written from single precision comes back as itself; by its bits, as -0 and 0 differ in the hash.
     private static void ThrowIfRounded(double kept, double saved, string field)
     {
-        if (kept != saved)
+        if (BitConverter.DoubleToInt64Bits(kept) != BitConverter.DoubleToInt64Bits(saved))
         {
             throw WaterSectionFormat.Corrupt(field, saved);
         }

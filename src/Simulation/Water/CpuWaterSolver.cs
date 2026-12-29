@@ -65,6 +65,9 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     // False until a step begins after a load: then no step is past, nor has any ended.
     private bool _begunSinceLoad;
+
+    // From a load until its first input is applied, which brings the whole table of channels.
+    private bool _tablePending;
     private long? _requestedSheet;
     private WaterSheet? _sheet;
     private bool _failed;
@@ -155,7 +158,8 @@ public sealed class CpuWaterSolver : IWaterSolver
         // Nothing writes the channel flows yet (story 009): both states of a substep carry the same.
         _next.CopyChannelsFrom(state);
 
-        // The table comes with the state: the first input after a load sends every channel of the grid.
+        // The first input after a load sends every channel of the grid.
+        _tablePending = true;
         _channels.Clear();
         _ditches.Clear();
         _active.ActivateAll();
@@ -352,18 +356,53 @@ public sealed class CpuWaterSolver : IWaterSolver
         {
             if (edit.Channel is { } channel)
             {
-                _channels[edit.Face.Value] = channel;
-                _current.AddChannel(edit.Face);
-                _next.AddChannel(edit.Face);
+                PutChannel(edit.Face, channel);
             }
             else
             {
                 _channels.Remove(edit.Face.Value);
-                _current.RemoveChannel(edit.Face);
-                _next.RemoveChannel(edit.Face);
+                ForgetChannelFlow(edit.Face);
             }
 
             _ditches.UpdateFace(edit.Face);
+        }
+
+        if (_tablePending)
+        {
+            _tablePending = false;
+            ForgetFlowsWithoutARow();
+        }
+    }
+
+    private void PutChannel(FaceIndex face, in ChannelFace channel)
+    {
+        _channels[face.Value] = channel;
+        if (channel.OpeningPermille == 0)
+        {
+            // A shut gate: otherwise it would give back its old flow on opening again (ADR-0020 D1).
+            ForgetChannelFlow(face);
+        }
+
+        _current.AddChannel(face);
+        _next.AddChannel(face);
+    }
+
+    private void ForgetChannelFlow(FaceIndex face)
+    {
+        _current.RemoveChannel(face);
+        _next.RemoveChannel(face);
+    }
+
+    // A row that went between the last step and the save: its flow was saved, but no removal will come for it.
+    private void ForgetFlowsWithoutARow()
+    {
+        for (var position = _current.ChannelCount - 1; position >= 0; position--)
+        {
+            var face = _current.ChannelFaceAt(position);
+            if (!_channels.ContainsKey(face.Value))
+            {
+                ForgetChannelFlow(face);
+            }
         }
     }
 
