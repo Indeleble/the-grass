@@ -15,7 +15,10 @@ public sealed class TerrainUploader : IDisposable
     private readonly TerrainUploadPump _pump;
 
     /// <param name="limits">The two caps, already loaded from the presentation data (ADR-0029 D1).</param>
-    public TerrainUploader(ITerrainView view, ViewMirror mirror, TerrainBuildSource source, UploadLimits limits)
+    /// <param name="drawn">What is drawn instead of the replica; none draws it as it is.</param>
+    public TerrainUploader(
+        ITerrainView view, ViewMirror mirror, TerrainBuildSource source, UploadLimits limits,
+        IDrawnGround? drawn = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(mirror);
@@ -26,6 +29,7 @@ public sealed class TerrainUploader : IDisposable
         _pump = source.Colours is { } colours
             ? new TerrainUploadPump(source.Relief, limits, Layout, colours)
             : new TerrainUploadPump(source.Relief, limits, Layout);
+        _pump.Drawn = drawn;
         _mirror.ChunkApplied += _pump.OnChunkApplied;
     }
 

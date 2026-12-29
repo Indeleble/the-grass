@@ -49,7 +49,7 @@ public sealed class TerrainUploadPump
     }
 
     /// <summary>What is drawn instead of the replica; none draws it as it is.</summary>
-    public IDrawnGround? Drawn { get; init; }
+    public IDrawnGround? Drawn { get; set; }
 
     /// <summary>The handler of <see cref="ViewMirror.ChunkApplied"/>; chunks of other layers are not the pump's.</summary>
     public void OnChunkApplied(LayerId layer, int chunkIndex)
@@ -88,7 +88,8 @@ public sealed class TerrainUploadPump
         var batch = _scheduler.NextBatch(in focus);
         foreach (var chunk in batch)
         {
-            target.UploadChunk(chunk, _relief.Chunk(chunk));
+            var heights = _relief.Chunk(chunk);
+            target.UploadChunk(chunk, Drawn is null ? heights : Drawn.HeightsOf(chunk, heights));
             if (_colours is not null)
             {
                 UploadColoursOf(chunk, _colours);
@@ -125,6 +126,7 @@ public sealed class TerrainUploadPump
             _chunkColours[cell] = feed.Palette.ColourOf(substrates[cell]);
         }
 
+        Drawn?.Recolour(chunk, _chunkColours);
         feed.Target.UploadColours(chunk, _chunkColours);
     }
 

@@ -65,7 +65,10 @@ public sealed class GreeneryFeed
         var batch = _scheduler.NextBatch(in focus);
         foreach (var chunk in batch)
         {
-            _target.UploadGreenery(chunk, _replica.Green.Chunk(chunk), _replica.Dry.Chunk(chunk));
+            var green = _replica.Green.Chunk(chunk);
+            var dry = _replica.Dry.Chunk(chunk);
+            Drawn?.Regrass(chunk, ref green, ref dry);
+            _target.UploadGreenery(chunk, green, dry);
         }
 
         if (batch.Length > 0)

@@ -234,7 +234,7 @@ public class ValleyDugTests
     public void Feed_APublicationWithSomethingDug_WritesItsTilesAndRedrawsTheGround()
     {
         var harness = new TerrainHarness();
-        var shape = new ExcavationShape([new Mm2(4_000, 8_000), new Mm2(20_000, 8_000)], 4_000, new Elevation(0));
+        var shape = new ExcavationShape([new Mm2(4_000, 8_000), new Mm2(20_000, 8_000)], 4_000, new Elevation(TerrainHarness.Ground));
         ImmutableArray<CellIndex> cells =
             [.. StrokeBand.Cells(shape.Axis.AsMemory(), shape.WidthMm, TerrainHarness.Shape)];
         var order = harness.Works.Create(
@@ -253,9 +253,9 @@ public class ValleyDugTests
         var draw = new Redraws();
         var feed = new ValleyTerrainFeed(harness.View, mirror, draw, new ValleyConsumers { Dug = dug });
         var focus = new UploadFocus(default, default, default);
-        harness.PublishStep();
+        // With the full snapshot the valley asked for, so that the terrain counts as built.
+        harness.PublishFull();
 
-        feed.Frame(in focus);
         feed.Frame(in focus);
 
         Assert.NotEmpty(_tiles.Written);
