@@ -1,16 +1,29 @@
 # Revisión previa a integrar: r1104-acequia-datos
 
-- **Rama:** `sesion/r1104-acequia-datos` (`4fb0713cf`..`7b5cc42e9`, 8 commits), contra `main` en `c98ffcc26`.
+- **Rama:** `sesion/r1104-acequia-datos` (`4fb0713cf`..`24d5f3016`, 11 commits), contra `main` en `c98ffcc26`.
 - **Historias:** obras-hidraulicas 001 (tipos de acequia) y 003 (solera y volumen, F1).
-- **Revisor:** sesión independiente `r1106-revision-datos`, 2026-12-29. Solo lectura; no se ha compilado ni ejecutado ningún test.
+- **Revisor:** sesión independiente `r1106-revision-datos`, 2026-12-29. Solo lectura; no se ha compilado ni ejecutado ningún test. Repaso de `7b5cc42e9`..`24d5f3016` el mismo día.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-Los cuatro hallazgos se arreglan en la rama, sin archivos de producción nuevos.
+La primera pasada (`7b5cc42e9`) quedó CON DEFECTOS, con los cuatro hallazgos de abajo. Los cuatro están arreglados.
 
-## Hallazgos
+## Repaso de los arreglos
+Test en `ad0c5ac07`, código en `6cbc0970e`, fichas en `24d5f3016`: el test va antes.
+
+| Hallazgo | Resultado |
+|---|---|
+| 1 (medio) | Cerrado. Caída y solera en `Int128` con `Exact.Rounded`, sin copia local; ni la pendiente mayor posible desborda. La profundidad se compara con el máximo antes de pasar a `int`. Tests: las dos pendientes del hallazgo, denominador máximo y pendiente enorme (`ditch_too_deep`). |
+| 2 (menor) | Cerrado. `ArgumentException` con `Fault` o si no hay una cota por cara; tests con cotas de menos y de más. |
+| 3 (menor) | Cerrado. Dos casos con `LoadWithMods`: el mod queda en `WithError`, se nombra el parámetro y siguen los dos tipos base. |
+| 4 (menor) | Cerrado. `TryLength` devuelve `AmountOutOfRange` y conserva el error previo de `TryAmount`; tests en los dos límites de `int`. |
+
+- Sin hallazgos nuevos. `comprobar-historia.ps1`: sin problemas; `git diff --check`: limpio; `comprobar-deuda.ps1`: las mismas TD-123 y TD-535 exactas, sin disparador cumplido.
+- Batería no repetida: las cifras tras los arreglos son las de las fichas. Los 18 casos rápidos de más coinciden con los añadidos.
+
+## Hallazgos de la primera pasada (líneas de `7b5cc42e9`)
 1. **[MEDIO] Una pendiente que el cargador acepta hace fallar el cálculo de la solera.** `src/Simulation/HydraulicWorks/DitchBed.cs:77` y `:80`.
    - `DropOf` multiplica `slope.Numerator * lengthMm * UnitsPerMm` en 64 bits, y `Rounded` dobla el resultado. `QuantityConverter.TryFactor` admite cualquier fracción cuyos dos términos quepan en `long`.
    - Escenario: un mod escribe 1/300 tal como lo imprime un `double`, `0.0033333333333333335`. Está en rango y queda como 6666666666666667 / 2·10¹⁸. Con una cara de 2 m el producto es 1,3·10²⁰ (tope: 9,2·10¹⁸), así que el mod carga sin error y `Resolve` lanza `OverflowException` al trazar. También ocurre con `0.00333333333333333` (17 decimales), al doblar.
@@ -40,7 +53,7 @@ Los cuatro hallazgos se arreglan en la rama, sin archivos de producción nuevos.
 | Criterio | Resultado |
 |---|---|
 | 001: dos tipos con sus valores | Cumple. Valores y rangos iguales a los de la ficha. |
-| 001: CA-25 | El código lo cubre con el esquema; falta el test por mod (hallazgo 3). |
+| 001: CA-25 | El código lo cubre con el esquema; el test por mod llegó con los arreglos (hallazgo 3). |
 | 001: CA-40 | Cumple: ausente, 1,9, 51, 2 y 50. |
 | 001: profundidad ≤ máximo | Cumple en el archivo base, con el caso de igualdad. |
 | 001: tabla tipada y suma de contenido | Cumple: `WriteCanonical` escribe todos los campos y el test cambia los cinco valores uno a uno. |
@@ -59,9 +72,9 @@ Los cuatro hallazgos se arreglan en la rama, sin archivos de producción nuevos.
 
 ## Notas que no piden arreglo
 - El **fallo inicial** de la 003 es `NotImplementedException`, no una aserción (práctica de épica 7). El historial ya no se puede cambiar; en las siguientes, la firma vacía debe devolver un resultado.
-- La rama toca `src/Content/QuantityConverter.cs`, que no está en sus reclamos. Ninguna otra sesión lo tiene reclamado.
+- La rama toca `src/Content/QuantityConverter.cs`, que no estaba en sus reclamos en la primera pasada; ya lo está.
 
 ## Para la principal
-- Añadir `src/Content/QuantityConverter.cs` y `tests/Simulation.Tests/Content/QuantityConverterTests.cs` a los reclamos de `r1104-acequia-datos` antes de los arreglos.
+- Al cerrar la 001 y la 003, poner en su «Revisión de código» que el repaso las aprueba: hoy dicen «pendientes del repaso».
 - Glosario: falta `ditch_too_deep`.
 - CA-05 aprobado dice «el tramo se rechaza y los anteriores se conservan», y la ficha rechaza el trazo entero. Ya está como `[PREGUNTA]` en la 003 y la 005; lo decide el usuario antes de la 005.
