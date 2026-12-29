@@ -283,6 +283,17 @@ public sealed class GpuWaterSolver : IWaterSolver
         return _core.ProbeCarry(movements, remainders, caps);
     }
 
+#pragma warning disable CA1822 // Signatures only: the red of the story.
+    /// <summary>Blocking, for the harness only: the channel table as the buffers of the GPU hold it.</summary>
+    internal IReadOnlyList<(FaceIndex Face, ChannelFace Channel)> ReadChannelTable() => [];
+
+    /// <summary>For the harness only: the bytes of headers and records the last step uploaded.</summary>
+    internal long ChannelBytesUploaded => 0;
+
+    /// <summary>For the harness only: the bytes the channel buffers take on the GPU.</summary>
+    internal long ChannelBytesAllocated => 0;
+#pragma warning restore CA1822
+
     /// <summary>The surface the render reads (render 024); null once released or on a device without its format.
     /// </summary>
     internal GpuWaterSurface? Surface => _disposed ? null : _surface;

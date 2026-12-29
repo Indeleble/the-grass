@@ -1,11 +1,11 @@
 # Historia 011: Los canales en la GPU: formato TF(x), subida y marca por trozo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3
-> **Estado**: Lista (tras 002, 007 y 008)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1110-acequia-gpu
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1105: criterio del caudal de canal, hallazgo 3 de la previa)
 
@@ -55,7 +55,9 @@ Nada en la gemela; la GPU sube datos que aún no usa.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: tests y arnés en verde; el test antes que la implementación; las dos medidas o su pendiente en reposo.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**:
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~GpuChannelRecords|FullyQualifiedName~WaterStateChannel"` (solo firmas): `Record_OfAFaceOf1414Mm_HasLength141InBits0To8` → `Expected: 141 · Actual: 0`; `Record_CarriesTheDitchOfTheCell` → `Expected: 3000 · Actual: 0`; los de `WaterState` → `NotImplementedException`.
+- Arnés (`--case channel-table,channel-flows,…`, RTX 4070): `case channel-table: FAIL - NotSupportedException: The GPU solver has no channels yet`; `case channel-flows: FAIL - NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

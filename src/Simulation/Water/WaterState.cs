@@ -84,7 +84,7 @@ public sealed class WaterState
     }
 
     /// <summary>How many faces have a channel.</summary>
-    internal int ChannelCount { get; private set; }
+    public int ChannelCount { get; private set; }
 
     /// <param name="position">From 0 to <see cref="ChannelCount"/>, in ascending order of face.</param>
     internal FaceIndex ChannelFaceAt(int position)
@@ -246,6 +246,14 @@ public sealed class WaterState
         CopyBits(flowBits, _flows);
         remainders.CopyTo(_remainders, 0);
     }
+
+    /// <summary>The flows of the faces with channel, in face order, the flow by its bits.</summary>
+    /// <exception cref="ArgumentException">A buffer whose length is not <see cref="ChannelCount"/>.</exception>
+    public void CopyChannelsTo(int[] faces, uint[] flowBits, int[] remainders) => throw new NotImplementedException();
+
+    /// <summary>Replaces the channel flows with those of the buffers. Nothing changes if any is rejected.</summary>
+    public void LoadChannelsFrom(int[] faces, uint[] flowBits, int[] remainders) =>
+        throw new NotImplementedException();
 
     // A copy of raw bytes between arrays of 32 bits: the flows cross as bits, never as numbers (ADR-0004).
     private static void CopyBits(Array source, Array destination) =>
