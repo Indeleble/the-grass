@@ -1,13 +1,13 @@
 # Historia 003: La solera de una acequia (F1) y su volumen excavado
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: En curso (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23)
+> **Estado**: Implementada (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: sesion/r1104-acequia-datos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1104: implementada)
 
 ## Contexto
 **Origen**: la herramienta (014) y el manejador (005) tienen que dar la misma solera para la misma cadena (ADR-0020, pautas: misma función en los dos). La cadena de caras con su largo `T/n` ya sale de `GridResolve.ResolveChannel` (`src/Simulation/Geometry/ChannelResolve.cs:16`, geometría compartida 014).
@@ -21,11 +21,11 @@
 - `ChannelChain` da las caras en orden desde el arranque y su largo (`src/Simulation/Geometry/ChannelChain.cs`). La fila de la rejilla guarda la solera como `BedUnits` bajo la cota de la cara (`FaceChannels.cs:14`). No hay cálculo de solera en `src/`.
 
 ## Criterios de aceptación
-- [ ] Función pura `DitchBed.Resolve(cadena, cota de cada cara, tipo, pendiente)`: la cota de la cara es la menor de sus dos celdas; `solera_0 = cota_0 − profundidad`, `solera_i = mín(solera_{i−1} − pendiente × L_i, cota_i − profundidad)`, todo en enteros de `Elevation` (la pendiente como `Ratio`, el producto redondeado una vez). Devuelve, por cara, la solera como `BedUnits` bajo su cota y el volumen excavado total. Test antes (aserción que falla, CA-03: 10 caras en llano, pendiente 0,003, L = 2 m, la solera baja 60 unidades por cara).
-- [ ] CA-04: terreno que sube 0,5 m en 4 caras: la solera no sube, la profundidad crece y V sale de F1 (en m³ con la unidad que use el montón de terraformación).
-- [ ] CA-05: si en una cara `cota − solera` > `max_ditch_depth_m`, devuelve el fallo «demasiado honda» (`ditch_too_deep` `[PREGUNTA: aplicada la recomendada: id nuevo del glosario, lo añade la principal]`) con el índice de la primera cara que lo supera; el trazo entero se rechaza `[PREGUNTA: aplicada la recomendada: la especificación dice «el tramo que lo supera no se puede trazar» y conserva los anteriores (CA-05); con obra al instante y un solo comando por plano (extensión, regla 27) no hay tramos: se rechaza el trazo y la herramienta marca esa parte; partirlo es de las obras con colonos]`.
-- [ ] CA-39: recta a 45° por centros, pendiente 0,003: la solera baja 0,0042 m ± 0,0001 entre caras y V usa los `L_k`.
-- [ ] Sin soleras fijadas en el MVP: la función recibe la lista vacía y su firma ya la admite (OH9: un solo trazo) `[PREGUNTA: aplicada la recomendada: fijar la solera de un punto (extensión, regla 32) queda para después de lo jugable mínimo]`.
+- [x] Función pura `DitchBed.Resolve(cadena, cota de cada cara, tipo, pendiente)`: la cota de la cara es la menor de sus dos celdas; `solera_0 = cota_0 − profundidad`, `solera_i = mín(solera_{i−1} − pendiente × L_i, cota_i − profundidad)`, todo en enteros de `Elevation` (la pendiente como `Ratio`, el producto redondeado una vez). Devuelve, por cara, la solera como `BedUnits` bajo su cota y el volumen excavado total. Test antes (aserción que falla, CA-03: 10 caras en llano, pendiente 0,003, L = 2 m, la solera baja 60 unidades por cara).
+- [x] CA-04: terreno que sube 0,5 m en 4 caras: la solera no sube, la profundidad crece y V sale de F1 (en m³ con la unidad que use el montón de terraformación).
+- [x] CA-05: si en una cara `cota − solera` > `max_ditch_depth_m`, devuelve el fallo «demasiado honda» (`ditch_too_deep` `[PREGUNTA: aplicada la recomendada: id nuevo del glosario, lo añade la principal]`) con el índice de la primera cara que lo supera; el trazo entero se rechaza `[PREGUNTA: aplicada la recomendada: la especificación dice «el tramo que lo supera no se puede trazar» y conserva los anteriores (CA-05); con obra al instante y un solo comando por plano (extensión, regla 27) no hay tramos: se rechaza el trazo y la herramienta marca esa parte; partirlo es de las obras con colonos]`.
+- [x] CA-39: recta a 45° por centros, pendiente 0,003: la solera baja 0,0042 m ± 0,0001 entre caras y V usa los `L_k`.
+- [x] Sin soleras fijadas en el MVP: la función recibe la lista vacía y su firma ya la admite (OH9: un solo trazo) `[PREGUNTA: aplicada la recomendada: fijar la solera de un punto (extensión, regla 32) queda para después de lo jugable mínimo]`.
 
 ## Archivos
 Producción: 2 (≤ 5).
@@ -51,7 +51,12 @@ Nada (función pura sin uso todavía).
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchBedTests"` con firmas vacías: fallan todos con `System.NotImplementedException : The method or operation is not implemented.` (`Resolve_FlatGround_LowersTheBedSixtyUnitsAFace`, `GroundOf_TwoCells_IsTheLowerOne`, …).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): Batería de la rama (2026-12-29, con la 001 y la 003): rápidas de `TheGrass.sln`, 3677 + 11361 pasan, 0 fallan, 1 omitido; lentas en Release: `Content` 381, `Session` 37, `SimCli` 30, 0 fallan. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` con río: día 1 12:00 `b51f042d117a7f13` (igual que la referencia), 24:00 `6afe0a3b8f8d1725`; `data_hash` `ba4cc911cac4a8af…`.
+**Desviaciones**: el volumen esperado del caso de CA-39 estaba mal calculado a mano en el test (866 742 cm³ en vez de 866 373); se corrigió en un commit `test` aparte, antes del `feat`. `Resolve` tiene 5 parámetros (umbral orientativo: 4) porque la ficha pide también las soleras fijadas.
+**Decisiones propias**: V en cm³ (`Volume`), sumado exacto y redondeado una vez al final; los redondeos van al más cercano, mitades hacia arriba; la caída usa el largo de la propia cara (`L_i`, F1); profundidad igual al máximo se acepta; pendiente negativa lanza `ArgumentOutOfRangeException` (la 005 debe rechazarla antes); una solera fijada lanza `NotSupportedException` en vez de ignorarse; `GroundOf` da la cota de la cara, para que herramienta y manejador usen la misma.
+
+## Revisión de código
+Pendiente: revisión independiente antes de integrar (`previa-r1104-acequia-datos.md`). La sesión que lo ha escrito no se revisa a sí misma.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

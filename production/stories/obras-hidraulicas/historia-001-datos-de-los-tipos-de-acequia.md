@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/r1104-acequia-datos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1104: implementada)
 
 ## Contexto
 **Origen**: decisión del usuario del 2026-12-23 (acequia de 0,5 y 1 m justo después de la zanja de 2 m). Todo lo demás de la acequia lee estos valores: la solera (003), el comando (005) y la herramienta (014).
@@ -44,7 +44,7 @@ Tests: tests/Simulation.Tests/Content/DitchTypeBindingTests.cs.
 - `ditch_slope_step_m_m` y demás valores de la herramienta: van con los de presentación (014).
 
 ## Deuda
-- `comprobar-deuda.ps1` en la fase 2 con los archivos de arriba (hoy solo hay deudas de CARPETA en `src/Content/`).
+- Exactas: TD-123 (`QuantityConverter.cs`) y TD-535 (`BaseGameContent.cs`); ninguna cumple su disparador (los mods no traen esquemas propios ni capas a `LoadWithPresentation`).
 
 ## Qué cambia en el hash, la huella y el soak
 La suma de contenido cambia (tabla nueva de simulación); el hash de la partida no. Sin soak. Como cambia `data/`, pasar también las lentas de `Content`, `Session` y `SimCli`.
@@ -62,8 +62,12 @@ La suma de contenido cambia (tabla nueva de simulación); el hash de la partida 
 - `ContentHash_AnyValueOfAType_ChangesIt` (5 casos): `Assert.NotEqual() Failure: Strings are equal`
 - `BaseData_Type_HasTheApprovedValues` (2 casos): la carga del juego base rechaza `ditch_types.jsonc`, que aún no tiene registro.
 **Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Content|FullyQualifiedName~Architecture"`: 2791 pasan, 0 fallan. `dotnet build TheGrass.sln` con 0 avisos; `dotnet format --verify-no-changes` sin cambios.
+Batería de la rama (2026-12-29, con la 001 y la 003): rápidas de `TheGrass.sln`, 3677 + 11361 pasan, 0 fallan, 1 omitido; lentas en Release: `Content` 381, `Session` 37, `SimCli` 30, 0 fallan. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` con río: día 1 12:00 `b51f042d117a7f13` (igual que la referencia), 24:00 `6afe0a3b8f8d1725`; `data_hash` `ba4cc911cac4a8af…`.
 **Desviaciones**: la tabla guarda el ancho en cm, así que el test compara `WidthCm == 50` y no `WidthM == 0.5` como decía el ejemplo del primer criterio. El mensaje de rango lo da el esquema.
 **Decisiones propias**: `x-owner` `hydraulic_works`; una longitud más fina que la unidad guardada (p. ej. ancho 0,505 m) no carga; `ditch_depth_m` igual a `max_ditch_depth_m` carga.
+
+## Revisión de código
+Pendiente: revisión independiente antes de integrar (`previa-r1104-acequia-datos.md`). La sesión que lo ha escrito no se revisa a sí misma.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
