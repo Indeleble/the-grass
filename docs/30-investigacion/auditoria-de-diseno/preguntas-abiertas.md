@@ -53,6 +53,9 @@ Valles con carácter y clima elegibles, sin narradores ni eventos inyectados.
 ### 10. Señales físicas (2026-12-30): **a**, sí
 Una lista por amenaza de qué rastro deja, siempre de algo ya ocurrido.
 
+### 11. Microclima y personas (2026-12-30): **b**, sí
+A través del descanso, el ánimo y la salud cuando existan.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
