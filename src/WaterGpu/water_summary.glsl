@@ -6,9 +6,10 @@
 // what the twin keeps for it (CA-HID029c-3).
 //
 // It also counts what makes the state invalid (CA-HID029c-6, D42): cells with negative water, faces with a flow
-// that is not finite, and cells whose bed plus water does not fit the int32 surface of the core.
+// that is not finite, and cells whose bed plus water does not fit the int32 surface of the core. The flows of the
+// channels are counted too, by the records of the chunk: nothing in the core would stop one that is not finite.
 //
-// One thread per chunk: no thread writes what another writes, but for the three counters of the header.
+// One thread per chunk: no thread writes what another writes, but for the counters of the header.
 
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 
@@ -17,9 +18,14 @@ layout(set = 0, binding = 0, std430) restrict readonly buffer Water { int water[
 layout(set = 0, binding = 1, std430) restrict readonly buffer Flow { float flow[]; };
 layout(set = 0, binding = 2, std430) restrict readonly buffer Bed { int bed[]; };
 
-// The header (negative cells, faces not finite, the overflows of the sources, surfaces beyond int32), then five
-// words per chunk: volume low and high (D41), wet cells, deepest film and highest surface.
+// The header (negative cells, faces not finite, the overflows of the sources, surfaces beyond int32, channels not
+// finite), then five words per chunk: volume low and high (D41), wet cells, deepest film and highest surface.
 layout(set = 0, binding = 3, std430) restrict buffer Summary { uint summary[]; };
+
+// The channels, as water_step.glsl has them: the header of each chunk, and a flow per record and side in the copy
+// that holds the state.
+layout(set = 1, binding = 0, std430) restrict readonly buffer ChannelHeaders { uint channel_headers[]; };
+layout(set = 1, binding = 1, std430) restrict readonly buffer ChannelFlow { float channel_flow[]; };
 
 layout(push_constant, std430) uniform Grid
 {
@@ -38,9 +44,15 @@ layout(push_constant, std430) uniform Grid
 const uint NEGATIVE_CELLS = 0u;
 const uint FACES_NOT_FINITE = 1u;
 const uint SURFACES_BEYOND_INT32 = 3u;
-const uint HEADER_WORDS = 4u;
+const uint CHANNELS_NOT_FINITE = 4u;
+const uint HEADER_WORDS = 5u;
 const uint CHUNK_WORDS = 5u;
 const int INT32_MAX = 2147483647;
+
+// The header of the channels of a chunk (GpuChannelRecords of the twin): the base of its records and their mask.
+const uint CHANNEL_HEADER_WORDS = 12u;
+const uint MASK_WORD = 1u;
+const uint MASK_WORDS = 8u;
 
 // The counters of one chunk, added to the header once.
 struct Faults
@@ -50,6 +62,11 @@ struct Faults
     uint beyond;
 };
 
+bool is_not_finite(float value)
+{
+    return isnan(value) || isinf(value);
+}
+
 void count_faults(uint cell, inout Faults faults)
 {
     int units = water[cell];
@@ -57,8 +74,27 @@ void count_faults(uint cell, inout Faults faults)
     faults.beyond += bed[cell] > 0 && units > INT32_MAX - bed[cell] ? 1u : 0u;
     for (uint face = cell * 2u; face < cell * 2u + 2u; face++)
     {
-        faults.not_finite += isnan(flow[face]) || isinf(flow[face]) ? 1u : 0u;
+        faults.not_finite += is_not_finite(flow[face]) ? 1u : 0u;
     }
+}
+
+uint channels_not_finite(uint chunk)
+{
+    uint header = chunk * CHANNEL_HEADER_WORDS;
+    uint records = 0u;
+    for (uint word = 0u; word < MASK_WORDS; word++)
+    {
+        records += uint(bitCount(channel_headers[header + MASK_WORD + word]));
+    }
+
+    uint first = channel_headers[header] * 2u;
+    uint count = 0u;
+    for (uint slot = first; slot < first + records * 2u; slot++)
+    {
+        count += is_not_finite(channel_flow[slot]) ? 1u : 0u;
+    }
+
+    return count;
 }
 
 void main()
@@ -118,5 +154,11 @@ void main()
     if (faults.beyond > 0u)
     {
         atomicAdd(summary[SURFACES_BEYOND_INT32], faults.beyond);
+    }
+
+    uint channels = channels_not_finite(chunk);
+    if (channels > 0u)
+    {
+        atomicAdd(summary[CHANNELS_NOT_FINITE], channels);
     }
 }

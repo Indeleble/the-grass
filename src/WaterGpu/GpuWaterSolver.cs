@@ -68,8 +68,8 @@ public sealed class GpuWaterSolver : IWaterSolver
         {
             _channels = new GpuWaterChannels(device, shape, bed);
             _sources = new GpuWaterSources(device, shape.CellCount);
-            _core = new GpuWaterCore(device, _buffers, shape, parameters);
-            _summary = new GpuWaterSummary(device, _buffers, shape);
+            _core = new GpuWaterCore(device, _buffers, _channels, shape, parameters);
+            _summary = new GpuWaterSummary(device, _buffers, _channels, shape);
             _surface = GpuWaterSurface.IsSupported(device) ? new GpuWaterSurface(device, _buffers, shape) : null;
         }
         catch
@@ -108,6 +108,9 @@ public sealed class GpuWaterSolver : IWaterSolver
         _step = step;
         FinishStep();
     }
+
+    /// <summary>For the harness only: a flow not finite in a channel, between two steps.</summary>
+    internal void SpoilChannelFlow(FaceIndex face, float flow) => _channels.SpoilFlow(face, flow, _buffers.Current);
 
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
     /// 32 bits (the twin, with long, has no such limit). Nothing changes on the GPU.</exception>

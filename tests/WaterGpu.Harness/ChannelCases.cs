@@ -10,15 +10,21 @@ namespace TheGrass.WaterGpu.Harness;
 
 /// <summary>
 /// The channels on the GPU (obras hidráulicas 011): the table that goes up and the channel flows that cross it,
-/// against the twin fed with the same inputs. The valley is dry and the core does not read the channels yet: until
-/// it does (012), a dry face keeps its flow on the GPU and loses it in the twin, so the cases of flows compare with
-/// the state written in each one.
+/// against the twin fed with the same inputs. The valley of the flows is a pool, where the channels keep flowing: on
+/// dry ground both solvers put them at rest and any flow lost on the way would go unseen.
 /// </summary>
 internal static class ChannelCases
 {
     private const int Substeps = 3;
     private const int Edits = 100;
     private const int BedUnits = 1_000;
+
+    // The pool of the flows, and how far apart the solvers may be there: those of one step (ChannelPair).
+    private const double PoolMetres = 0.5;
+    // Short enough for no cell to give its quarter: that cap is a whole number, where a float may round a unit away.
+    private const int PoolStepSeconds = 1;
+    private const int PoolUnits = 2;
+    private const double PoolFlow = 5e-4;
 
     private static readonly GridShape Shape = new(64, 64, 16);
     private static readonly GridShape WideShape = new(2_048, 2_048, 16);
@@ -29,9 +35,8 @@ internal static class ChannelCases
         ["new-solver-dry"] = NewSolverIsDry,
         ["channel-table"] = Table,
         ["channel-flows"] = FlowsThroughTheGpu,
-        ["channel-flow-removed"] = () => FlowsAfter(ChannelEdit.Removal(First), WithoutTheFirst()),
-        ["channel-flow-shut"] = () => FlowsAfter(
-            new ChannelEdit(First, Ditch with { OpeningPermille = 0 }), FirstAtRest()),
+        ["channel-flow-removed"] = () => FlowsAfter(ChannelEdit.Removal(First)),
+        ["channel-flow-shut"] = () => FlowsAfter(new ChannelEdit(First, Ditch with { OpeningPermille = 0 })),
         ["channel-flow-first-input"] = FirstInputWithoutARow,
         ["channel-flow-first-input-shut"] = FirstInputWithAShutFace,
         ["channel-table-load"] = LoadForgetsTheTable,
@@ -88,47 +93,65 @@ internal static class ChannelCases
             : $"{actual.Count} faces on the GPU, {expected.Length} in the twin, or one differs";
     }
 
-    // What is loaded comes back bit for bit, before the first step and after it has been through the buffers.
+    // What is loaded comes back bit for bit before the first step; after it has been through the buffers, as the
+    // twin.
     private static string? FlowsThroughTheGpu()
     {
         using var gpu = NewGpu();
         var loaded = TwoChannels();
         gpu.Load(loaded);
         var before = Difference(loaded, gpu.ExportState());
-        Step(gpu, 1, new(First, Ditch), new(Second, Ditch));
 
-        return before ?? Difference(loaded, gpu.ExportState());
+        return before ?? AsTheTwin(BothRows());
     }
 
-    private static string? FlowsAfter(ChannelEdit edit, WaterState expected)
-    {
-        using var gpu = NewGpu();
-        gpu.Load(TwoChannels());
-        Step(gpu, 1, new(First, Ditch), new(Second, Ditch));
-        Step(gpu, 2, edit);
+    private static string? FlowsAfter(ChannelEdit edit) =>
+        AsTheTwin(BothRows(), [edit]);
 
-        return Difference(expected, gpu.ExportState());
-    }
-
-    private static string? FirstInputWithoutARow()
-    {
-        using var gpu = NewGpu();
-        gpu.Load(TwoChannels());
-        Step(gpu, 1, new ChannelEdit(Second, Ditch));
-        Step(gpu, 2, new ChannelEdit(First, Ditch));
-
-        return Difference(FirstAtRest(), gpu.ExportState());
-    }
+    private static string? FirstInputWithoutARow() =>
+        AsTheTwin([new ChannelEdit(Second, Ditch)], [new ChannelEdit(First, Ditch)]);
 
     // A gate shut between the last step and the save: the table that comes back already has it shut.
-    private static string? FirstInputWithAShutFace()
-    {
-        using var gpu = NewGpu();
-        gpu.Load(TwoChannels());
-        Step(gpu, 1, new(First, Ditch with { OpeningPermille = 0 }), new(Second, Ditch));
+    private static string? FirstInputWithAShutFace() =>
+        AsTheTwin([new ChannelEdit(First, Ditch with { OpeningPermille = 0 }), new ChannelEdit(Second, Ditch)]);
 
-        return Difference(FirstAtRest(), gpu.ExportState());
+    // Both solvers loaded with the pool and the two flows, and fed the same steps.
+    private static string? AsTheTwin(params ChannelEdit[][] steps)
+    {
+        var pool = Pool();
+        using var cpu = pool.NewCpu();
+        using var gpu = pool.NewGpu();
+        cpu.Load(pool.Start);
+        gpu.Load(pool.Start);
+        for (var step = 1; step <= steps.Length; step++)
+        {
+            Step(cpu, step, steps[step - 1]);
+            Step(gpu, step, steps[step - 1]);
+        }
+
+        var (twin, other) = (cpu.ExportState(), gpu.ExportState());
+        var gap = ChannelPair.CellGap(twin, other);
+        var flow = ChannelPair.FlowGapOf(twin, other);
+
+        return ChannelPair.ChannelsOf(twin).All(channel => channel.Flow == 0) ? "no channel flows: the case proves nothing"
+            : gap <= PoolUnits && flow <= PoolFlow ? null
+            : $"{gap} units apart in a cell, "
+                + (flow is null ? "other faces with channel" : $"{flow:E2} m²/s apart in a channel");
     }
+
+    private static CoreValley Pool()
+    {
+        var pool = ChannelWaterMaps.Valley(
+            Shape, (_, _) => BedUnits / 10_000.0, (_, _) => PoolMetres,
+            HarnessCases.Parameters with { StepSeconds = PoolStepSeconds });
+        var (faces, bits, remainders) = TwoFlows();
+        pool.Start.LoadChannelsFrom(faces, bits, remainders);
+
+        return pool;
+    }
+
+    private static (int[] Faces, uint[] Bits, int[] Remainders) TwoFlows() =>
+        ([First.Value, Second.Value], [0x3E00_0000, 0xBD80_0000], [1_234, -5_678]);
 
     // What reads the buffers between a load and its first step finds no ditch of the game before.
     private static string? LoadForgetsTheTable()
@@ -144,21 +167,10 @@ internal static class ChannelCases
     // New cells before and after the ones with flow, in the same chunk and in enough others for the buffers to grow.
     private static string? FlowsAfterTheBlocksMove()
     {
-        using var gpu = NewGpu();
         var more = Enumerable.Range(0, 2_000).Select(i => new ChannelEdit(new FaceIndex((i * 4) + 4), Ditch))
             .Where(edit => edit.Face != Second).ToArray();
-        gpu.Load(TwoChannels());
-        Step(gpu, 1, new(First, Ditch), new(Second, Ditch));
-        Step(gpu, 2, [.. more.Take(20)]);
-        Step(gpu, 3, [.. more.Skip(20)]);
 
-        var expected = TwoChannels();
-        foreach (var edit in more)
-        {
-            expected.AddChannel(edit.Face);
-        }
-
-        return Difference(expected, gpu.ExportState());
+        return AsTheTwin(BothRows(), [.. more.Take(20)], [.. more.Skip(20)]);
     }
 
     // An isolated edit uploads no more than its chunk and those within 2 cells; after a load, everything.
@@ -273,26 +285,13 @@ internal static class ChannelCases
     private static WaterState TwoChannels()
     {
         var state = new WaterState(Shape);
-        state.LoadChannelsFrom([First.Value, Second.Value], [0x3F80_0000, 0xBF00_0000], [1_234, -5_678]);
+        var (faces, bits, remainders) = TwoFlows();
+        state.LoadChannelsFrom(faces, bits, remainders);
 
         return state;
     }
 
-    private static WaterState WithoutTheFirst()
-    {
-        var state = TwoChannels();
-        state.RemoveChannel(First);
-
-        return state;
-    }
-
-    private static WaterState FirstAtRest()
-    {
-        var state = WithoutTheFirst();
-        state.AddChannel(First);
-
-        return state;
-    }
+    private static ChannelEdit[] BothRows() => [new(First, Ditch), new(Second, Ditch)];
 
     private static void Step(IWaterSolver solver, long step, params ChannelEdit[] edits)
     {
@@ -309,22 +308,12 @@ internal static class ChannelCases
 
     private static string? Difference(WaterState expected, WaterState actual)
     {
-        var (left, right) = (Flows(expected), Flows(actual));
+        var (left, right) = (ChannelPair.ChannelsOf(expected), ChannelPair.ChannelsOf(actual));
 
         return left.SequenceEqual(right)
             ? HarnessCases.Difference(expected, actual, "channels")
             : $"channel flows: {string.Join(' ', right.Take(4))} ({right.Length}), expected "
                 + $"{string.Join(' ', left.Take(4))} ({left.Length})";
-    }
-
-    private static (int Face, uint Flow, int Remainder)[] Flows(WaterState state)
-    {
-        var faces = new int[state.ChannelCount];
-        var bits = new uint[state.ChannelCount];
-        var remainders = new int[state.ChannelCount];
-        state.CopyChannelsTo(faces, bits, remainders);
-
-        return [.. Enumerable.Range(0, faces.Length).Select(i => (faces[i], bits[i], remainders[i]))];
     }
 
     private static Elevation[] FlatBed() => Enumerable.Repeat(new Elevation(BedUnits), Shape.CellCount).ToArray();

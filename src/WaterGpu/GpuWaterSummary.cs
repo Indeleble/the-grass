@@ -20,7 +20,8 @@ internal sealed class GpuWaterSummary : IDisposable
     private const int FacesNotFinite = 1;
     private const int SourceOverflows = 2;
     private const int SurfacesBeyondInt32 = 3;
-    private const int HeaderWords = 4;
+    private const int ChannelsNotFinite = 4;
+    private const int HeaderWords = 5;
     private const int ChunkWords = 5;
 
     // Two words per outlet (D41).
@@ -29,21 +30,26 @@ internal sealed class GpuWaterSummary : IDisposable
 
     private readonly RenderingDevice _device;
     private readonly GpuWaterBuffers _buffers;
+    private readonly GpuWaterChannels _channels;
     private readonly GridShape _shape;
     private readonly Rid _shader;
     private readonly Rid _pipeline;
     private readonly Rid _work;
     private readonly Rid[] _sets;
+    private readonly Rid[] _channelSets = new Rid[2];
+    private int _channelGeneration;
 
     // What each step put in its buffer after the chunks, to read it back.
     private readonly Dictionary<long, Tail> _tails = [];
 
     /// <exception cref="InvalidOperationException">The shader does not compile, or a buffer cannot be created.
     /// </exception>
-    public GpuWaterSummary(RenderingDevice device, GpuWaterBuffers buffers, GridShape shape)
+    public GpuWaterSummary(
+        RenderingDevice device, GpuWaterBuffers buffers, GpuWaterChannels channels, GridShape shape)
     {
         _device = device;
         _buffers = buffers;
+        _channels = channels;
         _shape = shape;
         _shader = GpuCompute.CompileShader(device, ShaderName);
         _pipeline = device.ComputePipelineCreate(_shader);
@@ -87,6 +93,7 @@ internal sealed class GpuWaterSummary : IDisposable
         AddFault(faults, words[FacesNotFinite], "faces with a flow not finite");
         AddFault(faults, words[SourceOverflows], "cells whose inputs overflow int32");
         AddFault(faults, words[SurfacesBeyondInt32], "cells whose bed plus water overflow int32");
+        AddFault(faults, words[ChannelsNotFinite], "faces with a channel flow not finite");
 
         return faults.Count == 0
             ? null
@@ -134,11 +141,31 @@ internal sealed class GpuWaterSummary : IDisposable
         return GpuCompute.UniformSet(_device, _shader, 0, state[0], state[2], state[6], _work);
     }
 
+    // The buffers of the channels grow, and the sets that held them go with them.
+    private void BindChannels()
+    {
+        if (_channelGeneration == _channels.Generation)
+        {
+            return;
+        }
+
+        for (var copy = 0; copy < _channelSets.Length; copy++)
+        {
+            // The headers and the flows of copy now in Bindings.
+            var channels = _channels.Bindings(copy);
+            _channelSets[copy] = GpuCompute.UniformSet(_device, _shader, 1, channels[0], channels[2]);
+        }
+
+        _channelGeneration = _channels.Generation;
+    }
+
     private void Dispatch()
     {
+        BindChannels();
         var list = _device.ComputeListBegin();
         _device.ComputeListBindComputePipeline(list, _pipeline);
         _device.ComputeListBindUniformSet(list, _sets[_buffers.Current], 0);
+        _device.ComputeListBindUniformSet(list, _channelSets[_buffers.Current], 1);
         uint[] grid =
         [
             (uint)_shape.ChunkCount, (uint)_shape.WidthCells, (uint)_shape.ChunkSideCells, (uint)_shape.ChunksX,
