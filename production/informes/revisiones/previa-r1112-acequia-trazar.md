@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-29 · **Revisor**: sesión r1114-revision-trazar (solo lectura, Opus) · **Diff**: `main...sesion/r1112-acequia-trazar` (`60b7042a6`..`8889ea2ea`, 5 commits, 5 archivos de producción) · **Repaso**: `8889ea2ea`..`2ae9b783c` (3 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (vía corta, solo texto): hallazgo 6 cerrado en la ficha 014, en `main`.
 
 Los cinco hallazgos de la primera ronda están arreglados y el código queda limpio. Falta un arreglo de texto en la ficha 014, que el arreglo del muro ha dejado contradictoria (hallazgo 6).
 
