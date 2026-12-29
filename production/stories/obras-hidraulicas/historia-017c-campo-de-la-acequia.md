@@ -1,13 +1,13 @@
 # Historia 017c: El campo de la acequia: distancia y fondo por teselas
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (013)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1129-campo-acequia
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1116: partida de la [017](historia-017-ver-la-acequia-y-su-agua.md))
+> **Última actualización**: 2026-12-29 (r1129: desbloqueada, con 013 y 017b integradas)
 
 ## Contexto
 **Origen**: opción E del prototipo [aspecto-acequia](../../../prototypes/aspecto-acequia/INFORME.md), elegida por el usuario el 2026-12-29.
@@ -18,6 +18,7 @@
 
 ### Qué hay hoy (leído en el código, `5ab0ee280`)
 - `DugField` saca la forma de excavaciones publicadas y de celdas que han bajado; cada forma tiene un fondo único. La acequia no baja celdas y su fondo cae a lo largo del trazo.
+- La 013 publica `PublishedDitch` (trazo, caras con la cota de su solera desde el inicio y celdas) y `DitchMirror` dice qué trozos rehacer; la 017b dejó los valores `ditch_*` en `DitchView`.
 - `DugFieldTile` (distancia y fondo) y `DugRuling` (manda el suelo más bajo) sirven tal cual. `DugFieldUploadPump` solo acepta un `DugField`.
 - **Trampa:** `DugRuling.DrawnDistance` recorta la distancia al pie del talud cuando dos muestras vecinas tienen fondos distintos. En una acequia en pendiente pasa siempre y le comería parte del fondo, que en la de 0,5 m mide 0,2 m.
 
@@ -47,7 +48,7 @@ Producción: 5 (≤ 5).
 - Subirlo a la tarjeta (017d) y dibujarlo (017e).
 
 ## Dependencias
-- Depende de: 017b; **013, que hoy no exige lo que hace falta**: tiene que publicar además, en orden, las caras de la cadena con la cota de su solera.
+- Depende de: 017b y 013, integradas en `main`.
 - Desbloquea: 017d, 017f y 017g.
 
 ## Deuda
@@ -58,7 +59,9 @@ Nada: es presentación.
 
 ## Evidencias
 **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**: (lo rellena /dev-story, con la aserción que falla)
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~View.DitchFieldTests" -m:1`, con `DitchField` solo como firmas:
+- `Update_OfADitch_GivesATileUnderIt`: `Assert.NotNull() Failure: Value is null` (`TileOf` da `null` bajo una acequia).
+- Los demás, `NullReferenceException` al leer esa tesela, y `Apply_…`, `NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 **Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
 

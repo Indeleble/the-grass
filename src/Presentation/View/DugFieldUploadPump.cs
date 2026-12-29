@@ -3,6 +3,13 @@ using System.Collections.Generic;
 
 namespace TheGrass.Presentation.View;
 
+/// <summary>A field of tiles, by view chunk, that the pump takes to the terrain.</summary>
+public interface IDugTileSource
+{
+    /// <returns>The tile of a chunk; null where nothing comes near.</returns>
+    DugFieldTile? TileOf(int chunkIndex);
+}
+
 /// <summary>Where the tiles of the field of what has been dug go to be drawn on the terrain.</summary>
 public interface IDugFieldTarget
 {
@@ -55,7 +62,7 @@ public sealed class DugFieldUploadPump
 
     /// <summary>Uploads the batch of one frame and commits it once; nothing is committed without tiles.</summary>
     /// <returns>How many chunks were taken from the queue.</returns>
-    public int UploadFrame(DugField field, IDugFieldTarget target)
+    public int UploadFrame(IDugTileSource field, IDugFieldTarget target)
     {
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(target);
@@ -75,7 +82,7 @@ public sealed class DugFieldUploadPump
         return uploaded;
     }
 
-    private void Upload(int chunk, DugField field, IDugFieldTarget target)
+    private void Upload(int chunk, IDugTileSource field, IDugFieldTarget target)
     {
         if (field.TileOf(chunk) is not { } tile)
         {

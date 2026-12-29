@@ -13,7 +13,7 @@ namespace TheGrass.Presentation.View;
 /// trench has left the ground under its bottom, with its band or its bank, if the cell has not been filled since, once
 /// its own works have come up to that cell: at a crossing both are drawn whole. It remakes a tile only when what holds near it changes.
 /// </summary>
-public sealed class DugField
+public sealed class DugField : IDugTileSource
 {
     private readonly DugFieldSettings _settings;
     private readonly TerrainHeightLayout _layout;
