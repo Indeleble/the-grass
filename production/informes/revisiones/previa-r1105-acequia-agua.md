@@ -2,19 +2,33 @@
 
 > **Fecha**: 2026-12-29 · **Revisor**: sesión r1107-revision-agua (solo lectura, Opus) · **Diff**: `main...sesion/r1105-acequia-agua` (`871503903`..`1bebe3fd0`, 7 commits, 6 archivos de producción)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-La lógica de las dos historias es correcta y sin canales no cambia nada. Los defectos son de borde y se arreglan en pocas líneas. La deuda solucionable son los hallazgos 2 y 5.
+Primera ronda: CON DEFECTOS, 6 hallazgos (abajo, como se escribieron). Los seis están corregidos en la rama.
 
-## Filtro sin modelo
+## Repaso de los arreglos (2026-12-29, `1bebe3fd0..54992ef75`, 4 commits)
+| Hallazgo | Comprobado |
+|---|---|
+| 1 | Corregido: `ForgetFlowsWithoutARow` corre solo en la primera entrada tras `Load` y limpia los dos estados. Tiene test del escenario con los hashes. |
+| 2 | Corregido: `PutChannel` borra y vuelve a crear la fila si la apertura es 0. El test mira los dos estados y que la otra cara conserve su caudal. |
+| 3 | Corregido: criterio propio en la 011, `WaterState.cs` en su lista (5 archivos) y dependencia de la 008. |
+| 4 | Corregido: teorías de bloque corrupto, de caudal imposible y de sección cortada. `-0` se rechaza. |
+| 5 | Corregido: `LoadedEdits`, en commit `refactor` aparte; no queda ningún uso del nombre viejo. |
+| 6 | Corregido: sección de revisión en las dos fichas, y redondeo y tope en el criterio de la 007. |
+
+- **Sin defectos nuevos.** `ThrowIfRounded` compara ahora por bits también en la lámina: no rechaza guardados buenos, porque `SetFlow` conserva el signo de un `-0`.
+- **Filtro**: premisas, `comprobar-historia.ps1`, `validar-docs.ps1` y `git diff --check` limpios; deuda, las mismas tres CARPETA. El commit de test va antes que el del arreglo.
+- **Pruebas**: 57 en verde de `WaterChannelFlowTests`, `WaterSavingTests` y `ChannelEditsInputTests` (Debug, binarios ya compilados de la rama). La batería y el hash del día 1 no se han repetido: los cita la ficha de la 008.
+
+## Filtro sin modelo (primera ronda)
 - `comprobar-premisas.ps1`, `validar-docs.ps1`, `comprobar-superficie-modapi.ps1` y `git diff --check`: sin hallazgos.
 - `comprobar-deuda.ps1 -Rama`: solo CARPETA (TD-434, TD-452, TD-485); ningún disparador se cumple.
 - `comprobar-historia.ps1 -Rama`: avisa en las dos fichas (hallazgo 6). El test va antes que la implementación en ambas.
 - La batería no se ha repetido: la cita la ficha de la 008.
 
-## Hallazgos
+## Hallazgos de la primera ronda (todos cerrados)
 1. **[MEDIO, latente] Tras cargar, el agua conserva el canal de una cara que ya no tiene fila, y el hash diverge.**
    - **Dónde**: `CpuWaterSolver.cs:353-368` (`ApplyEdits`) con `WaterProcesses.cs`, `WaterChannelEdits.Every`.
    - **Qué pasa**: la primera entrada tras cargar lleva solo las filas que existen, nunca bajas. Antes daba igual, porque el solver cargaba sin canales. Desde la 008 el estado guardado trae las suyas, y las que sobran no se borran nunca.
@@ -49,7 +63,7 @@ La lógica de las dos historias es correcta y sin canales no cambia nada. Los de
 | 007: `DitchLevel` | Cumple: fronteras, capacidad no entera, monotonía y cota máxima |
 | 007: marca a ≤ 2 celdas y reconstruido = incremental | Cumple. El test solo baraja canales; las cotas mezcladas las cubre la prueba de abajo |
 | 008: estado disperso, `-0`, NaN e infinito, borrado de fila | Cumple |
-| 008: hash y guardado con 0, 1 y 50 canales; guardado de `main` | Cumple; los rechazos, no (hallazgo 4) |
+| 008: hash y guardado con 0, 1 y 50 canales; guardado de `main` | Cumple, también los rechazos (tras el arreglo del hallazgo 4) |
 | 008: exención de `float` | Cumple: no se añade ningún tipo a la lista |
 
 ## Prueba añadida por el revisor
