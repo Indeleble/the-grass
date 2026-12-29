@@ -175,6 +175,9 @@ internal static class ChannelCases
         var one = gpu.ChannelBytesUploaded;
         Step(gpu, 3);
         var none = gpu.ChannelBytesUploaded;
+
+        // Waits for the GPU: a read still in flight when the engine quits crashes it (TD-514).
+        gpu.ReadChannelTable();
         var expected = (Shape.ChunkCount * header) + (41 * record);
         GD.Print($"channel-bytes: {all} after a load, {one} for one edit, {none} without edits");
 
