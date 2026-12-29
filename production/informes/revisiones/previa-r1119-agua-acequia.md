@@ -1,18 +1,31 @@
 # Revisión previa: sesion/r1119-agua-acequia (obras-hidraulicas 009, el agua corre por la acequia en la gemela)
 
-> **Fecha**: 2026-12-29 · **Revisor**: sesión r1121-rev-agua (solo lectura, Opus) · **Diff**: `main...sesion/r1119-agua-acequia` (`837524754` test → `6c9db10ed` feat → `e907fabf9` docs)
+> **Fecha**: 2026-12-29 · **Revisor**: sesión r1121-rev-agua (solo lectura, Opus) · **Diff**: `main...sesion/r1119-agua-acequia` (`837524754` test → `6c9db10ed` feat → `e907fabf9` docs) · **Repaso**: 2026-12-29, `e907fabf9..b0b7a052e`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-La física es correcta. Lo que falta es arreglar el arnés de GPU, que la rama rompe, y tests que protejan lo escrito. La deuda son los mismos cuatro hallazgos: todos caben en la rama y ninguno toca más de un comentario de producción.
+La física es correcta y los cuatro hallazgos de la primera pasada están arreglados en la rama. En producción solo han cambiado dos comentarios de `SurfaceFlux`.
 
-## Filtro sin modelo
+## Repaso de los arreglos (`b0b7a052e`)
+| Hallazgo | Estado | Comprobado aquí |
+|---|---|---|
+| 1. Arnés de GPU | Cerrado | Los 5 casos, en PASS, comparan con el resultado escrito en cada uno, que es el que debe dar la GPU mientras no calcule canales. Volver a la gemela es ya un criterio de la 012 |
+| 2. Tests de la fórmula | Cerrado | Repetidas las roturas, una a una: tope de la suma, tope de los enteros, `L_k`, lado − ancho, conducto, restos al cargar, `StillChannel`, `IsAboveFilmInItsDitch` y `FirstChunks`. Cada una hace fallar al menos un test; sin roturas, todo en verde |
+| 3. Tests de la 008 | Cerrado | `ShutGate_...` reabre con agua y compara con una cara en reposo; `FirstStepAfterALoad_...` compara con la partida sin cortar, y falla si `Load` pierde caudales o restos |
+| 4. Comentarios | Cerrado | Los dos de `SurfaceFlux` ya cuentan con las zanjas |
+
+- **`channel-bytes`** (arreglo extra): correcto. `ReadChannelTable` espera a la GPU después de tomar las medidas, así que no las altera. 6 ejecuciones, todas PASS y con salida 0. Es del arnés; en el juego, `SessionHost` ya vacía lo pendiente al salir (TD-514, resuelta).
+- **Criterio nuevo de la 010**: correcto; los datos son los de la tabla de abajo. El margen de 30 a 33 mm queda marcado `[PREGUNTA]`.
+- **Poner a 0 el caudal al cerrar (`PutChannel`)**: confirmado que hoy es redundante en la gemela (al quitarlo no falla ningún test). Se acepta que se quede: lo pide ADR-0020 D1 y no cambia ningún resultado.
+- **Pasado**: 241 tests de canales y zanjas en Release, 10 casos de canal del arnés, `comprobar-premisas`, `comprobar-historia` y `validar-docs`, sin fallos. Las rápidas y las lentas de `Water` se citan de la ficha.
+
+## Filtro sin modelo (primera pasada)
 - `comprobar-premisas.ps1`: sin hallazgos. `comprobar-historia.ps1`: sin problemas. `comprobar-deuda.ps1`: solo TD-434, TD-452 y TD-485, por carpeta.
 - Pasados aquí en Release: los 157 tests de canales y zanjas, en verde. No se han repetido la batería rápida, las lentas de `Session` ni el punto del día 1: se citan de la ficha.
 
-## Hallazgos
+## Hallazgos de la primera pasada (todos cerrados)
 1. **[MEDIO] La rama rompe 5 casos del arnés de GPU.**
    - **Dónde**: `tests/WaterGpu.Harness/ChannelCases.cs`, `FlowsAfter`, `FirstInputWithoutARow`, `FirstInputWithAShutFace` y `FlowsAfterTheBlocksMove`.
    - **Escenario**: `--case channel-flow-removed,channel-flow-shut,channel-flow-first-input,channel-flow-first-input-shut,channel-flow-moved`. Ejecutados: los 5 PASS en `main` y los 5 FAIL en la rama. La gemela ya pone a 0 el caudal de una cara seca y la GPU lo conserva hasta la 012 («(130, 3204448256, -5678), expected (130, 0, 0)»). La ficha no menciona el arnés.
@@ -56,8 +69,8 @@ Es admisible integrar sin la 010 y no hace falta nada ahora.
 
 - **Daño**: ninguno permanente. Balance 0, sin negativos y, en los casos con aporte, sin agua fuera de la zanja. Falla la lámina, no la masa.
 - **Alcance**: hoy no llega al jugador. No hay herramienta de acequias (la 016 espera a la 012, la 012a y la 012b) y el juego usa la GPU, que aún no calcula canales. Solo se ve en la gemela, con tests u órdenes de construir acequia.
-- **Destino**: la 010, `Lista`, ya exige Courant ≤ 1 en el escenario sin río. Conviene añadirle el primer caso de la tabla.
+- **Destino**: la 010, `Lista`, ya exige Courant ≤ 1 en el escenario sin río. El primer caso de la tabla ya es criterio suyo.
 
 ## Queda apuntado (no se puede cerrar en la rama)
 - Coste ≤ 5 % (ADR-0020, criterio 1): medida en reposo, pendiente en la ficha. El soak lo pasa la principal.
-- Para la principal: escribir en la 012 que la lámina ocupa lado − ancho y que hay dos restos, y proponer la misma línea para `agua-nucleo.md` §6.
+- Para la principal: proponer para `agua-nucleo.md` §6 (aprobado) que la lámina ocupa lado − ancho y que hay dos restos. En la 012 ya está escrito.
