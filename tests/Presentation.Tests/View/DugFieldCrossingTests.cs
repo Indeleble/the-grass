@@ -136,10 +136,12 @@ public class DugFieldCrossingTests
     }
 
     // The cells of the crossing in one chunk follow those beside them in the next, which are dug later.
-    [Fact]
-    public void Update_WhenTheShallowOneArrivesInTheNextChunk_DrawsTheCrossingAsIfFoundDug()
+    [Theory]
+    [InlineData(18_000)]
+    [InlineData(20_000)]
+    public void Update_WhenTheShallowOneArrivesInTheNextChunk_DrawsTheCrossingAsIfFoundDug(int deepFromX)
     {
-        Dig(Deep);
+        Dig(Trench(Deeper, 4_000, (deepFromX, 8_000), (deepFromX + 28_000, 36_000)));
         var before = _ground.ToArray();
         Dig(Shallow);
         var finished = _ground.ToArray();
