@@ -18,3 +18,6 @@ Encargo del usuario: [encargo.md](encargo.md). Plan aprobado el 2026-12-22. Lo q
 - Las búsquedas en internet no llevan textos del proyecto ni datos personales.
 - Una funcionalidad no está terminada porque exista una clase: se mira si el jugador puede usarla en el juego.
 - La pregunta central: qué decisiones interesantes toma el jugador durante 50 horas y por qué quiere seguir tomándolas.
+
+## Lectura del usuario (2026-12-29)
+Leídos `riesgos-y-problemas.md`, `auditoria-de-jugabilidad.md` y `juegos-de-referencia.md`: conforme con todo, **salvo** lo que se apoya en lo que el juego hace hoy. El juego está en fase de investigación técnica (hasta dónde se puede llegar) y casi no hace nada todavía: esa parte no se aplica ni se convierte en trabajo. Vale también para la parte C.
