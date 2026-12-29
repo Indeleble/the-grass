@@ -17,6 +17,10 @@ internal sealed class ChannelPair : IDisposable
     private const int StepUnits = 2;
     private const double StepFlow = 5e-4;
 
+    // A run of up to some 50 steps does not have the time to drift: 5 units and 7.5e-4 m²/s (measured 2026-12-29).
+    private const int ShortUnits = 10;
+    private const double ShortFlow = 1.5e-3;
+
     private const int TwinPartitions = 8;
 
     private readonly CoreValley _valley;
@@ -41,6 +45,14 @@ internal sealed class ChannelPair : IDisposable
     }
 
     public GpuWaterSolver Gpu { get; }
+
+    /// <summary>A run short enough for the gap between the solvers to be a fault and not their drift.</summary>
+    public bool IsShort { get; init; }
+
+    /// <summary>The water from which a cell counts for the extent; below 5 cm where no cell gets that deep.</summary>
+    public int WetUnits { get; init; } = CoreValley.WetUnits;
+
+    public WaterState Twin => _cpu.ExportState();
 
     public void Step(WaterStepInput input, int substeps)
     {
@@ -70,7 +82,7 @@ internal sealed class ChannelPair : IDisposable
 
         var gap = CellGap(twin, gpu);
         var flow = FlowGapOf(twin, gpu);
-        var iou = CoreValley.WetIoU(twin, gpu, CoreValley.WetUnits);
+        var iou = CoreValley.WetIoU(twin, gpu, WetUnits);
         _largestCellGap = Math.Max(_largestCellGap, gap);
         _largestFlowGap = Math.Max(_largestFlowGap, flow ?? 0);
         _lowestIoU = Math.Min(_lowestIoU, iou);
@@ -79,6 +91,11 @@ internal sealed class ChannelPair : IDisposable
         {
             return $"{label}: IoU {iou:F5}, {gap} units apart in a cell, "
                 + (flow is null ? "other faces with channel" : "the same faces with channel");
+        }
+
+        if (IsShort && (gap > ShortUnits || flow > ShortFlow))
+        {
+            return $"{label}: {gap} units apart in a cell, {flow:E2} m²/s apart in a channel";
         }
 
         return Chunks(label);
@@ -120,11 +137,11 @@ internal sealed class ChannelPair : IDisposable
         return [.. Enumerable.Range(0, faces.Length).Select(i => (faces[i], bits[i], remainders[i]))];
     }
 
-    private static int CellGap(WaterState twin, WaterState gpu) =>
+    public static int CellGap(WaterState twin, WaterState gpu) =>
         CoreValley.Water(gpu).Zip(CoreValley.Water(twin), (a, b) => Math.Abs(a - b)).Max();
 
     // Null if they do not have the same faces with channel.
-    private static double? FlowGapOf(WaterState twin, WaterState gpu)
+    public static double? FlowGapOf(WaterState twin, WaterState gpu)
     {
         var (left, right) = (ChannelsOf(twin), ChannelsOf(gpu));
         if (!left.Select(channel => channel.Face).SequenceEqual(right.Select(channel => channel.Face)))
@@ -137,7 +154,7 @@ internal sealed class ChannelPair : IDisposable
     }
 
     public void Report(string label) => GD.Print(
-        $"{label}: lowest IoU above 5 cm {_lowestIoU:F5}, largest gap in a cell {_largestCellGap} units, largest "
+        $"{label}: lowest IoU above {WetUnits} units {_lowestIoU:F5}, largest gap in a cell {_largestCellGap} units, largest "
         + $"gap of a channel flow {_largestFlowGap:E2} m²/s, {_otherRemainders} channel remainders other than the "
         + $"twin's at the last check; one step from the same state: {_largestStepGap} units, "
         + $"{_largestStepFlowGap:E2} m²/s");

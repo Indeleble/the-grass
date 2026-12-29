@@ -38,7 +38,7 @@ internal static class ChannelWaterCases
 
     private static string? Parity(DitchMap map, string label, bool reaches = true)
     {
-        using var pair = new ChannelPair(map.Valley);
+        using var pair = new ChannelPair(map.Valley) { WetUnits = map.WetUnits };
         for (var step = 1; step <= map.Steps; step++)
         {
             pair.Step(map.StepInput(step), map.Substeps);
@@ -55,16 +55,23 @@ internal static class ChannelWaterCases
         }
 
         pair.Report(label);
-        var far = pair.Gpu.ExportState().WaterAt(map.Far);
+        if (!reaches)
+        {
+            return pair.Compare(label);
+        }
 
-        return !reaches || far > 0 ? pair.Compare(label) : $"{label}: no water at the far end of the ditch";
+        var water = pair.Gpu.ExportState();
+
+        return water.WaterAt(map.Far) == 0 ? $"{label}: no water at the far end of the ditch"
+            : !CoreValley.Water(water).Any(units => units > map.WetUnits) ? $"{label}: no cell counts for the extent"
+            : pair.Compare(label);
     }
 
     // A gate shut in the middle of a chain with water in it: nothing more goes along that face.
     private static string? ShutHalfWay()
     {
-        var map = ChannelWaterMaps.Pit(100);
-        using var pair = new ChannelPair(map.Valley);
+        var map = ChannelWaterMaps.Pit(60);
+        using var pair = new ChannelPair(map.Valley) { IsShort = true };
         var shut = map.Channels[map.Channels.Length / 2];
         for (var step = 1; step <= map.Steps; step++)
         {
@@ -96,7 +103,7 @@ internal static class ChannelWaterCases
         var valley = ChannelWaterMaps.Valley(
             new GridShape(8, 8, 4), (_, _) => 10.1,
             (x, z) => x == 2 && z == 2 ? water / (double)CoreValley.UnitsPerMetre : 0, parameters);
-        using var pair = new ChannelPair(valley);
+        using var pair = new ChannelPair(valley) { IsShort = true };
         var edit = ChannelWaterMaps.Channel(valley, ChannelWaterMaps.East(valley, 2, 2), 9.7);
         for (var step = 1; step <= 20; step++)
         {
@@ -122,7 +129,7 @@ internal static class ChannelWaterCases
         var valley = ChannelWaterMaps.Valley(
             new GridShape(16, 16, 4), (_, _) => 10.1,
             (x, z) => x == 2 && z == 2 ? water / (double)CoreValley.UnitsPerMetre : 0, parameters);
-        using var pair = new ChannelPair(valley);
+        using var pair = new ChannelPair(valley) { IsShort = true };
         for (var step = 1; step <= 3; step++)
         {
             pair.Step(new WaterStepInput(), 8);
@@ -142,7 +149,7 @@ internal static class ChannelWaterCases
     private static string? BuffersThatGrow()
     {
         var map = ChannelWaterMaps.Pit();
-        using var pair = new ChannelPair(map.Valley);
+        using var pair = new ChannelPair(map.Valley) { IsShort = true };
         for (var step = 1; step <= 20; step++)
         {
             pair.Step(map.StepInput(step), map.Substeps);
@@ -172,7 +179,7 @@ internal static class ChannelWaterCases
     private static string? RecordsThatMove()
     {
         var map = ChannelWaterMaps.Pit();
-        using var pair = new ChannelPair(map.Valley);
+        using var pair = new ChannelPair(map.Valley) { IsShort = true };
         var more = Enumerable.Range(12, 3)
             .SelectMany(z => Enumerable.Range(20, 11).Select(x => ChannelWaterMaps.East(map.Valley, x, z)))
             .ToArray();

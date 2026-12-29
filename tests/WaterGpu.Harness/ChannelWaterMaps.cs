@@ -17,6 +17,9 @@ internal sealed record DitchMap(
     /// <summary>The cell that the water has to reach for the case to prove anything.</summary>
     public required CellIndex Far { get; init; }
 
+    /// <summary>The water from which a cell counts for the extent of the case.</summary>
+    public int WetUnits { get; init; } = CoreValley.WetUnits;
+
     /// <summary>The input of a step, with the channels in the first one.</summary>
     public WaterStepInput StepInput(long step) =>
         step == 1 ? InputOf(step) with { ChannelEdits = Channels } : InputOf(step);
@@ -47,6 +50,9 @@ internal static class ChannelWaterMaps
     private const double SideFall = 0.01;
     private const double DitchDepthMetres = 0.3;
     private const int InflowUnitsPerStep = 600;
+
+    // Half a centimetre: its water never gets to the 5 cm of the other maps.
+    private const int StrokeWetUnits = CoreValley.UnitsPerMetre / 200;
 
     // A river down the middle of a valley and a ditch that leaves it along the contour.
     private const int RiverSide = 64;
@@ -100,6 +106,7 @@ internal static class ChannelWaterMaps
         var head = new CellIndex(
             shape.IndexOf(new GridCell((int)(polyline[0].X / CellMm), (int)(polyline[0].Z / CellMm))).Value);
         var at = head.Value;
+        var beforeTail = at;
         var bed = BaseMetres - (DitchFall * chain.Faces[0].LengthMm / 2000.0) - DitchDepthMetres;
         var edits = new List<ChannelEdit>();
         for (var k = 0; k < chain.Faces.Count; k++)
@@ -108,6 +115,7 @@ internal static class ChannelWaterMaps
             bed -= k > 0 ? DitchFall * length / 1000.0 : 0;
             edits.Add(Channel(valley, face, bed, ChannelQuantisation.LengthCm(length)));
             var owner = face.Value / 2;
+            beforeTail = at;
             at = at == owner ? owner + (face.Value % 2 == 0 ? 1 : shape.WidthCells) : owner;
         }
 
@@ -118,7 +126,12 @@ internal static class ChannelWaterMaps
             Outlets = [tail],
         };
 
-        return new DitchMap(valley, Sorted(edits), _ => input, steps, 4) { Far = chain.Faces.Count > 0 ? head : tail };
+        // The outlet empties the last cell at every substep.
+        return new DitchMap(valley, Sorted(edits), _ => input, steps, 4)
+        {
+            Far = new CellIndex(beforeTail),
+            WetUnits = StrokeWetUnits,
+        };
     }
 
     public static DitchMap River(int steps)
