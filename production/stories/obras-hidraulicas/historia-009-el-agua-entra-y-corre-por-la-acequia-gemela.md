@@ -7,7 +7,7 @@
 > **Estimación**: L
 > **Rama**: sesion/r1119-agua-acequia
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1119: implementada)
+> **Última actualización**: 2026-12-29 (r1119: arreglos de la revisión previa)
 
 ## Contexto
 **Origen**: el momento de referencia de la especificación: «el agua entra en la acequia sin que nadie la ordene» (pilar 2). Es la física del canal de cara en la gemela; la GPU hace lo mismo en la 012 y se compara con esta. Historia de núcleo: `qa-tester` revisa los criterios antes de `Lista` (`.claude/rules/sesiones.md`, revisión independiente, punto 2) y la implementa Opus.
@@ -39,7 +39,7 @@ Producción: 4 (≤ 5).
 - src/Simulation/Water/ChannelFlux.cs (nuevo: el caudal de canal de una cara)
 - src/Simulation/Water/FaceMoves.cs (η en el lado y el segundo caudal en los trozos marcados)
 - src/Simulation/Water/CpuWaterSolver.cs (pasa zanjas y marcas a `FaceMoves`; pone a 0 caudal y resto al borrar una fila)
-Tests: `tests/Simulation.Tests/Water/` (nuevos; los de S-7c en una clase aparte, lentos si hace falta) y el de `Session` del valle.
+Tests: `tests/Simulation.Tests/Water/` (nuevos; los de S-7c en una clase aparte, lentos si hace falta), el de `Session` del valle y `tests/WaterGpu.Harness/ChannelCases.cs`.
 
 ## Fuera de alcance
 - Planificador con canales (010): hasta entonces N sale solo de la superficie; los tests fijan el número de subpasos a mano (criterio 5) o usan casos donde el río es el agua más honda (ADR-0020 D4: con río, N₂ no añade nada).
@@ -79,6 +79,30 @@ SimCli --seed 1 --days 2 (Release): día 1 12:00 = 53c88b320adbd892 (sin cambio)
 ```
 El soak (`/soak-test`) lo pasa la principal en la tanda.
 
+**Arreglos de la revisión previa** (2026-12-29, r1121: 4 hallazgos):
+1. **Arnés de GPU**: los 5 casos que la rama rompía comparan la GPU con el resultado escrito en cada uno, hasta la 012. `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case <casos>` (RTX 4070 Laptop):
+```
+channel-flow-removed: PASS
+channel-flow-shut: PASS
+channel-flow-first-input: PASS
+channel-flow-first-input-shut: PASS
+channel-flow-moved: PASS
+```
+   También pasan `new-solver-dry`, `channel-table`, `channel-flows`, `channel-table-load` y `channel-bytes`. Este último cerraba Godot con una violación de acceso, y no por la rama (ni el caso ni `src/WaterGpu` habían cambiado en ella): terminaba con una lectura en vuelo (TD-514). Ahora espera a la GPU.
+2. **Fórmula y criterios**: tests nuevos. Se ha roto el código a propósito, una pieza cada vez, y cada rotura hace fallar al menos un test:
+   - tope de la suma de caudales, tope de los enteros, `L_k` y lado − ancho: `ChannelFluxTests`;
+   - conducto: `ChannelFlowTests.AShutFaceOrAConduit_LetsNothingThrough`;
+   - restos al cargar: `ChannelSweepTests` (6 mapas aleatorios con ediciones y guardado cada 7 pasos, trozos activos frente a todos);
+   - `IsAboveFilmInItsDitch`: `ChannelSweepTests`;
+   - `StillChannel`: `ChannelFlowTests.AChannelWhoseChunkGoesStill_IsLeftAtRest`;
+   - `FirstChunks`: `ChannelFlowTests.AChannelDugUnderAFilmInAStillChunk_LetsItOut`.
+
+   Ninguna de las tres últimas sobra. Sí es redundante hoy en la gemela poner a 0 el caudal al cerrar una compuerta (`PutChannel`): la cara cerrada ya se escribe a 0 en el paso. Se deja porque lo pide ADR-0020 D1.
+3. **Tests de la 008**: `ShutGate_...` reabre con agua y compara con una cara que arranca de 0; `FirstStepAfterALoad_...` carga con agua en la acequia y compara con la partida sin cortar.
+4. **Comentarios** de `SurfaceFlux` corregidos.
+
+Tras los arreglos: formato sin avisos; rápidas de la solución, 11562 y 3677 pasan, 0 fallan, 1 omitido; lentas de `Water` en Release, 27 pasan, 0 fallan. En producción solo cambian comentarios: no se repiten el punto del día 1 ni las lentas de `Session`.
+
 **Coste** (pendiente en reposo): gemela sin acequias y con 200 de 200 m frente a `main`, ≤ 5 % (ADR-0020, criterio 1).
 
 **Decisiones propias** `[PREGUNTA: aplicada la recomendada]`:
@@ -87,12 +111,12 @@ El soak (`/soak-test`) lo pasa la principal en la tanda.
 3. Una cara con apertura 0 o de conducto no lleva caudal de canal; una apertura intermedia cuenta como abierta hasta la historia de compuertas (`ChannelFlux.Carries`).
 4. Un trozo con zanja sigue activo por la lámina sobre el fondo de zanja, no por las unidades de la celda; una cara con canal editada activa su trozo (`CpuWaterSolver`).
 5. Tests de la balsa: borde 0,1 m sobre el agua, cara de salida 0,3 m bajo el fondo de la balsa y 200 subpasos de 60 s (con 120, el metro de agua oscilaba solo). CA-10 con 0,1 m de agua.
-6. Tres tests de la 008 cambiados: esperaban caudales puestos a mano en caras secas, que ahora se calculan.
+6. Tres tests de la 008 cambiados: esperaban caudales puestos a mano en caras secas, que ahora se calculan. Los dos que quedaron más débiles se han completado (arreglo 3).
 
 **Deuda**: `comprobar-deuda` solo da TD-434, TD-452 y TD-485, de carpeta; ningún disparador cumplido.
 
 ## Revisión de código
-Pendiente: el agua lleva revisión independiente, que reparte la principal (`previa-r1119-agua-acequia.md`).
+Revisión independiente (r1121, `previa-r1119-agua-acequia.md`): CON DEFECTOS, 4 hallazgos, arreglados en la rama (ver «Arreglos de la revisión previa»). Pendiente el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
