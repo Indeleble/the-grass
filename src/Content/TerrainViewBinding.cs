@@ -32,6 +32,7 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="Grass">How the grass is painted on the terrain.</param>
 /// <param name="Footbridge">How the footbridges are drawn.</param>
 /// <param name="Dug">How what has been dug is drawn.</param>
+/// <param name="SunShadow">How finely the shadows of the sun are drawn.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -54,7 +55,13 @@ public sealed record TerrainView(
     double RoadSurfaceVariationFraction,
     GrassView Grass,
     FootbridgeView Footbridge,
-    DugView Dug);
+    DugView Dug,
+    SunShadowView SunShadow);
+
+/// <summary>How finely the shadows of the sun are drawn, which is most of what they cost.</summary>
+/// <param name="Cascades">How many shadow maps share the distance: one, two or four.</param>
+/// <param name="AtlasSidePx">The side of the texture that holds them all.</param>
+public sealed record SunShadowView(int Cascades, int AtlasSidePx);
 
 /// <summary>How a footbridge is drawn.</summary>
 /// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
@@ -256,7 +263,8 @@ public static class TerrainViewBinding
                 IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
                 IntegerOf(entry.Value, "footbridge_pier_side_mm"),
                 ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
-            DugOf(entry.Value));
+            DugOf(entry.Value),
+            new SunShadowView(0, 0));
     }
 
     private static DugView DugOf(JsonObject values) => new(
