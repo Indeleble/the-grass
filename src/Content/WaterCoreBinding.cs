@@ -62,6 +62,7 @@ public static class WaterCoreBinding
             Whole("read_delay_steps"),
             Exact("cfl_alpha"),
             Exact("cfl_surface_factor"),
+            Exact("cfl_channel_factor"),
             Exact("diffusion_theta"),
             Exact("min_flow_depth_m"),
             Whole("activation_period_substeps"),

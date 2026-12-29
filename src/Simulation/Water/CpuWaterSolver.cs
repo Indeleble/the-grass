@@ -96,11 +96,11 @@ public sealed class CpuWaterSolver : IWaterSolver
         _soil = new SoilStep(shape, partitions);
         _parameters = parameters;
         _bed = bed.Select(BedUnits).ToArray();
-        _summarizer = new WaterChunkSummarizer(shape, _bed);
         _cellReaches = ActiveChunks.ReachOfCells(
             shape.ChunkSideCells, new WaterKernelCoefficients(parameters, 1).ActivationReachCells);
         _moves = new int[shape.FaceCount];
         _ditches = new DitchCells(shape, _bed, _channels);
+        _summarizer = new WaterChunkSummarizer(shape, _bed, _ditches);
         _faces = new FaceMoves(shape, _bed, _moves, _ditches, _channels);
         _current = new WaterState(shape);
         _next = new WaterState(shape);
@@ -129,6 +129,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     /// <returns>False if the face has no channel.</returns>
     internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
         _channels.TryGetValue(face.Value, out channel);
+
+    /// <summary>A seam for the tests: the water after the last substep run, also in the middle of a step.</summary>
+    internal WaterState Current => _current;
 
     /// <summary>The ditches derived from the channels and the bed.</summary>
     internal DitchCells Ditches => _ditches;

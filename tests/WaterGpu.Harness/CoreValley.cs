@@ -26,6 +26,7 @@ internal sealed record CoreValley(GridShape Shape, Elevation[] Bed, WaterState S
         StepSeconds = 60,
         CflAlpha = new Ratio(17, 20),
         CflSurfaceFactor = new Ratio(7, 10),
+        CflChannelFactor = new Ratio(8, 10),
         MinSubsteps = 2,
         ActivationPeriodSubsteps = 4,
         DiffusionTheta = new Ratio(9, 10),

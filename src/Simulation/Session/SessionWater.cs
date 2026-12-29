@@ -75,6 +75,7 @@ internal static class SessionWater
             StepSeconds = game.Time.WorldStepSeconds,
             CflAlpha = core.CflAlpha,
             CflSurfaceFactor = core.CflSurfaceFactor,
+            CflChannelFactor = core.CflChannelFactor,
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
             DiffusionTheta = core.DiffusionTheta,

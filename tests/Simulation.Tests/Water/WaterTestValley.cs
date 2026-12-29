@@ -25,6 +25,7 @@ internal sealed class WaterTestValley : IDisposable
         StepSeconds = 60,
         CflAlpha = new Ratio(17, 20),
         CflSurfaceFactor = new Ratio(7, 10),
+        CflChannelFactor = new Ratio(8, 10),
         MinSubsteps = 2,
         // The test maps have chunks of one cell, and the period cannot be longer than a chunk.
         ActivationPeriodSubsteps = 1,

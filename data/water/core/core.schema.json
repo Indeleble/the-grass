@@ -8,6 +8,7 @@
     "read_delay_steps",
     "cfl_alpha",
     "cfl_surface_factor",
+    "cfl_channel_factor",
     "diffusion_theta",
     "min_flow_depth_m",
     "activation_period_substeps",
@@ -40,6 +41,13 @@
     },
     "cfl_surface_factor": {
       "description": "Factor on alpha for the surface flow only, never for channels or conduits (ADR-0001 D8).",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1,
+      "x-class": "natural"
+    },
+    "cfl_channel_factor": {
+      "description": "Factor on alpha for the flow along the ditches only: the margin for the speed of the water, which the planner does not count (ADR-0020 D4).",
       "type": "number",
       "minimum": 0.1,
       "maximum": 1,

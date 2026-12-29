@@ -28,6 +28,7 @@ public sealed class WaterCoreDataTests : IDisposable
         ["read_delay_steps"] = "8",
         ["cfl_alpha"] = "0.85",
         ["cfl_surface_factor"] = "0.7",
+        ["cfl_channel_factor"] = "0.8",
         ["diffusion_theta"] = "0.9",
         [MinFlowDepth] = "0.0001",
         ["activation_period_substeps"] = "8",
@@ -51,6 +52,7 @@ public sealed class WaterCoreDataTests : IDisposable
                 ReadDelaySteps: 8,
                 CflAlpha: new Ratio(85, 100),
                 CflSurfaceFactor: new Ratio(7, 10),
+                CflChannelFactor: new Ratio(8, 10),
                 DiffusionTheta: new Ratio(9, 10),
                 MinFlowDepthMetres: new Ratio(1, 10_000),
                 ActivationPeriodSubsteps: 8,
@@ -80,6 +82,7 @@ public sealed class WaterCoreDataTests : IDisposable
             StepSeconds = 1,
             CflAlpha = core.CflAlpha,
             CflSurfaceFactor = core.CflSurfaceFactor,
+            CflChannelFactor = core.CflChannelFactor,
             DiffusionTheta = core.DiffusionTheta,
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
@@ -197,6 +200,7 @@ public sealed class WaterCoreDataTests : IDisposable
         { "read_delay_steps", "1", "64" },
         { "cfl_alpha", "0.1", "1" },
         { "cfl_surface_factor", "0.1", "1" },
+        { "cfl_channel_factor", "0.1", "1" },
         { "diffusion_theta", "0.5", "1" },
         { "activation_period_substeps", "1", "16" },
         { "min_substeps", "1", "16" },
@@ -211,6 +215,8 @@ public sealed class WaterCoreDataTests : IDisposable
         { "cfl_alpha", "1.01" },
         { "cfl_surface_factor", "0.09" },
         { "cfl_surface_factor", "1.01" },
+        { "cfl_channel_factor", "0.09" },
+        { "cfl_channel_factor", "1.01" },
         { "diffusion_theta", "0.49" },
         { "diffusion_theta", "1.01" },
         { MinFlowDepth, "0" },
@@ -237,6 +243,7 @@ public sealed class WaterCoreDataTests : IDisposable
             baseline with { ReadDelaySteps = 9 },
             baseline with { CflAlpha = new Ratio(8, 10) },
             baseline with { CflSurfaceFactor = new Ratio(8, 10) },
+            baseline with { CflChannelFactor = new Ratio(7, 10) },
             baseline with { DiffusionTheta = new Ratio(8, 10) },
             baseline with { MinFlowDepthMetres = new Ratio(2, 10_000) },
             baseline with { ActivationPeriodSubsteps = 4 },
@@ -247,8 +254,8 @@ public sealed class WaterCoreDataTests : IDisposable
     }
 
     private static WaterCoreParameters Parameters() => new(
-        16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(9, 10), new Ratio(1, 10_000), 8, 2, new Ratio(4, 1),
-        new Ratio(10, 1));
+        16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(8, 10), new Ratio(9, 10), new Ratio(1, 10_000), 8, 2,
+        new Ratio(4, 1), new Ratio(10, 1));
 
     private static string HashOf(WaterCoreParameters parameters)
     {
