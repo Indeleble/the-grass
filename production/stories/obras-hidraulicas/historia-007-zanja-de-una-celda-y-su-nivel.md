@@ -72,7 +72,7 @@ Nada: son derivados y todavía nadie los lee en el paso.
 Fecha: 2026-12-29 · Revisión independiente de r1107 (`production/informes/revisiones/previa-r1105-acequia-agua.md`): la lógica, sin defectos · Archivos: `DitchCells.cs`, `DitchLevel.cs`, `CpuWaterSolver.cs`
 1. Hallazgo 6 (menor): faltaba esta sección, y el segundo criterio no decía el redondeo hacia arriba ni el tope en la cota. — **Corregido** en la ficha; el código no cambia.
 
-Pendiente: el repaso del revisor.
+Repaso del revisor: aprobado (2026-12-29).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

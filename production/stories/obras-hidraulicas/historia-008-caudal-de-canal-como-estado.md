@@ -86,7 +86,7 @@ Fecha: 2026-12-29 · Revisión independiente de r1107 (`production/informes/revi
 5. (Menor) Nombre `LoadedBedEdits`. — **Corregido**: `LoadedEdits`, en commit de refactor.
 6. (Menor) Faltaba esta sección. — **Corregido**.
 
-Pendiente: el repaso del revisor.
+Repaso del revisor: aprobado (2026-12-29).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
