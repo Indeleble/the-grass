@@ -234,3 +234,25 @@ phase 0 median 1.659 p95 1.673 fps 244 cam 2042,9,2061 size 1600x900
 phase 1 median 0.142 p95 0.144 fps 244 cam 2042,9,2061 size 1600x900
 phase 2 median 1.732 p95 1.743 fps 506 cam 2042,9,2061 size 1600x900
 phase 3 median 1.740 p95 1.752 fps 250 cam 2042,9,2061 size 1600x900
+
+# 2026-12-29, tras la revisión del especialista: lámina de agua, escena de prueba de 704 x 704 m, 484 teselas, 38 zanjas de 680 m (dry: todas secas; wet: la mitad con agua). Mediana de GPU en ms, sin vsync, RTX 4070 Laptop.
+none-dry (none: sin campo; old: 97e991e7b; new: con los arreglos)
+whole: without 0,530 with 0,564 water 0,034 ms
+150m: without 0,696 with 0,718 water 0,022 ms
+near: without 1,693 with 1,711 water 0,018 ms
+old-dry (none: sin campo; old: 97e991e7b; new: con los arreglos)
+whole: without 0,532 with 0,741 water 0,209 ms
+150m: without 0,697 with 0,827 water 0,130 ms
+near: without 1,693 with 1,829 water 0,136 ms
+new-dry (none: sin campo; old: 97e991e7b; new: con los arreglos)
+whole: without 0,534 with 0,771 water 0,237 ms
+150m: without 0,697 with 0,861 water 0,164 ms
+near: without 1,696 with 1,853 water 0,157 ms
+old-wet (none: sin campo; old: 97e991e7b; new: con los arreglos)
+whole: without 0,533 with 0,708 water 0,175 ms
+150m: without 0,698 with 0,817 water 0,119 ms
+near: without 1,687 with 1,801 water 0,114 ms
+new-wet (none: sin campo; old: 97e991e7b; new: con los arreglos)
+whole: without 0,535 with 0,744 water 0,209 ms
+150m: without 0,696 with 0,863 water 0,167 ms
+near: without 1,693 with 1,844 water 0,151 ms
