@@ -21,6 +21,7 @@
 - `ValleyView` crea en código el nodo, el plano, la sesión y el alimentador de caminos (`src/Game/Valley/ValleyView.cs:59`, `:134`, `:161`, `:191`) y da al selector el plano del terreno (`:198`); `ToolSelectorBar` y `ToolPanel` (`src/Game/Tools/`) ofrecen caminos y terreno. La 088c (herramientas-de-trazado) añade `TerrainToolNode` y `TerrainToolSession` con el mismo patrón: esta historia copia ese patrón.
 
 ## Criterios de aceptación
+- [ ] **Coste del agua en el valle real** (revisión de la 012): con acequias trazadas en el valle, el sobrecoste del agua en la GPU respecto a no tenerlas cumple los topes de la 012. Las medidas de la 012 suponen un terreno irregular; con terreno liso salió +76 %.
 - [ ] Cableado (por captura: no hay `Game.Tests`): con la herramienta de acequias, cada clic sobre el terreno coloca un punto, el doble clic termina el trazo, Intro y «Confirmar» confirman; deshacer, rehacer, descartar, Esc y clic derecho actúan sobre el plano de acequias. Al confirmar, en el paso siguiente la acequia está en el registro y sus caras en la rejilla (se comprueba con el volcado del estado del plano o un registro de depuración, sin texto en pantalla).
 - [ ] Con un plano de caminos o de terreno pendiente, la de acequias no lo toca (CA-03d de la base, por captura).
 - [ ] Dibujo del plano (captura, la revisa el usuario): el trazo como una franja del ancho del tipo **siguiendo la curva** (no las celdas), del color de su clase, con el fantasma hasta el cursor; junto al cursor, el tipo y la pendiente («0,5 m · 0,3 %»); sin rejilla (D37).
