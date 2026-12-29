@@ -9,7 +9,9 @@ namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
 /// What the shortest length of a face costs the water (obras hidráulicas 048; ADR-0020, note of 2026-12-29): a pond
-/// drains through a ditch with a face of 10 cm and another of 1 cm, with the minimum and with their real length.
+/// drains through a ditch with a face of 10 cm and another of 1 cm, both raised to the minimum. It is held against a
+/// ditch as long, shared evenly among its faces, and not against the same faces with their real length: those choke
+/// the flow, and the more substeps the less of it, so they are no reference (the figures are in the story).
 /// </summary>
 public sealed class ChannelShortFaceTests(ITestOutputHelper output)
 {
@@ -21,6 +23,8 @@ public sealed class ChannelShortFaceTests(ITestOutputHelper output)
     private const double Ground = 10;
     private const double PondBed = 9.6;
     private const double PondDepth = 0.15;
+    // Of the story: beyond it, the value of data/ is not good.
+    private const double MostDifference = 0.05;
     private const int SettlingSteps = 10;
     private const int MeasuredSteps = 10;
 
@@ -32,19 +36,17 @@ public sealed class ChannelShortFaceTests(ITestOutputHelper output)
     [InlineData(10)]
     public void ADitchWithShortFaces_KeepsTheCourantNumberAndTheMass(int faceCount)
     {
-        var clipped = Drain(faceCount, MinLengthCm);
-        var real = Drain(faceCount, minLengthCm: 0);
-        var difference = (clipped.Outflow - real.Outflow) / (double)real.Outflow;
+        var real = Enumerable.Range(0, faceCount).Select(face => RealLengthCm(face, faceCount)).ToArray();
+        var raised = Drain(real, MinLengthCm);
+        var even = Drain([.. real.Select(_ => (int)Math.Round(real.Average()))], minLengthCm: 0);
+        var difference = (raised.Outflow - even.Outflow) / (double)even.Outflow;
         output.WriteLine(
-            $"{faceCount} faces: outflow {clipped.Outflow} against {real.Outflow} ({difference:P2}), "
-            + $"Courant {clipped.WorstCourant:F3} against {real.WorstCourant:F3}, "
-            + $"most substeps {clipped.MostSubsteps} against {real.MostSubsteps}");
+            $"{faceCount} faces: outflow {raised.Outflow} against {even.Outflow} ({difference:P2}), "
+            + $"Courant {raised.WorstCourant:F3}, most substeps {raised.MostSubsteps}");
 
-        Assert.True(real.Outflow > 0);
-        Assert.InRange(clipped.WorstCourant, 0.0, 1.0);
-        Assert.InRange(real.WorstCourant, 0.0, 1.0);
-        Assert.Equal(0, clipped.MassError);
-        Assert.Equal(0, real.MassError);
+        Assert.InRange(raised.WorstCourant, 0.5, 1.0);
+        Assert.Equal(0, raised.MassError);
+        Assert.InRange(difference, -MostDifference, MostDifference);
     }
 
     // 0.5 m wide, between a face of 1.41 m and the one of 1 cm, and between those of 10 cm and 1 cm.
@@ -70,14 +72,15 @@ public sealed class ChannelShortFaceTests(ITestOutputHelper output)
         return ditch.AreaCm2;
     }
 
-    private static Drained Drain(int faceCount, int minLengthCm)
+    private static Drained Drain(int[] realCm, int minLengthCm)
     {
+        var faceCount = realCm.Length;
         using var canal = new ChannelTestSolver(
             Shape, (x, _) => x < PondColumns ? PondBed : Ground, (x, _) => x < PondColumns ? PondDepth : 0);
         var faces = Enumerable.Range(PondColumns - 1, faceCount).Select(x => canal.East(x, Row)).ToArray();
         var edits = faces.Select((face, k) => Quantised(
             canal, face, PondBed - (FallPerCell * k / (double)ChannelTestSolver.ElevationPerMetre),
-            RealLengthCm(k, faceCount), minLengthCm)).ToArray();
+            realCm[k], minLengthCm)).ToArray();
         var lengths = edits.Select(edit => (int)edit.Channel!.Value.LengthCm).ToArray();
         var outlet = new WaterStepInput
         {
