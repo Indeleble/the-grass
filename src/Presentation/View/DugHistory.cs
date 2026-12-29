@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Linq;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.View;
 
@@ -13,23 +13,25 @@ internal sealed class DugHistory
 {
     private readonly Dictionary<int, long> _lastCut = [];
     private readonly Dictionary<int, long> _lastFill = [];
+    private readonly Dictionary<long, ImmutableArray<CellIndex>> _cutByOrder = [];
 
-    // The bottoms of the shapes that no later cut voids, by cell: with the ground at one of them that shape holds.
-    private readonly HashSet<(int Cell, int Bottom)> _standing = [];
-
-    // For each cell, the cuts that no fill has undone: the order and the bottom of the shape it cut with.
-    private readonly Dictionary<int, List<(long Order, int Bottom)>> _cuts = [];
+    // The shapes that may share a cell with the one last asked about. They are looked for only for a shape with ground
+    // below its bottom, which few have: an index by cell of all of them would be remade with every cut.
+    private readonly List<DugShape> _near = [];
+    private DugShape? _nearOf;
+    private IReadOnlyCollection<DugShape> _shapes = [];
 
     /// <param name="excavations">By ascending order.</param>
     /// <param name="shapes">Those of all of them.</param>
     public void Take(ImmutableArray<PublishedExcavation> excavations, IReadOnlyCollection<DugShape> shapes)
     {
+        (_shapes, _nearOf) = (shapes, null);
         _lastCut.Clear();
         _lastFill.Clear();
-        _standing.Clear();
-        _cuts.Clear();
+        _cutByOrder.Clear();
         foreach (var entry in excavations)
         {
+            _cutByOrder.Add(entry.Order, entry.Cells);
             foreach (var cell in entry.Cells)
             {
                 _lastCut[cell.Value] = entry.Order;
@@ -39,13 +41,6 @@ internal sealed class DugHistory
             {
                 _lastFill[cell.Value] = entry.Order;
             }
-        }
-
-        var cutByOrder = excavations.ToDictionary(
-            entry => entry.Order, entry => entry.Cells.Select(cell => cell.Value).ToHashSet());
-        foreach (var shape in shapes)
-        {
-            Take(shape, cutByOrder[shape.Order]);
         }
     }
 
@@ -60,33 +55,44 @@ internal sealed class DugHistory
             return !IsVoided(shape, cell);
         }
 
-        return ground < shape.BottomUnits && _standing.Contains((cell, ground)) && WasCutDownTo(shape, cell);
+        return ground < shape.BottomUnits && HoldsBelow(shape, cell, ground);
     }
 
-    private void Take(DugShape shape, HashSet<int> cut)
+    // Another shape holds there at the height of the ground, and the cell was cut down to this one and not filled since.
+    private bool HoldsBelow(DugShape shape, int cell, int ground)
     {
-        foreach (var cell in shape.Cells)
+        var (isStanding, isCutDown) = (false, false);
+        foreach (var other in NearOf(shape))
         {
-            if (!IsVoided(shape, cell))
+            if (other.BottomUnits > shape.BottomUnits || !other.IsInBand(cell))
             {
-                _standing.Add((cell, shape.BottomUnits));
+                continue;
             }
 
-            if (cut.Contains(cell) && !IsFilledSince(cell, shape.Order))
-            {
-                CutsOf(cell).Add((shape.Order, shape.BottomUnits));
-            }
+            isStanding |= other.BottomUnits == ground && !IsVoided(other, cell);
+            isCutDown |= other.Order <= shape.Order && HasCut(other.Order, cell) && !IsFilledSince(cell, other.Order);
         }
+
+        return isStanding && isCutDown;
     }
 
-    private List<(long Order, int Bottom)> CutsOf(int cell)
+    // Itself included.
+    private List<DugShape> NearOf(DugShape shape)
     {
-        if (!_cuts.TryGetValue(cell, out var cuts))
+        if (_nearOf != shape)
         {
-            _cuts.Add(cell, cuts = []);
+            _nearOf = shape;
+            _near.Clear();
+            foreach (var other in _shapes)
+            {
+                if (other.MayShareCellsWith(shape))
+                {
+                    _near.Add(other);
+                }
+            }
         }
 
-        return cuts;
+        return _near;
     }
 
     private bool IsVoided(DugShape shape, int cell) => _lastCut.TryGetValue(cell, out var last) && shape.Order < last;
@@ -94,7 +100,22 @@ internal sealed class DugHistory
     // The closing fill of a cancelled order comes after its own cuts.
     private bool IsFilledSince(int cell, long order) => _lastFill.TryGetValue(cell, out var fill) && fill >= order;
 
-    private bool WasCutDownTo(DugShape shape, int cell) =>
-        _cuts.TryGetValue(cell, out var cuts)
-        && cuts.Exists(cut => cut.Order <= shape.Order && cut.Bottom <= shape.BottomUnits);
+    // By halves: the cells of an order are published ascending.
+    private bool HasCut(long order, int cell)
+    {
+        var cells = _cutByOrder[order];
+        var (first, last) = (0, cells.Length - 1);
+        while (first <= last)
+        {
+            var middle = (first + last) / 2;
+            if (cells[middle].Value == cell)
+            {
+                return true;
+            }
+
+            (first, last) = cells[middle].Value < cell ? (middle + 1, last) : (first, middle - 1);
+        }
+
+        return false;
+    }
 }
