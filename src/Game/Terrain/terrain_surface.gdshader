@@ -9,7 +9,7 @@
 //     the ground colour.
 //  5. (story 032b) the grass uniforms and functions, which paint the grass between the ground colour and the road.
 //  6. (suavizado 006) the uniforms and functions of what has been dug, and the end of fragment(): where dug, the colour,
-//     the normal and the depth of the pixel are those of the bank or the bottom. DEPTH is written for every pixel.
+//     the normal, the lit point and the depth of the pixel are those of the bank or the bottom. DEPTH is written for every pixel.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -725,6 +725,13 @@ const float DUG_MARGIN_SLACK_M = 0.01;
 const float DUG_HIT_M = 0.01;
 const float DUG_FALL_MIN = 0.02;
 const float DUG_LIP_MIN_M = 0.02;
+// Halvings that find where a ray that went past a jump crossed it: from a step of metres down to centimetres.
+const int DUG_BISECTIONS = 6;
+// A ray this far under the ground has met a jump of the field, not the rounding of a bank: only then is it halved.
+const float DUG_WALL_M = 0.25;
+// The point seen is rounded to this far along the ray, so that the depth pass and the colour pass, which the driver may
+// not compile to the very same arithmetic, write one depth.
+const float DUG_DEPTH_GRID_M = 0.01;
 
 // Distance, bottom and the gradient of the distance; the margin where there is no tile.
 vec4 dug_field(vec2 world) {
@@ -761,42 +768,79 @@ float dug_height(vec4 field) {
  return dug_reaches(field) ? field.y + max(0.0, field.x + dug_toe_m) * dug_bank_slope : 1e6;
 }
 
+// The ground the ray meets at a point: the drawn shape where it digs under the land, the land elsewhere.
+float dug_floor(vec4 field, float land) {
+ return min(dug_height(field), land);
+}
+
+// How far the ray can go from a point `gap` above the ground without passing through it. The bank is no steeper than its
+// slope, so gap / (fall + slopes x advance) is safe; over the flat bottom the ground cannot rise before the toe, so a
+// grazing ray goes straight to it and does not run out of steps.
+float dug_step(vec4 field, float gap, float closing, vec3 ray) {
+ float safe = gap / closing;
+ if (field.x >= -dug_toe_m) {
+ return safe;
+ }
+ float to_toe = (-field.x - dug_toe_m) / max(length(ray.xz), DUG_FALL_MIN);
+ return max(safe, min(gap / max(-ray.y, DUG_FALL_MIN), to_toe));
+}
+
 // True where the pixel is dug: then `seen` enters as the point of the uploaded ground and leaves as the point seen, with
 // the colour and the normal (world) of what is there.
 bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, inout vec3 colour, out vec3 normal) {
  normal = land_normal;
  vec4 field = dug_field(seen.xz);
- float ground = dug_height(field);
  float lid = seen.y;
- if (ground >= lid) {
+ if (dug_height(field) >= lid) {
  return false;
  }
 
  vec2 start = seen.xz;
  vec2 land_slope = -land_normal.xz / max(land_normal.y, 0.2);
- // Down the ray to the bank or the bottom. The bank is no steeper than its slope, so a step of
- // gap / (fall + slopes x advance) never goes through it.
  float closing = max(-ray.y, DUG_FALL_MIN) + (dug_bank_slope + length(land_slope)) * length(ray.xz);
  vec3 at = seen;
- for (int i = 0; i < dug_ray_steps_max; i++) {
- float gap = at.y - min(ground, lid + dot(land_slope, at.xz - start));
- if (gap < DUG_HIT_M) {
- break;
- }
- at += ray * (gap / closing);
+ vec3 above = seen;
+ float gap = at.y - dug_floor(field, lid);
+ for (int i = 0; i < dug_ray_steps_max && gap >= DUG_HIT_M; i++) {
+ above = at;
+ at += ray * dug_step(field, gap, closing, ray);
  field = dug_field(at.xz);
- ground = dug_height(field);
+ gap = at.y - dug_floor(field, lid + dot(land_slope, at.xz - start));
  }
 
- float land_here = lid + dot(land_slope, at.xz - start);
- seen = at;
- if (ground >= land_here) {
- return true;
+ // Past the ground: the field jumps where a shape stops holding or passes its margin, and there stands a wall. The
+ // halving keeps the field of the point it stops at: the depth and the colour pass must compute the very same point,
+ // and sampling again after the walk made them differ (pixels left undrawn).
+ bool wall = false;
+ if (gap < -DUG_WALL_M) {
+ for (int i = 0; i < DUG_BISECTIONS; i++) {
+ vec3 middle = 0.5 * (above + at);
+ vec4 there = dug_field(middle.xz);
+ float there_gap = middle.y - dug_floor(there, lid + dot(land_slope, middle.xz - start));
+ if (there_gap < 0.0) {
+ at = middle;
+ field = there;
+ gap = there_gap;
+ } else {
+ above = middle;
  }
+ }
+ wall = gap < -DUG_WALL_M;
+ }
+
+ float travelled = dot(at - seen, ray);
+ seen += ray * (floor(travelled / DUG_DEPTH_GRID_M + 0.5) * DUG_DEPTH_GRID_M);
+ float land_here = lid + dot(land_slope, at.xz - start);
+ float ground = dug_height(field);
+ if (wall) {
+ normal = normalize(vec3(-ray.x, 0.0, -ray.z) + vec3(0.0, DUG_FALL_MIN, 0.0));
+ colour = dug_colour;
+ } else if (ground < land_here) {
  bool bank = field.x > -dug_toe_m;
  normal = bank ? normalize(vec3(-field.z * dug_bank_slope, 1.0, -field.w * dug_bank_slope)) : vec3(0.0, 1.0, 0.0);
  // One pixel of soft lip.
  colour = mix(colour, dug_colour, clamp((land_here - ground) / max(pixel_m, DUG_LIP_MIN_M), 0.0, 1.0));
+ }
  return true;
 }
 
@@ -1051,10 +1095,14 @@ void fragment() {
  vec3 seen_colour = ALBEDO;
  vec3 seen_normal;
  float pixel_m = 0.5 * (length(dFdx(seen)) + length(dFdy(seen)));
- if (dug_paint(seen, normalize((INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz), w_normal, pixel_m, seen_colour, seen_normal)) {
+ // With an orthogonal camera (the shadow maps of the sun) every ray goes its way: VIEW still points at its origin.
+ vec3 ray = PROJECTION_MATRIX[3][3] != 0.0 ? -INV_VIEW_MATRIX[2].xyz : (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+ if (dug_paint(seen, normalize(ray), w_normal, pixel_m, seen_colour, seen_normal)) {
  ALBEDO = seen_colour;
  NORMAL = normalize(mat3(VIEW_MATRIX) * seen_normal);
  NORMAL_MAP_DEPTH = 0.0;
+ // Lit and shaded where it is seen, not on the uploaded ground.
+ LIGHT_VERTEX = (VIEW_MATRIX * vec4(seen, 1.0)).xyz;
  vec4 clip = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(seen, 1.0));
  DEPTH = clip.z / clip.w;
  }

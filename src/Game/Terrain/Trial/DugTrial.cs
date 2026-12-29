@@ -17,13 +17,17 @@ namespace TheGrass.Game.Terrain.Trial;
 /// <summary>
 /// A trial scene to see the carved trench (story suavizado 006) before anything in the game has one: made-up ground and
 /// drawn shapes, with no simulation behind them. With <c>-- --dug-shots=&lt;folder&gt;</c> it saves one capture per
-/// framing and quits; <c>--dug-none</c> leaves out what has been dug. Editor and Debug builds only; its sizes are those
-/// of the trial, not of the game.
+/// framing and quits; <c>--dug-none</c> leaves out what has been dug and <c>--dug-low-sun</c> lowers the sun. A block of
+/// cells is left filled so that the shapes across it stop there. Editor and Debug builds only; its sizes are those of
+/// the trial, not of the game.
 /// </summary>
 public sealed partial class DugTrial : Node3D
 {
     private const string ShotsArgument = "--dug-shots=";
     private const string NoneArgument = "--dug-none";
+    private const string LowSunArgument = "--dug-low-sun";
+    private const float SunPitch = -0.5f;
+    private const float LowSunPitch = -0.18f;
     private const int MapCells = 256;
     private const int ChunkCells = 16;
     // The one the game draws with: the engine of the ground is measured with it.
@@ -31,6 +35,8 @@ public sealed partial class DugTrial : Node3D
     private const float CellMetres = 2f;
     private const int GroundUnits = 10_000;
     private const int RaisedUnits = 30_000;
+    // Deeper than the margin of the field lets a bank climb.
+    private const int HighUnits = 70_000;
     private const float WaveUnits = 1_500;
     private const int WaveCells = 9;
     private const int SettleFrames = 30;
@@ -44,6 +50,8 @@ public sealed partial class DugTrial : Node3D
         ("low", new Vector3(20, 6, 62), new Vector3(90, 0, 62)),
         ("top", new Vector3(100, 170, 101), new Vector3(100, 0, 100)),
         ("far", new Vector3(110, 420, 420), new Vector3(110, 0, 100)),
+        ("filled", new Vector3(150, 9, 189), new Vector3(120, 0, 174)),
+        ("deep", new Vector3(208, 22, 250), new Vector3(225, 0, 228)),
     ];
 
     private readonly Terrain3DView _view = new();
@@ -114,7 +122,8 @@ public sealed partial class DugTrial : Node3D
 
     private void AddLight()
     {
-        AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.5f, 0.8f, 0), ShadowEnabled = true });
+        var pitch = Argument(LowSunArgument) is null ? SunPitch : LowSunPitch;
+        AddChild(new DirectionalLight3D { Rotation = new Vector3(pitch, 0.8f, 0), ShadowEnabled = true });
         var environment = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
@@ -166,12 +175,13 @@ public sealed partial class DugTrial : Node3D
         _view.RefreshColourMipmaps(chunkCount);
     }
 
-    // Gentle waves, and a raised shelf to the south for a deep trench.
+    // Gentle waves, and two shelves to the south for trenches of 3 and 7 m.
     private static int HeightOf(int column, int row)
     {
         var wave = WaveUnits * MathF.Sin(column / (float)WaveCells) * MathF.Sin(row / (float)WaveCells);
         var raise = Math.Clamp((row - 65) / 8f, 0f, 1f);
-        return (int)(GroundUnits + ((RaisedUnits - GroundUnits) * raise) + wave);
+        var high = Math.Clamp((row - 100) / 8f, 0f, 1f);
+        return (int)(GroundUnits + ((RaisedUnits - GroundUnits) * raise) + ((HighUnits - RaisedUnits) * high) + wave);
     }
 
     private void UploadTrenches(MirrorLayer<int> relief, DugFieldSettings settings, int tilesPerFrameMax)
@@ -199,10 +209,11 @@ public sealed partial class DugTrial : Node3D
             (2_000, 0, [(150_000, 40_000), (170_000, 70_000), (210_000, 63_000)]),
             (4_000, 0, [(20_000, 62_000), (78_000, 62_000)]),
             (6_000, 0, [(40_000, 180_000), (180_000, 170_000)]),
+            (10_000, 0, [(205_000, 228_000), (250_000, 228_000)]),
         ];
 
         var shape = new GridShape(MapCells, MapCells, ChunkCells);
-        var entries = ImmutableArray.CreateBuilder<PublishedExcavation>(drawn.Length);
+        var entries = ImmutableArray.CreateBuilder<PublishedExcavation>(drawn.Length + 1);
         for (var order = 0; order < drawn.Length; order++)
         {
             var (width, sagitta, points) = drawn[order];
@@ -219,7 +230,24 @@ public sealed partial class DugTrial : Node3D
             entries.Add(new PublishedExcavation(order + 1, [excavation], [.. StrokeBand.Cells(sampled, width, shape)]));
         }
 
-        return entries.MoveToImmutable();
+        entries.Add(Filled(drawn.Length + 1));
+        return entries.ToImmutable();
+    }
+
+    // A later order with no shape, over a block across the widest southern trench: the earlier shape stops holding
+    // there, as where the ground is filled back.
+    private static PublishedExcavation Filled(long order)
+    {
+        var cells = new List<CellIndex>();
+        for (var row = 82; row < 94; row++)
+        {
+            for (var column = 55; column < 62; column++)
+            {
+                cells.Add(new CellIndex((row * MapCells) + column));
+            }
+        }
+
+        return new PublishedExcavation(order, [], [.. cells]);
     }
 
     // A wall inside the widest trench: it must show, and the near bank must hide its foot (the depth of the pixel).
