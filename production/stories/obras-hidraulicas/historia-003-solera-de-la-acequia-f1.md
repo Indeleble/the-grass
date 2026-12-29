@@ -1,11 +1,11 @@
 # Historia 003: La solera de una acequia (F1) y su volumen excavado
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Lista (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23)
+> **Estado**: En curso (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1104-acequia-datos
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r685: creada)
 
@@ -50,7 +50,7 @@ Nada (función pura sin uso todavía).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchBedTests"` con firmas vacías: fallan todos con `System.NotImplementedException : The method or operation is not implemented.` (`Resolve_FlatGround_LowersTheBedSixtyUnitsAFace`, `GroundOf_TwoCells_IsTheLowerOne`, …).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
