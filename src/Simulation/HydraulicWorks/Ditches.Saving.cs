@@ -76,10 +76,25 @@ public sealed partial class Ditches : ISavableState
         for (var row = 0; row < _ditches.Count; row++)
         {
             var id = _ditches.Ids[row];
-            var chain = GridResolve.ResolveChannel(_traced[row].Stroke, shape.WidthCells, shape.HeightCells, AnyFace.Free);
-            Require(chain.Fault == ChannelFault.None, id, $"has a stroke that is no ditch ({chain.Fault})");
+            var chain = ChainOf(id, _traced[row].Stroke, shape);
             RequireCanals(id, chain, _types.Get(_typeIds[row]).WidthCm);
             _chains[row] = new(chain.Faces);
+        }
+    }
+
+    private static ChannelChain ChainOf(DitchId id, Stroke stroke, GridShape shape)
+    {
+        try
+        {
+            var chain = GridResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, AnyFace.Free);
+            Require(chain.Fault == ChannelFault.None, id, $"has a stroke that is no ditch ({chain.Fault})");
+
+            return chain;
+        }
+        catch (ArgumentException error)
+        {
+            // An arc may bend past what a position can hold.
+            throw Corrupt(id, error.Message, error);
         }
     }
 
@@ -113,7 +128,7 @@ public sealed partial class Ditches : ISavableState
 
             return new(stroke, slope, pins, state);
         }
-        catch (ArgumentException error)
+        catch (Exception error) when (error is ArgumentException or OverflowException)
         {
             throw Corrupt(id, error.Message, error);
         }

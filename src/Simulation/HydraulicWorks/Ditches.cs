@@ -41,7 +41,6 @@ public sealed partial class Ditches : IDitchReader
     public Ditch DitchOf(DitchId id)
     {
         var row = RowOf(id);
-
         var (stroke, slope, pins, state) = _traced[row];
 
         return new(id, stroke, _typeIds[row], slope, pins, state);
