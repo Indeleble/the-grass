@@ -60,7 +60,7 @@ No se ha medido en la GPU mínima.
 
 ## Revisión de código
 Sesión propia más `godot-shaders-specialist` (solo lectura), sobre `30c960f3c`; arreglos hasta `468995ae1`. Los hallazgos de sombreadores son de la 007b y están en su ficha. En el terreno, el paso del campo a `dug_field.gdshaderinc` no cambia el comportamiento. Revisión independiente `previa-r1101-zanjas-en-el-valle.md` (2026-12-29): 4 hallazgos, arreglados; falta su repaso.
-- Medio, sin zanjas cada cambio de hierba costaba 40 ms: `UndugGround` recorre ahora lo excavado o relleno y mira si hay cambios alrededor. Test antes: `Frame_WithNothingDugAndTheGrassChangedEverywhere_ReservesNothing` (`Expected: 0 · Actual: 808`); `Frame_WithTheGrassChangedEverywhere_…` guarda lo que sí se rehace.
+- Medio, sin zanjas cada cambio de hierba costaba 40 ms: `UndugGround` recorre ahora lo excavado o relleno y mira si hay cambios alrededor. Test antes: `Frame_WithNothingDugAndTheGrassChangedEverywhere_ReservesNothing` (`Expected: 0 · Actual: 808`); `Frame_WithTheGrassChangedEverywhere_…` guarda lo que sí se rehace. Batería rápida tras los arreglos: 3664 de presentación y 11324 de simulación pasan, 1 omitida, 0 fallan.
 - Menor, nadie comprobaba que la hierba vuelva a subir: `Feed_…_RedrawsTheGroundAndItsGrass`; con la línea quitada falla (`Expected: [0] · Actual: []`).
 - Menor, el corte del cruce se atribuía a la simulación: corregido en «Pendientes».
 - Medio, el agua en roca: en la ficha 007b.
