@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1109: `SessionLoad.cs`, de la revisión de la 004)
 
 ## Contexto
 **Origen**: práctica 4 de épica: en el primer tercio de la épica, una historia de cableado mínimo (registro en la raíz, SimCli y soak corto con semilla fija). Con ella, un comando de acequia en una partida real pone sus caras en la rejilla y el agua las recibe por el puerto (002), aunque todavía no corra por ellas (009).
@@ -25,20 +25,23 @@
 - [ ] `SessionDitches.Mount` (nuevo, como `SessionRoads`) monta el registro (004) en los estados de la partida (hash y guardado) y el manejador (005) con los lectores de la rejilla y de los caminos; `SessionCommands` registra el comando y su codec. Test antes (aserción que falla: en una partida de prueba, enviar `BuildDitchCommand` da «tipo de comando desconocido»).
 - [ ] En el valle de la semilla 1, una acequia estrecha de unos 30 m que arranca en una celda del río: en el paso siguiente sus caras tienen fila en la rejilla y la entrada del agua lleva sus `ChannelEdits` (CA-02); las cotas no cambian (CA-01). Test de `Session` con `[Trait("Category", "Slow")]` si pasa de 10 s.
 - [ ] Guardar y cargar con esa acequia da el mismo hash y la cadena reconstruida cuadra con la rejilla (CA-24, parte de la acequia).
-- [ ] Sin acequias, el hash no cambia: punto del día 1 12:00 (`b8dd4e089ab7259d`) y **soak corto** (`--seed 1 --days 10`) igual a la línea base, si ya existe `baseline-s1-d10.json`; si no, se anota y lo pasa la principal en la tanda `[PREGUNTA: aplicada la recomendada: SimCli no gana una opción para trazar acequias; la acequia se prueba con el test de `Session`, y el soak demuestra que sin acequias nada cambia]`.
+- [ ] `SessionLoad.Register` registra la tabla `ditch_types`, junto a `road_types`: sin ella, toda partida con acequias se rechaza al cargar por contenido ausente. Test antes: el de guardar y cargar de arriba, por la carga completa de la partida, falla por ese motivo.
+- [ ] Canales de la rejilla que no son de ninguna acequia: con las dos partes montadas, se decide si la carga los trata como guardado corrupto `[PREGUNTA: recomendada: sí, en la partida; la rejilla suelta los sigue admitiendo, porque así los ponen los tests del agua]`.
+- [ ] Sin acequias, el hash no cambia: punto del día 1 12:00 (`b51f042d117a7f13`) y **soak corto** (`--seed 1 --days 10`) igual a la línea base, si ya existe `baseline-s1-d10.json`; si no, se anota y lo pasa la principal en la tanda `[PREGUNTA: aplicada la recomendada: SimCli no gana una opción para trazar acequias; la acequia se prueba con el test de `Session`, y el soak demuestra que sin acequias nada cambia]`.
 
 ## Archivos
-Producción: 3 (≤ 5).
+Producción: 4 (≤ 5).
 - src/Simulation/Session/SessionDitches.cs (nuevo)
 - src/Simulation/Session/GameSession.cs (una línea de montaje)
 - src/Simulation/Session/SessionCommands.cs (codec y tipo)
+- src/Simulation/Session/SessionLoad.cs (registro de `ditch_types`)
 Tests: `tests/Simulation.Tests/Session/` (el del valle y el de ida y vuelta).
 
 ## Fuera de alcance
 - Que el agua corra por la acequia (009) y la GPU (011, 012): en el juego la GPU rechaza los canales hasta la 012 (ver 002), así que esta historia no se prueba en Godot.
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los tres archivos.
+- `comprobar-deuda.ps1 -Archivos` con los cuatro archivos.
 
 ## Qué cambia en el hash, la huella y el soak
 Sin acequias, nada (se comprueba con el punto del día 1 y el soak corto). Con acequias, el hash incluye el registro y las filas de caras.
