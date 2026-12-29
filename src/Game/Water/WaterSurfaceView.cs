@@ -29,7 +29,8 @@ public partial class WaterSurfaceView : Node3D
 
     /// <summary>Builds the blocks over the map once the ground is there, whose range of heights bounds each block.
     /// </summary>
-    public void Attach(TerrainHeightLayout layout, TerrainHeightSampler ground, WaterViewParameters parameters)
+    /// <returns>The material of the sheet, for what else it reads of the ground.</returns>
+    public ShaderMaterial Attach(TerrainHeightLayout layout, TerrainHeightSampler ground, WaterViewParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(ground);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -37,6 +38,7 @@ public partial class WaterSurfaceView : Node3D
         var (lowest, highest) = HeightRangeOf(layout, ground);
         BuildBlocks(layout, _material, lowest, highest);
         Visible = false;
+        return _material;
     }
 
     /// <summary>

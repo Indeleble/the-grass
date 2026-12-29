@@ -244,5 +244,9 @@ public class ValleyRoadFieldTests
         }
 
         public int UploadFrame(in UploadFocus focus) => 0;
+
+        public void Redraw(int chunk)
+        {
+        }
     }
 }

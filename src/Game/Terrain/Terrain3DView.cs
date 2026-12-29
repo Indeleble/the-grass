@@ -34,6 +34,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     // data/ untouched (story 028b-2, review r295 finding 1).
     private const int PlainTextureSide = 16;
 
+    // The names of the uniforms of dug_field.gdshaderinc start so.
+    private const string DugUniformPrefix = "dug_";
+
     // Kept for the life of the game: a name or an argument list built per call allocates (96 B a name, 144 B the
     // list), which was 3.5 KB of garbage per frame of uploads (measured in render 030; now 0 B).
     private static readonly StringName EditedProperty = "edited";
@@ -128,6 +131,32 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             roads?.Dispose();
             greenery?.Dispose();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Gives the sheet of water the field of what has been dug that the ground carves, so that both are cut against the
+    /// same shape (suavizado 007b): every uniform of the sheet that the field names, with the value of the ground.
+    /// </summary>
+    public void ShareDug(ShaderMaterial sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        _ = DugBuilt();
+        var ground = _terrain!.Get("material").As<GodotObject>();
+        foreach (var uniform in sheet.Shader.GetShaderUniformList())
+        {
+            var name = uniform.AsGodotDictionary()["name"].AsString();
+            if (name.StartsWith(DugUniformPrefix, StringComparison.Ordinal))
+            {
+                var value = ground.Call("get_shader_param", name);
+                if (value.VariantType == Variant.Type.Nil)
+                {
+                    // A uniform of the field the ground does not set would leave the water uncut without a word.
+                    throw new InvalidOperationException($"The ground does not set the uniform '{name}' of the dug field.");
+                }
+
+                sheet.SetShaderParameter(name, value);
+            }
         }
     }
 

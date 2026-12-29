@@ -166,12 +166,20 @@ public partial class ValleyView : Node3D
             substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 
         var roads = TerrainRoadBinding.SourceFrom(view, layout);
+        var dugSource = TerrainDugSource.From(view.Dug);
         var source = new TerrainBuildSource(layout, relief, RegionSizeCells)
         {
             Colours = colours,
             Roads = roads,
             Greenery = greenery,
+            Dug = dugSource,
         };
+        var dug = new ValleyDug(
+            new ValleyDugSettings(
+                dugSource.Field, view.Dug.FillRadiusCells, view.Dug.FillChunksPerFrameMax, view.Dug.TilesPerFrameMax),
+            layout,
+            new UndugSources(relief, substrate, colours.Palette, greenery),
+            _terrain);
         _terrain.SetGreeneryLook(GreeneryLookConversion.LookOf(view.Grass));
 #if TOOLS
         if (RoadFieldSampleTiles.IsRequested())
@@ -189,7 +197,7 @@ public partial class ValleyView : Node3D
         }
 #endif
 
-        _uploader = new TerrainUploader(_terrain, mirror, source, limits);
+        _uploader = new TerrainUploader(_terrain, mirror, source, limits, dug);
         _mirror = mirror;
         _skirtStaleness = new SkirtStaleness(layout);
         mirror.ChunkApplied += _skirtStaleness.Mark;
@@ -207,9 +215,16 @@ public partial class ValleyView : Node3D
             RegionsPerFrameMax = view.Grass.RegionsPerFrameMax,
             UploadsPerFrameMax = view.Grass.UploadsPerFrameMax,
         };
-        var grass = new GreeneryFeed(greenery, grassLimits, _uploader.Layout, _terrain);
+        var grass = new GreeneryFeed(greenery, grassLimits, _uploader.Layout, _terrain) { Drawn = dug };
         var builtWalls = new BuiltWalls(layout);
-        var consumers = new ValleyConsumers { Water = water, Roads = roadField, Walls = builtWalls, Greenery = grass };
+        var consumers = new ValleyConsumers
+        {
+            Water = water,
+            Roads = roadField,
+            Walls = builtWalls,
+            Greenery = grass,
+            Dug = dug,
+        };
         _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, consumers);
 
         var side = layout.WidthCells * layout.CellSideMetres;
@@ -231,7 +246,7 @@ public partial class ValleyView : Node3D
         var drawn = new MapSkirt.DrawnCells(
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
-        _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
+        _attachWater = () => _terrain.ShareDug(_water.Attach(layout, ground, BaseGameContent.WaterView(game.Content)));
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
         // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
@@ -369,5 +384,7 @@ public partial class ValleyView : Node3D
         public void UploadSnapshot() => uploader.UploadSnapshot();
 
         public int UploadFrame(in UploadFocus focus) => isHeld() ? 0 : uploader.UploadFrame(in focus);
+
+        public void Redraw(int chunk) => uploader.Redraw(chunk);
     }
 }

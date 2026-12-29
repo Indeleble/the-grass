@@ -373,6 +373,8 @@ public class GreeneryFeedTests(ITestOutputHelper output)
             Feed = new ValleyTerrainFeed(Registry.View, mirror, this, new ValleyConsumers { Greenery = Greenery });
         }
 
+        public void Redraw(int chunk) => _pump.OnChunkApplied(ValleyTerrainFeed.ReliefLayer, chunk);
+
         public List<string> Log { get; } = [];
 
         public FakeGrid<int> Relief { get; } = new(ValleyTerrainFeed.ReliefLayer, 4);

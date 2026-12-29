@@ -40,6 +40,9 @@ public sealed class GreeneryFeed
         _scheduler = new UploadScheduler(limits, layout);
     }
 
+    /// <summary>What is drawn instead of the replica; none draws it as it is.</summary>
+    public IDrawnGround? Drawn { get; init; }
+
     /// <summary>Whether any chunk still waits to go up.</summary>
     public bool HasPendingWork => _scheduler.DirtyCount > 0;
 
@@ -62,7 +65,10 @@ public sealed class GreeneryFeed
         var batch = _scheduler.NextBatch(in focus);
         foreach (var chunk in batch)
         {
-            _target.UploadGreenery(chunk, _replica.Green.Chunk(chunk), _replica.Dry.Chunk(chunk));
+            var green = _replica.Green.Chunk(chunk);
+            var dry = _replica.Dry.Chunk(chunk);
+            Drawn?.Regrass(chunk, ref green, ref dry);
+            _target.UploadGreenery(chunk, green, dry);
         }
 
         if (batch.Length > 0)

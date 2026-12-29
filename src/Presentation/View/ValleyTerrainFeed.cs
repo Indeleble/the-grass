@@ -14,6 +14,9 @@ public interface ITerrainDraw
     /// <summary>Sends the capped batch of one frame.</summary>
     /// <returns>How many chunks went up.</returns>
     int UploadFrame(in UploadFocus focus);
+
+    /// <summary>Queues a chunk to go up again, with the caps of the others, though the replica has not changed.</summary>
+    void Redraw(int chunk);
 }
 
 /// <summary>Who else, besides the drawn terrain, takes what the valley takes. Each one is optional.</summary>
@@ -26,6 +29,8 @@ public readonly record struct ValleyConsumers
     public BuiltWalls? Walls { get; init; }
 
     public GreeneryFeed? Greenery { get; init; }
+
+    public ValleyDug? Dug { get; init; }
 }
 
 /// <summary>
@@ -51,6 +56,12 @@ public sealed class ValleyTerrainFeed
         if (consumers.Greenery is { } greenery)
         {
             mirror.ChunkApplied += greenery.OnChunkApplied;
+        }
+
+        // For the same reason as the grass: no change of the ground around a trench is missed.
+        if (consumers.Dug is { } dug)
+        {
+            mirror.ChunkApplied += dug.OnChunkApplied;
         }
 
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
@@ -119,9 +130,26 @@ public sealed class ValleyTerrainFeed
         }
 
         _consumers.Roads?.UploadFrame();
+        // Before the uploads of ground and grass, which read what it draws.
+        RedrawWhatWasDug();
         var uploaded = _draw.UploadFrame(in focus);
         _consumers.Greenery?.UploadFrame(in focus);
         return uploaded;
+    }
+
+    private void RedrawWhatWasDug()
+    {
+        if (_consumers.Dug is not { } dug)
+        {
+            return;
+        }
+
+        var chunks = dug.Frame();
+        for (var i = 0; i < chunks.Count; i++)
+        {
+            _draw.Redraw(chunks[i]);
+            _consumers.Greenery?.OnChunkApplied(GrassGreenLayer, chunks[i]);
+        }
     }
 
     private bool TakeEverythingReady()
@@ -134,6 +162,7 @@ public sealed class ValleyTerrainFeed
                 _mirror.Apply(publication);
                 _consumers.Water?.Apply(publication);
                 _consumers.Walls?.Apply(publication);
+                _consumers.Dug?.Take(publication);
                 TakeRoads(publication);
                 snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
             }
