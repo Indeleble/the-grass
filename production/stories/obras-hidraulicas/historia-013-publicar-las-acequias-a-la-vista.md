@@ -1,7 +1,7 @@
 # Historia 013: Publicar las acequias a la vista (trazo, tipo y ancho)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (006) (la 006 espera a la sesión r323. La publicación de trazo y ancho no depende del veredicto del prototipo; la cadena de celdas solo la pide la opción B2 y no es criterio exigido)
+> **Estado**: Lista (la 006, 007 y 008 integradas el 2026-12-29)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
