@@ -148,7 +148,14 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             var name = uniform.AsGodotDictionary()["name"].AsString();
             if (name.StartsWith(DugUniformPrefix, StringComparison.Ordinal))
             {
-                sheet.SetShaderParameter(name, ground.Call("get_shader_param", name));
+                var value = ground.Call("get_shader_param", name);
+                if (value.VariantType == Variant.Type.Nil)
+                {
+                    // A uniform of the field the ground does not set would leave the water uncut without a word.
+                    throw new InvalidOperationException($"The ground does not set the uniform '{name}' of the dug field.");
+                }
+
+                sheet.SetShaderParameter(name, value);
             }
         }
     }

@@ -35,28 +35,41 @@ vec2 level_and_depth(ivec2 cell) {
 // What has been dug with a shape (suavizado 007b): the terrain carves it from the same field.
 #include "res://Terrain/dug_field.gdshaderinc"
 
-// A technical tolerance: ground of the cells this little under the bottom of a shape is that bottom.
+// Technical tolerances and blends: ground of the cells this little under the bottom of a shape is that bottom; the two
+// depths pass into one another over these widths, or a line would show where one takes over from the other.
 const float DUG_BED_SLACK_M = 0.05;
+const float DUG_BED_BLEND_M = 0.25;
+const float DUG_EDGE_BLEND_M = 0.5;
 
-// The level around a point from the wet cells only, the nearest weighing most, so that it reaches past the staircase of the
-// cells to the drawn edge. y is 0 where no cell around is wet.
+// The level around a point from the wet cells only, of the four whose centres surround it: the same that depth_at reads, so
+// a pixel never needs more reach than its vertices have (see shore_reach_cells). y is 0 where none is wet, and also where
+// the cell under the point is dry and below that level: water has not reached it, as in a trench not yet opened to a river.
 vec2 wet_level(vec2 xz) {
 	vec2 position = xz / cell_side_m - 0.5;
-	ivec2 centre = ivec2(floor(position + 0.5));
-	vec2 from_centre = position - vec2(centre);
+	ivec2 base = ivec2(floor(position));
+	vec2 fraction = position - vec2(base);
+	ivec2 nearest = ivec2(step(vec2(0.5), fraction));
+	vec2 own = vec2(0.0);
 	vec2 sum = vec2(0.0);
-	for (int dz = -1; dz <= 1; dz++) {
-		for (int dx = -1; dx <= 1; dx++) {
-			vec2 cell = level_and_depth(centre + ivec2(dx, dz));
+	for (int dz = 0; dz <= 1; dz++) {
+		for (int dx = 0; dx <= 1; dx++) {
+			vec2 cell = level_and_depth(base + ivec2(dx, dz));
+			if (ivec2(dx, dz) == nearest) {
+				own = cell;
+			}
 			if (cell.g >= drawn_min_depth_m) {
-				// Never zero within the square of nine cells, and falling to it past its edge.
-				vec2 away = vec2(ivec2(dx, dz)) - from_centre;
-				vec2 weight = max(vec2(1.5) - abs(away), vec2(0.0));
-				sum += vec2(cell.r, 1.0) * (weight.x * weight.x * weight.y * weight.y);
+				// Never zero, so that one wet cell of the four gives its level over the whole square.
+				vec2 weight = max(1.0 - abs(vec2(ivec2(dx, dz)) - fraction), vec2(0.001));
+				sum += vec2(cell.r, 1.0) * (weight.x * weight.y);
 			}
 		}
 	}
-	return sum.y > 0.0 ? vec2(sum.x / sum.y, 1.0) : vec2(0.0);
+	if (sum.y <= 0.0) {
+		return vec2(0.0);
+	}
+	float level = sum.x / sum.y;
+	bool unreached = own.g < drawn_min_depth_m && own.r < level - DUG_BED_SLACK_M;
+	return unreached ? vec2(0.0) : vec2(level, 1.0);
 }
 
 // A dry cell gives the level of the ground: a shore vertex takes the lowest level of the wet cells around it instead, so
@@ -120,8 +133,10 @@ void fragment() {
 			// Inside the drawn edge the depth is that over the drawn ground, or the steps of the cells would show in its colour.
 			// Not where the cells stand lower than the bottom of the shape, as a river bed does, nor outside the edge, where the
 			// land may be flooded: there the greatest of the two.
-			bool is_drawn_ground = field.x <= 0.0 && level.x - depth >= field.y - DUG_BED_SLACK_M;
-			depth = is_drawn_ground ? drawn : max(depth, drawn);
+			float above_bed = level.x - depth - field.y;
+			float inside = (1.0 - smoothstep(0.0, DUG_EDGE_BLEND_M, field.x))
+					* smoothstep(-DUG_BED_SLACK_M - DUG_BED_BLEND_M, -DUG_BED_SLACK_M, above_bed);
+			depth = mix(max(depth, drawn), drawn, inside);
 		}
 	}
 	if (depth < drawn_min_depth_m) {
