@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
@@ -14,10 +13,34 @@ public static class WaterCoreBinding
     /// <summary>The data file, relative to the content folder.</summary>
     public const string DataPath = "water/core/core.jsonc";
 
-    private const string ChunkSide = "chunk_side_cells";
+    internal const string ChunkSide = "chunk_side_cells";
 
     public static ParameterBinding Parameters =>
-        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, errors) => Typed(root, errors));
+        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, errors) => Typed(root, errors))
+            .CheckedBy(new Budgets());
+
+    // A storm never gives the water less time than a calm day, which the schema cannot write.
+    private sealed class Budgets : ICrossValidator
+    {
+        private const string Normal = "gpu_budget_ms_per_frame";
+
+        public string Id => "water_core.budgets";
+
+        public IReadOnlyList<string> Reads => [Name];
+
+        public IReadOnlyList<string> RunsAfter => [];
+
+        public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
+        {
+            var file = tables[Name];
+            var root = file.Document.Root!;
+            if (NeedsJson.NumberOf(root, Normal) > NeedsJson.NumberOf(root, "storm_gpu_budget_ms_per_frame"))
+            {
+                yield return new FileReport(file.File, file.Document)
+                    .At($"/{Normal}", $"'{Normal}' must not be above the budget of a storm");
+            }
+        }
+    }
 
     private static WaterCoreParameters Typed(SourceEntry root, ICollection<ContentError> errors)
     {

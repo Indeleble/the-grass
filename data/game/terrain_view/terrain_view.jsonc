@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 6,
+  "schema_version": 7,
   "terrain_view": [
     {
       "id": "default",
@@ -82,6 +82,24 @@
       "dug_tiles_per_frame_max": 2,
       "dug_tiles_resident_max": 512,
       "dug_ground_colour": "#5c4a33",
+
+      // How an irrigation ditch is drawn (obras-hidraulicas 017b; option E of the prototype aspecto-acequia, chosen on
+      // 2026-12-29), with the colour of what has been dug. Its depth is not here: it comes from the bed, and the depth
+      // of each type is in ditch_types. The bank rises this much for each unit it runs and starts this far inside the
+      // drawn edge, so that at 0.3 m deep the mouth is as wide as the type.
+      "ditch_bank_slope_ratio": 2.0,
+      "ditch_toe_inset_mm": 150,
+      // One sample each so many millimetres (with 500 a ditch of 0.5 m comes out in pieces; 125 adds nothing), and how
+      // far from the drawn edge the field keeps its distance.
+      "ditch_field_cell_mm": 250,
+      "ditch_field_margin_mm": 1000,
+      // Most steps one pixel takes down to the bank or the bottom, and most that one step advances.
+      "ditch_ray_steps_max": 64,
+      "ditch_ray_advance_max_mm": 100,
+      // Most tiles of the field one frame uploads, and most that stay resident on the graphics card (below 2048). About
+      // 0.13 MB a tile, so about 68 MB when full; the measure of 017i confirms it.
+      "ditch_tiles_per_frame_max": 2,
+      "ditch_tiles_resident_max": 512,
 
       // How finely the shadows of the sun are drawn (render 046; ADR-0019 D5; chosen by the user on 2026-12-29 from
       // s4-cascadas-junto-al-cruce.png): how many shadow maps share the distance (1, 2 or 4) and the side of the texture

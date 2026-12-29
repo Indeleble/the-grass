@@ -7,7 +7,7 @@
   "required": ["terrain_view"],
   "properties": {
     "$schema": { "type": "string" },
-    "schema_version": { "const": 6 },
+    "schema_version": { "const": 7 },
     "terrain_view": {
       "type": "array",
       "minItems": 1,
@@ -15,8 +15,16 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "regions_per_frame_max", "uploads_per_frame_max", "colour_mipmap_interval_frames", "colour_mipmap_regions_per_frame_max", "road_field_cell_mm", "road_field_margin_mm", "frame_rate_median_min_hz", "frame_time_p99_max_ms", "road_built_colour", "road_edge_width_mm", "road_tiles_per_frame_max", "road_tiles_resident_max", "road_in_works_fill_opacity_fraction", "road_in_works_edge_opacity_fraction", "road_edge_shade_fraction", "road_edge_noise_mm", "road_noise_wavelength_mm", "road_surface_variation_fraction", "substrate_colours", "grass_green_colour", "grass_parched_colour", "grass_strength_curve", "grass_regions_per_frame_max", "grass_uploads_per_frame_max", "footbridge_deck_thickness_mm", "footbridge_pier_side_mm", "footbridge_colour", "dug_bank_slope_ratio", "dug_toe_inset_mm", "dug_field_cell_mm", "dug_field_margin_mm", "dug_ray_steps_max", "dug_fill_radius_cells", "dug_fill_chunks_per_frame_max", "dug_tiles_per_frame_max", "dug_tiles_resident_max", "dug_ground_colour", "sun_shadow_cascades", "sun_shadow_atlas_side_px"],
+        "required": ["id", "regions_per_frame_max", "uploads_per_frame_max", "colour_mipmap_interval_frames", "colour_mipmap_regions_per_frame_max", "road_field_cell_mm", "road_field_margin_mm", "frame_rate_median_min_hz", "frame_time_p99_max_ms", "road_built_colour", "road_edge_width_mm", "road_tiles_per_frame_max", "road_tiles_resident_max", "road_in_works_fill_opacity_fraction", "road_in_works_edge_opacity_fraction", "road_edge_shade_fraction", "road_edge_noise_mm", "road_noise_wavelength_mm", "road_surface_variation_fraction", "substrate_colours", "grass_green_colour", "grass_parched_colour", "grass_strength_curve", "grass_regions_per_frame_max", "grass_uploads_per_frame_max", "footbridge_deck_thickness_mm", "footbridge_pier_side_mm", "footbridge_colour", "dug_bank_slope_ratio", "dug_toe_inset_mm", "dug_field_cell_mm", "dug_field_margin_mm", "dug_ray_steps_max", "dug_fill_radius_cells", "dug_fill_chunks_per_frame_max", "dug_tiles_per_frame_max", "dug_tiles_resident_max", "dug_ground_colour", "sun_shadow_cascades", "sun_shadow_atlas_side_px", "ditch_bank_slope_ratio", "ditch_toe_inset_mm", "ditch_field_cell_mm", "ditch_field_margin_mm", "ditch_ray_steps_max", "ditch_ray_advance_max_mm", "ditch_tiles_per_frame_max", "ditch_tiles_resident_max"],
         "properties": {
+          "ditch_bank_slope_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "x-class": "natural" },
+          "ditch_toe_inset_mm": { "type": "integer", "minimum": 0, "maximum": 2147483647, "x-class": "natural" },
+          "ditch_field_cell_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural", "description": "That a chunk holds a whole number of samples is checked by the loader." },
+          "ditch_field_margin_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "ditch_ray_steps_max": { "type": "integer", "minimum": 1, "maximum": 64, "x-class": "natural" },
+          "ditch_ray_advance_max_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "ditch_tiles_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "ditch_tiles_resident_max": { "type": "integer", "minimum": 1, "maximum": 2047, "x-class": "natural" },
           "dug_bank_slope_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "x-class": "natural" },
           "dug_toe_inset_mm": { "type": "integer", "minimum": 0, "maximum": 2147483647, "x-class": "natural" },
           "dug_field_cell_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },

@@ -33,6 +33,7 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="Footbridge">How the footbridges are drawn.</param>
 /// <param name="Dug">How what has been dug is drawn.</param>
 /// <param name="SunShadow">How finely the shadows of the sun are drawn.</param>
+/// <param name="Ditch">How irrigation ditches are drawn.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -56,7 +57,8 @@ public sealed record TerrainView(
     GrassView Grass,
     FootbridgeView Footbridge,
     DugView Dug,
-    SunShadowView SunShadow);
+    SunShadowView SunShadow,
+    DitchView Ditch);
 
 /// <summary>How finely the shadows of the sun are drawn, which is most of what they cost.</summary>
 /// <param name="Cascades">How many shadow maps share the distance: one, two or four.</param>
@@ -152,9 +154,10 @@ public static class TerrainViewBinding
     // Version 4 (caminos 037): the look of the footbridges arrives, likewise.
     // Version 5 (suavizado 005): the look of what has been dug arrives, likewise.
     // Version 6 (render 046): how finely the shadows of the sun are drawn arrives, likewise.
+    // Version 7 (obras-hidraulicas 017b): the look of the irrigation ditches arrives, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(6);
+        var migrations = new SchemaMigrations(7);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -198,6 +201,13 @@ public static class TerrainViewBinding
                 // Frozen for the same reason as the road values of version 2.
                 view["sun_shadow_cascades"] = 4m;
                 view["sun_shadow_atlas_side_px"] = 2048m;
+            }
+        });
+        migrations.Register(6, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                DitchView.AddBaseLook(view);
             }
         });
         return migrations;
@@ -276,7 +286,8 @@ public static class TerrainViewBinding
             DugOf(entry.Value),
             new SunShadowView(
                 IntegerOf(entry.Value, "sun_shadow_cascades"),
-                IntegerOf(entry.Value, "sun_shadow_atlas_side_px")));
+                IntegerOf(entry.Value, "sun_shadow_atlas_side_px")),
+            DitchView.From(entry.Value));
     }
 
     private static DugView DugOf(JsonObject values) => new(

@@ -1,11 +1,11 @@
 # Historia 017b: Datos de aspecto de la acequia
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista (nota a ADR-0017 D5 aprobada el 2026-12-29)
+> **Estado**: Implementada (nota a ADR-0017 D5 aprobada el 2026-12-29)
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1125-datos-aspecto
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1116: partida de la [017](historia-017-ver-la-acequia-y-su-agua.md))
 
@@ -20,10 +20,10 @@
 - `terrain_view` va por la versión 5, con claves `dug_*` para las zanjas de 2 m o más (muestra 500 mm, pie 300 mm, 32 pasos). `TerrainViewBinding.cs` tiene 295 líneas, junto al umbral de 300.
 
 ## Criterios de aceptación
-- [ ] Versión 6 con las claves de la tabla, validadas en su rango. Test antes en `TerrainViewDugTests` o uno hermano (aserción que falla: la vista cargada no trae la muestra de 250 mm).
-- [ ] Una muestra que no divide el trozo de 32 m se rechaza al cargar con el nombre del parámetro.
-- [ ] Un archivo de versión 5 migra con esos mismos valores.
-- [ ] El hash del contenido no cambia: es presentación.
+- [x] Versión 7 (la 6 la ocupó render 046) con las claves de la tabla, validadas en su rango. `TerrainViewDitchTests`.
+- [x] Una muestra que no divide el trozo de 32 m se rechaza al cargar con el nombre del parámetro. `Load_SampleThatDoesNotDivideTheChunk_IsRejectedNamingIt`
+- [x] Un archivo de versión 5 (o 6) migra con esos mismos valores. `Load_OlderVersion_IsMigratedWithTheDitchLookOfTheBaseGame`
+- [x] El hash del contenido no cambia: es presentación. `Load_DitchValueChangedInData_DoesNotChangeTheHashOfTheContent`
 
 | Clave | Valor | Origen |
 |---|---|---|
@@ -39,11 +39,14 @@
 El color es el de lo excavado (`dug_ground_colour`). La profundidad no va aquí: sale de la solera, y sus 0,3 m ya están en `ditch_types` `[PREGUNTA: aplicada la recomendada: se queda en 0,3 m]`.
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 6.
 - data/game/terrain_view/terrain_view.jsonc
 - data/game/terrain_view/terrain_view.schema.json
 - src/Content/TerrainViewBinding.cs
 - src/Content/DitchView.cs (nuevo: el registro y su lectura, para no engordar el anterior)
+- src/Content/TerrainViewRules.cs
+- src/Content/WaterCoreBinding.cs
+Tests: `TerrainViewDitchTests.cs` (nuevo), `TerrainViewDataTests.cs`, `TerrainViewDugTests.cs`, `TerrainViewFootbridgeTests.cs`, `WaterCoreDataTests.cs`.
 
 ## Fuera de alcance
 - Usar los valores (017c a 017e).
@@ -60,9 +63,31 @@ Nada: es presentación.
 
 ## Evidencias
 **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**: (lo rellena /dev-story, con la aserción que falla)
-**Verde final** (lo rellena /dev-story):
-**Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Content.TerrainViewDitchTests"`, con `DitchView` y `TerrainView.Ditch` solo como firmas:
+- `BaseData_…` y `Load_OlderVersion_…(5 y 6)`: `Expected: DitchView { FieldCellMm = 250, … } Actual: DitchView { FieldCellMm = 0, … }`.
+- `Load_DitchValueOutOfRange_…` y `Load_SampleThatDoesNotDivideTheChunk_…`: `Assert.Throws() Failure: No exception was thrown`.
+**Verde final** (2026-12-29):
+- `dotnet build TheGrass.sln`: 0 avisos; `dotnet format --verify-no-changes` sin cambios.
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 3.702 de Presentation y 11.612 de Simulation (1 omitido), 0 fallos.
+- Lentas en Release: `Content` 381 de 381; `Session` y `SimCli` 68 de 69. `ADayOfTheGrass_InAGameOfFourKilometres_FitsItsTime` (presupuesto de tiempo) falló dos veces con otra sesión compilando (mediana 71,7 ms en la repetición) y pasó a la tercera (13,0 ms).
+- SimCli `-c Release`, 8 hilos, `--seed 1 --days 1` con río: día 1 12:00 `53c88b320adbd892`, igual que la referencia.
+
+**Capturas**: no aplica. Nada se dibuja todavía con estos valores (017c a 017e).
+
+**Desviaciones y decisiones propias**:
+- La versión nueva es la **7**, no la 6 (la 6 la ocupó render 046). Migran a ella las versiones 5 y 6.
+- Seis archivos de producción, no cuatro: `TerrainViewRules.cs` (la regla de la muestra) y `WaterCoreBinding.cs` (`ChunkSide` pasa a `internal`). El lado del trozo sale de `water_core`, por lo que el cargador mínimo de `TerrainViewDataTests` lo incluye.
+- La regla de la muestra vale también para `road_field_cell_mm` y `dug_field_cell_mm`: antes fallaban al crear las teselas, ya en la partida.
+- Rangos `[PREGUNTA: aplicada la recomendada: los mismos que las claves `dug_*`]`: talud (0, 10], pie ≥ 0, muestra, margen, avance y teselas por fotograma ≥ 1, pasos 1 a 64, teselas residentes 1 a 2047.
+- Deuda: **TD-422** (EXACTA por `WaterCoreBinding.cs`) se paga aquí: un presupuesto de GPU del agua mayor que el de tormenta se rechaza al cargar. Fallo inicial: `Load_ABudgetAboveThatOfAStorm_IsRejectedByName`, `Assert.Throws() Failure: No exception was thrown`. Los extremos de los dos presupuestos pasan a `Load_ABudgetNoHigherThanThatOfAStorm_IsAccepted`. `[PREGUNTA: aplicada la recomendada: entre los subpasos de activación y el mínimo no se añade regla; el solver admite cualquier pareja dentro de sus rangos]`. De las de carpeta (`src/Content`), ningún disparador cumplido.
+- Tras TD-422: rápidas 3.702 y 11.616 (1 omitido) en verde y `Content` entero, con sus lentas, 2.342 de 2.342. No se repiten las lentas de `Session` y `SimCli` ni el hash: solo añade una comprobación de carga que los datos base cumplen.
+
+## Revisión de código
+Autorrevisión de la sesión sobre `main...02c444950` (con `tools/comprobar-antes-de-revisar.ps1` antes). **No sustituye a la revisión independiente** que exige `sesiones.md` antes de integrar (`src/Content`).
+- Arquitectura, determinismo y datos: solo `Content`; sin Godot; los valores nuevos están en `data/` y los de la migración, congelados como los de versiones anteriores. El hash del contenido no cambia.
+- TDD: cada cambio de comportamiento tiene su `test(...)` antes.
+- Encontrado y arreglado: `using` sin uso y orden de miembros.
+- Hallazgos abiertos de la autorrevisión: ninguno.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -1,21 +1,16 @@
 using System;
-using System.IO;
-using System.Linq;
 using TheGrass.Content;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
 
 // Story render-del-terreno-y-camara 046: how finely the shadows of the sun are drawn is data of the drawn terrain.
-public sealed class TerrainViewSunShadowTests : IDisposable
+public sealed class TerrainViewSunShadowTests : TerrainViewFileTests
 {
-    private readonly DirectoryInfo _copy = Directory.CreateTempSubdirectory("thegrass-sun-shadow-");
-
-    public TerrainViewSunShadowTests() => DataCopy.Of(DataFolderTests.Find(), _copy.FullName);
-
-    public void Dispose() => _copy.Delete(recursive: true);
-
-    private string DataFile => Path.Combine(_copy.FullName, TerrainViewBinding.DataPath);
+    public TerrainViewSunShadowTests()
+        : base("thegrass-sun-shadow-")
+    {
+    }
 
     // CA-H046-1: the decision of the user of 2026-12-29.
     [Fact]
@@ -76,26 +71,11 @@ public sealed class TerrainViewSunShadowTests : IDisposable
     [Fact]
     public void Load_SunShadowChangedInData_DoesNotChangeTheHashOfTheContent()
     {
-        var before = BaseGameContent.LoadWithPresentation(_copy.FullName).Content.Hash;
+        var before = BaseGameContent.LoadWithPresentation(DataFolder).Content.Hash;
         Rewrite("sun_shadow_cascades", "\"sun_shadow_cascades\": 2,");
-        var after = BaseGameContent.LoadWithPresentation(_copy.FullName);
+        var after = BaseGameContent.LoadWithPresentation(DataFolder);
 
         Assert.Equal(before, after.Content.Hash);
         Assert.Equal(2, BaseGameContent.TerrainView(after).SunShadow.Cascades);
-    }
-
-    private TerrainView View() => BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(_copy.FullName));
-
-    // The line of a value of the file, which is one per line.
-    private void Rewrite(string name, string line) => File.WriteAllLines(
-        DataFile,
-        File.ReadAllLines(DataFile).Select(
-            old => old.TrimStart().StartsWith($"\"{name}\":", StringComparison.Ordinal) ? line : old).ToArray());
-
-    private void AssertRejected(string name)
-    {
-        var error = Assert.Single(Assert.Throws<ContentLoadException>(() => View()).Errors);
-
-        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
     }
 }
