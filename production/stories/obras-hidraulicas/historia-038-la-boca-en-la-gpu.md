@@ -46,7 +46,7 @@ Nada: los registros son derivados y ninguna partida tiene bocas.
 
 ## Dependencias
 - Depende de: 037.
-- Desbloquea: 040 y 012b.
+- Desbloquea: 040, 012b y 046 (el extremo abierto llega con esta misma palabra, sin cambiar el sombreador).
 - En serie con: 036, 031 y 032 (sombreador y archivos del arnés).
 
 ## Evidencias

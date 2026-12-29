@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2026-12-29 (r1141: la usa también el extremo abierto; r1137: creada)
 
 ## Contexto
 **Origen**: decisión del usuario (2026-12-29): el hondo se mide desde el terreno por el que corre la acequia, y solo entra agua si la del origen supera el fondo de la acequia en la toma. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2 y §3.
@@ -32,6 +32,7 @@ Terreno a 10,00 m y hueco a 9,00, caras de 2 m, 0,5 m de ancho.
 - [ ] **Entra o no entra** (gemela, zanja mantenida a 0,5 m): con hondo 0,30 y 0,50, 0 unidades en la acequia tras 1 h; con 0,51, alguna; con 0,60, plana, 100 m y salida libre, en régimen, el caudal de `BackwaterCurve` (034) con 10 cm en la boca, ± 10 % (unos 3,8 L/s).
 - [ ] **Caída**: en una cara con la solera por encima de una de sus celdas, el nivel de esa celda no cuenta por debajo de la solera. Con 10 cm de agua y 0,5 m de caída, el caudal por metro queda entre 0,09 y 0,15 m²/s (hoy, unos 0,32; el crítico es 0,10). Lo de aguas arriba no cambia al bajar el agua de la zanja de 0,3 a 0,1 m.
 - [ ] **Remanso**: si la zanja sube por encima de la solera, el agua entra en la acequia por ese extremo; en régimen, la superficie nunca sube más de 5 mm de una celda a la siguiente en el sentido del agua, tampoco en la boca.
+- [ ] Fondo, caída y remanso salen **solo de las cotas** de la cara, sin preguntar si es una boca: la [046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) los usa en el extremo que da a terreno más bajo. Test: los tres casos anteriores con una cara de solera negativa sin marca dan lo mismo.
 - [ ] Balance exacto a la unidad, 0 celdas negativas, mismo hash con 1 y 16 hilos.
 
 ## Archivos
@@ -43,6 +44,7 @@ Tests: `tests/Simulation.Tests/HydraulicWorks/DitchBedTests.cs`, `Water/DitchCel
 
 ## Fuera de alcance
 - La GPU ([038](historia-038-la-boca-en-la-gpu.md)), qué celda queda ocupada ([044](historia-044-la-marca-de-boca-en-la-rejilla.md)), el comando ([040](historia-040-construir-acequia-con-tamano-y-toma.md)).
+- El extremo sin boca junto a terreno más bajo ([046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md)): aquí sigue cerrado.
 - Entre esta y la 038, la GPU sigue rechazando una solera negativa: el juego no puede crearla hasta la 040.
 
 ## Deuda
@@ -53,8 +55,8 @@ Nada: ninguna partida tiene bocas todavía.
 
 ## Dependencias
 - Depende de: 036.
-- Desbloquea: 038 y 040.
-- En serie con: 033 (`DitchCells.cs`).
+- Desbloquea: 038, 040 y 046.
+- En serie con: 033 y 046 (`DitchCells.cs`).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.

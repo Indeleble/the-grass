@@ -1,23 +1,23 @@
 # Historia 033: La acequia infiltra por su superficie mojada
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), «Previsto a petición del usuario (2026-12-29)»
-> **Estado**: Bloqueada (037; nota a F2 y ADR-0013 D4)
+> **Estado**: Bloqueada (037 y 046)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: boca y 0,2 m; r1133: creada)
+> **Última actualización**: 2026-12-29 (r1141: nota aprobada y aplicada; extremo abierto; r1137: boca y 0,2 m; r1133: creada)
 
 ## Contexto
 **Origen**: petición del usuario (2026-12-29). Hoy el agua de una acequia infiltraría como si mojara los 4 m² de su celda: con media zanja de 0,5 m, 2,5 veces más de lo debido. En el juego aún no se nota, porque el suelo no está montado (hidrología 033a). Se arregla antes de montarlo, para no renovar dos veces la línea base. Historia de núcleo: `qa-tester` revisa los criterios antes de `Lista`.
 **Especificación**: `agua/hidrologia` (aprobada), regla 7 y F2 (infiltración de la lámina que ya hay); `agua/obras-hidraulicas` (aprobada), regla 9.
-**Pruebas**: CA-42 y CA-02b de hidrología.
+**Pruebas**: CA-48, CA-42 y CA-02b de hidrología.
 **Requisitos**: TR-agua-017, TR-agua-015.
-**ADR**: ADR-0013 (aprobado), D4; ADR-0020 (aprobado), D1 (zanja de una celda) y D9 (enteros).
+**ADR**: ADR-0013 (aprobado), D4 y nota del 2026-12-29; ADR-0020 (aprobado), D1 (zanja de una celda) y D9 (enteros).
 **Ensamblados**: Simulation · **APIs de Godot**: ninguna
 
-### Texto propuesto para los documentos aprobados (lo aplica la principal tras el sí del usuario)
+### Texto aprobado (usuario, 2026-12-29: se calcula solo por la superficie que moja). Está en hidrología F2 y en la nota de ADR-0013
 > En una celda con acequia, mientras el agua cabe en la zanja, la capacidad se multiplica por `superficie mojada / superficie de la celda`. La superficie mojada es el fondo más las dos paredes hasta la altura del agua, y nunca cuenta más que la celda. Cuando la zanja rebosa, infiltra la celda entera. El hueco sigue siendo el de la celda. La infiltración de la tormenta no cambia.
 
 ### Qué hay hoy (leído en el código, `0e4c5245a`)
@@ -29,8 +29,9 @@
 ## Regla
 - Largo de pared de una celda: Σ de los largos de sus caras con canal (½ por cada cara, por dos paredes); con una sola cara, el doble de su largo. Es el mismo reparto que la superficie en planta de ADR-0020 D1.
 - `mojada = mín(planta + pared × altura del agua sobre el fondo, celda)`, en enteros.
-- `[PREGUNTA: aplicada la recomendada: el tope en la superficie de la celda evita que una zanja muy honda infiltre más llena que rebosando; solo actúa con más de 0,75 m de agua en la de 0,5 m, y más de 0,5 m en la de 1 m]`
-- `[PREGUNTA: aplicada la recomendada: al rebosar infiltra la celda (4 m²), sin sumarle las paredes, como lo pidió el usuario; en una zanja de 0,5 × 0,3 m la capacidad salta de 2,2 a 4 m²]`
+- El tope en la superficie de la celda evita que una zanja muy honda infiltre más llena que rebosando; solo actúa con más de 0,75 m de agua en la de 0,5 m, y más de 0,5 m en la de 1 m.
+- Al rebosar infiltra la celda (4 m²), sin sumarle las paredes: en una zanja de 0,5 × 0,3 m la capacidad salta de 2,2 a 4 m².
+- **Extremo abierto** (046): la cara abierta no suma ni largo de pared ni superficie. La celda de fuera, si no tiene acequia propia, infiltra entera.
 
 - **En una boca** (037), la celda del hueco no es una acequia por dentro: su zanja tiene capacidad 0, así que infiltra la celda entera, sin paredes. La de tierra, como cualquier otra.
 
@@ -44,6 +45,7 @@ Limo, 50 mm por día natural (2.000 unidades por celda y día), suelo seco, cara
 | Recta, zanja justo llena | 3.000 | 0,3 m | 2,2 m² | 1.100 |
 | Recta, rebosando por una unidad | 3.001 | — | 4 m² (la celda) | 2.000 |
 | Extremo (una sola cara) | 1.500 | 0,15 m | 1,6 m² | 800 |
+| Extremo con una cara abierta (046) | 1.500 | 0,15 m | 1,6 m² | 800 |
 | A 45° (dos caras de 1,41 m) | 1.410 | 0,2 m | 1,269 m² | 634,5 (exacto, con su resto) |
 | Unión de tres caras | 3.000 | 0,2 m | 2,7 m² | 1.350 |
 | Recta de 0,2 × 0,2 m | 600 | 0,15 m | 1,0 m² | 500 |
@@ -80,7 +82,7 @@ Tests: `InfiltrationTests.cs`, `SoilStepTests.cs`, `DitchCellsTests.cs` y `Ditch
 En la partida, nada todavía (sin suelo montado). El largo de pared es derivado: no entra en el hash ni en el guardado. La 033a, al montar el suelo, renueva la línea base con esta regla ya dentro.
 
 ## Dependencias
-- Depende de: 007 y 009 (Implementadas); 037 (el caso de la boca); hidrología 018 y 032a (Hechas); el sí del usuario a la nota.
+- Depende de: 007 y 009 (Implementadas); 037 (el caso de la boca); 046 (el del extremo abierto); hidrología 018 y 032a (Hechas).
 - Desbloquea: hidrología 033a y 039a.
 - En serie con: 010 (`DitchCells.cs`), y cualquier historia que toque `CpuWaterSolver.cs` o `SoilStep.cs`.
 

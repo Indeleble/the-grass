@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
 
 ## Contexto
 **Origen**: respuesta 6 del usuario (2026-12-29): si el trazo cruza una zanja, quedan dos acequias. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2.
@@ -26,8 +26,8 @@
 - [ ] Cruza un hueco: dos acequias en el mismo plano, sin ninguna cara dentro. Cruza dos huecos: tres. La toma ajustada solo vale para la primera.
 - [ ] Un trazo entero dentro de un hueco no deja caras y se descarta sin preguntar (caso límite de la extensión).
 - [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte (± 1 mm).
-- [ ] Una hondonada natural, una explanada y un camino **no** son huecos. Una rama que nace de otra acequia tampoco.
-- [ ] Un hueco es una celda del cauce, de una rambla o de la charca, o de una zanja excavada con forma, **si está más baja que su vecina de tierra** `[PREGUNTA: aplicada la recomendada: las explanadas y los bancales no cuentan, porque la acequia corre por ellos; si el jugador rellena el cauce, esa celda deja de ser hueco]`.
+- [ ] Una hondonada natural, una explanada, un bancal y un camino **no** son huecos **para recortar o partir el trazo**: la acequia corre por ellos. Una rama que nace de otra acequia tampoco.
+- [ ] Un hueco es una celda del cauce, de una rambla o de la charca, o de una zanja excavada con forma, **si está más baja que su vecina de tierra** `[PREGUNTA: aplicada la recomendada: si el jugador rellena el cauce, esa celda deja de ser hueco]`. Para **desaguar** es otra regla: cuenta cualquier terreno más bajo que toque el extremo, explanadas y bancales incluidos, y la aplica el agua, no el trazo ([046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md); usuario, 2026-12-29).
 - [ ] De ida: evaluar → comandos → manejar sobre el mismo mundo, sin rechazo, en los casos anteriores.
 - [ ] La captura se pide una vez: tras 10 cambios del cursor sobre el mismo mundo, un contador da 1 cálculo del cauce.
 
@@ -41,6 +41,7 @@ Producción: 5 (≤ 5).
 Tests: `tests/Simulation.Tests/Preview/DitchMouthsTests.cs` (nuevo) y los del evaluador; `tests/Presentation.Tests/Tools/`.
 
 ## Fuera de alcance
+- Alargar el trazo hasta el terreno más bajo, o avisar de que el extremo va a desaguar: ni una cosa ni la otra (decisión del usuario).
 - El dibujo del plano ([016](historia-016-trazar-una-acequia-en-el-valle.md)). Un acueducto para pasar sin llenar la zanja: fuera del MVP.
 
 ## Deuda

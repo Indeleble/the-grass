@@ -33,6 +33,7 @@
 - La cruz de 1 m llega justo a los 4 m² de la celda, y con caras de más de 2 m (`T/n` en un trazo con excursiones) la zanja sería **mayor que su celda**. `DitchLevelTests` solo prueba hasta 40.000 cm².
 - El fondo de la celda de unión es uno solo, el más bajo, para toda su superficie. Una rama de 0,2 × 1 m que sale de una de 0,5 × 0,5 guarda ahí 1,2 m³ en vez de unos 0,7: solo retrasa la llegada.
 - Una rama empieza a su propio hondo bajo el terreno (F1), aunque la acequia de la que nace vaya más honda en ese punto. No es una boca (caso límite 21).
+- Una celda de unión no es un extremo: la 046 no abre sus lados. Las ramas ciegas de estos casos acaban en terreno que no baja de su solera, así que siguen cerradas.
 - Base de los tests: `ChannelTestSolver`, `ChannelFidelityTests` (con las referencias que deja la 036; las de S-7c se midieron sin roce de paredes) y, en la GPU, `ChannelWaterMaps` y `Parity`.
 
 ## Criterios de aceptación

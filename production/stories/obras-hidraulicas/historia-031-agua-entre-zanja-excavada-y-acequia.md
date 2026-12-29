@@ -1,26 +1,26 @@
 # Historia 031: El agua pasa entre una zanja excavada y una acequia (tests de cruce)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), «Previsto a petición del usuario (2026-12-29)»
-> **Estado**: Bloqueada (040)
+> **Estado**: Bloqueada (040 y 046)
 > **Capa**: Núcleo
 > **Tipo**: Integración (tests de cruce; sin código de producción)
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: rehecha con la regla nueva de la toma; r1133: creada)
+> **Última actualización**: 2026-12-29 (r1141: el extremo junto a la zanja desagua; r1137: rehecha con la regla nueva de la toma; r1133: creada)
 
 ## Contexto
 **Origen**: petición del usuario (2026-12-29). El jugador excava zanjas de 2 m (terraformación: baja la celda) y traza acequias (canal en las caras: no la baja). Nadie ha comprobado con agua el paso de una a otra. Va antes de la 016, que las pone juntas en manos del jugador. Práctica 5 de épica (`.claude/rules/sesiones.md`).
 **Regla nueva** (usuario, 2026-12-29): el hondo se mide desde el terreno de la orilla y solo entra agua si la de la zanja supera el fondo de la acequia en la boca. La ficha anterior medía desde el fondo de la zanja; sus criterios y su pregunta sobre el límite de hondura ya no valen. Cuentas: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2 y «Aplicación y correcciones».
-**Especificación**: `agua/obras-hidraulicas` (aprobada), reglas 2, 3 y 9, F1; casos límite 1 a 3 y 20 a 22.
-**Pruebas**: CA-05, CA-10, CA-49, CA-51 y CA-52.
+**Especificación**: `agua/obras-hidraulicas` (aprobada), reglas 2, 3 y 9, F1; casos límite 1 a 3 y 20 a 24.
+**Pruebas**: CA-05, CA-10, CA-49, CA-51, CA-52 y CA-60.
 **Requisitos**: TR-agua-015, TR-ohid-001.
 **ADR**: ADR-0020 (aprobado), D1, D2, «Criterios de validación» 2 y nota del 2026-12-29; ADR-0001 (aprobado), D3 y D4.
 **Ensamblados**: ninguno de producción; tests de Simulation y WaterGpu · **APIs de Godot**: las del arnés
 
-### Qué hay (tras las 037, 038 y 040)
+### Qué hay (tras las 037, 038, 040 y 046)
 - La 037 prueba la boca en caras sueltas y en un caso; la 038, su paridad. Aquí se prueban las obras **enteras**, construidas con `ditches.build` versión 2, con la zanja excavada y el agua de las dos.
-- Sin cara con canal entre las dos (zanja excavada después, junto al extremo), el agua solo pasa por encima del terreno (`SurfaceFlux.DepthUnits`).
+- Sin boca entre las dos (zanja excavada después, junto al extremo), la 046 abre el extremo si el fondo de la zanja queda por debajo de la solera. Si no, el agua solo pasa por encima del terreno (`SurfaceFlux.DepthUnits`).
 - Base de los tests: `ChannelTestSolver`, `ChannelFidelityTests` y `BackwaterCurve` (034); en la GPU, `ChannelWaterMaps` y `Parity`.
 
 ## Escenario común
@@ -35,7 +35,7 @@ Terreno a 10,00 m. Zanja de 1 × 10 celdas (20 m) y 1 m de hondo (fondo a 9,00).
 - [ ] **F. Cruce**: dos acequias de hondo 0,3 a los lados de la zanja, como las deja la 041 (aquí, con dos órdenes), con 0,015 m³/s. La primera vierte; la segunda recibe **0 unidades** hasta que la zanja tiene 0,70 m (28 m³), y después lleva el aporte ± 5 %.
 - [ ] **Nivel sin escalones hacia arriba**: en régimen, la superficie libre nunca sube más de 5 mm de una celda a la siguiente en el sentido del agua, tampoco en la boca `[PREGUNTA: aplicada la recomendada: 5 mm, un orden por debajo de la lámina]`.
 - [ ] **Desborde**: variante llana, acequia de 60 m y hondo 0,3 que vierte en la zanja sin salida, 0,015 m³/s durante 1,5 h (81 m³ para unos 49 de hueco). No hay agua en ninguna celda sin zanja ni acequia mientras la superficie no llega al terreno; al final sí, y las celdas de la zanja tienen el mismo nivel ± 1 cm.
-- [ ] **Zanja junto al extremo, sin boca**: con la acequia a medio llenar no pasa **ni una unidad** a la zanja; cuando rebosa, pasa `[PREGUNTA: aplicada la recomendada: queda un tabique de tierra entre las dos, como en el mundo real; para unirlas se traza la acequia hasta dentro de la zanja]`.
+- [ ] **Zanja junto al extremo, sin boca** (usuario, 2026-12-29: desagua hacia cualquier agujero): la acequia, de hondo 0,3 y a medio llenar, acaba en la celda de al lado de la zanja. Vierte en ella a 9,70 y da el mismo caudal de régimen que la misma acequia con boca, ± 5 % (variante llana, 0,015 m³/s). Con una celda de tierra entre el extremo y la zanja no pasa **ni una unidad** hasta que rebosa.
 - [ ] **Hondonada natural** (caso F bis): con hondo 0,3 y una hondonada de 0,4 m a mitad de trazo, la solera baja con ella y no vuelve a subir: variante llana, 0,015 m³/s en cabecera, salida libre; a la salida corta 0,70 m; en régimen, caudal al final ± 5 % del aporte y sin agua fuera de las celdas de la acequia.
 - [ ] En todos los casos: balance de masa **exacto, a la unidad**, 0 celdas negativas y mismo hash con 1 y 16 hilos (en un caso por sentido).
 - [ ] **GPU**: `channel-water-trench-out` (A con aporte, llana) y `channel-water-trench-in` (E, inclinada), con las condiciones de paridad de `channel-water-straight0`.
@@ -62,7 +62,7 @@ Tests: `tests/Simulation.Tests/Water/TrenchAndDitchTests.cs` (nuevo, `Slow` si p
 Nada, salvo que haga falta un arreglo; entonces, solo con acequias.
 
 ## Dependencias
-- Depende de: 040 (y por ella, 036, 037 y 038).
+- Depende de: 040 (y por ella, 036, 037 y 038) y 046.
 - Desbloquea: 016.
 - En serie con: 032 (comparten los dos archivos del arnés); 010 y 012a, si amplían esos mismos archivos.
 

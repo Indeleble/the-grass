@@ -37,7 +37,7 @@ Producción: 3 (≤ 5).
 Tests: `tests/Simulation.Tests/World/Terrain/FaceChannelTests.cs` y los de guardado de la rejilla.
 
 ## Fuera de alcance
-- Poner la marca al construir ([040](historia-040-construir-acequia-con-tamano-y-toma.md)). El agua no la usa: le basta la solera (037).
+- Poner la marca al construir ([040](historia-040-construir-acequia-con-tamano-y-toma.md)). Para el caudal, el agua no la usa: le basta la solera (037). La 046 la lee para no abrir la celda del hueco.
 
 ## Deuda
 - `comprobar-deuda.ps1 -Archivos` con los tres.
@@ -47,7 +47,7 @@ El hash con acequias. Sin ellas, nada.
 
 ## Dependencias
 - Depende de: nada.
-- Desbloquea: 040.
+- Desbloquea: 040 y 046.
 - En serie con: cualquier historia que suba la versión de guardado de la rejilla.
 
 ## Evidencias

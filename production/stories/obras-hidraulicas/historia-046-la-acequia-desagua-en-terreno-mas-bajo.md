@@ -1,0 +1,89 @@
+# Historia 046: La acequia desagua en el terreno más bajo que toca su extremo
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
+> **Estado**: Bloqueada (037, 038 y 044)
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-29 (r1141: creada)
+
+## Contexto
+**Origen**: el usuario, 2026-12-29: «aclarar que una acequia desagua hacia cualquier agujero. Si la acequia termina en un valle y no tiene algo que tapone el agua, el agua se derramaría por el valle. Será tarea del jugador allanar el terreno o lo que necesite si prevé que la acequia puede terminar hacia algo que la desagüe».
+**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 3 («Desagüe de los extremos»), casos límite 2, 23 y 24.
+**Pruebas**: CA-58 a CA-61.
+**Requisitos**: TR-ohid-001, TR-agua-015.
+**ADR**: ADR-0020 (aprobado), D1, D3 y nota «desagüe de los extremos» del 2026-12-29; ADR-0008 (aprobado), D7 (cambios de la rejilla).
+**Ensamblados**: Simulation · **APIs de Godot**: ninguna
+
+### Qué hay hoy (leído en el código, `ef74739a6`)
+- La acequia es una cadena de caras con canal. Su última celda tiene **una sola** cara con canal; por las otras tres el agua solo pasa como lámina, y `SurfaceFlux.DepthUnits` mide la lámina sobre la **más alta** de las dos celdas. Resultado: el agua no sale hasta llenar la zanja y subir al terreno, aunque al lado haya un barranco.
+- `WaterChannelEdits` (en `WaterProcesses.cs`) es el único sitio por el que los canales llegan al agua, y da lo mismo a la gemela y a la GPU. Solo mira las caras cambiadas, no las celdas.
+- `DitchCells.Update` da a la celda la superficie de **todas** sus caras con canal: contar también las abiertas agrandaría la zanja.
+
+## Regla
+1. **Celda de extremo**: la que tiene una sola cara con canal. No lo es la celda del hueco de una boca (marca de la 044).
+2. **Celda de codo**: la que tiene justo dos caras con canal, en ángulo recto, si ninguna de las dos celdas siguientes de la acequia tiene también sus dos caras en ángulo recto. `[PREGUNTA: aplicada la recomendada: así cuenta la esquina de verdad, pero no los escalones con los que la rejilla dibuja una diagonal o una curva abierta; si contaran, una acequia en diagonal por una ladera perdería agua en cada celda y la misma acequia en recto no]`
+3. **Cara abierta**: cara sin canal de una celda de extremo o de codo cuya otra celda tiene la cota **efectiva** (terreno más muro) por debajo de la solera de la acequia en esa celda. Cuentan solo las celdas que comparten cara con ella: ni las diagonales ni las que están a una celda de distancia. A la misma cota que la solera, cerrada. El borde del mapa, cerrado.
+4. Da igual si el terreno bajo es natural o excavado (ladera, cauce, zanja, explanada o bancal) y qué extremo es, el primero o el último. Se mira **siempre**, no solo al construir.
+5. La cara abierta es para el agua un canal más: ancho y largo de la cara con canal de esa celda (en un codo, los de la cara de menor índice), y solera la de la acequia. La caída y el remanso son los de la 037.
+6. **No es una obra**: no entra en la rejilla, no ocupa ni bloquea la celda de fuera, no cuenta para F1 ni para la tierra excavada, y no da aviso ni rechazo.
+
+## Criterios de aceptación
+Acequia plana de 0,5 × 0,3 m en terreno a 10,00 (solera a 9,70), caras de 2 m, salvo que se diga otra cosa. El agua, con la gemela.
+- [ ] **Extremo en ladera**: 100 m de acequia; la celda siguiente está a 9,50 y el terreno sigue bajando. Aporte de 0,015 m³/s en la cabecera. Test antes (aserción que falla: hoy la superficie en la última celda llega a 10,00). En régimen sale por el extremo el aporte ± 5 %, la superficie en la última celda no pasa de 9,80 y no hay agua en ninguna celda que no sea de la acequia o de ladera abajo.
+- [ ] **Se vacía**: 20 m con 0,15 m de agua y sin aporte: tras 1 h quedan menos de 1 cm en la última celda.
+- [ ] **Extremo tapado**: con la celda siguiente a 9,71, a 9,70 justos o a 9,50 con un muro de 1 m encima, sale **0 unidades** mientras la superficie no llega a 10,00; después rebosa, como hoy.
+- [ ] **Qué celdas cuentan** (tabla de casos sobre las caras abiertas, sin agua): un hueco a 9,00 al lado del extremo abre su cara; en diagonal o a una celda de distancia, ninguna. Con hueco a los tres lados, tres caras. En el primer extremo, igual que en el último. En una celda recta, en una unión de tres caras y en el borde del mapa, ninguna.
+- [ ] **Codo**: una acequia en L (5 caras y 5 caras) con el terreno de fuera de la esquina a 9,50 abre las dos caras de fuera. Una a 45° y otra en pendiente 1:3 por la rejilla, con todo el terreno de un lado a 9,50, no abren ninguna salvo en sus extremos.
+- [ ] **Boca**: en la celda del hueco de una boca no se abre ninguna cara, tampoco con una celda más baja a su lado.
+- [ ] **Excavar junto al extremo después**: terreno llano, zanja con 0,15 m de agua. Se baja la celda de al lado a 9,80: no pasa nada. A 9,00: desde el paso siguiente el agua pasa a ella. El terreno acepta la excavación, porque la celda no está bloqueada.
+- [ ] **Taparlo después**: con el agua saliendo, se rellena la celda de fuera hasta 9,75. En el paso siguiente no pasa ni una unidad por el canal y su caudal guardado es 0. Al volver a excavarla, vuelve a salir.
+- [ ] **Remanso**: si el agua de fuera sube a 9,85, entra en la acequia por el extremo, y la superficie en la última celda es 9,85 ± 1 cm.
+- [ ] **Continuar la acequia**: si se construye otra que usa la cara abierta, manda su canal; al quitarla, la cara vuelve a ser abierta.
+- [ ] **La zanja no crece**: con 0, 1 y 3 caras abiertas, la celda de extremo tiene la misma superficie en planta y la misma capacidad, y con la misma agua, el mismo nivel.
+- [ ] En todos los casos con agua: balance de masa **exacto, a la unidad**, 0 celdas negativas y mismo hash con 1 y 16 hilos (en la ladera).
+- [ ] **Guardar y cargar** con el agua saliendo por el extremo: el hash tras 100 pasos es el de la partida que no se cortó.
+- [ ] **Paridad con la GPU**: casos nuevos del arnés `channel-water-open-end` (ladera) y `channel-water-open-end-shut` (sale, se tapa y se vuelve a abrir), con las condiciones de paridad de `channel-water-straight0`. El sombreador no cambia.
+- [ ] Sin acequias no se mira ninguna cara y el hash no cambia (punto del día 1 a las 12:00).
+
+## Archivos
+Producción: 4 (≤ 5).
+- src/Simulation/Water/DitchOpenEnds.cs (nuevo: de la rejilla a las caras abiertas)
+- src/Simulation/Water/WaterProcesses.cs (`WaterChannelEdits`: las añade y las quita; mira también las celdas cambiadas y hasta dos celdas alrededor de una cara cambiada)
+- src/Simulation/Water/ChannelQuantisation.cs (marca de cara abierta en `ChannelFace`)
+- src/Simulation/Water/DitchCells.cs (la superficie en planta no la cuenta, salvo en una celda que no tenga otra)
+Tests: `tests/Simulation.Tests/Water/DitchOpenEndsTests.cs` (nuevo), `ChannelEditsTests.cs`, `DitchCellsTests.cs`, `Session/SessionDitchesTests.cs`; `tests/WaterGpu.Harness/ChannelWaterMaps.cs` y `ChannelWaterCases.cs`.
+Al integrar, la principal añade «extremo abierto» (`open_end`) al glosario. `outlet` no sirve: ya es la salida del río.
+
+## Si no cabe
+Si la cara abierta obliga a tocar `CpuWaterSolver.cs`, `GpuChannelRecords.cs` o el sombreador, la sesión para y lo dice.
+
+## Fuera de alcance
+- Que una celda **recta** pierda agua por el costado: su pared aguanta.
+- Terreno más bajo que el de la acequia pero no que su solera: hace de tapón, y el agua sale al rebosar.
+- Recortar el trazo en la boca ([041](historia-041-recortar-en-la-boca-y-partir-al-cruzar.md)): no cambia.
+- El dibujo del extremo abierto ([017h](historia-017h-la-cinta-de-agua-dibujada.md)).
+
+## Deuda
+- `comprobar-deuda.ps1 -Archivos` con los tres que ya existen. A 2026-12-29, ninguna EXACTA.
+
+## Qué cambia en el hash, la huella y el soak
+El hash con acequias que tengan un extremo abierto (su caudal es estado del agua, como el de cualquier canal). La cara abierta se deduce: no se guarda. Sin acequias, nada.
+
+## Dependencias
+- Depende de: 037 (caída, remanso y fondo de la celda baja), 038 (solera con signo en la GPU) y 044 (marca de boca).
+- Desbloquea: 031, 033 y 016.
+- En serie con: 033 (`DitchCells.cs`), 031 y 032 (archivos del arnés).
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: tests y arnés en verde; el test antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Con la 016.)
+- [ ] /revisar-codigo aprobado.
