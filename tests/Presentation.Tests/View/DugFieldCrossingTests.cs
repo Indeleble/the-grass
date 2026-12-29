@@ -127,18 +127,19 @@ public class DugFieldCrossingTests
 
     // At the points of a very oblique crossing no cell beside is at the bottom of the shallow one.
     [Theory]
-    [InlineData(4_000, BarelyDeeper)]
-    [InlineData(8_000, BarelyDeeper)]
-    [InlineData(4_000, Deeper)]
-    [InlineData(8_000, Deeper)]
-    public void Update_AtAnyAngle_GivesTheLowestGroundOfBoth(int widthMm, int bottom)
+    [InlineData(4_000, 4_000, BarelyDeeper)]
+    [InlineData(8_000, 4_000, BarelyDeeper)]
+    [InlineData(6_000, 8_000, BarelyDeeper)]
+    [InlineData(4_000, 4_000, Deeper)]
+    [InlineData(8_000, 4_000, Deeper)]
+    public void Update_AtAnyAngle_GivesTheLowestGroundOfBoth(int widthMm, int deepWidthMm, int bottom)
     {
         var shallow = Trench(Bottom, widthMm, (10_000, 22_000), (50_000, 22_000));
         for (var degrees = 10; degrees <= 90; degrees += 10)
         {
             var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
             var (x, z) = ((int)(18_000 * cos), (int)(18_000 * sin));
-            var deep = Trench(bottom, 4_000, (30_000 - x, 22_000 - z), (30_000 + x, 22_000 + z));
+            var deep = Trench(bottom, deepWidthMm, (30_000 - x, 22_000 - z), (30_000 + x, 22_000 + z));
             StartAgain();
             Dig(deep);
             Dig(shallow);
