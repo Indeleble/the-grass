@@ -19,6 +19,8 @@ public sealed class WaterCoreDataTests : IDisposable
     private const string ChunkSide = "chunk_side_cells";
     private const string MinFlowDepth = "min_flow_depth_m";
     private const string SchemaPath = "water/core/core.schema.json";
+    private const string Budget = "gpu_budget_ms_per_frame";
+    private const string StormBudget = "storm_gpu_budget_ms_per_frame";
 
     private static readonly IReadOnlyDictionary<string, string> BaseValues = new Dictionary<string, string>
     {
@@ -155,6 +157,28 @@ public sealed class WaterCoreDataTests : IDisposable
         AssertRejected("cfl_alpha", "\"0.85\"");
     }
 
+    // TD-422: a storm never gives the water less time than a calm day.
+    [Theory]
+    [InlineData("4", "4")]
+    [InlineData("0.5", "1")]
+    [InlineData("16", "16")]
+    [InlineData("16", "33")]
+    public void Load_ABudgetNoHigherThanThatOfAStorm_IsAccepted(string normal, string storm)
+    {
+        Assert.NotNull(Load(Budget, normal, (StormBudget, storm)));
+    }
+
+    [Theory]
+    [InlineData("4.1", "4")]
+    [InlineData("16", "10")]
+    public void Load_ABudgetAboveThatOfAStorm_IsRejectedByName(string normal, string storm)
+    {
+        var errors = Assert.Throws<ContentLoadException>(() => Load(Budget, normal, (StormBudget, storm))).Errors;
+
+        var error = Assert.Single(errors);
+        Assert.Equal((WaterCoreBinding.DataPath, Budget), (error.File, error.Key));
+    }
+
     [Fact]
     public void ContentHash_AnotherChunkSide_Differs()
     {
@@ -176,8 +200,6 @@ public sealed class WaterCoreDataTests : IDisposable
         { "diffusion_theta", "0.5", "1" },
         { "activation_period_substeps", "1", "16" },
         { "min_substeps", "1", "16" },
-        { "gpu_budget_ms_per_frame", "0.5", "16" },
-        { "storm_gpu_budget_ms_per_frame", "1", "33" },
     };
 
     public static TheoryData<string, string> JustOutsideRanges() => new()
@@ -255,8 +277,9 @@ public sealed class WaterCoreDataTests : IDisposable
         Assert.All(errors, error => Assert.Equal((WaterCoreBinding.DataPath, key), (error.File, error.Key)));
     }
 
-    // Every parameter is written; the one under test takes the given text, or is left out when it is null.
-    private ContentSet Load(string key, string? written)
+    // Every parameter is written; the one under test takes the given text, or is left out when it is null. A second one
+    // may take its own text too.
+    private ContentSet Load(string key, string? written, (string Key, string Value)? other = null)
     {
         var loader = new ContentLoader(_folder.FullName, [], [], parameters: [WaterCoreBinding.Parameters]);
         var data = Path.Combine(_folder.FullName, WaterCoreBinding.DataPath);
@@ -265,7 +288,7 @@ public sealed class WaterCoreDataTests : IDisposable
             Path.Combine(DataFolderTests.Find(), SchemaPath), Path.Combine(_folder.FullName, SchemaPath), overwrite: true);
         var parameters = BaseValues
             .Where(pair => pair.Key != key)
-            .Select(pair => $"\"{pair.Key}\": {pair.Value}")
+            .Select(pair => $"\"{pair.Key}\": {(other is { } given && given.Key == pair.Key ? given.Value : pair.Value)}")
             .Concat(written is null ? [] : [$"\"{key}\": {written}"]);
         string[] header = ["\"$schema\": \"core.schema.json\"", "\"schema_version\": 1"];
         File.WriteAllText(data, "{" + string.Join(",\n", header.Concat(parameters)) + "}");
