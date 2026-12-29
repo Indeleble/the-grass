@@ -112,23 +112,26 @@ public sealed class DitchTypeBindingTests : IDisposable
     [Fact]
     public void LoadWithMods_ModThatAddsATypeInRange_AddsIt()
     {
-        Write(_ => { });
-        Assert.True(JsoncReader.TryRead(
-            "mod_a.jsonc",
-            """
-            [{ "id": "mod_ditch", "ditch_width_m": 0.75, "ditch_depth_m": 0.5, "max_ditch_depth_m": 2,
-               "default_ditch_slope_m_m": 0.01, "min_ditch_curve_radius_m": 5 }]
-            """,
-            out var document,
-            out var fault), fault?.ToString());
-        var added = new SourcedChange(
-            DitchTypeBinding.Name, LayerOperation.Add, new ContentFile("mod_a.jsonc", document), "/0");
-
-        var loaded = Loader([new SourcedLayer(Mod, [added])]).LoadWithMods();
+        var loaded = LoadWithModType(width: "0.75", depth: "0.5");
 
         Assert.Empty(loaded.WithError);
         var table = TypesOf(loaded.Content);
         Assert.Equal(75, table.Get(table.IdOf("mod_ditch")).WidthCm);
+    }
+
+    // CA-25: one wider than a cell, the other deeper than its own maximum.
+    [Theory]
+    [InlineData("2.5", "0.5", "2", Width)]
+    [InlineData("0.75", "0.9", "0.8", "ditch_depth_m = 0.9")]
+    public void LoadWithMods_ModTypeThatBreaksARule_LeavesTheModOutNamingTheParameter(
+        string width, string depth, string maxDepth, string named)
+    {
+        var loaded = LoadWithModType(width, depth, maxDepth);
+
+        var rejected = Assert.Single(loaded.WithError);
+        Assert.Equal(Mod, rejected.Origin);
+        Assert.Contains(named, Assert.Single(rejected.Errors).ToString(), StringComparison.Ordinal);
+        Assert.Equal(2, TypesOf(loaded.Content).Count);
     }
 
     [Theory]
@@ -153,6 +156,23 @@ public sealed class DitchTypeBindingTests : IDisposable
 
     private ContentLoader Loader(IReadOnlyList<SourcedLayer>? mods = null) =>
         new(_folder.FullName, [DitchTypeBinding.Table], [DitchTypeBinding.Validator], mods);
+
+    private LoadedContent LoadWithModType(string width, string depth, string maxDepth = "2")
+    {
+        Write(_ => { });
+        Assert.True(JsoncReader.TryRead(
+            "mod_a.jsonc",
+            $$"""
+            [{ "id": "mod_ditch", "ditch_width_m": {{width}}, "ditch_depth_m": {{depth}}, "max_ditch_depth_m": {{maxDepth}},
+               "default_ditch_slope_m_m": 0.01, "min_ditch_curve_radius_m": 5 }]
+            """,
+            out var document,
+            out var fault), fault?.ToString());
+        var added = new SourcedChange(
+            DitchTypeBinding.Name, LayerOperation.Add, new ContentFile("mod_a.jsonc", document), "/0");
+
+        return Loader([new SourcedLayer(Mod, [added])]).LoadWithMods();
+    }
 
     private List<ContentError> ErrorsOf(Action<JsonObject> editNarrow)
     {

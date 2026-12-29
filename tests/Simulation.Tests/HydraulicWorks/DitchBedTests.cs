@@ -133,6 +133,51 @@ public sealed class DitchBedTests
         Assert.Equal([3_000, 3_000, 3_000], result.BedUnits);
     }
 
+    // A mod may write 1/300 with all the digits of a double: the drop of a face of 2 m is 66.67 units.
+    [Theory]
+    [InlineData(6_666_666_666_666_667, 2_000_000_000_000_000_000, 67)]
+    [InlineData(333_333_333_333_333, 100_000_000_000_000_000, 67)]
+    [InlineData(1, long.MaxValue, 0)]
+    public void Resolve_SlopeOfManyDigits_IsStillExact(long numerator, long denominator, int drop)
+    {
+        var slope = new Ratio(numerator, denominator);
+
+        var result = DitchBed.Resolve(ChainOf(Lengths(2)), Grounds(0, 0), Narrow, slope, []);
+
+        Assert.Equal([3_000, 3_000 + drop], result.BedUnits);
+    }
+
+    [Fact]
+    public void Resolve_EnormousSlope_IsRefusedAsTooDeep()
+    {
+        var slope = new Ratio(long.MaxValue, 1);
+
+        var result = DitchBed.Resolve(ChainOf(Lengths(3)), Grounds(0, 0, 0), Narrow, slope, []);
+
+        Assert.Equal((DitchReasons.TooDeep, 1), (result.Reason, result.FaultFace));
+    }
+
+    // It comes without faces: the empty result would read as a ditch that can be dug.
+    [Fact]
+    public void Resolve_ChainWithAFault_IsNotAccepted()
+    {
+        var chain = new ChannelChain([], 0, ChannelFault.OutsideMap);
+
+        var error = Record.Exception(() => DitchBed.Resolve(chain, [], Narrow, Slope, []));
+
+        Assert.Equal("chain", Assert.IsType<ArgumentException>(error).ParamName);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void Resolve_NotOneGroundPerFace_IsNotAccepted(int grounds)
+    {
+        var error = Record.Exception(() => Resolve(Lengths(2), Grounds(new int[grounds])));
+
+        Assert.Equal("faceGrounds", Assert.IsType<ArgumentException>(error).ParamName);
+    }
+
     [Fact]
     public void Resolve_SlopeThatClimbs_IsNotAccepted() =>
         Assert.Throws<ArgumentOutOfRangeException>(
