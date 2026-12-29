@@ -65,7 +65,7 @@ dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~DitchMirr
   ANewDitch_MarksTheChunksItRunsThroughAndIsKept: Expected: [0, 1]  Actual: []
   Con error: 7, Superado: 0
 ```
-**Verde final** (2026-12-29, código de `93a89633f`): `SessionDitchPublicationTests` 7 de 7 y `DitchMirrorTests` 7 de 7. Rápidas de `TheGrass.sln`: 3709 + 11584 pasan, 0 fallan, 1 omitido; build sin warnings; formato sin cambios. Lentas en Release (`Session`, `SimCli`, `Geometry`, `Publicacion`): 114 pasan, 0 fallan. SimCli `--seed 1 --days 1` con río: 12:00 `53c88b320adbd892` (referencia), 24:00 `0c6d60f624eafa2c`, sin violaciones.
+**Verde final** (2026-12-29, código de `93a89633f`): `SessionDitchPublicationTests` 7 de 7 y `DitchMirrorTests` 7 de 7. Rápidas de `TheGrass.sln`: 3709 + 11584 pasan, 0 fallan, 1 omitido; build sin warnings; formato sin cambios. Lentas en Release (`Session`, `SimCli`, `Geometry`, `Publicacion`): 114 pasan, 0 fallan. SimCli `--seed 1 --days 1` con río: 12:00 `53c88b320adbd892` (referencia), 24:00 `0c6d60f624eafa2c`, sin violaciones. Después solo se quitó un `using` sin uso: `SessionDitchPublicationTests` y `ArchitectureTests`, 68 de 68.
 
 ## Revisión de código
 Autorrevisión de la sesión r1124: sin defectos conocidos. Falta la revisión independiente (`previa-r1124-publicar-acequias.md`), obligatoria antes de integrar porque toca `src/Simulation`.
