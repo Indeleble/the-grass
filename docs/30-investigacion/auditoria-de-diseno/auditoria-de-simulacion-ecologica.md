@@ -50,7 +50,7 @@ Criterio usado para cada proceso, tomado del encargo: no se simula por ser real,
 | Salinización | No mencionada | DOC [C23] | **Fuera**, por escrito | Capa invisible; choca con «el estado se ve en el mundo» |
 | Umbrales y cambios bruscos | No en la visión | DOC [C6], [C7] | **Ya emergen** | Una cepa agotada o una especie perdida no vuelven: el diseño ya tiene memoria. Basta con no suavizarla |
 
-[ANALYSIS] El balance es bueno: de diecinueve procesos, once están bien, cuatro piden un ajuste, tres piden añadirse (dos en versión mínima) y el resto se descarta con motivo. La simulación no necesita más anchura sino mejores puentes.
+[ANALYSIS] El balance es bueno: de diecinueve procesos, ocho están bien, cuatro piden un ajuste, tres piden añadirse (dos en versión mínima o tardía), tres se descartan con motivo y uno ya emerge de las reglas. La simulación no necesita más anchura sino mejores puentes.
 
 ## 3. La recuperación: lo que dice la ciencia frente a lo que deja hacer el diseño
 
