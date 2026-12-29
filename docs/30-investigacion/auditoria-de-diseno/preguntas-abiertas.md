@@ -44,6 +44,9 @@ Las metas son lo que el valle permite.
 ### 7. Comida (2026-12-30): **b**, se estropea
 Según el alimento, con formas de conservarla.
 
+### 8. Nopal (2026-12-30): **b**, planta de dos caras
+Salva el primer año, se extiende sola por lo seco y un nopalar grande y único atrae su plaga. Antes, ajustar sus números sobre papel.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
