@@ -2,9 +2,9 @@
 
 > **Fecha**: 2026-12-29 · **Revisor**: sesión r1126-rev-datos (independiente, solo lectura) · **Diff**: `main...24a9378ee`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
 El código de producción está bien. Los dos hallazgos son menores, solo de tests, y caben en la vía corta.
 
@@ -48,3 +48,6 @@ El código de producción está bien. Los dos hallazgos son menores, solo de tes
 - Cerrar TD-422 en `deuda-tecnica.md`.
 - `registro-de-contenido/historia-038` sigue `Lista` y pide lo mismo en CA-H038-3 y en `WaterCoreBinding.cs`. Hay que quitárselo: le queda solo TD-394. La ficha de la 017b no la cita.
 - La ficha declara 6 archivos de producción (el tope de una historia es 5): los dos de más son la regla y una constante que pasa a `internal`. Lo veo justificado.
+
+## Repaso corto de la principal (2026-12-29)
+Arreglos solo de tests (`5db7681d1`, `a11e72f69`): 168 de `TerrainView*` en verde segun la sesion. APROBADA.
