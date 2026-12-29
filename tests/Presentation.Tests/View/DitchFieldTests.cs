@@ -158,6 +158,54 @@ public sealed class DitchFieldTests
         Assert.Equal(Bed - (1_000 * UnitsPerMm), BottomAt(_field, 16_000, 16_000));
     }
 
+    // Beds that differ by what cannot be seen: the ditch of 0.5 m keeps the width of its flat bottom up to the crossing. The
+    // line lies on its toe, 100 mm off its axis.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    [InlineData(150)]
+    [InlineData(-150)]
+    public void Update_OfACrossingWithNearlyTheSameBed_LeavesNoBumpOnTheBottom(int wideUnder)
+    {
+        CrossNarrowAndWide(wideUnder);
+
+        for (var z = 14_000; z <= 18_000; z += SampleMm / 5)
+        {
+            Assert.InRange(HeightAboveBedMm(_field, 16_100, z), 0, ToleranceMm);
+        }
+    }
+
+    // What is drawn between samples mixes distances and beds apart: it may go under them by the little that is let go as
+    // the same bed, and no more.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(200)]
+    [InlineData(-200)]
+    [InlineData(201)]
+    [InlineData(-201)]
+    [InlineData(1_000)]
+    [InlineData(-1_000)]
+    [InlineData(10_000)]
+    [InlineData(-10_000)]
+    public void Update_OfACrossingWithAnotherBed_LeavesNoGrooveBetweenTheSamples(int wideUnder)
+    {
+        const double Unseen = 200;
+        CrossNarrowAndWide(wideUnder);
+
+        for (var z = 14_000; z < 18_000; z += SampleMm)
+        {
+            for (var x = 14_000; x < 18_000; x += SampleMm)
+            {
+                (int X, int Z)[] corners = [(x, z), (x + SampleMm, z), (x, z + SampleMm), (x + SampleMm, z + SampleMm)];
+                var lowest = corners.Min(at => HeightUnits(DistanceAt(_field, at.X, at.Z), BottomAt(_field, at.X, at.Z)));
+                var middle = HeightUnits(
+                    DistanceAt(_field, x + (SampleMm / 2), z + (SampleMm / 2)), corners.Average(at => BottomAt(_field, at.X, at.Z)));
+
+                Assert.True(middle >= lowest - Unseen, $"({x}, {z}): {middle} under {lowest}.");
+            }
+        }
+    }
+
     // A T, a Y and a crossing at (16, 16) m, each arm with its own bed.
     [Theory]
     [InlineData("T")]
@@ -275,6 +323,15 @@ public sealed class DitchFieldTests
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
         Assert.Empty(again);
     }
+
+    // At (16, 16) m, the wide one from west to east.
+    private void CrossNarrowAndWide(int wideUnder) => _field.Update([
+        Ditch(1, Narrow, Bed, (16_000, 8_000), (16_000, 24_000)),
+        Ditch(2, Wide, Bed - wideUnder, (8_000, 16_000), (24_000, 16_000)),
+    ]);
+
+    private static double HeightUnits(double distance, double bed) =>
+        bed + (Math.Max(0, distance + ToeMm) * BankSlope * UnitsPerMm);
 
     internal static DitchField Field() =>
         new(new DugFieldSettings(SampleMm, MarginMm, BankSlope, ToeMm), ChunkSideMm, Chunks, Chunks);
