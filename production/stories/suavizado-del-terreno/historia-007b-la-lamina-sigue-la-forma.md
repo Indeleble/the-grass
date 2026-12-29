@@ -47,7 +47,7 @@ La búsqueda de los vértices secos cuesta como mucho 0,2 ms, con un tope de 1,2
 - Las capturas 11-16 son de una escena de prueba desechable (terreno, lámina y sombreadores del juego, roca y agua puestas a mano), no de una partida.
 - Revisión de las capturas por el usuario.
 - La zanja seca pegada a agua sin abrir se ha visto en la escena de prueba, junto a otra zanja (captura 14) y a un río; en una partida, no.
-- Dos zanjas en roca, a 1,5-6 m y con 2 m de diferencia de nivel: en la esquina del extremo aún puede faltar hasta 3 m² de agua (captura 16). La lámina tiene un vértice cada 4 m y no puede seguir los dos niveles; subir las esquinas al nivel alto lo cierra, pero levanta picos en el agua baja (probado y descartado). Quitarlo exige más vértices junto a las zanjas.
+- Dos zanjas en roca, a 1,5-6 m y con 2 m de diferencia de nivel: en la esquina del extremo aún puede faltar hasta 3 m² de agua (captura 16). La lámina tiene un vértice cada 4 m y no puede seguir los dos niveles; subir las esquinas al nivel alto lo cierra, pero levanta picos en el agua baja (probado y descartado). Quitarlo exige más vértices junto a las zanjas. Recogido en la fila S8 de `production/epics/suavizado-del-terreno.md`.
 - GPU de la lámina en la GPU mínima: sin medir.
 
 ## Revisión de código
