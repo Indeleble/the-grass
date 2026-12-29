@@ -86,3 +86,10 @@ Reactivada el 2026-12-29 por decisión del usuario (MVP): tras ver `docs/30-inve
 
 ## Pendiente sin historia
 - Molino que lee el caudal de una celda (CA-15g de hidrología, TD-434): historia cuando entre el molino.
+
+## Previsto a petición del usuario (2026-12-29): realismo del agua en las acequias
+| Pendiente | Qué falta | Dónde se recoge |
+|---|---|---|
+| Infiltración desde la acequia | Hoy no infiltra nada en el juego (hidrología 033a bloqueada). Además, `Infiltration.TakeSheet` toma a la capacidad de la celda entera: en una celda con acequia debe usar la superficie mojada de la zanja (fondo y paredes) mientras el agua quepa en ella, y la celda entera al rebosar | historia nueva de esta épica, antes de montar la infiltración en la partida (hidrología 033a) |
+| Unión de canal excavado (zanja de 2 m) con acequia | No hay prueba con agua de que el paso de uno a otro sea razonable (caudal, nivel, masa), ni de uniones de 3 o más acequias (ADR-0020 lo dice «sin medir con agua») | historia de tests de cruce de esta épica, antes de la 016 (herramienta) |
+| Desborde | El agua que no cabe sale al terreno (gemela, obras 009); falta en la GPU y en el dibujo | 012, 012b y 017h |
