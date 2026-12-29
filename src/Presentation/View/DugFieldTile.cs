@@ -161,15 +161,37 @@ internal readonly record struct DugCells(int WidthCells, int HeightCells, int Ce
     }
 
     // The band lies within a radius of the axis, so it is looked for around the point of the axis nearest to the one
-    // asked for, pulled half a cell short of the edge.
+    // asked for, pulled half a cell short of the edge. Ahead of an end the band stops sooner than that: it is looked for
+    // again a cell closer to the axis until it is there.
     private bool HoldsInNearest(DugShape shape, long x, long z)
     {
         var (axisX, axisZ) = shape.NearestOnAxis(x, z);
         var distance = Math.Sqrt(((x - axisX) * (x - axisX)) + ((z - axisZ) * (z - axisZ)));
-        var part = distance <= 0 ? 0 : Math.Min(1, Math.Max(0, shape.RadiusMm - (CellMm / 2.0)) / distance);
-        var column = Column((long)(axisX + ((x - axisX) * part)));
-        var row = Row((long)(axisZ + ((z - axisZ) * part)));
-        var (nearest, holds) = (long.MaxValue, false);
+        var reach = Math.Min(distance, Math.Max(0, shape.RadiusMm - (CellMm / 2.0)));
+        while (true)
+        {
+            var part = distance <= 0 ? 0 : reach / distance;
+            var column = Column((long)(axisX + ((x - axisX) * part)));
+            var row = Row((long)(axisZ + ((z - axisZ) * part)));
+            if (HoldsInNearestAround(shape, column, row, x, z) is { } holds)
+            {
+                return holds;
+            }
+
+            if (reach <= 0)
+            {
+                return false;
+            }
+
+            reach = Math.Max(0, reach - CellMm);
+        }
+    }
+
+    /// <returns>Null when none of the cells around is of the band.</returns>
+    private bool? HoldsInNearestAround(DugShape shape, int column, int row, long x, long z)
+    {
+        var nearest = long.MaxValue;
+        bool? holds = null;
         for (var r = Math.Max(0, row - 1); r <= Math.Min(HeightCells - 1, row + 1); r++)
         {
             for (var c = Math.Max(0, column - 1); c <= Math.Min(WidthCells - 1, column + 1); c++)
@@ -182,7 +204,7 @@ internal readonly record struct DugCells(int WidthCells, int HeightCells, int Ce
 
                 var (dx, dz) = (((long)c * CellMm) + (CellMm / 2) - x, ((long)r * CellMm) + (CellMm / 2) - z);
                 var squared = (dx * dx) + (dz * dz);
-                if (squared < nearest || (squared == nearest && !holds))
+                if (squared < nearest || (squared == nearest && holds == false))
                 {
                     (nearest, holds) = (squared, shape.HoldsIn(cell));
                 }
