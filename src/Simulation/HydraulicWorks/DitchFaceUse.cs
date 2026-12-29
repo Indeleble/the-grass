@@ -8,8 +8,8 @@ namespace TheGrass.Simulation.HydraulicWorks;
 
 /// <summary>
 /// What holds each face for a new ditch, the same for the tool and for the command handler. A face is taken by a
-/// canal of its own or by a dirt road on either of its two cells; a footbridge leaves it free (hydraulic works,
-/// rules 3 and 10).
+/// canal of its own or by what is on either of its two cells: a dirt road, a building, an unfinished work order or
+/// a wall. A footbridge leaves it free (hydraulic works, rules 3, 10 and 13).
 /// </summary>
 public sealed class DitchFaceUse : IFaceReader
 {
@@ -41,13 +41,37 @@ public sealed class DitchFaceUse : IFaceReader
             return FaceUse.Channel;
         }
 
+        return WhyOccupied(face) is null ? FaceUse.Free : FaceUse.Occupied;
+    }
+
+    /// <summary>The id of <see cref="DitchReasons"/> of what its two cells hold; null if nothing is in the way.
+    /// </summary>
+    public string? WhyOccupied(FaceIndex face)
+    {
         var (owner, neighbour) = CellsOf(face);
 
-        return HasDirtRoad(owner) || HasDirtRoad(neighbour) ? FaceUse.Occupied : FaceUse.Free;
+        return WhyOccupied(owner) ?? WhyOccupied(neighbour);
     }
 
     /// <summary>The two cells of a face of the map, the lower index first.</summary>
     public (CellIndex Owner, CellIndex Neighbour) CellsOf(FaceIndex face) => _grid.CellsOf(face);
+
+    private string? WhyOccupied(CellIndex cell)
+    {
+        if (HasDirtRoad(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
+        {
+            return DitchReasons.FaceOccupied;
+        }
+
+        // A canal locks both columns, so an order that still has to change one would never end.
+        if (_works.IsOverlapped(cell, default))
+        {
+            return DitchReasons.FaceUnderWorks;
+        }
+
+        // Only walls raise a cell over its ground.
+        return _terrain.Effective(cell).Units > _terrain.Surface(cell).Units ? DitchReasons.FaceInWall : null;
+    }
 
     private bool HasDirtRoad(CellIndex cell) =>
         _roads.At(cell).Any(segment => !_decks.IsFootbridge(new(segment.SegmentId))) || IsPlannedUnder(cell);

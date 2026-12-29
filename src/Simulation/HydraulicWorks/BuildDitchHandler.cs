@@ -81,7 +81,7 @@ public sealed class BuildDitchHandler(
             return DitchReasons.NegativeSlope;
         }
 
-        if (command.Pins.Length > 0)
+        if (command.Pins.Length > 0 || command.Points.Any(point => point.HeightTenthMm is not null))
         {
             return DitchReasons.FixedBedsUnsupported;
         }
@@ -119,11 +119,11 @@ public sealed class BuildDitchHandler(
         return false;
     }
 
-    private static string? ReasonToRefuse(ChannelChain chain, in BuildDitchCommand command)
+    private string? ReasonToRefuse(ChannelChain chain, in BuildDitchCommand command)
     {
         if (chain.Fault != ChannelFault.None)
         {
-            return ReasonOf(chain.Fault);
+            return ReasonOf(chain);
         }
 
         if (chain.Faces.Count == 0)
@@ -142,13 +142,13 @@ public sealed class BuildDitchHandler(
             : null;
     }
 
-    private static string ReasonOf(ChannelFault fault) => fault switch
+    private string ReasonOf(ChannelChain chain) => chain.Fault switch
     {
         ChannelFault.OutsideMap => DitchReasons.OutsideMap,
         ChannelFault.FaceHasChannel => DitchReasons.FaceHasChannel,
-        ChannelFault.FaceOccupied => DitchReasons.FaceOccupied,
+        ChannelFault.FaceOccupied => faces.WhyOccupied(chain.FaultFace!.Value) ?? DitchReasons.FaceOccupied,
         ChannelFault.FaceTooLong => DitchReasons.FaceTooLong,
-        _ => throw new ArgumentOutOfRangeException(nameof(fault), fault, "Not a fault of a chain."),
+        _ => throw new ArgumentOutOfRangeException(nameof(chain), chain.Fault, "Not a fault of a chain."),
     };
 
     private List<Elevation> GroundsOf(ChannelChain chain) =>

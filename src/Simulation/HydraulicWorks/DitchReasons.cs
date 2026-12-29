@@ -22,6 +22,7 @@ public static class DitchReasons
     /// <summary>A face has a ditch already, or the stroke passes it twice.</summary>
     public const string FaceHasChannel = "ditch_face_has_channel";
 
+    /// <summary>A dirt road or a building is on a cell of the face.</summary>
     public const string FaceOccupied = "ditch_face_occupied";
     public const string FaceTooLong = "ditch_face_too_long";
 
