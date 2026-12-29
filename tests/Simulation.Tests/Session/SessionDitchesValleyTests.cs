@@ -31,8 +31,11 @@ public sealed class SessionDitchesValleyTests
         var inputs = new List<WaterStepInput>();
         SessionRequest Request() => new(
             SessionFixture.Content, "1", [],
-            new SessionPorts { WaterSolver = (shape, bed, parameters) =>
-                new RecordingSolver(new SessionPorts().WaterSolver(shape, bed, parameters), inputs) },
+            new SessionPorts
+            {
+                WaterSolver = (shape, bed, parameters) =>
+                new RecordingSolver(new SessionPorts().WaterSolver(shape, bed, parameters), inputs)
+            },
             valley.Terrain, 8);
         var session = GameSession.Build(Request());
         var surface = SurfaceOf(session);
@@ -45,7 +48,7 @@ public sealed class SessionDitchesValleyTests
         var faces = ditches.FacesOf(id).Select(face => face.Face).ToArray();
         Assert.All(faces, face => Assert.True(session.Terrain.TryGetChannel(face, out _)));
         Assert.Equal(
-            faces.Order(), inputs[^1].ChannelEdits.Select(edit => edit.Face));
+            faces.Select(face => face.Value).Order(), inputs[^1].ChannelEdits.Select(edit => edit.Face.Value));
         Assert.Equal(surface, SurfaceOf(session));
 
         var loaded = SessionDitchesTests.Load(session, Request);

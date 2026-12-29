@@ -65,9 +65,15 @@ public sealed class SessionDitchesTests
     internal static Ditches DitchesOf(GameSession session) =>
         Assert.Single(session.World.SavableStates().OfType<Ditches>());
 
+    // The header the helper writes is that of the fixture, so the map and the seed of the game are put over it.
     internal static SessionLoadResult Load(GameSession played, System.Func<SessionRequest>? request = null) =>
         SessionLoad.Load(
-            new MemoryStream(SessionContinuityTests.SaveFile(played)),
+            new MemoryStream(SessionContinuityTests.SaveFile(played, header => header with
+            {
+                SeedText = played.Seed,
+                MapSideCells = played.Terrain.Shape.WidthCells,
+                ChunkSideCells = played.Terrain.Shape.ChunkSideCells,
+            })),
             _ => request?.Invoke() ?? SessionFixture.Request(),
             new ContentAliasTable([]));
 
