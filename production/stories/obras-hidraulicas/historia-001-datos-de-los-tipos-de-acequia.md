@@ -37,7 +37,7 @@ Producción: 6 (la ficha contaba 5; se añade `QuantityConverter.TryLength`).
 - src/Content/BaseGameContent.cs (registro de la tabla y del validador)
 - src/Content/QuantityConverter.cs (`TryLength`: longitudes exactas en cm, mm o unidades de `Elevation`)
 - src/Simulation/HydraulicWorks/DitchType.cs (nuevo)
-Tests: tests/Simulation.Tests/Content/DitchTypeBindingTests.cs.
+Tests: tests/Simulation.Tests/Content/DitchTypeBindingTests.cs y QuantityConverterTests.cs.
 
 ## Fuera de alcance
 - Parámetros de compuerta, conducto, pozo y shaduf (OH5, OH7; se añaden con sus historias).
@@ -62,12 +62,14 @@ La suma de contenido cambia (tabla nueva de simulación); el hash de la partida 
 - `ContentHash_AnyValueOfAType_ChangesIt` (5 casos): `Assert.NotEqual() Failure: Strings are equal`
 - `BaseData_Type_HasTheApprovedValues` (2 casos): la carga del juego base rechaza `ditch_types.jsonc`, que aún no tiene registro.
 **Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Content|FullyQualifiedName~Architecture"`: 2791 pasan, 0 fallan. `dotnet build TheGrass.sln` con 0 avisos; `dotnet format --verify-no-changes` sin cambios.
-Batería de la rama (2026-12-29, con la 001 y la 003): rápidas de `TheGrass.sln`, 3677 + 11361 pasan, 0 fallan, 1 omitido; lentas en Release: `Content` 381, `Session` 37, `SimCli` 30, 0 fallan. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` con río: día 1 12:00 `b51f042d117a7f13` (igual que la referencia), 24:00 `6afe0a3b8f8d1725`; `data_hash` `ba4cc911cac4a8af…`.
+Batería de la rama (2026-12-29, con la 001 y la 003): rápidas de `TheGrass.sln`, 3677 + 11361 pasan, 0 fallan, 1 omitido; lentas en Release: `Content` 381, `Session` 37, `SimCli` 30, 0 fallan. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` con río: día 1 12:00 `b51f042d117a7f13` (igual que la referencia), 24:00 `6afe0a3b8f8d1725`; `data_hash` `ba4cc911cac4a8af…`. Tras los arreglos de la revisión (`6cbc0970e`, 2026-12-29): rápidas 3677 + 11379 pasan, 0 fallan, 1 omitido; lentas en Release de `Content`, `Session` y `SimCli`, 448 pasan, 0 fallan; formato sin cambios; hash con río y `data_hash` iguales a los de arriba.
 **Desviaciones**: la tabla guarda el ancho en cm, así que el test compara `WidthCm == 50` y no `WidthM == 0.5` como decía el ejemplo del primer criterio. El mensaje de rango lo da el esquema.
 **Decisiones propias**: `x-owner` `hydraulic_works`; una longitud más fina que la unidad guardada (p. ej. ancho 0,505 m) no carga; `ditch_depth_m` igual a `max_ditch_depth_m` carga.
 
 ## Revisión de código
-Pendiente: revisión independiente antes de integrar (`previa-r1104-acequia-datos.md`). La sesión que lo ha escrito no se revisa a sí misma.
+Revisión independiente `r1106-revision-datos` (`previa-r1104-acequia-datos.md`, 2026-12-29): CON DEFECTOS. Arreglados aquí, pendientes del repaso del revisor:
+- Hallazgo 3 (CA-25 sin test por mod): dos casos con `LoadWithMods`, ancho de 2,5 m y profundidad mayor que su máximo. Pasaban sin tocar el código: solo faltaba la cobertura.
+- Hallazgo 4 (`TryLength` lanzaba): devuelve `AmountOutOfRange`. Fallo inicial: `Assert.Null() Failure: Value is not null`, con `System.OverflowException`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

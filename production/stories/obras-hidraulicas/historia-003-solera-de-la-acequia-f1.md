@@ -51,12 +51,14 @@ Nada (función pura sin uso todavía).
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchBedTests"` con firmas vacías: fallan todos con `System.NotImplementedException : The method or operation is not implemented.` (`Resolve_FlatGround_LowersTheBedSixtyUnitsAFace`, `GroundOf_TwoCells_IsTheLowerOne`, …).
-**Verde final** (lo rellena /dev-story): Batería de la rama (2026-12-29, con la 001 y la 003): rápidas de `TheGrass.sln`, 3677 + 11361 pasan, 0 fallan, 1 omitido; lentas en Release: `Content` 381, `Session` 37, `SimCli` 30, 0 fallan. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` con río: día 1 12:00 `b51f042d117a7f13` (igual que la referencia), 24:00 `6afe0a3b8f8d1725`; `data_hash` `ba4cc911cac4a8af…`.
+**Verde final** (lo rellena /dev-story): Batería de la rama (2026-12-29, con la 001 y la 003): rápidas de `TheGrass.sln`, 3677 + 11361 pasan, 0 fallan, 1 omitido; lentas en Release: `Content` 381, `Session` 37, `SimCli` 30, 0 fallan. `dotnet format --verify-no-changes` sin cambios. SimCli `--seed 1 --days 1` con río: día 1 12:00 `b51f042d117a7f13` (igual que la referencia), 24:00 `6afe0a3b8f8d1725`; `data_hash` `ba4cc911cac4a8af…`. Tras los arreglos de la revisión (`6cbc0970e`, 2026-12-29): rápidas 3677 + 11379 pasan, 0 fallan, 1 omitido; lentas en Release de `Content`, `Session` y `SimCli`, 448 pasan, 0 fallan; formato sin cambios; hash con río y `data_hash` iguales a los de arriba.
 **Desviaciones**: el volumen esperado del caso de CA-39 estaba mal calculado a mano en el test (866 742 cm³ en vez de 866 373); se corrigió en un commit `test` aparte, antes del `feat`. `Resolve` tiene 5 parámetros (umbral orientativo: 4) porque la ficha pide también las soleras fijadas.
 **Decisiones propias**: V en cm³ (`Volume`), sumado exacto y redondeado una vez al final; los redondeos van al más cercano, mitades hacia arriba; la caída usa el largo de la propia cara (`L_i`, F1); profundidad igual al máximo se acepta; pendiente negativa lanza `ArgumentOutOfRangeException` (la 005 debe rechazarla antes); una solera fijada lanza `NotSupportedException` en vez de ignorarse; `GroundOf` da la cota de la cara, para que herramienta y manejador usen la misma.
 
 ## Revisión de código
-Pendiente: revisión independiente antes de integrar (`previa-r1104-acequia-datos.md`). La sesión que lo ha escrito no se revisa a sí misma.
+Revisión independiente `r1106-revision-datos` (`previa-r1104-acequia-datos.md`, 2026-12-29): CON DEFECTOS. Arreglados aquí, pendientes del repaso del revisor:
+- Hallazgo 1 (desbordamiento con pendientes válidas): la solera se calcula en `Int128` con `Exact.Rounded`, sin copia local; una pendiente enorme acaba en `ditch_too_deep`. Fallo inicial: `System.OverflowException` en los cuatro casos nuevos.
+- Hallazgo 2 (cadena no válida aceptada): `ArgumentException` si la cadena trae `Fault` o si no hay una cota por cara. Fallo inicial: `Assert.IsType() Failure: Value is null`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
