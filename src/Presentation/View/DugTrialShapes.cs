@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
@@ -23,7 +22,6 @@ public static class DugTrialShapes
     private const int Bottom = 0;
     // A metre further down.
     private const int DeeperBottom = -10_000;
-    private static readonly LayerId Relief = new(1);
 
     /// <summary>The field with those shapes taken, over a relief dug by them in their order.</summary>
     public static DugField Field(DugFieldSettings settings, TerrainHeightLayout layout)
@@ -32,23 +30,26 @@ public static class DugTrialShapes
         var ground = new int[shape.WidthCells * shape.HeightCells];
         Array.Fill(ground, UndugUnits);
         var excavations = Excavations(shape, ground);
-        var field = new DugField(settings, layout, Published(ground, layout, shape.ChunkCount));
+        var field = new DugField(settings, layout, ReliefOf(ground, layout, shape.ChunkCount));
         field.Take(excavations);
         return field;
     }
 
-    // The replica of a relief is only filled by a publication.
-    private static MirrorLayer<int> Published(int[] ground, TerrainHeightLayout layout, int chunkCount)
+    private static MirrorLayer<int> ReliefOf(int[] ground, TerrainHeightLayout layout, int chunkCount)
     {
-        var relief = new MirrorLayer<int>(Relief, chunkCount);
-        var mirror = new ViewMirror(relief);
-        var registry = new PublisherRegistry();
-        registry.Register(new ReliefPublisher(ground, layout, chunkCount));
-        registry.Publish(new StepContext(1, 1, default, default, 0, default, ClosesDay: false));
-        while (registry.View.TryTakeNext(out var publication))
+        var relief = new MirrorLayer<int>(new LayerId(1), chunkCount);
+        var chunksX = layout.WidthCells / layout.ChunkSideCells;
+        var values = new int[layout.ChunkSideCells * layout.ChunkSideCells];
+        for (var chunk = 0; chunk < chunkCount; chunk++)
         {
-            mirror.Apply(publication);
-            registry.View.Release(publication);
+            for (var cell = 0; cell < values.Length; cell++)
+            {
+                var column = ((chunk % chunksX) * layout.ChunkSideCells) + (cell % layout.ChunkSideCells);
+                var row = ((chunk / chunksX) * layout.ChunkSideCells) + (cell / layout.ChunkSideCells);
+                values[cell] = ground[(row * layout.WidthCells) + column];
+            }
+
+            relief.Fill(chunk, values);
         }
 
         return relief;
@@ -135,28 +136,6 @@ public static class DugTrialShapes
         }
 
         return cells.ToImmutable();
-    }
-
-    private sealed class ReliefPublisher(int[] ground, TerrainHeightLayout layout, int chunkCount) : IStatePublisher
-    {
-        public string PublisherId => "trial.relief";
-
-        public void Publish(in PublishContext context, PublicationWriter writer)
-        {
-            var chunksX = layout.WidthCells / layout.ChunkSideCells;
-            var values = new int[layout.ChunkSideCells * layout.ChunkSideCells];
-            for (var chunk = 0; chunk < chunkCount; chunk++)
-            {
-                for (var cell = 0; cell < values.Length; cell++)
-                {
-                    var column = ((chunk % chunksX) * layout.ChunkSideCells) + (cell % layout.ChunkSideCells);
-                    var row = ((chunk / chunksX) * layout.ChunkSideCells) + (cell / layout.ChunkSideCells);
-                    values[cell] = ground[(row * layout.WidthCells) + column];
-                }
-
-                writer.AddChunk<int>(Relief, chunk, context.StepContext.Step, values);
-            }
-        }
     }
 }
 #endif
