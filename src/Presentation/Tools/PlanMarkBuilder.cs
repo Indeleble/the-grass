@@ -42,6 +42,7 @@ internal static class PlanMarkBuilder
         [RoadPlanReasons.UnfinishedRoad] = new("tools.reason.unfinished_road"),
         [RoadPlanReasons.RoadBeingReplaced] = new("tools.reason.road_being_replaced"),
         [RoadPlanReasons.OffMap] = new("tools.reason.off_map"),
+        [RoadPlanReasons.OnDitch] = new("tools.reason.on_ditch"),
         [FootbridgePlan.DeckClearance] = new("tools.reason.deck_clearance"),
         [FootbridgePlan.SpanOverRoad] = new("tools.reason.span_over_road"),
         [FootbridgePlan.PierOnRoad] = new("tools.reason.pier_on_road"),

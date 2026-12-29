@@ -68,4 +68,8 @@ public static class RoadPlanReasons
 
     /// <summary>Not buildable: the axis leaves the map. Parameter: zero.</summary>
     public const string OffMap = "off_map";
+
+    /// <summary>Not buildable: the road on the ground or the platform of one of its junctions takes a cell with a canal
+    /// on one of its faces. Only a footbridge crosses a ditch. Parameter: zero.</summary>
+    public const string OnDitch = "on_ditch";
 }

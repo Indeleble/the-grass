@@ -223,6 +223,7 @@ internal sealed partial class RoadPlanChecks
 
         reasons.AddRange(_junctions.ReasonsOf(section));
         reasons.AddRange(FootbridgeReasonsOf(section));
+        reasons.AddRange(DitchReasonsOf(section));
         reasons.AddRange(RoadPlanLimits.ReasonsOf(_asked, _plan, section, _rules));
         var reused = _reused[section].Select(road => road is not null).ToList();
         reasons.AddRange(_elevation.FaultsOf(section, _plan.Sections[section], topology, reused)
@@ -265,6 +266,24 @@ internal sealed partial class RoadPlanChecks
                     _plan.Sections[section].WidthMm),
                 _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]))
             .Select(ramp => ClassedReason.NotBuildable(RoadPlanReasons.RampTooSteep, ramp.FromMm, ramp.ToMm));
+
+    // A flat road asks terraforming nothing, so the columns a canal locks are looked at here (hydraulic works, rule 10).
+    // The platforms of its junctions reach past its strip.
+    private IEnumerable<ClassedReason> DitchReasonsOf(int section)
+    {
+        var source = StripSourceOf(section);
+        if (source.Pieces.Count == 0 || IsFootbridge(section))
+        {
+            return [];
+        }
+
+        var cells = RoadPlanSurface.Strip(_shape, source, (_, _) => 0).Select(target => target.Cell)
+            .Concat(_junctions.PlatformsOf(section).SelectMany(platform => platform.Cells));
+
+        return cells.Any(_terrain.IsColumnLocked)
+            ? [ClassedReason.NotBuildable(RoadPlanReasons.OnDitch, 0)]
+            : [];
+    }
 
     private bool IsOffTheMap(Mm2 point) =>
         point.X < 0 || point.Z < 0

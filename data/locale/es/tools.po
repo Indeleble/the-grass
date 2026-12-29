@@ -228,6 +228,10 @@ msgstr "El camino al que se une va a ser sustituido"
 msgid "tools.reason.off_map"
 msgstr "Sale del mapa"
 
+#. The road or its junction takes a cell that has a ditch on one side.
+msgid "tools.reason.on_ditch"
+msgstr "Pisa una acequia o su borde: solo una pasarela puede cruzarla"
+
 #. Footbridge: it passes too low over a road.
 msgid "tools.reason.deck_clearance"
 msgstr "No queda altura para pasar entre el camino y la pasarela"
