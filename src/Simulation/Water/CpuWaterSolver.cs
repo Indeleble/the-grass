@@ -152,6 +152,9 @@ public sealed class CpuWaterSolver : IWaterSolver
         _soil.Load(state);
         _current.CopyFrom(state);
 
+        // Nothing writes the channel flows yet (story 009): both states of a substep carry the same.
+        _next.CopyChannelsFrom(state);
+
         // The table comes with the state: the first input after a load sends every channel of the grid.
         _channels.Clear();
         _ditches.Clear();
@@ -350,10 +353,14 @@ public sealed class CpuWaterSolver : IWaterSolver
             if (edit.Channel is { } channel)
             {
                 _channels[edit.Face.Value] = channel;
+                _current.AddChannel(edit.Face);
+                _next.AddChannel(edit.Face);
             }
             else
             {
                 _channels.Remove(edit.Face.Value);
+                _current.RemoveChannel(edit.Face);
+                _next.RemoveChannel(edit.Face);
             }
 
             _ditches.UpdateFace(edit.Face);

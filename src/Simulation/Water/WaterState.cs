@@ -21,6 +21,12 @@ public sealed class WaterState
     // continue as the game it saved (ADR-0001 D16).
     private readonly int[] _remainders;
 
+    // The second flow of the faces with channel, sparse and in face order (ADR-0020 D9): empty without channels.
+    // Parallel arrays, as the float32 storage may only be in this type.
+    private int[] _channelFaces = [];
+    private float[] _channelFlows;
+    private int[] _channelRemainders = [];
+
     public WaterState(GridShape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
@@ -29,6 +35,9 @@ public sealed class WaterState
         _water = new int[shape.CellCount];
         _flows = new float[shape.FaceCount];
         _remainders = new int[shape.FaceCount];
+
+        // Not an empty array of the library: a generic call over float is outside the exemption.
+        _channelFlows = new float[ChannelCount];
     }
 
     internal int RemainderAt(FaceIndex face) => _remainders[face.Value];
@@ -62,6 +71,132 @@ public sealed class WaterState
         Array.Copy(source._water, _water, _water.Length);
         Array.Copy(source._flows, _flows, _flows.Length);
         Array.Copy(source._remainders, _remainders, _remainders.Length);
+        CopyChannelsFrom(source);
+    }
+
+    internal void CopyChannelsFrom(WaterState source)
+    {
+        ChannelCount = source.ChannelCount;
+        _channelFaces = source._channelFaces.AsSpan(0, ChannelCount).ToArray();
+        _channelFlows = new float[ChannelCount];
+        Array.Copy(source._channelFlows, _channelFlows, ChannelCount);
+        _channelRemainders = source._channelRemainders.AsSpan(0, ChannelCount).ToArray();
+    }
+
+    /// <summary>How many faces have a channel.</summary>
+    internal int ChannelCount { get; private set; }
+
+    /// <param name="position">From 0 to <see cref="ChannelCount"/>, in ascending order of face.</param>
+    internal FaceIndex ChannelFaceAt(int position)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)position, (uint)ChannelCount, nameof(position));
+
+        return new FaceIndex(_channelFaces[position]);
+    }
+
+    /// <summary>Gives the face a channel at rest; nothing changes if it already has one.</summary>
+    internal void AddChannel(FaceIndex face)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(face.Value, _flows.Length, nameof(face));
+        var found = FindChannel(face);
+        if (found >= 0)
+        {
+            return;
+        }
+
+        var at = ~found;
+        GrowChannels();
+        var after = ChannelCount - at;
+        Array.Copy(_channelFaces, at, _channelFaces, at + 1, after);
+        Array.Copy(_channelFlows, at, _channelFlows, at + 1, after);
+        Array.Copy(_channelRemainders, at, _channelRemainders, at + 1, after);
+        _channelFaces[at] = face.Value;
+        Array.Clear(_channelFlows, at, 1);
+        _channelRemainders[at] = 0;
+        ChannelCount++;
+    }
+
+    /// <summary>The row of the face has gone, and its flow with it.</summary>
+    internal void RemoveChannel(FaceIndex face)
+    {
+        var at = FindChannel(face);
+        if (at < 0)
+        {
+            return;
+        }
+
+        var after = ChannelCount - at - 1;
+        Array.Copy(_channelFaces, at + 1, _channelFaces, at, after);
+        Array.Copy(_channelFlows, at + 1, _channelFlows, at, after);
+        Array.Copy(_channelRemainders, at + 1, _channelRemainders, at, after);
+        ChannelCount--;
+    }
+
+    /// <summary>0 for a face without channel.</summary>
+    internal double ChannelFlowAt(FaceIndex face)
+    {
+        var at = FindChannel(face);
+
+        return at < 0 ? 0d : _channelFlows[at];
+    }
+
+    /// <exception cref="InvalidOperationException">The face has no channel.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A flow that does not fit in single precision.</exception>
+    internal void SetChannelFlow(FaceIndex face, double flow)
+    {
+        var at = ExistingChannel(face);
+        ThrowIfNotStorable(flow);
+
+        _channelFlows[at] = (float)flow;
+
+        // A still channel has one form in the hash and the save: never -0.
+        if ((double)_channelFlows[at] == 0)
+        {
+            Array.Clear(_channelFlows, at, 1);
+        }
+    }
+
+    internal int ChannelRemainderAt(FaceIndex face)
+    {
+        var at = FindChannel(face);
+
+        return at < 0 ? 0 : _channelRemainders[at];
+    }
+
+    /// <exception cref="InvalidOperationException">The face has no channel.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A remainder of 2³⁰ or more in absolute value.</exception>
+    internal void SetChannelRemainder(FaceIndex face, int remainder)
+    {
+        var at = ExistingChannel(face);
+        ThrowIfNotARemainder(remainder);
+        _channelRemainders[at] = remainder;
+    }
+
+    private int FindChannel(FaceIndex face) => Array.BinarySearch(_channelFaces, 0, ChannelCount, face.Value);
+
+    private int ExistingChannel(FaceIndex face)
+    {
+        var at = FindChannel(face);
+
+        return at >= 0 ? at : throw new InvalidOperationException($"Face {face.Value} has no channel.");
+    }
+
+    // Doubling, so that the whole table of a load goes in without copying it for every face.
+    private void GrowChannels()
+    {
+        if (ChannelCount < _channelFaces.Length)
+        {
+            return;
+        }
+
+        var capacity = Math.Max(1, _channelFaces.Length * 2);
+        Array.Resize(ref _channelFaces, capacity);
+
+        // By hand, through Array: Array.Resize or a local of float would be outside the exemption.
+        Array flows = _channelFlows;
+        _channelFlows = new float[capacity];
+        Array.Copy(flows, _channelFlows, ChannelCount);
+        Array.Resize(ref _channelRemainders, capacity);
     }
 
     public GridShape Shape { get; }
@@ -159,33 +294,6 @@ public sealed class WaterState
         }
     }
 
-    // Firmas para el rojo de la historia 008.
-#pragma warning disable CA1822
-    internal int ChannelCount => 0;
-
-    internal FaceIndex ChannelFaceAt(int position) => throw new NotImplementedException();
-
-    internal void AddChannel(FaceIndex face)
-    {
-    }
-
-    internal void RemoveChannel(FaceIndex face)
-    {
-    }
-
-    internal double ChannelFlowAt(FaceIndex face) => 0;
-
-    internal void SetChannelFlow(FaceIndex face, double flow)
-    {
-    }
-
-    internal int ChannelRemainderAt(FaceIndex face) => 0;
-
-    internal void SetChannelRemainder(FaceIndex face, int remainder)
-    {
-    }
-#pragma warning restore CA1822
-
     public int WaterAt(CellIndex cell)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, _water.Length, nameof(cell));
@@ -212,12 +320,17 @@ public sealed class WaterState
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(face.Value, _flows.Length, nameof(face));
 
-        // Written so that NaN fails it too.
+        ThrowIfNotStorable(flow);
+
+        _flows[face.Value] = (float)flow;
+    }
+
+    // Written so that NaN fails it too.
+    private static void ThrowIfNotStorable(double flow)
+    {
         if (!(Math.Abs(flow) <= MaxStorableFlow))
         {
             throw new ArgumentOutOfRangeException(nameof(flow), flow, "The flow does not fit in single precision.");
         }
-
-        _flows[face.Value] = (float)flow;
     }
 }
