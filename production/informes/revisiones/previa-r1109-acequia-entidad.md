@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-29 · **Revisor**: sesión r1111-revision-entidad (solo lectura, Opus) · **Diff**: `main...sesion/r1109-acequia-entidad` (`53ab74a77`..`b45146816`, 6 commits, 5 archivos de producción) · **Repaso**: `b45146816`..`9e2fd6be1` (2026-12-29)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 0 (aparte de los dos hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (vía corta, solo texto): hallazgos 7 y 8 cerrados en `204dae731`, leído el diff.
 
 ## Repaso (`9e2fd6be1`)
 Los seis hallazgos de la primera vuelta están **cerrados** y el código de la rama queda sin defectos conocidos. Quedan dos textos de fichas, aptos para la vía corta.
