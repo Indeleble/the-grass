@@ -41,6 +41,9 @@ El jugador las descubre y las combina con las herramientas que tiene, con muy po
 ### 6. Sin hitos ni victoria (2026-12-30): **a**, sin cambios
 Las metas son lo que el valle permite.
 
+### 7. Comida (2026-12-30): **b**, se estropea
+Según el alimento, con formas de conservarla.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
