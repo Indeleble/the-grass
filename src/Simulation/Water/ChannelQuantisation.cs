@@ -9,7 +9,7 @@ namespace TheGrass.Simulation.Water;
 /// </summary>
 /// <param name="WidthCm">Nominal width of its type; the opening does not change it.</param>
 /// <param name="BedUnits">Bed below the elevation of the face, in units of <see cref="Elevation"/>.</param>
-/// <param name="LengthCm">Its share of the length of the stroke.</param>
+/// <param name="LengthCm">Its share of the length of the stroke, or the minimum of data/ if that is longer.</param>
 /// <param name="OpeningPermille">How open it is, in thousandths; 0 is shut.</param>
 /// <param name="IsConduit">One of the two faces of a conduit under a wall.</param>
 public readonly record struct ChannelFace(
@@ -25,8 +25,9 @@ public readonly record struct ChannelEdit(FaceIndex Face, ChannelFace? Channel)
 /// <summary>The one quantisation of the channels for the twin and the GPU (ADR-0020 D3).</summary>
 public static class ChannelQuantisation
 {
-    // A unit conversion, not a design value.
+    // Unit conversions, not design values.
     private const int MmPerCm = 10;
+    private const int CmPerMetre = 100;
 
     /// <summary>The shortest length in mm that does not round to 0 cm.</summary>
     public const int MinLengthMm = MmPerCm / 2;
@@ -35,10 +36,17 @@ public static class ChannelQuantisation
     /// <paramref name="minLengthCm"/> taking that length (ADR-0020, note of 2026-12-29).</summary>
     /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm.</exception>
     public static ChannelFace Of(in FaceChannelRow row, int minLengthCm) =>
-        new(row.WidthCm, row.BedUnits, LengthCm(row.LengthMm), row.OpeningPermille, row.IsConduit);
+        new(
+            row.WidthCm,
+            row.BedUnits,
+            (ushort)Math.Max(LengthCm(row.LengthMm), minLengthCm),
+            row.OpeningPermille,
+            row.IsConduit);
 
     /// <summary>The shortest length a face has for the water, to the nearest cm, halves up.</summary>
-    public static int MinLengthCm(Ratio metres) => throw new NotImplementedException();
+    public static int MinLengthCm(Ratio metres) =>
+        (int)new Ratio(checked((2 * CmPerMetre * metres.Numerator) + metres.Denominator), checked(2 * metres.Denominator))
+            .FloorOf(1);
 
     /// <summary>To the nearest cm, halves up: at most 0.5 cm away.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm: the flow of the face would
