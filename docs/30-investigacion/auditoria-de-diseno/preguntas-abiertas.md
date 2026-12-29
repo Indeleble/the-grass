@@ -50,6 +50,9 @@ Salva el primer año, se extiende sola por lo seco y un nopalar grande y único 
 ### 9. Variedad entre partidas (2026-12-30): **c**
 Valles con carácter y clima elegibles, sin narradores ni eventos inyectados.
 
+### 10. Señales físicas (2026-12-30): **a**, sí
+Una lista por amenaza de qué rastro deja, siempre de algo ya ocurrido.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
