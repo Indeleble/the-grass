@@ -20,7 +20,7 @@ public class DugFieldUploadPumpTests
     private static readonly GridShape Shape = new(MapSide, MapSide, ChunkSide);
 
     // A replica with every cell at height zero: a shape whose bottom is zero holds wherever it goes.
-    private readonly DugField _field = new(new DugFieldSettings(500, 6_000), Layout, new MirrorLayer<int>(new LayerId(1), Chunks));
+    private readonly DugField _field = new(new DugFieldSettings(500, 6_000, BankSlopeRatio: 1, ToeInsetMm: 300), Layout, new MirrorLayer<int>(new LayerId(1), Chunks));
     private readonly RecordingDugTarget _target = new();
 
     [Fact]

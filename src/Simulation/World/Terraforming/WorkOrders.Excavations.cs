@@ -9,22 +9,31 @@ namespace TheGrass.Simulation.World.Terraforming;
 // What is published of what has been dug (terraforming, "the shape of what is dug").
 public sealed partial class WorkOrders
 {
-    // Raised when a cut of what was asked for is finished, which is all that adds dug cells. Derived: not state.
+    // Raised when a cut of what was asked for or a fill is finished, which is all that adds dug or filled cells.
+    // Derived: not state.
     internal long DugRevision { get; private set; }
 
     /// <summary>What has been dug to publish, order by order by ascending id: the orders that show their shapes and,
-    /// after the first of them, those without a shape that have dug, since they void the earlier ones where they did.
-    /// </summary>
+    /// after the first of them, those without a shape that have dug or filled, since that voids the earlier ones where
+    /// they did.</summary>
     internal ImmutableArray<PublishedExcavation> ExcavationsToPublish()
     {
         var published = ImmutableArray.CreateBuilder<PublishedExcavation>();
         foreach (var row in _table.LiveRows)
         {
             var shows = ShowsShapes(row);
-            var cells = shows || (published.Count > 0 && HasDug(row)) ? DugCellsOf(row) : [];
-            if (shows || !cells.IsEmpty)
+            if (!shows && published.Count == 0)
             {
-                published.Add(new PublishedExcavation(_table.IdAt(row).Value, shows ? _shapes[row] : [], cells));
+                continue;
+            }
+
+            var (dug, filled) = MovedCellsOf(row);
+            if (shows || !dug.IsEmpty || !filled.IsEmpty)
+            {
+                published.Add(new PublishedExcavation(_table.IdAt(row).Value, shows ? _shapes[row] : [], dug)
+                {
+                    Filled = filled,
+                });
             }
         }
 
@@ -32,7 +41,7 @@ public sealed partial class WorkOrders
     }
 
     /// <summary>Whether the orders that show their shapes are still those published; without allocating. The cells
-    /// they have dug are told by <see cref="DugRevision"/>.</summary>
+    /// they have dug and filled are told by <see cref="DugRevision"/>.</summary>
     internal bool StillPublishesExcavations(ImmutableArray<PublishedExcavation> published)
     {
         var at = 0;
@@ -86,17 +95,24 @@ public sealed partial class WorkOrders
         return false;
     }
 
-    // Kept so that a cut costs what its order has dug and not all that has ever been dug.
-    private ImmutableArray<CellIndex> DugCellsOf(int row) =>
-        _dugCells[row].IsDefault ? _dugCells[row] = GatherDugCells(row) : _dugCells[row];
+    // A fill raises the ground back whether it was asked for or closes a cancelled order.
+    private static bool IsFill(in Segment segment) =>
+        segment is { Task: SegmentTask.Fill, State: SegmentState.Finished };
 
-    private ImmutableArray<CellIndex> GatherDugCells(int row)
+    private static bool IsDugOrFill(in Segment segment) => IsDug(segment) || IsFill(segment);
+
+    // Kept so that a cut costs what its order has moved and not all that has ever been moved.
+    private MovedCells MovedCellsOf(int row) =>
+        _movedCells[row].Dug.IsDefault ? _movedCells[row] = GatherMovedCells(row) : _movedCells[row];
+
+    private MovedCells GatherMovedCells(int row)
     {
-        var cells = new SortedSet<int>();
+        SortedSet<int> dug = [], filled = [];
         foreach (var id in Segments.Of(_table.IdAt(row)))
         {
             Segments.TryGet(id, out var segment);
-            if (!IsDug(segment))
+            var cells = IsDug(segment) ? dug : IsFill(segment) ? filled : null;
+            if (cells is null)
             {
                 continue;
             }
@@ -107,6 +123,12 @@ public sealed partial class WorkOrders
             }
         }
 
-        return [.. cells.Select(cell => new CellIndex(cell))];
+        return new MovedCells(Indices(dug), Indices(filled));
     }
+
+    private static ImmutableArray<CellIndex> Indices(SortedSet<int> cells) =>
+        [.. cells.Select(cell => new CellIndex(cell))];
+
+    // Both are default together.
+    private readonly record struct MovedCells(ImmutableArray<CellIndex> Dug, ImmutableArray<CellIndex> Filled);
 }

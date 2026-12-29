@@ -22,12 +22,10 @@ public sealed record TerrainBuildSource(TerrainHeightLayout Layout, MirrorLayer<
 /// <summary>What the ground needs to draw what has been dug, from data/game/terrain_view/ (suavizado 006).</summary>
 /// <param name="TilesResidentMax">Most tiles kept on the graphics card at once: the layers of the array.</param>
 /// <param name="Field">The sizes of the field, the same the <see cref="DugField"/> is made with.</param>
-/// <param name="BankSlopeRatio">How much the bank rises for each unit it runs.</param>
-/// <param name="ToeInsetMm">How far inside the drawn edge the bank starts.</param>
 /// <param name="RayStepsMax">Most steps one pixel takes down to the bank or the bottom.</param>
 /// <param name="Colour">The colour of the bank and of the bottom.</param>
 public sealed record TerrainDugSource(
-    int TilesResidentMax, DugFieldSettings Field, double BankSlopeRatio, int ToeInsetMm, int RayStepsMax, PaintColour Colour)
+    int TilesResidentMax, DugFieldSettings Field, int RayStepsMax, PaintColour Colour)
 {
     public static TerrainDugSource From(DugView view)
     {
@@ -35,9 +33,7 @@ public sealed record TerrainDugSource(
         var colour = view.GroundColour;
         return new TerrainDugSource(
             view.TilesResidentMax,
-            new DugFieldSettings(view.FieldCellMm, view.FieldMarginMm),
-            view.BankSlopeRatio,
-            view.ToeInsetMm,
+            new DugFieldSettings(view.FieldCellMm, view.FieldMarginMm, view.BankSlopeRatio, view.ToeInsetMm),
             view.RayStepsMax,
             new PaintColour(colour.Red, colour.Green, colour.Blue));
     }

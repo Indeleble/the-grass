@@ -1,30 +1,30 @@
 using System;
 using System.Collections.Generic;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.View;
 
 /// <summary>The sizes of the field of what has been dug (the chunk and the cell come from the map).</summary>
-public readonly record struct DugFieldSettings(int SampleMm, int MarginMm);
+/// <param name="SampleMm">Between two samples.</param>
+/// <param name="MarginMm">How far from the drawn edge the field keeps its distance.</param>
+/// <param name="BankSlopeRatio">How much the bank rises for each unit it runs.</param>
+/// <param name="ToeInsetMm">How far inside the drawn edge the bank starts.</param>
+public readonly record struct DugFieldSettings(int SampleMm, int MarginMm, double BankSlopeRatio, int ToeInsetMm);
 
 /// <summary>
 /// The signed distance to the drawn edge of what has been dug over one chunk, and the level of its bottom. The samples
 /// lie on the corners, edges included, so that two neighbouring tiles repeat on their border the same distances, and
 /// the same bottoms wherever a shape comes within the margin. Elsewhere each tile has its own filling bottom, which
 /// does not show: the distance there is the whole margin, where nothing is drawn.
+/// Where shapes meet, a sample is of the one that leaves the ground lowest, bank and toe included.
 /// </summary>
 public sealed class DugFieldTile
 {
     private readonly float[] _distances;
     private readonly int[] _bottoms;
-    private readonly bool[] _reached;
 
-    private DugFieldTile(int samplesPerSide, int marginMm)
-    {
-        SamplesPerSide = samplesPerSide;
-        var samples = samplesPerSide * samplesPerSide;
-        (_distances, _bottoms, _reached) = (new float[samples], new int[samples], new bool[samples]);
-        Array.Fill(_distances, marginMm);
-    }
+    internal DugFieldTile(int samplesPerSide, float[] distances, int[] bottoms) =>
+        (SamplesPerSide, _distances, _bottoms) = (samplesPerSide, distances, bottoms);
 
     public int SamplesPerSide { get; }
 
@@ -35,23 +35,24 @@ public sealed class DugFieldTile
     public int BottomUnits(int sampleX, int sampleZ) => _bottoms[(sampleZ * SamplesPerSide) + sampleX];
 
     /// <returns>The tile, or null when no shape that holds comes within the margin of the chunk.</returns>
-    internal static DugFieldTile? Generate(in DugChunk chunk, IReadOnlyList<DugShape> shapes, DugCells cells)
+    /// <param name="ruling">Working room, kept by the caller so that each tile does not ask for it again.</param>
+    internal static DugFieldTile? Generate(
+        in DugChunk chunk, IReadOnlyList<DugShape> shapes, DugCells cells, DugRuling ruling)
     {
-        DugFieldTile? tile = null;
+        ruling.Clear();
+        var ringed = chunk.WithRing();
         foreach (var shape in shapes)
         {
             for (var chord = 0; chord < shape.ChordCount; chord++)
             {
-                AddChord(ref tile, shape, chord, in chunk, cells);
+                Offer(ruling, shape, chord, in ringed, cells);
             }
         }
 
-        tile?.Settle(chunk.MarginMm);
-        return tile;
+        return ruling.ToTile();
     }
 
-    private static void AddChord(
-        ref DugFieldTile? tile, DugShape shape, int chord, in DugChunk chunk, DugCells cells)
+    private static void Offer(DugRuling ruling, DugShape shape, int chord, in DugChunk chunk, DugCells cells)
     {
         var (from, to) = shape.Chord(chord);
         var reach = (long)Math.Ceiling(shape.RadiusMm) + chunk.MarginMm;
@@ -70,53 +71,145 @@ public sealed class DugFieldTile
                 var distance = shape.SignedDistanceMm(chord, atX, atZ);
                 if (distance < chunk.MarginMm && cells.HoldsAt(shape, atX, atZ))
                 {
-                    tile ??= new DugFieldTile(chunk.PerSide, chunk.MarginMm);
-                    tile.Offer((z * chunk.PerSide) + x, (float)distance, shape.BottomUnits);
+                    ruling.Take((z * chunk.PerSide) + x, (float)distance, shape.BottomUnits);
                 }
             }
         }
     }
+}
 
-    // Inside several shapes the lowest bottom rules; outside all of them, the nearest edge. Neither depends on the
+/// <summary>
+/// Which shape rules in each sample of a chunk, and in a ring of samples around it: what a sample of the border gives
+/// depends on the ones beyond, and the two tiles that share it have to agree.
+/// </summary>
+internal sealed class DugRuling
+{
+    private readonly int _perSide;
+    private readonly int _marginMm;
+    private readonly DugBank _bank;
+    private readonly float[] _distances;
+    private readonly int[] _bottoms;
+    private readonly bool[] _reached;
+    private bool _hasSeveralBottoms;
+
+    /// <param name="perSide">The samples of a side of the chunk, without the ring.</param>
+    public DugRuling(int perSide, DugFieldSettings settings)
+    {
+        (_perSide, _marginMm, _bank) = (perSide + 2, settings.MarginMm, DugBank.Of(settings));
+        var samples = _perSide * _perSide;
+        (_distances, _bottoms, _reached) = (new float[samples], new int[samples], new bool[samples]);
+    }
+
+    public void Clear()
+    {
+        Array.Clear(_reached);
+        _hasSeveralBottoms = false;
+    }
+
+    // The lowest ground rules; with the same, the lowest bottom, and then the furthest inside. None of it depends on the
     // order of the shapes.
-    private void Offer(int sample, float distance, int bottom)
+    public void Take(int sample, float distance, int bottom)
     {
-        var (best, bestBottom) = (_distances[sample], _bottoms[sample]);
-        var isInside = distance <= 0;
-        var wins = !_reached[sample]
-            || (isInside != (best <= 0)
-                ? isInside
-                : isInside
-                    ? bottom < bestBottom || (bottom == bestBottom && distance < best)
-                    : distance < best || (distance == best && bottom < bestBottom));
-        if (wins)
+        if (_reached[sample])
         {
-            (_distances[sample], _bottoms[sample], _reached[sample]) = (distance, bottom, true);
-        }
-    }
-
-    // A sample that nothing reaches takes the highest bottom of the tile, so that the interpolation towards it never
-    // digs deeper than its neighbours.
-    private void Settle(int marginMm)
-    {
-        var highest = int.MinValue;
-        for (var i = 0; i < _distances.Length; i++)
-        {
-            _distances[i] = Math.Max(_distances[i], -marginMm);
-            if (_reached[i])
+            var best = (_bank.HeightUnits(_distances[sample], _bottoms[sample]), _bottoms[sample], _distances[sample]);
+            if ((_bank.HeightUnits(distance, bottom), bottom, distance).CompareTo(best) >= 0)
             {
-                highest = Math.Max(highest, _bottoms[i]);
+                return;
             }
         }
 
-        for (var i = 0; i < _bottoms.Length; i++)
+        (_distances[sample], _bottoms[sample], _reached[sample]) = (distance, bottom, true);
+    }
+
+    /// <returns>Without the ring; null when nothing reaches the chunk itself.</returns>
+    public DugFieldTile? ToTile()
+    {
+        if (HighestBottom() is not { } highest)
         {
-            if (!_reached[i])
+            return null;
+        }
+
+        var side = _perSide - 2;
+        var (distances, bottoms) = (new float[side * side], new int[side * side]);
+        for (var i = 0; i < distances.Length; i++)
+        {
+            var sample = ((i / side) + 1) * _perSide + (i % side) + 1;
+
+            // A sample that nothing reaches takes the highest bottom of the tile, so that the interpolation towards it
+            // never digs deeper than its neighbours.
+            (distances[i], bottoms[i]) = _reached[sample] ? (DrawnDistance(sample), _bottoms[sample]) : (_marginMm, highest);
+        }
+
+        return new DugFieldTile(side, distances, bottoms);
+    }
+
+    private int? HighestBottom()
+    {
+        int? highest = null;
+        int? lowest = null;
+        for (var sample = 0; sample < _reached.Length; sample++)
+        {
+            if (!_reached[sample])
             {
-                _bottoms[i] = highest;
+                continue;
+            }
+
+            lowest = Math.Min(lowest ?? int.MaxValue, _bottoms[sample]);
+            _hasSeveralBottoms |= _bottoms[sample] != lowest;
+            var (x, z) = (sample % _perSide, sample / _perSide);
+            if (x > 0 && z > 0 && x < _perSide - 1 && z < _perSide - 1)
+            {
+                highest = Math.Max(highest ?? int.MinValue, _bottoms[sample]);
             }
         }
+
+        return highest;
     }
+
+    // What is drawn between samples mixes their distances and their bottoms apart. Between two of different bottoms, one
+    // far inside its shape would hide the bank of the other and leave a groove: there the distance goes no further inside
+    // than the toe, from which the ground is flat all the same.
+    private float DrawnDistance(int sample)
+    {
+        var distance = Math.Max(_distances[sample], -_marginMm);
+
+        return _hasSeveralBottoms && distance < -_bank.ToeInsetMm && HasAnotherBottomBeside(sample)
+            ? -_bank.ToeInsetMm
+            : distance;
+    }
+
+    // Only for a sample inside the ring.
+    private bool HasAnotherBottomBeside(int sample)
+    {
+        for (var row = sample - _perSide; row <= sample + _perSide; row += _perSide)
+        {
+            for (var beside = row - 1; beside <= row + 1; beside++)
+            {
+                if (_reached[beside] && _bottoms[beside] != _bottoms[sample])
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+/// <summary>How the ground rises from the toe of a bank, in the units of the relief.</summary>
+/// <param name="ToeInsetMm">How far inside the drawn edge the bank starts.</param>
+/// <param name="UnitsPerMm">What it rises for each millimetre it runs.</param>
+internal readonly record struct DugBank(int ToeInsetMm, double UnitsPerMm)
+{
+    // A universal unit conversion, not a design value.
+    private const double UnitsPerMmOfHeight = Elevation.UnitsPerMetre / 1_000.0;
+
+    public static DugBank Of(DugFieldSettings settings) =>
+        new(settings.ToeInsetMm, settings.BankSlopeRatio * UnitsPerMmOfHeight);
+
+    public double HeightUnits(double distanceMm, int bottomUnits) =>
+        bottomUnits + (Math.Max(0, distanceMm + ToeInsetMm) * UnitsPerMm);
 }
 
 /// <summary>Where the samples of one chunk lie on the map.</summary>
@@ -127,6 +220,9 @@ internal readonly record struct DugChunk(long WestMm, long NorthMm, int PerSide,
     public int MarginMm => Settings.MarginMm;
 
     public RoadFieldSquare Square => new(WestMm, NorthMm, (long)(PerSide - 1) * SampleMm);
+
+    /// <summary>With one more sample on every side.</summary>
+    public DugChunk WithRing() => new(WestMm - SampleMm, NorthMm - SampleMm, PerSide + 2, Settings);
 
     /// <returns>The samples between two positions of one axis; the last is before the first when there are none.</returns>
     public (int First, int Last) SamplesBetween(long min, long max, long origin) => (

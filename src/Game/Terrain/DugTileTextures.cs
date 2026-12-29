@@ -32,8 +32,8 @@ public sealed class DugTileTextures : FieldTileTextures
         Set(material, "dug_chunk_side_m", _chunkSideMm / MillimetresPerMetre);
         Set(material, "dug_sample_m", _dug.Field.SampleMm / MillimetresPerMetre);
         Set(material, "dug_margin_m", _dug.Field.MarginMm / MillimetresPerMetre);
-        Set(material, "dug_bank_slope", _dug.BankSlopeRatio);
-        Set(material, "dug_toe_m", _dug.ToeInsetMm / MillimetresPerMetre);
+        Set(material, "dug_bank_slope", _dug.Field.BankSlopeRatio);
+        Set(material, "dug_toe_m", _dug.Field.ToeInsetMm / MillimetresPerMetre);
         Set(material, "dug_ray_steps_max", _dug.RayStepsMax);
         Set(material, "dug_colour", Color.Color8(colour.Red, colour.Green, colour.Blue));
     }

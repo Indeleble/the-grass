@@ -178,6 +178,45 @@ public sealed class ExcavationPublicationTests
         Assert.Equal([new CellIndex(1), new CellIndex(2)], Assert.Single(Publish().Excavations).Cells);
     }
 
+    // Story 011: the view needs to know where the ground has been filled back.
+    [Fact]
+    public void Publish_GivesTheCellsTheirOrderHasFilled()
+    {
+        DigOut([1, 2], Shape(1));
+        var order = _orders.Create([Fill(2), Fill(1)]);
+        Start(order);
+        var before = Publish();
+
+        Finish(_orders.Segments.Of(order)[0]);
+        var half = Publish();
+        Finish(_orders.Segments.Of(order)[1]);
+
+        Assert.Single(before.Excavations);
+        Assert.Equal(2, half.Excavations.Length);
+        Assert.Equal([new CellIndex(2)], half.Excavations[1].Filled);
+        var all = Publish().Excavations[1];
+        Assert.Equal([new CellIndex(1), new CellIndex(2)], all.Filled);
+        Assert.Empty(all.Cells);
+    }
+
+    [Fact]
+    public void Publish_GivesTheCellsAClosingFillHasFilled()
+    {
+        var order = _orders.Create([Cut(1), Cut(2)], shapes: [Shape(1)]);
+        var (done, left) = (_orders.Segments.Of(order)[0], _orders.Segments.Of(order)[1]);
+        Start(order);
+        Finish(done);
+        Assert.True(_orders.TryMove(left, SegmentState.Cancelled));
+        Assert.True(_orders.TryMove(order, WorkOrderState.Closing));
+        Finish(_orders.AddClosingSegment(order, Fill(1)));
+        Assert.True(_orders.TryMove(order, WorkOrderState.Cancelled));
+
+        var published = Assert.Single(Publish().Excavations);
+
+        Assert.Equal([new CellIndex(1)], published.Cells);
+        Assert.Equal([new CellIndex(1)], published.Filled);
+    }
+
     // Dug, filled in and dug again along the same line and to the same bottom: the first shape must not come back.
     [Fact]
     public void Publish_ACellDugAgain_LeavesOnlyTheLaterShapeValid()

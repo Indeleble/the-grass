@@ -52,7 +52,7 @@ public class UndugGroundTests
         var palette = new SubstratePalette(
             ["soil", "dug"],
             new Dictionary<string, PaintColour> { ["soil"] = SoilColour, ["dug"] = DugColour });
-        _field = new DugField(new DugFieldSettings(500, 6_000), Layout, _relief);
+        _field = new DugField(new DugFieldSettings(500, 6_000, BankSlopeRatio: 1, ToeInsetMm: 300), Layout, _relief);
         _sources = new UndugSources(_relief, substrate, palette, greenery);
         _undug = new UndugGround(_field, _sources, Layout, Radius, chunksPerUpdate: Shape.ChunkCount);
         _mirror.ChunkApplied += _field.OnChunkApplied;

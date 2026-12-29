@@ -48,7 +48,11 @@ public sealed class PublishedWorkOrder
 /// <param name="Shapes">As drawn; empty if the order was given none, as that of a road.</param>
 /// <param name="Cells">Those of its finished cuts, closing ones apart; ascending.</param>
 public sealed record PublishedExcavation(
-    long Order, ImmutableArray<ExcavationShape> Shapes, ImmutableArray<CellIndex> Cells);
+    long Order, ImmutableArray<ExcavationShape> Shapes, ImmutableArray<CellIndex> Cells)
+{
+    /// <summary>Those of its finished fills, closing ones too; ascending.</summary>
+    public ImmutableArray<CellIndex> Filled { get; init; } = [];
+}
 
 /// <param name="Cells">Ascending.</param>
 /// <param name="FreeRoomCm3">Its capacity less everything it holds, set aside or not.</param>
@@ -93,7 +97,9 @@ public sealed class PublishedEarthworks : SharedSnapshot, ISurplusForecast
     /// <summary>What has been dug with a shape, order by order by ascending id; ended orders stay. An order
     /// cancelled without having dug is not here, so entries may also leave from the middle. A shape holds in a cell
     /// that is still at its bottom, unless the cells of a later entry have it: then only the shapes from the last
-    /// entry that has the cell onwards hold.</summary>
+    /// entry that has the cell onwards hold. It also holds where the ground is below its bottom and another shape
+    /// holds, if an entry no later than its own cut the cell that far down and no entry from that one onwards has
+    /// filled it.</summary>
     public ImmutableArray<PublishedExcavation> Excavations { get; init; } = [];
 
     /// <summary>The stockpiles, then the storages, that have a cell in the footprint.</summary>

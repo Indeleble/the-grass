@@ -19,6 +19,7 @@ internal sealed class DugShape
     private readonly double _totalMm;
     private readonly Bevel?[] _bevels;
     private readonly HashSet<int> _band;
+    private readonly CellBox _box;
 
     public DugShape(long order, in ExcavationShape shape, GridShape grid)
     {
@@ -44,6 +45,7 @@ internal sealed class DugShape
 
         Cells = [.. StrokeBand.Cells(_axis, shape.WidthMm, grid).Select(cell => cell.Value)];
         _band = [.. Cells];
+        _box = CellBox.Of(Cells, grid.WidthCells);
         Holds = new bool[Cells.Length];
     }
 
@@ -62,6 +64,9 @@ internal sealed class DugShape
     public int ChordCount => _lengths.Length;
 
     public (Mm2 From, Mm2 To) Chord(int chord) => (_axis[chord], _axis[chord + 1]);
+
+    /// <summary>False only when the bands have no cell in common.</summary>
+    public bool MayShareCellsWith(DugShape other) => _box.Overlaps(other._box);
 
     public bool IsInBand(int cell) => _band.Contains(cell);
 
@@ -173,6 +178,26 @@ internal sealed class DugShape
         }
 
         return [.. sampled];
+    }
+
+    // The columns and rows a band spans; with no cells it overlaps nothing.
+    private readonly record struct CellBox(int West, int East, int North, int South)
+    {
+        public static CellBox Of(int[] cells, int widthCells)
+        {
+            var box = new CellBox(int.MaxValue, int.MinValue, int.MaxValue, int.MinValue);
+            foreach (var cell in cells)
+            {
+                var (column, row) = (cell % widthCells, cell / widthCells);
+                box = new CellBox(
+                    Math.Min(box.West, column), Math.Max(box.East, column), Math.Min(box.North, row), Math.Max(box.South, row));
+            }
+
+            return box;
+        }
+
+        public bool Overlaps(in CellBox other) =>
+            West <= other.East && other.West <= East && North <= other.South && other.North <= South;
     }
 
     // The straight outer side of a bend: its vertex, the outward unit normal and how far from the vertex it lies.

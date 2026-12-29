@@ -33,8 +33,8 @@ public sealed class EarthworksPublisher(
             && _orders.StillPublishesExcavations(_current.Excavations);
         if (_current is null || !hasSameExcavations || !IsStillTrue(_current, stockpileRows, storageRows))
         {
-            // What has been dug is copied again only when a cut is finished or an order starts or stops showing its
-            // shapes, which may happen anywhere in the list.
+            // What has been dug is copied again only when a cut or a fill is finished or an order starts or stops
+            // showing its shapes, which may happen anywhere in the list.
             var excavations = hasSameExcavations ? _current!.Excavations : _orders.ExcavationsToPublish();
             _dugRevision = _orders.DugRevision;
 

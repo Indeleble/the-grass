@@ -39,7 +39,7 @@ public class DugFieldTests
     {
         _registry = Registry(_grid.Publish);
         _mirror = new ViewMirror(_relief);
-        _field = new DugField(new DugFieldSettings(SampleMm, MarginMm), Layout, _relief);
+        _field = new DugField(new DugFieldSettings(SampleMm, MarginMm, BankSlopeRatio: 1, ToeInsetMm: 300), Layout, _relief);
         _mirror.ChunkApplied += _field.OnChunkApplied;
         for (var row = 0; row < MapSide; row++)
         {
@@ -256,6 +256,25 @@ public class DugFieldTests
 
         Assert.Empty(changed);
         Assert.Equal(0, allocated);
+    }
+
+    // Each cut that ends brings a new list: what it costs must not grow with all that has ever been dug.
+    [Fact]
+    public void Take_WithManyOrdersDug_AllocatesFarLessThanTheirCells()
+    {
+        const int BytesPerCellMax = 20;
+        var orders = Enumerable.Range(0, 14)
+            .Select(i => Entry(i + 1, Trench(Bottom, 8_000, (10_000, 8_000 + (i * 8_000)), (110_000, 8_000 + (i * 8_000)))))
+            .ToArray();
+        Excavate(orders);
+        _field.Take([.. orders]);
+        ImmutableArray<PublishedExcavation> published = [.. orders];
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _field.Take(published);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.InRange(allocated, 0, BytesPerCellMax * orders.Sum(order => (long)order.Cells.Length));
     }
 
     [Fact]

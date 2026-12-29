@@ -729,8 +729,12 @@ const float DUG_LIP_MIN_M = 0.02;
 const int DUG_BISECTIONS = 6;
 // Most a step advances over the map: half a cell, so that a ray cannot jump over the narrowest block left undug.
 const float DUG_ADVANCE_MAX_M = 1.0;
+// Steeper than this many times the bank, the field is jumping and not climbing: between samples of a shape that holds, or
+// of two that meet, the ground rises by the bank at most along each axis, so the root of 2 along both.
+const float DUG_WALL_BANKS = 2.0;
 
-// Distance, bottom and the gradient of the distance; the margin where there is no tile.
+// Distance, bottom and how the drawn ground rises along x and z: with the bottom, which changes where two shapes meet, and
+// from the toe up also with the distance. The margin where there is no tile.
 vec4 dug_field(vec2 world) {
  vec4 none = vec4(dug_margin_m, 0.0, 0.0, 0.0);
  if (dug_chunk_side_m <= 0.0) {
@@ -752,8 +756,11 @@ vec4 dug_field(vec2 world) {
  vec2 s01 = texelFetch(dug_layers, ivec3(corner + ivec2(0, 1), layer), 0).rg;
  vec2 s11 = texelFetch(dug_layers, ivec3(corner + ivec2(1, 1), layer), 0).rg;
  vec2 value = mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
- vec2 gradient = vec2(mix(s10.x - s00.x, s11.x - s01.x, f.y), mix(s01.x - s00.x, s11.x - s10.x, f.x)) / dug_sample_m;
- return vec4(value, gradient);
+ vec2 along_x = mix(s10 - s00, s11 - s01, f.y);
+ vec2 along_z = mix(s01 - s00, s11 - s10, f.x);
+ float bank = value.x > -dug_toe_m ? dug_bank_slope : 0.0;
+ vec2 rise = (vec2(along_x.x, along_z.x) * bank + vec2(along_x.y, along_z.y)) / dug_sample_m;
+ return vec4(value, rise);
 }
 
 bool dug_reaches(vec4 field) {
@@ -770,10 +777,11 @@ float dug_floor(vec4 field, float land) {
  return min(dug_height(field), land);
 }
 
-// How far the ray can go from a point `gap` above the ground without passing through it. The bank is no steeper than its
-// slope, so gap / (fall + slopes x advance) is safe; over the flat bottom the drawn shape does not rise before the toe, so a
-// grazing ray takes longer steps there. None is longer than DUG_ADVANCE_MAX_M, as the ground also rises where the shape
-// stops holding, which the distance does not tell.
+// How far the ray can go from a point `gap` above the ground. Along one shape it never passes through: the bank is no
+// steeper than its slope, so gap / (fall + slopes x advance) is safe, and the flat bottom does not rise before the toe, so a
+// grazing ray takes longer steps there. Where the bottom changes between two shapes, or a shape stops holding, the ground
+// can rise sooner than this tells: the ray may end below it, and dug_paint then goes back to where it crossed. Hence no
+// step is longer than DUG_ADVANCE_MAX_M.
 float dug_step(vec4 field, float gap, float closing, vec3 ray) {
  float advance = max(length(ray.xz), DUG_FALL_MIN);
  float longest = DUG_ADVANCE_MAX_M / advance;
@@ -795,6 +803,11 @@ vec3 dug_wall_normal(vec2 world, float land, vec2 land_slope) {
  dug_floor(dug_field(world + x), land + turn.x) - dug_floor(dug_field(world - x), land - turn.x),
  dug_floor(dug_field(world + z), land + turn.y) - dug_floor(dug_field(world - z), land - turn.y));
  return normalize(vec3(-rise.x, 2.0 * dug_sample_m, -rise.y));
+}
+
+// A wall is told by the field at the point, never by how the ray came to it: its slope would then change with the camera.
+bool dug_is_wall(vec4 field) {
+ return !dug_reaches(field) || length(field.zw) > DUG_WALL_BANKS * dug_bank_slope;
 }
 
 // True where the pixel is dug: then `seen` enters as the point of the uploaded ground and leaves as the point seen, with
@@ -820,9 +833,8 @@ bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, inout
  gap = at.y - dug_floor(field, lid + dot(land_slope, at.xz - start));
  }
 
- // Past the ground: the field jumps where a shape stops holding or passes its margin, and there stands a wall.
- bool jumped = gap < -DUG_HIT_M;
- if (jumped) {
+ // Past the ground, at a wall or where the bottom changes: back to where the ray crossed it.
+ if (gap < -DUG_HIT_M) {
  for (int i = 0; i < DUG_BISECTIONS; i++) {
  vec3 middle = 0.5 * (above + at);
  vec4 there = dug_field(middle.xz);
@@ -838,12 +850,9 @@ bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, inout
 
  seen = at;
  float land_here = lid + dot(land_slope, at.xz - start);
- vec3 dug_normal = vec3(0.0, 1.0, 0.0);
- if (jumped) {
- dug_normal = dug_wall_normal(at.xz, land_here, land_slope);
- } else if (field.x > -dug_toe_m) {
- dug_normal = normalize(vec3(-field.z * dug_bank_slope, 1.0, -field.w * dug_bank_slope));
- }
+ vec3 dug_normal = dug_is_wall(field)
+ ? dug_wall_normal(at.xz, land_here, land_slope)
+ : normalize(vec3(-field.z, 1.0, -field.w));
  // One pixel of soft lip: what is seen at the height of the land is still land.
  float cover = clamp((land_here - at.y) / max(pixel_m, DUG_LIP_MIN_M), 0.0, 1.0);
  normal = normalize(mix(land_normal, dug_normal, cover));

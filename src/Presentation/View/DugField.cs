@@ -9,8 +9,9 @@ namespace TheGrass.Presentation.View;
 
 /// <summary>
 /// The field of what has been dug, by tiles of one chunk. A shape holds in a cell while its ground is at the bottom of
-/// the shape; if the cell is among those a later order dug, the earlier shapes do not hold there. It remakes a tile
-/// only when what holds near it changes.
+/// the shape; if the cell is among those a later order dug, the earlier shapes do not hold there. It also holds where a
+/// deeper shape does, if the cell had been cut down to it and has not been filled since, once its own works have come up
+/// to that cell: at a crossing both are drawn whole. It remakes a tile only when what holds near it changes.
 /// </summary>
 public sealed class DugField
 {
@@ -21,9 +22,10 @@ public sealed class DugField
     private readonly DugCells _cells;
     private readonly int _chunkSideMm;
     private readonly Dictionary<int, DugFieldTile> _tiles = [];
-    private readonly Dictionary<int, long> _lastOrderOfCell = [];
+    private readonly DugHistory _history;
     private readonly HashSet<int> _changedGround = [];
     private readonly SortedSet<int> _stale = [];
+    private readonly DugRuling _ruling;
     private ImmutableArray<PublishedExcavation> _taken = [];
     private Dictionary<(long Order, int Index), DugShape> _shapes = [];
 
@@ -33,6 +35,7 @@ public sealed class DugField
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.SampleMm, nameof(settings));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.MarginMm, nameof(settings));
         (_settings, _layout, _relief) = (settings, layout, relief);
+        _history = new DugHistory(layout, relief);
         _grid = new GridShape(layout.WidthCells, layout.HeightCells, layout.ChunkSideCells);
 
         // A universal unit conversion, not a design value.
@@ -43,6 +46,8 @@ public sealed class DugField
         {
             throw new ArgumentException($"A chunk of {_chunkSideMm} mm is not whole samples of {settings.SampleMm} mm.");
         }
+
+        _ruling = new DugRuling(SamplesPerSide, settings);
     }
 
     /// <summary>Takes what has been dug; the publisher shares the same array while nothing changes.</summary>
@@ -56,15 +61,21 @@ public sealed class DugField
         var before = _shapes;
         var previous = _taken.ToDictionary(entry => entry.Order, entry => entry.Shapes);
         (_taken, _shapes) = (excavations, []);
-        // Every cell first: a shape is judged against the orders that come after its own too.
-        ListLastOrders(excavations);
         foreach (var entry in excavations)
         {
             var isKept = previous.TryGetValue(entry.Order, out var shapes) && shapes == entry.Shapes;
             for (var i = 0; i < entry.Shapes.Length; i++)
             {
-                Add((entry.Order, i), isKept ? before[(entry.Order, i)] : null, entry);
+                var key = (entry.Order, i);
+                _shapes.Add(key, isKept ? before[key] : new DugShape(entry.Order, entry.Shapes[i], _grid));
             }
+        }
+
+        // Every shape and cell first: a shape is judged against the other ones and the orders after its own too.
+        _history.Take(excavations, _shapes.Values);
+        foreach (var shape in _shapes.Values)
+        {
+            Judge(shape, onlyChunks: null);
         }
 
         foreach (var (key, shape) in before)
@@ -72,18 +83,6 @@ public sealed class DugField
             if (!_shapes.TryGetValue(key, out var now) || now != shape)
             {
                 MarkHeld(shape);
-            }
-        }
-    }
-
-    private void ListLastOrders(ImmutableArray<PublishedExcavation> excavations)
-    {
-        _lastOrderOfCell.Clear();
-        foreach (var entry in excavations)
-        {
-            foreach (var cell in entry.Cells)
-            {
-                _lastOrderOfCell[cell.Value] = entry.Order;
             }
         }
     }
@@ -129,6 +128,9 @@ public sealed class DugField
         return changed;
     }
 
+    // With both edges.
+    private int SamplesPerSide => (_chunkSideMm / _settings.SampleMm) + 1;
+
     /// <summary>What has been dug, as last taken.</summary>
     internal ImmutableArray<PublishedExcavation> Taken => _taken;
 
@@ -138,7 +140,7 @@ public sealed class DugField
     /// </summary>
     internal bool Covers(int cell)
     {
-        if (!_lastOrderOfCell.TryGetValue(cell, out var last))
+        if (_history.LastOrderOf(cell) is not { } last)
         {
             return false;
         }
@@ -180,13 +182,6 @@ public sealed class DugField
         return false;
     }
 
-    private void Add((long Order, int Index) key, DugShape? known, PublishedExcavation entry)
-    {
-        var shape = known ?? new DugShape(entry.Order, entry.Shapes[key.Index], _grid);
-        _shapes.Add(key, shape);
-        Judge(shape, onlyChunks: null);
-    }
-
     // Says again in which cells of its band a shape holds, and marks the tiles around those that change.
     private void Judge(DugShape shape, HashSet<int>? onlyChunks)
     {
@@ -194,20 +189,30 @@ public sealed class DugField
         {
             var cell = shape.Cells[i];
             var (column, row) = (cell % _layout.WidthCells, cell / _layout.WidthCells);
-            var chunk = _layout.ChunkOf(column, row);
-            if (onlyChunks is not null && !onlyChunks.Contains(chunk))
+            if (onlyChunks is not null && !IsInOrNear(onlyChunks, column, row))
             {
                 continue;
             }
 
-            var holds = _relief.Chunk(chunk)[_layout.IndexInChunk(column, row)] == shape.BottomUnits
-                && (!_lastOrderOfCell.TryGetValue(cell, out var last) || shape.Order >= last);
+            var holds = _history.Holds(shape, cell);
             if (holds != shape.Holds[i])
             {
                 shape.Holds[i] = holds;
                 MarkAround(column, row);
             }
         }
+    }
+
+    // Whether a shape holds in a cell depends on the ground of the ones around it too. Their square is no wider than a
+    // chunk, so its corners are in all the chunks it touches.
+    private bool IsInOrNear(HashSet<int> chunks, int column, int row)
+    {
+        const int Reach = DugHistory.ReachCells;
+        var (west, east) = (Math.Max(0, column - Reach), Math.Min(_layout.WidthCells - 1, column + Reach));
+        var (north, south) = (Math.Max(0, row - Reach), Math.Min(_layout.HeightCells - 1, row + Reach));
+
+        return chunks.Contains(_layout.ChunkOf(west, north)) || chunks.Contains(_layout.ChunkOf(east, north))
+            || chunks.Contains(_layout.ChunkOf(west, south)) || chunks.Contains(_layout.ChunkOf(east, south));
     }
 
     private void MarkHeld(DugShape shape)
@@ -221,10 +226,10 @@ public sealed class DugField
         }
     }
 
-    // A sample follows a cell of the band at most the margin and two cells away (see DugCells).
+    // A sample follows a cell of the band at most the margin and two cells away (see DugCells), and the ones beside it.
     private void MarkAround(int column, int row)
     {
-        var reach = _settings.MarginMm + (2 * _cells.CellMm);
+        var reach = _settings.MarginMm + (2 * _cells.CellMm) + _settings.SampleMm;
         var (west, east) = ChunksOf(column, reach, _layout.WidthCells);
         var (north, south) = ChunksOf(row, reach, _layout.HeightCells);
         for (var z = north; z <= south; z++)
@@ -250,8 +255,8 @@ public sealed class DugField
         var chunksX = _layout.WidthCells / _layout.ChunkSideCells;
         var chunk = new DugChunk(
             (long)(chunkIndex % chunksX) * _chunkSideMm, (long)(chunkIndex / chunksX) * _chunkSideMm,
-            (_chunkSideMm / _settings.SampleMm) + 1, _settings);
-        var tile = DugFieldTile.Generate(in chunk, [.. _shapes.Values], _cells);
+            SamplesPerSide, _settings);
+        var tile = DugFieldTile.Generate(in chunk, [.. _shapes.Values], _cells, _ruling);
         if (tile is null)
         {
             return _tiles.Remove(chunkIndex);
