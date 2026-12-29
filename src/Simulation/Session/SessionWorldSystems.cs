@@ -8,7 +8,7 @@ namespace TheGrass.Simulation.Session;
 
 /// <summary>
 /// The systems of the land of one game, mounted one on the other (story montaje-041): the water, terraforming, the
-/// roads and the vegetation. It only connects.
+/// roads, the ditches and the vegetation. It only connects.
 /// </summary>
 internal sealed class SessionWorldSystems
 {
@@ -28,6 +28,9 @@ internal sealed class SessionWorldSystems
             RoadFootprints.Target = Roads.Footprints;
         }
 
+        // After the roads: no ditch is dug through them.
+        Ditches = SessionDitches.Mount(game, states, Terraforming, Roads);
+
         // Last: what is free for the grass is what the others leave.
         Vegetation = SessionVegetation.Mount(
             game,
@@ -45,12 +48,14 @@ internal sealed class SessionWorldSystems
 
     public SessionRoads Roads { get; }
 
+    public SessionDitches Ditches { get; }
+
     public SessionVegetation Vegetation { get; }
 
     /// <summary>What goes into the hash and the save, but for terraforming, whose states come with <see
     /// cref="SessionStates.Hashed"/>.</summary>
     public IReadOnlyList<IHashableState> States =>
-        [Water.Processes.State, .. Roads.States, .. Vegetation.States];
+        [Water.Processes.State, .. Roads.States, .. Ditches.States, .. Vegetation.States];
 
     public static SessionWorldSystems Mount(SessionBase game, SessionWorldStates states) => new(game, states);
 
