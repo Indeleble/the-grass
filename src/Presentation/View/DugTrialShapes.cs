@@ -35,6 +35,12 @@ public static class DugTrialShapes
         return field;
     }
 
+    /// <summary>The made-up irrigation ditches of the trial (story obras-hidraulicas 017e).</summary>
+    public static IReadOnlyList<PublishedDitch> Ditches(Func<Mm2, int> groundUnitsAt) => throw new NotImplementedException();
+
+    /// <summary>Ditches side by side, to fill the screen for the GPU meter.</summary>
+    public static IReadOnlyList<PublishedDitch> DenseDitches(Func<Mm2, int> groundUnitsAt) => throw new NotImplementedException();
+
     private static MirrorLayer<int> ReliefOf(int[] ground, TerrainHeightLayout layout, int chunkCount)
     {
         var relief = new MirrorLayer<int>(new LayerId(1), chunkCount);
