@@ -1,5 +1,5 @@
 # Épica: Obras hidráulicas
-> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **Historias**: 19 y 1 prototipo (001-017, 012a y 015a)
+> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **MVP**: sí (decisión del usuario, 2026-12-29: las acequias completas entran en el MVP) · **Historias**: 19 y 1 prototipo (001-017, 012a y 015a)
 > **Especificación**: `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (aprobado) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-20 (sesión r437, permiso del usuario del 2026-12-20) por el hueco H5 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: hidrología dice «Fuera de esta épica: canales de cara, conductos y compuertas (ADR-0020, D1–D6; obras hidráulicas)» y esa épica no existía.
 
@@ -66,7 +66,7 @@ Una fila por decisión, condición o spike que alimenta la épica. Las fichas de
 | AA | Aspecto del canal sobre terreno de casillas que no baja, sin dientes de sierra: historia 017 (y 013 si el veredicto pide la cadena de celdas) | Usuario, 2026-12-23 | [aspecto-acequia](../../prototypes/aspecto-acequia/README.md) | Antes de la 017 |
 
 ## Disparador que la reactiva
-`[PREGUNTA: aplicada la recomendada: después del primer hito visible (D129, agua y tiempo) y con la gemela de hidrología cerrada; antes de lanzarla, la principal decide con el usuario]` Antes de la primera historia: la historia de cableado mínimo (registro en la raíz, SimCli y soak corto; práctica 4 de épica).
+Reactivada el 2026-12-29 por decisión del usuario (MVP): tras ver `docs/30-investigacion/zanjas-estrechas-2026-12-29.md`, elige las acequias completas. Antes de la primera historia: la historia de cableado mínimo (registro en la raíz, SimCli y soak corto; práctica 4 de épica).
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` Capa de la épica: Núcleo.
