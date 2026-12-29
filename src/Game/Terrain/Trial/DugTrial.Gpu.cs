@@ -116,7 +116,8 @@ public sealed partial class DugTrial
             {
                 SetDitches(off);
                 _sun.ShadowEnabled = !off;
-            }));
+            }
+            ));
         }
 
         return parts;
