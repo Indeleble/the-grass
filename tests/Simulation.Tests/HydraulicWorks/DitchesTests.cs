@@ -183,6 +183,43 @@ public sealed class DitchesTests
         AssertCorrupt(ditches, id, face);
     }
 
+    // Far beyond the map, so that a vertex of the arc does not fit a position.
+    [Fact]
+    public void Load_AnArcBeyondEveryPosition_FailsNamingTheDitch() =>
+        AssertUnreadable(new Mm2(int.MaxValue, 0), new Mm2(int.MaxValue, 2_000_000), 900_000, 3, 1_000, 0);
+
+    [Theory]
+    [InlineData(long.MinValue, -1, 0)]
+    [InlineData(3, 0, 0)]
+    [InlineData(-3, 1_000, 0)]
+    [InlineData(3, 1_000, 200)]
+    public void Load_AWrongSlopeOrState_FailsNamingTheDitch(long numerator, long denominator, byte state) =>
+        AssertUnreadable(new Mm2(1_000, 5_000), new Mm2(21_000, 5_000), 0, numerator, denominator, state);
+
+    private void AssertUnreadable(
+        Mm2 start, Mm2 end, int sagittaMm, long numerator, long denominator, byte state)
+    {
+        var saved = SavableStateRoundTrip.Written(writer =>
+        {
+            // The next id, one row with id 1, and its type as the first of a list of one.
+            writer.Write(2L);
+            writer.WriteCount(1);
+            writer.Write(1L);
+            writer.WriteCount(1);
+            writer.Write(Narrow);
+            writer.Write(0);
+            StrokeState.Write(writer, Line(start, end, sagittaMm));
+            writer.Write(numerator);
+            writer.Write(denominator);
+            writer.WriteCount(0);
+            writer.Write(state);
+        });
+
+        var error = Assert.Throws<InvalidDataException>(
+            () => SavableStateRoundTrip.Load(Empty(), saved, 1, Context()));
+        Assert.Contains("ditch 1 ", error.Message, StringComparison.Ordinal);
+    }
+
     private void AssertCorrupt(Ditches saved, DitchId id, FaceIndex face)
     {
         var error = Assert.Throws<InvalidDataException>(() => Loaded(saved, Context()));
