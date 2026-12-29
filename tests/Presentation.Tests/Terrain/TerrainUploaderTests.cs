@@ -129,5 +129,18 @@ public sealed class TerrainUploaderTests : IDisposable
         }
 
         public void CommitDugTiles() => Calls.Add("dug commit");
+
+        public IDugFieldTarget Ditches { get; } = new SilentDitches();
+    }
+
+    private sealed class SilentDitches : IDugFieldTarget
+    {
+        public bool WriteDugTile(int chunkIndex, DugFieldTile tile) => true;
+
+        public bool RemoveDugTile(int chunkIndex) => true;
+
+        public void CommitDugTiles()
+        {
+        }
     }
 }
