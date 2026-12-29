@@ -32,25 +32,29 @@ public sealed partial class DugTrial
         ("low", new Vector3(20, 6, 62), new Vector3(90, 0, 62), true),
     ];
 
+    // With --dug-ditches: ditches every 4 m over the whole screen, and the framing at 150 m of the rest of them.
+    private static readonly (string Name, Vector3 Eye, Vector3 Target, bool IsDug)[] GpuDitchViews =
+    [
+        ("150 m, ditches", new Vector3(450, 106, 176), new Vector3(450, 0, 70), true),
+        ("dense ditches at 40 m", new Vector3(450, 34, 100), new Vector3(450, 1, 70), true),
+        ("dense ditches at 10 m", new Vector3(450, 10, 84), new Vector3(450, 1, 70), true),
+        ("dense ditches, low", new Vector3(402, 4, 68), new Vector3(450, 1, 70), true),
+    ];
+
     private static bool HasArgument(string argument) => OS.GetCmdlineUserArgs().Contains(argument);
 
     private async Task MeasureGpu()
     {
         SetUpGpuWindow();
         var ground = _view.SurfaceMaterial;
-        var shader = ground.Get("shader_override").As<Shader>();
         var chunkSide = ground.Call("get_shader_param", "dug_chunk_side_m");
-        var parts = new (string Name, Action<bool> Set)[]
-        {
-            ("everything", _ => { }),
-            ("without carving", off => ground.Call("set_shader_param", "dug_chunk_side_m", off ? 0.0f : chunkSide)),
-            ("without writing depth", off => ground.Set("shader_override", off ? WithoutDepth(shader) : shader)),
-        };
+        var parts = Parts(ground, chunkSide);
+        var views = HasArgument(DitchesArgument) ? [.. GpuViews, .. GpuDitchViews] : GpuViews;
 
         var medians = new Dictionary<(string View, string Part), List<double>>();
         for (var pass = 1; pass <= GpuPasses; pass++)
         {
-            foreach (var view in GpuViews)
+            foreach (var view in views)
             {
                 _camera.Position = view.Eye;
                 _camera.LookAt(view.Target);
@@ -87,6 +91,25 @@ public sealed partial class DugTrial
         }
 
         GetTree().Quit();
+    }
+
+    // Each part of the ground that can be left out: true leaves it out and false puts it back.
+    private static List<(string Name, Action<bool> Set)> Parts(GodotObject ground, Variant chunkSide)
+    {
+        var shader = ground.Get("shader_override").As<Shader>();
+        List<(string Name, Action<bool> Set)> parts =
+        [
+            ("everything", _ => { }),
+            ("without carving", off => ground.Call("set_shader_param", "dug_chunk_side_m", off ? 0.0f : chunkSide)),
+            ("without writing depth", off => ground.Set("shader_override", off ? WithoutDepth(shader) : shader)),
+        ];
+        if (HasArgument(DitchesArgument))
+        {
+            var ditchSide = ground.Call("get_shader_param", "ditch_chunk_side_m");
+            parts.Add(("without ditches", off => ground.Call("set_shader_param", "ditch_chunk_side_m", off ? 0.0f : ditchSide)));
+        }
+
+        return parts;
     }
 
     private void SetUpGpuWindow()

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terraforming;
@@ -35,11 +36,112 @@ public static class DugTrialShapes
         return field;
     }
 
-    /// <summary>The made-up irrigation ditches of the trial (story obras-hidraulicas 017e).</summary>
-    public static IReadOnlyList<PublishedDitch> Ditches(Func<Mm2, int> groundUnitsAt) => throw new NotImplementedException();
+    /// <summary>
+    /// The made-up irrigation ditches of the trial (story obras-hidraulicas 017e), of 0.5 and 1 m: straight at 0, 20 and
+    /// 45 degrees, arcs of 2, 5 and 20 m of radius, a T, a Y and a cross, two into the trench of 2 m that runs from
+    /// (40, 100) to (80, 120), and some over a slope and over broken ground.
+    /// </summary>
+    /// <param name="groundUnitsAt">The height of the ground, which the bed of each face follows.</param>
+    public static IReadOnlyList<PublishedDitch> Ditches(Func<Mm2, int> groundUnitsAt)
+    {
+        (int Width, Mm2[] Trace)[] drawn =
+        [
+            (500, Line(280_000, 30_000, 310_000, 30_000)),
+            (1_000, Line(280_000, 34_000, 310_000, 34_000)),
+            (500, Line(280_000, 40_000, 308_200, 50_260)),
+            (1_000, Line(280_000, 44_000, 308_200, 54_260)),
+            (500, Line(280_000, 58_000, 300_000, 78_000)),
+            (1_000, Line(284_000, 58_000, 304_000, 78_000)),
+            (500, Arc(320_000, 30_000, 2_000, 180, 180)),
+            (1_000, Arc(327_000, 30_000, 2_000, 180, 180)),
+            (500, Arc(339_000, 32_000, 5_000, 180, 180)),
+            (1_000, Arc(353_000, 32_000, 5_000, 180, 180)),
+            (500, Arc(318_000, 70_000, 20_000, 270, 90)),
+            (1_000, Arc(312_000, 76_000, 20_000, 270, 90)),
+            // A T: the branch ends on the trace of the other one.
+            (1_000, Line(350_000, 60_000, 370_000, 60_000)),
+            (500, Line(360_000, 60_000, 360_000, 70_000)),
+            // A Y: three ends at one point.
+            (500, Line(352_000, 80_000, 360_000, 88_000)),
+            (1_000, Line(368_000, 80_000, 360_000, 88_000)),
+            (1_000, Line(360_000, 88_000, 360_000, 100_000)),
+            (1_000, Line(376_000, 70_000, 396_000, 70_000)),
+            (500, Line(386_000, 60_000, 386_000, 80_000)),
+            // Into the trench of 2 m, ending on its axis.
+            (500, Line(50_000, 90_000, 50_000, 105_550)),
+            (1_000, Line(62_000, 90_000, 62_000, 111_550)),
+            // Along the hillside and up it.
+            (500, Line(270_000, 142_000, 330_000, 142_000)),
+            (1_000, Line(270_000, 137_000, 330_000, 137_000)),
+            (1_000, Line(350_000, 122_000, 360_000, 160_000)),
+            (500, Line(366_000, 122_000, 376_000, 160_000)),
+            // Over the broken ground of the scene.
+            (1_000, Line(275_000, 175_000, 325_000, 188_000)),
+            (500, Line(275_000, 190_000, 325_000, 176_000)),
+        ];
 
-    /// <summary>Ditches side by side, to fill the screen for the GPU meter.</summary>
-    public static IReadOnlyList<PublishedDitch> DenseDitches(Func<Mm2, int> groundUnitsAt) => throw new NotImplementedException();
+        return [.. drawn.Select((ditch, at) => Ditch(at + 1, ditch.Width, ditch.Trace, groundUnitsAt))];
+    }
+
+    /// <summary>Ditches side by side every 4 m, to fill the screen for the GPU meter.</summary>
+    /// <param name="groundUnitsAt">As in <see cref="Ditches"/>.</param>
+    public static IReadOnlyList<PublishedDitch> DenseDitches(Func<Mm2, int> groundUnitsAt) =>
+    [
+        .. Enumerable.Range(0, 25).Select(row => Ditch(
+            1_000 + row, row % 2 == 0 ? 500 : 1_000,
+            Line(400_000, 20_000 + (row * 4_000), 500_000, 20_000 + (row * 4_000)), groundUnitsAt)),
+    ];
+
+    private static Mm2[] Line(int fromX, int fromZ, int toX, int toZ) => [new(fromX, fromZ), new(toX, toZ)];
+
+    // Chords of about half a metre; 0 degrees is east and 90 south.
+    private static Mm2[] Arc(int x, int z, int radiusMm, int startDegrees, int sweepDegrees)
+    {
+        var chords = Math.Max(1, (int)Math.Ceiling(radiusMm * sweepDegrees * Math.PI / 180 / 500));
+        var trace = new Mm2[chords + 1];
+        for (var i = 0; i <= chords; i++)
+        {
+            var angle = (startDegrees + (sweepDegrees * (double)i / chords)) * Math.PI / 180;
+            trace[i] = new Mm2(
+                x + (int)Math.Round(radiusMm * Math.Cos(angle)), z + (int)Math.Round(radiusMm * Math.Sin(angle)));
+        }
+
+        return trace;
+    }
+
+    // Faces of about a cell, each 0.3 m under the ground at its middle, as the types of data/ dig them.
+    private static PublishedDitch Ditch(long id, int widthMm, Mm2[] trace, Func<Mm2, int> groundUnitsAt)
+    {
+        var lengths = trace.Zip(trace.Skip(1), LengthMm).ToArray();
+        var total = lengths.Sum();
+        var faces = new PublishedDitchFace[Math.Max(1, (int)Math.Round(total / 2_000))];
+        var faceMm = total / faces.Length;
+        for (var face = 0; face < faces.Length; face++)
+        {
+            var middle = PointAlong(trace, lengths, (face + 0.5) * faceMm);
+            faces[face] = new PublishedDitchFace((int)Math.Round(faceMm), groundUnitsAt(middle) - 3_000);
+        }
+
+        return new PublishedDitch(id, 0, widthMm, trace, faces, []);
+    }
+
+    private static double LengthMm(Mm2 from, Mm2 to) =>
+        Math.Sqrt(Math.Pow(to.X - (double)from.X, 2) + Math.Pow(to.Z - (double)from.Z, 2));
+
+    private static Mm2 PointAlong(Mm2[] trace, double[] lengths, double alongMm)
+    {
+        var chord = 0;
+        while (chord < lengths.Length - 1 && alongMm > lengths[chord])
+        {
+            alongMm -= lengths[chord];
+            chord++;
+        }
+
+        var part = alongMm / lengths[chord];
+        var (from, to) = (trace[chord], trace[chord + 1]);
+        return new Mm2(
+            (int)Math.Round(double.Lerp(from.X, to.X, part)), (int)Math.Round(double.Lerp(from.Z, to.Z, part)));
+    }
 
     private static MirrorLayer<int> ReliefOf(int[] ground, TerrainHeightLayout layout, int chunkCount)
     {
