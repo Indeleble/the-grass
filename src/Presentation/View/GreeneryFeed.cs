@@ -40,6 +40,9 @@ public sealed class GreeneryFeed
         _scheduler = new UploadScheduler(limits, layout);
     }
 
+    /// <summary>What is drawn instead of the replica; none draws it as it is.</summary>
+    public IDrawnGround? Drawn { get; init; }
+
     /// <summary>Whether any chunk still waits to go up.</summary>
     public bool HasPendingWork => _scheduler.DirtyCount > 0;
 

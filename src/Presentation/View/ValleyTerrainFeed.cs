@@ -14,6 +14,9 @@ public interface ITerrainDraw
     /// <summary>Sends the capped batch of one frame.</summary>
     /// <returns>How many chunks went up.</returns>
     int UploadFrame(in UploadFocus focus);
+
+    /// <summary>Queues a chunk to go up again, with the caps of the others, though the replica has not changed.</summary>
+    void Redraw(int chunk);
 }
 
 /// <summary>Who else, besides the drawn terrain, takes what the valley takes. Each one is optional.</summary>
@@ -26,6 +29,8 @@ public readonly record struct ValleyConsumers
     public BuiltWalls? Walls { get; init; }
 
     public GreeneryFeed? Greenery { get; init; }
+
+    public ValleyDug? Dug { get; init; }
 }
 
 /// <summary>

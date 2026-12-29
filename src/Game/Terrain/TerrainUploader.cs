@@ -46,6 +46,9 @@ public sealed class TerrainUploader : IDisposable
     /// <returns>How many chunks went up.</returns>
     public int UploadFrame(in UploadFocus focus) => _pump.UploadFrame(in focus, _view);
 
+    /// <summary>Queues a chunk to go up again, though the replica has not changed.</summary>
+    public void Redraw(int chunk) => _pump.OnChunkApplied(_source.Relief.Id, chunk);
+
     public void Dispose() => _mirror.ChunkApplied -= _pump.OnChunkApplied;
 
     private static UploadLayout UploadLayoutOf(TerrainBuildSource source)

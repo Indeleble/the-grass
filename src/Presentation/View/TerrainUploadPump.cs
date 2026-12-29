@@ -48,6 +48,9 @@ public sealed class TerrainUploadPump
         _chunkColours = new PaintColour[ChunkDeltaSet.ValuesPerChunk];
     }
 
+    /// <summary>What is drawn instead of the replica; none draws it as it is.</summary>
+    public IDrawnGround? Drawn { get; init; }
+
     /// <summary>The handler of <see cref="ViewMirror.ChunkApplied"/>; chunks of other layers are not the pump's.</summary>
     public void OnChunkApplied(LayerId layer, int chunkIndex)
     {

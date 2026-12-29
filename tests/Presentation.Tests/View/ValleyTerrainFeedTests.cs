@@ -192,6 +192,8 @@ public class ValleyTerrainFeedTests
             log.Add("frame");
             return 0;
         }
+
+        public void Redraw(int chunk) => log.Add($"redraw {chunk}");
     }
 
     private sealed class CountingView(ISimulationView inner) : ISimulationView

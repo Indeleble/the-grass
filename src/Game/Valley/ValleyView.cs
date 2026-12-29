@@ -369,5 +369,7 @@ public partial class ValleyView : Node3D
         public void UploadSnapshot() => uploader.UploadSnapshot();
 
         public int UploadFrame(in UploadFocus focus) => isHeld() ? 0 : uploader.UploadFrame(in focus);
+
+        public void Redraw(int chunk) => uploader.Redraw(chunk);
     }
 }
