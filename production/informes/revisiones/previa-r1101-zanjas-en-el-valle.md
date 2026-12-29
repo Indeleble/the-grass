@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-29 · **Revisor**: sesión r1102-revision-valle (solo lectura, Opus) · **Diff**: `main...sesion/r1101-zanjas-en-el-valle` (`c86f41d4a`..`31044883a`) · **Repasos**: 2026-12-29, `31044883a`..`97e991e7b` y `97e991e7b`..`072393b02`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (vía corta, solo texto): hallazgo 6 cerrado citando el resto en la fila S8 de la épica; el enlace desde la ficha se añade al integrar.
 
 Tras el segundo repaso: el 5 y los tres del especialista están arreglados y **el código no tiene defectos abiertos**. Queda el 6 (menor), solo de texto: dar destino al resto que la ficha 007b deja en «Pendientes». Es también la deuda. Cabe en la vía corta: lo puede cerrar la principal sin otra sesión.
 
