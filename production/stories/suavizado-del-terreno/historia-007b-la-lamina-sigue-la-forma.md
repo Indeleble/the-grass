@@ -34,9 +34,10 @@ Sombreador y presentación pura: se verifica con captura (`production/informes/e
 - Dentro del borde dibujado la profundidad es la del suelo dibujado; fuera, o con las celdas bajo el fondo (río), la mayor de las dos, con transición de 0,5 m en el borde y 0,25 m en el fondo. Valores técnicos en el sombreador. [PREGUNTA: aplicada la recomendada]
 
 ## Pendientes
+- Las capturas 11-13 son de una escena de prueba desechable (terreno, lámina y sombreadores del juego, roca y agua puestas a mano), no de una partida.
 - Revisión de las capturas por el usuario.
 - La zanja seca pegada a agua sin abrir no se ha visto en el juego: el arreglo está solo revisado por lectura.
-- La GPU de la lámina no se ha medido aparte; la medida de la 007 con agua (≤ 1,74 ms la escena entera) es anterior a los arreglos, que bajan las lecturas por píxel de 9 a 4.
+- La GPU de la lámina no se ha medido aparte; la medida de la 007 con agua (≤ 1,74 ms la escena entera) es anterior a los arreglos, que cambian las lecturas: 5 por píxel junto a una zanja, y más en el talud sin agua alrededor y en los vértices secos cercanos a una tesela.
 
 ## Revisión de código
 `godot-shaders-specialist`, solo lectura, sobre `30c960f3c`; arreglos en `fc9fdb329`.
@@ -44,4 +45,5 @@ Sombreador y presentación pura: se verifica con captura (`production/informes/e
 - Medio, el alcance de 9 celdas rompía la garantía de `shore_reach_cells`: arreglado (4 celdas, las de la profundidad).
 - Medio, línea de color en el borde dibujado y en la boca del río: arreglado (mezcla en lugar de conmutar).
 - Menor, `ShareDug` copiaba un valor nulo sin avisar: arreglado (lanza). Se copia una sola vez, válido porque el terreno se construye una vez.
-Falta la revisión independiente previa a integrar.
+Revisión independiente `previa-r1101-zanjas-en-el-valle.md` (2026-12-29), falta su repaso:
+- Medio, en roca el agua no llegaba al borde dibujado: arreglado. En el talud, sin agua en las 4 celdas de alrededor, el píxel toma el nivel de la zanja a su pie, y los vértices cercanos a una tesela buscan agua hasta esa distancia. No se usa el anillo más que proponía la revisión: con 5 m de hondo, el máximo de la herramienta, no llega. Capturas 11 y 12 (antes arriba, después abajo) y 13 (la zanja seca de al lado sigue seca).

@@ -49,7 +49,7 @@ No se ha medido en la GPU mínima.
 
 ## Pendientes
 - Revisión de las capturas por el usuario. Qué mirar: borde recto de la zanja, color del agua, cruce y relleno.
-- Cruce de dos zanjas de distinta profundidad: la segunda deja sin excavar unos 8 m² a los lados de la primera (aviso «Tramo sin excavar»). Lo decide la simulación, no el dibujo. [PREGUNTA: aplicada la recomendada: no se toca aquí; la principal decide si es un defecto]
+- Cruce de dos zanjas de distinta profundidad: la segunda deja sin excavar unos 8 m² a los lados de la primera (aviso «Tramo sin excavar»). El corte que se ve lo cierra el dibujo, no la simulación, que no deja ningún tapón: el campo toma por talud de la primera zanja lo que ya bajó su talud. Lo arregla la historia 013 (`historia-013-el-cruce-con-talud-no-se-cierra.md`, en `main`).
 - Al rellenar un tramo con agua quedan charcos en sus bordes. Salen igual con el recorte apagado (captura 10): vienen del agua por celdas.
 - Volver a cavar sobre un relleno: sin jugar.
 
@@ -59,4 +59,8 @@ No se ha medido en la GPU mínima.
 - El suelo relleno desde los lados solo se dibuja en los chunks cuya tesela está en la tarjeta; sin sitio para la tesela, se ve el suelo real. [PREGUNTA: aplicada la recomendada]
 
 ## Revisión de código
-Sesión propia más `godot-shaders-specialist` (solo lectura), sobre `30c960f3c`; arreglos hasta `468995ae1`. Los hallazgos de sombreadores son de la 007b y están en su ficha. En el terreno, el paso del campo a `dug_field.gdshaderinc` no cambia el comportamiento. Falta la revisión independiente previa a integrar.
+Sesión propia más `godot-shaders-specialist` (solo lectura), sobre `30c960f3c`; arreglos hasta `468995ae1`. Los hallazgos de sombreadores son de la 007b y están en su ficha. En el terreno, el paso del campo a `dug_field.gdshaderinc` no cambia el comportamiento. Revisión independiente `previa-r1101-zanjas-en-el-valle.md` (2026-12-29): 4 hallazgos, arreglados; falta su repaso.
+- Medio, sin zanjas cada cambio de hierba costaba 40 ms: `UndugGround` recorre ahora lo excavado o relleno y mira si hay cambios alrededor. Test antes: `Frame_WithNothingDugAndTheGrassChangedEverywhere_ReservesNothing` (`Expected: 0 · Actual: 808`); `Frame_WithTheGrassChangedEverywhere_…` guarda lo que sí se rehace.
+- Menor, nadie comprobaba que la hierba vuelva a subir: `Feed_…_RedrawsTheGroundAndItsGrass`; con la línea quitada falla (`Expected: [0] · Actual: []`).
+- Menor, el corte del cruce se atribuía a la simulación: corregido en «Pendientes».
+- Medio, el agua en roca: en la ficha 007b.
