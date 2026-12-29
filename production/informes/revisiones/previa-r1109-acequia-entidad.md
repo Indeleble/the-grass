@@ -20,7 +20,7 @@ Los seis hallazgos de la primera vuelta están **cerrados** y el código de la r
 | 5. Ficha | Cerrado. `comprobar-historia.ps1 -Rama` pasa |
 | 6. `SessionLoad.cs` | Cerrado. En la lista de la 006 y con criterio |
 
-Hallazgos abiertos:
+Detalle de los últimos hallazgos:
 7. **[MENOR, ficha de la 005] Falta rechazar la pendiente negativa y las soleras fijadas.**
    - **Dónde**: ficha 005, criterio 2 (lista de rechazos).
    - **Qué pasa**: el comando lleva los dos datos. Con pendiente negativa lanzan `DitchBed` y `Ditches.Add`; con cualquier solera fijada, `DitchBed.cs:63` lanza `NotSupportedException`. La ficha no pide comprobarlos antes.
