@@ -135,6 +135,53 @@ public sealed class ChannelFlowTests
         AssertBalance(canal);
     }
 
+    // A chunk that has gone still is not looked at again on its own: the new channel has to wake it.
+    [Fact]
+    public void AChannelDugUnderAFilmInAStillChunk_LetsItOut()
+    {
+        const int water = 60;
+        var parameters = WaterTestValley.Parameters with { MinFlowDepthMetres = new(2, 1_000) };
+        using var canal = new ChannelTestSolver(
+            new GridShape(16, 16, 4),
+            (_, _) => Ground,
+            (x, z) => x == 2 && z == 2 ? water / (double)Metre : 0,
+            parameters);
+        canal.Run(3, 8);
+        Assert.Equal(water, canal.WaterAt(2, 2));
+        Assert.Empty(canal.Solver.ActiveChunkList());
+
+        canal.Step(8, ChannelTestSolver.Edits([canal.Channel(canal.East(2, 2), Sill)]));
+
+        Assert.True(canal.WaterAt(3, 2) > 0);
+        AssertBalance(canal);
+    }
+
+    // The last substep before the chunk goes still leaves a film, and the flow that made it: nobody computes that face
+    // again, so it has to be put at rest.
+    [Fact]
+    public void AChannelWhoseChunkGoesStill_IsLeftAtRest()
+    {
+        // In a ditch of 1 m², 21 units are just above a film of 80 units of depth.
+        var parameters = WaterTestValley.Parameters with { MinFlowDepthMetres = new(2, 1_000) };
+        using var canal = new ChannelTestSolver(
+            new GridShape(16, 16, 4),
+            (_, _) => Ground,
+            (x, z) => x == 2 && z == 2 ? 21 / (double)Metre : 0,
+            parameters);
+        var face = canal.East(2, 2);
+        canal.Step(1, ChannelTestSolver.Edits([canal.Channel(face, Sill)]));
+        Assert.NotEqual(0, canal.State.ChannelFlowAt(face));
+
+        // Twice, so that both states of the solver are seen.
+        for (var i = 0; i < 2; i++)
+        {
+            canal.Step(1);
+
+            Assert.Empty(canal.Solver.ActiveChunkList());
+            Assert.Equal((0.0, 0), (canal.State.ChannelFlowAt(face), canal.State.ChannelRemainderAt(face)));
+        }
+    }
+
     [Fact]
     public void WithOneAndSixteenThreads_TheStateIsTheSame()
     {

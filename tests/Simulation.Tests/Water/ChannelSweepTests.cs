@@ -17,12 +17,21 @@ public sealed class ChannelSweepTests
     private const int Steps = 40;
     private const int Substeps = 20;
     private const int StepsBetweenSaves = 7;
-    private const int EditsPerStep = 6;
+
+    // Inputs keep their chunks active: without some steps alone, the choice of chunks would never be seen.
+    private const int StepsBetweenInputs = 5;
+    private const int Edits = 6;
     private const int WetSpots = 12;
 
     private static readonly GridShape Shape = new(Side, Side, 8);
 
-    // A film of 2 mm, so that chunks often go still with water left in their ditches.
+    private static readonly CellIndex[] Outlets =
+        [.. Enumerable.Range(Shape.CellCount - Side, Side).Select(cell => new CellIndex(cell))];
+
+    // A film of 2 mm, so that chunks often go still with water left in their ditches. Less than one lies on every
+    // cell at the start, which a new channel can let out.
+    private const int FilmUnits = 80;
+
     private static readonly WaterSolverParameters Parameters = WaterTestValley.Parameters with
     {
         StepSeconds = 10,
@@ -59,7 +68,7 @@ public sealed class ChannelSweepTests
                     saved = NewSolver(bed, half);
                 }
 
-                var input = NextInput(random, table, isFirst: step == 1);
+                var input = NextInput(random, table, step);
                 var outflow = Step(active, step, input);
                 Step(every, step, input);
                 Step(saved, step, isLoad ? input with { ChannelEdits = Whole(table) } : input);
@@ -85,18 +94,28 @@ public sealed class ChannelSweepTests
     private static WaterState Wet(Random random)
     {
         var state = new WaterState(Shape);
+        for (var i = 0; i < Shape.CellCount; i++)
+        {
+            state.SetWater(new CellIndex(i), random.Next(FilmUnits));
+        }
+
         for (var i = 0; i < WetSpots; i++)
         {
-            state.SetWater(new CellIndex(random.Next(Shape.CellCount)), random.Next(1, 20_000));
+            state.SetWater(new CellIndex(random.Next(Shape.CellCount)), random.Next(1, 4_000));
         }
 
         return state;
     }
 
     // One face in six at the start; later, a few that appear, change, shut or go, and a little water here and there.
-    private static WaterStepInput NextInput(Random random, SortedDictionary<int, ChannelFace> table, bool isFirst)
+    private static WaterStepInput NextInput(Random random, SortedDictionary<int, ChannelFace> table, int step)
     {
-        var count = isFirst ? Shape.FaceCount / 6 : EditsPerStep;
+        if (step % StepsBetweenInputs != 1)
+        {
+            return new WaterStepInput { Outlets = Outlets };
+        }
+
+        var count = step == 1 ? Shape.FaceCount / 6 : Edits;
         var edits = new SortedDictionary<int, ChannelEdit>();
         for (var i = 0; i < count; i++)
         {
@@ -120,7 +139,7 @@ public sealed class ChannelSweepTests
         {
             ChannelEdits = [.. edits.Values],
             Deposits = [.. deposits],
-            Outlets = [.. Enumerable.Range(Shape.CellCount - Side, Side).Select(cell => new CellIndex(cell))],
+            Outlets = Outlets,
         };
     }
 
