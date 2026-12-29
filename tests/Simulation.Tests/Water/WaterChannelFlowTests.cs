@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Tests.Guardado;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
