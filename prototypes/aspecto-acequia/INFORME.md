@@ -3,8 +3,8 @@
 
 2026-12-29 · Ruta Godot (base v1.1, copiada a mano) · Sesión r1108, sin ventana · Ficha y criterios: [README.md](README.md)
 
-## Veredicto: NOT ASSESSED — construido, sin jugar
-Lo que sigue es lo que la sesión ve en sus capturas, no un veredicto. Falta que el usuario mire las capturas o la escena.
+## Veredicto: PROCEED — opción E, tallada por píxel
+Lo decidió el usuario el 2026-12-29. No ha contestado a las preguntas 2 y 3: se aplica la recomendada y siguen marcadas `[PREGUNTA]`. El prototipo no prueba el coste sobre Terrain3D ni la cinta de agua: lo comprueban las historias del [Destino](#destino).
 
 ## Verlo en vivo
 ```
@@ -75,15 +75,32 @@ Sobre `docs/30-investigacion/zanjas-estrechas-2026-12-29.md` §2 «Dibujo»:
 | La forma sale de las celdas excavadas | Sale del trazo; con canal de cara el terreno no baja y no hace falta reconstruir el suelo |
 | La lámina supone al menos 2 m (`water_surface.gdshader`) | Lámina propia de malla de 0,25 m. **No vale para el mapa entero: sin resolver** |
 
-- **GPU:** +0,48 ms en el peor caso probado. El presupuesto de terreno de la investigación (≤ 2 ms, hoy 1,95) no lo admite tal cual; hay que medir en la escena real.
+- **GPU:** +0,48 ms en el peor caso probado. El presupuesto de terreno de la investigación (≤ 2 ms, hoy 1,95) no lo admite tal cual; hay que medir en la escena real. Corrección (r1116): 1,95 es del spike; en el valle se midió 1,57 ms como máximo (suavizado 007), y con 0,48 más tampoco cabe.
 - **CPU:** generar el campo de 3,4 km de acequia en 128×128 m: 31 ms a 0,5 m, 122 ms a 0,25 m (un hilo, código de prototipo; en el juego sería por tesela).
 - **Sin probar:** Terrain3D, relieve irregular por celda, convivencia con las zanjas talladas de 2 m, sombras a distancia, actualización por teselas.
 - Usar el campo pide una nota a ADR-0017 D5, que aprueba el usuario.
 
-## Recomendación (decide el usuario)
+## Recomendación de la sesión (el usuario eligió E)
 **E con muestra de 0,25 m y el nivel por celda de la cadena**: mismo aspecto que las zanjas de 2 m que ya están aprobadas y uniones limpias sin geometría aparte. Antes de partir la OH 017 quedan dos cosas: ver si las rayas de lejos molestan, y decidir la lámina (lo más barato parece una cinta por trazo, algo más ancha que la zanja y recortada por la profundidad; sin probar). Reserva si el coste no cabe: A.
 
 ## Preguntas para el usuario
-1. `[PREGUNTA]` ¿Qué opción? E **(recomendada)** / B / C / A.
-2. `[PREGUNTA]` ¿Molestan las rayas a partir de unos 60 m (`4-union-cerca`, fondo)? Si sí, hace falta otra pasada para E.
-3. `[PREGUNTA]` ¿Talud casi vertical (1:2) y 0,3 m de hondo, como en las capturas? Aplicado el valor de `profundidad_acequia_m`; el talud es de prototipo.
+1. ¿Qué opción? **Respondida (2026-12-29): E.**
+2. `[PREGUNTA: aplicada la recomendada: sí, se corrigen, en historia aparte y al final]` ¿Molestan las rayas a partir de unos 60 m (`4-union-cerca`, fondo)?
+3. `[PREGUNTA: aplicada la recomendada: sí, como en las capturas]` ¿Talud casi vertical (2 de alto por 1 de ancho) y 0,3 m de hondo?
+
+## Destino
+Historias en `production/stories/obras-hidraulicas/`.
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| AA1 | Opción E: el terreno talla la acequia por píxel | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5; nota propuesta en la historia 017, sin aprobar | obras-hidraulicas | 017d, 017e, 017f | A |
+| AA2 | Dato del agua: el nivel por celda de la cadena basta; no hace falta por cara | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D2 «Vista» | obras-hidraulicas | 012b, 013, 017g | A |
+| AA3 | Campo propio sacado del trazo, con muestra de 0,25 m y distancia al pie del talud | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 | obras-hidraulicas | 017b, 017c | A |
+| AA4 | Valores para `data/`: talud 2:1, pie a 0,15 m, 64 pasos de rayo de 0,1 m como máximo. `[PREGUNTA]` del talud, aplicada la recomendada | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 | obras-hidraulicas | 017b | A |
+| AA5 | Profundidad de 0,3 m, la de los datos de hoy. `[PREGUNTA]`, aplicada la recomendada | `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md`, «Parámetros» | obras-hidraulicas | 001, 017b | A |
+| AA6 | Agua con una cinta por el trazo, recortada por la forma (sin probar aquí) | `docs/40-decisiones/adr-0017-render-del-terreno.md` D5 | obras-hidraulicas | 017g, 017h, 017i | A |
+| AA7 | Coste: medir y hacer sitio en la GPU antes de tallar | `docs/40-decisiones/adr-0017-render-del-terreno.md`, criterio de validación 3 | obras-hidraulicas | 017a, 017e, 017i | A |
+| AA8 | Rayas a partir de unos 60 m. `[PREGUNTA]`, aplicada la recomendada: se corrigen | `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md`, «Requisitos visuales y sonoros» | obras-hidraulicas | 017j | A |
+| AA9 | Opción A, pintada | — | obras-hidraulicas | — | D — motivo: se lee plana; queda de reserva si E no cabe en la GPU |
+| AA10 | Opciones B y B1, hueco y pieza | — | obras-hidraulicas | — | D — motivo: el usuario eligió E; B deja huecos en las uniones |
+| AA11 | Opción C, bordos sin hueco | — | obras-hidraulicas | — | D — motivo: es un canal sobre el suelo, no lo que simula la acequia |
