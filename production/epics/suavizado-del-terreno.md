@@ -35,6 +35,7 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 | 007 | [Las zanjas rectas en el valle](../stories/suavizado-del-terreno/historia-007-las-zanjas-rectas-en-el-valle.md) | Presentation | Visual | Lista | 006, 011, 012 |
 | 011 | [El cruce con fondos distintos](../stories/suavizado-del-terreno/historia-011-el-cruce-con-fondos-distintos.md) | Core | Lógica | Implementada | 003 |
 | 012 | [En el cruce manda el suelo más bajo](../stories/suavizado-del-terreno/historia-012-en-el-cruce-manda-el-suelo-mas-bajo.md) | Presentation | Lógica | Implementada | 006, 011 |
+| 013 | [El talud no cierra la otra zanja](../stories/suavizado-del-terreno/historia-013-el-cruce-con-talud-no-se-cierra.md) | Presentation | Lógica | Lista | 007 |
 
 Sin ficha todavía:
 
