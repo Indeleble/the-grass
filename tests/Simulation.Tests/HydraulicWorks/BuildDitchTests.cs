@@ -290,6 +290,79 @@ public sealed class BuildDitchTests
             DitchReasons.FixedBedsUnsupported);
     }
 
+    // ADR-0020 D2: the height of a control point is a fixed bed too.
+    [Fact]
+    public void Build_WithAPointOfFixedHeight_IsRejected()
+    {
+        var game = new Game();
+        var command = Game.Command(Straight());
+        var points = command.Points.SetItem(1, command.Points[1] with { HeightTenthMm = 90_000 });
+
+        game.AssertRejected(command with { Points = points }, DitchReasons.FixedBedsUnsupported);
+    }
+
+    // The order could never finish: a canal locks the columns it still has to change.
+    [Theory]
+    [InlineData(4)]
+    [InlineData(10)]
+    public void Build_OverAnUnfinishedWorkOrder_IsRejected(int cellX)
+    {
+        var game = new Game();
+        game.OrderWorksAt(Cell(cellX, 2));
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceUnderWorks);
+    }
+
+    [Fact]
+    public void Build_UnderAFootbridgeWhoseWorksAreUnfinished_IsRejected()
+    {
+        var game = new Game();
+        game.LayRoad(Footbridge, RoadSectionState.ConfirmedNotStarted);
+        game.OrderWorksAt(Cell(4, 2));
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceUnderWorks);
+    }
+
+    [Fact]
+    public void Build_OverACancelledWorkOrder_IsAccepted()
+    {
+        var game = new Game();
+        var order = game.OrderWorksAt(Cell(4, 2));
+        Assert.True(game.Orders.TryMove(order, WorkOrderState.Cancelled));
+
+        Assert.True(game.Build(Straight()).Applied);
+    }
+
+    // Rule 13: a wall is only crossed by a conduit, which there is none of yet.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void Build_ThroughAWall_IsRejected(int thicknessCells)
+    {
+        var game = new Game();
+        game.RaiseWall([.. Enumerable.Range(4, thicknessCells).Select(x => Cell(x, 2))]);
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceInWall);
+    }
+
+    [Fact]
+    public void Build_BesideAWall_IsAccepted()
+    {
+        var game = new Game();
+        game.RaiseWall([Cell(4, 3)]);
+
+        Assert.True(game.Build(Straight()).Applied);
+    }
+
+    // CA-07
+    [Fact]
+    public void Build_ThroughACellWithABuilding_IsRejected()
+    {
+        var game = new Game(occupancyAt: cell => cell == Cell(4, 2) ? CellOccupancy.NoBuilding : CellOccupancy.None);
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceOccupied);
+    }
+
     // A face of under half a centimetre would have no length in the water.
     [Fact]
     public void Build_WithAFaceOfFourMillimetres_IsRejectedAndOneOfFiveIsAccepted()
@@ -347,7 +420,9 @@ public sealed class BuildDitchTests
         private readonly RoadNetwork _network = new(4, 4, 64_000);
         private long _sent;
 
-        public Game(Func<CellIndex, int>? heightAt = null, int minRadiusMm = 2_000, bool refusesEdits = false)
+        public Game(
+            Func<CellIndex, int>? heightAt = null, int minRadiusMm = 2_000, bool refusesEdits = false,
+            Func<CellIndex, CellOccupancy>? occupancyAt = null)
         {
             var surface = Enumerable.Range(0, Shape.CellCount)
                 .Select(cell => heightAt?.Invoke(new CellIndex(cell)) ?? Ground).ToArray();
@@ -360,12 +435,13 @@ public sealed class BuildDitchTests
                 TopLayerSubstrate = new byte[Shape.CellCount],
                 BottomSubstrate = new byte[Shape.CellCount],
                 BottomTop = Enumerable.Repeat(50_000, Shape.CellCount).ToArray(),
-                Occupancy = new byte[Shape.CellCount],
+                Occupancy = Enumerable.Range(0, Shape.CellCount)
+                    .Select(cell => (byte)(occupancyAt?.Invoke(new CellIndex(cell)) ?? CellOccupancy.None)).ToArray(),
             });
             Types = new(minRadiusMm);
             Ditches = new(Types, Terrain);
             var footprints = new RoadFootprints(_network, new NoOrders(), Terrain, RoadRulesOfData.Rules);
-            Faces = new(Terrain, footprints, _network, new Decks(_network));
+            Faces = new(Terrain, footprints, _network, new Decks(_network), Orders);
             var types = new CommandTypeRegistry();
             BuildDitches.Register(types);
             Queue = new CommandQueue(types, new EmitterTable([], ["mod.first", "mod.second"]));
@@ -382,6 +458,8 @@ public sealed class BuildDitchTests
         public DitchFaceUse Faces { get; }
 
         public CommandQueue Queue { get; }
+
+        public WorkOrders Orders { get; } = new();
 
         // On a bare grid of the same size, whatever the game already holds.
         public static ChannelChain ChainOf(Stroke stroke) => GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
@@ -431,6 +509,13 @@ public sealed class BuildDitchTests
                 _network.Transition(id, RoadSectionState.Built);
             }
         }
+
+        // An order that digs one cell and has not started.
+        public WorkOrderId OrderWorksAt(CellIndex cell) => Orders.Create(
+            [new(SegmentTask.Cut, new Duration(1_000), [new(cell, new Elevation(Ground - 1_000))])], [cell]);
+
+        public void RaiseWall(CellIndex[] cells) => new TerrainEditor(Terrain).Apply(
+            TerrainEdit.ObstacleRise(cells.Select(cell => new CellThickness(cell, 20_000)).ToArray()));
 
         // Every canal of the map, whichever chunk holds it.
         private FaceChannelRow[] Channels() =>

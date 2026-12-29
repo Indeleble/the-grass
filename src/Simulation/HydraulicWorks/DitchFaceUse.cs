@@ -11,15 +11,32 @@ namespace TheGrass.Simulation.HydraulicWorks;
 /// canal of its own or by a dirt road on either of its two cells; a footbridge leaves it free (hydraulic works,
 /// rules 3 and 10).
 /// </summary>
-public sealed class DitchFaceUse(
-    ITerrainReader terrain, IRoadFootprintReader roads, RoadNetwork network, IRoadDecks decks)
-    : IFaceReader
+public sealed class DitchFaceUse : IFaceReader
 {
-    private readonly FaceChannels _grid = new(terrain.Shape);
+    private readonly ITerrainReader _terrain;
+    private readonly IRoadFootprintReader _roads;
+    private readonly RoadNetwork _network;
+    private readonly IRoadDecks _decks;
+    private readonly IWorkOrderSites _works;
+    private readonly FaceChannels _grid;
+
+    // Internal because the orders are read through a port that is: the state passes its orders, a capture what it
+    // has published.
+    internal DitchFaceUse(
+        ITerrainReader terrain, IRoadFootprintReader roads, RoadNetwork network, IRoadDecks decks,
+        IWorkOrderSites works)
+    {
+        _terrain = terrain;
+        _roads = roads;
+        _network = network;
+        _decks = decks;
+        _works = works;
+        _grid = new(terrain.Shape);
+    }
 
     public FaceUse UseOf(FaceIndex face)
     {
-        if (terrain.TryGetChannel(face, out _))
+        if (_terrain.TryGetChannel(face, out _))
         {
             return FaceUse.Channel;
         }
@@ -33,16 +50,16 @@ public sealed class DitchFaceUse(
     public (CellIndex Owner, CellIndex Neighbour) CellsOf(FaceIndex face) => _grid.CellsOf(face);
 
     private bool HasDirtRoad(CellIndex cell) =>
-        roads.At(cell).Any(segment => !decks.IsFootbridge(new(segment.SegmentId))) || IsPlannedUnder(cell);
+        _roads.At(cell).Any(segment => !_decks.IsFootbridge(new(segment.SegmentId))) || IsPlannedUnder(cell);
 
     // A flat road asks for no order, so its footprint does not show it until its works begin, at the end of the
     // step it was confirmed in: a ditch sent in that same step must find it too.
     private bool IsPlannedUnder(CellIndex cell)
     {
-        foreach (var id in network.SectionIds)
+        foreach (var id in _network.SectionIds)
         {
             if (IsPlannedWithoutAnOrder(id)
-                && RoadPlanSurface.StripCells(terrain.Shape, network.Axis(id), network.Section(id).WidthMm)
+                && RoadPlanSurface.StripCells(_terrain.Shape, _network.Axis(id), _network.Section(id).WidthMm)
                     .Contains(cell))
             {
                 return true;
@@ -53,8 +70,8 @@ public sealed class DitchFaceUse(
     }
 
     private bool IsPlannedWithoutAnOrder(RoadSectionId id) =>
-        network.HasLiveSection(id)
-        && !network.Section(id).Condition.HasStarted
-        && network.WorkOrderOf(id) is null
-        && !decks.IsFootbridge(id);
+        _network.HasLiveSection(id)
+        && !_network.Section(id).Condition.HasStarted
+        && _network.WorkOrderOf(id) is null
+        && !_decks.IsFootbridge(id);
 }

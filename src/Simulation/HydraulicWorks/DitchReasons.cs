@@ -35,11 +35,18 @@ public static class DitchReasons
     public const string FixedBedsUnsupported = "ditch_fixed_beds_unsupported";
     public const string RefusedByTheGround = "ditch_refused_by_the_ground";
 
+    /// <summary>A work order that is not finished holds a cell of the face.</summary>
+    public const string FaceUnderWorks = "ditch_face_under_works";
+
+    /// <summary>A wall stands on a cell of the face: a ditch only passes under one as a conduit.</summary>
+    public const string FaceInWall = "ditch_face_in_wall";
+
     // A command is rejected with a number, which the order log keeps: new ids are added at the end.
     private static readonly string[] Numbered =
     [
         TooDeep, FacesMismatch, UnknownType, CurveTooTight, OutsideMap, FaceHasChannel, FaceOccupied, FaceTooLong,
         FaceTooShort, WithoutFaces, NegativeSlope, FixedBedsUnsupported, RefusedByTheGround,
+        FaceUnderWorks, FaceInWall,
     ];
 
     /// <summary>The code a command is rejected with for that id.</summary>
