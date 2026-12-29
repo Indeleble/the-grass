@@ -1,7 +1,7 @@
 # Historia 017e: El terreno talla la acequia por píxel
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (017d)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M

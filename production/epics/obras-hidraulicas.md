@@ -37,8 +37,8 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesi�
 | 017a | [Hueco en la GPU](../stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md) | Visual | M | 4 | — | Implementada |
 | 017b | [Datos de aspecto](../stories/obras-hidraulicas/historia-017b-datos-de-aspecto-de-la-acequia.md) | Datos | S | 4 | — | Implementada |
 | 017c | [Campo de la acequia](../stories/obras-hidraulicas/historia-017c-campo-de-la-acequia.md) | Lógica | M | 5 | 013, 017b | Implementada |
-| 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Lista |
-| 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Bloqueada (017d) |
+| 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Implementada |
+| 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Lista |
 | 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016, 017e | Bloqueada (017e y 016) |
 | 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Bloqueada (013 y 017c) |
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Bloqueada (012b, 017e y 017g) |
