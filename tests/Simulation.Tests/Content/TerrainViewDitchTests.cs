@@ -92,6 +92,30 @@ public sealed class TerrainViewDitchTests : IDisposable
         AssertRejected(name);
     }
 
+    // A mod is judged by the same rule, with the side of a chunk read from the parameters of the base game.
+    [Fact]
+    public void LoadWithMods_ModSampleThatDoesNotDivideTheChunk_IsLeftOutNamingIt()
+    {
+        Assert.True(JsoncReader.TryRead(
+            "mod_a.jsonc",
+            $$"""{ "id": "{{TerrainViewBinding.EntryId}}", "ditch_field_cell_mm": 300 }""",
+            out var document,
+            out var fault), fault?.ToString());
+        var patch = new SourcedChange(
+            TerrainViewBinding.Name, LayerOperation.Patch, new ContentFile("mod_a.jsonc", document), string.Empty);
+
+        var loaded = new ContentLoader(
+            _copy.FullName,
+            BaseGameContent.Tables(),
+            BaseGameContent.Validators(),
+            [new SourcedLayer("mod_a", [patch])],
+            BaseGameContent.Parameters()).LoadWithMods();
+
+        var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
+        Assert.Contains("ditch_field_cell_mm", error.Key + error.Reason, StringComparison.Ordinal);
+        Assert.Equal(BaseDitch(), BaseGameContent.TerrainView(loaded).Ditch);
+    }
+
     // A file as the base game shipped it before 017b gets the values 017b shipped with.
     [Theory]
     [InlineData(5)]
