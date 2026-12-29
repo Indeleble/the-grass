@@ -2,9 +2,25 @@
 
 > **Fecha**: 2026-12-29 · **Revisor**: sesión r1140-rev-subpasos (solo lectura, Opus) · **Diff**: `main...sesion/r1136-subpasos` (`72e0b7996` test → `05b308e3d` feat → `f1871cb36` docs → `a81bd2a04` refactor)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+## Repaso de los arreglos (2026-12-29, sesión r1142-repaso-subpasos)
+Mirados los 4 commits nuevos: `b05011ade` (test) → `e636c9cef` (feat) → `1633f04e6` (test) → `827d3b3d6` (docs). Los tres hallazgos quedan cerrados y no hay ninguno nuevo.
+
+- **Hallazgo 1, cerrado**: la ficha recoge las caras muy cortas como `[PREGUNTA]`, con la tabla, la recomendación y su límite (antes de la 012a y la 016). Espera al usuario. Con el factor 0,8, los valores en que manda la acequia suben un 25 %; la ficha lo dice.
+- **Hallazgo 2, cerrado**: el usuario aprobó `cfl_channel_factor` = 0,8. Está en `data/water/core/`, es obligatorio, va de 0,1 a 1, entra en el hash del contenido y solo afecta a N₂. El criterio 3 se cumple: acequia cerrada, 120 pasos, Courant ≤ 1 en cada subpaso, nada de agua fuera al acabar cada paso y balance 0.
+- **Hallazgo 3, cerrado**: hay un test para cada uno de los cuatro casos. Leídos contra el código, cada uno cubre el suyo. La ficha dice que fallan al romper el código; aquí no se ha repetido.
+- **Pruebas**: 160 en Release, sin fallos (`ChannelS*`, `WaterSubstepPlanner`, `WaterCoreData`, `SessionWater*`). `comprobar-premisas`, `comprobar-historia`, `validar-docs` y `git diff --check`, sin hallazgos; se fusiona con `main` sin conflictos. Rápidas completas, lentas y SimCli con río (mismo hash) se citan de la ficha. Soak y arnés de GPU, sin pasar.
+
+**Queda para la principal** (no se puede hacer en la rama):
+- Nota del factor en ADR-0020 D4.
+- Añadir a la 034 el caso de la acequia cerrada. El aporte grande de golpe (Courant 3,9 en la cabecera) también tiene ahí su destino.
+- Preguntar al usuario por las caras muy cortas antes de la 012a y la 016.
+
+---
+Lo que sigue es la primera revisión (r1140), tal como se escribió: CON DEFECTOS, 3 hallazgos.
 
 El código hace lo que pide ADR-0020 D4, y el guardado, el hash y la partida sin acequias están bien. **El criterio 3 a medias no impide integrar.** Antes hay que cerrar los tres hallazgos, que en la rama solo piden cambios en la ficha y en los tests.
 
