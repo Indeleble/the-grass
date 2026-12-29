@@ -69,7 +69,7 @@ Take_WithManyOrdersDug_AllocatesFarLessThanTheirCells: Assert.InRange() Failure
 Verde final: ver la ficha 012 (misma tanda). `src/Simulation` no cambia en esta ronda: no se repite el hash.
 
 ## Revisión de código
-Revisión independiente `previa-r1099-cruce.md` (2026-12-29): CON DEFECTOS. M1, M2, M3 y m1 arreglados; m2 espera al usuario. Falta el repaso del revisor.
+Revisión independiente `previa-r1099-cruce.md` (2026-12-29): CON DEFECTOS. M1, M2, M3 y m1 cerrados en el repaso; m2 espera al usuario. R1 y R2, del repaso, arreglados (ver la ficha 012); falta que el revisor los mire.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
