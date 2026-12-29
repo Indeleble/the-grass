@@ -1,0 +1,358 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using Godot;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.WaterGpu.Harness;
+
+/// <summary>
+/// The water along the ditches on the GPU against the twin (obras hidráulicas 012; ADR-0020 D9). The dynamics may
+/// differ within a tolerance; the balance of the GPU is exact to the unit.
+/// </summary>
+internal static class ChannelWaterCases
+{
+    private const double HydrographIoU = 0.997;
+
+    // As CoreCases: 0.25 mm of sheet in a cell.
+    private const int CloseUnits = CoreValley.UnitsPerMetre / 4_000;
+
+    // Of the channel flow of a face, in m²/s: the float of the GPU against the double of the twin.
+    private const double FlowGap = 1e-3;
+
+    private const int StepsBetweenChecks = 50;
+    private const int TwinPartitions = 8;
+    private const int Film = 80;
+
+    public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
+    {
+        ["channel-water-tank"] = () => Parity(ChannelWaterMaps.Pit(), "tank"),
+        ["channel-water-dry-tank"] = () => Parity(ChannelWaterMaps.Pit(100, depth: 0), "empty tank", reaches: false),
+        ["channel-water-straight0"] = () => Parity(ChannelWaterMaps.Stroke("straight0", 600), "straight 0°"),
+        ["channel-water-straight45"] = () => Parity(ChannelWaterMaps.Stroke("straight45", 600), "straight 45°"),
+        ["channel-water-arcs5"] = () => Parity(ChannelWaterMaps.Stroke("arcs5", 600), "arcs of 5 m"),
+        ["channel-water-river"] = () => Parity(ChannelWaterMaps.River(400), "river"),
+        ["channel-water-shut"] = ShutHalfWay,
+        ["channel-water-film-below"] = () => ThinSheet(-1),
+        ["channel-water-film-above"] = () => ThinSheet(1),
+        ["channel-water-wakes"] = WakesAStillChunk,
+        ["channel-water-grow"] = BuffersThatGrow,
+        ["channel-water-repeat"] = Repeat,
+        ["channel-core-cost"] = CoreCost,
+    };
+
+    private static string? Parity(DitchMap map, string label, bool reaches = true)
+    {
+        using var pair = new Pair(map.Valley);
+        for (var step = 1; step <= map.Steps; step++)
+        {
+            pair.Step(map.StepInput(step), map.Substeps);
+            if ((step % StepsBetweenChecks == 0 || step == 1) && pair.Compare($"{label}, step {step}") is { } failure)
+            {
+                return failure;
+            }
+        }
+
+        pair.Report(label);
+        var far = pair.Gpu.ExportState().WaterAt(map.Far);
+
+        return !reaches || far > 0 ? pair.Compare(label) : $"{label}: no water at the far end of the ditch";
+    }
+
+    // A gate shut in the middle of a chain with water in it: nothing more goes along that face.
+    private static string? ShutHalfWay()
+    {
+        var map = ChannelWaterMaps.Pit(100);
+        using var pair = new Pair(map.Valley);
+        var shut = map.Channels[map.Channels.Length / 2];
+        for (var step = 1; step <= map.Steps; step++)
+        {
+            var input = step == 40
+                ? new WaterStepInput
+                {
+                    ChannelEdits = [new ChannelEdit(shut.Face, shut.Channel!.Value with { OpeningPermille = 0 })],
+                }
+                : map.StepInput(step);
+            pair.Step(input, map.Substeps);
+            if (step % 10 == 0 && pair.Compare($"shut gate, step {step}") is { } failure)
+            {
+                return failure;
+            }
+        }
+
+        return null;
+    }
+
+    // The film of a ditched cell is that of its ditch: the same sheet over the whole cell would not move.
+    private static string? ThinSheet(int fromTheFilm)
+    {
+        var parameters = CoreValley.TwinParameters with
+        {
+            ActivationPeriodSubsteps = 4,
+            MinFlowDepthMetres = new(2, 1_000),
+        };
+        var water = (Film / 4) + fromTheFilm;
+        var valley = ChannelWaterMaps.Valley(
+            new GridShape(8, 8, 4), (_, _) => 10.1,
+            (x, z) => x == 2 && z == 2 ? water / (double)CoreValley.UnitsPerMetre : 0, parameters);
+        using var pair = new Pair(valley);
+        var edit = ChannelWaterMaps.Channel(valley, ChannelWaterMaps.East(valley, 2, 2), 9.7);
+        for (var step = 1; step <= 20; step++)
+        {
+            pair.Step(step == 1 ? new WaterStepInput { ChannelEdits = [edit] } : new WaterStepInput(), 8);
+        }
+
+        var moved = pair.Gpu.ExportState().WaterAt(valley.Cell(3, 2)) > 0;
+
+        return moved != fromTheFilm > 0
+            ? $"{water} units in a ditch: water {(moved ? "moved" : "did not move")}"
+            : pair.Compare("thin sheet");
+    }
+
+    // A chunk that has gone still is not looked at again on its own: the new channel has to wake it.
+    private static string? WakesAStillChunk()
+    {
+        const int water = 60;
+        var parameters = CoreValley.TwinParameters with
+        {
+            ActivationPeriodSubsteps = 4,
+            MinFlowDepthMetres = new(2, 1_000),
+        };
+        var valley = ChannelWaterMaps.Valley(
+            new GridShape(16, 16, 4), (_, _) => 10.1,
+            (x, z) => x == 2 && z == 2 ? water / (double)CoreValley.UnitsPerMetre : 0, parameters);
+        using var pair = new Pair(valley);
+        for (var step = 1; step <= 3; step++)
+        {
+            pair.Step(new WaterStepInput(), 8);
+        }
+
+        var edit = ChannelWaterMaps.Channel(valley, ChannelWaterMaps.East(valley, 2, 2), 9.7);
+        pair.Step(new WaterStepInput { ChannelEdits = [edit] }, 8);
+        if (pair.Gpu.ExportState().WaterAt(valley.Cell(3, 2)) == 0)
+        {
+            return "a channel dug in a still chunk lets nothing out";
+        }
+
+        return pair.Compare("woken chunk");
+    }
+
+    // New ditches, enough for the buffers to grow, while water runs along the first one.
+    private static string? BuffersThatGrow()
+    {
+        var map = ChannelWaterMaps.Pit();
+        using var pair = new Pair(map.Valley);
+        for (var step = 1; step <= 20; step++)
+        {
+            pair.Step(map.StepInput(step), map.Substeps);
+        }
+
+        var before = pair.Gpu.ChannelBytesAllocated;
+        var more = Enumerable.Range(21, 10)
+            .SelectMany(z => Enumerable.Range(0, 30)
+                .Select(x => ChannelWaterMaps.Channel(map.Valley, ChannelWaterMaps.East(map.Valley, x, z), 9.8)));
+        pair.Step(new WaterStepInput { ChannelEdits = ChannelWaterMaps.Sorted(more) }, map.Substeps);
+        if (pair.Gpu.ChannelBytesAllocated <= before)
+        {
+            return "the buffers did not grow: the case proves nothing";
+        }
+
+        var failure = pair.Compare("the step with the new ditches");
+        for (var step = 22; step <= 30; step++)
+        {
+            pair.Step(new WaterStepInput(), map.Substeps);
+        }
+
+        return failure ?? pair.Compare("after the buffers grew");
+    }
+
+    // Two runs of the same case on the GPU, one of them with every step in pieces (ADR-0020, criterion 8).
+    private static string? Repeat()
+    {
+        var map = ChannelWaterMaps.River(200);
+        var whole = Run(map, map.Substeps);
+        var again = Run(map, map.Substeps);
+        var pieces = Run(map, 3);
+
+        return SameState(whole, again, "a second run") ?? SameState(whole, pieces, "the steps in pieces");
+    }
+
+    private static WaterState Run(DitchMap map, int piece)
+    {
+        using var gpu = map.Valley.NewGpu();
+        gpu.Load(map.Valley.Start);
+        for (var step = 1; step <= map.Steps; step++)
+        {
+            gpu.BeginStep(step, map.StepInput(step), map.Substeps);
+            while (gpu.Advance(piece) > 0)
+            {
+            }
+        }
+
+        return gpu.ExportState();
+    }
+
+    private static string? SameState(WaterState expected, WaterState actual, string what)
+    {
+        var (left, right) = (ChannelsOf(expected), ChannelsOf(actual));
+
+        return left.SequenceEqual(right)
+            ? HarnessCases.Difference(expected, actual, what)
+            : $"{what}: other channel flows";
+    }
+
+    private static (int Face, uint Flow, int Remainder)[] ChannelsOf(WaterState state)
+    {
+        var faces = new int[state.ChannelCount];
+        var bits = new uint[state.ChannelCount];
+        var remainders = new int[state.ChannelCount];
+        state.CopyChannelsTo(faces, bits, remainders);
+
+        return [.. Enumerable.Range(0, faces.Length).Select(i => (faces[i], bits[i], remainders[i]))];
+    }
+
+    // ADR-0020, criterion 1, and CA-46: a map of 4 km all under water, without ditches, with 200 and with 2,000 of
+    // 100 faces. A datum, never a condition.
+    private static string? CoreCost()
+    {
+        const int side = 2_048;
+        const int substeps = 20;
+        const int measured = 30;
+        var valley = ChannelWaterMaps.Valley(
+            new GridShape(side, side, 16), (x, z) => 10 + (((x + z) % 2) * 0.01), (_, _) => 0.2,
+            CoreValley.TwinParameters with { StepSeconds = 2 });
+        foreach (var ditches in (int[])[0, 200, 2_000, 0])
+        {
+            var edits = Enumerable.Range(0, ditches)
+                .SelectMany(ditch => Enumerable.Range(0, 100).Select(i => ChannelWaterMaps.Channel(
+                    valley,
+                    ChannelWaterMaps.East(valley, (ditch % 10 * 200) + 3 + i, (ditch / 10 * 10) + 3), 9.7)));
+            using var gpu = valley.NewGpu();
+            gpu.Load(valley.Start);
+            var input = new WaterStepInput { ChannelEdits = ChannelWaterMaps.Sorted(edits) };
+            var times = new List<double>();
+            for (var step = 1; step <= measured + 3; step++)
+            {
+                gpu.BeginStep(step, step == 1 ? input : new WaterStepInput(), substeps);
+                gpu.ReadOutflow();
+                var watch = Stopwatch.StartNew();
+                gpu.Advance(substeps);
+                gpu.ReadOutflow();
+                if (step > 3)
+                {
+                    times.Add(watch.Elapsed.TotalMilliseconds / substeps);
+                }
+            }
+
+            times.Sort();
+            GD.Print($"channel-core-cost: {ditches} ditches, {times[times.Count / 2]:F3} ms per substep (median of "
+                + $"{measured} steps of {substeps}; least {times[0]:F3})");
+
+            // Waits for the GPU: a read still in flight when the engine quits crashes it (TD-514).
+            gpu.ExportState();
+        }
+
+        return null;
+    }
+
+    // Both solvers on the same valley, and the balance of the GPU step by step.
+    private sealed class Pair : IDisposable
+    {
+        private readonly CoreValley _valley;
+        private readonly CpuWaterSolver _cpu;
+        private long _total;
+        private long _step;
+        private int _largestCellGap;
+        private double _largestFlowGap;
+        private double _lowestIoU = 1;
+        private int _otherRemainders;
+
+        public Pair(CoreValley valley)
+        {
+            _valley = valley;
+            _cpu = valley.NewCpu(TwinPartitions);
+            Gpu = valley.NewGpu();
+            _cpu.Load(valley.Start);
+            Gpu.Load(valley.Start);
+            _total = CoreValley.Total(valley.Start);
+        }
+
+        public GpuWaterSolver Gpu { get; }
+
+        public void Step(WaterStepInput input, int substeps)
+        {
+            _step++;
+            _cpu.BeginStep(_step, input, substeps);
+            _cpu.Advance(substeps);
+            _cpu.WaitSummary(_step);
+            Gpu.BeginStep(_step, input, substeps);
+            Gpu.Advance(substeps);
+            _total += _valley.Arrived(input) - Gpu.ReadOutflow();
+        }
+
+        public string? Compare(string label)
+        {
+            var twin = _cpu.ExportState();
+            var gpu = Gpu.ExportState();
+            var water = CoreValley.Water(gpu);
+            if (water.Any(units => units < 0))
+            {
+                return $"{label}: negative water on the GPU";
+            }
+
+            if (CoreValley.Total(gpu) != _total)
+            {
+                return $"{label}: {CoreValley.Total(gpu)} units on the GPU; {_total} expected";
+            }
+
+            var gap = water.Zip(CoreValley.Water(twin), (a, b) => Math.Abs(a - b)).Max();
+            var iou = CoreValley.WetIoU(twin, gpu, CoreValley.WetUnits);
+            _largestCellGap = Math.Max(_largestCellGap, gap);
+            _lowestIoU = Math.Min(_lowestIoU, iou);
+            if (iou < HydrographIoU || gap > CloseUnits)
+            {
+                return $"{label}: IoU {iou:F5} and {gap} units apart in a cell";
+            }
+
+            return Channels(label, twin, gpu) ?? Chunks(label);
+        }
+
+        public void Report(string label) => GD.Print(
+            $"{label}: lowest IoU above 5 cm {_lowestIoU:F5}, largest gap in a cell {_largestCellGap} units, largest "
+            + $"gap of a channel flow {_largestFlowGap:E2} m²/s, {_otherRemainders} channel remainders other than the "
+            + "twin's at the last check");
+
+        public void Dispose()
+        {
+            _cpu.Dispose();
+            Gpu.Dispose();
+        }
+
+        private string? Channels(string label, WaterState twin, WaterState gpu)
+        {
+            var (left, right) = (ChannelsOf(twin), ChannelsOf(gpu));
+            if (!left.Select(channel => channel.Face).SequenceEqual(right.Select(channel => channel.Face)))
+            {
+                return $"{label}: {right.Length} faces with channel on the GPU, {left.Length} in the twin";
+            }
+
+            _otherRemainders = left.Zip(right).Count(pair => pair.First.Remainder != pair.Second.Remainder);
+            var worst = left.Length == 0 ? 0 : left.Zip(right).Max(pair => Math.Abs(
+                BitConverter.UInt32BitsToSingle(pair.First.Flow) - BitConverter.UInt32BitsToSingle(pair.Second.Flow)));
+            _largestFlowGap = Math.Max(_largestFlowGap, worst);
+
+            return worst <= FlowGap ? null : $"{label}: a channel flow {worst:E2} m²/s apart";
+        }
+
+        private string? Chunks(string label)
+        {
+            var (twin, gpu) = (_cpu.ActiveChunkList(), Gpu.ActiveChunkList());
+
+            return twin.SequenceEqual(gpu)
+                ? null
+                : $"{label}: {gpu.Length} active chunks on the GPU, {twin.Length} in the twin";
+        }
+    }
+}

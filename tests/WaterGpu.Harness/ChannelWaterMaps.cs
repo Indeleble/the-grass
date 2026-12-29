@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.WaterGpu.Harness;
+
+/// <summary>
+/// A map with ditches for the parity cases (obras hidráulicas 012): the valley, the channels its first step brings,
+/// what comes in at each step and the substeps, fixed by hand until the planner sees the channels (012a).
+/// </summary>
+internal sealed record DitchMap(
+    CoreValley Valley, ChannelEdit[] Channels, Func<long, WaterStepInput> InputOf, int Steps, int Substeps)
+{
+    /// <summary>The cell that the water has to reach for the case to prove anything.</summary>
+    public required CellIndex Far { get; init; }
+
+    /// <summary>The input of a step, with the channels in the first one.</summary>
+    public WaterStepInput StepInput(long step) =>
+        step == 1 ? InputOf(step) with { ChannelEdits = Channels } : InputOf(step);
+}
+
+/// <summary>The maps of the cases of the twin (obras hidráulicas 009), rebuilt for the GPU.</summary>
+internal static class ChannelWaterMaps
+{
+    private const int ElevationPerMetre = 10_000;
+    private const int CellMm = GridResolve.CellSizeMm;
+    private const int ChunkSide = 16;
+    private const int ActivationPeriod = 8;
+
+    // The pit of ChannelFlowTests: 20 × 20 cells with 1 m of water and a chain of 10 faces out of it.
+    private const int PitSide = 20;
+    public const int PitRow = 10;
+    private const int ChainFaces = 10;
+    private const double Ground = 10.1;
+    private const double PitBed = 9;
+    private const double Sill = 9.7;
+    private const double OutOfThePit = 8.7;
+
+    // The ditch of ChannelFidelityTests (spike S-7c).
+    private const int TotalMm = 300_000;
+    private const int MarginMm = 24_000;
+    private const double BaseMetres = 100;
+    private const double DitchFall = 0.001;
+    private const double SideFall = 0.01;
+    private const double DitchDepthMetres = 0.3;
+    private const int InflowUnitsPerStep = 600;
+
+    // A river down the middle of a valley and a ditch that leaves it along the contour.
+    private const int RiverSide = 64;
+    private const int RiverDitchFaces = 40;
+    private const int RiverDitchAt = 16;
+    private const int RiverPeakUnits = 40_000;
+    private const int RiverPeakStep = 150;
+
+    public static readonly GridShape PitShape = new(32, 32, ChunkSide);
+
+    private static readonly WaterSolverParameters Parameters = CoreValley.TwinParameters with
+    {
+        StepSeconds = 2,
+        ActivationPeriodSubsteps = ActivationPeriod,
+    };
+
+    public static DitchMap Pit(int steps = 600, double depth = 1)
+    {
+        var valley = Valley(
+            PitShape, (x, z) => x < PitSide && z < PitSide ? PitBed : Ground,
+            (x, z) => x < PitSide && z < PitSide ? depth : 0, Parameters);
+        var chain = Enumerable.Range(PitSide - 1, ChainFaces)
+            .Select(x => Channel(valley, East(valley, x, PitRow), x == PitSide - 1 ? OutOfThePit : Sill))
+            .ToArray();
+
+        return new DitchMap(valley, chain, _ => new WaterStepInput(), steps, 8)
+        {
+            Far = valley.Cell(PitSide - 1 + ChainFaces, PitRow),
+        };
+    }
+
+    public static DitchMap Stroke(string name, int steps)
+    {
+        var (placed, cellsX, cellsZ) = OnAMap(StrokeOf(name));
+        var polyline = PolylineOf(placed);
+        var chain = GridResolve.ResolveChannel(placed, cellsX, cellsZ, new Free());
+        var shape = new GridShape(cellsX, cellsZ, ChunkSide);
+        var valley = Valley(
+            shape, (x, z) => FallingGround(polyline, x, z), (_, _) => 0,
+            CoreValley.TwinParameters with { StepSeconds = 2 });
+
+        var head = new CellIndex(
+            shape.IndexOf(new GridCell((int)(polyline[0].X / CellMm), (int)(polyline[0].Z / CellMm))).Value);
+        var at = head.Value;
+        var bed = BaseMetres - (DitchFall * chain.Faces[0].LengthMm / 2000.0) - DitchDepthMetres;
+        var edits = new List<ChannelEdit>();
+        for (var k = 0; k < chain.Faces.Count; k++)
+        {
+            var (face, length) = chain.Faces[k];
+            bed -= k > 0 ? DitchFall * length / 1000.0 : 0;
+            edits.Add(Channel(valley, face, bed, ChannelQuantisation.LengthCm(length)));
+            var owner = face.Value / 2;
+            at = at == owner ? owner + (face.Value % 2 == 0 ? 1 : shape.WidthCells) : owner;
+        }
+
+        var tail = new CellIndex(at);
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(head, InflowUnitsPerStep)],
+            Outlets = [tail],
+        };
+
+        return new DitchMap(valley, Sorted(edits), _ => input, steps, 4) { Far = chain.Faces.Count > 0 ? head : tail };
+    }
+
+    public static DitchMap River(int steps)
+    {
+        const int middle = RiverSide / 2;
+        var valley = Valley(
+            new GridShape(RiverSide, RiverSide, ChunkSide),
+            (x, z) => (0.002 * (RiverSide - x)) + (0.1 * Math.Abs(z - middle)), (_, _) => 0,
+            CoreValley.TwinParameters with { StepSeconds = 2 });
+
+        // Out of the bottom of the river towards the south, then east along the bank, with a slight fall.
+        var row = middle + 3;
+        var start = (0.002 * (RiverSide - RiverDitchAt)) - 0.2;
+        var edits = Enumerable.Range(middle, row - middle)
+            .Select(z => Channel(valley, South(valley, RiverDitchAt, z), start))
+            .Concat(Enumerable.Range(0, RiverDitchFaces)
+                .Select(i => Channel(valley, East(valley, RiverDitchAt + i, row), start - (0.002 * (i + 1)))))
+            .ToList();
+
+        WaterStepInput InputOf(long step)
+        {
+            var units = (int)(RiverPeakUnits / 8 * Math.Max(0.25, 1 - (Math.Abs(step - RiverPeakStep) / 150.0)));
+
+            return new WaterStepInput
+            {
+                RiverInflows = [.. Enumerable.Range(middle - 1, 3).Select(z => new WaterDeposit(valley.Cell(0, z), units))],
+                Outlets = CoreValley.EastColumn(valley.Shape),
+            };
+        }
+
+        return new DitchMap(valley, Sorted(edits), InputOf, steps, 8)
+        {
+            Far = valley.Cell(RiverDitchAt + RiverDitchFaces, row),
+        };
+    }
+
+    public static CoreValley Valley(
+        GridShape shape, Func<int, int, double> bedMetres, Func<int, int, double> depthMetres,
+        WaterSolverParameters parameters)
+    {
+        var bed = new Elevation[shape.CellCount];
+        var start = new WaterState(shape);
+        for (var i = 0; i < shape.CellCount; i++)
+        {
+            var cell = shape.CellAt(new CellIndex(i));
+            bed[i] = new Elevation((int)Math.Round(bedMetres(cell.X, cell.Z) * ElevationPerMetre));
+            start.SetWater(new CellIndex(i), (int)Math.Round(depthMetres(cell.X, cell.Z) * CoreValley.UnitsPerMetre));
+        }
+
+        return new CoreValley(shape, bed, start, parameters);
+    }
+
+    public static FaceIndex East(CoreValley valley, int x, int z) => new(valley.Cell(x, z).Value * 2);
+
+    public static FaceIndex South(CoreValley valley, int x, int z) => new((valley.Cell(x, z).Value * 2) + 1);
+
+    /// <summary>The channel of a face with its bed at an absolute height.</summary>
+    public static ChannelEdit Channel(CoreValley valley, FaceIndex face, double bedMetres, int lengthCm = 200)
+    {
+        var cell = face.Value / 2;
+        var other = cell + (face.Value % 2 == 0 ? 1 : valley.Shape.WidthCells);
+        var ground = Math.Min(valley.Bed[cell].Units, valley.Bed[other].Units);
+
+        return new ChannelEdit(face, new ChannelFace(
+            50, ground - (int)Math.Round(bedMetres * ElevationPerMetre), (ushort)lengthCm, 1_000, false));
+    }
+
+    public static ChannelEdit[] Sorted(IEnumerable<ChannelEdit> edits) => [.. edits.OrderBy(edit => edit.Face.Value)];
+
+    private static double FallingGround(IReadOnlyList<Mm2> polyline, int x, int z)
+    {
+        double px = (x * CellMm) + (CellMm / 2), pz = (z * CellMm) + (CellMm / 2);
+        double best = double.MaxValue, along = 0, side = 0, before = 0;
+        for (var k = 0; k + 1 < polyline.Count; k++)
+        {
+            double ax = polyline[k].X, az = polyline[k].Z;
+            double dx = polyline[k + 1].X - ax, dz = polyline[k + 1].Z - az;
+            var length = Math.Sqrt((dx * dx) + (dz * dz));
+            var u = Math.Clamp((((px - ax) * dx) + ((pz - az) * dz)) / (length * length), 0, 1);
+            double qx = ax + (u * dx) - px, qz = az + (u * dz) - pz;
+            var distance = (qx * qx) + (qz * qz);
+            if (distance < best)
+            {
+                best = distance;
+                along = before + (u * length);
+                side = Math.Sign((dx * (pz - az)) - (dz * (px - ax))) * Math.Sqrt(distance);
+            }
+
+            before += length;
+        }
+
+        return BaseMetres - (DitchFall * along / 1000) - (SideFall * side / 1000);
+    }
+
+    // The same chords as the resolution of the stroke (ADR-0016 D3).
+    private static List<Mm2> PolylineOf(Stroke stroke)
+    {
+        var polyline = new List<Mm2> { stroke.Points[0].Position };
+        for (var i = 0; i < stroke.Primitives.Length; i++)
+        {
+            var (start, end) = (stroke.Points[i].Position, stroke.Points[i + 1].Position);
+            var sagitta = stroke.Primitives[i].SagittaMm;
+            var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
+            ArcSampling.WriteVertices(start, end, sagitta, vertices);
+            polyline.AddRange(vertices.Skip(1));
+        }
+
+        return polyline;
+    }
+
+    // The stroke moved by whole cells to the margin of a map of whole chunks.
+    private static (Stroke Placed, int CellsX, int CellsZ) OnAMap(Stroke stroke)
+    {
+        var polyline = PolylineOf(stroke);
+        var (minX, minZ) = (polyline.Min(p => p.X), polyline.Min(p => p.Z));
+        var (maxX, maxZ) = (polyline.Max(p => p.X), polyline.Max(p => p.Z));
+        var moveX = (int)Math.Floor((MarginMm - minX) / (double)CellMm) * CellMm;
+        var moveZ = (int)Math.Floor((MarginMm - minZ) / (double)CellMm) * CellMm;
+        int Cells(long top) => (int)Math.Ceiling((top + MarginMm) / (double)(CellMm * ChunkSide)) * ChunkSide;
+
+        var points = stroke.Points.ToArray()
+            .Select(p => new StrokePoint(new Mm2(p.Position.X + moveX, p.Position.Z + moveZ)));
+
+        return (
+            new Stroke([.. points], stroke.Primitives.ToArray()),
+            Cells(maxX + moveX),
+            Cells(maxZ + moveZ));
+    }
+
+    private static Stroke StrokeOf(string name) => name switch
+    {
+        "straight0" => Lines(new(1_000, 1_000), new(1_000 + TotalMm, 1_000)),
+
+        // Off the centre of its cell, or every corner of the grid would be on the trace.
+        "straight45" => Lines(new(1_300, 1_700), new(1_300 + 212_132, 1_700 + 212_132)),
+        _ => Meander(radiusMm: 5_000),
+    };
+
+    private static Stroke Lines(params Mm2[] points) =>
+        new([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]);
+
+    // Quarter arcs, two to the right and two to the left, and a straight end up to 300 m.
+    private static Stroke Meander(int radiusMm)
+    {
+        var sagitta = (int)Math.Round(radiusMm * (1 - Math.Sqrt(0.5)));
+        var chord = radiusMm * Math.Sqrt(2);
+        var quarter = Math.PI * radiusMm / 2;
+        int[] turns = [1, 1, -1, -1];
+        var points = new List<StrokePoint> { new(new Mm2(1_000, 1_000)) };
+        var primitives = new List<Primitive>();
+        var heading = 0;
+        for (var k = 0; (k + 1) * quarter <= TotalMm - 1; k++)
+        {
+            var turn = turns[k % turns.Length];
+            var angle = ((heading * 90) + (45 * turn)) * Math.PI / 180;
+            var from = points[^1].Position;
+            points.Add(new(new Mm2(
+                from.X + (int)Math.Round(chord * Math.Cos(angle)),
+                from.Z + (int)Math.Round(chord * Math.Sin(angle)))));
+            primitives.Add(new Primitive(turn * sagitta));
+            heading += turn;
+        }
+
+        var rest = TotalMm - (int)(primitives.Count * quarter);
+        var end = heading * Math.PI / 2;
+        var last = points[^1].Position;
+        points.Add(new(new Mm2(
+            last.X + (int)Math.Round(rest * Math.Cos(end)), last.Z + (int)Math.Round(rest * Math.Sin(end)))));
+        primitives.Add(default);
+
+        return new Stroke([.. points], [.. primitives]);
+    }
+
+    private sealed class Free : IFaceReader
+    {
+        public FaceUse UseOf(FaceIndex face) => FaceUse.Free;
+    }
+}
