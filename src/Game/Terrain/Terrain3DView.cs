@@ -137,9 +137,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
     public void CommitDugTiles() => DugBuilt().CommitTiles();
 
-    private DugTileTextures DugBuilt() => _dug ?? throw new InvalidOperationException(_data is null
-        ? "The terrain view has not been built."
-        : "The terrain view was built without what has been dug: give TerrainBuildSource.Dug to write its tiles.");
+    private DugTileTextures DugBuilt() => _dug ?? throw FieldTileSlots.NotBuiltError(viewBuilt: _data is not null, nameof(TerrainBuildSource.Dug));
 
     // Gives the material of the new ground the textures of what the build brings.
     private void BindParts(TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery, DugTileTextures? dug)
@@ -156,7 +154,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             TerrainGreeneryBinding.Bind(material, greenery, regions, _greeneryLook);
         }
 
-        dug?.Bind(material, source.Layout);
+        dug?.Bind(material);
     }
 
     // The road textures are already made: if the grass cannot be, nothing else would free them.
@@ -179,7 +177,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
     public void CommitTiles() => RoadsBuilt().CommitTiles();
 
-    private RoadTileTextures RoadsBuilt() => _roads ?? throw RoadTileSlots.NotBuiltError(viewBuilt: _data is not null);
+    private RoadTileTextures RoadsBuilt() => _roads ?? throw FieldTileSlots.NotBuiltError(viewBuilt: _data is not null, nameof(TerrainBuildSource.Roads));
 
     public void UploadGreenery(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry) =>
         GreeneryBuilt().Write(chunkIndex, green, dry);

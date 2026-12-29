@@ -5,14 +5,14 @@ using Xunit;
 
 namespace TheGrass.Presentation.Tests.View;
 
-/// <summary>The layers of the road texture array, handed out without the engine (story 023b-1, CA-H023b1-2 and -4).</summary>
-public class RoadTileSlotsTests
+/// <summary>The layers of the texture array of a drawn field, handed out without the engine (story 023b-1, CA-H023b1-2 and -4).</summary>
+public class FieldTileSlotsTests
 {
     private const int Chunks = 16;
 
     private readonly List<string> _diagnostics = [];
 
-    private RoadTileSlots Slots(int layersMax) => new(Chunks, layersMax, _diagnostics.Add);
+    private FieldTileSlots Slots(int layersMax) => new(Chunks, layersMax, "road", _diagnostics.Add);
 
     [Fact]
     public void AChunkThatGetsATile_GetsTheFirstFreeLayer()
@@ -28,7 +28,7 @@ public class RoadTileSlotsTests
     [Fact]
     public void AChunkWithoutATile_HasNoLayer()
     {
-        Assert.Equal(RoadTileSlots.NoLayer, Slots(4).LayerOf(3));
+        Assert.Equal(FieldTileSlots.NoLayer, Slots(4).LayerOf(3));
     }
 
     [Fact]
@@ -64,14 +64,14 @@ public class RoadTileSlotsTests
         Assert.Equal(freed, slots.Release(7));
         slots.TryAssign(9, out var reused);
 
-        Assert.Equal(RoadTileSlots.NoLayer, slots.LayerOf(7));
+        Assert.Equal(FieldTileSlots.NoLayer, slots.LayerOf(7));
         Assert.Equal(freed, reused);
     }
 
     [Fact]
     public void ReleasingAChunkWithoutALayer_FreesNothing()
     {
-        Assert.Equal(RoadTileSlots.NoLayer, Slots(4).Release(5));
+        Assert.Equal(FieldTileSlots.NoLayer, Slots(4).Release(5));
     }
 
     [Fact]
@@ -83,8 +83,8 @@ public class RoadTileSlotsTests
 
         Assert.False(slots.TryAssign(3, out var none));
 
-        Assert.Equal(RoadTileSlots.NoLayer, none);
-        Assert.Equal(RoadTileSlots.NoLayer, slots.LayerOf(3));
+        Assert.Equal(FieldTileSlots.NoLayer, none);
+        Assert.Equal(FieldTileSlots.NoLayer, slots.LayerOf(3));
         Assert.Equal(one, slots.LayerOf(1));
         Assert.Equal(two, slots.LayerOf(2));
         Assert.Equal(1, slots.DroppedTotal);
@@ -114,7 +114,7 @@ public class RoadTileSlotsTests
         slots.EndCommit();
 
         var line = Assert.Single(_diagnostics);
-        Assert.Contains("2", line, StringComparison.Ordinal);
+        Assert.StartsWith("road field: 2 tiles", line, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -148,27 +148,27 @@ public class RoadTileSlotsTests
     [InlineData(4, 0)]
     public void ANonPositiveSize_IsRejected(int chunkCount, int layersMax)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new RoadTileSlots(chunkCount, layersMax, _diagnostics.Add));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FieldTileSlots(chunkCount, layersMax, "road", _diagnostics.Add));
     }
 
     [Fact]
     public void TheErrorOfAViewBuiltWithoutRoads_IsAnInvalidOperationThatSaysSo()
     {
-        var error = RoadTileSlots.NotBuiltError(viewBuilt: true);
+        var error = FieldTileSlots.NotBuiltError(viewBuilt: true, "Roads");
 
         Assert.IsType<InvalidOperationException>(error);
-        Assert.Contains("without roads", error.Message, StringComparison.Ordinal);
+        Assert.Contains("without TerrainBuildSource.Roads", error.Message, StringComparison.Ordinal);
     }
 
     // Review r649, finding 3: the same error as UploadChunk before Build.
     [Fact]
     public void TheErrorOfAViewNeverBuilt_SaysItHasNotBeenBuilt()
     {
-        var error = RoadTileSlots.NotBuiltError(viewBuilt: false);
+        var error = FieldTileSlots.NotBuiltError(viewBuilt: false, "Roads");
 
         Assert.IsType<InvalidOperationException>(error);
         Assert.Contains("has not been built", error.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("without roads", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("without TerrainBuildSource.Roads", error.Message, StringComparison.Ordinal);
     }
 
     // Review r649, finding 4.
@@ -188,9 +188,9 @@ public class RoadTileSlotsTests
     [Fact]
     public void ForAView_TheChunksAreThoseOfTheView()
     {
-        var slots = RoadTileSlots.ForView(new TerrainHeightLayout(64, 32, 16, 1f), new RoadFieldSettings(16000, 250, 4000), 4, _diagnostics.Add);
+        var slots = FieldTileSlots.ForView(new TerrainHeightLayout(64, 32, 16, 1f), 16000, 4, "road", _diagnostics.Add);
 
-        Assert.Equal(RoadTileSlots.NoLayer, slots.LayerOf(7));
+        Assert.Equal(FieldTileSlots.NoLayer, slots.LayerOf(7));
         Assert.Throws<ArgumentOutOfRangeException>(() => slots.LayerOf(8));
     }
 
@@ -198,7 +198,7 @@ public class RoadTileSlotsTests
     public void ForAView_AFieldWithAnotherChunkSide_IsRejected()
     {
         var error = Assert.Throws<ArgumentException>(() =>
-            RoadTileSlots.ForView(new TerrainHeightLayout(64, 32, 16, 1f), new RoadFieldSettings(32000, 250, 4000), 4, _diagnostics.Add));
+            FieldTileSlots.ForView(new TerrainHeightLayout(64, 32, 16, 1f), 32000, 4, "road", _diagnostics.Add));
 
         Assert.Contains("16000", error.Message, StringComparison.Ordinal);
         Assert.Contains("32000", error.Message, StringComparison.Ordinal);
@@ -210,6 +210,6 @@ public class RoadTileSlotsTests
     public void ForAView_AMapThatIsNotWholeChunks_IsRejected(int widthCells, int heightCells)
     {
         Assert.Throws<ArgumentException>(() =>
-            RoadTileSlots.ForView(new TerrainHeightLayout(widthCells, heightCells, 16, 1f), new RoadFieldSettings(16000, 250, 4000), 4, _diagnostics.Add));
+            FieldTileSlots.ForView(new TerrainHeightLayout(widthCells, heightCells, 16, 1f), 16000, 4, "road", _diagnostics.Add));
     }
 }
