@@ -4,7 +4,7 @@
 > El GLSL lo revisa aparte `godot-shaders-specialist`; en el repaso sí se ha leído el cambio de `water_summary.glsl`.
 
 Veredicto: APROBADA
-Hallazgos abiertos: 1
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
 Los cinco hallazgos y el del especialista están arreglados. Queda uno menor y nuevo, de un comentario. No toca comportamiento: vale la vía corta.
@@ -78,3 +78,5 @@ Los cinco hallazgos y el del especialista están arreglados. Queda uno menor y n
 
 ## Pendiente fuera de esta revisión
 - `MaxChannelDepth` y el N van en la 012a; la lámina de la vista, en la 012b.
+
+Repaso corto de la principal (2026-12-29): corregido el comentario pendiente; `godot-shaders-specialist` sin hallazgos serios ni medios. APROBADA.
