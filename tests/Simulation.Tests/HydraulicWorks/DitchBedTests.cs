@@ -110,7 +110,7 @@ public sealed class DitchBedTests
         Assert.Equal([3_000, 3_042, 3_084, 3_126], result.BedUnits);
 
         // 50 cm x (3000x1414 + 3042x1414 + 3084x1414 + 3126x1415) / 1000.
-        Assert.Equal(new Volume(866_742), result.Excavated);
+        Assert.Equal(new Volume(866_373), result.Excavated);
     }
 
     // The drop of a face is rounded to the nearest unit, halves up.
