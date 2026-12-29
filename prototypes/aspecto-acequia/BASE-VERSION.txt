@@ -1,0 +1,4 @@
+base=prototypes/base
+version=v1.1
+partes=godot (copiada a mano: la carpeta ya tenia la ficha)
+copiada=2026-12-29
