@@ -25,6 +25,7 @@ public sealed class DugField
     private readonly DugHistory _history;
     private readonly HashSet<int> _changedGround = [];
     private readonly SortedSet<int> _stale = [];
+    private readonly List<DugOffer> _offers = [];
     private ImmutableArray<PublishedExcavation> _taken = [];
     private Dictionary<(long Order, int Index), DugShape> _shapes = [];
 
@@ -248,7 +249,7 @@ public sealed class DugField
         var chunk = new DugChunk(
             (long)(chunkIndex % chunksX) * _chunkSideMm, (long)(chunkIndex / chunksX) * _chunkSideMm,
             (_chunkSideMm / _settings.SampleMm) + 1, _settings);
-        var tile = DugFieldTile.Generate(in chunk, [.. _shapes.Values], _cells);
+        var tile = DugFieldTile.Generate(in chunk, [.. _shapes.Values], _cells, _offers);
         if (tile is null)
         {
             return _tiles.Remove(chunkIndex);
