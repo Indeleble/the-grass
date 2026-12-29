@@ -1,7 +1,7 @@
 # Historia 039: La acequia guarda su ancho, su hondo y sus bocas
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2
-> **Estado**: Bloqueada (035; revisión de criterios por `qa-tester`)
+> **Estado**: Bloqueada (035)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S

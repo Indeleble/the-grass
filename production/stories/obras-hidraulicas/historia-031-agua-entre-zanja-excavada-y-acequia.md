@@ -1,7 +1,7 @@
 # Historia 031: El agua pasa entre una zanja excavada y una acequia (tests de cruce)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), «Previsto a petición del usuario (2026-12-29)»
-> **Estado**: Bloqueada (040; revisión de criterios por `qa-tester`)
+> **Estado**: Bloqueada (040)
 > **Capa**: Núcleo
 > **Tipo**: Integración (tests de cruce; sin código de producción)
 > **Estimación**: M
@@ -24,22 +24,22 @@
 - Base de los tests: `ChannelTestSolver`, `ChannelFidelityTests` y `BackwaterCurve` (034); en la GPU, `ChannelWaterMaps` y `Parity`.
 
 ## Escenario común
-Terreno a 10,00 m. Zanja de 1 × 10 celdas (20 m) y 1 m de hondo (fondo a 9,00). Acequia recta de 100 m y 0,5 m de ancho, alineada con ella, con boca. Dos variantes: **llana** (terreno llano, pendiente 0, la de por defecto) e **inclinada** (terreno y acequia con pendiente 0,01). Subpasos, los del planificador de la 010.
+Terreno a 10,00 m. Zanja de 1 × 10 celdas (20 m) y 1 m de hondo (fondo a 9,00). Acequia recta de 100 m y 0,5 m de ancho, alineada con ella, con boca. Dos variantes: **llana** (terreno llano, pendiente 0, la de por defecto) e **inclinada** (terreno y acequia con pendiente 0,01; la zanja y su terreno siguen llanos, fondo horizontal a 9,00). Subpasos, los del planificador de la 010.
 **Referencia**: la misma acequia sola, con el aporte en su cabecera y salida libre en su última celda.
 
 ## Criterios de aceptación
 - [ ] **A. La zanja da agua solo si llega al fondo de la acequia.** Zanja con 0,5 m de agua (superficie a 9,50), sin aporte, variante llana, 1 h. Con hondo 0,30 y 0,50: **0 unidades** en la acequia. Con 0,51: entra agua, y la zanja no baja nunca de 9,49.
 - [ ] **A con aporte**: hondo 0,60 y 0,03 m³/s en el extremo cerrado de la zanja. El nivel de la zanja sube hasta que la acequia se lo lleva todo: en régimen, caudal a 50 m de 0,03 m³/s ± 5 % y altura allí, la de la referencia ± 10 %. En llano, la altura en la boca es de unos 0,29 m, y la zanja queda a unos 9,69 `[cálculo]`. Las dos variantes.
 - [ ] **E. La acequia vierte en la zanja**: hondo 0,3, aporte en la cabecera (0,03 m³/s la inclinada; 0,015 la llana, que con 0,03 iría llena hasta el borde), zanja con salida que la mantiene a 0,3 m de agua. La última solera queda a 9,70 en la variante llana. El agua cae 0,40 m y **no remansa**: caudal y altura a 50 m, los de la referencia, ± 5 % y ± 10 %. Las dos variantes.
-- [ ] **E con la zanja llena**: al cerrar la salida, la zanja sube. Mientras está por debajo de la solera, la altura en la acequia no cambia (± 2 mm); por encima, sube con ella.
+- [ ] **E con la zanja llena**: al cerrar la salida, la zanja sube. Por debajo de la solera, la altura a 50 m no cambia (± 2 mm). Con la zanja a 9,90, la superficie en la última celda de la acequia es 9,90 ± 1 cm.
 - [ ] **F. Cruce**: dos acequias de hondo 0,3 a los lados de la zanja, como las deja la 041 (aquí, con dos órdenes), con 0,015 m³/s. La primera vierte; la segunda recibe **0 unidades** hasta que la zanja tiene 0,70 m (28 m³), y después lleva el aporte ± 5 %.
 - [ ] **Nivel sin escalones hacia arriba**: en régimen, la superficie libre nunca sube más de 5 mm de una celda a la siguiente en el sentido del agua, tampoco en la boca `[PREGUNTA: aplicada la recomendada: 5 mm, un orden por debajo de la lámina]`.
 - [ ] **Desborde**: variante llana, acequia de 60 m y hondo 0,3 que vierte en la zanja sin salida, 0,015 m³/s durante 1,5 h (81 m³ para unos 49 de hueco). No hay agua en ninguna celda sin zanja ni acequia mientras la superficie no llega al terreno; al final sí, y las celdas de la zanja tienen el mismo nivel ± 1 cm.
 - [ ] **Zanja junto al extremo, sin boca**: con la acequia a medio llenar no pasa **ni una unidad** a la zanja; cuando rebosa, pasa `[PREGUNTA: aplicada la recomendada: queda un tabique de tierra entre las dos, como en el mundo real; para unirlas se traza la acequia hasta dentro de la zanja]`.
-- [ ] **Hondonada natural** (caso F bis): con hondo 0,3 y una hondonada de 0,4 m a mitad de trazo, la solera baja con ella y no vuelve a subir: a la salida corta 0,70 m, el agua pasa al otro lado y no queda retenida en la parte baja.
+- [ ] **Hondonada natural** (caso F bis): con hondo 0,3 y una hondonada de 0,4 m a mitad de trazo, la solera baja con ella y no vuelve a subir: variante llana, 0,015 m³/s en cabecera, salida libre; a la salida corta 0,70 m; en régimen, caudal al final ± 5 % del aporte y sin agua fuera de las celdas de la acequia.
 - [ ] En todos los casos: balance de masa **exacto, a la unidad**, 0 celdas negativas y mismo hash con 1 y 16 hilos (en un caso por sentido).
 - [ ] **GPU**: `channel-water-trench-out` (A con aporte, llana) y `channel-water-trench-in` (E, inclinada), con las condiciones de paridad de `channel-water-straight0`.
-- [ ] Un caso por sentido con 1 m de ancho y 0,06 m³/s (inclinada), y otro con 0,2 × 0,3 m y 0,005 m³/s (llana), con las mismas tolerancias.
+- [ ] Un caso por sentido con 1 m de ancho, 0,5 de hondo y 0,06 m³/s (inclinada), y otro con 0,2 × 0,3 m y 0,005 m³/s (llana), con las mismas tolerancias.
 
 ## Si un criterio no se cumple
 No se ajusta la tolerancia. El fallo se anota con su medida y se arregla en la misma rama, con su test antes, si cabe en 5 archivos (candidatos: `DitchCells.cs`, `DitchLevel.cs`, `ChannelFlux.cs` y `water_step.glsl`; la gemela y la GPU, a la vez). Si obliga a cambiar la fórmula de ADR-0020 D1, la sesión para y lo dice.

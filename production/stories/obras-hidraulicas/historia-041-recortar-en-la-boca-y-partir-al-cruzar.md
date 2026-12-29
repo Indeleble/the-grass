@@ -21,15 +21,15 @@
 - Las zanjas excavadas con forma se publican en `PublishedEarthworks.Excavations`. El cauce **no se publica**: solo está en `InitialTerrain.StaticWater` (cauce, ramblas, meandros y charca), que sale de la semilla. `ValleyTools.cs` crea el `CaptureBuilder` y puede pasárselo.
 
 ## Criterios de aceptación
-- [ ] `DitchMouths` recibe la cadena de celdas y las celdas de hueco, y devuelve los tramos de tierra con sus bocas. Test antes (aserción que falla: una cadena que acaba con 3 celdas dentro de una zanja devuelve sus 3 caras de dentro, y se espera solo la de la orilla).
+- [ ] `DitchMouths` recibe la cadena de celdas y las celdas de hueco, y devuelve los tramos de tierra con sus bocas. Test antes (aserción que falla: una cadena que acaba con 3 celdas dentro de una zanja conserva 3 caras (la de la orilla y 2 interiores) y se espera 1).
 - [ ] Empieza dentro: se corta en la celda del hueco pegada a la orilla y `OpensAtStart` es verdadero. Acaba dentro: igual, con `OpensAtEnd`.
 - [ ] Cruza un hueco: dos acequias en el mismo plano, sin ninguna cara dentro. Cruza dos huecos: tres. La toma ajustada solo vale para la primera.
 - [ ] Un trazo entero dentro de un hueco no deja caras y se descarta sin preguntar (caso límite de la extensión).
-- [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte.
+- [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte (± 1 mm).
 - [ ] Una hondonada natural, una explanada y un camino **no** son huecos. Una rama que nace de otra acequia tampoco.
 - [ ] Un hueco es una celda del cauce, de una rambla o de la charca, o de una zanja excavada con forma, **si está más baja que su vecina de tierra** `[PREGUNTA: aplicada la recomendada: las explanadas y los bancales no cuentan, porque la acequia corre por ellos; si el jugador rellena el cauce, esa celda deja de ser hueco]`.
 - [ ] De ida: evaluar → comandos → manejar sobre el mismo mundo, sin rechazo, en los casos anteriores.
-- [ ] La captura se pide una vez y no recalcula el cauce en cada cambio del cursor.
+- [ ] La captura se pide una vez: tras 10 cambios del cursor sobre el mismo mundo, un contador da 1 cálculo del cauce.
 
 ## Archivos
 Producción: 5 (≤ 5).

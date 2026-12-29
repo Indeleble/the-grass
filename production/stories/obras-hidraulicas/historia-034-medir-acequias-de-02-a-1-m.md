@@ -1,7 +1,7 @@
 # Historia 034: Medir el agua en acequias de 0,2 a 1 m (gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Bloqueada (010; revisión de criterios por `qa-tester`)
+> **Estado**: Bloqueada (010)
 > **Capa**: Núcleo
 > **Tipo**: Integración (medida; sin código de producción)
 > **Estimación**: M
@@ -30,9 +30,9 @@ Duración: 2 h con pendiente. Con pendiente 0, hasta que el caudal a 150 m cambi
 Cada criterio es un test con sus casos; el informe da la medida de todos, cumplan o no.
 - [ ] **Temblor en llano, lo primero** (es el caso por defecto): en los 300 últimos pasos, la superficie a 50, 100 y 150 m se mueve ≤ 2 mm o ≤ 5 % de la altura, lo mayor.
 - [ ] Caudal de régimen a 50, 100 y 150 m: el aporte ± 5 %. Un caso de pendiente 0 que llegue al tope de 12 h sin régimen es un fallo, no un caso omitido.
-- [ ] Altura de régimen con pendiente > 0: ± 10 % de Manning con fondo y paredes. **Se espera que falle hasta la 036**: el test se escribe entero y queda pendiente (`Skip`, citando la 036), y se anota cuánto falla.
-- [ ] Altura de régimen con pendiente 0: ± 10 % de la curva de remanso con fondo y paredes, calculada por tramos desde la salida. También espera a la 036. El cálculo de la curva tiene su propio test: 0,5 m de ancho y 0,03 m³/s dan 0,29 m en cabecera con 100 m y 0,245 con 50.
-- [ ] Llegada a 150 m: ± 15 % frente a la misma prueba con 8 veces más subpasos.
+- [ ] Altura de régimen: a 50, 100 y 150 m, con todas las pendientes, ± 10 % de la curva de remanso con fondo y paredes, calculada desde la salida; `Skip` hasta la 036, anotando cuánto falla. El cálculo de la curva tiene su propio test: pendiente 0, 0,5 m y 0,03 m³/s: 0,29 ± 0,01 m con 100 m y 0,24 ± 0,01 con 50.
+  `[PREGUNTA: aplicada la recomendada: curva de remanso. CA-57 pide Manning con pendiente 0,003, que en 200 m no se cumple aunque el modelo sea exacto (1 × 1 al 80 %: −21 % a 150 m); falta el sí del usuario para corregirla]`
+- [ ] Llegada a 150 m (primer paso en que el caudal a 150 m alcanza la mitad del aporte): ± 15 % frente a la misma prueba con 8 veces más subpasos.
 - [ ] Balance de masa exacto a la unidad, 0 celdas negativas y mismo hash con 1 y 16 hilos (un caso por sección).
 - [ ] Courant ≤ 1 en todas las caras con el N de la 010.
 - [ ] Pendiente 0,02 con 0,2 m: se anota si el tope de un cuarto del agua de la celda frena el caudal (dato; si el caudal baja más del 5 %, falla el segundo criterio).

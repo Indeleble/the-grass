@@ -1,7 +1,7 @@
 # Historia 033: La acequia infiltra por su superficie mojada
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), «Previsto a petición del usuario (2026-12-29)»
-> **Estado**: Bloqueada (nota a F2 de hidrología y a ADR-0013 D4, aprobados: falta el sí del usuario al texto de abajo)
+> **Estado**: Bloqueada (037; nota a F2 y ADR-0013 D4)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -47,7 +47,7 @@ Limo, 50 mm por día natural (2.000 unidades por celda y día), suelo seco, cara
 | A 45° (dos caras de 1,41 m) | 1.410 | 0,2 m | 1,269 m² | 634,5 (exacto, con su resto) |
 | Unión de tres caras | 3.000 | 0,2 m | 2,7 m² | 1.350 |
 | Recta de 0,2 × 0,2 m | 600 | 0,15 m | 1,0 m² | 500 |
-| Celda del hueco en una boca | 2.000 | — | 4 m² (la celda) | 2.000 |
+| Celda del hueco en una boca | 5.000 | — | 4 m² (la celda) | 2.000 |
 | Zanja de 1,2 m de hondo | 10.000 | 1 m | 5 → 4 m² (tope) | 2.000 |
 
 - [ ] La lámina y el hueco siguen mandando: con 100 unidades en la zanja recta infiltran las 100; con el suelo lleno, ninguna; con el factor de camino a 0,5, la mitad de la tabla.
@@ -80,9 +80,9 @@ Tests: `InfiltrationTests.cs`, `SoilStepTests.cs`, `DitchCellsTests.cs` y `Ditch
 En la partida, nada todavía (sin suelo montado). El largo de pared es derivado: no entra en el hash ni en el guardado. La 033a, al montar el suelo, renueva la línea base con esta regla ya dentro.
 
 ## Dependencias
-- Depende de: 007 y 009 (Implementadas); hidrología 018 y 032a (Hechas); el sí del usuario a la nota.
+- Depende de: 007 y 009 (Implementadas); 037 (el caso de la boca); hidrología 018 y 032a (Hechas); el sí del usuario a la nota.
 - Desbloquea: hidrología 033a y 039a.
-- En serie con: 010 y 037 (`DitchCells.cs`; el caso de la boca necesita la 037), y cualquier historia que toque `CpuWaterSolver.cs` o `SoilStep.cs`.
+- En serie con: 010 (`DitchCells.cs`), y cualquier historia que toque `CpuWaterSolver.cs` o `SoilStep.cs`.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación; medida de coste o su pendiente.

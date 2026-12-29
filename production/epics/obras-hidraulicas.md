@@ -20,7 +20,7 @@ Lo jugable mínimo de la acequia está escrito; compuerta, conducto, shaduf y po
 5. **Dibujo**, en paralelo con el agua: 042 (prototipo) → 043 (también espera a la 039) → 045; 017g ya; 017h, 017f, 017i y 017j al final.
 6. 033, cuando el usuario apruebe su nota; antes de montar el suelo (hidrología 033a).
 
-Si en la 034 el agua de 0,2 m tiembla o llega mal, se para y el usuario decide si el mínimo sube a 0,3 m. Las historias de núcleo nuevas esperan además la revisión de criterios de `qa-tester`.
+Si en la 034 el agua de 0,2 m tiembla o llega mal, se para y el usuario decide si el mínimo sube a 0,3 m. La 032 espera además la revisión de criterios de `qa-tester`.
 
 ## Historias
 El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r685](../stories/obras-hidraulicas/propuesta-para-la-epica.md).
@@ -58,20 +58,20 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Bloqueada (012b, 017e y 017g) |
 | 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016, 017f, 017h, 045 | Bloqueada (017f, 017h y 045) |
 | 017j | [De lejos, sin rayas](../stories/obras-hidraulicas/historia-017j-la-acequia-de-lejos.md) | Visual | S | 3 | 017i | Bloqueada (017i) |
-| 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040 | Bloqueada (040; revisión de criterios por `qa-tester`) |
+| 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040 | Bloqueada (040) |
 | 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 036, 037, 040 | Bloqueada (036, 037 y 040; revisión de criterios por `qa-tester`) |
-| 033 | [Infiltración desde la acequia](../stories/obras-hidraulicas/historia-033-infiltracion-desde-la-acequia.md) | Lógica | M | 5 | 007, 009, 037; nota a F2 y ADR-0013 D4 | Bloqueada (nota a F2 y ADR-0013 D4) |
-| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Bloqueada (010; revisión de criterios por `qa-tester`) |
-| 035 | [Un tipo con rangos](../stories/obras-hidraulicas/historia-035-un-tipo-de-acequia-con-rangos.md) | Datos | S | 4 | — | Bloqueada (revisión de criterios por `qa-tester`) |
-| 036 | [Roce de las paredes](../stories/obras-hidraulicas/historia-036-roce-de-las-paredes.md) | Lógica | M | 3 | 034 | Bloqueada (034; revisión de criterios por `qa-tester`) |
-| 037 | [La boca en la gemela](../stories/obras-hidraulicas/historia-037-la-boca-en-f1-y-en-la-gemela.md) | Lógica | M | 3 | 036 | Bloqueada (036; revisión de criterios por `qa-tester`) |
-| 038 | [La boca en la GPU](../stories/obras-hidraulicas/historia-038-la-boca-en-la-gpu.md) | Integración | S | 2 | 037 | Bloqueada (037; revisión de criterios por `qa-tester`) |
-| 039 | [Estado con tamaño y bocas](../stories/obras-hidraulicas/historia-039-estado-y-guardado-con-tamano-y-bocas.md) | Lógica | S | 4 | 035 | Bloqueada (035; revisión de criterios por `qa-tester`) |
-| 040 | [Construir con tamaño y toma](../stories/obras-hidraulicas/historia-040-construir-acequia-con-tamano-y-toma.md) | Lógica | M | 5 | 037, 038, 039, 044 | Bloqueada (037, 038, 039 y 044; revisión de criterios por `qa-tester`) |
+| 033 | [Infiltración desde la acequia](../stories/obras-hidraulicas/historia-033-infiltracion-desde-la-acequia.md) | Lógica | M | 5 | 007, 009, 037; nota a F2 y ADR-0013 D4 | Bloqueada (037; nota a F2 y ADR-0013 D4) |
+| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Bloqueada (010) |
+| 035 | [Un tipo con rangos](../stories/obras-hidraulicas/historia-035-un-tipo-de-acequia-con-rangos.md) | Datos | S | 4 | — | Lista |
+| 036 | [Roce de las paredes](../stories/obras-hidraulicas/historia-036-roce-de-las-paredes.md) | Lógica | M | 3 | 034 | Bloqueada (034) |
+| 037 | [La boca en la gemela](../stories/obras-hidraulicas/historia-037-la-boca-en-f1-y-en-la-gemela.md) | Lógica | M | 3 | 036 | Bloqueada (036) |
+| 038 | [La boca en la GPU](../stories/obras-hidraulicas/historia-038-la-boca-en-la-gpu.md) | Integración | S | 2 | 037 | Bloqueada (037) |
+| 039 | [Estado con tamaño y bocas](../stories/obras-hidraulicas/historia-039-estado-y-guardado-con-tamano-y-bocas.md) | Lógica | S | 4 | 035 | Bloqueada (035) |
+| 040 | [Construir con tamaño y toma](../stories/obras-hidraulicas/historia-040-construir-acequia-con-tamano-y-toma.md) | Lógica | M | 5 | 037, 038, 039, 044 | Bloqueada (037, 038, 039 y 044) |
 | 041 | [Recortar en la boca y partir](../stories/obras-hidraulicas/historia-041-recortar-en-la-boca-y-partir-al-cruzar.md) | Lógica | M | 5 | 014, 040 | Bloqueada (014) |
 | 042 | [Prototipo del dibujo de 0,2 m](../stories/obras-hidraulicas/historia-042-prototipo-del-dibujo-de-02-m.md) | Prototipo | 1 día | 0 | 017e | Lista |
 | 043 | [Campo con eje y ancho](../stories/obras-hidraulicas/historia-043-campo-de-la-acequia-con-eje-y-ancho.md) | Lógica | M | 5 | 039, 042 | Bloqueada (039 y 042) |
-| 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 3 | — | Bloqueada (revisión de criterios por `qa-tester`) |
+| 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 3 | — | Lista |
 | 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | M | 5 | 043 | Bloqueada (043) |
 
 ## Decisiones que la gobiernan

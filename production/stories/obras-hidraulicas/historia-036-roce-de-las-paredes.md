@@ -1,7 +1,7 @@
 # Historia 036: El agua de la acequia roza también con las paredes (gemela y GPU)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Bloqueada (034; revisión de criterios por `qa-tester`)
+> **Estado**: Bloqueada (034)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,8 +25,8 @@
 En la cara con canal, el rozamiento se multiplica por `((ancho + 2 × altura) / ancho)^(4/3)`. La lámina sobre el terreno no cambia. Sale de poner el radio `ancho × altura / (ancho + 2 × altura)` en Manning.
 
 ## Criterios de aceptación
-- [ ] Test antes de `ChannelFlux`, con altura constante, régimen y pendiente 0,003 (aserción que falla: 0,2 × 0,2 lleva unos 21 L/s y se esperan 10 ± 2 %). Casos: 0,5 × 0,3 → 62 L/s; 1 × 0,3 → 154; 1 × 1 → 752; 0,2 × 1 → 63.
-- [ ] Los criterios de altura de la 034 pasan sin `Skip`: Manning con paredes ± 10 % con pendiente, y curva de remanso ± 10 % con pendiente 0. Los demás de la 034 siguen en verde.
+- [ ] Test antes de `ChannelFlux`, con altura constante, régimen y pendiente 0,003 (aserción que falla: 0,2 × 0,2 lleva unos 21 L/s y se esperan 10,3 ± 2 %). Casos, también ± 2 %: 0,5 × 0,3 → 62,2 L/s; 1 × 0,3 → 154; 1 × 1 → 752; 0,2 × 1 → 63,3.
+- [ ] El criterio de altura de la 034 pasa sin `Skip`: curva de remanso ± 10 %, con todas las pendientes. Los demás de la 034 siguen en verde.
 - [ ] Una cara sin canal da **exactamente** lo mismo que hoy: los tests del agua sin acequias no cambian ningún valor.
 - [ ] El factor se calcula igual en la gemela y en la GPU, con la tolerancia de paridad de `channel-water-straight0`, en una de 0,2 × 0,2 y otra de 1 × 1.
 - [ ] `ChannelFidelityTests`: las referencias de S-7c (llegada 11 min a 225 m, 28,7 m³) se midieron sin paredes. Se sustituyen por las nuevas, medidas con 8 veces más subpasos, y la ficha anota las dos. Las tolerancias no se tocan.

@@ -1,7 +1,7 @@
 # Historia 044: La rejilla sabe qué caras son boca, y ocupa la celda de tierra
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH1
-> **Estado**: Bloqueada (revisión de criterios por `qa-tester`)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -12,7 +12,7 @@
 ## Contexto
 **Origen**: detectada al contar los archivos de la 037 (r1137). Una cara de acequia ocupa la más baja de sus dos celdas; en una boca sería la del río y debe ser la de tierra. La [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md) (§6) decía que las filas de cara no cambian de forma, pero el signo de la solera no basta para saber si es boca: con un cauce de 0,5 m y una acequia de 0,6, la solera sale positiva como en cualquier otra cara.
 **Especificación**: `agua/obras-hidraulicas` (aprobada), regla 3, Ocupación.
-**Pruebas**: CA-49 (la ocupación en la boca).
+**Pruebas**: CA-33 (ocupación). `[PREGUNTA: aplicada la recomendada: criterios sacados de la regla 3, Ocupación; falta el sí del usuario para un CA nuevo: en una boca se rechaza sembrar o edificar en la celda de tierra y se acepta en la del hueco; la terraformación se rechaza en las dos]`
 **Requisitos**: TR-ohid-001.
 **ADR**: ADR-0008 (aprobado), D4, D9 y nota del 2026-12-29; ADR-0012 (aprobado), guardado; ADR-0020 (aprobado), nota del 2026-12-29.
 **Ensamblados**: Simulation · **APIs de Godot**: ninguna

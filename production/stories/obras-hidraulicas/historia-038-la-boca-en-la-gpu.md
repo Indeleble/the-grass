@@ -1,7 +1,7 @@
 # Historia 038: La boca de la acequia en la GPU
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3
-> **Estado**: Bloqueada (037; revisión de criterios por `qa-tester`)
+> **Estado**: Bloqueada (037)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -23,7 +23,7 @@
 
 ## Criterios de aceptación
 - [ ] La palabra de cara pasa a 8 bits de ancho (hasta 200 cm) y 24 de solera con signo, **sin memoria nueva**. Test antes en `GpuChannelRecordsTests` (aserción que falla: una fila de −7.000 unidades se rechaza). Ida y vuelta exacta con −50.000, −7.000, 0, 15.000 y 30.000 unidades y con anchos de 20 y 100 cm.
-- [ ] Un ancho mayor de 200 cm o una solera fuera de los 24 bits se siguen rechazando con su mensaje.
+- [ ] 200 cm se acepta y 201 se rechaza; −8.388.608 y 8.388.607 unidades se aceptan, y una más allá se rechaza. Los rechazos llevan su mensaje.
 - [ ] El fondo de la zanja que recibe la GPU es el de la 037: capacidad 0 en la celda del hueco.
 - [ ] Caída y remanso, como en la gemela. Casos nuevos del arnés, con las condiciones de paridad de `channel-water-straight0`: `channel-water-mouth-out` (sale de un hueco de 1 m con 0,5 m de agua, hondo 0,6), `channel-water-mouth-dry` (hondo 0,3: 0 unidades en los dos solvers) y `channel-water-mouth-in` (cae a un hueco; después el hueco sube y remansa).
 - [ ] Los casos de canal que ya existen no cambian su resultado.

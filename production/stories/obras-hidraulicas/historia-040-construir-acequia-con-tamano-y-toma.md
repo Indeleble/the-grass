@@ -1,7 +1,7 @@
 # Historia 040: Construir una acequia con ancho, hondo, bocas y toma elegidos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Bloqueada (037, 038, 039 y 044; revisión de criterios por `qa-tester`)
+> **Estado**: Bloqueada (037, 038, 039 y 044)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -23,11 +23,11 @@
 ## Criterios de aceptación
 - [ ] `ditches.build` versión 2 añade ancho (cm), hondo (0,1 mm), `OpensAtStart` y `OpensAtEnd`; el códec los lee y escribe. Test antes (aserción que falla: una orden de 0,2 × 0,3 m construye una de 0,5 × 0,5). La versión 1 se rechaza `[PREGUNTA: aplicada la recomendada: sin partidas ni repeticiones publicadas, no se migra]`.
 - [ ] **Rangos del tipo**: ancho 0,19 y 1,01 m → `ditch_width_out_of_range`; hondo 0,19 y 1,01 → `ditch_depth_out_of_range`; 0,20 y 1,00 se aceptan.
-- [ ] **Toma**: se admite una solera fijada, solo en la cara 0. Su hondo va de 0,05 m a 1,5 m bajo el terreno; fuera, `ditch_intake_out_of_range`. En llano con hondo 0,5: a 0,1 m, solo cambia la primera cara (las demás a 0,5); a 0,8, todas a 0,8. Una solera fijada en otra cara sigue dando `ditch_fixed_beds_unsupported`.
+- [ ] **Toma**: se admite una solera fijada, solo en la cara 0. Su hondo va de 0,05 m a 1,5 m bajo el terreno; fuera, `ditch_intake_out_of_range` (0,04 y 1,51 se rechazan; 0,05 y 1,50 se aceptan). En llano con hondo 0,5: a 0,1 m, solo cambia la primera cara (las demás a 0,5); a 0,8, todas a 0,8. Una solera fijada en otra cara sigue dando `ditch_fixed_beds_unsupported`.
 - [ ] **Boca**: en el extremo marcado, F1 usa la celda de tierra (037) y la fila lleva la marca (044). Si la celda de fuera no está más baja que la de tierra, `ditch_mouth_without_hole`. El manejador no mira el agua ni adivina bocas.
 - [ ] Con las dos bocas y una sola cara no hay celda de tierra: se rechaza con `ditch_mouth_without_hole`.
 - [ ] La acequia guardada lleva los cuatro valores y la toma; al cargar, sus caras cuadran con la rejilla.
-- [ ] **En el valle** (`SessionDitchesValleyTests`, semilla 1): desde el río, con boca y hondo 0,3 no entra agua; con 0,5 entra y llega al final. Sustituye al caso actual, que toma con 0,3 y sin boca.
+- [ ] **En el valle** (`SessionDitchesValleyTests`, semilla 1): desde el río, con boca: 30 m, desde el primer paso, en la primera orilla con el terreno 0,45–0,50 m sobre el lecho. Hondo 0,3: 0 unidades tras 2 días; 0,5: ≥ 1 cm en la última celda antes de 2 días. Si no hay una orilla así, la sesión para y lo dice. Sustituye al caso actual, que toma con 0,3 y sin boca.
 - [ ] Las razones nuevas van **al final** de la lista numerada de `DitchReasons`; las que hay no cambian de número.
 
 ## Archivos

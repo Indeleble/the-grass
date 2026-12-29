@@ -1,7 +1,7 @@
 # Historia 035: Un solo tipo de acequia, con rangos de ancho y de hondo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH8
-> **Estado**: Bloqueada (revisión de criterios por `qa-tester`)
+> **Estado**: Lista
 > **Capa**: Núcleo (datos)
 > **Tipo**: Datos
 > **Estimación**: S
@@ -24,7 +24,7 @@
 ## Criterios de aceptación
 - [ ] La tabla trae un tipo, `earth`, con `min_ditch_width_m` 0,2, `max_ditch_width_m` 1, `default_ditch_width_m` 0,5, `min_ditch_depth_m` 0,2, `max_chosen_ditch_depth_m` 1, `default_ditch_depth_m` 0,5, `min_ditch_intake_depth_m` 0,05, `max_ditch_depth_m` 1,5, `default_ditch_slope_m_m` 0 y `min_ditch_curve_radius_m` 2. Test antes (aserción que falla: la tabla cargada tiene 2 tipos y se espera 1, `earth`).
 - [ ] `DitchType` da también mínimos y máximos de ancho y hondo y la toma mínima, en cm y en 0,1 mm.
-- [ ] La validación rechaza, nombrando la clave: mínimo > defecto o defecto > máximo (ancho y hondo), `max_chosen_ditch_depth_m` > `max_ditch_depth_m`, toma mínima > hondo mínimo, y los rangos de la especificación (ancho y hondo 0,2–1; tope 0,5–3; pendiente 0–0,05, con 0 admitido). Un caso por regla.
+- [ ] La validación rechaza, nombrando la clave: mínimo > defecto o defecto > máximo (ancho y hondo), `max_chosen_ditch_depth_m` > `max_ditch_depth_m`, y los rangos de la especificación (ancho y hondo 0,2–1; tope 0,5–3; pendiente 0–0,05, con 0 admitido; toma mínima 0,05–0,2; radio 2–50). Un caso por regla.
 - [ ] Un mod de datos puede añadir un segundo tipo válido (test).
 - [ ] Los tests y el arnés que usaban `narrow` y `wide` pasan a `earth` con el ancho y el hondo puestos a mano donde los comprueban, **sin cambiar sus valores esperados** de agua.
 - [ ] Se comprueba el hash del día 1 a las 12:00 (hoy `53c88b320adbd892`). Si cambia por el contenido, se renueva aquí, una vez, y se anota.
@@ -35,7 +35,7 @@ Producción: 4 (≤ 5).
 - data/water/hydraulic_works/ditch_types.schema.json
 - src/Simulation/HydraulicWorks/DitchType.cs
 - src/Content/DitchTypeBinding.cs
-Tests: `tests/Simulation.Tests/Content/DitchTypeBindingTests.cs`, `HydraulicWorks/BuildDitchTests.cs`, `HydraulicWorks/DitchesTests.cs`, `Water/ChannelFidelityTests.cs`; `tests/WaterGpu.Harness/ChannelWaterMaps.cs`.
+Tests: `tests/Simulation.Tests/Content/DitchTypeBindingTests.cs`, `HydraulicWorks/BuildDitchTests.cs`, `HydraulicWorks/DitchesTests.cs`, `Water/ChannelFidelityTests.cs`, `Session/SessionDitchesValleyTests.cs`; `tests/WaterGpu.Harness/ChannelWaterMaps.cs`.
 
 `[PREGUNTA: aplicada la recomendada: `schema_version` sigue en 1 y no hay migración, porque el juego no se ha publicado y ningún mod usa la tabla]`
 
