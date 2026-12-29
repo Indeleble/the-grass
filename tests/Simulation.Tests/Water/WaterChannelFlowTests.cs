@@ -191,6 +191,58 @@ public sealed class WaterChannelFlowTests
         }
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(50)]
+    public void SaveAndLoad_GiveTheSameHashAndFlows(int channels)
+    {
+        using var saved = Scripted();
+        saved.Run(FixtureSteps);
+        SetChannels(saved, channels);
+
+        using var loaded = Scripted();
+        loaded.Load(SavableStateRoundTrip.Exported(saved.Water.State), saved.CompletedSteps);
+
+        Assert.Equal(saved.Hash(), loaded.Hash());
+        Assert.Equal(
+            SavableStateRoundTrip.Exported(saved.Water.State), SavableStateRoundTrip.Exported(loaded.Water.State));
+    }
+
+    [Fact]
+    public void Hash_ChangesWithAChannelAndWithTheBitsOfItsFlow()
+    {
+        using var world = Scripted();
+        world.Run(FixtureSteps);
+        var dry = world.Hash();
+
+        SetChannels(world, 1);
+        var still = SavableStateRoundTrip.Exported(world.Water.State);
+        Assert.NotEqual(dry, world.Hash());
+
+        using var other = Scripted();
+        other.Run(FixtureSteps);
+        SetChannels(other, 1, flowOffset: 0.5);
+
+        Assert.NotEqual(still, SavableStateRoundTrip.Exported(other.Water.State));
+        Assert.NotEqual(world.Hash(), other.Hash());
+    }
+
+    [Fact]
+    public void SaveWithoutChannels_OfMain_LoadsWithTheSameHash()
+    {
+        using var packed = new MemoryStream(Convert.FromBase64String(FixtureGzip));
+        using var gzip = new GZipStream(packed, CompressionMode.Decompress);
+        using var section = new MemoryStream();
+        gzip.CopyTo(section);
+        using var loaded = Scripted();
+
+        loaded.Load(section.ToArray(), FixtureSteps);
+
+        Assert.Equal(FixtureHash, loaded.Hash());
+        Assert.Equal(section.ToArray(), SavableStateRoundTrip.Exported(loaded.Water.State));
+    }
+
     [Fact]
     public void RowRemovedBetweenSteps_SavedAndLoaded_HashesAsWithoutSaving()
     {
