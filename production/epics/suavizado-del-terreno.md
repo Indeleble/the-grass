@@ -30,8 +30,8 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 | 002 | [El plano rellena la forma y se publica](../stories/suavizado-del-terreno/historia-002-el-plano-rellena-la-forma-y-se-publica.md) | Core | Lógica | Implementada | 001 |
 | 003 | [Campo de lo excavado](../stories/suavizado-del-terreno/historia-003-campo-de-lo-excavado.md) | Presentation | Lógica | Implementada | 002 |
 | 004 | [El suelo sin excavar](../stories/suavizado-del-terreno/historia-004-suelo-sin-excavar.md) | Presentation | Lógica | Implementada | 003 |
-| 005 | [Datos de aspecto](../stories/suavizado-del-terreno/historia-005-datos-de-aspecto.md) | Presentation | Datos | Lista | 004 |
-| 006 | [El terreno talla la zanja](../stories/suavizado-del-terreno/historia-006-el-terreno-talla-la-zanja.md) | Presentation | Visual | Lista | 005 |
+| 005 | [Datos de aspecto](../stories/suavizado-del-terreno/historia-005-datos-de-aspecto.md) | Presentation | Datos | Implementada | 004 |
+| 006 | [El terreno talla la zanja](../stories/suavizado-del-terreno/historia-006-el-terreno-talla-la-zanja.md) | Presentation | Visual | Implementada | 005 |
 | 011 | [El cruce con fondos distintos](../stories/suavizado-del-terreno/historia-011-el-cruce-con-fondos-distintos.md) | Core | Lógica | Lista | 003 |
 
 Sin ficha todavía:
