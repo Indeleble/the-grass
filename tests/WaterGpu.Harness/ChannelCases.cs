@@ -23,6 +23,7 @@ internal static class ChannelCases
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
     {
+        ["new-solver-dry"] = NewSolverIsDry,
         ["channel-table"] = Table,
         ["channel-flows"] = FlowsThroughTheGpu,
         ["channel-flow-removed"] = () => FlowsAfter(ChannelEdit.Removal(First)),
@@ -37,6 +38,25 @@ internal static class ChannelCases
     private static FaceIndex First => new(0);
 
     private static FaceIndex Second => new(2 * 65);
+
+    // As the twin: what a solver that has loaded nothing holds is no water, whatever was on the device before.
+    private static string? NewSolverIsDry()
+    {
+        var wet = new WaterState(Shape);
+        for (var cell = 0; cell < Shape.CellCount; cell++)
+        {
+            wet.SetWater(new CellIndex(cell), int.MaxValue / 2);
+        }
+
+        using (var used = new GpuWaterSolver(Shape, FlatBed(), HarnessCases.Parameters))
+        {
+            used.Load(wet);
+        }
+
+        using var gpu = new GpuWaterSolver(Shape, FlatBed(), HarnessCases.Parameters);
+
+        return HarnessCases.Difference(new WaterState(Shape), gpu.ExportState(), "a new solver");
+    }
 
     // The table read back from the buffers is that of the twin, after 100 shuffled edits over several steps.
     private static string? Table()

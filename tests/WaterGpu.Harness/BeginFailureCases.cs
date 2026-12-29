@@ -202,10 +202,10 @@ internal static class BeginFailureCases
         var unsupported = typeof(NotSupportedException);
         var outOfRange = typeof(ArgumentOutOfRangeException);
         var edit = new WaterStepInput { ElevationEdits = [Raise] };
-        var channel = new ChannelFace(50, 3_000, 200, 1_000, false);
+        var conduit = new ChannelFace(50, 3_000, 200, 1_000, true);
 
         yield return ("the rain of another region", edit with { Rain = [new(OtherRegion, 3)] }, unsupported);
-        yield return ("a channel edit", edit with { ChannelEdits = [new(new FaceIndex(0), channel)] }, unsupported);
+        yield return ("a conduit", edit with { ChannelEdits = [new(new FaceIndex(0), conduit)] }, unsupported);
         yield return ("a soil substep", edit with { SoilSubstep = new SoilSubstepInput(1, 1) }, unsupported);
         yield return ("a soil addition", edit with { SoilAdditions = [new(Wet, 1)] }, unsupported);
         yield return ("a storm", edit with { Storm = new StormStep(1, 0, 1, IsFirstStep: true) }, unsupported);

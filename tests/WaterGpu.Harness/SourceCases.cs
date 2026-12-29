@@ -63,22 +63,22 @@ internal static class SourceCases
         ["soil-rejected"] = SoilRejected,
     };
 
-    // Obras hidráulicas 002: until 011 the GPU has no channels, and ignoring them would lose them without a word.
+    // Obras hidráulicas 011: the GPU has no conduits yet, and taking one as a ditch would lose it without a word.
     private static string? ChannelsRejected()
     {
-        var channel = new ChannelFace(50, 3_000, 200, 1_000, false);
-        var input = new WaterStepInput { ChannelEdits = [new(new FaceIndex(0), channel)] };
+        var conduit = new ChannelFace(50, 3_000, 200, 1_000, true);
+        var input = new WaterStepInput { ChannelEdits = [new(new FaceIndex(0), conduit)] };
         using var gpu = NewGpu();
         try
         {
             gpu.BeginStep(1, input, 1);
         }
-        catch (NotSupportedException failure) when (failure.Message.Contains("channel", StringComparison.Ordinal))
+        catch (NotSupportedException failure) when (failure.Message.Contains("conduit", StringComparison.Ordinal))
         {
             return null;
         }
 
-        return "a channel edit: the GPU took it without saying it has no channels";
+        return "a conduit: the GPU took it without saying it has none";
     }
 
     // Hydrology 032b: until 039c the GPU has no soil moisture, and ignoring its work would lose water without a word.
