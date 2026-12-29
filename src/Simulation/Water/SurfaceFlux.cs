@@ -74,12 +74,16 @@ internal sealed class SurfaceFlux
     }
 
     /// <summary>
-    /// The most water a cell can hold and still be a film: a face never carries flow between two cells that are
-    /// both films, as the sheet over a face is never deeper than the water of one of its sides.
+    /// The most water a cell can hold and still be a film: between two cells that are both films, no sheet over the
+    /// ground flows, as it is never deeper than the water of one of its sides. A channel may still carry it: a ditch is
+    /// narrower than its cell, so the same water stands deeper in it.
     /// </summary>
     public int FilmUnits => _coefficients.FilmUnits;
 
-    /// <summary>The sheet over a face, in water units of depth: never negative, as no surface is below its bed.</summary>
+    /// <summary>
+    /// The sheet over a face, in water units of depth: negative when the water of both cells stays in their ditches,
+    /// below the ground. A negative sheet is a film.
+    /// </summary>
     public static long DepthUnits(in FaceSide from, in FaceSide to) =>
         Math.Max(from.Surface, to.Surface) - Math.Max(from.Bed, to.Bed);
 
