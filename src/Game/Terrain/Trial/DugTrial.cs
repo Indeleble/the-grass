@@ -77,6 +77,8 @@ public sealed partial class DugTrial : Node3D
         ("ditch-mouth-40", new Vector3(48, 32, 135), new Vector3(56, 0, 106)),
         ("ditch-object", new Vector3(298, 4, 39), new Vector3(295, 1, 34)),
         ("ditch-low", new Vector3(272, 3, 37), new Vector3(300, 1, 33)),
+        // Along the bed, where a ray runs out of steps first.
+        ("ditch-grazing", new Vector3(270, 1.9f, 34), new Vector3(300, 1, 34)),
         ("ditch-slope", new Vector3(300, 24, 108), new Vector3(324, 2, 143)),
         ("ditch-broken", new Vector3(300, 12, 204), new Vector3(300, 3, 182)),
         ("ditch-dense-10", new Vector3(450, 10, 84), new Vector3(450, 1, 70)),
@@ -87,6 +89,7 @@ public sealed partial class DugTrial : Node3D
 
     private readonly Terrain3DView _view = new();
     private readonly Camera3D _camera = new() { Current = true, Far = 4_000 };
+    private readonly DirectionalLight3D _sun = new() { ShadowEnabled = true };
 
     public override void _Ready()
     {
@@ -160,7 +163,8 @@ public sealed partial class DugTrial : Node3D
     private void AddLight()
     {
         var pitch = Argument(LowSunArgument) is null ? SunPitch : LowSunPitch;
-        AddChild(new DirectionalLight3D { Rotation = new Vector3(pitch, 0.8f, 0), ShadowEnabled = true });
+        _sun.Rotation = new Vector3(pitch, 0.8f, 0);
+        AddChild(_sun);
         var environment = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
