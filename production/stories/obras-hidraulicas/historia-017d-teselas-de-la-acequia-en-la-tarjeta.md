@@ -1,7 +1,7 @@
 # Historia 017d: Las teselas de la acequia llegan a la tarjeta
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (017c)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
