@@ -1,11 +1,11 @@
 # Historia 009: El agua entra y corre por la acequia (caudal de canal en la gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1, OH3 (gemela) y OH12
-> **Estado**: Lista (la 006, 007 y 008 integradas el 2026-12-29)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: por asignar
+> **Rama**: sesion/r1119-agua-acequia
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r685: creada)
 
@@ -58,7 +58,16 @@ Con acequias, el agua cambia; sin ellas, nada (test de igualdad bit a bit y punt
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación; medida de coste o su pendiente.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-29, antes de implementar): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ChannelFreeGolden|FullyQualifiedName~ChannelFlowTests"` y, en Release, `--filter "FullyQualifiedName~SessionDitchesValleyTests.TheWater|FullyQualifiedName~ChannelFidelity"`.
+```
+ChannelFlowTests.AChainBelowTheSurfaceOfAPit_FillsItsLastCell                 0 m
+ChannelFlowTests.AThinSheetOnTheFloorOfADitch(unitsFromTheFilm: 1)            Assert.Equal() Expected: True  Actual: False
+ChannelFlowTests.RemovingARowWithWaterInIt_...                                Assert.NotEqual() Expected: Not 0  Actual: 0
+ChannelFidelityTests (straight0, turn90, arcs5, straight45)                   Assert.InRange() Range: (0,0285 - 0,0315)  Actual: 0
+ChannelFidelityTests.AWideDitch_FilledDry_Arrives                             Assert.True() Expected: True  Actual: False
+SessionDitchesValleyTests.TheWaterOfTheRiver_...                              0,007 m at the end of the ditch after 2880 steps.
+```
+`ChannelFreeGoldenTests` no falla antes: es la guarda de que sin acequias no cambia nada (su hash se tomó con el código anterior).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

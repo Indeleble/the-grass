@@ -16,7 +16,7 @@ namespace TheGrass.Simulation.Tests.Session;
 /// <summary>A narrow ditch of 30 m from a cell of the river of the valley of seed 1 (CA-01, CA-02 and CA-24).
 /// </summary>
 [Trait("Category", "Slow")]
-public sealed class SessionDitchesValleyTests
+public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
 {
     private const int LengthMm = 30_000;
 
@@ -58,6 +58,70 @@ public sealed class SessionDitchesValleyTests
         Assert.True(loaded.Result.Status == LoadStatus.Loaded, $"{loaded.Result}");
         Assert.Equal(ditches.FacesOf(id), SessionDitchesTests.DitchesOf(loaded.Session!).FacesOf(id));
         Assert.Equal(session.World.ComputeHash().Total, loaded.Session!.World.ComputeHash().Total);
+    }
+
+    // Obras hidráulicas 009: nobody orders it, the water of the river runs into the ditch. The cap is generous: the
+    // time it takes is only noted.
+    [Fact]
+    public void TheWaterOfTheRiver_ReachesTheEndOfTheDitchWithinTwoDays()
+    {
+        const int stepsPerDay = 1_440;
+        const double arrivalMetres = 0.010;
+        var valley = SessionValley.Generate(
+            new ValleyRequest(
+                SessionFixture.Content, "1", MapTestData.Base.River.MapSizeM, GameSession.ValidatePurposes()),
+            progress: null,
+            CancellationToken.None);
+        CpuWaterSolver? twin = null;
+        var session = GameSession.Build(new(
+            SessionFixture.Content, "1", [],
+            new SessionPorts
+            {
+                WaterSolver = (shape, bed, parameters) =>
+                    twin = (CpuWaterSolver)new SessionPorts().WaterSolver(shape, bed, parameters),
+            },
+            valley.Terrain, 8));
+        SessionFixture.Run(session, 1);
+        var stroke = FromTheRiver(session, valley.Terrain.StaticWater.Channel);
+        SessionDitchesTests.Send(session, SessionDitchesTests.Command(session, stroke));
+        var ditches = SessionDitchesTests.DitchesOf(session);
+        var faces = ditches.FacesOf(Assert.Single(ditches.Ids.ToArray()));
+        var end = EndOf(session.Terrain.Shape, faces);
+
+        var minutes = 0;
+        var depth = DepthOf(twin!, session, end);
+        while (depth < arrivalMetres && minutes < 2 * stepsPerDay)
+        {
+            SessionFixture.Run(session, 10);
+            minutes += 10;
+            depth = DepthOf(twin!, session, end);
+        }
+
+        output.WriteLine($"{depth:0.000} m at the end of the ditch after {minutes} steps.");
+        Assert.True(depth >= arrivalMetres, $"{depth:0.000} m after {minutes} steps.");
+    }
+
+    // The cell of the last face that the one before it does not touch.
+    private static CellIndex EndOf(GridShape shape, IReadOnlyList<ResolvedFace> faces)
+    {
+        var cells = new FaceChannels(shape);
+        var (first, second) = cells.CellsOf(faces[^1].Face);
+        var (beforeFirst, beforeSecond) = cells.CellsOf(faces[^2].Face);
+
+        return first == beforeFirst || first == beforeSecond ? second : first;
+    }
+
+    private static double DepthOf(CpuWaterSolver twin, GameSession session, CellIndex cell)
+    {
+        if (!twin.Ditches.TryGet(cell, out var ditch))
+        {
+            return 0;
+        }
+
+        var bed = session.Terrain.Surface(cell).Units * WaterKernelCoefficients.UnitsPerElevationUnit;
+        var surface = DitchLevel.Surface(bed, twin.ExportState().WaterAt(cell), ditch);
+
+        return (surface - ditch.Floor) * WaterKernelCoefficients.UnitDepthMetres;
     }
 
     private static int[] SurfaceOf(GameSession session) =>
