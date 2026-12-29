@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheGrass.Content;
 using TheGrass.Game.Terrain;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
@@ -32,6 +33,29 @@ public class TerrainBuildSourceTests
         var source = new TerrainBuildSource(Layout, new MirrorLayer<int>(new LayerId(1), 4), RegionSizeCells) { Colours = feed };
 
         Assert.Same(feed, source.Colours);
+    }
+
+    [Fact]
+    public void ADitchSource_TakesTheFieldAndTheCapsFromTheDataOfTheDitches()
+    {
+        var view = new DitchView(
+            FieldCellMm: 250, FieldMarginMm: 1_000, BankSlopeRatio: 2, ToeInsetMm: 150,
+            RayStepsMax: 64, RayAdvanceMaxMm: 100, TilesPerFrameMax: 2, TilesResidentMax: 512);
+
+        var ditches = TerrainDitchSource.From(view);
+
+        Assert.Equal(new TerrainDitchSource(512, new DugFieldSettings(250, 1_000, 2, 150), 64, 100), ditches);
+    }
+
+    [Fact]
+    public void ASourceWithDitches_KeepsThemApartFromWhatHasBeenDug()
+    {
+        var ditches = new TerrainDitchSource(512, new DugFieldSettings(250, 1_000, 2, 150), 64, 100);
+
+        var source = new TerrainBuildSource(Layout, new MirrorLayer<int>(new LayerId(1), 4), RegionSizeCells) { Ditches = ditches };
+
+        Assert.Same(ditches, source.Ditches);
+        Assert.Null(source.Dug);
     }
 
     private sealed class NoTarget : ITerrainColourTarget
