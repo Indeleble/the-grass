@@ -68,6 +68,8 @@ Tras la prueba técnica de la ecología; antes, solo sobre papel.
 ### 15. Sal del riego y fuego (2026-12-30): **a**
 La salinización por riego queda descartada, como la contaminación del agua (D12). El fuego queda aplazado, sin descartar.
 
+### 16. Encargo o visión (2026-12-30): **a**, manda la visión aprobada
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
