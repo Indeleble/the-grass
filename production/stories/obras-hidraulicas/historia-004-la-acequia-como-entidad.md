@@ -1,13 +1,13 @@
 # Historia 004: La acequia como entidad: trazo, tipo, pendiente, hash, guardado y cadena reconstruida
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Lista (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1109-acequia-entidad
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1109)
 
 ## Contexto
 **Origen**: ADR-0020 D2: la acequia guarda su **trazo canónico**, el tipo, la pendiente y las soleras fijadas; la cadena de caras **se deriva** y se comprueba al cargar contra la tabla de caras de la rejilla. Es el estado que la vista leerá para dibujar la zanja siguiendo la curva (013).
@@ -53,7 +53,14 @@ El hash de la partida cambia solo con acequias, y no se monta hasta la 006. Sin 
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchesTests" -m:1`, con firmas vacías: 13 de 13 con error.
+
+```
+Add_OneDitch_CountsIt: Assert.Equal() Failure: Expected: 1, Actual: 0
+Hash_SameDitchesSentInAnotherOrderWithinAStep_IsTheSame: Expected: 2, Actual: 0
+Add_AChainWithAFault_ThrowsAndAddsNothing: Assert.Throws() Failure: No exception was thrown (ArgumentException)
+RoundTrip_GivesTheSameHash, Load_*, Hash_ChangesWithADitch: System.NotImplementedException
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

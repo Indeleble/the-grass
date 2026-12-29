@@ -1,0 +1,316 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.HydraulicWorks;
+using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.Tests.Guardado;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.HydraulicWorks;
+
+/// <summary>The ditch as an entity: registry, hash and save (CA-24, the part of the ditch, and CA-42).</summary>
+public sealed class DitchesTests
+{
+    private const int Side = 32;
+    private const string Narrow = "narrow";
+    private const string Wide = "wide";
+
+    private static readonly Ratio Slope = new(3, 1_000);
+    private static readonly GridShape Shape = new(Side, Side, Side);
+
+    private readonly TypeTable _types = new(Narrow, Wide);
+    private readonly TerrainGrid _terrain = FlatTerrain();
+
+    [Fact]
+    public void Add_OneDitch_CountsIt()
+    {
+        var ditches = Empty();
+
+        Dig(ditches, Straight(), Narrow);
+
+        Assert.Equal(1, ditches.Count);
+    }
+
+    [Fact]
+    public void Add_SeveralDitches_GivesAscendingIds()
+    {
+        var ditches = Empty();
+
+        var first = Dig(ditches, Straight(), Narrow);
+        var second = Dig(ditches, Curved(), Wide);
+
+        Assert.True(first < second);
+        Assert.Equal([first, second], ditches.Ids.ToArray());
+    }
+
+    [Fact]
+    public void DitchOf_AnAddedDitch_GivesWhatWasTracedAndOperational()
+    {
+        var ditches = Empty();
+        var stroke = Curved();
+
+        var id = Dig(ditches, stroke, Wide);
+        var ditch = ditches.DitchOf(id);
+
+        Assert.Equal(id, ditch.Id);
+        Assert.Same(stroke, ditch.Stroke);
+        Assert.Equal(_types.IdOf(Wide), ditch.TypeId);
+        Assert.Equal(Slope, ditch.Slope);
+        Assert.Empty(ditch.Pins);
+        Assert.Equal(DitchState.Operational, ditch.State);
+    }
+
+    [Fact]
+    public void DitchOf_AnUnknownDitch_Throws() =>
+        Assert.Throws<InvalidOperationException>(() => Empty().DitchOf(new DitchId(1)));
+
+    [Fact]
+    public void Add_AChainWithAFault_ThrowsAndAddsNothing()
+    {
+        var ditches = Empty();
+        var faulty = new ChannelChain([], 0, ChannelFault.OutsideMap);
+
+        Assert.Throws<ArgumentException>(() => ditches.Add(Straight(), 0, Slope, [], faulty));
+        Assert.Equal(0, ditches.Count);
+    }
+
+    [Fact]
+    public void Hash_ChangesWithADitch()
+    {
+        var ditches = Empty();
+        var empty = SavableStateRoundTrip.Hashed(ditches);
+
+        Dig(ditches, Straight(), Narrow);
+
+        Assert.NotEqual(empty, SavableStateRoundTrip.Hashed(ditches));
+    }
+
+    // The ids are given as the commands apply, and the queue applies them in the order of their keys.
+    [Fact]
+    public void Hash_SameDitchesSentInAnotherOrderWithinAStep_IsTheSame()
+    {
+        var first = HashAfterOneStep(("mod.first", Straight(), Narrow), ("mod.second", Curved(), Wide));
+        var second = HashAfterOneStep(("mod.second", Curved(), Wide), ("mod.first", Straight(), Narrow));
+
+        Assert.Equal(first, second);
+    }
+
+    // CA-24
+    [Fact]
+    public void RoundTrip_GivesTheSameHash()
+    {
+        var ditches = Empty();
+        Dig(ditches, Straight(), Narrow);
+        Dig(ditches, Curved(), Wide);
+
+        SavableStateRoundTrip.Check(ditches, Empty(), changed => Dig(changed, Other(), Narrow), Context());
+    }
+
+    [Fact]
+    public void Load_RebuildsTheChainTheHandlerGave()
+    {
+        var ditches = Empty();
+        var straight = Dig(ditches, Straight(), Narrow);
+        var curved = Dig(ditches, Curved(), Wide);
+
+        var loaded = Loaded(ditches, Context());
+
+        foreach (var id in new[] { straight, curved })
+        {
+            Assert.NotEmpty(ditches.FacesOf(id));
+            Assert.Equal(ditches.FacesOf(id), loaded.FacesOf(id));
+            Assert.Equal(ditches.DitchOf(id).TypeId, loaded.DitchOf(id).TypeId);
+        }
+    }
+
+    [Fact]
+    public void Load_AnotherOrderOfTheTypes_KeepsTheTypeByItsName()
+    {
+        var ditches = Empty();
+        var id = Dig(ditches, Straight(), Wide);
+        var reordered = new TypeTable(Wide, Narrow);
+        var loaded = new Ditches(reordered, _terrain);
+
+        SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 1, new Catalogue(reordered));
+
+        Assert.Equal(reordered.IdOf(Wide), loaded.DitchOf(id).TypeId);
+    }
+
+    [Fact]
+    public void Load_AFaceWithoutItsChannel_FailsNamingDitchAndFace()
+    {
+        var ditches = Empty();
+        var id = Dig(ditches, Straight(), Narrow);
+        var face = ditches.FacesOf(id)[1].Face;
+        Edit(TerrainEdit.ChannelRemoval(new[] { face }));
+
+        AssertCorrupt(ditches, id, face);
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(0, 1)]
+    public void Load_AFaceWithAnotherWidthOrLength_FailsNamingDitchAndFace(int widerCm, int longerMm)
+    {
+        var ditches = Empty();
+        var id = Dig(ditches, Straight(), Narrow);
+        var face = ditches.FacesOf(id)[1].Face;
+        Assert.True(_terrain.TryGetChannel(face, out var row));
+        Edit(TerrainEdit.ChannelPlacement(new[]
+        {
+            row with { WidthCm = (ushort)(row.WidthCm + widerCm), LengthMm = (ushort)(row.LengthMm + longerMm) },
+        }));
+
+        AssertCorrupt(ditches, id, face);
+    }
+
+    private void AssertCorrupt(Ditches saved, DitchId id, FaceIndex face)
+    {
+        var error = Assert.Throws<InvalidDataException>(() => Loaded(saved, Context()));
+
+        Assert.Contains($"ditch {id.Value}", error.Message, StringComparison.Ordinal);
+        Assert.Contains($"face {face.Value}", error.Message, StringComparison.Ordinal);
+    }
+
+    private Ditches Loaded(Ditches original, ILoadContext context)
+    {
+        var loaded = Empty();
+        SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(original), original.StateVersion, context);
+
+        return loaded;
+    }
+
+    private Ditches Empty() => new(_types, _terrain);
+
+    private Catalogue Context() => new(_types);
+
+    // What the handler of the command does: resolve the faces, dig them and register the ditch.
+    private DitchId Dig(Ditches ditches, Stroke stroke, string type)
+    {
+        var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Faces(_terrain));
+        Assert.Equal(ChannelFault.None, chain.Fault);
+        var typeId = _types.IdOf(type);
+        var width = (ushort)_types.Get(typeId).WidthCm;
+        Edit(TerrainEdit.ChannelPlacement(chain.Faces
+            .Select(face => new FaceChannelRow(face.Face, width, 3_000, face.LengthMm, 1_000, false))
+            .ToArray()));
+
+        return ditches.Add(stroke, typeId, Slope, [], chain);
+    }
+
+    private void Edit(TerrainEdit edit)
+    {
+        var editor = new TerrainEditor(_terrain);
+
+        Assert.True(editor.CanApply(edit, out _));
+        Assert.Empty(editor.Apply(edit));
+    }
+
+    private byte[] HashAfterOneStep(params (string Mod, Stroke Stroke, string Type)[] sent)
+    {
+        var types = new CommandTypeRegistry();
+        types.Register<Trace, Ditches>(
+            new CommandDeclaration("test.trace_ditch", 1, ApplyStage.Terrain, ImmutableArray.Create(CommandOrigin.Mod)),
+            (in Trace _) => null);
+        var queue = new CommandQueue(types, new EmitterTable([], ["mod.first", "mod.second"]));
+        var terrain = FlatTerrain();
+        var ditches = new Ditches(_types, terrain);
+        queue.RegisterHandler<Trace>(new Tracer(command =>
+            ditches.Add(
+                command.Stroke,
+                _types.IdOf(command.Type),
+                Slope,
+                [],
+                GridResolve.ResolveChannel(command.Stroke, Side, Side, new Faces(terrain)))));
+        foreach (var (mod, stroke, type) in sent)
+        {
+            queue.SinkForMod(mod).Emit(new Trace(stroke, type));
+        }
+
+        queue.ApplyPending(1);
+        Assert.Equal(sent.Length, ditches.Count);
+
+        return SavableStateRoundTrip.Hashed(ditches);
+    }
+
+    private static Stroke Straight() => Line(new Mm2(1_000, 5_000), new Mm2(21_000, 5_000), 0);
+
+    private static Stroke Curved() => Line(new Mm2(1_000, 21_000), new Mm2(21_000, 41_000), 4_000);
+
+    private static Stroke Other() => Line(new Mm2(1_000, 51_000), new Mm2(21_000, 57_000), 0);
+
+    private static Stroke Line(Mm2 start, Mm2 end, int sagittaMm) =>
+        new([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]);
+
+    private static TerrainGrid FlatTerrain()
+    {
+        var surface = Enumerable.Repeat(100_000, Shape.CellCount).ToArray();
+
+        return new TerrainGrid(new InitialTerrain
+        {
+            Shape = Shape,
+            SubstrateIds = ["substrate.earth"],
+            Surface = surface,
+            ReferenceSurface = surface,
+            TopLayerSubstrate = new byte[Shape.CellCount],
+            BottomSubstrate = new byte[Shape.CellCount],
+            BottomTop = Enumerable.Repeat(50_000, Shape.CellCount).ToArray(),
+            Occupancy = new byte[Shape.CellCount],
+        });
+    }
+
+    private readonly record struct Trace(Stroke Stroke, string Type) : ICommand<Ditches>;
+
+    private sealed class Tracer(Func<Trace, DitchId> trace) : ICommandHandler<Trace>
+    {
+        public CommandResult Validate(in Trace command, in CommandContext context) => new(true, default);
+
+        public long Apply(in Trace command, in CommandContext context) => trace(command).Value;
+    }
+
+    private sealed class Faces(ITerrainReader terrain) : IFaceReader
+    {
+        public FaceUse UseOf(FaceIndex face) => terrain.TryGetChannel(face, out _) ? FaceUse.Channel : FaceUse.Free;
+    }
+
+    private sealed class Catalogue(TypeTable types) : ILoadContext
+    {
+        public SaveHeader Header => throw new NotSupportedException("This test gives no header.");
+
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds)
+        {
+            Assert.Equal("ditch_types", table);
+
+            return savedTextIds.Select(types.IdOf).ToArray();
+        }
+    }
+
+    private sealed class TypeTable(params string[] textIds) : IContentTable<DitchType>
+    {
+        public int Count => textIds.Length;
+
+        public bool Contains(int id) => id >= 0 && id < Count;
+
+        public int IdOf(string textId) => Array.IndexOf(textIds, textId);
+
+        public DitchType Get(int id) => new()
+        {
+            WidthCm = textIds[id] == Narrow ? 50 : 100,
+            DepthUnits = 3_000,
+            MaxDepthUnits = 12_000,
+            DefaultSlope = Slope,
+            MinCurveRadiusMm = 2_000,
+        };
+
+        public string TextIdOf(int id) => textIds[id];
+
+        public string OriginOf(int id) => "base";
+    }
+}
