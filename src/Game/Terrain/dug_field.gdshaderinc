@@ -1,0 +1,54 @@
+// The field of what has been dug (suavizado 006; ADR-0017, note of 2026-12-28), shared by the terrain, which carves it,
+// and by the sheet of water, which is cut against the same shape. DugTileTextures sets these from data/game/terrain_view/;
+// a chunk side of 0 means no field. One tile per view chunk with something dug near it, samples on the corners, read one by
+// one. r: signed distance in metres to the drawn edge (negative inside, the margin where nothing reaches); g: height of its
+// bottom in metres.
+uniform highp sampler2DArray dug_layers : filter_nearest, repeat_disable;
+uniform highp sampler2D dug_indirection : filter_nearest, repeat_disable;
+uniform float dug_chunk_side_m = 0.0;
+uniform float dug_sample_m = 0.5;
+uniform float dug_margin_m = 6.0;
+uniform float dug_bank_slope = 1.0;
+uniform float dug_toe_m = 0.3;
+
+// A technical tolerance: a distance this close to the margin is "nothing here".
+const float DUG_MARGIN_SLACK_M = 0.01;
+
+// Distance, bottom and how the drawn ground rises along x and z: with the bottom, which changes where two shapes meet, and
+// from the toe up also with the distance. The margin where there is no tile.
+vec4 dug_field(vec2 world) {
+ vec4 none = vec4(dug_margin_m, 0.0, 0.0, 0.0);
+ if (dug_chunk_side_m <= 0.0) {
+ return none;
+ }
+ ivec2 chunk = ivec2(floor(world / dug_chunk_side_m));
+ if (any(lessThan(chunk, ivec2(0))) || any(greaterThanEqual(chunk, textureSize(dug_indirection, 0)))) {
+ return none;
+ }
+ int layer = int(texelFetch(dug_indirection, chunk, 0).r + 0.5) - 1;
+ if (layer < 0) {
+ return none;
+ }
+ vec2 local = (world - vec2(chunk) * dug_chunk_side_m) / dug_sample_m;
+ ivec2 corner = clamp(ivec2(floor(local)), ivec2(0), ivec2(textureSize(dug_layers, 0).x - 2));
+ vec2 f = clamp(local - vec2(corner), vec2(0.0), vec2(1.0));
+ vec2 s00 = texelFetch(dug_layers, ivec3(corner, layer), 0).rg;
+ vec2 s10 = texelFetch(dug_layers, ivec3(corner + ivec2(1, 0), layer), 0).rg;
+ vec2 s01 = texelFetch(dug_layers, ivec3(corner + ivec2(0, 1), layer), 0).rg;
+ vec2 s11 = texelFetch(dug_layers, ivec3(corner + ivec2(1, 1), layer), 0).rg;
+ vec2 value = mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+ vec2 along_x = mix(s10 - s00, s11 - s01, f.y);
+ vec2 along_z = mix(s01 - s00, s11 - s10, f.x);
+ float bank = value.x > -dug_toe_m ? dug_bank_slope : 0.0;
+ vec2 rise = (vec2(along_x.x, along_z.x) * bank + vec2(along_x.y, along_z.y)) / dug_sample_m;
+ return vec4(value, rise);
+}
+
+bool dug_reaches(vec4 field) {
+ return field.x < dug_margin_m - DUG_MARGIN_SLACK_M;
+}
+
+// Bottom, then a straight bank up from its toe.
+float dug_height(vec4 field) {
+ return dug_reaches(field) ? field.y + max(0.0, field.x + dug_toe_m) * dug_bank_slope : 1e6;
+}
