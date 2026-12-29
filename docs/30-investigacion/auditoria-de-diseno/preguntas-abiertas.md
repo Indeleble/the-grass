@@ -35,6 +35,9 @@ Ejemplares viejos escondidos primero, las aves cuando haya fauna y las ruinas co
 ### 4. Retención de agua del suelo (2026-12-30): **b**, adelantarlo
 La materia orgánica sube un poco la retención de agua.
 
+### 5. Permacultura (2026-12-30): **a**, como reglas del mundo
+El jugador las descubre y las combina con las herramientas que tiene, con muy pocas nuevas.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
