@@ -46,7 +46,7 @@ Producción: 6.
 - src/Content/DitchView.cs (nuevo: el registro y su lectura, para no engordar el anterior)
 - src/Content/TerrainViewRules.cs
 - src/Content/WaterCoreBinding.cs
-Tests: `TerrainViewDitchTests.cs` (nuevo), `TerrainViewDataTests.cs`, `TerrainViewDugTests.cs`, `TerrainViewFootbridgeTests.cs`.
+Tests: `TerrainViewDitchTests.cs` (nuevo), `TerrainViewDataTests.cs`, `TerrainViewDugTests.cs`, `TerrainViewFootbridgeTests.cs`, `WaterCoreDataTests.cs`.
 
 ## Fuera de alcance
 - Usar los valores (017c a 017e).
@@ -79,7 +79,15 @@ Nada: es presentación.
 - Seis archivos de producción, no cuatro: `TerrainViewRules.cs` (la regla de la muestra) y `WaterCoreBinding.cs` (`ChunkSide` pasa a `internal`). El lado del trozo sale de `water_core`, por lo que el cargador mínimo de `TerrainViewDataTests` lo incluye.
 - La regla de la muestra vale también para `road_field_cell_mm` y `dug_field_cell_mm`: antes fallaban al crear las teselas, ya en la partida.
 - Rangos `[PREGUNTA: aplicada la recomendada: los mismos que las claves `dug_*`]`: talud (0, 10], pie ≥ 0, muestra, margen, avance y teselas por fotograma ≥ 1, pasos 1 a 64, teselas residentes 1 a 2047.
-- Deuda: ninguna EXACTA; de las de carpeta (`src/Content`), ningún disparador cumplido.
+- Deuda: **TD-422** (EXACTA por `WaterCoreBinding.cs`) se paga aquí: un presupuesto de GPU del agua mayor que el de tormenta se rechaza al cargar. Fallo inicial: `Load_ABudgetAboveThatOfAStorm_IsRejectedByName`, `Assert.Throws() Failure: No exception was thrown`. Los extremos de los dos presupuestos pasan a `Load_ABudgetNoHigherThanThatOfAStorm_IsAccepted`. `[PREGUNTA: aplicada la recomendada: entre los subpasos de activación y el mínimo no se añade regla; el solver admite cualquier pareja dentro de sus rangos]`. De las de carpeta (`src/Content`), ningún disparador cumplido.
+- Tras TD-422: rápidas 3.702 y 11.616 (1 omitido) en verde y `Content` entero, con sus lentas, 2.342 de 2.342. No se repiten las lentas de `Session` y `SimCli` ni el hash: solo añade una comprobación de carga que los datos base cumplen.
+
+## Revisión de código
+Autorrevisión de la sesión sobre `main...02c444950` (con `tools/comprobar-antes-de-revisar.ps1` antes). **No sustituye a la revisión independiente** que exige `sesiones.md` antes de integrar (`src/Content`).
+- Arquitectura, determinismo y datos: solo `Content`; sin Godot; los valores nuevos están en `data/` y los de la migración, congelados como los de versiones anteriores. El hash del contenido no cambia.
+- TDD: cada cambio de comportamiento tiene su `test(...)` antes.
+- Encontrado y arreglado: `using` sin uso y orden de miembros.
+- Hallazgos abiertos de la autorrevisión: ninguno.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
