@@ -32,12 +32,12 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 | 004 | [El suelo sin excavar](../stories/suavizado-del-terreno/historia-004-suelo-sin-excavar.md) | Presentation | Lógica | Implementada | 003 |
 | 005 | [Datos de aspecto](../stories/suavizado-del-terreno/historia-005-datos-de-aspecto.md) | Presentation | Datos | Implementada | 004 |
 | 006 | [El terreno talla la zanja](../stories/suavizado-del-terreno/historia-006-el-terreno-talla-la-zanja.md) | Presentation | Visual | Implementada | 005 |
+| 007 | [Las zanjas rectas en el valle](../stories/suavizado-del-terreno/historia-007-las-zanjas-rectas-en-el-valle.md) | Presentation | Visual | Lista | 006, 011, 012 |
 | 011 | [El cruce con fondos distintos](../stories/suavizado-del-terreno/historia-011-el-cruce-con-fondos-distintos.md) | Core | Lógica | Implementada | 003 |
 | 012 | [En el cruce manda el suelo más bajo](../stories/suavizado-del-terreno/historia-012-en-el-cruce-manda-el-suelo-mas-bajo.md) | Presentation | Lógica | Implementada | 006, 011 |
 
 Sin ficha todavía:
 
-- 007 · La lámina sigue la forma; conectar campo, suelo sin excavar y teselas en el valle; medida de GPU (depende de: 006)
 - 008 · Cursor, marcas y muros a la altura dibujada (depende de: 007)
 - 009 · Publicar las casillas de cauce (depende de: 007)
 - 010 · Orilla y franjas de arena suaves (depende de: 009)
