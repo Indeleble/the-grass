@@ -112,6 +112,35 @@ public class QuantityConverterTests
         Assert.Equal(new Mass(expected), mass);
     }
 
+    [Theory]
+    [InlineData("0.5", 100, 50)]
+    [InlineData("1.2", 10_000, 12_000)]
+    [InlineData("-0.0001", 10_000, -1)]
+    [InlineData("214748.3647", 10_000, int.MaxValue)]
+    [InlineData("-214748.3648", 10_000, int.MinValue)]
+    public void TryLength_Metres_GivesTheUnitAskedFor(string number, int unitsPerMetre, int expected)
+    {
+        Assert.True(Read("width_m", number).TryLength(PointerTo("width_m"), unitsPerMetre, out var length, out _));
+
+        Assert.Equal(expected, length);
+    }
+
+    [Theory]
+    [InlineData("0.505", 100, "not a multiple of the minimum unit")]
+    [InlineData("214748.3648", 10_000, "value out of the accepted range")]
+    [InlineData("-214748.3649", 10_000, "value out of the accepted range")]
+    [InlineData("1e20", 100, "value out of the accepted range")]
+    public void TryLength_ValueWithoutExactLength_FailsWithFileLineAndKey(string number, int unitsPerMetre, string reason)
+    {
+        var converter = Read("width_m", number);
+        ContentError? error = null;
+
+        var thrown = Record.Exception(() => converter.TryLength(PointerTo("width_m"), unitsPerMetre, out _, out error));
+
+        Assert.Null(thrown);
+        Assert.Equal(new ContentError(File, 4, "resources.firewood.width_m", reason), error);
+    }
+
     // CA-RC006-1
     [Theory]
     [InlineData("duration_s", "0.001", 1L)]
