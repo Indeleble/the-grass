@@ -22,7 +22,7 @@
 - La 012 deja en `GpuWaterChannels` los búferes a la vista y el aviso de que han cambiado; su ficha describe el formato de los registros.
 
 ## Criterios de aceptación
-- [ ] En una celda con zanja, nivel = η y profundidad = η − fondo, con las mismas operaciones enteras que `DitchLevel`. Test antes en el arnés, leyendo la imagen: en una celda con zanja a medio llenar, los dos valores son los de la gemela, iguales en entero (aserción que falla: hoy el nivel es `bed + water`) `[PREGUNTA: aplicada la recomendada: la vista recibe el nivel de la zanja; si el prototipo de aspecto pide otro dato (por cara), se cambia en la 017]`.
+- [ ] En una celda con zanja, nivel = η y profundidad = η − cota del terreno, no η − fondo (con η − fondo saldría agua sobre la hierba en ladera: motivo en la 017h), con las mismas operaciones enteras que `DitchLevel`. Test antes en el arnés, leyendo la imagen: en una celda con zanja a medio llenar, los dos valores son los de la gemela, iguales en entero (aserción que falla: hoy el nivel es `bed + water`) `[PREGUNTA: aplicada la recomendada: la vista recibe el nivel de la zanja; si el prototipo de aspecto pide otro dato (por cara), se cambia en la 017]`.
 - [ ] El conjunto de la lámina se rehace cuando crecen los búferes de canal. Test antes en el arnés: pintar, un paso que los haga crecer y pintar otra vez, con los valores de la gemela y sin errores de Godot.
 - [ ] Pintar entre `Load` y el primer paso no usa zanjas de la partida anterior (la 011 vacía las cabeceras al cargar): caso en el arnés.
 - [ ] Sin acequias, `surface-values` y los demás casos `surface-*` no cambian, y en pausa sigue sin pintar (`surface-idle`).

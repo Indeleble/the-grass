@@ -22,6 +22,7 @@
 
 ## Criterios de aceptación
 - [ ] `DitchPublisher` publica, en cada paso con cambios, las acequias nuevas o quitadas: id, trazo canónico (o su polilínea en mm, la misma de `GridResolve`), ancho del tipo en mm. La lista de celdas de su cadena en orden **no se exige** (solo la usaría la opción B2 del prototipo; se añade en una fila aparte o en la 017 si el veredicto la pide). Fuera del hash. Test antes (aserción que falla: tras construir una acequia, la publicación del paso no la trae).
+- [ ] Publica además, en orden, las caras de la cadena de cada acequia con la cota de su solera (sin la solera no se puede tallar el fondo, 017c). Test antes.
 - [ ] `DitchMirror` (Presentation) mantiene la copia de la vista y dice qué trozos de vista toca cada acequia nueva o quitada, como `RoadFieldTracker`.
 - [ ] Al cargar, la primera publicación trae todas las acequias.
 - [ ] La publicación no reserva memoria por paso sin cambios.

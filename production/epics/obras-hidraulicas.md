@@ -1,5 +1,5 @@
 # Épica: Obras hidráulicas
-> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **MVP**: sí (decisión del usuario, 2026-12-29: las acequias completas entran en el MVP) · **Historias**: 20 y 1 prototipo (001-017, 012a, 012b y 015a)
+> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **MVP**: sí (decisión del usuario, 2026-12-29: las acequias completas entran en el MVP) · **Historias**: 30 y 1 prototipo (001-016, 012a, 012b, 015a y 017a-017j)
 > **Especificación**: `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (aprobado) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-20 (sesión r437, permiso del usuario del 2026-12-20) por el hueco H5 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: hidrología dice «Fuera de esta épica: canales de cara, conductos y compuertas (ADR-0020, D1–D6; obras hidráulicas)» y esa épica no existía.
 
@@ -13,13 +13,13 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesi�
 
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| — | [Prototipo del aspecto](../../prototypes/aspecto-acequia/README.md) | Prototipo | 1 día | — | — | Sin construir |
+| — | [Prototipo del aspecto](../../prototypes/aspecto-acequia/README.md) | Prototipo | 1 día | — | — | PROCEED, opción E (usuario, 2026-12-29) |
 | 001 | [Datos de los tipos de acequia](../stories/obras-hidraulicas/historia-001-datos-de-los-tipos-de-acequia.md) | Datos | S | 5 | carpetas (usuario) | Implementada |
 | 002 | [Puerto: los canales llegan al agua](../stories/obras-hidraulicas/historia-002-puerto-los-canales-llegan-al-agua.md) | Lógica | M | 5 | — | Hecha |
 | 003 | [Solera F1](../stories/obras-hidraulicas/historia-003-solera-de-la-acequia-f1.md) | Lógica | S | 2 | 001 | Implementada |
 | 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 5 | 001 | Implementada |
 | 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 5 | 003, 004 | Implementada |
-| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 4 | 002, 005 | Lista (tras 005) |
+| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 6 | 002, 005 | Lista (tras 005) |
 | 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Implementada |
 | 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 5 | 002 | Implementada |
 | 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Bloqueada (006) |
@@ -33,7 +33,17 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesi�
 | 015a | [Paso de pendiente](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Lista |
 | 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 088b/088c | Lista (tras 014, 015a y la 088b de herramientas-de-trazado, que deja el patrón de la herramienta de terreno) |
 | 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012a, 012b, 015, 088c | Lista (tras 012, 012a y 015) |
-| 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | L | >5, se parte | prototipo, 012b, 013, 016 | Bloqueada (espera el veredicto del prototipo `prototypes/aspecto-acequia/`; al tenerlo, se parte en piezas de ≤ 5 archivos y pasa a Lista) |
+| 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | — | — | — | Partida (2026-12-29) en 017a a 017j; no se ejecuta |
+| 017a | [Hueco en la GPU](../stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md) | Visual | M | 4 | — | Lista |
+| 017b | [Datos de aspecto](../stories/obras-hidraulicas/historia-017b-datos-de-aspecto-de-la-acequia.md) | Datos | S | 4 | nota ADR-0017 | Bloqueada (nota a ADR-0017 D5) |
+| 017c | [Campo de la acequia](../stories/obras-hidraulicas/historia-017c-campo-de-la-acequia.md) | Lógica | M | 5 | 013, 017b | Bloqueada (nota a ADR-0017 D5; 013) |
+| 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Bloqueada (017c) |
+| 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Bloqueada (017a y 017d) |
+| 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016, 017e | Bloqueada (017e y 016) |
+| 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Bloqueada (013 y 017c) |
+| 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Bloqueada (012b, 017e y 017g) |
+| 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016, 017f, 017h | Bloqueada (017f y 017h) |
+| 017j | [De lejos, sin rayas](../stories/obras-hidraulicas/historia-017j-la-acequia-de-lejos.md) | Visual | S | 3 | 017i | Bloqueada (017i) |
 
 ## Decisiones que la gobiernan
 - **ADR-0020** (aprobado el 2026-12-03, D1–D6) y sus notas posteriores: S-7d (TFx, 2026-12-03), S-7e (compuerta de fondo GR, 2026-12-03), compuerta en una cara de conducto (2026-12-03), S-7f y S-7g (estabilidad, 2026-12-04) y activación de trozos con conductos (2026-12-12).
