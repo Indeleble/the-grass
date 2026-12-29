@@ -166,3 +166,7 @@ Si todo se cumple **[análisis]**: 1,95 → ≈ 1,0–1,2 ms en la peor vista y 
 - Terrain3D, consejos (sombreador mínimo, `get_height_maps_rid()` para otros sombreadores): https://terrain3d.readthedocs.io/en/stable/docs/tips.html
 
 **Sin verificar:** que `light()` sustituya del todo a la luz por defecto y con qué coste; que un uniforme global pueda ser `sampler2DArray`; el tamaño por defecto del atlas de sombras direccionales (ADR-0019 cita 2048 y 4096 medidos); filtro lineal de `RG32F` en la GPU mínima; todo lo relativo a la GPU mínima.
+
+## Decisiones del usuario (2026-12-29)
+- **Sombras:** medir, hacer las mejoras baratas y, a la vez, el spike de sombras del terreno sin cascadas.
+- **Ecología (fuera del MVP):** dan sombra a las plantas el relieve, los árboles y los edificios, proyectada según la posición del sol (opción B). La calcula la simulación; el diseño lo escribirá la especificación que toque.
