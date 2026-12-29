@@ -82,6 +82,30 @@ public sealed class DitchesTests
     }
 
     [Fact]
+    public void Add_AStrokeThatLeavesNoCell_ThrowsAndAddsNothing()
+    {
+        var ditches = Empty();
+        var stroke = InsideOneCell();
+
+        Assert.Throws<ArgumentException>(() => ditches.Add(stroke, 0, Slope, [], ChainOf(stroke)));
+        Assert.Equal(0, ditches.Count);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(999)]
+    [InlineData(2, 1)]
+    [InlineData(1, 1)]
+    public void Add_FixedBedsOutOfTheChainOrOfOrder_ThrowsAndAddsNothing(params int[] places)
+    {
+        var ditches = Empty();
+        var chain = ChainOf(Straight());
+
+        Assert.Throws<ArgumentException>(() => ditches.Add(Straight(), 0, Slope, PinsAt(places), chain));
+        Assert.Equal(0, ditches.Count);
+    }
+
+    [Fact]
     public void Hash_ChangesWithADitch()
     {
         var ditches = Empty();
@@ -183,6 +207,46 @@ public sealed class DitchesTests
         AssertCorrupt(ditches, id, face);
     }
 
+    // The data of today may differ from those of the save (ADR-0012 D12): what is dug keeps its width.
+    [Fact]
+    public void Load_ATypeWithAnotherWidthToday_KeepsTheDitch()
+    {
+        var ditches = Empty();
+        var id = Dig(ditches, Straight(), Narrow);
+        var widened = new TypeTable(Narrow, Wide) { NarrowWidthCm = 60 };
+        var loaded = new Ditches(widened, _terrain);
+
+        SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 1, new Catalogue(widened));
+
+        Assert.Equal(ditches.FacesOf(id), loaded.FacesOf(id));
+    }
+
+    [Fact]
+    public void Load_TwoDitchesOnTheSameFace_FailsNamingDitchAndFace()
+    {
+        var ditches = Empty();
+        var first = Dig(ditches, Straight(), Narrow);
+        var second = ditches.Add(Straight(), _types.IdOf(Narrow), Slope, [], ChainOf(Straight()));
+
+        AssertCorrupt(ditches, second, ditches.FacesOf(first)[0].Face);
+    }
+
+    [Fact]
+    public void Load_AStrokeThatLeavesNoCell_FailsNamingTheDitch() =>
+        AssertUnreadable(new Mm2(5_100, 5_100), new Mm2(5_900, 5_900), 0, 3, 1_000, 0);
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(999)]
+    [InlineData(2, 1)]
+    [InlineData(1, 1)]
+    public void Load_FixedBedsOutOfTheChainOrOfOrder_FailsNamingTheDitch(params int[] places)
+    {
+        Dig(Empty(), Straight(), Narrow);
+
+        AssertUnreadable(new Mm2(1_000, 5_000), new Mm2(21_000, 5_000), 0, 3, 1_000, 0, PinsAt(places));
+    }
+
     // Far beyond the map, so that a vertex of the arc does not fit a position.
     [Fact]
     public void Load_AnArcBeyondEveryPosition_FailsNamingTheDitch() =>
@@ -193,11 +257,16 @@ public sealed class DitchesTests
     [InlineData(3, 0, 0)]
     [InlineData(-3, 1_000, 0)]
     [InlineData(3, 1_000, 200)]
-    public void Load_AWrongSlopeOrState_FailsNamingTheDitch(long numerator, long denominator, byte state) =>
+    public void Load_AWrongSlopeOrState_FailsNamingTheDitch(long numerator, long denominator, byte state)
+    {
+        // With its canals in place, only the slope or the state is wrong.
+        Dig(Empty(), Straight(), Narrow);
+
         AssertUnreadable(new Mm2(1_000, 5_000), new Mm2(21_000, 5_000), 0, numerator, denominator, state);
+    }
 
     private void AssertUnreadable(
-        Mm2 start, Mm2 end, int sagittaMm, long numerator, long denominator, byte state)
+        Mm2 start, Mm2 end, int sagittaMm, long numerator, long denominator, byte state, params PinnedBed[] pins)
     {
         var saved = SavableStateRoundTrip.Written(writer =>
         {
@@ -211,7 +280,13 @@ public sealed class DitchesTests
             StrokeState.Write(writer, Line(start, end, sagittaMm));
             writer.Write(numerator);
             writer.Write(denominator);
-            writer.WriteCount(0);
+            writer.WriteCount(pins.Length);
+            foreach (var pin in pins)
+            {
+                writer.Write(pin.Face);
+                writer.Write(pin.Bed.Units);
+            }
+
             writer.Write(state);
         });
 
@@ -254,6 +329,13 @@ public sealed class DitchesTests
         return ditches.Add(stroke, typeId, Slope, pins, chain);
     }
 
+    // On a bare grid, whatever the terrain of the test already holds.
+    private static ChannelChain ChainOf(Stroke stroke) =>
+        GridResolve.ResolveChannel(stroke, Side, Side, new Faces(FlatTerrain()));
+
+    private static PinnedBed[] PinsAt(int[] places) =>
+        places.Select(place => new PinnedBed(place, new Elevation(90_000))).ToArray();
+
     private void Edit(TerrainEdit edit)
     {
         var editor = new TerrainEditor(_terrain);
@@ -294,6 +376,8 @@ public sealed class DitchesTests
     private static Stroke Curved() => Line(new Mm2(1_000, 21_000), new Mm2(21_000, 41_000), 4_000);
 
     private static Stroke Other() => Line(new Mm2(1_000, 51_000), new Mm2(21_000, 57_000), 0);
+
+    private static Stroke InsideOneCell() => Line(new Mm2(5_100, 5_100), new Mm2(5_900, 5_900), 0);
 
     private static Stroke Line(Mm2 start, Mm2 end, int sagittaMm) =>
         new([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]);
@@ -343,6 +427,8 @@ public sealed class DitchesTests
 
     private sealed class TypeTable(params string[] textIds) : IContentTable<DitchType>
     {
+        public int NarrowWidthCm { get; init; } = 50;
+
         public int Count => textIds.Length;
 
         public bool Contains(int id) => id >= 0 && id < Count;
@@ -351,7 +437,7 @@ public sealed class DitchesTests
 
         public DitchType Get(int id) => new()
         {
-            WidthCm = textIds[id] == Narrow ? 50 : 100,
+            WidthCm = textIds[id] == Narrow ? NarrowWidthCm : 100,
             DepthUnits = 3_000,
             MaxDepthUnits = 12_000,
             DefaultSlope = Slope,
