@@ -52,10 +52,11 @@ internal sealed class GpuWaterChannels : IDisposable
 
     public void ThrowIfUnsupported(IReadOnlyList<ChannelEdit> edits) => _records.ThrowIfUnsupported(edits);
 
-    /// <summary>A new state: no table, and the flows of its channels wait for the first step.</summary>
+    /// <summary>A new state: no table, on the GPU either, and the flows of its channels wait for the first step.</summary>
     public void Load(WaterState state)
     {
         _records.Clear();
+        Clear(_headers, 0, _shape.ChunkCount * HeaderBytes);
         var (faces, bits, remainders) = FlowsOf(state);
         _loaded = new WaterState(_shape);
         _loaded.LoadChannelsFrom(faces, bits, remainders);
@@ -73,6 +74,10 @@ internal sealed class GpuWaterChannels : IDisposable
             Write(block, current);
         }
 
+        UploadHeaders(upload.Headers);
+        UploadLoadedFlows();
+
+        // After the loaded flows: a gate may be shut in the very input that brings the table back.
         foreach (var slot in upload.StillSlots)
         {
             foreach (var buffer in _flows.Concat(_remainders))
@@ -80,9 +85,6 @@ internal sealed class GpuWaterChannels : IDisposable
                 Clear(buffer, slot * sizeof(uint), sizeof(uint));
             }
         }
-
-        UploadHeaders(upload.Headers);
-        UploadLoadedFlows();
     }
 
     /// <summary>Blocking: puts the flow and the remainder of every channel in an exported state.</summary>
