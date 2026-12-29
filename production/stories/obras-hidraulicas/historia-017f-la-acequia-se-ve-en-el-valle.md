@@ -24,7 +24,7 @@
 - [ ] Al cargar una partida con acequias, se ven todas. Al quitar una, su tesela desaparece.
 - [ ] Sin cambios, un fotograma no reserva memoria.
 - [ ] La altura, el color y la hierba que se suben al terreno son los mismos con acequia que sin ella.
-- [ ] **GPU en el valle**: terreno ≤ 2 ms en las cuatro vistas de la 017a, con acequias trazadas.
+- [ ] **GPU en el valle**: terreno ≤ 2,5 ms en las cuatro vistas de la 017a, con acequias trazadas.
 - [ ] **Captura** (la revisa el usuario): la acequia seca trazada con la herramienta (016), en curva, junto a un camino y a una zanja de 2 m.
 
 ## Archivos

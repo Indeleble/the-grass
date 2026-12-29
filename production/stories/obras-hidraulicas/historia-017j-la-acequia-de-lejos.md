@@ -26,7 +26,7 @@
 - [ ] Con la cámara en movimiento no parpadean (vídeo corto).
 - [ ] Al acercarse no se ve el cambio entre pintada y tallada.
 - [ ] A 10 y 40 m, 0 píxeles distintos de la 017i.
-- [ ] Terreno ≤ 2 ms de GPU en las vistas de la 017a.
+- [ ] Terreno ≤ 2,5 ms de GPU en las vistas de la 017a.
 - [ ] Un día como mucho: si no se consigue, se entrega la comparación y decide el usuario.
 - [ ] Revisión de `godot-shaders-specialist` antes de `Implementada`.
 

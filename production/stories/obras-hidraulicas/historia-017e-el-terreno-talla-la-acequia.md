@@ -1,7 +1,7 @@
 # Historia 017e: El terreno talla la acequia por píxel
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (017a y 017d)
+> **Estado**: Bloqueada (017d)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -24,7 +24,7 @@
 - [ ] Sin teselas de acequia, 0 píxeles distintos en las vistas de `DugTrial`.
 - [ ] `DugTrial` enseña los casos del prototipo sobre Terrain3D: 0,5 y 1 m a 0°, 20° y 45°; arcos de 2, 5 y 20 m; T, Y y cruce; en ladera y sobre relieve irregular; y la boca en una zanja de 2 m.
 - [ ] Con fondo magenta (`--dug-gaps`), 0 píxeles sin dibujar. Un objeto dentro de la acequia se ve bien tapado, y la sombra del sol cae sobre el talud y el fondo.
-- [ ] **GPU** con el medidor de la 017a: terreno ≤ 2 ms en la peor vista, también con acequias cada 4 m a pantalla llena. Si no cabe, se para y se informa.
+- [ ] **GPU** con el medidor de la 017a: terreno ≤ 2,5 ms en la peor vista, también con acequias cada 4 m a pantalla llena. Si no cabe, se para y se informa.
 - [ ] **Captura** (la revisa el usuario), a 10 y 40 m, con cámara alta y baja: bordes sin dientes; 0,5 y 1 m se distinguen a 40 m; uniones sin huecos.
 - [ ] Revisión de `godot-shaders-specialist` antes de `Implementada`.
 

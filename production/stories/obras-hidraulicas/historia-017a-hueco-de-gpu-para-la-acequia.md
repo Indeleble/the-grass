@@ -1,7 +1,7 @@
 # Historia 017a: Hacer sitio en la GPU del terreno antes de tallar acequias
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada: el objetivo de 1,45 ms no se alcanza sin cambiar la imagen; decide el usuario (ver «Propuesta al usuario»)
+> **Estado**: Implementada (2026-12-29: el usuario sube el límite a 2,5 ms; 1,95 + 0,48 = 2,43 caben sin tocar las sombras)
 > **Capa**: Presentación
 > **Tipo**: Visual (rendimiento)
 > **Estimación**: M
@@ -12,7 +12,7 @@
 ## Contexto
 **Origen**: opción E del prototipo [aspecto-acequia](../../../prototypes/aspecto-acequia/INFORME.md), elegida por el usuario el 2026-12-29.
 **Especificación**: `agua/obras-hidraulicas` (aprobada), regla 2 y «Requisitos visuales y sonoros».
-**Pruebas**: ninguna propia; ADR-0017, criterio de validación 3 (terreno ≤ 2 ms de GPU).
+**Pruebas**: ninguna propia; ADR-0017, criterio de validación 3 (terreno ≤ 2,5 ms de GPU desde el 2026-12-29).
 **ADR**: ADR-0017 (aprobado), D5, D7 y nota del 2026-12-28; ADR-0020 (aprobado), D2 «Vista».
 **Ensamblados**: Game (sombreadores)
 
@@ -24,7 +24,7 @@
 
 ## Criterios de aceptación
 - [x] **Medida antes, en un commit propio**: medidor repetible en `DugTrial` (`--dug-gpu`), con cuatro vistas (150 m sin y con zanjas, cerca del cruce y rasante), 1920 × 1080 efectivos, sin vsync, sin otra sesión compilando; mediana y p95 de 300 fotogramas en 3 pasadas, menos el fotograma sin nada en 3D. Se anota también cuánto cuesta cada parte (hierba, caminos, tallado, escribir la profundidad), apagándolas de una en una. Las mismas vistas se miden en el valle.
-- [ ] **Objetivo**: ≤ 1,45 ms en la peor vista del valle, para que 0,48 ms más queden bajo 2 ms.
+- [x] **Objetivo** (cambiado por el usuario el 2026-12-29): ≤ 2,02 ms en la peor vista, para que 0,48 ms más queden bajo 2,5 ms. Medido: 1,95 ms.
 - [x] Solo se optimiza lo que la medida señale. Candidatos: no pintar hierba ni camino donde el tallado los tapa del todo; dos variantes del sombreador, con y sin tallado, que cambian al aparecer la primera tesela (prevista en suavizado 006; no mejora las vistas con zanja); menos lecturas de hierba.
 - [x] Antes y después, las capturas de `DugTrial` tienen 0 píxeles distintos. Si una mejora cambia la imagen, no se aplica: se propone al usuario con las dos capturas.
 - [x] Si no se llega a 1,45 ms, la sesión para e informa con la tabla: la 017e no empieza y el usuario decide (reserva: opción A, pintada).

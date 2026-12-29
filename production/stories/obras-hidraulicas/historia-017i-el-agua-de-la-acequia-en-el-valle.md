@@ -20,7 +20,7 @@
 - [ ] La cinta aparece al construir la acequia y al cargar la partida, y sigue la textura del agua cuando cambia de partida (como `WaterSurfaceView.Show`).
 - [ ] Jugado con el MCP, valle con semilla 1: una acequia de 0,5 m y una de 1 m arrancan del río y giran con radio 2 y 5 m; el agua **entra sola y llega al final**.
 - [ ] **Capturas** (las revisa el usuario) a 10, 40 y 150 m, con cámara alta y baja. Qué debe mirar: bordes lisos (V1), agua sin cuadrados ni peldaños (V2), sin agua fuera (V3), 0,5 y 1 m distinguibles a 40 m (V4) y arranque en el río sin corte (V5).
-- [ ] **Coste con 40 km de acequia** (V6): GPU del terreno ≤ 2 ms; refresco, lámina y cinta juntos ≤ 1,2 ms (D123); memoria de las teselas anotada.
+- [ ] **Coste con 40 km de acequia** (V6): GPU del terreno ≤ 2,5 ms; refresco, lámina y cinta juntos ≤ 1,2 ms (D123); memoria de las teselas anotada.
 - [ ] 40 km son al menos 1.250 trozos de 32 m y el tope es de 512 teselas: la medida dice cuántas acequias quedan sin dibujar. Si con un trazado normal falta alguna, se elige entre subir el tope (0,13 MB cada una), un formato de 4 B por muestra o dar prioridad a las cercanas a la cámara, y se escribe su historia antes de cerrar esta.
 
 ## Archivos
