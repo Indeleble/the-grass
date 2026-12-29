@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
 
-/// <summary>Slots of records that keep their flows when the block of a chunk moves.</summary>
+/// <summary>Records that keep their flows when the block of a chunk moves.</summary>
 public readonly record struct SlotRange(int From, int To, int Count);
 
 /// <summary>What changed in the records of a chunk.</summary>
@@ -20,36 +22,521 @@ public sealed record RecordBlock(
 public sealed record ChannelUpload(
     IReadOnlyList<int> Headers, IReadOnlyList<RecordBlock> Blocks, IReadOnlyList<int> StillSlots, int SlotsUsed);
 
-/// <summary>The channel table as the GPU holds it (ADR-0020 D3, TFx).</summary>
+/// <summary>
+/// The channel table as the GPU holds it (ADR-0020 D3, TFx): a header of 12 words per chunk (base of its records,
+/// mask of 256 cells, counts before each word of the mask, flags) and 4 words per cell with a ditch:
+/// <list type="bullet">
+/// <item>the ditch: area in cm² from bit 9 up (bits 0–9) and depth below the bed in units of elevation (10–31);</item>
+/// <item>the east and the south face: width in cm (bits 0–15) and bed below the face (16–31), 0 without a row;</item>
+/// <item>the length in cm of each face (bits 0–8 and 9–17), the low 9 bits of the area (18–26) and whether each
+/// gate is shut (27 and 28).</item>
+/// </list>
+/// The third length of ADR-0020 D3 holds the low bits of the area, so that the surface of the ditch is exact.
+/// </summary>
+/// <param name="shape">With chunks of 16 cells a side at most, the ones the mask holds.</param>
 public sealed class GpuChannelRecords
 {
     public const int HeaderWords = 12;
     public const int RecordWords = 4;
 
+    // Bit 1 of the flags, «extended», stays at 0 until there are conduits and gates (obras hidráulicas OH5).
+    private const uint NearFlag = 1;
+
+    private const int MaxChunkSideCells = 16;
+    private const int MaskWords = 8;
+    private const int PrefixWord = 9;
+    private const int FlagsWord = 11;
+
+    // The fields of a record.
+    private const int LengthBits = 9;
+    private const int MaxLengthCm = (1 << LengthBits) - 1;
+    private const int DepthShift = 10;
+    private const uint AreaHighMask = (1 << DepthShift) - 1;
+    private const int AreaLowShift = 2 * LengthBits;
+    private const int ShutShift = 27;
+
+    // The opening in thousandths, a technical coding (ADR-0020 D10).
+    private const ushort FullyOpenPermille = 1_000;
+
+    // The longest link between cells, that of a conduit (ADR-0020 D3): how far the near mark reaches.
+    private const int MarkReachCells = 2;
+
+    // A channel is no wider than its cell (CA-25).
+    private const int MaxWidthCm = GridResolve.CellSizeMm / 10;
+
+    // Blocks grow by this many records, so that a free one fits another chunk.
+    private const int BlockStep = 16;
+
+    private readonly GridShape _shape;
+    private readonly long[] _bed;
+    private readonly SortedDictionary<int, ChannelFace> _channels = [];
+    private readonly DitchCells _ditches;
+    private readonly Chunk[] _chunks;
+
+    // Only looked up by cell, never walked: its order does not matter.
+    private readonly Dictionary<int, Record> _records = [];
+    private readonly Dictionary<int, Stack<int>> _freeBlocks = [];
+    private int _slotsUsed;
+    private bool _everyHeader = true;
+
     public GpuChannelRecords(GridShape shape, IReadOnlyList<Elevation> bed)
     {
+        ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(bed);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(shape.ChunkSideCells, MaxChunkSideCells, nameof(shape));
+
+        _shape = shape;
+        _bed = bed.Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit).ToArray();
+        _ditches = new DitchCells(shape, _bed, _channels);
+        _chunks = [.. Enumerable.Range(0, shape.ChunkCount).Select(_ => new Chunk())];
     }
 
-#pragma warning disable CA1822 // Signatures only: the red of the story.
+    /// <summary>The faces with a row that the headers and records say, in face order.</summary>
     public static IReadOnlyList<(FaceIndex Face, ChannelFace Channel)> Decode(
-        GridShape shape, uint[] headers, uint[] records) => [];
+        GridShape shape, uint[] headers, uint[] records)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(headers);
+        ArgumentNullException.ThrowIfNull(records);
 
+        var faces = new List<(FaceIndex Face, ChannelFace Channel)>();
+        for (var chunk = 0; chunk < shape.ChunkCount; chunk++)
+        {
+            var header = headers.AsSpan(chunk * HeaderWords, HeaderWords);
+            var at = (int)header[0] * RecordWords;
+            foreach (var local in Locals(header.Slice(1, MaskWords).ToArray()))
+            {
+                var cell = CellAt(shape, chunk, local);
+                for (var side = 0; side < 2; side++)
+                {
+                    if (records[at + 1 + side] != 0)
+                    {
+                        var face = new FaceIndex((cell * 2) + side);
+                        faces.Add((face, FaceOf(records[at + 1 + side], records[at + 3], side)));
+                    }
+                }
+
+                at += RecordWords;
+            }
+        }
+
+        faces.Sort((left, right) => left.Face.Value.CompareTo(right.Face.Value));
+
+        return faces;
+    }
+
+    /// <summary>Refuses what the record cannot say, before anything changes.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A face beyond the map, a width over a cell, a bed that does not
+    /// fit 16 bits or a length over 511 cm.</exception>
+    /// <exception cref="NotSupportedException">A conduit or a gate half open (OH5 and OH7).</exception>
     public void ThrowIfUnsupported(IReadOnlyList<ChannelEdit> edits)
     {
+        ArgumentNullException.ThrowIfNull(edits);
+        foreach (var edit in edits)
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(edit.Face.Value, _shape.FaceCount, nameof(edits));
+            if (edit.Channel is not { } channel)
+            {
+                continue;
+            }
+
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(channel.WidthCm, MaxWidthCm, nameof(edits));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(channel.LengthCm, MaxLengthCm, nameof(edits));
+            ArgumentOutOfRangeException.ThrowIfNegative(channel.BedUnits, nameof(edits));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(channel.BedUnits, ushort.MaxValue, nameof(edits));
+            if (channel.IsConduit || channel.OpeningPermille is not (0 or FullyOpenPermille))
+            {
+                throw new NotSupportedException(
+                    "The GPU solver has no conduits or half-open gates yet: use the twin for a map with them.");
+            }
+        }
     }
 
+    /// <summary>Takes the edits of a step, the bed first as the solvers do.</summary>
     public ChannelUpload Apply(
-        IReadOnlyList<BedElevationEdit> elevationEdits, IReadOnlyList<ChannelEdit> channelEdits) =>
-        new([], [], [], 0);
+        IReadOnlyList<BedElevationEdit> elevationEdits, IReadOnlyList<ChannelEdit> channelEdits)
+    {
+        ArgumentNullException.ThrowIfNull(elevationEdits);
+        ArgumentNullException.ThrowIfNull(channelEdits);
 
+        var cells = new SortedSet<int>();
+        ApplyBed(elevationEdits, cells);
+        var still = ApplyChannels(channelEdits, cells);
+
+        var headers = new SortedSet<int>();
+        var content = new SortedSet<int>();
+        var moved = new SortedSet<int>();
+        foreach (var cell in cells)
+        {
+            Rewrite(cell, content, moved);
+            Mark(cell, headers);
+        }
+
+        headers.UnionWith(moved);
+        if (_everyHeader)
+        {
+            headers.UnionWith(Enumerable.Range(0, _shape.ChunkCount));
+            _everyHeader = false;
+        }
+
+        var blocks = Lay(content, moved);
+
+        return new ChannelUpload([.. headers], blocks, StillSlots(still), _slotsUsed);
+    }
+
+    /// <summary>Forgets the table, as a load does; the bed stays. The next upload takes every header.</summary>
     public void Clear()
     {
+        _channels.Clear();
+        _ditches.Clear();
+        _records.Clear();
+        _freeBlocks.Clear();
+        foreach (var chunk in _chunks)
+        {
+            chunk.Clear();
+        }
+
+        _slotsUsed = 0;
+        _everyHeader = true;
     }
 
-    public uint[] HeaderOf(int chunk) => new uint[HeaderWords];
+    public uint[] HeaderOf(int chunk)
+    {
+        var state = _chunks[chunk];
+        var header = new uint[HeaderWords];
+        header[0] = (uint)state.Base;
+        state.Mask.CopyTo(header, 1);
+        var before = 0;
+        for (var word = 0; word < MaskWords; word++)
+        {
+            header[PrefixWord + (word / 4)] |= (uint)before << (8 * (word % 4));
+            before += System.Numerics.BitOperations.PopCount(state.Mask[word]);
+        }
 
-    public uint[] RecordsOf(int chunk) => new uint[RecordWords];
+        header[FlagsWord] = state.Near ? NearFlag : 0;
 
-    public IEnumerable<(FaceIndex Face, int Slot)> Faces() => [];
-#pragma warning restore CA1822
+        return header;
+    }
+
+    /// <summary>The records of a chunk, in the order of its mask: those from its base on.</summary>
+    public uint[] RecordsOf(int chunk)
+    {
+        var words = new List<uint>();
+        foreach (var local in Locals(_chunks[chunk].Mask))
+        {
+            var record = _records[CellAt(_shape, chunk, local)];
+            words.AddRange([record.Ditch, record.East, record.South, record.Lengths]);
+        }
+
+        return [.. words];
+    }
+
+    /// <summary>Every face with a row and its slot (record × 2 + side), in face order.</summary>
+    public IEnumerable<(FaceIndex Face, int Slot)> Faces() =>
+        _channels.Keys.Select(face => (new FaceIndex(face), SlotOf(face)));
+
+    private static ChannelFace FaceOf(uint face, uint lengths, int side) => new(
+        (ushort)face, (int)(face >> 16), (ushort)((lengths >> (LengthBits * side)) & MaxLengthCm),
+        (lengths & (1u << (ShutShift + side))) != 0 ? (ushort)0 : FullyOpenPermille, false);
+
+    private static IEnumerable<int> Locals(uint[] mask) =>
+        Enumerable.Range(0, MaskWords * 32).Where(local => (mask[local / 32] & (1u << (local % 32))) != 0);
+
+    private static int CellAt(GridShape shape, int chunk, int local)
+    {
+        var side = shape.ChunkSideCells;
+        var x = ((chunk % shape.ChunksX) * side) + (local % side);
+        var z = ((chunk / shape.ChunksX) * side) + (local / side);
+
+        return (z * shape.WidthCells) + x;
+    }
+
+    private (int Chunk, int Local) PlaceOf(int cell)
+    {
+        var side = _shape.ChunkSideCells;
+        var x = cell % _shape.WidthCells;
+        var z = cell / _shape.WidthCells;
+
+        return (((z / side) * _shape.ChunksX) + (x / side), ((z % side) * side) + (x % side));
+    }
+
+    private int SlotOf(int face)
+    {
+        var (chunk, local) = PlaceOf(face / 2);
+        var state = _chunks[chunk];
+
+        return ((state.Base + Rank(state.Mask, local)) * 2) + (face % 2);
+    }
+
+    // How many cells of the mask come before this one.
+    private static int Rank(uint[] mask, int local)
+    {
+        var rank = System.Numerics.BitOperations.PopCount(mask[local / 32] & ((1u << (local % 32)) - 1));
+        for (var word = 0; word < local / 32; word++)
+        {
+            rank += System.Numerics.BitOperations.PopCount(mask[word]);
+        }
+
+        return rank;
+    }
+
+    private void ApplyBed(IReadOnlyList<BedElevationEdit> edits, SortedSet<int> cells)
+    {
+        foreach (var edit in edits)
+        {
+            _bed[edit.Cell.Value] = edit.Bed.Units * WaterKernelCoefficients.UnitsPerElevationUnit;
+            _ditches.UpdateBed(edit.Cell);
+            if (_channels.Count > 0)
+            {
+                // The faces of the cell move the floor of its neighbours too.
+                AddAround(edit.Cell.Value, cells);
+            }
+        }
+    }
+
+    // Returns the faces whose flow goes: the removed and the shut ones, and the new ones, which start at rest.
+    private List<int> ApplyChannels(IReadOnlyList<ChannelEdit> edits, SortedSet<int> cells)
+    {
+        var still = new List<int>();
+        foreach (var edit in edits)
+        {
+            var face = edit.Face.Value;
+            if (edit.Channel is { } channel)
+            {
+                if (!_channels.ContainsKey(face) || channel.OpeningPermille == 0)
+                {
+                    still.Add(face);
+                }
+
+                _channels[face] = channel;
+            }
+            else if (_channels.Remove(face))
+            {
+                still.Add(face);
+            }
+
+            _ditches.UpdateFace(edit.Face);
+            AddAround(face / 2, cells);
+        }
+
+        return still;
+    }
+
+    // The cell and those a face away: the ones whose ditch an edit can change.
+    private void AddAround(int cell, SortedSet<int> cells)
+    {
+        var x = cell % _shape.WidthCells;
+        var z = cell / _shape.WidthCells;
+        for (var row = Math.Max(0, z - 1); row <= Math.Min(_shape.HeightCells - 1, z + 1); row++)
+        {
+            for (var column = Math.Max(0, x - 1); column <= Math.Min(_shape.WidthCells - 1, x + 1); column++)
+            {
+                cells.Add((row * _shape.WidthCells) + column);
+            }
+        }
+    }
+
+    // The record of a cell from its ditch and faces; a change of the cells with record moves its block.
+    private void Rewrite(int cell, SortedSet<int> content, SortedSet<int> moved)
+    {
+        var (chunk, local) = PlaceOf(cell);
+        var had = _records.TryGetValue(cell, out var old);
+        if (_ditches.TryGet(new CellIndex(cell), out var ditch))
+        {
+            var record = Pack(cell, ditch);
+            if (had && record == old)
+            {
+                return;
+            }
+
+            _records[cell] = record;
+            content.Add(chunk);
+        }
+        else if (had)
+        {
+            _records.Remove(cell);
+        }
+        else
+        {
+            return;
+        }
+
+        if (had != _records.ContainsKey(cell))
+        {
+            moved.Add(chunk);
+        }
+    }
+
+    private Record Pack(int cell, in DitchCell ditch)
+    {
+        var depth = (uint)((_bed[cell] - ditch.Floor) / WaterKernelCoefficients.UnitsPerElevationUnit);
+        var area = (uint)ditch.AreaCm2;
+        uint Face(int side, out uint lengths)
+        {
+            if (!_channels.TryGetValue((cell * 2) + side, out var channel))
+            {
+                lengths = 0;
+
+                return 0;
+            }
+
+            lengths = (uint)channel.LengthCm << (LengthBits * side);
+            lengths |= channel.OpeningPermille == 0 ? 1u << (ShutShift + side) : 0;
+
+            return channel.WidthCm | ((uint)channel.BedUnits << 16);
+        }
+
+        var east = Face(0, out var eastLengths);
+        var south = Face(1, out var southLengths);
+        var areaLow = (area & MaxLengthCm) << AreaLowShift;
+
+        return new Record(
+            (depth << DepthShift) | ((area >> LengthBits) & AreaHighMask), east, south,
+            eastLengths | southLengths | areaLow);
+    }
+
+    // The near mark of the chunks a cell can reach: those of the four corners of its reach.
+    private void Mark(int cell, SortedSet<int> headers)
+    {
+        var x = cell % _shape.WidthCells;
+        var z = cell / _shape.WidthCells;
+        var side = _shape.ChunkSideCells;
+        var lastColumn = Math.Min(_shape.WidthCells - 1, x + MarkReachCells) / side;
+        var lastRow = Math.Min(_shape.HeightCells - 1, z + MarkReachCells) / side;
+        for (var row = Math.Max(0, z - MarkReachCells) / side; row <= lastRow; row++)
+        {
+            for (var column = Math.Max(0, x - MarkReachCells) / side; column <= lastColumn; column++)
+            {
+                var chunk = (row * _shape.ChunksX) + column;
+                var near = _ditches.IsMarked(chunk);
+                if (_chunks[chunk].Near != near)
+                {
+                    _chunks[chunk].Near = near;
+                    headers.Add(chunk);
+                }
+            }
+        }
+    }
+
+    // The blocks left are freed at the end, so that no new block of this upload lies on one still to be copied.
+    private List<RecordBlock> Lay(SortedSet<int> content, SortedSet<int> moved)
+    {
+        var blocks = new List<RecordBlock>();
+        var left = new List<(int Base, int Capacity)>();
+        foreach (var chunk in content.Union(moved).Order())
+        {
+            var state = _chunks[chunk];
+            if (!moved.Contains(chunk))
+            {
+                blocks.Add(new RecordBlock(chunk, state.Base, state.Count, state.Capacity, false, []));
+                continue;
+            }
+
+            var mask = MaskOf(chunk);
+            var count = mask.Sum(System.Numerics.BitOperations.PopCount);
+            var capacity = (count + BlockStep - 1) / BlockStep * BlockStep;
+            var first = Allocate(capacity);
+            var kept = Kept(state, mask, first);
+            if (state.Capacity > 0)
+            {
+                left.Add((state.Base, state.Capacity));
+            }
+
+            (state.Base, state.Capacity, state.Count) = (first, capacity, count);
+            mask.CopyTo(state.Mask, 0);
+            blocks.Add(new RecordBlock(chunk, first, count, capacity, true, kept));
+        }
+
+        foreach (var (first, capacity) in left)
+        {
+            if (!_freeBlocks.TryGetValue(capacity, out var free))
+            {
+                _freeBlocks[capacity] = free = new Stack<int>();
+            }
+
+            free.Push(first);
+        }
+
+        return blocks;
+    }
+
+    private uint[] MaskOf(int chunk)
+    {
+        var mask = new uint[MaskWords];
+        var side = _shape.ChunkSideCells;
+        for (var local = 0; local < side * side; local++)
+        {
+            var cell = CellAt(_shape, chunk, local);
+            var inside = (chunk % _shape.ChunksX * side) + (local % side) < _shape.WidthCells
+                && (chunk / _shape.ChunksX * side) + (local / side) < _shape.HeightCells;
+            if (inside && _records.ContainsKey(cell))
+            {
+                mask[local / 32] |= 1u << (local % 32);
+            }
+        }
+
+        return mask;
+    }
+
+    private int Allocate(int capacity)
+    {
+        if (capacity == 0)
+        {
+            return 0;
+        }
+
+        if (_freeBlocks.TryGetValue(capacity, out var free) && free.TryPop(out var first))
+        {
+            return first;
+        }
+
+        _slotsUsed += capacity;
+
+        return _slotsUsed - capacity;
+    }
+
+    // The runs of records of the old block that are still there, and where they go.
+    private static List<SlotRange> Kept(Chunk old, uint[] mask, int first)
+    {
+        var kept = new List<SlotRange>();
+        foreach (var local in Locals(mask).Where(local => (old.Mask[local / 32] & (1u << (local % 32))) != 0))
+        {
+            var from = old.Base + Rank(old.Mask, local);
+            var to = first + Rank(mask, local);
+            if (kept.Count > 0 && kept[^1] is var run && run.From + run.Count == from && run.To + run.Count == to)
+            {
+                kept[^1] = run with { Count = run.Count + 1 };
+            }
+            else
+            {
+                kept.Add(new SlotRange(from, to, 1));
+            }
+        }
+
+        return kept;
+    }
+
+    private List<int> StillSlots(List<int> faces) =>
+        [.. faces.Where(face => _records.ContainsKey(face / 2)).Select(SlotOf)];
+
+    private readonly record struct Record(uint Ditch, uint East, uint South, uint Lengths);
+
+    private sealed class Chunk
+    {
+        public uint[] Mask { get; } = new uint[MaskWords];
+
+        public int Base { get; set; }
+
+        public int Count { get; set; }
+
+        public int Capacity { get; set; }
+
+        public bool Near { get; set; }
+
+        public void Clear()
+        {
+            Array.Clear(Mask);
+            (Base, Count, Capacity, Near) = (0, 0, 0, false);
+        }
+    }
 }
