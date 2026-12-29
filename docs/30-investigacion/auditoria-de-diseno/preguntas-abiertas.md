@@ -56,6 +56,9 @@ Una lista por amenaza de qué rastro deja, siempre de algo ya ocurrido.
 ### 11. Microclima y personas (2026-12-30): **b**, sí
 A través del descanso, el ánimo y la salud cuando existan.
 
+### 12. Organizador (2026-12-30): **b**
+Especificación propia; el primero, barato y temprano.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
