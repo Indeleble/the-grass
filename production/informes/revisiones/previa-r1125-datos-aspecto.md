@@ -25,7 +25,7 @@ El código de producción está bien. Los dos hallazgos son menores, solo de tes
 - El lado (16 casillas × 2.000 mm) sale de `water_core`, no está escrito en la regla. El esquema exige muestra ≥ 1 y la regla solo corre con tablas válidas: no hay división por cero.
 - Extenderla a `road_field_cell_mm` y `dug_field_cell_mm` es correcto: `RoadFieldTile.cs:135` y `DugField.cs:45` ya lanzaban una excepción con esos valores, pero en la partida.
 
-**Mods** (programa temporal, ya borrado, con la composición real de `BaseGameContent`):
+**Mods** (programa temporal, fuera del repo, con la composición real de `BaseGameContent`):
 
 | Mod | Resultado |
 |---|---|
