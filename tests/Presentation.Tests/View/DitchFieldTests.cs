@@ -207,6 +207,25 @@ public sealed class DitchFieldTests
         Assert.Equal(0, DistanceAt(_field, 28_000, 16_000), ToleranceMm);
     }
 
+    // A branch that ends on the trace of another carries its flat bottom as far as it, and stops within its width.
+    [Theory]
+    [InlineData(Narrow)]
+    [InlineData(Wide)]
+    public void Update_OfABranchIntoAnotherDitch_ReachesItsBottomWithoutASill(int branchMm)
+    {
+        _field.Update([
+            Ditch(1, Narrow, Bed, (8_000, 16_125), (24_000, 16_125)),
+            Ditch(2, branchMm, Bed, (16_000, 8_000), (16_000, 16_125)),
+        ]);
+
+        for (var z = 15_000; z <= 16_000; z += SampleMm / 2)
+        {
+            Assert.True(DistanceAt(_field, 16_000, z) <= -ToeMm, $"A sill at {z}.");
+        }
+
+        Assert.True(DistanceAt(_field, 16_000, 16_625) > 0);
+    }
+
     [Fact]
     public void Update_OfNeighbourTiles_RepeatsTheSamplesOfTheirBorders()
     {
