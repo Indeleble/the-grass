@@ -116,7 +116,7 @@ Tras los arreglos: formato sin avisos; rápidas de la solución, 11562 y 3677 pa
 **Deuda**: `comprobar-deuda` solo da TD-434, TD-452 y TD-485, de carpeta; ningún disparador cumplido.
 
 ## Revisión de código
-Revisión independiente (r1121, `previa-r1119-agua-acequia.md`): CON DEFECTOS, 4 hallazgos, arreglados en la rama (ver «Arreglos de la revisión previa»). Pendiente el repaso del revisor.
+Revisión independiente (r1121, `previa-r1119-agua-acequia.md`): CON DEFECTOS, 4 hallazgos, arreglados en la rama (ver «Arreglos de la revisión previa»). Repaso del revisor: APROBADA, 0 hallazgos (2026-12-29).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

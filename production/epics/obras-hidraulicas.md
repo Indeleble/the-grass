@@ -22,7 +22,7 @@ El usuario autoriz처 las carpetas nuevas el 2026-12-23. La 006 espera a la sesi�
 | 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integraci처n | S | 6 | 002, 005 | Implementada |
 | 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | L처gica | S | 3 | 002 | Implementada |
 | 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | L처gica | S | 5 | 002 | Implementada |
-| 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | L처gica | L | 3 | 006, 007, 008 | Lista |
+| 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | L처gica | L | 3 | 006, 007, 008 | Implementada |
 | 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | L처gica | S | 4 | 007, 009 | Lista (tras 007 y 009: el criterio 3 usa el escenario de la 009) |
 | 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integraci처n | M | 6 | 002, 007, 008 | Implementada |
 | 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integraci처n | L | 4 | 009, 011 | Lista (tras 009 y 011) |
