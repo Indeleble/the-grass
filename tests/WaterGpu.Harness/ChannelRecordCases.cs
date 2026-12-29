@@ -132,7 +132,8 @@ internal static class ChannelRecordCases
                 : "the chain has other flows or remainders after its block moved");
     }
 
-    // CA-HID029c-6 for the channels: nothing caps a flow that is not finite there, so it would last and be saved.
+    // CA-HID029c-6 for the channels: nothing caps a flow that is not finite there, so it would last and the export
+    // would fail: `WaterState.LoadChannelsFrom` rejects it, so it never gets saved.
     private static string? InvalidFlow(float flow)
     {
         var map = ChannelWaterMaps.Pit();
