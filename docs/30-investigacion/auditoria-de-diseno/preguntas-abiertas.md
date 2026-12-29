@@ -59,6 +59,9 @@ A través del descanso, el ánimo y la salud cuando existan.
 ### 12. Organizador (2026-12-30): **b**
 Especificación propia; el primero, barato y temprano.
 
+### 13. Biodiversidad (2026-12-30): **b**, sin número
+La mezcla aguanta mejor las sequías y la variedad de hábitats trae fauna.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
