@@ -1,15 +1,34 @@
 # Revisión previa: sesion/r1128-agua-gpu (obras-hidraulicas 012)
 
-> **Fecha**: 2026-12-29 · **Revisión independiente** (r1131-rev-gpu, solo lectura) · **Commit revisado**: `bd109b185` frente a `main` `4657260ee`
-> El GLSL lo revisa aparte `godot-shaders-specialist`; aquí solo se ha leído para la paridad con la gemela.
+> **Fecha**: 2026-12-29 · **Revisión independiente** (r1131-rev-gpu, solo lectura) · **Commit revisado**: `bd109b185` frente a `main` `4657260ee`; **repaso**: `bd109b185..6fdd2721b`
+> El GLSL lo revisa aparte `godot-shaders-specialist`; en el repaso sí se ha leído el cambio de `water_summary.glsl`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Veredicto: APROBADA
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
 
-No he encontrado ningún fallo en el código de producción. Los cinco hallazgos son del arnés y de la ficha: hay código nuevo o reutilizado que se puede romper sin que falle ningún caso.
+Los cinco hallazgos y el del especialista están arreglados. Queda uno menor y nuevo, de un comentario. No toca comportamiento: vale la vía corta.
 
-## Hallazgos
+## Repaso de los arreglos (`6fdd2721b`)
+
+**6. (menor, ABIERTO) Un comentario dice lo contrario de lo que pasa.** `tests/WaterGpu.Harness/ChannelRecordCases.cs:135`: «so it would last and be saved». Un caudal no finito no se guarda: `WaterState.LoadChannelsFrom` lo rechaza (`WaterState.cs:359`) y lo que falla es la exportación, como dice la propia ficha. Arreglo: «so it would last, and only the export would fail».
+
+| Hallazgo | Estado | Comprobado |
+|---|---|---|
+| 1. Trozo que se apaga | Cerrado | Sin `still_channels` falla `channel-water-still`, y solo él. Comentario de `ChannelCases` corregido |
+| 2. Bloque reutilizado | Cerrado | Sin el `Clear` de `Move` falla `channel-water-reused`, y solo él (141 unidades; 0,22 m²/s) |
+| 3. Límites de agua y caudal | Cerrado | Caudales y restos perdidos al mover: fallan `-kept`, `-moved` (ya en el paso 10) y tres `channel-flow-*`. Solo restos: `-kept` y `channel-flow-removed` |
+| 4. IoU y llegada en los trazos | Cerrado | Leído: umbral de 200 unidades, exige celdas que cuenten y agua antes del desagüe; los tres pasan. No he repetido las roturas de la ficha |
+| 5. Ficha del coste | Cerrado | Referencia, resumen, lectura y falta de render, escritos; el terreno queda como supuesto con criterio en la 016 (`main` `ddef9a1ad`) |
+| Especialista: no finitos | Cerrado | `invalid-channel-nan` e `-infinity` pasan y el diagnóstico nombra el recuento; el fallo inicial está en la ficha |
+
+- **Producción (resumen del paso)**: recorre solo los registros del trozo, lee la copia vigente y rehace sus conjuntos con `Generation`, como el núcleo. Sin hallazgos.
+- **Arnés**: 97 casos pasan, 0 fallan. No pasados: `measure-*`, `no-compute*`, `channel-cost` y `channel-core-cost-dense`.
+- **Coste con el control nuevo** (una tanda): 1,189–1,218 ms sin acequias (sin contar la primera, de calentamiento), 1,258–1,267 con 2.000. Coincide con la ficha.
+- **Rápidas**: 15.366 pasan, 0 fallan, 1 omitida. Premisas, ficha, documentos y using: sin avisos. Deuda: TD-490 y TD-485, ya en la 046b.
+- Seis archivos de producción en vez de cinco: los dos de más son los del hallazgo del especialista y la ficha lo dice.
+
+## Hallazgos de la primera pasada (cerrados)
 
 **1. (medio) Ningún caso comprueba que la GPU deje en reposo el canal de un trozo que se apaga.** `src/WaterGpu/water_step.glsl`, `still()` → `still_channels()`.
 - Quitada la llamada a `still_channels`, pasan los 21 casos de canal que ejecutan pasos o tabla.
@@ -57,11 +76,5 @@ No he encontrado ningún fallo en el código de producción. Los cinco hallazgos
 
   Coincide con la ficha. El caso denso no lo he repetido.
 
-## Filtro y pruebas
-- `comprobar-premisas`, `comprobar-historia` y `comprobar-deuda`: sin hallazgos nuevos. TD-490 y TD-485, las dos M, ya van en la 046b de hidrología.
-- Build sin avisos. Rápidas: 15.366 pasan, 0 fallan, 1 omitida.
-- Arnés: 91 casos pasan, 0 fallan. No pasados: los `measure-*`, `channel-cost`, `channel-core-cost-dense` y los `no-compute`.
-- Mutaciones hechas y deshechas en el worktree del revisor; la rama no se ha tocado.
-
 ## Pendiente fuera de esta revisión
-- El informe de `godot-shaders-specialist`. `MaxChannelDepth` y el N van en la 012a; la lámina de la vista, en la 012b.
+- `MaxChannelDepth` y el N van en la 012a; la lámina de la vista, en la 012b.
