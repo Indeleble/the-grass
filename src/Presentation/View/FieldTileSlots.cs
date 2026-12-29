@@ -4,11 +4,11 @@ using System.Globalization;
 namespace TheGrass.Presentation.View;
 
 /// <summary>
-/// Which layer of the road texture array holds the tile of each view chunk (story 023b, field contract point 1): a free
-/// layer for a chunk that gets a tile, the same one while it keeps it, and back to the free list when it loses it. The
-/// arrays are sized once, so handing out layers never allocates.
+/// Which layer of the texture array of a drawn field (the roads, what has been dug) holds the tile of each view chunk
+/// (story 023b, field contract point 1): a free layer for a chunk that gets a tile, the same one while it keeps it, and
+/// back to the free list when it loses it. The arrays are sized once, so handing out layers never allocates.
 /// </summary>
-public sealed class RoadTileSlots
+public sealed class FieldTileSlots
 {
     /// <summary>The layer of a chunk without a tile.</summary>
     public const int NoLayer = -1;
@@ -19,14 +19,20 @@ public sealed class RoadTileSlots
     private readonly int[] _layerOfChunk;
     // A stack, so that a freed layer is the next one handed out.
     private readonly int[] _freeLayers;
+    private readonly string _field;
     private readonly Action<string> _diagnostics;
     private int _freeCount;
     private int _droppedSinceCommit;
 
-    public RoadTileSlots(int chunkCount, int layersMax, Action<string> diagnostics)
+    /// <param name="chunkCount">The chunks of the view.</param>
+    /// <param name="layersMax">The layers of the array.</param>
+    /// <param name="field">The name of the field in the diagnostics.</param>
+    /// <param name="diagnostics">Where the tiles that did not fit are told.</param>
+    public FieldTileSlots(int chunkCount, int layersMax, string field, Action<string> diagnostics)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(chunkCount);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(layersMax);
+        ArgumentException.ThrowIfNullOrEmpty(field);
         ArgumentNullException.ThrowIfNull(diagnostics);
 
         _layerOfChunk = new int[chunkCount];
@@ -38,6 +44,7 @@ public sealed class RoadTileSlots
         }
 
         _freeCount = layersMax;
+        _field = field;
         _diagnostics = diagnostics;
     }
 
@@ -98,13 +105,14 @@ public sealed class RoadTileSlots
 
         _diagnostics(string.Create(
             CultureInfo.InvariantCulture,
-            $"road field: {_droppedSinceCommit} tiles did not fit in the {_freeLayers.Length} resident layers ({DroppedTotal} since the build)"));
+            $"{_field} field: {_droppedSinceCommit} tiles did not fit in the {_freeLayers.Length} resident layers ({DroppedTotal} since the build)"));
         _droppedSinceCommit = 0;
     }
 
-    /// <summary>The layers of a view of the given layout, whose chunks the road field must share.</summary>
+    /// <summary>The layers of a view of the given layout, whose chunks the field must share.</summary>
     /// <exception cref="ArgumentException">The map is not whole chunks, or the field cuts it into chunks of another side.</exception>
-    public static RoadTileSlots ForView(TerrainHeightLayout layout, RoadFieldSettings field, int layersMax, Action<string> diagnostics)
+    public static FieldTileSlots ForView(
+        TerrainHeightLayout layout, int fieldChunkSideMm, int layersMax, string field, Action<string> diagnostics)
     {
         if (layout.WidthCells % layout.ChunkSideCells != 0 || layout.HeightCells % layout.ChunkSideCells != 0)
         {
@@ -112,21 +120,27 @@ public sealed class RoadTileSlots
                 $"A map of {layout.WidthCells} x {layout.HeightCells} cells is not whole chunks of {layout.ChunkSideCells}.", nameof(layout));
         }
 
-        var viewChunkSideMm = (int)Math.Round(layout.ChunkSideCells * (double)layout.CellSideMetres * MillimetresPerMetre);
-        if (viewChunkSideMm != field.ChunkSideMm)
+        var viewChunkSideMm = ChunkSideMm(layout);
+        if (viewChunkSideMm != fieldChunkSideMm)
         {
             throw new ArgumentException(
-                $"The view's chunks are {viewChunkSideMm} mm a side and the road field's {field.ChunkSideMm} mm: the tiles would land on other chunks.",
-                nameof(field));
+                $"The view's chunks are {viewChunkSideMm} mm a side and the {field} field's {fieldChunkSideMm} mm: the tiles would land on other chunks.",
+                nameof(fieldChunkSideMm));
         }
 
         var chunkCount = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
-        return new RoadTileSlots(chunkCount, layersMax, diagnostics);
+        return new FieldTileSlots(chunkCount, layersMax, field, diagnostics);
     }
 
-    /// <summary>What the view throws when it is asked for road tiles and was not built, or was built without roads.</summary>
-    public static InvalidOperationException NotBuiltError(bool viewBuilt) => viewBuilt
-        ? new("The terrain view was built without roads: give TerrainBuildSource.Roads to write road tiles.")
+    /// <summary>The side of a chunk of the view, in the millimetres of the fields.</summary>
+    public static int ChunkSideMm(TerrainHeightLayout layout) =>
+        (int)Math.Round(layout.ChunkSideCells * (double)layout.CellSideMetres * MillimetresPerMetre);
+
+    /// <summary>What the view throws when it is asked for tiles of a field and was not built, or was built without it.</summary>
+    /// <param name="viewBuilt">Whether the view was built.</param>
+    /// <param name="source">The member of the build source that brings the field.</param>
+    public static InvalidOperationException NotBuiltError(bool viewBuilt, string source) => viewBuilt
+        ? new($"The terrain view was built without TerrainBuildSource.{source}: give it to write its tiles.")
         : new("The terrain view has not been built.");
 
     private void CheckChunk(int chunkIndex)

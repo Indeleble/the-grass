@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 4,
+  "schema_version": 5,
   "terrain_view": [
     {
       "id": "default",
@@ -64,6 +64,24 @@
       "footbridge_deck_thickness_mm": 150,
       "footbridge_pier_side_mm": 200,
       "footbridge_colour": "#8b6b45",
+
+      // How what has been dug is drawn (suavizado 005; ADR-0017, note of 2026-12-28), taken from the spike
+      // spike-suavizado-terrain3d. The bank rises this much for each unit it runs (1 is 45 degrees) and starts this far
+      // inside the drawn edge. The field has one sample each so many millimetres and keeps its distance up to the margin.
+      "dug_bank_slope_ratio": 1.0,
+      "dug_toe_inset_mm": 300,
+      "dug_field_cell_mm": 500,
+      "dug_field_margin_mm": 6000,
+      // Most steps one pixel takes down to the bank or the bottom; none advances more than a metre.
+      "dug_ray_steps_max": 32,
+      // How far the undug ground is looked for around a cell, and most chunks one frame fills again.
+      "dug_fill_radius_cells": 8,
+      "dug_fill_chunks_per_frame_max": 4,
+      // Most tiles of the field one frame uploads, and most that stay resident on the graphics card (below 2048, as the
+      // road tiles). The colour of the bank and of the bottom.
+      "dug_tiles_per_frame_max": 2,
+      "dug_tiles_resident_max": 512,
+      "dug_ground_colour": "#5c4a33",
 
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [

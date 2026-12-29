@@ -25,3 +25,9 @@ SessionHost="*res://SessionHost.cs"
 [dotnet]
 
 project/assembly_name="TheGrass.Game"
+
+[rendering]
+
+; The terrain writes the depth of what it digs, and the depth pass and the colour pass may not compute the very same one:
+; pixels were left undrawn (suavizado 006).
+driver/depth_prepass/enable=false

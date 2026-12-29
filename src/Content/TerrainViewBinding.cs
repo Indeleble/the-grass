@@ -31,6 +31,7 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="RoadSurfaceVariationFraction">How much the tone of the earth of a road varies.</param>
 /// <param name="Grass">How the grass is painted on the terrain.</param>
 /// <param name="Footbridge">How the footbridges are drawn.</param>
+/// <param name="Dug">How what has been dug is drawn.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -52,13 +53,37 @@ public sealed record TerrainView(
     int RoadNoiseWavelengthMm,
     double RoadSurfaceVariationFraction,
     GrassView Grass,
-    FootbridgeView Footbridge);
+    FootbridgeView Footbridge,
+    DugView Dug);
 
 /// <summary>How a footbridge is drawn.</summary>
 /// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
 /// <param name="PierSideMm">The side of the square of a pillar.</param>
 /// <param name="Colour">The colour of its wood.</param>
 public sealed record FootbridgeView(int DeckThicknessMm, int PierSideMm, TerrainColour Colour);
+
+/// <summary>How what has been dug is drawn: along the line of the order, not by cells.</summary>
+/// <param name="FieldCellMm">The distance between two samples of the field of what has been dug.</param>
+/// <param name="FieldMarginMm">How far from the drawn edge the field keeps its distance.</param>
+/// <param name="BankSlopeRatio">How much the bank rises for each unit it runs.</param>
+/// <param name="ToeInsetMm">How far inside the drawn edge the bank starts.</param>
+/// <param name="RayStepsMax">Most steps one pixel takes down to the bank or the bottom.</param>
+/// <param name="FillRadiusCells">How far the undug ground of a cell is looked for around it.</param>
+/// <param name="FillChunksPerFrameMax">Most chunks whose undug ground one frame fills again.</param>
+/// <param name="TilesPerFrameMax">Most tiles of the field one frame uploads.</param>
+/// <param name="TilesResidentMax">Most tiles of the field kept on the graphics card at once.</param>
+/// <param name="GroundColour">The colour of the bank and of the bottom.</param>
+public sealed record DugView(
+    int FieldCellMm,
+    int FieldMarginMm,
+    double BankSlopeRatio,
+    int ToeInsetMm,
+    int RayStepsMax,
+    int FillRadiusCells,
+    int FillChunksPerFrameMax,
+    int TilesPerFrameMax,
+    int TilesResidentMax,
+    TerrainColour GroundColour);
 
 /// <summary>A point of the curve from the green cover of a cell to the strength of its colour.</summary>
 /// <param name="HFraction">The green cover of the cell, h.</param>
@@ -118,9 +143,10 @@ public static class TerrainViewBinding
     // values of the drawn road arrive with those of the base game, which a mod of version 1 did not know.
     // Version 3 (vegetacion 030b): the look of the grass arrives, again with the values of the base game.
     // Version 4 (caminos 037): the look of the footbridges arrives, likewise.
+    // Version 5 (suavizado 005): the look of what has been dug arrives, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(4);
+        var migrations = new SchemaMigrations(5);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -150,6 +176,13 @@ public static class TerrainViewBinding
                 view["footbridge_colour"] = "#8b6b45";
             }
         });
+        migrations.Register(4, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                AddVersionFiveDug(view);
+            }
+        });
         return migrations;
     }
 
@@ -173,6 +206,21 @@ public static class TerrainViewBinding
 
     private static JsonObject VersionThreePoint(decimal h, decimal strength) =>
         new() { [CurveH] = h, ["strength_fraction"] = strength };
+
+    // Frozen here for the same reason as the road values of version 2.
+    private static void AddVersionFiveDug(JsonObject view)
+    {
+        view["dug_bank_slope_ratio"] = 1m;
+        view["dug_toe_inset_mm"] = 300m;
+        view["dug_field_cell_mm"] = 500m;
+        view["dug_field_margin_mm"] = 6000m;
+        view["dug_ray_steps_max"] = 32m;
+        view["dug_fill_radius_cells"] = 8m;
+        view["dug_fill_chunks_per_frame_max"] = 4m;
+        view["dug_tiles_per_frame_max"] = 2m;
+        view["dug_tiles_resident_max"] = 512m;
+        view["dug_ground_colour"] = "#5c4a33";
+    }
 
     private static TerrainView Typed(SourceEntry entry, ICollection<ContentError> errors)
     {
@@ -207,8 +255,21 @@ public static class TerrainViewBinding
             new FootbridgeView(
                 IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
                 IntegerOf(entry.Value, "footbridge_pier_side_mm"),
-                ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())));
+                ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
+            DugOf(entry.Value));
     }
+
+    private static DugView DugOf(JsonObject values) => new(
+        IntegerOf(values, "dug_field_cell_mm"),
+        IntegerOf(values, "dug_field_margin_mm"),
+        FractionOf(values, "dug_bank_slope_ratio"),
+        IntegerOf(values, "dug_toe_inset_mm"),
+        IntegerOf(values, "dug_ray_steps_max"),
+        IntegerOf(values, "dug_fill_radius_cells"),
+        IntegerOf(values, "dug_fill_chunks_per_frame_max"),
+        IntegerOf(values, "dug_tiles_per_frame_max"),
+        IntegerOf(values, "dug_tiles_resident_max"),
+        ColourOf(values["dug_ground_colour"]!.GetValue<string>()));
 
     private static GrassView GrassOf(JsonObject values) => new(
         ColourOf(values["grass_green_colour"]!.GetValue<string>()),

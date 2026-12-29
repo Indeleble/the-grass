@@ -67,6 +67,20 @@ public class DugFieldTests
         Assert.Equal(Bottom, BottomAt(30_000, 31_000));
     }
 
+    // Straight ahead of its end the band is further from the point than half its width.
+    [Theory]
+    [InlineData(10_000)]
+    [InlineData(16_000)]
+    public void Update_AheadOfTheEndOfAWideTrench_KeepsTheDistanceToItsEdge(int widthMm)
+    {
+        Excavate(Entry(1, Trench(Bottom, widthMm, (10_000, 30_000), (50_000, 30_000))));
+
+        for (var ahead = 500; ahead < MarginMm; ahead += SampleMm)
+        {
+            Assert.Equal(ahead, DistanceAt(50_000 + ahead, 30_000), ToleranceMm);
+        }
+    }
+
     [Fact]
     public void Update_AtTheEndOfTheAxis_CutsTheShapeFlat()
     {

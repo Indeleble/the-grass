@@ -115,5 +115,19 @@ public sealed class TerrainUploaderTests : IDisposable
         public void RemoveTile(int chunkIndex) => Calls.Add($"road removed {chunkIndex}");
 
         public void CommitTiles() => Calls.Add("road commit");
+
+        public bool WriteDugTile(int chunkIndex, DugFieldTile tile)
+        {
+            Calls.Add($"dug tile {chunkIndex}");
+            return true;
+        }
+
+        public bool RemoveDugTile(int chunkIndex)
+        {
+            Calls.Add($"dug removed {chunkIndex}");
+            return true;
+        }
+
+        public void CommitDugTiles() => Calls.Add("dug commit");
     }
 }
