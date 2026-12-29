@@ -1,11 +1,11 @@
 # Historia 006: Cableado: la acequia montada en la partida (raíz, hash, guardado y soak corto)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), práctica 4 de épica (cableado pronto)
-> **Estado**: Lista (tras 005). La sesión aparcada r323 ya no tiene reclamo sobre `GameSession.cs` (comprobado el 2026-12-29); sus cambios siguen sin commit en su worktree y no bloquean
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1115-acequia-partida
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1109: `SessionLoad.cs`, de la revisión de la 004)
 
@@ -54,7 +54,15 @@ Sin acequias, nada (se comprueba con el punto del día 1 y el soak corto). Con a
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: tests en verde; el test antes que la implementación; soak corto o su anotación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~SessionDitches|FullyQualifiedName~Build_RegistersTheStatesByTheirWrappers"`):
+
+```
+SessionDitchesTests.Build_InAGame_RegistersTheDitchAndDigsItsFaces          System.ArgumentException : Command type 'BuildDitchCommand' is not registered.
+SessionDitchesTests.SavedWithADitch_AndLoadedByTheRoot_GivesTheSameHashAndChain   (la misma)
+SessionDitchesTests.Load_WithACanalOfNoDitch_IsRefusedAsDamaged             (la misma)
+SessionDitchesValleyTests.ADitchFromTheRiver_IsOnTheGridInTheNextStepAndSurvivesASave (la misma)
+GameSessionTests.Build_RegistersTheStatesByTheirWrappersAndSavesAtStepZero  Expected: "ditches"  Actual: "game.status"
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
