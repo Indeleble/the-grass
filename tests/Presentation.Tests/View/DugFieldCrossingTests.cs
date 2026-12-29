@@ -25,6 +25,7 @@ public class DugFieldCrossingTests
     private const int Deeper = 80_000;
     private const float ToleranceMm = 1f;
 
+    private static readonly LayerId Relief = new(1);
     private static readonly GridShape Shape = new(MapSide, MapSide, ChunkSide);
     private static readonly TerrainHeightLayout Layout = new(MapSide, MapSide, ChunkSide, CellMm / 1000f);
 
@@ -36,7 +37,15 @@ public class DugFieldCrossingTests
     private static readonly ExcavationShape NarrowDeeper = Trench(Deeper, 2_000, (10_000, 21_000), (50_000, 21_000));
 
     private readonly int[] _ground = [.. Enumerable.Repeat(Ground, MapSide * MapSide)];
+    private readonly int[] _published = new int[MapSide * MapSide];
     private readonly List<PublishedExcavation> _entries = [];
+    private readonly FakeGrid<int> _grid = new(Relief, Shape.ChunkCount);
+    private readonly MirrorLayer<int> _relief = new(Relief, Shape.ChunkCount);
+    private readonly PublisherRegistry _registry;
+    private readonly ViewMirror _mirror;
+    private long _step;
+
+    public DugFieldCrossingTests() => (_registry, _mirror) = (Registry(_grid.Publish), new ViewMirror(_relief));
 
     [Fact]
     public void Update_WithTheDeeperTrenchDugLast_KeepsTheShallowOneWholeAcross()
@@ -105,6 +114,48 @@ public class DugFieldCrossingTests
         Assert.True(Distance(field, 29_500, 18_500) > 0);
     }
 
+    // An order is published with its shape as soon as it is confirmed, before the first cell is dug.
+    [Fact]
+    public void Update_WithTheShallowOneOnlyConfirmed_LeavesTheDeeperOneAsItWas()
+    {
+        Dig(Deep);
+        var alone = Field();
+        Dig(cells => [], Shallow);
+
+        Assert.Empty(Differences(alone, Field(), fromX: 0));
+    }
+
+    [Fact]
+    public void Update_WithTheShallowOneCancelledBeforeTheCrossing_LeavesTheDeeperOneAsItWas()
+    {
+        Dig(Deep);
+        var alone = Field();
+        Dig(cells => cells.Where(cell => cell.Value % MapSide < 8), Shallow);
+
+        Assert.Empty(Differences(alone, Field(), fromX: 24_000));
+    }
+
+    // The cells of the crossing in one chunk follow those beside them in the next, which are dug later.
+    [Fact]
+    public void Update_WhenTheShallowOneArrivesInTheNextChunk_DrawsTheCrossingAsIfFoundDug()
+    {
+        Dig(Deep);
+        var before = _ground.ToArray();
+        Dig(Shallow);
+        var finished = _ground.ToArray();
+        for (var cell = 0; cell < _ground.Length; cell++)
+        {
+            _ground[cell] = cell % MapSide < ChunkSide ? finished[cell] : before[cell];
+        }
+
+        var field = Field();
+        finished.CopyTo(_ground, 0);
+        PublishGround();
+        field.Update();
+
+        Assert.Empty(Differences(Field(), field, fromX: 0));
+    }
+
     private static ExcavationShape Trench(int bottom, int widthMm, params (int X, int Z)[] axis) =>
         new([.. axis.Select(point => new Mm2(point.X, point.Z))], widthMm, new Elevation(bottom));
 
@@ -171,26 +222,51 @@ public class DugFieldCrossingTests
 
     private DugField Field()
     {
-        var id = new LayerId(1);
-        var grid = new FakeGrid<int>(id, Shape.ChunkCount);
-        var registry = Registry(grid.Publish);
-        var relief = new MirrorLayer<int>(id, Shape.ChunkCount);
-        var mirror = new ViewMirror(relief);
-        for (var cell = 0; cell < _ground.Length; cell++)
-        {
-            var (column, row) = (cell % MapSide, cell / MapSide);
-            grid.Edit(1, Layout.ChunkOf(column, row), Layout.IndexInChunk(column, row), _ground[cell]);
-        }
-
-        registry.Publish(ContextOf(1));
-        var publication = Take(registry.View);
-        mirror.Apply(publication);
-        registry.View.Release(publication);
-
-        var field = new DugField(new DugFieldSettings(SampleMm, MarginMm), Layout, relief);
+        PublishGround();
+        var field = new DugField(new DugFieldSettings(SampleMm, MarginMm), Layout, _relief);
+        _mirror.ChunkApplied += field.OnChunkApplied;
         field.Take([.. _entries]);
         field.Update();
         return field;
+    }
+
+    // Only the cells that have changed, so that the field hears of their chunks alone.
+    private void PublishGround()
+    {
+        _step++;
+        for (var cell = 0; cell < _ground.Length; cell++)
+        {
+            if (_ground[cell] != _published[cell])
+            {
+                var (column, row) = (cell % MapSide, cell / MapSide);
+                _grid.Edit(_step, Layout.ChunkOf(column, row), Layout.IndexInChunk(column, row), _ground[cell]);
+                _published[cell] = _ground[cell];
+            }
+        }
+
+        _registry.Publish(ContextOf(_step));
+        var publication = Take(_registry.View);
+        _mirror.Apply(publication);
+        _registry.View.Release(publication);
+    }
+
+    private static List<string> Differences(DugField expected, DugField actual, int fromX)
+    {
+        var differences = new List<string>();
+        for (var z = 0; z < MapSide * CellMm; z += SampleMm)
+        {
+            for (var x = fromX; x < MapSide * CellMm; x += SampleMm)
+            {
+                var (was, now) = (
+                    (Distance(expected, x, z), BottomAt(expected, x, z)), (Distance(actual, x, z), BottomAt(actual, x, z)));
+                if (was != now)
+                {
+                    differences.Add($"({x}, {z}): {was} is now {now}");
+                }
+            }
+        }
+
+        return differences;
     }
 
     private static float Distance(DugField field, int x, int z)
