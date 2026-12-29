@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Publication;
 using Xunit;
 

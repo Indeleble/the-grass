@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.View;
