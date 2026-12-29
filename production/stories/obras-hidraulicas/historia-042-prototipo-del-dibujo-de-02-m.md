@@ -1,0 +1,60 @@
+# Historia 042: Prototipo del dibujo de acequias de menos de 0,5 m
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
+> **Estado**: Lista
+> **Capa**: Presentación
+> **Tipo**: Prototipo (se descarta; no pasa a `src/`)
+> **Estimación**: 1 día como mucho
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-29 (r1137: creada)
+
+## Contexto
+**Origen**: el dibujo actual guarda cada 0,25 m la distancia al borde. Con 0,2 m de ancho, el eje puede quedar entre dos muestras que dicen «fuera», y la acequia desaparece a trozos. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §5.
+**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 2 y «Requisitos visuales y sonoros».
+**ADR**: ADR-0017 (aprobado), D5 y notas del 2026-12-28 y del 2026-12-29.
+**Pregunta**: ¿se puede dibujar bien una acequia de 0,2 m sin gastar más memoria?
+
+## Opciones
+- **A (la primera que se prueba)**: distancia **al eje, con signo** (izquierda o derecha), más el ancho y el hondo, en cuatro canales de 16 bits. Misma memoria que hoy (68 MB con 512 teselas). Riesgo: uniones y puntas, donde cambia el signo.
+- **C (solo si A falla)**: muestra cada 0,125 m, solo en las teselas con acequias de menos de 0,5 m (0,53 MB más por tesela).
+- Reserva final, D: pintarla sin relieve por debajo de 0,3 m.
+
+Ajustes comunes: pie del talud `mín(0,15 m, 0,3 × ancho)`, pendiente del talud según el hondo y avance del rayo ≤ ¼ del ancho.
+
+## Criterios de aceptación (fijados antes de medir)
+Escena: anchos de 0,2, 0,3, 0,5 y 1 m; hondos de 0,2 y 1 m; rectas a 0°, 20° y 45°; arco de 2 m de radio; T, cruz y puntas; uniones de anchos distintos (0,2 con 1 m).
+- [ ] Sin cortes ni dientes a 10 y 40 m, con cámara alta y baja.
+- [ ] El borde dibujado se desvía ≤ 3 cm del teórico, medido en la captura.
+- [ ] Rehacer una tesela cuesta ≤ 2 ms.
+- [ ] Terreno ≤ 2,5 ms de GPU en las vistas de la 017a.
+- [ ] De 0,5 y 1 m, nada peor que en la 017e.
+- [ ] Informe con capturas para el usuario, veredicto PROCEED, PIVOT o KILL (lo decide el usuario) y sección `## Destino` con cada decisión y su historia (043, 045 o 017j), según `.claude/rules/spikes.md`.
+
+## Archivos
+Producción: 0. Todo en `prototypes/ancho-minimo-acequia/` (nombre propuesto). La fila de `prototypes/indice.md` la escribe la principal al integrar.
+
+## Fuera de alcance
+- De lejos, donde 0,2 m es menos de un píxel: [017j](historia-017j-la-acequia-de-lejos.md). El agua de dentro: 017g y 017h.
+
+## Deuda
+- Ninguna: se descarta.
+
+## Qué cambia en el hash, la huella y el soak
+Nada.
+
+## Dependencias
+- Depende de: 017e (Implementada).
+- Desbloquea: 043.
+- Puede ir en paralelo con el agua (034 a 040).
+
+## Evidencias
+**Exigido**: informe, medidas y capturas revisadas por el usuario.
+**Fallo inicial**: N/A (prototipo).
+**Verde final**: N/A (prototipo).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (N/A: prototipo)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado. (N/A: prototipo)

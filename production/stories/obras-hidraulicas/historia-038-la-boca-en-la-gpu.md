@@ -1,0 +1,61 @@
+# Historia 038: La boca de la acequia en la GPU
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3
+> **Estado**: Bloqueada (037; revisión de criterios por `qa-tester`)
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-29 (r1137: creada)
+
+## Contexto
+**Origen**: el juego calcula el agua en la GPU, que hoy rechaza una solera por encima de la celda. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §3.
+**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 3 (boca) y regla 9.
+**Pruebas**: CA-49 y CA-51, en la GPU.
+**Requisitos**: TR-agua-015.
+**ADR**: ADR-0020 (aprobado), D3 y nota del 2026-12-29 (palabra de cara); ADR-0001 (aprobado), D11 y D13.
+**Ensamblados**: Simulation y WaterGpu · **APIs de Godot**: `RenderingDevice`, GLSL de cálculo
+
+### Qué hay hoy (leído en el código)
+- `GpuChannelRecords` empaqueta cada cara en una palabra de 16 bits de ancho y 16 de solera sin signo, y rechaza (`ThrowIfUnsupported`) la solera negativa o mayor de 65.535.
+- `water_step.glsl` la lee en `move_channelled_face`.
+
+## Criterios de aceptación
+- [ ] La palabra de cara pasa a 8 bits de ancho (hasta 200 cm) y 24 de solera con signo, **sin memoria nueva**. Test antes en `GpuChannelRecordsTests` (aserción que falla: una fila de −7.000 unidades se rechaza). Ida y vuelta exacta con −50.000, −7.000, 0, 15.000 y 30.000 unidades y con anchos de 20 y 100 cm.
+- [ ] Un ancho mayor de 200 cm o una solera fuera de los 24 bits se siguen rechazando con su mensaje.
+- [ ] El fondo de la zanja que recibe la GPU es el de la 037: capacidad 0 en la celda del hueco.
+- [ ] Caída y remanso, como en la gemela. Casos nuevos del arnés, con las condiciones de paridad de `channel-water-straight0`: `channel-water-mouth-out` (sale de un hueco de 1 m con 0,5 m de agua, hondo 0,6), `channel-water-mouth-dry` (hondo 0,3: 0 unidades en los dos solvers) y `channel-water-mouth-in` (cae a un hueco; después el hueco sube y remansa).
+- [ ] Los casos de canal que ya existen no cambian su resultado.
+- [ ] Revisión de `godot-shaders-specialist` antes de `Implementada`.
+
+## Archivos
+Producción: 2 (≤ 5).
+- src/Simulation/Water/GpuChannelRecords.cs
+- src/WaterGpu/water_step.glsl
+Tests: `tests/Simulation.Tests/Water/GpuChannelRecordsTests.cs`; `tests/WaterGpu.Harness/ChannelWaterMaps.cs` y `ChannelWaterCases.cs`.
+
+## Fuera de alcance
+- El nivel que lee la vista ([012b](historia-012b-la-lamina-de-la-acequia-en-la-gpu.md)).
+
+## Deuda
+- `comprobar-deuda.ps1 -Archivos` con los dos.
+
+## Qué cambia en el hash, la huella y el soak
+Nada: los registros son derivados y ninguna partida tiene bocas.
+
+## Dependencias
+- Depende de: 037.
+- Desbloquea: 040 y 012b.
+- En serie con: 036, 031 y 032 (sombreador y archivos del arnés).
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: tests y arnés en verde; el test antes que la implementación; revisión de sombreadores.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
