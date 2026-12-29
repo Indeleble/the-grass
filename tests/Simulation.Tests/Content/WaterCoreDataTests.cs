@@ -90,6 +90,7 @@ public sealed class WaterCoreDataTests : IDisposable
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
             ManningRoughness = hydrology.Settlement.ManningN,
         };
 

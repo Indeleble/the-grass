@@ -1,4 +1,5 @@
 using System;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -30,9 +31,14 @@ public static class ChannelQuantisation
     /// <summary>The shortest length in mm that does not round to 0 cm.</summary>
     public const int MinLengthMm = MmPerCm / 2;
 
+    /// <summary>The channel of <paramref name="row"/> for the water, a face shorter than
+    /// <paramref name="minLengthCm"/> taking that length (ADR-0020, note of 2026-12-29).</summary>
     /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm.</exception>
-    public static ChannelFace Of(in FaceChannelRow row) =>
+    public static ChannelFace Of(in FaceChannelRow row, int minLengthCm) =>
         new(row.WidthCm, row.BedUnits, LengthCm(row.LengthMm), row.OpeningPermille, row.IsConduit);
+
+    /// <summary>The shortest length a face has for the water, to the nearest cm, halves up.</summary>
+    public static int MinLengthCm(Ratio metres) => throw new NotImplementedException();
 
     /// <summary>To the nearest cm, halves up: at most 0.5 cm away.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A length that rounds to 0 cm: the flow of the face would

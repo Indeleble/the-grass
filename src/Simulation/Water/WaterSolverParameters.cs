@@ -30,4 +30,7 @@ public sealed record WaterSolverParameters
 
     /// <summary>A face with a sheet no deeper than this carries no flow.</summary>
     public required Ratio MinFlowDepthMetres { get; init; }
+
+    /// <summary>A shorter channel face counts as this long for the water.</summary>
+    public required Ratio MinChannelFaceLengthMetres { get; init; }
 }

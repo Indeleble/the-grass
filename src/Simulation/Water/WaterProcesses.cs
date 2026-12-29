@@ -117,7 +117,7 @@ internal sealed class WaterChannelEdits
             if (terrain.TryGetChannel(face, out var row))
             {
                 _sent.Add(face.Value);
-                edits.Add(new ChannelEdit(face, ChannelQuantisation.Of(row)));
+                edits.Add(new ChannelEdit(face, ChannelQuantisation.Of(row, 0)));
             }
             else if (_sent.Remove(face.Value))
             {
@@ -138,7 +138,7 @@ internal sealed class WaterChannelEdits
             foreach (var row in terrain.Channels(new TerrainChunk(chunk)))
             {
                 _sent.Add(row.Face.Value);
-                edits.Add(new ChannelEdit(row.Face, ChannelQuantisation.Of(row)));
+                edits.Add(new ChannelEdit(row.Face, ChannelQuantisation.Of(row, 0)));
             }
         }
 

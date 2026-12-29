@@ -249,6 +249,7 @@ public sealed class SessionWaterTests
             DiffusionTheta = core.DiffusionTheta,
             ManningRoughness = hydrology.Settlement.ManningN,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
         };
     }
 

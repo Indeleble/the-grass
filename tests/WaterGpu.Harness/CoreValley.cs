@@ -32,6 +32,7 @@ internal sealed record CoreValley(GridShape Shape, Elevation[] Bed, WaterState S
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(35, 1000),
         MinFlowDepthMetres = new Ratio(1, 10_000),
+        MinChannelFaceLengthMetres = new Ratio(1, 1),
     };
 
     /// <summary>The most water a cell can hold and still be a film, as the twin reckons it.</summary>

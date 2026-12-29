@@ -94,6 +94,18 @@ public sealed class ChannelSubstepTests
         Assert.Equal(
             expected, WaterSubstepPlanner.Plan(Summary(depth, channelDepth), WaterTestValley.Parameters, shortestCm));
 
+    // Obras hidráulicas 048: a face of 1 cm of a full ditch of 1.2 m, beside a river of 1 m, takes the substeps of one
+    // of 1 m: 303 with the factor of the channel (243 without it), and not the 30,274 of its 1 cm.
+    [Fact]
+    public void Plan_WithAFaceOfOneCentimetre_TakesTheSubstepsOfTheMinimum()
+    {
+        var row = new FaceChannelRow(new FaceIndex(18), 50, 12_000, 10, 1_000, false);
+        var shortest = ChannelQuantisation.Of(row, 100).LengthCm;
+
+        Assert.Equal(
+            303, WaterSubstepPlanner.Plan(Summary(10_000, 12_000), WaterTestValley.Parameters, shortest));
+    }
+
     [Fact]
     public void Plan_OfADryMapWithChannels_TakesTheMinimum() =>
         Assert.Equal(2, WaterSubstepPlanner.Plan(Summary(0, 0), WaterTestValley.Parameters, FaceCm));

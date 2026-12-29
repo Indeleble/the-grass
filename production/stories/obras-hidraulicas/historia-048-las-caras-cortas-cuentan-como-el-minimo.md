@@ -1,11 +1,11 @@
 # Historia 048: Las caras cortas cuentan como el mínimo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Bloqueada (047)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1143-caras-cortas
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (decisión del usuario sobre el hallazgo 1 de la revisión r1140)
 
@@ -42,7 +42,14 @@ Sin acequias, nada. Con caras cortas, el agua de esas acequias.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --no-build --filter "Category!=Slow&(FullyQualifiedName~ChannelQuantisation|FullyQualifiedName~ChannelEditsInput|FullyQualifiedName~ChannelSubstepTests.Plan|FullyQualifiedName~ChannelShortFace)"` → 13 fallan, 26 pasan:
+```
+Row_ShorterThanTheMinimum_TakesTheMinimum(lengthMm: 100): Expected LengthCm = 100, Actual LengthCm = 10
+Plan_WithAFaceOfOneCentimetre_TakesTheSubstepsOfTheMinimum: Expected 303, Actual 30274
+AFaceShorterThanTheMinimum_GoesWithTheMinimum_AndTheGridKeepsItsLength: Expected 100, Actual 1
+TheDitchOfACellByAFaceOfOneCentimetre_GrowsToTheMinimum(otherCm: 10): Expected 5000, Actual 275
+MinimumOfData_GoesToTheNearestCm: NotImplementedException
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

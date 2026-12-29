@@ -81,6 +81,7 @@ internal static class SessionWater
             DiffusionTheta = core.DiffusionTheta,
             ManningRoughness = hydrology.Settlement.ManningN,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
         };
     }
 
