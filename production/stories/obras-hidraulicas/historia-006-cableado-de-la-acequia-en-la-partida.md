@@ -27,7 +27,7 @@
 - [x] Guardar y cargar con esa acequia da el mismo hash y la cadena reconstruida cuadra con la rejilla (CA-24, parte de la acequia). — `SessionDitchesValleyTests` y `SessionDitchesTests.SavedWithADitch_AndLoadedByTheRoot_GivesTheSameHashAndChain`.
 - [x] `SessionLoad.Register` registra la tabla `ditch_types`. Con el montaje hecho y sin esa línea, la carga daba `MissingContent` (ver Evidencias).
 - [x] Un canal de la rejilla que no es de ninguna acequia es un guardado corrupto `[PREGUNTA: aplicada la recomendada: sí, en la partida; la rejilla suelta los sigue admitiendo]`. Lo comprueba `Ditches.RebuildDerived`. — `SessionDitchesTests.Load_WithACanalOfNoDitch_IsRefusedAsDamaged`.
-- [ ] Sin acequias, el hash no cambia. **El total sí cambia, y no se puede evitar:** todo estado montado entra en el total aunque esté vacío, y ahora hay uno más (`ditches`). Los otros 15 sistemas dan el mismo hash antes y después en los dos puntos del día 1. El soak corto no se ha pasado: divergiría de `baseline-s1-d10.json` en todos los puntos por esa sección. `[PREGUNTA: aplicada la recomendada: se acepta el total nuevo y la principal renueva las líneas base con el OK del usuario; la alternativa, dejar fuera del total los estados vacíos, cambia la regla del hash de ADR-0002 D11]`.
+- [x] Sin acequias, los demás sistemas no cambian de hash y el total pasa a `53c88b320adbd892` (día 1, 12:00) y `0c6d60f624eafa2c` (24:00). El total cambia porque todo estado montado entra en él aunque esté vacío (ADR-0002 D11) y ahora hay uno más (`ditches`). Comprobado con SimCli antes y después (ver Evidencias). El soak corto no se ha pasado: divergiría de `baseline-s1-d10.json` en todos los puntos por esa sección; la principal renueva las líneas base con el OK del usuario.
 
 ## Archivos
 Producción: 6 (uno más del tope de 5 de la ficha, dentro de los 6 de `CLAUDE.md`).
@@ -73,7 +73,11 @@ Fallo intermedio, con el montaje hecho y sin registrar `ditch_types`: `Load_With
 - SimCli `--seed 1 --days 1 --per-system`, antes y después: solo se añade `system ditches 6c1cff0459c8bb10` y cambia el total.
 
 ## Revisión de código
-Pendiente de la revisión independiente (toca `src/Simulation`). La sesión solo ha repasado su propio diff.
+**Independiente** (r1117-revision-partida, solo lectura, 2026-12-29, diff hasta `ba29231e3`; `production/informes/revisiones/previa-r1115-acequia-partida.md`): sin hallazgos en `src/`; 2 menores, solo de tests. Deuda solucionable pendiente: 0.
+1. Ningún test seguía jugando tras cargar una partida con acequia (CA-24, ADR-0002 D11). **Arreglado:** `SavedWithADitch_AndLoadedByTheRoot_GivesTheSameHashAndChain` da 3 pasos a las dos partidas y vuelve a comparar el total.
+2. El test del valle ordenaba la acequia en el primer paso, que ya envía todos los canales al agua. **Arreglado:** la partida da un paso antes de la orden.
+
+Los dos tests pasan a la primera (4 de 4 con `SessionDitches`, en Release): no había defecto de código. Falta el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
