@@ -30,7 +30,7 @@ Producción: 3 (≤ 5).
 Tests: `tests/WaterGpu.Harness/`.
 
 ## Fuera de alcance
-- El paso y la lámina en la GPU (012).
+- El paso (012) y la lámina (012b) en la GPU.
 
 ## Deuda
 - `comprobar-deuda.ps1 -Archivos` con los tres.
@@ -41,6 +41,7 @@ Con acequias, el número de subpasos de la GPU. Sin ellas, nada.
 ## Dependencias
 - Depende de: 010, 011, 012.
 - Desbloquea: 016.
+- En serie con: 012b (las dos tocan `GpuWaterSolver.cs`).
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: arnés en verde; el test antes que la implementación; revisión de `godot-shaders-specialist`.
