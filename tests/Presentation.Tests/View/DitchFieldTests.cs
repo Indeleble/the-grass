@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
@@ -286,6 +287,13 @@ public sealed class DitchFieldTests
             .Select(run => Ditch(run + 1, Wide, Bed, [.. Enumerable.Range(0, Chords + 1)
                 .Select(i => (3_000 + (i * SampleMm), 5_000 + (run * 6_000) + (i % 2 * 20)))]))
             .ToArray();
+        // Warm up first: the game runs this compiled, not on its first calls.
+        for (var i = 0; i < 100; i++)
+        {
+            Field().Update(ditches);
+        }
+
+        Thread.Sleep(300);
         var milliseconds = new List<double>();
         for (var i = 0; i < 41; i++)
         {

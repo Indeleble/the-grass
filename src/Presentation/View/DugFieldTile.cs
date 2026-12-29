@@ -71,7 +71,8 @@ public sealed class DugFieldTile
                 var distance = shape.SignedDistanceMm(chord, atX, atZ);
                 if (distance < chunk.MarginMm && cells.HoldsAt(shape, atX, atZ))
                 {
-                    ruling.Take((z * chunk.PerSide) + x, (float)distance, shape.BottomUnits);
+                    // Every bottom of a trench is its own run: between two of them there is a step.
+                    ruling.Take((z * chunk.PerSide) + x, (float)distance, shape.BottomUnits, shape.BottomUnits);
                 }
             }
         }
@@ -80,7 +81,8 @@ public sealed class DugFieldTile
 
 /// <summary>
 /// Which shape rules in each sample of a chunk, and in a ring of samples around it: what a sample of the border gives
-/// depends on the ones beyond, and the two tiles that share it have to agree.
+/// depends on the ones beyond, and the two tiles that share it have to agree. A run is what slopes without a step: a
+/// ditch is one, whatever its bed does along it.
 /// </summary>
 internal sealed class DugRuling
 {
@@ -89,6 +91,7 @@ internal sealed class DugRuling
     private readonly DugBank _bank;
     private readonly float[] _distances;
     private readonly int[] _bottoms;
+    private readonly long[] _runs;
     private readonly bool[] _reached;
     private bool _hasSeveralBottoms;
 
@@ -97,7 +100,8 @@ internal sealed class DugRuling
     {
         (_perSide, _marginMm, _bank) = (perSide + 2, settings.MarginMm, DugBank.Of(settings));
         var samples = _perSide * _perSide;
-        (_distances, _bottoms, _reached) = (new float[samples], new int[samples], new bool[samples]);
+        (_distances, _bottoms, _runs, _reached) =
+            (new float[samples], new int[samples], new long[samples], new bool[samples]);
     }
 
     public void Clear()
@@ -108,18 +112,19 @@ internal sealed class DugRuling
 
     // The lowest ground rules; with the same, the lowest bottom, and then the furthest inside. None of it depends on the
     // order of the shapes.
-    public void Take(int sample, float distance, int bottom)
+    public void Take(int sample, float distance, int bottom, long run)
     {
         if (_reached[sample])
         {
-            var best = (_bank.HeightUnits(_distances[sample], _bottoms[sample]), _bottoms[sample], _distances[sample]);
-            if ((_bank.HeightUnits(distance, bottom), bottom, distance).CompareTo(best) >= 0)
+            var best = (
+                _bank.HeightUnits(_distances[sample], _bottoms[sample]), _bottoms[sample], _distances[sample], _runs[sample]);
+            if ((_bank.HeightUnits(distance, bottom), bottom, distance, run).CompareTo(best) >= 0)
             {
                 return;
             }
         }
 
-        (_distances[sample], _bottoms[sample], _reached[sample]) = (distance, bottom, true);
+        (_distances[sample], _bottoms[sample], _runs[sample], _reached[sample]) = (distance, bottom, run, true);
     }
 
     /// <returns>Without the ring; null when nothing reaches the chunk itself.</returns>
@@ -167,7 +172,7 @@ internal sealed class DugRuling
         return highest;
     }
 
-    // What is drawn between samples mixes their distances and their bottoms apart. Between two of different bottoms, one
+    // What is drawn between samples mixes their distances and their bottoms apart. Between two runs of different bottoms, one
     // far inside its shape would hide the bank of the other and leave a groove: there the distance goes no further inside
     // than the toe, from which the ground is flat all the same.
     private float DrawnDistance(int sample)
@@ -186,7 +191,7 @@ internal sealed class DugRuling
         {
             for (var beside = row - 1; beside <= row + 1; beside++)
             {
-                if (_reached[beside] && _bottoms[beside] != _bottoms[sample])
+                if (_reached[beside] && _bottoms[beside] != _bottoms[sample] && _runs[beside] != _runs[sample])
                 {
                     return true;
                 }
