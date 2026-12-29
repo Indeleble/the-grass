@@ -131,9 +131,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         }
     }
 
-    public void WriteDugTile(int chunkIndex, DugFieldTile tile) => DugBuilt().WriteTile(chunkIndex, tile);
+    public bool WriteDugTile(int chunkIndex, DugFieldTile tile) => DugBuilt().WriteTile(chunkIndex, tile);
 
-    public void RemoveDugTile(int chunkIndex) => DugBuilt().RemoveTile(chunkIndex);
+    public bool RemoveDugTile(int chunkIndex) => DugBuilt().RemoveTile(chunkIndex);
 
     public void CommitDugTiles() => DugBuilt().CommitTiles();
 

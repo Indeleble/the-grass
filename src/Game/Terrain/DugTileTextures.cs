@@ -38,17 +38,19 @@ public sealed class DugTileTextures : FieldTileTextures
         Set(material, "dug_colour", Color.Color8(colour.Red, colour.Green, colour.Blue));
     }
 
-    public void WriteTile(int chunkIndex, DugFieldTile tile)
+    /// <returns>False when every layer is taken by another chunk.</returns>
+    public bool WriteTile(int chunkIndex, DugFieldTile tile)
     {
         ArgumentNullException.ThrowIfNull(tile);
         var bytes = Reserve(chunkIndex, tile.SamplesPerSide, out var layer);
         if (bytes.IsEmpty)
         {
-            return;
+            return false;
         }
 
         FillSamples(tile, bytes);
         Upload(chunkIndex, layer);
+        return true;
     }
 
     private static FieldTileFormat FormatOf(TerrainHeightLayout layout, TerrainDugSource dug)

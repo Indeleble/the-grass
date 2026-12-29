@@ -7,10 +7,12 @@ namespace TheGrass.Presentation.View;
 public interface IDugFieldTarget
 {
     /// <summary>Writes the tile of one view chunk; it shows after <see cref="CommitDugTiles"/>.</summary>
-    void WriteDugTile(int chunkIndex, DugFieldTile tile);
+    /// <returns>False when there is no room for one tile more: nothing is written.</returns>
+    bool WriteDugTile(int chunkIndex, DugFieldTile tile);
 
     /// <summary>Takes away the tile of a chunk with nothing dug near it any more; it shows after the commit.</summary>
-    void RemoveDugTile(int chunkIndex);
+    /// <returns>True when that made room for another tile.</returns>
+    bool RemoveDugTile(int chunkIndex);
 
     /// <summary>Makes every tile written or removed since the last commit visible, in this frame.</summary>
     void CommitDugTiles();

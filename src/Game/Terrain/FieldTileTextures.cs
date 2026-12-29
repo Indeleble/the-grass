@@ -71,12 +71,16 @@ public abstract class FieldTileTextures : IDisposable
 
     protected int SamplesPerSide { get; }
 
-    public void RemoveTile(int chunkIndex)
+    /// <returns>True when the chunk had a layer, which is free now.</returns>
+    public bool RemoveTile(int chunkIndex)
     {
-        if (_slots.Release(chunkIndex) != FieldTileSlots.NoLayer)
+        if (_slots.Release(chunkIndex) == FieldTileSlots.NoLayer)
         {
-            SetIndirection(chunkIndex, 0);
+            return false;
         }
+
+        SetIndirection(chunkIndex, 0);
+        return true;
     }
 
     public void CommitTiles()

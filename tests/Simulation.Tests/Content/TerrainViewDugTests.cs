@@ -125,7 +125,7 @@ public sealed class TerrainViewDugTests : IDisposable
         FieldMarginMm: 6_000,
         BankSlopeRatio: 1,
         ToeInsetMm: 300,
-        RayStepsMax: 12,
+        RayStepsMax: 32,
         FillRadiusCells: 8,
         FillChunksPerFrameMax: 4,
         TilesPerFrameMax: 2,

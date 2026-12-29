@@ -77,6 +77,42 @@ public class DugFieldUploadPumpTests
     }
 
     [Fact]
+    public void UploadFrame_OfATileThatDidNotFit_WritesItOnceALayerIsFreed()
+    {
+        var pump = new DugFieldUploadPump(Chunks, 8);
+        _target.LayersFree = 1;
+        Dig(1, (10_000, 22_000), (60_000, 22_000));
+        pump.Mark([0, 1]);
+        pump.UploadFrame(_field, _target);
+        Assert.Equal([0], _target.Written);
+
+        // Nothing is freed yet: it is not tried every frame.
+        Assert.Equal(0, pump.UploadFrame(_field, _target));
+
+        _target.IsFreed = chunk => chunk == 9;
+        pump.Mark([9]);
+        pump.UploadFrame(_field, _target);
+        pump.UploadFrame(_field, _target);
+
+        Assert.Equal([0, 1], _target.Written);
+    }
+
+    [Fact]
+    public void UploadFrame_RemovingAChunkThatHadNoLayer_DoesNotTryAgainTheTilesThatDidNotFit()
+    {
+        var pump = new DugFieldUploadPump(Chunks, 8);
+        _target.LayersFree = 0;
+        Dig(1, (10_000, 22_000), (28_000, 22_000));
+        pump.Mark([0]);
+        pump.UploadFrame(_field, _target);
+        pump.Mark([9]);
+
+        Assert.Equal(1, pump.UploadFrame(_field, _target));
+        Assert.Equal(0, pump.UploadFrame(_field, _target));
+        Assert.Equal(1, _target.Refused);
+    }
+
+    [Fact]
     public void UploadFrame_WithNothingWaiting_CommitsNothingAndAllocatesNothing()
     {
         var pump = new DugFieldUploadPump(Chunks, 2);
@@ -131,16 +167,41 @@ public class DugFieldUploadPumpTests
 
         public int Commits { get; private set; }
 
-        public void WriteDugTile(int chunkIndex, DugFieldTile tile)
+        public int Refused { get; private set; }
+
+        public int LayersFree { get; set; } = int.MaxValue;
+
+        public Predicate<int> IsFreed { get; set; } = _ => false;
+
+        public bool WriteDugTile(int chunkIndex, DugFieldTile tile)
         {
+            if (LayersFree == 0)
+            {
+                Refused++;
+                return false;
+            }
+
+            LayersFree--;
             Written.Add(chunkIndex);
             if (chunkIndex == 0)
             {
                 LastTile = tile;
             }
+
+            return true;
         }
 
-        public void RemoveDugTile(int chunkIndex) => Removed.Add(chunkIndex);
+        public bool RemoveDugTile(int chunkIndex)
+        {
+            Removed.Add(chunkIndex);
+            if (!IsFreed(chunkIndex))
+            {
+                return false;
+            }
+
+            LayersFree++;
+            return true;
+        }
 
         public void CommitDugTiles() => Commits++;
     }
