@@ -47,6 +47,9 @@ public sealed class DitchPublisher : IStatePublisher
         var ditch = _ditches.DitchOf(id);
         var chain = _ditches.FacesOf(id);
         var faces = new PublishedDitchFace[chain.Count];
+        var trace = GridResolve.PolylineOf(ditch.Stroke);
+        var cells = new CellIndex[chain.Count + 1];
+        cells[0] = GridResolve.StartCellOf(trace, _terrain.Shape.WidthCells);
         var widthCm = 0;
         for (var i = 0; i < faces.Length; i++)
         {
@@ -55,13 +58,13 @@ public sealed class DitchPublisher : IStatePublisher
             widthCm = canal.WidthCm;
             var (owner, neighbour) = _faces.CellsOf(face);
             var ground = DitchBed.GroundOf(_terrain.Surface(owner), _terrain.Surface(neighbour));
-            faces[i] = new(face, lengthMm, ground.Units - canal.BedUnits);
+            cells[i + 1] = cells[i] == owner ? neighbour : owner;
+            faces[i] = new(lengthMm, ground.Units - canal.BedUnits);
         }
 
         // The width is that of the canals: the data of today may give its type another one (ADR-0012 D12).
         return new(
-            id.Value, ditch.TypeId, widthCm * MillimetresPerCentimetre,
-            GridResolve.PolylineOf(ditch.Stroke), faces, []);
+            id.Value, ditch.TypeId, widthCm * MillimetresPerCentimetre, trace, faces, cells);
     }
 
     private FaceChannelRow CanalOf(FaceIndex face) =>

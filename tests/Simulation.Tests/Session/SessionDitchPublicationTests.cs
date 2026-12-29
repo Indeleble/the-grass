@@ -62,13 +62,13 @@ public sealed class SessionDitchPublicationTests
 
         var faces = Assert.Single(LastDitches(session).Ditches).Faces;
 
-        Assert.Equal(
-            chain.Select(face => (face.Face, (int)face.LengthMm)), faces.Select(face => (face.Face, face.LengthMm)));
-        Assert.All(faces, face =>
+        Assert.Equal(chain.Select(face => (int)face.LengthMm), faces.Select(face => face.LengthMm));
+        Assert.All(faces.Zip(chain, (published, resolved) => (published, resolved.Face)), pair =>
         {
-            Assert.True(session.Terrain.TryGetChannel(face.Face, out var canal));
-            var cell = face.Face.Value / 2;
-            var neighbour = cell + (face.Face.Value % 2 == 0 ? 1 : session.Terrain.Shape.WidthCells);
+            var (face, index) = pair;
+            Assert.True(session.Terrain.TryGetChannel(index, out var canal));
+            var cell = index.Value / 2;
+            var neighbour = cell + (index.Value % 2 == 0 ? 1 : session.Terrain.Shape.WidthCells);
             var ground = Math.Min(
                 session.Terrain.Surface(new(cell)).Units, session.Terrain.Surface(new(neighbour)).Units);
             Assert.Equal(ground - canal.BedUnits, face.BedElevationUnits);
@@ -180,6 +180,7 @@ public sealed class SessionDitchPublicationTests
         var delivered = LastDitches(loaded.Session!).Ditches;
         Assert.Equal(2, delivered.Count);
         Assert.Equal(saved.SelectMany(ditch => ditch.Faces), delivered.SelectMany(ditch => ditch.Faces));
+        Assert.Equal(saved.SelectMany(ditch => ditch.Cells), delivered.SelectMany(ditch => ditch.Cells));
         Assert.Equal(saved.SelectMany(ditch => ditch.Trace), delivered.SelectMany(ditch => ditch.Trace));
     }
 

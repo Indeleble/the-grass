@@ -7,7 +7,7 @@ namespace TheGrass.Simulation.Publication;
 /// <summary>One face of the chain of a published ditch.</summary>
 /// <param name="LengthMm">Its share of the length of the trace.</param>
 /// <param name="BedElevationUnits">The elevation of its bed, in units of <see cref="ModApi.Numerics.Elevation"/>.</param>
-public readonly record struct PublishedDitchFace(FaceIndex Face, int LengthMm, int BedElevationUnits);
+public readonly record struct PublishedDitchFace(int LengthMm, int BedElevationUnits);
 
 /// <summary>A ditch as published.</summary>
 /// <param name="TypeId">The load integer of its type.</param>
