@@ -10,7 +10,7 @@ namespace TheGrass.WaterGpu;
 /// <summary>
 /// The channels of the GPU solver (obras hidráulicas 011): the headers and records of the table
 /// (<see cref="GpuChannelRecords"/>) and the flow and remainder of the two faces of each record, two copies that
-/// follow those of the water. The core does not read them yet.
+/// follow those of the water. <see cref="GpuWaterCore"/> binds them as set 2 of water_step.glsl.
 /// </summary>
 internal sealed class GpuWaterChannels : IDisposable
 {
@@ -55,6 +55,13 @@ internal sealed class GpuWaterChannels : IDisposable
 
     /// <summary>The bytes of headers and records the last step uploaded.</summary>
     public long BytesUploaded { get; private set; }
+
+    /// <summary>Changes each time the buffers are others: the sets that held them are gone with them.</summary>
+    public int Generation { get; private set; }
+
+    /// <summary>The bindings of set 2 of water_step.glsl while copy <paramref name="now"/> is the one read.</summary>
+    public Rid[] Bindings(int now) =>
+        [_headers, _table, _flows[now], _flows[1 - now], _remainders[now], _remainders[1 - now]];
 
     public long BytesAllocated => (_shape.ChunkCount * (long)HeaderBytes)
         + (_slots * (long)(RecordBytes + (Copies * 2 * FlowBytes)));
@@ -238,7 +245,8 @@ internal sealed class GpuWaterChannels : IDisposable
         }
     }
 
-    // Twice the size, with what it held. The sets of the core that hold these buffers are its own to rebuild.
+    // Twice the size, with what it held. Freeing a buffer frees the sets of the core that hold it: the generation
+    // tells it to build them again.
     private void Grow(int slots)
     {
         if (slots <= _slots)
@@ -247,6 +255,9 @@ internal sealed class GpuWaterChannels : IDisposable
         }
 
         var grown = Math.Max(slots, _slots * 2);
+
+        // Before the first buffer goes, so that a growth that fails half way is seen too.
+        Generation++;
         _table = Resize(_table, RecordBytes, grown);
         for (var copy = 0; copy < Copies; copy++)
         {

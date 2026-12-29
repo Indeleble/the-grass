@@ -16,6 +16,10 @@
 //   6. drain   (per outlet): empties it after the movements and adds what left to its own two words.
 // Pass 7 is the carry alone, for the harness. The units of a face are written once, by the cell that owns it, and
 // read by both of its cells: the balance is exact by construction (the two passes of the twin, CA-HID029b-4).
+//
+// Ditches (ADR-0020 D1 and D3; DitchLevel, ChannelFlux and FaceMoves of the twin): only a chunk whose header says it
+// has one near looks for records. There the surface of a cell is that of its ditch, and a face with a row also
+// carries the flow of its channel; the units of both cross in the same entry of the moves.
 
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 
@@ -50,6 +54,8 @@ layout(set = 1, binding = 0, std430) restrict readonly buffer Coefficients
     int donor_share;
     int remainder_scale;
     int activation_reach;
+    int units_per_elevation;
+    int cell_side_cm;
     float substep_seconds;
     float theta;
     float friction_factor;
@@ -66,6 +72,16 @@ layout(set = 1, binding = 2, std430) restrict readonly buffer Outlets { uint out
 
 // Per outlet, what left in the step as a 64-bit unsigned integer: x low, y high (D41).
 layout(set = 1, binding = 3, std430) restrict buffer Outflow { uvec2 outflow[]; };
+
+// Set 2: the channels, as GpuChannelRecords packs them: a header of 12 words per chunk (base of its records, mask of
+// its cells, counts before each word of the mask, flags) and 4 words per cell with a ditch. The flow and the remainder
+// of the channel have a slot per record and side; two copies that follow those of the water.
+layout(set = 2, binding = 0, std430) restrict readonly buffer ChannelHeaders { uint channel_headers[]; };
+layout(set = 2, binding = 1, std430) restrict readonly buffer ChannelTable { uint channel_table[]; };
+layout(set = 2, binding = 2, std430) restrict buffer ChannelFlowNow { float channel_flow_now[]; };
+layout(set = 2, binding = 3, std430) restrict writeonly buffer ChannelFlowNext { float channel_flow_next[]; };
+layout(set = 2, binding = 4, std430) restrict buffer ChannelRemainderNow { int channel_remainder_now[]; };
+layout(set = 2, binding = 5, std430) restrict writeonly buffer ChannelRemainderNext { int channel_remainder_next[]; };
 
 layout(push_constant, std430) uniform Pass
 {
@@ -89,6 +105,23 @@ const uint STILLED = 2u;
 const uint WHOLE_BLOCK = 511u;
 const uint INPUTS = 1u;
 const uint OUTLETS = 2u;
+
+// The layout of the header and the record (GpuChannelRecords and ChannelRecordFormat of the twin).
+const uint HEADER_WORDS = 12u;
+const uint RECORD_WORDS = 4u;
+const uint MASK_WORD = 1u;
+const uint PREFIX_WORD = 9u;
+const uint FLAGS_WORD = 11u;
+const uint NEAR_FLAG = 1u;
+const uint NO_RECORD = 0xFFFFFFFFu;
+const uint LENGTH_BITS = 9u;
+const uint LENGTH_MASK = 511u;
+const uint DEPTH_SHIFT = 10u;
+const uint AREA_HIGH_MASK = 1023u;
+const uint SHUT_SHIFT = 27u;
+// A unit conversion, not a design value.
+const float CM_PER_METRE = 100.0;
+const int NO_CAP = 2147483647;
 
 uint chunk_of(uint cell)
 {
@@ -144,16 +177,105 @@ float leaving_sideways(uint cell, uint direction)
     return flow_now[cell * 2u + across] - entering;
 }
 
+// One side of a face (FaceSide): the surface of its cell, or that of its ditch.
+struct Side
+{
+    int surface;
+    int bed;
+    int water;
+};
+
+Side plain_side(uint cell)
+{
+    return Side(bed[cell] + water_now[cell], bed[cell], water_now[cell]);
+}
+
+bool has_ditch_near(uint chunk)
+{
+    return (channel_headers[chunk * HEADER_WORDS + FLAGS_WORD] & NEAR_FLAG) != 0u;
+}
+
+// The record of a cell, or NO_RECORD: its bit in the mask of its chunk, counted from the base of the chunk.
+uint record_of(uint cell)
+{
+    uint header = chunk_of(cell) * HEADER_WORDS;
+    uint side = uint(k.chunk_side);
+    uint local = (cell / uint(k.width) % side) * side + cell % uint(k.width) % side;
+    uint word = local / 32u;
+    uint bit = 1u << (local % 32u);
+    uint mask = channel_headers[header + MASK_WORD + word];
+    if ((mask & bit) == 0u)
+    {
+        return NO_RECORD;
+    }
+
+    uint before = (channel_headers[header + PREFIX_WORD + word / 4u] >> (8u * (word % 4u))) & 255u;
+    return channel_headers[header] + before + uint(bitCount(mask & (bit - 1u)));
+}
+
+// a × b / divisor, rounded down, or up with round_up = divisor − 1. The product does not fit 32 bits: it is built in
+// two words and divided in three steps. It needs a divisor up to 2²⁰ and a quotient that fits 32 bits.
+uint mul_div(uint a, uint b, uint divisor, uint round_up)
+{
+    uint high;
+    uint low;
+    umulExtended(a, b, high, low);
+    uint carry_out;
+    low = uaddCarry(low, round_up, carry_out);
+    high += carry_out;
+
+    uint part = (high << 11) | (low >> 21);
+    uint quotient = part / divisor;
+    part = ((part % divisor) << 11) | ((low >> 10) & 2047u);
+    quotient = (quotient << 11) + part / divisor;
+    part = ((part % divisor) << 10) | (low & 1023u);
+    return (quotient << 10) + part / divisor;
+}
+
+// The drop from the bed of the cell to the floor of its ditch, in water units.
+int ditch_drop(uint record)
+{
+    return int(channel_table[record * RECORD_WORDS] >> DEPTH_SHIFT) * k.units_per_elevation;
+}
+
+// DitchLevel.Surface: the water fills the ditch first and then the whole cell; all in whole numbers.
+int ditched_surface(int cell_bed, int water, uint record)
+{
+    uint at = record * RECORD_WORDS;
+    uint drop = uint(ditch_drop(record));
+    uint area = ((channel_table[at] & AREA_HIGH_MASK) << LENGTH_BITS)
+        | ((channel_table[at + 3u] >> (2u * LENGTH_BITS)) & LENGTH_MASK);
+    uint cell_area = uint(k.cell_side_cm * k.cell_side_cm);
+    int capacity = int(mul_div(area, drop, cell_area, cell_area - 1u));
+    if (water > capacity)
+    {
+        return cell_bed + (water - capacity);
+    }
+
+    return min(cell_bed, cell_bed - int(drop) + int(mul_div(uint(water), cell_area, max(area, 1u), 0u)));
+}
+
+Side ditched_side(uint cell, uint record)
+{
+    Side side = plain_side(cell);
+    if (record != NO_RECORD)
+    {
+        side.surface = ditched_surface(side.bed, side.water, record);
+    }
+
+    return side;
+}
+
 // FaceMoves.PushesUpABank: the diffusion never takes water out of a cell whose surface is not above the bed of the
 // other.
-bool pushes_up_a_bank(float push, uint cell, uint other)
+bool pushes_up_a_bank(float push, Side from, Side to)
 {
-    return push > 0.0 ? bed[cell] + water_now[cell] <= bed[other] : bed[other] + water_now[other] <= bed[cell];
+    return push > 0.0 ? from.surface <= to.bed : to.surface <= from.bed;
 }
 
 // FaceMoves.NeighbourFlow: the flow the diffusion mixes with the old one of the face, each neighbour face with what
 // its cell sends sideways; at a border, its own.
-float neighbour_flow(uint cell, uint other, uint direction)
+float neighbour_flow(uint cell, uint other, uint direction, Side from, Side to)
 {
     uint face = cell * 2u + direction;
     float own = flow_now[face];
@@ -163,20 +285,45 @@ float neighbour_flow(uint cell, uint other, uint direction)
     float before = along > 0u ? flow_now[(cell - stride) * 2u + direction] - leaving_sideways(cell, direction) : own;
     float after = along + 2u < span ? flow_now[other * 2u + direction] + leaving_sideways(other, direction) : own;
     float push = 0.5 * (before + after) - own;
-    return pushes_up_a_bank(push, cell, other) ? own : own + push;
+    return pushes_up_a_bank(push, from, to) ? own : own + push;
 }
 
-// SurfaceFlux.Move with Flow and Transport, from the first side (west or north) to the second. The differences
-// of level are taken in integers first: bed × 4 + water does not fit the 24 bits of a float.
-void move_face(uint cell, uint other, uint direction)
+bool is_film(int depth_units)
+{
+    return depth_units <= k.film_units;
+}
+
+int sheet_depth(Side from, Side to)
+{
+    return max(from.surface, to.surface) - max(from.bed, to.bed);
+}
+
+// SurfaceFlux.Inertial: the local-inertial flow with semi-implicit friction, for the sheet and for a channel.
+float inertial(float carried, float old_flow, int depth_units, float slope)
+{
+    precise float depth = float(depth_units) * k.unit_depth_metres;
+    precise float driven = carried - k.gravity * depth * k.substep_seconds * slope;
+    precise float friction = k.friction_factor * abs(old_flow) / (depth * depth * cube_root(depth));
+    precise float flow = driven / (1.0 + friction);
+    return flow;
+}
+
+// SurfaceFlux.SheetFlow. The differences of level are taken in integers first: bed × 4 + water does not fit the
+// 24 bits of a float.
+float sheet_flow(uint cell, uint other, uint direction, Side from, Side to, int depth_units)
+{
+    precise float slope = float(to.surface - from.surface) * k.unit_depth_metres / k.cell_side_metres;
+    float old_flow = flow_now[cell * 2u + direction];
+    precise float carried = k.theta * old_flow + (1.0 - k.theta) * neighbour_flow(cell, other, direction, from, to);
+    return inertial(carried, old_flow, depth_units, slope);
+}
+
+// SurfaceFlux.Move with Flow and Transport, from the first side (west or north) to the second.
+void move_face(uint cell, uint other, uint direction, Side from, Side to)
 {
     uint face = cell * 2u + direction;
-    int water_from = water_now[cell];
-    int water_to = water_now[other];
-    int surface_from = bed[cell] + water_from;
-    int surface_to = bed[other] + water_to;
-    int depth_units = max(surface_from, surface_to) - max(bed[cell], bed[other]);
-    if (depth_units <= k.film_units)
+    int depth_units = sheet_depth(from, to);
+    if (is_film(depth_units))
     {
         moves[face] = 0;
         flow_next[face] = 0.0;
@@ -184,15 +331,8 @@ void move_face(uint cell, uint other, uint direction)
         return;
     }
 
-    precise float depth = float(depth_units) * k.unit_depth_metres;
-    precise float slope = float(surface_to - surface_from) * k.unit_depth_metres / k.cell_side_metres;
-    float old_flow = flow_now[face];
-    precise float carried = k.theta * old_flow + (1.0 - k.theta) * neighbour_flow(cell, other, direction);
-    precise float driven = carried - k.gravity * depth * k.substep_seconds * slope;
-    precise float friction = k.friction_factor * abs(old_flow) / (depth * depth * cube_root(depth));
-    precise float flow = driven / (1.0 + friction);
-
-    int donor = flow > 0.0 ? water_from : water_to;
+    float flow = sheet_flow(cell, other, direction, from, to, depth_units);
+    int donor = flow > 0.0 ? from.water : to.water;
     precise float cap = float(donor) * k.unit_depth_metres * k.cell_side_metres
         / (float(k.donor_share) * k.substep_seconds);
     flow = max(-cap, min(flow, cap));
@@ -204,12 +344,104 @@ void move_face(uint cell, uint other, uint direction)
     remainder_next[face] = moved.y;
 }
 
+// Of the water of the cell that a movement of this sign leaves (ChannelFlux.Quarter).
+int quarter(bool forwards, Side from, Side to)
+{
+    return (forwards ? from.water : to.water) / k.donor_share;
+}
+
+// ChannelFlux.Move: the sheet takes the side of the cell less the width of the channel; the channel, a rectangular
+// section with its bed below the elevation of the face and the same free surface, over its own length.
+void move_channelled_face(uint cell, uint other, uint direction, Side from, Side to, uint record)
+{
+    uint face = cell * 2u + direction;
+    uint slot = record * 2u + direction;
+    uint row = channel_table[record * RECORD_WORDS + 1u + direction];
+    float width = float(row & 0xFFFFu) / CM_PER_METRE;
+    float length_metres = float((channel_table[record * RECORD_WORDS + 3u] >> (LENGTH_BITS * direction))
+        & LENGTH_MASK) / CM_PER_METRE;
+    float sheet_width = k.cell_side_metres - width;
+    int over_ground = sheet_depth(from, to);
+    int over_bed = max(from.surface, to.surface)
+        - (min(from.bed, to.bed) - int(row >> 16) * k.units_per_elevation);
+
+    bool sheet_flows = !is_film(over_ground);
+    bool channel_flows = !is_film(over_bed);
+    float sheet = sheet_flows ? sheet_flow(cell, other, direction, from, to, over_ground) : 0.0;
+    float along = 0.0;
+    if (channel_flows)
+    {
+        precise float slope = float(to.surface - from.surface) * k.unit_depth_metres / length_metres;
+        along = inertial(channel_flow_now[slot], channel_flow_now[slot], over_bed, slope);
+    }
+
+    // The quarter of the donor is for the two flows together.
+    precise float discharge = sheet * sheet_width + along * width;
+    precise float most = float(quarter(discharge > 0.0, from, to)) * k.unit_depth_metres * k.cell_side_metres
+        * k.cell_side_metres / k.substep_seconds;
+    if (abs(discharge) > most)
+    {
+        float share = most / abs(discharge);
+        sheet *= share;
+        along *= share;
+    }
+
+    precise float sheet_movement = sheet * sheet_width * k.substep_seconds * k.units_per_cubic_metre;
+    precise float channel_movement = along * width * k.substep_seconds * k.units_per_cubic_metre;
+    ivec2 sheet_moved = sheet_flows ? carry(sheet_movement, remainder_now[face], NO_CAP) : ivec2(0);
+    ivec2 channel_moved = channel_flows ? carry(channel_movement, channel_remainder_now[slot], NO_CAP) : ivec2(0);
+
+    // The whole units of both may still pass the quarter: the channel gives way, and keeps no remainder.
+    int units = sheet_moved.x + channel_moved.x;
+    int most_units = quarter(units > 0, from, to);
+    if (abs(units) > most_units)
+    {
+        units = sign(units) * most_units;
+        channel_moved = ivec2(units - sheet_moved.x, 0);
+    }
+
+    moves[face] = units;
+    flow_next[face] = sheet;
+    remainder_next[face] = sheet_moved.y;
+    channel_flow_next[slot] = along;
+    channel_remainder_next[slot] = channel_moved.y;
+}
+
 // A border face moves nothing and keeps nothing.
 void still_face(uint face)
 {
     moves[face] = 0;
     flow_next[face] = 0.0;
     remainder_next[face] = 0;
+}
+
+// FaceMoves.MoveDitchedFace. The channel of a face carries water unless there is no row, or its gate is shut (the
+// GPU takes no conduits); then its slot is at rest.
+void move_ditched_face(uint cell, uint other, uint direction, bool is_border, Side from, uint record)
+{
+    bool carries = record != NO_RECORD && channel_table[record * RECORD_WORDS + 1u + direction] != 0u
+        && (channel_table[record * RECORD_WORDS + 3u] & (1u << (SHUT_SHIFT + direction))) == 0u;
+    if (!is_border)
+    {
+        Side to = ditched_side(other, record_of(other));
+        if (carries)
+        {
+            move_channelled_face(cell, other, direction, from, to, record);
+            return;
+        }
+
+        move_face(cell, other, direction, from, to);
+    }
+    else
+    {
+        still_face(cell * 2u + direction);
+    }
+
+    if (record != NO_RECORD)
+    {
+        channel_flow_next[record * 2u + direction] = 0.0;
+        channel_remainder_next[record * 2u + direction] = 0;
+    }
 }
 
 void move(uint cell)
@@ -219,10 +451,22 @@ void move(uint cell)
         return;
     }
 
-    uint x = cell % uint(k.width);
-    uint z = cell / uint(k.width);
-    if (x + 1u < uint(k.width)) move_face(cell, cell + 1u, 0u); else still_face(cell * 2u);
-    if (z + 1u < uint(k.height)) move_face(cell, cell + uint(k.width), 1u); else still_face(cell * 2u + 1u);
+    bool has_east = cell % uint(k.width) + 1u < uint(k.width);
+    bool has_south = cell / uint(k.width) + 1u < uint(k.height);
+    uint east = cell + 1u;
+    uint south = cell + uint(k.width);
+    if (has_ditch_near(chunk_of(cell)))
+    {
+        uint record = record_of(cell);
+        Side here = ditched_side(cell, record);
+        move_ditched_face(cell, east, 0u, !has_east, here, record);
+        move_ditched_face(cell, south, 1u, !has_south, here, record);
+        return;
+    }
+
+    Side here = plain_side(cell);
+    if (has_east) move_face(cell, east, 0u, here, plain_side(east)); else still_face(cell * 2u);
+    if (has_south) move_face(cell, south, 1u, here, plain_side(south)); else still_face(cell * 2u + 1u);
 }
 
 // CpuWaterSolver.ApplyMoves: what a face takes from one cell is the same whole number it gives the other.
@@ -276,6 +520,20 @@ uint reach_of(uint cell)
     return reach;
 }
 
+// CpuWaterSolver.IsAboveFilmInItsDitch: a ditch is narrower than its cell, so less water than a film over the cell is
+// a sheet in it that moves.
+bool is_above_film_in_its_ditch(uint cell)
+{
+    if (water_now[cell] <= 0)
+    {
+        return false;
+    }
+
+    uint record = record_of(cell);
+    return record != NO_RECORD
+        && ditched_surface(bed[cell], water_now[cell], record) - bed[cell] + ditch_drop(record) > k.film_units;
+}
+
 // ActiveChunks.Refresh, pass 1: only the chunks that were active look at their water (CpuWaterSolver.ReachOf).
 void holds(uint cell)
 {
@@ -289,7 +547,7 @@ void holds(uint cell)
     {
         atomicOr(chunk_marks[chunk], WHOLE_BLOCK);
     }
-    else if (water_now[cell] > k.film_units)
+    else if (water_now[cell] > k.film_units || (has_ditch_near(chunk) && is_above_film_in_its_ditch(cell)))
     {
         atomicOr(chunk_marks[chunk], reach_of(cell));
     }
@@ -317,6 +575,23 @@ void activate(uint chunk)
     chunk_state[chunk] = wanted_now ? ACTIVE : was ? STILLED : 0u;
 }
 
+// CpuWaterSolver.StillChannel, of both faces of a record: a slot without a row is at rest already.
+void still_channels(uint record)
+{
+    if (record == NO_RECORD)
+    {
+        return;
+    }
+
+    for (uint slot = record * 2u; slot < record * 2u + 2u; slot++)
+    {
+        channel_flow_now[slot] = 0.0;
+        channel_flow_next[slot] = 0.0;
+        channel_remainder_now[slot] = 0;
+        channel_remainder_next[slot] = 0;
+    }
+}
+
 // CpuWaterSolver.StillCell: the water of the cell in both copies, its two faces still in both (D19).
 void still(uint cell)
 {
@@ -333,6 +608,11 @@ void still(uint cell)
         flow_next[face] = 0.0;
         remainder_now[face] = 0;
         remainder_next[face] = 0;
+    }
+
+    if (has_ditch_near(chunk_of(cell)))
+    {
+        still_channels(record_of(cell));
     }
 }
 
