@@ -336,6 +336,8 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `profundidad_acequia_m` / `profundidad_max_acequia_m` (de obras hidráulicas) | `ditch_depth_m` / `max_ditch_depth_m` | E |
 | tabla de tipos de acequia (obras hidráulicas 001) | `ditch_types`, con los ids `narrow` y `wide` | C |
 | rechazo por acequia más honda que su tope (obras hidráulicas 003) | `ditch_too_deep` | C |
+| comando de construir una acequia (obras hidráulicas 005) | `ditches.build` | C |
+| rechazos al construir una acequia (obras hidráulicas 005) | `ditch_face_under_works`, `ditch_face_in_wall`, `ditch_face_occupied`, `ditch_without_faces`, `ditch_negative_slope`, `ditch_fixed_beds_unsupported` | C |
 | `profundidad_pozo_m` (de obras hidráulicas) | `well_depth_m` | E |
 | `desnivel_max_huella_m` (de edificios) | `max_footprint_height_difference_m` | E |
 | `histeresis_agua_m` | `water_hysteresis_m` | C, T |

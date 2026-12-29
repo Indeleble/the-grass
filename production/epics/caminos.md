@@ -88,6 +88,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 036 | [El giro suave usa el radio mínimo de su tipo](../stories/caminos/historia-036-giro-suave-con-el-radio-de-su-tipo.md) | Lógica | Hecha | 0001 | — |
 | 039 | [Partir un arco conserva el arco](../stories/caminos/historia-039-partir-un-arco-conserva-el-arco.md) | Lógica | Lista | 0029 | — |
 | 040 | [Una pasarela puesta se borra al instante](../stories/caminos/historia-040-pasarela-se-borra-al-instante.md) | Integración | Implementada | 0016, 0029 | 038 |
+| 041 | [Un camino no se traza sobre una acequia](../stories/caminos/historia-041-un-camino-no-se-traza-sobre-una-acequia.md) | Lógica | Lista (tras obras-hidraulicas 006) | normal | obras-hidraulicas 006 |
 | 010d-1 | [Pasarela: se construye en rasante fija](../stories/caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) | Integración | Implementada | 0003, 0016 | P-R |
 | 010d-2 | [Pasarela: reservar la madera y editarla](../stories/caminos/historia-010d-2-pasarela-madera-y-edicion.md) | Integración | Bloqueada (después del MVP) | 0003, 0014 | P-R |
 | 029c-1 | [Pasarela: la red guarda los pilares](../stories/caminos/historia-029c-1-pasarela-la-red-guarda-los-pilares.md) | Lógica | Implementada | 0016, 0012 | P-R |
