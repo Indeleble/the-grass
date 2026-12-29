@@ -143,9 +143,10 @@ public static class TerrainViewBinding
     // values of the drawn road arrive with those of the base game, which a mod of version 1 did not know.
     // Version 3 (vegetacion 030b): the look of the grass arrives, again with the values of the base game.
     // Version 4 (caminos 037): the look of the footbridges arrives, likewise.
+    // Version 5 (suavizado 005): the look of what has been dug arrives, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(4);
+        var migrations = new SchemaMigrations(5);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -175,6 +176,13 @@ public static class TerrainViewBinding
                 view["footbridge_colour"] = "#8b6b45";
             }
         });
+        migrations.Register(4, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                AddVersionFiveDug(view);
+            }
+        });
         return migrations;
     }
 
@@ -198,6 +206,21 @@ public static class TerrainViewBinding
 
     private static JsonObject VersionThreePoint(decimal h, decimal strength) =>
         new() { [CurveH] = h, ["strength_fraction"] = strength };
+
+    // Frozen here for the same reason as the road values of version 2.
+    private static void AddVersionFiveDug(JsonObject view)
+    {
+        view["dug_bank_slope_ratio"] = 1m;
+        view["dug_toe_inset_mm"] = 300m;
+        view["dug_field_cell_mm"] = 500m;
+        view["dug_field_margin_mm"] = 6000m;
+        view["dug_ray_steps_max"] = 12m;
+        view["dug_fill_radius_cells"] = 8m;
+        view["dug_fill_chunks_per_frame_max"] = 4m;
+        view["dug_tiles_per_frame_max"] = 2m;
+        view["dug_tiles_resident_max"] = 1024m;
+        view["dug_ground_colour"] = "#5c4a33";
+    }
 
     private static TerrainView Typed(SourceEntry entry, ICollection<ContentError> errors)
     {
@@ -233,8 +256,20 @@ public static class TerrainViewBinding
                 IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
                 IntegerOf(entry.Value, "footbridge_pier_side_mm"),
                 ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
-            null!);
+            DugOf(entry.Value));
     }
+
+    private static DugView DugOf(JsonObject values) => new(
+        IntegerOf(values, "dug_field_cell_mm"),
+        IntegerOf(values, "dug_field_margin_mm"),
+        FractionOf(values, "dug_bank_slope_ratio"),
+        IntegerOf(values, "dug_toe_inset_mm"),
+        IntegerOf(values, "dug_ray_steps_max"),
+        IntegerOf(values, "dug_fill_radius_cells"),
+        IntegerOf(values, "dug_fill_chunks_per_frame_max"),
+        IntegerOf(values, "dug_tiles_per_frame_max"),
+        IntegerOf(values, "dug_tiles_resident_max"),
+        ColourOf(values["dug_ground_colour"]!.GetValue<string>()));
 
     private static GrassView GrassOf(JsonObject values) => new(
         ColourOf(values["grass_green_colour"]!.GetValue<string>()),
