@@ -1,45 +1,34 @@
-# Revisión previa: `sesion/r1099-cruce` (suavizado 011)
+# Revisión previa: `sesion/r1099-cruce` (suavizado 011 y 012)
 
-Revisión independiente (`r1100-revision-cruce`), 2026-12-29, sobre `main...854d89bef`. Leídos el código y los tests cambiados. Las sondas se hicieron en una copia temporal fuera del repositorio. No he repetido la batería ni el hash.
+Revisión independiente (`r1100-revision-cruce`), 2026-12-29. Primera pasada sobre `main...854d89bef`; **repaso de `854d89bef..cc2860073`**, solo lo cambiado. Las sondas se hicieron en una copia temporal fuera del repositorio. No he repetido la batería ni el hash.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
-Deuda solucionable pendiente: 3 (M3, m1 y m2)
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 2 (R1 y R2)
 
-## Medios
-**M1. Una zanja que aún no ha llegado al cruce ya cambia el dibujo de la honda** (`DugHistory.Holds` y `WasCutDownTo`, `src/Presentation/View/DugHistory.cs`).
-- **Causa:** basta con que un encargo anterior cavara la casilla. No se mira si la zanja menos honda ha llegado allí. Un encargo se publica con su forma desde que se confirma, sin haber cavado nada (`WorkOrders.ShowsShapes`).
-- **Escenario:** zanja honda terminada; se confirma otra menos honda que la cruza. Antes de la primera palada, el talud de la honda pasa a dibujarse como suelo de la otra, en trozos con borde de casilla.
-- **Medido** con las zanjas de `DugFieldCrossingTests` (honda primero), mirando x de 28 a 40 m: cambian 52 muestras. Por ejemplo, en (34 000, 22 000) la distancia pasa de 828 a −4000 mm y el fondo de 80 000 a 90 000.
-- **También al cancelar:** con solo la mitad oeste de la menos honda cavada salen las mismas 52. Si se cancela así, el dibujo se queda mal para siempre. Es el escenario B con una honda anterior, que los tests no cubren.
-- **En `main` no pasa** con fondos distintos: esa forma no vale donde el suelo está por debajo de su fondo.
-- **Arreglo propuesto (sin probar):** que la forma valga en una casilla más honda solo si ya vale por su propio fondo en una casilla vecina de su banda. Al cambiar el relieve de un trozo habría que volver a juzgar también las casillas vecinas de otros trozos.
-- **Tests que faltan:** menos honda confirmada sin empezar, y cancelada antes del cruce, las dos sobre una honda ya cavada.
+## Abiertos tras el repaso
+**R1 (medio). Surcos donde la zanja honda está a medias, nuevos con la 012** (`DugFieldTile.FlattenBeside`).
+- **Causa:** la distancia solo se aplana en las muestras a las que llegan las dos formas. En el frente de la obra la honda deja de valer de una muestra a la siguiente: la muestra de al lado no recibe su oferta y conserva su distancia de muy adentro (−3500). Al mezclarla con el talud de la honda, el suelo dibujado baja más que las cuatro muestras.
+- **Escenario:** zanja menos honda terminada; otra más honda la cruza y solo está cavada hasta la mitad del cruce. Dura mientras se cava, y para siempre si se cancela ahí.
+- **Medido** en el centro de cada cuadro de 0,5 m, con la honda a 90° y 4 m de ancho: 3 m más honda, 6 cuadros y hasta 1,00 m por debajo de su muestra más baja; 1 m más honda, 1 cuadro y 0,25 m. Con la regla de unión anterior, 0 en los dos casos. Ejemplo, cuadro (34 500, 22 000): alturas 85 000, 90 000, 90 000 y 90 000; centro, 75 000.
+- **Arreglo propuesto (sin probar):** aplanar según el fondo que manda en las muestras de alrededor, no según las ofertas de la propia muestra. En el borde del trozo hay que mirar una muestra más allá, o dos trozos vecinos dejarían de coincidir.
+- **Test que falta:** `Update_BetweenTheSamplesOfACrossing_NeverGoesBelowThem` con la honda cavada a medias.
 
-**M2. `DugField.Take` cuesta unas 8 veces más y reserva 12,5 MB cada vez** (`DugHistory.Take`).
-- **Causa:** rehace el historial entero, con un `HashSet` por encargo y una `List` por casilla. Ocurre al terminar cada tramo de corte y, desde esta rama, también cada relleno.
-- **Medido** en Release, mapa de 512×512, sin cambios en lo excavado; mediana de 60 llamadas:
+**R2 (menor). En cruces muy oblicuos con poca diferencia de fondo falta un pico de la menos honda** (`DugHistory.HoldsAtItsBottomBeside`, arreglo de M1).
+- **Escenario:** honda cavada antes, 0,25 m más honda (un paso de altura de la herramienta), cruzada a 10° o 20°.
+- **Medido:** a 10°, 8 muestras hasta 0,32 m demasiado altas con 4 m de ancho y 19 hasta 0,40 m con 8 m; a 20° y 4 m, 2 hasta 0,15 m. Con 1 y 3 m de diferencia, ninguna; tampoco desde 35°, ni con la honda cavada después.
+- **Causa probable, por lectura:** en la punta del cruce, las ocho casillas vecinas son de la honda o quedan fuera de la banda, y ninguna está en el fondo de la menos honda.
+- **Test que falta:** el cruce oblicuo con 0,25 m en `DeepAxes`.
 
-| Encargos (casillas cavadas) | `main` | Rama |
-|---|---|---|
-| 20 (8 480) | 0,50 ms, 3 KB | 0,53 ms, 1,2 MB |
-| 200 (84 800) | 1,22 ms, 34 KB | 9,45 ms, 12,5 MB |
+## Cerrados en el repaso
+- **M1** (la menos honda cambiaba la honda antes de llegar): cerrado. En 108 cruces (4 anchos, 3 diferencias de fondo, 9 ángulos), confirmar la menos honda sin cavar no cambia ninguna muestra. Los tests cubren también la cancelada antes del cruce y la llegada por el trozo vecino. Deja R2.
+- **M2** (coste de `Take`): cerrado. Ya no hay índice por casilla y un test limita la memoria. Los tiempos son los de la ficha 011 (1,56 ms y 35 KB); no los he vuelto a medir.
+- **M3** (escalón del cruce, historia 012): cerrado con las dos zanjas terminadas. En los mismos cruces, en los dos órdenes, el campo da el suelo más bajo salvo en R2, y no hay surcos. Con la honda a medias, R1.
+- **m1** (relleno de la escena en `Filled`): cerrado, con test.
+- **Sombreador, por lectura:** la normal suma talud y cambio de fondo en las mismas unidades, y con un solo fondo da lo mismo que antes. El avance del rayo sigue siendo válido.
+- **Orden:** cada arreglo de comportamiento lleva su test antes y los refactors van aparte.
 
-- Hoy no se nota, porque el juego no usa el campo hasta la 007. Entonces caería en un fotograma.
-- **Arreglo propuesto:** conservar lo calculado de los encargos cuyos `Cells`, `Filled` y `Shapes` no cambian (la simulación ya reutiliza esas listas) y guardar los cortes por casilla sin una lista para cada una.
-
-**M3. El escalón del cruce sigue ahí y se deja para una 012 sin ficha** (`DugFieldTile.Offer`; ficha 011, «Pendiente»).
-- La sesión lo midió: hasta 0,76 m de más en la escena de prueba. El código lo confirma: justo fuera del borde de la honda gana el suelo plano de la menos honda, no el talud, que ahí está más bajo.
-- Con esto la historia no consigue lo que dice su título en la propia escena de prueba.
-- El defecto viene de la 003, pero la regla «Antes de integrar, todo lo solucionable» (punto 3) no admite el tamaño como motivo: la 012 se hace en esta rama o la rama espera. Lo contrario lo decide el usuario.
-- `AssertBothWhole` fija el comportamiento actual (fuera de la honda manda el fondo de la otra): la 012 tendrá que cambiar ese test.
-
-## Menores
-**m1. `DugTrialShapes` da su relleno como casillas cortadas** (`DugTrialShapes.Excavations`, última entrada). Con `Filled` ya publicado, la escena no prueba el relleno como lo publica el juego. Lo apunta la propia ficha; es un cambio de una línea.
-
-**m2. Sobran 9 capturas** en `production/informes/evidencias/suavizado-011/`. Su README dice que son redundantes y se pueden borrar. Bastan `bottoms` y `bottoms-reversed`.
-
-## Mirado y correcto
+## Mirado y correcto en la primera pasada
 - **Guardado y hash:** `_movedCells` es derivada. No entra en `CopyRows`, que alimenta el guardado y el hash, y se vacía al cargar. `StateVersion` sigue en 4.
 - **Determinismo:** las casillas publicadas salen ordenadas y sin repetir. En la vista, los diccionarios y conjuntos solo se consultan por clave, y ningún resultado depende de su orden.
 - **Escenario A** (rellenar y volver a cavar más estrecho, también más hondo): el relleno anula el corte y la ancha no vuelve.
@@ -51,5 +40,8 @@ Deuda solucionable pendiente: 3 (M3, m1 y m2)
 - **Filtro:** `comprobar-antes-de-revisar -SinCompilar` (incluye premisas, fichas y documentos), sin avisos; `comprobar-deuda`, solo CARPETA ajenas. El test va antes que la implementación. No he comprobado los `using` sin uso, que exigen compilar la solución.
 - **7 archivos de producción**, más del límite de 6: el séptimo es solo un comentario y la ficha lo declara. No lo cuento como hallazgo.
 
-## No se puede cerrar ahora
+## No se puede cerrar ahora (no son hallazgos)
+- **m2:** las 9 capturas sobrantes de `suavizado-011/`. El borrado se denegó; lo decide el usuario.
+- Capturas `bottoms` y `bottoms-reversed` de `suavizado-012/`: las revisa el usuario.
+- `godot-shaders-specialist` sobre el cambio del sombreador: lo reparte la principal.
 - El soak, que pasa la principal.
