@@ -1,7 +1,7 @@
 # Historia 006: Cableado: la acequia montada en la partida (raíz, hash, guardado y soak corto)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), práctica 4 de épica (cableado pronto)
-> **Estado**: Bloqueada (por r323, ya sin el bloqueo de las carpetas; Lista tras 002 y 005 y cuando `GameSession.cs` quede libre; `GameSession.cs` está reclamado por la sesión aparcada r323: ver Dependencias)
+> **Estado**: Lista (tras 005). La sesión aparcada r323 ya no tiene reclamo sobre `GameSession.cs` (comprobado el 2026-12-29); sus cambios siguen sin commit en su worktree y no bloquean
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
