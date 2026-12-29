@@ -2,8 +2,8 @@
 
 Revisor: r1139, solo lectura, 2026-12-29. Diff `main...sesion/r1135-caminos`, punta `b0dd3734e`, 5 archivos de producción.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
 El código está bien. Lo único abierto es una sección que falta en la ficha y que impide integrar.
@@ -43,3 +43,6 @@ El código está bien. Lo único abierto es una sección que falta en la ficha y
 - **El juego no reserva memoria en cada fotograma**: son 368 bytes en total en 100 fotogramas.
 - **Arreglo**: repetir `_feed.Frame(toolOpen: true);` tras la línea 127, con un comentario que diga por qué. Es solo de test y cabe en la vía corta. Los otros dos tests de memoria de la clase (`RoadToolFeedTests.cs:210` y `:562`) pasan solos.
 - **Destino propuesto**: que la principal lo arregle en `main`, o en esta misma rama junto al hallazgo 1.
+
+## Repaso corto de la principal (2026-12-29)
+Commits `1ae1e512f` y `0b1e084a3`: segundo fotograma comentado en el test y sección escrita en la ficha. Hallazgo 1 cerrado y hallazgo de main corregido.
