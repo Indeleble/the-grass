@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Resources;
@@ -182,6 +183,7 @@ public static class SessionLoad
     {
         contentIds.Register("resources", SessionBase.TableOf<ResourceDefinition>(request.Content));
         contentIds.Register("road_types", SessionBase.TableOf<RoadType>(request.Content));
+        contentIds.Register("ditch_types", SessionBase.TableOf<DitchType>(request.Content));
         contentIds.RegisterCodes("substrates", Substrates(request.Terrain));
         contentIds.RegisterCodes(LifecycleStateCodec.DeathCauseTable, textId =>
             DeathCauses.CodeOf(textId) is var code && code != DeathCauses.NoCode ? code : ContentRefColumn.None);

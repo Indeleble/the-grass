@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Settlers.Lifecycle;
@@ -74,6 +75,7 @@ internal static class SessionCommands
         BuildRoads.Register(types);
         CancelRoads.Register(types);
         EditRoads.Register(types);
+        BuildDitches.Register(types);
         types.Close();
         return types;
     }
@@ -89,6 +91,7 @@ internal static class SessionCommands
         BuildRoadCodecs.AddTo(codecs);
         CancelRoadCodecs.AddTo(codecs);
         EditRoadCodecs.AddTo(codecs);
+        BuildDitchCodecs.AddTo(codecs);
         return codecs;
     }
 

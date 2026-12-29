@@ -1,11 +1,11 @@
 # Historia 006: Cableado: la acequia montada en la partida (raíz, hash, guardado y soak corto)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), práctica 4 de épica (cableado pronto)
-> **Estado**: Lista (tras 005). La sesión aparcada r323 ya no tiene reclamo sobre `GameSession.cs` (comprobado el 2026-12-29); sus cambios siguen sin commit en su worktree y no bloquean
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1115-acequia-partida
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1109: `SessionLoad.cs`, de la revisión de la 004)
 
@@ -22,29 +22,31 @@
 - SimCli (`tools/SimCli/SimCliOptions.cs`) no tiene opciones para poner obras: solo semilla, días, datos, hash por paso, por sistema y sin río.
 
 ## Criterios de aceptación
-- [ ] `SessionDitches.Mount` (nuevo, como `SessionRoads`) monta el registro (004) en los estados de la partida (hash y guardado) y el manejador (005) con los lectores de la rejilla y de los caminos; `SessionCommands` registra el comando y su codec. Test antes (aserción que falla: en una partida de prueba, enviar `BuildDitchCommand` da «tipo de comando desconocido»).
-- [ ] En el valle de la semilla 1, una acequia estrecha de unos 30 m que arranca en una celda del río: en el paso siguiente sus caras tienen fila en la rejilla y la entrada del agua lleva sus `ChannelEdits` (CA-02); las cotas no cambian (CA-01). Test de `Session` con `[Trait("Category", "Slow")]` si pasa de 10 s.
-- [ ] Guardar y cargar con esa acequia da el mismo hash y la cadena reconstruida cuadra con la rejilla (CA-24, parte de la acequia).
-- [ ] `SessionLoad.Register` registra la tabla `ditch_types`, junto a `road_types`: sin ella, toda partida con acequias se rechaza al cargar por contenido ausente. Test antes: el de guardar y cargar de arriba, por la carga completa de la partida, falla por ese motivo.
-- [ ] Canales de la rejilla que no son de ninguna acequia: con las dos partes montadas, se decide si la carga los trata como guardado corrupto `[PREGUNTA: recomendada: sí, en la partida; la rejilla suelta los sigue admitiendo, porque así los ponen los tests del agua]`.
-- [ ] Sin acequias, el hash no cambia: punto del día 1 12:00 (`b51f042d117a7f13`) y **soak corto** (`--seed 1 --days 10`) igual a la línea base, si ya existe `baseline-s1-d10.json`; si no, se anota y lo pasa la principal en la tanda `[PREGUNTA: aplicada la recomendada: SimCli no gana una opción para trazar acequias; la acequia se prueba con el test de `Session`, y el soak demuestra que sin acequias nada cambia]`.
+- [x] `SessionDitches.Mount` monta el registro (004) en los estados de la partida (hash y guardado) y el manejador (005) con los lectores de la rejilla, los caminos y los encargos; `SessionCommands` registra el comando y su codec. — `SessionDitchesTests.Build_InAGame_RegistersTheDitchAndDigsItsFaces` y las dos listas de `GameSessionTests`.
+- [x] En el valle de la semilla 1, una acequia estrecha de 30 m que arranca en una celda del río: en el paso siguiente sus caras tienen fila en la rejilla y la entrada del agua lleva sus `ChannelEdits` (CA-02); las cotas no cambian (CA-01). — `SessionDitchesValleyTests` (lenta).
+- [x] Guardar y cargar con esa acequia da el mismo hash y la cadena reconstruida cuadra con la rejilla (CA-24, parte de la acequia). — `SessionDitchesValleyTests` y `SessionDitchesTests.SavedWithADitch_AndLoadedByTheRoot_GivesTheSameHashAndChain`.
+- [x] `SessionLoad.Register` registra la tabla `ditch_types`. Con el montaje hecho y sin esa línea, la carga daba `MissingContent` (ver Evidencias).
+- [x] Un canal de la rejilla que no es de ninguna acequia es un guardado corrupto `[PREGUNTA: aplicada la recomendada: sí, en la partida; la rejilla suelta los sigue admitiendo]`. Lo comprueba `Ditches.RebuildDerived`. — `SessionDitchesTests.Load_WithACanalOfNoDitch_IsRefusedAsDamaged`.
+- [x] Sin acequias, los demás sistemas no cambian de hash y el total pasa a `53c88b320adbd892` (día 1, 12:00) y `0c6d60f624eafa2c` (24:00). El total cambia porque todo estado montado entra en él aunque esté vacío (ADR-0002 D11) y ahora hay uno más (`ditches`). Comprobado con SimCli antes y después (ver Evidencias). El soak corto no se ha pasado: divergiría de `baseline-s1-d10.json` en todos los puntos por esa sección; la principal renueva las líneas base con el OK del usuario.
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 6 (uno más del tope de 5 de la ficha, dentro de los 6 de `CLAUDE.md`).
 - src/Simulation/Session/SessionDitches.cs (nuevo)
-- src/Simulation/Session/GameSession.cs (una línea de montaje)
+- src/Simulation/Session/SessionWorldSystems.cs (monta las acequias tras los caminos; no estaba previsto)
+- src/Simulation/Session/GameSession.cs (el manejador)
 - src/Simulation/Session/SessionCommands.cs (codec y tipo)
 - src/Simulation/Session/SessionLoad.cs (registro de `ditch_types`)
-Tests: `tests/Simulation.Tests/Session/` (el del valle y el de ida y vuelta).
+- src/Simulation/HydraulicWorks/Ditches.Saving.cs (canales sin acequia; no estaba previsto)
+Tests: `Session/SessionDitchesTests.cs` y `Session/SessionDitchesValleyTests.cs` (nuevos), `Session/GameSessionTests.cs` (listas de órdenes y de estados) y `HydraulicWorks/DitchesTests.cs` (`RoundTrip_GivesTheSameHash` dejaba en la rejilla compartida un canal ajeno al guardado).
 
 ## Fuera de alcance
 - Que el agua corra por la acequia (009) y la GPU (011, 012): en el juego la GPU rechaza los canales hasta la 012 (ver 002), así que esta historia no se prueba en Godot.
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los cuatro archivos.
+- `comprobar-deuda.ps1 -Archivos`: exactas TD-437, TD-439, TD-440, TD-445, TD-447 y TD-525. Ningún disparador se cumple con esta historia (437 y 445 esperan una decisión del usuario).
 
 ## Qué cambia en el hash, la huella y el soak
-Sin acequias, nada (se comprueba con el punto del día 1 y el soak corto). Con acequias, el hash incluye el registro y las filas de caras.
+Sin acequias, solo el total, por la sección vacía `ditches`: día 1 12:00 pasa de `b51f042d117a7f13` a `53c88b320adbd892`, y 24:00 de `6afe0a3b8f8d1725` a `0c6d60f624eafa2c`. Con acequias, el hash incluye el registro y las filas de caras.
 
 ## Dependencias
 - Depende de: 002, 005.
@@ -54,8 +56,28 @@ Sin acequias, nada (se comprueba con el punto del día 1 y el soak corto). Con a
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: tests en verde; el test antes que la implementación; soak corto o su anotación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~SessionDitches|FullyQualifiedName~Build_RegistersTheStatesByTheirWrappers"`):
+
+```
+SessionDitchesTests.Build_InAGame_RegistersTheDitchAndDigsItsFaces          System.ArgumentException : Command type 'BuildDitchCommand' is not registered.
+SessionDitchesTests.SavedWithADitch_AndLoadedByTheRoot_GivesTheSameHashAndChain   (la misma)
+SessionDitchesTests.Load_WithACanalOfNoDitch_IsRefusedAsDamaged             (la misma)
+SessionDitchesValleyTests.ADitchFromTheRiver_IsOnTheGridInTheNextStepAndSurvivesASave (la misma)
+GameSessionTests.Build_RegistersTheStatesByTheirWrappersAndSavesAtStepZero  Expected: "ditches"  Actual: "game.status"
+```
+Fallo intermedio, con el montaje hecho y sin registrar `ditch_types`: `Load_WithACanalOfNoDitch_IsRefusedAsDamaged` daba `Expected: Damaged  Actual: MissingContent`.
+
+**Verde final** (2026-12-29):
+- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: 3677 + 11534 pasan, 0 fallan, 1 omitida.
+- Lentas de `Session` y `HydraulicWorks` en Release: 38 pasan, 0 fallan. Las de `SimCli` quedan para la batería de la principal.
+- SimCli `--seed 1 --days 1 --per-system`, antes y después: solo se añade `system ditches 6c1cff0459c8bb10` y cambia el total.
+
+## Revisión de código
+**Independiente** (r1117-revision-partida, solo lectura, 2026-12-29, diff hasta `ba29231e3`; `production/informes/revisiones/previa-r1115-acequia-partida.md`): sin hallazgos en `src/`; 2 menores, solo de tests. Deuda solucionable pendiente: 0.
+1. Ningún test seguía jugando tras cargar una partida con acequia (CA-24, ADR-0002 D11). **Arreglado:** `SavedWithADitch_AndLoadedByTheRoot_GivesTheSameHashAndChain` da 3 pasos a las dos partidas y vuelve a comparar el total.
+2. El test del valle ordenaba la acequia en el primer paso, que ya envía todos los canales al agua. **Arreglado:** la partida da un paso antes de la orden.
+
+Los dos tests pasan a la primera (4 de 4 con `SessionDitches`, en Release): no había defecto de código. Falta el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

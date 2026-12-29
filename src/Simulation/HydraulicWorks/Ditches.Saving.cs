@@ -69,10 +69,13 @@ public sealed partial class Ditches : ISavableState
         }
     }
 
-    /// <summary>Resolves the faces of each ditch again and checks them against the canals of the grid.</summary>
+    /// <summary>
+    /// Resolves the faces of each ditch again and checks them against the canals of the grid. Every canal has to be of
+    /// a ditch: the grid on its own admits any, but in a game nothing else digs one.
+    /// </summary>
     /// <exception cref="InvalidDataException">
-    /// The grid does not hold the canal of a ditch, two ditches share a face, or a ditch has no faces or a fixed bed
-    /// out of them.
+    /// The grid does not hold the canal of a ditch, holds one of no ditch, two ditches share a face, or a ditch has no
+    /// faces or a fixed bed out of them.
     /// </exception>
     public void RebuildDerived(ILoadContext context)
     {
@@ -86,6 +89,23 @@ public sealed partial class Ditches : ISavableState
             RequireCanals(id, chain);
             taken.Take(chain);
             _chains[row] = new(chain.Faces);
+        }
+
+        RequireNoOtherCanal(shape, taken);
+    }
+
+    private void RequireNoOtherCanal(GridShape shape, IFaceReader taken)
+    {
+        for (var chunk = 0; chunk < shape.ChunkCount; chunk++)
+        {
+            foreach (var canal in _terrain.Channels(new TerrainChunk(chunk)))
+            {
+                if (taken.UseOf(canal.Face) == FaceUse.Free)
+                {
+                    throw new InvalidDataException(
+                        $"The ditches cannot be loaded: the canal on face {canal.Face.Value} is of no ditch.");
+                }
+            }
         }
     }
 

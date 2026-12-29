@@ -39,7 +39,7 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "lifecycle.create_founder", "lifecycle.die", "lifecycle.give_birth", "needs.set_workday",
+                "ditches.build", "lifecycle.create_founder", "lifecycle.die", "lifecycle.give_birth", "needs.set_workday",
                 "resources.cancel_reservation", "resources.deliver", "resources.enter", "resources.enter_loose",
                 "resources.enter_transit", "resources.leave", "resources.pick_up", "resources.release_commitment",
                 "resources.remove_storage", "resources.reserve", "resources.set_storage_availability",
@@ -292,7 +292,7 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
+                "commands", "ditches", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
                 "settlers.lifecycle", "settlers.needs", "vegetation.herbaceous", "water", "world.terraforming.outcrops",
                 "world.terraforming.sheet_requests", "world.terraforming.stockpiles",
                 "world.terraforming.work_orders", "world.terrain",

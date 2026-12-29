@@ -134,7 +134,10 @@ public sealed class DitchesTests
         Dig(ditches, Straight(), Narrow);
         Dig(ditches, Curved(), Wide);
 
-        SavableStateRoundTrip.Check(ditches, Empty(), changed => Dig(changed, Other(), Narrow), Context());
+        // Registered without digging: both share the grid, which has to stay that of the save.
+        SavableStateRoundTrip.Check(
+            ditches, Empty(), changed => changed.Add(Other(), _types.IdOf(Narrow), Slope, [], ChainOf(Other())),
+            Context());
     }
 
     [Fact]
