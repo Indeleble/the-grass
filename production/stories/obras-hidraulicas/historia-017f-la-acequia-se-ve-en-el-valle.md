@@ -1,7 +1,7 @@
 # Historia 017f: La acequia construida se ve en el valle
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (017e y 016)
+> **Estado**: Bloqueada (016)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
@@ -20,6 +20,7 @@
 - `ValleyTerrainFeed` reparte cada publicación a los consumidores de `ValleyConsumers`; `ValleyDug` es el modelo que se sigue. La acequia es más simple: el terreno no baja, así que no hay suelo que rellenar ni trozos que volver a subir.
 
 ## Criterios de aceptación
+- [ ] (revisión de la 017e) En el valle: mirar el resalte en cruces con soleras separadas más de 2 cm y las sombras de acequia en laderas de más de 27°.
 - [ ] Al construir una acequia, su tesela sube dentro del tope por fotograma. Test antes, con un destino doble (aserción que falla: el destino no recibe ninguna tesela).
 - [ ] Al cargar una partida con acequias, se ven todas. Al quitar una, su tesela desaparece.
 - [ ] Sin cambios, un fotograma no reserva memoria.
