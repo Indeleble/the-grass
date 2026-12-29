@@ -9,8 +9,9 @@ namespace TheGrass.Presentation.View;
 
 /// <summary>
 /// The field of what has been dug, by tiles of one chunk. A shape holds in a cell while its ground is at the bottom of
-/// the shape; if the cell is among those a later order dug, the earlier shapes do not hold there. It remakes a tile
-/// only when what holds near it changes.
+/// the shape; if the cell is among those a later order dug, the earlier shapes do not hold there. It also holds where a
+/// deeper shape does, if the cell had been cut down to it and has not been filled since: at a crossing both are drawn
+/// whole. It remakes a tile only when what holds near it changes.
 /// </summary>
 public sealed class DugField
 {
@@ -21,7 +22,7 @@ public sealed class DugField
     private readonly DugCells _cells;
     private readonly int _chunkSideMm;
     private readonly Dictionary<int, DugFieldTile> _tiles = [];
-    private readonly Dictionary<int, long> _lastOrderOfCell = [];
+    private readonly DugHistory _history = new();
     private readonly HashSet<int> _changedGround = [];
     private readonly SortedSet<int> _stale = [];
     private ImmutableArray<PublishedExcavation> _taken = [];
@@ -56,15 +57,21 @@ public sealed class DugField
         var before = _shapes;
         var previous = _taken.ToDictionary(entry => entry.Order, entry => entry.Shapes);
         (_taken, _shapes) = (excavations, []);
-        // Every cell first: a shape is judged against the orders that come after its own too.
-        ListLastOrders(excavations);
         foreach (var entry in excavations)
         {
             var isKept = previous.TryGetValue(entry.Order, out var shapes) && shapes == entry.Shapes;
             for (var i = 0; i < entry.Shapes.Length; i++)
             {
-                Add((entry.Order, i), isKept ? before[(entry.Order, i)] : null, entry);
+                var key = (entry.Order, i);
+                _shapes.Add(key, isKept ? before[key] : new DugShape(entry.Order, entry.Shapes[i], _grid));
             }
+        }
+
+        // Every shape and cell first: a shape is judged against the other ones and the orders after its own too.
+        _history.Take(excavations, _shapes.Values);
+        foreach (var shape in _shapes.Values)
+        {
+            Judge(shape, onlyChunks: null);
         }
 
         foreach (var (key, shape) in before)
@@ -72,18 +79,6 @@ public sealed class DugField
             if (!_shapes.TryGetValue(key, out var now) || now != shape)
             {
                 MarkHeld(shape);
-            }
-        }
-    }
-
-    private void ListLastOrders(ImmutableArray<PublishedExcavation> excavations)
-    {
-        _lastOrderOfCell.Clear();
-        foreach (var entry in excavations)
-        {
-            foreach (var cell in entry.Cells)
-            {
-                _lastOrderOfCell[cell.Value] = entry.Order;
             }
         }
     }
@@ -138,7 +133,7 @@ public sealed class DugField
     /// </summary>
     internal bool Covers(int cell)
     {
-        if (!_lastOrderOfCell.TryGetValue(cell, out var last))
+        if (_history.LastOrderOf(cell) is not { } last)
         {
             return false;
         }
@@ -180,13 +175,6 @@ public sealed class DugField
         return false;
     }
 
-    private void Add((long Order, int Index) key, DugShape? known, PublishedExcavation entry)
-    {
-        var shape = known ?? new DugShape(entry.Order, entry.Shapes[key.Index], _grid);
-        _shapes.Add(key, shape);
-        Judge(shape, onlyChunks: null);
-    }
-
     // Says again in which cells of its band a shape holds, and marks the tiles around those that change.
     private void Judge(DugShape shape, HashSet<int>? onlyChunks)
     {
@@ -200,8 +188,8 @@ public sealed class DugField
                 continue;
             }
 
-            var holds = _relief.Chunk(chunk)[_layout.IndexInChunk(column, row)] == shape.BottomUnits
-                && (!_lastOrderOfCell.TryGetValue(cell, out var last) || shape.Order >= last);
+            var ground = _relief.Chunk(chunk)[_layout.IndexInChunk(column, row)];
+            var holds = _history.Holds(shape, cell, ground);
             if (holds != shape.Holds[i])
             {
                 shape.Holds[i] = holds;

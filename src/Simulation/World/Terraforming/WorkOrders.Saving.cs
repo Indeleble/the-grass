@@ -242,7 +242,7 @@ public sealed partial class WorkOrders : ISavableState
             _nodeCells[row] = rows.Nodes[row];
             _openSteps[row] = rows.OpenSteps[row];
             _shapes[row] = rows.Shapes[row];
-            _dugCells[row] = default;
+            _movedCells[row] = default;
         }
 
         DugRevision++;
