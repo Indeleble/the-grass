@@ -51,3 +51,10 @@ EveryReasonCodeOfTheEvaluator_HasItsOwnKey(on_ditch): Expected "tools.reason.on_
 - Lentas en Release de `Roads`, `Session` y `SimCli`: 96/96.
 - `dotnet format --verify-no-changes` sin cambios.
 - SimCli Release, semilla 1, 1 día, con río: día 1 12:00 `53c88b320adbd892`, 24:00 `0c6d60f624eafa2c`; sin rechazos ni violaciones de conservación.
+
+## Revisión de código
+Revisión independiente r1139 (solo lectura, 2026-12-29): `production/informes/revisiones/previa-r1135-caminos.md` (en `main`), sobre la punta `b0dd3734e`.
+- Código sin defectos; deuda solucionable pendiente: 0.
+- Un hallazgo menor: faltaba esta sección.
+- Apuntado: TD-497 (`RoadPlanEvaluator.cs` pasa de 400 líneas), con historia herramientas-de-trazado 090.
+- Aparte del veredicto, el test `AFrameWithMarks_AndNothingNew_AllocatesNothing` dependía del orden de los tests (defecto de `main`): se calienta con un segundo fotograma en esta rama.
