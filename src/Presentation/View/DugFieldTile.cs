@@ -86,6 +86,10 @@ public sealed class DugFieldTile
 /// </summary>
 internal sealed class DugRuling
 {
+    // A technical tolerance, 2 cm: a groove between two bottoms goes no deeper than what sets them apart, and one of this
+    // much is not seen, while cutting the inside there leaves a bump that is.
+    private const int SameBottomUnits = Elevation.UnitsPerMetre / 50;
+
     private readonly int _perSide;
     private readonly int _marginMm;
     private readonly DugBank _bank;
@@ -191,7 +195,7 @@ internal sealed class DugRuling
         {
             for (var beside = row - 1; beside <= row + 1; beside++)
             {
-                if (_reached[beside] && _bottoms[beside] != _bottoms[sample] && _runs[beside] != _runs[sample])
+                if (_reached[beside] && Math.Abs(_bottoms[beside] - _bottoms[sample]) > SameBottomUnits && _runs[beside] != _runs[sample])
                 {
                     return true;
                 }
