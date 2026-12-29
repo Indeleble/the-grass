@@ -14,7 +14,7 @@ public static class WaterCoreBinding
     /// <summary>The data file, relative to the content folder.</summary>
     public const string DataPath = "water/core/core.jsonc";
 
-    private const string ChunkSide = "chunk_side_cells";
+    internal const string ChunkSide = "chunk_side_cells";
 
     public static ParameterBinding Parameters =>
         ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, errors) => Typed(root, errors));

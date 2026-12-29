@@ -262,7 +262,7 @@ public sealed class TerrainViewDataTests : IDisposable
         Write();
         var patch = ModChange("""{ "id": "default", "road_in_works_colour": "#ff0000" }""");
 
-        var loaded = new ContentLoader(_folder.FullName, [SubstrateBinding.Table, TerrainViewBinding.Table], [TerrainViewBinding.Validator], [new SourcedLayer("mod_a", [patch])]).LoadWithMods();
+        var loaded = new ContentLoader(_folder.FullName, [SubstrateBinding.Table, TerrainViewBinding.Table], [TerrainViewBinding.Validator], [new SourcedLayer("mod_a", [patch])], [WaterCoreBinding.Parameters]).LoadWithMods();
 
         var rejected = Assert.Single(loaded.WithError);
         Assert.Contains(rejected.Errors, error => (error.Key + error.Reason).Contains("road_in_works_colour", StringComparison.Ordinal));
@@ -474,7 +474,8 @@ public sealed class TerrainViewDataTests : IDisposable
         new(
             _folder.FullName,
             [SubstrateBinding.Table, TerrainViewBinding.Table],
-            [TerrainViewBinding.Validator]);
+            [TerrainViewBinding.Validator],
+            parameters: [WaterCoreBinding.Parameters]);
 
     private static string Colours(System.Collections.Generic.IEnumerable<string> ids) =>
         string.Join(",", ids.Select(id => $$"""{ "substrate": "{{id}}", "colour": "#808080" }"""));
@@ -611,6 +612,8 @@ public sealed class TerrainViewDataTests : IDisposable
         Copy("world/substrates/substrates.jsonc");
         Copy("world/substrates/substrates.schema.json");
         Copy("game/terrain_view/terrain_view.schema.json");
+        Copy("water/core/core.jsonc");
+        Copy("water/core/core.schema.json");
     }
 
     private string WriteData(string text)
