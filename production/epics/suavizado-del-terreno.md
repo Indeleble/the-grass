@@ -30,12 +30,12 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 | 002 | [El plano rellena la forma y se publica](../stories/suavizado-del-terreno/historia-002-el-plano-rellena-la-forma-y-se-publica.md) | Core | Lógica | Implementada | 001 |
 | 003 | [Campo de lo excavado](../stories/suavizado-del-terreno/historia-003-campo-de-lo-excavado.md) | Presentation | Lógica | Implementada | 002 |
 | 004 | [El suelo sin excavar](../stories/suavizado-del-terreno/historia-004-suelo-sin-excavar.md) | Presentation | Lógica | Implementada | 003 |
+| 005 | [Datos de aspecto](../stories/suavizado-del-terreno/historia-005-datos-de-aspecto.md) | Presentation | Datos | Lista | 004 |
+| 006 | [El terreno talla la zanja](../stories/suavizado-del-terreno/historia-006-el-terreno-talla-la-zanja.md) | Presentation | Visual | Lista | 005 |
 
 Sin ficha todavía:
 
-- 005 · Datos de aspecto: talud, pie, muestra y margen (depende de: —)
-- 006 · El terreno talla la zanja por píxel (depende de: 004, 005)
-- 007 · La lámina sigue la forma, montaje y medida de GPU (depende de: 006)
+- 007 · La lámina sigue la forma; conectar campo, suelo sin excavar y teselas en el valle; medida de GPU (depende de: 006)
 - 008 · Cursor, marcas y muros a la altura dibujada (depende de: 007)
 - 009 · Publicar las casillas de cauce (depende de: 007)
 - 010 · Orilla y franjas de arena suaves (depende de: 009)
