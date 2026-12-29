@@ -105,26 +105,7 @@ public sealed partial class RoadNetwork : ISavableState
         writer.Write((byte)condition.State);
         writer.Write(condition.HasStarted);
         writer.Write(condition.IsCut);
-        Write(writer, data.Stroke);
-    }
-
-    private static void Write(ICanonicalWriter writer, Stroke stroke)
-    {
-        writer.WriteCount(stroke.Points.Length);
-        foreach (var point in stroke.Points)
-        {
-            writer.Write(point.Position.X);
-            writer.Write(point.Position.Z);
-            writer.Write((byte)point.Anchor.Kind);
-            writer.Write(point.Anchor.EntityId);
-            writer.Write(point.HeightTenthMm.HasValue);
-            writer.Write(point.HeightTenthMm.GetValueOrDefault());
-        }
-
-        foreach (var primitive in stroke.Primitives)
-        {
-            writer.Write(primitive.SagittaMm);
-        }
+        StrokeState.Write(writer, data.Stroke);
     }
 
     public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
@@ -234,40 +215,9 @@ public sealed partial class RoadNetwork : ISavableState
 
     private static Stroke ReadStroke(ICanonicalReader reader)
     {
-        var points = new StrokePoint[reader.ReadCount()];
-        for (var i = 0; i < points.Length; i++)
-        {
-            points[i] = ReadPoint(reader);
-        }
-
-        var primitives = new Primitive[Math.Max(0, points.Length - 1)];
-        for (var i = 0; i < primitives.Length; i++)
-        {
-            primitives[i] = new(reader.ReadInt32());
-        }
-
         try
         {
-            return new Stroke(points, primitives);
-        }
-        catch (ArgumentException error)
-        {
-            throw Corrupt(error.Message, error);
-        }
-    }
-
-    private static StrokePoint ReadPoint(ICanonicalReader reader)
-    {
-        var position = new Mm2(reader.ReadInt32(), reader.ReadInt32());
-        var kind = (AnchorKind)reader.ReadByte();
-        var entityId = reader.ReadInt64();
-        var hasHeight = reader.ReadBoolean();
-        var height = reader.ReadInt32();
-        Require(hasHeight || height == 0, "a point without a height has one");
-
-        try
-        {
-            return new(position, new Anchor(kind, entityId), hasHeight ? height : null);
+            return StrokeState.Read(reader);
         }
         catch (ArgumentException error)
         {
