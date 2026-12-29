@@ -181,6 +181,7 @@ public partial class ValleyView : Node3D
             new UndugSources(relief, substrate, colours.Palette, greenery),
             _terrain);
         _terrain.SetGreeneryLook(GreeneryLookConversion.LookOf(view.Grass));
+        DrawSunShadow(GetNode<DirectionalLight3D>("Sun"), view.SunShadow);
 #if TOOLS
         if (RoadFieldSampleTiles.IsRequested())
         {
@@ -276,6 +277,21 @@ public partial class ValleyView : Node3D
         _scenarios?.Attach(new RoadScenarioSetup(
             game, _camera, ground, selector, tools.RoadsPlan, tools.RoadsFeed, mounted.Marks, () => feed.Built));
 #endif
+    }
+
+    private static void DrawSunShadow(DirectionalLight3D sun, SunShadowView look)
+    {
+        sun.DirectionalShadowMode = look.Cascades switch
+        {
+            1 => DirectionalLight3D.ShadowMode.Orthogonal,
+            2 => DirectionalLight3D.ShadowMode.Parallel2Splits,
+            4 => DirectionalLight3D.ShadowMode.Parallel4Splits,
+            _ => throw new ArgumentOutOfRangeException(nameof(look), look.Cascades, "The sun has 1, 2 or 4 shadow maps."),
+        };
+
+        // The atlas is one for the whole game, not of the light; its depth stays as the project has it.
+        var is16Bits = ProjectSettings.GetSetting("rendering/lights_and_shadows/directional_shadow/16_bits").AsBool();
+        RenderingServer.DirectionalShadowAtlasSetSize(look.AtlasSidePx, is16Bits);
     }
 
     // A confirmation of either tool that found problems takes the camera to the first one (story tools 085).

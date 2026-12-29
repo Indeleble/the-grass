@@ -3,7 +3,7 @@ titulo: Optimización de GPU — terreno tallado, sombras, agua y lo que viene
 sistema: transversal
 estado: borrador
 fecha: 2026-12-29
-relacionados: [docs/40-decisiones/adr-0017-render-del-terreno.md, docs/40-decisiones/adr-0018-render-de-instancias.md, docs/40-decisiones/adr-0019-luz-sombras-y-entorno.md, docs/30-investigacion/spike-render.md, docs/30-investigacion/zanjas-estrechas-2026-12-29.md, prototypes/spike-suavizado-terrain3d/INFORME.md, prototypes/aspecto-acequia/INFORME.md, production/stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md, production/informes/evidencias/obras-hidraulicas-017a/sombras-del-terreno-2026-12-29.md, production/epics/luz-y-entorno.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md]
+relacionados: [production/stories/render-del-terreno-y-camara/historia-046-sombras-y-suelo-mas-baratos.md, production/informes/evidencias/optimizacion-gpu/medida-m0-2026-12-29.md, docs/40-decisiones/adr-0017-render-del-terreno.md, docs/40-decisiones/adr-0018-render-de-instancias.md, docs/40-decisiones/adr-0019-luz-sombras-y-entorno.md, docs/30-investigacion/spike-render.md, docs/30-investigacion/zanjas-estrechas-2026-12-29.md, prototypes/spike-suavizado-terrain3d/INFORME.md, prototypes/aspecto-acequia/INFORME.md, production/stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md, production/informes/evidencias/obras-hidraulicas-017a/sombras-del-terreno-2026-12-29.md, production/epics/luz-y-entorno.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md]
 origen: encargo de la sesión principal tras subir el usuario el límite del terreno a 2,5 ms (nota del 2026-12-29 de ADR-0017)
 ---
 
@@ -18,6 +18,20 @@ Etiquetas: **[medido]** en un spike o historia del proyecto; **[código]** leíd
 - **Ese mismo mapa de horizonte es el que necesita la ecología.** La simulación no puede leer la GPU; calcula el horizonte en CPU con enteros, saca de él las horas de sol de cada celda y lo publica a la vista. Una cuenta, dos usos: lo que el jugador ve en sombra es lo que la planta nota.
 - **Hay ahorros baratos y sin riesgo antes de eso** (rayo más corto en las sombras, saltarse el material blanco, hierba con menos lecturas): estimo de 0,3 a 0,6 ms.
 - **Aviso:** los 2,5 ms se miden hoy con una textura de suelo blanca y sin edificios. Las texturas por sustrato y lo que tape al terreno lo encarecerán (§3.4).
+
+### Estado al 2026-12-29, tras M0 y la historia 046 [medido]
+**S4 y C1 están aplicadas y la peor vista baja de 1,84 a 1,04 ms** (meta del paso 2: ≤ 1,5), sin acequias. Las secciones 2 a 6 conservan el análisis previo, con las cifras de antes. Medidas: [M0](../../production/informes/evidencias/optimizacion-gpu/medida-m0-2026-12-29.md) y [046](../../production/stories/render-del-terreno-y-camara/historia-046-sombras-y-suelo-mas-baratos.md).
+
+| ms de GPU | 150 m sin zanjas | 150 m con zanjas | Junto al cruce | Rasante | Río a 30 m |
+|---|---|---|---|---|---|
+| Antes | 1,283 | 1,412 | 1,837 | 1,568 | 1,303 |
+| Solo S4 (4 cascadas, atlas 2048) | 1,257 | 1,316 | 1,387 | 1,273 | 1,118 |
+| Solo C1 | 0,932 | 0,989 | 1,572 | 1,326 | 0,984 |
+| **S4 + C1 (el juego hoy)** | **0,903** | **0,948** | **1,037** | **1,029** | **0,851** |
+
+- Con los 0,48 ms del prototipo de acequias serían ≈ 1,52 **[cálculo, sin medir]**; la meta del paso 3 es ≤ 2,0.
+- C1 es temporal: lo que ahorra vuelve con la primera textura real. `PlainGroundTests` falla ese día.
+- S1 queda aparcada: no llegó a su criterio en M0.
 
 ## 2. Presupuestos y equipos
 
@@ -136,8 +150,8 @@ Si K1 falla por las dos vías, S2 y S3 caen y quedan S1 y S4.
 
 | Orden | Qué | Por qué ahí | Meta |
 |---|---|---|---|
-| 1 | **M0** (1 historia) | Sin ella, S1, S2 y C1 son apuestas | Tabla de reparto |
-| 2 | **S1, C1 y S4** (3 historias pequeñas; en serie: tocan el mismo sombreador) | Riesgo bajo, sin decisiones de arquitectura | Peor vista **≤ 1,5 ms** antes de acequias |
+| 1 | **M0: hecha** | Sin ella, S1, S2 y C1 son apuestas | Tabla de reparto |
+| 2 | **C1 y S4: hechas** (render 046). S1, aparcada tras M0 | Riesgo bajo, sin decisiones de arquitectura | Peor vista **≤ 1,5 ms** antes de acequias: **1,04 medido** |
 | 3 | **017e con C3** | La acequia entra con el rayo ya abaratado | Con acequias **≤ 2,0 ms** |
 | 4 | **Spike SH** (S2 + S3), en paralelo con 2 y 3: no toca `src/` | Es el único que da sombras de montes a distancia; alimenta también la decisión de ecología | K1–K5 |
 | 5 | Nota a ADR-0019 D5 y ADR-0017 (y ADR de insolación si se aprueba el diseño), con el spike | D5 rechazó «sombras del terreno por altura en el sombreador» (alternativa 4): cambiarlo es decisión del usuario | Aprobación |
@@ -150,7 +164,7 @@ Si todo se cumple **[análisis]**: 1,95 → ≈ 1,0–1,2 ms en la peor vista y 
 1. `[PREGUNTA 1]` ¿Dónde cuenta la sombra del terreno: en los 2,5 ms del terreno (como se mide hoy) o en los 2,5 ms de «Sombras»? Recomendada: en el terreno, hasta que el spike SH diga cuánto queda.
 2. `[PREGUNTA 2]` ¿Se hace el spike SH (S2 + S3)? Cambia una alternativa rechazada de ADR-0019 D5. Recomendada: sí.
 3. `[PREGUNTA 3]` Insolación en la ecología: (a) solo copas en su celda, como hoy; (b) más el relieve, con el mapa de horizonte; (c) más copas y edificios proyectados. Recomendada: (b), que es lo que comparte datos con S3.
-4. `[PREGUNTA 4]` ¿Vale C1 sabiendo que es temporal y que las texturas por sustrato devolverán ese coste?
+4. `[PREGUNTA 4]` ¿Vale C1 sabiendo que es temporal y que las texturas por sustrato devolverán ese coste? Resuelta: C1 está aplicada. Queda `[PREGUNTA: aplicada la recomendada: se aceptan hasta 6 píxeles distintos en 1 nivel, en vez de los 0 del criterio]`.
 5. `[PREGUNTA 5]` ¿Entra la escala de resolución (F1) como opción del jugador y escalón de la escalera de ADR-0019 D6?
 6. `[PREGUNTA 6]` Equipo para medir la GPU mínima (LE14): sin él, todo lo de la mínima sigue siendo proporción publicada.
 
@@ -170,3 +184,4 @@ Si todo se cumple **[análisis]**: 1,95 → ≈ 1,0–1,2 ms en la peor vista y 
 ## Decisiones del usuario (2026-12-29)
 - **Sombras:** medir, hacer las mejoras baratas y, a la vez, el spike de sombras del terreno sin cascadas.
 - **Ecología (fuera del MVP):** dan sombra a las plantas el relieve, los árboles y los edificios, proyectada según la posición del sol (opción B). La calcula la simulación; el diseño lo escribirá la especificación que toque.
+- **Cascadas (S4):** 4 cascadas con atlas 2048. Aplicada en la historia 046.

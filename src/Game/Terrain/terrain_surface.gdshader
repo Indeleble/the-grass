@@ -11,6 +11,7 @@
 //  6. (suavizado 006) the uniforms and functions of what has been dug, and the end of fragment(): where dug, the colour,
 //     the normal, the lit point and the depth of the pixel are those of the bank or the bottom. DEPTH is written for every pixel.
 //  7. (story 017a) in the shadow pass, where nothing dug lies under the pixel, the normals and the paint are skipped.
+//  8. (story render 046) with PLAIN_GROUND, fragment() does not blend the materials of Terrain3D.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -20,6 +21,11 @@
 // Upgrading Terrain3D means deriving this file again.
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx, skip_vertex_transform;
+
+// TEMPORARY (story render 046): the ground has one white texture (Terrain3DView.ApplyPlainMaterial), so its materials are
+// not blended, which saves 0.25 to 0.42 ms of GPU. Remove this line, and the branch it opens in fragment(), when the
+// first real texture arrives: with it the shader would not show it. PlainGroundTests fails that day.
+#define PLAIN_GROUND
 
 uniform float draw_offset_m = 0.0;
 
@@ -969,6 +975,13 @@ void fragment() {
 
  
  
+#ifdef PLAIN_GROUND
+ // What accumulate_material() gives with one white texture and no normal map, with one read instead of up to eight.
+ vec4 nrm = textureLod(_texture_array_normal, vec3(0.5, 0.5, 0.0), 0.0);
+ nrm.a = clamp(nrm.a + _texture_roughness_mod_array[0], 0., 1.);
+ nrm.xyz = normalize(fma(nrm.xzy, vec3(2.0), vec3(-1.0)));
+ material mat = material(vec4(_texture_color_array[0].rgb, 1.0), nrm, _texture_normal_depth_array[0], 1.0, _texture_ao_affect_array[0], 1.0);
+#else
  uvec4 control = uvec4(floatBitsToUint(texelFetch(_control_maps, index[3], 0).r));
  if (bilerp) {
  control = uvec4(
@@ -1033,6 +1046,7 @@ void fragment() {
  }
 
  
+#endif
  float weight_inv = 1.0 / max(mat.total_weight, 1e-8);
  mat.albedo_height *= weight_inv;
  mat.normal_rough *= weight_inv;

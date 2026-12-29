@@ -32,6 +32,7 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="Grass">How the grass is painted on the terrain.</param>
 /// <param name="Footbridge">How the footbridges are drawn.</param>
 /// <param name="Dug">How what has been dug is drawn.</param>
+/// <param name="SunShadow">How finely the shadows of the sun are drawn.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -54,7 +55,13 @@ public sealed record TerrainView(
     double RoadSurfaceVariationFraction,
     GrassView Grass,
     FootbridgeView Footbridge,
-    DugView Dug);
+    DugView Dug,
+    SunShadowView SunShadow);
+
+/// <summary>How finely the shadows of the sun are drawn, which is most of what they cost.</summary>
+/// <param name="Cascades">How many shadow maps share the distance: one, two or four.</param>
+/// <param name="AtlasSidePx">The side of the texture that holds them all.</param>
+public sealed record SunShadowView(int Cascades, int AtlasSidePx);
 
 /// <summary>How a footbridge is drawn.</summary>
 /// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
@@ -144,9 +151,10 @@ public static class TerrainViewBinding
     // Version 3 (vegetacion 030b): the look of the grass arrives, again with the values of the base game.
     // Version 4 (caminos 037): the look of the footbridges arrives, likewise.
     // Version 5 (suavizado 005): the look of what has been dug arrives, likewise.
+    // Version 6 (render 046): how finely the shadows of the sun are drawn arrives, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(5);
+        var migrations = new SchemaMigrations(6);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -181,6 +189,15 @@ public static class TerrainViewBinding
             foreach (var view in ViewsOf(tree))
             {
                 AddVersionFiveDug(view);
+            }
+        });
+        migrations.Register(5, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                // Frozen for the same reason as the road values of version 2.
+                view["sun_shadow_cascades"] = 4m;
+                view["sun_shadow_atlas_side_px"] = 2048m;
             }
         });
         return migrations;
@@ -256,7 +273,10 @@ public static class TerrainViewBinding
                 IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
                 IntegerOf(entry.Value, "footbridge_pier_side_mm"),
                 ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
-            DugOf(entry.Value));
+            DugOf(entry.Value),
+            new SunShadowView(
+                IntegerOf(entry.Value, "sun_shadow_cascades"),
+                IntegerOf(entry.Value, "sun_shadow_atlas_side_px")));
     }
 
     private static DugView DugOf(JsonObject values) => new(

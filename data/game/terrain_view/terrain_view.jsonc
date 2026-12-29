@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 5,
+  "schema_version": 6,
   "terrain_view": [
     {
       "id": "default",
@@ -82,6 +82,12 @@
       "dug_tiles_per_frame_max": 2,
       "dug_tiles_resident_max": 512,
       "dug_ground_colour": "#5c4a33",
+
+      // How finely the shadows of the sun are drawn (render 046; ADR-0019 D5; chosen by the user on 2026-12-29 from
+      // s4-cascadas-junto-al-cruce.png): how many shadow maps share the distance (1, 2 or 4) and the side of the texture
+      // that holds them all. Halving the side saves more than halving the maps, and leaves no jagged edges.
+      "sun_shadow_cascades": 4,
+      "sun_shadow_atlas_side_px": 2048,
 
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [
