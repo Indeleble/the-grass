@@ -258,6 +258,25 @@ public class DugFieldTests
         Assert.Equal(0, allocated);
     }
 
+    // Each cut that ends brings a new list: what it costs must not grow with all that has ever been dug.
+    [Fact]
+    public void Take_WithManyOrdersDug_AllocatesFarLessThanTheirCells()
+    {
+        const int BytesPerCellMax = 20;
+        var orders = Enumerable.Range(0, 14)
+            .Select(i => Entry(i + 1, Trench(Bottom, 8_000, (10_000, 8_000 + (i * 8_000)), (110_000, 8_000 + (i * 8_000)))))
+            .ToArray();
+        Excavate(orders);
+        _field.Take([.. orders]);
+        ImmutableArray<PublishedExcavation> published = [.. orders];
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _field.Take(published);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.InRange(allocated, 0, BytesPerCellMax * orders.Sum(order => (long)order.Cells.Length));
+    }
+
     [Fact]
     public void Update_WhenTheGroundChangesWithoutAffectingAShape_RemakesNothing()
     {
