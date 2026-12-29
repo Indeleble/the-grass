@@ -37,7 +37,7 @@ public sealed partial class DugTrial
     private async Task MeasureGpu()
     {
         SetUpGpuWindow();
-        var ground = _view.GetChildren().First(child => child.IsClass("Terrain3D")).Get("material").As<GodotObject>();
+        var ground = _view.SurfaceMaterial;
         var shader = ground.Get("shader_override").As<Shader>();
         var chunkSide = ground.Call("get_shader_param", "dug_chunk_side_m");
         var parts = new (string Name, Action<bool> Set)[]
