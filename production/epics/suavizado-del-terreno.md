@@ -17,7 +17,7 @@ Origen: D37 (la rejilla nunca se ve) y el prototipo [suavizado-del-terreno](../.
 | S4 | El agua comparte borde con el terreno dibujado |
 | S5 | Parámetros de presentación a `data/` (`[PREGUNTA]`, valores orientativos) |
 | S6 | Casillas de esquina: ensanchar en diagonal o aceptar agua que no se ve (`[PREGUNTA]`) |
-| S8 | Más vértices cerca de la cámara, o zanja pintada (`[PREGUNTA]`) |
+| S8 | Más vértices cerca de la cámara, o zanja pintada (`[PREGUNTA]`). Incluye la lámina: con un vértice cada 4 m, entre dos zanjas pegadas en roca con 2 m de diferencia de nivel pueden faltar hasta 3 m² de agua en la esquina del extremo (historia 007b) |
 
 La zanja de menos de 2 m no va aquí: es la acequia ([obras-hidraulicas](obras-hidraulicas.md)).
 
