@@ -12,12 +12,14 @@ using static TheGrass.Presentation.Tests.View.ViewFakes;
 
 namespace TheGrass.Presentation.Tests.View;
 
-// Story suavizado-del-terreno 011: at a crossing of different bottoms both trenches are drawn whole.
+// Stories suavizado-del-terreno 011 and 012: at a crossing of different bottoms both trenches are drawn whole, and the
+// lowest ground of the two rules.
 public class DugFieldCrossingTests
 {
     private const int ChunkSide = 16;
     private const int MapSide = 2 * ChunkSide;
     private const int CellMm = 2_000;
+    private const int ChunkMm = ChunkSide * CellMm;
     private const int SampleMm = 500;
     private const int MarginMm = 6_000;
     private const double BankSlope = 1;
@@ -26,6 +28,8 @@ public class DugFieldCrossingTests
     private const int Bottom = 90_000;
     private const int Deeper = 80_000;
     private const float ToleranceMm = 1f;
+    // In the units of the relief: 2 mm.
+    private const double HeightTolerance = 20;
 
     private static readonly LayerId Relief = new(1);
     private static readonly GridShape Shape = new(MapSide, MapSide, ChunkSide);
@@ -49,30 +53,91 @@ public class DugFieldCrossingTests
 
     public DugFieldCrossingTests() => (_registry, _mirror) = (Registry(_grid.Publish), new ViewMirror(_relief));
 
-    [Fact]
-    public void Update_WithTheDeeperTrenchDugLast_KeepsTheShallowOneWholeAcross()
+    // Other directions of the deeper one, so that the cells of its band stick out in other ways.
+    public static readonly TheoryData<int, int, int, int> DeepAxes = new()
     {
-        Dig(Shallow);
-        Dig(Deep);
+        { 16_000, 8_000, 44_000, 36_000 },
+        { 44_000, 8_000, 16_000, 36_000 },
+        { 26_000, 4_000, 34_300, 40_000 },
+        { 12_000, 12_700, 48_000, 31_000 },
+    };
 
-        AssertBothWhole(Field());
+    [Theory]
+    [MemberData(nameof(DeepAxes))]
+    public void Update_WithTheDeeperTrenchDugLast_GivesTheLowestGroundOfBoth(int fromX, int fromZ, int toX, int toZ)
+    {
+        var deep = Trench(Deeper, 4_000, (fromX, fromZ), (toX, toZ));
+        Dig(Shallow);
+        Dig(deep);
+
+        AssertLowestOf(Field(), Shallow, deep);
+    }
+
+    [Theory]
+    [MemberData(nameof(DeepAxes))]
+    public void Update_WithTheDeeperTrenchDugFirst_GivesTheLowestGroundOfBoth(int fromX, int fromZ, int toX, int toZ)
+    {
+        var deep = Trench(Deeper, 4_000, (fromX, fromZ), (toX, toZ));
+        Dig(deep);
+        Dig(Shallow);
+
+        AssertLowestOf(Field(), Shallow, deep);
     }
 
     [Fact]
-    public void Update_WithTheDeeperTrenchDugFirst_KeepsTheShallowOneWholeAcross()
-    {
-        Dig(Deep);
-        Dig(Shallow);
-
-        AssertBothWhole(Field());
-    }
-
-    [Fact]
-    public void Update_WithBothInOneOrder_KeepsTheShallowOneWholeAcross()
+    public void Update_WithBothInOneOrder_GivesTheLowestGroundOfBoth()
     {
         Dig(Shallow, Deep);
 
-        AssertBothWhole(Field());
+        AssertLowestOf(Field(), Shallow, Deep);
+    }
+
+    // What is drawn between two samples mixes them: where one trench gives way to the other it must not dig a groove.
+    [Theory]
+    [MemberData(nameof(DeepAxes))]
+    public void Update_BetweenTheSamplesOfACrossing_NeverGoesBelowThem(int fromX, int fromZ, int toX, int toZ)
+    {
+        Dig(Shallow);
+        Dig(Trench(Deeper, 4_000, (fromX, fromZ), (toX, toZ)));
+        var field = Field();
+
+        var grooves = new List<string>();
+        for (var z = 14_000; z < 30_000; z += SampleMm)
+        {
+            for (var x = 20_000; x < 40_000; x += SampleMm)
+            {
+                (int X, int Z)[] corners = [(x, z), (x + SampleMm, z), (x, z + SampleMm), (x + SampleMm, z + SampleMm)];
+                var middle = HeightOf(
+                    corners.Average(at => (double)Distance(field, at.X, at.Z)), corners.Average(at => BottomAt(field, at.X, at.Z)));
+                var lowest = corners.Min(at => HeightAt(field, at.X, at.Z));
+                if (middle < lowest - HeightTolerance)
+                {
+                    grooves.Add($"({x}, {z}): {middle} under {lowest}");
+                }
+            }
+        }
+
+        Assert.Empty(grooves);
+    }
+
+    // Both sides of the border between two chunks.
+    [Fact]
+    public void Update_WhereACrossingSpansTwoChunks_TheyRepeatTheirBorder()
+    {
+        Dig(Shallow);
+        Dig(Deep);
+        var field = Field();
+        var (west, east) = (field.TileOf(0)!, field.TileOf(1)!);
+        var last = west.SamplesPerSide - 1;
+
+        for (var z = 0; z <= last; z++)
+        {
+            Assert.Equal(west.DistanceMm(last, z), east.DistanceMm(0, z));
+            if (west.DistanceMm(last, z) < MarginMm)
+            {
+                Assert.Equal(west.BottomUnits(last, z), east.BottomUnits(0, z));
+            }
+        }
     }
 
     [Theory]
@@ -166,30 +231,46 @@ public class DugFieldCrossingTests
     private static CellIndex[] CellsOf(in ExcavationShape shape) =>
         StrokeBand.Cells(shape.Axis.AsMemory(), shape.WidthMm, Shape);
 
-    // Every sample well inside the shallow trench around the crossing: the deeper one rules inside its edges, and
-    // outside them the shallow one is as if it were alone.
-    private static void AssertBothWhole(DugField field)
+    // Every sample around the crossing: bank and toe included, the ground is that of the trench that leaves it lowest.
+    private static void AssertLowestOf(DugField field, params ExcavationShape[] trenches)
     {
         var wrong = new List<string>();
-        for (var z = 18_500; z <= 25_500; z += SampleMm)
+        for (var z = 14_000; z <= 30_000; z += SampleMm)
         {
             for (var x = 20_000; x <= 40_000; x += SampleMm)
             {
-                var deep = (Math.Abs(x - z - 8_000) / Math.Sqrt(2)) - 2_000;
-                var shallow = Math.Abs(z - 22_000) - 4_000;
-                var (distance, bottom) = (Distance(field, x, z), BottomAt(field, x, z));
-                var isRight = deep <= 0
-                    ? bottom == Deeper && distance <= 0
-                    : bottom == Bottom && Math.Abs(distance - shallow) <= ToleranceMm;
-                if (!isRight)
+                var near = trenches.Where(trench => EdgeDistance(trench, x, z) < MarginMm).ToList();
+                if (near.Count == 0)
                 {
-                    wrong.Add($"({x}, {z}): distance {distance}, bottom {bottom}");
+                    continue;
+                }
+
+                var expected = near.Min(trench => HeightOf(EdgeDistance(trench, x, z), trench.Bottom.Units));
+                var actual = HeightAt(field, x, z);
+                if (Math.Abs(actual - expected) > HeightTolerance)
+                {
+                    wrong.Add($"({x}, {z}): {actual} instead of {expected}");
                 }
             }
         }
 
         Assert.Empty(wrong);
     }
+
+    // To the edge of an endless trench along the axis: the crossing is far from the ends of both.
+    private static double EdgeDistance(in ExcavationShape trench, int x, int z)
+    {
+        var (from, to) = (trench.Axis[0], trench.Axis[1]);
+        double dirX = to.X - from.X, dirZ = to.Z - from.Z;
+        var aside = Math.Abs(((x - from.X) * dirZ) - ((z - from.Z) * dirX)) / Math.Sqrt((dirX * dirX) + (dirZ * dirZ));
+        return aside - (trench.WidthMm / 2.0);
+    }
+
+    private static double HeightAt(DugField field, int x, int z) => HeightOf(Distance(field, x, z), BottomAt(field, x, z));
+
+    // As the terrain draws it, in the units of the relief.
+    private static double HeightOf(double distance, double bottom) =>
+        bottom + (Math.Max(0, distance + ToeMm) * BankSlope * Elevation.UnitsPerMetre / 1_000);
 
     // As the game does: only the cells above the bottom are dug, the deepest shape of the order ruling.
     private void Dig(params ExcavationShape[] shapes) => Dig(cells => cells, shapes);
@@ -261,10 +342,8 @@ public class DugFieldCrossingTests
         {
             for (var x = fromX; x < MapSide * CellMm; x += SampleMm)
             {
-                var (was, now) = (
-                    (Distance(expected, x, z), BottomAt(expected, x, z)), (Distance(actual, x, z), BottomAt(actual, x, z)));
-                // At the whole margin nothing is drawn, and the bottom is only a filling.
-                if (was != now && (was.Item1 < MarginMm || now.Item1 < MarginMm))
+                var (was, now) = (DrawnAt(expected, x, z), DrawnAt(actual, x, z));
+                if (was != now)
                 {
                     differences.Add($"({x}, {z}): {was} is now {now}");
                 }
@@ -273,6 +352,12 @@ public class DugFieldCrossingTests
 
         return differences;
     }
+
+    // Null where nothing is drawn: there is no tile there, or at the whole margin its bottom is only a filling.
+    private static (float Distance, int Bottom)? DrawnAt(DugField field, int x, int z) =>
+        field.TileOf(ChunkAt(x, z)) is not null && Distance(field, x, z) is var distance && distance < MarginMm
+            ? (distance, BottomAt(field, x, z))
+            : null;
 
     private static float Distance(DugField field, int x, int z)
     {
@@ -286,10 +371,11 @@ public class DugFieldCrossingTests
         return tile.BottomUnits(sampleX, sampleZ);
     }
 
+    private static int ChunkAt(int x, int z) => (z / ChunkMm * (MapSide / ChunkSide)) + (x / ChunkMm);
+
     private static (DugFieldTile Tile, int X, int Z) SampleAt(DugField field, int x, int z)
     {
-        const int ChunkMm = ChunkSide * CellMm;
-        var tile = field.TileOf((z / ChunkMm * 2) + (x / ChunkMm));
+        var tile = field.TileOf(ChunkAt(x, z));
         Assert.NotNull(tile);
         return (tile, x % ChunkMm / SampleMm, z % ChunkMm / SampleMm);
     }
