@@ -27,7 +27,7 @@
 - [ ] Guardar y cargar con esa acequia da el mismo hash y la cadena reconstruida cuadra con la rejilla (CA-24, parte de la acequia).
 - [ ] `SessionLoad.Register` registra la tabla `ditch_types`, junto a `road_types`: sin ella, toda partida con acequias se rechaza al cargar por contenido ausente. Test antes: el de guardar y cargar de arriba, por la carga completa de la partida, falla por ese motivo.
 - [ ] Canales de la rejilla que no son de ninguna acequia: con las dos partes montadas, se decide si la carga los trata como guardado corrupto `[PREGUNTA: recomendada: sí, en la partida; la rejilla suelta los sigue admitiendo, porque así los ponen los tests del agua]`.
-- [ ] Sin acequias, el hash no cambia: punto del día 1 12:00 (`b8dd4e089ab7259d`) y **soak corto** (`--seed 1 --days 10`) igual a la línea base, si ya existe `baseline-s1-d10.json`; si no, se anota y lo pasa la principal en la tanda `[PREGUNTA: aplicada la recomendada: SimCli no gana una opción para trazar acequias; la acequia se prueba con el test de `Session`, y el soak demuestra que sin acequias nada cambia]`.
+- [ ] Sin acequias, el hash no cambia: punto del día 1 12:00 (`b51f042d117a7f13`) y **soak corto** (`--seed 1 --days 10`) igual a la línea base, si ya existe `baseline-s1-d10.json`; si no, se anota y lo pasa la principal en la tanda `[PREGUNTA: aplicada la recomendada: SimCli no gana una opción para trazar acequias; la acequia se prueba con el test de `Session`, y el soak demuestra que sin acequias nada cambia]`.
 
 ## Archivos
 Producción: 4 (≤ 5).
