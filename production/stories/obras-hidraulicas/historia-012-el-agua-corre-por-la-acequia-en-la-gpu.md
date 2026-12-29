@@ -130,7 +130,7 @@ RTX 4070 Laptop, Vulkan. `channel-core-cost` con la carga de S-7d: 2.000² celda
 **Deuda**: `comprobar-deuda` da TD-490 (exacta) y TD-485 (carpeta), las dos de esfuerzo M y ya en la historia 046b de hidrología; nada que pagar aquí.
 
 ## Revisión de código
-**Independiente** (r1131-rev-gpu, `previa-r1128-agua-gpu.md`, sobre `bd109b185`): 5 hallazgos, ninguno en producción. **`godot-shaders-specialist`**: 1 menor. Arreglados en la rama; falta el repaso del revisor. Cada caso se ha visto fallar al romper a propósito lo que protege:
+**Independiente** (r1131-rev-gpu, `previa-r1128-agua-gpu.md`, sobre `bd109b185`): 5 hallazgos, ninguno en producción. **`godot-shaders-specialist`**: 1 menor. Arreglados en la rama; Repaso del revisor: APROBADA (2026-12-29). Cada caso se ha visto fallar al romper a propósito lo que protege:
 
 | Hallazgo | Caso o cambio | Rotura con la que falla |
 |---|---|---|

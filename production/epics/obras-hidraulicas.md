@@ -9,7 +9,7 @@ Acequias, conductos bajo muro y compuertas dentro del solver del agua: los campo
 Lo jugable mínimo de la acequia está escrito; compuerta, conducto, shaduf y pozo quedan sin historia (fila «Pendiente»).
 
 ## Historias
-El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesión aparcada r323. Detalle: [propuesta de r685](../stories/obras-hidraulicas/propuesta-para-la-epica.md).
+El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r685](../stories/obras-hidraulicas/propuesta-para-la-epica.md).
 
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
@@ -23,16 +23,16 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesi�
 | 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Implementada |
 | 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 5 | 002 | Implementada |
 | 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Implementada |
-| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Lista (tras 007 y 009: el criterio 3 usa el escenario de la 009) |
+| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Lista |
 | 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 6 | 002, 007, 008 | Implementada |
 | 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 4 | 009, 011 | Implementada |
-| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Lista (tras 010, 011 y 012) |
-| 012b | [La lámina de la acequia en la GPU](../stories/obras-hidraulicas/historia-012b-la-lamina-de-la-acequia-en-la-gpu.md) | Integración | S | 3 | 012 | Lista (tras 012) |
+| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Lista (tras 010) |
+| 012b | [La lámina de la acequia en la GPU](../stories/obras-hidraulicas/historia-012b-la-lamina-de-la-acequia-en-la-gpu.md) | Integración | S | 3 | 012 | Lista |
 | 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Implementada |
-| 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005 | Lista (tras 003 y 005) |
+| 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005 | Lista |
 | 015a | [Paso de pendiente](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Lista |
-| 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 088b/088c | Lista (tras 014, 015a y la 088b de herramientas-de-trazado, que deja el patrón de la herramienta de terreno) |
-| 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012a, 012b, 015, 088c | Lista (tras 012, 012a y 015) |
+| 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 088b/088c | Lista (tras 014 y 015a) |
+| 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012a, 012b, 015, 088c, 031, 032 | Lista (tras 012a, 012b, 015, 031 y 032) |
 | 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | — | — | — | Partida (2026-12-29) en 017a a 017j; no se ejecuta |
 | 017a | [Hueco en la GPU](../stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md) | Visual | M | 4 | — | Implementada |
 | 017b | [Datos de aspecto](../stories/obras-hidraulicas/historia-017b-datos-de-aspecto-de-la-acequia.md) | Datos | S | 4 | — | Implementada |
@@ -40,10 +40,13 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesi�
 | 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Implementada |
 | 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Lista |
 | 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016, 017e | Bloqueada (017e y 016) |
-| 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Bloqueada (013 y 017c) |
+| 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Lista |
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Bloqueada (012b, 017e y 017g) |
 | 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016, 017f, 017h | Bloqueada (017f y 017h) |
 | 017j | [De lejos, sin rayas](../stories/obras-hidraulicas/historia-017j-la-acequia-de-lejos.md) | Visual | S | 3 | 017i | Bloqueada (017i) |
+| 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 009, 011, 012 | Lista |
+| 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 009, 011, 012 | Lista |
+| 033 | [Infiltración desde la acequia](../stories/obras-hidraulicas/historia-033-infiltracion-desde-la-acequia.md) | Lógica | M | 5 | 007, 009; nota a F2 y ADR-0013 D4 | Bloqueada (nota a F2 y ADR-0013 D4) |
 
 ## Decisiones que la gobiernan
 - **ADR-0020** (aprobado el 2026-12-03, D1–D6) y sus notas posteriores: S-7d (TFx, 2026-12-03), S-7e (compuerta de fondo GR, 2026-12-03), compuerta en una cara de conducto (2026-12-03), S-7f y S-7g (estabilidad, 2026-12-04) y activación de trozos con conductos (2026-12-12).
@@ -90,6 +93,6 @@ Reactivada el 2026-12-29 por decisión del usuario (MVP): tras ver `docs/30-inve
 ## Previsto a petición del usuario (2026-12-29): realismo del agua en las acequias
 | Pendiente | Qué falta | Dónde se recoge |
 |---|---|---|
-| Infiltración desde la acequia | Hoy no infiltra nada en el juego (hidrología 033a bloqueada). Además, `Infiltration.TakeSheet` toma a la capacidad de la celda entera: en una celda con acequia debe usar la superficie mojada de la zanja (fondo y paredes) mientras el agua quepa en ella, y la celda entera al rebosar | historia nueva de esta épica, antes de montar la infiltración en la partida (hidrología 033a) |
-| Unión de canal excavado (zanja de 2 m) con acequia | No hay prueba con agua de que el paso de uno a otro sea razonable (caudal, nivel, masa), ni de uniones de 3 o más acequias (ADR-0020 lo dice «sin medir con agua») | historia de tests de cruce de esta épica, antes de la 016 (herramienta) |
+| Infiltración desde la acequia | Hoy no infiltra nada en el juego (hidrología 033a bloqueada). Además, `Infiltration.TakeSheet` toma a la capacidad de la celda entera: en una celda con acequia debe usar la superficie mojada de la zanja (fondo y paredes) mientras el agua quepa en ella, y la celda entera al rebosar | 033, antes de montar la infiltración en la partida (hidrología 033a) |
+| Unión de canal excavado (zanja de 2 m) con acequia | No hay prueba con agua de que el paso de uno a otro sea razonable (caudal, nivel, masa), ni de uniones de 3 o más acequias (ADR-0020 lo dice «sin medir con agua») | 031 y 032, antes de la 016 (herramienta) |
 | Desborde | El agua que no cabe sale al terreno (gemela, obras 009); falta en la GPU y en el dibujo | 012, 012b y 017h |

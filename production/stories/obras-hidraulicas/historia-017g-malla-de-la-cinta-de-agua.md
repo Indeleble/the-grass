@@ -1,7 +1,7 @@
 # Historia 017g: La malla de la cinta de agua a lo largo del trazo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (013 y 017c)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
