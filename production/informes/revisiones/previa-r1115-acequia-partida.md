@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-29 · **Revisor**: sesión r1117-revision-partida (solo lectura, Opus, sin subagentes) · **Diff**: `main...sesion/r1115-acequia-partida` hasta `ba29231e3`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (via corta, solo tests): hallazgos 1 y 2 cerrados en `fa37281cd`, leido el diff; los 4 tests pasan en la sesion.
 
 El código de producción está bien: sin hallazgos en `src/`. Los dos abiertos son menores, solo de tests, y se arreglan en pocas líneas.
 
