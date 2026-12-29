@@ -1,0 +1,481 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.HydraulicWorks;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.Guardado;
+using TheGrass.Simulation.Tests.Roads;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.HydraulicWorks;
+
+/// <summary>Story 005: the command that traces a ditch, dug at once.</summary>
+public sealed class BuildDitchTests
+{
+    private const int Side = 32;
+    private const int Ground = 100_000;
+    private const int TypeWidthCm = 50;
+    private const int TypeDepthUnits = 3_000;
+    private const int RoadWidthMm = 2_000;
+    private const int DirtRoad = 0;
+    private const int Footbridge = 1;
+
+    private static readonly Ratio Slope = new(3, 1_000);
+    private static readonly GridShape Shape = new(Side, Side, Side);
+
+    [Fact]
+    public void Codec_ReadsBackWhatItWrites()
+    {
+        var types = new CommandTypeRegistry();
+        BuildDitches.Register(types);
+        var codecs = new CommandCodecs(types);
+        BuildDitchCodecs.AddTo(codecs);
+        var stroke = new Stroke(
+            [new(new(1_000, 2_000), new Anchor(AnchorKind.Node, 3), 40), new(new(9_000, 2_000))], [new Primitive(500)]);
+        var command = new BuildDitchCommand(
+            stroke, 1, new Ratio(-3, 1_000), [new(2, new Elevation(90_000))], [new(4), new(9)]);
+        var writer = new CanonicalWriter();
+
+        codecs.Write(in command, writer);
+        var read = (BuildDitchCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+
+        Assert.Equal(stroke.Points.ToArray(), read.Stroke.Points.ToArray());
+        Assert.Equal(stroke.Primitives.ToArray(), read.Stroke.Primitives.ToArray());
+        Assert.Equal(command.TypeId, read.TypeId);
+        Assert.Equal(command.Slope, read.Slope);
+        Assert.Equal(command.Pins, read.Pins);
+        Assert.Equal(command.Faces, read.Faces);
+    }
+
+    // CA-01 and CA-02: the faces get their canal in the same step and no cell changes its elevation.
+    [Fact]
+    public void Build_AStraightDitch_RegistersItAndDigsItsFaces()
+    {
+        var game = new Game();
+        var chain = Game.ChainOf(Straight());
+
+        var outcome = game.Build(Straight());
+
+        Assert.True(outcome.Applied);
+        var id = Assert.Single(game.Ditches.Ids.ToArray());
+        Assert.Equal(id.Value, outcome.ResultValue);
+        Assert.Equal(chain.Faces, game.Ditches.FacesOf(id));
+        Assert.Equal(Slope, game.Ditches.DitchOf(id).Slope);
+        var beds = DitchBed.Resolve(
+            chain, [.. chain.Faces.Select(_ => new Elevation(Ground))], game.Types.Get(0), Slope, []).BedUnits;
+        for (var i = 0; i < chain.Faces.Count; i++)
+        {
+            var (face, lengthMm) = chain.Faces[i];
+            Assert.True(game.Terrain.TryGetChannel(face, out var row));
+            Assert.Equal(new FaceChannelRow(face, TypeWidthCm, beds[i], lengthMm, 1_000, false), row);
+        }
+
+        Assert.All(
+            Enumerable.Range(0, Shape.CellCount),
+            cell => Assert.Equal(new Elevation(Ground), game.Terrain.Surface(new CellIndex(cell))));
+    }
+
+    // The ground of a face is that of the lower of its two cells.
+    [Fact]
+    public void Build_BetweenAHighAndALowCell_TakesTheBedFromTheLowOne()
+    {
+        var game = new Game(heightAt: cell => cell == Cell(1, 2) ? Ground - 1_000 : Ground);
+        var stroke = Line(new(1_000, 5_000), new(3_000, 5_000));
+
+        Assert.True(game.Build(stroke).Applied);
+
+        var face = Shape.EastFace(Cell(0, 2));
+        Assert.True(game.Terrain.TryGetChannel(face, out var row));
+        Assert.Equal(TypeDepthUnits, row.BedUnits);
+    }
+
+    // CA-33: the low cell is taken up, and both columns are locked.
+    [Fact]
+    public void Build_ADitch_TakesTheLowCellOfEachFaceAndLocksBothColumns()
+    {
+        var game = new Game(heightAt: cell => cell == Cell(1, 2) ? Ground - 1_000 : Ground);
+
+        Assert.True(game.Build(Line(new(1_000, 5_000), new(3_000, 5_000))).Applied);
+
+        Assert.True(game.Terrain.Occupancy(Cell(1, 2)).HasFlag(CellOccupancy.ChannelCell));
+        Assert.False(game.Terrain.Occupancy(Cell(0, 2)).HasFlag(CellOccupancy.ChannelCell));
+        foreach (var cell in new[] { Cell(0, 2), Cell(1, 2) })
+        {
+            var dig = TerrainEdit.Excavation(new[] { new CellThickness(cell, 1) });
+            Assert.False(new TerrainEditor(game.Terrain).CanApply(dig, out var reason));
+            Assert.Equal(TerrainEditReasons.CellBlocked, reason);
+        }
+    }
+
+    // CA-42
+    [Fact]
+    public void Build_AStrokeOfLinesAndAnArc_GivesOneDitchWhoseFacesAddUpToItsLength()
+    {
+        var game = new Game();
+        var stroke = new Stroke(
+            [new(new(1_000, 5_000)), new(new(13_000, 5_000)), new(new(23_000, 15_000)), new(new(23_000, 31_000))],
+            [default, new Primitive(-2_000), default]);
+        var length = Game.ChainOf(stroke).LengthMm;
+
+        Assert.True(game.Build(stroke).Applied);
+
+        var id = Assert.Single(game.Ditches.Ids.ToArray());
+        Assert.Equal(length, game.Ditches.FacesOf(id).Sum(face => face.LengthMm));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Build_WithAnotherListOfFaces_IsRejected(bool isLonger)
+    {
+        var game = new Game();
+        var faces = Game.FacesOf(Straight());
+        var other = isLonger ? faces.Add(new FaceIndex(0)) : faces.RemoveAt(0);
+
+        game.AssertRejected(Game.Command(Straight()) with { Faces = other }, DitchReasons.FacesMismatch);
+    }
+
+    [Fact]
+    public void Build_AnUnknownType_IsRejected()
+    {
+        var game = new Game();
+
+        game.AssertRejected(Game.Command(Straight()) with { TypeId = 1 }, DitchReasons.UnknownType);
+    }
+
+    [Fact]
+    public void Build_AnArcUnderTheMinimumRadius_IsRejectedAndOneAtItIsAccepted()
+    {
+        // Half a circle of 4 m of radius.
+        var stroke = new Stroke([new(new(5_000, 11_000)), new(new(13_000, 11_000))], [new Primitive(4_000)]);
+        var tight = new Game(minRadiusMm: 4_001);
+
+        tight.AssertRejected(Game.Command(stroke), DitchReasons.CurveTooTight);
+        Assert.True(new Game(minRadiusMm: 4_000).Build(stroke).Applied);
+    }
+
+    [Fact]
+    public void Build_LeavingTheMap_IsRejected()
+    {
+        var game = new Game();
+
+        game.AssertRejected(
+            Game.Command(Straight()) with { Stroke = Line(new(1_000, 5_000), new(65_000, 5_000)) },
+            DitchReasons.OutsideMap);
+    }
+
+    [Fact]
+    public void Build_OverAFaceThatHasACanal_IsRejected()
+    {
+        var game = new Game();
+        var command = Game.Command(Straight());
+        Assert.True(game.Send(command).Applied);
+
+        game.AssertRejected(command, DitchReasons.FaceHasChannel);
+    }
+
+    [Fact]
+    public void Build_AStrokeThatPassesAFaceTwice_IsRejected()
+    {
+        var game = new Game();
+        var stroke = new Stroke(
+            [
+                new(new(1_000, 5_000)), new(new(7_000, 5_000)), new(new(7_000, 9_000)), new(new(3_000, 9_000)),
+                new(new(3_000, 5_000)), new(new(9_000, 5_000)),
+            ],
+            new Primitive[5]);
+
+        game.AssertRejected(
+            new BuildDitchCommand(stroke, 0, Slope, [], []), DitchReasons.FaceHasChannel);
+    }
+
+    // CA-07
+    [Theory]
+    [InlineData(RoadSectionState.ConfirmedNotStarted)]
+    [InlineData(RoadSectionState.Built)]
+    public void Build_ThroughACellWithADirtRoad_IsRejected(RoadSectionState state)
+    {
+        var game = new Game();
+        game.LayRoad(DirtRoad, state);
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceOccupied);
+    }
+
+    // CA-07: the water passes under a footbridge.
+    [Theory]
+    [InlineData(RoadSectionState.ConfirmedNotStarted)]
+    [InlineData(RoadSectionState.Built)]
+    public void Build_UnderAFootbridge_IsAccepted(RoadSectionState state)
+    {
+        var game = new Game();
+        game.LayRoad(Footbridge, state);
+
+        Assert.True(game.Build(Straight()).Applied);
+    }
+
+    [Fact]
+    public void Build_BesideADirtRoad_IsAccepted()
+    {
+        var game = new Game();
+        game.LayRoad(DirtRoad, RoadSectionState.Built);
+
+        Assert.True(game.Build(Line(new(1_000, 41_000), new(21_000, 41_000))).Applied);
+    }
+
+    // CA-05: the whole trace is refused.
+    [Fact]
+    public void Build_DeeperThanItsTypeAllows_IsRejected()
+    {
+        var game = new Game();
+
+        game.AssertRejected(Game.Command(Straight()) with { Slope = new(1, 10) }, DitchReasons.TooDeep);
+    }
+
+    [Fact]
+    public void Build_AStrokeThatStaysInItsCell_IsRejected()
+    {
+        var game = new Game();
+
+        game.AssertRejected(
+            new BuildDitchCommand(Line(new(5_100, 5_100), new(5_900, 5_900)), 0, Slope, [], []),
+            DitchReasons.WithoutFaces);
+    }
+
+    [Fact]
+    public void Build_WithANegativeSlope_IsRejected()
+    {
+        var game = new Game();
+
+        game.AssertRejected(Game.Command(Straight()) with { Slope = new(-3, 1_000) }, DitchReasons.NegativeSlope);
+    }
+
+    [Fact]
+    public void Build_WithAFixedBed_IsRejected()
+    {
+        var game = new Game();
+
+        game.AssertRejected(
+            Game.Command(Straight()) with { Pins = [new(1, new Elevation(90_000))] },
+            DitchReasons.FixedBedsUnsupported);
+    }
+
+    // A face of under half a centimetre would have no length in the water.
+    [Fact]
+    public void Build_WithAFaceOfFourMillimetres_IsRejectedAndOneOfFiveIsAccepted()
+    {
+        var game = new Game();
+
+        game.AssertRejected(Game.Command(Line(new(1_998, 5_000), new(2_002, 5_000))), DitchReasons.FaceTooShort);
+        Assert.True(game.Build(Line(new(1_998, 5_000), new(2_003, 5_000))).Applied);
+    }
+
+    [Fact]
+    public void Build_ThatTheGridRefuses_IsRejectedAndRegistersNothing()
+    {
+        var game = new Game(refusesEdits: true);
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.RefusedByTheGround);
+    }
+
+    [Theory]
+    [InlineData(5_000)]
+    [InlineData(11_000)]
+    public void Build_TwoInOneStep_GivesTheSameInAnyOrderOfArrival(int secondZ)
+    {
+        var second = Line(new(1_000, secondZ), new(13_000, secondZ));
+
+        var first = HashAfterOneStep(("mod.first", Straight()), ("mod.second", second));
+        var reversed = HashAfterOneStep(("mod.second", second), ("mod.first", Straight()));
+
+        Assert.Equal(first.Hash, reversed.Hash);
+        Assert.Equal(secondZ == 5_000 ? 1 : 2, first.Count);
+        Assert.Equal(first.Count, reversed.Count);
+    }
+
+    private static (byte[] Hash, int Count) HashAfterOneStep(params (string Mod, Stroke Stroke)[] sent)
+    {
+        var game = new Game();
+        foreach (var (mod, stroke) in sent)
+        {
+            game.Queue.SinkForMod(mod).Emit(Game.Command(stroke));
+        }
+
+        game.Queue.ApplyPending(1);
+
+        return (SavableStateRoundTrip.Hashed(game.Ditches), game.Ditches.Count);
+    }
+
+    private static Stroke Straight() => Line(new(1_000, 5_000), new(21_000, 5_000));
+
+    private static Stroke Line(Mm2 start, Mm2 end) => new([new(start), new(end)], [default(Primitive)]);
+
+    private static CellIndex Cell(int x, int z) => new((z * Side) + x);
+
+    private sealed class Game
+    {
+        private readonly RoadNetwork _network = new(4, 4, 64_000);
+        private long _sent;
+
+        public Game(Func<CellIndex, int>? heightAt = null, int minRadiusMm = 2_000, bool refusesEdits = false)
+        {
+            var surface = Enumerable.Range(0, Shape.CellCount)
+                .Select(cell => heightAt?.Invoke(new CellIndex(cell)) ?? Ground).ToArray();
+            Terrain = new TerrainGrid(new InitialTerrain
+            {
+                Shape = Shape,
+                SubstrateIds = ["substrate.earth"],
+                Surface = surface,
+                ReferenceSurface = surface,
+                TopLayerSubstrate = new byte[Shape.CellCount],
+                BottomSubstrate = new byte[Shape.CellCount],
+                BottomTop = Enumerable.Repeat(50_000, Shape.CellCount).ToArray(),
+                Occupancy = new byte[Shape.CellCount],
+            });
+            Types = new(minRadiusMm);
+            Ditches = new(Types, Terrain);
+            var footprints = new RoadFootprints(_network, new NoOrders(), Terrain, RoadRulesOfData.Rules);
+            Faces = new(Terrain, footprints, _network, new Decks(_network));
+            var types = new CommandTypeRegistry();
+            BuildDitches.Register(types);
+            Queue = new CommandQueue(types, new EmitterTable([], ["mod.first", "mod.second"]));
+            ITerrainEditor editor = refusesEdits ? new RefusingEditor() : new TerrainEditor(Terrain);
+            Queue.RegisterHandler(new BuildDitchHandler(Ditches, Types, Terrain, editor, Faces));
+        }
+
+        public TerrainGrid Terrain { get; }
+
+        public TypeTable Types { get; }
+
+        public Ditches Ditches { get; }
+
+        public DitchFaceUse Faces { get; }
+
+        public CommandQueue Queue { get; }
+
+        // On a bare grid of the same size, whatever the game already holds.
+        public static ChannelChain ChainOf(Stroke stroke) => GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
+
+        public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) => [.. ChainOf(stroke).Faces.Select(face => face.Face)];
+
+        // What the tool sends for a stroke it has resolved.
+        public static BuildDitchCommand Command(Stroke stroke) => new(stroke, 0, Slope, [], FacesOf(stroke));
+
+        public CommandOutcome Build(Stroke stroke) => Send(Command(stroke));
+
+        public CommandOutcome Send(BuildDitchCommand command)
+        {
+            var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_sent);
+            Queue.Enqueue(ticket, command);
+            Queue.ApplyPending(_sent);
+
+            Assert.True(Queue.Outcomes.TryGet(ticket, out var outcome));
+            return outcome;
+        }
+
+        public void AssertRejected(BuildDitchCommand command, string reason)
+        {
+            var hash = SavableStateRoundTrip.Hashed(Ditches);
+            var channels = Channels();
+
+            var outcome = Send(command);
+
+            Assert.False(outcome.Applied);
+            Assert.Equal(DitchReasons.CodeOf(reason), outcome.Reason);
+            Assert.NotEqual(ReasonCode.None, outcome.Reason);
+            Assert.Equal(hash, SavableStateRoundTrip.Hashed(Ditches));
+            Assert.Equal(channels, Channels());
+        }
+
+        // A road from north to south across the straight ditch, at x = 9 m.
+        public void LayRoad(int typeId, RoadSectionState state)
+        {
+            var (start, end) = (new Mm2(9_000, 1_000), new Mm2(9_000, 21_000));
+            var id = _network.AddSection(new(
+                _network.AddRoad(), _network.AddNode(start, Ground), _network.AddNode(end, Ground), typeId,
+                RoadWidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, Line(start, end)));
+            if (state == RoadSectionState.Built)
+            {
+                _network.Transition(id, RoadSectionState.UnderConstruction);
+                _network.Transition(id, RoadSectionState.Built);
+            }
+        }
+
+        // Every canal of the map, whichever chunk holds it.
+        private FaceChannelRow[] Channels() =>
+        [
+            .. Enumerable.Range(0, Shape.FaceCount)
+                .Select(face => Terrain.TryGetChannel(new FaceIndex(face), out var row) ? row : (FaceChannelRow?)null)
+                .OfType<FaceChannelRow>(),
+        ];
+    }
+
+    // Flat roads ask for no order.
+    private sealed class NoOrders : IRoadWorkOrderReader
+    {
+        public bool TryGetState(WorkOrderId order, out WorkOrderState state) => throw new NotSupportedException();
+
+        public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
+            throw new NotSupportedException();
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            throw new NotSupportedException();
+
+        public IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) => throw new NotSupportedException();
+    }
+
+    private sealed class Decks(RoadNetwork network) : IRoadDecks
+    {
+        public bool IsFootbridge(RoadSectionId id) => network.Section(id).TypeId == Footbridge;
+    }
+
+    private sealed class Bare : IFaceReader
+    {
+        public FaceUse UseOf(FaceIndex face) => FaceUse.Free;
+    }
+
+    private sealed class RefusingEditor : ITerrainEditor
+    {
+        public bool CanApply(in TerrainEdit edit, out ReasonCode reason)
+        {
+            reason = TerrainEditReasons.InvalidChannel;
+            return false;
+        }
+
+        public ImmutableArray<MaterialVolume> Apply(in TerrainEdit edit) => throw new InvalidOperationException();
+    }
+
+    private sealed class TypeTable(int minRadiusMm) : IContentTable<DitchType>
+    {
+        public int Count => 1;
+
+        public bool Contains(int id) => id == 0;
+
+        public int IdOf(string textId) => 0;
+
+        public DitchType Get(int id) => new()
+        {
+            WidthCm = TypeWidthCm,
+            DepthUnits = TypeDepthUnits,
+            MaxDepthUnits = 12_000,
+            DefaultSlope = Slope,
+            MinCurveRadiusMm = minRadiusMm,
+        };
+
+        public string TextIdOf(int id) => "narrow";
+
+        public string OriginOf(int id) => "base";
+    }
+}

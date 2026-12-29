@@ -1,11 +1,11 @@
 # Historia 005: Comando «construir acequia» y su manejador, con obra al instante
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Lista (tras 003 y 004)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1112-acequia-trazar
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1109: trazo sin caras, de la revisión de la 004)
 
@@ -60,7 +60,10 @@ Cambia con acequias; sin montar en la raíz hasta la 006. Sin soak aquí.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BuildDitchTests"`, con solo las firmas; fallan todos los casos por aserción:
+- `Codec_ReadsBackWhatItWrites`: `Assert.Equal() Failure: Collections differ` (el codec devuelve otro trazo, el que va de (0,0) a (1,0)).
+- Los de rechazo (`Build_AnUnknownType_IsRejected`, …): `Assert.NotEqual() Failure: Expected: Not ReasonCode { Id = 0 }` (no hay id de rechazo).
+- Los de aceptación (`Build_AStraightDitch_RegistersItAndDigsItsFaces`, …): `Assert.True() Failure: Expected: True, Actual: False` (no se aplica nada).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
