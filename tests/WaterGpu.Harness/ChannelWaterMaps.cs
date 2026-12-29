@@ -55,6 +55,15 @@ internal static class ChannelWaterMaps
     private const int RiverPeakUnits = 40_000;
     private const int RiverPeakStep = 150;
 
+    // The cost loads: spike S-7d (4 km with a sheet of 5 cm, ditches of 100 cells anywhere) and a comb of ditches.
+    private const int DitchCells = 100;
+    private const double DitchDepth = 0.3;
+    private const int SpikeSide = 2_000;
+    private const int SpikeGroupSide = 500;
+    private const int SpikeSeed = 11;
+    private const double SpikeSheet = 0.05;
+    private const int DenseSide = 2_048;
+
     public static readonly GridShape PitShape = new(32, 32, ChunkSide);
 
     private static readonly WaterSolverParameters Parameters = CoreValley.TwinParameters with
@@ -145,6 +154,71 @@ internal static class ChannelWaterMaps
             Far = valley.Cell(RiverDitchAt + RiverDitchFaces, row),
         };
     }
+
+    /// <summary>The cost loads of spike S-7d: ditches to the east, to the south or in stairs, full to the brim.</summary>
+    public static (CoreValley Valley, ChannelEdit[] Channels) SpikeLoad(int ditches, bool grouped)
+    {
+        var random = new Random(SpikeSeed);
+        var shape = new GridShape(SpikeSide, SpikeSide, ChunkSide);
+        var bed = new double[shape.CellCount];
+        for (var i = 0; i < bed.Length; i++)
+        {
+            bed[i] = 20 - (0.002 * ((i % SpikeSide) + (i / SpikeSide))) + (random.NextDouble() * 0.1) - 0.05;
+        }
+
+        var span = grouped ? SpikeGroupSide : SpikeSide;
+        var first = (SpikeSide - span) / 2;
+        var faces = new SortedSet<int>();
+        for (var ditch = 0; ditch < ditches; ditch++)
+        {
+            var kind = random.Next(3);
+            var cell = first + random.Next(span - DitchCells - 2)
+                + ((first + random.Next(span - DitchCells - 2)) * SpikeSide);
+            for (var i = 0; i < DitchCells - 1; i++)
+            {
+                var south = kind == 1 || (kind == 2 && i % 2 == 1);
+                faces.Add((cell * 2) + (south ? 1 : 0));
+                cell += south ? SpikeSide : 1;
+            }
+        }
+
+        // A ditch of 0.5 m takes a quarter of a cell of 2 m: that much of its depth fills it.
+        var ditched = faces.SelectMany(face => (int[])[face / 2, OtherCell(face, SpikeSide)]).ToHashSet();
+        var valley = Valley(
+            shape, (x, z) => bed[(z * SpikeSide) + x],
+            (x, z) => SpikeSheet + (ditched.Contains((z * SpikeSide) + x) ? DitchDepth / 4 : 0),
+            CoreValley.TwinParameters with { StepSeconds = 8 });
+
+        return (valley, [.. faces.Select(face => Channel(
+            valley, new FaceIndex(face), Math.Min(bed[face / 2], bed[OtherCell(face, SpikeSide)]) - DitchDepth))]);
+    }
+
+    /// <summary>Ditches to the east every ten rows, which leave almost no chunk of 4 km without one.</summary>
+    public static (CoreValley Valley, ChannelEdit[] Channels) DenseLoad(int ditches, bool uneven)
+    {
+        var random = new Random(SpikeSeed);
+        var valley = Valley(
+            new GridShape(DenseSide, DenseSide, ChunkSide),
+            (x, z) => 10 + (uneven ? random.NextDouble() * 0.1 : ((x + z) % 2) * 0.01), (_, _) => 0.2,
+            CoreValley.TwinParameters with { StepSeconds = 2 });
+        var edits = Enumerable.Range(0, ditches)
+            .SelectMany(ditch => Enumerable.Range(0, DitchCells).Select(i => Channel(
+                valley, East(valley, (ditch % 10 * 200) + 3 + i, (ditch / 10 * 10) + 3), Sill)));
+
+        return (valley, Sorted(edits));
+    }
+
+    /// <summary>The chunks whose header says that they have a ditch near.</summary>
+    public static int MarkedChunks(CoreValley valley, ChannelEdit[] channels)
+    {
+        var records = new GpuChannelRecords(valley.Shape, valley.Bed);
+        records.Apply([], channels);
+
+        return Enumerable.Range(0, valley.Shape.ChunkCount)
+            .Count(chunk => records.HeaderOf(chunk)[GpuChannelRecords.HeaderWords - 1] != 0);
+    }
+
+    private static int OtherCell(int face, int width) => (face / 2) + (face % 2 == 0 ? 1 : width);
 
     public static CoreValley Valley(
         GridShape shape, Func<int, int, double> bedMetres, Func<int, int, double> depthMetres,

@@ -16,9 +16,10 @@ internal static class ChannelWaterCases
 {
     private const double HydrographIoU = 0.997;
 
-    // One step from the same state, which is where a formula that differs would show: 2 units and 5e-4 m²/s of a channel flow of up to 6e-2. Over
-    // hundreds of steps the gap in a cell is only written down: the sheet over a ditch sloshes, and the twin against
-    // itself with one unit added drifts as far (measured 2026-12-29: 154 units on the river, 435 on the tank).
+    // One step from the same state, which is where a formula that differs would show: 2 units and 5e-4 m²/s of a
+    // channel flow of up to 6e-2. Over hundreds of steps the gap in a cell is only written down: the sheet over a
+    // ditch sloshes, and the twin against itself with one unit added drifts as far (measured 2026-12-29: 154 units on
+    // the river, 435 on the tank).
     private const int StepUnits = 2;
     private const double StepFlow = 5e-4;
 
@@ -39,8 +40,10 @@ internal static class ChannelWaterCases
         ["channel-water-film-above"] = () => ThinSheet(1),
         ["channel-water-wakes"] = WakesAStillChunk,
         ["channel-water-grow"] = BuffersThatGrow,
+        ["channel-water-moved"] = RecordsThatMove,
         ["channel-water-repeat"] = Repeat,
         ["channel-core-cost"] = CoreCost,
+        ["channel-core-cost-dense"] = CoreCostDense,
     };
 
     private static string? Parity(DitchMap map, string label, bool reaches = true)
@@ -174,6 +177,41 @@ internal static class ChannelWaterCases
         return failure ?? pair.Compare("after the buffers grew");
     }
 
+    // More ditches in the chunks of the first one, and then without them: its records move to another block each time,
+    // and what they leave behind must not move water again. One gate of the chain shuts on the way.
+    private static string? RecordsThatMove()
+    {
+        var map = ChannelWaterMaps.Pit();
+        using var pair = new Pair(map.Valley);
+        var more = Enumerable.Range(12, 3)
+            .SelectMany(z => Enumerable.Range(20, 11).Select(x => ChannelWaterMaps.East(map.Valley, x, z)))
+            .ToArray();
+        var shut = map.Channels[^2];
+        for (var step = 1; step <= 40; step++)
+        {
+            pair.Step(step switch
+            {
+                10 => new WaterStepInput
+                {
+                    ChannelEdits = ChannelWaterMaps.Sorted(
+                        more.Select(face => ChannelWaterMaps.Channel(map.Valley, face, 9.8))
+                            .Append(new ChannelEdit(shut.Face, shut.Channel!.Value with { OpeningPermille = 0 }))),
+                },
+                20 => new WaterStepInput
+                {
+                    ChannelEdits = ChannelWaterMaps.Sorted(more.Select(ChannelEdit.Removal)),
+                },
+                _ => map.StepInput(step),
+            }, map.Substeps);
+            if (step % 10 is 0 or 1 && pair.Compare($"moved records, step {step}") is { } failure)
+            {
+                return failure;
+            }
+        }
+
+        return null;
+    }
+
     // Two runs of the same case on the GPU, one of them with every step in pieces (ADR-0020, criterion 8).
     private static string? Repeat()
     {
@@ -219,48 +257,69 @@ internal static class ChannelWaterCases
         return [.. Enumerable.Range(0, faces.Length).Select(i => (faces[i], bits[i], remainders[i]))];
     }
 
-    // ADR-0020, criterion 1, and CA-46: a map of 4 km all under water, without ditches, with 200 and with 2,000 of
-    // 100 faces. A datum, never a condition. The first run only warms the GPU up.
+    // ADR-0020, criterion 1, and CA-46: the loads of spike S-7d. A datum, never a condition: it is compared with
+    // another build at the same place of the series, and the first run only warms the GPU up.
     private static string? CoreCost()
     {
-        const int side = 2_048;
-        const int substeps = 20;
-        const int measured = 30;
-        var valley = ChannelWaterMaps.Valley(
-            new GridShape(side, side, 16), (x, z) => 10 + (((x + z) % 2) * 0.01), (_, _) => 0.2,
-            CoreValley.TwinParameters with { StepSeconds = 2 });
-        foreach (var ditches in (int[])[0, 0, 200, 2_000, 0, 200, 2_000])
+        foreach (var load in (string[])["none", "none", "200", "200-grouped", "2000", "none", "200", "200-grouped", "2000"])
         {
-            var edits = Enumerable.Range(0, ditches)
-                .SelectMany(ditch => Enumerable.Range(0, 100).Select(i => ChannelWaterMaps.Channel(
-                    valley,
-                    ChannelWaterMaps.East(valley, (ditch % 10 * 200) + 3 + i, (ditch / 10 * 10) + 3), 9.7)));
-            using var gpu = valley.NewGpu();
-            gpu.Load(valley.Start);
-            var input = new WaterStepInput { ChannelEdits = ChannelWaterMaps.Sorted(edits) };
-            var times = new List<double>();
-            for (var step = 1; step <= measured + 3; step++)
+            Measure($"S-7d {load}", ChannelWaterMaps.SpikeLoad(load switch
             {
-                gpu.BeginStep(step, step == 1 ? input : new WaterStepInput(), substeps);
-                gpu.ReadOutflow();
-                var watch = Stopwatch.StartNew();
-                gpu.Advance(substeps);
-                gpu.ReadOutflow();
-                if (step > 3)
-                {
-                    times.Add(watch.Elapsed.TotalMilliseconds / substeps);
-                }
-            }
-
-            times.Sort();
-            GD.Print($"channel-core-cost: {ditches} ditches, {times[times.Count / 2]:F3} ms per substep (median of "
-                + $"{measured} steps of {substeps}; least {times[0]:F3})");
-
-            // Waits for the GPU: a read still in flight when the engine quits crashes it (TD-514).
-            gpu.ExportState();
+                "none" => 0,
+                "2000" => 2_000,
+                _ => 200,
+            }, load == "200-grouped"));
         }
 
         return null;
+    }
+
+    // A comb of ditches. On even ground the map without ditches costs little more than half: the core waits for the
+    // memory, and what repeats along the map seems to travel compressed; so only uneven ground compares like with
+    // like (measured 2026-12-29).
+    private static string? CoreCostDense()
+    {
+        foreach (var uneven in (bool[])[true, false])
+        {
+            foreach (var ditches in (int[])[0, 0, 2_000, 0, 2_000])
+            {
+                Measure(
+                    $"dense {(uneven ? "uneven" : "even")} {ditches}", ChannelWaterMaps.DenseLoad(ditches, uneven));
+            }
+        }
+
+        return null;
+    }
+
+    private static void Measure(string label, (CoreValley Valley, ChannelEdit[] Channels) load)
+    {
+        const int substeps = 20;
+        const int warmUp = 3;
+        const int measured = 30;
+        using var gpu = load.Valley.NewGpu();
+        gpu.Load(load.Valley.Start);
+        var times = new List<double>();
+        for (var step = 1; step <= warmUp + measured; step++)
+        {
+            gpu.BeginStep(
+                step, step == 1 ? new WaterStepInput { ChannelEdits = load.Channels } : new WaterStepInput(), substeps);
+            gpu.ReadOutflow();
+            var watch = Stopwatch.StartNew();
+            gpu.Advance(substeps);
+            gpu.ReadOutflow();
+            if (step > warmUp)
+            {
+                times.Add(watch.Elapsed.TotalMilliseconds / substeps);
+            }
+        }
+
+        times.Sort();
+        GD.Print($"channel-core-cost: {label}, {times[times.Count / 2]:F3} ms per substep (median of {measured} steps "
+            + $"of {substeps}; least {times[0]:F3}); {ChannelWaterMaps.MarkedChunks(load.Valley, load.Channels)} of "
+            + $"{load.Valley.Shape.ChunkCount} chunks marked");
+
+        // Waits for the GPU: a read still in flight when the engine quits crashes it (TD-514).
+        gpu.ExportState();
     }
 
     // Both solvers on the same valley, and the balance of the GPU step by step.
