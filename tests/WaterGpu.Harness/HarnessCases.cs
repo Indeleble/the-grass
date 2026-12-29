@@ -24,6 +24,7 @@ internal static class HarnessCases
         StepSeconds = 60,
         CflAlpha = new Ratio(85, 100),
         CflSurfaceFactor = new Ratio(7, 10),
+        CflChannelFactor = new Ratio(8, 10),
         MinSubsteps = 1,
         ActivationPeriodSubsteps = 4,
         DiffusionTheta = new Ratio(9, 10),

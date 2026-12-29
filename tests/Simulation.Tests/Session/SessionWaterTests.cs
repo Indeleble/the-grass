@@ -243,6 +243,7 @@ public sealed class SessionWaterTests
             StepSeconds = SessionBase.TableOf<WorldTimeParameters>(SessionFixture.Content).Get(0).WorldStepSeconds,
             CflAlpha = core.CflAlpha,
             CflSurfaceFactor = core.CflSurfaceFactor,
+            CflChannelFactor = core.CflChannelFactor,
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
             DiffusionTheta = core.DiffusionTheta,

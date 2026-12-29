@@ -14,6 +14,9 @@ public sealed record WaterSolverParameters
     /// <summary>Factor on α for the surface flow.</summary>
     public required Ratio CflSurfaceFactor { get; init; }
 
+    /// <summary>Factor on α for the flow along the ditches.</summary>
+    public required Ratio CflChannelFactor { get; init; }
+
     public required int MinSubsteps { get; init; }
 
     /// <summary>Substeps between two passes that choose the chunks to compute.</summary>

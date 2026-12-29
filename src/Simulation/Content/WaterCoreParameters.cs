@@ -8,6 +8,7 @@ namespace TheGrass.Simulation.Content;
 /// <param name="ReadDelaySteps">Steps the view lags behind the solver (R).</param>
 /// <param name="CflAlpha">Courant number of the solver (α).</param>
 /// <param name="CflSurfaceFactor">Factor on α for the surface flow.</param>
+/// <param name="CflChannelFactor">Factor on α for the flow along the ditches.</param>
 /// <param name="DiffusionTheta">Weight of the de Almeida diffusion on the surface flow (θ).</param>
 /// <param name="MinFlowDepthMetres">A face with a sheet no deeper than this carries no flow.</param>
 /// <param name="ActivationPeriodSubsteps">Substeps between two activation passes.</param>
@@ -19,6 +20,7 @@ public sealed record WaterCoreParameters(
     int ReadDelaySteps,
     Ratio CflAlpha,
     Ratio CflSurfaceFactor,
+    Ratio CflChannelFactor,
     Ratio DiffusionTheta,
     Ratio MinFlowDepthMetres,
     int ActivationPeriodSubsteps,
@@ -33,6 +35,7 @@ public sealed record WaterCoreParameters(
         writer.WriteInteger(ReadDelaySteps);
         WriteRatio(writer, CflAlpha);
         WriteRatio(writer, CflSurfaceFactor);
+        WriteRatio(writer, CflChannelFactor);
         WriteRatio(writer, DiffusionTheta);
         WriteRatio(writer, MinFlowDepthMetres);
         writer.WriteInteger(ActivationPeriodSubsteps);

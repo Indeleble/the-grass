@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
@@ -56,11 +57,35 @@ public sealed class ChannelSubstepTests
         Assert.Equal(1, summary.At(new TerrainChunk(1)).MaxChannelDepthTenthsOfMillimetre);
     }
 
-    // ceil(60 s × √(9.81 × h) / (0.85 × L)), without the factor of the surface.
+    // The same film once its chunk is no longer computed: it is still in the ditch.
+    [Fact]
+    public void Summary_OfADitchLeftOut_StillReadsIt()
+    {
+        using var canal = new ChannelTestSolver(Small, (_, _) => 10, (x, z) => x == 4 && z == 1 ? 0.000025 : 0);
+        canal.Step(1, Ditch(canal, canal.East(3, 1), widthCm: 50));
+
+        var summary = canal.Step(1);
+
+        Assert.Empty(canal.Solver.ActiveChunkList());
+        Assert.Equal(1, summary.At(new TerrainChunk(1)).MaxChannelDepthTenthsOfMillimetre);
+    }
+
+    // 0.1 L in a ditch of 2 m²: 0.05 mm, which would read as dry if rounded down.
+    [Fact]
+    public void Summary_OfLessThanAUnitInTheDitch_RoundsUp()
+    {
+        using var canal = new ChannelTestSolver(Small, (_, _) => 10, (x, z) => x == 1 && z == 1 ? 0.000025 : 0);
+
+        var summary = canal.Step(1, Ditch(canal, canal.East(1, 1)));
+
+        Assert.Equal(1, summary.At(new TerrainChunk(0)).MaxChannelDepthTenthsOfMillimetre);
+    }
+
+    // ceil(60 s × √(9.81 × h) / (0.85 × 0.8 × L)): the factor of the channel, not that of the surface.
     [Theory]
-    [InlineData(1_000, 5_000, FaceCm, 111)]
-    [InlineData(2_500, 10_000, FaceCm, 157)]
-    [InlineData(1_000, 5_000, 200, 79)]
+    [InlineData(1_000, 5_000, FaceCm, 139)]
+    [InlineData(2_500, 10_000, FaceCm, 197)]
+    [InlineData(1_000, 5_000, 200, 98)]
     // The river deeper than the ditch: the surface rules, as without ditches.
     [InlineData(10_000, 5_000, FaceCm, 158)]
     // Without a channel face there is no N₂, whatever a summary of R steps before says.
@@ -83,9 +108,26 @@ public sealed class ChannelSubstepTests
         var channel = new ChannelFace(50, 3_000, FaceCm, 1_000, false);
 
         Assert.Equal(50, Substeps(water, new WaterStepInput()));
-        Assert.Equal(111, Substeps(water, new WaterStepInput { ChannelEdits = [new(face, channel)] }));
-        Assert.Equal(111, Substeps(water, new WaterStepInput()));
+        Assert.Equal(139, Substeps(water, new WaterStepInput { ChannelEdits = [new(face, channel)] }));
+        Assert.Equal(139, Substeps(water, new WaterStepInput()));
         Assert.Equal(50, Substeps(water, new WaterStepInput { ChannelEdits = [ChannelEdit.Removal(face)] }));
+    }
+
+    // The second edit is beyond the map: the solver refuses the whole step, and the first one is not put either.
+    [Fact]
+    public void ARejectedStep_LeavesTheTableAsItWas()
+    {
+        using var solver = NewSolver();
+        var water = Simulation(solver, Summary(1_000, 5_000, Small.ChunkCount));
+        var channel = new ChannelFace(50, 3_000, FaceCm, 1_000, false);
+        var refused = new WaterStepInput
+        {
+            ChannelEdits = [new(new FaceIndex(18), channel), new(new FaceIndex(Small.FaceCount), channel)],
+        };
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => water.BeginStep(refused));
+
+        Assert.Equal(50, Substeps(water, new WaterStepInput()));
     }
 
     // Of two lengths the shorter one rules, and the longer one again once it goes.
@@ -99,9 +141,9 @@ public sealed class ChannelSubstepTests
 
         var both = new WaterStepInput { ChannelEdits = [new(new FaceIndex(18), longer), new(new FaceIndex(20), shorter)] };
 
-        Assert.Equal(111, Substeps(water, both));
+        Assert.Equal(139, Substeps(water, both));
         Assert.Equal(
-            79, Substeps(water, new WaterStepInput { ChannelEdits = [ChannelEdit.Removal(new FaceIndex(20))] }));
+            98, Substeps(water, new WaterStepInput { ChannelEdits = [ChannelEdit.Removal(new FaceIndex(20))] }));
     }
 
     [Fact]
@@ -138,6 +180,23 @@ public sealed class ChannelSubstepTests
 
         Assert.Equal(5_000, read.At(new TerrainChunk(3)).MaxChannelDepthTenthsOfMillimetre);
         Assert.Equal(bytes, Saved(read));
+    }
+
+    // The marker of the depths with every depth at 0: it would not be read back as the same bytes.
+    [Fact]
+    public void Summary_MarkedWithoutAnyChannelDepth_IsRefused()
+    {
+        const int header = sizeof(long) + sizeof(long) + sizeof(int);
+        const int chunkBytes = 24;
+        var bytes = Saved(Summary(1_000, 5_000, Small.ChunkCount));
+        for (var chunk = 0; chunk < Small.ChunkCount; chunk++)
+        {
+            bytes.AsSpan(header + (chunk * chunkBytes) + chunkBytes - sizeof(int), sizeof(int)).Clear();
+        }
+
+        var error = Assert.Throws<InvalidDataException>(() => Read(bytes));
+
+        Assert.Contains("channel depth", error.Message, StringComparison.Ordinal);
     }
 
     // Through the hash and the save, with the pending summaries and the published one.
@@ -198,8 +257,8 @@ public sealed class ChannelSubstepTests
     }
 
     // A ditch 1 m wide with 1 m of water, falling 0.001 as that of obras 009, shut at both ends and with no other
-    // water: N₂ rules, and no wave crosses a face in a substep. Only the first 30 steps: with the factor of D4 the
-    // swing of a shut ditch grows to a Courant number of 1.1 after about an hour (see the story).
+    // water: N₂ rules, no wave crosses a face in a substep and nothing spills. For 2 h, as without the factor of the
+    // channel the swing takes about an hour to pass a Courant number of 1, and then throws water onto the field.
     [Fact]
     public void ADeepDitchAsTheDeepestWater_KeepsTheCourantNumberUnderOne()
     {
@@ -214,7 +273,8 @@ public sealed class ChannelSubstepTests
         var summary = canal.Step(200, ChannelTestSolver.Edits(faces.Select(face => canal.Channel(
             face, (canal.FaceGround(face) / (double)ChannelTestSolver.ElevationPerMetre) - 1.2, 100, FaceCm))));
         var worst = 0.0;
-        for (var step = 0; step < 30; step++)
+        var spilt = 0L;
+        for (var step = 0; step < 120; step++)
         {
             var substeps = WaterSubstepPlanner.Plan(summary, canal.Parameters, FaceCm);
             Assert.True(substeps > WaterSubstepPlanner.Plan(summary, canal.Parameters));
@@ -228,10 +288,18 @@ public sealed class ChannelSubstepTests
             }
 
             summary = canal.Solver.WaitSummary(1_000 + step);
+            spilt = Math.Max(spilt, OutsideTheDitches(canal));
         }
 
         Assert.InRange(worst, 0.5, 1.0);
+        Assert.Equal(0, spilt);
+        Assert.Equal(canal.InitialTotal, canal.Total);
     }
+
+    private static long OutsideTheDitches(ChannelTestSolver canal) => Enumerable.Range(0, canal.Shape.CellCount)
+        .Select(cell => new CellIndex(cell))
+        .Where(cell => !canal.Solver.Ditches.TryGet(cell, out _))
+        .Sum(cell => (long)canal.Solver.Current.WaterAt(cell));
 
     // (|u| + √(g h)) · dt / L of a face with channel, its flow being per metre of width.
     private static double Courant(ChannelTestSolver canal, FaceIndex face, double depth, int substeps)
