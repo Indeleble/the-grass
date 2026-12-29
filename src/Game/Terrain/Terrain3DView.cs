@@ -82,6 +82,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _greeneryLook = look;
     }
 
+    public IDugFieldTarget Ditches => throw new NotImplementedException();
+
     public void Build(TerrainBuildSource source)
     {
         ArgumentNullException.ThrowIfNull(source);

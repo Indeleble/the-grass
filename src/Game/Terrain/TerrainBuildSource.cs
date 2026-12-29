@@ -17,6 +17,9 @@ public sealed record TerrainBuildSource(TerrainHeightLayout Layout, MirrorLayer<
 
     /// <summary>How what has been dug is drawn; without it the view keeps no tiles of it.</summary>
     public TerrainDugSource? Dug { get; init; }
+
+    /// <summary>How the irrigation ditches are drawn; without it the view keeps no tiles of them.</summary>
+    public TerrainDitchSource? Ditches { get; init; }
 }
 
 /// <summary>What the ground needs to draw what has been dug, from data/game/terrain_view/ (suavizado 006).</summary>
@@ -37,6 +40,16 @@ public sealed record TerrainDugSource(
             view.RayStepsMax,
             new PaintColour(colour.Red, colour.Green, colour.Blue));
     }
+}
+
+/// <summary>What the ground needs to draw the irrigation ditches, from data/game/terrain_view/ (story obras-hidraulicas 017d).</summary>
+/// <param name="TilesResidentMax">Most tiles kept on the graphics card at once: the layers of the array.</param>
+/// <param name="Field">The sizes of the field, the same the <see cref="DitchField"/> is made with.</param>
+/// <param name="RayStepsMax">Most steps one pixel takes down to the bank or the bottom.</param>
+/// <param name="RayAdvanceMaxMm">Most one such step advances.</param>
+public sealed record TerrainDitchSource(int TilesResidentMax, DugFieldSettings Field, int RayStepsMax, int RayAdvanceMaxMm)
+{
+    public static TerrainDitchSource From(DitchView view) => throw new System.NotImplementedException();
 }
 
 /// <summary>What the road field of the ground needs, from data/game/terrain_view/ (story 023b).</summary>

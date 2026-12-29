@@ -1,11 +1,11 @@
 # Historia 017d: Las teselas de la acequia llegan a la tarjeta
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1130-teselas-gpu
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1116: partida de la [017](historia-017-ver-la-acequia-y-su-agua.md))
 
@@ -48,7 +48,8 @@ Nada: es presentación.
 
 ## Evidencias
 **Exigido**: tests en verde y capturas iguales.
-**Fallo inicial**: (lo rellena /dev-story, con la aserción que falla)
+**Fallo inicial**: `dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~Presentation.Tests.Terrain"`, con firmas:
+- `ADitchSource_TakesTheFieldAndTheCapsFromTheDataOfTheDitches`: `System.NotImplementedException` en `TerrainDitchSource.From`. 30 pasan, 1 falla.
 **Verde final** (lo rellena /dev-story):
 **Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
 
