@@ -35,6 +35,9 @@ vec2 level_and_depth(ivec2 cell) {
 // What has been dug with a shape (suavizado 007b): the terrain carves it from the same field.
 #include "res://Terrain/dug_field.gdshaderinc"
 
+// A technical tolerance: ground of the cells this little under the bottom of a shape is that bottom.
+const float DUG_BED_SLACK_M = 0.05;
+
 // The level around a point from the wet cells only, the nearest weighing most, so that it reaches past the staircase of the
 // cells to the drawn edge. y is 0 where no cell around is wet.
 vec2 wet_level(vec2 xz) {
@@ -108,13 +111,17 @@ void fragment() {
 	float depth = depth_at(world_xz);
 	// Where something is dug, the ground drawn is not that of the cells: there is water wherever the level around lies over
 	// the drawn bank or bottom, also over a cell that was not dug. Past the drawn edge the bank rises over it, and the
-	// ground, which writes its depth, hides the sheet. The greatest of the two, so a river bed lower than a shape near it
-	// keeps its own depth.
+	// ground, which writes its depth, hides the sheet.
 	vec4 field = dug_field(world_xz);
 	if (dug_reaches(field)) {
 		vec2 level = wet_level(world_xz);
 		if (level.y > 0.0) {
-			depth = max(depth, level.x - dug_height(field));
+			float drawn = level.x - dug_height(field);
+			// Inside the drawn edge the depth is that over the drawn ground, or the steps of the cells would show in its colour.
+			// Not where the cells stand lower than the bottom of the shape, as a river bed does, nor outside the edge, where the
+			// land may be flooded: there the greatest of the two.
+			bool is_drawn_ground = field.x <= 0.0 && level.x - depth >= field.y - DUG_BED_SLACK_M;
+			depth = is_drawn_ground ? drawn : max(depth, drawn);
 		}
 	}
 	if (depth < drawn_min_depth_m) {
