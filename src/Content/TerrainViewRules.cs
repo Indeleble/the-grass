@@ -12,10 +12,10 @@ namespace TheGrass.Content;
 /// </summary>
 internal sealed class TerrainViewRules : ICrossValidator
 {
-    public string Id => "terrain_view.rules";
-
     private static readonly string[] FieldCellKeys =
         ["road_field_cell_mm", "dug_field_cell_mm", DitchView.FieldCellKey];
+
+    public string Id => "terrain_view.rules";
 
     public IReadOnlyList<string> Reads => [TerrainViewBinding.Name, SubstrateBinding.Name, WaterCoreBinding.Name];
 
