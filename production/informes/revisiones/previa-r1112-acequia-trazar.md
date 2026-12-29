@@ -1,14 +1,30 @@
 # Revisión previa: sesion/r1112-acequia-trazar (obras-hidraulicas 005)
 
-> **Fecha**: 2026-12-29 · **Revisor**: sesión r1114-revision-trazar (solo lectura, Opus) · **Diff**: `main...sesion/r1112-acequia-trazar` (`60b7042a6`..`8889ea2ea`, 5 commits, 5 archivos de producción)
+> **Fecha**: 2026-12-29 · **Revisor**: sesión r1114-revision-trazar (solo lectura, Opus) · **Diff**: `main...sesion/r1112-acequia-trazar` (`60b7042a6`..`8889ea2ea`, 5 commits, 5 archivos de producción) · **Repaso**: `8889ea2ea`..`2ae9b783c` (3 commits)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
 
-El comando, su codec, los rechazos pedidos por la ficha y la obra al instante funcionan. Lo que falla es lo que el manejador no mira de las celdas: obras de terraformación pendientes, muros y edificios. Nada de esto se da aún en la partida, porque el comando no se monta hasta la 006.
+Los cinco hallazgos de la primera ronda están arreglados y el código queda limpio. Falta un arreglo de texto en la ficha 014, que el arreglo del muro ha dejado contradictoria (hallazgo 6).
 
-## Hallazgos
+## Repaso de los arreglos
+| Hallazgo | Resultado |
+|---|---|
+| 1 (serio, encargo sin terminar) | Cerrado: `ditch_face_under_works`. `IsOverlapped` sin camino equivale a «hay un encargo sin terminar en la celda», también el de una pasarela o uno en cierre; el cancelado no cuenta (con test) |
+| 2 (medio, muro) | Cerrado: `ditch_face_in_wall` si la cota efectiva pasa de la del suelo; tests con 1 y 3 celdas, y al lado del muro se acepta |
+| 3 (menor, edificio) | Cerrado: `ditch_face_occupied`. Un canal marca `ChannelCell`, no `NoBuilding`, así que una acequia vecina no se rechaza por error |
+| 4 (menor, altura de un punto) | Cerrado: `ditch_fixed_beds_unsupported` |
+| 5 (menor, ficha) | Cerrado: `comprobar-historia.ps1 -Rama` pasa |
+
+6. **[MENOR, ficha 014, ABIERTO] El evaluador del plano no podrá usar `DitchFaceUse` tal como está escrita la 014.**
+   - **Dónde**: `DitchFaceUse.cs`, `WhyOccupied(CellIndex)`, lee ahora `Effective`; `CaptureTerrainReader.cs:33` lanza ahí `NotSupportedException`. El primer criterio de la 014 solo añade `TryGetChannel` y dice que «lo demás sigue lanzando».
+   - **Escenario**: hecha la 014 al pie de la letra, evaluar cualquier trazo con una cara libre lanza la excepción. Hoy no pasa: nadie construye `DitchFaceUse` sobre la captura.
+   - **Arreglo** (solo texto, en `historia-014-evaluador-del-plano-de-acequias.md`): la captura guarda también el alzado de los obstáculos y `CaptureTerrainReader.Effective` lo da, con su test antes; y el criterio de «mismo motivo» suma edificio, encargo sin terminar y muro. Caben en los cuatro archivos que ya lista. Vale la vía corta.
+
+Los tests nuevos van antes que la implementación (`f12b23265`, `8c38f9f12`). El repaso es de lectura: no se han ejecutado tests; el verde es el que cita la ficha.
+
+## Hallazgos de la primera ronda (cerrados)
 1. **[SERIO] Una acequia sobre una obra de terraformación sin terminar la deja parada para siempre.**
    - **Dónde**: `DitchFaceUse.cs:20-30` y `BuildDitchHandler.cs:44-69`: nadie pregunta por los encargos.
    - **Escenario**: en pausa, el jugador confirma una zanja y traza una acequia que la cruza; o la zanja lleva varios pasos en marcha o espera bajo agua. La acequia se acepta y bloquea las columnas. Desde entonces `ApplySegmentHandler.cs:29-35` rechaza el tramo (`CellBlocked`) y `ValidationModeExecutor.cs` lo reenvía en cada paso. El encargo no termina y la acequia aún no se puede demoler.
@@ -30,17 +46,19 @@ El comando, su codec, los rechazos pedidos por la ficha y la obra al instante fu
 5. **[MENOR, ficha] Falta `## Revisión de código`**, y `comprobar-historia.ps1 -Rama` falla por ello. De paso, el criterio de los 5 mm dice que `TerrainEditor` «hoy solo exige `LengthMm > 0`»; desde `1f09947cf` ya exige el mínimo, y el rechazo del manejador solo aporta el motivo concreto.
 
 ## Filtro sin modelo
+- **Repaso** (`2ae9b783c`): `comprobar-historia.ps1 -Rama`, `comprobar-deuda.ps1 -Rama` y `git diff --check`, sin avisos. `comprobar-premisas.ps1` no se ha repetido. La ficha sigue sin mencionar `comprobar-antes-de-revisar.ps1`.
+- Lo que sigue es de la primera ronda.
 - `comprobar-premisas.ps1` sobre `HydraulicWorks` de la rama, `comprobar-deuda.ps1 -Rama` y `git diff --check`: sin hallazgos.
 - `comprobar-historia.ps1 -Rama`: falla por el hallazgo 5.
 - Batería no repetida: la cita la ficha. `comprobar-antes-de-revisar.ps1` no se ha pasado (compila la solución) y la ficha no lo menciona: que lo pase la sesión de arreglo.
 
-## Criterios contra tests
+## Criterios contra tests (tras los arreglos)
 | Criterio | Resultado |
 |---|---|
 | Comando y codec | Cumple |
-| Resolución y rechazos | Cumple lo escrito en la ficha; CA-07 queda a medias (hallazgo 3) |
+| Resolución y rechazos | Cumple, con CA-07 entero |
 | Trazo sin caras, pendiente negativa | Cumple |
-| Soleras fijadas | A medias: por `Pins` sí, por altura de un punto no (hallazgo 4) |
+| Soleras fijadas | Cumple, por `Pins` y por altura de un punto |
 | Obra al instante, todo o nada | Cumple |
 | CA-33 y CA-42 (parte del comando) | Cumple |
 | Cara de menos de 5 mm | Cumple |
@@ -53,7 +71,7 @@ El comando, su codec, los rechazos pedidos por la ficha y la obra al instante fu
 - **Caminos de tierra**: cubre los que tienen encargo, los empezados y los llanos recién confirmados.
 - **Desbordamientos**: radio y solera en `Int128`, y arcos fuera de rango rechazados.
 
-## Pruebas del revisor
+## Pruebas del revisor (primera ronda)
 Programa desechable fuera del repo contra las DLL de Debug de la rama: un control y seis variantes. Del hallazgo 1 se ha ejecutado que la acequia se acepta y que después el editor rechaza excavar la columna; el reenvío en cada paso sale de leer el código.
 
 ## Lo que queda apuntado y no se puede hacer aquí
