@@ -32,6 +32,9 @@ El suelo desnudo en pendiente pierde materia orgánica con la lluvia y se deposi
 ### 3. Especies nuevas (2026-12-30): **a, b y c**
 Ejemplares viejos escondidos primero, las aves cuando haya fauna y las ruinas como sorpresa. La idea de clonar desde material genético queda como posible vía posterior.
 
+### 4. Retención de agua del suelo (2026-12-30): **b**, adelantarlo
+La materia orgánica sube un poco la retención de agua.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
