@@ -1,7 +1,7 @@
 # Historia 006: El terreno talla la zanja por píxel
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: M-L
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado; nota del 2026-12-28)
 > **Spike**: `prototypes/spike-suavizado-terrain3d/INFORME.md`, fila 6 (`godot/shaders/terrain_game.gdshader`).
@@ -23,3 +23,9 @@
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DugFieldUploadPumpTests" -m:1`, con la bomba en firmas): 7 de 7 fallan.
+- `UploadFrame_WithMoreTilesThanTheCap_UploadsTheCapAndTheRestLater`: `System.NotImplementedException : The method or operation is not implemented.`
+- `Constructor_WithoutChunksOrCap_IsRejected(chunkCount: 16, tilesPerFrameMax: 0)`: `Expected: typeof(System.ArgumentOutOfRangeException) Actual: typeof(System.NotImplementedException)`
+
