@@ -60,4 +60,4 @@ Es admisible integrar sin la 010 y no hace falta nada ahora.
 
 ## Queda apuntado (no se puede cerrar en la rama)
 - Coste ≤ 5 % (ADR-0020, criterio 1): medida en reposo, pendiente en la ficha. El soak lo pasa la principal.
-- Para la principal: escribir en la 012 que la lámina ocupa lado − ancho y que hay dos restos, y proponer la misma línea para `agua-nucleo.md` §6 (aprobado).
+- Para la principal: escribir en la 012 que la lámina ocupa lado − ancho y que hay dos restos, y proponer la misma línea para `agua-nucleo.md` §6.
