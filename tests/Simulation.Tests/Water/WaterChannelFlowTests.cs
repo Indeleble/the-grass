@@ -1,0 +1,238 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Tests.Guardado;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+using static TheGrass.Simulation.Tests.Water.WaterProcessesTests;
+
+namespace TheGrass.Simulation.Tests.Water;
+
+/// <summary>
+/// The flow and remainder of the faces with channel as state of the water (obras hidráulicas 008; ADR-0020 D9).
+/// </summary>
+public sealed class WaterChannelFlowTests
+{
+    private const int StormStep = 2;
+    private static readonly GridShape Shape = new(8, 8, 4);
+    private static readonly FaceIndex Face = new(9);
+
+    // The section main wrote (commit c98ffcc26) after 5 steps of the test valley with the storm at step 2,
+    // and the hash of that world.
+    private const int FixtureSteps = 5;
+    private const ulong FixtureHash = 6793498983546075888;
+    private const string FixtureGzip =
+        "H4sIAAAAAAACCmNjgAAHIFYBYhYcGCaXzsjAkAnF2UCcB8UsSPLZUJwDxcjy2VC9OVA6C4gzkORB4rlQ8VQgjgbiCCR5kFw+VE8M"
+        + "EDsDsQKSfAFUP0g+HCrHgOYHXP5rgChVuHH6kp3nqnWyMPaWD2B2gl7lFDvZ59ogEw+k3/hqB6QFGKgHQObveyxx5R+aOMgN+66m"
+        + "+T/CYy/YnemzNsiiqUF2c8Pku+/s/k/O5AayH1hzfrSLXaqlCmKXcP6zm3f6nCVIjfKdj3bJYlHiIEPzHH7a5d+RBJn5wPzeH7u1"
+        + "OVOYQOa7q/2ws2Rv5gM7egKr/d7vjpIgvRcubrLL4LIXAbIXfKhmt2cOf8UKdc8+IP0BpEbdk9e+rklFBIvfYe7EBRb8dfllZ+3W"
+        + "yQVyz8Xwn3Z5U96B7FV4J85k7/G0TxFkfgc70J2PWaxBZn4WZLL3NtWWALnB+hq3vWqVow1IvRX/bzunlv9KIHG7yyL2/ptaQeHQ"
+        + "cOn6R7v8a/Eg9QqT4qTteb1kedHD+fV8aftX3lEsZMTvgU6tP3bnPy7lB7l/yo3vdrOvrDYEZT2uUn57A4EUHpAbJOcy259TMALb"
+        + "VW4tYP/4YY8VSK/bBS77cyoaQiB/+bvx27PcMRQE6VXyl7a3P6kkB1KfofzfLrhrJTtI/P8vJXv5Q70W6GF48aGa/Q6WCdJkuL9h"
+        + "91c2+221u4VB7G9/X9vtOC2pB7KLf52QPa93FDg8f4p+s+PtBSefB6uPy9rfMMrRBbmt8hSvfXh1pznI/bPPy9rb3nsIShsO827J"
+        + "2EdJdIPi68EceXH7W+e8QGGr4KOtaS8eMM0I3Q2W2wztOVUNLMjIUwtS9nHZ60vsUQZJKB9dY5f5N4UTZK+RtqT97Sea9iB2+I2H"
+        + "dnbZocYgNVP2KtsvDV4GYj9YvpTJPrX8gALIbQemadoHCGRqg8TvXhGzL5gSDFLTYFihaV+pXwkKhweH1TTtfdrLTNDTQJmJnf39"
+        + "rU958LgTOf+C875TBzjvNxwU5rUPWF1viZanFMzyZOybb/eg26VwfJma/YdURjP0NPDjiKF92J5gCXQ35OXZ2d/0SUJ3G7JdyGyM"
+        + "MkqsB+xOcFk0PR9cFpGax2lWfh6GuI0gYIZiWJ3BCnTtE2hpC6K4vZgY+kGG8qKKdQJpfzSxAiBdzwUR44OKwUAElOmCVD/B6Bsg"
+        + "e5Hs/OfJxDAfSG/lQRVbDaTdeFHFeoB0JydEjBcqhm7nQqhlrEh2RgPxJyTzfwL1xYDkeDHFONDEooB0F9Sf/FAxdDsjcZSY00iK"
+        + "YkYmJCfPAOKv/AinSAKDtw5Ip/GiiiUC6as8qGKBQLoPycmSWKLmEyNS24jh////9aME+QQA1zIoAGkKAAA=";
+
+    [Fact]
+    public void ChannelFlow_IsReadBack()
+    {
+        var state = WithChannel(Face);
+
+        state.SetChannelFlow(Face, -2.5);
+        state.SetChannelRemainder(Face, 7);
+
+        Assert.Equal(-2.5, state.ChannelFlowAt(Face));
+        Assert.Equal(7, state.ChannelRemainderAt(Face));
+        Assert.Equal(0.0, state.FlowAt(Face));
+    }
+
+    [Fact]
+    public void NewState_HasNoChannels()
+    {
+        var state = new WaterState(Shape);
+
+        Assert.Equal(0, state.ChannelCount);
+        Assert.Equal(0.0, state.ChannelFlowAt(Face));
+    }
+
+    [Fact]
+    public void Channels_AreInFaceOrder_AndKeptWhenAddedAgain()
+    {
+        var state = WithChannel(new FaceIndex(30));
+        state.AddChannel(new FaceIndex(2));
+        state.AddChannel(new FaceIndex(11));
+        state.SetChannelFlow(new FaceIndex(11), 1);
+
+        state.AddChannel(new FaceIndex(11));
+
+        Assert.Equal(3, state.ChannelCount);
+        Assert.Equal([2, 11, 30], Enumerable.Range(0, 3).Select(at => state.ChannelFaceAt(at).Value));
+        Assert.Equal(1.0, state.ChannelFlowAt(new FaceIndex(11)));
+    }
+
+    [Fact]
+    public void RemovedRow_ForgetsItsFlow_AndANewOneStartsAtRest()
+    {
+        var state = WithChannel(Face);
+        state.SetChannelFlow(Face, 3);
+        state.SetChannelRemainder(Face, 5);
+
+        state.RemoveChannel(Face);
+        Assert.Equal(0, state.ChannelCount);
+        state.AddChannel(Face);
+
+        Assert.Equal(0.0, state.ChannelFlowAt(Face));
+        Assert.Equal(0, state.ChannelRemainderAt(Face));
+    }
+
+    [Fact]
+    public void FlowOfAFaceWithoutChannel_Throws() =>
+        Assert.Throws<InvalidOperationException>(() => new WaterState(Shape).SetChannelFlow(Face, 1));
+
+    [Theory]
+    [InlineData(-0.0)]
+    [InlineData(-1e-60)]
+    public void NegativeZero_IsKeptAsZero(double flow)
+    {
+        var state = WithChannel(Face);
+
+        state.SetChannelFlow(Face, flow);
+
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(state.ChannelFlowAt(Face)));
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(1e39)]
+    public void FlowThatDoesNotFit_Throws(double flow) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => WithChannel(Face).SetChannelFlow(Face, flow));
+
+    [Fact]
+    public void Solver_KeepsTheChannelFlowsWhileTheRowsExist()
+    {
+        using var solver = NewSolver();
+        var loaded = WithChannel(Face);
+        loaded.AddChannel(new FaceIndex(12));
+        loaded.SetChannelFlow(Face, 4);
+        loaded.SetChannelFlow(new FaceIndex(12), 5);
+        solver.Load(loaded);
+        var channel = new ChannelFace(50, 3_000, 200, 1_000, false);
+
+        // The first input after a load sends every channel again; the next removes one and adds another.
+        Step(solver, 1, new(Face, channel), new(new FaceIndex(12), channel));
+        var kept = solver.ExportState();
+        Step(solver, 2, ChannelEdit.Removal(Face), new(new FaceIndex(20), channel));
+        var edited = solver.ExportState();
+
+        Assert.Equal(4.0, kept.ChannelFlowAt(Face));
+        Assert.Equal(2, edited.ChannelCount);
+        Assert.Equal(0.0, edited.ChannelFlowAt(Face));
+        Assert.Equal(5.0, edited.ChannelFlowAt(new FaceIndex(12)));
+        Assert.Equal(0.0, edited.ChannelFlowAt(new FaceIndex(20)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(50)]
+    public void SaveAndLoad_GiveTheSameHashAndFlows(int channels)
+    {
+        using var saved = Scripted();
+        saved.Run(FixtureSteps);
+        SetChannels(saved, channels);
+
+        using var loaded = Scripted();
+        loaded.Load(SavableStateRoundTrip.Exported(saved.Water.State), saved.CompletedSteps);
+
+        Assert.Equal(saved.Hash(), loaded.Hash());
+        Assert.Equal(
+            SavableStateRoundTrip.Exported(saved.Water.State), SavableStateRoundTrip.Exported(loaded.Water.State));
+    }
+
+    [Fact]
+    public void Hash_ChangesWithAChannelAndWithTheBitsOfItsFlow()
+    {
+        using var world = Scripted();
+        world.Run(FixtureSteps);
+        var dry = world.Hash();
+
+        SetChannels(world, 1);
+        var still = SavableStateRoundTrip.Exported(world.Water.State);
+        Assert.NotEqual(dry, world.Hash());
+
+        using var other = Scripted();
+        other.Run(FixtureSteps);
+        SetChannels(other, 1, flowOffset: 0.5);
+
+        Assert.NotEqual(still, SavableStateRoundTrip.Exported(other.Water.State));
+        Assert.NotEqual(world.Hash(), other.Hash());
+    }
+
+    [Fact]
+    public void SaveWithoutChannels_OfMain_LoadsWithTheSameHash()
+    {
+        using var packed = new MemoryStream(Convert.FromBase64String(FixtureGzip));
+        using var gzip = new GZipStream(packed, CompressionMode.Decompress);
+        using var section = new MemoryStream();
+        gzip.CopyTo(section);
+        using var loaded = Scripted();
+
+        loaded.Load(section.ToArray(), FixtureSteps);
+
+        Assert.Equal(FixtureHash, loaded.Hash());
+        Assert.Equal(section.ToArray(), SavableStateRoundTrip.Exported(loaded.Water.State));
+    }
+
+    // Through the snapshot, as the solver is who holds the state.
+    private static void SetChannels(TestWorld world, int count, double flowOffset = 0)
+    {
+        if (count == 0)
+        {
+            return;
+        }
+
+        var snapshot = world.Simulation.Export();
+        for (var i = count - 1; i >= 0; i--)
+        {
+            var face = new FaceIndex(i * 2);
+            snapshot.State.AddChannel(face);
+            snapshot.State.SetChannelFlow(face, (i * 0.25) + flowOffset);
+            snapshot.State.SetChannelRemainder(face, i - 25);
+        }
+
+        world.Simulation.Load(snapshot);
+    }
+
+    private static TestWorld Scripted() => new(stormStep: StormStep);
+
+    private static WaterState WithChannel(FaceIndex face)
+    {
+        var state = new WaterState(Shape);
+        state.AddChannel(face);
+
+        return state;
+    }
+
+    private static CpuWaterSolver NewSolver()
+    {
+        var bed = new Elevation[Shape.CellCount];
+        Array.Fill(bed, new Elevation(100_000));
+
+        return new CpuWaterSolver(Shape, bed, WaterTestValley.Parameters, WaterTestValley.Runner);
+    }
+
+    private static void Step(CpuWaterSolver solver, long step, params ChannelEdit[] edits)
+    {
+        solver.BeginStep(step, new WaterStepInput { ChannelEdits = edits }, 1);
+        solver.Advance(1);
+    }
+}

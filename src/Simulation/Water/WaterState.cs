@@ -159,6 +159,33 @@ public sealed class WaterState
         }
     }
 
+    // Firmas para el rojo de la historia 008.
+#pragma warning disable CA1822
+    internal int ChannelCount => 0;
+
+    internal FaceIndex ChannelFaceAt(int position) => throw new NotImplementedException();
+
+    internal void AddChannel(FaceIndex face)
+    {
+    }
+
+    internal void RemoveChannel(FaceIndex face)
+    {
+    }
+
+    internal double ChannelFlowAt(FaceIndex face) => 0;
+
+    internal void SetChannelFlow(FaceIndex face, double flow)
+    {
+    }
+
+    internal int ChannelRemainderAt(FaceIndex face) => 0;
+
+    internal void SetChannelRemainder(FaceIndex face, int remainder)
+    {
+    }
+#pragma warning restore CA1822
+
     public int WaterAt(CellIndex cell)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, _water.Length, nameof(cell));

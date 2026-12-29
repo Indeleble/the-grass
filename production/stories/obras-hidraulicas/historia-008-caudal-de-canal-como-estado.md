@@ -1,11 +1,11 @@
 # Historia 008: El caudal de canal como estado del agua (hash y guardado)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH1
-> **Estado**: Lista (tras 002)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1105-acequia-agua
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r685: creada)
 
@@ -52,7 +52,11 @@ Sin canales, nada (punto del día 1 12:00).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con las firmas vacías): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterChannelFlow"`, 9 de 17 fallan:
+- `ChannelFlow_IsReadBack`: `Assert.Equal() Failure: Values differ` (se lee 0).
+- `FlowThatDoesNotFit_Throws` y `FlowOfAFaceWithoutChannel_Throws`: `Assert.Throws() Failure: No exception was thrown`.
+- `Hash_ChangesWithAChannelAndWithTheBitsOfItsFlow`: `Assert.NotEqual() Failure: Values are equal`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
