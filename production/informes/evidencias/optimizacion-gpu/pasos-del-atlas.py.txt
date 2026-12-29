@@ -1,0 +1,21 @@
+import numpy as np
+from PIL import Image
+D='src/Game/.godot/m0/'
+for sun in ('29','5'):
+  for v in ('150_m_trenches','near_the_crossing','low'):
+    for w in ('steps','halvings'):
+      im=np.asarray(Image.open(f'{D}atlas_{w}_{sun}_{v}.png').convert('RGB')).astype(float)/255
+      for c in range(4):
+        q=im[(c//2)*360:(c//2)*360+360,(c%2)*360:(c%2)*360+360]
+        lo,hi=q.min(2),q.max(2); a=hi-lo
+        plain=a<0.02; tint=(a>0.5)&(a<0.62)
+        val=np.where(plain,lo,lo/np.maximum(1-a,.01))*50
+        ok=plain|tint
+        dug=ok&(val>0.5)&(val<44)
+        if c==3: note=f'unreadable {100*(~ok).mean():.1f}%'
+        else: note=f'unread {100*(~ok).mean():.1f}%'
+        x=np.round(val[dug])-1
+        drawn=ok&(val>0.5)
+        if not len(x): print(sun,v,w,'cascade',c+1,'no trench; drawn %.0f%%'%(100*drawn.mean()),note);continue
+        x.sort()
+        print(sun,v,w,'cascade',c+1,f'drawn {100*drawn.mean():.0f}% trench {100*dug.mean():.2f}% = {dug.mean()*2048*2048/1000:.0f}k texels, mean {x.mean():.1f} median {x[len(x)//2]:.0f} p95 {x[len(x)*95//100]:.0f} max {x[-1]:.0f} over0 {100*(x>0).mean():.0f}%',note)
