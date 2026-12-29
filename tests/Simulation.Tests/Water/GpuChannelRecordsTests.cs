@@ -117,6 +117,42 @@ public sealed class GpuChannelRecordsTests
         Assert.Equal(table.Select(pair => (new FaceIndex(pair.Key), pair.Value)), decoded);
     }
 
+    // Every record an edit can change is written again: the table that grew edit by edit is that built at once.
+    [Fact]
+    public void Records_After200EditsOfChannelsAndBed_AreThoseBuiltAtOnce()
+    {
+        var records = NewRecords();
+        var table = new SortedDictionary<int, ChannelFace>();
+        var bed = Enumerable.Repeat(new Elevation(BedUnits), Shape.CellCount).ToArray();
+        var random = new Random(12);
+        for (var i = 0; i < 200; i++)
+        {
+            var edit = RandomEdit(random, table);
+            if (edit.Channel is { } channel)
+            {
+                table[edit.Face.Value] = channel;
+            }
+            else
+            {
+                table.Remove(edit.Face.Value);
+            }
+
+            var dug = new BedElevationEdit(
+                new CellIndex(random.Next(Shape.CellCount)), new Elevation(BedUnits + random.Next(-500, 500)));
+            bed[dug.Cell.Value] = dug.Bed;
+            records.Apply([dug], [edit]);
+        }
+
+        var whole = new GpuChannelRecords(Shape, bed);
+        whole.Apply([], [.. table.Select(pair => new ChannelEdit(new FaceIndex(pair.Key), pair.Value))]);
+
+        Assert.All(Enumerable.Range(0, Shape.ChunkCount), chunk =>
+        {
+            Assert.Equal(whole.RecordsOf(chunk), records.RecordsOf(chunk));
+            Assert.Equal(whole.HeaderOf(chunk)[1..], records.HeaderOf(chunk)[1..]);
+        });
+    }
+
     // CA of the upload: only the touched chunk and those within 2 cells change.
     [Fact]
     public void AnIsolatedEdit_UploadsOnlyItsChunk()
