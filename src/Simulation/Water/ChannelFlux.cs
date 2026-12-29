@@ -34,20 +34,12 @@ internal static class ChannelFlux
         var width = channel.WidthCm / CmPerMetre;
         var sheetWidth = CellSideMetres - width;
         var sheetDepth = SurfaceFlux.DepthUnits(from, to);
-        var sill = Math.Min(from.Bed, to.Bed)
-            - (channel.BedUnits * WaterKernelCoefficients.UnitsPerElevationUnit);
-        var channelDepth = Math.Max(from.Surface, to.Surface) - sill;
+        var channelDepth = DepthOverTheBed(from, to, channel);
 
         var sheetFlows = !flux.IsFilm(sheetDepth);
         var channelFlows = !flux.IsFilm(channelDepth);
         var sheetFlow = sheetFlows ? flux.SheetFlow(from, to, sheet, sheetDepth) : 0;
-        var channelFlow = 0.0;
-        if (channelFlows)
-        {
-            var slope = (to.Surface - from.Surface) * WaterKernelCoefficients.UnitDepthMetres
-                / (channel.LengthCm / CmPerMetre);
-            channelFlow = flux.Inertial(inChannel.Flow, inChannel.Flow, channelDepth, slope);
-        }
+        var channelFlow = channelFlows ? AlongFlow(flux, from, to, channel, inChannel, channelDepth) : 0;
 
         // The quarter of the donor is for the two flows together.
         var discharge = (sheetFlow * sheetWidth) + (channelFlow * width);
@@ -64,6 +56,26 @@ internal static class ChannelFlux
         var channelMove = channelFlows ? Carry(flux, channelFlow, width, inChannel.Remainder) : default;
 
         return Capped(new ChannelledMove(sheetMove, channelMove), from, to);
+    }
+
+    // The section of the channel stands on its bed, under the elevation of the face.
+    private static long DepthOverTheBed(in FaceSide from, in FaceSide to, in ChannelFace channel)
+    {
+        var bed = Math.Min(from.Bed, to.Bed)
+            - (channel.BedUnits * WaterKernelCoefficients.UnitsPerElevationUnit);
+
+        return Math.Max(from.Surface, to.Surface) - bed;
+    }
+
+    // Its slope is over the share of the length of the stroke, not over the side of the cell.
+    private static double AlongFlow(
+        SurfaceFlux flux, in FaceSide from, in FaceSide to, in ChannelFace channel, in FaceMemory inChannel,
+        long depthUnits)
+    {
+        var slope = (to.Surface - from.Surface) * WaterKernelCoefficients.UnitDepthMetres
+            / (channel.LengthCm / CmPerMetre);
+
+        return flux.Inertial(inChannel.Flow, inChannel.Flow, depthUnits, slope);
     }
 
     private static FaceMove Carry(SurfaceFlux flux, double flow, double width, int remainder)
