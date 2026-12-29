@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Publication;
@@ -9,7 +10,7 @@ namespace TheGrass.Presentation.View;
 /// What the orders have done to each cell, to say whether a shape holds there at the height of its ground. The rule is
 /// that of <see cref="PublishedEarthworks.Excavations"/>.
 /// </summary>
-internal sealed class DugHistory
+internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> relief)
 {
     private readonly Dictionary<int, long> _lastCut = [];
     private readonly Dictionary<int, long> _lastFill = [];
@@ -47,15 +48,24 @@ internal sealed class DugHistory
     /// <returns>The last order that cut the cell; null if none has.</returns>
     public long? LastOrderOf(int cell) => _lastCut.TryGetValue(cell, out var order) ? order : null;
 
-    /// <summary>For a cell of the band of the shape.</summary>
-    public bool Holds(DugShape shape, int cell, int ground)
+    /// <summary>For a cell of the band of the shape. It depends on the ground of the cell and of the ones around it.</summary>
+    public bool Holds(DugShape shape, int cell)
     {
+        var ground = GroundAt(cell);
         if (ground == shape.BottomUnits)
         {
             return !IsVoided(shape, cell);
         }
 
-        return ground < shape.BottomUnits && HoldsBelow(shape, cell, ground);
+        return ground < shape.BottomUnits
+            && HoldsBelow(shape, cell, ground)
+            && (HasDug(shape, cell) || HoldsAtItsBottomBeside(shape, cell));
+    }
+
+    private int GroundAt(int cell)
+    {
+        var (column, row) = (cell % layout.WidthCells, cell / layout.WidthCells);
+        return relief.Chunk(layout.ChunkOf(column, row))[layout.IndexInChunk(column, row)];
     }
 
     // Another shape holds there at the height of the ground, and the cell was cut down to this one and not filled since.
@@ -74,6 +84,45 @@ internal sealed class DugHistory
         }
 
         return isStanding && isCutDown;
+    }
+
+    // The cells of an order do not say which of its shapes dug them: with a deeper one there, it may have been that one.
+    private bool HasDug(DugShape shape, int cell)
+    {
+        if (!HasCut(shape.Order, cell) || IsFilledSince(cell, shape.Order))
+        {
+            return false;
+        }
+
+        foreach (var other in NearOf(shape))
+        {
+            if (other.Order == shape.Order && other.BottomUnits < shape.BottomUnits && other.IsInBand(cell))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // An order is published from its confirmation on and does not dig a cell it finds deeper, so nothing in that cell
+    // says whether its works have come that far: the cells beside it do.
+    private bool HoldsAtItsBottomBeside(DugShape shape, int cell)
+    {
+        var (column, row) = (cell % layout.WidthCells, cell / layout.WidthCells);
+        for (var z = Math.Max(0, row - 1); z <= Math.Min(layout.HeightCells - 1, row + 1); z++)
+        {
+            for (var x = Math.Max(0, column - 1); x <= Math.Min(layout.WidthCells - 1, column + 1); x++)
+            {
+                var beside = (z * layout.WidthCells) + x;
+                if (shape.IsInBand(beside) && GroundAt(beside) == shape.BottomUnits && !IsVoided(shape, beside))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // Itself included.

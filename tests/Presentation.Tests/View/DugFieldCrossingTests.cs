@@ -259,7 +259,8 @@ public class DugFieldCrossingTests
             {
                 var (was, now) = (
                     (Distance(expected, x, z), BottomAt(expected, x, z)), (Distance(actual, x, z), BottomAt(actual, x, z)));
-                if (was != now)
+                // At the whole margin nothing is drawn, and the bottom is only a filling.
+                if (was != now && (was.Item1 < MarginMm || now.Item1 < MarginMm))
                 {
                     differences.Add($"({x}, {z}): {was} is now {now}");
                 }

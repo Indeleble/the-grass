@@ -10,8 +10,8 @@ namespace TheGrass.Presentation.View;
 /// <summary>
 /// The field of what has been dug, by tiles of one chunk. A shape holds in a cell while its ground is at the bottom of
 /// the shape; if the cell is among those a later order dug, the earlier shapes do not hold there. It also holds where a
-/// deeper shape does, if the cell had been cut down to it and has not been filled since: at a crossing both are drawn
-/// whole. It remakes a tile only when what holds near it changes.
+/// deeper shape does, if the cell had been cut down to it and has not been filled since, once its own works have come up
+/// to that cell: at a crossing both are drawn whole. It remakes a tile only when what holds near it changes.
 /// </summary>
 public sealed class DugField
 {
@@ -22,7 +22,7 @@ public sealed class DugField
     private readonly DugCells _cells;
     private readonly int _chunkSideMm;
     private readonly Dictionary<int, DugFieldTile> _tiles = [];
-    private readonly DugHistory _history = new();
+    private readonly DugHistory _history;
     private readonly HashSet<int> _changedGround = [];
     private readonly SortedSet<int> _stale = [];
     private ImmutableArray<PublishedExcavation> _taken = [];
@@ -34,6 +34,7 @@ public sealed class DugField
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.SampleMm, nameof(settings));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.MarginMm, nameof(settings));
         (_settings, _layout, _relief) = (settings, layout, relief);
+        _history = new DugHistory(layout, relief);
         _grid = new GridShape(layout.WidthCells, layout.HeightCells, layout.ChunkSideCells);
 
         // A universal unit conversion, not a design value.
@@ -182,20 +183,28 @@ public sealed class DugField
         {
             var cell = shape.Cells[i];
             var (column, row) = (cell % _layout.WidthCells, cell / _layout.WidthCells);
-            var chunk = _layout.ChunkOf(column, row);
-            if (onlyChunks is not null && !onlyChunks.Contains(chunk))
+            if (onlyChunks is not null && !IsInOrBeside(onlyChunks, column, row))
             {
                 continue;
             }
 
-            var ground = _relief.Chunk(chunk)[_layout.IndexInChunk(column, row)];
-            var holds = _history.Holds(shape, cell, ground);
+            var holds = _history.Holds(shape, cell);
             if (holds != shape.Holds[i])
             {
                 shape.Holds[i] = holds;
                 MarkAround(column, row);
             }
         }
+    }
+
+    // Whether a shape holds in a cell depends on the ground of the ones around it too.
+    private bool IsInOrBeside(HashSet<int> chunks, int column, int row)
+    {
+        var (west, east) = (Math.Max(0, column - 1), Math.Min(_layout.WidthCells - 1, column + 1));
+        var (north, south) = (Math.Max(0, row - 1), Math.Min(_layout.HeightCells - 1, row + 1));
+
+        return chunks.Contains(_layout.ChunkOf(west, north)) || chunks.Contains(_layout.ChunkOf(east, north))
+            || chunks.Contains(_layout.ChunkOf(west, south)) || chunks.Contains(_layout.ChunkOf(east, south));
     }
 
     private void MarkHeld(DugShape shape)
