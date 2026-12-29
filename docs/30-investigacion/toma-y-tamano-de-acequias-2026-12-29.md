@@ -201,3 +201,4 @@ Son 9 historias y 1 prototipo. 042 y 043 pueden ir en paralelo con el agua. La �
 
 ## Respuestas del usuario
 - **Pregunta 1 (2026-12-29):** sí. Coger agua del río exige una acequia de unos 0,5 m de hondo o una presa.
+- **Pregunta 2 (2026-12-29):** sí, botones «toma» desde la primera versión.
