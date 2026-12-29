@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
@@ -69,25 +70,33 @@ public sealed partial class Ditches : ISavableState
     }
 
     /// <summary>Resolves the faces of each ditch again and checks them against the canals of the grid.</summary>
-    /// <exception cref="InvalidDataException">The grid does not hold the canal of a ditch.</exception>
+    /// <exception cref="InvalidDataException">
+    /// The grid does not hold the canal of a ditch, two ditches share a face, or a ditch has no faces or a fixed bed
+    /// out of them.
+    /// </exception>
     public void RebuildDerived(ILoadContext context)
     {
         var shape = _terrain.Shape;
+        var taken = new TakenFaces();
         for (var row = 0; row < _ditches.Count; row++)
         {
             var id = _ditches.Ids[row];
-            var chain = ChainOf(id, _traced[row].Stroke, shape);
-            RequireCanals(id, chain, _types.Get(_typeIds[row]).WidthCm);
+            var chain = ChainOf(id, _traced[row].Stroke, shape, taken);
+            Require(FitIn(_traced[row].Pins, chain), id, "has a fixed bed beyond its last face");
+            RequireCanals(id, chain);
+            taken.Take(chain);
             _chains[row] = new(chain.Faces);
         }
     }
 
-    private static ChannelChain ChainOf(DitchId id, Stroke stroke, GridShape shape)
+    private static ChannelChain ChainOf(DitchId id, Stroke stroke, GridShape shape, IFaceReader taken)
     {
         try
         {
-            var chain = GridResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, AnyFace.Free);
-            Require(chain.Fault == ChannelFault.None, id, $"has a stroke that is no ditch ({chain.Fault})");
+            var chain = GridResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, taken);
+            var where = chain.FaultFace is { } face ? $" on face {face.Value}" : string.Empty;
+            Require(chain.Fault == ChannelFault.None, id, $"has a stroke that is no ditch ({chain.Fault}{where})");
+            Require(chain.Faces.Count > 0, id, "has a stroke that crosses no face");
 
             return chain;
         }
@@ -98,11 +107,14 @@ public sealed partial class Ditches : ISavableState
         }
     }
 
-    private void RequireCanals(DitchId id, ChannelChain chain, int widthCm)
+    // The width is not that of the type: the data of today rule what is dug from now on (ADR-0012 D12).
+    private void RequireCanals(DitchId id, ChannelChain chain)
     {
+        int? widthCm = null;
         foreach (var (face, lengthMm) in chain.Faces)
         {
             Require(_terrain.TryGetChannel(face, out var canal), id, $"has no canal on face {face.Value}");
+            widthCm ??= canal.WidthCm;
             Require(
                 canal.WidthCm == widthCm && canal.LengthMm == lengthMm,
                 id,
@@ -124,6 +136,7 @@ public sealed partial class Ditches : ISavableState
             }
 
             var state = (DitchState)reader.ReadByte();
+            Require(AreInOrder(pins), id, "has fixed beds out of order");
             Require(slope.Numerator >= 0 && Enum.IsDefined(state), id, "has a wrong slope or state");
 
             return new(stroke, slope, pins, state);
@@ -145,11 +158,20 @@ public sealed partial class Ditches : ISavableState
     private static InvalidDataException Corrupt(DitchId id, string problem, Exception? inner = null) =>
         new($"The ditches cannot be loaded: ditch {id.Value} {problem}.", inner);
 
-    // At a load the canals of each ditch are already in the grid, so no face can be in its way.
-    private sealed class AnyFace : IFaceReader
+    // At a load the grid already holds every canal, so only the ditches rebuilt before can be in the way.
+    private sealed class TakenFaces : IFaceReader
     {
-        public static readonly AnyFace Free = new();
+        // Only asked for a face, never walked: its order cannot reach the state.
+        private readonly HashSet<FaceIndex> _faces = [];
 
-        public FaceUse UseOf(FaceIndex face) => FaceUse.Free;
+        public FaceUse UseOf(FaceIndex face) => _faces.Contains(face) ? FaceUse.Channel : FaceUse.Free;
+
+        public void Take(ChannelChain chain)
+        {
+            foreach (var (face, _) in chain.Faces)
+            {
+                _faces.Add(face);
+            }
+        }
     }
 }

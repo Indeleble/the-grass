@@ -55,9 +55,11 @@ public sealed partial class Ditches : IDitchReader
     /// <param name="stroke">What was drawn.</param>
     /// <param name="typeId">The load integer of its type.</param>
     /// <param name="slope">Fall of the bed per metre of ditch; never negative.</param>
-    /// <param name="pins">Fixed beds; none in the MVP.</param>
-    /// <param name="chain">The faces the stroke resolves to; without a fault.</param>
-    /// <exception cref="ArgumentException">No such type, a negative slope or a chain with a fault.</exception>
+    /// <param name="pins">Fixed beds, in the order of the chain and one per face at most; none in the MVP.</param>
+    /// <param name="chain">The faces the stroke resolves to; at least one and without a fault.</param>
+    /// <exception cref="ArgumentException">
+    /// No such type, a negative slope, a chain with a fault or without faces, or fixed beds out of it or of order.
+    /// </exception>
     internal DitchId Add(
         Stroke stroke, int typeId, Ratio slope, IReadOnlyList<PinnedBed> pins, ChannelChain chain)
     {
@@ -75,10 +77,21 @@ public sealed partial class Ditches : IDitchReader
             throw new ArgumentException($"A chain with a fault ({chain.Fault}) is not a ditch.", nameof(chain));
         }
 
+        if (chain.Faces.Count == 0)
+        {
+            throw new ArgumentException("A stroke that crosses no face is not a ditch.", nameof(chain));
+        }
+
+        var ownPins = Copy(pins);
+        if (!AreInOrder(ownPins) || !FitIn(ownPins, chain))
+        {
+            throw new ArgumentException("The fixed beds are out of the chain or of its order.", nameof(pins));
+        }
+
         var id = _ditches.Add();
         var row = _ditches.Count - 1;
         _typeIds[row] = typeId;
-        _traced[row] = new(stroke, slope, Copy(pins), DitchState.Operational);
+        _traced[row] = new(stroke, slope, ownPins, DitchState.Operational);
         _chains[row] = new(chain.Faces);
 
         return id;
@@ -94,6 +107,27 @@ public sealed partial class Ditches : IDitchReader
 
         return copy;
     }
+
+    // One order alone, so that the same ditch always has the same hash.
+    private static bool AreInOrder(PinnedBed[] pins)
+    {
+        var previous = -1;
+        foreach (var pin in pins)
+        {
+            if (pin.Face <= previous)
+            {
+                return false;
+            }
+
+            previous = pin.Face;
+        }
+
+        return true;
+    }
+
+    /// <param name="pins">Already in order.</param>
+    private static bool FitIn(PinnedBed[] pins, ChannelChain chain) =>
+        pins.Length == 0 || pins[^1].Face < chain.Faces.Count;
 
     private int RowOf(DitchId id) =>
         _ditches.TryGetRow(id, out var row)
