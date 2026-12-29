@@ -12,6 +12,10 @@ namespace TheGrass.Presentation.View;
 /// </summary>
 internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> relief)
 {
+    /// <summary>How far from a cell the ground may say whether a shape holds in it.</summary>
+    // Not a design value: at a crossing of 10 degrees the points are this far from what the shallow one digs.
+    public const int ReachCells = 6;
+
     private readonly Dictionary<int, long> _lastCut = [];
     private readonly Dictionary<int, long> _lastFill = [];
     private readonly Dictionary<long, ImmutableArray<CellIndex>> _cutByOrder = [];
@@ -59,7 +63,7 @@ internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> re
 
         return ground < shape.BottomUnits
             && HoldsBelow(shape, cell, ground)
-            && (HasDug(shape, cell) || HoldsAtItsBottomBeside(shape, cell));
+            && (HasDug(shape, cell) || HasComeUpTo(shape, cell));
     }
 
     private int GroundAt(int cell)
@@ -106,23 +110,47 @@ internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> re
     }
 
     // An order is published from its confirmation on and does not dig a cell it finds deeper, so nothing in that cell
-    // says whether its works have come that far: the cells beside it do.
-    private bool HoldsAtItsBottomBeside(DugShape shape, int cell)
+    // says whether its works have come that far: the nearest cells of the band that it does have to dig do.
+    private bool HasComeUpTo(DugShape shape, int cell)
     {
-        var (column, row) = (cell % layout.WidthCells, cell / layout.WidthCells);
-        for (var z = Math.Max(0, row - 1); z <= Math.Min(layout.HeightCells - 1, row + 1); z++)
+        for (var away = 1; away <= ReachCells; away++)
         {
-            for (var x = Math.Max(0, column - 1); x <= Math.Min(layout.WidthCells - 1, column + 1); x++)
+            if (IsAtItsBottomAt(shape, cell, away) is { } hasCome)
             {
-                var beside = (z * layout.WidthCells) + x;
-                if (shape.IsInBand(beside) && GroundAt(beside) == shape.BottomUnits && !IsVoided(shape, beside))
-                {
-                    return true;
-                }
+                return hasCome;
             }
         }
 
         return false;
+    }
+
+    /// <returns>Null when the shape has nothing to dig in the cells that are so far away.</returns>
+    private bool? IsAtItsBottomAt(DugShape shape, int cell, int away)
+    {
+        var (column, row) = (cell % layout.WidthCells, cell / layout.WidthCells);
+        bool? isAtBottom = null;
+        for (var z = Math.Max(0, row - away); z <= Math.Min(layout.HeightCells - 1, row + away); z++)
+        {
+            // The rows between the first and the last have only their two ends that far.
+            var step = Math.Abs(z - row) == away ? 1 : 2 * away;
+            for (var x = column - away; x <= column + away; x += step)
+            {
+                var other = (z * layout.WidthCells) + x;
+                if (x < 0 || x >= layout.WidthCells || !shape.IsInBand(other) || GroundAt(other) < shape.BottomUnits)
+                {
+                    continue;
+                }
+
+                if (GroundAt(other) == shape.BottomUnits && !IsVoided(shape, other))
+                {
+                    return true;
+                }
+
+                isAtBottom = false;
+            }
+        }
+
+        return isAtBottom;
     }
 
     // Itself included.

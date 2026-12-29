@@ -25,7 +25,7 @@ public sealed class DugField
     private readonly DugHistory _history;
     private readonly HashSet<int> _changedGround = [];
     private readonly SortedSet<int> _stale = [];
-    private readonly List<DugOffer> _offers = [];
+    private readonly DugRuling _ruling;
     private ImmutableArray<PublishedExcavation> _taken = [];
     private Dictionary<(long Order, int Index), DugShape> _shapes = [];
 
@@ -46,6 +46,8 @@ public sealed class DugField
         {
             throw new ArgumentException($"A chunk of {_chunkSideMm} mm is not whole samples of {settings.SampleMm} mm.");
         }
+
+        _ruling = new DugRuling(SamplesPerSide, settings);
     }
 
     /// <summary>Takes what has been dug; the publisher shares the same array while nothing changes.</summary>
@@ -126,6 +128,9 @@ public sealed class DugField
         return changed;
     }
 
+    // With both edges.
+    private int SamplesPerSide => (_chunkSideMm / _settings.SampleMm) + 1;
+
     /// <summary>What has been dug, as last taken.</summary>
     internal ImmutableArray<PublishedExcavation> Taken => _taken;
 
@@ -184,7 +189,7 @@ public sealed class DugField
         {
             var cell = shape.Cells[i];
             var (column, row) = (cell % _layout.WidthCells, cell / _layout.WidthCells);
-            if (onlyChunks is not null && !IsInOrBeside(onlyChunks, column, row))
+            if (onlyChunks is not null && !IsInOrNear(onlyChunks, column, row))
             {
                 continue;
             }
@@ -198,11 +203,13 @@ public sealed class DugField
         }
     }
 
-    // Whether a shape holds in a cell depends on the ground of the ones around it too.
-    private bool IsInOrBeside(HashSet<int> chunks, int column, int row)
+    // Whether a shape holds in a cell depends on the ground of the ones around it too. Their square is no wider than a
+    // chunk, so its corners are in all the chunks it touches.
+    private bool IsInOrNear(HashSet<int> chunks, int column, int row)
     {
-        var (west, east) = (Math.Max(0, column - 1), Math.Min(_layout.WidthCells - 1, column + 1));
-        var (north, south) = (Math.Max(0, row - 1), Math.Min(_layout.HeightCells - 1, row + 1));
+        const int Reach = DugHistory.ReachCells;
+        var (west, east) = (Math.Max(0, column - Reach), Math.Min(_layout.WidthCells - 1, column + Reach));
+        var (north, south) = (Math.Max(0, row - Reach), Math.Min(_layout.HeightCells - 1, row + Reach));
 
         return chunks.Contains(_layout.ChunkOf(west, north)) || chunks.Contains(_layout.ChunkOf(east, north))
             || chunks.Contains(_layout.ChunkOf(west, south)) || chunks.Contains(_layout.ChunkOf(east, south));
@@ -219,10 +226,10 @@ public sealed class DugField
         }
     }
 
-    // A sample follows a cell of the band at most the margin and two cells away (see DugCells).
+    // A sample follows a cell of the band at most the margin and two cells away (see DugCells), and the ones beside it.
     private void MarkAround(int column, int row)
     {
-        var reach = _settings.MarginMm + (2 * _cells.CellMm);
+        var reach = _settings.MarginMm + (2 * _cells.CellMm) + _settings.SampleMm;
         var (west, east) = ChunksOf(column, reach, _layout.WidthCells);
         var (north, south) = ChunksOf(row, reach, _layout.HeightCells);
         for (var z = north; z <= south; z++)
@@ -248,8 +255,8 @@ public sealed class DugField
         var chunksX = _layout.WidthCells / _layout.ChunkSideCells;
         var chunk = new DugChunk(
             (long)(chunkIndex % chunksX) * _chunkSideMm, (long)(chunkIndex / chunksX) * _chunkSideMm,
-            (_chunkSideMm / _settings.SampleMm) + 1, _settings);
-        var tile = DugFieldTile.Generate(in chunk, [.. _shapes.Values], _cells, _offers);
+            SamplesPerSide, _settings);
+        var tile = DugFieldTile.Generate(in chunk, [.. _shapes.Values], _cells, _ruling);
         if (tile is null)
         {
             return _tiles.Remove(chunkIndex);
