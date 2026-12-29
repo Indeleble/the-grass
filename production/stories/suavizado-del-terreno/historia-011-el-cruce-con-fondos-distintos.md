@@ -21,10 +21,14 @@
 - Cualquier tramo de relleno terminado anula, aunque no devuelva la casilla hasta arriba.
 - `PublishedExcavation.Filled` es una propiedad y no un cuarto parámetro; `DugRevision` sube también al terminar un relleno.
 
+## Arreglos de la previa (`previa-r1099-cruce.md`)
+- **M1:** en suelo más hondo la forma vale si su propio encargo cavó esa casilla o si ya vale por su fondo en una de las ocho de alrededor. Al cambiar el relieve de un trozo se juzgan también las casillas pegadas a él (`DugHistory`, `DugField`).
+- **M2:** `DugHistory` ya no hace un índice por casilla: busca entre las formas cercanas solo donde el suelo está por debajo del fondo. Release, 512×512, 200 encargos, mediana de 60: 1,56 ms y 35 KB (antes 9,45 ms y 12,5 MB; `main`, 1,22 ms y 34 KB). Con 100 zanjas cruzadas con otras 100, 3,83 ms y 38 KB. También toca `DugShape` (octavo archivo).
+- **M3 y m1:** historia 012, en esta misma rama.
+
 ## Pendiente
-- **La escena de prueba sigue igual (`bottoms`, `bottoms-reversed`), por otra causa.** `DugFieldTile.Offer` (003) une dos formas por «dentro / borde más cercano», no por la que deja el suelo más bajo: fuera del borde de la honda y dentro de la menos honda queda un escalón. Alrededor de los dos cruces, 28 y 24 muestras demasiado altas (0,76 y 0,69 m); con la unión por altura mínima (prueba temporal), 0 y 0. La regla de la 011 no cambia ese campo (mismo hash con y sin ella). Capturas: `production/informes/evidencias/suavizado-011/`.
-- `[PREGUNTA: aplicada la recomendada]` No se arregla aquí: hay que llevar la pendiente y el pie del talud a `DugFieldSettings` (`DugFieldTile`, `TerrainBuildSource`), fuera del alcance y del límite de archivos. Se propone una **historia 012, antes de la 007**.
-- Para la 012: `DugTrialShapes` todavía da su relleno como casillas cortadas y no en `Filled` (hoy se dibuja igual).
+- **m2, sin hacer: 9 capturas sobrantes** en `production/informes/evidencias/suavizado-011/` (todas menos `bottoms` y `bottoms-reversed`). El borrado se denegó; **lo decide el usuario**.
+- Soak: lo pasa la principal.
 
 ## Dependencias
 003.
@@ -56,8 +60,16 @@ Publish_GivesTheCellsTheirOrderHasFilled: el encargo que solo rellena no se publ
 - Lentas de `World` y publicación en Release: 3, 0 fallos.
 - SimCli semilla 1, 1 día, con río: día 1 12:00 `b51f042d117a7f13` y 24:00 `6afe0a3b8f8d1725`, sin cambios. El soak lo pasa la principal.
 
+**Arreglos de la previa** (`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Dug" -m:1`), fallo inicial:
+```
+Update_WithTheShallowOneOnlyConfirmed_LeavesTheDeeperOneAsItWas: Assert.Empty() Failure: Collection was not empty
+Update_WithTheShallowOneCancelledBeforeTheCrossing_LeavesTheDeeperOneAsItWas: Assert.Empty() Failure: Collection was not empty
+Take_WithManyOrdersDug_AllocatesFarLessThanTheirCells: Assert.InRange() Failure
+```
+Verde final: ver la ficha 012 (misma tanda). `src/Simulation` no cambia en esta ronda: no se repite el hash.
+
 ## Revisión de código
-Pendiente de la revisión independiente (toca `src/Simulation`).
+Revisión independiente `previa-r1099-cruce.md` (2026-12-29): CON DEFECTOS. M1, M2, M3 y m1 arreglados; m2 espera al usuario. Falta el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
