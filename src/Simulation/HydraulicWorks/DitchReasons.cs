@@ -1,3 +1,4 @@
+using System;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.HydraulicWorks;
@@ -8,18 +9,47 @@ public static class DitchReasons
     /// <summary>A face would be cut deeper than its type allows. Parameter: the place of the face in the chain.</summary>
     public const string TooDeep = "ditch_too_deep";
 
+    /// <summary>The faces of the command are not those its stroke resolves to.</summary>
     public const string FacesMismatch = "ditch_faces_mismatch";
+
     public const string UnknownType = "ditch_unknown_type";
+
+    /// <summary>An arc bends tighter than its type allows.</summary>
     public const string CurveTooTight = "ditch_curve_too_tight";
+
     public const string OutsideMap = "ditch_outside_map";
+
+    /// <summary>A face has a ditch already, or the stroke passes it twice.</summary>
     public const string FaceHasChannel = "ditch_face_has_channel";
+
     public const string FaceOccupied = "ditch_face_occupied";
     public const string FaceTooLong = "ditch_face_too_long";
+
+    /// <summary>A face so short that the water would see no length in it.</summary>
     public const string FaceTooShort = "ditch_face_too_short";
+
+    /// <summary>The stroke never leaves its cell.</summary>
     public const string WithoutFaces = "ditch_without_faces";
+
     public const string NegativeSlope = "ditch_negative_slope";
     public const string FixedBedsUnsupported = "ditch_fixed_beds_unsupported";
     public const string RefusedByTheGround = "ditch_refused_by_the_ground";
 
-    public static ReasonCode CodeOf(string reason) => ReasonCode.None;
+    // A command is rejected with a number, which the order log keeps: new ids are added at the end.
+    private static readonly string[] Numbered =
+    [
+        TooDeep, FacesMismatch, UnknownType, CurveTooTight, OutsideMap, FaceHasChannel, FaceOccupied, FaceTooLong,
+        FaceTooShort, WithoutFaces, NegativeSlope, FixedBedsUnsupported, RefusedByTheGround,
+    ];
+
+    /// <summary>The code a command is rejected with for that id.</summary>
+    /// <exception cref="ArgumentException">Not one of these ids.</exception>
+    public static ReasonCode CodeOf(string reason)
+    {
+        var index = Array.IndexOf(Numbered, reason);
+
+        return index >= 0
+            ? new ReasonCode(index + 1)
+            : throw new ArgumentException($"'{reason}' is not a reason of the ditches.", nameof(reason));
+    }
 }
