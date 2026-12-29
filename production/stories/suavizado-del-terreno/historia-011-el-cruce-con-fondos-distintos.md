@@ -30,7 +30,7 @@
 003.
 
 ## Evidencias
-### Fallo inicial
+**Fallo inicial**
 `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DugFieldCrossingTests" -m:1` (3 de 7 fallan):
 ```
 Update_WithTheDeeperTrenchDugLast_KeepsTheShallowOneWholeAcross: The shallow trench is missing at x = 28000, z = 18 500.
@@ -50,7 +50,7 @@ Publish_GivesTheCellsAClosingFillHasFilled: Assert.Equal() Failure: Expected: [C
 Publish_GivesTheCellsTheirOrderHasFilled: el encargo que solo rellena no se publicaba (una sola entrada).
 ```
 
-### Verde final
+**Verde final**
 - `dotnet build TheGrass.sln`: 0 avisos; `dotnet format --verify-no-changes` sin cambios.
 - Rápidas: Presentation 3610, Simulation 11324 (1 omitida), 0 fallos.
 - Lentas de `World` y publicación en Release: 3, 0 fallos.
