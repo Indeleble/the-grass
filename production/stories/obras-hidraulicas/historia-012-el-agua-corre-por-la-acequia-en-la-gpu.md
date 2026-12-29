@@ -7,7 +7,7 @@
 > **Estimación**: L
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1110: lo que le pasa la 011; la lámina, a la 012b)
+> **Última actualización**: 2026-12-29 (r1119: lado − ancho, los dos restos y el arnés, de la 009)
 
 ## Contexto
 **Origen**: lo mismo que la 009, en el solver del juego. ADR-0020, pauta: «todo cambio de estos núcleos debe hacerse a la vez en la gemela y en la GPU»; aquí va justo detrás y se mide contra ella. Historia de núcleo (criterios revisados por `qa-tester` antes de `Lista`) y de sombreadores: la revisa `godot-shaders-specialist` antes de `Implementada` `[PREGUNTA: aplicada la recomendada: los núcleos de cálculo `.glsl` cuentan como sombreadores para esa regla]`.
@@ -27,6 +27,10 @@
   - Caras este y sur, `word1` y `word2`: ancho en cm (0–15) y solera (16–31); 0, sin fila.
   - `word3`: largo este (0–8) y sur (9–17) en cm; compuerta este y sur cerradas, bits 27 y 28.
   - Caudal y resto: hueco `registro × 2 + lado`, dos copias que se alternan con las del agua (`GpuWaterBuffers.Current`).
+- **La fórmula de la gemela** (`ChannelFlux.Move`, en `src/Simulation/Water/ChannelFlux.cs`; `ChannelFluxTests` la comprueba cara a cara):
+  - En una cara con canal que conduce, la lámina ocupa **lado − ancho** y el canal su ancho; en las demás, el lado entero.
+  - Hay **dos restos** por cara, el de la lámina y el del canal. El cuarto del donante se aplica a la suma de los dos caudales y otra vez a la suma de los dos enteros; si estos se pasan, cede el canal y su resto queda a 0.
+- **El arnés no compara hoy los caudales secos con la gemela**: la GPU los conserva y la gemela los pone a 0. Cinco casos de `ChannelCases` (`channel-flow-removed`, `-shut`, `-first-input`, `-first-input-shut` y `-moved`) llevan el resultado escrito.
 - **Conjuntos que caducan**: `GpuWaterChannels.Grow` libera los búferes al crecer y Godot libera con ellos los conjuntos que los enlazan. Hoy nadie avisa. `GpuWaterSolver.StartOnTheGpu` llama a `_channels.Apply` antes que a `_core.BeginStep`: ahí se pueden rehacer.
 
 ## Criterios de aceptación
@@ -36,6 +40,7 @@
 - [ ] (Partido en la 012a) `MaxChannelDepth` en el resumen de la GPU y el mismo N con los dos solvers. Aquí no se toca; la paridad del criterio 2 se mide con N fijado a mano hasta que la 012a esté.
 - [ ] (Partido en la 012b) La lámina que lee la vista, `water_surface.glsl`. Aquí no se toca.
 - [ ] Coste en la GPU frente al núcleo sin canales, a 4 km (criterio 1 de ADR-0020): sin acequias ≤ 5 % (se repite la medida de S-7d), con 200 ≤ 5 %, con 2.000 ≤ 10 % (CA-46). Se anota la máquina y si estaba libre; si no lo está, queda pendiente en reposo (punto 3 de «Revisión independiente antes de integrar»).
+- [ ] Los cinco casos de `ChannelCases` con el resultado escrito vuelven a compararse con la gemela, sin caudales en caras secas.
 - [ ] Mismo hash con el paso repartido en fotogramas (criterio 8).
 
 ## Archivos

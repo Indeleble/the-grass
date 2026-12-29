@@ -29,7 +29,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly DepthCubeRoots _cubeRoots = new();
     private readonly Dictionary<long, WaterChunkSummary> _summaries = [];
 
-    // The channels received, by face (ADR-0020 D3): sorted, for the stories that will walk them.
+    // The channels received, by face (ADR-0020 D3).
     private readonly SortedDictionary<int, ChannelFace> _channels = [];
     private readonly DitchCells _ditches;
     private readonly IPartitionRunner _partitions;
@@ -100,8 +100,8 @@ public sealed class CpuWaterSolver : IWaterSolver
         _cellReaches = ActiveChunks.ReachOfCells(
             shape.ChunkSideCells, new WaterKernelCoefficients(parameters, 1).ActivationReachCells);
         _moves = new int[shape.FaceCount];
-        _faces = new FaceMoves(shape, _bed, _moves);
         _ditches = new DitchCells(shape, _bed, _channels);
+        _faces = new FaceMoves(shape, _bed, _moves, _ditches, _channels);
         _current = new WaterState(shape);
         _next = new WaterState(shape);
     }
@@ -123,7 +123,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         return chunks;
     }
 
-    /// <summary>The channels received so far, for the stories that compute them (obras hidráulicas 009).</summary>
+    /// <summary>The faces with channel received so far.</summary>
     internal int ChannelCount => _channels.Count;
 
     /// <returns>False if the face has no channel.</returns>
@@ -155,7 +155,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _soil.Load(state);
         _current.CopyFrom(state);
 
-        // Nothing writes the channel flows yet (story 009): both states of a substep carry the same.
+        // Both states of a substep have the same faces with channel.
         _next.CopyChannelsFrom(state);
 
         // The first input after a load sends every channel of the grid.
@@ -342,8 +342,8 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces. The
-    // channels and their ditches are only kept, until story 009 of obras hidráulicas computes their flow.
+    // The water of an edited cell stays in it: its surface moves with the bed, or with its ditch, and leaves through
+    // the faces.
     private void ApplyEdits()
     {
         foreach (var edit in _input!.ElevationEdits)
@@ -432,7 +432,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
         if (index % _parameters.ActivationPeriodSubsteps == 0)
         {
-            var inputs = index == 0 ? WaterSources.Chunks(_shape, _reaching!) : _outletChunks;
+            var inputs = index == 0 ? FirstChunks() : _outletChunks;
             _active.Refresh(_reachOf, inputs, _stillChunk);
         }
 
@@ -441,6 +441,18 @@ public sealed class CpuWaterSolver : IWaterSolver
         _partitions.Run(_active.Count, _applyChunk);
         _outflow += WaterSources.Drain(_next, _input!.Outlets);
         (_current, _next) = (_next, _current);
+    }
+
+    // A new channel may let out water that was too shallow to keep its chunk active.
+    private List<int> FirstChunks()
+    {
+        var chunks = WaterSources.Chunks(_shape, _reaching!);
+        foreach (var edit in _input!.ChannelEdits)
+        {
+            chunks.Add(_shape.ChunkOf(new CellIndex(edit.Face.Value / 2)).Value);
+        }
+
+        return chunks;
     }
 
     // After the water of the step (ADR-0013 D2). It changes the sheet of every chunk, also of those left out: both
@@ -469,12 +481,14 @@ public sealed class CpuWaterSolver : IWaterSolver
         var film = _flux!.FilmUnits;
         var side = _shape.ChunkSideCells;
         var first = _shape.FirstCellOf(chunk);
+        var ditched = _ditches.IsMarked(chunk);
         var reach = 0;
         for (var row = 0; row < side && reach != ActiveChunks.WholeBlock; row++)
         {
             for (var column = 0; column < side; column++)
             {
-                if (_current.WaterAt(new CellIndex(first + (row * _shape.WidthCells) + column)) > film)
+                var cell = first + (row * _shape.WidthCells) + column;
+                if (_current.WaterAt(new CellIndex(cell)) > film || (ditched && IsAboveFilmInItsDitch(cell, film)))
                 {
                     reach |= _cellReaches[(row * side) + column];
                 }
@@ -482,6 +496,16 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
 
         return reach;
+    }
+
+    // A ditch is narrower than its cell: less water than a film over the cell is a sheet in it that moves.
+    private bool IsAboveFilmInItsDitch(int cell, int film)
+    {
+        var water = _current.WaterAt(new CellIndex(cell));
+
+        return water > 0
+            && _ditches.TryGet(new CellIndex(cell), out var ditch)
+            && DitchLevel.Surface(_bed[cell], water, ditch) - ditch.Floor > film;
     }
 
     private void StillChunk(int chunk)
@@ -498,6 +522,24 @@ public sealed class CpuWaterSolver : IWaterSolver
         _moves[(cell * 2) + 1] = 0;
         _current.StillCell(cell, _current);
         _next.StillCell(cell, _current);
+        if (_channels.Count > 0)
+        {
+            StillChannel(new FaceIndex(cell * 2));
+            StillChannel(new FaceIndex((cell * 2) + 1));
+        }
+    }
+
+    private void StillChannel(FaceIndex face)
+    {
+        if (!_channels.ContainsKey(face.Value))
+        {
+            return;
+        }
+
+        _current.SetChannelFlow(face, 0);
+        _current.SetChannelRemainder(face, 0);
+        _next.SetChannelFlow(face, 0);
+        _next.SetChannelRemainder(face, 0);
     }
 
     private void MoveChunk(int position) => _faces.MoveChunk(_active[position], _flux!, _current, _next);

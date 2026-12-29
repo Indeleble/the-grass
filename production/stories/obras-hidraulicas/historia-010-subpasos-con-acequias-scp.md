@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1119: caso de la oscilación, de la revisión previa de la 009)
 
 ## Contexto
 **Origen**: cuando una acequia es el agua más honda del mapa (lejos del río, con la zanja llena), sus caras cortas (1,414 m a 45°) piden más subpasos que la superficie. Sin esto, el paso puede ser inestable. Historia de núcleo (criterios revisados por `qa-tester` antes de `Lista`).
@@ -25,6 +25,7 @@
 - [ ] `Plan` recibe además el largo de cara de canal más corto (cm, de la tabla cuantizada, en el propio paso) y devuelve máx(N₁, N₂); N₂ = 0 sin canales, así que sin acequias N no cambia (tests de hoy en verde sin tocarlos).
 - [ ] N₂ = ⌈`StepSeconds` · √(g · h) / (`cfl_alpha` · L_min)⌉, sin `cfl_surface_factor` (nota del 2026-12-04), con h = `MaxChannelDepth` en m y L_min en m. Caso numérico fijado en el test con los valores de `data/water/core/core.jsonc` (`cfl_alpha` 0,85), p. ej. h = 0,5 m, L_min = 141 cm.
 - [ ] Frontera: con el río más hondo que la acequia, N = N₁ (D4: «gratis con río»); con una acequia de 1 m llena como agua más honda, N₂ manda y, en el escenario sin río de la 009, el test mide en cada subpaso (|u| + √(g h)) · dt / L ≤ 1 en todas las caras de canal.
+- [ ] La oscilación medida en la revisión previa de la 009 desaparece: acequia de 60 caras de 1,41 m, aporte de 5 L/s, sin río ni más agua en el mapa, 600 pasos de 60 s. Con el planificador de hoy (23 subpasos, Courant 1,20) la lámina oscila entre 19 y 42 mm en los 300 últimos pasos; con 12 veces más subpasos queda en 31-32 mm. Test antes: con los subpasos de `Plan`, la lámina de los 300 últimos pasos se queda entre 30 y 33 mm `[PREGUNTA: aplicada la recomendada: 1 mm de margen a cada lado de lo medido con 12 veces más subpasos]`, con balance 0.
 - [ ] Un canal puesto en el paso n con su celda ya mojada: N₂ usa el largo del paso n y la profundidad del resumen de n − R; test que fija ese comportamiento `[PREGUNTA: aplicada la recomendada: es lo de D4; el riesgo de los R pasos se acota con el test de Courant de arriba]`.
 - [ ] El campo nuevo va en el hash del resumen y en los R resúmenes guardados: ida y vuelta con el mismo hash, y un guardado de `main` (resúmenes sin el campo) carga con `MaxChannelDepth` = 0 y el mismo hash (cambia el formato: `WaterSaving.cs:186`).
 

@@ -1,0 +1,108 @@
+using TheGrass.Simulation.Water;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Water;
+
+/// <summary>
+/// The formula of a single face with channel (obras hidráulicas 009; ADR-0020 D1), against the sums done by hand:
+/// the GPU copies it in 012.
+/// </summary>
+public sealed class ChannelFluxTests
+{
+    // One second in ten substeps.
+    private const int Substeps = 10;
+    private const double SubstepSeconds = 0.1;
+    private const double UnitsPerCubicMetre = 10_000;
+    private const double CellSide = 2;
+    private const double Gravity = 9.81;
+
+    // The two cells at 10 m, the channel 0.3 m below: 5 cm of water over the ground on one side, 2.5 cm on the other.
+    private const long Bed = 10 * ChannelTestSolver.UnitsPerMetre;
+    private const int High = 2_000;
+    private const int Low = 1_000;
+    private const double SheetDepth = 0.05;
+    private const double ChannelDepth = 0.35;
+    private const double Drop = 0.025;
+    private const int Plenty = 1_000_000;
+
+    // What a face may take from a cell with 4,000 units.
+    private const int Scarce = 4_000;
+    private const int Quarter = 1_000;
+
+    private static readonly ChannelFace Ditch = new(50, 3_000, 200, 1_000, false);
+
+    [Theory]
+    [InlineData(141)]
+    [InlineData(200)]
+    [InlineData(283)]
+    public void TheSlopeOfTheChannel_IsOverTheLengthOfItsFace(int lengthCm)
+    {
+        var move = Move(Ditch with { LengthCm = (ushort)lengthCm });
+
+        // From rest there is no friction: g · h · Δt · slope.
+        Assert.Equal(Gravity * ChannelDepth * SubstepSeconds * Drop / (lengthCm / 100.0), move.Channel.Flow, 1e-9);
+        Assert.Equal(Gravity * SheetDepth * SubstepSeconds * Drop / CellSide, move.Sheet.Flow, 1e-9);
+    }
+
+    [Theory]
+    [InlineData(50)]
+    [InlineData(100)]
+    public void TheSheet_TakesTheSideThatTheChannelLeaves(int widthCm)
+    {
+        var move = Move(Ditch with { WidthCm = (ushort)widthCm });
+
+        var width = widthCm / 100.0;
+        Assert.Equal(move.Channel.Flow * width * SubstepSeconds * UnitsPerCubicMetre, Moved(move.Channel), 1e-6);
+        Assert.Equal(
+            move.Sheet.Flow * (CellSide - width) * SubstepSeconds * UnitsPerCubicMetre, Moved(move.Sheet), 1e-6);
+    }
+
+    // In both directions: the donor is the cell that the water leaves.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void TheFlowsOfBoth_TakeTogetherAQuarterOfTheDonor(int direction)
+    {
+        var move = MoveFast(direction, remainder: 0);
+
+        var units = ((move.Sheet.Flow * (CellSide - 0.5)) + (move.Channel.Flow * 0.5))
+            * SubstepSeconds * UnitsPerCubicMetre;
+        Assert.Equal(direction * Quarter, units, 1e-6);
+    }
+
+    // Each remainder is almost a unit: with those of the flows, they add one more than the quarter.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void TheRemaindersOfBoth_DoNotTakeMoreThanTheQuarter(int direction)
+    {
+        var move = MoveFast(direction, direction * (WaterKernelCoefficients.RemainderScale - 1));
+
+        Assert.Equal(direction * Quarter, move.Sheet.Units + move.Channel.Units);
+        Assert.Equal(0, move.Channel.Remainder);
+    }
+
+    private static ChannelledMove Move(in ChannelFace channel) => ChannelFlux.Move(
+        Flux(), new FaceSide(Bed + High, Bed, Plenty), new FaceSide(Bed + Low, Bed, Plenty), channel, default, default);
+
+    // Old flows far above what the donor, short of water, can give.
+    private static ChannelledMove MoveFast(int direction, int remainder)
+    {
+        var (from, to) = direction > 0 ? (Scarce, Plenty) : (Plenty, Scarce);
+        const double fast = 3;
+
+        return ChannelFlux.Move(
+            Flux(),
+            new FaceSide(Bed + High, Bed, from),
+            new FaceSide(Bed + High, Bed, to),
+            Ditch,
+            new FaceMemory(direction * fast, direction * fast, remainder),
+            new FaceMemory(direction * fast, 0, remainder));
+    }
+
+    private static double Moved(FaceMove move) =>
+        move.Units + (move.Remainder / (double)WaterKernelCoefficients.RemainderScale);
+
+    private static SurfaceFlux Flux() =>
+        new(WaterTestValley.Parameters with { StepSeconds = 1 }, Substeps, new DepthCubeRoots());
+}
