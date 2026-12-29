@@ -65,6 +65,9 @@ La mezcla aguanta mejor las sequías y la variedad de hábitats trae fauna.
 ### 14. Cuándo se comprueba que engancha (2026-12-30): **b**
 Tras la prueba técnica de la ecología; antes, solo sobre papel.
 
+### 15. Sal del riego y fuego (2026-12-30): **a**
+La salinización por riego queda descartada, como la contaminación del agua (D12). El fuego queda aplazado, sin descartar.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
