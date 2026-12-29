@@ -160,6 +160,11 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         }
     }
 
+#if TOOLS
+    /// <summary>The material of the ground, for the GPU meter of the trial scene, which leaves parts of it out.</summary>
+    internal GodotObject SurfaceMaterial => _terrain!.Get("material").As<GodotObject>();
+#endif
+
     public bool WriteDugTile(int chunkIndex, DugFieldTile tile) => DugBuilt().WriteTile(chunkIndex, tile);
 
     public bool RemoveDugTile(int chunkIndex) => DugBuilt().RemoveTile(chunkIndex);

@@ -14,7 +14,7 @@ namespace TheGrass.Game.Terrain.Trial;
 /// drawn shapes, with no simulation behind them. With <c>-- --dug-shots=&lt;folder&gt;</c> it saves one capture per
 /// framing and quits; <c>--dug-none</c> leaves out what has been dug and <c>--dug-low-sun</c> lowers the sun. A block of
 /// cells is left filled so that the shapes across it stop there. <c>--dug-gaps</c> paints the sky magenta and leaves the wall
-/// out, to count the pixels nothing draws. Editor and Debug builds only; its sizes are those of
+/// out, to count the pixels nothing draws. <c>--dug-gpu</c> measures the GPU time of the ground (story obras-hidraulicas 017a). Editor and Debug builds only; its sizes are those of
 /// the trial, not of the game.
 /// </summary>
 public sealed partial class DugTrial : Node3D
@@ -75,6 +75,10 @@ public sealed partial class DugTrial : Node3D
         if (Argument(ShotsArgument) is { } folder)
         {
             await SaveShots(folder);
+        }
+        else if (HasArgument(GpuArgument))
+        {
+            await MeasureGpu();
         }
     }
 

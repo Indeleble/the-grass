@@ -10,6 +10,7 @@
 //  5. (story 032b) the grass uniforms and functions, which paint the grass between the ground colour and the road.
 //  6. (suavizado 006) the uniforms and functions of what has been dug, and the end of fragment(): where dug, the colour,
 //     the normal, the lit point and the depth of the pixel are those of the bank or the bottom. DEPTH is written for every pixel.
+//  7. (story 017a) in the shadow pass, where nothing dug lies under the pixel, the normals and the paint are skipped.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -864,13 +865,20 @@ void fragment() {
  float v = 0.0;
 
 
+ // Story 017a: the shadow maps only take the depth. It differs from that of the uploaded ground only where something is
+ // dug under the pixel, so elsewhere their pass reads no heights and paints nothing. The body keeps the indentation of
+ // the generated shader.
+ vec2 ground_world = v_vertex.xz + vec2(draw_offset_m);
+ bool is_needed = !IN_SHADOW_PASS || dug_height(dug_field(ground_world)) < v_vertex.y;
+ vec3 w_normal = vec3(0.0, 1.0, 0.0);
+ if (is_needed) {
  h[3] = get_height(index[3], index_id, offsets.xx); 
  h[2] = get_height(index[2], index_id, offsets.yx); 
  h[0] = get_height(index[0], index_id, offsets.xy); 
  index_normal[3] = normalize(vec3(h[3] - h[2] + u, _vertex_spacing, h[3] - h[0] + v));
 
  
- vec3 w_normal = index_normal[3];
+ w_normal = index_normal[3];
 
  
  float bias = mix(mipmap_bias,
@@ -1048,7 +1056,6 @@ void fragment() {
  specular = clamp(specular + wetness, 0., 1.);
 
  
- vec2 ground_world = v_vertex.xz + vec2(draw_offset_m);
  ALBEDO = paint_road(paint_grass(mat.albedo_height.rgb * color_map.rgb, uv, ground_world), ground_world);
  ROUGHNESS = roughness;
  SPECULAR = specular;
@@ -1057,6 +1064,7 @@ void fragment() {
  NORMAL_MAP_DEPTH = mat.normal_map_depth;
  AO = clamp(mat.ao, 0., 1.);
  AO_LIGHT_AFFECT = mat.ao_affect;
+ }
 
  DEPTH = FRAGCOORD.z;
  vec3 seen = vec3(ground_world.x, v_vertex.y, ground_world.y);
