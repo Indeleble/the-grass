@@ -19,6 +19,7 @@ internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> re
     private readonly Dictionary<int, long> _lastCut = [];
     private readonly Dictionary<int, long> _lastFill = [];
     private readonly Dictionary<long, ImmutableArray<CellIndex>> _cutByOrder = [];
+    private readonly HashSet<long> _trenches = [];
 
     // The shapes that may share a cell with the one last asked about. They are looked for only for a shape with ground
     // below its bottom, which few have: an index by cell of all of them would be remade with every cut.
@@ -34,9 +35,15 @@ internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> re
         _lastCut.Clear();
         _lastFill.Clear();
         _cutByOrder.Clear();
+        _trenches.Clear();
         foreach (var entry in excavations)
         {
             _cutByOrder.Add(entry.Order, entry.Cells);
+            if (entry.Shapes.Length > 0)
+            {
+                _trenches.Add(entry.Order);
+            }
+
             foreach (var cell in entry.Cells)
             {
                 _lastCut[cell.Value] = entry.Order;
@@ -62,7 +69,7 @@ internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> re
         }
 
         return ground < shape.BottomUnits
-            && HoldsBelow(shape, cell, ground)
+            && IsCutDown(shape, cell)
             && (HasDug(shape, cell) || HasComeUpTo(shape, cell));
     }
 
@@ -72,23 +79,12 @@ internal sealed class DugHistory(TerrainHeightLayout layout, MirrorLayer<int> re
         return relief.Chunk(layout.ChunkOf(column, row))[layout.IndexInChunk(column, row)];
     }
 
-    // Another shape holds there at the height of the ground, and the cell was cut down to this one and not filled since.
-    private bool HoldsBelow(DugShape shape, int cell, int ground)
-    {
-        var (isStanding, isCutDown) = (false, false);
-        foreach (var other in NearOf(shape))
-        {
-            if (other.BottomUnits > shape.BottomUnits || !other.IsInBand(cell))
-            {
-                continue;
-            }
-
-            isStanding |= other.BottomUnits == ground && !IsVoided(other, cell);
-            isCutDown |= other.Order <= shape.Order && HasCut(other.Order, cell) && !IsFilledSince(cell, other.Order);
-        }
-
-        return isStanding && isCutDown;
-    }
+    // The last to cut the cell was a trench, in its band or with its bank, and it has not been filled since either that
+    // cut or the order of the shape. A road has no shapes: what it lowers is drawn as it is.
+    private bool IsCutDown(DugShape shape, int cell) =>
+        _lastCut.TryGetValue(cell, out var last)
+        && _trenches.Contains(last)
+        && !IsFilledSince(cell, Math.Min(last, shape.Order));
 
     // The cells of an order do not say which of its shapes dug them: with a deeper one there, it may have been that one.
     private bool HasDug(DugShape shape, int cell)

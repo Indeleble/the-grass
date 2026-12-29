@@ -14,7 +14,7 @@ using static TheGrass.Presentation.Tests.View.ViewFakes;
 
 namespace TheGrass.Presentation.Tests.View;
 
-// Stories suavizado-del-terreno 011 and 012: at a crossing of different bottoms both trenches are drawn whole, and the
+// Stories suavizado-del-terreno 011 to 013: at a crossing of different bottoms both trenches are drawn whole, and the
 // lowest ground of the two rules.
 public class DugFieldCrossingTests
 {
@@ -317,6 +317,21 @@ public class DugFieldCrossingTests
 
         // In a cell of its band that the bank cuts, outside the drawn edge of the deeper one.
         Assert.True(Distance(field, 32_500, 21_000) > 0);
+    }
+
+    // A road has no shapes: the ground it lowers under a trench that stops short is not that trench.
+    [Fact]
+    public void Update_WhereARoadCutsUnderAHalfDugTrench_DoesNotDrawItThere()
+    {
+        var (shallow, _) = CrossingAt(2_000, Deeper);
+        Dig(cells => cells.Where(cell => cell.Value % MapSide < 12), shallow);
+        var road = new CellIndex((10 * MapSide) + 13);
+        _ground[road.Value] = Deeper;
+        _entries.Add(new PublishedExcavation(_entries.Count + 1, [], [road]));
+
+        var field = Field();
+
+        Assert.True(Distance(field, 27_000, 21_000) > 0);
     }
 
     // The shallow one along z = 21 m and the deeper one across it, along x = 29 m.

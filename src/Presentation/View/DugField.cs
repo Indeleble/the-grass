@@ -10,8 +10,8 @@ namespace TheGrass.Presentation.View;
 /// <summary>
 /// The field of what has been dug, by tiles of one chunk. A shape holds in a cell while its ground is at the bottom of
 /// the shape; if the cell is among those a later order dug, the earlier shapes do not hold there. It also holds where a
-/// deeper shape does, if the cell had been cut down to it and has not been filled since, once its own works have come up
-/// to that cell: at a crossing both are drawn whole. It remakes a tile only when what holds near it changes.
+/// trench has left the ground under its bottom, with its band or its bank, if the cell has not been filled since, once
+/// its own works have come up to that cell: at a crossing both are drawn whole. It remakes a tile only when what holds near it changes.
 /// </summary>
 public sealed class DugField
 {
