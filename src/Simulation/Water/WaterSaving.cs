@@ -44,8 +44,16 @@ internal sealed partial class WaterStateHashing : ISavableState
         this.ThrowIfUnreadable(savedStateVersion, CurrentVersion);
 
         var shape = sources.Terrain.Shape;
-        var nextStep = WaterSectionFormat.AtLeast(reader.ReadInt64(), 0, "next step");
-        var state = ReadSheet(reader, shape);
+        var state = new WaterState(shape);
+        var first = reader.ReadInt64();
+        if (first == WaterSectionFormat.ChannelsMarker)
+        {
+            ReadChannels(reader, state);
+            first = reader.ReadInt64();
+        }
+
+        var nextStep = WaterSectionFormat.AtLeast(first, 0, "next step");
+        ReadSheet(reader, state);
         var summaries = ReadSummaries(reader, shape);
         var (balances, waiting) = ReadLedger(reader, summaries, water.Ledger.SystemIds);
         var river = reader.ReadInt64();
@@ -122,11 +130,47 @@ internal sealed partial class WaterStateHashing : ISavableState
 
     // The solver is loaded in the import, on the bed it was built with; the terrain of the save, already rebuilt, tells
     // which cells it has to take again (historia 048).
-    public void RebuildDerived(ILoadContext context) => sources.LoadedBed.NoteLoad(sources.Terrain);
+    public void RebuildDerived(ILoadContext context) => sources.Loaded.NoteLoad(sources.Terrain);
 
-    private static WaterState ReadSheet(ICanonicalReader reader, GridShape shape)
+    private static void ReadChannels(ICanonicalReader reader, WaterState state)
     {
-        var state = new WaterState(shape);
+        // A block without channels is never written.
+        var count = (int)WaterSectionFormat.AtLeast(reader.ReadCount(), 1, "channels");
+        var previous = -1;
+        for (var position = 0; position < count; position++)
+        {
+            var index = reader.ReadInt32();
+            if (index <= previous || index >= state.Shape.FaceCount)
+            {
+                throw WaterSectionFormat.Corrupt("channel face", index);
+            }
+
+            previous = index;
+            var face = new FaceIndex(index);
+            state.AddChannel(face);
+
+            var flow = reader.ReadDouble();
+            WaterSectionFormat.Accepted(() => state.SetChannelFlow(face, flow), "channel flow", flow);
+            ThrowIfRounded(state.ChannelFlowAt(face), flow, "channel flow");
+
+            var remainder = reader.ReadInt32();
+            WaterSectionFormat.Accepted(
+                () => state.SetChannelRemainder(face, remainder), "channel remainder", remainder);
+        }
+    }
+
+    // Only a value written from single precision comes back as itself; by its bits, as -0 and 0 differ in the hash.
+    private static void ThrowIfRounded(double kept, double saved, string field)
+    {
+        if (BitConverter.DoubleToInt64Bits(kept) != BitConverter.DoubleToInt64Bits(saved))
+        {
+            throw WaterSectionFormat.Corrupt(field, saved);
+        }
+    }
+
+    private static void ReadSheet(ICanonicalReader reader, WaterState state)
+    {
+        var shape = state.Shape;
         WaterSectionFormat.ExpectCount(reader, shape.CellCount, "cells");
         for (var cell = 0; cell < shape.CellCount; cell++)
         {
@@ -140,17 +184,11 @@ internal sealed partial class WaterStateHashing : ISavableState
             var flow = reader.ReadDouble();
             WaterSectionFormat.Accepted(() => state.SetFlow(face, flow), "flow", flow);
 
-            // Only a value written from single precision comes back as itself.
-            if (state.FlowAt(face) != flow)
-            {
-                throw WaterSectionFormat.Corrupt("flow", flow);
-            }
+            ThrowIfRounded(state.FlowAt(face), flow, "flow");
 
             var remainder = reader.ReadInt32();
             WaterSectionFormat.Accepted(() => state.LoadRemainder(face, remainder), "remainder", remainder);
         }
-
-        return state;
     }
 
     private static WaterChunkSummary[] ReadSummaries(ICanonicalReader reader, GridShape shape)
@@ -176,6 +214,9 @@ internal sealed partial class WaterStateHashing : ISavableState
 /// <summary>What the parts of the water section share to write and read themselves.</summary>
 internal static class WaterSectionFormat
 {
+    // Part of the format: the section starts with the next step, which is never negative.
+    public const long ChannelsMarker = -1;
+
     public static void WriteSummary(ICanonicalWriter writer, WaterChunkSummary summary)
     {
         writer.Write(summary.Step);

@@ -96,7 +96,7 @@ public sealed class ChannelEditsInputTests
             world.Solver.Inputs[1].ChannelEdits);
     }
 
-    // As LoadedBedEdits with the bed: the solver loads only the water, so the first input brings every channel.
+    // As with the bed: the solver loads only the water, so the first input brings every channel.
     [Fact]
     public void FirstInputAfterALoad_CarriesEveryChannelOfTheGrid()
     {

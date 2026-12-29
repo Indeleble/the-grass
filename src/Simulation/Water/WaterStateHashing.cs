@@ -28,6 +28,7 @@ internal sealed partial class WaterStateHashing(
     {
         // Blocking, and only between steps: the hash reads the state, never the working copy of the solver.
         var snapshot = water.Export();
+        WriteChannels(writer, snapshot.State);
         writer.Write(snapshot.NextStep);
         WriteSheet(writer, snapshot.State);
         WriteSummaries(writer, snapshot.PendingSummaries);
@@ -55,6 +56,26 @@ internal sealed partial class WaterStateHashing(
             // By its bits: -0 and 0 differ.
             writer.Write(state.FlowAt(face));
             writer.Write(state.RemainderAt(face));
+        }
+    }
+
+    // Nothing without channels, so that the section is then what it was without them. With them, a marker no next
+    // step can be goes first and announces the block.
+    private static void WriteChannels(ICanonicalWriter writer, WaterState state)
+    {
+        if (state.ChannelCount == 0)
+        {
+            return;
+        }
+
+        writer.Write(WaterSectionFormat.ChannelsMarker);
+        writer.WriteCount(state.ChannelCount);
+        for (var position = 0; position < state.ChannelCount; position++)
+        {
+            var face = state.ChannelFaceAt(position);
+            writer.Write(face.Value);
+            writer.Write(state.ChannelFlowAt(face));
+            writer.Write(state.ChannelRemainderAt(face));
         }
     }
 
