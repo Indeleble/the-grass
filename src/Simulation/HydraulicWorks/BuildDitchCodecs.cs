@@ -23,7 +23,7 @@ public static class BuildDitchCodecs
     {
         public void Write(in BuildDitchCommand command, ICanonicalWriter writer)
         {
-            StrokeState.Write(writer, command.Stroke);
+            StrokeState.Write(writer, BuildDitches.StrokeOf(command));
             writer.Write(command.TypeId);
             writer.Write(command.Slope.Numerator);
             writer.Write(command.Slope.Denominator);
@@ -45,7 +45,7 @@ public static class BuildDitchCodecs
         {
             try
             {
-                return new(
+                return BuildDitches.CommandOf(
                     StrokeState.Read(reader), reader.ReadInt32(), new Ratio(reader.ReadInt64(), reader.ReadInt64()),
                     ReadPins(reader), ReadFaces(reader));
             }

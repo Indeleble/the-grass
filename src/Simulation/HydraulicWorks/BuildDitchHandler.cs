@@ -35,8 +35,9 @@ public sealed class BuildDitchHandler(
     {
         var (_, chain, edit) = Work(command);
         editor.Apply(edit);
+        var stroke = BuildDitches.StrokeOf(command);
 
-        return ditches.Add(command.Stroke, command.TypeId, command.Slope, command.Pins, chain!).Value;
+        return ditches.Add(stroke, command.TypeId, command.Slope, command.Pins, chain!).Value;
     }
 
     // Why the order cannot be taken, or else the faces and the edit that digs them.
@@ -48,7 +49,7 @@ public sealed class BuildDitchHandler(
         }
 
         var type = types.Get(command.TypeId);
-        var chain = ChainOf(command.Stroke);
+        var chain = ChainOf(BuildDitches.StrokeOf(command));
         if (ReasonToRefuse(chain, command) is { } wrong)
         {
             return new(wrong);
@@ -85,7 +86,7 @@ public sealed class BuildDitchHandler(
             return DitchReasons.FixedBedsUnsupported;
         }
 
-        return BendsTooTight(command.Stroke, types.Get(command.TypeId).MinCurveRadiusMm)
+        return BendsTooTight(BuildDitches.StrokeOf(command), types.Get(command.TypeId).MinCurveRadiusMm)
             ? DitchReasons.CurveTooTight
             : null;
     }

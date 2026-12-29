@@ -42,19 +42,29 @@ public sealed class BuildDitchTests
         BuildDitchCodecs.AddTo(codecs);
         var stroke = new Stroke(
             [new(new(1_000, 2_000), new Anchor(AnchorKind.Node, 3), 40), new(new(9_000, 2_000))], [new Primitive(500)]);
-        var command = new BuildDitchCommand(
+        var command = BuildDitches.CommandOf(
             stroke, 1, new Ratio(-3, 1_000), [new(2, new Elevation(90_000))], [new(4), new(9)]);
         var writer = new CanonicalWriter();
 
         codecs.Write(in command, writer);
         var read = (BuildDitchCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
 
-        Assert.Equal(stroke.Points.ToArray(), read.Stroke.Points.ToArray());
-        Assert.Equal(stroke.Primitives.ToArray(), read.Stroke.Primitives.ToArray());
+        Assert.Equal(stroke.Points.ToArray(), read.Points);
+        Assert.Equal(stroke.Primitives.ToArray(), read.Primitives);
         Assert.Equal(command.TypeId, read.TypeId);
         Assert.Equal(command.Slope, read.Slope);
         Assert.Equal(command.Pins, read.Pins);
         Assert.Equal(command.Faces, read.Faces);
+    }
+
+    // What is not a stroke is a defect of its emitter, told as it sends it.
+    [Fact]
+    public void Emit_PointsThatAreNoStroke_Throws()
+    {
+        var game = new Game();
+        var command = Game.Command(Straight()) with { Primitives = [] };
+
+        Assert.Throws<ArgumentException>(() => game.Queue.SinkForMod("mod.first").Emit(command));
     }
 
     // CA-01 and CA-02: the faces get their canal in the same step and no cell changes its elevation.
@@ -169,9 +179,10 @@ public sealed class BuildDitchTests
     {
         var game = new Game();
 
+        var outside = Line(new(1_000, 5_000), new(65_000, 5_000));
+
         game.AssertRejected(
-            Game.Command(Straight()) with { Stroke = Line(new(1_000, 5_000), new(65_000, 5_000)) },
-            DitchReasons.OutsideMap);
+            BuildDitches.CommandOf(outside, 0, Slope, [], Game.FacesOf(Straight())), DitchReasons.OutsideMap);
     }
 
     // A malformed order must not break the queue: a vertex of this arc does not fit a position.
@@ -182,7 +193,7 @@ public sealed class BuildDitchTests
         var stroke = new Stroke(
             [new(new(int.MaxValue, 0)), new(new(int.MaxValue, 2_000_000))], [new Primitive(900_000)]);
 
-        game.AssertRejected(new BuildDitchCommand(stroke, 0, Slope, [], []), DitchReasons.OutsideMap);
+        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Slope, [], []), DitchReasons.OutsideMap);
     }
 
     [Fact]
@@ -206,8 +217,7 @@ public sealed class BuildDitchTests
             ],
             new Primitive[5]);
 
-        game.AssertRejected(
-            new BuildDitchCommand(stroke, 0, Slope, [], []), DitchReasons.FaceHasChannel);
+        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Slope, [], []), DitchReasons.FaceHasChannel);
     }
 
     // CA-07
@@ -258,7 +268,7 @@ public sealed class BuildDitchTests
         var game = new Game();
 
         game.AssertRejected(
-            new BuildDitchCommand(Line(new(5_100, 5_100), new(5_900, 5_900)), 0, Slope, [], []),
+            BuildDitches.CommandOf(Line(new(5_100, 5_100), new(5_900, 5_900)), 0, Slope, [], []),
             DitchReasons.WithoutFaces);
     }
 
@@ -379,7 +389,8 @@ public sealed class BuildDitchTests
         public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) => [.. ChainOf(stroke).Faces.Select(face => face.Face)];
 
         // What the tool sends for a stroke it has resolved.
-        public static BuildDitchCommand Command(Stroke stroke) => new(stroke, 0, Slope, [], FacesOf(stroke));
+        public static BuildDitchCommand Command(Stroke stroke) =>
+            BuildDitches.CommandOf(stroke, 0, Slope, [], FacesOf(stroke));
 
         public CommandOutcome Build(Stroke stroke) => Send(Command(stroke));
 
