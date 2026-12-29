@@ -1,7 +1,7 @@
 # Historia 031: El agua pasa entre una zanja excavada y una acequia (tests de cruce)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), «Previsto a petición del usuario (2026-12-29)»
-> **Estado**: Lista
+> **Estado**: Bloqueada (2026-12-29: el usuario cambia la regla de la toma: el fondo se mide desde el terreno y solo entra agua si la superficie de origen lo supera; rehacer criterios)
 > **Capa**: Núcleo
 > **Tipo**: Integración (tests de cruce; sin código de producción)
 > **Estimación**: M
