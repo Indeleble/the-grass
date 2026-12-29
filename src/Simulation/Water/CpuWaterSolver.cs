@@ -154,6 +154,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
         // The table comes with the state: the first input after a load sends every channel of the grid.
         _channels.Clear();
+        _ditches.Clear();
         _active.ActivateAll();
         _pendingSubsteps = 0;
         _summaries.Clear();
@@ -335,12 +336,13 @@ public sealed class CpuWaterSolver : IWaterSolver
     }
 
     // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces. The
-    // channels are only kept, until story 009 of obras hidráulicas computes their flow.
+    // channels and their ditches are only kept, until story 009 of obras hidráulicas computes their flow.
     private void ApplyEdits()
     {
         foreach (var edit in _input!.ElevationEdits)
         {
             _bed[edit.Cell.Value] = BedUnits(edit.Bed);
+            _ditches.UpdateBed(edit.Cell);
         }
 
         foreach (var edit in _input.ChannelEdits)
@@ -353,6 +355,8 @@ public sealed class CpuWaterSolver : IWaterSolver
             {
                 _channels.Remove(edit.Face.Value);
             }
+
+            _ditches.UpdateFace(edit.Face);
         }
     }
 
