@@ -1,11 +1,11 @@
 # Historia 047: Dato del largo mínimo de cara
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1143-caras-cortas
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (decisión del usuario sobre el hallazgo 1 de la revisión r1140)
 
@@ -40,6 +40,10 @@ Cambia `data_hash`. El de la partida, no.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: tests en verde; el test antes que la implementación.
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterCoreDataTests" -m:1` → 64 fallan, 16 pasan. El esquema rechaza la clave:
+```
+ContentLoadException : water/core/core.jsonc:13 [min_channel_face_length_m] key not allowed (All values fail against the false schema)
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

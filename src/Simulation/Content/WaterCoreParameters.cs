@@ -15,6 +15,7 @@ namespace TheGrass.Simulation.Content;
 /// <param name="MinSubsteps">Fewest substeps in a step.</param>
 /// <param name="GpuBudgetMsPerFrame">Milliseconds of GPU per frame for the water.</param>
 /// <param name="StormGpuBudgetMsPerFrame">The same, while a storm is on.</param>
+/// <param name="MinChannelFaceLengthMetres">A shorter channel face counts as this long for the water.</param>
 public sealed record WaterCoreParameters(
     int ChunkSideCells,
     int ReadDelaySteps,
@@ -26,7 +27,8 @@ public sealed record WaterCoreParameters(
     int ActivationPeriodSubsteps,
     int MinSubsteps,
     Ratio GpuBudgetMsPerFrame,
-    Ratio StormGpuBudgetMsPerFrame) : IContentRecord
+    Ratio StormGpuBudgetMsPerFrame,
+    Ratio MinChannelFaceLengthMetres) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
