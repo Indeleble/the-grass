@@ -80,7 +80,7 @@
       // Most tiles of the field one frame uploads, and most that stay resident on the graphics card (below 2048, as the
       // road tiles). The colour of the bank and of the bottom.
       "dug_tiles_per_frame_max": 2,
-      "dug_tiles_resident_max": 1024,
+      "dug_tiles_resident_max": 512,
       "dug_ground_colour": "#5c4a33",
 
       // One colour per substrate of world/substrates, as #rrggbb.

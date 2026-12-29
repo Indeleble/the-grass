@@ -31,7 +31,7 @@
 
 ## Decisiones propias
 - [PREGUNTA: aplicada la recomendada] Trozos de relleno por llamada: 4 (el spike midió 0,06 ms de mediana y 0,10 de máximo por trozo).
-- [PREGUNTA: aplicada la recomendada] La ficha no los listaba y la 006 los necesita, así que van aquí para no subir dos veces la versión del esquema: teselas subidas por fotograma (2), teselas residentes (1024) y color de talud y fondo (`#5c4a33`, el del spike).
+- [PREGUNTA: aplicada la recomendada] La ficha no los listaba y la 006 los necesita, así que van aquí para no subir dos veces la versión del esquema: teselas subidas por fotograma (2), teselas residentes (512 desde la 006: cada capa son dos floats de 65×65, 34 KB, y 512 son 17 MB, como los caminos) y color de talud y fondo (`#5c4a33`, el del spike).
 - Nombres: el talud es `dug_bank_slope_ratio` (subida por unidad de avance; 1 = 1:1).
 
 ## Revisión de código

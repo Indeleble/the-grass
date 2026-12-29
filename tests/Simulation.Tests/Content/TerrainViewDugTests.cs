@@ -129,7 +129,7 @@ public sealed class TerrainViewDugTests : IDisposable
         FillRadiusCells: 8,
         FillChunksPerFrameMax: 4,
         TilesPerFrameMax: 2,
-        TilesResidentMax: 1_024,
+        TilesResidentMax: 512,
         GroundColour: new TerrainColour(0x5c, 0x4a, 0x33));
 
     private TerrainView View() => BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(_copy.FullName));

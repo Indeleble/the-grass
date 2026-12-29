@@ -218,7 +218,7 @@ public static class TerrainViewBinding
         view["dug_fill_radius_cells"] = 8m;
         view["dug_fill_chunks_per_frame_max"] = 4m;
         view["dug_tiles_per_frame_max"] = 2m;
-        view["dug_tiles_resident_max"] = 1024m;
+        view["dug_tiles_resident_max"] = 512m;
         view["dug_ground_colour"] = "#5c4a33";
     }
 
