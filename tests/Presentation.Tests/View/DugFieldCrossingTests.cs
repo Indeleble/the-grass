@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -29,7 +30,8 @@ public class DugFieldCrossingTests
 
     // Along z = 22 m, 8 m wide: its edges are at z = 18 m and 26 m.
     private static readonly ExcavationShape Shallow = Trench(Bottom, 8_000, (10_000, 22_000), (50_000, 22_000));
-    private static readonly ExcavationShape Deep = Trench(Deeper, 4_000, (30_000, 10_000), (30_000, 40_000));
+    // Diagonal, so that the cells of its band stick out of its drawn edges: x - z = 8 m.
+    private static readonly ExcavationShape Deep = Trench(Deeper, 4_000, (16_000, 8_000), (44_000, 36_000));
     private static readonly ExcavationShape Narrow = Trench(Bottom, 2_000, (10_000, 21_000), (50_000, 21_000));
     private static readonly ExcavationShape NarrowDeeper = Trench(Deeper, 2_000, (10_000, 21_000), (50_000, 21_000));
 
@@ -99,7 +101,8 @@ public class DugFieldCrossingTests
 
         var field = Field();
 
-        Assert.True(Distance(field, 30_000 + 3_000, 25_000) > 0);
+        // In a cell of the band of the deeper one, just outside its edge.
+        Assert.True(Distance(field, 29_500, 18_500) > 0);
     }
 
     private static ExcavationShape Trench(int bottom, int widthMm, params (int X, int Z)[] axis) =>
@@ -108,23 +111,35 @@ public class DugFieldCrossingTests
     private static CellIndex[] CellsOf(in ExcavationShape shape) =>
         StrokeBand.Cells(shape.Axis.AsMemory(), shape.WidthMm, Shape);
 
-    // Across the deeper trench the shallow one keeps its width, and the deeper one its bottom.
+    // Every sample well inside the shallow trench around the crossing: the deeper one rules inside its edges, and
+    // outside them the shallow one is as if it were alone.
     private static void AssertBothWhole(DugField field)
     {
-        for (var x = 27_000; x <= 33_000; x += SampleMm)
+        var wrong = new List<string>();
+        for (var z = 18_500; z <= 25_500; z += SampleMm)
         {
-            Assert.True(Distance(field, x, 18_500) < 0, $"The shallow trench is missing at x = {x}, z = 18 500.");
-            Assert.True(Distance(field, x, 25_500) < 0, $"The shallow trench is missing at x = {x}, z = 25 500.");
+            for (var x = 20_000; x <= 40_000; x += SampleMm)
+            {
+                var deep = (Math.Abs(x - z - 8_000) / Math.Sqrt(2)) - 2_000;
+                var shallow = Math.Abs(z - 22_000) - 4_000;
+                var (distance, bottom) = (Distance(field, x, z), BottomAt(field, x, z));
+                var isRight = deep <= 0
+                    ? bottom == Deeper && distance <= 0
+                    : bottom == Bottom && Math.Abs(distance - shallow) <= ToleranceMm;
+                if (!isRight)
+                {
+                    wrong.Add($"({x}, {z}): distance {distance}, bottom {bottom}");
+                }
+            }
         }
 
-        Assert.Equal(Deeper, BottomAt(field, 30_000, 22_000));
-        Assert.Equal(Bottom, BottomAt(field, 27_000, 25_000));
+        Assert.Empty(wrong);
     }
 
     // As the game does: only the cells above the bottom are dug, the deepest shape of the order ruling.
     private void Dig(params ExcavationShape[] shapes) => Dig(cells => cells, shapes);
 
-    private void Dig(System.Func<IEnumerable<CellIndex>, IEnumerable<CellIndex>> reached, params ExcavationShape[] shapes)
+    private void Dig(Func<IEnumerable<CellIndex>, IEnumerable<CellIndex>> reached, params ExcavationShape[] shapes)
     {
         var dug = new SortedSet<int>();
         foreach (var shape in shapes)

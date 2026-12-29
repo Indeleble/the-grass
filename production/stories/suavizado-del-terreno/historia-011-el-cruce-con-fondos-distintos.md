@@ -26,6 +26,12 @@ Update_WithTheDeeperTrenchDugFirst_KeepsTheShallowOneWholeAcross: The shallow tr
 Update_WithBothInOneOrder_KeepsTheShallowOneWholeAcross: The shallow trench is missing at x = 28000, z = 18 500.
 ```
 Los otros 4 (A, B y el relleno sobre el cruce) ya pasan: fijan lo que la regla nueva no puede romper.
+
+La aserción de esa primera tanda era errónea (con zanjas paralelas a los ejes el defecto no se da: fallaba por la muestra del borde). Corregida con la honda en diagonal y repetida sin la regla nueva:
+```
+Update_WithTheDeeperTrenchDugLast / DugFirst / WithBothInOneOrder: Assert.Empty() Failure:
+["(29500, 18500): distance 121,32034, bottom 80000", "(24500, 19500): distance 121,32034, bottom 80000", ...]
+```
 `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ExcavationPublicationTests" -m:1` (2 de 17 fallan):
 ```
 Publish_GivesTheCellsAClosingFillHasFilled: Assert.Equal() Failure: Expected: [CellIndex { Value = 1 }] Actual: []
