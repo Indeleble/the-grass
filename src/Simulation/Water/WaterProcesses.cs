@@ -35,8 +35,8 @@ public sealed class WaterInputSources(
 
     public RiverBoundary Boundary { get; } = boundary;
 
-    /// <summary>The cells a load left for the first input to send again.</summary>
-    internal LoadedBedEdits LoadedBed { get; } = new(mountedBed);
+    /// <summary>What a load left for the first input to send again: cells and channels.</summary>
+    internal LoadedEdits Loaded { get; } = new(mountedBed);
 }
 
 /// <summary>
@@ -44,8 +44,9 @@ public sealed class WaterInputSources(
 /// valley of the seed before the save is read, so the works of the save reach it as the edits of the first input
 /// after the load (historia 048; ADR-0029 criterion 4). The mounted bed is let go at that first input: it is 4 bytes
 /// a cell (16 MB at 4 km) and a load only enters a session that has not stepped.
+/// It also notes that the first input owes the whole table of channels (obras hidráulicas 002).
 /// </summary>
-internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
+internal sealed class LoadedEdits(IReadOnlyList<Elevation> mountedBed)
 {
     private IReadOnlyList<Elevation>? _mountedBed = mountedBed;
     private CellIndex[] _pending = [];
@@ -519,7 +520,7 @@ public sealed class WaterProcesses
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(cellStates);
         ArgumentNullException.ThrowIfNull(moisture);
-        if (!sources.LoadedBed.IsOf(sources.Terrain.Shape))
+        if (!sources.Loaded.IsOf(sources.Terrain.Shape))
         {
             throw new ArgumentException("The mounted bed is not of the grid of the terrain.", nameof(sources));
         }
@@ -585,7 +586,7 @@ public sealed class WaterProcesses
         // A set published by an earlier step was already used by it. What a load left goes with the first one.
         private IReadOnlyList<BedElevationEdit> EditsOf(long step)
         {
-            var resent = sources.LoadedBed.Take();
+            var resent = sources.Loaded.Take();
             var changed = sources.TerrainChanges.Step == step
                 ? sources.TerrainChanges.ChangedCells
                 : ReadOnlySpan<CellIndex>.Empty;
@@ -601,7 +602,7 @@ public sealed class WaterProcesses
         private ChannelEdit[] ChannelEditsOf(long step) => _channels.Of(
             sources.Terrain,
             sources.TerrainChanges.Step == step ? sources.TerrainChanges.ChangedFaces : ReadOnlySpan<FaceIndex>.Empty,
-            sources.LoadedBed.TakeEveryChannel());
+            sources.Loaded.TakeEveryChannel());
     }
 
     // 2b: the step k, planned with the summary of k − R. The queue to the main thread is attended inline here, as in
