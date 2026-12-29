@@ -174,6 +174,17 @@ public sealed class BuildDitchTests
             DitchReasons.OutsideMap);
     }
 
+    // A malformed order must not break the queue: a vertex of this arc does not fit a position.
+    [Fact]
+    public void Build_AnArcBeyondEveryPosition_IsRejected()
+    {
+        var game = new Game();
+        var stroke = new Stroke(
+            [new(new(int.MaxValue, 0)), new(new(int.MaxValue, 2_000_000))], [new Primitive(900_000)]);
+
+        game.AssertRejected(new BuildDitchCommand(stroke, 0, Slope, [], []), DitchReasons.OutsideMap);
+    }
+
     [Fact]
     public void Build_OverAFaceThatHasACanal_IsRejected()
     {
