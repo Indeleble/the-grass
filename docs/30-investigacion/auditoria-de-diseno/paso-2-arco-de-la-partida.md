@@ -87,5 +87,5 @@ La hoja de ruta pide que cada tramo tenga una pregunta nueva y al menos una deci
 
 ## Preguntas abiertas
 Por orden de importancia.
-1. `[PREGUNTA]` ¿Es este el arco que quieres, con la belleza como cuarta escalera desde el primer día? **Recomendada: sí.** La alternativa es dejarla repartida entre las otras tres, con el riesgo de que se quede para el final.
+1. **Decidido (2026-12-30): sí**, este es el arco, con la belleza como cuarta escalera desde el primer día.
 2. `[PREGUNTA]` Si lo apruebas, ¿dónde vive? **Recomendada:** un documento propio en `docs/10-sistemas/`, que citen los demás sistemas, y una frase en la visión que escribes o apruebas tú. La alternativa es llevarlo entero a la visión.
