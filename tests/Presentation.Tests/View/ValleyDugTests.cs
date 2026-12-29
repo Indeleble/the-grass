@@ -21,6 +21,7 @@ public class ValleyDugTests
     private const int MapSide = 4 * ChunkSide;
     private const int Ground = 100_000;
     private const int Bottom = 90_000;
+    private const int BesideTheTrench = 9;
     private const byte Soil = 0;
     private const byte Dug = 1;
 
@@ -200,6 +201,34 @@ public class ValleyDugTests
         Assert.Empty(redraw);
     }
 
+    // The grass of the whole map is published at the end of each day: a game with no trench does nothing for it.
+    [Fact]
+    public void Frame_WithNothingDugAndTheGrassChangedEverywhere_ReservesNothing()
+    {
+        _dug.Frame();
+        ChangeTheGrassEverywhere(150);
+        _dug.Frame();
+        ChangeTheGrassEverywhere(100);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        var redraw = _dug.Frame();
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Empty(redraw);
+    }
+
+    [Fact]
+    public void Frame_WithTheGrassChangedEverywhere_FillsAgainOnlyWhereSomethingIsDug()
+    {
+        Excavate();
+        _dug.Frame();
+        ChangeTheGrassEverywhere(150);
+
+        var redraw = _dug.Frame();
+
+        Assert.Equal(Cells().Select(cell => Layout.ChunkOf(cell.Value % MapSide, cell.Value / MapSide)).Distinct().Order(), redraw);
+    }
+
     // The uploads of terrain and grass read what is drawn, not the replica.
     [Fact]
     public void UploadFrame_OfTheTerrainAndTheGrass_SendsWhatIsDrawn()
@@ -230,7 +259,7 @@ public class ValleyDugTests
 
     // The feed hands the dug of each publication to the valley and draws again what it asks for.
     [Fact]
-    public void Feed_APublicationWithSomethingDug_WritesItsTilesAndRedrawsTheGround()
+    public void Feed_APublicationWithSomethingDug_WritesItsTilesAndRedrawsTheGroundAndItsGrass()
     {
         var harness = new TerrainHarness();
         var shape = new ExcavationShape([new Mm2(4_000, 8_000), new Mm2(20_000, 8_000)], 4_000, new Elevation(TerrainHarness.Ground));
@@ -250,7 +279,11 @@ public class ValleyDugTests
         var sources = new UndugSources(relief, substrate, Palette(), greenery);
         var dug = new ValleyDug(Settings, Layout, sources, _tiles);
         var draw = new Redraws();
-        var feed = new ValleyTerrainFeed(harness.View, mirror, draw, new ValleyConsumers { Dug = dug });
+        var target = new Uploaded();
+        var limits = new UploadLimits(Layout.ChunkSideCells, Layout.ChunkSideCells, 0, 0);
+        var grass = new GreeneryFeed(greenery, limits, new UploadLayout(4, 4, 4, 32f), target) { Drawn = dug };
+        var feed = new ValleyTerrainFeed(
+            harness.View, mirror, draw, new ValleyConsumers { Dug = dug, Greenery = grass });
         var focus = new UploadFocus(default, default, default);
         // With the full snapshot the valley asked for, so that the terrain counts as built.
         harness.PublishFull();
@@ -259,6 +292,7 @@ public class ValleyDugTests
 
         Assert.NotEmpty(_tiles.Written);
         Assert.Equal(_tiles.Resident.Order(), draw.Chunks.Order());
+        Assert.Equal(_tiles.Resident.Order(), target.GrassChunks.Order());
     }
 
     private static CellIndex[] Cells() => [.. StrokeBand.Cells(Trench().Axis.AsMemory(), Trench().WidthMm, Shape)];
@@ -283,6 +317,19 @@ public class ValleyDugTests
 
         Publish();
         (dug ?? _dug).Take([new PublishedExcavation(1, [Trench()], [.. Cells().OrderBy(cell => cell.Value)])]);
+    }
+
+    private void ChangeTheGrassEverywhere(byte green)
+    {
+        for (var chunk = 0; chunk < Shape.ChunkCount; chunk++)
+        {
+            for (var column = 0; column < ChunkSide; column++)
+            {
+                _green.Edit(_step + 1, chunk, At(column, BesideTheTrench), green);
+            }
+        }
+
+        Publish();
     }
 
     private void Set(int column, int row, int height, byte substrate, byte green, byte dry)
@@ -352,6 +399,8 @@ public class ValleyDugTests
 
         public byte[]? Dry { get; private set; }
 
+        public List<int> GrassChunks { get; } = [];
+
         public bool HasStaleColourMipmaps => false;
 
         public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights) => Heights = heights.ToArray();
@@ -366,8 +415,11 @@ public class ValleyDugTests
         {
         }
 
-        public void UploadGreenery(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry) =>
+        public void UploadGreenery(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry)
+        {
+            GrassChunks.Add(chunkIndex);
             (Green, Dry) = (green.ToArray(), dry.ToArray());
+        }
 
         public void CommitGreenery()
         {
