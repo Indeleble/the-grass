@@ -64,8 +64,9 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         string jsonPointer, int unitsPerMetre, out int length, [NotNullWhen(false)] out ContentError? error)
     {
         var converted = TryAmount(jsonPointer, [new("_m", unitsPerMetre)], out var amount, out error);
-        length = checked((int)amount);
-        return converted;
+        var fits = amount is >= int.MinValue and <= int.MaxValue;
+        length = fits ? (int)amount : 0;
+        return converted && Succeeded(jsonPointer, fits ? null : ErrorMessages.AmountOutOfRange, out error);
     }
 
     public bool TryDuration(string jsonPointer, out Duration duration, [NotNullWhen(false)] out ContentError? error)

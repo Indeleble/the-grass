@@ -28,12 +28,13 @@ public static class DitchBed
     /// <summary>The elevation of a face is that of the lower of its two cells.</summary>
     public static Elevation GroundOf(Elevation first, Elevation second) => new(Math.Min(first.Units, second.Units));
 
-    /// <param name="chain">The faces of the ditch, from its start.</param>
+    /// <param name="chain">The faces of the ditch, from its start; without a fault.</param>
     /// <param name="faceGrounds">The elevation of each face, in the order of the chain (<see cref="GroundOf"/>).</param>
     /// <param name="type">The type of the ditch.</param>
     /// <param name="slope">Fall of the bed per metre of ditch; never negative.</param>
     /// <param name="pins">Fixed beds; none until they come after the MVP.</param>
     /// <returns>The bed of each face and the earth taken out, or why it cannot be dug.</returns>
+    /// <exception cref="ArgumentException">The chain has a fault, or there is not one elevation per face.</exception>
     public static DitchBedResult Resolve(
         ChannelChain chain,
         IReadOnlyList<Elevation> faceGrounds,
@@ -46,19 +47,32 @@ public static class DitchBed
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(pins);
         ArgumentOutOfRangeException.ThrowIfNegative(slope.Numerator, nameof(slope));
+        if (chain.Fault != ChannelFault.None)
+        {
+            throw new ArgumentException($"A chain with a fault ({chain.Fault}) is not a ditch.", nameof(chain));
+        }
+
+        if (faceGrounds.Count != chain.Faces.Count)
+        {
+            throw new ArgumentException(
+                $"There are {faceGrounds.Count} elevations for {chain.Faces.Count} faces.", nameof(faceGrounds));
+        }
+
         if (pins.Count > 0)
         {
             throw new NotSupportedException("Fixed beds are not supported yet.");
         }
 
         var below = new int[chain.Faces.Count];
-        var bed = 0L;
+
+        // Int128 because a slope may be any ratio: a fall that no elevation can hold must end as too deep.
+        var bed = Int128.Zero;
         var product = 0L;
         for (var i = 0; i < below.Length; i++)
         {
             var (ground, lengthMm) = (faceGrounds[i].Units, chain.Faces[i].LengthMm);
             long atDepth = ground - type.DepthUnits;
-            bed = i == 0 ? atDepth : Math.Min(bed - DropOf(slope, lengthMm), atDepth);
+            bed = i == 0 ? atDepth : Int128.Min(bed - DropOf(slope, lengthMm), atDepth);
             var depth = ground - bed;
             if (depth > type.MaxDepthUnits)
             {
@@ -66,16 +80,13 @@ public static class DitchBed
             }
 
             below[i] = (int)depth;
-            product += type.WidthCm * depth * lengthMm;
+            product += (long)type.WidthCm * below[i] * lengthMm;
         }
 
-        return new DitchBedResult(below, new Volume(Rounded(product, ProductPerCubicCentimetre)));
+        return new DitchBedResult(below, new Volume((long)Exact.Rounded(product, ProductPerCubicCentimetre)));
     }
 
     // The slope times the length, rounded once.
-    private static long DropOf(Ratio slope, int lengthMm) =>
-        Rounded(checked(slope.Numerator * lengthMm * UnitsPerMm), slope.Denominator);
-
-    // Halves up; neither number is ever negative here.
-    private static long Rounded(long dividend, long divisor) => checked((2 * dividend) + divisor) / (2 * divisor);
+    private static Int128 DropOf(Ratio slope, int lengthMm) =>
+        Exact.Rounded((Int128)slope.Numerator * lengthMm * UnitsPerMm, slope.Denominator);
 }
