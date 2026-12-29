@@ -1,14 +1,20 @@
 # Revisión previa: sesion/r1124-publicar-acequias (obras-hidraulicas 013)
 
-> **Fecha**: 2026-12-29 · **Revisor**: sesión r1127-rev-publicar, solo lectura · **Código revisado**: `4c8491c18`
+> **Fecha**: 2026-12-29 · **Revisor**: sesión r1127-rev-publicar, solo lectura · **Código revisado**: `4c8491c18`; repaso de los arreglos hasta `9fa393839`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-No hay errores de comportamiento en lo que hoy se ejecuta. Los dos hallazgos son de contrato con la 017g y de un test que falta; los dos caben en la rama.
+Los dos hallazgos de la primera pasada (M1 y m1) están arreglados en la rama.
 
-## Hallazgos
+## Repaso de los arreglos (`4c8491c18..9fa393839`)
+- **M1, cerrado** (`d0a5f060b` test, `a5a7d98db` código): se publican las n + 1 celdas (`PublishedDitch.Cells`) y se quita `Face`. `StartCellOf` da la misma celda que `ChannelWalker.Axis.Leading` en los tres sentidos, también con el inicio sobre una línea; los retrocesos que el recorrido anula no cambian la celda de inicio, así que cada cara une la celda *k* con la *k* + 1. Hay casos de este a oeste, de una sola cara en los dos sentidos, con inicio sobre la línea y por esquinas, y la carga compara las celdas. La 017g ya cita `Cells`.
+- **m1, cerrado**: un test con el tipo de 1 m y otro con un canal de 60 cm distinto de su tipo.
+- **Sin defectos nuevos.** Pasado sobre `9fa393839`, en Debug: `SessionDitch`, `ArchitectureTests` y `ChannelResolve`, 83 de 83; `DitchMirror`, 7 de 7. `comprobar-antes-de-revisar.ps1` (sobre `Simulation.Tests`, no la solución): 0 `using` sin uso en la rama, 0 avisos. `comprobar-historia.ps1`: sin problemas. Deuda EXACTA: las mismas tres de abajo.
+- No repetido: las mutaciones de m1, la batería rápida, las lentas y el hash con río; constan en la ficha.
+
+## Hallazgos de la primera pasada (cerrados)
 
 ### M1 (medio): la vista no puede leer las caras publicadas
 `src/Simulation/Publication/PublishedDitches.cs:10`
