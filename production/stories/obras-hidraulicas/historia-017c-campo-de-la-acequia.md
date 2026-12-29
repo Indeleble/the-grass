@@ -1,7 +1,7 @@
 # Historia 017c: El campo de la acequia: distancia y fondo por teselas
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (nota a ADR-0017 D5; 013)
+> **Estado**: Bloqueada (013)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
