@@ -734,6 +734,11 @@ const float DUG_WALL_BANKS = 2.0;
 // By a ditch a ray has also arrived when it is this much of a pixel above the ground: far away no more shows (story 017e).
 const float DITCH_HIT_PIXELS = 0.25;
 
+// Technical sizes of the walk of the sun into a ditch, which costs a field read a step: how far each goes over the map, and
+// the most of them.
+const float DITCH_SHADOW_STEP_M = 0.25;
+const int DITCH_SHADOW_STEPS = 16;
+
 // What the two fields say at a point: what has been dug and the irrigation ditches.
 struct Carving {
  vec4 dug;
@@ -762,7 +767,9 @@ float carving_floor(Carving carving, float land) {
 // grazing ray takes longer steps there. Where the bottom changes between two shapes, or a shape stops holding, the ground
 // can rise sooner than this tells: the ray may end below it, and dug_paint then goes back to where it crossed. Hence no
 // step is longer than DUG_ADVANCE_MAX_M, nor than what a ditch nearby allows.
-float carving_step(Carving carving, float gap, float closing, vec3 ray) {
+float carving_step(Carving carving, float gap, vec3 ray, float land_steepness) {
+ float bank = ditch_reaches(carving.ditch) ? max(dug_bank_slope, ditch_bank_slope) : dug_bank_slope;
+ float closing = max(-ray.y, DUG_FALL_MIN) + (bank + land_steepness) * length(ray.xz);
  bool is_ditch = carving_is_ditch(carving);
  float distance_m = is_ditch ? carving.ditch.x : carving.dug.x;
  float toe = is_ditch ? ditch_toe_m : dug_toe_m;
@@ -808,8 +815,6 @@ vec3 carving_normal(Carving carving, vec2 world, float land, vec2 land_slope) {
 vec3 carving_walk(vec3 seen, vec3 ray, vec2 land_slope, float across_m, inout Carving carving) {
  float lid = seen.y;
  vec2 start = seen.xz;
- float bank = ditch_reaches(carving.ditch) ? max(dug_bank_slope, ditch_bank_slope) : dug_bank_slope;
- float closing = max(-ray.y, DUG_FALL_MIN) + (bank + length(land_slope)) * length(ray.xz);
  vec3 at = seen;
  vec3 above = seen;
  float gap = at.y - carving_floor(carving, lid);
@@ -820,14 +825,22 @@ vec3 carving_walk(vec3 seen, vec3 ray, vec2 land_slope, float across_m, inout Ca
    break;
   }
   above = at;
-  at += ray * carving_step(carving, gap, closing, ray);
+  at += ray * carving_step(carving, gap, ray, length(land_slope));
   carving = carving_at(at.xz);
   gap = at.y - carving_floor(carving, lid + dot(land_slope, at.xz - start));
   hit = carving_hit_m(carving, across_m);
  }
 
- // Past the ground, at a wall or where the bottom changes: back to where the ray crossed it.
- if (gap < -hit) {
+ bool is_by_ditch = ditch_reaches(carving.ditch);
+ // Out of steps by a ditch, along its bed or its bank: down to the ground, never a point in the air.
+ if (is_by_ditch && gap >= hit) {
+  at.y -= gap;
+  gap = 0.0;
+ }
+
+ // Past the ground, at a wall or where the bottom changes: back to where the ray crossed it. By a ditch, whose tolerance
+ // grows with the pixel, also when it is only a little past.
+ if (gap < (is_by_ditch ? 0.0 : -hit)) {
   for (int i = 0; i < DUG_BISECTIONS; i++) {
    vec3 middle = 0.5 * (above + at);
    Carving there = carving_at(middle.xz);
@@ -843,12 +856,28 @@ vec3 carving_walk(vec3 seen, vec3 ray, vec2 land_slope, float across_m, inout Ca
  return at;
 }
 
+// Where the sun that enters a ditch ends in its shadow maps. The ground around the mouth casts the whole shadow of a ditch,
+// so any end under the ground will do, and nothing looks for the exact one: never above it, or the ditch would shade
+// itself, and no further than a step, or the light would go through to a ditch beside.
+vec3 ditch_shadow_walk(vec3 seen, vec3 ray, vec2 land_slope, Carving carving) {
+ float fall = max(-ray.y, DUG_FALL_MIN);
+ float longest = DITCH_SHADOW_STEP_M / max(length(ray.xz), DUG_FALL_MIN);
+ vec3 at = seen;
+ float gap = at.y - carving_floor(carving, seen.y);
+ for (int i = 0; i < DITCH_SHADOW_STEPS && gap >= 0.0; i++) {
+  at += ray * min((gap + DUG_HIT_M) / fall, longest);
+  gap = at.y - carving_floor(carving_at(at.xz), seen.y + dot(land_slope, at.xz - seen.xz));
+ }
+ return gap >= 0.0 ? at + ray * (gap + DUG_HIT_M) / fall : at;
+}
+
 // True where the pixel is dug: then `seen` enters as the point of the uploaded ground and leaves as the point seen, with
-// the colour and the normal (world) of what is there. `pixel_m` is what a pixel covers of the ground and `across_m` what
+// the colour and the normal (world) of what is there, and whether it is a ditch. `pixel_m` is what a pixel covers of the ground and `across_m` what
 // it covers across the ray, which a grazing one does not stretch.
-bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, float across_m, inout vec3 colour,
-  out vec3 normal) {
+bool dug_paint(bool is_shadow, inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, float across_m,
+  inout vec3 colour, out vec3 normal, out bool is_ditch) {
  normal = land_normal;
+ is_ditch = false;
  Carving carving = carving_at(seen.xz);
  float lid = seen.y;
  // A pixel as wide as a ditch is deep shows no bank of it: only its colour, over the part of the pixel inside its
@@ -863,7 +892,12 @@ bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, float
 
  vec2 start = seen.xz;
  vec2 land_slope = -land_normal.xz / max(land_normal.y, 0.2);
+ if (is_shadow && carving_is_ditch(carving)) {
+  seen = ditch_shadow_walk(seen, ray, land_slope, carving);
+  return true;
+ }
  vec3 at = carving_walk(seen, ray, land_slope, across_m, carving);
+ is_ditch = carving_is_ditch(carving);
  seen = at;
  float land_here = lid + dot(land_slope, at.xz - start);
  vec3 dug_normal = carving_normal(carving, at.xz, land_here, land_slope);
@@ -1144,12 +1178,23 @@ void fragment() {
  float pixel_m = 0.5 * (pixel_x_m + pixel_y_m);
  // With an orthogonal camera (the shadow maps of the sun) every ray goes its way: VIEW still points at its origin.
  vec3 ray = PROJECTION_MATRIX[3][3] != 0.0 ? -INV_VIEW_MATRIX[2].xyz : (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
- bool is_dug = dug_paint(seen, normalize(ray), w_normal, pixel_m, min(pixel_x_m, pixel_y_m), seen_colour, seen_normal);
+ bool is_ditch;
+ bool is_dug = dug_paint(IN_SHADOW_PASS, seen, normalize(ray), w_normal, pixel_m, min(pixel_x_m, pixel_y_m), seen_colour,
+   seen_normal, is_ditch);
  // Far from a ditch only the colour changes.
  ALBEDO = seen_colour;
  if (is_dug) {
- NORMAL = normalize(mat3(VIEW_MATRIX) * seen_normal);
+ vec3 view_normal = normalize(mat3(VIEW_MATRIX) * seen_normal);
  NORMAL_MAP_DEPTH = 0.0;
+ if (is_ditch) {
+ // The shadow is looked for at a point moved along NORMAL (the normal bias of the light), as far as a ditch is wide: along
+ // that of a bank it falls in the shade across it, in specks. So NORMAL stays that of the land, and the normal map,
+ // which only the light reads, brings that of the bank.
+ NORMAL_MAP = vec3(0.5 + 0.5 * dot(view_normal, TANGENT), 0.5 + 0.5 * dot(view_normal, BINORMAL), 1.0);
+ NORMAL_MAP_DEPTH = 1.0;
+ } else {
+ NORMAL = view_normal;
+ }
  // Lit and shaded where it is seen, not on the uploaded ground.
  LIGHT_VERTEX = (VIEW_MATRIX * vec4(seen, 1.0)).xyz;
  vec4 clip = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(seen, 1.0));

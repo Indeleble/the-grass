@@ -32,8 +32,8 @@ float ditch_depth_m() {
  return ditch_toe_m * ditch_bank_slope;
 }
 
-// Most a step may advance over the map near a ditch, so that a ray cannot jump over one: the advance of the data inside
-// it and at its edge, and further out as far as the edge is. No limit where no ditch reaches.
+// Most a step may advance over the map near a ditch, so that a ray cannot jump over one nor over the ground beside it: as
+// far as the edge is, inside or outside, and the advance of the data close to it. No limit where no ditch reaches.
 float ditch_advance_max_m(vec4 field) {
- return ditch_reaches(field) ? max(ditch_ray_advance_max_m, field.x) : 1e6;
+ return ditch_reaches(field) ? max(ditch_ray_advance_max_m, abs(field.x)) : 1e6;
 }
