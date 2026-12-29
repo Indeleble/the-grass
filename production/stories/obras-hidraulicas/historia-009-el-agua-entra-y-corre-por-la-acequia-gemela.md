@@ -72,7 +72,7 @@ SessionDitchesValleyTests.TheWaterOfTheRiver_...                              0,
 **Verde final** (2026-12-29):
 ```
 dotnet build / dotnet format --verify-no-changes                      sin avisos
-dotnet test TheGrass.sln --filter "Category!=Slow"                    11539 pasan, 0 fallan, 1 omitido
+dotnet test TheGrass.sln --filter "Category!=Slow"                    11544 pasan, 0 fallan, 1 omitido (11539 de la tanda más 5 casos de la 008 recuperados después y pasados con su clase)
 Release, Category=Slow, carpeta Water                                 27 pasan, 0 fallan
 Release, Category=Slow, carpeta Session                               39 pasan, 0 fallan
 SimCli --seed 1 --days 2 (Release): día 1 12:00 = 53c88b320adbd892 (sin cambio), sin violaciones
