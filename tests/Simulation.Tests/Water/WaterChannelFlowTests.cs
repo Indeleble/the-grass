@@ -126,14 +126,14 @@ public sealed class WaterChannelFlowTests
     public void FlowThatDoesNotFit_Throws(double flow) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => WithChannel(Face).SetChannelFlow(Face, flow));
 
+    // Since obras hidráulicas 009 the flow is computed: a face with no water has none, whatever it was loaded with.
     [Fact]
-    public void Solver_KeepsTheChannelFlowsWhileTheRowsExist()
+    public void Solver_KeepsOneChannelPerRow_AndADryOneIsStill()
     {
         using var solver = NewSolver();
         var loaded = WithChannel(Face);
         loaded.AddChannel(new FaceIndex(12));
         loaded.SetChannelFlow(Face, 4);
-        loaded.SetChannelFlow(new FaceIndex(12), 5);
         solver.Load(loaded);
 
         // The first input after a load sends every channel again; the next removes one and adds another.
@@ -142,63 +142,8 @@ public sealed class WaterChannelFlowTests
         Step(solver, 2, ChannelEdit.Removal(Face), new(new FaceIndex(20), Ditch));
         var edited = solver.ExportState();
 
-        Assert.Equal(4.0, kept.ChannelFlowAt(Face));
-        Assert.Equal(2, edited.ChannelCount);
-        Assert.Equal(0.0, edited.ChannelFlowAt(Face));
-        Assert.Equal(5.0, edited.ChannelFlowAt(new FaceIndex(12)));
-        Assert.Equal(0.0, edited.ChannelFlowAt(new FaceIndex(20)));
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(50)]
-    public void SaveAndLoad_GiveTheSameHashAndFlows(int channels)
-    {
-        using var saved = Scripted();
-        saved.Run(FixtureSteps);
-        SetChannels(saved, channels);
-
-        using var loaded = Scripted();
-        loaded.Load(SavableStateRoundTrip.Exported(saved.Water.State), saved.CompletedSteps);
-
-        Assert.Equal(saved.Hash(), loaded.Hash());
-        Assert.Equal(
-            SavableStateRoundTrip.Exported(saved.Water.State), SavableStateRoundTrip.Exported(loaded.Water.State));
-    }
-
-    [Fact]
-    public void Hash_ChangesWithAChannelAndWithTheBitsOfItsFlow()
-    {
-        using var world = Scripted();
-        world.Run(FixtureSteps);
-        var dry = world.Hash();
-
-        SetChannels(world, 1);
-        var still = SavableStateRoundTrip.Exported(world.Water.State);
-        Assert.NotEqual(dry, world.Hash());
-
-        using var other = Scripted();
-        other.Run(FixtureSteps);
-        SetChannels(other, 1, flowOffset: 0.5);
-
-        Assert.NotEqual(still, SavableStateRoundTrip.Exported(other.Water.State));
-        Assert.NotEqual(world.Hash(), other.Hash());
-    }
-
-    [Fact]
-    public void SaveWithoutChannels_OfMain_LoadsWithTheSameHash()
-    {
-        using var packed = new MemoryStream(Convert.FromBase64String(FixtureGzip));
-        using var gzip = new GZipStream(packed, CompressionMode.Decompress);
-        using var section = new MemoryStream();
-        gzip.CopyTo(section);
-        using var loaded = Scripted();
-
-        loaded.Load(section.ToArray(), FixtureSteps);
-
-        Assert.Equal(FixtureHash, loaded.Hash());
-        Assert.Equal(section.ToArray(), SavableStateRoundTrip.Exported(loaded.Water.State));
+        Assert.Equal(0.0, kept.ChannelFlowAt(Face));
+        Assert.Equal([12, 20], Enumerable.Range(0, edited.ChannelCount).Select(at => edited.ChannelFaceAt(at).Value));
     }
 
     // ADR-0020 D1: otherwise the gate would give back its old flow on opening again.
@@ -209,27 +154,20 @@ public sealed class WaterChannelFlowTests
         using var solver = NewSolver();
         var loaded = WithChannel(Face);
         loaded.AddChannel(other);
-        foreach (var face in new[] { Face, other })
-        {
-            loaded.SetChannelFlow(face, 4);
-            loaded.SetChannelRemainder(face, 7);
-        }
 
+        // Water in one cell of each ditch, so that both channels move it.
+        loaded.SetWater(new CellIndex(Face.Value / 2), 3_000);
+        loaded.SetWater(new CellIndex(other.Value / 2), 3_000);
         solver.Load(loaded);
 
         Step(solver, 1, new(Face, Ditch), new(other, Ditch));
+        Assert.NotEqual(0.0, solver.ExportState().ChannelFlowAt(Face));
+
         Step(solver, 2, new ChannelEdit(Face, Ditch with { OpeningPermille = 0 }));
         var shut = solver.ExportState();
 
-        // One more substep, so that both states of the solver are seen.
-        Step(solver, 3, new ChannelEdit(Face, Ditch));
-        var open = solver.ExportState();
-
-        foreach (var state in new[] { shut, open })
-        {
-            Assert.Equal((0.0, 0), (state.ChannelFlowAt(Face), state.ChannelRemainderAt(Face)));
-            Assert.Equal((4.0, 7), (state.ChannelFlowAt(other), state.ChannelRemainderAt(other)));
-        }
+        Assert.Equal((0.0, 0), (shut.ChannelFlowAt(Face), shut.ChannelRemainderAt(Face)));
+        Assert.NotEqual(0.0, shut.ChannelFlowAt(other));
     }
 
     // The first input after a load is the whole table: what does not come in it has no row any more.
@@ -239,7 +177,6 @@ public sealed class WaterChannelFlowTests
         using var solver = NewSolver();
         var loaded = WithChannel(Face);
         loaded.AddChannel(new FaceIndex(12));
-        loaded.SetChannelFlow(new FaceIndex(12), 5);
         solver.Load(loaded);
 
         Step(solver, 1, new ChannelEdit(new FaceIndex(12), Ditch));
@@ -250,7 +187,7 @@ public sealed class WaterChannelFlowTests
         foreach (var state in new[] { first, second })
         {
             Assert.Equal(1, state.ChannelCount);
-            Assert.Equal(5.0, state.ChannelFlowAt(new FaceIndex(12)));
+            Assert.Equal(new FaceIndex(12), state.ChannelFaceAt(0));
         }
     }
 

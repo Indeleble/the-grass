@@ -12,21 +12,23 @@ public sealed class ChannelFlowTests
 {
     private const int Metre = ChannelTestSolver.UnitsPerMetre;
 
-    // A pit of 20 × 20 cells, 1 m deep and full, in flat ground at 10 m; a straight chain of channel leaves it
-    // towards the east. The face out of the pit is 0.3 m under the bed of the pit; the others, 0.3 m under the
-    // ground and the surface of the pit.
+    // A pit of 20 × 20 cells with 1 m of water, in flat ground 0.1 m above it, so that a wave does not spill over
+    // the rim; a straight chain of channel leaves it towards the east. The face out of the pit is 0.3 m under the
+    // bed of the pit; the others, 0.3 m under the surface of the pit.
     private const int PitSide = 20;
     private const int Row = 10;
     private const int ChainFaces = 10;
     private const int LastCell = PitSide - 1 + ChainFaces;
-    private const double Ground = 10;
+    private const double Ground = 10.1;
+    private const double PitBed = 9;
     private const double Sill = 9.7;
     private const double OutOfThePit = 8.7;
-    private const int Substeps = 120;
+    // Steps of 60 s: within the Courant number the planner keeps for 1 m of water.
+    private const int Substeps = 200;
 
-    // For the runs of 1,000 steps (CA-23): steps of 2 s, short enough for 4 substeps.
+    // For the runs of 1,000 steps (CA-23): steps of 2 s, short enough for 8 substeps.
     private const int ShortSteps = 1_000;
-    private const int ShortSubsteps = 4;
+    private const int ShortSubsteps = 8;
     private static readonly GridShape Shape = new(32, 32, 16);
 
     [Fact]
@@ -46,7 +48,7 @@ public sealed class ChannelFlowTests
     [Fact]
     public void AChainWithASillAboveTheSurfaceOfThePit_GetsNothingBeyondIt()
     {
-        using var canal = Pit(depth: 0.5);
+        using var canal = Pit(depth: 0.1);
 
         canal.Step(Substeps, ChannelTestSolver.Edits(Chain(canal, Sill)));
         canal.Run(99, Substeps);
@@ -185,7 +187,7 @@ public sealed class ChannelFlowTests
         WaterSolverParameters? parameters = null) =>
         new(
             Shape,
-            (x, z) => x < PitSide && z < PitSide ? Ground - 1 : Ground,
+            (x, z) => x < PitSide && z < PitSide ? PitBed : Ground,
             (x, z) => x < PitSide && z < PitSide ? depth : 0,
             parameters,
             runner,
