@@ -1,0 +1,24 @@
+// Ditch types (docs/10-sistemas/agua/obras-hidraulicas/especificacion.md, rule 1 and "Parameters").
+// Mods may add types within the ranges of the schema.
+{
+  "$schema": "ditch_types.schema.json",
+  "schema_version": 1,
+  "ditch_types": [
+    {
+      "id": "narrow",
+      "ditch_width_m": 0.5,
+      "ditch_depth_m": 0.3,
+      "max_ditch_depth_m": 1.2,
+      "default_ditch_slope_m_m": 0.003,
+      "min_ditch_curve_radius_m": 2,
+    },
+    {
+      "id": "wide",
+      "ditch_width_m": 1,
+      "ditch_depth_m": 0.3,
+      "max_ditch_depth_m": 1.2,
+      "default_ditch_slope_m_m": 0.003,
+      "min_ditch_curve_radius_m": 2,
+    },
+  ],
+}

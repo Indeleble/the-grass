@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "hydraulic_works",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ditch_types"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "ditch_types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "ditch_width_m", "ditch_depth_m", "max_ditch_depth_m", "default_ditch_slope_m_m",
+          "min_ditch_curve_radius_m"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "ditch_width_m": { "type": "number", "minimum": 0.5, "maximum": 1, "x-class": "natural" },
+          "ditch_depth_m": { "type": "number", "minimum": 0.1, "maximum": 1, "x-class": "natural" },
+          "max_ditch_depth_m": { "type": "number", "minimum": 0.5, "maximum": 3, "x-class": "natural" },
+          "default_ditch_slope_m_m": { "type": "number", "minimum": 0, "maximum": 0.05, "x-class": "natural" },
+          "min_ditch_curve_radius_m": { "type": "number", "minimum": 2, "maximum": 50, "x-class": "natural" }
+        }
+      }
+    }
+  }
+}

@@ -1,11 +1,11 @@
 # Historia 001: Datos de los tipos de acequia (estrecha y ancha)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH8 y OH2 (radio)
-> **Estado**: Lista (carpetas nuevas `data/water/hydraulic_works/` y `src/Simulation/HydraulicWorks/` autorizadas por el usuario el 2026-12-23)
+> **Estado**: En curso (carpetas nuevas `data/water/hydraulic_works/` y `src/Simulation/HydraulicWorks/` autorizadas por el usuario el 2026-12-23)
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1104-acequia-datos
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r685: creada)
 
@@ -55,7 +55,11 @@ La suma de contenido cambia (tabla nueva de simulación); el hash de la partida 
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test de carga y de esquema en verde (el fallo inicial se anota igual, con su aserción).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchTypeBindingTests"` con firmas vacías: 10 fallan, 11 pasan (los de rango, que ya cumple el esquema).
+- `LoadWithMods_ModThatAddsATypeInRange_AddsIt`: `Assert.Equal() Failure: Expected: 75, Actual: 0`
+- `Load_DepthAboveItsMaximum_IsRejectedNamingTheType`: `Assert.Single() Failure: The collection was empty`
+- `ContentHash_AnyValueOfAType_ChangesIt` (5 casos): `Assert.NotEqual() Failure: Strings are equal`
+- `BaseData_Type_HasTheApprovedValues` (2 casos): la carga del juego base rechaza `ditch_types.jsonc`, que aún no tiene registro.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
